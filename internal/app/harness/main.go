@@ -1717,54 +1717,67 @@ func run(
 		return err
 	}
 
-	app = &App{
-		agent:    agent.NewWithEnabledTools(systemPrompt, providerClient, registeredTools, offeredTools),
-		screen:   screen,
-		terminal: terminal.New(os.Stdout, workspace),
-		metrics: metrics.New(metrics.Settings{
+	var openingEvents []agent.Event
+	if resumedSession == nil && model.SupportsFastMode(selection.Provider) {
+		openingEvents = append(openingEvents, model.FastModeEvent(selection.IsFast))
+	}
+	if resumedSession != nil && restoredConditions.NeedsBaseline {
+		openingEvents = append(openingEvents, restoredConditions.Change)
+	}
+	if resumedSession != nil && restoredEnvironment.NeedsBaseline {
+		openingEvents = append(openingEvents, restoredEnvironment.Change)
+	}
+
+	questionNotifications := notification.NewQuestions(screen.WriteEscape, isTerminalFocused, workspace)
+
+	app = New(Options{
+		Agent:    agent.NewWithEnabledTools(systemPrompt, providerClient, registeredTools, offeredTools),
+		Screen:   screen,
+		Terminal: terminal.New(os.Stdout, workspace),
+		Metrics: metrics.New(metrics.Settings{
 			ContextWindowTokens: choice.ContextWindowTokens,
 			Prices:              choice.Prices,
 		}),
-		recorder: record.New(log),
-		children: childState{
-			manager:     childManager,
-			catalogueOf: preparedChildren.catalogueOf,
-			directory:   session.ChildrenDir(sessionsDir, log.Name()),
+		Recorder: record.New(log),
+		Children: Children{
+			Manager:     childManager,
+			CatalogueOf: preparedChildren.catalogueOf,
+			Directory:   session.ChildrenDir(sessionsDir, log.Name()),
 		},
-		editorConfig:     editorConfiguration,
-		draftStash:       draftStash,
-		toolOutputLimit:  toolOutputLimit,
-		saveOverflow:     dropKeeper.SaveOutput,
-		experimental:     experimentalToggles,
-		workspace:        workspace,
-		mode:             mode,
-		conditions:       restoredConditions.State,
-		environment:      restoredEnvironment.State,
-		pathGrants:       pathGrants,
-		forwards:         forwards,
-		tasks:            taskManager,
-		sessionDirectory: sessionInfo.Directory,
-		tasksDoWake:      doesWake,
-		configObserver:   configObserver,
-		runMode:          runMode{isPrinting: args.IsPrinting, isYolo: args.Yolo, isSimulated: isSimulated},
-		question:         questionState{broker: questionBroker},
-		completer: trigger.New(
+		EditorConfig:     editorConfiguration,
+		DraftStash:       draftStash,
+		ToolOutputLimit:  toolOutputLimit,
+		SaveOverflow:     dropKeeper.SaveOutput,
+		Experimental:     experimentalToggles,
+		Workspace:        workspace,
+		Mode:             mode,
+		Conditions:       restoredConditions.State,
+		Environment:      restoredEnvironment.State,
+		PathGrants:       pathGrants,
+		Forwards:         forwards,
+		Tasks:            taskManager,
+		SessionDirectory: sessionInfo.Directory,
+		DoTasksWake:      doesWake,
+		ConfigObserver:   configObserver,
+		IsPrinting:       args.IsPrinting,
+		IsYolo:           args.Yolo,
+		IsSimulated:      isSimulated,
+		Questions:        questionBroker,
+		Completer: trigger.New(
 			pathref.NewSource(pathref.NewIndex(workspace.GetDir(), files.ExcludedNames)),
 			slash.NewSource(func() slash.Registry { return app.commands }),
 			slash.NewPathSource(workspace.GetDir(), func() slash.Registry { return app.commands }),
 		),
-		startedAt: util.WallClock(time.Now()),
-		keyboard:  keyboard,
-	}
-	if resumedSession == nil && model.SupportsFastMode(selection.Provider) {
-		app.openingEvents = append(app.openingEvents, model.FastModeEvent(selection.IsFast))
-	}
-	if resumedSession != nil && restoredConditions.NeedsBaseline {
-		app.openingEvents = append(app.openingEvents, restoredConditions.Change)
-	}
-	if resumedSession != nil && restoredEnvironment.NeedsBaseline {
-		app.openingEvents = append(app.openingEvents, restoredEnvironment.Change)
-	}
+		Keyboard:        keyboard,
+		OpeningEvents:   openingEvents,
+		SavePastedImage: dropKeeper.SaveImage,
+		OnFailure: func(failure error) {
+			_ = notification.SendTurnError(
+				context.Background(), screen.WriteEscape, isTerminalFocused, workspace, failure,
+			)
+		},
+		OnQuestion: questionNotifications.Announce,
+	})
 	if restoredConditions.IsChanged {
 		app.pendingNotices.add(restoredConditions.Change)
 	}
@@ -1774,19 +1787,11 @@ func run(
 	if availabilityRestoration.IsChanged {
 		app.pendingNotices.add(availabilityRestoration.Change)
 	}
-	app.onFailure = func(failure error) {
-		_ = notification.SendTurnError(
-			context.Background(), screen.WriteEscape, isTerminalFocused, workspace, failure,
-		)
-	}
 	app.onPendingWake = func() {
 		go func() {
 			_ = notification.SendPendingWake(context.Background(), screen.WriteEscape, isTerminalFocused, workspace)
 		}()
 	}
-	questionNotifications := notification.NewQuestions(screen.WriteEscape, isTerminalFocused, workspace)
-	app.onQuestion = questionNotifications.Announce
-	app.savePastedImage = dropKeeper.SaveImage
 	if settings.Debug.ShouldRecordStalls {
 		stallWatchdog := diagnostics.Watch(sessionInfo.Directory)
 		defer stallWatchdog.Close()

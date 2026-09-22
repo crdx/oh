@@ -6517,7 +6517,7 @@ func TestGoldenAResumedConversationDrawsItsRecordedMode(t *testing.T) {
 	}
 
 	resumedHarness := &App{mode: caps.NewMode(restoredCaps)}
-	modeSegment, err := modeToggle.New(resumedHarness.grantedCaps, resumedHarness.isPrefixPending)(nil)
+	modeSegment, err := modeToggle.New(resumedHarness.grantedCaps, resumedHarness.changeableCaps, resumedHarness.isPrefixPending)(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -14980,7 +14980,7 @@ func TestGoldenEveryWidthShedsWhatItMustFromTheBar(t *testing.T) {
 		contextUsage.New(func() (int, int) { return 62_000, 1_000_000 }),
 	)
 	workspaceSegment := goldenShedSegment(t, workspaceDir.New(work.At("/workspace/currents")))
-	modeSegment := goldenShedSegment(t, modeToggle.New(caps.All, func() bool { return false }))
+	modeSegment := goldenShedSegment(t, modeToggle.New(caps.All, caps.All, func() bool { return false }))
 	pathGrantsSegment := goldenShedSegment(t, pathGrants.New(func() []pathgrant.Grant {
 		return []pathgrant.Grant{
 			{Path: "/reference", Access: pathgrant.ReadAccess},
@@ -15335,7 +15335,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		),
 		"mode-toggle / all granted": goldenSegmentPass(
 			t,
-			modeToggle.New(caps.All, func() bool { return false }),
+			modeToggle.New(caps.All, caps.All, func() bool { return false }),
 			"",
 			segment.Context{},
 		),
@@ -15343,6 +15343,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 			t,
 			modeToggle.New(
 				func() caps.Set { return caps.Read },
+				caps.All,
 				func() bool { return false },
 				func() caps.GroupStatus { return caps.GroupStatus{Flags: "abc", GrantedFlags: "b"} },
 			),
@@ -15353,6 +15354,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 			t,
 			modeToggle.New(
 				defaultDisabledToolGroup.Current,
+				caps.All,
 				func() bool { return false },
 				defaultDisabledToolGroup.Groups,
 			),
@@ -15363,6 +15365,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 			t,
 			modeToggle.New(
 				defaultEnabledToolGroup.Current,
+				caps.All,
 				func() bool { return false },
 				defaultEnabledToolGroup.Groups,
 			),
@@ -15373,6 +15376,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 			t,
 			modeToggle.New(
 				defaultEnabledToolGroup.Current,
+				caps.All,
 				func() bool { return true },
 				defaultEnabledToolGroup.Groups,
 			),
@@ -15381,37 +15385,57 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		),
 		"mode-toggle / custom group with compatible peer": goldenSegmentPass(
 			t,
-			modeToggle.New(partlyCompatibleGroup.Current, func() bool { return false }, partlyCompatibleGroup.Groups),
+			modeToggle.New(partlyCompatibleGroup.Current, caps.All, func() bool { return false }, partlyCompatibleGroup.Groups),
 			"",
 			segment.Context{},
 		),
 		"mode-toggle / custom group fully disabled": goldenSegmentPass(
 			t,
-			modeToggle.New(fullyDisabledGroup.Current, func() bool { return false }, fullyDisabledGroup.Groups),
+			modeToggle.New(fullyDisabledGroup.Current, caps.All, func() bool { return false }, fullyDisabledGroup.Groups),
 			"",
 			segment.Context{},
 		),
 		"mode-toggle / pending prefix": goldenSegmentPass(
 			t,
-			modeToggle.New(func() caps.Set { return caps.Read }, func() bool { return true }),
+			modeToggle.New(func() caps.Set { return caps.Read }, caps.All, func() bool { return true }),
 			"",
 			segment.Context{},
 		),
 		"mode-toggle / read only": goldenSegmentPass(
 			t,
-			modeToggle.New(func() caps.Set { return caps.Read }, func() bool { return false }),
+			modeToggle.New(func() caps.Set { return caps.Read }, caps.All, func() bool { return false }),
 			"",
 			segment.Context{},
 		),
 		"mode-toggle / network only": goldenSegmentPass(
 			t,
-			modeToggle.New(func() caps.Set { return caps.Read | caps.Network }, func() bool { return false }),
+			modeToggle.New(func() caps.Set { return caps.Read | caps.Network }, caps.All, func() bool { return false }),
 			"",
 			segment.Context{},
 		),
 		"mode-toggle / lookup only": goldenSegmentPass(
 			t,
-			modeToggle.New(func() caps.Set { return caps.Read | caps.Lookup }, func() bool { return false }),
+			modeToggle.New(func() caps.Set { return caps.Read | caps.Lookup }, caps.All, func() bool { return false }),
+			"",
+			segment.Context{},
+		),
+		"mode-toggle / only reading and writing change": goldenSegmentPass(
+			t,
+			modeToggle.New(
+				func() caps.Set { return caps.Read | caps.Write },
+				func() caps.Set { return caps.Read | caps.Write },
+				func() bool { return false },
+			),
+			"",
+			segment.Context{},
+		),
+		"mode-toggle / nothing changes": goldenSegmentPass(
+			t,
+			modeToggle.New(
+				func() caps.Set { return caps.Read },
+				func() caps.Set { return 0 },
+				func() bool { return false },
+			),
 			"",
 			segment.Context{},
 		),

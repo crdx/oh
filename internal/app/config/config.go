@@ -357,10 +357,18 @@ func (self Bar) entries() map[segment.Position][]toml.Primitive {
 }
 
 func (self Config) BuildLayout(registry segment.Registry) (segment.Layout, error) {
+	return BuildLayout(registry, self.Bar, self.metaFor)
+}
+
+func BuildLayout(
+	registry segment.Registry,
+	writtenBar Bar,
+	metaFor func(segment.Position) *toml.MetaData,
+) (segment.Layout, error) {
 	layout := segment.Layout{}
 
-	for position, entries := range self.Bar.entries() {
-		meta := self.metaFor(position)
+	for position, entries := range writtenBar.entries() {
+		meta := metaFor(position)
 
 		for _, entry := range entries {
 			var namedFields struct {
@@ -761,7 +769,7 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 			return fmt.Errorf("%s: snippet.%s: %w", displayPath, name, err)
 		}
 		if definition.File != "" {
-			resolvedPath, err := resolveConfigPath(source.directory(), definition.File)
+			resolvedPath, err := ResolveWrittenPath(source.directory(), definition.File)
 			if err != nil {
 				return fmt.Errorf("%s: snippet.%s.file: %w", displayPath, name, err)
 			}
@@ -806,7 +814,7 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 			continue
 		}
 		for i, writtenPath := range *list.values {
-			resolvedPath, err := resolveConfigPath(source.directory(), writtenPath)
+			resolvedPath, err := ResolveWrittenPath(source.directory(), writtenPath)
 			if err != nil {
 				return fmt.Errorf("%s: %s: %w", displayPath, list.name, err)
 			}
@@ -931,7 +939,7 @@ func applyRoundRobin(choice *ModelChoice, directory string, name string) error {
 }
 
 func loadRoundRobinFile(choice *ModelChoice, directory string, writtenPath string) error {
-	resolvedPath, err := resolveConfigPath(directory, writtenPath)
+	resolvedPath, err := ResolveWrittenPath(directory, writtenPath)
 	if err != nil {
 		return err
 	}
@@ -1121,7 +1129,7 @@ func isHostnameCharacter(character rune) bool {
 	}
 }
 
-func resolveConfigPath(directory string, writtenPath string) (string, error) {
+func ResolveWrittenPath(directory string, writtenPath string) (string, error) {
 	if writtenPath == "" {
 		return "", fmt.Errorf(tr.SettingEmpty, "path")
 	}

@@ -129,6 +129,30 @@ func (self *Permission) setting() (permission.Setting, error) {
 	return permission.Setting{Rule: rule, Timeout: self.Timeout}, nil
 }
 
+func (self ToolConfig) IsReference() bool {
+	return len(self.Command) == 0
+}
+
+func (self ToolConfig) CheckReference() error {
+	if !self.IsReference() {
+		return nil
+	}
+
+	for setting, isWritten := range map[string]bool{
+		"description": strings.TrimSpace(self.Description) != "",
+		"parameters":  len(self.Parameters) > 0,
+		"subject":     strings.TrimSpace(self.Subject) != "",
+		"timeout":     self.Timeout != 0,
+		"permission":  strings.TrimSpace(self.Permission.Rule) != "",
+	} {
+		if isWritten {
+			return fmt.Errorf(tr.BuiltinToolSetting, setting)
+		}
+	}
+
+	return nil
+}
+
 func (self ToolConfig) offered() bool { return self.IsOffered == nil || *self.IsOffered }
 
 func (self Config) BuildCustomTools(options command.Options) ([]tool.Tool, error) {
@@ -225,7 +249,10 @@ func (self Config) buildCustomTool(name string, options command.Options) (tool.T
 }
 
 func (self Config) declare(name string) (command.Declaration, error) {
-	setting := self.Tools[name]
+	return Declare(name, self.Tools[name], self.getSourceDirectory(toolsSetting, name))
+}
+
+func Declare(name string, setting ToolConfig, sourceDirectory string) (command.Declaration, error) {
 	if setting.Group != "" && (utf8.RuneCountInString(setting.Group) != 1 || setting.Group[0] < 'a' || setting.Group[0] > 'z') {
 		return command.Declaration{}, fmt.Errorf(tr.GroupLetter, setting.Group)
 	}
@@ -235,7 +262,7 @@ func (self Config) declare(name string) (command.Declaration, error) {
 		return command.Declaration{}, fmt.Errorf("permission: %w", err)
 	}
 
-	resolvedCommand, err := self.resolveCommand(name, setting.Command)
+	resolvedCommand, err := ResolveCommand(sourceDirectory, setting.Command)
 	if err != nil {
 		return command.Declaration{}, err
 	}
@@ -267,8 +294,7 @@ func (self Config) declare(name string) (command.Declaration, error) {
 	}, nil
 }
 
-func (self Config) resolveCommand(name string, writtenCommand []string) ([]string, error) {
-	sourceDirectory := self.getSourceDirectory(toolsSetting, name)
+func ResolveCommand(sourceDirectory string, writtenCommand []string) ([]string, error) {
 	resolvedCommand := slices.Clone(writtenCommand)
 
 	for at, word := range resolvedCommand {
@@ -276,7 +302,7 @@ func (self Config) resolveCommand(name string, writtenCommand []string) ([]strin
 			continue
 		}
 
-		path, err := resolveConfigPath(sourceDirectory, word)
+		path, err := ResolveWrittenPath(sourceDirectory, word)
 		if err != nil {
 			return nil, fmt.Errorf("command: %w", err)
 		}

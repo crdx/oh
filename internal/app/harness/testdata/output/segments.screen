@@ -215,6 +215,10 @@ rxw snlg abc
 rxw snlg
 === mode-toggle / network only ===
 rxw snlg
+=== mode-toggle / nothing changes ===
+
+=== mode-toggle / only reading and writing change ===
+rw
 === mode-toggle / pending prefix ===
 rxw snlg
 === mode-toggle / read only ===
