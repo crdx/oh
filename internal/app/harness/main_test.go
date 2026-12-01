@@ -19751,6 +19751,9 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		firstScreenOutput.String(),
 		screenOutput.String(),
 	)
+	if len(resumedHarness.pendingNotices.items) > 0 {
+		resumedHarness.refreshPendingMessages()
+	}
 	if scenario.AwayBeforeResume != "" {
 		if passage, isNoted := leaveSessionGoldenQuiet(t, resumedHarness, scenario.AwayBeforeResume); isNoted {
 			restoredEvents = append(restoredEvents, passage)
@@ -22216,6 +22219,38 @@ func TestATurnStartedAfterALongPassageOfTimeTellsTheModelToCheckAgain(t *testing
 	completeTurn(self)
 	if told := passagesTold(backend); len(told) != 1 {
 		t.Errorf("a turn straight after was told %q, want nothing more", told[1:])
+	}
+}
+
+func TestALongPassageJoinsAPendingNoticeAlreadyOnScreen(t *testing.T) {
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
+	backend := &notingProvider{}
+	self.agent = agent.New("", backend, nil)
+	self.resyncThreshold = time.Hour
+	now := time.Now()
+	self.now = func() time.Time { return now }
+
+	completeTurn(self)
+	now = now.Add(3 * time.Hour)
+	self.toggleCap(caps.Write)
+	if self.pendingNotices.block == nil {
+		t.Fatal("the mode change did not open a pending notice block")
+	}
+	completeTurn(self)
+
+	if told := passagesTold(backend); len(told) != 1 {
+		t.Fatalf("the model was told %q, want one passage", told)
+	}
+	screen := strings.Join(visibleScreen(t, screenOutput.String(), replayColumns), "\n")
+	for _, want := range []string{"🤖 " + workspaceNowReadOnly(), "🤖 About 3 hours passed since the previous turn ended."} {
+		if !strings.Contains(screen, want) {
+			t.Errorf("the screen lacks %q:\n%s", want, screen)
+		}
+	}
+	if strings.Contains(screen, "⏳") {
+		t.Errorf("the screen still shows an unsent notice:\n%s", screen)
 	}
 }
 

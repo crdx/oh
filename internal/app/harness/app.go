@@ -2289,6 +2289,9 @@ func (self *App) notePassage() {
 
 	if event, isRecorded := turn.PassageEvent(elapsedTime); isRecorded {
 		self.pendingNotices.add(event)
+		if self.pendingNotices.block != nil {
+			self.refreshPendingMessages()
+		}
 	}
 }
 
