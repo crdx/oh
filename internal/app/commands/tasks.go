@@ -235,11 +235,13 @@ func describeTask(snapshot tasks.Snapshot) string {
 func taskOutcome(snapshot tasks.Snapshot, isSilent bool) string {
 	stateWithDuration := snapshot.State.Spoken()
 	switch {
+	case snapshot.IsWaitingForUser:
+		stateWithDuration = tr.TaskWaitingForApproval
 	case snapshot.StartedAt.IsZero():
 	case isLiveTask(snapshot):
-		stateWithDuration = fmt.Sprintf(tr.StateForDuration, stateWithDuration, util.CompactDuration(time.Since(snapshot.StartedAt).Round(time.Second)))
+		stateWithDuration = fmt.Sprintf(tr.StateForDuration, stateWithDuration, util.CompactDuration(snapshot.ActiveDuration(time.Now()).Round(time.Second)))
 	case !snapshot.EndedAt.IsZero():
-		stateWithDuration = fmt.Sprintf(tr.StateAfterDuration, stateWithDuration, util.CompactDuration(snapshot.EndedAt.Sub(snapshot.StartedAt).Round(time.Second)))
+		stateWithDuration = fmt.Sprintf(tr.StateAfterDuration, stateWithDuration, util.CompactDuration(snapshot.ActiveDuration(snapshot.EndedAt).Round(time.Second)))
 	}
 	if isSilent {
 		stateWithDuration = fmt.Sprintf(tr.SilentTask, stateWithDuration)

@@ -453,6 +453,15 @@ func (self *Manager) stopLocked(current *entry, cause error) bool {
 	return hasStopped
 }
 
+func snapshotWithWait(current *entry, snapshot Snapshot) Snapshot {
+	if snapshot.EndedAt.IsZero() && current.runClock.observeWait != nil {
+		observation := current.runClock.observeWait()
+		snapshot.QuestionWait = current.runClock.questionWait(observation)
+		snapshot.IsWaitingForUser = snapshot.State == Running && observation.IsWaiting
+	}
+	return snapshot
+}
+
 func outputSnapshot(current *entry) Snapshot {
 	snapshot := cloneSnapshot(current.snapshot)
 	if current.output != nil && isLive(snapshot.State) {

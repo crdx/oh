@@ -1,0 +1,217 @@
+=== allowed by policy ===
+Initial status: bash-1: running
+Settled status: bash-1: done
+
+Terminal:
+ ⚙️ Task bash-1 finished after 0.8s
+
+Transcript:
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+
+Anthropic:
+<system-reminder>
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+</system-reminder>
+
+Codex:
+<codex_internal_context source="task">
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+</codex_internal_context>
+
+=== allowed by remembered approval ===
+Initial status: bash-1: running
+Settled status: bash-1: done
+
+Terminal:
+ ⚙️ Task bash-1 finished after 0.8s
+
+Transcript:
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+
+Anthropic:
+<system-reminder>
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+</system-reminder>
+
+Codex:
+<codex_internal_context source="task">
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+</codex_internal_context>
+
+=== approval unavailable ===
+Initial status: bash-1: failed — approval unavailable; command did not run
+Settled status: bash-1: failed — approval unavailable; command did not run
+
+Terminal:
+ ⚙️ Task bash-1 failed after 0.0s: approval unavailable; command did not run
+
+Transcript:
+Task `bash-1` failed after 0.0s: approval unavailable; command did not run
+
+Anthropic:
+<system-reminder>
+Task `bash-1` failed after 0.0s: approval unavailable; command did not run
+</system-reminder>
+
+Codex:
+<codex_internal_context source="task">
+Task `bash-1` failed after 0.0s: approval unavailable; command did not run
+</codex_internal_context>
+
+=== approved after waiting ===
+Initial status: bash-1: waiting for user approval
+Prompt: Run in the sandbox on the host network?
+After prompt: bash-1: running
+Settled status: bash-1: done
+
+Terminal:
+ ⚙️ Task bash-1 finished after 0.8s
+
+Transcript:
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+
+Anthropic:
+<system-reminder>
+Task `bash-1` finished after 0.8s; waited 44s for user approval
+
+```
+ok
+```
+</system-reminder>
+
+Codex:
+<codex_internal_context source="task">
+Task `bash-1` finished after 0.8s; waited 44s for user approval
+
+```
+ok
+```
+</codex_internal_context>
+
+=== approved immediately ===
+Initial status: bash-1: waiting for user approval
+Prompt: Run in the sandbox on the host network?
+After prompt: bash-1: running
+Settled status: bash-1: done
+
+Terminal:
+ ⚙️ Task bash-1 finished after 0.8s
+
+Transcript:
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+
+Anthropic:
+<system-reminder>
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+</system-reminder>
+
+Codex:
+<codex_internal_context source="task">
+Task `bash-1` finished after 0.8s
+
+```
+ok
+```
+</codex_internal_context>
+
+=== cancelled ===
+Initial status: bash-1: waiting for user approval
+Prompt: Run in the sandbox on the host network?
+After prompt: bash-1: failed — host-network access refused; command did not run
+Settled status: bash-1: failed — host-network access refused; command did not run
+
+Terminal:
+ ⚙️ Task bash-1 failed after 0.0s: host-network access refused; command did not run
+
+Transcript:
+Task `bash-1` failed after 0.0s: host-network access refused; command did not run
+
+Anthropic:
+<system-reminder>
+Task `bash-1` failed after 0.0s; waited 44s for user approval: host-network access refused; command did not run
+</system-reminder>
+
+Codex:
+<codex_internal_context source="task">
+Task `bash-1` failed after 0.0s; waited 44s for user approval: host-network access refused; command did not run
+</codex_internal_context>
+
+=== denied ===
+Initial status: bash-1: waiting for user approval
+Prompt: Run in the sandbox on the host network?
+After prompt: bash-1: failed — host-network access refused; command did not run
+Settled status: bash-1: failed — host-network access refused; command did not run
+
+Terminal:
+ ⚙️ Task bash-1 failed after 0.0s: host-network access refused; command did not run
+
+Transcript:
+Task `bash-1` failed after 0.0s: host-network access refused; command did not run
+
+Anthropic:
+<system-reminder>
+Task `bash-1` failed after 0.0s; waited 44s for user approval: host-network access refused; command did not run
+</system-reminder>
+
+Codex:
+<codex_internal_context source="task">
+Task `bash-1` failed after 0.0s; waited 44s for user approval: host-network access refused; command did not run
+</codex_internal_context>
+
+=== expired ===
+Initial status: bash-1: waiting for user approval
+Prompt: Run in the sandbox on the host network?
+After prompt: bash-1: failed — approval timed out after 44s; command did not run
+Settled status: bash-1: failed — approval timed out after 44s; command did not run
+
+Terminal:
+ ⚙️ Task bash-1 failed after 0.0s: approval timed out after 44s; command did not run
+
+Transcript:
+Task `bash-1` failed after 0.0s: approval timed out after 44s; command did not run
+
+Anthropic:
+<system-reminder>
+Task `bash-1` failed after 0.0s; waited 44s for user approval: approval timed out after 44s; command did not run
+</system-reminder>
+
+Codex:
+<codex_internal_context source="task">
+Task `bash-1` failed after 0.0s; waited 44s for user approval: approval timed out after 44s; command did not run
+</codex_internal_context>

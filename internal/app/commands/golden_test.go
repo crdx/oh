@@ -779,6 +779,9 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 		{label: "after the respawn limit", snapshot: tasks.Snapshot{
 			ID: "watch", State: tasks.Done, Run: tasks.QuickRunsTolerated, IsRespawnLimitReached: true,
 		}},
+		{label: "waiting for user approval", snapshot: tasks.Snapshot{
+			ID: "watch", State: tasks.Running, Run: 1, IsWaitingForUser: true,
+		}},
 		{label: "with earlier runs", snapshot: tasks.Snapshot{
 			ID: "watch", State: tasks.Running, Run: 3, IsRespawning: true,
 			Previous: []tasks.RunOutcome{

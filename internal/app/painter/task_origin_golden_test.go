@@ -17,22 +17,24 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 	startedAt := time.Date(2026, time.October, 25, 12, 0, 0, 0, time.UTC)
 	var sections []string
 	for _, test := range []struct {
-		name     string
-		toolName string
+		name         string
+		toolName     string
+		questionWait time.Duration
 	}{
 		{name: "check-1", toolName: "offload"},
 		{name: "check-1", toolName: "bash"},
 		{name: "check-1", toolName: "find"},
 		{name: "check-1"},
 		{name: "offload-1", toolName: "offload"},
-		{name: "bash-2", toolName: "bash"},
+		{name: "bash-2", toolName: "bash", questionWait: 44 * time.Second},
 	} {
 		toolName := test.toolName
 		event := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
 			ID: test.name, ToolName: toolName, Run: 1, State: tasks.Done,
-			StartedAt: startedAt, EndedAt: startedAt.Add(14 * time.Second),
-			Invocation: &tasks.Invocation{Arguments: `{"intent":"Rechecking offline command contracts"}`},
-			Output:     "offload output stays unchanged\n",
+			StartedAt: startedAt, EndedAt: startedAt.Add(14*time.Second + test.questionWait),
+			QuestionWait: test.questionWait,
+			Invocation:   &tasks.Invocation{Arguments: `{"intent":"Rechecking offline command contracts"}`},
+			Output:       "offload output stays unchanged\n",
 		}, IsFinal: true})
 		for _, columns := range []int{120, 60, 30, 16} {
 			for _, isPending := range []bool{false, true} {

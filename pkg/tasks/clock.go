@@ -8,6 +8,7 @@ import (
 )
 
 type activeClock struct {
+	observeWait   func() waiting.Observation
 	startedAt     time.Time
 	waitedAtStart time.Duration
 	slots         *slotWait
@@ -15,7 +16,8 @@ type activeClock struct {
 }
 
 func newActiveClock(ctx context.Context) activeClock {
-	return activeClock{startedAt: time.Now(), waitedAtStart: waiting.Observe(ctx).WaitTime}
+	observe := waiting.Observer(ctx)
+	return activeClock{observeWait: observe, startedAt: time.Now(), waitedAtStart: observe().WaitTime}
 }
 
 func newRunClock(ctx context.Context, slots *slotWait) activeClock {
@@ -33,7 +35,7 @@ func (self activeClock) withoutSlotWait() activeClock {
 
 func activeTimeExpired(ctx context.Context, clock activeClock, limit time.Duration, over <-chan struct{}) bool {
 	for {
-		observation := waiting.Observe(ctx)
+		observation := clock.observeWait()
 		active := clock.elapsed(observation)
 		timeLeft := limit - active
 		if timeLeft <= 0 {
@@ -66,7 +68,11 @@ func activeTimeExpired(ctx context.Context, clock activeClock, limit time.Durati
 	}
 }
 
+func (self activeClock) questionWait(observation waiting.Observation) time.Duration {
+	return max(observation.WaitTime-self.waitedAtStart, 0)
+}
+
 func (self activeClock) elapsed(observation waiting.Observation) time.Duration {
 	slotWaitTime := max(self.slots.get()-self.queuedAtStart, 0)
-	return max(time.Since(self.startedAt)-max(observation.WaitTime-self.waitedAtStart, 0)-slotWaitTime, 0)
+	return max(time.Since(self.startedAt)-self.questionWait(observation)-slotWaitTime, 0)
 }

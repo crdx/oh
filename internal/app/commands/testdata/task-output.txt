@@ -10,6 +10,8 @@ watch: stopped, run 4
 built in 3s
 === after the respawn limit ===
 watch: done with no output, run 3, respawning stopped after 3 runs in a row each ended within 2s
+=== waiting for user approval ===
+watch: waiting for user approval with no output
 === with earlier runs ===
 watch: running with no output, run 3, respawns on exit
 run 1: failed, the command exited with status 1

@@ -166,7 +166,11 @@ func describeOutput(snapshot tasks.Snapshot) string {
 }
 
 func describe(snapshot tasks.Snapshot) string {
-	status := snapshot.ID + ": " + snapshot.State.Spoken()
+	state := snapshot.State.Spoken()
+	if snapshot.IsWaitingForUser {
+		state = "waiting for user approval"
+	}
+	status := snapshot.ID + ": " + state
 	if snapshot.Run > 1 {
 		status += fmt.Sprintf(", run %d", snapshot.Run)
 	}

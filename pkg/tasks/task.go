@@ -62,19 +62,31 @@ type Invocation struct {
 }
 
 type Snapshot struct {
-	Invocation            *Invocation  `json:"invocation,omitempty"`
-	Previous              []RunOutcome `json:"previous,omitempty"`
-	ID                    string       `json:"id"`
-	ToolName              string       `json:"tool_name"`
-	Run                   int          `json:"run"`
-	IsRespawning          bool         `json:"is_respawning"`
-	IsRespawnLimitReached bool         `json:"respawn_limit_reached,omitempty"`
-	State                 State        `json:"state"`
-	StartedAt             time.Time    `json:"started_at"`
-	EndedAt               time.Time    `json:"ended_at"`
-	ActivityAt            time.Time    `json:"-"`
-	Output                string       `json:"output"`
-	Failure               string       `json:"failure"`
+	Invocation            *Invocation   `json:"invocation,omitempty"`
+	Previous              []RunOutcome  `json:"previous,omitempty"`
+	ID                    string        `json:"id"`
+	ToolName              string        `json:"tool_name"`
+	Run                   int           `json:"run"`
+	IsRespawning          bool          `json:"is_respawning"`
+	IsRespawnLimitReached bool          `json:"respawn_limit_reached,omitempty"`
+	State                 State         `json:"state"`
+	StartedAt             time.Time     `json:"started_at"`
+	EndedAt               time.Time     `json:"ended_at"`
+	QuestionWait          time.Duration `json:"question_wait,omitempty"`
+	IsWaitingForUser      bool          `json:"-"`
+	ActivityAt            time.Time     `json:"-"`
+	Output                string        `json:"output"`
+	Failure               string        `json:"failure"`
+}
+
+func (self Snapshot) ActiveDuration(now time.Time) time.Duration {
+	if self.StartedAt.IsZero() {
+		return 0
+	}
+	if !self.EndedAt.IsZero() {
+		now = self.EndedAt
+	}
+	return max(now.Sub(self.StartedAt)-self.QuestionWait, 0)
 }
 
 func (self Snapshot) HasGeneratedToolName() bool {
@@ -309,7 +321,7 @@ func (self *Manager) Status(id string) (Snapshot, error) {
 	if current == nil {
 		return Snapshot{}, fmt.Errorf("there is no task named %s", id)
 	}
-	return cloneSnapshot(current.snapshot), nil
+	return snapshotWithWait(current, cloneSnapshot(current.snapshot)), nil
 }
 
 func (self *Manager) List() []Snapshot {
@@ -318,7 +330,7 @@ func (self *Manager) List() []Snapshot {
 	snapshots := make([]Snapshot, 0, len(self.order))
 	for _, id := range self.order {
 		if current := self.entries[id]; current.isBackground {
-			snapshots = append(snapshots, cloneSnapshot(current.snapshot))
+			snapshots = append(snapshots, snapshotWithWait(current, cloneSnapshot(current.snapshot)))
 		}
 	}
 	return snapshots
@@ -331,7 +343,7 @@ func (self *Manager) Output(id string) (Snapshot, error) {
 	if current == nil {
 		return Snapshot{}, fmt.Errorf("there is no task named %s", id)
 	}
-	return outputSnapshot(current), nil
+	return snapshotWithWait(current, outputSnapshot(current)), nil
 }
 
 func (self *Manager) Checkpoint() []Snapshot {
@@ -531,7 +543,7 @@ func (self *Manager) startLocked(
 			id = self.allocateID(toolName)
 		}
 	}
-	callContext, cancel := context.WithCancelCause(context.WithoutCancel(ctx))
+	callContext, cancel := context.WithCancelCause(context.WithoutCancel(waiting.EnsureTracked(ctx)))
 	current := &entry{
 		snapshot:          Snapshot{ID: id, ToolName: toolName, State: Queued, Run: 1, IsRespawning: isRespawning, Invocation: cloneInvocation(options.Invocation)},
 		over:              make(chan struct{}),
@@ -717,7 +729,9 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 	if current.isStopped || self.isClosed && err != nil {
 		current.snapshot.State = Stopped
 	}
-	if current.runClock.elapsed(waiting.Observe(ctx)) < QuickRunLimit {
+	observation := current.runClock.observeWait()
+	current.snapshot.QuestionWait = current.runClock.questionWait(observation)
+	if current.runClock.elapsed(observation) < QuickRunLimit {
 		current.quickRuns++
 	} else {
 		current.quickRuns = 0
@@ -748,6 +762,7 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 		current.snapshot.State = Running
 		current.snapshot.StartedAt = self.now()
 		current.snapshot.EndedAt = time.Time{}
+		current.snapshot.QuestionWait = 0
 		current.snapshot.Output = ""
 		current.snapshot.Failure = ""
 		current.snapshot.ActivityAt = time.Time{}

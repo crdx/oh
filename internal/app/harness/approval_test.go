@@ -1,6 +1,7 @@
 package harness
 
 import (
+	"context"
 	"fmt"
 	"slices"
 	"strings"
@@ -10,12 +11,22 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
+	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/output"
+	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/permission"
+	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/sim"
+	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/provider/codex"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/toolbox/task"
 )
 
 func allowApprovalOnce(chat *App) {
@@ -264,4 +275,149 @@ func TestApprovalKindsUseConsistentRevocationKeys(t *testing.T) {
 			})
 		})
 	}
+}
+
+type backgroundApprovalCase struct {
+	label         string
+	wait          time.Duration
+	rule          permission.Rule
+	isRemembered  bool
+	isUnavailable bool
+	answer        func(*question.Request)
+}
+
+func TestGoldenBackgroundApprovalSeparatesRuntimeFromTheWait(t *testing.T) {
+	const longWait = 44 * time.Second
+	approve := func(request *question.Request) { request.Choose(onceApprovalIndex) }
+	passes := map[string]func() string{}
+	for _, test := range []backgroundApprovalCase{
+		{label: "allowed by policy", rule: permission.Allow},
+		{label: "allowed by remembered approval", isRemembered: true},
+		{label: "approved immediately", answer: approve},
+		{label: "approved after waiting", wait: longWait, answer: approve},
+		{label: "denied", wait: longWait, answer: func(request *question.Request) { request.Choose(denyApprovalIndex) }},
+		{label: "cancelled", wait: longWait, answer: (*question.Request).Cancel},
+		{label: "expired", wait: longWait},
+		{label: "approval unavailable", isUnavailable: true},
+	} {
+		passes[test.label] = func() string {
+			var drawn string
+			synctest.Test(t, func(t *testing.T) { drawn = drawBackgroundApproval(t, test) })
+			return drawn
+		}
+	}
+	compareWithGolden(t, "background-approval", ".txt", passes)
+}
+
+func drawBackgroundApproval(t *testing.T, test backgroundApprovalCase) string {
+	t.Helper()
+	broker := question.NewBroker()
+	if !test.isUnavailable {
+		t.Cleanup(broker.Open())
+	}
+	if test.isRemembered {
+		rememberBackgroundApproval(t, broker)
+	}
+	manager := tasks.New(t.Context())
+	defer manager.Close()
+	setting := permission.Setting{Rule: test.rule}
+	if test.answer == nil && test.wait > 0 {
+		setting.Timeout = test.wait
+	}
+	const workTime = 800 * time.Millisecond
+	_, err := manager.Start(t.Context(), "bash-1", "bash", true, false, func(ctx context.Context) (tool.ToolCallResult, error) {
+		if err := approveHostNetwork(ctx, broker, setting, "true", "Checking background approval timing"); err != nil {
+			return tool.ToolCallResult{}, err
+		}
+		time.Sleep(workTime)
+		return tool.ToolCallResult{Output: "ok"}, nil
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	status, err := task.New(manager).Parse(`{"action":"status","name":"bash-1"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	readStatus := func() string {
+		t.Helper()
+		result, err := status.Exec(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return result.Output
+	}
+	synctest.Wait()
+	request := broker.Current()
+	if hasPrompt := test.answer != nil || test.wait > 0; (request != nil) != hasPrompt {
+		t.Fatalf("approval prompt standing = %t, want %t", request != nil, hasPrompt)
+	}
+	var output strings.Builder
+	fmt.Fprintf(&output, "Initial status: %s\n", readStatus())
+	if request != nil {
+		fmt.Fprintf(&output, "Prompt: %s\n", request.Question.Label)
+		time.Sleep(test.wait)
+		if test.answer != nil {
+			test.answer(request)
+		}
+		synctest.Wait()
+		fmt.Fprintf(&output, "After prompt: %s\n", readStatus())
+	}
+	time.Sleep(workTime)
+	synctest.Wait()
+	conclusions := manager.Drain()
+	if len(conclusions) != 1 {
+		t.Fatalf("got %d conclusions, want one", len(conclusions))
+	}
+	fmt.Fprintf(&output, "Settled status: %s\n\n", readStatus())
+	output.WriteString(drawBackgroundApprovalNotice(t, taskrecord.EndedEvent(conclusions[0])))
+	return output.String()
+}
+
+func rememberBackgroundApproval(t *testing.T, broker *question.Broker) {
+	t.Helper()
+	result := make(chan error, 1)
+	go func() {
+		result <- approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "true", "Getting approval for later commands")
+	}()
+	synctest.Wait()
+	request := broker.Current()
+	if request == nil {
+		t.Fatal("no prompt to remember")
+	}
+	request.Choose(sessionApprovalIndex)
+	if err := <-result; err != nil {
+		t.Fatal(err)
+	}
+}
+
+func drawBackgroundApprovalNotice(t *testing.T, event agent.Event) string {
+	t.Helper()
+	var output strings.Builder
+	drawn, areSaid := painter.DrawnNotices(event, painter.NoticeDrawing{
+		Introductions: painter.NewIntroductions(),
+		Toggles:       experimental.New(map[string]any{string(experimental.TaskOutputLines): int64(0)}),
+	})
+	if !areSaid || len(drawn) != 1 {
+		t.Fatalf("drawn notices: %+v", drawn)
+	}
+	panel := painter.NewPendingMessages(drawn, false, link.Roots{})
+	panel.MarkSent()
+	output.WriteString("Terminal:\n")
+	for _, row := range panel.Rows(replayColumns) {
+		row = strings.TrimRight(style.Plain(row), " ")
+		if row != "" {
+			fmt.Fprintln(&output, row)
+		}
+	}
+	transcript, isSaid := taskrecord.EndedNotice(event)
+	if !isSaid {
+		t.Fatal("no transcript notice")
+	}
+	pending := pendingNotices{}
+	pending.add(event)
+	notes := pending.modelNotes()
+	fmt.Fprintf(&output, "\nTranscript:\n%s\n\nAnthropic:\n%s\n\nCodex:\n%s\n",
+		transcript, agent.FormatNotes(agent.SystemReminders, notes), agent.FormatNotes(codex.Notes, notes))
+	return output.String()
 }

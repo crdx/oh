@@ -213,7 +213,7 @@ func HarnessNotices(event agent.Event) ([]string, bool) {
 	case caps.TaskStop:
 		return oneNotice(caps.TaskStopNotice(event))
 	case taskrecord.RunEnded:
-		return oneNotice(taskrecord.EndedNotice(event))
+		return oneNotice(taskrecord.EndedModelNotice(event))
 	case taskrecord.EndedWithSession:
 		return oneNotice(taskrecord.EndedWithSessionNotice(event))
 	case subagentrecord.ReportsDelivered:

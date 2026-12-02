@@ -9,9 +9,11 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"crdx.org/oh/internal/app/access"
 	"crdx.org/oh/internal/app/markdown"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/state"
 	"crdx.org/oh/internal/toolresult"
@@ -135,15 +137,23 @@ func CompletionOf(event agent.Event) (Completion, bool) {
 }
 
 func EndedNotice(event agent.Event) (string, bool) {
+	return endedNotice(event, false)
+}
+
+func EndedModelNotice(event agent.Event) (string, bool) {
+	return endedNotice(event, true)
+}
+
+func endedNotice(event agent.Event, includesApprovalWait bool) (string, bool) {
 	fact, isEnded := CompletionOf(event)
 	if !isEnded {
 		return "", false
 	}
-	return fact.notice(strings.TrimRight(fact.Snapshot.Output, "\n")), true
+	return fact.notice(strings.TrimRight(fact.Snapshot.Output, "\n"), includesApprovalWait), true
 }
 
 func (self Completion) NoticeWithin(edgeLines int) string {
-	return self.notice(centralLines(strings.TrimRight(self.Snapshot.Output, "\n"), edgeLines))
+	return self.notice(centralLines(strings.TrimRight(self.Snapshot.Output, "\n"), edgeLines), false)
 }
 
 func (self Completion) Intent() string {
@@ -168,7 +178,7 @@ func (self Completion) Reference(sessionName string) toolresult.TaskReference {
 	}
 }
 
-func (self Completion) notice(output string) string {
+func (self Completion) notice(output string, includesApprovalWait bool) string {
 	snapshot := self.Snapshot
 	status := "Task " + markdown.CodeSpan(snapshot.ID)
 	if snapshot.ToolName != "" && !snapshot.HasGeneratedToolName() {
@@ -179,7 +189,10 @@ func (self Completion) notice(output string) string {
 	}
 	status += " " + noticeState(snapshot.State)
 	if !snapshot.StartedAt.IsZero() && !snapshot.EndedAt.IsZero() && !snapshot.EndedAt.Before(snapshot.StartedAt) {
-		status += " after " + util.FormatDuration(snapshot.EndedAt.Sub(snapshot.StartedAt))
+		status += " after " + util.FormatDuration(snapshot.ActiveDuration(snapshot.EndedAt))
+	}
+	if includesApprovalWait && snapshot.QuestionWait >= 100*time.Millisecond {
+		status = fmt.Sprintf(tr.TaskApprovalWait, status, util.FormatDuration(snapshot.QuestionWait))
 	}
 	if !self.IsFinal {
 		status += "; respawning"

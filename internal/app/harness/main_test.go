@@ -5998,6 +5998,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"app-plain-resume":         {".jsonl", ".transcript"},
 		"app-plain-turn":           {".jsonl", ".transcript"},
 		"approval-queue":           {".ansi", ".screen"},
+		"background-approval":      {".txt"},
 		"authorisation-url":        {".ansi", ".screen"},
 		"banner":                   {".ansi", ".screen"},
 		"banner-relayout":          {".ansi", ".screen"},

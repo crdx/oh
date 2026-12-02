@@ -436,21 +436,21 @@
 
 ── "bash-2 / bash" · 120 columns · pending false
 [48;2;48;58;67m                                                                                                                        [0m
-[48;2;48;58;67m ⚙️ Task ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished after 14s [3m[38;2;150;152;150m(Rechecking offline command contracts)[0m[48;2;48;58;67m[0m[48;2;48;58;67m                                               [0m
+[48;2;48;58;67m ⚙️ Task ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished after 14s [3m[38;2;150;152;150m(Rechecking offline command contracts)[0m[48;2;48;58;67m[0m[48;2;48;58;67m                                               [0m
 [48;2;48;58;67m                                                                                                                        [0m
 [48;2;48;58;67m    [38;2;150;152;150moffload output stays unchanged[0m[48;2;48;58;67m                                                                                      [0m
 [48;2;48;58;67m                                                                                                                        [0m
 
 ── "bash-2 / bash" · 120 columns · pending true
 [48;2;48;58;67m                                                                                                                        [0m
-[48;2;48;58;67m ⏳ Task ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished after 14s [3m[38;2;150;152;150m(Rechecking offline command contracts)[0m[48;2;48;58;67m[0m[48;2;48;58;67m                                               [0m
+[48;2;48;58;67m ⏳ Task ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished after 14s [3m[38;2;150;152;150m(Rechecking offline command contracts)[0m[48;2;48;58;67m[0m[48;2;48;58;67m                                               [0m
 [48;2;48;58;67m                                                                                                                        [0m
 [48;2;48;58;67m    [38;2;150;152;150moffload output stays unchanged[0m[48;2;48;58;67m                                                                                      [0m
 [48;2;48;58;67m                                                                                                   [38;2;150;152;150mdouble-enter to send[0m[48;2;48;58;67m [0m
 
 ── "bash-2 / bash" · 60 columns · pending false
 [48;2;48;58;67m                                                            [0m
-[48;2;48;58;67m ⚙️ Task ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished after 14s [3m[38;2;150;152;150m(Rechecking offline[0m[48;2;48;58;67m      [0m
+[48;2;48;58;67m ⚙️ Task ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished after 14s [3m[38;2;150;152;150m(Rechecking offline[0m[48;2;48;58;67m      [0m
 [48;2;48;58;67m    [3m[38;2;150;152;150mcommand contracts)[0m[48;2;48;58;67m[0m[48;2;48;58;67m                                      [0m
 [48;2;48;58;67m                                                            [0m
 [48;2;48;58;67m    [38;2;150;152;150moffload output stays unchanged[0m[48;2;48;58;67m                          [0m
@@ -458,7 +458,7 @@
 
 ── "bash-2 / bash" · 60 columns · pending true
 [48;2;48;58;67m                                                            [0m
-[48;2;48;58;67m ⏳ Task ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished after 14s [3m[38;2;150;152;150m(Rechecking offline[0m[48;2;48;58;67m      [0m
+[48;2;48;58;67m ⏳ Task ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished after 14s [3m[38;2;150;152;150m(Rechecking offline[0m[48;2;48;58;67m      [0m
 [48;2;48;58;67m    [3m[38;2;150;152;150mcommand contracts)[0m[48;2;48;58;67m[0m[48;2;48;58;67m                                      [0m
 [48;2;48;58;67m                                                            [0m
 [48;2;48;58;67m    [38;2;150;152;150moffload output stays unchanged[0m[48;2;48;58;67m                          [0m
@@ -466,7 +466,7 @@
 
 ── "bash-2 / bash" · 30 columns · pending false
 [48;2;48;58;67m                              [0m
-[48;2;48;58;67m ⚙️ Task ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished      [0m
+[48;2;48;58;67m ⚙️ Task ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished      [0m
 [48;2;48;58;67m    after 14s [3m[38;2;150;152;150m(Rechecking[0m[48;2;48;58;67m     [0m
 [48;2;48;58;67m    [3m[38;2;150;152;150moffline command[0m[48;2;48;58;67m           [0m
 [48;2;48;58;67m    [3m[38;2;150;152;150mcontracts)[0m[48;2;48;58;67m[0m[48;2;48;58;67m                [0m
@@ -477,7 +477,7 @@
 
 ── "bash-2 / bash" · 30 columns · pending true
 [48;2;48;58;67m                              [0m
-[48;2;48;58;67m ⏳ Task ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished      [0m
+[48;2;48;58;67m ⏳ Task ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ finished      [0m
 [48;2;48;58;67m    after 14s [3m[38;2;150;152;150m(Rechecking[0m[48;2;48;58;67m     [0m
 [48;2;48;58;67m    [3m[38;2;150;152;150moffline command[0m[48;2;48;58;67m           [0m
 [48;2;48;58;67m    [3m[38;2;150;152;150mcontracts)[0m[48;2;48;58;67m[0m[48;2;48;58;67m                [0m
@@ -488,7 +488,7 @@
 
 ── "bash-2 / bash" · 16 columns · pending false
 [48;2;48;58;67m                [0m
-[48;2;48;58;67m ⚙️ Task ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ [0m
+[48;2;48;58;67m ⚙️ Task ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ [0m
 [48;2;48;58;67m    finished    [0m
 [48;2;48;58;67m    after 14s   [0m
 [48;2;48;58;67m    [3m[38;2;150;152;150m(Rechecking[0m[48;2;48;58;67m [0m
@@ -504,7 +504,7 @@
 
 ── "bash-2 / bash" · 16 columns · pending true
 [48;2;48;58;67m                [0m
-[48;2;48;58;67m ⏳ Task ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ [0m
+[48;2;48;58;67m ⏳ Task ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m[48;2;48;58;67m]8;;\ [0m
 [48;2;48;58;67m    finished    [0m
 [48;2;48;58;67m    after 14s   [0m
 [48;2;48;58;67m    [3m[38;2;150;152;150m(Rechecking[0m[48;2;48;58;67m [0m

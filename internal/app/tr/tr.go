@@ -112,18 +112,20 @@ const (
 // The background tasks that /tasks lists and /task acts on. A task shows its state and its time, as
 // in "docs: running for 12s, run 2, respawns on exit".
 const (
-	NoActiveTasks      = "No active background tasks." // instead of the list when no task is active
-	TasksHeading       = "Background tasks:"           // heads the list of tasks
-	TaskRestarted      = "Restarted %s as run %d."     // after /task restart, as in "Restarted build as run 2."
-	TaskDiscarded      = "Discarded %s."               // after /task discard, as in "Discarded docs: stopped."
-	NoFinishedTasks    = "No finished tasks to prune." // after /task prune when no task has finished
-	TasksPruned        = "Pruned %s."                  // after /task prune, as in "Pruned build, docs."
-	StateForDuration   = "%s for %s"                   // a live task or subagent, as in "running for 12s"
-	StateAfterDuration = "%s after %s"                 // a finished task or subagent, as in "done after 3m"
-	SilentTask         = "%s with no output"           // a task that wrote nothing, as in "running for 12s with no output"
-	TaskRun            = "run %d"                      // the run of a restarted task, as in "run 2"
-	PreviousTaskRun    = "run %d: %s"                  // an earlier run in /task cat, as in "run 1: failed"
-	TaskRespawns       = "respawns on exit"            // a task that starts again when it exits
+	NoActiveTasks          = "No active background tasks."     // instead of the list when no task is active
+	TasksHeading           = "Background tasks:"               // heads the list of tasks
+	TaskRestarted          = "Restarted %s as run %d."         // after /task restart, as in "Restarted build as run 2."
+	TaskDiscarded          = "Discarded %s."                   // after /task discard, as in "Discarded docs: stopped."
+	NoFinishedTasks        = "No finished tasks to prune."     // after /task prune when no task has finished
+	TasksPruned            = "Pruned %s."                      // after /task prune, as in "Pruned build, docs."
+	StateForDuration       = "%s for %s"                       // a live task or subagent, as in "running for 12s"
+	StateAfterDuration     = "%s after %s"                     // a finished task or subagent, as in "done after 3m"
+	TaskWaitingForApproval = "waiting for user approval"       // instead of "running" when a task needs approval
+	TaskApprovalWait       = "%s; waited %s for user approval" // as in "finished after 1s; waited 44s for user approval"
+	SilentTask             = "%s with no output"               // a task that wrote nothing, as in "running for 12s with no output"
+	TaskRun                = "run %d"                          // the run of a restarted task, as in "run 2"
+	PreviousTaskRun        = "run %d: %s"                      // an earlier run in /task cat, as in "run 1: failed"
+	TaskRespawns           = "respawns on exit"                // a task that starts again when it exits
 )
 
 // The subagents that /subs lists and /sub reads. A row shows the activity, as in "4 tool calls,

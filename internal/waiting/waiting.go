@@ -32,6 +32,14 @@ func Track(ctx context.Context) (context.Context, func() time.Duration) {
 	return context.WithValue(ctx, key{}, wait), wait.get
 }
 
+func EnsureTracked(ctx context.Context) context.Context {
+	if _, isTracked := ctx.Value(key{}).(*personWait); isTracked {
+		return ctx
+	}
+	ctx, _ = Track(ctx)
+	return ctx
+}
+
 func Begin(ctx context.Context) func() {
 	wait, isTracked := ctx.Value(key{}).(*personWait)
 	if !isTracked {
@@ -67,16 +75,20 @@ type Observation struct {
 	Changes   <-chan struct{}
 }
 
-func Observe(ctx context.Context) Observation {
-	wait, isTracked := ctx.Value(key{}).(*personWait)
-	if !isTracked {
+func Observer(ctx context.Context) func() Observation {
+	wait, _ := ctx.Value(key{}).(*personWait)
+	return wait.observe
+}
+
+func (self *personWait) observe() Observation {
+	if self == nil {
 		return Observation{}
 	}
-	wait.mutex.Lock()
-	defer wait.mutex.Unlock()
-	waitTime := wait.total
-	if wait.holds > 0 {
-		waitTime += time.Since(wait.beganAt)
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	waitTime := self.total
+	if self.holds > 0 {
+		waitTime += time.Since(self.beganAt)
 	}
-	return Observation{WaitTime: waitTime, IsWaiting: wait.holds > 0, Changes: wait.changes}
+	return Observation{WaitTime: waitTime, IsWaiting: self.holds > 0, Changes: self.changes}
 }
