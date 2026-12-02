@@ -2,6 +2,8 @@
 
 ## [Next]
 
+## [0.37.0] — 2026-12-02
+
 - Tell model a background task's approval wait time
 - Render time passage notice beside other pending notices
 
