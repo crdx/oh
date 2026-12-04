@@ -61,6 +61,22 @@ func (self *Store) Count() int {
 	return len(self.entries)
 }
 
+func (self *Store) CopyFrom(sessionDirectory string) error {
+	source, err := Open(sessionDirectory, nil)
+	if err != nil {
+		return err
+	}
+	if source.Count() == 0 {
+		return nil
+	}
+	if err := self.save(source.entries); err != nil {
+		return err
+	}
+
+	self.entries = source.entries
+	return nil
+}
+
 func (self *Store) Push(text string) (int, error) {
 	entries := append(slices.Clone(self.entries), text)
 	if err := self.save(entries); err != nil {

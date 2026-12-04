@@ -2528,6 +2528,9 @@ func (self *App) carryOver(forkSource *sessions.ForkSource) {
 	}
 
 	self.carryTasks(events, forkSource.GetName())
+	if err := forkSource.CopyStash(self.getDraftStash()); err != nil {
+		self.notifyFailure(fmt.Sprintf(tr.StashCarryFailure, err))
+	}
 }
 
 func (self *App) carryTasks(events []agent.Event, sourceName string) {

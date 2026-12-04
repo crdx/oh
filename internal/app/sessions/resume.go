@@ -12,6 +12,7 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/drops"
 	"crdx.org/oh/internal/app/model"
+	"crdx.org/oh/internal/app/stash"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
@@ -62,6 +63,10 @@ func (self *ForkSource) GetMessageWithChatAt(message string, transcriptPath stri
 
 func (self *ForkSource) CopyChat(keeper *drops.Keeper) (string, error) {
 	return keeper.CopyFile(self.SourceChatPath, self.DroppedChatName)
+}
+
+func (self *ForkSource) CopyStash(destination *stash.Store) error {
+	return destination.CopyFrom(filepath.Dir(self.SourceChatPath))
 }
 
 func GetForkSource(directory string, workspace *work.Space, name string, userMessage string) (*ForkSource, error) {

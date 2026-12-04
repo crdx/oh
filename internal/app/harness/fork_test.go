@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"crdx.org/oh/internal/app/bar"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/input"
@@ -18,7 +19,9 @@ import (
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/modeToggle"
+	"crdx.org/oh/internal/app/segment/stashCount"
 	"crdx.org/oh/internal/app/sessions"
+	"crdx.org/oh/internal/app/stash"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/work"
@@ -33,6 +36,7 @@ func storedGoldenForkSource(
 	t *testing.T,
 	workspaceDir string,
 	meta store.Meta,
+	drafts []string,
 	events ...agent.Event,
 ) *sessions.ForkSource {
 	t.Helper()
@@ -45,6 +49,15 @@ func storedGoldenForkSource(
 	}
 	for _, event := range append([]agent.Event{{Kind: agent.UserMessageEvent, Text: "begin"}}, events...) {
 		if err := log.Event(event); err != nil {
+			t.Fatal(err)
+		}
+	}
+	draftStash, err := stash.Open(session.Dir(directory, log.Name()), log.EnsurePersisted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, draft := range drafts {
+		if _, err := draftStash.Push(draft); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -89,6 +102,8 @@ type forkGoldenPaths struct {
 
 type forkGoldenSource struct {
 	events           func(paths forkGoldenPaths) []agent.Event
+	drafts           []string
+	hasCorruptStash  bool
 	isOutsideSandbox bool
 	refusesPorts     bool
 	isHeadless       bool
@@ -152,6 +167,10 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 		t.Fatal(err)
 	}
 	self.recorder = record.New(log)
+	self.draftStash, err = stash.Open(session.Dir(sessionsDir, log.Name()), log.EnsurePersisted)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	workspaceDir := t.TempDir()
 	preparePathGrantCommands(t, self, openTestWorkspace(t, workspaceDir))
@@ -173,7 +192,12 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 	}
 	self.forwards = portgrant.NewForwards(forwarder, "127.9.9.9")
 
-	forkSource := storedGoldenForkSource(t, workspaceDir, store.Meta{}, source.events(paths)...)
+	forkSource := storedGoldenForkSource(t, workspaceDir, store.Meta{}, source.drafts, source.events(paths)...)
+	if source.hasCorruptStash {
+		if err := os.WriteFile(filepath.Join(filepath.Dir(forkSource.SourceChatPath), stash.FileName), []byte("{"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	self.carryOver(forkSource)
 	self.start(forkSource.GetInitialUserMessage(forkSource.DroppedChatName))
@@ -205,6 +229,13 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 
 	inputLine := edit.NewInput(nil)
 	self.inputLine = inputLine
+	if len(source.drafts) > 0 {
+		layout, err := configFrom(t, "").BuildLayout(availableSegments(work.At(workspaceMarker), self))
+		if err != nil {
+			t.Fatal(err)
+		}
+		self.display.bar = bar.NewConfiguration(nil, layout)
+	}
 	self.show(inputLine)
 
 	sessionName := log.Name()
@@ -231,6 +262,14 @@ func TestGoldenAForkCarriesItsSourceOver(t *testing.T) {
 	sources := map[string]forkGoldenSource{
 		"a source holding nothing to carry": {
 			events: func(forkGoldenPaths) []agent.Event { return nil },
+		},
+		"stashed drafts carried over": {
+			drafts: []string{"check the docs", "run the tests"},
+			events: func(forkGoldenPaths) []agent.Event { return nil },
+		},
+		"an unreadable stash left behind": {
+			hasCorruptStash: true,
+			events:          func(forkGoldenPaths) []agent.Event { return nil },
 		},
 		"a grant carried over": {
 			events: func(paths forkGoldenPaths) []agent.Event {
@@ -343,7 +382,7 @@ func TestGoldenAForkDrawsItsSourcesModeAndConfinement(t *testing.T) {
 	modeOf := func(isChosen bool) func() string {
 		return func() string {
 			recordedCaps := caps.Read | caps.Shell | caps.Git
-			forkSource := storedGoldenForkSource(t, t.TempDir(), store.Meta{}, caps.ModeEvent(recordedCaps))
+			forkSource := storedGoldenForkSource(t, t.TempDir(), store.Meta{}, nil, caps.ModeEvent(recordedCaps))
 			forkedCaps, _ := sessions.ForkedCaps(caps.Read|caps.Shell|caps.Write, "", isChosen, "", forkSource)
 
 			forkedHarness := &App{mode: caps.NewMode(forkedCaps)}
@@ -355,14 +394,19 @@ func TestGoldenAForkDrawsItsSourcesModeAndConfinement(t *testing.T) {
 			return modeSegment.Render(segment.Context{})
 		}
 	}
-	rulesOf := func(isSourceYolo bool, isYoloChosen bool) func() string {
+	rulesOf := func(isSourceYolo bool, isYoloChosen bool, drafts []string) func() string {
 		return func() string {
-			forkSource := storedGoldenForkSource(t, t.TempDir(), store.Meta{Yolo: isSourceYolo})
+			forkSource := storedGoldenForkSource(t, t.TempDir(), store.Meta{Yolo: isSourceYolo}, drafts)
 			forkedHarness := &App{runMode: runMode{isYolo: sessions.ForkedConfinement(isYoloChosen, forkSource)}}
+			forkedHarness.carryOver(forkSource)
+			stashSegment, err := stashCount.New(forkedHarness.stashCount)(nil)
+			if err != nil {
+				t.Fatal(err)
+			}
 			block := input.Block{
 				Top:    input.Ruler{Left: "oh"},
 				Input:  edit.Frame{Rows: []string{"> carry on"}},
-				Bottom: input.Ruler{Right: "rxw ngl"},
+				Bottom: input.Ruler{Left: stashSegment.Render(segment.Context{}), Right: "rxw ngl"},
 				Rule:   forkedHarness.ruleStyle(),
 			}
 			rows, _, _ := block.Rows(narrowColumns)
@@ -372,10 +416,11 @@ func TestGoldenAForkDrawsItsSourcesModeAndConfinement(t *testing.T) {
 	}
 
 	compareWithGolden(t, "fork-mode", ".ansi", map[string]func() string{
-		"source left in rxg, forked without -c":           modeOf(false),
-		"source left in rxg, forked with -c rxw":          modeOf(true),
-		"sandboxed source, forked without the flag":       rulesOf(false, false),
-		"sandboxed source, forked with the flag":          rulesOf(false, true),
-		"source outside the sandbox, forked without flag": rulesOf(true, false),
+		"source left in rxg, forked without -c":               modeOf(false),
+		"source left in rxg, forked with -c rxw":              modeOf(true),
+		"sandboxed source, forked without the flag":           rulesOf(false, false, nil),
+		"sandboxed source, forked with the flag":              rulesOf(false, true, nil),
+		"source outside the sandbox, forked without flag":     rulesOf(true, false, nil),
+		"sandboxed source with a stash, forked with the flag": rulesOf(false, true, []string{"review the diffs"}),
 	})
 }

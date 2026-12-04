@@ -150,6 +150,21 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+=== an unreadable stash left behind ===
+
+ This session was forked from able-dolphin.
+ Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
+ Its own opening message will say whether able-dolphin was forked from an earlier session.
+ If so, follow the chain to get the full context.
+
+
+Model returned no reply.
+
+ ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+ │ Could not carry over stashed drafts: read stash: read state: unexpected end of JSON input      │
+─┴────────────────────────────────────────────────────────────────────────────────────────────────┴─
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
 === everything carried over at once ===
 
  🤖 Granted temporary read-only access to
@@ -203,6 +218,19 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+=== stashed drafts carried over ===
+
+ This session was forked from able-dolphin.
+ Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
+ Its own opening message will say whether able-dolphin was forked from an earlier session.
+ If so, follow the chain to get the full context.
+
+
+Model returned no reply.
+
+── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
+
+── workspace ─ 🗃️ 2 ────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
 === tasks carried into a headless fork ===
 
  🤖 Tasks task-1 and task-2 were running in session able-dolphin when this session was forked from

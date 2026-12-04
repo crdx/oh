@@ -3,6 +3,7 @@ package harness
 import (
 	"bytes"
 	"errors"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -166,6 +167,62 @@ func TestPoppingAnEmptyStashLeavesTheDraftAndSaysWhy(t *testing.T) {
 	}
 	if got := self.feedback.Message().Text; got != tr.StashEmpty {
 		t.Errorf("empty pop said %q", got)
+	}
+}
+
+func TestAForkKeepsAnIndependentCopyOfStashedDrafts(t *testing.T) {
+	const (
+		pressStash   = "\x13"
+		firstDraft   = "check the docs"
+		lastDraft    = "try another approach"
+		sourceAnswer = "Ready for drafts."
+		forkAnswer   = "The fork is ready."
+	)
+	rig := newInteractiveRig(t, sourceAnswer, forkAnswer)
+	conversation := rig.start("--yolo", "-m", "opencode-go/fake", "Begin the source session.")
+	conversation.waitFor(sourceAnswer)
+	conversation.typeAndSettle(firstDraft + pressStash + lastDraft + pressStash)
+	conversation.requireShown("🗃️ 2")
+
+	stored := rig.storedSessions()
+	if len(stored) != 1 {
+		t.Fatalf("got %d sessions before /fork, want 1", len(stored))
+	}
+	sourceName := stored[0].Name
+	forkPrompt := "This session was forked from " + sourceName
+	conversation.typeText("/fork -m opencode-go/fake" + pressEnter)
+	conversation.waitFor(forkPrompt)
+	conversation.waitFor(forkAnswer)
+	conversation.requireShown("🗃️ 2")
+	conversation.requireHidden(firstDraft)
+	conversation.requireHidden(lastDraft)
+	conversation.quit()
+
+	stored = rig.storedSessions()
+	if len(stored) != 2 {
+		t.Fatalf("got %d sessions after /fork, want 2", len(stored))
+	}
+	forkName := stored[0].Name
+	if forkName == sourceName {
+		forkName = stored[1].Name
+	}
+	resumed := rig.start("-r", forkName)
+	resumed.waitFor(forkPrompt)
+	resumed.typeAndSettle(pressStash)
+	resumed.requireShown(lastDraft)
+	resumed.requireShown("🗃️ 1")
+	resumed.typeAndSettle(clearInput + pressStash)
+	resumed.requireShown(firstDraft)
+	resumed.requireHidden("🗃️")
+	resumed.typeAndSettle(clearInput)
+	resumed.quit()
+
+	sourceStash, err := stash.Open(filepath.Join(rig.stateDirectory, "org.crdx", "oh", "sessions", sourceName), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := sourceStash.Count(); got != 2 {
+		t.Errorf("source still has %d stashed drafts, want 2", got)
 	}
 }
 

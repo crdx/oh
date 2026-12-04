@@ -624,6 +624,7 @@ const (
 const (
 	StashFailure        = "Could not stash the draft: %s"           // when ^S cannot stash the draft, with the reason
 	StashRestoreFailure = "Could not restore the stashed draft: %s" // when ^S cannot restore a stashed draft, with the reason
+	StashCarryFailure   = "Could not carry over stashed drafts: %v" // when a fork cannot copy the stash, with the reason
 	StashEmpty          = "The stash is empty."                     // when ^Shift+S finds nothing to swap
 	RedrawTime          = "Redrawn in %s"                           // after ^L, with the redraw-timing experiment on
 )
