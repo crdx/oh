@@ -24730,7 +24730,6 @@ func declaredToolScript(t *testing.T) string {
 }
 
 func TestADeclaredToolRunsItsOwnCommandAndReportsWhatItSaid(t *testing.T) {
-	script := declaredToolScript(t)
 	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
 		Model: "fake",
 		Turns: []sim.Turn{
@@ -24740,7 +24739,7 @@ func TestADeclaredToolRunsItsOwnCommandAndReportsWhatItSaid(t *testing.T) {
 	}))
 	writeRigConfig(t, rig, `[tool.weather]
 description = "report the weather for a city"
-command = ["`+script+`"]
+command = ["/bin/bash", "-c", 'printf "forecast for %s\nOH_CAPS=%s\n" "$*" "${OH_CAPS-unset}"', "forecast"]
 permission = "allow"
 group = "a"
 parameters = [
@@ -24768,7 +24767,7 @@ parameters = [
 			reported = entry.Output
 		}
 	}
-	if reported != "forecast for --city London --days 2" {
+	if reported != "forecast for --city London --days 2\nOH_CAPS=rxwng" {
 		t.Errorf("the model was told %q", reported)
 	}
 }

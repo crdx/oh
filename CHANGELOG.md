@@ -3,6 +3,7 @@
 ## [Next]
 
 - List models in provider order with -l
+- Pass session capabilities to custom tools
 
 ## [0.37.0] — 2026-12-02
 

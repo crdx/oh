@@ -44,6 +44,7 @@ const (
 	toolVariable           = "OH_TOOL"
 	scratchVariable        = "OH_SCRATCH_DIR"
 	sessionVariable        = "OH_SESSION"
+	capsVariable           = "OH_CAPS"
 	groupWithheldFormat    = "%s access unavailable; ctrl+x %s grants it"
 )
 
@@ -86,6 +87,7 @@ type Options struct {
 	) error
 	GroupForTool   func(name string) string
 	IsGroupAllowed func(group string) bool
+	Caps           func() string
 }
 
 func New(declaration Declaration, options Options) (tool.Tool, error) {
@@ -519,7 +521,9 @@ func stoppedStatus(output string, note string) string {
 
 func environment(inheritedEnvironment []string, name string, options Options) []string {
 	result := slices.DeleteFunc(slices.Clone(inheritedEnvironment), func(entry string) bool {
-		return strings.HasPrefix(entry, scratchVariable+"=") || strings.HasPrefix(entry, sessionVariable+"=")
+		return strings.HasPrefix(entry, scratchVariable+"=") ||
+			strings.HasPrefix(entry, sessionVariable+"=") ||
+			strings.HasPrefix(entry, capsVariable+"=")
 	})
 	result = append(result, toolVariable+"="+name)
 	if options.Scratch != "" {
@@ -527,6 +531,9 @@ func environment(inheritedEnvironment []string, name string, options Options) []
 	}
 	if options.Session != "" {
 		result = append(result, sessionVariable+"="+options.Session)
+	}
+	if options.Caps != nil {
+		result = append(result, capsVariable+"="+options.Caps())
 	}
 	return result
 }

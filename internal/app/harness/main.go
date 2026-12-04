@@ -1431,6 +1431,7 @@ func run(
 		Session:        log.Name(),
 		GroupForTool:   frozenToolGroups.GroupOf,
 		IsGroupAllowed: mode.Allows,
+		Caps:           func() string { return mode.Current().Flags() },
 		Approve: func(
 			ctx context.Context,
 			name string,

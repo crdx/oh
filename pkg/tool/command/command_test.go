@@ -418,6 +418,43 @@ func TestTheCommandReadsTheSessionAndScratchDirectoryItWasGiven(t *testing.T) {
 	}
 }
 
+func TestTheCommandReadsTheCurrentCapsOnEachCall(t *testing.T) {
+	t.Setenv("OH_CAPS", "rxwng")
+	declaration := command.Declaration{
+		Name:        "report_caps",
+		Description: "report the current capabilities",
+		Command:     []string{writeScript(t, `printf '%s\n' "${OH_CAPS-unset}"`)},
+	}
+
+	var flags string
+	subject, err := command.New(declaration, command.Options{Caps: func() string { return flags }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, wanted := range []string{"rxs", "rxws"} {
+		flags = wanted
+		output, err := call(t, subject, `{}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if output != wanted {
+			t.Errorf("OH_CAPS is %q, want %q", output, wanted)
+		}
+	}
+
+	withoutCaps, err := command.New(declaration, command.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	output, err := call(t, withoutCaps, `{}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if output != "unset" {
+		t.Errorf("OH_CAPS is %q, want it unset with no Caps callback", output)
+	}
+}
+
 func TestTheApprovalSeesEverySuppliedArgumentAndCanRefuseIt(t *testing.T) {
 	refusal := errors.New("the user said no")
 	var askedName string
