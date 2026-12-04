@@ -2,7 +2,7 @@
  receive a Chat Completions error envelope
 
 
-Model overloaded
+The endpoint reported an error: model overloaded
 
 
  continue after the endpoint error

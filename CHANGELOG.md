@@ -5,6 +5,7 @@
 - List models in provider order with -l
 - Pass session capabilities to custom tools
 - Stop custom tool grants from adding built-in capabilities
+- Attribute completion stream errors to the actual endpoint
 
 ## [0.37.0] — 2026-12-02
 

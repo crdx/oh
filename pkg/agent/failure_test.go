@@ -94,6 +94,25 @@ func TestFailureTextRendersSemanticFieldsAndOldText(t *testing.T) {
 			}},
 			want: "the stream ended",
 		},
+		"stream error": {
+			event: agent.Event{Failure: &agent.Failure{
+				Kind:    agent.StreamFailure,
+				Message: "XML syntax error on line 4",
+			}},
+			want: "the endpoint reported an error: XML syntax error on line 4",
+		},
+		"stream error without a message": {
+			event: agent.Event{Failure: &agent.Failure{Kind: agent.StreamFailure}},
+			want:  "the endpoint reported an error",
+		},
+		"stream context": {
+			event: agent.Event{Failure: &agent.Failure{
+				Kind:    agent.StreamFailure,
+				Context: "summarise",
+				Message: "model overloaded",
+			}},
+			want: "summarise: the endpoint reported an error: model overloaded",
+		},
 		"old text": {
 			event: agent.Event{Text: "an error recorded before structured failures"},
 			want:  "an error recorded before structured failures",

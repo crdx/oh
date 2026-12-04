@@ -12,7 +12,10 @@ type FailureKind string
 const (
 	GenericFailure    FailureKind = "generic_error"
 	HTTPStatusFailure FailureKind = "http_status"
+	StreamFailure     FailureKind = "stream_error"
 )
+
+const streamFailurePreface = "the endpoint reported an error"
 
 type Failure struct {
 	Kind       FailureKind `json:"kind"`
@@ -91,12 +94,26 @@ func (self Failure) Text() string {
 			message += ": " + body
 		}
 	}
-
-	if self.Context != "" && message != "" {
-		return self.Context + ": " + message
+	if self.Kind == StreamFailure {
+		message = joinedFailureText(streamFailurePreface, message)
 	}
 
-	return message
+	if message == "" {
+		return ""
+	}
+
+	return joinedFailureText(self.Context, message)
+}
+
+func joinedFailureText(preface string, message string) string {
+	if preface == "" {
+		return message
+	}
+	if message == "" {
+		return preface
+	}
+
+	return preface + ": " + message
 }
 
 func failureContext(outer error, inner error) string {

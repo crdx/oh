@@ -321,8 +321,8 @@ func TestAFailedTurnIsReported(t *testing.T) {
 				t.Fatal("expected the failure to be reported")
 			}
 
-			if err.Error() != "the model is overloaded" {
-				t.Errorf("expected the endpoint's own words, got %q", err)
+			if failure := agent.FailureFrom(err); failure.Message != "the model is overloaded" {
+				t.Errorf("expected the endpoint's own words, got %+v", *failure)
 			}
 		})
 	}

@@ -1,7 +1,7 @@
 {"kind":"head","version":24,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"medium","system_prompt":"You are a test assistant."}}
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"user_message","text":"receive a Chat Completions error envelope"}}
-{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"model overloaded"}}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"stream_error","message":"model overloaded"}}}
 {"kind":"item","payload":{"role":"user","content":"receive a Chat Completions error envelope"}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"user_message","text":"continue after the endpoint error"}}

@@ -166,6 +166,18 @@ type chunkError struct {
 	Message string `json:"message"`
 }
 
+type streamError struct {
+	message string
+}
+
+func (self *streamError) Error() string {
+	return self.DescribeFailure().Text()
+}
+
+func (self *streamError) DescribeFailure() agent.Failure {
+	return agent.Failure{Kind: agent.StreamFailure, Message: self.message}
+}
+
 func readReply(body io.Reader, yield agent.Yield) (*reply, error) {
 	reply := &reply{tools: make(map[int]*arrivingCall)}
 	err := sse.Read(body, func(payload string) (bool, error) {
@@ -204,7 +216,7 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 		return true, err
 	}
 	if chunk.Error != nil {
-		return true, errors.New(chunk.Error.Message)
+		return true, &streamError{message: chunk.Error.Message}
 	}
 	if chunk.Usage != nil && chunk.Usage.PromptTokens > 0 {
 		self.usage = chunk.Usage.normalised()
