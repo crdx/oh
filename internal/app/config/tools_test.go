@@ -217,8 +217,11 @@ func TestCustomToolsCanShareAModeGroup(t *testing.T) {
 	}
 }
 
-func TestACustomToolCanEnableItsModeGroupByDefault(t *testing.T) {
+func TestGrantedToolsOnlyEnableCustomGroupsByDefault(t *testing.T) {
 	config, _ := configWithACustomTool(t, `
+		[default]
+		caps = "rxs"
+
 		[tool.weather]
 		description = "report the weather"
 		command = ["true"]
@@ -230,10 +233,21 @@ func TestACustomToolCanEnableItsModeGroupByDefault(t *testing.T) {
 		command = ["true"]
 		group = "d"
 		granted = true
+
+		[tool.update_forecast]
+		description = "update the forecast"
+		command = ["true"]
+		group = "w"
+		granted = true
 	`)
 
-	if got := config.DefaultToolGroupFlags(nil); got != "cd" {
-		t.Errorf("got default groups %q", got)
+	defaultFlags := string(config.Defaults.Caps) + config.DefaultToolGroupFlags(nil)
+	grantedCaps, grantedGroups, err := config.ParseCaps(defaultFlags)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if grantedCaps.Flags() != "rxs" || grantedGroups != "cd" {
+		t.Errorf("got default caps %q and groups %q, want rxs and cd", grantedCaps.Flags(), grantedGroups)
 	}
 	if got := config.DefaultToolGroupFlags([]string{"weather"}); got != "c" {
 		t.Errorf("got selected default groups %q", got)

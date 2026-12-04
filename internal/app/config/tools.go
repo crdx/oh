@@ -192,6 +192,9 @@ func (self Config) DefaultToolGroupFlags(selectedToolNames []string) string {
 		if !setting.IsGranted || setting.Group == "" {
 			continue
 		}
+		if _, isBuiltIn := caps.Named(setting.Group); isBuiltIn {
+			continue
+		}
 		if len(selectedToolNames) > 0 && !slices.Contains(selectedToolNames, name) {
 			continue
 		}

@@ -4,6 +4,7 @@
 
 - List models in provider order with -l
 - Pass session capabilities to custom tools
+- Stop custom tool grants from adding built-in capabilities
 
 ## [0.37.0] — 2026-12-02
 

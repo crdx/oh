@@ -314,13 +314,13 @@ The command runs on the host, in the workspace directory. The sandbox does not c
 | `group`       | one lowercase mode flag that must grant access                   |
 | `enabled`     | offer the tool to new sessions; `true` by default                |
 | `background`  | permit background calls; `false` by default for custom tools     |
-| `granted`     | grant its group at session start; `false` by default             |
+| `granted`     | grant its custom group at session start; `false` by default      |
 
 The model reads the description alone to choose a tool. Write it for the model. The subject leads the tool's call row and, when approval is required, its supplied arguments. Remove a tool's table or set `enabled = false` to stop offering it in new sessions.
 
 `concurrency` greater than one lets separate calls to this custom tool run together, up to that limit and `experimental.maximum_running_tasks`. Calls beyond the limit wait for a slot without consuming their command timeout. A task waiting for a slot shows as queued. This setting does not split one call into multiple tasks or make the model issue a batch; it only permits parallel execution when one model response contains multiple calls, or when calls run as background tasks. Leave it at one for commands that share mutable state without their own locking.
 
-A group using `x`, `w`, `n`, `g`, `l`, or `r` follows that built-in capability. Any other letter appears directly after those letters in the mode display, as in `rxw nglabc`, and ctrl+x followed by that letter toggles every tool in its group. Set `granted = true` on a tool or add its letter to `default.caps` to grant the group initially. Enabling one tool grants every tool sharing its group. An explicit `-c` overrides both defaults. Read is always granted, so a tool in group `r` is always available.
+A group using `r`, `x`, `w`, `s`, `n`, `l`, or `g` follows that built-in capability and ignores `granted`. A custom group letter appears after the built-in letters in the mode display, as in `rxw nglabc`, and ctrl+x followed by that letter toggles every tool in its group. Set `granted = true` on a tool in a custom group or add the letter to `default.caps` to grant the group initially. Enabling one tool grants every tool sharing its group. An explicit `-c` overrides both defaults. Read is always granted, so a tool in group `r` is always available.
 
 With `ask`, oh shows the supplied argument names and values after the tool's group grants access. A no tells the model to try something else. Print mode has nobody to ask, so the call fails. The string `permission = "ask"` uses the five-minute approval timeout. To change it, write `permission = { rule = "ask", timeout = "10m" }`; `rule` is required, and the optional positive `timeout` defaults to five minutes. The countdown starts when a queued question reaches the front. This timeout covers approval only; the tool's top-level `timeout` starts after approval and limits the command. `permission = "allow"` runs without a question, and a permission table that combines `allow` with a timeout is refused.
 
