@@ -86,7 +86,7 @@ func TestFreeGoModelsCarryZeroPricesWithoutMakingUnquotedModelsFree(t *testing.T
 	}
 }
 
-func TestListingPutsANamedFreeGoModelBeforePaidAndUnpricedModels(t *testing.T) {
+func TestListingPricesOnlyANamedFreeGoModelAtNothing(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "models.json")
 	models := []agent.Model{
 		{ID: "paid", EffortLevels: []string{"high"}, MaxOutputTokens: 32000, Wire: agent.CompletionsWire, Prices: &agent.TokenPrices{Input: 1, Output: 4}},
@@ -101,12 +101,17 @@ func TestListingPutsANamedFreeGoModelBeforePaidAndUnpricedModels(t *testing.T) {
 	if err := List(&output, path, nil, money.In("GBP", 0.8), everyoneSignedIn, Defaults{}, 0); err != nil {
 		t.Fatal(err)
 	}
-	text := output.String()
-	freeAt := strings.Index(text, "step-5-preview-free")
-	paidAt := strings.Index(text, "paid")
-	unknownAt := strings.Index(text, "unpriced")
-	if freeAt < 0 || paidAt <= freeAt || unknownAt <= paidAt || !strings.Contains(text, "£0.00") {
-		t.Errorf("free, paid and unpriced offers were not listed in cost order:\n%s", text)
+	freeOffers := 0
+	for line := range strings.SplitSeq(output.String(), "\n") {
+		if strings.Contains(line, "£0.00") {
+			freeOffers++
+			if !strings.Contains(line, "step-5-preview-free") {
+				t.Errorf("only the named free offer should cost £0.00:\n%s", output.String())
+			}
+		}
+	}
+	if freeOffers != 1 {
+		t.Errorf("expected the named free offer to cost £0.00:\n%s", output.String())
 	}
 }
 

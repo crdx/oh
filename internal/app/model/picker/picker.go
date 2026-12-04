@@ -94,16 +94,11 @@ func Choose(
 }
 
 func Print(output io.Writer, models []*Model, currency money.Currency, columns int) error {
-	rows := modelList{models: models, currency: currency, order: cheapestFirst}
+	rows := modelList{models: models, currency: currency}
 	if _, err := fmt.Fprintln(output, style.Column(rows.ColumnHeader(columns))); err != nil {
 		return err
 	}
-	indexes := make([]int, len(models))
 	for index := range models {
-		indexes[index] = index
-	}
-	rows.Sort(indexes)
-	for _, index := range indexes {
 		if _, err := fmt.Fprintln(output, rows.Row(index, false, columns)); err != nil {
 			return err
 		}

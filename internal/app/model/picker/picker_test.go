@@ -316,21 +316,19 @@ func TestCostSortingUsesUnroundedEstimatesAndLeavesUnknownPricesLast(t *testing.
 	}
 }
 
-func TestTheStaticListIsCheapestFirstWithoutChangingTheModels(t *testing.T) {
+func TestTheStaticListKeepsTheProviderOrder(t *testing.T) {
 	models := availableModels()
-	original := slices.Clone(models)
 	var listing strings.Builder
 	if err := Print(&listing, models, money.Dollar(), 0); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(models, original) {
-		t.Error("printing changed the caller's model order")
-	}
-	first := strings.Index(listing.String(), "DeepSeek Flash Vision")
-	second := strings.Index(listing.String(), "Codex 5.3")
-	third := strings.Index(listing.String(), "MiniMax M3")
-	if first < 0 || second <= first || third <= second {
-		t.Errorf("the list is not cheapest first:\n%s", listing.String())
+	previous := -1
+	for _, model := range models {
+		position := strings.Index(listing.String(), model.ID)
+		if position <= previous {
+			t.Fatalf("%s is out of the provider order:\n%s", model.ID, listing.String())
+		}
+		previous = position
 	}
 }
 

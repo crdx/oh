@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- List models in provider order with -l
+
 ## [0.37.0] — 2026-12-02
 
 - Tell model a background task's approval wait time
