@@ -26,14 +26,20 @@ type PathSource struct {
 	directory   string
 	getRegistry func() Registry
 	matcher     pathref.Matcher
+	list        pathref.Lister
 	indexes     map[string]*pathref.Index
 	announce    func()
 }
 
 func NewPathSource(directory string, getRegistry func() Registry) *PathSource {
+	return NewPathSourceWith(directory, getRegistry, ListPathDirectory)
+}
+
+func NewPathSourceWith(directory string, getRegistry func() Registry, list pathref.Lister) *PathSource {
 	return &PathSource{
 		directory:   directory,
 		getRegistry: getRegistry,
+		list:        list,
 	}
 }
 
@@ -86,14 +92,14 @@ func (self *PathSource) Results(word trigger.Word, limit int) trigger.Results {
 func (self *PathSource) listing(directory string) *pathref.Listing {
 	index, isFound := self.indexes[directory]
 	if !isFound {
-		index = pathref.NewIndexWith(directory, nil, listPathDirectory, time.Now)
+		index = pathref.NewIndexWith(directory, nil, self.list, time.Now)
 		self.indexes[directory] = index
 	}
 	index.Refresh(self.announce)
 	return index.Listing()
 }
 
-func listPathDirectory(ctx context.Context, directory string, _ []string) ([]string, bool, error) {
+func ListPathDirectory(ctx context.Context, directory string, _ []string) ([]string, bool, error) {
 	directoryEntries, err := os.ReadDir(directory)
 	if err != nil {
 		return nil, false, err

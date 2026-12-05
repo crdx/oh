@@ -452,6 +452,7 @@ type pathRefRig struct {
 	history        *edit.History
 	release        chan struct{}
 	ignoredRelease chan struct{}
+	pathListings   chan struct{}
 	output         *strings.Builder
 }
 
@@ -477,6 +478,7 @@ func newPathRefRig(t *testing.T, scenario pathRefScenario) *pathRefRig {
 		history:        edit.NewHistory("", historyLimit),
 		release:        make(chan struct{}),
 		ignoredRelease: make(chan struct{}),
+		pathListings:   make(chan struct{}),
 		output:         &strings.Builder{},
 	}
 	for _, line := range scenario.historyLines {
@@ -511,7 +513,7 @@ func newPathRefRig(t *testing.T, scenario pathRefScenario) *pathRefRig {
 		sources = append(
 			sources,
 			slash.NewSource(func() slash.Registry { return rig.app.commands }),
-			slash.NewPathSource(pathDirectory, func() slash.Registry { return rig.app.commands }),
+			slash.NewPathSourceWith(pathDirectory, func() slash.Registry { return rig.app.commands }, rig.gatedPathListing),
 		)
 	}
 	rig.app.completer = trigger.New(sources...)
@@ -578,6 +580,31 @@ func (self *pathRefRig) ignoredListingArrives() {
 	self.t.Helper()
 
 	close(self.ignoredRelease)
+	self.nextListingArrives()
+}
+
+func (self *pathRefRig) gatedPathListing(
+	ctx context.Context,
+	directory string,
+	excludedNames []string,
+) ([]string, bool, error) {
+	select {
+	case <-self.pathListings:
+	case <-ctx.Done():
+		return nil, false, ctx.Err()
+	}
+
+	return slash.ListPathDirectory(ctx, directory, excludedNames)
+}
+
+func (self *pathRefRig) pathListingArrives() {
+	self.t.Helper()
+
+	select {
+	case self.pathListings <- struct{}{}:
+	case <-time.After(5 * time.Second):
+		self.t.Fatal("nothing asked for a path listing")
+	}
 	self.nextListingArrives()
 }
 

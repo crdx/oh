@@ -167,13 +167,13 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			rig.show()
 			rig.typeText("/grant r ")
 			rig.press(tabKey)
-			rig.listingArrives()
+			rig.pathListingArrives()
 		}),
 		"26 tab chooses a grant path": commanding(func(rig *pathRefRig) {
 			rig.show()
 			rig.typeText("/grant rw ")
 			rig.press(tabKey)
-			rig.listingArrives()
+			rig.pathListingArrives()
 			rig.press(pathRefDown, tabKey)
 		}),
 		"27 enter sends a whole command that takes arguments": commanding(func(rig *pathRefRig) {
@@ -206,7 +206,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			rig.show()
 			rig.typeText("/grant r ~/doc")
 			rig.press(tabKey)
-			rig.listingArrives()
+			rig.pathListingArrives()
 		}),
 		"32 tab again after a command that takes nothing changes nothing": commanding(func(rig *pathRefRig) {
 			typing("/con")(rig)
@@ -226,13 +226,13 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			rig.show()
 			rig.typeText("/grant r notes.txt ")
 			rig.press(tabKey)
-			rig.listingArrives()
+			rig.pathListingArrives()
 		}),
 		"36 tab quotes a grant path holding a space": commanding(func(rig *pathRefRig) {
 			rig.show()
 			rig.typeText("/grant r notes.txt ~/documents/")
 			rig.press(tabKey)
-			rig.listingArrives()
+			rig.pathListingArrives()
 			rig.press(tabKey)
 			if got, want := rig.input.Text(), `/grant r notes.txt "~/documents/meeting notes.txt" `; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
@@ -242,7 +242,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			rig.show()
 			rig.typeText(`/grant r notes.txt "~/documents/mee`)
 			rig.press(tabKey)
-			rig.listingArrives()
+			rig.pathListingArrives()
 			rig.press(tabKey)
 			if got, want := rig.input.Text(), `/grant r notes.txt "~/documents/meeting notes.txt" `; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
@@ -255,7 +255,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 				rig.press(pathRefLeft)
 			}
 			rig.press(tabKey)
-			rig.listingArrives()
+			rig.pathListingArrives()
 			rig.press(tabKey)
 			if got, want := rig.input.Text(), "/grant r ~/notes.txt ~/documents/"; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
@@ -265,9 +265,9 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			rig.show()
 			rig.typeText("/grant r notes.txt ~/documents/old")
 			rig.press(tabKey)
-			rig.listingArrives()
+			rig.pathListingArrives()
 			rig.press(tabKey)
-			rig.nextListingArrives()
+			rig.pathListingArrives()
 			if got, want := rig.input.Text(), `/grant r notes.txt "~/documents/old drafts/`; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
 			}
