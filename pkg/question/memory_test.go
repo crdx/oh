@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strconv"
+	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -417,4 +418,119 @@ func TestChangingAnOptionsLifetimeInvalidatesTheRememberedAnswer(t *testing.T) {
 			}
 		})
 	}
+}
+
+type heldApprovalContext struct {
+	release      <-chan struct{}
+	cancellation <-chan struct{}
+}
+
+func (self heldApprovalContext) Deadline() (time.Time, bool) {
+	return time.Time{}, false
+}
+
+func (self heldApprovalContext) Done() <-chan struct{} {
+	return self.cancellation
+}
+
+func (self heldApprovalContext) Err() error {
+	<-self.release
+	select {
+	case <-self.cancellation:
+		return context.Canceled
+	default:
+		return nil
+	}
+}
+
+func (self heldApprovalContext) Value(any) any {
+	return nil
+}
+
+func TestTheLastWaitingApprovalWakesTheInterfaceWhenItNeedsNoQuestion(t *testing.T) {
+	for _, shouldCancel := range []bool{false, true} {
+		synctest.Test(t, func(t *testing.T) {
+			broker := question.NewBroker()
+			t.Cleanup(broker.Open())
+			first := startApproval(t.Context(), broker, "fetch")
+			<-broker.Changes()
+			cancellation := make(chan struct{})
+			release := make(chan struct{})
+			releaseApproval := sync.OnceFunc(func() { close(release) })
+			defer releaseApproval()
+			second := startApproval(heldApprovalContext{release: release, cancellation: cancellation}, broker, "fetch")
+			synctest.Wait()
+
+			view := broker.View()
+			if view.State != question.Asking || view.Request == nil {
+				t.Fatal("the first approval was not presented")
+			}
+			view.Request.Choose(2)
+			if err := <-first; err != nil {
+				t.Fatal(err)
+			}
+			<-broker.Changes()
+			if view := broker.View(); view.State != question.Handoff || view.Request != nil {
+				t.Fatal("the queue lost the approval preparing to ask")
+			}
+
+			var wantedError error
+			if shouldCancel {
+				close(cancellation)
+				wantedError = context.Canceled
+			}
+			releaseApproval()
+			if err := <-second; !errors.Is(err, wantedError) {
+				t.Fatalf("got %v, want %v", err, wantedError)
+			}
+			select {
+			case <-broker.Changes():
+			default:
+				t.Fatal("the interface was not told that the queue cleared")
+			}
+			if view := broker.View(); view.State != question.Idle || view.Request != nil {
+				t.Fatal("the queue still had an approval after both finished")
+			}
+		})
+	}
+}
+
+func TestARequestLeavingItsMemoryGateJoinsTheBackOfTheDisplayQueue(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		broker := question.NewBroker()
+		defer broker.Open()()
+
+		first := startApproval(t.Context(), broker, "fetch")
+		synctest.Wait()
+		firstRequest := broker.Current()
+		second := startApproval(t.Context(), broker, "fetch")
+		synctest.Wait()
+		other := startApproval(t.Context(), broker, "lookup")
+		synctest.Wait()
+
+		firstRequest.Choose(0)
+		if err := <-first; err != nil {
+			t.Fatal(err)
+		}
+		synctest.Wait()
+		view := broker.View()
+		if view.State != question.Asking || view.Request.Question.Key != "lookup" {
+			t.Fatalf("the gate waiter overtook an already queued approval: %+v", view)
+		}
+		view.Request.Choose(0)
+		if err := <-other; err != nil {
+			t.Fatal(err)
+		}
+		view = broker.View()
+		if view.State != question.Asking || view.Request == firstRequest || view.Request.Question.Key != "fetch" {
+			t.Fatalf("the second fetch was not promoted as its own request: %+v", view)
+		}
+		view.Request.Choose(0)
+		if err := <-second; err != nil {
+			t.Fatal(err)
+		}
+		if view := broker.View(); view.State != question.Idle {
+			t.Fatalf("the broker did not return to idle: %+v", view)
+		}
+	})
 }

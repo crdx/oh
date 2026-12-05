@@ -181,13 +181,14 @@ type terminationState struct {
 }
 
 type questionState struct {
-	broker      *question.Broker
-	request     *question.Request
-	cursor      int
-	scroll      int
-	isAnnounced bool
-	announceAt  time.Time
-	withdraw    func()
+	broker       *question.Broker
+	request      *question.Request
+	cursor       int
+	scroll       int
+	isHandingOff bool
+	isAnnounced  bool
+	announceAt   time.Time
+	withdraw     func()
 }
 
 type App struct {
@@ -243,6 +244,7 @@ type App struct {
 	isDiscardingPaste    bool
 	transition           cycle.Transition
 	queuedTurn           turn.Queue
+	wasQueueShown        bool
 	queueRevealAt        time.Time
 	currentTurn          Turn
 	undo                 undoState
@@ -365,6 +367,7 @@ func (self *App) begin(message string) cycle.Transition {
 		CurrencyRefreshes: self.currencyRefreshes(),
 		OnCurrencyRefresh: self.currencyRefreshed,
 		OnDraw:            func() { self.drawAfterEvent(inputLine) },
+		Present:           self.screen.Sync,
 		Watch:             self.watchStalls,
 	})
 	self.endHostCommand()
@@ -492,6 +495,10 @@ func (self *App) discardPastedKey(inputLine *edit.Input, keypress key.Key) bool 
 }
 
 func (self *App) answerQuestion(keypress key.Key) {
+	if self.question.isHandingOff {
+		return
+	}
+
 	request := self.question.request
 	options := len(request.Question.Options)
 
@@ -526,7 +533,7 @@ func (self *App) answerQuestion(keypress key.Key) {
 		return
 	}
 
-	self.finishQuestion()
+	self.onQuestionChange()
 }
 
 func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
@@ -1237,13 +1244,7 @@ func (self *App) show(inputLine *edit.Input) {
 	columns := self.screen.Columns()
 	frame := inputLine.Frame(columns)
 	tabWidth := input.FeedbackContentWidth(columns)
-	if self.currentTurn.HasInterjections() {
-		if self.queueRevealAt.IsZero() {
-			self.queueRevealAt = self.getNow().Add(queuedNoticeDelay)
-		}
-	} else {
-		self.queueRevealAt = time.Time{}
-	}
+	self.updateQueueReveal()
 	queue := self.queue(tabWidth)
 	topWidth := columns
 	if !self.feedback.IsEmpty() || len(queue.Rows) > 0 {
@@ -1364,6 +1365,29 @@ func (self *App) ruleStyle() style.Style {
 	}
 }
 
+func (self *App) updateQueueReveal() {
+	if !self.currentTurn.HasInterjections() {
+		self.queueRevealAt = time.Time{}
+		self.wasQueueShown = false
+		return
+	}
+	at := self.getNow()
+	switch {
+	case self.wasQueueShown, !self.isSendingQueue():
+		self.wasQueueShown = true
+		self.queueRevealAt = time.Time{}
+	case self.queueRevealAt.IsZero():
+		self.queueRevealAt = at.Add(queuedNoticeDelay)
+	case !at.Before(self.queueRevealAt):
+		self.wasQueueShown = true
+		self.queueRevealAt = time.Time{}
+	}
+}
+
+func (self *App) isSendingQueue() bool {
+	return self.currentTurn.Running() && self.currentTurn.Cancelled() && !self.keepsStoppedQueue()
+}
+
 func (self *App) queue(columns int) painter.Queue {
 	var notices []string
 	if self.currentTurn.Running() {
@@ -1371,7 +1395,7 @@ func (self *App) queue(columns int) painter.Queue {
 	}
 
 	messages := self.currentTurn.GetInterjections()
-	isSending := self.currentTurn.Running() && self.currentTurn.Cancelled() && !self.keepsStoppedQueue()
+	isSending := self.isSendingQueue()
 	if isSending && !self.queueRevealAt.IsZero() && self.getNow().Before(self.queueRevealAt) {
 		messages = nil
 	}
@@ -1453,15 +1477,26 @@ func (self *App) questionChanges() <-chan struct{} {
 }
 
 func (self *App) onQuestionChange() {
-	request := self.question.broker.Current()
-	if request == self.question.request {
+	view := self.question.broker.View()
+	if view.State == question.Handoff {
+		if self.question.request != nil && !self.question.isHandingOff {
+			self.withdrawQuestionAnnouncement()
+			self.question.isHandingOff = true
+		}
 		return
 	}
 
-	self.finishQuestion()
-
+	request := view.Request
+	if request == self.question.request {
+		return
+	}
+	self.withdrawQuestionAnnouncement()
+	self.question.isHandingOff = false
 	self.question.request = request
 	if request == nil {
+		if self.currentTurn.painter != nil {
+			self.currentTurn.painter.ResumeTiming()
+		}
 		return
 	}
 
@@ -1487,7 +1522,7 @@ func (self *App) announceQuestion() {
 }
 
 func (self *App) observeQuestionFocus(at time.Time) {
-	if self.question.request == nil || self.question.isAnnounced {
+	if self.question.request == nil || self.question.isHandingOff || self.question.isAnnounced {
 		return
 	}
 
@@ -1510,21 +1545,12 @@ func (self *App) nextQuestionAnnouncement() time.Time {
 	return self.question.announceAt
 }
 
-func (self *App) finishQuestion() {
-	if self.question.request == nil {
-		return
-	}
-
-	self.question.request = nil
+func (self *App) withdrawQuestionAnnouncement() {
 	self.question.isAnnounced = false
 	self.question.announceAt = time.Time{}
 	if self.question.withdraw != nil {
 		self.question.withdraw()
 		self.question.withdraw = nil
-	}
-
-	if self.currentTurn.painter != nil {
-		self.currentTurn.painter.ResumeTiming()
 	}
 }
 
@@ -2137,7 +2163,7 @@ func (self *App) restore(storedSession *store.Session) {
 	self.restoreTasks(storedSession.Events)
 	self.restoreChildren(storedSession.Events)
 
-	self.replayFromTop(len(self.recordedEvents))
+	self.screen.Sync(func() { self.replayFromTop(len(self.recordedEvents)) })
 }
 
 func (self *App) newPainter(isRunning bool) *painter.Picasso {

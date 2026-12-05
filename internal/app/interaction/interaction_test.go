@@ -481,3 +481,27 @@ func openTerminal(t *testing.T) *os.File {
 
 	return terminal
 }
+
+func TestAnEventAndItsDrawShareOnePresentation(t *testing.T) {
+	keys := make(chan key.Key, 1)
+	keys <- key.Key{Code: key.Enter}
+	close(keys)
+	var stages []string
+	run(keys, nil, nil, func() {}, nil, Handler{
+		GetTurnEvents: func() <-chan turn.Event { return nil },
+		OnKey: func(key.Key) bool {
+			stages = append(stages, "apply the event")
+			return true
+		},
+		OnDraw: func() { stages = append(stages, "compose the view") },
+		Present: func(draw func()) {
+			stages = append(stages, "start preparing")
+			draw()
+			stages = append(stages, "publish the frame")
+		},
+	})
+	want := []string{"start preparing", "apply the event", "compose the view", "publish the frame"}
+	if !slices.Equal(stages, want) {
+		t.Errorf("got %q, want %q", stages, want)
+	}
+}

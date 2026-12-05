@@ -40,6 +40,10 @@ const (
 
 const Reset = "\x1b[0m"
 
+func Frame(body string) string {
+	return BeginFrame + body + EndFrame
+}
+
 func Up(rows int) string {
 	return "\x1b[" + strconv.Itoa(rows) + "A"
 }

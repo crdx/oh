@@ -2,6 +2,7 @@
 
 ## [Next]
 
+- Remain with current view visible until replacement is ready
 - Update error message rendering (shorten most, clarify some)
 - Always accept settings cli flags regardless of subcommand
 - Keep existing configured values when appending to settings

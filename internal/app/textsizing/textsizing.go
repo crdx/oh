@@ -9,6 +9,7 @@ import (
 
 	"golang.org/x/term"
 
+	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/tty"
 )
 
@@ -32,7 +33,7 @@ func Detect(input *os.File, output *os.File) bool {
 	}
 	defer func() { _ = term.Restore(int(input.Fd()), terminalState) }()
 
-	if _, err := io.WriteString(output, beginProbe+endProbe); err != nil {
+	if _, err := io.WriteString(output, ansi.Frame(beginProbe+endProbe)); err != nil {
 		return false
 	}
 

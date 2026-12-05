@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"testing"
 
+	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/style"
 )
 
@@ -20,16 +21,17 @@ func TestMenuRenderingReturnsEveryLineToColumnZero(t *testing.T) {
 
 func TestMenuPresentationAlwaysRestoresTheCursorAndStyle(t *testing.T) {
 	var output bytes.Buffer
-	restore, err := beginMenuPresentation(&output)
+	const frame = "the menu is ready"
+	restore, err := beginMenuPresentation(&output, frame)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if output.String() != hideCursor {
+	if output.String() != ansi.Frame(hideCursor+frame) {
 		t.Errorf("menu began with %q", output.String())
 	}
 
 	restore()
-	want := hideCursor + restoreMenuPresentation
+	want := ansi.Frame(hideCursor+frame) + ansi.Frame(restoreMenuPresentation)
 	if output.String() != want {
 		t.Errorf("menu lifecycle wrote %q, want %q", output.String(), want)
 	}

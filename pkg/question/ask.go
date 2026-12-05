@@ -6,8 +6,6 @@ import (
 	"slices"
 	"sync"
 	"time"
-
-	"crdx.org/oh/internal/waiting"
 )
 
 var (
@@ -95,12 +93,26 @@ func (self *Request) finishRequest() {
 	self.finishOnce.Do(self.finish)
 }
 
+type PresentationState uint8
+
+const (
+	Idle PresentationState = iota
+	Handoff
+	Asking
+)
+
+type Presentation struct {
+	State   PresentationState
+	Request *Request
+}
+
 type Broker struct {
-	mutex         sync.Mutex
-	requests      []*Request
-	changes       chan struct{}
-	isInteractive bool
-	memories      map[string]*memoryGate
+	mutex           sync.Mutex
+	requests        []*Request
+	waitingRequests map[*Request]struct{}
+	changes         chan struct{}
+	isInteractive   bool
+	memories        map[string]*memoryGate
 }
 
 func NewBroker() *Broker {
@@ -124,14 +136,21 @@ func (self *Broker) Changes() <-chan struct{} {
 }
 
 func (self *Broker) Current() *Request {
+	return self.View().Request
+}
+
+func (self *Broker) View() Presentation {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	if len(self.requests) == 0 {
-		return nil
+	switch {
+	case len(self.requests) > 0:
+		return Presentation{State: Asking, Request: self.requests[0]}
+	case len(self.waitingRequests) > 0:
+		return Presentation{State: Handoff}
+	default:
+		return Presentation{State: Idle}
 	}
-
-	return self.requests[0]
 }
 
 func (self *Broker) Ask(ctx context.Context, question Question) (int, error) {
@@ -148,12 +167,12 @@ func (self *Broker) AskWithTimeout(
 	return result.index, err
 }
 
-func (self *Broker) enqueue(
+func (self *Broker) register(
 	ctx context.Context,
 	question Question,
 	lapseAfter time.Duration,
 	hasLapse bool,
-) (answer, error) {
+) (*Request, *memoryGate) {
 	request := &Request{
 		Question:      question,
 		options:       question.Options,
@@ -164,27 +183,37 @@ func (self *Broker) enqueue(
 		answer:        make(chan answer, 1),
 	}
 	request.Question.Options = slices.Clone(question.Options)
-	request.Question.Fields = slices.Clone(question.Fields)
 	request.finish = func() { self.finish(request) }
 	if deadline, hasDeadline := ctx.Deadline(); hasDeadline {
 		request.deadline = deadline
 	}
 
+	if question.Key == "" {
+		return request, nil
+	}
+
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	if self.waitingRequests == nil {
+		self.waitingRequests = make(map[*Request]struct{})
+	}
+	self.waitingRequests[request] = struct{}{}
+	return request, self.memoryGateLocked(question.Key)
+}
+
+func (self *Broker) enqueue(ctx context.Context, request *Request) (answer, error) {
 	self.mutex.Lock()
 	if !self.isInteractive {
 		self.mutex.Unlock()
 		return answer{index: noChoice}, ErrUnavailable
 	}
+	delete(self.waitingRequests, request)
 	self.requests = append(self.requests, request)
 	if len(self.requests) == 1 {
 		request.start(time.Now())
 	}
 	self.mutex.Unlock()
 	self.changed()
-
-	finishWaiting := waiting.Begin(ctx)
-	defer finishWaiting()
-	defer request.finishRequest()
 
 	select {
 	case <-request.currentSignal:
@@ -218,19 +247,24 @@ func (self *Request) waitForAnswer(ctx context.Context) (answer, error) {
 
 func (self *Broker) finish(request *Request) {
 	self.mutex.Lock()
-	for i, current := range self.requests {
-		if current != request {
-			continue
-		}
+	defer self.mutex.Unlock()
 
-		wasCurrent := i == 0
-		self.requests = append(self.requests[:i], self.requests[i+1:]...)
-		if wasCurrent && len(self.requests) > 0 {
-			self.requests[0].start(time.Now())
+	if _, isWaiting := self.waitingRequests[request]; isWaiting {
+		delete(self.waitingRequests, request)
+		if len(self.waitingRequests) == 0 && len(self.requests) == 0 {
+			self.changed()
 		}
-		break
+		return
 	}
-	self.mutex.Unlock()
+
+	index := slices.Index(self.requests, request)
+	if index < 0 {
+		return
+	}
+	self.requests = slices.Delete(self.requests, index, index+1)
+	if index == 0 && len(self.requests) > 0 {
+		self.requests[0].start(time.Now())
+	}
 	self.changed()
 }
 

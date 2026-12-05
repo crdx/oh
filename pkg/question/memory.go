@@ -22,10 +22,7 @@ type memoryGate struct {
 	generation uint64
 }
 
-func (self *Broker) memoryGate(key string) *memoryGate {
-	self.mutex.Lock()
-	defer self.mutex.Unlock()
-
+func (self *Broker) memoryGateLocked(key string) *memoryGate {
 	if self.memories == nil {
 		self.memories = make(map[string]*memoryGate)
 	}
@@ -53,29 +50,41 @@ func (self *Broker) ask(
 			return answer{index: noChoice}, errors.New("a question option cannot remember both a duration and the session")
 		}
 	}
-	if question.Key == "" {
-		if question.HasRememberableAnswers() {
-			return answer{index: noChoice}, errors.New("a question with remembered answers needs a key")
-		}
-		return self.enqueue(ctx, question, lapseAfter, hasLapse)
+	if question.Key == "" && question.HasRememberableAnswers() {
+		return answer{index: noChoice}, errors.New("a question with remembered answers needs a key")
 	}
+
 	finishWaiting := waiting.Begin(ctx)
 	defer finishWaiting()
-
-	gate := self.memoryGate(question.Key)
+	request, gate := self.register(ctx, question, lapseAfter, hasLapse)
+	hasGateToken := false
+	defer func() {
+		request.finishRequest()
+		if hasGateToken {
+			<-gate.token
+		}
+	}()
+	if gate == nil {
+		return self.enqueue(ctx, request)
+	}
 	select {
 	case gate.token <- struct{}{}:
-		defer func() { <-gate.token }()
+		hasGateToken = true
 	case <-ctx.Done():
 		return answer{index: noChoice}, ctx.Err()
 	}
+	return self.askWithMemory(ctx, request, gate)
+}
+
+func (self *Broker) askWithMemory(ctx context.Context, request *Request, gate *memoryGate) (answer, error) {
+	key := request.Question.Key
 	if err := ctx.Err(); err != nil {
 		return answer{index: noChoice}, err
 	}
 	self.mutex.Lock()
 	isInteractive := self.isInteractive
 	generation := gate.generation
-	index := gate.index(question, time.Now())
+	index := gate.index(request.options, time.Now())
 	self.mutex.Unlock()
 	if !isInteractive {
 		return answer{index: noChoice}, ErrUnavailable
@@ -84,7 +93,7 @@ func (self *Broker) ask(
 		return answer{index: index}, nil
 	}
 
-	result, err := self.enqueue(ctx, question, lapseAfter, hasLapse)
+	result, err := self.enqueue(ctx, request)
 	if err != nil {
 		return result, err
 	}
@@ -94,7 +103,7 @@ func (self *Broker) ask(
 	if result.isForSession || !result.until.IsZero() {
 		self.mutex.Lock()
 		if gate.generation == generation {
-			gate.answer = &RememberedAnswer{Key: question.Key, Option: question.Options[result.index], ExpiresAt: result.until}
+			gate.answer = &RememberedAnswer{Key: key, Option: request.options[result.index], ExpiresAt: result.until}
 		}
 		self.mutex.Unlock()
 	}
@@ -105,12 +114,12 @@ func (self *memoryGate) isActive(at time.Time) bool {
 	return self.answer != nil && (self.answer.ExpiresAt.IsZero() || at.Before(self.answer.ExpiresAt))
 }
 
-func (self *memoryGate) index(question Question, at time.Time) int {
+func (self *memoryGate) index(options []Option, at time.Time) int {
 	if !self.isActive(at) {
 		return noChoice
 	}
-	index := slices.Index(question.Options, self.answer.Option)
-	if index == noChoice || slices.Contains(question.Options[index+1:], self.answer.Option) {
+	index := slices.Index(options, self.answer.Option)
+	if index == noChoice || slices.Contains(options[index+1:], self.answer.Option) {
 		self.answer = nil
 		return noChoice
 	}

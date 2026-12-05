@@ -1125,10 +1125,15 @@ const (
 	firstApprovalAnswer firstApprovalOutcome = iota
 	firstApprovalCancellation
 	firstApprovalLapse
+	firstApprovalRemembered
 )
 
-func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome) string {
+func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextApproval approval) string {
 	t.Helper()
+
+	const draft = "Keep this draft until the last approval."
+	const secondSubject = "second page"
+	enter := key.Key{Code: key.Enter}
 
 	var stream string
 	synctest.Test(t, func(t *testing.T) {
@@ -1136,6 +1141,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome) strin
 		self := slashCommandFixture(t, caps.Read)
 		self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
 		inputLine := edit.NewInput(nil)
+		inputLine.Insert(draft)
 
 		broker := question.NewBroker()
 		t.Cleanup(broker.Open())
@@ -1151,7 +1157,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome) strin
 
 		secondResult := make(chan error, 1)
 		go func() {
-			secondResult <- fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "second page")
+			secondResult <- nextApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, secondSubject)
 		}()
 		synctest.Wait()
 
@@ -1171,24 +1177,45 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome) strin
 			if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "within 5m") {
 				t.Fatalf("the first approval did not lapse as expected: %v", err)
 			}
-		case firstApprovalAnswer:
+		case firstApprovalAnswer, firstApprovalRemembered:
 			time.Sleep(45 * time.Second)
 			self.show(inputLine)
-			allowApprovalOnce(self)
+			if firstOutcome == firstApprovalRemembered {
+				self.question.cursor = sessionApprovalIndex
+				self.show(inputLine)
+			}
+			self.handleKeypressAndShowInput(inputLine, nil, enter)
 			if err := <-firstResult; err != nil {
 				t.Fatalf("the first approval failed: %v", err)
 			}
 		}
 
 		synctest.Wait()
-		<-broker.Changes()
 		self.onQuestionChange()
 		self.show(inputLine)
 		stream = screenOutput.String()
+		if firstOutcome == firstApprovalRemembered {
+			if err := <-secondResult; err != nil {
+				t.Fatalf("the second approval did not reuse the first: %v", err)
+			}
+			if !strings.Contains(stream, draft) || strings.Contains(stream, secondSubject) || self.isAwaitingAnswer() {
+				t.Fatalf("the remembered approval did not return straight to the draft: %q", stream)
+			}
+			return
+		}
 
-		allowApprovalOnce(self)
+		if strings.Contains(stream, draft) || strings.Contains(stream, ansi.ShowCursor) {
+			t.Fatalf("the draft or cursor appeared between approvals: %q", stream)
+		}
+		if !strings.Contains(stream, secondSubject) || !self.isAwaitingAnswer() {
+			t.Fatalf("the second approval was not shown: %q", stream)
+		}
+		self.handleKeypressAndShowInput(inputLine, nil, enter)
 		if err := <-secondResult; err != nil {
 			t.Fatalf("the second approval failed: %v", err)
+		}
+		if !strings.Contains(screenOutput.String()[len(stream):], draft) || self.isAwaitingAnswer() {
+			t.Fatal("the last approval did not return to the draft")
 		}
 	})
 
@@ -1197,9 +1224,11 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome) strin
 
 func TestGoldenQueuedApprovalsAdvanceAfterAnAnswerCancellationOrLapse(t *testing.T) {
 	passes := map[string]func() string{
-		"after the first is answered":          func() string { return queuedApprovalStream(t, firstApprovalAnswer) },
-		"after the first is cancelled with ^C": func() string { return queuedApprovalStream(t, firstApprovalCancellation) },
-		"after the first lapses":               func() string { return queuedApprovalStream(t, firstApprovalLapse) },
+		"after the first is answered":          func() string { return queuedApprovalStream(t, firstApprovalAnswer, fetchApproval) },
+		"after the first is cancelled with ^C": func() string { return queuedApprovalStream(t, firstApprovalCancellation, fetchApproval) },
+		"after the first lapses":               func() string { return queuedApprovalStream(t, firstApprovalLapse, fetchApproval) },
+		"between different tools":              func() string { return queuedApprovalStream(t, firstApprovalAnswer, lookupApproval) },
+		"after a remembered answer":            func() string { return queuedApprovalStream(t, firstApprovalRemembered, fetchApproval) },
 	}
 	for name, pass := range passes {
 		requireNothingDrawnAboveTheScreen(t, name, pass(), replayLines)
@@ -3136,22 +3165,29 @@ func TestAFlushedQueueStandsOnScreenUntilTheTurnItStoppedGivesWay(t *testing.T) 
 			Stream: testTurnStream(nil, func(error) {}, turn.State{Running: true}),
 		},
 	}
+	queueTime := time.Now()
+	self.now = func() time.Time { return queueTime }
 	history := edit.NewHistory("", historyLimit)
 	inputLine := edit.NewInput(history)
 
 	typeMessage(t, self, inputLine, history, "check the other path too")
+	self.show(inputLine)
+	queueTime = queueTime.Add(queuedNoticeDelay / 2)
 	if drawn := drawnQueue(self); !strings.Contains(
 		drawn, fmt.Sprintf(tr.SendHint, "double-enter"),
 	) {
 		t.Errorf("drew %q, want the queue offering to send itself now", drawn)
 	}
 
-	self.apply(inputLine, history, key.Key{Code: key.Enter})
-	self.apply(inputLine, history, key.Key{Code: key.Enter})
+	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
+	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
 
-	drawn := drawnQueue(self)
+	drawn := strings.Join(playScreenOfSize(t, screenOutput.String(), replayColumns, replayLines).onScreen(), "\n")
 	if !strings.Contains(drawn, "check the other path too") {
 		t.Errorf("drew %q, want the flushed message still standing", drawn)
+	}
+	if !self.nextQueueReveal(queueTime).IsZero() {
+		t.Error("an already visible queue asked to be revealed again")
 	}
 	if !strings.Contains(drawn, tr.SendingHint) {
 		t.Errorf("drew %q, want the queue saying what it is waiting for", drawn)
@@ -5009,7 +5045,7 @@ func TestReplayingACallThatWasNeverAnsweredLeavesNothingRunning(t *testing.T) {
 	})
 }
 
-func TestRestoringAConversationClearsTheTerminalBeforeReplaying(t *testing.T) {
+func TestRestoringAConversationClearsAndReplaysInOneFrame(t *testing.T) {
 	var screenOutput bytes.Buffer
 	self := &App{
 		agent:    agent.New("", quietProvider{}, nil),
@@ -5023,7 +5059,8 @@ func TestRestoringAConversationClearsTheTerminalBeforeReplaying(t *testing.T) {
 	}}})
 
 	const clearTerminal = "\x1b[H\x1b[2J\x1b[3J"
-	if !strings.HasPrefix(screenOutput.String(), clearTerminal) {
+	if !strings.HasPrefix(screenOutput.String(), ansi.BeginFrame+ansi.HideCursor+clearTerminal) ||
+		strings.Count(screenOutput.String(), ansi.BeginFrame) != 1 || !strings.HasSuffix(screenOutput.String(), ansi.EndFrame) {
 		t.Errorf("expected the terminal to be cleared before replay, got %q", screenOutput.String())
 	}
 	if !strings.Contains(style.Plain(screenOutput.String()), "restored conversation") {
@@ -13909,7 +13946,7 @@ func queuedMessagesStream(t *testing.T, scenario queuedMessagesScenario) string 
 		typeMessage(t, self, inputLine, history, message)
 	}
 	self.show(inputLine)
-	if scenario != queuedQuickHandoff && scenario != queuedImmediate {
+	if scenario != queuedQuickHandoff && scenario != queuedImmediate && scenario != queuedFlushed {
 		currentTime = queuedAt.Add(queuedNoticeDelay)
 		self.show(inputLine)
 	}

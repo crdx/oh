@@ -34,12 +34,6 @@ func ChooseIndex(terminal *os.File, output io.Writer, prompt string, labels []st
 	}
 	defer restore()
 
-	restorePresentation, err := beginMenuPresentation(output)
-	if err != nil {
-		return 0, err
-	}
-	defer restorePresentation()
-
 	_, height, err := term.GetSize(int(terminal.Fd()))
 	if err != nil {
 		height = 24
@@ -49,9 +43,11 @@ func ChooseIndex(terminal *os.File, output io.Writer, prompt string, labels []st
 		labels: labels,
 		rows:   min(max(height-4, 1), len(labels)),
 	}
-	if _, err := io.WriteString(output, RenderMenu(prompt, labels, 0)); err != nil {
+	restorePresentation, err := beginMenuPresentation(output, RenderMenu(prompt, labels, 0))
+	if err != nil {
 		return 0, err
 	}
+	defer restorePresentation()
 
 	decoder := key.NewTerminalDecoder(bufio.NewReader(terminal), terminal)
 	for {
@@ -87,17 +83,19 @@ func ChooseIndex(terminal *os.File, output io.Writer, prompt string, labels []st
 			continue
 		}
 
-		if _, err := io.WriteString(output, ansi.Up(menu.rows)+menu.render(true)); err != nil {
+		if _, err := io.WriteString(output, ansi.Frame(ansi.Up(menu.rows)+menu.render(true))); err != nil {
 			return 0, err
 		}
 	}
 }
 
-func beginMenuPresentation(output io.Writer) (func(), error) {
-	if _, err := io.WriteString(output, hideCursor); err != nil {
+func beginMenuPresentation(output io.Writer, frame string) (func(), error) {
+	restore := func() { _, _ = io.WriteString(output, ansi.Frame(restoreMenuPresentation)) }
+	if _, err := io.WriteString(output, ansi.Frame(hideCursor+frame)); err != nil {
+		restore()
 		return nil, err
 	}
-	return func() { _, _ = io.WriteString(output, restoreMenuPresentation) }, nil
+	return restore, nil
 }
 
 type menu struct {

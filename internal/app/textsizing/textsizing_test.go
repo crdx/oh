@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/ptytest"
 )
 
@@ -37,7 +38,7 @@ func TestDetectionLeavesTheScreenBeforeWaitingForTheReply(t *testing.T) {
 
 	written := make(chan string, 1)
 	go func() {
-		sent := make([]byte, len(beginProbe)+len(endProbe))
+		sent := make([]byte, len(ansi.Frame(beginProbe+endProbe)))
 		if _, err := io.ReadFull(master, sent); err != nil {
 			written <- "read probe: " + err.Error()
 			return
@@ -55,7 +56,7 @@ func TestDetectionLeavesTheScreenBeforeWaitingForTheReply(t *testing.T) {
 
 	select {
 	case got := <-written:
-		if got != beginProbe+endProbe {
+		if got != ansi.Frame(beginProbe+endProbe) {
 			t.Errorf("terminal was sent %q, want probe and restore", got)
 		}
 	case <-time.After(time.Second):
@@ -69,9 +70,9 @@ func TestDetectionTimesOutAndRestoresAnUnsupportedKitty(t *testing.T) {
 
 	written := make(chan string, 1)
 	go func() {
-		probe := make([]byte, len(beginProbe))
+		probe := make([]byte, len(ansi.BeginFrame+beginProbe))
 		_, probeError := io.ReadFull(master, probe)
-		restore := make([]byte, len(endProbe))
+		restore := make([]byte, len(endProbe+ansi.EndFrame))
 		_, restoreError := io.ReadFull(master, restore)
 		if probeError != nil || restoreError != nil {
 			written <- "terminal simulator failed"
@@ -86,7 +87,7 @@ func TestDetectionTimesOutAndRestoresAnUnsupportedKitty(t *testing.T) {
 
 	select {
 	case got := <-written:
-		if got != beginProbe+endProbe {
+		if got != ansi.Frame(beginProbe+endProbe) {
 			t.Errorf("terminal was sent %q, want probe and restore", got)
 		}
 	case <-time.After(time.Second):

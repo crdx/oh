@@ -50,6 +50,7 @@ type Handler struct {
 	CurrencyRefreshes <-chan money.Refresh
 	OnCurrencyRefresh func(money.Refresh)
 	OnDraw            func()
+	Present           func(func())
 	Watch             func(work string) func()
 }
 
@@ -88,92 +89,105 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 	for {
 		schedule()
 
+		step := drawFrame
+		var change func()
 		select {
 		case keypress, isOpen := <-keys:
-			if !takeKey(handler, keypress, isOpen) {
+			if !isOpen {
 				return
+			}
+			change = func() {
+				if !handler.OnKey(keypress) {
+					step = stopLoop
+				}
 			}
 		case event, isRunning := <-handler.GetTurnEvents():
-			step := takeTurnEvent(handler, frames, event, isRunning)
-			if step == stopLoop {
-				return
-			}
-			if step == skipDraw {
-				continue
-			}
+			change = func() { step = takeTurnEvent(handler, frames, event, isRunning) }
 		case <-resizeSignals:
 			if !resizes.Signal(resizeSignals) {
 				continue
 			}
-			handler.OnResize()
+			change = handler.OnResize
 		case <-resizes.Ready():
 			if !resizes.Finish(resizeSignals) {
 				continue
 			}
-			handler.OnResize()
+			change = handler.OnResize
 		case <-beats:
-			handler.OnBeat()
-			if !hasArrived(refreshes) {
-				continue
+			change = func() {
+				handler.OnBeat()
+				if !hasArrived(refreshes) {
+					step = skipDraw
+				}
 			}
 		case <-refreshes:
 		case <-frames.due():
 		case <-taskChanges:
-			handler.OnTasksChanged()
+			change = handler.OnTasksChanged
 		case <-taskActivity:
-			handler.OnTaskActivity()
+			change = handler.OnTaskActivity
 		case <-subagentActivity:
 		case event, isOpen := <-subagentEvents:
 			if !isOpen {
 				subagentEvents = nil
 				continue
 			}
-			handler.OnSubagentEvent(event)
+			change = func() { handler.OnSubagentEvent(event) }
 		case event, isOpen := <-forwardChanges:
 			if !isOpen {
 				forwardChanges = nil
 				continue
 			}
-			handler.OnForwardChange(event)
+			change = func() { handler.OnForwardChange(event) }
 		case _, isOpen := <-questionChanges:
 			if !isOpen {
 				questionChanges = nil
 				continue
 			}
-			handler.OnQuestionChange()
+			change = handler.OnQuestionChange
 		case _, isOpen := <-triggerChanges:
 			if !isOpen {
 				triggerChanges = nil
 				continue
 			}
-			handler.OnTriggerChange()
+			change = handler.OnTriggerChange
 		case outcome := <-hostCommands:
-			handler.OnHostCommand(outcome)
+			change = func() { handler.OnHostCommand(outcome) }
 		case outcome := <-editorOutcomes:
-			handler.OnEditorEnded(outcome)
+			change = func() { handler.OnEditorEnded(outcome) }
 		case refresh := <-currencyRefreshes:
-			handler.OnCurrencyRefresh(refresh)
+			change = func() { handler.OnCurrencyRefresh(refresh) }
 		case failure, isOpen := <-changes:
-			if !takeChange(handler, &changes, failure, isOpen) {
+			if !isOpen {
+				changes = nil
 				continue
+			}
+			change = func() {
+				if !handler.OnChange(failure) {
+					step = skipDraw
+				}
 			}
 		}
 
-		handler.OnDraw()
+		if !presentEvent(handler, change, &step, frames) {
+			return
+		}
+	}
+}
+
+func presentEvent(handler Handler, change func(), step *loopStep, frames *frameGate) bool {
+	handler.Present(func() {
+		if change != nil {
+			change()
+		}
+		if *step == drawFrame {
+			handler.OnDraw()
+		}
+	})
+	if *step == drawFrame {
 		frames.drawn(time.Now())
 	}
-}
-
-func takeChange(handler Handler, changes *<-chan error, failure error, isOpen bool) bool {
-	if !isOpen {
-		*changes = nil
-		return false
-	}
-	return handler.OnChange(failure)
-}
-
-func takeKey(handler Handler, keypress key.Key, isOpen bool) bool {
-	return isOpen && handler.OnKey(keypress)
+	return *step != stopLoop
 }
 
 type loopStep int
@@ -208,6 +222,9 @@ func hasArrived(refreshes <-chan time.Time) bool {
 }
 
 func (self Handler) withDefaults() Handler {
+	if self.Present == nil {
+		self.Present = func(draw func()) { draw() }
+	}
 	if self.OnTaskActivity == nil {
 		self.OnTaskActivity = func() {}
 	}

@@ -30,8 +30,8 @@ func (self *Screen) BeginEditing() func() {
 		return func() {}
 	}
 
-	self.writeRaw(barCursor)
-	return func() { self.writeRaw(defaultCursor) }
+	self.WriteEscape(barCursor)
+	return func() { self.WriteEscape(defaultCursor) }
 }
 
 func (self *Screen) Sync(draw func()) {
@@ -78,7 +78,7 @@ func (self *Screen) closeUpdate() {
 		self.synchronisedBytes.Reset()
 
 		if text != "" {
-			self.writeRaw(self.openFrame() + text + self.closeFrame())
+			self.writeRaw(ansi.Frame(hideCursor + text + self.cursorVisibility()))
 		}
 	}
 }
@@ -96,11 +96,14 @@ func (self *Screen) closeFrame() string {
 		return ""
 	}
 
-	if self.input.isCursorHidden {
-		return endFrame
-	}
+	return self.cursorVisibility() + endFrame
+}
 
-	return showCursor + endFrame
+func (self *Screen) cursorVisibility() string {
+	if self.input.isCursorHidden {
+		return ""
+	}
+	return showCursor
 }
 
 type footer struct {
