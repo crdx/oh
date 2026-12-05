@@ -126,10 +126,12 @@ func Bind() *Input {
 		}
 	}
 
-	os.Args = arguments
+	settings, rest := takeSettings(arguments[1:])
+	os.Args = append([]string{arguments[0]}, rest...)
 	defer func() { os.Args = originalArgs }()
 
 	parsedFlags := duckopt.MustBind[inputFlags](usage, "$0")
+	parsedFlags.Settings = append(settings, parsedFlags.Settings...)
 	parsedFlags.IsSessionPicker = isSessionPicker
 	parsedFlags.IsModelPicker = isModelPicker
 	parsedFlags.Message = promptWithoutOptionTerminator(parsedFlags.Message)
@@ -355,30 +357,67 @@ func InheritedOptions(arguments []string, transition cycle.Transition) []string 
 }
 
 func inheritedSettings(arguments []string) []string {
-	arguments = splitShortFlagGroups(append([]string{"oh"}, arguments...))[1:]
+	settings, _ := takeSettings(splitShortFlagGroups(append([]string{"oh"}, arguments...))[1:])
+	return settings
+}
+
+func takeSettings(arguments []string) ([]string, []string) {
 	var settings []string
+	rest := make([]string, 0, len(arguments))
 	for index := 0; index < len(arguments); index++ {
 		argument := arguments[index]
-		switch {
-		case argument == optionTerminator:
-			return settings
-		case argument == "-s" || argument == settingOption:
+		if argument == optionTerminator {
+			return settings, append(rest, arguments[index:]...)
+		}
+		if setting, width := settingAt(arguments[index:]); width > 0 {
+			settings = append(settings, setting)
+			index += width - 1
+			continue
+		}
+
+		rest = append(rest, argument)
+		hasValue := index+1 < len(arguments) && !strings.HasPrefix(arguments[index+1], "-")
+		if slices.Contains(valuedOptions, argument) || slices.Contains(optionalValuedOptions, argument) && hasValue {
 			if index+1 < len(arguments) {
-				settings = append(settings, arguments[index+1])
+				rest = append(rest, arguments[index+1])
 			}
-			index++
-		case strings.HasPrefix(argument, settingOption+"="):
-			settings = append(settings, strings.TrimPrefix(argument, settingOption+"="))
-		case strings.HasPrefix(argument, "-s"):
-			settings = append(settings, strings.TrimPrefix(argument, "-s"))
-		case slices.Contains(valuedOptions, argument):
-			index++
-		case slices.Contains(optionalValuedOptions, argument) && index+1 < len(arguments) &&
-			!strings.HasPrefix(arguments[index+1], "-"):
 			index++
 		}
 	}
-	return settings
+	return settings, rest
+}
+
+func LeadingSettings(arguments []string) ([]string, []string) {
+	var settings []string
+	for {
+		setting, width := settingAt(arguments)
+		if width == 0 {
+			return settings, arguments
+		}
+		settings = append(settings, setting)
+		arguments = arguments[width:]
+	}
+}
+
+func settingAt(arguments []string) (string, int) {
+	if len(arguments) == 0 {
+		return "", 0
+	}
+
+	argument := arguments[0]
+	switch {
+	case argument == "-s" || argument == settingOption:
+		if len(arguments) < 2 {
+			return "", 0
+		}
+		return arguments[1], 2
+	case strings.HasPrefix(argument, settingOption+"="):
+		return strings.TrimPrefix(argument, settingOption+"="), 1
+	case strings.HasPrefix(argument, "-s") && !strings.HasPrefix(argument, "--"):
+		return strings.TrimPrefix(argument, "-s"), 1
+	}
+
+	return "", 0
 }
 
 func isForceInherited(arguments []string) bool {

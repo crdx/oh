@@ -268,7 +268,7 @@ var completableToolNames = []string{
 	"fetch",
 }
 
-func completionSources() cli.Sources {
+func completionSources(commandLineSettings []string) cli.Sources {
 	sources := cli.Sources{
 		ModelCachePath: location.GetModelCachePath(),
 		SessionsDir:    location.GetSessionsDir(),
@@ -280,7 +280,15 @@ func completionSources() cli.Sources {
 		},
 	}
 
-	settings, err := config.Load(location.GetConfigFile())
+	workspace, err := work.Current()
+	if err != nil {
+		return sources
+	}
+	configSources := []config.Source{{Path: location.GetConfigFile()}}
+	for _, setting := range commandLineSettings {
+		configSources = append(configSources, config.CommandLineSetting(workspace.GetDir(), setting))
+	}
+	settings, err := config.LoadSources(configSources...)
 	if err != nil {
 		return sources
 	}
@@ -305,8 +313,9 @@ func (self terminationSignalError) Error() string {
 }
 
 func Main() {
-	if len(os.Args) > 1 && os.Args[1] == ctl.Flag {
-		os.Exit(ctl.Run(os.Args[2:], RenderJournal))
+	commandLineSettings, arguments := cli.LeadingSettings(os.Args[1:])
+	if len(arguments) > 0 && arguments[0] == ctl.Flag {
+		os.Exit(ctl.Run(arguments[1:], RenderJournal))
 	}
 
 	sandbox.Init()
@@ -323,7 +332,9 @@ func Main() {
 		return
 	}
 
-	if cli.WriteCompletions(os.Stdout, os.Args[1:], completionSources) {
+	if cli.WriteCompletions(os.Stdout, arguments, func() cli.Sources {
+		return completionSources(commandLineSettings)
+	}) {
 		return
 	}
 

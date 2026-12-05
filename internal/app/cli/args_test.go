@@ -375,6 +375,55 @@ func TestTheIgnoredModelsAreAskedForAlongsideTheList(t *testing.T) {
 	}
 }
 
+func TestEveryModeTakesSettings(t *testing.T) {
+	for _, arguments := range [][]string{
+		{"-u"},
+		{"-uI"},
+		{"--update", "--ignored"},
+		{"-l"},
+		{"-lI"},
+		{"--list"},
+		{"-U"},
+		{"-UJ"},
+		{"--usage", "--json"},
+		{"-L"},
+		{"--login", "anthropic"},
+		{"-m", "qwen"},
+	} {
+		input := bind(t, append([]string{"-s", "agent.model=a/b", "--set", "ui.currency=GBP"}, arguments...)...)
+		if !slices.Equal(input.Settings, []string{"agent.model=a/b", "ui.currency=GBP"}) {
+			t.Errorf("%v: got settings %q", arguments, input.Settings)
+		}
+		if !input.Update && !input.List && !input.Usage && !input.Login && input.Model == "" {
+			t.Errorf("%v: no mode was read, got %+v", arguments, input.inputFlags)
+		}
+	}
+}
+
+func TestASettingInAShortFlagGroupIsKept(t *testing.T) {
+	input := bind(t, "-s", "ui.currency=GBP", "-fsagent.model=a/b", "hello")
+	if !slices.Equal(input.Settings, []string{"ui.currency=GBP", "agent.model=a/b"}) || !input.IsForced {
+		t.Errorf("got settings %q, forced %t", input.Settings, input.IsForced)
+	}
+}
+
+func TestLeadingSettingsAreSplitFromTheRest(t *testing.T) {
+	settings, rest := LeadingSettings([]string{
+		"-s", "a=1", "--set", "b=2", "--set=c=3", "-sd=4", "--ctl", "sessions", "-s", "e=5",
+	})
+	if !slices.Equal(settings, []string{"a=1", "b=2", "c=3", "d=4"}) {
+		t.Errorf("got settings %q", settings)
+	}
+	if !slices.Equal(rest, []string{"--ctl", "sessions", "-s", "e=5"}) {
+		t.Errorf("got rest %q", rest)
+	}
+
+	settings, rest = LeadingSettings([]string{"-s"})
+	if len(settings) != 0 || !slices.Equal(rest, []string{"-s"}) {
+		t.Errorf("a bare -s: got %q and %q", settings, rest)
+	}
+}
+
 func TestWhateverIsLeftOverIsTheFirstThingSaid(t *testing.T) {
 	parsedOptions := parseOptions(t, "why", "does", "the", "spinner", "stutter")
 

@@ -323,7 +323,40 @@ func TestGoldenExecutableCompletionReadsTheConfiguredTools(t *testing.T) {
 			run := newStartupRun(t, "[tool.weather]\ngroup = 5\n")
 			return run.run(t, "--complete", "tool", "re") + run.run(t, "--complete", "tool", "we")
 		},
+		"settings before the request apply to it": func() string {
+			run := newStartupRun(t, "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\n")
+			return run.run(t, "--set", "tool.weather.enabled=false", "--complete", "tool", "we") +
+				run.run(t, "-s", "tool.weather.enabled=true", "--complete", "tool", "we")
+		},
 	})
+}
+
+func TestSettingsBeforeEveryModeAreAccepted(t *testing.T) {
+	run := newStartupRun(t, "")
+	for _, arguments := range [][]string{
+		{"--ctl", "sessions"},
+		{"--ctl", "--complete", "command", "se"},
+		{"--complete", "option", "--ver"},
+		{"--list"},
+		{"-lI"},
+		{"--usage"},
+		{"-U"},
+		{"--version"},
+	} {
+		want := run.run(t, arguments...)
+		for _, settings := range [][]string{
+			{"-s", "ui.currency=GBP"},
+			{"--set", "ui.currency=GBP"},
+			{"--set=ui.currency=GBP"},
+			{"-sui.currency=GBP", "--set", "agent.model=fake"},
+		} {
+			got := run.run(t, append(slices.Clone(settings), arguments...)...)
+			got = strings.Replace(got, strings.Join(settings, " ")+" ", "", 1)
+			if got != want {
+				t.Errorf("with %v:\n--- got ---\n%s--- want ---\n%s", settings, got, want)
+			}
+		}
+	}
 }
 
 func writeReadableJournal(t *testing.T, directory string, name string, message string) {
