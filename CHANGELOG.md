@@ -5,6 +5,7 @@
 - Update error message rendering (shorten most, clarify some)
 - Always accept settings cli flags regardless of subcommand
 - Keep existing configured values when appending to settings
+- Add shell completions for setting keys and boolean values
 
 ## [0.38.0] — 2026-12-05
 

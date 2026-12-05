@@ -105,3 +105,21 @@ fork source
   cursor: "--from "
   request: "--complete stored-session"
   replies: ["stored-ibis"]
+
+short setting
+  line: "-s "
+  cursor: "-s "
+  request: "--complete setting"
+  replies: ["ui.theme." "ui.currency="]
+
+long setting table
+  line: "--set ui.t"
+  cursor: "--set ui.t"
+  request: "--complete setting ui.t"
+  replies: ["ui.theme."]
+
+setting value
+  line: "-s debug.stalls="
+  cursor: "-s debug.stalls="
+  request: "--complete setting debug.stalls="
+  replies: ["true"]

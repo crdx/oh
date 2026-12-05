@@ -18,3 +18,56 @@ read
 [exit 0]
 $ oh --complete tool we
 [exit 0]
+
+=== setting keys from the configured tools ===
+$ oh --complete setting
+agent.
+bar.
+debug.
+default.
+editor.
+experimental.
+grants.
+input.
+provider.
+skill.
+subagent.
+tool.
+ui.
+[exit 0]
+$ oh --complete setting tool.
+tool.bash.
+tool.fetch.
+tool.lookup.
+tool.weather.
+[exit 0]
+$ oh --complete setting tool.weather.
+tool.weather.background=
+tool.weather.command=
+tool.weather.command+=
+tool.weather.concurrency=
+tool.weather.description=
+tool.weather.enabled=
+tool.weather.granted=
+tool.weather.group=
+tool.weather.parameters=
+tool.weather.permission=
+tool.weather.subject=
+tool.weather.timeout=
+tool.weather.version=
+[exit 0]
+$ oh --complete setting tool.weather.enabled=
+tool.weather.enabled=true
+tool.weather.enabled=false
+[exit 0]
+$ oh --complete setting grants.re
+grants.read=
+grants.read+=
+[exit 0]
+
+=== settings before the request apply to it ===
+$ oh --set tool.weather.enabled=false --complete tool we
+[exit 0]
+$ oh -s tool.weather.enabled=true --complete tool we
+weather
+[exit 0]

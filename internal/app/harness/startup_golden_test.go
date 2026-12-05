@@ -328,6 +328,14 @@ func TestGoldenExecutableCompletionReadsTheConfiguredTools(t *testing.T) {
 			return run.run(t, "--set", "tool.weather.enabled=false", "--complete", "tool", "we") +
 				run.run(t, "-s", "tool.weather.enabled=true", "--complete", "tool", "we")
 		},
+		"setting keys from the configured tools": func() string {
+			run := newStartupRun(t, "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\n")
+			return run.run(t, "--complete", "setting") +
+				run.run(t, "--complete", "setting", "tool.") +
+				run.run(t, "--complete", "setting", "tool.weather.") +
+				run.run(t, "--complete", "setting", "tool.weather.enabled=") +
+				run.run(t, "--complete", "setting", "grants.re")
+		},
 	})
 }
 

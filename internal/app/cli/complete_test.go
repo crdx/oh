@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/session"
@@ -236,6 +237,38 @@ func TestToolCompletionsComeFromTheRuntime(t *testing.T) {
 	}
 }
 
+func TestSettingCompletionsStopAtEachTable(t *testing.T) {
+	keys := []config.SettingKey{
+		{Name: "debug.stalls", IsBoolean: true},
+		{Name: "grants.read", IsAppendable: true},
+		{Name: "grants.write", IsAppendable: true},
+		{Name: "ui.currency"},
+		{Name: "ui.theme.appearance"},
+		{Name: "ui.theme.dark.accent"},
+	}
+
+	for _, test := range []struct {
+		word string
+		want []string
+	}{
+		{word: "", want: []string{"debug.", "grants.", "ui."}},
+		{word: "ui", want: []string{"ui."}},
+		{word: "ui.", want: []string{"ui.currency=", "ui.theme."}},
+		{word: "ui.theme", want: []string{"ui.theme."}},
+		{word: "ui.theme.", want: []string{"ui.theme.appearance=", "ui.theme.dark."}},
+		{word: "grants.r", want: []string{"grants.read=", "grants.read+="}},
+		{word: "debug.stalls=", want: []string{"debug.stalls=true", "debug.stalls=false"}},
+		{word: "debug.stalls=f", want: []string{"debug.stalls=false"}},
+		{word: "ui.currency=", want: nil},
+		{word: "grants.read+=", want: nil},
+		{word: "nothing", want: nil},
+	} {
+		if got := settingCompletions(test.word, keys); !slices.Equal(got, test.want) {
+			t.Errorf("%q: got %q, want %q", test.word, got, test.want)
+		}
+	}
+}
+
 func TestWritingCompletionsLinesThemUp(t *testing.T) {
 	var out bytes.Buffer
 	WriteCompletions(&out, []string{"--complete", completeCaps, "rxw"}, func() Sources { return Sources{} })
@@ -308,6 +341,13 @@ case "$2" in
     stored-session) printf '%s\n' stored-ibis ;;
     any-session) printf '%s\n' archived-otter stored-ibis ;;
     option) printf '%s\n' --force ;;
+    setting)
+        case "${3-}" in
+            *=*) printf '%s\n' "${3%%=*}=true" ;;
+            ui.t*) printf '%s\n' ui.theme. ;;
+            *) printf '%s\n' ui.theme. ui.currency= ;;
+        esac
+        ;;
 esac
 `
 	if err := os.WriteFile(binaryPath, []byte(binary), 0o700); err != nil { //nolint:gosec // the test executes this stand-in
@@ -339,6 +379,9 @@ esac
 		{name: "stored session prefix", line: "-r archived", cursor: "-r archived", kind: completeStoredSession, word: "archived"},
 		{name: "forced session prefix", line: "-r -f arch", cursor: "-r -f arch", kind: completeAnySession, word: "arch"},
 		{name: "fork source", line: "--from ", cursor: "--from ", kind: completeStoredSession},
+		{name: "short setting", line: "-s ", cursor: "-s ", kind: completeSetting},
+		{name: "long setting table", line: "--set ui.t", cursor: "--set ui.t", kind: completeSetting, word: "ui.t"},
+		{name: "setting value", line: "-s debug.stalls=", cursor: "-s debug.stalls=", kind: completeSetting, word: "debug.stalls="},
 	}
 	var golden strings.Builder
 	for _, test := range tests {

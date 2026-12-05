@@ -61,7 +61,7 @@ function _oh {
         -L | --login) KIND=provider ;;
         -c | --caps) KIND=caps ;;
         -t | --tool) KIND=tool ;;
-        -s | --set) return ;;
+        -s | --set) KIND=setting ;;
         -m | --model)
             if [[ $WORD == *+* ]]; then
                 KIND=model
@@ -83,6 +83,15 @@ function _oh {
 
     if [[ $KIND == effort && ${#COMPREPLY[@]} -gt 0 ]]; then
         COMPREPLY=("${COMPREPLY[@]/#/@}")
+    fi
+
+    if [[ $KIND == setting && ${#COMPREPLY[@]} -gt 0 ]]; then
+        if [[ $WORD == *=* && $COMP_WORDBREAKS == *=* ]]; then
+            COMPREPLY=("${COMPREPLY[@]#"${WORD%%=*}="}")
+        fi
+        if [[ ${#COMPREPLY[@]} -eq 1 && ${COMPREPLY[0]} == *[.=] ]]; then
+            compopt -o nospace
+        fi
     fi
 }
 

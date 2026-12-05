@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/sessions"
 	"crdx.org/oh/internal/app/work"
@@ -24,6 +25,13 @@ const (
 	completeProvider      = "provider"
 	completeCaps          = "caps"
 	completeTool          = "tool"
+	completeSetting       = "setting"
+)
+
+const (
+	settingAssignment = "="
+	settingAppend     = "+="
+	settingTable      = "."
 )
 
 func completionRequest(args []string) (string, string, bool) {
@@ -49,6 +57,7 @@ type Sources struct {
 	SessionsDir    string
 	ToolNames      []string
 	CustomCapFlags string
+	SettingKeys    []config.SettingKey
 	IsLoggedIn     func(providerName string) bool
 }
 
@@ -81,6 +90,8 @@ func completions(kind string, word string, sources Sources) []string {
 		return CapsCompletions(word, sources.CustomCapFlags, false)
 	case completeTool:
 		return withPrefix(word, sources.ToolNames)
+	case completeSetting:
+		return settingCompletions(word, sources.SettingKeys)
 	default:
 		return nil
 	}
@@ -96,6 +107,41 @@ func withPrefix(word string, candidates []string) []string {
 	}
 
 	return matches
+}
+
+func settingCompletions(word string, keys []config.SettingKey) []string {
+	if name, _, isAssigned := strings.Cut(word, settingAssignment); isAssigned {
+		return settingValueCompletions(word, strings.TrimSuffix(name, "+"), keys)
+	}
+
+	var completions []string
+	for _, key := range keys {
+		rest, isMatch := strings.CutPrefix(key.Name, word)
+		if !isMatch {
+			continue
+		}
+		if table, _, isNested := strings.Cut(rest, settingTable); isNested {
+			if completion := word + table + settingTable; !slices.Contains(completions, completion) {
+				completions = append(completions, completion)
+			}
+			continue
+		}
+		completions = append(completions, key.Name+settingAssignment)
+		if key.IsAppendable {
+			completions = append(completions, key.Name+settingAppend)
+		}
+	}
+
+	return completions
+}
+
+func settingValueCompletions(word string, name string, keys []config.SettingKey) []string {
+	index := slices.IndexFunc(keys, func(key config.SettingKey) bool { return key.Name == name })
+	if index == -1 || !keys[index].IsBoolean {
+		return nil
+	}
+
+	return withPrefix(word, []string{name + settingAssignment + "true", name + settingAssignment + "false"})
 }
 
 func optionCompletions(word string, options []string) []string {

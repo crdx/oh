@@ -289,6 +289,7 @@ func completionSources(commandLineSettings []string) cli.Sources {
 		configSources = append(configSources, config.CommandLineSetting(workspace.GetDir(), setting))
 	}
 	settings, err := config.LoadSources(configSources...)
+	sources.SettingKeys = settings.SettingKeys()
 	if err != nil {
 		return sources
 	}
