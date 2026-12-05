@@ -90,12 +90,12 @@ func New(
 			isHostNetwork := hasNetworkChoice && args.Network == HostNetwork
 			if isHostNetwork {
 				if err := approveNetwork(ctx, args.Command, SpokenIntent(args.Intent)); err != nil {
-					return "", tool.ToolCallMetrics{}, stop.ErrorFrom(ctx, "the command", err)
+					return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 				}
 			}
 			policy, err := buildPolicy(ctx)
 			if err != nil {
-				return "", tool.ToolCallMetrics{}, stop.ErrorFrom(ctx, "the command", err)
+				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 			}
 			policy.Network = isHostNetwork
 			return exec(ctx, runner, root, policy, args)
@@ -391,7 +391,7 @@ func unfinished(output string, err error) string {
 		return ""
 	}
 
-	return strings.TrimRight(output, "\n") + "\nnote: " + err.Error() + "."
+	return strings.TrimRight(output, "\n") + "\nnote: " + strings.TrimSuffix(err.Error(), ".") + "."
 }
 
 func report(result sandbox.Result, policy sandbox.Policy) string {

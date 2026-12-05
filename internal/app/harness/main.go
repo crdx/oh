@@ -23,6 +23,7 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/diskutil"
 	"crdx.org/oh/internal/util/pathutil"
+	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tasks"
@@ -108,12 +109,17 @@ const (
 
 const approvalRememberFor = 5 * time.Minute
 
+const (
+	deniedApproval      = "the user denied it"
+	lapsedApproval      = "the user did not answer the approval question within "
+	unavailableApproval = "there is no user to ask for approval"
+)
+
 type approval struct {
 	key      string
 	label    string
 	language string
-	action   string
-	outcome  string
+	denial   string
 }
 
 var (
@@ -121,29 +127,22 @@ var (
 		key:      "network:host",
 		label:    tr.HostNetworkQuestion,
 		language: "bash",
-		action:   "host-network access",
-		outcome:  "command did not run",
+		denial:   "the user denied it host network access",
 	}
 	lookupApproval = approval{
-		key:     "tool:lookup",
-		label:   tr.LookupQuestion,
-		action:  "lookup",
-		outcome: "lookup did not run",
+		key:   "tool:lookup",
+		label: tr.LookupQuestion,
 	}
 	fetchApproval = approval{
-		key:     "tool:fetch",
-		label:   tr.FetchQuestion,
-		action:  "fetch",
-		outcome: "fetch did not run",
+		key:   "tool:fetch",
+		label: tr.FetchQuestion,
 	}
 )
 
 func customToolApproval(name string) approval {
 	return approval{
-		key:     "tool:" + name,
-		label:   fmt.Sprintf(tr.CustomToolQuestion, name),
-		action:  name,
-		outcome: name + " did not run",
+		key:   "tool:" + name,
+		label: fmt.Sprintf(tr.CustomToolQuestion, name),
 	}
 }
 
@@ -211,6 +210,20 @@ func (self approval) confirmArguments(
 	return self.confirmWith(ctx, broker, prompt, timeout)
 }
 
+func (self approval) confirmRequest(
+	ctx context.Context,
+	broker *question.Broker,
+	request string,
+	timeout time.Duration,
+) error {
+	label, detail, _ := strings.Cut(request, "\n")
+	prompt := self.question(strings.Trim(strutil.PrintableLines(detail), " \n"))
+	if label = strutil.Flatten(label); label != "" {
+		prompt.Label = label
+	}
+	return self.confirmWith(ctx, broker, prompt, timeout)
+}
+
 func argumentField(arguments tool.Arguments, parameter tool.Parameter, isSubject bool) question.Field {
 	value := arguments.GetText(parameter.Name)
 	if parameter.Type == tool.TypeArray {
@@ -230,13 +243,14 @@ func (self approval) confirmWith(
 
 	switch {
 	case errors.Is(err, question.ErrCancelled) || err == nil && !isAllowed:
-		return errors.New(self.action + " refused; " + self.outcome)
+		if self.denial != "" {
+			return tool.Refused(self.denial)
+		}
+		return tool.Refused(deniedApproval)
 	case errors.Is(err, context.DeadlineExceeded):
-		return errors.New(
-			"approval timed out after " + util.CompactDuration(timeout) + "; " + self.outcome,
-		)
+		return tool.Refused(lapsedApproval + util.CompactDuration(timeout))
 	case errors.Is(err, question.ErrUnavailable):
-		return errors.New("approval unavailable; " + self.outcome)
+		return tool.Refused(unavailableApproval)
 	}
 
 	return err
@@ -1452,6 +1466,9 @@ func run(
 			timeout time.Duration,
 		) error {
 			return customToolApproval(name).confirmArguments(ctx, questionBroker, subject, arguments, timeout)
+		},
+		ApproveRequest: func(ctx context.Context, name string, request string, timeout time.Duration) error {
+			return customToolApproval(name).confirmRequest(ctx, questionBroker, request, timeout)
 		},
 	})
 	if err != nil {

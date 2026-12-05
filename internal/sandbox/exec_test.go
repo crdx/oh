@@ -173,7 +173,7 @@ func TestACommandStoppedByItsCallerDoesNotBlameTheTimeout(t *testing.T) {
 
 	_, err := stoppedResult(ctx, Policy{Timeout: time.Hour}, Result{}, time.Now())
 
-	if err == nil || !strings.HasPrefix(err.Error(), "the command stopped. The command ran for ") {
+	if err == nil || !strings.HasPrefix(err.Error(), "The command stopped. It ran for ") {
 		t.Errorf("got %v, want a plain stop", err)
 	}
 	if strings.Contains(err.Error(), "because") {
@@ -187,7 +187,7 @@ func TestACommandStoppedForAReasonRepeatsIt(t *testing.T) {
 
 	result, err := stoppedResult(ctx, Policy{}, Result{Output: "partial"}, time.Now().Add(-12*time.Second))
 
-	want := "the command stopped because the user pressed escape. The command ran for 12s"
+	want := "The command stopped because the user pressed escape. It ran for 12s"
 	if err == nil || err.Error() != want {
 		t.Errorf("got %v, want %q", err, want)
 	}

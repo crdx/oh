@@ -73,7 +73,7 @@ type titles struct {
 
 func (self *titles) exec(ctx context.Context, args Args) (tool.ToolCallResult, error) {
 	if ctx.Err() != nil {
-		return tool.ToolCallResult{}, stop.Error(ctx, "the title change")
+		return tool.ToolCallResult{}, stop.NotRun(ctx)
 	}
 	title := normalise(args)
 

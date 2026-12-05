@@ -59,7 +59,7 @@ func New(ports Ports) tool.Tool {
 		Validate(validate).
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
 			if ctx.Err() != nil {
-				return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the port request")
+				return "", tool.ToolCallMetrics{}, stop.NotRun(ctx)
 			}
 			output, err := run(ports, args)
 			if err != nil {

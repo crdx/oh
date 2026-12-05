@@ -32,7 +32,7 @@ func New(root *file.Root) tool.Tool {
 		ChangesNothing().
 		Plain(func(ctx context.Context, args Args) (string, error) {
 			if ctx.Err() != nil {
-				return "", stop.Error(ctx, "the listing")
+				return "", stop.NotRun(ctx)
 			}
 			output, err := exec(root, args)
 			if err != nil {

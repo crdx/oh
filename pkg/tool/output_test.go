@@ -61,3 +61,20 @@ func TestTruncatedTextStartsAtACompleteUTF8Character(t *testing.T) {
 		t.Errorf("truncation did not omit the whole character: %d dropped bytes", output.DroppedBytes())
 	}
 }
+
+func TestResettingOutputForgetsEverythingAndTellsTheObserver(t *testing.T) {
+	observed := 0
+	output := tool.NewOutputBuffer(func() { observed++ })
+	_, _ = output.Write([]byte(strings.Repeat("x", 300<<10) + "\n"))
+	output.Reset()
+	if output.String() != "" || output.DroppedBytes() != 0 || output.Report() != "" {
+		t.Errorf("got %d bytes and %d dropped after a reset", len(output.String()), output.DroppedBytes())
+	}
+	if observed != 2 {
+		t.Errorf("the observer heard %d changes, want 2", observed)
+	}
+	_, _ = output.Write([]byte("fresh\n"))
+	if output.Report() != "fresh\n" {
+		t.Errorf("got %q after writing again", output.Report())
+	}
+}

@@ -45,7 +45,8 @@ const (
 	scratchVariable        = "OH_SCRATCH_DIR"
 	sessionVariable        = "OH_SESSION"
 	capsVariable           = "OH_CAPS"
-	groupWithheldFormat    = "%s access unavailable; ctrl+x %s grants it"
+	approvedVariable       = "OH_APPROVED"
+	approvalRequestStatus  = 75
 )
 
 var namePattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
@@ -83,6 +84,12 @@ type Options struct {
 		name string,
 		subject string,
 		arguments tool.Arguments,
+		timeout time.Duration,
+	) error
+	ApproveRequest func(
+		ctx context.Context,
+		name string,
+		request string,
 		timeout time.Duration,
 	) error
 	GroupForTool   func(name string) string
@@ -165,11 +172,7 @@ func New(declaration Declaration, options Options) (tool.Tool, error) {
 			func() bool {
 				return options.IsGroupAllowed != nil && options.IsGroupAllowed(declaration.Group)
 			},
-			fmt.Errorf(
-				groupWithheldFormat,
-				declaration.Name,
-				declaration.Group,
-			),
+			groupWithheld(declaration),
 		)
 	}
 
@@ -177,7 +180,7 @@ func New(declaration Declaration, options Options) (tool.Tool, error) {
 
 	return builder.Plain(func(ctx context.Context, arguments tool.Arguments) (string, error) {
 		if err := tool.TakeSlot(ctx, slots); err != nil {
-			return "", stop.Error(ctx, "the command")
+			return "", stop.NotRun(ctx)
 		}
 		defer func() { <-slots }()
 		return run(ctx, declaration, executable, arguments, options, timeLimit, approvalTimeout)
@@ -355,10 +358,11 @@ func run(
 	approvalTimeout time.Duration,
 ) (string, error) {
 	if ctx.Err() != nil {
-		return "", stop.Error(ctx, "the command")
+		return "", stop.NotRun(ctx)
 	}
 	line := argv(executable, declaration.Command, arguments)
 
+	isApproved := false
 	if declaration.MustAsk && options.Approve != nil {
 		if err := options.Approve(
 			ctx,
@@ -367,15 +371,48 @@ func run(
 			arguments,
 			approvalTimeout,
 		); err != nil {
-			return "", stop.ErrorFrom(ctx, "the command", err)
+			return "", stop.NotRunFrom(ctx, err)
 		}
+		isApproved = true
 	}
 
+	attempt := execute(ctx, declaration, line, options, timeLimit, isApproved)
+	if !attempt.isApprovalRequested || isApproved || options.ApproveRequest == nil {
+		return attempt.text, attempt.err
+	}
+
+	if err := options.ApproveRequest(ctx, declaration.Name, attempt.request, approvalTimeout); err != nil {
+		return "", stop.NotRunFrom(ctx, err)
+	}
+
+	if output := tool.LiveOutput(ctx); output != nil {
+		output.Reset()
+	}
+
+	attempt = execute(ctx, declaration, line, options, timeLimit, true)
+	return attempt.text, attempt.err
+}
+
+type execution struct {
+	text                string
+	err                 error
+	request             string
+	isApprovalRequested bool
+}
+
+func execute(
+	ctx context.Context,
+	declaration Declaration,
+	line []string,
+	options Options,
+	timeLimit time.Duration,
+	isApproved bool,
+) execution {
 	if ctx.Err() != nil {
-		return "", stop.Error(ctx, "the command")
+		return execution{err: stop.NotRun(ctx)}
 	}
 	if declaration.Group != "" && (options.IsGroupAllowed == nil || !options.IsGroupAllowed(declaration.Group)) {
-		return "", fmt.Errorf(groupWithheldFormat, declaration.Name, declaration.Group)
+		return execution{err: groupWithheld(declaration)}
 	}
 
 	var runContext context.Context
@@ -391,7 +428,7 @@ func run(
 	process := exec.CommandContext(context.WithoutCancel(runContext), line[0], line[1:]...)
 	process.Dir = options.Workspace
 	process.Stdin = nil
-	process.Env = environment(process.Environ(), declaration.Name, options)
+	process.Env = environment(process.Environ(), declaration.Name, options, isApproved)
 	process.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 
 	output, hasEscalated, wasStopped, err := runGroup(runContext, process)
@@ -402,15 +439,15 @@ func run(
 		if hasEscalated {
 			note += escalationNote()
 		}
-		return stoppedStatus(text, note), stop.Error(ctx, "the command")
+		return execution{text: stoppedStatus(text, note), err: stop.Error(ctx, "the command")}
 	}
 
 	if wasStopped && errors.Is(runContext.Err(), context.DeadlineExceeded) {
-		note := "the command reached its " + timeLimit.String() + " time limit"
+		note := "The command stopped because it reached its " + timeLimit.String() + " time limit"
 		if hasEscalated {
 			note += escalationNote()
 		}
-		return stoppedStatus(text, note), tool.CommandFailed(note)
+		return execution{text: stoppedStatus(text, note), err: tool.CommandFailed(note)}
 	}
 
 	var exit *exec.ExitError
@@ -418,19 +455,29 @@ func run(
 	case errors.As(err, &exit):
 		note, wasSignalled := ending(exit)
 		if wasSignalled {
-			return stoppedStatus(text, note), tool.CommandFailed(note)
+			return execution{text: stoppedStatus(text, note), err: tool.CommandFailed(note)}
 		}
-		return status(text, note), tool.CommandFailed(fmt.Sprintf("the command exited with status %d", exit.ExitCode()))
+		return execution{
+			text:                status(text, note),
+			err:                 tool.CommandFailed(fmt.Sprintf("the command exited with status %d", exit.ExitCode())),
+			request:             text,
+			isApprovalRequested: exit.ExitCode() == approvalRequestStatus,
+		}
 	case err != nil:
-		return "", err
+		return execution{err: err}
 	}
 
-	return text, nil
+	return execution{text: text}
+}
+
+func groupWithheld(declaration Declaration) error {
+	return tool.Refused("the session does not grant the " + declaration.Name + " tool").
+		Guide("The user can grant it with ctrl+x " + declaration.Group + ".")
 }
 
 func escalationNote() string {
 	return fmt.Sprintf(
-		". The command did not stop after SIGTERM. SIGKILL stopped the command after %s",
+		". It ignored SIGTERM, so it was sent SIGKILL after %s",
 		stopGrace,
 	)
 }
@@ -438,9 +485,9 @@ func escalationNote() string {
 func ending(exit *exec.ExitError) (string, bool) {
 	if waitStatus, isWaitStatus := exit.Sys().(syscall.WaitStatus); isWaitStatus && waitStatus.Signaled() {
 		if name := unix.SignalName(waitStatus.Signal()); name != "" {
-			return name + " stopped the command", true
+			return "The command stopped because it received " + name, true
 		}
-		return fmt.Sprintf("signal %d stopped the command", waitStatus.Signal()), true
+		return fmt.Sprintf("The command stopped because it received signal %d", waitStatus.Signal()), true
 	}
 
 	return fmt.Sprintf("exit(%d)", exit.ExitCode()), false
@@ -519,13 +566,17 @@ func stoppedStatus(output string, note string) string {
 	return stop.Report(output, errors.New(note))
 }
 
-func environment(inheritedEnvironment []string, name string, options Options) []string {
+func environment(inheritedEnvironment []string, name string, options Options, isApproved bool) []string {
 	result := slices.DeleteFunc(slices.Clone(inheritedEnvironment), func(entry string) bool {
 		return strings.HasPrefix(entry, scratchVariable+"=") ||
 			strings.HasPrefix(entry, sessionVariable+"=") ||
-			strings.HasPrefix(entry, capsVariable+"=")
+			strings.HasPrefix(entry, capsVariable+"=") ||
+			strings.HasPrefix(entry, approvedVariable+"=")
 	})
 	result = append(result, toolVariable+"="+name)
+	if isApproved {
+		result = append(result, approvedVariable+"=1")
+	}
 	if options.Scratch != "" {
 		result = append(result, scratchVariable+"="+options.Scratch)
 	}

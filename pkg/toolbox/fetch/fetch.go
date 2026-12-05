@@ -26,7 +26,7 @@ const (
 	userAgent         = "oh fetch"
 )
 
-var ErrWithheld = errors.New("network access unavailable; ctrl+x n grants it")
+var ErrWithheld = tool.Refused("the session does not grant network access").Guide("The user can grant it with ctrl+x n.")
 
 type Args struct {
 	URL  string `json:"url"`
@@ -75,10 +75,10 @@ func newTool(
 		Requires(isAllowed, ErrWithheld).
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
 			if ctx.Err() != nil {
-				return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the fetch")
+				return "", tool.ToolCallMetrics{}, stop.NotRun(ctx)
 			}
 			if err := approve(ctx, args.URL); err != nil {
-				return "", tool.ToolCallMetrics{}, stop.ErrorFrom(ctx, "the fetch", err)
+				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 			}
 
 			page, err := fetchPage(ctx, client, args.URL)

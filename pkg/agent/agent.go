@@ -635,7 +635,7 @@ func (self *Agent) Send(ctx context.Context, message string) (string, error) {
 	return answer.String(), failure
 }
 
-const CancelledOutput = "the call stopped"
+const CancelledOutput = "The tool call did not run"
 
 func resultStatus(ctx context.Context, ok bool) Status {
 	switch {

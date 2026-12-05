@@ -389,18 +389,10 @@ func protectedPolicyWithOptionalRoots(
 }
 
 var (
-	ErrWithheld = errors.New(
-		"shell access unavailable; ctrl+x x grants it",
-	)
-	ErrNetworkWithheld = errors.New(
-		"host network unavailable; ctrl+x n grants it",
-	)
-	ErrSubagentWithheld = errors.New(
-		"shell access unavailable to a subagent",
-	)
-	ErrSubagentNetworkWithheld = errors.New(
-		"host network unavailable to a subagent",
-	)
+	ErrWithheld                = tool.Refused("the session does not grant shell access").Guide("The user can grant it with ctrl+x x.")
+	ErrNetworkWithheld         = tool.Refused("the session does not grant the host network").Guide("The user can grant it with ctrl+x n.")
+	ErrSubagentWithheld        = tool.Refused("this subagent does not have shell access")
+	ErrSubagentNetworkWithheld = tool.Refused("this subagent does not have the host network")
 )
 
 func RequireSandbox(ctx context.Context) error {

@@ -160,7 +160,7 @@ parameters = [{ name = "city", kind = "string", description = "the city" }]
 		}
 	}
 	joined := strings.Join(results, "\n")
-	for _, expected := range []string{"forecast for --city London", "forecast for --city York", "forecast refused", "forecast for --city Leeds", "forecast for --city Derby", "forecast for --city Exeter", "weather refused"} {
+	for _, expected := range []string{"forecast for --city London", "forecast for --city York", deniedApproval, "forecast for --city Leeds", "forecast for --city Derby", "forecast for --city Exeter"} {
 		if !strings.Contains(joined, expected) {
 			t.Errorf("missing %q in results: %s", expected, joined)
 		}

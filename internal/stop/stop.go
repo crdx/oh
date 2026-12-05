@@ -4,15 +4,26 @@ import (
 	"context"
 	"errors"
 	"strings"
+
+	"crdx.org/oh/internal/util/strutil"
+)
+
+const (
+	notRunSentence     = "The tool call did not run"
+	limitReachedReason = "it reached its time limit"
+	limitElapsedReason = "its time limit passed"
 )
 
 type stopError struct {
 	sentence string
+	reason   string
 	cause    error
 }
 
 func (self stopError) Error() string { return self.sentence }
-func (self stopError) Unwrap() error { return self.cause }
+
+func (self stopError) Reason() string { return self.reason }
+func (self stopError) Unwrap() error  { return self.cause }
 
 func Because(sentence string) error {
 	return stopError{sentence: sentence, cause: context.Canceled}
@@ -39,21 +50,37 @@ func Phrase(ctx context.Context) string {
 }
 
 func Error(ctx context.Context, subject string) error {
-	prefix := ""
-	if subject != "" {
-		prefix = subject + " "
+	subject = strutil.Capitalise(subject)
+	if subject == "" {
+		subject = "The tool call"
 	}
 
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		return stopError{sentence: prefix + "reached its time limit", cause: context.DeadlineExceeded}
+		return stopError{sentence: subject + " stopped because " + limitReachedReason, reason: limitReachedReason, cause: context.DeadlineExceeded}
 	}
 
-	return stopError{sentence: prefix + "stopped" + Phrase(ctx), cause: context.Canceled}
+	return stopError{sentence: subject + " stopped" + Phrase(ctx), reason: Sentence(ctx), cause: context.Canceled}
 }
 
 func ErrorFrom(ctx context.Context, subject string, err error) error {
 	if err != nil && ctx.Err() != nil {
 		return Error(ctx, subject)
+	}
+
+	return err
+}
+
+func NotRun(ctx context.Context) error {
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return stopError{sentence: notRunSentence + " because " + limitElapsedReason, reason: limitElapsedReason, cause: context.DeadlineExceeded}
+	}
+
+	return stopError{sentence: notRunSentence + Phrase(ctx), reason: Sentence(ctx), cause: context.Canceled}
+}
+
+func NotRunFrom(ctx context.Context, err error) error {
+	if err != nil && ctx.Err() != nil {
+		return NotRun(ctx)
 	}
 
 	return err

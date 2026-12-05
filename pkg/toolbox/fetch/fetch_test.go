@@ -48,7 +48,7 @@ func TestACancelledFetchStopsBeforeTheRequest(t *testing.T) {
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("got %v, want a cancellation", err)
 	}
-	if want := "the fetch stopped because the user pressed escape"; err.Error() != want {
+	if want := "The tool call did not run because the user pressed escape"; err.Error() != want {
 		t.Errorf("got %q, want %q", err, want)
 	}
 	if wasReached {
@@ -67,7 +67,7 @@ func TestACancelledFetchKeepsSavedOutput(t *testing.T) {
 	for _, want := range []string{
 		"[raw HTML saved to /session/drops/partial.html]",
 		"partial page",
-		"note: the fetch stopped because the user pressed escape.",
+		"note: The fetch stopped because the user pressed escape.",
 	} {
 		if !strings.Contains(output, want) {
 			t.Errorf("got %q, want %q", output, want)

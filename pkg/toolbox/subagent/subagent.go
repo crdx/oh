@@ -17,7 +17,7 @@ import (
 
 const Name = "subagent"
 
-var ErrWithheld = errors.New("subagents unavailable; ctrl+x s grants them")
+var ErrWithheld = tool.Refused("the session does not grant subagents").Guide("The user can grant them with ctrl+x s.")
 
 const (
 	Start  = "start"
@@ -104,7 +104,7 @@ func New(manager Manager, isAllowed func() bool) tool.Tool {
 	}
 	return tool.Implement(definition, Describe).Decode(decode).Validate(validate).Requires(isAllowed, ErrWithheld).Plain(func(ctx context.Context, args Args) (string, error) {
 		if ctx.Err() != nil {
-			return "", stop.Error(ctx, "the subagent request")
+			return "", stop.NotRun(ctx)
 		}
 		output, err := act(ctx, manager, args)
 		if err != nil {

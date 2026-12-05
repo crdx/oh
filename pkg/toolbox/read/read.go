@@ -76,7 +76,7 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 		ChangesNothing().
 		Run(func(ctx context.Context, args Args) (tool.ToolCallResult, error) {
 			if ctx.Err() != nil {
-				return tool.ToolCallResult{}, stop.Error(ctx, "the read")
+				return tool.ToolCallResult{}, stop.NotRun(ctx)
 			}
 			result, err := exec(ctx, root, args)
 			if err != nil {

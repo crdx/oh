@@ -117,7 +117,7 @@ func TestCancelledNotificationStopsNotifySend(t *testing.T) {
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("expected context cancellation, got %v", err)
 	}
-	if want := "the notification stopped because the user sent another message"; err.Error() != want {
+	if want := "The notification stopped because the user sent another message"; err.Error() != want {
 		t.Errorf("got %q, want %q", err.Error(), want)
 	}
 	if took := time.Since(startedAt); took > 2*time.Second {

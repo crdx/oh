@@ -33,6 +33,18 @@ func (self *OutputBuffer) Write(data []byte) (int, error) {
 	return len(data), nil
 }
 
+func (self *OutputBuffer) Reset() {
+	self.mutex.Lock()
+	self.contents = self.contents[:0]
+	self.droppedBytes = 0
+	lineObserver := self.lineObserver
+	self.mutex.Unlock()
+
+	if lineObserver != nil {
+		lineObserver()
+	}
+}
+
 func (self *OutputBuffer) String() string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()

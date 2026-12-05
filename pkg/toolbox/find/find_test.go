@@ -157,7 +157,7 @@ func TestACancelledContextStopsTheSearch(t *testing.T) {
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("expected context cancellation, got %v", err)
 	}
-	if want := "the search stopped because the user pressed escape"; err.Error() != want {
+	if want := "The search stopped because the user pressed escape"; err.Error() != want {
 		t.Errorf("got %q, want %q", err, want)
 	}
 }

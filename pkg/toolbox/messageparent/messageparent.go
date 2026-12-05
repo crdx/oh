@@ -37,7 +37,7 @@ func New(parent Parent) tool.Tool {
 		Validate(validate).
 		Plain(func(ctx context.Context, args Args) (string, error) {
 			if ctx.Err() != nil {
-				return "", stop.Error(ctx, "the message")
+				return "", stop.NotRun(ctx)
 			}
 			if err := parent(ctx, strings.TrimSpace(args.Message)); err != nil {
 				return "", stop.ErrorFrom(ctx, "the message", err)

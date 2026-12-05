@@ -13,7 +13,7 @@ import (
 )
 
 func TestAnUnfinishedCommandKeepsItsOutputAndSaysWhyItEnded(t *testing.T) {
-	stopped := errors.New("the command stopped because the user pressed escape. The command ran for 12s")
+	stopped := errors.New("The command stopped because the user pressed escape. It ran for 12s")
 
 	tests := map[string]struct {
 		output string
@@ -23,17 +23,17 @@ func TestAnUnfinishedCommandKeepsItsOutputAndSaysWhyItEnded(t *testing.T) {
 		"output and a stop": {
 			output: "compiling\n",
 			err:    stopped,
-			want:   "compiling\nnote: the command stopped because the user pressed escape. The command ran for 12s.",
+			want:   "compiling\nnote: The command stopped because the user pressed escape. It ran for 12s.",
 		},
 		"trailing blank lines": {
 			output: "compiling\n\n\n",
 			err:    stopped,
-			want:   "compiling\nnote: the command stopped because the user pressed escape. The command ran for 12s.",
+			want:   "compiling\nnote: The command stopped because the user pressed escape. It ran for 12s.",
 		},
 		"a timeout": {
 			output: "compiling\n",
-			err:    errors.New("the command reached its 2m time limit"),
-			want:   "compiling\nnote: the command reached its 2m time limit.",
+			err:    errors.New("The command stopped because it reached its 2m time limit"),
+			want:   "compiling\nnote: The command stopped because it reached its 2m time limit.",
 		},
 		"nothing written": {
 			output: "",

@@ -18,6 +18,7 @@ import (
 	"crdx.org/oh/internal/sandbox/keeper"
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/tool"
 
 	"golang.org/x/sys/unix"
 )
@@ -247,14 +248,19 @@ func validatePolicy(ctx context.Context, policy Policy) error {
 	return Supported(ctx)
 }
 
+const commandStopped = "The command stopped"
+
 func stoppedResult(ctx context.Context, policy Policy, result Result, startedAt time.Time) (Result, error) {
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		return result, fmt.Errorf("the command reached its %s time limit", util.CompactDuration(policy.Timeout))
+		return result, &tool.ExplanationError{
+			Outcome: commandStopped,
+			Cause:   "it reached its " + util.CompactDuration(policy.Timeout) + " time limit",
+		}
 	}
 
-	return result, fmt.Errorf(
-		"the command stopped%s. The command ran for %s",
-		stop.Phrase(ctx),
-		util.CompactDuration(time.Since(startedAt).Round(100*time.Millisecond)),
-	)
+	return result, &tool.ExplanationError{
+		Outcome:  commandStopped,
+		Cause:    stop.Sentence(ctx),
+		Guidance: "It ran for " + util.CompactDuration(time.Since(startedAt).Round(100*time.Millisecond)),
+	}
 }

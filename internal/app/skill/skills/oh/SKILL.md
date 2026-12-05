@@ -338,6 +338,8 @@ Give each parameter a `name`, a `kind`, and a `description`. Add `optional = tru
 
 An underscore in a parameter name becomes a dash in the option, so `max_lines` arrives as `--max-lines`. An optional parameter the model leaves out passes nothing. The command reads the tool name from `OH_TOOL`, the session name from `OH_SESSION`, and the host path of the session's scratch directory from `OH_SCRATCH_DIR`. `OH_CAPS` holds the session's built-in capability flags at the start of each call, such as `rxws`, without custom group letters. If `OH_CAPS` is absent, assume no additional capabilities.
 
+A command can ask for approval itself, such as for only some of its calls. It prints the question and exits with status 75. oh asks its first line as the question and shows the rest beneath it, with the same answers and timeout as `ask`. A command that prints nothing gets the usual question naming the tool. A yes runs the command again with `OH_APPROVED=1`, and the model sees only that run's output. A no tells the model the user denied the call, as with `ask`. oh also sets `OH_APPROVED=1` on a call that `ask` already approved, so the command never asks twice. Print mode has nobody to ask, so the call fails. A command that exits with status 75 under `OH_APPROVED=1` fails with that status.
+
 ```toml
 [tool.weather]
 version = 1

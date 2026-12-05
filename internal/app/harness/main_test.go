@@ -1162,13 +1162,13 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome) strin
 				nil,
 				key.Key{Code: key.Rune, Value: 'c', Mod: key.Ctrl},
 			)
-			if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "fetch refused") {
+			if err := <-firstResult; err == nil || err.Error() != tool.Refused(deniedApproval).Error() {
 				t.Fatalf("ctrl+c did not cancel the first approval: %v", err)
 			}
 		case firstApprovalLapse:
 			time.Sleep(approvalLimit)
 			synctest.Wait()
-			if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "timed out after 5m") {
+			if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "within 5m") {
 				t.Fatalf("the first approval did not lapse as expected: %v", err)
 			}
 		case firstApprovalAnswer:
@@ -1266,6 +1266,7 @@ type questionOverCall struct {
 	command               string
 	intent                string
 	fields                []question.Field
+	request               string
 	approvalTimeout       time.Duration
 	scratch               string
 	isAskedFirst          bool
@@ -1356,6 +1357,10 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 
 		result := make(chan error, 1)
 		go func() {
+			if scene.request != "" {
+				result <- customToolApproval("remember").confirmRequest(t.Context(), broker, scene.request, approvalLimit)
+				return
+			}
 			if scene.fields != nil {
 				timeout := scene.approvalTimeout
 				if timeout == 0 {
@@ -1437,6 +1442,10 @@ func TestGoldenAQuestionOverARunningCallDrawsEveryVisibleState(t *testing.T) {
 				{Name: "message", Value: "Record removal of IMU posting\n\nExplain the removal.", IsSubject: true},
 				{Name: "patch", Value: "/state/farm/tame-impala/split2/02-record-removal-of-imu-posting.patch"},
 			},
+		},
+		"a question a tool asked for": {
+			command: "curl example.com",
+			request: "Add to global memory?\n\nPrefer pastel colours in generated palettes.",
 		},
 		"a question with a configured timeout": {
 			command:         "curl example.com",
@@ -2105,7 +2114,7 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 
 				return t.Context()
 			},
-			want: "refused",
+			want: "the user denied it host network access",
 		},
 		"unanswered": {
 			prepare: func(t *testing.T, broker *question.Broker) context.Context {
@@ -2116,7 +2125,7 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 
 				return ctx
 			},
-			want: "approval timed out after 5m",
+			want: "did not answer the approval question within 5m",
 		},
 		"nobody to ask": {
 			prepare: func(t *testing.T, _ *question.Broker) context.Context {
@@ -2124,7 +2133,7 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 
 				return t.Context()
 			},
-			want: "approval unavailable",
+			want: "there is no user to ask for approval",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -2203,6 +2212,58 @@ func TestACustomToolApprovalCarriesNamedArgumentsAndItsTimeout(t *testing.T) {
 	request.Choose(onceApprovalIndex)
 	if err := <-result; err != nil {
 		t.Errorf("the approved tool was refused: %v", err)
+	}
+}
+
+func TestAToolRequestAsksWithTheToolsOwnWordsAndSaysItDidNotFinish(t *testing.T) {
+	broker := question.NewBroker()
+	t.Cleanup(broker.Open())
+	result := make(chan error, 1)
+	go func() {
+		result <- customToolApproval("remember").confirmRequest(
+			t.Context(),
+			broker,
+			"Add to global memory?\n\nNew fact",
+			approvalLimit,
+		)
+	}()
+	<-broker.Changes()
+
+	request := broker.Current()
+	if request == nil {
+		t.Fatal("the tool request asked no question")
+	}
+	if asked := request.Question; asked.Label != "Add to global memory?" ||
+		asked.Detail != "New fact" || asked.Key != "tool:remember" {
+		t.Errorf("got question %+v", asked)
+	}
+	request.Choose(denyApprovalIndex)
+	if err := <-result; err == nil || err.Error() != "The tool call did not run because the user denied it." {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestAToolRequestWithoutWordsKeepsTheToolsOwnQuestion(t *testing.T) {
+	for _, request := range []string{"", "\x1b[31m\n\n"} {
+		broker := question.NewBroker()
+		t.Cleanup(broker.Open())
+		result := make(chan error, 1)
+		go func() {
+			result <- customToolApproval("remember").confirmRequest(t.Context(), broker, request, approvalLimit)
+		}()
+		<-broker.Changes()
+
+		asked := broker.Current()
+		if asked == nil {
+			t.Fatal("the tool request asked no question")
+		}
+		if asked.Question.Label != fmt.Sprintf(tr.CustomToolQuestion, "remember") || asked.Question.Detail != "" {
+			t.Errorf("%q: got question %+v", request, asked.Question)
+		}
+		asked.Choose(onceApprovalIndex)
+		if err := <-result; err != nil {
+			t.Errorf("%q: got %v", request, err)
+		}
 	}
 }
 
@@ -24606,7 +24667,7 @@ func TestAnAllowedPermissionAsksNobody(t *testing.T) {
 	}
 }
 
-func TestEveryPermissionRefusesInWordsOfItsOwn(t *testing.T) {
+func TestEveryPermissionRefusalSaysTheUserDeniedIt(t *testing.T) {
 	for name, test := range map[string]struct {
 		ask  func(broker *question.Broker) error
 		want string
@@ -24615,19 +24676,19 @@ func TestEveryPermissionRefusesInWordsOfItsOwn(t *testing.T) {
 			ask: func(broker *question.Broker) error {
 				return approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "")
 			},
-			want: "command did not run",
+			want: "The tool call did not run because the user denied it host network access.",
 		},
 		"lookup": {
 			ask: func(broker *question.Broker) error {
 				return lookupApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "weather")
 			},
-			want: "lookup did not run",
+			want: deniedApproval,
 		},
 		"fetch": {
 			ask: func(broker *question.Broker) error {
 				return fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "https://example.com")
 			},
-			want: "fetch did not run",
+			want: deniedApproval,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -24963,7 +25024,7 @@ func TestAGatedActionWaitsAsLongAsItsPermissionSays(t *testing.T) {
 			permission.Setting{Rule: permission.Ask, Timeout: 90 * time.Second},
 			"https://example.com",
 		)
-		if err == nil || !strings.Contains(err.Error(), "approval timed out after 1m 30s") {
+		if err == nil || !strings.Contains(err.Error(), "within 1m 30s") {
 			t.Fatalf("got %v, want the configured timeout named", err)
 		}
 		if waited := time.Since(started); waited != 90*time.Second {

@@ -43,7 +43,7 @@ func TestACancelledLookupStopsBeforeItSearches(t *testing.T) {
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("got %v, want a cancellation", err)
 	}
-	if want := "the search stopped because the user pressed escape"; err.Error() != want {
+	if want := "The tool call did not run because the user pressed escape"; err.Error() != want {
 		t.Errorf("got %q, want %q", err, want)
 	}
 	if searcher.queries != 0 {
@@ -70,7 +70,7 @@ func TestACancelledLookupKeepsPartialOutput(t *testing.T) {
 	if !strings.Contains(result.Output, "partial answer") {
 		t.Errorf("lost partial output: %q", result.Output)
 	}
-	wantNote := "note: the search stopped because the user pressed escape."
+	wantNote := "note: The search stopped because the user pressed escape."
 	if !strings.Contains(result.Output, wantNote) {
 		t.Errorf("got %q, want %q", result.Output, wantNote)
 	}

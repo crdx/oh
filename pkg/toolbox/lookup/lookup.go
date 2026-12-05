@@ -10,7 +10,7 @@ import (
 	"crdx.org/oh/pkg/tool"
 )
 
-var ErrWithheld = errors.New("lookup access unavailable; ctrl+x l grants it")
+var ErrWithheld = tool.Refused("the session does not grant lookup access").Guide("The user can grant it with ctrl+x l.")
 
 type Args struct {
 	Query string `json:"query"`
@@ -42,10 +42,10 @@ func New(
 		Requires(isAllowed, ErrWithheld).
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
 			if ctx.Err() != nil {
-				return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the search")
+				return "", tool.ToolCallMetrics{}, stop.NotRun(ctx)
 			}
 			if err := approve(ctx, args.Query); err != nil {
-				return "", tool.ToolCallMetrics{}, stop.ErrorFrom(ctx, "the search", err)
+				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 			}
 
 			output, err := searcher.Search(ctx, args.Query)

@@ -31,7 +31,7 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 		Describe,
 	).FocusPath().Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
 		if ctx.Err() != nil {
-			return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the write")
+			return "", tool.ToolCallMetrics{}, stop.NotRun(ctx)
 		}
 		output, metrics, err := exec(ctx, root, snapshots, args)
 		if err != nil {

@@ -6,6 +6,8 @@
 - Always accept settings cli flags regardless of subcommand
 - Keep existing configured values when appending to settings
 - Add shell completions for setting keys and boolean values
+- Let custom tools ask for approval by exiting with status 75
+- Tell the model more detail about why tool calls fail
 
 ## [0.38.0] — 2026-12-05
 

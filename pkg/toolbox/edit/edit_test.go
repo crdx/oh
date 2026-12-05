@@ -79,7 +79,7 @@ func TestACancelledEditChangesNothing(t *testing.T) {
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("got %v, want a cancellation", err)
 	}
-	if want := "the edit stopped because the user pressed escape"; err.Error() != want {
+	if want := "The tool call did not run because the user pressed escape"; err.Error() != want {
 		t.Errorf("got %q, want %q", err, want)
 	}
 	unchanged, readErr := os.ReadFile(filepath.Join(directory, "a.txt")) //nolint:gosec // a path this test made itself

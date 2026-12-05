@@ -53,7 +53,7 @@ func TestACancelledTitleChangeRecordsNothing(t *testing.T) {
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("got %v, want a cancellation", err)
 	}
-	if want := "the title change stopped because the user pressed escape"; err.Error() != want {
+	if want := "The tool call did not run because the user pressed escape"; err.Error() != want {
 		t.Errorf("got %q, want %q", err, want)
 	}
 	if len(result.State) != 0 {
