@@ -2,11 +2,11 @@
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"user_message","text":"look up a topic while lookup access is withheld"}}
 {"kind":"event","event":{"render":"current weather","read_only":true,"kind":"tool_call_request","id":"call-1","name":"lookup","arguments":"{\"query\":\"current weather\"}"}}
-{"kind":"event","event":{"kind":"tool_call_result","text":"lookup access unavailable; ctrl+x l grants it","id":"call-1","name":"lookup","status":"error","stats":{"kind":"output","lines":1,"bytes":45}}}
+{"kind":"event","event":{"kind":"tool_call_result","text":"The tool call did not run because the session does not grant lookup access. The user can grant it with ctrl+x l.","id":"call-1","name":"lookup","status":"error","reason":"the session does not grant lookup access","stats":{"kind":"output","lines":1,"bytes":112}}}
 {"kind":"event","event":{"kind":"model_message","text":"Lookup access is unavailable."}}
 {"kind":"item","payload":{"role":"user","content":"look up a topic while lookup access is withheld"}}
 {"kind":"item","payload":{"role":"assistant","content":"","tool_calls":[{"id":"call-1","type":"function","function":{"name":"lookup","arguments":"{\"query\":\"current weather\"}"}}]}}
-{"kind":"item","payload":{"role":"tool","content":"lookup access unavailable; ctrl+x l grants it","tool_call_id":"call-1"}}
+{"kind":"item","payload":{"role":"tool","content":"The tool call did not run because the session does not grant lookup access. The user can grant it with ctrl+x l.","tool_call_id":"call-1"}}
 {"kind":"item","payload":{"role":"assistant","content":"Lookup access is unavailable."}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"user_message","text":"continue after the refused lookup"}}

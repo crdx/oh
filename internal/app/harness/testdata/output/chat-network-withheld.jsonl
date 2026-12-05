@@ -2,11 +2,11 @@
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"user_message","text":"run a command on the host network while network access is withheld"}}
 {"kind":"event","event":{"rendering_kind":"bash_host_network","render":"curl example.com","emphasis":{"kind":"syntax","value":"bash"},"intent":"Checking what example.com serves","show_output":true,"marks_success":true,"kind":"tool_call_request","id":"call-1","name":"bash","arguments":"{\"command\":\"curl example.com\",\"intent\":\"Checking what example.com serves\",\"network\":\"host\"}"}}
-{"kind":"event","event":{"kind":"tool_call_result","text":"host network unavailable; ctrl+x n grants it","id":"call-1","name":"bash","status":"error","stats":{"kind":"output","lines":1,"bytes":44}}}
+{"kind":"event","event":{"kind":"tool_call_result","text":"The tool call did not run because the session does not grant the host network. The user can grant it with ctrl+x n.","id":"call-1","name":"bash","status":"error","reason":"the session does not grant the host network","stats":{"kind":"output","lines":1,"bytes":115}}}
 {"kind":"event","event":{"kind":"model_message","text":"Host network access is unavailable."}}
 {"kind":"item","payload":{"role":"user","content":"run a command on the host network while network access is withheld"}}
 {"kind":"item","payload":{"role":"assistant","content":"","tool_calls":[{"id":"call-1","type":"function","function":{"name":"bash","arguments":"{\"command\":\"curl example.com\",\"intent\":\"Checking what example.com serves\",\"network\":\"host\"}"}}]}}
-{"kind":"item","payload":{"role":"tool","content":"host network unavailable; ctrl+x n grants it","tool_call_id":"call-1"}}
+{"kind":"item","payload":{"role":"tool","content":"The tool call did not run because the session does not grant the host network. The user can grant it with ctrl+x n.","tool_call_id":"call-1"}}
 {"kind":"item","payload":{"role":"assistant","content":"Host network access is unavailable."}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"user_message","text":"continue after the refused command"}}

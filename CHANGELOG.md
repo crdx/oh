@@ -8,6 +8,7 @@
 - Add shell completions for setting keys and boolean values
 - Let custom tools ask for approval by exiting with status 75
 - Tell the model more detail about why tool calls fail
+- Show only the reason in a stopped or refused call's row
 
 ## [0.38.0] — 2026-12-05
 

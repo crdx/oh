@@ -303,6 +303,7 @@ type Event struct {
 	Name      string                `json:"name,omitempty"`
 	Arguments string                `json:"arguments,omitempty"`
 	Status    Status                `json:"status,omitempty"`
+	Reason    string                `json:"reason,omitempty"`
 	Took      time.Duration         `json:"took,omitempty"`
 	Attempt   int                   `json:"attempt,omitempty"`
 	Metrics   *tool.ToolCallMetrics `json:"stats,omitempty"`

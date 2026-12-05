@@ -2,11 +2,11 @@
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"user_message","text":"run a command while shell access is withheld"}}
 {"kind":"event","event":{"render":"echo forbidden","emphasis":{"kind":"syntax","value":"bash"},"intent":"Printing a word to test access","show_output":true,"marks_success":true,"kind":"tool_call_request","id":"call-1","name":"bash","arguments":"{\"command\":\"echo forbidden\",\"intent\":\"Printing a word to test access\"}"}}
-{"kind":"event","event":{"kind":"tool_call_result","text":"shell access unavailable; ctrl+x x grants it","id":"call-1","name":"bash","status":"error","stats":{"kind":"output","lines":1,"bytes":44}}}
+{"kind":"event","event":{"kind":"tool_call_result","text":"The tool call did not run because the session does not grant shell access. The user can grant it with ctrl+x x.","id":"call-1","name":"bash","status":"error","reason":"the session does not grant shell access","stats":{"kind":"output","lines":1,"bytes":111}}}
 {"kind":"event","event":{"kind":"model_message","text":"Shell access is unavailable."}}
 {"kind":"item","payload":{"role":"user","content":"run a command while shell access is withheld"}}
 {"kind":"item","payload":{"role":"assistant","content":"","tool_calls":[{"id":"call-1","type":"function","function":{"name":"bash","arguments":"{\"command\":\"echo forbidden\",\"intent\":\"Printing a word to test access\"}"}}]}}
-{"kind":"item","payload":{"role":"tool","content":"shell access unavailable; ctrl+x x grants it","tool_call_id":"call-1"}}
+{"kind":"item","payload":{"role":"tool","content":"The tool call did not run because the session does not grant shell access. The user can grant it with ctrl+x x.","tool_call_id":"call-1"}}
 {"kind":"item","payload":{"role":"assistant","content":"Shell access is unavailable."}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"user_message","text":"continue after the refused command"}}

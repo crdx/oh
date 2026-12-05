@@ -807,8 +807,9 @@ func (self *Agent) runBatch(
 
 			executionResult := tool.ToolCallResult{Output: item.err}
 			ok := false
+			reason := ""
 			if item.parsedToolCall != nil {
-				executionResult, ok = exec(callContext, item.parsedToolCall)
+				executionResult, ok, reason = exec(callContext, item.parsedToolCall)
 			}
 
 			results[i] = ToolCallResult{
@@ -841,6 +842,7 @@ func (self *Agent) runBatch(
 				Name:    item.rawToolCall.Name,
 				Text:    executionResult.Output,
 				Status:  status,
+				Reason:  reason,
 				Took:    max(time.Since(startedAt)-waitedTime(), 0),
 				Metrics: metrics,
 			}}
@@ -933,16 +935,16 @@ func (self *Agent) parseCall(call ToolCall) (tool.ToolCall, string) {
 	return parsedToolCall, ""
 }
 
-func exec(ctx context.Context, call tool.ToolCall) (tool.ToolCallResult, bool) {
+func exec(ctx context.Context, call tool.ToolCall) (tool.ToolCallResult, bool, string) {
 	result, err := call.Exec(ctx)
 
 	switch {
 	case err == nil:
-		return result, true
+		return result, true, ""
 	case result.Output != "":
-		return result, false
+		return result, false, tool.ReasonOf(err)
 	}
 
 	result.Output = err.Error()
-	return result, false
+	return result, false, tool.ReasonOf(err)
 }

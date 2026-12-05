@@ -17,7 +17,7 @@ run a command while shell access is withheld
 ## Tool calls · +0s
 
 ```
-bash: echo forbidden [error, 1 line, 44B, call-1]
+bash: echo forbidden [error, 1 line, 111B, call-1]
 ```
 
 ## Assistant · +0s

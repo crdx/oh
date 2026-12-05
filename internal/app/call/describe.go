@@ -16,6 +16,9 @@ import (
 type ToolLookup func(string) (tool.Tool, bool)
 
 func Summary(event agent.Event, shouldShowOutput bool) string {
+	if event.Status != agent.SuccessStatus && event.Reason != "" {
+		return event.Reason
+	}
 	if event.Status != agent.SuccessStatus || shouldShowOutput {
 		return event.Text
 	}

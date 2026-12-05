@@ -561,6 +561,18 @@ func TestACallThatFailedWithSomethingToSaySaysItAndIsMarkedFailed(t *testing.T) 
 	}
 }
 
+func TestAnExplainedFailureRecordsItsReasonBesideWhatTheModelReads(t *testing.T) {
+	denial := tool.Refused("the user denied it")
+	result := singleResult(t, plainOutputTool("", denial))
+	if result.Text != denial.Error() || result.Reason != "the user denied it" {
+		t.Errorf("got text %q and reason %q", result.Text, result.Reason)
+	}
+
+	if plain := singleResult(t, failingTool()); plain.Reason != "" {
+		t.Errorf("a failure with no reason of its own recorded %q", plain.Reason)
+	}
+}
+
 func TestAFailedCallIsHandedBackToTheModelAsAFailure(t *testing.T) {
 	tests := map[string]struct {
 		calledTool  tool.Tool

@@ -20,6 +20,6 @@ tame-alpaca named the build tool; tame-adder stopped when subagents went.
  start one more subagent
 
 
-spawn subagent · codex/gpt-5.6-sol@medium ✗ subagents unavailable; ctrl+x s grants them
+spawn subagent · codex/gpt-5.6-sol@medium ✗ the session does not grant subagents
 
 Subagents are refused until you grant them with ctrl+x s.

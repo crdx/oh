@@ -1,3 +1,29 @@
+=== a question a tool asked for, answered ===
+
+ write the script
+
+
+Writing it.
+$ curl example.com ✦· 5s
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a question a tool asked for, standing ===
+
+ write the script
+
+
+Writing it.
+$ curl example.com ✦·
+
+───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
+Add to global memory?
+
+❯ Prefer pastel colours in generated palettes.
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
 === a question with a configured timeout, answered ===
 
  write the script

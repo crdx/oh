@@ -2,7 +2,7 @@
  look up a topic while lookup access is withheld
 
 
-lookup current weather ✗ lookup access unavailable; ctrl+x l grants it
+lookup current weather ✗ the session does not grant lookup access
 
 Lookup access is unavailable.
 

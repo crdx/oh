@@ -2,7 +2,7 @@
  run a command the user will refuse the host network
 
 
-Checking what example.com serves $ curl example.com ✗ host-network access refused; command did not …
+Checking what example.com serves $ curl example.com ✗ the user denied it host network access
 
 I will not run that command.
 

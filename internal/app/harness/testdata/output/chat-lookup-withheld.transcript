@@ -17,7 +17,7 @@ look up a topic while lookup access is withheld
 ## Tool calls · +0s
 
 ```
-lookup: current weather [error, 1 line, 45B, call-1]
+lookup: current weather [error, 1 line, 112B, call-1]
 ```
 
 ## Assistant · +0s
