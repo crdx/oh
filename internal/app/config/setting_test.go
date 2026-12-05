@@ -250,6 +250,17 @@ func TestACommandLineSettingAppendsToAnUnsetList(t *testing.T) {
 	}
 }
 
+func TestACommandLineSettingAppendsToTheConfiguredRoundRobin(t *testing.T) {
+	settings, _, err := loadWithSettings(t, "[agent]\nround_robin = [\"a/b\", \"c/d\"]\n", "agent.round_robin+=e/f")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !slices.Equal(settings.Agent.RoundRobin, RoundRobin{"a/b", "c/d", "e/f"}) {
+		t.Errorf("got round robin %#v", settings.Agent.RoundRobin)
+	}
+}
+
 func TestACommandLineSettingKeepsTextThatIsNotTOML(t *testing.T) {
 	settings, _, err := loadWithSettings(t, "", `input.nudge=say "go" \ now`)
 	if err != nil {

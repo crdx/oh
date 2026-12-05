@@ -207,6 +207,12 @@ func settingField(value reflect.Value, name string) (reflect.Value, bool) {
 			continue
 		}
 		tag, _, _ := strings.Cut(field.Tag.Get("toml"), ",")
+		if field.Anonymous && tag == "" {
+			if embeddedField, isFound := settingField(value.Field(index), name); isFound {
+				return embeddedField, true
+			}
+			continue
+		}
 		if tag == name || (tag == "" && strings.EqualFold(field.Name, name)) {
 			return value.Field(index), true
 		}
