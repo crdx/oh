@@ -2,7 +2,7 @@
 \e[48;2;52;53;65m reach the Codex usage limit                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;204;102;102mThe usage limit has been reached\e[0m\e[?25h\e[?2026l\r
+\e[38;2;204;102;102mHTTP 429: The usage limit has been reached\e[0m\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m continue after the early reset                                                                     \e[0m\r

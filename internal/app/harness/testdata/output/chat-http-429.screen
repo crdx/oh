@@ -2,25 +2,25 @@
  receive HTTP 429
 
 
-[#1] Request failed; retrying in 1s: Request failed with status 429
-[#2] Request failed; retrying in 5s: Request failed with status 429
-[#3] Request failed; retrying in 10s: Request failed with status 429
-[#4] Request failed; retrying in 30s: Request failed with status 429
-[#5] Request failed; retrying in 1m: Request failed with status 429
-[#6] Request failed; retrying in 1m: Request failed with status 429
-[#7] Request failed; retrying in 1m: Request failed with status 429
-[#8] Request failed; retrying in 1m: Request failed with status 429
-[#9] Request failed; retrying in 1m: Request failed with status 429
-[#10] Request failed; retrying in 1m: Request failed with status 429
-[#11] Request failed; retrying in 1m: Request failed with status 429
-[#12] Request failed; retrying in 1m: Request failed with status 429
-[#13] Request failed; retrying in 1m: Request failed with status 429
-[#14] Request failed; retrying in 1m: Request failed with status 429
-[#15] Request failed; retrying in 1m: Request failed with status 429
-[#16] Request failed; retrying in 1m: Request failed with status 429
-[#17] Request failed; retrying in 1m: Request failed with status 429
-[#18] Request failed; retrying in 1m: Request failed with status 429
-Request failed with status 429
+[#1] Error: HTTP 429
+[#2] Error: HTTP 429
+[#3] Error: HTTP 429 (retrying in 10s)
+[#4] Error: HTTP 429 (retrying in 30s)
+[#5] Error: HTTP 429 (retrying in 1m)
+[#6] Error: HTTP 429 (retrying in 1m)
+[#7] Error: HTTP 429 (retrying in 1m)
+[#8] Error: HTTP 429 (retrying in 1m)
+[#9] Error: HTTP 429 (retrying in 1m)
+[#10] Error: HTTP 429 (retrying in 1m)
+[#11] Error: HTTP 429 (retrying in 1m)
+[#12] Error: HTTP 429 (retrying in 1m)
+[#13] Error: HTTP 429 (retrying in 1m)
+[#14] Error: HTTP 429 (retrying in 1m)
+[#15] Error: HTTP 429 (retrying in 1m)
+[#16] Error: HTTP 429 (retrying in 1m)
+[#17] Error: HTTP 429 (retrying in 1m)
+[#18] Error: HTTP 429 (retrying in 1m)
+HTTP 429
 
 
  continue after the transport failure

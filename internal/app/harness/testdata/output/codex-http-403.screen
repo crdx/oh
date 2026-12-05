@@ -2,7 +2,7 @@
  receive HTTP 403
 
 
-Request failed with status 403
+HTTP 403
 
 
  continue after the transport failure

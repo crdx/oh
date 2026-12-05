@@ -328,11 +328,11 @@ func TestASessionIsRefusedBeforeAnyoneHasLoggedIn(t *testing.T) {
 	}{
 		"codex": {
 			choice: model.Choice{Provider: codexProvider, ID: "gpt-5.6-sol"},
-			want:   "login command with codex",
+			want:   "not logged in to ChatGPT; log in first",
 		},
 		"anthropic": {
 			choice: model.Choice{Provider: anthropicProvider, ID: "claude-opus-5", MaxOutputTokens: 128_000},
-			want:   "login command with anthropic",
+			want:   "not logged in to Anthropic; log in first",
 		},
 	}
 
@@ -673,7 +673,7 @@ func TestOpenCodeRequiresLogin(t *testing.T) {
 		testSelection(),
 		EndpointSettings{},
 	)
-	if err == nil || !strings.Contains(err.Error(), "login command with opencode-go") {
+	if err == nil || !strings.Contains(err.Error(), "not logged in to OpenCode Go; log in first") {
 		t.Fatalf("got error %v", err)
 	}
 }

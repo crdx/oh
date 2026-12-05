@@ -2,7 +2,7 @@
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"user_message","text":"complete reasoning and then send an error"}}
 {"kind":"event","event":{"kind":"model_reasoning","text":"Completed thought."}}
-{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"the request was rejected"}}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"stream_error","message":"the request was rejected","code":"invalid_request_error"}}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"complete reasoning and then send an error"}]}}
 {"kind":"item","payload":{"role":"assistant","content":[{"type":"thinking","thinking":"Completed thought.","signature":"seal-1"}]}}
 {"kind":"turn_completion","turn":{}}

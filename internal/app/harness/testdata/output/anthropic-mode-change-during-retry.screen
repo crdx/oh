@@ -4,14 +4,14 @@
 
 Half an ans
 
-[#1] Request failed; retrying in 1s: The stream ended before the response did
+[#1] Error: stream ended early
 
 
  🤖 The workspace is now read-only.
 
 
-[#1] Request failed; retrying in 1s: The stream ended before the response did
-[#2] Request failed; retrying in 5s: The stream ended before the response did
+[#1] Error: stream ended early
+[#2] Error: stream ended early
 
 Noted, the workspace is read-only now.
 

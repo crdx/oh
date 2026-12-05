@@ -17,7 +17,7 @@ receive a top-level Responses API error
 ## Failure · +0s
 
 ```
-the prompt was refused
+remote: the prompt was refused
 ```
 
 ## User · +0s

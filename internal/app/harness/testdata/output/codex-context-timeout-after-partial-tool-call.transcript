@@ -17,7 +17,7 @@ start a tool call, then wait beyond the request deadline
 ## Failure · +0s
 
 ```
-context deadline exceeded
+timed out
 ```
 
 ## User · +0s

@@ -17,7 +17,7 @@ receive HTTP 404
 ## Failure · +0s
 
 ```
-request failed with status 404
+HTTP 404
 ```
 
 ## User · +0s

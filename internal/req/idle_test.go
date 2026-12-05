@@ -69,7 +69,7 @@ func TestAStreamThatGoesQuietIsStopped(t *testing.T) {
 		t.Errorf("expected the idle bound to be quantified, got %s", idle.After)
 	}
 
-	if !strings.Contains(idle.Error(), "the stream sent nothing") {
+	if !strings.Contains(idle.Error(), "stream idle for") {
 		t.Errorf("expected the silence to be named, got %q", idle)
 	}
 }

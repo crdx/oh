@@ -8,8 +8,8 @@
 \e[48;2;52;53;65m again                                  \e[0m\r
 \e[48;2;52;53;65m                                        \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying: Rate\e[0m\r
-\e[38;2;207;173;0mlimit exceeded\e[0m\r
+\e[38;2;207;173;0m[#1] Error: HTTP 429: rate limit\e[0m\r
+\e[38;2;207;173;0mexceeded\e[0m\r
 \r
 Ready now.\r
 \r
@@ -23,7 +23,8 @@ Resumed.\r
 \e[48;2;52;53;65m reach the Codex usage limit            \e[0m\r
 \e[48;2;52;53;65m                                        \e[0m\r
 \r
-\e[38;2;204;102;102mThe usage limit has been reached\e[0m\r
+\e[38;2;204;102;102mHTTP 429: The usage limit has been\e[0m\r
+\e[38;2;204;102;102mreached\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                        \e[0m\r
 \e[48;2;52;53;65m continue after the early reset         \e[0m\r
@@ -198,30 +199,21 @@ Carrying on.\r
 \e[38;2;207;173;0m#\e[0m\r
 \e[38;2;207;173;0m1\e[0m\r
 \e[38;2;207;173;0m]\e[0m\r
-\e[38;2;207;173;0mR\e[0m\r
-\e[38;2;207;173;0me\e[0m\r
-\e[38;2;207;173;0mq\e[0m\r
-\e[38;2;207;173;0mu\e[0m\r
-\e[38;2;207;173;0me\e[0m\r
-\e[38;2;207;173;0ms\e[0m\r
-\e[38;2;207;173;0mt\e[0m\r
-\e[38;2;207;173;0mf\e[0m\r
-\e[38;2;207;173;0ma\e[0m\r
-\e[38;2;207;173;0mi\e[0m\r
-\e[38;2;207;173;0ml\e[0m\r
-\e[38;2;207;173;0me\e[0m\r
-\e[38;2;207;173;0md\e[0m\r
-\e[38;2;207;173;0m;\e[0m\r
+\e[38;2;207;173;0mE\e[0m\r
 \e[38;2;207;173;0mr\e[0m\r
-\e[38;2;207;173;0me\e[0m\r
-\e[38;2;207;173;0mt\e[0m\r
 \e[38;2;207;173;0mr\e[0m\r
-\e[38;2;207;173;0my\e[0m\r
-\e[38;2;207;173;0mi\e[0m\r
-\e[38;2;207;173;0mn\e[0m\r
-\e[38;2;207;173;0mg\e[0m\r
+\e[38;2;207;173;0mo\e[0m\r
+\e[38;2;207;173;0mr\e[0m\r
 \e[38;2;207;173;0m:\e[0m\r
-\e[38;2;207;173;0mR\e[0m\r
+\e[38;2;207;173;0mH\e[0m\r
+\e[38;2;207;173;0mT\e[0m\r
+\e[38;2;207;173;0mT\e[0m\r
+\e[38;2;207;173;0mP\e[0m\r
+\e[38;2;207;173;0m4\e[0m\r
+\e[38;2;207;173;0m2\e[0m\r
+\e[38;2;207;173;0m9\e[0m\r
+\e[38;2;207;173;0m:\e[0m\r
+\e[38;2;207;173;0mr\e[0m\r
 \e[38;2;207;173;0ma\e[0m\r
 \e[38;2;207;173;0mt\e[0m\r
 \e[38;2;207;173;0me\e[0m\r
@@ -360,6 +352,14 @@ d\r
 \e[48;2;52;53;65mt\e[0m\r
 \e[48;2;52;53;65m \e[0m\r
 \r
+\e[38;2;204;102;102mH\e[0m\r
+\e[38;2;204;102;102mT\e[0m\r
+\e[38;2;204;102;102mT\e[0m\r
+\e[38;2;204;102;102mP\e[0m\r
+\e[38;2;204;102;102m4\e[0m\r
+\e[38;2;204;102;102m2\e[0m\r
+\e[38;2;204;102;102m9\e[0m\r
+\e[38;2;204;102;102m:\e[0m\r
 \e[38;2;204;102;102mT\e[0m\r
 \e[38;2;204;102;102mh\e[0m\r
 \e[38;2;204;102;102me\e[0m\r
@@ -622,7 +622,7 @@ n\r
 \e[48;2;52;53;65m\e[0m
 \e[48;2;52;53;65m receive a rate limit that says to ask again\e[0m
 \e[48;2;52;53;65m\e[0m
-\e[38;2;207;173;0m[#1] Request failed; retrying: Rate limit exceeded\e[0m
+\e[38;2;207;173;0m[#1] Error: HTTP 429: rate limit exceeded\e[0m
 
 Ready now.
 
@@ -634,7 +634,7 @@ Resumed.
 \e[48;2;52;53;65m\e[0m
 \e[48;2;52;53;65m reach the Codex usage limit\e[0m
 \e[48;2;52;53;65m\e[0m
-\e[38;2;204;102;102mThe usage limit has been reached\e[0m
+\e[38;2;204;102;102mHTTP 429: The usage limit has been reached\e[0m
 
 \e[48;2;52;53;65m\e[0m
 \e[48;2;52;53;65m continue after the early reset\e[0m
@@ -660,7 +660,7 @@ Carrying on.
 \e[48;2;52;53;65m receive a rate limit that says to ask again                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying: Rate limit exceeded\e[0m\r
+\e[38;2;207;173;0m[#1] Error: HTTP 429: rate limit exceeded\e[0m\r
 \r
 Ready now.\r
 \r
@@ -674,7 +674,7 @@ Resumed.\r
 \e[48;2;52;53;65m reach the Codex usage limit                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;204;102;102mThe usage limit has been reached\e[0m\r
+\e[38;2;204;102;102mHTTP 429: The usage limit has been reached\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m continue after the early reset                                                                     \e[0m\r
@@ -703,7 +703,7 @@ Carrying on.\r
 \e[48;2;52;53;65m receive a rate limit that says to ask again                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying: Rate limit exceeded\e[0m\e[?2026h\e[?25l\e[?7l\r
+\e[38;2;207;173;0m[#1] Error: HTTP 429: rate limit exceeded\e[0m\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r
 Read\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rReady no\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rReady now.\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[10C\e[?25h\e[?2026l\r
 \r
@@ -717,7 +717,7 @@ Resu\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rResumed.\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m reach the Codex usage limit                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;204;102;102mThe usage limit has been reached\e[0m\r
+\e[38;2;204;102;102mHTTP 429: The usage limit has been reached\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m continue after the early reset                                                                     \e[0m\r
@@ -746,7 +746,7 @@ Carr\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m receive a rate limit that says to ask again                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying: Rate limit exceeded\e[0m\e[?2026h\e[?25l\e[?7l\r
+\e[38;2;207;173;0m[#1] Error: HTTP 429: rate limit exceeded\e[0m\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r
 Ready now.\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[10C\e[?25h\e[?2026l\r
 \r
@@ -760,7 +760,7 @@ Resumed.\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[8C\e[?25h\e[?2026l\r
 \e[48;2;52;53;65m reach the Codex usage limit                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;204;102;102mThe usage limit has been reached\e[0m\r
+\e[38;2;204;102;102mHTTP 429: The usage limit has been reached\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m continue after the early reset                                                                     \e[0m\r
@@ -789,7 +789,7 @@ Carrying on.\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[12C\e[?25h\e[?2026l
 \e[48;2;52;53;65m receive a rate limit that says to ask again                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying: Rate limit exceeded\e[0m\e[?2026h\e[?25l\e[?7l\r
+\e[38;2;207;173;0m[#1] Error: HTTP 429: rate limit exceeded\e[0m\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r
 Read\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rReady no\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rReady now.\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[10C\e[?25h\e[?2026l\r
 \r
@@ -803,7 +803,7 @@ Resu\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rResumed.\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m reach the Codex usage limit                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;204;102;102mThe usage limit has been reached\e[0m\r
+\e[38;2;204;102;102mHTTP 429: The usage limit has been reached\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m continue after the early reset                                                                     \e[0m\r
@@ -844,10 +844,9 @@ Carr\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m again      \e[0m\r
 \e[48;2;52;53;65m            \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request\e[0m\r
-\e[38;2;207;173;0mfailed;\e[0m\r
-\e[38;2;207;173;0mretrying:\e[0m\r
-\e[38;2;207;173;0mRate limit\e[0m\r
+\e[38;2;207;173;0m[#1] Error:\e[0m\r
+\e[38;2;207;173;0mHTTP 429:\e[0m\r
+\e[38;2;207;173;0mrate limit\e[0m\r
 \e[38;2;207;173;0mexceeded\e[0m\r
 \r
 Ready now.\r
@@ -867,6 +866,7 @@ Resumed.\r
 \e[48;2;52;53;65m limit      \e[0m\r
 \e[48;2;52;53;65m            \e[0m\r
 \r
+\e[38;2;204;102;102mHTTP 429:\e[0m\r
 \e[38;2;204;102;102mThe usage\e[0m\r
 \e[38;2;204;102;102mlimit has\e[0m\r
 \e[38;2;204;102;102mbeen reached\e[0m\r
@@ -910,7 +910,7 @@ Carrying on.\r
 \e]133;A\e\\\e[48;2;52;53;65m\e[0m\r
 \e[48;2;52;53;65m receive a rate limit that says to ask again\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
-\e[38;2;207;173;0m[#1] Request failed; retrying: Rate limit exceeded\e[0m\r
+\e[38;2;207;173;0m[#1] Error: HTTP 429: rate limit exceeded\e[0m\r
 \r
 Ready now.\r
 \r
@@ -922,7 +922,7 @@ Resumed.\r
 \e]133;A\e\\\e[48;2;52;53;65m\e[0m\r
 \e[48;2;52;53;65m reach the Codex usage limit\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
-\e[38;2;204;102;102mThe usage limit has been reached\e[0m\r
+\e[38;2;204;102;102mHTTP 429: The usage limit has been reached\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m\e[0m\r
 \e[48;2;52;53;65m continue after the early reset\e[0m\r
@@ -948,7 +948,7 @@ Carrying on.\r
 \e[48;2;52;53;65m receive a rate limit that says to ask again                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying: Rate limit exceeded\e[0m\r
+\e[38;2;207;173;0m[#1] Error: HTTP 429: rate limit exceeded\e[0m\r
 \r
 Ready now.\r
 \r
@@ -962,7 +962,7 @@ Resumed.\r
 \e[48;2;52;53;65m reach the Codex usage limit                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;204;102;102mThe usage limit has been reached\e[0m\r
+\e[38;2;204;102;102mHTTP 429: The usage limit has been reached\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m continue after the early reset                                                                     \e[0m\r

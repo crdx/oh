@@ -3,7 +3,7 @@
 {"kind":"event","event":{"kind":"state_change","name":"fast-mode","state":{"fast":false}}}
 {"kind":"event","event":{"kind":"user_message","text":"send malformed data after an answer fragment"}}
 {"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
-{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"the stream ended before the response did"},"attempt":1}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":1}}
 {"kind":"event","event":{"kind":"model_message","text":"Answered on the second attempt."}}
 {"kind":"item","payload":{"role":"user","content":"send malformed data after an answer fragment"}}
 {"kind":"item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Answered on the second attempt."}]}}

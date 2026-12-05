@@ -2,12 +2,9 @@
 \e[48;2;52;53;65m send malformed tool input three times over                                                         \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying in 1s: The work tool call did not contain a JSON object: {"offset":\e[0m\r
-\e[38;2;207;173;0m240,, "limit": 20}\e[0m\r
-\e[38;2;207;173;0m[#2] Request failed; retrying in 5s: The work tool call did not contain a JSON object: {"offset":\e[0m\r
-\e[38;2;207;173;0m245, , "limit": 1}\e[0m\r
-\e[38;2;207;173;0m[#3] Request failed; retrying in 10s: The work tool call did not contain a JSON object: { "offset":\e[0m\r
-\e[38;2;207;173;0m250,, "limit": 5 }\e[0m\r
+\e[38;2;207;173;0m[#1] Error: work call not a JSON object: {"offset": 240,, "limit": 20}\e[0m\r
+\e[38;2;207;173;0m[#2] Error: work call not a JSON object: {"offset": 245, , "limit": 1}\e[0m\r
+\e[38;2;207;173;0m[#3] Error: work call not a JSON object: { "offset": 250,, "limit": 5 } (retrying in 10s)\e[0m\r
 \r
 I got there in the end.\e[?25h\e[?2026l\r
 \r

@@ -1,0 +1,10 @@
+{"kind":"head","version":24,"meta":{"model":"gemini-9-pro","workspaceDir":"","provider":"opencode-go","effort":"high","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"receive a Generate Content error with a message"}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"stream_error","message":"The model is overloaded.","code":"UNAVAILABLE"}}}
+{"kind":"item","payload":{"role":"user","parts":[{"text":"receive a Generate Content error with a message"}]}}
+{"kind":"turn_completion","turn":{}}
+{"kind":"event","event":{"kind":"user_message","text":"receive a Generate Content error with only a status"}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"stream_error","message":"UNAVAILABLE","code":"UNAVAILABLE"}}}
+{"kind":"item","payload":{"role":"user","parts":[{"text":"receive a Generate Content error with only a status"}]}}
+{"kind":"turn_completion","turn":{}}

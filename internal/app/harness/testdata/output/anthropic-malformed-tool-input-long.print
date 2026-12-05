@@ -2,7 +2,7 @@
  send malformed tool input too long to show
 
 
-[#1] Request failed; retrying in 1s: The work tool call did not contain a JSON object:
+[#1] Error: work call not a JSON object:
 {"value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaa…
 

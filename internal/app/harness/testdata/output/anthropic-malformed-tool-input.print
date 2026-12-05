@@ -2,7 +2,7 @@
  recover from malformed tool input
 
 
-[#1] Request failed; retrying in 1s: The work tool call did not contain a JSON object: {"value":1,,}
+[#1] Error: work call not a JSON object: {"value":1,,}
 
 I corrected the malformed call.
 

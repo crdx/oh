@@ -17,7 +17,7 @@ receive HTTP 403
 ## Failure · +0s
 
 ```
-request failed with status 403
+HTTP 403
 ```
 
 ## User · +0s

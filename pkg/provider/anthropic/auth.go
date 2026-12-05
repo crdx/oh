@@ -2,6 +2,7 @@ package anthropic
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"time"
 
@@ -31,7 +32,7 @@ func LoadStoredCredentials() (*Credentials, error) {
 func loadCredentials(path string) (*Credentials, error) {
 	storedCredentials, err := auth.Load(path)
 	if errors.Is(err, os.ErrNotExist) || err == nil && storedCredentials.Anthropic == nil {
-		return nil, errors.New("not logged in to Anthropic: run the login command with anthropic")
+		return nil, fmt.Errorf(auth.NotLoggedIn, "Anthropic")
 	}
 	if err != nil {
 		return nil, err

@@ -17,7 +17,7 @@ receive an HTML HTTP 520 from the edge proxy
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-request failed with status 520
+HTTP 520
 ```
 
 ## Assistant · +0s

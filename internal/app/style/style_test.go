@@ -438,6 +438,14 @@ func TestJoinDropsEmptyPartsAndSpacesTheRest(t *testing.T) {
 	}
 }
 
+func TestLinesPaintsEveryLineOnItsOwn(t *testing.T) {
+	enableColor(t)
+
+	if got, want := Failure.Lines("remote: one\nremote: two"), Failure("remote: one")+"\n"+Failure("remote: two"); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
 func TestJoinPaintsNothingWhenEveryPartIsEmpty(t *testing.T) {
 	enableColor(t)
 

@@ -4,7 +4,7 @@
 \r
 Half an ans\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying in 1s: Overloaded\e[0m\r
+\e[38;2;207;173;0m[#1] Error: Overloaded\e[0m\r
 \r
 Through on the second attempt.\e[?25h\e[?2026l\r
 \r

@@ -21,7 +21,7 @@ Partial answer.
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-the stream ended before the response did
+stream ended early
 ```
 
 ## Assistant · +0s

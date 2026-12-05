@@ -2,7 +2,7 @@
 \e[48;2;52;53;65m receive a bad request that says to ask again                                                       \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying in 1s: The route is moving.\e[0m\r
+\e[38;2;207;173;0m[#1] Error: HTTP 400: The route is moving.\e[0m\r
 \r
 Recovered after the routing refusal.\e[?25h\e[?2026l\r
 \r

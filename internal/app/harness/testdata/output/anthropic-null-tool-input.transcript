@@ -17,7 +17,7 @@ send null as tool input
 ## Retrying — work · attempt 1 · waited 1s · +0s
 
 ```
-the work tool call did not contain a JSON object
+work call not a JSON object
 ```
 
 ```

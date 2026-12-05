@@ -2,7 +2,7 @@
  send fields without SSE data
 
 
-[#1] Request failed; retrying in 1s: The stream ended before the response did
+[#1] Error: stream ended early
 
 Answered on the second attempt.
 

@@ -2,7 +2,7 @@
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"user_message","text":"think, then send malformed tool input"}}
 {"kind":"event","event":{"kind":"model_reasoning","text":"The call wants an object."}}
-{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"the work tool call did not contain a JSON object"},"id":"toolu_bad","name":"work","arguments":"{\"value\":1,,}","attempt":1}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"work call not a JSON object"},"id":"toolu_bad","name":"work","arguments":"{\"value\":1,,}","attempt":1}}
 {"kind":"event","event":{"kind":"model_message","text":"I corrected the malformed call."}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"think, then send malformed tool input"}]}}
 {"kind":"item","payload":{"role":"assistant","content":[{"type":"thinking","thinking":"The call wants an object.","signature":"seal-1"}]}}

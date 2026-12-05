@@ -23,7 +23,7 @@ work: work [ok, 1 line, 4B, toolu_1]
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-the stream sent nothing for 0.2s
+stream idle for 0.2s
 ```
 
 ## Assistant · +0s

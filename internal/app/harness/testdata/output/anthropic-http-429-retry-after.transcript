@@ -17,7 +17,7 @@ receive a rate limit that asks to be left alone for a moment
 ## Retrying · attempt 1 · waited 3s · +0s
 
 ```
-rate limit exceeded
+HTTP 429: rate limit exceeded
 ```
 
 ## Assistant · +0s

@@ -1,0 +1,37 @@
+# Conversation
+
+- **Session:** `tame-impala`
+- **Started:** `2001-01-01T00:00:00Z`
+- **Model:** `claude-opus-5`
+- **Effort:** `medium`
+- **Provider:** `anthropic`
+- **Workspace:** ``
+- **Tool detail:** `jq 'select(.event.id == "<id>")' session.jsonl`, for the `[id]` of any call
+
+## Mode · rxwsnlg · +0s
+
+## User · +0s
+
+receive endpoint errors that span lines
+
+## Retrying · attempt 1 · waited 1s · +0s
+
+```
+remote: Overloaded
+remote: please wait
+```
+
+## Failure · +0s
+
+```
+remote: [31mrejected[0m
+remote: see the request limits
+```
+
+## User · +0s
+
+carry on
+
+## Assistant · +0s
+
+Carrying on.

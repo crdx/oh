@@ -2,6 +2,7 @@ package req
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"sync"
 	"time"
@@ -16,7 +17,7 @@ type IdleError struct {
 }
 
 func (self *IdleError) Error() string {
-	return "the stream sent nothing for " + util.CompactDuration(self.After)
+	return fmt.Sprintf(streamIdle, util.CompactDuration(self.After))
 }
 
 func (*IdleError) Retriable() bool { return true }

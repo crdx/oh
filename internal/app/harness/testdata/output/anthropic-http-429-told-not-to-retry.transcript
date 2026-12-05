@@ -17,7 +17,7 @@ receive a rate limit that says not to ask again
 ## Failure · +0s
 
 ```
-Usage credits are required for fast mode.
+HTTP 429: Usage credits are required for fast mode.
 ```
 
 ## User · +0s

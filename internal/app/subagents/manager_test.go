@@ -1283,6 +1283,23 @@ func TestModelActivityFlashesOncePerBurst(t *testing.T) {
 	}
 }
 
+func TestLiveActivityMarksTheEndpointsOwnWordsInline(t *testing.T) {
+	manager := &Manager{options: Options{Now: time.Now}, activity: make(chan struct{}, 1)}
+	current := &child{Snapshot: Snapshot{Name: "frugal-otter", State: subagentrecord.Running}}
+	manager.markActivity(current, agent.Update{Event: &agent.Event{
+		Kind:    agent.RetryingEvent,
+		Failure: &agent.Failure{Kind: agent.StreamFailure, Code: "overloaded_error", Message: "Overloaded"},
+	}})
+	manager.markActivity(current, agent.Update{Event: &agent.Event{
+		Kind:    agent.FailureEvent,
+		Failure: &agent.Failure{Kind: agent.HTTPStatusFailure, HTTPStatus: 502, Body: "bad gateway"},
+	}})
+	want := "retry: Overloaded\nerror: HTTP 502: bad gateway"
+	if current.liveActivity != want {
+		t.Fatalf("the live activity was kept as %q, want %q", current.liveActivity, want)
+	}
+}
+
 func TestAStatusTracksCompleteLiveActivity(t *testing.T) {
 	manager := &Manager{options: Options{Now: time.Now}, activity: make(chan struct{}, 1)}
 	current := &child{Snapshot: Snapshot{Name: "frugal-otter", State: subagentrecord.Running}}

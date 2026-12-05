@@ -14,7 +14,7 @@ import (
 
 const donePayload = "[DONE]"
 
-var ErrIncomplete = errors.New("the response was cut short")
+var ErrIncomplete = errors.New(agent.ResponseCutShort)
 
 var ErrTruncated = sse.ErrTruncated
 
@@ -147,12 +147,11 @@ var retriableFailures = map[string]bool{
 }
 
 type StreamError struct {
-	Code    string
-	Message string
+	agent.StreamError
 }
 
-func (self *StreamError) Error() string {
-	return self.Message
+func newStreamError(code string, message string) *StreamError {
+	return &StreamError{StreamError: agent.StreamError{Code: code, Message: message}}
 }
 
 func (self *StreamError) Retriable() bool {
@@ -165,18 +164,18 @@ func (*StreamError) RetryAfter() time.Duration {
 
 func (self *event) failure(payload string) error {
 	if self.Response != nil && self.Response.Error != nil && self.Response.Error.Message != "" {
-		return &StreamError{Code: self.Response.Error.Code, Message: self.Response.Error.Message}
+		return newStreamError(self.Response.Error.Code, self.Response.Error.Message)
 	}
 
 	if self.Error != nil && self.Error.Message != "" {
-		return &StreamError{Code: self.Error.Code, Message: self.Error.Message}
+		return newStreamError(self.Error.Code, self.Error.Message)
 	}
 
 	if self.Message != "" {
-		return errors.New(self.Message)
+		return newStreamError("", self.Message)
 	}
 
-	return errors.New(prettyJSON(payload))
+	return newStreamError("", prettyJSON(payload))
 }
 
 func prettyJSON(payload string) string {

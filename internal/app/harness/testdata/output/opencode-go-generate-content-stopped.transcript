@@ -1,0 +1,35 @@
+# Conversation
+
+- **Session:** `tame-impala`
+- **Started:** `2001-01-01T00:00:00Z`
+- **Model:** `gemini-9-pro`
+- **Effort:** `high`
+- **Provider:** `opencode-go`
+- **Workspace:** ``
+- **Tool detail:** `jq 'select(.event.id == "<id>")' session.jsonl`, for the `[id]` of any call
+
+## Mode · rxwsnlg · +0s
+
+## User · +0s
+
+be stopped for safety part way through
+
+## Assistant · +0s
+
+Well
+
+## Failure · +0s
+
+```
+stopped for SAFETY
+```
+
+## User · +0s
+
+be stopped for recitation with a reason
+
+## Failure · +0s
+
+```
+stopped for RECITATION: too familiar
+```

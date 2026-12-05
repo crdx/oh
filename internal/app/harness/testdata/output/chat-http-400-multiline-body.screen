@@ -1,0 +1,13 @@
+
+ receive a bad request whose body spans lines
+
+
+[#1] Error: HTTP 400: upstream refused the request
+HTTP 400: upstream refused the request
+reason: the gateway has drained
+
+
+ continue after the refused request
+
+
+Resumed.

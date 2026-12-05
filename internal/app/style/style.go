@@ -203,6 +203,15 @@ func (self Style) ForceOver(text string) string {
 	return output.String()
 }
 
+func (self Style) Lines(text string) string {
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		lines[i] = self(line)
+	}
+
+	return strings.Join(lines, "\n")
+}
+
 func (self Style) Join(parts ...string) string {
 	joinedText := util.JoinNonEmpty(parts...)
 	if joinedText == "" {

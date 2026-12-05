@@ -25,7 +25,7 @@ receive HTTP 500 on the turn after a replay
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-request failed with status 500
+HTTP 500
 ```
 
 ## Assistant · +0s

@@ -6,7 +6,7 @@
 \e[3m\e[38;2;150;152;150mreasoning before after second line\e[0m\e[0m\r
 \r
 \e[38;2;204;102;102mFailure before after\e[0m\r
-second line\e[0m\r
+\e[38;2;204;102;102msecond line\e[0m\r
 \e[?25h\e[?2026l
 === one column ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m \e[0m\r
@@ -119,16 +119,16 @@ second line\e[0m\r
 \e[38;2;204;102;102mt\e[0m\r
 \e[38;2;204;102;102me\e[0m\r
 \e[38;2;204;102;102mr\e[0m\r
-s\r
-e\r
-c\r
-o\r
-n\r
-d\r
-l\r
-i\r
-n\r
-e\e[0m\r
+\e[38;2;204;102;102ms\e[0m\r
+\e[38;2;204;102;102me\e[0m\r
+\e[38;2;204;102;102mc\e[0m\r
+\e[38;2;204;102;102mo\e[0m\r
+\e[38;2;204;102;102mn\e[0m\r
+\e[38;2;204;102;102md\e[0m\r
+\e[38;2;204;102;102ml\e[0m\r
+\e[38;2;204;102;102mi\e[0m\r
+\e[38;2;204;102;102mn\e[0m\r
+\e[38;2;204;102;102me\e[0m\r
 \e[?25h\e[?2026l
 === plain ===
 \e[48;2;52;53;65m\e[0m
@@ -136,8 +136,8 @@ e\e[0m\r
 \e[48;2;52;53;65m\e[0m
 \e[3m\e[38;2;150;152;150mreasoning before after second line\e[0m\e[0m
 
-\e[38;2;204;102;102mFailure before after
-second line\e[0m
+\e[38;2;204;102;102mFailure before after\e[0m
+\e[38;2;204;102;102msecond line\e[0m
 
 === printed ===
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -147,7 +147,7 @@ second line\e[0m
 \e[3m\e[38;2;150;152;150mreasoning before after second line\e[0m\e[0m\r
 \r
 \e[38;2;204;102;102mFailure before after\e[0m\r
-second line\e[0m\r
+\e[38;2;204;102;102msecond line\e[0m\r
 
 === streamed asap ===
 \e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -157,7 +157,7 @@ second line\e[0m\r
 \e[3m\e[38;2;150;152;150mreas\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasonin\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning be\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before\e[0m\e[0m\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before aft\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before after s\e[0m\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before after secon\e[0m\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before after second li\e[0m\e[0m\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before after second line\e[0m\e[0m\e[K\r\e[34C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[34C\e[?25h\e[?2026l\r
 \r
 \e[38;2;204;102;102mFailure before after\e[0m\r
-second line\e[0m\r
+\e[38;2;204;102;102msecond line\e[0m\r
 \e]9;4;0\e\\
 === streamed line ===
 \e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -167,7 +167,7 @@ second line\e[0m\r
 \e[3m\e[38;2;150;152;150mreasoning before after second line\e[0m\e[0m\e[K\r\e[34C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[34C\e[?25h\e[?2026l\r
 \r
 \e[38;2;204;102;102mFailure before after\e[0m\r
-second line\e[0m\r
+\e[38;2;204;102;102msecond line\e[0m\r
 \e]9;4;0\e\\
 === streamed paced ===
 \e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -177,7 +177,7 @@ second line\e[0m\r
 \e[3m\e[38;2;150;152;150mreas\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasonin\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning be\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before\e[0m\e[0m\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before aft\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before after s\e[0m\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before after secon\e[0m\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before after second li\e[0m\e[0m\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mreasoning before after second line\e[0m\e[0m\e[K\r\e[34C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[34C\e[?25h\e[?2026l\r
 \r
 \e[38;2;204;102;102mFailure before after\e[0m\r
-second line\e[0m\r
+\e[38;2;204;102;102msecond line\e[0m\r
 \e]9;4;0\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
@@ -193,7 +193,7 @@ second line\e[0m\r
 \r
 \e[38;2;204;102;102mFailure\e[0m\r
 \e[38;2;204;102;102mbefore after\e[0m\r
-second line\e[0m\r
+\e[38;2;204;102;102msecond line\e[0m\r
 \e[?25h\e[?2026l
 === unsized ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m\e[0m\r
@@ -201,8 +201,8 @@ second line\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
 \e[3m\e[38;2;150;152;150mreasoning before after second line\e[0m\e[0m\r
 \r
-\e[38;2;204;102;102mFailure before after\r
-second line\e[0m\r
+\e[38;2;204;102;102mFailure before after\e[0m\r
+\e[38;2;204;102;102msecond line\e[0m\r
 \e[?25h\e[?2026l
 === wide ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -212,5 +212,5 @@ second line\e[0m\r
 \e[3m\e[38;2;150;152;150mreasoning before after second line\e[0m\e[0m\r
 \r
 \e[38;2;204;102;102mFailure before after\e[0m\r
-second line\e[0m\r
+\e[38;2;204;102;102msecond line\e[0m\r
 \e[?25h\e[?2026l

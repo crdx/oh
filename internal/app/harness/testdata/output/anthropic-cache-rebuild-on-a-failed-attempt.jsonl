@@ -6,7 +6,7 @@
 {"kind":"event","event":{"kind":"tool_call_result","text":"done","id":"toolu_1","name":"work","status":"success","stats":{"kind":"output","lines":1,"bytes":4}}}
 {"kind":"event","event":{"kind":"model_reasoning","text":"Completed thought.","usage":{"input_tokens":49140,"cache":{"read_tokens":0,"write_tokens":49000}}}}
 {"kind":"event","event":{"kind":"cache_rebuild","name":"rebuilt","usage":{"cache":{"read_tokens":0,"write_tokens":49000}}}}
-{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"the request was rejected"}}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"stream_error","message":"the request was rejected","code":"invalid_request_error"}}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"lose the prompt cache on an attempt that is refused"}]}}
 {"kind":"item","payload":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"work","input":{}}]}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"done"}]}}

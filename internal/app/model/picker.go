@@ -9,12 +9,13 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/model/picker"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/agent"
 )
 
-var ErrNotLoggedIn = errors.New("not logged in to any provider: run oh -L to sign in")
+var ErrNotLoggedIn = errors.New(tr.NotLoggedInAnywhere)
 
 func List(
 	output io.Writer,

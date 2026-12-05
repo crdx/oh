@@ -1,0 +1,11 @@
+
+ receive a Generate Content error with a message
+
+
+remote: The model is overloaded.
+
+
+ receive a Generate Content error with only a status
+
+
+remote: UNAVAILABLE

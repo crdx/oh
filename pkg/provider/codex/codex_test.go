@@ -532,7 +532,7 @@ func TestARefusalSaidFlatlyIsReportedInTheEndpointsOwnWords(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	_, err := newAgent(t, server.URL, nil).Send(t.Context(), "hello")
-	if err == nil || err.Error() != "Unsupported parameter: max_output_tokens" {
+	if err == nil || err.Error() != "HTTP 400: Unsupported parameter: max_output_tokens" {
 		t.Errorf("expected the endpoint's own words, got %v", err)
 	}
 }
@@ -779,7 +779,7 @@ func TestSendReportsAnEndpointFailure(t *testing.T) {
 
 	assistant := newAgent(t, server.URL, nil)
 
-	if _, err := assistant.Send(t.Context(), "hello"); err == nil || err.Error() != "model overloaded" {
+	if _, err := assistant.Send(t.Context(), "hello"); err == nil || err.Error() != "remote: model overloaded" {
 		t.Errorf("expected the endpoint's own message, got %v", err)
 	}
 }
@@ -791,7 +791,7 @@ func TestSendReportsADirectEndpointFailure(t *testing.T) {
 	assistant := newAgent(t, server.URL, nil)
 
 	if _, err := assistant.Send(t.Context(), "hello"); err == nil ||
-		err.Error() != "Your prompt was flagged." {
+		err.Error() != "remote: Your prompt was flagged." {
 		t.Errorf("expected the endpoint's own message, got %v", err)
 	}
 }
@@ -858,13 +858,13 @@ func TestSendShowsAnEndpointFailureWithoutAMessageAsJSON(t *testing.T) {
 	assistant := newAgent(t, server.URL, nil)
 
 	_, err := assistant.Send(t.Context(), "hello")
-	want := `{
-  "type": "error",
-  "error": {
-    "code": "overloaded",
-    "retry": true
-  }
-}`
+	want := `remote: {
+remote:   "type": "error",
+remote:   "error": {
+remote:     "code": "overloaded",
+remote:     "retry": true
+remote:   }
+remote: }`
 	if err == nil || err.Error() != want {
 		t.Errorf("expected the whole event as JSON, got %v", err)
 	}
@@ -875,12 +875,12 @@ func TestSendShowsAnEndpointFailureWithAnUnreadableMessageAsJSON(t *testing.T) {
 	assistant := newAgent(t, server.URL, nil)
 
 	_, err := assistant.Send(t.Context(), "hello")
-	want := `{
-  "type": "error",
-  "message": {
-    "text": "model overloaded"
-  }
-}`
+	want := `remote: {
+remote:   "type": "error",
+remote:   "message": {
+remote:     "text": "model overloaded"
+remote:   }
+remote: }`
 	if err == nil || err.Error() != want {
 		t.Errorf("expected the whole event as JSON, got %v", err)
 	}

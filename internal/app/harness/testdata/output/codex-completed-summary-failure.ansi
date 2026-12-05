@@ -4,7 +4,7 @@
 \r
 \e[3m\e[38;2;150;152;150mCompleted summary.\e[0m\e[0m\r
 \r
-\e[38;2;204;102;102mModel failed after reasoning\e[0m\e[?25h\e[?2026l\r
+\e[38;2;204;102;102mremote: model failed after reasoning\e[0m\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m continue after the first response                                                                  \e[0m\r

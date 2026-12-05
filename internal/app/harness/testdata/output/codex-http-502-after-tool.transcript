@@ -23,7 +23,7 @@ work: work [ok, 1 line, 11B, call-1]
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-request failed with status 502: upstream connect error or disconnect/reset before headers. reset reason: connection termination
+HTTP 502: upstream connect error or disconnect/reset before headers. reset reason: connection termination
 ```
 
 ## Assistant · +0s

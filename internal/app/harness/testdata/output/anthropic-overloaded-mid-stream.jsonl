@@ -2,7 +2,7 @@
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"user_message","text":"be overloaded halfway through the answer"}}
 {"kind":"event","event":{"kind":"model_message","text":"Half an ans"}}
-{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"Overloaded"},"attempt":1}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"stream_error","message":"Overloaded","code":"overloaded_error"},"attempt":1}}
 {"kind":"event","event":{"kind":"model_message","text":"Through on the second attempt."}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"be overloaded halfway through the answer"}]}}
 {"kind":"item","payload":{"role":"assistant","content":[{"type":"text","text":"Through on the second attempt."}]}}

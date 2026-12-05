@@ -2,7 +2,7 @@
  receive a rate limit asking for longer than the harness will wait
 
 
-Rate limit exceeded
+HTTP 429: rate limit exceeded
 
 
  continue after the rate limit

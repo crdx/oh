@@ -4,75 +4,75 @@
 
 Partial answer.
 
-[#1] Request failed; retrying in 1s: Unexpected EOF
+[#1] Error: unexpected EOF
 
 Partial answer.
 
-[#2] Request failed; retrying in 5s: Unexpected EOF
+[#2] Error: unexpected EOF
 
 Partial answer.
 
-[#3] Request failed; retrying in 10s: Unexpected EOF
+[#3] Error: unexpected EOF (retrying in 10s)
 
 Partial answer.
 
-[#4] Request failed; retrying in 30s: Unexpected EOF
+[#4] Error: unexpected EOF (retrying in 30s)
 
 Partial answer.
 
-[#5] Request failed; retrying in 1m: Unexpected EOF
+[#5] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#6] Request failed; retrying in 1m: Unexpected EOF
+[#6] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#7] Request failed; retrying in 1m: Unexpected EOF
+[#7] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#8] Request failed; retrying in 1m: Unexpected EOF
+[#8] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#9] Request failed; retrying in 1m: Unexpected EOF
+[#9] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#10] Request failed; retrying in 1m: Unexpected EOF
+[#10] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#11] Request failed; retrying in 1m: Unexpected EOF
+[#11] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#12] Request failed; retrying in 1m: Unexpected EOF
+[#12] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#13] Request failed; retrying in 1m: Unexpected EOF
+[#13] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#14] Request failed; retrying in 1m: Unexpected EOF
+[#14] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#15] Request failed; retrying in 1m: Unexpected EOF
+[#15] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#16] Request failed; retrying in 1m: Unexpected EOF
+[#16] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#17] Request failed; retrying in 1m: Unexpected EOF
+[#17] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 
-[#18] Request failed; retrying in 1m: Unexpected EOF
+[#18] Error: unexpected EOF (retrying in 1m)
 
 Partial answer.
 

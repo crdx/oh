@@ -2,7 +2,7 @@
 \e[48;2;52;53;65m lose the network during reasoning                                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying in 1s: Unexpected EOF\e[0m\r
+\e[38;2;207;173;0m[#1] Error: unexpected EOF\e[0m\r
 \r
 Through on the second attempt.\e[?25h\e[?2026l\r
 \r

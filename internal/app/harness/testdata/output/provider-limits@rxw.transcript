@@ -18,7 +18,7 @@ receive a rate limit that says to ask again
 ## Retrying · attempt 1 · waited 0s · +2s
 
 ```
-rate limit exceeded
+HTTP 429: rate limit exceeded
 ```
 
 ## Assistant · +3s
@@ -40,7 +40,7 @@ reach the Codex usage limit
 ## Failure · +7s
 
 ```
-The usage limit has been reached
+HTTP 429: The usage limit has been reached
 ```
 
 ## User · +8s

@@ -2,25 +2,25 @@
  receive HTTP 500
 
 
-[#1] Request failed; retrying in 1s: Request failed with status 500
-[#2] Request failed; retrying in 5s: Request failed with status 500
-[#3] Request failed; retrying in 10s: Request failed with status 500
-[#4] Request failed; retrying in 30s: Request failed with status 500
-[#5] Request failed; retrying in 1m: Request failed with status 500
-[#6] Request failed; retrying in 1m: Request failed with status 500
-[#7] Request failed; retrying in 1m: Request failed with status 500
-[#8] Request failed; retrying in 1m: Request failed with status 500
-[#9] Request failed; retrying in 1m: Request failed with status 500
-[#10] Request failed; retrying in 1m: Request failed with status 500
-[#11] Request failed; retrying in 1m: Request failed with status 500
-[#12] Request failed; retrying in 1m: Request failed with status 500
-[#13] Request failed; retrying in 1m: Request failed with status 500
-[#14] Request failed; retrying in 1m: Request failed with status 500
-[#15] Request failed; retrying in 1m: Request failed with status 500
-[#16] Request failed; retrying in 1m: Request failed with status 500
-[#17] Request failed; retrying in 1m: Request failed with status 500
-[#18] Request failed; retrying in 1m: Request failed with status 500
-Request failed with status 500
+[#1] Error: HTTP 500
+[#2] Error: HTTP 500
+[#3] Error: HTTP 500 (retrying in 10s)
+[#4] Error: HTTP 500 (retrying in 30s)
+[#5] Error: HTTP 500 (retrying in 1m)
+[#6] Error: HTTP 500 (retrying in 1m)
+[#7] Error: HTTP 500 (retrying in 1m)
+[#8] Error: HTTP 500 (retrying in 1m)
+[#9] Error: HTTP 500 (retrying in 1m)
+[#10] Error: HTTP 500 (retrying in 1m)
+[#11] Error: HTTP 500 (retrying in 1m)
+[#12] Error: HTTP 500 (retrying in 1m)
+[#13] Error: HTTP 500 (retrying in 1m)
+[#14] Error: HTTP 500 (retrying in 1m)
+[#15] Error: HTTP 500 (retrying in 1m)
+[#16] Error: HTTP 500 (retrying in 1m)
+[#17] Error: HTTP 500 (retrying in 1m)
+[#18] Error: HTTP 500 (retrying in 1m)
+HTTP 500
 
 
  continue after the transport failure

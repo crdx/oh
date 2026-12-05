@@ -14,7 +14,7 @@ var ErrTruncated error = truncation{}
 
 type truncation struct{}
 
-func (truncation) Error() string { return "the stream ended before the response did" }
+func (truncation) Error() string { return streamEndedEarly }
 
 func (truncation) Retriable() bool { return true }
 

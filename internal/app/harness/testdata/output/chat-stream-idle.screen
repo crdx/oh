@@ -4,7 +4,7 @@
 
 Half an ans
 
-[#1] Request failed; retrying in 1s: The stream sent nothing for 0.2s
+[#1] Error: stream idle for 0.2s
 
 Through on the second attempt.
 

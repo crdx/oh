@@ -17,7 +17,7 @@ be rate limited before the answer
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-too many requests
+remote: too many requests
 ```
 
 ## Assistant · +0s

@@ -3,7 +3,7 @@
 {"kind":"event","event":{"kind":"user_message","text":"think, answer, then fail"}}
 {"kind":"event","event":{"kind":"model_reasoning","text":"complete thought"}}
 {"kind":"event","event":{"kind":"model_message","text":"partial answer"}}
-{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"the response was cut short"}}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"response cut short"}}}
 {"kind":"item","payload":{"role":"user","content":"think, answer, then fail"}}
 {"kind":"item","payload":{"role":"assistant","content":"partial answer","reasoning_content":"complete thought"}}
 {"kind":"turn_completion","turn":{}}

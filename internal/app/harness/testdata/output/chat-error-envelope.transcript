@@ -17,7 +17,7 @@ receive a Chat Completions error envelope
 ## Failure · +0s
 
 ```
-the endpoint reported an error: model overloaded
+remote: model overloaded
 ```
 
 ## User · +0s

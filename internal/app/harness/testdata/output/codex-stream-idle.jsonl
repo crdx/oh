@@ -3,7 +3,7 @@
 {"kind":"event","event":{"kind":"state_change","name":"fast-mode","state":{"fast":false}}}
 {"kind":"event","event":{"kind":"user_message","text":"go quiet halfway through the answer"}}
 {"kind":"event","event":{"kind":"model_message","text":"Half an ans"}}
-{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"the stream sent nothing for 0.2s"},"attempt":1}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream idle for 0.2s"},"attempt":1}}
 {"kind":"event","event":{"kind":"model_message","text":"Through on the second attempt."}}
 {"kind":"item","payload":{"role":"user","content":"go quiet halfway through the answer"}}
 {"kind":"item","payload":{"id":"message-1","type":"message","role":"assistant","content":[{"type":"output_text","text":"Through on the second attempt."}]}}

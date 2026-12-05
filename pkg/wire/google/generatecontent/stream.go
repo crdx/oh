@@ -14,7 +14,7 @@ import (
 
 var ErrTruncated = sse.ErrTruncated
 
-var ErrIncomplete = errors.New("the response was cut short")
+var ErrIncomplete = errors.New(agent.ResponseCutShort)
 
 const (
 	finishedReason      = "STOP"
@@ -28,10 +28,10 @@ type malformedCallError struct {
 
 func (self malformedCallError) Error() string {
 	if self.explanation == "" {
-		return "the model made a malformed function call"
+		return malformedCall
 	}
 
-	return "the model made a malformed function call: " + self.explanation
+	return fmt.Sprintf(malformedCallBecause, self.explanation)
 }
 
 func (malformedCallError) Retriable() bool {
@@ -64,10 +64,10 @@ type stopError struct {
 
 func (self stopError) Error() string {
 	if self.explanation == "" {
-		return "the endpoint stopped the response for " + self.reason
+		return fmt.Sprintf(stoppedFor, self.reason)
 	}
 
-	return fmt.Sprintf("the endpoint stopped the response for %s: %s", self.reason, self.explanation)
+	return fmt.Sprintf(stoppedForBecause, self.reason, self.explanation)
 }
 
 type promptRefusalError struct {
@@ -77,10 +77,10 @@ type promptRefusalError struct {
 
 func (self promptRefusalError) Error() string {
 	if self.explanation == "" {
-		return "the endpoint refused the prompt for " + self.reason
+		return fmt.Sprintf(promptRefusedFor, self.reason)
 	}
 
-	return fmt.Sprintf("the endpoint refused the prompt for %s: %s", self.reason, self.explanation)
+	return fmt.Sprintf(promptRefusedForBecause, self.reason, self.explanation)
 }
 
 type chunk struct {
@@ -181,15 +181,16 @@ func readReply(body io.Reader, yield agent.Yield) (*reply, error) {
 func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 	var streamChunk chunk
 	if err := json.Unmarshal([]byte(payload), &streamChunk); err != nil {
-		return true, fmt.Errorf("the endpoint sent something unreadable: %s", payload)
+		return true, fmt.Errorf(agent.UnreadableReply, payload)
 	}
 
 	if streamChunk.Error != nil {
-		if streamChunk.Error.Message == "" {
-			return true, errors.New(streamChunk.Error.Status)
+		message := streamChunk.Error.Message
+		if message == "" {
+			message = streamChunk.Error.Status
 		}
 
-		return true, errors.New(streamChunk.Error.Message)
+		return true, &agent.StreamError{Code: streamChunk.Error.Status, Message: message}
 	}
 
 	if streamChunk.Usage != nil && streamChunk.Usage.PromptTokens > 0 {

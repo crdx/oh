@@ -1,12 +1,12 @@
 === a cold start cannot hide a refresh failure ===
 $ oh -p --yolo -m opencode-go/fake a question
 Refreshing the model list...
-models.dev: request failed with status 503: listings are down
+models.dev: HTTP 503: listings are down
 Provider      Models  Selectable  Ignored  Source
 Codex              —                       the endpoint lists no models
-OpenCode Go        —                       request failed with status 503: listings are down
+OpenCode Go        —                       HTTP 503: listings are down
 Anthropic          —                       the endpoint lists no models
-Ollama             —                       request failed with status 503: listings are down
+Ollama             —                       HTTP 503: listings are down
 ✗ No provider could be described
 [exit 1]
 model refreshes: 1

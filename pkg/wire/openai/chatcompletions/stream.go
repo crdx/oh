@@ -16,7 +16,7 @@ const donePayload = "[DONE]"
 
 var ErrTruncated = sse.ErrTruncated
 
-var ErrIncomplete = errors.New("the response was cut short")
+var ErrIncomplete = errors.New(agent.ResponseCutShort)
 
 type reply struct {
 	content         strings.Builder
@@ -166,18 +166,6 @@ type chunkError struct {
 	Message string `json:"message"`
 }
 
-type streamError struct {
-	message string
-}
-
-func (self *streamError) Error() string {
-	return self.DescribeFailure().Text()
-}
-
-func (self *streamError) DescribeFailure() agent.Failure {
-	return agent.Failure{Kind: agent.StreamFailure, Message: self.message}
-}
-
 func readReply(body io.Reader, yield agent.Yield) (*reply, error) {
 	reply := &reply{tools: make(map[int]*arrivingCall)}
 	err := sse.Read(body, func(payload string) (bool, error) {
@@ -192,7 +180,7 @@ func parseChunk(payload string) (chunk, error) {
 	var zeroChunk chunk
 	var chunk chunk
 	if err := json.Unmarshal([]byte(payload), &chunk); err != nil {
-		return zeroChunk, fmt.Errorf("the endpoint sent something unreadable: %s", payload)
+		return zeroChunk, fmt.Errorf(agent.UnreadableReply, payload)
 	}
 
 	return chunk, nil
@@ -216,7 +204,7 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 		return true, err
 	}
 	if chunk.Error != nil {
-		return true, &streamError{message: chunk.Error.Message}
+		return true, &agent.StreamError{Message: chunk.Error.Message}
 	}
 	if chunk.Usage != nil && chunk.Usage.PromptTokens > 0 {
 		self.usage = chunk.Usage.normalised()

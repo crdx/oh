@@ -21,7 +21,7 @@ Partial answer.
 ## Failure · +0s
 
 ```
-the endpoint sent something unreadable: this is not JSON
+unreadable reply: this is not JSON
 ```
 
 ## User · +0s

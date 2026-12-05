@@ -1,6 +1,7 @@
 package agent_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"testing"
@@ -39,6 +40,15 @@ func TestFailureFromKeepsStructuredDetailsThroughAWrappedError(t *testing.T) {
 	}
 }
 
+func TestFailureFromNamesAnExpiredDeadline(t *testing.T) {
+	err := fmt.Errorf("post: %w", context.DeadlineExceeded)
+
+	want := agent.Failure{Kind: agent.TimeoutFailure, Message: "post: context deadline exceeded"}
+	if failure := agent.FailureFrom(err); failure == nil || *failure != want {
+		t.Errorf("got %+v, want %+v", failure, want)
+	}
+}
+
 func TestFailureFromFallsBackToAnUnhandledErrorsMessage(t *testing.T) {
 	failure := agent.FailureFrom(errors.New("something entirely new happened"))
 	if failure == nil {
@@ -60,7 +70,7 @@ func TestFailureTextRendersSemanticFieldsAndOldText(t *testing.T) {
 				Message:    "slow down",
 				HTTPStatus: 429,
 			}},
-			want: "slow down",
+			want: "HTTP 429: slow down",
 		},
 		"http body": {
 			event: agent.Event{Failure: &agent.Failure{
@@ -68,7 +78,7 @@ func TestFailureTextRendersSemanticFieldsAndOldText(t *testing.T) {
 				HTTPStatus: 598,
 				Body:       "future details",
 			}},
-			want: "request failed with status 598: future details",
+			want: "HTTP 598: future details",
 		},
 		"http status": {
 			event: agent.Event{Failure: &agent.Failure{
@@ -76,16 +86,16 @@ func TestFailureTextRendersSemanticFieldsAndOldText(t *testing.T) {
 				HTTPStatus: 520,
 				MediaType:  "text/html",
 			}},
-			want: "request failed with status 520",
+			want: "HTTP 520",
 		},
 		"http context": {
 			event: agent.Event{Failure: &agent.Failure{
 				Kind:       agent.HTTPStatusFailure,
-				Context:    "refresh credentials",
+				Context:    "login refresh",
 				HTTPStatus: 500,
 				Body:       `{"error":"server_error"}`,
 			}},
-			want: `refresh credentials: request failed with status 500: {"error":"server_error"}`,
+			want: `login refresh: HTTP 500: {"error":"server_error"}`,
 		},
 		"generic error": {
 			event: agent.Event{Failure: &agent.Failure{
@@ -99,11 +109,11 @@ func TestFailureTextRendersSemanticFieldsAndOldText(t *testing.T) {
 				Kind:    agent.StreamFailure,
 				Message: "XML syntax error on line 4",
 			}},
-			want: "the endpoint reported an error: XML syntax error on line 4",
+			want: "remote: XML syntax error on line 4",
 		},
 		"stream error without a message": {
 			event: agent.Event{Failure: &agent.Failure{Kind: agent.StreamFailure}},
-			want:  "the endpoint reported an error",
+			want:  "endpoint error",
 		},
 		"stream context": {
 			event: agent.Event{Failure: &agent.Failure{
@@ -111,7 +121,29 @@ func TestFailureTextRendersSemanticFieldsAndOldText(t *testing.T) {
 				Context: "summarise",
 				Message: "model overloaded",
 			}},
-			want: "summarise: the endpoint reported an error: model overloaded",
+			want: "summarise: model overloaded",
+		},
+		"stream lines": {
+			event: agent.Event{Failure: &agent.Failure{
+				Kind:    agent.StreamFailure,
+				Message: "{\n  \"code\": \"overloaded\"\n\n}\n",
+			}},
+			want: "remote: {\nremote:   \"code\": \"overloaded\"\nremote:\nremote: }",
+		},
+		"http body lines": {
+			event: agent.Event{Failure: &agent.Failure{
+				Kind:       agent.HTTPStatusFailure,
+				HTTPStatus: 502,
+				Body:       "bad gateway\nupstream gone",
+			}},
+			want: "HTTP 502: bad gateway\nupstream gone",
+		},
+		"timeout": {
+			event: agent.Event{Failure: &agent.Failure{
+				Kind:    agent.TimeoutFailure,
+				Message: `Post "http://endpoint": context deadline exceeded`,
+			}},
+			want: "timed out",
 		},
 		"old text": {
 			event: agent.Event{Text: "an error recorded before structured failures"},
@@ -122,6 +154,47 @@ func TestFailureTextRendersSemanticFieldsAndOldText(t *testing.T) {
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
 			if got := agent.FailureText(test.event); got != test.want {
+				t.Errorf("got %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+func TestPartsAfterALabelStayOnOneLine(t *testing.T) {
+	tests := map[string]struct {
+		failure agent.Failure
+		label   string
+		want    string
+	}{
+		"remote words alone": {
+			failure: agent.Failure{Kind: agent.StreamFailure, Message: "Overloaded"},
+			label:   "retry",
+			want:    "retry: Overloaded",
+		},
+		"own and remote words": {
+			failure: agent.Failure{Kind: agent.HTTPStatusFailure, HTTPStatus: 502, Body: "bad gateway"},
+			label:   "error",
+			want:    "error: HTTP 502: bad gateway",
+		},
+		"own words alone": {
+			failure: agent.Failure{Kind: agent.GenericFailure, Message: "unexpected EOF"},
+			label:   "retry",
+			want:    "retry: unexpected EOF",
+		},
+		"no label": {
+			failure: agent.Failure{Kind: agent.StreamFailure, Message: "Overloaded"},
+			want:    "Overloaded",
+		},
+		"nothing to say": {
+			failure: agent.Failure{Kind: agent.GenericFailure},
+			label:   "retry",
+			want:    "retry",
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			if got := test.failure.Parts().After(test.label); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})

@@ -2,7 +2,7 @@
  wait beyond the request deadline
 
 
-Context deadline exceeded
+Timed out
 
 
  continue after the timeout

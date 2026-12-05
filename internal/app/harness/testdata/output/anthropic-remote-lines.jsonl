@@ -1,0 +1,12 @@
+{"kind":"head","version":24,"meta":{"model":"claude-opus-5","workspaceDir":"","provider":"anthropic","effort":"medium","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"receive endpoint errors that span lines"}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"stream_error","message":"Overloaded\nplease wait","code":"overloaded_error"},"attempt":1}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"stream_error","message":"\u001b[31mrejected\u001b[0m\u0007\nsee the request limits","code":"invalid_request_error"}}}
+{"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"receive endpoint errors that span lines"}]}}
+{"kind":"turn_completion","turn":{}}
+{"kind":"event","event":{"kind":"user_message","text":"carry on"}}
+{"kind":"event","event":{"kind":"model_message","text":"Carrying on."}}
+{"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"carry on"}]}}
+{"kind":"item","payload":{"role":"assistant","content":[{"type":"text","text":"Carrying on."}]}}
+{"kind":"turn_completion","turn":{}}

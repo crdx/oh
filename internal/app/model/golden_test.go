@@ -70,7 +70,7 @@ func TestGoldenAProviderNobodyLoggedInToListsNothingFromTheRegistry(t *testing.T
 
 	signedOut := func(ctx context.Context, providerName string) ([]agent.Model, error) {
 		if providerName == CodexProvider {
-			return nil, NoLoginError{Err: errors.New("not logged in to ChatGPT: run the login command with codex")}
+			return nil, NoLoginError{Err: errors.New("not logged in to ChatGPT; log in first")}
 		}
 
 		return unreachableProviders(ctx, providerName)
@@ -564,9 +564,9 @@ func unreachableProviders(_ context.Context, providerName string) ([]agent.Model
 	case CodexProvider:
 		return nil, agent.ErrNoListing
 	case OpencodeGoProvider:
-		return nil, NoLoginError{Err: errors.New("not logged in to OpenCode Go: run the login command with opencode-go")}
+		return nil, NoLoginError{Err: errors.New("not logged in to OpenCode Go; log in first")}
 	case AnthropicProvider:
-		return nil, NoLoginError{Err: errors.New("not logged in to Anthropic: run the login command with anthropic")}
+		return nil, NoLoginError{Err: errors.New("not logged in to Anthropic; log in first")}
 	default:
 		return nil, errors.New(`Get "http://localhost:11434/api/tags": connect: connection refused`)
 	}

@@ -1404,7 +1404,7 @@ func TestSendShowsTheEndpointsOwnFailure(t *testing.T) {
 
 	assistant := newAgent(t, server.URL, nil)
 
-	if _, err := assistant.Send(t.Context(), "hello"); err == nil || err.Error() != "Bad prompt" {
+	if _, err := assistant.Send(t.Context(), "hello"); err == nil || err.Error() != "remote: Bad prompt" {
 		t.Errorf("expected the endpoint's own message, got %v", err)
 	}
 }
@@ -1446,7 +1446,7 @@ func TestSendReportsARefusalExplanation(t *testing.T) {
 
 	assistant := newAgent(t, server.URL, nil)
 
-	if _, err := assistant.Send(t.Context(), "show your reasoning"); err == nil || err.Error() != explanation {
+	if _, err := assistant.Send(t.Context(), "show your reasoning"); err == nil || err.Error() != "model refused: "+explanation {
 		t.Errorf("expected the refusal explanation, got %v", err)
 	}
 }

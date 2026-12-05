@@ -1,0 +1,21 @@
+provider = "opencode-go"
+model = "gemini-9-pro"
+wire = "generate-content"
+effort = "high"
+
+[first]
+prompt = "be stopped for safety part way through"
+
+[[first.response]]
+event = [
+    '''{"candidates":[{"content":{"role":"model","parts":[{"text":"Well"}]}}]}''',
+    '''{"candidates":[{"finishReason":"SAFETY","finishMessage":""}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":1}}''',
+]
+
+[resume]
+prompt = "be stopped for recitation with a reason"
+
+[[resume.response]]
+event = [
+    '''{"candidates":[{"finishReason":"RECITATION","finishMessage":"too familiar"}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":1}}''',
+]

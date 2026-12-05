@@ -1,0 +1,13 @@
+{"kind":"head","version":24,"meta":{"model":"gemini-9-pro","workspaceDir":"","provider":"opencode-go","effort":"high","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"send a prompt the endpoint refuses"}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"prompt refused for PROHIBITED_CONTENT"}}}
+{"kind":"item","payload":{"role":"user","parts":[{"text":"send a prompt the endpoint refuses"}]}}
+{"kind":"turn_completion","turn":{}}
+{"kind":"event","event":{"kind":"user_message","text":"make a malformed call, then recover"}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"malformed function call: Malformed function call: weather(city=)"},"attempt":1}}
+{"kind":"event","event":{"kind":"model_message","text":"Fixed.","usage":{"input_tokens":10,"output_tokens":5,"cache":{"read_tokens":0}}}}
+{"kind":"item","payload":{"role":"user","parts":[{"text":"make a malformed call, then recover"}]}}
+{"kind":"item","payload":{"role":"user","parts":[{"text":"Your previous response could not be used because its function call was malformed (Malformed function call: weather(city=)). Try again with a well-formed function call."}]}}
+{"kind":"item","payload":{"role":"model","parts":[{"text":"Fixed."}]}}
+{"kind":"turn_completion","turn":{"input_tokens":10}}

@@ -2,7 +2,7 @@
  send malformed JSON
 
 
-The endpoint sent something unreadable: this is not JSON
+Unreadable reply: this is not JSON
 
 
  continue after the transport failure

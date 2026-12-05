@@ -2,7 +2,7 @@
  receive an HTML HTTP 520 from the edge proxy
 
 
-[#1] Request failed; retrying in 1s: Request failed with status 520
+[#1] Error: HTTP 520
 
 Recovered after the edge failure.
 

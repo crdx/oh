@@ -5,8 +5,8 @@
 \e[3m\e[38;2;150;152;150mUse the tool.\e[0m\e[0m\r
 \e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\\e[38;2;207;173;0mwork\e[0m\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying in 1s: Request failed with status 502: upstream connect error or\e[0m\r
-\e[38;2;207;173;0mdisconnect/reset before headers. reset reason: connection termination\e[0m\r
+\e[38;2;207;173;0m[#1] Error: HTTP 502: upstream connect error or disconnect/reset before headers. reset reason:\e[0m\r
+\e[38;2;207;173;0mconnection termination\e[0m\r
 \r
 The tool said: tool result.\e[?25h\e[?2026l\r
 \r

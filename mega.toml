@@ -1,4 +1,12 @@
-no-comments.exclude = ["internal/app/tr/tr.go"]
+no-comments.exclude = [
+    "internal/app/tr/tr.go",
+    "internal/auth/tr.go",
+    "internal/req/tr.go",
+    "internal/sse/tr.go",
+    "pkg/agent/tr.go",
+    "pkg/wire/anthropic/messages/tr.go",
+    "pkg/wire/google/generatecontent/tr.go",
+]
 
 comment-lines = false
 comment-inlines = false

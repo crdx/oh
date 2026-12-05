@@ -1,0 +1,35 @@
+# Conversation
+
+- **Session:** `tame-impala`
+- **Started:** `2001-01-01T00:00:00Z`
+- **Model:** `gpt-5.6-sol`
+- **Effort:** `medium`
+- **Provider:** `codex`
+- **Workspace:** ``
+- **Tool detail:** `jq 'select(.event.id == "<id>")' session.jsonl`, for the `[id]` of any call
+
+## Mode · rxwsnlg · +0s
+
+## User · +0s
+
+receive an error event that carries no message
+
+## Failure · +0s
+
+```
+remote: {
+remote:   "type": "error",
+remote:   "error": {
+remote:     "code": "unknown_fault",
+remote:     "retry": false
+remote:   }
+remote: }
+```
+
+## User · +0s
+
+continue after the unreadable error
+
+## Assistant · +0s
+
+Resumed.

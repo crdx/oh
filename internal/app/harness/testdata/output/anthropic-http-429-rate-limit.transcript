@@ -17,7 +17,7 @@ receive a rate limit asking for longer than the harness will wait
 ## Failure · +0s
 
 ```
-rate limit exceeded
+HTTP 429: rate limit exceeded
 ```
 
 ## User · +0s

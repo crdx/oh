@@ -130,7 +130,7 @@ func TestARefusedRefreshSaysToLogInAgain(t *testing.T) {
 		t.Fatal("expected the refusal to be reported")
 	}
 
-	if !strings.Contains(err.Error(), "run the login command again") {
+	if !strings.Contains(err.Error(), "log in again") {
 		t.Errorf("expected the way out to be named, got %v", err)
 	}
 }
@@ -156,7 +156,7 @@ func TestAFailedRefreshIsNotMistakenForARefusal(t *testing.T) {
 		t.Fatal("expected the failure to be reported")
 	}
 
-	if strings.Contains(err.Error(), "run the login command again") {
+	if strings.Contains(err.Error(), "log in again") {
 		t.Errorf("expected a passing failure not to send the user to the login command, got %v", err)
 	}
 }

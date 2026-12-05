@@ -209,17 +209,18 @@ const (
 // The model picker that oh -m opens. The key line shows the sort order after s. The Model and
 // Effort columns take ModelColumn and EffortColumn.
 const (
-	ModelEffortAction  = "effort"     // after ← →, which changes the effort level of the chosen model
-	ModelSortAction    = "sort: %s"   // after s, with the current sort order, as in "sort: cost ↑"
-	CheapestFirstOrder = "cost ↑"     // the sort order with the cheapest model first
-	DearestFirstOrder  = "cost ↓"     // the sort order with the most expensive model first
-	ProviderOrder      = "provider"   // the sort order that groups the models by provider
-	ProviderColumn     = "Provider"   // heads the column of providers
-	ContextColumn      = "Context"    // heads the column of context window sizes
-	CostColumn         = "Cost"       // heads the column of estimated costs, with an arrow when sorted by cost, as in "Cost ↑"
-	InputColumn        = "Input"      // heads the column of input prices
-	OutputColumn       = "Output"     // heads the column of output prices
-	IdentifierColumn   = "Identifier" // heads the column of model identifiers
+	ModelEffortAction   = "effort"                   // after ← →, which changes the effort level of the chosen model
+	ModelSortAction     = "sort: %s"                 // after s, with the current sort order, as in "sort: cost ↑"
+	CheapestFirstOrder  = "cost ↑"                   // the sort order with the cheapest model first
+	DearestFirstOrder   = "cost ↓"                   // the sort order with the most expensive model first
+	ProviderOrder       = "provider"                 // the sort order that groups the models by provider
+	ProviderColumn      = "Provider"                 // heads the column of providers
+	ContextColumn       = "Context"                  // heads the column of context window sizes
+	CostColumn          = "Cost"                     // heads the column of estimated costs, with an arrow when sorted by cost, as in "Cost ↑"
+	InputColumn         = "Input"                    // heads the column of input prices
+	OutputColumn        = "Output"                   // heads the column of output prices
+	IdentifierColumn    = "Identifier"               // heads the column of model identifiers
+	NotLoggedInAnywhere = "not logged in; run oh -L" // when no provider has a login, so there are no models to pick
 )
 
 // The report that oh -u prints when it updates the model list. The tables take ProviderColumn and
@@ -286,16 +287,16 @@ const (
 )
 
 // The hints and notes in the frame around the conversation. Each hint names its key. A retry row
-// starts with its attempt number, as in "[#2] Request failed; retrying in 0.5s".
+// starts with its attempt number, as in "[#2] Error: HTTP 503".
 const (
-	StopHint         = "%s to stop"                                                       // at the right of a running /! command, as in "esc to stop"
-	SendHint         = "%s to send"                                                       // below the queued messages or pending notices, as in "double-enter to send"
-	SendingHint      = "sending…"                                                         // below the queued messages while the turn stops to send them
-	DismissCountdown = "(dismissing in %ds)"                                              // after a confirmation that goes away by itself, as in "(dismissing in 4s)"
-	Retrying         = "[#%d] Request failed; retrying"                                   // when a request fails and oh retries at once
-	RetryingIn       = "[#%d] Request failed; retrying in %s"                             // when a request fails and oh retries after a wait
-	ContextFull      = "The context window is full."                                      // when the conversation no longer fits the model
-	ContextFullHint  = "The context window is full. Run %s to continue in a new session." // as in "The context window is full. Run /fork -m opus to continue in a new session."
+	StopHint         = "%s to stop"                                  // at the right of a running /! command, as in "esc to stop"
+	SendHint         = "%s to send"                                  // below the queued messages or pending notices, as in "double-enter to send"
+	SendingHint      = "sending…"                                    // below the queued messages while the turn stops to send them
+	DismissCountdown = "(dismissing in %ds)"                         // after a confirmation that goes away by itself, as in "(dismissing in 4s)"
+	RetryError       = "[#%d] Error"                                 // a retry row; the reason follows, as in "[#2] Error: HTTP 503"
+	RetryWait        = "(retrying in %s)"                            // after a retry row when the wait is long, as in "[#4] Error: HTTP 503 (retrying in 30s)"
+	ContextFull      = "Context full"                                // when the conversation no longer fits the model
+	ContextFullHint  = "Context full; %s continues in a new session" // as in "Context full; /fork -m opus continues in a new session"
 )
 
 // The undo that ^Z does. The hint row shows a refusal with its reason, as in "cannot undo:

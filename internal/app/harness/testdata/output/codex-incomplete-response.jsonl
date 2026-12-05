@@ -3,7 +3,7 @@
 {"kind":"event","event":{"kind":"state_change","name":"fast-mode","state":{"fast":false}}}
 {"kind":"event","event":{"kind":"user_message","text":"stop against a model limit"}}
 {"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
-{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"the response was cut short"}}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"response cut short"}}}
 {"kind":"item","payload":{"role":"user","content":"stop against a model limit"}}
 {"kind":"item","payload":{"content":[{"text":"Partial answer.","type":"output_text"}],"role":"assistant","type":"message"}}
 {"kind":"turn_completion","turn":{}}

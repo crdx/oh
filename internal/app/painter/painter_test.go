@@ -768,7 +768,7 @@ func TestARetryIsDrawnFromWhatItWasRatherThanFromWhatItSaid(t *testing.T) {
 	paint := New(output.New(&screenOutput), false, nil, nil, output.StreamingModeLine)
 	paint.DrawEvent(agent.Event{
 		Kind:    agent.RetryingEvent,
-		Text:    "The stream ended before the response did\nand a second line nobody needs",
+		Text:    "stream ended early\nand a second line nobody needs",
 		Attempt: 2,
 		Took:    500 * time.Millisecond,
 	})
@@ -776,8 +776,7 @@ func TestARetryIsDrawnFromWhatItWasRatherThanFromWhatItSaid(t *testing.T) {
 	drawn := style.Plain(screenOutput.String())
 
 	for _, want := range []string{
-		fmt.Sprintf(tr.RetryingIn, 2, "0.5s"),
-		"The stream ended before the response did",
+		fmt.Sprintf(tr.RetryError, 2) + ": stream ended early",
 	} {
 		if !strings.Contains(drawn, want) {
 			t.Errorf("expected %q to be drawn, got %q", want, drawn)
@@ -789,13 +788,78 @@ func TestARetryIsDrawnFromWhatItWasRatherThanFromWhatItSaid(t *testing.T) {
 	}
 }
 
+func TestARetryNamesItsWaitOnlyWhenItIsLong(t *testing.T) {
+	overloaded := &agent.Failure{Kind: agent.StreamFailure, Code: "overloaded_error", Message: "Overloaded"}
+	unavailable := &agent.Failure{Kind: agent.HTTPStatusFailure, HTTPStatus: 503}
+	tests := map[string]struct {
+		failure *agent.Failure
+		took    time.Duration
+		want    string
+	}{
+		"at once":            {failure: overloaded, want: fmt.Sprintf(tr.RetryError, 1) + ": Overloaded"},
+		"after a short wait": {failure: overloaded, took: 5 * time.Second, want: fmt.Sprintf(tr.RetryError, 1) + ": Overloaded"},
+		"after a long wait": {
+			failure: unavailable,
+			took:    30 * time.Second,
+			want:    fmt.Sprintf(tr.RetryError, 1) + ": HTTP 503 " + fmt.Sprintf(tr.RetryWait, "30s"),
+		},
+		"without a reason": {took: 10 * time.Second, want: fmt.Sprintf(tr.RetryError, 1) + " " + fmt.Sprintf(tr.RetryWait, "10s")},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			var screenOutput bytes.Buffer
+
+			paint := New(output.New(&screenOutput), false, nil, nil, output.StreamingModeLine)
+			paint.DrawEvent(agent.Event{
+				Kind:    agent.RetryingEvent,
+				Failure: test.failure,
+				Attempt: 1,
+				Took:    test.took,
+			})
+
+			if drawn := strings.TrimSpace(style.Plain(screenOutput.String())); drawn != test.want {
+				t.Errorf("got %q, want %q", drawn, test.want)
+			}
+		})
+	}
+}
+
+func TestAFailureCapitalisesOnlyItsOwnWords(t *testing.T) {
+	tests := map[string]struct {
+		failure agent.Failure
+		want    string
+	}{
+		"remote words alone": {
+			failure: agent.Failure{Kind: agent.StreamFailure, Message: "model overloaded"},
+			want:    "remote: model overloaded",
+		},
+		"own words before remote words": {
+			failure: agent.Failure{Kind: agent.HTTPStatusFailure, HTTPStatus: 503, Body: "upstream gone"},
+			want:    "HTTP 503: upstream gone",
+		},
+		"own words alone": {
+			failure: agent.Failure{Kind: agent.GenericFailure, Message: "unexpected EOF"},
+			want:    "Unexpected EOF",
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			if got := RenderFailure(agent.Event{Failure: &test.failure}); got != test.want {
+				t.Errorf("got %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 func TestARetryShowsTheCallThatProvokedIt(t *testing.T) {
 	var screenOutput bytes.Buffer
 
 	paint := New(output.New(&screenOutput), false, nil, nil, output.StreamingModeLine)
 	paint.DrawEvent(agent.Event{
 		Kind:      agent.RetryingEvent,
-		Text:      "The read tool call did not contain a JSON object",
+		Text:      "read call not a JSON object",
 		Name:      "read",
 		Arguments: `{"path": "one.go",, "limit": 20}`,
 		Attempt:   1,
@@ -803,7 +867,7 @@ func TestARetryShowsTheCallThatProvokedIt(t *testing.T) {
 
 	drawn := style.Plain(screenOutput.String())
 
-	if !strings.Contains(drawn, fmt.Sprintf(tr.Retrying, 1)) {
+	if !strings.Contains(drawn, fmt.Sprintf(tr.RetryError, 1)+": read call not a JSON object: ") {
 		t.Errorf("expected the first retry to show its attempt number, got %q", drawn)
 	}
 	if !strings.Contains(drawn, `{"path": "one.go",, "limit": 20}`) {

@@ -1,0 +1,12 @@
+{"kind":"head","version":24,"meta":{"model":"gemini-9-pro","workspaceDir":"","provider":"opencode-go","effort":"high","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"be stopped for safety part way through"}}
+{"kind":"event","event":{"kind":"model_message","text":"Well"}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"stopped for SAFETY"}}}
+{"kind":"item","payload":{"role":"user","parts":[{"text":"be stopped for safety part way through"}]}}
+{"kind":"item","payload":{"role":"model","parts":[{"text":"Well"}]}}
+{"kind":"turn_completion","turn":{}}
+{"kind":"event","event":{"kind":"user_message","text":"be stopped for recitation with a reason"}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"stopped for RECITATION: too familiar"}}}
+{"kind":"item","payload":{"role":"user","parts":[{"text":"be stopped for recitation with a reason"}]}}
+{"kind":"turn_completion","turn":{}}

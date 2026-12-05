@@ -1,0 +1,25 @@
+provider = "opencode-go"
+model = "gemini-9-pro"
+wire = "generate-content"
+effort = "high"
+
+[first]
+prompt = "send a prompt the endpoint refuses"
+
+[[first.response]]
+event = [
+    '''{"promptFeedback":{"blockReason":"PROHIBITED_CONTENT"}}''',
+]
+
+[resume]
+prompt = "make a malformed call, then recover"
+
+[[resume.response]]
+event = [
+    '''{"candidates":[{"finishReason":"MALFORMED_FUNCTION_CALL","finishMessage":"Malformed function call: weather(city=)"}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":1}}''',
+]
+
+[[resume.response]]
+event = [
+    '''{"candidates":[{"content":{"role":"model","parts":[{"text":"Fixed."}]},"finishReason":"STOP","index":0}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":5,"totalTokenCount":15}}''',
+]

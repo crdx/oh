@@ -5,7 +5,7 @@
 work work 1L
 Completed thought.
 
-[#1] Request failed; retrying in 1s: The stream ended before the response did
+[#1] Error: stream ended early
 
 The retry found the cache the dead attempt wrote.
 

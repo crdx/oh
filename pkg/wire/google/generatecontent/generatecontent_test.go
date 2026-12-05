@@ -562,12 +562,12 @@ func TestEveryOtherStopNamesItsReason(t *testing.T) {
 		replies []string
 		want    string
 	}{
-		{[]string{said("Well"), stopped("SAFETY", "")}, "the endpoint stopped the response for SAFETY"},
-		{[]string{stopped("RECITATION", "too familiar")}, "the endpoint stopped the response for RECITATION: too familiar"},
-		{[]string{`{"promptFeedback":{"blockReason":"PROHIBITED_CONTENT"}}`}, "the endpoint refused the prompt for PROHIBITED_CONTENT"},
-		{[]string{`{"error":{"code":503,"message":"The model is overloaded.","status":"UNAVAILABLE"}}`}, "The model is overloaded."},
-		{[]string{`{"error":{"code":503,"status":"UNAVAILABLE"}}`}, "UNAVAILABLE"},
-		{[]string{`not json`}, "the endpoint sent something unreadable: not json"},
+		{[]string{said("Well"), stopped("SAFETY", "")}, "stopped for SAFETY"},
+		{[]string{stopped("RECITATION", "too familiar")}, "stopped for RECITATION: too familiar"},
+		{[]string{`{"promptFeedback":{"blockReason":"PROHIBITED_CONTENT"}}`}, "prompt refused for PROHIBITED_CONTENT"},
+		{[]string{`{"error":{"code":503,"message":"The model is overloaded.","status":"UNAVAILABLE"}}`}, "remote: The model is overloaded."},
+		{[]string{`{"error":{"code":503,"status":"UNAVAILABLE"}}`}, "remote: UNAVAILABLE"},
+		{[]string{`not json`}, "unreadable reply: not json"},
 	} {
 		server, _ := serve(t, test.replies)
 

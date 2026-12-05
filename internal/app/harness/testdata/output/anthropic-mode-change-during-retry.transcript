@@ -21,7 +21,7 @@ Half an ans
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-the stream ended before the response did
+stream ended early
 ```
 
 ## Interrupted · +0s
@@ -37,13 +37,13 @@ The workspace is now read-only.
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-the stream ended before the response did
+stream ended early
 ```
 
 ## Retrying · attempt 2 · waited 5s · +0s
 
 ```
-the stream ended before the response did
+stream ended early
 ```
 
 ## Assistant · +0s

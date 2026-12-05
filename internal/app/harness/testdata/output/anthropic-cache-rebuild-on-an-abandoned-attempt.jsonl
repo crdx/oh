@@ -6,7 +6,7 @@
 {"kind":"event","event":{"kind":"tool_call_result","text":"done","id":"toolu_1","name":"work","status":"success","stats":{"kind":"output","lines":1,"bytes":4}}}
 {"kind":"event","event":{"kind":"model_reasoning","text":"Completed thought.","usage":{"input_tokens":49140,"cache":{"read_tokens":0,"write_tokens":49000}}}}
 {"kind":"event","event":{"kind":"cache_rebuild","name":"rebuilt","usage":{"cache":{"read_tokens":0,"write_tokens":49000}}}}
-{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"the stream ended before the response did"},"attempt":1}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":1}}
 {"kind":"event","event":{"kind":"model_message","text":"The retry found the cache the dead attempt wrote."}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"lose the prompt cache on an attempt that dies"}]}}
 {"kind":"item","payload":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"work","input":{}}]}}

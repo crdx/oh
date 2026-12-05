@@ -566,13 +566,13 @@ func TestARawErrorEventIsReportedAsJSON(t *testing.T) {
 	client.URL = responsesAddress(t, raw)
 
 	_, err = agent.New("You are a helpful assistant", client, nil).Send(t.Context(), "hello")
-	want := `{
-  "type": "error",
-  "error": {
-    "code": "overloaded",
-    "retry": true
-  }
-}`
+	want := `remote: {
+remote:   "type": "error",
+remote:   "error": {
+remote:     "code": "overloaded",
+remote:     "retry": true
+remote:   }
+remote: }`
 	if err == nil || err.Error() != want {
 		t.Errorf("expected the raw error event as JSON, got %v", err)
 	}

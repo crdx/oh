@@ -1,0 +1,13 @@
+
+ send a prompt the endpoint refuses
+
+
+Prompt refused for PROHIBITED_CONTENT
+
+
+ make a malformed call, then recover
+
+
+[#1] Error: malformed function call: Malformed function call: weather(city=)
+
+Fixed.

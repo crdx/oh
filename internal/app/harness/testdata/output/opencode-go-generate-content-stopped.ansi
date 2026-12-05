@@ -1,0 +1,13 @@
+\e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m be stopped for safety part way through                                                             \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\r
+Well\r
+\r
+\e[38;2;204;102;102mStopped for SAFETY\e[0m\e[?25h\e[?2026l\r
+\r
+\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m be stopped for recitation with a reason                                                            \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\r
+\e[38;2;204;102;102mStopped for RECITATION: too familiar\e[0m\r

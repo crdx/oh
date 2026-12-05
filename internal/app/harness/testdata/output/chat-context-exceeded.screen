@@ -2,8 +2,9 @@
  send more than the context window holds
 
 
-Request (264481 tokens) exceeds the available context size (262144 tokens), try increasing it
-The context window is full. Run /fork -m deepseek-v4-pro to continue in a new session.
+HTTP 400: request (264481 tokens) exceeds the available context size (262144 tokens), try increasing
+it
+Context full; /fork -m deepseek-v4-pro continues in a new session
 
 
  continue after the context window filled

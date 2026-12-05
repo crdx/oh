@@ -5,8 +5,8 @@
 
 
 Model returned no reply.
-[#1] Request failed; retrying: The
-stream ended before the response did
+[#1] Error: the stream ended before the
+response did
 
 read target.txt 1L
 ls 2L
@@ -181,30 +181,13 @@ y
 #
 1
 ]
-R
-e
-q
-u
-e
-s
-t
-f
-a
-i
-l
-e
-d
-;
+E
 r
-e
-t
 r
-y
-i
-n
-g
+o
+r
 :
-T
+t
 h
 e
 s
@@ -629,7 +612,7 @@ y
 
 
 Model returned no reply.
-[#1] Request failed; retrying: The stream ended before the response did
+[#1] Error: the stream ended before the response did
 
 read target.txt 1L
 ls 2L
@@ -676,10 +659,8 @@ Model returned no reply.
 Model
 returned no
 reply.
-[#1] Request
-failed;
-retrying:
-The stream
+[#1] Error:
+the stream
 ended before
 the response
 did
@@ -751,7 +732,7 @@ reply.
 
 
 Model returned no reply.
-[#1] Request failed; retrying: The stream ended before the response did
+[#1] Error: the stream ended before the response did
 
 read target.txt 1L
 ls 2L

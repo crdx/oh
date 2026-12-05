@@ -1,0 +1,35 @@
+# Conversation
+
+- **Session:** `tame-impala`
+- **Started:** `2001-01-01T00:00:00Z`
+- **Model:** `gemini-9-pro`
+- **Effort:** `high`
+- **Provider:** `opencode-go`
+- **Workspace:** ``
+- **Tool detail:** `jq 'select(.event.id == "<id>")' session.jsonl`, for the `[id]` of any call
+
+## Mode · rxwsnlg · +0s
+
+## User · +0s
+
+send a prompt the endpoint refuses
+
+## Failure · +0s
+
+```
+prompt refused for PROHIBITED_CONTENT
+```
+
+## User · +0s
+
+make a malformed call, then recover
+
+## Retrying · attempt 1 · waited 1s · +0s
+
+```
+malformed function call: Malformed function call: weather(city=)
+```
+
+## Assistant · +0s
+
+Fixed.

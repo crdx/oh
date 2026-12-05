@@ -8,8 +8,8 @@ context.
  again
 
 
-[#1] Request failed; retrying: Rate
-limit exceeded
+[#1] Error: HTTP 429: rate limit
+exceeded
 
 Ready now.
 
@@ -23,7 +23,8 @@ Resumed.
  reach the Codex usage limit
 
 
-The usage limit has been reached
+HTTP 429: The usage limit has been
+reached
 
 
  continue after the early reset
@@ -197,30 +198,21 @@ n
 #
 1
 ]
-R
-e
-q
-u
-e
-s
-t
-f
-a
-i
-l
-e
-d
-;
+E
 r
-e
-t
 r
-y
-i
-n
-g
+o
+r
 :
-R
+H
+T
+T
+P
+4
+2
+9
+:
+r
 a
 t
 e
@@ -359,6 +351,14 @@ i
 t
 
 
+H
+T
+T
+P
+4
+2
+9
+:
 T
 h
 e
@@ -621,7 +621,7 @@ Agent 000000000000000000000000 ready in 0s with 0 skills ⧸ 0 snippets ⧸ ~800
  receive a rate limit that says to ask again
 
 
-[#1] Request failed; retrying: Rate limit exceeded
+[#1] Error: HTTP 429: rate limit exceeded
 
 Ready now.
 
@@ -635,7 +635,7 @@ Resumed.
  reach the Codex usage limit
 
 
-The usage limit has been reached
+HTTP 429: The usage limit has been reached
 
 
  continue after the early reset
@@ -675,10 +675,9 @@ context.
  again
 
 
-[#1] Request
-failed;
-retrying:
-Rate limit
+[#1] Error:
+HTTP 429:
+rate limit
 exceeded
 
 Ready now.
@@ -698,6 +697,7 @@ Resumed.
  limit
 
 
+HTTP 429:
 The usage
 limit has
 been reached
@@ -741,7 +741,7 @@ Agent 000000000000000000000000 ready in 0s with 0 skills ⧸ 0 snippets ⧸ ~800
  receive a rate limit that says to ask again
 
 
-[#1] Request failed; retrying: Rate limit exceeded
+[#1] Error: HTTP 429: rate limit exceeded
 
 Ready now.
 
@@ -755,7 +755,7 @@ Resumed.
  reach the Codex usage limit
 
 
-The usage limit has been reached
+HTTP 429: The usage limit has been reached
 
 
  continue after the early reset

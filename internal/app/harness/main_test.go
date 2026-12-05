@@ -14120,7 +14120,7 @@ func TestRetryRemainsDurableConversationHistory(t *testing.T) {
 	}
 	replayed.replay()
 
-	if !strings.Contains(style.Plain(replayOutput.String()), fmt.Sprintf(tr.RetryingIn, 1, "0.3s")+": Temporary fault") {
+	if !strings.Contains(style.Plain(replayOutput.String()), fmt.Sprintf(tr.RetryError, 1)+": temporary fault") {
 		t.Errorf("stored replay omitted the retry:\n%s", style.Plain(replayOutput.String()))
 	}
 	requireSameVisibleScreen(t, "durable retry changed after replay", liveOutput.String(), replayOutput.String())

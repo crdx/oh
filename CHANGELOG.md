@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Update error message rendering (shorten most, clarify some)
+
 ## [0.38.0] — 2026-12-05
 
 - List models in provider order with -l

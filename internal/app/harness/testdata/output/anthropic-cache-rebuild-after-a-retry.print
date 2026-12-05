@@ -4,7 +4,7 @@
 
 work work 1L
 
-[#1] Request failed; retrying in 1s: The stream sent nothing for 0.2s
+[#1] Error: stream idle for 0.2s
 
 The cache went cold while the connection was dead.
 

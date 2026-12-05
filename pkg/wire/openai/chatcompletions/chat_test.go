@@ -354,7 +354,7 @@ func TestATopLevelErrorEnvelopeIsReported(t *testing.T) {
 	client.AddUserMessage("hello")
 
 	_, err := client.Send(t.Context(), func(agent.Output) bool { return true })
-	if err == nil || err.Error() != "the endpoint reported an error: model overloaded" {
+	if err == nil || err.Error() != "remote: model overloaded" {
 		t.Fatalf("expected the endpoint error, got %v", err)
 	}
 

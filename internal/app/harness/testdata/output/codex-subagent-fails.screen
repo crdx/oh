@@ -9,7 +9,7 @@ It is running.
 
  🐍 Subagent tame-adder has finished:
 
-    Failed: prompt is too long.
+    Failed: HTTP 400: prompt is too long.
 
 
 The subagent failed, so I will read the logs myself.

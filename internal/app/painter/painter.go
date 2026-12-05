@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"time"
 
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/toolresult"
@@ -40,7 +41,10 @@ import (
 	"crdx.org/oh/internal/app/work"
 )
 
-const retryArgumentsCells = 120
+const (
+	retryArgumentsCells = 120
+	retryWaitShownAbove = 5 * time.Second
+)
 
 type Picasso struct {
 	screen            *output.Screen
@@ -170,17 +174,17 @@ func (self *Picasso) ProvisionalDelta() agent.Delta {
 }
 
 func RenderRetry(event agent.Event) string {
-	notice := fmt.Sprintf(tr.Retrying, event.Attempt)
-	if event.Took > 0 {
-		notice = fmt.Sprintf(tr.RetryingIn, event.Attempt, util.CompactDuration(event.Took))
-	}
-
-	if failure := agent.FailureText(event); failure != "" {
-		notice += ": " + strutil.Capitalise(strutil.Flatten(strutil.FirstLine(failure)))
-	}
+	parts := agent.FailurePartsOf(event)
+	parts.Mine = strutil.Flatten(strutil.FirstLine(parts.Mine))
+	parts.Remote = strutil.Flatten(strutil.FirstLine(parts.Remote))
+	notice := parts.After(fmt.Sprintf(tr.RetryError, event.Attempt))
 
 	if event.Arguments != "" {
 		notice += ": " + width.Elide(strutil.Flatten(event.Arguments), retryArgumentsCells)
+	}
+
+	if event.Took > retryWaitShownAbove {
+		notice += " " + fmt.Sprintf(tr.RetryWait, util.CompactDuration(event.Took))
 	}
 
 	return notice
@@ -617,7 +621,7 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 
 	case agent.FailureEvent:
 		self.Close(dynamic.Cancelled)
-		self.screen.Line(style.Failure(RenderFailure(event)))
+		self.screen.Line(style.Failure.Lines(RenderFailure(event)))
 		if notice, isSaid := RenderContextExceeded(event, self.forkModelName); isSaid {
 			self.screen.Line(style.StoppedTurn(notice))
 		}
@@ -1062,7 +1066,11 @@ func (self *Picasso) render(event agent.Event) string {
 }
 
 func RenderFailure(event agent.Event) string {
-	return strutil.CapitaliseSentence(strutil.PrintableLines(agent.FailureText(event)))
+	parts := agent.FailurePartsOf(event)
+	parts.Mine = strutil.CapitaliseSentence(strutil.PrintableLines(parts.Mine))
+	parts.Remote = strutil.PrintableLines(parts.Remote)
+
+	return parts.Text()
 }
 
 const forkCommand = "/fork -m"

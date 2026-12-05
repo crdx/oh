@@ -2,6 +2,7 @@ package codex
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"time"
 
@@ -41,7 +42,7 @@ func LoadStoredCredentials() (*Credentials, error) {
 func loadCredentials(path string) (*Credentials, error) {
 	storedCredentials, err := auth.Load(path)
 	if errors.Is(err, os.ErrNotExist) || err == nil && storedCredentials.Codex == nil {
-		return nil, errors.New("not logged in to ChatGPT: run the login command with codex")
+		return nil, fmt.Errorf(auth.NotLoggedIn, "ChatGPT")
 	}
 	if err != nil {
 		return nil, err

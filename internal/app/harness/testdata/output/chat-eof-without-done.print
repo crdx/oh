@@ -4,79 +4,79 @@
 
 Partial answer.
 
-[#1] Request failed; retrying in 1s: The stream ended before the response did
+[#1] Error: stream ended early
 
 Partial answer.
 
-[#2] Request failed; retrying in 5s: The stream ended before the response did
+[#2] Error: stream ended early
 
 Partial answer.
 
-[#3] Request failed; retrying in 10s: The stream ended before the response did
+[#3] Error: stream ended early (retrying in 10s)
 
 Partial answer.
 
-[#4] Request failed; retrying in 30s: The stream ended before the response did
+[#4] Error: stream ended early (retrying in 30s)
 
 Partial answer.
 
-[#5] Request failed; retrying in 1m: The stream ended before the response did
+[#5] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#6] Request failed; retrying in 1m: The stream ended before the response did
+[#6] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#7] Request failed; retrying in 1m: The stream ended before the response did
+[#7] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#8] Request failed; retrying in 1m: The stream ended before the response did
+[#8] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#9] Request failed; retrying in 1m: The stream ended before the response did
+[#9] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#10] Request failed; retrying in 1m: The stream ended before the response did
+[#10] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#11] Request failed; retrying in 1m: The stream ended before the response did
+[#11] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#12] Request failed; retrying in 1m: The stream ended before the response did
+[#12] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#13] Request failed; retrying in 1m: The stream ended before the response did
+[#13] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#14] Request failed; retrying in 1m: The stream ended before the response did
+[#14] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#15] Request failed; retrying in 1m: The stream ended before the response did
+[#15] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#16] Request failed; retrying in 1m: The stream ended before the response did
+[#16] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#17] Request failed; retrying in 1m: The stream ended before the response did
+[#17] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-[#18] Request failed; retrying in 1m: The stream ended before the response did
+[#18] Error: stream ended early (retrying in 1m)
 
 Partial answer.
 
-The stream ended before the response did
+Stream ended early
 
 
  continue after the first response

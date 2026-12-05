@@ -2,7 +2,7 @@
  be overloaded before the answer
 
 
-[#1] Request failed; retrying in 1s: Model overloaded
+[#1] Error: model overloaded
 
 Through on the second attempt.
 

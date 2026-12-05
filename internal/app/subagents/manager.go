@@ -1072,9 +1072,9 @@ func liveEventText(event agent.Event) string {
 	case agent.ToolCallResultEvent:
 		return liveToolResultText(event)
 	case agent.RetryingEvent:
-		return activityLine("retry", agent.FailureText(event))
+		return agent.FailurePartsOf(event).After("retry")
 	case agent.FailureEvent:
-		return activityLine("error", agent.FailureText(event))
+		return agent.FailurePartsOf(event).After("error")
 	case agent.InterruptionEvent:
 		return activityLine("interrupted", event.Text)
 	case agent.StartupEvent, agent.UserMessageEvent, agent.SilentTurnEvent, agent.PrefixRewriteEvent,

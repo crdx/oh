@@ -75,13 +75,13 @@ func (self *credentialStore) refresh() error {
 	err := auth.Update(self.path, func(storedCredentials *auth.Credentials) error {
 		currentCredentials = storedCredentials.Anthropic
 		if currentCredentials == nil {
-			return errors.New("not logged in to Anthropic: run the login command with anthropic")
+			return fmt.Errorf(auth.NotLoggedIn, "Anthropic")
 		}
 		if !stale(currentCredentials) {
 			return nil
 		}
 		if currentCredentials.Refresh == "" {
-			return errors.New("credentials have expired: run the login command again")
+			return errors.New(auth.LoginExpired)
 		}
 
 		attemptedCredentials := *currentCredentials
@@ -95,10 +95,10 @@ func (self *credentialStore) refresh() error {
 					return nil
 				}
 
-				return fmt.Errorf("credentials were refused: run the login command again: %w", err)
+				return fmt.Errorf("%s: %w", auth.LoginRefused, err)
 			}
 
-			return fmt.Errorf("refresh credentials: %w", err)
+			return fmt.Errorf("%s: %w", auth.LoginRefresh, err)
 		}
 
 		inherit(refreshedCredentials, currentCredentials)
@@ -109,7 +109,7 @@ func (self *credentialStore) refresh() error {
 	})
 	if err != nil {
 		if wasRefreshed {
-			return fmt.Errorf("store the refreshed credentials: %w", err)
+			return err
 		}
 		return err
 	}

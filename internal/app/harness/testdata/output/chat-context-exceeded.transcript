@@ -17,7 +17,7 @@ send more than the context window holds
 ## Failure · +0s
 
 ```
-request (264481 tokens) exceeds the available context size (262144 tokens), try increasing it
+HTTP 400: request (264481 tokens) exceeds the available context size (262144 tokens), try increasing it
 ```
 
 ## User · +0s

@@ -17,115 +17,115 @@ receive HTTP 429
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 2 · waited 5s · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 3 · waited 10s · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 4 · waited 30s · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 5 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 6 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 7 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 8 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 9 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 10 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 11 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 12 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 13 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 14 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 15 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 16 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 17 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Retrying · attempt 18 · waited 1m · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## Failure · +0s
 
 ```
-request failed with status 429
+HTTP 429
 ```
 
 ## User · +0s

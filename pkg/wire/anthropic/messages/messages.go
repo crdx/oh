@@ -219,7 +219,7 @@ type invalidToolInputError struct {
 }
 
 func (self invalidToolInputError) Error() string {
-	return fmt.Sprintf("the %s tool call did not contain a JSON object", self.toolName)
+	return fmt.Sprintf(callNotJSONObject, self.toolName)
 }
 
 func (self invalidToolInputError) FaultedCall() agent.ToolCall {

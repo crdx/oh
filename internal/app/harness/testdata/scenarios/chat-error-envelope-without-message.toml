@@ -1,0 +1,21 @@
+provider = "chat"
+model = "deepseek-v4-pro"
+effort = "medium"
+
+[first]
+prompt = "receive a Chat Completions error envelope with no message"
+
+[[first.response]]
+event = [
+    '''{"error":{"type":"api_error","message":""}}''',
+]
+
+[resume]
+prompt = "continue after the silent endpoint error"
+
+[[resume.response]]
+event = [
+    '''{"choices":[{"delta":{"content":"Resumed."}}]}''',
+    '''{"choices":[{"delta":{},"finish_reason":"stop"}]}''',
+    '''[DONE]''',
+]

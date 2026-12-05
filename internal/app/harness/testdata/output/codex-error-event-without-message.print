@@ -1,0 +1,17 @@
+
+ receive an error event that carries no message
+
+
+remote: {
+remote:   "type": "error",
+remote:   "error": {
+remote:     "code": "unknown_fault",
+remote:     "retry": false
+remote:   }
+remote: }
+
+
+ continue after the unreadable error
+
+
+Resumed.

@@ -1,0 +1,37 @@
+# Conversation
+
+- **Session:** `tame-impala`
+- **Started:** `2001-01-01T00:00:00Z`
+- **Model:** `deepseek-v4-pro`
+- **Effort:** `medium`
+- **Provider:** `chat`
+- **Workspace:** ``
+- **Tool detail:** `jq 'select(.event.id == "<id>")' session.jsonl`, for the `[id]` of any call
+
+## Mode · rxwsnlg · +0s
+
+## User · +0s
+
+receive a bad request whose body spans lines
+
+## Retrying · attempt 1 · waited 1s · +0s
+
+```
+HTTP 400: upstream refused the request
+reason: the gateway is draining
+```
+
+## Failure · +0s
+
+```
+HTTP 400: upstream refused the request
+reason: the gateway has drained
+```
+
+## User · +0s
+
+continue after the refused request
+
+## Assistant · +0s
+
+Resumed.

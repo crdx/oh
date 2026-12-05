@@ -2,7 +2,7 @@
  receive HTTP 401
 
 
-Request failed with status 401
+HTTP 401
 
 
  continue after the transport failure

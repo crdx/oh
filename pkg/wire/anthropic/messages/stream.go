@@ -13,7 +13,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 )
 
-var ErrIncomplete = errors.New("the response was cut short")
+var ErrIncomplete = errors.New(agent.ResponseCutShort)
 
 var ErrTruncated = sse.ErrTruncated
 
@@ -230,16 +230,15 @@ var retriableFailures = map[string]bool{
 }
 
 type streamError struct {
-	kind    string
-	message string
+	agent.StreamError
 }
 
-func (self *streamError) Error() string {
-	return self.message
+func newStreamError(kind string, message string) *streamError {
+	return &streamError{StreamError: agent.StreamError{Code: kind, Message: message}}
 }
 
 func (self *streamError) Retriable() bool {
-	return retriableFailures[self.kind]
+	return retriableFailures[self.Code]
 }
 
 func (*streamError) RetryAfter() time.Duration {
@@ -248,10 +247,10 @@ func (*streamError) RetryAfter() time.Duration {
 
 func (self *event) failure(payload string) error {
 	if self.Error != nil && self.Error.Message != "" {
-		return &streamError{kind: self.Error.Type, message: self.Error.Message}
+		return newStreamError(self.Error.Type, self.Error.Message)
 	}
 
-	return errors.New(payload)
+	return newStreamError("", payload)
 }
 
 func readReply(body io.Reader, yield agent.Yield) (reply, error) {
@@ -267,7 +266,7 @@ func readReply(body io.Reader, yield agent.Yield) (reply, error) {
 func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 	var event event
 	if json.Unmarshal([]byte(payload), &event) != nil {
-		return true, fmt.Errorf("the endpoint sent something unreadable: %s", payload)
+		return true, fmt.Errorf(agent.UnreadableReply, payload)
 	}
 
 	switch event.Type {
@@ -301,9 +300,9 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 		case slices.Contains(cutShort, self.stopReason):
 			return true, ErrIncomplete
 		case self.stopReason == refusalReason && self.stopExplanation != "":
-			return true, errors.New(self.stopExplanation)
+			return true, fmt.Errorf(modelRefusedBecause, self.stopExplanation)
 		case self.stopReason == refusalReason:
-			return true, errors.New("the model refused the request")
+			return true, errors.New(modelRefused)
 		default:
 			return true, nil
 		}

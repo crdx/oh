@@ -2,7 +2,7 @@
 \e[48;2;52;53;65m receive a rate limit that asks to be left alone for a moment                                       \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0m[#1] Request failed; retrying in 3s: Rate limit exceeded\e[0m\r
+\e[38;2;207;173;0m[#1] Error: HTTP 429: rate limit exceeded\e[0m\r
 \r
 Ready now.\e[?25h\e[?2026l\r
 \r

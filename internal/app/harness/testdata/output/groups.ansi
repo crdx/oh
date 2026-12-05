@@ -5,8 +5,8 @@
 \e[48;2;52;53;65m                                        \e[0m\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
-\e[38;2;207;173;0m[#1] Request failed; retrying: The\e[0m\r
-\e[38;2;207;173;0mstream ended before the response did\e[0m\r
+\e[38;2;207;173;0m[#1] Error: the stream ended before the\e[0m\r
+\e[38;2;207;173;0mresponse did\e[0m\r
 \r
 \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
@@ -182,30 +182,13 @@ An answer after a thought.\r
 \e[38;2;207;173;0m#\e[0m\r
 \e[38;2;207;173;0m1\e[0m\r
 \e[38;2;207;173;0m]\e[0m\r
-\e[38;2;207;173;0mR\e[0m\r
-\e[38;2;207;173;0me\e[0m\r
-\e[38;2;207;173;0mq\e[0m\r
-\e[38;2;207;173;0mu\e[0m\r
-\e[38;2;207;173;0me\e[0m\r
-\e[38;2;207;173;0ms\e[0m\r
-\e[38;2;207;173;0mt\e[0m\r
-\e[38;2;207;173;0mf\e[0m\r
-\e[38;2;207;173;0ma\e[0m\r
-\e[38;2;207;173;0mi\e[0m\r
-\e[38;2;207;173;0ml\e[0m\r
-\e[38;2;207;173;0me\e[0m\r
-\e[38;2;207;173;0md\e[0m\r
-\e[38;2;207;173;0m;\e[0m\r
+\e[38;2;207;173;0mE\e[0m\r
 \e[38;2;207;173;0mr\e[0m\r
-\e[38;2;207;173;0me\e[0m\r
-\e[38;2;207;173;0mt\e[0m\r
 \e[38;2;207;173;0mr\e[0m\r
-\e[38;2;207;173;0my\e[0m\r
-\e[38;2;207;173;0mi\e[0m\r
-\e[38;2;207;173;0mn\e[0m\r
-\e[38;2;207;173;0mg\e[0m\r
+\e[38;2;207;173;0mo\e[0m\r
+\e[38;2;207;173;0mr\e[0m\r
 \e[38;2;207;173;0m:\e[0m\r
-\e[38;2;207;173;0mT\e[0m\r
+\e[38;2;207;173;0mt\e[0m\r
 \e[38;2;207;173;0mh\e[0m\r
 \e[38;2;207;173;0me\e[0m\r
 \e[38;2;207;173;0ms\e[0m\r
@@ -630,7 +613,7 @@ t\r
 \e[48;2;52;53;65m walk every pair of groups so the spacing between them is written down\e[0m
 \e[48;2;52;53;65m\e[0m
 \e[38;2;207;173;0mModel returned no reply.\e[0m
-\e[38;2;207;173;0m[#1] Request failed; retrying: The stream ended before the response did\e[0m
+\e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m
 
 read \e[38;2;192;128;80mtarget.txt\e[0m \e[38;2;150;152;150m1L\e[0m
 ls \e[38;2;150;152;150m2L\e[0m
@@ -667,7 +650,7 @@ An answer after a thought.
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
-\e[38;2;207;173;0m[#1] Request failed; retrying: The stream ended before the response did\e[0m\r
+\e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\r
 \r
 \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
@@ -705,7 +688,7 @@ An answer after a thought.\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
-\e[38;2;207;173;0m[#1] Request failed; retrying: The stream ended before the response did\e[0m\e[?2026h\e[?25l\e[?7l\r
+\e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \rls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -743,7 +726,7 @@ An a\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answe\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
-\e[38;2;207;173;0m[#1] Request failed; retrying: The stream ended before the response did\e[0m\e[?2026h\e[?25l\e[?7l\r
+\e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \rls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -781,7 +764,7 @@ An answer after a thought.\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
-\e[38;2;207;173;0m[#1] Request failed; retrying: The stream ended before the response did\e[0m\e[?2026h\e[?25l\e[?7l\r
+\e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \rls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -829,10 +812,8 @@ An a\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answe\e[K\r\e[8C\e[?25h\e[?2
 \e[38;2;207;173;0mModel\e[0m\r
 \e[38;2;207;173;0mreturned no\e[0m\r
 \e[38;2;207;173;0mreply.\e[0m\r
-\e[38;2;207;173;0m[#1] Request\e[0m\r
-\e[38;2;207;173;0mfailed;\e[0m\r
-\e[38;2;207;173;0mretrying:\e[0m\r
-\e[38;2;207;173;0mThe stream\e[0m\r
+\e[38;2;207;173;0m[#1] Error:\e[0m\r
+\e[38;2;207;173;0mthe stream\e[0m\r
 \e[38;2;207;173;0mended before\e[0m\r
 \e[38;2;207;173;0mthe response\e[0m\r
 \e[38;2;207;173;0mdid\e[0m\r
@@ -904,7 +885,7 @@ thought.\r
 \e[48;2;52;53;65m walk every pair of groups so the spacing between them is written down\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
-\e[38;2;207;173;0m[#1] Request failed; retrying: The stream ended before the response did\e[0m\r
+\e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\r
 \r
 \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
@@ -941,7 +922,7 @@ An answer after a thought.\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
-\e[38;2;207;173;0m[#1] Request failed; retrying: The stream ended before the response did\e[0m\r
+\e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\r
 \r
 \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r

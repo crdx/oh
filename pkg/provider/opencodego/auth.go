@@ -2,6 +2,7 @@ package opencodego
 
 import (
 	"errors"
+	"fmt"
 	"os"
 
 	"crdx.org/oh/internal/auth"
@@ -26,13 +27,13 @@ func StoredKey() (string, error) {
 func StoredKeyAt(path string) (string, error) {
 	credentials, err := auth.Load(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return "", errors.New("not logged in to OpenCode Go: run the login command with opencode-go")
+		return "", fmt.Errorf(auth.NotLoggedIn, "OpenCode Go")
 	}
 	if err != nil {
 		return "", err
 	}
 	if credentials.OpenCodeGo == nil || credentials.OpenCodeGo.APIKey == "" {
-		return "", errors.New("not logged in to OpenCode Go: run the login command with opencode-go")
+		return "", fmt.Errorf(auth.NotLoggedIn, "OpenCode Go")
 	}
 
 	return credentials.OpenCodeGo.APIKey, nil

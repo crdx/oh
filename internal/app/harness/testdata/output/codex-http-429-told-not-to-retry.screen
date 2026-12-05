@@ -2,7 +2,7 @@
  receive a rate limit that says not to ask again
 
 
-Rate limit reached for this account.
+HTTP 429: Rate limit reached for this account.
 
 
  continue after the final refusal

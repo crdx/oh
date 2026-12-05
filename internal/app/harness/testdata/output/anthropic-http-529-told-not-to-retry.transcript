@@ -17,7 +17,7 @@ receive an overload that says not to ask again
 ## Failure · +0s
 
 ```
-Overloaded
+HTTP 529: Overloaded
 ```
 
 ## User · +0s

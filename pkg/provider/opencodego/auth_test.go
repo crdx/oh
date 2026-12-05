@@ -32,7 +32,7 @@ func TestStoredKeyReportsMissingOpenCodeGoCredentials(t *testing.T) {
 	}
 
 	_, err := opencodego.StoredKeyAt(path)
-	if err == nil || !strings.Contains(err.Error(), "login command with opencode-go") {
+	if err == nil || !strings.Contains(err.Error(), "not logged in to OpenCode Go; log in first") {
 		t.Fatalf("got error %v", err)
 	}
 }
@@ -41,7 +41,7 @@ func TestStoredKeyReportsAMissingCredentialFileAsLoggedOut(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "missing.json")
 
 	_, err := opencodego.StoredKeyAt(path)
-	if err == nil || !strings.Contains(err.Error(), "login command with opencode-go") {
+	if err == nil || !strings.Contains(err.Error(), "not logged in to OpenCode Go; log in first") {
 		t.Fatalf("got error %v", err)
 	}
 }
@@ -56,7 +56,7 @@ func TestStoredKeyPreservesCredentialFileFailures(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "parse credentials") {
 		t.Fatalf("got error %v", err)
 	}
-	if strings.Contains(err.Error(), "login command") {
+	if strings.Contains(err.Error(), "log in first") {
 		t.Errorf("credential failure was replaced with a login instruction: %v", err)
 	}
 }

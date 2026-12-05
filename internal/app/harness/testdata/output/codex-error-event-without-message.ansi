@@ -1,0 +1,17 @@
+\e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m receive an error event that carries no message                                                     \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\r
+\e[38;2;204;102;102mremote: {\e[0m\r
+\e[38;2;204;102;102mremote:   "type": "error",\e[0m\r
+\e[38;2;204;102;102mremote:   "error": {\e[0m\r
+\e[38;2;204;102;102mremote:     "code": "unknown_fault",\e[0m\r
+\e[38;2;204;102;102mremote:     "retry": false\e[0m\r
+\e[38;2;204;102;102mremote:   }\e[0m\r
+\e[38;2;204;102;102mremote: }\e[0m\e[?25h\e[?2026l\r
+\r
+\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m continue after the unreadable error                                                                \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[?2026h\e[?25l\e[?7l\r\e[K\r
+Resumed.\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[8C\e[?25h\e[?2026l\r

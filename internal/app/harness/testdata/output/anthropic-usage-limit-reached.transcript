@@ -17,7 +17,7 @@ reach the Anthropic usage limit
 ## Failure · +0s
 
 ```
-This request would exceed your account's rate limit. Please try again later.
+HTTP 429: This request would exceed your account's rate limit. Please try again later.
 ```
 
 ## User · +0s

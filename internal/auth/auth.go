@@ -93,7 +93,7 @@ func Save(path string, credentials *Credentials) error {
 
 	pendingFile, err := os.CreateTemp(directory, filepath.Base(path)+".*")
 	if err != nil {
-		return fmt.Errorf("write credentials: %w", err)
+		return fmt.Errorf("%s: %w", saveLogin, err)
 	}
 
 	defer func() { _ = os.Remove(pendingFile.Name()) }()
@@ -101,15 +101,15 @@ func Save(path string, credentials *Credentials) error {
 	if _, err := pendingFile.Write(data); err != nil {
 		_ = pendingFile.Close()
 
-		return fmt.Errorf("write credentials: %w", err)
+		return fmt.Errorf("%s: %w", saveLogin, err)
 	}
 
 	if err := pendingFile.Close(); err != nil {
-		return fmt.Errorf("write credentials: %w", err)
+		return fmt.Errorf("%s: %w", saveLogin, err)
 	}
 
 	if err := os.Rename(pendingFile.Name(), path); err != nil {
-		return fmt.Errorf("write credentials: %w", err)
+		return fmt.Errorf("%s: %w", saveLogin, err)
 	}
 
 	return nil

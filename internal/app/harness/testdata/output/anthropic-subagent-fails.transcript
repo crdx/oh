@@ -33,7 +33,7 @@ Transcript: `subagents/tame-adder/chat.md`
 ## Subagent finished · tame-adder · failed · +0s
 
 ```
-prompt is too long
+HTTP 400: prompt is too long
 ```
 
 ## Subagent reports · +0s
@@ -41,7 +41,7 @@ prompt is too long
 ```
 Subagent tame-adder finished:
 
-tame-adder failed (unverified: check what matters before relying on it; its /tmp is your /tmp/subagents/tame-adder, so read any /tmp path it reports as beneath that): prompt is too long
+tame-adder failed (unverified: check what matters before relying on it; its /tmp is your /tmp/subagents/tame-adder, so read any /tmp path it reports as beneath that): HTTP 400: prompt is too long
 ```
 
 ## Assistant · +0s

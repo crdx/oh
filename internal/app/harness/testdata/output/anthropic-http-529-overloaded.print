@@ -2,7 +2,7 @@
  ask while the endpoint is overloaded
 
 
-[#1] Request failed; retrying in 1s: Overloaded
+[#1] Error: HTTP 529: Overloaded
 
 Through on the second attempt.
 

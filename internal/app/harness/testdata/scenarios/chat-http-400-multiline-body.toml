@@ -1,0 +1,28 @@
+provider = "chat"
+model = "deepseek-v4-pro"
+effort = "medium"
+
+[first]
+prompt = "receive a bad request whose body spans lines"
+
+[[first.response]]
+status = 400
+body = '''upstream refused the request
+reason: the gateway is draining'''
+headers = { Content-Type = "text/plain", X-Should-Retry = "true" }
+
+[[first.response]]
+status = 400
+body = '''upstream refused the request
+reason: the gateway has drained'''
+headers = { Content-Type = "text/plain" }
+
+[resume]
+prompt = "continue after the refused request"
+
+[[resume.response]]
+event = [
+    '''{"choices":[{"delta":{"content":"Resumed."}}]}''',
+    '''{"choices":[{"delta":{},"finish_reason":"stop"}]}''',
+    '''[DONE]''',
+]

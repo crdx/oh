@@ -17,7 +17,7 @@ complete a summary, then fail
 ## Failure · +0s
 
 ```
-model failed after reasoning
+remote: model failed after reasoning
 ```
 
 ## User · +0s

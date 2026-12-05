@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"slices"
@@ -13,9 +14,8 @@ const (
 	GenericFailure    FailureKind = "generic_error"
 	HTTPStatusFailure FailureKind = "http_status"
 	StreamFailure     FailureKind = "stream_error"
+	TimeoutFailure    FailureKind = "timeout"
 )
-
-const streamFailurePreface = "the endpoint reported an error"
 
 type Failure struct {
 	Kind       FailureKind `json:"kind"`
@@ -33,6 +33,19 @@ type failureDescriber interface {
 	DescribeFailure() Failure
 }
 
+type StreamError struct {
+	Code    string
+	Message string
+}
+
+func (self *StreamError) Error() string {
+	return self.DescribeFailure().Text()
+}
+
+func (self *StreamError) DescribeFailure() Failure {
+	return Failure{Kind: StreamFailure, Code: self.Code, Message: self.Message}
+}
+
 func FailureFrom(err error) *Failure {
 	if err == nil {
 		return nil
@@ -44,15 +57,23 @@ func FailureFrom(err error) *Failure {
 		return &failure
 	}
 
+	if errors.Is(err, context.DeadlineExceeded) {
+		return &Failure{Kind: TimeoutFailure, Message: err.Error()}
+	}
+
 	return &Failure{Kind: GenericFailure, Message: err.Error()}
 }
 
 func FailureText(event Event) string {
+	return FailurePartsOf(event).Text()
+}
+
+func FailurePartsOf(event Event) FailureParts {
 	if event.Failure != nil {
-		return event.Failure.Text()
+		return event.Failure.Parts()
 	}
 
-	return event.Text
+	return FailureParts{Mine: event.Text}
 }
 
 var contextExceededCodes = map[string]bool{
@@ -87,22 +108,64 @@ func (self Failure) IsContextExceeded() bool {
 }
 
 func (self Failure) Text() string {
-	message := self.Message
-	if self.Kind == HTTPStatusFailure && message == "" {
-		message = fmt.Sprintf("request failed with status %d", self.HTTPStatus)
-		if body := strings.TrimSpace(self.Body); body != "" {
-			message += ": " + body
+	return self.Parts().Text()
+}
+
+type FailureParts struct {
+	Mine   string
+	Remote string
+}
+
+func (self Failure) Parts() FailureParts {
+	switch self.Kind {
+	case HTTPStatusFailure:
+		remote := strings.TrimSpace(self.Message)
+		if remote == "" {
+			remote = strings.TrimSpace(self.Body)
 		}
-	}
-	if self.Kind == StreamFailure {
-		message = joinedFailureText(streamFailurePreface, message)
+
+		return self.partsWithContext(fmt.Sprintf(httpStatusText, self.HTTPStatus), remote)
+	case StreamFailure:
+		if remote := strings.TrimSpace(self.Message); remote != "" {
+			return self.partsWithContext("", remote)
+		}
+
+		return self.partsWithContext(streamFailureFallback, "")
+	case TimeoutFailure:
+		return self.partsWithContext(timeoutText, "")
+	case GenericFailure:
 	}
 
-	if message == "" {
+	return self.partsWithContext(self.Message, "")
+}
+
+func (self Failure) partsWithContext(mine string, remote string) FailureParts {
+	return FailureParts{Mine: joinedFailureText(self.Context, mine), Remote: remote}
+}
+
+func (self FailureParts) Text() string {
+	if self.Mine == "" {
+		return remoteLines(self.Remote)
+	}
+
+	return self.After("")
+}
+
+func (self FailureParts) After(label string) string {
+	return joinedFailureText(joinedFailureText(label, self.Mine), self.Remote)
+}
+
+func remoteLines(text string) string {
+	if text == "" {
 		return ""
 	}
 
-	return joinedFailureText(self.Context, message)
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimRight(remoteLinePrefix+line, " ")
+	}
+
+	return strings.Join(lines, "\n")
 }
 
 func joinedFailureText(preface string, message string) string {

@@ -37,7 +37,7 @@ func TestFailureCarriesTheEndpointsOwnMessage(t *testing.T) {
 		t.Fatal("expected the refusal to be reported")
 	}
 
-	if err.Error() != "slow down" {
+	if err.Error() != "HTTP 429: slow down" {
 		t.Errorf("expected the endpoint's own message, got %q", err)
 	}
 }
@@ -123,7 +123,7 @@ func TestAnHTMLFailureDoesNotDumpItsPage(t *testing.T) {
 		t.Fatal("expected the refusal to be reported")
 	}
 
-	if err.Error() != "request failed with status 520" {
+	if err.Error() != "HTTP 520" {
 		t.Errorf("expected only the status, got %q", err)
 	}
 

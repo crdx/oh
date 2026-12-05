@@ -17,7 +17,7 @@ receive an unknown HTML HTTP status
 ## Retrying · attempt 1 · waited 1s · +0s
 
 ```
-request failed with status 598
+HTTP 598
 ```
 
 ## Assistant · +0s
