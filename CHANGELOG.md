@@ -2,6 +2,8 @@
 
 ## [Next]
 
+## [0.39.0] — 2026-12-06
+
 - Start new and forked sessions without re-execution
 - Remain with current view visible until replacement is ready
 - Update error message rendering (shorten most, clarify some)
