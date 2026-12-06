@@ -2,7 +2,6 @@ package picker
 
 import (
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -72,15 +71,14 @@ type Store struct {
 	Measure          func(*Session) int64
 }
 
-func Choose(store Store, terminal *os.File, screen io.Writer) (*Session, error) {
+func Choose(store Store, terminal *os.File, alternateScreen *menu.AlternateScreen) (*Session, error) {
 	rows := &sessionList{store: store}
 	rows.openFirstPopulatedView()
 
-	chosenIndex, err := menu.Choose(rows, terminal, screen)
+	chosenIndex, err := alternateScreen.Choose(rows, terminal)
 	if err != nil {
 		return nil, err
 	}
-
 	return rows.chosen(chosenIndex)
 }
 

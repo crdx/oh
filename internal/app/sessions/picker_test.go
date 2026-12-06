@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
@@ -332,7 +333,7 @@ func TestASessionRecordedThroughALinkBelongsToTheWorkspaceItNames(t *testing.T) 
 func TestNoStoredConversationAnywhereSaysSo(t *testing.T) {
 	var screen strings.Builder
 
-	_, err := Choose(t.TempDir(), work.At(t.TempDir()), money.Dollar(), nil, &screen)
+	_, err := Choose(t.TempDir(), work.At(t.TempDir()), money.Dollar(), nil, menu.NewAlternateScreen(&screen))
 	if err == nil {
 		t.Fatal("expected the empty store to be reported")
 	}

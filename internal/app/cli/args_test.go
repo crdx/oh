@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -552,22 +553,17 @@ func TestTheYoloFlagTakesOnlyTheCapsItLeavesOpen(t *testing.T) {
 }
 
 func TestOnlyANewSessionInheritsAWaivedSandbox(t *testing.T) {
-	newSession := cycle.Transition{Kind: cycle.NewSession}
-	if got := InheritedOptions([]string{"--yolo", "hello"}, newSession); !slices.Equal(got, []string{"--yolo"}) {
-		t.Errorf("got %v, want --yolo handed on to a new session", got)
+	if !bind(t, "--yolo").ForTransition(cycle.Transition{Kind: cycle.NewSession}).Yolo {
+		t.Error("the next session lost the inherited sandbox waiver")
 	}
-
-	if got := InheritedOptions([]string{"--yolo"}, cycle.Transition{Kind: cycle.ResumeSession}); got != nil {
-		t.Errorf("got %v, want a resumed session to take its confinement from its own journal", got)
+	if !bind(t).ForTransition(cycle.Transition{Kind: cycle.NewSession, IsYolo: true}).Yolo {
+		t.Error("the next session lost its own sandbox waiver")
 	}
-
-	asked := cycle.Transition{Kind: cycle.NewSession, Arguments: []string{"--yolo"}}
-	if got := InheritedOptions([]string{"--yolo"}, asked); got != nil {
-		t.Errorf("got %v, want a session that asks for --yolo itself not handed it twice", got)
+	if bind(t).ForTransition(cycle.Transition{Kind: cycle.NewSession}).Yolo {
+		t.Error("a sandboxed session gained a sandbox waiver")
 	}
-
-	if got := InheritedOptions([]string{"hello"}, newSession); got != nil {
-		t.Errorf("got %v, want nothing handed on by a sandboxed session", got)
+	if bind(t, "--yolo").ForPickedSession("chosen-session").Yolo {
+		t.Error("a resumed session should take its confinement from its own journal")
 	}
 }
 
@@ -634,21 +630,16 @@ func TestAShortFlagGroupWithAValueIsLeftWhole(t *testing.T) {
 }
 
 func TestForceIsInheritedAcrossSessionTransitions(t *testing.T) {
-	for _, kind := range []cycle.TransitionKind{cycle.NewSession, cycle.ResumeSession, cycle.Restart} {
-		for _, arguments := range [][]string{{"-f"}, {"--force"}, {"-fr"}, {"-pf", "hello"}} {
-			got := InheritedOptions(arguments, cycle.Transition{Kind: kind})
-			if !slices.Equal(got, []string{"--force"}) {
-				t.Errorf("%v, %v: inherited %q", arguments, kind, got)
-			}
+	transition := cycle.Transition{Kind: cycle.NewSession}
+	for _, arguments := range [][]string{{"-f"}, {"--force"}, {"-fr"}, {"-pf", "hello"}} {
+		if !bind(t, arguments...).ForTransition(transition).IsForced {
+			t.Errorf("force was not inherited from %q", arguments)
 		}
 	}
-	for _, arguments := range [][]string{{"--", "--force"}, {"--tool", "--force"}, {"--from", "-f"}, {"-c", "-f"}} {
-		if got := InheritedOptions(arguments, cycle.Transition{Kind: cycle.NewSession}); got != nil {
-			t.Errorf("inherited prompt/value %v as %q", arguments, got)
+	for _, arguments := range [][]string{{"--", "--force"}, {"--tool=--force"}, {"--from=-f"}, {"--caps=-f"}} {
+		if bind(t, arguments...).ForTransition(transition).IsForced {
+			t.Errorf("force was inherited from a prompt or value in %q", arguments)
 		}
-	}
-	if got := InheritedOptions([]string{"-f"}, cycle.Transition{Kind: cycle.ResumeSession, Arguments: []string{"--force"}}); got != nil {
-		t.Errorf("duplicated force: %q", got)
 	}
 }
 
@@ -661,20 +652,44 @@ func TestSettingsAreBoundInOrder(t *testing.T) {
 }
 
 func TestSettingsAreInheritedAcrossSessionTransitions(t *testing.T) {
+	transition := cycle.Transition{Kind: cycle.NewSession}
 	arguments := []string{"-r", "-s", "grants.read=[]", "--set", "ui.currency=GBP", "--set=input.nudge=go", "-sui.grouping=[]", "hello"}
-	want := []string{"--set=grants.read=[]", "--set=ui.currency=GBP", "--set=input.nudge=go", "--set=ui.grouping=[]"}
-	for _, kind := range []cycle.TransitionKind{cycle.NewSession, cycle.ResumeSession, cycle.Restart} {
-		if got := InheritedOptions(arguments, cycle.Transition{Kind: kind}); !slices.Equal(got, want) {
-			t.Errorf("%v: inherited %q, want %q", kind, got, want)
+	want := []string{"grants.read=[]", "ui.currency=GBP", "input.nudge=go", "ui.grouping=[]"}
+	if next := bind(t, arguments...).ForTransition(transition); !slices.Equal(next.Settings, want) {
+		t.Errorf("inherited settings %q, want %q", next.Settings, want)
+	}
+	for _, arguments := range [][]string{{"--", "-s", "ui.currency=GBP"}, {"--caps=-s"}, {"-m", "x", "--tool=-s"}} {
+		if next := bind(t, arguments...).ForTransition(transition); len(next.Settings) != 0 {
+			t.Errorf("inherited prompt or value %q as %q", arguments, next.Settings)
 		}
 	}
+}
 
-	for _, arguments := range [][]string{{"--", "-s", "ui.currency=GBP"}, {"-c", "-s"}, {"-m", "x", "--tool", "-s"}} {
-		if got := InheritedOptions(arguments, cycle.Transition{Kind: cycle.NewSession}); got != nil {
-			t.Errorf("inherited prompt/value %v as %q", arguments, got)
-		}
+func TestANewSessionUsesTheTypedSelectionAndLeavesTheOldInputBehind(t *testing.T) {
+	current := bind(t, "--print", "-m", "another-model", "-c", "rx", "-t", "grep", "old prompt")
+	selection := model.Selection{Provider: "opencode-go", Model: "a-model", Effort: "high"}
+	next := current.ForTransition(cycle.Transition{
+		Kind: cycle.NewSession, Selection: selection, CapFlags: "r", Tools: []string{"read"}, SourceSessionName: "old-session",
+	})
+	options, err := next.Parse(nil, "", model.Defaults{})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if got := InheritedOptions(arguments, cycle.Transition{Kind: cycle.Quit}); got != nil {
-		t.Errorf("a quit inherited %q", got)
+	if options.Selection != selection || options.SourceSession != "old-session" || options.IsPrinting || options.Message != "" ||
+		options.Caps != caps.Read || !slices.Equal(options.Tools, []string{"read"}) || !next.HasRequestedModel() {
+		t.Fatalf("the new session used the wrong options: %+v", options)
+	}
+}
+
+func TestPickingASessionKeepsOnlyTheResumeArguments(t *testing.T) {
+	input := bind(t, "--yolo", "--from", "another-session", "-c", "l", "-fr", "-s", "ui.currency=GBP", "--", "a prompt")
+	input = input.ForPickedSession("picked-session")
+	want := inputFlags{Session: "picked-session", IsForced: true, Settings: []string{"ui.currency=GBP"}}
+	if !reflect.DeepEqual(input.inputFlags, want) {
+		t.Fatalf("the picker passed the wrong options to resume: %+v", input.inputFlags)
+	}
+	next := input.ForTransition(cycle.Transition{Kind: cycle.NewSession})
+	if next.Yolo || !next.IsForced || !slices.Equal(next.Settings, want.Settings) || next.Session != "" {
+		t.Errorf("a later new session inherited %+v", next.inputFlags)
 	}
 }

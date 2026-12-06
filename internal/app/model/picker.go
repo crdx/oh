@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/model/picker"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/tty"
@@ -91,15 +92,15 @@ func Choose(
 	currency money.Currency,
 	isLoggedIn func(providerName string) bool,
 	terminal *os.File,
-	screen io.Writer,
 	defaults Defaults,
+	alternateScreen *menu.AlternateScreen,
 ) (Selection, error) {
 	choices, err := selectableChoices(path, isLoggedIn)
 	if err != nil {
 		return Selection{}, err
 	}
 
-	chosenModel, err := picker.Choose(offered(choices, defaults), currency, terminal, screen)
+	chosenModel, err := picker.Choose(offered(choices, defaults), currency, terminal, alternateScreen)
 	if err != nil {
 		return Selection{}, err
 	}
@@ -114,18 +115,15 @@ func Choose(
 
 func ChooseWhenNoneSelected(
 	reason error,
-	path string,
-	currency money.Currency,
-	isLoggedIn func(providerName string) bool,
 	terminal *os.File,
 	screen io.Writer,
-	defaults Defaults,
+	choose func() (Selection, error),
 ) (Selection, error) {
 	if !errors.Is(reason, ErrNoSelection) || !tty.Is(terminal) || !tty.Is(screen) {
 		return Selection{}, reason
 	}
 
-	return Choose(path, currency, isLoggedIn, terminal, screen, defaults)
+	return choose()
 }
 
 func signedInto(choices []Choice, isLoggedIn func(providerName string) bool) []Choice {

@@ -13,16 +13,22 @@ import (
 	"crdx.org/oh/pkg/session"
 )
 
-var startedAt = time.Now()
-
-func Elapsed() time.Duration {
-	return time.Since(startedAt)
+type Timing struct {
+	startedAt time.Time
 }
 
-func Wait(run func()) {
+func NewTiming() *Timing {
+	return &Timing{startedAt: time.Now()}
+}
+
+func (self *Timing) Elapsed() time.Duration {
+	return time.Since(self.startedAt)
+}
+
+func (self *Timing) Wait(run func()) {
 	waitedFrom := time.Now()
 	run()
-	startedAt = startedAt.Add(time.Since(waitedFrom))
+	self.startedAt = self.startedAt.Add(time.Since(waitedFrom))
 }
 
 type LocalConfig struct {

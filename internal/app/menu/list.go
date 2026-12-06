@@ -19,14 +19,12 @@ import (
 	"crdx.org/oh/internal/app/spinner"
 	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/util/strutil"
 )
 
 const (
 	enterScreen = ansi.EnterAltScreen + hideCursor
-	leaveScreen = showCursor + ansi.LeaveAltScreen
 	homeCursor  = ansi.Home
 	eraseLine   = ansi.EraseLine
 	eraseBelow  = ansi.EraseBelow
@@ -104,40 +102,19 @@ type Preview struct {
 	RequiresRestoration bool
 }
 
-func Choose(rows List, terminal *os.File, screen io.Writer) (int, error) {
-	if rows.Len() == 0 {
-		return 0, ErrCancelled
-	}
-
-	restore, err := tty.Raw(terminal, screen)
-	if err != nil {
-		return 0, err
-	}
-
-	defer restore()
-
-	keys, stopReading := interaction.Keypresses(terminal)
-	defer stopReading()
-
-	return choose(rows, keys, measuring(terminal), screen, nil)
-}
-
 func choose(
 	rows List,
 	keys <-chan key.Key,
 	measure func() (int, int),
-	screen io.Writer,
 	startWork func(func()),
+	alternateScreen *AlternateScreen,
 ) (int, error) {
-	write(screen, enterScreen)
-	defer write(screen, leaveScreen)
-
 	self := newState(rows)
+	self.alternateScreen = alternateScreen
 	self.keys = keys
 	self.measure = measure
-	self.screen = screen
+	self.screen = alternateScreen.output
 	self.startWork = startWork
-
 	return self.run()
 }
 
@@ -165,7 +142,8 @@ type state struct {
 	measure func() (int, int)
 	screen  io.Writer
 
-	startWork func(func())
+	startWork       func(func())
+	alternateScreen *AlternateScreen
 
 	query         string
 	isFiltering   bool
@@ -684,11 +662,19 @@ func paint(rows List, room int, height int, cursor int, query string, keypress *
 }
 
 func (self *state) draw() {
+	frame := self.render()
+	if self.alternateScreen != nil {
+		self.alternateScreen.draw(frame)
+		return
+	}
+	write(self.screen, ansi.Frame(frame))
+}
+
+func (self *state) render() string {
 	room, height := self.size()
 
 	if self.preview.isOpen {
-		write(self.screen, self.drawPreview(room, height))
-		return
+		return self.drawPreview(room, height)
 	}
 
 	rows := max(height-2, 1)
@@ -721,7 +707,7 @@ func (self *state) draw() {
 
 	output.WriteString(eraseBelow)
 
-	write(self.screen, output.String())
+	return output.String()
 }
 
 func (self *state) scroll(rows int) {

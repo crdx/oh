@@ -279,7 +279,7 @@ func (self *App) openHistory(path string) *edit.History {
 	return history
 }
 
-func (self *App) begin(message string) cycle.Transition {
+func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 	self.initialiseAccess()
 
 	history := self.openHistory(location.GetHistoryPath())
@@ -287,12 +287,14 @@ func (self *App) begin(message string) cycle.Transition {
 	self.inputLine = inputLine
 
 	if self.runMode.isPrinting {
+		presentOpening()
 		self.print(history, message)
 		return self.transition
 	}
 
 	restoreTTY, err := tty.Raw(self.getKeyboard(), os.Stdout)
 	if err != nil {
+		presentOpening()
 		self.plainly(history, message)
 		return self.transition
 	}
@@ -307,6 +309,13 @@ func (self *App) begin(message string) cycle.Transition {
 	defer closeQuestions()
 
 	restoreTerminal := func() {
+		if self.isTransitionRequested() {
+			self.screen.ReportProgress(false)
+			restoreCursor()
+			restoreTitle()
+			self.takeBackTTY()
+			return
+		}
 		restoreTerminalState(
 			self.screen,
 			self.recorder.IsPersisted(),
@@ -325,6 +334,7 @@ func (self *App) begin(message string) cycle.Transition {
 	if len(self.pendingNotices.items) > 0 {
 		self.refreshPendingMessages()
 	}
+	presentOpening()
 
 	self.keypresses = interaction.NewKeyboard(self.getKeyboard())
 	defer func() { self.keypresses = nil }()

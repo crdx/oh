@@ -4,6 +4,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -13,6 +14,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/util/strutil"
@@ -98,7 +100,7 @@ func TestGoldenTheCompleteMenuLifecycleMatchesTheGolden(t *testing.T) {
 	close(keys)
 
 	var output strings.Builder
-	chosen, err := choose(
+	chosen, err := chooseTo(
 		paintedRows(),
 		keys,
 		func() (int, int) { return 46, 6 },
@@ -129,7 +131,7 @@ func TestGoldenAMenuOpeningPastRowsThatCannotBeChosenMatchesTheGolden(t *testing
 	close(keys)
 
 	var output strings.Builder
-	chosen, err := choose(rows, keys, func() (int, int) { return 46, 9 }, &output, inline)
+	chosen, err := chooseTo(rows, keys, func() (int, int) { return 46, 9 }, &output, inline)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -173,7 +175,7 @@ func TestGoldenTheCompleteRemovalLifecycleMatchesTheGolden(t *testing.T) {
 	close(keys)
 
 	var output strings.Builder
-	chosen, err := choose(rows, keys, func() (int, int) { return 46, 6 }, &output, inline)
+	chosen, err := chooseTo(rows, keys, func() (int, int) { return 46, 6 }, &output, inline)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -215,7 +217,7 @@ func TestGoldenTheCompleteSwitchingLifecycleMatchesTheGolden(t *testing.T) {
 	close(keys)
 
 	var output strings.Builder
-	chosen, err := choose(rows, keys, func() (int, int) { return 46, 6 }, &output, inline)
+	chosen, err := chooseTo(rows, keys, func() (int, int) { return 46, 6 }, &output, inline)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -279,7 +281,7 @@ func TestGoldenTheCompletePreviewLifecycleMatchesTheGolden(t *testing.T) {
 	close(keys)
 
 	var output strings.Builder
-	chosen, err := choose(rows, keys, func() (int, int) { return 46, 9 }, &output, inline)
+	chosen, err := chooseTo(rows, keys, func() (int, int) { return 46, 9 }, &output, inline)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -322,7 +324,7 @@ func TestGoldenRemovingFromAPreviewMatchesTheGolden(t *testing.T) {
 	close(keys)
 
 	var output strings.Builder
-	chosen, err := choose(rows, keys, func() (int, int) { return 46, 9 }, &output, inline)
+	chosen, err := chooseTo(rows, keys, func() (int, int) { return 46, 9 }, &output, inline)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -384,4 +386,70 @@ func TestGoldenResizeBatchDrawsThePickerBeforeAndAfterTheBurst(t *testing.T) {
 		drawn = fmt.Sprintf("=== initial at 46 columns ===\n%s\n=== first resize at 36 columns ===\n%s\n=== final resize at 20 columns ===\n%s", strutil.VisibleEscapes(initial), strutil.VisibleEscapes(first), strutil.VisibleEscapes(last))
 	})
 	compareWithGolden(t, "resized.ansi", drawn)
+}
+
+type presentationWrites []string
+
+func (self *presentationWrites) Write(message []byte) (int, error) {
+	*self = append(*self, string(message))
+	return len(message), nil
+}
+
+func TestThePickerSwitchesScreensOnlyWithACompleteFrame(t *testing.T) {
+	for _, shouldChoose := range []bool{false, true} {
+		keys := make(chan key.Key, 2)
+		keys <- key.Key{Code: key.Down}
+		if shouldChoose {
+			keys <- key.Key{Code: key.Enter}
+		} else {
+			keys <- key.Key{Code: key.Escape}
+		}
+		var writes presentationWrites
+		alternateScreen := NewAlternateScreen(&writes)
+		_, err := choose(paintedRows(), keys, func() (int, int) { return 46, 6 }, inline, alternateScreen)
+		wantWrites := 2
+		if !shouldChoose {
+			alternateScreen.Close()
+			if !errors.Is(err, ErrCancelled) {
+				t.Fatalf("cancelling returned %v", err)
+			}
+			wantWrites++
+		} else if err != nil {
+			t.Fatal(err)
+		}
+		if len(writes) != wantWrites {
+			t.Fatalf("got %d writes, want %d: %q", len(writes), wantWrites, writes)
+		}
+		if !strings.HasPrefix(writes[0], ansi.BeginFrame+ansi.EnterAltScreen) ||
+			!strings.Contains(writes[0], "chewy-sardine") || !strings.HasSuffix(writes[0], ansi.EndFrame) {
+			t.Fatalf("the alternate screen opened before the first frame: %q", writes[0])
+		}
+		if !strings.HasPrefix(writes[1], ansi.BeginFrame) || strings.Contains(writes[1], ansi.EnterAltScreen) {
+			t.Errorf("the picker did not repaint inside its own buffer: %q", writes[1])
+		}
+		if !shouldChoose && writes[2] != ansi.Frame(ansi.LeaveAltScreen+ansi.ShowCursor) {
+			t.Errorf("cancelling left the terminal in the picker: %q", writes[2])
+		}
+	}
+}
+
+func chooseTo(rows List, keys <-chan key.Key, measure func() (int, int), output io.Writer, startWork func(func())) (int, error) {
+	alternateScreen := NewAlternateScreen(output)
+	defer alternateScreen.Close()
+	return choose(rows, keys, measure, startWork, alternateScreen)
+}
+
+func TestReopeningAnAlternateScreenKeepsItsOutput(t *testing.T) {
+	var writes presentationWrites
+	alternateScreen := NewAlternateScreen(&writes)
+	alternateScreen.draw("first menu")
+	alternateScreen.Close()
+	alternateScreen.draw("second menu")
+	alternateScreen.Close()
+
+	leave := ansi.Frame(ansi.LeaveAltScreen + ansi.ShowCursor)
+	want := []string{ansi.Frame(enterScreen + "first menu"), leave, ansi.Frame(enterScreen + "second menu"), leave}
+	if !slices.Equal(writes, want) {
+		t.Fatalf("got terminal writes %q, want %q", writes, want)
+	}
 }

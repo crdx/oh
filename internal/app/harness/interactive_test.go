@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -14,6 +15,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/background"
 	"crdx.org/oh/internal/app/config"
@@ -99,12 +101,35 @@ func TestAConversationChosenFromThePickerResumesWhereItLeftOff(t *testing.T) {
 		t.Fatalf("got %d stored sessions, want one to choose", len(storedSessions))
 	}
 
+	rig.isAnsweringLate = true
 	session := rig.start("-r")
+	session.waitFor(background.Query)
+	session.typeText(rig.backgroundReply + deviceReply)
 	session.waitFor(pickedSessionName(storedSessions[0].Name))
 	session.typeText(pressEnter)
 	session.waitFor("First answer.")
+	answersInPreview := session.Count("First answer.")
+	previewEnd := session.Len()
 	session.typeText(pressEnter)
-	session.waitForAnother("First answer.")
+	if !session.WaitForCount(graphicsProbe, 1, interactiveDeadline) {
+		t.Fatal("the selected session did not start its terminal probe")
+	}
+	if session.Count(background.Query) != 1 {
+		t.Fatal("choosing a session restarted terminal detection")
+	}
+	preparing := session.String()[previewEnd:]
+	if strings.Contains(preparing, ansi.LeaveAltScreen) || strings.Contains(preparing, ansi.EraseScreen) {
+		t.Fatalf("the preview was removed before startup finished: %q", preparing)
+	}
+	session.typeText(graphicsAnswer)
+	session.waitForCount("First answer.", answersInPreview+1)
+	session.waitFor(ansi.ShowCursor + ansi.EndFrame)
+	_, replacement, isFrame := strings.Cut(session.String()[previewEnd:], ansi.BeginFrame)
+	frame, _, _ := strings.Cut(replacement, ansi.EndFrame)
+	if !isFrame || !strings.Contains(frame, ansi.LeaveAltScreen) || !strings.Contains(frame, ansi.EraseScreen) ||
+		!strings.Contains(frame, "First answer.") || !strings.HasSuffix(frame, ansi.ShowCursor) {
+		t.Fatalf("the preview was not replaced by a complete first frame: %q", replacement)
+	}
 	session.typeText("second question" + pressEnter)
 	session.waitFor("Resumed answer.")
 	session.quit()
@@ -204,6 +229,56 @@ func TestAModelChosenFromThePickerAnswersTheConversation(t *testing.T) {
 	}
 }
 
+func TestTheModelPickerStaysVisibleUntilTheSessionIsReady(t *testing.T) {
+	for name, arguments := range map[string][]string{
+		"explicit": {"--yolo", "-m"},
+		"fallback": {"--yolo"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rig := newInteractiveRig(t)
+			session := rig.start(arguments...)
+			session.waitFor(ansi.EnterAltScreen)
+			session.typeAndSettle("/opencode")
+			beforeChoice := session.Len()
+			session.typeText(pressEnter)
+			if !session.WaitForCount(graphicsProbe, 1, interactiveDeadline) {
+				t.Fatal("the chosen model did not start its terminal probe")
+			}
+			opening := session.String()[beforeChoice:]
+			beforeProbe, _, _ := strings.Cut(opening, graphicsProbe)
+			if strings.Contains(beforeProbe, ansi.LeaveAltScreen) {
+				t.Fatalf("the model picker disappeared before startup: %q", opening)
+			}
+			session.typeText(graphicsAnswer)
+			session.waitFor(readyBanner)
+			_, firstFrame, isFramed := strings.Cut(session.String()[beforeChoice:], ansi.BeginFrame)
+			frame, _, _ := strings.Cut(firstFrame, ansi.EndFrame)
+			if !isFramed || !strings.Contains(frame, ansi.LeaveAltScreen) || !strings.Contains(frame, readyBanner) ||
+				strings.Contains(frame, ansi.EraseScrollback) || !strings.HasSuffix(frame, ansi.ShowCursor) {
+				t.Fatalf("expected one opening frame that preserves the shell scrollback: %q", firstFrame)
+			}
+			session.quit()
+		})
+	}
+}
+
+func TestTheModelPickerRestoresTheShellBeforeAStartupError(t *testing.T) {
+	const diagnostic = "Tools not available: absent_tool"
+	rig := newInteractiveRig(t)
+	session := rig.start("--yolo", "-t", "absent_tool", "-m")
+	session.waitFor(ansi.EnterAltScreen)
+	session.typeAndSettle("/opencode")
+	beforeChoice := session.Len()
+	session.typeText(pressEnter)
+	session.waitFor(diagnostic)
+	opening := session.String()[beforeChoice:]
+	leftPicker := strings.Index(opening, ansi.LeaveAltScreen)
+	printedError := strings.Index(opening, diagnostic)
+	if leftPicker == -1 || leftPicker >= printedError || strings.Contains(opening, ansi.EraseScrollback) {
+		t.Fatalf("startup did not restore the shell before reporting the error: %q", opening)
+	}
+}
+
 func TestAModelPickerLeftWithoutAChoiceStartsNothing(t *testing.T) {
 	rig := newInteractiveRig(t)
 
@@ -211,6 +286,9 @@ func TestAModelPickerLeftWithoutAChoiceStartsNothing(t *testing.T) {
 	session.waitFor("fake")
 	session.typeText("\x03")
 	session.waitToExit()
+	if drawn := session.String(); strings.Count(drawn, ansi.LeaveAltScreen) != 1 || strings.Contains(drawn, graphicsProbe) {
+		t.Fatalf("cancelling did not restore the shell and stop startup: %q", drawn)
+	}
 
 	if got := len(rig.storedSessions()); got != 0 {
 		t.Errorf("got %d stored sessions, want none", got)
@@ -391,12 +469,6 @@ func (self *interactiveSession) waitFor(text string) {
 	self.t.Helper()
 
 	self.waitForCount(text, 1)
-}
-
-func (self *interactiveSession) waitForAnother(text string) {
-	self.t.Helper()
-
-	self.waitForCount(text, self.Count(text)+1)
 }
 
 func (self *interactiveSession) waitForCount(text string, count int) {
@@ -652,4 +724,80 @@ right = [{ segment = "local-time", format = "ordinary-right-with-detail-that-can
 	session.requireShown("ordinary-left-with-detail-that-can-yield")
 	session.requireHidden(tr.ApprovalLapse + " in")
 	session.quit()
+}
+
+func TestSwitchingSessionsKeepsTheOldViewUntilTheNextFrame(t *testing.T) {
+	for _, command := range []string{"/new", "/fork"} {
+		t.Run(command, func(t *testing.T) {
+			const firstAnswer = "The first session answered."
+			const nextAnswer = "The next session answered."
+			rig := newInteractiveRig(t, firstAnswer, nextAnswer)
+			rig.isAnsweringLate = true
+			session := rig.start("--yolo", "-m", "opencode-go/fake", "first question")
+			session.waitFor(background.Query)
+			session.typeText(rig.backgroundReply + deviceReply)
+			if !session.WaitForCount(graphicsProbe, 1, interactiveDeadline) {
+				t.Fatal("the first session did not start its terminal probe")
+			}
+			session.typeText(graphicsAnswer)
+			session.waitFor(firstAnswer)
+			stored := rig.storedSessions()
+			if len(stored) != 1 {
+				t.Fatalf("expected only the original session, got %d", len(stored))
+			}
+			original := stored[0].Name
+
+			beforeTransition := session.Len()
+			session.typeText(command + " -m opencode-go/fake -t read" + pressEnter)
+			if !session.WaitForCount(graphicsProbe, 2, interactiveDeadline) {
+				t.Fatal("the replacement session did not start its terminal probe")
+			}
+			if session.Count(background.Query) != 1 {
+				t.Fatal("switching sessions restarted terminal detection")
+			}
+			if preparing := session.String()[beforeTransition:]; strings.Contains(preparing, ansi.EraseScreen) {
+				t.Fatalf("the old view was cleared before the new session was ready: %q", preparing)
+			}
+			session.typeText(graphicsAnswer)
+			if !session.WaitForCount(readyBanner, 2, interactiveDeadline) {
+				t.Fatal("the new session did not draw its banner")
+			}
+			session.waitFor(ansi.EraseScreen)
+			beforeClear, fromClear, _ := strings.Cut(session.String()[beforeTransition:], ansi.EraseScreen)
+			opening, _, _ := strings.Cut(fromClear, ansi.EndFrame)
+			if strings.LastIndex(beforeClear, ansi.BeginFrame) <= strings.LastIndex(beforeClear, ansi.EndFrame) ||
+				!strings.Contains(opening, readyBanner) || !strings.HasSuffix(opening, ansi.ShowCursor) {
+				t.Fatalf("the old view was not replaced by a complete frame: %q", beforeClear+fromClear)
+			}
+			if command == "/new" {
+				session.typeText("a fresh question" + pressEnter)
+			}
+			session.waitFor(nextAnswer)
+			session.quit()
+
+			stored = rig.storedSessions()
+			if len(stored) != 2 {
+				t.Fatalf("expected two distinct sessions, got %d", len(stored))
+			}
+			next := stored[0]
+			if next.Name == original {
+				next = stored[1]
+			}
+			if next.Name == original || next.Meta.Model != "fake" || !slices.Contains(next.Meta.Tools, "read") || !next.Meta.Yolo {
+				t.Fatalf("the next session used the wrong options: %+v", next.Meta)
+			}
+			if command == "/fork" {
+				forkDirectory := filepath.Join(rig.stateDirectory, "org.crdx", "oh", "sessions", next.Name)
+				root, err := os.OpenRoot(forkDirectory)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer func() { _ = root.Close() }()
+				transcript, err := root.ReadFile(filepath.Join("drops", original+".chat.md"))
+				if err != nil || !strings.Contains(string(transcript), "first question") {
+					t.Fatalf("the fork did not copy its source transcript: %s, %v", transcript, err)
+				}
+			}
+		})
+	}
 }

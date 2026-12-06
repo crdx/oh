@@ -66,16 +66,6 @@ func TestTerminalDoesNotWriteItsTitleToRedirectedOutput(t *testing.T) {
 	}
 }
 
-func TestScrollbackIsNotResetOnRedirectedOutput(t *testing.T) {
-	output := &strings.Builder{}
-
-	ResetScrollback(output)
-
-	if output.Len() != 0 {
-		t.Errorf("expected no erase sequence, got %q", output.String())
-	}
-}
-
 func TestTheSessionTitleStandsInTheWindowTitle(t *testing.T) {
 	output := &strings.Builder{}
 	managedTerminal := Terminal{title: interactiveTitle(output), workspaceName: "project"}

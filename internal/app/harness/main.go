@@ -11,7 +11,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
-	"syscall"
+	"sync"
 	"time"
 
 	"golang.org/x/term"
@@ -361,37 +361,25 @@ func Main() {
 		}
 	}
 	inputArgs := cli.Bind()
-	startupConfig := readConfig(inputArgs.Settings)
-
-	transition := cycle.Transition{}
-	chosenSession, err := run(&transition, inputArgs, startupConfig)
-	if err != nil {
-		if interruption, isSignal := errors.AsType[terminationSignalError](err); isSignal {
-			tty.Reraise(interruption.signal)
+	shouldReplaceConversation := false
+	for {
+		transition := cycle.Transition{}
+		err := run(&transition, inputArgs, shouldReplaceConversation)
+		if err != nil {
+			if interruption, isSignal := errors.AsType[terminationSignalError](err); isSignal {
+				tty.Reraise(interruption.signal)
+				return
+			}
+			fmt.Fprintln(os.Stderr, style.Error(err))
+			os.Exit(1)
+		}
+		if transition.Kind == cycle.Quit {
 			return
 		}
-		fmt.Fprintln(os.Stderr, style.Error(err))
-		os.Exit(1)
+		nextInput := inputArgs.ForTransition(transition)
+		inputArgs = &nextInput
+		shouldReplaceConversation = true
 	}
-
-	if chosenSession != "" {
-		transition = cycle.Transition{Kind: cycle.ResumeSession, Arguments: []string{"-r", chosenSession}}
-	}
-	if transition.Kind == cycle.Quit {
-		return
-	}
-
-	terminal.ResetScrollback(os.Stdout)
-
-	self, err := os.Executable()
-	if err == nil {
-		arguments := append([]string{self}, cli.InheritedOptions(os.Args[1:], transition)...)
-		arguments = append(arguments, transition.Arguments...)
-		err = syscall.Exec(self, arguments, os.Environ()) //nolint:gosec // re-executing the binary itself
-	}
-
-	fmt.Fprintln(os.Stderr, style.Error(fmt.Errorf("could not open the session: %w", err)))
-	os.Exit(1)
 }
 
 func isHelpOrVersion(arguments []string) bool {
@@ -519,12 +507,10 @@ type sessionModelRequest struct {
 	settings             config.Config
 	modelChoices         []model.Choice
 	seenModelsPath       string
-	modelCachePath       string
-	currency             money.Currency
-	isProviderAvailable  func(providerName string) bool
 	keyboard             *os.File
 	isSimulated          bool
 	isEndpointOverridden bool
+	pickModel            func() (model.Selection, error)
 }
 
 func chooseSessionModel(request sessionModelRequest) (model.Selection, model.Choice, error) {
@@ -557,17 +543,7 @@ func chooseSessionModel(request sessionModelRequest) (model.Selection, model.Cho
 		},
 	)
 	if err != nil {
-		startup.Wait(func() {
-			selection, err = model.ChooseWhenNoneSelected(
-				err,
-				request.modelCachePath,
-				request.currency,
-				request.isProviderAvailable,
-				request.keyboard,
-				os.Stdout,
-				settings.Defaults.ForSelections(),
-			)
-		})
+		selection, err = model.ChooseWhenNoneSelected(err, request.keyboard, os.Stdout, request.pickModel)
 	}
 	if err != nil {
 		return model.Selection{}, model.Choice{}, err
@@ -797,23 +773,37 @@ func applySimulationOptions(options *cli.Options) {
 func run(
 	requestedTransition *cycle.Transition,
 	inputArgs *cli.Input,
-	initial initialConfig,
-) (string, error) {
+	shouldReplaceConversation bool,
+) error {
+	timing := startup.NewTiming()
+	initial := readConfig(inputArgs.Settings)
 	ctx := context.Background()
 
 	isPromptPiped := !tty.Is(os.Stdin)
 
 	if err := inputArgs.Check(isPromptPiped); err != nil {
-		return "", err
+		return err
 	}
 
 	keyboard, releaseKeyboard := tty.Keyboard(os.Stdin)
 	defer releaseKeyboard()
 
+	alternateScreen := menu.NewAlternateScreen(os.Stdout)
+	textSizingSupported := sync.OnceValue(func() bool { return textsizing.Detect(keyboard, os.Stdout) })
+
 	notices := io.Writer(os.Stdout)
+	var preparationNotices strings.Builder
 	if inputArgs.IsPrinting {
 		notices = os.Stderr
+	} else if shouldReplaceConversation {
+		notices = &preparationNotices
 	}
+	defer func() {
+		alternateScreen.Close()
+		if preparationNotices.Len() > 0 {
+			_, _ = io.WriteString(os.Stderr, preparationNotices.String())
+		}
+	}()
 
 	endpointURL := os.Getenv(backend.EndpointVariable)
 	modelCachePath := location.GetModelCachePath()
@@ -822,10 +812,10 @@ func run(
 
 	if inputArgs.Version {
 		fmt.Println(cli.Version())
-		return "", nil
+		return nil
 	}
 
-	if style.IsColourEnabled() {
+	if !shouldReplaceConversation && style.IsColourEnabled() {
 		if terminalBackground, isKnown := background.Detect(keyboard, os.Stdout); isKnown {
 			style.ReportBackground(terminalBackground)
 		}
@@ -834,24 +824,24 @@ func run(
 	if inputArgs.Login {
 		err := onboarding.Login(inputArgs.Provider, keyboard, os.Stdout)
 		if errors.Is(err, onboarding.ErrCancelled) {
-			return "", nil
+			return nil
 		}
-		return "", err
+		return err
 	}
 
 	if endpointURL == "" && !inputArgs.IsDemoing {
 		if err := backend.RefuseOutdatedLogins(); err != nil {
-			return "", err
+			return err
 		}
 	}
 
 	if inputArgs.Usage {
-		return "", usage.Show(ctx, os.Stdout, usage.Options{JSON: inputArgs.JSON})
+		return usage.Show(ctx, os.Stdout, usage.Options{JSON: inputArgs.JSON})
 	}
 
 	if inputArgs.List {
 		if initial.err != nil {
-			return "", initial.err
+			return initial.err
 		}
 		settings := initial.observable.Config
 		columns := 0
@@ -861,9 +851,9 @@ func run(
 		endpoints := backend.EndpointSettings{OverrideURL: endpointURL, OllamaHost: settings.Provider.Ollama.Host}
 		ignoredChoices, err := listedIgnoredChoices(inputArgs.IsShowingIgnored, modelCachePath, seenModelsPath)
 		if err != nil {
-			return "", err
+			return err
 		}
-		return "", model.List(
+		return model.List(
 			os.Stdout, modelCachePath, ignoredChoices,
 			money.Load(location.GetExchangeRateCachePath(), currencyCode(settings.Ui.Currency)),
 			func(providerName string) bool { return backend.IsAvailable(providerName, endpoints) },
@@ -873,37 +863,49 @@ func run(
 
 	workspace, err := work.Current()
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	workspaceDir := workspace.GetDir()
 
 	if inputArgs.IsSessionPicker {
-		return sessions.Choose(sessionsDir, workspace, availableCurrency(initial), keyboard, os.Stdout)
+		textSizingSupported()
+		var chosenSession string
+		timing.Wait(func() {
+			chosenSession, err = sessions.Choose(sessionsDir, workspace, availableCurrency(initial), keyboard, alternateScreen)
+		})
+		if err != nil || chosenSession == "" {
+			return err
+		}
+		*inputArgs = inputArgs.ForPickedSession(chosenSession)
+		notices = &preparationNotices
+		if initial.err != nil {
+			initial = readConfig(inputArgs.Settings)
+		}
 	}
 
 	configPath := location.GetConfigFile()
 	isSimulated := inputArgs.IsDemoing
 	if initial.err != nil {
-		return "", initial.err
+		return initial.err
 	}
 
 	if !isSimulated {
 		isChosen, err := onboarding.PrepareConfig(onboarding.Options{
-			Input:          keyboard,
-			Output:         os.Stdout,
-			EndpointURL:    endpointURL,
-			RequestedModel: inputArgs.Model,
-			ResumedSession: inputArgs.Session,
-			Settings:       initial.observable.Config,
-			IsPrinting:     inputArgs.IsPrinting,
+			Input:            keyboard,
+			Output:           os.Stdout,
+			EndpointURL:      endpointURL,
+			IsModelRequested: inputArgs.HasRequestedModel(),
+			ResumedSession:   inputArgs.Session,
+			Settings:         initial.observable.Config,
+			IsPrinting:       inputArgs.IsPrinting,
 		})
 		if err != nil {
 			if errors.Is(err, onboarding.ErrCancelled) {
-				return "", nil
+				return nil
 			}
 
-			return "", err
+			return err
 		}
 
 		isSimulated = isChosen
@@ -912,7 +914,7 @@ func run(
 	if isSimulated {
 		simulation, err := demo.Start()
 		if err != nil {
-			return "", err
+			return err
 		}
 		defer simulation.Close()
 
@@ -925,7 +927,7 @@ func run(
 
 	settings, configObserver, err := initial.observable.Observe()
 	if err != nil {
-		return "", err
+		return err
 	}
 	defer configObserver.Close()
 
@@ -947,7 +949,7 @@ func run(
 	}
 
 	if inputArgs.Update {
-		return "", model.Update(os.Stdout, endpointURL, modelCachePath, seenModelsPath, listProviderModels, inputArgs.IsShowingIgnored)
+		return model.Update(os.Stdout, endpointURL, modelCachePath, seenModelsPath, listProviderModels, inputArgs.IsShowingIgnored)
 	}
 
 	modelChoices, err := model.Ensure(
@@ -959,31 +961,44 @@ func run(
 		isProviderAvailable,
 	)
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	currency := ensureCurrency(ctx, notices, settings.Ui.Currency, isSimulated)
 
-	if inputArgs.IsModelPicker {
+	pickModel := func() (model.Selection, error) {
+		if inputArgs.IsPrinting {
+			defer alternateScreen.Close()
+		} else {
+			textSizingSupported()
+		}
 		var chosenModel model.Selection
 		var err error
-		startup.Wait(func() {
+		timing.Wait(func() {
 			chosenModel, err = model.Choose(
-				modelCachePath, currency, isProviderAvailable, keyboard, os.Stdout, settings.Defaults.ForSelections(),
+				modelCachePath, currency, isProviderAvailable, keyboard, settings.Defaults.ForSelections(), alternateScreen,
 			)
 		})
+		if err == nil && !inputArgs.IsPrinting {
+			notices = &preparationNotices
+		}
+		return chosenModel, err
+	}
+
+	if inputArgs.IsModelPicker {
+		chosenModel, err := pickModel()
 		if errors.Is(err, menu.ErrCancelled) {
-			return "", nil
+			return nil
 		}
 		if err != nil {
-			return "", err
+			return err
 		}
 		inputArgs.Model = chosenModel.String()
 	}
 
 	configuredToolGroups, err := settings.ToolGroups()
 	if err != nil {
-		return "", err
+		return err
 	}
 	args, err := inputArgs.Parse(
 		modelChoices,
@@ -992,10 +1007,10 @@ func run(
 		configuredToolGroups.CustomFlags(),
 	)
 	if err != nil {
-		return "", err
+		return err
 	}
 	if err := applyDefaultCaps(&args, settings); err != nil {
-		return "", err
+		return err
 	}
 
 	if isSimulated {
@@ -1003,12 +1018,12 @@ func run(
 	}
 
 	if err := sessions.RefreshListing(sessionsDir, notices, args.Session); err != nil {
-		return "", err
+		return err
 	}
 
 	forkSource, err := sessions.GetForkSource(sessionsDir, workspace, args.SourceSession, args.Message)
 	if err != nil {
-		return "", err
+		return err
 	}
 	if forkSource != nil {
 		args.Message = forkSource.GetInitialUserMessage(forkSource.DroppedChatName)
@@ -1020,22 +1035,22 @@ func run(
 
 	resumedSession, err := sessions.LoadForResume(sessionsDir, workspace, args.Session, args.IsForced)
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	args.Yolo, err = sessions.OpeningConfinement(args.Yolo, resumedSession)
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	args.Caps, err = sessions.OpeningCaps(args.Caps, args.WereCapsChosen, resumedSession, args.Yolo)
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	args.GroupFlags, err = sessions.OpeningToolGroups(args.GroupFlags, args.WereCapsChosen, resumedSession)
 	if err != nil {
-		return "", err
+		return err
 	}
 	frozenToolGroups := configuredToolGroups
 	if resumedSession != nil {
@@ -1059,15 +1074,15 @@ func run(
 
 	settings.Grants = sandboxPathsForMode(settings.Grants, args.Yolo)
 	if err := startup.CheckDenyWorkspace(ctx, workspaceDir, settings.Grants.Deny, args.Caps.Has(caps.Shell), args.IsForced); err != nil {
-		return "", err
+		return err
 	}
 
 	if err := workspace.Validate(); err != nil {
-		return "", err
+		return err
 	}
 
 	if err := workspace.Open(); err != nil {
-		return "", err
+		return err
 	}
 
 	defer func() { _ = workspace.Close() }()
@@ -1075,22 +1090,22 @@ func run(
 	isScene := os.Getenv(scene.Variable) != ""
 	if !args.Yolo && !isScene {
 		if err := shell.RequireSandbox(ctx); err != nil {
-			return "", err
+			return err
 		}
 	}
 
 	homeDir := location.GetShellHomeDir()
 	if homeDir == "" {
-		return "", errors.New("could not find a home for shell configuration")
+		return errors.New("could not find a home for shell configuration")
 	}
 
 	homeDir, err = filepath.Abs(homeDir)
 	if err != nil {
-		return "", fmt.Errorf("could not resolve the shell home path: %w", err)
+		return fmt.Errorf("could not resolve the shell home path: %w", err)
 	}
 
 	if err := os.MkdirAll(homeDir, 0o700); err != nil {
-		return "", fmt.Errorf("could not prepare the shell home: %w", err)
+		return fmt.Errorf("could not prepare the shell home: %w", err)
 	}
 
 	selection, choice, err := chooseSessionModel(sessionModelRequest{
@@ -1099,18 +1114,16 @@ func run(
 		settings:             settings,
 		modelChoices:         modelChoices,
 		seenModelsPath:       seenModelsPath,
-		modelCachePath:       modelCachePath,
-		currency:             currency,
-		isProviderAvailable:  isProviderAvailable,
 		keyboard:             keyboard,
 		isSimulated:          isSimulated,
 		isEndpointOverridden: endpointURL != "",
+		pickModel:            pickModel,
 	})
 	if errors.Is(err, menu.ErrCancelled) {
-		return "", nil
+		return nil
 	}
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	childChoices := slices.DeleteFunc(slices.Clone(modelChoices), func(candidate model.Choice) bool {
@@ -1126,7 +1139,7 @@ func run(
 
 	settings.Grants, err = shell.PreparePathsForMode(settings.Grants, os.Stderr, args.Yolo)
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	builtinSkillDir := location.GetStateDir(skill.DirectoryName)
@@ -1141,12 +1154,12 @@ func run(
 	)
 	availableSkills, err := discoverSkills(workspace.GetDir(), globalSkillDirs, settings.Skills.Exclude, os.Stderr)
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	client, err := backend.Connect(choice, selection, endpoints)
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	meta := store.Meta{
@@ -1162,7 +1175,7 @@ func run(
 
 	log, err := sessions.OpenWriter(sessionsDir, resumedSession, meta)
 	if err != nil {
-		return "", err
+		return err
 	}
 	client.UseSession(log.ID())
 
@@ -1191,7 +1204,7 @@ func run(
 
 	tmpDir, err := sessions.PrepareTemporaryDirectory(log.Name())
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	var state *agentState
@@ -1205,7 +1218,7 @@ func run(
 	}()
 	roots, err := shell.OpenRoots(homeDir, tmpDir)
 	if err != nil {
-		return "", err
+		return err
 	}
 	state, err = buildAgentState(agentOptions{
 		workspace:        workspace,
@@ -1221,14 +1234,14 @@ func run(
 		outputLimit:      toolOutputLimit,
 	})
 	if err != nil {
-		return "", err
+		return err
 	}
 	files, pathAccess, dropKeeper := state.files, state.access, state.drops
 
-	if isPromptPiped {
+	if isPromptPiped && !shouldReplaceConversation {
 		pipedPrompt, err := startup.ReadPipedPrompt(os.Stdin)
 		if err != nil {
-			return "", err
+			return err
 		}
 		args.Message = startup.JoinPipedPrompt(args.Message, pipedPrompt)
 	}
@@ -1236,7 +1249,7 @@ func run(
 	if len(args.AddedFiles) > 0 {
 		initialFilesMessage, err := startup.PrepareInitialFiles(args.AddedFiles, tmpDir)
 		if err != nil {
-			return "", err
+			return err
 		}
 		args.Message = startup.JoinPrompt(initialFilesMessage, args.Message)
 	}
@@ -1259,7 +1272,7 @@ func run(
 	}
 	restoredConditions, err := conditions.Restore(createdConditions, recordedEvents, currentConditions)
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	forwardsAddress := portgrant.AddressFor(log.Name())
@@ -1281,12 +1294,12 @@ func run(
 	}
 	restoredEnvironment, err := environment.Restore(createdEnvironment, recordedEvents, currentEnvironment)
 	if err != nil {
-		return "", err
+		return err
 	}
 	if resumedSession != nil {
 		restoredEnvironment, err = restoreLegacyWireLocation(restoredEnvironment, currentEnvironment, session.Dir(sessionsDir, log.Name()))
 		if err != nil {
-			return "", err
+			return err
 		}
 	}
 
@@ -1329,7 +1342,7 @@ func run(
 			Guidance:               guidance,
 		})
 		if err != nil {
-			return "", err
+			return err
 		}
 	}
 	systemPrompt = prompt.WithDropsDirectory(systemPrompt, dropKeeper.GetDirectory())
@@ -1363,7 +1376,7 @@ func run(
 	if args.IsPrinting {
 		screen.AppendOnly()
 	} else {
-		screen.SetTextSizingSupported(textsizing.Detect(keyboard, os.Stdout))
+		screen.SetTextSizingSupported(textSizingSupported())
 	}
 
 	var app *App
@@ -1392,7 +1405,7 @@ func run(
 		},
 	}, childChoices, args.IsPrinting)
 	if err != nil {
-		return "", err
+		return err
 	}
 	childManager := preparedChildren.manager
 	if childManager != nil {
@@ -1406,7 +1419,7 @@ func run(
 	questionBroker := question.NewBroker()
 	permissionSet, err := settings.BuildPermissions()
 	if err != nil {
-		return "", err
+		return err
 	}
 	permissions := permission.New(permissionSet)
 	approveNetwork := func(ctx context.Context, command string, intent string) error {
@@ -1472,7 +1485,7 @@ func run(
 		},
 	})
 	if err != nil {
-		return "", err
+		return err
 	}
 	toolboxTools, err := state.tools(shellTool, agentFeatures{
 		beforeShell: toolsBeforeShell,
@@ -1480,7 +1493,7 @@ func run(
 		custom:      customTools,
 	})
 	if err != nil {
-		return "", err
+		return err
 	}
 	toolboxTools, err = backgroundTools(toolboxTools, backgroundOptions{
 		settings:         settings,
@@ -1494,7 +1507,7 @@ func run(
 		},
 	})
 	if err != nil {
-		return "", err
+		return err
 	}
 	var withheldTools []string
 	if args.IsPrinting {
@@ -1512,7 +1525,7 @@ func run(
 		preparedToolbox, err = prepareLegacyTools(resumedSession, toolboxTools, args.Tools, notices)
 	}
 	if err != nil {
-		return "", err
+		return err
 	}
 	if hasFrozenDefinitions {
 		mode.RestrictTools(preparedToolbox.compatibleNames)
@@ -1539,7 +1552,7 @@ func run(
 		meta.Conditions = &currentConditions
 		meta.Environment = &currentEnvironment
 		if err := log.SetMeta(meta); err != nil {
-			return "", err
+			return err
 		}
 	}
 
@@ -1557,12 +1570,12 @@ func run(
 	if forkSource != nil {
 		transcriptPath, err := forkSource.CopyChat(dropKeeper)
 		if err != nil {
-			return "", fmt.Errorf("copy the forked session chat: %w", err)
+			return fmt.Errorf("copy the forked session chat: %w", err)
 		}
 		args.Message = forkSource.GetMessageWithChatAt(args.Message, transcriptPath)
 	}
 
-	isYoloInherited := cli.IsYoloInherited(os.Args[1:])
+	isYoloInherited := inputArgs.Yolo
 	starter := sessionStarter{
 		toolboxTools:      toolboxTools,
 		getCustomCapFlags: func() string { return currentCustomCapFlags(getConfigSources(workspaceDir, inputArgs.Settings)) },
@@ -1678,15 +1691,17 @@ func run(
 		},
 	})
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	usageCachePath := location.GetUsageCachePath(selection.Provider, endpointURL != "")
-	providerClient := guardUsage(ctx, client.Client, choice, selection, usageCachePath)
+	usageContext, stopUsage := context.WithCancel(ctx)
+	defer stopUsage()
+	providerClient := guardUsage(usageContext, client.Client, choice, selection, usageCachePath)
 
 	draftStash, err := stash.Open(sessionInfo.Directory, log.EnsurePersisted)
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	app = &App{
@@ -1803,11 +1818,11 @@ func run(
 	})
 	liveConfig, err := settings.BuildLive(barRegistry)
 	if err != nil {
-		return "", err
+		return err
 	}
 	commandRegistry, err := slash.NewRegistry(systemCommands, liveConfig.SnippetCommandSet)
 	if err != nil {
-		return "", err
+		return err
 	}
 	app.commands = commandRegistry
 	app.permissions = permissions
@@ -1824,8 +1839,11 @@ func run(
 	screen.SetGrouping(liveConfig.Grouping)
 	app.display.bar = bar.NewConfiguration(barRegistry, liveConfig.SegmentLayout)
 
+	presentOpening := stageOpening(screen, alternateScreen.LeaveSequence(), shouldReplaceConversation && resumedSession == nil)
 	if resumedSession != nil {
 		app.restore(resumedSession)
+	} else if preparationNotices.Len() > 0 {
+		screen.Line(strings.TrimRight(preparationNotices.String(), "\r\n"))
 	}
 	if args.Yolo {
 		app.unconfine()
@@ -1840,7 +1858,7 @@ func run(
 			forwards.GetRoutes(),
 		)
 		if err != nil {
-			return "", err
+			return err
 		}
 		app.pendingNotices.add(correction)
 		app.notifyFailure(fmt.Sprintf(
@@ -1850,7 +1868,7 @@ func run(
 	for _, failure := range pathGrantRestoreResult.Failures {
 		correction, err := pathgrant.ChangeEvent(failure.Grant.Path, pathGrants.GetCurrent())
 		if err != nil {
-			return "", err
+			return err
 		}
 		app.queuePathGrantChange(correction)
 		app.notifyFailure(fmt.Sprintf(
@@ -1861,7 +1879,7 @@ func run(
 	}
 
 	projectSkills, globalSkills := skill.Counts(availableSkills)
-	startupElapsed := startup.Elapsed()
+	startupElapsed := timing.Elapsed()
 	configOverride, hasLocalConfig := settings.GetOverride()
 	var localConfig *startup.LocalConfig
 	if hasLocalConfig {
@@ -1885,7 +1903,14 @@ func run(
 		app.notify(startup.NewEvent(startupElapsed, startupInfo))
 	}
 
-	transition := app.begin(args.Message)
+	if notices == &preparationNotices {
+		notices = os.Stdout
+	}
+	transition := app.begin(args.Message, func() {
+		presentOpening()
+		alternateScreen.Release()
+		preparationNotices.Reset()
+	})
 	if err := app.endTasks(); err != nil {
 		_, _ = fmt.Fprintln(notices, style.Error(fmt.Errorf("the final task state could not be stored: %w", err)))
 	}
@@ -1897,10 +1922,10 @@ func run(
 		_, _ = fmt.Fprintf(notices, "\n%s\n", style.Subtle(sessions.ResumeCommand(os.Args[0], log.Name())))
 	}
 	if app.termination.receivedSignal != nil {
-		return "", terminationSignalError{signal: app.termination.receivedSignal}
+		return terminationSignalError{signal: app.termination.receivedSignal}
 	}
 
-	return "", nil
+	return nil
 }
 
 func restoreLegacyWireLocation(restoration environment.Restoration, current environment.Snapshot, sessionDirectory string) (environment.Restoration, error) {

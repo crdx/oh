@@ -25,8 +25,8 @@ import (
 	"crdx.org/oh/pkg/session"
 )
 
-func Choose(directory string, workspace *work.Space, currency money.Currency, terminal *os.File, screen io.Writer) (string, error) {
-	sessions, archivedSessions, err := loadPickerSessions(directory, screen)
+func Choose(directory string, workspace *work.Space, currency money.Currency, terminal *os.File, alternateScreen *menu.AlternateScreen) (string, error) {
+	sessions, archivedSessions, err := loadPickerSessions(directory, alternateScreen.Output())
 	if err != nil {
 		return "", err
 	}
@@ -69,7 +69,7 @@ func Choose(directory string, workspace *work.Space, currency money.Currency, te
 		},
 	}
 
-	chosenSession, err := picker.Choose(store, terminal, screen)
+	chosenSession, err := picker.Choose(store, terminal, alternateScreen)
 	if errors.Is(err, menu.ErrCancelled) {
 		return "", nil
 	}

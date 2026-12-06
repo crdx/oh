@@ -83,9 +83,9 @@ func Choose(
 	models []*Model,
 	currency money.Currency,
 	terminal *os.File,
-	screen io.Writer,
+	alternateScreen *menu.AlternateScreen,
 ) (*Model, error) {
-	chosenIndex, err := menu.Choose(&modelList{models: models, currency: currency}, terminal, screen)
+	chosenIndex, err := alternateScreen.Choose(&modelList{models: models, currency: currency}, terminal)
 	if err != nil {
 		return nil, err
 	}

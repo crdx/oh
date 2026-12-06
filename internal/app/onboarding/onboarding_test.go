@@ -595,7 +595,7 @@ func TestOnboardingIsOnlyRequiredWithoutAnotherModelSelection(t *testing.T) {
 		configuredModels []string
 	}{
 		"alternate endpoint": {options: Options{EndpointURL: "http://localhost"}},
-		"requested model":    {options: Options{RequestedModel: "codex/model"}},
+		"requested model":    {options: Options{IsModelRequested: true}},
 		"resumed session":    {options: Options{ResumedSession: "session"}},
 		"configured model":   {configuredModels: []string{"codex/model@high"}},
 	}

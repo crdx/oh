@@ -23,6 +23,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -6201,6 +6202,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"paste":                    {".ansi", ".screen"},
 		"picture-approval":         {".ansi", ".screen"},
 		"pictures":                 {".ansi", ".screen"},
+		"picker-handoff":           {".ansi"},
 		"picker-menu":              {".ansi", ".screen"},
 		"plain-input":              {".ansi", ".screen"},
 		"print-arguments":          {".txt"},
@@ -7719,7 +7721,6 @@ func TestOnlyASessionThatOutlivesTheRunSaysHowToResume(t *testing.T) {
 		{name: "a session that was never stored", kind: cycle.Quit},
 		{name: "a simulated session", isPersisted: true, isSimulated: true, kind: cycle.Quit},
 		{name: "a session that gave way to another", isPersisted: true, kind: cycle.NewSession},
-		{name: "a session that restarted", isPersisted: true, kind: cycle.Restart},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			got := isSessionLeftToResume(testCase.isPersisted, testCase.isSimulated, testCase.kind)
@@ -8291,10 +8292,10 @@ func reopenSessionOptions(t *testing.T) string {
 			t.Fatal(err)
 		}
 
-		arguments := append(cli.InheritedOptions(test.currentArguments, transition), transition.Arguments...)
-		os.Args = append([]string{"oh"}, arguments...)
-		parsed, err := cli.Bind().Parse(model.Choices(path), location.GetSeenModelsPath(), model.Defaults{}, "a")
-		fmt.Fprintf(&written, "%+v from %q\n  %s\n", test.options, test.currentArguments, strings.Join(append([]string{"oh"}, arguments...), " "))
+		os.Args = append([]string{"oh"}, test.currentArguments...)
+		nextInput := cli.Bind().ForTransition(transition)
+		parsed, err := nextInput.Parse(model.Choices(path), location.GetSeenModelsPath(), model.Defaults{}, "a")
+		fmt.Fprintf(&written, "%+v from %q\n", test.options, test.currentArguments)
 		if err != nil {
 			fmt.Fprintf(&written, "  error: %v\n", err)
 
@@ -8340,7 +8341,7 @@ func resolveSessionOptions() string {
 				continue
 			}
 
-			fmt.Fprintf(&written, "%-70s %s %s\n", description, transitionKindName(transition.Kind), strings.Join(transition.Arguments, " "))
+			fmt.Fprintf(&written, "%-70s %s\n", description, describeSessionTransition(transition))
 		}
 	}
 
@@ -8448,7 +8449,7 @@ func resolveForkedSessionGlobs(t *testing.T) string {
 			continue
 		}
 
-		fmt.Fprintf(&written, "%-28q %s %s\n", glob, transitionKindName(transition.Kind), strings.Join(transition.Arguments, " "))
+		fmt.Fprintf(&written, "%-28q %s\n", glob, describeSessionTransition(transition))
 	}
 
 	return written.String()
@@ -8492,25 +8493,19 @@ func resolveNewSessionGlobs(t *testing.T) string {
 			continue
 		}
 
-		fmt.Fprintf(&written, "%-28q %s %s\n", glob, transitionKindName(transition.Kind), strings.Join(transition.Arguments, " "))
+		fmt.Fprintf(&written, "%-28q %s\n", glob, describeSessionTransition(transition))
 	}
 
 	return written.String()
 }
 
-func transitionKindName(kind cycle.TransitionKind) string {
-	switch kind {
-	case cycle.Quit:
-		return "quit"
-	case cycle.NewSession:
-		return "new"
-	case cycle.ResumeSession:
-		return "resume"
-	case cycle.Restart:
-		return "restart"
+func describeSessionTransition(transition cycle.Transition) string {
+	selection := "—"
+	if transition.Selection.Model != "" {
+		selection = transition.Selection.String()
 	}
-
-	return "unknown"
+	return fmt.Sprintf("model=%s caps=%q tools=%v yolo=%v from=%q",
+		selection, transition.CapFlags, transition.Tools, transition.IsYolo, transition.SourceSessionName)
 }
 
 func resolveAutomaticEfforts() string {
@@ -15992,7 +15987,7 @@ func TestSessionsComeFromJournalParsing(t *testing.T) {
 }
 
 func TestChoosingWithoutStoredSessionsFails(t *testing.T) {
-	if _, err := sessions.Choose(t.TempDir(), work.At(t.TempDir()), money.Dollar(), nil, nil); err == nil {
+	if _, err := sessions.Choose(t.TempDir(), work.At(t.TempDir()), money.Dollar(), nil, menu.NewAlternateScreen(io.Discard)); err == nil {
 		t.Error("expected an empty session list to fail")
 	}
 }
@@ -16042,7 +16037,7 @@ func TestChoosingASessionFromANewerOhAdvisesAnUpgrade(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, err := sessions.Choose(directory, work.At(t.TempDir()), money.Dollar(), nil, nil)
+	_, err := sessions.Choose(directory, work.At(t.TempDir()), money.Dollar(), nil, menu.NewAlternateScreen(io.Discard))
 	if err == nil {
 		t.Fatal("expected the newer session to be refused")
 	}
@@ -16058,7 +16053,7 @@ func TestChoosingAnOutdatedSessionAdvisesMigration(t *testing.T) {
 	directory := t.TempDir()
 	writeStoredJournal(t, directory, "able-dolphin", "2026-08-01T00:00:00Z")
 
-	_, err := sessions.Choose(directory, work.At(t.TempDir()), money.Dollar(), nil, nil)
+	_, err := sessions.Choose(directory, work.At(t.TempDir()), money.Dollar(), nil, menu.NewAlternateScreen(io.Discard))
 	if err == nil {
 		t.Fatal("expected the outdated session to be refused")
 	}
@@ -17879,14 +17874,14 @@ func TestChoosingACommandGoesOnToItsArguments(t *testing.T) {
 
 func TestARequestedTransitionStopsTheApp(t *testing.T) {
 	self := slashCommandFixture(t, caps.Read)
-	transition := cycle.Transition{Kind: cycle.NewSession, Arguments: []string{"-m", "codex/gpt@high"}}
+	transition := cycle.Transition{Kind: cycle.NewSession, Selection: model.Selection{Provider: "codex", Model: "gpt", Effort: "high"}}
 	if err := self.requestTransition(transition); err != nil {
 		t.Fatal(err)
 	}
 	if self.apply(edit.NewInput(nil), nil, key.Key{}) {
 		t.Error("expected the app to stop")
 	}
-	if !slices.Equal(self.transition.Arguments, transition.Arguments) {
+	if !reflect.DeepEqual(self.transition, transition) {
 		t.Errorf("got transition %+v", self.transition)
 	}
 }
@@ -22625,7 +22620,7 @@ func TestGoldenTheAppWritesAndResumesASessionOnItsOwn(t *testing.T) {
 		mode:     caps.NewMode(caps.All()),
 	}
 
-	self.begin("say something")
+	self.begin("say something", func() {})
 
 	sessionName := log.Name()
 	if err := log.Close(); err != nil {
@@ -22669,7 +22664,7 @@ func TestAPrintedAppAnswersThroughItsOwnStartingPath(t *testing.T) {
 		runMode:  runMode{isPrinting: true},
 	}
 
-	self.begin("say something")
+	self.begin("say something", func() {})
 
 	requireNothingWasDrawnOver(t, screenOutput.String())
 
@@ -22709,7 +22704,7 @@ func resumeAppPlainTurn(t *testing.T, directory string, sessionName string) {
 	}
 	self.restore(storedSession)
 
-	self.begin("carry on")
+	self.begin("carry on", func() {})
 
 	if err := log.Close(); err != nil {
 		t.Fatal(err)

@@ -3,30 +3,19 @@ package terminal
 import (
 	"io"
 
-	"crdx.org/oh/internal/app/ansi"
-
 	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/work"
 )
 
 const writableMarker = "✱"
 
-const eraseDisplay = ansi.EraseScreen + ansi.EraseScrollback
-
-func ResetScrollback(writer io.Writer) {
-	if tty.Is(writer) {
-		_, _ = io.WriteString(writer, eraseDisplay)
-	}
-}
-
-type terminalTitler interface {
+type titler interface {
 	Begin(text string) func()
 	Set(text string)
 }
 
 type Terminal struct {
-	title         terminalTitler
+	title         titler
 	focus         *focus
 	writer        io.Writer
 	workspaceDir  string

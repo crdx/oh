@@ -21,7 +21,6 @@ const (
 	stdinMarker      = "-"
 	optionTerminator = "--"
 	defaultCapFlags  = "rx"
-	yoloOption       = "--yolo"
 	settingOption    = "--set"
 )
 
@@ -85,6 +84,8 @@ type inputFlags struct {
 
 type Input struct {
 	inputFlags
+
+	selection model.Selection
 }
 
 type Options struct {
@@ -232,6 +233,7 @@ func (self Input) Parse(
 		Session:       self.Session,
 		IsForced:      self.IsForced,
 		SourceSession: self.SourceSession,
+		Selection:     self.selection,
 		Tools:         self.Tools,
 		Yolo:          self.Yolo,
 		IsPrinting:    self.IsPrinting,
@@ -331,34 +333,34 @@ func (self Input) Check(isPromptPiped bool) error {
 	return nil
 }
 
+func (self Input) ForPickedSession(name string) Input {
+	return Input{inputFlags: inputFlags{Session: name, Settings: self.Settings, IsForced: self.IsForced}}
+}
+
+func (self Input) ForTransition(transition cycle.Transition) Input {
+	return Input{
+		inputFlags: inputFlags{
+			SourceSession: transition.SourceSessionName,
+			Caps:          transition.CapFlags,
+			Tools:         transition.Tools,
+			Settings:      self.Settings,
+			IsForced:      self.IsForced,
+			Yolo:          self.Yolo || transition.IsYolo,
+		},
+		selection: transition.Selection,
+	}
+}
+
+func (self Input) HasRequestedModel() bool {
+	return self.Model != "" || self.selection.Model != ""
+}
+
 func (self Input) isResuming() bool {
 	return self.IsSessionPicker || self.Session != ""
 }
 
 func (self Input) isChoosingModel() bool {
-	return self.IsModelPicker || self.Model != ""
-}
-
-func InheritedOptions(arguments []string, transition cycle.Transition) []string {
-	var inheritedOptions []string
-	if transition.Kind == cycle.Quit {
-		return nil
-	}
-	if transition.Kind == cycle.NewSession && !slices.Contains(transition.Arguments, yoloOption) && IsYoloInherited(arguments) {
-		inheritedOptions = append(inheritedOptions, yoloOption)
-	}
-	if isForceInherited(arguments) && !isForceInherited(transition.Arguments) {
-		inheritedOptions = append(inheritedOptions, "--force")
-	}
-	for _, setting := range inheritedSettings(arguments) {
-		inheritedOptions = append(inheritedOptions, settingOption+"="+setting)
-	}
-	return inheritedOptions
-}
-
-func inheritedSettings(arguments []string) []string {
-	settings, _ := takeSettings(splitShortFlagGroups(append([]string{"oh"}, arguments...))[1:])
-	return settings
+	return self.IsModelPicker || self.HasRequestedModel()
 }
 
 func takeSettings(arguments []string) ([]string, []string) {
@@ -420,29 +422,10 @@ func settingAt(arguments []string) (string, int) {
 	return "", 0
 }
 
-func isForceInherited(arguments []string) bool {
-	arguments = splitShortFlagGroups(append([]string{"oh"}, arguments...))[1:]
-	for index := 0; index < len(arguments); index++ {
-		switch arguments[index] {
-		case optionTerminator:
-			return false
-		case "-f", "--force":
-			return true
-		case "-c", "--caps", "-t", "--tool", "-s", "--set", "--from":
-			index++
-		}
-	}
-	return false
-}
-
 var (
 	valuedOptions         = []string{"-c", "--caps", "-t", "--tool", "--from"}
 	optionalValuedOptions = []string{"-m", "--model", "-r", "--resume"}
 )
-
-func IsYoloInherited(arguments []string) bool {
-	return slices.Contains(arguments, yoloOption)
-}
 
 func OptionDescription(name string) string {
 	for line := range strings.SplitSeq(usage, "\n") {

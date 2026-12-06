@@ -1,13 +1,9 @@
 package cycle
 
-import "crdx.org/oh/internal/app/model"
+import (
+	"slices"
 
-const (
-	sourceSessionOption = "--from"
-	modelOption         = "-m"
-	capsOption          = "-c"
-	toolOption          = "-t"
-	yoloOption          = "--yolo"
+	"crdx.org/oh/internal/app/model"
 )
 
 type SessionOptions struct {
@@ -32,28 +28,23 @@ func ForkedSessionTransition(
 		return Transition{}, err
 	}
 
-	transition.Arguments = append(transition.Arguments, sourceSessionOption, sourceSessionName)
+	transition.SourceSessionName = sourceSessionName
 	return transition, nil
 }
 
 func selectedOptionsTransition(options SessionOptions, choices []model.Choice, defaults model.Defaults) (Transition, error) {
-	transition := Transition{Kind: NewSession}
+	transition := Transition{
+		Kind:     NewSession,
+		CapFlags: options.CapFlags,
+		Tools:    slices.Clone(options.Tools),
+		IsYolo:   options.IsYolo,
+	}
 	if options.ModelGlob != "" {
 		selection, err := model.ResolveQuery(options.ModelGlob, choices, defaults)
 		if err != nil {
 			return Transition{}, err
 		}
-		transition.Arguments = append(transition.Arguments, modelOption, selection.String())
+		transition.Selection = selection
 	}
-	if options.CapFlags != "" {
-		transition.Arguments = append(transition.Arguments, capsOption, options.CapFlags)
-	}
-	for _, name := range options.Tools {
-		transition.Arguments = append(transition.Arguments, toolOption, name)
-	}
-	if options.IsYolo {
-		transition.Arguments = append(transition.Arguments, yoloOption)
-	}
-
 	return transition, nil
 }

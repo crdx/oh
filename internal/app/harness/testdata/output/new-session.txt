@@ -102,75 +102,68 @@
 "unrecognised" of {none,minimal}       -> "none"
 
 === fork model globs ===
-""                           new --from able-dolphin
-"opus-5"                     new -m anthropic/claude-opus-5@max --from able-dolphin
-"opus-5@max"                 new -m anthropic/claude-opus-5@max --from able-dolphin
-"haiku"                      new -m anthropic/claude-haiku-5@high --from able-dolphin
-"gpt"                        new -m codex/gpt-5.6-sol@high+fast --from able-dolphin
-"gp56"                       new -m codex/gpt-5.6-sol@high+fast --from able-dolphin
-"codex/sol"                  new -m codex/gpt-5.6-sol@high+fast --from able-dolphin
-"gpt@high"                   new -m codex/gpt-5.6-sol@high --from able-dolphin
-"gpt@high+fast"              new -m codex/gpt-5.6-sol@high+fast --from able-dolphin
-"minimax"                    new -m opencode-go/minimax-m3 --from able-dolphin
+""                           model=— caps="" tools=[] yolo=false from="able-dolphin"
+"opus-5"                     model=anthropic/claude-opus-5@max caps="" tools=[] yolo=false from="able-dolphin"
+"opus-5@max"                 model=anthropic/claude-opus-5@max caps="" tools=[] yolo=false from="able-dolphin"
+"haiku"                      model=anthropic/claude-haiku-5@high caps="" tools=[] yolo=false from="able-dolphin"
+"gpt"                        model=codex/gpt-5.6-sol@high+fast caps="" tools=[] yolo=false from="able-dolphin"
+"gp56"                       model=codex/gpt-5.6-sol@high+fast caps="" tools=[] yolo=false from="able-dolphin"
+"codex/sol"                  model=codex/gpt-5.6-sol@high+fast caps="" tools=[] yolo=false from="able-dolphin"
+"gpt@high"                   model=codex/gpt-5.6-sol@high caps="" tools=[] yolo=false from="able-dolphin"
+"gpt@high+fast"              model=codex/gpt-5.6-sol@high+fast caps="" tools=[] yolo=false from="able-dolphin"
+"minimax"                    model=opencode-go/minimax-m3 caps="" tools=[] yolo=false from="able-dolphin"
 "minimax@high"               error: model minimax-m3 takes no effort level
 "nope"                       error: model "nope" does not match any known model
 
 === new session model globs ===
-""                           new 
+""                           model=— caps="" tools=[] yolo=false from=""
 "opus"                       error: model "opus" is ambiguous; matches: anthropic/claude-opus-4-5, anthropic/claude-opus-5
 "OPUS"                       error: model "OPUS" is ambiguous; matches: anthropic/claude-opus-4-5, anthropic/claude-opus-5
-"opus-5"                     new -m anthropic/claude-opus-5@max
-"anthropic/claude-opus-4-5"  new -m anthropic/claude-opus-4-5@high
-"sonnet"                     new -m anthropic/claude-sonnet-4-5@medium
-"gpt"                        new -m codex/gpt-5.6-sol@high
-"gp56"                       new -m codex/gpt-5.6-sol@high
-"codex/sol"                  new -m codex/gpt-5.6-sol@high
+"opus-5"                     model=anthropic/claude-opus-5@max caps="" tools=[] yolo=false from=""
+"anthropic/claude-opus-4-5"  model=anthropic/claude-opus-4-5@high caps="" tools=[] yolo=false from=""
+"sonnet"                     model=anthropic/claude-sonnet-4-5@medium caps="" tools=[] yolo=false from=""
+"gpt"                        model=codex/gpt-5.6-sol@high caps="" tools=[] yolo=false from=""
+"gp56"                       model=codex/gpt-5.6-sol@high caps="" tools=[] yolo=false from=""
+"codex/sol"                  model=codex/gpt-5.6-sol@high caps="" tools=[] yolo=false from=""
 "opus-5@high"                error: effort "high" does not match any of: medium, max
-"opus-4-5@high"              new -m anthropic/claude-opus-4-5@high
-"opus-4-5@hi"                new -m anthropic/claude-opus-4-5@high
-"haiku"                      new -m anthropic/claude-haiku-5@high
-"gpt@off"                    new -m codex/gpt-5.6-sol@none
-"gpt@high+fast"              new -m codex/gpt-5.6-sol@high+fast
+"opus-4-5@high"              model=anthropic/claude-opus-4-5@high caps="" tools=[] yolo=false from=""
+"opus-4-5@hi"                model=anthropic/claude-opus-4-5@high caps="" tools=[] yolo=false from=""
+"haiku"                      model=anthropic/claude-haiku-5@high caps="" tools=[] yolo=false from=""
+"gpt@off"                    model=codex/gpt-5.6-sol@none caps="" tools=[] yolo=false from=""
+"gpt@high+fast"              model=codex/gpt-5.6-sol@high+fast caps="" tools=[] yolo=false from=""
 "sonnet@high+fast"           error: anthropic does not support fast mode
 "sonnet@nope"                error: effort "nope" does not match any of: medium
 "opus-5@"                    error: model must be written as model or model@effort[+fast], got "opus-5@"
 "@high"                      error: model must be written as model or model@effort[+fast], got "@high"
-"minimax"                    new -m opencode-go/minimax-m3
+"minimax"                    model=opencode-go/minimax-m3 caps="" tools=[] yolo=false from=""
 "minimax@high"               error: model minimax-m3 takes no effort level
 "nope"                       error: model "nope" does not match any known model
 "nonsense"                   error: model "nonsense" does not match any known model
 
 === session options ===
-{ModelGlob: CapFlags:rxw Tools:[] IsYolo:false}                        new -c rxw
-{ModelGlob: CapFlags:rxw Tools:[] IsYolo:false}                        new -c rxw --from able-dolphin
-{ModelGlob: CapFlags: Tools:[read bash] IsYolo:false}                  new -t read -t bash
-{ModelGlob: CapFlags: Tools:[read bash] IsYolo:false}                  new -t read -t bash --from able-dolphin
-{ModelGlob: CapFlags: Tools:[] IsYolo:true}                            new --yolo
-{ModelGlob: CapFlags: Tools:[] IsYolo:true}                            new --yolo --from able-dolphin
-{ModelGlob:opus-5 CapFlags:l Tools:[grep] IsYolo:true}                 new -m anthropic/claude-opus-5@max -c l -t grep --yolo
-{ModelGlob:opus-5 CapFlags:l Tools:[grep] IsYolo:true}                 new -m anthropic/claude-opus-5@max -c l -t grep --yolo --from able-dolphin
+{ModelGlob: CapFlags:rxw Tools:[] IsYolo:false}                        model=— caps="rxw" tools=[] yolo=false from=""
+{ModelGlob: CapFlags:rxw Tools:[] IsYolo:false}                        model=— caps="rxw" tools=[] yolo=false from="able-dolphin"
+{ModelGlob: CapFlags: Tools:[read bash] IsYolo:false}                  model=— caps="" tools=[read bash] yolo=false from=""
+{ModelGlob: CapFlags: Tools:[read bash] IsYolo:false}                  model=— caps="" tools=[read bash] yolo=false from="able-dolphin"
+{ModelGlob: CapFlags: Tools:[] IsYolo:true}                            model=— caps="" tools=[] yolo=true from=""
+{ModelGlob: CapFlags: Tools:[] IsYolo:true}                            model=— caps="" tools=[] yolo=true from="able-dolphin"
+{ModelGlob:opus-5 CapFlags:l Tools:[grep] IsYolo:true}                 model=anthropic/claude-opus-5@max caps="l" tools=[grep] yolo=true from=""
+{ModelGlob:opus-5 CapFlags:l Tools:[grep] IsYolo:true}                 model=anthropic/claude-opus-5@max caps="l" tools=[grep] yolo=true from="able-dolphin"
 {ModelGlob:nope CapFlags: Tools:[] IsYolo:true}                        error: model "nope" does not match any known model
 {ModelGlob:nope CapFlags: Tools:[] IsYolo:true}                        error: model "nope" does not match any known model
 
 === session options reopened ===
 {ModelGlob: CapFlags: Tools:[] IsYolo:false} from []
-  oh
   model=— caps=rx groups= chosen=false tools=[] yolo=false from=""
 {ModelGlob:opus-5 CapFlags:rxwa Tools:[read bash] IsYolo:false} from []
-  oh -m anthropic/claude-opus-5@max -c rxwa -t read -t bash
   model=anthropic/claude-opus-5@max caps=rxw groups=a chosen=true tools=[read bash] yolo=false from=""
 {ModelGlob: CapFlags:la Tools:[] IsYolo:true} from []
-  oh -c la --yolo
   model=— caps=rl groups=a chosen=true tools=[] yolo=true from=""
 {ModelGlob: CapFlags: Tools:[] IsYolo:true} from ["--yolo"]
-  oh --yolo
   model=— caps=rx groups= chosen=false tools=[] yolo=true from=""
 {ModelGlob: CapFlags:l Tools:[] IsYolo:false} from ["--yolo" "-m" "sonnet"]
-  oh --yolo -c l
   model=— caps=rl groups= chosen=true tools=[] yolo=true from=""
 {ModelGlob:sonnet CapFlags: Tools:[] IsYolo:true} from []
-  oh -m anthropic/claude-sonnet-5@high --yolo --from able-dolphin
   model=anthropic/claude-sonnet-5@high caps=rx groups= chosen=false tools=[] yolo=true from="able-dolphin"
 {ModelGlob: CapFlags: Tools:[grep] IsYolo:false} from ["--yolo"]
-  oh --yolo -t grep --from able-dolphin
   model=— caps=rx groups= chosen=false tools=[grep] yolo=true from="able-dolphin"

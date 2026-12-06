@@ -118,13 +118,13 @@ var providers = []provider{
 var simulation = provider{name: simulatorName, identifier: simulationIdentifier, note: tr.SimulatorNote}
 
 type Options struct {
-	Input          *os.File
-	Output         io.Writer
-	EndpointURL    string
-	RequestedModel string
-	ResumedSession string
-	Settings       config.Config
-	IsPrinting     bool
+	Input            *os.File
+	Output           io.Writer
+	EndpointURL      string
+	IsModelRequested bool
+	ResumedSession   string
+	Settings         config.Config
+	IsPrinting       bool
 }
 
 func PrepareConfig(options Options) (bool, error) {
@@ -182,7 +182,7 @@ func PrepareConfig(options Options) (bool, error) {
 }
 
 func isRequired(options Options, configuredModels []string) bool {
-	return options.EndpointURL == "" && options.RequestedModel == "" && options.ResumedSession == "" &&
+	return options.EndpointURL == "" && !options.IsModelRequested && options.ResumedSession == "" &&
 		len(configuredModels) == 0
 }
 

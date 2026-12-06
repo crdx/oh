@@ -1,17 +1,21 @@
 package cycle
 
+import "crdx.org/oh/internal/app/model"
+
 type TransitionKind int
 
 const (
 	Quit TransitionKind = iota
 	NewSession
-	ResumeSession
-	Restart
 )
 
 type Transition struct {
-	Kind      TransitionKind
-	Arguments []string
+	Kind              TransitionKind
+	Selection         model.Selection
+	CapFlags          string
+	Tools             []string
+	IsYolo            bool
+	SourceSessionName string
 }
 
 type Session struct {

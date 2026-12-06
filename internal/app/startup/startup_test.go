@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"crdx.org/oh/internal/app/style"
@@ -194,11 +195,17 @@ func TestAHeadingThatDoesNotFitBesideTheEmojiGetsTheOrdinaryStartupSentence(t *t
 }
 
 func TestWaitingOnAPersonIsNotTimeTheHarnessTook(t *testing.T) {
-	before := Elapsed()
-
-	Wait(func() { time.Sleep(20 * time.Millisecond) })
-
-	if waited := Elapsed() - before; waited > 10*time.Millisecond {
-		t.Errorf("expected the wait to be taken off the clock, got %s of it", waited)
-	}
+	synctest.Test(t, func(t *testing.T) {
+		timing := NewTiming()
+		time.Sleep(time.Second)
+		timing.Wait(func() { time.Sleep(time.Minute) })
+		if elapsed := timing.Elapsed(); elapsed != time.Second {
+			t.Errorf("expected the wait to be taken off the clock, got %s", elapsed)
+		}
+		next := NewTiming()
+		time.Sleep(time.Millisecond)
+		if elapsed := next.Elapsed(); elapsed != time.Millisecond {
+			t.Errorf("the next startup inherited the previous clock: %s", elapsed)
+		}
+	})
 }

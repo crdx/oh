@@ -1,5 +1,5 @@
 === a wide terminal, with the columns kept to the left ===
-\e[H/\e[38;2;150;152;150m filter\e[0m                                                                               ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0m← →\e[38;2;150;152;150m effort\e[0m\e[38;2;150;152;150m · \e[0ms\e[38;2;150;152;150m sort: provider\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K\r
+\e[?2026h\e[H/\e[38;2;150;152;150m filter\e[0m                                                                               ↑↓\e[38;2;150;152;150m move\e[0m\e[38;2;150;152;150m · \e[0m← →\e[38;2;150;152;150m effort\e[0m\e[38;2;150;152;150m · \e[0ms\e[38;2;150;152;150m sort: provider\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K\r
 \e[4m\e[38;2;150;152;150m  Provider      Model                         Effort     Context        Cost      Input     Output  Identifier\e[0m\e[0m\e[K\r
 \e[38;2;192;128;80m› Anthropic     Sonnet 5                      medium        200K       \e[38;2;207;173;0m\e[38;2;192;128;80m$7.01\e[0m\e[38;2;192;128;80m      $3.00     $15.00  \e[38;2;150;152;150m\e[38;2;192;128;80mclaude-sonnet-5\e[0m\e[38;2;192;128;80m\e[0m\e[K\r
   Codex         Codex 5.3                     medium ⚡     272K       \e[38;2;129;162;190m$3.01\e[0m      $1.25     $10.00  \e[38;2;150;152;150mgpt-5.3-codex\e[0m\e[K\r
@@ -22,9 +22,9 @@
 \e[K\r
 \e[K\r
 \e[K\r
-\e[K\e[J
+\e[K\e[J\e[?2026l
 === a terminal the columns fill exactly ===
-\e[H/\e[38;2;150;152;150m filter\e[0m                                s\e[38;2;150;152;150m sort: provider\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K\r
+\e[?2026h\e[H/\e[38;2;150;152;150m filter\e[0m                                s\e[38;2;150;152;150m sort: provider\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K\r
 \e[4m\e[38;2;150;152;150m  Provider      Model                         Effort     Context  Identifier\e[0m\e[0m\e[K\r
   Anthropic     Sonnet 5                      medium        200K  \e[38;2;150;152;150mclaude-sonnet…\e[0m\e[K\r
 \e[38;2;192;128;80m› Codex         Codex 5.3                     medium ⚡     272K  \e[38;2;150;152;150m\e[38;2;192;128;80mgpt-5.3-codex\e[0m\e[38;2;192;128;80m\e[0m\e[K\r
@@ -47,13 +47,13 @@
 \e[K\r
 \e[K\r
 \e[K\r
-\e[K\e[J
+\e[K\e[J\e[?2026l
 === no room for every row, so the list is scrolled to the cursor ===
-\e[H/\e[38;2;150;152;150m filter\e[0m                                s\e[38;2;150;152;150m sort: provider\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K\r
+\e[?2026h\e[H/\e[38;2;150;152;150m filter\e[0m                                s\e[38;2;150;152;150m sort: provider\e[0m\e[38;2;150;152;150m · \e[0menter\e[38;2;150;152;150m choose\e[0m\e[38;2;150;152;150m · \e[0mq\e[38;2;150;152;150m quit\e[0m\e[K\r
 \e[4m\e[38;2;150;152;150m  Provider      Model                         Effort     Context  Identifier\e[0m\e[0m\e[K\r
-\e[38;2;192;128;80m› OpenCode Go   DeepSeek Flash Vision Exp 4   high            1M  \e[38;2;150;152;150m\e[38;2;192;128;80mdeepseek-v4-f…\e[0m\e[38;2;192;128;80m\e[0m\e[K\e[J
+\e[38;2;192;128;80m› OpenCode Go   DeepSeek Flash Vision Exp 4   high            1M  \e[38;2;150;152;150m\e[38;2;192;128;80mdeepseek-v4-f…\e[0m\e[38;2;192;128;80m\e[0m\e[K\e[J\e[?2026l
 === a narrow terminal, with the columns clipped ===
-\e[H/\e[38;2;150;152;150m filter\e[0m\e[K\r
+\e[?2026h\e[H/\e[38;2;150;152;150m filter\e[0m\e[K\r
 \e[4m\e[38;2;150;152;150m  Provider      Model                        …\e[0m\e[0m\e[K\r
 \e[38;2;192;128;80m› Anthropic     Sonnet 5                     …\e[0m\e[K\r
   Codex         Codex 5.3                    …\e[K\r
@@ -76,9 +76,9 @@
 \e[K\r
 \e[K\r
 \e[K\r
-\e[K\e[J
+\e[K\e[J\e[?2026l
 === a filter narrowing the list to one provider ===
-\e[H\e[38;2;150;152;150mFilter: \e[0mopencode\e[K\r
+\e[?2026h\e[H\e[38;2;150;152;150mFilter: \e[0mopencode\e[K\r
 \e[4m\e[38;2;150;152;150m  Provider      Model                         Effort     Context  Identifier\e[0m\e[0m\e[K\r
 \e[38;2;192;128;80m› OpenCode Go   DeepSeek Flash Vision Exp 4   high            1M  \e[38;2;150;152;150m\e[38;2;192;128;80mdeepseek-v4-f…\e[0m\e[38;2;192;128;80m\e[0m\e[K\r
   OpenCode Go   MiniMax M3                    —               1M  \e[38;2;150;152;150mminimax-m3\e[0m\e[K\r
@@ -101,9 +101,9 @@
 \e[K\r
 \e[K\r
 \e[K\r
-\e[K\e[J
+\e[K\e[J\e[?2026l
 === a filter no model answers to ===
-\e[H\e[38;2;150;152;150mFilter: \e[0mgemini\e[K\r
+\e[?2026h\e[H\e[38;2;150;152;150mFilter: \e[0mgemini\e[K\r
 \e[4m\e[38;2;150;152;150m  Provider      Model                         Effort     Context  Identifier\e[0m\e[0m\e[K\r
 \e[K\r
 \e[K\r
@@ -126,4 +126,4 @@
 \e[K\r
 \e[K\r
 \e[K\r
-\e[K\e[J
+\e[K\e[J\e[?2026l

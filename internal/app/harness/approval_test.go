@@ -421,3 +421,55 @@ func drawBackgroundApprovalNotice(t *testing.T, event agent.Event) string {
 		transcript, agent.FormatNotes(agent.SystemReminders, notes), agent.FormatNotes(codex.Notes, notes))
 	return output.String()
 }
+
+func TestSwitchingSessionsKeepsRememberedApprovalsAndModelHistorySeparate(t *testing.T) {
+	for _, command := range []string{"/new", "/fork"} {
+		t.Run(command, func(t *testing.T) {
+			const oldMessage = "This message belongs to the old session."
+			const firstDone = "The first session is complete."
+			const nextDone = "The next session is complete."
+			rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{
+				{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"London"}`}}},
+				{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"York"}`}}},
+				{Say: firstDone},
+				{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"Bath"}`}}},
+				{Say: nextDone},
+			}}))
+			writeRigConfig(t, rig, fmt.Sprintf(`[tool.weather]
+ description = "report the weather"
+ command = ["%s"]
+ permission = "ask"
+ group = "a"
+ parameters = [{ name = "city", kind = "string", description = "the city" }]
+`, declaredToolScript(t)))
+			session := rig.start("--yolo", "-c", "a", "-m", "opencode-go/fake", oldMessage)
+			prompt := fmt.Sprintf(tr.CustomToolQuestion, "weather")
+			session.waitFor(prompt)
+			session.typeAndSettle("\t\t")
+			session.requireShown("[" + tr.AllowForSessionOption + "]")
+			session.typeText(pressEnter)
+			session.waitFor(firstDone)
+			if got := session.Count(prompt); got != 1 {
+				t.Fatalf("the remembered answer was not reused in the same session: %d prompts", got)
+			}
+			previousRequests := len(endpoint.Requests())
+			session.typeText(command + " -m opencode-go/fake -c a -t weather" + pressEnter)
+			session.waitForCount(readyBanner, 2)
+			if command == "/new" {
+				session.typeText("Check the next city." + pressEnter)
+			}
+			session.waitForCount(prompt, 2)
+			session.typeText(pressEnter)
+			session.waitFor(nextDone)
+			session.quit()
+
+			for _, request := range endpoint.Requests()[previousRequests:] {
+				for _, item := range request.Input {
+					if strings.Contains(item.Content, oldMessage) {
+						t.Fatalf("the next provider conversation included an old message: %+v", item)
+					}
+				}
+			}
+		})
+	}
+}

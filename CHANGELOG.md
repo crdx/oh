@@ -2,6 +2,7 @@
 
 ## [Next]
 
+- Start new and forked sessions without re-execution
 - Remain with current view visible until replacement is ready
 - Update error message rendering (shorten most, clarify some)
 - Always accept settings cli flags regardless of subcommand

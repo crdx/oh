@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/location"
+	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/ptytest"
 	"crdx.org/oh/internal/app/sessions"
 	"crdx.org/oh/internal/app/tr"
@@ -242,7 +243,9 @@ func runInProcessPicker(t *testing.T, directory string, workspace string) (*inPr
 	transcript := ptytest.Record(controller)
 	picker := &inProcessPicker{Transcript: transcript, typing: controller, result: make(chan error, 1)}
 	go func() {
-		_, err := sessions.Choose(directory, work.At(workspace), money.Dollar(), terminal, terminal)
+		alternateScreen := menu.NewAlternateScreen(terminal)
+		_, err := sessions.Choose(directory, work.At(workspace), money.Dollar(), terminal, alternateScreen)
+		alternateScreen.Close()
 		picker.result <- err
 	}()
 	var closeOnce sync.Once

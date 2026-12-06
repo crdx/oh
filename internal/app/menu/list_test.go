@@ -420,7 +420,7 @@ func TestSortingAnEmptyFilterOrAnUnsortableListDoesNothing(t *testing.T) {
 }
 
 func TestAnEmptyListIsNothingToChooseFrom(t *testing.T) {
-	if _, err := Choose(&fakeList{}, nil, nil); !errors.Is(err, ErrCancelled) {
+	if _, err := NewAlternateScreen(io.Discard).Choose(&fakeList{}, nil); !errors.Is(err, ErrCancelled) {
 		t.Errorf("expected the choice to be abandoned, got %v", err)
 	}
 }

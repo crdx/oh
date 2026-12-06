@@ -111,7 +111,9 @@ func TestAListOverATerminalChoosesTheRowTheCursorReaches(t *testing.T) {
 	rows := &fakeList{rows: []string{"alpha", "beta", "gamma"}}
 
 	got := chooseOverATerminal(t, 24, pressDown+pressDown+pressEnter, func(terminal *os.File) (int, error) {
-		return Choose(rows, terminal, terminal)
+		alternateScreen := NewAlternateScreen(terminal)
+		defer alternateScreen.Close()
+		return alternateScreen.Choose(rows, terminal)
 	})
 
 	if got.err != nil || got.index != 2 {
@@ -123,7 +125,9 @@ func TestAListOverATerminalIsAbandonedByQ(t *testing.T) {
 	rows := &fakeList{rows: []string{"alpha", "beta"}}
 
 	got := chooseOverATerminal(t, 24, "q", func(terminal *os.File) (int, error) {
-		return Choose(rows, terminal, terminal)
+		alternateScreen := NewAlternateScreen(terminal)
+		defer alternateScreen.Close()
+		return alternateScreen.Choose(rows, terminal)
 	})
 
 	if !errors.Is(got.err, ErrCancelled) {
@@ -136,7 +140,9 @@ func TestAListOverATerminalAcceptsABracketedFilterPaste(t *testing.T) {
 	typed := "/" + pasteStart + "beta" + pasteEnd + pressEnter
 
 	got := chooseOverATerminal(t, 24, typed, func(terminal *os.File) (int, error) {
-		return Choose(rows, terminal, terminal)
+		alternateScreen := NewAlternateScreen(terminal)
+		defer alternateScreen.Close()
+		return alternateScreen.Choose(rows, terminal)
 	})
 
 	if got.err != nil || got.index != 1 {
