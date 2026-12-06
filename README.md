@@ -1,14 +1,8 @@
 # oh
 
-**oh** is a command-line coding harness with a focus on security, speed, and reliability.
+**oh** is a command-line coding harness with a focus on security, speed, and robustness.
 
-I started with Claude Code and OpenCode back in the day, and they were good. Then I discovered [pi](https://pi.dev), and, as they say, [the rest is history](https://textplain.org/pi).
-
-I built a lot of extensions. When I couldn't do what I wanted to do with extensions anymore, I created patches against pi core and applied them to my custom build. When the number of patches became unwieldy, I [soft-forked pi](https://github.com/crdx/pi-io) at v0.62.0, with the intention of continuing to port in upstream changes.
-
-Soon after, upstream began the major client/server refactor, and the situation became untenable. It became a hard fork. I had already toyed with the idea of my own harness, and this was when I started seriously thinking about it.
-
-Finally, I had the idea to build a repo of primitives (wire formats, providers, agent loop) to play with agent world-building, or at least that was the intention. I started building a simple harness to test the primitives out, and then a month passed, and now I have a harness called oh, apparently.
+Read the documentation at [textplain.org/oh](https://textplain.org/oh?ref=readme).
 
 ## Security
 
@@ -40,12 +34,6 @@ The terminal emulator is full of features we can use to enhance the experience. 
 - OSC 2 window titles that follow the session and mark write access, with the title stack so yours comes back
 - Kitty keyboard protocol to tell a bare escape from a fragmented sequence, so escape stops a turn at once
 - Bracketed paste so a multi-line paste arrives as one dedented edit
-
-## Install
-
-```sh
-go install crdx.org/oh@latest
-```
 
 ## Run Demo
 
