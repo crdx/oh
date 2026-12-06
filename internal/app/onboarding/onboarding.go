@@ -123,6 +123,7 @@ type Options struct {
 	EndpointURL      string
 	IsModelRequested bool
 	ResumedSession   string
+	SourceSession    string
 	Settings         config.Config
 	IsPrinting       bool
 }
@@ -183,7 +184,7 @@ func PrepareConfig(options Options) (bool, error) {
 
 func isRequired(options Options, configuredModels []string) bool {
 	return options.EndpointURL == "" && !options.IsModelRequested && options.ResumedSession == "" &&
-		len(configuredModels) == 0
+		options.SourceSession == "" && len(configuredModels) == 0
 }
 
 func Login(providerName string, terminal *os.File, output io.Writer) error {

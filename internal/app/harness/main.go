@@ -504,6 +504,7 @@ func sessionDefaults(selection model.Selection) model.Defaults {
 type sessionModelRequest struct {
 	requestedSelection   model.Selection
 	resumedSession       *store.Session
+	forkSource           *sessions.ForkSource
 	settings             config.Config
 	modelChoices         []model.Choice
 	seenModelsPath       string
@@ -514,6 +515,10 @@ type sessionModelRequest struct {
 }
 
 func chooseSessionModel(request sessionModelRequest) (model.Selection, model.Choice, error) {
+	if request.forkSource != nil {
+		return request.forkSource.ChooseModel(request.requestedSelection, request.modelChoices, request.seenModelsPath)
+	}
+
 	settings := request.settings
 	configuredModels, err := model.ParseRoundRobin(
 		request.modelChoices,
@@ -897,6 +902,7 @@ func run(
 			EndpointURL:      endpointURL,
 			IsModelRequested: inputArgs.HasRequestedModel(),
 			ResumedSession:   inputArgs.Session,
+			SourceSession:    inputArgs.SourceSession,
 			Settings:         initial.observable.Config,
 			IsPrinting:       inputArgs.IsPrinting,
 		})
@@ -1111,6 +1117,7 @@ func run(
 	selection, choice, err := chooseSessionModel(sessionModelRequest{
 		requestedSelection:   args.Selection,
 		resumedSession:       resumedSession,
+		forkSource:           forkSource,
 		settings:             settings,
 		modelChoices:         modelChoices,
 		seenModelsPath:       seenModelsPath,

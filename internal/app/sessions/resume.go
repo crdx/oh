@@ -31,6 +31,8 @@ type ForkSource struct {
 	userMessage     string
 	events          []agent.Event
 	isYolo          bool
+	selection       model.Selection
+	choice          *model.Choice
 }
 
 func forkedTranscriptName(sourceName string) string {
@@ -89,6 +91,8 @@ func GetForkSource(directory string, workspace *work.Space, name string, userMes
 		userMessage:     userMessage,
 		events:          storedSession.Events,
 		isYolo:          storedSession.Meta.Yolo,
+		selection:       ModelSelection(storedSession),
+		choice:          storedSession.Meta.ModelChoice,
 	}, nil
 }
 
@@ -98,6 +102,22 @@ func (self *ForkSource) GetName() string {
 
 func (self *ForkSource) GetEvents() []agent.Event {
 	return self.events
+}
+
+func (self *ForkSource) ChooseModel(
+	requested model.Selection,
+	choices []model.Choice,
+	seenModelsPath string,
+) (model.Selection, model.Choice, error) {
+	selection := requested
+	var frozenChoice *model.Choice
+	if selection.Model == "" {
+		selection = self.selection
+		frozenChoice = self.choice
+	}
+
+	choice, err := modelChoice(frozenChoice, choices, seenModelsPath, selection)
+	return selection, choice, err
 }
 
 func ForkedConfinement(wasYoloChosen bool, forkSource *ForkSource) bool {
@@ -229,8 +249,21 @@ func ModelChoice(
 	seenModelsPath string,
 	selection model.Selection,
 ) (model.Choice, error) {
-	if resumedSession != nil && resumedSession.Meta.ModelChoice != nil {
-		return *resumedSession.Meta.ModelChoice, nil
+	var frozenChoice *model.Choice
+	if resumedSession != nil {
+		frozenChoice = resumedSession.Meta.ModelChoice
+	}
+	return modelChoice(frozenChoice, choices, seenModelsPath, selection)
+}
+
+func modelChoice(
+	frozenChoice *model.Choice,
+	choices []model.Choice,
+	seenModelsPath string,
+	selection model.Selection,
+) (model.Choice, error) {
+	if frozenChoice != nil {
+		return *frozenChoice, nil
 	}
 
 	return model.Chosen(choices, seenModelsPath, selection.Provider, selection.Model)

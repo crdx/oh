@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Maintain the current model selection on fork
+
 ## [0.39.0] — 2026-12-06
 
 - Start new and forked sessions without re-execution
