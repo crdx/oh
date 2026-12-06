@@ -181,28 +181,3 @@ func ListModels(ctx context.Context, providerName string, endpoints EndpointSett
 
 	return lister.Models(ctx)
 }
-
-func ResolveAvailable(
-	requestedSelection model.Selection,
-	resumedSelection model.Selection,
-	configuredSelections []model.Selection,
-	roundRobinPath string,
-	isAvailable func(model.Selection) bool,
-) (model.Selection, error) {
-	if resumedSelection != (model.Selection{}) {
-		if requestedSelection != (model.Selection{}) && requestedSelection != resumedSelection {
-			return model.Selection{}, fmt.Errorf(
-				"cannot resume a conversation held with %s under %s: a model is chosen when a session is created",
-				resumedSelection, requestedSelection,
-			)
-		}
-
-		return resumedSelection, nil
-	}
-
-	if requestedSelection.Model != "" {
-		return requestedSelection, nil
-	}
-
-	return model.ReserveAvailableRoundRobin(roundRobinPath, configuredSelections, isAvailable)
-}

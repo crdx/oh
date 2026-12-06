@@ -61,6 +61,42 @@ func TestTheHeadCarriesTheNameAndTheIdentifier(t *testing.T) {
 	}
 }
 
+func TestThePersistHookRunsOnceAfterTheJournalExists(t *testing.T) {
+	directory := t.TempDir()
+	writer, err := session.Create(directory, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = writer.Close() }()
+
+	calls := 0
+	writer.OnPersist(func() {
+		calls++
+		if stored, err := session.Read(directory, writer.Name()); err != nil || stored.ID != writer.ID() {
+			t.Errorf("the hook ran before the journal was ready: %+v, %v", stored, err)
+		}
+	})
+	conflictingDirectory := session.Dir(directory, writer.Name())
+	if err := os.Mkdir(conflictingDirectory, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.EnsurePersisted(); !errors.Is(err, os.ErrExist) || calls != 0 {
+		t.Fatalf("failed persistence called the hook %d times and returned %v", calls, err)
+	}
+	if err := os.Remove(conflictingDirectory); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.EnsurePersisted(); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Errorf("the hook ran %d times, want 1", calls)
+	}
+}
+
 func TestMetaCarriesOnlyListingData(t *testing.T) {
 	directory := t.TempDir()
 	canonicalMeta := json.RawMessage(`{"workspaceDir":"/workspace","systemPrompt":"very large"}`)

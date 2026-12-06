@@ -385,6 +385,7 @@ const (
 	HostnameTooLong      = "%s is %d characters long, and a hostname is at most %d"                        // when the forward hostname is too long
 	HostnameCharacter    = "%s holds %q, and a hostname is letters, digits, dots and dashes"               // when the forward hostname holds another character
 	SelectionNotText     = "model selection %d is not text"                                                // when a round_robin entry is not text, as in "model selection 2 is not a string"
+	RotationSaveFailure  = "the session was saved, but the model rotation could not advance: %w"           // when saving the rotation cursor fails
 	RoundRobinShape      = "%s is not a path or array of model selections"                                 // as in "round_robin is not a path or array of model selections"
 	RoundRobinEmpty      = "%s is empty, so there is nothing to ask"                                       // as in "agent.round_robin is empty, so there is nothing to ask"
 	RoundRobinFileEmpty  = "the file contains no model selections, so there is nothing to ask"             // when a round_robin file holds no selections

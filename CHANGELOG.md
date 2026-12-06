@@ -3,6 +3,7 @@
 ## [Next]
 
 - Maintain the current model selection on fork
+- Only advance the rotation when a session persists
 
 ## [0.39.0] — 2026-12-06
 

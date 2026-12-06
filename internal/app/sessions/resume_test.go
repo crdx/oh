@@ -91,6 +91,27 @@ func TestASessionHoldingNoModelAsksTheModelList(t *testing.T) {
 	}
 }
 
+func TestAForkUsesTheSourcesFrozenModelUnlessAnotherIsRequested(t *testing.T) {
+	held := model.Choice{Provider: model.CodexProvider, ID: "gpt-5.6-sol", MaxOutputTokens: 128_000}
+	source := storedForkSource(t, store.Meta{
+		Provider: held.Provider, Model: held.ID, Effort: "low", ModelChoice: &held,
+	}, model.FastModeEvent(false), model.FastModeEvent(true))
+	offered := model.Choice{Provider: model.CodexProvider, ID: "gpt-5.6-luna", MaxOutputTokens: 64_000}
+	choices := []model.Choice{offered}
+	seenPath := filepath.Join(t.TempDir(), "seen_models.json")
+
+	selection, choice, err := source.ChooseModel(model.Selection{}, choices, seenPath)
+	want := model.Selection{Provider: held.Provider, Model: held.ID, Effort: "low", IsFast: true}
+	if err != nil || selection != want || choice.ID != held.ID || choice.MaxOutputTokens != held.MaxOutputTokens {
+		t.Fatalf("the source model was not inherited: %s, %+v, %v", selection, choice, err)
+	}
+	explicit := model.Selection{Provider: offered.Provider, Model: offered.ID, Effort: "high"}
+	selection, choice, err = source.ChooseModel(explicit, choices, seenPath)
+	if err != nil || selection != explicit || choice.ID != offered.ID || choice.MaxOutputTokens != offered.MaxOutputTokens {
+		t.Fatalf("the explicit model was not selected: %s, %+v, %v", selection, choice, err)
+	}
+}
+
 func TestAResumedConversationOpensInTheModeItWasLeftIn(t *testing.T) {
 	leftCaps := caps.Read | caps.Git
 	assumedCaps := caps.Read | caps.Write

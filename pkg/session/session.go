@@ -84,6 +84,7 @@ type Writer struct {
 	journalMeta json.RawMessage
 	listingData json.RawMessage
 	listingMeta Meta
+	onPersist   func()
 }
 
 func Create(directory string, journalMeta json.RawMessage, listingData json.RawMessage) (*Writer, error) {
@@ -261,6 +262,10 @@ func lockFile(file *os.File) error {
 	return err
 }
 
+func (self *Writer) OnPersist(callback func()) {
+	self.onPersist = callback
+}
+
 func (self *Writer) SetMeta(journalMeta json.RawMessage, listingData json.RawMessage) error {
 	if self.file != nil {
 		return errors.New("cannot change meta after the session has been stored")
@@ -411,6 +416,10 @@ func (self *Writer) ensureOpen() error {
 		self.file = nil
 		self.lock = nil
 		return err
+	}
+
+	if self.onPersist != nil {
+		self.onPersist()
 	}
 
 	return nil

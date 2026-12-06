@@ -657,6 +657,12 @@ func storedSettings(t *testing.T) config.Config {
 	return settings
 }
 
+func TestAHeadlessForkDoesNotRunOnboardingWithoutAConfiguredModel(t *testing.T) {
+	if _, err := PrepareConfig(Options{SourceSession: "able-dolphin", IsPrinting: true}); err != nil {
+		t.Errorf("the source supplies the model, got %v", err)
+	}
+}
+
 func TestAPrintedFirstRunIsRefusedRatherThanAsked(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_STATE_HOME", t.TempDir())

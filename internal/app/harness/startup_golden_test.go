@@ -205,9 +205,14 @@ func TestGoldenStartupResolvesTheModelToUse(t *testing.T) {
 			run := newStartupRun(t, "")
 			return run.run(t, "-p", "--yolo", "-m", "nonesuch", "a question") + run.sessionModels(t)
 		},
+		"a rotation save warning does not stop a headless turn": func() string {
+			return headlessWithBrokenRotationState(t)
+		},
 		"a rotation naming an offered model": func() string {
 			run := newStartupRun(t, "[agent]\nround_robin = [\"opencode-go/fake\"]\n", "Rotated answer.")
-			return run.run(t, "-p", "--yolo", "a question") + run.sessionModels(t)
+			answer := run.run(t, "-p", "--yolo", "a question")
+			run.requireRotationEffort(t, "")
+			return answer + run.sessionModels(t)
 		},
 		"an archived session resumes by name only when forced": func() string {
 			run := newStartupRun(t, "", "First answer.", "Resumed answer.")
@@ -233,6 +238,17 @@ func TestGoldenStartupResolvesTheModelToUse(t *testing.T) {
 			resumed := run.run(t, "-p", "-r", name, "-f", "another question")
 			return strings.ReplaceAll(first+refused+resumed, name, "<session>") + run.sessionModels(t)
 		},
+		"a fork keeps its model unless explicitly changed": func() string {
+			run := newStartupRun(t, startupRotation, "Source answer.", "Fork answer.", "Override answer.")
+			first := run.run(t, "-p", "--yolo", "-m", "opencode-go/fake@max", "a question")
+			name := run.onlySessionName(t)
+			inherited := run.run(t, "-p", "--from", name, "carry on")
+			overridden := run.run(t, "-p", "--from", name, "-m", "opencode-go/fake@medium", "carry on")
+			run.requireRotationEffort(t, "")
+			output := strings.ReplaceAll(first+inherited+overridden, name, "<source>")
+			output = strings.ReplaceAll(output, "\n \n", "\n\n")
+			return regexp.MustCompile(`/[^\s]+/<source>\.chat\.md`).ReplaceAllString(output, "/drops/<source>.chat.md") + run.sessionModels(t)
+		},
 		"yesterday's model list refreshes once today": func() string {
 			run := newStartupRun(t, "", "First answer.", "Refreshed answer.", "Cached answer.")
 			first := run.run(t, "-p", "--yolo", "-m", "opencode-go/fake", "a question") + run.refreshCount(t, 1)
@@ -254,6 +270,157 @@ func TestGoldenStartupResolvesTheModelToUse(t *testing.T) {
 			return first + failed + cached + recovered + run.sessionModels(t)
 		},
 	})
+}
+
+const startupRotation = `[agent]
+round_robin = ["opencode-go/fake@low", "opencode-go/fake@high"]
+` + rotationBar
+
+const rotationBar = `[bar.top]
+left = [{ segment = "active-model" }]
+center = []
+right = []
+[bar.bottom]
+left = [{ segment = "stash-count" }]
+center = []
+right = []
+`
+
+func (self *startupRun) requireRotationEffort(t *testing.T, want string) {
+	t.Helper()
+
+	root, err := os.OpenRoot(self.statePath("data"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	data, err := root.ReadFile("model-round-robin.json")
+	if want == "" && errors.Is(err, os.ErrNotExist) {
+		return
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cursor struct {
+		Last struct {
+			Effort string `json:"Effort"`
+		} `json:"last"`
+	}
+	if err := json.Unmarshal(data, &cursor); err != nil {
+		t.Fatal(err)
+	}
+	if cursor.Last.Effort != want {
+		t.Fatalf("the rotation recorded effort %q, want %q", cursor.Last.Effort, want)
+	}
+}
+
+func TestGoldenTheModelRotationWaitsForTheFirstSave(t *testing.T) {
+	compareWithGolden(t, "rotation-persistence", ".screen", map[string]func() string{
+		"a pasted image saves the first rotation slot without starting a turn": func() string {
+			return pasteImageOnFirstSave(t, false)
+		},
+		"a pasted image stays usable when its first save cannot advance the rotation": func() string {
+			return pasteImageOnFirstSave(t, true)
+		},
+		"a rotation save failure leaves the draft session usable": func() string {
+			return stashWithBrokenRotationState(t)
+		},
+		"an older preview cannot rewind newer saves": func() string {
+			return rotationWithAnOlderPreview(t)
+		},
+		"an empty launch and /new leave the next slot untouched": func() string {
+			run := newStartupRun(t, startupRotation)
+			conversation := run.rig.start("--yolo")
+			conversation.waitFor(readyBanner)
+			run.requireRotationEffort(t, "")
+			conversation.typeText("/new" + pressEnter)
+			conversation.waitForCount(readyBanner, 2)
+			run.requireRotationEffort(t, "")
+			drawing := rotationScreen(t, conversation, "Fake")
+			conversation.quit()
+			if len(run.rig.storedSessions()) != 0 || len(run.endpoint.Requests()) != 0 {
+				t.Fatal("leaving an empty session should not save a session or ask the model")
+			}
+			return drawing
+		},
+		"a bare fork keeps its model and a stashed draft saves the next slot": func() string {
+			return stashWithModelRotation(t)
+		},
+	})
+}
+
+func stashWithModelRotation(t *testing.T) string {
+	t.Helper()
+
+	const draft = "keep this for later"
+	const pressStash = "\x13"
+	run := newStartupRun(t, startupRotation, "Source answer.", "Fork answer.")
+	conversation := run.rig.start("--yolo", "first question")
+	conversation.waitFor("Source answer.")
+	run.requireRotationEffort(t, "low")
+	source := run.onlySessionName(t)
+	conversation.typeText("/fork" + pressEnter)
+	conversation.waitFor("Fork answer.")
+	run.requireRotationEffort(t, "low")
+	forkDrawing := rotationScreen(t, conversation, "Fake")
+	conversation.typeText("/new" + pressEnter)
+	conversation.waitForCount(readyBanner, 3)
+	run.requireRotationEffort(t, "low")
+	conversation.typeAndSettle(draft + pressStash)
+	conversation.requireShown("🗃️ 1")
+	run.requireRotationEffort(t, "high")
+	stashDrawing := rotationScreen(t, conversation, "Fake")
+	conversation.quit()
+
+	stashedName := requireSavedRotationDraft(t, run, source)
+	resumed := run.rig.start("-r", stashedName)
+	resumed.waitFor(readyBanner)
+	resumed.requireShown("🗃️ 1")
+	resumed.typeAndSettle(pressStash)
+	resumed.requireShown(draft)
+	restoredDrawing := rotationScreen(t, resumed, "Fake")
+	resumed.typeAndSettle(clearInput)
+	resumed.quit()
+	if count := len(run.endpoint.Requests()); count != 2 {
+		t.Errorf("the two prompts made %d requests after stashing and restoring, want 2", count)
+	}
+	run.requireRotationEffort(t, "high")
+	return forkDrawing + "\n\n" + stashDrawing + "\n\n" + restoredDrawing
+}
+
+func requireSavedRotationDraft(t *testing.T, run *startupRun, source string) string {
+	t.Helper()
+
+	stored := run.rig.storedSessions()
+	if len(stored) != 3 {
+		t.Fatalf("got %d sessions, want the source, fork and stashed draft", len(stored))
+	}
+	var stashedName string
+	for _, conversation := range stored {
+		if conversation.Meta.Effort == "high" && conversation.Messages() == 0 {
+			stashedName = conversation.Name
+			continue
+		}
+		if conversation.Meta.Effort != "low" || conversation.Name == source && conversation.FirstMessage() != "first question" ||
+			conversation.Name != source && !strings.Contains(conversation.FirstMessage(), "This session was forked from "+source) {
+			t.Fatalf("unexpected session %s: %s, %q", conversation.Name, conversation.Meta.Effort, conversation.FirstMessage())
+		}
+	}
+	if stashedName == "" {
+		t.Fatal("no session was saved for the stashed draft")
+	}
+	return stashedName
+}
+
+func rotationScreen(t *testing.T, conversation *interactiveSession, modelLabel string) string {
+	t.Helper()
+
+	rows := conversation.screen()
+	last := slices.IndexFunc(rows, func(row string) bool { return strings.Contains(row, modelLabel) && strings.Contains(row, "─") })
+	if last < 0 || last+2 >= len(rows) {
+		t.Fatalf("no active model bar in:\n%s", strings.Join(rows, "\n"))
+	}
+	return strings.Join(rows[last:last+3], "\n")
 }
 
 func TestGoldenDailyModelRefreshRecovery(t *testing.T) {

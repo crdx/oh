@@ -105,11 +105,11 @@ func (self *ForkSource) GetEvents() []agent.Event {
 }
 
 func (self *ForkSource) ChooseModel(
-	requested model.Selection,
+	requestedSelection model.Selection,
 	choices []model.Choice,
 	seenModelsPath string,
 ) (model.Selection, model.Choice, error) {
-	selection := requested
+	selection := requestedSelection
 	var frozenChoice *model.Choice
 	if selection.Model == "" {
 		selection = self.selection

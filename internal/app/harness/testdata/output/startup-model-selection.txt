@@ -1,3 +1,49 @@
+=== a fork keeps its model unless explicitly changed ===
+$ oh -p --yolo -m opencode-go/fake@max a question
+Refreshing the model list...
+Agent <session> ready with 1 skill ⧸ 0 snippets ⧸ <context>.
+
+
+ a question
+
+Source answer.
+
+oh -r <session>
+[exit 0]
+$ oh -p --from <source> carry on
+Agent <session> ready with 1 skill ⧸ 0 snippets ⧸ <context>.
+
+
+ This session was forked from <source>.
+Check /drops/<source>.chat.md's size first, then read its head and tail before continuing.
+Its own opening message will say whether <source> was forked from an earlier session.
+If so, follow the chain to get the full context.
+
+ carry on
+
+Fork answer.
+
+oh -r <session>
+[exit 0]
+$ oh -p --from <source> -m opencode-go/fake@medium carry on
+Agent <session> ready with 1 skill ⧸ 0 snippets ⧸ <context>.
+
+
+ This session was forked from <source>.
+Check /drops/<source>.chat.md's size first, then read its head and tail before continuing.
+Its own opening message will say whether <source> was forked from an earlier session.
+If so, follow the chain to get the full context.
+
+ carry on
+
+Override answer.
+
+oh -r <session>
+[exit 0]
+session model: opencode-go/fake@medium
+session model: opencode-go/fake@max
+session model: opencode-go/fake@max
+
 === a model named in full ===
 $ oh -p --yolo -m opencode-go/fake a question
 Refreshing the model list...
@@ -106,6 +152,22 @@ Rotated answer.
 oh -r <session>
 [exit 0]
 session model: opencode-go/fake@high
+
+=== a rotation save warning does not stop a headless turn ===
+$ oh -p --yolo send a question
+Refreshing the model list...
+Agent <session> ready with 1 skill ⧸ 0 snippets ⧸ <context>.
+
+
+ send a question
+
+the session was saved, but the model rotation could not advance: open state lock: open /state/data/model-round-robin.json.lock: is a directory
+
+The saved session can still answer.
+
+oh -r <session>
+[exit 0]
+session model: opencode-go/fake@low
 
 === an archived session resumes by name only when forced ===
 $ oh -p --yolo -m opencode-go/fake a question

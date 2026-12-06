@@ -105,6 +105,7 @@ type canonicalSession interface {
 	IsPersisted() bool
 	EnsurePersisted() error
 	SetMeta(journalMeta json.RawMessage, listingData json.RawMessage) error
+	OnPersist(callback func())
 	Close() error
 }
 
@@ -301,6 +302,17 @@ func (self *Writer) RecordsWire() bool {
 	self.writerMutex.Lock()
 	defer self.writerMutex.Unlock()
 	return !self.meta.ShouldSkipWire
+}
+
+func (self *Writer) OnPersist(callback func() error) {
+	self.writerMutex.Lock()
+	defer self.writerMutex.Unlock()
+
+	self.innerWriter.OnPersist(func() {
+		if err := callback(); err != nil {
+			self.queueWarning(err)
+		}
+	})
 }
 
 func (self *Writer) SetMeta(meta Meta) error {

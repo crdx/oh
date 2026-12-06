@@ -430,14 +430,6 @@ func readConfig(settings []string) initialConfig {
 	return initialConfig{observable: observable, err: err}
 }
 
-func configuredRotation(settings config.Config, isSimulated bool) []string {
-	if isSimulated {
-		return nil
-	}
-
-	return settings.Agent.Rotation()
-}
-
 func currentCustomCapFlags(sources []config.Source) string {
 	settings, err := config.LoadSources(sources...)
 	if err != nil {
@@ -509,55 +501,63 @@ type sessionModelRequest struct {
 	modelChoices         []model.Choice
 	seenModelsPath       string
 	keyboard             *os.File
-	isSimulated          bool
 	isEndpointOverridden bool
 	pickModel            func() (model.Selection, error)
 }
 
-func chooseSessionModel(request sessionModelRequest) (model.Selection, model.Choice, error) {
+func chooseSessionModel(request sessionModelRequest) (model.OpeningSelection, model.Choice, error) {
 	if request.forkSource != nil {
-		return request.forkSource.ChooseModel(request.requestedSelection, request.modelChoices, request.seenModelsPath)
+		selection, choice, err := request.forkSource.ChooseModel(request.requestedSelection, request.modelChoices, request.seenModelsPath)
+		return model.OpeningSelection{Selection: selection}, choice, err
 	}
 
-	settings := request.settings
+	openingModel := model.OpeningSelection{Selection: request.requestedSelection}
+	switch {
+	case request.resumedSession != nil:
+		openingModel.Selection = sessions.ModelSelection(request.resumedSession)
+	case openingModel.Selection.Model == "":
+		var err error
+		openingModel, err = request.previewRotation()
+		if err != nil {
+			return model.OpeningSelection{}, model.Choice{}, err
+		}
+	}
+
+	choice, err := sessions.ModelChoice(request.resumedSession, request.modelChoices, request.seenModelsPath, openingModel.Selection)
+	return openingModel, choice, err
+}
+
+func (self sessionModelRequest) previewRotation() (model.OpeningSelection, error) {
+	settings := self.settings
 	configuredModels, err := model.ParseRoundRobin(
-		request.modelChoices,
-		request.seenModelsPath,
-		configuredRotation(settings, request.isSimulated),
+		self.modelChoices,
+		self.seenModelsPath,
+		settings.Agent.Rotation(),
 		settings.Defaults.ForSelections(),
 	)
 	if err != nil {
-		return model.Selection{}, model.Choice{}, fmt.Errorf("%s: %w", settings.Agent.Setting(), err)
+		return model.OpeningSelection{}, fmt.Errorf("%s: %w", settings.Agent.Setting(), err)
 	}
 
 	selectionTime := time.Now()
-	selection, err := backend.ResolveAvailable(
-		request.requestedSelection,
-		sessions.ModelSelection(request.resumedSession),
-		configuredModels,
+	openingModel, err := model.PreviewAvailableRoundRobin(
 		location.GetModelRoundRobinPath(),
+		configuredModels,
 		func(candidate model.Selection) bool {
-			if model.IsGoQuotaExempt(request.modelChoices, candidate) {
+			if model.IsGoQuotaExempt(self.modelChoices, candidate) {
 				return true
 			}
 			return usage.IsSelectionAvailable(
-				location.GetUsageCachePath(candidate.Provider, request.isEndpointOverridden),
+				location.GetUsageCachePath(candidate.Provider, self.isEndpointOverridden),
 				candidate.Model,
 				selectionTime,
 			)
 		},
 	)
 	if err != nil {
-		selection, err = model.ChooseWhenNoneSelected(err, request.keyboard, os.Stdout, request.pickModel)
+		openingModel.Selection, err = model.ChooseWhenNoneSelected(err, self.keyboard, os.Stdout, self.pickModel)
 	}
-	if err != nil {
-		return model.Selection{}, model.Choice{}, err
-	}
-	choice, err := sessions.ModelChoice(request.resumedSession, request.modelChoices, request.seenModelsPath, selection)
-	if err != nil {
-		return model.Selection{}, model.Choice{}, err
-	}
-	return selection, choice, nil
+	return openingModel, err
 }
 
 func listedIgnoredChoices(isShowingIgnored bool, modelCachePath string, seenModelsPath string) ([]model.Choice, error) {
@@ -1114,7 +1114,7 @@ func run(
 		return fmt.Errorf("could not prepare the shell home: %w", err)
 	}
 
-	selection, choice, err := chooseSessionModel(sessionModelRequest{
+	openingModel, choice, err := chooseSessionModel(sessionModelRequest{
 		requestedSelection:   args.Selection,
 		resumedSession:       resumedSession,
 		forkSource:           forkSource,
@@ -1122,7 +1122,6 @@ func run(
 		modelChoices:         modelChoices,
 		seenModelsPath:       seenModelsPath,
 		keyboard:             keyboard,
-		isSimulated:          isSimulated,
 		isEndpointOverridden: endpointURL != "",
 		pickModel:            pickModel,
 	})
@@ -1133,6 +1132,7 @@ func run(
 		return err
 	}
 
+	selection := openingModel.Selection
 	childChoices := slices.DeleteFunc(slices.Clone(modelChoices), func(candidate model.Choice) bool {
 		return !isProviderAvailable(candidate.Provider)
 	})
@@ -1183,6 +1183,9 @@ func run(
 	log, err := sessions.OpenWriter(sessionsDir, resumedSession, meta)
 	if err != nil {
 		return err
+	}
+	if openingModel.AdvanceRotation != nil {
+		log.OnPersist(openingModel.AdvanceRotation)
 	}
 	client.UseSession(log.ID())
 

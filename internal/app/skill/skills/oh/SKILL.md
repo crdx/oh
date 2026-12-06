@@ -477,6 +477,10 @@ Name the capabilities the change adds, and that a workspace file persists into e
 
 ## Session Layout
 
+`/fork` and `--from` keep the source's provider, model, effort, and fast mode unless you choose another model with `-m`. They do not advance `agent.round_robin`.
+
+A new session previews its round-robin model when it opens and advances the rotation only when it is first saved. Stashing a draft saves the session even before its first turn. Sessions opened at the same time can preview the same slot; saving an older preview never rewinds the rotation.
+
 Each session is a directory under `<state>/sessions/`, holding some of:
 
 | File            | Holds                                                       |

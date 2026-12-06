@@ -6123,6 +6123,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"subagent-model-rotation":  {".txt"},
 		"subagent-model-reload":    {".screen"},
 		"subagent-conversation":    {".ansi", ".screen"},
+		"rotation-persistence":     {".screen"},
 		"startup-model-selection":  {".txt"},
 		"daily-model-refresh":      {".txt"},
 		"startup-deny-workspace":   {".txt"},
@@ -6222,6 +6223,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"resume-confinement":       {".ansi"},
 		"fork-carry-over":          {".ansi", ".screen", ".txt"},
 		"fork-mode":                {".ansi"},
+		"fork-model-selection":     {".screen"},
 		"running":                  {".ansi", ".screen"},
 		"schedule":                 {".ansi", ".screen"},
 		"scratch-write-paths":      {".txt"},
@@ -8767,14 +8769,24 @@ func TestTheCurrentDirectoryConfigOverridesTheGlobalConfig(t *testing.T) {
 	}
 }
 
-func TestTheSimulationAnswersInPlaceOfTheConfiguredRotation(t *testing.T) {
-	settings := config.Config{Agent: config.Agent{ModelChoice: config.ModelChoice{RoundRobin: []string{"anthropic/claude-opus-5@medium"}}}}
-
-	if got := configuredRotation(settings, false); !slices.Equal(got, settings.Agent.RoundRobin) {
-		t.Errorf("an ordinary session was given %v", got)
-	}
-	if got := configuredRotation(settings, true); len(got) != 0 {
-		t.Errorf("the simulation was asked for %v, which it knows nothing about", got)
+func TestAnExplicitOrResumedModelDoesNotAskTheRotation(t *testing.T) {
+	choice := inProcessOpenCodeChoice("fake", sim.Completions, false)
+	selection := model.Selection{Provider: choice.Provider, Model: choice.ID, Effort: "high"}
+	for name, request := range map[string]sessionModelRequest{
+		"explicit": {requestedSelection: selection},
+		"resumed": {resumedSession: &store.Session{Meta: store.Meta{
+			Model: choice.ID, Provider: choice.Provider, Effort: selection.Effort, ModelChoice: &choice,
+		}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			request.settings.Agent.RoundRobin = []string{"model-not-in-the-catalogue"}
+			request.modelChoices = []model.Choice{choice}
+			request.seenModelsPath = filepath.Join(t.TempDir(), "seen_models.json")
+			opening, chosen, err := chooseSessionModel(request)
+			if err != nil || opening.Selection != selection || chosen.ID != choice.ID || opening.AdvanceRotation != nil {
+				t.Fatalf("expected the pinned selection, got %s, %s, %v", opening.Selection, chosen.ID, err)
+			}
+		})
 	}
 }
 
@@ -21095,7 +21107,7 @@ func TestTurnCompletionIsStoredOnlyAfterProviderStateSucceeds(t *testing.T) {
 	}
 }
 
-func TestAuxiliaryRecorderWarningsAreShownOnceAndRemainCanonical(t *testing.T) {
+func TestAnInteractiveFrameShowsStorageWarningsOnceWithoutJournallingThem(t *testing.T) {
 	directory := t.TempDir()
 	innerLog, err := store.Create(directory, store.Meta{})
 	if err != nil {
@@ -21114,8 +21126,8 @@ func TestAuxiliaryRecorderWarningsAreShownOnceAndRemainCanonical(t *testing.T) {
 		},
 	}
 	testHarness := newStorageFaultHarness(log, agent.New("", quietProvider{}, nil))
-	testHarness.showStorageWarnings()
-	testHarness.showStorageWarnings()
+	inputLine := edit.NewInput(nil)
+	testHarness.drawAfterEvent(inputLine)
 
 	storedSession, err := store.Read(directory, innerLog.Name())
 	if err != nil {
@@ -21128,6 +21140,12 @@ func TestAuxiliaryRecorderWarningsAreShownOnceAndRemainCanonical(t *testing.T) {
 		if !strings.Contains(testHarness.feedback.Message().Text, want) {
 			t.Errorf("interface feedback omitted %q: %+v", want, testHarness.feedback.Message())
 		}
+	}
+
+	testHarness.feedback.Clear(feedback.System)
+	testHarness.drawAfterEvent(inputLine)
+	if !testHarness.feedback.IsEmpty() {
+		t.Errorf("the next frame repeated a storage warning: %+v", testHarness.feedback.Message())
 	}
 }
 

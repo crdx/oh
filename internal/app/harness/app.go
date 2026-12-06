@@ -396,6 +396,7 @@ func (self *App) takeBackTTY() {
 func (self *App) drawAfterEvent(inputLine *edit.Input) {
 	self.deliverChildCompletions()
 	self.announceUnseenQuestion(self.getNow())
+	self.showStorageWarnings()
 	self.show(inputLine)
 }
 
@@ -2834,6 +2835,10 @@ func (self *App) storeProviderState() bool {
 }
 
 func (self *App) showStorageWarnings() {
+	if self.recorder == nil {
+		return
+	}
+
 	warnings := self.recorder.TakeWarnings()
 	if len(warnings) == 0 {
 		return

@@ -173,6 +173,83 @@ func TestOneRoundRobinSelectionNeedsNoState(t *testing.T) {
 	}
 }
 
+func TestPreviewingARotationNeverSpendsItsSlot(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "state", "round-robin.json")
+	frequent := Selection{Provider: CodexProvider, Model: "frequent", Effort: "high"}
+	occasional := Selection{Provider: AnthropicProvider, Model: "occasional", Effort: "high"}
+	selections := []Selection{frequent, frequent, occasional}
+
+	for index, want := range selections {
+		for range 2 {
+			opening, err := PreviewAvailableRoundRobin(path, selections, isAvailable)
+			if err != nil || opening.Selection != want {
+				t.Fatalf("wanted %s, got %s and %v", want, opening.Selection, err)
+			}
+			if index == 0 {
+				if _, err := os.Stat(filepath.Dir(path)); !os.IsNotExist(err) {
+					t.Fatalf("a preview created state: %v", err)
+				}
+			}
+		}
+		opening, err := PreviewAvailableRoundRobin(path, selections, isAvailable)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := opening.AdvanceRotation(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestAPreviewSkipsLimitedSelectionsWithoutChangingTheirWeight(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "round-robin.json")
+	limited := Selection{Model: "limited"}
+	available := Selection{Model: "available"}
+	selections := []Selection{limited, limited, available}
+	for _, test := range []struct {
+		isAvailable func(Selection) bool
+		want        Selection
+	}{
+		{func(candidate Selection) bool { return candidate == available }, available},
+		{func(Selection) bool { return false }, limited},
+		{isAvailable, limited},
+		{isAvailable, available},
+	} {
+		preview, err := PreviewAvailableRoundRobin(path, selections, test.isAvailable)
+		if err != nil || preview.Selection != test.want {
+			t.Fatalf("wanted %s, got %s and %v", test.want, preview.Selection, err)
+		}
+		if err := preview.AdvanceRotation(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestSavingAnOlderModelPreviewDoesNotRewindTheRotation(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "round-robin.json")
+	selections := []Selection{{Model: "first"}, {Model: "second"}, {Model: "third"}}
+	preview := func(want Selection) OpeningSelection {
+		t.Helper()
+		opening, err := PreviewAvailableRoundRobin(path, selections, isAvailable)
+		if err != nil || opening.Selection != want {
+			t.Fatalf("wanted %s, got %s and %v", want, opening.Selection, err)
+		}
+		return opening
+	}
+
+	older := preview(selections[0])
+	if err := preview(selections[0]).AdvanceRotation(); err != nil {
+		t.Fatal(err)
+	}
+	if err := preview(selections[1]).AdvanceRotation(); err != nil {
+		t.Fatal(err)
+	}
+	if err := older.AdvanceRotation(); err != nil {
+		t.Fatal(err)
+	}
+	preview(selections[2])
+}
+
 func TestConcurrentRoundRobinReservationsShareTheStateLock(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "round-robin.json")
 	selections := []Selection{
