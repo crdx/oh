@@ -4762,6 +4762,12 @@ func TestGoldenPrintArgumentsMatchTheGolden(t *testing.T) {
 		{arguments: []string{"-p", "-r", "chosen-lobster", "have", "a", "look"}},
 		{arguments: []string{"-p", "-m", "codex/gpt-5.3-codex@high", "have", "a", "look"}},
 		{arguments: []string{"-p", "--from", "chosen-lobster"}},
+		{arguments: []string{"-"}},
+		{arguments: []string{"-"}, isPromptPiped: true},
+		{arguments: []string{"-", "have", "a", "look"}, isPromptPiped: true},
+		{arguments: []string{"-p", "-"}, isPromptPiped: true},
+		{arguments: []string{"--", "-", "means", "stdin"}},
+		{arguments: []string{"what", "does", "-", "mean"}},
 	}
 
 	var output strings.Builder

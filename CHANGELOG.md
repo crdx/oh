@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Refuse a lonely dash at the start of the prompt
+
 ## [0.39.1] — 2026-12-07
 
 - Maintain the current model selection on fork

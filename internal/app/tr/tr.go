@@ -271,6 +271,12 @@ const (
 	OlderFormatSessions   = "%d sessions are written in an older journal format: run `%s` to bring them up to format %d"         // when more than one session has an older format
 )
 
+// The refusal when a lone dash starts the prompt on the command line. The code passes in the dash
+// and the option terminator, as in "piped input does not need a - marker; use -- -".
+const (
+	StdinMarkerRefused = "piped input does not need a %[1]s marker; use %[2]s %[1]s" // when the prompt starts with a lone -
+)
+
 // The feedback after oh reloads a changed config file. The confirmation comes above one row for
 // each file, as in "oh.toml: editor.command". A reach row names the settings that wait, as in
 // "applies when oh next starts: grants.read".

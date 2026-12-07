@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"flag"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,6 +15,7 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/cycle"
 	"crdx.org/oh/internal/app/model"
+	"crdx.org/oh/internal/app/tr"
 )
 
 const helpProcessVariable = "OH_TEST_HELP_PROCESS"
@@ -283,17 +285,31 @@ func TestAModelGivenToTheModelOptionIsNotThePicker(t *testing.T) {
 	}
 }
 
-func TestALeadingDashNamesThePipeRatherThanThePrompt(t *testing.T) {
-	if parsedOptions := parseOptions(t, "-"); parsedOptions.Message != "" {
-		t.Errorf("expected a bare dash to say nothing, got %q", parsedOptions.Message)
+func TestALeadingDashIsRefused(t *testing.T) {
+	for _, arguments := range [][]string{{"-"}, {"-", "explain", "this"}, {"-p", "-"}, {"-r", "chosen-lobster", "-"}} {
+		for _, isPromptPiped := range []bool{false, true} {
+			if err := bind(t, arguments...).Check(isPromptPiped); err == nil || err.Error() != fmt.Sprintf(tr.StdinMarkerRefused, "-", "--") {
+				t.Errorf("%q piped=%t: expected the dash to be refused, got %v", arguments, isPromptPiped, err)
+			}
+		}
 	}
+}
 
-	if parsedOptions := parseOptions(t, "-", "explain", "this"); parsedOptions.Message != "explain this" {
-		t.Errorf("expected the words beside the dash, got %q", parsedOptions.Message)
-	}
-
-	if parsedOptions := parseOptions(t, "what", "does", "-", "mean"); parsedOptions.Message != "what does - mean" {
-		t.Errorf("expected a dash within the prompt to be a word of it, got %q", parsedOptions.Message)
+func TestADashAfterTheStartIsAWordOfThePrompt(t *testing.T) {
+	for name, example := range map[string]struct {
+		arguments []string
+		want      string
+	}{
+		"within the prompt":           {arguments: []string{"what", "does", "-", "mean"}, want: "what does - mean"},
+		"after the option terminator": {arguments: []string{"--", "-", "means", "stdin"}, want: "- means stdin"},
+	} {
+		input := bind(t, example.arguments...)
+		if err := input.Check(false); err != nil {
+			t.Errorf("%s: unexpected error: %v", name, err)
+		}
+		if got := parseOptions(t, example.arguments...).Message; got != example.want {
+			t.Errorf("%s: got %q, want %q", name, got, example.want)
+		}
 	}
 }
 
@@ -320,16 +336,6 @@ func TestOptionsAfterTheOptionTerminatorArePromptWords(t *testing.T) {
 	}
 	if parsedOptions.Message != "-r --from earlier-session" {
 		t.Errorf("got prompt %q", parsedOptions.Message)
-	}
-}
-
-func TestAHeadlessSessionNeedsMoreThanTheStdinMarker(t *testing.T) {
-	if err := bind(t, "-p", "-").Check(false); err == nil {
-		t.Error("expected a headless session with nothing piped to be refused")
-	}
-
-	if err := bind(t, "-p", "-").Check(true); err != nil {
-		t.Errorf("unexpected error: %v", err)
 	}
 }
 

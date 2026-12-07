@@ -85,7 +85,8 @@ type inputFlags struct {
 type Input struct {
 	inputFlags
 
-	selection model.Selection
+	selection             model.Selection
+	hasLeadingStdinMarker bool
 }
 
 type Options struct {
@@ -135,9 +136,9 @@ func Bind() *Input {
 	parsedFlags.Settings = append(settings, parsedFlags.Settings...)
 	parsedFlags.IsSessionPicker = isSessionPicker
 	parsedFlags.IsModelPicker = isModelPicker
+	hasLeadingStdinMarker := len(parsedFlags.Message) > 0 && parsedFlags.Message[0] == stdinMarker
 	parsedFlags.Message = promptWithoutOptionTerminator(parsedFlags.Message)
-	parsedFlags.Message = promptAfterStdinMarker(parsedFlags.Message)
-	return &Input{inputFlags: *parsedFlags}
+	return &Input{inputFlags: *parsedFlags, hasLeadingStdinMarker: hasLeadingStdinMarker}
 }
 
 var shortOption = regexp.MustCompile(`(?m)^\s+-([A-Za-z]), --[a-z-]+( \[?<)?`)
@@ -204,14 +205,6 @@ func promptWithoutOptionTerminator(words []string) []string {
 	}
 
 	return slices.Delete(words, index, index+1)
-}
-
-func promptAfterStdinMarker(words []string) []string {
-	if len(words) > 0 && words[0] == stdinMarker {
-		return words[1:]
-	}
-
-	return words
 }
 
 func (self Options) Resuming() bool {
@@ -296,6 +289,10 @@ func RefuseConfinedCaps(flags string) error {
 }
 
 func (self Input) Check(isPromptPiped bool) error {
+	if self.hasLeadingStdinMarker {
+		return fmt.Errorf(tr.StdinMarkerRefused, stdinMarker, optionTerminator)
+	}
+
 	if self.isResuming() && self.isChoosingModel() {
 		return errors.New(tr.ResumedModelKept)
 	}

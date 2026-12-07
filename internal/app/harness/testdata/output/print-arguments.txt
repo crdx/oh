@@ -9,3 +9,9 @@
 "-p -r chosen-lobster have a look"                   printing=true  piped=false allowed
 "-p -m codex/gpt-5.3-codex@high have a look"         printing=true  piped=false allowed
 "-p --from chosen-lobster"                           printing=true  piped=false allowed
+"-"                                                  printing=false piped=false piped input does not need a - marker; use -- -
+"-"                                                  printing=false piped=true  piped input does not need a - marker; use -- -
+"- have a look"                                      printing=false piped=true  piped input does not need a - marker; use -- -
+"-p -"                                               printing=true  piped=true  piped input does not need a - marker; use -- -
+"-- - means stdin"                                   printing=false piped=false allowed
+"what does - mean"                                   printing=false piped=false allowed
