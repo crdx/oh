@@ -1,6 +1,10 @@
 package harness
 
-import "crdx.org/oh/internal/app/output"
+import (
+	"strings"
+
+	"crdx.org/oh/internal/app/output"
+)
 
 func stageOpening(screen *output.Screen, leaveAlternate string, shouldReset bool) func() {
 	present := screen.Hold()
@@ -11,4 +15,15 @@ func stageOpening(screen *output.Screen, leaveAlternate string, shouldReset bool
 		screen.Reset()
 	}
 	return present
+}
+
+func presentPreparationNotices(screen *output.Screen, notices string) {
+	if notices == "" {
+		return
+	}
+
+	screen.Line(strings.TrimRight(notices, "\r\n"))
+	if strings.HasSuffix(notices, "\n\n") {
+		screen.Blank()
+	}
 }

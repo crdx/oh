@@ -454,26 +454,96 @@ func TestGoldenDailyModelRefreshRecovery(t *testing.T) {
 			first := run.run(t, "-p", "--yolo", "-m", "opencode-go/fake", "a question") + run.refreshCount(t, 1)
 			name := run.onlySessionName(t)
 			run.ageModelList(t)
-			root, err := os.OpenRoot(run.statePath("data"))
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer func() { _ = root.Close() }()
-			data, err := root.ReadFile("models.json")
-			if err != nil {
-				t.Fatal(err)
-			}
-			previous := bytes.ReplaceAll(data, []byte(`"id": "fake"`), []byte(`"id": "previous-model"`))
-			if bytes.Equal(data, previous) {
-				t.Fatal("the model list holds no model to replace")
-			}
-			if err := root.WriteFile("models.json", previous, 0o600); err != nil {
-				t.Fatal(err)
-			}
+			run.listPreviousModel(t)
 			resumed := run.run(t, "-p", "-r", name, "another question") + run.refreshCount(t, 2)
 			return strings.ReplaceAll(first+resumed, name, "<session>") + run.sessionModels(t)
 		},
+		"a fresh start draws added and removed models apart from the banner": func() string {
+			run := newStartupRun(t, "", "Fresh answer.")
+			run.run(t, "-u")
+			run.ageModelList(t)
+			run.listPreviousModel(t)
+			fresh := run.run(t, "-p", "--yolo", "-m", "opencode-go/fake", "a question") + run.refreshCount(t, 2)
+			return fresh + run.sessionModels(t)
+		},
+		"an explicit update draws added and removed models with one blank before the stored path": func() string {
+			run := newStartupRun(t, "")
+			run.run(t, "-u")
+			run.listPreviousModel(t)
+			updated := run.run(t, "-u") + run.refreshCount(t, 2)
+			return strings.ReplaceAll(updated, run.statePath(), "/state")
+		},
+		"an interactive start draws added and removed models apart from the banner": func() string {
+			run := newStartupRun(t, "")
+			run.run(t, "-u")
+			run.ageModelList(t)
+			run.listPreviousModel(t)
+			conversation := run.rig.start("--yolo", "-m", "opencode-go/fake")
+			conversation.waitFor(readyBanner)
+			opening := openingRows(t, conversation)
+			conversation.quit()
+			return opening + run.refreshCount(t, 2)
+		},
+		"a picked model draws added and removed models apart from the banner": func() string {
+			run := newStartupRun(t, "")
+			run.run(t, "-u")
+			run.ageModelList(t)
+			run.listPreviousModel(t)
+			conversation := run.rig.start("--yolo", "-m")
+			conversation.waitFor("Identifier")
+			conversation.typeText(pressEnter)
+			conversation.waitFor(readyBanner)
+			opening := openingRows(t, conversation)
+			conversation.quit()
+			return opening + run.refreshCount(t, 2)
+		},
+		"a new session draws added and removed models apart from its banner": func() string {
+			run := newStartupRun(t, "[agent]\nmodel = \"opencode-go/fake\"\n")
+			run.run(t, "-u")
+			conversation := run.rig.start("--yolo", "-m", "opencode-go/fake")
+			conversation.waitFor(readyBanner)
+			run.ageModelList(t)
+			run.listPreviousModel(t)
+			conversation.typeText("/new" + pressEnter)
+			conversation.waitForCount(readyBanner, 2)
+			opening := openingRows(t, conversation)
+			conversation.quit()
+			return opening + run.refreshCount(t, 2)
+		},
 	})
+}
+
+func (self *startupRun) listPreviousModel(t *testing.T) {
+	t.Helper()
+
+	root, err := os.OpenRoot(self.statePath("data"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	data, err := root.ReadFile("models.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous := bytes.ReplaceAll(data, []byte(`"id": "fake"`), []byte(`"id": "previous-model"`))
+	if bytes.Equal(data, previous) {
+		t.Fatal("the model list holds no model to replace")
+	}
+	if err := root.WriteFile("models.json", previous, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func openingRows(t *testing.T, conversation *interactiveSession) string {
+	t.Helper()
+
+	rows := conversation.screen()
+	banner := slices.IndexFunc(rows, func(row string) bool { return strings.Contains(row, readyBanner) })
+	if banner < 0 {
+		t.Fatalf("no banner on the screen, which shows:\n%s", strings.Join(rows, "\n"))
+	}
+
+	return strings.Join(append(slices.Clone(rows[:banner]), "<banner>"), "\n") + "\n"
 }
 
 func TestGoldenExecutableCompletionReadsTheConfiguredTools(t *testing.T) {

@@ -524,6 +524,11 @@ func (self NoLoginError) Unwrap() error {
 	return self.Err
 }
 
+type Lineup struct {
+	Choices          []Choice
+	HasChangedModels bool
+}
+
 func Ensure(
 	output io.Writer,
 	endpoint string,
@@ -531,10 +536,10 @@ func Ensure(
 	seenPath string,
 	listProviderModels ProviderLister,
 	isLoggedIn func(providerName string) bool,
-) ([]Choice, error) {
+) (Lineup, error) {
 	cache := loadModelCache(path)
 	if isCacheCurrent(cache, time.Now()) && !hasLoggedInSince(cache, isLoggedIn) {
-		return availableModelChoices(cache), nil
+		return Lineup{Choices: availableModelChoices(cache)}, nil
 	}
 
 	_, _ = fmt.Fprintln(output, style.Subtle(refreshMessage))
@@ -546,21 +551,22 @@ func Ensure(
 
 	reports, err := updateModels(ctx, &reportedText, endpoint, path, seenPath, listProviderModels, false)
 	if err == nil {
-		writeChangedModels(output, reports)
-		return Choices(path), nil
+		hasChangedModels := writeChangedModels(output, reports)
+
+		return Lineup{Choices: Choices(path), HasChangedModels: hasChangedModels}, nil
 	}
 
 	_, _ = io.Copy(output, &reportedText)
 
 	if len(cache.Providers) == 0 {
-		return nil, err
+		return Lineup{}, err
 	}
 
 	_, _ = fmt.Fprintln(output, style.Change("model list not refreshed: %s", err))
 
 	cache.CheckedAt = time.Now()
 
-	return availableModelChoices(cache), saveModelCache(path, cache)
+	return Lineup{Choices: availableModelChoices(cache)}, saveModelCache(path, cache)
 }
 
 func hasLoggedInSince(cache modelCache, isLoggedIn func(providerName string) bool) bool {

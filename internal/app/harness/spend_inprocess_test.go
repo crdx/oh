@@ -64,7 +64,7 @@ func inProcessSpendScreen(t *testing.T, configuration string, rates string) stri
 	t.Cleanup(server.Close)
 	endpoints := backend.EndpointSettings{OverrideURL: endpoint.Addresses(server.URL)[sim.Completions]}
 	var drawn bytes.Buffer
-	choices, err := model.Ensure(&drawn, endpoints.OverrideURL, location.GetModelCachePath(), location.GetSeenModelsPath(),
+	lineup, err := model.Ensure(&drawn, endpoints.OverrideURL, location.GetModelCachePath(), location.GetSeenModelsPath(),
 		func(ctx context.Context, providerName string) ([]agent.Model, error) {
 			return backend.ListModels(ctx, providerName, endpoints)
 		},
@@ -73,7 +73,7 @@ func inProcessSpendScreen(t *testing.T, configuration string, rates string) stri
 	if err != nil {
 		t.Fatal(err)
 	}
-	choice, err := model.Chosen(choices, location.GetSeenModelsPath(), model.OpencodeGoProvider, "fake")
+	choice, err := model.Chosen(lineup.Choices, location.GetSeenModelsPath(), model.OpencodeGoProvider, "fake")
 	if err != nil {
 		t.Fatal(err)
 	}

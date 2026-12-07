@@ -131,10 +131,10 @@ func changeCell(change modelChange) string {
 	return cell
 }
 
-func writeChangedModels(output io.Writer, reports []providerReport) {
+func writeChangedModels(output io.Writer, reports []providerReport) bool {
 	rows := changeRows(reports)
 	if len(rows) == 0 {
-		return
+		return false
 	}
 
 	changedModelsTable := changeTable(rows)
@@ -145,6 +145,8 @@ func writeChangedModels(output io.Writer, reports []providerReport) {
 	for _, row := range rows {
 		writeLine(output, changedModelsTable.Row(row, 0))
 	}
+
+	return true
 }
 
 func providerCells(report providerReport) []string {

@@ -1341,12 +1341,12 @@ func TestEnsuringTheModelListHandsBackWhatTheCacheNowHolds(t *testing.T) {
 			ageModelCache(t, time.Now().Add(-step.age))
 		}
 
-		choices, err := Ensure(io.Discard, step.endpoint, modelCachePath(), seenModelsPath(), step.lister, isLoggedInEverywhere)
+		lineup, err := Ensure(io.Discard, step.endpoint, modelCachePath(), seenModelsPath(), step.lister, isLoggedInEverywhere)
 		if err != nil {
 			t.Fatalf("%s: %v", step.name, err)
 		}
-		if want := Choices(modelCachePath()); len(want) == 0 || !reflect.DeepEqual(choices, want) {
-			t.Errorf("%s: got %d choices, want the %d the cache holds", step.name, len(choices), len(want))
+		if want := Choices(modelCachePath()); len(want) == 0 || !reflect.DeepEqual(lineup.Choices, want) {
+			t.Errorf("%s: got %d choices, want the %d the cache holds", step.name, len(lineup.Choices), len(want))
 		}
 	}
 }

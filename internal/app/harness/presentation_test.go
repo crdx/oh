@@ -30,3 +30,25 @@ func TestGoldenAPickerHandsOverOnlyToTheCompleteOpeningFrame(t *testing.T) {
 		"replace a conversation": func() string { return drawHandoff(true) },
 	})
 }
+
+func TestPreparationNoticesKeepTheirClosingBlankLine(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		notices string
+		want    string
+	}{
+		{name: "no notices", notices: "", want: "banner"},
+		{name: "a notice", notices: "Refreshing\n", want: "Refreshing\nbanner"},
+		{name: "a table set apart", notices: "Refreshing\n\ntable\n\n", want: "Refreshing\n\ntable\n\nbanner"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var written strings.Builder
+			screen := output.New(&written)
+			presentPreparationNotices(screen, test.notices)
+			screen.Line("banner")
+			if got := written.String(); got != test.want {
+				t.Errorf("got %q, want %q", got, test.want)
+			}
+		})
+	}
+}

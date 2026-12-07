@@ -4,6 +4,7 @@
 
 - Maintain the current model selection on fork
 - Only advance the rotation when a session persists
+- Separate the auto-updated model list from the banner
 
 ## [0.39.0] — 2026-12-06
 

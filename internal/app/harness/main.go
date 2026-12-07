@@ -958,7 +958,7 @@ func run(
 		return model.Update(os.Stdout, endpointURL, modelCachePath, seenModelsPath, listProviderModels, inputArgs.IsShowingIgnored)
 	}
 
-	modelChoices, err := model.Ensure(
+	lineup, err := model.Ensure(
 		notices,
 		endpointURL,
 		modelCachePath,
@@ -969,6 +969,10 @@ func run(
 	if err != nil {
 		return err
 	}
+	if lineup.HasChangedModels {
+		_, _ = fmt.Fprintln(notices)
+	}
+	modelChoices := lineup.Choices
 
 	currency := ensureCurrency(ctx, notices, settings.Ui.Currency, isSimulated)
 
@@ -1852,8 +1856,8 @@ func run(
 	presentOpening := stageOpening(screen, alternateScreen.LeaveSequence(), shouldReplaceConversation && resumedSession == nil)
 	if resumedSession != nil {
 		app.restore(resumedSession)
-	} else if preparationNotices.Len() > 0 {
-		screen.Line(strings.TrimRight(preparationNotices.String(), "\r\n"))
+	} else {
+		presentPreparationNotices(screen, preparationNotices.String())
 	}
 	if args.Yolo {
 		app.unconfine()

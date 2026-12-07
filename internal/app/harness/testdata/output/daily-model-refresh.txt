@@ -52,6 +52,86 @@ model refreshes: 2
 session model: opencode-go/fake@high
 session model: opencode-go/fake@high
 
+=== a fresh start draws added and removed models apart from the banner ===
+$ oh -p --yolo -m opencode-go/fake a question
+Refreshing the model list...
+
+Provider     Model           Change
+Codex        fake            added
+Codex        previous-model  removed
+OpenCode Go  fake            added
+OpenCode Go  previous-model  removed
+Anthropic    fake            added
+Anthropic    previous-model  removed
+Ollama       fake            added
+Ollama       previous-model  removed
+
+Agent <session> ready with 1 skill ⧸ 0 snippets ⧸ <context>.
+
+
+ a question
+
+Fresh answer.
+
+oh -r <session>
+[exit 0]
+model refreshes: 2
+session model: opencode-go/fake@high
+
+=== a new session draws added and removed models apart from its banner ===
+Refreshing the model list...
+
+Provider     Model           Change
+Codex        fake            added
+Codex        previous-model  removed
+OpenCode Go  fake            added
+OpenCode Go  previous-model  removed
+Anthropic    fake            added
+Anthropic    previous-model  removed
+Ollama       fake            added
+Ollama       previous-model  removed
+
+<banner>
+model refreshes: 2
+
+=== a picked model draws added and removed models apart from the banner ===
+Refreshing the model list...
+
+Provider     Model           Change
+Codex        fake            added
+Codex        previous-model  removed
+OpenCode Go  fake            added
+OpenCode Go  previous-model  removed
+Anthropic    fake            added
+Anthropic    previous-model  removed
+Ollama       fake            added
+Ollama       previous-model  removed
+
+<banner>
+model refreshes: 2
+
+=== an explicit update draws added and removed models with one blank before the stored path ===
+$ oh -u
+Provider      Models  Selectable  Ignored  Source
+Codex              1           1           models.dev (the endpoint lists no models)
+OpenCode Go        1           1           endpoint+models.dev
+Anthropic          1           1           models.dev (the endpoint lists no models)
+Ollama             1           1           endpoint
+
+Provider     Model           Change
+Codex        fake            added
+Codex        previous-model  removed
+OpenCode Go  fake            added
+OpenCode Go  previous-model  removed
+Anthropic    fake            added
+Anthropic    previous-model  removed
+Ollama       fake            added
+Ollama       previous-model  removed
+
+Stored model list in /state/data/models.json
+[exit 0]
+model refreshes: 2
+
 === an explicit update forces a refresh and keeps the next launch quiet ===
 $ oh -u
 Provider      Models  Selectable  Ignored  Source
@@ -86,6 +166,22 @@ oh -r <session>
 model refreshes: 2
 session model: opencode-go/fake@high
 
+=== an interactive start draws added and removed models apart from the banner ===
+Refreshing the model list...
+
+Provider     Model           Change
+Codex        fake            added
+Codex        previous-model  removed
+OpenCode Go  fake            added
+OpenCode Go  previous-model  removed
+Anthropic    fake            added
+Anthropic    previous-model  removed
+Ollama       fake            added
+Ollama       previous-model  removed
+
+<banner>
+model refreshes: 2
+
 === resuming refreshes the list and draws added and removed models ===
 $ oh -p --yolo -m opencode-go/fake a question
 Refreshing the model list...
@@ -111,6 +207,7 @@ Anthropic    fake            added
 Anthropic    previous-model  removed
 Ollama       fake            added
 Ollama       previous-model  removed
+
 Agent <session> ready with 1 skill ⧸ 0 snippets ⧸ <context>.
 
 

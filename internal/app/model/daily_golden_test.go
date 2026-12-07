@@ -40,10 +40,14 @@ func TestGoldenADailyRefreshKeepsModelsFromAnUnreachableProvider(t *testing.T) {
 			isLoggedIn := func(providerName string) bool { return providerName != OpencodeGoProvider }
 
 			fmt.Fprintln(&output, "=== daily refresh ===")
-			choices, err := Ensure(&output, endpoint, modelCachePath(), seenModelsPath(), lister, isLoggedIn)
+			lineup, err := Ensure(&output, endpoint, modelCachePath(), seenModelsPath(), lister, isLoggedIn)
 			if err != nil {
 				t.Fatal(err)
 			}
+			if !lineup.HasChangedModels {
+				t.Fatal("the daily refresh drew changed models but did not say so")
+			}
+			choices := lineup.Choices
 			retained := loadModelCache(modelCachePath()).Providers[OllamaProvider]
 			if !reflect.DeepEqual(retained, previous) {
 				t.Fatalf("the unreachable provider's listing changed: got %+v, want %+v", retained, previous)
@@ -67,12 +71,12 @@ func TestGoldenADailyRefreshKeepsModelsFromAnUnreachableProvider(t *testing.T) {
 			}
 
 			var nextOutput bytes.Buffer
-			nextChoices, err := Ensure(&nextOutput, deadAddress, modelCachePath(), seenModelsPath(), unreachableProviders, isLoggedIn)
+			nextLineup, err := Ensure(&nextOutput, deadAddress, modelCachePath(), seenModelsPath(), unreachableProviders, isLoggedIn)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if nextOutput.Len() != 0 || !reflect.DeepEqual(nextChoices, choices) {
-				t.Fatalf("the same-day launch refreshed or changed its choices: output %q, choices %+v", nextOutput.String(), nextChoices)
+			if nextOutput.Len() != 0 || nextLineup.HasChangedModels || !reflect.DeepEqual(nextLineup.Choices, choices) {
+				t.Fatalf("the same-day launch refreshed or changed its choices: output %q, lineup %+v", nextOutput.String(), nextLineup)
 			}
 			assertGolden(t, test.name, report(t, output.String()))
 		})
