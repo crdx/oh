@@ -14,6 +14,7 @@ import (
 
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/util/strutil"
 )
 
 const (
@@ -94,7 +95,8 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 				context.Send(expansion)
 				return nil
 			},
-		}.WithExpansion(expand)
+		}.WithExpansion(expand).
+			WithCompletionDetail(strings.Join(strings.Fields(strutil.Printable(prompt)), " "))
 		placeholder := getPlaceholder(argumentName)
 		switch argumentPolicy {
 		case ArgumentsRequired:

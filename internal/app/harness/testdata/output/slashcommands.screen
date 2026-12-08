@@ -72,8 +72,8 @@
 ────────────────────────────────────────────────────────────
 //
 › //help           list the configured snippets
-  //review <args>  Review the named scope.
-  //test [<args>]
+  //review <args>  Review {{.Arg}}.
+  //test [<args>]  Run {{.Arg | default "the tests"}}.
 
 
 
@@ -538,7 +538,7 @@ Review this package.
  │ Usage: //review <args>                                 │
 ─┴────────────────────────────────────────────────────────┴─
 //review
-› //review <args>  Review the named scope.
+› //review <args>  Review {{.Arg}}.
 
 
 
@@ -552,7 +552,7 @@ Review this package.
  │ error calling index: index out of range: 2             │
 ─┴────────────────────────────────────────────────────────┴─
 //broken
-› //broken [<args>]
+› //broken [<args>]  {{index .Args 2}}
 
 ────────────────────────────────────────────────────────────
 === 85 tab expands a multiline snippet ===
@@ -562,3 +562,13 @@ Check all of these:
 - tests
 - documentation
 ────────────────────────────────────────────────────────────
+=== 86 a narrow terminal cuts the previews before the snippet labels ===
+───────────────────────────────────
+//
+› //help           list the config…
+  //review <args>  Review {{.Arg}}.
+  //test [<args>]  Run {{.Arg | de…
+
+
+
+───────────────────────────────────

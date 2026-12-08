@@ -1,6 +1,7 @@
 package slash
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"slices"
@@ -62,6 +63,7 @@ type Command struct {
 	isPathArgumentAfter   func(string) bool
 	argumentUsage         string
 	completionUsage       string
+	completionDetail      string
 	takesAttachedArgument bool
 	allowsManyArguments   bool
 }
@@ -136,6 +138,11 @@ func (self Command) WithArgumentUsage(usage string) Command {
 
 func (self Command) WithCompletionUsage(usage string) Command {
 	self.completionUsage = usage
+	return self
+}
+
+func (self Command) WithCompletionDetail(detail string) Command {
+	self.completionDetail = detail
 	return self
 }
 
@@ -434,7 +441,7 @@ func (self Registry) Completions(prefix string) []Completion {
 			completions[i] = Completion{
 				Text:           text,
 				Label:          label,
-				Description:    command.Description,
+				Description:    cmp.Or(command.completionDetail, command.Description),
 				TakesArguments: command.takesArguments(),
 				IsFinal:        command.argumentUsage == "" && command.listArguments == nil && command.completeArgument == nil,
 			}

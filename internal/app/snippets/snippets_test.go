@@ -8,6 +8,7 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/pkg/agent"
 )
 
@@ -400,6 +401,34 @@ func TestAnInferredPolicyIsEnforced(t *testing.T) {
 		if err := invocation.Command.Run(&snippetContext{}, invocation.Arguments); !slash.IsUsageError(err) {
 			t.Errorf("%s got error %v, want usage error", input, err)
 		}
+	}
+}
+
+func TestSnippetCompletionShowsTheTemplateOnOneLine(t *testing.T) {
+	set, err := snippets.New(map[string]snippets.Definition{
+		"review": {
+			Prompt:      "  Review café {{ .Question }}.\r\n\r\n\t\x1b[31mKeep it brief.\x1b[0m\rThen check tests.  ",
+			Description: "Review a scope.",
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry, err := slash.NewRegistry(set)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := slash.NewSource(func() slash.Registry { return registry })
+
+	got := source.Results(trigger.Word{Query: "//re"}, 1).Items
+	want := []trigger.Result{{
+		Label:       "//review <question>",
+		Detail:      "Review café {{ .Question }}. Keep it brief. Then check tests.",
+		Text:        "//review ",
+		IsOpenEnded: true,
+	}}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
 

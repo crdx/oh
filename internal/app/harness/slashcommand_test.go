@@ -543,6 +543,12 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 				}
 			},
 		),
+		"86 a narrow terminal cuts the previews before the snippet labels": {
+			columns: 35,
+			lines:   24,
+			commands: slashGoldenRegistry,
+			steps:    typing("//"),
+		},
 	}
 }
 

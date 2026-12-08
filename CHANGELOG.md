@@ -3,6 +3,7 @@
 ## [Next]
 
 - Refuse a lonely dash at the start of the prompt
+- Show single-line previews beside snippet completions
 
 ## [0.39.1] — 2026-12-07
 
