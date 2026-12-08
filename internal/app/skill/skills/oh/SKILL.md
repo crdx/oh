@@ -1,11 +1,11 @@
 ---
 name: oh
-description: oh's own configuration, capabilities, sandbox grants, skill layout, and stored sessions. Use when editing oh.toml or oh/config.toml, granting an agent read/write/shell/network, adding a sandbox path or a skill, working out why oh refused a file or command, reading what earlier sessions did, or if working on the oh harness itself.
+description: oh's own configuration, capabilities, sandbox grants, skill layout, and stored sessions. Use when editing oh.toml or oh/config.toml, granting an agent read/write/shell/network, adding a sandbox path or a skill, working out why oh refused a file or command, reading what earlier sessions did, or if working on oh itself.
 ---
 
 # oh
 
-oh is a terminal agent. One session is one conversation, its tools gated by capabilities, its reads and writes confined to granted paths, its journal stored and replayable.
+oh is a terminal-based development environment for agents. One session is one conversation, its tools gated by capabilities, its reads and writes confined to granted paths, its journal stored and replayable.
 
 This skill ships inside the binary and describes the version running.
 
@@ -111,7 +111,7 @@ The decorations are `bold`, `faint`, `italic`, `underline`, `blink`, `reverse`, 
 | `dim`             | reasoning, tool results, rules, quotes, comments |
 | `accent`          | prompt, spinner, subject, inline code, bullets   |
 | `user`            | the background behind a user message             |
-| `harness`         | the background behind a harness message          |
+| `harness`         | the background behind an environmental note      |
 | `status_success`  | reads, inserted lines, a cheap turn              |
 | `status_info`     | shell, network, git, links, diff hunks           |
 | `status_warning`  | writes, headings, changes, a stopped turn        |

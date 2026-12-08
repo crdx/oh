@@ -22,7 +22,7 @@ func (notes) Wrap(note agent.Note) string {
 }
 
 func (notes) Rule() string {
-	return "User messages may include <turn_aborted>, <user_shell_command>, <environment_context>, and <codex_internal_context> tags. They are added automatically by the harness, and are not written by the user."
+	return "User messages may include <turn_aborted>, <user_shell_command>, <environment_context>, and <codex_internal_context> tags. They are added automatically by the environment, and are not written by the user."
 }
 
 func (self *Client) NoteFormat() agent.NoteFormat {

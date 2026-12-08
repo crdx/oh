@@ -59,9 +59,9 @@ var (
 		"tildeRules":               tildeRules,
 		"titleSection":             titleSection,
 	}).Parse(hereduck.D(`
-		{{ sandboxHeader .Yolo .ShellOffered }}# Harness
+		{{ sandboxHeader .Yolo .ShellOffered }}# Environment
 
-		- You run inside the "oh" harness
+		- You run inside the "oh" agent environment
 		- {{ .NoteRule }}
 		- Session directories are under {{ .SessionsDir }}, one per session name
 		- This session's directory is {{ .SessionDir }}

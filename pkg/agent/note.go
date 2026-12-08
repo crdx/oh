@@ -39,7 +39,7 @@ func (systemReminders) Wrap(note Note) string {
 }
 
 func (systemReminders) Rule() string {
-	return "User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user."
+	return "User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user."
 }
 
 func WrapNote(tag string, text string) string {

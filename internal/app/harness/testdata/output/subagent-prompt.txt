@@ -4,7 +4,7 @@
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -66,7 +66,7 @@
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -128,7 +128,7 @@
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -180,7 +180,7 @@
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <turn_aborted>, <user_shell_command>, <environment_context>, and <codex_internal_context> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <turn_aborted>, <user_shell_command>, <environment_context>, and <codex_internal_context> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -242,7 +242,7 @@
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -308,7 +308,7 @@ You are a careful explorer.
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -382,7 +382,7 @@ You are a careful explorer.
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -440,7 +440,7 @@ You are a careful explorer.
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -495,7 +495,7 @@ You are a careful explorer.
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -569,7 +569,7 @@ When a task matches a skill description below, use the read tool to read its SKI
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -633,7 +633,7 @@ Answer in one sentence.
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -691,7 +691,7 @@ Answer in one sentence.
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 
@@ -773,7 +773,7 @@ Use the skills.
 - You are a subagent of session tame-impala
 - Report your findings in your final answer
 - Your parent may send you messages while you work, and follow-ups after you answer
-- User messages may include <system-reminder> tags. They are added automatically by the harness, and are not written by the user.
+- User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user.
 
 # Scope
 

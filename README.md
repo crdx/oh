@@ -1,12 +1,12 @@
 # oh
 
-**oh** is a command-line coding harness with a focus on security, speed, and robustness.
+**oh** is a command-line development environment for agents with a focus on security, speed, and robustness.
 
 Read the documentation at [textplain.org/oh](https://textplain.org/oh?ref=readme).
 
 ## Security
 
-Agent sandboxing does not have to be reserved for the cloud. The right security approach is not to throw your harness in a container and call it a day, because that treats both the harness and the model as untrusted. Security should be a first-class harness feature, not _just_ because it's very important to get right.
+Agent sandboxing does not have to be reserved for the cloud. The right security approach is not to put it in a container and call it a day, because that treats both oh and the model as untrusted. Security should be a first-class feature of the environment, not _just_ because it's very important to get right.
 
 The Linux kernel is full of great sandboxing features we can use to restrict a model:
 

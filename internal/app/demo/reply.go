@@ -55,8 +55,8 @@ func main() {
 | Part      | Where it comes from |
 |:----------|:--------------------|
 | answer    | a table of phrases  |
-| tools     | the harness         |
-| the words | you                 |
+| tools     | the environment     |
+| words     | you, the user       |
 
 ` + "```mermaid" + `
 graph LR
