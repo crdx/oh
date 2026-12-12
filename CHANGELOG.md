@@ -2,6 +2,8 @@
 
 ## [Next]
 
+## [0.40.1] — 2026-12-12
+
 - Restore keyboard mode when leaving pickers
 - Fix system prompt caching for GPT 6.2+
 - Default to provider breakdown in analyse, with a flag to expand
