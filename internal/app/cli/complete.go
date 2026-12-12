@@ -35,21 +35,16 @@ const (
 )
 
 func completionRequest(args []string) (string, string, bool) {
-	if len(args) == 0 || args[0] != completeFlag {
-		return "", "", false
-	}
-
-	rest := args[1:]
-	if len(rest) == 0 {
+	if len(args) < 2 || args[0] != completeFlag {
 		return "", "", false
 	}
 
 	var word string
-	if len(rest) > 1 {
-		word = rest[1]
+	if len(args) > 2 {
+		word = args[2]
 	}
 
-	return rest[0], word, true
+	return args[1], word, true
 }
 
 type Sources struct {

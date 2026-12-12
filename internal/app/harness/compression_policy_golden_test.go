@@ -236,7 +236,9 @@ func compressionPolicyReport(t *testing.T, test compressionPolicyCase) string {
 		if response.status != http.StatusOK {
 			writer.Header().Set("Content-Type", "application/json")
 			writer.WriteHeader(response.status)
-			_ = json.NewEncoder(writer).Encode(map[string]any{"error": map[string]string{"message": response.message}})
+			if err := json.NewEncoder(writer).Encode(map[string]map[string]string{"error": {"message": response.message}}); err != nil {
+				t.Error(err)
+			}
 			return
 		}
 		writer.Header().Set("Content-Type", "text/event-stream")

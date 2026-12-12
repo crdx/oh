@@ -61,7 +61,7 @@ const handledRights = rightsWrite | rightsDevice | accessExecute
 
 type rulesetAttr struct {
 	handledAccessFS    uint64
-	handledAccessNet   uint64
+	_                  uint64
 	scopedRestrictions uint64
 }
 
