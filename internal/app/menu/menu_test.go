@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/ansi"
+	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/style"
 )
 
@@ -26,12 +27,13 @@ func TestMenuPresentationAlwaysRestoresTheCursorAndStyle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if output.String() != ansi.Frame(hideCursor+frame) {
+	opening := ansi.Frame(key.Enable + hideCursor + frame)
+	if output.String() != opening {
 		t.Errorf("menu began with %q", output.String())
 	}
 
 	restore()
-	want := ansi.Frame(hideCursor+frame) + ansi.Frame(restoreMenuPresentation)
+	want := opening + ansi.Frame(ansi.Reset+showCursor+key.Disable)
 	if output.String() != want {
 		t.Errorf("menu lifecycle wrote %q, want %q", output.String(), want)
 	}

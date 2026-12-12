@@ -7,8 +7,6 @@ import (
 
 	"golang.org/x/sys/unix"
 	"golang.org/x/term"
-
-	"crdx.org/oh/internal/app/key"
 )
 
 var ErrNotTerminal = errors.New("not a terminal")
@@ -63,10 +61,5 @@ func Raw(terminal *os.File, screen io.Writer) (func(), error) {
 		return nil, err
 	}
 
-	_, _ = io.WriteString(screen, key.Enable)
-
-	return func() {
-		_, _ = io.WriteString(screen, key.Disable)
-		_ = term.Restore(int(terminal.Fd()), terminalState)
-	}, nil
+	return func() { _ = term.Restore(int(terminal.Fd()), terminalState) }, nil
 }

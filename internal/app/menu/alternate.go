@@ -6,7 +6,13 @@ import (
 
 	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/interaction"
+	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/tty"
+)
+
+const (
+	enterScreen = ansi.EnterAltScreen + ansi.HideCursor + key.Enable
+	leaveScreen = key.Disable + ansi.LeaveAltScreen
 )
 
 type AlternateScreen struct {
@@ -45,7 +51,7 @@ func (self *AlternateScreen) LeaveSequence() string {
 	if self.restore == nil {
 		return ""
 	}
-	return ansi.LeaveAltScreen + ansi.HideCursor
+	return leaveScreen + ansi.HideCursor
 }
 
 func (self *AlternateScreen) Release() {
@@ -65,7 +71,7 @@ func (self *AlternateScreen) Close() {
 
 func (self *AlternateScreen) draw(frame string) {
 	if self.restore == nil {
-		self.restore = func() { write(self.output, ansi.Frame(ansi.LeaveAltScreen+ansi.ShowCursor)) }
+		self.restore = func() { write(self.output, ansi.Frame(leaveScreen+ansi.ShowCursor)) }
 		if tty.Is(self.output) {
 			self.stopWatching = tty.RestoreOnSignal(self.restore)
 		}

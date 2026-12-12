@@ -1,8 +1,8 @@
 === replace a conversation ===
-\e[?2026h\e[?25l\e[?1049l\e[?25l\e[H\e[2J\e[3J\e[?7l\rThe conversation is ready.\e[K\r
+\e[?2026h\e[?25l\e[?5522l\e[?1004l\e[?2004l\e[<u\e[?1049l\e[?25l\e[H\e[2J\e[3J\e[>1u\e[?2004h\e[?1004h\e[?5522h\e[?7l\rThe conversation is ready.\e[K\r
 \e[K\r
 A draft\e[K\r\e[7C\e[?25h\e[?2026l
 === start a fresh session ===
-\e[?2026h\e[?25l\e[?1049l\e[?25l\e[?7l\rThe conversation is ready.\e[K\r
+\e[?2026h\e[?25l\e[?5522l\e[?1004l\e[?2004l\e[<u\e[?1049l\e[?25l\e[>1u\e[?2004h\e[?1004h\e[?5522h\e[?7l\rThe conversation is ready.\e[K\r
 \e[K\r
 A draft\e[K\r\e[7C\e[?25h\e[?2026l

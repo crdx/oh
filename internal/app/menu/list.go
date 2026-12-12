@@ -24,10 +24,9 @@ import (
 )
 
 const (
-	enterScreen = ansi.EnterAltScreen + hideCursor
-	homeCursor  = ansi.Home
-	eraseLine   = ansi.EraseLine
-	eraseBelow  = ansi.EraseBelow
+	homeCursor = ansi.Home
+	eraseLine  = ansi.EraseLine
+	eraseBelow = ansi.EraseBelow
 )
 
 const EffortColumn = 8

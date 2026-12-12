@@ -292,13 +292,11 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		return self.transition
 	}
 
-	restoreTTY, err := tty.Raw(self.getKeyboard(), os.Stdout)
-	if err != nil {
+	if err := self.claimTTY(); err != nil {
 		presentOpening()
 		self.plainly(history, message)
 		return self.transition
 	}
-	self.restoreTTY = restoreTTY
 
 	restoreTitle := self.terminal.Begin(self.mode.Current())
 	restoreCursor := self.screen.BeginEditing()
@@ -386,8 +384,19 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 	return self.transition
 }
 
+func (self *App) claimTTY() error {
+	restore, err := tty.Raw(self.getKeyboard(), os.Stdout)
+	if err != nil {
+		return err
+	}
+	self.restoreTTY = restore
+	self.screen.WriteEscape(key.Enable)
+	return nil
+}
+
 func (self *App) takeBackTTY() {
 	if self.restoreTTY != nil {
+		_, _ = io.WriteString(os.Stdout, key.Disable)
 		self.restoreTTY()
 		self.restoreTTY = nil
 	}

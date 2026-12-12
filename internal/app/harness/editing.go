@@ -13,7 +13,6 @@ import (
 	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/pkg/agent"
 )
 
@@ -47,11 +46,9 @@ func (self heldTerminal) Release() {
 }
 
 func (self heldTerminal) Claim() error {
-	restoreTTY, err := tty.Raw(self.app.getKeyboard(), os.Stdout)
-	if err != nil {
+	if err := self.app.claimTTY(); err != nil {
 		return err
 	}
-	self.app.restoreTTY = restoreTTY
 	self.app.screen.BeginEditing()
 	self.app.keypresses.Resume()
 

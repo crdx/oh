@@ -427,7 +427,7 @@ func TestThePickerSwitchesScreensOnlyWithACompleteFrame(t *testing.T) {
 		if !strings.HasPrefix(writes[1], ansi.BeginFrame) || strings.Contains(writes[1], ansi.EnterAltScreen) {
 			t.Errorf("the picker did not repaint inside its own buffer: %q", writes[1])
 		}
-		if !shouldChoose && writes[2] != ansi.Frame(ansi.LeaveAltScreen+ansi.ShowCursor) {
+		if !shouldChoose && writes[2] != ansi.Frame(key.Disable+ansi.LeaveAltScreen+ansi.ShowCursor) {
 			t.Errorf("cancelling left the terminal in the picker: %q", writes[2])
 		}
 	}
@@ -447,7 +447,7 @@ func TestReopeningAnAlternateScreenKeepsItsOutput(t *testing.T) {
 	alternateScreen.draw("second menu")
 	alternateScreen.Close()
 
-	leave := ansi.Frame(ansi.LeaveAltScreen + ansi.ShowCursor)
+	leave := ansi.Frame(key.Disable + ansi.LeaveAltScreen + ansi.ShowCursor)
 	want := []string{ansi.Frame(enterScreen + "first menu"), leave, ansi.Frame(enterScreen + "second menu"), leave}
 	if !slices.Equal(writes, want) {
 		t.Fatalf("got terminal writes %q, want %q", writes, want)

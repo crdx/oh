@@ -19,6 +19,7 @@ import (
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/background"
 	"crdx.org/oh/internal/app/config"
+	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/ptytest"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/tr"
@@ -160,8 +161,10 @@ func TestTheSessionPickerUsesTheWorkspaceTheme(t *testing.T) {
 	if stream := session.String(); !strings.Contains(stream, "\x1b[38;2;1;2;3m") {
 		t.Errorf("session picker did not use the workspace accent: %q", stream)
 	}
-	session.typeText("\x03")
+	session.typeText(pressCtrlC)
+	session.waitFor(ansi.LeaveAltScreen)
 	session.waitToExit()
+	session.requireTerminalModes(pickerModes)
 }
 
 const pickerNameCells = 16
@@ -258,6 +261,8 @@ func TestTheModelPickerStaysVisibleUntilTheSessionIsReady(t *testing.T) {
 				t.Fatalf("expected one opening frame that preserves the shell scrollback: %q", firstFrame)
 			}
 			session.quit()
+			session.waitForCount(key.Disable, 2)
+			session.requireTerminalModes(pickerModes + key.Enable + key.Disable)
 		})
 	}
 }
@@ -271,6 +276,7 @@ func TestTheModelPickerRestoresTheShellBeforeAStartupError(t *testing.T) {
 	beforeChoice := session.Len()
 	session.typeText(pressEnter)
 	session.waitFor(diagnostic)
+	session.requireTerminalModes(pickerModes)
 	opening := session.String()[beforeChoice:]
 	leftPicker := strings.Index(opening, ansi.LeaveAltScreen)
 	printedError := strings.Index(opening, diagnostic)
@@ -279,13 +285,26 @@ func TestTheModelPickerRestoresTheShellBeforeAStartupError(t *testing.T) {
 	}
 }
 
+const pickerModes = ansi.EnterAltScreen + key.Enable + key.Disable + ansi.LeaveAltScreen
+
+func (self *interactiveSession) requireTerminalModes(want string) {
+	self.t.Helper()
+
+	modes := regexp.MustCompile(`\x1b\[(?:\?1049[hl]|[<>]1?u|\?(?:1004|2004|5522)[hl])`)
+	if got := strings.Join(modes.FindAllString(self.String(), -1), ""); got != want {
+		self.t.Errorf("terminal modes changed in order %q, want %q", got, want)
+	}
+}
+
 func TestAModelPickerLeftWithoutAChoiceStartsNothing(t *testing.T) {
 	rig := newInteractiveRig(t)
 
 	session := rig.start("-m")
 	session.waitFor("fake")
-	session.typeText("\x03")
+	session.typeText("\x1b[99;5u")
+	session.waitFor(ansi.LeaveAltScreen)
 	session.waitToExit()
+	session.requireTerminalModes(pickerModes)
 	if drawn := session.String(); strings.Count(drawn, ansi.LeaveAltScreen) != 1 || strings.Contains(drawn, graphicsProbe) {
 		t.Fatalf("cancelling did not restore the shell and stop startup: %q", drawn)
 	}

@@ -20,7 +20,7 @@ const (
 	clearLine               = ansi.EraseRow
 	hideCursor              = ansi.HideCursor
 	showCursor              = ansi.ShowCursor
-	restoreMenuPresentation = ansi.Reset + showCursor
+	restoreMenuPresentation = ansi.Reset + showCursor + key.Disable
 )
 
 func ChooseIndex(terminal *os.File, output io.Writer, prompt string, labels []string) (int, error) {
@@ -91,7 +91,7 @@ func ChooseIndex(terminal *os.File, output io.Writer, prompt string, labels []st
 
 func beginMenuPresentation(output io.Writer, frame string) (func(), error) {
 	restore := func() { _, _ = io.WriteString(output, ansi.Frame(restoreMenuPresentation)) }
-	if _, err := io.WriteString(output, ansi.Frame(hideCursor+frame)); err != nil {
+	if _, err := io.WriteString(output, ansi.Frame(key.Enable+hideCursor+frame)); err != nil {
 		restore()
 		return nil, err
 	}
