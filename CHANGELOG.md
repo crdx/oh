@@ -2,6 +2,8 @@
 
 ## [Next]
 
+## [0.40.0] — 2026-12-12
+
 - Refuse a lonely dash at the start of the prompt
 - Show single-line previews beside snippet completions
 
