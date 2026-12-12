@@ -50,6 +50,73 @@
                 "peakInputTokens": 12000
             }
         ],
+        "models": [
+            {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5",
+                "sessions": 1,
+                "requests": 3,
+                "hits": 2,
+                "misses": 1,
+                "inputTokens": 200000,
+                "cachedTokens": 180000,
+                "writtenTokens": 10000,
+                "outputTokens": 4000,
+                "peakInputTokens": 90000
+            },
+            {
+                "provider": "anthropic",
+                "model": "claude-sonnet-4-6",
+                "sessions": 1,
+                "requests": 5,
+                "hits": 4,
+                "misses": 1,
+                "inputTokens": 300000,
+                "cachedTokens": 270000,
+                "writtenTokens": 15000,
+                "outputTokens": 9000,
+                "peakInputTokens": 100000
+            },
+            {
+                "provider": "codex",
+                "model": "gpt-5.6-sol",
+                "sessions": 1,
+                "requests": 10,
+                "hits": 7,
+                "misses": 3,
+                "inputTokens": 250000,
+                "cachedTokens": 175000,
+                "writtenTokens": 10000,
+                "outputTokens": 22000,
+                "peakInputTokens": 40000
+            },
+            {
+                "provider": "ollama",
+                "model": "qwen3.8:27b",
+                "sessions": 1,
+                "requests": 4,
+                "hits": 0,
+                "misses": 4,
+                "inputTokens": 60000,
+                "cachedTokens": 0,
+                "writtenTokens": 0,
+                "outputTokens": 2500,
+                "peakInputTokens": 20000
+            },
+            {
+                "provider": "openrouter",
+                "model": "kimi-k2-thinking",
+                "sessions": 1,
+                "requests": 1,
+                "hits": 0,
+                "misses": 1,
+                "inputTokens": 12000,
+                "cachedTokens": 0,
+                "writtenTokens": 0,
+                "outputTokens": 150,
+                "peakInputTokens": 12000
+            }
+        ],
         "total": {
             "sessions": 5,
             "requests": 23,
@@ -63,17 +130,79 @@
         }
     },
     "models": {
-        "models": [
+        "providers": [
             {
                 "provider": "anthropic",
-                "model": "claude-sonnet-4-6",
+                "model": "",
                 "sessions": 2,
                 "requests": 8,
                 "inputTokens": 500000,
                 "cachedTokens": 450000,
                 "writtenTokens": 25000,
                 "outputTokens": 13000,
-                "spend": 0.49874999999999997,
+                "spend": 0.37775,
+                "isPriced": true
+            },
+            {
+                "provider": "codex",
+                "model": "",
+                "sessions": 1,
+                "requests": 10,
+                "inputTokens": 250000,
+                "cachedTokens": 175000,
+                "writtenTokens": 10000,
+                "outputTokens": 22000,
+                "spend": 0.323125,
+                "isPriced": true
+            },
+            {
+                "provider": "ollama",
+                "model": "",
+                "sessions": 1,
+                "requests": 4,
+                "inputTokens": 60000,
+                "cachedTokens": 0,
+                "writtenTokens": 0,
+                "outputTokens": 2500,
+                "spend": 0,
+                "isPriced": false
+            },
+            {
+                "provider": "openrouter",
+                "model": "",
+                "sessions": 1,
+                "requests": 1,
+                "inputTokens": 12000,
+                "cachedTokens": 0,
+                "writtenTokens": 0,
+                "outputTokens": 150,
+                "spend": 0,
+                "isPriced": false
+            }
+        ],
+        "models": [
+            {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5",
+                "sessions": 1,
+                "requests": 3,
+                "inputTokens": 200000,
+                "cachedTokens": 180000,
+                "writtenTokens": 10000,
+                "outputTokens": 4000,
+                "spend": 0.0605,
+                "isPriced": true
+            },
+            {
+                "provider": "anthropic",
+                "model": "claude-sonnet-4-6",
+                "sessions": 1,
+                "requests": 5,
+                "inputTokens": 300000,
+                "cachedTokens": 270000,
+                "writtenTokens": 15000,
+                "outputTokens": 9000,
+                "spend": 0.31725,
                 "isPriced": true
             },
             {
@@ -122,7 +251,7 @@
             "cachedTokens": 625000,
             "writtenTokens": 35000,
             "outputTokens": 37650,
-            "spend": 0.8218749999999999,
+            "spend": 0.7008749999999999,
             "isPriced": true
         },
         "unpricedModels": 2
@@ -167,6 +296,73 @@
             },
             {
                 "provider": "openrouter",
+                "sessions": 1,
+                "turns": 0,
+                "prompts": 1,
+                "replies": 0,
+                "reasoningBlocks": 0,
+                "toolCalls": 0,
+                "turnTime": 0,
+                "longestTurn": 0,
+                "sessionTime": 180000000000
+            }
+        ],
+        "models": [
+            {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5",
+                "sessions": 1,
+                "turns": 3,
+                "prompts": 3,
+                "replies": 3,
+                "reasoningBlocks": 0,
+                "toolCalls": 4,
+                "turnTime": 90000000000,
+                "longestTurn": 50000000000,
+                "sessionTime": 480000000000
+            },
+            {
+                "provider": "anthropic",
+                "model": "claude-sonnet-4-6",
+                "sessions": 1,
+                "turns": 5,
+                "prompts": 5,
+                "replies": 5,
+                "reasoningBlocks": 12,
+                "toolCalls": 31,
+                "turnTime": 360000000000,
+                "longestTurn": 120000000000,
+                "sessionTime": 2520000000000
+            },
+            {
+                "provider": "codex",
+                "model": "gpt-5.6-sol",
+                "sessions": 1,
+                "turns": 10,
+                "prompts": 11,
+                "replies": 9,
+                "reasoningBlocks": 44,
+                "toolCalls": 120,
+                "turnTime": 1500000000000,
+                "longestTurn": 300000000000,
+                "sessionTime": 5700000000000
+            },
+            {
+                "provider": "ollama",
+                "model": "qwen3.8:27b",
+                "sessions": 1,
+                "turns": 4,
+                "prompts": 4,
+                "replies": 4,
+                "reasoningBlocks": 0,
+                "toolCalls": 6,
+                "turnTime": 120000000000,
+                "longestTurn": 45000000000,
+                "sessionTime": 720000000000
+            },
+            {
+                "provider": "openrouter",
+                "model": "kimi-k2-thinking",
                 "sessions": 1,
                 "turns": 0,
                 "prompts": 1,
@@ -245,6 +441,98 @@
             },
             {
                 "provider": "openrouter",
+                "sessions": 1,
+                "retries": 0,
+                "compressionRejections": 0,
+                "interruptions": 0,
+                "failures": 1,
+                "silentTurns": 0,
+                "prefixRewrites": 0,
+                "cacheRebuilds": {
+                    "reopenings": 0,
+                    "expiries": 0,
+                    "settlements": 0,
+                    "rebuilds": 0,
+                    "writtenTokens": 0
+                }
+            }
+        ],
+        "models": [
+            {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5",
+                "sessions": 1,
+                "retries": 0,
+                "compressionRejections": 0,
+                "interruptions": 2,
+                "failures": 0,
+                "silentTurns": 1,
+                "prefixRewrites": 0,
+                "cacheRebuilds": {
+                    "reopenings": 0,
+                    "expiries": 0,
+                    "settlements": 0,
+                    "rebuilds": 0,
+                    "writtenTokens": 0
+                }
+            },
+            {
+                "provider": "anthropic",
+                "model": "claude-sonnet-4-6",
+                "sessions": 1,
+                "retries": 1,
+                "compressionRejections": 2,
+                "interruptions": 0,
+                "failures": 0,
+                "silentTurns": 0,
+                "prefixRewrites": 0,
+                "cacheRebuilds": {
+                    "reopenings": 0,
+                    "expiries": 1,
+                    "settlements": 0,
+                    "rebuilds": 0,
+                    "writtenTokens": 15000
+                }
+            },
+            {
+                "provider": "codex",
+                "model": "gpt-5.6-sol",
+                "sessions": 1,
+                "retries": 3,
+                "compressionRejections": 1,
+                "interruptions": 0,
+                "failures": 1,
+                "silentTurns": 0,
+                "prefixRewrites": 2,
+                "cacheRebuilds": {
+                    "reopenings": 1,
+                    "expiries": 0,
+                    "settlements": 2,
+                    "rebuilds": 0,
+                    "writtenTokens": 30000
+                }
+            },
+            {
+                "provider": "ollama",
+                "model": "qwen3.8:27b",
+                "sessions": 1,
+                "retries": 0,
+                "compressionRejections": 0,
+                "interruptions": 0,
+                "failures": 0,
+                "silentTurns": 0,
+                "prefixRewrites": 0,
+                "cacheRebuilds": {
+                    "reopenings": 0,
+                    "expiries": 0,
+                    "settlements": 0,
+                    "rebuilds": 0,
+                    "writtenTokens": 0
+                }
+            },
+            {
+                "provider": "openrouter",
+                "model": "kimi-k2-thinking",
                 "sessions": 1,
                 "retries": 0,
                 "compressionRejections": 0,
@@ -378,7 +666,7 @@
         {
             "name": "quiet-otter",
             "provider": "anthropic",
-            "model": "claude-sonnet-4-6",
+            "model": "claude-haiku-5-5",
             "effort": "medium",
             "started": "2026-09-01T10:00:00Z",
             "ended": "2026-09-01T10:08:00Z",
@@ -429,7 +717,7 @@
                     "took": 1000000000
                 }
             ],
-            "spend": 0.1815,
+            "spend": 0.0605,
             "isPriced": true
         },
         {

@@ -23,6 +23,7 @@ type SessionStatistics struct {
 
 type CacheStatistics struct {
 	Provider        string `json:"provider,omitempty"`
+	Model           string `json:"model,omitempty"`
 	Sessions        int    `json:"sessions"`
 	Requests        int    `json:"requests"`
 	Hits            int    `json:"hits"`
@@ -36,6 +37,7 @@ type CacheStatistics struct {
 
 type ActivityStatistics struct {
 	Provider        string        `json:"provider,omitempty"`
+	Model           string        `json:"model,omitempty"`
 	Sessions        int           `json:"sessions"`
 	Turns           int           `json:"turns"`
 	Prompts         int           `json:"prompts"`
@@ -49,6 +51,7 @@ type ActivityStatistics struct {
 
 type FaultStatistics struct {
 	Provider              string            `json:"provider,omitempty"`
+	Model                 string            `json:"model,omitempty"`
 	Sessions              int               `json:"sessions"`
 	Retries               int               `json:"retries"`
 	CompressionRejections int               `json:"compressionRejections"`

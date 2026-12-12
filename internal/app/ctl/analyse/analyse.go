@@ -30,8 +30,9 @@ Usage:
     $0 --ctl analyse [options] [<session>...]
 
 Options:
-    -j, --json    Write the analysis as JSON
-    -h, --help    Show this help
+    -e, --expand    Expand each provider into its models
+    -j, --json      Write the analysis as JSON
+    -h, --help      Show this help
 `
 
 const journalTranscriptName = "session.jsonl"
@@ -39,6 +40,7 @@ const journalTranscriptName = "session.jsonl"
 type inputOpts struct {
 	IsControlling bool     `docopt:"--ctl"`
 	Analyse       bool     `docopt:"analyse"`
+	Expand        bool     `docopt:"--expand"`
 	JSON          bool     `docopt:"--json"`
 	Sessions      []string `docopt:"<session>"`
 }
@@ -56,10 +58,12 @@ type Analysis struct {
 
 type PromptCacheAnalysis struct {
 	Providers []CacheStatistics `json:"providers"`
+	Models    []CacheStatistics `json:"models"`
 	Total     CacheStatistics   `json:"total"`
 }
 
 type ModelAnalysis struct {
+	Providers      []ModelStatistics `json:"providers"`
 	Models         []ModelStatistics `json:"models"`
 	Total          ModelStatistics   `json:"total"`
 	UnpricedModels int               `json:"unpricedModels"`
@@ -67,11 +71,13 @@ type ModelAnalysis struct {
 
 type ActivityAnalysis struct {
 	Providers []ActivityStatistics `json:"providers"`
+	Models    []ActivityStatistics `json:"models"`
 	Total     ActivityStatistics   `json:"total"`
 }
 
 type FaultAnalysis struct {
 	Providers []FaultStatistics `json:"providers"`
+	Models    []FaultStatistics `json:"models"`
 	Total     FaultStatistics   `json:"total"`
 }
 
@@ -80,7 +86,7 @@ type ToolAnalysis struct {
 	Total ToolStatistics   `json:"total"`
 }
 
-const analysisCacheFormat = 8
+const analysisCacheFormat = 9
 
 type analysisCache struct {
 	Format   int                      `json:"format"`
@@ -101,6 +107,7 @@ type Settings struct {
 	ModelCachePath string
 	Currency       money.Currency
 	Names          []string
+	IsByModel      bool
 	IsJSON         bool
 }
 
@@ -113,6 +120,7 @@ func Run() error {
 		ModelCachePath: location.GetModelCachePath(),
 		Currency:       readCurrency(),
 		Names:          options.Sessions,
+		IsByModel:      options.Expand,
 		IsJSON:         options.JSON,
 	}, console.Standard())
 }
@@ -152,6 +160,7 @@ func run(settings Settings, output console.Output) error {
 	return writeText(analysis, presentation{
 		currency:     settings.Currency,
 		isPerSession: len(settings.Names) > 0,
+		isByModel:    settings.IsByModel,
 	}, output.Screen)
 }
 
@@ -264,8 +273,12 @@ func readSessions(directory string, cachePath string, names []string) ([]Session
 
 func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 	cacheByProvider := map[string]*CacheStatistics{}
+	cacheByModel := map[string]*CacheStatistics{}
 	activityByProvider := map[string]*ActivityStatistics{}
+	activityByModel := map[string]*ActivityStatistics{}
 	faultsByProvider := map[string]*FaultStatistics{}
+	faultsByModel := map[string]*FaultStatistics{}
+	spendByProvider := map[string]*ModelStatistics{}
 	modelsByName := map[string]*ModelStatistics{}
 	toolsByName := map[string]*ToolStatistics{}
 
@@ -278,19 +291,37 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 			gather(cacheByProvider, statistics.Provider, statistics.Cache, func(into *CacheStatistics) {
 				into.Provider = statistics.Provider
 			})
+			gather(cacheByModel, priceKey(statistics.Provider, statistics.Model), statistics.Cache,
+				func(into *CacheStatistics) {
+					into.Provider = statistics.Provider
+					into.Model = statistics.Model
+				})
 		}
 		if statistics.Activity != (ActivityStatistics{}) {
 			gather(activityByProvider, statistics.Provider, statistics.Activity, func(into *ActivityStatistics) {
 				into.Provider = statistics.Provider
 			})
+			gather(activityByModel, priceKey(statistics.Provider, statistics.Model), statistics.Activity,
+				func(into *ActivityStatistics) {
+					into.Provider = statistics.Provider
+					into.Model = statistics.Model
+				})
 		}
 		if statistics.Faults != (FaultStatistics{}) {
 			gather(faultsByProvider, statistics.Provider, statistics.Faults, func(into *FaultStatistics) {
 				into.Provider = statistics.Provider
 			})
+			gather(faultsByModel, priceKey(statistics.Provider, statistics.Model), statistics.Faults,
+				func(into *FaultStatistics) {
+					into.Provider = statistics.Provider
+					into.Model = statistics.Model
+				})
 		}
 
 		modelStatistics := modelledSession(*statistics)
+		gather(spendByProvider, statistics.Provider, modelStatistics, func(into *ModelStatistics) {
+			into.Provider = modelStatistics.Provider
+		})
 		gather(modelsByName, priceKey(statistics.Provider, statistics.Model), modelStatistics,
 			func(into *ModelStatistics) {
 				into.Provider = modelStatistics.Provider
@@ -316,13 +347,28 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 	analysis.PromptCache.Providers = collect(cacheByProvider, func(first CacheStatistics, second CacheStatistics) int {
 		return strings.Compare(first.Provider, second.Provider)
 	})
+	analysis.PromptCache.Models = collect(cacheByModel, func(first CacheStatistics, second CacheStatistics) int {
+		return strings.Compare(priceKey(first.Provider, first.Model), priceKey(second.Provider, second.Model))
+	})
 	analysis.Activity.Providers = collect(
 		activityByProvider,
 		func(first ActivityStatistics, second ActivityStatistics) int {
 			return strings.Compare(first.Provider, second.Provider)
 		},
 	)
+	analysis.Activity.Models = collect(
+		activityByModel,
+		func(first ActivityStatistics, second ActivityStatistics) int {
+			return strings.Compare(priceKey(first.Provider, first.Model), priceKey(second.Provider, second.Model))
+		},
+	)
 	analysis.Faults.Providers = collect(faultsByProvider, func(first FaultStatistics, second FaultStatistics) int {
+		return strings.Compare(first.Provider, second.Provider)
+	})
+	analysis.Faults.Models = collect(faultsByModel, func(first FaultStatistics, second FaultStatistics) int {
+		return strings.Compare(priceKey(first.Provider, first.Model), priceKey(second.Provider, second.Model))
+	})
+	analysis.Models.Providers = collect(spendByProvider, func(first ModelStatistics, second ModelStatistics) int {
 		return strings.Compare(first.Provider, second.Provider)
 	})
 	analysis.Models.Models = collect(modelsByName, func(first ModelStatistics, second ModelStatistics) int {

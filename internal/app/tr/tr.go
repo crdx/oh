@@ -416,7 +416,7 @@ const (
 const (
 	CacheSection                = "Cache"                                                                                                   // heads a section of the report
 	TokensSection               = "Tokens"                                                                                                  // heads a section of the report
-	ModelsSection               = "Models"                                                                                                  // heads a section of the report
+	SpendSection                = "Cost"                                                                                                    // heads a section of the report
 	ConversationSection         = "Conversation"                                                                                            // heads a section of the report
 	FaultsSection               = "Faults"                                                                                                  // heads a section of the report
 	ToolsSection                = "Tools"                                                                                                   // heads a section of the report

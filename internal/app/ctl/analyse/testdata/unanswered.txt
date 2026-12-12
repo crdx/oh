@@ -8,10 +8,10 @@ Tokens
 Provider  Average input  Peak input  Total input  Cache reads  Cache writes  Fresh input  Output
 Codex              10Kt        16Kt         21Kt        3.9Kt          12Kt        5.1Kt     29t
 
-Models
+Cost
 
-Provider  Model  Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
-Codex                   3         2        5.1Kt        3.9Kt          12Kt     29t      —
+Provider  Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
+Codex            3         2        5.1Kt        3.9Kt          12Kt     29t      —
 1 model has no listed price, so its spend is unknown and missing from the total.
 
 Conversation

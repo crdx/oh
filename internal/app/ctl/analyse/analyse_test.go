@@ -27,6 +27,56 @@ const journalProvider = "codex"
 
 var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
+func TestEverySectionIsGatheredByProviderAndByModel(t *testing.T) {
+	parent := SessionStatistics{
+		Name:     "parent",
+		Provider: "codex",
+		Model:    "gpt-6.2-sol",
+		Cache:    CacheStatistics{Sessions: 1, Requests: 4, Hits: 4, InputTokens: 400, CachedTokens: 200},
+		Activity: ActivityStatistics{Sessions: 1, Turns: 2},
+		Faults:   FaultStatistics{Sessions: 1, Retries: 1},
+		Subagents: []SessionStatistics{{
+			Name:     "child",
+			Provider: "codex",
+			Model:    "gpt-6-luna",
+			Cache:    CacheStatistics{Requests: 2, Hits: 1, Misses: 1, InputTokens: 100, CachedTokens: 90},
+			Activity: ActivityStatistics{Turns: 3},
+		}},
+	}
+	other := SessionStatistics{
+		Name:     "other",
+		Provider: "codex",
+		Model:    "gpt-6.2-sol",
+		Cache:    CacheStatistics{Sessions: 1, Requests: 1, Misses: 1, InputTokens: 50},
+	}
+
+	analysis := aggregate([]SessionStatistics{parent, other}, pricebook{})
+
+	want := []CacheStatistics{
+		{Provider: "codex", Model: "gpt-6-luna", Requests: 2, Hits: 1, Misses: 1, InputTokens: 100, CachedTokens: 90},
+		{Provider: "codex", Model: "gpt-6.2-sol", Sessions: 2, Requests: 5, Hits: 4, Misses: 1, InputTokens: 450, CachedTokens: 200},
+	}
+	if !reflect.DeepEqual(analysis.PromptCache.Models, want) {
+		t.Errorf("got models %+v, want %+v", analysis.PromptCache.Models, want)
+	}
+	if len(analysis.PromptCache.Providers) != 1 || analysis.PromptCache.Providers[0].Requests != 7 {
+		t.Errorf("the provider no longer holds every model: %+v", analysis.PromptCache.Providers)
+	}
+	if analysis.PromptCache.Total.Requests != 7 {
+		t.Errorf("the total no longer holds every model: %+v", analysis.PromptCache.Total)
+	}
+	if len(analysis.Models.Providers) != 1 || analysis.Models.Providers[0].Requests != 7 || len(analysis.Models.Models) != 2 {
+		t.Errorf("spend was not gathered by provider and by model: %+v", analysis.Models)
+	}
+	if len(analysis.Activity.Providers) != 1 || len(analysis.Activity.Models) != 2 ||
+		analysis.Activity.Models[0].Model != "gpt-6-luna" || analysis.Activity.Models[0].Turns != 3 {
+		t.Errorf("activity was not gathered by provider and by model: %+v", analysis.Activity)
+	}
+	if len(analysis.Faults.Providers) != 1 || len(analysis.Faults.Models) != 1 || analysis.Faults.Models[0].Model != "gpt-6.2-sol" {
+		t.Errorf("faults were not gathered by provider and by model: %+v", analysis.Faults)
+	}
+}
+
 func TestZeroCachedTokensAreAMiss(t *testing.T) {
 	statistics := CacheStatistics{}
 	statistics.record(usageReport{inputTokens: 9000})
@@ -371,6 +421,14 @@ func TestGoldenTheWholeAnalysisMatchesTheGolden(t *testing.T) {
 	assertGolden(t, "report.txt", output.String())
 }
 
+func TestGoldenTheAnalysisByModelMatchesTheGolden(t *testing.T) {
+	var output bytes.Buffer
+	if err := writeText(goldenAnalysis(), presentation{currency: money.Dollar(), isByModel: true}, &output); err != nil {
+		t.Fatal(err)
+	}
+	assertGolden(t, "report-by-model.txt", output.String())
+}
+
 func TestGoldenTheColouredAnalysisMatchesTheGolden(t *testing.T) {
 	var output bytes.Buffer
 	shown := presentation{currency: money.Dollar(), isPerSession: true}
@@ -505,6 +563,13 @@ func TestGoldenEveryReportWithoutATotalMatchesTheGolden(t *testing.T) {
 			name: "one session skipped beside one unpriced model",
 			analysis: Analysis{
 				Models: ModelAnalysis{
+					Providers: []ModelStatistics{{
+						Provider:     "ollama",
+						Sessions:     1,
+						Requests:     3,
+						InputTokens:  9000,
+						OutputTokens: 600,
+					}},
 					Models: []ModelStatistics{{
 						Provider:     "ollama",
 						Model:        "qwen3.8:27b",
@@ -640,6 +705,7 @@ func goldenAnalysis() Analysis {
 
 func goldenPricebook() pricebook {
 	return pricebook{
+		"anthropic/claude-haiku-5-5":  {Input: 1, Output: 5, CacheRead: 0.1, CacheWrite: 1.25},
 		"anthropic/claude-sonnet-4-6": {Input: 3, Output: 15, CacheRead: 0.3, CacheWrite: 3.75},
 		"codex/gpt-5.6-sol":           {Input: 1.25, Output: 10, CacheRead: 0.125},
 	}
@@ -692,7 +758,7 @@ func goldenSessions() []SessionStatistics {
 		{
 			Name:      "quiet-otter",
 			Provider:  "anthropic",
-			Model:     "claude-sonnet-4-6",
+			Model:     "claude-haiku-5-5",
 			Effort:    "medium",
 			StartedAt: startedAt.Add(time.Hour),
 			EndedAt:   startedAt.Add(time.Hour + 8*time.Minute),

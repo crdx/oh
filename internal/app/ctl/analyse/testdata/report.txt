@@ -16,14 +16,14 @@ Ollama               15Kt        20Kt         60Kt           0t            0t   
 Openrouter           12Kt        12Kt         12Kt           0t            0t         12Kt    150t
 Total                36Kt       100Kt        822Kt        625Kt          35Kt        162Kt    38Kt
 
-Models
+Cost
 
-Provider    Model              Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
-Anthropic   claude-sonnet-4-6         2         8         25Kt        450Kt          25Kt    13Kt  $0.50
-Codex       gpt-5.6-sol               1        10         65Kt        175Kt          10Kt    22Kt  $0.32
-Ollama      qwen3.8:27b               1         4         60Kt           0t            0t   2.5Kt      —
-Openrouter  kimi-k2-thinking          1         1         12Kt           0t            0t    150t      —
-Total                                 5        23        162Kt        625Kt          35Kt    38Kt  $0.82
+Provider    Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
+Anthropic          2         8         25Kt        450Kt          25Kt    13Kt  $0.38
+Codex              1        10         65Kt        175Kt          10Kt    22Kt  $0.32
+Ollama             1         4         60Kt           0t            0t   2.5Kt      —
+Openrouter         1         1         12Kt           0t            0t    150t      —
+Total              5        23        162Kt        625Kt          35Kt    38Kt  $0.70
 2 models have no listed price, so their spend is unknown and missing from the total.
 
 Conversation

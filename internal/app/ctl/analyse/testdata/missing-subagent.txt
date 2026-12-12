@@ -8,12 +8,12 @@ Tokens
 Provider  Average input  Peak input  Total input  Cache reads  Cache writes  Fresh input  Output
 Codex               5Kt         5Kt          5Kt          4Kt            0t          1Kt    150t
 
-Models
+Cost
 
-Provider   Model              Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
-Anthropic  claude-sonnet-4-6         0         0          1Mt           0t            0t    100t  $3.00
-Codex                                1         1          1Kt          4Kt            0t    150t      —
-Total                                1         1          1Mt          4Kt            0t    250t  $3.00
+Provider   Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
+Anthropic         0         0          1Mt           0t            0t    100t  $3.00
+Codex             1         1          1Kt          4Kt            0t    150t      —
+Total             1         1          1Mt          4Kt            0t    250t  $3.00
 1 model has no listed price, so its spend is unknown and missing from the total.
 
 Conversation

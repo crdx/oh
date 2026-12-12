@@ -14,13 +14,13 @@ Ollama                3Kt          0t          9Kt           0t            0t   
 Openrouter            2Kt          0t          4Kt           0t            0t          4Kt    300t
 Total               5.4Kt          0t         43Kt         24Kt            0t         19Kt   1.8Kt
 
-Models
+Cost
 
-Provider    Model             Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
-Codex       gpt-5.6-sol              1         3          6Kt         24Kt            0t    900t  $0.02
-Ollama      qwen3.8:27b              1         3          9Kt           0t            0t    600t      —
-Openrouter  kimi-k2-thinking         1         2          4Kt           0t            0t    300t      —
-Total                                3         8         19Kt         24Kt            0t   1.8Kt  $0.02
+Provider    Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
+Codex              1         3          6Kt         24Kt            0t    900t  $0.02
+Ollama             1         3          9Kt           0t            0t    600t      —
+Openrouter         1         2          4Kt           0t            0t    300t      —
+Total              3         8         19Kt         24Kt            0t   1.8Kt  $0.02
 2 models have no listed price, so their spend is unknown and missing from the total.
 
 Conversation

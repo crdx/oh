@@ -8,10 +8,10 @@ Tokens
 Provider  Average input  Peak input  Total input  Cache reads  Cache writes  Fresh input  Output
 Codex              20Kt        25Kt         40Kt         30Kt            0t         10Kt   1.2Kt
 
-Models
+Cost
 
-Provider  Model        Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
-Codex     gpt-5.6-sol         1         2         10Kt         30Kt            0t   1.2Kt  $0.03
+Provider  Sessions  Requests  Fresh input  Cache reads  Cache writes  Output  Spend
+Codex            1         2         10Kt         30Kt            0t   1.2Kt  $0.03
 
 Conversation
 

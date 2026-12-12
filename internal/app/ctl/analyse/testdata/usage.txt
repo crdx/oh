@@ -4,5 +4,6 @@ Usage:
     oh --ctl analyse [options] [<session>...]
 
 Options:
-    -j, --json    Write the analysis as JSON
-    -h, --help    Show this help
+    -e, --expand    Expand each provider into its models
+    -j, --json      Write the analysis as JSON
+    -h, --help      Show this help

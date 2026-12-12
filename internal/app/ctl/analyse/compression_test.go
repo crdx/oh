@@ -57,7 +57,7 @@ func TestCompressionRejectionsIncludeChildSessionsAndShowACompressionOnlyFault(t
 	if analysis.Faults.Providers[0].CompressionRejections != 4 || analysis.Faults.Providers[1].CompressionRejections != 2 {
 		t.Errorf("provider totals differ: %+v", analysis.Faults.Providers)
 	}
-	section := faultSection(analysis.Faults)
+	section := faultSection(analysis.Faults, false)
 	column := slices.Index(section.header, tr.CompressionRejectionsColumn)
 	if column < 0 || len(section.rows) != 3 || section.rows[2].cells[column] != "6" {
 		t.Fatalf("the compression-only fault is not visible: %+v", section)
