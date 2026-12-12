@@ -74,7 +74,9 @@ func (self *Client) ProbeUsage(ctx context.Context) (agent.UsageProbe, error) {
 
 	requestHeader := self.headers(token)
 	requestHeader.Del("Openai-Beta")
-	requestHeader.Del("Session_id")
+	requestHeader.Del("Session-Id")
+	requestHeader.Del(excludeHeader)
+	requestHeader.Del(excludeStreamFieldsHeader)
 	header, err := self.observedRequests().GetWithHeaders(ctx, address, requestHeader, &payload)
 	if err != nil {
 		return agent.UsageProbe{}, err

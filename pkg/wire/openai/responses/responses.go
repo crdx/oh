@@ -28,6 +28,11 @@ const (
 
 	routingHintHeader = "X-Codex-Routing-Hint"
 
+	excludeHeader             = "X-Codex-Exclude"
+	excludedFields            = "tools"
+	excludeStreamFieldsHeader = "X-Codex-Exclude-Stream-Fields"
+	excludedStreamFields      = "delta.sequence_number,reasoning.added.encrypted_content"
+
 	Originator = "io"
 )
 
@@ -62,6 +67,7 @@ type Client struct {
 	headerSource     func(Token) http.Header
 	isEffortRequired bool
 	extraHeader      http.Header
+	isPromptInInput  bool
 	instructions     string
 	tools            []functionTool
 	session          string
@@ -85,6 +91,7 @@ func New(tokens TokenSource, model string, effort string) (*Client, error) {
 	}
 	client.headerSource = client.codexHeaders
 	client.isEffortRequired = true
+	client.isPromptInInput = true
 	client.requests.CompressWith(req.Zstd)
 
 	if err := client.settled(); err != nil {
@@ -290,21 +297,44 @@ func (self *Client) serviceTier() string {
 }
 
 func (self *Client) requestBody() request {
+	if self.isPromptInInput {
+		return self.requestFields("", self.promptedInput())
+	}
+
+	return self.requestFields(self.instructions, self.requestHistory.Prepare(self.history))
+}
+
+func (self *Client) requestFields(instructions string, input []json.RawMessage) request {
 	return request{
 		Model:             self.Model,
 		ServiceTier:       self.serviceTier(),
 		MaxOutputTokens:   self.MaxOutputTokens,
 		Store:             false,
 		Stream:            true,
-		Input:             self.requestHistory.Prepare(self.history),
+		Input:             input,
 		Reasoning:         reasoning{Effort: self.Effort, Summary: Summary},
 		Include:           []string{"reasoning.encrypted_content"},
 		PromptCacheKey:    self.session,
 		ToolChoice:        "auto",
 		ParallelToolCalls: true,
 		Tools:             self.tools,
-		Instructions:      self.instructions,
+		Instructions:      instructions,
 	}
+}
+
+func (self *Client) promptedInput() []json.RawMessage {
+	input := self.requestHistory.Prepare(self.history)
+	if self.instructions == "" {
+		return input
+	}
+
+	prompt := encodeItem(developerMessage{
+		Type:    "message",
+		Role:    "developer",
+		Content: []inputContent{{Type: "input_text", Text: self.instructions}},
+	})
+
+	return append([]json.RawMessage{prompt}, input...)
 }
 
 func (self *Client) headers(token Token) http.Header {
@@ -317,7 +347,11 @@ func (self *Client) headers(token Token) http.Header {
 }
 
 func (self *Client) codexHeaders(token Token) http.Header {
-	return requestHeaders(token, self.session, routingHint(self.Model, self.serviceTier()))
+	header := requestHeaders(token, self.session, routingHint(self.Model, self.serviceTier()))
+	header.Set(excludeHeader, excludedFields)
+	header.Set(excludeStreamFieldsHeader, excludedStreamFields)
+
+	return header
 }
 
 type request struct {
@@ -345,6 +379,12 @@ type request struct {
 type reasoning struct {
 	Effort  string `json:"effort,omitempty"`
 	Summary string `json:"summary"`
+}
+
+type developerMessage struct {
+	Type    string         `json:"type"`
+	Role    string         `json:"role"`
+	Content []inputContent `json:"content"`
 }
 
 type userMessage struct {

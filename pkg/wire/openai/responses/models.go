@@ -11,10 +11,11 @@ const (
 	responsesSuffix = "/responses"
 	modelsSuffix    = "/models"
 
-	ClientVersion = "0.171.0"
+	ClientVersion = "0.177.3"
 
 	listedVisibility = "list"
 	delegationMode   = "ultra"
+	persistentMode   = "persistent"
 )
 
 func SupportsResponses(id string) bool {
@@ -52,7 +53,7 @@ func (self listedModel) efforts() []string {
 	efforts := make([]string, 0, len(self.Levels))
 
 	for _, level := range self.Levels {
-		if level.Effort != "" && level.Effort != delegationMode {
+		if level.Effort != "" && level.Effort != delegationMode && level.Effort != persistentMode {
 			efforts = append(efforts, level.Effort)
 		}
 	}

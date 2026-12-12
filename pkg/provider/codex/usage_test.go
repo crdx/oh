@@ -110,6 +110,11 @@ func TestTheAccountUsageProbeReadsPermissionAndEveryWindow(t *testing.T) {
 		if got := request.Header.Get("Chatgpt-Account-Id"); got != "account" {
 			t.Errorf("got account %q", got)
 		}
+		for _, name := range []string{"Openai-Beta", "Session-Id", "X-Codex-Exclude", "X-Codex-Exclude-Stream-Fields"} {
+			if got := request.Header.Get(name); got != "" {
+				t.Errorf("the usage probe carries the turn header %s: %q", name, got)
+			}
+		}
 		writer.Header().Set("Cache-Control", "private, max-age=120")
 		writer.Header().Set("Content-Type", "application/json")
 		_, _ = fmt.Fprint(writer, `{

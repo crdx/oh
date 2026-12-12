@@ -53,7 +53,7 @@ func TestSearchUsesTheCodexBackendAndAuthHeaders(t *testing.T) {
 			t.Errorf("%s is %q, want %q", name, got, want)
 		}
 	}
-	if requestHeader.Get("Session_id") == "" {
+	if requestHeader.Get("Session-Id") == "" {
 		t.Error("search request has no session ID")
 	}
 

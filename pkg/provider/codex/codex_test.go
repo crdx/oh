@@ -190,14 +190,16 @@ func TestEveryTurnCarriesTheCodexHeaders(t *testing.T) {
 
 	sum := sha256.Sum256([]byte("0123456789ABCDEFGHIJKL"))
 	for name, want := range map[string]string{
-		"Authorization":        "Bearer token",
-		"Chatgpt-Account-Id":   "account",
-		"Originator":           codex.Originator,
-		"Openai-Beta":          "responses=experimental",
-		"Accept":               "text/event-stream",
-		"Session_id":           hex.EncodeToString(sum[:]),
-		"X-Codex-Routing-Hint": "model=gpt-5.6-sol",
-		"User-Agent":           fmt.Sprintf("oh (%s; %s)", runtime.GOOS, runtime.GOARCH),
+		"Authorization":                 "Bearer token",
+		"Chatgpt-Account-Id":            "account",
+		"Originator":                    codex.Originator,
+		"Openai-Beta":                   "responses=experimental",
+		"Accept":                        "text/event-stream",
+		"Session-Id":                    hex.EncodeToString(sum[:]),
+		"X-Codex-Routing-Hint":          "model=gpt-5.6-sol",
+		"X-Codex-Exclude":               "tools",
+		"X-Codex-Exclude-Stream-Fields": "delta.sequence_number,reasoning.added.encrypted_content",
+		"User-Agent":                    fmt.Sprintf("oh (%s; %s)", runtime.GOOS, runtime.GOARCH),
 	} {
 		if got := (*headers)[0].Get(name); got != want {
 			t.Errorf("%s is %q, want %q", name, got, want)
@@ -463,6 +465,58 @@ func TestSendRunsToolsUntilTheModelStops(t *testing.T) {
 
 	if !strings.Contains((*bodies)[0], `"name":"weather"`) {
 		t.Error("expected the request to declare the tool")
+	}
+}
+
+func TestTheInstructionsLeadEveryInputAsADeveloperMessage(t *testing.T) {
+	server, bodies := turns(
+		t,
+		events(answer("First."), completed),
+		events(answer("Second."), completed),
+	)
+
+	client := newClient(t, server.URL)
+	client.Configure("You are a helpful assistant", nil)
+
+	for _, message := range []string{"one", "two"} {
+		if _, err := sendOnce(t, client, message); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+
+	if len(*bodies) != 2 {
+		t.Fatalf("expected two requests, got %d", len(*bodies))
+	}
+
+	for i, body := range *bodies {
+		var request map[string]json.RawMessage
+		if err := json.Unmarshal([]byte(body), &request); err != nil {
+			t.Fatal(err)
+		}
+
+		if _, isFound := request["instructions"]; isFound {
+			t.Errorf("request %d carries top-level instructions: %s", i+1, request["instructions"])
+		}
+
+		var input []json.RawMessage
+		if err := json.Unmarshal(request["input"], &input); err != nil {
+			t.Fatal(err)
+		}
+
+		want := `{"type":"message","role":"developer","content":[{"type":"input_text","text":"You are a helpful assistant"}]}`
+		if len(input) == 0 || string(input[0]) != want {
+			t.Errorf("request %d does not open with the instructions: %s", i+1, request["input"])
+		}
+
+		if count := strings.Count(string(request["input"]), `"role":"developer"`); count != 1 {
+			t.Errorf("request %d carries %d developer messages, want 1", i+1, count)
+		}
+	}
+
+	for _, item := range client.Dump() {
+		if strings.Contains(string(item), `"role":"developer"`) {
+			t.Errorf("the stored history carries the instructions: %s", item)
+		}
 	}
 }
 

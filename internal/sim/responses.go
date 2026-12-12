@@ -38,7 +38,7 @@ func (self responsesDialect) Read(request *http.Request, raw []byte) (Request, b
 
 	key := sentBody.PromptCacheKey
 	if key == "" {
-		key = request.Header.Get("Session_id")
+		key = request.Header.Get("Session-Id")
 	}
 
 	askedRequest := Request{
@@ -49,6 +49,11 @@ func (self responsesDialect) Read(request *http.Request, raw []byte) (Request, b
 		Streaming:    sentBody.Stream,
 		IsStored:     sentBody.Store,
 		Input:        responsesEntries(sentBody.Input),
+	}
+
+	if len(askedRequest.Input) > 0 && askedRequest.Input[0].Role == "developer" {
+		askedRequest.Instructions = askedRequest.Input[0].Content
+		askedRequest.Input = askedRequest.Input[1:]
 	}
 
 	for _, offeredTool := range sentBody.Tools {

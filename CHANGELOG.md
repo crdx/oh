@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Fix system prompt caching for GPT 6.2+
+
 ## [0.40.0] — 2026-12-12
 
 - Refuse a lonely dash at the start of the prompt

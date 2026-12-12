@@ -166,7 +166,7 @@ func requestHeaders(token Token, session string, hint string) http.Header {
 	header.Set("Originator", Originator)
 	header.Set("Openai-Beta", "responses=experimental")
 	header.Set("Accept", "text/event-stream")
-	header.Set("Session_id", session)
+	header.Set("Session-Id", session)
 	header.Set(routingHintHeader, hint)
 	header.Set("User-Agent", useragent.Get())
 
