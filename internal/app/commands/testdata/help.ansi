@@ -1,26 +1,34 @@
-\e[38;2;129;162;190mCommands:\e[0m
-  /! <command>
+\e[38;2;129;162;190mCommands\e[0m
+  /!        \e[38;2;150;152;150m<command>\e[0m
   /conf
-  /copy {last-message|session-chat|session-id|session-name|<target>}
+  /copy     \e[38;2;150;152;150m{last-message|session-chat|session-id|session-name|system-prompt|<target>}\e[0m
   /ctx
-  /edit <target>
+  /edit     \e[38;2;150;152;150m<target>\e[0m
   /info
-  /open <target>
-  /new [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]
+  /open     \e[38;2;150;152;150m<target>\e[0m
+  /new      \e[38;2;150;152;150m[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]\e[0m
   /reply
-  /forward <port>
-  /grant {r|rw} <path>...
-  /grants [all]
-  /revoke <target>...
+  /forward  \e[38;2;150;152;150m<port>\e[0m
+  /grant    \e[38;2;150;152;150m{r|rw} <path>...\e[0m
+  /grants
+  /revoke   \e[38;2;150;152;150m<target>...\e[0m
   /tasks
-  /task {status|cat|stop|restart|discard} <name> | prune
-  /subs [all]
-  /sub cat <name>
-  /fork [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]
+  /task     \e[38;2;150;152;150m{status|cat|stop|restart|discard} <name> | prune\e[0m
+  /subs
+  /sub      \e[38;2;150;152;150mcat <name>\e[0m
+  /fork     \e[38;2;150;152;150m[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]\e[0m
 
-\e[38;2;129;162;190mTargets:\e[0m
-  agents-file         config-dir          config-file
-  defaults-file       home-dir            scratch-dir
-  session-chat-file   session-dir         session-log-file
-  skills-dir          snippets-dir        system-prompt-file
-  workspace-dir
+\e[38;2;129;162;190mTargets\e[0m
+  agents-file        \e[38;2;150;152;150mProject instructions (AGENTS.md and AGENTS.local.md)\e[0m
+  config-dir         \e[38;2;150;152;150mGlobal configuration directory\e[0m
+  config-file        \e[38;2;150;152;150mGlobal settings (config.toml)\e[0m
+  defaults-file      \e[38;2;150;152;150mCopy of the built-in defaults\e[0m
+  home-dir           \e[38;2;150;152;150mShared agent home directory\e[0m
+  scratch-dir        \e[38;2;150;152;150mThis session's scratch space\e[0m
+  session-chat-file  \e[38;2;150;152;150mConversation transcript (chat.md)\e[0m
+  session-dir        \e[38;2;150;152;150mThis session's stored files\e[0m
+  session-log-file   \e[38;2;150;152;150mEvent journal (session.jsonl)\e[0m
+  skills-dir         \e[38;2;150;152;150mGlobal skill directories\e[0m
+  snippets-dir       \e[38;2;150;152;150mGlobal snippet files\e[0m
+  system-file        \e[38;2;150;152;150mGlobal instructions (SYSTEM.md)\e[0m
+  workspace-dir      \e[38;2;150;152;150mCurrent workspace\e[0m

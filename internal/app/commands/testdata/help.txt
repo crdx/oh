@@ -1,26 +1,34 @@
-Commands:
-  /! <command>
+Commands
+  /!        <command>
   /conf
-  /copy {last-message|session-chat|session-id|session-name|<target>}
+  /copy     {last-message|session-chat|session-id|session-name|system-prompt|<target>}
   /ctx
-  /edit <target>
+  /edit     <target>
   /info
-  /open <target>
-  /new [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]
+  /open     <target>
+  /new      [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]
   /reply
-  /forward <port>
-  /grant {r|rw} <path>...
-  /grants [all]
-  /revoke <target>...
+  /forward  <port>
+  /grant    {r|rw} <path>...
+  /grants
+  /revoke   <target>...
   /tasks
-  /task {status|cat|stop|restart|discard} <name> | prune
-  /subs [all]
-  /sub cat <name>
-  /fork [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]
+  /task     {status|cat|stop|restart|discard} <name> | prune
+  /subs
+  /sub      cat <name>
+  /fork     [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]
 
-Targets:
-  agents-file         config-dir          config-file
-  defaults-file       home-dir            scratch-dir
-  session-chat-file   session-dir         session-log-file
-  skills-dir          snippets-dir        system-prompt-file
-  workspace-dir
+Targets
+  agents-file        Project instructions (AGENTS.md and AGENTS.local.md)
+  config-dir         Global configuration directory
+  config-file        Global settings (config.toml)
+  defaults-file      Copy of the built-in defaults
+  home-dir           Shared agent home directory
+  scratch-dir        This session's scratch space
+  session-chat-file  Conversation transcript (chat.md)
+  session-dir        This session's stored files
+  session-log-file   Event journal (session.jsonl)
+  skills-dir         Global skill directories
+  snippets-dir       Global snippet files
+  system-file        Global instructions (SYSTEM.md)
+  workspace-dir      Current workspace

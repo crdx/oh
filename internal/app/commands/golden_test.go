@@ -101,6 +101,7 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 		"/copy ",
 		"/copy l",
 		"/copy sn",
+		"/copy sy",
 		"/edit ",
 		"/edit sn",
 		"/open ",

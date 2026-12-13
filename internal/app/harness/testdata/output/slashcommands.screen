@@ -355,21 +355,21 @@ Run the tests.
 === 58 a capability option lists capabilities ===
 ────────────────────────────────────────────────────────────
 /fork -c
-› r
-  rx
-  rxw
-  rxws
-  rxwsn
-  rxwsnl
-  rxwsnlg
-  rxwsnlga
+› r         read
+  rx        read, shell
+  rxw       read, shell, write
+  rxws      read, shell, write, subagents
+  rxwsn     read, shell, write, subagents, host network
+  rxwsnl    read, shell, write, subagents, host network, we…
+  rxwsnlg   read, shell, write, subagents, host network, we…
+  rxwsnlga  read, shell, write, subagents, host network, we…
 ────────────────────────────────────────────────────────────
 === 59 a waived sandbox lists only what it can take ===
 ────────────────────────────────────────────────────────────
 /fork -c
-› s
-  sl
-  sla
+› s    subagents
+  sl   subagents, web lookup
+  sla  subagents, web lookup, tool group a
 
 
 
@@ -512,8 +512,8 @@ Run the tests.
 === 79 choosing the source option goes on to its sessions ===
 ────────────────────────────────────────────────────────────
 /new --from
-› able-dolphin
-  agile-turtle
+› able-dolphin  Fix the parser
+  agile-turtle  Check the docs
   wise-otter
 
 
@@ -572,3 +572,43 @@ Check all of these:
 
 
 ───────────────────────────────────
+=== 87 copy distinguishes files from their contents ===
+────────────────────────────────────────────────────────────
+/copy sy
+› system-file    Global instructions (SYSTEM.md)
+  system-prompt  Full system prompt sent to the model
+
+
+
+
+
+
+────────────────────────────────────────────────────────────
+=== 88 choosing a described target inserts only its name ===
+────────────────────────────────────────────────────────────
+/copy system-prompt
+────────────────────────────────────────────────────────────
+=== 89 edit shows the shared target descriptions ===
+────────────────────────────────────────────────────────────
+/edit session-
+› session-chat-file  Conversation transcript (chat.md)
+  session-dir        This session's stored files
+  session-log-file   Event journal (session.jsonl)
+
+
+
+
+
+────────────────────────────────────────────────────────────
+=== 90 open keeps the label when the description cannot fit ===
+───────────────────
+/open session-
+› session-chat-file
+  session-dir
+  session-log-file
+
+
+
+
+
+───────────────────

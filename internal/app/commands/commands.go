@@ -312,6 +312,7 @@ func copyTargets(environment commandEnvironment, targets map[string]commandTarge
 	)
 	copiedTargets["session-name"] = staticTarget(environment.session.name)
 	copiedTargets["session-id"] = staticTarget(environment.session.id)
+	copiedTargets["system-prompt"] = systemPromptTarget(environment.getContextSources)
 	return copiedTargets
 }
 
@@ -590,12 +591,26 @@ func lastMessageTarget(getLastMessage func() (string, bool)) commandTarget {
 	}
 }
 
+func systemPromptTarget(getSources func() ContextSources) commandTarget {
+	return commandTarget{
+		resolveValues: func() ([]string, error) {
+			systemPrompt := getSources().SystemPrompt
+			if systemPrompt == "" {
+				return nil, fmt.Errorf(tr.TargetMissing, tr.SystemPromptLabel)
+			}
+			return []string{systemPrompt}, nil
+		},
+	}
+}
+
 func copyConfirmation(targetName string, values []string) string {
 	description := strings.ReplaceAll(targetName, "-", " ")
-	if targetName == "last-message" || targetName == "session-chat" {
+	switch targetName {
+	case "last-message", "session-chat", "system-prompt":
 		return fmt.Sprintf(tr.CopiedTarget, description)
+	default:
+		return fmt.Sprintf(tr.CopiedTargetValues, description, strings.Join(values, ", "))
 	}
-	return fmt.Sprintf(tr.CopiedTargetValues, description, strings.Join(values, ", "))
 }
 
 func targetCommand(

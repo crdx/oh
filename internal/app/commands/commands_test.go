@@ -138,6 +138,7 @@ func commandRegistry(t *testing.T, sets ...slash.CommandSet) slash.Registry {
 }
 
 func TestCommandsRunWithoutStoppingTheHarness(t *testing.T) {
+	const systemPrompt = "# Instructions\n\n\tKeep **this** line.\n"
 	configHome := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", configHome)
 	configDirectory := filepath.Join(configHome, "org.crdx", "oh")
@@ -206,6 +207,7 @@ func TestCommandsRunWithoutStoppingTheHarness(t *testing.T) {
 			actions = append(actions, "copy:"+strings.Join(values, ","))
 			return nil
 		},
+		getContextSources: func() ContextSources { return ContextSources{SystemPrompt: systemPrompt} },
 		startSession: func(start SessionStart) error {
 			action := "new:" + start.ModelGlob
 			if start.SourceSessionName != "" {
@@ -256,6 +258,7 @@ func TestCommandsRunWithoutStoppingTheHarness(t *testing.T) {
 		"/open session-dir":                          "open:" + sessionDirectory,
 		"/copy last-message":                         "copy:The latest answer.",
 		"/copy session-chat":                         "copy:" + chatContents,
+		"/copy system-prompt":                        "copy:" + systemPrompt,
 		"/copy system-file":                          "copy:" + globalContextPath,
 		"/copy session-name":                         "copy:tame-impala",
 		"/copy session-id":                           "copy:session-id",
@@ -273,15 +276,17 @@ func TestCommandsRunWithoutStoppingTheHarness(t *testing.T) {
 	}
 
 	wantConfirmations := map[string]string{
-		"/copy last-message": fmt.Sprintf(tr.CopiedTarget, "last message"),
-		"/copy session-chat": fmt.Sprintf(tr.CopiedTarget, "session chat"),
-		"/copy session-name": fmt.Sprintf(tr.CopiedTargetValues, "session name", "tame-impala"),
-		"/copy session-id":   fmt.Sprintf(tr.CopiedTargetValues, "session id", "session-id"),
-		"/copy session-dir":  fmt.Sprintf(tr.CopiedTargetValues, "session dir", sessionDirectory),
-		"/copy config-file":  fmt.Sprintf(tr.CopiedTargetValues, "config file", configPath),
-		"/copy skills-dir":   fmt.Sprintf(tr.CopiedTargetValues, "skills dir", strings.Join(skillDirectories[:2], ", ")),
-		"/copy snippets-dir": fmt.Sprintf(tr.CopiedTargetValues, "snippets dir", snippetsDirectory),
-		"/copy agents-file":  fmt.Sprintf(tr.CopiedTargetValues, "agents file", projectContextPath),
+		"/copy last-message":  fmt.Sprintf(tr.CopiedTarget, "last message"),
+		"/copy session-chat":  fmt.Sprintf(tr.CopiedTarget, "session chat"),
+		"/copy system-prompt": fmt.Sprintf(tr.CopiedTarget, "system prompt"),
+		"/copy system-file":   fmt.Sprintf(tr.CopiedTargetValues, "system file", globalContextPath),
+		"/copy session-name":  fmt.Sprintf(tr.CopiedTargetValues, "session name", "tame-impala"),
+		"/copy session-id":    fmt.Sprintf(tr.CopiedTargetValues, "session id", "session-id"),
+		"/copy session-dir":   fmt.Sprintf(tr.CopiedTargetValues, "session dir", sessionDirectory),
+		"/copy config-file":   fmt.Sprintf(tr.CopiedTargetValues, "config file", configPath),
+		"/copy skills-dir":    fmt.Sprintf(tr.CopiedTargetValues, "skills dir", strings.Join(skillDirectories[:2], ", ")),
+		"/copy snippets-dir":  fmt.Sprintf(tr.CopiedTargetValues, "snippets dir", snippetsDirectory),
+		"/copy agents-file":   fmt.Sprintf(tr.CopiedTargetValues, "agents file", projectContextPath),
 	}
 
 	for input, wantAction := range tests {
@@ -465,6 +470,8 @@ func TestCommandsRejectUnknownOrExtraTargets(t *testing.T) {
 		"/copy session-name extra",
 		"/open session-chat",
 		"/edit session-chat",
+		"/open system-prompt",
+		"/edit system-prompt",
 		"/open session-log",
 		"/edit session-log",
 		"/open unknown",
@@ -520,6 +527,7 @@ func TestTargetCommandsExposeTheirArgumentsForCompletion(t *testing.T) {
 		"/open scr":       "/open scratch-dir",
 		"/edit sy":        "/edit system-file",
 		"/open sy":        "/open system-file",
+		"/copy system-p":  "/copy system-prompt",
 	} {
 		completions := commands.Completions(prefix)
 		if len(completions) == 0 || completions[0].Text != want {
@@ -546,6 +554,7 @@ func TestCommandsReportTargetsThatDoNotExistYet(t *testing.T) {
 		"/open session-log-file":  fmt.Sprintf(tr.TargetMissing, tr.SessionLogLabel),
 		"/open session-chat-file": fmt.Sprintf(tr.TargetMissing, tr.SessionChatLabel),
 		"/copy session-chat":      fmt.Sprintf(tr.TargetMissing, tr.SessionChatLabel),
+		"/copy system-prompt":     fmt.Sprintf(tr.TargetMissing, tr.SystemPromptLabel),
 		"/copy last-message":      "no model message has been received yet",
 	} {
 		t.Run(input, func(t *testing.T) {
@@ -563,6 +572,37 @@ func TestCommandsReportTargetsThatDoNotExistYet(t *testing.T) {
 				t.Error("action ran for a missing target")
 			}
 		})
+	}
+}
+
+func TestHelpAndCompletionDescribeEveryTarget(t *testing.T) {
+	environment := fixtureEnvironment(t)
+	locations := locationTargets(environment)
+	all := copyTargets(environment, locations)
+	registry := newCommandRegistry(t, environment)
+	for _, command := range []string{"/copy ", "/edit ", "/open "} {
+		targets := locations
+		if command == "/copy " {
+			targets = all
+		}
+		completions := registry.Completions(command)
+		if len(completions) != len(targets) {
+			t.Fatalf("%q offered %d targets, want %d", command, len(completions), len(targets))
+		}
+		for _, completion := range completions {
+			name := completion.Label
+			if _, ok := targets[name]; !ok || completion.Text != command+name {
+				t.Errorf("%q offered unexpected target %+v", command, completion)
+			}
+			if strings.TrimSpace(completion.Description) == "" || completion.Description != tr.TargetDescriptions[name] {
+				t.Errorf("%q gave %s the wrong description: %q", command, name, completion.Description)
+			}
+		}
+	}
+	for name := range tr.TargetDescriptions {
+		if _, exists := all[name]; !exists {
+			t.Errorf("description for unknown target %s", name)
+		}
 	}
 }
 

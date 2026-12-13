@@ -1,12 +1,12 @@
 "/"
-  /conf → /conf  (edit the config and system prompt)
+  /conf → /conf  (edit the config and global instructions)
   /copy <target> → /copy …  (copy a target to the clipboard)
-  /ctx → /ctx  (list the sources of the model context)
+  /ctx → /ctx  (show the context sources and full system prompt)
   /edit <target> → /edit …  (open a target in the editor)
   /fork [<options>] → /fork …  (fork this session)
   /forward <port> → /forward …  (forward a sandbox port to the host)
   /grant <access> <path>... → /grant …  (grant temporary access to a path)
-  /grants [all] → /grants …  (list effective access, forwarded ports and approvals)
+  /grants → /grants  (list effective access, ports, and approvals)
   /help → /help  (list the commands and targets)
   /info → /info  (show every bar segment with its current value)
   /new [<options>] → /new …  (start a new session)
@@ -14,13 +14,13 @@
   /reply → /reply  (reply inline to the last answer in the editor)
   /revoke <target>... → /revoke …  (revoke a listed target)
   /sub <action> → /sub …  (read a subagent's conversation)
-  /subs [all] → /subs …  (list this session's running and latest finished subagents)
-  /task <action> → /task …  (inspect, stop, restart or discard a background task, or prune finished ones)
-  /tasks → /tasks  (list this session's active background tasks)
+  /subs → /subs  (list this session's subagents)
+  /task <action> → /task …  (manage background tasks)
+  /tasks → /tasks  (list this session's background tasks)
 "/c"
-  /conf → /conf  (edit the config and system prompt)
+  /conf → /conf  (edit the config and global instructions)
   /copy <target> → /copy …  (copy a target to the clipboard)
-  /ctx → /ctx  (list the sources of the model context)
+  /ctx → /ctx  (show the context sources and full system prompt)
 "/e"
   /edit <target> → /edit …  (open a target in the editor)
 "/f"
@@ -31,35 +31,34 @@
 "/expose "
 "/g"
   /grant <access> <path>... → /grant …  (grant temporary access to a path)
-  /grants [all] → /grants …  (list effective access, forwarded ports and approvals)
+  /grants → /grants  (list effective access, ports, and approvals)
 "/grant "
-  r → /grant r
-  rw → /grant rw
+  r → /grant r  (Read only)
+  rw → /grant rw  (Read and write)
 "/grants "
-  all → /grants all
 "/task "
-  cat → /task cat
-  discard → /task discard
-  prune → /task prune
-  restart → /task restart
-  status → /task status
-  stop → /task stop
+  cat → /task cat …  (Show the task output)
+  discard → /task discard …  (Stop and remove the task)
+  prune → /task prune  (Remove all finished tasks)
+  restart → /task restart …  (Run the task again)
+  status → /task status …  (Show the task status)
+  stop → /task stop …  (Stop the task)
 "/task st"
-  status → /task status
-  stop → /task stop
+  status → /task status …  (Show the task status)
+  stop → /task stop …  (Stop the task)
 "/task stop "
-  build → /task stop build
-  docs → /task stop docs
+  build → /task stop build  ($ just build)
+  docs → /task stop docs  ($ python3 -m http.server 8080)
 "/task cat d"
-  docs → /task cat docs
+  docs → /task cat docs  ($ python3 -m http.server 8080)
 "/task restart "
-  build → /task restart build
-  docs → /task restart docs
+  build → /task restart build  ($ just build)
+  docs → /task restart docs  ($ python3 -m http.server 8080)
 "/task prune "
 "/task stop docs "
 "/task discard "
-  build → /task discard build
-  docs → /task discard docs
+  build → /task discard build  ($ just build)
+  docs → /task discard docs  ($ python3 -m http.server 8080)
 "/task bogus "
 "/tasks "
 "/!"
@@ -76,17 +75,17 @@
 "/new --f"
   --from → /new --from …  (fork a previous session)
 "/new --from "
-  able-dolphin → /new --from able-dolphin
-  agile-turtle → /new --from agile-turtle
+  able-dolphin → /new --from able-dolphin  (Fix the parser)
+  agile-turtle → /new --from agile-turtle  (Check the docs)
   tame-impala → /new --from tame-impala
-  wise-otter → /new --from wise-otter
+  wise-otter → /new --from wise-otter  (Update the tests)
 "/new -m son"
-  anthropic/claude-sonnet-5@medium → /new -m anthropic/claude-sonnet-5@medium
-  anthropic/claude-sonnet-5@high → /new -m anthropic/claude-sonnet-5@high
+  anthropic/claude-sonnet-5@medium → /new -m anthropic/claude-sonnet-5@medium  (Claude Sonnet 5, 200K context)
+  anthropic/claude-sonnet-5@high → /new -m anthropic/claude-sonnet-5@high  (Claude Sonnet 5, 200K context)
 "/new -m gpt@h"
-  codex/gpt-5.6-sol@high → /new -m codex/gpt-5.6-sol@high
+  codex/gpt-5.6-sol@high → /new -m codex/gpt-5.6-sol@high  (128K context)
 "/new -m sol@high+f"
-  codex/gpt-5.6-sol@high+fast → /new -m codex/gpt-5.6-sol@high+fast
+  codex/gpt-5.6-sol@high+fast → /new -m codex/gpt-5.6-sol@high+fast  (128K context)
 "/new -m nothing-like-it"
 "/new -m sonnet "
   -c → /new -m sonnet -c …  (configure access rights)
@@ -94,15 +93,15 @@
   --yolo → /new -m sonnet --yolo  (run outside the sandbox)
   --from → /new -m sonnet --from …  (fork a previous session)
 "/new -m o"
-  anthropic/claude-sonnet-5@medium → /new -m anthropic/claude-sonnet-5@medium
-  anthropic/claude-sonnet-5@high → /new -m anthropic/claude-sonnet-5@high
+  anthropic/claude-sonnet-5@medium → /new -m anthropic/claude-sonnet-5@medium  (Claude Sonnet 5, 200K context)
+  anthropic/claude-sonnet-5@high → /new -m anthropic/claude-sonnet-5@high  (Claude Sonnet 5, 200K context)
   anthropic/claude-opus-5@high → /new -m anthropic/claude-opus-5@high
   anthropic/claude-opus-5@max → /new -m anthropic/claude-opus-5@max
-  codex/gpt-5.6-sol@high → /new -m codex/gpt-5.6-sol@high
+  codex/gpt-5.6-sol@high → /new -m codex/gpt-5.6-sol@high  (128K context)
 "/new -m opencode-"
   opencode-go/minimax-m3 → /new -m opencode-go/minimax-m3
 "/new -m codex@h"
-  codex/gpt-5.6-sol@high → /new -m codex/gpt-5.6-sol@high
+  codex/gpt-5.6-sol@high → /new -m codex/gpt-5.6-sol@high  (128K context)
 "/new -m minimax"
   opencode-go/minimax-m3 → /new -m opencode-go/minimax-m3
 "/new -m minimax@"
@@ -124,47 +123,47 @@
 "/new --m"
   --model → /new --model …  (pick which model to use)
 "/new --model "
-  anthropic/claude-sonnet-5@medium → /new --model anthropic/claude-sonnet-5@medium
-  anthropic/claude-sonnet-5@high → /new --model anthropic/claude-sonnet-5@high
+  anthropic/claude-sonnet-5@medium → /new --model anthropic/claude-sonnet-5@medium  (Claude Sonnet 5, 200K context)
+  anthropic/claude-sonnet-5@high → /new --model anthropic/claude-sonnet-5@high  (Claude Sonnet 5, 200K context)
   anthropic/claude-opus-5@high → /new --model anthropic/claude-opus-5@high
   anthropic/claude-opus-5@max → /new --model anthropic/claude-opus-5@max
-  codex/gpt-5.6-sol@high → /new --model codex/gpt-5.6-sol@high
+  codex/gpt-5.6-sol@high → /new --model codex/gpt-5.6-sol@high  (128K context)
   opencode-go/minimax-m3 → /new --model opencode-go/minimax-m3
 "/new -m "
-  anthropic/claude-sonnet-5@medium → /new -m anthropic/claude-sonnet-5@medium
-  anthropic/claude-sonnet-5@high → /new -m anthropic/claude-sonnet-5@high
+  anthropic/claude-sonnet-5@medium → /new -m anthropic/claude-sonnet-5@medium  (Claude Sonnet 5, 200K context)
+  anthropic/claude-sonnet-5@high → /new -m anthropic/claude-sonnet-5@high  (Claude Sonnet 5, 200K context)
   anthropic/claude-opus-5@high → /new -m anthropic/claude-opus-5@high
   anthropic/claude-opus-5@max → /new -m anthropic/claude-opus-5@max
-  codex/gpt-5.6-sol@high → /new -m codex/gpt-5.6-sol@high
+  codex/gpt-5.6-sol@high → /new -m codex/gpt-5.6-sol@high  (128K context)
   opencode-go/minimax-m3 → /new -m opencode-go/minimax-m3
 "/new -c "
-  r → /new -c r
-  rx → /new -c rx
-  rxw → /new -c rxw
-  rxws → /new -c rxws
-  rxwsn → /new -c rxwsn
-  rxwsnl → /new -c rxwsnl
-  rxwsnlg → /new -c rxwsnlg
-  rxwsnlga → /new -c rxwsnlga
+  r → /new -c r  (read)
+  rx → /new -c rx  (read, shell)
+  rxw → /new -c rxw  (read, shell, write)
+  rxws → /new -c rxws  (read, shell, write, subagents)
+  rxwsn → /new -c rxwsn  (read, shell, write, subagents, host network)
+  rxwsnl → /new -c rxwsnl  (read, shell, write, subagents, host network, web lookup)
+  rxwsnlg → /new -c rxwsnlg  (read, shell, write, subagents, host network, web lookup, Git writes)
+  rxwsnlga → /new -c rxwsnlga  (read, shell, write, subagents, host network, web lookup, Git writes, tool group a)
 "/new -c rxw"
-  rxw → /new -c rxw
-  rxws → /new -c rxws
-  rxwsn → /new -c rxwsn
-  rxwsnl → /new -c rxwsnl
-  rxwsnlg → /new -c rxwsnlg
-  rxwsnlga → /new -c rxwsnlga
+  rxw → /new -c rxw  (read, shell, write)
+  rxws → /new -c rxws  (read, shell, write, subagents)
+  rxwsn → /new -c rxwsn  (read, shell, write, subagents, host network)
+  rxwsnl → /new -c rxwsnl  (read, shell, write, subagents, host network, web lookup)
+  rxwsnlg → /new -c rxwsnlg  (read, shell, write, subagents, host network, web lookup, Git writes)
+  rxwsnlga → /new -c rxwsnlga  (read, shell, write, subagents, host network, web lookup, Git writes, tool group a)
 "/new --yolo -c "
-  s → /new --yolo -c s
-  sl → /new --yolo -c sl
-  sla → /new --yolo -c sla
+  s → /new --yolo -c s  (subagents)
+  sl → /new --yolo -c sl  (subagents, web lookup)
+  sla → /new --yolo -c sla  (subagents, web lookup, tool group a)
 "/new -c rx -c "
 "/new -t "
-  bash → /new -t bash
-  grep → /new -t grep
-  read → /new -t read
+  bash → /new -t bash  (run a shell command)
+  grep → /new -t grep  (search file contents)
+  read → /new -t read  (read a text or image file)
 "/new -t read -t "
-  bash → /new -t read -t bash
-  grep → /new -t read -t grep
+  bash → /new -t read -t bash  (run a shell command)
+  grep → /new -t read -t grep  (search file contents)
 "/new -t read -"
   -m → /new -t read -m …  (pick which model to use)
   -c → /new -t read -c …  (configure access rights)
@@ -191,15 +190,15 @@
   --from → /fork --from …  (fork a previous session)
 "/fork opus"
 "/fork --from "
-  able-dolphin → /fork --from able-dolphin
-  agile-turtle → /fork --from agile-turtle
+  able-dolphin → /fork --from able-dolphin  (Fix the parser)
+  agile-turtle → /fork --from agile-turtle  (Check the docs)
   tame-impala → /fork --from tame-impala
-  wise-otter → /fork --from wise-otter
+  wise-otter → /fork --from wise-otter  (Update the tests)
 "/fork -m opus"
   anthropic/claude-opus-5@high → /fork -m anthropic/claude-opus-5@high
   anthropic/claude-opus-5@max → /fork -m anthropic/claude-opus-5@max
 "/fork -m sol@high+"
-  codex/gpt-5.6-sol@high+fast → /fork -m codex/gpt-5.6-sol@high+fast
+  codex/gpt-5.6-sol@high+fast → /fork -m codex/gpt-5.6-sol@high+fast  (128K context)
 "/fork -m sonnet -c rxw --yolo "
   -t → /fork -m sonnet -c rxw --yolo -t …  (replace current toolbox)
   --from → /fork -m sonnet -c rxw --yolo --from …  (fork a previous session)
@@ -212,78 +211,81 @@
   /reply → /reply  (reply inline to the last answer in the editor)
   /revoke <target>... → /revoke …  (revoke a listed target)
 "/revoke "
-  /reference → /revoke /reference
-  8080 → /revoke 8080
+  /reference → /revoke /reference  (temporary path grant)
+  8080 → /revoke 8080  (forwarded port)
 "/revoke 8080 "
-  /reference → /revoke 8080 /reference
+  /reference → /revoke 8080 /reference  (temporary path grant)
 "/copy "
-  agents-file → /copy agents-file
-  config-dir → /copy config-dir
-  config-file → /copy config-file
-  defaults-file → /copy defaults-file
-  home-dir → /copy home-dir
-  last-message → /copy last-message
-  scratch-dir → /copy scratch-dir
-  session-chat → /copy session-chat
-  session-chat-file → /copy session-chat-file
-  session-dir → /copy session-dir
-  session-id → /copy session-id
-  session-log-file → /copy session-log-file
-  session-name → /copy session-name
-  skills-dir → /copy skills-dir
-  snippets-dir → /copy snippets-dir
-  system-prompt-file → /copy system-prompt-file
-  workspace-dir → /copy workspace-dir
+  agents-file → /copy agents-file  (Project instructions (AGENTS.md and AGENTS.local.md))
+  config-dir → /copy config-dir  (Global configuration directory)
+  config-file → /copy config-file  (Global settings (config.toml))
+  defaults-file → /copy defaults-file  (Copy of the built-in defaults)
+  home-dir → /copy home-dir  (Shared agent home directory)
+  last-message → /copy last-message  (Text of the last reply)
+  scratch-dir → /copy scratch-dir  (This session's scratch space)
+  session-chat → /copy session-chat  (Text of the conversation transcript)
+  session-chat-file → /copy session-chat-file  (Conversation transcript (chat.md))
+  session-dir → /copy session-dir  (This session's stored files)
+  session-id → /copy session-id  (Unique session identifier)
+  session-log-file → /copy session-log-file  (Event journal (session.jsonl))
+  session-name → /copy session-name  (Current session name)
+  skills-dir → /copy skills-dir  (Global skill directories)
+  snippets-dir → /copy snippets-dir  (Global snippet files)
+  system-file → /copy system-file  (Global instructions (SYSTEM.md))
+  system-prompt → /copy system-prompt  (Full system prompt sent to the model)
+  workspace-dir → /copy workspace-dir  (Current workspace)
 "/copy l"
-  last-message → /copy last-message
+  last-message → /copy last-message  (Text of the last reply)
 "/copy sn"
-  snippets-dir → /copy snippets-dir
+  snippets-dir → /copy snippets-dir  (Global snippet files)
+"/copy sy"
+  system-file → /copy system-file  (Global instructions (SYSTEM.md))
+  system-prompt → /copy system-prompt  (Full system prompt sent to the model)
 "/edit "
-  agents-file → /edit agents-file
-  config-dir → /edit config-dir
-  config-file → /edit config-file
-  defaults-file → /edit defaults-file
-  home-dir → /edit home-dir
-  scratch-dir → /edit scratch-dir
-  session-chat-file → /edit session-chat-file
-  session-dir → /edit session-dir
-  session-log-file → /edit session-log-file
-  skills-dir → /edit skills-dir
-  snippets-dir → /edit snippets-dir
-  system-prompt-file → /edit system-prompt-file
-  workspace-dir → /edit workspace-dir
+  agents-file → /edit agents-file  (Project instructions (AGENTS.md and AGENTS.local.md))
+  config-dir → /edit config-dir  (Global configuration directory)
+  config-file → /edit config-file  (Global settings (config.toml))
+  defaults-file → /edit defaults-file  (Copy of the built-in defaults)
+  home-dir → /edit home-dir  (Shared agent home directory)
+  scratch-dir → /edit scratch-dir  (This session's scratch space)
+  session-chat-file → /edit session-chat-file  (Conversation transcript (chat.md))
+  session-dir → /edit session-dir  (This session's stored files)
+  session-log-file → /edit session-log-file  (Event journal (session.jsonl))
+  skills-dir → /edit skills-dir  (Global skill directories)
+  snippets-dir → /edit snippets-dir  (Global snippet files)
+  system-file → /edit system-file  (Global instructions (SYSTEM.md))
+  workspace-dir → /edit workspace-dir  (Current workspace)
 "/edit sn"
-  snippets-dir → /edit snippets-dir
+  snippets-dir → /edit snippets-dir  (Global snippet files)
 "/open "
-  agents-file → /open agents-file
-  config-dir → /open config-dir
-  config-file → /open config-file
-  defaults-file → /open defaults-file
-  home-dir → /open home-dir
-  scratch-dir → /open scratch-dir
-  session-chat-file → /open session-chat-file
-  session-dir → /open session-dir
-  session-log-file → /open session-log-file
-  skills-dir → /open skills-dir
-  snippets-dir → /open snippets-dir
-  system-prompt-file → /open system-prompt-file
-  workspace-dir → /open workspace-dir
+  agents-file → /open agents-file  (Project instructions (AGENTS.md and AGENTS.local.md))
+  config-dir → /open config-dir  (Global configuration directory)
+  config-file → /open config-file  (Global settings (config.toml))
+  defaults-file → /open defaults-file  (Copy of the built-in defaults)
+  home-dir → /open home-dir  (Shared agent home directory)
+  scratch-dir → /open scratch-dir  (This session's scratch space)
+  session-chat-file → /open session-chat-file  (Conversation transcript (chat.md))
+  session-dir → /open session-dir  (This session's stored files)
+  session-log-file → /open session-log-file  (Event journal (session.jsonl))
+  skills-dir → /open skills-dir  (Global skill directories)
+  snippets-dir → /open snippets-dir  (Global snippet files)
+  system-file → /open system-file  (Global instructions (SYSTEM.md))
+  workspace-dir → /open workspace-dir  (Current workspace)
 "/open d"
-  defaults-file → /open defaults-file
+  defaults-file → /open defaults-file  (Copy of the built-in defaults)
 "/open sn"
-  snippets-dir → /open snippets-dir
+  snippets-dir → /open snippets-dir  (Global snippet files)
 "/sub"
   /sub <action> → /sub …  (read a subagent's conversation)
-  /subs [all] → /subs …  (list this session's running and latest finished subagents)
+  /subs → /subs  (list this session's subagents)
 "/subs "
-  all → /subs all
 "/sub "
-  cat → /sub cat
+  cat → /sub cat …  (Show the subagent conversation)
 "/sub cat "
-  frugal-heron → /sub cat frugal-heron
-  frugal-otter → /sub cat frugal-otter
+  frugal-heron → /sub cat frugal-heron  (Reviewing the changes)
+  frugal-otter → /sub cat frugal-otter  (Finding the parser)
 "/sub cat frugal-o"
-  frugal-otter → /sub cat frugal-otter
+  frugal-otter → /sub cat frugal-otter  (Finding the parser)
 "//"
   //add <args> → //add …  (Add {{.Arg}})
   //ask <question> → //ask …  (Ask {{.Question}})
