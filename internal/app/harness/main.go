@@ -1808,6 +1808,12 @@ func run(
 	}
 
 	usageReporter, _ := client.Client.(agent.UsageReporter)
+	if isScene {
+		usageReporter, err = scene.ReadUsage(time.Now)
+		if err != nil {
+			return err
+		}
+	}
 
 	barRegistry := bar.NewRegistry(bar.Options{
 		Workspace:             workspace,

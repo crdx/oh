@@ -549,7 +549,7 @@ Where catchup precedes another task, carry the context straight into it.
 
 ## Drawing oh
 
-`oh --ctl render <file>` draws oh as a settled screen, for documentation. The drawing is styled rows with no cursor motion, so any renderer that appends can show it. The file decides what is drawn:
+`oh --ctl render <file>` draws oh as a settled screen, for documentation. The drawing is styled rows with no cursor motion, so any renderer that appends can show it, if it handles a scene's sized text and pictures (see below). The file decides what is drawn:
 
 | File     | Drawn as                                                                       |
 |----------|--------------------------------------------------------------------------------|
@@ -575,6 +575,20 @@ appearance = "dark"
 '''
 settle = "400ms"                          # how long the screen must stay still
 yolo = false                              # draw a --yolo session
+
+[[usage]]                                 # a subscription usage window for the bar, one table each
+window = "5h"
+percent = 31
+resets_in = "3h20m"                       # from when the bar fetches it, within the window
+scope = "opus"                            # optional: the window governs only models naming it
+limited = false                           # optional: the window's limit is reached
 ```
+
+A scene shows oh at its best, so its terminal answers as kitty does, and oh draws every feature it has:
+
+- The banner takes its two-row form. The drawing writes the emoji as `ESC ] 66 ; s=2:w=2 ; <emoji> ESC \` on its top row, and leaves its cells out of the row below, since a terminal moves text past them.
+- oh draws its pictures, such as the usage gauges. The drawing writes each run of a picture's cells as one PNG, `ESC _ G a=T,f=100,q=2,c=<cells>,r=1 ; <base64> ESC \`, in place of the placeholder cells.
+
+Without `[[usage]]`, the bar's usage segment reads "usage n/a", since the simulator has no subscription to report.
 
 The named keys are `<enter>`, `<alt+enter>`, `<tab>`, `<shift+tab>`, `<escape>`, `<backspace>`, `<delete>`, `<ctrl+delete>`, the arrows, `<ctrl+left>`, `<ctrl+right>`, `<home>`, `<end>`, `<ctrl+.>`, `<ctrl+shift+s>`, and `<ctrl+>` with any letter.

@@ -1,10 +1,15 @@
 package vt_test
 
 import (
+	"bytes"
+	"encoding/base64"
+	"image"
+	"image/png"
 	"slices"
 	"strings"
 	"testing"
 
+	"crdx.org/oh/internal/app/graphics"
 	"crdx.org/oh/internal/app/vt"
 )
 
@@ -101,5 +106,88 @@ func TestRegionMarksDrawNothing(t *testing.T) {
 
 	if got, want := play(t, strings.ReplaceAll(drawing, "\n", "\r\n"), 0).Text(), []string{"a", "b"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestASizedCharacterIsStyledAsTheSequenceThatDrewIt(t *testing.T) {
+	stream := "\x1b]66;s=2:w=2;🦌\x1b\\ab\r\n\x1b[4Ccd"
+	drawn := play(t, stream, 0)
+
+	want := []string{"\x1b]66;s=2:w=2;🦌\x1b\\ab", "cd"}
+	if got := drawn.Styled(); !slices.Equal(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+
+	replayed := play(t, strings.Join(want, "\r\n"), 0)
+	if got, want := replayed.Text(), drawn.Text(); !slices.Equal(got, want) {
+		t.Errorf("the styled rows played as %q, want %q", got, want)
+	}
+	if got := replayed.Styled(); !slices.Equal(got, want) {
+		t.Errorf("the styled rows styled again as %q, want %q", got, want)
+	}
+}
+
+func TestASizedCharacterAboveTheScreenLeavesItsLowerHalfBlank(t *testing.T) {
+	drawn := play(t, "\x1b]66;s=2:w=2;🦌\x1b\\ab\r\n\x1b[4Ccd", 1)
+
+	if got, want := drawn.StyledOnScreen(), []string{"    cd"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestAKeptPictureIsStyledAsAPNGOverItsCells(t *testing.T) {
+	picture := image.NewRGBA(image.Rect(0, 0, 40, 20))
+	for at := range picture.Pix {
+		picture.Pix[at] = 0xff
+	}
+	placement, isPlaced := graphics.Place(picture, 4)
+	if !isPlaced {
+		t.Fatal("the picture was not placed")
+	}
+
+	screen := vt.New(testColumns, 0)
+	screen.KeepPictures()
+	if err := screen.Play("a" + placement + "b"); err != nil {
+		t.Fatal(err)
+	}
+
+	styled := screen.Styled()
+	if len(styled) != 1 {
+		t.Fatalf("got %q, want one row", styled)
+	}
+	const opening = "a\x1b_Ga=T,f=100,q=2,c=4,r=1;"
+	if !strings.HasPrefix(styled[0], opening) || !strings.HasSuffix(styled[0], "\x1b\\b") {
+		t.Fatalf("got %q, want the picture as a PNG between a and b", styled[0])
+	}
+
+	encoded := strings.TrimSuffix(strings.TrimPrefix(styled[0], opening), "\x1b\\b")
+	data, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	drawn, err := png.Decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := drawn.Bounds().Size(); got != image.Pt(40, 20) {
+		t.Errorf("the PNG is %v, want the picture's 40x20", got)
+	}
+}
+
+func TestAPictureIsOnlyKeptWhenAsked(t *testing.T) {
+	placement, _ := graphics.Place(image.NewRGBA(image.Rect(0, 0, 10, 10)), 1)
+
+	if got := play(t, placement, 0).Styled(); len(got) != 1 || !strings.Contains(got[0], graphics.Placeholder) {
+		t.Errorf("got %q, want the placeholder", got)
+	}
+}
+
+func TestAPlaceholderBeforeItsPictureStopsThePlay(t *testing.T) {
+	screen := vt.New(testColumns, 0)
+	screen.KeepPictures()
+
+	err := screen.Play("\x1b[38;2;0;0;9m" + graphics.Placeholder + "\x1b[39m")
+	if err == nil || !strings.Contains(err.Error(), "before the picture") {
+		t.Errorf("got %v, want an error about the missing picture", err)
 	}
 }

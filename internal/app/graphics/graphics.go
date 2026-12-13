@@ -24,7 +24,8 @@ const (
 	openCommand  = "\x1b_G"
 	closeCommand = "\x1b\\"
 
-	probeCommand     = openCommand + "i=1,s=1,v=1,a=q,t=d,f=24;AAAA" + closeCommand
+	Probe            = openCommand + "i=1,s=1,v=1,a=q,t=d,f=24;AAAA" + closeCommand
+	SupportedReply   = openCommand + "i=1;OK" + closeCommand
 	deviceAttempt    = "\x1b[c"
 	probeSuccess     = ";OK"
 	deviceReplyStart = "\x1b[?"
@@ -64,7 +65,7 @@ func isSupported(input *os.File, output *os.File) bool {
 	}
 	defer func() { _ = term.Restore(int(input.Fd()), terminalState) }()
 
-	if _, err := io.WriteString(output, probeCommand+deviceAttempt); err != nil {
+	if _, err := io.WriteString(output, Probe+deviceAttempt); err != nil {
 		return false
 	}
 

@@ -38,7 +38,7 @@ func TestDetectionLeavesTheScreenBeforeWaitingForTheReply(t *testing.T) {
 
 	written := make(chan string, 1)
 	go func() {
-		sent := make([]byte, len(ansi.Frame(beginProbe+endProbe)))
+		sent := make([]byte, len(ansi.Frame(Probe+endProbe)))
 		if _, err := io.ReadFull(master, sent); err != nil {
 			written <- "read probe: " + err.Error()
 			return
@@ -56,7 +56,7 @@ func TestDetectionLeavesTheScreenBeforeWaitingForTheReply(t *testing.T) {
 
 	select {
 	case got := <-written:
-		if got != ansi.Frame(beginProbe+endProbe) {
+		if got != ansi.Frame(Probe+endProbe) {
 			t.Errorf("terminal was sent %q, want probe and restore", got)
 		}
 	case <-time.After(time.Second):
@@ -70,7 +70,7 @@ func TestDetectionTimesOutAndRestoresAnUnsupportedKitty(t *testing.T) {
 
 	written := make(chan string, 1)
 	go func() {
-		probe := make([]byte, len(ansi.BeginFrame+beginProbe))
+		probe := make([]byte, len(ansi.BeginFrame+Probe))
 		_, probeError := io.ReadFull(master, probe)
 		restore := make([]byte, len(endProbe+ansi.EndFrame))
 		_, restoreError := io.ReadFull(master, restore)
@@ -87,7 +87,7 @@ func TestDetectionTimesOutAndRestoresAnUnsupportedKitty(t *testing.T) {
 
 	select {
 	case got := <-written:
-		if got != ansi.Frame(beginProbe+endProbe) {
+		if got != ansi.Frame(Probe+endProbe) {
 			t.Errorf("terminal was sent %q, want probe and restore", got)
 		}
 	case <-time.After(time.Second):

@@ -28,6 +28,10 @@ type Screen struct {
 	style                  graphicStyle
 
 	main *screenContents
+
+	keepsPictures bool
+	pictures      map[int]picture
+	transmission  *transmission
 }
 
 type screenContents struct {
@@ -42,6 +46,7 @@ type screenContents struct {
 type Cell struct {
 	Grapheme string
 	Styles   string
+	picture  *pictureCell
 }
 
 type sizedCharacter struct {
@@ -106,7 +111,7 @@ func (self *Screen) OnScreen() []string {
 }
 
 func (self *Screen) Text() []string {
-	return self.lines(func(row []Cell) string {
+	return self.lines(func(_ int, row []Cell) string {
 		var line strings.Builder
 		for _, one := range row {
 			line.WriteString(one.Grapheme)
@@ -117,25 +122,7 @@ func (self *Screen) Text() []string {
 }
 
 func (self *Screen) Styled() []string {
-	return self.lines(func(row []Cell) string {
-		var line strings.Builder
-		styles := ""
-		for _, one := range row {
-			if one.Styles != styles {
-				if styles != "" {
-					line.WriteString("\x1b[0m")
-				}
-				line.WriteString(one.Styles)
-				styles = one.Styles
-			}
-			line.WriteString(one.Grapheme)
-		}
-		if styles != "" {
-			line.WriteString("\x1b[0m")
-		}
-
-		return line.String()
-	})
+	return self.styled(0)
 }
 
 func (self *Screen) Marked() []int {
@@ -200,13 +187,62 @@ func (self *Screen) CursorColumn() int {
 }
 
 func (self *Screen) StyledOnScreen() []string {
-	rows := self.Styled()
 	top := self.TopRow()
+	rows := self.styled(top)
 	if top >= len(rows) {
 		return nil
 	}
 
 	return rows[top:]
+}
+
+func (self *Screen) styled(top int) []string {
+	return self.lines(func(rowIndex int, row []Cell) string {
+		var line strings.Builder
+		styles := ""
+		restyle := func(next string) {
+			if next != styles {
+				if styles != "" {
+					line.WriteString("\x1b[0m")
+				}
+				line.WriteString(next)
+				styles = next
+			}
+		}
+		for column := 0; column < len(row); {
+			character, isSized := self.sizedAt(rowIndex, column)
+			switch {
+			case isSized && character.row == rowIndex:
+				restyle(row[column].Styles)
+				line.WriteString(character.sequence(row[column].Grapheme))
+				column = character.column + character.cells
+			case isSized && character.row >= top:
+				column = character.column + character.cells
+			case row[column].picture != nil:
+				restyle("")
+				drawing, cells := self.pictureRun(row, column)
+				line.WriteString(drawing)
+				column += cells
+			default:
+				restyle(row[column].Styles)
+				line.WriteString(row[column].Grapheme)
+				column++
+			}
+		}
+		restyle("")
+
+		return line.String()
+	})
+}
+
+func (self *Screen) sizedAt(row int, column int) (sizedCharacter, bool) {
+	for _, one := range self.sizedCharacters {
+		if one.covers(row, row, column, column) {
+			return one, true
+		}
+	}
+
+	return sizedCharacter{}, false
 }
 
 func (self *Screen) enterAlternateScreen() {
@@ -288,7 +324,14 @@ func (self *Screen) escape(stream string, at int) int {
 }
 
 func (self *Screen) applicationCommand(stream string, at int) int {
-	return skipUntilStringTerminator(stream, at)
+	end := skipUntilStringTerminator(stream, at)
+	if !self.keepsPictures || end-at < 5 || stream[at+2] != 'G' || stream[end-2:end] != "\x1b\\" {
+		return end
+	}
+
+	self.graphicsCommand(stream[at+3 : end-2])
+
+	return end
 }
 
 func (self *Screen) operatingSystemCommand(stream string, at int) int {
@@ -588,11 +631,15 @@ func (self *Screen) put(grapheme string, cells int) {
 	}
 
 	styles := self.style.String()
+	var placement *pictureCell
 	if strings.HasPrefix(grapheme, picturePlaceholder) {
 		styles = ""
+		if self.keepsPictures {
+			placement = self.placePicture(grapheme)
+		}
 	}
 
-	row[self.column] = Cell{Grapheme: grapheme, Styles: styles}
+	row[self.column] = Cell{Grapheme: grapheme, Styles: styles, picture: placement}
 	for i := 1; i < drawnCells; i++ {
 		row[self.column+i] = Cell{Styles: styles}
 	}
@@ -661,11 +708,11 @@ func (self *Screen) readColour(tokens []string, at int) (string, int) {
 	return strings.Join(tokens[at:at+tokenCount+1], ";"), at + tokenCount
 }
 
-func (self *Screen) lines(draw func(row []Cell) string) []string {
+func (self *Screen) lines(draw func(rowIndex int, row []Cell) string) []string {
 	lines := make([]string, 0, len(self.rows))
 
-	for _, row := range self.rows {
-		lines = append(lines, strings.TrimRight(draw(row), " "))
+	for rowIndex, row := range self.rows {
+		lines = append(lines, strings.TrimRight(draw(rowIndex, row), " "))
 	}
 
 	for len(lines) > 0 && lines[len(lines)-1] == "" {
@@ -673,6 +720,10 @@ func (self *Screen) lines(draw func(row []Cell) string) []string {
 	}
 
 	return lines
+}
+
+func (self sizedCharacter) sequence(grapheme string) string {
+	return "\x1b]66;s=" + strconv.Itoa(self.rows) + ":w=" + strconv.Itoa(self.cells/self.rows) + ";" + grapheme + "\x1b\\"
 }
 
 func (self sizedCharacter) covers(firstRow int, lastRow int, firstColumn int, lastColumn int) bool {

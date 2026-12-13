@@ -14,8 +14,11 @@ import (
 )
 
 const (
-	beginProbe = "\x1b[?1049h\x1b[?25l\r\x1b[6n\x1b]66;w=2; \a\x1b[6n\x1b]66;s=2; \a\x1b[6n"
-	endProbe   = "\x1b[?25h\x1b[?1049l"
+	WindowVariable = "KITTY_WINDOW_ID"
+	SupportedReply = "\x1b[1;1R\x1b[1;3R\x1b[1;5R"
+
+	Probe    = "\x1b[?1049h\x1b[?25l\r\x1b[6n\x1b]66;w=2; \a\x1b[6n\x1b]66;s=2; \a\x1b[6n"
+	endProbe = "\x1b[?25h\x1b[?1049l"
 
 	positionReplies = 3
 )
@@ -23,7 +26,7 @@ const (
 var positionReply = regexp.MustCompile(`\x1b\[[0-9]+;[0-9]+R`)
 
 func Detect(input *os.File, output *os.File) bool {
-	if os.Getenv("KITTY_WINDOW_ID") == "" || !tty.Is(input) || !tty.Is(output) {
+	if os.Getenv(WindowVariable) == "" || !tty.Is(input) || !tty.Is(output) {
 		return false
 	}
 
@@ -33,7 +36,7 @@ func Detect(input *os.File, output *os.File) bool {
 	}
 	defer func() { _ = term.Restore(int(input.Fd()), terminalState) }()
 
-	if _, err := io.WriteString(output, ansi.Frame(beginProbe+endProbe)); err != nil {
+	if _, err := io.WriteString(output, ansi.Frame(Probe+endProbe)); err != nil {
 		return false
 	}
 

@@ -2,11 +2,15 @@ package graphics
 
 import (
 	"encoding/base64"
+	"slices"
 	"strconv"
 	"strings"
 )
 
-const MaxRows = 64
+const (
+	MaxRows     = 64
+	Placeholder = placeholder
+)
 
 var rowMarks = [MaxRows]rune{
 	0x305, 0x30d, 0x30e, 0x310, 0x312, 0x33d, 0x33e, 0x33f,
@@ -124,4 +128,10 @@ func placementRow(imageID int, cells int, row int) string {
 	placement.WriteString("\x1b[39m")
 
 	return placement.String()
+}
+
+func MarkIndex(mark rune) (int, bool) {
+	index := slices.Index(rowMarks[:], mark)
+
+	return index, index >= 0
 }

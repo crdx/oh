@@ -22,7 +22,9 @@ import (
 	"crdx.org/oh/internal/app/background"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/edit"
+	"crdx.org/oh/internal/app/graphics"
 	"crdx.org/oh/internal/app/store"
+	"crdx.org/oh/internal/app/textsizing"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/sim"
 	"crdx.org/oh/internal/util/pathutil"
@@ -46,24 +48,21 @@ const (
 
 	darkBackground   = "\x1b]11;rgb:1d1d/1f1f/2121\x1b\\"
 	deviceAttributes = "\x1b[?62;4c"
+
+	cellPixelWidth  = 16
+	cellPixelHeight = 38
 )
 
 type Scene struct {
-	Journal string `toml:"journal"`
-
-	History []string `toml:"history"`
-
-	Keys []string `toml:"keys"`
-
-	Replies []string `toml:"replies"`
-
-	Model string `toml:"model"`
-
-	Config string `toml:"config"`
-
-	Settle sim.Duration `toml:"settle"`
-
-	Yolo bool `toml:"yolo"`
+	Journal string        `toml:"journal"`
+	History []string      `toml:"history"`
+	Keys    []string      `toml:"keys"`
+	Replies []string      `toml:"replies"`
+	Model   string        `toml:"model"`
+	Config  string        `toml:"config"`
+	Settle  sim.Duration  `toml:"settle"`
+	Yolo    bool          `toml:"yolo"`
+	Usage   []UsageWindow `toml:"usage"`
 }
 
 func Render(ctx context.Context, path string, columns int, rows int) (string, error) {
@@ -77,6 +76,11 @@ func Render(ctx context.Context, path string, columns int, rows int) (string, er
 	}
 
 	keys, err := encodeKeys(scene.Keys)
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", path, err)
+	}
+
+	usage, err := encodeUsage(scene.Usage)
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", path, err)
 	}
@@ -98,10 +102,10 @@ func Render(ctx context.Context, path string, columns int, rows int) (string, er
 		settle = defaultSettle
 	}
 
-	return run(ctx, scene, events, keys, columns, rows, settle)
+	return run(ctx, scene, events, keys, usage, columns, rows, settle)
 }
 
-func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, columns int, rows int, settle time.Duration) (string, error) {
+func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, usage string, columns int, rows int, settle time.Duration) (string, error) {
 	parent, err := scratchParent()
 	if err != nil {
 		return "", err
@@ -137,6 +141,9 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 	command := exec.CommandContext(ctx, binary, "-r", SessionName) //nolint:gosec // oh runs itself
 	command.Dir = directories.workspace
 	command.Env = environment(directories, endpoint)
+	if len(scene.Usage) > 0 {
+		command.Env = append(command.Env, UsageVariable+"="+usage)
+	}
 	command.Stdin, command.Stdout, command.Stderr = terminal, terminal, terminal
 	command.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true}
 	if err := command.Start(); err != nil {
@@ -161,6 +168,8 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 
 	transcript := record(controller)
 	transcript.answer(background.Query, darkBackground+deviceAttributes)
+	transcript.answer(textsizing.Probe, textsizing.SupportedReply)
+	transcript.answer(graphics.Probe, graphics.SupportedReply+deviceAttributes)
 
 	if !transcript.settle(settle, startDeadline) {
 		return "", fmt.Errorf("oh did not settle within %s of starting:\n%s", startDeadline, transcript.tail())
@@ -175,6 +184,7 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 	}
 
 	screen := vt.New(columns, rows)
+	screen.KeepPictures()
 	if err := screen.Play(transcript.String()); err != nil {
 		return "", fmt.Errorf("could not settle the drawing: %w", err)
 	}
@@ -291,6 +301,7 @@ func environment(laid directories, endpoint string) []string {
 		"XDG_STATE_HOME=" + laid.state,
 		backend.EndpointVariable + "=" + endpoint,
 		Variable + "=1",
+		textsizing.WindowVariable + "=1",
 	}
 }
 
@@ -358,7 +369,12 @@ func openTerminal(columns int, rows int) (*os.File, *os.File, error) {
 		_ = controller.Close()
 		return nil, nil, err
 	}
-	size := &unix.Winsize{Row: uint16(rows), Col: uint16(columns)} //nolint:gosec // a scene names a size a terminal can have
+	size := &unix.Winsize{
+		Row:    uint16(rows),                     //nolint:gosec // a scene names a size a terminal can have
+		Col:    uint16(columns),                  //nolint:gosec // a scene names a size a terminal can have
+		Xpixel: uint16(columns * cellPixelWidth), //nolint:gosec // a scene names a size a terminal can have
+		Ypixel: uint16(rows * cellPixelHeight),   //nolint:gosec // a scene names a size a terminal can have
+	}
 	if err := unix.IoctlSetWinsize(int(terminal.Fd()), unix.TIOCSWINSZ, size); err != nil {
 		_ = controller.Close()
 		_ = terminal.Close()

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"crdx.org/oh/internal/app/graphics"
 	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/pkg/agent"
@@ -106,6 +107,60 @@ func TestASceneDrawsAConfinedSessionWithoutTheSandbox(t *testing.T) {
 	text := strings.Join(playScreen(t, strings.ReplaceAll(drawing, "\n", "\r\n"), 80).text(), "\n")
 	if !strings.Contains(text, "rxw snlg") {
 		t.Errorf("the scene drew no confined mode toggle:\n%s", text)
+	}
+}
+
+func TestASceneWithUsageDrawsItsWindows(t *testing.T) {
+	binary := buildTestBinary(t)
+	scene := filepath.Join(t.TempDir(), "usage.toml")
+	if err := os.WriteFile(scene, []byte(`
+model = "claude-opus-5"
+
+[[usage]]
+window = "5h"
+percent = 31
+resets_in = "3h"
+`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	environment := append(testBinaryEnvironment(t, t.TempDir()), "TMPDIR="+reachableWorkspaceDir(t))
+	drawing := runTestBinary(t, binary, reachableWorkspaceDir(t), environment, "--ctl", "render", scene, "--width", "100", "--height", "6")
+
+	text := strings.Join(playScreen(t, strings.ReplaceAll(drawing, "\n", "\r\n"), 100).text(), "\n")
+	if !strings.Contains(text, "5h 31%") {
+		t.Errorf("the scene drew no usage window:\n%s", text)
+	}
+	if strings.Contains(text, "usage n/a") {
+		t.Errorf("the scene drew its usage as unavailable:\n%s", text)
+	}
+}
+
+func TestASceneDrawsAsKittyDoes(t *testing.T) {
+	binary := buildTestBinary(t)
+	scene := filepath.Join(t.TempDir(), "gauges.toml")
+	if err := os.WriteFile(scene, []byte(`
+model = "claude-opus-5"
+
+[[usage]]
+window = "5h"
+percent = 31
+resets_in = "3h"
+`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	environment := append(testBinaryEnvironment(t, t.TempDir()), "TMPDIR="+reachableWorkspaceDir(t))
+	drawing := runTestBinary(t, binary, reachableWorkspaceDir(t), environment, "--ctl", "render", scene, "--width", "100", "--height", "6")
+
+	if !strings.Contains(drawing, "\x1b]66;s=2:w=2;") {
+		t.Errorf("the scene drew no sized banner:\n%q", drawing)
+	}
+	if !strings.Contains(drawing, "\x1b_Ga=T,f=100,q=2,c=8,r=1;") {
+		t.Errorf("the scene drew no gauge picture:\n%q", drawing)
+	}
+	if strings.Contains(drawing, graphics.Placeholder) {
+		t.Errorf("the scene left a picture placeholder:\n%q", drawing)
 	}
 }
 
