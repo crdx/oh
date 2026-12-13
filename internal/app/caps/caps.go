@@ -220,6 +220,7 @@ type Mode struct {
 	state            *access.State[modeValue]
 	toolGroups       ToolGroups
 	activeToolGroups ToolGroups
+	changeable       Set
 }
 
 func modeDefinition(toolGroups func() ToolGroups) access.Definition[modeValue] {
@@ -252,6 +253,12 @@ func NewMode(currentCaps Set) *Mode {
 	return NewModeWithGroups(currentCaps, "", nil)
 }
 
+func NewLimitedMode(currentCaps Set, changeableCaps Set) *Mode {
+	mode := NewMode(currentCaps)
+	mode.changeable = changeableCaps
+	return mode
+}
+
 func NewModeWithGroups(
 	currentCaps Set,
 	grantedGroups string,
@@ -274,6 +281,7 @@ func NewModeWithGroups(
 	mode := &Mode{
 		toolGroups:       clonedGroups,
 		activeToolGroups: clonedActiveGroups,
+		changeable:       All(),
 	}
 	mode.state = access.New(value, modeDefinition(func() ToolGroups { return mode.activeToolGroups }))
 	return mode
@@ -283,7 +291,19 @@ func (self *Mode) Current() Set {
 	return self.state.GetCurrent().caps
 }
 
+func (self *Mode) Changeable() Set {
+	return self.changeable
+}
+
+func (self *Mode) CanChange(whichCaps Set) bool {
+	return self.changeable.Has(whichCaps)
+}
+
 func (self *Mode) Toggle(whichCaps Set) {
+	if !self.CanChange(whichCaps) {
+		return
+	}
+
 	self.state.Change(func(current modeValue) modeValue {
 		if current.isUnconfined {
 			whichCaps &^= Unconfined()

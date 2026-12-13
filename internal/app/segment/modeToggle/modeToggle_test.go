@@ -43,6 +43,7 @@ func TestOnlyTheStylingSaysWhatIsGranted(t *testing.T) {
 func TestCustomToolGroupsFormTheirOwnSection(t *testing.T) {
 	built, err := modeToggle.New(
 		func() caps.Set { return caps.Read },
+		caps.All,
 		func() bool { return false },
 		func() caps.GroupStatus { return caps.GroupStatus{Flags: "abc", GrantedFlags: "b"} },
 	)(noOptions{})
@@ -122,6 +123,7 @@ func render(t *testing.T, grantedCaps caps.Set, isPrefixPending bool) string {
 
 	built, err := modeToggle.New(
 		func() caps.Set { return grantedCaps },
+		caps.All,
 		func() bool { return isPrefixPending },
 	)(noOptions{})
 	if err != nil {

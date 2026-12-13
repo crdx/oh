@@ -99,6 +99,7 @@ type Sources struct {
 	GetCacheUsage      func() (int, int)
 	GetSessionSpend    func() (float64, bool)
 	GetGrantedCaps     func() caps.Set
+	GetChangeableCaps  func() caps.Set
 	GetGroupStatus     func() caps.GroupStatus
 	GetPathGrants      func() []pathgrant.Grant
 	GetForwardedRoutes func() []portgrant.Route
@@ -368,6 +369,7 @@ func modeToggleFor(options Options) segment.Factory {
 
 	return modeToggle.New(
 		options.Sources.GetGrantedCaps,
+		options.Sources.GetChangeableCaps,
 		options.Sources.IsPrefixPending,
 		options.Sources.GetGroupStatus,
 	)

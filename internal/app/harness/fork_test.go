@@ -386,7 +386,7 @@ func TestGoldenAForkDrawsItsSourcesModeAndConfinement(t *testing.T) {
 			forkedCaps, _ := sessions.ForkedCaps(caps.Read|caps.Shell|caps.Write, "", isChosen, "", forkSource)
 
 			forkedHarness := &App{mode: caps.NewMode(forkedCaps)}
-			modeSegment, err := modeToggle.New(forkedHarness.grantedCaps, forkedHarness.isPrefixPending)(nil)
+			modeSegment, err := modeToggle.New(forkedHarness.grantedCaps, forkedHarness.changeableCaps, forkedHarness.isPrefixPending)(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
