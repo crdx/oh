@@ -47,14 +47,14 @@ var (
 )
 
 type Options struct {
-	ConfigDir        string
-	ConfigFile       string
-	SystemPromptFile string
-	SkillDirs        []string
-	Workspace        *work.Space
-	ScratchDir       string
-	HomeDir          string
-	Session          Session
+	ConfigDir         string
+	ConfigFile        string
+	GlobalContextFile string
+	SkillDirs         []string
+	Workspace         *work.Space
+	ScratchDir        string
+	HomeDir           string
+	Session           Session
 
 	OpenEditor        func(paths []string) error
 	ReplyInEditor     func(text string) error
@@ -103,14 +103,14 @@ func (self ContextSources) IsEmpty() bool {
 }
 
 type commandEnvironment struct {
-	configDir        string
-	configPath       string
-	systemPromptPath string
-	skillDirs        []string
-	workspace        *work.Space
-	scratchDir       string
-	homeDir          string
-	session          commandSession
+	configDir         string
+	configPath        string
+	globalContextPath string
+	skillDirs         []string
+	workspace         *work.Space
+	scratchDir        string
+	homeDir           string
+	session           commandSession
 
 	openEditor        func([]string) error
 	replyInEditor     func(string) error
@@ -147,13 +147,13 @@ type commandTarget struct {
 
 func New(options Options) (slash.CommandSet, error) {
 	return buildCommands(commandEnvironment{
-		configDir:        options.ConfigDir,
-		configPath:       options.ConfigFile,
-		systemPromptPath: options.SystemPromptFile,
-		skillDirs:        options.SkillDirs,
-		workspace:        options.Workspace,
-		scratchDir:       options.ScratchDir,
-		homeDir:          options.HomeDir,
+		configDir:         options.ConfigDir,
+		configPath:        options.ConfigFile,
+		globalContextPath: options.GlobalContextFile,
+		skillDirs:         options.SkillDirs,
+		workspace:         options.Workspace,
+		scratchDir:        options.ScratchDir,
+		homeDir:           options.HomeDir,
 		session: commandSession{
 			name:           options.Session.Name,
 			id:             options.Session.ID,
@@ -329,12 +329,12 @@ func configTarget(environment commandEnvironment) commandTarget {
 			}
 
 			var paths []string
-			switch _, err := os.Stat(environment.systemPromptPath); {
+			switch _, err := os.Stat(environment.globalContextPath); {
 			case errors.Is(err, fs.ErrNotExist):
 			case err != nil:
-				return nil, fmt.Errorf("%s: %w", fmt.Sprintf(tr.TargetInspectFailure, tr.SystemPromptLabel), err)
+				return nil, fmt.Errorf("%s: %w", fmt.Sprintf(tr.TargetInspectFailure, tr.GlobalContextLabel), err)
 			default:
-				paths = append(paths, environment.systemPromptPath)
+				paths = append(paths, environment.globalContextPath)
 			}
 			return paths, nil
 		},
@@ -367,16 +367,16 @@ func locationTargets(environment commandEnvironment) map[string]commandTarget {
 	prepareDirectory := prepareConfigDir(environment)
 
 	targets := map[string]commandTarget{
-		"agents-file":        existingTarget(tr.ProjectContextLabel, prompt.ProjectContextPaths(environment.workspace)...),
-		"config-dir":         preparedTarget(prepareDirectory, environment.configDir),
-		"config-file":        preparedTarget(prepareDirectory, environment.configPath),
-		"defaults-file":      defaultConfigTarget(),
-		"system-prompt-file": preparedTarget(prepareDirectory, environment.systemPromptPath),
-		"skills-dir":         existingTarget(tr.SkillsDirLabel, environment.skillDirs...),
-		"workspace-dir":      staticTarget(environment.workspace.GetDir()),
-		"scratch-dir":        staticTarget(environment.scratchDir),
-		"home-dir":           staticTarget(environment.homeDir),
-		"session-dir":        existingTarget(tr.SessionDirLabel, environment.session.directory),
+		"agents-file":   existingTarget(tr.ProjectContextLabel, prompt.ProjectContextPaths(environment.workspace)...),
+		"config-dir":    preparedTarget(prepareDirectory, environment.configDir),
+		"config-file":   preparedTarget(prepareDirectory, environment.configPath),
+		"defaults-file": defaultConfigTarget(),
+		"system-file":   preparedTarget(prepareDirectory, environment.globalContextPath),
+		"skills-dir":    existingTarget(tr.SkillsDirLabel, environment.skillDirs...),
+		"workspace-dir": staticTarget(environment.workspace.GetDir()),
+		"scratch-dir":   staticTarget(environment.scratchDir),
+		"home-dir":      staticTarget(environment.homeDir),
+		"session-dir":   existingTarget(tr.SessionDirLabel, environment.session.directory),
 		"session-log-file": existingTarget(
 			tr.SessionLogLabel,
 			filepath.Join(environment.session.directory, sessionJournalName),

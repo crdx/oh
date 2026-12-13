@@ -11410,7 +11410,7 @@ func TestGoldenTheInputBlockDrawsWhatItDrewBefore(t *testing.T) {
 		dropdown: openDropdown(pathRefOptions[:3], 3, 0),
 	})
 	commandOptions := []dropdown.Option{
-		{Label: "/conf", Detail: "edit the config and system prompt"},
+		{Label: "/conf", Detail: tr.ConfDescription},
 		{Label: "/copy", Detail: "copy a target to the clipboard"},
 		{Label: "/export", Detail: "export the transcript of the whole session"},
 		{Label: "/open"},

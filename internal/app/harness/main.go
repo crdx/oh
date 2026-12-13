@@ -1611,15 +1611,15 @@ func run(
 		return sessionNames
 	}
 	systemCommands, err := commands.New(commands.Options{
-		Questions:        questionBroker,
-		Revocations:      []revocation.Source{commands.AnswerRevocations{Broker: questionBroker}},
-		ConfigDir:        location.GetConfigDir(),
-		ConfigFile:       configPath,
-		SystemPromptFile: location.GetGlobalContextPath(),
-		SkillDirs:        globalSkillDirs,
-		Workspace:        workspace,
-		ScratchDir:       tmpDir,
-		HomeDir:          homeDir,
+		Questions:         questionBroker,
+		Revocations:       []revocation.Source{commands.AnswerRevocations{Broker: questionBroker}},
+		ConfigDir:         location.GetConfigDir(),
+		ConfigFile:        configPath,
+		GlobalContextFile: location.GetGlobalContextPath(),
+		SkillDirs:         globalSkillDirs,
+		Workspace:         workspace,
+		ScratchDir:        tmpDir,
+		HomeDir:           homeDir,
 		OpenEditor: func(paths []string) error {
 			return app.openEditor(paths)
 		},

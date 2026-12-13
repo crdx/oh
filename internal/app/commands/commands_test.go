@@ -133,7 +133,7 @@ func TestCommandsRunWithoutStoppingTheHarness(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", configHome)
 	configDirectory := filepath.Join(configHome, "org.crdx", "oh")
 	configPath := filepath.Join(configDirectory, "config.toml")
-	systemPromptPath := filepath.Join(configDirectory, "SYSTEM.md")
+	globalContextPath := filepath.Join(configDirectory, "SYSTEM.md")
 	workspaceDirectory := filepath.Join(t.TempDir(), "workspace")
 	if err := os.MkdirAll(workspaceDirectory, 0o700); err != nil {
 		t.Fatal(err)
@@ -171,13 +171,13 @@ func TestCommandsRunWithoutStoppingTheHarness(t *testing.T) {
 	}
 	var actions []string
 	commands := newCommandRegistry(t, commandEnvironment{
-		configDir:        configDirectory,
-		configPath:       configPath,
-		systemPromptPath: systemPromptPath,
-		workspace:        work.At(workspaceDirectory),
-		scratchDir:       scratchDirectory,
-		homeDir:          homeDirectory,
-		skillDirs:        skillDirectories,
+		configDir:         configDirectory,
+		configPath:        configPath,
+		globalContextPath: globalContextPath,
+		workspace:         work.At(workspaceDirectory),
+		scratchDir:        scratchDirectory,
+		homeDir:           homeDirectory,
+		skillDirs:         skillDirectories,
 		session: commandSession{
 			name:           "tame-impala",
 			id:             "session-id",
@@ -219,7 +219,8 @@ func TestCommandsRunWithoutStoppingTheHarness(t *testing.T) {
 	tests := map[string]string{
 		"/conf":                     "edit:" + strings.Join([]string{configDirectory, configPath}, ","),
 		"/edit config-file":         "edit:" + configPath,
-		"/edit system-prompt-file":  "edit:" + systemPromptPath,
+		"/edit system-file":         "edit:" + globalContextPath,
+		"/open system-file":         "open:" + globalContextPath,
 		"/edit workspace-dir":       "edit:" + workspaceDirectory,
 		"/edit skills-dir":          "edit:" + strings.Join(skillDirectories[:2], ","),
 		"/edit snippets-dir":        "edit:" + snippetsDirectory,
@@ -246,6 +247,7 @@ func TestCommandsRunWithoutStoppingTheHarness(t *testing.T) {
 		"/open session-dir":                          "open:" + sessionDirectory,
 		"/copy last-message":                         "copy:The latest answer.",
 		"/copy session-chat":                         "copy:" + chatContents,
+		"/copy system-file":                          "copy:" + globalContextPath,
 		"/copy session-name":                         "copy:tame-impala",
 		"/copy session-id":                           "copy:session-id",
 		"/copy session-dir":                          "copy:" + sessionDirectory,
@@ -312,15 +314,15 @@ func TestSnippetsDirectoryTargetRequiresAnExistingDirectory(t *testing.T) {
 	}
 }
 
-func TestConfCreatesTheConfigDirWithoutCreatingASystemPrompt(t *testing.T) {
+func TestConfCreatesTheConfigDirWithoutCreatingTheGlobalContextFile(t *testing.T) {
 	configDirectory := filepath.Join(t.TempDir(), "org.crdx", "oh")
 	configPath := filepath.Join(configDirectory, "config.toml")
-	systemPromptPath := filepath.Join(configDirectory, "SYSTEM.md")
+	globalContextPath := filepath.Join(configDirectory, "SYSTEM.md")
 	var opened []string
 	commands := newCommandRegistry(t, commandEnvironment{
-		configDir:        configDirectory,
-		configPath:       configPath,
-		systemPromptPath: systemPromptPath,
+		configDir:         configDirectory,
+		configPath:        configPath,
+		globalContextPath: globalContextPath,
 		openEditor: func(paths []string) error {
 			opened = paths
 			return nil
@@ -338,7 +340,7 @@ func TestConfCreatesTheConfigDirWithoutCreatingASystemPrompt(t *testing.T) {
 	if info, err := os.Stat(configDirectory); err != nil || !info.IsDir() {
 		t.Errorf("config directory was not created: %v", err)
 	}
-	if _, err := os.Stat(systemPromptPath); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(globalContextPath); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("SYSTEM.md was created: %v", err)
 	}
 	want := []string{configDirectory, configPath}
@@ -347,19 +349,19 @@ func TestConfCreatesTheConfigDirWithoutCreatingASystemPrompt(t *testing.T) {
 	}
 }
 
-func TestConfIncludesAnExistingSystemPrompt(t *testing.T) {
+func TestConfIncludesAnExistingGlobalContextFile(t *testing.T) {
 	configDirectory := t.TempDir()
 	configPath := filepath.Join(configDirectory, "config.toml")
-	systemPromptPath := filepath.Join(configDirectory, "SYSTEM.md")
-	if err := os.WriteFile(systemPromptPath, nil, 0o600); err != nil {
+	globalContextPath := filepath.Join(configDirectory, "SYSTEM.md")
+	if err := os.WriteFile(globalContextPath, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
 
 	var opened []string
 	commands := newCommandRegistry(t, commandEnvironment{
-		configDir:        configDirectory,
-		configPath:       configPath,
-		systemPromptPath: systemPromptPath,
+		configDir:         configDirectory,
+		configPath:        configPath,
+		globalContextPath: globalContextPath,
 		openEditor: func(paths []string) error {
 			opened = paths
 			return nil
@@ -374,7 +376,7 @@ func TestConfIncludesAnExistingSystemPrompt(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want := []string{configDirectory, systemPromptPath, configPath}
+	want := []string{configDirectory, globalContextPath, configPath}
 	if !slices.Equal(opened, want) {
 		t.Errorf("got %v, want %v", opened, want)
 	}
@@ -493,7 +495,8 @@ func TestTargetCommandsExposeTheirArgumentsForCompletion(t *testing.T) {
 		"/open session-l": "/open session-log-file",
 		"/open w":         "/open workspace-dir",
 		"/open scr":       "/open scratch-dir",
-		"/edit sy":        "/edit system-prompt-file",
+		"/edit sy":        "/edit system-file",
+		"/open sy":        "/open system-file",
 	} {
 		completions := commands.Completions(prefix)
 		if len(completions) == 0 || completions[0].Text != want {
