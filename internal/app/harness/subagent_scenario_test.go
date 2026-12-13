@@ -49,8 +49,9 @@ const (
 )
 
 type sessionGoldenSubagent struct {
-	Name      string                  `toml:"name"`
-	Responses []sessionGoldenResponse `toml:"response"`
+	Name               string                  `toml:"name"`
+	WaitForFirstSettle bool                    `toml:"wait-for-first-settle"`
+	Responses          []sessionGoldenResponse `toml:"response"`
 }
 
 type sessionGoldenChildren struct {
@@ -58,6 +59,9 @@ type sessionGoldenChildren struct {
 	scenario sessionGoldenScenario
 	endpoint string
 	scratch  string
+
+	firstSettle chan struct{}
+	settleOnce  sync.Once
 
 	mutex     sync.Mutex
 	requests  map[string][][]byte
@@ -76,6 +80,8 @@ func newSessionGoldenChildren(t *testing.T, scenario sessionGoldenScenario) *ses
 		return nil
 	}
 	return &sessionGoldenChildren{
+		firstSettle: make(chan struct{}),
+
 		t:         t,
 		scenario:  scenario,
 		scratch:   t.TempDir(),
@@ -133,6 +139,15 @@ func (self *sessionGoldenChildren) serves(writer http.ResponseWriter, request *h
 	if served >= len(responses) {
 		http.Error(writer, "the scenario has no response for this subagent request", http.StatusConflict)
 		return true
+	}
+	if self.scenario.Subagents[index].WaitForFirstSettle {
+		select {
+		case <-self.firstSettle:
+		case <-request.Context().Done():
+			return true
+		case <-self.t.Context().Done():
+			return true
+		}
 	}
 	response := responses[served]
 	if response.WaitForCancellation {
@@ -343,6 +358,7 @@ func (self *sessionGoldenChildren) settle(testHarness *App) {
 	}
 	self.t.Helper()
 
+	self.settleOnce.Do(func() { close(self.firstSettle) })
 	deadline := time.Now().Add(sessionGoldenSubagentSettle)
 	events := testHarness.children.manager.Events()
 	manager := testHarness.children.manager
