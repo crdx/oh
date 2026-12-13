@@ -19687,6 +19687,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	firstOutputLimit := scenario.outputLimit(t)
 	firstState := buildSessionGoldenAgentState(t, session.Dir(directory, log.Name()), log.EnsurePersisted, firstOutputLimit)
 	firstTaskManager := newSessionGoldenTaskManager(t.Context())
+	goldenPorts.SetOwners(firstTaskManager)
 	t.Cleanup(func() { firstTaskManager.Close() })
 	sessionGoldenTaskManagers.Store(t, firstTaskManager)
 	t.Cleanup(func() { sessionGoldenTaskManagers.Delete(t) })
@@ -19818,6 +19819,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	var resumedHarness *App
 	var resumedChildManager *subagents.Manager
 	resumedTaskManager := newSessionGoldenTaskManager(t.Context())
+	goldenPorts.SetOwners(resumedTaskManager)
 	t.Cleanup(func() { resumedTaskManager.Close() })
 	sessionGoldenTaskManagers.Store(t, resumedTaskManager)
 	if children != nil {
