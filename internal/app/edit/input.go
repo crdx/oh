@@ -200,10 +200,11 @@ func (self *Input) Apply(keypress key.Key, isRunning bool) Action {
 		return self.toggleMode(keypress)
 	}
 
-	switch keypress.Code {
-	case key.Escape:
+	if isRunning && keypress.IsStop() {
 		return CancelTurn
+	}
 
+	switch keypress.Code {
 	case key.Enter:
 		return self.enter(keypress)
 
@@ -256,9 +257,9 @@ func (self *Input) Apply(keypress key.Key, isRunning bool) Action {
 		self.pasteStart = self.buffer.Cursor()
 
 	case key.Rune:
-		return self.rune(keypress, isRunning)
+		return self.rune(keypress)
 
-	case key.PageUp, key.PageDown, key.PasteEnd, key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
+	case key.Escape, key.PageUp, key.PageDown, key.PasteEnd, key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
 	}
 
 	return DrawInput
@@ -274,6 +275,7 @@ func (self *Input) applyClearKey(keypress key.Key) bool {
 		self.Reset()
 		return true
 	case 'c':
+		self.isPrefixPending = false
 		if self.buffer.Len() > 0 && !self.isClearPending {
 			self.isClearPending = true
 			return true
@@ -405,7 +407,7 @@ func (self *Input) insert(value rune) {
 	self.buffer.Insert([]rune{value})
 }
 
-func (self *Input) rune(keypress key.Key, isRunning bool) Action {
+func (self *Input) rune(keypress key.Key) Action {
 	if !keypress.Mod.Has(key.Ctrl) {
 		self.insert(keypress.Value)
 		return DrawInput
@@ -413,10 +415,6 @@ func (self *Input) rune(keypress key.Key, isRunning bool) Action {
 
 	switch keypress.Value {
 	case 'd':
-		if isRunning {
-			return CancelTurn
-		}
-
 		if self.buffer.Len() == 0 {
 			return QuitSession
 		}

@@ -56,6 +56,14 @@ type Key struct {
 	Clipboard *ClipboardReport
 }
 
+func (self Key) IsCancel() bool {
+	return self.Code == Escape || self.Code == Rune && self.Mod == Ctrl && self.Value == 'c'
+}
+
+func (self Key) IsStop() bool {
+	return self.Code == Escape || self.Code == Rune && self.Mod.Has(Ctrl) && self.Value == 'd'
+}
+
 type Decoder struct {
 	reader                *bufio.Reader
 	hasEscapeContinuation func() bool

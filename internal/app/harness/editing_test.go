@@ -330,11 +330,21 @@ func TestAGraphicalEditorIsAwaitedWithoutTakingTheTerminal(t *testing.T) {
 	rig.requireDraftGone(start)
 }
 
-func TestAStopKeyAbandonsAGraphicalEdit(t *testing.T) {
+func TestControlDDismissesFeedbackButDoesNotAbandonAnEdit(t *testing.T) {
+	self := &App{}
+	self.externalEdit.stop = func() { t.Fatal("ctrl+d abandoned the edit") }
+	self.showEditorFailure("failed to open another file")
+	self.applyWhileEditing(undoKey('d'))
+	if !self.feedback.IsEmpty() {
+		t.Fatal("ctrl+d did not dismiss feedback")
+	}
+	self.applyWhileEditing(undoKey('d'))
+}
+
+func TestACancelKeyAbandonsAGraphicalEdit(t *testing.T) {
 	for name, keypress := range map[string]key.Key{
 		"escape": {Code: key.Escape},
 		"ctrl+c": {Code: key.Rune, Value: 'c', Mod: key.Ctrl},
-		"ctrl+d": {Code: key.Rune, Value: 'd', Mod: key.Ctrl},
 	} {
 		t.Run(name, func(t *testing.T) {
 			rig := newEditingRig(t, graphicalEditor, "as it was")

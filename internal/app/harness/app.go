@@ -523,8 +523,7 @@ func (self *App) answerQuestion(keypress key.Key) {
 	options := len(request.Question.Options)
 
 	switch {
-	case keypress.Code == key.Escape ||
-		keypress.Code == key.Rune && keypress.Value == 'c' && keypress.Mod == key.Ctrl:
+	case keypress.IsCancel():
 		request.Cancel()
 	case keypress.Code == key.Enter:
 		request.Choose(self.question.cursor)
@@ -561,6 +560,11 @@ func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress ke
 		return true
 	}
 
+	if !inputLine.IsPasting() && keypress.IsStop() && self.feedback.Dismiss() {
+		inputLine.BreakKeySequence()
+		return true
+	}
+
 	if self.applyUndo(inputLine, keypress) {
 		return true
 	}
@@ -578,8 +582,6 @@ func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress ke
 		self.speedDial.stop()
 		self.feedback.Dismiss()
 		self.completeTyped(inputLine, keypress)
-	} else if dismissesFeedback(keypress) && self.feedback.Dismiss() {
-		action = edit.DrawInput
 	}
 	switch action {
 	case edit.AcceptInput, edit.AlternateAcceptInput:
@@ -1197,14 +1199,6 @@ func (self *App) dropPendingInput() {
 
 func (self *App) recordModeEvent(event agent.Event) {
 	self.storeEvent(event)
-}
-
-func dismissesFeedback(keypress key.Key) bool {
-	if keypress.Code == key.Backspace || keypress.Code == key.Escape {
-		return true
-	}
-
-	return keypress.Code == key.Rune && keypress.Value == 'd' && keypress.Mod.Has(key.Ctrl)
 }
 
 func isRedrawKey(keypress key.Key) bool {
