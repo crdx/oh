@@ -68,8 +68,8 @@ type Options struct {
 	GetInfo           func() (string, error)
 	GetContextSources func() ContextSources
 	GetModelChoices   func() []model.Choice
-	GetSessionNames   func() []string
-	GetToolNames      func() []string
+	GetSessionChoices func() []slash.ArgumentChoice
+	ToolChoices       []slash.ArgumentChoice
 	GetCustomCapFlags func() string
 	IsYoloInherited   bool
 	StartSession      func(SessionStart) error
@@ -126,8 +126,8 @@ type commandEnvironment struct {
 	getInfo           func() (string, error)
 	getContextSources func() ContextSources
 	getModelChoices   func() []model.Choice
-	getSessionNames   func() []string
-	getToolNames      func() []string
+	getSessionChoices func() []slash.ArgumentChoice
+	toolChoices       []slash.ArgumentChoice
 	getCustomCapFlags func() string
 	isYoloInherited   bool
 	startSession      func(SessionStart) error
@@ -177,8 +177,8 @@ func New(options Options) (slash.CommandSet, error) {
 		getInfo:           options.GetInfo,
 		getContextSources: options.GetContextSources,
 		getModelChoices:   options.GetModelChoices,
-		getSessionNames:   options.GetSessionNames,
-		getToolNames:      options.GetToolNames,
+		getSessionChoices: options.GetSessionChoices,
+		toolChoices:       options.ToolChoices,
 		getCustomCapFlags: options.GetCustomCapFlags,
 		isYoloInherited:   options.IsYoloInherited,
 		startSession:      options.StartSession,
@@ -197,9 +197,6 @@ func buildCommands(environment commandEnvironment) (slash.CommandSet, error) {
 	}
 	if environment.getModelChoices == nil {
 		environment.getModelChoices = func() []model.Choice { return nil }
-	}
-	if environment.getToolNames == nil {
-		environment.getToolNames = func() []string { return nil }
 	}
 	if environment.getCustomCapFlags == nil {
 		environment.getCustomCapFlags = func() string { return "" }
@@ -659,9 +656,17 @@ func targetCommand(
 
 	argumentNames := slices.Sorted(maps.Keys(targets))
 	return command.
-		WithArguments(argumentNames...).
+		WithFixedChoices(describedChoices(argumentNames, tr.TargetDescriptions)...).
 		WithArgumentUsage(summariseTargets(argumentNames, targetNames)).
 		WithCompletionUsage(targetPlaceholder)
+}
+
+func describedChoices(names []string, descriptions map[string]string) []slash.ArgumentChoice {
+	choices := make([]slash.ArgumentChoice, len(names))
+	for i, name := range names {
+		choices[i] = slash.ArgumentChoice{Text: name, Detail: descriptions[name]}
+	}
+	return choices
 }
 
 func openDesktopTargets(paths []string) error {

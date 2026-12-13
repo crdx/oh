@@ -58,7 +58,7 @@ type Command struct {
 	Description           string
 	Run                   func(Context, Arguments) error
 	expand                func(Arguments) (string, error)
-	listArguments         func() []string
+	listArguments         func() []ArgumentChoice
 	completeArgument      func(writtenArguments []string, partial string) []ArgumentChoice
 	isPathArgumentAfter   func(string) bool
 	argumentUsage         string
@@ -80,11 +80,19 @@ func (self Command) WithExpansion(expand func(Arguments) (string, error)) Comman
 }
 
 func (self Command) WithArguments(arguments ...string) Command {
-	fixedArguments := append([]string(nil), arguments...)
-	return self.WithListedArguments(func() []string { return slices.Clone(fixedArguments) })
+	return self.WithFixedChoices(plainChoices(arguments)...)
 }
 
 func (self Command) WithListedArguments(list func() []string) Command {
+	return self.WithListedChoices(func() []ArgumentChoice { return plainChoices(list()) })
+}
+
+func (self Command) WithFixedChoices(choices ...ArgumentChoice) Command {
+	fixedChoices := slices.Clone(choices)
+	return self.WithListedChoices(func() []ArgumentChoice { return fixedChoices })
+}
+
+func (self Command) WithListedChoices(list func() []ArgumentChoice) Command {
 	self.listArguments = list
 	return self
 }
@@ -150,7 +158,7 @@ func (self Command) takesArguments() bool {
 	return self.argumentUsage != "" || self.completeArgument != nil || len(self.getArguments()) > 0
 }
 
-func (self Command) getArguments() []string {
+func (self Command) getArguments() []ArgumentChoice {
 	if self.listArguments == nil {
 		return nil
 	}
@@ -167,9 +175,12 @@ func (self Command) usage(prefix string) string {
 		return name
 	}
 
-	arguments = append([]string(nil), arguments...)
-	slices.Sort(arguments)
-	return name + " {" + strings.Join(arguments, "|") + "}"
+	names := make([]string, len(arguments))
+	for i, argument := range arguments {
+		names[i] = argument.Text
+	}
+	slices.Sort(names)
+	return name + " {" + strings.Join(names, "|") + "}"
 }
 
 type Invocation struct {
@@ -406,9 +417,10 @@ func (self completionTarget) arguments() []ArgumentChoice {
 		return self.command.completeArgument(self.writtenArguments, self.partial)
 	}
 
-	return plainChoices(MatchingPrefixes(self.partial, slices.DeleteFunc(slices.Clone(self.command.getArguments()), func(argument string) bool {
-		return slices.Contains(self.writtenArguments, argument)
-	})))
+	choices := MatchingChoices(self.partial, self.command.getArguments())
+	return slices.DeleteFunc(choices, func(choice ArgumentChoice) bool {
+		return slices.Contains(self.writtenArguments, choice.Text)
+	})
 }
 
 func (self Registry) Completes(prefix string) bool {
@@ -533,5 +545,18 @@ func MatchingPrefixes(prefix string, candidates []string) []string {
 		}
 	}
 	slices.Sort(matches)
+	return matches
+}
+
+func MatchingChoices(prefix string, candidates []ArgumentChoice) []ArgumentChoice {
+	var matches []ArgumentChoice
+	for _, candidate := range candidates {
+		if strings.HasPrefix(candidate.Text, prefix) {
+			matches = append(matches, candidate)
+		}
+	}
+	slices.SortFunc(matches, func(first ArgumentChoice, second ArgumentChoice) int {
+		return strings.Compare(first.Text, second.Text)
+	})
 	return matches
 }

@@ -3,6 +3,7 @@
 ## [Next]
 
 - Rename the system-prompt-file target to system-file
+- Show descriptions beside command completions
 - Add activity spinner back to info dialog
 ## [0.40.1] — 2026-12-12
 

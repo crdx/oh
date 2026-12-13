@@ -89,8 +89,6 @@ func forwardCommand(forwards Forwards) slash.Command {
 }
 
 func grantCommand(grants PathGrants) slash.Command {
-	flagChoices := grantFlagChoices()
-
 	return slash.Command{
 		Name:        "grant",
 		Description: tr.GrantDescription,
@@ -120,7 +118,10 @@ func grantCommand(grants PathGrants) slash.Command {
 			return nil
 		},
 	}.
-		WithArguments(flagChoices...).
+		WithFixedChoices(
+			slash.ArgumentChoice{Text: pathgrant.ReadAccess.Flags(), Detail: tr.GrantReadAccess},
+			slash.ArgumentChoice{Text: (pathgrant.ReadAccess | pathgrant.WriteAccess).Flags(), Detail: tr.GrantWriteAccess},
+		).
 		WithPathArgumentAfterMatching(isGrantAccess).
 		WithArgumentUsage(pathgrant.GrantUsage).
 		WithCompletionUsage("<access> <path>...")
@@ -129,20 +130,6 @@ func grantCommand(grants PathGrants) slash.Command {
 func isGrantAccess(argument string) bool {
 	access, err := shell.ParseAccess(argument)
 	return err == nil && pathgrant.IsTemporaryAccess(access)
-}
-
-func grantFlagChoices() []string {
-	choices := []pathgrant.Access{
-		pathgrant.ReadAccess,
-		pathgrant.ReadAccess | pathgrant.WriteAccess,
-	}
-
-	flags := make([]string, 0, len(choices))
-	for _, access := range choices {
-		flags = append(flags, access.Flags())
-	}
-
-	return flags
 }
 
 func grantsCommand(grants PathGrants, forwards Forwards, broker *question.Broker) slash.Command {
@@ -202,7 +189,7 @@ func revokeCommand(registry *revocation.Registry) slash.Command {
 			return nil
 		},
 	}.
-		WithListedArguments(func() []string { return revocableSubjects(registry) }).
+		WithListedChoices(func() []slash.ArgumentChoice { return revocableChoices(registry) }).
 		WithManyArguments().
 		WithArgumentUsage("<target>...")
 }
@@ -229,16 +216,16 @@ func distinct(values []string) []string {
 	return distinctValues
 }
 
-func revocableSubjects(registry *revocation.Registry) []string {
+func revocableChoices(registry *revocation.Registry) []slash.ArgumentChoice {
 	targets, err := registry.Targets()
 	if err != nil {
 		return nil
 	}
-	subjects := make([]string, 0, len(targets))
-	for _, target := range targets {
-		subjects = append(subjects, target.Key)
+	choices := make([]slash.ArgumentChoice, len(targets))
+	for i, target := range targets {
+		choices[i] = slash.ArgumentChoice{Text: target.Key, Detail: target.Description}
 	}
-	return subjects
+	return choices
 }
 
 func formatGrants(

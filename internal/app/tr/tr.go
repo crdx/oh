@@ -98,8 +98,62 @@ const (
 	SessionDirLabel      = "Session directory"              // for session-dir
 	SkillsDirLabel       = "Skills directory"               // for skills-dir
 	ProjectContextLabel  = "Project context"                // for agents-file
-	SystemPromptLabel    = "System prompt"                  // for the system prompt that /conf opens
 	GlobalContextLabel   = "SYSTEM.md"                      // for the global instructions that /conf opens
+	SystemPromptLabel    = "System prompt"                  // for the full text that /copy system-prompt copies
+)
+
+// TargetDescriptions describes paths in /help and values in the completion list.
+var TargetDescriptions = map[string]string{
+	"agents-file":       "Project instructions (AGENTS.md and AGENTS.local.md)",
+	"config-dir":        "Global configuration directory",
+	"config-file":       "Global settings (config.toml)",
+	"defaults-file":     "Copy of the built-in defaults",
+	"home-dir":          "Shared agent home directory",
+	"last-message":      "Text of the last reply",
+	"scratch-dir":       "This session's scratch space",
+	"session-chat":      "Text of the conversation transcript",
+	"session-chat-file": "Conversation transcript (chat.md)",
+	"session-dir":       "This session's stored files",
+	"session-id":        "Unique session identifier",
+	"session-log-file":  "Event journal (session.jsonl)",
+	"session-name":      "Current session name",
+	"skills-dir":        "Global skill directories",
+	"snippets-dir":      "Global snippet files",
+	"system-file":       "Global instructions (SYSTEM.md)",
+	"workspace-dir":     "Current workspace",
+}
+
+// CapabilityNames expands the flags in /new and /fork.
+var CapabilityNames = map[rune]string{
+	'r': "read",
+	'x': "shell",
+	'w': "write",
+	's': "subagents",
+	'n': "network",
+	'l': "lookup",
+	'g': "git",
+}
+
+const (
+	CustomCapability = "tool group %c" // The custom flag for a group of tools, as in "tool group a".
+	ModelContextSize = "%s context"    // The number of tokens in the context window, as in "200K context".
+)
+
+// TaskActionDescriptions explains the actions in the /task completion list.
+var TaskActionDescriptions = map[string]string{
+	"cat":     "Show the task output",
+	"discard": "Stop and remove the task",
+	"prune":   "Remove all finished tasks",
+	"restart": "Run the task again",
+	"status":  "Show the task status",
+	"stop":    "Stop the task",
+}
+
+// These descriptions appear beside the arguments to /grant and /sub.
+const (
+	GrantReadAccess   = "Read only"
+	GrantWriteAccess  = "Read and write"
+	SubagentCatAction = "Show the subagent conversation"
 )
 
 // The sources of model context that /ctx lists. A heading comes above the sources of each kind.

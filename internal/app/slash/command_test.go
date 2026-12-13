@@ -533,3 +533,34 @@ func TestNothingCompletesWhereNoArgumentMatches(t *testing.T) {
 		}
 	}
 }
+
+func TestListedChoicesKeepTheirDetailsAndFilterOnlyOnText(t *testing.T) {
+	values := []slash.ArgumentChoice{
+		{Text: "second", Detail: "first in the list"},
+		{Text: "first", Detail: "a description"},
+		{Text: "third"},
+	}
+	registry := mustRegistry(t, mustSet(t, "/",
+		slash.Command{Name: "pick", Run: commandHandler}.
+			WithListedChoices(func() []slash.ArgumentChoice { return values }).WithManyArguments(),
+	))
+	invocation, ok := registry.Find("/pick")
+	if !ok || invocation.Usage != "/pick {first|second|third}" {
+		t.Fatalf("unexpected usage %q", invocation.Usage)
+	}
+	want := []slash.Completion{{Text: "/pick first", Label: "first", Description: "a description"}}
+	if got := registry.Completions("/pick f"); !slices.Equal(got, want) {
+		t.Fatalf("filtering matched a description or lost one: %+v", got)
+	}
+	values[0].Detail = "changed"
+	want = []slash.Completion{
+		{Text: "/pick first second", Label: "second", Description: "changed"},
+		{Text: "/pick first third", Label: "third"},
+	}
+	if got := registry.Completions("/pick first "); !slices.Equal(got, want) {
+		t.Fatalf("got %+v, want %+v", got, want)
+	}
+	if values[0].Text != "second" || len(values) != 3 {
+		t.Fatalf("completion modified the source: %+v", values)
+	}
+}

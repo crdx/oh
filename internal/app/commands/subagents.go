@@ -36,6 +36,7 @@ type SubagentProgress struct {
 
 type SubagentListing struct {
 	Name      string
+	Intent    string
 	IsMissing bool
 }
 
@@ -94,18 +95,18 @@ func subagentCommand(subagents Subagents) slash.Command {
 		},
 	}.
 		WithArgumentUsage(catSubagentAction + " <name>").
-		WithArgumentCompletion(func(writtenArguments []string, partial string) []string {
+		WithArgumentChoices(func(writtenArguments []string, partial string) []slash.ArgumentChoice {
 			switch {
 			case len(writtenArguments) == 0:
-				return slash.MatchingPrefixes(partial, []string{catSubagentAction})
+				return slash.MatchingChoices(partial, []slash.ArgumentChoice{{Text: catSubagentAction, Detail: tr.SubagentCatAction, TakesValue: true}})
 			case len(writtenArguments) == 1 && writtenArguments[0] == catSubagentAction:
-				var names []string
+				var choices []slash.ArgumentChoice
 				for _, child := range subagents.List() {
 					if !child.IsMissing {
-						names = append(names, child.Name)
+						choices = append(choices, slash.ArgumentChoice{Text: child.Name, Detail: strutil.Flatten(child.Intent)})
 					}
 				}
-				return slash.MatchingPrefixes(partial, names)
+				return slash.MatchingChoices(partial, choices)
 			default:
 				return nil
 			}

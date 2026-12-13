@@ -85,16 +85,12 @@ func TestInProcessCommandArgumentsAreCompletedFromTheSessionItself(t *testing.T)
 	set, err := commands.New(commands.Options{
 		Workspace:       work.At(workspace),
 		GetModelChoices: func() []model.Choice { return models },
-		GetSessionNames: func() []string {
-			stored, err := store.List(sessionsDirectory)
+		GetSessionChoices: func() []slash.ArgumentChoice {
+			choices, err := workspaceSessionChoices(sessionsDirectory, work.At(workspace))
 			if err != nil {
 				t.Fatal(err)
 			}
-			names := make([]string, 0, len(stored))
-			for _, session := range stored {
-				names = append(names, session.Name)
-			}
-			return names
+			return choices
 		},
 		Session: commands.Session{Name: "tame-impala", IsPersisted: func() bool { return true }},
 	})
@@ -123,6 +119,7 @@ func TestInProcessCommandArgumentsAreCompletedFromTheSessionItself(t *testing.T)
 
 	rig.typeText("/fork --from ")
 	rig.requireScreenContains("› able-dolphin")
+	rig.requireScreenContains("a saved session")
 	rig.press(key.Key{Code: key.Rune, Value: 'u', Mod: key.Ctrl})
 
 	rig.typeText("/fork --from ag")
