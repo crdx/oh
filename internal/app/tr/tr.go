@@ -99,6 +99,7 @@ const (
 	SkillsDirLabel       = "Skills directory"               // for skills-dir
 	ProjectContextLabel  = "Project context"                // for agents-file
 	SystemPromptLabel    = "System prompt"                  // for the system prompt that /conf opens
+	GlobalContextLabel   = "SYSTEM.md"                      // for the global instructions that /conf opens
 )
 
 // The sources of model context that /ctx lists. A heading comes above the sources of each kind.

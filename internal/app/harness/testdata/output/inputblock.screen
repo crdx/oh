@@ -63,7 +63,7 @@ have a look at @harn
 === dropdown with details at 80 columns ===
 ── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
 have a look at @harn
-  /conf    edit the config and system prompt
+  /conf    edit the config and global instructions
 › /copy    copy a target to the clipboard
   /export  export the transcript of the whole session
   /open

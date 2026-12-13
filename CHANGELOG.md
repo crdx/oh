@@ -2,6 +2,7 @@
 
 ## [Next]
 
+- Rename the system-prompt-file target to system-file
 - Add activity spinner back to info dialog
 ## [0.40.1] — 2026-12-12
 
