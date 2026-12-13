@@ -14,6 +14,7 @@ system_prompt = "You are a strict reviewer. Name the line of every fault you fin
 
 [[subagent]]
 name = "tame-adder"
+wait-for-first-settle = true
 
 [[subagent.response]]
 event = [
