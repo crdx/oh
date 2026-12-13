@@ -2,6 +2,7 @@
 
 ## [Next]
 
+- Add activity spinner back to info dialog
 ## [0.40.1] — 2026-12-12
 
 - Restore keyboard mode when leaving pickers
