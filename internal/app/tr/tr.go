@@ -137,6 +137,7 @@ var TargetDescriptions = map[string]string{
 	"skills-dir":        "Global skill directories",
 	"snippets-dir":      "Global snippet files",
 	"system-file":       "Global instructions (SYSTEM.md)",
+	"system-prompt":     "Full system prompt sent to the model",
 	"workspace-dir":     "Current workspace",
 }
 

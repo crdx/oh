@@ -12,6 +12,7 @@ import (
 	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/sessions"
+	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
 )
@@ -23,6 +24,7 @@ func TestContextShowsTheInstructionsSentBeforeResume(t *testing.T) {
 	writeConfigDirectoryFile(t, filepath.Join(run.xdgDirectory, "SYSTEM.md"), relocatedConfigMarker)
 	rig := run.rig
 	printed := runTestBinary(t, rig.binary, rig.workspace, rig.environment, "-p", "-r", name, "/ctx")
+	clipboard := runTestBinary(t, rig.binary, rig.workspace, rig.environment, "-p", "-r", name, "/copy system-prompt")
 	requests := run.endpoint.Requests()
 	if len(requests) != 1 {
 		t.Fatalf("expected just the original request, got %d", len(requests))
@@ -33,6 +35,13 @@ func TestContextShowsTheInstructionsSentBeforeResume(t *testing.T) {
 	if !found || !strings.Contains(listing, tr.SystemContextHeading) || !strings.Contains(want, xdgConfigMarker) ||
 		strings.TrimSuffix(body, "\n") != edit.Drawable(want) || strings.Contains(printed, relocatedConfigMarker) {
 		t.Error("/ctx did not show the full original system prompt")
+	}
+	var wantClipboard strings.Builder
+	if err := terminal.Copy(&wantClipboard, want); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(clipboard, wantClipboard.String()) {
+		t.Error("/copy system-prompt did not copy the full original system prompt")
 	}
 }
 

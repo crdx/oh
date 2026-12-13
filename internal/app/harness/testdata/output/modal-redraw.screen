@@ -1,0 +1,130 @@
+=== empty session / first scroll ===
+
+ 🦌    ╭── Help ──────────────────────────────────────────────────╮
+       │   /!     <command>                                      █│
+       │   /conf                                                 █│
+───────│   /copy  {last-message|session-chat|session-id|session- █│───────
+       │          name|system-prompt|<target>}                   █│
+───────│   /ctx                                                  █│───────
+       │   /edit  <target>                                       ░│
+       │   /info                                                 ░│
+       │   /open  <target>                                       ░│
+       │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+       │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+       ╰──────────────────────────────────────────────────────────╯
+=== empty session / second scroll ===
+
+ 🦌    ╭── Help ──────────────────────────────────────────────────╮
+       │   /conf                                                 █│
+       │   /copy  {last-message|session-chat|session-id|session- █│
+───────│          name|system-prompt|<target>}                   █│───────
+       │   /ctx                                                  █│
+───────│   /edit  <target>                                       █│───────
+       │   /info                                                 ░│
+       │   /open  <target>                                       ░│
+       │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+       │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+       │                                                         ░│
+       ╰──────────────────────────────────────────────────────────╯
+=== fresh session / first scroll ===
+
+ 🦌    ╭── Help ──────────────────────────────────────────────────╮
+       │   /!     <command>                                      █│
+       │   /conf                                                 █│
+───────│   /copy  {last-message|session-chat|session-id|session- █│───────
+       │          name|system-prompt|<target>}                   █│
+───────│   /ctx                                                  █│───────
+       │   /edit  <target>                                       ░│
+       │   /info                                                 ░│
+       │   /open  <target>                                       ░│
+       │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+       │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+       ╰──────────────────────────────────────────────────────────╯
+=== fresh session / second scroll ===
+
+ 🦌    ╭── Help ──────────────────────────────────────────────────╮
+       │   /conf                                                 █│
+       │   /copy  {last-message|session-chat|session-id|session- █│
+───────│          name|system-prompt|<target>}                   █│───────
+       │   /ctx                                                  █│
+───────│   /edit  <target>                                       █│───────
+       │   /info                                                 ░│
+       │   /open  <target>                                       ░│
+       │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+       │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+       │                                                         ░│
+       ╰──────────────────────────────────────────────────────────╯
+=== full screen / first scroll ===
+
+       ╭── Help ──────────────────────────────────────────────────╮
+ A ques│   /!     <command>                                      █│
+       │   /conf                                                 █│
+       │   /copy  {last-message|session-chat|session-id|session- █│
+An answ│          name|system-prompt|<target>}                   █│
+       │   /ctx                                                  █│
+       │   /edit  <target>                                       ░│
+ A ques│   /info                                                 ░│
+       │   /open  <target>                                       ░│
+       │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+An answ│          [--yolo] [-f <session>]                        ░│
+       │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+───────│          [--yolo] [-f <session>]                        ░│───────
+       ╰──────────────────────────────────────────────────────────╯
+──────────────────────────────────────────────────────────────────────────
+=== full screen / second scroll ===
+
+       ╭── Help ──────────────────────────────────────────────────╮
+ A ques│   /conf                                                 █│
+       │   /copy  {last-message|session-chat|session-id|session- █│
+       │          name|system-prompt|<target>}                   █│
+An answ│   /ctx                                                  █│
+       │   /edit  <target>                                       █│
+       │   /info                                                 ░│
+ A ques│   /open  <target>                                       ░│
+       │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+An answ│   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+       │          [--yolo] [-f <session>]                        ░│
+───────│                                                         ░│───────
+       ╰──────────────────────────────────────────────────────────╯
+──────────────────────────────────────────────────────────────────────────
+=== short conversation / first scroll ===
+
+ 🦌    ╭── Help ──────────────────────────────────────────────────╮
+       │   /!     <command>                                      █│
+       │   /conf                                                 █│
+       │   /copy  {last-message|session-chat|session-id|session- █│
+ A ques│          name|system-prompt|<target>}                   █│
+       │   /ctx                                                  █│
+       │   /edit  <target>                                       ░│
+An answ│   /info                                                 ░│
+       │   /open  <target>                                       ░│
+───────│   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│───────
+       │          [--yolo] [-f <session>]                        ░│
+───────│   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│───────
+       │          [--yolo] [-f <session>]                        ░│
+       ╰──────────────────────────────────────────────────────────╯
+=== short conversation / second scroll ===
+
+ 🦌    ╭── Help ──────────────────────────────────────────────────╮
+       │   /conf                                                 █│
+       │   /copy  {last-message|session-chat|session-id|session- █│
+       │          name|system-prompt|<target>}                   █│
+ A ques│   /ctx                                                  █│
+       │   /edit  <target>                                       █│
+       │   /info                                                 ░│
+An answ│   /open  <target>                                       ░│
+       │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+───────│          [--yolo] [-f <session>]                        ░│───────
+       │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
+───────│          [--yolo] [-f <session>]                        ░│───────
+       │                                                         ░│
+       ╰──────────────────────────────────────────────────────────╯
