@@ -23,6 +23,7 @@ import (
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/store"
+	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/sim"
 	"crdx.org/oh/internal/util/pathutil"
@@ -161,6 +162,7 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 
 	transcript := record(controller)
 	transcript.answer(background.Query, darkBackground+deviceAttributes)
+	transcript.answer(tty.CursorQuery, "\x1b[1;1R")
 
 	if !transcript.settle(settle, startDeadline) {
 		return "", fmt.Errorf("oh did not settle within %s of starting:\n%s", startDeadline, transcript.tail())

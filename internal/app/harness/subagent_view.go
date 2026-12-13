@@ -1,18 +1,19 @@
 package harness
 
 import (
-	"errors"
-	"os"
+	"fmt"
 	"strings"
 
 	"crdx.org/oh/internal/app/commands"
-	"crdx.org/oh/internal/app/editor"
+	"crdx.org/oh/internal/app/modal"
+	"crdx.org/oh/internal/app/preview"
+	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagentview"
+	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/session"
 )
-
-var conversationPager = editor.Launch{Command: editor.Command{"less", "-R", "-+F"}, IsTerminal: true}
 
 func (self *App) listSubagents() []commands.SubagentListing {
 	var listing []commands.SubagentListing
@@ -40,6 +41,7 @@ func (self *App) subagentProgress() []commands.SubagentProgress {
 			Name:       child.Name,
 			Alias:      child.Alias,
 			State:      string(child.State),
+			Failure:    child.Failure,
 			IsLive:     child.State.IsLive(),
 			Model:      child.Model,
 			IsTimed:    child.IsTimed,
@@ -52,38 +54,42 @@ func (self *App) subagentProgress() []commands.SubagentProgress {
 	return progress
 }
 
+func (self *App) subagentStatus(name string) string {
+	for _, child := range self.subagentProgress() {
+		if child.Name == name {
+			status := child.Status()
+			if child.Failure != "" {
+				status += style.Failure(", " + strutil.Flatten(child.Failure))
+			}
+			return status
+		}
+	}
+	return ""
+}
+
 func (self *App) showSubagent(name string) error {
-	columns, _ := self.screen.Size()
-	rows, err := self.drawSubagent(name, columns)
-	if err != nil {
-		return err
+	view := subagentview.View{Directory: self.children.directory, Name: name, Currency: self.display.tariff.Currency}
+	if self.runMode.isPlain {
+		rows, err := subagentview.Read(view.Directory, name, view.Currency, self.screen.Columns())
+		if err != nil {
+			return err
+		}
+		self.screen.Line(strings.Join(rows, "\n"))
+		return nil
 	}
-	file, err := os.CreateTemp("", "oh-"+name+"-*.txt")
-	if err != nil {
-		return err
-	}
-	path := file.Name()
-	_, writeError := file.WriteString(strings.Join(rows, "\n") + "\n")
-	if err := errors.Join(writeError, file.Close()); err != nil {
-		_ = os.Remove(path)
-		return err
-	}
-	self.forgetViewedConversation()
-	self.children.viewedConversation = path
-	if err := self.handOverTerminal(conversationPager, []string{path}, ""); err != nil {
-		self.forgetViewedConversation()
-		return err
-	}
-	return nil
-}
-
-func (self *App) drawSubagent(name string, columns int) ([]string, error) {
-	return subagentview.Read(self.children.directory, name, self.display.tariff.Currency, columns)
-}
-
-func (self *App) forgetViewedConversation() {
-	if self.children.viewedConversation != "" {
-		_ = os.Remove(self.children.viewedConversation)
-		self.children.viewedConversation = ""
-	}
+	return modal.ShowLive(self.showDialog, func() (modal.Content, error) {
+		delta, isRunning, err := self.children.manager.ReadConversation(name, view.Refresh)
+		if err != nil {
+			return modal.Content{}, err
+		}
+		options := preview.Options{IsRunning: isRunning, Delta: delta, Reasoning: self.display.reasoningRendering}
+		return modal.Content{
+			Title:         fmt.Sprintf(tr.SubagentDialogTitle, name),
+			Status:        self.subagentStatus(name),
+			StartAtBottom: true,
+			RenderRows: func(columns int) []string {
+				return view.Rows(columns, options)
+			},
+		}, nil
+	})
 }

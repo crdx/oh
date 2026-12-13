@@ -5,8 +5,10 @@ import (
 	"strings"
 	"testing"
 
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
+	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/pkg/agent"
@@ -15,11 +17,17 @@ import (
 type snippetContext struct {
 	sent   string
 	notice string
+	dialog modal.Content
 }
 
 func (self *snippetContext) Emit(agent.Event) {}
 func (self *snippetContext) Send(prompt string) {
 	self.sent = prompt
+}
+
+func (self *snippetContext) Dialog(content modal.Content) {
+	self.dialog = content
+	self.notice = style.Plain(content.PrintText())
 }
 
 func (self *snippetContext) Notice(text string) {
@@ -444,10 +452,14 @@ func TestHelpListsTheConfiguredSnippets(t *testing.T) {
 	}
 
 	want := strings.Join([]string{
-		"Snippets:",
-		"  //note",
-		"  //review <args>  Review the named scope.",
+		tr.SnippetsDialogTitle,
+		"",
+		"//note",
+		"//review <args>  Review the named scope.",
 	}, "\n")
+	if context.dialog.Title != tr.SnippetsDialogTitle || style.Plain(strings.Join(context.dialog.Rows(80), "\n")) != strings.TrimPrefix(want, tr.SnippetsDialogTitle+"\n\n") {
+		t.Errorf("expected only the snippets inside the dialog, got %+v", context.dialog)
+	}
 	if context.notice != want {
 		t.Errorf("got help\n%s\nwant\n%s", context.notice, want)
 	}

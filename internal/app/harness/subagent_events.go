@@ -20,14 +20,13 @@ const (
 )
 
 type childState struct {
-	manager            *subagents.Manager
-	catalogueOf        func(config.Subagent, model.Defaults) subagents.Catalogue
-	directory          string
-	reportsDue         []agent.Event
-	deliveryAt         time.Time
-	runningNames       []string
-	spend              spendLedger
-	viewedConversation string
+	manager      *subagents.Manager
+	catalogueOf  func(config.Subagent, model.Defaults) subagents.Catalogue
+	directory    string
+	reportsDue   []agent.Event
+	deliveryAt   time.Time
+	runningNames []string
+	spend        spendLedger
 }
 
 type spendLedger struct {

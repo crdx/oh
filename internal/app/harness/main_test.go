@@ -68,6 +68,7 @@ import (
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/metrics"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/notification"
 	"crdx.org/oh/internal/app/output"
@@ -6162,6 +6163,9 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"subagent-model-rotation":  {".txt"},
 		"subagent-model-reload":    {".screen"},
 		"subagent-conversation":    {".ansi", ".screen"},
+		"subagent-modal":           {".ansi", ".screen"},
+		"subagent-modal-live":      {".ansi", ".screen"},
+		"subagent-code":            {".screen", ".txt"},
 		"rotation-persistence":     {".screen"},
 		"startup-model-selection":  {".txt"},
 		"daily-model-refresh":      {".txt"},
@@ -6253,6 +6257,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"footer-over-calls":        {".screen"},
 		"frame-edges":              {".screen"},
 		"recovered-session":        {".screen"},
+		"modal-redraw":             {".screen"},
 		"redraw-feedback":          {".ansi", ".screen"},
 		"submitted-message-redraw": {".ansi", ".screen"},
 		"readline-bindings":        {".ansi", ".screen"},
@@ -6276,6 +6281,14 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"startup-local-config":     {".ansi", ".screen"},
 		"startup-sized":            {".ansi", ".screen"},
 		"startup-sized-output":     {".ansi", ".screen"},
+		"modal":                    {".screen"},
+		"modal-borders":            {".ansi"},
+		"modal-layout":             {".screen"},
+		"modal-live":               {".screen"},
+		"modal-overlay":            {".screen"},
+		"modal-restoration":        {".screen"},
+		"modal-pictures":           {".ansi"},
+		"modal-shell":              {".screen"},
 		"shortcut-help":            {".ansi", ".screen"},
 		"queued-undo":              {".ansi", ".screen"},
 		"undo-failure":             {".ansi", ".screen"},
@@ -13464,10 +13477,12 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		self.show(inputLine)
 	case feedbackStartupInfo:
 		systemSet, err := commands.New(commands.Options{
-			GetInfo: func() (string, error) {
-				return style.Info("active-model") + "  GPT Sol\n" +
-					style.Info("cache-usage") + "   " + style.Quantity("91%") + "\n" +
-					style.Info("mode-toggle") + "   " + style.Subtle("rxw ngl"), nil
+			GetInfo: func() (modal.Section, error) {
+				var fields modal.Section
+				fields.Add(style.Info("active-model"), "GPT Sol")
+				fields.Add(style.Info("cache-usage"), style.Quantity("91%"))
+				fields.Add(style.Info("mode-toggle"), style.Subtle("rxw ngl"))
+				return fields, nil
 			},
 		})
 		if err != nil {

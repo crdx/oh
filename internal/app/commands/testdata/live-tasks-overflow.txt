@@ -1,0 +1,27 @@
+=== /tasks / 1 ===
+        ╭── Tasks ───────────────────────────────────────────────────────────╮
+        │ Running                                                            │
+        │   alpha    —  $ just check                                         │
+        │   bravo    —  $ just check                                         │
+        │   charlie  —  $ just check                                         │
+        │   delta    —  $ just check                                         │
+        │   echo     —  $ just check                                         │
+        ╰────────────────────────────────────────────────────────────────────╯
+=== /tasks / 2 ===
+        ╭── Tasks ───────────────────────────────────────────────────────────╮
+        │ Running                                                           █│
+        │   alpha    —  $ just check                                        █│
+        │   bravo    —  $ just check                                        █│
+        │   charlie  —  $ just check                                        █│
+        │   delta    —  $ just check                                        ░│
+        │                                                                   ░│
+        ╰────────────────────────────────────────────────────────────────────╯
+=== /tasks / 3 ===
+        ╭── Tasks ───────────────────────────────────────────────────────────╮
+        │ Running                                                            │
+        │   alpha    —  $ just check                                         │
+        │   bravo    —  $ just check                                         │
+        │   charlie  —  $ just check                                         │
+        │   delta    —  $ just check                                         │
+        │   echo     —  $ just check                                         │
+        ╰────────────────────────────────────────────────────────────────────╯

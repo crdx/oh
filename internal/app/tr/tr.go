@@ -1,93 +1,110 @@
 // Package tr holds strings.
 package tr
 
-// The keyboard shortcuts reference that ctrl+/ opens. Each action follows its keys, as in
-// "^D  Quit from an empty draft". The footer shows as "^/ or ^C closes · ↑/↓ scrolls".
+const ShortcutHelpTitle = "Keyboard"
+
+// KeyboardShortcuts builds the Ctrl+/ reference. Move a line to reorder an action. The first use of
+// a key sets its position in the section. Later uses appear under it. The session supplies the
+// custom keys, such as "a, b". An empty list hides that row. These labels do not change the
+// bindings.
+func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSection {
+	sendNow, queue := "Enter", "Alt+Enter"
+	if !doesEnterInterrupt {
+		sendNow, queue = queue, sendNow
+	}
+
+	return []ShortcutSection{
+		section("General",
+			key("^/ or ^?", "Toggle this reference"),
+			key("^L", "Repaint the conversation"),
+			key("^D", "Quit when idle with an empty draft"),
+			when(sendNow, "Draft", "Send now, stopping any running turn"),
+			when(queue, "Draft", "Send when idle, queue during a turn"),
+			when("Enter twice", "Empty Draft", "Send queued messages"),
+			when("Enter twice", "No Queue", "Send notices or continue when idle"),
+			when("^Z", "Queue", "Take back the newest message"),
+			when("^Z", "No Queue", "Undo the last turn if it used no tools"),
+			key("^C", "Cancel a pending undo"),
+		),
+		section("Cancellation",
+			when("Esc or ^C", "Question", "Cancel"),
+			when("Esc or ^C", "Mode Prefix", "Cancel"),
+			when("Esc or ^C", "Editor", "Cancel external editing"),
+			when("Esc or ^C", "Dialog", "Close"),
+			when("Esc or ^D", "Feedback", "Dismiss first"),
+			when("Esc or ^D", "Running", "Stop the command, then the turn"),
+		),
+		section("Choosing",
+			when("Tab", "Word", "Show suggestions or accept the selection"),
+			when("Tab", "Snippet", "Expand it at the end of the draft"),
+			when("Tab", "Empty Draft", "Cycle speed dial"),
+			when("Up, Down", "Dialog or Question", "Scroll by line"),
+		),
+		section("Editing",
+			key("^R", "Search input history; repeat for the previous match"),
+			key("Shift+Enter or ^J", "Insert a newline"),
+			key("^C twice or ^U", "Clear the draft and any search without stopping work"),
+			key("^S", "Stash the draft or restore the latest stash if empty"),
+			key("^Shift+S", "Swap the draft with the latest stash"),
+			key("^G", "Edit the draft externally"),
+			key("^.", "Reply to the last answer in the editor"),
+		),
+		section("Modes",
+			when("^X", "w", "Write"),
+			when("^X", "x", "Shell"),
+			when("^X", "g", "Git"),
+			when("^X", "s", "Subagents"),
+			when("^X", "n", "Network"),
+			when("^X", "l", "Lookup"),
+			when("^X", customKeys, "Custom"),
+		),
+	}
+}
+
+// The top rule shows the title of each command view.
 const (
-	ShortcutHelpTitle       = "Keyboard shortcuts"                          // heads the reference
-	ShortcutHelpFooter      = "%s closes · %s scrolls"                      // the last line, with the keys that close and scroll
-	ShortcutEditingSection  = "Editing"                                     // heads the editing keys
-	ShortcutAccessSection   = "Access: press %s, then a letter"             // heads the access toggles, as in "Access: press ^X, then a letter"
-	ShowOrCloseShortcuts    = "Show or close this reference"                // beside ^/ or ^?
-	CancelQuestion          = "Cancel the question"                         // beside Escape / ^C while a question waits
-	ChooseSelectedAnswer    = "Choose the selected answer"                  // beside Enter while a question waits
-	SelectAnswer            = "Select an answer"                            // beside Left / Right / Tab while a question waits
-	ScrollQuestionDetails   = "Scroll the question details"                 // beside Up / Down while a question waits
-	CancelExternalEditing   = "Cancel external editing"                     // beside Escape / ^C / ^D while the editor is open
-	LeaveSearch             = "Leave the search"                            // beside Escape during a history search
-	FindPreviousMatch       = "Find the previous match"                     // beside ^R during a history search
-	ClearSearchAndDraft     = "Clear the search and the draft"              // beside ^C twice during a history search
-	ShortenSearch           = "Shorten the search"                          // beside Backspace during a history search
-	StopCommandThenTurn     = "Stop the foreground command, then the turn"  // beside Escape / ^D while a turn or command runs
-	QuitFromEmptyDraft      = "Quit from an empty draft"                    // beside ^D while nothing runs
-	ClearDraft              = "Clear the draft without stopping work"       // beside ^C twice / ^U
-	InsertNewline           = "Insert a newline"                            // beside Shift+Enter / ^J
-	QueueDraft              = "Queue the draft"                             // beside Enter while a turn runs, or Alt+Enter with the enter-interrupts experiment
-	StopTurnAndSendDraft    = "Stop the turn and send the draft"            // beside Alt+Enter while a turn runs, or Enter with the enter-interrupts experiment
-	SendDraft               = "Send the draft"                              // beside Enter / Alt+Enter while nothing runs
-	TakeBackQueuedMessage   = "Take back the newest queued message"         // beside ^Z while messages are queued
-	SendQueuedMessages      = "Send the queued messages"                    // beside Enter twice while messages are queued
-	TakeBackLastTurn        = "Take back the last turn"                     // beside ^Z when the last turn can be undone
-	ContinueOrSendNotices   = "Continue, or send the pending notices"       // beside Enter twice while nothing runs
-	CompleteWord            = "Complete a word or choose a suggestion"      // beside Tab
-	MoveByLine              = "Move by line or recall the history"          // beside Up / Down
-	SearchInputHistory      = "Search the input history"                    // beside ^R
-	MoveToLineStart         = "Move to the start of the line"               // beside Home / ^A
-	MoveToLineEnd           = "Move to the end of the line"                 // beside End / ^E
-	MoveByWord              = "Move by word"                                // beside ^Left / ^Right
-	DeletePreviousWord      = "Delete the previous word"                    // beside ^Backspace / ^W
-	DeleteNextWord          = "Delete the next word"                        // beside ^Delete
-	DeleteToLineEnd         = "Delete to the end of the line"               // beside ^K
-	EditDraftExternally     = "Edit the draft externally"                   // beside ^G
-	StashDraft              = "Stash the draft or restore the latest stash" // beside ^S
-	SwapDraftWithStash      = "Swap the draft with the latest stash"        // beside ^Shift+S
-	RedrawConversation      = "Redraw the conversation"                     // beside ^L
-	ReplyInEditor           = "Reply to the last answer in the editor"      // beside ^. when the model has answered
-	CancelModePrefix        = "Cancel the mode prefix"                      // beside Escape / ^C after ^X
-	ToggleWorkspaceWrites   = "Toggle workspace writes"                     // beside w, in a sandboxed session
-	ToggleShellExecution    = "Toggle shell execution"                      // beside x, in a sandboxed session
-	ToggleHostNetwork       = "Toggle host network"                         // beside n, in a sandboxed session
-	ToggleRepositoryHistory = "Toggle repository history"                   // beside g, in a sandboxed session
-	ToggleSubagents         = "Toggle subagents"                            // beside s
-	ToggleLookup            = "Toggle lookup"                               // beside l
-	ToggleCustomToolGroup   = "Toggle this custom tool group"               // beside the letter of each custom tool group
+	ContextDialogTitle   = "Context"   // for /ctx
+	HelpDialogTitle      = "Help"      // for /help
+	GrantsDialogTitle    = "Grants"    // for /grants
+	InfoDialogTitle      = "Session"   // for /info
+	EmptySegments        = "(empty)"   // Labels the segments that show no value in /info.
+	TasksDialogTitle     = "Tasks"     // for /tasks
+	TaskOutputTitle      = "Task: %s"  // Names the task in /task cat, as in "Task: build".
+	SubagentsDialogTitle = "Subagents" // for /subs
+	SnippetsDialogTitle  = "Snippets"  // for //help
 )
 
 // The descriptions of the slash commands, in the completion list and in /help.
 const (
-	HostCommandDescription = "run a command on the host and tell the model what it printed"                // for /!
-	ConfDescription        = "edit the config and system prompt"                                           // for /conf
-	CopyDescription        = "copy a target to the clipboard"                                              // for /copy
-	ContextDescription     = "list the sources of the model context"                                       // for /ctx
-	EditDescription        = "open a target in the editor"                                                 // for /edit
-	InfoDescription        = "show every bar segment with its current value"                               // for /info
-	OpenDescription        = "open a target with its default application"                                  // for /open
-	NewDescription         = "start a new session"                                                         // for /new
-	ForkDescription        = "fork this session"                                                           // for /fork
-	HelpDescription        = "list the commands and targets"                                               // for /help
-	ReplyDescription       = "reply inline to the last answer in the editor"                               // for /reply
-	ForwardDescription     = "forward a sandbox port to the host"                                          // for /forward
-	GrantDescription       = "grant temporary access to a path"                                            // for /grant
-	GrantsDescription      = "list effective access, forwarded ports and approvals"                        // for /grants
-	RevokeDescription      = "revoke a listed target"                                                      // for /revoke
-	TasksDescription       = "list this session's active background tasks"                                 // for /tasks
-	TaskDescription        = "inspect, stop, restart or discard a background task, or prune finished ones" // for /task
-	SubagentsDescription   = "list this session's running and latest finished subagents"                   // for /subs
-	SubagentDescription    = "read a subagent's conversation"                                              // for /sub
-	SnippetsDescription    = "list the configured snippets"                                                // for //help
+	HostCommandDescription = "run a command on the host"                       // for /!
+	ConfDescription        = "edit the config and global instructions"         // for /conf
+	CopyDescription        = "copy a target to the clipboard"                  // for /copy
+	ContextDescription     = "show the context sources and full system prompt" // for /ctx
+	EditDescription        = "open a target in the editor"                     // for /edit
+	InfoDescription        = "show every bar segment with its current value"   // for /info
+	OpenDescription        = "open a target with its default application"      // for /open
+	NewDescription         = "start a new session"                             // for /new
+	ForkDescription        = "fork this session"                               // for /fork
+	HelpDescription        = "list the commands and targets"                   // for /help
+	ReplyDescription       = "reply inline to the last answer in the editor"   // for /reply
+	ForwardDescription     = "forward a sandbox port to the host"              // for /forward
+	GrantDescription       = "grant temporary access to a path"                // for /grant
+	GrantsDescription      = "list effective access, ports, and approvals"     // for /grants
+	RevokeDescription      = "revoke a listed target"                          // for /revoke
+	TasksDescription       = "list this session's background tasks"            // for /tasks
+	TaskDescription        = "manage background tasks"                         // for /task
+	SubagentsDescription   = "list this session's subagents"                   // for /subs
+	SubagentDescription    = "read a subagent's conversation"                  // for /sub
+	SnippetsDescription    = "list the configured snippets"                    // for //help
 )
 
-// The list of snippets that //help shows. The heading comes above one row for each snippet.
-const (
-	SnippetsHeading = "Snippets:"                   // heads the list of snippets
-	NoSnippets      = "No snippets are configured." // instead of the list when no snippet is configured
-)
+const NoSnippets = "No snippets are configured." // When //help has no snippets to list.
 
 // The help that /help shows, and the targets of /copy, /edit and /open. A label names a target in a
 // failure, as in "Session log does not exist yet".
 const (
-	CommandsHeading      = "Commands:"                      // heads the list of commands in /help
-	TargetsHeading       = "Targets:"                       // heads the list of targets in /help
+	CommandsHeading      = "Commands"                       // heads the list of commands in /help
+	TargetsHeading       = "Targets"                        // heads the list of targets in /help
 	CopiedTarget         = "Copied %s to the clipboard."    // after /copy of a text, as in "Copied last message to the clipboard."
 	CopiedTargetValues   = "Copied %s to the clipboard: %s" // after /copy of a value, as in "Copied session name to the clipboard: wiry-turtle"
 	TargetMissing        = "%s does not exist yet"          // when a target has no file yet, as in "Session log does not exist yet"
@@ -159,50 +176,60 @@ const (
 // The sources of model context that /ctx lists. A heading comes above the sources of each kind.
 const (
 	NoContextSources      = "No context sources." // instead of the list when no source exists
-	SystemContextHeading  = "System:"             // heads the sources from the harness
-	ProjectContextHeading = "Project:"            // heads the sources from the workspace
-	SessionContextHeading = "Session:"            // heads the sources from this session
+	SystemContextHeading  = "System"              // heads the sources from the harness
+	ProjectContextHeading = "Project"             // heads the sources from the workspace
+	SessionContextHeading = "Session"             // heads the sources from this session
+)
+
+// These headings group the rows in /tasks and /subs.
+const (
+	RunningHeading  = "Running"
+	FinishedHeading = "Finished"
 )
 
 // The background tasks that /tasks lists and /task acts on. A task shows its state and its time, as
 // in "docs: running for 12s, run 2, respawns on exit".
 const (
-	NoActiveTasks          = "No active background tasks."     // instead of the list when no task is active
-	TasksHeading           = "Background tasks:"               // heads the list of tasks
+	NoTasks                = "No background tasks."            // instead of the list when no task exists
+	TasksHeading           = "Background tasks"                // heads the list of tasks in print mode
 	TaskRestarted          = "Restarted %s as run %d."         // after /task restart, as in "Restarted build as run 2."
 	TaskDiscarded          = "Discarded %s."                   // after /task discard, as in "Discarded docs: stopped."
 	NoFinishedTasks        = "No finished tasks to prune."     // after /task prune when no task has finished
 	TasksPruned            = "Pruned %s."                      // after /task prune, as in "Pruned build, docs."
-	StateForDuration       = "%s for %s"                       // a live task or subagent, as in "running for 12s"
-	StateAfterDuration     = "%s after %s"                     // a finished task or subagent, as in "done after 3m"
+	UnknownDuration        = "—"                               // The task or subagent has no recorded time.
+	ActivityWithState      = "%s (%s)"                         // Without colour, show the time or run with its state. Examples: "3s (done)", "×2 (failed)".
+	TaskExitStatus         = "[exited %s]"                     // The exit code after the command or in its frame. Examples: "[exited 1]", "[exited 127]".
+	StateForDuration       = "%s for %s"                       // A live task, as in "running for 12s".
+	TaskDoneIn             = "done in %s"                      // The time for a successful task, as in "done in 3m".
+	StateAfterDuration     = "%s after %s"                     // A task that did not finish successfully, as in "failed after 3m".
 	TaskWaitingForApproval = "waiting for user approval"       // instead of "running" when a task needs approval
 	TaskApprovalWait       = "%s; waited %s for user approval" // as in "finished after 1s; waited 44s for user approval"
 	SilentTask             = "%s with no output"               // a task that wrote nothing, as in "running for 12s with no output"
 	TaskRun                = "run %d"                          // the run of a restarted task, as in "run 2"
-	PreviousTaskRun        = "run %d: %s"                      // an earlier run in /task cat, as in "run 1: failed"
+	TaskRunMarker          = "×%d"                             // The run number in the task frame, as in "×3, 5s".
+	PreviousTaskRun        = "Run %d: %s"                      // An earlier run in /task cat, as in "Run 1: failed".
+	CurrentTaskRun         = "Current run"                     // Separates the latest output from earlier runs.
 	TaskRespawns           = "respawns on exit"                // a task that starts again when it exits
 )
 
 // The subagents that /subs lists and /sub reads. A row shows the activity, as in "4 tool calls,
 // last: Reading the parser".
 const (
-	NoSubagents              = "No subagents."                      // instead of the list when no subagent exists
-	NoSubagentNamed          = "no subagent named %s"               // refuses /sub cat with an unknown name
-	RunningSubagentsHeading  = "Running subagents:"                 // heads the running subagents
-	FinishedSubagentsHeading = "Finished subagents:"                // heads the latest finished subagents
-	EarlierSubagents         = "and %d earlier: %s; %s lists them." // below the list, as in "and 3 earlier: 2 done, 1 failed; /subs all lists them."
-	ToolCallNoun             = "tool call"                          // the count of tool calls, as in "1 tool call", with "s" added for more than one
-	LastIntent               = "%s, last: %s"                       // the activity of a running subagent, as in "4 tool calls, last: Reading the parser"
+	SubagentDialogTitle = "Subagent: %s"         // The child name in /sub cat, as in "Subagent: tame-adder".
+	NoSubagents         = "No subagents."        // instead of the list when no subagent exists
+	NoSubagentNamed     = "no subagent named %s" // refuses /sub cat with an unknown name
+	ToolCallNoun        = "tool call"            // the count of tool calls, as in "1 tool call", with "s" added for more than one
+	LastIntent          = "%s, last: %s"         // the activity of a running subagent, as in "4 tool calls, last: Reading the parser"
 )
 
 // The access that /grants lists. A heading comes above each kind of access. An approval row ends
 // with its lifetime, as in "tool:fetch — Allow (session) (until you quit)".
 const (
 	NoGrants          = "No grants, forwarded ports or approvals." // instead of the list when nothing is granted
-	DeniedHeading     = "Denied:"                                  // heads the path patterns that stay denied
-	ForwardedHeading  = "Forwarded:"                               // heads the forwarded ports
-	PathsHeading      = "Paths:"                                   // heads the granted paths
-	ApprovedHeading   = "Approved:"                                // heads the remembered approvals
+	DeniedHeading     = "Denied"                                   // heads the path patterns that stay denied
+	ForwardedHeading  = "Forwarded"                                // heads the forwarded ports
+	PathsHeading      = "Paths"                                    // heads the granted paths
+	ApprovedHeading   = "Approved"                                 // heads the remembered approvals
 	UntilQuitLifetime = "until you quit"                           // the lifetime of an approval for the session
 	RemainingLifetime = "%s remaining"                             // the lifetime of a timed approval, as in "4m 12s remaining"
 	ApprovalRevoked   = "Revoked the approval for %s."             // after /revoke of an approval, as in "Revoked the approval for tool:fetch."
@@ -662,7 +689,6 @@ const (
 	DraftKept        = "The draft was kept as it was: %s" // when the editor fails on the draft, with the reason
 	ReplyDropped     = "The reply was dropped: %s"        // when the editor fails on a reply, with the reason
 	EditorFailure    = "The editor failed: %s"            // when the editor fails, with the reason
-	PagerFailure     = "The pager failed: %s"             // when the pager for /sub fails, with the reason
 	DraftEditFailure = "Could not edit the draft: %s"     // when ^G cannot open the editor, with the reason
 	ReplyFailure     = "Could not write the reply: %s"    // when ^. cannot open the editor, with the reason
 )

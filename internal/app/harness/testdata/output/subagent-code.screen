@@ -1,0 +1,33 @@
+=== 36 columns ===
+
+   ╭── Subagent: tame-adder ────╮
+   │                            │
+   │  Show a command            │
+   │                            │
+   │                            │
+   │ Read this document         │
+   │ (https://example.test/docs │
+   │ ) before continuing.       │
+   │                            │
+   │ echo 日本語  alpha bravo c │
+   │ harlie delta echo foxtrot  │
+   │ golf hotel india juliet ki │
+   │ lo lima END                │
+   ╰────────────────────────────╯
+
+=== 64 columns ===
+
+      ╭── Subagent: tame-adder ──────────────────────────╮
+      │                                                  │
+      │  Show a command                                  │
+      │                                                  │
+      │                                                  │
+      │ Read this document (https://example.test/docs)   │
+      │ before continuing.                               │
+      │                                                  │
+      │ echo 日本語  alpha bravo charlie delta echo foxt │
+      │ rot golf hotel india juliet kilo lima END        │
+      │                                                  │
+      │                                                  │
+      │                                                  │
+      ╰──────────────────────────────────────────────────╯

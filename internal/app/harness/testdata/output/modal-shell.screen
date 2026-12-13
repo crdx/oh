@@ -1,0 +1,251 @@
+=== launch near the bottom / 1. before ===
+shell line 04
+shell line 05
+shell line 06
+shell line 07
+shell line 08
+shell line 09
+shell line 10
+shell line 11
+shell line 12
+shell line 13
+ready
+
+ruler
+draft
+end
+=== launch near the bottom / 2. open ===
+shell line 04
+shell line 05
+shell line 06
+shell line 07
+shell line 08
+shell line 09
+shell line 10
+shell line 11
+shell line 12
+shell line 13
+ready╭── View ──────────────────────────────╮
+     │ first                               █│
+ruler│ second                              ░│
+draft│ third                               ░│
+end  ╰──────────────────────────────────────╯
+=== launch near the bottom / 3. restored ===
+shell line 04
+shell line 05
+shell line 06
+shell line 07
+shell line 08
+shell line 09
+shell line 10
+shell line 11
+shell line 12
+shell line 13
+ready
+
+ruler
+draft
+end
+=== launch near the bottom / 4. grew by 02 ===
+shell line 07
+shell line 08
+shell line 09
+shell line 10
+shell line 11
+shell line 12
+shell line 13
+ready╭── View ──────────────────────────────╮
+more │ first                                │
+more │ second                               │
+next │ third                                │
+     │ fourth                               │
+ruler│ fifth                                │
+draft│ last                                 │
+end  ╰──────────────────────────────────────╯
+=== launch near the bottom / 4. grew by 05 ===
+shell line 13
+ready
+more ╭── View ──────────────────────────────╮
+more │ first                                │
+next │ second                               │
+more │ third                                │
+more │ fourth                               │
+more │ fifth                                │
+more │ last                                 │
+more │                                      │
+next │                                      │
+     │                                      │
+ruler│                                      │
+draft╰──────────────────────────────────────╯
+end
+=== launch near the bottom / 4. grew by 13 ===
+more text
+more ╭── View ──────────────────────────────╮
+more │ first                                │
+more │ second                               │
+more │ third                                │
+more │ fourth                               │
+more │ fifth                                │
+more │ last                                 │
+more │                                      │
+more │                                      │
+next │                                      │
+     │                                      │
+ruler│                                      │
+draft╰──────────────────────────────────────╯
+end
+=== no cursor reply / 1. before ===
+shell line 01
+shell line 02
+shell line 03
+shell line 04
+ready
+
+ruler
+draft
+end
+=== no cursor reply / 2. open ===
+shell line 01
+shell line 02
+shell line 03
+shell line 04
+ready╭── View ──────────────────────────────╮
+     │ first                               █│
+ruler│ second                              ░│
+draft│ third                               ░│
+end  ╰──────────────────────────────────────╯
+=== no cursor reply / 3. restored ===
+shell line 01
+shell line 02
+shell line 03
+shell line 04
+ready
+
+ruler
+draft
+end
+=== no cursor reply / 4. grew by 02 ===
+shell line 01
+shell line 02
+shell line 03
+shell line 04
+ready╭── View ──────────────────────────────╮
+more │ first                                │
+more │ second                               │
+next │ third                                │
+     │ fourth                               │
+ruler│ fifth                                │
+draft│ last                                 │
+end  ╰──────────────────────────────────────╯
+=== no cursor reply / 4. grew by 05 ===
+shell line 04
+ready
+more ╭── View ──────────────────────────────╮
+more │ first                                │
+next │ second                               │
+more │ third                                │
+more │ fourth                               │
+more │ fifth                                │
+more │ last                                 │
+more │                                      │
+next │                                      │
+     │                                      │
+ruler│                                      │
+draft╰──────────────────────────────────────╯
+end
+=== no cursor reply / 4. grew by 13 ===
+more text
+more ╭── View ──────────────────────────────╮
+more │ first                                │
+more │ second                               │
+more │ third                                │
+more │ fourth                               │
+more │ fifth                                │
+more │ last                                 │
+more │                                      │
+more │                                      │
+next │                                      │
+     │                                      │
+ruler│                                      │
+draft╰──────────────────────────────────────╯
+end
+=== shell above / 1. before ===
+shell line 01
+shell line 02
+shell line 03
+ready
+
+ruler
+draft
+end
+=== shell above / 2. open ===
+shell line 01
+shell line 02
+shell line 03
+ready
+     ╭── View ──────────────────────────────╮
+ruler│ first                                │
+draft│ second                               │
+end  │ third                                │
+     │ fourth                               │
+     │ fifth                                │
+     │ last                                 │
+     │                                      │
+     │                                      │
+     ╰──────────────────────────────────────╯
+=== shell above / 3. restored ===
+shell line 01
+shell line 02
+shell line 03
+ready
+
+ruler
+draft
+end
+=== shell above / 4. grew by 02 ===
+shell line 01
+shell line 02
+shell line 03
+ready
+more ╭── View ──────────────────────────────╮
+more │ first                                │
+next │ second                               │
+     │ third                                │
+ruler│ fourth                               │
+draft│ fifth                                │
+end  │ last                                 │
+     │                                      │
+     │                                      │
+     ╰──────────────────────────────────────╯
+=== shell above / 4. grew by 05 ===
+shell line 03
+ready
+more ╭── View ──────────────────────────────╮
+more │ first                                │
+next │ second                               │
+more │ third                                │
+more │ fourth                               │
+more │ fifth                                │
+more │ last                                 │
+more │                                      │
+next │                                      │
+     │                                      │
+ruler│                                      │
+draft╰──────────────────────────────────────╯
+end
+=== shell above / 4. grew by 13 ===
+more text
+more ╭── View ──────────────────────────────╮
+more │ first                                │
+more │ second                               │
+more │ third                                │
+more │ fourth                               │
+more │ fifth                                │
+more │ last                                 │
+more │                                      │
+more │                                      │
+next │                                      │
+     │                                      │
+ruler│                                      │
+draft╰──────────────────────────────────────╯
+end

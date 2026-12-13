@@ -36,6 +36,7 @@ import (
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/metrics"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/paste"
@@ -49,7 +50,6 @@ import (
 	"crdx.org/oh/internal/app/sessions"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/internal/app/startup"
 	"crdx.org/oh/internal/app/stash"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/style"
@@ -218,7 +218,7 @@ type App struct {
 	settledCaps          caps.Set
 	pendingNotices       pendingNotices
 	feedback             feedback.State
-	shortcutHelp         shortcutHelpState
+	dialog               *modal.Dialog
 	terminal             terminal.Terminal
 	metrics              metrics.Tracker
 	toolOutputLimit      *truncate.Limit
@@ -333,6 +333,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		self.refreshPendingMessages()
 	}
 	presentOpening()
+	self.screen.ObserveCursorRow(tty.CursorRow(self.getKeyboard(), os.Stdout))
 
 	self.keypresses = interaction.NewKeyboard(self.getKeyboard())
 	defer func() { self.keypresses = nil }()
@@ -436,6 +437,21 @@ func restoreTerminalState(screen *output.Screen, isPersisted bool, restorers ...
 func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
 	if self.terminal.ObserveFocus(keypress.Code) {
 		self.observeQuestionFocus(self.getNow())
+		return true
+	}
+
+	if self.dialog != nil {
+		if isRedrawKey(keypress) && !self.dialog.IsPasting() {
+			self.redraw()
+			return true
+		}
+		self.screen.Sync(func() {
+			if self.dialog.Apply(keypress) {
+				self.dialog = nil
+				self.screen.CloseModal()
+			}
+			self.show(inputLine)
+		})
 		return true
 	}
 
@@ -780,6 +796,7 @@ func (self *App) handleCommand(message string) dispatch.Result {
 	result, failure := dispatch.Handle(self.commands, dispatch.Actions{
 		EmitEvent:  self.emitCommandEvent,
 		SendPrompt: self.sendCommandPrompt,
+		ShowDialog: self.showDialog,
 		ShowFeedback: func(text string, status agent.Status) {
 			self.showFeedback(feedback.Command, feedback.Message{Text: text, Status: status})
 		},
@@ -1248,11 +1265,20 @@ func (self *App) show(inputLine *edit.Input) {
 		return
 	}
 
-	self.feedback.ClearExpired(self.getNow())
-	if self.shortcutHelp.isOpen {
-		self.showShortcutHelp(inputLine)
+	now := self.getNow()
+	self.feedback.ClearExpired(now)
+	if self.dialog != nil {
+		self.dialog.Refresh(now)
+		self.screen.Sync(func() {
+			self.showInput(inputLine)
+			self.screen.ShowModal(self.dialog.Overlay(self.screen.ModalSize()))
+		})
 		return
 	}
+	self.showInput(inputLine)
+}
+
+func (self *App) showInput(inputLine *edit.Input) {
 	self.syncCompleter(inputLine)
 
 	columns := self.screen.Columns()
@@ -1422,6 +1448,14 @@ func (self *App) queue(columns int) painter.Queue {
 		self.screen.IsTerminal(),
 		self.screen.LinkRoots().WithoutScratch(),
 	)
+}
+
+func (self *App) showDialog(content modal.Content) {
+	if self.runMode.isPlain {
+		self.screen.Line(content.PrintText())
+		return
+	}
+	self.dialog = modal.New(content)
 }
 
 func (self *App) showFeedback(source feedback.Source, message feedback.Message) {
@@ -1806,6 +1840,7 @@ func (self *App) nextRefresh(at time.Time) time.Time {
 	return schedule.Soonest(
 		self.nextBarRefresh(at),
 		self.feedback.NextRefresh(at),
+		self.dialog.NextRefresh(),
 		self.nextAnswerRefresh(at),
 		self.nextQuestionAnnouncement(),
 		self.nextHostCommandRefresh(at),
@@ -2278,15 +2313,6 @@ func (self *App) redrawWith(livePainter *painter.Picasso, history int) {
 
 func (self *App) replayFromTop(history int) {
 	self.screen.Reset()
-	if slices.ContainsFunc(self.recordedEvents[:history], func(event agent.Event) bool {
-		return event.Kind == agent.StartupEvent && startup.IsBannerSized(
-			event,
-			self.screen.Columns(),
-			self.screen.IsTextSizingSupported(),
-		)
-	}) {
-		self.screen.TopPad()
-	}
 	self.replayHistory(history)
 }
 

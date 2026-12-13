@@ -60,6 +60,7 @@ import (
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/metrics"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/notification"
 	"crdx.org/oh/internal/app/onboarding"
@@ -1674,8 +1675,8 @@ func run(
 		StartHostCommand: func(directory string, command string) error {
 			return app.startHostCommand(directory, command)
 		},
-		GetInfo: func() (string, error) {
-			return app.display.bar.RenderInfo(segment.Context{})
+		GetInfo: func() (modal.Section, error) {
+			return app.display.bar.Info(segment.Context{})
 		},
 		GetContextSources: func() commands.ContextSources {
 			var events []agent.Event

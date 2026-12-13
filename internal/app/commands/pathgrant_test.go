@@ -7,10 +7,12 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 )
 
@@ -161,46 +163,42 @@ func TestGrantsCommandListsEffectivePermanentAndTemporaryAccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "Paths:\n" +
-		"  rw   config                /write\n" +
-		"  rx   config + temporary    /read\n" +
-		"  rxw  temporary             /tools"
+	want := tr.PathsHeading + "\n" +
+		"  rw   config              /write\n" +
+		"  rx   config + temporary  /read\n" +
+		"  rxw  temporary           /tools"
 	if got := style.Plain(context.notice); got != want {
 		t.Errorf("got notice %q", got)
 	}
 }
 
-func TestGrantsCommandRejectsAnUnknownView(t *testing.T) {
+func TestGrantsCommandTakesNoArguments(t *testing.T) {
 	grants, _ := fixturePathGrants()
-	_, err := invokePathGrantCommand(t, grants, "/grants verbose")
-	if !slash.IsUsageError(err) {
-		t.Errorf("got %v", err)
+	for _, input := range []string{"/grants all", "/grants verbose"} {
+		context, err := invokePathGrantCommand(t, grants, input)
+		if !slash.IsUsageError(err) || context.dialog != nil {
+			t.Errorf("%s: expected a usage error without a dialog, got %v", input, err)
+		}
 	}
 }
 
-func TestGrantsAllUsesTheSameContentWithoutElision(t *testing.T) {
+func TestGrantsDialogWrapsPathsWithoutElision(t *testing.T) {
 	grants, _ := fixturePathGrants()
 	grants.Permanent = []shell.ScopedPathGrant{
 		{Path: "/skills/one", Access: pathgrant.ReadAccess, Kind: shell.GlobalSkillGrant},
 		{Path: "/skills/two", Access: pathgrant.ReadAccess, Kind: shell.GlobalSkillGrant},
 	}
-
-	standard, err := invokePathGrantCommand(t, grants, "/grants")
+	context, err := invokePathGrantCommand(t, grants, "/grants")
 	if err != nil {
 		t.Fatal(err)
 	}
-	explicit, err := invokePathGrantCommand(t, grants, "/grants all")
-	if err != nil {
-		t.Fatal(err)
+	if context.dialog == nil {
+		t.Fatal("/grants did not open a dialog")
 	}
-	if standard.notice != explicit.notice {
-		t.Errorf("/grants gave %q, /grants all gave %q", standard.notice, explicit.notice)
-	}
-	if !standard.isListing {
-		t.Error("/grants did not request one-line rows")
-	}
-	if explicit.isListing || explicit.continuationIndent != pathGrantContinuationIndent {
-		t.Errorf("/grants all requested listing %t with continuation indent %d", explicit.isListing, explicit.continuationIndent)
+	rows := context.dialog.Rows(20)
+	want := []string{"  r  skills", "    /skills/{one,two", "    }"}
+	if len(rows) == 0 || !slices.Equal(rows[1:], want) {
+		t.Errorf("got %q, want a heading and %q", rows, want)
 	}
 }
 
@@ -220,7 +218,7 @@ func TestGrantsCommandReadsLiveWorkspaceAccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(context.notice, "r    workspace") {
+	if !strings.Contains(context.notice, "r  workspace") {
 		t.Errorf("read-only notice %q", context.notice)
 	}
 
@@ -229,7 +227,7 @@ func TestGrantsCommandReadsLiveWorkspaceAccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(context.notice, "rw   workspace") {
+	if !strings.Contains(context.notice, "rw  workspace") {
 		t.Errorf("writable notice %q", context.notice)
 	}
 }
@@ -240,8 +238,8 @@ func TestPathGrantRowsGroupMatchingSourcesAndFoldSiblingPaths(t *testing.T) {
 		{path: "/dev/null", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.ConfiguredGrant}},
 		{path: "/etc/one", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.ConfiguredGrant}},
 	}
-	want := "Paths:\n  r    config                /dev/null /etc/{one,two}"
-	if got := style.Plain(formatPathGrants(grants)); got != want {
+	want := tr.PathsHeading + "\n  r  config  /dev/null /etc/{one,two}"
+	if got := style.Plain(modal.Content{Sections: []modal.Section{pathSection(grants)}}.PrintText()); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -251,8 +249,8 @@ func TestPathGrantRowsListEnabledSkillPaths(t *testing.T) {
 		{path: "/skills/one", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.GlobalSkillGrant}},
 		{path: "/skills/two", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.GlobalSkillGrant}},
 	}
-	want := "Paths:\n  r    skills                /skills/{one,two}"
-	if got := style.Plain(formatPathGrants(grants)); got != want {
+	want := tr.PathsHeading + "\n  r  skills  /skills/{one,two}"
+	if got := style.Plain(modal.Content{Sections: []modal.Section{pathSection(grants)}}.PrintText()); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

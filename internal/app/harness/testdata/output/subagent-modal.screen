@@ -1,0 +1,58 @@
+=== 0. open at the newest message ===
+       ╭── Subagent: tame-adder ───────────────────────────────────╮
+       │                                                          ░│
+       │                                                          ░│
+       │ hello hello                                              █│
+       ╰────────────────────────────────────────────────────── — ──╯
+=== 1. full conversation ===
+
+
+
+          ╭── Subagent: tame-adder ──────────────────────────────────────────────────────╮
+          │                                                                              │
+          │  Read the README and quote it                                                │
+          │                                                                              │
+          │                                                                              │
+          │ I should read the README.                                                    │
+          │ read README.md                                                               │
+          │                                                                              │
+          │ The README says hello, and holds nothing else beyond its one heading.        │
+          │                                                                              │
+          │                                                                              │
+          │  🤖 Bash is now available.                                                   │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │  Now quote it twice                                                          │
+          │                                                                              │
+          │                                                                              │
+          │ hello hello                                                                  │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          ╰───────────────────────────────────────────────────────────────────────── — ──╯
+=== 2. short terminal ===
+       ╭── Subagent: tame-adder ───────────────────────────────────╮
+       │                                                          █│
+       │  Read the README and quote it                            ░│
+       │                                                          ░│
+       ╰────────────────────────────────────────────────────── — ──╯
+=== 3. next page ===
+       ╭── Subagent: tame-adder ───────────────────────────────────╮
+       │                                                          █│
+       │ I should read the README.                                ░│
+       │ read README.md                                           ░│
+       ╰────────────────────────────────────────────────────── — ──╯
+=== 4. narrow terminal ===
+   ╭── Subagent: tame-adder ──────╮
+   │                             █│
+   │  Read the README and quote  ░│
+   │  it                         ░│
+   ╰───────────────────────── — ──╯
+=== 5. last message ===
+   ╭── Subagent: tame-adder ──────╮
+   │                             ░│
+   │                             ░│
+   │ hello hello                 █│
+   ╰───────────────────────── — ──╯

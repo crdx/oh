@@ -1,0 +1,76 @@
+=== 1. over a partial answer ===
+
+    ╭── Review ──────────────────────╮
+the │ Reviewing a change             │
+    │                                │
+A pa│ Keep the current draft.        │
+    │                                │
+a dr│                                │
+    │                                │
+    │                                │
+    │                                │
+    ╰────────────────────────────────╯
+=== 2. flowing across both borders ===
+A partial answer continued. A partial answ
+er c╭── Review ──────────────────────╮ed.
+A pa│ Reviewing a change             │answ
+er c│                                │ed.
+A pa│ Keep the current draft.        │answ
+er c│                                │ed.
+A pa│                                │answ
+er c│                                │ed.
+A pa│                                │
+    │                                │
+a dr╰────────────────────────────────╯
+on two lines
+=== 3. soft wraps restored ===
+A partial answer continued. A partial answ
+er continued. A partial answer continued.
+A partial answer continued. A partial answ
+er continued. A partial answer continued.
+A partial answer continued. A partial answ
+er continued. A partial answer continued.
+A partial answer continued. A partial answ
+er continued. A partial answer continued.
+A partial answer continued.
+
+a draft
+on two lines
+=== 4. still open after redraw ===
+the replayed question
+    ╭── Review ──────────────────────╮
+The │ Reviewing a change             │
+    │                                │
+a dr│ Keep the current draft.        │
+    │                                │
+    │                                │
+    │                                │
+    │                                │
+    │                                │
+    ╰────────────────────────────────╯
+=== 5. only the new frame returns ===
+the replayed question
+
+The new answer after redraw.
+
+a draft
+=== 6. question behind the dialog ===
+the replayed question
+    ╭── Review ──────────────────────╮
+The │ Reviewing a change             │
+    │                                │
+Cont│ Keep the current draft.        │
+    │                                │
+[Yes│                                │
+    │                                │
+    │                                │
+    │                                │
+    ╰────────────────────────────────╯
+=== 7. question uncovered ===
+the replayed question
+
+The new answer after redraw.
+
+Continue?
+
+[Yes]  No

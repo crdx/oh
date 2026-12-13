@@ -14,30 +14,56 @@ import (
 
 const minimumRoom = 20
 
+type Options struct {
+	IsRunning bool
+	Delta     agent.Delta
+	Reasoning output.ReasoningRendering
+}
+
 func Read(directory string, name string, workspace *work.Space, currency money.Currency, room int) ([]string, error) {
 	storedSession, err := store.Read(directory, name)
 	if err != nil {
 		return nil, err
 	}
 
-	tariff := painter.Tariff{Prices: storedSession.Meta.Prices(), Currency: currency}
+	return DrawSession(storedSession, workspace, currency, room, Options{}), nil
+}
 
-	return Draw(storedSession.Events, tariff, workspace, room), nil
+func DrawSession(storedSession *store.Session, workspace *work.Space, currency money.Currency, room int, options Options) []string {
+	tariff := painter.Tariff{Prices: storedSession.Meta.Prices(), Currency: currency}
+	return options.draw(storedSession.Events, tariff, workspace, room)
 }
 
 func Draw(events []agent.Event, tariff painter.Tariff, workspace *work.Space, room int) []string {
+	return Options{}.draw(events, tariff, workspace, room)
+}
+
+func (self Options) draw(events []agent.Event, tariff painter.Tariff, workspace *work.Space, room int) []string {
 	var conversation strings.Builder
 
-	screen := output.NewTerminalOfSize(&conversation, max(room, minimumRoom), 0).
-		AppendOnly().
-		WithoutMessageMarks()
-	picasso := painter.New(screen, false, nil, workspace, output.StreamingModeLine)
+	var screen *output.Screen
+	if room > 0 {
+		screen = output.NewTerminalOfSize(&conversation, max(room, minimumRoom), 0).
+			AppendOnly().
+			WithoutMessageMarks()
+	} else {
+		screen = output.New(&conversation)
+	}
+	picasso := painter.New(screen, self.IsRunning, nil, workspace, output.StreamingModeASAP)
+	picasso.RenderReasoningAs(self.Reasoning)
 	picasso.PriceCacheRebuildsAt(tariff)
 
 	for _, event := range events {
 		picasso.DrawEvent(event)
 	}
-	picasso.Close(dynamic.Cancelled)
+	if self.IsRunning {
+		if self.Delta.Text != "" {
+			picasso.DrawDelta(self.Delta)
+		}
+		picasso.Stop()
+	} else {
+		picasso.Close(dynamic.Cancelled)
+	}
 	screen.End()
 
 	return rows(conversation.String())

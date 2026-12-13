@@ -160,6 +160,11 @@ func TestGoldenWhatAConversationLooksLikeBeforeItIsOpenedMatchesTheGolden(t *tes
 		for _, row := range Draw(conversation(), painter.Tariff{}, nil, room) {
 			fmt.Fprintln(&drawn, row)
 		}
+		fmt.Fprintf(&drawn, "=== %d columns, a subagent with a running call ===\n", room)
+		child := &store.Session{Events: conversation()[:4]}
+		for _, row := range DrawSession(child, nil, money.Dollar(), room, Options{IsRunning: true}) {
+			fmt.Fprintln(&drawn, row)
+		}
 		fmt.Fprintf(&drawn, "=== %d columns, ports forwarded in a row ===\n", room)
 		for _, row := range Draw(forwardedPorts(t), painter.Tariff{}, nil, room) {
 			fmt.Fprintln(&drawn, row)

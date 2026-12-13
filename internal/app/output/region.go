@@ -100,7 +100,7 @@ func (self *Screen) closeFrame() string {
 }
 
 func (self *Screen) cursorVisibility() string {
-	if self.input.isCursorHidden {
+	if self.input.isCursorHidden || self.modal.frame != "" {
 		return ""
 	}
 	return showCursor
@@ -432,6 +432,7 @@ func (self *Screen) Release(shouldKeep bool) {
 		return
 	}
 
+	self.CloseModal()
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -471,6 +472,7 @@ func (self *Screen) Release(shouldKeep bool) {
 	self.raw(out.String())
 
 	self.canvas = canvas{}
+	self.surface = surface{}
 	self.openedRows = 0
 	self.isWrapping = false
 	self.isMidLine = false
@@ -491,6 +493,7 @@ func (self *Screen) Reset() {
 	self.owedNewlines = 0
 	self.owedSoftBreaks = nil
 	self.canvas = canvas{}
+	self.surface = surface{}
 	self.isFrameOwed = false
 	self.column = 0
 	self.openedRows = 0

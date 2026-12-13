@@ -19,6 +19,7 @@ import (
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/store"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/agent"
@@ -57,9 +58,8 @@ func TestInProcessCommandsTypedIntoAnInteractiveSessionAreAnsweredInPlace(t *tes
 	rig.press(key.Key{Code: key.Escape})
 
 	rig.typeText("/grants")
-	rig.press(key.Key{Code: key.Escape})
 	rig.press(key.Key{Code: key.Enter})
-	rig.requireScreenContains("Paths:")
+	rig.requireScreenContains(tr.PathsHeading)
 	rig.requireScreenOmits("Caps:")
 	rig.requireScreenContains("rxw  yolo shell")
 	rig.press(key.Key{Code: key.Escape})

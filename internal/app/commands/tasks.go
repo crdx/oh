@@ -7,9 +7,11 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/edit"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/table"
+	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/strutil"
@@ -51,18 +53,39 @@ func tasksCommand(managedTasks Tasks) slash.Command {
 			if arguments.Text != "" {
 				return slash.Usage()
 			}
-			listing := slices.DeleteFunc(slices.Clone(managedTasks.List()), func(snapshot tasks.Snapshot) bool {
-				return !isLiveTask(snapshot)
+			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
+				activities := managedTasks.activities()
+				content := activities.dialog(tr.TasksDialogTitle, tr.NoTasks)
+				if len(content.Sections) > 0 {
+					content.PrintHeading = style.Info(tr.TasksHeading)
+				}
+				return content, nil
 			})
-			if len(listing) == 0 {
-				context.Notice(tr.NoActiveTasks)
-				return nil
-			}
-			context.PlainNoticeListing(formatTasks(listing, managedTasks.DescribeCall))
-
-			return nil
 		},
 	}
+}
+
+func (self Tasks) activities() activityList {
+	var activities activityList
+	add := func(task tasks.Snapshot, isLive bool) {
+		command := self.DescribeCall(task) + taskExitSuffix(task.Failure)
+		activities.add(isLive, task.ID, styleTaskTime(task), command)
+	}
+	var finishedTasks []tasks.Snapshot
+	for _, task := range self.List() {
+		if isLiveTask(task) {
+			add(task, true)
+		} else {
+			finishedTasks = append(finishedTasks, task)
+		}
+	}
+	slices.SortStableFunc(finishedTasks, func(first tasks.Snapshot, second tasks.Snapshot) int {
+		return second.EndedAt.Compare(first.EndedAt)
+	})
+	for _, task := range finishedTasks {
+		add(task, false)
+	}
+	return activities
 }
 
 func taskCommand(managedTasks Tasks) slash.Command {
@@ -120,13 +143,13 @@ func runTaskAction(context slash.Context, managedTasks Tasks, action string, nam
 		return nil
 
 	case "cat":
-		snapshot, err := managedTasks.Output(name)
-		if err != nil {
-			return err
-		}
-		context.Notice(withTaskOutput(snapshot))
-
-		return nil
+		return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
+			snapshot, err := managedTasks.Output(name)
+			if err != nil {
+				return modal.Content{}, err
+			}
+			return taskOutputDialog(snapshot), nil
+		})
 
 	case "stop":
 		snapshot, err := managedTasks.Status(name)
@@ -188,41 +211,32 @@ func pruneEveryFinishedTask(context slash.Context, managedTasks Tasks) error {
 	return nil
 }
 
-func formatTasks(listing []tasks.Snapshot, describeCall func(tasks.Snapshot) string) string {
-	rows := make([][]string, len(listing))
-	for index, snapshot := range listing {
-		rows[index] = []string{
-			style.Subject(strutil.Flatten(snapshot.ID)),
-			styleTaskOutcome(snapshot),
-			describeCall(snapshot),
-		}
-	}
-
-	taskTable := table.New(
-		table.Column{},
-		table.Column{},
-		table.Column{},
-	).Fit(rows)
-	lines := make([]string, len(rows))
-	for index, row := range rows {
-		lines[index] = "  " + taskTable.Row(row, 0)
-	}
-
-	return style.Info(tr.TasksHeading) + "\n" + strings.Join(lines, "\n")
+func styleTaskTime(snapshot tasks.Snapshot) string {
+	isTimed := !snapshot.StartedAt.IsZero() && (isLiveTask(snapshot) || !snapshot.EndedAt.IsZero())
+	duration := activityTime(snapshot.ActiveDuration(time.Now()), isTimed)
+	return taskLabel(snapshot.State, duration)
 }
 
-func styleTaskOutcome(snapshot tasks.Snapshot) string {
-	outcome := strutil.Flatten(taskOutcome(snapshot, false))
-	switch snapshot.State {
-	case tasks.Done, tasks.Stopped:
-		return style.Dim(outcome)
-	case tasks.Failed, tasks.TimedOut:
-		return style.Failure(outcome)
-	case tasks.Queued, tasks.Running, tasks.Stopping:
-		return style.Normal(outcome)
+func taskExitSuffix(failure string) string {
+	if status, isExit := taskrecord.ExitStatus(failure); isExit {
+		return " " + style.Failure(fmt.Sprintf(tr.TaskExitStatus, status))
 	}
+	return ""
+}
 
-	return style.Normal(outcome)
+func taskLabel(state tasks.State, label string) string {
+	label = activityLabel(label, state.Spoken())
+	switch state {
+	case tasks.Failed, tasks.TimedOut:
+		return style.Failure(label)
+	case tasks.Queued, tasks.Stopped, tasks.Stopping:
+		return style.Warning(label)
+	case tasks.Running:
+		return style.Normal(label)
+	case tasks.Done:
+		return style.Dim(label)
+	}
+	return style.Normal(label)
 }
 
 func isLiveTask(snapshot tasks.Snapshot) bool {
@@ -242,7 +256,12 @@ func taskOutcome(snapshot tasks.Snapshot, isSilent bool) string {
 	case isLiveTask(snapshot):
 		stateWithDuration = fmt.Sprintf(tr.StateForDuration, stateWithDuration, util.CompactDuration(snapshot.ActiveDuration(time.Now()).Round(time.Second)))
 	case !snapshot.EndedAt.IsZero():
-		stateWithDuration = fmt.Sprintf(tr.StateAfterDuration, stateWithDuration, util.CompactDuration(snapshot.ActiveDuration(snapshot.EndedAt).Round(time.Second)))
+		duration := util.CompactDuration(snapshot.ActiveDuration(snapshot.EndedAt).Round(time.Second))
+		if snapshot.State == tasks.Done {
+			stateWithDuration = fmt.Sprintf(tr.TaskDoneIn, duration)
+		} else {
+			stateWithDuration = fmt.Sprintf(tr.StateAfterDuration, stateWithDuration, duration)
+		}
 	}
 	if isSilent {
 		stateWithDuration = fmt.Sprintf(tr.SilentTask, stateWithDuration)
@@ -265,22 +284,74 @@ func taskOutcome(snapshot tasks.Snapshot, isSilent bool) string {
 	return strings.Join(parts, ", ")
 }
 
-func withTaskOutput(snapshot tasks.Snapshot) string {
-	lines := []string{}
-	for _, previous := range snapshot.Previous {
-		line := fmt.Sprintf(tr.PreviousTaskRun, previous.Run, previous.State)
-		if previous.Failure != "" {
-			line += ", " + previous.Failure
-		}
-		lines = append(lines, line)
-		if text := strings.TrimRight(previous.Output, "\n"); strings.TrimSpace(text) != "" {
-			lines = append(lines, text)
-		}
+func taskFrameStatus(snapshot tasks.Snapshot) string {
+	status := styleTaskTime(snapshot)
+	if snapshot.Run > 1 {
+		status = style.Dim(fmt.Sprintf(tr.TaskRunMarker, snapshot.Run)+",") + " " + status
 	}
-	text := strings.TrimRight(snapshot.Output, "\n")
-	if strings.TrimSpace(text) == "" {
-		return strings.Join(append([]string{snapshot.ID + ": " + taskOutcome(snapshot, true)}, lines...), "\n")
+	if snapshot.IsWaitingForUser {
+		return status + style.Warning(", "+tr.TaskWaitingForApproval)
 	}
+	return status + taskFailureSuffix(snapshot.Failure)
+}
 
-	return strings.Join(append(append([]string{describeTask(snapshot)}, lines...), text), "\n")
+func taskFailureSuffix(failure string) string {
+	if suffix := taskExitSuffix(failure); suffix != "" || failure == "" {
+		return suffix
+	}
+	return style.Failure(", " + strutil.Flatten(failure))
+}
+
+func taskOutputDialog(snapshot tasks.Snapshot) modal.Content {
+	title := fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID))
+	text := taskOutput(snapshot.Output, snapshot.Failure)
+	status := taskOutcome(snapshot, text == "")
+	content := modal.Content{
+		Title:         title,
+		Status:        taskFrameStatus(snapshot),
+		StartAtBottom: true,
+		Text:          text,
+	}
+	headings := []string{title}
+	for _, previous := range snapshot.Previous {
+		heading := fmt.Sprintf(tr.PreviousTaskRun, previous.Run, previous.State.Spoken())
+		if previous.Failure != "" {
+			heading += ", " + previous.Failure
+		}
+		output := taskOutput(previous.Output, previous.Failure)
+		content.Previous = append(content.Previous, modal.Page{
+			Number: previous.Run,
+			Status: taskLabel(previous.State, fmt.Sprintf(tr.TaskRunMarker, previous.Run)) + taskFailureSuffix(previous.Failure),
+			Text:   output,
+		})
+		headings = append(headings, style.Info(edit.Drawable(heading)))
+		if output != "" {
+			headings = append(headings, output)
+		}
+	}
+	if len(snapshot.Previous) > 0 {
+		headings = append(headings, style.Info(tr.CurrentTaskRun))
+	}
+	content.PrintHeading = strings.Join(append(headings, style.Subtle(edit.Drawable(status))), "\n\n")
+	return content
+}
+
+func taskOutput(text string, failure string) string {
+	if status, isExit := taskrecord.ExitStatus(failure); isExit {
+		header := "exit(" + status + ")"
+		if text == header {
+			return ""
+		}
+		text = strings.TrimPrefix(text, header+":\n")
+	} else if failure != "" {
+		if text == failure {
+			return ""
+		}
+		text = strings.TrimSuffix(text, "\nnote: "+strings.TrimSuffix(failure, ".")+".")
+	}
+	text = strings.TrimRight(edit.Drawable(text), "\n")
+	if strings.TrimSpace(text) == "" {
+		return ""
+	}
+	return text
 }

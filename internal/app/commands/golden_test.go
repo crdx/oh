@@ -14,12 +14,14 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/feedback"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
 	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
@@ -129,7 +131,7 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 	assertGolden(t, "completion.txt", output.String())
 }
 
-func TestGoldenSubagentsListsRunningAndLatestFinishedChildren(t *testing.T) {
+func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
 	var shown []string
 	listing := []SubagentListing{{Name: "frugal-otter"}, {Name: "frugal-heron", IsMissing: true}}
 	running := []SubagentProgress{
@@ -184,9 +186,9 @@ func TestGoldenSubagentsListsRunningAndLatestFinishedChildren(t *testing.T) {
 		{"running only", registry(running), "/subs", 140},
 		{"finished only", registry(finished), "/subs", 140},
 		{"restored from an earlier run", registry(restored), "/subs", 140},
-		{"more finished than are shown", registry(slices.Concat(running[:1], many)), "/subs", 140},
-		{"every finished one asked for", registry(slices.Concat(running[:1], many)), "/subs all", 140},
-		{"every finished one when nothing is folded", commands, "/subs all", 140},
+		{"all thirteen finished children", registry(slices.Concat(running[:1], many)), "/subs", 140},
+		{"all thirteen on a narrow screen", registry(slices.Concat(running[:1], many)), "/subs", 38},
+		{"removed argument", commands, "/subs all", 140},
 		{"an argument it does not take", commands, "/subs everything", 70},
 		{"arguments", commands, "/subs frugal-otter", 70},
 		{"no action", commands, "/sub", 70},
@@ -208,6 +210,39 @@ func TestGoldenSubagentsListsRunningAndLatestFinishedChildren(t *testing.T) {
 	}
 	fmt.Fprintf(&result, "=== shown ===\n%s\n", strings.Join(shown, "\n"))
 	assertGolden(t, "subagents.txt", result.String())
+}
+
+func TestGoldenCommandDialogs(t *testing.T) {
+	const columns, lines = 70, 12
+	environment := fixtureEnvironment(t)
+	environment.getContextSources = func() ContextSources {
+		return ContextSources{SystemPrompt: "A sample prompt.", SystemSources: []contextsource.Source{
+			{Kind: contextsource.HarnessInstructions, EstimatedTokens: 12_000},
+			{Path: "/config/SYSTEM.md", EstimatedTokens: 500},
+		}}
+	}
+	environment.tasks.List = func() []tasks.Snapshot {
+		return []tasks.Snapshot{{ID: "check", ToolName: "bash", State: tasks.Queued, Invocation: bashInvocation("just check")}}
+	}
+	registry := newCommandRegistryWithSnippets(t, environment, fixtureSnippets())
+	var output strings.Builder
+	for _, command := range []string{
+		"/ctx",
+		"/help",
+		"/grants",
+		"/info",
+		"/tasks",
+		"/subs",
+		"//help",
+	} {
+		content := dialogForCommand(t, registry, command)
+		screen := vt.New(columns, lines)
+		if err := screen.Play(modal.New(content).Frame(columns, lines)); err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(&output, "=== %s ===\n%s\n", command, strings.Join(screen.OnScreen(), "\n"))
+	}
+	assertGolden(t, "dialogs.txt", strings.TrimRight(output.String(), "\n")+"\n")
 }
 
 func TestGoldenContextListingMatchesGolden(t *testing.T) {
@@ -266,7 +301,8 @@ func TestGoldenContextListingMatchesGolden(t *testing.T) {
 		if err := invocation.Command.Run(context, invocation.Arguments); err != nil {
 			t.Fatal(err)
 		}
-		if !test.sources.IsEmpty() && (!context.isListing || !context.hasOwnStyle) {
+		hasSections := len(test.sources.SystemSources)+len(test.sources.ProjectSources)+len(test.sources.SessionSources) > 0 || test.sources.SystemPrompt != ""
+		if context.dialog == nil || context.isListing != hasSections || !context.hasOwnStyle {
 			t.Error("context sources were not drawn as a listing in their own style")
 		}
 		for _, columns := range []int{120, 60, 30} {
@@ -307,6 +343,9 @@ func TestEveryCommandIsDescribedInOneLowercaseSentence(t *testing.T) {
 }
 
 func renderCommandFeedback(context *commandTestContext, columns int) string {
+	if context.dialog != nil {
+		return strings.Join(context.dialog.Rows(columns), "\n")
+	}
 	var shown feedback.State
 	shown.Show(feedback.Command, feedback.Message{
 		Text:               context.notice,
@@ -387,8 +426,11 @@ func fixtureEnvironment(t *testing.T) commandEnvironment {
 			Show:     func(string) error { return nil },
 		},
 		getCustomCapFlags: func() string { return "a" },
-		getInfo: func() (string, error) {
-			return style.Info("cache-usage") + "  5m ttl\n" + style.Info("mode-toggle") + "  " + style.Subtle("rxw ngl"), nil
+		getInfo: func() (modal.Section, error) {
+			var fields modal.Section
+			fields.Add(style.Info("cache-usage"), "5m ttl")
+			fields.Add(style.Info("mode-toggle"), style.Subtle("rxw ngl"))
+			return fields, nil
 		},
 	}
 }
@@ -414,8 +456,7 @@ func fixtureSnippets() map[string]snippets.Definition {
 func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 	const columns = 100
 
-	var compactOutput strings.Builder
-	var completeOutput strings.Builder
+	var output strings.Builder
 	for _, test := range []struct {
 		label        string
 		permanent    []shell.ScopedPathGrant
@@ -518,6 +559,7 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 			currentCaps: caps.Read | caps.Shell | caps.Write,
 		},
 		{label: "ports alone", forwards: []uint16{8080}},
+		{label: "ports of different widths", forwards: []uint16{5000, 12345}},
 		{label: "nothing granted"},
 	} {
 		pathGrants, current := fixturePathGrants()
@@ -533,33 +575,18 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 			pathGrants: pathGrants,
 			forwards:   forwards,
 		})
-		for _, view := range []struct {
-			input  string
-			output *strings.Builder
-		}{
-			{input: "/grants", output: &compactOutput},
-			{input: "/grants all", output: &completeOutput},
-		} {
-			invocation, found := commands.Find(view.input)
-			if !found {
-				t.Fatalf("expected %s to be registered", view.input)
-			}
-			context := newCommandTestContext(t)
-			if err := invocation.Command.Run(context, invocation.Arguments); err != nil {
-				t.Fatal(err)
-			}
-			fmt.Fprintf(
-				view.output,
-				"=== %s ===\n%s\n",
-				test.label,
-				renderCommandFeedback(context, columns),
-			)
+		invocation, found := commands.Find("/grants")
+		if !found {
+			t.Fatal("expected /grants to be registered")
 		}
+		context := newCommandTestContext(t)
+		if err := invocation.Command.Run(context, invocation.Arguments); err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, renderCommandFeedback(context, columns))
 	}
-	assertGolden(t, "grants.txt", style.Plain(compactOutput.String()))
-	assertGolden(t, "grants.ansi", strutil.VisibleEscapes(compactOutput.String()))
-	assertGolden(t, "grants-all.txt", style.Plain(completeOutput.String()))
-	assertGolden(t, "grants-all.ansi", strutil.VisibleEscapes(completeOutput.String()))
+	assertGolden(t, "grants.txt", style.Plain(output.String()))
+	assertGolden(t, "grants.ansi", strutil.VisibleEscapes(output.String()))
 }
 
 func TestGoldenSnippetHelpMatchesGolden(t *testing.T) {
@@ -732,23 +759,14 @@ func TestGoldenTaskListingMatchesGolden(t *testing.T) {
 				t.Fatal(err)
 			}
 
+			if context.dialog == nil {
+				t.Fatal("/tasks did not open a dialog")
+			}
 			for _, columns := range []int{120, 60, 30} {
-				var shown feedback.State
-				shown.Show(feedback.Command, feedback.Message{
-					Text:        context.notice,
-					Status:      agent.InfoStatus,
-					HasOwnStyle: context.hasOwnStyle,
-					IsListing:   context.isListing,
-				}, startedAt)
-				rows := shown.Render(columns, startedAt)
-				wantedRows := 1
-				for _, snapshot := range test.listing {
-					if isLiveTask(snapshot) {
-						wantedRows++
-					}
-				}
-				if len(rows) != wantedRows {
-					t.Errorf("%s at %d columns drew %d rows, want %d", test.label, columns, len(rows), wantedRows)
+				rows := context.dialog.Rows(columns)
+				compact := func(text string) string { return strings.Join(strings.Fields(style.Plain(text)), "") }
+				if got, want := compact(strings.Join(rows, "")), compact(context.notice); got != want {
+					t.Errorf("%s at %d columns lost content: %q, want %q", test.label, columns, got, want)
 				}
 				for rowNumber, row := range rows {
 					rowColumns := width.Of(row)
@@ -809,7 +827,10 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, context.notice)
+		if context.dialog == nil {
+			t.Fatal("/task cat did not open a dialog")
+		}
+		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, context.dialog.PrintText())
 	}
 
 	assertGolden(t, "task-output.txt", output.String())
@@ -823,6 +844,10 @@ type helpContext struct {
 
 func (self *helpContext) Emit(agent.Event) {}
 func (self *helpContext) Send(string)      {}
+func (self *helpContext) Dialog(content modal.Content) {
+	self.notice = content.PrintText()
+}
+
 func (self *helpContext) Notice(text string) {
 	self.notice = text
 }
@@ -857,6 +882,7 @@ func (self *promptContext) Emit(agent.Event) {}
 func (self *promptContext) Send(prompt string) {
 	self.sent = prompt
 }
+func (self *promptContext) Dialog(modal.Content)            {}
 func (self *promptContext) Notice(string)                   {}
 func (self *promptContext) NoticeIndented(string, int)      {}
 func (self *promptContext) NoticeListing(string)            {}

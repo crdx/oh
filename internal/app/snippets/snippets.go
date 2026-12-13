@@ -12,6 +12,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util/strutil"
@@ -118,7 +119,7 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 				return slash.Usage()
 			}
 
-			context.Notice(helpText(set.GetHelpEntries(), snippetPrefix+help.Name))
+			context.Dialog(helpDialog(set.GetHelpEntries(), snippetPrefix+help.Name))
 			return nil
 		},
 	}
@@ -129,12 +130,21 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 	return set, err
 }
 
-func helpText(entries []slash.HelpEntry, hiddenUsage string) string {
-	visible := slices.DeleteFunc(entries, func(entry slash.HelpEntry) bool { return entry.Usage == hiddenUsage })
-	if len(visible) == 0 {
-		return tr.NoSnippets
+func helpDialog(entries []slash.HelpEntry, hiddenUsage string) modal.Content {
+	var snippets modal.Section
+	for _, entry := range entries {
+		if entry.Usage != hiddenUsage {
+			snippets.AddLabelledRow(entry.Usage, entry.Description)
+		}
 	}
-	return tr.SnippetsHeading + "\n" + strings.Join(slash.FormatHelp(visible), "\n")
+	if len(snippets.Rows) == 0 {
+		return modal.Empty(tr.SnippetsDialogTitle, tr.NoSnippets)
+	}
+	return modal.Content{
+		Title:        tr.SnippetsDialogTitle,
+		PrintHeading: tr.SnippetsDialogTitle,
+		Sections:     []modal.Section{snippets},
+	}
 }
 
 func getArgumentName(tree *parse.Tree) (string, error) {

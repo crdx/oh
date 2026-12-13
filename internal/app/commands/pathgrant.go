@@ -2,13 +2,14 @@ package commands
 
 import (
 	"errors"
-	"fmt"
 	"maps"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/revocation"
@@ -18,11 +19,6 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
-)
-
-const (
-	pathGrantContinuationIndent = 29
-	grantsAllArgument           = "all"
 )
 
 type PathGrants struct {
@@ -137,20 +133,19 @@ func grantsCommand(grants PathGrants, forwards Forwards, broker *question.Broker
 		Name:        "grants",
 		Description: tr.GrantsDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
-			if arguments.Text != "" && arguments.Text != grantsAllArgument {
+			if len(arguments.Fields) != 0 {
 				return slash.Usage()
 			}
-			listing := formatGrants(grants, forwards, broker)
-			if arguments.Text == grantsAllArgument {
-				context.PlainNoticeIndented(listing, pathGrantContinuationIndent)
-			} else {
-				context.PlainNoticeListing(listing)
-			}
-			return nil
+			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
+				return modal.Listing(tr.GrantsDialogTitle, tr.NoGrants,
+					pathSection(effectivePathGrants(grants)),
+					deniedSection(grants),
+					forwardedSection(forwards),
+					approvalSection(broker),
+				), nil
+			})
 		},
-	}.
-		WithArguments(grantsAllArgument).
-		WithArgumentUsage("[all]")
+	}
 }
 
 func revokeCommand(registry *revocation.Registry) slash.Command {
@@ -228,32 +223,6 @@ func revocableChoices(registry *revocation.Registry) []slash.ArgumentChoice {
 	return choices
 }
 
-func formatGrants(
-	grants PathGrants,
-	forwards Forwards,
-	broker *question.Broker,
-) string {
-	effective := effectivePathGrants(grants)
-	sections := make([]string, 0, 3)
-	if listing := formatPathGrants(effective); listing != "" {
-		sections = append(sections, listing)
-	}
-	if listing := formatDeniedPaths(grants); listing != "" {
-		sections = append(sections, listing)
-	}
-	if listing := formatForwards(forwards); listing != "" {
-		sections = append(sections, listing)
-	}
-	if listing := formatRememberedAnswers(broker); listing != "" {
-		sections = append(sections, listing)
-	}
-	if len(sections) == 0 {
-		return tr.NoGrants
-	}
-
-	return strings.Join(sections, "\n\n")
-}
-
 type effectivePathGrant struct {
 	path    string
 	access  pathgrant.Access
@@ -293,30 +262,22 @@ func effectivePathGrants(grants PathGrants) []effectivePathGrant {
 	return effectiveGrants
 }
 
-func formatDeniedPaths(grants PathGrants) string {
-	if len(grants.DenyPatterns) == 0 {
-		return ""
+func deniedSection(grants PathGrants) modal.Section {
+	section := modal.Section{Heading: tr.DeniedHeading}
+	if len(grants.DenyPatterns) > 0 {
+		section.Add(strings.Join(grants.DenyPatterns, ", "))
 	}
-
-	return style.Info(tr.DeniedHeading) + "\n  " + strings.Join(grants.DenyPatterns, ", ")
+	return section
 }
 
-func formatForwards(forwards Forwards) string {
-	var lines []string
+func forwardedSection(forwards Forwards) modal.Section {
+	section := modal.Section{Heading: tr.ForwardedHeading}
 	if forwards.isConfigured() {
 		for _, port := range forwards.GetCurrent() {
-			lines = append(lines, fmt.Sprintf(
-				"  %d → %s",
-				port,
-				forwards.GetURL(port),
-			))
+			section.Add(style.Accent(strconv.FormatUint(uint64(port), 10)) + " → " + forwards.GetURL(port))
 		}
 	}
-	if len(lines) == 0 {
-		return ""
-	}
-
-	return style.Info(tr.ForwardedHeading) + "\n" + strings.Join(lines, "\n")
+	return section
 }
 
 type pathGrantGroup struct {
@@ -325,22 +286,12 @@ type pathGrantGroup struct {
 	paths   []string
 }
 
-func formatPathGrants(grants []effectivePathGrant) string {
-	if len(grants) == 0 {
-		return ""
+func pathSection(grants []effectivePathGrant) modal.Section {
+	section := modal.Section{Heading: tr.PathsHeading}
+	for _, group := range groupPathGrants(grants) {
+		section.Add(group.access.Flags(), group.sources, strings.Join(compactPaths(group.paths), " "))
 	}
-
-	groups := groupPathGrants(grants)
-	lines := make([]string, 0, len(groups))
-	for _, group := range groups {
-		lines = append(lines, fmt.Sprintf(
-			"  %-3s  %-20s  %s",
-			group.access.Flags(),
-			group.sources,
-			strings.Join(compactPaths(group.paths), " "),
-		))
-	}
-	return style.Info(tr.PathsHeading) + "\n" + strings.Join(lines, "\n")
+	return section
 }
 
 func groupPathGrants(grants []effectivePathGrant) []pathGrantGroup {

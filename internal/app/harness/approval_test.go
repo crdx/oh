@@ -80,6 +80,7 @@ func TestGoldenApprovalsDrawCallerDefinedLifetimes(t *testing.T) {
 }
 
 func TestAnInteractiveTimedApprovalCoversOnlyTheSameCustomTool(t *testing.T) {
+	const pressEnd = "\x1b[F"
 	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
 		Model: "fake",
 		Turns: []sim.Turn{
@@ -116,8 +117,8 @@ parameters = [{ name = "city", kind = "string", description = "the city" }]
 	session.typeAndSettle(pressLeft)
 	session.typeText(pressEnter)
 	session.waitFor("Timed approvals finished.")
-	session.typeText("/grants" + pressEnter)
-	session.waitFor("Approved:")
+	session.typeText("/grants" + pressEnter + pressEnd)
+	session.waitFor(tr.ApprovedHeading)
 	session.requireShown("tool:weather")
 	session.typeAndSettle(pressEscape)
 	session.typeAndSettle("/revoke ")
@@ -132,7 +133,7 @@ parameters = [{ name = "city", kind = "string", description = "the city" }]
 	session.requireShown(tr.AllowForSessionOption)
 	session.typeText(pressEnter)
 	session.waitFor("Session approvals finished.")
-	session.typeText("/grants" + pressEnter)
+	session.typeText("/grants" + pressEnter + pressEnd)
 	session.waitFor("until you quit")
 	session.typeAndSettle(pressEscape)
 	forgetCount := session.Count("Revoked the approval for tool:weather.")

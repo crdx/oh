@@ -19,14 +19,19 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/editor"
 	"crdx.org/oh/internal/app/feedback"
+	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/output"
+	"crdx.org/oh/internal/app/preview"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/subagentCounts"
 	"crdx.org/oh/internal/app/store"
+	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagents"
+	"crdx.org/oh/internal/app/subagentview"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tool"
@@ -495,7 +500,7 @@ func childStoppedWhileIdleStream(t *testing.T, childCount int) string {
 	self, _ := modeFixture(t)
 	var screenOutput strings.Builder
 	self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
-	self.children.manager = waitingChildManager(t)
+	self.children.manager = waitingChildManager(t, unaskedProvider{})
 	tasks := slices.Repeat([]subagent.Task{{Model: "anthropic/claude-opus-5", Prompt: "Watch the build"}}, childCount)
 	if _, err := self.children.manager.Start(t.Context(), "", tasks); err != nil {
 		t.Fatal(err)
@@ -507,7 +512,7 @@ func childStoppedWhileIdleStream(t *testing.T, childCount int) string {
 	return screenOutput.String()
 }
 
-func waitingChildManager(t *testing.T) *subagents.Manager {
+func waitingChildManager(t *testing.T, provider agent.Provider) *subagents.Manager {
 	t.Helper()
 
 	manager, err := subagents.New(subagents.Options{
@@ -515,8 +520,9 @@ func waitingChildManager(t *testing.T) *subagents.Manager {
 		Directory: t.TempDir(),
 		Scratch:   t.TempDir(),
 		Parent:    goldenSessionName,
+		Now:       func() time.Time { return startupDate },
 		Factory: func(context.Context, subagents.Child) (subagents.Worker, error) {
-			return subagents.Worker{Agent: agent.New("", unaskedProvider{}, nil), Close: func() {}}, nil
+			return subagents.Worker{Agent: agent.New("", provider, nil), Close: func() {}}, nil
 		},
 		PickName:  func(int) int { return 0 },
 		Workspace: func(string) (string, error) { return sessionGoldenWorkspace, nil },
@@ -529,24 +535,13 @@ func waitingChildManager(t *testing.T) *subagents.Manager {
 	return manager
 }
 
-func TestAFailedPagerIsNamedAsThePager(t *testing.T) {
-	for _, run := range []struct {
-		viewed string
-		want   string
-	}{
-		{"", "The editor failed: exit status 2"},
-		{filepath.Join(t.TempDir(), "conversation.txt"), "The pager failed: exit status 2"},
-	} {
-		var drawn bytes.Buffer
-		conversation := testConversation(t, &drawn)
-		conversation.children.viewedConversation = run.viewed
-		conversation.editorEnded(editor.Outcome{IsAwaited: true, Failure: errors.New("exit status 2")})
-		if got := conversation.feedback.Message().Text; got != run.want {
-			t.Errorf("a failure was told as %q, want %q", got, run.want)
-		}
-		if conversation.children.viewedConversation != "" {
-			t.Error("the conversation drawn for the pager was not forgotten")
-		}
+func TestAnAwaitedEditorFailureReportsTheReason(t *testing.T) {
+	var drawn bytes.Buffer
+	conversation := testConversation(t, &drawn)
+	failure := errors.New("exit status 2")
+	conversation.editorEnded(editor.Outcome{IsAwaited: true, Failure: failure})
+	if got, want := conversation.feedback.Message().Text, fmt.Sprintf(tr.EditorFailure, failure.Error()); got != want {
+		t.Errorf("a failure was told as %q, want %q", got, want)
 	}
 }
 
@@ -581,7 +576,7 @@ func TestGoldenSubCatDrawsTheChildsConversation(t *testing.T) {
 			var drawn bytes.Buffer
 			conversation := testConversation(t, &drawn)
 			conversation.children.directory = directory
-			rows, err := conversation.drawSubagent(name, columns)
+			rows, err := subagentview.Read(directory, name, conversation.display.tariff.Currency, columns)
 			if err != nil {
 				return "error: " + err.Error() + "\n"
 			}
@@ -595,6 +590,70 @@ func TestGoldenSubCatDrawsTheChildsConversation(t *testing.T) {
 	}
 	compareWithGolden(t, "subagent-conversation", ".ansi", passes)
 	compareWithGolden(t, "subagent-conversation", ".screen", shownPasses(t, passes))
+
+	var drawn bytes.Buffer
+	conversation := testConversation(t, &drawn)
+	conversation.children.directory = directory
+	view := subagentview.View{Directory: directory, Name: "tame-adder"}
+	if err := view.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	for _, columns := range []int{replayColumns, 40} {
+		want, err := subagentview.Read(directory, view.Name, view.Currency, columns)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := view.Rows(columns, preview.Options{}); !slices.Equal(got, want) {
+			t.Fatalf("the modal differs from the transcript at %d columns:\n%q\nwant %q", columns, got, want)
+		}
+	}
+	history := view.Rows(replayColumns, preview.Options{})
+	for _, fragment := range []string{"#", "- ", "\n", "[source]: https://example.test"} {
+		delta := agent.Delta{Kind: agent.ModelMessageEvent, Text: fragment}
+		if got := view.Rows(replayColumns, preview.Options{IsRunning: true, Delta: delta}); !slices.Equal(got, history) {
+			t.Fatalf("a fragment with no visible rows changed the history: %q", got)
+		}
+	}
+	thought := agent.Delta{Kind: agent.ModelReasoningEvent, Text: "Checking another file."}
+	if got := view.Rows(replayColumns, preview.Options{IsRunning: true, Delta: thought}); len(got) <= len(history) || !strings.Contains(strings.Join(got, "\n"), thought.Text) {
+		t.Fatalf("the live thought is missing: %q", got)
+	}
+	conversation.children.manager = waitingChildManager(t, unaskedProvider{})
+	conversation.children.manager.Restore([]agent.Event{
+		subagentrecord.StartedEvent("tame-adder", writer.ID(), "Read the README and quote it", subagentrecord.Origin{}),
+		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "hello hello", nil, nil),
+	})
+	if err := conversation.showSubagent("tame-adder"); err != nil {
+		t.Fatal(err)
+	}
+	if conversation.dialog == nil {
+		t.Fatal("/sub cat did not open a dialog")
+	}
+	frames := map[string]func() string{}
+	screens := map[string]func() string{}
+	for _, step := range []struct {
+		name    string
+		columns int
+		lines   int
+		code    key.Code
+	}{
+		{"0. open at the newest message", 75, 5, key.Unknown},
+		{"1. full conversation", 100, 30, key.Home},
+		{"2. short terminal", 75, 5, key.Home},
+		{"3. next page", 75, 5, key.PageDown},
+		{"4. narrow terminal", 38, 5, key.Home},
+		{"5. last message", 38, 5, key.End},
+	} {
+		frame := conversation.dialog.Frame(step.columns, step.lines)
+		if step.code != key.Unknown {
+			conversation.dialog.Apply(key.Key{Code: step.code})
+			frame = conversation.dialog.Frame(step.columns, step.lines)
+		}
+		frames[step.name] = func() string { return frame }
+		screens[step.name] = func() string { return shown(t, frame, step.columns) }
+	}
+	compareWithGolden(t, "subagent-modal", ".ansi", frames)
+	compareWithGolden(t, "subagent-modal", ".screen", screens)
 }
 
 type promptlyAnsweringProvider struct{ unaskedProvider }
@@ -1167,4 +1226,149 @@ func TestGoldenSubagentModelsReloadLive(t *testing.T) {
 		}
 	}
 	compareWithGolden(t, "subagent-model-reload", ".screen", passes)
+}
+
+type partialChildAnswer struct {
+	unaskedProvider
+
+	answer  chan struct{}
+	started chan struct{}
+	finish  chan struct{}
+}
+
+func (self partialChildAnswer) Send(ctx context.Context, yield agent.Yield) (agent.Reply, error) {
+	yield(agent.Output{Kind: agent.ModelReasoningEvent, Text: "Checking progress."})
+	select {
+	case <-ctx.Done():
+		return agent.Reply{}, ctx.Err()
+	case <-self.answer:
+	}
+	yield(agent.Output{Kind: agent.ModelReasoningEvent, Done: true})
+	yield(agent.Output{Kind: agent.ModelMessageEvent, Text: "An unfinished"})
+	close(self.started)
+	select {
+	case <-ctx.Done():
+		return agent.Reply{}, ctx.Err()
+	case <-self.finish:
+	}
+	yield(agent.Output{Kind: agent.ModelMessageEvent, Text: " answer is now complete."})
+	yield(agent.Output{Kind: agent.ModelMessageEvent, Done: true})
+	return agent.Reply{}, nil
+}
+
+func TestGoldenSubCatFollowsAnAnswerWithoutRepeatingIt(t *testing.T) {
+	const columns, lines = 76, 12
+	provider := partialChildAnswer{answer: make(chan struct{}), started: make(chan struct{}), finish: make(chan struct{})}
+	manager := waitingChildManager(t, provider)
+	if _, err := manager.Start(t.Context(), "", []subagent.Task{{Model: "anthropic/claude-opus-5", Prompt: "Report progress"}}); err != nil {
+		t.Fatal(err)
+	}
+	name := (<-manager.Events()).Subagent
+	select {
+	case <-manager.Activity():
+	case event := <-manager.Events():
+		t.Fatalf("child ended before streaming: %+v", event)
+	}
+	rig := newEditingRigOfWidth(t, nil, "", columns)
+	rig.app.children.manager = manager
+	rig.app.children.directory = manager.Directory()
+	if err := rig.app.showSubagent(name); err != nil {
+		t.Fatal(err)
+	}
+	dialog := rig.app.dialog
+	dialog.Refresh(startupDate)
+	capture := func() string {
+		frame := playScreenOfSize(t, dialog.Frame(columns, lines), columns, lines)
+		return strings.Join(frame.onScreen(), "\n")
+	}
+	thought := capture()
+	thoughtFrame := dialog.Frame(columns, lines)
+	if !strings.Contains(thought, "Report progress") || !strings.Contains(thought, "Checking progress.") {
+		t.Fatalf("missing the prompt or live thought:\n%s", thought)
+	}
+	close(provider.answer)
+	select {
+	case <-provider.started:
+	case event := <-manager.Events():
+		t.Fatalf("child ended before its answer: %+v", event)
+	}
+	dialog.Refresh(dialog.NextRefresh())
+	partial := capture()
+	partialFrame := dialog.Frame(columns, lines)
+	if !strings.Contains(partial, "An unfinished") {
+		t.Fatalf("missing the streaming answer:\n%s", partial)
+	}
+	dialog.Refresh(dialog.NextRefresh())
+	if got := capture(); got != partial {
+		t.Fatalf("the same provisional text changed the drawing:\n%s", got)
+	}
+	close(provider.finish)
+	if event := <-manager.Events(); event.Kind != subagentrecord.Finished {
+		t.Fatalf("expected the child's conclusion, got %+v", event)
+	}
+	manager.Close()
+	dialog.Refresh(dialog.NextRefresh())
+	complete := capture()
+	if !strings.Contains(complete, "An unfinished answer is now complete.") || strings.Count(complete, "An unfinished") != 1 {
+		t.Fatalf("the final answer did not replace the partial one:\n%s", complete)
+	}
+	compareWithGolden(t, "subagent-modal-live", ".ansi", map[string]func() string{
+		"0. thinking":  func() string { return thoughtFrame },
+		"1. streaming": func() string { return partialFrame },
+		"2. recorded":  func() string { return dialog.Frame(columns, lines) },
+	})
+	compareWithGolden(t, "subagent-modal-live", ".screen", map[string]func() string{
+		"0. thinking":  func() string { return thought },
+		"1. streaming": func() string { return partial },
+		"2. recorded":  func() string { return complete },
+	})
+}
+
+func TestGoldenSubCatKeepsLongCodeAndPrintsWithoutLinks(t *testing.T) {
+	const name = "tame-adder"
+	const code = "echo 日本語  alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima END"
+	const message = "Read [this document](https://example.test/docs) before continuing.\n\n```bash\n" + code + "\n```"
+	directory := t.TempDir()
+	writer, err := store.CreateNamed(directory, name, store.Meta{WorkspaceDir: sessionGoldenWorkspace})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "Show a command"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Event(agent.Event{Kind: agent.ModelMessageEvent, Text: message}); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var drawn bytes.Buffer
+	conversation := testConversation(t, &drawn)
+	conversation.children.directory = directory
+	if err := conversation.showSubagent(name); err != nil {
+		t.Fatal(err)
+	}
+	frames := map[string]func() string{}
+	for _, columns := range []int{36, 64} {
+		const lines = 16
+		frame := conversation.dialog.Frame(columns, lines)
+		visible := strings.Join(playScreenOfSize(t, frame, columns, lines).onScreen(), "\n")
+		if !strings.Contains(visible, "END") || strings.Contains(visible, "…") {
+			t.Fatalf("lost the end of the code in %d columns:\n%s", columns, visible)
+		}
+		frames[fmt.Sprintf("%d columns", columns)] = func() string { return visible }
+	}
+	compareWithGolden(t, "subagent-code", ".screen", frames)
+	conversation.runMode.isPlain = true
+	conversation.screen = output.New(&drawn)
+	defer style.Init(&drawn)()
+	if err := conversation.showSubagent(name); err != nil {
+		t.Fatal(err)
+	}
+	conversation.screen.End()
+	printed := drawn.String()
+	if strings.Contains(printed, "\x1b") || !strings.Contains(printed, code) || !strings.Contains(printed, "https://example.test/docs") {
+		t.Fatalf("piped child output: %q", printed)
+	}
+	compareWithGolden(t, "subagent-code", ".txt", map[string]func() string{"piped": func() string { return printed }})
 }

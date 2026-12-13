@@ -9,6 +9,7 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/cycle"
 	"crdx.org/oh/internal/app/input"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/segment"
@@ -37,6 +38,7 @@ import (
 	"crdx.org/oh/internal/app/segment/workspaceDir"
 	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagents"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/usage"
 	"crdx.org/oh/internal/app/work"
@@ -266,12 +268,13 @@ func underlying(instance segment.Segment) segment.Segment {
 }
 
 type Config struct {
-	registry segment.Registry
-	layout   segment.Layout
+	registry     segment.Registry
+	layout       segment.Layout
+	infoSegments map[string]segment.Segment
 }
 
 func NewConfiguration(registry segment.Registry, layout segment.Layout) Config {
-	return Config{registry: registry, layout: layout}
+	return Config{registry: registry, layout: layout, infoSegments: make(map[string]segment.Segment)}
 }
 
 func (self *Config) GetRegistry() segment.Registry {
@@ -280,45 +283,31 @@ func (self *Config) GetRegistry() segment.Registry {
 
 func (self *Config) ReplaceLayout(layout segment.Layout) {
 	self.layout = layout
+	clear(self.infoSegments)
 }
 
-func (self *Config) RenderInfo(context segment.Context) (string, error) {
-	type infoRow struct {
-		name  string
-		value string
-	}
-
-	var rows []infoRow
+func (self *Config) Info(context segment.Context) (modal.Section, error) {
+	var fields modal.Section
 	var emptyNames []string
-	nameCells := 0
 	for _, name := range self.registry.Available() {
 		if name == scrollOverflowSegment {
 			continue
 		}
 		instance, err := self.getInfoSegment(name)
 		if err != nil {
-			return "", err
+			return modal.Section{}, err
 		}
 		value := instance.Render(context)
 		if value == "" {
 			emptyNames = append(emptyNames, name)
 			continue
 		}
-		rows = append(rows, infoRow{name: name, value: value})
-		nameCells = max(nameCells, style.Width(name))
+		fields.Add(style.Info(name), value)
 	}
 	if len(emptyNames) > 0 {
-		const emptyName = "(empty)"
-		rows = append(rows, infoRow{name: emptyName, value: style.Subtle(strings.Join(emptyNames, ", "))})
-		nameCells = max(nameCells, style.Width(emptyName))
+		fields.Add(style.Info(tr.EmptySegments), style.Subtle(strings.Join(emptyNames, ", ")))
 	}
-
-	drawnRows := make([]string, 0, len(rows))
-	for _, row := range rows {
-		padding := strings.Repeat(" ", nameCells-style.Width(row.name)+2)
-		drawnRows = append(drawnRows, style.Info(row.name)+padding+row.value)
-	}
-	return strings.Join(drawnRows, "\n"), nil
+	return fields, nil
 }
 
 func (self *Config) Render(position segment.Position, context segment.Context) string {
@@ -351,10 +340,14 @@ func (self *Config) getInfoSegment(name string) (segment.Segment, error) {
 		}
 	}
 
+	if instance, exists := self.infoSegments[name]; exists {
+		return instance, nil
+	}
 	instance, err := self.registry[name](infoOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
+	self.infoSegments[name] = instance
 	return instance, nil
 }
 

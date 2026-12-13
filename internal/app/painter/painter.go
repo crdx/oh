@@ -596,7 +596,7 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 		self.mark(event)
 
 	case agent.StartupEvent:
-		self.screen.Line(self.render(event))
+		self.drawStartup(event)
 
 	case agent.SilentTurnEvent:
 		self.screen.Line(style.StoppedTurn(agent.SilentTurnNotice))
@@ -1057,12 +1057,12 @@ func (self *Picasso) holdPicture(index int, event agent.Event) {
 	self.heldPictures = append(self.heldPictures, heldPicture{index: index, picture: picture})
 }
 
-func (self *Picasso) render(event agent.Event) string {
-	if event.Kind == agent.StartupEvent {
-		return startup.RenderEvent(event, self.screen.Columns(), self.screen.IsTextSizingSupported())
+func (self *Picasso) drawStartup(event agent.Event) {
+	banner := startup.RenderEvent(event, self.screen.Columns(), self.screen.IsTextSizingSupported())
+	if startup.IsBannerSized(banner) {
+		self.screen.TopPad()
 	}
-
-	return NoticeStyle(event.Status)(strutil.CapitaliseSentence(strutil.PrintableLines(event.Text)))
+	self.screen.Line(banner)
 }
 
 func RenderFailure(event agent.Event) string {

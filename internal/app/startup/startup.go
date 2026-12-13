@@ -79,8 +79,8 @@ func RenderEvent(event agent.Event, columns int, isTextSizingSupported bool) str
 	return RenderBanner(event.Took, false, info, columns, isTextSizingSupported)
 }
 
-func IsBannerSized(event agent.Event, columns int, isTextSizingSupported bool) bool {
-	return strings.Contains(RenderEvent(event, columns, isTextSizingSupported), textSizingPrefix)
+func IsBannerSized(banner string) bool {
+	return strings.Contains(banner, textSizingPrefix)
 }
 
 func RenderBanner(elapsedTime time.Duration, wasResumed bool, info Info, columns int, isTextSizingSupported bool) string {

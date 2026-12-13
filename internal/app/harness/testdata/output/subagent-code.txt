@@ -1,0 +1,7 @@
+=== piped ===
+
+ Show a command
+
+Read this document (https://example.test/docs) before continuing.
+
+echo 日本語  alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima END

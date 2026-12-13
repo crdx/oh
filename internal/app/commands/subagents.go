@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
-	"crdx.org/oh/internal/app/table"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/strutil"
@@ -25,6 +25,7 @@ type SubagentProgress struct {
 	Name       string
 	Alias      string
 	State      string
+	Failure    string
 	IsLive     bool
 	Model      string
 	IsTimed    bool
@@ -56,24 +57,20 @@ func subagentsCommand(subagents Subagents) slash.Command {
 		Name:        "subs",
 		Description: tr.SubagentsDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
-			if arguments.Text != "" && arguments.Text != subagentsAllArgument {
+			if len(arguments.Fields) != 0 {
 				return slash.Usage()
 			}
-			progress := subagents.Progress()
-			if len(progress) == 0 {
-				context.Notice(tr.NoSubagents)
-				return nil
-			}
-			shownFinished := shownFinishedSubagents
-			if arguments.Text == subagentsAllArgument {
-				shownFinished = len(progress)
-			}
-			context.PlainNoticeListing(formatSubagents(progress, shownFinished))
-			return nil
+			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
+				var activities activityList
+				for _, child := range subagents.Progress() {
+					activities.add(child.IsLive, subagentrecord.Title(child.Name, child.Alias), child.Status(),
+						style.Dim(strutil.Flatten(child.Model)), subagentDetail(child),
+					)
+				}
+				return activities.dialog(tr.SubagentsDialogTitle, tr.NoSubagents), nil
+			})
 		},
-	}.
-		WithArguments(subagentsAllArgument).
-		WithArgumentUsage("[all]")
+	}
 }
 
 const catSubagentAction = "cat"
@@ -114,84 +111,29 @@ func subagentCommand(subagents Subagents) slash.Command {
 		WithCompletionUsage("<action>")
 }
 
-const (
-	shownFinishedSubagents = 10
-	subagentsAllArgument   = "all"
-)
-
-var finishedStates = []string{"done", "failed", "stopped", "ended"}
-
-func formatSubagents(progress []SubagentProgress, shownFinished int) string {
-	runningChildren := slices.DeleteFunc(slices.Clone(progress), func(child SubagentProgress) bool { return !child.IsLive })
-	finishedChildren := slices.DeleteFunc(slices.Clone(progress), func(child SubagentProgress) bool { return child.IsLive })
-	earlierChildren := finishedChildren[:max(0, len(finishedChildren)-shownFinished)]
-	finishedChildren = finishedChildren[len(earlierChildren):]
-	var lines []string
-	if len(runningChildren) > 0 {
-		lines = append(lines, style.Info(tr.RunningSubagentsHeading))
-		lines = append(lines, subagentRows(runningChildren)...)
+func (self SubagentProgress) Status() string {
+	duration := activityLabel(activityTime(self.Duration, self.IsTimed), self.State)
+	switch self.State {
+	case string(subagentrecord.Failed):
+		return style.Failure(duration)
+	case string(subagentrecord.Stopped), string(subagentrecord.Stopping), string(subagentrecord.Ended):
+		return style.Warning(duration)
 	}
-	if len(finishedChildren) > 0 {
-		lines = append(lines, style.Info(tr.FinishedSubagentsHeading))
-		lines = append(lines, subagentRows(finishedChildren)...)
+	if self.IsLive {
+		return style.Normal(duration)
 	}
-	if summary := earlierSummary(earlierChildren); summary != "" {
-		lines = append(lines, "  "+style.Dim(summary))
-	}
-	return strings.Join(lines, "\n")
+	return style.Dim(duration)
 }
 
-func earlierSummary(earlierChildren []SubagentProgress) string {
-	if len(earlierChildren) == 0 {
-		return ""
-	}
-	counts := map[string]int{}
-	for _, child := range earlierChildren {
-		counts[child.State]++
-	}
+func subagentDetail(child SubagentProgress) string {
 	var parts []string
-	for _, state := range finishedStates {
-		if counts[state] > 0 {
-			parts = append(parts, fmt.Sprintf("%d %s", counts[state], state))
-		}
+	if child.Intent != "" {
+		parts = append(parts, style.Reasoning(strutil.Flatten(child.Intent)))
 	}
-	return fmt.Sprintf(tr.EarlierSubagents, len(earlierChildren), strings.Join(parts, ", "), "/subs "+subagentsAllArgument)
-}
-
-func subagentRows(children []SubagentProgress) []string {
-	rows := make([][]string, len(children))
-	for index, child := range children {
-		rows[index] = []string{
-			style.Subject(strutil.Flatten(subagentrecord.Title(child.Name, child.Alias))),
-			style.Normal(subagentOutcome(child)),
-			style.Dim(strutil.Flatten(child.Model)),
-			style.Reasoning(strutil.Flatten(child.Intent)),
-			style.Dim(subagentActivity(child)),
-		}
+	if activity := subagentActivity(child); activity != "" {
+		parts = append(parts, style.Dim(activity))
 	}
-	subagentTable := table.New(
-		table.Column{},
-		table.Column{},
-		table.Column{},
-		table.Column{},
-		table.Column{},
-	).Fit(rows)
-	lines := make([]string, len(rows))
-	for index, row := range rows {
-		lines[index] = strings.TrimRight("  "+subagentTable.Row(row, 0), " ")
-	}
-	return lines
-}
-
-func subagentOutcome(child SubagentProgress) string {
-	if !child.IsTimed {
-		return child.State
-	}
-	duration := util.CompactDuration(child.Duration.Round(time.Second))
-	if child.IsLive {
-		return fmt.Sprintf(tr.StateForDuration, child.State, duration)
-	}
-	return fmt.Sprintf(tr.StateAfterDuration, child.State, duration)
+	return strings.Join(parts, "  ")
 }
 
 func subagentActivity(child SubagentProgress) string {

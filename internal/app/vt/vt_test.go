@@ -103,3 +103,13 @@ func TestRegionMarksDrawNothing(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
+
+func TestSaveAndRestoreCursorKeepPositionAndStyle(t *testing.T) {
+	drawn := play(t, "one\r\ntwo\r\n\x1b[1mred\x1b7\x1b[22m\r\x1b[Anew\x1b8!", 3)
+	if got := drawn.Text(); !slices.Equal(got, []string{"one", "new", "red!"}) {
+		t.Fatalf("unexpected cursor position: %q", got)
+	}
+	if drawn.Rows()[2][0].Styles == "" || drawn.Rows()[2][0].Styles != drawn.Rows()[2][3].Styles {
+		t.Error("restoring the cursor lost the active style")
+	}
+}

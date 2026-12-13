@@ -44,7 +44,9 @@ type Screen struct {
 	nestedUpdates     int
 	synchronisedBytes strings.Builder
 
-	input footer
+	input   footer
+	modal   overlay
+	surface surface
 
 	owedText              strings.Builder
 	owedNewlines          int

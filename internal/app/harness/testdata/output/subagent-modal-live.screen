@@ -1,0 +1,38 @@
+=== 0. thinking ===
+
+       ╭── Subagent: tame-adder ────────────────────────────────────╮
+       │                                                            │
+       │  Report progress                                           │
+       │                                                            │
+       │                                                            │
+       │ Checking progress.                                         │
+       │                                                            │
+       │                                                            │
+       │                                                            │
+       ╰────────────────────────────────────────────────────── 0s ──╯
+
+=== 1. streaming ===
+
+       ╭── Subagent: tame-adder ────────────────────────────────────╮
+       │                                                            │
+       │  Report progress                                           │
+       │                                                            │
+       │                                                            │
+       │ Checking progress.                                         │
+       │                                                            │
+       │ An unfinished                                              │
+       │                                                            │
+       ╰────────────────────────────────────────────────────── 0s ──╯
+
+=== 2. recorded ===
+
+       ╭── Subagent: tame-adder ────────────────────────────────────╮
+       │                                                            │
+       │  Report progress                                           │
+       │                                                            │
+       │                                                            │
+       │ Checking progress.                                         │
+       │                                                            │
+       │ An unfinished answer is now complete.                      │
+       │                                                            │
+       ╰────────────────────────────────────────────────────── 0s ──╯

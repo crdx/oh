@@ -684,7 +684,8 @@ func (self *Screen) paint() {
 	}
 
 	if sealedText == "" && slices.Equal(self.canvas.rows, layout.rows) &&
-		self.canvas.cursorRow == layout.cursorRow && self.canvas.cursorColumn == layout.cursorColumn {
+		self.canvas.cursorRow == layout.cursorRow && self.canvas.cursorColumn == layout.cursorColumn &&
+		self.modal == self.surface.modal {
 		return
 	}
 
@@ -713,6 +714,7 @@ func (self *Screen) paint() {
 		first = getFirstDifference(self.canvas.rows, rows)
 	}
 
+	shouldPaintOverlay := self.prepareOverlay(&out, first, len(rows))
 	end := max(len(rows), len(self.canvas.rows))
 	lastRowOnScreen := max(0, len(self.canvas.rows)-1)
 	wasWritten := false
@@ -771,6 +773,10 @@ func (self *Screen) paint() {
 		self.canvas = canvas{rows: layout.rows, cursorRow: layout.cursorRow, cursorColumn: layout.cursorColumn}
 	}
 
+	self.rememberRows(committedRows, len(layout.rows))
+	if shouldPaintOverlay {
+		self.drawOverlay(&out)
+	}
 	out.WriteString(self.closeFrame())
 	self.raw(out.String())
 }
@@ -861,6 +867,7 @@ func (self *Screen) append(rows []width.ScreenRow, hasTrailingNewline bool) {
 		out.WriteString("\r\n")
 	}
 
+	self.rememberAppend(rows, hasTrailingNewline)
 	self.raw(out.String())
 	self.canvas = canvas{isMidRow: !hasTrailingNewline}
 }

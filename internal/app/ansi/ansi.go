@@ -16,6 +16,9 @@ const (
 
 const (
 	Home            = "\x1b[H"
+	SaveCursor      = "\x1b7"
+	RestoreCursor   = "\x1b8"
+	NextRow         = "\r\x1b[B"
 	EraseLine       = "\x1b[K"
 	EraseRow        = "\r\x1b[2K"
 	EraseBelow      = "\x1b[J"

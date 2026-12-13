@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -217,12 +218,22 @@ func noticeState(state tasks.State) string {
 }
 
 func noticeFailure(failure string) string {
-	for _, prefix := range []string{"the command exited with status ", "exit status "} {
-		if status, isExit := strings.CutPrefix(failure, prefix); isExit {
-			return "exited " + status
-		}
+	if status, isExit := ExitStatus(failure); isExit {
+		return "exited " + status
 	}
 	return failure
+}
+
+func ExitStatus(failure string) (string, bool) {
+	for _, prefix := range []string{"the command exited with status ", "exit status "} {
+		if status, isExit := strings.CutPrefix(failure, prefix); isExit {
+			code, err := strconv.ParseUint(status, 10, 8)
+			if err == nil {
+				return strconv.FormatUint(code, 10), true
+			}
+		}
+	}
+	return "", false
 }
 
 func centralLines(output string, edgeLines int) string {
