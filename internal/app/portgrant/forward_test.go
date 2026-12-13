@@ -8,9 +8,30 @@ import (
 	"testing"
 
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/tasks"
 )
 
 const testHost = "127.0.0.1"
+
+type recordingOwners struct {
+	states    map[string]tasks.State
+	forgotten []Route
+}
+
+func (self *recordingOwners) Status(id string) (tasks.Snapshot, error) {
+	state, exists := self.states[id]
+	if !exists {
+		return tasks.Snapshot{}, errors.New("there is no such task")
+	}
+
+	return tasks.Snapshot{ID: id, State: state}, nil
+}
+
+func (self *recordingOwners) ForgetPort(id string, port uint16) bool {
+	self.forgotten = append(self.forgotten, Route{Port: port, TaskName: id})
+
+	return true
+}
 
 func recordingForwarder(forwarded *[]uint16) Forwarder {
 	return Forwarder{
@@ -369,6 +390,7 @@ func TestTheModelForwardingAPortAlreadyForwardedForTheSameTaskChangesNothing(t *
 func TestTheModelForwardingAPortAlreadyForwardedForAnotherTaskIsRefused(t *testing.T) {
 	var forwarded []uint16
 	ports := NewForwards(recordingForwarder(&forwarded), testHost)
+	ports.SetOwners(&recordingOwners{states: map[string]tasks.State{"docs": tasks.Running}})
 	access := ports.ForModel()
 
 	if _, err := access.Forward(8080, "docs"); err != nil {
@@ -407,6 +429,46 @@ func TestTheModelStartingATaskOnAPortForwardedForNoTaskTakesTheForwardOver(t *te
 	}
 	if notice, _ := ForwardNotice(event); notice != "Port 8080 now belongs to task docs." {
 		t.Errorf("got notice %q, want the port handed to the task", notice)
+	}
+}
+
+func TestAForwardIsHeldForATaskThatHasNotStarted(t *testing.T) {
+	var forwarded []uint16
+	ports := NewForwards(recordingForwarder(&forwarded), testHost)
+	ports.SetOwners(&recordingOwners{})
+	access := ports.ForModel()
+
+	if _, err := access.Forward(8080, "docs"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := access.Forward(8080, "api"); err == nil {
+		t.Fatal("a port forwarded for a task yet to start was taken by another")
+	}
+}
+
+func TestATaskTakesOverAForwardWhoseTaskHasEnded(t *testing.T) {
+	var forwarded []uint16
+	ports := NewForwards(recordingForwarder(&forwarded), testHost)
+	owners := &recordingOwners{states: map[string]tasks.State{"docs": tasks.Stopped}}
+	ports.SetOwners(owners)
+	access := ports.ForModel()
+
+	if _, err := access.Forward(8080, "docs"); err != nil {
+		t.Fatal(err)
+	}
+	<-ports.Changes()
+
+	if _, err := access.Forward(8080, "docs-1"); err != nil {
+		t.Fatalf("got %v, want the ended task's forward taken over", err)
+	}
+	if !slices.Equal(forwarded, []uint16{8080}) {
+		t.Errorf("got opened ports %v, want 8080 opened once", forwarded)
+	}
+	if !slices.Equal(owners.forgotten, []Route{{Port: 8080, TaskName: "docs"}}) {
+		t.Errorf("got forgotten routes %+v, want the ended task to forget its port", owners.forgotten)
+	}
+	if notice, _ := ForwardNotice(<-ports.Changes()); notice != "Port 8080 now belongs to task docs-1." {
+		t.Errorf("got notice %q, want the port handed to the new task", notice)
 	}
 }
 
@@ -601,8 +663,8 @@ func TestATaskCanAdoptAnUnownedForward(t *testing.T) {
 func TestRevokingAPortNamesTheTaskThatOwnedIt(t *testing.T) {
 	var opened []uint16
 	ports := NewForwards(recordingForwarder(&opened), testHost)
-	var revoked []Route
-	ports.OnRevoke(func(route Route) { revoked = append(revoked, route) })
+	owners := &recordingOwners{}
+	ports.SetOwners(owners)
 	if _, err := ports.ForModel().Forward(8000, "docs"); err != nil {
 		t.Fatal(err)
 	}
@@ -612,7 +674,7 @@ func TestRevokingAPortNamesTheTaskThatOwnedIt(t *testing.T) {
 	if _, err := ports.Revoke(8000); err == nil {
 		t.Error("a port was revoked twice")
 	}
-	if !slices.Equal(revoked, []Route{{Port: 8000, TaskName: "docs"}}) {
-		t.Errorf("revocation reported %+v", revoked)
+	if !slices.Equal(owners.forgotten, []Route{{Port: 8000, TaskName: "docs"}}) {
+		t.Errorf("revocation reported %+v", owners.forgotten)
 	}
 }

@@ -1450,11 +1450,7 @@ func run(
 		defer taskManager.Close()
 		configureTaskManager(taskManager, experimentalToggles)
 		toolsBeforeShell = append(toolsBeforeShell, task.New(taskManager))
-		forwards.OnRevoke(func(route portgrant.Route) {
-			if route.TaskName != "" {
-				taskManager.ForgetPort(route.TaskName, route.Port)
-			}
-		})
+		forwards.SetOwners(taskManager)
 	}
 
 	var toolsAfterShell []tool.Tool

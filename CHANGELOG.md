@@ -16,6 +16,7 @@
 - Add activity spinner back to info dialog
 - Describe each target in the help dialog
 - Fix status bar segment-shrinking logic at edges
+- Allow new tasks to take forwarded ports from finished tasks
 
 ## [0.40.1] — 2026-12-12
 

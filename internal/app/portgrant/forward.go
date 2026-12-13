@@ -14,6 +14,7 @@ import (
 
 	"crdx.org/oh/internal/app/access"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/toolbox/forward"
 )
 
@@ -47,12 +48,17 @@ type Route struct {
 	TaskName string
 }
 
+type TaskOwners interface {
+	Status(id string) (tasks.Snapshot, error)
+	ForgetPort(id string, port uint16) bool
+}
+
 type Forwards struct {
 	forwarder Forwarder
 	host      string
 	state     *access.State[[]Route]
 	changes   chan agent.Event
-	onRevoke  func(Route)
+	owners    TaskOwners
 	mutex     sync.Mutex
 }
 
@@ -119,20 +125,34 @@ func (self *Forwards) ForwardRoute(route Route) (agent.Event, error) {
 	return self.forward(route)
 }
 
-func (self *Forwards) OnRevoke(handler func(Route)) {
+func (self *Forwards) SetOwners(owners TaskOwners) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	self.onRevoke = handler
+	self.owners = owners
 }
 
 func (self *Forwards) Revoke(port uint16) (agent.Event, error) {
-	event, route, handler, err := self.revoke(port)
-	if route.Port != 0 && handler != nil {
-		handler(route)
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+
+	current := self.state.GetCurrent()
+	index := slices.IndexFunc(current, func(route Route) bool { return route.Port == port })
+	if index < 0 {
+		return agent.Event{}, fmt.Errorf("port %d is not forwarded", port)
+	}
+	if !self.forwarder.isConfigured() {
+		return agent.Event{}, errors.New("the forwarded port was lost before it could be closed")
+	}
+	if err := self.forwarder.Revoke(port); err != nil {
+		return agent.Event{}, err
 	}
 
-	return event, err
+	self.release(current[index])
+	current = slices.Delete(current, index, index+1)
+	self.state.Replace(current)
+
+	return ForwardChangeEvent(self.host, port, current)
 }
 
 func URL(host string, port uint16) string {
@@ -330,9 +350,10 @@ func (self *Forwards) forward(route Route) (agent.Event, error) {
 
 	current := self.state.GetCurrent()
 	if index := slices.IndexFunc(current, func(currentRoute Route) bool { return currentRoute.Port == route.Port }); index >= 0 {
-		if route.TaskName == "" || current[index].TaskName != "" {
+		if route.TaskName == "" || self.isHeld(current[index]) {
 			return agent.Event{}, fmt.Errorf("port %d is already forwarded", route.Port)
 		}
+		self.release(current[index])
 		current[index] = route
 		self.state.Replace(current)
 
@@ -348,29 +369,22 @@ func (self *Forwards) forward(route Route) (agent.Event, error) {
 	return ForwardChangeEvent(self.host, route.Port, current)
 }
 
-func (self *Forwards) revoke(port uint16) (agent.Event, Route, func(Route), error) {
-	self.mutex.Lock()
-	defer self.mutex.Unlock()
-
-	current := self.state.GetCurrent()
-	index := slices.IndexFunc(current, func(route Route) bool { return route.Port == port })
-	if index < 0 {
-		return agent.Event{}, Route{}, nil, fmt.Errorf("port %d is not forwarded", port)
+func (self *Forwards) isHeld(route Route) bool {
+	if route.TaskName == "" {
+		return false
 	}
-	if !self.forwarder.isConfigured() {
-		return agent.Event{}, Route{}, nil, errors.New("the forwarded port was lost before it could be closed")
+	if self.owners == nil {
+		return true
 	}
-	if err := self.forwarder.Revoke(port); err != nil {
-		return agent.Event{}, Route{}, nil, err
+	snapshot, err := self.owners.Status(route.TaskName)
+
+	return err != nil || snapshot.State.IsLive()
+}
+
+func (self *Forwards) release(route Route) {
+	if route.TaskName != "" && self.owners != nil {
+		self.owners.ForgetPort(route.TaskName, route.Port)
 	}
-
-	route := current[index]
-	current = slices.DeleteFunc(current, func(route Route) bool { return route.Port == port })
-	self.state.Replace(current)
-
-	event, err := ForwardChangeEvent(self.host, port, current)
-
-	return event, route, self.onRevoke, err
 }
 
 func (self ForwardsModelAccess) Forward(port uint16, taskName string) (string, error) {
