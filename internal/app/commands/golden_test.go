@@ -355,20 +355,33 @@ func fixtureEnvironment(t *testing.T) commandEnvironment {
 		tasks:      managedTasks,
 		getModelChoices: func() []model.Choice {
 			return []model.Choice{
-				{Provider: model.AnthropicProvider, ID: "claude-sonnet-5", EffortLevels: []string{"medium", "high"}},
+				{Provider: model.AnthropicProvider, ID: "claude-sonnet-5", Name: "Claude Sonnet 5", ContextWindowTokens: 200_000, EffortLevels: []string{"medium", "high"}},
 				{Provider: model.AnthropicProvider, ID: "claude-opus-5", EffortLevels: []string{"high", "max"}},
-				{Provider: model.CodexProvider, ID: "gpt-5.6-sol", EffortLevels: []string{"high"}},
+				{Provider: model.CodexProvider, ID: "gpt-5.6-sol", ContextWindowTokens: 128_000, EffortLevels: []string{"high"}},
 				{Provider: model.OpencodeGoProvider, ID: "minimax-m3"},
 			}
 		},
-		getSessionNames: func() []string {
-			return []string{"able-dolphin", "agile-turtle", "tame-impala", "wise-otter"}
+		getSessionChoices: func() []slash.ArgumentChoice {
+			return []slash.ArgumentChoice{
+				{Text: "able-dolphin", Detail: "Fix the parser"},
+				{Text: "agile-turtle", Detail: "Check the docs"},
+				{Text: "tame-impala"},
+				{Text: "wise-otter", Detail: "Update the tests"},
+			}
 		},
-		getToolNames:  func() []string { return []string{"read", "grep", "bash"} },
+		toolChoices: []slash.ArgumentChoice{
+			{Text: "read", Detail: "read a text or image file"},
+			{Text: "grep", Detail: "search file contents"},
+			{Text: "bash", Detail: "run a shell command"},
+		},
 		replyInEditor: func(string) error { return nil },
 		subagents: Subagents{
 			List: func() []SubagentListing {
-				return []SubagentListing{{Name: "frugal-otter"}, {Name: "frugal-heron"}, {Name: "frugal-adder", IsMissing: true}}
+				return []SubagentListing{
+					{Name: "frugal-otter", Intent: "Finding the parser"},
+					{Name: "frugal-heron", Intent: "Reviewing the changes"},
+					{Name: "frugal-adder", IsMissing: true},
+				}
 			},
 			Progress: func() []SubagentProgress { return nil },
 			Show:     func(string) error { return nil },

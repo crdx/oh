@@ -20,8 +20,10 @@ func (self *App) listSubagents() []commands.SubagentListing {
 		if event.Kind != subagentrecord.Started {
 			continue
 		}
+		origin, _ := subagentrecord.DecodeOrigin(event)
 		listing = append(listing, commands.SubagentListing{
 			Name:      event.Subagent,
+			Intent:    origin.Intent,
 			IsMissing: !session.Exists(self.children.directory, event.Subagent),
 		})
 	}

@@ -1597,18 +1597,18 @@ func run(
 		getModelChoices:   func() []model.Choice { return model.Choices(modelCachePath) },
 		defaults:          sessionDefaults(selection),
 	}
-	var sessionNames []string
-	var sessionNamesListedAt time.Time
-	getSessionNames := func() []string {
-		if sessionNames == nil || time.Since(sessionNamesListedAt) > sessionNameStaleAfter {
-			names, err := sessions.NamesInWorkspace(sessionsDir, workspace)
+	var sessionChoices []slash.ArgumentChoice
+	var sessionsListedAt time.Time
+	getSessionChoices := func() []slash.ArgumentChoice {
+		if sessionChoices == nil || time.Since(sessionsListedAt) > sessionNameStaleAfter {
+			choices, err := workspaceSessionChoices(sessionsDir, workspace)
 			if err != nil {
-				return sessionNames
+				return sessionChoices
 			}
-			sessionNames = names
-			sessionNamesListedAt = time.Now()
+			sessionChoices = choices
+			sessionsListedAt = time.Now()
 		}
-		return sessionNames
+		return sessionChoices
 	}
 	systemCommands, err := commands.New(commands.Options{
 		Questions:         questionBroker,
@@ -1692,8 +1692,8 @@ func run(
 			GetLastMessage: func() (string, bool) { return app.getLastMessage() },
 		},
 		GetModelChoices:   func() []model.Choice { return model.SignedInChoices(modelCachePath, isProviderAvailable) },
-		GetSessionNames:   getSessionNames,
-		GetToolNames:      func() []string { return toolset.Names(toolboxTools) },
+		GetSessionChoices: getSessionChoices,
+		ToolChoices:       toolChoices(toolboxTools),
 		GetCustomCapFlags: starter.getCustomCapFlags,
 		IsYoloInherited:   isYoloInherited,
 		StartSession: func(start commands.SessionStart) error {
@@ -2016,6 +2016,27 @@ func newForwarder(
 		Forward: func(port uint16) error { return keeperProcess.OpenForward(ctx, host, port) },
 		Revoke:  keeperProcess.CloseForward,
 	}
+}
+
+func workspaceSessionChoices(directory string, workspace *work.Space) ([]slash.ArgumentChoice, error) {
+	listings, err := sessions.ListingsInWorkspace(directory, workspace)
+	if err != nil {
+		return nil, err
+	}
+	choices := make([]slash.ArgumentChoice, len(listings))
+	for i, listing := range listings {
+		choices[i] = slash.ArgumentChoice{Text: listing.Name, Detail: strutil.Flatten(strutil.FirstLine(listing.Title))}
+	}
+	return choices, nil
+}
+
+func toolChoices(tools []tool.Tool) []slash.ArgumentChoice {
+	choices := make([]slash.ArgumentChoice, len(tools))
+	for i, subject := range tools {
+		description, _, _ := strings.Cut(strutil.FirstLine(subject.Description()), ". ")
+		choices[i] = slash.ArgumentChoice{Text: subject.Name(), Detail: strutil.Flatten(description)}
+	}
+	return choices
 }
 
 func managedTasks(ctx context.Context, manager *tasks.Manager, describeCall func(tasks.Snapshot) string) commands.Tasks {

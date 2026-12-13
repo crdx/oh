@@ -114,13 +114,21 @@ func Path(directory string, storedSession *picker.Session) string {
 	return session.Dir(directory, storedSession.Name)
 }
 
-func NamesInWorkspace(directory string, workspace *work.Space) ([]string, error) {
+func ListingsInWorkspace(directory string, workspace *work.Space) ([]*picker.Session, error) {
 	storedNames, err := session.StoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
 
-	return namesInWorkspace(directory, workspace, metadataKeys(storedNames, false)), nil
+	return listingsInWorkspace(directory, workspace, metadataKeys(storedNames, false)), nil
+}
+
+func NamesInWorkspace(directory string, workspace *work.Space) ([]string, error) {
+	listings, err := ListingsInWorkspace(directory, workspace)
+	if err != nil {
+		return nil, err
+	}
+	return listingNames(listings), nil
 }
 
 func AllNamesInWorkspace(directory string, workspace *work.Space) ([]string, error) {
@@ -130,10 +138,10 @@ func AllNamesInWorkspace(directory string, workspace *work.Space) ([]string, err
 	}
 
 	keys := append(metadataKeys(storedNames, false), metadataKeys(archivedNames, true)...)
-	return namesInWorkspace(directory, workspace, keys), nil
+	return listingNames(listingsInWorkspace(directory, workspace, keys)), nil
 }
 
-func namesInWorkspace(directory string, workspace *work.Space, keys []metadataKey) []string {
+func listingsInWorkspace(directory string, workspace *work.Space, keys []metadataKey) []*picker.Session {
 	readResults := readMetadata(directory, keys)
 	listedSessions := make([]*picker.Session, 0, len(keys))
 	for _, key := range keys {
@@ -152,7 +160,10 @@ func namesInWorkspace(directory string, workspace *work.Space, keys []metadataKe
 
 	newestFirst(listedSessions)
 
-	chosenSessions := InWorkspace(listedSessions, workspace)
+	return InWorkspace(listedSessions, workspace)
+}
+
+func listingNames(chosenSessions []*picker.Session) []string {
 	chosenNames := make([]string, 0, len(chosenSessions))
 	for _, chosenSession := range chosenSessions {
 		chosenNames = append(chosenNames, chosenSession.Name)

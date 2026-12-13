@@ -1,12 +1,15 @@
 package commands
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 
 	"crdx.org/oh/internal/app/cli"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/slash"
+	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/strutil"
 )
 
@@ -198,32 +201,50 @@ func sessionValueChoices(
 	start SessionStart,
 	partial string,
 ) []slash.ArgumentChoice {
-	var values []string
 	switch option.kind {
 	case modelOption:
-		values = model.SelectionsMatching(partial, environment.getModelChoices())
+		var choices []slash.ArgumentChoice
+		model.VisitMatchingSelections(partial, environment.getModelChoices(), func(selection string, choice model.Choice) {
+			detail := strutil.Flatten(choice.Name)
+			if choice.ContextWindowTokens > 0 {
+				window := fmt.Sprintf(tr.ModelContextSize, util.FormatWholeThousands(choice.ContextWindowTokens))
+				if detail != "" {
+					detail += ", "
+				}
+				detail += window
+			}
+			choices = append(choices, slash.ArgumentChoice{Text: selection, Detail: detail})
+		})
+		return choices
 	case capsOption:
-		values = cli.CapsCompletions(partial, environment.getCustomCapFlags(), start.IsYolo || environment.isYoloInherited)
+		values := cli.CapsCompletions(partial, environment.getCustomCapFlags(), start.IsYolo || environment.isYoloInherited)
+		choices := make([]slash.ArgumentChoice, len(values))
+		for i, flags := range values {
+			var names []string
+			for _, flag := range flags {
+				name := tr.CapabilityNames[flag]
+				if name == "" {
+					name = fmt.Sprintf(tr.CustomCapability, flag)
+				}
+				names = append(names, name)
+			}
+			choices[i] = slash.ArgumentChoice{Text: flags, Detail: strings.Join(names, ", ")}
+		}
+		return choices
+	case sourceOption:
+		if environment.getSessionChoices != nil {
+			return slash.MatchingChoices(partial, environment.getSessionChoices())
+		}
+	case toolOption:
+		return slash.MatchingChoices(partial, unlistedTools(environment, start))
 	case yoloOption:
 		return nil
-	case sourceOption:
-		if environment.getSessionNames == nil {
-			return nil
-		}
-		values = slash.MatchingPrefixes(partial, environment.getSessionNames())
-	case toolOption:
-		values = slash.MatchingPrefixes(partial, unlistedTools(environment, start))
 	}
-
-	choices := make([]slash.ArgumentChoice, len(values))
-	for i, value := range values {
-		choices[i] = slash.ArgumentChoice{Text: value}
-	}
-	return choices
+	return nil
 }
 
-func unlistedTools(environment commandEnvironment, start SessionStart) []string {
-	return slices.DeleteFunc(slices.Clone(environment.getToolNames()), func(name string) bool {
-		return slices.Contains(start.Tools, name)
+func unlistedTools(environment commandEnvironment, start SessionStart) []slash.ArgumentChoice {
+	return slices.DeleteFunc(slices.Clone(environment.toolChoices), func(choice slash.ArgumentChoice) bool {
+		return slices.Contains(start.Tools, choice.Text)
 	})
 }

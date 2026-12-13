@@ -355,15 +355,21 @@ func EffortsMatching(query string, efforts []string) []string {
 }
 
 func SelectionsMatching(word string, choices []Choice) []string {
+	var selections []string
+	VisitMatchingSelections(word, choices, func(selection string, _ Choice) {
+		selections = append(selections, selection)
+	})
+	return selections
+}
+
+func VisitMatchingSelections(word string, choices []Choice, visit func(string, Choice)) {
 	selectionQuery, modeQuery, hasMode := strings.Cut(word, "+")
 	modelQuery, effortQuery, isQualified := strings.Cut(selectionQuery, "@")
-
-	var selections []string
 
 	for _, choice := range choicesForSelection(modelQuery, choices) {
 		if choice.IsEffortless() {
 			if !isQualified && !hasMode {
-				selections = append(selections, choice.Provider+"/"+choice.ID)
+				visit(choice.Provider+"/"+choice.ID, choice)
 			}
 			continue
 		}
@@ -377,15 +383,13 @@ func SelectionsMatching(word string, choices []Choice) []string {
 			selection := choice.Provider + "/" + choice.ID + "@" + effort
 			if hasMode {
 				if SupportsFastMode(choice.Provider) && isFastModePrefix(modeQuery) {
-					selections = append(selections, selection+"+fast")
+					visit(selection+"+fast", choice)
 				}
 				continue
 			}
-			selections = append(selections, selection)
+			visit(selection, choice)
 		}
 	}
-
-	return selections
 }
 
 func choicesForSelection(query string, choices []Choice) []Choice {

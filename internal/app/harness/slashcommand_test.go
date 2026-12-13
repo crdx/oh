@@ -549,6 +549,21 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			commands: slashGoldenRegistry,
 			steps:    typing("//"),
 		},
+		"87 copy distinguishes files from their contents":      sessionCommanding(false, typing("/copy sy")),
+		"88 choosing a described target inserts only its name": sessionCommanding(false, chooseDescribedTarget),
+		"89 edit shows the shared target descriptions":         sessionCommanding(false, typing("/edit session-")),
+		"90 open keeps the label when the description cannot fit": {
+			columns: 19, lines: 24, commands: sessionCommandsGoldenRegistry(false), steps: typing("/open session-"),
+		},
+	}
+}
+
+func chooseDescribedTarget(rig *pathRefRig) {
+	rig.show()
+	rig.typeText("/copy sy")
+	rig.press(pathRefDown, tabKey)
+	if got := rig.input.Text(); got != "/copy system-prompt " || rig.app.completer.IsOpen() {
+		rig.t.Errorf("tab left %q in the input, dropdown open: %t", got, rig.app.completer.IsOpen())
 	}
 }
 
@@ -635,9 +650,15 @@ func sessionCommandsGoldenRegistry(isYoloInherited bool) func(t *testing.T) slas
 				Name:        "tame-impala",
 				IsPersisted: func() bool { return true },
 			},
-			GetModelChoices:   func() []model.Choice { return slashGoldenModels },
-			GetSessionNames:   func() []string { return []string{"able-dolphin", "agile-turtle", "wise-otter"} },
-			GetToolNames:      func() []string { return toolNames },
+			GetModelChoices: func() []model.Choice { return slashGoldenModels },
+			GetSessionChoices: func() []slash.ArgumentChoice {
+				return []slash.ArgumentChoice{
+					{Text: "able-dolphin", Detail: "Fix the parser"},
+					{Text: "agile-turtle", Detail: "Check the docs"},
+					{Text: "wise-otter"},
+				}
+			},
+			ToolChoices:       toolChoices(tools),
 			GetCustomCapFlags: starter.getCustomCapFlags,
 			IsYoloInherited:   isYoloInherited,
 			StartSession: func(start commands.SessionStart) error {

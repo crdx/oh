@@ -543,6 +543,22 @@ func TestCommandsReportTargetsThatDoNotExistYet(t *testing.T) {
 	}
 }
 
+func TestOnlyActionsThatTakeNamesContinueToTheNextValue(t *testing.T) {
+	registry := newCommandRegistry(t, fixtureEnvironment(t))
+	for _, prefix := range []string{"/task ", "/sub "} {
+		for _, action := range registry.Completions(prefix) {
+			if action.Description == "" || action.TakesArguments != (action.Label != pruneTaskAction) {
+				t.Errorf("unexpected action: %+v", action)
+			}
+			for _, choice := range registry.Completions(action.Text + " ") {
+				if choice.TakesArguments || choice.Description == "" || strings.ContainsAny(choice.Description, "\n\r\x1b") {
+					t.Errorf("unexpected name completion: %+v", choice)
+				}
+			}
+		}
+	}
+}
+
 func TestHelpLeavesTheSnippetsToTheirOwnHelpCommand(t *testing.T) {
 	got := helpText([]string{"/edit", "/help"}, "/help", nil)
 	if strings.Contains(got, "Snippets:") || strings.Contains(got, "/help") {
@@ -621,7 +637,7 @@ func TestTheSourceOptionListsTheStoredSessions(t *testing.T) {
 		}
 	}
 
-	environment.getSessionNames = nil
+	environment.getSessionChoices = nil
 	commands = newCommandRegistry(t, environment)
 	if completions := commands.Completions("/new --from "); len(completions) > 0 {
 		t.Errorf("expected no session source to leave the name free-form, got %v", completions)
@@ -629,9 +645,8 @@ func TestTheSourceOptionListsTheStoredSessions(t *testing.T) {
 }
 
 func TestCompletingAToolLeavesTheListedToolsAlone(t *testing.T) {
-	toolNames := []string{"read", "grep", "bash"}
 	environment := fixtureEnvironment(t)
-	environment.getToolNames = func() []string { return toolNames }
+	original := slices.Clone(environment.toolChoices)
 	commands := newCommandRegistry(t, environment)
 
 	for range 2 {
@@ -643,8 +658,8 @@ func TestCompletingAToolLeavesTheListedToolsAlone(t *testing.T) {
 			t.Errorf("got %v, want %v", labels, want)
 		}
 	}
-	if want := []string{"read", "grep", "bash"}; !slices.Equal(toolNames, want) {
-		t.Errorf("the listed tools became %v", toolNames)
+	if !slices.Equal(environment.toolChoices, original) {
+		t.Errorf("the listed tools became %v", environment.toolChoices)
 	}
 }
 

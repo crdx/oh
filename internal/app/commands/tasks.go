@@ -86,25 +86,26 @@ func taskCommand(managedTasks Tasks) slash.Command {
 		},
 	}.
 		WithArgumentUsage("{status|cat|stop|restart|discard} <name> | prune").
-		WithArgumentCompletion(func(writtenArguments []string, partial string) []string {
+		WithArgumentChoices(func(writtenArguments []string, partial string) []slash.ArgumentChoice {
 			switch {
 			case len(writtenArguments) == 0:
-				return slash.MatchingPrefixes(partial, append(slices.Clone(namedTaskActions), pruneTaskAction))
+				actions := append(slices.Clone(namedTaskActions), pruneTaskAction)
+				choices := describedChoices(slash.MatchingPrefixes(partial, actions), tr.TaskActionDescriptions)
+				for i := range choices {
+					choices[i].TakesValue = choices[i].Text != pruneTaskAction
+				}
+				return choices
 			case len(writtenArguments) == 1 && slices.Contains(namedTaskActions, writtenArguments[0]):
-				return slash.MatchingPrefixes(partial, taskNames(managedTasks.List()))
+				var choices []slash.ArgumentChoice
+				for _, task := range managedTasks.List() {
+					choices = append(choices, slash.ArgumentChoice{Text: task.ID, Detail: strutil.Flatten(managedTasks.DescribeCall(task))})
+				}
+				return slash.MatchingChoices(partial, choices)
 			default:
 				return nil
 			}
 		}).
 		WithCompletionUsage("<action>")
-}
-
-func taskNames(listing []tasks.Snapshot) []string {
-	names := make([]string, 0, len(listing))
-	for _, snapshot := range listing {
-		names = append(names, snapshot.ID)
-	}
-	return names
 }
 
 func runTaskAction(context slash.Context, managedTasks Tasks, action string, name string) error {

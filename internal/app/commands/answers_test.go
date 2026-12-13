@@ -15,6 +15,14 @@ import (
 	"crdx.org/oh/pkg/question"
 )
 
+func revocableSubjects(registry *revocation.Registry) []string {
+	var subjects []string
+	for _, choice := range revocableChoices(registry) {
+		subjects = append(subjects, choice.Text)
+	}
+	return subjects
+}
+
 func rememberAnswerForTest(t *testing.T, broker *question.Broker, key string, isForSession bool) {
 	t.Helper()
 	option := question.Option{Label: "Allow for 5 mins", RememberFor: 5 * time.Minute}
