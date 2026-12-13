@@ -17,7 +17,7 @@ func Ladder(rungs ...string) []string {
 	keptRungs := make([]string, 0, len(rungs))
 
 	for _, rung := range rungs {
-		if len(keptRungs) > 0 && keptRungs[len(keptRungs)-1] == rung {
+		if len(keptRungs) > 0 && rung != "" && style.Width(rung) >= style.Width(keptRungs[len(keptRungs)-1]) {
 			continue
 		}
 

@@ -14,11 +14,11 @@ const (
 	fuzzedPartsLength   = 512
 )
 
-func withoutRepetition(rungs []string) []string {
+func narrowing(rungs []string) []string {
 	kept := make([]string, 0, len(rungs))
 
 	for _, rung := range rungs {
-		if len(kept) > 0 && kept[len(kept)-1] == rung {
+		if len(kept) > 0 && rung != "" && style.Width(rung) >= style.Width(kept[len(kept)-1]) {
 			continue
 		}
 
@@ -68,7 +68,7 @@ func FuzzEveryRungHidesOneMorePartThanTheOneAboveIt(fuzzer *testing.F) {
 
 		candidates = append(candidates, style.Subtle("+"))
 
-		if want := withoutRepetition(candidates); !slices.Equal(ladder, want) {
+		if want := narrowing(candidates); !slices.Equal(ladder, want) {
 			t.Fatalf("%q made the ladder %q, want %q", parts, ladder, want)
 		}
 
@@ -110,8 +110,8 @@ func FuzzALadderStopsAtTheRungThatDrawsNothing(fuzzer *testing.F) {
 		}
 
 		for at, rung := range ladder {
-			if at > 0 && rung == ladder[at-1] {
-				t.Fatalf("%q drew %q twice over", rungs, rung)
+			if at > 0 && rung != "" && style.Width(rung) >= style.Width(ladder[at-1]) {
+				t.Fatalf("%q kept %q, which is no narrower than the rung above it", rungs, rung)
 			}
 
 			if rung == "" && at != len(ladder)-1 {
