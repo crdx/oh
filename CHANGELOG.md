@@ -3,6 +3,7 @@
 ## [Next]
 
 - Show large outputs in live scrollable modal dialogs
+- Show the full system prompt in the ctx command
 - Rename the system-prompt-file target to system-file
 - Drop the "all" parameter to the grants and subs commands
 - Focus ESC and ^D on feedback dismissal and interruption

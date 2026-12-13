@@ -404,6 +404,36 @@ func TestEveryConnectionCarriesAWebSearchClient(t *testing.T) {
 	}
 }
 
+func TestEveryConnectionReportsItsSystemPrompt(t *testing.T) {
+	const prompt = "# Rules\n\nKeep **this** plain."
+	for _, test := range []struct {
+		provider string
+		wire     agent.Wire
+		want     string
+	}{
+		{anthropicProvider, agent.MessagesWire, anthropic.Identity + "\n\n" + prompt},
+		{codexProvider, agent.ResponsesWire, prompt},
+		{ollamaProvider, agent.CompletionsWire, prompt},
+		{opencodeGoProvider, agent.MessagesWire, prompt},
+		{opencodeGoProvider, agent.ResponsesWire, prompt},
+		{opencodeGoProvider, agent.CompletionsWire, prompt},
+		{opencodeGoProvider, agent.GenerateContentWire, prompt},
+	} {
+		connection, err := Connect(
+			model.Choice{Provider: test.provider, ID: "fake", MaxOutputTokens: 128_000, Wire: test.wire},
+			testSelection(),
+			EndpointSettings{OverrideURL: "http://somewhere/v1/chat/completions"},
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+		connection.Configure(prompt, nil)
+		if got := connection.SystemPrompt(); got != test.want {
+			t.Errorf("%s over %s: got %q, want %q", test.provider, test.wire, got, test.want)
+		}
+	}
+}
+
 func TestAnOpenCodeConnectionMeasuresToolsInItsModelsWireFormat(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 

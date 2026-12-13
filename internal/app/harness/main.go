@@ -1683,7 +1683,9 @@ func run(
 			if app != nil {
 				events = app.recordedEvents
 			}
-			return currentContextSources(fixedContextSources, toolContextSource, events)
+			sources := currentContextSources(fixedContextSources, toolContextSource, events)
+			sources.SystemPrompt = client.SystemPrompt()
+			return sources
 		},
 		Session: commands.Session{
 			Name:           log.Name(),

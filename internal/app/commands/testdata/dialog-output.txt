@@ -1,0 +1,105 @@
+=== /ctx ===
+     ╭── Context ───────────────────────────────────╮
+     │ No context sources.                          │
+     │                                              │
+     │                                              │
+     │                                              │
+     │                                              │
+     ╰──────────────────────────────────────────────╯
+--- print ---
+No context sources.
+=== /grants ===
+     ╭── Grants ────────────────────────────────────╮
+     │ No grants, forwarded ports or approvals.     │
+     │                                              │
+     │                                              │
+     │                                              │
+     │                                              │
+     ╰──────────────────────────────────────────────╯
+--- print ---
+No grants, forwarded ports or approvals.
+=== /tasks ===
+     ╭── Tasks ─────────────────────────────────────╮
+     │ No background tasks.                         │
+     │                                              │
+     │                                              │
+     │                                              │
+     │                                              │
+     ╰──────────────────────────────────────────────╯
+--- print ---
+No background tasks.
+=== /task cat silent ===
+     ╭── Task: silent ──────────────────────────────╮
+     │                                              │
+     │                                              │
+     │                                              │
+     │                                              │
+     │                                              │
+     ╰────────────────────────────── — [exited 1] ──╯
+--- print ---
+Task: silent
+
+failed with no output, exit status 1
+=== /subs ===
+     ╭── Subagents ─────────────────────────────────╮
+     │ No subagents.                                │
+     │                                              │
+     │                                              │
+     │                                              │
+     │                                              │
+     ╰──────────────────────────────────────────────╯
+--- print ---
+No subagents.
+=== //help ===
+     ╭── Snippets ──────────────────────────────────╮
+     │ No snippets are configured.                  │
+     │                                              │
+     │                                              │
+     │                                              │
+     │                                              │
+     ╰──────────────────────────────────────────────╯
+--- print ---
+No snippets are configured.
+=== /ctx ===
+     ╭── Context ───────────────────────────────────╮
+     │ Session                                     █│
+     │   ~100t  /config/skills/notes/SKILL.md      █│
+     │                                             █│
+     │ Prompt                                      ░│
+     │                                             ░│
+     ╰──────────────────────────────────────────────╯
+--- print ---
+Session
+  ~100t  /config/skills/notes/SKILL.md
+
+Prompt
+
+First line.
+Last line.
+=== /tasks ===
+     ╭── Tasks ─────────────────────────────────────╮
+     │ Running                                      │
+     │   docs  —  $ just docs                       │
+     │                                              │
+     │                                              │
+     │                                              │
+     ╰──────────────────────────────────────────────╯
+--- print ---
+Background tasks
+
+Running
+  docs  —  $ just docs
+=== //help ===
+     ╭── Snippets ──────────────────────────────────╮
+     │ //add <args>      Add a task, then continue. │
+     │ //ask <question>  Answer without making      │
+     │                   changes.                   │
+     │ //note                                       │
+     │                                              │
+     ╰──────────────────────────────────────────────╯
+--- print ---
+Snippets
+
+//add <args>      Add a task, then continue.
+//ask <question>  Answer without making changes.
+//note

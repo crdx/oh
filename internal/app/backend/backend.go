@@ -34,6 +34,7 @@ const (
 type Client interface {
 	agent.Provider
 	agent.State
+	SystemPrompt() string
 	ObserveHTTP(observer req.Observer)
 	TakeStreamTimeoutsFrom(source func() req.StreamTimeouts)
 }

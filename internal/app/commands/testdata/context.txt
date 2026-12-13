@@ -1,69 +1,124 @@
 === every context category (120 columns) ===
-[38;2;129;162;190mSystem:[0m
-  [38;2;150;152;150m ~12Kt[0m  harness instructions
+[38;2;129;162;190mSystem[0m
+   [38;2;150;152;150m~12Kt[0m  harness instructions
   [38;2;150;152;150m~1.8Kt[0m  model guidance
-  [38;2;150;152;150m  ~2Kt[0m  /config/SYSTEM.md
-  [38;2;150;152;150m ~300t[0m  12 tool definitions
-[38;2;129;162;190mProject:[0m
-  [38;2;150;152;150m  ~4Kt[0m  /workspace/AGENTS.md
-[38;2;129;162;190mSession:[0m
-  [38;2;150;152;150m ~300t[0m  29 skill definitions
-  [38;2;150;152;150m  ~1Kt[0m  /config/skills/[38;2;201;166;212mgolang[0m/SKILL.md
+    [38;2;150;152;150m~2Kt[0m  /config/SYSTEM.md
+   [38;2;150;152;150m~300t[0m  12 tool definitions
+
+[38;2;129;162;190mProject[0m
+    [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
+
+[38;2;129;162;190mSession[0m
+   [38;2;150;152;150m~300t[0m  29 skill definitions
+    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mgolang[0m/SKILL.md
 === every context category (60 columns) ===
-[38;2;129;162;190mSystem:[0m
-  [38;2;150;152;150m ~12Kt[0m  harness instructions
+[38;2;129;162;190mSystem[0m
+   [38;2;150;152;150m~12Kt[0m  harness instructions
   [38;2;150;152;150m~1.8Kt[0m  model guidance
-  [38;2;150;152;150m  ~2Kt[0m  /config/SYSTEM.md
-  [38;2;150;152;150m ~300t[0m  12 tool definitions
-[38;2;129;162;190mProject:[0m
-  [38;2;150;152;150m  ~4Kt[0m  /workspace/AGENTS.md
-[38;2;129;162;190mSession:[0m
-  [38;2;150;152;150m ~300t[0m  29 skill definitions
-  [38;2;150;152;150m  ~1Kt[0m  /config/skills/[38;2;201;166;212mgolang[0m/SKILL.md
+    [38;2;150;152;150m~2Kt[0m  /config/SYSTEM.md
+   [38;2;150;152;150m~300t[0m  12 tool definitions
+
+[38;2;129;162;190mProject[0m
+    [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
+
+[38;2;129;162;190mSession[0m
+   [38;2;150;152;150m~300t[0m  29 skill definitions
+    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mgolang[0m/SKILL.md
 === every context category (30 columns) ===
-[38;2;129;162;190mSystem:[0m
-  [38;2;150;152;150m ~12Kt[0m  harness instructions
+[38;2;129;162;190mSystem[0m
+   [38;2;150;152;150m~12Kt[0m  harness instructions
   [38;2;150;152;150m~1.8Kt[0m  model guidance
-  [38;2;150;152;150m  ~2Kt[0m  /config/SYSTEM.md
-  [38;2;150;152;150m ~300t[0m  12 tool definitions
-[38;2;129;162;190mProject:[0m
-  [38;2;150;152;150m  ~4Kt[0m  /workspace/AGENTS.md
-[38;2;129;162;190mSession:[0m
-  [38;2;150;152;150m ~300t[0m  29 skill definitions
-  [38;2;150;152;150m  ~1Kt[0m  /config/skills/[38;2;201;166;212mgola…[0m
+    [38;2;150;152;150m~2Kt[0m  /config/SYSTEM.md
+   [38;2;150;152;150m~300t[0m  12 tool definitions
+
+[38;2;129;162;190mProject[0m
+    [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
+
+[38;2;129;162;190mSession[0m
+   [38;2;150;152;150m~300t[0m  29 skill definitions
+    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mgolan[0m
+          [38;2;201;166;212mg[0m/SKILL.md
 === system sources only (120 columns) ===
-[38;2;129;162;190mSystem:[0m
-  [38;2;150;152;150m ~4Kt[0m  harness instructions
+[38;2;129;162;190mSystem[0m
+   [38;2;150;152;150m~4Kt[0m  harness instructions
   [38;2;150;152;150m~300t[0m  4 tool definitions
 === system sources only (60 columns) ===
-[38;2;129;162;190mSystem:[0m
-  [38;2;150;152;150m ~4Kt[0m  harness instructions
+[38;2;129;162;190mSystem[0m
+   [38;2;150;152;150m~4Kt[0m  harness instructions
   [38;2;150;152;150m~300t[0m  4 tool definitions
 === system sources only (30 columns) ===
-[38;2;129;162;190mSystem:[0m
-  [38;2;150;152;150m ~4Kt[0m  harness instructions
+[38;2;129;162;190mSystem[0m
+   [38;2;150;152;150m~4Kt[0m  harness instructions
   [38;2;150;152;150m~300t[0m  4 tool definitions
 === project sources only (120 columns) ===
-[38;2;129;162;190mProject:[0m
+[38;2;129;162;190mProject[0m
   [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
 === project sources only (60 columns) ===
-[38;2;129;162;190mProject:[0m
+[38;2;129;162;190mProject[0m
   [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
 === project sources only (30 columns) ===
-[38;2;129;162;190mProject:[0m
+[38;2;129;162;190mProject[0m
   [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
 === session sources only (120 columns) ===
-[38;2;129;162;190mSession:[0m
+[38;2;129;162;190mSession[0m
   [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mtodo[0m/SKILL.md
 === session sources only (60 columns) ===
-[38;2;129;162;190mSession:[0m
+[38;2;129;162;190mSession[0m
   [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mtodo[0m/SKILL.md
 === session sources only (30 columns) ===
-[38;2;129;162;190mSession:[0m
-  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mtodo[0m/S…
+[38;2;129;162;190mSession[0m
+  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mtodo[0m/SK
+        ILL.md
+=== prompt only (120 columns) ===
+[38;2;129;162;190mPrompt[0m
+
+# Instructions
+
+Keep **this** as text.
+=== prompt only (60 columns) ===
+[38;2;129;162;190mPrompt[0m
+
+# Instructions
+
+Keep **this** as text.
+=== prompt only (30 columns) ===
+[38;2;129;162;190mPrompt[0m
+
+# Instructions
+
+Keep **this** as text.
+=== prompt after the last source (120 columns) ===
+[38;2;129;162;190mSession[0m
+  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;201;166;212mgarden[0m/SKILL.md
+
+[38;2;129;162;190mPrompt[0m
+
+# Instructions
+
+Keep the whole line even when it is wider than the window.
+=== prompt after the last source (60 columns) ===
+[38;2;129;162;190mSession[0m
+  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;201;166;212mgarden[0m/SKILL.md
+
+[38;2;129;162;190mPrompt[0m
+
+# Instructions
+
+Keep the whole line even when it is wider than the window.
+=== prompt after the last source (30 columns) ===
+[38;2;129;162;190mSession[0m
+  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;201;166;212mgarden[0m
+         /SKILL.md
+
+[38;2;129;162;190mPrompt[0m
+
+# Instructions
+
+Keep the whole line even when
+it is wider than the window.
 === no context sources (120 columns) ===
-[38;2;129;162;190mNo context sources.[0m
+[38;2;150;152;150mNo context sources.[0m
 === no context sources (60 columns) ===
-[38;2;129;162;190mNo context sources.[0m
+[38;2;150;152;150mNo context sources.[0m
 === no context sources (30 columns) ===
-[38;2;129;162;190mNo context sources.[0m
+[38;2;150;152;150mNo context sources.[0m
