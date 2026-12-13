@@ -12,7 +12,7 @@ const tabStop = 4
 
 var tabExpander = strings.NewReplacer("\t", strings.Repeat(" ", tabStop))
 
-func drawable(text string) string {
+func Drawable(text string) string {
 	if !strings.ContainsFunc(text, isUndrawable) {
 		return text
 	}
@@ -49,13 +49,13 @@ func (self *Buffer) Len() int {
 }
 
 func (self *Buffer) Set(text string) {
-	self.runes = []rune(drawable(text))
+	self.runes = []rune(Drawable(text))
 	self.cursor = len(self.runes)
 }
 
 func (self *Buffer) Insert(text []rune) {
 	if slices.ContainsFunc(text, isUndrawable) {
-		text = []rune(drawable(string(text)))
+		text = []rune(Drawable(string(text)))
 	}
 	rest := append(append([]rune(nil), text...), self.runes[self.cursor:]...)
 	self.runes = append(self.runes[:self.cursor], rest...)

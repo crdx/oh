@@ -1,0 +1,319 @@
+package commands
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"crdx.org/oh/internal/app/contextsource"
+	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/internal/app/modal"
+	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/internal/app/vt"
+	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/tasks"
+)
+
+func checkLiveDialog(t *testing.T, environment commandEnvironment, command string, golden string, changes ...func()) {
+	t.Helper()
+	const columns, lines = 86, 8
+	content := dialogForCommand(t, newCommandRegistry(t, environment), command)
+	dialog := modal.New(content)
+	var output strings.Builder
+	now := time.Unix(100, 0)
+	for frame, change := range append([]func(){nil}, changes...) {
+		if change != nil {
+			change()
+			now = dialog.NextRefresh()
+			if now.IsZero() {
+				t.Fatalf("%s is not live", command)
+			}
+		}
+		dialog.Refresh(now)
+		screen := vt.New(columns, lines)
+		if err := screen.Play(dialog.Frame(columns, lines)); err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(&output, "=== %s / %d ===\n%s\n", command, frame+1, strings.Join(screen.OnScreen(), "\n"))
+	}
+	assertGolden(t, golden+".txt", output.String())
+}
+
+func TestGoldenLiveTasks(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		environment := fixtureEnvironment(t)
+		task := tasks.Snapshot{ID: "docs", State: tasks.Queued, ToolName: "bash", Invocation: bashInvocation("just docs")}
+		environment.tasks.List = func() []tasks.Snapshot { return []tasks.Snapshot{task} }
+		checkLiveDialog(t, environment, "/tasks", "live-tasks",
+			func() {
+				task.State = tasks.Running
+				task.StartedAt = time.Now().Add(-2 * time.Second)
+			},
+			func() {
+				task.State = tasks.Done
+				task.EndedAt = task.StartedAt.Add(4 * time.Second)
+			},
+			func() {
+				task.State = tasks.Queued
+				task.StartedAt, task.EndedAt = time.Time{}, time.Time{}
+			},
+		)
+	})
+}
+
+func TestGoldenLiveTaskOutput(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		environment := fixtureEnvironment(t)
+		task := tasks.Snapshot{ID: "docs", State: tasks.Running, StartedAt: time.Now().Add(-2 * time.Second)}
+		environment.tasks.Output = func(string) (tasks.Snapshot, error) { return task, nil }
+		checkLiveDialog(t, environment, "/task cat docs", "live-task-output",
+			func() { task.Output = "first line\n\x1b[2Jpart" },
+			func() { task.Output += "ial line\n" },
+			func() {
+				task.State = tasks.Done
+				task.EndedAt = task.StartedAt.Add(5 * time.Second)
+			},
+		)
+	})
+}
+
+func TestGoldenLiveSubagents(t *testing.T) {
+	environment := fixtureEnvironment(t)
+	var progress []SubagentProgress
+	environment.subagents.Progress = func() []SubagentProgress { return progress }
+	checkLiveDialog(t, environment, "/subs", "live-subs",
+		func() {
+			progress = []SubagentProgress{{Name: "tame-impala", State: "running", IsLive: true, IsTimed: true, Model: "Nova"}}
+		},
+		func() {
+			progress[0].Duration = 4 * time.Second
+			progress[0].ToolCalls = 2
+			progress[0].LastIntent = "Checking docs"
+		},
+		func() {
+			progress[0].State = "done"
+			progress[0].IsLive = false
+		},
+	)
+}
+
+func TestGoldenLiveSessionInfo(t *testing.T) {
+	environment := fixtureEnvironment(t)
+	count := "#1"
+	environment.getInfo = func() (modal.Section, error) {
+		return modal.Section{Rows: [][]string{{"turn-count", count}}}, nil
+	}
+	checkLiveDialog(t, environment, "/info", "live-info", func() { count = "#2" })
+}
+
+func TestGoldenLiveGrants(t *testing.T) {
+	environment := fixtureEnvironment(t)
+	forwards, ports := fixturePortGrants()
+	environment.forwards = forwards
+	checkLiveDialog(t, environment, "/grants", "live-grants",
+		func() { *ports = []uint16{8080} },
+		func() { *ports = nil },
+	)
+}
+
+func TestGoldenLiveContext(t *testing.T) {
+	environment := fixtureEnvironment(t)
+	sources := ContextSources{SystemPrompt: "# Environment"}
+	environment.getContextSources = func() ContextSources { return sources }
+	checkLiveDialog(t, environment, "/ctx", "live-context", func() {
+		sources.SessionSources = []contextsource.Source{{Path: "/config/skills/notes/SKILL.md", EstimatedTokens: 200}}
+	})
+}
+
+func TestGoldenTaskOutputStartsAtTheLatestLine(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		environment := fixtureEnvironment(t)
+		task := tasks.Snapshot{ID: "build", State: tasks.Running, StartedAt: time.Now(), Output: "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight"}
+		environment.tasks.Output = func(string) (tasks.Snapshot, error) { return task, nil }
+		checkLiveDialog(t, environment, "/task cat build", "task-output-tail",
+			func() { task.Output += "\nnine\nten" },
+			func() {
+				task.Previous = []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: task.Output + "\nBUILD FAILED"}}
+				task.Run = 2
+				task.Output = ""
+			},
+			func() { task.Output = "Starting again" },
+		)
+	})
+}
+
+func TestGoldenTaskStatusStaysInTheBorder(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		environment := fixtureEnvironment(t)
+		task := tasks.Snapshot{ID: "build", State: tasks.Running, StartedAt: time.Now().Add(-10 * time.Second)}
+		environment.tasks.Output = func(string) (tasks.Snapshot, error) { return task, nil }
+		dialog := modal.New(dialogForCommand(t, newCommandRegistry(t, environment), "/task cat build"))
+		var frames strings.Builder
+		capture := func(label string, columns int) {
+			dialog.Refresh(time.Now())
+			fmt.Fprintf(&frames, "=== %s ===\n%s\n", label, strutil.VisibleEscapes(dialog.Frame(columns, 4)))
+			time.Sleep(time.Second)
+		}
+		capture("running without output", 60)
+		task.Output = "first\nsecond"
+		capture("running with output", 60)
+		task.State, task.EndedAt = tasks.Done, time.Now()
+		capture("done", 60)
+		task.State, task.Failure = tasks.Failed, "the command exited with status 127"
+		task.Output = "exit(127):\nnot found"
+		capture("failed", 60)
+		capture("failed in a narrow frame", 34)
+		task.State, task.Failure = tasks.TimedOut, "time limit reached\n\x1b[2Jafter 12s"
+		task.Output = ""
+		capture("timed out without output", 34)
+		assertGolden(t, "task-status.ansi", frames.String())
+	})
+}
+
+func TestGoldenLiveTasksStayAtTheTopWhenTheFirstTaskFinishes(t *testing.T) {
+	environment := fixtureEnvironment(t)
+	var listing []tasks.Snapshot
+	for _, name := range []string{"alpha", "bravo", "charlie", "delta", "echo"} {
+		listing = append(listing, tasks.Snapshot{ID: name, State: tasks.Running, Invocation: bashInvocation("just check")})
+	}
+	environment.tasks.List = func() []tasks.Snapshot { return listing }
+	checkLiveDialog(t, environment, "/tasks", "live-tasks-overflow",
+		func() { listing[4].State = tasks.Done },
+		func() { listing[4].State = tasks.Running },
+	)
+}
+
+func TestGoldenLongFailuresStayReadableAcrossRuns(t *testing.T) {
+	const failure = "The command stopped because it received SIGKILL"
+	start := time.Unix(100, 0)
+	content := taskOutputDialog(tasks.Snapshot{
+		ID: "docs", Run: 2, State: tasks.Failed, StartedAt: start, EndedAt: start.Add(time.Minute),
+		Failure: failure, Output: failure,
+		Previous: []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "starting", Failure: failure}},
+	})
+	dialog := modal.New(content)
+	var frames strings.Builder
+	for _, test := range []struct {
+		columns int
+		code    key.Code
+	}{
+		{52, key.Unknown}, {52, key.Home}, {52, key.End}, {120, key.Home}, {120, key.End},
+	} {
+		dialog.Apply(key.Key{Code: test.code})
+		screen := vt.New(test.columns, 6)
+		if err := screen.Play(dialog.Frame(test.columns, 6)); err != nil {
+			t.Fatal(err)
+		}
+		frame := strings.Join(screen.OnScreen(), "\n")
+		if strings.Count(frame, "SIGKILL") != 1 {
+			t.Fatalf("expected the complete reason exactly once:\n%s", frame)
+		}
+		fmt.Fprintln(&frames, frame)
+	}
+	assertGolden(t, "task-failure.txt", frames.String())
+}
+
+func TestGoldenColourlessActivityStates(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	defer style.Init(nil)()
+	synctest.Test(t, func(t *testing.T) {
+		environment := fixtureEnvironment(t)
+		var listing []tasks.Snapshot
+		var output strings.Builder
+		for _, state := range []tasks.State{tasks.Running, tasks.Queued, tasks.Stopping, tasks.Done, tasks.Failed, tasks.Stopped, tasks.TimedOut} {
+			task := tasks.Snapshot{ID: fmt.Sprintf("task-%d", len(listing)+1), State: state, Invocation: bashInvocation("just check")}
+			if state != tasks.Queued {
+				task.StartedAt = time.Now().Add(-time.Minute)
+			}
+			if !isLiveTask(task) {
+				task.EndedAt = time.Now()
+			}
+			if state == tasks.Failed {
+				task.Failure = "exit status 1"
+			}
+			listing = append(listing, task)
+			fmt.Fprintln(&output, taskOutputDialog(task).Status)
+		}
+		environment.tasks.List = func() []tasks.Snapshot { return listing }
+		environment.subagents.Progress = func() []SubagentProgress {
+			return []SubagentProgress{
+				{Name: "calm-owl", State: "running", IsTimed: true, Duration: time.Minute, IsLive: true, Model: "Nova"},
+				{Name: "calm-wren", State: "done", Model: "Nova"},
+				{Name: "calm-duck", State: "failed", Model: "Nova"},
+				{Name: "calm-hen", State: "stopped", Model: "Nova"},
+			}
+		}
+		for _, command := range []string{"/tasks", "/subs"} {
+			content := dialogForCommand(t, newCommandRegistry(t, environment), command)
+			fmt.Fprintln(&output, content.PrintText())
+		}
+		assertGolden(t, "activity-no-colour.txt", output.String())
+	})
+}
+
+func TestGoldenNewlyFinishedTasksAppearFirst(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		environment := fixtureEnvironment(t)
+		start := time.Now().Add(-10 * time.Second)
+		listing := []tasks.Snapshot{
+			{ID: "first", State: tasks.Running, StartedAt: start, Invocation: bashInvocation("just build")},
+			{ID: "second", State: tasks.Done, StartedAt: start, EndedAt: start.Add(time.Second), Invocation: bashInvocation("just docs")},
+			{ID: "third", State: tasks.Running, StartedAt: start, Invocation: bashInvocation("just check")},
+			{ID: "fourth", State: tasks.Failed, StartedAt: start, EndedAt: start.Add(4 * time.Second), Failure: "exit status 1", Invocation: bashInvocation("just test")},
+		}
+		environment.tasks.List = func() []tasks.Snapshot { return listing }
+		checkLiveDialog(t, environment, "/tasks", "task-finish-order",
+			func() {
+				listing[0].State = tasks.Done
+				listing[0].EndedAt = time.Now()
+			},
+			func() {
+				listing[2].State = tasks.Stopped
+				listing[2].EndedAt = time.Now()
+			},
+		)
+		var names []string
+		for _, task := range listing {
+			names = append(names, task.ID)
+		}
+		if got := strings.Join(names, " "); got != "first second third fourth" {
+			t.Errorf("the dialog reordered the manager's tasks: %s", got)
+		}
+	})
+}
+
+func TestGoldenIdenticalTaskOutputRewrapsWhenHistoryChanges(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const columns, lines = 24, 6
+		environment := fixtureEnvironment(t)
+		task := tasks.Snapshot{ID: "docs", State: tasks.Running, Run: 1, StartedAt: time.Now(), Output: "1234567890123456"}
+		environment.tasks.Output = func(string) (tasks.Snapshot, error) { return task, nil }
+		dialog := modal.New(dialogForCommand(t, newCommandRegistry(t, environment), "/task cat docs"))
+		var output strings.Builder
+		capture := func(label string) {
+			t.Helper()
+			dialog.Refresh(time.Now())
+			frame := dialog.Frame(columns, lines)
+			reopened := modal.New(taskOutputDialog(task)).Frame(columns, lines)
+			if frame != reopened {
+				t.Errorf("%s: live output differs from reopening the task:\n%s\nwant:\n%s", label, style.Plain(frame), style.Plain(reopened))
+			}
+			screen := vt.New(columns, lines)
+			if err := screen.Play(frame); err != nil {
+				t.Fatal(err)
+			}
+			fmt.Fprintf(&output, "=== %s ===\n%s\n", label, strings.Join(screen.OnScreen(), "\n"))
+			time.Sleep(time.Second)
+		}
+		capture("first run")
+		task.Previous = []tasks.RunOutcome{{Run: 1, State: tasks.Done, Output: task.Output}}
+		task.Run, task.StartedAt = 2, time.Now()
+		capture("same output after respawn")
+		task.Previous = nil
+		task.Run, task.StartedAt = 1, time.Now()
+		capture("same output without history")
+		assertGolden(t, "task-output-respawn.txt", output.String())
+	})
+}

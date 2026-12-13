@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/dispatch"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
 	"crdx.org/oh/internal/app/tr"
@@ -26,6 +27,7 @@ type commandTestContext struct {
 	isListing          bool
 	success            string
 	paintedOver        []string
+	dialog             *modal.Content
 }
 
 func newCommandTestContext(t *testing.T) *commandTestContext {
@@ -42,6 +44,13 @@ func newCommandTestContext(t *testing.T) *commandTestContext {
 
 func (self *commandTestContext) Emit(event agent.Event) { self.events = append(self.events, event) }
 func (self *commandTestContext) Send(string)            {}
+
+func (self *commandTestContext) Dialog(content modal.Content) {
+	self.dialog = &content
+	self.notice = strings.Join(content.Rows(0), "\n")
+	self.hasOwnStyle = true
+	self.isListing = len(content.Sections) > 0
+}
 
 func (self *commandTestContext) Notice(text string) {
 	self.showStatus(text)
@@ -382,6 +391,20 @@ func TestConfIncludesAnExistingGlobalContextFile(t *testing.T) {
 	}
 }
 
+func TestContextReplacesPromptAndTakesNoArguments(t *testing.T) {
+	commands := newCommandRegistry(t, fixtureEnvironment(t))
+	if _, found := commands.Find("/prompt"); found {
+		t.Fatal("/prompt is still registered")
+	}
+	invocation, found := commands.Find("/ctx now")
+	if !found {
+		t.Fatal("expected /ctx to be registered")
+	}
+	if err := invocation.Command.Run(newCommandTestContext(t), invocation.Arguments); !slash.IsUsageError(err) {
+		t.Errorf("got %v, want a usage error", err)
+	}
+}
+
 func TestForkRequiresAPersistedSession(t *testing.T) {
 	isPersisted := false
 	didStartRun := false
@@ -560,8 +583,8 @@ func TestOnlyActionsThatTakeNamesContinueToTheNextValue(t *testing.T) {
 }
 
 func TestHelpLeavesTheSnippetsToTheirOwnHelpCommand(t *testing.T) {
-	got := helpText([]string{"/edit", "/help"}, "/help", nil)
-	if strings.Contains(got, "Snippets:") || strings.Contains(got, "/help") {
+	got := helpDialog([]string{"/edit", "/help"}, "/help", nil).PrintText()
+	if strings.Contains(got, tr.SnippetsDialogTitle) || strings.Contains(got, "/help") {
 		t.Errorf("got help %q", got)
 	}
 }

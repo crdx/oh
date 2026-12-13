@@ -21,7 +21,7 @@ var (
 )
 
 func preparePastedText(text string, precedingText string, isAtLineEnd bool) string {
-	text = normaliseIndentation(drawable(text))
+	text = normaliseIndentation(Drawable(text))
 
 	if pastedLineCount(text) < minimumCodeBlockPasteLines || isHostCommand(precedingText+text) {
 		return text

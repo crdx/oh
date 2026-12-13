@@ -27,11 +27,19 @@ type Screen struct {
 	isWrapping             bool
 	style                  graphicStyle
 
-	main *screenContents
+	savedCursor cursorState
+	main        *screenContents
 
 	keepsPictures bool
 	pictures      map[int]picture
 	transmission  *transmission
+}
+
+type cursorState struct {
+	row        int
+	column     int
+	style      graphicStyle
+	isWrapping bool
 }
 
 type screenContents struct {
@@ -311,6 +319,14 @@ func (self *Screen) escape(stream string, at int) int {
 	}
 
 	switch stream[at+1] {
+	case '7':
+		self.savedCursor = cursorState{row: self.row - self.TopRow(), column: self.column, style: self.style, isWrapping: self.isWrapping}
+		self.savedCursor.style.decorations = slices.Clone(self.style.decorations)
+		return at + 2
+	case '8':
+		self.row, self.column = self.TopRow()+self.savedCursor.row, self.savedCursor.column
+		self.style, self.isWrapping = self.savedCursor.style, self.savedCursor.isWrapping
+		return at + 2
 	case '[':
 		return self.control(stream, at)
 	case ']':

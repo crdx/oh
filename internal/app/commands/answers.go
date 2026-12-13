@@ -2,9 +2,9 @@ package commands
 
 import (
 	"fmt"
-	"strings"
 	"time"
 
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/revocation"
 	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
@@ -34,22 +34,18 @@ func (self AnswerRevocations) Revoke(key string) (revocation.Result, error) {
 	return revocation.Result{Message: fmt.Sprintf(tr.ApprovalRevoked, key)}, nil
 }
 
-func formatRememberedAnswers(broker *question.Broker) string {
+func approvalSection(broker *question.Broker) modal.Section {
+	section := modal.Section{Heading: tr.ApprovedHeading}
 	if broker == nil {
-		return ""
+		return section
 	}
-	answers := broker.RememberedAnswers()
-	if len(answers) == 0 {
-		return ""
-	}
-	rows := []string{style.Info(tr.ApprovedHeading)}
-	for _, answer := range answers {
+	for _, answer := range broker.RememberedAnswers() {
 		lifetime := tr.UntilQuitLifetime
 		if !answer.ExpiresAt.IsZero() {
 			remainingTime := max(time.Until(answer.ExpiresAt), time.Second)
 			lifetime = fmt.Sprintf(tr.RemainingLifetime, util.CompactDuration(remainingTime.Round(time.Second)))
 		}
-		rows = append(rows, "  "+answer.Key+" — "+answer.Option.Label+" ("+lifetime+")")
+		section.Add(style.Accent(answer.Key), answer.Option.Label+" "+style.Subtle("("+lifetime+")"))
 	}
-	return strings.Join(rows, "\n")
+	return section
 }

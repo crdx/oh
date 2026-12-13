@@ -296,11 +296,6 @@ func (self *App) editorEnded(outcome editor.Outcome) {
 		return
 	}
 
-	failurePattern := tr.EditorFailure
-	if self.children.viewedConversation != "" {
-		failurePattern = tr.PagerFailure
-	}
-	self.forgetViewedConversation()
 	draftPath := self.externalEdit.draftPath
 	draftOriginal := self.externalEdit.draftOriginal
 	draftPurpose := self.externalEdit.draftPurpose
@@ -315,7 +310,7 @@ func (self *App) editorEnded(outcome editor.Outcome) {
 	switch {
 	case draftPath == "":
 		if outcome.Failure != nil {
-			self.showEditorFailure(fmt.Sprintf(failurePattern, outcome.Failure.Error()))
+			self.showEditorFailure(fmt.Sprintf(tr.EditorFailure, outcome.Failure.Error()))
 		}
 	case outcome.Failure != nil:
 		_ = os.Remove(draftPath)

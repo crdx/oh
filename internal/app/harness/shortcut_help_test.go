@@ -3,13 +3,18 @@ package harness
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
+	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/output"
+	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
@@ -30,13 +35,13 @@ func TestShortcutHelpPreservesTheDraftAndNeverSendsIt(t *testing.T) {
 		inputLine.SetText("keep this draft")
 		before := len(self.recordedEvents)
 		self.handleKeypressAndShowInput(inputLine, history, keypress)
-		if !self.shortcutHelp.isOpen {
+		if self.dialog == nil {
 			t.Fatalf("%+v did not open shortcut help", keypress)
 		}
 		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
 		self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
 		self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
-		if self.shortcutHelp.isOpen || inputLine.Text() != "keep this draft" || self.currentTurn.Cancelled() || len(self.recordedEvents) != before {
+		if self.dialog != nil || inputLine.Text() != "keep this draft" || self.currentTurn.Cancelled() || len(self.recordedEvents) != before {
 			t.Fatal("shortcut help changed the draft, turn or conversation")
 		}
 		self.finish()
@@ -47,33 +52,81 @@ func TestShortcutHelpDoesNotOpenInsideAPaste(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
 	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.PasteStart})
 	self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
-	if self.shortcutHelp.isOpen || !inputLine.IsPasting() {
+	if self.dialog != nil || !inputLine.IsPasting() {
 		t.Fatal("shortcut help took over a paste")
 	}
 	self.finish()
 }
 
-func TestShortcutHelpNamesOnlyTheUndoTargetThatIsAvailable(t *testing.T) {
+func shortcutReference(self *App) string {
+	return style.Plain(modal.Content{Sections: self.keyboardShortcuts()}.PrintText())
+}
+
+func shortcutActions(t *testing.T, self *App, keys string) []string {
+	t.Helper()
+	var actions []string
+	for _, section := range self.keyboardShortcuts() {
+		matches := false
+		for _, row := range section.Rows {
+			if label := style.Plain(row[0]); label != "" {
+				matches = label == keys
+				if matches && len(actions) != 0 {
+					t.Fatalf("duplicate shortcut %q", keys)
+				}
+			}
+			if matches {
+				actions = append(actions, style.Plain(row[1]))
+			}
+		}
+	}
+	return actions
+}
+
+func TestShortcutHelpGroupsSharedKeysInEveryContext(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
+	reference := shortcutReference(self)
+	for keys, count := range map[string]int{
+		"^Z":          2,
+		"Enter twice": 2,
+		"Esc or ^C":   4,
+		"Esc or ^D":   2,
+		"Tab":         3,
+		"Up, Down":    1,
+	} {
+		if actions := shortcutActions(t, self, keys); len(actions) != count {
+			t.Errorf("expected %d actions for %q, got %q", count, keys, actions)
+		}
+	}
 	self.recordedEvents = append(self.recordedEvents, agent.Event{Kind: agent.ToolCallRequestEvent})
 	self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
-	for _, shortcut := range self.keyboardShortcuts(inputLine) {
-		if shortcut.keys == "^Z" && shortcut.action == tr.TakeBackLastTurn {
-			t.Fatal("help offered undo after a tool call")
-		}
-	}
 	self.currentTurn.Interject("queued message")
-	isFound := false
-	for _, shortcut := range self.keyboardShortcuts(inputLine) {
-		if strings.HasPrefix(shortcut.keys, "^Z") {
-			isFound = shortcut.action == tr.TakeBackQueuedMessage
-		}
-	}
-	if !isFound {
-		t.Fatal("help omitted the safe queued-message recall")
+	if shortcutReference(self) != reference {
+		t.Fatal("tool calls or the message queue changed the reference")
 	}
 	self.currentTurn.TakeInterjections()
 	self.finish()
+}
+
+func TestShortcutHelpFollowsConfiguredBindings(t *testing.T) {
+	self := &App{mode: caps.NewModeWithGroups(caps.Read, "", caps.ToolGroups{"b": {"build"}, "a": {"archive"}})}
+	self.mode.Unconfine()
+	before := shortcutActions(t, self, "Enter")
+	sendNow := shortcutActions(t, self, "Alt+Enter")
+	self.experimental = experimental.New(map[string]any{string(experimental.EnterInterrupts): true})
+	after := shortcutActions(t, self, "Enter")
+	queue := shortcutActions(t, self, "Alt+Enter")
+	if len(sendNow) != 1 || len(queue) != 1 || slices.Equal(sendNow, queue) ||
+		!slices.Equal(before, queue) || !slices.Equal(after, sendNow) {
+		t.Fatalf("draft actions did not swap: %q / %q became %q / %q", before, sendNow, after, queue)
+	}
+	modes := shortcutActions(t, self, "^X")
+	for _, prefix := range []string{"a, b", "w"} {
+		if !slices.ContainsFunc(modes, func(action string) bool {
+			return strings.HasPrefix(action, prefix+": ")
+		}) {
+			t.Errorf("missing %q under ^X", prefix)
+		}
+	}
 }
 
 func TestShortcutHelpDoesNotAnswerTheQuestionBeneathIt(t *testing.T) {
@@ -110,7 +163,7 @@ func TestGoldenShortcutHelpFitsAndScrollsWithoutChangingTheDraft(t *testing.T) {
 		rows    int
 		context string
 	}{
-		{name: "all shortcuts", columns: 100, rows: 70},
+		{name: "all shortcuts", columns: 100, rows: 106},
 		{name: "short terminal", columns: 38, rows: 14},
 		{name: "scrolled to end", columns: 38, rows: 14, context: "end"},
 		{name: "one step down", columns: 38, rows: 14, context: "down"},
@@ -127,6 +180,7 @@ func TestGoldenShortcutHelpFitsAndScrollsWithoutChangingTheDraft(t *testing.T) {
 			if scenario.context != "running" {
 				self.finish()
 			}
+			reference := shortcutReference(self)
 			drawn.Reset()
 			self.screen = output.NewTerminalOfSize(drawn, scenario.columns, scenario.rows)
 			switch scenario.context {
@@ -142,6 +196,9 @@ func TestGoldenShortcutHelpFitsAndScrollsWithoutChangingTheDraft(t *testing.T) {
 				self.externalEdit.isAwaited = true
 			}
 			self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
+			if self.dialog == nil || shortcutReference(self) != reference {
+				t.Fatalf("%s changed the keyboard reference", name)
+			}
 			switch scenario.context {
 			case "end":
 				self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.End})
@@ -169,7 +226,7 @@ func TestShortcutHelpThroughTheBinaryAcceptsBothSlashAndQuestionMark(t *testing.
 		before := conversation.Count(tr.ShortcutHelpTitle)
 		conversation.typeText(sequence)
 		conversation.waitForCount(tr.ShortcutHelpTitle, before+1)
-		conversation.requireShown(tr.QuitFromEmptyDraft)
+		conversation.requireShown(tr.KeyboardShortcuts(true, "")[0].Heading)
 		conversation.typeAndSettle(pressEnter + "\x1f")
 		conversation.requireShown("keep this draft")
 	}

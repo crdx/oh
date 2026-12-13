@@ -1,7 +1,6 @@
 package harness
 
 import (
-	"strings"
 	"testing"
 	"time"
 
@@ -78,13 +77,7 @@ func TestShortcutHelpOffersTurnUndoWithADraft(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
 	inputLine.SetText("existing draft")
 	self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
-	isOffered := false
-	for _, shortcut := range self.keyboardShortcuts(inputLine) {
-		if shortcut.keys == "^Z" && strings.Contains(shortcut.action, "last turn") {
-			isOffered = true
-		}
-	}
-	if !isOffered {
+	if len(shortcutActions(t, self, "^Z")) != 2 {
 		t.Fatal("help hid turn undo because there was a draft")
 	}
 	self.finish()

@@ -23,6 +23,7 @@ import (
 	"crdx.org/oh/internal/app/ptytest"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/sim"
 )
 
@@ -60,9 +61,8 @@ func TestAnInteractiveSessionAnswersWhatIsTypedAndGivesTheTerminalBack(t *testin
 	session.waitFor(" tool definitions")
 	session.typeAndSettle(pressEscape)
 	session.typeAndSettle("/grants")
-	session.typeAndSettle(pressEscape)
 	session.typeText(pressEnter)
-	session.waitFor("Paths:")
+	session.waitFor(tr.PathsHeading)
 	session.requireHidden("Caps:")
 	session.typeAndSettle(pressEscape)
 	stored := rig.storedSessions()
@@ -398,6 +398,13 @@ func (self *interactiveRig) start(arguments ...string) *interactiveSession {
 	self.t.Cleanup(func() { _ = command.Process.Kill() })
 	go func() { session.exited <- command.Wait() }()
 	session.Transcript = ptytest.Record(controller)
+	go func() {
+		for asked := 1; session.WaitForCount(tty.CursorQuery, asked, interactiveDeadline); asked++ {
+			if _, err := session.typing.WriteString("\x1b[1;1R"); err != nil {
+				return
+			}
+		}
+	}()
 	if !self.isAnsweringLate {
 		answerBackgroundProbes(session, self.backgroundReply)
 	}

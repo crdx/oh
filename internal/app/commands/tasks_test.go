@@ -141,7 +141,7 @@ func invokeTaskCommand(t *testing.T, managedTasks Tasks, input string) (*command
 	return context, invocation.Command.Run(context, invocation.Arguments)
 }
 
-func TestTheTasksCommandListsOnlyLiveTasks(t *testing.T) {
+func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	listing := []tasks.Snapshot{}
 	for _, state := range []tasks.State{tasks.Done, tasks.Queued, tasks.Failed, tasks.Running, tasks.Stopped, tasks.Stopping, tasks.TimedOut} {
@@ -163,14 +163,29 @@ func TestTheTasksCommandListsOnlyLiveTasks(t *testing.T) {
 	}
 
 	notice := style.Plain(context.notice)
-	for _, wanted := range []string{"queued", "running", "stopping", "$ echo queued", "$ echo running", "$ echo stopping"} {
-		if !strings.Contains(notice, wanted) {
-			t.Errorf("got %q, want it to carry %q", notice, wanted)
-		}
+	groups := strings.Split(notice, "\n\n")
+	if len(groups) != 2 {
+		t.Fatalf("expected separate running and finished groups, got %q", notice)
 	}
-	for _, unwanted := range []string{"done", "failed", "stopped", "timed_out"} {
-		if strings.Contains(notice, unwanted) {
-			t.Errorf("got %q, want it to omit %q", notice, unwanted)
+	for index, group := range []struct {
+		heading string
+		tasks   []string
+	}{
+		{tr.RunningHeading, []string{"queued", "running", "stopping"}},
+		{tr.FinishedHeading, []string{"done", "failed", "stopped", "timed_out"}},
+	} {
+		lines := strings.Split(groups[index], "\n")
+		if len(lines) != len(group.tasks)+1 || lines[0] != group.heading {
+			t.Fatalf("unexpected group: %q", lines)
+		}
+		for at, task := range group.tasks {
+			line := lines[at+1]
+			if !strings.HasPrefix(line, "  "+task+" ") || !strings.HasSuffix(line, "$ echo "+task) {
+				t.Errorf("wrong name or command for %s: %q", task, line)
+			}
+			if strings.Index(lines[1], "$ ") != strings.Index(line, "$ ") {
+				t.Error("command columns are not aligned")
+			}
 		}
 	}
 	for index, state := range []tasks.State{tasks.Done, tasks.Queued, tasks.Failed, tasks.Running, tasks.Stopped, tasks.Stopping, tasks.TimedOut} {
@@ -179,14 +194,9 @@ func TestTheTasksCommandListsOnlyLiveTasks(t *testing.T) {
 		}
 	}
 
-	lines := strings.Split(notice, "\n")
-	if len(lines) != 4 {
-		t.Fatalf("got %d lines, want a heading and three active tasks", len(lines))
-	}
-	for _, line := range lines[2:] {
-		if strings.Index(lines[1], "$ ") != strings.Index(line, "$ ") {
-			t.Error("command columns are not aligned")
-		}
+	if strings.Contains(notice, tr.TasksHeading) || context.dialog == nil || context.dialog.Title != tr.TasksDialogTitle ||
+		style.Plain(context.dialog.PrintText()) != tr.TasksHeading+"\n\n"+notice {
+		t.Error("expected a dialog title and a separate heading in print mode")
 	}
 }
 
@@ -196,15 +206,15 @@ func TestTaskOutcomesCarryTheirStateStyle(t *testing.T) {
 		paint style.Style
 	}{
 		{state: tasks.Done, paint: style.Dim},
-		{state: tasks.Stopped, paint: style.Dim},
+		{state: tasks.Stopped, paint: style.Warning},
 		{state: tasks.Running, paint: style.Normal},
-		{state: tasks.Queued, paint: style.Normal},
+		{state: tasks.Queued, paint: style.Warning},
 		{state: tasks.Failed, paint: style.Failure},
 		{state: tasks.TimedOut, paint: style.Failure},
 	} {
 		snapshot := tasks.Snapshot{State: test.state}
-		want := test.paint(taskOutcome(snapshot, false))
-		if got := styleTaskOutcome(snapshot); got != want {
+		want := test.paint(tr.UnknownDuration)
+		if got := styleTaskTime(snapshot); got != want {
 			t.Errorf("%s outcome was %q, want %q", test.state, got, want)
 		}
 	}
@@ -219,12 +229,12 @@ func TestTheTasksCommandSaysSoWhenThereAreNone(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if notice := context.notice; notice != tr.NoActiveTasks {
+	if notice := context.notice; notice != style.Subtle(tr.NoTasks) {
 		t.Errorf("got %q, want it to say there are none", notice)
 	}
 }
 
-func TestTheTasksCommandSaysSoWhenEveryTaskIsFinished(t *testing.T) {
+func TestTheTasksCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	listing := []tasks.Snapshot{}
 	for _, state := range []tasks.State{tasks.Done, tasks.Failed, tasks.Stopped, tasks.TimedOut} {
@@ -236,12 +246,18 @@ func TestTheTasksCommandSaysSoWhenEveryTaskIsFinished(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if context.notice != tr.NoActiveTasks || context.isListing {
-		t.Errorf("got %#v, want the empty active-task notice", context)
+	listingText := style.Plain(context.notice)
+	if !context.isListing || !strings.HasPrefix(listingText, tr.FinishedHeading+"\n") || strings.Contains(listingText, tr.RunningHeading) {
+		t.Errorf("expected only the finished group, got %q", listingText)
+	}
+	for _, task := range listing {
+		if !strings.Contains(listingText, task.ID) || !strings.Contains(context.notice, styleTaskTime(task)) {
+			t.Errorf("missing finished task or state colour for %s", task.ID)
+		}
 	}
 }
 
-func TestTheTaskCommandCanStillInspectAHiddenFinishedTask(t *testing.T) {
+func TestTheTaskCommandCanInspectAFinishedTask(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	if _, err := invokeTaskCommand(t, managedTasks, "/tasks"); err != nil {
 		t.Fatal(err)
@@ -276,8 +292,14 @@ func TestTheTaskCommandShowsWhatATaskPrinted(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if notice := context.notice; !strings.HasPrefix(notice, "docs: running") || !strings.HasSuffix(notice, "\nServing HTTP on localhost port 8080 ...") {
-		t.Errorf("got %q, want the status and the task's output", notice)
+	if context.dialog == nil || context.dialog.Title != fmt.Sprintf(tr.TaskOutputTitle, "docs") {
+		t.Fatal("the title should identify the task")
+	}
+	if status := context.dialog.Status; status != style.Normal("30s") {
+		t.Errorf("got %q in the frame, want the running time", status)
+	}
+	if notice := context.notice; notice != "Serving HTTP on localhost port 8080 ..." {
+		t.Errorf("got %q, want only the task's output", notice)
 	}
 }
 
@@ -292,8 +314,11 @@ func TestATaskThatPrintedNothingSaysSo(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if notice := context.notice; notice != "docs: "+fmt.Sprintf(tr.SilentTask, "running") {
-		t.Errorf("got %q, want the no-output marker on the status line", notice)
+	if context.dialog == nil || context.dialog.Status != style.Normal(tr.UnknownDuration) || context.notice != "" {
+		t.Fatalf("want an empty body with only the timer in the frame, got %+v", context.dialog)
+	}
+	if !strings.Contains(context.dialog.PrintText(), fmt.Sprintf(tr.SilentTask, "running")) {
+		t.Error("the printed status did not mention the lack of output")
 	}
 }
 
@@ -433,5 +458,53 @@ func TestPruningSweepsEveryFinishedTask(t *testing.T) {
 	}
 	if strings.Contains(context.success, "docs") {
 		t.Errorf("got %q, want the running task left alone", context.success)
+	}
+}
+
+func TestTaskTimesExcludeApprovalAndKeepTheExitCodeBesideTheCommand(t *testing.T) {
+	start := time.Unix(100, 0)
+	task := tasks.Snapshot{
+		State: tasks.Failed, StartedAt: start, EndedAt: start.Add(16 * time.Second), QuestionWait: 6 * time.Second,
+		Run: 2, IsRespawning: true,
+	}
+	for _, test := range []struct{ failure, want string }{
+		{"the command exited with status 1", " " + style.Failure(fmt.Sprintf(tr.TaskExitStatus, "1"))},
+		{"exit status 127", " " + style.Failure(fmt.Sprintf(tr.TaskExitStatus, "127"))},
+		{"exit status 1\nsecond line", ""},
+		{"SIGKILL stopped the command", ""},
+		{"exit status 99999", ""},
+	} {
+		task.Failure = test.failure
+		if got := styleTaskTime(task); got != style.Failure("10s") {
+			t.Errorf("failure %q: expected only the time in red, got %q", task.Failure, got)
+		}
+		if got := taskExitSuffix(task.Failure); got != test.want {
+			t.Errorf("failure %q: got suffix %q, want %q", task.Failure, got, test.want)
+		}
+		if !strings.Contains(describeTask(task), task.Failure) {
+			t.Errorf("/task status omitted %q", task.Failure)
+		}
+	}
+	task.State, task.Failure = tasks.Done, ""
+	if got := styleTaskTime(task); got != style.Dim("10s") {
+		t.Errorf("expected a dim duration, got %q", got)
+	}
+}
+
+func TestTaskOutputRemovesOnlyTheMatchingToolStatus(t *testing.T) {
+	const failure = "the command exited with status 1"
+	for _, test := range []struct{ output, failure, want string }{
+		{"exit(1)", failure, ""},
+		{"exit(1):\n  failed here\n", failure, "  failed here"},
+		{"exit(1):\nexit(1):\ncommand output", failure, "exit(1):\ncommand output"},
+		{"exit(2):\ncommand output", failure, "exit(2):\ncommand output"},
+		{"exit(1):\ncommand output", "", "exit(1):\ncommand output"},
+		{"progress\nnote: stopped.", "stopped", "progress"},
+		{"progress\nnote: genuine.", "stopped", "progress\nnote: genuine."},
+		{"stopped", "stopped", ""},
+	} {
+		if got := taskOutput(test.output, test.failure); got != test.want {
+			t.Errorf("output %q, failure %q: got %q, want %q", test.output, test.failure, got, test.want)
+		}
 	}
 }

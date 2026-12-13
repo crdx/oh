@@ -2,6 +2,7 @@ package harness
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -38,14 +39,6 @@ const (
 	secondWorkspace    = "docs"
 )
 
-const fakePager = `#!/bin/sh
-for last; do :; done
-printf '\033[?1049h\033[H'
-sed 's/$/\r/' "$last"
-IFS= read -r line
-printf '\033[?1049l'
-`
-
 func hostTmpRigFixture(t *testing.T) string {
 	t.Helper()
 	directory, err := os.MkdirTemp(sandbox.TmpDir, "oh-yolo-host-") //nolint:usetesting // the yolo test must reach host /tmp
@@ -54,17 +47,6 @@ func hostTmpRigFixture(t *testing.T) string {
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(directory) })
 	return directory
-}
-
-func withFakePager(t *testing.T, rig *interactiveRig) {
-	t.Helper()
-
-	directory := t.TempDir()
-	//nolint:gosec // the pager has to be executable
-	if err := os.WriteFile(filepath.Join(directory, "less"), []byte(fakePager), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	rig.environment = append(rig.environment, "PATH="+directory+string(os.PathListSeparator)+os.Getenv("PATH"))
 }
 
 var (
@@ -243,7 +225,6 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	readCall := encodedArguments(map[string]string{"path": "README.md"})
 	rig, endpoint := newRespondingRig(t, delegatingResponder(sim.Call{Name: "read", Arguments: readCall}))
 	writeSubagentWorkspace(t, rig)
-	withFakePager(t, rig)
 
 	session := rig.start("--yolo", "-c", "s", "-m", "opencode-go/deepseek-v4.1-flash", delegatingPrompt)
 	session.waitFor(delegatedAnswer)
@@ -252,7 +233,7 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	session.requireShown(secondChildAnswer)
 
 	session.typeText("/subs" + pressEnter)
-	session.waitFor(tr.FinishedSubagentsHeading)
+	session.waitFor(tr.FinishedHeading)
 	session.typeAndSettle(pressEscape)
 	session.quit()
 
@@ -293,14 +274,21 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed.waitToSettle()
 	resumed.requireShown(secondChildAnswer)
 	resumed.typeText("/sub cat " + reader.Name + pressEnter)
-	resumed.waitFor(followUp)
-	resumed.requireShown(followUpChildReply)
-	resumed.typeText("q" + pressEnter)
-	resumed.waitFor(leftTheEditor)
+	resumed.waitFor(fmt.Sprintf(tr.SubagentDialogTitle, reader.Name))
 	resumed.waitToSettle()
+	resumed.requireShown("Read the README and quote it")
+	resumed.requireShown("README.md")
+	resumed.requireShown(firstChildAnswer)
+	resumed.requireShown(followUp)
+	resumed.requireShown(followUpChildReply)
+	resumed.typeAndSettle(pressCtrlC)
 	resumed.requireShown(followedUpAnswer)
 	resumed.requireHidden(followUp)
 	resumed.quit()
+	printed := runTestBinary(t, rig.binary, rig.workspace, rig.environment, "-p", "-r", family.parent.Name, "/sub cat "+reader.Name)
+	if strings.Contains(printed, "\x1b") || !strings.Contains(printed, "Read the README and quote it") {
+		t.Errorf("piped child output contains terminal controls or broken lines: %q", printed)
+	}
 	if got := len(endpoint.Requests()); got != asked {
 		t.Errorf("resuming asked the model %d more times, want delivered completions left alone", got-asked)
 	}

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
 )
@@ -39,6 +39,7 @@ func FormatError(invocation Invocation, err error) string {
 type Context interface {
 	Emit(event agent.Event)
 	Send(message string)
+	Dialog(content modal.Content)
 	Notice(message string)
 	NoticeIndented(message string, continuationIndent int)
 	NoticeListing(message string)
@@ -241,39 +242,9 @@ func (self CommandSet) Usages() []string {
 	return usages
 }
 
-const (
-	HelpIndent = "  "
-	HelpWidth  = 78
-)
-
 type HelpEntry struct {
 	Usage       string
 	Description string
-}
-
-func FormatHelp(entries []HelpEntry) []string {
-	usageWidth := 0
-	for _, entry := range entries {
-		usageWidth = max(usageWidth, width.Of(entry.Usage))
-	}
-
-	var lines []string
-	for _, entry := range entries {
-		if entry.Description == "" {
-			lines = append(lines, HelpIndent+entry.Usage)
-			continue
-		}
-
-		padding := strings.Repeat(" ", usageWidth-width.Of(entry.Usage))
-		prefix := HelpIndent + entry.Usage + padding + HelpIndent
-		descriptionLines := width.Wrap(entry.Description, HelpWidth-width.Of(prefix))
-		lines = append(lines, prefix+descriptionLines[0])
-		continuation := strings.Repeat(" ", width.Of(prefix))
-		for _, line := range descriptionLines[1:] {
-			lines = append(lines, continuation+line)
-		}
-	}
-	return lines
 }
 
 func (self CommandSet) GetHelpEntries() []HelpEntry {

@@ -1,10 +1,12 @@
 package scene
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
 	"os"
@@ -27,6 +29,7 @@ import (
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/textsizing"
+	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/sim"
 	"crdx.org/oh/internal/util/pathutil"
@@ -207,6 +210,7 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 	transcript.answer(background.Query, darkBackground+deviceAttributes)
 	transcript.answer(textsizing.Probe, textsizing.SupportedReply)
 	transcript.answer(graphics.Probe, graphics.SupportedReply+deviceAttributes)
+	transcript.answer(tty.CursorQuery, "\x1b[1;1R")
 
 	if !transcript.settle(settle, startDeadline) {
 		return "", fmt.Errorf("oh did not settle within %s of starting:\n%s", startDeadline, transcript.tail())
@@ -491,10 +495,10 @@ func (self *transcript) readFrom(controller *os.File) {
 			self.text.Write(buffer[:count])
 			self.lastWriteAt = time.Now()
 			text := self.text.String()
-			for question, reply := range self.answers {
-				askCount := strings.Count(text, question)
+			for _, question := range longestFirst(self.answers) {
+				askCount := timesAsked(text, question, self.answers)
 				for ; self.answerCounts[question] < askCount; self.answerCounts[question]++ {
-					_, _ = controller.WriteString(reply)
+					_, _ = controller.WriteString(self.answers[question])
 				}
 			}
 			self.mutex.Unlock()
@@ -506,6 +510,27 @@ func (self *transcript) readFrom(controller *os.File) {
 			return
 		}
 	}
+}
+
+func longestFirst(answers map[string]string) []string {
+	questions := slices.Collect(maps.Keys(answers))
+	slices.SortFunc(questions, func(first string, second string) int {
+		if byLength := cmp.Compare(len(second), len(first)); byLength != 0 {
+			return byLength
+		}
+		return strings.Compare(first, second)
+	})
+	return questions
+}
+
+func timesAsked(text string, question string, answers map[string]string) int {
+	count := strings.Count(text, question)
+	for other := range answers {
+		if other != question && strings.Contains(other, question) {
+			count -= strings.Count(text, other) * strings.Count(other, question)
+		}
+	}
+	return count
 }
 
 func (self *transcript) settle(quiet time.Duration, deadline time.Duration) bool {

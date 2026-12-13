@@ -1,12 +1,12 @@
 === active ===
-[38;2;129;162;190mApproved:[0m
-  network:host — Allow for session (until you quit)
-  tool:fetch — Allow for 5 mins (5m remaining)
+[38;2;129;162;190mApproved[0m
+  [38;2;192;128;80mnetwork:host[0m  Allow for session [38;2;150;152;150m(until you quit)[0m
+  [38;2;192;128;80mtool:fetch[0m    Allow for 5 mins [38;2;150;152;150m(5m remaining)[0m
 revoke: network:host, tool:fetch
 === expired ===
-[38;2;129;162;190mApproved:[0m
-  network:host — Allow for session (until you quit)
+[38;2;129;162;190mApproved[0m
+  [38;2;192;128;80mnetwork:host[0m  Allow for session [38;2;150;152;150m(until you quit)[0m
 revoke: network:host
 === forgotten ===
-No grants, forwarded ports or approvals.
+[38;2;150;152;150mNo grants, forwarded ports or approvals.[0m
 revoke: (none)

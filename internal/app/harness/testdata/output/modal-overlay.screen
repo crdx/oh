@@ -1,0 +1,80 @@
+=== 1. conversation ===
+13 ................................................................ 13
+
+14 ................................................................ 14
+
+15 ................................................................ 15
+
+16 ................................................................ 16
+
+17 ................................................................ 17
+
+18 ................................................................ 18
+
+19 ................................................................ 19
+
+a draft
+=== 2. over the conversation ===
+13 ................................................................ 13
+       ╭── Details ───────────────────────────────────────────╮
+14 ....│ A line of text                                      █│.... 14
+       │ A line of text                                      █│
+15 ....│ A line of text                                      █│.... 15
+       │ A line of text                                      █│
+16 ....│ A line of text                                      █│.... 16
+       │ A line of text                                      █│
+17 ....│ A line of text                                      █│.... 17
+       │ A line of text                                      ░│
+18 ....│ A line of text                                      ░│.... 18
+       │ A line of text                                      ░│
+19 ....│ A line of text                                      ░│.... 19
+       ╰──────────────────────────────────────────────────────╯
+a draft
+=== 3. scrolled to the end ===
+13 ................................................................ 13
+       ╭── Details ───────────────────────────────────────────╮
+14 ....│ A line of text                                      ░│.... 14
+       │ A line of text                                      ░│
+15 ....│ A line of text                                      ░│.... 15
+       │ A line of text                                      ░│
+16 ....│ A line of text                                      █│.... 16
+       │ A line of text                                      █│
+17 ....│ A line of text                                      █│.... 17
+       │ A line of text                                      █│
+18 ....│ A line of text                                      █│.... 18
+       │ A line of text                                      █│
+19 ....│ End of document                                     █│.... 19
+       ╰──────────────────────────────────────────────────────╯
+a draft
+=== 4. new output behind the dialog ===
+17 ................................................................ 17
+       ╭── Details ───────────────────────────────────────────╮
+18 ....│ A line of text                                      ░│.... 18
+       │ A line of text                                      ░│
+19 ....│ A line of text                                      ░│.... 19
+       │ A line of text                                      ░│
+New mes│ A line of text                                      █│
+       │ A line of text                                      █│
+Long an│ A line of text                                      █│. Long
+answer.│ A line of text                                      █│g answe
+r. Long│ A line of text                                      █│wer. Lo
+ng answ│ A line of text                                      █│Long an
+swer. L│ End of document                                     █│
+       ╰──────────────────────────────────────────────────────╯
+a draft
+=== 5. restored ===
+17 ................................................................ 17
+
+18 ................................................................ 18
+
+19 ................................................................ 19
+
+New message during the dialog
+
+Long answer. Long answer. Long answer. Long answer. Long answer. Long
+answer. Long answer. Long answer. Long answer. Long answer. Long answe
+r. Long answer. Long answer. Long answer. Long answer. Long answer. Lo
+ng answer. Long answer. Long answer. Long answer. Long answer. Long an
+swer. Long answer. Long answer.
+
+a draft

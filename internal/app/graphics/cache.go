@@ -111,6 +111,36 @@ func (self *Cache) Observe(text string) string {
 	return self.release(transmissions)
 }
 
+func (self *Cache) ForRedraw(row string) string {
+	if self == nil || !strings.Contains(row, transmissionStart) {
+		return row
+	}
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+
+	var result strings.Builder
+	for {
+		prefix, command, found := strings.Cut(row, transmissionStart)
+		result.WriteString(prefix)
+		if !found {
+			return result.String()
+		}
+		picture := self.pictures[transmittedID(command)]
+		if picture == nil || !picture.isHeld {
+			result.WriteString(transmissionStart)
+			row = command
+			continue
+		}
+		for {
+			_, row, _ = strings.Cut(command, closeCommand)
+			if !strings.HasPrefix(row, openCommand+"m=") {
+				break
+			}
+			command = row
+		}
+	}
+}
+
 func (self *Cache) place(key cacheKey, size Size, format string, medium string, payload string, box Box) ([]string, bool) {
 	if !box.isDrawable() {
 		return nil, false

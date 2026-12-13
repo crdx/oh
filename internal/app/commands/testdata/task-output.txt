@@ -1,19 +1,40 @@
 === with output ===
-build: done
+Task: build
+
+[38;2;150;152;150mdone[0m
+
 built successfully
 === without output ===
-build: done with no output
+Task: build
+
+[38;2;150;152;150mdone with no output[0m
 === failed without output ===
-build: failed with no output, note: SIGKILL stopped the command.
+Task: build
+
+[38;2;150;152;150mfailed with no output, note: SIGKILL stopped the command.[0m
 === from a respawned run ===
-watch: stopped, run 4
+Task: watch
+
+[38;2;150;152;150mstopped, run 4[0m
+
 built in 3s
 === after the respawn limit ===
-watch: done with no output, run 3, respawning stopped after 3 runs in a row each ended within 2s
+Task: watch
+
+[38;2;150;152;150mdone with no output, run 3, respawning stopped after 3 runs in a row each ended within 2s[0m
 === waiting for user approval ===
-watch: waiting for user approval with no output
+Task: watch
+
+[38;2;150;152;150mwaiting for user approval with no output[0m
 === with earlier runs ===
-watch: running with no output, run 3, respawns on exit
-run 1: failed, the command exited with status 1
+Task: watch
+
+[38;2;129;162;190mRun 1: failed, the command exited with status 1[0m
+
 crash: port in use
-run 2: done
+
+[38;2;129;162;190mRun 2: done[0m
+
+[38;2;129;162;190mCurrent run[0m
+
+[38;2;150;152;150mrunning with no output, run 3, respawns on exit[0m

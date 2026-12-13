@@ -16,6 +16,7 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/model"
+	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/toolset"
@@ -1692,5 +1693,80 @@ func TestALabelledStartTakesAReservedMemberAndCarriesItsIdentity(t *testing.T) {
 	slices.Sort(shownModels)
 	if !slices.Equal(shownModels, []string{"explorer (Claude Haiku 5@high)", "explorer (gpt-6-luna@medium)"}) {
 		t.Errorf("the person sees %v", shownModels)
+	}
+}
+
+func TestProvisionalDeltaOnlyContainsTheCurrentBlock(t *testing.T) {
+	current := &child{Snapshot: Snapshot{Name: "tame-adder", State: subagentrecord.Running}}
+	manager := &Manager{options: Options{Now: time.Now}, children: map[string]*child{current.Name: current}}
+	check := func(want agent.Delta) {
+		t.Helper()
+		got, isRunning, err := manager.ReadConversation(current.Name, func() error { return nil })
+		if err != nil || !isRunning || got != want {
+			t.Fatalf("got %+v, running %t, error %v, want %+v", got, isRunning, err, want)
+		}
+	}
+	check(agent.Delta{})
+	manager.markActivity(current, agent.Update{Delta: &agent.Delta{Kind: agent.ModelReasoningEvent, Text: "thinking"}})
+	check(agent.Delta{Kind: agent.ModelReasoningEvent, Text: "thinking"})
+	manager.markActivity(current, agent.Update{Delta: &agent.Delta{Kind: agent.ModelMessageEvent, Text: "first"}})
+	manager.markActivity(current, agent.Update{Delta: &agent.Delta{Kind: agent.ModelMessageEvent, Text: " part"}})
+	check(agent.Delta{Kind: agent.ModelMessageEvent, Text: "first part"})
+	manager.markActivity(current, agent.Update{Event: &agent.Event{Kind: agent.ModelMessageEvent, Text: "first part"}})
+	check(agent.Delta{})
+	manager.markActivity(current, agent.Update{Delta: &agent.Delta{Kind: agent.ModelMessageEvent, Text: "repeat"}})
+	manager.resetLiveActivity(current)
+	check(agent.Delta{})
+}
+
+func TestChildConversationShowsProseExactlyOnceAtTheJournalBoundary(t *testing.T) {
+	directory := t.TempDir()
+	current := &child{Snapshot: Snapshot{Name: "tame-adder", State: subagentrecord.Running}}
+	manager := &Manager{options: Options{Now: time.Now}, children: map[string]*child{current.Name: current}}
+	writer, err := store.CreateNamed(directory, current.Name, store.Meta{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = writer.Close() }()
+	recorder := record.New(writer)
+	write := func(event agent.Event) {
+		t.Helper()
+		if err := manager.recordUpdate(current, agent.Update{Event: &event}, recorder); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(agent.Event{Kind: agent.UserMessageEvent, Text: "Question"})
+	for _, kind := range []agent.Kind{agent.ModelReasoningEvent, agent.ModelMessageEvent} {
+		text := "content of " + string(kind)
+		manager.markActivity(current, agent.Update{Delta: &agent.Delta{Kind: kind, Text: text}})
+		check := func() {
+			t.Helper()
+			var count int
+			delta, isRunning, err := manager.ReadConversation(current.Name, func() error {
+				if current.conversationMutex.TryLock() {
+					current.conversationMutex.Unlock()
+					t.Fatal("the journal could change before the reader gets the current text")
+				}
+				stored, err := store.Read(directory, current.Name)
+				if err != nil {
+					return err
+				}
+				for _, event := range stored.Events {
+					if event.Kind == kind && event.Text == text {
+						count++
+					}
+				}
+				return nil
+			})
+			if delta.Kind == kind && delta.Text == text {
+				count++
+			}
+			if err != nil || !isRunning || count != 1 {
+				t.Fatalf("got %d copies of %s, running %t, error %v", count, kind, isRunning, err)
+			}
+		}
+		check()
+		write(agent.Event{Kind: kind, Text: text})
+		check()
 	}
 }

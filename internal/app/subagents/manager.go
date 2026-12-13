@@ -129,6 +129,8 @@ type Progress struct {
 type child struct {
 	Snapshot
 
+	conversationMutex sync.Mutex
+
 	cancel       context.CancelFunc
 	over         chan struct{}
 	stopReason   string
@@ -143,6 +145,8 @@ type child struct {
 	lastIntent   string
 	activityKind agent.Kind
 	liveActivity string
+	proseKind    agent.Kind
+	prose        strings.Builder
 }
 
 type Catalogue struct {
@@ -553,6 +557,29 @@ func (self *Manager) Progress() []Progress {
 	return progress
 }
 
+func (self *Manager) ReadConversation(name string, refresh func() error) (agent.Delta, bool, error) {
+	if self == nil {
+		return agent.Delta{}, false, refresh()
+	}
+	self.mutex.Lock()
+	current := self.children[name]
+	self.mutex.Unlock()
+	if current == nil {
+		return agent.Delta{}, false, refresh()
+	}
+	current.conversationMutex.Lock()
+	defer current.conversationMutex.Unlock()
+	if err := refresh(); err != nil {
+		return agent.Delta{}, false, err
+	}
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	if !current.State.IsLive() || current.prose.Len() == 0 {
+		return agent.Delta{}, current.State.IsLive(), nil
+	}
+	return agent.Delta{Kind: current.proseKind, Text: current.prose.String()}, true, nil
+}
+
 func (self *Manager) ListSnapshots() []Snapshot {
 	snapshots, _ := self.snapshots(nil)
 	return snapshots
@@ -892,6 +919,7 @@ func (self *Manager) run(ctx context.Context, current *child, writer *store.Writ
 
 	self.mutex.Lock()
 	current.State = state
+	current.prose.Reset()
 	current.Answer = answer
 	current.Failure = subagentrecord.FailureOf(agent.Event{Failure: failure})
 	current.EndedAt = self.options.Now()
@@ -960,14 +988,12 @@ func (self *Manager) converse(ctx context.Context, current *child, writer *store
 				streamError = failure
 				break
 			}
-			self.markActivity(current, update)
 			if update.Event == nil {
+				self.markActivity(current, update)
 				continue
 			}
-			event := *update.Event
-			runEvents = append(runEvents, event)
-			self.count(current, event)
-			if err := recorder.Event(event); err != nil {
+			runEvents = append(runEvents, *update.Event)
+			if err := self.recordUpdate(current, update, recorder); err != nil {
 				return runAnswer(runEvents), err
 			}
 		}
@@ -1002,10 +1028,19 @@ const (
 	statusOutputLines = 5
 )
 
+func (self *Manager) recordUpdate(current *child, update agent.Update, recorder *record.Recorder) error {
+	current.conversationMutex.Lock()
+	defer current.conversationMutex.Unlock()
+	self.markActivity(current, update)
+	self.count(current, *update.Event)
+	return recorder.Event(*update.Event)
+}
+
 func (self *Manager) resetLiveActivity(current *child) {
 	self.mutex.Lock()
 	current.activityKind = ""
 	current.liveActivity = ""
+	current.prose.Reset()
 	self.mutex.Unlock()
 }
 
@@ -1034,11 +1069,17 @@ func (self *Manager) markActivity(current *child, update agent.Update) {
 func captureLiveActivity(current *child, update agent.Update) {
 	if update.Delta != nil && update.Delta.Text != "" &&
 		(update.Delta.Kind == agent.ModelMessageEvent || update.Delta.Kind == agent.ModelReasoningEvent) {
+		if current.proseKind != update.Delta.Kind {
+			current.prose.Reset()
+			current.proseKind = update.Delta.Kind
+		}
+		current.prose.WriteString(update.Delta.Text)
 		appendLiveActivity(current, update.Delta.Kind, update.Delta.Text, false)
 	}
 	if update.Event == nil {
 		return
 	}
+	current.prose.Reset()
 	if text := liveEventText(*update.Event); text != "" {
 		appendLiveActivity(current, update.Event.Kind, text, true)
 	}

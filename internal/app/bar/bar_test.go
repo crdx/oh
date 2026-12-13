@@ -11,12 +11,15 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/cycle"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/segment"
+	"crdx.org/oh/internal/app/segment/activitySpinner"
 	"crdx.org/oh/internal/app/segment/approvals"
 	"crdx.org/oh/internal/app/segment/localTime"
 	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/util/strutil"
@@ -80,11 +83,11 @@ func TestInfoDrawsEveryAvailableNonemptySegmentAndSummarisesTheEmptyOnes(t *test
 		},
 	})
 
-	info, err := configuration.RenderInfo(segment.Context{})
+	info, err := configuration.Info(segment.Context{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := strutil.VisibleEscapes(info) + "\n"
+	got := strutil.VisibleEscapes(modal.Content{Sections: []modal.Section{info}}.PrintText()) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "info.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -234,11 +237,11 @@ func TestInfoLeavesTheStylingOfEveryRealSegmentToTheSegment(t *testing.T) {
 	}, func() time.Time { return drawnAt })
 	configuration := NewConfiguration(registry, segment.Layout{})
 
-	info, err := configuration.RenderInfo(segment.Context{})
+	info, err := configuration.Info(segment.Context{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := strutil.VisibleEscapes(info) + "\n"
+	got := strutil.VisibleEscapes(modal.Content{Sections: []modal.Section{info}}.PrintText()) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "info-segments.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -353,4 +356,69 @@ func TestSegmentsUseTheSpaceThatAnOversizedPlacementCannotUse(t *testing.T) {
 	if ruler.Left != "" || ruler.Center != "centre" || ruler.Right != "" {
 		t.Errorf("unused space did not reach the centre: %+v", ruler)
 	}
+}
+
+func TestInfoReusesSegmentsOutsideTheBarAndRefreshesTheirValues(t *testing.T) {
+	var instances int
+	var status fittingSegment
+	configuration := NewConfiguration(segment.Registry{
+		gitStatusSegment: func(segment.Options) (segment.Segment, error) {
+			instances++
+			status = fittingSegment{""}
+			return status, nil
+		},
+	}, nil)
+	check := func(want string, count int) {
+		t.Helper()
+		fields, err := configuration.Info(segment.Context{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := style.Plain(modal.Content{Sections: []modal.Section{fields}}.PrintText())
+		if !strings.Contains(got, want) || instances != count {
+			t.Fatalf("got %q after %d creations, want %q after %d", got, instances, want, count)
+		}
+	}
+	check(tr.EmptySegments, 1)
+	status[0] = "dirty"
+	check("dirty", 1)
+	status[0] = "clean"
+	check("clean", 1)
+	configuration.ReplaceLayout(segment.Layout{segment.TopLeft: {
+		segment.Instance{Name: gitStatusSegment, Segment: fixedSegment("configured")},
+	}})
+	check("configured", 1)
+	configuration.ReplaceLayout(nil)
+	check(tr.EmptySegments, 2)
+}
+
+func TestInfoFollowsTheSpinnerWithOrWithoutABarEntry(t *testing.T) {
+	isRunning := false
+	now := time.Unix(0, 0)
+	registry := segment.Registry{
+		activitySpinnerSegment: activitySpinner.New(func() bool { return isRunning }, func() time.Time { return now }),
+	}
+	configuration := NewConfiguration(registry, nil)
+	check := func(want string) {
+		t.Helper()
+		fields, err := configuration.Info(segment.Context{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := (modal.Content{Sections: []modal.Section{fields}}).PrintText(); got != style.Info(activitySpinnerSegment)+"  "+want {
+			t.Fatalf("got %q, want the spinner with value %q", got, want)
+		}
+	}
+	check(style.Dim("·✦·"))
+	isRunning = true
+	check(style.Spinner("✦··"))
+	now = now.Add(200 * time.Millisecond)
+	check(style.Spinner("··✦"))
+	configuration.ReplaceLayout(segment.Layout{segment.TopRight: {
+		segment.Instance{Name: activitySpinnerSegment, Segment: fixedSegment("custom")},
+	}})
+	check("custom")
+	configuration.ReplaceLayout(nil)
+	isRunning = false
+	check(style.Dim("·✦·"))
 }

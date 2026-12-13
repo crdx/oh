@@ -2,11 +2,17 @@
 
 ## [Next]
 
+- Show large outputs in live scrollable modal dialogs
 - Rename the system-prompt-file target to system-file
+- Drop the "all" parameter to the grants and subs commands
 - Focus ESC and ^D on feedback dismissal and interruption
 - Focus ESC and ^C on interaction cancellation
 - Show descriptions beside command completions
+- Rewrite and simplify keyboard help dialog
+- Show exit codes beside failed tasks, and compress output
+- Sort finished tasks newest first
 - Add activity spinner back to info dialog
+- Describe each target in the help dialog
 
 ## [0.40.2] — 2026-12-14
 

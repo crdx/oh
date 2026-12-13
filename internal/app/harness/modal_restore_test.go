@@ -1,0 +1,303 @@
+package harness
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+
+	"crdx.org/oh/internal/app/ansi"
+	"crdx.org/oh/internal/app/graphics"
+	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/internal/app/modal"
+	"crdx.org/oh/internal/app/output"
+	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/internal/app/width"
+)
+
+type overlayPair struct {
+	plain, layered  *output.Screen
+	normal, covered strings.Builder
+	columns, lines  int
+}
+
+func newOverlayPair(columns int, lines int) *overlayPair {
+	pair := &overlayPair{columns: columns, lines: lines}
+	pair.plain = output.NewTerminalOfSize(&pair.normal, columns, lines)
+	pair.layered = output.NewTerminalOfSize(&pair.covered, columns, lines)
+	return pair
+}
+
+func (self *overlayPair) draw(draw func(*output.Screen)) {
+	for _, screen := range []*output.Screen{self.plain, self.layered} {
+		screen.Sync(func() { draw(screen) })
+	}
+}
+
+func (self *overlayPair) check(t *testing.T, step string, dialog *modal.Dialog) {
+	t.Helper()
+	normal := self.normal.String()
+	covered := self.covered.String()
+	want := playScreenOfSize(t, normal, self.columns, self.lines)
+	got := playScreenOfSize(t, covered, self.columns, self.lines)
+	if dialog != nil {
+		normal += dialog.Frame(self.columns, self.lines)
+	}
+	requireSameVisibleScreenOfSize(t, step, self.columns, self.lines, normal, covered)
+	if got.WasDrawnAboveTheScreen() || got.WasScreenErasedWhole() || got.TopRow() != want.TopRow() {
+		t.Fatalf("%s: the dialog disturbed the viewport", step)
+	}
+	if want.CursorRow() != got.CursorRow() || want.CursorColumn() != got.CursorColumn() {
+		t.Fatalf("%s: cursor at %d,%d, want %d,%d", step, got.CursorRow(), got.CursorColumn(), want.CursorRow(), want.CursorColumn())
+	}
+	if dialog == nil && !slices.Equal(trimmedScreenRows(got.copied()), trimmedScreenRows(want.copied())) {
+		t.Fatalf("%s: the dialog changed the text copied from the terminal", step)
+	}
+	if t.Failed() {
+		t.FailNow()
+	}
+}
+
+func TestModalSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
+	for _, columns := range []int{8, 9, 10, 11, 23, 40, 77} {
+		for _, lines := range []int{3, 6, 9, 10, 11, 20, 31, 40} {
+			t.Run(fmt.Sprintf("%dx%d", columns, lines), func(t *testing.T) {
+				pair := newOverlayPair(columns, lines)
+				pair.plain.Line("early")
+				pair.layered.Line("early")
+				pair.draw(func(screen *output.Screen) {
+					screen.MarkedPanelLine(style.User("hello"))
+					screen.Footer([]string{"draft"}, 0, 3)
+					screen.DrawArrivingReasoning([]string{"first"}, 0)
+				})
+				dialog := modal.New(modal.Content{Title: "View", Text: strings.Repeat("More\n", lines) + "Last"})
+				pair.layered.ShowModal(dialog.Overlay(columns, lines))
+				pair.check(t, "open", dialog)
+				pair.draw(func(screen *output.Screen) {
+					screen.DrawReasoning([]string{"first", "second"})
+					screen.Seal()
+					screen.Footer([]string{"draft", "more"}, 1, 2)
+				})
+				pair.check(t, "thought sealed", dialog)
+				for _, length := range []int{1, lines - 1, lines, lines + 1, 3 * lines} {
+					text := style.Info(strings.Repeat(strings.Repeat("a", columns-1)+"界", length))
+					rows := width.Fold(text, columns)
+					pair.draw(func(screen *output.Screen) {
+						if !screen.DrawArrivingAnswer(rows, len(rows)-1) {
+							t.Fatal("the stream rewrote a committed row")
+						}
+					})
+					pair.check(t, fmt.Sprintf("stream after %d fragments", length), dialog)
+				}
+				pair.layered.CloseModal()
+				pair.check(t, "closed mid-answer", nil)
+				dialog.Apply(key.Key{Code: key.End})
+				pair.layered.ShowModal(dialog.Overlay(columns, lines))
+				pair.draw(func(screen *output.Screen) {
+					screen.Seal()
+					screen.Line("finished")
+					screen.Footer([]string{"draft"}, 0, 1)
+				})
+				pair.check(t, "sealed", dialog)
+				pair.layered.CloseModal()
+				pair.check(t, "closed again", nil)
+				if strings.Contains(pair.covered.String(), ansi.EraseScrollback) {
+					t.Error("viewing a modal cleared scrollback")
+				}
+			})
+		}
+	}
+}
+
+func TestGoldenModalRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
+	const columns, lines = 48, 12
+	pair := newOverlayPair(columns, lines)
+	picture, ok := pair.layered.PictureCache().PlacePNG(drawnPNGFor(t, 180, 80), graphics.Size{Width: 180, Height: 80}, graphics.Box{Cells: 18, Rows: 4})
+	if !ok {
+		t.Fatal("could not place the picture")
+	}
+	pair.draw(func(screen *output.Screen) {
+		screen.Footer([]string{"draft"}, 0, 0)
+		screen.DrawAnswer(width.HardRows(append([]string{"here it is:"}, picture...)))
+		screen.Seal()
+	})
+	dialog := modal.New(modal.Content{Title: "Picture", Text: "Details"})
+	before := pair.covered.Len()
+	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	pair.check(t, "over picture", dialog)
+	opened := pair.covered.Len()
+	pair.layered.CloseModal()
+	pair.check(t, "picture restored", nil)
+	stream := pair.covered.String()
+	compareWithGolden(t, "modal-pictures", ".ansi", map[string]func() string{
+		"1. picture": func() string { return stream[:before] },
+		"2. open":    func() string { return stream[before:opened] },
+		"3. restore": func() string { return stream[opened:] },
+	})
+	if count := strings.Count(pair.covered.String(), "f=100"); count != 1 {
+		t.Errorf("the picture was transmitted %d times, want once", count)
+	}
+}
+
+func TestGoldenModalRestoration(t *testing.T) {
+	const columns, lines = 42, 12
+	pair := newOverlayPair(columns, lines)
+	dialog := modal.New(modal.Content{Title: "Review", Text: "Reviewing a change\n\nKeep the current draft."})
+	passes := map[string]func() string{}
+	capture := func(name string, active *modal.Dialog) {
+		t.Helper()
+		pair.check(t, name, active)
+		frame := playScreenOfSize(t, pair.covered.String(), columns, lines)
+		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+	}
+	pair.draw(func(screen *output.Screen) {
+		screen.TopPad()
+		screen.MarkedPanelLine(style.User("the original question"))
+		screen.Footer([]string{"a draft"}, 0, 3)
+		screen.DrawArrivingAnswer(width.Fold("A partial answer", columns), 0)
+	})
+	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	capture("1. over a partial answer", dialog)
+	pair.draw(func(screen *output.Screen) {
+		screen.DrawAnswer(width.Fold(strings.Repeat("A partial answer continued. ", 16), columns))
+		screen.Footer([]string{"a draft", "on two lines"}, 1, 5)
+	})
+	capture("2. flowing across both borders", dialog)
+	pair.layered.CloseModal()
+	capture("3. soft wraps restored", nil)
+	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	pair.draw(func(screen *output.Screen) {
+		screen.Reset()
+		screen.MarkedPanelLine(style.User("the replayed question"))
+		screen.Line("The new answer after redraw.")
+		screen.Footer([]string{"a draft"}, 0, 2)
+	})
+	capture("4. still open after redraw", dialog)
+	pair.layered.CloseModal()
+	capture("5. only the new frame returns", nil)
+	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	pair.draw(func(screen *output.Screen) {
+		screen.InertFooter([]string{"Continue?", "", "[Yes]  No"}, 2, output.Pins{}, 0)
+	})
+	capture("6. question behind the dialog", dialog)
+	pair.layered.CloseModal()
+	capture("7. question uncovered", nil)
+	compareWithGolden(t, "modal-restoration", ".screen", passes)
+}
+
+func TestEveryModalCloseKeyReturnsToTheUnchangedDraft(t *testing.T) {
+	for _, press := range []key.Key{
+		{Code: key.Escape},
+		undoKey('c'),
+		shortcutHelpKey(),
+	} {
+		conversation, _, input, history, drawn := undoFixture(t)
+		input.SetText("keep this draft")
+		conversation.show(input)
+		before := drawn.String()
+		for range 2 {
+			conversation.handleKeypressAndShowInput(input, history, shortcutHelpKey())
+			conversation.handleKeypressAndShowInput(input, history, key.Key{Code: key.End})
+			if conversation.dialog == nil {
+				t.Fatal("shortcut help never opened")
+			}
+			for _, ignored := range []key.Key{{Code: key.Rune, Value: 'q'}, undoKey('d')} {
+				if !conversation.handleKeypressAndShowInput(input, history, ignored) || conversation.dialog == nil || conversation.currentTurn.Cancelled() {
+					t.Fatalf("%+v closed the dialog or stopped work", ignored)
+				}
+			}
+			if !conversation.handleKeypressAndShowInput(input, history, press) || conversation.dialog != nil || conversation.currentTurn.Cancelled() {
+				t.Fatalf("%+v did not close just the dialog", press)
+			}
+			if input.Text() != "keep this draft" {
+				t.Fatalf("%+v changed the draft to %q", press, input.Text())
+			}
+			requireSameVisibleScreenOfSize(t, "shortcut dismissal", replayColumns, replayLines, before, drawn.String())
+		}
+		conversation.finish()
+	}
+}
+
+func TestGoldenModalPreservesTheShellAboveTheConversation(t *testing.T) {
+	const columns, lines = 50, 15
+	passes := map[string]func() string{}
+	for _, test := range []struct {
+		name      string
+		prefix    int
+		hasReport bool
+	}{
+		{"shell above", 3, true},
+		{"launch near the bottom", 13, true},
+		{"no cursor reply", 4, false},
+	} {
+		pair := newOverlayPair(columns, lines)
+		for index := range test.prefix {
+			line := style.Accent(fmt.Sprintf("shell line %02d", index+1)) + "\r\n"
+			pair.normal.WriteString(line)
+			pair.covered.WriteString(line)
+		}
+		pair.draw(func(screen *output.Screen) {
+			screen.Line("ready")
+			screen.Footer([]string{"ruler", "draft", "end"}, 1, 3)
+		})
+		initial := playScreenOfSize(t, pair.covered.String(), columns, lines)
+		row := 0
+		if test.hasReport {
+			row = initial.CursorRow() - initial.TopRow() + 1
+		}
+		pair.layered.ObserveCursorRow(row)
+		dialog := modal.New(modal.Content{Title: "View", Text: "first\nsecond\nthird\nfourth\nfifth\nlast"})
+		capture := func(stage string) {
+			t.Helper()
+			opened := playScreenOfSize(t, pair.covered.String(), columns, lines)
+			passes[test.name+" / "+stage] = func() string { return strings.Join(trimmedScreenRows(opened.onScreen()), "\n") }
+			plain := playScreenOfSize(t, pair.normal.String(), columns, lines)
+			if opened.TopRow() != plain.TopRow() || opened.CursorRow() != plain.CursorRow() || opened.CursorColumn() != plain.CursorColumn() {
+				t.Fatalf("%s / %s: the modal moved the viewport or cursor", test.name, stage)
+			}
+			for index, line := range plain.onScreen() {
+				if strings.HasPrefix(line, "shell line") && opened.onScreen()[index] != line {
+					t.Fatalf("%s / %s: shell row %q was overwritten", test.name, stage, line)
+				}
+			}
+		}
+		capture("1. before")
+		pair.layered.ShowModal(dialog.Overlay(pair.layered.ModalSize()))
+		capture("2. open")
+		pair.layered.CloseModal()
+		pair.check(t, test.name+" closed", nil)
+		capture("3. restored")
+		pair.layered.ShowModal(dialog.Overlay(pair.layered.ModalSize()))
+		for _, count := range []int{2, 5, 13} {
+			pair.draw(func(screen *output.Screen) {
+				screen.Line(strings.Repeat("more text\n", count) + "next")
+			})
+			pair.layered.ShowModal(dialog.Overlay(pair.layered.ModalSize()))
+			capture(fmt.Sprintf("4. grew by %02d", count))
+		}
+		pair.layered.CloseModal()
+		pair.check(t, test.name+" after scrolling", nil)
+	}
+	compareWithGolden(t, "modal-shell", ".screen", passes)
+}
+
+func TestChangingOnlyTheBottomBarDoesNotSendTheModalAgain(t *testing.T) {
+	const columns, lines = 100, 24
+	pair := newOverlayPair(columns, lines)
+	pair.draw(func(screen *output.Screen) {
+		screen.Line(strings.Repeat("earlier\n", lines))
+		screen.Footer([]string{"ruler", "draft", "tick one"}, 1, 3)
+	})
+	dialog := modal.New(modal.Content{Title: "Details", Text: "unchanged content"})
+	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	opened := pair.covered.Len()
+	pair.draw(func(screen *output.Screen) {
+		screen.Footer([]string{"ruler", "draft", "tick two"}, 1, 3)
+	})
+	if strings.Contains(pair.covered.String()[opened:], "unchanged content") {
+		t.Fatal("a change below the modal repainted the entire modal")
+	}
+	pair.check(t, "footer only", dialog)
+	pair.layered.CloseModal()
+	pair.check(t, "footer after close", nil)
+}

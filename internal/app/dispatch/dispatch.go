@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/pkg/agent"
 )
@@ -27,6 +28,7 @@ const (
 type Actions struct {
 	EmitEvent                 func(agent.Event)
 	SendPrompt                func(string)
+	ShowDialog                func(modal.Content)
 	ShowFeedback              func(string, agent.Status)
 	ShowIndentedFeedback      func(string, agent.Status, int)
 	ShowListingFeedback       func(string, agent.Status)
@@ -79,6 +81,10 @@ func (self Actions) Emit(event agent.Event) {
 
 func (self Actions) Send(message string) {
 	self.SendPrompt(message)
+}
+
+func (self Actions) Dialog(content modal.Content) {
+	self.ShowDialog(content)
 }
 
 func (self Actions) Notice(message string) {

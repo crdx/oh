@@ -12,9 +12,9 @@ import (
 	"slices"
 	"strings"
 
-	"crdx.org/oh/internal/app/column"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/contextsource"
+	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/prompt"
 	"crdx.org/oh/internal/app/revocation"
@@ -65,7 +65,7 @@ type Options struct {
 	Forwards          Forwards
 	Tasks             Tasks
 	Subagents         Subagents
-	GetInfo           func() (string, error)
+	GetInfo           func() (modal.Section, error)
 	GetContextSources func() ContextSources
 	GetModelChoices   func() []model.Choice
 	GetSessionChoices func() []slash.ArgumentChoice
@@ -96,10 +96,7 @@ type ContextSources struct {
 	SystemSources  []contextsource.Source
 	ProjectSources []contextsource.Source
 	SessionSources []contextsource.Source
-}
-
-func (self ContextSources) IsEmpty() bool {
-	return len(self.SystemSources) == 0 && len(self.ProjectSources) == 0 && len(self.SessionSources) == 0
+	SystemPrompt   string
 }
 
 type commandEnvironment struct {
@@ -123,7 +120,7 @@ type commandEnvironment struct {
 	forwards          Forwards
 	tasks             Tasks
 	subagents         Subagents
-	getInfo           func() (string, error)
+	getInfo           func() (modal.Section, error)
 	getContextSources func() ContextSources
 	getModelChoices   func() []model.Choice
 	getSessionChoices func() []slash.ArgumentChoice
@@ -213,8 +210,8 @@ func buildCommands(environment commandEnvironment) (slash.CommandSet, error) {
 
 	var set slash.CommandSet
 	var help slash.Command
-	help = helpCommand(func() string {
-		return helpText(set.Usages(), systemCommandPrefix+help.Name, targetNames)
+	help = helpCommand(func() modal.Content {
+		return helpDialog(set.Usages(), systemCommandPrefix+help.Name, targetNames)
 	})
 	commands := []slash.Command{
 		shellCommand(environment),
@@ -391,7 +388,7 @@ func locationTargets(environment commandEnvironment) map[string]commandTarget {
 	return targets
 }
 
-func helpCommand(getHelp func() string) slash.Command {
+func helpCommand(getHelp func() modal.Content) slash.Command {
 	return slash.Command{
 		Name:        "help",
 		Description: tr.HelpDescription,
@@ -400,7 +397,7 @@ func helpCommand(getHelp func() string) slash.Command {
 				return slash.Usage()
 			}
 
-			context.PlainNotice(getHelp())
+			context.Dialog(getHelp())
 			return nil
 		},
 	}
@@ -415,54 +412,24 @@ func contextCommand(getSources func() ContextSources) slash.Command {
 				return slash.Usage()
 			}
 
-			sources := getSources()
-			if sources.IsEmpty() {
-				context.Notice(tr.NoContextSources)
-				return nil
-			}
-			context.PlainNoticeListing(formatContextSources(sources))
-			return nil
+			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
+				sources := getSources()
+				return modal.Listing(tr.ContextDialogTitle, tr.NoContextSources,
+					contextSection(tr.SystemContextHeading, sources.SystemSources),
+					contextSection(tr.ProjectContextHeading, sources.ProjectSources),
+					contextSection(tr.SessionContextHeading, sources.SessionSources),
+				), nil
+			})
 		},
 	}
 }
 
-func formatContextSources(sources ContextSources) string {
-	sections := []struct {
-		heading string
-		sources []contextsource.Source
-	}{
-		{heading: tr.SystemContextHeading, sources: sources.SystemSources},
-		{heading: tr.ProjectContextHeading, sources: sources.ProjectSources},
-		{heading: tr.SessionContextHeading, sources: sources.SessionSources},
+func contextSection(heading string, sources []contextsource.Source) modal.Section {
+	section := modal.Section{Heading: heading, FirstColumn: table.Right}
+	for _, source := range sources {
+		section.Add(style.Subtle(util.FormatEstimatedTokens(source.EstimatedTokens)), paintSourceName(source))
 	}
-
-	var rows [][]string
-	for _, section := range sections {
-		for _, source := range section.sources {
-			rows = append(rows, []string{util.FormatEstimatedTokens(source.EstimatedTokens), source.DisplayName()})
-		}
-	}
-	contextTable := table.New(
-		table.Column{Align: table.Right, Style: style.Dim},
-		table.Column{},
-	).Fit(rows)
-	var listings []string
-	for _, section := range sections {
-		if len(section.sources) == 0 {
-			continue
-		}
-
-		listing := []string{style.Info(section.heading)}
-		for _, source := range section.sources {
-			listing = append(listing, "  "+contextTable.Row([]string{
-				util.FormatEstimatedTokens(source.EstimatedTokens),
-				paintSourceName(source),
-			}, 0))
-		}
-		listings = append(listings, strings.Join(listing, "\n"))
-	}
-
-	return strings.Join(listings, "\n")
+	return section
 }
 
 func paintSourceName(source contextsource.Source) string {
@@ -475,7 +442,7 @@ func paintSourceName(source contextsource.Source) string {
 	return filepath.Dir(directory) + string(filepath.Separator) + style.Skill(name) + string(filepath.Separator) + filepath.Base(source.Path)
 }
 
-func infoCommand(getInfo func() (string, error)) slash.Command {
+func infoCommand(getInfo func() (modal.Section, error)) slash.Command {
 	return slash.Command{
 		Name:        "info",
 		Description: tr.InfoDescription,
@@ -484,12 +451,10 @@ func infoCommand(getInfo func() (string, error)) slash.Command {
 				return slash.Usage()
 			}
 
-			info, err := getInfo()
-			if err != nil {
-				return err
-			}
-			context.PlainNoticeListing(info)
-			return nil
+			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
+				info, err := getInfo()
+				return modal.Content{Title: tr.InfoDialogTitle, Sections: []modal.Section{info}}, err
+			})
 		},
 	}
 }
@@ -530,17 +495,30 @@ func commandsRequiringPersistedSession(isSessionPersisted func() bool, commands 
 	return commands
 }
 
-func helpText(commandUsages []string, hiddenCommandUsage string, targetNames []string) string {
-	visibleCommandUsages := slices.DeleteFunc(commandUsages, func(usage string) bool { return usage == hiddenCommandUsage })
-	usesTargets := slices.ContainsFunc(visibleCommandUsages, func(usage string) bool {
-		return strings.Contains(usage, targetPlaceholder)
-	})
-	sections := []string{style.Info(tr.CommandsHeading) + "\n" + slash.HelpIndent + strings.Join(visibleCommandUsages, "\n"+slash.HelpIndent)}
-	if usesTargets {
-		targetRows := column.Rows(targetNames, slash.HelpWidth-len(slash.HelpIndent))
-		sections = append(sections, style.Info(tr.TargetsHeading)+"\n"+slash.HelpIndent+strings.Join(targetRows, "\n"+slash.HelpIndent))
+func helpDialog(commandUsages []string, hiddenCommandUsage string, targetNames []string) modal.Content {
+	commands := modal.Section{Heading: tr.CommandsHeading}
+	usesTargets := false
+	for _, usage := range commandUsages {
+		if usage == hiddenCommandUsage {
+			continue
+		}
+		name, arguments, hasArguments := strings.Cut(usage, " ")
+		if !hasArguments {
+			commands.Add(style.Normal(name))
+			continue
+		}
+		commands.AddLabelledRow(name, arguments)
+		usesTargets = usesTargets || strings.Contains(usage, targetPlaceholder)
 	}
-	return strings.Join(sections, "\n\n")
+	content := modal.Content{Title: tr.HelpDialogTitle, Sections: []modal.Section{commands}}
+	if usesTargets {
+		targets := modal.Section{Heading: tr.TargetsHeading}
+		for _, name := range targetNames {
+			targets.AddLabelledRow(name, tr.TargetDescriptions[name])
+		}
+		content.Sections = append(content.Sections, targets)
+	}
+	return content
 }
 
 func staticTarget(values ...string) commandTarget {

@@ -72,3 +72,27 @@ func TestAReplyThatNeverComesKeepsEverythingTyped(t *testing.T) {
 		t.Errorf("kept %q, want everything typed", kept[:count])
 	}
 }
+
+func TestCursorRowPreservesKeysTypedDuringTheQuery(t *testing.T) {
+	t.Cleanup(func() { takeHeld(make([]byte, maximumRead)) })
+	controller, terminal := ptytest.Open(t)
+	restore, err := Raw(terminal, terminal)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restore()
+	go func() {
+		request := make([]byte, len(CursorQuery))
+		if _, err := io.ReadFull(controller, request); err != nil || string(request) != CursorQuery {
+			return
+		}
+		_, _ = controller.WriteString("typed\x1b[12;4R")
+	}()
+	if got := CursorRow(terminal, terminal); got != 12 {
+		t.Fatalf("cursor row = %d, want 12", got)
+	}
+	keys := make([]byte, maximumRead)
+	if got := string(keys[:takeHeld(keys)]); got != "typed" {
+		t.Fatalf("kept %q, want the keys typed around the reply", got)
+	}
+}

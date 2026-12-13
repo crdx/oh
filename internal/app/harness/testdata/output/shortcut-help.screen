@@ -1,167 +1,277 @@
 === all shortcuts / 100 columns ===
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Keyboard shortcuts
 
-^/ or ^?            Show or close this reference
-^D                  Quit from an empty draft
-^C twice / ^U       Clear the draft without stopping work
-Shift+Enter / ^J    Insert a newline
-Enter / Alt+Enter   Send the draft
-^Z                  Take back the last turn
-Enter twice         Continue, or send the pending notices
-
-Editing
-Tab                 Complete a word or choose a suggestion
-Up / Down           Move by line or recall the history
-^R                  Search the input history
-Home / ^A           Move to the start of the line
-End / ^E            Move to the end of the line
-^Left / ^Right      Move by word
-^Backspace / ^W     Delete the previous word
-^Delete             Delete the next word
-^K                  Delete to the end of the line
-^G                  Edit the draft externally
-^S                  Stash the draft or restore the latest stash
-^Shift+S            Swap the draft with the latest stash
-^L                  Redraw the conversation
-^.                  Reply to the last answer in the editor
-
-Access: press ^X, then a letter
-Escape / ^C         Cancel the mode prefix
-w                   Toggle workspace writes
-x                   Toggle shell execution
-n                   Toggle host network
-g                   Toggle repository history
-s                   Toggle subagents
-l                   Toggle lookup
-
-^/ or ^C closes · ↑/↓ scrolls
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+          ╭── Keyboard ──────────────────────────────────────────────────────────────────╮
+          │ General                                                                      │
+          │   ^/ or ^?           Toggle this reference                                   │
+          │   ^L                 Repaint the conversation                                │
+          │   ^D                 Quit when idle with an empty draft                      │
+          │   Alt+Enter          Draft: Send now, stopping any running turn              │
+          │   Enter              Draft: Send when idle, queue during a turn              │
+          │   Enter twice        Empty Draft: Send queued messages                       │
+          │                      No Queue: Send notices or continue when idle            │
+          │   ^Z                 Queue: Take back the newest message                     │
+          │                      No Queue: Undo the last turn if it used no tools        │
+          │   ^C                 Cancel a pending undo                                   │
+          │                                                                              │
+          │ Cancellation                                                                 │
+          │   Esc or ^C          Question: Cancel                                        │
+          │                      Mode Prefix: Cancel                                     │
+          │                      Editor: Cancel external editing                         │
+          │                      Dialog: Close                                           │
+          │   Esc or ^D          Feedback: Dismiss first                                 │
+          │                      Running: Stop the command, then the turn                │
+          │                                                                              │
+          │ Choosing                                                                     │
+          │   Tab                Word: Show suggestions or accept the selection          │
+          │                      Snippet: Expand it at the end of the draft              │
+          │                      Empty Draft: Cycle speed dial                           │
+          │   Up, Down           Dialog or Question: Scroll by line                      │
+          │                                                                              │
+          │ Editing                                                                      │
+          │   ^R                 Search input history; repeat for the previous match     │
+          │   Shift+Enter or ^J  Insert a newline                                        │
+          │   ^C twice or ^U     Clear the draft and any search without stopping work    │
+          │   ^S                 Stash the draft or restore the latest stash if empty    │
+          │   ^Shift+S           Swap the draft with the latest stash                    │
+          │   ^G                 Edit the draft externally                               │
+          │   ^.                 Reply to the last answer in the editor                  │
+          │                                                                              │
+          │ Modes                                                                        │
+          │   ^X                 w: Write                                                │
+          │                      x: Shell                                                │
+          │                      g: Git                                                  │
+          │                      s: Subagents                                            │
+          │                      n: Network                                              │
+          │                      l: Lookup                                               │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          │                                                                              │
+          ╰──────────────────────────────────────────────────────────────────────────────╯
 === approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
-Keyboard shortcuts
-
-^/ or ^?            Show or close this reference
-Escape / ^C         Cancel the question
-Enter               Choose the selected answer
-Left / Right / Tab  Select an answer
-Up / Down           Scroll the question details
-y                   Yes
-n                   No
-
-^/ or ^C closes · ↑/↓ scrolls
-──────────────────────────────────────────────────────────────────────
+Continue?
+       ╭── Keyboard ──────────────────────────────────────────╮
+[Yes]  │ General                                             █│
+───────│   ^/ or ^?           Toggle this reference          █│───────
+       │   ^L                 Repaint the conversation       █│
+       │   ^D                 Quit when idle with an empty   █│
+       │                      draft                          █│
+       │   Alt+Enter          Draft: Send now, stopping any  ░│
+       │                      running turn                   ░│
+       │   Enter              Draft: Send when idle, queue   ░│
+       │                      during a turn                  ░│
+       │   Enter twice        Empty Draft: Send queued       ░│
+       │                      messages                       ░│
+       │                      No Queue: Send notices or      ░│
+       │                      continue when idle             ░│
+       │   ^Z                 Queue: Take back the newest    ░│
+       │                      message                        ░│
+       │                      No Queue: Undo the last turn   ░│
+       │                      if it used no tools            ░│
+       │   ^C                 Cancel a pending undo          ░│
+       ╰──────────────────────────────────────────────────────╯
 === external editor / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
-Keyboard shortcuts
 
-^/ or ^?            Show or close this reference
-Escape / ^C / ^D    Cancel external editing
-
-^/ or ^C closes · ↑/↓ scrolls
-──────────────────────────────────────────────────────────────────────
+───────╭── Keyboard ──────────────────────────────────────────╮───────
+       │ General                                             █│
+       │   ^/ or ^?           Toggle this reference          █│
+       │   ^L                 Repaint the conversation       █│
+       │   ^D                 Quit when idle with an empty   █│
+       │                      draft                          █│
+       │   Alt+Enter          Draft: Send now, stopping any  ░│
+       │                      running turn                   ░│
+       │   Enter              Draft: Send when idle, queue   ░│
+       │                      during a turn                  ░│
+       │   Enter twice        Empty Draft: Send queued       ░│
+       │                      messages                       ░│
+       │                      No Queue: Send notices or      ░│
+       │                      continue when idle             ░│
+       │   ^Z                 Queue: Take back the newest    ░│
+       │                      message                        ░│
+       │                      No Queue: Undo the last turn   ░│
+       │                      if it used no tools            ░│
+       │   ^C                 Cancel a pending undo          ░│
+       ╰──────────────────────────────────────────────────────╯
 === gated approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
-Keyboard shortcuts
-
-^/ or ^?            Show or close this reference
-Escape / ^C         Cancel the question
-Enter               Choose the selected answer
-Left / Right / Tab  Select an answer
-Up / Down           Scroll the question details
-
-^/ or ^C closes · ↑/↓ scrolls
-──────────────────────────────────────────────────────────────────────
+Fetch this page?
+       ╭── Keyboard ──────────────────────────────────────────╮
+❯ https│ General                                             █│
+       │   ^/ or ^?           Toggle this reference          █│
+[Deny] │   ^L                 Repaint the conversation       █│
+───────│   ^D                 Quit when idle with an empty   █│───────
+       │                      draft                          █│
+       │   Alt+Enter          Draft: Send now, stopping any  ░│
+       │                      running turn                   ░│
+       │   Enter              Draft: Send when idle, queue   ░│
+       │                      during a turn                  ░│
+       │   Enter twice        Empty Draft: Send queued       ░│
+       │                      messages                       ░│
+       │                      No Queue: Send notices or      ░│
+       │                      continue when idle             ░│
+       │   ^Z                 Queue: Take back the newest    ░│
+       │                      message                        ░│
+       │                      No Queue: Undo the last turn   ░│
+       │                      if it used no tools            ░│
+       │   ^C                 Cancel a pending undo          ░│
+       ╰──────────────────────────────────────────────────────╯
 === history search / 70 columns ===
-──────────────────────────────────────────────────────────────────────
-Keyboard shortcuts
+── reverse-i-search:  ────────────────────────────────────────────────
 
-^/ or ^?            Show or close this reference
-Escape              Leave the search
-^R                  Find the previous match
-^C twice            Clear the search and the draft
-Backspace           Shorten the search
-
-^/ or ^C closes · ↑/↓ scrolls
-──────────────────────────────────────────────────────────────────────
+───────╭── Keyboard ──────────────────────────────────────────╮───────
+       │ General                                             █│
+       │   ^/ or ^?           Toggle this reference          █│
+       │   ^L                 Repaint the conversation       █│
+       │   ^D                 Quit when idle with an empty   █│
+       │                      draft                          █│
+       │   Alt+Enter          Draft: Send now, stopping any  ░│
+       │                      running turn                   ░│
+       │   Enter              Draft: Send when idle, queue   ░│
+       │                      during a turn                  ░│
+       │   Enter twice        Empty Draft: Send queued       ░│
+       │                      messages                       ░│
+       │                      No Queue: Send notices or      ░│
+       │                      continue when idle             ░│
+       │   ^Z                 Queue: Take back the newest    ░│
+       │                      message                        ░│
+       │                      No Queue: Undo the last turn   ░│
+       │                      if it used no tools            ░│
+       │   ^C                 Cancel a pending undo          ░│
+       ╰──────────────────────────────────────────────────────╯
 === mode prefix / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
-Keyboard shortcuts
 
-^/ or ^?            Show or close this reference
-Escape / ^C         Cancel the mode prefix
-w                   Toggle workspace writes
-x                   Toggle shell execution
-n                   Toggle host network
-g                   Toggle repository history
-s                   Toggle subagents
-l                   Toggle lookup
-
-^/ or ^C closes · ↑/↓ scrolls
-──────────────────────────────────────────────────────────────────────
+───────╭── Keyboard ──────────────────────────────────────────╮───────
+       │ General                                             █│
+       │   ^/ or ^?           Toggle this reference          █│
+       │   ^L                 Repaint the conversation       █│
+       │   ^D                 Quit when idle with an empty   █│
+       │                      draft                          █│
+       │   Alt+Enter          Draft: Send now, stopping any  ░│
+       │                      running turn                   ░│
+       │   Enter              Draft: Send when idle, queue   ░│
+       │                      during a turn                  ░│
+       │   Enter twice        Empty Draft: Send queued       ░│
+       │                      messages                       ░│
+       │                      No Queue: Send notices or      ░│
+       │                      continue when idle             ░│
+       │   ^Z                 Queue: Take back the newest    ░│
+       │                      message                        ░│
+       │                      No Queue: Undo the last turn   ░│
+       │                      if it used no tools            ░│
+       │   ^C                 Cancel a pending undo          ░│
+       ╰──────────────────────────────────────────────────────╯
 === one step down / 38 columns ===
 ──────────────────────────────────────
-Keyboard shortcuts
-
-⋮ 2 more lines
-^D
-  Quit from an empty draft
-^C twice / ^U
-  Clear the draft without stopping
-  work
-⋮ 58 more lines
-
-^/ or ^C closes · ↑/↓ scrolls
-──────────────────────────────────────
+   ╭── Keyboard ──────────────────╮
+───│   ^/ or ^?                  █│───
+   │     Toggle this reference   ░│
+   │   ^L                        ░│
+   │     Repaint the             ░│
+   │     conversation            ░│
+   │   ^D                        ░│
+   │     Quit when idle with an  ░│
+   │     empty draft             ░│
+   │   Alt+Enter                 ░│
+   │     Draft: Send now,        ░│
+   ╰──────────────────────────────╯
 === running turn / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
-Keyboard shortcuts
 
-^/ or ^?            Show or close this reference
-Escape / ^D         Stop the foreground command, then the turn
-^C twice / ^U       Clear the draft without stopping work
-Shift+Enter / ^J    Insert a newline
-Enter               Queue the draft
-Alt+Enter           Stop the turn and send the draft
-^Z                  Take back the last turn
-
-Editing
-Tab                 Complete a word or choose a suggestion
-Up / Down           Move by line or recall the history
-^R                  Search the input history
-Home / ^A           Move to the start of the line
-End / ^E            Move to the end of the line
-^Left / ^Right      Move by word
-^Backspace / ^W     Delete the previous word
-⋮ 16 more lines
-
-^/ or ^C closes · ↑/↓ scrolls
-──────────────────────────────────────────────────────────────────────
+───────╭── Keyboard ──────────────────────────────────────────╮───────
+       │ General                                             █│
+       │   ^/ or ^?           Toggle this reference          █│
+       │   ^L                 Repaint the conversation       █│
+       │   ^D                 Quit when idle with an empty   █│
+       │                      draft                          █│
+       │   Alt+Enter          Draft: Send now, stopping any  ░│
+       │                      running turn                   ░│
+       │   Enter              Draft: Send when idle, queue   ░│
+       │                      during a turn                  ░│
+       │   Enter twice        Empty Draft: Send queued       ░│
+       │                      messages                       ░│
+       │                      No Queue: Send notices or      ░│
+       │                      continue when idle             ░│
+       │   ^Z                 Queue: Take back the newest    ░│
+       │                      message                        ░│
+       │                      No Queue: Undo the last turn   ░│
+       │                      if it used no tools            ░│
+       │   ^C                 Cancel a pending undo          ░│
+       ╰──────────────────────────────────────────────────────╯
 === scrolled to end / 38 columns ===
 ──────────────────────────────────────
-Keyboard shortcuts
-
-⋮ 59 more lines
-g
-  Toggle repository history
-s
-  Toggle subagents
-l
-  Toggle lookup
-
-^/ or ^C closes · ↑/↓ scrolls
-──────────────────────────────────────
+   ╭── Keyboard ──────────────────╮
+───│     answer in the editor    ░│───
+   │                             ░│
+   │ Modes                       ░│
+   │   ^X                        ░│
+   │     w: Write                ░│
+   │     x: Shell                ░│
+   │     g: Git                  ░│
+   │     s: Subagents            ░│
+   │     n: Network              ░│
+   │     l: Lookup               █│
+   ╰──────────────────────────────╯
 === short terminal / 38 columns ===
 ──────────────────────────────────────
-Keyboard shortcuts
-
-^/ or ^?
-  Show or close this reference
-^D
-  Quit from an empty draft
-^C twice / ^U
-  Clear the draft without stopping
-⋮ 59 more lines
-
-^/ or ^C closes · ↑/↓ scrolls
-──────────────────────────────────────
+   ╭── Keyboard ──────────────────╮
+───│ General                     █│───
+   │   ^/ or ^?                  ░│
+   │     Toggle this reference   ░│
+   │   ^L                        ░│
+   │     Repaint the             ░│
+   │     conversation            ░│
+   │   ^D                        ░│
+   │     Quit when idle with an  ░│
+   │     empty draft             ░│
+   │   Alt+Enter                 ░│
+   ╰──────────────────────────────╯

@@ -192,3 +192,26 @@ func TestATransmissionIsReadWhereverItsIdentifierStands(t *testing.T) {
 		})
 	}
 }
+
+func TestRedrawingRemovesOnlyTransmissionsTheTerminalHolds(t *testing.T) {
+	cache := NewCache()
+	data := []byte(strings.Repeat("pixel", chunkSize))
+	held, _ := cache.PlacePNG(data, Size{Width: 50, Height: 50}, smallBox)
+	pending, _ := cache.PlacePNG([]byte("new"), Size{Width: 10, Height: 10}, smallBox)
+	if got := cache.ForRedraw(held[0]); got != held[0] {
+		t.Fatal("a picture that was never sent lost its transmission")
+	}
+	writeRows(cache, held)
+	placement, _ := cache.PlacePNG(data, Size{Width: 50, Height: 50}, smallBox)
+	unknown := openCommand + "a=T,f=32,i=999999,m=0;AAAA" + closeCommand
+	row := "before" + held[0] + pending[0] + unknown + held[0] + "after"
+	want := "before" + placement[0] + pending[0] + unknown + placement[0] + "after"
+	if got := cache.ForRedraw(row); got != want {
+		t.Error("the redraw changed a placement, an unsent picture or the surrounding text")
+	}
+	large, _ := cache.PlacePNG([]byte("large"), Size{Width: 9000, Height: 9000}, smallBox)
+	writeRows(cache, large)
+	if got := cache.ForRedraw(held[0]); got != held[0] {
+		t.Error("the redraw lost the transmission of a picture that the terminal no longer holds")
+	}
+}
