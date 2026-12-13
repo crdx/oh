@@ -73,7 +73,7 @@ func (self Tasks) activities() activityList {
 	}
 	var finishedTasks []tasks.Snapshot
 	for _, task := range self.List() {
-		if isLiveTask(task) {
+		if task.State.IsLive() {
 			add(task, true)
 		} else {
 			finishedTasks = append(finishedTasks, task)
@@ -156,7 +156,7 @@ func runTaskAction(context slash.Context, managedTasks Tasks, action string, nam
 		if err != nil {
 			return err
 		}
-		if !isLiveTask(snapshot) {
+		if !snapshot.State.IsLive() {
 			context.Notice(describeTask(snapshot))
 
 			return nil
@@ -186,7 +186,7 @@ func runTaskAction(context slash.Context, managedTasks Tasks, action string, nam
 		if err != nil {
 			return err
 		}
-		if isLiveTask(snapshot) {
+		if snapshot.State.IsLive() {
 			context.Emit(caps.TaskStoppedByUserEvent(name))
 		}
 		context.Success(fmt.Sprintf(tr.TaskDiscarded, describeTask(discardedTask)))
@@ -212,7 +212,7 @@ func pruneEveryFinishedTask(context slash.Context, managedTasks Tasks) error {
 }
 
 func styleTaskTime(snapshot tasks.Snapshot) string {
-	isTimed := !snapshot.StartedAt.IsZero() && (isLiveTask(snapshot) || !snapshot.EndedAt.IsZero())
+	isTimed := !snapshot.StartedAt.IsZero() && (snapshot.State.IsLive() || !snapshot.EndedAt.IsZero())
 	duration := activityTime(snapshot.ActiveDuration(time.Now()), isTimed)
 	return taskLabel(snapshot.State, duration)
 }
@@ -239,10 +239,6 @@ func taskLabel(state tasks.State, label string) string {
 	return style.Normal(label)
 }
 
-func isLiveTask(snapshot tasks.Snapshot) bool {
-	return snapshot.State == tasks.Queued || snapshot.State == tasks.Running || snapshot.State == tasks.Stopping
-}
-
 func describeTask(snapshot tasks.Snapshot) string {
 	return snapshot.ID + ": " + taskOutcome(snapshot, false)
 }
@@ -253,7 +249,7 @@ func taskOutcome(snapshot tasks.Snapshot, isSilent bool) string {
 	case snapshot.IsWaitingForUser:
 		stateWithDuration = tr.TaskWaitingForApproval
 	case snapshot.StartedAt.IsZero():
-	case isLiveTask(snapshot):
+	case snapshot.State.IsLive():
 		stateWithDuration = fmt.Sprintf(tr.StateForDuration, stateWithDuration, util.CompactDuration(snapshot.ActiveDuration(time.Now()).Round(time.Second)))
 	case !snapshot.EndedAt.IsZero():
 		duration := util.CompactDuration(snapshot.ActiveDuration(snapshot.EndedAt).Round(time.Second))

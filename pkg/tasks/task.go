@@ -40,6 +40,10 @@ const (
 	Stopped  State = "stopped"
 )
 
+func (self State) IsLive() bool {
+	return self == Queued || self == Running || self == Stopping
+}
+
 func (self State) Spoken() string {
 	return strings.ReplaceAll(string(self), "_", " ")
 }

@@ -13,7 +13,6 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/tasks"
 )
 
 const undoHintPadding = 2
@@ -68,7 +67,7 @@ func (self *App) undoWorkBlocker() string {
 		return tr.BackgroundBlocker
 	}
 	for _, task := range self.getTasks() {
-		if task.State == tasks.Running || task.State == tasks.Queued || task.State == tasks.Stopping {
+		if task.State.IsLive() {
 			return tr.BackgroundBlocker
 		}
 	}

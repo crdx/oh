@@ -107,7 +107,7 @@ func fixtureTasks() (Tasks, *taskActions) {
 				return snapshot, err
 			}
 			actions.discarded = append(actions.discarded, name)
-			if isLiveTask(snapshot) {
+			if snapshot.State.IsLive() {
 				snapshot.State = tasks.Stopped
 			}
 			return snapshot, nil
@@ -115,7 +115,7 @@ func fixtureTasks() (Tasks, *taskActions) {
 		PruneFinished: func() []string {
 			pruned := []string{}
 			for _, snapshot := range listing {
-				if !isLiveTask(snapshot) {
+				if !snapshot.State.IsLive() {
 					pruned = append(pruned, snapshot.ID)
 				}
 			}

@@ -227,7 +227,7 @@ func TestGoldenColourlessActivityStates(t *testing.T) {
 			if state != tasks.Queued {
 				task.StartedAt = time.Now().Add(-time.Minute)
 			}
-			if !isLiveTask(task) {
+			if !task.State.IsLive() {
 				task.EndedAt = time.Now()
 			}
 			if state == tasks.Failed {
