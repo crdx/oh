@@ -359,17 +359,17 @@ Run the tests.
   rx        read, shell
   rxw       read, shell, write
   rxws      read, shell, write, subagents
-  rxwsn     read, shell, write, subagents, host network
-  rxwsnl    read, shell, write, subagents, host network, we…
-  rxwsnlg   read, shell, write, subagents, host network, we…
-  rxwsnlga  read, shell, write, subagents, host network, we…
+  rxwsn     read, shell, write, subagents, network
+  rxwsnl    read, shell, write, subagents, network, lookup
+  rxwsnlg   read, shell, write, subagents, network, lookup,…
+  rxwsnlga  read, shell, write, subagents, network, lookup,…
 ────────────────────────────────────────────────────────────
 === 59 a waived sandbox lists only what it can take ===
 ────────────────────────────────────────────────────────────
 /fork -c
 › s    subagents
-  sl   subagents, web lookup
-  sla  subagents, web lookup, tool group a
+  sl   subagents, lookup
+  sla  subagents, lookup, tool group a
 
 
 
