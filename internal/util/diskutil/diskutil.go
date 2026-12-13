@@ -71,7 +71,7 @@ func unlock(root string) error {
 	}
 
 	for _, path := range lockedDirectories {
-		if err := os.Chmod(path, ownerPerm); err != nil { //nolint:gosec // a directory needs its execute bit
+		if err := os.Chmod(path, ownerPerm); err != nil {
 			return err
 		}
 	}
