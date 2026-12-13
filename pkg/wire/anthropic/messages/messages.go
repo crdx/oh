@@ -175,6 +175,14 @@ func (self *Client) Configure(instructions string, tools []tool.Definition) {
 	}
 }
 
+func (self *Client) SystemPrompt() string {
+	var parts []string
+	for _, block := range self.system() {
+		parts = append(parts, block.Text)
+	}
+	return strings.Join(parts, "\n\n")
+}
+
 func (self *Client) AddUserMessage(text string) {
 	self.addUserText(text)
 }

@@ -6166,6 +6166,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"subagent-modal":           {".ansi", ".screen"},
 		"subagent-modal-live":      {".ansi", ".screen"},
 		"subagent-code":            {".screen", ".txt"},
+		"context-command":          {".screen"},
 		"rotation-persistence":     {".screen"},
 		"startup-model-selection":  {".txt"},
 		"daily-model-refresh":      {".txt"},

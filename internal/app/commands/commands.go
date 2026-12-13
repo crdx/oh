@@ -14,6 +14,7 @@ import (
 
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/contextsource"
+	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/prompt"
@@ -418,6 +419,7 @@ func contextCommand(getSources func() ContextSources) slash.Command {
 					contextSection(tr.SystemContextHeading, sources.SystemSources),
 					contextSection(tr.ProjectContextHeading, sources.ProjectSources),
 					contextSection(tr.SessionContextHeading, sources.SessionSources),
+					modal.Section{Heading: tr.PromptHeading, Document: edit.Drawable(sources.SystemPrompt)},
 				), nil
 			})
 		},

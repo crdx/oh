@@ -179,6 +179,7 @@ const (
 	SystemContextHeading  = "System"              // heads the sources from the harness
 	ProjectContextHeading = "Project"             // heads the sources from the workspace
 	SessionContextHeading = "Session"             // heads the sources from this session
+	PromptHeading         = "Prompt"              // Heads the literal system prompt at the end of /ctx.
 )
 
 // These headings group the rows in /tasks and /subs.

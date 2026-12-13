@@ -32,6 +32,7 @@ const (
 type conversation interface {
 	agent.Provider
 	agent.State
+	SystemPrompt() string
 	Models(ctx context.Context) ([]agent.Model, error)
 	ObserveHTTP(observer req.Observer)
 	IdleAfter(after time.Duration)

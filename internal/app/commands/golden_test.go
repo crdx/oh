@@ -288,6 +288,14 @@ func TestGoldenContextListingMatchesGolden(t *testing.T) {
 				Path: "/config/skills/todo/SKILL.md", EstimatedTokens: 1_000,
 			}}},
 		},
+		{label: "prompt only", sources: ContextSources{SystemPrompt: "# Instructions\n\nKeep **this** as text."}},
+		{
+			label: "prompt after the last source",
+			sources: ContextSources{
+				SessionSources: []contextsource.Source{{Path: "/config/skills/garden/SKILL.md", EstimatedTokens: 400}},
+				SystemPrompt:   "# Instructions\n\nKeep the whole line even when it is wider than the window.",
+			},
+		},
 		{label: "no context sources"},
 	} {
 		commands := newCommandRegistry(t, commandEnvironment{

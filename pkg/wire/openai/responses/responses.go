@@ -190,6 +190,10 @@ func (self *Client) ObserveHTTP(observer req.Observer) {
 	}
 }
 
+func (self *Client) SystemPrompt() string {
+	return self.instructions
+}
+
 func (self *Client) AddUserMessage(text string) {
 	self.history = append(self.history, encodeItem(userMessage{Role: "user", Content: text}))
 }

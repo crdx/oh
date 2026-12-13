@@ -100,6 +100,10 @@ func (self *Client) Configure(instructions string, tools []tool.Definition) {
 	self.tools = describe(tools)
 }
 
+func (self *Client) SystemPrompt() string {
+	return self.instructions
+}
+
 func (self *Client) AddUserMessage(text string) {
 	self.addUserText(text)
 }
