@@ -15,6 +15,7 @@
 - Sort finished tasks newest first
 - Add activity spinner back to info dialog
 - Describe each target in the help dialog
+- Fix status bar segment-shrinking logic at edges
 
 ## [0.40.2] — 2026-12-14
 

@@ -18,14 +18,14 @@ func plainly(rungs []string) []string {
 }
 
 func TestALadderKeepsEveryRungItIsGiven(t *testing.T) {
-	got := Ladder("whole", "less", "least", "")
-	if want := []string{"whole", "less", "least", ""}; !slices.Equal(got, want) {
+	got := Ladder("whole", "less", "low", "")
+	if want := []string{"whole", "less", "low", ""}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
-func TestALadderDropsARungThatDrawsWhatTheOneAboveItDrew(t *testing.T) {
-	got := Ladder("whole", "whole", "less", "less", "")
+func TestALadderDropsARungNoNarrowerThanTheOneAboveIt(t *testing.T) {
+	got := Ladder("whole", "whole", "wider", "same!", "less", "less", "")
 	if want := []string{"whole", "less", ""}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -78,6 +78,18 @@ func TestDetailsAtMostStartsAtItsMaximumAndShortensEverythingElse(t *testing.T) 
 func TestASolePartIsHiddenBehindItsCountAndThenTheCountAlone(t *testing.T) {
 	got := plainly(Parts([]string{"one"}))
 	if want := []string{"one", "+1", "+"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestASoleDetailEndsAtItsMarkSinceTheHiddenMarkIsNoNarrower(t *testing.T) {
+	got := plainly(DetailsAtMost(1, 1, func(detailedCount int) []string {
+		if detailedCount == 0 {
+			return []string{"•"}
+		}
+		return []string{"• one"}
+	}))
+	if want := []string{"• one", "•"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

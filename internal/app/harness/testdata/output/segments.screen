@@ -360,11 +360,9 @@ usage failed
 === tasks / a ghost whose linger is up ===
 ● docs
 ●
-+
 === tasks / associated task named by port ===
 ● watch
 ●
-+
 === tasks / failures alone ===
 ✗ builder ✗ api
 ✗ builder ✗
@@ -378,7 +376,6 @@ usage failed
 === tasks / no session leaves task unlinked ===
 ● docs
 ●
-+
 === tasks / none ===
 
 === tasks / nothing is left of a closed session ===
@@ -398,11 +395,9 @@ usage failed
 === tasks / recently stopped ===
 ○ deploy
 ○
-+
 === tasks / recently timed out ===
 ✗ check
 ✗
-+
 === tasks / running ===
 ● docs ● watch
 ● docs ●
@@ -416,7 +411,6 @@ usage failed
 === tasks / unknown run leaves task unlinked ===
 ● docs
 ●
-+
 === turn-count / nothing asked yet ===
 
 === turn-count / third turn ===
