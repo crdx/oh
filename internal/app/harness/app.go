@@ -2553,7 +2553,7 @@ func (self *App) rememberTasks(events []agent.Event) []string {
 		snapshots = self.tasks.List()
 	} else {
 		for index := range snapshots {
-			if snapshots[index].State == tasks.Queued || snapshots[index].State == tasks.Running || snapshots[index].State == tasks.Stopping {
+			if snapshots[index].State.IsLive() {
 				taskNames = append(taskNames, snapshots[index].ID)
 				snapshots[index].State = tasks.Stopped
 				snapshots[index].IsRespawning = false

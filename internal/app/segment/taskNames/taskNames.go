@@ -89,7 +89,7 @@ func (self state) NextRefresh(segment.Phase) time.Time {
 		if associatedWork[item.ID] {
 			continue
 		}
-		if isLive(item.State) {
+		if item.State.IsLive() {
 			due = append(due, now.Add(beat))
 			flashEndsAt := item.ActivityAt.Add(tasks.ActivityFlash)
 			if !item.ActivityAt.IsZero() && flashEndsAt.After(now) {
@@ -149,7 +149,7 @@ func (self state) associatedWork() map[string]bool {
 }
 
 func isShownAt(item tasks.Snapshot, now time.Time) bool {
-	if isLive(item.State) {
+	if item.State.IsLive() {
 		return true
 	}
 
@@ -173,10 +173,6 @@ func taskStateOrder(state tasks.State) int {
 	}
 }
 
-func isLive(state tasks.State) bool {
-	return state == tasks.Queued || state == tasks.Running || state == tasks.Stopping
-}
-
 func describe(item tasks.Snapshot, now time.Time, sessionName string) taskMark {
 	var mark string
 	switch item.State {
@@ -191,11 +187,11 @@ func describe(item tasks.Snapshot, now time.Time, sessionName string) taskMark {
 	}
 
 	icon := RenderState(item.State, mark)
-	if isLive(item.State) && !item.ActivityAt.IsZero() && now.Before(item.ActivityAt.Add(tasks.ActivityFlash)) {
+	if item.State.IsLive() && !item.ActivityAt.IsZero() && now.Before(item.ActivityAt.Add(tasks.ActivityFlash)) {
 		icon = style.Accent(mark)
 	}
 	label := RenderState(item.State, mark+" "+item.ID)
-	if isLive(item.State) {
+	if item.State.IsLive() {
 		label = icon + " " + RenderState(item.State, item.ID)
 	}
 	if sessionName == "" || item.Run < 1 {
