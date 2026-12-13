@@ -328,6 +328,9 @@ func TestGoldenTheModelRotationWaitsForTheFirstSave(t *testing.T) {
 		"an older preview cannot rewind newer saves": func() string {
 			return rotationWithAnOlderPreview(t)
 		},
+		"/new after an explicit model visits both weighted slots and wraps on save": func() string {
+			return weightedRotationAfterExplicitModel(t)
+		},
 		"an empty launch and /new leave the next slot untouched": func() string {
 			run := newStartupRun(t, startupRotation)
 			conversation := run.rig.start("--yolo")

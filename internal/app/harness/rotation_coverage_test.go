@@ -89,6 +89,34 @@ func assertForkModelSelections(t *testing.T, run *startupRun, sourceName string)
 	}
 }
 
+func weightedRotationAfterExplicitModel(t *testing.T) string {
+	t.Helper()
+
+	const pressStash = "\x13"
+	run := newStartupRun(t, `[agent]
+round_robin = ["opencode-go/fake@low", "opencode-go/fake@low", "opencode-go/fake@high"]
+`+rotationBar)
+	conversation := run.rig.start("--yolo", "-m", "opencode-go/fake@max")
+	conversation.waitFor(readyBanner)
+	drawings := []string{rotationScreen(t, conversation, "Fake")}
+	for i, previous := range []string{"", "low", "low", "high"} {
+		if previous != "" {
+			conversation.typeAndSettle("save this slot" + pressStash)
+			conversation.requireShown("🗃️ 1")
+		}
+		run.requireRotationEffort(t, previous)
+		conversation.typeText("/new" + pressEnter)
+		conversation.waitForCount(readyBanner, i+2)
+		run.requireRotationEffort(t, previous)
+		drawings = append(drawings, rotationScreen(t, conversation, "Fake"))
+	}
+	conversation.quit()
+	if len(run.rig.storedSessions()) != 3 || len(run.endpoint.Requests()) != 0 {
+		t.Fatal("only the three stashed drafts should save sessions without asking the model")
+	}
+	return strings.Join(drawings, "\n\n")
+}
+
 func rotationWithAnOlderPreview(t *testing.T) string {
 	t.Helper()
 
