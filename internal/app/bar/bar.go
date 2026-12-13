@@ -292,7 +292,7 @@ func (self *Config) RenderInfo(context segment.Context) (string, error) {
 	var emptyNames []string
 	nameCells := 0
 	for _, name := range self.registry.Available() {
-		if !isInfoSegment(name) {
+		if name == scrollOverflowSegment {
 			continue
 		}
 		instance, err := self.getInfoSegment(name)
@@ -356,10 +356,6 @@ func (self *Config) getInfoSegment(name string) (segment.Segment, error) {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	return instance, nil
-}
-
-func isInfoSegment(name string) bool {
-	return name != activitySpinnerSegment && name != scrollOverflowSegment
 }
 
 type infoOptions struct{}

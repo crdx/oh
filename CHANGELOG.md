@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Add activity spinner back to info dialog
+
 ## [0.40.2] — 2026-12-14
 
 - Behind-the-scenes maintenance.
