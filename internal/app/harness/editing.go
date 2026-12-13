@@ -385,15 +385,10 @@ func (self *App) editingRows(columns int) []string {
 }
 
 func (self *App) applyWhileEditing(keypress key.Key) {
-	if !isStopKey(keypress) {
+	if keypress.IsStop() && self.feedback.Dismiss() {
 		return
 	}
-
-	if !self.feedback.Dismiss() {
+	if keypress.IsCancel() {
 		self.abandonDraft()
 	}
-}
-
-func isStopKey(keypress key.Key) bool {
-	return keypress.Code == key.Escape || isControlKey(keypress, 'c') || isControlKey(keypress, 'd')
 }

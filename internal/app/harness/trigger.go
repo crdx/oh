@@ -42,9 +42,6 @@ func (self *App) applyToCompleter(inputLine *edit.Input, keypress key.Key) bool 
 		_, isCommand := self.commands.CommandName(inputLine.Text())
 		return isCommand
 	}
-	if dismissesFeedback(keypress) && self.feedback.CanBeDismissed() {
-		return false
-	}
 
 	return self.completer.Apply(inputLine, keypress)
 }

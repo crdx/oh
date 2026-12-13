@@ -3,6 +3,8 @@
 ## [Next]
 
 - Rename the system-prompt-file target to system-file
+- Focus ESC and ^D on feedback dismissal and interruption
+- Focus ESC and ^C on interaction cancellation
 - Show descriptions beside command completions
 - Add activity spinner back to info dialog
 

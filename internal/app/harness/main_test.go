@@ -643,6 +643,7 @@ func TestAQuestionIgnoresOtherKeys(t *testing.T) {
 	self := &App{question: questionState{broker: broker}}
 	self.onQuestionChange()
 	self.answerQuestion(key.Key{Code: key.Rune, Value: 'x'})
+	self.answerQuestion(undoKey('d'))
 
 	select {
 	case err := <-result:
@@ -1664,7 +1665,7 @@ func drawFooterOverCalls(t *testing.T, scene footerOverCalls) drawnFooterOverCal
 
 		switch scene.footer {
 		case helpFooter:
-			chat.handleKeypressAndShowInput(chat.inputLine, history, key.Key{Code: key.Backspace})
+			chat.handleKeypressAndShowInput(chat.inputLine, history, key.Key{Code: key.Escape})
 		case tallDraftFooter:
 			chat.inputLine.SetText("")
 			chat.show(chat.inputLine)
@@ -2420,15 +2421,14 @@ func TestControlDStopsATurnBeforeItIsAWayOut(t *testing.T) {
 }
 
 var dismissKeys = map[string]key.Key{
-	"backspace": {Code: key.Backspace},
-	"escape":    {Code: key.Escape},
-	"ctrl+d":    {Code: key.Rune, Value: 'd', Mod: key.Ctrl},
+	"escape": {Code: key.Escape},
+	"ctrl+d": {Code: key.Rune, Value: 'd', Mod: key.Ctrl},
 }
 
-var feedbackDismissKeys = map[feedbackScenario]key.Key{
-	feedbackClearedByBackspace: dismissKeys["backspace"],
-	feedbackClearedByEscape:    dismissKeys["escape"],
-	feedbackClearedByControlD:  dismissKeys["ctrl+d"],
+var feedbackKeys = map[feedbackScenario]key.Key{
+	feedbackSurvivesBackspace: {Code: key.Backspace},
+	feedbackClearedByEscape:   dismissKeys["escape"],
+	feedbackClearedByControlD: dismissKeys["ctrl+d"],
 }
 
 func TestADismissKeyTakesDismissableFeedbackAwayAndDoesNothingElse(t *testing.T) {
@@ -2480,12 +2480,45 @@ func TestADismissKeyLeavesFeedbackNothingMayDismissAlone(t *testing.T) {
 				t.Error("feedback nothing may dismiss was taken away")
 			}
 
-			wantCancellations := 1
-			if keypress.Code == key.Backspace {
-				wantCancellations = 0
+			if cancellations != 1 {
+				t.Errorf("the turn was cancelled %d times, want once", cancellations)
 			}
-			if cancellations != wantCancellations {
-				t.Errorf("the turn was cancelled %d times, want %d", cancellations, wantCancellations)
+		})
+	}
+}
+
+func TestBackspaceDismissesFeedbackOnlyWhenItEditsTheDraft(t *testing.T) {
+	self, _, inputLine, history, _ := undoFixture(t)
+	defer self.finish()
+	inputLine.SetText("draft")
+	inputLine.Apply(key.Key{Code: key.Home}, true)
+	self.showFeedback(feedback.Command, feedback.Message{Text: "Copied", Status: agent.SuccessStatus})
+	self.apply(inputLine, history, key.Key{Code: key.Backspace})
+	if self.feedback.IsEmpty() || inputLine.Text() != "draft" || self.currentTurn.Cancelled() {
+		t.Fatal("backspace at the start of the line changed the draft, feedback or turn")
+	}
+	inputLine.Apply(key.Key{Code: key.End}, true)
+	self.apply(inputLine, history, key.Key{Code: key.Backspace})
+	if !self.feedback.IsEmpty() || inputLine.Text() != "draf" || self.currentTurn.Cancelled() {
+		t.Fatal("editing with backspace did not clear feedback and keep the turn running")
+	}
+}
+
+func TestStopKeysDismissFeedbackBeforeCancellingTheModePrefix(t *testing.T) {
+	for name, keypress := range dismissKeys {
+		t.Run(name, func(t *testing.T) {
+			self, _, inputLine, history, _ := undoFixture(t)
+			defer self.finish()
+			inputLine.SetText("draft")
+			self.apply(inputLine, history, undoKey('x'))
+			self.showFeedback(feedback.Command, feedback.Message{Text: "Copied", Status: agent.SuccessStatus})
+			self.apply(inputLine, history, keypress)
+			if !self.feedback.IsEmpty() || !inputLine.IsPrefixPending() || self.currentTurn.Cancelled() {
+				t.Fatal("the stop key did not dismiss just the feedback")
+			}
+			self.apply(inputLine, history, key.Key{Code: key.Escape})
+			if inputLine.IsPrefixPending() || inputLine.Text() != "draft" || self.currentTurn.Cancelled() {
+				t.Fatal("escape did not cancel just the prefix")
 			}
 		})
 	}
@@ -13175,7 +13208,7 @@ const (
 	feedbackReloadedConfig
 	feedbackClearedByEditing
 	feedbackClearedByEscape
-	feedbackClearedByBackspace
+	feedbackSurvivesBackspace
 	feedbackClearedByControlD
 	feedbackClearedByControlL
 	feedbackTimedByControlL
@@ -13245,7 +13278,7 @@ func TestGoldenFeedbackDrawsEveryVisibleState(t *testing.T) {
 		"config reload without snippets":    feedbackReloadedConfig,
 		"editing clears feedback":           feedbackClearedByEditing,
 		"escape clears feedback":            feedbackClearedByEscape,
-		"backspace clears feedback":         feedbackClearedByBackspace,
+		"backspace leaves feedback":         feedbackSurvivesBackspace,
 		"ctrl+d clears feedback":            feedbackClearedByControlD,
 		"ctrl+l clears feedback by default": feedbackClearedByControlL,
 		"ctrl+l shows experimental timing":  feedbackTimedByControlL,
@@ -13459,10 +13492,10 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		self.handleCommand("/unknown")
 		self.show(inputLine)
 		self.handleKeypressAndShowInput(inputLine, nil, key.Key{Code: key.Rune, Value: 'x'})
-	case feedbackClearedByEscape, feedbackClearedByBackspace, feedbackClearedByControlD:
+	case feedbackClearedByEscape, feedbackSurvivesBackspace, feedbackClearedByControlD:
 		self.handleCommand("/unknown")
 		self.show(inputLine)
-		self.handleKeypressAndShowInput(inputLine, nil, feedbackDismissKeys[scenario])
+		self.handleKeypressAndShowInput(inputLine, nil, feedbackKeys[scenario])
 	case feedbackClearedByControlL, feedbackTimedByControlL:
 		self.handleCommand("/unknown")
 		self.show(inputLine)

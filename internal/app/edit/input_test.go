@@ -822,6 +822,9 @@ func TestTwoControlCsClearTheInput(t *testing.T) {
 	self := inputFromKeys(t, "hello")
 	self.Apply(key.Key{Code: key.Rune, Value: 'x', Mod: key.Ctrl}, false)
 	self.Apply(controlC, false)
+	if self.IsPrefixPending() || self.Text() != "hello" {
+		t.Fatal("the first ctrl+c did not cancel just the mode prefix")
+	}
 	self.Apply(controlC, false)
 
 	if self.Text() != "" || self.IsPrefixPending() {
