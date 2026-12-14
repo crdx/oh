@@ -1,6 +1,7 @@
 package taskrecord_test
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -42,6 +43,24 @@ func TestTheFinalListingRestoresPreviousRunOutcomesAndRespawnLimit(t *testing.T)
 	if !ok || len(restored) != 1 || len(restored[0].Previous) != 1 ||
 		restored[0].Previous[0].Output != "first" || !restored[0].IsRespawnLimitReached {
 		t.Errorf("restored listing %+v, %t", restored, ok)
+	}
+}
+
+func TestRecordedIDsNameEachTaskOnceAcrossEveryListing(t *testing.T) {
+	events := []agent.Event{
+		taskrecord.ListingEvent([]tasks.Snapshot{
+			{ID: "bash-1", State: tasks.Done, Output: "first"},
+			{ID: "docs", State: tasks.Running},
+		}),
+		{Kind: taskrecord.RunEnded, Name: "docs"},
+		taskrecord.ListingEvent([]tasks.Snapshot{{ID: "docs", State: tasks.Done}}),
+		{Kind: taskrecord.Listing, State: []byte(`[{"id":"bash-2","run":"not a number"}]`)},
+		{Kind: taskrecord.Listing, State: []byte("[{\"id\":\"bash-3\",\"output\":\"\xff\",\"output\":\"again\"}]")},
+	}
+	got := taskrecord.RecordedIDs(events)
+	want := []string{"bash-1", "docs", "bash-2", "bash-3"}
+	if !slices.Equal(got, want) {
+		t.Errorf("recorded ids %q, want %q", got, want)
 	}
 }
 
