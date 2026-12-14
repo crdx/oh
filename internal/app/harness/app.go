@@ -2546,6 +2546,21 @@ func (self *App) rememberTasks(events []agent.Event) []string {
 	if !wasRecorded {
 		return nil
 	}
+	return self.rememberSnapshots(snapshots, events)
+}
+
+func (self *App) rememberCarriedTasks(events []agent.Event, stoppedNames []string) []string {
+	snapshots, wasRecorded := taskrecord.LastRecorded(events)
+	if !wasRecorded {
+		return nil
+	}
+	carriedSnapshots := slices.DeleteFunc(snapshots, func(snapshot tasks.Snapshot) bool {
+		return !snapshot.State.IsLive() && !slices.Contains(stoppedNames, snapshot.ID)
+	})
+	return self.rememberSnapshots(carriedSnapshots, events)
+}
+
+func (self *App) rememberSnapshots(snapshots []tasks.Snapshot, events []agent.Event) []string {
 	var taskNames []string
 	if self.tasks != nil {
 		taskNames = self.tasks.Restore(snapshots)
@@ -2600,13 +2615,19 @@ func (self *App) carryOver(forkSource *sessions.ForkSource) {
 }
 
 func (self *App) carryTasks(events []agent.Event, sourceName string) {
-	taskNames := self.rememberTasks(events)
+	var stoppedNames []string
+	var notices []agent.Event
 	for _, notice := range taskrecord.PendingNotices(events) {
 		var names []string
 		if notice.Kind == taskrecord.EndedWithSession && json.Unmarshal(notice.State, &names) == nil {
-			taskNames = append(taskNames, names...)
+			stoppedNames = append(stoppedNames, names...)
 			continue
 		}
+		notices = append(notices, notice)
+	}
+	taskNames := self.rememberCarriedTasks(events, stoppedNames)
+	taskNames = append(taskNames, stoppedNames...)
+	for _, notice := range notices {
 		self.pendingNotices.add(notice)
 	}
 	if len(taskNames) > 0 {

@@ -187,7 +187,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-=== only finished tasks carried over ===
+=== finished tasks left behind ===
 
  This session was forked from able-dolphin.
  Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
@@ -235,6 +235,24 @@ Model returned no reply.
 
  🤖 Tasks task-1 and task-2 were running in session able-dolphin when this session was forked from
     it. Restart each if still needed.
+
+
+
+ This session was forked from able-dolphin.
+ Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
+ Its own opening message will say whether able-dolphin was forked from an earlier session.
+ If so, follow the chain to get the full context.
+
+
+Model returned no reply.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== tasks stopped by the close carried beside finished ones left behind ===
+
+ 🤖 Task dev was running in session able-dolphin when this session was forked from it. Restart it
+    if still needed.
 
 
 

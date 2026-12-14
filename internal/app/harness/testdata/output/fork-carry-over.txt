@@ -12,6 +12,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -57,6 +59,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -94,6 +98,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -129,6 +135,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -166,6 +174,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -197,6 +207,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -228,6 +240,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -267,6 +281,9 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+task-1 stopped
+task-2 stopped
 --- chat.md ---
 # Conversation
 
@@ -310,6 +327,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -341,6 +360,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -388,6 +409,9 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+task-1 stopped
+task-2 stopped
 --- chat.md ---
 # Conversation
 
@@ -437,12 +461,14 @@ If so, follow the chain to get the full context.
 Model returned no reply.
 ```
 
-=== only finished tasks carried over ===
+=== finished tasks left behind ===
 --- told the model ---
 This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -478,6 +504,9 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+task-1 stopped
+task-2 stopped
 --- chat.md ---
 # Conversation
 
@@ -515,6 +544,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+none
 --- chat.md ---
 # Conversation
 
@@ -550,6 +581,9 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+task-1 stopped
+task-2 stopped
 --- chat.md ---
 # Conversation
 
@@ -581,6 +615,49 @@ If so, follow the chain to get the full context.
 Model returned no reply.
 ```
 
+=== tasks stopped by the close carried beside finished ones left behind ===
+--- told the model ---
+<system-reminder>
+Task `dev` was running in session `able-dolphin` when this session was forked from it. Restart it if still needed.
+</system-reminder>
+---
+This session was forked from able-dolphin.
+Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
+Its own opening message will say whether able-dolphin was forked from an earlier session.
+If so, follow the chain to get the full context.
+--- carried tasks ---
+dev stopped
+--- chat.md ---
+# Conversation
+
+- **Session:** `tame-impala`
+- **Started:** `2001-01-01T00:00:00Z`
+- **Model:** ``
+- **Provider:** ``
+- **Workspace:** ``
+- **Tool detail:** `jq 'select(.event.id == "<id>")' session.jsonl`, for the `[id]` of any call
+
+## Mode · rw · +0s
+
+## Tasks ended with the session · +0s
+
+```
+Task `dev` was running in session `able-dolphin` when this session was forked from it. Restart it if still needed.
+```
+
+## User · +0s
+
+This session was forked from able-dolphin.
+Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
+Its own opening message will say whether able-dolphin was forked from an earlier session.
+If so, follow the chain to get the full context.
+
+## Silent turn · +0s
+
+```
+Model returned no reply.
+```
+
 === tasks stopped when the source session closed ===
 --- told the model ---
 <system-reminder>
@@ -591,6 +668,8 @@ This session was forked from able-dolphin.
 Check able-dolphin.chat.md's size first, then read its head and tail before continuing.
 Its own opening message will say whether able-dolphin was forked from an earlier session.
 If so, follow the chain to get the full context.
+--- carried tasks ---
+task-1 stopped
 --- chat.md ---
 # Conversation
 

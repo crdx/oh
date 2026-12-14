@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -203,16 +204,14 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 	self.start(forkSource.GetInitialUserMessage(forkSource.DroppedChatName))
 	self.waitForCurrentTurn()
 	if sourceTasks, wasRecorded := taskrecord.LastRecorded(forkSource.GetEvents()); wasRecorded {
-		carried, isRecorded := taskrecord.LastRecorded(self.recordedEvents)
-		if !isRecorded || len(carried) != len(sourceTasks) {
-			t.Fatalf("fork lost task snapshots: %+v", carried)
-		}
-		for index, snapshot := range carried {
-			if snapshot.State == tasks.Running || snapshot.State == tasks.Queued || snapshot.State == tasks.Stopping || snapshot.IsRespawning {
+		carried, _ := taskrecord.LastRecorded(self.recordedEvents)
+		for _, snapshot := range carried {
+			if snapshot.State.IsLive() || snapshot.IsRespawning {
 				t.Errorf("fork kept a task live: %+v", snapshot)
 			}
-			if snapshot.Output != sourceTasks[index].Output {
-				t.Errorf("fork changed task output: %+v", snapshot)
+			index := slices.IndexFunc(sourceTasks, func(source tasks.Snapshot) bool { return source.ID == snapshot.ID })
+			if index < 0 || sourceTasks[index].State == tasks.Done || snapshot.Output != sourceTasks[index].Output {
+				t.Errorf("fork carried a task it should not, or changed its output: %+v", snapshot)
 			}
 		}
 	}
@@ -247,7 +246,16 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 		t.Fatal(err)
 	}
 
+	carriedTasks := "none"
+	if carried, _ := taskrecord.LastRecorded(self.recordedEvents); len(carried) > 0 {
+		var carriedLines []string
+		for _, snapshot := range carried {
+			carriedLines = append(carriedLines, snapshot.ID+" "+string(snapshot.State))
+		}
+		carriedTasks = strings.Join(carriedLines, "\n")
+	}
 	told := "--- told the model ---\n" + strings.Join(provider.messages, "\n---\n") +
+		"\n--- carried tasks ---\n" + carriedTasks +
 		"\n--- chat.md ---\n" + canonicalSessionTranscript(string(transcript), sessionName)
 
 	stable := func(text string) string {
@@ -326,7 +334,20 @@ func TestGoldenAForkCarriesItsSourceOver(t *testing.T) {
 				return []agent.Event{forkGoldenTasks()}
 			},
 		},
-		"only finished tasks carried over": {
+		"tasks stopped by the close carried beside finished ones left behind": {
+			events: func(forkGoldenPaths) []agent.Event {
+				stopped := tasks.Snapshot{ID: "dev", ToolName: "bash", Run: 1, State: tasks.Stopped, Failure: "the task supervisor is closed"}
+				finished := tasks.Snapshot{ID: "bash-7", ToolName: "bash", Run: 1, State: tasks.Done, Output: "build complete"}
+				failed := tasks.Snapshot{ID: "bash-8", ToolName: "bash", Run: 1, State: tasks.Failed, Failure: "exit status 1"}
+				return []agent.Event{
+					taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: finished, IsFinal: true}),
+					taskrecord.EndedEvent(tasks.Conclusion{Snapshot: finished, IsFinal: true}),
+					taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: stopped, IsFinal: true, IsSilent: true, IsSessionEnded: true}),
+					taskrecord.ListingEvent([]tasks.Snapshot{finished, failed, stopped}),
+				}
+			},
+		},
+		"finished tasks left behind": {
 			events: func(forkGoldenPaths) []agent.Event {
 				return []agent.Event{taskrecord.ListingEvent([]tasks.Snapshot{
 					{ID: "task-3", ToolName: "bash", Run: 1, State: tasks.Done, Output: "build complete"},

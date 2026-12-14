@@ -2657,7 +2657,7 @@ func TestAForkCarriesItsSourcesGrantsForwardsAndTasks(t *testing.T) {
 	}
 	listing := taskrecord.ListingEvent([]tasks.Snapshot{
 		{ID: "docs", ToolName: "bash", Run: 1, State: tasks.Running},
-		{ID: "build", ToolName: "bash", Run: 1, State: tasks.Done},
+		{ID: "bash-4", ToolName: "bash", Run: 1, State: tasks.Done},
 	})
 
 	sessionsDir := t.TempDir()
@@ -2699,11 +2699,16 @@ func TestAForkCarriesItsSourcesGrantsForwardsAndTasks(t *testing.T) {
 	if recorded, _ := portgrant.LastRecordedForwards(self.recordedEvents); !slices.Equal(recorded, sourceRoutes) {
 		t.Errorf("recorded forwards %#v, want %#v", recorded, sourceRoutes)
 	}
-	if carried := self.tasks.List(); len(carried) != 2 {
-		t.Errorf("carried tasks %#v, want both", carried)
+	if carried := self.tasks.List(); len(carried) != 1 || carried[0].ID != "docs" {
+		t.Errorf("carried tasks %#v, want only the live docs", carried)
 	}
-	if recorded, _ := taskrecord.LastRecorded(self.recordedEvents); len(recorded) != 2 {
-		t.Errorf("recorded tasks %#v, want both", recorded)
+	if recorded, _ := taskrecord.LastRecorded(self.recordedEvents); len(recorded) != 1 || recorded[0].ID != "docs" {
+		t.Errorf("recorded tasks %#v, want only the live docs", recorded)
+	}
+	started, err := self.tasks.Start(t.Context(), "", "bash", true, false,
+		func(context.Context) (tool.ToolCallResult, error) { return tool.ToolCallResult{}, nil }, nil)
+	if err != nil || started.ID != "bash-5" {
+		t.Errorf("started %+v, %v; want bash-5 after the source's bash-4", started, err)
 	}
 
 	sourceNotice := taskrecord.EndedWithSessionEvent([]string{"docs"})
