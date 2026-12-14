@@ -87,7 +87,7 @@ func appendRaw(t *testing.T, directory string, name string, text string) {
 var conversation = []agent.Event{
 	{Kind: agent.UserMessageEvent, Text: "what is the weather in London?"},
 	{Kind: agent.ModelMessageEvent, Text: "Let me look."},
-	{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "weather", Arguments: `{"city":"London"}`, FallbackRendering: agent.FallbackRendering{Subject: "London"}},
+	{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "weather", Arguments: `{"city":"London"}`, Subject: "London"},
 	{Kind: agent.ToolCallResultEvent, ID: "1", Name: "weather", Text: "raining"},
 	{Kind: agent.ModelMessageEvent, Text: "It is raining.", Usage: &agent.Usage{InputTokens: 5000}},
 }

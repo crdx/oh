@@ -123,12 +123,12 @@ func (self entry) model(name string, providerPackage string) agent.Model {
 }
 
 func hasDatedVersionSuffix(id string) bool {
-	separator := strings.LastIndexByte(id, '-')
-	if separator == -1 {
+	_, after, ok := strings.CutLast(id, "-")
+	if !ok {
 		return false
 	}
 
-	_, err := time.Parse("20060102", id[separator+1:])
+	_, err := time.Parse("20060102", after)
 
 	return err == nil
 }

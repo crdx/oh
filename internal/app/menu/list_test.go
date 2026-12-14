@@ -585,7 +585,7 @@ func controlArchiveKey() key.Key {
 }
 
 func removableRows(names ...string) *removableList {
-	return &removableList{fakeList: fakeList{rows: names}}
+	return &removableList{rows: names}
 }
 
 func TestARowIsRemovedOnlyOnASecondPress(t *testing.T) {
@@ -713,8 +713,8 @@ func (self *scopeSwitchableList) SwitchScope() bool {
 
 func TestTabSwitchesScopeAndRefilters(t *testing.T) {
 	rows := &scopeSwitchableList{
-		fakeList: fakeList{rows: []string{"first", "second"}},
-		other:    []string{"another"},
+		rows:  []string{"first", "second"},
+		other: []string{"another"},
 	}
 	self := listState(rows, 1)
 
@@ -745,8 +745,8 @@ func TestKeyboardHelpOffersFilteringUntilItStarts(t *testing.T) {
 
 func TestSwitchingTheViewRefiltersAndTakesTheCursorToTheTop(t *testing.T) {
 	rows := &switchableList{
-		removableList: removableList{fakeList: fakeList{rows: []string{"first", "second", "third"}}},
-		other:         []string{"archived-otter"},
+		rows:  []string{"first", "second", "third"},
+		other: []string{"archived-otter"},
 	}
 	self := listState(rows, 2)
 
@@ -865,7 +865,7 @@ func TestARemovalLeavesTheViewportWhereItWas(t *testing.T) {
 		rows[i] = "session-" + strconv.Itoa(i)
 	}
 
-	list := &removableList{fakeList: fakeList{rows: rows}}
+	list := &removableList{rows: rows}
 	self := listState(list, 25)
 	self.measure = func() (int, int) { return 80, 12 }
 	self.offset = 20
@@ -895,7 +895,7 @@ func TestRemovingFromTheEndPullsTheViewportBackToFillTheScreen(t *testing.T) {
 		rows[i] = "session-" + strconv.Itoa(i)
 	}
 
-	list := &removableList{fakeList: fakeList{rows: rows}}
+	list := &removableList{rows: rows}
 	self := listState(list, 11)
 	self.measure = func() (int, int) { return 80, 12 }
 	self.offset = 2
@@ -942,7 +942,7 @@ func (self *previewableList) Preview(index int, keypress key.Key) (Preview, bool
 }
 
 func previewableRows(names ...string) *previewableList {
-	rows := &previewableList{fakeList: fakeList{rows: names}, read: map[string][]string{}}
+	rows := &previewableList{rows: names, read: map[string][]string{}}
 	for _, name := range names {
 		rows.read[name] = []string{name + " one", name + " two", name + " three", name + " four"}
 	}

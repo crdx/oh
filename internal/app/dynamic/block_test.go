@@ -690,7 +690,7 @@ func (self leadingLabel) Elide(room int) Label {
 		return leadingLabel{lead: width.Elide(self.lead, room)}
 	}
 
-	return leadingLabel{lead: self.lead, textLabel: textLabel{text: width.Elide(self.text, room-width.Of(self.lead))}}
+	return leadingLabel{lead: self.lead, text: width.Elide(self.text, room-width.Of(self.lead))}
 }
 
 func (self leadingLabel) Render() string { return self.lead + self.text }
@@ -702,7 +702,7 @@ func (self leadingLabel) LeadWidth() int { return width.Of(self.lead) }
 func TestAMarkAndThenALeadAreKeptBeforeAnythingElseOnTheRow(t *testing.T) {
 	for state, mark := range map[RowState]string{Succeeded: "✓", Failed: "✗"} {
 		block := testBlock()
-		block.Add(leadingLabel{lead: "Building every package ", textLabel: textLabel{text: "$ go build ./..."}}, 0)
+		block.Add(leadingLabel{lead: "Building every package ", text: "$ go build ./..."}, 0)
 		block.FinaliseRow(0, state, time.Second, "exit(1): undefined: spinner", "2L 30M")
 
 		for _, columns := range []int{60, 40, 30, 23, 12, 4} {

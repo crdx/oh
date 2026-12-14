@@ -202,15 +202,15 @@ func TestLoadedSkillSourcesIncludeOnlySuccessfulSkillReads(t *testing.T) {
 	one := "/skills/one/SKILL.md"
 	events := []agent.Event{
 		{Kind: agent.UserMessageEvent, Text: "read the skills"},
-		{Kind: agent.ToolCallRequestEvent, ID: "one", Name: readToolName, FallbackRendering: agent.FallbackRendering{Subject: one}},
+		{Kind: agent.ToolCallRequestEvent, ID: "one", Name: readToolName, Subject: one},
 		{Kind: agent.ToolCallResultEvent, ID: "one", Name: readToolName, Status: agent.SuccessStatus, Text: strings.Repeat("a", 2_800)},
-		{Kind: agent.ToolCallRequestEvent, ID: "ordinary", Name: readToolName, FallbackRendering: agent.FallbackRendering{Subject: "/workspace/main.go"}},
+		{Kind: agent.ToolCallRequestEvent, ID: "ordinary", Name: readToolName, Subject: "/workspace/main.go"},
 		{Kind: agent.ToolCallResultEvent, ID: "ordinary", Name: readToolName, Status: agent.SuccessStatus},
-		{Kind: agent.ToolCallRequestEvent, ID: "failed", Name: readToolName, FallbackRendering: agent.FallbackRendering{Subject: "/skills/failed/SKILL.md"}},
+		{Kind: agent.ToolCallRequestEvent, ID: "failed", Name: readToolName, Subject: "/skills/failed/SKILL.md"},
 		{Kind: agent.ToolCallResultEvent, ID: "failed", Name: readToolName, Status: agent.ErrorStatus},
-		{Kind: agent.ToolCallRequestEvent, ID: "two", Name: readToolName, FallbackRendering: agent.FallbackRendering{Subject: ".agents/skills/two/SKILL.md"}},
+		{Kind: agent.ToolCallRequestEvent, ID: "two", Name: readToolName, Subject: ".agents/skills/two/SKILL.md"},
 		{Kind: agent.ToolCallResultEvent, ID: "two", Name: readToolName, Status: agent.SuccessStatus, Text: strings.Repeat("b", 1_400)},
-		{Kind: agent.ToolCallRequestEvent, ID: "one-again", Name: readToolName, FallbackRendering: agent.FallbackRendering{Subject: one}},
+		{Kind: agent.ToolCallRequestEvent, ID: "one-again", Name: readToolName, Subject: one},
 		{Kind: agent.ToolCallResultEvent, ID: "one-again", Name: readToolName, Status: agent.SuccessStatus, Text: strings.Repeat("a", 5_600)},
 	}
 

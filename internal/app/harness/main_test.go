@@ -1357,25 +1357,21 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 
 		rendering := bash.DescribeCommand(scene.command)
 		request := agent.Event{
-			Kind: agent.ToolCallRequestEvent,
-			ID:   "call-1",
-			Name: "bash",
-			FallbackRendering: agent.FallbackRendering{
-				Subject:  rendering.Subject,
-				Note:     rendering.Qualifier,
-				Emphasis: rendering.Emphasis,
-			},
+			Kind:     agent.ToolCallRequestEvent,
+			ID:       "call-1",
+			Name:     "bash",
+			Subject:  rendering.Subject,
+			Note:     rendering.Qualifier,
+			Emphasis: rendering.Emphasis,
 		}
 		if scene.hasNeighbour {
 			neighbour := bash.DescribeCommand("sleep 60")
 			record(agent.Event{
-				Kind: agent.ToolCallRequestEvent,
-				ID:   "call-0",
-				Name: "bash",
-				FallbackRendering: agent.FallbackRendering{
-					Subject:  neighbour.Subject,
-					Emphasis: neighbour.Emphasis,
-				},
+				Kind:     agent.ToolCallRequestEvent,
+				ID:       "call-0",
+				Name:     "bash",
+				Subject:  neighbour.Subject,
+				Emphasis: neighbour.Emphasis,
 			})
 		}
 
@@ -1640,13 +1636,11 @@ func drawFooterOverCalls(t *testing.T, scene footerOverCalls) drawnFooterOverCal
 		for i := range scene.calls {
 			rendering := bash.DescribeCommand("sleep " + strconv.Itoa(60+i))
 			record(agent.Event{
-				Kind: agent.ToolCallRequestEvent,
-				ID:   "call-" + strconv.Itoa(i),
-				Name: "bash",
-				FallbackRendering: agent.FallbackRendering{
-					Subject:  rendering.Subject,
-					Emphasis: rendering.Emphasis,
-				},
+				Kind:     agent.ToolCallRequestEvent,
+				ID:       "call-" + strconv.Itoa(i),
+				Name:     "bash",
+				Subject:  rendering.Subject,
+				Emphasis: rendering.Emphasis,
 			})
 		}
 
@@ -1765,13 +1759,11 @@ func requestTwoCalls(self *App) {
 	for _, command := range []string{"sleep 60", "sleep 61"} {
 		rendering := bash.DescribeCommand(command)
 		self.recordEvent(agent.Event{
-			Kind: agent.ToolCallRequestEvent,
-			ID:   command,
-			Name: "bash",
-			FallbackRendering: agent.FallbackRendering{
-				Subject:  rendering.Subject,
-				Emphasis: rendering.Emphasis,
-			},
+			Kind:     agent.ToolCallRequestEvent,
+			ID:       command,
+			Name:     "bash",
+			Subject:  rendering.Subject,
+			Emphasis: rendering.Emphasis,
 		})
 	}
 	self.show(self.inputLine)
@@ -5074,8 +5066,8 @@ func TestReplayingACallThatWasNeverAnsweredLeavesNothingRunning(t *testing.T) {
 		testConversation.restore(&store.Session{
 			Events: []agent.Event{
 				{Kind: agent.UserMessageEvent, Text: "read them both"},
-				{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", FallbackRendering: agent.FallbackRendering{Subject: "one.go"}},
-				{Kind: agent.ToolCallRequestEvent, ID: "2", Name: "read", FallbackRendering: agent.FallbackRendering{Subject: "two.go"}},
+				{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", Subject: "one.go"},
+				{Kind: agent.ToolCallRequestEvent, ID: "2", Name: "read", Subject: "two.go"},
 				{Kind: agent.ToolCallResultEvent, ID: "1", Name: "read", Text: "package one"},
 			},
 		})
@@ -5243,14 +5235,12 @@ func TestTheFileASkillIsKeptInIsNotStoodOut(t *testing.T) {
 	callPainter := newTestPainter(output.New(&screenOutput), false)
 
 	callPainter.DrawEvent(agent.Event{
-		Kind: agent.ToolCallRequestEvent,
-		ID:   "1",
-		Name: "read",
-		FallbackRendering: agent.FallbackRendering{
-			RenderingKind: "skill",
-			Subject:       "/skills/golang/SKILL.md",
-			Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "golang"},
-		},
+		Kind:          agent.ToolCallRequestEvent,
+		ID:            "1",
+		Name:          "read",
+		RenderingKind: "skill",
+		Subject:       "/skills/golang/SKILL.md",
+		Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "golang"},
 	})
 	callPainter.Close(dynamic.Done)
 
@@ -5268,11 +5258,11 @@ func TestWhetherACallChangedAnythingComesFromTheToolOfTheMoment(t *testing.T) {
 	callPainter := self.newPainter(false)
 
 	callPainter.DrawEvent(agent.Event{
-		Kind:              agent.ToolCallRequestEvent,
-		ID:                "1",
-		Name:              "write",
-		Arguments:         `{"path":"one.go"}`,
-		FallbackRendering: agent.FallbackRendering{ReadOnly: true},
+		Kind:      agent.ToolCallRequestEvent,
+		ID:        "1",
+		Name:      "write",
+		Arguments: `{"path":"one.go"}`,
+		ReadOnly:  true,
 	})
 	callPainter.Close(dynamic.Done)
 
@@ -5290,10 +5280,10 @@ func TestACallToAToolThatIsGoneKeepsWhatWasRecorded(t *testing.T) {
 	callPainter := self.newPainter(false)
 
 	callPainter.DrawEvent(agent.Event{
-		Kind:              agent.ToolCallRequestEvent,
-		ID:                "1",
-		Name:              "gone",
-		FallbackRendering: agent.FallbackRendering{Subject: "one.go", ReadOnly: true},
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      "1",
+		Name:    "gone",
+		Subject: "one.go", ReadOnly: true,
 	})
 	callPainter.Close(dynamic.Done)
 
@@ -5310,7 +5300,7 @@ func TestASilentTurnIsDrawnTheSameLiveAndReplayed(t *testing.T) {
 		recorder: record.New(testLog(t)),
 	}
 
-	call := agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", FallbackRendering: agent.FallbackRendering{Subject: "one.go"}}
+	call := agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", Subject: "one.go"}
 
 	self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 	self.recordedEvents = append(self.recordedEvents, call)
@@ -5354,8 +5344,8 @@ func TestTheWholeConversationIsDrawnTheSameLiveAndReplayed(t *testing.T) {
 		{Kind: agent.UserMessageEvent, Text: "**Check** this"},
 		{Kind: agent.ModelReasoningEvent, Text: "**Reading**\nLooking at the file. Need care."},
 		{Kind: agent.ModelMessageEvent, Text: "The **first** answer.\n"},
-		{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", Arguments: `{"path":"one.go"}`, FallbackRendering: agent.FallbackRendering{Subject: "old"}},
-		{Kind: agent.ToolCallRequestEvent, ID: "2", Name: "gone", FallbackRendering: agent.FallbackRendering{Subject: "two.go"}},
+		{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", Arguments: `{"path":"one.go"}`, Subject: "old"},
+		{Kind: agent.ToolCallRequestEvent, ID: "2", Name: "gone", Subject: "two.go"},
 		{Kind: agent.ToolCallResultEvent, ID: "1", Name: "read", Took: 2 * time.Second},
 		{Kind: agent.ToolCallResultEvent, ID: "2", Name: "gone", Status: agent.ErrorStatus, Took: 3 * time.Second},
 		{Kind: agent.ModelMessageEvent, Text: "Done."},
@@ -5367,7 +5357,7 @@ func TestTheWholeConversationIsDrawnTheSameLiveAndReplayed(t *testing.T) {
 	}
 	self.notifyFailure("The stored session could not be written (no space left)")
 
-	unansweredCall := agent.Event{Kind: agent.ToolCallRequestEvent, ID: "3", Name: "read", FallbackRendering: agent.FallbackRendering{Subject: "left.go"}}
+	unansweredCall := agent.Event{Kind: agent.ToolCallRequestEvent, ID: "3", Name: "read", Subject: "left.go"}
 	self.recordedEvents = append(self.recordedEvents, unansweredCall)
 	livePainter.DrawEvent(unansweredCall)
 	livePainter.Close(dynamic.Cancelled)
@@ -5478,7 +5468,7 @@ func TestAThoughtRunsDirectlyIntoAToolCall(t *testing.T) {
 	callPainter := newTestPainter(output.New(&screenOutput), false)
 
 	callPainter.DrawEvent(agent.Event{Kind: agent.ModelReasoningEvent, Text: "checking"})
-	callPainter.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", FallbackRendering: agent.FallbackRendering{Subject: "one.go"}})
+	callPainter.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", Subject: "one.go"})
 	callPainter.Close(dynamic.Cancelled)
 
 	plain := style.Plain(screenOutput.String())
@@ -5510,11 +5500,11 @@ func TestAStoredCallIsShownTheWayItsToolShowsItNow(t *testing.T) {
 	}
 
 	testConversation.recordedEvents = []agent.Event{{
-		Kind:              agent.ToolCallRequestEvent,
-		ID:                "1",
-		Name:              "read",
-		Arguments:         `{"path":"cmd/oh/one.go"}`,
-		FallbackRendering: agent.FallbackRendering{Subject: "one.go:1-400"},
+		Kind:      agent.ToolCallRequestEvent,
+		ID:        "1",
+		Name:      "read",
+		Arguments: `{"path":"cmd/oh/one.go"}`,
+		Subject:   "one.go:1-400",
 	}}
 
 	testConversation.replay()
@@ -5538,11 +5528,11 @@ func TestACallWhoseToolIsGoneKeepsWhatItLookedLike(t *testing.T) {
 	}
 
 	testConversation.recordedEvents = []agent.Event{{
-		Kind:              agent.ToolCallRequestEvent,
-		ID:                "1",
-		Name:              "divine",
-		Arguments:         `{"path":"one.go"}`,
-		FallbackRendering: agent.FallbackRendering{Subject: "one.go:1-400"},
+		Kind:      agent.ToolCallRequestEvent,
+		ID:        "1",
+		Name:      "divine",
+		Arguments: `{"path":"one.go"}`,
+		Subject:   "one.go:1-400",
 	}}
 
 	testConversation.replay()
@@ -5688,7 +5678,7 @@ func TestAShellCallIsDrawnAsAShellPrompt(t *testing.T) {
 	var screenOutput bytes.Buffer
 	callPainter := newTestPainter(output.New(&screenOutput), false)
 
-	callPainter.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "bash", FallbackRendering: agent.FallbackRendering{RenderingKind: "bash", Subject: "echo hello", ShowOutput: true}})
+	callPainter.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "bash", RenderingKind: "bash", Subject: "echo hello", ShowOutput: true})
 	callPainter.Close(dynamic.Done)
 
 	plain := style.Plain(screenOutput.String())
@@ -5713,7 +5703,7 @@ func TestARedrawDuringATurnKeepsTheOpenBlockWithTheTurn(t *testing.T) {
 
 		for _, event := range []agent.Event{
 			{Kind: agent.UserMessageEvent, Text: "read it"},
-			{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", FallbackRendering: agent.FallbackRendering{Subject: "one.go"}},
+			{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", Subject: "one.go"},
 		} {
 			testConversation.recordedEvents = append(testConversation.recordedEvents, event)
 			testConversation.currentTurn.painter.DrawEvent(event)
@@ -5925,11 +5915,9 @@ func TestRecordedCallPathsAreShortenedWithTheSameFunction(t *testing.T) {
 	t.Setenv("HOME", "/home/alice")
 
 	fallback := describeBareCall("/home/alice/project", agent.Event{
-		Name: "removed",
-		FallbackRendering: agent.FallbackRendering{
-			Subject: "/home/alice/project/file.go",
-			Note:    "/home/alice/reference/file.go",
-		},
+		Name:    "removed",
+		Subject: "/home/alice/project/file.go",
+		Note:    "/home/alice/reference/file.go",
 	})
 
 	if fallback.Subject != "file.go" || fallback.Note != "~/reference/file.go" {
@@ -5956,9 +5944,9 @@ func TestARefusedCallIsDescribedAgainRatherThanFromTheRecord(t *testing.T) {
 	}
 
 	fallback := describeHarnessCall(testConversation, agent.Event{
-		Name:              "shout",
-		Arguments:         `{"message":"oi"}`,
-		FallbackRendering: agent.FallbackRendering{Subject: ""},
+		Name:      "shout",
+		Arguments: `{"message":"oi"}`,
+		Subject:   "",
 	})
 
 	if fallback.Note != "" || fallback.Emphasis != (tool.Emphasis{}) {
@@ -5987,10 +5975,10 @@ func TestAnAsideStandsBetweenTheCallsItArrivedAmong(t *testing.T) {
 	painter := newTestPainter(output.NewTerminalOfSize(&screenOutput, 80, 24), true)
 
 	painter.DrawEvent(agent.Event{
-		Kind:              agent.ToolCallRequestEvent,
-		ID:                "1",
-		Name:              "read",
-		FallbackRendering: agent.FallbackRendering{Subject: "one.txt"},
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      "1",
+		Name:    "read",
+		Subject: "one.txt",
 	})
 	painter.DrawEvent(agent.Event{Kind: agent.SilentTurnEvent})
 
@@ -7007,10 +6995,10 @@ func pendingModeMessagesDuringCallStream(t *testing.T, change func(*App, *edit.I
 		Stream:  testTurnStream(nil, func(error) {}, turn.State{Running: true}),
 	}
 	call := agent.Event{
-		Kind:              agent.ToolCallRequestEvent,
-		ID:                "1",
-		Name:              "bash",
-		FallbackRendering: agent.FallbackRendering{Subject: "sleep 600"},
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      "1",
+		Name:    "bash",
+		Subject: "sleep 600",
 	}
 	self.recordedEvents = append(self.recordedEvents, call)
 	self.currentTurn.painter.DrawEvent(call)
@@ -10140,7 +10128,7 @@ func drawRunningLookupBesideReportAtSize(columns int, lines int) string {
 	paint.DrawEvent(agent.Event{
 		Kind: agent.ToolCallRequestEvent,
 		ID:   "lookup-1", Name: "lookup",
-		FallbackRendering: agent.FallbackRendering{Subject: "RFC 8620 changes"},
+		Subject: "RFC 8620 changes",
 	})
 	report := strings.Repeat("A long subagent report takes the visible area.\n", 40)
 	paint.DrawEvent(subagentrecord.DeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
@@ -10802,10 +10790,10 @@ func replayAfterAQuestion(t *testing.T, entries []replayEntry) string {
 		rig.chat.question.broker = broker
 		rig.chat.onQuestionChange()
 		rig.chat.currentTurn.painter.DrawEvent(agent.Event{
-			Kind:              agent.ToolCallRequestEvent,
-			ID:                "call-during-question",
-			Name:              "read",
-			FallbackRendering: agent.FallbackRendering{Subject: "main.go", ReadOnly: true},
+			Kind:    agent.ToolCallRequestEvent,
+			ID:      "call-during-question",
+			Name:    "read",
+			Subject: "main.go", ReadOnly: true,
 		})
 
 		time.Sleep(deliberation)
@@ -11756,10 +11744,10 @@ func drawAThoughtThenACall(self *App, thought string) {
 	picasso := self.newPainter(false)
 	picasso.DrawEvent(agent.Event{Kind: agent.ModelReasoningEvent, Text: thought})
 	picasso.DrawEvent(agent.Event{
-		Kind:              agent.ToolCallRequestEvent,
-		ID:                thought,
-		Name:              "read",
-		FallbackRendering: agent.FallbackRendering{Subject: "one.go"},
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      thought,
+		Name:    "read",
+		Subject: "one.go",
 	})
 	picasso.Close(dynamic.Done)
 }
@@ -12123,17 +12111,15 @@ func toolThemeReloadStream(t *testing.T) string {
 		{Kind: agent.UserMessageEvent, Text: "show themed tools"},
 		{
 			Kind: agent.ToolCallRequestEvent, ID: "task", Name: "task",
-			FallbackRendering: agent.FallbackRendering{RenderingKind: "task_status", Subject: "docs"},
+			RenderingKind: "task_status", Subject: "docs",
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "task", Name: "task", Status: agent.SuccessStatus},
 		{
 			Kind: agent.ToolCallRequestEvent, ID: "skill", Name: "read",
-			FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "skill",
-				Subject:       "skills/tidy/SKILL.md",
-				Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "tidy"},
-				ReadOnly:      true,
-			},
+			RenderingKind: "skill",
+			Subject:       "skills/tidy/SKILL.md",
+			Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "tidy"},
+			ReadOnly:      true,
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "skill", Name: "read", Status: agent.SuccessStatus},
 		{Kind: agent.ModelMessageEvent, Text: "themed"},
@@ -12147,7 +12133,7 @@ func toolActionThemeReloadStream(t *testing.T) string {
 		return []agent.Event{
 			{
 				Kind: agent.ToolCallRequestEvent, ID: id, Name: "task",
-				FallbackRendering: agent.FallbackRendering{RenderingKind: kind, Subject: subject},
+				RenderingKind: kind, Subject: subject,
 			},
 			{Kind: agent.ToolCallResultEvent, ID: id, Name: "task", Status: agent.SuccessStatus},
 		}
@@ -12412,27 +12398,25 @@ func paletteConversation() []agent.Event {
 		{Kind: agent.ModelReasoningEvent, Text: "Looking for where the spinner is drawn."},
 		{
 			Kind: agent.ToolCallRequestEvent, ID: "status", Name: "bash",
-			FallbackRendering: agent.FallbackRendering{RenderingKind: "bash", Subject: "git status --short"},
+			RenderingKind: "bash", Subject: "git status --short",
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "status", Name: "bash", Status: agent.SuccessStatus},
 		{
 			Kind: agent.ToolCallRequestEvent, ID: "build", Name: "bash",
-			FallbackRendering: agent.FallbackRendering{RenderingKind: "bash", Subject: "go build ./..."},
+			RenderingKind: "bash", Subject: "go build ./...",
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "build", Name: "bash", Status: agent.ErrorStatus, Text: "exit(1)"},
 		{
 			Kind: agent.ToolCallRequestEvent, ID: "docs", Name: "task",
-			FallbackRendering: agent.FallbackRendering{RenderingKind: "task_restart", Subject: "docs"},
+			RenderingKind: "task_restart", Subject: "docs",
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "docs", Name: "task", Status: agent.SuccessStatus},
 		{
 			Kind: agent.ToolCallRequestEvent, ID: "skill", Name: "read",
-			FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "skill",
-				Subject:       "skills/tidy/SKILL.md",
-				Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "tidy"},
-				ReadOnly:      true,
-			},
+			RenderingKind: "skill",
+			Subject:       "skills/tidy/SKILL.md",
+			Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "tidy"},
+			ReadOnly:      true,
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "skill", Name: "read", Status: agent.SuccessStatus},
 		{
@@ -12856,46 +12840,36 @@ func drawElidedPathLinks(t *testing.T, columns int) string {
 	existingPath := "cmd/oh/line/a-patch-path-that-is-long-enough-to-wrap-after-leading-indentation-and-remain-clickable.patch"
 	calls := []agent.Event{
 		{
-			Name: "commit",
-			FallbackRendering: agent.FallbackRendering{
-				Subject: "record progress",
-				Note:    existingPath,
-			},
+			Name:    "commit",
+			Subject: "record progress",
+			Note:    existingPath,
 		},
 		{
-			Name: "commit",
-			FallbackRendering: agent.FallbackRendering{
-				Subject: "record progress",
-				Note:    "cmd/oh/line/a-missing-patch-path-that-is-long-enough-to-be-elided.patch",
-			},
+			Name:    "commit",
+			Subject: "record progress",
+			Note:    "cmd/oh/line/a-missing-patch-path-that-is-long-enough-to-be-elided.patch",
 		},
 		{
-			Name: "old_read",
-			FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "read",
-				Subject:       existingPath,
-				ReadOnly:      true,
-			},
+			Name:          "old_read",
+			RenderingKind: "read",
+			Subject:       existingPath,
+			ReadOnly:      true,
 		},
 		{
-			Name: "old_read",
-			FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "read",
-				Subject:       existingPath,
-				Note:          "10-14",
-				PathLine:      "10-14",
-				ReadOnly:      true,
-			},
+			Name:          "old_read",
+			RenderingKind: "read",
+			Subject:       existingPath,
+			Note:          "10-14",
+			PathLine:      "10-14",
+			ReadOnly:      true,
 		},
 		{
-			Name: "old_shell",
-			FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "bash",
-				Subject:       "cat " + existingPath,
-				Emphasis: tool.Emphasis{
-					Kind:  tool.EmphasisSyntax,
-					Value: "bash",
-				},
+			Name:          "old_shell",
+			RenderingKind: "bash",
+			Subject:       "cat " + existingPath,
+			Emphasis: tool.Emphasis{
+				Kind:  tool.EmphasisSyntax,
+				Value: "bash",
 			},
 		},
 		elidedShellCall("cat screen.go cmd/oh/line/render.go target.txt", ""),
@@ -12903,14 +12877,12 @@ func drawElidedPathLinks(t *testing.T, columns int) string {
 		elidedShellCall("cat screen.go target.txt", "Reading the screen and its target"),
 		elidedShellCall("cat screen.go", "Inspecting every line of the screen before anything draws"),
 		{
-			Name: "retired",
-			FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "retired_start",
-				Subject:       "serve",
-				Intent:        "Serving the files",
-				Introduces:    "serve",
-				Continuation:  []tool.CallRendering{bash.DescribeCommand("cat screen.go cmd/oh/line/render.go")},
-			},
+			Name:          "retired",
+			RenderingKind: "retired_start",
+			Subject:       "serve",
+			Intent:        "Serving the files",
+			Introduces:    "serve",
+			Continuation:  []tool.CallRendering{bash.DescribeCommand("cat screen.go cmd/oh/line/render.go")},
 		},
 	}
 
@@ -12993,20 +12965,16 @@ func drawSpacedPathLinks(t *testing.T) string {
 	}, "\n")
 	calls := []agent.Event{
 		{
-			Name: "old_read",
-			FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "read",
-				Subject:       "one two three four.txt",
-				ReadOnly:      true,
-			},
+			Name:          "old_read",
+			RenderingKind: "read",
+			Subject:       "one two three four.txt",
+			ReadOnly:      true,
 		},
 		{
-			Name: "old_read",
-			FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "read",
-				Subject:       "one two three four five.txt",
-				ReadOnly:      true,
-			},
+			Name:          "old_read",
+			RenderingKind: "read",
+			Subject:       "one two three four five.txt",
+			ReadOnly:      true,
 		},
 		elidedShellCall("cat one two three four.txt", ""),
 		elidedShellCall("cat one two three four five.txt", ""),
@@ -13958,10 +13926,10 @@ func queuedMessagesStream(t *testing.T, scenario queuedMessagesScenario) string 
 	self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 	self.currentTurn.painter.DrawEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "look at the first path"})
 	self.currentTurn.painter.DrawEvent(agent.Event{
-		Kind:              agent.ToolCallRequestEvent,
-		ID:                "call-1",
-		Name:              "work",
-		FallbackRendering: agent.FallbackRendering{Subject: "the first path"},
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      "call-1",
+		Name:    "work",
+		Subject: "the first path",
 	})
 	self.show(inputLine)
 
@@ -16871,10 +16839,10 @@ func pendingHostRouteRevocationStream(t *testing.T) string {
 		Stream:  testTurnStream(nil, func(error) {}, turn.State{Running: true}),
 	}
 	call := agent.Event{
-		Kind:              agent.ToolCallRequestEvent,
-		ID:                "1",
-		Name:              "bash",
-		FallbackRendering: agent.FallbackRendering{Subject: "serve 8080"},
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      "1",
+		Name:    "bash",
+		Subject: "serve 8080",
 	}
 	self.recordedEvents = append(self.recordedEvents, call)
 	self.currentTurn.painter.DrawEvent(call)

@@ -151,7 +151,7 @@ type StreamError struct {
 }
 
 func newStreamError(code string, message string) *StreamError {
-	return &StreamError{StreamError: agent.StreamError{Code: code, Message: message}}
+	return &StreamError{Code: code, Message: message}
 }
 
 func (self *StreamError) Retriable() bool {

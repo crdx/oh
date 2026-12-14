@@ -883,8 +883,8 @@ func TestASessionCanStartChildrenOnlyWithAnEligibleModel(t *testing.T) {
 	hosted := model.Choice{Provider: model.AnthropicProvider, ID: "claude-haiku-5-5", EffortLevels: []string{"high"}}
 	free := model.Choice{Provider: model.OpencodeGoProvider, ID: "cat-jam-free"}
 	listed := config.Subagent{Models: []config.SubagentModel{
-		{ModelChoice: config.ModelChoice{Model: "ollama/qwen"}},
-		{ModelChoice: config.ModelChoice{Model: "anthropic/haiku"}},
+		{Model: "ollama/qwen"},
+		{Model: "anthropic/haiku"},
 	}}
 	for _, test := range []struct {
 		name     string
@@ -962,8 +962,8 @@ func TestGoldenSubagentProviderPools(t *testing.T) {
 func TestSubagentCatalogueIgnoresFastDefaults(t *testing.T) {
 	choice := model.Choice{Provider: model.CodexProvider, ID: "gpt-6-luna", EffortLevels: []string{"high"}}
 	settings := config.Subagent{Models: []config.SubagentModel{
-		{ModelChoice: config.ModelChoice{Model: "codex/luna"}},
-		{ModelChoice: config.ModelChoice{RoundRobin: config.RoundRobin{"codex/luna"}}, Label: "explorer"},
+		{Model: "codex/luna"},
+		{RoundRobin: config.RoundRobin{"codex/luna"}, Label: "explorer"},
 	}}
 	catalogue := childCatalogueOf(choice, settings, model.Defaults{IsFast: true}, []model.Choice{choice})
 	if len(catalogue.Models) != 2 || catalogue.Models[0].Selection.IsFast || catalogue.Models[1].Members[0].Selection.IsFast {

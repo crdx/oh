@@ -505,9 +505,9 @@ func TestSendRefusesAChildThatIsStoppingGoneOrReplaced(t *testing.T) {
 	stopping := family.manager(t, waiting())
 	stopping.mutex.Lock()
 	stopping.children["frugal-otter"] = &child{
-		Snapshot: Snapshot{Name: "frugal-otter", State: subagentrecord.Stopping},
-		cancel:   func() {},
-		over:     make(chan struct{}),
+		Name: "frugal-otter", State: subagentrecord.Stopping,
+		cancel: func() {},
+		over:   make(chan struct{}),
 	}
 	stopping.mutex.Unlock()
 	if _, err := stopping.Send(t.Context(), "frugal-otter", "again"); err == nil || !strings.Contains(err.Error(), "is stopping") {
@@ -784,16 +784,16 @@ func TestLiveSpendPricesEachChildAtItsOwnModel(t *testing.T) {
 	usage := agent.Usage{InputTokens: 1_000_000}
 	manager.mutex.Lock()
 	manager.children["frugal-otter"] = &child{
-		Snapshot: Snapshot{Name: "frugal-otter", State: subagentrecord.Running},
-		usage:    usage,
-		cancel:   func() {},
-		choice:   model.Choice{Prices: &agent.TokenPrices{Input: 3}},
+		Name: "frugal-otter", State: subagentrecord.Running,
+		usage:  usage,
+		cancel: func() {},
+		choice: model.Choice{Prices: &agent.TokenPrices{Input: 3}},
 	}
 	manager.children["frugal-heron"] = &child{
-		Snapshot: Snapshot{Name: "frugal-heron", State: subagentrecord.Running},
-		usage:    usage,
-		cancel:   func() {},
-		choice:   model.Choice{Prices: &agent.TokenPrices{Input: 15}},
+		Name: "frugal-heron", State: subagentrecord.Running,
+		usage:  usage,
+		cancel: func() {},
+		choice: model.Choice{Prices: &agent.TokenPrices{Input: 15}},
 	}
 	manager.mutex.Unlock()
 	if spend, isPriced := manager.LiveSpend(); !isPriced || spend != 18 {
@@ -801,9 +801,9 @@ func TestLiveSpendPricesEachChildAtItsOwnModel(t *testing.T) {
 	}
 	manager.mutex.Lock()
 	manager.children["frugal-adder"] = &child{
-		Snapshot: Snapshot{Name: "frugal-adder", State: subagentrecord.Running},
-		usage:    usage,
-		cancel:   func() {},
+		Name: "frugal-adder", State: subagentrecord.Running,
+		usage:  usage,
+		cancel: func() {},
 	}
 	manager.mutex.Unlock()
 	if _, isPriced := manager.LiveSpend(); isPriced {
@@ -992,7 +992,7 @@ func TestAStatusSaysHowFarEachChildHasGot(t *testing.T) {
 	t.Cleanup(manager.Close)
 	manager.mutex.Lock()
 	manager.children["frugal-otter"] = &child{
-		Snapshot:     Snapshot{Name: "frugal-otter", State: subagentrecord.Running, StartedAt: now.Add(-90 * time.Second)},
+		Name: "frugal-otter", State: subagentrecord.Running, StartedAt: now.Add(-90 * time.Second),
 		cancel:       func() {},
 		selection:    model.Selection{Provider: "anthropic", Model: "claude-opus-5", Effort: "high"},
 		choice:       model.Choice{Prices: &agent.TokenPrices{Input: 3, Output: 15}},
@@ -1003,7 +1003,7 @@ func TestAStatusSaysHowFarEachChildHasGot(t *testing.T) {
 		liveActivity: "first\nsecond\nthird\nfourth\nfifth\nsixth",
 	}
 	manager.children["frugal-heron"] = &child{
-		Snapshot:     Snapshot{Name: "frugal-heron", State: subagentrecord.Done},
+		Name: "frugal-heron", State: subagentrecord.Done,
 		cancel:       func() {},
 		choice:       model.Choice{Provider: "anthropic", ID: "claude-opus-5"},
 		activityKind: agent.ModelMessageEvent,
@@ -1033,7 +1033,7 @@ func TestAReportSaysWhatTheHarnessHeldItsChildTo(t *testing.T) {
 	} {
 		manager := newTestFamily(t).manager(t, waiting())
 		manager.mutex.Lock()
-		manager.children["frugal-otter"] = &child{Snapshot: Snapshot{Name: "frugal-otter", State: subagentrecord.Done}, caps: test.caps}
+		manager.children["frugal-otter"] = &child{Name: "frugal-otter", State: subagentrecord.Done, caps: test.caps}
 		manager.mutex.Unlock()
 		if got := manager.attestation("frugal-otter"); !strings.Contains(got, test.want) {
 			t.Errorf("a child holding %v was attested as %q, want %q", test.caps, got, test.want)
@@ -1041,7 +1041,7 @@ func TestAReportSaysWhatTheHarnessHeldItsChildTo(t *testing.T) {
 	}
 	manager := newTestFamily(t).manager(t, waiting())
 	manager.mutex.Lock()
-	manager.children["frugal-otter"] = &child{Snapshot: Snapshot{Name: "frugal-otter", State: subagentrecord.Done}}
+	manager.children["frugal-otter"] = &child{Name: "frugal-otter", State: subagentrecord.Done}
 	manager.mutex.Unlock()
 	if got := manager.attestation("frugal-otter"); got != "" {
 		t.Errorf("a restored child whose run nobody saw was attested as %q", got)
@@ -1208,7 +1208,7 @@ func TestProgressSaysHowLongEachChildRanAndWhatItLastDid(t *testing.T) {
 	t.Cleanup(manager.Close)
 	manager.mutex.Lock()
 	manager.children["frugal-otter"] = &child{
-		Snapshot:   Snapshot{Name: "frugal-otter", State: subagentrecord.Running, StartedAt: now.Add(-90 * time.Second)},
+		Name: "frugal-otter", State: subagentrecord.Running, StartedAt: now.Add(-90 * time.Second),
 		cancel:     func() {},
 		toolCalls:  12,
 		lastIntent: "Reading the parser",
@@ -1216,13 +1216,13 @@ func TestProgressSaysHowLongEachChildRanAndWhatItLastDid(t *testing.T) {
 		selection:  model.Selection{Effort: "med"},
 	}
 	manager.children["frugal-heron"] = &child{
-		Snapshot: Snapshot{Name: "frugal-heron", State: subagentrecord.Done, StartedAt: now.Add(-time.Hour), EndedAt: now.Add(-59 * time.Minute)},
-		cancel:   func() {},
+		Name: "frugal-heron", State: subagentrecord.Done, StartedAt: now.Add(-time.Hour), EndedAt: now.Add(-59 * time.Minute),
+		cancel: func() {},
 	}
 	manager.children["frugal-wren"] = &child{
-		Snapshot: Snapshot{Name: "frugal-wren", State: subagentrecord.Ended},
-		cancel:   func() {},
-		choice:   model.Choice{ID: "claude-opus-5"},
+		Name: "frugal-wren", State: subagentrecord.Ended,
+		cancel: func() {},
+		choice: model.Choice{ID: "claude-opus-5"},
 	}
 	manager.order = append(manager.order, "frugal-otter", "frugal-heron", "frugal-wren")
 	manager.mutex.Unlock()
@@ -1247,7 +1247,7 @@ func TestProgressSaysHowLongEachChildRanAndWhatItLastDid(t *testing.T) {
 func TestModelActivityFlashesOncePerBurst(t *testing.T) {
 	at := time.Date(2026, time.March, 18, 12, 0, 0, 0, time.UTC)
 	manager := &Manager{options: Options{Now: func() time.Time { return at }}, activity: make(chan struct{}, 1)}
-	current := &child{Snapshot: Snapshot{Name: "tame-adder"}}
+	current := &child{Name: "tame-adder"}
 	modelText := agent.Update{Delta: &agent.Delta{Kind: agent.ModelMessageEvent, Text: "hello"}}
 	manager.markActivity(current, agent.Update{Event: &agent.Event{Kind: agent.ToolCallResultEvent}})
 	if !current.ActivityAt.IsZero() {
@@ -1286,7 +1286,7 @@ func TestModelActivityFlashesOncePerBurst(t *testing.T) {
 
 func TestLiveActivityMarksTheEndpointsOwnWordsInline(t *testing.T) {
 	manager := &Manager{options: Options{Now: time.Now}, activity: make(chan struct{}, 1)}
-	current := &child{Snapshot: Snapshot{Name: "frugal-otter", State: subagentrecord.Running}}
+	current := &child{Name: "frugal-otter", State: subagentrecord.Running}
 	manager.markActivity(current, agent.Update{Event: &agent.Event{
 		Kind:    agent.RetryingEvent,
 		Failure: &agent.Failure{Kind: agent.StreamFailure, Code: "overloaded_error", Message: "Overloaded"},
@@ -1303,16 +1303,14 @@ func TestLiveActivityMarksTheEndpointsOwnWordsInline(t *testing.T) {
 
 func TestAStatusTracksCompleteLiveActivity(t *testing.T) {
 	manager := &Manager{options: Options{Now: time.Now}, activity: make(chan struct{}, 1)}
-	current := &child{Snapshot: Snapshot{Name: "frugal-otter", State: subagentrecord.Running}}
+	current := &child{Name: "frugal-otter", State: subagentrecord.Running}
 	manager.markActivity(current, agent.Update{Delta: &agent.Delta{Kind: agent.ModelMessageEvent, Text: "hello"}})
 	manager.markActivity(current, agent.Update{Delta: &agent.Delta{Kind: agent.ModelMessageEvent, Text: " there"}})
 	manager.markActivity(current, agent.Update{Delta: &agent.Delta{Kind: agent.ModelReasoningEvent, Text: "checking"}})
 	manager.markActivity(current, agent.Update{Event: &agent.Event{
-		Kind: agent.ToolCallRequestEvent,
-		Name: "bash",
-		FallbackRendering: agent.FallbackRendering{
-			Intent: "Running the tests",
-		},
+		Kind:   agent.ToolCallRequestEvent,
+		Name:   "bash",
+		Intent: "Running the tests",
 	}})
 	manager.markActivity(current, agent.Update{Event: &agent.Event{
 		Kind:   agent.ToolCallResultEvent,
@@ -1697,7 +1695,7 @@ func TestALabelledStartTakesAReservedMemberAndCarriesItsIdentity(t *testing.T) {
 }
 
 func TestProvisionalDeltaOnlyContainsTheCurrentBlock(t *testing.T) {
-	current := &child{Snapshot: Snapshot{Name: "tame-adder", State: subagentrecord.Running}}
+	current := &child{Name: "tame-adder", State: subagentrecord.Running}
 	manager := &Manager{options: Options{Now: time.Now}, children: map[string]*child{current.Name: current}}
 	check := func(want agent.Delta) {
 		t.Helper()
@@ -1721,7 +1719,7 @@ func TestProvisionalDeltaOnlyContainsTheCurrentBlock(t *testing.T) {
 
 func TestChildConversationShowsProseExactlyOnceAtTheJournalBoundary(t *testing.T) {
 	directory := t.TempDir()
-	current := &child{Snapshot: Snapshot{Name: "tame-adder", State: subagentrecord.Running}}
+	current := &child{Name: "tame-adder", State: subagentrecord.Running}
 	manager := &Manager{options: Options{Now: time.Now}, children: map[string]*child{current.Name: current}}
 	writer, err := store.CreateNamed(directory, current.Name, store.Meta{})
 	if err != nil {

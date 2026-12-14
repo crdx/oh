@@ -113,7 +113,7 @@ func drawChildWindowCase(t *testing.T, scene childWindowCase, columns int, lines
 			paint.DrawEvent(agent.Event{
 				Kind: agent.ToolCallRequestEvent,
 				ID:   fmt.Sprintf("call-%d", index), Name: "lookup",
-				FallbackRendering: agent.FallbackRendering{Subject: fmt.Sprintf("query %d", index)},
+				Subject: fmt.Sprintf("query %d", index),
 			})
 		}
 		if scene.reports > 0 {
@@ -185,11 +185,11 @@ func drawPictureBesideReport(t *testing.T, columns int, lines int) (string, stri
 		paint.DrawPicturesFrom(goldenPictureDisplay(sessionDirectory, false))
 		paint.DrawEvent(agent.Event{
 			Kind: agent.ToolCallRequestEvent, ID: "picture", Name: "read",
-			FallbackRendering: agent.FallbackRendering{Subject: "screenshot.png"},
+			Subject: "screenshot.png",
 		})
 		paint.DrawEvent(agent.Event{
 			Kind: agent.ToolCallRequestEvent, ID: "lookup", Name: "lookup",
-			FallbackRendering: agent.FallbackRendering{Subject: "RFC 8620"},
+			Subject: "RFC 8620",
 		})
 		paint.DrawEvent(agent.Event{
 			Kind: agent.ToolCallResultEvent, ID: "picture", Name: "read",

@@ -270,7 +270,7 @@ func (self *sessionGoldenChildren) manager(
 		if self.scenario.Effort != "" {
 			listed += "@" + self.scenario.Effort
 		}
-		settings.Subagent.Models = []config.SubagentModel{{ModelChoice: config.ModelChoice{Model: listed}, Availability: config.AvailableToSameProvider}}
+		settings.Subagent.Models = []config.SubagentModel{{Model: listed, Availability: config.AvailableToSameProvider}}
 	}
 	catalogue := childCatalogueOf(choice, settings.Subagent, settings.Defaults.ForSelections(), []model.Choice{choice})
 	manager, err := subagents.New(subagents.Options{

@@ -237,13 +237,11 @@ func TestToolCallPathsAreLinkedToTheModelFacingFile(t *testing.T) {
 	screen := output.NewTerminalOfSize(&screenOutput, 80, 24).LinkPathsUnder(link.Roots{Scratch: scratchDirectory})
 	paint := New(screen, false, nil, nil, output.StreamingModeLine)
 	paint.DrawEvent(agent.Event{
-		Kind: agent.ToolCallRequestEvent,
-		ID:   "call-1",
-		Name: "read",
-		FallbackRendering: agent.FallbackRendering{
-			Subject:  "/tmp/candle-shots/dl-sorted.png",
-			ReadOnly: true,
-		},
+		Kind:     agent.ToolCallRequestEvent,
+		ID:       "call-1",
+		Name:     "read",
+		Subject:  "/tmp/candle-shots/dl-sorted.png",
+		ReadOnly: true,
 	})
 
 	wantTarget := "file://" + filepath.ToSlash(path)
@@ -741,13 +739,13 @@ func TestATaskNoticeWithoutAnIntentEndsAtItsStatus(t *testing.T) {
 
 func TestNewQuestionClosesOldToolBlockAndResetsRows(t *testing.T) {
 	paint := New(output.New(&bytes.Buffer{}), false, nil, nil, output.StreamingModeLine)
-	paint.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", FallbackRendering: agent.FallbackRendering{Subject: "one.go"}})
+	paint.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", Subject: "one.go"})
 	paint.DrawEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "never mind"})
 	if paint.toolBlock != nil {
 		t.Fatal("old tool block remained open")
 	}
 
-	paint.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "2", Name: "read", FallbackRendering: agent.FallbackRendering{Subject: "two.go"}})
+	paint.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "2", Name: "read", Subject: "two.go"})
 	if row := paint.rows["2"]; row != 0 {
 		t.Errorf("new block started at row %d", row)
 	}

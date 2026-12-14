@@ -331,20 +331,18 @@ func (self Input) Check(isPromptPiped bool) error {
 }
 
 func (self Input) ForPickedSession(name string) Input {
-	return Input{inputFlags: inputFlags{Session: name, Settings: self.Settings, IsForced: self.IsForced}}
+	return Input{Session: name, Settings: self.Settings, IsForced: self.IsForced}
 }
 
 func (self Input) ForTransition(transition cycle.Transition) Input {
 	return Input{
-		inputFlags: inputFlags{
-			SourceSession: transition.SourceSessionName,
-			Caps:          transition.CapFlags,
-			Tools:         transition.Tools,
-			Settings:      self.Settings,
-			IsForced:      self.IsForced,
-			Yolo:          self.Yolo || transition.IsYolo,
-		},
-		selection: transition.Selection,
+		SourceSession: transition.SourceSessionName,
+		Caps:          transition.CapFlags,
+		Tools:         transition.Tools,
+		Settings:      self.Settings,
+		IsForced:      self.IsForced,
+		Yolo:          self.Yolo || transition.IsYolo,
+		selection:     transition.Selection,
 	}
 }
 

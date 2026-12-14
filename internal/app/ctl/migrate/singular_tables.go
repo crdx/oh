@@ -354,11 +354,11 @@ func rewriteIndentedKey(line string, key string) string {
 }
 
 func headerComment(header string) string {
-	closingBracket := strings.LastIndex(header, "]")
-	if closingBracket < 0 {
+	_, after, ok := strings.CutLast(header, "]")
+	if !ok {
 		return ""
 	}
-	comment := strings.TrimSpace(header[closingBracket+1:])
+	comment := strings.TrimSpace(after)
 	if !strings.HasPrefix(comment, "#") {
 		return ""
 	}

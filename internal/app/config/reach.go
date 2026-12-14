@@ -41,9 +41,9 @@ func ReachOf(setting string) Reach {
 }
 
 func parentSetting(setting string) string {
-	end := strings.LastIndexByte(setting, '.')
-	if end < 0 {
+	before, _, ok := strings.CutLast(setting, ".")
+	if !ok {
 		return ""
 	}
-	return setting[:end]
+	return before
 }

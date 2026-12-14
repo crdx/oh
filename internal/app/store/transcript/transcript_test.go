@@ -155,9 +155,11 @@ func TestTranscriptLogsACallAndItsResultOnOneLine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	request := agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "bash", Arguments: `{"command":"ls"}`}
-	request.Subject = "ls"
-	request.Emphasis = tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"}
+	request := agent.Event{
+		Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "bash", Arguments: `{"command":"ls"}`,
+		Subject:  "ls",
+		Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
+	}
 	if err := recorder.Event(time.Unix(3, 4), request); err != nil {
 		t.Fatal(err)
 	}
@@ -206,8 +208,10 @@ func TestTranscriptNamesTheActionOfACallThatTakesOne(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	request := agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "subagent", Arguments: `{"action":"send","message":"hello"}`}
-	request.Subject = "all"
+	request := agent.Event{
+		Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "subagent", Arguments: `{"action":"send","message":"hello"}`,
+		Subject: "all",
+	}
 	if err := recorder.Event(time.Unix(3, 4), request); err != nil {
 		t.Fatal(err)
 	}
@@ -269,8 +273,10 @@ func TestTranscriptLogsSeveralCallsInOneFencedBlock(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, id := range []string{"call-1", "call-2"} {
-		request := agent.Event{Kind: agent.ToolCallRequestEvent, ID: id, Name: "read"}
-		request.Subject = id + ".go"
+		request := agent.Event{
+			Kind: agent.ToolCallRequestEvent, ID: id, Name: "read",
+			Subject: id + ".go",
+		}
 		if err := recorder.Event(time.Unix(3, 4), request); err != nil {
 			t.Fatal(err)
 		}
@@ -340,8 +346,10 @@ func TestTranscriptCollapsesAndTruncatesALongSubject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	request := agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "bash"}
-	request.Subject = "for line in\n  one\n  two\ndo\n  " + strings.Repeat("echo hi; ", 20) + "\ndone"
+	request := agent.Event{
+		Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "bash",
+		Subject: "for line in\n  one\n  two\ndo\n  " + strings.Repeat("echo hi; ", 20) + "\ndone",
+	}
 	if err := recorder.Event(time.Unix(3, 4), request); err != nil {
 		t.Fatal(err)
 	}

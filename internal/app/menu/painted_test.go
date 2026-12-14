@@ -144,16 +144,14 @@ func TestGoldenAMenuOpeningPastRowsThatCannotBeChosenMatchesTheGolden(t *testing
 
 func TestGoldenTheCompleteRemovalLifecycleMatchesTheGolden(t *testing.T) {
 	rows := &removableList{
-		fakeList: fakeList{
-			rows: []string{
-				"chewy-sardine   why does the spinner stutter when a tool runs",
-				"thick-poodle    add support for reasoning traces",
-				"funny-badger    the cancelled turn leaves a tool call unanswered",
-				"able-dolphin    (untitled)",
-			},
-			unrunnable: []bool{true, false, false, false},
+		rows: []string{
+			"chewy-sardine   why does the spinner stutter when a tool runs",
+			"thick-poodle    add support for reasoning traces",
+			"funny-badger    the cancelled turn leaves a tool call unanswered",
+			"able-dolphin    (untitled)",
 		},
-		refused: []string{"able-dolphin    (untitled)"},
+		unrunnable: []bool{true, false, false, false},
+		refused:    []string{"able-dolphin    (untitled)"},
 	}
 
 	keypresses := []key.Key{
@@ -191,13 +189,9 @@ func TestGoldenTheCompleteRemovalLifecycleMatchesTheGolden(t *testing.T) {
 
 func TestGoldenTheCompleteSwitchingLifecycleMatchesTheGolden(t *testing.T) {
 	rows := &switchableList{
-		removableList: removableList{
-			fakeList: fakeList{
-				rows: []string{
-					"thick-poodle    add support for reasoning traces",
-					"funny-badger    the cancelled turn leaves a tool call unanswered",
-				},
-			},
+		rows: []string{
+			"thick-poodle    add support for reasoning traces",
+			"funny-badger    the cancelled turn leaves a tool call unanswered",
 		},
 		other: []string{"tame-impala     rename the harness to oh"},
 	}
@@ -233,14 +227,12 @@ func TestGoldenTheCompleteSwitchingLifecycleMatchesTheGolden(t *testing.T) {
 
 func TestGoldenTheCompletePreviewLifecycleMatchesTheGolden(t *testing.T) {
 	rows := &previewableList{
-		fakeList: fakeList{
-			rows: []string{
-				"chewy-sardine   why does the spinner stutter when a tool runs",
-				"thick-poodle    add support for reasoning traces",
-				"quiet-marmot    tidy the changelog",
-			},
-			unrunnable: []bool{true, false, false},
+		rows: []string{
+			"chewy-sardine   why does the spinner stutter when a tool runs",
+			"thick-poodle    add support for reasoning traces",
+			"quiet-marmot    tidy the changelog",
 		},
+		unrunnable: []bool{true, false, false},
 		read: map[string][]string{
 			"thick-poodle    add support for reasoning traces": {
 				"› have a look at that",

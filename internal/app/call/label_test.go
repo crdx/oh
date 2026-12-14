@@ -148,12 +148,10 @@ func TestAReadLinkIncludesItsRangeAndOpensAtTheFirstLine(t *testing.T) {
 		{lineRange: "1-5", firstLine: "1"},
 	} {
 		label := call.LabelFor(agent.Event{
-			Name: "read",
-			FallbackRendering: agent.FallbackRendering{
-				Subject:  "main.go",
-				Note:     test.lineRange,
-				PathLine: test.lineRange,
-			},
+			Name:     "read",
+			Subject:  "main.go",
+			Note:     test.lineRange,
+			PathLine: test.lineRange,
 		}, nil, nil)
 		label.PathRoots = link.Roots{Workspace: workspace}
 		rendered := label.Render()
@@ -180,12 +178,10 @@ func TestAReadOfModelScratchShowsAndLinksTheHostScratchAlias(t *testing.T) {
 
 	roots := link.Roots{Scratch: scratch}
 	label := call.LabelFor(agent.Event{
-		Name: "read",
-		FallbackRendering: agent.FallbackRendering{
-			Subject:  "/tmp/io/cmd/oh/output/region.go",
-			Note:     "100-214",
-			PathLine: "100-214",
-		},
+		Name:     "read",
+		Subject:  "/tmp/io/cmd/oh/output/region.go",
+		Note:     "100-214",
+		PathLine: "100-214",
 	}, nil, nil).WithHostPathAliases(roots)
 	label.PathRoots = roots
 	rendered := label.Render()
@@ -283,15 +279,13 @@ func TestCallNamesAndRolesComeFromStoredRendering(t *testing.T) {
 
 func TestAContinuedShellCallUsesTheShellLabel(t *testing.T) {
 	event := agent.Event{
-		Name: "task",
-		FallbackRendering: agent.FallbackRendering{
-			Subject: "check",
-			Continuation: []tool.CallRendering{{
-				Kind:     "bash",
-				Subject:  "just check",
-				Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
-			}},
-		},
+		Name:    "task",
+		Subject: "check",
+		Continuation: []tool.CallRendering{{
+			Kind:     "bash",
+			Subject:  "just check",
+			Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
+		}},
 	}
 
 	label := call.LabelFor(event, nil, nil)
@@ -395,12 +389,10 @@ func TestOnlyAShellCommandOrAFailureSaysWhatItReturned(t *testing.T) {
 
 func TestASkillReadUsesItsStoredSemanticRendering(t *testing.T) {
 	label := call.LabelFor(agent.Event{
-		Name: "read",
-		FallbackRendering: agent.FallbackRendering{
-			RenderingKind: "skill",
-			Subject:       "/skills/guard-basics/SKILL.md",
-			Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "guard-basics"},
-		},
+		Name:          "read",
+		RenderingKind: "skill",
+		Subject:       "/skills/guard-basics/SKILL.md",
+		Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "guard-basics"},
 	}, nil, nil)
 
 	want := call.Label{
@@ -428,7 +420,7 @@ func TestALabelMarksSuccessOnlyWhenItsToolSaysTo(t *testing.T) {
 		t.Error("expected a tool that marks success to mark it on its label")
 	}
 
-	stored := agent.Event{Name: "run", FallbackRendering: agent.FallbackRendering{MarksSuccess: true}}
+	stored := agent.Event{Name: "run", MarksSuccess: true}
 	if !call.LabelFor(stored, nil, nil).MarksSuccess {
 		t.Error("expected a tool nobody can look up to fall back on what was stored")
 	}

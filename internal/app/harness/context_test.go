@@ -88,7 +88,7 @@ func TestCurrentContextSourcesCombineEveryKindWithoutChangingTheFixedSources(t *
 	events := []agent.Event{
 		{
 			Kind: agent.ToolCallRequestEvent, ID: "skill", Name: "read",
-			FallbackRendering: agent.FallbackRendering{Subject: "/skills/review/SKILL.md"},
+			Subject: "/skills/review/SKILL.md",
 		},
 		{
 			Kind: agent.ToolCallResultEvent, ID: "skill", Name: "read",

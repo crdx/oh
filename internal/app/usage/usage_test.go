@@ -311,7 +311,7 @@ func TestAStandingLimitIsAskedAboutOnceItsProbeFallsDue(t *testing.T) {
 	clock.set(testNow.Add(time.Hour))
 
 	reporter := &scriptedProber{
-		scriptedReporter: scriptedReporter{isAvailable: true},
+		isAvailable: true,
 		probe: agent.UsageProbe{
 			Windows:      windows(3),
 			Availability: agent.UsageAvailabilityAllowed,
@@ -351,7 +351,7 @@ func TestALimitStandsWhereARefreshCannotSpeakToIt(t *testing.T) {
 	refreshedWindow.IsLimited = false
 
 	reporter := &scriptedProber{
-		scriptedReporter: scriptedReporter{isAvailable: true},
+		isAvailable: true,
 		probe: agent.UsageProbe{
 			Windows:      []agent.UsageWindow{refreshedWindow},
 			Availability: agent.UsageAvailabilityUnknown,

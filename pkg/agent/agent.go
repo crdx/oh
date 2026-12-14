@@ -693,14 +693,12 @@ func (self *Agent) runCalls(
 		}
 
 		event := Event{
-			Kind:      ToolCallRequestEvent,
-			ID:        rawCall.ID,
-			Arguments: rawCall.Arguments,
-			Name:      rawCall.Name,
-			FallbackRendering: FallbackRendering{
-				ReadOnly:     self.readOnly(rawCall),
-				MarksSuccess: self.marksSuccess(rawCall),
-			},
+			Kind:         ToolCallRequestEvent,
+			ID:           rawCall.ID,
+			Arguments:    rawCall.Arguments,
+			Name:         rawCall.Name,
+			ReadOnly:     self.readOnly(rawCall),
+			MarksSuccess: self.marksSuccess(rawCall),
 		}
 		fallbackRendering, argumentsWereDecoded := self.fallbackRendering(rawCall)
 		event.SetRendering(fallbackRendering)

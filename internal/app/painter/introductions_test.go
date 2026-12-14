@@ -30,19 +30,23 @@ func drawnTaskCalls(t *testing.T, introductions *Introductions, events ...agent.
 }
 
 func taskStart(id string, name string, intent string) agent.Event {
-	event := agent.Event{Kind: agent.ToolCallRequestEvent, ID: id, Name: "bash"}
-	event.RenderingKind = "bash"
-	event.Subject = "just " + name
-	event.Intent = intent
-	event.Introduces = name
+	event := agent.Event{
+		Kind: agent.ToolCallRequestEvent, ID: id, Name: "bash",
+		RenderingKind: "bash",
+		Subject:       "just " + name,
+		Intent:        intent,
+		Introduces:    name,
+	}
 	return event
 }
 
 func taskCall(id string, kind string, names ...string) agent.Event {
-	event := agent.Event{Kind: agent.ToolCallRequestEvent, ID: id, Name: "task"}
-	event.RenderingKind = kind
-	event.Subject = strings.Join(names, " || ")
-	event.Mentions = names
+	event := agent.Event{
+		Kind: agent.ToolCallRequestEvent, ID: id, Name: "task",
+		RenderingKind: kind,
+		Subject:       strings.Join(names, " || "),
+		Mentions:      names,
+	}
 	return event
 }
 
