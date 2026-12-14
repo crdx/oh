@@ -2,6 +2,8 @@
 
 ## [Next]
 
+## [0.40.2] — 2026-12-14
+
 - Behind-the-scenes maintenance.
 
 ## [0.40.1] — 2026-12-12
