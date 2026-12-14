@@ -86,6 +86,7 @@ var configSteps = map[int]configStep{
 	config.ThemePaletteFormat:      migrateConfigFromVersionThirteen,
 	config.DefaultsFormat:          migrateConfigFromVersionFourteen,
 	config.ToolTableFormat:         migrateConfigFromVersionFifteen,
+	config.SingularConfigFormat:    migrateConfigFromVersionSixteen,
 }
 
 func migrateConfigFromVersionThirteen(data []byte) ([]byte, error) {

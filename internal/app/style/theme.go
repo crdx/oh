@@ -20,20 +20,29 @@ type Theme struct {
 }
 
 type Palette struct {
-	Normal         Paint `toml:"normal"`
+	Text           Paint `toml:"text"`
 	Dim            Paint `toml:"dim"`
 	Accent         Paint `toml:"accent"`
-	StatusSuccess  Paint `toml:"status_success"`
-	StatusInfo     Paint `toml:"status_info"`
-	StatusWarning  Paint `toml:"status_warning"`
-	StatusDanger   Paint `toml:"status_danger"`
-	SyntaxType     Paint `toml:"syntax_type"`
-	SyntaxLiteral  Paint `toml:"syntax_literal"`
-	SyntaxOperator Paint `toml:"syntax_operator"`
-	SyntaxKeyword  Paint `toml:"syntax_keyword"`
+	UserBackground Paint `toml:"user_bg"`
+	NoteBackground Paint `toml:"note_bg"`
+	Success        Paint `toml:"success"`
+	Info           Paint `toml:"info"`
+	Warning        Paint `toml:"warning"`
+	Change         Paint `toml:"change"`
+	Danger         Paint `toml:"danger"`
+	Heading        Paint `toml:"heading"`
+	Link           Paint `toml:"link"`
 	Skill          Paint `toml:"skill"`
-	User           Paint `toml:"user"`
-	Harness        Paint `toml:"harness"`
+	InlineCode     Paint `toml:"inline_code"`
+	CodeType       Paint `toml:"code_type"`
+	CodeLiteral    Paint `toml:"code_literal"`
+	CodeOperator   Paint `toml:"code_operator"`
+	CodeKeyword    Paint `toml:"code_keyword"`
+	CodeFunction   Paint `toml:"code_function"`
+	CodeNumber     Paint `toml:"code_number"`
+	CodeComment    Paint `toml:"code_comment"`
+	DiffAdded      Paint `toml:"diff_add"`
+	DiffRemoved    Paint `toml:"diff_del"`
 }
 
 func (self Theme) PaletteOn(background Background) Palette {
@@ -73,14 +82,15 @@ func (self *ToolName) UnmarshalText(text []byte) error {
 type ToolPaint string
 
 var toolPaintRoles = map[string]bool{
-	"normal":         true,
-	"dim":            true,
-	"accent":         true,
-	"status_success": true,
-	"status_info":    true,
-	"status_warning": true,
-	"status_danger":  true,
-	"skill":          true,
+	"text":    true,
+	"dim":     true,
+	"accent":  true,
+	"success": true,
+	"info":    true,
+	"warning": true,
+	"change":  true,
+	"danger":  true,
+	"skill":   true,
 }
 
 func (self *ToolPaint) UnmarshalText(text []byte) error {
@@ -104,68 +114,104 @@ func (self *ToolPaint) UnmarshalText(text []byte) error {
 var defaultTheme = Theme{
 	Appearance: AutomaticAppearance,
 	Dark: Palette{
-		Normal:         "",
+		Text:           "",
 		Dim:            "#969896",
 		Accent:         "#c08050",
-		StatusSuccess:  "#4c9a2c",
-		StatusInfo:     "#81a2be",
-		StatusWarning:  "#cfad00",
-		StatusDanger:   "#cc6666",
-		SyntaxType:     "#f0c674",
-		SyntaxLiteral:  "#b5bd68",
-		SyntaxOperator: "#8abeb7",
-		SyntaxKeyword:  "#c9a6d4",
-		Skill:          "#c9a6d4",
-		User:           "#343541",
-		Harness:        "#303a43",
+		UserBackground: "#343541",
+		NoteBackground: "#303a43",
+		Success:        "#4c9a2c",
+		Info:           "#81a2be",
+		Warning:        "#cfad00",
+		Change:         "#cfad00",
+		Danger:         "#cc6666",
+		Heading:        "#cfad00",
+		Link:           "#81a2be",
+		Skill:          "#e0a0c0",
+		InlineCode:     "#c08050",
+		CodeType:       "#f0c674",
+		CodeLiteral:    "#b5bd68",
+		CodeOperator:   "#8abeb7",
+		CodeKeyword:    "#c9a6d4",
+		CodeFunction:   "#81a2be",
+		CodeNumber:     "#c08050",
+		CodeComment:    "#969896",
+		DiffAdded:      "#4c9a2c",
+		DiffRemoved:    "#cc6666",
 	},
 	GreyDark: Palette{
-		Normal:         "",
+		Text:           "",
 		Dim:            "#cfcfcf",
 		Accent:         "#ffc49a",
-		StatusSuccess:  "#b4f09c",
-		StatusInfo:     "#bcdcff",
-		StatusWarning:  "#ffe27a",
-		StatusDanger:   "#ffb8b8",
-		SyntaxType:     "#ffe9a8",
-		SyntaxLiteral:  "#e2f0a0",
-		SyntaxOperator: "#b0f4ea",
-		SyntaxKeyword:  "#f2d0ff",
-		Skill:          "#f2d0ff",
-		User:           "#46464e",
-		Harness:        "#424b52",
+		UserBackground: "#46464e",
+		NoteBackground: "#424b52",
+		Success:        "#b4f09c",
+		Info:           "#bcdcff",
+		Warning:        "#ffe27a",
+		Change:         "#ffe27a",
+		Danger:         "#ffb8b8",
+		Heading:        "#ffe27a",
+		Link:           "#bcdcff",
+		Skill:          "#ffcce0",
+		InlineCode:     "#ffc49a",
+		CodeType:       "#ffe9a8",
+		CodeLiteral:    "#e2f0a0",
+		CodeOperator:   "#b0f4ea",
+		CodeKeyword:    "#f2d0ff",
+		CodeFunction:   "#bcdcff",
+		CodeNumber:     "#ffc49a",
+		CodeComment:    "#cfcfcf",
+		DiffAdded:      "#b4f09c",
+		DiffRemoved:    "#ffb8b8",
 	},
 	GreyLight: Palette{
-		Normal:         "",
+		Text:           "",
 		Dim:            "#383b3e",
 		Accent:         "#6a3210",
-		StatusSuccess:  "#1f4a0f",
-		StatusInfo:     "#1c3d63",
-		StatusWarning:  "#563f00",
-		StatusDanger:   "#761616",
-		SyntaxType:     "#573a00",
-		SyntaxLiteral:  "#3a4700",
-		SyntaxOperator: "#0e4741",
-		SyntaxKeyword:  "#562670",
-		Skill:          "#562670",
-		User:           "#c4c4cc",
-		Harness:        "#bec8d0",
+		UserBackground: "#c4c4cc",
+		NoteBackground: "#bec8d0",
+		Success:        "#1f4a0f",
+		Info:           "#1c3d63",
+		Warning:        "#563f00",
+		Change:         "#563f00",
+		Danger:         "#761616",
+		Heading:        "#563f00",
+		Link:           "#1c3d63",
+		Skill:          "#6a1f48",
+		InlineCode:     "#6a3210",
+		CodeType:       "#573a00",
+		CodeLiteral:    "#3a4700",
+		CodeOperator:   "#0e4741",
+		CodeKeyword:    "#562670",
+		CodeFunction:   "#1c3d63",
+		CodeNumber:     "#6a3210",
+		CodeComment:    "#383b3e",
+		DiffAdded:      "#1f4a0f",
+		DiffRemoved:    "#761616",
 	},
 	Light: Palette{
-		Normal:         "",
+		Text:           "",
 		Dim:            "#6e7175",
 		Accent:         "#a65d2e",
-		StatusSuccess:  "#3a7d1f",
-		StatusInfo:     "#3d6d9a",
-		StatusWarning:  "#8f6a00",
-		StatusDanger:   "#b83c3c",
-		SyntaxType:     "#8a5f00",
-		SyntaxLiteral:  "#5f7300",
-		SyntaxOperator: "#2c7870",
-		SyntaxKeyword:  "#8a4fa3",
-		Skill:          "#8a4fa3",
-		User:           "#e8e8ef",
-		Harness:        "#e2eaf0",
+		UserBackground: "#e8e8ef",
+		NoteBackground: "#e2eaf0",
+		Success:        "#3a7d1f",
+		Info:           "#3d6d9a",
+		Warning:        "#8f6a00",
+		Change:         "#8f6a00",
+		Danger:         "#b83c3c",
+		Heading:        "#8f6a00",
+		Link:           "#3d6d9a",
+		Skill:          "#a83d72",
+		InlineCode:     "#a65d2e",
+		CodeType:       "#8a5f00",
+		CodeLiteral:    "#5f7300",
+		CodeOperator:   "#2c7870",
+		CodeKeyword:    "#8a4fa3",
+		CodeFunction:   "#3d6d9a",
+		CodeNumber:     "#a65d2e",
+		CodeComment:    "#6e7175",
+		DiffAdded:      "#3a7d1f",
+		DiffRemoved:    "#b83c3c",
 	},
 	Tool: ToolTheme{
 		"read":  {Default: ToolAppearance{Name: "read"}},
@@ -176,45 +222,45 @@ var defaultTheme = Theme{
 		"write": {Default: ToolAppearance{Name: "write"}},
 		"edit":  {Default: ToolAppearance{Name: "edit"}},
 		"bash": {
-			Default: ToolAppearance{Name: "$", Paint: "status_info"},
+			Default: ToolAppearance{Name: "$", Paint: "info"},
 			Actions: map[string]ToolAppearance{
-				"host_network": {Name: "$", Paint: "status_danger"},
+				"host_network": {Name: "$", Paint: "danger"},
 			},
 		},
 		"task": {
-			Default: ToolAppearance{Name: "manage", Paint: "status_warning"},
+			Default: ToolAppearance{Name: "manage", Paint: "change"},
 			Actions: map[string]ToolAppearance{
-				"status":  {Name: "status", Paint: "normal"},
-				"output":  {Name: "cat", Paint: "normal"},
+				"status":  {Name: "status", Paint: "text"},
+				"output":  {Name: "cat", Paint: "text"},
 				"restart": {Name: "restart"},
 				"discard": {Name: "discard"},
 				"stop":    {Name: "stop"},
-				"list":    {Name: "list", Paint: "normal"},
+				"list":    {Name: "list", Paint: "text"},
 				"prune":   {Name: "prune"},
 			},
 		},
 		"subagent": {
-			Default: ToolAppearance{Name: "subagent", Paint: "status_warning"},
+			Default: ToolAppearance{Name: "subagent", Paint: "change"},
 			Actions: map[string]ToolAppearance{
 				"start":  {Name: "spawn"},
 				"send":   {},
 				"stop":   {},
-				"status": {Paint: "normal"},
-				"output": {Name: "cat", Paint: "normal"},
-				"list":   {Paint: "normal"},
-				"models": {Name: "list", Paint: "normal"},
+				"status": {Paint: "text"},
+				"output": {Name: "cat", Paint: "text"},
+				"list":   {Paint: "text"},
+				"models": {Name: "list", Paint: "text"},
 			},
 		},
 		"forward": {
-			Default: ToolAppearance{Name: "forward", Paint: "status_warning"},
+			Default: ToolAppearance{Name: "forward", Paint: "change"},
 			Actions: map[string]ToolAppearance{
 				"add":    {Name: "forward"},
 				"remove": {Name: "close"},
-				"list":   {Paint: "normal"},
+				"list":   {Paint: "text"},
 			},
 		},
-		"lookup": {Default: ToolAppearance{Name: "lookup", Paint: "status_info"}},
-		"fetch":  {Default: ToolAppearance{Name: "fetch", Paint: "status_info"}},
+		"lookup": {Default: ToolAppearance{Name: "lookup", Paint: "info"}},
+		"fetch":  {Default: ToolAppearance{Name: "fetch", Paint: "info"}},
 		"title":  {Default: ToolAppearance{Name: "title"}},
 	},
 }
@@ -233,26 +279,35 @@ func (self Theme) Equal(other Theme) bool {
 }
 
 type compiledTheme struct {
-	normal         string
+	text           string
 	dim            string
 	accent         string
-	statusWarning  string
-	statusSuccess  string
-	statusInfo     string
-	statusDanger   string
-	syntaxType     string
-	syntaxLiteral  string
-	syntaxOperator string
-	syntaxKeyword  string
+	userBackground string
+	noteBackground string
+	success        string
+	info           string
+	warning        string
+	change         string
+	danger         string
+	heading        string
+	link           string
 	skill          string
-	user           string
-	harness        string
+	inlineCode     string
+	codeType       string
+	codeLiteral    string
+	codeOperator   string
+	codeKeyword    string
+	codeFunction   string
+	codeNumber     string
+	codeComment    string
+	diffAdded      string
+	diffRemoved    string
 	tool           map[string]compiledToolAppearance
 
-	dimColour           color.RGBA
-	statusWarningColour color.RGBA
-	statusInfoColour    color.RGBA
-	statusDangerColour  color.RGBA
+	dimColour     color.RGBA
+	warningColour color.RGBA
+	infoColour    color.RGBA
+	dangerColour  color.RGBA
 
 	simulation simulationGradient
 	recession  color.RGBA
@@ -322,32 +377,41 @@ func compileTheme(theme Theme, background Background) *compiledTheme {
 	fallback := defaultTheme.PaletteOn(chosenBackground)
 
 	dimColour := graphicColour(palette.Dim, fallback.Dim)
-	statusWarningColour := graphicColour(palette.StatusWarning, fallback.StatusWarning)
-	statusInfoColour := graphicColour(palette.StatusInfo, fallback.StatusInfo)
-	statusDangerColour := graphicColour(palette.StatusDanger, fallback.StatusDanger)
+	warningColour := graphicColour(palette.Warning, fallback.Warning)
+	infoColour := graphicColour(palette.Info, fallback.Info)
+	dangerColour := graphicColour(palette.Danger, fallback.Danger)
 
 	compiledThemeValue := &compiledTheme{
-		normal:              foregroundSequence(palette.Normal),
-		dim:                 foregroundSequence(palette.Dim),
-		accent:              foregroundSequence(palette.Accent),
-		statusWarning:       foregroundSequence(palette.StatusWarning),
-		statusSuccess:       foregroundSequence(palette.StatusSuccess),
-		statusInfo:          foregroundSequence(palette.StatusInfo),
-		statusDanger:        foregroundSequence(palette.StatusDanger),
-		syntaxType:          foregroundSequence(palette.SyntaxType),
-		syntaxLiteral:       foregroundSequence(palette.SyntaxLiteral),
-		syntaxOperator:      foregroundSequence(palette.SyntaxOperator),
-		syntaxKeyword:       foregroundSequence(palette.SyntaxKeyword),
-		skill:               foregroundSequence(palette.Skill),
-		user:                backgroundSequence(palette.User),
-		harness:             backgroundSequence(palette.Harness),
-		dimColour:           dimColour,
-		statusWarningColour: statusWarningColour,
-		statusInfoColour:    statusInfoColour,
-		statusDangerColour:  statusDangerColour,
-		simulation:          simulationGradients[chosenBackground],
-		recession:           recessions[chosenBackground],
-		tool:                make(map[string]compiledToolAppearance),
+		text:           foregroundSequence(palette.Text),
+		dim:            foregroundSequence(palette.Dim),
+		accent:         foregroundSequence(palette.Accent),
+		userBackground: backgroundSequence(palette.UserBackground),
+		noteBackground: backgroundSequence(palette.NoteBackground),
+		success:        foregroundSequence(palette.Success),
+		info:           foregroundSequence(palette.Info),
+		warning:        foregroundSequence(palette.Warning),
+		change:         foregroundSequence(palette.Change),
+		danger:         foregroundSequence(palette.Danger),
+		heading:        foregroundSequence(palette.Heading),
+		link:           foregroundSequence(palette.Link),
+		skill:          foregroundSequence(palette.Skill),
+		inlineCode:     foregroundSequence(palette.InlineCode),
+		codeType:       foregroundSequence(palette.CodeType),
+		codeLiteral:    foregroundSequence(palette.CodeLiteral),
+		codeOperator:   foregroundSequence(palette.CodeOperator),
+		codeKeyword:    foregroundSequence(palette.CodeKeyword),
+		codeFunction:   foregroundSequence(palette.CodeFunction),
+		codeNumber:     foregroundSequence(palette.CodeNumber),
+		codeComment:    foregroundSequence(palette.CodeComment),
+		diffAdded:      foregroundSequence(palette.DiffAdded),
+		diffRemoved:    foregroundSequence(palette.DiffRemoved),
+		dimColour:      dimColour,
+		warningColour:  warningColour,
+		infoColour:     infoColour,
+		dangerColour:   dangerColour,
+		simulation:     simulationGradients[chosenBackground],
+		recession:      recessions[chosenBackground],
+		tool:           make(map[string]compiledToolAppearance),
 	}
 	for kind, configuredAppearance := range theme.Tool.Resolved() {
 		appearance := compiledToolAppearance{name: string(configuredAppearance.Name)}
@@ -366,20 +430,22 @@ func compileTheme(theme Theme, background Background) *compiledTheme {
 
 func resolveToolPaint(theme *compiledTheme, paint ToolPaint) string {
 	switch string(paint) {
-	case "normal":
-		return theme.normal
+	case "text":
+		return theme.text
 	case "dim":
 		return theme.dim
 	case "accent":
 		return theme.accent
-	case "status_success":
-		return theme.statusSuccess
-	case "status_info":
-		return theme.statusInfo
-	case "status_warning":
-		return theme.statusWarning
-	case "status_danger":
-		return theme.statusDanger
+	case "success":
+		return theme.success
+	case "info":
+		return theme.info
+	case "warning":
+		return theme.warning
+	case "change":
+		return theme.change
+	case "danger":
+		return theme.danger
 	case "skill":
 		return theme.skill
 	default:
@@ -398,9 +464,9 @@ func ToolCallAppearance(kind string, fallbackName string, isReadOnly bool) (stri
 			return configuredAppearance.paint
 		}
 		if isReadOnly {
-			return theme.normal
+			return theme.text
 		}
-		return theme.statusWarning
+		return theme.change
 	})
 	focusStyle := themedForeground(func(theme *compiledTheme) string {
 		if configuredAppearance, isKnown := theme.tool[kind]; isKnown && configuredAppearance.hasFocus {
@@ -426,13 +492,13 @@ func DimColour() color.RGBA {
 }
 
 func ChangeColour() color.RGBA {
-	return activeTheme.Load().statusWarningColour
+	return activeTheme.Load().warningColour
 }
 
 func InformationColour() color.RGBA {
-	return activeTheme.Load().statusInfoColour
+	return activeTheme.Load().infoColour
 }
 
 func FailureColour() color.RGBA {
-	return activeTheme.Load().statusDangerColour
+	return activeTheme.Load().dangerColour
 }

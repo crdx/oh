@@ -91,8 +91,8 @@ func requireTheTextIsLeftAlone(t *testing.T, value Paint) {
 	enableColor(t)
 
 	theme := DefaultTheme()
-	theme.Dark.Normal = value
-	theme.Dark.User = value
+	theme.Dark.Text = value
+	theme.Dark.UserBackground = value
 	defer ApplyTheme(theme)()
 
 	const text = "the quick brown fox"

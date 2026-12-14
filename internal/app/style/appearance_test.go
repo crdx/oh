@@ -100,7 +100,7 @@ func TestEveryBackgroundIsDrawnInItsOwnPalette(t *testing.T) {
 		if got, want := Accent("x"), "\x1b["+foregroundSequence(palette.Accent)+"m"; !strings.HasPrefix(got, want) {
 			t.Errorf("a %s background drew the accent %q, want %q", background, got, want)
 		}
-		if got, want := User("x"), "\x1b["+backgroundSequence(palette.User)+"m"; !strings.HasPrefix(got, want) {
+		if got, want := User("x"), "\x1b["+backgroundSequence(palette.UserBackground)+"m"; !strings.HasPrefix(got, want) {
 			t.Errorf("a %s background drew the user panel %q, want %q", background, got, want)
 		}
 		gradient := simulationGradients[background]
@@ -135,7 +135,7 @@ func TestAThemeAppliedOnAReportedBackgroundStaysOnIt(t *testing.T) {
 	t.Cleanup(ReportBackground(GreyLightBackground))
 
 	theme := DefaultTheme()
-	theme.GreyLight.User = "#010203"
+	theme.GreyLight.UserBackground = "#010203"
 	t.Cleanup(ApplyTheme(theme))
 
 	if got := User("x"); !strings.Contains(got, "48;2;1;2;3") {
@@ -151,7 +151,7 @@ func TestAChosenAppearanceOutranksTheReportedBackground(t *testing.T) {
 	theme.Appearance = GreyDarkAppearance
 	t.Cleanup(ApplyTheme(theme))
 
-	want := "\x1b[" + backgroundSequence(DefaultTheme().GreyDark.Harness) + "m"
+	want := "\x1b[" + backgroundSequence(DefaultTheme().GreyDark.NoteBackground) + "m"
 	if got := Harness("x"); !strings.HasPrefix(got, want) {
 		t.Errorf("a grey-dark appearance on a light background drew %q, want the grey-dark panel", got)
 	}
@@ -187,7 +187,7 @@ func TestEveryPanelSitsOnTheSideOfItsBackgroundThatItsTextNeeds(t *testing.T) {
 
 	for _, background := range everyBackground {
 		palette := DefaultTheme().PaletteOn(background)
-		for name, panel := range map[string]Paint{"user": palette.User, "harness": palette.Harness} {
+		for name, panel := range map[string]Paint{"user_bg": palette.UserBackground, "note_bg": palette.NoteBackground} {
 			reading := BackgroundOf(mustColour(string(panel)))
 			if isDark[reading] != isDark[background] {
 				t.Errorf("the %s %s panel %s reads as %s", background, name, panel, reading)
@@ -224,7 +224,7 @@ func foregroundsOf(background Background) map[string]color.RGBA {
 		"simulation to":   simulationGradients[background].to,
 	}
 	for field, key := range reflect.ValueOf(DefaultTheme().PaletteOn(background)).Fields() {
-		if key.String() == "" || field.Name == "User" || field.Name == "Harness" {
+		if key.String() == "" || field.Name == "UserBackground" || field.Name == "NoteBackground" {
 			continue
 		}
 		foregrounds[field.Tag.Get("toml")] = mustColour(key.String())

@@ -14,9 +14,9 @@ import (
 func TestGaugeColoursFollowTheTheme(t *testing.T) {
 	theme := style.DefaultTheme()
 	theme.Dark.Dim = "#0a0c0e"
-	theme.Dark.StatusWarning = "#010203"
-	theme.Dark.StatusInfo = "#040506"
-	theme.Dark.StatusDanger = "#070809"
+	theme.Dark.Warning = "#010203"
+	theme.Dark.Info = "#040506"
+	theme.Dark.Danger = "#070809"
 	restoreTheme := style.ApplyTheme(theme)
 	defer restoreTheme()
 
@@ -272,7 +272,7 @@ func TestAGaugeIsDrawnAfreshOnceThePaletteChanges(t *testing.T) {
 		"another background": func() func() { return style.ReportBackground(style.LightBackground) },
 		"another theme": func() func() {
 			theme := style.DefaultTheme()
-			theme.Dark.StatusWarning = "#010203"
+			theme.Dark.Warning = "#010203"
 			return style.ApplyTheme(theme)
 		},
 	} {

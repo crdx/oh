@@ -1280,8 +1280,8 @@ func TestAThemeOverridesOneColourWithoutDroppingTheRest(t *testing.T) {
 	if config.Ui.Theme.Dark.Accent != "#010203" {
 		t.Errorf("got accent colour %q", config.Ui.Theme.Dark.Accent)
 	}
-	if config.Ui.Theme.Dark.StatusDanger != style.DefaultTheme().Dark.StatusDanger {
-		t.Errorf("got status danger colour %q, want default %q", config.Ui.Theme.Dark.StatusDanger, style.DefaultTheme().Dark.StatusDanger)
+	if config.Ui.Theme.Dark.Danger != style.DefaultTheme().Dark.Danger {
+		t.Errorf("got status danger colour %q, want default %q", config.Ui.Theme.Dark.Danger, style.DefaultTheme().Dark.Danger)
 	}
 }
 
@@ -1314,17 +1314,17 @@ func TestAToolThemeOverridesOnePartWithoutDroppingTheRest(t *testing.T) {
 func TestAToolDefaultReachesEveryActionThatSetsNothingOfItsOwn(t *testing.T) {
 	config := configFrom(t, `
 		[ui.theme.tool.task]
-		default = { paint = "status_danger" }
+		default = { paint = "danger" }
 	`)
 
 	resolved := config.Ui.Theme.Tool.Resolved()
 	for kind, want := range map[string]style.ToolPaint{
-		"task":         "status_danger",
-		"task_stop":    "status_danger",
-		"task_restart": "status_danger",
-		"task_status":  "normal",
-		"task_output":  "normal",
-		"task_list":    "normal",
+		"task":         "danger",
+		"task_stop":    "danger",
+		"task_restart": "danger",
+		"task_status":  "text",
+		"task_output":  "text",
+		"task_list":    "text",
 	} {
 		if got := resolved[kind].Paint; got != want {
 			t.Errorf("%s is painted %q, want %q", kind, got, want)
@@ -1333,7 +1333,7 @@ func TestAToolDefaultReachesEveryActionThatSetsNothingOfItsOwn(t *testing.T) {
 	if got := resolved["task_output"].Name; got != "cat" {
 		t.Errorf("the output action was renamed %q", got)
 	}
-	if got := resolved["forward_add"].Paint; got != "status_warning" {
+	if got := resolved["forward_add"].Paint; got != "change" {
 		t.Errorf("another tool was repainted %q", got)
 	}
 }
@@ -1346,7 +1346,7 @@ func TestAnActionCanBeRestyledAlone(t *testing.T) {
 	`)
 
 	resolved := config.Ui.Theme.Tool.Resolved()
-	if got := resolved["task_restart"]; got.Name != "launch" || got.Paint != "status_warning" {
+	if got := resolved["task_restart"]; got.Name != "launch" || got.Paint != "change" {
 		t.Errorf("task_restart resolves to %+v, want the new name and the inherited paint", got)
 	}
 	if got := resolved["task_output"]; got.Name != "cat" || got.Paint != "dim" {
@@ -1360,12 +1360,12 @@ func TestAnActionCanBeRestyledAlone(t *testing.T) {
 func TestAToolTheNamesAreNotBuiltInCanBeThemedWithActions(t *testing.T) {
 	config := configFrom(t, `
 		[ui.theme.tool.deploy]
-		default = { name = "ship", paint = "status_danger" }
+		default = { name = "ship", paint = "danger" }
 		dry_run = { paint = "dim" }
 	`)
 
 	resolved := config.Ui.Theme.Tool.Resolved()
-	if got := resolved["deploy"]; got.Name != "ship" || got.Paint != "status_danger" {
+	if got := resolved["deploy"]; got.Name != "ship" || got.Paint != "danger" {
 		t.Errorf("deploy resolves to %+v", got)
 	}
 	if got := resolved["deploy_dry_run"]; got.Name != "dry_run" || got.Paint != "dim" {
@@ -1418,7 +1418,7 @@ func TestLoadingAConfigDoesNotChangeTheBuiltInTheme(t *testing.T) {
 	if got := style.DefaultTheme().Tool["task"].Actions["restart"].Name; got != "restart" {
 		t.Errorf("a loaded config changed the built-in theme: %q", got)
 	}
-	if got := style.DefaultTheme().Tool["task"].Default.Paint; got != "status_warning" {
+	if got := style.DefaultTheme().Tool["task"].Default.Paint; got != "change" {
 		t.Errorf("a loaded config changed the built-in paint to %q", got)
 	}
 }
@@ -1506,7 +1506,7 @@ func TestAThemeColourCanUseTheTerminalDefault(t *testing.T) {
 
 func TestAnInvalidThemeColourIsRefused(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.toml")
-	if err := writeConfigFile(path, "[ui.theme.dark]\nstatus_danger = \"red\"\n"); err != nil {
+	if err := writeConfigFile(path, "[ui.theme.dark]\ndanger = \"red\"\n"); err != nil {
 		t.Fatal(err)
 	}
 
@@ -2281,7 +2281,7 @@ func TestAColourWrittenForOnePaletteLeavesTheOthersAlone(t *testing.T) {
 func TestAWorkspacePaletteColourOverridesTheGlobalOne(t *testing.T) {
 	directory := t.TempDir()
 	globalPath := filepath.Join(directory, "config.toml")
-	if err := writeConfigFile(globalPath, "[ui.theme.light]\naccent = \"#040506\"\nuser = \"#070809\"\n"); err != nil {
+	if err := writeConfigFile(globalPath, "[ui.theme.light]\naccent = \"#040506\"\nuser_bg = \"#070809\"\n"); err != nil {
 		t.Fatal(err)
 	}
 	localPath := filepath.Join(directory, "oh.toml")
@@ -2296,7 +2296,7 @@ func TestAWorkspacePaletteColourOverridesTheGlobalOne(t *testing.T) {
 	if got := settings.Ui.Theme.Light.Accent; got != "#010203" {
 		t.Errorf("got light accent %q, want the workspace's", got)
 	}
-	if got := settings.Ui.Theme.Light.User; got != "#070809" {
+	if got := settings.Ui.Theme.Light.UserBackground; got != "#070809" {
 		t.Errorf("got light user %q, want the global one", got)
 	}
 }

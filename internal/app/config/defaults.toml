@@ -1,4 +1,4 @@
-version = 16
+version = 17
 
 [default]
 caps = "rx"
@@ -22,68 +22,104 @@ reasoning = "plain"
 appearance = "auto"
 
 [ui.theme.dark]
-normal = "default"
+text = "default"
 dim = "#969896"
 accent = "#c08050"
-user = "#343541"
-harness = "#303a43"
-status_success = "#4c9a2c"
-status_info = "#81a2be"
-status_warning = "#cfad00"
-status_danger = "#cc6666"
-syntax_type = "#f0c674"
-syntax_literal = "#b5bd68"
-syntax_operator = "#8abeb7"
-syntax_keyword = "#c9a6d4"
-skill = "#c9a6d4"
+user_bg = "#343541"
+note_bg = "#303a43"
+success = "#4c9a2c"
+info = "#81a2be"
+warning = "#cfad00"
+change = "#cfad00"
+danger = "#cc6666"
+heading = "#cfad00"
+link = "#81a2be"
+skill = "#e0a0c0"
+inline_code = "#c08050"
+code_type = "#f0c674"
+code_literal = "#b5bd68"
+code_operator = "#8abeb7"
+code_keyword = "#c9a6d4"
+code_function = "#81a2be"
+code_number = "#c08050"
+code_comment = "#969896"
+diff_add = "#4c9a2c"
+diff_del = "#cc6666"
 
 [ui.theme.grey-dark]
-normal = "default"
+text = "default"
 dim = "#cfcfcf"
 accent = "#ffc49a"
-user = "#46464e"
-harness = "#424b52"
-status_success = "#b4f09c"
-status_info = "#bcdcff"
-status_warning = "#ffe27a"
-status_danger = "#ffb8b8"
-syntax_type = "#ffe9a8"
-syntax_literal = "#e2f0a0"
-syntax_operator = "#b0f4ea"
-syntax_keyword = "#f2d0ff"
-skill = "#f2d0ff"
+user_bg = "#46464e"
+note_bg = "#424b52"
+success = "#b4f09c"
+info = "#bcdcff"
+warning = "#ffe27a"
+change = "#ffe27a"
+danger = "#ffb8b8"
+heading = "#ffe27a"
+link = "#bcdcff"
+skill = "#ffcce0"
+inline_code = "#ffc49a"
+code_type = "#ffe9a8"
+code_literal = "#e2f0a0"
+code_operator = "#b0f4ea"
+code_keyword = "#f2d0ff"
+code_function = "#bcdcff"
+code_number = "#ffc49a"
+code_comment = "#cfcfcf"
+diff_add = "#b4f09c"
+diff_del = "#ffb8b8"
 
 [ui.theme.grey-light]
-normal = "default"
+text = "default"
 dim = "#383b3e"
 accent = "#6a3210"
-user = "#c4c4cc"
-harness = "#bec8d0"
-status_success = "#1f4a0f"
-status_info = "#1c3d63"
-status_warning = "#563f00"
-status_danger = "#761616"
-syntax_type = "#573a00"
-syntax_literal = "#3a4700"
-syntax_operator = "#0e4741"
-syntax_keyword = "#562670"
-skill = "#562670"
+user_bg = "#c4c4cc"
+note_bg = "#bec8d0"
+success = "#1f4a0f"
+info = "#1c3d63"
+warning = "#563f00"
+change = "#563f00"
+danger = "#761616"
+heading = "#563f00"
+link = "#1c3d63"
+skill = "#6a1f48"
+inline_code = "#6a3210"
+code_type = "#573a00"
+code_literal = "#3a4700"
+code_operator = "#0e4741"
+code_keyword = "#562670"
+code_function = "#1c3d63"
+code_number = "#6a3210"
+code_comment = "#383b3e"
+diff_add = "#1f4a0f"
+diff_del = "#761616"
 
 [ui.theme.light]
-normal = "default"
+text = "default"
 dim = "#6e7175"
 accent = "#a65d2e"
-user = "#e8e8ef"
-harness = "#e2eaf0"
-status_success = "#3a7d1f"
-status_info = "#3d6d9a"
-status_warning = "#8f6a00"
-status_danger = "#b83c3c"
-syntax_type = "#8a5f00"
-syntax_literal = "#5f7300"
-syntax_operator = "#2c7870"
-syntax_keyword = "#8a4fa3"
-skill = "#8a4fa3"
+user_bg = "#e8e8ef"
+note_bg = "#e2eaf0"
+success = "#3a7d1f"
+info = "#3d6d9a"
+warning = "#8f6a00"
+change = "#8f6a00"
+danger = "#b83c3c"
+heading = "#8f6a00"
+link = "#3d6d9a"
+skill = "#a83d72"
+inline_code = "#a65d2e"
+code_type = "#8a5f00"
+code_literal = "#5f7300"
+code_operator = "#2c7870"
+code_keyword = "#8a4fa3"
+code_function = "#3d6d9a"
+code_number = "#a65d2e"
+code_comment = "#6e7175"
+diff_add = "#3a7d1f"
+diff_del = "#b83c3c"
 
 [ui.theme.tool]
 read.default = { name = "read" }
@@ -93,39 +129,39 @@ find.default = { name = "find" }
 grep.default = { name = "grep" }
 write.default = { name = "write" }
 edit.default = { name = "edit" }
-lookup.default = { name = "lookup", paint = "status_info" }
-fetch.default = { name = "fetch", paint = "status_info" }
+lookup.default = { name = "lookup", paint = "info" }
+fetch.default = { name = "fetch", paint = "info" }
 title.default = { name = "title" }
 
 [ui.theme.tool.bash]
-default = { name = "$", paint = "status_info" }
-host_network = { name = "$", paint = "status_danger" }
+default = { name = "$", paint = "info" }
+host_network = { name = "$", paint = "danger" }
 
 [ui.theme.tool.task]
-default = { name = "manage", paint = "status_warning" }
+default = { name = "manage", paint = "change" }
 restart = { name = "restart" }
 discard = { name = "discard" }
-status = { name = "status", paint = "normal" }
-output = { name = "cat", paint = "normal" }
+status = { name = "status", paint = "text" }
+output = { name = "cat", paint = "text" }
 stop = { name = "stop" }
-list = { name = "list", paint = "normal" }
+list = { name = "list", paint = "text" }
 prune = { name = "prune" }
 
 [ui.theme.tool.subagent]
-default = { name = "subagent", paint = "status_warning" }
+default = { name = "subagent", paint = "change" }
 start = { name = "spawn" }
 send = {}
 stop = {}
-status = { paint = "normal" }
-output = { name = "cat", paint = "normal" }
-list = { paint = "normal" }
-models = { name = "list", paint = "normal" }
+status = { paint = "text" }
+output = { name = "cat", paint = "text" }
+list = { paint = "text" }
+models = { name = "list", paint = "text" }
 
 [ui.theme.tool.forward]
-default = { name = "forward", paint = "status_warning" }
+default = { name = "forward", paint = "change" }
 add = { name = "forward" }
 remove = { name = "close" }
-list = { paint = "normal" }
+list = { paint = "text" }
 
 [snippet]
 

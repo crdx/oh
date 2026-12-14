@@ -347,7 +347,7 @@ func (self Label) style() style.Style {
 	if self.ReadOnly {
 		return style.Call
 	}
-	return style.Change
+	return style.ChangingCall
 }
 
 func Measurements(metrics *tool.ToolCallMetrics) string {
@@ -425,8 +425,8 @@ func writeMetricsText(metrics *tool.ToolCallMetrics) string {
 }
 
 func diffMetricsText(metrics *tool.ToolCallMetrics) string {
-	return style.Success("+%d", metrics.AddedLines) +
-		style.Subtle(" ") + style.Failure("−%d", metrics.RemovedLines)
+	return style.InsertedText("+%d", metrics.AddedLines) +
+		style.Subtle(" ") + style.DeletedText("−%d", metrics.RemovedLines)
 }
 
 func searchMetricsText(metrics *tool.ToolCallMetrics) string {

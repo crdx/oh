@@ -59,8 +59,8 @@ func TestApplyingAThemeChangesExistingStyles(t *testing.T) {
 
 	theme := DefaultTheme()
 	theme.Dark.Accent = "#010203"
-	theme.Dark.User = "#040506"
-	theme.Dark.Harness = "#070809"
+	theme.Dark.UserBackground = "#040506"
+	theme.Dark.NoteBackground = "#070809"
 	t.Cleanup(ApplyTheme(theme))
 
 	if got := Subject("subject"); !strings.Contains(got, "38;2;1;2;3") {
@@ -78,18 +78,27 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 	enableColor(t)
 
 	t.Cleanup(ApplyTheme(Theme{Dark: Palette{
-		Normal:         "#010101",
-		Dim:            "#020202",
-		Accent:         "#030303",
-		StatusSuccess:  "#040404",
-		StatusInfo:     "#050505",
-		StatusWarning:  "#060606",
-		StatusDanger:   "#070707",
-		SyntaxType:     "#080808",
-		SyntaxLiteral:  "#090909",
-		SyntaxOperator: "#0a0a0a",
-		SyntaxKeyword:  "#0b0b0b",
-		Skill:          "#0c0c0c",
+		Text:         "#010101",
+		Dim:          "#020202",
+		Accent:       "#030303",
+		Success:      "#040404",
+		Info:         "#050505",
+		Warning:      "#060606",
+		Danger:       "#070707",
+		CodeType:     "#080808",
+		CodeLiteral:  "#090909",
+		CodeOperator: "#0a0a0a",
+		CodeKeyword:  "#0b0b0b",
+		Skill:        "#0c0c0c",
+		Heading:      "#0d0d0d",
+		Link:         "#0e0e0e",
+		InlineCode:   "#0f0f0f",
+		CodeFunction: "#101010",
+		CodeNumber:   "#111111",
+		CodeComment:  "#121212",
+		DiffAdded:    "#131313",
+		DiffRemoved:  "#141414",
+		Change:       "#151515",
 	}}))
 
 	roles := map[string]map[string]Style{
@@ -106,7 +115,6 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 			"block":          Block,
 			"border":         Border,
 			"cancelled call": CancelledCall,
-			"comment":        Comment,
 			"dim":            Dim,
 			"qualifier":      Qualifier,
 			"quote":          Quote,
@@ -119,15 +127,12 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 			"accent":     Accent,
 			"bullet":     Bullet,
 			"chosen row": ChosenRow,
-			"code":       Code,
-			"number":     Number,
 			"prompt":     Prompt,
 			"spinner":    Spinner,
 			"subject":    Subject,
 		},
 		"38;2;4;4;4": {
 			"clean tree":        CleanTree,
-			"inserted text":     InsertedText,
 			"low price":         LowPrice,
 			"preview load hint": PreviewLoadHint,
 			"read":              Read,
@@ -135,10 +140,8 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 		},
 		"38;2;5;5;5": {
 			"divergence":    Divergence,
-			"function":      Function,
 			"hunk":          Hunk,
 			"information":   Info,
-			"link":          Link,
 			"lookup":        Lookup,
 			"medium price":  MediumPrice,
 			"network":       Network,
@@ -148,7 +151,6 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 		"38;2;6;6;6": {
 			"change":               Change,
 			"dirty tree":           DirtyTree,
-			"heading":              Heading,
 			"high price":           HighPrice,
 			"preview restore hint": PreviewRestoreHint,
 			"preview running hint": PreviewRunningHint,
@@ -157,7 +159,6 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 			"write":                Write,
 		},
 		"38;2;7;7;7": {
-			"deleted text":  DeletedText,
 			"extreme price": WtfPrice,
 			"failure":       Failure,
 			"hazard":        Hazard,
@@ -168,6 +169,15 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 		"38;2;10;10;10": {"operator": Operator},
 		"38;2;11;11;11": {"keyword": Keyword},
 		"38;2;12;12;12": {"skill": Skill},
+		"38;2;13;13;13": {"heading": Heading, "markdown heading": MarkdownHeading},
+		"38;2;14;14;14": {"link": Link},
+		"38;2;15;15;15": {"code": Code},
+		"38;2;16;16;16": {"function": Function},
+		"38;2;17;17;17": {"number": Number},
+		"38;2;18;18;18": {"comment": Comment},
+		"38;2;19;19;19": {"inserted text": InsertedText},
+		"38;2;20;20;20": {"deleted text": DeletedText},
+		"38;2;21;21;21": {"changing call": ChangingCall},
 	}
 
 	for sequence, styles := range roles {
@@ -210,7 +220,7 @@ func TestAToolAppearanceCanConfigureItsNameAndPaints(t *testing.T) {
 	theme.Tool["skill"] = ToolEntry{Default: ToolAppearance{
 		Name:  "consult-chart",
 		Paint: "#010203 bold",
-		Focus: "status_danger",
+		Focus: "danger",
 	}}
 	t.Cleanup(ApplyTheme(theme))
 
@@ -232,7 +242,7 @@ func TestAnUnknownToolAppearanceUsesItsCallDefaults(t *testing.T) {
 		t.Errorf("got %q and %q", name, readStyle("call"))
 	}
 	_, changeStyle, _ := ToolCallAppearance("custom", "change", false)
-	if changeStyle("call") != Change("call") {
+	if changeStyle("call") != ChangingCall("call") {
 		t.Errorf("got change style %q", changeStyle("call"))
 	}
 }
@@ -510,11 +520,11 @@ func TestAnActionInheritsItsToolsPaintsAndIsNamedAfterItself(t *testing.T) {
 
 	theme := DefaultTheme()
 	theme.Tool["tool"] = ToolEntry{
-		Default: ToolAppearance{Name: "whole", Paint: "status_danger", Focus: "status_info"},
+		Default: ToolAppearance{Name: "whole", Paint: "danger", Focus: "info"},
 		Actions: map[string]ToolAppearance{
 			"go":   {},
 			"stop": {Name: "halt"},
-			"look": {Paint: "normal"},
+			"look": {Paint: "text"},
 		},
 	}
 	t.Cleanup(ApplyTheme(theme))
@@ -566,21 +576,21 @@ func TestEveryBuiltInToolKindKeepsItsNameAndPaint(t *testing.T) {
 	want := map[string]ToolAppearance{
 		"read":              {Name: "read"},
 		"skill":             {Name: "load", Paint: "skill", Focus: "skill"},
-		"bash":              {Name: "$", Paint: "status_info"},
-		"bash_host_network": {Name: "$", Paint: "status_danger"},
-		"task":              {Name: "manage", Paint: "status_warning"},
-		"task_status":       {Name: "status", Paint: "normal"},
-		"task_output":       {Name: "cat", Paint: "normal"},
-		"task_restart":      {Name: "restart", Paint: "status_warning"},
-		"task_discard":      {Name: "discard", Paint: "status_warning"},
-		"task_stop":         {Name: "stop", Paint: "status_warning"},
-		"task_list":         {Name: "list", Paint: "normal"},
-		"task_prune":        {Name: "prune", Paint: "status_warning"},
-		"forward":           {Name: "forward", Paint: "status_warning"},
-		"forward_add":       {Name: "forward", Paint: "status_warning"},
-		"forward_remove":    {Name: "close", Paint: "status_warning"},
-		"forward_list":      {Name: "list", Paint: "normal"},
-		"lookup":            {Name: "lookup", Paint: "status_info"},
+		"bash":              {Name: "$", Paint: "info"},
+		"bash_host_network": {Name: "$", Paint: "danger"},
+		"task":              {Name: "manage", Paint: "change"},
+		"task_status":       {Name: "status", Paint: "text"},
+		"task_output":       {Name: "cat", Paint: "text"},
+		"task_restart":      {Name: "restart", Paint: "change"},
+		"task_discard":      {Name: "discard", Paint: "change"},
+		"task_stop":         {Name: "stop", Paint: "change"},
+		"task_list":         {Name: "list", Paint: "text"},
+		"task_prune":        {Name: "prune", Paint: "change"},
+		"forward":           {Name: "forward", Paint: "change"},
+		"forward_add":       {Name: "forward", Paint: "change"},
+		"forward_remove":    {Name: "close", Paint: "change"},
+		"forward_list":      {Name: "list", Paint: "text"},
+		"lookup":            {Name: "lookup", Paint: "info"},
 	}
 
 	theme := DefaultTheme()

@@ -213,7 +213,7 @@ func TestAKeyWithoutAColourStillReportsTheGraphicColourItFallsBackTo(t *testing.
 
 func TestAKeyNamingAColourReportsThatColourWhateverItsDecorations(t *testing.T) {
 	theme := DefaultTheme()
-	theme.Dark.StatusDanger = "underline:curly #010203 blink"
+	theme.Dark.Danger = "underline:curly #010203 blink"
 	t.Cleanup(ApplyTheme(theme))
 
 	if got, want := FailureColour(), (color.RGBA{R: 1, G: 2, B: 3, A: 0xff}); got != want {
@@ -270,7 +270,7 @@ func TestAThemeKeyCanBeDecoratedWithoutNamingAColour(t *testing.T) {
 	enableColor(t)
 
 	theme := DefaultTheme()
-	theme.Dark.Normal = value
+	theme.Dark.Text = value
 	t.Cleanup(ApplyTheme(theme))
 
 	if got, want := Answer("answer"), "\x1b[4manswer"+reset; got != want {
@@ -282,7 +282,7 @@ func TestABackgroundKeyCarriesItsDecorationsToo(t *testing.T) {
 	enableColor(t)
 
 	theme := DefaultTheme()
-	theme.Dark.User = "#040506 italic"
+	theme.Dark.UserBackground = "#040506 italic"
 	t.Cleanup(ApplyTheme(theme))
 
 	if got, want := User("user"), "\x1b[3;48;2;4;5;6muser"+reset; got != want {

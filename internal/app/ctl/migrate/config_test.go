@@ -747,11 +747,11 @@ round_robin = ["codex/gpt@high"]
 		`{ segment = "grants", type = "base" }`,
 		`skill.default = { name = "consult-chart", paint = "#e6a8ff bold", focus = "#e6a8ff" }`,
 		`job.default = { name = "tasks" }`,
-		`job.start = { name = "launch", paint = "status_info" } # starting`,
+		`job.start = { name = "launch", paint = "info" } # starting`,
 		`job.wait_any.name = "hold"`,
-		`bash.host_network = { paint = "status_danger" }`,
+		`bash.host_network = { paint = "danger" }`,
 		`forward.default = { name = "share" }`,
-		`forward.add = { name = "open-gangway", paint = "status_warning" } # opening`,
+		`forward.add = { name = "open-gangway", paint = "warning" } # opening`,
 		`forward.remove.name = "close-gangway"`,
 		`deploy.default = { name = "ship" }`,
 		`[ui.theme.tool.forward.list]`,
@@ -776,13 +776,13 @@ round_robin = ["codex/gpt@high"]
 	for kind, want := range map[string]struct{ name, paint string }{
 		"skill":             {name: "consult-chart", paint: "#e6a8ff bold"},
 		"job":               {name: "tasks", paint: ""},
-		"job_start":         {name: "launch", paint: "status_info"},
+		"job_start":         {name: "launch", paint: "info"},
 		"job_wait_any":      {name: "hold", paint: ""},
-		"bash_host_network": {name: "$", paint: "status_danger"},
-		"forward":           {name: "share", paint: "status_warning"},
-		"forward_add":       {name: "open-gangway", paint: "status_warning"},
-		"forward_remove":    {name: "close-gangway", paint: "status_warning"},
-		"forward_list":      {name: "peek", paint: "normal"},
+		"bash_host_network": {name: "$", paint: "danger"},
+		"forward":           {name: "share", paint: "change"},
+		"forward_add":       {name: "open-gangway", paint: "warning"},
+		"forward_remove":    {name: "close-gangway", paint: "change"},
+		"forward_list":      {name: "peek", paint: "text"},
 		"read":              {name: "look", paint: ""},
 		"deploy":            {name: "ship", paint: ""},
 	} {
@@ -904,7 +904,10 @@ default = { paint = "accent" }
 # my colours
 [ui.theme.dark] # warm
 dim = "#7d756c"
+code_comment = "#7d756c"
 accent = "#d8a566 bold"
+inline_code = "#d8a566 bold"
+code_number = "#d8a566 bold"
 
 [ui.theme.tool.job]
 default = { paint = "accent" }
@@ -927,8 +930,10 @@ user = "#040506"
 
 [ui.theme]
   dark.accent = "#010203"
+  dark.inline_code = "#010203"
+  dark.code_number = "#010203"
 tool.job.default = { paint = "accent" }
-dark.user = "#040506"
+dark.user_bg = "#040506"
 `
 	if written != want {
 		t.Errorf("got:\n%s\nwant:\n%s", written, want)
@@ -937,7 +942,7 @@ dark.user = "#040506"
 
 func TestTheTwelfthConfigMigrationMovesDottedColours(t *testing.T) {
 	written := migratedConfig(t, `version = 12
-ui.theme.accent = "#010203"
+ui.theme.user = "#010203"
 
 [ui]
 theme.dim = "#040506"
@@ -945,10 +950,11 @@ currency = "gbp"
 `)
 
 	want := currentVersionLine() + `
-ui.theme.dark.accent = "#010203"
+ui.theme.dark.user_bg = "#010203"
 
 [ui]
 theme.dark.dim = "#040506"
+theme.dark.code_comment = "#040506"
 currency = "gbp"
 `
 	if written != want {
@@ -1733,5 +1739,181 @@ func TestTheSixteenthConfigFormatRefusesWhatItCannotSingularise(t *testing.T) {
 				t.Errorf("a refused migration rewrote the config:\n%s", body)
 			}
 		})
+	}
+}
+
+func TestTheSeventeenthConfigFormatRenamesAPalettesKeysAndCopiesItsSplitColours(t *testing.T) {
+	written := migratedConfig(t, `version = 16
+
+[ui.theme.dark] # mine
+normal = "#010101"
+status_info = "#020202" # blue
+  user = "#030303"
+accent = "#040404 bold"
+dim = "#050505"
+skill = "#060606"
+`)
+
+	want := currentVersionLine() + `
+
+[ui.theme.dark] # mine
+text = "#010101"
+info = "#020202" # blue
+link = "#020202"
+code_function = "#020202"
+  user_bg = "#030303"
+accent = "#040404 bold"
+inline_code = "#040404 bold"
+code_number = "#040404 bold"
+dim = "#050505"
+code_comment = "#050505"
+skill = "#060606"
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheSeventeenthConfigFormatRenamesDottedPaletteKeys(t *testing.T) {
+	written := migratedConfig(t, `version = 16
+ui.theme.light.harness = "#010203"
+
+[ui.theme]
+grey-dark.syntax_keyword = "#040506"
+
+[ui]
+theme.dark.status_danger = "#070809"
+`)
+
+	want := currentVersionLine() + `
+ui.theme.light.note_bg = "#010203"
+
+[ui.theme]
+grey-dark.code_keyword = "#040506"
+
+[ui]
+theme.dark.danger = "#070809"
+theme.dark.diff_del = "#070809"
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheSeventeenthConfigFormatRenamesTheRolesThatToolsPaintWith(t *testing.T) {
+	written := migratedConfig(t, `version = 16
+
+[ui.theme.tool]
+bash.default = { name = "$", paint = "status_info", focus = "normal" }
+
+[ui.theme.tool.task]
+default = { paint = "status_warning" }
+
+[ui.theme.tool.forward.list]
+paint = "normal"
+focus = "#010203"
+`)
+
+	want := currentVersionLine() + `
+
+[ui.theme.tool]
+bash.default = { name = "$", paint = "info", focus = "text" }
+
+[ui.theme.tool.task]
+default = { paint = "warning" }
+
+[ui.theme.tool.forward.list]
+paint = "text"
+focus = "#010203"
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheSeventeenthConfigFormatLeavesCommentsAndOtherTablesAlone(t *testing.T) {
+	original := `version = 16
+
+# [ui.theme.dark]
+# normal = "#010101"
+
+[other]
+normal = "kept"
+paint = "status_info"
+`
+	written := migratedConfig(t, original)
+
+	if want := strings.Replace(original, "version = 16", currentVersionLine(), 1); written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheSeventeenthConfigFormatRefusesKeysItCannotRename(t *testing.T) {
+	original := "version = 16\n\n[ui.theme]\ndark = { status_info = \"#010203\" }\n"
+	path := configFile(t, original)
+
+	_, _, err := migrate.MigrateConfig(migrate.ConfigOptions{Path: path})
+	if err == nil || !strings.Contains(err.Error(), "rename them by hand") {
+		t.Fatalf("got %v, want a refusal naming what to do", err)
+	}
+	if body, _ := os.ReadFile(path); string(body) != original { //nolint:gosec // the test's own path
+		t.Errorf("a refused migration rewrote the config:\n%s", body)
+	}
+}
+
+func TestAMigratedThemeKeepsEveryColourItHad(t *testing.T) {
+	path := configFile(t, `version = 16
+
+[ui.theme.dark]
+status_info = "#010203"
+user = "#040506"
+
+[ui.theme.tool.bash]
+default = { paint = "status_danger" }
+`)
+	if _, _, err := migrate.MigrateConfig(migrate.ConfigOptions{Path: path}); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := config.Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dark := loaded.Ui.Theme.Dark
+	for name, got := range map[string]style.Paint{"info": dark.Info, "link": dark.Link, "code_function": dark.CodeFunction} {
+		if got != "#010203" {
+			t.Errorf("got dark %s %q, want the former status_info", name, got)
+		}
+	}
+	if got := dark.UserBackground; got != "#040506" {
+		t.Errorf("got dark user_bg %q", got)
+	}
+	if got, want := dark.Heading, style.DefaultTheme().Dark.Heading; got != want {
+		t.Errorf("got dark heading %q, want the default %q", got, want)
+	}
+	if got := loaded.Ui.Theme.Tool["bash"].Default.Paint; got != "danger" {
+		t.Errorf("got bash paint %q", got)
+	}
+	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+		t.Errorf("the migrated config has unknown settings: %v", unknown)
+	}
+}
+
+func TestTheSeventeenthConfigFormatGivesAWarningColourToTheKeysThatUsedIt(t *testing.T) {
+	written := migratedConfig(t, `version = 16
+
+[ui.theme.light]
+status_warning = "#010203"
+`)
+
+	want := currentVersionLine() + `
+
+[ui.theme.light]
+warning = "#010203"
+heading = "#010203"
+change = "#010203"
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
 	}
 }

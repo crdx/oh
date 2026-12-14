@@ -17,6 +17,7 @@
 - Describe each target in the help dialog
 - Fix status bar segment-shrinking logic at edges
 - Allow new tasks to take forwarded ports from finished tasks
+- Rename some theming config keys and split up the others
 
 ## [0.40.2] — 2026-12-14
 

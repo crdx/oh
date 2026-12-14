@@ -5276,7 +5276,7 @@ func TestWhetherACallChangedAnythingComesFromTheToolOfTheMoment(t *testing.T) {
 	})
 	callPainter.Close(dynamic.Done)
 
-	if want := style.Change("write"); !strings.Contains(screenOutput.String(), want) {
+	if want := style.ChangingCall("write"); !strings.Contains(screenOutput.String(), want) {
 		t.Errorf("got %q, want %q", screenOutput.String(), want)
 	}
 }
@@ -12035,7 +12035,7 @@ func TestGoldenReloadingAThemeReplaysTheWholeConversation(t *testing.T) {
 		"a light terminal given a light colour": func() string {
 			return appearanceReloadStream(t, style.LightBackground, "", `
 				[ui.theme.light]
-				user = "#010203"
+				user_bg = "#010203"
 				accent = "#040506"
 			`)
 		},
@@ -12054,14 +12054,14 @@ func TestGoldenReloadingAThemeReplaysTheWholeConversation(t *testing.T) {
 		"a grey-light terminal given a grey-light colour": func() string {
 			return appearanceReloadStream(t, style.GreyLightBackground, "", `
 				[ui.theme.grey-light]
-				user = "#010203"
+				user_bg = "#010203"
 				accent = "#040506"
 			`)
 		},
 		"a dark terminal given a light colour": func() string {
 			return appearanceReloadStream(t, style.DarkBackground, "", `
 				[ui.theme.light]
-				user = "#010203"
+				user_bg = "#010203"
 				accent = "#040506"
 			`)
 		},
@@ -12103,7 +12103,7 @@ func themeReloadStream(t *testing.T) string {
 
 	writeLiveConfig(t, path, `
 		[ui.theme.dark]
-		user = "#010203"
+		user_bg = "#010203"
 	`)
 	settleLiveConfig(t, self)
 
@@ -12275,8 +12275,8 @@ func inheritedThemeReloadStream(t *testing.T) string {
 	directory := t.TempDir()
 	globalPath := filepath.Join(directory, "config.toml")
 	overridePath := filepath.Join(directory, "oh.toml")
-	writeLiveConfig(t, globalPath, "[ui.theme.dark]\nuser = \"#010203\"\n")
-	if err := os.WriteFile(overridePath, []byte("[ui.theme.dark]\nuser = \"#040506\"\n"), 0o600); err != nil {
+	writeLiveConfig(t, globalPath, "[ui.theme.dark]\nuser_bg = \"#010203\"\n")
+	if err := os.WriteFile(overridePath, []byte("[ui.theme.dark]\nuser_bg = \"#040506\"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -12313,7 +12313,7 @@ func invalidThemeReloadStream(t *testing.T) string {
 	defer restoreTheme()
 
 	path := stableGoldenPath(t, "config.toml", false)
-	writeLiveConfig(t, path, "[ui.theme.dark]\nuser = \"#010203\"\n")
+	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"#010203\"\n")
 
 	var screenOutput bytes.Buffer
 	self := testConversation(t, &screenOutput)
@@ -12323,7 +12323,7 @@ func invalidThemeReloadStream(t *testing.T) string {
 	self.redraw()
 	beforeReload := screenOutput.Len()
 
-	writeLiveConfig(t, path, "[ui.theme.dark]\nuser = \"red\"\n")
+	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"red\"\n")
 	settleLiveConfig(t, self)
 	inputLine := edit.NewInput(edit.NewHistory("", historyLimit))
 	self.show(inputLine)
@@ -12342,20 +12342,20 @@ func invalidThemeReloadStream(t *testing.T) string {
 func themePaletteStream(t *testing.T) string {
 	t.Helper()
 	theme := style.DefaultTheme()
-	theme.Dark.Normal = "#010101"
+	theme.Dark.Text = "#010101"
 	theme.Dark.Dim = "#020202"
 	theme.Dark.Accent = "#030303"
-	theme.Dark.StatusWarning = "#040404"
-	theme.Dark.StatusSuccess = "#050505"
-	theme.Dark.StatusInfo = "#060606"
-	theme.Dark.StatusDanger = "#070707"
-	theme.Dark.SyntaxType = "#080808"
-	theme.Dark.SyntaxLiteral = "#090909"
-	theme.Dark.SyntaxOperator = "#0a0a0a"
-	theme.Dark.SyntaxKeyword = "#0b0b0b"
+	theme.Dark.Warning = "#040404"
+	theme.Dark.Success = "#050505"
+	theme.Dark.Info = "#060606"
+	theme.Dark.Danger = "#070707"
+	theme.Dark.CodeType = "#080808"
+	theme.Dark.CodeLiteral = "#090909"
+	theme.Dark.CodeOperator = "#0a0a0a"
+	theme.Dark.CodeKeyword = "#0b0b0b"
 	theme.Dark.Skill = "#0e0e0e"
-	theme.Dark.User = "#0c0c0c"
-	theme.Dark.Harness = "#0d0d0d"
+	theme.Dark.UserBackground = "#0c0c0c"
+	theme.Dark.NoteBackground = "#0d0d0d"
 	restoreTheme := style.ApplyTheme(theme)
 	defer restoreTheme()
 
@@ -12480,10 +12480,10 @@ func decoratedThemeStream(t *testing.T) string {
 	theme := style.DefaultTheme()
 	theme.Dark.Accent = "#030303 italic"
 	theme.Dark.Dim = "underline"
-	theme.Dark.StatusInfo = "#060606 underline:curly underline:#0a0b0c"
-	theme.Dark.StatusDanger = "#070707 bold strikethrough"
-	theme.Dark.SyntaxType = "faint overline"
-	theme.Dark.User = "#0c0c0c italic underline"
+	theme.Dark.Info = "#060606 underline:curly underline:#0a0b0c"
+	theme.Dark.Danger = "#070707 bold strikethrough"
+	theme.Dark.CodeType = "faint overline"
+	theme.Dark.UserBackground = "#0c0c0c italic underline"
 	restoreTheme := style.ApplyTheme(theme)
 	defer restoreTheme()
 

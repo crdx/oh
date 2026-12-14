@@ -105,53 +105,71 @@ Every palette value is a space-separated list of one colour and any number of de
 
 The decorations are `bold`, `faint`, `italic`, `underline`, `blink`, `reverse`, `hidden`, `strikethrough`, and `overline`. An underline also takes a shape as `underline:single`, `underline:double`, `underline:curly`, `underline:dotted`, or `underline:dashed`, and a colour of its own as `underline:#rrggbb`. Order is free; the terminal decides what it can draw.
 
-| Key               | Paints                                           |
-|-------------------|--------------------------------------------------|
-| `normal`          | answers, tool calls, typed input, plain syntax   |
-| `dim`             | reasoning, tool results, rules, quotes, comments |
-| `accent`          | prompt, spinner, subject, inline code, bullets   |
-| `user`            | the background behind a user message             |
-| `harness`         | the background behind an environmental note      |
-| `status_success`  | reads, inserted lines, a cheap turn              |
-| `status_info`     | shell, network, git, links, diff hunks           |
-| `status_warning`  | writes, headings, changes, a stopped turn        |
-| `status_danger`   | failures, hazards, deleted lines                 |
-| `syntax_type`     | types in highlighted code                        |
-| `syntax_literal`  | literals in highlighted code                     |
-| `syntax_operator` | operators in highlighted code                    |
-| `syntax_keyword`  | keywords in highlighted code                     |
-| `skill`           | skill names in a tool call                       |
+| Key             | Paints                                                |
+|-----------------|-------------------------------------------------------|
+| `text`          | answers, tool calls, typed input, plain code          |
+| `dim`           | reasoning, tool results, rules, quotes                |
+| `accent`        | prompt, spinner, subject, bullets, chosen rows        |
+| `user_bg`       | the background behind a user message                  |
+| `note_bg`       | the background behind a note from oh                  |
+| `success`       | reads, a cheap turn, a clean git tree                 |
+| `info`          | shell, network, git, subagents, diff hunks            |
+| `warning`       | writes, changes, a stopped turn, a dirty git tree     |
+| `change`        | names of calls to tools that may change something     |
+| `danger`        | failures, hazards, a costly turn, a troubled git tree |
+| `heading`       | headings                                              |
+| `link`          | links                                                 |
+| `skill`         | skill names in a tool call                            |
+| `inline_code`   | inline code                                           |
+| `code_type`     | types in highlighted code                             |
+| `code_literal`  | literals in highlighted code                          |
+| `code_operator` | operators in highlighted code                         |
+| `code_keyword`  | keywords in highlighted code                          |
+| `code_function` | functions in highlighted code                         |
+| `code_number`   | numbers in highlighted code                           |
+| `code_comment`  | comments in highlighted code                          |
+| `diff_add`      | inserted lines                                        |
+| `diff_del`      | deleted lines                                         |
 
-| Key               | `dark`    | `grey-dark` | `grey-light` | `light`   |
-|-------------------|-----------|-------------|--------------|-----------|
-| `normal`          | `default` | `default`   | `default`    | `default` |
-| `dim`             | `#969896` | `#cfcfcf`   | `#383b3e`    | `#6e7175` |
-| `accent`          | `#c08050` | `#ffc49a`   | `#6a3210`    | `#a65d2e` |
-| `user`            | `#343541` | `#46464e`   | `#c4c4cc`    | `#e8e8ef` |
-| `harness`         | `#303a43` | `#424b52`   | `#bec8d0`    | `#e2eaf0` |
-| `status_success`  | `#4c9a2c` | `#b4f09c`   | `#1f4a0f`    | `#3a7d1f` |
-| `status_info`     | `#81a2be` | `#bcdcff`   | `#1c3d63`    | `#3d6d9a` |
-| `status_warning`  | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
-| `status_danger`   | `#cc6666` | `#ffb8b8`   | `#761616`    | `#b83c3c` |
-| `syntax_type`     | `#f0c674` | `#ffe9a8`   | `#573a00`    | `#8a5f00` |
-| `syntax_literal`  | `#b5bd68` | `#e2f0a0`   | `#3a4700`    | `#5f7300` |
-| `syntax_operator` | `#8abeb7` | `#b0f4ea`   | `#0e4741`    | `#2c7870` |
-| `syntax_keyword`  | `#c9a6d4` | `#f2d0ff`   | `#562670`    | `#8a4fa3` |
-| `skill`           | `#c9a6d4` | `#f2d0ff`   | `#562670`    | `#8a4fa3` |
+| Key             | `dark`    | `grey-dark` | `grey-light` | `light`   |
+|-----------------|-----------|-------------|--------------|-----------|
+| `text`          | `default` | `default`   | `default`    | `default` |
+| `dim`           | `#969896` | `#cfcfcf`   | `#383b3e`    | `#6e7175` |
+| `accent`        | `#c08050` | `#ffc49a`   | `#6a3210`    | `#a65d2e` |
+| `user_bg`       | `#343541` | `#46464e`   | `#c4c4cc`    | `#e8e8ef` |
+| `note_bg`       | `#303a43` | `#424b52`   | `#bec8d0`    | `#e2eaf0` |
+| `success`       | `#4c9a2c` | `#b4f09c`   | `#1f4a0f`    | `#3a7d1f` |
+| `info`          | `#81a2be` | `#bcdcff`   | `#1c3d63`    | `#3d6d9a` |
+| `warning`       | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
+| `change`        | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
+| `danger`        | `#cc6666` | `#ffb8b8`   | `#761616`    | `#b83c3c` |
+| `heading`       | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
+| `link`          | `#81a2be` | `#bcdcff`   | `#1c3d63`    | `#3d6d9a` |
+| `skill`         | `#e0a0c0` | `#ffcce0`   | `#6a1f48`    | `#a83d72` |
+| `inline_code`   | `#c08050` | `#ffc49a`   | `#6a3210`    | `#a65d2e` |
+| `code_type`     | `#f0c674` | `#ffe9a8`   | `#573a00`    | `#8a5f00` |
+| `code_literal`  | `#b5bd68` | `#e2f0a0`   | `#3a4700`    | `#5f7300` |
+| `code_operator` | `#8abeb7` | `#b0f4ea`   | `#0e4741`    | `#2c7870` |
+| `code_keyword`  | `#c9a6d4` | `#f2d0ff`   | `#562670`    | `#8a4fa3` |
+| `code_function` | `#81a2be` | `#bcdcff`   | `#1c3d63`    | `#3d6d9a` |
+| `code_number`   | `#c08050` | `#ffc49a`   | `#6a3210`    | `#a65d2e` |
+| `code_comment`  | `#969896` | `#cfcfcf`   | `#383b3e`    | `#6e7175` |
+| `diff_add`      | `#4c9a2c` | `#b4f09c`   | `#1f4a0f`    | `#3a7d1f` |
+| `diff_del`      | `#cc6666` | `#ffb8b8`   | `#761616`    | `#b83c3c` |
 
-`user` and `harness` paint backgrounds; keep both near the darkness or lightness of their palette's defaults, since the text on them is the terminal's own. Every other key is a foreground. A decoration reaches every role the key paints, so `dim = "#969896 italic"` italicises tool results as well as reasoning.
+`user_bg` and `note_bg` paint backgrounds; keep both near the darkness or lightness of their palette's defaults, since the text on them is the terminal's own. Every other key is a foreground. A decoration reaches every role the key paints, so `dim = "#969896 italic"` italicises tool results as well as reasoning.
 
 ```toml
 [ui.theme]
 appearance = "auto"
 
 [ui.theme.dark]
-status_danger = "#cc6666 bold"
-status_warning = "#cfad00 underline:curly underline:#cc6666"
+danger = "#cc6666 bold"
+warning = "#cfad00 underline:curly underline:#cc6666"
 dim = "default faint"
 
 [ui.theme.light]
-user = "#f0ece4"
+user_bg = "#f0ece4"
 ```
 
 ### Tool calls
@@ -160,50 +178,50 @@ user = "#f0ece4"
 
 An action inherits `paint` and `focus` from its tool's `default`, and is named after its own key unless it sets a `name`, so `start = {}` says "the tool's paint, called start". A tool with no actions takes only a `default`. Every action key is read as an action, so `default` is reserved and no tool has an action called `default`, `name`, `paint`, or `focus`.
 
-A paint is either a direct theme paint or one of `normal`, `dim`, `accent`, `status_success`, `status_info`, `status_warning`, `status_danger`, and `skill`. A direct paint takes the same colour and decorations as an ordinary theme value.
+A paint is either a direct theme paint or one of `text`, `dim`, `accent`, `success`, `info`, `warning`, `change`, `danger`, and `skill`. A direct paint takes the same colour and decorations as an ordinary theme value.
 
 ```toml
 [ui.theme.tool.skill]
 default = { name = "consult-chart", paint = "#e6a8ff bold", focus = "#e6a8ff" }
 
 [ui.theme.tool.task]
-default = { paint = "status_info" }     # every task action that sets no paint of its own
+default = { paint = "info" }     # every task action that sets no paint of its own
 restart = { name = "relaunch" }
-stop = { name = "scuttle", paint = "status_danger" }
+stop = { name = "scuttle", paint = "danger" }
 
 [ui.theme.tool.forward]
 add = { name = "open-gangway" }
-remove = { name = "close-gangway", paint = "status_danger" }
+remove = { name = "close-gangway", paint = "danger" }
 ```
 
-| Tool      | Action         | Default name | Default paint    | Focus  |
-|-----------|----------------|--------------|------------------|--------|
-| `read`    | `default`      | `read`       | call default     | accent |
-| `skill`   | `default`      | `load`       | `skill`          | skill  |
-| `ls`      | `default`      | `ls`         | call default     | accent |
-| `find`    | `default`      | `find`       | call default     | accent |
-| `grep`    | `default`      | `grep`       | call default     | accent |
-| `write`   | `default`      | `write`      | call default     | accent |
-| `edit`    | `default`      | `edit`       | call default     | accent |
-| `bash`    | `default`      | `$`          | `status_info`    | accent |
-| `bash`    | `host_network` | `$`          | `status_danger`  | accent |
-| `lookup`  | `default`      | `lookup`     | `status_info`    | accent |
-| `fetch`   | `default`      | `fetch`      | `status_info`    | accent |
-| `title`   | `default`      | `title`      | call default     | accent |
-| `task`    | `default`      | `manage`     | `status_warning` | accent |
-| `task`    | `status`       | `status`     | `normal`         | accent |
-| `task`    | `output`       | `cat`        | `normal`         | accent |
-| `task`    | `restart`      | `restart`    | `status_warning` | accent |
-| `task`    | `discard`      | `discard`    | `status_warning` | accent |
-| `task`    | `stop`         | `stop`       | `status_warning` | accent |
-| `task`    | `list`         | `list`       | `normal`         | accent |
-| `task`    | `prune`        | `prune`      | `status_warning` | accent |
-| `forward` | `default`      | `forward`    | `status_warning` | accent |
-| `forward` | `add`          | `forward`    | `status_warning` | accent |
-| `forward` | `remove`       | `close`      | `status_warning` | accent |
-| `forward` | `list`         | `list`       | `normal`         | accent |
+| Tool      | Action         | Default name | Default paint | Focus  |
+|-----------|----------------|--------------|---------------|--------|
+| `read`    | `default`      | `read`       | call default  | accent |
+| `skill`   | `default`      | `load`       | `skill`       | skill  |
+| `ls`      | `default`      | `ls`         | call default  | accent |
+| `find`    | `default`      | `find`       | call default  | accent |
+| `grep`    | `default`      | `grep`       | call default  | accent |
+| `write`   | `default`      | `write`      | call default  | accent |
+| `edit`    | `default`      | `edit`       | call default  | accent |
+| `bash`    | `default`      | `$`          | `info`        | accent |
+| `bash`    | `host_network` | `$`          | `danger`      | accent |
+| `lookup`  | `default`      | `lookup`     | `info`        | accent |
+| `fetch`   | `default`      | `fetch`      | `info`        | accent |
+| `title`   | `default`      | `title`      | call default  | accent |
+| `task`    | `default`      | `manage`     | `change`      | accent |
+| `task`    | `status`       | `status`     | `text`        | accent |
+| `task`    | `output`       | `cat`        | `text`        | accent |
+| `task`    | `restart`      | `restart`    | `change`      | accent |
+| `task`    | `discard`      | `discard`    | `change`      | accent |
+| `task`    | `stop`         | `stop`       | `change`      | accent |
+| `task`    | `list`         | `list`       | `text`        | accent |
+| `task`    | `prune`        | `prune`      | `change`      | accent |
+| `forward` | `default`      | `forward`    | `change`      | accent |
+| `forward` | `add`          | `forward`    | `change`      | accent |
+| `forward` | `remove`       | `close`      | `change`      | accent |
+| `forward` | `list`         | `list`       | `text`        | accent |
 
-The call default is `normal` for a read-only tool and `status_warning` for a tool that may change something. A tool's `default` is also the malformed-call fallback for `task` and `forward`; valid calls use their action. An unlisted custom or removed tool keeps its recorded name and uses that same default, and a custom tool is themed the same way, by its own name.
+The call default is `text` for a read-only tool and `change` for a tool that may change something. A tool's `default` is also the malformed-call fallback for `task` and `forward`; valid calls use their action. An unlisted custom or removed tool keeps its recorded name and uses that same default, and a custom tool is themed the same way, by its own name.
 
 A tool records its semantic kind rather than its themed name, joining the tool and the action with an underscore as in `task_restart`, so changing `task.restart` rewrites old and new restart calls alike when the conversation replays. `skill` is an ordinary tool: its `load` name and mauve paint come entirely from this table rather than a renderer exception. Its subject remains the complete linked skill path.
 

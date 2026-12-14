@@ -22,12 +22,13 @@ const reset = "\x1b[0m"
 
 var (
 	Accent Style = accent()
-	Normal Style = normal()
+	Normal Style = text()
 	Dim    Style = dim()
 
-	Answer     Style = Normal
-	Call       Style = Normal
-	TypedInput Style = Normal
+	Answer       Style = Normal
+	Call         Style = Normal
+	ChangingCall Style = changingCall()
+	TypedInput   Style = Normal
 
 	PreviewLoadHint       Style = decorate(col.Italic, decorate(col.Dim, Success))
 	PreviewRestoreHint    Style = decorate(col.Italic, decorate(col.Dim, Warning))
@@ -71,7 +72,7 @@ var (
 	Subtle        Style = Dim
 	ScrolledInput Style = Dim
 
-	Harness Style = harnessBackground()
+	Harness Style = noteBackground()
 	User    Style = userBackground()
 
 	Skill Style = skill()
@@ -85,29 +86,29 @@ var (
 
 	Simulation Style = simulationGradientStyle()
 
-	Heading         Style = warning()
+	Heading         Style = heading()
 	MarkdownHeading Style = decorate(col.Bold, Heading)
 
-	Link    Style = information()
+	Link    Style = link()
 	Address Style = Dim
-	Code    Style = accent()
+	Code    Style = inlineCode()
 	Block   Style = Dim
 	Quote   Style = Dim
 	Bullet  Style = accent()
 	Border  Style = Dim
 
-	Comment     Style = Dim
-	Keyword     Style = syntaxKeyword()
-	Function    Style = information()
-	Literal     Style = syntaxLiteral()
-	Number      Style = accent()
-	Type        Style = syntaxType()
-	Operator    Style = syntaxOperator()
-	Variable    Style = normal()
-	Punctuation Style = normal()
+	Comment     Style = codeComment()
+	Keyword     Style = codeKeyword()
+	Function    Style = codeFunction()
+	Literal     Style = codeLiteral()
+	Number      Style = codeNumber()
+	Type        Style = codeType()
+	Operator    Style = codeOperator()
+	Variable    Style = text()
+	Punctuation Style = text()
 
-	InsertedText Style = success()
-	DeletedText  Style = danger()
+	InsertedText Style = diffAdded()
+	DeletedText  Style = diffRemoved()
 	Hunk         Style = information()
 
 	CleanTree    Style = success()
@@ -347,8 +348,12 @@ func channelAlong(from uint8, to uint8, along float64) uint8 {
 	return uint8(float64(from) + (float64(to)-float64(from))*along)
 }
 
-func normal() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.normal })
+func text() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.text })
+}
+
+func changingCall() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.change })
 }
 
 func dim() Style {
@@ -360,35 +365,67 @@ func accent() Style {
 }
 
 func success() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.statusSuccess })
+	return themedForeground(func(theme *compiledTheme) string { return theme.success })
 }
 
 func information() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.statusInfo })
+	return themedForeground(func(theme *compiledTheme) string { return theme.info })
 }
 
 func warning() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.statusWarning })
+	return themedForeground(func(theme *compiledTheme) string { return theme.warning })
 }
 
 func danger() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.statusDanger })
+	return themedForeground(func(theme *compiledTheme) string { return theme.danger })
 }
 
-func syntaxType() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.syntaxType })
+func heading() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.heading })
 }
 
-func syntaxLiteral() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.syntaxLiteral })
+func link() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.link })
 }
 
-func syntaxOperator() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.syntaxOperator })
+func inlineCode() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.inlineCode })
 }
 
-func syntaxKeyword() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.syntaxKeyword })
+func codeType() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.codeType })
+}
+
+func codeLiteral() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.codeLiteral })
+}
+
+func codeOperator() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.codeOperator })
+}
+
+func codeKeyword() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.codeKeyword })
+}
+
+func codeFunction() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.codeFunction })
+}
+
+func codeNumber() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.codeNumber })
+}
+
+func codeComment() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.codeComment })
+}
+
+func diffAdded() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.diffAdded })
+}
+
+func diffRemoved() Style {
+	return themedForeground(func(theme *compiledTheme) string { return theme.diffRemoved })
 }
 
 func skill() Style {
@@ -396,11 +433,11 @@ func skill() Style {
 }
 
 func userBackground() Style {
-	return themedBackground(func(theme *compiledTheme) string { return theme.user })
+	return themedBackground(func(theme *compiledTheme) string { return theme.userBackground })
 }
 
-func harnessBackground() Style {
-	return themedBackground(func(theme *compiledTheme) string { return theme.harness })
+func noteBackground() Style {
+	return themedBackground(func(theme *compiledTheme) string { return theme.noteBackground })
 }
 
 func themedForeground(selectCode func(*compiledTheme) string) Style {

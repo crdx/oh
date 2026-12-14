@@ -10,7 +10,7 @@
 
 [38;2;129;162;190mSession[0m
    [38;2;150;152;150m~300t[0m  29 skill definitions
-    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mgolang[0m/SKILL.md
+    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mgolang[0m/SKILL.md
 === every context category (60 columns) ===
 [38;2;129;162;190mSystem[0m
    [38;2;150;152;150m~12Kt[0m  harness instructions
@@ -23,7 +23,7 @@
 
 [38;2;129;162;190mSession[0m
    [38;2;150;152;150m~300t[0m  29 skill definitions
-    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mgolang[0m/SKILL.md
+    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mgolang[0m/SKILL.md
 === every context category (30 columns) ===
 [38;2;129;162;190mSystem[0m
    [38;2;150;152;150m~12Kt[0m  harness instructions
@@ -36,8 +36,8 @@
 
 [38;2;129;162;190mSession[0m
    [38;2;150;152;150m~300t[0m  29 skill definitions
-    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mgolan[0m
-          [38;2;201;166;212mg[0m/SKILL.md
+    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mgolan[0m
+          [38;2;224;160;192mg[0m/SKILL.md
 === system sources only (120 columns) ===
 [38;2;129;162;190mSystem[0m
    [38;2;150;152;150m~4Kt[0m  harness instructions
@@ -61,13 +61,13 @@
   [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
 === session sources only (120 columns) ===
 [38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mtodo[0m/SKILL.md
+  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mtodo[0m/SKILL.md
 === session sources only (60 columns) ===
 [38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mtodo[0m/SKILL.md
+  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mtodo[0m/SKILL.md
 === session sources only (30 columns) ===
 [38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;201;166;212mtodo[0m/SK
+  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mtodo[0m/SK
         ILL.md
 === prompt only (120 columns) ===
 [38;2;129;162;190mPrompt[0m
@@ -89,7 +89,7 @@ Keep **this** as text.
 Keep **this** as text.
 === prompt after the last source (120 columns) ===
 [38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;201;166;212mgarden[0m/SKILL.md
+  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;224;160;192mgarden[0m/SKILL.md
 
 [38;2;129;162;190mPrompt[0m
 
@@ -98,7 +98,7 @@ Keep **this** as text.
 Keep the whole line even when it is wider than the window.
 === prompt after the last source (60 columns) ===
 [38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;201;166;212mgarden[0m/SKILL.md
+  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;224;160;192mgarden[0m/SKILL.md
 
 [38;2;129;162;190mPrompt[0m
 
@@ -107,7 +107,7 @@ Keep the whole line even when it is wider than the window.
 Keep the whole line even when it is wider than the window.
 === prompt after the last source (30 columns) ===
 [38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;201;166;212mgarden[0m
+  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;224;160;192mgarden[0m
          /SKILL.md
 
 [38;2;129;162;190mPrompt[0m
