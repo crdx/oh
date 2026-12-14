@@ -2,6 +2,9 @@ package scene
 
 import (
 	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -78,5 +81,58 @@ func TestAnImpossibleUsageWindowIsRefused(t *testing.T) {
 				t.Errorf("got %v, want an error saying %q", err, test.want)
 			}
 		})
+	}
+}
+
+func TestAnUnknownEffortIsRefused(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "scene.toml")
+	if err := os.WriteFile(path, []byte(`effort = "huge"`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	_, err := Render(context.Background(), path, 80, 24)
+	if err == nil || !strings.Contains(err.Error(), `effort "huge"`) {
+		t.Errorf("got %v, want the effort refused", err)
+	}
+}
+
+func TestASceneRefusesSettingsItCannotDraw(t *testing.T) {
+	for name, test := range map[string]struct {
+		setting string
+		want    string
+	}{
+		"nested workspace": {`workspace = "a/b"`, "not the name of one directory"},
+		"short cell":       {`cell = [16]`, "a width and a height"},
+		"empty cell":       {`cell = [0, 38]`, "a width and a height"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "scene.toml")
+			if err := os.WriteFile(path, []byte(test.setting+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			_, err := Render(context.Background(), path, 80, 24)
+			if err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Errorf("got %v, want an error saying %q", err, test.want)
+			}
+		})
+	}
+}
+
+func TestAJournalsStartupTakesTheScenesSessionName(t *testing.T) {
+	events := []agent.Event{
+		{Kind: agent.StartupEvent, State: json.RawMessage(`{"session":"tame-impala","snippets":3}`)},
+		{Kind: agent.UserMessageEvent, Text: "hello"},
+	}
+
+	if err := nameSession(events, "fluffy-otter"); err != nil {
+		t.Fatal(err)
+	}
+
+	if got, want := string(events[0].State), `{"session":"fluffy-otter","snippets":3}`; got != want {
+		t.Errorf("got %s, want %s", got, want)
+	}
+	if events[1].Text != "hello" {
+		t.Errorf("the message changed to %q", events[1].Text)
 	}
 }

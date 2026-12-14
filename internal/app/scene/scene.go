@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -23,6 +24,7 @@ import (
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/graphics"
+	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/textsizing"
 	"crdx.org/oh/internal/app/vt"
@@ -34,8 +36,6 @@ import (
 )
 
 const (
-	SessionName = "tame-impala"
-
 	Variable = "OH_SCENE"
 
 	provider      = "opencode-go"
@@ -49,8 +49,10 @@ const (
 	darkBackground   = "\x1b]11;rgb:1d1d/1f1f/2121\x1b\\"
 	deviceAttributes = "\x1b[?62;4c"
 
-	cellPixelWidth  = 16
-	cellPixelHeight = 38
+	defaultSession    = "tame-impala"
+	defaultWorkspace  = "workspace"
+	defaultCellWidth  = 16
+	defaultCellHeight = 38
 )
 
 type Scene struct {
@@ -59,10 +61,35 @@ type Scene struct {
 	Keys    []string      `toml:"keys"`
 	Replies []string      `toml:"replies"`
 	Model   string        `toml:"model"`
+	Effort  string        `toml:"effort"`
 	Config  string        `toml:"config"`
 	Settle  sim.Duration  `toml:"settle"`
 	Yolo    bool          `toml:"yolo"`
 	Usage   []UsageWindow `toml:"usage"`
+
+	Session   string `toml:"session"`
+	Workspace string `toml:"workspace"`
+	Cell      []int  `toml:"cell"`
+}
+
+func (self *Scene) fillDefaults() error {
+	if self.Session == "" {
+		self.Session = defaultSession
+	}
+	if self.Workspace == "" {
+		self.Workspace = defaultWorkspace
+	}
+	if self.Workspace != filepath.Base(self.Workspace) || self.Workspace == "." || self.Workspace == ".." {
+		return fmt.Errorf("workspace %q is not the name of one directory", self.Workspace)
+	}
+	if len(self.Cell) == 0 {
+		self.Cell = []int{defaultCellWidth, defaultCellHeight}
+	}
+	if len(self.Cell) != 2 || self.Cell[0] < 1 || self.Cell[1] < 1 {
+		return fmt.Errorf("cell %v is not a width and a height in pixels, both above zero", self.Cell)
+	}
+
+	return nil
 }
 
 func Render(ctx context.Context, path string, columns int, rows int) (string, error) {
@@ -80,6 +107,13 @@ func Render(ctx context.Context, path string, columns int, rows int) (string, er
 		return "", fmt.Errorf("%s: %w", path, err)
 	}
 
+	if err := scene.fillDefaults(); err != nil {
+		return "", fmt.Errorf("%s: %w", path, err)
+	}
+	if scene.Effort != "" && !slices.Contains(model.EffortOrder, scene.Effort) {
+		return "", fmt.Errorf("%s: effort %q is not one of %s", path, scene.Effort, strings.Join(model.EffortOrder, ", "))
+	}
+
 	usage, err := encodeUsage(scene.Usage)
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", path, err)
@@ -90,6 +124,9 @@ func Render(ctx context.Context, path string, columns int, rows int) (string, er
 		events, err = readEvents(filepath.Join(filepath.Dir(path), scene.Journal))
 		if err != nil {
 			return "", err
+		}
+		if err := nameSession(events, scene.Session); err != nil {
+			return "", fmt.Errorf("%s: %w", scene.Journal, err)
 		}
 	}
 
@@ -132,13 +169,13 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 		return "", err
 	}
 
-	controller, terminal, err := openTerminal(columns, rows)
+	controller, terminal, err := openTerminal(columns, rows, scene.Cell[0], scene.Cell[1])
 	if err != nil {
 		return "", err
 	}
 	defer func() { _ = controller.Close() }()
 
-	command := exec.CommandContext(ctx, binary, "-r", SessionName) //nolint:gosec // oh runs itself
+	command := exec.CommandContext(ctx, binary, "-r", scene.Session) //nolint:gosec // oh runs itself
 	command.Dir = directories.workspace
 	command.Env = environment(directories, endpoint)
 	if len(scene.Usage) > 0 {
@@ -225,7 +262,7 @@ func layOut(root string, scene Scene, events []agent.Event) (directories, error)
 		home:      filepath.Join(root, "home"),
 		config:    filepath.Join(root, "config"),
 		state:     filepath.Join(root, "state"),
-		workspace: filepath.Join(root, "workspace"),
+		workspace: filepath.Join(root, scene.Workspace),
 	}
 	for _, directory := range []string{laid.home, laid.config, laid.state, laid.workspace} {
 		if err := os.MkdirAll(directory, 0o700); err != nil {
@@ -264,8 +301,9 @@ func writeSession(sessionsDirectory string, workspace string, scene Scene, event
 		return err
 	}
 
-	writer, err := store.CreateNamed(sessionsDirectory, SessionName, store.Meta{
+	writer, err := store.CreateNamed(sessionsDirectory, scene.Session, store.Meta{
 		Model:          scene.Model,
+		Effort:         scene.Effort,
 		Provider:       provider,
 		WorkspaceDir:   workspace,
 		Yolo:           scene.Yolo,
@@ -277,7 +315,7 @@ func writeSession(sessionsDirectory string, workspace string, scene Scene, event
 	defer func() { _ = writer.Close() }()
 
 	if len(events) == 0 {
-		events = []agent.Event{{Kind: agent.StartupEvent, State: json.RawMessage(`{"session":"` + SessionName + `"}`)}}
+		events = []agent.Event{{Kind: agent.StartupEvent, State: json.RawMessage(`{"session":"` + scene.Session + `"}`)}}
 	}
 	for _, event := range events {
 		if err := writer.Event(event); err != nil {
@@ -325,6 +363,30 @@ func serveSimulator(ctx context.Context, model string, replies []string) (string
 	return endpoint.Addresses(address)[sim.Completions], func() { _ = server.Close() }, nil
 }
 
+func nameSession(events []agent.Event, name string) error {
+	for at, event := range events {
+		if event.Kind != agent.StartupEvent || len(event.State) == 0 {
+			continue
+		}
+		var state map[string]json.RawMessage
+		if err := json.Unmarshal(event.State, &state); err != nil {
+			return err
+		}
+		nameJSON, err := json.Marshal(name)
+		if err != nil {
+			return err
+		}
+		state["session"] = nameJSON
+		stateJSON, err := json.Marshal(state)
+		if err != nil {
+			return err
+		}
+		events[at].State = stateJSON
+	}
+
+	return nil
+}
+
 func readEvents(path string) ([]agent.Event, error) {
 	contents, err := os.ReadFile(path) //nolint:gosec // the scene names its journal
 	if err != nil {
@@ -350,7 +412,7 @@ func readEvents(path string) ([]agent.Event, error) {
 	return events, nil
 }
 
-func openTerminal(columns int, rows int) (*os.File, *os.File, error) {
+func openTerminal(columns int, rows int, cellWidth int, cellHeight int) (*os.File, *os.File, error) {
 	controller, err := os.OpenFile("/dev/ptmx", os.O_RDWR|unix.O_NOCTTY, 0)
 	if err != nil {
 		return nil, nil, fmt.Errorf("no pseudo-terminal to run oh in: %w", err)
@@ -370,10 +432,10 @@ func openTerminal(columns int, rows int) (*os.File, *os.File, error) {
 		return nil, nil, err
 	}
 	size := &unix.Winsize{
-		Row:    uint16(rows),                     //nolint:gosec // a scene names a size a terminal can have
-		Col:    uint16(columns),                  //nolint:gosec // a scene names a size a terminal can have
-		Xpixel: uint16(columns * cellPixelWidth), //nolint:gosec // a scene names a size a terminal can have
-		Ypixel: uint16(rows * cellPixelHeight),   //nolint:gosec // a scene names a size a terminal can have
+		Row:    uint16(rows),                //nolint:gosec // a scene names a size a terminal can have
+		Col:    uint16(columns),             //nolint:gosec // a scene names a size a terminal can have
+		Xpixel: uint16(columns * cellWidth), //nolint:gosec // a scene names a size a terminal can have
+		Ypixel: uint16(rows * cellHeight),   //nolint:gosec // a scene names a size a terminal can have
 	}
 	if err := unix.IoctlSetWinsize(int(terminal.Fd()), unix.TIOCSWINSZ, size); err != nil {
 		_ = controller.Close()

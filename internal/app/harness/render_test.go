@@ -141,6 +141,9 @@ func TestASceneDrawsAsKittyDoes(t *testing.T) {
 	scene := filepath.Join(t.TempDir(), "gauges.toml")
 	if err := os.WriteFile(scene, []byte(`
 model = "claude-opus-5"
+effort = "high"
+session = "fluffy-otter"
+workspace = "forecast"
 
 [[usage]]
 window = "5h"
@@ -158,6 +161,14 @@ resets_in = "3h"
 	}
 	if !strings.Contains(drawing, "\x1b_Ga=T,f=100,q=2,c=8,r=1;") {
 		t.Errorf("the scene drew no gauge picture:\n%q", drawing)
+	}
+	for _, want := range []string{"fluffy-otter", "forecast"} {
+		if !strings.Contains(drawing, want) {
+			t.Errorf("the scene drew no %q:\n%q", want, drawing)
+		}
+	}
+	if !strings.Contains(drawing, "▪") {
+		t.Errorf("the scene drew no effort:\n%q", drawing)
 	}
 	if strings.Contains(drawing, graphics.Placeholder) {
 		t.Errorf("the scene left a picture placeholder:\n%q", drawing)

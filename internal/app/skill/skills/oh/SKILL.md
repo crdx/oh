@@ -561,11 +561,12 @@ Where catchup precedes another task, carry the context straight into it.
 
 A rendered journal marks each run of rows with the event that drew it, as `ESC ] 7700 ; region=<name> BEL`, closed by `ESC ] 7700 ; BEL`. Names are `banner`, `user`, `answer`, `reasoning`, `tool:<name>`, `failure`, `interruption`, `retry`, or the event's kind. Terminals ignore the marks. Pictures are left out.
 
-A scene resumes a session named `tame-impala` in a directory of its own, against the simulator, so the drawing is the same every time. The scene's oh runs no commands, so it needs no sandbox, and it draws a confined session even on a machine that cannot sandbox:
+A scene resumes a session (`tame-impala` unless it names one) in a directory of its own, against the simulator, so the drawing is the same every time. The scene's oh runs no commands, so it needs no sandbox, and it draws a confined session even on a machine that cannot sandbox:
 
 ```toml
 journal = "conversation.jsonl"            # optional, relative to the scene
 model = "claude-opus-5"                   # the model the bar names
+effort = "high"                           # the effort the bar lights, one of none to max
 history = ["git status", "run the checks"]
 keys = ["<ctrl+r>", "run"]                # <name> is a key; anything else is typed
 replies = ["Done."]                       # answers to messages the keys send
@@ -575,6 +576,9 @@ appearance = "dark"
 '''
 settle = "400ms"                          # how long the screen must stay still
 yolo = false                              # draw a --yolo session
+session = "fluffy-otter"                  # the session's name, tame-impala by default
+workspace = "forecast"                    # the workspace directory's name, workspace by default
+cell = [16, 38]                           # a cell's width and height in pixels, for pictures
 
 [[usage]]                                 # a subscription usage window for the bar, one table each
 window = "5h"
