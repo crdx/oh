@@ -115,9 +115,9 @@ The decorations are `bold`, `faint`, `italic`, `underline`, `blink`, `reverse`, 
 | `success`       | reads, a cheap turn, a clean git tree                 |
 | `info`          | shell, network, git, subagents, diff hunks            |
 | `warning`       | writes, changes, a stopped turn, a dirty git tree     |
-| `change`        | names of calls to tools that may change something     |
 | `danger`        | failures, hazards, a costly turn, a troubled git tree |
 | `heading`       | headings                                              |
+| `change`        | names of calls to tools that may change something     |
 | `link`          | links                                                 |
 | `skill`         | skill names in a tool call                            |
 | `inline_code`   | inline code                                           |
@@ -141,9 +141,9 @@ The decorations are `bold`, `faint`, `italic`, `underline`, `blink`, `reverse`, 
 | `success`       | `#4c9a2c` | `#b4f09c`   | `#1f4a0f`    | `#3a7d1f` |
 | `info`          | `#81a2be` | `#bcdcff`   | `#1c3d63`    | `#3d6d9a` |
 | `warning`       | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
-| `change`        | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
 | `danger`        | `#cc6666` | `#ffb8b8`   | `#761616`    | `#b83c3c` |
 | `heading`       | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
+| `change`        | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
 | `link`          | `#81a2be` | `#bcdcff`   | `#1c3d63`    | `#3d6d9a` |
 | `skill`         | `#e0a0c0` | `#ffcce0`   | `#6a1f48`    | `#a83d72` |
 | `inline_code`   | `#c08050` | `#ffc49a`   | `#6a3210`    | `#a65d2e` |
@@ -178,7 +178,7 @@ user_bg = "#f0ece4"
 
 An action inherits `paint` and `focus` from its tool's `default`, and is named after its own key unless it sets a `name`, so `start = {}` says "the tool's paint, called start". A tool with no actions takes only a `default`. Every action key is read as an action, so `default` is reserved and no tool has an action called `default`, `name`, `paint`, or `focus`.
 
-A paint is either a direct theme paint or one of `text`, `dim`, `accent`, `success`, `info`, `warning`, `change`, `danger`, and `skill`. A direct paint takes the same colour and decorations as an ordinary theme value.
+A paint is either a direct theme paint or one of `text`, `dim`, `accent`, `success`, `info`, `warning`, `danger`, `change`, and `skill`. A direct paint takes the same colour and decorations as an ordinary theme value.
 
 ```toml
 [ui.theme.tool.skill]

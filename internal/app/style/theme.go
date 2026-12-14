@@ -28,9 +28,9 @@ type Palette struct {
 	Success        Paint `toml:"success"`
 	Info           Paint `toml:"info"`
 	Warning        Paint `toml:"warning"`
-	Change         Paint `toml:"change"`
 	Danger         Paint `toml:"danger"`
 	Heading        Paint `toml:"heading"`
+	Change         Paint `toml:"change"`
 	Link           Paint `toml:"link"`
 	Skill          Paint `toml:"skill"`
 	InlineCode     Paint `toml:"inline_code"`
@@ -88,8 +88,8 @@ var toolPaintRoles = map[string]bool{
 	"success": true,
 	"info":    true,
 	"warning": true,
-	"change":  true,
 	"danger":  true,
+	"change":  true,
 	"skill":   true,
 }
 
@@ -122,9 +122,9 @@ var defaultTheme = Theme{
 		Success:        "#4c9a2c",
 		Info:           "#81a2be",
 		Warning:        "#cfad00",
-		Change:         "#cfad00",
 		Danger:         "#cc6666",
 		Heading:        "#cfad00",
+		Change:         "#cfad00",
 		Link:           "#81a2be",
 		Skill:          "#e0a0c0",
 		InlineCode:     "#c08050",
@@ -147,9 +147,9 @@ var defaultTheme = Theme{
 		Success:        "#b4f09c",
 		Info:           "#bcdcff",
 		Warning:        "#ffe27a",
-		Change:         "#ffe27a",
 		Danger:         "#ffb8b8",
 		Heading:        "#ffe27a",
+		Change:         "#ffe27a",
 		Link:           "#bcdcff",
 		Skill:          "#ffcce0",
 		InlineCode:     "#ffc49a",
@@ -172,9 +172,9 @@ var defaultTheme = Theme{
 		Success:        "#1f4a0f",
 		Info:           "#1c3d63",
 		Warning:        "#563f00",
-		Change:         "#563f00",
 		Danger:         "#761616",
 		Heading:        "#563f00",
+		Change:         "#563f00",
 		Link:           "#1c3d63",
 		Skill:          "#6a1f48",
 		InlineCode:     "#6a3210",
@@ -197,9 +197,9 @@ var defaultTheme = Theme{
 		Success:        "#3a7d1f",
 		Info:           "#3d6d9a",
 		Warning:        "#8f6a00",
-		Change:         "#8f6a00",
 		Danger:         "#b83c3c",
 		Heading:        "#8f6a00",
+		Change:         "#8f6a00",
 		Link:           "#3d6d9a",
 		Skill:          "#a83d72",
 		InlineCode:     "#a65d2e",
@@ -287,9 +287,9 @@ type compiledTheme struct {
 	success        string
 	info           string
 	warning        string
-	change         string
 	danger         string
 	heading        string
+	change         string
 	link           string
 	skill          string
 	inlineCode     string
@@ -390,9 +390,9 @@ func compileTheme(theme Theme, background Background) *compiledTheme {
 		success:        foregroundSequence(palette.Success),
 		info:           foregroundSequence(palette.Info),
 		warning:        foregroundSequence(palette.Warning),
-		change:         foregroundSequence(palette.Change),
 		danger:         foregroundSequence(palette.Danger),
 		heading:        foregroundSequence(palette.Heading),
+		change:         foregroundSequence(palette.Change),
 		link:           foregroundSequence(palette.Link),
 		skill:          foregroundSequence(palette.Skill),
 		inlineCode:     foregroundSequence(palette.InlineCode),
@@ -442,10 +442,10 @@ func resolveToolPaint(theme *compiledTheme, paint ToolPaint) string {
 		return theme.info
 	case "warning":
 		return theme.warning
-	case "change":
-		return theme.change
 	case "danger":
 		return theme.danger
+	case "change":
+		return theme.change
 	case "skill":
 		return theme.skill
 	default:
