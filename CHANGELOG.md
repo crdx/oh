@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Behind-the-scenes maintenance.
+
 ## [0.40.1] — 2026-12-12
 
 - Restore keyboard mode when leaving pickers
