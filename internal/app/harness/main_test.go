@@ -6229,6 +6229,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"path-grant-lifecycle":     {".ansi", ".screen"},
 		"port-forwards":            {".ansi", ".screen"},
 		"port-forward-lifecycle":   {".ansi", ".screen"},
+		"live-passage":             {".ansi", ".screen"},
 		"path-message":             {".ansi", ".screen"},
 		"user-path-links":          {".ansi", ".screen"},
 		"user-markdown-fallback":   {".ansi", ".screen"},
@@ -22362,6 +22363,18 @@ func TestATurnStartedAfterALongPassageOfTimeTellsTheModelToCheckAgain(t *testing
 	completeTurn(self)
 	if told := passagesTold(backend); len(told) != 1 {
 		t.Errorf("a turn straight after was told %q, want nothing more", told[1:])
+	}
+}
+
+func TestThePreviousTurnEndIsKeptOnTheWallClockSoSuspendedTimeCounts(t *testing.T) {
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	self.resyncThreshold = time.Hour
+
+	completeTurn(self)
+
+	if strings.Contains(self.quietSince.String(), " m=") {
+		t.Errorf("the previous turn end %v carries a monotonic reading, which stops while suspended", self.quietSince)
 	}
 }
 

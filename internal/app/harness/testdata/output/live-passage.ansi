@@ -1,0 +1,30 @@
+=== a gap past the threshold ===
+\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m are you there                                                                                      \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
+\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r
+\e[48;2;48;58;67m 🤖 About 3 hours passed since the previous turn ended. Anything read, run, or assumed before then  \e[0m\r
+\e[48;2;48;58;67m    may have changed, so check it again before relying on it.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\r
+\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m are you there                                                                                      \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
+
+=== a gap within the threshold ===
+\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m are you there                                                                                      \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
+\e]9;4;3\e\\\r
+\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m are you there                                                                                      \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r

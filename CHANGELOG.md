@@ -20,6 +20,7 @@
 - Rename some theming config keys and split up the others
 - Improve fork performance by only transferring running tasks
 - Speed up the status bar in sessions with many tasks
+- Make sure we count the passage of time during suspension
 
 ## [0.40.2] — 2026-12-14
 

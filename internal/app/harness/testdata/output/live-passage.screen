@@ -1,0 +1,29 @@
+=== a gap past the threshold ===
+
+ are you there
+
+
+Model returned no reply.
+
+
+ 🤖 About 3 hours passed since the previous turn ended. Anything read, run, or assumed before then
+    may have changed, so check it again before relying on it.
+
+
+
+ are you there
+
+
+Model returned no reply.
+=== a gap within the threshold ===
+
+ are you there
+
+
+Model returned no reply.
+
+
+ are you there
+
+
+Model returned no reply.

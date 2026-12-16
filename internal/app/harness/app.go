@@ -2360,7 +2360,7 @@ func (self *App) notePassage() {
 		return
 	}
 
-	elapsedTime := self.getNow().Sub(self.quietSince)
+	elapsedTime := util.WallClock(self.getNow()).Sub(self.quietSince)
 	if elapsedTime < self.resyncThreshold {
 		return
 	}
@@ -2798,7 +2798,7 @@ func (self *App) finish() {
 
 	self.drainForwardChanges()
 	self.currentTurn.MarkFinished(time.Now())
-	self.quietSince = self.getNow()
+	self.quietSince = util.WallClock(self.getNow())
 	self.screen.ReportProgress(self.children.isBusy())
 
 	var turnError error
