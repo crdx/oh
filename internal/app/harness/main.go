@@ -938,6 +938,16 @@ func run(
 	}
 	defer configObserver.Close()
 
+	var profiler *diagnostics.Profiler
+	if settings.Debug.ShouldProfileCPU {
+		profiler, err = diagnostics.Profile()
+		if err != nil {
+			_, _ = fmt.Fprintln(notices, style.Change("the processor profile could not start: "+err.Error()))
+		} else {
+			defer profiler.Close()
+		}
+	}
+
 	applyObservedTheme(initial.observable.Config, settings)
 	editorConfiguration := editor.NewConfiguration(settings.Editor.Command)
 	toolOutputLimit := truncate.NewLimit(settings.Defaults.ToolOutput.Bytes)
@@ -1204,13 +1214,8 @@ func run(
 		Effort:       selection.Effort,
 	}
 	defer func() { _ = log.Close() }()
-	if settings.Debug.ShouldProfileCPU {
-		profiler, err := diagnostics.Profile(sessionInfo.Directory)
-		if err != nil {
-			_, _ = fmt.Fprintln(notices, style.Change("the processor profile could not start: "+err.Error()))
-		} else {
-			defer profiler.Close()
-		}
+	if profiler != nil {
+		profiler.Place(sessionInfo.Directory)
 	}
 	if settings.Debug.ShouldProfileHeap {
 		defer diagnostics.ProfileHeap(sessionInfo.Directory).Close()

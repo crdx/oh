@@ -3,12 +3,14 @@ package diagnostics
 import (
 	"bytes"
 	"runtime/pprof"
+	"sync"
 	"time"
 )
 
 const profileSegment = 15 * time.Minute
 
 type Profiler struct {
+	mutex            sync.Mutex
 	sessionDirectory string
 	buffer           bytes.Buffer
 	startedAt        time.Time
@@ -16,11 +18,10 @@ type Profiler struct {
 	done             chan struct{}
 }
 
-func Profile(sessionDirectory string) (*Profiler, error) {
+func Profile() (*Profiler, error) {
 	self := &Profiler{
-		sessionDirectory: sessionDirectory,
-		stop:             make(chan struct{}),
-		done:             make(chan struct{}),
+		stop: make(chan struct{}),
+		done: make(chan struct{}),
 	}
 
 	if err := self.begin(); err != nil {
@@ -30,6 +31,12 @@ func Profile(sessionDirectory string) (*Profiler, error) {
 	go self.run()
 
 	return self, nil
+}
+
+func (self *Profiler) Place(sessionDirectory string) {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	self.sessionDirectory = sessionDirectory
 }
 
 func (self *Profiler) Close() {
@@ -65,6 +72,10 @@ func (self *Profiler) run() {
 }
 
 func (self *Profiler) rotate() bool {
+	if self.placedDirectory() == "" {
+		return true
+	}
+
 	self.finishSegment()
 
 	return self.begin() == nil
@@ -73,5 +84,16 @@ func (self *Profiler) rotate() bool {
 func (self *Profiler) finishSegment() {
 	pprof.StopCPUProfile()
 
-	writeEntry(self.sessionDirectory, CPUDirectoryName, self.startedAt, ".pprof", self.buffer.Bytes())
+	sessionDirectory := self.placedDirectory()
+	if sessionDirectory == "" {
+		return
+	}
+
+	writeEntry(sessionDirectory, CPUDirectoryName, self.startedAt, ".pprof", self.buffer.Bytes())
+}
+
+func (self *Profiler) placedDirectory() string {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	return self.sessionDirectory
 }
