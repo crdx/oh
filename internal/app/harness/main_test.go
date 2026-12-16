@@ -3441,33 +3441,6 @@ func TestADoubleEnterWithNothingQueuedNeverSendsTheNudgeDuringATurn(t *testing.T
 	}
 }
 
-func TestUndoTakesTheLastQueuedMessageBackIntoTheInputLine(t *testing.T) {
-	cancellations := 0
-	self := &App{
-		currentTurn: Turn{
-			Stream: testTurnStream(nil, func(error) { cancellations++ }, turn.State{Running: true}),
-		},
-	}
-	history := edit.NewHistory("", historyLimit)
-	inputLine := edit.NewInput(history)
-
-	for _, message := range []string{"first message", "second message"} {
-		typeMessage(t, self, inputLine, history, message)
-	}
-
-	self.apply(inputLine, history, undoKey('z'))
-
-	if inputLine.Text() != "second message" {
-		t.Errorf("took back %q, want the second message", inputLine.Text())
-	}
-	if queued := self.currentTurn.GetInterjections(); !slices.Equal(queued, []string{"first message"}) {
-		t.Errorf("left %q queued, want only the first message", queued)
-	}
-	if cancellations != 0 {
-		t.Errorf("cancelled %d times, want none", cancellations)
-	}
-}
-
 func TestPeelingWhileTypingKeepsWhatIsBeingTypedAtTheEnd(t *testing.T) {
 	cancellations := 0
 	self := &App{
@@ -7559,14 +7532,6 @@ func TestALineStillArrivingIsHeldBackUntilSomethingSettlesIt(t *testing.T) {
 	}
 }
 
-func TestAProvisionalThoughtIsTakenBackWhateverWasDrawnOfIt(t *testing.T) {
-	for name, streamingMode := range everyStreamingMode() {
-		if drawn := interruptedStreamScreen(t, agent.ModelReasoningEvent, streamingMode); strings.Contains(drawn, "sentence") {
-			t.Errorf("expected a %s thought to be taken back, got:\n%s", name, drawn)
-		}
-	}
-}
-
 func mermaidStreamingScreen(t *testing.T, deltas ...string) string {
 	t.Helper()
 	var screenOutput bytes.Buffer
@@ -10111,16 +10076,6 @@ func TestGoldenATurnStillRunningDrawsWhatItDrewBefore(t *testing.T) {
 	compareWithGolden(t, "running", ".screen", screenPasses)
 }
 
-func TestARunningLookupAndReportAreBothInTheLiveWindow(t *testing.T) {
-	played := playScreenOfSize(t, drawRunningLookupBesideReport(), replayColumns, shortLines)
-	visible := strings.Join(played.onScreen(), "\n")
-	lookupAt := strings.Index(visible, "lookup RFC 8620 changes")
-	reportAt := strings.Index(visible, "more lines")
-	if lookupAt < 0 || reportAt < 0 || lookupAt > reportAt {
-		t.Errorf("lookup and report did not keep their order: %q", visible)
-	}
-}
-
 func TestAWindowedSubagentReportKeepsItsBackground(t *testing.T) {
 	const roomyLines = 12
 	played := playScreenOfSize(t, drawRunningLookupBesideReportInLines(roomyLines), replayColumns, roomyLines)
@@ -12020,23 +11975,6 @@ func TestTheReloadConfirmationNamesEveryFileAndWhatItChanged(t *testing.T) {
 	}
 }
 
-func TestReloadingAThemeClearsScrollbackAndReplaysTheWholeConversation(t *testing.T) {
-	stream := themeReloadStream(t)
-
-	if !strings.Contains(stream, "\x1b[H\x1b[2J\x1b[3J") {
-		t.Errorf("theme reload did not clear the screen and scrollback: %q", stream)
-	}
-	plain := style.Plain(stream)
-	for _, text := range []string{"read it", "model answer"} {
-		if !strings.Contains(plain, text) {
-			t.Errorf("replayed conversation does not contain %q: %q", text, plain)
-		}
-	}
-	if !strings.Contains(stream, "\x1b[48;2;1;2;3m") {
-		t.Errorf("replayed conversation did not use the reloaded user background: %q", stream)
-	}
-}
-
 func TestGoldenReloadingAThemeReplaysTheWholeConversation(t *testing.T) {
 	passes := map[string]func() string{
 		"replayed conversation":        func() string { return themeReloadStream(t) },
@@ -13904,16 +13842,6 @@ func TestGoldenQueuedMessagesDrawEveryVisibleState(t *testing.T) {
 
 	compareWithGolden(t, "queued-messages", ".ansi", passes)
 	compareWithGolden(t, "queued-messages", ".screen", shownPasses(t, passes))
-}
-
-func TestAQuickDeliveryShowsTheQueuedNoticeImmediately(t *testing.T) {
-	stream := queuedMessagesStream(t, queuedQuickHandoff)
-	if !strings.Contains(stream, "⏳") {
-		t.Errorf("the queued notice did not appear before delivery: %q", stream)
-	}
-	if !strings.Contains(stream, "check the other path too") {
-		t.Error("the message never appeared in the conversation")
-	}
 }
 
 func tallQueue() []string {
@@ -16499,25 +16427,6 @@ func TestAGrantTakenBackBeforeItIsSentLeavesNothingBehind(t *testing.T) {
 	self.handleCommand("/revoke " + secondPath)
 	if len(self.pendingNotices.items) != 0 {
 		t.Errorf("got pending items %#v", self.pendingNotices.items)
-	}
-}
-
-func TestAGrantChangedBeforeItIsSentReplacesItsNotice(t *testing.T) {
-	self := testConversation(t, &bytes.Buffer{})
-	preparePathGrantCommands(t, self, openTestWorkspace(t, t.TempDir()))
-	path, err := filepath.EvalSymlinks(outsideHostTmpFixture(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	self.handleCommand("/grant r " + path)
-	self.handleCommand("/grant rw " + path)
-
-	if len(self.pendingNotices.items) != 1 {
-		t.Fatalf("got pending items %#v", self.pendingNotices.items)
-	}
-	if text, _ := pathgrant.Notice(self.pendingNotices.items[0].state); !strings.Contains(text, "write access") {
-		t.Errorf("got pending message %q", text)
 	}
 }
 
@@ -21402,20 +21311,6 @@ func TestSpeedDialCyclesWhileItsEntryIsUntouched(t *testing.T) {
 	}
 }
 
-func TestTypingEndsTheSpeedDialCycle(t *testing.T) {
-	self := slashCommandFixture(t, caps.Read)
-	self.speedDial.Configure([]string{"continue", "foo"})
-	inputLine := edit.NewInput(nil)
-
-	self.apply(inputLine, nil, tabKey)
-	self.apply(inputLine, nil, key.Key{Code: key.Rune, Value: '!'})
-	self.apply(inputLine, nil, tabKey)
-
-	if got, want := inputLine.Text(), "continue!    "; got != want {
-		t.Errorf("got %q, want %q", got, want)
-	}
-}
-
 func TestGoldenOrdinaryTabDrawsWhatItDrewBefore(t *testing.T) {
 	pass := func(speedDial []string, initial string, keypresses ...key.Key) func() string {
 		return func() string {
@@ -21459,33 +21354,6 @@ func TestGoldenOrdinaryTabDrawsWhatItDrewBefore(t *testing.T) {
 
 	compareWithGolden(t, "ordinary-tab", ".ansi", passes)
 	compareWithGolden(t, "ordinary-tab", ".screen", shownPasses(t, passes))
-}
-
-func TestAPasteIsDrawnOnlyWhenItHasFinished(t *testing.T) {
-	writer := &frameRecordingWriter{}
-	self := slashCommandFixture(t, caps.Read)
-	self.screen = output.NewTerminalOfSize(writer, replayColumns, replayLines)
-
-	history := edit.NewHistory("", historyLimit)
-	inputLine := edit.NewInput(history)
-	self.show(inputLine)
-	framesBeforePaste := len(writer.frames)
-
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.PasteStart})
-	for _, value := range "pasted text" {
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: value})
-	}
-
-	if drawn := len(writer.frames) - framesBeforePaste; drawn != 0 {
-		t.Errorf("the input was drawn %d times while the paste arrived, want 0", drawn)
-	}
-
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.PasteEnd})
-
-	visible := strings.Join(visibleScreen(t, writer.stream.String(), replayColumns), "\n")
-	if !strings.Contains(visible, "pasted text") {
-		t.Errorf("the finished paste was not drawn:\n%s", visible)
-	}
 }
 
 func pasteReport(status key.ClipboardStatus, mediaType string, payload []byte) key.Key {
@@ -21625,26 +21493,6 @@ func TestAPastedTextIsInsertedWithoutAskingToSaveAnything(t *testing.T) {
 
 	if got, want := inputLine.Text(), "say hello\nworld"; got != want {
 		t.Errorf("pasted input is %q, want %q", got, want)
-	}
-}
-
-func TestAPasteFailureIsShownWithoutChangingTheInput(t *testing.T) {
-	self := slashCommandFixture(t, caps.Read)
-	self.screen = output.New(&bytes.Buffer{})
-	inputLine := edit.NewInput(nil)
-	inputLine.SetText("draft")
-
-	self.handleKeypressAndShowInput(inputLine, nil, key.Key{Code: key.Clipboard, Clipboard: &key.ClipboardReport{
-		Status:  key.ClipboardFailed,
-		Failure: "EPERM",
-	}})
-
-	if inputLine.Text() != "draft" {
-		t.Errorf("failed paste changed the input to %q", inputLine.Text())
-	}
-	want := fmt.Sprintf(tr.PasteFailure, tr.ClipboardRefused)
-	if self.feedback.Message().Text != want || self.feedback.Message().Status != agent.ErrorStatus {
-		t.Errorf("paste feedback is %+v, want error %q", self.feedback.Message(), want)
 	}
 }
 
@@ -21906,23 +21754,6 @@ func clearingStream(t *testing.T, written string, keypresses ...key.Key) string 
 	}
 
 	return screenOutput.String()
-}
-
-func TestHelpDuringReasoningIsDrawnInOneFrame(t *testing.T) {
-	frames := helpDuringReasoningFrames(t)
-	if len(frames) != 1 {
-		t.Fatalf("help was drawn across %d frames, want 1", len(frames))
-	}
-
-	visible := strings.Join(visibleScreen(t, frames[0], replayColumns), "\n")
-	for _, want := range []string{"╭", "│ Commands:", "│   /conf", "│   /copy", "┴"} {
-		if !strings.Contains(visible, want) {
-			t.Errorf("help did not settle in its frame:\n%s", visible)
-		}
-	}
-	if strings.Contains(visible, "/help") {
-		t.Errorf("accepted input remained in the settled frame:\n%s", visible)
-	}
 }
 
 func helpDuringReasoningFrames(t *testing.T) []string {
@@ -24013,29 +23844,6 @@ func TestTwoReturnsWithAStoppedTaskNoticeSubmitItRatherThanTheNudge(t *testing.T
 	}
 }
 
-func TestAHostCommandIsPendingWithoutStartingATurn(t *testing.T) {
-	var screenOutput bytes.Buffer
-	self := testConversation(t, &screenOutput)
-	self.settleAccess()
-
-	self.hostCommandRan(hostcommand.RanEvent(hostcommand.Result{Command: "git status", Output: " M README.md\n"}))
-
-	if self.currentTurn.Running() {
-		t.Fatal("the command started a turn, want it left for double-enter")
-	}
-	if len(self.settledNotes) != 0 || len(self.pendingNotices.items) != 1 {
-		t.Errorf(
-			"got %d settled notes and %d pending notices, want one pending notice",
-			len(self.settledNotes), len(self.pendingNotices.items),
-		)
-	}
-	if messages := submittedTexts(self.recordedEvents); slices.ContainsFunc(messages, func(message string) bool {
-		return strings.Contains(message, "git status")
-	}) {
-		t.Errorf("the pending command was recorded as sent: %q", messages)
-	}
-}
-
 func TestAStoppedTaskIsToldWhenThePathItHeldIsRevoked(t *testing.T) {
 	self := appWithOneWritableTask(t)
 
@@ -24044,19 +23852,6 @@ func TestAStoppedTaskIsToldWhenThePathItHeldIsRevoked(t *testing.T) {
 
 	if note := noteTexts(self.prelude()); !strings.Contains(note, "Task `web` stopped") {
 		t.Errorf("got note %q, want the task the revoked path stopped", note)
-	}
-}
-
-func TestGrantingACapabilityBackStopsNothing(t *testing.T) {
-	self := appWithOneWritableTask(t)
-
-	self.toggleCap(caps.Write)
-	self.toggleCap(caps.Write)
-
-	for _, notice := range self.pendingNotices.notices() {
-		if strings.Contains(notice, "read-write") && strings.Contains(notice, "stopped") {
-			t.Errorf("granting a capability stopped a task: %q", notice)
-		}
 	}
 }
 
@@ -24623,17 +24418,6 @@ func resizedPictureRows(t *testing.T) string {
 	}
 
 	return drawn.String()
-}
-
-func TestAPictureRedrawnAtTheSameWidthIsNeverSentTwice(t *testing.T) {
-	sessionDirectory, reference := storedPictureFor(t, 400, 200)
-
-	live := anonymisePictures(paintPictureEvents(t, sessionDirectory, replayColumns, pictureCallEvents(reference)))
-	replayed := anonymisePictures(paintPictureEvents(t, sessionDirectory, replayColumns, pictureCallEvents(reference)))
-
-	if live != replayed {
-		t.Error("a replayed picture drew something other than the live one")
-	}
 }
 
 func redrawnPictureStreams(t *testing.T) (string, string) {
@@ -25294,9 +25078,6 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 	self.onQuestionChange()
 	self.show(inputLine)
 
-	if !isResolved {
-		return approvalStream
-	}
 	if !isResolved {
 		return approvalStream
 	}

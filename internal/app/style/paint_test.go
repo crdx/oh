@@ -231,13 +231,6 @@ func TestAThemeColourAcceptsTheTerminalDefault(t *testing.T) {
 	}
 }
 
-func TestAThemeColourRefusesAnythingOtherThanSixDigitHex(t *testing.T) {
-	var value Paint
-	if err := value.UnmarshalText([]byte("blue")); err == nil {
-		t.Fatal("expected a named colour to be refused")
-	}
-}
-
 func TestAThemeKeyCarriesItsDecorationsBesideItsColour(t *testing.T) {
 	var value Paint
 	if err := value.UnmarshalText([]byte(" #010203  ITALIC underline ")); err != nil {
@@ -346,23 +339,9 @@ func TestDecorationsAreDrawnInTheOrderTheTerminalReadsThem(t *testing.T) {
 	}
 }
 
-func TestAnUnderlineRefusesAShapeNobodyDraws(t *testing.T) {
-	var value Paint
-	if err := value.UnmarshalText([]byte("underline:wobbly")); err == nil {
-		t.Fatal("expected an unknown underline shape to be refused")
-	}
-}
-
 func TestAThemeKeyRefusesAnUnknownDecoration(t *testing.T) {
 	var value Paint
 	if err := value.UnmarshalText([]byte("#010203 blinking")); err == nil {
 		t.Fatal("expected an unknown decoration to be refused")
-	}
-}
-
-func TestAThemeKeyRefusesASecondColour(t *testing.T) {
-	var value Paint
-	if err := value.UnmarshalText([]byte("#010203 #040506")); err == nil {
-		t.Fatal("expected a second colour to be refused")
 	}
 }

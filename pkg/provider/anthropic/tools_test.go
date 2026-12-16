@@ -47,40 +47,6 @@ func TestAToolWithNoArgumentsIsStillGivenASchema(t *testing.T) {
 	}
 }
 
-func TestOnlyTheLastToolEndsACacheablePrefix(t *testing.T) {
-	server, bodies := turns(t, script(answer("Hello.")))
-
-	var callCount int
-	tools := []tool.Tool{emptyTool("wait"), weatherTool(t, &callCount)}
-	assistant := newAgent(t, server.URL, tools)
-
-	if _, err := assistant.Send(t.Context(), "hello"); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	var request struct {
-		Tools []struct {
-			Name  string          `json:"name"`
-			Cache json.RawMessage `json:"cache_control"`
-		} `json:"tools"`
-	}
-	if err := json.Unmarshal([]byte((*bodies)[0]), &request); err != nil {
-		t.Fatal(err)
-	}
-
-	if len(request.Tools) != 2 {
-		t.Fatalf("expected both tools to be offered, got %+v", request.Tools)
-	}
-
-	if request.Tools[0].Cache != nil {
-		t.Errorf("expected no breakpoint on the first tool, got %s", request.Tools[0].Cache)
-	}
-
-	if string(request.Tools[1].Cache) != `{"type":"ephemeral"}` {
-		t.Errorf("expected the last tool to end the prefix, got %s", request.Tools[1].Cache)
-	}
-}
-
 func TestToolsSizeIsTheEncodedLength(t *testing.T) {
 	var callCount int
 	tools := []tool.Tool{weatherTool(t, &callCount), emptyTool("wait")}

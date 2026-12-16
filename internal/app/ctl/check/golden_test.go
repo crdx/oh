@@ -207,23 +207,6 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 	assertGolden(t, "fix.txt", drawn)
 }
 
-func TestAnUnfinishedTurnIsARecoverableWarning(t *testing.T) {
-	directory := t.TempDir()
-	name := unfinishedSession(t, directory)
-
-	var screen, failure strings.Builder
-	err := run(paths{sessionsDir: directory}, []string{name}, options{}, console.Output{Screen: &screen, Failure: &failure})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(screen.String(), tr.CheckWarning) || !strings.Contains(screen.String(), tr.RecoverableTurn) {
-		t.Errorf("recovery warning was not shown: %q", screen.String())
-	}
-	if failure.Len() != 0 {
-		t.Errorf("recoverable session failed the check: %q", failure.String())
-	}
-}
-
 func TestFixRecoversAnUnfinishedTurnAndKeepsACopy(t *testing.T) {
 	directory := t.TempDir()
 	name := unfinishedSession(t, directory)

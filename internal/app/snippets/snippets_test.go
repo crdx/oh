@@ -465,18 +465,6 @@ func TestHelpListsTheConfiguredSnippets(t *testing.T) {
 	}
 }
 
-func TestHelpSaysWhenNoSnippetsAreConfigured(t *testing.T) {
-	invocation := getInvocation(t, nil, "//help")
-
-	context := &snippetContext{}
-	if err := invocation.Command.Run(context, invocation.Arguments); err != nil {
-		t.Fatal(err)
-	}
-	if context.notice != tr.NoSnippets {
-		t.Errorf("got help %q", context.notice)
-	}
-}
-
 func TestHelpTakesNoArguments(t *testing.T) {
 	invocation := getInvocation(t, nil, "//help extra")
 

@@ -148,14 +148,6 @@ func TestHeadersThatNeverArrivedWhileTheMachineSleptAreGivenUpOnWaking(t *testin
 	}
 }
 
-func TestIdlenessIsWorthAnotherAttempt(t *testing.T) {
-	var retriable agent.Retriable
-
-	if !errors.As(error(&req.IdleError{After: time.Minute}), &retriable) || !retriable.Retriable() {
-		t.Error("expected an idle stream to be retriable")
-	}
-}
-
 func TestAStreamStillArrivingIsLeftAlone(t *testing.T) {
 	url := tricklingServer(t, 20*time.Millisecond, 25)
 

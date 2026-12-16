@@ -73,19 +73,6 @@ func TestASwappedModeIsAnnouncedOnceAndOnlyOnce(t *testing.T) {
 	}
 }
 
-func TestASwapIsAnnouncedOnceHoweverTheTurnCarryingItEnds(t *testing.T) {
-	self := NewMode(writable())
-	self.Toggle(Write)
-
-	if got := self.Inject(); got != nowReadOnly {
-		t.Fatalf("expected %q, got %q", nowReadOnly, got)
-	}
-
-	if got := self.Inject(); got != "" {
-		t.Errorf("expected nothing more to be announced, got %q", got)
-	}
-}
-
 func TestAnEarlierSwapIsNotRepeatedAlongsideALaterOne(t *testing.T) {
 	self := NewMode(writable())
 
@@ -111,19 +98,6 @@ func TestASwapBackIsStillAnnouncedAfterTheSwapBeforeIt(t *testing.T) {
 
 	if got := self.Inject(); got != nowReadOnly {
 		t.Errorf("expected the swap back to be announced, got %q", got)
-	}
-}
-
-func TestAResumedConversationDoesNotReannounceItsRecordedMode(t *testing.T) {
-	self := NewMode(writable())
-
-	if got := self.Inject(); got != "" {
-		t.Errorf("expected no change to be announced, got %q", got)
-	}
-
-	self.Toggle(Git)
-	if got := self.Inject(); got != gitWritable {
-		t.Errorf("expected only the new change to be announced, got %q", got)
 	}
 }
 

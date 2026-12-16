@@ -39,7 +39,6 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 		"/f",
 		"/forward ",
 		"/forward 8",
-		"/expose ",
 		"/g",
 		"/grant ",
 		"/grants ",

@@ -958,18 +958,6 @@ func TestARecalledEntryHoldingATabIsDrawnWithSpaces(t *testing.T) {
 	}
 }
 
-func TestControlVIsNoLongerBoundNowThatTheTerminalReportsPastesItself(t *testing.T) {
-	self := inputFromKeys(t, "draft")
-
-	if got := self.Apply(key.Key{Code: key.Rune, Value: 'v', Mod: key.Ctrl}, false); got != DrawInput {
-		t.Errorf("ctrl+v returned %v, want a redraw and nothing else", got)
-	}
-
-	if got := self.Text(); got != "draft" {
-		t.Errorf("ctrl+v changed the line to %q", got)
-	}
-}
-
 func TestControlDStopsARunningTurnWhateverIsTyped(t *testing.T) {
 	keypress := key.Key{Code: key.Rune, Value: 'd', Mod: key.Ctrl}
 

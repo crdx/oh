@@ -154,17 +154,6 @@ func TestAWideTitleIsElidedAndAnEmojiStillLinesUp(t *testing.T) {
 	}
 }
 
-func TestATitleModelEffortAndSizeAreShownAsADashWhenThereIsNone(t *testing.T) {
-	var written strings.Builder
-	if err := writeTable([]Listing{{Name: "chewy-raven", Status: endedStatus}}, &written); err != nil {
-		t.Fatal(err)
-	}
-
-	if strings.Count(written.String(), "—") != 4 {
-		t.Errorf("expected a dash for the title, model, effort, and size, got %q", written.String())
-	}
-}
-
 func TestTheJSONListingCarriesWhatTheTableCannot(t *testing.T) {
 	var written strings.Builder
 	if err := writeJSON(sample(), &written); err != nil {

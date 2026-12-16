@@ -101,14 +101,11 @@ func TestForwardReportsWhyThePortCouldNotBeForwarded(t *testing.T) {
 	}
 }
 
-func TestForwardIsNotOfferedTheOldExposeName(t *testing.T) {
+func TestForwardIsRegistered(t *testing.T) {
 	grants, _ := fixturePathGrants()
 	ports, _ := fixturePortGrants()
 	registry := newCommandRegistry(t, commandEnvironment{pathGrants: grants, forwards: ports})
 
-	if _, found := registry.Find("/expose 8080"); found {
-		t.Error("the retired /expose command is still registered")
-	}
 	if _, found := registry.Find("/forward 8080"); !found {
 		t.Error("/forward is not registered")
 	}

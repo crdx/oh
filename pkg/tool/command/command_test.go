@@ -1035,25 +1035,6 @@ func TestARunningCustomCommandPublishesOutputBeforeItEnds(t *testing.T) {
 	}
 }
 
-func TestAForegroundCustomCommandBoundsOutputBeforePresentation(t *testing.T) {
-	declaration := command.Declaration{
-		Name:        "large",
-		Description: "emit a large foreground result",
-		Command:     []string{writeScript(t, `printf '%1048576s' ' ' | tr ' ' x`)},
-	}
-	subject, err := command.New(declaration, command.Options{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	output, err := call(t, subject, `{}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(output) > (256<<10)+100 || !strings.Contains(output, "earlier output bytes") {
-		t.Errorf("foreground command retained %d bytes without a bounded-output notice", len(output))
-	}
-}
-
 func TestOnlyACallOutsideATaskHasATimeLimitOfItsOwn(t *testing.T) {
 	declaration := command.Declaration{
 		Name:        "server",

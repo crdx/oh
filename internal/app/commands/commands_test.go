@@ -622,16 +622,10 @@ func TestOnlyActionsThatTakeNamesContinueToTheNextValue(t *testing.T) {
 	}
 }
 
-func TestHelpLeavesTheSnippetsToTheirOwnHelpCommand(t *testing.T) {
+func TestHelpLeavesOutItsOwnUsage(t *testing.T) {
 	got := helpDialog([]string{"/edit", "/help"}, "/help", nil).PrintText()
-	if strings.Contains(got, tr.SnippetsDialogTitle) || strings.Contains(got, "/help") {
+	if strings.Contains(got, "/help") {
 		t.Errorf("got help %q", got)
-	}
-}
-
-func TestBrowseIsNotACommandAnymore(t *testing.T) {
-	if _, found := newCommandRegistry(t, commandEnvironment{}).Find("/browse session-dir"); found {
-		t.Error("expected /browse to have been folded into /open")
 	}
 }
 

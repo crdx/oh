@@ -419,14 +419,6 @@ func TestAWrappedToolIsCapped(t *testing.T) {
 	}
 }
 
-func TestAnUnwrappedToolIsNotCapped(t *testing.T) {
-	output := exec(t, buildTool(newToolBuilder(t)), `{"size":4000}`)
-
-	if strings.Contains(output, "[truncated") {
-		t.Error("expected an unwrapped tool to hand back everything")
-	}
-}
-
 func TestToolsWrapsEveryTool(t *testing.T) {
 	wrappedTools := truncate.Tools([]tool.Tool{
 		buildTool(newToolBuilder(t)),

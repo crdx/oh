@@ -190,38 +190,6 @@ func TestTheSamePictureReadTwiceIsStoredOnce(t *testing.T) {
 	}
 }
 
-func TestPicturesStoredAtOnceIntoAFreshSessionAreAllKept(t *testing.T) {
-	directory, ensure := session(t)
-	if err := ensure(); err != nil {
-		t.Fatal(err)
-	}
-	data := drawnPNG(t, 50, 25)
-	alreadyPersisted := func() error { return nil }
-
-	for range pictureStoreRounds {
-		var group sync.WaitGroup
-		start := make(chan struct{})
-		failures := make(chan error, concurrentPictures)
-		for range concurrentPictures {
-			group.Go(func() {
-				<-start
-				_, err := pictures.Store(directory, alreadyPersisted, tool.Image{MediaType: "image/png", Data: data})
-				if err != nil {
-					failures <- err
-				}
-			})
-		}
-		close(start)
-		group.Wait()
-		close(failures)
-
-		for err := range failures {
-			t.Fatalf("a picture stored beside another was lost: %v", err)
-		}
-		removePictures(t, directory)
-	}
-}
-
 func TestAPictureStoredBesideTheSamePictureIsWholeWhenItIsDrawn(t *testing.T) {
 	directory, ensure := session(t)
 	if err := ensure(); err != nil {

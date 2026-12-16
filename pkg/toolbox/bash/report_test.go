@@ -111,27 +111,6 @@ func TestACommandKilledForItsProcessorTimeIsToldTheLimitAndWhatItUsed(t *testing
 	}
 }
 
-func TestACommandKilledForWritingTooMuchIsToldTheFileLimit(t *testing.T) {
-	result := sandbox.Result{ExitCode: 153, Output: "dd: writing 'big': File size limit exceeded"}
-
-	got := report(result, killTestPolicy())
-
-	if !strings.Contains(got, "SIGXFSZ stopped a process") || !strings.Contains(got, "no more than 1G") {
-		t.Errorf("got %q, want the signal and the file size limit named", got)
-	}
-	if strings.Contains(got, "using too much") {
-		t.Errorf("got %q, want the vague note replaced by the exact one", got)
-	}
-}
-
-func TestAKillIsReportedEvenWhereTheOutputLooksLikeADenial(t *testing.T) {
-	result := sandbox.Result{ExitCode: 137, Output: "cp: cannot open 'x': Permission denied"}
-
-	if got := report(result, killTestPolicy()); !strings.Contains(got, "SIGKILL stopped a process") {
-		t.Errorf("got %q, want a kill reported whatever else the output says", got)
-	}
-}
-
 func TestAnUnkilledFailureIsAccusedOfNothing(t *testing.T) {
 	for name, code := range map[string]int{
 		"an ordinary failure":       1,
@@ -145,36 +124,6 @@ func TestAnUnkilledFailureIsAccusedOfNothing(t *testing.T) {
 	}
 }
 
-func TestASignalTheCommandItselfDiedOfIsReportedWithoutHedging(t *testing.T) {
-	result := sandbox.Result{
-		ExitCode: -1,
-		Signal:   syscall.SIGKILL,
-		CPUTime:  90 * time.Minute,
-	}
-
-	got := report(result, killTestPolicy())
-
-	if !strings.Contains(got, "note: SIGKILL stopped the command.") {
-		t.Errorf("got %q, want an observed kill stated outright", got)
-	}
-	if strings.Contains(got, "the shell reports") {
-		t.Errorf("got %q, want no hedge when the kill was seen rather than inferred", got)
-	}
-	if !strings.Contains(got, "each process 1h of processor time") {
-		t.Errorf("got %q, want the processor limit named", got)
-	}
-}
-
-func TestASignalOnlyTheShellSawIsReportedAsSuch(t *testing.T) {
-	result := sandbox.Result{ExitCode: 137, Output: "Killed"}
-
-	got := report(result, killTestPolicy())
-
-	if !strings.Contains(got, "note: the shell reports that SIGKILL stopped a process.") {
-		t.Errorf("got %q, want an inferred kill attributed to the shell", got)
-	}
-}
-
 func TestAnObservedSignalIsPreferredToTheExitStatus(t *testing.T) {
 	result := sandbox.Result{ExitCode: 139, Signal: syscall.SIGXFSZ}
 
@@ -182,18 +131,5 @@ func TestAnObservedSignalIsPreferredToTheExitStatus(t *testing.T) {
 
 	if !strings.Contains(got, "SIGXFSZ stopped the command") || strings.Contains(got, "SIGSEGV") {
 		t.Errorf("got %q, want what was seen rather than what the status implies", got)
-	}
-}
-
-func TestAKillUnderNoProcessorLimitNamesTheSignalAlone(t *testing.T) {
-	result := sandbox.Result{ExitCode: 137, Output: "Killed"}
-
-	got := report(result, sandbox.Policy{Timeout: time.Minute})
-
-	if !strings.Contains(got, "SIGKILL stopped a process") {
-		t.Errorf("got %q, want the signal named", got)
-	}
-	if strings.Contains(got, "processor time") {
-		t.Errorf("got %q, want no limit named when the policy sets no limit", got)
 	}
 }

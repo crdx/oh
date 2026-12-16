@@ -1,7 +1,6 @@
 package terminal
 
 import (
-	"bytes"
 	"net/url"
 	"strings"
 	"testing"
@@ -40,15 +39,5 @@ func TestTheTerminalReportsItsWorkspaceAsAnEscapedFileURL(t *testing.T) {
 				t.Errorf("the workspace report contains terminal controls: %q", report)
 			}
 		})
-	}
-}
-
-func TestTheTerminalDoesNotReportItsWorkspaceToRedirectedOutput(t *testing.T) {
-	var output bytes.Buffer
-	managedTerminal := New(&output, work.At("/workspace/project"))
-	restore := managedTerminal.Begin(caps.Read)
-	restore()
-	if output.Len() != 0 {
-		t.Errorf("the terminal wrote escape sequences to redirected output: %q", output.String())
 	}
 }

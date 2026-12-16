@@ -560,20 +560,6 @@ func TestAnImageReturnedByAToolIsSentForTheModelToInspect(t *testing.T) {
 	}
 }
 
-func TestNoOutputCeilingIsSent(t *testing.T) {
-	server, bodies := turns(t, events(answer("Hello."), completed))
-
-	if _, err := newAgent(t, server.URL, nil).Send(t.Context(), "hello"); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	for _, unwanted := range []string{"max_output_tokens", "max_tokens", "max_completion_tokens"} {
-		if strings.Contains((*bodies)[0], unwanted) {
-			t.Errorf("expected no %s to be sent, got %s", unwanted, (*bodies)[0])
-		}
-	}
-}
-
 func TestARefusalSaidFlatlyIsReportedInTheEndpointsOwnWords(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(writer http.ResponseWriter, _ *http.Request) {

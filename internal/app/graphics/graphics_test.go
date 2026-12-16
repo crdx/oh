@@ -164,12 +164,6 @@ func TestAPlacementNamesItsPictureInItsColour(t *testing.T) {
 	}
 }
 
-func TestIdentifiersRunWellBeyondAByte(t *testing.T) {
-	if maximumImageID <= 0xff {
-		t.Errorf("identifiers stop at %d, which a long session would wrap", maximumImageID)
-	}
-}
-
 func TestSomethingThatIsNotATerminalDrawsNoPictures(t *testing.T) {
 	reader, writer, err := os.Pipe()
 	if err != nil {

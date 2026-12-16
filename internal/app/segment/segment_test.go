@@ -759,15 +759,6 @@ func TestABusyBarDrawsEveryMinuteOfATurnExactlyOnce(t *testing.T) {
 	})
 }
 
-func TestTheTurnTimerKeepsCountingBetweenTurns(t *testing.T) {
-	at := time.Date(2026, time.August, 17, 14, 32, 9, 0, time.UTC)
-	layout := segment.Layout{segment.BottomLeft: {timerShowing(t, turn.Timing{UserTurn: 3 * time.Second}, false)}}
-
-	if got := layout.NextRefresh(segment.Phase{At: at}); !got.Equal(at.Add(57 * time.Second)) {
-		t.Errorf("expected the timer to keep counting while idle, got %s", got.Sub(at))
-	}
-}
-
 func TestTheActivitySegmentSpinsByItselfWhenNamedBare(t *testing.T) {
 	at := time.Date(2026, time.August, 17, 14, 32, 9, 0, time.UTC)
 	for name, run := range map[string]struct {

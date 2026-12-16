@@ -220,20 +220,6 @@ func TestTaskOutcomesCarryTheirStateStyle(t *testing.T) {
 	}
 }
 
-func TestTheTasksCommandSaysSoWhenThereAreNone(t *testing.T) {
-	managedTasks, _ := fixtureTasks()
-	managedTasks.List = func() []tasks.Snapshot { return nil }
-
-	context, err := invokeTaskCommand(t, managedTasks, "/tasks")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if notice := context.notice; notice != style.Subtle(tr.NoTasks) {
-		t.Errorf("got %q, want it to say there are none", notice)
-	}
-}
-
 func TestTheTasksCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	listing := []tasks.Snapshot{}

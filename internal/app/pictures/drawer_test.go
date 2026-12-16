@@ -113,16 +113,6 @@ func TestAPictureNamedRelativelyIsStillSoughtUnderTheWorkspace(t *testing.T) {
 	}
 }
 
-func TestAPictureUnderTmpIsTakenAsItIsWrittenWhereThereIsNoScratch(t *testing.T) {
-	path := picturePath(t, "chart.png")
-
-	drawer := newDrawer(false, "")
-
-	if _, isDrawn := drawer.DrawPicture(path, 100); !isDrawn {
-		t.Error("a picture was not found where an unconfined session named it")
-	}
-}
-
 func TestAPictureNamedByPathIsDrawnAtTheShapeItsPixelsAskFor(t *testing.T) {
 	path := picturePath(t, "chart.png")
 

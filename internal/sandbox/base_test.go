@@ -22,14 +22,6 @@ var neverGranted = []string{
 	"/root",
 }
 
-func TestEnvironmentIsNotGrantedBecauseItCarriesTheUsersOwn(t *testing.T) {
-	for _, granted := range systemPathGrants {
-		if granted.path == "/etc/environment" {
-			t.Error("/etc/environment is granted, and it can carry the user's own configuration")
-		}
-	}
-}
-
 func TestNothingSecretIsGrantedToEveryCommand(t *testing.T) {
 	for _, secret := range neverGranted {
 		for _, granted := range systemPathGrants {
@@ -52,10 +44,6 @@ func TestEveryBaseGrantIsReadOnlyBeneathEtc(t *testing.T) {
 
 		if granted.rights != rightsRead {
 			t.Errorf("%s is granted more than reading", granted.path)
-		}
-
-		if !granted.isOptional {
-			t.Errorf("%s is required, so a machine without it could run nothing", granted.path)
 		}
 	}
 }

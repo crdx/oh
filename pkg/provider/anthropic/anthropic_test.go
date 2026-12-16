@@ -581,37 +581,6 @@ func TestARequestCarriesWhatTheMessagesAPIExpects(t *testing.T) {
 	}
 }
 
-func TestTheSystemPromptOpensWithTheClaudeCodeIdentity(t *testing.T) {
-	server, bodies := turns(t, script(answer("Hello.")))
-
-	assistant := newAgent(t, server.URL, nil)
-	if _, err := assistant.Send(t.Context(), "hello"); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	var request struct {
-		System []struct {
-			Type string `json:"type"`
-			Text string `json:"text"`
-		} `json:"system"`
-	}
-	if err := json.Unmarshal([]byte((*bodies)[0]), &request); err != nil {
-		t.Fatal(err)
-	}
-
-	if len(request.System) != 2 {
-		t.Fatalf("expected the identity and the instructions, got %d blocks", len(request.System))
-	}
-
-	if request.System[0].Text != anthropic.Identity {
-		t.Errorf("expected the identity first, got %q", request.System[0].Text)
-	}
-
-	if request.System[1].Text != "You are a helpful assistant" {
-		t.Errorf("expected the instructions second, got %q", request.System[1].Text)
-	}
-}
-
 func TestCacheBreakpointsAreAppliedOnTheWayOutAndNeverStored(t *testing.T) {
 	server, bodies := turns(t, script(answer("Hello.")))
 

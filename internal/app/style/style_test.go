@@ -496,7 +496,7 @@ func TestAGradientLeavesTheWordsAloneWhereColourIsOff(t *testing.T) {
 	}
 }
 
-func TestEveryForwardKindHasItsOwnDefaultNameAndTheRetiredExposeKindsHaveNone(t *testing.T) {
+func TestEveryForwardKindHasItsOwnDefaultName(t *testing.T) {
 	for kind, want := range map[string]string{
 		"forward":        "forward",
 		"forward_add":    "forward",
@@ -505,12 +505,6 @@ func TestEveryForwardKindHasItsOwnDefaultNameAndTheRetiredExposeKindsHaveNone(t 
 	} {
 		if name, _, _ := ToolCallAppearance(kind, "recorded", false); name != want {
 			t.Errorf("%s is named %q, want %q", kind, name, want)
-		}
-	}
-
-	for _, kind := range []string{"expose", "expose_add", "expose_remove", "expose_list"} {
-		if name, _, _ := ToolCallAppearance(kind, "recorded", false); name != "recorded" {
-			t.Errorf("the retired %s kind is still themed as %q", kind, name)
 		}
 	}
 }
@@ -609,12 +603,5 @@ func TestDefaultToolLabelsDoNotStartWithUppercaseLetters(t *testing.T) {
 		if unicode.IsUpper(letter) {
 			t.Errorf("%s starts with an uppercase label %q", kind, appearance.Name)
 		}
-	}
-}
-
-func TestTheTaskThemeHasNoWaitAction(t *testing.T) {
-	theme := DefaultTheme()
-	if _, isKnown := theme.Tool.Resolved()["task_wait"]; isKnown {
-		t.Error("the default task theme still defines the removed wait action")
 	}
 }

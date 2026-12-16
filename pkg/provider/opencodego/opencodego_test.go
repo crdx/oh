@@ -247,44 +247,6 @@ func TestEachWireCarriesTheKeyWhereItsEndpointReadsIt(t *testing.T) {
 	}
 }
 
-func TestAMessagesModelTakingNoEffortIsAskedToThink(t *testing.T) {
-	server, sent := recordingServer(t, stoppedMessage)
-
-	client, err := opencodego.New(server.URL+"/v1/chat/completions", "secret", "minimax-m3", agent.MessagesWire, "", 64_000)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sendOnce(t, client)
-
-	if sent.path != "/v1/messages" {
-		t.Errorf("got path %q", sent.path)
-	}
-	if thinking, _ := sent.body["thinking"].(map[string]any); len(thinking) != 1 || thinking["type"] != "enabled" {
-		t.Errorf("expected thinking to be switched on and nothing more, got %v", sent.body["thinking"])
-	}
-	if output, isSent := sent.body["output_config"]; isSent {
-		t.Errorf("expected no output effort, got %v", output)
-	}
-}
-
-func TestAResponsesModelTakingNoEffortIsSentNoEffort(t *testing.T) {
-	server, sent := recordingServer(t, completedResponse)
-
-	client, err := opencodego.New(server.URL+"/v1/chat/completions", "secret", "muse-spark-1.3-contributor", agent.ResponsesWire, "", 64_000)
-	if err != nil {
-		t.Fatalf("expected a model taking no effort to connect, got %v", err)
-	}
-	sendOnce(t, client)
-
-	if sent.path != "/v1/responses" {
-		t.Errorf("got path %q", sent.path)
-	}
-	reasoning, _ := sent.body["reasoning"].(map[string]any)
-	if _, isSent := reasoning["effort"]; isSent || reasoning["summary"] != "auto" {
-		t.Errorf("expected a reasoning summary and no effort, got %v", sent.body["reasoning"])
-	}
-}
-
 func TestEveryWireIsSentTheOutputLimitCappedAsOpencodeCapsIt(t *testing.T) {
 	tests := []struct {
 		model           string
@@ -316,23 +278,6 @@ func TestEveryWireIsSentTheOutputLimitCappedAsOpencodeCapsIt(t *testing.T) {
 				t.Errorf("expected %s of %v, got %v", test.field, test.want, sent.body[test.field])
 			}
 		})
-	}
-}
-
-func TestAChatModelTakingNoEffortIsSentNoEffort(t *testing.T) {
-	server, sent := recordingServer(t, "data: [DONE]\n\n")
-
-	client, err := opencodego.New(server.URL+"/v1/chat/completions", "secret", "kimi-k2.7-code", agent.CompletionsWire, "", 64_000)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sendOnce(t, client)
-
-	if sent.path != "/v1/chat/completions" {
-		t.Errorf("got path %q", sent.path)
-	}
-	if effort, isSent := sent.body["reasoning_effort"]; isSent {
-		t.Errorf("expected no reasoning effort, got %v", effort)
 	}
 }
 

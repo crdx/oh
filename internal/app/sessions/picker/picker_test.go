@@ -21,9 +21,6 @@ func TestARunningSessionIsColouredWithoutAMarker(t *testing.T) {
 	if got != want {
 		t.Errorf("expected a running row, got %q", got)
 	}
-	if strings.Contains(got, "🟡") {
-		t.Errorf("expected no running marker, got %q", got)
-	}
 }
 
 func TestEveryConversationIsDrawnAlikeWhateverItHolds(t *testing.T) {

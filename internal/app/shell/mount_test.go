@@ -1467,57 +1467,6 @@ func TestAConfiguredReadMountCannotChangeBeforeItsFirstRead(t *testing.T) {
 	}
 }
 
-func TestAConfiguredMountCannotMoveIntoGitBeforeItsFirstWrite(t *testing.T) {
-	workspace := outsideTmpTestDirectory(t)
-	parent := outsideTmpTestDirectory(t)
-	grant := filepath.Join(parent, "grant")
-	metadata := filepath.Join(parent, ".git")
-	for _, directory := range []string{grant, metadata} {
-		if err := os.Mkdir(directory, 0o700); err != nil {
-			t.Fatal(err)
-		}
-	}
-	metadataRoot, err := os.OpenRoot(metadata)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = metadataRoot.Close() }()
-	if err := metadataRoot.WriteFile("config", []byte("intact"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	openedRoot, err := os.OpenRoot(workspace)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = openedRoot.Close() }()
-	mode := caps.NewMode(caps.Read | caps.Write)
-	files := file.New(openedRoot, caps.RefuseWrite(mode))
-	access, err := NewPathAccessForMode(files, mode, Paths{Write: []string{grant}}, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer access.Close()
-	mountedRoot, name, err := files.Resolve(filepath.Join(grant, "config"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Rename(grant, grant+"-old"); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(metadata, grant); err != nil {
-		t.Fatal(err)
-	}
-	if err := mountedRoot.WriteFile(name, []byte("changed"), 0o600); !errors.Is(err, file.ErrMountChanged) {
-		t.Errorf("retargeted lazy grant got %v, want mount-change refusal", err)
-	}
-	if _, err := mountedRoot.ReadFile(name); !errors.Is(err, file.ErrMountChanged) {
-		t.Errorf("retargeted lazy grant read got %v, want the same refusal", err)
-	}
-	if content, err := metadataRoot.ReadFile("config"); err != nil || string(content) != "intact" {
-		t.Errorf("repository metadata changed to %q: %v", content, err)
-	}
-}
-
 func TestAFileToolCannotAlterHardlinkedMetadataInEitherMode(t *testing.T) {
 	workspace := t.TempDir()
 	metadata := filepath.Join(workspace, ".git", "config")

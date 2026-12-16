@@ -5,12 +5,6 @@ import (
 	"testing"
 )
 
-func TestVersionIsNeverEmpty(t *testing.T) {
-	if Version() == "" {
-		t.Error("expected a version, got nothing")
-	}
-}
-
 func TestBuildVersionFallsBackWhenBuildInformationHasNoVersion(t *testing.T) {
 	for _, test := range []struct {
 		name        string

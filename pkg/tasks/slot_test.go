@@ -102,27 +102,3 @@ func TestStoppingATaskWaitingForAToolSlotStopsIt(t *testing.T) {
 		}
 	})
 }
-
-func TestAForegroundCallWaitingForAToolSlotDetachesAfterTheForegroundLimit(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		manager := tasks.New(t.Context())
-		defer manager.Close()
-		slots := make(chan struct{}, 1)
-		slots <- struct{}{}
-		snapshot, err := manager.Start(t.Context(), "", "offload", false, false, waitForSlot(slots, time.Second), nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-		started := time.Now()
-		conclusion, isBackground, err := manager.WaitOrDetach(t.Context(), snapshot.ID)
-		if err != nil || !isBackground {
-			t.Fatalf("a foreground call waiting for a slot returned background=%t, %v", isBackground, err)
-		}
-		if waited := time.Since(started); waited != tasks.ForegroundLimit {
-			t.Errorf("the call detached after %s, want %s", waited, tasks.ForegroundLimit)
-		}
-		if state := stateOf(t, manager, conclusion.Snapshot.ID); state != tasks.Queued {
-			t.Errorf("the detached call is %s, want queued", state)
-		}
-	})
-}

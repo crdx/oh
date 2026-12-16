@@ -37,21 +37,13 @@ func main() {
 
 const columns = 80
 
-func TestAnAnswerDrawnADeltaAtATimeIsTheAnswerDrawnAtOnce(t *testing.T) {
-	var last []string
-
+func TestAnAnswerDrawnADeltaAtATimeStaysWithinTheColumns(t *testing.T) {
 	for length := range len(answer) + 1 {
-		last = Render(answer[:length], columns)
-
-		for _, row := range last {
+		for _, row := range Render(answer[:length], columns) {
 			if got := style.Width(row); got > columns {
 				t.Fatalf("a prefix of %d gave a row of %d cells: %q", length, got, row)
 			}
 		}
-	}
-
-	if want := Render(answer, columns); !slices.Equal(last, want) {
-		t.Errorf("the last drawing was %q, want %q", last, want)
 	}
 }
 

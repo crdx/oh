@@ -28,7 +28,6 @@
   /forward <port> → /forward …  (forward a sandbox port to the host)
 "/forward "
 "/forward 8"
-"/expose "
 "/g"
   /grant <access> <path>... → /grant …  (grant temporary access to a path)
   /grants → /grants  (list effective access, ports, and approvals)

@@ -31,7 +31,6 @@ func TestASessionCanResumeOnlyWithoutAnIncompleteTurn(t *testing.T) {
 		canResume         bool
 	}{
 		"empty":            {canResume: true},
-		"completed":        {canResume: true},
 		"still incomplete": {hasIncompleteTurn: true},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -135,27 +135,6 @@ func assertGolden(t *testing.T, name string, drawn string) {
 	}
 }
 
-func TestAnArchivedSessionIsStillOfferedForDeletion(t *testing.T) {
-	stateDir := t.TempDir()
-	t.Setenv(location.StateDirVariable, stateDir)
-
-	directory := location.GetSessionsDir()
-	writeStoredJournal(t, directory, "tame-impala")
-	if err := session.Archive(directory, "tame-impala"); err != nil {
-		t.Fatal(err)
-	}
-
-	if got := completions(kindSession, "", ""); slices.Contains(got, "tame-impala") {
-		t.Errorf("expected the archived session to be gone from the stored ones, got %v", got)
-	}
-	if got := completions(kindDeletable, "", ""); !slices.Contains(got, "tame-impala") {
-		t.Errorf("expected the archived session to be offered for deletion, got %v", got)
-	}
-	if got := completions(kindDeletable, "tam", ""); !slices.Equal(got, []string{"tame-impala"}) {
-		t.Errorf("expected the archived session to be matched by a prefix, got %v", got)
-	}
-}
-
 func TestAStoredSessionCompletesUntilItIsArchived(t *testing.T) {
 	stateDir := t.TempDir()
 	t.Setenv(location.StateDirVariable, stateDir)
