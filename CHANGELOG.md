@@ -24,6 +24,7 @@
 - Refuse the rest of a batch's approvals once one goes unanswered
 - Only count down the approval timer while the machine is idle
 - Speed up migrations if you have tons of archived sessions
+- Drop conflicting rules from the system prompt
 
 ## [0.40.2] — 2026-12-14
 

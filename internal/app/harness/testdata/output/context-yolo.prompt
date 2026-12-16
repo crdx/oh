@@ -14,7 +14,6 @@
 - "session.jsonl": the journal (JSONL), the single source of truth
 - "meta.json": the listing entry (name, title, timestamps, message count)
 - "chat.md": the readable transcript
-- User settings: /config/config.toml. User instructions: /config/SYSTEM.md
 - A session name given without context means: read that session's files
 - A file path in a user message can start with "@", which is not part of the path
 
@@ -29,7 +28,7 @@
 - The configured paths above show with symlinks resolved; a symlink to one has the same access.
 - With --yolo the shell is unconfined; path tools stay limited to the paths above.
 - The user grants a path with /grant {r|rw} <path>... (r grants read; rw grants read and write) and revokes it with /revoke <path>. With shell access, the shell can execute files at or under every granted path.
-- If you need a path, ask the user to grant it; do not work around it or give up. Give the full command, such as /grant rw /some/path.
+- If you need a path, ask the user to grant it; do not work around it or give up.
 
 # Personality
 

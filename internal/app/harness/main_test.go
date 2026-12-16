@@ -9108,7 +9108,6 @@ func compareSystemPromptWithGolden(t *testing.T, name string, shape promptGolden
 		SessionName:    "tame-impala",
 		SessionsDir:    "/state/sessions",
 		SessionDir:     "/state/sessions/tame-impala",
-		ConfigFile:     "/config/config.toml",
 		TmpDir:         "/state/farm/tame-impala",
 		HomeDir:        "/state/home",
 		CurrentCaps:    currentCaps,

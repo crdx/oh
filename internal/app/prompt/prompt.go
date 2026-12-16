@@ -68,7 +68,6 @@ var (
 		- "session.jsonl": the journal (JSONL), the single source of truth
 		- "meta.json": the listing entry (name, title, timestamps, message count)
 		- "chat.md": the readable transcript
-		- User settings: {{ .ConfigFile }}. User instructions: {{ .GlobalPath }}
 		- A session name given without context means: read that session's files
 		- A file path in a user message can start with "@", which is not part of the path
 
@@ -124,8 +123,6 @@ type harnessContextTemplateData struct {
 	SessionName            string
 	SessionsDir            string
 	SessionDir             string
-	ConfigFile             string
-	GlobalPath             string
 	TmpDir                 string
 	HomeDir                string
 	ExtraPaths             shell.Paths
@@ -175,7 +172,6 @@ type Config struct {
 	SessionName            string
 	SessionsDir            string
 	SessionDir             string
-	ConfigFile             string
 	TmpDir                 string
 	HomeDir                string
 	CurrentCaps            caps.Set
@@ -285,8 +281,6 @@ func harnessContext(config Config) string {
 		SessionName:            config.SessionName,
 		SessionsDir:            config.SessionsDir,
 		SessionDir:             config.SessionDir,
-		ConfigFile:             config.ConfigFile,
-		GlobalPath:             config.GlobalPath,
 		TmpDir:                 config.TmpDir,
 		HomeDir:                config.HomeDir,
 		ExtraPaths:             config.ExtraPaths,
@@ -476,7 +470,7 @@ func shellExecution(isShellConfined bool) string {
 func pathGrantRules() []string {
 	return []string{
 		"- The user grants a path with /grant " + pathgrant.GrantUsage + " (r grants read; rw grants read and write) and revokes it with /revoke <path>. With shell access, the shell can execute files at or under every granted path.",
-		"- If you need a path, ask the user to grant it; do not work around it or give up. Give the full command, such as /grant rw /some/path.",
+		"- If you need a path, ask the user to grant it; do not work around it or give up.",
 	}
 }
 
@@ -765,7 +759,6 @@ func hostNetworkRules(isNetworkGranted bool, isInteractive bool) []string {
 				lines,
 				"- The user can grant network access with ctrl+x n, which allows network=host calls",
 				"- Suggest both to the user: granting the host network, or running the command themselves as a /! line",
-				"- If only one simple command needs the host network, just suggest the /! line for the user to run",
 			)
 		}
 

@@ -7,7 +7,6 @@
 - "session.jsonl": the journal (JSONL), the single source of truth
 - "meta.json": the listing entry (name, title, timestamps, message count)
 - "chat.md": the readable transcript
-- User settings: /config/config.toml. User instructions: /config/SYSTEM.md
 - A session name given without context means: read that session's files
 - A file path in a user message can start with "@", which is not part of the path
 
@@ -26,7 +25,7 @@
 - The shell can execute files under system directories, PATH directories, the workspace, HOME, and /tmp.
 - The shell can read and execute files in every skill directory listed under Skills.
 - The user grants a path with /grant {r|rw} <path>... (r grants read; rw grants read and write) and revokes it with /revoke <path>. With shell access, the shell can execute files at or under every granted path.
-- If you need a path, ask the user to grant it; do not work around it or give up. Give the full command, such as /grant rw /some/path.
+- If you need a path, ask the user to grant it; do not work around it or give up.
 
 # Personality
 
@@ -61,7 +60,6 @@
 - The host network is unavailable, so a network=host call is refused
 - The user can grant network access with ctrl+x n, which allows network=host calls
 - Suggest both to the user: granting the host network, or running the command themselves as a /! line
-- If only one simple command needs the host network, just suggest the /! line for the user to run
 
 # /tmp
 

@@ -197,7 +197,7 @@ func TestASessionWithNoDenyPatternIsNeverToldWhatADeniedPathLooksLike(t *testing
 
 var pathGrantWording = []string{
 	"The user grants a path with /grant {r|rw} <path>... (r grants read; rw grants read and write) and revokes it with /revoke <path>. With shell access, the shell can execute files at or under every granted path.",
-	"If you need a path, ask the user to grant it; do not work around it or give up. Give the full command, such as /grant rw /some/path.",
+	"If you need a path, ask the user to grant it; do not work around it or give up.",
 }
 
 func TestTheHarnessDisclosesThatAPathOutOfReachCanBeGranted(t *testing.T) {
@@ -493,7 +493,6 @@ func TestTheHarnessDoesNotOfferTheHostNetworkWhenItIsNotGranted(t *testing.T) {
 		"The host network is unavailable, so a network=host call is refused",
 		"The user can grant network access with ctrl+x n, which allows network=host calls",
 		"Suggest both to the user: granting the host network, or running the command themselves as a /! line",
-		"If only one simple command needs the host network, just suggest the /! line for the user to run",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("harness context does not contain %q: %q", want, got)

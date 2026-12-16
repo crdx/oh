@@ -1343,7 +1343,6 @@ func run(
 			SessionName:            log.Name(),
 			SessionsDir:            sessionsDir,
 			SessionDir:             filepath.Join(sessionsDir, log.Name()),
-			ConfigFile:             location.GetConfigFile(),
 			TmpDir:                 tmpDir,
 			HomeDir:                homeDir,
 			CurrentCaps:            args.Caps,

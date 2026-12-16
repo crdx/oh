@@ -140,7 +140,6 @@ func inProcessSystemPrompt(t *testing.T, writer *store.Writer, sessionDirectory 
 		SessionName: writer.Name(),
 		SessionsDir: filepath.Dir(sessionDirectory),
 		SessionDir:  sessionDirectory,
-		ConfigFile:  filepath.Join(t.TempDir(), "config.toml"),
 		TmpDir:      t.TempDir(),
 		HomeDir:     t.TempDir(),
 		CurrentCaps: caps.Unconfined(),
