@@ -1,6 +1,7 @@
 package painter
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/pathutil"
@@ -73,8 +75,8 @@ func renderQuestionIntent(intent string, columns int) []string {
 	return width.Wrap(intent, columns)
 }
 
-func QuestionHead(question question.Question, remainingTime time.Duration) string {
-	return renderCountdown(question.Lapse, remainingTime)
+func QuestionHead(question question.Question, countdown question.Countdown) string {
+	return renderCountdown(question.Lapse, countdown)
 }
 
 func renderQuestionLabel(label string, columns int) []string {
@@ -207,8 +209,8 @@ func isKeyLeading(option question.Option) bool {
 	return len(letters) > 0 && unicode.ToLower(letters[0]) == unicode.ToLower(option.Key)
 }
 
-func renderCountdown(lapse string, remainingTime time.Duration) string {
-	if remainingTime <= 0 {
+func renderCountdown(lapse string, countdown question.Countdown) string {
+	if countdown.TimeLeft <= 0 {
 		return ""
 	}
 
@@ -216,7 +218,10 @@ func renderCountdown(lapse string, remainingTime time.Duration) string {
 		lapse = lapseFallback
 	}
 
-	countdown := (remainingTime + time.Second - 1).Truncate(time.Second)
+	timeLeft := util.CompactDuration((countdown.TimeLeft + time.Second - 1).Truncate(time.Second))
+	if countdown.IsPaused {
+		return style.Subtle(fmt.Sprintf(tr.PausedCountdown, lapse, timeLeft))
+	}
 
-	return style.Subtle(lapse + " in " + util.CompactDuration(countdown))
+	return style.Subtle(fmt.Sprintf(tr.Countdown, lapse, timeLeft))
 }

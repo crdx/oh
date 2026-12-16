@@ -17,6 +17,7 @@ import (
 	"golang.org/x/term"
 
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/idle"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/sandbox/keeper"
@@ -1436,7 +1437,9 @@ func run(
 	if childManager != nil {
 		toolsBeforeShell = append(toolsBeforeShell, subagent.New(childManager, func() bool { return mode.Current().Has(caps.Subagents) }))
 	}
-	questionBroker := question.NewBroker()
+	presence := idle.NewX11()
+	defer presence.Close()
+	questionBroker := question.NewBrokerWithPresence(presence)
 	permissionSet, err := settings.BuildPermissions()
 	if err != nil {
 		return err

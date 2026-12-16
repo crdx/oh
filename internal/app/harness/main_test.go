@@ -2201,7 +2201,6 @@ func TestACustomToolApprovalCarriesNamedArgumentsAndItsTimeout(t *testing.T) {
 		t.Fatal(err)
 	}
 	result := make(chan error, 1)
-	startedAt := time.Now()
 
 	go func() {
 		result <- customToolApproval("commit").confirmArguments(
@@ -2219,9 +2218,9 @@ func TestACustomToolApprovalCarriesNamedArgumentsAndItsTimeout(t *testing.T) {
 	if request == nil {
 		t.Fatal("the custom tool asked no question")
 	}
-	deadline, hasDeadline := request.Deadline()
-	if !hasDeadline || deadline.Before(startedAt.Add(approvalTimeout)) || deadline.After(reachedAt.Add(approvalTimeout)) {
-		t.Errorf("got deadline %v", deadline)
+	countdown, hasCountdown := request.Countdown(reachedAt)
+	if !hasCountdown || countdown.TimeLeft <= 0 || countdown.TimeLeft > approvalTimeout {
+		t.Errorf("got countdown %+v, want at most %s", countdown, approvalTimeout)
 	}
 	asked := request.Question
 	if asked.Label != fmt.Sprintf(tr.CustomToolQuestion, "commit") || !slices.Equal(asked.Fields, []question.Field{
@@ -2369,7 +2368,7 @@ func TestAQuestionCountsDownToItsDeadline(t *testing.T) {
 	if len(self.questionRows(80)) == 0 {
 		t.Fatal("a question awaiting an answer drew nothing")
 	}
-	head := painter.QuestionHead(self.question.request.Question, self.remainingAnswerTime(askedAt))
+	head := painter.QuestionHead(self.question.request.Question, self.answerCountdown(askedAt))
 	if got := style.Plain(head); !strings.Contains(got, tr.ApprovalLapse+" in 1m") {
 		t.Errorf("got head %q, want a countdown", got)
 	}
@@ -6130,6 +6129,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"app-plain-resume":         {".jsonl", ".transcript"},
 		"app-plain-turn":           {".jsonl", ".transcript"},
 		"approval-queue":           {".ansi", ".screen"},
+		"approval-pause":           {".ansi", ".screen"},
 		"background-approval":      {".txt"},
 		"authorisation-url":        {".ansi", ".screen"},
 		"banner":                   {".ansi", ".screen"},

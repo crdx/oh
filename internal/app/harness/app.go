@@ -1297,7 +1297,7 @@ func (self *App) showInput(inputLine *edit.Input) {
 			segment.TopCenter: {segment.Instance{
 				Segment: segment.Text(painter.QuestionHead(
 					self.question.request.Question,
-					self.remainingAnswerTime(self.getNow()),
+					self.answerCountdown(self.getNow()),
 				)),
 				Priority: segment.Important,
 			}},
@@ -1380,18 +1380,14 @@ func (self *App) questionRows(columns int) []string {
 	)
 }
 
-func (self *App) remainingAnswerTime(at time.Time) time.Duration {
+func (self *App) answerCountdown(at time.Time) question.Countdown {
 	request := self.question.request
 	if request == nil {
-		return 0
+		return question.Countdown{}
 	}
 
-	deadline, hasDeadline := request.Deadline()
-	if !hasDeadline {
-		return 0
-	}
-
-	return deadline.Sub(at)
+	countdown, _ := request.Countdown(at)
+	return countdown
 }
 
 func (self *App) ruleStyle() style.Style {
@@ -1870,7 +1866,7 @@ func (self *App) nextQueueReveal(at time.Time) time.Time {
 }
 
 func (self *App) nextAnswerRefresh(at time.Time) time.Time {
-	if self.remainingAnswerTime(at) <= 0 {
+	if self.answerCountdown(at).TimeLeft <= 0 {
 		return time.Time{}
 	}
 

@@ -13,7 +13,20 @@ var (
 	ErrUnavailable = errors.New("there is nobody to ask")
 )
 
-const noChoice = -1
+const (
+	noChoice     = -1
+	idleGrace    = 30 * time.Second
+	presencePoll = time.Second
+)
+
+type Presence interface {
+	IdleTime() (time.Duration, bool)
+}
+
+type Countdown struct {
+	TimeLeft time.Duration
+	IsPaused bool
+}
 
 type answer struct {
 	index        int
@@ -26,9 +39,13 @@ type Request struct {
 	options       []Option
 	cancellation  <-chan struct{}
 	deadline      time.Time
-	lapsesAt      time.Time
 	lapseAfter    time.Duration
 	hasLapse      bool
+	presence      Presence
+	lapseMutex    sync.Mutex
+	lapseLeft     time.Duration
+	countedAt     time.Time
+	isPaused      bool
 	currentSignal chan struct{}
 	answer        chan answer
 	answerOnce    sync.Once
@@ -37,8 +54,24 @@ type Request struct {
 	finish        func()
 }
 
-func (self *Request) Deadline() (time.Time, bool) {
-	return self.deadline, !self.deadline.IsZero()
+func (self *Request) Countdown(at time.Time) (Countdown, bool) {
+	self.lapseMutex.Lock()
+	defer self.lapseMutex.Unlock()
+
+	var countdown Countdown
+	hasCountdown := self.hasLapse && !self.countedAt.IsZero()
+	if hasCountdown {
+		countdown = Countdown{TimeLeft: self.lapseLeftAt(at), IsPaused: self.isPaused}
+	}
+	if !self.deadline.IsZero() {
+		untilDeadline := self.deadline.Sub(at)
+		if !hasCountdown || untilDeadline < countdown.TimeLeft {
+			countdown = Countdown{TimeLeft: untilDeadline}
+			hasCountdown = true
+		}
+	}
+
+	return countdown, hasCountdown
 }
 
 func (self *Request) Choose(index int) {
@@ -53,13 +86,56 @@ func (self *Request) Cancel() {
 	self.settle(noChoice)
 }
 
+func (self *Request) lapseLeftAt(at time.Time) time.Duration {
+	if self.isPaused {
+		return self.lapseLeft
+	}
+
+	return self.lapseLeft - at.Sub(self.countedAt)
+}
+
+func (self *Request) hasExpired(at time.Time) bool {
+	if !self.deadline.IsZero() && !at.Before(self.deadline) {
+		return true
+	}
+
+	self.lapseMutex.Lock()
+	defer self.lapseMutex.Unlock()
+
+	return self.hasLapse && !self.countedAt.IsZero() && self.lapseLeftAt(at) <= 0
+}
+
+func (self *Request) observe(at time.Time) time.Duration {
+	idleTime, isIdleTimeKnown := time.Duration(0), false
+	if self.presence != nil {
+		idleTime, isIdleTimeKnown = self.presence.IdleTime()
+	}
+
+	self.lapseMutex.Lock()
+	defer self.lapseMutex.Unlock()
+
+	countedTime := at.Sub(self.countedAt)
+	if isIdleTimeKnown {
+		countedTime = min(countedTime, idleTime-idleGrace)
+	}
+	self.lapseLeft -= max(countedTime, 0)
+	self.countedAt = at
+	self.isPaused = isIdleTimeKnown && idleTime < idleGrace
+
+	if self.lapseLeft <= 0 || self.presence == nil {
+		return self.lapseLeft
+	}
+
+	return min(self.lapseLeft, presencePoll)
+}
+
 func (self *Request) start(at time.Time) {
 	self.startOnce.Do(func() {
 		if self.hasLapse {
-			self.lapsesAt = at.Add(self.lapseAfter)
-			if self.deadline.IsZero() || self.lapsesAt.Before(self.deadline) {
-				self.deadline = self.lapsesAt
-			}
+			self.lapseMutex.Lock()
+			self.lapseLeft = self.lapseAfter
+			self.countedAt = at
+			self.lapseMutex.Unlock()
 		}
 		close(self.currentSignal)
 	})
@@ -75,7 +151,7 @@ func (self *Request) settle(index int) {
 			default:
 			}
 			at := time.Now()
-			if !self.deadline.IsZero() && !at.Before(self.deadline) {
+			if self.hasExpired(at) {
 				return
 			}
 			option := self.options[index]
@@ -113,10 +189,15 @@ type Broker struct {
 	changes         chan struct{}
 	isInteractive   bool
 	memories        map[string]*memoryGate
+	presence        Presence
 }
 
 func NewBroker() *Broker {
-	return &Broker{changes: make(chan struct{}, 1)}
+	return NewBrokerWithPresence(nil)
+}
+
+func NewBrokerWithPresence(presence Presence) *Broker {
+	return &Broker{changes: make(chan struct{}, 1), presence: presence}
 }
 
 func (self *Broker) Open() func() {
@@ -179,6 +260,7 @@ func (self *Broker) register(
 		cancellation:  ctx.Done(),
 		lapseAfter:    lapseAfter,
 		hasLapse:      hasLapse,
+		presence:      self.presence,
 		currentSignal: make(chan struct{}),
 		answer:        make(chan answer, 1),
 	}
@@ -224,24 +306,30 @@ func (self *Broker) enqueue(ctx context.Context, request *Request) (answer, erro
 }
 
 func (self *Request) waitForAnswer(ctx context.Context) (answer, error) {
-	var lapse <-chan time.Time
+	var check <-chan time.Time
 	var timer *time.Timer
 	if self.hasLapse {
-		timer = time.NewTimer(time.Until(self.lapsesAt))
-		lapse = timer.C
+		timer = time.NewTimer(self.observe(time.Now()))
+		check = timer.C
 		defer timer.Stop()
 	}
 
-	select {
-	case result := <-self.answer:
-		if result.index == noChoice {
-			return result, ErrCancelled
+	for {
+		select {
+		case result := <-self.answer:
+			if result.index == noChoice {
+				return result, ErrCancelled
+			}
+			return result, nil
+		case <-check:
+			wait := self.observe(time.Now())
+			if wait <= 0 {
+				return answer{index: noChoice}, context.DeadlineExceeded
+			}
+			timer.Reset(wait)
+		case <-ctx.Done():
+			return answer{index: noChoice}, ctx.Err()
 		}
-		return result, nil
-	case <-lapse:
-		return answer{index: noChoice}, context.DeadlineExceeded
-	case <-ctx.Done():
-		return answer{index: noChoice}, ctx.Err()
 	}
 }
 

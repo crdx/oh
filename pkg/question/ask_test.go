@@ -145,9 +145,8 @@ func TestConcurrentTimedRequestsEachGetTheirWholeLapse(t *testing.T) {
 		<-broker.Changes()
 
 		first := broker.Current()
-		firstDeadline, hasDeadline := first.Deadline()
-		if want := time.Now().Add(lapse); !hasDeadline || !firstDeadline.Equal(want) {
-			t.Fatalf("first deadline = %s (%t), want %s", firstDeadline, hasDeadline, want)
+		if countdown, hasCountdown := first.Countdown(time.Now()); !hasCountdown || countdown.TimeLeft != lapse {
+			t.Fatalf("first countdown = %+v (%t), want %s", countdown, hasCountdown, lapse)
 		}
 
 		secondContext, secondWaitedTime := waiting.Track(t.Context())
@@ -169,9 +168,8 @@ func TestConcurrentTimedRequestsEachGetTheirWholeLapse(t *testing.T) {
 		if second == nil || second.Question.Label != "Second?" {
 			t.Fatalf("got second request %+v", second)
 		}
-		secondDeadline, hasDeadline := second.Deadline()
-		if want := time.Now().Add(lapse); !hasDeadline || !secondDeadline.Equal(want) {
-			t.Fatalf("second deadline = %s (%t), want %s", secondDeadline, hasDeadline, want)
+		if countdown, hasCountdown := second.Countdown(time.Now()); !hasCountdown || countdown.TimeLeft != lapse {
+			t.Fatalf("second countdown = %+v (%t), want %s", countdown, hasCountdown, lapse)
 		}
 
 		time.Sleep(lapse - time.Second)
@@ -215,7 +213,7 @@ func TestCancellationWithdrawsARequest(t *testing.T) {
 	}
 }
 
-func TestARequestCarriesTheDeadlineItWasAskedUnder(t *testing.T) {
+func TestARequestCountsDownToTheDeadlineItWasAskedUnder(t *testing.T) {
 	broker := question.NewBroker()
 	closeBroker := broker.Open()
 	defer closeBroker()
@@ -227,13 +225,14 @@ func TestARequestCarriesTheDeadlineItWasAskedUnder(t *testing.T) {
 	<-broker.Changes()
 
 	wanted, _ := ctx.Deadline()
-	deadline, hasDeadline := broker.Current().Deadline()
-	if !hasDeadline || !deadline.Equal(wanted) {
-		t.Errorf("got deadline %v (%t), want %v", deadline, hasDeadline, wanted)
+	at := time.Now()
+	countdown, hasCountdown := broker.Current().Countdown(at)
+	if !hasCountdown || countdown.TimeLeft != wanted.Sub(at) || countdown.IsPaused {
+		t.Errorf("got countdown %+v (%t), want %s", countdown, hasCountdown, wanted.Sub(at))
 	}
 }
 
-func TestARequestWithoutADeadlineReportsNone(t *testing.T) {
+func TestARequestWithoutADeadlineReportsNoCountdown(t *testing.T) {
 	broker := question.NewBroker()
 	closeBroker := broker.Open()
 	defer closeBroker()
@@ -241,8 +240,8 @@ func TestARequestWithoutADeadlineReportsNone(t *testing.T) {
 	go func() { _, _ = broker.Ask(t.Context(), question.Confirmation{Label: "Continue?"}.Question()) }()
 	<-broker.Changes()
 
-	if _, hasDeadline := broker.Current().Deadline(); hasDeadline {
-		t.Error("a question asked without a deadline reported a deadline")
+	if _, hasCountdown := broker.Current().Countdown(time.Now()); hasCountdown {
+		t.Error("a question asked without a deadline reported a countdown")
 	}
 }
 

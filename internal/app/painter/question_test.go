@@ -1,6 +1,7 @@
 package painter
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -10,6 +11,7 @@ import (
 
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/question"
 )
 
@@ -165,16 +167,21 @@ func TestAQuestionShortensOnlyPathsUnderItsHostScratch(t *testing.T) {
 func TestTheHeadOfAQuestionCountsDownWhereThereIsADeadline(t *testing.T) {
 	confirmation := question.Confirmation{Label: "Continue?"}.Question()
 
-	head := QuestionHead(confirmation, time.Minute)
+	head := QuestionHead(confirmation, question.Countdown{TimeLeft: time.Minute})
 	if got := style.Plain(head); got != "auto-denies in 1m" {
 		t.Errorf("got head %q, want a countdown", got)
 	}
 
-	if got := style.Plain(QuestionHead(confirmation, 0)); got != "" {
+	paused := QuestionHead(confirmation, question.Countdown{TimeLeft: 90 * time.Second, IsPaused: true})
+	if got, want := style.Plain(paused), fmt.Sprintf(tr.PausedCountdown, "auto-denies", "1m 30s"); got != want {
+		t.Errorf("got head %q while the person is active, want %q", got, want)
+	}
+
+	if got := style.Plain(QuestionHead(confirmation, question.Countdown{})); got != "" {
 		t.Errorf("got head %q without a deadline, want nothing", got)
 	}
 	choice := question.Choice{Label: "Which one?", Labels: []string{"first"}}.Question()
-	if got := style.Plain(QuestionHead(choice, time.Minute)); got != "auto-cancels in 1m" {
+	if got := style.Plain(QuestionHead(choice, question.Countdown{TimeLeft: time.Minute})); got != "auto-cancels in 1m" {
 		t.Errorf("got head %q for a choice, want it to cancel rather than deny", got)
 	}
 	if head == style.Plain(head) {

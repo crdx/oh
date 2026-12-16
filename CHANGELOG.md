@@ -21,6 +21,7 @@
 - Improve fork performance by only transferring running tasks
 - Speed up the status bar in sessions with many tasks
 - Make sure we count the passage of time during suspension
+- Only count down the approval timer while the machine is idle
 
 ## [0.40.2] — 2026-12-14
 
