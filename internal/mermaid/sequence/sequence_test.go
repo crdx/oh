@@ -51,15 +51,10 @@ func TestSequenceParserRejectsEveryInvalidStatementClass(t *testing.T) {
 	}
 }
 
-func TestSequenceRendererHandlesLegacyAndUnbalancedEvents(t *testing.T) {
+func TestSequenceRendererHandlesUnbalancedEvents(t *testing.T) {
 	alice := &Participant{ID: "A", Label: "Alice", Index: 0}
 	bob := &Participant{ID: "B", Label: "Bob", Index: 1}
 	message := &Message{From: alice, To: bob, Label: "legacy", ArrowType: SolidArrow}
-	legacy := &SequenceDiagram{Participants: []*Participant{alice, bob}, Messages: []*Message{message}}
-	output, err := Render(legacy, nil)
-	if err != nil || !strings.Contains(output, "legacy") {
-		t.Fatalf("legacy messages: got output %q and error %v", output, err)
-	}
 
 	unbalanced := &SequenceDiagram{
 		Participants: []*Participant{alice, bob},
@@ -89,23 +84,5 @@ func TestSequenceEnumStringsCoverKnownAndUnknownValues(t *testing.T) {
 	}
 	if got := FragmentType(99).String(); !strings.Contains(got, "99") {
 		t.Errorf("unknown fragment rendered as %q", got)
-	}
-
-	for value := EventMessage; value <= EventNote; value++ {
-		if strings.Contains(value.String(), "EventKind") {
-			t.Errorf("known event %d rendered as unknown", value)
-		}
-	}
-	if got := EventKind(99).String(); !strings.Contains(got, "99") {
-		t.Errorf("unknown event rendered as %q", got)
-	}
-
-	for value := SolidArrow; value <= BidirectionalDotted; value++ {
-		if strings.Contains(value.String(), "ArrowType") {
-			t.Errorf("known arrow %d rendered as unknown", value)
-		}
-	}
-	if got := ArrowType(99).String(); !strings.Contains(got, "99") {
-		t.Errorf("unknown arrow rendered as %q", got)
 	}
 }

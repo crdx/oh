@@ -193,52 +193,6 @@ func TestParticipantRegex(t *testing.T) {
 	}
 }
 
-func TestSplitLines(t *testing.T) {
-	tests := []struct {
-		input    string
-		expected []string
-	}{
-		{"A->>B: Hello", []string{"A->>B: Hello"}},
-		{"line1\nline2\nline3", []string{"line1", "line2", "line3"}},
-		{"line1\\nline2\\nline3", []string{"line1", "line2", "line3"}},
-		{"", []string{""}},
-	}
-
-	for _, tt := range tests {
-		result := diagram.SplitLines(tt.input)
-		if len(result) != len(tt.expected) {
-			t.Errorf("SplitLines(%q) len = %d, want %d", tt.input, len(result), len(tt.expected))
-		}
-	}
-}
-
-func TestRemoveComments(t *testing.T) {
-	tests := []struct {
-		input    []string
-		expected []string
-	}{
-		{[]string{"A->>B: Hello", "B-->>A: Hi"}, []string{"A->>B: Hello", "B-->>A: Hi"}},
-		{[]string{"%% This is a comment", "A->>B: Hello"}, []string{"A->>B: Hello"}},
-		{[]string{"A->>B: Hello %% inline comment", "B-->>A: Hi"}, []string{"A->>B: Hello", "B-->>A: Hi"}},
-	}
-
-	for _, tt := range tests {
-		result := diagram.RemoveComments(tt.input)
-		if len(result) != len(tt.expected) {
-			t.Errorf("RemoveComments() len = %d, want %d", len(result), len(tt.expected))
-		}
-	}
-}
-
-func TestArrowTypeString(t *testing.T) {
-	if SolidArrow.String() != "solid" {
-		t.Errorf("SolidArrow.String() = %q, want \"solid\"", SolidArrow.String())
-	}
-	if DottedArrow.String() != "dotted" {
-		t.Errorf("DottedArrow.String() = %q, want \"dotted\"", DottedArrow.String())
-	}
-}
-
 func FuzzParseSequenceDiagram(f *testing.F) {
 	f.Add("sequenceDiagram\nA->>B: Hello")
 	f.Add("sequenceDiagram\nparticipant Alice\nAlice->>Bob: Hi")

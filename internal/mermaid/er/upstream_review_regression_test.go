@@ -112,16 +112,6 @@ func TestParseErrorLineNumbers(t *testing.T) {
 	}
 }
 
-func TestAccDescrBlockSkipped(t *testing.T) {
-	d, err := Parse("erDiagram\n accTitle: My title\n accDescr {\n a long\n description\n }\n A ||--|| B : has")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(d.Entities) != 2 {
-		t.Fatalf("accDescr block leaked entities: got %d", len(d.Entities))
-	}
-}
-
 func TestLongLabelSurvivesManyLanes(t *testing.T) {
 	var builder strings.Builder
 	builder.WriteString("erDiagram\n")

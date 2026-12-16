@@ -103,23 +103,6 @@ const (
 	EventNote
 )
 
-func (self EventKind) String() string {
-	switch self {
-	case EventMessage:
-		return "message"
-	case EventFragmentStart:
-		return "fragment-start"
-	case EventFragmentDivider:
-		return "fragment-divider"
-	case EventFragmentEnd:
-		return "fragment-end"
-	case EventNote:
-		return "note"
-	default:
-		return fmt.Sprintf("EventKind(%d)", int(self))
-	}
-}
-
 type Event struct {
 	Kind     EventKind
 	Message  *Message
@@ -171,33 +154,6 @@ const (
 	BidirectionalSolid
 	BidirectionalDotted
 )
-
-func (self ArrowType) String() string {
-	switch self {
-	case SolidArrow:
-		return "solid"
-	case DottedArrow:
-		return "dotted"
-	case SolidOpen:
-		return "solid-open"
-	case DottedOpen:
-		return "dotted-open"
-	case SolidCross:
-		return "solid-cross"
-	case DottedCross:
-		return "dotted-cross"
-	case SolidPoint:
-		return "solid-point"
-	case DottedPoint:
-		return "dotted-point"
-	case BidirectionalSolid:
-		return "bidirectional-solid"
-	case BidirectionalDotted:
-		return "bidirectional-dotted"
-	default:
-		return fmt.Sprintf("ArrowType(%d)", int(self))
-	}
-}
 
 func (self ArrowType) isDotted() bool {
 	switch self {

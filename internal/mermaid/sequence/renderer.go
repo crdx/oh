@@ -93,11 +93,6 @@ func Render(sd *SequenceDiagram, config *diagram.Config) (string, error) {
 	layout := calculateLayout(sd, config)
 
 	events := sd.Events
-	if len(events) == 0 {
-		for _, msg := range sd.Messages {
-			events = append(events, Event{Kind: EventMessage, Message: msg})
-		}
-	}
 
 	if gutter := (fragmentDepth(events) - 1) * frameIndent; gutter > 0 {
 		shiftLayoutRight(layout, gutter)

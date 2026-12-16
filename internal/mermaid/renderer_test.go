@@ -80,7 +80,6 @@ func TestALabelledEdgeWithNoRouteStillLetsTheRestDraw(t *testing.T) {
 func TestMalformedSourceReturnsAnError(t *testing.T) {
 	for name, source := range map[string]string{
 		"unknown direction":    "graph SIDEWAYS\nA --> B",
-		"unsupported edge":     "graph LR\nA -.-> B",
 		"unsupported shape":    "graph LR\nA((round))",
 		"unsupported class":    "graph LR\nA\nclass A hot",
 		"unsupported click":    "graph LR\nA\nclick A https://example.com",

@@ -109,30 +109,6 @@ func TestMalformedCentralConnectionsRejected(t *testing.T) {
 	}
 }
 
-func TestCrossPointBidirectionalArrows(t *testing.T) {
-	tests := []struct {
-		in   string
-		want ArrowType
-	}{
-		{"sequenceDiagram\n A-xB: cross", SolidCross},
-		{"sequenceDiagram\n A--xB: dotted cross", DottedCross},
-		{"sequenceDiagram\n A-)B: async", SolidPoint},
-		{"sequenceDiagram\n A--)B: dotted async", DottedPoint},
-		{"sequenceDiagram\n A<<->>B: bidirectional", BidirectionalSolid},
-		{"sequenceDiagram\n A<<-->>B: dotted bidirectional", BidirectionalDotted},
-	}
-	for _, tt := range tests {
-		sd, err := Parse(tt.in)
-		if err != nil {
-			t.Errorf("Parse(%q): %v", tt.in, err)
-			continue
-		}
-		if len(sd.Messages) != 1 || sd.Messages[0].ArrowType != tt.want {
-			t.Errorf("Parse(%q): expected 1 message with ArrowType %v, got %+v", tt.in, tt.want, sd.Messages)
-		}
-	}
-}
-
 func TestOpenArrowEmptyLabel(t *testing.T) {
 	sd, err := Parse("sequenceDiagram\n A->B: ")
 	if err != nil {

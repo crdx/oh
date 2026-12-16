@@ -21,6 +21,8 @@ func TestStripFrontmatter(t *testing.T) {
 		{"leading blank lines", "\n\n---\ntitle: t\n---\ndiagram", "diagram", "t"},
 		{"matching indented delimiters", "  ---\n  title: t\n  ---\ndiagram", "diagram", "t"},
 		{"mismatched closing indent not a close", "---\ntitle: t\n   ---\ndiagram", "---\ntitle: t\n   ---\ndiagram", ""},
+		{"title after config block", "---\nconfig:\n  theme: dark\ntitle: Known\n---\ndiagram", "diagram", "Known"},
+		{"wrong closing indentation", "  ---\n  title: Incomplete\n---\ngraph LR", "  ---\n  title: Incomplete\n---\ngraph LR", ""},
 		{"indented title is not the title", "---\nconfig:\n  title: nested\n---\ndiagram", "diagram", ""},
 		{"crlf input", "---\r\ntitle: t\r\n---\r\ndiagram", "diagram", "t"},
 		{"multiline themeCSS config", "---\nconfig:\n  themeCSS: |\n    rect { fill: red; }\n---\nerDiagram", "erDiagram", ""},

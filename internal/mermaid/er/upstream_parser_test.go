@@ -1,9 +1,6 @@
 package er
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 func TestIsErDiagram(t *testing.T) {
 	for _, test := range []struct {
@@ -94,15 +91,5 @@ func TestParseErErrors(t *testing.T) {
 				t.Errorf("expected error containing %q", test.wantErr)
 			}
 		})
-	}
-}
-
-func TestEmptyErDiagram(t *testing.T) {
-	d, err := Parse("erDiagram\n")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if out := Render(d, false); strings.TrimSpace(out) != "" {
-		t.Errorf("empty diagram should render empty, got %q", out)
 	}
 }

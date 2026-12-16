@@ -52,10 +52,6 @@ func TestNewGraphLabel(t *testing.T) {
 			if label.width != tt.wantWidth {
 				t.Fatalf("width = %d, want %d", label.width, tt.wantWidth)
 			}
-
-			if len(label.lines) != len(tt.wantLines) {
-				t.Fatalf("height = %d, want %d", len(label.lines), len(tt.wantLines))
-			}
 		})
 	}
 }

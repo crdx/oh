@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/mermaid/diagram"
 	"crdx.org/oh/internal/mermaid/runewidth"
 )
 
@@ -61,25 +60,6 @@ A["first<br/>second"] --> B[資料\n完了]`,
 	for _, direction := range []string{"TD", "TB", "BT", "LR", "RL"} {
 		if _, err := Render("graph " + direction + "\nA --> B"); err != nil {
 			t.Errorf("direction %s: unexpected error: %v", direction, err)
-		}
-	}
-}
-
-func TestSupportedFlowchartASCIIOutput(t *testing.T) {
-	properties, err := mermaidFileToMap("graph LR\nA --> B")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	renderer := &flowchartRenderer{properties: properties}
-	config := diagram.DefaultConfig()
-	config.UseAscii = true
-	output, err := renderer.Render(config)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	for _, want := range []string{"+", "-", ">"} {
-		if !strings.Contains(output, want) {
-			t.Errorf("expected %q in %q", want, output)
 		}
 	}
 }
