@@ -313,6 +313,74 @@ func TestArchivedMetadataIsCachedAndInvalidatedWithTheArchive(t *testing.T) {
 	}
 }
 
+func TestAnArchivedJournalHeadIsListedFromTheCacheWhileTheArchiveIsUnchanged(t *testing.T) {
+	directory, name := archivedSession(t)
+	want, err := session.HeadSummary(directory, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.Archive(directory, name); err != nil {
+		t.Fatal(err)
+	}
+
+	archivePath := session.ArchivePath(directory, name)
+	info, err := os.Stat(archivePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(archivePath, make([]byte, info.Size()), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(archivePath, info.ModTime(), info.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+
+	entries, err := session.Entries(directory)
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("got entries %v and %v", entries, err)
+	}
+	if entries[0].ID != want.ID || !entries[0].StartedAt.Equal(want.Time) || entries[0].Format != session.JournalFormat {
+		t.Errorf("listed %#v from the cache, want the head %#v", entries[0], want)
+	}
+	if meta, err := session.ReadMeta(directory, name); err != nil || meta.Name != name {
+		t.Errorf("read the listing as %#v and %v, want it from the cache", meta, err)
+	}
+
+	later := info.ModTime().Add(time.Second)
+	if err := os.Chtimes(archivePath, later, later); err != nil {
+		t.Fatal(err)
+	}
+	if entries, err := session.Entries(directory); err != nil || len(entries) != 0 {
+		t.Errorf("expected the changed archive to be read again and skipped, got %v and %v", entries, err)
+	}
+}
+
+func TestReadingAnArchivedJournalHeadCachesTheListingBesideIt(t *testing.T) {
+	directory, name := archivedSession(t)
+	if err := session.Archive(directory, name); err != nil {
+		t.Fatal(err)
+	}
+	cachePath := filepath.Join(directory, name+".meta-cache")
+	if err := os.Remove(cachePath); err != nil {
+		t.Fatal(err)
+	}
+
+	head, err := session.HeadSummary(directory, name)
+	if err != nil || head.Kind != session.Head || head.Version != session.JournalFormat {
+		t.Fatalf("read the archived head as %#v and %v", head, err)
+	}
+
+	cached, err := os.ReadFile(cachePath) //nolint:gosec // a path below the test directory
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{`"meta":`, `"head":`, head.ID} {
+		if !bytes.Contains(cached, []byte(field)) {
+			t.Errorf("the cache lacks %s: %s", field, cached)
+		}
+	}
+}
+
 func TestDeletingAnArchiveRemovesItsMetadataCache(t *testing.T) {
 	directory, name := archivedSession(t)
 	if err := session.Archive(directory, name); err != nil {

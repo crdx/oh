@@ -649,7 +649,13 @@ func ReadMeta(directory string, name string) (*Meta, error) {
 		return nil, err
 	}
 
-	file, err := openStoredFile(directory, name, metaName)
+	file, err := os.Open(metaPath(directory, name))
+	if errors.Is(err, fs.ErrNotExist) && IsArchived(directory, name) {
+		return ArchivedMeta(directory, name)
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("%w %q", ErrNotFound, name)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -905,12 +911,26 @@ func ListNames(directory string) ([]string, []string, error) {
 }
 
 func HeadSummary(directory string, name string) (Line, error) {
-	file, err := OpenJournal(directory, name)
+	if err := validateName(name); err != nil {
+		return Line{}, err
+	}
+
+	file, err := os.Open(journalPath(directory, name))
+	if errors.Is(err, fs.ErrNotExist) && IsArchived(directory, name) {
+		return archivedHeadSummary(directory, name)
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return Line{}, fmt.Errorf("%w %q", ErrNotFound, name)
+	}
 	if err != nil {
 		return Line{}, err
 	}
 	defer func() { _ = file.Close() }()
 
+	return readHeadSummary(file)
+}
+
+func readHeadSummary(file io.Reader) (Line, error) {
 	decoder := json.NewDecoder(bufio.NewReaderSize(file, 8192))
 	if _, err := decoder.Token(); err != nil {
 		return Line{}, err

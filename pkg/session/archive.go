@@ -79,9 +79,7 @@ func Archive(directory string, name string) error {
 		return err
 	}
 
-	if meta, err := ReadMeta(directory, name); err == nil {
-		cacheArchivedMeta(directory, name, meta)
-	}
+	_, _ = archiveSummaryOf(directory, name)
 	if err := os.RemoveAll(Dir(directory, name)); err != nil {
 		return err
 	}
@@ -368,70 +366,127 @@ func Unarchived(directory string, name string, change func() error) error {
 }
 
 func ArchivedMeta(directory string, name string) (*Meta, error) {
-	if err := validateName(name); err != nil {
+	summary, err := archiveSummaryOf(directory, name)
+	if err != nil {
 		return nil, err
+	}
+	if summary.Meta == nil {
+		return nil, fmt.Errorf("the archive holds no %q", path.Join(name, metaName))
+	}
+	return decodeMeta(summary.Meta, name)
+}
+
+func archivedHeadSummary(directory string, name string) (Line, error) {
+	summary, err := archiveSummaryOf(directory, name)
+	if err != nil {
+		return Line{}, err
+	}
+	if summary.Head == nil {
+		return Line{}, fmt.Errorf("the archive holds no readable %q", path.Join(name, journalName))
+	}
+	return *summary.Head, nil
+}
+
+type archiveSummary struct {
+	Size       int64           `json:"size"`
+	ModifiedAt time.Time       `json:"modified_at"`
+	Meta       json.RawMessage `json:"meta"`
+	Head       *Line           `json:"head"`
+}
+
+func (self archiveSummary) isComplete() bool {
+	return self.Meta != nil && self.Head != nil
+}
+
+func archiveSummaryOf(directory string, name string) (archiveSummary, error) {
+	if err := validateName(name); err != nil {
+		return archiveSummary{}, err
 	}
 	archivePath := ArchivePath(directory, name)
 	archiveInfo, err := os.Stat(archivePath)
 	if err != nil || !archiveInfo.Mode().IsRegular() {
-		return nil, fmt.Errorf("%w %q", ErrNotArchived, name)
+		return archiveSummary{}, fmt.Errorf("%w %q", ErrNotArchived, name)
 	}
-	if cachedMeta, ok := readArchivedMetaCache(directory, name, archiveInfo); ok {
-		return cachedMeta, nil
+	if summary, ok := readArchiveSummary(directory, name, archiveInfo); ok {
+		return summary, nil
 	}
 
-	encodedMeta, err := readArchivedFile(archivePath, path.Join(name, metaName))
+	summary, err := summariseArchive(archivePath, name)
 	if err != nil {
-		return nil, err
+		return archiveSummary{}, err
 	}
-	meta, err := decodeMeta(encodedMeta, name)
-	if err == nil {
-		cacheArchivedMeta(directory, name, meta)
-	}
-	return meta, err
+	writeArchiveSummary(directory, name, archiveInfo, summary)
+	return summary, nil
 }
 
-type archivedMetaCache struct {
-	Size       int64           `json:"size"`
-	ModifiedAt time.Time       `json:"modified_at"`
-	Meta       json.RawMessage `json:"meta"`
+func summariseArchive(archivePath string, name string) (archiveSummary, error) {
+	file, err := os.Open(archivePath) //nolint:gosec // a path built from a validated session name
+	if err != nil {
+		return archiveSummary{}, err
+	}
+	defer func() { _ = file.Close() }()
+
+	decompress, err := gzip.NewReader(file)
+	if err != nil {
+		return archiveSummary{}, err
+	}
+	defer func() { _ = decompress.Close() }()
+
+	var summary archiveSummary
+	archive := tar.NewReader(decompress)
+	for !summary.isComplete() {
+		header, err := archive.Next()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return archiveSummary{}, err
+		}
+
+		switch path.Clean(header.Name) {
+		case path.Join(name, metaName):
+			if summary.Meta, err = io.ReadAll(io.LimitReader(archive, maxHeadLine)); err != nil {
+				return archiveSummary{}, err
+			}
+		case path.Join(name, journalName):
+			if head, err := readHeadSummary(archive); err == nil {
+				summary.Head = &head
+			}
+		}
+	}
+
+	return summary, nil
 }
 
 func archiveMetaCachePath(directory string, name string) string {
 	return filepath.Join(directory, name+ArchiveMetaCacheSuffix)
 }
 
-func readArchivedMetaCache(directory string, name string, archiveInfo os.FileInfo) (*Meta, bool) {
+func readArchiveSummary(directory string, name string, archiveInfo os.FileInfo) (archiveSummary, bool) {
 	file, err := os.Open(archiveMetaCachePath(directory, name))
 	if err != nil {
-		return nil, false
+		return archiveSummary{}, false
 	}
 	defer func() { _ = file.Close() }()
-	encodedCache, err := io.ReadAll(io.LimitReader(file, maxHeadLine+1))
-	if err != nil || len(encodedCache) > maxHeadLine {
-		return nil, false
+	encodedSummary, err := io.ReadAll(io.LimitReader(file, maxHeadLine+1))
+	if err != nil || len(encodedSummary) > maxHeadLine {
+		return archiveSummary{}, false
 	}
-	var cacheEntry archivedMetaCache
-	if json.Unmarshal(encodedCache, &cacheEntry) != nil || cacheEntry.Size != archiveInfo.Size() ||
-		!cacheEntry.ModifiedAt.Equal(archiveInfo.ModTime()) {
-		return nil, false
+	var summary archiveSummary
+	if json.Unmarshal(encodedSummary, &summary) != nil || summary.Size != archiveInfo.Size() ||
+		!summary.ModifiedAt.Equal(archiveInfo.ModTime()) || !summary.isComplete() {
+		return archiveSummary{}, false
 	}
-	meta, err := decodeMeta(cacheEntry.Meta, name)
-	return meta, err == nil
+	return summary, true
 }
 
-func cacheArchivedMeta(directory string, name string, meta *Meta) {
-	archiveInfo, err := os.Stat(ArchivePath(directory, name))
-	if err != nil {
+func writeArchiveSummary(directory string, name string, archiveInfo os.FileInfo, summary archiveSummary) {
+	if !summary.isComplete() {
 		return
 	}
-	encodedMeta, err := json.Marshal(meta)
-	if err != nil {
-		return
-	}
-	encodedCache, err := json.Marshal(archivedMetaCache{
-		Size: archiveInfo.Size(), ModifiedAt: archiveInfo.ModTime(), Meta: encodedMeta,
-	})
+	summary.Size = archiveInfo.Size()
+	summary.ModifiedAt = archiveInfo.ModTime()
+	encodedSummary, err := json.Marshal(summary)
 	if err != nil {
 		return
 	}
@@ -440,7 +495,7 @@ func cacheArchivedMeta(directory string, name string, meta *Meta) {
 		return
 	}
 	defer func() { _ = os.Remove(file.Name()) }()
-	if _, err := file.Write(encodedCache); err != nil {
+	if _, err := file.Write(encodedSummary); err != nil {
 		_ = file.Close()
 		return
 	}
@@ -448,16 +503,6 @@ func cacheArchivedMeta(directory string, name string, meta *Meta) {
 		return
 	}
 	_ = os.Rename(file.Name(), archiveMetaCachePath(directory, name))
-}
-
-func readArchivedFile(archivePath string, storedName string) ([]byte, error) {
-	archivedFile, err := openArchivedFile(archivePath, storedName)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = archivedFile.Close() }()
-
-	return io.ReadAll(io.LimitReader(archivedFile, maxHeadLine))
 }
 
 type archivedFile struct {
