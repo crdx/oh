@@ -260,11 +260,7 @@ func (self *realSubagentFixture) awaitChild(t *testing.T, name string) *store.Se
 
 func requireOneRealParentSession(t *testing.T, fixture *realSubagentFixture) {
 	t.Helper()
-	sessions, err := store.List(fixture.sessions)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(sessions) != 1 {
+	if sessions := storedSessionsIn(t, fixture.sessions); len(sessions) != 1 {
 		t.Fatalf("got %d parent sessions, want one", len(sessions))
 	}
 }

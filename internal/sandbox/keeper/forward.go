@@ -54,13 +54,6 @@ func (self *Keeper) CloseForward(port uint16) error {
 	return crossing.Close()
 }
 
-func (self *Keeper) GetForwardPorts() []uint16 {
-	self.forwardsMutex.Lock()
-	defer self.forwardsMutex.Unlock()
-
-	return slices.Sorted(maps.Keys(self.forwards))
-}
-
 func (self *Keeper) closeForwards() {
 	self.forwardsMutex.Lock()
 	crossings := slices.Collect(maps.Values(self.forwards))

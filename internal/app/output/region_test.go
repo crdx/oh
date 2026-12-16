@@ -401,7 +401,7 @@ func TestTheCursorComesBackWhenTheInputIsTakenAgain(t *testing.T) {
 func TestAHiddenRowsNoticeNeitherWrapsNorMovesTheDrawing(t *testing.T) {
 	screen, _ := region()
 
-	screen.DrawAnswer(width.HardRows([]string{strings.Repeat("x", screen.columns)}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{strings.Repeat("x", screen.columns)}))
 	before := screen.sealedState()
 
 	notice := screen.hiddenRowsNotice(3)

@@ -158,8 +158,7 @@ func (self *Stream) Observe(event Event) bool {
 	return true
 }
 
-func (self *Stream) SetCancelled(isCancelled bool) { self.state.IsCancelled = isCancelled }
-func (self *Stream) MarkFinished(at time.Time)     { self.state.FinishedAt = at }
+func (self *Stream) MarkFinished(at time.Time) { self.state.FinishedAt = at }
 
 func (self *Stream) Finish() {
 	self.state.Running = false

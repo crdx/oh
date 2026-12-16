@@ -20,7 +20,7 @@ func sourceFixture(t *testing.T) *slash.Source {
 				WithArgumentUsage("<target>"),
 			slash.Command{Name: "grant", Description: "Grant path access.", Run: commandHandler}.
 				WithArguments("r", "rx").
-				WithPathArgumentAfter("r", "rx").
+				WithPathArgumentAfterMatching(func(argument string) bool { return argument == "r" || argument == "rx" }).
 				WithArgumentUsage("{r|rx} <path>").
 				WithCompletionUsage("<access> <path>"),
 			slash.Command{Name: "quit", Run: commandHandler},

@@ -311,10 +311,6 @@ func (self *Config) Info(context segment.Context) (modal.Section, error) {
 	return fields, nil
 }
 
-func (self *Config) Render(position segment.Position, context segment.Context) string {
-	return Render(self.layout, position, context)
-}
-
 func (self *Config) RenderRuler(positions [3]segment.Position, context segment.Context, cells int, overrides segment.Layout) input.Ruler {
 	layout := make(segment.Layout, len(positions))
 	for _, position := range positions {

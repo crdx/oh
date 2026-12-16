@@ -90,34 +90,6 @@ func (self *Buffer) MoveWordRight() {
 	self.cursor = self.wordEnd()
 }
 
-func (self *Buffer) MoveUp() bool {
-	start := self.lineStart()
-	if start == 0 {
-		return false
-	}
-
-	column := self.cursor - start
-	above := self.lineStartAt(start - 1)
-
-	self.cursor = min(above+column, start-1)
-
-	return true
-}
-
-func (self *Buffer) MoveDown() bool {
-	end := self.lineEnd()
-	if end == len(self.runes) {
-		return false
-	}
-
-	column := self.cursor - self.lineStart()
-	below := end + 1
-
-	self.cursor = min(below+column, self.lineEndAt(below))
-
-	return true
-}
-
 func (self *Buffer) DeleteBackward() {
 	if self.cursor > 0 {
 		self.remove(self.cursor-1, self.cursor)

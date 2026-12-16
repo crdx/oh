@@ -8,7 +8,6 @@ import (
 	"net"
 	"os"
 	"os/exec"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -28,9 +27,6 @@ func TestForwardingAPortListensOnceAndSaysSoWhenItIsAlreadyOpen(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = keeperProcess.CloseForward(port) })
 
-	if forwardPorts := keeperProcess.GetForwardPorts(); !slices.Equal(forwardPorts, []uint16{port}) {
-		t.Errorf("got forwarded ports %v, want [%d]", forwardPorts, port)
-	}
 	if err := keeperProcess.OpenForward(t.Context(), testForwardHost, port); err == nil {
 		t.Error("forwarding a port twice was allowed")
 	} else if !strings.Contains(err.Error(), "already forwarded") {
@@ -47,9 +43,6 @@ func TestRevokingAPortClosesItAndSaysSoWhenItWasNotOpen(t *testing.T) {
 	}
 	if err := keeperProcess.CloseForward(port); err != nil {
 		t.Fatalf("could not hide port %d: %v", port, err)
-	}
-	if forwardPorts := keeperProcess.GetForwardPorts(); len(forwardPorts) != 0 {
-		t.Errorf("got forwarded ports %v, want none", forwardPorts)
 	}
 	if err := keeperProcess.CloseForward(port); err == nil {
 		t.Error("revoking a port that was not forwarded was allowed")

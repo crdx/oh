@@ -259,10 +259,10 @@ func (self *Screen) emit(text string) {
 	self.owedNewlines += strings.Count(fittedText, "\n")
 }
 
-func (self *Screen) writeRows(rows []width.ScreenRow, shouldLinkPaths bool) {
+func (self *Screen) writeRows(rows []width.ScreenRow) {
 	texts := make([]string, len(rows))
 	for at, row := range rows {
-		texts[at] = self.linkifyRows(row.Text, shouldLinkPaths)
+		texts[at] = row.Text
 	}
 
 	if strings.Join(texts, "") == "" && len(rows) <= 1 {

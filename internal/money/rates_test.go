@@ -141,7 +141,7 @@ func TestAnUnquotedCurrencyIsRefused(t *testing.T) {
 		t.Fatal("expected an error when nothing was quoted")
 	}
 
-	if !Load(path, "GBP").IsDollar() {
+	if Load(path, "GBP") != Dollar() {
 		t.Error("expected an unquoted currency to stay in dollars")
 	}
 }
@@ -161,7 +161,7 @@ func TestTheCurrencyInUseFollowsWhatTheCacheHoldsAfterEnsuring(t *testing.T) {
 	const unreachable = "http://127.0.0.1:1"
 	path := filepath.Join(t.TempDir(), "rates.json")
 
-	if pounds, err := ensuredCurrency(t, unreachable, path, "GBP"); err == nil || !pounds.IsDollar() {
+	if pounds, err := ensuredCurrency(t, unreachable, path, "GBP"); err == nil || pounds != Dollar() {
 		t.Errorf("with nothing cached and nothing reachable got %+v and %v, want dollars and an error", pounds, err)
 	}
 
@@ -189,7 +189,7 @@ func TestTheCurrencyInUseFollowsWhatTheCacheHoldsAfterEnsuring(t *testing.T) {
 	}
 
 	for _, code := range []string{"", DollarCode} {
-		if currency, err := ensuredCurrency(t, unreachable, path, code); err != nil || !currency.IsDollar() {
+		if currency, err := ensuredCurrency(t, unreachable, path, code); err != nil || currency != Dollar() {
 			t.Errorf("for %q got %+v and %v, want dollars", code, currency, err)
 		}
 	}

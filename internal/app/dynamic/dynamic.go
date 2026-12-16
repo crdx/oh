@@ -171,16 +171,6 @@ func (self *Block) RowsWithPriority(columns int) ([]string, []int) {
 	return rows, priority
 }
 
-func (self *Block) FinaliseRow(
-	rowIndex int,
-	state RowState,
-	timeTaken time.Duration,
-	summary string,
-	metrics string,
-) {
-	self.finaliseRow(rowIndex, nil, state, timeTaken, summary, metrics)
-}
-
 func (self *Block) FinaliseRowWithLabel(
 	rowIndex int,
 	label Label,

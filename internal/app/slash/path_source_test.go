@@ -17,7 +17,7 @@ func pathSourceFixture(t *testing.T, directory string) *slash.PathSource {
 	registry := mustRegistry(t, mustSet(t, "/",
 		slash.Command{Name: "grant", Run: commandHandler}.
 			WithArguments("r", "rw").
-			WithPathArgumentAfter("r", "rw"),
+			WithPathArgumentAfterMatching(func(argument string) bool { return argument == "r" || argument == "rw" }),
 		slash.Command{Name: "open", Run: commandHandler}.WithArguments("workspace"),
 	))
 	return slash.NewPathSource(directory, func() slash.Registry { return registry })

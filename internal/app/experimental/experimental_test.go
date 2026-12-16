@@ -95,16 +95,14 @@ func TestAToggleWrittenAsTheWrongKindIsComplainedAbout(t *testing.T) {
 func TestAToggleWrittenAsItsDeclaredKindIsAccepted(t *testing.T) {
 	complaints := check(
 		map[Name]Kind{
-			"quiet":   BooleanKind,
-			"label":   TextKind,
-			"rounds":  WholeNumberKind,
-			"portion": DecimalNumberKind,
+			"quiet":  BooleanKind,
+			"label":  TextKind,
+			"rounds": WholeNumberKind,
 		},
 		map[string]any{
-			"quiet":   true,
-			"label":   "loud",
-			"rounds":  int64(3),
-			"portion": 0.5,
+			"quiet":  true,
+			"label":  "loud",
+			"rounds": int64(3),
 		},
 	)
 
@@ -123,10 +121,9 @@ func TestComplaintsArriveInNameOrder(t *testing.T) {
 
 func TestTogglesReadEveryKindAndFallBackWhereNothingSaysOtherwise(t *testing.T) {
 	toggles := New(map[string]any{
-		"quiet":   true,
-		"label":   "loud",
-		"rounds":  int64(3),
-		"portion": 0.5,
+		"quiet":  true,
+		"label":  "loud",
+		"rounds": int64(3),
 	})
 
 	if !toggles.IsEnabled("quiet") {
@@ -138,9 +135,6 @@ func TestTogglesReadEveryKindAndFallBackWhereNothingSaysOtherwise(t *testing.T) 
 	if got := toggles.GetWholeNumber("rounds", 1); got != 3 {
 		t.Errorf("rounds is %d", got)
 	}
-	if got := toggles.GetDecimalNumber("portion", 1); got != 0.5 {
-		t.Errorf("portion is %v", got)
-	}
 
 	if toggles.IsEnabled("absent") {
 		t.Error("an absent toggle should be disabled")
@@ -150,9 +144,6 @@ func TestTogglesReadEveryKindAndFallBackWhereNothingSaysOtherwise(t *testing.T) 
 	}
 	if got := toggles.GetWholeNumber("absent", 7); got != 7 {
 		t.Errorf("absent whole number is %d", got)
-	}
-	if got := toggles.GetDecimalNumber("absent", 7); got != 7 {
-		t.Errorf("absent decimal number is %v", got)
 	}
 }
 
@@ -199,12 +190,11 @@ func TestNoTogglesAtAllReadAsTheirFallbacks(t *testing.T) {
 
 func TestEveryKindSaysWhatAToggleOfItHolds(t *testing.T) {
 	for kind, want := range map[Kind]string{
-		BooleanKind:       "true or false",
-		TextKind:          "a string",
-		WholeNumberKind:   "a whole number",
-		DecimalNumberKind: "a number",
-		DurationKind:      "a positive duration string, such as 10m",
-		Kind(-1):          "a value",
+		BooleanKind:     "true or false",
+		TextKind:        "a string",
+		WholeNumberKind: "a whole number",
+		DurationKind:    "a positive duration string, such as 10m",
+		Kind(-1):        "a value",
 	} {
 		if got := kind.String(); got != want {
 			t.Errorf("kind %d says %q, want %q", int(kind), got, want)

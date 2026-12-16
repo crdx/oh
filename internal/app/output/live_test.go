@@ -20,26 +20,6 @@ func region() (*Screen, *strings.Builder) {
 	return &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 24}, screenOutput
 }
 
-func TestOnlyTheAnswerIsLinked(t *testing.T) {
-	workspace := t.TempDir()
-	path := filepath.Join(workspace, "cmd", "oh", "draw.go")
-	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
-		t.Fatalf("prepare directory: %v", err)
-	}
-	if err := os.WriteFile(path, nil, 0o600); err != nil {
-		t.Fatalf("prepare file: %v", err)
-	}
-
-	screen, screenOutput := region()
-	screen.LinkPathsUnder(link.Roots{Workspace: workspace})
-	screen.OpenTool(textBlock{text: style.Subtle("cmd/oh/") + style.Subject("draw.go")})
-	screen.DrawAnswer(width.HardRows([]string{"see cmd/oh/draw.go"}))
-
-	if count := strings.Count(screenOutput.String(), "\x1b]8;;file://"); count != 1 {
-		t.Errorf("expected only the answer linked, got %d links in %q", count, screenOutput)
-	}
-}
-
 func TestTerminalNoticePathsAreLinkedAsHostPaths(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "notice.txt")
 	if err := os.WriteFile(path, nil, 0o600); err != nil {
@@ -74,10 +54,10 @@ func TestPathsStayPlainWhenScrollbackIsRedirected(t *testing.T) {
 func TestOnlyTheRowsThatChangedArePaintedAgain(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.DrawAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
 	screenOutput.Reset()
 
-	screen.DrawAnswer(width.HardRows([]string{"one", "two", "three!"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three!"}))
 
 	got := screenOutput.String()
 
@@ -93,10 +73,10 @@ func TestOnlyTheRowsThatChangedArePaintedAgain(t *testing.T) {
 func TestARowAddedBelowTheRestOpensARowOfItsOwn(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.DrawAnswer(width.HardRows([]string{"one", "two"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"}))
 	screenOutput.Reset()
 
-	screen.DrawAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
 
 	if want := "\r\nthree" + eraseRow; !strings.Contains(screenOutput.String(), want) {
 		t.Errorf("expected the new row on a row of its own, got %q", screenOutput.String())
@@ -106,10 +86,10 @@ func TestARowAddedBelowTheRestOpensARowOfItsOwn(t *testing.T) {
 func TestARowRewrittenHigherUpIsReachedByMovingBackToIt(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.DrawAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
 	screenOutput.Reset()
 
-	screen.DrawAnswer(width.HardRows([]string{"one", "TWO", "three"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "TWO", "three"}))
 
 	got := screenOutput.String()
 
@@ -129,7 +109,7 @@ func TestADifferenceAboveTheScreenIsReportedRatherThanRepaired(t *testing.T) {
 
 	rows := []string{"one", "two", "three", "four", "five", "six"}
 
-	if !screen.DrawAnswer(width.HardRows(rows)) {
+	if !screen.DrawLinkedAnswer(width.HardRows(rows)) {
 		t.Fatal("expected the first drawing to be made")
 	}
 
@@ -137,11 +117,11 @@ func TestADifferenceAboveTheScreenIsReportedRatherThanRepaired(t *testing.T) {
 		t.Fatalf("expected %d rows committed to scrollback, got %q", len(rows)-4, width.Texts(screen.live.committedRows))
 	}
 
-	if screen.DrawAnswer(width.HardRows([]string{"ONE", "two", "three", "four", "five", "six"})) {
+	if screen.DrawLinkedAnswer(width.HardRows([]string{"ONE", "two", "three", "four", "five", "six"})) {
 		t.Error("expected a difference above the screen to be reported")
 	}
 
-	if !screen.DrawAnswer(width.HardRows([]string{"one", "two", "three", "four", "five", "SIX"})) {
+	if !screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three", "four", "five", "SIX"})) {
 		t.Error("expected a difference on the screen to be repaired")
 	}
 }
@@ -193,14 +173,14 @@ func TestSettledRowsBeyondTheDrawingCountAsEveryRow(t *testing.T) {
 func TestWritingOutsideTheRegionEndsIt(t *testing.T) {
 	screen, _ := region()
 
-	screen.DrawAnswer(width.HardRows([]string{"one", "two"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"}))
 	screen.Line("a line")
 
 	if screen.live.rows != nil {
 		t.Errorf("expected the region to be forgotten, got %q", width.Texts(screen.live.rows))
 	}
 
-	screen.DrawAnswer(width.HardRows([]string{"three"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"three"}))
 
 	if len(screen.live.rows) != 1 {
 		t.Errorf("expected a region of its own, got %q", width.Texts(screen.live.rows))
@@ -212,8 +192,8 @@ func TestWithoutATerminalTheAnswerIsWrittenOnceItIsWhole(t *testing.T) {
 
 	screen := New(screenOutput)
 
-	screen.DrawAnswer(width.HardRows([]string{"one"}))
-	screen.DrawAnswer(width.HardRows([]string{"one", "two"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"}))
 
 	if got := screenOutput.String(); got != "" {
 		t.Errorf("expected the answer to be held back until it was whole, got %q", got)
@@ -229,10 +209,10 @@ func TestWithoutATerminalTheAnswerIsWrittenOnceItIsWhole(t *testing.T) {
 func TestAFrameThatShrinksKeepsItsPaintedHeightUntilItIsSealed(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.DrawAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
 	screenOutput.Reset()
 
-	if !screen.DrawAnswer(width.HardRows([]string{"one", "two"})) {
+	if !screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"})) {
 		t.Fatal("expected a shorter set of rows to be repaired")
 	}
 
@@ -256,16 +236,16 @@ func TestRowsThatScrolledOffDoNotReturnWhenTheRegionShrinks(t *testing.T) {
 	screen, _ := region()
 	screen.lines = 4
 
-	if !screen.DrawAnswer(width.HardRows([]string{"one", "two", "three", "four", "five", "six"})) {
+	if !screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three", "four", "five", "six"})) {
 		t.Fatal("expected the first drawing to be made")
 	}
-	if !screen.DrawAnswer(width.HardRows([]string{"one", "two", "three", "four", "five"})) {
+	if !screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three", "four", "five"})) {
 		t.Fatal("expected the visible end of the region to be shortened")
 	}
 	if len(screen.live.committedRows) != 2 {
 		t.Fatalf("expected the first two rows to remain committed, got %q", width.Texts(screen.live.committedRows))
 	}
-	if screen.DrawAnswer(width.HardRows([]string{"one", "TWO", "three", "four", "five"})) {
+	if screen.DrawLinkedAnswer(width.HardRows([]string{"one", "TWO", "three", "four", "five"})) {
 		t.Error("expected a change to a row that remains offscreen to require a replay")
 	}
 }
@@ -273,14 +253,14 @@ func TestRowsThatScrolledOffDoNotReturnWhenTheRegionShrinks(t *testing.T) {
 func TestAFrameWithNoRowsErasesWhatWasDrawn(t *testing.T) {
 	screen, screenOutput := region()
 
-	if !screen.DrawAnswer(nil) {
+	if !screen.DrawLinkedAnswer(nil) {
 		t.Error("expected nothing drawn against nothing to be no trouble")
 	}
 
-	screen.DrawAnswer(width.HardRows([]string{"``"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"``"}))
 	screenOutput.Reset()
 
-	if !screen.DrawAnswer(nil) {
+	if !screen.DrawLinkedAnswer(nil) {
 		t.Fatal("expected an empty frame to be repaired")
 	}
 
@@ -293,7 +273,7 @@ func TestDiscardingLiveReasoningLeavesNoScrollback(t *testing.T) {
 	var screenOutput strings.Builder
 	screen := New(&screenOutput)
 
-	screen.DrawReasoning([]string{"half a thought"})
+	screen.DrawArrivingReasoning([]string{"half a thought"}, 1)
 	if !screen.DiscardLive() {
 		t.Fatal("expected the live region to remain erasable")
 	}
@@ -315,7 +295,7 @@ func TestDiscardingLiveReasoningLeavesTheDrawingWhereItWas(t *testing.T) {
 	before := screen.sealedState()
 	beforeFrame := screen.canvas.rows
 
-	screen.DrawReasoning([]string{"half a thought", "and the rest of it"})
+	screen.DrawArrivingReasoning([]string{"half a thought", "and the rest of it"}, 2)
 	if !screen.DiscardLive() {
 		t.Fatal("expected the reasoning erased in place rather than left for a replay")
 	}
@@ -328,23 +308,6 @@ func TestDiscardingLiveReasoningLeavesTheDrawingWhereItWas(t *testing.T) {
 	}
 }
 
-func TestAnAnswerDrawnOverReasoningIsNotLinkedAsAnAnswer(t *testing.T) {
-	workspace := t.TempDir()
-	if err := os.WriteFile(filepath.Join(workspace, "one.go"), nil, 0o600); err != nil {
-		t.Fatalf("prepare file: %v", err)
-	}
-
-	screen, screenOutput := region()
-	screen.LinkPathsUnder(link.Roots{Workspace: workspace})
-	screen.DrawReasoning([]string{"looking at one.go"})
-	screen.DrawAnswer(width.HardRows([]string{"looking at one.go", "the answer names one.go"}))
-	screen.Seal()
-
-	if count := strings.Count(screenOutput.String(), "\x1b]8;;file://"); count != 0 {
-		t.Errorf("expected a region spanning reasoning and answer left unlinked, got %d links in %q", count, screenOutput)
-	}
-}
-
 func TestAnAnswerTallerThanItsRoomCommitsItsTopOnce(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 6}
@@ -353,7 +316,7 @@ func TestAnAnswerTallerThanItsRoomCommitsItsTopOnce(t *testing.T) {
 	var rows []string
 	for i := range 10 {
 		rows = append(rows, "row "+strconv.Itoa(i))
-		if !screen.DrawAnswer(width.HardRows(slices.Clone(rows))) {
+		if !screen.DrawLinkedAnswer(width.HardRows(slices.Clone(rows))) {
 			t.Fatalf("an answer growing by row %d was refused", i)
 		}
 		if got := len(screen.canvas.rows); got > screen.lines {

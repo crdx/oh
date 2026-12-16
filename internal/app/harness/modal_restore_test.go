@@ -74,7 +74,7 @@ func TestModalSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
 				pair.layered.ShowModal(dialog.Overlay(columns, lines))
 				pair.check(t, "open", dialog)
 				pair.draw(func(screen *output.Screen) {
-					screen.DrawReasoning([]string{"first", "second"})
+					screen.DrawArrivingReasoning([]string{"first", "second"}, 2)
 					screen.Seal()
 					screen.Footer([]string{"draft", "more"}, 1, 2)
 				})
@@ -118,7 +118,7 @@ func TestGoldenModalRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
 	}
 	pair.draw(func(screen *output.Screen) {
 		screen.Footer([]string{"draft"}, 0, 0)
-		screen.DrawAnswer(width.HardRows(append([]string{"here it is:"}, picture...)))
+		screen.DrawLinkedAnswer(width.HardRows(append([]string{"here it is:"}, picture...)))
 		screen.Seal()
 	})
 	dialog := modal.New(modal.Content{Title: "Picture", Text: "Details"})
@@ -159,7 +159,7 @@ func TestGoldenModalRestoration(t *testing.T) {
 	pair.layered.ShowModal(dialog.Overlay(columns, lines))
 	capture("1. over a partial answer", dialog)
 	pair.draw(func(screen *output.Screen) {
-		screen.DrawAnswer(width.Fold(strings.Repeat("A partial answer continued. ", 16), columns))
+		screen.DrawLinkedAnswer(width.Fold(strings.Repeat("A partial answer continued. ", 16), columns))
 		screen.Footer([]string{"a draft", "on two lines"}, 1, 5)
 	})
 	capture("2. flowing across both borders", dialog)

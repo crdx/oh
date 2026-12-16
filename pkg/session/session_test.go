@@ -531,6 +531,68 @@ func TestMetadataAreNewestFirst(t *testing.T) {
 	}
 }
 
+func TestListPutsTheSessionTouchedLastAtTheTop(t *testing.T) {
+	directory := t.TempDir()
+
+	older := writtenSession(t, directory, "older")
+	time.Sleep(2 * time.Millisecond)
+	newer := writtenSession(t, directory, "newer")
+
+	if names := listedNames(t, directory); !reflect.DeepEqual(names, []string{newer, older}) {
+		t.Fatalf("expected the newest first, got %v", names)
+	}
+
+	time.Sleep(2 * time.Millisecond)
+
+	writer, err := session.Open(directory, older)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := writer.Event(agent.Event{Kind: agent.ModelMessageEvent, Text: "one more thing"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	if names := listedNames(t, directory); !reflect.DeepEqual(names, []string{older, newer}) {
+		t.Errorf("expected the session added to last at the top, got %v", names)
+	}
+}
+
+func writtenSession(t *testing.T, directory string, text string) string {
+	t.Helper()
+
+	writer, err := session.Create(directory, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: text}); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	return writer.Name()
+}
+
+func listedNames(t *testing.T, directory string) []string {
+	t.Helper()
+
+	listed, err := session.List(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	names := make([]string, 0, len(listed))
+	for _, item := range listed {
+		names = append(names, item.Name)
+	}
+
+	return names
+}
+
 func TestMetadataReportMissingMetadata(t *testing.T) {
 	directory := t.TempDir()
 	writer, err := session.Create(directory, nil, nil)

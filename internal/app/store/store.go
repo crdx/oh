@@ -543,22 +543,6 @@ func Read(directory string, name string) (*Session, error) {
 	return decode(storedSession)
 }
 
-func List(directory string) ([]*Session, error) {
-	storedSessions, err := session.List(directory)
-	if err != nil {
-		return nil, err
-	}
-
-	out := make([]*Session, 0, len(storedSessions))
-	for _, item := range storedSessions {
-		decodedSession, err := decode(item)
-		if err == nil {
-			out = append(out, decodedSession)
-		}
-	}
-	return out, nil
-}
-
 func decode(storedSession *session.Session) (*Session, error) {
 	var meta Meta
 	if len(storedSession.Meta) > 0 {
@@ -581,15 +565,6 @@ func decode(storedSession *session.Session) (*Session, error) {
 		HasAbandonedTurn:  storedSession.HasAbandonedTurn,
 		CacheReading:      storedSession.CacheReading,
 	}, nil
-}
-
-func (self *Session) FirstMessage() string {
-	for _, event := range self.Events {
-		if event.Kind == agent.UserMessageEvent {
-			return event.Text
-		}
-	}
-	return ""
 }
 
 func (self *Session) Messages() int {

@@ -564,7 +564,7 @@ func TestAPanelBesideAToolKeepsItsBottomPadding(t *testing.T) {
 func TestAWindowedRegionKeepsItsGroupingGap(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 8}
-	screen.DrawAnswer(width.HardRows([]string{"answer"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"answer"}))
 	screen.Seal()
 	screen.Footer([]string{"> "}, 0, 2)
 
@@ -589,7 +589,7 @@ func TestAWindowedRegionKeepsItsGroupingGap(t *testing.T) {
 func TestAWindowedRegionDropsItsGroupingGapBeforeHidingEveryContentRow(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 4}
-	screen.DrawAnswer(width.HardRows([]string{"answer"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"answer"}))
 	screen.Seal()
 	screen.Footer([]string{"> "}, 0, 2)
 

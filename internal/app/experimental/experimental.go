@@ -30,7 +30,6 @@ const (
 	BooleanKind Kind = iota
 	TextKind
 	WholeNumberKind
-	DecimalNumberKind
 	DurationKind
 )
 
@@ -42,8 +41,6 @@ func (self Kind) String() string {
 		return "a string"
 	case WholeNumberKind:
 		return "a whole number"
-	case DecimalNumberKind:
-		return "a number"
 	case DurationKind:
 		return "a positive duration string, such as 10m"
 	}
@@ -107,9 +104,6 @@ func (self Kind) accepts(value any) bool {
 	case WholeNumberKind:
 		_, isWholeNumber := value.(int64)
 		return isWholeNumber
-	case DecimalNumberKind:
-		_, isDecimalNumber := value.(float64)
-		return isDecimalNumber
 	case DurationKind:
 		text, isText := value.(string)
 		duration, err := time.ParseDuration(text)
@@ -148,13 +142,6 @@ func (self *Toggles) GetText(name Name, fallback string) string {
 func (self *Toggles) GetWholeNumber(name Name, fallback int) int {
 	if value, exists := read[int64](self, name); exists {
 		return int(value)
-	}
-	return fallback
-}
-
-func (self *Toggles) GetDecimalNumber(name Name, fallback float64) float64 {
-	if value, exists := read[float64](self, name); exists {
-		return value
 	}
 	return fallback
 }

@@ -76,10 +76,10 @@ func assertForkModelSelections(t *testing.T, run *startupRun, sourceName string)
 	overrideSelection := model.Selection{Provider: model.OpencodeGoProvider, Model: "jade", Effort: "max"}
 	var selections []model.Selection
 	for _, conversation := range stored {
-		if strings.HasPrefix(conversation.FirstMessage(), "This session was forked from ") {
+		if strings.HasPrefix(firstUserMessage(conversation), "This session was forked from ") {
 			selections = append(selections, sessions.ModelSelection(conversation))
 		}
-		if strings.HasPrefix(conversation.FirstMessage(), "This session was forked from "+sourceName+".") &&
+		if strings.HasPrefix(firstUserMessage(conversation), "This session was forked from "+sourceName+".") &&
 			sessions.ModelSelection(conversation) != inheritedSelection {
 			t.Error("the named source supplied context but not its model")
 		}

@@ -23,10 +23,6 @@ func (self *IncrementalRenderer) Render(markdown string, columns int) []string {
 	return width.Texts(self.RenderWith(markdown, Options{Columns: columns}))
 }
 
-func (self *IncrementalRenderer) RenderWithHyperlinks(markdown string, columns int) []string {
-	return width.Texts(self.RenderWith(markdown, Options{Columns: columns, ShouldRenderHyperlinks: true}))
-}
-
 func (self *IncrementalRenderer) IsTailMermaid() bool {
 	return self.tail.IsTailMermaid()
 }

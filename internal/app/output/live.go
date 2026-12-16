@@ -16,38 +16,25 @@ const (
 )
 
 type liveRegion struct {
-	rows            []width.ScreenRow
-	firstGroup      Group
-	lastGroup       Group
-	height          int
-	committedRows   []width.ScreenRow
-	settledRows     int
-	isStarted       bool
-	shouldLinkPaths bool
-}
-
-func spansOneGroup(firstGroup Group, lastGroup Group, group Group) bool {
-	return firstGroup == group && lastGroup == group
-}
-
-func (self *Screen) DrawAnswer(rows []width.ScreenRow) bool {
-	return self.draw(rows, len(rows), AnswerGroup, true)
+	rows          []width.ScreenRow
+	firstGroup    Group
+	lastGroup     Group
+	height        int
+	committedRows []width.ScreenRow
+	settledRows   int
+	isStarted     bool
 }
 
 func (self *Screen) DrawLinkedAnswer(rows []width.ScreenRow) bool {
-	return self.draw(rows, len(rows), AnswerGroup, false)
+	return self.draw(rows, len(rows), AnswerGroup)
 }
 
 func (self *Screen) DrawArrivingAnswer(rows []width.ScreenRow, settledRows int) bool {
-	return self.draw(rows, settledRows, AnswerGroup, false)
-}
-
-func (self *Screen) DrawReasoning(rows []string) bool {
-	return self.draw(width.HardRows(rows), len(rows), ReasoningGroup, false)
+	return self.draw(rows, settledRows, AnswerGroup)
 }
 
 func (self *Screen) DrawArrivingReasoning(rows []string, settledRows int) bool {
-	return self.draw(width.HardRows(rows), settledRows, ReasoningGroup, false)
+	return self.draw(width.HardRows(rows), settledRows, ReasoningGroup)
 }
 
 func (self *Screen) DiscardLive() bool {
@@ -66,7 +53,7 @@ func (self *Screen) DiscardLive() bool {
 	return true
 }
 
-func (self *Screen) draw(rows []width.ScreenRow, settledRows int, group Group, shouldLinkPaths bool) bool {
+func (self *Screen) draw(rows []width.ScreenRow, settledRows int, group Group) bool {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -100,7 +87,6 @@ func (self *Screen) draw(rows []width.ScreenRow, settledRows int, group Group, s
 	self.live.rows = rows
 	self.live.settledRows = min(max(settledRows, 0), len(rows))
 	self.live.lastGroup = group
-	self.live.shouldLinkPaths = shouldLinkPaths
 	self.changed()
 
 	return true
@@ -127,7 +113,6 @@ func (self *Screen) seal() {
 	}
 
 	rows, firstGroup, lastGroup, _ := self.liveContent()
-	shouldLinkPaths := spansOneGroup(firstGroup, lastGroup, AnswerGroup) && self.live.shouldLinkPaths
 	rest := rows[min(len(self.live.committedRows), len(rows)):]
 
 	switch {
@@ -137,14 +122,14 @@ func (self *Screen) seal() {
 		self.newline()
 	}
 
-	self.writeRows(rest, shouldLinkPaths)
+	self.writeRows(rest)
 
 	self.lastGroup = lastGroup
 	self.blocks = nil
 	self.live = liveRegion{}
 }
 
-func (self *Screen) commit(rows []width.ScreenRow, firstGroup Group, shouldLinkPaths bool) {
+func (self *Screen) commit(rows []width.ScreenRow, firstGroup Group) {
 	if !self.live.isStarted {
 		self.begin(firstGroup)
 		self.live.isStarted = true
@@ -158,16 +143,8 @@ func (self *Screen) commit(rows []width.ScreenRow, firstGroup Group, shouldLinkP
 		self.newline()
 	}
 
-	self.writeRows(rows, shouldLinkPaths)
+	self.writeRows(rows)
 	self.live.committedRows = append(self.live.committedRows, rows...)
-}
-
-func (self *Screen) linkifyRows(text string, shouldLinkPaths bool) string {
-	if !shouldLinkPaths {
-		return text
-	}
-
-	return self.linkifyScrollback(text)
 }
 
 func (self *Screen) begin(next Group) {
@@ -202,8 +179,7 @@ func (self *Screen) liveFrameRows(room int) []width.ScreenRow {
 		return nil
 	}
 
-	rows, firstGroup, lastGroup, spans := self.liveContent()
-	shouldLinkPaths := spansOneGroup(firstGroup, lastGroup, AnswerGroup) && self.live.shouldLinkPaths
+	rows, firstGroup, _, spans := self.liveContent()
 
 	if padding := self.live.height - len(rows); padding > 0 {
 		rows = append(slices.Clone(rows), make([]width.ScreenRow, padding)...)
@@ -222,7 +198,7 @@ func (self *Screen) liveFrameRows(room int) []width.ScreenRow {
 		owedRows := max(0, len(visible)-room)
 		overflow := endingOnARow(visibleSettledRows, min(len(visibleSettledRows), owedRows))
 		if overflow > 0 || (len(self.blocks) == 0 && owedRows <= len(visibleSettledRows)) {
-			self.commit(visible[:overflow], firstGroup, shouldLinkPaths)
+			self.commit(visible[:overflow], firstGroup)
 			committedCount += overflow
 			visible = visible[overflow:]
 			gap = 0
@@ -241,7 +217,7 @@ func (self *Screen) liveFrameRows(room int) []width.ScreenRow {
 	frameRows := make([]width.ScreenRow, gap, gap+len(visible))
 	for _, row := range visible {
 		frameRows = append(frameRows, width.ScreenRow{
-			Text:         self.linkifyRows(row.Text, shouldLinkPaths),
+			Text:         row.Text,
 			HasSoftBreak: row.HasSoftBreak,
 		})
 	}

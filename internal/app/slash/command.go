@@ -128,13 +128,6 @@ func (self Command) WithManyArguments() Command {
 	return self
 }
 
-func (self Command) WithPathArgumentAfter(arguments ...string) Command {
-	pathArguments := slices.Clone(arguments)
-	return self.WithPathArgumentAfterMatching(func(argument string) bool {
-		return slices.Contains(pathArguments, argument)
-	})
-}
-
 func (self Command) WithPathArgumentAfterMatching(match func(string) bool) Command {
 	self.isPathArgumentAfter = match
 	return self

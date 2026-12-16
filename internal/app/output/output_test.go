@@ -35,7 +35,7 @@ func TestAFinishedTurnEndsWithANewline(t *testing.T) {
 	screen := output.New(&screenOutput)
 
 	screen.Line("banner")
-	screen.DrawAnswer(width.HardRows([]string{style.Answer("hello")}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{style.Answer("hello")}))
 	screen.End()
 
 	if got := screenOutput.String(); !strings.HasSuffix(got, "\n") {
@@ -49,7 +49,7 @@ func TestTheNextThingSaidStartsTheLineTheTurnCameDownTo(t *testing.T) {
 	screen := output.New(&screenOutput)
 
 	screen.Line("banner")
-	screen.DrawAnswer(width.HardRows([]string{style.Answer("hello")}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{style.Answer("hello")}))
 	screen.End()
 	screen.Line("> again")
 
@@ -63,7 +63,7 @@ func TestEndingATurnTwiceComesDownOnlyOnce(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.DrawAnswer(width.HardRows([]string{style.Answer("hello")}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{style.Answer("hello")}))
 	screen.End()
 	screen.End()
 	screen.Line("> again")
@@ -149,7 +149,7 @@ func TestAnAnswerKeepsTheBlankRowsInsideIt(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.DrawAnswer(width.HardRows([]string{style.Answer("one"), "", style.Answer("two")}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{style.Answer("one"), "", style.Answer("two")}))
 	screen.End()
 
 	want := style.Answer("one") + "\n\n" + style.Answer("two") + "\n"
@@ -196,7 +196,7 @@ func drawnKinds() []drawnKind {
 			name:  "answer",
 			group: "answer",
 			draw: func(screen *output.Screen, text string) {
-				screen.DrawAnswer(width.HardRows([]string{text}))
+				screen.DrawLinkedAnswer(width.HardRows([]string{text}))
 				screen.Seal()
 			},
 		},
@@ -204,7 +204,7 @@ func drawnKinds() []drawnKind {
 			name:  "reasoning",
 			group: "reasoning",
 			draw: func(screen *output.Screen, text string) {
-				screen.DrawReasoning([]string{text})
+				screen.DrawArrivingReasoning([]string{text}, 1)
 				screen.Seal()
 			},
 		},
@@ -328,8 +328,8 @@ func TestAnAppendOnlyScreenWritesOnlyTheRowsTheLiveRegionSettledOn(t *testing.T)
 	var screenOutput bytes.Buffer
 
 	screen := appendOnlyScreen(&screenOutput)
-	screen.DrawAnswer(width.HardRows([]string{"one", "two"}))
-	screen.DrawAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"}))
+	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
 	screen.End()
 
 	if got := screenOutput.String(); got != "one\r\ntwo\r\nthree\r\n" {
@@ -343,8 +343,8 @@ func TestAnAppendOnlyScreenWritesNoEscapeSequences(t *testing.T) {
 	screen := appendOnlyScreen(&screenOutput)
 	screen.BeginEditing()
 	screen.ReportProgress(true)
-	screen.DrawReasoning([]string{"thinking"})
-	screen.DrawAnswer(width.HardRows([]string{"answered"}))
+	screen.DrawArrivingReasoning([]string{"thinking"}, 1)
+	screen.DrawLinkedAnswer(width.HardRows([]string{"answered"}))
 	screen.Footer([]string{"input"}, 0, 0)
 	screen.End()
 	screen.Release(true)
@@ -362,7 +362,7 @@ func TestAnAppendOnlyTerminalStillLinksThePathsItNames(t *testing.T) {
 
 	var screenOutput bytes.Buffer
 	screen := appendOnlyScreen(&screenOutput).LinkPathsUnder(link.Roots{Workspace: workspaceDir})
-	screen.DrawAnswer(width.HardRows([]string{"see one.go"}))
+	screen.Line("see one.go")
 	screen.End()
 
 	if got := screenOutput.String(); !strings.Contains(got, "\x1b]8;;file://") {
@@ -483,7 +483,7 @@ func TestASoftBreakReachingSomethingThatIsNoTerminalJoinsTheRowsBackTogether(t *
 
 	screen := output.New(&screenOutput)
 
-	screen.DrawAnswer([]width.ScreenRow{
+	screen.DrawLinkedAnswer([]width.ScreenRow{
 		{Text: "a long line", HasSoftBreak: true},
 		{Text: " of code"},
 		{},
@@ -501,7 +501,7 @@ func TestAPrintedSoftBreakLeavesTheTerminalToWrapTheRow(t *testing.T) {
 
 	screen := output.NewTerminalOfSize(&screenOutput, 4, 10).AppendOnly()
 
-	screen.DrawAnswer([]width.ScreenRow{{Text: "ab c", HasSoftBreak: true}, {Text: " def"}, {Text: "after"}})
+	screen.DrawLinkedAnswer([]width.ScreenRow{{Text: "ab c", HasSoftBreak: true}, {Text: " def"}, {Text: "after"}})
 	screen.End()
 
 	if got, want := screenOutput.String(), "ab c def\r\nafte\r\nr\r\n"; got != want {
@@ -514,13 +514,13 @@ func TestARowWhoseContinuationIsTakenBackIsBrokenHard(t *testing.T) {
 
 	screen := output.NewTerminalOfSize(&screenOutput, 4, 10)
 
-	screen.DrawAnswer([]width.ScreenRow{{Text: "abcd", HasSoftBreak: true}, {Text: "ef"}})
+	screen.DrawLinkedAnswer([]width.ScreenRow{{Text: "abcd", HasSoftBreak: true}, {Text: "ef"}})
 	if got := screenOutput.String(); !strings.Contains(got, ansi.AutoWrap+"abcdef") {
 		t.Fatalf("the screen did not run the row on into the next: %q", strutil.VisibleEscapes(got))
 	}
 
 	screenOutput.Reset()
-	screen.DrawAnswer([]width.ScreenRow{{Text: "abcd", HasSoftBreak: true}})
+	screen.DrawLinkedAnswer([]width.ScreenRow{{Text: "abcd", HasSoftBreak: true}})
 
 	if got := screenOutput.String(); strings.Contains(got, ansi.AutoWrap) || !strings.Contains(got, "abcd") {
 		t.Errorf("the screen left a soft break with nothing to run on to: %q", strutil.VisibleEscapes(got))

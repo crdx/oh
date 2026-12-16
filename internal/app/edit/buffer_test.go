@@ -129,47 +129,6 @@ func TestWordMotionCrossesThePunctuationBeforeTheWord(t *testing.T) {
 	})
 }
 
-func TestMovingUpAndDownRefusesToLeaveTheText(t *testing.T) {
-	for name, text := range map[string]string{
-		"one line":         "on|e",
-		"empty":            "|",
-		"first of several": "o|ne\ntwo",
-	} {
-		if self := bufferFrom(t, text); self.MoveUp() {
-			t.Errorf("%s: expected no room above %q", name, text)
-		}
-	}
-
-	for name, text := range map[string]string{
-		"one line":        "on|e",
-		"empty":           "|",
-		"last of several": "one\nt|wo",
-	} {
-		if self := bufferFrom(t, text); self.MoveDown() {
-			t.Errorf("%s: expected no room below %q", name, text)
-		}
-	}
-}
-
-func TestMovingUpAndDownKeepsTheColumnWhereTheLineIsLongEnough(t *testing.T) {
-	moves(t, func(self *Buffer) { self.MoveUp() }, map[string]string{
-		"abcd\nab|cd":      "ab|cd\nabcd",
-		"abcd\n|abcd":      "|abcd\nabcd",
-		"abcd\nabcd|":      "abcd|\nabcd",
-		"ab\nabcd|":        "ab|\nabcd",
-		"\nabcd|":          "|\nabcd",
-		"one\ntwo\nth|ree": "one\ntw|o\nthree",
-	})
-
-	moves(t, func(self *Buffer) { self.MoveDown() }, map[string]string{
-		"ab|cd\nabcd": "abcd\nab|cd",
-		"|abcd\nabcd": "abcd\n|abcd",
-		"abcd|\nabcd": "abcd\nabcd|",
-		"abcd|\nab":   "abcd\nab|",
-		"abcd|\n":     "abcd\n|",
-	})
-}
-
 func TestDeletingBackwardAndForwardStopsAtEitherEnd(t *testing.T) {
 	moves(t, (*Buffer).DeleteBackward, map[string]string{
 		"|one": "|one",

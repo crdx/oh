@@ -81,10 +81,6 @@ func TestObserveAndExternalState(t *testing.T) {
 	if !stream.Observe(Event{Update: agent.Update{}}) {
 		t.Error("update was refused")
 	}
-	stream.SetCancelled(true)
-	if !stream.Cancelled() {
-		t.Error("external cancellation was lost")
-	}
 }
 
 func TestTimingRetainsTheInactiveTurnAndCountsUpTheActiveTurn(t *testing.T) {

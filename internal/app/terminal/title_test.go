@@ -83,9 +83,6 @@ func TestTheSessionTitleStandsInTheWindowTitle(t *testing.T) {
 	if got := output.String(); got != want {
 		t.Errorf("got title sequence %q, want %q", got, want)
 	}
-	if got := managedTerminal.GetSessionTitle(); got != "fix the picker clipping" {
-		t.Errorf("the terminal is going by %q", got)
-	}
 }
 
 func TestATitleTakenBeforeTheTerminalIsHeldWaitsForIt(t *testing.T) {

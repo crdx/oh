@@ -137,10 +137,6 @@ func TestASessionReadsBackAsItWasWritten(t *testing.T) {
 		t.Errorf("expected the provider's item to come back verbatim, got %v", storedSession.Items)
 	}
 
-	if want := "what is the weather in London?"; storedSession.FirstMessage() != want {
-		t.Errorf("expected %q, got %q", want, storedSession.FirstMessage())
-	}
-
 	meta, err := session.ReadMeta(directory, id)
 	if err != nil {
 		t.Fatal(err)
@@ -539,61 +535,6 @@ func TestAHalfWrittenLineEndsTheSession(t *testing.T) {
 
 	if !reflect.DeepEqual(storedSession.Events, conversation) {
 		t.Errorf("expected %v, got %v", conversation, storedSession.Events)
-	}
-}
-
-func TestListReadsTheNewestFirst(t *testing.T) {
-	directory := t.TempDir()
-
-	first := write(t, directory)
-
-	time.Sleep(2 * time.Millisecond)
-
-	second := write(t, directory)
-
-	sessions, err := store.List(directory)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if len(sessions) != 2 {
-		t.Fatalf("expected two sessions, got %d", len(sessions))
-	}
-
-	if sessions[0].Name != second || sessions[1].Name != first {
-		t.Errorf("expected the newest first, got %s then %s", sessions[0].Name, sessions[1].Name)
-	}
-}
-
-func TestListPutsTheSessionTouchedLastAtTheTop(t *testing.T) {
-	directory := t.TempDir()
-
-	older := write(t, directory)
-
-	time.Sleep(2 * time.Millisecond)
-	write(t, directory)
-	time.Sleep(2 * time.Millisecond)
-
-	log, err := store.Open(directory, older)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if err := log.Event(agent.Event{Kind: agent.ModelMessageEvent, Text: "one more thing"}); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := log.Close(); err != nil {
-		t.Fatal(err)
-	}
-
-	sessions, err := store.List(directory)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if sessions[0].Name != older {
-		t.Errorf("expected the session added to last at the top, got %s", sessions[0].Name)
 	}
 }
 

@@ -26,7 +26,7 @@ func slashGoldenRegistry(t *testing.T) slash.Registry {
 			WithArguments("session-name", "session-id", "session-dir"),
 		slash.Command{Name: "grant", Description: "grant temporary path access", Run: slashTestHandler}.
 			WithArguments("r", "rw").
-			WithPathArgumentAfter("r", "rw").
+			WithPathArgumentAfterMatching(func(argument string) bool { return argument == "r" || argument == "rw" }).
 			WithArgumentUsage("{r|rw} <path>...").
 			WithCompletionUsage("<access> <path>..."),
 		slash.Command{Name: "open", Run: slashTestHandler}.WithArguments("config-dir", "workspace-dir"),

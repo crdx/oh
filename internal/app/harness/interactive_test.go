@@ -427,12 +427,7 @@ func answerBackgroundProbes(session *interactiveSession, backgroundReply string)
 func (self *interactiveRig) storedSessions() []*store.Session {
 	self.t.Helper()
 
-	storedSessions, err := store.List(filepath.Join(self.stateDirectory, "org.crdx", "oh", "sessions"))
-	if err != nil {
-		self.t.Fatal(err)
-	}
-
-	return storedSessions
+	return storedSessionsIn(self.t, filepath.Join(self.stateDirectory, "org.crdx", "oh", "sessions"))
 }
 
 func interactiveEnvironment(t *testing.T, stateDirectory string) []string {

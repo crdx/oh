@@ -404,9 +404,9 @@ func requireSavedRotationDraft(t *testing.T, run *startupRun, source string) str
 			stashedName = conversation.Name
 			continue
 		}
-		if conversation.Meta.Effort != "low" || conversation.Name == source && conversation.FirstMessage() != "first question" ||
-			conversation.Name != source && !strings.Contains(conversation.FirstMessage(), "This session was forked from "+source) {
-			t.Fatalf("unexpected session %s: %s, %q", conversation.Name, conversation.Meta.Effort, conversation.FirstMessage())
+		if conversation.Meta.Effort != "low" || conversation.Name == source && firstUserMessage(conversation) != "first question" ||
+			conversation.Name != source && !strings.Contains(firstUserMessage(conversation), "This session was forked from "+source) {
+			t.Fatalf("unexpected session %s: %s, %q", conversation.Name, conversation.Meta.Effort, firstUserMessage(conversation))
 		}
 	}
 	if stashedName == "" {

@@ -67,10 +67,6 @@ func (self *Terminal) SetSessionTitle(sessionTitle string) {
 	self.refreshTitle()
 }
 
-func (self *Terminal) GetSessionTitle() string {
-	return self.sessionTitle
-}
-
 func (self *Terminal) refreshTitle() {
 	if self.title != nil && self.isBegun {
 		self.title.Set(self.titleText())

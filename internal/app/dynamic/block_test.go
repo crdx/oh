@@ -110,7 +110,7 @@ func FuzzARowFitsAndPaintsOnlyItsOwnColours(f *testing.F) {
 
 		block := testBlock()
 		block.Add(rowLabel("$", strings.Repeat("a", bounded(labelWidth, widestRow))), 0)
-		block.FinaliseRow(0, state, time.Second, summary, "1L ~1t")
+		block.FinaliseRowWithLabel(0, nil, state, time.Second, summary, "1L ~1t")
 
 		row := block.Rows(columns)[0]
 
@@ -145,7 +145,7 @@ func TestAQuickRowIsMarkedWithoutATime(t *testing.T) {
 
 	block.Add(rowLabel("read", "main.go"), 0)
 
-	block.FinaliseRow(0, Succeeded, 500*time.Millisecond, "", "")
+	block.FinaliseRowWithLabel(0, nil, Succeeded, 500*time.Millisecond, "", "")
 
 	if got := block.Rows(wide)[0]; !strings.Contains(got, "✓") || strings.Contains(got, "s") {
 		t.Errorf("expected a mark and no time, got %q", got)
@@ -157,7 +157,7 @@ func TestARowExpectedToSucceedIsLeftUnmarked(t *testing.T) {
 
 	block.Add(rowLabel("read", "main.go"), 0)
 
-	block.FinaliseRow(0, Done, 500*time.Millisecond, "", "")
+	block.FinaliseRowWithLabel(0, nil, Done, 500*time.Millisecond, "", "")
 
 	if got := block.Rows(wide)[0]; got != "read main.go" {
 		t.Errorf("expected the label and nothing else, got %q", got)
@@ -178,7 +178,7 @@ func TestARowWorthWaitingForSaysHowLongItTook(t *testing.T) {
 
 	block.Add(rowLabel("read", "main.go"), 0)
 
-	block.FinaliseRow(0, Done, 5*time.Second, "", "")
+	block.FinaliseRowWithLabel(0, nil, Done, 5*time.Second, "", "")
 
 	if got := block.Rows(wide)[0]; !strings.Contains(got, style.Spinner("5s")) {
 		t.Errorf("expected the time it took, got %q", got)
@@ -190,7 +190,7 @@ func TestARowWorthWaitingForSaysHowLongItTookBesideWhatItMeasured(t *testing.T) 
 
 	block.Add(rowLabel("grep", "*.go"), 0)
 
-	block.FinaliseRow(0, Done, 9*time.Second, "", "1L")
+	block.FinaliseRowWithLabel(0, nil, Done, 9*time.Second, "", "1L")
 
 	got := block.Rows(wide)[0]
 	if !strings.Contains(got, style.Spinner("9s")) {
@@ -206,7 +206,7 @@ func TestAQuickRowSaysOnlyWhatItMeasured(t *testing.T) {
 
 	block.Add(rowLabel("grep", "*.go"), 0)
 
-	block.FinaliseRow(0, Done, 500*time.Millisecond, "", "1L")
+	block.FinaliseRowWithLabel(0, nil, Done, 500*time.Millisecond, "", "1L")
 
 	if got := block.Rows(wide)[0]; strings.Contains(got, "0.5s") {
 		t.Errorf("expected no time on a quick row, got %q", got)
@@ -265,8 +265,8 @@ func TestARowThatFailedIsMarkedApartFromOneThatDidNot(t *testing.T) {
 	block.Add(rowLabel("read", "main.go"), 0)
 	block.Add(rowLabel("read", "nowhere.go"), 0)
 
-	block.FinaliseRow(0, Succeeded, 0, "", "")
-	block.FinaliseRow(1, Failed, 0, "", "")
+	block.FinaliseRowWithLabel(0, nil, Succeeded, 0, "", "")
+	block.FinaliseRowWithLabel(1, nil, Failed, 0, "", "")
 
 	rows := block.Rows(wide)
 
@@ -280,7 +280,7 @@ func TestARowThatFailedSaysWhy(t *testing.T) {
 
 	block.Add(rowLabel("write", "main.go"), 0)
 
-	block.FinaliseRow(0, Failed, 0, "permission denied", "")
+	block.FinaliseRowWithLabel(0, nil, Failed, 0, "permission denied", "")
 
 	if got := block.Rows(wide)[0]; !strings.Contains(got, style.Failure("permission denied")) {
 		t.Errorf("expected the reason in the colour of a failure, got %q", got)
@@ -292,7 +292,7 @@ func TestAReasonIsPutOnTheOneRow(t *testing.T) {
 
 	block.Add(rowLabel("bash", "make"), 0)
 
-	block.FinaliseRow(0, Failed, 0, "no rule to make target\n\tstop.\r", "")
+	block.FinaliseRowWithLabel(0, nil, Failed, 0, "no rule to make target\n\tstop.\r", "")
 
 	if got := block.Rows(wide)[0]; strings.ContainsAny(got, "\n\r\t") {
 		t.Errorf("expected one row, got %q", got)
@@ -306,7 +306,7 @@ func TestAReasonTakesTheRoomTheLabelDoesNotWant(t *testing.T) {
 
 	reason := strings.Repeat("a", wide/2+10)
 
-	block.FinaliseRow(0, Failed, 0, reason, "")
+	block.FinaliseRowWithLabel(0, nil, Failed, 0, reason, "")
 
 	if got := block.Rows(wide)[0]; !strings.Contains(got, reason) {
 		t.Errorf("expected the whole reason, got %q", got)
@@ -318,7 +318,7 @@ func TestALongReasonLeavesTheLabelItIsAbout(t *testing.T) {
 
 	block.Add(rowLabel("write", "main.go"), 0)
 
-	block.FinaliseRow(0, Failed, 0, strings.Repeat("wordy ", wide), "")
+	block.FinaliseRowWithLabel(0, nil, Failed, 0, strings.Repeat("wordy ", wide), "")
 
 	row := block.Rows(wide)[0]
 
@@ -336,7 +336,7 @@ func TestARowThatSucceededSaysWhatItHadToShowQuietly(t *testing.T) {
 
 	block.Add(rowLabel("$", "echo hello"), 0)
 
-	block.FinaliseRow(0, Done, 0, "hello", "")
+	block.FinaliseRowWithLabel(0, nil, Done, 0, "hello", "")
 
 	if got := block.Rows(wide)[0]; !strings.Contains(got, style.Subtle("hello")) {
 		t.Errorf("expected the output in a subtle colour, got %q", got)
@@ -348,7 +348,7 @@ func TestASummaryIsPutOnTheOneRow(t *testing.T) {
 
 	block.Add(rowLabel("$", "make"), 0)
 
-	block.FinaliseRow(0, Done, 0, "one\ntwo\r\n\tthree\n", "")
+	block.FinaliseRowWithLabel(0, nil, Done, 0, "one\ntwo\r\n\tthree\n", "")
 
 	got := block.Rows(wide)[0]
 
@@ -366,7 +366,7 @@ func TestASummaryPaintsNoColourOfItsOwn(t *testing.T) {
 
 	block.Add(rowLabel("$", "just check"), 0)
 
-	block.FinaliseRow(0, Done, 0, "\x1b[32mok\x1b[0m all six steps", "")
+	block.FinaliseRowWithLabel(0, nil, Done, 0, "\x1b[32mok\x1b[0m all six steps", "")
 
 	if got := block.Rows(wide)[0]; !strings.Contains(got, style.Subtle("ok all six steps")) {
 		t.Errorf("expected the row to keep its own colours, got %q", got)
@@ -378,7 +378,7 @@ func TestALongSummaryIsReadNoFurtherThanARowCanDraw(t *testing.T) {
 
 	block.Add(rowLabel("$", "yes"), 0)
 
-	block.FinaliseRow(0, Done, 0, strings.Repeat("y\n", widestSummaryRead), "")
+	block.FinaliseRowWithLabel(0, nil, Done, 0, strings.Repeat("y\n", widestSummaryRead), "")
 
 	if got := width.Of(block.rows[0].summary); got > widestSummaryRead {
 		t.Errorf("expected no more than %d cells kept, got %d", widestSummaryRead, got)
@@ -390,7 +390,7 @@ func TestASummaryTakesOnlyTheRoomALabelLeaves(t *testing.T) {
 
 	block.Add(rowLabel("$", strings.Repeat("a", wide)), 0)
 
-	block.FinaliseRow(0, Done, 0, "hello", "")
+	block.FinaliseRowWithLabel(0, nil, Done, 0, "hello", "")
 
 	row := block.Rows(wide)[0]
 
@@ -408,7 +408,7 @@ func TestClosingTheBlockMarksWhateverWasStillRunning(t *testing.T) {
 
 	block.Add(rowLabel("read", "main.go"), 0)
 	block.Add(rowLabel("grep", "spinner"), 0)
-	block.FinaliseRow(0, Succeeded, 0, "", "")
+	block.FinaliseRowWithLabel(0, nil, Succeeded, 0, "", "")
 
 	block.Close(Cancelled)
 
@@ -444,7 +444,7 @@ func TestARunningRowLeavesOutTheTimeItWasHeldFor(t *testing.T) {
 
 	block.Add(rowLabel("bash", "curl example.com"), 20*time.Second)
 	block.Add(rowLabel("read", "main.go"), 0)
-	block.FinaliseRow(1, Succeeded, 8*time.Second, "", "")
+	block.FinaliseRowWithLabel(1, nil, Succeeded, 8*time.Second, "", "")
 	block.rows[0].startedAt = time.Now().Add(-70 * time.Second)
 
 	block.HoldTiming()
@@ -535,9 +535,9 @@ func TestARowIsMarkedOnlyOnce(t *testing.T) {
 	block := testBlock()
 
 	block.Add(rowLabel("read", "main.go"), 0)
-	block.FinaliseRow(0, Failed, 0, "", "")
+	block.FinaliseRowWithLabel(0, nil, Failed, 0, "", "")
 
-	block.FinaliseRow(0, Done, 0, "", "")
+	block.FinaliseRowWithLabel(0, nil, Done, 0, "", "")
 
 	if got := block.Rows(wide)[0]; !strings.Contains(got, "✗") {
 		t.Errorf("expected the first mark to stand, got %q", got)
@@ -549,7 +549,7 @@ func TestALabelIsCutToLeaveRoomForTheOutcome(t *testing.T) {
 
 	block.Add(rowLabel("grep", strings.Repeat("x", wide)), 0)
 
-	block.FinaliseRow(0, Done, 3*time.Second, "", "")
+	block.FinaliseRowWithLabel(0, nil, Done, 3*time.Second, "", "")
 
 	for _, row := range block.Rows(wide) {
 		if style.Width(row) > wide {
@@ -563,7 +563,7 @@ func TestALabelTakesTheRoomATimeWouldHaveTakenWhereNoTimeIsShown(t *testing.T) {
 
 	block.Add(rowLabel("bash", strings.Repeat("x", wide)), 0)
 
-	block.FinaliseRow(0, Done, time.Millisecond, "", "")
+	block.FinaliseRowWithLabel(0, nil, Done, time.Millisecond, "", "")
 
 	for _, row := range block.Rows(wide) {
 		if style.Width(row) != wide {
@@ -580,7 +580,7 @@ func TestALabelGivesRoomBackWhenTheTimeAppears(t *testing.T) {
 
 	block.Add(rowLabel("bash", strings.Repeat("x", wide)), 0)
 
-	block.FinaliseRow(0, Done, 3*time.Second, "", "")
+	block.FinaliseRowWithLabel(0, nil, Done, 3*time.Second, "", "")
 
 	for _, row := range block.Rows(wide) {
 		if style.Width(row) != wide {
@@ -598,7 +598,7 @@ func TestACompletedOutcomeReachesTheTerminalEdge(t *testing.T) {
 
 	block.Add(rowLabel("grep", "RESOLVE_UNIX|resolve_unix|unix.*socket|Landlock|landlock"), 0)
 
-	block.FinaliseRow(0, Succeeded, 7420*time.Millisecond, "", "")
+	block.FinaliseRowWithLabel(0, nil, Succeeded, 7420*time.Millisecond, "", "")
 
 	row := block.Rows(narrow)[0]
 	if got := style.Plain(row); !strings.HasSuffix(got, "✓ 7s") {
@@ -615,7 +615,7 @@ func TestARowTooNarrowForWhatItMeasuredKeepsItsLabelAndItsMark(t *testing.T) {
 	block := testBlock()
 
 	index := block.Add(rowLabel("bash", "if [[ -f one ]]; then echo one; fi"), 0)
-	block.FinaliseRow(index, Succeeded, time.Second, "", "900L+ ~500t of ~225Kt")
+	block.FinaliseRowWithLabel(index, nil, Succeeded, time.Second, "", "900L+ ~500t of ~225Kt")
 
 	row := block.Rows(tiny)[index]
 
@@ -633,7 +633,7 @@ func TestARowWideEnoughKeepsEverythingItMeasured(t *testing.T) {
 	block := testBlock()
 
 	index := block.Add(rowLabel("bash", "echo one"), 0)
-	block.FinaliseRow(index, Succeeded, time.Second, "", "1L ~1t")
+	block.FinaliseRowWithLabel(index, nil, Succeeded, time.Second, "", "1L ~1t")
 
 	if plain := style.Plain(block.Rows(wide)[index]); !strings.HasSuffix(plain, "✓ 1L ~1t") {
 		t.Errorf("expected everything the call measured, got %q", plain)
@@ -644,7 +644,7 @@ func TestTheOutcomeAppearsAsSoonAsOneLabelCellFitsBesideIt(t *testing.T) {
 	block := testBlock()
 
 	index := block.Add(rowLabel("bash", "echo one"), 0)
-	block.FinaliseRow(index, Succeeded, 3*time.Second, "", "1L ~1t")
+	block.FinaliseRowWithLabel(index, nil, Succeeded, 3*time.Second, "", "1L ~1t")
 
 	drawn := style.Plain(block.Rows(wide)[index])
 	at := strings.Index(drawn, "✓")
@@ -668,7 +668,7 @@ func TestALongSummaryIsElidedToTheTerminalEdge(t *testing.T) {
 	block := testBlock()
 
 	index := block.Add(rowLabel("bash", "echo one"), 0)
-	block.FinaliseRow(index, Done, 3*time.Second, strings.Repeat("summary ", 20), "")
+	block.FinaliseRowWithLabel(index, nil, Done, 3*time.Second, strings.Repeat("summary ", 20), "")
 
 	row := block.Rows(narrow)[index]
 	if got := style.Width(row); got != narrow {
@@ -703,7 +703,7 @@ func TestAMarkAndThenALeadAreKeptBeforeAnythingElseOnTheRow(t *testing.T) {
 	for state, mark := range map[RowState]string{Succeeded: "✓", Failed: "✗"} {
 		block := testBlock()
 		block.Add(leadingLabel{lead: "Building every package ", text: "$ go build ./..."}, 0)
-		block.FinaliseRow(0, state, time.Second, "exit(1): undefined: spinner", "2L 30M")
+		block.FinaliseRowWithLabel(0, nil, state, time.Second, "exit(1): undefined: spinner", "2L 30M")
 
 		for _, columns := range []int{60, 40, 30, 23, 12, 4} {
 			plain := style.Plain(block.Rows(columns)[0])

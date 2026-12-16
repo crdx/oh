@@ -125,14 +125,6 @@ func (self *sessionList) KeyboardHelp(int) []menu.Shortcut {
 	}
 }
 
-func (self *sessionList) IsRemovable(index int) bool {
-	if self.isArchivedView {
-		return self.store.Restore != nil
-	}
-
-	return self.store.Archive != nil && !self.at(index).IsRunning
-}
-
 func (self *sessionList) Removal(index int, keypress key.Key) (menu.Removal, bool) {
 	movedSession := self.at(index)
 	if movedSession.IsRunning {

@@ -79,6 +79,7 @@ import (
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/preview"
 	"crdx.org/oh/internal/app/prompt"
+	"crdx.org/oh/internal/app/ptytest"
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/activeModel"
@@ -1969,9 +1970,9 @@ func drawRowsEndingInBlanks(lines int) frameEdgeStreams {
 
 	rows := []string{"one", "", "two", "", "three", "", "four", "", "five", "", ""}
 	for count := range rows {
-		screen.DrawAnswer(width.HardRows(rows[:count+1]))
+		screen.DrawLinkedAnswer(width.HardRows(rows[:count+1]))
 	}
-	screen.DrawAnswer(width.HardRows(rows[:9]))
+	screen.DrawLinkedAnswer(width.HardRows(rows[:9]))
 	live := screenOutput.String()
 
 	screen.Seal()
@@ -3297,7 +3298,7 @@ func TestAnInterruptingNoticeAppearsAfter100msOnlyWhileItsMessageIsWaiting(t *te
 	inputLine := edit.NewInput(history)
 
 	self.currentTurn.Interject("first")
-	self.currentTurn.SetCancelled(true)
+	self.interruptTurn(interrupt.Replacement)
 	self.show(inputLine)
 	currentTime = queuedAt.Add(queuedNoticeDelay - time.Millisecond)
 	self.currentTurn.Interject("second")
@@ -3318,7 +3319,6 @@ func TestAnInterruptingNoticeAppearsAfter100msOnlyWhileItsMessageIsWaiting(t *te
 	if got := self.nextQueueReveal(currentTime); !got.IsZero() {
 		t.Errorf("queue asked to redraw again after its notice appeared: %s", got)
 	}
-	self.currentTurn.SetCancelled(false)
 	self.finish()
 	for report := range self.currentTurn.Events() {
 		self.takeTurn(report)
@@ -5682,7 +5682,6 @@ func TestAStoppedTurnSaysWhyItStoppedInTheScrollback(t *testing.T) {
 	self := testConversation(t, &screenOutput)
 
 	self.start("are you there")
-	self.currentTurn.SetCancelled(true)
 	self.currentTurn.Interrupt(interrupt.Because(interrupt.Escape))
 
 	for report := range self.currentTurn.Events() {
@@ -8091,6 +8090,34 @@ func requireThoughtsWithoutAThinkingLevel(t *testing.T, request int, body map[st
 	}
 }
 
+func storedSessionsIn(t *testing.T, directory string) []*store.Session {
+	t.Helper()
+
+	listed, err := session.List(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	storedSessions := make([]*store.Session, 0, len(listed))
+	for _, item := range listed {
+		if storedSession, err := store.Read(directory, item.Name); err == nil {
+			storedSessions = append(storedSessions, storedSession)
+		}
+	}
+
+	return storedSessions
+}
+
+func firstUserMessage(storedSession *store.Session) string {
+	for _, event := range storedSession.Events {
+		if event.Kind == agent.UserMessageEvent {
+			return event.Text
+		}
+	}
+
+	return ""
+}
+
 func TestAnInterruptedPrintSessionCanBeResumed(t *testing.T) {
 	binary := buildTestBinary(t)
 	endpoint := sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{{Say: "Resumed."}}})
@@ -8153,10 +8180,7 @@ func TestAnInterruptedPrintSessionCanBeResumed(t *testing.T) {
 	}
 
 	sessionsDirectory := filepath.Join(stateDirectory, "org.crdx", "oh", "sessions")
-	storedSessions, err := store.List(sessionsDirectory)
-	if err != nil {
-		t.Fatal(err)
-	}
+	storedSessions := storedSessionsIn(t, sessionsDirectory)
 	if len(storedSessions) != 1 {
 		t.Fatalf("got %d stored sessions, want one", len(storedSessions))
 	}
@@ -8251,10 +8275,7 @@ func TestForkingAStoredSessionOpensANewOneCarryingItsTranscript(t *testing.T) {
 	runTestBinary(t, binary, workspaceDir, environment, "-p", "--yolo", "-m", "opencode-go/fake", "first question")
 
 	sessionsDirectory := filepath.Join(stateDirectory, "org.crdx", "oh", "sessions")
-	storedSessions, err := store.List(sessionsDirectory)
-	if err != nil {
-		t.Fatal(err)
-	}
+	storedSessions := storedSessionsIn(t, sessionsDirectory)
 	if len(storedSessions) != 1 {
 		t.Fatalf("got %d stored sessions, want one", len(storedSessions))
 	}
@@ -8284,10 +8305,7 @@ func TestForkingAStoredSessionOpensANewOneCarryingItsTranscript(t *testing.T) {
 		"-p", "-m", "opencode-go/fake", "--from", sourceName, "carry on",
 	)
 
-	storedSessions, err = store.List(sessionsDirectory)
-	if err != nil {
-		t.Fatal(err)
-	}
+	storedSessions = storedSessionsIn(t, sessionsDirectory)
 	if len(storedSessions) != 2 {
 		t.Fatalf("got %d stored sessions, want the source and the fork", len(storedSessions))
 	}
@@ -14654,16 +14672,19 @@ func goldenSchedulePass(t *testing.T, isRunning bool, workPerPass time.Duration,
 		return drawnOnAStoppedClock(t, func(t *testing.T) string {
 			t.Helper()
 
+			const roomForEverySegment = 1000
+
 			startedAt := time.Now()
 
 			held := &App{mode: caps.NewMode(caps.All())}
 			held.currentTurn.Stream = testTimedTurnStream(isRunning, startedAt, startedAt)
 			held.display.bar = bar.NewConfiguration(nil, goldenBarLayout(t, held))
+			positions := [3]segment.Position{segment.BottomLeft, segment.BottomCenter, segment.BottomRight}
 
 			return filmstrip(startedAt, span, workPerPass, func() time.Time {
 				return held.nextBarRefresh(time.Now())
 			}, func() string {
-				return held.display.bar.Render(segment.BottomLeft, segment.Context{})
+				return held.display.bar.RenderRuler(positions, segment.Context{}, roomForEverySegment, nil).Left
 			})
 		})
 	}
@@ -22541,6 +22562,10 @@ func TestASessionWithoutTheTitleToolIsNeverAskedForATitle(t *testing.T) {
 func TestTheSessionTitleReachesTheTerminalLiveAndOnResume(t *testing.T) {
 	var screenOutput bytes.Buffer
 	self := testConversation(t, &screenOutput)
+	controller, device := ptytest.Open(t)
+	titles := ptytest.Record(controller)
+	self.terminal = terminal.New(device, work.At("/workspace/project"))
+	t.Cleanup(self.terminal.Begin(caps.Read))
 
 	self.restore(&store.Session{Events: []agent.Event{
 		{Kind: agent.UserMessageEvent, Text: "have a look at the picker"},
@@ -22551,8 +22576,8 @@ func TestTheSessionTitleReachesTheTerminalLiveAndOnResume(t *testing.T) {
 		},
 	}})
 
-	if got := self.terminal.GetSessionTitle(); got != "fix the picker clipping" {
-		t.Errorf("a resumed session went by %q", got)
+	if !titles.WaitForCount("\x1b]2;fix the picker clipping\x1b\\", 1, 5*time.Second) {
+		t.Errorf("a resumed session went by %q", titles.String())
 	}
 
 	self.currentTurn = Turn{painter: self.newPainter(true)}
@@ -22562,8 +22587,8 @@ func TestTheSessionTitleReachesTheTerminalLiveAndOnResume(t *testing.T) {
 		State: json.RawMessage(`{"title":"give sessions a title"}`),
 	})
 
-	if got := self.terminal.GetSessionTitle(); got != "give sessions a title" {
-		t.Errorf("a retitled session went by %q", got)
+	if !titles.WaitForCount("\x1b]2;give sessions a title\x1b\\", 1, 5*time.Second) {
+		t.Errorf("a retitled session went by %q", titles.String())
 	}
 }
 
@@ -23657,7 +23682,7 @@ func TestGoldenHostCommandNoticesMatchGolden(t *testing.T) {
 	const tallCommandLines = shortLines + 2
 	tallCommand := func(isSent bool) func() string {
 		return drawnAtLines(tallCommandLines, isSent, func(self *App) {
-			self.screen.DrawAnswer(width.HardRows([]string{"Previous answer."}))
+			self.screen.DrawLinkedAnswer(width.HardRows([]string{"Previous answer."}))
 			self.screen.Seal()
 
 			history := edit.NewHistory("", historyLimit)

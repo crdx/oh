@@ -3,22 +3,17 @@ package money
 import (
 	"fmt"
 	"math"
-	"strings"
 )
 
 const (
 	DollarCode   = "USD"
 	dollarSymbol = "$"
 
-	belowMark       = "<"
-	smallAmount     = 0.01
-	smallestAmount  = 0.0001
-	moneyPlaces     = 2
-	ratePlaces      = 1
-	shownRatePlaces = 2
-	rateFigures     = 2
-	fractionPlaces  = 4
-	wholeUnit       = 1.0
+	belowMark      = "<"
+	smallAmount    = 0.01
+	smallestAmount = 0.0001
+	moneyPlaces    = 2
+	fractionPlaces = 4
 )
 
 var symbols = map[string]string{
@@ -70,10 +65,6 @@ func In(code string, rate float64) Currency {
 	return Currency{Code: code, Symbol: symbol, Rate: rate}
 }
 
-func (self Currency) IsDollar() bool {
-	return self.Code == "" || self.Code == DollarCode
-}
-
 func (self Currency) Format(dollars float64) string {
 	symbol, amount := self.convert(dollars)
 
@@ -89,23 +80,6 @@ func (self Currency) Format(dollars float64) string {
 	}
 }
 
-func (self Currency) FormatRate(dollars float64) string {
-	symbol, amount := self.convert(dollars)
-
-	switch {
-	case amount <= 0:
-		return symbol + fmt.Sprintf("%.*f", shownRatePlaces, 0.0)
-	case amount < smallestAmount:
-		return belowMark + symbol + fmt.Sprintf("%.*f", fractionPlaces, smallestAmount)
-	}
-
-	if amount >= wholeUnit {
-		return symbol + fmt.Sprintf("%.*f", shownRatePlaces, roundedTo(amount, ratePlaces))
-	}
-
-	return symbol + trimmedTo(formatPlaces(amount, significantPlaces(amount)), shownRatePlaces)
-}
-
 func (self Currency) FormatPrice(dollars float64) string {
 	symbol, amount := self.convert(dollars)
 
@@ -114,25 +88,6 @@ func (self Currency) FormatPrice(dollars float64) string {
 	}
 
 	return symbol + formatPlaces(max(amount, 0), moneyPlaces)
-}
-
-func trimmedTo(formattedAmount string, minimumPlaces int) string {
-	point := strings.IndexByte(formattedAmount, '.')
-	if point < 0 {
-		return formattedAmount
-	}
-
-	for len(formattedAmount)-point-1 > minimumPlaces && strings.HasSuffix(formattedAmount, "0") {
-		formattedAmount = formattedAmount[:len(formattedAmount)-1]
-	}
-
-	return formattedAmount
-}
-
-func significantPlaces(amount float64) int {
-	leadingPlace := int(math.Floor(math.Log10(amount)))
-
-	return min(rateFigures-leadingPlace-1, fractionPlaces)
 }
 
 func formatPlaces(amount float64, places int) string {

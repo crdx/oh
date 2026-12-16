@@ -101,8 +101,7 @@ func TestInProcessCommandArgumentsAreCompletedFromTheSessionItself(t *testing.T)
 	rig.app.completer = trigger.New(slash.NewSource(func() slash.Registry { return rig.app.commands }))
 
 	if got := rig.app.commands.Completions("/fork --from "); len(got) == 0 {
-		stored, _ := store.List(sessionsDirectory)
-		t.Fatalf("session arguments have no completions (stored %d)", len(stored))
+		t.Fatalf("session arguments have no completions (stored %d)", len(storedSessionsIn(t, sessionsDirectory)))
 	}
 	rig.requireScreenOmits("opencode-go/fake")
 	rig.typeText("/new -m opencode-go/")

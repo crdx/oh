@@ -196,7 +196,7 @@ func TestGoldenModalOverConversation(t *testing.T) {
 	capture("3. scrolled to the end")
 	for _, screen := range []*output.Screen{plain, layered} {
 		screen.Line("New message during the dialog")
-		screen.DrawAnswer(width.Fold(strings.Repeat("Long answer. ", 24), columns))
+		screen.DrawLinkedAnswer(width.Fold(strings.Repeat("Long answer. ", 24), columns))
 	}
 	capture("4. new output behind the dialog")
 	layered.CloseModal()
