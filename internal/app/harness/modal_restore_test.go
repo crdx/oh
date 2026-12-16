@@ -190,6 +190,7 @@ func TestEveryModalCloseKeyReturnsToTheUnchangedDraft(t *testing.T) {
 		{Code: key.Escape},
 		undoKey('c'),
 		shortcutHelpKey(),
+		{Code: key.Rune, Value: 'q'},
 	} {
 		conversation, _, input, history, drawn := undoFixture(t)
 		input.SetText("keep this draft")
@@ -201,7 +202,7 @@ func TestEveryModalCloseKeyReturnsToTheUnchangedDraft(t *testing.T) {
 			if conversation.dialog == nil {
 				t.Fatal("shortcut help never opened")
 			}
-			for _, ignored := range []key.Key{{Code: key.Rune, Value: 'q'}, undoKey('d')} {
+			for _, ignored := range []key.Key{{Code: key.Rune, Value: 'Q'}, {Code: key.Rune, Value: 'q', Mod: key.Alt}, undoKey('q'), undoKey('d')} {
 				if !conversation.handleKeypressAndShowInput(input, history, ignored) || conversation.dialog == nil || conversation.currentTurn.Cancelled() {
 					t.Fatalf("%+v closed the dialog or stopped work", ignored)
 				}

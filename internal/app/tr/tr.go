@@ -31,6 +31,7 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			when("Esc or ^C", "Mode Prefix", "Cancel"),
 			when("Esc or ^C", "Editor", "Cancel external editing"),
 			when("Esc or ^C", "Dialog", "Close"),
+			when("q", "Dialog", "Close"),
 			when("Esc or ^D", "Feedback", "Dismiss first"),
 			when("Esc or ^D", "Running", "Stop the command, then the turn"),
 		),

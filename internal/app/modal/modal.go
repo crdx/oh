@@ -17,6 +17,7 @@ const (
 	frameLines    = 2
 	ruleEdge      = 2
 	labelPadding  = ruleEdge + 2
+	closeKey      = 'q'
 )
 
 type Page struct {
@@ -117,13 +118,17 @@ func (self *Dialog) Apply(keypress key.Key) bool {
 	case key.End:
 		self.selectPage(len(self.content.Previous), true)
 	case key.Escape, key.Rune:
-		return keypress.IsCancel()
+		return keypress.IsCancel() || isCloseKey(keypress)
 	case key.Enter, key.Backspace, key.Delete, key.Left, key.Right, key.PasteStart, key.PasteEnd,
 		key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
 		return false
 	}
 	self.clamp()
 	return false
+}
+
+func isCloseKey(keypress key.Key) bool {
+	return keypress.Code == key.Rune && keypress.Value == closeKey && keypress.Mod == 0
 }
 
 func (self *Dialog) Overlay(columns int, lines int) (string, int) {

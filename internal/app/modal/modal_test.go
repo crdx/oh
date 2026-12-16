@@ -96,3 +96,31 @@ func TestScrollbarLeavesOneClearCellOnlyWhenItIsPresent(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyABareQClosesTheDialog(t *testing.T) {
+	for _, press := range []key.Key{
+		{Code: key.Rune, Value: 'Q'},
+		{Code: key.Rune, Value: 'q', Mod: key.Alt},
+		{Code: key.Rune, Value: 'q', Mod: key.Ctrl},
+		{Code: key.Rune, Value: 'q', Mod: key.Shift},
+		{Code: key.Rune, Value: 'w'},
+	} {
+		if New(Content{Text: "body"}).Apply(press) {
+			t.Errorf("%+v closed the dialog", press)
+		}
+	}
+	dialog := New(Content{Text: "body"})
+	for _, press := range []key.Key{{Code: key.PasteStart}, {Code: key.Rune, Value: 'q'}, {Code: key.PasteEnd}} {
+		if dialog.Apply(press) {
+			t.Fatal("a pasted q closed the dialog")
+		}
+	}
+	if !dialog.Apply(key.Key{Code: key.Rune, Value: 'q'}) {
+		t.Fatal("q left the dialog open")
+	}
+	failed := New(Content{Text: "body"})
+	failed.loadFailure = New(Content{Text: "failure"})
+	if !failed.Apply(key.Key{Code: key.Rune, Value: 'q'}) {
+		t.Fatal("q left a failed dialog open")
+	}
+}

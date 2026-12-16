@@ -27,6 +27,7 @@
           │                      Mode Prefix: Cancel                                     │
           │                      Editor: Cancel external editing                         │
           │                      Dialog: Close                                           │
+          │   q                  Dialog: Close                                           │
           │   Esc or ^D          Feedback: Dismiss first                                 │
           │                      Running: Stop the command, then the turn                │
           │                                                                              │
@@ -52,7 +53,6 @@
           │                      s: Subagents                                            │
           │                      n: Network                                              │
           │                      l: Lookup                                               │
-          │                                                                              │
           │                                                                              │
           │                                                                              │
           │                                                                              │
