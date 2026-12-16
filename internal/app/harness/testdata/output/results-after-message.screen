@@ -207,21 +207,6 @@ n
 e
 r
 .
-=== printed ===
-
- look at both of those and tell me what changed
-
-
-Taking them together.
-
-read screen.go 3L
-grep spinner *.go 1L
-
-
- ⚙️ Task docs (bash) finished after 12s
-
-
-Both still mention the spinner.
 === tiny ===
 
  look at

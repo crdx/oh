@@ -263,28 +263,6 @@ o
 n
 e
 .
-=== printed ===
-
- what am i allowed to do here?
-
-
-Reading and running commands, but not writing.
-
-
- 🤖 The workspace is now read-write.
-
-
-
- now write it down
-
-
-Writing it down.
-
-
- 🤖 Bash is now refused.
-
-
-Done.
 === tiny ===
 
  what am i

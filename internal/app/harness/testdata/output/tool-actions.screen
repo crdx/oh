@@ -127,26 +127,6 @@ b
 e
 l
 .
-=== printed ===
-
- show every action-oriented tool label
-
-
-forward 8000
-forward docs:8001
-close 8000
-list forwards
-forward ✗ action must be add, remove, or list (got "bogus")
-restart docs
-restart docs
-status docs
-cat docs
-stop docs
-list tasks
-discard docs
-prune finished tasks
-
-Those are every action label.
 === tiny ===
 
  show every

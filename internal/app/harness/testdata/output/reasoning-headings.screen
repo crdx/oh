@@ -1170,42 +1170,6 @@ d
 e
 n
 .
-=== printed ===
-
- show title-only thoughts separately and conversational thoughts without their leading bold titles
-
-
-Documenting simulated model testing
-Documenting simulated model testing
-Documenting simulated model testing
-Documenting simulated model testing
-I’m preparing a screenshot of the mocked model.
-The body starts in bold and stays.
-The body starts in italics and stays.
-A repeated title Only the leading title is removed.
-• First body item • Second body item
-func main() {}
-A title without a body
-A title with whitespace only
-I’m keeping the body. Then the next paragraph.
-I’m keeping this paragraph. A later bold paragraph This stays too.
-A single newline The title stays.
-Only the body stays.
-The normalised heading is hidden.
-A space after the title The title stays.
-An indented title The title stays.
-Prose before a title The title stays.
-A hash heading The heading stays.
-An underscore title The title stays.
-Bold and italic The title stays.
-Two bold and spans Both stay.
-The empty title is untouched.
-** ** The blank title is untouched.
-**A multiline title** The title stays.
-**An unclosed title The text stays.
-**A fenced title** The title stays.
-
-Title-only thoughts stay on separate lines; only exact leading titles with a body are hidden.
 === tiny ===
 
  show

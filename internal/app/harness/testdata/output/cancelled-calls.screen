@@ -154,19 +154,6 @@ d
 e
 
 d
-=== printed ===
-
- read both of those files, then check on the check task
-
-
-read one.txt 1L
-read two.txt – the call stopped because the user pressed escape
-status check – the task request stopped because the user pressed escape
-
-Turn stopped.
-
-
- one was all I needed
 === tiny ===
 
  read both

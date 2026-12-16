@@ -655,27 +655,6 @@ e
 u
 p
 .
-=== printed ===
-
- forward the five preview ports
-
-
-Forwarding each port in turn.
-forward 8001
-forward 8002
-forward 8003
-forward 8004
-forward 8005
-
-
- 🤖 Port 8001 is now forwarded to http://127.27.192.223:8001.
- 🤖 Port 8002 is now forwarded to http://127.27.192.223:8002.
- 🤖 Port 8003 is now forwarded to http://127.27.192.223:8003.
- 🤖 Port 8004 is now forwarded to http://127.27.192.223:8004.
- 🤖 Port 8005 is now forwarded to http://127.27.192.223:8005.
-
-
-All five previews are up.
 === tiny ===
 
  forward

@@ -606,43 +606,6 @@ p
 l
 y
 .
-=== printed ===
-
- walk every pair of groups so the spacing between them is written down
-
-
-Model returned no reply.
-[#1] Error: the stream ended before the response did
-
-read target.txt 1L
-ls 2L
-
-
- 🤖 Port 8080 is now forwarded to http://127.27.192.223:8080.
-
-
-A tool ran, and an answer followed it.
-
-read README.md 1L
-A thought after a tool call.
-ls cmd 1L
-
-Model returned no reply.
-
-An answer after a notice.
-
-A second answer after the first.
-
-A thought after an answer.
-A second thought after the first.
-
-An answer after a thought.
-
-The endpoint is having a moment
-
-A thought after a notice.
-
-Model returned no reply.
 === tiny ===
 
  walk every

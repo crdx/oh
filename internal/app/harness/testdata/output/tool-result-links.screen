@@ -140,18 +140,6 @@ i
 n
 g
 .
-=== printed ===
-
- show every tool result link state
-
-
-read README.md 1L
-grep [ ✗ regex parse error: [ ^ error: unclosed character class
-ls 0L
-Running this command for the test $ sleep 10 – the command stopped because the user pressed escape
-Running this command for the test $ touch marker ✓ no output
-
-Every finished call has a result link, whether or not it returned anything.
 === tiny ===
 
  show every

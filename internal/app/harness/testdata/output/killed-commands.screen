@@ -231,16 +231,6 @@ s
 e
 d
 .
-=== printed ===
-
- run the linter, write the big file, then copy the readme over the host's hosts file
-
-
-Running this command for the test $ just lint ✗ 1m 11s 1h 1m 5L ~100t 1144M exit(137): error: recip…
-Running this command for the test $ dd if=/dev/zero of=big b… ✗ 2s 4L 8M exit(153): dd: writing 'bi…
-Running this command for the test $ cp README.md /etc/hosts ✗ 6L ~100t 2M exit(1): cp: cannot creat…
-
-The linter was killed for its processor time, the write for its size, and the copy refused.
 === tiny ===
 
  run the

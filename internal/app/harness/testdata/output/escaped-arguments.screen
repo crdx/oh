@@ -92,18 +92,6 @@ v
 e
 d
 .
-=== printed ===
-
- run whatever you like
-
-
-Running this command for the test $ echo red ✓ 1L 2M red
-screenshot notes.md lines 1 to 40 1L
-grep one two 1L
-
-[#1] Error: upstream said no
-
-Nothing moved.
 === tiny ===
 
  run

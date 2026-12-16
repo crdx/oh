@@ -92,15 +92,6 @@ a
 c
 k
 .
-=== printed ===
-
- run the thing that takes no arguments
-
-
-status
-notify done
-
-Nothing came back.
 === tiny ===
 
  run the

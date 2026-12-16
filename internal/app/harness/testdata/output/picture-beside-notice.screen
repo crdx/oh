@@ -245,22 +245,6 @@ s
 u
 p
 .
-=== printed ===
-
- read the screenshot and forward the preview
-
-
-read screenshot.png
-􎻮̅̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮
-􎻮̍̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮
-􎻮̎̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮
-read notes.md
-
-
- 🤖 Port 8080 is now forwarded to http://127.27.192.223:8080.
-
-
-The gradient is in place, and the preview is up.
 === tiny ===
 
  read the

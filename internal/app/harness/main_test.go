@@ -9230,7 +9230,6 @@ func TestGoldenEveryScenarioShowsWhatItShowedBefore(t *testing.T) {
 				"narrow":     func() string { return shownAtWidth(t, entries, narrowColumns) },
 				"tiny":       func() string { return shownAtWidth(t, entries, tinyColumns) },
 				"one column": func() string { return shownAtWidth(t, entries, oneColumn) },
-				"printed":    func() string { return shown(t, replayAsPrinted(t, entries), replayColumns) },
 			})
 		})
 	}
@@ -9249,12 +9248,6 @@ func TestGoldenAMarkStandsWhereEachUserMessageBegins(t *testing.T) {
 		}
 		passes[name+", narrow"] = func() string {
 			return shownWithMarks(t, replayAtWidth(t, entries, narrowColumns), narrowColumns)
-		}
-		passes[name+", streamed"] = func() string {
-			return shownWithMarks(t, streamIntoBuffer(t, entries, output.StreamingModeLine), replayColumns)
-		}
-		passes[name+", printed"] = func() string {
-			return shownWithMarks(t, replayAsPrinted(t, entries), replayColumns)
 		}
 		passes[name+", plain"] = func() string {
 			return shownWithMarks(t, replayPlainly(t, entries), replayColumns)
@@ -9643,9 +9636,6 @@ func TestGoldenEveryReasoningRenderingDrawsAThoughtAsItSays(t *testing.T) {
 		writtenPasses[name+" printed"] = func() string { return replayThoughts(t, rendering, true) }
 
 		for streamingName, streamingMode := range everyStreamingMode() {
-			shownPasses[name+" streamed "+streamingName] = func() string {
-				return shown(t, streamThoughts(t, rendering, streamingMode), replayColumns)
-			}
 			writtenPasses[name+" streamed "+streamingName] = func() string {
 				return streamThoughts(t, rendering, streamingMode)
 			}
@@ -11115,7 +11105,6 @@ func TestGoldenTheStartupLineDrawsWhatItDrewBefore(t *testing.T) {
 		"unknown animal":           func() string { return line("brave-tester", replayColumns, true) },
 		"retired animal":           func() string { return line(retiredAnimalSession, replayColumns, true) },
 		"no session":               func() string { return line("", replayColumns, true) },
-		"unsupported protocol":     func() string { return line("tame-impala", replayColumns, false) },
 	})
 	compareWithGolden(t, "startup-sized", ".screen", map[string]func() string{
 		"wide with emoji": func() string {

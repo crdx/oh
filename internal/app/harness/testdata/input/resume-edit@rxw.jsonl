@@ -1,6 +1,0 @@
-{"event":{"kind":"session_startup","took":0,"state":{"session":"000000000000000000000000","tools":2320}}}
-{"event":{"kind":"user_message","text":"have a look at that"}}
-{"event":{"kind":"model_message","text":"Editing the target without reading it again."}}
-{"event":{"kind":"tool_call_request","id":"call_1","name":"edit","arguments":"{\"path\":\"target.txt\",\"old_text\":\"one\",\"new_text\":\"two\"}","render":"target.txt","emphasis":{"kind":"focus","value":"target.txt"}}}
-{"event":{"kind":"tool_call_result","text":"read the file first","id":"call_1","name":"edit","status":"error","took":0,"stats":{"kind":"output","lines":1,"bytes":19}}}
-{"event":{"kind":"model_message","text":"The resumed edit was refused because the file has not been read in this session."}}

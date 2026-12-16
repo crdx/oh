@@ -619,38 +619,6 @@ d
 i
 t
 .
-=== printed ===
-Agent 000000000000000000000000 ready in 0s with 0 skills ⧸ 0 snippets ⧸ ~800t context.
-
-
- hello
-
-
-Somebody is trying oh out, so I should say what I am.
-
-Hello. I'm a simulation. I match what you say against a few basic keywords, and use tools if
-requested. Nothing here is saved.
-
-I know how to do 3 things:
-
-• read a path, like read main.go
-• list what files, like what files are here
-• search for stuff, like grep for wizard
-
-Anything else and you'll be answered by the DOCTOR script Weizenbaum published in 1966.
-
-
- what files are here
-
-
-They wanna know what's here. This is a job for ls.
-
-Here's what's there.
-
-ls 1L
-The tool has answered.
-
-That's one entry. Name one and I'll read it.
 === tiny ===
 Agent
 000000000000

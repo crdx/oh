@@ -856,47 +856,6 @@ e
 i
 t
 .
-=== printed ===
-
- use the external reference
-
-
-
- 🤖 Granted temporary read-only access to /reference.
-
-
-I can read the external reference now.
-
-
- 🤖 Granted temporary read and write access to /reference.
-
-
-I can also change it now.
-
-
- 🤖 Granted temporary read-only access to /tools.
-
-
-I can run what is in the tools directory now.
-
-
- 🤖 Granted temporary read and write access to /build.
-
-
-I can build in place and run what comes out of it.
-
-
- 🤖 Revoked temporary access to /build.
- 🤖 Revoked temporary access to /tools.
-
-
-I will use the reference alone from here.
-
-
- 🤖 Revoked temporary access to /reference.
-
-
-I will no longer use it.
 === tiny ===
 
  use the

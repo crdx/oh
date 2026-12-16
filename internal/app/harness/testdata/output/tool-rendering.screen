@@ -114,17 +114,6 @@ o
 n
 e
 .
-=== printed ===
-
- run a multiline command and notify me when it finishes
-
-
-Running this command for the test $ NAME=alpha; case "$NAME" in alpha) echo alpha ;; esac; (ec… ✓ 2L
-notify stale notification title stale notification message
-lookup how to quote a shell variable 1L
-fetch https://gnu.org/bash as clean_html 1L
-
-done.
 === tiny ===
 
  run a

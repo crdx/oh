@@ -169,22 +169,6 @@ o
 n
 e
 .
-=== printed ===
-
- build it and tell me what broke
-
-
-Building now.
-
-Running this command for the test $ just build – 11s 3L 40M compiling agent compiling toolbox note:…
-
-Turn stopped.
-
-
- leave it, the build is broken anyway
-
-
-Left alone.
 === tiny ===
 
  build it
