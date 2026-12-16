@@ -340,6 +340,42 @@ func (self *Manager) List() []Snapshot {
 	return snapshots
 }
 
+func (self *Manager) ListRecent(endedSince time.Time) []Snapshot {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	var snapshots []Snapshot
+	for _, id := range self.order {
+		current := self.entries[id]
+		if !current.isBackground {
+			continue
+		}
+		if current.snapshot.State.IsLive() || !current.snapshot.EndedAt.Before(endedSince) {
+			snapshots = append(snapshots, snapshotWithWait(current, cloneSnapshot(current.snapshot)))
+		}
+	}
+	return snapshots
+}
+
+func (self *Manager) HasLive() bool {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	for _, current := range self.entries {
+		if current.isBackground && current.snapshot.State.IsLive() {
+			return true
+		}
+	}
+	return false
+}
+
+func (self *Manager) StateOf(id string) State {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	if current := self.entries[id]; current != nil && current.isBackground {
+		return current.snapshot.State
+	}
+	return ""
+}
+
 func (self *Manager) Output(id string) (Snapshot, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()

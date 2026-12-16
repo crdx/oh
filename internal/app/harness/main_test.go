@@ -6267,6 +6267,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"scratch-write-paths":      {".txt"},
 		"stash":                    {".ansi", ".screen"},
 		"segments":                 {".ansi", ".screen"},
+		"task-bar":                 {".ansi", ".screen"},
 		"shedding":                 {".ansi", ".screen"},
 		"shared-history":           {".ansi", ".screen"},
 		"signal-restoration":       {".ansi"},
@@ -14611,13 +14612,13 @@ func clockAt(at time.Time) func() time.Time {
 	return func() time.Time { return at }
 }
 
-func tasksOf(listing ...tasks.Snapshot) func() []tasks.Snapshot {
+func tasksOf(listing ...tasks.Snapshot) func(time.Time) []tasks.Snapshot {
 	for index := range listing {
 		if listing[index].Run == 0 {
 			listing[index].Run = 1
 		}
 	}
-	return func() []tasks.Snapshot { return listing }
+	return func(time.Time) []tasks.Snapshot { return listing }
 }
 
 func goldenSchedulePass(t *testing.T, isRunning bool, workPerPass time.Duration, span time.Duration) func() string {
@@ -14705,7 +14706,7 @@ func goldenTaskSchedulePass(t *testing.T, runsFor time.Duration, span time.Durat
 			startedAt := time.Now()
 			endsAt := startedAt.Add(runsFor)
 
-			getTasks := func() []tasks.Snapshot {
+			getTasks := func(time.Time) []tasks.Snapshot {
 				if time.Now().Before(endsAt) {
 					return []tasks.Snapshot{{ID: "check", State: tasks.Running, StartedAt: startedAt}}
 				}
@@ -15763,7 +15764,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		),
 		"tasks / unknown run leaves task unlinked": goldenSegmentPass(
 			t,
-			taskNames.New("tame-impala", func() []tasks.Snapshot {
+			taskNames.New("tame-impala", func(time.Time) []tasks.Snapshot {
 				return []tasks.Snapshot{{ID: "docs", State: tasks.Running}}
 			}, noPortRoutes, clockAt(at)),
 			"",
@@ -18621,9 +18622,9 @@ func portRoutes(ports ...uint16) []portgrant.Route {
 
 func goldenAssociatedTaskPort(state tasks.State) forwardedPorts.Routes {
 	return forwardedPorts.Routes{
-		GetRoutes: func() []portgrant.Route { return []portgrant.Route{{Port: 8000, TaskName: "docs"}} },
-		GetTasks:  func() []tasks.Snapshot { return []tasks.Snapshot{{ID: "docs", State: state}} },
-		Hostname:  portgrant.AddressFor(goldenSessionName),
+		GetRoutes:    func() []portgrant.Route { return []portgrant.Route{{Port: 8000, TaskName: "docs"}} },
+		GetTaskState: func(string) tasks.State { return state },
+		Hostname:     portgrant.AddressFor(goldenSessionName),
 	}
 }
 

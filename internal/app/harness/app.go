@@ -1506,7 +1506,8 @@ func (self *App) getBarSources() bar.Sources {
 		IsPrefixPending:    self.isPrefixPending,
 		GetTurnTiming:      self.turnTiming,
 		GetTurnCount:       self.turnCount,
-		GetTasks:           self.getTasks,
+		GetRecentTasks:     self.getRecentTasks,
+		GetTaskState:       self.getTaskState,
 		GetSubagents:       self.getSubagents,
 		GetStashCount:      self.stashCount,
 	}
@@ -1637,11 +1638,22 @@ func (self *App) describeTaskCall(snapshot tasks.Snapshot) string {
 	return call.LabelFor(event, self.agent.Tool, self.workspace).Render()
 }
 
-func (self *App) getTasks() []tasks.Snapshot {
+func (self *App) getRecentTasks(endedSince time.Time) []tasks.Snapshot {
 	if self.tasks == nil {
 		return nil
 	}
-	return self.tasks.List()
+	return self.tasks.ListRecent(endedSince)
+}
+
+func (self *App) getTaskState(name string) tasks.State {
+	if self.tasks == nil {
+		return ""
+	}
+	return self.tasks.StateOf(name)
+}
+
+func (self *App) hasLiveTasks() bool {
+	return self.tasks != nil && self.tasks.HasLive()
 }
 
 func (self *App) taskChanges() <-chan struct{} {

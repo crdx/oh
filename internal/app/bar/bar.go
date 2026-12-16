@@ -106,7 +106,8 @@ type Sources struct {
 	IsPrefixPending    func() bool
 	GetTurnTiming      func() turn.Timing
 	GetTurnCount       func() int
-	GetTasks           func() []tasks.Snapshot
+	GetRecentTasks     func(endedSince time.Time) []tasks.Snapshot
+	GetTaskState       func(name string) tasks.State
 	GetSubagents       func() []subagents.Snapshot
 	GetStashCount      func() int
 }
@@ -120,9 +121,9 @@ func NewRegistry(options Options) segment.Registry {
 		modeToggleSegment:      modeToggleFor(options),
 		grantsSegment:          pathGrants.New(options.Sources.GetPathGrants),
 		forwardsSegment: forwardedPorts.New(forwardedPorts.Routes{
-			GetRoutes: options.Sources.GetForwardedRoutes,
-			GetTasks:  options.Sources.GetTasks,
-			Hostname:  options.SandboxHostname,
+			GetRoutes:    options.Sources.GetForwardedRoutes,
+			GetTaskState: options.Sources.GetTaskState,
+			Hostname:     options.SandboxHostname,
 		}),
 		approvalsSegment:    approvals.New(options.Sources.GetApprovals, time.Now),
 		workspaceDirSegment: workspaceDir.New(options.Workspace),
@@ -146,7 +147,7 @@ func NewRegistry(options Options) segment.Registry {
 		turnCountSegment:      turnCount.New(options.Sources.GetTurnCount),
 		gitBranchSegment:      gitBranch.New(options.Workspace.GetDir()),
 		gitStatusSegment:      gitStatus.New(options.Workspace.GetDir(), sandbox.ArgvFor(options.IsUnconfined)),
-		taskNamesSegment:      taskNames.New(options.Session.Name, options.Sources.GetTasks, options.Sources.GetForwardedRoutes, time.Now),
+		taskNamesSegment:      taskNames.New(options.Session.Name, options.Sources.GetRecentTasks, options.Sources.GetForwardedRoutes, time.Now),
 		subagentCountsSegment: subagentCounts.New(options.Session.Name, options.Sources.GetSubagents, time.Now),
 		stashCountSegment:     stashCount.New(options.Sources.GetStashCount),
 		subUsageSegment: subUsage.New(subUsage.Settings{

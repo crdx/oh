@@ -33,7 +33,7 @@ func buildWithRoutes(t *testing.T, routes []portgrant.Route, listing ...tasks.Sn
 
 	built, err := taskNames.New(
 		"tame-impala",
-		func() []tasks.Snapshot { return listing },
+		func(time.Time) []tasks.Snapshot { return listing },
 		func() []portgrant.Route { return routes },
 		func() time.Time { return noon },
 	)(nil)
@@ -167,7 +167,7 @@ func TestTaskActivityFlashExpiresOnTime(t *testing.T) {
 	now := noon.Add(500 * time.Millisecond)
 	built, err := taskNames.New(
 		"tame-impala",
-		func() []tasks.Snapshot {
+		func(time.Time) []tasks.Snapshot {
 			return []tasks.Snapshot{{ID: "docs", State: tasks.Running, ActivityAt: noon}}
 		},
 		func() []portgrant.Route { return nil },

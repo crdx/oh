@@ -66,10 +66,8 @@ func (self *App) undoWorkBlocker() string {
 	if self.children.isBusy() || self.isHostCommandUnderway() {
 		return tr.BackgroundBlocker
 	}
-	for _, task := range self.getTasks() {
-		if task.State.IsLive() {
-			return tr.BackgroundBlocker
-		}
+	if self.hasLiveTasks() {
+		return tr.BackgroundBlocker
 	}
 	if self.hasUntoldPendingNotices() || self.currentTurn.HasInterjections() {
 		return tr.PendingBlocker

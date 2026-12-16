@@ -34,18 +34,18 @@ type refreshWorld struct {
 	name      string
 	workspace func(t *testing.T) string
 	isRunning bool
-	getTasks  func() []tasks.Snapshot
+	getTasks  func(time.Time) []tasks.Snapshot
 }
 
 func TestNoSegmentAsksToBeDrawnMoreOftenThanItCanChange(t *testing.T) {
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 
-	noTasks := func() []tasks.Snapshot { return nil }
-	liveTask := func() []tasks.Snapshot {
+	noTasks := func(time.Time) []tasks.Snapshot { return nil }
+	liveTask := func(time.Time) []tasks.Snapshot {
 		return []tasks.Snapshot{{ID: "serve", State: tasks.Running, StartedAt: time.Now()}}
 	}
-	endedTask := func() []tasks.Snapshot {
+	endedTask := func(time.Time) []tasks.Snapshot {
 		return []tasks.Snapshot{{ID: "build", State: tasks.Done, StartedAt: time.Now(), EndedAt: time.Now()}}
 	}
 
@@ -59,7 +59,7 @@ func TestNoSegmentAsksToBeDrawnMoreOftenThanItCanChange(t *testing.T) {
 		{name: "in a broken repository", make: brokenRepositoryWorkspace},
 	} {
 		for _, isRunning := range []bool{false, true} {
-			for taskName, getTasks := range map[string]func() []tasks.Snapshot{"no tasks": noTasks, "a live task": liveTask, "an ended task": endedTask} {
+			for taskName, getTasks := range map[string]func(time.Time) []tasks.Snapshot{"no tasks": noTasks, "a live task": liveTask, "an ended task": endedTask} {
 				turnState := "idle"
 				if isRunning {
 					turnState = "running"
@@ -193,7 +193,7 @@ func refreshRegistry(workspaceDir string, world refreshWorld) segment.Registry {
 			IsPrefixPending:    func() bool { return false },
 			GetTurnTiming:      func() turn.Timing { return turn.Timing{UserTurn: time.Minute, ModelTurn: time.Second} },
 			GetTurnCount:       func() int { return 6 },
-			GetTasks:           world.getTasks,
+			GetRecentTasks:     world.getTasks,
 		},
 	})
 }

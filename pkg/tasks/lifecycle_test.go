@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
+	"time"
 
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
@@ -249,4 +251,48 @@ func TestOnlyAnExactGeneratedNameIdentifiesTheTool(t *testing.T) {
 			t.Errorf("task %q from %q: generated tool name = %t, want %t", test.name, test.toolName, got, test.want)
 		}
 	}
+}
+
+func TestTheRecentListingKeepsLiveTasksAndThoseEndedSinceTheCutoff(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := tasks.New(t.Context())
+		defer manager.Close()
+		now := time.Now()
+		manager.Restore([]tasks.Snapshot{
+			{ID: "old", State: tasks.Done, EndedAt: now.Add(-time.Hour), Output: "old output"},
+			{ID: "fresh", State: tasks.Failed, EndedAt: now.Add(-time.Second)},
+		})
+		release := make(chan struct{})
+		_, err := manager.Start(t.Context(), "serve", "bash", true, false, func(context.Context) (tool.ToolCallResult, error) {
+			<-release
+			return tool.ToolCallResult{}, nil
+		}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		synctest.Wait()
+
+		var ids []string
+		for _, snapshot := range manager.ListRecent(now.Add(-10 * time.Second)) {
+			ids = append(ids, snapshot.ID)
+		}
+		if want := []string{"fresh", "serve"}; !slices.Equal(ids, want) {
+			t.Errorf("recent tasks %q, want %q", ids, want)
+		}
+		if state := manager.StateOf("old"); state != tasks.Done {
+			t.Errorf("old task state %q, want done", state)
+		}
+		if state := manager.StateOf("missing"); state != "" {
+			t.Errorf("missing task state %q, want none", state)
+		}
+		if !manager.HasLive() {
+			t.Error("expected the running task to count as live")
+		}
+
+		close(release)
+		synctest.Wait()
+		if manager.HasLive() {
+			t.Error("expected no live task once serve finished")
+		}
+	})
 }

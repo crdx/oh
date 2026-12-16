@@ -13,9 +13,9 @@ import (
 )
 
 type Routes struct {
-	GetRoutes func() []portgrant.Route
-	GetTasks  func() []tasks.Snapshot
-	Hostname  string
+	GetRoutes    func() []portgrant.Route
+	GetTaskState func(name string) tasks.State
+	Hostname     string
 }
 
 type state struct {
@@ -51,7 +51,7 @@ func (self state) getParts() []string {
 		portName := strconv.Itoa(int(port))
 		text := style.Normal(portName)
 		if route.TaskName != "" {
-			text = taskNames.RenderState(getTaskState(self.routes.GetTasks, route.TaskName), route.TaskName) + style.Dim(":"+portName)
+			text = taskNames.RenderState(self.taskState(route.TaskName), route.TaskName) + style.Dim(":"+portName)
 		}
 		parts = append(parts, link.RenderURL(text, portgrant.URL(self.routes.Hostname, port)))
 	}
@@ -59,13 +59,9 @@ func (self state) getParts() []string {
 	return parts
 }
 
-func getTaskState(getTasks func() []tasks.Snapshot, name string) tasks.State {
-	if getTasks != nil {
-		for _, snapshot := range getTasks() {
-			if snapshot.ID == name {
-				return snapshot.State
-			}
-		}
+func (self state) taskState(name string) tasks.State {
+	if self.routes.GetTaskState == nil {
+		return ""
 	}
-	return ""
+	return self.routes.GetTaskState(name)
 }

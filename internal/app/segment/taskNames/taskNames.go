@@ -32,7 +32,7 @@ var _ segment.Refresher = state{}
 
 type state struct {
 	sessionName string
-	getTasks    func() []tasks.Snapshot
+	getTasks    func(endedSince time.Time) []tasks.Snapshot
 	getRoutes   func() []portgrant.Route
 	now         func() time.Time
 }
@@ -44,7 +44,7 @@ type taskMark struct {
 
 func New(
 	sessionName string,
-	getTasks func() []tasks.Snapshot,
+	getTasks func(endedSince time.Time) []tasks.Snapshot,
 	getRoutes func() []portgrant.Route,
 	now func() time.Time,
 ) segment.Factory {
@@ -85,7 +85,7 @@ func (self state) NextRefresh(segment.Phase) time.Time {
 	var due []time.Time
 
 	associatedWork := self.associatedWork()
-	for _, item := range self.getWork() {
+	for _, item := range self.getWork(now) {
 		if associatedWork[item.ID] {
 			continue
 		}
@@ -110,7 +110,7 @@ func (self state) marks() []taskMark {
 	var marks []taskMark
 
 	now := self.now()
-	listing := self.getWork()
+	listing := self.getWork(now)
 	slices.SortStableFunc(listing, func(left tasks.Snapshot, right tasks.Snapshot) int {
 		return cmp.Compare(taskStateOrder(left.State), taskStateOrder(right.State))
 	})
@@ -129,12 +129,12 @@ func (self state) marks() []taskMark {
 	return marks
 }
 
-func (self state) getWork() []tasks.Snapshot {
+func (self state) getWork(now time.Time) []tasks.Snapshot {
 	if self.getTasks == nil {
 		return nil
 	}
 
-	return self.getTasks()
+	return self.getTasks(now.Add(-finishedTaskLife))
 }
 
 func (self state) associatedWork() map[string]bool {
