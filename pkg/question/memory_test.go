@@ -534,3 +534,43 @@ func TestARequestLeavingItsMemoryGateJoinsTheBackOfTheDisplayQueue(t *testing.T)
 		}
 	})
 }
+
+func TestALapseAbandonsTheRestOfItsBatch(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		broker := question.NewBroker()
+		t.Cleanup(broker.Open())
+		batchContext := question.WithBatch(t.Context())
+		var results []<-chan error
+		for _, key := range []string{"commit", "fetch", "commit"} {
+			results = append(results, startApproval(batchContext, broker, key))
+			synctest.Wait()
+		}
+		outsider := startApproval(t.Context(), broker, "bash")
+		synctest.Wait()
+
+		time.Sleep(time.Minute)
+		synctest.Wait()
+		for i, result := range results {
+			select {
+			case err := <-result:
+				if !errors.Is(err, context.DeadlineExceeded) {
+					t.Errorf("request %d got %v, want it to lapse", i, err)
+				}
+			default:
+				t.Errorf("request %d still waits after its batch lapsed", i)
+			}
+		}
+
+		current := broker.Current()
+		if current == nil || current.Question.Label != "bash" {
+			t.Fatalf("got %+v, want the question outside the batch", current)
+		}
+		if countdown, _ := current.Countdown(time.Now()); countdown.TimeLeft != time.Minute {
+			t.Errorf("got %s left, want a full minute", countdown.TimeLeft)
+		}
+		current.Choose(0)
+		if err := <-outsider; err != nil {
+			t.Fatal(err)
+		}
+	})
+}

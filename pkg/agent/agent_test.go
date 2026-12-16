@@ -17,6 +17,7 @@ import (
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/internal/waiting"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/tool"
 )
 
@@ -294,6 +295,30 @@ func TestStreamCapsConcurrentCalls(t *testing.T) {
 
 		if got := len(provider.results); got != concurrencyLimit+1 {
 			t.Errorf("got %d results, want %d", got, concurrencyLimit+1)
+		}
+	})
+}
+
+func TestTheCallsOfOneBatchLapseTogether(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const lapse = time.Minute
+
+		broker := question.NewBroker()
+		t.Cleanup(broker.Open())
+		askingTool := tool.Implement(
+			tool.Definition{Name: "noop", Description: "", Schema: tool.Schema{}},
+			func(struct{}) tool.CallRendering { return tool.CallRendering{Subject: "", Qualifier: ""} },
+		).IsEmbarrassinglyParallel().Plain(func(ctx context.Context, _ struct{}) (string, error) {
+			_, err := broker.AskWithTimeout(ctx, question.Confirmation{Label: "Allow?"}.Question(), lapse)
+			return "", err
+		})
+
+		startedAt := time.Now()
+		if _, err := agent.New("", &batchProvider{calls: 3}, []tool.Tool{askingTool}).Send(t.Context(), "go"); err != nil {
+			t.Fatal(err)
+		}
+		if took := time.Since(startedAt); took != lapse {
+			t.Errorf("the calls took %s, want one %s lapse", took, lapse)
 		}
 	})
 }

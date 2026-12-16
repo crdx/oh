@@ -1131,7 +1131,7 @@ const (
 	firstApprovalRemembered
 )
 
-func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextApproval approval) string {
+func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextApproval approval, isBatched bool) string {
 	t.Helper()
 
 	const draft = "Keep this draft until the last approval."
@@ -1149,10 +1149,14 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 		broker := question.NewBroker()
 		t.Cleanup(broker.Open())
 		self.question.broker = broker
+		ctx := t.Context()
+		if isBatched {
+			ctx = question.WithBatch(ctx)
+		}
 
 		firstResult := make(chan error, 1)
 		go func() {
-			firstResult <- fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "first page")
+			firstResult <- fetchApproval.ask(ctx, broker, permission.Setting{Rule: permission.Ask}, "first page")
 		}()
 		<-broker.Changes()
 		self.onQuestionChange()
@@ -1160,7 +1164,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 
 		secondResult := make(chan error, 1)
 		go func() {
-			secondResult <- nextApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, secondSubject)
+			secondResult <- nextApproval.ask(ctx, broker, permission.Setting{Rule: permission.Ask}, secondSubject)
 		}()
 		synctest.Wait()
 
@@ -1197,12 +1201,17 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 		self.onQuestionChange()
 		self.show(inputLine)
 		stream = screenOutput.String()
-		if firstOutcome == firstApprovalRemembered {
-			if err := <-secondResult; err != nil {
+		isBatchLapse := isBatched && firstOutcome == firstApprovalLapse
+		if firstOutcome == firstApprovalRemembered || isBatchLapse {
+			err := <-secondResult
+			if firstOutcome == firstApprovalRemembered && err != nil {
 				t.Fatalf("the second approval did not reuse the first: %v", err)
 			}
+			if isBatchLapse && (err == nil || !strings.Contains(err.Error(), "within 5m")) {
+				t.Fatalf("the second approval did not lapse with the first: %v", err)
+			}
 			if !strings.Contains(stream, draft) || strings.Contains(stream, secondSubject) || self.isAwaitingAnswer() {
-				t.Fatalf("the remembered approval did not return straight to the draft: %q", stream)
+				t.Fatalf("the approval did not return straight to the draft: %q", stream)
 			}
 			return
 		}
@@ -1227,11 +1236,26 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 
 func TestGoldenQueuedApprovalsAdvanceAfterAnAnswerCancellationOrLapse(t *testing.T) {
 	passes := map[string]func() string{
-		"after the first is answered":          func() string { return queuedApprovalStream(t, firstApprovalAnswer, fetchApproval) },
-		"after the first is cancelled with ^C": func() string { return queuedApprovalStream(t, firstApprovalCancellation, fetchApproval) },
-		"after the first lapses":               func() string { return queuedApprovalStream(t, firstApprovalLapse, fetchApproval) },
-		"between different tools":              func() string { return queuedApprovalStream(t, firstApprovalAnswer, lookupApproval) },
-		"after a remembered answer":            func() string { return queuedApprovalStream(t, firstApprovalRemembered, fetchApproval) },
+		"after the first is answered":          func() string { return queuedApprovalStream(t, firstApprovalAnswer, fetchApproval, false) },
+		"after the first is cancelled with ^C": func() string { return queuedApprovalStream(t, firstApprovalCancellation, fetchApproval, false) },
+		"after the first lapses":               func() string { return queuedApprovalStream(t, firstApprovalLapse, fetchApproval, false) },
+		"between different tools":              func() string { return queuedApprovalStream(t, firstApprovalAnswer, lookupApproval, false) },
+		"after a remembered answer":            func() string { return queuedApprovalStream(t, firstApprovalRemembered, fetchApproval, false) },
+		"in a batch, after the first is answered": func() string {
+			return queuedApprovalStream(t, firstApprovalAnswer, fetchApproval, true)
+		},
+		"in a batch, after the first is cancelled with ^C": func() string {
+			return queuedApprovalStream(t, firstApprovalCancellation, fetchApproval, true)
+		},
+		"in a batch, after the first lapses": func() string {
+			return queuedApprovalStream(t, firstApprovalLapse, fetchApproval, true)
+		},
+		"in a batch, after the first lapses between different tools": func() string {
+			return queuedApprovalStream(t, firstApprovalLapse, lookupApproval, true)
+		},
+		"in a batch, after a remembered answer": func() string {
+			return queuedApprovalStream(t, firstApprovalRemembered, fetchApproval, true)
+		},
 	}
 	for name, pass := range passes {
 		requireNothingDrawnAboveTheScreen(t, name, pass(), replayLines)
@@ -6130,6 +6154,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"app-plain-turn":           {".jsonl", ".transcript"},
 		"approval-queue":           {".ansi", ".screen"},
 		"approval-pause":           {".ansi", ".screen"},
+		"approval-pause-batch":     {".ansi", ".screen"},
 		"background-approval":      {".txt"},
 		"authorisation-url":        {".ansi", ".screen"},
 		"banner":                   {".ansi", ".screen"},

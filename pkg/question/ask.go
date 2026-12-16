@@ -41,6 +41,7 @@ type Request struct {
 	deadline      time.Time
 	lapseAfter    time.Duration
 	hasLapse      bool
+	batch         chan struct{}
 	presence      Presence
 	lapseMutex    sync.Mutex
 	lapseLeft     time.Duration
@@ -266,6 +267,9 @@ func (self *Broker) register(
 	}
 	request.Question.Options = slices.Clone(question.Options)
 	request.finish = func() { self.finish(request) }
+	if hasLapse {
+		request.batch, _ = ctx.Value(batchKey{}).(chan struct{})
+	}
 	if deadline, hasDeadline := ctx.Deadline(); hasDeadline {
 		request.deadline = deadline
 	}
@@ -289,6 +293,12 @@ func (self *Broker) enqueue(ctx context.Context, request *Request) (answer, erro
 		self.mutex.Unlock()
 		return answer{index: noChoice}, ErrUnavailable
 	}
+	select {
+	case <-request.batch:
+		self.mutex.Unlock()
+		return answer{index: noChoice}, context.DeadlineExceeded
+	default:
+	}
 	delete(self.waitingRequests, request)
 	self.requests = append(self.requests, request)
 	if len(self.requests) == 1 {
@@ -299,10 +309,39 @@ func (self *Broker) enqueue(ctx context.Context, request *Request) (answer, erro
 
 	select {
 	case <-request.currentSignal:
-		return request.waitForAnswer(ctx)
+		result, err := request.waitForAnswer(ctx)
+		if errors.Is(err, context.DeadlineExceeded) {
+			self.abandonBatch(request)
+		}
+		return result, err
+	case <-request.batch:
+		return answer{index: noChoice}, context.DeadlineExceeded
 	case <-ctx.Done():
 		return answer{index: noChoice}, ctx.Err()
 	}
+}
+
+type batchKey struct{}
+
+func WithBatch(ctx context.Context) context.Context {
+	return context.WithValue(ctx, batchKey{}, make(chan struct{}))
+}
+
+func (self *Broker) abandonBatch(request *Request) {
+	if request.batch == nil {
+		return
+	}
+
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	select {
+	case <-request.batch:
+	default:
+		close(request.batch)
+	}
+	self.requests = slices.DeleteFunc(self.requests, func(other *Request) bool {
+		return other != request && other.batch == request.batch
+	})
 }
 
 func (self *Request) waitForAnswer(ctx context.Context) (answer, error) {

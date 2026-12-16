@@ -1,0 +1,12 @@
+=== a batch lapses together once the person is idle ===
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Keep this draft until the batch is settled.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a lone approval asks the next once the person is idle ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Look this up on the web?
+
+❯ second query
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -13,6 +13,7 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/internal/waiting"
+	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/tool"
 )
 
@@ -724,7 +725,7 @@ func (self *Agent) runCalls(
 
 	for start := 0; start < len(queuedCalls) && isListening; {
 		end := self.batchEnd(queuedCalls, start)
-		isListening = self.runBatch(ctx, queuedCalls[start:end], results[start:end], yield)
+		isListening = self.runBatch(question.WithBatch(ctx), queuedCalls[start:end], results[start:end], yield)
 		start = end
 	}
 
