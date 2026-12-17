@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/caps"
@@ -55,6 +56,11 @@ var (
 )
 
 const listedSubagentModel = "[[subagent.model]]\nmodel = \"opencode-go/deepseek-v4.1-flash@low\"\n\n[[subagent.model]]\nmodel = \"opencode-go/deepseek-v4.1-flash@high\"\n"
+
+const (
+	briefDebounce       = "250ms"
+	briefDebounceConfig = "\n[experimental]\nsubagent_debounce = \"" + briefDebounce + "\"\n"
+)
 
 func newRespondingRig(t *testing.T, respond sim.Responder) (*interactiveRig, *sim.Endpoint) {
 	t.Helper()
@@ -111,6 +117,8 @@ func delegatingResponder(firstChildCall sim.Call) sim.Responder {
 		{Model: "opencode-go/deepseek-v4.1-flash@low", Prompt: "Read the README and quote it", Intent: "Quoting what the README says"},
 		{Model: "opencode-go/deepseek-v4.1-flash@high", Prompt: "Count the TODO items", Intent: "Counting the TODO items in docs", Workspace: secondWorkspace},
 	}})
+	readerAnswer := make(chan struct{})
+	var once sync.Once
 	return func(request sim.Request) sim.Turn {
 		isChild := strings.Contains(request.Instructions, childIdentity)
 		switch {
@@ -120,8 +128,13 @@ func delegatingResponder(firstChildCall sim.Call) sim.Responder {
 			if !hasCallOutput(request) {
 				return sim.Turn{Calls: []sim.Call{firstChildCall}}
 			}
+			once.Do(func() { close(readerAnswer) })
 			return sim.Turn{Say: firstChildAnswer}
 		case isChild:
+			select {
+			case <-readerAnswer:
+			case <-time.After(interactiveDeadline):
+			}
 			return sim.Turn{Say: secondChildAnswer}
 		case mentions(request, followUpChildReply):
 			return sim.Turn{Say: followedUpAnswer}
@@ -224,6 +237,7 @@ func requireChildScratchKept(t *testing.T, child *store.Session) {
 func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	readCall := encodedArguments(map[string]string{"path": "README.md"})
 	rig, endpoint := newRespondingRig(t, delegatingResponder(sim.Call{Name: "read", Arguments: readCall}))
+	writeRigConfig(t, rig, listedSubagentModel+briefDebounceConfig)
 	writeSubagentWorkspace(t, rig)
 
 	session := rig.start("--yolo", "-c", "s", "-m", "opencode-go/deepseek-v4.1-flash", delegatingPrompt)

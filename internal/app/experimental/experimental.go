@@ -22,6 +22,7 @@ const (
 	UserCommandTimeout     Name = "user_command_timeout"
 	ResponseTimeout        Name = "response_timeout"
 	StreamIdleTimeout      Name = "stream_idle_timeout"
+	SubagentDebounce       Name = "subagent_debounce"
 )
 
 type Kind int
@@ -59,6 +60,7 @@ var toggleKinds = map[Name]Kind{
 	UserCommandTimeout:     DurationKind,
 	ResponseTimeout:        DurationKind,
 	StreamIdleTimeout:      DurationKind,
+	SubagentDebounce:       DurationKind,
 }
 
 type Complaint struct {

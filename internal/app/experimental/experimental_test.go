@@ -202,8 +202,8 @@ func TestEveryKindSaysWhatAToggleOfItHolds(t *testing.T) {
 	}
 }
 
-func TestTimeoutSettingsRequireAPositiveDuration(t *testing.T) {
-	for _, setting := range []Name{UserCommandTimeout, ResponseTimeout, StreamIdleTimeout} {
+func TestDurationSettingsRequireAPositiveDuration(t *testing.T) {
+	for _, setting := range []Name{UserCommandTimeout, ResponseTimeout, StreamIdleTimeout, SubagentDebounce} {
 		t.Run(string(setting), func(t *testing.T) {
 			for name, value := range map[string]any{
 				"valid":      "10m",

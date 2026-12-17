@@ -49,7 +49,7 @@ func TestInProcessASubagentMessagesItsParentMidRunWithRealAgentStates(t *testing
 		workspace:        fixture.workspace,
 		sessionDirectory: session.Dir(fixture.sessions, fixture.parentName),
 		display:          fixtureDisplay(),
-		experimental:     experimental.New(map[string]any{}),
+		experimental:     experimental.New(map[string]any{string(experimental.SubagentDebounce): briefDebounce}),
 		mode:             fixture.mode,
 		children: childState{
 			manager:   fixture.manager,

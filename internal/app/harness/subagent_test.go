@@ -18,6 +18,7 @@ import (
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/editor"
+	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/feedback"
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/model"
@@ -216,6 +217,35 @@ func TestCompletionsOpenOneFixedWindowAndWakeOneTurn(t *testing.T) {
 	}
 	if len(submitted) != 1 || submitted[0].Name != "tame-adder,tame-alpaca" {
 		t.Errorf("wrote %d completion batches: %+v", len(submitted), submitted)
+	}
+}
+
+func TestCompletionsWaitOutTheConfiguredDebounce(t *testing.T) {
+	conversation := testConversation(t, &bytes.Buffer{})
+	current := time.Date(2026, time.October, 8, 10, 0, 0, 0, time.UTC)
+	conversation.now = func() time.Time { return current }
+	conversation.subagentEvent(finished("tame-adder", "first"))
+	if want := current.Add(5 * time.Second); !conversation.children.deliveryAt.Equal(want) {
+		t.Fatalf("an unset debounce delivers at %v, want %v", conversation.children.deliveryAt, want)
+	}
+	conversation.children.reportsDue = nil
+
+	conversation.experimental = experimental.New(map[string]any{string(experimental.SubagentDebounce): "250ms"})
+	conversation.subagentEvent(finished("tame-adder", "first"))
+	firstDeadline := current.Add(250 * time.Millisecond)
+	if !conversation.children.deliveryAt.Equal(firstDeadline) {
+		t.Fatalf("a configured debounce delivers at %v, want %v", conversation.children.deliveryAt, firstDeadline)
+	}
+	conversation.experimental.Replace(map[string]any{string(experimental.SubagentDebounce): "2s"})
+	conversation.subagentEvent(finished("tame-alpaca", "second"))
+	if !conversation.children.deliveryAt.Equal(firstDeadline) {
+		t.Fatalf("a reload moved the open window to %v", conversation.children.deliveryAt)
+	}
+	conversation.children.reportsDue = nil
+
+	conversation.subagentEvent(finished("tame-adder", "third"))
+	if want := current.Add(2 * time.Second); !conversation.children.deliveryAt.Equal(want) {
+		t.Errorf("a reloaded debounce delivers at %v, want %v", conversation.children.deliveryAt, want)
 	}
 }
 

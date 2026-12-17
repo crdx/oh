@@ -7,6 +7,7 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/config"
+	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/painter"
@@ -17,7 +18,7 @@ import (
 )
 
 const (
-	childDebounce = 5 * time.Second
+	defaultChildDebounce = 5 * time.Second
 )
 
 type childState struct {
@@ -105,11 +106,15 @@ func (self *App) subagentEvent(event agent.Event) {
 	self.recordChildFact(event)
 	if isReported(event) {
 		if len(self.children.reportsDue) == 0 {
-			self.children.deliveryAt = self.getNow().Add(childDebounce)
+			self.children.deliveryAt = self.getNow().Add(self.childDebounce())
 		}
 		self.children.reportsDue = append(self.children.reportsDue, event)
 	}
 	self.reportProgress()
+}
+
+func (self *App) childDebounce() time.Duration {
+	return self.experimental.GetDuration(experimental.SubagentDebounce, defaultChildDebounce)
 }
 
 func (self *App) reportProgress() {

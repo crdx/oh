@@ -105,7 +105,7 @@ func (self *sessionGoldenChildren) passDebounce() {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	self.clock = self.clock.Add(childDebounce)
+	self.clock = self.clock.Add(defaultChildDebounce)
 }
 
 func (self *sessionGoldenChildren) serves(writer http.ResponseWriter, request *http.Request) bool {

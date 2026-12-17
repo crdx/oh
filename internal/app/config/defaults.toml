@@ -194,6 +194,7 @@ task_output_lines = 0
 user_command_timeout = "10m"
 response_timeout = "10m"
 stream_idle_timeout = "10m"
+subagent_debounce = "5s"
 
 [debug]
 stalls = false

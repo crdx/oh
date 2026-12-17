@@ -2556,6 +2556,17 @@ func TestProviderTimeoutsDefaultToTenMinutesAndCanBeChanged(t *testing.T) {
 	}
 }
 
+func TestSubagentDebounceDefaultsToFiveSecondsAndCanBeChanged(t *testing.T) {
+	defaults := configFrom(t, "")
+	if got := defaults.Experimental["subagent_debounce"]; got != "5s" {
+		t.Errorf("got default debounce %v", got)
+	}
+	configured := configFrom(t, "[experimental]\nsubagent_debounce = \"250ms\"\n")
+	if got := configured.Experimental["subagent_debounce"]; got != "250ms" {
+		t.Errorf("got configured debounce %v", got)
+	}
+}
+
 func TestBarPriorityBelongsToEachPlacement(t *testing.T) {
 	layout := layoutFrom(t, `
 		[bar.top]
