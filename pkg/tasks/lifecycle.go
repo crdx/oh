@@ -374,37 +374,14 @@ func (self *Manager) queueSize(replacement *entry) int {
 	return count
 }
 
-func (self *Manager) allocateForegroundID() string {
-	for {
-		self.nextForegroundID++
-		id := fmt.Sprintf("fg-call-%d", self.nextForegroundID)
-		if self.entries[id] == nil {
-			return id
-		}
-	}
-}
-
-func (self *Manager) background(current *entry) Conclusion {
+func (self *Manager) detach(current *entry) Conclusion {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	return self.backgroundLocked(current)
+	return self.detachLocked(current)
 }
 
-func (self *Manager) backgroundLocked(current *entry) Conclusion {
-	if current.isUnnamed {
-		previousID := current.snapshot.ID
-		current.snapshot.ID = self.allocateID(current.snapshot.ToolName)
-		current.isUnnamed = false
-		delete(self.entries, previousID)
-		self.entries[current.snapshot.ID] = current
-		for index, id := range self.order {
-			if id == previousID {
-				self.order[index] = current.snapshot.ID
-				break
-			}
-		}
-	}
-	current.isBackground = true
+func (self *Manager) detachLocked(current *entry) Conclusion {
+	current.isDetached = true
 	self.signalChange()
 	return Conclusion{Snapshot: cloneSnapshot(current.snapshot)}
 }
@@ -447,7 +424,7 @@ func (self *Manager) stopLocked(current *entry, cause error) bool {
 		current.cancel(cause)
 		hasStopped = true
 	}
-	if hasStopped && current.isBackground {
+	if hasStopped {
 		self.signalChange()
 	}
 	return hasStopped

@@ -11,9 +11,9 @@ import (
 	"crdx.org/oh/pkg/tool"
 )
 
-func TestGoldenForegroundCallStopNoticesUseShortLabels(t *testing.T) {
+func TestGoldenStoppedCallNoticesUseTheirTaskNames(t *testing.T) {
 	passes := map[string]func() string{
-		"foreground calls stopped": func() string {
+		"running calls stopped": func() string {
 			var screenOutput bytes.Buffer
 			self := testConversation(t, &screenOutput)
 			self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
@@ -36,6 +36,6 @@ func TestGoldenForegroundCallStopNoticesUseShortLabels(t *testing.T) {
 			return screenOutput.String()
 		},
 	}
-	compareWithGolden(t, "foreground-call-labels", ".ansi", passes)
-	compareWithGolden(t, "foreground-call-labels", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "stopped-call-names", ".ansi", passes)
+	compareWithGolden(t, "stopped-call-names", ".screen", shownPasses(t, passes))
 }

@@ -135,8 +135,11 @@ func TestCancellingTheTurnBeforeHandoffStopsTheTask(t *testing.T) {
 			t.Errorf("cancel returned background %t, failure %v", isBackground, err)
 		}
 		synctest.Wait()
-		if snapshot, err := manager.Status("one"); err == nil {
-			t.Errorf("cancel left a foreground task record: %+v", snapshot)
+		if snapshot, err := manager.Status("one"); err != nil || snapshot.State != tasks.Stopped {
+			t.Errorf("cancel left %+v, %v, want the stopped task", snapshot, err)
+		}
+		if conclusions := manager.Drain(); len(conclusions) != 0 {
+			t.Errorf("the cancelled call also reported %+v, want its caller told alone", conclusions)
 		}
 	})
 }
@@ -337,7 +340,7 @@ func TestAnApprovalStartingAfterExecutionDoesNotEndTheTimer(t *testing.T) {
 	})
 }
 
-func TestAForegroundResultIsNotListedAsBackgroundWork(t *testing.T) {
+func TestAResultGivenToItsCallerIsListedButNeitherReportedNorSaved(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())
 		defer manager.Close()
@@ -350,11 +353,14 @@ func TestAForegroundResultIsNotListedAsBackgroundWork(t *testing.T) {
 		if _, isBackground, err := manager.WaitOrDetach(t.Context(), "one"); err != nil || isBackground {
 			t.Fatalf("foreground result unexpectedly detached: %t, %v", isBackground, err)
 		}
-		if listed := manager.List(); len(listed) != 0 {
-			t.Errorf("foreground result was retained in the background task list: %+v", listed)
+		if listed := manager.List(); len(listed) != 1 || listed[0].ID != "one" || listed[0].Output != "done" {
+			t.Errorf("listed %+v, want the finished task and its output", listed)
 		}
-		if _, err := manager.Status("one"); err == nil {
-			t.Error("a completed foreground call kept its task record")
+		if conclusions := manager.Drain(); len(conclusions) != 0 {
+			t.Errorf("reported %+v, want the caller's result reported to it alone", conclusions)
+		}
+		if saved := manager.Checkpoint(); len(saved) != 0 {
+			t.Errorf("saved %+v, want only results nobody received", saved)
 		}
 	})
 }
@@ -682,4 +688,27 @@ func TestEveryStateIsSpokenWithoutUnderscores(t *testing.T) {
 			t.Errorf("%s is spoken as %q, want %q", state, got, want)
 		}
 	}
+}
+
+func TestOnlyTheNewestFinishedTasksAreKept(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := tasks.New(t.Context())
+		defer manager.Close()
+		for range tasks.FinishedTaskLimit + 2 {
+			snapshot, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
+				return tool.ToolCallResult{}, nil
+			}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := manager.WaitOrDetach(t.Context(), snapshot.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		synctest.Wait()
+		listed := manager.List()
+		if len(listed) != tasks.FinishedTaskLimit || listed[0].ID != "bash-3" {
+			t.Errorf("kept %d tasks from %s, want the newest %d", len(listed), listed[0].ID, tasks.FinishedTaskLimit)
+		}
+	})
 }

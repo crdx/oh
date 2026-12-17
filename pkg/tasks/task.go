@@ -25,6 +25,7 @@ const (
 	QuickRunLimit         = 2 * time.Second
 	QuickRunsTolerated    = 3
 	PreviousRunLimit      = 8
+	FinishedTaskLimit     = 100
 	activityPause         = time.Second
 )
 
@@ -133,8 +134,7 @@ type entry struct {
 	over              chan struct{}
 	startSignal       chan struct{}
 	cancel            context.CancelCauseFunc
-	isBackground      bool
-	isUnnamed         bool
+	isDetached        bool
 	isRespawning      bool
 	isStopped         bool
 	quickRuns         int
@@ -142,7 +142,6 @@ type entry struct {
 	slotWait          *slotWait
 	clock             activeClock
 	users             int
-	hasWaited         bool
 	policy            any
 	output            *tool.OutputBuffer
 	publish           Publication
@@ -156,24 +155,23 @@ type entry struct {
 }
 
 type Manager struct {
-	mutex            sync.Mutex
-	entries          map[string]*entry
-	nextIDs          map[string]int
-	nextForegroundID uint64
-	order            []string
-	conclusions      []Conclusion
-	changes          chan struct{}
-	activity         chan struct{}
-	slotChanges      chan struct{}
-	runningCount     int
-	maximumRunning   int
-	done             <-chan struct{}
-	cancel           context.CancelFunc
-	workers          sync.WaitGroup
-	isClosed         bool
-	preparations     map[string]Preparation
-	now              func() time.Time
-	foregroundLimit  time.Duration
+	mutex           sync.Mutex
+	entries         map[string]*entry
+	nextIDs         map[string]int
+	order           []string
+	conclusions     []Conclusion
+	changes         chan struct{}
+	activity        chan struct{}
+	slotChanges     chan struct{}
+	runningCount    int
+	maximumRunning  int
+	done            <-chan struct{}
+	cancel          context.CancelFunc
+	workers         sync.WaitGroup
+	isClosed        bool
+	preparations    map[string]Preparation
+	now             func() time.Time
+	foregroundLimit time.Duration
 }
 
 func New(ctx context.Context) *Manager {
@@ -220,7 +218,7 @@ func (self *Manager) Start(
 	ctx context.Context,
 	id string,
 	toolName string,
-	isBackground bool,
+	isDetached bool,
 	isRespawning bool,
 	execute Execution,
 	policy any,
@@ -235,7 +233,7 @@ func (self *Manager) Start(
 	}
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	return self.startLocked(ctx, id, toolName, isBackground, isRespawning, execute, policy, settings)
+	return self.startLocked(ctx, id, toolName, isDetached, isRespawning, execute, policy, settings)
 }
 
 func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, bool, error) {
@@ -250,22 +248,21 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 		return Conclusion{}, false, fmt.Errorf("task %s is being discarded", id)
 	}
 	current.users++
-	current.hasWaited = true
 	defer self.release(current)
 	startSignal := current.startSignal
 	over := current.over
-	isBackground := current.isBackground
+	isDetached := current.isDetached
 	foregroundLimit := self.foregroundLimit
 	self.mutex.Unlock()
 	if err := ctx.Err(); err != nil {
-		if isBackground {
+		if isDetached {
 			_ = self.Stop(id, stopReason(ctx))
 			return Conclusion{}, false, err
 		}
 		return self.cancelOrResult(current, err)
 	}
-	if isBackground {
-		return self.background(current), true, nil
+	if isDetached {
+		return self.detach(current), true, nil
 	}
 	queueTimer := time.NewTimer(foregroundLimit)
 	defer queueTimer.Stop()
@@ -278,7 +275,7 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 	case <-queueTimer.C:
 		self.mutex.Lock()
 		if current.snapshot.State == Queued {
-			conclusion := self.backgroundLocked(current)
+			conclusion := self.detachLocked(current)
 			self.mutex.Unlock()
 			return conclusion, true, nil
 		}
@@ -305,7 +302,7 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 		self.mutex.Unlock()
 		return self.result(current)
 	}
-	conclusion := self.backgroundLocked(current)
+	conclusion := self.detachLocked(current)
 	self.mutex.Unlock()
 	return conclusion, true, nil
 }
@@ -333,9 +330,7 @@ func (self *Manager) List() []Snapshot {
 	defer self.mutex.Unlock()
 	snapshots := make([]Snapshot, 0, len(self.order))
 	for _, id := range self.order {
-		if current := self.entries[id]; current.isBackground {
-			snapshots = append(snapshots, snapshotWithWait(current, cloneSnapshot(current.snapshot)))
-		}
+		snapshots = append(snapshots, snapshotWithWait(self.entries[id], cloneSnapshot(self.entries[id].snapshot)))
 	}
 	return snapshots
 }
@@ -346,9 +341,6 @@ func (self *Manager) ListRecent(endedSince time.Time) []Snapshot {
 	var snapshots []Snapshot
 	for _, id := range self.order {
 		current := self.entries[id]
-		if !current.isBackground {
-			continue
-		}
 		if current.snapshot.State.IsLive() || !current.snapshot.EndedAt.Before(endedSince) {
 			snapshots = append(snapshots, snapshotWithWait(current, cloneSnapshot(current.snapshot)))
 		}
@@ -360,7 +352,7 @@ func (self *Manager) HasLive() bool {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	for _, current := range self.entries {
-		if current.isBackground && current.snapshot.State.IsLive() {
+		if current.snapshot.State.IsLive() {
 			return true
 		}
 	}
@@ -370,7 +362,7 @@ func (self *Manager) HasLive() bool {
 func (self *Manager) StateOf(id string) State {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	if current := self.entries[id]; current != nil && current.isBackground {
+	if current := self.entries[id]; current != nil {
 		return current.snapshot.State
 	}
 	return ""
@@ -391,7 +383,7 @@ func (self *Manager) Checkpoint() []Snapshot {
 	defer self.mutex.Unlock()
 	snapshots := make([]Snapshot, 0, len(self.order))
 	for _, id := range self.order {
-		if current := self.entries[id]; current.isBackground {
+		if current := self.entries[id]; current.isDetached {
 			snapshots = append(snapshots, outputSnapshot(current))
 		}
 	}
@@ -485,7 +477,7 @@ func (self *Manager) Restore(snapshots []Snapshot) []string {
 		}
 		over := make(chan struct{})
 		close(over)
-		current := &entry{snapshot: cloneSnapshot(snapshot), over: over, startSignal: over, isBackground: true}
+		current := &entry{snapshot: cloneSnapshot(snapshot), over: over, startSignal: over, isDetached: true}
 		self.entries[snapshot.ID] = current
 		self.order = append(self.order, snapshot.ID)
 		self.reserveLocked(snapshot.ID)
@@ -523,13 +515,13 @@ func (self *Manager) startLocked(
 	ctx context.Context,
 	id string,
 	toolName string,
-	isBackground bool,
+	isDetached bool,
 	isRespawning bool,
 	execute Execution,
 	policy any,
 	options StartOptions,
 ) (Snapshot, error) {
-	if isRespawning && !isBackground {
+	if isRespawning && !isDetached {
 		return Snapshot{}, errors.New("respawn requires a background task")
 	}
 	if toolName == "" || execute == nil {
@@ -546,7 +538,6 @@ func (self *Manager) startLocked(
 	if err := ctx.Err(); err != nil {
 		return Snapshot{}, err
 	}
-	isUnnamed := id == "" && options.Name == "" && !isBackground
 	if options.Name != "" {
 		if err := ValidateName(options.Name); err != nil {
 			return Snapshot{}, err
@@ -577,11 +568,7 @@ func (self *Manager) startLocked(
 		return Snapshot{}, err
 	}
 	if id == "" {
-		if isUnnamed {
-			id = self.allocateForegroundID()
-		} else {
-			id = self.allocateID(toolName)
-		}
+		id = self.allocateID(toolName)
 	}
 	callContext, cancel := context.WithCancelCause(context.WithoutCancel(waiting.EnsureTracked(ctx)))
 	current := &entry{
@@ -589,8 +576,7 @@ func (self *Manager) startLocked(
 		over:              make(chan struct{}),
 		startSignal:       make(chan struct{}),
 		cancel:            cancel,
-		isBackground:      isBackground,
-		isUnnamed:         isUnnamed,
+		isDetached:        isDetached,
 		isRespawning:      isRespawning,
 		policy:            policy,
 		slotWait:          &slotWait{},
@@ -608,9 +594,7 @@ func (self *Manager) startLocked(
 	}
 	self.workers.Add(1)
 	go self.run(callContext, current, execute)
-	if isBackground {
-		self.signalChange()
-	}
+	self.signalChange()
 	return cloneSnapshot(current.snapshot), nil
 }
 
@@ -633,11 +617,7 @@ func (self *Manager) markActivity(current *entry) {
 		return
 	}
 	current.snapshot.ActivityAt = now
-	isBackground := current.isBackground
 	self.mutex.Unlock()
-	if !isBackground {
-		return
-	}
 	select {
 	case self.activity <- struct{}{}:
 	default:
@@ -663,9 +643,7 @@ func (self *Manager) run(ctx context.Context, current *entry, execute Execution)
 		current.clock = newRunClock(ctx, current.slotWait)
 		current.snapshot.StartedAt = self.now()
 		current.runClock = current.clock
-		if current.isBackground {
-			self.signalChange()
-		}
+		self.signalChange()
 	}
 	isRunning := current.snapshot.State == Running
 	self.mutex.Unlock()
@@ -731,18 +709,14 @@ func (self *Manager) awaitSlot(ctx context.Context, current *entry) func() {
 	}
 	current.snapshot.State = Queued
 	current.slotWait.begin()
-	if current.isBackground {
-		self.signalChange()
-	}
+	self.signalChange()
 	return func() {
 		self.mutex.Lock()
 		defer self.mutex.Unlock()
 		current.slotWait.end()
 		if current.snapshot.State == Queued && ctx.Err() == nil && !self.isClosed {
 			current.snapshot.State = Running
-			if current.isBackground {
-				self.signalChange()
-			}
+			self.signalChange()
 		}
 	}
 }
@@ -787,7 +761,7 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 		Snapshot: cloneSnapshot(current.snapshot), Result: result, Failure: err,
 		IsFinal: !isRespawning, IsSilent: current.isStopped, IsSessionEnded: errors.Is(context.Cause(ctx), ErrClosed),
 	}
-	if current.isBackground {
+	if current.isDetached {
 		self.conclusions = append(self.conclusions, conclusion)
 	}
 	if isRespawning {
@@ -810,7 +784,7 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 		current.output = self.outputFor(current)
 	} else {
 		current.snapshot.IsRespawning = false
-		self.forgetForeground(current)
+		self.trimFinished()
 	}
 	self.mutex.Unlock()
 	if !isRespawning {
@@ -841,10 +815,10 @@ func (self *Manager) finish(current *entry, err error) {
 		current.snapshot.State = Stopped
 	}
 	conclusion := Conclusion{Snapshot: cloneSnapshot(current.snapshot), Result: result, Failure: err, IsFinal: true, IsSilent: current.isStopped, IsSessionEnded: errors.Is(err, ErrClosed)}
-	if current.isBackground {
+	if current.isDetached {
 		self.conclusions = append(self.conclusions, conclusion)
 	}
-	self.forgetForeground(current)
+	self.trimFinished()
 	self.mutex.Unlock()
 	close(current.over)
 	self.signalChange()
@@ -875,16 +849,19 @@ func (self *Manager) release(current *entry) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	current.users--
-	self.forgetForeground(current)
+	self.trimFinished()
 }
 
-func (self *Manager) forgetForeground(current *entry) {
-	if self.entries[current.snapshot.ID] != current || !current.hasWaited || current.isBackground || current.users != 0 ||
-		current.snapshot.State == Queued || current.snapshot.State == Running || current.snapshot.State == Stopping {
-		return
+func (self *Manager) trimFinished() {
+	finishedTasks := 0
+	for _, id := range slices.Backward(slices.Clone(self.order)) {
+		if current := self.entries[id]; !isLive(current.snapshot.State) && current.users == 0 && !current.isRestarting {
+			if finishedTasks++; finishedTasks > FinishedTaskLimit {
+				delete(self.entries, id)
+				self.order = slices.DeleteFunc(self.order, func(other string) bool { return other == id })
+			}
+		}
 	}
-	delete(self.entries, current.snapshot.ID)
-	self.order = slices.DeleteFunc(self.order, func(id string) bool { return id == current.snapshot.ID })
 }
 
 func stopReason(ctx context.Context) string {

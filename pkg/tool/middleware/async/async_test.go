@@ -216,7 +216,7 @@ func TestFrozenBackgroundRequestNamesWhyTaskControlsAreUnavailable(t *testing.T)
 	}
 }
 
-func TestANamedForegroundCallCanFinishWithoutLeavingATask(t *testing.T) {
+func TestANamedCallKeepsItsNameOnceItFinishesWithoutReporting(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())
 		defer manager.Close()
@@ -232,8 +232,11 @@ func TestANamedForegroundCallCanFinishWithoutLeavingATask(t *testing.T) {
 		if err != nil || result.IsPending || result.Output != "done" || runs != 1 {
 			t.Errorf("foreground call returned %+v, %v after %d runs", result, err, runs)
 		}
-		if _, err := manager.Status("build"); err == nil {
-			t.Error("foreground call left a named task")
+		if snapshot, err := manager.Status("build"); err != nil || snapshot.State != tasks.Done {
+			t.Errorf("the finished call left %+v, %v, want the done task under its name", snapshot, err)
+		}
+		if conclusions := manager.Drain(); len(conclusions) != 0 {
+			t.Errorf("reported %+v, want the caller told alone", conclusions)
 		}
 	})
 }
@@ -534,7 +537,7 @@ func TestAScheduledCallTakesAtMostItsTaskRunLimit(t *testing.T) {
 	}
 }
 
-func TestForegroundCallsDoNotConsumeGeneratedBackgroundNumbers(t *testing.T) {
+func TestEveryCallTakesTheNextNumberButOnlyDetachedCallsReport(t *testing.T) {
 	for _, isBackground := range []bool{false, true} {
 		t.Run(fmt.Sprintf("background=%t", isBackground), func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -563,7 +566,7 @@ func TestForegroundCallsDoNotConsumeGeneratedBackgroundNumbers(t *testing.T) {
 						t.Fatal(err)
 					}
 					receipt, err := call.Exec(t.Context())
-					want := fmt.Sprintf("backgrounded (named %q); end your turn to wait", fmt.Sprintf("bash-%d", number))
+					want := fmt.Sprintf("backgrounded (named %q); end your turn to wait", fmt.Sprintf("bash-%d", 216+number))
 					if err != nil || !receipt.IsPending || receipt.Output != want {
 						t.Fatalf("background receipt: %+v, %v; want %s", receipt, err, want)
 					}
@@ -576,7 +579,7 @@ func TestForegroundCallsDoNotConsumeGeneratedBackgroundNumbers(t *testing.T) {
 					t.Fatalf("got %d conclusions, %d slow runs, %d quick runs", len(conclusions), runs, quickRuns)
 				}
 				for _, conclusion := range conclusions {
-					if conclusion.Snapshot.ID != "bash-1" && conclusion.Snapshot.ID != "bash-2" {
+					if conclusion.Snapshot.ID != "bash-217" && conclusion.Snapshot.ID != "bash-218" {
 						t.Errorf("completion has a different name: %+v", conclusion)
 					}
 				}

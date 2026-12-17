@@ -123,7 +123,7 @@ func TestChangingTheForegroundLimitOnlyChangesSubsequentWaits(t *testing.T) {
 	})
 }
 
-func TestDetachedCallsSkipReservedAndChosenBackgroundNames(t *testing.T) {
+func TestACallIsNamedWhenItStartsAndKeepsItsNameWhenItDetaches(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())
 		defer manager.Close()
@@ -139,9 +139,12 @@ func TestDetachedCallsSkipReservedAndChosenBackgroundNames(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for index, snapshot := range []tasks.Snapshot{second, first} {
+		if first.ID != "bash-6" || second.ID != "bash-7" {
+			t.Fatalf("started %s and %s, want names past the reserved and chosen ones", first.ID, second.ID)
+		}
+		for _, snapshot := range []tasks.Snapshot{second, first} {
 			conclusion, isBackground, err := manager.WaitOrDetach(t.Context(), snapshot.ID)
-			want := []string{"bash-6", "bash-7"}[index]
+			want := snapshot.ID
 			if err != nil || !isBackground || conclusion.Snapshot.ID != want {
 				t.Fatalf("detachment returned %+v, %t, %v; want %s", conclusion, isBackground, err, want)
 			}

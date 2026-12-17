@@ -22,6 +22,7 @@
 - Add activity spinner back to info dialog
 - Describe each target in the help dialog
 - Fix status bar segment-shrinking logic at edges
+- Show all tasks in the tasks dialog, even if they never backgrounded
 - Allow new tasks to take forwarded ports from finished tasks
 - Rename some theming config keys and split up the others
 - Improve fork performance by only transferring running tasks
