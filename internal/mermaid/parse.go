@@ -53,12 +53,14 @@ type textSubgraph struct {
 	children []*textSubgraph
 }
 
+var subgraphHeaderPattern = regexp.MustCompile(`^(\S+)\s*\[(.+)\]$`)
+
 func parseSubgraphHeader(header string) textSubgraph {
 	trimmedHeader := strings.TrimSpace(header)
 	labelText := trimmedHeader
 	id := ""
 
-	if match := regexp.MustCompile(`^(\S+)\s*\[(.+)\]$`).FindStringSubmatch(trimmedHeader); match != nil {
+	if match := subgraphHeaderPattern.FindStringSubmatch(trimmedHeader); match != nil {
 		id = strings.TrimSpace(match[1])
 		labelText = strings.TrimSpace(match[2])
 		labelText = strings.Trim(labelText, `"`)
@@ -230,19 +232,29 @@ func setData(parent textNode, edge textEdge, data *orderedmap.OrderedMap[string,
 	}
 }
 
+var (
+	blankLinePattern                  = regexp.MustCompile(`^\s*$`)
+	labelledBidirectionalArrowPattern = regexp.MustCompile(`(?s)^(.+)\s*<-->\s*\|(.+)\|\s*(.+)$`)
+	bidirectionalArrowPattern         = regexp.MustCompile(`(?s)^(.+)\s*<-->\s*(.+)$`)
+	labelledArrowPattern              = regexp.MustCompile(`(?s)^(.+)\s*-->\s*\|(.+)\|\s*(.+)$`)
+	arrowPattern                      = regexp.MustCompile(`(?s)^(.+)\s*-->\s*(.+)$`)
+	styleClassDefinitionPattern       = regexp.MustCompile(`^classDef\s+(.+)\s+(.+)$`)
+	nodeGroupPattern                  = regexp.MustCompile(`(?s)^(.+) & (.+)$`)
+)
+
 func (self *graphProperties) parseString(line string) ([]textNode, error) {
 	patterns := []struct {
 		regex   *regexp.Regexp
 		handler func([]string) ([]textNode, error)
 	}{
 		{
-			regex: regexp.MustCompile(`^\s*$`),
+			regex: blankLinePattern,
 			handler: func(_ []string) ([]textNode, error) {
 				return []textNode{}, nil
 			},
 		},
 		{
-			regex: regexp.MustCompile(`(?s)^(.+)\s*<-->\s*\|(.+)\|\s*(.+)$`),
+			regex: labelledBidirectionalArrowPattern,
 			handler: func(match []string) ([]textNode, error) {
 				left, err := self.parseExpression(match[0])
 				if err != nil {
@@ -256,7 +268,7 @@ func (self *graphProperties) parseString(line string) ([]textNode, error) {
 			},
 		},
 		{
-			regex: regexp.MustCompile(`(?s)^(.+)\s*<-->\s*(.+)$`),
+			regex: bidirectionalArrowPattern,
 			handler: func(match []string) ([]textNode, error) {
 				left, err := self.parseExpression(match[0])
 				if err != nil {
@@ -270,7 +282,7 @@ func (self *graphProperties) parseString(line string) ([]textNode, error) {
 			},
 		},
 		{
-			regex: regexp.MustCompile(`(?s)^(.+)\s*-->\s*\|(.+)\|\s*(.+)$`),
+			regex: labelledArrowPattern,
 			handler: func(match []string) ([]textNode, error) {
 				left, err := self.parseExpression(match[0])
 				if err != nil {
@@ -284,7 +296,7 @@ func (self *graphProperties) parseString(line string) ([]textNode, error) {
 			},
 		},
 		{
-			regex: regexp.MustCompile(`(?s)^(.+)\s*-->\s*(.+)$`),
+			regex: arrowPattern,
 			handler: func(match []string) ([]textNode, error) {
 				left, err := self.parseExpression(match[0])
 				if err != nil {
@@ -298,7 +310,7 @@ func (self *graphProperties) parseString(line string) ([]textNode, error) {
 			},
 		},
 		{
-			regex: regexp.MustCompile(`^classDef\s+(.+)\s+(.+)$`),
+			regex: styleClassDefinitionPattern,
 			handler: func(match []string) ([]textNode, error) {
 				style, err := parseStyleClass(match)
 				if err != nil {
@@ -309,7 +321,7 @@ func (self *graphProperties) parseString(line string) ([]textNode, error) {
 			},
 		},
 		{
-			regex: regexp.MustCompile(`(?s)^(.+) & (.+)$`),
+			regex: nodeGroupPattern,
 			handler: func(match []string) ([]textNode, error) {
 				left, err := self.parseExpression(match[0])
 				if err != nil {
@@ -330,6 +342,12 @@ func (self *graphProperties) parseString(line string) ([]textNode, error) {
 	}
 	return nil, errors.New("could not parse line: " + line)
 }
+
+var (
+	paddingPattern       = regexp.MustCompile(`^(?i)padding([xy])\s*=\s*(\d+)$`)
+	subgraphStartPattern = regexp.MustCompile(`^\s*subgraph\s+(.+)$`)
+	subgraphEndPattern   = regexp.MustCompile(`^\s*end\s*$`)
+)
 
 func mermaidFileToMap(mermaid string) (*graphProperties, error) {
 	rawLines := splitGraphLines(mermaid)
@@ -367,10 +385,9 @@ func mermaidFileToMap(mermaid string) (*graphProperties, error) {
 		subgraphs:        []*textSubgraph{},
 	}
 
-	paddingRegex := regexp.MustCompile(`^(?i)padding([xy])\s*=\s*(\d+)$`)
 	for len(lines) > 0 {
 		trimmedLine := strings.TrimSpace(lines[0])
-		if match := paddingRegex.FindStringSubmatch(trimmedLine); match != nil {
+		if match := paddingPattern.FindStringSubmatch(trimmedLine); match != nil {
 			paddingValue, err := strconv.Atoi(match[2])
 			if err != nil {
 				return &properties, err
@@ -412,13 +429,11 @@ func mermaidFileToMap(mermaid string) (*graphProperties, error) {
 	lines = lines[1:]
 
 	subgraphStack := []*textSubgraph{}
-	subgraphRegex := regexp.MustCompile(`^\s*subgraph\s+(.+)$`)
-	endRegex := regexp.MustCompile(`^\s*end\s*$`)
 
 	for lineIndex, line := range lines {
 		trimmedLine := strings.TrimSpace(line)
 
-		if match := subgraphRegex.FindStringSubmatch(trimmedLine); match != nil {
+		if match := subgraphStartPattern.FindStringSubmatch(trimmedLine); match != nil {
 			header := parseSubgraphHeader(match[1])
 			newSubgraph := &textSubgraph{
 				id:       header.id,
@@ -439,7 +454,7 @@ func mermaidFileToMap(mermaid string) (*graphProperties, error) {
 			continue
 		}
 
-		if endRegex.MatchString(trimmedLine) {
+		if subgraphEndPattern.MatchString(trimmedLine) {
 			if len(subgraphStack) > 0 {
 				subgraphStack = subgraphStack[:len(subgraphStack)-1]
 			}
