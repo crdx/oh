@@ -569,6 +569,10 @@ func TestGoldenViewsInEveryCorner(t *testing.T) {
 		"a view hiding the answers": func() string {
 			return replayNamedViewThenPress(t, testView(t, "thinking without answers"), controlComma)
 		},
+		"notices either side of a hidden user message": func() string {
+			return replayInViewsThenPress(t, readJournal(t, filepath.Join("testdata", "input", "modes.jsonl")),
+				onlyView(t, "thinking without answers"), controlComma)
+		},
 		"a view showing nothing":                  func() string { return replayNamedViewThenPress(t, nothing, controlComma) },
 		"a thought arriving, made compact":        func() string { return cycleMidThought(t, 1) },
 		"a thought arriving, made full again":     func() string { return cycleMidThought(t, 2) },

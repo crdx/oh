@@ -10510,11 +10510,18 @@ func streamIntoBufferAtWidth(
 func streamThrough(t *testing.T, rig *replayRig, entries []replayEntry) string {
 	t.Helper()
 
-	rig.chat.currentTurn = Turn{Stream: testRunningTurnStream(), painter: rig.chat.newPainter(true)}
+	startStreamedTurn(rig)
 	rig.chat.screen.ReportProgress(true)
 
+	var previous *agent.Event
 	for _, entry := range entries {
 		event := *entry.Event
+		if previous != nil && opensTurn(event, *previous) {
+			endStreamedTurn(rig)
+			startStreamedTurn(rig)
+		}
+		previous = entry.Event
+
 		if event.Subagent == "" && (event.Kind == agent.ModelMessageEvent || event.Kind == agent.ModelReasoningEvent) {
 			for piece := range deltaSized(event.Text) {
 				streamDelta(rig.chat, agent.Delta{Kind: event.Kind, Text: piece})
@@ -10537,6 +10544,27 @@ func streamThrough(t *testing.T, rig *replayRig, entries []replayEntry) string {
 	rig.chat.screen.ReportProgress(false)
 
 	return rig.drawn()
+}
+
+func startStreamedTurn(rig *replayRig) {
+	turnPainter := rig.chat.newPainter(true)
+	turnPainter.ContinueAfter(rig.chat.recordedEvents)
+	rig.chat.currentTurn = Turn{Stream: testRunningTurnStream(), painter: turnPainter}
+}
+
+func endStreamedTurn(rig *replayRig) {
+	rig.chat.currentTurn.painter.Close(dynamic.Cancelled)
+	if rig.chat.currentTurn.painter.Stale() {
+		rig.chat.redraw()
+	}
+	rig.chat.screen.End()
+}
+
+func opensTurn(event agent.Event, previous agent.Event) bool {
+	if event.Subagent != "" {
+		return false
+	}
+	return previous.Kind == agent.InterruptionEvent || previous.Kind == agent.FailureEvent || event.Kind == agent.UserMessageEvent
 }
 
 func streamDelta(self *App, delta agent.Delta) {

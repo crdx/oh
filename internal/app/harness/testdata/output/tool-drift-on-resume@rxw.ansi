@@ -760,8 +760,8 @@ Ever\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery or\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;48;58;67m 🤖 The \e[38;2;192;128;80mmissing\e[0m\e[48;2;48;58;67m tool is no longer installed and is disabled for this conversation.                  \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 The \e[38;2;192;128;80mrevision\e[0m\e[48;2;48;58;67m tool changed from version \e[38;2;192;128;80m1\e[0m\e[48;2;48;58;67m to version \e[38;2;192;128;80m2\e[0m\e[48;2;48;58;67m and is disabled for the remainder of this \e[0m\r
 \e[48;2;48;58;67m    conversation.                                                                                   \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
-\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[?25h\e[?2026l\r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m try every tool again                                                                               \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -797,8 +797,8 @@ Every original tool ran.\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[24C\e[?
 \e[48;2;48;58;67m 🤖 The \e[38;2;192;128;80mmissing\e[0m\e[48;2;48;58;67m tool is no longer installed and is disabled for this conversation.                  \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 The \e[38;2;192;128;80mrevision\e[0m\e[48;2;48;58;67m tool changed from version \e[38;2;192;128;80m1\e[0m\e[48;2;48;58;67m to version \e[38;2;192;128;80m2\e[0m\e[48;2;48;58;67m and is disabled for the remainder of this \e[0m\r
 \e[48;2;48;58;67m    conversation.                                                                                   \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
-\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[?25h\e[?2026l\r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m try every tool again                                                                               \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -834,8 +834,8 @@ Ever\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery or\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;48;58;67m 🤖 The \e[38;2;192;128;80mmissing\e[0m\e[48;2;48;58;67m tool is no longer installed and is disabled for this conversation.                  \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 The \e[38;2;192;128;80mrevision\e[0m\e[48;2;48;58;67m tool changed from version \e[38;2;192;128;80m1\e[0m\e[48;2;48;58;67m to version \e[38;2;192;128;80m2\e[0m\e[48;2;48;58;67m and is disabled for the remainder of this \e[0m\r
 \e[48;2;48;58;67m    conversation.                                                                                   \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
-\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[?25h\e[?2026l\r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m try every tool again                                                                               \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r

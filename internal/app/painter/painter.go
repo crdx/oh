@@ -679,6 +679,9 @@ func (self *Picasso) followHidden(event agent.Event) {
 	}
 
 	switch event.Kind { //nolint:exhaustive // Only hidden kinds arrive here.
+	case agent.UserMessageEvent:
+		self.screen.SealOpenPanel()
+
 	case agent.ModelReasoningEvent:
 		self.answer.Reset()
 		self.resetReasoning()

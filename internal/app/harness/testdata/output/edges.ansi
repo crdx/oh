@@ -178,8 +178,8 @@ divine \e[38;2;192;128;80m\e]8;;file:///workspace/one.go\e\\one.go\e]8;;\e\\\e[0
 \rsummon \e[38;2;192;128;80mjapanese\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_6&session=tame-impala\e\\summon\e]8;;\e\\ \e[38;2;192;128;80mjapanese\e[0m \e[38;2;150;152;150m1L ~1.9Kt\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \rsummon \e[38;2;192;128;80mtoo much\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_7&session=tame-impala\e\\summon\e]8;;\e\\ \e[38;2;192;128;80mtoo much\e[0m \e[38;2;150;152;150m900L+ ~4.4Kt of ~21Kt\e[0m\e[K\r\e[37C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[37C\e[?25h\e[?2026l\r
 \r
-\e[38;2;207;173;0mTurn stopped because the user asked something else.\e[0m\e[?2026h\e[?25l\r
-\r\e[K\r
+\e[38;2;207;173;0mTurn stopped because the user asked something else.\e[0m\r
+\e[?2026h\e[?25l\r\e[K\r
 That\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of t\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of the a\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of the awkwa\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of the awkward o\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of the awkward ones.\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[32C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
 === streamed line ===
@@ -195,8 +195,8 @@ divine \e[38;2;192;128;80m\e]8;;file:///workspace/one.go\e\\one.go\e]8;;\e\\\e[0
 \rsummon \e[38;2;192;128;80mjapanese\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_6&session=tame-impala\e\\summon\e]8;;\e\\ \e[38;2;192;128;80mjapanese\e[0m \e[38;2;150;152;150m1L ~1.9Kt\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \rsummon \e[38;2;192;128;80mtoo much\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_7&session=tame-impala\e\\summon\e]8;;\e\\ \e[38;2;192;128;80mtoo much\e[0m \e[38;2;150;152;150m900L+ ~4.4Kt of ~21Kt\e[0m\e[K\r\e[37C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[37C\e[?25h\e[?2026l\r
 \r
-\e[38;2;207;173;0mTurn stopped because the user asked something else.\e[0m\e[?2026h\e[?25l\r
-\r\e[K\r
+\e[38;2;207;173;0mTurn stopped because the user asked something else.\e[0m\r
+\e[?2026h\e[?25l\r\e[K\r
 That is all of the awkward ones.\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[32C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
 === streamed paced ===
@@ -212,8 +212,8 @@ divine \e[38;2;192;128;80m\e]8;;file:///workspace/one.go\e\\one.go\e]8;;\e\\\e[0
 \rsummon \e[38;2;192;128;80mjapanese\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_6&session=tame-impala\e\\summon\e]8;;\e\\ \e[38;2;192;128;80mjapanese\e[0m \e[38;2;150;152;150m1L ~1.9Kt\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \rsummon \e[38;2;192;128;80mtoo much\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_7&session=tame-impala\e\\summon\e]8;;\e\\ \e[38;2;192;128;80mtoo much\e[0m \e[38;2;150;152;150m900L+ ~4.4Kt of ~21Kt\e[0m\e[K\r\e[37C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[37C\e[?25h\e[?2026l\r
 \r
-\e[38;2;207;173;0mTurn stopped because the user asked something else.\e[0m\e[?2026h\e[?25l\r
-\r\e[K\r
+\e[38;2;207;173;0mTurn stopped because the user asked something else.\e[0m\r
+\e[?2026h\e[?25l\r\e[K\r
 That\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of t\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of the a\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of the awkwa\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of the awkward o\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is all of the awkward ones.\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[32C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
 === tiny ===

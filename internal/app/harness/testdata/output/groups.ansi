@@ -714,8 +714,8 @@ A se\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA second\e[K\r\e[8C\e[?25h\e[?2
 \r\e[K\r
 An a\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answe\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer af\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer after\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer after a th\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer after a though\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer after a thought.\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e[?25h\e[?2026l\r
 \r
-\e[38;2;204;102;102mThe endpoint is having a moment\e[0m\e[?2026h\e[?25l\r
-\r\e[K\r
+\e[38;2;204;102;102mThe endpoint is having a moment\e[0m\r
+\e[?2026h\e[?25l\r\e[K\r
 \e[3m\e[38;2;150;152;150mA th\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA though\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought af\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after\e[0m\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a no\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a notice\e[0m\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a notice.\e[0m\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
@@ -752,8 +752,8 @@ A second answer after the first.\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e
 \r\e[K\r
 An answer after a thought.\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e[?25h\e[?2026l\r
 \r
-\e[38;2;204;102;102mThe endpoint is having a moment\e[0m\e[?2026h\e[?25l\r
-\r\e[K\r
+\e[38;2;204;102;102mThe endpoint is having a moment\e[0m\r
+\e[?2026h\e[?25l\r\e[K\r
 \e[3m\e[38;2;150;152;150mA thought after a notice.\e[0m\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
@@ -790,8 +790,8 @@ A se\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA second\e[K\r\e[8C\e[?25h\e[?2
 \r\e[K\r
 An a\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answe\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer af\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer after\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer after a th\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer after a though\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answer after a thought.\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e[?25h\e[?2026l\r
 \r
-\e[38;2;204;102;102mThe endpoint is having a moment\e[0m\e[?2026h\e[?25l\r
-\r\e[K\r
+\e[38;2;204;102;102mThe endpoint is having a moment\e[0m\r
+\e[?2026h\e[?25l\r\e[K\r
 \e[3m\e[38;2;150;152;150mA th\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA though\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought af\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after\e[0m\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a no\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a notice\e[0m\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a notice.\e[0m\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
