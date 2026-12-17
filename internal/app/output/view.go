@@ -72,6 +72,10 @@ func (self View) Shows(part ViewPart) bool {
 	return self.parts&part != 0
 }
 
+func (self View) ShowsTheSameAs(other View) bool {
+	return self.parts == other.parts
+}
+
 func (self View) ShowsEverything() bool {
 	return self.parts == everyPart
 }

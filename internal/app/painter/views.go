@@ -36,18 +36,19 @@ func (self *Views) Replace(extraViews output.Views) bool {
 	self.cycle.Store(&viewCycle{views: views, current: at, defaultAt: defaultAt})
 
 	after, hasOne := self.Current()
-	return hadOne != hasOne || before != after
+	return hadOne != hasOne || !before.ShowsTheSameAs(after)
 }
 
-func (self *Views) Cycle() {
+func (self *Views) Cycle() bool {
 	cycle := self.cycle.Load()
 	if cycle == nil {
-		return
+		return false
 	}
 
 	next := *cycle
 	next.current = (cycle.current + 1) % len(cycle.views)
 	self.cycle.Store(&next)
+	return !cycle.views[cycle.current].ShowsTheSameAs(next.views[next.current])
 }
 
 func (self *Views) Current() (output.View, bool) {

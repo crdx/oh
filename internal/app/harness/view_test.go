@@ -49,11 +49,22 @@ func replayThenPress(t *testing.T, entries []replayEntry, keypresses ...key.Key)
 func replayInViewsThenPress(t *testing.T, entries []replayEntry, views output.Views, keypresses ...key.Key) string {
 	t.Helper()
 
+	return replayInViewsThenShowAndPress(t, entries, views, false, keypresses...)
+}
+
+func replayInViewsThenShowAndPress(
+	t *testing.T, entries []replayEntry, views output.Views, isInputShown bool, keypresses ...key.Key,
+) string {
+	t.Helper()
+
 	rig := newReplayRig(t, replayColumns)
 	rig.chat.views.Replace(views)
 	rig.chat.inputLine = edit.NewInput(nil)
 	rig.load(entries)
 	rig.chat.replay()
+	if isInputShown {
+		rig.chat.show(rig.chat.inputLine)
+	}
 	for _, keypress := range keypresses {
 		rig.chat.handleKeypressAndShowInput(rig.chat.inputLine, nil, keypress)
 	}
@@ -197,7 +208,7 @@ func TestControlCommaWithNoViewsLeavesTheConversationWhole(t *testing.T) {
 		t,
 		"control comma with no views changed the conversation",
 		replayInViewsThenPress(t, entries, nil, controlL),
-		replayInViewsThenPress(t, entries, nil, controlComma),
+		replayInViewsThenPress(t, entries, nil, controlComma, controlL),
 	)
 }
 
@@ -530,6 +541,16 @@ func TestGoldenViewsInEveryCorner(t *testing.T) {
 		"made compact beneath the keyboard help": func() string {
 			return replayInViewsThenPress(t, entries, defaultViews(t), controlSlash, controlComma)
 		},
+		"the shown view reloaded only to become the default": func() string {
+			return reloadedView(t, compactByDefault)
+		},
+		"ctrl+, with no view but full": func() string {
+			return replayInViewsThenShowAndPress(t, entries, nil, true, controlComma)
+		},
+		"ctrl+, pasted beside a draft": func() string {
+			return replayInViewsThenPress(t, entries, defaultViews(t),
+				key.Key{Code: key.PasteStart}, key.Key{Code: key.Rune, Value: 'a'}, controlComma, key.Key{Code: key.PasteEnd})
+		},
 	}
 
 	compareWithGolden(t, "views-corners", ".screen", shownPasses(t, passes))
@@ -685,6 +706,59 @@ func TestTurnsInAViewDrawWhatTheirReplayDraws(t *testing.T) {
 			pressControlComma(live)
 			requireSameVisibleScreen(t, "cycling away and back changed the turns", before, drawn.String())
 		})
+	}
+}
+
+const clearScrollback = "\x1b[3J"
+
+func TestAPastedControlCommaLeavesTheView(t *testing.T) {
+	rig := newReplayRig(t, replayColumns)
+	self := rig.chat
+	self.views.Replace(defaultViews(t))
+	before, _ := self.views.Current()
+	self.inputLine = edit.NewInput(nil)
+	for _, keypress := range []key.Key{{Code: key.PasteStart}, {Code: key.Rune, Value: 'a'}, controlComma, {Code: key.PasteEnd}} {
+		self.handleKeypressAndShowInput(self.inputLine, nil, keypress)
+	}
+
+	if view, _ := self.views.Current(); view.Name != before.Name {
+		t.Errorf("a pasted ctrl+, cycled the view from %q to %q", before.Name, view.Name)
+	}
+}
+
+func TestControlCommaWithNothingNewToShowLeavesTheScrollback(t *testing.T) {
+	var drawn bytes.Buffer
+	self := testConversation(t, &drawn)
+	self.screen = output.NewTerminalOfSize(&drawn, replayColumns, replayLines)
+	self.views.Replace(output.Views{output.FullView(output.FullViewName), output.FullView("everything")})
+	self.inputLine = edit.NewInput(nil)
+	self.recordedEvents = []agent.Event{{Kind: agent.UserMessageEvent, Text: "hello"}}
+	self.replay()
+	before := drawn.Len()
+
+	pressControlComma(self)
+
+	if view, _ := self.views.Current(); view.Name != "everything" {
+		t.Errorf("got view %q, want the view after full", view.Name)
+	}
+	if strings.Contains(drawn.String()[before:], clearScrollback) {
+		t.Error("cycling to a view that shows the same cleared the scrollback")
+	}
+}
+
+func TestReloadingOnlyTheDefaultOfTheShownViewLeavesTheScrollback(t *testing.T) {
+	var drawn bytes.Buffer
+	self, path := reloadIntoTheCompactView(t, &drawn)
+	before := drawn.Len()
+
+	writeLiveConfig(t, path, compactByDefault)
+	settleLiveConfig(t, self)
+
+	if view, _ := self.views.Current(); view.Name != "compact" {
+		t.Errorf("got view %q, want the compact view kept", view.Name)
+	}
+	if strings.Contains(drawn.String()[before:], clearScrollback) {
+		t.Error("a reload that changed only the default redrew the conversation")
 	}
 }
 

@@ -441,7 +441,7 @@ func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit
 }
 
 func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
-	if isViewKey(keypress) {
+	if isViewKey(keypress) && !inputLine.IsPasting() {
 		self.cycleView()
 		return true
 	}
@@ -1229,8 +1229,9 @@ func isViewKey(keypress key.Key) bool {
 }
 
 func (self *App) cycleView() {
-	self.views.Cycle()
-	self.redraw()
+	if self.views.Cycle() {
+		self.redraw()
+	}
 }
 
 func (self *App) isViewCycled() bool {
