@@ -7,6 +7,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/pkg/strutil"
@@ -202,7 +203,7 @@ func TestGoldenLongFailuresStayReadableAcrossRuns(t *testing.T) {
 		ID: "docs", Run: 2, State: tasks.Failed, StartedAt: start, EndedAt: start.Add(time.Minute),
 		Failure: failure, Output: failure,
 		Previous: []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "starting", Failure: failure}},
-	})
+	}, call.Label{})
 	dialog := overlay.New(modal.New(content))
 	var frames strings.Builder
 	for _, test := range []struct {
@@ -244,7 +245,7 @@ func TestGoldenColourlessActivityStates(t *testing.T) {
 				task.Failure = "exit status 1"
 			}
 			listing = append(listing, task)
-			fmt.Fprintln(&output, taskOutputDialog(task).Status)
+			fmt.Fprintln(&output, taskOutputDialog(task, call.Label{}).Status)
 		}
 		environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot { return listing })
 		environment.subagents.Progress = func() []SubagentProgress {
@@ -306,7 +307,7 @@ func TestGoldenIdenticalTaskOutputRewrapsWhenHistoryChanges(t *testing.T) {
 			t.Helper()
 			dialog.Refresh(time.Now())
 			frame := dialog.Frame(columns, lines)
-			reopened := overlay.New(modal.New(taskOutputDialog(task))).Frame(columns, lines)
+			reopened := overlay.New(modal.New(taskOutputDialog(task, call.Label{}))).Frame(columns, lines)
 			if frame != reopened {
 				t.Errorf("%s: live output differs from reopening the task:\n%s\nwant:\n%s", label, style.Plain(frame), style.Plain(reopened))
 			}

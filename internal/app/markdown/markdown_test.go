@@ -615,6 +615,27 @@ func TestBashHereDocumentOpeningLinesAreHighlightedFromTheCompleteCommand(t *tes
 	}
 }
 
+func TestBashLinesAreHighlightedFromTheCompleteCommand(t *testing.T) {
+	lines := []string{"cd docs &&", `echo "a`, `b" > note`}
+	want := []string{
+		style.Function("cd") + style.Block(" ") + style.Function("docs") + style.Block(" ") + style.Operator("&&"),
+		style.Function("echo") + style.Block(" ") + style.Function(`"a`),
+		style.Function(`b"`) + style.Block(" ") + style.Operator(">") + style.Block(" note"),
+	}
+
+	if got := HighlightBashLines(lines); !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestMalformedBashLinesFallBackToPlainRuns(t *testing.T) {
+	lines := []string{"if true; then", "echo"}
+	want := []string{style.Block("if true; then"), style.Block("echo")}
+	if got := HighlightBashLines(lines); !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
 func TestMalformedBashFallsBackToOnePlainRun(t *testing.T) {
 	source := "if true; then"
 	if got, want := Highlight(source, source, "bash", false), style.Block(source); got != want {

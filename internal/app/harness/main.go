@@ -43,6 +43,7 @@ import (
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/background"
 	"crdx.org/oh/internal/app/bar"
+	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/cli"
 	"crdx.org/oh/internal/app/commands"
@@ -1669,7 +1670,7 @@ func run(
 			GetCurrent: forwards.GetCurrent,
 			GetURL:     forwards.URL,
 		},
-		Tasks: managedTasks(ctx, taskManager, func(snapshot tasks.Snapshot) string { return app.describeTaskCall(snapshot) }),
+		Tasks: managedTasks(ctx, taskManager, func(snapshot tasks.Snapshot) call.Label { return app.describeTaskCall(snapshot) }),
 		Subagents: commands.Subagents{
 			Progress:     func() []commands.SubagentProgress { return app.subagentProgress() },
 			Conversation: func(name string) (modal.Content, error) { return app.subagentConversation(name) },
@@ -2045,7 +2046,7 @@ func toolChoices(tools []tool.Tool) []slash.ArgumentChoice {
 	return choices
 }
 
-func managedTasks(ctx context.Context, manager *tasks.Manager, describeCall func(tasks.Snapshot) string) commands.Tasks {
+func managedTasks(ctx context.Context, manager *tasks.Manager, describeCall func(tasks.Snapshot) call.Label) commands.Tasks {
 	if manager == nil {
 		return commands.Tasks{}
 	}

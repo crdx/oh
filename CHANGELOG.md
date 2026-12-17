@@ -2,6 +2,7 @@
 
 ## [Next]
 
+- Show formatted shell command line in task view dialog
 - Redraw the conversation when a reload changes how it draws
 - Hide reasoning in default view, and cycle through views with ctrl+,
 - Show each view's icon in the bar

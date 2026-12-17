@@ -1640,12 +1640,12 @@ func (self *App) drainForwardChanges() {
 	}
 }
 
-func (self *App) describeTaskCall(snapshot tasks.Snapshot) string {
+func (self *App) describeTaskCall(snapshot tasks.Snapshot) call.Label {
 	event := agent.Event{Name: snapshot.ToolName}
 	if snapshot.Invocation != nil {
 		event.Arguments = snapshot.Invocation.Arguments
 	}
-	return call.LabelFor(event, self.agent.Tool, self.workspace).Render()
+	return call.LabelFor(event, self.agent.Tool, self.workspace)
 }
 
 func (self *App) getRecentTasks(endedSince time.Time) []tasks.Snapshot {

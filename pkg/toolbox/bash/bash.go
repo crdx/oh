@@ -208,13 +208,40 @@ func Steps(command string) []string {
 		return []string{command}
 	}
 
+	return splitSteps(command, parsedScript.Stmts)
+}
+
+var lineBreaks = strings.NewReplacer("\r\n", "\n", "\r", "\n")
+
+func Layout(command string) []string {
+	command = strings.TrimSpace(lineBreaks.Replace(command))
+	if command == "" {
+		return nil
+	}
+	if strings.Contains(command, "\n") {
+		return strings.Split(command, "\n")
+	}
+
+	parsedScript, err := parse(command)
+	if err != nil || len(parsedScript.Stmts) == 0 {
+		return []string{command}
+	}
+
+	return splitSteps(command, parsedScript.Stmts)
+}
+
+func splitSteps(command string, statements []*syntax.Stmt) []string {
 	var steps []string
 
 	var walk func(statement *syntax.Stmt)
 	walk = func(statement *syntax.Stmt) {
 		binary, isBinary := statement.Cmd.(*syntax.BinaryCmd)
 		if !isBinary || (binary.Op != syntax.AndStmt && binary.Op != syntax.OrStmt) {
-			steps = append(steps, command[statement.Pos().Offset():statement.End().Offset()])
+			end := statement.End()
+			if statement.Semicolon.IsValid() && !statement.Background && !statement.Coprocess {
+				end = statement.Semicolon
+			}
+			steps = append(steps, strings.TrimSpace(command[statement.Pos().Offset():end.Offset()]))
 			return
 		}
 
@@ -222,7 +249,9 @@ func Steps(command string) []string {
 		steps[len(steps)-1] += " " + binary.Op.String()
 		walk(binary.Y)
 	}
-	walk(parsedScript.Stmts[0])
+	for _, statement := range statements {
+		walk(statement)
+	}
 
 	sentMeaning, sentErr := canonical(command)
 	stepMeaning, stepErr := canonical(strings.Join(steps, "\n"))

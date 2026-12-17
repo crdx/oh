@@ -12,6 +12,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/feedback"
@@ -25,6 +26,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
@@ -939,6 +941,70 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 	}
 
 	assertGolden(t, "task-output.txt", output.String())
+}
+
+func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
+	const lines = 9
+	describeFind := func(tasks.Snapshot) call.Label {
+		return call.LabelForRendering(tool.CallRendering{Kind: "find", Subject: "**/*.go", Qualifier: "in pkg/toolbox"})
+	}
+	var output strings.Builder
+	for _, test := range []struct {
+		label    string
+		snapshot tasks.Snapshot
+		describe func(tasks.Snapshot) call.Label
+	}{
+		{label: "a chain", snapshot: tasks.Snapshot{
+			ID: "build", State: tasks.Done, Output: "built successfully\n",
+			Invocation: bashInvocation("cd docs && just build --release || just clean; echo done"),
+		}},
+		{label: "a long command", snapshot: tasks.Snapshot{
+			ID: "watch", State: tasks.Running, Output: "Watches established.\n",
+			Invocation: bashInvocation("inotifywait --recursive --exclude '(^|/)\\.git(/|$)' -e close_write,moved_to,create,delete /workspace; sleep 2"),
+		}},
+		{label: "a script", snapshot: tasks.Snapshot{
+			ID: "note", State: tasks.Done,
+			Invocation: bashInvocation("cd /tmp\ncat <<EOF > note.txt\n\tbody\nEOF"),
+		}},
+		{label: "another tool", describe: describeFind, snapshot: tasks.Snapshot{
+			ID: "find", ToolName: "find", State: tasks.Done, Output: "pkg/toolbox/bash/bash.go\n",
+			Invocation: &tasks.Invocation{Arguments: `{"pattern":"**/*.go","path":"pkg/toolbox"}`},
+		}},
+		{label: "earlier runs", snapshot: tasks.Snapshot{
+			ID: "serve", State: tasks.Running, Run: 2, Output: "listening\n",
+			Invocation: bashInvocation("just serve"),
+			Previous:   []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Failure: "exit status 1", Output: "port in use\n"}},
+		}},
+	} {
+		managedTasks, _ := fixtureTasks()
+		managedTasks.Output = func(string) (tasks.Snapshot, error) { return test.snapshot, nil }
+		if test.describe != nil {
+			managedTasks.DescribeCall = test.describe
+		}
+		for _, columns := range []int{60, 32} {
+			content, err := managedTasks.outputDialog(test.snapshot.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dialog := overlay.New(modal.New(content))
+			fmt.Fprintf(&output, "=== %s (%d columns) ===\n%s\n", test.label, columns, dialogScreen(t, dialog, columns, lines))
+			if len(content.Previous) > 0 {
+				dialog.Apply(key.Key{Code: key.Home})
+				fmt.Fprintf(&output, "=== %s, first run (%d columns) ===\n%s\n", test.label, columns, dialogScreen(t, dialog, columns, lines))
+			}
+		}
+	}
+	managedTasks, _ := fixtureTasks()
+	managedTasks.Output = func(string) (tasks.Snapshot, error) {
+		return tasks.Snapshot{ID: "build", State: tasks.Done, Output: "built\n", Invocation: bashInvocation("cd docs && just build")}, nil
+	}
+	content, err := managedTasks.outputDialog("build")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Fprintf(&output, "=== styled ===\n%s\n", styledDialogScreen(t, overlay.New(modal.New(content)), 40, 6))
+
+	assertGolden(t, "task-output-command.txt", output.String())
 }
 
 var updateGoldens = flag.Bool("update", false, "write command output back to the golden files")

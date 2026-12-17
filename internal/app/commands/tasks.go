@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/slash"
@@ -37,7 +38,7 @@ type Tasks struct {
 	Restart       func(name string) (tasks.Snapshot, error)
 	Discard       func(name string) (tasks.Snapshot, error)
 	PruneFinished func() []string
-	DescribeCall  func(snapshot tasks.Snapshot) string
+	DescribeCall  func(snapshot tasks.Snapshot) call.Label
 }
 
 func (self Tasks) isConfigured() bool {
@@ -82,7 +83,11 @@ func (self Tasks) outputDialog(name string) (modal.Content, error) {
 	if err != nil {
 		return modal.Content{}, err
 	}
-	return taskOutputDialog(snapshot), nil
+	var command call.Label
+	if snapshot.Invocation != nil {
+		command = self.DescribeCall(snapshot)
+	}
+	return taskOutputDialog(snapshot, command), nil
 }
 
 func (self Tasks) actions(context slash.Context) []explorer.Action {
@@ -267,21 +272,33 @@ func taskFailureSuffix(failure string) string {
 	return style.Failure(", " + strutil.Flatten(failure))
 }
 
-func taskOutputDialog(snapshot tasks.Snapshot) modal.Content {
+func taskOutputDialog(snapshot tasks.Snapshot, command call.Label) modal.Content {
 	content := modal.Content{
 		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
 		Status:        taskFrameStatus(snapshot),
 		StartAtBottom: true,
-		Body:          modal.Text(taskOutput(snapshot.Output, snapshot.Failure)),
+		Body:          taskRunBody(command, taskOutput(snapshot.Output, snapshot.Failure)),
 	}
 	for _, previous := range snapshot.Previous {
 		content.Previous = append(content.Previous, modal.Page{
 			Number: previous.Run,
 			Status: taskLabel(previous.State, fmt.Sprintf(tr.TaskRunMarker, previous.Run)) + taskFailureSuffix(previous.Failure),
-			Body:   modal.Text(taskOutput(previous.Output, previous.Failure)),
+			Body:   taskRunBody(command, taskOutput(previous.Output, previous.Failure)),
 		})
 	}
 	return content
+}
+
+func taskRunBody(command call.Label, output string) modal.Body {
+	outputBody := modal.Text(output)
+	return func(columns int) []string {
+		rows := command.Rows(columns)
+		outputRows := outputBody(columns)
+		if len(rows) > 0 && len(outputRows) > 0 {
+			rows = append(rows, "")
+		}
+		return append(rows, outputRows...)
+	}
 }
 
 func taskOutput(text string, failure string) string {

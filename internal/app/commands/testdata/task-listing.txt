@@ -40,10 +40,10 @@
 === running tasks (120 columns) ===
 
             ╭── Tasks › docs ──────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ The output of docs.                                         │
-            │   build                     0s │                                                             │
+            │ Running                        │ $ python3 -m http.server 8080                               │
+            │   build                     0s │   --bind localhost                                          │
             │ › docs                      0s │                                                             │
-            │                                │                                                             │
+            │                                │ The output of docs.                                         │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
@@ -79,9 +79,9 @@
 === finished tasks only (120 columns) ===
 
             ╭── Tasks › build ─────────────────────────────────────────────────────────────────────────────╮
-            │ Finished                       │ The output of build.                                        │
+            │ Finished                       │ $ just build                                                │
             │ › build                     3s │                                                             │
-            │   docs                      3s │                                                             │
+            │   docs                      3s │ The output of build.                                        │
             │   slow                      3s │                                                             │
             │   witness                   3s │                                                             │
             │                                │                                                             │
@@ -118,9 +118,9 @@
 === queued and timed out (120 columns) ===
 
             ╭── Tasks › stop ──────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ The output of stop.                                         │
+            │ Running                        │ $ just serve                                                │
             │   third                      — │                                                             │
-            │ › stop                      0s │                                                             │
+            │ › stop                      0s │ The output of stop.                                         │
             │                                │                                                             │
             │ Finished                       │                                                             │
             │   slow                      3s │                                                             │
@@ -157,9 +157,9 @@
 === respawning tasks (120 columns) ===
 
             ╭── Tasks › watch ─────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ The output of watch.                                        │
+            │ Running                        │ $ just watch                                                │
             │ › watch                     0s │                                                             │
-            │                                │                                                             │
+            │                                │ The output of watch.                                        │
             │ Finished                       │                                                             │
             │   serve                     3s │                                                             │
             │   check                     3s │                                                             │

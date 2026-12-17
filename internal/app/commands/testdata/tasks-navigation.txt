@@ -35,9 +35,9 @@
 === home reaches its earlier run (120 columns) ===
 
             ╭── Tasks › docs ──────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ served the docs                                            █│
+            │ Running                        │ $ just docs                                                █│
             │   build                     1m │                                                            █│
-            │ › docs                      1m │                                                            █│
+            │ › docs                      1m │ served the docs                                            █│
             │                                │                                                            █│
             │ Finished                       │                                                            █│
             │   check                     3s │                                                            █│
@@ -52,9 +52,9 @@
 === escape returns to the list (120 columns) ===
 
             ╭── Tasks › docs ──────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ served the docs                                            █│
+            │ Running                        │ $ just docs                                                █│
             │   build                     1m │                                                            █│
-            │ › docs                      1m │                                                            █│
+            │ › docs                      1m │ served the docs                                            █│
             │                                │                                                            █│
             │ Finished                       │                                                            █│
             │   check                     3s │                                                            █│
@@ -74,7 +74,7 @@
             │   docs                      1m │ build line 11                                              ░│
             │                                │ build line 12                                              ░│
             │ Finished                       │ build line 13                                              ░│
-            │   check                     3s │ build line 14                                              █│
+            │   check                     3s │ build line 14                                              ░│
             │                                │ build line 15                                              █│
             │                                │ build line 16                                              █│
             │                                │ build line 17                                              █│
@@ -91,7 +91,7 @@
             │   docs                      1m │ check line 11                                              ░│
             │                                │ check line 12                                              ░│
             │ Finished                       │ check line 13                                              ░│
-            │ › check                     3s │ check line 14                                              █│
+            │ › check                     3s │ check line 14                                              ░│
             │                                │ check line 15                                              █│
             │                                │ check line 16                                              █│
             │                                │ check line 17                                              █│
@@ -137,9 +137,9 @@
 === home reaches its earlier run (60 columns) ===
 
       ╭── Tasks › docs ──────────────────────────────╮
+      │ $ just docs                                 █│
+      │                                             █│
       │ served the docs                             █│
-      │                                             █│
-      │                                             █│
       │                                             █│
       │                                             █│
       │                                             █│

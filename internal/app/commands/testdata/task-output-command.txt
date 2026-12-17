@@ -1,0 +1,127 @@
+=== a chain (60 columns) ===
+      ╭── Task: build ───────────────────────────────╮
+      │ $ cd docs &&                                 │
+      │   just build --release ||                    │
+      │   just clean                                 │
+      │   echo done                                  │
+      │                                              │
+      │ built successfully                           │
+      │                                              │
+      ╰───────────────────────────────────────── — ──╯
+=== a chain (32 columns) ===
+   ╭── Task: build ─────────╮
+   │ $ cd docs &&           │
+   │   just build --release │
+   │     ||                 │
+   │   just clean           │
+   │   echo done            │
+   │                        │
+   │ built successfully     │
+   ╰─────────────────── — ──╯
+=== a long command (60 columns) ===
+      ╭── Task: watch ───────────────────────────────╮
+      │ $ inotifywait --recursive --exclude          │
+      │     '(^|/)\.git(/|$)' -e                     │
+      │     close_write,moved_to,create,delete       │
+      │     /workspace                               │
+      │   sleep 2                                    │
+      │                                              │
+      │ Watches established.                         │
+      ╰───────────────────────────────────────── — ──╯
+=== a long command (32 columns) ===
+   ╭── Task: watch ─────────╮
+   │     -e                ░│
+   │     close_write,moved ░│
+   │     _to,create,delete ░│
+   │     /workspace        █│
+   │   sleep 2             █│
+   │                       █│
+   │ Watches established.  █│
+   ╰─────────────────── — ──╯
+=== a script (60 columns) ===
+      ╭── Task: note ────────────────────────────────╮
+      │ $ cd /tmp                                    │
+      │   cat <<EOF > note.txt                       │
+      │       body                                   │
+      │   EOF                                        │
+      │                                              │
+      │                                              │
+      │                                              │
+      ╰───────────────────────────────────────── — ──╯
+=== a script (32 columns) ===
+   ╭── Task: note ──────────╮
+   │ $ cd /tmp              │
+   │   cat <<EOF > note.txt │
+   │       body             │
+   │   EOF                  │
+   │                        │
+   │                        │
+   │                        │
+   ╰─────────────────── — ──╯
+=== another tool (60 columns) ===
+      ╭── Task: find ────────────────────────────────╮
+      │ find **/*.go in pkg/toolbox                  │
+      │                                              │
+      │ pkg/toolbox/bash/bash.go                     │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      ╰───────────────────────────────────────── — ──╯
+=== another tool (32 columns) ===
+   ╭── Task: find ──────────╮
+   │ find **/*.go in        │
+   │      pkg/toolbox       │
+   │                        │
+   │ pkg/toolbox/bash/bash. │
+   │ go                     │
+   │                        │
+   │                        │
+   ╰─────────────────── — ──╯
+=== earlier runs (60 columns) ===
+      ╭── Task: serve ───────────────────────────────╮
+      │ $ just serve                                ░│
+      │                                             ░│
+      │ listening                                   ░│
+      │                                             █│
+      │                                             █│
+      │                                             █│
+      │                                             █│
+      ╰───────────────────────────────────── ×2, — ──╯
+=== earlier runs, first run (60 columns) ===
+      ╭── Task: serve ───────────────────────────────╮
+      │ $ just serve                                █│
+      │                                             █│
+      │ port in use                                 █│
+      │                                             ░│
+      │                                             ░│
+      │                                             ░│
+      │                                             ░│
+      ╰───────────────────────────── ×1 [exited 1] ──╯
+=== earlier runs (32 columns) ===
+   ╭── Task: serve ─────────╮
+   │ $ just serve          ░│
+   │                       ░│
+   │ listening             ░│
+   │                       █│
+   │                       █│
+   │                       █│
+   │                       █│
+   ╰─────────────── ×2, — ──╯
+=== earlier runs, first run (32 columns) ===
+   ╭── Task: serve ─────────╮
+   │ $ just serve          █│
+   │                       █│
+   │ port in use           █│
+   │                       ░│
+   │                       ░│
+   │                       ░│
+   │                       ░│
+   ╰─────── ×1 [exited 1] ──╯
+=== styled ===
+    [38;2;150;152;150m╭──[0m [38;2;192;128;80mTask: build[0m [38;2;150;152;150m───────────────╮[0m
+    [38;2;150;152;150m│[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcd[0m[38;2;150;152;150m [0m[38;2;129;162;190mdocs[0m[38;2;150;152;150m [0m[38;2;138;190;183m&&[0m                 [38;2;150;152;150m│[0m
+    [38;2;150;152;150m│[0m   [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mbuild[0m                 [38;2;150;152;150m│[0m
+    [38;2;150;152;150m│[0m                              [38;2;150;152;150m│[0m
+    [38;2;150;152;150m│[0m built                        [38;2;150;152;150m│[0m
+    [38;2;150;152;150m╰─────────────────────────[0m [38;2;150;152;150m—[0m [38;2;150;152;150m──╯[0m

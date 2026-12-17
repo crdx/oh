@@ -103,6 +103,28 @@ func highlightBash(source string, target string, wasElided bool) string {
 	return paintSpans(target, spans, wasElided)
 }
 
+func HighlightBashLines(lines []string) []string {
+	spans, err := bashCommandSpans(strings.Join(lines, "\n"))
+	rows := make([]string, len(lines))
+	start := 0
+	for index, line := range lines {
+		if err != nil {
+			rows[index] = style.Block(line)
+			continue
+		}
+		var lineSpans []sourceSpan
+		for _, span := range spans {
+			if span.end > start && span.start < start+len(line) {
+				lineSpans = append(lineSpans, sourceSpan{start: max(span.start-start, 0), end: span.end - start, style: span.style})
+			}
+		}
+		rows[index] = paintSpans(line, lineSpans, false)
+		start += len(line) + 1
+	}
+
+	return rows
+}
+
 func paintSpans(target string, spans []sourceSpan, wasElided bool) string {
 	boundary := len(target)
 	var output strings.Builder

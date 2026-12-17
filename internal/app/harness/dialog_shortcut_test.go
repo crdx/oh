@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"testing"
 
+	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/work"
@@ -31,7 +32,7 @@ func dialogShortcutFixture(t *testing.T) *App {
 			Restart:       snapshot,
 			Discard:       snapshot,
 			PruneFinished: func() []string { return nil },
-			DescribeCall:  func(tasks.Snapshot) string { return "" },
+			DescribeCall:  func(tasks.Snapshot) call.Label { return call.Label{} },
 		},
 	})
 	if err != nil {

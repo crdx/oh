@@ -13,6 +13,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/task"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
@@ -453,5 +454,24 @@ func BenchmarkElideAndRenderACallRowNamingPaths(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		label.Elide(60).Render()
+	}
+}
+
+func TestTheRowsOfACommandHoldNoControlSequences(t *testing.T) {
+	rendering := bash.DescribeCommand("cat <<EOF\n\tbody\x1b[2J\x07\nEOF")
+	rows := call.LabelForRendering(rendering).Rows(40)
+	got := style.Plain(strings.Join(rows, "\n"))
+	want := "$ cat <<EOF\n      body \n  EOF"
+	if got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestAnEmptyLabelHasNoRows(t *testing.T) {
+	if rows := (call.Label{}).Rows(40); rows != nil {
+		t.Errorf("got %q, want no rows", rows)
+	}
+	if rows := call.LabelForRendering(bash.DescribeCommand(" ")).Rows(40); rows != nil {
+		t.Errorf("got %q, want no rows for an empty command", rows)
 	}
 }

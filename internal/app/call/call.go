@@ -14,6 +14,7 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -25,7 +26,13 @@ const (
 	noTimeAtAll = "0s"
 
 	AsideSeparator = "; "
+
+	tabStop           = 4
+	wrappedStepIndent = 2
+	bashLanguage      = "bash"
 )
+
+var tabExpander = strings.NewReplacer("\t", strings.Repeat(" ", tabStop))
 
 type Label struct {
 	Name            string
@@ -83,6 +90,36 @@ func (self Label) Render() string {
 	}
 
 	return link.Render(line, self.PathRoots)
+}
+
+func (self Label) Rows(columns int) []string {
+	if self.Emphasis.Kind != tool.EmphasisSyntax || self.Emphasis.Value != bashLanguage || len(self.Continuation) > 0 {
+		self.Intent = ""
+		if self.Width() == 0 {
+			return nil
+		}
+		return width.WrapIndented(self.Render(), columns, min(width.Of(self.Name)+1, columns-1))
+	}
+
+	var lines []string
+	for _, line := range bash.Layout(cmp.Or(self.Emphasis.Source, self.Subject)) {
+		lines = append(lines, strutil.Printable(tabExpander.Replace(line)))
+	}
+	gutter := self.style()(self.Name) + " "
+	indent := strings.Repeat(" ", width.Of(self.Name)+1)
+	room := columns - len(indent)
+	if columns > 0 {
+		room = max(room, 1)
+	}
+	var rows []string
+	for _, line := range markdown.HighlightBashLines(lines) {
+		for _, row := range width.WrapIndented(line, room, min(wrappedStepIndent, room-1)) {
+			rows = append(rows, gutter+row)
+			gutter = indent
+		}
+	}
+
+	return rows
 }
 
 func lineRangeStart(lineRange string) string {

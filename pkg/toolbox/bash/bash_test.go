@@ -567,6 +567,52 @@ func TestAChainIsSplitIntoTheStepsItRuns(t *testing.T) {
 	}
 }
 
+func TestALayoutPutsEachStepOnItsOwnLine(t *testing.T) {
+	for name, test := range map[string]struct {
+		command string
+		want    []string
+	}{
+		"nothing": {
+			command: " \n",
+			want:    nil,
+		},
+		"one command": {
+			command: "just build",
+			want:    []string{"just build"},
+		},
+		"a chain": {
+			command: "cd docs && just build || just clean",
+			want:    []string{"cd docs &&", "just build ||", "just clean"},
+		},
+		"several statements": {
+			command: "echo one; echo two && echo three",
+			want:    []string{"echo one", "echo two &&", "echo three"},
+		},
+		"a background statement keeps its ampersand": {
+			command: "serve & sleep 1",
+			want:    []string{"serve &", "sleep 1"},
+		},
+		"a loop keeps its body": {
+			command: "for f in *.go; do gofmt -w $f; done",
+			want:    []string{"for f in *.go; do gofmt -w $f; done"},
+		},
+		"a script keeps the lines it was written in": {
+			command: "\ncd docs\r\ncat <<EOF > note.txt\n  body\nEOF\n",
+			want:    []string{"cd docs", "cat <<EOF > note.txt", "  body", "EOF"},
+		},
+		"nothing that parses": {
+			command: "curl example.com && ",
+			want:    []string{"curl example.com &&"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := bash.Layout(test.command); !slices.Equal(got, test.want) {
+				t.Errorf("got %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 func TestACommandWhoseMeaningWouldChangeIsLeftWhole(t *testing.T) {
 	for name, command := range map[string]string{
 		"a word ending in a continuation": "\\0$0\\\n",

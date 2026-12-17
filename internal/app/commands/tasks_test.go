@@ -33,14 +33,14 @@ func bashInvocation(command string) *tasks.Invocation {
 	return &tasks.Invocation{Arguments: string(arguments)}
 }
 
-func describeFixtureCall(snapshot tasks.Snapshot) string {
+func describeFixtureCall(snapshot tasks.Snapshot) call.Label {
 	var arguments struct {
 		Command string `json:"command"`
 	}
 	if snapshot.Invocation != nil {
 		_ = json.Unmarshal([]byte(snapshot.Invocation.Arguments), &arguments)
 	}
-	return call.LabelForRendering(bash.DescribeCommand(arguments.Command)).Render()
+	return call.LabelForRendering(bash.DescribeCommand(arguments.Command))
 }
 
 func fixtureTasks() (Tasks, *taskActions) {
@@ -270,7 +270,7 @@ func pressOnTask(t *testing.T, managedTasks Tasks, name string, letter rune) *co
 	return context
 }
 
-func TestTheTaskPaneShowsWhatATaskPrinted(t *testing.T) {
+func TestTheTaskPaneShowsItsCommandAndWhatATaskPrinted(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 
 	content, err := managedTasks.outputDialog("docs")
@@ -284,8 +284,9 @@ func TestTheTaskPaneShowsWhatATaskPrinted(t *testing.T) {
 	if content.Status != style.Normal("30s") {
 		t.Errorf("got %q in the frame, want the running time", content.Status)
 	}
-	if text := strings.Join(content.Rows(0), "\n"); text != "Serving HTTP on localhost port 8080 ..." {
-		t.Errorf("got %q, want only the task's output", text)
+	want := "$ python3 -m http.server 8080\n\nServing HTTP on localhost port 8080 ..."
+	if text := style.Plain(strings.Join(content.Rows(0), "\n")); text != want {
+		t.Errorf("got %q, want the task's command and output", text)
 	}
 }
 
