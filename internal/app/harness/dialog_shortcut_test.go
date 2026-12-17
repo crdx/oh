@@ -25,14 +25,14 @@ func dialogShortcutFixture(t *testing.T) *App {
 			Conversation: func(name string) (modal.Content, error) { return modal.Content{Title: name}, nil },
 		},
 		Tasks: commands.Tasks{
-			List:          func() []tasks.Snapshot { return nil },
-			Status:        snapshot,
-			Output:        snapshot,
-			Stop:          func(string, string) error { return nil },
-			Restart:       snapshot,
-			Discard:       snapshot,
-			PruneFinished: func() []string { return nil },
-			DescribeCall:  func(tasks.Snapshot) call.Label { return call.Label{} },
+			List:         func() []tasks.Snapshot { return nil },
+			ListAll:      func() []tasks.Snapshot { return nil },
+			Status:       snapshot,
+			Output:       snapshot,
+			Stop:         func(string, string) error { return nil },
+			Restart:      snapshot,
+			Discard:      snapshot,
+			DescribeCall: func(tasks.Snapshot) call.Label { return call.Label{} },
 		},
 	})
 	if err != nil {

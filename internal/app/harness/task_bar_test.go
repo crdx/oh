@@ -16,9 +16,11 @@ import (
 )
 
 type taskBarGoldenWorld struct {
-	endedTasks  []tasks.Snapshot
-	liveTasks   []string
-	taskedPorts map[uint16]string
+	endedTasks     []tasks.Snapshot
+	liveTasks      []string
+	foreground     int
+	liveForeground int
+	taskedPorts    map[uint16]string
 }
 
 func TestGoldenTheTaskSegmentsDrawTheTaskManagerThroughTheBar(t *testing.T) {
@@ -65,6 +67,11 @@ func TestGoldenTheTaskSegmentsDrawTheTaskManagerThroughTheBar(t *testing.T) {
 				}
 			})
 		},
+		"a foreground call stays out of the bar": func() string {
+			return taskBarGoldenStream(t, func(time.Time) taskBarGoldenWorld {
+				return taskBarGoldenWorld{foreground: 1, liveForeground: 1}
+			})
+		},
 	}
 	compareWithGolden(t, "task-bar", ".ansi", passes)
 	compareWithGolden(t, "task-bar", ".screen", shownPasses(t, passes))
@@ -90,6 +97,26 @@ func taskBarGoldenStream(t *testing.T, build func(now time.Time) taskBarGoldenWo
 				return tool.ToolCallResult{}, nil
 			}, nil)
 			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		for range world.liveForeground {
+			_, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
+				<-release
+				return tool.ToolCallResult{}, nil
+			}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		for range world.foreground {
+			snapshot, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
+				return tool.ToolCallResult{Output: "done"}, nil
+			}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := manager.WaitOrDetach(t.Context(), snapshot.ID); err != nil {
 				t.Fatal(err)
 			}
 		}

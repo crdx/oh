@@ -326,13 +326,11 @@ func (self *Manager) Status(id string) (Snapshot, error) {
 }
 
 func (self *Manager) List() []Snapshot {
-	self.mutex.Lock()
-	defer self.mutex.Unlock()
-	snapshots := make([]Snapshot, 0, len(self.order))
-	for _, id := range self.order {
-		snapshots = append(snapshots, snapshotWithWait(self.entries[id], cloneSnapshot(self.entries[id].snapshot)))
-	}
-	return snapshots
+	return self.list(false)
+}
+
+func (self *Manager) ListAll() []Snapshot {
+	return self.list(true)
 }
 
 func (self *Manager) ListRecent(endedSince time.Time) []Snapshot {
@@ -341,6 +339,9 @@ func (self *Manager) ListRecent(endedSince time.Time) []Snapshot {
 	var snapshots []Snapshot
 	for _, id := range self.order {
 		current := self.entries[id]
+		if !current.isDetached {
+			continue
+		}
 		if current.snapshot.State.IsLive() || !current.snapshot.EndedAt.Before(endedSince) {
 			snapshots = append(snapshots, snapshotWithWait(current, cloneSnapshot(current.snapshot)))
 		}
@@ -396,6 +397,9 @@ func (self *Manager) PruneFinished() []string {
 	var names []string
 	self.order = slices.DeleteFunc(self.order, func(id string) bool {
 		current := self.entries[id]
+		if !current.isDetached {
+			return false
+		}
 		if current.users > 0 || current.snapshot.State == Queued || current.snapshot.State == Running || current.snapshot.State == Stopping {
 			return false
 		}
@@ -509,6 +513,20 @@ func (self *Manager) reserveLocked(id string) {
 	if number > self.nextIDs[name] {
 		self.nextIDs[name] = number
 	}
+}
+
+func (self *Manager) list(isForegroundIncluded bool) []Snapshot {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	snapshots := make([]Snapshot, 0, len(self.order))
+	for _, id := range self.order {
+		current := self.entries[id]
+		if !isForegroundIncluded && !current.isDetached {
+			continue
+		}
+		snapshots = append(snapshots, snapshotWithWait(current, cloneSnapshot(current.snapshot)))
+	}
+	return snapshots
 }
 
 func (self *Manager) startLocked(

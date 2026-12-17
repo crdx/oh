@@ -367,7 +367,7 @@ func thumbRows(rows []string) []int {
 	return thumb
 }
 
-func TestAnEmptyViewSaysSoAndLeavesClosingToTheHost(t *testing.T) {
+func TestAnEmptyViewSaysSoAndStillRunsItsActions(t *testing.T) {
 	self := newFixture(t, "")
 	if got := style.Plain(self.view.Draw(40, 3)[0]); got != "Nothing here." {
 		t.Fatalf("drew %q", got)
@@ -375,7 +375,11 @@ func TestAnEmptyViewSaysSoAndLeavesClosingToTheHost(t *testing.T) {
 	if self.view.Title() != "Things" {
 		t.Fatal("the empty view titled itself wrongly")
 	}
-	if self.press(key.Escape) || self.letter('d') || len(self.acted) != 0 {
-		t.Fatal("an empty view claimed a key or ran an action")
+	if self.press(key.Escape) {
+		t.Fatal("an empty view claimed escape")
+	}
+	self.letter('d')
+	if len(self.acted) != 1 {
+		t.Fatal("an empty view did not run its action")
 	}
 }

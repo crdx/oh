@@ -1,5 +1,7 @@
 === a busy session shows only live and lingering tasks ===
 ● serve ✗ lint
+=== a foreground call stays out of the bar ===
+
 === a ghost at the end of its linger ===
 
 === a ghost just inside its linger ===

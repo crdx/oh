@@ -147,3 +147,29 @@ func TestTaskOutputRefusesAnUnknownTask(t *testing.T) {
 		t.Errorf("unknown task output returned %v", err)
 	}
 }
+
+func TestTaskListAndPruneLeaveForegroundCallsAlone(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := tasks.New(t.Context())
+		defer manager.Close()
+		snapshot, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
+			return tool.ToolCallResult{Output: "done"}, nil
+		}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := manager.WaitOrDetach(t.Context(), snapshot.ID); err != nil {
+			t.Fatal(err)
+		}
+		synctest.Wait()
+		if result := perform(t, manager, `{"action":"list"}`); !strings.Contains(result, "no background tasks") {
+			t.Errorf("task list included a foreground call: %q", result)
+		}
+		if result := perform(t, manager, `{"action":"prune"}`); !strings.Contains(result, "no finished tasks") {
+			t.Errorf("task prune counted a foreground call: %q", result)
+		}
+		if listed := manager.ListAll(); len(listed) != 1 || listed[0].ID != snapshot.ID {
+			t.Errorf("the foreground call is gone: %+v", listed)
+		}
+	})
+}

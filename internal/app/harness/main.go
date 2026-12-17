@@ -2058,17 +2058,17 @@ func managedTasks(ctx context.Context, manager *tasks.Manager, describeCall func
 	}
 
 	return commands.Tasks{
-		List:   manager.List,
-		Status: manager.Status,
-		Output: manager.Output,
-		Stop:   manager.Stop,
+		List:    manager.List,
+		ListAll: manager.ListAll,
+		Status:  manager.Status,
+		Output:  manager.Output,
+		Stop:    manager.Stop,
 		Restart: func(name string) (tasks.Snapshot, error) {
 			return manager.Restart(ctx, name)
 		},
 		Discard: func(name string) (tasks.Snapshot, error) {
 			return manager.Discard(ctx, name)
 		},
-		PruneFinished: manager.PruneFinished,
-		DescribeCall:  describeCall,
+		DescribeCall: describeCall,
 	}
 }

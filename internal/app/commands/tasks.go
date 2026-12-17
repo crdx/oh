@@ -24,26 +24,26 @@ import (
 const TasksCommandName = "tasks"
 
 const (
-	stopTaskKey    = 's'
-	restartTaskKey = 'r'
-	discardTaskKey = 'd'
-	pruneTasksKey  = 'p'
+	stopTaskKey        = 's'
+	restartTaskKey     = 'r'
+	discardTaskKey     = 'd'
+	foregroundTasksKey = 'f'
 )
 
 type Tasks struct {
-	List          func() []tasks.Snapshot
-	Status        func(name string) (tasks.Snapshot, error)
-	Output        func(name string) (tasks.Snapshot, error)
-	Stop          func(name string, reason string) error
-	Restart       func(name string) (tasks.Snapshot, error)
-	Discard       func(name string) (tasks.Snapshot, error)
-	PruneFinished func() []string
-	DescribeCall  func(snapshot tasks.Snapshot) call.Label
+	List         func() []tasks.Snapshot
+	ListAll      func() []tasks.Snapshot
+	Status       func(name string) (tasks.Snapshot, error)
+	Output       func(name string) (tasks.Snapshot, error)
+	Stop         func(name string, reason string) error
+	Restart      func(name string) (tasks.Snapshot, error)
+	Discard      func(name string) (tasks.Snapshot, error)
+	DescribeCall func(snapshot tasks.Snapshot) call.Label
 }
 
 func (self Tasks) isConfigured() bool {
-	return self.List != nil && self.Status != nil && self.Output != nil && self.Stop != nil &&
-		self.Restart != nil && self.Discard != nil && self.PruneFinished != nil && self.DescribeCall != nil
+	return self.List != nil && self.ListAll != nil && self.Status != nil && self.Output != nil && self.Stop != nil &&
+		self.Restart != nil && self.Discard != nil && self.DescribeCall != nil
 }
 
 func taskCommands(managedTasks Tasks) []slash.Command {
@@ -65,16 +65,17 @@ func tasksCommand(managedTasks Tasks) slash.Command {
 }
 
 func tasksDialog(context slash.Context, managedTasks Tasks) *explorer.View {
-	items := managedTasks.items()
+	isForegroundShown := false
+	items := func() []explorer.Item { return managedTasks.items(isForegroundShown) }
 	return explorer.New(explorer.Options{
 		Title:       tr.TasksDialogTitle,
 		Empty:       tr.NoTasks,
-		InitialItem: initialActivityItem(items),
-		Items:       managedTasks.items,
+		InitialItem: initialActivityItem(items()),
+		Items:       items,
 		Open: func(name string) overlay.Content {
 			return modal.Live(func() (modal.Content, error) { return managedTasks.outputDialog(name) })
 		},
-		Actions: managedTasks.actions(context),
+		Actions: managedTasks.actions(context, &isForegroundShown),
 	})
 }
 
@@ -90,7 +91,7 @@ func (self Tasks) outputDialog(name string) (modal.Content, error) {
 	return taskOutputDialog(snapshot, command), nil
 }
 
-func (self Tasks) actions(context slash.Context) []explorer.Action {
+func (self Tasks) actions(context slash.Context, isForegroundShown *bool) []explorer.Action {
 	report := func(run func(slash.Context, Tasks, string) error) func(string) {
 		return func(name string) {
 			if err := run(context, self, name); err != nil {
@@ -102,13 +103,17 @@ func (self Tasks) actions(context slash.Context) []explorer.Action {
 		{Letter: stopTaskKey, Run: report(stopTask)},
 		{Letter: restartTaskKey, Run: report(restartTask)},
 		{Letter: discardTaskKey, Run: report(discardTask)},
-		{Letter: pruneTasksKey, Run: func(string) { pruneEveryFinishedTask(context, self) }},
+		{Letter: foregroundTasksKey, Run: func(string) { *isForegroundShown = !*isForegroundShown }},
 	}
 }
 
-func (self Tasks) items() []explorer.Item {
+func (self Tasks) items(isForegroundIncluded bool) []explorer.Item {
+	list := self.List
+	if isForegroundIncluded {
+		list = self.ListAll
+	}
 	var activities []activity
-	for _, task := range self.List() {
+	for _, task := range list() {
 		activities = append(activities, taskActivity(task))
 	}
 	return activityItems(activities)
@@ -180,15 +185,6 @@ func discardTask(context slash.Context, managedTasks Tasks, name string) error {
 	}
 	context.Success(fmt.Sprintf(tr.TaskDiscarded, describeTask(discardedTask)))
 	return nil
-}
-
-func pruneEveryFinishedTask(context slash.Context, managedTasks Tasks) {
-	prunedNames := managedTasks.PruneFinished()
-	if len(prunedNames) == 0 {
-		context.Notice(tr.NoFinishedTasks)
-		return
-	}
-	context.Success(fmt.Sprintf(tr.TasksPruned, strings.Join(prunedNames, ", ")))
 }
 
 func describeTask(snapshot tasks.Snapshot) string {

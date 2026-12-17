@@ -51,7 +51,7 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			when("s", "List", "Stop the chosen task"),
 			when("r", "List", "Restart the chosen task"),
 			when("d", "List", "Stop and remove the chosen task"),
-			when("p", "List", "Remove every finished task"),
+			when("f", "List", "Show or hide foreground calls"),
 		),
 		section("Editing",
 			key("^R", "Search input history; repeat for the previous match"),
@@ -205,8 +205,6 @@ const (
 	NoTasks                = "No background tasks."            // instead of the list when no task exists
 	TaskRestarted          = "Restarted %s as run %d."         // after r in /tasks, as in "Restarted build as run 2."
 	TaskDiscarded          = "Discarded %s."                   // after d in /tasks, as in "Discarded docs: stopped."
-	NoFinishedTasks        = "No finished tasks to prune."     // after p in /tasks when no task has finished
-	TasksPruned            = "Pruned %s."                      // after p in /tasks, as in "Pruned build, docs."
 	UnknownDuration        = "—"                               // The task or subagent has no recorded time. A frame leaves it out when other parts follow.
 	ActivityWithState      = "%s (%s)"                         // Without colour, show the time or run with its state. Examples: "3s (done)", "run 2 (failed)".
 	TaskExitStatus         = "[exited %s]"                     // The exit code in the task frame. Examples: "[exited 1]", "[exited 127]".

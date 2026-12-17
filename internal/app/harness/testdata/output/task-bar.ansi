@@ -1,5 +1,7 @@
 === a busy session shows only live and lingering tasks ===
 \e]8;;oh://task-result?run=1&session=tame-impala&task=serve\e\\\e[38;2;129;162;190m●\e[0m \e[38;2;129;162;190mserve\e[0m\e]8;;\e\\ \e]8;;oh://task-result?ended=946684798000000000&run=1&session=tame-impala&task=lint\e\\\e[38;2;204;102;102m✗ lint\e[0m\e]8;;\e\\
+=== a foreground call stays out of the bar ===
+
 === a ghost at the end of its linger ===
 
 === a ghost just inside its linger ===

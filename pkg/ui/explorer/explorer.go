@@ -84,9 +84,6 @@ func (self *View) IsLive() bool {
 }
 
 func (self *View) Apply(keypress key.Key) bool {
-	if self.pane == nil {
-		return false
-	}
 	isTab := keypress.Code == key.Rune && keypress.Value == '\t' && keypress.Mod == 0
 	if self.isReading {
 		if keypress.Code == key.Left || keypress.Code == key.Escape || isTab {
@@ -97,6 +94,9 @@ func (self *View) Apply(keypress key.Key) bool {
 	}
 	if self.applyAction(keypress) {
 		return self.pane != nil
+	}
+	if self.pane == nil {
+		return false
 	}
 	switch {
 	case keypress.Code == key.Up:

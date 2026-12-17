@@ -31,7 +31,7 @@
 
 ### Behaviour
 
-- Show all tasks in the tasks dialog, even if they never backgrounded
+- Show foreground tasks in the dialog with f
 - Allow new tasks to take forwarded ports from finished tasks
 - Refuse the rest of a batch's approvals once one goes unanswered
 - Only count down the approval timer while the machine is idle

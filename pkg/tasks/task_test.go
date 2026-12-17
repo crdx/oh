@@ -340,7 +340,7 @@ func TestAnApprovalStartingAfterExecutionDoesNotEndTheTimer(t *testing.T) {
 	})
 }
 
-func TestAResultGivenToItsCallerIsListedButNeitherReportedNorSaved(t *testing.T) {
+func TestAResultGivenToItsCallerIsKeptButNeitherListedNorReportedNorSaved(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())
 		defer manager.Close()
@@ -353,8 +353,11 @@ func TestAResultGivenToItsCallerIsListedButNeitherReportedNorSaved(t *testing.T)
 		if _, isBackground, err := manager.WaitOrDetach(t.Context(), "one"); err != nil || isBackground {
 			t.Fatalf("foreground result unexpectedly detached: %t, %v", isBackground, err)
 		}
-		if listed := manager.List(); len(listed) != 1 || listed[0].ID != "one" || listed[0].Output != "done" {
-			t.Errorf("listed %+v, want the finished task and its output", listed)
+		if listed := manager.List(); len(listed) != 0 {
+			t.Errorf("listed %+v, want no background tasks", listed)
+		}
+		if listed := manager.ListAll(); len(listed) != 1 || listed[0].ID != "one" || listed[0].Output != "done" {
+			t.Errorf("listed %+v, want the finished foreground call and its output among every task", listed)
 		}
 		if conclusions := manager.Drain(); len(conclusions) != 0 {
 			t.Errorf("reported %+v, want the caller's result reported to it alone", conclusions)
@@ -706,7 +709,7 @@ func TestOnlyTheNewestFinishedTasksAreKept(t *testing.T) {
 			}
 		}
 		synctest.Wait()
-		listed := manager.List()
+		listed := manager.ListAll()
 		if len(listed) != tasks.FinishedTaskLimit || listed[0].ID != "bash-3" {
 			t.Errorf("kept %d tasks from %s, want the newest %d", len(listed), listed[0].ID, tasks.FinishedTaskLimit)
 		}

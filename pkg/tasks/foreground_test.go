@@ -207,3 +207,64 @@ func TestAForegroundWaitKeepsItsEntryAfterAnotherWaitDetachesIt(t *testing.T) {
 		})
 	}
 }
+
+func TestForegroundCallsStayOutOfTheBackgroundListings(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := tasks.New(t.Context())
+		defer manager.Close()
+		finished, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
+			return tool.ToolCallResult{Output: "done"}, nil
+		}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := manager.WaitOrDetach(t.Context(), finished.ID); err != nil {
+			t.Fatal(err)
+		}
+		release := make(chan struct{})
+		running, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
+			<-release
+			return tool.ToolCallResult{}, nil
+		}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		synctest.Wait()
+		if listed := manager.List(); len(listed) != 0 {
+			t.Errorf("listed foreground calls as background tasks: %+v", listed)
+		}
+		if listed := manager.ListRecent(time.Now().Add(-time.Hour)); len(listed) != 0 {
+			t.Errorf("listed foreground calls as recent tasks: %+v", listed)
+		}
+		if listed := manager.ListAll(); len(listed) != 2 {
+			t.Errorf("All omitted foreground calls: %+v", listed)
+		}
+		close(release)
+		if _, _, err := manager.WaitOrDetach(t.Context(), running.ID); err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
+func TestPruningLeavesForegroundCallsAlone(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := tasks.New(t.Context())
+		defer manager.Close()
+		foreground, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
+			return tool.ToolCallResult{Output: "ran"}, nil
+		}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := manager.WaitOrDetach(t.Context(), foreground.ID); err != nil {
+			t.Fatal(err)
+		}
+		synctest.Wait()
+		if names := manager.PruneFinished(); len(names) != 0 {
+			t.Errorf("pruned the foreground call %v", names)
+		}
+		if listed := manager.ListAll(); len(listed) != 1 || listed[0].ID != foreground.ID {
+			t.Errorf("kept %+v, want the foreground call", listed)
+		}
+	})
+}
