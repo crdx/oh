@@ -2653,18 +2653,18 @@ func TestAnUnknownViewPartIsRefusedWithTheNamesItWants(t *testing.T) {
 
 func TestAMalformedViewIsRefused(t *testing.T) {
 	for name, body := range map[string]string{
-		"not a list":         "[ui]\nview = \"compact\"\n",
-		"a built-in name":    "[[ui.view]]\nname = \"full\"\n",
-		"two defaults":       "[[ui.view]]\nname = \"a\"\ndefault = true\n[[ui.view]]\nname = \"b\"\ndefault = true\n",
-		"a default of text":  "[[ui.view]]\nname = \"a\"\ndefault = \"yes\"\n",
-		"an entry of text":   "[ui]\nview = [\"compact\"]\n",
-		"no name":            "[[ui.view]]\nshow = [\"user\"]\n",
-		"an empty name":      "[[ui.view]]\nname = \"\"\n",
-		"a repeated name":    "[[ui.view]]\nname = \"a\"\n[[ui.view]]\nname = \"a\"\n",
-		"an unknown key":     "[[ui.view]]\nname = \"a\"\nhide = [\"tool\"]\n",
-		"a show of text":     "[[ui.view]]\nname = \"a\"\nshow = \"user\"\n",
-		"a part of a number": "[[ui.view]]\nname = \"a\"\nshow = [\"user\", 3]\n",
-		"a repeated part":    "[[ui.view]]\nname = \"a\"\nshow = [\"user\", \"user\"]\n",
+		"not a list":          "[ui]\nview = \"compact\"\n",
+		"two defaults":        "[[ui.view]]\nname = \"a\"\ndefault = true\n[[ui.view]]\nname = \"b\"\ndefault = true\n",
+		"a default of text":   "[[ui.view]]\nname = \"a\"\ndefault = \"yes\"\n",
+		"an entry of text":    "[ui]\nview = [\"compact\"]\n",
+		"no name":             "[[ui.view]]\nshow = [\"user\"]\n",
+		"an empty name":       "[[ui.view]]\nname = \"\"\n",
+		"a repeated name":     "[[ui.view]]\nname = \"a\"\n[[ui.view]]\nname = \"a\"\n",
+		"an unknown key":      "[[ui.view]]\nname = \"a\"\nhide = [\"tool\"]\n",
+		"a show of text":      "[[ui.view]]\nname = \"a\"\nshow = \"user\"\n",
+		"a part of a number":  "[[ui.view]]\nname = \"a\"\nshow = [\"user\", 3]\n",
+		"a repeated part":     "[[ui.view]]\nname = \"a\"\nshow = [\"user\", \"user\"]\n",
+		"an icon of a number": "[[ui.view]]\nname = \"a\"\nicon = 3\n",
 	} {
 		path := filepath.Join(t.TempDir(), "config.toml")
 		if err := writeConfigFile(path, body); err != nil {
@@ -2709,14 +2709,65 @@ func TestAnEmptyListOfViewsLeavesOnlyTheBuiltInView(t *testing.T) {
 	}
 }
 
-func TestTheViewsDefaultToCompact(t *testing.T) {
+func TestTheViewsDefaultToEverythingButReasoningThenCompactThenFull(t *testing.T) {
 	config, err := Load("")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	want := output.Views{namedView(t, "compact", "user", "answer", "failure")}
-	if !reflect.DeepEqual(config.Ui.Views, want) {
-		t.Errorf("got views %+v, want %+v", config.Ui.Views, want)
+	type shape struct {
+		name      string
+		icon      string
+		isDefault bool
+		view      output.View
+	}
+	want := []shape{
+		{name: "default", icon: "🙈", isDefault: true, view: namedView(t, "default", "user", "answer", "tool", "task", "subagent", "command", "notice", "failure")},
+		{name: "compact", icon: "📝", view: namedView(t, "compact", "user", "answer", "failure")},
+		{name: "full", icon: "📖", view: output.FullView("full")},
+	}
+	if len(config.Ui.Views) != len(want) {
+		t.Fatalf("got views %+v, want %d of them", config.Ui.Views, len(want))
+	}
+	for index, view := range config.Ui.Views {
+		if view.Name != want[index].name || view.Icon() != want[index].icon || view.IsDefault() != want[index].isDefault ||
+			!view.ShowsTheSameAs(want[index].view) {
+			t.Errorf("got view %+v, want %+v", view, want[index])
+		}
+	}
+}
+
+func TestAViewNamedFullIsWrittenLikeAnyOther(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := writeConfigFile(path, "[[ui.view]]\nname = \"compact\"\nshow = [\"user\"]\n[[ui.view]]\nname = \"full\"\nicon = \"📖\"\n"); err != nil {
+		t.Fatal(err)
+	}
+
+	config, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(config.Ui.Views) != 2 || config.Ui.Views[1].Name != "full" || !config.Ui.Views[1].ShowsEverything() {
+		t.Errorf("got views %+v, want compact then a full view that shows everything", config.Ui.Views)
+	}
+}
+
+func TestAViewTakesAnIcon(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := writeConfigFile(path, "[[ui.view]]\nname = \"calls\"\nicon = \"📞\"\nshow = [\"user\", \"tool\"]\n"); err != nil {
+		t.Fatal(err)
+	}
+
+	config, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := config.Ui.Views[0].Icon(); got != "📞" {
+		t.Errorf("got icon %q, want the one written", got)
+	}
+	if reports := config.UnknownSettings(); len(reports) > 0 {
+		t.Errorf("got unknown settings %v", reports)
 	}
 }

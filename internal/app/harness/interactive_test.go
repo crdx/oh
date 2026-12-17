@@ -438,12 +438,31 @@ func interactiveEnvironment(t *testing.T, stateDirectory string) []string {
 	if err := os.MkdirAll(filepath.Dir(configPath), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(configPath, fmt.Appendf(nil, "version = %d\n", config.Format), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	writeInteractiveConfig(t, configDirectory, "[ui]\nview = []\n")
 
 	environment := testBinaryEnvironment(t, stateDirectory)
 	return append(environment, "XDG_CONFIG_HOME="+configDirectory, "OH_STATE_DIR=", "KITTY_WINDOW_ID=")
+}
+
+func writeInteractiveConfig(t *testing.T, configDirectory string, body string) {
+	t.Helper()
+
+	configPath := filepath.Join(configDirectory, "org.crdx", "oh", "config.toml")
+	if err := os.WriteFile(configPath, fmt.Appendf(nil, "version = %d\n%s", config.Format, body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (self *interactiveRig) useConfig(body string) {
+	self.t.Helper()
+
+	for _, setting := range slices.Backward(self.environment) {
+		if configDirectory, isConfig := strings.CutPrefix(setting, "XDG_CONFIG_HOME="); isConfig {
+			writeInteractiveConfig(self.t, configDirectory, body)
+			return
+		}
+	}
+	self.t.Fatal("the rig has no config directory")
 }
 
 type interactiveSession struct {

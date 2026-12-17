@@ -66,55 +66,48 @@ read cmd/oh/line/render.go –
 read target.txt 1L
 
 It holds the word one, and nothing else.
-=== made compact beneath the keyboard help ===
+=== ctrl+, pasted beside a draft ===
 
  split the review and read the readme yourself
-          ╭── Keyboard ──────────────────────────────────────────────────────────────────╮
-          │ General                                                                     █│
-The readme│   ^/ or ^?           Toggle this reference                                  █│orking.
-          │   ^L                 Repaint the conversation                               █│
-tame-adder│   ^,                 Cycle the view                                         █│
-          │   ^O                 Toggle the subagents dialog                            █│
-          │   ^T                 Toggle the tasks dialog                                ░│
- start one│   ^D                 Quit when idle with an empty draft                     ░│
-          │   Alt+Enter          Draft: Send now, stopping any running turn             ░│
-          │   Enter              Draft: Send when idle, queue during a turn             ░│
-It is watc│   Enter twice        Empty Draft: Send queued messages                      ░│
-          │                      No Queue: Send notices or continue when idle           ░│
-          │   ^Z                 Queue: Take back the newest message                    ░│
- carry on │                      No Queue: Undo the last turn if it used no tools       ░│
-          │   ^C                 Cancel a pending undo                                  ░│
-          │                                                                             ░│
-Carrying o│ Cancellation                                                                ░│
-          │   Esc or ^C          Question: Cancel                                       ░│
-──────────│                      Mode Prefix: Cancel                                    ░│──────────
-          ╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+spawn 2 subagents on Claude Opus 5
+read README.md 1L
+subagent tame-alpaca 2L (Counting the TODOs in the code)
+
+The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
+
+
+ 🐍 Subagent tame-adder has finished:
+
+    The parser is in parse.go.
+
+
+tame-adder reported too: the parser is in parse.go.
+
+
+ start one more and drop shell
+
+
+spawn 1 subagent on Claude Opus 5
+
+It is watching the build.
+
+
+ 🤖 Bash is now refused.
+ 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+
+
+
+ carry on
+
+
+Carrying on without it.
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-=== the shown view reloaded away ===
-
- read the readme
-
-
-read README.md
-
-It is one heading.
-
-── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
-
-── workspace ───────────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
-=== the shown view reloaded to show calls ===
-
- read the readme
-
-
-read README.md
-
-It is one heading.
-
-── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
-
-── workspace ─ 💬 ──────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
-=== three views, cycled back to full ===
+a
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== ctrl+, with no view but full ===
 
  split the review and read the readme yourself
 
@@ -156,31 +149,31 @@ Carrying on without it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-=== three views, cycled once ===
+=== made compact beneath the keyboard help ===
 
  split the review and read the readme yourself
-
-
-The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
-
-tame-adder reported too: the parser is in parse.go.
-
-
- start one more and drop shell
-
-
-It is watching the build.
-
-
- carry on
-
-
-Carrying on without it.
-
+          ╭── Keyboard ──────────────────────────────────────────────────────────────────╮
+          │ General                                                                     █│
+The readme│   ^/ or ^?           Toggle this reference                                  █│orking.
+          │   ^L                 Repaint the conversation                               █│
+tame-adder│   ^,                 Cycle the view                                         █│
+          │   ^O                 Toggle the subagents dialog                            █│
+          │   ^T                 Toggle the tasks dialog                                ░│
+ start one│   ^D                 Quit when idle with an empty draft                     ░│
+          │   Alt+Enter          Draft: Send now, stopping any running turn             ░│
+          │   Enter              Draft: Send when idle, queue during a turn             ░│
+It is watc│   Enter twice        Empty Draft: Send queued messages                      ░│
+          │                      No Queue: Send notices or continue when idle           ░│
+          │   ^Z                 Queue: Take back the newest message                    ░│
+ carry on │                      No Queue: Undo the last turn if it used no tools       ░│
+          │   ^C                 Cancel a pending undo                                  ░│
+          │                                                                             ░│
+Carrying o│ Cancellation                                                                ░│
+          │   Esc or ^C          Question: Cancel                                       ░│
+──────────│                      Mode Prefix: Cancel                                    ░│──────────
+          ╰──────────────────────────────────────────────────────────────────────────────╯
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-
-────────────────────────────────────────────────────────────────────────────────────────────────────
-=== three views, cycled twice ===
+=== the shipped views and one more, cycled to calls without their thinking ===
 
  split the review and read the readme yourself
 
@@ -220,3 +213,103 @@ Carrying on without it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+=== the shipped views and one more, cycled to compact ===
+
+ split the review and read the readme yourself
+
+
+The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
+
+tame-adder reported too: the parser is in parse.go.
+
+
+ start one more and drop shell
+
+
+It is watching the build.
+
+
+ carry on
+
+
+Carrying on without it.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== the shipped views and one more, cycled to full ===
+
+ split the review and read the readme yourself
+
+
+spawn 2 subagents on Claude Opus 5
+read README.md 1L
+The readme is short; the children are still working.
+subagent tame-alpaca 2L (Counting the TODOs in the code)
+
+The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
+
+
+ 🐍 Subagent tame-adder has finished:
+
+    The parser is in parse.go.
+
+
+tame-adder reported too: the parser is in parse.go.
+
+
+ start one more and drop shell
+
+
+spawn 1 subagent on Claude Opus 5
+
+It is watching the build.
+
+
+ 🤖 Bash is now refused.
+ 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+
+
+
+ carry on
+
+
+Carrying on without it.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== the shown view reloaded away ===
+
+ read the readme
+
+
+read README.md
+
+It is one heading.
+
+── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
+
+── workspace ───────────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
+=== the shown view reloaded only to become the default ===
+
+ read the readme
+
+
+It is one heading.
+
+── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
+
+── workspace ───────────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
+=== the shown view reloaded to show calls ===
+
+ read the readme
+
+
+read README.md
+
+It is one heading.
+
+── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
+
+── workspace ─ 💬 ──────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──

@@ -54,7 +54,48 @@ tame-alpaca is counting them.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-=== a replayed conversation in full ===
+=== a replayed conversation cycled back to the default view ===
+
+ split the review and read the readme yourself
+
+
+spawn 2 subagents on Claude Opus 5
+read README.md 1L
+subagent tame-alpaca 2L (Counting the TODOs in the code)
+
+The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
+
+
+ 🐍 Subagent tame-adder has finished:
+
+    The parser is in parse.go.
+
+
+tame-adder reported too: the parser is in parse.go.
+
+
+ start one more and drop shell
+
+
+spawn 1 subagent on Claude Opus 5
+
+It is watching the build.
+
+
+ 🤖 Bash is now refused.
+ 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+
+
+
+ carry on
+
+
+Carrying on without it.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a replayed conversation cycled to full ===
 
  split the review and read the readme yourself
 
@@ -96,14 +137,13 @@ Carrying on without it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-=== a replayed conversation in full again ===
+=== a replayed conversation in the default view ===
 
  split the review and read the readme yourself
 
 
 spawn 2 subagents on Claude Opus 5
 read README.md 1L
-The readme is short; the children are still working.
 subagent tame-alpaca 2L (Counting the TODOs in the code)
 
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
@@ -230,6 +270,34 @@ Carrying on without it.
 
  run them
 
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== turns taken live in a view that hides your messages ===
+Said it.
+
+Said it.
+
+Said it.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== turns taken live in the compact view, across a report it hides ===
+
+ first
+
+
+Said it.
+
+Said it.
+
+
+ second
+
+
+Said it.
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 

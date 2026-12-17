@@ -112,7 +112,7 @@ type Sources struct {
 	GetTaskState       func(name string) tasks.State
 	GetSubagents       func() []subagents.Snapshot
 	GetStashCount      func() int
-	IsViewCycled       func() bool
+	GetViewIcon        func() (string, bool)
 }
 
 func NewRegistry(options Options) segment.Registry {
@@ -153,7 +153,7 @@ func NewRegistry(options Options) segment.Registry {
 		taskNamesSegment:      taskNames.New(options.Session.Name, options.Sources.GetRecentTasks, options.Sources.GetForwardedRoutes, time.Now),
 		subagentCountsSegment: subagentCounts.New(options.Session.Name, options.Sources.GetSubagents, time.Now),
 		stashCountSegment:     stashCount.New(options.Sources.GetStashCount),
-		viewMarkSegment:       viewMark.New(options.Sources.IsViewCycled),
+		viewMarkSegment:       viewMark.New(options.Sources.GetViewIcon),
 		subUsageSegment: subUsage.New(subUsage.Settings{
 			Reporter:         options.UsageReporter,
 			CachePath:        options.UsageCachePath,

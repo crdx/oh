@@ -732,18 +732,18 @@ const (
 	ClipboardFailure  = "the terminal refused the clipboard with %s"   // when the terminal answers another code, as in "the terminal refused the clipboard with EIO"
 )
 
-// The errors in ui.view, the views that ^, cycles through after the built-in full view. Each view
-// is a table with a name, an optional show list of parts, and an optional default flag. %s lists
-// the part names, as in "one of answer, failure, notice".
+// The errors in ui.view, the views that ^, cycles through in the order written. Each view is a
+// table with a name, an optional show list of parts, an optional icon for the view segment, and an
+// optional default flag. %s lists the part names, as in "one of answer, failure, notice".
 const (
 	ViewsNotList       = "view is not a list of tables"                                 // when ui.view is not a list
 	ViewNotTable       = "view holds an entry that is not a table"                      // when an entry is text or a number
 	ViewNameMissing    = "a view has no name"                                           // when an entry leaves out name or leaves it empty
 	ViewNameRepeat     = "view names %q twice"                                          // as in `view names "compact" twice`
-	ViewNameReserved   = "view %q is built in, and shows everything"                    // when a view is named "full"
-	ViewKeyUnknown     = "view %q has %q, and takes only name, show and default"        // as in `view "compact" has "keys", and takes only name, show and default`
+	ViewKeyUnknown     = "view %q has %q, and takes only name, show, icon and default"  // as in `view "compact" has "keys", and takes only name, show, icon and default`
 	ViewDefaultNotBool = "view %q has a default that is not true or false"              // as in `view "compact" has a default that is not true or false`
 	ViewDefaultRepeat  = "views %q and %q are both the default"                         // as in `views "compact" and "calls" are both the default`
+	ViewIconNotText    = "view %q has an icon that is not text"                         // as in `view "compact" has an icon that is not text`
 	ViewShowNotList    = "view %q shows something that is not a list of parts, each %s" // as in `view "compact" shows something that is not a list of parts, each one of answer, …`
 	ViewPartRepeat     = "view %q names %q twice"                                       // as in `view "compact" names "tool" twice`
 	ViewPartUnknown    = "view %q names %q, and wants %s"                               // as in `view "compact" names "tools", and wants one of answer, …`

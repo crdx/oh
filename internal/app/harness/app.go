@@ -1234,8 +1234,9 @@ func (self *App) cycleView() {
 	}
 }
 
-func (self *App) isViewCycled() bool {
-	return !self.views.IsDefault()
+func (self *App) getViewIcon() (string, bool) {
+	view, _ := self.views.Current()
+	return view.Icon(), !self.views.IsDefault()
 }
 
 func isRedrawKey(keypress key.Key) bool {
@@ -1518,7 +1519,7 @@ func (self *App) getBarSources() bar.Sources {
 		GetTaskState:       self.getTaskState,
 		GetSubagents:       self.getSubagents,
 		GetStashCount:      self.stashCount,
-		IsViewCycled:       self.isViewCycled,
+		GetViewIcon:        self.getViewIcon,
 	}
 }
 

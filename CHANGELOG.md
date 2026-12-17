@@ -2,8 +2,9 @@
 
 ## [Next]
 
-- Cycle through full and compact views with ctrl+,
 - Redraw the conversation when a reload changes how it draws
+- Hide reasoning in default view, and cycle through views with ctrl+,
+- Show each view's icon in the bar
 - Toggle subagents dialog with ctrl+o, and tasks dialog with ctrl+t
 - Show large outputs in live scrollable modal dialogs
 - Show the full system prompt in the ctx command

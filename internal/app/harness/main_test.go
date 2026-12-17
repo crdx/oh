@@ -12024,7 +12024,7 @@ func inTheFullViewUnlessSet(body string) string {
 func writeLiveConfig(t *testing.T, path string, body string) {
 	t.Helper()
 
-	contents := fmt.Sprintf("version = %d\n%s", config.Format, undentConfig(body))
+	contents := fmt.Sprintf("version = %d\n%s", config.Format, inTheFullViewUnlessSet(undentConfig(body)))
 	if err := os.WriteFile(path, []byte(contents), 0o600); err != nil {
 		t.Fatal(err)
 	}

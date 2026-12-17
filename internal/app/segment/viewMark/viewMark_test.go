@@ -7,10 +7,10 @@ import (
 	"crdx.org/oh/internal/app/segment/viewMark"
 )
 
-func render(t *testing.T, isViewCycled bool) string {
+func render(t *testing.T, icon string, isViewCycled bool) string {
 	t.Helper()
 
-	instance, err := viewMark.New(func() bool { return isViewCycled })(nil)
+	instance, err := viewMark.New(func() (string, bool) { return icon, isViewCycled })(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,13 +18,19 @@ func render(t *testing.T, isViewCycled bool) string {
 }
 
 func TestTheDefaultViewDrawsNothing(t *testing.T) {
-	if got := render(t, false); got != "" {
+	if got := render(t, "📝", false); got != "" {
 		t.Errorf("got %q, want no segment", got)
 	}
 }
 
-func TestAnotherViewDrawsTheMark(t *testing.T) {
-	if got := render(t, true); got != "💬" {
+func TestAnotherViewDrawsItsIcon(t *testing.T) {
+	if got := render(t, "📝", true); got != "📝" {
+		t.Errorf("got %q, want the view's icon alone", got)
+	}
+}
+
+func TestAnotherViewWithNoIconDrawsTheMark(t *testing.T) {
+	if got := render(t, "", true); got != "💬" {
 		t.Errorf("got %q, want the mark alone", got)
 	}
 }

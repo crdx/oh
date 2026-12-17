@@ -19,8 +19,19 @@ grouping = ["notice", "panel", "reasoning tool", "answer"]
 reasoning = "plain"
 
 [[ui.view]]
+name = "default"
+icon = "🙈"
+show = ["user", "answer", "tool", "task", "subagent", "command", "notice", "failure"]
+default = true
+
+[[ui.view]]
 name = "compact"
+icon = "📝"
 show = ["user", "answer", "failure"]
+
+[[ui.view]]
+name = "full"
+icon = "📖"
 
 [ui.theme]
 appearance = "auto"

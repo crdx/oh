@@ -43,6 +43,7 @@ const FullViewName = "full"
 type View struct {
 	Name      string
 	parts     ViewPart
+	icon      string
 	isDefault bool
 }
 
@@ -84,6 +85,10 @@ func (self View) IsDefault() bool {
 	return self.isDefault
 }
 
+func (self View) Icon() string {
+	return self.icon
+}
+
 type Views []View
 
 func (self *Views) UnmarshalTOML(value any) error {
@@ -96,9 +101,6 @@ func (self *Views) UnmarshalTOML(value any) error {
 		view, err := parseView(entry)
 		if err != nil {
 			return err
-		}
-		if view.Name == FullViewName {
-			return fmt.Errorf(tr.ViewNameReserved, view.Name)
 		}
 		if slices.ContainsFunc(views, func(other View) bool { return other.Name == view.Name }) {
 			return fmt.Errorf(tr.ViewNameRepeat, view.Name)
@@ -142,7 +144,7 @@ func parseView(entry map[string]any) (View, error) {
 		return View{}, errors.New(tr.ViewNameMissing)
 	}
 	for key := range entry {
-		if key != "name" && key != "show" && key != "default" {
+		if key != "name" && key != "show" && key != "icon" && key != "default" {
 			return View{}, fmt.Errorf(tr.ViewKeyUnknown, name, key)
 		}
 	}
@@ -155,7 +157,16 @@ func parseView(entry map[string]any) (View, error) {
 		}
 	}
 
+	icon := ""
+	if setting, isSet := entry["icon"]; isSet {
+		icon, isSet = setting.(string)
+		if !isSet {
+			return View{}, fmt.Errorf(tr.ViewIconNotText, name)
+		}
+	}
+
 	view, err := parseShownParts(name, entry)
+	view.icon = icon
 	view.isDefault = isDefault
 
 	return view, err

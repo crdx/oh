@@ -22,9 +22,12 @@ type viewCycle struct {
 	defaultAt int
 }
 
-func (self *Views) Replace(extraViews output.Views) bool {
+func (self *Views) Replace(cycleViews output.Views) bool {
 	before, hadOne := self.Current()
-	views := append(output.Views{output.FullView(output.FullViewName)}, extraViews...)
+	views := slices.Clone(cycleViews)
+	if len(views) == 0 {
+		views = output.Views{output.FullView(output.FullViewName)}
+	}
 	defaultAt := max(slices.IndexFunc(views, output.View.IsDefault), 0)
 	at := defaultAt
 	if hadOne {
