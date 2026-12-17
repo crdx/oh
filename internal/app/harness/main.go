@@ -1862,6 +1862,7 @@ func run(
 	app.display.tariff = painter.Tariff{Prices: choice.Prices, Currency: currency}
 	app.currency = newCurrencyState(settings.Ui.Currency, currency, isSimulated)
 	screen.SetGrouping(liveConfig.Grouping)
+	app.views.Replace(liveConfig.Views)
 	app.display.bar = bar.NewConfiguration(barRegistry, liveConfig.SegmentLayout)
 
 	presentOpening := stageOpening(screen, alternateScreen.LeaveSequence(), shouldReplaceConversation && resumedSession == nil)

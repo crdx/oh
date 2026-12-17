@@ -227,6 +227,7 @@ func (self Config) GetHostname(sessionName string, fallbackHostname string) stri
 type Ui struct {
 	StreamingMode      output.StreamingMode      `toml:"streaming"`
 	Grouping           output.Grouping           `toml:"grouping"`
+	Views              output.Views              `toml:"view"`
 	ReasoningRendering output.ReasoningRendering `toml:"reasoning"`
 	Currency           string                    `toml:"currency"`
 	Theme              style.Theme               `toml:"theme"`
@@ -295,6 +296,7 @@ type LiveConfig struct {
 	SnippetCommandSet  slash.CommandSet
 	StreamingMode      output.StreamingMode
 	Grouping           output.Grouping
+	Views              output.Views
 	ReasoningRendering output.ReasoningRendering
 	Theme              style.Theme
 	ToolOutputBytes    int
@@ -332,6 +334,7 @@ func (self Config) BuildLive(registry segment.Registry) (LiveConfig, error) {
 		SnippetCommandSet:  snippetCommandSet,
 		StreamingMode:      self.Ui.StreamingMode,
 		Grouping:           self.Ui.Grouping,
+		Views:              self.Ui.Views,
 		ReasoningRendering: self.Ui.ReasoningRendering,
 		Theme:              self.Ui.Theme,
 		ToolOutputBytes:    self.Defaults.ToolOutput.Bytes,

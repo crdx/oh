@@ -6165,6 +6165,10 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"editing-config":           {".ansi", ".screen"},
 		"editing-draft":            {".ansi", ".screen"},
 		"editing-reply":            {".ansi", ".screen"},
+		"views":                    {".screen"},
+		"views-corners":            {".screen"},
+		"views-question":           {".screen"},
+		"view-bar":                 {".ansi", ".screen"},
 		"elided-path-links":        {".ansi", ".screen"},
 		"spaced-path-links":        {".ansi", ".screen"},
 		"colon-joined-path-links":  {".ansi", ".screen"},
@@ -11854,6 +11858,7 @@ func prepareLiveConfigSources(t *testing.T, self *App, sources ...config.Source)
 	self.display.theme = live.Theme
 	style.ApplyTheme(live.Theme)
 	self.screen.SetGrouping(live.Grouping)
+	self.views.Replace(live.Views)
 	self.display.bar = bar.NewConfiguration(registry, live.SegmentLayout)
 }
 
@@ -21722,6 +21727,9 @@ func TestGoldenControlCDrawsWhatItDrewBefore(t *testing.T) {
 		},
 		"5 after one ctrl+u": func() string {
 			return clearingStream(t, written, controlU)
+		},
+		"6 a ctrl+, between two ctrl+cs": func() string {
+			return clearingStream(t, written, controlC, controlComma, controlC)
 		},
 	}
 

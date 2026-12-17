@@ -34,6 +34,7 @@ import (
 	"crdx.org/oh/internal/app/segment/taskNames"
 	"crdx.org/oh/internal/app/segment/turnCount"
 	"crdx.org/oh/internal/app/segment/turnTimer"
+	"crdx.org/oh/internal/app/segment/viewMark"
 	"crdx.org/oh/internal/app/segment/workspaceDir"
 	"crdx.org/oh/internal/app/subagents"
 	"crdx.org/oh/internal/app/tr"
@@ -73,6 +74,7 @@ const (
 	taskNamesSegment       = "tasks"
 	subagentCountsSegment  = "subagents"
 	stashCountSegment      = "stash-count"
+	viewMarkSegment        = "view"
 )
 
 type Options struct {
@@ -110,6 +112,7 @@ type Sources struct {
 	GetTaskState       func(name string) tasks.State
 	GetSubagents       func() []subagents.Snapshot
 	GetStashCount      func() int
+	IsViewCycled       func() bool
 }
 
 func NewRegistry(options Options) segment.Registry {
@@ -150,6 +153,7 @@ func NewRegistry(options Options) segment.Registry {
 		taskNamesSegment:      taskNames.New(options.Session.Name, options.Sources.GetRecentTasks, options.Sources.GetForwardedRoutes, time.Now),
 		subagentCountsSegment: subagentCounts.New(options.Session.Name, options.Sources.GetSubagents, time.Now),
 		stashCountSegment:     stashCount.New(options.Sources.GetStashCount),
+		viewMarkSegment:       viewMark.New(options.Sources.IsViewCycled),
 		subUsageSegment: subUsage.New(subUsage.Settings{
 			Reporter:         options.UsageReporter,
 			CachePath:        options.UsageCachePath,

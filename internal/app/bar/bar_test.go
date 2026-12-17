@@ -216,6 +216,7 @@ func TestInfoLeavesTheStylingOfEveryRealSegmentToTheSegment(t *testing.T) {
 			IsPrefixPending:    func() bool { return false },
 			GetTurnTiming:      func() turn.Timing { return turn.Timing{UserTurn: time.Minute, ModelTurn: 2 * time.Minute} },
 			GetTurnCount:       func() int { return 6 },
+			IsViewCycled:       func() bool { return true },
 		},
 	})
 	drawnAt := time.Date(2026, time.October, 8, 10, 8, 0, 0, time.Local)

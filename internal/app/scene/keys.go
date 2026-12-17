@@ -25,6 +25,7 @@ var namedKeys = map[string]string{
 	"home":         "\x1b[H",
 	"end":          "\x1b[F",
 	"ctrl+.":       kittyKey('.', controlModifier),
+	"ctrl+,":       kittyKey(',', controlModifier),
 	"ctrl+shift+s": kittyKey('s', controlModifier+shiftModifier),
 }
 

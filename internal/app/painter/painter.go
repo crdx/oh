@@ -73,6 +73,7 @@ type Picasso struct {
 	forkModelName         string
 	tariff                Tariff
 	toggles               *experimental.Toggles
+	views                 *Views
 
 	workspace     *work.Space
 	pictures      pictures.Display
@@ -155,14 +156,26 @@ func (self *Picasso) ReadTogglesFrom(toggles *experimental.Toggles) {
 	self.toggles = toggles
 }
 
+func (self *Picasso) ShowViewsFrom(views *Views) {
+	self.views = views
+}
+
 func (self *Picasso) DrawDelta(delta agent.Delta) {
 	self.drawDeltaWithAnswerRendererReset(delta, true)
 }
 
 func (self *Picasso) DrawEvent(event agent.Event) {
-	if event.Kind != metrics.RequestCompressionRejected {
+	if isConversationEvent(event) {
 		self.drawConversationEvent(event)
 	}
+}
+
+func isConversationEvent(event agent.Event) bool {
+	return event.Kind != metrics.RequestCompressionRejected
+}
+
+func (self *Picasso) LastDrawnKind() agent.Kind {
+	return self.previousKind
 }
 
 func (self *Picasso) ProvisionalDelta() agent.Delta {
@@ -422,14 +435,22 @@ func (self *Picasso) LiveEventCount() int {
 	return self.drawnEvents - self.blockOpenedAt
 }
 
-func (self *Picasso) Redraw(liveEvents []agent.Event) {
+func (self *Picasso) Redraw(historyKind agent.Kind, liveEvents []agent.Event) {
 	self.isStale = false
+	self.previousKind = historyKind
+	for _, event := range liveEvents {
+		if isConversationEvent(event) && self.visibilityOf(event) == drawnEvent {
+			self.previousKind = event.Kind
+		}
+	}
 
 	if self.toolBlock != nil {
-		self.screen.OpenTool(self.toolBlock)
+		if self.shows(agent.ToolCallRequestEvent) {
+			self.screen.OpenTool(self.toolBlock)
+		}
 
 		for _, event := range liveEvents {
-			if isDrawnBesideAnOpenBlock(event) {
+			if isDrawnBesideAnOpenBlock(event) && self.visibilityOf(event) == drawnEvent {
 				self.drawNotices(event, self.drawSubmittedPanel)
 			}
 		}
@@ -504,7 +525,29 @@ func (self *Picasso) Stop() {
 	}
 }
 
-var childFactKinds = []agent.Kind{subagentrecord.Started, subagentrecord.Sent, subagentrecord.Received, subagentrecord.Finished}
+func (self *Picasso) shows(kind agent.Kind) bool {
+	return self.views.Shows(kind)
+}
+
+var submittedNoticeKinds = []agent.Kind{
+	caps.ModeChange,
+	caps.TaskStop,
+	subagentrecord.AccessWithdrawnStop,
+	taskrecord.EndedWithSession,
+	conditions.Change,
+	environment.Change,
+	toolset.AvailabilityChange,
+	pathgrant.Change,
+	turn.HarnessPoke,
+	turn.TimePassage,
+}
+
+var childFactKinds = []agent.Kind{
+	subagentrecord.Started,
+	subagentrecord.Sent,
+	subagentrecord.Received,
+	subagentrecord.Finished,
+}
 
 func IntroduceSubagent(introductions *Introductions, event agent.Event) {
 	if origin, isDecoded := subagentrecord.DecodeOrigin(event); isDecoded && introductions != nil {
@@ -523,12 +566,13 @@ func isChildEvent(event agent.Event) bool {
 func (self *Picasso) drawConversationEvent(event agent.Event) {
 	self.drawnEvents++
 	IntroduceSubagent(self.introductions, event)
-	if isChildEvent(event) || isRecordOnlyTaskFact(event) {
+	switch self.visibilityOf(event) {
+	case skippedEvent:
 		return
-	}
-
-	if self.isTooCheapToNotice(event) {
+	case hiddenEvent:
+		self.followHidden(event)
 		return
+	case drawnEvent:
 	}
 
 	if !isJoinableNotice(event) {
@@ -544,6 +588,9 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 	self.previousKind = event.Kind
 
 	self.settleBeforeEvent(event.Kind)
+	if self.closesCalls(event) {
+		self.Close(dynamic.Cancelled)
+	}
 
 	switch event.Kind {
 	case agent.UserMessageEvent:
@@ -571,26 +618,7 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 		self.answer.Reset()
 
 	case agent.ToolCallRequestEvent:
-		if self.toolBlock == nil {
-			self.toolBlock = dynamic.NewBlock(self.screen.Refresh)
-			self.blockOpenedAt = self.drawnEvents - 1
-			if self.isTimingHeld {
-				self.toolBlock.HoldTiming()
-			}
-			self.screen.OpenTool(self.toolBlock)
-			self.rows = map[string]int{}
-			self.labels = map[string]call.Label{}
-		}
-
-		roots := self.linkRoots()
-		label := self.describer.LabelFor(event).WithHostPathAliases(roots)
-		self.introductions.note(label)
-		label.Aside = self.introductions.recall(label.Mentions)
-		if self.screen.IsTerminal() {
-			label.PathRoots = roots
-		}
-		self.rows[event.ID] = self.toolBlock.Add(label, label.TimeLimit)
-		self.labels[event.ID] = label
+		self.addCall(event)
 
 	case agent.ToolCallResultEvent:
 		self.mark(event)
@@ -610,17 +638,10 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 	case portgrant.ForwardChange, hostcommand.Ran, taskrecord.RunEnded, subagentrecord.ReportsDelivered:
 		self.drawNotices(event, self.drawSubmittedPanel)
 
-	case caps.ModeChange, caps.TaskStop, subagentrecord.AccessWithdrawnStop, taskrecord.EndedWithSession,
-		conditions.Change, environment.Change, toolset.AvailabilityChange, pathgrant.Change, turn.HarnessPoke,
-		turn.TimePassage:
-		self.drawNotices(event, self.drawSubmitted)
-
 	case agent.RetryingEvent:
-		self.Close(dynamic.Cancelled)
 		self.screen.Line(style.StoppedTurn(RenderRetry(event)))
 
 	case agent.FailureEvent:
-		self.Close(dynamic.Cancelled)
 		self.screen.Line(style.Failure.Lines(RenderFailure(event)))
 		if notice, isSaid := RenderContextExceeded(event, self.forkModelName); isSaid {
 			self.screen.Line(style.StoppedTurn(notice))
@@ -628,11 +649,94 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 
 	case agent.InterruptionEvent:
 		if interrupt.IsAnnounced(event) {
-			self.Close(dynamic.Cancelled)
 			self.screen.Line(style.StoppedTurn(interrupt.Notice(event)))
 		}
 
 	case agent.StateChangeEvent:
+
+	default:
+		if slices.Contains(submittedNoticeKinds, event.Kind) {
+			self.drawNotices(event, self.drawSubmitted)
+		}
+	}
+}
+
+func (self *Picasso) visibilityOf(event agent.Event) eventVisibility {
+	switch {
+	case isChildEvent(event) || isRecordOnlyTaskFact(event) || self.isTooCheapToNotice(event):
+		return skippedEvent
+	case !self.shows(event.Kind):
+		return hiddenEvent
+	default:
+		return drawnEvent
+	}
+}
+
+func (self *Picasso) followHidden(event agent.Event) {
+	self.settleBeforeEvent(event.Kind)
+	if self.closesCalls(event) {
+		self.Close(dynamic.Cancelled)
+	}
+
+	switch event.Kind { //nolint:exhaustive // Only hidden kinds arrive here.
+	case agent.ModelReasoningEvent:
+		self.answer.Reset()
+		self.resetReasoning()
+
+	case agent.ModelMessageEvent:
+		self.discardProvisionalReasoning()
+		self.answer.Reset()
+
+	case agent.ToolCallRequestEvent:
+		self.addCall(event)
+
+	case agent.ToolCallResultEvent:
+		self.mark(event)
+	}
+}
+
+func (self *Picasso) closesCalls(event agent.Event) bool {
+	switch {
+	case event.Kind == agent.UserMessageEvent, event.Kind == agent.RetryingEvent, event.Kind == agent.FailureEvent:
+		return true
+	case event.Kind == agent.InterruptionEvent:
+		return interrupt.IsAnnounced(event)
+	case slices.Contains(submittedNoticeKinds, event.Kind):
+		_, areSaid := DrawnNotices(event, self.noticeDrawing())
+		return areSaid
+	default:
+		return false
+	}
+}
+
+func (self *Picasso) addCall(event agent.Event) {
+	if self.toolBlock == nil {
+		self.toolBlock = dynamic.NewBlock(self.refreshCalls)
+		self.blockOpenedAt = self.drawnEvents - 1
+		if self.isTimingHeld {
+			self.toolBlock.HoldTiming()
+		}
+		if self.shows(agent.ToolCallRequestEvent) {
+			self.screen.OpenTool(self.toolBlock)
+		}
+		self.rows = map[string]int{}
+		self.labels = map[string]call.Label{}
+	}
+
+	roots := self.linkRoots()
+	label := self.describer.LabelFor(event).WithHostPathAliases(roots)
+	self.introductions.note(label)
+	label.Aside = self.introductions.recall(label.Mentions)
+	if self.screen.IsTerminal() {
+		label.PathRoots = roots
+	}
+	self.rows[event.ID] = self.toolBlock.Add(label, label.TimeLimit)
+	self.labels[event.ID] = label
+}
+
+func (self *Picasso) refreshCalls() {
+	if self.shows(agent.ToolCallRequestEvent) {
+		self.screen.Refresh()
 	}
 }
 
@@ -655,12 +759,16 @@ func (self *Picasso) isTooCheapToNotice(event agent.Event) bool {
 			!agent.IsCacheRebuildWorthNoticing(event, self.tariff.Prices))
 }
 
-func (self *Picasso) drawNotices(event agent.Event, draw func(submittedMessage)) {
-	notices, areSaid := DrawnNotices(event, NoticeDrawing{
+func (self *Picasso) noticeDrawing() NoticeDrawing {
+	return NoticeDrawing{
 		Introductions: self.introductions,
 		Toggles:       self.toggles,
 		SessionName:   self.resultLinkSessionName,
-	})
+	}
+}
+
+func (self *Picasso) drawNotices(event agent.Event, draw func(submittedMessage)) {
+	notices, areSaid := DrawnNotices(event, self.noticeDrawing())
 	if !areSaid {
 		return
 	}
@@ -688,8 +796,6 @@ func isJoinableNotice(event agent.Event) bool {
 }
 
 func (self *Picasso) drawSubmitted(message submittedMessage) {
-	self.Close(dynamic.Cancelled)
-
 	if message.kind == sentHarnessSubmission {
 		self.drawSubmittedPanel(message)
 		return
@@ -778,6 +884,10 @@ func (self *Picasso) renderSubmitted(message submittedMessage) string {
 func (self *Picasso) drawDeltaWithAnswerRendererReset(delta agent.Delta, shouldResetAnswerRenderer bool) {
 	switch delta.Kind { //nolint:exhaustive // Only model prose event kinds can be deltas.
 	case agent.ModelReasoningEvent:
+		if !self.shows(agent.ModelReasoningEvent) {
+			self.reasoning.Write(delta.Text)
+			return
+		}
 		if self.reasoning.Len() == 0 && self.previousKind == agent.ModelReasoningEvent {
 			self.screen.End()
 		}
@@ -788,6 +898,10 @@ func (self *Picasso) drawDeltaWithAnswerRendererReset(delta agent.Delta, shouldR
 
 	case agent.ModelMessageEvent:
 		self.discardProvisionalReasoning()
+		if !self.shows(agent.ModelMessageEvent) {
+			self.answer.Write(delta.Text)
+			return
+		}
 		if self.answer.Len() == 0 {
 			if shouldResetAnswerRenderer {
 				self.answerRenderer.Reset()
@@ -804,7 +918,7 @@ func (self *Picasso) drawDeltaWithAnswerRendererReset(delta agent.Delta, shouldR
 }
 
 func (self *Picasso) settleAnswer() {
-	if self.answer.IsOwed() {
+	if self.answer.IsOwed() && self.shows(agent.ModelMessageEvent) {
 		self.drawAnswer(true)
 	}
 }
@@ -931,7 +1045,7 @@ func (self *Picasso) discardProvisionalReasoning() {
 		return
 	}
 
-	if !self.screen.DiscardLive() {
+	if self.shows(agent.ModelReasoningEvent) && !self.screen.DiscardLive() {
 		self.isStale = true
 	}
 	self.resetReasoning()

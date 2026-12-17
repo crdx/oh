@@ -1194,6 +1194,7 @@ func testSegments() segment.Registry {
 		"tasks":              inertFactory,
 		"subagents":          inertFactory,
 		"stash-count":        inertFactory,
+		"view":               inertFactory,
 		"subscription-usage": inertFactory,
 	}
 }
@@ -2582,5 +2583,140 @@ left = [{ segment = "active-model", priority = %q }]
 		if err == nil || !strings.Contains(err.Error(), fmt.Sprintf(tr.PriorityChoice, "normal", "important")) {
 			t.Errorf("priority %q: got %v", priority, err)
 		}
+	}
+}
+
+func namedView(t *testing.T, name string, parts ...string) output.View {
+	t.Helper()
+
+	view, err := output.NewView(name, parts)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return view
+}
+
+func TestTheViewsAreReadAsWrittenInOrder(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	body := "[[ui.view]]\nname = \"calls\"\nshow = [\"user\", \"answer\", \"tool\"]\n\n[[ui.view]]\nname = \"everything\"\n"
+	if err := writeConfigFile(path, body); err != nil {
+		t.Fatal(err)
+	}
+
+	config, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := output.Views{namedView(t, "calls", "user", "answer", "tool"), output.FullView("everything")}
+	if !reflect.DeepEqual(config.Ui.Views, want) {
+		t.Errorf("got views %+v, want %+v", config.Ui.Views, want)
+	}
+	if reports := config.UnknownSettings(); len(reports) > 0 {
+		t.Errorf("got unknown settings %v", reports)
+	}
+}
+
+func TestTheViewsAreWrittenInline(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := writeConfigFile(path, "[ui]\nview = [{ name = \"answers\", show = [\"answer\"] }]\n"); err != nil {
+		t.Fatal(err)
+	}
+
+	config, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if want := (output.Views{namedView(t, "answers", "answer")}); !reflect.DeepEqual(config.Ui.Views, want) {
+		t.Errorf("got views %+v, want %+v", config.Ui.Views, want)
+	}
+}
+
+func TestAnUnknownViewPartIsRefusedWithTheNamesItWants(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := writeConfigFile(path, "[[ui.view]]\nname = \"calls\"\nshow = [\"user\", \"tools\"]\n"); err != nil {
+		t.Fatal(err)
+	}
+
+	_, err := Load(path)
+	if err == nil {
+		t.Fatal("expected an unknown part to be refused")
+	}
+	for _, name := range []string{"calls", "tools", "subagent", "failure"} {
+		if !strings.Contains(err.Error(), name) {
+			t.Errorf("expected %q to be named, got %v", name, err)
+		}
+	}
+}
+
+func TestAMalformedViewIsRefused(t *testing.T) {
+	for name, body := range map[string]string{
+		"not a list":         "[ui]\nview = \"compact\"\n",
+		"a built-in name":    "[[ui.view]]\nname = \"full\"\n",
+		"two defaults":       "[[ui.view]]\nname = \"a\"\ndefault = true\n[[ui.view]]\nname = \"b\"\ndefault = true\n",
+		"a default of text":  "[[ui.view]]\nname = \"a\"\ndefault = \"yes\"\n",
+		"an entry of text":   "[ui]\nview = [\"compact\"]\n",
+		"no name":            "[[ui.view]]\nshow = [\"user\"]\n",
+		"an empty name":      "[[ui.view]]\nname = \"\"\n",
+		"a repeated name":    "[[ui.view]]\nname = \"a\"\n[[ui.view]]\nname = \"a\"\n",
+		"an unknown key":     "[[ui.view]]\nname = \"a\"\nhide = [\"tool\"]\n",
+		"a show of text":     "[[ui.view]]\nname = \"a\"\nshow = \"user\"\n",
+		"a part of a number": "[[ui.view]]\nname = \"a\"\nshow = [\"user\", 3]\n",
+		"a repeated part":    "[[ui.view]]\nname = \"a\"\nshow = [\"user\", \"user\"]\n",
+	} {
+		path := filepath.Join(t.TempDir(), "config.toml")
+		if err := writeConfigFile(path, body); err != nil {
+			t.Fatal(err)
+		}
+
+		if _, err := Load(path); err == nil {
+			t.Errorf("expected %s to be refused", name)
+		}
+	}
+}
+
+func TestAViewIsMarkedAsTheDefault(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := writeConfigFile(path, "[[ui.view]]\nname = \"a\"\n[[ui.view]]\nname = \"b\"\ndefault = true\n"); err != nil {
+		t.Fatal(err)
+	}
+
+	config, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := []bool{config.Ui.Views[0].IsDefault(), config.Ui.Views[1].IsDefault()}; !reflect.DeepEqual(got, []bool{false, true}) {
+		t.Errorf("got default flags %v, want only the second set", got)
+	}
+}
+
+func TestAnEmptyListOfViewsLeavesOnlyTheBuiltInView(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := writeConfigFile(path, "[ui]\nview = []\n"); err != nil {
+		t.Fatal(err)
+	}
+
+	config, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(config.Ui.Views) != 0 {
+		t.Errorf("got views %+v, want none", config.Ui.Views)
+	}
+}
+
+func TestTheViewsDefaultToCompact(t *testing.T) {
+	config, err := Load("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := output.Views{namedView(t, "compact", "user", "answer", "failure")}
+	if !reflect.DeepEqual(config.Ui.Views, want) {
+		t.Errorf("got views %+v, want %+v", config.Ui.Views, want)
 	}
 }

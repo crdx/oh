@@ -1,0 +1,27 @@
+=== made compact beneath a question ===
+
+ run them
+
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Run in the sandbox on the host network?
+
+⋮ 22 more lines
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  print('hello')
+  EOF
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────

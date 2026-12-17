@@ -113,9 +113,12 @@ func (self *pendingNotices) hasStoppedWorkAfter(index int, whichCaps caps.Set) b
 	return false
 }
 
-func (self *pendingNotices) drawnNotices(drawing painter.NoticeDrawing) []painter.Notice {
+func (self *pendingNotices) drawnNotices(drawing painter.NoticeDrawing, shows func(agent.Kind) bool) []painter.Notice {
 	var notices []painter.Notice
 	for _, item := range self.items {
+		if !shows(item.state.Kind) {
+			continue
+		}
 		if itemNotices, areSaid := painter.DrawnNotices(item.state, drawing); areSaid {
 			notices = append(notices, itemNotices...)
 		}
@@ -237,6 +240,7 @@ type App struct {
 	speedDial            speedDial
 	draftStash           *stash.Store
 	display              displayState
+	views                painter.Views
 	runMode              runMode
 	commands             slash.Registry
 	completer            *trigger.Completer
@@ -444,6 +448,11 @@ func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit
 }
 
 func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
+	if isViewKey(keypress) {
+		self.cycleView()
+		return true
+	}
+
 	if self.discardPastedKey(inputLine, keypress) {
 		return true
 	}
@@ -1135,7 +1144,8 @@ func (self *App) takeBackModeChange(index int, flag string) {
 }
 
 func (self *App) refreshPendingMessages() {
-	if len(self.pendingNotices.items) == 0 {
+	messages := self.pendingNotices.drawnNotices(self.noticeDrawing(), self.views.Shows)
+	if len(messages) == 0 && (len(self.pendingNotices.items) == 0 || self.views.IsRestricted()) {
 		handle := self.pendingNotices.block
 		self.pendingNotices.renderer = nil
 		self.pendingNotices.block = nil
@@ -1146,7 +1156,6 @@ func (self *App) refreshPendingMessages() {
 		return
 	}
 
-	messages := self.pendingNotices.drawnNotices(self.noticeDrawing())
 	if self.pendingNotices.renderer == nil {
 		self.pendingNotices.renderer = painter.NewPendingMessages(
 			messages,
@@ -1220,6 +1229,19 @@ func (self *App) dropPendingInput() {
 
 func (self *App) recordModeEvent(event agent.Event) {
 	self.storeEvent(event)
+}
+
+func isViewKey(keypress key.Key) bool {
+	return keypress.Code == key.Rune && keypress.Value == ',' && keypress.Mod == key.Ctrl
+}
+
+func (self *App) cycleView() {
+	self.views.Cycle()
+	self.redraw()
+}
+
+func (self *App) isViewCycled() bool {
+	return !self.views.IsDefault()
 }
 
 func isRedrawKey(keypress key.Key) bool {
@@ -1506,6 +1528,7 @@ func (self *App) getBarSources() bar.Sources {
 		GetTaskState:       self.getTaskState,
 		GetSubagents:       self.getSubagents,
 		GetStashCount:      self.stashCount,
+		IsViewCycled:       self.isViewCycled,
 	}
 }
 
@@ -1899,6 +1922,9 @@ func (self *App) reloadConfig(watchFailure error) bool {
 		if isThemeChanged {
 			style.ApplyTheme(result.LiveConfig.Theme)
 			self.display.theme = result.LiveConfig.Theme
+		}
+		isViewChanged := self.views.Replace(result.LiveConfig.Views)
+		if isThemeChanged || isViewChanged {
 			defer self.redraw()
 		}
 		self.nudge = result.LiveConfig.Nudge
@@ -2241,6 +2267,7 @@ func (self *App) newPainter(isRunning bool) *painter.Picasso {
 	picasso.SuggestForkingWith(self.display.modelName)
 	picasso.PriceCacheRebuildsAt(self.display.tariff)
 	picasso.ReadTogglesFrom(self.experimental)
+	picasso.ShowViewsFrom(&self.views)
 	return picasso
 }
 
@@ -2263,33 +2290,37 @@ func (self *App) replay() {
 	self.replayHistory(len(self.recordedEvents))
 }
 
-func (self *App) replayHistory(count int) {
-	link.Remembering(func() { self.drawHistory(count) })
+func (self *App) replayHistory(count int) *painter.Picasso {
+	var historyPainter *painter.Picasso
+	link.Remembering(func() { historyPainter = self.drawHistory(count) })
+	return historyPainter
 }
 
-func (self *App) drawHistory(count int) {
+func (self *App) drawHistory(count int) *painter.Picasso {
+	var picasso *painter.Picasso
 	self.screen.Sync(func() {
 		if self.introductions != nil {
 			self.introductions.Forget()
 		}
-		painter := self.newPainter(self.currentTurn.Running())
+		picasso = self.newPainter(self.currentTurn.Running())
 
 		for _, event := range self.recordedEvents[:count] {
-			painter.DrawEvent(event)
+			picasso.DrawEvent(event)
 		}
 
 		if self.currentTurn.Running() {
 			if self.currentTurn.painter == nil {
-				self.currentTurn.painter = painter
+				self.currentTurn.painter = picasso
 			}
 			return
 		}
 
-		painter.Close(dynamic.Cancelled)
+		picasso.Close(dynamic.Cancelled)
 
 		self.screen.End()
 		self.refreshPendingMessages()
 	})
+	return picasso
 }
 
 func (self *App) redraw() {
@@ -2309,9 +2340,9 @@ func (self *App) redrawWith(livePainter *painter.Picasso, history int) {
 	self.screen.Sync(func() {
 		self.pendingNotices.renderer = nil
 		self.pendingNotices.block = nil
-		self.replayFromTop(history)
+		historyPainter := self.replayFromTop(history)
 		if livePainter != nil {
-			livePainter.Redraw(self.recordedEvents[history:])
+			livePainter.Redraw(historyPainter.LastDrawnKind(), self.recordedEvents[history:])
 		}
 		if self.inputLine != nil {
 			self.show(self.inputLine)
@@ -2319,9 +2350,9 @@ func (self *App) redrawWith(livePainter *painter.Picasso, history int) {
 	})
 }
 
-func (self *App) replayFromTop(history int) {
+func (self *App) replayFromTop(history int) *painter.Picasso {
 	self.screen.Reset()
-	self.replayHistory(history)
+	return self.replayHistory(history)
 }
 
 func (self *App) startTurn() {

@@ -13,6 +13,9 @@
           │ General                                                                      │
           │   ^/ or ^?           Toggle this reference                                   │
           │   ^L                 Repaint the conversation                                │
+          │   ^,                 Cycle the view                                          │
+          │   ^O                 Toggle the subagents dialog                             │
+          │   ^T                 Toggle the tasks dialog                                 │
           │   ^D                 Quit when idle with an empty draft                      │
           │   Alt+Enter          Draft: Send now, stopping any running turn              │
           │   Enter              Draft: Send when idle, queue during a turn              │
@@ -36,6 +39,15 @@
           │                      Snippet: Expand it at the end of the draft              │
           │                      Empty Draft: Cycle speed dial                           │
           │   Up, Down           Dialog or Question: Scroll by line                      │
+          │                      List: Choose an item                                    │
+          │   Right or Enter     List: Read the chosen item                              │
+          │   Left or Esc        Pane: Return to the list                                │
+          │                                                                              │
+          │ Tasks                                                                        │
+          │   s                  Stop the chosen task                                    │
+          │   r                  Restart the chosen task                                 │
+          │   d                  Stop and remove the chosen task                         │
+          │   p                  Remove every finished task                              │
           │                                                                              │
           │ Editing                                                                      │
           │   ^R                 Search input history; repeat for the previous match     │
@@ -82,18 +94,6 @@
           │                                                                              │
           │                                                                              │
           │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
           ╰──────────────────────────────────────────────────────────────────────────────╯
 === approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -102,8 +102,11 @@ Continue?
 [Yes]  │ General                                             █│
 ───────│   ^/ or ^?           Toggle this reference          █│───────
        │   ^L                 Repaint the conversation       █│
-       │   ^D                 Quit when idle with an empty   █│
-       │                      draft                          █│
+       │   ^,                 Cycle the view                 █│
+       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^D                 Quit when idle with an empty   ░│
+       │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
        │                      running turn                   ░│
        │   Enter              Draft: Send when idle, queue   ░│
@@ -114,9 +117,6 @@ Continue?
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
        │                      message                        ░│
-       │                      No Queue: Undo the last turn   ░│
-       │                      if it used no tools            ░│
-       │   ^C                 Cancel a pending undo          ░│
        ╰──────────────────────────────────────────────────────╯
 === external editor / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -125,8 +125,11 @@ Continue?
        │ General                                             █│
        │   ^/ or ^?           Toggle this reference          █│
        │   ^L                 Repaint the conversation       █│
-       │   ^D                 Quit when idle with an empty   █│
-       │                      draft                          █│
+       │   ^,                 Cycle the view                 █│
+       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^D                 Quit when idle with an empty   ░│
+       │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
        │                      running turn                   ░│
        │   Enter              Draft: Send when idle, queue   ░│
@@ -137,9 +140,6 @@ Continue?
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
        │                      message                        ░│
-       │                      No Queue: Undo the last turn   ░│
-       │                      if it used no tools            ░│
-       │   ^C                 Cancel a pending undo          ░│
        ╰──────────────────────────────────────────────────────╯
 === gated approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -148,8 +148,11 @@ Fetch this page?
 ❯ https│ General                                             █│
        │   ^/ or ^?           Toggle this reference          █│
 [Deny] │   ^L                 Repaint the conversation       █│
-───────│   ^D                 Quit when idle with an empty   █│───────
-       │                      draft                          █│
+───────│   ^,                 Cycle the view                 █│───────
+       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^D                 Quit when idle with an empty   ░│
+       │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
        │                      running turn                   ░│
        │   Enter              Draft: Send when idle, queue   ░│
@@ -160,9 +163,6 @@ Fetch this page?
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
        │                      message                        ░│
-       │                      No Queue: Undo the last turn   ░│
-       │                      if it used no tools            ░│
-       │   ^C                 Cancel a pending undo          ░│
        ╰──────────────────────────────────────────────────────╯
 === history search / 70 columns ===
 ── reverse-i-search:  ────────────────────────────────────────────────
@@ -171,8 +171,11 @@ Fetch this page?
        │ General                                             █│
        │   ^/ or ^?           Toggle this reference          █│
        │   ^L                 Repaint the conversation       █│
-       │   ^D                 Quit when idle with an empty   █│
-       │                      draft                          █│
+       │   ^,                 Cycle the view                 █│
+       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^D                 Quit when idle with an empty   ░│
+       │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
        │                      running turn                   ░│
        │   Enter              Draft: Send when idle, queue   ░│
@@ -183,9 +186,6 @@ Fetch this page?
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
        │                      message                        ░│
-       │                      No Queue: Undo the last turn   ░│
-       │                      if it used no tools            ░│
-       │   ^C                 Cancel a pending undo          ░│
        ╰──────────────────────────────────────────────────────╯
 === mode prefix / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -194,8 +194,11 @@ Fetch this page?
        │ General                                             █│
        │   ^/ or ^?           Toggle this reference          █│
        │   ^L                 Repaint the conversation       █│
-       │   ^D                 Quit when idle with an empty   █│
-       │                      draft                          █│
+       │   ^,                 Cycle the view                 █│
+       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^D                 Quit when idle with an empty   ░│
+       │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
        │                      running turn                   ░│
        │   Enter              Draft: Send when idle, queue   ░│
@@ -206,9 +209,6 @@ Fetch this page?
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
        │                      message                        ░│
-       │                      No Queue: Undo the last turn   ░│
-       │                      if it used no tools            ░│
-       │   ^C                 Cancel a pending undo          ░│
        ╰──────────────────────────────────────────────────────╯
 === one step down / 38 columns ===
 ──────────────────────────────────────
@@ -218,11 +218,11 @@ Fetch this page?
    │   ^L                        ░│
    │     Repaint the             ░│
    │     conversation            ░│
-   │   ^D                        ░│
-   │     Quit when idle with an  ░│
-   │     empty draft             ░│
-   │   Alt+Enter                 ░│
-   │     Draft: Send now,        ░│
+   │   ^,                        ░│
+   │     Cycle the view          ░│
+   │   ^O                        ░│
+   │     Toggle the subagents    ░│
+   │     dialog                  ░│
    ╰──────────────────────────────╯
 === running turn / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -231,8 +231,11 @@ Fetch this page?
        │ General                                             █│
        │   ^/ or ^?           Toggle this reference          █│
        │   ^L                 Repaint the conversation       █│
-       │   ^D                 Quit when idle with an empty   █│
-       │                      draft                          █│
+       │   ^,                 Cycle the view                 █│
+       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^D                 Quit when idle with an empty   ░│
+       │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
        │                      running turn                   ░│
        │   Enter              Draft: Send when idle, queue   ░│
@@ -243,9 +246,6 @@ Fetch this page?
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
        │                      message                        ░│
-       │                      No Queue: Undo the last turn   ░│
-       │                      if it used no tools            ░│
-       │   ^C                 Cancel a pending undo          ░│
        ╰──────────────────────────────────────────────────────╯
 === scrolled to end / 38 columns ===
 ──────────────────────────────────────
@@ -270,8 +270,8 @@ Fetch this page?
    │   ^L                        ░│
    │     Repaint the             ░│
    │     conversation            ░│
-   │   ^D                        ░│
-   │     Quit when idle with an  ░│
-   │     empty draft             ░│
-   │   Alt+Enter                 ░│
+   │   ^,                        ░│
+   │     Cycle the view          ░│
+   │   ^O                        ░│
+   │     Toggle the subagents    ░│
    ╰──────────────────────────────╯

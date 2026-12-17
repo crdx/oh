@@ -1,0 +1,236 @@
+=== a compact turn made full again ===
+
+ run them
+
+
+$ sleep 60 1m
+$ sleep 61
+
+
+ 🐍 Subagent tame-adder has finished:
+
+    The parser is in parse.go.
+
+ ⚙️ Task build (bash) failed: exited 2
+
+    undefined: getWidth
+    exit status 1
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a compact turn takes a result and a report ===
+
+ run them
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a pending report made compact ===
+
+ count the TODOs
+
+
+tame-alpaca is counting them.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a pending report made full again ===
+
+ count the TODOs
+
+
+tame-alpaca is counting them.
+
+
+ ⏳ Subagent tame-alpaca has finished:
+
+    There are three TODOs.
+                                                                               double-enter to send
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a replayed conversation in full ===
+
+ split the review and read the readme yourself
+
+
+spawn 2 subagents on Claude Opus 5
+read README.md 1L
+The readme is short; the children are still working.
+subagent tame-alpaca 2L (Counting the TODOs in the code)
+
+The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
+
+
+ 🐍 Subagent tame-adder has finished:
+
+    The parser is in parse.go.
+
+
+tame-adder reported too: the parser is in parse.go.
+
+
+ start one more and drop shell
+
+
+spawn 1 subagent on Claude Opus 5
+
+It is watching the build.
+
+
+ 🤖 Bash is now refused.
+ 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+
+
+
+ carry on
+
+
+Carrying on without it.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a replayed conversation in full again ===
+
+ split the review and read the readme yourself
+
+
+spawn 2 subagents on Claude Opus 5
+read README.md 1L
+The readme is short; the children are still working.
+subagent tame-alpaca 2L (Counting the TODOs in the code)
+
+The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
+
+
+ 🐍 Subagent tame-adder has finished:
+
+    The parser is in parse.go.
+
+
+tame-adder reported too: the parser is in parse.go.
+
+
+ start one more and drop shell
+
+
+spawn 1 subagent on Claude Opus 5
+
+It is watching the build.
+
+
+ 🤖 Bash is now refused.
+ 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+
+
+
+ carry on
+
+
+Carrying on without it.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a replayed conversation made compact ===
+
+ split the review and read the readme yourself
+
+
+The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
+
+tame-adder reported too: the parser is in parse.go.
+
+
+ start one more and drop shell
+
+
+It is watching the build.
+
+
+ carry on
+
+
+Carrying on without it.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a replayed conversation made compact, showing calls without their thinking ===
+
+ split the review and read the readme yourself
+
+
+spawn 2 subagents on Claude Opus 5
+read README.md 1L
+subagent tame-alpaca 2L (Counting the TODOs in the code)
+
+The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
+
+
+ 🐍 Subagent tame-adder has finished:
+
+    The parser is in parse.go.
+
+
+tame-adder reported too: the parser is in parse.go.
+
+
+ start one more and drop shell
+
+
+spawn 1 subagent on Claude Opus 5
+
+It is watching the build.
+
+
+ 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+
+
+
+ carry on
+
+
+Carrying on without it.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a replayed conversation opening in its default view, which is compact ===
+
+ split the review and read the readme yourself
+
+
+The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
+
+tame-adder reported too: the parser is in parse.go.
+
+
+ start one more and drop shell
+
+
+It is watching the build.
+
+
+ carry on
+
+
+Carrying on without it.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a running call made compact ===
+
+ run them
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────

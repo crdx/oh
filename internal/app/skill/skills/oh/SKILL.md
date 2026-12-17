@@ -46,7 +46,8 @@ Where `~/.config/org.crdx/oh/` is a symlink into a dotfiles repository, edit the
 - `[subagent]` — `concurrency` caps how many run at once and reloads live while subagents are offered. The parent chooses a model and effort for each task from the automatic cheap and free model pool. Local sessions delegate only to Ollama models, and remote sessions only to remote models. A follow-up stays on the model its subagent started on
 - `[provider.ollama]` — `host` for a local or LAN endpoint
 - `[snippet]` — `//name` expansions, inline or `{ file = "path/name.md" }`, whose frontmatter fills any `description` or `arguments` the entry leaves out; `{{ .Arg }}` takes the rest of the line, and a field of any other name, as `{{ .Question }}`, takes it too while naming it `<question>` in completion and help rather than `<args>`; `{{ .Args }}` is the same text split into words
-- `[ui]` — `streaming`, `grouping`, `reasoning`, `currency`, `[ui.theme]`, `[ui.theme.<palette>]`
+- `[ui]` — `streaming`, `grouping`, `reasoning`, `currency`, `[[ui.view]]`, `[ui.theme]`, `[ui.theme.<palette>]`
+- `[[ui.view]]` adds views for ctrl+, to cycle through after the built-in `full`, which shows everything. Each has a `name`, a `show` list of any of `user`, `answer`, `reasoning`, `tool`, `task`, `subagent`, `command` (a `/!` result), `notice`, and `failure` (a failed, interrupted, or silent turn), and an optional `default = true` on at most one view, which oh then starts in instead of `full`. A view without `show` shows everything. oh ships one view, `compact` (`["user", "answer", "failure"]`), and writing any view replaces it. The startup banner always shows. A change to the shown view redraws it at once, and a reload that drops it returns to the default view
 - `[tool]` — custom tools, each `[tool.<name>]` naming a `command` to run. `[tool.lookup]` and `[tool.fetch]` `permission` and `[tool.bash]` `host_network` say what a granted capability buys: `ask` or `allow`, or `{ rule = "ask", timeout = "2m" }` to change how long its question waits
 - `[grants]`, `[skill]` — paths each workspace then overrides
 - `[bar.top]`, `[bar.bottom]` — status bar segments, each naming a `segment` and its options
@@ -274,6 +275,7 @@ The right side is drawn whole, and the left and centre are then fitted into what
 | `subscription-usage` | a gauge per subscription window, with its freshness and any limit              | `rate`, default `5m`                          |
 | `turn-count`         | `#n`, and nothing before the first turn                                        | none                                          |
 | `turn-timer`         | minutes waited then minutes worked, the running one of the two lit             | none                                          |
+| `view`               | `💬` while a view other than the default is shown                              | none                                          |
 | `workspace-dir`      | the workspace directory, linked to it                                          | `type`: `base`, `short`, or `full`            |
 
 A `rate` or a duration takes Go's form, as `125ms`, `10s`, or `5m`. A segment refusing an option says which position it sits in and what the option wanted instead, and startup stops there.
@@ -613,4 +615,4 @@ A scene shows oh at its best, so its terminal answers as kitty does, and oh draw
 
 Without `[[usage]]`, the bar's usage segment reads "usage n/a", since the simulator has no subscription to report.
 
-The named keys are `<enter>`, `<alt+enter>`, `<tab>`, `<shift+tab>`, `<escape>`, `<backspace>`, `<delete>`, `<ctrl+delete>`, the arrows, `<ctrl+left>`, `<ctrl+right>`, `<home>`, `<end>`, `<ctrl+.>`, `<ctrl+shift+s>`, and `<ctrl+>` with any letter.
+The named keys are `<enter>`, `<alt+enter>`, `<tab>`, `<shift+tab>`, `<escape>`, `<backspace>`, `<delete>`, `<ctrl+delete>`, the arrows, `<ctrl+left>`, `<ctrl+right>`, `<home>`, `<end>`, `<ctrl+.>`, `<ctrl+,>`, `<ctrl+shift+s>`, and `<ctrl+>` with any letter.

@@ -18,6 +18,10 @@ streaming = "line"
 grouping = ["notice", "panel", "reasoning tool", "answer"]
 reasoning = "plain"
 
+[[ui.view]]
+name = "compact"
+show = ["user", "answer", "failure"]
+
 [ui.theme]
 appearance = "auto"
 
@@ -226,6 +230,7 @@ left = [
     { segment = "git-status" },
     { segment = "git-branch" },
     { segment = "stash-count" },
+    { segment = "view" },
 ]
 center = [
     { segment = "session-name", emoji = true },

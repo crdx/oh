@@ -2,6 +2,7 @@
 
 ## [Next]
 
+- Cycle through full and compact views with ctrl+,
 - Toggle subagents dialog with ctrl+o, and tasks dialog with ctrl+t
 - Show large outputs in live scrollable modal dialogs
 - Show the full system prompt in the ctx command
