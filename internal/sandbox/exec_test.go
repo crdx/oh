@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -141,7 +142,7 @@ func TestACommandStoppedByItsTimeoutSaysSo(t *testing.T) {
 
 	result, err := stoppedResult(ctx, Policy{Timeout: time.Minute + 2*time.Second}, Result{Output: "partial"}, time.Now())
 
-	if err == nil || !strings.Contains(err.Error(), "reached its 1m 2s time limit") {
+	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf(reachedTimeLimit, "1m 2s")) {
 		t.Errorf("got %v, want a complaint about the timeout", err)
 	}
 	if result.Output != "partial" {
@@ -173,7 +174,7 @@ func TestACommandStoppedByItsCallerDoesNotBlameTheTimeout(t *testing.T) {
 
 	_, err := stoppedResult(ctx, Policy{Timeout: time.Hour}, Result{}, time.Now())
 
-	if err == nil || !strings.HasPrefix(err.Error(), "The command stopped. It ran for ") {
+	if err == nil || !strings.HasPrefix(err.Error(), commandStopped+". "+fmt.Sprintf(ranFor, "")) {
 		t.Errorf("got %v, want a plain stop", err)
 	}
 	if strings.Contains(err.Error(), "because") {
@@ -187,7 +188,7 @@ func TestACommandStoppedForAReasonRepeatsIt(t *testing.T) {
 
 	result, err := stoppedResult(ctx, Policy{}, Result{Output: "partial"}, time.Now().Add(-12*time.Second))
 
-	want := "The command stopped because the user pressed escape. It ran for 12s"
+	want := commandStopped + " because the user pressed escape. " + fmt.Sprintf(ranFor, "12s")
 	if err == nil || err.Error() != want {
 		t.Errorf("got %v, want %q", err, want)
 	}
@@ -242,7 +243,7 @@ func TestAYoloCommandIsStoppedWhenItRunsOutOfTime(t *testing.T) {
 		"sleep 30",
 		Policy{Yolo: true, Env: []string{"PATH"}, Timeout: 100 * time.Millisecond},
 	)
-	if err == nil || !strings.Contains(err.Error(), "reached its 0.1s time limit") {
+	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf(reachedTimeLimit, "0.1s")) {
 		t.Fatalf("got %v and %v, want the command stopped at its deadline", result, err)
 	}
 }

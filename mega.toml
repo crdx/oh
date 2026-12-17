@@ -4,6 +4,7 @@ no-comments.exclude = [
     "internal/app/tr/tr.go",
     "internal/auth/tr.go",
     "internal/req/tr.go",
+    "internal/sandbox/tr.go",
     "internal/sse/tr.go",
     "pkg/agent/tr.go",
     "pkg/wire/anthropic/messages/tr.go",

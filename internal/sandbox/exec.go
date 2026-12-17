@@ -248,19 +248,17 @@ func validatePolicy(ctx context.Context, policy Policy) error {
 	return Supported(ctx)
 }
 
-const commandStopped = "The command stopped"
-
 func stoppedResult(ctx context.Context, policy Policy, result Result, startedAt time.Time) (Result, error) {
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		return result, &tool.ExplanationError{
 			Outcome: commandStopped,
-			Cause:   "it reached its " + util.CompactDuration(policy.Timeout) + " time limit",
+			Cause:   fmt.Sprintf(reachedTimeLimit, util.CompactDuration(policy.Timeout)),
 		}
 	}
 
 	return result, &tool.ExplanationError{
 		Outcome:  commandStopped,
 		Cause:    stop.Sentence(ctx),
-		Guidance: "It ran for " + util.CompactDuration(time.Since(startedAt).Round(100*time.Millisecond)),
+		Guidance: fmt.Sprintf(ranFor, util.CompactDuration(time.Since(startedAt).Round(100*time.Millisecond))),
 	}
 }
