@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"time"
 )
 
 type Endpoint struct {
@@ -181,6 +180,7 @@ func (self *Endpoint) answer(writer http.ResponseWriter, request *http.Request, 
 	}
 
 	stream := self.open(writer, turn)
+	stream.gone = request.Context().Done()
 
 	if !found {
 		dialect.Exhausted(stream, exhausted)
@@ -188,7 +188,9 @@ func (self *Endpoint) answer(writer http.ResponseWriter, request *http.Request, 
 		return
 	}
 
-	time.Sleep(self.scenario.delay(turn))
+	if !stream.wait(self.scenario.delay(turn)) {
+		return
+	}
 
 	dialect.Play(stream, self.scenario, turn)
 }

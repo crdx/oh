@@ -32,6 +32,7 @@ func Dialects() []Dialect {
 }
 
 type Stream struct {
+	gone   <-chan struct{}
 	send   func(string)
 	pace   time.Duration
 	nextID func(prefix string) string
@@ -47,8 +48,8 @@ func (self *Stream) Type(as func(string) string, text string) {
 			continue
 		}
 
-		if i > 0 {
-			time.Sleep(self.pace)
+		if i > 0 && !self.wait(self.pace) {
+			return
 		}
 
 		self.Send(as(word))
@@ -57,6 +58,20 @@ func (self *Stream) Type(as func(string) string, text string) {
 
 func (self *Stream) ID(prefix string) string {
 	return self.nextID(prefix)
+}
+
+func (self *Stream) wait(duration time.Duration) bool {
+	if duration <= 0 {
+		return true
+	}
+	timer := time.NewTimer(duration)
+	defer timer.Stop()
+	select {
+	case <-self.gone:
+		return false
+	case <-timer.C:
+		return true
+	}
 }
 
 func unansweredCall(input []Entry) string {
