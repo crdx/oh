@@ -2,37 +2,42 @@
 
 ## [Next]
 
-- Show formatted shell command line in task view dialog
-- Redraw the conversation when a reload changes how it draws
-- Show Mermaid fences as code instead of drawing diagrams
+### Interface
+
 - Hide reasoning in default view, and cycle through views with ctrl+,
-- Show each view's icon in the bar
 - Toggle subagents dialog with ctrl+o, and tasks dialog with ctrl+t
+- Replace the task and sub commands with the tasks and subs dialogs
 - Show large outputs in live scrollable modal dialogs
+- Redraw the conversation when a reload changes how it draws
+- Rewrite and simplify keyboard help dialog
+- Describe each target in the help dialog
+- Add activity spinner back to info dialog
+- Rename some theming config keys and split up the others
+- Fix status bar segment-shrinking logic at edges
+- Speed up the status bar in sessions with many tasks
+- Remove Mermaid renderer and fenced code blocks support
+
+### Commands and keys
+
 - Browse each context source and the full system prompt in the ctx dialog
-- Rename the system-prompt-file target to system-file
 - Add system-prompt to the list of targets
+- Rename the system-prompt-file target to system-file
 - Drop the "all" parameter to the grants and subs commands
+- Only allow snippets with print mode, and reuse it for non-terminals
+- Show descriptions beside command completions
 - Focus ESC and ^D on feedback dismissal and interruption
 - Focus ESC and ^C on interaction cancellation
-- Show descriptions beside command completions
-- Rewrite and simplify keyboard help dialog
-- Show exit codes beside failed tasks, and compress output
-- Sort finished tasks newest first
-- Add activity spinner back to info dialog
-- Describe each target in the help dialog
-- Fix status bar segment-shrinking logic at edges
+
+### Behaviour
+
 - Show all tasks in the tasks dialog, even if they never backgrounded
 - Allow new tasks to take forwarded ports from finished tasks
-- Rename some theming config keys and split up the others
-- Improve fork performance by only transferring running tasks
-- Speed up the status bar in sessions with many tasks
-- Make sure we count the passage of time during suspension
 - Refuse the rest of a batch's approvals once one goes unanswered
 - Only count down the approval timer while the machine is idle
+- Make sure we count the passage of time during suspension
+- Improve fork performance by only transferring running tasks
 - Speed up migrations if you have tons of archived sessions
 - Drop conflicting rules from the system prompt
-- Only allow snippets with print mode, and reuse it for non-terminals
 
 ## [0.40.2] — 2026-12-14
 
