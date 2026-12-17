@@ -15,8 +15,8 @@ import (
 	"crdx.org/duckopt/v2"
 	"crdx.org/oh/internal/app/scene"
 	"crdx.org/oh/internal/app/vt"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 )
 
 const Usage = `oh --ctl render — draw a journal, scene, or stream

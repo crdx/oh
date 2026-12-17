@@ -11,7 +11,7 @@ import (
 	"golang.org/x/sys/unix"
 
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 func TestIncrementalRendererMatchesMarkdownThatCanChangeEarlierBlocks(t *testing.T) {

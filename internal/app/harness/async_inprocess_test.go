@@ -21,14 +21,12 @@ import (
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/interaction"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/ptytest"
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/sandbox"
@@ -39,6 +37,8 @@ import (
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/toolbox/task"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 func taskFlowShellTool(t *testing.T, manager *tasks.Manager) tool.Tool {

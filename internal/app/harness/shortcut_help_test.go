@@ -11,13 +11,13 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/experimental"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func shortcutHelpKey() key.Key {
@@ -59,7 +59,7 @@ func TestShortcutHelpDoesNotOpenInsideAPaste(t *testing.T) {
 }
 
 func shortcutReference(self *App) string {
-	return style.Plain(modal.Content{Sections: self.keyboardShortcuts()}.PrintText())
+	return style.Plain(strings.Join(modal.Content{Body: modal.Sections(self.keyboardShortcuts()...)}.Rows(0), "\n"))
 }
 
 func shortcutActions(t *testing.T, self *App, keys string) []string {
@@ -91,7 +91,7 @@ func TestShortcutHelpGroupsSharedKeysInEveryContext(t *testing.T) {
 		"Esc or ^C":   4,
 		"Esc or ^D":   2,
 		"Tab":         3,
-		"Up, Down":    1,
+		"Up, Down":    2,
 	} {
 		if actions := shortcutActions(t, self, keys); len(actions) != count {
 			t.Errorf("expected %d actions for %q, got %q", count, keys, actions)

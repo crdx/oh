@@ -11,19 +11,19 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/cycle"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/activitySpinner"
 	"crdx.org/oh/internal/app/segment/approvals"
 	"crdx.org/oh/internal/app/segment/localTime"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type fixedSegment string
@@ -87,7 +87,7 @@ func TestInfoDrawsEveryAvailableNonemptySegmentAndSummarisesTheEmptyOnes(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := strutil.VisibleEscapes(modal.Content{Sections: []modal.Section{info}}.PrintText()) + "\n"
+	got := strutil.VisibleEscapes(strings.Join(modal.Content{Body: modal.Sections(info)}.Rows(0), "\n")) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "info.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -232,7 +232,7 @@ func TestInfoLeavesTheStylingOfEveryRealSegmentToTheSegment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := strutil.VisibleEscapes(modal.Content{Sections: []modal.Section{info}}.PrintText()) + "\n"
+	got := strutil.VisibleEscapes(strings.Join(modal.Content{Body: modal.Sections(info)}.Rows(0), "\n")) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "info-segments.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -365,7 +365,7 @@ func TestInfoReusesSegmentsOutsideTheBarAndRefreshesTheirValues(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := style.Plain(modal.Content{Sections: []modal.Section{fields}}.PrintText())
+		got := style.Plain(strings.Join(modal.Content{Body: modal.Sections(fields)}.Rows(0), "\n"))
 		if !strings.Contains(got, want) || instances != count {
 			t.Fatalf("got %q after %d creations, want %q after %d", got, instances, want, count)
 		}
@@ -396,7 +396,7 @@ func TestInfoFollowsTheSpinnerWithOrWithoutABarEntry(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := (modal.Content{Sections: []modal.Section{fields}}).PrintText(); got != style.Info(activitySpinnerSegment)+"  "+want {
+		if got := strings.Join((modal.Content{Body: modal.Sections(fields)}).Rows(0), "\n"); got != style.Info(activitySpinnerSegment)+"  "+want {
 			t.Fatalf("got %q, want the spinner with value %q", got, want)
 		}
 	}

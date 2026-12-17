@@ -32,11 +32,9 @@ import (
 	"crdx.org/oh/internal/app/input"
 	"crdx.org/oh/internal/app/interaction"
 	"crdx.org/oh/internal/app/interrupt"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/metrics"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/paste"
@@ -52,13 +50,11 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/stash"
 	"crdx.org/oh/internal/app/store"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/trigger"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/sandbox"
@@ -69,6 +65,10 @@ import (
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
 	"crdx.org/oh/pkg/toolbox/title"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 const (
@@ -218,7 +218,7 @@ type App struct {
 	settledCaps          caps.Set
 	pendingNotices       pendingNotices
 	feedback             feedback.State
-	dialog               *modal.Dialog
+	dialog               *dialog
 	terminal             terminal.Terminal
 	metrics              metrics.Tracker
 	toolOutputLimit      *truncate.Limit
@@ -440,8 +440,21 @@ func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit
 		return true
 	}
 
+	return inputLine.Dispatch(keypress, func() bool { return self.dispatchKeypress(inputLine, history, keypress) })
+}
+
+func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
+	if self.discardPastedKey(inputLine, keypress) {
+		return true
+	}
+
+	if self.handleDialogShortcut(inputLine, keypress) {
+		self.screen.Sync(func() { self.show(inputLine) })
+		return true
+	}
+
 	if self.dialog != nil {
-		if isRedrawKey(keypress) && !self.dialog.IsPasting() {
+		if isRedrawKey(keypress) {
 			self.redraw()
 			return true
 		}
@@ -452,10 +465,6 @@ func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit
 			}
 			self.show(inputLine)
 		})
-		return true
-	}
-
-	if self.discardPastedKey(inputLine, keypress) {
 		return true
 	}
 
@@ -475,11 +484,6 @@ func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit
 			})
 			self.show(inputLine)
 		}
-		return true
-	}
-
-	if self.handleShortcutHelp(inputLine, keypress) {
-		self.screen.Sync(func() { self.show(inputLine) })
 		return true
 	}
 
@@ -522,7 +526,7 @@ func (self *App) discardPastedKey(inputLine *edit.Input, keypress key.Key) bool 
 	case self.isDiscardingPaste:
 		self.isDiscardingPaste = keypress.Code != key.PasteEnd
 		return true
-	case keypress.Code == key.PasteStart && self.isAwaitingAnswer() && !inputLine.IsPasting():
+	case keypress.Code == key.PasteStart && (self.dialog != nil || self.isAwaitingAnswer()) && !inputLine.IsPasting():
 		self.isDiscardingPaste = true
 		return true
 	default:
@@ -577,7 +581,6 @@ func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress ke
 	}
 
 	if !inputLine.IsPasting() && keypress.IsStop() && self.feedback.Dismiss() {
-		inputLine.BreakKeySequence()
 		return true
 	}
 
@@ -793,10 +796,11 @@ func (self *App) requestTransition(transition cycle.Transition) error {
 
 func (self *App) handleCommand(message string) dispatch.Result {
 	self.feedback.Clear(feedback.Command)
+	command, _, _ := strings.Cut(strings.TrimSpace(message), " ")
 	result, failure := dispatch.Handle(self.commands, dispatch.Actions{
 		EmitEvent:  self.emitCommandEvent,
 		SendPrompt: self.sendCommandPrompt,
-		ShowDialog: self.showDialog,
+		ShowDialog: func(content overlay.Content) { self.openDialog(content, command) },
 		ShowFeedback: func(text string, status agent.Status) {
 			self.showFeedback(feedback.Command, feedback.Message{Text: text, Status: status})
 		},
@@ -1446,12 +1450,8 @@ func (self *App) queue(columns int) painter.Queue {
 	)
 }
 
-func (self *App) showDialog(content modal.Content) {
-	if self.runMode.isPlain {
-		self.screen.Line(content.PrintText())
-		return
-	}
-	self.dialog = modal.New(content)
+func (self *App) openDialog(content overlay.Content, origin string) {
+	self.dialog = &dialog{Dialog: overlay.New(content), origin: origin}
 }
 
 func (self *App) showFeedback(source feedback.Source, message feedback.Message) {
@@ -1848,7 +1848,7 @@ func (self *App) nextRefresh(at time.Time) time.Time {
 	return schedule.Soonest(
 		self.nextBarRefresh(at),
 		self.feedback.NextRefresh(at),
-		self.dialog.NextRefresh(),
+		self.nextDialogRefresh(),
 		self.nextAnswerRefresh(at),
 		self.nextQuestionAnnouncement(),
 		self.nextHostCommandRefresh(at),

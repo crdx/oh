@@ -1,114 +1,108 @@
 package commands
 
 import (
-	"fmt"
 	"slices"
-	"strings"
 	"time"
 
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/util"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/explorer"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type Subagents struct {
-	List     func() []SubagentListing
-	Progress func() []SubagentProgress
-	Show     func(name string) error
+	Progress     func() []SubagentProgress
+	Conversation func(name string) (modal.Content, error)
 }
 
 type SubagentProgress struct {
-	Name       string
-	Alias      string
-	State      string
-	Failure    string
-	IsLive     bool
-	Model      string
-	IsTimed    bool
-	Duration   time.Duration
-	Intent     string
-	ToolCalls  int
-	LastIntent string
-}
-
-type SubagentListing struct {
 	Name      string
-	Intent    string
-	IsMissing bool
+	Alias     string
+	State     string
+	Failure   string
+	IsLive    bool
+	Model     string
+	IsTimed   bool
+	Duration  time.Duration
+	ToolCalls int
 }
 
 func (self Subagents) isConfigured() bool {
-	return self.List != nil && self.Progress != nil && self.Show != nil
+	return self.Progress != nil && self.Conversation != nil
 }
 
 func subagentCommands(subagents Subagents) []slash.Command {
-	return []slash.Command{
-		subagentsCommand(subagents),
-		subagentCommand(subagents),
-	}
+	return []slash.Command{subagentsCommand(subagents)}
 }
+
+const SubagentsCommandName = "subs"
 
 func subagentsCommand(subagents Subagents) slash.Command {
 	return slash.Command{
-		Name:        "subs",
+		Name:        SubagentsCommandName,
 		Description: tr.SubagentsDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 0 {
 				return slash.Usage()
 			}
-			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
-				var activities activityList
-				for _, child := range subagents.Progress() {
-					activities.add(child.IsLive, subagentrecord.Title(child.Name, child.Alias), child.Status(),
-						style.Dim(strutil.Flatten(child.Model)), subagentDetail(child),
-					)
-				}
-				return activities.dialog(tr.SubagentsDialogTitle, tr.NoSubagents), nil
-			})
+			context.Dialog(subagentsDialog(subagents))
+			return nil
 		},
 	}
 }
 
-const catSubagentAction = "cat"
-
-func subagentCommand(subagents Subagents) slash.Command {
-	return slash.Command{
-		Name:        "sub",
-		Description: tr.SubagentDescription,
-		Run: func(_ slash.Context, arguments slash.Arguments) error {
-			action, name, isNamed := strings.Cut(arguments.Text, " ")
-			name = strings.TrimSpace(name)
-			if action != catSubagentAction || !isNamed || name == "" || strings.ContainsAny(name, " \t") {
-				return slash.Usage()
-			}
-			if !slices.ContainsFunc(subagents.List(), func(child SubagentListing) bool { return child.Name == name }) {
-				return fmt.Errorf(tr.NoSubagentNamed, name)
-			}
-			return subagents.Show(name)
+func subagentsDialog(subagents Subagents) *explorer.View {
+	items := subagentItems(subagents)
+	initialItem := ""
+	if len(items) > 0 {
+		initialItem = items[len(items)-1].Key
+	}
+	for _, item := range items {
+		if item.Heading == tr.RunningHeading {
+			initialItem = item.Key
+		}
+	}
+	return explorer.New(explorer.Options{
+		Title:       tr.SubagentsDialogTitle,
+		Empty:       tr.NoSubagents,
+		InitialItem: initialItem,
+		Items:       func() []explorer.Item { return subagentItems(subagents) },
+		Open: func(name string) overlay.Content {
+			return modal.Live(func() (modal.Content, error) { return subagents.Conversation(name) })
 		},
-	}.
-		WithArgumentUsage(catSubagentAction + " <name>").
-		WithArgumentChoices(func(writtenArguments []string, partial string) []slash.ArgumentChoice {
-			switch {
-			case len(writtenArguments) == 0:
-				return slash.MatchingChoices(partial, []slash.ArgumentChoice{{Text: catSubagentAction, Detail: tr.SubagentCatAction, TakesValue: true}})
-			case len(writtenArguments) == 1 && writtenArguments[0] == catSubagentAction:
-				var choices []slash.ArgumentChoice
-				for _, child := range subagents.List() {
-					if !child.IsMissing {
-						choices = append(choices, slash.ArgumentChoice{Text: child.Name, Detail: strutil.Flatten(child.Intent)})
-					}
-				}
-				return slash.MatchingChoices(partial, choices)
-			default:
-				return nil
-			}
-		}).
-		WithCompletionUsage("<action>")
+	})
+}
+
+func subagentItems(subagents Subagents) []explorer.Item {
+	var runningItems, finishedItems []explorer.Item
+	for _, child := range subagents.Progress() {
+		item := explorer.Item{
+			Key:     child.Name,
+			Heading: tr.FinishedHeading,
+			Label:   SubagentLabel(child.Name, child.Alias),
+			Status:  child.Status(),
+		}
+		if child.IsLive {
+			item.Heading = tr.RunningHeading
+			runningItems = append(runningItems, item)
+		} else {
+			finishedItems = append(finishedItems, item)
+		}
+	}
+	return slices.Concat(runningItems, finishedItems)
+}
+
+func SubagentLabel(name string, alias string) string {
+	title := strutil.Flatten(subagentrecord.Title(name, alias))
+	if emoji := session.Emoji(name); emoji != "" {
+		return emoji + " " + title
+	}
+	return title
 }
 
 func (self SubagentProgress) Status() string {
@@ -123,26 +117,4 @@ func (self SubagentProgress) Status() string {
 		return style.Normal(duration)
 	}
 	return style.Dim(duration)
-}
-
-func subagentDetail(child SubagentProgress) string {
-	var parts []string
-	if child.Intent != "" {
-		parts = append(parts, style.Reasoning(strutil.Flatten(child.Intent)))
-	}
-	if activity := subagentActivity(child); activity != "" {
-		parts = append(parts, style.Dim(activity))
-	}
-	return strings.Join(parts, "  ")
-}
-
-func subagentActivity(child SubagentProgress) string {
-	if !child.IsTimed {
-		return ""
-	}
-	activity := util.Plural(child.ToolCalls, tr.ToolCallNoun)
-	if child.IsLive && child.LastIntent != "" {
-		activity = fmt.Sprintf(tr.LastIntent, activity, strutil.Flatten(child.LastIntent))
-	}
-	return activity
 }

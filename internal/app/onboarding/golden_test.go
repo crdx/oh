@@ -12,8 +12,8 @@ import (
 
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/model"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/oauth"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const authorisationURL = "https://example.test/authorise"

@@ -19,13 +19,13 @@ import (
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/ptytest"
 	"crdx.org/oh/internal/app/shell"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/command"
 	"crdx.org/oh/pkg/toolbox/task"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 func TestInProcessBackgroundCustomToolCompletionWakesTheModel(t *testing.T) {

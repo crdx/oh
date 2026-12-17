@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/ansi"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type sealedState struct {

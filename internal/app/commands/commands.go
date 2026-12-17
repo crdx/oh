@@ -15,19 +15,19 @@ import (
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/prompt"
 	"crdx.org/oh/internal/app/revocation"
 	"crdx.org/oh/internal/app/skill"
 	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/table"
 	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/table"
 )
 
 const (
@@ -399,7 +399,7 @@ func helpCommand(getHelp func() modal.Content) slash.Command {
 				return slash.Usage()
 			}
 
-			context.Dialog(getHelp())
+			context.Dialog(modal.New(getHelp()))
 			return nil
 		},
 	}
@@ -456,7 +456,7 @@ func infoCommand(getInfo func() (modal.Section, error)) slash.Command {
 
 			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
 				info, err := getInfo()
-				return modal.Content{Title: tr.InfoDialogTitle, Sections: []modal.Section{info}}, err
+				return modal.Content{Title: tr.InfoDialogTitle, Body: modal.Sections(info)}, err
 			})
 		},
 	}
@@ -513,15 +513,15 @@ func helpDialog(commandUsages []string, hiddenCommandUsage string, targetNames [
 		commands.AddLabelledRow(name, arguments)
 		usesTargets = usesTargets || strings.Contains(usage, targetPlaceholder)
 	}
-	content := modal.Content{Title: tr.HelpDialogTitle, Sections: []modal.Section{commands}}
+	sections := []modal.Section{commands}
 	if usesTargets {
 		targets := modal.Section{Heading: tr.TargetsHeading}
 		for _, name := range targetNames {
 			targets.AddLabelledRow(name, tr.TargetDescriptions[name])
 		}
-		content.Sections = append(content.Sections, targets)
+		sections = append(sections, targets)
 	}
-	return content
+	return modal.Content{Title: tr.HelpDialogTitle, Body: modal.Sections(sections...)}
 }
 
 func staticTarget(values ...string) commandTarget {

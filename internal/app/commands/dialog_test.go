@@ -9,17 +9,32 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/contextsource"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/overlay"
 )
 
-func dialogForCommand(t *testing.T, registry slash.Registry, command string) modal.Content {
+const taskOutputLabel = "task output "
+
+func taskOutputContent(t *testing.T, managedTasks Tasks, name string) overlay.Content {
+	t.Helper()
+	return modal.Live(func() (modal.Content, error) { return managedTasks.outputDialog(name) })
+}
+
+func openDialog(t *testing.T, environment commandEnvironment, registry slash.Registry, command string) overlay.Content {
+	t.Helper()
+	if name, isTaskOutput := strings.CutPrefix(command, taskOutputLabel); isTaskOutput {
+		return taskOutputContent(t, environment.tasks, name)
+	}
+	return dialogForCommand(t, registry, command)
+}
+
+func dialogForCommand(t *testing.T, registry slash.Registry, command string) overlay.Content {
 	t.Helper()
 	invocation, found := registry.Find(command)
 	if !found {
@@ -29,13 +44,13 @@ func dialogForCommand(t *testing.T, registry slash.Registry, command string) mod
 	if err := invocation.Command.Run(context, invocation.Arguments); err != nil {
 		t.Fatal(err)
 	}
-	if context.dialog == nil {
+	if context.view == nil {
 		t.Fatalf("%s did not open a dialog", command)
 	}
 	if len(context.events) != 0 || context.success != "" {
 		t.Fatalf("%s emitted a conversation event or a confirmation", command)
 	}
-	return *context.dialog
+	return context.view
 }
 
 func TestGoldenDialogPages(t *testing.T) {
@@ -45,7 +60,7 @@ func TestGoldenDialogPages(t *testing.T) {
 	record := func(command string) {
 		t.Helper()
 		registry := newCommandRegistryWithSnippets(t, environment, definitions)
-		content := dialogForCommand(t, registry, command)
+		content := openDialog(t, environment, registry, command)
 		fmt.Fprintf(&output, "=== %s ===\n", command)
 		recordDialogPages(t, &output, content)
 	}
@@ -99,7 +114,7 @@ func TestGoldenDialogPages(t *testing.T) {
 	}
 	record("/info")
 
-	environment.tasks.List = func() []tasks.Snapshot {
+	environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot {
 		var listing []tasks.Snapshot
 		for i := range 12 {
 			listing = append(listing, tasks.Snapshot{
@@ -108,14 +123,14 @@ func TestGoldenDialogPages(t *testing.T) {
 			})
 		}
 		return listing
-	}
+	})
 	record("/tasks")
 
 	environment.subagents.Progress = func() []SubagentProgress {
-		children := []SubagentProgress{{Name: "calm-wren", State: "running", IsLive: true, Intent: "Reading the docs"}}
+		children := []SubagentProgress{{Name: "calm-wren", State: "running", IsLive: true}}
 		for i := range 12 {
 			children = append(children, SubagentProgress{
-				Name: fmt.Sprintf("swift-%02d", i+1), State: "done", Intent: "Checking a package", ToolCalls: i + 1,
+				Name: fmt.Sprintf("swift-%02d", i+1), State: "done", ToolCalls: i + 1,
 			})
 		}
 		return children
@@ -137,16 +152,16 @@ func TestGoldenDialogPages(t *testing.T) {
 			Output: "\x1b[2JReading files\n\tfirst\n\tsecond\n\nA longer line of output that wraps across the narrow window.\nStill watching.\n",
 		}, nil
 	}
-	synctest.Test(t, func(*testing.T) { record("/task cat watch") })
+	synctest.Test(t, func(*testing.T) { record(taskOutputLabel + "watch") })
 
 	assertGolden(t, "dialog-pages.txt", output.String())
 }
 
-func recordDialogPages(t *testing.T, output *strings.Builder, content modal.Content) {
+func recordDialogPages(t *testing.T, output *strings.Builder, content overlay.Content) {
 	t.Helper()
 
 	const columns, lines, narrow = 96, 8, 52
-	dialog := modal.New(content)
+	dialog := overlay.New(content)
 	capture := func(label string, room int) {
 		t.Helper()
 		screen := vt.New(room, lines)
@@ -156,7 +171,7 @@ func recordDialogPages(t *testing.T, output *strings.Builder, content modal.Cont
 		fmt.Fprintf(output, "--- %s / %d columns ---\n%s\n", label, room, strings.Join(screen.OnScreen(), "\n"))
 	}
 	capture("open", columns)
-	if content.StartAtBottom {
+	if page, isModal := content.(*modal.Dialog); isModal && page.Content().StartAtBottom {
 		dialog.Apply(key.Key{Code: key.Home})
 		capture("home before paging", columns)
 	}
@@ -181,15 +196,15 @@ func TestGoldenEmptyAndPrintedDialogs(t *testing.T) {
 	}
 	record := func(registry slash.Registry, command string) {
 		t.Helper()
-		content := dialogForCommand(t, registry, command)
+		content := openDialog(t, environment, registry, command)
 		screen := vt.New(columns, lines)
-		if err := screen.Play(modal.New(content).Frame(columns, lines)); err != nil {
+		if err := screen.Play(overlay.New(content).Frame(columns, lines)); err != nil {
 			t.Fatal(err)
 		}
-		fmt.Fprintf(&output, "=== %s ===\n%s\n--- print ---\n%s\n", command, strings.Join(screen.OnScreen(), "\n"), style.Plain(content.PrintText()))
+		fmt.Fprintf(&output, "=== %s ===\n%s\n", command, strings.Join(screen.OnScreen(), "\n"))
 	}
 	empty := newCommandRegistryWithSnippets(t, environment, nil)
-	for _, command := range []string{"/ctx", "/grants", "/tasks", "/task cat silent", "/subs", "//help"} {
+	for _, command := range []string{"/ctx", "/grants", "/tasks", taskOutputLabel + "silent", "/subs", "//help"} {
 		record(empty, command)
 	}
 	environment.getContextSources = func() ContextSources {
@@ -198,9 +213,9 @@ func TestGoldenEmptyAndPrintedDialogs(t *testing.T) {
 			SystemPrompt:   "First line.\nLast line.",
 		}
 	}
-	environment.tasks.List = func() []tasks.Snapshot {
+	environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot {
 		return []tasks.Snapshot{{ID: "docs", ToolName: "bash", State: tasks.Queued, Invocation: bashInvocation("just docs")}}
-	}
+	})
 	populated := newCommandRegistryWithSnippets(t, environment, fixtureSnippets())
 	for _, command := range []string{"/ctx", "/tasks", "//help"} {
 		record(populated, command)
@@ -214,7 +229,7 @@ func TestDialogErrorsAndTaskStatusStayInline(t *testing.T) {
 	registry := newCommandRegistryWithSnippets(t, environment, fixtureSnippets())
 	for _, command := range []string{
 		"/ctx extra", "/help extra", "//help extra", "/info", "/grants other", "/tasks extra",
-		"/task cat ghost", "/subs all", "/subs other", "/sub cat missing", "/task status build",
+		"/subs all", "/subs other",
 	} {
 		invocation, found := registry.Find(command)
 		if !found {
@@ -225,11 +240,7 @@ func TestDialogErrorsAndTaskStatusStayInline(t *testing.T) {
 		if context.dialog != nil {
 			t.Errorf("%s opened a dialog", command)
 		}
-		if command == "/task status build" {
-			if err != nil || !strings.HasPrefix(context.notice, "build: failed") {
-				t.Errorf("status: %q, %v", context.notice, err)
-			}
-		} else if err == nil {
+		if err == nil {
 			t.Errorf("%s should report a failure", command)
 		}
 	}
@@ -245,7 +256,7 @@ func TestSubagentsIncludeEveryFinishedChildOnce(t *testing.T) {
 	registry := newCommandRegistry(t, environment)
 	listing := dialogForCommand(t, registry, "/subs")
 	for _, child := range children {
-		if strings.Count(listing.PrintText(), child.Name) != 1 {
+		if strings.Count(drawnListing(listing), child.Name) != 1 {
 			t.Errorf("expected one row for %s", child.Name)
 		}
 	}

@@ -4,7 +4,7 @@ import (
 	"slices"
 
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func HighlightURLs(command string) string {

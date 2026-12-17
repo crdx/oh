@@ -12,7 +12,6 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/contextsource"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/record"
@@ -23,6 +22,7 @@ import (
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestInProcessCommandsTypedIntoAnInteractiveSessionAreAnsweredInPlace(t *testing.T) {

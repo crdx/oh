@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
-	"crdx.org/oh/internal/app/ansi"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (

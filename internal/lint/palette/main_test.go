@@ -57,7 +57,7 @@ func TestAnalyse(t *testing.T) {
 			source: "package example\n\nvar heading = \"#heading #abc #c08050ff\"\n",
 		},
 		"the palette itself": {
-			filename: "internal/app/style/theme.go",
+			filename: "pkg/ui/style/theme.go",
 			source:   "package style\n\nvar paint = \"#c08050\"\n",
 		},
 		"a picture's identifier": {

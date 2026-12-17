@@ -11,7 +11,7 @@ import (
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/sessions"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 )
 
 const completeFlag = "--complete"

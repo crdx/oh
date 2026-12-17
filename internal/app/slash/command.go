@@ -8,9 +8,9 @@ import (
 	"strings"
 	"unicode"
 
-	"crdx.org/oh/internal/app/modal"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/overlay"
 )
 
 type usageError struct{}
@@ -39,7 +39,7 @@ func FormatError(invocation Invocation, err error) string {
 type Context interface {
 	Emit(event agent.Event)
 	Send(message string)
-	Dialog(content modal.Content)
+	Dialog(content overlay.Content)
 	Notice(message string)
 	NoticeIndented(message string, continuationIndent int)
 	NoticeListing(message string)

@@ -10,8 +10,8 @@ import (
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/internal/util"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/subagent"
 
@@ -31,14 +31,14 @@ import (
 	"crdx.org/oh/internal/app/pictures"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/startup"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/turn"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (

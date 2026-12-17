@@ -10,10 +10,10 @@ import (
 	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/editor"
 	"crdx.org/oh/internal/app/feedback"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 const (

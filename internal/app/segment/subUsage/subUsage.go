@@ -13,11 +13,11 @@ import (
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/fit"
 	"crdx.org/oh/internal/app/spinner"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/usage"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var _ segment.Refresher = &state{}

@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/file"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 )
 
 const fuzzedRangeMaximumBytes = 64 * 1024

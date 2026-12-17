@@ -8,10 +8,10 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func pastedKeys(text string) []key.Key {

@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/dropdown"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var (

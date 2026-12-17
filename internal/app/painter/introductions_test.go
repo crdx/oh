@@ -7,8 +7,8 @@ import (
 
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func drawnTaskCalls(t *testing.T, introductions *Introductions, events ...agent.Event) string {

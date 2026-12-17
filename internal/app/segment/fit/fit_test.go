@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func plainly(rungs []string) []string {

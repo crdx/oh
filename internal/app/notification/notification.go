@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const detailWidth = 80

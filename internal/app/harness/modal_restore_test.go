@@ -6,13 +6,14 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/graphics"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type overlayPair struct {
@@ -34,7 +35,7 @@ func (self *overlayPair) draw(draw func(*output.Screen)) {
 	}
 }
 
-func (self *overlayPair) check(t *testing.T, step string, dialog *modal.Dialog) {
+func (self *overlayPair) check(t *testing.T, step string, dialog *overlay.Dialog) {
 	t.Helper()
 	normal := self.normal.String()
 	covered := self.covered.String()
@@ -70,7 +71,7 @@ func TestModalSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
 					screen.Footer([]string{"draft"}, 0, 3)
 					screen.DrawArrivingReasoning([]string{"first"}, 0)
 				})
-				dialog := modal.New(modal.Content{Title: "View", Text: strings.Repeat("More\n", lines) + "Last"})
+				dialog := overlay.New(modal.New(modal.Content{Title: "View", Body: modal.Text(strings.Repeat("More\n", lines) + "Last")}))
 				pair.layered.ShowModal(dialog.Overlay(columns, lines))
 				pair.check(t, "open", dialog)
 				pair.draw(func(screen *output.Screen) {
@@ -121,7 +122,7 @@ func TestGoldenModalRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
 		screen.DrawLinkedAnswer(width.HardRows(append([]string{"here it is:"}, picture...)))
 		screen.Seal()
 	})
-	dialog := modal.New(modal.Content{Title: "Picture", Text: "Details"})
+	dialog := overlay.New(modal.New(modal.Content{Title: "Picture", Body: modal.Text("Details")}))
 	before := pair.covered.Len()
 	pair.layered.ShowModal(dialog.Overlay(columns, lines))
 	pair.check(t, "over picture", dialog)
@@ -142,9 +143,9 @@ func TestGoldenModalRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
 func TestGoldenModalRestoration(t *testing.T) {
 	const columns, lines = 42, 12
 	pair := newOverlayPair(columns, lines)
-	dialog := modal.New(modal.Content{Title: "Review", Text: "Reviewing a change\n\nKeep the current draft."})
+	dialog := overlay.New(modal.New(modal.Content{Title: "Review", Body: modal.Text("Reviewing a change\n\nKeep the current draft.")}))
 	passes := map[string]func() string{}
-	capture := func(name string, active *modal.Dialog) {
+	capture := func(name string, active *overlay.Dialog) {
 		t.Helper()
 		pair.check(t, name, active)
 		frame := playScreenOfSize(t, pair.covered.String(), columns, lines)
@@ -247,7 +248,7 @@ func TestGoldenModalPreservesTheShellAboveTheConversation(t *testing.T) {
 			row = initial.CursorRow() - initial.TopRow() + 1
 		}
 		pair.layered.ObserveCursorRow(row)
-		dialog := modal.New(modal.Content{Title: "View", Text: "first\nsecond\nthird\nfourth\nfifth\nlast"})
+		dialog := overlay.New(modal.New(modal.Content{Title: "View", Body: modal.Text("first\nsecond\nthird\nfourth\nfifth\nlast")}))
 		capture := func(stage string) {
 			t.Helper()
 			opened := playScreenOfSize(t, pair.covered.String(), columns, lines)
@@ -289,7 +290,7 @@ func TestChangingOnlyTheBottomBarDoesNotSendTheModalAgain(t *testing.T) {
 		screen.Line(strings.Repeat("earlier\n", lines))
 		screen.Footer([]string{"ruler", "draft", "tick one"}, 1, 3)
 	})
-	dialog := modal.New(modal.Content{Title: "Details", Text: "unchanged content"})
+	dialog := overlay.New(modal.New(modal.Content{Title: "Details", Body: modal.Text("unchanged content")}))
 	pair.layered.ShowModal(dialog.Overlay(columns, lines))
 	opened := pair.covered.Len()
 	pair.draw(func(screen *output.Screen) {

@@ -6,11 +6,11 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/markdown"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/toolresult"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var markupEscapes = map[string]byte{

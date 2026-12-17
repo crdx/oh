@@ -10,9 +10,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestABarWithNothingToSayIsNeverRedrawn(t *testing.T) {

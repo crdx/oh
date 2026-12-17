@@ -9,8 +9,8 @@ import (
 
 	"crdx.org/oh/internal/app/gitrepo"
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var _ segment.Refresher = &state{}

@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/graphics"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 func blockWithPicture(t *testing.T, picture Picture) *Block {

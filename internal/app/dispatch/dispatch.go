@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/overlay"
 )
 
 type Result int
@@ -28,7 +28,7 @@ const (
 type Actions struct {
 	EmitEvent                 func(agent.Event)
 	SendPrompt                func(string)
-	ShowDialog                func(modal.Content)
+	ShowDialog                func(overlay.Content)
 	ShowFeedback              func(string, agent.Status)
 	ShowIndentedFeedback      func(string, agent.Status, int)
 	ShowListingFeedback       func(string, agent.Status)
@@ -83,7 +83,7 @@ func (self Actions) Send(message string) {
 	self.SendPrompt(message)
 }
 
-func (self Actions) Dialog(content modal.Content) {
+func (self Actions) Dialog(content overlay.Content) {
 	self.ShowDialog(content)
 }
 

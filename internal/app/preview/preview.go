@@ -20,13 +20,12 @@ type Options struct {
 	Reasoning output.ReasoningRendering
 }
 
-func Read(directory string, name string, workspace *work.Space, currency money.Currency, room int) ([]string, error) {
-	storedSession, err := store.Read(directory, name)
-	if err != nil {
+func Read(directory string, name string, currency money.Currency, room int) ([]string, error) {
+	watch := Watch{Directory: directory, Name: name, Currency: currency}
+	if err := watch.Refresh(); err != nil {
 		return nil, err
 	}
-
-	return DrawSession(storedSession, workspace, currency, room, Options{}), nil
+	return DrawSession(watch.storedSession, watch.workspace, currency, room, Options{}), nil
 }
 
 func DrawSession(storedSession *store.Session, workspace *work.Space, currency money.Currency, room int, options Options) []string {

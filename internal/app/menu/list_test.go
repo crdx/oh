@@ -12,10 +12,10 @@ import (
 	"testing/synctest"
 	"time"
 
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/paste"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type fakeList struct {

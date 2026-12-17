@@ -11,9 +11,9 @@ import (
 
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/internal/util"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/internal/waiting"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
 )
 

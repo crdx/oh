@@ -6,10 +6,10 @@ import (
 
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagents"
 	"crdx.org/oh/internal/toolresult"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestFinishedChildrenNeitherRenderNorScheduleRefresh(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 	"github.com/alecthomas/chroma/v2/lexers"
 	"mvdan.cc/sh/v3/syntax"
 
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func HighlightText(text string, language string) string {

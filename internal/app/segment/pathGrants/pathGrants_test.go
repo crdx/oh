@@ -10,8 +10,8 @@ import (
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type testOptions struct {

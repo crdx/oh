@@ -5,22 +5,20 @@ queued
 1m (failed) [exited 1]
 1m (stopped)
 1m (timed out)
-Background tasks
-
 Running
-  task-1  1m (running)   $ just check
-  task-2  queued         $ just check
-  task-3  1m (stopping)  $ just check
+  task-1                   1m (running)
+  task-2                         queued
+› task-3                  1m (stopping)
 
 Finished
-  task-4  1m (done)       $ just check
-  task-5  1m (failed)     $ just check [exited 1]
-  task-6  1m (stopped)    $ just check
-  task-7  1m (timed out)  $ just check
+  task-4                      1m (done)
+  task-5                    1m (failed)
+  task-6                   1m (stopped)
+  task-7                 1m (timed out)
 Running
-  calm-owl  1m (running)  Nova  0 tool calls
+› 🦉 calm-owl              1m (running)
 
 Finished
-  calm-wren  done     Nova
-  calm-duck  failed   Nova
-  calm-hen   stopped  Nova
+  🐦 calm-wren                     done
+  🦆 calm-duck                   failed
+  calm-hen                      stopped

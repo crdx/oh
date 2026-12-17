@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/paste"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func opened(password string, location string) *key.ClipboardReport {

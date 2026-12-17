@@ -13,9 +13,7 @@
   /open <target> → /open …  (open a target with its default application)
   /reply → /reply  (reply inline to the last answer in the editor)
   /revoke <target>... → /revoke …  (revoke a listed target)
-  /sub <action> → /sub …  (read a subagent's conversation)
-  /subs → /subs  (list this session's subagents)
-  /task <action> → /task …  (manage background tasks)
+  /subs → /subs  (browse this session's subagents and their chats)
   /tasks → /tasks  (list this session's background tasks)
 "/c"
   /conf → /conf  (edit the config and global instructions)
@@ -35,30 +33,6 @@
   r → /grant r  (Read only)
   rw → /grant rw  (Read and write)
 "/grants "
-"/task "
-  cat → /task cat …  (Show the task output)
-  discard → /task discard …  (Stop and remove the task)
-  prune → /task prune  (Remove all finished tasks)
-  restart → /task restart …  (Run the task again)
-  status → /task status …  (Show the task status)
-  stop → /task stop …  (Stop the task)
-"/task st"
-  status → /task status …  (Show the task status)
-  stop → /task stop …  (Stop the task)
-"/task stop "
-  build → /task stop build  ($ just build)
-  docs → /task stop docs  ($ python3 -m http.server 8080)
-"/task cat d"
-  docs → /task cat docs  ($ python3 -m http.server 8080)
-"/task restart "
-  build → /task restart build  ($ just build)
-  docs → /task restart docs  ($ python3 -m http.server 8080)
-"/task prune "
-"/task stop docs "
-"/task discard "
-  build → /task discard build  ($ just build)
-  docs → /task discard docs  ($ python3 -m http.server 8080)
-"/task bogus "
 "/tasks "
 "/!"
 "/!ls"
@@ -274,17 +248,9 @@
   defaults-file → /open defaults-file  (Copy of the built-in defaults)
 "/open sn"
   snippets-dir → /open snippets-dir  (Global snippet files)
-"/sub"
-  /sub <action> → /sub …  (read a subagent's conversation)
-  /subs → /subs  (list this session's subagents)
+"/su"
+  /subs → /subs  (browse this session's subagents and their chats)
 "/subs "
-"/sub "
-  cat → /sub cat …  (Show the subagent conversation)
-"/sub cat "
-  frugal-heron → /sub cat frugal-heron  (Reviewing the changes)
-  frugal-otter → /sub cat frugal-otter  (Finding the parser)
-"/sub cat frugal-o"
-  frugal-otter → /sub cat frugal-otter  (Finding the parser)
 "//"
   //add <args> → //add …  (Add {{.Arg}})
   //ask <question> → //ask …  (Ask {{.Question}})

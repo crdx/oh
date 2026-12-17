@@ -9,7 +9,7 @@ import (
 	"github.com/yuin/goldmark/util"
 
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const reset = "\x1b[0m"

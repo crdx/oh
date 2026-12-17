@@ -6,8 +6,8 @@ import (
 	"sync"
 	"unicode"
 
-	"crdx.org/oh/internal/app/ansi"
-	"crdx.org/oh/internal/app/tty"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 const (

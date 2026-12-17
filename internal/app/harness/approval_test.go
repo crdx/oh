@@ -12,12 +12,10 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/experimental"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/permission"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/sim"
@@ -27,6 +25,8 @@ import (
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/task"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func allowApprovalOnce(chat *App) {

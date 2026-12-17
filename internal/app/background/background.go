@@ -11,8 +11,8 @@ import (
 
 	"golang.org/x/term"
 
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/tty"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 const (

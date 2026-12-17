@@ -8,7 +8,7 @@ import (
 
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/model"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestGoldenOnboardingEdgeCasesMatchTheGoldens(t *testing.T) {

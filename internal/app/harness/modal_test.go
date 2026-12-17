@@ -6,20 +6,21 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/ansi"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 func TestModalCapturesInputWhileTheConversationContinues(t *testing.T) {
 	rig := newEditingRig(t, nil, "held draft")
 	before := len(rig.app.recordedEvents)
-	rig.app.showDialog(modal.Content{Title: "Example", Text: "Only in the dialog"})
+	rig.app.openDialog(modal.New(modal.Content{Title: "Example", Body: modal.Text("Only in the dialog")}), "")
 	rig.app.show(rig.input)
 	rig.requireScreenContains("Only in the dialog")
 	rig.requireScreenContains("held draft")
@@ -35,7 +36,6 @@ func TestModalCapturesInputWhileTheConversationContinues(t *testing.T) {
 		{Code: key.Left},
 		undoKey('z'),
 		undoKey('x'),
-		shortcutHelpKey(),
 		{Code: key.Clipboard},
 		{Code: key.PasteStart},
 		controlL,
@@ -66,7 +66,7 @@ func TestModalCapturesInputWhileTheConversationContinues(t *testing.T) {
 
 func TestAnApprovalArrivingBehindAModalCannotBeAnsweredUntilItCloses(t *testing.T) {
 	rig := newEditingRig(t, nil, "")
-	rig.app.showDialog(modal.Content{Title: "Example", Text: "Read first"})
+	rig.app.openDialog(modal.New(modal.Content{Title: "Example", Body: modal.Text("Read first")}), "")
 	rig.app.show(rig.input)
 	broker := question.NewBroker()
 	closeBroker := broker.Open()
@@ -101,7 +101,7 @@ func TestGoldenModalFrameAndScrollbar(t *testing.T) {
 	rig.app.commands = fixtureCommandRegistry(t, slash.Command{
 		Name: "example",
 		Run: func(context slash.Context, _ slash.Arguments) error {
-			context.Dialog(modal.Content{Title: "Example", Text: strings.Join(body, "\n")})
+			context.Dialog(modal.New(modal.Content{Title: "Example", Body: modal.Text(strings.Join(body, "\n"))}))
 			return nil
 		},
 	})
@@ -156,7 +156,7 @@ func TestGoldenModalBordersAndLayout(t *testing.T) {
 		{"long word and indentation", 34, 8, "Code", "    012345678901234567890123456789\n\n    next"},
 	} {
 		name := fmt.Sprintf("%s / %dx%d", view.name, view.columns, view.lines)
-		dialog := modal.New(modal.Content{Title: view.title, Text: view.body})
+		dialog := overlay.New(modal.New(modal.Content{Title: view.title, Body: modal.Text(view.body)}))
 		frame := dialog.Frame(view.columns, view.lines)
 		screens[name] = func() string {
 			return strings.Join(playScreenOfSize(t, frame, view.columns, view.lines).onScreen(), "\n")
@@ -188,7 +188,7 @@ func TestGoldenModalOverConversation(t *testing.T) {
 		}
 	}
 	capture("1. conversation")
-	dialog := modal.New(modal.Content{Title: "Details", Text: strings.Repeat("A line of text\n", 15) + "End of document"})
+	dialog := overlay.New(modal.New(modal.Content{Title: "Details", Body: modal.Text(strings.Repeat("A line of text\n", 15) + "End of document")}))
 	layered.ShowModal(dialog.Overlay(columns, lines))
 	capture("2. over the conversation")
 	dialog.Apply(key.Key{Code: key.End})

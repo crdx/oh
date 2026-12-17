@@ -11,9 +11,9 @@ import (
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/model/picker"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 var ErrNotLoggedIn = errors.New(tr.NotLoggedInAnywhere)

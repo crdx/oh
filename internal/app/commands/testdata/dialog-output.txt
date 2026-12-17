@@ -6,8 +6,6 @@
      │                                              │
      │                                              │
      ╰──────────────────────────────────────────────╯
---- print ---
-No context sources.
 === /grants ===
      ╭── Grants ────────────────────────────────────╮
      │ No grants, forwarded ports or approvals.     │
@@ -16,8 +14,6 @@ No context sources.
      │                                              │
      │                                              │
      ╰──────────────────────────────────────────────╯
---- print ---
-No grants, forwarded ports or approvals.
 === /tasks ===
      ╭── Tasks ─────────────────────────────────────╮
      │ No background tasks.                         │
@@ -26,9 +22,7 @@ No grants, forwarded ports or approvals.
      │                                              │
      │                                              │
      ╰──────────────────────────────────────────────╯
---- print ---
-No background tasks.
-=== /task cat silent ===
+=== task output silent ===
      ╭── Task: silent ──────────────────────────────╮
      │                                              │
      │                                              │
@@ -36,10 +30,6 @@ No background tasks.
      │                                              │
      │                                              │
      ╰────────────────────────────── — [exited 1] ──╯
---- print ---
-Task: silent
-
-failed with no output, exit status 1
 === /subs ===
      ╭── Subagents ─────────────────────────────────╮
      │ No subagents.                                │
@@ -48,8 +38,6 @@ failed with no output, exit status 1
      │                                              │
      │                                              │
      ╰──────────────────────────────────────────────╯
---- print ---
-No subagents.
 === //help ===
      ╭── Snippets ──────────────────────────────────╮
      │ No snippets are configured.                  │
@@ -58,8 +46,6 @@ No subagents.
      │                                              │
      │                                              │
      ╰──────────────────────────────────────────────╯
---- print ---
-No snippets are configured.
 === /ctx ===
      ╭── Context ───────────────────────────────────╮
      │ Session                                     █│
@@ -68,27 +54,14 @@ No snippets are configured.
      │ Prompt                                      ░│
      │                                             ░│
      ╰──────────────────────────────────────────────╯
---- print ---
-Session
-  ~100t  /config/skills/notes/SKILL.md
-
-Prompt
-
-First line.
-Last line.
 === /tasks ===
-     ╭── Tasks ─────────────────────────────────────╮
+     ╭── Tasks › docs ──────────────────────────────╮
      │ Running                                      │
-     │   docs  —  $ just docs                       │
+     │ › docs                                     — │
      │                                              │
      │                                              │
      │                                              │
-     ╰──────────────────────────────────────────────╯
---- print ---
-Background tasks
-
-Running
-  docs  —  $ just docs
+     ╰───────────────────────────────────────── — ──╯
 === //help ===
      ╭── Snippets ──────────────────────────────────╮
      │ //add <args>      Add a task, then continue. │
@@ -97,9 +70,3 @@ Running
      │ //note                                       │
      │                                              │
      ╰──────────────────────────────────────────────╯
---- print ---
-Snippets
-
-//add <args>      Add a task, then continue.
-//ask <question>  Answer without making changes.
-//note

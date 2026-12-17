@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/markdown"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestCodeBlockKeepsIndentedColumnsAndAnEmbeddedFence(t *testing.T) {

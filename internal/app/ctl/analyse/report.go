@@ -7,11 +7,11 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/model"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/table"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/table"
 )
 
 func writeJSON(analysis Analysis, writer io.Writer) error {

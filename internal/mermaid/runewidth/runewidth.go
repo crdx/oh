@@ -1,6 +1,6 @@
 package runewidth
 
-import "crdx.org/oh/internal/app/width"
+import "crdx.org/oh/pkg/ui/width"
 
 func StringWidth(text string) int {
 	return width.Of(text)

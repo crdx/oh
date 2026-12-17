@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type Timing struct {

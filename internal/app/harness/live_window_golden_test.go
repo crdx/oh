@@ -10,9 +10,9 @@ import (
 
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/painter"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type childWindowCase struct {

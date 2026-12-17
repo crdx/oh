@@ -14,13 +14,13 @@ import (
 	"crdx.org/oh/internal/app/dropdown"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/feedback"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/pathref"
 	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var pathRefFixtureFiles = []string{

@@ -9,12 +9,12 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/store"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")

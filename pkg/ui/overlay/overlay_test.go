@@ -1,0 +1,125 @@
+package overlay
+
+import (
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"crdx.org/oh/internal/app/vt"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
+)
+
+type stubContent struct {
+	isLive    bool
+	refreshes []time.Time
+	title     string
+	status    string
+	lines     []string
+	claimed   []key.Code
+	drawn     [2]int
+}
+
+func (self *stubContent) Title() string  { return self.title }
+func (self *stubContent) Status() string { return self.status }
+
+func (self *stubContent) Draw(columns int, lines int) []string {
+	self.drawn = [2]int{columns, lines}
+	return self.lines
+}
+
+func (self *stubContent) Apply(keypress key.Key) bool {
+	return slices.Contains(self.claimed, keypress.Code)
+}
+
+func (self *stubContent) Refresh(now time.Time) { self.refreshes = append(self.refreshes, now) }
+func (self *stubContent) IsLive() bool          { return self.isLive }
+
+func screen(t *testing.T, dialog *Dialog, columns int, lines int) []string {
+	t.Helper()
+	terminal := vt.New(columns, lines)
+	if err := terminal.Play(dialog.Frame(columns, lines)); err != nil {
+		t.Fatal(err)
+	}
+	return terminal.OnScreen()
+}
+
+func TestTheHostClosesOnACloseKeyTheContentLeaves(t *testing.T) {
+	dialog := New(&stubContent{})
+	for _, press := range []key.Key{
+		{Code: key.Rune, Value: 'Q'},
+		{Code: key.Rune, Value: 'q', Mod: key.Alt},
+		{Code: key.Rune, Value: 'q', Mod: key.Ctrl},
+		{Code: key.Rune, Value: 'w'},
+		{Code: key.Enter},
+	} {
+		if dialog.Apply(press) {
+			t.Errorf("%+v closed the dialog", press)
+		}
+	}
+	for _, press := range []key.Key{{Code: key.Rune, Value: 'q'}, {Code: key.Escape}, {Code: key.Rune, Value: 'c', Mod: key.Ctrl}} {
+		if !dialog.Apply(press) {
+			t.Errorf("%+v left the dialog open", press)
+		}
+	}
+	if New(&stubContent{claimed: []key.Code{key.Escape}}).Apply(key.Key{Code: key.Escape}) {
+		t.Error("escape closed a dialog whose content used it")
+	}
+}
+
+func TestTheHostDrawsTheTitleAndStatusAroundTheContent(t *testing.T) {
+	content := &stubContent{title: "Title", status: "status", lines: []string{"first", "second"}}
+	rows := screen(t, New(content), 40, 10)
+	if content.drawn != [2]int{29, 6} {
+		t.Fatalf("the content was asked for %v", content.drawn)
+	}
+	if !strings.Contains(rows[1], "╭── Title ") || !strings.Contains(rows[8], " status ──╯") || !strings.Contains(rows[2], "│ first") {
+		t.Fatalf("got %q", rows)
+	}
+}
+
+func TestAStatusTooWideForTheBorderSitsBelowARule(t *testing.T) {
+	content := &stubContent{title: "Title", status: style.Failure(strings.Repeat("failure ", 8)), lines: []string{"first"}}
+	rows := screen(t, New(content), 40, 14)
+	if !strings.Contains(strings.Join(rows, "\n"), "├") || content.drawn[1] >= 10 {
+		t.Fatalf("the status did not take rows of its own: %q", rows)
+	}
+	for _, row := range rows {
+		if width.Of(row) > 40 {
+			t.Fatalf("row %q overflowed", row)
+		}
+	}
+}
+
+func TestTheHostFitsEverySize(t *testing.T) {
+	content := &stubContent{title: "A long title 🦥", status: "status 界", lines: []string{strings.Repeat("wide 界 ", 20)}}
+	for _, columns := range []int{1, 2, 4, 5, 8, 18, 48} {
+		for _, lines := range []int{1, 2, 3, 6, 20} {
+			for _, row := range screen(t, New(content), columns, lines) {
+				if width.Of(row) > columns {
+					t.Fatalf("row %q overflowed %dx%d", row, columns, lines)
+				}
+			}
+		}
+	}
+}
+
+func TestTheHostRefreshesLiveContentOncePerInterval(t *testing.T) {
+	content := &stubContent{isLive: true}
+	dialog := New(content)
+	start := time.Unix(100, 0)
+	for _, at := range []time.Duration{0, 500 * time.Millisecond, time.Second, 1500 * time.Millisecond, 2 * time.Second} {
+		dialog.Refresh(start.Add(at))
+	}
+	want := []time.Time{start.Add(time.Second), start.Add(2 * time.Second)}
+	if !slices.Equal(content.refreshes, want) || !dialog.NextRefresh().Equal(start.Add(3*time.Second)) {
+		t.Fatalf("refreshed at %v, next at %v", content.refreshes, dialog.NextRefresh())
+	}
+	still := &stubContent{}
+	New(still).Refresh(start)
+	if len(still.refreshes) != 0 || !New(still).NextRefresh().IsZero() {
+		t.Fatal("the host refreshed content that is not live")
+	}
+}

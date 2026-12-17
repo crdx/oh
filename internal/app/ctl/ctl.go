@@ -14,7 +14,7 @@ import (
 	"crdx.org/oh/internal/app/ctl/render"
 	"crdx.org/oh/internal/app/ctl/sessions"
 	"crdx.org/oh/internal/app/location"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const Flag = "--ctl"

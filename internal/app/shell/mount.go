@@ -13,10 +13,10 @@ import (
 	"sync"
 
 	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/util/pathutil"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type configuredMount struct {

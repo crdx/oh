@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (

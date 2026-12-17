@@ -10,7 +10,7 @@ import (
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 )
 
 const maximumFuzzedThoughtBytes = 1024

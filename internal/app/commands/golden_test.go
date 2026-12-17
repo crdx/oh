@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -14,18 +15,21 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/feedback"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/vt"
-	"crdx.org/oh/internal/app/width"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 func TestGoldenCompletionMatchesGolden(t *testing.T) {
@@ -42,15 +46,6 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 		"/g",
 		"/grant ",
 		"/grants ",
-		"/task ",
-		"/task st",
-		"/task stop ",
-		"/task cat d",
-		"/task restart ",
-		"/task prune ",
-		"/task stop docs ",
-		"/task discard ",
-		"/task bogus ",
 		"/tasks ",
 		"/!",
 		"/!ls",
@@ -106,11 +101,8 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 		"/open ",
 		"/open d",
 		"/open sn",
-		"/sub",
+		"/su",
 		"/subs ",
-		"/sub ",
-		"/sub cat ",
-		"/sub cat frugal-o",
 		"//",
 		"//a",
 		"//h",
@@ -131,45 +123,52 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 	assertGolden(t, "completion.txt", output.String())
 }
 
+func fixtureConversation(name string) (modal.Content, error) {
+	if name == "frugal-wren" {
+		return modal.Content{}, errors.New("that subagent's conversation is gone")
+	}
+	var text strings.Builder
+	fmt.Fprintf(&text, "Conversation of %s", name)
+	for line := range 24 {
+		fmt.Fprintf(&text, "\nline %d", line+1)
+	}
+	return modal.Content{Title: SubagentLabel(name, ""), Status: style.Dim("Claude Haiku@med"), Body: modal.Text(text.String()), StartAtBottom: true}, nil
+}
+
 func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
-	var shown []string
-	listing := []SubagentListing{{Name: "frugal-otter"}, {Name: "frugal-heron", IsMissing: true}}
+	const lines = 16
 	running := []SubagentProgress{
 		{
 			Name: "frugal-otter", Alias: "parser", State: "running", IsLive: true, IsTimed: true, Duration: 90 * time.Second, Model: "Claude Haiku@med",
-			Intent: "Finding where the parser lives", ToolCalls: 12, LastIntent: "Reading the parser",
+			ToolCalls: 12,
 		},
-		{Name: "frugal-lynx", State: "running", IsLive: true, IsTimed: true, Duration: 4 * time.Second, Model: "DeepSeek V4.1 Flash@max", Intent: "Checking the build"},
+		{Name: "frugal-lynx", State: "running", IsLive: true, IsTimed: true, Duration: 4 * time.Second, Model: "DeepSeek V4.1 Flash@max"},
 		{
 			Name: "frugal-moose", State: "stopping", IsLive: true, IsTimed: true, Duration: 2 * time.Minute, Model: "Claude Haiku@med",
-			Intent: "Watching the logs", ToolCalls: 1, LastIntent: "Tailing the log",
+			ToolCalls: 1,
 		},
 	}
 	finished := []SubagentProgress{
-		{Name: "frugal-heron", Alias: "readme", State: "done", IsTimed: true, Duration: time.Minute, Model: "Claude Haiku@med", Intent: "Reading the readme", ToolCalls: 4},
-		{Name: "frugal-wren", State: "failed", IsTimed: true, Duration: 3 * time.Second, Model: "DeepSeek V4.1 Flash@max", Intent: "Counting the TODOs", ToolCalls: 1},
-		{Name: "frugal-ibis", State: "stopped", IsTimed: true, Duration: 2 * time.Minute, Model: "Claude Haiku@med", Intent: "Watching the build", ToolCalls: 9},
+		{Name: "frugal-heron", Alias: "readme", State: "done", IsTimed: true, Duration: time.Minute, Model: "Claude Haiku@med", ToolCalls: 4},
+		{Name: "frugal-wren", State: "failed", IsTimed: true, Duration: 3 * time.Second, Model: "DeepSeek V4.1 Flash@max", ToolCalls: 1},
+		{Name: "frugal-ibis", State: "stopped", IsTimed: true, Duration: 2 * time.Minute, Model: "Claude Haiku@med", ToolCalls: 9},
 	}
 	restored := []SubagentProgress{
-		{Name: "frugal-newt", State: "done", Model: "Claude Haiku", Intent: "Reading the parser"},
-		{Name: "frugal-toad", State: "ended", Model: "DeepSeek V4.1 Flash", Intent: "Watching the logs"},
+		{Name: "frugal-newt", State: "done", Model: "Claude Haiku"},
+		{Name: "frugal-toad", State: "ended", Model: "DeepSeek V4.1 Flash"},
 	}
 	var many []SubagentProgress
 	for index := range 13 {
 		state := []string{"done", "done", "failed", "stopped"}[index%4]
 		many = append(many, SubagentProgress{
 			Name: fmt.Sprintf("frugal-%02d", index), State: state, IsTimed: true, Duration: time.Duration(index+1) * time.Second,
-			Model: "Claude Haiku@med", Intent: fmt.Sprintf("Doing task %d", index), ToolCalls: index,
+			Model: "Claude Haiku@med", ToolCalls: index,
 		})
 	}
 	registry := func(progress []SubagentProgress) slash.Registry {
 		return newCommandRegistry(t, commandEnvironment{subagents: Subagents{
-			List:     func() []SubagentListing { return listing },
-			Progress: func() []SubagentProgress { return progress },
-			Show: func(name string) error {
-				shown = append(shown, name)
-				return nil
-			},
+			Progress:     func() []SubagentProgress { return progress },
+			Conversation: fixtureConversation,
 		}})
 	}
 	commands := registry(slices.Concat(running, finished))
@@ -191,10 +190,6 @@ func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
 		{"removed argument", commands, "/subs all", 140},
 		{"an argument it does not take", commands, "/subs everything", 70},
 		{"arguments", commands, "/subs frugal-otter", 70},
-		{"no action", commands, "/sub", 70},
-		{"no cat", commands, "/sub frugal-otter", 70},
-		{"cat", commands, "/sub cat frugal-otter", 70},
-		{"cat nobody", commands, "/sub cat frugal-nobody", 70},
 	} {
 		invocation, found := run.registry.Find(run.input)
 		if !found {
@@ -206,10 +201,130 @@ func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
 			fmt.Fprintf(&result, "%serror: %v\n", heading, err)
 			continue
 		}
-		fmt.Fprintf(&result, "%s%s\n", heading, renderCommandFeedback(context, run.columns))
+		if context.view == nil {
+			fmt.Fprintf(&result, "%s%s\n", heading, renderCommandFeedback(context, run.columns))
+			continue
+		}
+		fmt.Fprintf(&result, "%s%s\n", heading, styledDialogScreen(t, overlay.New(context.view), run.columns, lines))
 	}
-	fmt.Fprintf(&result, "=== shown ===\n%s\n", strings.Join(shown, "\n"))
 	assertGolden(t, "subagents.txt", result.String())
+}
+
+func TestGoldenSubagentsDialogMovesBetweenTheListAndTheChat(t *testing.T) {
+	const lines = 16
+	progress := []SubagentProgress{
+		{Name: "frugal-otter", Alias: "parser", State: "running", IsLive: true, IsTimed: true, Duration: 90 * time.Second, ToolCalls: 12},
+		{Name: "frugal-lynx", State: "running", IsLive: true, IsTimed: true, Duration: 4 * time.Second},
+		{Name: "frugal-heron", State: "done", IsTimed: true, Duration: time.Minute, ToolCalls: 4},
+		{Name: "frugal-wren", State: "failed", IsTimed: true, Duration: 3 * time.Second, ToolCalls: 1},
+	}
+	registry := newCommandRegistry(t, commandEnvironment{subagents: Subagents{
+		Progress:     func() []SubagentProgress { return progress },
+		Conversation: fixtureConversation,
+	}})
+	var result strings.Builder
+	for _, columns := range []int{120, 60} {
+		dialog := overlay.New(dialogForCommand(t, registry, "/subs"))
+		for _, step := range []struct {
+			label    string
+			keypress key.Key
+		}{
+			{"open on the newest running child", key.Key{Code: key.Unknown}},
+			{"up chooses the child above", key.Key{Code: key.Up}},
+			{"enter reads its chat", key.Key{Code: key.Enter}},
+			{"up scrolls the chat", key.Key{Code: key.Up}},
+			{"escape returns to the list", key.Key{Code: key.Escape}},
+			{"end chooses a child whose chat is gone", key.Key{Code: key.End}},
+			{"up chooses the finished child above", key.Key{Code: key.Up}},
+			{"up crosses into the running group", key.Key{Code: key.Up}},
+		} {
+			if dialog.Apply(step.keypress) {
+				t.Fatalf("%s closed the dialog", step.label)
+			}
+			fmt.Fprintf(&result, "=== %s (%d columns) ===\n%s\n", step.label, columns, dialogScreen(t, dialog, columns, lines))
+		}
+		if !dialog.Apply(key.Key{Code: key.Rune, Value: 'q'}) {
+			t.Fatalf("q left the dialog open at %d columns", columns)
+		}
+	}
+	assertGolden(t, "subagents-navigation.txt", result.String())
+}
+
+func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
+	const lines = 16
+	synctest.Test(t, func(t *testing.T) {
+		start := time.Now().Add(-time.Minute)
+		listing := []tasks.Snapshot{
+			{ID: "build", ToolName: "bash", State: tasks.Running, StartedAt: start, Invocation: bashInvocation("just build")},
+			{ID: "docs", ToolName: "bash", State: tasks.Running, StartedAt: start, Run: 2, Invocation: bashInvocation("just docs")},
+			{
+				ID: "check", ToolName: "bash", State: tasks.Failed, StartedAt: start, EndedAt: start.Add(3 * time.Second),
+				Failure: "exit status 1", Invocation: bashInvocation("just check"),
+			},
+		}
+		managedTasks, _ := fixtureTasks()
+		managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return listing })
+		managedTasks.Output = func(name string) (tasks.Snapshot, error) {
+			for _, snapshot := range listing {
+				if snapshot.ID != name {
+					continue
+				}
+				var output strings.Builder
+				for line := range 20 {
+					fmt.Fprintf(&output, "%s line %d\n", name, line+1)
+				}
+				snapshot.Output = output.String()
+				if snapshot.Run == 2 {
+					snapshot.Previous = []tasks.RunOutcome{{Run: 1, State: tasks.Done, Output: "served the docs\n"}}
+				}
+				return snapshot, nil
+			}
+			return tasks.Snapshot{}, errors.New("no task named " + name)
+		}
+		registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
+		var result strings.Builder
+		for _, columns := range []int{120, 60} {
+			dialog := overlay.New(dialogForCommand(t, registry, "/tasks"))
+			for _, step := range []struct {
+				label    string
+				keypress key.Key
+			}{
+				{"open on the newest running task", key.Key{Code: key.Unknown}},
+				{"enter reads its output", key.Key{Code: key.Enter}},
+				{"home reaches its earlier run", key.Key{Code: key.Home}},
+				{"escape returns to the list", key.Key{Code: key.Escape}},
+				{"up chooses the task above", key.Key{Code: key.Up}},
+				{"end chooses the finished task", key.Key{Code: key.End}},
+			} {
+				if dialog.Apply(step.keypress) {
+					t.Fatalf("%s closed the dialog", step.label)
+				}
+				fmt.Fprintf(&result, "=== %s (%d columns) ===\n%s\n", step.label, columns, dialogScreen(t, dialog, columns, lines))
+			}
+			if !dialog.Apply(key.Key{Code: key.Rune, Value: 'q'}) {
+				t.Fatalf("q left the dialog open at %d columns", columns)
+			}
+		}
+		assertGolden(t, "tasks-navigation.txt", result.String())
+	})
+}
+
+func dialogScreen(t *testing.T, dialog *overlay.Dialog, columns int, lines int) string {
+	t.Helper()
+	screen := vt.New(columns, lines)
+	if err := screen.Play(dialog.Frame(columns, lines)); err != nil {
+		t.Fatal(err)
+	}
+	return strings.Join(screen.OnScreen(), "\n")
+}
+
+func styledDialogScreen(t *testing.T, dialog *overlay.Dialog, columns int, lines int) string {
+	t.Helper()
+	screen := vt.New(columns, lines)
+	if err := screen.Play(dialog.Frame(columns, lines)); err != nil {
+		t.Fatal(err)
+	}
+	return strings.Join(screen.StyledOnScreen(), "\n")
 }
 
 func TestGoldenCommandDialogs(t *testing.T) {
@@ -221,9 +336,9 @@ func TestGoldenCommandDialogs(t *testing.T) {
 			{Path: "/config/SYSTEM.md", EstimatedTokens: 500},
 		}}
 	}
-	environment.tasks.List = func() []tasks.Snapshot {
+	environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot {
 		return []tasks.Snapshot{{ID: "check", ToolName: "bash", State: tasks.Queued, Invocation: bashInvocation("just check")}}
-	}
+	})
 	registry := newCommandRegistryWithSnippets(t, environment, fixtureSnippets())
 	var output strings.Builder
 	for _, command := range []string{
@@ -237,7 +352,7 @@ func TestGoldenCommandDialogs(t *testing.T) {
 	} {
 		content := dialogForCommand(t, registry, command)
 		screen := vt.New(columns, lines)
-		if err := screen.Play(modal.New(content).Frame(columns, lines)); err != nil {
+		if err := screen.Play(overlay.New(content).Frame(columns, lines)); err != nil {
 			t.Fatal(err)
 		}
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", command, strings.Join(screen.OnScreen(), "\n"))
@@ -310,7 +425,8 @@ func TestGoldenContextListingMatchesGolden(t *testing.T) {
 			t.Fatal(err)
 		}
 		hasSections := len(test.sources.SystemSources)+len(test.sources.ProjectSources)+len(test.sources.SessionSources) > 0 || test.sources.SystemPrompt != ""
-		if context.dialog == nil || context.isListing != hasSections || !context.hasOwnStyle {
+		isEmpty := context.dialog != nil && style.Plain(strings.Join(context.dialog.Rows(0), "\n")) == tr.NoContextSources
+		if context.dialog == nil || isEmpty == hasSections || !context.hasOwnStyle {
 			t.Error("context sources were not drawn as a listing in their own style")
 		}
 		for _, columns := range []int{120, 60, 30} {
@@ -423,15 +539,8 @@ func fixtureEnvironment(t *testing.T) commandEnvironment {
 		},
 		replyInEditor: func(string) error { return nil },
 		subagents: Subagents{
-			List: func() []SubagentListing {
-				return []SubagentListing{
-					{Name: "frugal-otter", Intent: "Finding the parser"},
-					{Name: "frugal-heron", Intent: "Reviewing the changes"},
-					{Name: "frugal-adder", IsMissing: true},
-				}
-			},
-			Progress: func() []SubagentProgress { return nil },
-			Show:     func(string) error { return nil },
+			Progress:     func() []SubagentProgress { return nil },
+			Conversation: fixtureConversation,
 		},
 		getCustomCapFlags: func() string { return "a" },
 		getInfo: func() (modal.Section, error) {
@@ -669,6 +778,7 @@ func TestGoldenTaskListingMatchesGolden(t *testing.T) {
 				Run:        1,
 				StartedAt:  startedAt,
 				EndedAt:    startedAt.Add(3 * time.Second),
+				Output:     "The output of " + name + ".\n",
 			}
 		}
 		failedTask := func(name string, command string) tasks.Snapshot {
@@ -701,6 +811,7 @@ func TestGoldenTaskListingMatchesGolden(t *testing.T) {
 				StartedAt:    time.Now(),
 				Run:          3,
 				IsRespawning: true,
+				Output:       "The output of " + name + ".\n",
 			}
 		}
 		stoppedRespawningTask := func(name string) tasks.Snapshot {
@@ -732,15 +843,9 @@ func TestGoldenTaskListingMatchesGolden(t *testing.T) {
 			listing []tasks.Snapshot
 		}{
 			{label: "no tasks"},
-			{label: "ordinary and multiline commands", listing: []tasks.Snapshot{
+			{label: "running tasks", listing: []tasks.Snapshot{
 				liveTask("build", "GOCACHE=/tmp/cache just build && echo done"),
 				liveTask("docs", "python3 -m http.server 8080\n  --bind localhost"),
-			}},
-			{label: "heredoc command", listing: []tasks.Snapshot{
-				liveTask("write", "cat <<'EOF' > notes.txt\nhello\nEOF"),
-			}},
-			{label: "malformed stored command", listing: []tasks.Snapshot{
-				liveTask("broken", "echo 'unterminated\necho later"),
 			}},
 			{label: "finished tasks only", listing: []tasks.Snapshot{
 				finishedTask("build", "just build"),
@@ -760,35 +865,24 @@ func TestGoldenTaskListingMatchesGolden(t *testing.T) {
 			}},
 		} {
 			managedTasks, _ := fixtureTasks()
-			managedTasks.List = func() []tasks.Snapshot { return test.listing }
+			managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return test.listing })
 
-			context, err := invokeTaskCommand(t, managedTasks, "/tasks")
+			context, err := openTasks(t, managedTasks)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if context.dialog == nil {
+			if context.view == nil {
 				t.Fatal("/tasks did not open a dialog")
 			}
 			for _, columns := range []int{120, 60, 30} {
-				rows := context.dialog.Rows(columns)
-				compact := func(text string) string { return strings.Join(strings.Fields(style.Plain(text)), "") }
-				if got, want := compact(strings.Join(rows, "")), compact(context.notice); got != want {
-					t.Errorf("%s at %d columns lost content: %q, want %q", test.label, columns, got, want)
-				}
-				for rowNumber, row := range rows {
-					rowColumns := width.Of(row)
-					if rowColumns > columns {
+				screen := dialogScreen(t, overlay.New(context.view), columns, 12)
+				for rowNumber, row := range strings.Split(screen, "\n") {
+					if rowColumns := width.Of(row); rowColumns > columns {
 						t.Errorf("%s row %d uses %d columns, want at most %d", test.label, rowNumber, rowColumns, columns)
 					}
 				}
-				fmt.Fprintf(
-					&output,
-					"=== %s (%d columns) ===\n%s\n",
-					test.label,
-					columns,
-					strings.Join(rows, "\n"),
-				)
+				fmt.Fprintf(&output, "=== %s (%d columns) ===\n%s\n", test.label, columns, screen)
 			}
 		}
 
@@ -797,6 +891,7 @@ func TestGoldenTaskListingMatchesGolden(t *testing.T) {
 }
 
 func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
+	const taskOutputColumns, taskOutputLines = 60, 6
 	var output strings.Builder
 	for _, test := range []struct {
 		label    string
@@ -831,14 +926,16 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 	} {
 		managedTasks, _ := fixtureTasks()
 		managedTasks.Output = func(string) (tasks.Snapshot, error) { return test.snapshot, nil }
-		context, err := invokeTaskCommand(t, managedTasks, "/task cat build")
+		content, err := managedTasks.outputDialog("build")
 		if err != nil {
 			t.Fatal(err)
 		}
-		if context.dialog == nil {
-			t.Fatal("/task cat did not open a dialog")
+		dialog := overlay.New(modal.New(content))
+		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, dialogScreen(t, dialog, taskOutputColumns, taskOutputLines))
+		if len(content.Previous) > 0 {
+			dialog.Apply(key.Key{Code: key.Home})
+			fmt.Fprintf(&output, "=== %s (first run) ===\n%s\n", test.label, dialogScreen(t, dialog, taskOutputColumns, taskOutputLines))
 		}
-		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, context.dialog.PrintText())
 	}
 
 	assertGolden(t, "task-output.txt", output.String())
@@ -852,8 +949,10 @@ type helpContext struct {
 
 func (self *helpContext) Emit(agent.Event) {}
 func (self *helpContext) Send(string)      {}
-func (self *helpContext) Dialog(content modal.Content) {
-	self.notice = content.PrintText()
+func (self *helpContext) Dialog(content overlay.Content) {
+	if dialog, isModal := content.(*modal.Dialog); isModal {
+		self.notice = strings.Join(dialog.Content().Rows(0), "\n")
+	}
 }
 
 func (self *helpContext) Notice(text string) {
@@ -890,7 +989,7 @@ func (self *promptContext) Emit(agent.Event) {}
 func (self *promptContext) Send(prompt string) {
 	self.sent = prompt
 }
-func (self *promptContext) Dialog(modal.Content)            {}
+func (self *promptContext) Dialog(overlay.Content)          {}
 func (self *promptContext) Notice(string)                   {}
 func (self *promptContext) NoticeIndented(string, int)      {}
 func (self *promptContext) NoticeListing(string)            {}

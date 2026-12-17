@@ -2,8 +2,8 @@ package sessionSpend
 
 import (
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/money"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type state struct {

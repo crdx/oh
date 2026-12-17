@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type Block interface {

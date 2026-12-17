@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type Screen struct {

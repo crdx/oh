@@ -15,11 +15,11 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/state"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (

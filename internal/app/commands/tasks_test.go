@@ -10,11 +10,11 @@ import (
 
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/toolbox/bash"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var errNoSuchTask = errors.New("there is no task named ghost")
@@ -128,13 +128,29 @@ func fixtureTasks() (Tasks, *taskActions) {
 	return managedTasks, actions
 }
 
-func invokeTaskCommand(t *testing.T, managedTasks Tasks, input string) (*commandTestContext, error) {
+func withListing(managedTasks Tasks, list func() []tasks.Snapshot) Tasks {
+	find := func(name string) (tasks.Snapshot, error) {
+		for _, snapshot := range list() {
+			if snapshot.ID == name {
+				return snapshot, nil
+			}
+		}
+
+		return tasks.Snapshot{}, errNoSuchTask
+	}
+	managedTasks.List = list
+	managedTasks.Status = find
+	managedTasks.Output = find
+	return managedTasks
+}
+
+func openTasks(t *testing.T, managedTasks Tasks) (*commandTestContext, error) {
 	t.Helper()
 
 	registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
-	invocation, isFound := registry.Find(input)
+	invocation, isFound := registry.Find("/" + TasksCommandName)
 	if !isFound {
-		t.Fatalf("did not find %s", input)
+		t.Fatal("did not find /tasks")
 	}
 	context := newCommandTestContext(t)
 
@@ -149,20 +165,13 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 			ID: string(state), ToolName: "bash", Invocation: bashInvocation("echo " + string(state)), State: state,
 		})
 	}
-	managedTasks.List = func() []tasks.Snapshot { return listing }
+	managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return listing })
 
-	context, err := invokeTaskCommand(t, managedTasks, "/tasks")
+	context, err := openTasks(t, managedTasks)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !context.isListing || !context.hasOwnStyle {
-		t.Error("tasks were not drawn as a listing in their own style")
-	}
-	if !strings.Contains(context.notice, style.Subject("queued")) {
-		t.Error("task name was not styled as a subject")
-	}
-
-	notice := style.Plain(context.notice)
+	notice := strings.Replace(style.Plain(context.notice), "› ", "  ", 1)
 	groups := strings.Split(notice, "\n\n")
 	if len(groups) != 2 {
 		t.Fatalf("expected separate running and finished groups, got %q", notice)
@@ -179,12 +188,8 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 			t.Fatalf("unexpected group: %q", lines)
 		}
 		for at, task := range group.tasks {
-			line := lines[at+1]
-			if !strings.HasPrefix(line, "  "+task+" ") || !strings.HasSuffix(line, "$ echo "+task) {
-				t.Errorf("wrong name or command for %s: %q", task, line)
-			}
-			if strings.Index(lines[1], "$ ") != strings.Index(line, "$ ") {
-				t.Error("command columns are not aligned")
+			if !strings.HasPrefix(lines[at+1], "  "+task+"  ") {
+				t.Errorf("wrong row for %s: %q", task, lines[at+1])
 			}
 		}
 	}
@@ -194,9 +199,8 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 		}
 	}
 
-	if strings.Contains(notice, tr.TasksHeading) || context.dialog == nil || context.dialog.Title != tr.TasksDialogTitle ||
-		style.Plain(context.dialog.PrintText()) != tr.TasksHeading+"\n\n"+notice {
-		t.Error("expected a dialog title and a separate heading in print mode")
+	if context.view == nil || !strings.HasPrefix(context.view.Title(), tr.TasksDialogTitle) {
+		t.Error("expected a dialog title")
 	}
 }
 
@@ -226,14 +230,14 @@ func TestTheTasksCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) 
 	for _, state := range []tasks.State{tasks.Done, tasks.Failed, tasks.Stopped, tasks.TimedOut} {
 		listing = append(listing, tasks.Snapshot{ID: string(state), State: state})
 	}
-	managedTasks.List = func() []tasks.Snapshot { return listing }
+	managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return listing })
 
-	context, err := invokeTaskCommand(t, managedTasks, "/tasks")
+	context, err := openTasks(t, managedTasks)
 	if err != nil {
 		t.Fatal(err)
 	}
 	listingText := style.Plain(context.notice)
-	if !context.isListing || !strings.HasPrefix(listingText, tr.FinishedHeading+"\n") || strings.Contains(listingText, tr.RunningHeading) {
+	if !strings.HasPrefix(listingText, tr.FinishedHeading+"\n") || strings.Contains(listingText, tr.RunningHeading) {
 		t.Errorf("expected only the finished group, got %q", listingText)
 	}
 	for _, task := range listing {
@@ -243,81 +247,71 @@ func TestTheTasksCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) 
 	}
 }
 
-func TestTheTaskCommandCanInspectAFinishedTask(t *testing.T) {
-	managedTasks, _ := fixtureTasks()
-	if _, err := invokeTaskCommand(t, managedTasks, "/tasks"); err != nil {
-		t.Fatal(err)
-	}
-	context, err := invokeTaskCommand(t, managedTasks, "/task status build")
+func pressOnTask(t *testing.T, managedTasks Tasks, name string, letter rune) *commandTestContext {
+	t.Helper()
+	context, err := openTasks(t, managedTasks)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(context.notice, "build: failed") {
-		t.Errorf("got %q, want the finished task's status", context.notice)
+	view := context.view
+	view.Apply(key.Key{Code: key.Home})
+	for range managedTasks.List() {
+		if strings.HasSuffix(view.Title(), " "+name) {
+			break
+		}
+		view.Apply(key.Key{Code: key.Down})
 	}
+	if !strings.HasSuffix(view.Title(), " "+name) {
+		t.Fatalf("could not choose %s, got %q", name, view.Title())
+	}
+	if !view.Apply(key.Key{Code: key.Rune, Value: letter}) {
+		t.Fatalf("the dialog did not use %c", letter)
+	}
+	return context
 }
 
-func TestTheTaskCommandReportsOneStatus(t *testing.T) {
+func TestTheTaskPaneShowsWhatATaskPrinted(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 
-	context, err := invokeTaskCommand(t, managedTasks, "/task status docs")
+	content, err := managedTasks.outputDialog("docs")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if notice := context.notice; notice != "docs: running for 30s" {
-		t.Errorf("got %q, want the task's own status", notice)
-	}
-}
-
-func TestTheTaskCommandShowsWhatATaskPrinted(t *testing.T) {
-	managedTasks, _ := fixtureTasks()
-
-	context, err := invokeTaskCommand(t, managedTasks, "/task cat docs")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if context.dialog == nil || context.dialog.Title != fmt.Sprintf(tr.TaskOutputTitle, "docs") {
+	if content.Title != fmt.Sprintf(tr.TaskOutputTitle, "docs") {
 		t.Fatal("the title should identify the task")
 	}
-	if status := context.dialog.Status; status != style.Normal("30s") {
-		t.Errorf("got %q in the frame, want the running time", status)
+	if content.Status != style.Normal("30s") {
+		t.Errorf("got %q in the frame, want the running time", content.Status)
 	}
-	if notice := context.notice; notice != "Serving HTTP on localhost port 8080 ..." {
-		t.Errorf("got %q, want only the task's output", notice)
+	if text := strings.Join(content.Rows(0), "\n"); text != "Serving HTTP on localhost port 8080 ..." {
+		t.Errorf("got %q, want only the task's output", text)
 	}
 }
 
-func TestATaskThatPrintedNothingSaysSo(t *testing.T) {
+func TestATaskThatPrintedNothingHasAnEmptyPane(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	managedTasks.Output = func(string) (tasks.Snapshot, error) {
 		return tasks.Snapshot{ID: "docs", State: tasks.Running, Output: "   \n"}, nil
 	}
 
-	context, err := invokeTaskCommand(t, managedTasks, "/task cat docs")
+	content, err := managedTasks.outputDialog("docs")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if context.dialog == nil || context.dialog.Status != style.Normal(tr.UnknownDuration) || context.notice != "" {
-		t.Fatalf("want an empty body with only the timer in the frame, got %+v", context.dialog)
-	}
-	if !strings.Contains(context.dialog.PrintText(), fmt.Sprintf(tr.SilentTask, "running")) {
-		t.Error("the printed status did not mention the lack of output")
+	if content.Status != style.Normal(tr.UnknownDuration) || len(content.Rows(0)) != 0 {
+		t.Fatalf("want an empty body with only the timer in the frame, got %+v", content)
 	}
 }
 
 func TestStoppingATaskFromTheKeyboardTellsTheModel(t *testing.T) {
 	managedTasks, actions := fixtureTasks()
 
-	context, err := invokeTaskCommand(t, managedTasks, "/task stop docs")
-	if err != nil {
-		t.Fatal(err)
-	}
+	context := pressOnTask(t, managedTasks, "docs", stopTaskKey)
 
 	if len(actions.stopped) != 1 || actions.stopped[0] != "docs" {
-		t.Errorf("got stopped %v, want the named task alone", actions.stopped)
+		t.Errorf("got stopped %v, want the chosen task alone", actions.stopped)
 	}
 	if len(context.events) != 1 || context.events[0].Kind != caps.TaskStop {
 		t.Fatalf("got events %#v, want the stop recorded", context.events)
@@ -331,10 +325,7 @@ func TestStoppingATaskFromTheKeyboardTellsTheModel(t *testing.T) {
 func TestStoppingAFinishedTaskRecordsNothing(t *testing.T) {
 	managedTasks, actions := fixtureTasks()
 
-	context, err := invokeTaskCommand(t, managedTasks, "/task stop build")
-	if err != nil {
-		t.Fatal(err)
-	}
+	context := pressOnTask(t, managedTasks, "build", stopTaskKey)
 
 	if len(actions.stopped) != 0 || len(context.events) != 0 {
 		t.Errorf("stopped %v and recorded %#v, want a finished task left alone", actions.stopped, context.events)
@@ -347,13 +338,10 @@ func TestStoppingAFinishedTaskRecordsNothing(t *testing.T) {
 func TestATaskCanBeRestartedFromTheKeyboard(t *testing.T) {
 	managedTasks, actions := fixtureTasks()
 
-	context, err := invokeTaskCommand(t, managedTasks, "/task restart build")
-	if err != nil {
-		t.Fatal(err)
-	}
+	context := pressOnTask(t, managedTasks, "build", restartTaskKey)
 
 	if len(actions.restarted) != 1 || actions.restarted[0] != "build" {
-		t.Errorf("got restarted %v, want the named task alone", actions.restarted)
+		t.Errorf("got restarted %v, want the chosen task alone", actions.restarted)
 	}
 	if context.success != fmt.Sprintf(tr.TaskRestarted, "build", 2) {
 		t.Errorf("got %q, want the restart confirmed with its run", context.success)
@@ -363,13 +351,10 @@ func TestATaskCanBeRestartedFromTheKeyboard(t *testing.T) {
 func TestDiscardingALiveTaskTellsTheModelItStopped(t *testing.T) {
 	managedTasks, actions := fixtureTasks()
 
-	context, err := invokeTaskCommand(t, managedTasks, "/task discard docs")
-	if err != nil {
-		t.Fatal(err)
-	}
+	context := pressOnTask(t, managedTasks, "docs", discardTaskKey)
 
 	if len(actions.discarded) != 1 || actions.discarded[0] != "docs" {
-		t.Errorf("got discarded %v, want the named task alone", actions.discarded)
+		t.Errorf("got discarded %v, want the chosen task alone", actions.discarded)
 	}
 	if len(context.events) != 1 || context.events[0].Kind != caps.TaskStop {
 		t.Errorf("got events %#v, want the stop recorded", context.events)
@@ -382,10 +367,7 @@ func TestDiscardingALiveTaskTellsTheModelItStopped(t *testing.T) {
 func TestDiscardingAFinishedTaskRecordsNothing(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 
-	context, err := invokeTaskCommand(t, managedTasks, "/task discard build")
-	if err != nil {
-		t.Fatal(err)
-	}
+	context := pressOnTask(t, managedTasks, "build", discardTaskKey)
 
 	if !strings.Contains(context.success, "build") {
 		t.Errorf("got %q, want it to confirm the task was discarded", context.success)
@@ -395,55 +377,50 @@ func TestDiscardingAFinishedTaskRecordsNothing(t *testing.T) {
 	}
 }
 
-func TestAnUnknownTaskIsRefused(t *testing.T) {
+func TestAFailedTaskActionIsShownAsAnError(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
+	managedTasks.Restart = func(string) (tasks.Snapshot, error) { return tasks.Snapshot{}, errNoSuchTask }
 
-	for _, input := range []string{
-		"/task status ghost",
-		"/task cat ghost",
-		"/task stop ghost",
-		"/task restart ghost",
-		"/task discard ghost",
-	} {
-		if _, err := invokeTaskCommand(t, managedTasks, input); !errors.Is(err, errNoSuchTask) {
-			t.Errorf("%s gave %v, want the task not to be found", input, err)
-		}
+	context := pressOnTask(t, managedTasks, "build", restartTaskKey)
+
+	if context.notice != style.Error(errNoSuchTask) || context.success != "" {
+		t.Errorf("got notice %q and success %q, want the failure alone", context.notice, context.success)
 	}
 }
 
-func TestTheTaskCommandRefusesAnIncompleteInvocation(t *testing.T) {
-	managedTasks, _ := fixtureTasks()
-
-	for _, input := range []string{"/task", "/task status", "/task cat", "/task output docs", "/task docs", "/task frobnicate docs", "/task prune docs"} {
-		if _, err := invokeTaskCommand(t, managedTasks, input); !slash.IsUsageError(err) {
-			t.Errorf("%s gave %v, want the usage to be shown", input, err)
-		}
-	}
-}
-
-func TestTheTaskCommandsAreAbsentWithoutAManager(t *testing.T) {
+func TestTheTasksCommandIsAbsentWithoutAManager(t *testing.T) {
 	registry := newCommandRegistry(t, commandEnvironment{})
 
-	for _, input := range []string{"/tasks", "/task status docs"} {
-		if _, isFound := registry.Find(input); isFound {
-			t.Errorf("%s was offered with no task manager", input)
-		}
+	if _, isFound := registry.Find("/tasks"); isFound {
+		t.Error("/tasks was offered with no task manager")
 	}
 }
 
 func TestPruningSweepsEveryFinishedTask(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 
-	context, err := invokeTaskCommand(t, managedTasks, "/task prune")
-	if err != nil {
-		t.Fatal(err)
-	}
+	context := pressOnTask(t, managedTasks, "docs", pruneTasksKey)
 
 	if !strings.Contains(context.success, "build") {
 		t.Errorf("got %q, want the sweep to name what it pruned", context.success)
 	}
 	if strings.Contains(context.success, "docs") {
 		t.Errorf("got %q, want the running task left alone", context.success)
+	}
+}
+
+func TestTheShortcutReferenceListsEveryTaskKey(t *testing.T) {
+	managedTasks, _ := fixtureTasks()
+	listed := map[string]bool{}
+	for _, section := range tr.KeyboardShortcuts(false, "") {
+		for _, shortcut := range section.Shortcuts {
+			listed[section.Heading+" "+shortcut.Keys] = true
+		}
+	}
+	for _, action := range managedTasks.actions(newCommandTestContext(t)) {
+		if !listed["Tasks "+string(action.Letter)] {
+			t.Errorf("the shortcut reference leaves out %c", action.Letter)
+		}
 	}
 }
 
@@ -468,7 +445,7 @@ func TestTaskTimesExcludeApprovalAndKeepTheExitCodeBesideTheCommand(t *testing.T
 			t.Errorf("failure %q: got suffix %q, want %q", task.Failure, got, test.want)
 		}
 		if !strings.Contains(describeTask(task), task.Failure) {
-			t.Errorf("/task status omitted %q", task.Failure)
+			t.Errorf("the task description omitted %q", task.Failure)
 		}
 	}
 	task.State, task.Failure = tasks.Done, ""

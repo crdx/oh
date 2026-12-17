@@ -11,10 +11,11 @@ import (
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/markdown"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (
@@ -391,7 +392,7 @@ func outputMeasure(metrics *tool.ToolCallMetrics) string {
 		truncationMarker = "+"
 	}
 
-	return util.JoinNonEmpty(fmt.Sprintf("%dL%s", metrics.Lines, truncationMarker), tokenEstimate(metrics))
+	return strutil.JoinNonEmpty(fmt.Sprintf("%dL%s", metrics.Lines, truncationMarker), tokenEstimate(metrics))
 }
 
 func resourcesMetricsText(metrics *tool.ToolCallMetrics) string {

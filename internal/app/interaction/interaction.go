@@ -9,11 +9,11 @@ import (
 
 	"crdx.org/oh/internal/app/editor"
 	"crdx.org/oh/internal/app/hostcommand"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 const (

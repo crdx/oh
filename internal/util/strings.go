@@ -1,7 +1,5 @@
 package util
 
-import "strings"
-
 const datedSnapshotLength = len("20060102")
 
 func IsDatedSnapshot(segment string) bool {
@@ -16,16 +14,4 @@ func IsDatedSnapshot(segment string) bool {
 	}
 
 	return true
-}
-
-func JoinNonEmpty(parts ...string) string {
-	nonEmptyParts := make([]string, 0, len(parts))
-
-	for _, part := range parts {
-		if part != "" {
-			nonEmptyParts = append(nonEmptyParts, part)
-		}
-	}
-
-	return strings.Join(nonEmptyParts, " ")
 }

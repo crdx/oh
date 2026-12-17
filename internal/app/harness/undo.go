@@ -8,11 +8,11 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/feedback"
 	"crdx.org/oh/internal/app/interrupt"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const undoHintPadding = 2
@@ -120,7 +120,6 @@ func (self *App) applyUndo(inputLine *edit.Input, keypress key.Key) bool {
 	}
 	isPlainInput := !inputLine.IsPasting() && !inputLine.IsSearching() && !inputLine.IsPrefixPending()
 	if isControlKey(keypress, 'c') && isPlainInput && self.undo.isPending {
-		inputLine.BreakKeySequence()
 		self.undo.isPending = false
 		self.undo.refusal = ""
 		return true
@@ -130,7 +129,6 @@ func (self *App) applyUndo(inputLine *edit.Input, keypress key.Key) bool {
 		self.undo.refusal = ""
 		return false
 	}
-	inputLine.BreakKeySequence()
 	self.undo.refusal = ""
 	if self.takeBackQueuedMessage(inputLine) {
 		return true

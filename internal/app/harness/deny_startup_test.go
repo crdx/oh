@@ -9,7 +9,7 @@ import (
 
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/startup"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const startupDenyConfig = "[grants]\ndeny = [\"*.key\"]\n"

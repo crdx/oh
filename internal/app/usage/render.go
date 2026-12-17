@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (

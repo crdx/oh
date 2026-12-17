@@ -19,16 +19,16 @@ import (
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/startup"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 func TestStartupDrawingUsesTheScreensTextSizingSupport(t *testing.T) {

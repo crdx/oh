@@ -13,7 +13,7 @@ import (
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/ctl/migrate"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func currentVersionLine() string {

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/ptytest"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestAReleasedKeyboardLetsSomebodyElseRead(t *testing.T) {

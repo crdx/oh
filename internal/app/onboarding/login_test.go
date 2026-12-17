@@ -11,9 +11,9 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/model"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/auth"
 	"crdx.org/oh/pkg/provider/opencodego"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestRemovingCredentialsPreservesTheOtherProviders(t *testing.T) {

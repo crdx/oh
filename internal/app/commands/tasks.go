@@ -8,19 +8,26 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/explorer"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
 )
 
-const pruneTaskAction = "prune"
+const TasksCommandName = "tasks"
 
-var namedTaskActions = []string{"status", "cat", "stop", "restart", "discard"}
+const (
+	stopTaskKey    = 's'
+	restartTaskKey = 'r'
+	discardTaskKey = 'd'
+	pruneTasksKey  = 'p'
+)
 
 type Tasks struct {
 	List          func() []tasks.Snapshot
@@ -39,42 +46,80 @@ func (self Tasks) isConfigured() bool {
 }
 
 func taskCommands(managedTasks Tasks) []slash.Command {
-	return []slash.Command{
-		tasksCommand(managedTasks),
-		taskCommand(managedTasks),
-	}
+	return []slash.Command{tasksCommand(managedTasks)}
 }
 
 func tasksCommand(managedTasks Tasks) slash.Command {
 	return slash.Command{
-		Name:        "tasks",
+		Name:        TasksCommandName,
 		Description: tr.TasksDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if arguments.Text != "" {
 				return slash.Usage()
 			}
-			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
-				activities := managedTasks.activities()
-				content := activities.dialog(tr.TasksDialogTitle, tr.NoTasks)
-				if len(content.Sections) > 0 {
-					content.PrintHeading = style.Info(tr.TasksHeading)
-				}
-				return content, nil
-			})
+			context.Dialog(tasksDialog(context, managedTasks))
+			return nil
 		},
 	}
 }
 
-func (self Tasks) activities() activityList {
-	var activities activityList
-	add := func(task tasks.Snapshot, isLive bool) {
-		command := self.DescribeCall(task) + taskExitSuffix(task.Failure)
-		activities.add(isLive, task.ID, styleTaskTime(task), command)
+func tasksDialog(context slash.Context, managedTasks Tasks) *explorer.View {
+	items := managedTasks.items()
+	return explorer.New(explorer.Options{
+		Title:       tr.TasksDialogTitle,
+		Empty:       tr.NoTasks,
+		InitialItem: initialTaskItem(items),
+		Items:       managedTasks.items,
+		Open: func(name string) overlay.Content {
+			return modal.Live(func() (modal.Content, error) { return managedTasks.outputDialog(name) })
+		},
+		Actions: managedTasks.actions(context),
+	})
+}
+
+func (self Tasks) outputDialog(name string) (modal.Content, error) {
+	snapshot, err := self.Output(name)
+	if err != nil {
+		return modal.Content{}, err
 	}
+	return taskOutputDialog(snapshot), nil
+}
+
+func (self Tasks) actions(context slash.Context) []explorer.Action {
+	report := func(run func(slash.Context, Tasks, string) error) func(string) {
+		return func(name string) {
+			if err := run(context, self, name); err != nil {
+				context.PlainNotice(style.Error(err))
+			}
+		}
+	}
+	return []explorer.Action{
+		{Letter: stopTaskKey, Run: report(stopTask)},
+		{Letter: restartTaskKey, Run: report(restartTask)},
+		{Letter: discardTaskKey, Run: report(discardTask)},
+		{Letter: pruneTasksKey, Run: func(string) { pruneEveryFinishedTask(context, self) }},
+	}
+}
+
+func initialTaskItem(items []explorer.Item) string {
+	initialItem := ""
+	for _, item := range items {
+		if item.Heading == tr.RunningHeading || initialItem == "" {
+			initialItem = item.Key
+		}
+	}
+	return initialItem
+}
+
+func (self Tasks) items() []explorer.Item {
+	item := func(task tasks.Snapshot, heading string) explorer.Item {
+		return explorer.Item{Key: task.ID, Heading: heading, Label: strutil.Flatten(task.ID), Status: styleTaskTime(task)}
+	}
+	var items []explorer.Item
 	var finishedTasks []tasks.Snapshot
 	for _, task := range self.List() {
 		if task.State.IsLive() {
-			add(task, true)
+			items = append(items, item(task, tr.RunningHeading))
 		} else {
 			finishedTasks = append(finishedTasks, task)
 		}
@@ -83,132 +128,59 @@ func (self Tasks) activities() activityList {
 		return second.EndedAt.Compare(first.EndedAt)
 	})
 	for _, task := range finishedTasks {
-		add(task, false)
+		items = append(items, item(task, tr.FinishedHeading))
 	}
-	return activities
+	return items
 }
 
-func taskCommand(managedTasks Tasks) slash.Command {
-	return slash.Command{
-		Name:        "task",
-		Description: tr.TaskDescription,
-		Run: func(context slash.Context, arguments slash.Arguments) error {
-			action, name, isNamed := strings.Cut(arguments.Text, " ")
-			name = strings.TrimSpace(name)
-			if action == pruneTaskAction {
-				if name != "" {
-					return slash.Usage()
-				}
-				return pruneEveryFinishedTask(context, managedTasks)
-			}
-			if !isNamed || name == "" {
-				return slash.Usage()
-			}
-
-			return runTaskAction(context, managedTasks, action, name)
-		},
-	}.
-		WithArgumentUsage("{status|cat|stop|restart|discard} <name> | prune").
-		WithArgumentChoices(func(writtenArguments []string, partial string) []slash.ArgumentChoice {
-			switch {
-			case len(writtenArguments) == 0:
-				actions := append(slices.Clone(namedTaskActions), pruneTaskAction)
-				choices := describedChoices(slash.MatchingPrefixes(partial, actions), tr.TaskActionDescriptions)
-				for i := range choices {
-					choices[i].TakesValue = choices[i].Text != pruneTaskAction
-				}
-				return choices
-			case len(writtenArguments) == 1 && slices.Contains(namedTaskActions, writtenArguments[0]):
-				var choices []slash.ArgumentChoice
-				for _, task := range managedTasks.List() {
-					choices = append(choices, slash.ArgumentChoice{Text: task.ID, Detail: strutil.Flatten(managedTasks.DescribeCall(task))})
-				}
-				return slash.MatchingChoices(partial, choices)
-			default:
-				return nil
-			}
-		}).
-		WithCompletionUsage("<action>")
-}
-
-func runTaskAction(context slash.Context, managedTasks Tasks, action string, name string) error {
-	switch action {
-	case "status":
-		snapshot, err := managedTasks.Status(name)
-		if err != nil {
-			return err
-		}
+func stopTask(context slash.Context, managedTasks Tasks, name string) error {
+	snapshot, err := managedTasks.Status(name)
+	if err != nil {
+		return err
+	}
+	if !snapshot.State.IsLive() {
 		context.Notice(describeTask(snapshot))
-
 		return nil
-
-	case "cat":
-		return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
-			snapshot, err := managedTasks.Output(name)
-			if err != nil {
-				return modal.Content{}, err
-			}
-			return taskOutputDialog(snapshot), nil
-		})
-
-	case "stop":
-		snapshot, err := managedTasks.Status(name)
-		if err != nil {
-			return err
-		}
-		if !snapshot.State.IsLive() {
-			context.Notice(describeTask(snapshot))
-
-			return nil
-		}
-		if err := managedTasks.Stop(name, caps.TaskStopReason(caps.TaskStoppedByUserEvent(name))); err != nil {
-			return err
-		}
-		context.Emit(caps.TaskStoppedByUserEvent(name))
-
-		return nil
-
-	case "restart":
-		snapshot, err := managedTasks.Restart(name)
-		if err != nil {
-			return err
-		}
-		context.Success(fmt.Sprintf(tr.TaskRestarted, snapshot.ID, snapshot.Run))
-
-		return nil
-
-	case "discard":
-		snapshot, err := managedTasks.Status(name)
-		if err != nil {
-			return err
-		}
-		discardedTask, err := managedTasks.Discard(name)
-		if err != nil {
-			return err
-		}
-		if snapshot.State.IsLive() {
-			context.Emit(caps.TaskStoppedByUserEvent(name))
-		}
-		context.Success(fmt.Sprintf(tr.TaskDiscarded, describeTask(discardedTask)))
-
-		return nil
-
-	default:
-		return slash.Usage()
 	}
+	if err := managedTasks.Stop(name, caps.TaskStopReason(caps.TaskStoppedByUserEvent(name))); err != nil {
+		return err
+	}
+	context.Emit(caps.TaskStoppedByUserEvent(name))
+	return nil
 }
 
-func pruneEveryFinishedTask(context slash.Context, managedTasks Tasks) error {
+func restartTask(context slash.Context, managedTasks Tasks, name string) error {
+	snapshot, err := managedTasks.Restart(name)
+	if err != nil {
+		return err
+	}
+	context.Success(fmt.Sprintf(tr.TaskRestarted, snapshot.ID, snapshot.Run))
+	return nil
+}
+
+func discardTask(context slash.Context, managedTasks Tasks, name string) error {
+	snapshot, err := managedTasks.Status(name)
+	if err != nil {
+		return err
+	}
+	discardedTask, err := managedTasks.Discard(name)
+	if err != nil {
+		return err
+	}
+	if snapshot.State.IsLive() {
+		context.Emit(caps.TaskStoppedByUserEvent(name))
+	}
+	context.Success(fmt.Sprintf(tr.TaskDiscarded, describeTask(discardedTask)))
+	return nil
+}
+
+func pruneEveryFinishedTask(context slash.Context, managedTasks Tasks) {
 	prunedNames := managedTasks.PruneFinished()
 	if len(prunedNames) == 0 {
 		context.Notice(tr.NoFinishedTasks)
-
-		return nil
+		return
 	}
-
 	context.Success(fmt.Sprintf(tr.TasksPruned, strings.Join(prunedNames, ", ")))
-
-	return nil
 }
 
 func styleTaskTime(snapshot tasks.Snapshot) string {
@@ -240,10 +212,10 @@ func taskLabel(state tasks.State, label string) string {
 }
 
 func describeTask(snapshot tasks.Snapshot) string {
-	return snapshot.ID + ": " + taskOutcome(snapshot, false)
+	return snapshot.ID + ": " + taskOutcome(snapshot)
 }
 
-func taskOutcome(snapshot tasks.Snapshot, isSilent bool) string {
+func taskOutcome(snapshot tasks.Snapshot) string {
 	stateWithDuration := snapshot.State.Spoken()
 	switch {
 	case snapshot.IsWaitingForUser:
@@ -258,9 +230,6 @@ func taskOutcome(snapshot tasks.Snapshot, isSilent bool) string {
 		} else {
 			stateWithDuration = fmt.Sprintf(tr.StateAfterDuration, stateWithDuration, duration)
 		}
-	}
-	if isSilent {
-		stateWithDuration = fmt.Sprintf(tr.SilentTask, stateWithDuration)
 	}
 
 	parts := []string{stateWithDuration}
@@ -299,36 +268,19 @@ func taskFailureSuffix(failure string) string {
 }
 
 func taskOutputDialog(snapshot tasks.Snapshot) modal.Content {
-	title := fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID))
-	text := taskOutput(snapshot.Output, snapshot.Failure)
-	status := taskOutcome(snapshot, text == "")
 	content := modal.Content{
-		Title:         title,
+		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
 		Status:        taskFrameStatus(snapshot),
 		StartAtBottom: true,
-		Text:          text,
+		Body:          modal.Text(taskOutput(snapshot.Output, snapshot.Failure)),
 	}
-	headings := []string{title}
 	for _, previous := range snapshot.Previous {
-		heading := fmt.Sprintf(tr.PreviousTaskRun, previous.Run, previous.State.Spoken())
-		if previous.Failure != "" {
-			heading += ", " + previous.Failure
-		}
-		output := taskOutput(previous.Output, previous.Failure)
 		content.Previous = append(content.Previous, modal.Page{
 			Number: previous.Run,
 			Status: taskLabel(previous.State, fmt.Sprintf(tr.TaskRunMarker, previous.Run)) + taskFailureSuffix(previous.Failure),
-			Text:   output,
+			Body:   modal.Text(taskOutput(previous.Output, previous.Failure)),
 		})
-		headings = append(headings, style.Info(edit.Drawable(heading)))
-		if output != "" {
-			headings = append(headings, output)
-		}
 	}
-	if len(snapshot.Previous) > 0 {
-		headings = append(headings, style.Info(tr.CurrentTaskRun))
-	}
-	content.PrintHeading = strings.Join(append(headings, style.Subtle(edit.Drawable(status))), "\n\n")
 	return content
 }
 

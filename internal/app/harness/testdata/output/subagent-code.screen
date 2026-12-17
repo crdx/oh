@@ -1,6 +1,6 @@
 === 36 columns ===
 
-   ╭── Subagent: tame-adder ────╮
+   ╭── 🐍 tame-adder ───────────╮
    │                            │
    │  Show a command            │
    │                            │
@@ -17,7 +17,7 @@
 
 === 64 columns ===
 
-      ╭── Subagent: tame-adder ──────────────────────────╮
+      ╭── 🐍 tame-adder ─────────────────────────────────╮
       │                                                  │
       │  Show a command                                  │
       │                                                  │

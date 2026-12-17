@@ -1,20 +1,19 @@
 package harness
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/contextsource"
-	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/sessions"
 	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestContextShowsTheInstructionsSentBeforeResume(t *testing.T) {
@@ -22,26 +21,31 @@ func TestContextShowsTheInstructionsSentBeforeResume(t *testing.T) {
 	run.run(t, "-p", "--yolo", "save the session")
 	name := run.onlySessionName(t)
 	writeConfigDirectoryFile(t, filepath.Join(run.xdgDirectory, "SYSTEM.md"), relocatedConfigMarker)
-	rig := run.rig
-	printed := runTestBinary(t, rig.binary, rig.workspace, rig.environment, "-p", "-r", name, "/ctx")
-	clipboard := runTestBinary(t, rig.binary, rig.workspace, rig.environment, "-p", "-r", name, "/copy system-prompt")
 	requests := run.endpoint.Requests()
 	if len(requests) != 1 {
 		t.Fatalf("expected just the original request, got %d", len(requests))
 	}
 	want := requests[0].Instructions
-	printed = strings.TrimSuffix(printed, "\n"+sessions.ResumeCommand(rig.binary, name)+"\n")
-	listing, body, found := strings.Cut(printed, "\n\n"+tr.PromptHeading+"\n\n")
-	if !found || !strings.Contains(listing, tr.SystemContextHeading) || !strings.Contains(want, xdgConfigMarker) ||
-		strings.TrimSuffix(body, "\n") != edit.Drawable(want) || strings.Contains(printed, relocatedConfigMarker) {
-		t.Error("/ctx did not show the full original system prompt")
+	if !strings.Contains(want, xdgConfigMarker) {
+		t.Fatal("the original request did not carry the original system prompt")
 	}
 	var wantClipboard strings.Builder
 	if err := terminal.Copy(&wantClipboard, want); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(clipboard, wantClipboard.String()) {
+
+	conversation := run.rig.start("-r", name, "/copy system-prompt")
+	conversation.waitFor(fmt.Sprintf(tr.CopiedTarget, "system prompt"))
+	if !strings.Contains(conversation.String(), wantClipboard.String()) {
 		t.Error("/copy system-prompt did not copy the full original system prompt")
+	}
+	conversation.typeAndSettle("/ctx\r")
+	conversation.waitFor(tr.PromptHeading)
+	conversation.requireShown(tr.SystemContextHeading)
+	conversation.typeAndSettle("\x1b")
+	conversation.quit()
+	if requests := run.endpoint.Requests(); len(requests) != 1 {
+		t.Errorf("resuming sent %d more requests, want none", len(requests)-1)
 	}
 }
 

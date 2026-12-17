@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestControlCOnlyClearsTheDraftWithoutStoppingOrRecalling(t *testing.T) {

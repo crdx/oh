@@ -19,7 +19,6 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/editor"
 	"crdx.org/oh/internal/app/feedback"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/output"
@@ -27,15 +26,16 @@ import (
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/subagentCounts"
 	"crdx.org/oh/internal/app/store"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagents"
-	"crdx.org/oh/internal/app/subagentview"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/subagent"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/overlay"
 )
 
 func TestGoldenSubagentBarSummarisesEveryState(t *testing.T) {
@@ -545,7 +545,7 @@ func TestAnAwaitedEditorFailureReportsTheReason(t *testing.T) {
 	}
 }
 
-func TestGoldenSubCatDrawsTheChildsConversation(t *testing.T) {
+func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 	directory := session.ChildrenDir(t.TempDir(), goldenSessionName)
 	writer, err := store.CreateNamed(directory, "tame-adder", store.Meta{WorkspaceDir: sessionGoldenWorkspace})
 	if err != nil {
@@ -576,7 +576,7 @@ func TestGoldenSubCatDrawsTheChildsConversation(t *testing.T) {
 			var drawn bytes.Buffer
 			conversation := testConversation(t, &drawn)
 			conversation.children.directory = directory
-			rows, err := subagentview.Read(directory, name, conversation.display.tariff.Currency, columns)
+			rows, err := preview.Read(directory, name, conversation.display.tariff.Currency, columns)
 			if err != nil {
 				return "error: " + err.Error() + "\n"
 			}
@@ -594,12 +594,12 @@ func TestGoldenSubCatDrawsTheChildsConversation(t *testing.T) {
 	var drawn bytes.Buffer
 	conversation := testConversation(t, &drawn)
 	conversation.children.directory = directory
-	view := subagentview.View{Directory: directory, Name: "tame-adder"}
+	view := preview.Watch{Directory: directory, Name: "tame-adder"}
 	if err := view.Refresh(); err != nil {
 		t.Fatal(err)
 	}
 	for _, columns := range []int{replayColumns, 40} {
-		want, err := subagentview.Read(directory, view.Name, view.Currency, columns)
+		want, err := preview.Read(directory, view.Name, view.Currency, columns)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -623,11 +623,11 @@ func TestGoldenSubCatDrawsTheChildsConversation(t *testing.T) {
 		subagentrecord.StartedEvent("tame-adder", writer.ID(), "Read the README and quote it", subagentrecord.Origin{}),
 		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "hello hello", nil, nil),
 	})
-	if err := conversation.showSubagent("tame-adder"); err != nil {
+	if err := showSubagentConversation(conversation, "tame-adder"); err != nil {
 		t.Fatal(err)
 	}
 	if conversation.dialog == nil {
-		t.Fatal("/sub cat did not open a dialog")
+		t.Fatal("the chat did not open a dialog")
 	}
 	frames := map[string]func() string{}
 	screens := map[string]func() string{}
@@ -1256,7 +1256,7 @@ func (self partialChildAnswer) Send(ctx context.Context, yield agent.Yield) (age
 	return agent.Reply{}, nil
 }
 
-func TestGoldenSubCatFollowsAnAnswerWithoutRepeatingIt(t *testing.T) {
+func TestGoldenSubagentChatFollowsAnAnswerWithoutRepeatingIt(t *testing.T) {
 	const columns, lines = 76, 12
 	provider := partialChildAnswer{answer: make(chan struct{}), started: make(chan struct{}), finish: make(chan struct{})}
 	manager := waitingChildManager(t, provider)
@@ -1272,7 +1272,7 @@ func TestGoldenSubCatFollowsAnAnswerWithoutRepeatingIt(t *testing.T) {
 	rig := newEditingRigOfWidth(t, nil, "", columns)
 	rig.app.children.manager = manager
 	rig.app.children.directory = manager.Directory()
-	if err := rig.app.showSubagent(name); err != nil {
+	if err := showSubagentConversation(rig.app, name); err != nil {
 		t.Fatal(err)
 	}
 	dialog := rig.app.dialog
@@ -1324,7 +1324,7 @@ func TestGoldenSubCatFollowsAnAnswerWithoutRepeatingIt(t *testing.T) {
 	})
 }
 
-func TestGoldenSubCatKeepsLongCodeAndPrintsWithoutLinks(t *testing.T) {
+func TestGoldenSubagentChatKeepsLongCode(t *testing.T) {
 	const name = "tame-adder"
 	const code = "echo 日本語  alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima END"
 	const message = "Read [this document](https://example.test/docs) before continuing.\n\n```bash\n" + code + "\n```"
@@ -1345,7 +1345,7 @@ func TestGoldenSubCatKeepsLongCodeAndPrintsWithoutLinks(t *testing.T) {
 	var drawn bytes.Buffer
 	conversation := testConversation(t, &drawn)
 	conversation.children.directory = directory
-	if err := conversation.showSubagent(name); err != nil {
+	if err := showSubagentConversation(conversation, name); err != nil {
 		t.Fatal(err)
 	}
 	frames := map[string]func() string{}
@@ -1359,16 +1359,8 @@ func TestGoldenSubCatKeepsLongCodeAndPrintsWithoutLinks(t *testing.T) {
 		frames[fmt.Sprintf("%d columns", columns)] = func() string { return visible }
 	}
 	compareWithGolden(t, "subagent-code", ".screen", frames)
-	conversation.runMode.isPlain = true
-	conversation.screen = output.New(&drawn)
-	defer style.Init(&drawn)()
-	if err := conversation.showSubagent(name); err != nil {
-		t.Fatal(err)
-	}
-	conversation.screen.End()
-	printed := drawn.String()
-	if strings.Contains(printed, "\x1b") || !strings.Contains(printed, code) || !strings.Contains(printed, "https://example.test/docs") {
-		t.Fatalf("piped child output: %q", printed)
-	}
-	compareWithGolden(t, "subagent-code", ".txt", map[string]func() string{"piped": func() string { return printed }})
+}
+
+func showSubagentConversation(app *App, name string) error {
+	return modal.ShowLive(func(content overlay.Content) { app.openDialog(content, "") }, func() (modal.Content, error) { return app.subagentConversation(name) })
 }

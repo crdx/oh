@@ -7,13 +7,13 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func fixturePathGrants() (PathGrants, *[]pathgrant.Grant) {
@@ -239,7 +239,7 @@ func TestPathGrantRowsGroupMatchingSourcesAndFoldSiblingPaths(t *testing.T) {
 		{path: "/etc/one", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.ConfiguredGrant}},
 	}
 	want := tr.PathsHeading + "\n  r  config  /dev/null /etc/{one,two}"
-	if got := style.Plain(modal.Content{Sections: []modal.Section{pathSection(grants)}}.PrintText()); got != want {
+	if got := style.Plain(strings.Join(modal.Content{Body: modal.Sections(pathSection(grants))}.Rows(0), "\n")); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -250,7 +250,7 @@ func TestPathGrantRowsListEnabledSkillPaths(t *testing.T) {
 		{path: "/skills/two", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.GlobalSkillGrant}},
 	}
 	want := tr.PathsHeading + "\n  r  skills  /skills/{one,two}"
-	if got := style.Plain(modal.Content{Sections: []modal.Section{pathSection(grants)}}.PrintText()); got != want {
+	if got := style.Plain(strings.Join(modal.Content{Body: modal.Sections(pathSection(grants))}.Rows(0), "\n")); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

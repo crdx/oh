@@ -3,7 +3,7 @@ package markdown
 import (
 	"strings"
 
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 )
 
 func CodeBlock(language string, body string) string {

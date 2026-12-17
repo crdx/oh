@@ -11,8 +11,8 @@ import (
 	"unicode/utf8"
 
 	"crdx.org/oh/internal/stop"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
 )
 

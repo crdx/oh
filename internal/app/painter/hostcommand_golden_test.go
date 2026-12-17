@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/hostcommand"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestGoldenHostCommandCountdownUsesItsOwnTimeLimit(t *testing.T) {

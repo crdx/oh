@@ -3,12 +3,11 @@ package harness
 import (
 	"strings"
 
-	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/experimental"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/modal"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func isShortcutHelpKey(keypress key.Key) bool {
@@ -18,18 +17,11 @@ func isShortcutHelpKey(keypress key.Key) bool {
 	return keypress.Value == '/' || keypress.Value == '?' || keypress.Value == '_'
 }
 
-func (self *App) handleShortcutHelp(inputLine *edit.Input, keypress key.Key) bool {
-	if inputLine.IsPasting() || !isShortcutHelpKey(keypress) {
-		return false
-	}
-	inputLine.BreakKeySequence()
-	self.applyUndo(inputLine, keypress)
-	self.dialog = modal.New(modal.Content{
-		Title:    tr.ShortcutHelpTitle,
-		CloseOn:  isShortcutHelpKey,
-		Sections: self.keyboardShortcuts(),
-	})
-	return true
+func (self *App) openShortcutHelp() {
+	self.openDialog(modal.New(modal.Content{
+		Title: tr.ShortcutHelpTitle,
+		Body:  modal.Sections(self.keyboardShortcuts()...),
+	}), shortcutHelpOrigin)
 }
 
 func (self *App) keyboardShortcuts() []modal.Section {

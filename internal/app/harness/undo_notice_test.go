@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/interrupt"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestUndoStopsAreRecordedWithoutDrawingTheRoutineNotice(t *testing.T) {

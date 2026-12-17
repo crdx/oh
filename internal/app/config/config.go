@@ -26,12 +26,12 @@ import (
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/ui/style"
 
 	"crdx.org/oh/internal/format"
 	"crdx.org/oh/internal/util/pathutil"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 )
 
 //go:embed defaults.toml

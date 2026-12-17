@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/sessions"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/sim"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestGoldenAForkUsesTheModelOfItsChosenSource(t *testing.T) {

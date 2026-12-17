@@ -15,10 +15,10 @@ import (
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/usage"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type setting struct {

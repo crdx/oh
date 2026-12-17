@@ -20,8 +20,8 @@ import (
 	"crdx.org/oh/internal/app/segment/sessionName"
 	"crdx.org/oh/internal/app/segment/turnCount"
 	"crdx.org/oh/internal/app/segment/turnTimer"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/turn"
+	"crdx.org/oh/pkg/ui/style"
 	"github.com/BurntSushi/toml"
 )
 

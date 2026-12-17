@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/dropdown"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/trigger"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type fakeSource struct {

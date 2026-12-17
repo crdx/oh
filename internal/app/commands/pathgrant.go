@@ -9,16 +9,16 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/revocation"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type PathGrants struct {

@@ -9,10 +9,10 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/graphics"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/sandbox"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestARenderedJournalShowsWhatItsReplayShows(t *testing.T) {

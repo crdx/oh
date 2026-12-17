@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/ptytest"
+	"crdx.org/oh/pkg/ui/ansi"
 )
 
 func TestOnlyBothPartsOfTheTextSizingProtocolCountAsSupport(t *testing.T) {

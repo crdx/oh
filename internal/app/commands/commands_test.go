@@ -10,13 +10,15 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/dispatch"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type commandTestContext struct {
@@ -28,6 +30,7 @@ type commandTestContext struct {
 	success            string
 	paintedOver        []string
 	dialog             *modal.Content
+	view               overlay.Content
 }
 
 func newCommandTestContext(t *testing.T) *commandTestContext {
@@ -45,11 +48,31 @@ func newCommandTestContext(t *testing.T) *commandTestContext {
 func (self *commandTestContext) Emit(event agent.Event) { self.events = append(self.events, event) }
 func (self *commandTestContext) Send(string)            {}
 
-func (self *commandTestContext) Dialog(content modal.Content) {
-	self.dialog = &content
-	self.notice = strings.Join(content.Rows(0), "\n")
+func (self *commandTestContext) Dialog(content overlay.Content) {
+	self.view = content
 	self.hasOwnStyle = true
-	self.isListing = len(content.Sections) > 0
+	dialog, isModal := content.(*modal.Dialog)
+	if !isModal {
+		self.notice = drawnListing(content)
+		return
+	}
+	data := dialog.Content()
+	self.dialog = &data
+	self.notice = strings.Join(data.Rows(0), "\n")
+	self.isListing = true
+}
+
+const listingColumns, listingLines = 40, 50
+
+func drawnListing(content overlay.Content) string {
+	var rows []string
+	for _, row := range content.Draw(listingColumns, listingLines) {
+		if strings.TrimSpace(style.Plain(row)) == "" {
+			row = ""
+		}
+		rows = append(rows, row)
+	}
+	return strings.TrimRight(strings.Join(rows, "\n"), "\n")
 }
 
 func (self *commandTestContext) Notice(text string) {
@@ -606,24 +629,8 @@ func TestHelpAndCompletionDescribeEveryTarget(t *testing.T) {
 	}
 }
 
-func TestOnlyActionsThatTakeNamesContinueToTheNextValue(t *testing.T) {
-	registry := newCommandRegistry(t, fixtureEnvironment(t))
-	for _, prefix := range []string{"/task ", "/sub "} {
-		for _, action := range registry.Completions(prefix) {
-			if action.Description == "" || action.TakesArguments != (action.Label != pruneTaskAction) {
-				t.Errorf("unexpected action: %+v", action)
-			}
-			for _, choice := range registry.Completions(action.Text + " ") {
-				if choice.TakesArguments || choice.Description == "" || strings.ContainsAny(choice.Description, "\n\r\x1b") {
-					t.Errorf("unexpected name completion: %+v", choice)
-				}
-			}
-		}
-	}
-}
-
 func TestHelpLeavesOutItsOwnUsage(t *testing.T) {
-	got := helpDialog([]string{"/edit", "/help"}, "/help", nil).PrintText()
+	got := strings.Join(helpDialog([]string{"/edit", "/help"}, "/help", nil).Rows(0), "\n")
 	if strings.Contains(got, "/help") {
 		t.Errorf("got help %q", got)
 	}

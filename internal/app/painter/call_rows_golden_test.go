@@ -14,7 +14,6 @@ import (
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/pkg/agent"
@@ -25,6 +24,7 @@ import (
 	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/read"
 	"crdx.org/oh/pkg/toolbox/task"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")

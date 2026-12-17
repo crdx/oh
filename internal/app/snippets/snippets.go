@@ -12,10 +12,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/modal"
 )
 
 const (
@@ -119,7 +119,7 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 				return slash.Usage()
 			}
 
-			context.Dialog(helpDialog(set.GetHelpEntries(), snippetPrefix+help.Name))
+			context.Dialog(modal.New(helpDialog(set.GetHelpEntries(), snippetPrefix+help.Name)))
 			return nil
 		},
 	}
@@ -141,9 +141,8 @@ func helpDialog(entries []slash.HelpEntry, hiddenUsage string) modal.Content {
 		return modal.Empty(tr.SnippetsDialogTitle, tr.NoSnippets)
 	}
 	return modal.Content{
-		Title:        tr.SnippetsDialogTitle,
-		PrintHeading: tr.SnippetsDialogTitle,
-		Sections:     []modal.Section{snippets},
+		Title: tr.SnippetsDialogTitle,
+		Body:  modal.Sections(snippets),
 	}
 }
 

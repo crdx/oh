@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/sandbox"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestURLLinkKeepsTheCompleteAddressVisible(t *testing.T) {

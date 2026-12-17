@@ -16,7 +16,7 @@ import (
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/internal/util/pathutil"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
 )
 

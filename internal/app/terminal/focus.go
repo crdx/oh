@@ -3,7 +3,7 @@ package terminal
 import (
 	"sync/atomic"
 
-	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 type focus struct {

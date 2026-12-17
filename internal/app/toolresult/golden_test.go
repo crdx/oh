@@ -10,8 +10,8 @@ import (
 
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/internal/toolresult"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/bash"

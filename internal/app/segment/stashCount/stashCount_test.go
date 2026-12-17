@@ -5,7 +5,7 @@ import (
 
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/stashCount"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type options struct{}

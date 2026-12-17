@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/usage"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")

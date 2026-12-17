@@ -29,13 +29,13 @@ import (
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/textsizing"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/sim"
 	"crdx.org/oh/internal/util/pathutil"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/sandbox"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 const (

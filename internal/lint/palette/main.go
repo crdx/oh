@@ -14,7 +14,7 @@ import (
 const message = "paint through the style palette, so every terminal background gets a colour made for it"
 
 var paletteOwners = []string{
-	"internal/app/style/",
+	"pkg/ui/style/",
 	"internal/app/graphics/",
 }
 

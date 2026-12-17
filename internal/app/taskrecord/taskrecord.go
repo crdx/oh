@@ -15,13 +15,13 @@ import (
 	"crdx.org/oh/internal/app/access"
 	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/state"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (

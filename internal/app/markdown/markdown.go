@@ -13,9 +13,9 @@ import (
 	"github.com/yuin/goldmark/text"
 
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/mermaid"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const tab = "    "

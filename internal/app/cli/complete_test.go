@@ -12,8 +12,8 @@ import (
 
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/model"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/strutil"
 )
 
 func writeStoredSession(t *testing.T, directory string, workspaceDir string, name string, started string) {

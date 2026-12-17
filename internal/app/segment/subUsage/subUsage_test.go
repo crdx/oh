@@ -11,12 +11,12 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/usage"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/req"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type noOptions struct{}

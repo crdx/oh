@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/turn"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var _ segment.Refresher = state{}

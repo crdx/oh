@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"os"
 
-	"crdx.org/oh/internal/app/tty"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 func (self *Terminal) reportWorkspace() {

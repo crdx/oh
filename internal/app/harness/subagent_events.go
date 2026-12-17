@@ -10,6 +10,7 @@ import (
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/painter"
+	"crdx.org/oh/internal/app/preview"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagents"
 	"crdx.org/oh/pkg/agent"
@@ -27,6 +28,7 @@ type childState struct {
 	deliveryAt   time.Time
 	runningNames []string
 	spend        spendLedger
+	views        map[string]*preview.Watch
 }
 
 type spendLedger struct {

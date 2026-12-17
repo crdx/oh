@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode"
 
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (

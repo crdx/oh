@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestEveryPieceOfWorkIsWatchedFromItsStartToItsEnd(t *testing.T) {

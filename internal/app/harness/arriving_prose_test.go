@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/ansi"
 )
 
 const arrivingProseLines = 12

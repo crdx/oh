@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"time"
 
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/revocation"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type AnswerRevocations struct {

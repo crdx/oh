@@ -19,10 +19,10 @@ import (
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/store"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/format"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const Usage = `oh --ctl migrate — bring configuration and stored data up to date

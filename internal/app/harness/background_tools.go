@@ -12,13 +12,13 @@ import (
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/toolset"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/forward"
 	"crdx.org/oh/pkg/toolbox/task"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 type backgroundOptions struct {

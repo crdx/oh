@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"strings"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/input"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (

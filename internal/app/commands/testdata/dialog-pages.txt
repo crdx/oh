@@ -56,8 +56,8 @@
          ╰────────────────────────────────────────────────────────────────────────────╯
 --- page down / 96 columns ---
          ╭── Help ────────────────────────────────────────────────────────────────────╮
-         │   /edit     <target>                                                      █│
-         │   /info                                                                   ░│
+         │   /edit     <target>                                                      ░│
+         │   /info                                                                   █│
          │   /open     <target>                                                      ░│
          │   /new      [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f         ░│
          │             <session>]                                                    ░│
@@ -184,96 +184,96 @@
      ╰────────────────────────────────────────╯
 === /tasks ===
 --- open / 96 columns ---
-         ╭── Tasks ───────────────────────────────────────────────────────────────────╮
-         │ Running                                                                   █│
-         │   build-1   —  $ just check                                               █│
-         │   build-2   —  $ just check                                               ░│
-         │   build-3   —  $ just check                                               ░│
-         │   build-4   —  $ just check                                               ░│
-         │   build-5   —  $ just check                                               ░│
-         ╰────────────────────────────────────────────────────────────────────────────╯
+         ╭── Tasks › build-12 ────────────────────────────────────────────────────────╮
+         │   build-7                    — │                                           │
+         │   build-8                    — │                                           │
+         │   build-9                    — │                                           │
+         │   build-10                   — │                                           │
+         │   build-11                   — │                                           │
+         │ › build-12                   — │                                           │
+         ╰─────────────────────────────────────────────────────────────────────── — ──╯
 --- page down / 96 columns ---
-         ╭── Tasks ───────────────────────────────────────────────────────────────────╮
-         │   build-6   —  $ just check                                               ░│
-         │   build-7   —  $ just check                                               ░│
-         │   build-8   —  $ just check                                               ░│
-         │   build-9   —  $ just check                                               █│
-         │   build-10  —  $ just check                                               █│
-         │   build-11  —  $ just check                                               ░│
-         ╰────────────────────────────────────────────────────────────────────────────╯
+         ╭── Tasks › build-12 ────────────────────────────────────────────────────────╮
+         │   build-7                    — │                                           │
+         │   build-8                    — │                                           │
+         │   build-9                    — │                                           │
+         │   build-10                   — │                                           │
+         │   build-11                   — │                                           │
+         │ › build-12                   — │                                           │
+         ╰─────────────────────────────────────────────────────────────────────── — ──╯
 --- narrower / 52 columns ---
-     ╭── Tasks ───────────────────────────────╮
-     │   build-6   —  $ just check           ░│
-     │   build-7   —  $ just check           ░│
-     │   build-8   —  $ just check           ░│
-     │   build-9   —  $ just check           █│
-     │   build-10  —  $ just check           █│
-     │   build-11  —  $ just check           ░│
-     ╰────────────────────────────────────────╯
+     ╭── Tasks › build-12 ────────────────────╮
+     │   build-7                            — │
+     │   build-8                            — │
+     │   build-9                            — │
+     │   build-10                           — │
+     │   build-11                           — │
+     │ › build-12                           — │
+     ╰─────────────────────────────────── — ──╯
 --- end / 52 columns ---
-     ╭── Tasks ───────────────────────────────╮
-     │   build-7   —  $ just check           ░│
-     │   build-8   —  $ just check           ░│
-     │   build-9   —  $ just check           ░│
-     │   build-10  —  $ just check           ░│
-     │   build-11  —  $ just check           █│
-     │   build-12  —  $ just check           █│
-     ╰────────────────────────────────────────╯
+     ╭── Tasks › build-12 ────────────────────╮
+     │   build-7                            — │
+     │   build-8                            — │
+     │   build-9                            — │
+     │   build-10                           — │
+     │   build-11                           — │
+     │ › build-12                           — │
+     ╰─────────────────────────────────── — ──╯
 --- home / 52 columns ---
-     ╭── Tasks ───────────────────────────────╮
-     │ Running                               █│
-     │   build-1   —  $ just check           █│
-     │   build-2   —  $ just check           ░│
-     │   build-3   —  $ just check           ░│
-     │   build-4   —  $ just check           ░│
-     │   build-5   —  $ just check           ░│
-     ╰────────────────────────────────────────╯
+     ╭── Tasks › build-1 ─────────────────────╮
+     │ Running                                │
+     │ › build-1                            — │
+     │   build-2                            — │
+     │   build-3                            — │
+     │   build-4                            — │
+     │   build-5                            — │
+     ╰─────────────────────────────────── — ──╯
 === /subs ===
 --- open / 96 columns ---
-         ╭── Subagents ───────────────────────────────────────────────────────────────╮
-         │ Running                                                                   █│
-         │   calm-wren  —    Reading the docs                                        █│
-         │                                                                           ░│
-         │ Finished                                                                  ░│
-         │   swift-01  —    Checking a package                                       ░│
-         │   swift-02  —    Checking a package                                       ░│
-         ╰────────────────────────────────────────────────────────────────────────────╯
+         ╭── Subagents › 🐦 calm-wren ────────────────────────────────────────────────╮
+         │ Running                        │ line 19                                  ░│
+         │ › 🐦 calm-wren               — │ line 20                                  ░│
+         │                                │ line 21                                  ░│
+         │ Finished                       │ line 22                                  ░│
+         │   swift-01                   — │ line 23                                  ░│
+         │   swift-02                   — │ line 24                                  █│
+         ╰──────────────────────────────────────────────────────── Claude Haiku@med ──╯
 --- page down / 96 columns ---
-         ╭── Subagents ───────────────────────────────────────────────────────────────╮
-         │   swift-03  —    Checking a package                                       ░│
-         │   swift-04  —    Checking a package                                       ░│
-         │   swift-05  —    Checking a package                                       █│
-         │   swift-06  —    Checking a package                                       █│
-         │   swift-07  —    Checking a package                                       ░│
-         │   swift-08  —    Checking a package                                       ░│
-         ╰────────────────────────────────────────────────────────────────────────────╯
+         ╭── Subagents › 🐦 calm-wren ────────────────────────────────────────────────╮
+         │ Running                        │ line 19                                  ░│
+         │ › 🐦 calm-wren               — │ line 20                                  ░│
+         │                                │ line 21                                  ░│
+         │ Finished                       │ line 22                                  ░│
+         │   swift-01                   — │ line 23                                  ░│
+         │   swift-02                   — │ line 24                                  █│
+         ╰──────────────────────────────────────────────────────── Claude Haiku@med ──╯
 --- narrower / 52 columns ---
-     ╭── Subagents ───────────────────────────╮
-     │   swift-02  —    Checking a package   ░│
-     │   swift-03  —    Checking a package   ░│
-     │   swift-04  —    Checking a package   █│
-     │   swift-05  —    Checking a package   █│
-     │   swift-06  —    Checking a package   ░│
-     │   swift-07  —    Checking a package   ░│
-     ╰────────────────────────────────────────╯
+     ╭── Subagents › 🐦 calm-wren ────────────╮
+     │ Running                                │
+     │ › 🐦 calm-wren                       — │
+     │                                        │
+     │ Finished                               │
+     │   swift-01                           — │
+     │   swift-02                           — │
+     ╰──────────────────── Claude Haiku@med ──╯
 --- end / 52 columns ---
-     ╭── Subagents ───────────────────────────╮
-     │   swift-07  —    Checking a package   ░│
-     │   swift-08  —    Checking a package   ░│
-     │   swift-09  —    Checking a package   ░│
-     │   swift-10  —    Checking a package   ░│
-     │   swift-11  —    Checking a package   █│
-     │   swift-12  —    Checking a package   █│
-     ╰────────────────────────────────────────╯
+     ╭── Subagents › swift-12 ────────────────╮
+     │   swift-07                           — │
+     │   swift-08                           — │
+     │   swift-09                           — │
+     │   swift-10                           — │
+     │   swift-11                           — │
+     │ › swift-12                           — │
+     ╰──────────────────── Claude Haiku@med ──╯
 --- home / 52 columns ---
-     ╭── Subagents ───────────────────────────╮
-     │ Running                               █│
-     │   calm-wren  —                        █│
-     │     Reading the docs                  ░│
-     │                                       ░│
-     │ Finished                              ░│
-     │   swift-01  —    Checking a package   ░│
-     ╰────────────────────────────────────────╯
+     ╭── Subagents › 🐦 calm-wren ────────────╮
+     │ Running                                │
+     │ › 🐦 calm-wren                       — │
+     │                                        │
+     │ Finished                               │
+     │   swift-01                           — │
+     │   swift-02                           — │
+     ╰──────────────────── Claude Haiku@med ──╯
 === //help ===
 --- open / 96 columns ---
          ╭── Snippets ────────────────────────────────────────────────────────────────╮
@@ -320,7 +320,7 @@
      │ //check-1                             ░│
      │   Check the package and report the    ░│
      ╰────────────────────────────────────────╯
-=== /task cat watch ===
+=== task output watch ===
 --- open / 96 columns ---
          ╭── Task: watch ─────────────────────────────────────────────────────────────╮
          │ Reading files                                                             ░│

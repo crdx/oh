@@ -20,11 +20,11 @@ import (
 	"crdx.org/oh/internal/app/ctl/console"
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/store"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/format"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const Usage = `oh --ctl check — check configuration and stored session health

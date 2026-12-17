@@ -10,7 +10,7 @@ import (
 	"crdx.org/oh/internal/app/bar"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var barRulers = [][3]segment.Position{

@@ -5,9 +5,9 @@ import (
 
 	"crdx.org/oh/internal/app/editor"
 	"crdx.org/oh/internal/app/hostcommand"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func watched(handler Handler) Handler {

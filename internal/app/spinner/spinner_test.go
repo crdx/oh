@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/spinner"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestActivityIsTwoCellsWide(t *testing.T) {

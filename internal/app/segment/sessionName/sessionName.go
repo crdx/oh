@@ -3,8 +3,8 @@ package sessionName
 import (
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type state struct {

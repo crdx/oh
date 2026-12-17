@@ -22,9 +22,9 @@ import (
 	"crdx.org/oh/internal/app/segment/scrollOverflow"
 	"crdx.org/oh/internal/app/segment/workspaceDir"
 	"crdx.org/oh/internal/app/snippets"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestConfiguredSkillDirectoriesResolvesAbsoluteRelativeAndHomePaths(t *testing.T) {

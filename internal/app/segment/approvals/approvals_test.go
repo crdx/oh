@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var startedAt = time.Date(2026, time.November, 3, 12, 0, 0, 0, time.UTC)

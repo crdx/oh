@@ -17,10 +17,10 @@ import (
 	"crdx.org/oh/internal/app/gitrepo"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/fit"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/util/pathutil"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var _ segment.Refresher = &state{}

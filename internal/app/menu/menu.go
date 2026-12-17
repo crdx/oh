@@ -10,10 +10,10 @@ import (
 
 	"golang.org/x/term"
 
-	"crdx.org/oh/internal/app/ansi"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/tty"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 const (

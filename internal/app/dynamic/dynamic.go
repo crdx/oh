@@ -6,10 +6,10 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/spinner"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/util"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (
@@ -306,9 +306,9 @@ func (self *Block) line(row row, columns int) string {
 		label = label.Elide(room)
 	}
 
-	line := util.JoinNonEmpty(label.Render(), result, summaryText(row.state, summary))
+	line := strutil.JoinNonEmpty(label.Render(), result, summaryText(row.state, summary))
 	if aside := asideText(row.label); aside != "" && (columns <= 0 || style.Width(line)+1+width.Of(aside) <= columns) {
-		line = util.JoinNonEmpty(line, style.Reasoning(aside))
+		line = strutil.JoinNonEmpty(line, style.Reasoning(aside))
 	}
 
 	return line
@@ -416,7 +416,7 @@ func getResultText(mark string, took time.Duration, timeLimit time.Duration, mea
 		}
 	}
 
-	return util.JoinNonEmpty(mark, waitedText, measuredText)
+	return strutil.JoinNonEmpty(mark, waitedText, measuredText)
 }
 
 func glyph(state RowState) string {

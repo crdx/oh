@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode"
 
-	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 const fuzzedPasteLength = 512

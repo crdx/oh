@@ -6,9 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/output"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/overlay"
 )
 
 func TestGoldenLiveModalKeepsThePageUntilTheReaderReturnsToTheEnd(t *testing.T) {
@@ -23,9 +24,9 @@ func TestGoldenLiveModalKeepsThePageUntilTheReaderReturnsToTheEnd(t *testing.T) 
 	text := "one\ntwo\nthree\nfour\nfive\nsix"
 	var failure error
 	reads := 0
-	err := modal.ShowLive(rig.app.showDialog, func() (modal.Content, error) {
+	err := modal.ShowLive(func(content overlay.Content) { rig.app.openDialog(content, "") }, func() (modal.Content, error) {
 		reads++
-		return modal.Content{Title: "Output", Text: text}, failure
+		return modal.Content{Title: "Output", Body: modal.Text(text)}, failure
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -79,7 +80,7 @@ func TestGoldenLiveModalKeepsThePageUntilTheReaderReturnsToTheEnd(t *testing.T) 
 	capture("8. shorter output")
 	rig.press(key.Key{Code: key.Escape})
 	rig.requireInput("draft")
-	if reads != 8 || !rig.app.dialog.NextRefresh().IsZero() {
+	if reads != 8 || !rig.app.nextDialogRefresh().IsZero() {
 		t.Fatalf("unexpected refresh after dismissal, %d reads", reads)
 	}
 	requireSameVisibleScreenOfSize(t, "live modal closed", columns, lines, original, rig.drawn.String())

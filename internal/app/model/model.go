@@ -18,13 +18,13 @@ import (
 	"strings"
 	"time"
 
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/modelsdev"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/provider/anthropic"
 	"crdx.org/oh/pkg/provider/codex"
 	"crdx.org/oh/pkg/provider/opencodego"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const refreshMessage = "Refreshing the model list..."

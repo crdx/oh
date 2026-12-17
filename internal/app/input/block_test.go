@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestTheRuleIsExactlyAsWideAsTheScreen(t *testing.T) {

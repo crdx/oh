@@ -4,7 +4,7 @@ import (
 	"slices"
 
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 type speedDial struct {

@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/location"
-	"crdx.org/oh/internal/app/subagentview"
+	"crdx.org/oh/internal/app/preview"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/toolresult"
@@ -81,9 +81,9 @@ func view(directory string, url string, columns int) (string, error) {
 			return "", err
 		}
 		if !session.Exists(directory, reference.SessionName) {
-			return "", subagentview.ErrConversationGone
+			return "", preview.ErrConversationGone
 		}
-		rows, err := subagentview.Read(
+		rows, err := preview.Read(
 			session.ChildrenDir(directory, reference.SessionName),
 			reference.SubagentName,
 			money.Dollar(),

@@ -40,7 +40,6 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/bar"
 	"crdx.org/oh/internal/app/call"
@@ -56,19 +55,16 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/editor"
 	"crdx.org/oh/internal/app/environment"
-	"crdx.org/oh/internal/app/escape"
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/feedback"
 	"crdx.org/oh/internal/app/hostcommand"
 	"crdx.org/oh/internal/app/input"
 	"crdx.org/oh/internal/app/interaction"
 	"crdx.org/oh/internal/app/interrupt"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/metrics"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/notification"
 	"crdx.org/oh/internal/app/output"
@@ -110,7 +106,6 @@ import (
 	"crdx.org/oh/internal/app/startup"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/store/transcript"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagents"
 	"crdx.org/oh/internal/app/taskrecord"
@@ -118,11 +113,9 @@ import (
 	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/trigger"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/usage"
 	"crdx.org/oh/internal/app/vt"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/auth"
 	"crdx.org/oh/internal/file"
@@ -136,7 +129,6 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/imageutil"
 	"crdx.org/oh/internal/util/pathutil"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/internal/waiting"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/provider/anthropic"
@@ -145,6 +137,7 @@ import (
 	"crdx.org/oh/pkg/provider/opencodego"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/command"
@@ -158,6 +151,13 @@ import (
 	"crdx.org/oh/pkg/toolbox/read"
 	"crdx.org/oh/pkg/toolbox/task"
 	"crdx.org/oh/pkg/toolbox/title"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/escape"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/tty"
+	"crdx.org/oh/pkg/ui/width"
 	"crdx.org/oh/pkg/wire/openai/chatcompletions"
 )
 
@@ -6155,7 +6155,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"subagent-conversation":    {".ansi", ".screen"},
 		"subagent-modal":           {".ansi", ".screen"},
 		"subagent-modal-live":      {".ansi", ".screen"},
-		"subagent-code":            {".screen", ".txt"},
+		"subagent-code":            {".screen"},
 		"context-command":          {".screen"},
 		"rotation-persistence":     {".screen"},
 		"startup-model-selection":  {".txt"},
@@ -16216,17 +16216,14 @@ func TestRestoredGrantCorrectionRemainsPendingUntilATurnCanTellTheModel(t *testi
 func TestReadingASubagentDuringATurnDoesNotInterruptIt(t *testing.T) {
 	for _, interruptOnEnter := range []bool{false, true} {
 		for _, keypress := range []key.Key{{Code: key.Enter}, {Code: key.Enter, Mod: key.Alt}} {
-			isShown := false
 			set, err := commands.New(commands.Options{
 				Workspace: work.At(t.TempDir()),
 				Subagents: commands.Subagents{
-					List: func() []commands.SubagentListing {
-						return []commands.SubagentListing{{Name: "quiet-otter"}}
+					Progress: func() []commands.SubagentProgress {
+						return []commands.SubagentProgress{{Name: "quiet-otter", State: "running", IsLive: true}}
 					},
-					Progress: func() []commands.SubagentProgress { return nil },
-					Show: func(name string) error {
-						isShown = name == "quiet-otter"
-						return nil
+					Conversation: func(name string) (modal.Content, error) {
+						return modal.Content{Title: name}, nil
 					},
 				},
 			})
@@ -16240,8 +16237,9 @@ func TestReadingASubagentDuringATurnDoesNotInterruptIt(t *testing.T) {
 			}
 			history := edit.NewHistory("", historyLimit)
 			inputLine := edit.NewInput(history)
-			inputLine.SetText("/sub cat quiet-otter")
+			inputLine.SetText("/subs")
 			self.apply(inputLine, history, keypress)
+			isShown := self.dialog != nil
 			if !isShown || self.currentTurn.Cancelled() || !self.currentTurn.Running() {
 				t.Errorf("enter_interrupts=%t key=%+v: shown=%t cancelled=%t running=%t", interruptOnEnter, keypress, isShown, self.currentTurn.Cancelled(), self.currentTurn.Running())
 			}

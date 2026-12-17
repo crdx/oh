@@ -6,12 +6,12 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/ansi"
 )
 
 type proseJournal struct {

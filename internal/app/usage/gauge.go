@@ -8,7 +8,7 @@ import (
 	"sync"
 
 	"crdx.org/oh/internal/app/graphics"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (

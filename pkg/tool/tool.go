@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 )
 
 type Tool interface {

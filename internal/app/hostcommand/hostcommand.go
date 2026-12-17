@@ -13,8 +13,8 @@ import (
 
 	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/util"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 )
 
 const Ran agent.Kind = "host_command_ran"

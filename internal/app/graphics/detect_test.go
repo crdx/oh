@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/ptytest"
-	"crdx.org/oh/internal/app/tty"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 func answeringTerminal(t *testing.T, reply string) *os.File {

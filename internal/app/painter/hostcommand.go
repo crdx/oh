@@ -7,11 +7,11 @@ import (
 
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/dynamic"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/toolbox/bash"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const hostCommandOutputIndent = "  "

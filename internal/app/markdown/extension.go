@@ -5,7 +5,7 @@ import (
 
 	"github.com/yuin/goldmark/extension/ast"
 
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func isTable(node any) bool {

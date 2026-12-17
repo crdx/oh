@@ -6,11 +6,11 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/location"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestInProcessStoredTaskRunIncludesItsInvocationAndOutput(t *testing.T) {

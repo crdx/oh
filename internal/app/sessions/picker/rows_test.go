@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/menu"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (

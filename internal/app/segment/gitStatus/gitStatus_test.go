@@ -11,10 +11,10 @@ import (
 
 	"crdx.org/oh/internal/app/gitrepo"
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/sandbox/testexec"
+	"crdx.org/oh/pkg/ui/style"
 	"github.com/BurntSushi/toml"
 )
 

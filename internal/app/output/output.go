@@ -6,12 +6,12 @@ import (
 	"strings"
 	"sync"
 
-	"crdx.org/oh/internal/app/escape"
 	"crdx.org/oh/internal/app/graphics"
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/tty"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/escape"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/tty"
+	"crdx.org/oh/pkg/ui/width"
 
 	"golang.org/x/term"
 )

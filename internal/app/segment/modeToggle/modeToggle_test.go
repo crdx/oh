@@ -7,7 +7,7 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/modeToggle"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestEveryCapabilitySetKeepsTheSameLetters(t *testing.T) {

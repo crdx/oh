@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/bash"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type ToolLookup func(string) (tool.Tool, bool)

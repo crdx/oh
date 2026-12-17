@@ -13,9 +13,7 @@
   /grants
   /revoke   \e[38;2;150;152;150m<target>...\e[0m
   /tasks
-  /task     \e[38;2;150;152;150m{status|cat|stop|restart|discard} <name> | prune\e[0m
   /subs
-  /sub      \e[38;2;150;152;150mcat <name>\e[0m
   /fork     \e[38;2;150;152;150m[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]\e[0m
 
 \e[38;2;129;162;190mTargets\e[0m

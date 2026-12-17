@@ -11,11 +11,11 @@ import (
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/sessions/picker"
 	"crdx.org/oh/internal/app/store"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 
 	"crdx.org/oh/internal/app/sessions"
 )

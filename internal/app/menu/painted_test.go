@@ -14,10 +14,10 @@ import (
 	"testing/synctest"
 	"time"
 
-	"crdx.org/oh/internal/app/ansi"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")

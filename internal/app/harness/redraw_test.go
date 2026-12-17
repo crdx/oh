@@ -8,16 +8,16 @@ import (
 	"testing/synctest"
 	"time"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/feedback"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 var controlL = key.Key{Code: key.Rune, Value: 'l', Mod: key.Ctrl}

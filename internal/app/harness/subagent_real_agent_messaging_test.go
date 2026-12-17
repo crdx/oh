@@ -11,16 +11,16 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/interaction"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/ptytest"
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/subagentrecord"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/toolbox/messageparent"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 func TestInProcessASubagentMessagesItsParentMidRunWithRealAgentStates(t *testing.T) {

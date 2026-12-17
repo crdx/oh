@@ -17,6 +17,8 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 		section("General",
 			key("^/ or ^?", "Toggle this reference"),
 			key("^L", "Repaint the conversation"),
+			key("^O", "Toggle the subagents dialog"),
+			key("^T", "Toggle the tasks dialog"),
 			key("^D", "Quit when idle with an empty draft"),
 			when(sendNow, "Draft", "Send now, stopping any running turn"),
 			when(queue, "Draft", "Send when idle, queue during a turn"),
@@ -40,6 +42,15 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			when("Tab", "Snippet", "Expand it at the end of the draft"),
 			when("Tab", "Empty Draft", "Cycle speed dial"),
 			when("Up, Down", "Dialog or Question", "Scroll by line"),
+			when("Up, Down", "List", "Choose an item"),
+			when("Right or Enter", "List", "Read the chosen item"),
+			when("Left or Esc", "Pane", "Return to the list"),
+		),
+		section("Tasks",
+			key("s", "Stop the chosen task"),
+			key("r", "Restart the chosen task"),
+			key("d", "Stop and remove the chosen task"),
+			key("p", "Remove every finished task"),
 		),
 		section("Editing",
 			key("^R", "Search input history; repeat for the previous match"),
@@ -70,7 +81,7 @@ const (
 	InfoDialogTitle      = "Session"   // for /info
 	EmptySegments        = "(empty)"   // Labels the segments that show no value in /info.
 	TasksDialogTitle     = "Tasks"     // for /tasks
-	TaskOutputTitle      = "Task: %s"  // Names the task in /task cat, as in "Task: build".
+	TaskOutputTitle      = "Task: %s"  // Names the task in the /tasks pane, as in "Task: build".
 	SubagentsDialogTitle = "Subagents" // for /subs
 	SnippetsDialogTitle  = "Snippets"  // for //help
 )
@@ -93,9 +104,7 @@ const (
 	GrantsDescription      = "list effective access, ports, and approvals"     // for /grants
 	RevokeDescription      = "revoke a listed target"                          // for /revoke
 	TasksDescription       = "list this session's background tasks"            // for /tasks
-	TaskDescription        = "manage background tasks"                         // for /task
-	SubagentsDescription   = "list this session's subagents"                   // for /subs
-	SubagentDescription    = "read a subagent's conversation"                  // for /sub
+	SubagentsDescription   = "browse this session's subagents and their chats" // for /subs
 	SnippetsDescription    = "list the configured snippets"                    // for //help
 )
 
@@ -158,21 +167,10 @@ const (
 	ModelContextSize = "%s context"    // The number of tokens in the context window, as in "200K context".
 )
 
-// TaskActionDescriptions explains the actions in the /task completion list.
-var TaskActionDescriptions = map[string]string{
-	"cat":     "Show the task output",
-	"discard": "Stop and remove the task",
-	"prune":   "Remove all finished tasks",
-	"restart": "Run the task again",
-	"status":  "Show the task status",
-	"stop":    "Stop the task",
-}
-
-// These descriptions appear beside the arguments to /grant and /sub.
+// These descriptions appear beside the arguments to /grant.
 const (
-	GrantReadAccess   = "Read only"
-	GrantWriteAccess  = "Read and write"
-	SubagentCatAction = "Show the subagent conversation"
+	GrantReadAccess  = "Read only"
+	GrantWriteAccess = "Read and write"
 )
 
 // The sources of model context that /ctx lists. A heading comes above the sources of each kind.
@@ -194,11 +192,10 @@ const (
 // in "docs: running for 12s, run 2, respawns on exit".
 const (
 	NoTasks                = "No background tasks."            // instead of the list when no task exists
-	TasksHeading           = "Background tasks"                // heads the list of tasks in print mode
-	TaskRestarted          = "Restarted %s as run %d."         // after /task restart, as in "Restarted build as run 2."
-	TaskDiscarded          = "Discarded %s."                   // after /task discard, as in "Discarded docs: stopped."
-	NoFinishedTasks        = "No finished tasks to prune."     // after /task prune when no task has finished
-	TasksPruned            = "Pruned %s."                      // after /task prune, as in "Pruned build, docs."
+	TaskRestarted          = "Restarted %s as run %d."         // after r in /tasks, as in "Restarted build as run 2."
+	TaskDiscarded          = "Discarded %s."                   // after d in /tasks, as in "Discarded docs: stopped."
+	NoFinishedTasks        = "No finished tasks to prune."     // after p in /tasks when no task has finished
+	TasksPruned            = "Pruned %s."                      // after p in /tasks, as in "Pruned build, docs."
 	UnknownDuration        = "—"                               // The task or subagent has no recorded time.
 	ActivityWithState      = "%s (%s)"                         // Without colour, show the time or run with its state. Examples: "3s (done)", "×2 (failed)".
 	TaskExitStatus         = "[exited %s]"                     // The exit code after the command or in its frame. Examples: "[exited 1]", "[exited 127]".
@@ -207,22 +204,15 @@ const (
 	StateAfterDuration     = "%s after %s"                     // A task that did not finish successfully, as in "failed after 3m".
 	TaskWaitingForApproval = "waiting for user approval"       // instead of "running" when a task needs approval
 	TaskApprovalWait       = "%s; waited %s for user approval" // as in "finished after 1s; waited 44s for user approval"
-	SilentTask             = "%s with no output"               // a task that wrote nothing, as in "running for 12s with no output"
 	TaskRun                = "run %d"                          // the run of a restarted task, as in "run 2"
 	TaskRunMarker          = "×%d"                             // The run number in the task frame, as in "×3, 5s".
-	PreviousTaskRun        = "Run %d: %s"                      // An earlier run in /task cat, as in "Run 1: failed".
-	CurrentTaskRun         = "Current run"                     // Separates the latest output from earlier runs.
 	TaskRespawns           = "respawns on exit"                // a task that starts again when it exits
 )
 
-// The subagents that /subs lists and /sub reads. A row shows the activity, as in "4 tool calls,
-// last: Reading the parser".
+// The subagents that /subs lists beside the chat of the chosen one.
 const (
-	SubagentDialogTitle = "Subagent: %s"         // The child name in /sub cat, as in "Subagent: tame-adder".
-	NoSubagents         = "No subagents."        // instead of the list when no subagent exists
-	NoSubagentNamed     = "no subagent named %s" // refuses /sub cat with an unknown name
-	ToolCallNoun        = "tool call"            // the count of tool calls, as in "1 tool call", with "s" added for more than one
-	LastIntent          = "%s, last: %s"         // the activity of a running subagent, as in "4 tool calls, last: Reading the parser"
+	NoSubagents     = "No subagents." // instead of the list when no subagent exists
+	DetailSeparator = " · "           // between the parts of a status, as in "1m 30s · Claude Haiku@med"
 )
 
 // The access that /grants lists. A heading comes above each kind of access. An approval row ends

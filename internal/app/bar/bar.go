@@ -9,7 +9,6 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/cycle"
 	"crdx.org/oh/internal/app/input"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/segment"
@@ -36,7 +35,6 @@ import (
 	"crdx.org/oh/internal/app/segment/turnCount"
 	"crdx.org/oh/internal/app/segment/turnTimer"
 	"crdx.org/oh/internal/app/segment/workspaceDir"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagents"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/turn"
@@ -47,6 +45,8 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (

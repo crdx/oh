@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const deviceReply = "\x1b[?62;4c"

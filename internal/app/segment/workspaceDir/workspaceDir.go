@@ -7,9 +7,9 @@ import (
 
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (

@@ -8,9 +8,9 @@ import (
 
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {

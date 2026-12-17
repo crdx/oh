@@ -22,8 +22,8 @@ import (
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/pathutil"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 	"mvdan.cc/sh/v3/syntax"
 )
 

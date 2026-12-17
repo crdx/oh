@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func undoFixture(t *testing.T) (*App, *plainTurnProvider, *edit.Input, *edit.History, *bytes.Buffer) {

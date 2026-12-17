@@ -6,12 +6,12 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/commands"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func slashGoldenRegistry(t *testing.T) slash.Registry {

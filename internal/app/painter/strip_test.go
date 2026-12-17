@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestAThoughtLosesOnlyTheMarkdownThatWouldHaveBeenDrawn(t *testing.T) {

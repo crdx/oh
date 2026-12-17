@@ -1,6 +1,4 @@
 === snippets configured ===
-Snippets
-
 //add <args>      [38;2;150;152;150mAdd a task, then continue.[0m
 //ask <question>  [38;2;150;152;150mAnswer without making changes.[0m
 //note

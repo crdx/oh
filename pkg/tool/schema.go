@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 )
 
 type DataType string

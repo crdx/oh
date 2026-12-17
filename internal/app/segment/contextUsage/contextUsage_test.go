@@ -6,7 +6,7 @@ import (
 
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/contextUsage"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 type noOptions struct{}

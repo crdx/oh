@@ -13,7 +13,7 @@ import (
 
 	"crdx.org/oh/internal/app/graphics"
 	"crdx.org/oh/internal/app/pictures"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (

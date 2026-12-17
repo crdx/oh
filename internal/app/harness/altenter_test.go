@@ -10,10 +10,10 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/hostcommand"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestLeadingSpacesStayLiteralAtStartupAndInPlainMode(t *testing.T) {

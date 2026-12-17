@@ -11,9 +11,9 @@ import (
 	"crdx.org/oh/internal/app/schedule"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/fit"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (

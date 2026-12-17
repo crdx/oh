@@ -15,14 +15,14 @@ import (
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/segment/fastMode"
 	"crdx.org/oh/internal/app/sessions/picker"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/table"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/util"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/table"
+	"crdx.org/oh/pkg/ui/width"
 
 	"crdx.org/oh/internal/app/sessions"
 )

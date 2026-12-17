@@ -12,7 +12,6 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/interrupt"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/notification"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/subagentrecord"
@@ -21,6 +20,7 @@ import (
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/sim"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func wakingNotices() map[string]func(*App) {

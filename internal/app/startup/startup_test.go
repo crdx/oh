@@ -7,8 +7,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var startupDate = time.Date(2026, time.October, 2, 9, 0, 0, 0, time.UTC)

@@ -5,9 +5,9 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestFocusFollowsTheInteractiveTerminal(t *testing.T) {

@@ -15,12 +15,12 @@ import (
 
 	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/model"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/money"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const journalProvider = "codex"

@@ -7,8 +7,8 @@ import (
 	"crdx.org/oh/internal/app/schedule"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/fit"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (

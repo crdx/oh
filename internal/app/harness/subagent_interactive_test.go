@@ -2,7 +2,6 @@ package harness
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -14,6 +13,7 @@ import (
 
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagents"
@@ -273,8 +273,14 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed.waitFor(followedUpAnswer)
 	resumed.waitToSettle()
 	resumed.requireShown(secondChildAnswer)
-	resumed.typeText("/sub cat " + reader.Name + pressEnter)
-	resumed.waitFor(fmt.Sprintf(tr.SubagentDialogTitle, reader.Name))
+	resumed.typeText("/subs" + pressEnter)
+	resumed.waitFor(tr.SubagentsDialogTitle)
+	const pressHome, pressDown = "\x1b[H", "\x1b[B"
+	resumed.typeAndSettle(pressHome)
+	for range slices.Index(family.order, reader.Name) {
+		resumed.typeAndSettle(pressDown)
+	}
+	resumed.waitFor(commands.SubagentLabel(reader.Name, ""))
 	resumed.waitToSettle()
 	resumed.requireShown("Read the README and quote it")
 	resumed.requireShown("README.md")

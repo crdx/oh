@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func inputFromKeys(t *testing.T, text string) *Input {
@@ -1045,5 +1045,40 @@ func TestShiftControlSPopsWithoutChangingTheDraft(t *testing.T) {
 	}
 	if got := self.Text(); got != "current task" {
 		t.Errorf("pop action changed the draft to %q", got)
+	}
+}
+
+func dispatchedClear(between key.Key, isApplied bool) string {
+	self := NewInput(nil)
+	self.SetText("draft")
+	apply := func(keypress key.Key) func() bool {
+		return func() bool {
+			self.Apply(keypress, false)
+			return true
+		}
+	}
+
+	self.Dispatch(controlC, apply(controlC))
+	if isApplied {
+		self.Dispatch(between, apply(between))
+	} else {
+		self.Dispatch(between, func() bool { return true })
+	}
+	self.Dispatch(controlC, apply(controlC))
+
+	return self.Text()
+}
+
+func TestAKeyTheInputNeverTakesBreaksTheDraftClearingSequence(t *testing.T) {
+	if got := dispatchedClear(key.Key{Code: key.Rune, Value: ',', Mod: key.Ctrl}, false); got != "draft" {
+		t.Errorf("a key handled elsewhere left ctrl+c armed: %q", got)
+	}
+	if got := dispatchedClear(key.Key{Code: key.Left}, true); got != "draft" {
+		t.Errorf("a key the input took left ctrl+c armed: %q", got)
+	}
+	for _, focus := range []key.Code{key.FocusIn, key.FocusOut} {
+		if got := dispatchedClear(key.Key{Code: focus}, false); got != "" {
+			t.Errorf("a focus change broke the draft clearing sequence: %q", got)
+		}
 	}
 }

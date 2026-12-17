@@ -11,11 +11,11 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/contextsource"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/internal/util/frontmatter"
 	"crdx.org/oh/internal/util/pathutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
 	"gopkg.in/yaml.v3"
 )
 

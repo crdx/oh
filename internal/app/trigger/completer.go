@@ -2,7 +2,7 @@ package trigger
 
 import (
 	"crdx.org/oh/internal/app/dropdown"
-	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 const resultPage = 200

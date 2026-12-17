@@ -7,8 +7,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 var spellings = map[string]string{

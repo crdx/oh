@@ -5,7 +5,7 @@ import (
 	"time"
 	"unicode"
 
-	"crdx.org/oh/internal/app/key"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 type Action int
@@ -37,17 +37,18 @@ type Input struct {
 	search     *historySearch
 	frameWidth int
 
-	isPasting       bool
-	pasteStart      int
-	isPrefixPending bool
-	isEnterPending  bool
-	isClearPending  bool
-	acceptAfter     time.Time
-	continueAfter   time.Time
-	continueBefore  time.Time
-	currentTime     func() time.Time
-	toolGroup       string
-	wasRunning      bool
+	isPasting         bool
+	pasteStart        int
+	isPrefixPending   bool
+	isEnterPending    bool
+	isClearPending    bool
+	isKeypressApplied bool
+	acceptAfter       time.Time
+	continueAfter     time.Time
+	continueBefore    time.Time
+	currentTime       func() time.Time
+	toolGroup         string
+	wasRunning        bool
 }
 
 func NewInput(history *History) *Input {
@@ -80,9 +81,16 @@ func (self *Input) Reset() {
 	}
 }
 
-func (self *Input) BreakKeySequence() {
-	self.isEnterPending = false
-	self.isClearPending = false
+func (self *Input) Dispatch(keypress key.Key, handle func() bool) bool {
+	self.isKeypressApplied = false
+	shouldContinue := handle()
+	isFocusChange := keypress.Code == key.FocusIn || keypress.Code == key.FocusOut
+	if !self.isKeypressApplied && !isFocusChange {
+		self.isEnterPending = false
+		self.isClearPending = false
+	}
+
+	return shouldContinue
 }
 
 func (self *Input) Text() string {
@@ -167,6 +175,7 @@ func isPastable(character rune) bool {
 }
 
 func (self *Input) Apply(keypress key.Key, isRunning bool) Action {
+	self.isKeypressApplied = true
 	if self.wasRunning != isRunning {
 		self.isEnterPending = false
 	}

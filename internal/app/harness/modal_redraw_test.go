@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/experimental"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/startup"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestGoldenControlLRestoresAnOpenModal(t *testing.T) {

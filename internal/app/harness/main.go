@@ -24,9 +24,9 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/diskutil"
 	"crdx.org/oh/internal/util/pathutil"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/command"
@@ -61,7 +61,6 @@ import (
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/metrics"
-	"crdx.org/oh/internal/app/modal"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/notification"
 	"crdx.org/oh/internal/app/onboarding"
@@ -84,16 +83,17 @@ import (
 	"crdx.org/oh/internal/app/startup"
 	"crdx.org/oh/internal/app/stash"
 	"crdx.org/oh/internal/app/store"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/textsizing"
 	"crdx.org/oh/internal/app/toolresult"
 	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/trigger"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/app/usage"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 const (
@@ -1671,9 +1671,8 @@ func run(
 		},
 		Tasks: managedTasks(ctx, taskManager, func(snapshot tasks.Snapshot) string { return app.describeTaskCall(snapshot) }),
 		Subagents: commands.Subagents{
-			List:     func() []commands.SubagentListing { return app.listSubagents() },
-			Progress: func() []commands.SubagentProgress { return app.subagentProgress() },
-			Show:     func(name string) error { return app.showSubagent(name) },
+			Progress:     func() []commands.SubagentProgress { return app.subagentProgress() },
+			Conversation: func(name string) (modal.Content, error) { return app.subagentConversation(name) },
 		},
 		StartHostCommand: func(directory string, command string) error {
 			return app.startHostCommand(directory, command)

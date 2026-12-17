@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"testing"
 
-	"crdx.org/oh/internal/app/ansi"
-	"crdx.org/oh/internal/app/key"
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestMenuRenderingReturnsEveryLineToColumnZero(t *testing.T) {

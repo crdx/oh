@@ -6,10 +6,10 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/painter"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type Source int

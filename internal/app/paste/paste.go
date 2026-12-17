@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 const (

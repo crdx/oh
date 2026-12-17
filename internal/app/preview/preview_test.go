@@ -13,15 +13,15 @@ import (
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/store"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/money"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/messageparent"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
@@ -224,7 +224,7 @@ func TestAStoredConversationIsReadFromItsJournal(t *testing.T) {
 	directory := t.TempDir()
 	name := storedConversation(t, directory)
 
-	rows, err := Read(directory, name, nil, money.Dollar(), 100)
+	rows, err := Read(directory, name, money.Dollar(), 100)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -241,7 +241,7 @@ func TestAnArchivedConversationIsReadWithoutBeingRestored(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rows, err := Read(directory, name, nil, money.Dollar(), 100)
+	rows, err := Read(directory, name, money.Dollar(), 100)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -258,7 +258,7 @@ func TestAnArchivedConversationIsReadWithoutBeingRestored(t *testing.T) {
 }
 
 func TestAConversationThatWasNeverStoredIsReported(t *testing.T) {
-	if _, err := Read(t.TempDir(), "tame-impala", nil, money.Dollar(), 100); err == nil {
+	if _, err := Read(t.TempDir(), "tame-impala", money.Dollar(), 100); err == nil {
 		t.Error("expected a missing session to be reported")
 	}
 }

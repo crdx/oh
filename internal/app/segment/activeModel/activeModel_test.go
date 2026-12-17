@@ -7,8 +7,8 @@ import (
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/activeModel"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type noOptions struct{}

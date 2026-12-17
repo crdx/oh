@@ -15,16 +15,16 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/background"
 	"crdx.org/oh/internal/app/config"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/ptytest"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/sim"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 const (

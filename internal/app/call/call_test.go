@@ -6,11 +6,11 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/markdown"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/width"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 func elided(t *testing.T, label Label, room int) Label {

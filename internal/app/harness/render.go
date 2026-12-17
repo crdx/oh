@@ -10,7 +10,6 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/file"
@@ -21,6 +20,7 @@ import (
 	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/fetch"
 	"crdx.org/oh/pkg/toolbox/lookup"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const renderLines = 24

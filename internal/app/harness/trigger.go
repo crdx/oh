@@ -5,9 +5,9 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/feedback"
 	"crdx.org/oh/internal/app/input"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func (self *App) triggerChanges() <-chan struct{} {

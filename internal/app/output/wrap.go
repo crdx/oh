@@ -4,9 +4,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"crdx.org/oh/internal/app/ansi"
-	"crdx.org/oh/internal/app/escape"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/escape"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (

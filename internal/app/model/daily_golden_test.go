@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/style"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestGoldenADailyRefreshKeepsModelsFromAnUnreachableProvider(t *testing.T) {

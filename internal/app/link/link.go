@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"crdx.org/oh/internal/app/escape"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/util/pathutil"
+	"crdx.org/oh/pkg/ui/escape"
 )
 
 const (

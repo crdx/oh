@@ -10,9 +10,9 @@ import (
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/taskNames"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 var noon = time.Date(2001, time.January, 1, 12, 0, 0, 0, time.UTC)

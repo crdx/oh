@@ -13,22 +13,22 @@ import (
 
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/config"
-	"crdx.org/oh/internal/app/escape"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/model"
-	"crdx.org/oh/internal/app/style"
-	"crdx.org/oh/internal/app/tty"
 	"crdx.org/oh/internal/auth"
 	"crdx.org/oh/internal/browser"
-	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/provider/anthropic"
 	"crdx.org/oh/pkg/provider/codex"
 	"crdx.org/oh/pkg/provider/opencodego"
+	"crdx.org/oh/pkg/ui/escape"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/tty"
 )
 
 var ErrCancelled = menu.ErrCancelled
@@ -303,7 +303,7 @@ func (self *wizard) openScreen() error {
 }
 
 func spoken(text string, aside string) string {
-	return util.JoinNonEmpty(text, aside)
+	return strutil.JoinNonEmpty(text, aside)
 }
 
 func (self *wizard) speakOut(text string, aside string) error {

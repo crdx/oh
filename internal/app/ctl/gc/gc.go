@@ -18,13 +18,13 @@ import (
 
 	"crdx.org/oh/internal/app/ctl/console"
 	"crdx.org/oh/internal/app/location"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/subagents"
-	"crdx.org/oh/internal/app/table"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/diskutil"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/table"
 )
 
 const Usage = `oh --ctl gc — remove what sessions leave behind

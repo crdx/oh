@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"crdx.org/oh/internal/app/ansi"
-	"crdx.org/oh/internal/app/width"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 type overlay struct {

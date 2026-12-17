@@ -12,15 +12,15 @@ import (
 
 	"golang.org/x/term"
 
-	"crdx.org/oh/internal/app/ansi"
 	"crdx.org/oh/internal/app/interaction"
-	"crdx.org/oh/internal/app/key"
 	"crdx.org/oh/internal/app/paste"
 	"crdx.org/oh/internal/app/spinner"
-	"crdx.org/oh/internal/app/style"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/width"
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/width"
 )
 
 const (

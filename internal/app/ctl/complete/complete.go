@@ -14,8 +14,8 @@ import (
 	"crdx.org/oh/internal/app/ctl/render"
 	"crdx.org/oh/internal/app/ctl/sessions"
 	"crdx.org/oh/internal/app/location"
-	"crdx.org/oh/internal/util/strutil"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/strutil"
 )
 
 const Flag = "--complete"

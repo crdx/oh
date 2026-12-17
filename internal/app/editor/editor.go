@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"crdx.org/oh/internal/util/strutil"
+	"crdx.org/oh/pkg/strutil"
 )
 
 type Command []string
