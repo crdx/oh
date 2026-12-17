@@ -11,6 +11,9 @@ LINT_CACHE := env('GOLANGCI_LINT_CACHE', home_directory() / '.cache' / 'golangci
 TEST_CACHE := env('XDG_CACHE_HOME', home_directory() / '.cache') / 'oh' / 'test'
 TEST_BINARY := TEST_CACHE / sha256(justfile_directory()) / 'oh'
 HARNESS_SHARD_COUNT := "8"
+IN_PROCESS_SHARD_COUNT := "2"
+IN_PROCESS_PATTERN := '^(TestInProcess.*|TestGolden.*InProcess)$'
+GREP_TAGGED_TEST := 'TestInProcessAYoloSessionSearchesOnTheHostWithNoStandIn'
 HARNESS_DURATIONS := TEST_CACHE / sha256(justfile_directory()) / 'harness-durations.tsv'
 UNKNOWN_TEST_SECONDS := "0.2"
 REBALANCE_RATIO := "1.25"
@@ -47,6 +50,7 @@ test:
     LOGS=()
     ALL_LOGS=()
     ALL_EVENTS=()
+    LANE_ENVIRONMENT=()
     STATUS=0
 
     function terse_output {
@@ -70,7 +74,8 @@ test:
         local EVENTS="$LOG_DIRECTORY/$NAME.json"
         (
             RESULT=0
-            go test -json -timeout {{ TEST_TIMEOUT }} "$@" >"$EVENTS" 2>"$LOG.stderr" || RESULT=$?
+            env "${LANE_ENVIRONMENT[@]}" go test -json -timeout {{ TEST_TIMEOUT }} "$@" \
+                >"$EVENTS" 2>"$LOG.stderr" || RESULT=$?
             terse_output "$EVENTS" >"$LOG"
             cat "$LOG.stderr" >>"$LOG"
             exit "$RESULT"
@@ -104,17 +109,19 @@ test:
     }
 
     function harness_lanes {
+        local COUNT=$1
+        shift
         local DURATIONS={{ quote(HARNESS_DURATIONS) }}
         if [[ ! -f $DURATIONS ]]; then
             DURATIONS=/dev/null
         fi
-        printf '%s\n' "${HARNESS_TESTS[@]}" |
+        printf '%s\n' "$@" |
             awk -F '\t' -v durations="$DURATIONS" -v unknown={{ UNKNOWN_TEST_SECONDS }} '
                 FILENAME == durations { seconds[$2] = $1; next }
                 { printf "%s\t%s\n", ($1 in seconds ? seconds[$1] : unknown), $1 }
             ' "$DURATIONS" - |
             sort -t $'\t' -k1,1nr -k2,2 |
-            awk -F '\t' -v count="$SHARD_COUNT" '
+            awk -F '\t' -v count="$COUNT" '
                 {
                     lane = 0
                     for (candidate = 1; candidate < count; candidate++) {
@@ -132,6 +139,7 @@ test:
     function record_harness_durations {
         local DURATIONS={{ quote(HARNESS_DURATIONS) }}
         local LANE_EVENTS=("$LOG_DIRECTORY"/harness-*.json)
+        local RECORDED_EVENTS=("${LANE_EVENTS[@]}" "$LOG_DIRECTORY"/in-process-*.json)
         local TOP_LEVEL='select(.Action == "pass" or .Action == "fail")
             | select(.Test != null and (.Test | contains("/") | not))'
         local IS_UNBALANCED
@@ -148,7 +156,7 @@ test:
             return
         fi
         mkdir -p "$(dirname "$DURATIONS")"
-        jq -r "$TOP_LEVEL | \"\\(.Elapsed)\\t\\(.Test)\"" "${LANE_EVENTS[@]}" |
+        jq -r "$TOP_LEVEL | \"\\(.Elapsed)\\t\\(.Test)\"" "${RECORDED_EVENTS[@]}" |
             sort -rn >"$DURATIONS"
     }
 
@@ -173,7 +181,11 @@ test:
     mapfile -t HARNESS_TESTS < <(
         printf '%s\n' "$HARNESS_TEST_LIST" |
             grep -E '^(Test|Example|Fuzz)' |
-            grep -vx 'TestGoldenScenariosProduceCanonicalOutputs'
+            grep -vx 'TestGoldenScenariosProduceCanonicalOutputs' |
+            grep -vE {{ quote(IN_PROCESS_PATTERN) }} || true
+    )
+    mapfile -t IN_PROCESS_LIST < <(
+        printf '%s\n' "$HARNESS_TEST_LIST" | grep -E {{ quote(IN_PROCESS_PATTERN) }} || true
     )
 
     export OH_TEST_BINARY='{{ TEST_BINARY }}'
@@ -184,7 +196,7 @@ test:
 
     echo -e "${YELLOW}Running tests in parallel…${NC}"
     run_tests packages "${PACKAGES[@]}"
-    mapfile -t LANES < <(harness_lanes)
+    mapfile -t LANES < <(harness_lanes "$SHARD_COUNT" "${HARNESS_TESTS[@]}")
     for SHARD in "${!LANES[@]}"; do
         if [[ -z ${LANES[$SHARD]} ]]; then
             continue
@@ -193,6 +205,21 @@ test:
             ./internal/app/harness \
             -run "^(${LANES[$SHARD]})$"
     done
+    LANE_ENVIRONMENT=("OH_TEST_BINARY=$LOG_DIRECTORY/must-not-exist" "OH_TEST_BINARY_COVERAGE=")
+    mapfile -t LANES < <(harness_lanes {{ IN_PROCESS_SHARD_COUNT }} "${IN_PROCESS_LIST[@]}")
+    for SHARD in "${!LANES[@]}"; do
+        if [[ -z ${LANES[$SHARD]} ]]; then
+            continue
+        fi
+        run_tests "in-process-$SHARD" \
+            ./internal/app/harness \
+            -run "^(${LANES[$SHARD]})$"
+    done
+    run_tests in-process-grep \
+        -tags=oh_grep_test \
+        ./internal/app/harness \
+        -run '^{{ GREP_TAGGED_TEST }}$'
+    LANE_ENVIRONMENT=()
     wait_for_tests
     record_harness_durations
 
@@ -236,7 +263,7 @@ test-inprocess race='false':
         -race={{ quote(race) }} -count=1 -run '^(TestInProcess|TestGolden.*InProcess$)' -v
     go test -tags=oh_grep_test ./internal/app/harness \
         -race={{ quote(race) }} -count=1 \
-        -run '^TestInProcessAYoloSessionSearchesOnTheHostWithNoStandIn$'
+        -run '^{{ GREP_TAGGED_TEST }}$'
 
 # run the suite rounds times, width at once, and report every test that failed
 flakes rounds='3' width='4' *packages:
@@ -417,7 +444,7 @@ covhtml package:
     go tool cover -html="$PROFILE"
 
 check:
-    steps fmt vet lint1 lint2 lint3 mega test test-inprocess sandbox
+    steps fmt vet lint1 lint2 lint3 mega test sandbox
 
 # download the API references for each wire format
 refs:
