@@ -500,6 +500,27 @@ func cycleMidThought(t *testing.T, presses int) string {
 	return screenOutput.String()
 }
 
+func TestOnlyADeltaTheViewShowsAsksForAFrame(t *testing.T) {
+	var screenOutput bytes.Buffer
+	self := frameEdgeConversation(t, &screenOutput, replayLines)
+	self.views.Replace(defaultViews(t))
+
+	thought := agent.Delta{Kind: agent.ModelReasoningEvent, Text: "thinking "}
+	if self.takeTurn(TurnEvent{Update: agent.Update{Delta: &thought}}) {
+		t.Error("a thought the default view hides asked for a frame")
+	}
+	answer := agent.Delta{Kind: agent.ModelMessageEvent, Text: "answering "}
+	if !self.takeTurn(TurnEvent{Update: agent.Update{Delta: &answer}}) {
+		t.Error("an answer the default view shows asked for no frame")
+	}
+
+	pressControlComma(self)
+	pressControlComma(self)
+	if !self.takeTurn(TurnEvent{Update: agent.Update{Delta: &thought}}) {
+		t.Error("a thought the full view shows asked for no frame")
+	}
+}
+
 func cycleInterruptedCall(t *testing.T, isRestrictedAfter bool) string {
 	t.Helper()
 

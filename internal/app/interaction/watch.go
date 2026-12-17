@@ -20,7 +20,7 @@ func watched(handler Handler) Handler {
 		handler.OnKey = func(keypress key.Key) bool { defer watch("keypress")(); return onKey(keypress) }
 	}
 	if onTurn := handler.OnTurn; onTurn != nil {
-		handler.OnTurn = func(event turn.Event) { defer watch("turn event")(); onTurn(event) }
+		handler.OnTurn = func(event turn.Event) bool { defer watch("turn event")(); return onTurn(event) }
 	}
 	if onTurnFinished := handler.OnTurnFinished; onTurnFinished != nil {
 		handler.OnTurnFinished = func() bool { defer watch("turn finished")(); return onTurnFinished() }

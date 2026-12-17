@@ -40,7 +40,7 @@ func TestEveryHandlerIsWatchedUnderItsOwnName(t *testing.T) {
 	var watchedWork []string
 	handler := watched(Handler{
 		OnKey:            func(key.Key) bool { return true },
-		OnTurn:           func(turn.Event) {},
+		OnTurn:           func(turn.Event) bool { return true },
 		OnTurnFinished:   func() bool { return true },
 		OnResize:         func() {},
 		OnBeat:           func() {},

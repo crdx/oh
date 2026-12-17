@@ -251,7 +251,7 @@ func TestRunHandsEachEventToItsHandlerAndRedraws(t *testing.T) {
 		wasDrawn := false
 		run(keys, make(chan os.Signal), make(chan time.Time), func() {}, nil, Handler{
 			GetTurnEvents: func() <-chan turn.Event { return turnEvents },
-			OnTurn:        func(event turn.Event) { got = event.Err },
+			OnTurn:        func(event turn.Event) bool { got = event.Err; return true },
 			OnKey:         func(key.Key) bool { return false },
 			OnDraw:        func() { wasDrawn = true; close(keys) },
 		})

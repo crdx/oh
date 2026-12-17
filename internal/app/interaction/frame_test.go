@@ -30,7 +30,7 @@ func TestABurstOfTurnEventsIsDrawnOnceAtOnceAndOnceAFrameLater(t *testing.T) {
 
 		run(keys, make(chan os.Signal), make(chan time.Time), func() {}, nil, Handler{
 			GetTurnEvents: func() <-chan turn.Event { return turnEvents },
-			OnTurn:        func(turn.Event) { handled++ },
+			OnTurn:        func(turn.Event) bool { handled++; return true },
 			OnKey:         func(key.Key) bool { return false },
 			OnDraw:        func() { drawnAfter = append(drawnAfter, time.Since(startedAt)) },
 		})
@@ -64,7 +64,7 @@ func TestAnythingButATurnEventIsDrawnAtOnceAndSettlesTheFrameOwed(t *testing.T) 
 
 		run(keys, make(chan os.Signal), make(chan time.Time), func() {}, nil, Handler{
 			GetTurnEvents: func() <-chan turn.Event { return turnEvents },
-			OnTurn:        func(turn.Event) {},
+			OnTurn:        func(turn.Event) bool { return true },
 			OnKey: func(keypress key.Key) bool {
 				keypresses++
 				return keypress.Code != key.Escape
@@ -123,6 +123,66 @@ func TestAReschedulingBetweenRefreshesNeverPushesTheFloorAway(t *testing.T) {
 
 		if got := (<-refresh.timer.C).Sub(firstAt); got != refreshFloor {
 			t.Errorf("expected the next redraw a floor after the last, got it %s after", got)
+		}
+	})
+}
+
+func TestATurnEventThatDrewNothingIsNeverDrawn(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		keys := make(chan key.Key)
+		turnEvents := make(chan turn.Event, 3)
+		for range cap(turnEvents) {
+			turnEvents <- turn.Event{}
+		}
+
+		go func() {
+			time.Sleep(time.Second)
+			keys <- key.Key{Code: key.Escape}
+		}()
+
+		handled := 0
+		draws := 0
+		run(keys, make(chan os.Signal), make(chan time.Time), func() {}, nil, Handler{
+			GetTurnEvents: func() <-chan turn.Event { return turnEvents },
+			OnTurn:        func(turn.Event) bool { handled++; return false },
+			OnKey:         func(key.Key) bool { return false },
+			OnDraw:        func() { draws++ },
+		})
+
+		if handled != cap(turnEvents) || draws != 0 {
+			t.Errorf("handled %d turn events and drew %d times, want %d and none", handled, draws, cap(turnEvents))
+		}
+	})
+}
+
+func TestATurnEventThatDrewNothingLeavesAnOwedFrameDue(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		keys := make(chan key.Key)
+		turnEvents := make(chan turn.Event, 3)
+		for range cap(turnEvents) {
+			turnEvents <- turn.Event{}
+		}
+
+		go func() {
+			time.Sleep(time.Second)
+			keys <- key.Key{Code: key.Escape}
+		}()
+
+		startedAt := time.Now()
+		handled := 0
+		var drawnAfter []time.Duration
+		run(keys, make(chan os.Signal), make(chan time.Time), func() {}, nil, Handler{
+			GetTurnEvents: func() <-chan turn.Event { return turnEvents },
+			OnTurn: func(turn.Event) bool {
+				handled++
+				return handled < cap(turnEvents)
+			},
+			OnKey:  func(key.Key) bool { return false },
+			OnDraw: func() { drawnAfter = append(drawnAfter, time.Since(startedAt)) },
+		})
+
+		if want := []time.Duration{0, turnFrame}; !slices.Equal(drawnAfter, want) {
+			t.Errorf("drawn after %v, want %v", drawnAfter, want)
 		}
 	})
 }

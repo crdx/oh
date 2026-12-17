@@ -103,9 +103,10 @@ func TestResizeBatchDoesNotHoldKeysOrTurnEvents(t *testing.T) {
 			OnResize: func() {
 				turnEvents <- turn.Event{}
 			},
-			OnTurn: func(turn.Event) {
+			OnTurn: func(turn.Event) bool {
 				hasSeenTurn = true
 				keys <- key.Key{Code: key.Escape}
+				return true
 			},
 			OnKey: func(key.Key) bool {
 				if elapsedTime := time.Since(startedAt); elapsedTime != 0 {

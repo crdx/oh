@@ -24,7 +24,7 @@ const (
 type Handler struct {
 	GetTurnEvents     func() <-chan turn.Event
 	OnKey             func(key.Key) bool
-	OnTurn            func(turn.Event)
+	OnTurn            func(turn.Event) bool
 	OnTurnFinished    func() bool
 	OnResize          func()
 	OnBeat            func()
@@ -205,7 +205,9 @@ func takeTurnEvent(handler Handler, frames *frameGate, event turn.Event, isRunni
 		}
 		return stopLoop
 	}
-	handler.OnTurn(event)
+	if !handler.OnTurn(event) {
+		return skipDraw
+	}
 	if frames.shouldWait(time.Now()) {
 		return skipDraw
 	}

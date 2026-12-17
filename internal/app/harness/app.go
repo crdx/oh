@@ -1625,17 +1625,19 @@ func (self *App) holdForwardChange(event agent.Event) {
 	self.holdNotice(event, false)
 }
 
-func (self *App) drainForwardChanges() {
+func (self *App) drainForwardChanges() bool {
 	if self.forwards == nil {
-		return
+		return false
 	}
 
+	isDrained := false
 	for {
 		select {
 		case event := <-self.forwards.Changes():
 			self.holdNotice(event, false)
+			isDrained = true
 		default:
-			return
+			return isDrained
 		}
 	}
 }
@@ -2651,24 +2653,27 @@ func (self *App) interruptionCause() interrupt.Cause {
 	return cause
 }
 
-func (self *App) takeTurn(turnEvent TurnEvent) {
-	self.drainForwardChanges()
+func (self *App) takeTurn(turnEvent TurnEvent) bool {
+	isDrained := self.drainForwardChanges()
 
 	if !self.currentTurn.Observe(turnEvent) {
-		return
+		return true
 	}
 
 	if turnEvent.Update.Delta != nil {
-		self.currentTurn.painter.DrawDelta(*turnEvent.Update.Delta)
+		isDrawn := self.currentTurn.painter.DrawDelta(*turnEvent.Update.Delta)
 		if self.currentTurn.painter.Stale() {
 			self.redraw()
+			return true
 		}
-		return
+		return isDrawn || isDrained
 	}
 
 	if turnEvent.Update.Event != nil {
 		self.recordEvent(*turnEvent.Update.Event)
 	}
+
+	return true
 }
 
 func (self *App) recordEvent(event agent.Event) {

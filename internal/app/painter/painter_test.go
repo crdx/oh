@@ -1201,3 +1201,58 @@ func notices(texts ...string) []Notice {
 	}
 	return drawn
 }
+
+func TestADeltaReportsWhetherItDrewAnything(t *testing.T) {
+	tests := map[string]struct {
+		parts  []string
+		deltas []agent.Delta
+		want   []bool
+	}{
+		"shown reasoning": {
+			parts:  []string{"reasoning", "answer"},
+			deltas: []agent.Delta{{Kind: agent.ModelReasoningEvent, Text: "thinking\n"}},
+			want:   []bool{true},
+		},
+		"hidden reasoning": {
+			parts:  []string{"answer"},
+			deltas: []agent.Delta{{Kind: agent.ModelReasoningEvent, Text: "thinking\n"}},
+			want:   []bool{false},
+		},
+		"shown answer after hidden reasoning": {
+			parts: []string{"answer"},
+			deltas: []agent.Delta{
+				{Kind: agent.ModelReasoningEvent, Text: "thinking\n"},
+				{Kind: agent.ModelMessageEvent, Text: "answering\n"},
+			},
+			want: []bool{false, true},
+		},
+		"hidden answer after shown reasoning": {
+			parts: []string{"reasoning"},
+			deltas: []agent.Delta{
+				{Kind: agent.ModelReasoningEvent, Text: "thinking\n"},
+				{Kind: agent.ModelMessageEvent, Text: "answering\n"},
+				{Kind: agent.ModelMessageEvent, Text: "still answering\n"},
+			},
+			want: []bool{true, true, false},
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			view, err := output.NewView(name, test.parts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			paint := New(output.NewTerminalOfSize(&bytes.Buffer{}, 40, 24), false, nil, nil, output.StreamingModeASAP)
+			paint.ShowViewsFrom(ShowingOnly(view))
+
+			var got []bool
+			for _, delta := range test.deltas {
+				got = append(got, paint.DrawDelta(delta))
+			}
+			if !slices.Equal(got, test.want) {
+				t.Errorf("got %v, want %v", got, test.want)
+			}
+		})
+	}
+}

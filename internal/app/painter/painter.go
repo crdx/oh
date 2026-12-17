@@ -160,8 +160,8 @@ func (self *Picasso) ShowViewsFrom(views *Views) {
 	self.views = views
 }
 
-func (self *Picasso) DrawDelta(delta agent.Delta) {
-	self.drawDeltaWithAnswerRendererReset(delta, true)
+func (self *Picasso) DrawDelta(delta agent.Delta) bool {
+	return self.drawDeltaWithAnswerRendererReset(delta, true)
 }
 
 func (self *Picasso) DrawEvent(event agent.Event) {
@@ -893,12 +893,12 @@ func (self *Picasso) renderSubmitted(message submittedMessage) string {
 	return renderSubmittedMessage(message, self.screen.Columns(), true, self.linkRoots().WithoutScratch())
 }
 
-func (self *Picasso) drawDeltaWithAnswerRendererReset(delta agent.Delta, shouldResetAnswerRenderer bool) {
+func (self *Picasso) drawDeltaWithAnswerRendererReset(delta agent.Delta, shouldResetAnswerRenderer bool) bool {
 	switch delta.Kind { //nolint:exhaustive // Only model prose event kinds can be deltas.
 	case agent.ModelReasoningEvent:
 		if !self.shows(agent.ModelReasoningEvent) {
 			self.reasoning.Write(delta.Text)
-			return
+			return false
 		}
 		if self.reasoning.Len() == 0 && self.previousKind == agent.ModelReasoningEvent {
 			self.screen.End()
@@ -909,10 +909,11 @@ func (self *Picasso) drawDeltaWithAnswerRendererReset(delta agent.Delta, shouldR
 		}
 
 	case agent.ModelMessageEvent:
+		isThoughtDiscarded := self.reasoning.Len() > 0 && self.shows(agent.ModelReasoningEvent)
 		self.discardProvisionalReasoning()
 		if !self.shows(agent.ModelMessageEvent) {
 			self.answer.Write(delta.Text)
-			return
+			return isThoughtDiscarded
 		}
 		if self.answer.Len() == 0 {
 			if shouldResetAnswerRenderer {
@@ -927,6 +928,8 @@ func (self *Picasso) drawDeltaWithAnswerRendererReset(delta agent.Delta, shouldR
 			self.drawAnswer(false)
 		}
 	}
+
+	return true
 }
 
 func (self *Picasso) settleAnswer() {
