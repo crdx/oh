@@ -189,8 +189,8 @@ const (
 	FinishedHeading = "Finished"
 )
 
-// The background tasks that /tasks lists and /task acts on. A task shows its state and its time, as
-// in "docs: running for 12s, run 2, respawns on exit".
+// The background tasks that /tasks lists and its letters act on. A task shows its state and its
+// time, as in "docs: running for 12s, run 2, respawns on exit".
 const (
 	NoTasks                = "No background tasks."            // instead of the list when no task exists
 	TaskRestarted          = "Restarted %s as run %d."         // after r in /tasks, as in "Restarted build as run 2."
