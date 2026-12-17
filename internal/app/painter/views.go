@@ -22,6 +22,12 @@ type viewCycle struct {
 	defaultAt int
 }
 
+func ShowingOnly(view output.View) *Views {
+	views := &Views{}
+	views.cycle.Store(&viewCycle{views: output.Views{view}})
+	return views
+}
+
 func (self *Views) Replace(cycleViews output.Views) bool {
 	before, hadOne := self.Current()
 	views := slices.Clone(cycleViews)
