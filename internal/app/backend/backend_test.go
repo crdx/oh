@@ -439,10 +439,10 @@ func TestAnOpenCodeConnectionMeasuresToolsInItsModelsWireFormat(t *testing.T) {
 
 	offered := []tool.Tool{title.New()}
 
-	for wire, want := range map[agent.Wire]int{
-		agent.CompletionsWire: chatcompletions.ToolsSize(offered),
-		agent.ResponsesWire:   responses.ToolsSize(offered),
-		agent.MessagesWire:    messages.ToolsSize(offered),
+	for wire, want := range map[agent.Wire]string{
+		agent.CompletionsWire: chatcompletions.ToolsText(offered),
+		agent.ResponsesWire:   responses.ToolsText(offered),
+		agent.MessagesWire:    messages.ToolsText(offered),
 	} {
 		connection, err := Connect(
 			model.Choice{Provider: opencodeGoProvider, ID: "fake", MaxOutputTokens: 128_000, Wire: wire},
@@ -453,8 +453,8 @@ func TestAnOpenCodeConnectionMeasuresToolsInItsModelsWireFormat(t *testing.T) {
 			t.Fatalf("%s: unexpected error: %v", wire, err)
 		}
 
-		if got := connection.ToolsSize(offered); got != want {
-			t.Errorf("%s: measured %d bytes of tools, want %d", wire, got, want)
+		if got := connection.ToolsText(offered); got != want {
+			t.Errorf("%s: got tools %s, want %s", wire, got, want)
 		}
 	}
 }

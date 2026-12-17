@@ -1,6 +1,10 @@
 package contextsource
 
-import "crdx.org/oh/internal/util"
+import (
+	"strings"
+
+	"crdx.org/oh/internal/util"
+)
 
 type Kind string
 
@@ -37,21 +41,38 @@ func FileFromBytes(path string, bytes int) Source {
 	}
 }
 
-func (self Source) DisplayName() string {
+func (self Source) Key() string {
 	if self.Path != "" {
 		return self.Path
 	}
-
-	switch self.Kind {
-	case HarnessInstructions:
-		return "harness instructions"
-	case ModelGuidance:
-		return "model guidance"
-	case SkillDefinitions:
-		return util.Plural(self.Count, "skill definition")
-	case ToolDefinitions:
-		return util.Plural(self.Count, "tool definition")
-	}
-
 	return string(self.Kind)
+}
+
+type PromptPart struct {
+	Source string `json:"source,omitempty"`
+	Text   string `json:"text"`
+}
+
+type PromptParts []PromptPart
+
+func (self PromptParts) Text() string {
+	parts := make([]string, 0, len(self))
+	for _, part := range self {
+		parts = append(parts, part.Text)
+	}
+	return strings.Join(parts, "\n\n")
+}
+
+func (self PromptParts) Texts() map[string]string {
+	sourceParts := make(map[string][]string)
+	for _, part := range self {
+		if part.Source != "" {
+			sourceParts[part.Source] = append(sourceParts[part.Source], part.Text)
+		}
+	}
+	texts := make(map[string]string, len(sourceParts))
+	for source, parts := range sourceParts {
+		texts[source] = strings.Join(parts, "\n\n")
+	}
+	return texts
 }

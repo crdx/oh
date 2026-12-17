@@ -23,10 +23,10 @@ func (sizedTool) Render(string) (tool.CallRendering, bool) {
 func (sizedTool) Parse(string) (tool.ToolCall, error) { return nil, nil } //nolint:nilnil // the stub is never parsed
 func (sizedTool) Restore(json.RawMessage) error       { return nil }
 
-func TestToolsSizeMeasuresTheWireDefinitions(t *testing.T) {
+func TestToolsTextIsTheWireDefinitions(t *testing.T) {
 	const wire = `[{"type":"function","name":"read","description":"read a file","strict":false,"parameters":{"type":"object","properties":{},"additionalProperties":false}}]`
 
-	if got := ToolsSize([]tool.Tool{sizedTool{}}); got != len(wire) {
-		t.Errorf("got %d bytes, want %d", got, len(wire))
+	if got := ToolsText([]tool.Tool{sizedTool{}}); got != wire {
+		t.Errorf("got %s, want %s", got, wire)
 	}
 }

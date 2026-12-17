@@ -54,7 +54,7 @@ func TestInProcessCommandsTypedIntoAnInteractiveSessionAreAnsweredInPlace(t *tes
 
 	rig.typeText("/ctx")
 	rig.press(key.Key{Code: key.Enter})
-	rig.requireScreenContains(" tool definitions")
+	rig.requireScreenContains("14 tools")
 	rig.press(key.Key{Code: key.Escape})
 
 	rig.typeText("/grants")

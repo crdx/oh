@@ -9,7 +9,7 @@
 - Show each view's icon in the bar
 - Toggle subagents dialog with ctrl+o, and tasks dialog with ctrl+t
 - Show large outputs in live scrollable modal dialogs
-- Show the full system prompt in the ctx command
+- Browse each context source and the full system prompt in the ctx dialog
 - Rename the system-prompt-file target to system-file
 - Add system-prompt to the list of targets
 - Drop the "all" parameter to the grants and subs commands

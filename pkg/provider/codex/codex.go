@@ -49,6 +49,6 @@ func SupportsResponses(id string) bool {
 	return responses.SupportsResponses(id)
 }
 
-func ToolsSize(tools []tool.Tool) int {
-	return responses.ToolsSize(tools)
+func ToolsText(tools []tool.Tool) string {
+	return responses.ToolsText(tools)
 }

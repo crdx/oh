@@ -646,7 +646,7 @@ func TestEveryStreamEventCanStopDelivery(t *testing.T) {
 	}
 }
 
-func TestToolsSizeIsTheNumberOfBytesSentOnTheWire(t *testing.T) {
+func TestToolsTextIsWhatIsSentOnTheWire(t *testing.T) {
 	server, script := serve(t, []string{said("Hi."), finished})
 
 	client := newClient(t, server.URL, "")
@@ -663,8 +663,8 @@ func TestToolsSizeIsTheNumberOfBytesSentOnTheWire(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := generatecontent.ToolsSize([]tool.Tool{weather()}); got != len(body.Tools) {
-		t.Errorf("got %d, want %d", got, len(body.Tools))
+	if got := generatecontent.ToolsText([]tool.Tool{weather()}); got != string(body.Tools) {
+		t.Errorf("got %s, want %s", got, body.Tools)
 	}
 }
 

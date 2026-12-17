@@ -14,6 +14,7 @@ import (
 	"crdx.org/hereduck"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/conditions"
+	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/hostcommand"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/shell"
@@ -34,9 +35,8 @@ const (
 	titleToolName    = "title"
 	subagentToolName = "subagent"
 
-	clipboardDropsHeading = "# Clipboard Drops"
-	defaultGlobalContext  = "You are a helpful coding assistant."
-	globalContextName     = "SYSTEM.md"
+	defaultGlobalContext = "You are a helpful coding assistant."
+	globalContextName    = "SYSTEM.md"
 )
 
 var (
@@ -176,34 +176,53 @@ type Config struct {
 	Guidance               string
 }
 
-func Load(config Config) (string, []File, error) {
+type Sources struct {
+	Files []File
+	Parts contextsource.PromptParts
+}
+
+func Load(config Config) (string, Sources, error) {
 	globalFile, err := readGlobalContext(config.GlobalPath)
 	if err != nil {
-		return "", nil, err
+		return "", Sources{}, err
 	}
 
 	projectFiles, err := readProjectContext(config.Workspace.GetRoot())
 	if err != nil {
-		return "", nil, err
+		return "", Sources{}, err
 	}
-
-	files := projectFiles
-	for i := range files {
-		files[i].Path = filepath.Join(config.Workspace.GetDir(), files[i].Name)
+	for i := range projectFiles {
+		projectFiles[i].Path = filepath.Join(config.Workspace.GetDir(), projectFiles[i].Name)
 	}
 	if globalFile != nil {
 		globalFile.Path = config.GlobalPath
 		globalFile.IsSystem = true
-		files = append([]File{*globalFile}, projectFiles...)
 	}
 
-	return mergeContexts(
-		harnessContext(config),
-		GuidanceSection(config.Guidance),
-		globalContext(globalFile),
-		projectContext(projectFiles),
-		skill.Context(config.Skills),
-	), files, nil
+	var parts contextsource.PromptParts
+	add := func(source string, text string) {
+		if text = strings.TrimSpace(text); text != "" {
+			parts = append(parts, contextsource.PromptPart{Source: source, Text: text})
+		}
+	}
+	add(string(contextsource.HarnessInstructions), harnessContext(config))
+	add(string(contextsource.ModelGuidance), GuidanceSection(config.Guidance))
+	files := projectFiles
+	if globalFile == nil {
+		add(string(contextsource.HarnessInstructions), defaultGlobalContext)
+	} else {
+		add(globalFile.Path, globalFile.Body)
+		files = append([]File{*globalFile}, projectFiles...)
+	}
+	if len(projectFiles) != 0 {
+		add("", "# Project Context")
+		for _, file := range projectFiles {
+			add("", "## "+file.Name)
+			add(file.Path, file.Body)
+		}
+	}
+	add(string(contextsource.SkillDefinitions), skill.Context(config.Skills))
+	return parts.Text(), Sources{Files: files, Parts: parts}, nil
 }
 
 func readContextFile(name string, read func() ([]byte, error)) (*File, error) {
@@ -248,14 +267,6 @@ func readProjectContext(root *os.Root) ([]File, error) {
 	}
 
 	return files, nil
-}
-
-func globalContext(file *File) string {
-	if file == nil {
-		return defaultGlobalContext
-	}
-
-	return file.Body
 }
 
 func harnessContext(config Config) string {
@@ -307,17 +318,6 @@ func NoteRule(notes agent.NoteFormat) string {
 	}
 
 	return notes.Rule()
-}
-
-func WithDropsDirectory(systemPrompt string, dropsDirectory string) string {
-	if dropsDirectory == "" {
-		return systemPrompt
-	}
-	rule := dropsRule(dropsDirectory)
-	if strings.Contains(systemPrompt, rule) {
-		return systemPrompt
-	}
-	return strings.TrimSpace(systemPrompt) + "\n\n" + clipboardDropsHeading + "\n\n- " + rule
 }
 
 func dropsRule(dropsDirectory string) string {
@@ -468,19 +468,6 @@ func scratchException(path string, scratchDirectory string) string {
 	}
 
 	return ", apart from your writable scratch space at " + scratchDirectory
-}
-
-func projectContext(files []File) string {
-	if len(files) == 0 {
-		return ""
-	}
-
-	sections := make([]string, 0, len(files))
-	for _, file := range files {
-		sections = append(sections, "## "+file.Name+"\n\n"+strings.TrimSpace(file.Body))
-	}
-
-	return "# Project Context\n\n" + strings.Join(sections, "\n\n")
 }
 
 func mergeContexts(sections ...string) string {

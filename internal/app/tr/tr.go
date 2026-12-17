@@ -92,7 +92,7 @@ const (
 	HostCommandDescription = "run a command on the host"                       // for /!
 	ConfDescription        = "edit the config and global instructions"         // for /conf
 	CopyDescription        = "copy a target to the clipboard"                  // for /copy
-	ContextDescription     = "show the context sources and full system prompt" // for /ctx
+	ContextDescription     = "browse the context sources and system prompt"    // for /ctx
 	EditDescription        = "open a target in the editor"                     // for /edit
 	InfoDescription        = "show every bar segment with its current value"   // for /info
 	OpenDescription        = "open a target with its default application"      // for /open
@@ -181,6 +181,16 @@ const (
 	ProjectContextHeading = "Project"             // heads the sources from the workspace
 	SessionContextHeading = "Session"             // heads the sources from this session
 	PromptHeading         = "Prompt"              // Heads the literal system prompt at the end of /ctx.
+	HarnessContextLabel   = "environment"         // the instructions that the harness writes
+	GuidanceContextLabel  = "guidance"            // the guidance for this model
+	ToolContextNoun       = "tool"                // the count of tool definitions, as in "19 tools"
+	SkillContextNoun      = "skill"               // the count of skill definitions, as in "39 skills"
+	SystemPromptItem      = "system prompt"       // the full system prompt under the Prompt heading
+)
+
+// The /ctx pane shows this when it has no text for the chosen source.
+const (
+	UnknownContextText = "No saved text for this source."
 )
 
 // These headings group the rows in /tasks and /subs.

@@ -1,52 +1,112 @@
-=== 1. first page ===
+=== 01. the list ===
 ────────────────────────────────────────────────────────────────
-      ╭── Context ───────────────────────────────────────╮
-──────│ System                                          █│──────
-      │   ~500t  harness instructions                   █│
-      │                                                 ░│
-      │ Prompt                                          ░│
-      │                                                 ░│
-      │ # Environment                                   ░│
-      │                                                 ░│
-      │ Keep **these marks** and `this code`.           ░│
+      ╭── Context › environment ─────────────────────────╮
+──────│ System                                           │──────
+      │ › environment                              ~500t │
+      │                                                  │
+      │ Prompt                                           │
+      │   system prompt                            ~100t │
+      │                                                  │
+      │                                                  │
+      │                                                  │
       ╰──────────────────────────────────────────────────╯
-=== 2. next page ===
+=== 02. the old source has no saved text ===
 ────────────────────────────────────────────────────────────────
-      ╭── Context ───────────────────────────────────────╮
-──────│     An indented line.                           ░│──────
+      ╭── Context › environment ─────────────────────────╮
+──────│ No saved text for this source.                   │──────
+      │                                                  │
+      │                                                  │
+      │                                                  │
+      │                                                  │
+      │                                                  │
+      │                                                  │
+      │                                                  │
+      ╰──────────────────────────────────────────────────╯
+=== 03. return to sources ===
+────────────────────────────────────────────────────────────────
+      ╭── Context › environment ─────────────────────────╮
+──────│ System                                           │──────
+      │ › environment                              ~500t │
+      │                                                  │
+      │ Prompt                                           │
+      │   system prompt                            ~100t │
+      │                                                  │
+      │                                                  │
+      │                                                  │
+      ╰──────────────────────────────────────────────────╯
+=== 04. the prompt chosen ===
+────────────────────────────────────────────────────────────────
+      ╭── Context › system prompt ───────────────────────╮
+──────│ System                                           │──────
+      │   environment                              ~500t │
+      │                                                  │
+      │ Prompt                                           │
+      │ › system prompt                            ~100t │
+      │                                                  │
+      │                                                  │
+      │                                                  │
+      ╰──────────────────────────────────────────────────╯
+=== 05. first page ===
+────────────────────────────────────────────────────────────────
+      ╭── Context › system prompt ───────────────────────╮
+──────│ # Environment                                   █│──────
+      │                                                 █│
+      │ Keep **these marks** and `this code`.           █│
+      │     An indented line.                           ░│
       │ This sentence is wider than the whole screen.   ░│
       │ Read the rest of it on the next row.            ░│
-      │                                                 █│
-      │ # Project Context                               █│
       │                                                 ░│
+      │ # Project Context                               ░│
+      ╰──────────────────────────────────────────────────╯
+=== 06. next page ===
+────────────────────────────────────────────────────────────────
+      ╭── Context › system prompt ───────────────────────╮
+──────│                                                 ░│──────
       │ - First rule                                    ░│
       │ - Second rule                                   ░│
+      │ - Third rule                                    ░│
+      │                                                 █│
+      │ # Skills                                        █│
+      │                                                 █│
+      │ <skills>                                        ░│
       ╰──────────────────────────────────────────────────╯
-=== 3. last page ===
+=== 07. last page ===
 ────────────────────────────────────────────────────────────────
-      ╭── Context ───────────────────────────────────────╮
+      ╭── Context › system prompt ───────────────────────╮
 ──────│ - Second rule                                   ░│──────
       │ - Third rule                                    ░│
       │                                                 ░│
       │ # Skills                                        ░│
       │                                                 ░│
-      │ <skills>                                        ░│
+      │ <skills>                                        █│
       │   A literal description.                        █│
       │ </skills>                                       █│
       ╰──────────────────────────────────────────────────╯
-=== 4. first page again ===
+=== 08. first page again ===
 ────────────────────────────────────────────────────────────────
-      ╭── Context ───────────────────────────────────────╮
-──────│ System                                          █│──────
-      │   ~500t  harness instructions                   █│
+      ╭── Context › system prompt ───────────────────────╮
+──────│ # Environment                                   █│──────
+      │                                                 █│
+      │ Keep **these marks** and `this code`.           █│
+      │     An indented line.                           ░│
+      │ This sentence is wider than the whole screen.   ░│
+      │ Read the rest of it on the next row.            ░│
       │                                                 ░│
-      │ Prompt                                          ░│
-      │                                                 ░│
-      │ # Environment                                   ░│
-      │                                                 ░│
-      │ Keep **these marks** and `this code`.           ░│
+      │ # Project Context                               ░│
       ╰──────────────────────────────────────────────────╯
-=== 5. dismissed ===
+=== 09. the list again ===
+────────────────────────────────────────────────────────────────
+      ╭── Context › system prompt ───────────────────────╮
+──────│ System                                           │──────
+      │   environment                              ~500t │
+      │                                                  │
+      │ Prompt                                           │
+      │ › system prompt                            ~100t │
+      │                                                  │
+      │                                                  │
+      │                                                  │
+      ╰──────────────────────────────────────────────────╯
+=== 10. dismissed ===
 ────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────

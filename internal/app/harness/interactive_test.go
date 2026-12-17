@@ -58,7 +58,7 @@ func TestAnInteractiveSessionAnswersWhatIsTypedAndGivesTheTerminalBack(t *testin
 	session.waitFor("Typed answer.")
 	session.typeAndSettle("/ctx")
 	session.typeText(pressEnter)
-	session.waitFor(" tool definitions")
+	session.waitFor(tr.ContextDialogTitle + " › " + tr.HarnessContextLabel)
 	session.typeAndSettle(pressEscape)
 	session.typeAndSettle("/grants")
 	session.typeText(pressEnter)

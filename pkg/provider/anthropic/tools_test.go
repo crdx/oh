@@ -47,13 +47,13 @@ func TestAToolWithNoArgumentsIsStillGivenASchema(t *testing.T) {
 	}
 }
 
-func TestToolsSizeIsTheEncodedLength(t *testing.T) {
+func TestToolsTextIsWhatIsSent(t *testing.T) {
 	var callCount int
 	tools := []tool.Tool{weatherTool(t, &callCount), emptyTool("wait")}
 
-	size := anthropic.ToolsSize(tools)
-	if size <= 0 {
-		t.Fatalf("expected the tools to occupy some bytes, got %d", size)
+	text := anthropic.ToolsText(tools)
+	if text == "" {
+		t.Fatal("expected the tools to occupy some bytes")
 	}
 
 	server, bodies := turns(t, script(answer("Hello.")))
@@ -70,8 +70,8 @@ func TestToolsSizeIsTheEncodedLength(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(request.Tools) != size {
-		t.Errorf("expected %d bytes to match what was sent, got %d", size, len(request.Tools))
+	if string(request.Tools) != text {
+		t.Errorf("expected %s to match what was sent, got %s", text, request.Tools)
 	}
 }
 

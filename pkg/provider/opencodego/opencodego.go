@@ -47,7 +47,7 @@ type Client struct {
 	Token    string
 
 	responses *responses.Client
-	toolsSize func([]tool.Tool) int
+	toolsText func([]tool.Tool) string
 	observer  req.Observer
 }
 
@@ -105,7 +105,7 @@ func newCompletionsClient(url string, token string, model string, effort string,
 		return nil, err
 	}
 
-	return &Client{conversation: conversation, Token: token, toolsSize: chatcompletions.ToolsSize}, nil
+	return &Client{conversation: conversation, Token: token, toolsText: chatcompletions.ToolsText}, nil
 }
 
 func newResponsesClient(url string, token string, model string, effort string, maxOutputTokens int) (*Client, error) {
@@ -124,7 +124,7 @@ func newResponsesClient(url string, token string, model string, effort string, m
 		conversation: conversation,
 		Token:        token,
 		responses:    conversation,
-		toolsSize:    responses.ToolsSize,
+		toolsText:    responses.ToolsText,
 	}, nil
 }
 
@@ -140,7 +140,7 @@ func newMessagesClient(url string, token string, model string, effort string, ma
 		return nil, err
 	}
 
-	return &Client{conversation: conversation, Token: token, toolsSize: messages.ToolsSize}, nil
+	return &Client{conversation: conversation, Token: token, toolsText: messages.ToolsText}, nil
 }
 
 func newGenerateContentClient(url string, token string, model string, effort string, maxOutputTokens int) (*Client, error) {
@@ -155,7 +155,7 @@ func newGenerateContentClient(url string, token string, model string, effort str
 		return nil, err
 	}
 
-	return &Client{conversation: conversation, Token: token, toolsSize: generatecontent.ToolsSize}, nil
+	return &Client{conversation: conversation, Token: token, toolsText: generatecontent.ToolsText}, nil
 }
 
 func besideCompletions(completionsAddress string, suffix string) string {
@@ -178,8 +178,8 @@ func (self *Client) ObserveHTTP(observer req.Observer) {
 	self.conversation.ObserveHTTP(observer)
 }
 
-func (self *Client) ToolsSize(tools []tool.Tool) int {
-	return self.toolsSize(tools)
+func (self *Client) ToolsText(tools []tool.Tool) string {
+	return self.toolsText(tools)
 }
 
 func (self *Client) observedRequests() *req.Client {

@@ -13,21 +13,16 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/config"
-	"crdx.org/oh/internal/app/contextsource"
-	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/prompt"
 	"crdx.org/oh/internal/app/revocation"
-	"crdx.org/oh/internal/app/skill"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/style"
-	"crdx.org/oh/pkg/ui/table"
 )
 
 const (
@@ -91,13 +86,6 @@ type SessionStart struct {
 	Tools             []string
 	IsYolo            bool
 	SourceSessionName string
-}
-
-type ContextSources struct {
-	SystemSources  []contextsource.Source
-	ProjectSources []contextsource.Source
-	SessionSources []contextsource.Source
-	SystemPrompt   string
 }
 
 type commandEnvironment struct {
@@ -403,46 +391,6 @@ func helpCommand(getHelp func() modal.Content) slash.Command {
 			return nil
 		},
 	}
-}
-
-func contextCommand(getSources func() ContextSources) slash.Command {
-	return slash.Command{
-		Name:        "ctx",
-		Description: tr.ContextDescription,
-		Run: func(context slash.Context, arguments slash.Arguments) error {
-			if len(arguments.Fields) != 0 {
-				return slash.Usage()
-			}
-
-			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
-				sources := getSources()
-				return modal.Listing(tr.ContextDialogTitle, tr.NoContextSources,
-					contextSection(tr.SystemContextHeading, sources.SystemSources),
-					contextSection(tr.ProjectContextHeading, sources.ProjectSources),
-					contextSection(tr.SessionContextHeading, sources.SessionSources),
-					modal.Section{Heading: tr.PromptHeading, Document: edit.Drawable(sources.SystemPrompt)},
-				), nil
-			})
-		},
-	}
-}
-
-func contextSection(heading string, sources []contextsource.Source) modal.Section {
-	section := modal.Section{Heading: heading, FirstColumn: table.Right}
-	for _, source := range sources {
-		section.Add(style.Subtle(util.FormatEstimatedTokens(source.EstimatedTokens)), paintSourceName(source))
-	}
-	return section
-}
-
-func paintSourceName(source contextsource.Source) string {
-	name, isSkill := skill.NameFromPath(source.Path)
-	if !isSkill {
-		return source.DisplayName()
-	}
-
-	directory := filepath.Dir(source.Path)
-	return filepath.Dir(directory) + string(filepath.Separator) + style.Skill(name) + string(filepath.Separator) + filepath.Base(source.Path)
 }
 
 func infoCommand(getInfo func() (modal.Section, error)) slash.Command {

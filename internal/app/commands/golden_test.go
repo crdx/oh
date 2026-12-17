@@ -21,7 +21,6 @@ import (
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
-	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
@@ -373,83 +372,81 @@ func TestGoldenCommandDialogs(t *testing.T) {
 	assertGolden(t, "dialogs.txt", strings.TrimRight(output.String(), "\n")+"\n")
 }
 
-func TestGoldenContextListingMatchesGolden(t *testing.T) {
+func TestGoldenContextDialog(t *testing.T) {
+	const lines = 16
+	everyCategory := ContextSources{
+		SystemSources: []contextsource.Source{
+			{Kind: contextsource.HarnessInstructions, EstimatedTokens: 12_000},
+			{Kind: contextsource.ModelGuidance, EstimatedTokens: 1_800},
+			{Path: "/config/SYSTEM.md", EstimatedTokens: 2_000},
+			{Kind: contextsource.ToolDefinitions, Count: 12, EstimatedTokens: 300},
+		},
+		ProjectSources: []contextsource.Source{{
+			Path: "/workspace/a/deeply/nested/project/AGENTS.local.md", EstimatedTokens: 4_000,
+		}},
+		SessionSources: []contextsource.Source{
+			{Kind: contextsource.SkillDefinitions, Count: 29, EstimatedTokens: 300},
+			{Path: "/config/skills/golang/SKILL.md", EstimatedTokens: 1_000},
+		},
+		Texts: map[string]string{
+			string(contextsource.HarnessInstructions):            "# Environment\n\n- You run inside the \"oh\" agent environment",
+			string(contextsource.ModelGuidance):                  "# Model Guidance\n\n- Every other instruction takes precedence",
+			"/config/SYSTEM.md":                                  "# General\n\n- You are a British animal.",
+			string(contextsource.ToolDefinitions):                "[\n  {\n    \"name\": \"read\"\n  }\n]",
+			"/workspace/a/deeply/nested/project/AGENTS.local.md": "# Rules\n\n- Use terse commit messages.",
+			string(contextsource.SkillDefinitions):               "# Skills\n\n<available_skills>\n</available_skills>",
+			"/config/skills/golang/SKILL.md":                     "---\nname: golang\n---\n\n# Go",
+		},
+		SystemPrompt: "# Environment\n\nKeep **this** as text, even when the line is wider than the window.",
+	}
 	var output strings.Builder
 	for _, test := range []struct {
 		label   string
 		sources ContextSources
+		columns int
 	}{
+		{label: "every context category", sources: everyCategory, columns: 120},
+		{label: "every context category", sources: everyCategory, columns: 60},
 		{
-			label: "every context category",
-			sources: ContextSources{
-				SystemSources: []contextsource.Source{
-					{Kind: contextsource.HarnessInstructions, EstimatedTokens: 12_000},
-					{Kind: contextsource.ModelGuidance, EstimatedTokens: 1_800},
-					{Path: "/config/SYSTEM.md", EstimatedTokens: 2_000},
-					{Kind: contextsource.ToolDefinitions, Count: 12, EstimatedTokens: 300},
-				},
-				ProjectSources: []contextsource.Source{{
-					Path: "/workspace/AGENTS.md", EstimatedTokens: 4_000,
-				}},
-				SessionSources: []contextsource.Source{
-					{Kind: contextsource.SkillDefinitions, Count: 29, EstimatedTokens: 300},
-					{Path: "/config/skills/golang/SKILL.md", EstimatedTokens: 1_000},
-				},
-			},
-		},
-		{
-			label: "system sources only",
+			label: "a source with no known text",
 			sources: ContextSources{SystemSources: []contextsource.Source{
 				{Kind: contextsource.HarnessInstructions, EstimatedTokens: 4_000},
-				{Kind: contextsource.ToolDefinitions, Count: 4, EstimatedTokens: 300},
 			}},
+			columns: 120,
 		},
-		{
-			label: "project sources only",
-			sources: ContextSources{ProjectSources: []contextsource.Source{{
-				Path: "/workspace/AGENTS.md", EstimatedTokens: 4_000,
-			}}},
-		},
-		{
-			label: "session sources only",
-			sources: ContextSources{SessionSources: []contextsource.Source{{
-				Path: "/config/skills/todo/SKILL.md", EstimatedTokens: 1_000,
-			}}},
-		},
-		{label: "prompt only", sources: ContextSources{SystemPrompt: "# Instructions\n\nKeep **this** as text."}},
-		{
-			label: "prompt after the last source",
-			sources: ContextSources{
-				SessionSources: []contextsource.Source{{Path: "/config/skills/garden/SKILL.md", EstimatedTokens: 400}},
-				SystemPrompt:   "# Instructions\n\nKeep the whole line even when it is wider than the window.",
-			},
-		},
-		{label: "no context sources"},
+		{label: "prompt only", sources: ContextSources{SystemPrompt: "# Instructions\n\nKeep **this** as text."}, columns: 120},
+		{label: "no context sources", columns: 70},
 	} {
-		commands := newCommandRegistry(t, commandEnvironment{
+		registry := newCommandRegistry(t, commandEnvironment{
 			getContextSources: func() ContextSources { return test.sources },
 		})
-		invocation, found := commands.Find("/ctx")
-		if !found {
-			t.Fatal("expected /ctx to be registered")
-		}
-		context := newCommandTestContext(t)
-		if err := invocation.Command.Run(context, invocation.Arguments); err != nil {
-			t.Fatal(err)
-		}
-		hasSections := len(test.sources.SystemSources)+len(test.sources.ProjectSources)+len(test.sources.SessionSources) > 0 || test.sources.SystemPrompt != ""
-		isEmpty := context.dialog != nil && style.Plain(strings.Join(context.dialog.Rows(0), "\n")) == tr.NoContextSources
-		if context.dialog == nil || isEmpty == hasSections || !context.hasOwnStyle {
-			t.Error("context sources were not drawn as a listing in their own style")
-		}
-		for _, columns := range []int{120, 60, 30} {
-			fmt.Fprintf(
-				&output,
-				"=== %s (%d columns) ===\n%s\n",
-				test.label,
-				columns,
-				renderCommandFeedback(context, columns),
-			)
+		dialog := overlay.New(dialogForCommand(t, registry, "/ctx"))
+		fmt.Fprintf(&output, "=== %s (%d columns) ===\n%s\n", test.label, test.columns, styledDialogScreen(t, dialog, test.columns, lines))
+	}
+
+	registry := newCommandRegistry(t, commandEnvironment{
+		getContextSources: func() ContextSources { return everyCategory },
+	})
+	for _, columns := range []int{120, 60} {
+		dialog := overlay.New(dialogForCommand(t, registry, "/ctx"))
+		for _, step := range []struct {
+			label    string
+			keypress key.Key
+		}{
+			{"down chooses the guidance", key.Key{Code: key.Down}},
+			{"down chooses the global instructions", key.Key{Code: key.Down}},
+			{"down chooses the tools", key.Key{Code: key.Down}},
+			{"down crosses into the project group", key.Key{Code: key.Down}},
+			{"down crosses into the session group", key.Key{Code: key.Down}},
+			{"down chooses a loaded skill", key.Key{Code: key.Down}},
+			{"end chooses the system prompt", key.Key{Code: key.End}},
+			{"enter reads the system prompt", key.Key{Code: key.Enter}},
+			{"escape returns to the list", key.Key{Code: key.Escape}},
+		} {
+			if dialog.Apply(step.keypress) {
+				t.Fatalf("%s closed the dialog", step.label)
+			}
+			fmt.Fprintf(&output, "=== %s (%d columns) ===\n%s\n", step.label, columns, dialogScreen(t, dialog, columns, lines))
 		}
 	}
 

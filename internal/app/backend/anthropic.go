@@ -21,5 +21,5 @@ func connectAnthropic(choice model.Choice, effort string, endpoint string) (*Con
 	}
 	client.URL = address
 
-	return &Connection{Client: client, ToolsSize: anthropic.ToolsSize}, nil
+	return &Connection{Client: client, ToolsText: anthropic.ToolsText}, nil
 }

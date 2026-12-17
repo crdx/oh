@@ -1,6 +1,7 @@
 package harness
 
 import (
+	"maps"
 	"slices"
 
 	"crdx.org/oh/internal/app/commands"
@@ -15,47 +16,30 @@ type staticContextSources struct {
 	projectFiles   []contextsource.Source
 	systemSources  []contextsource.Source
 	sessionSources []contextsource.Source
+	texts          map[string]string
 }
 
-func identifyStaticContextSources(
-	systemPrompt string,
-	files []prompt.File,
-	skills []skill.Skill,
-	guidance string,
-) staticContextSources {
-	var sources staticContextSources
-	contextFileBytes := 0
-	for _, loadedFile := range files {
-		loadedBytes := len(loadedFile.Body)
-		contextFileBytes += loadedBytes
-		contextFile := contextsource.FileFromBytes(loadedFile.Path, loadedBytes)
-		if loadedFile.IsSystem {
-			sources.systemFiles = append(sources.systemFiles, contextFile)
+func identifyStaticContextSources(sources prompt.Sources, skillCount int) staticContextSources {
+	texts := sources.Parts.Texts()
+	context := staticContextSources{texts: texts}
+	for _, file := range sources.Files {
+		fileSource := contextsource.FileFromBytes(file.Path, len(texts[file.Path]))
+		if file.IsSystem {
+			context.systemFiles = append(context.systemFiles, fileSource)
 		} else {
-			sources.projectFiles = append(sources.projectFiles, contextFile)
+			context.projectFiles = append(context.projectFiles, fileSource)
 		}
 	}
-
-	skillCatalogue := skill.Context(skills)
-	guidanceSection := prompt.GuidanceSection(guidance)
-	harnessBytes := max(len(systemPrompt)-contextFileBytes-len(skillCatalogue)-len(guidanceSection), 0)
-	sources.systemSources = []contextsource.Source{
-		contextsource.KindFromBytes(contextsource.HarnessInstructions, harnessBytes),
+	context.systemSources = []contextsource.Source{
+		contextsource.KindFromBytes(contextsource.HarnessInstructions, len(texts[string(contextsource.HarnessInstructions)])),
 	}
-	if guidanceSection != "" {
-		sources.systemSources = append(
-			sources.systemSources,
-			contextsource.KindFromBytes(contextsource.ModelGuidance, len(guidanceSection)),
-		)
+	if guidance := texts[string(contextsource.ModelGuidance)]; guidance != "" {
+		context.systemSources = append(context.systemSources, contextsource.KindFromBytes(contextsource.ModelGuidance, len(guidance)))
 	}
-	if skillCatalogue != "" {
-		sources.sessionSources = append(sources.sessionSources, contextsource.CountedFromBytes(
-			contextsource.SkillDefinitions,
-			len(skills),
-			len(skillCatalogue),
-		))
+	if catalogue := texts[string(contextsource.SkillDefinitions)]; catalogue != "" {
+		context.sessionSources = append(context.sessionSources, contextsource.CountedFromBytes(contextsource.SkillDefinitions, skillCount, len(catalogue)))
 	}
-	return sources
+	return context
 }
 
 func currentContextSources(
@@ -63,16 +47,22 @@ func currentContextSources(
 	toolSource *contextsource.Source,
 	events []agent.Event,
 ) commands.ContextSources {
+	texts := make(map[string]string, len(staticSources.texts))
+	maps.Copy(texts, staticSources.texts)
 	systemSources := slices.Clone(staticSources.systemSources)
 	systemSources = append(systemSources, staticSources.systemFiles...)
 	if toolSource != nil {
 		systemSources = append(systemSources, *toolSource)
 	}
 	sessionSources := slices.Clone(staticSources.sessionSources)
-	sessionSources = append(sessionSources, skill.LoadedSkillSources(events)...)
+	for _, loadedSkill := range skill.LoadedSkills(events) {
+		sessionSources = append(sessionSources, loadedSkill.Source)
+		texts[loadedSkill.Source.Key()] = loadedSkill.Text
+	}
 	return commands.ContextSources{
 		SystemSources:  systemSources,
 		ProjectSources: slices.Clone(staticSources.projectFiles),
 		SessionSources: sessionSources,
+		Texts:          texts,
 	}
 }

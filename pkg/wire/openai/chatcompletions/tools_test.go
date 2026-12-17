@@ -28,7 +28,7 @@ func weather() tool.Tool {
 	).Plain(func(context.Context, weatherArguments) (string, error) { return "raining", nil })
 }
 
-func TestToolsSizeIsTheNumberOfBytesSentOnTheWire(t *testing.T) {
+func TestToolsTextIsWhatIsSentOnTheWire(t *testing.T) {
 	var bodies []string
 	server := scriptedServer(t, &bodies,
 		`{"choices":[{"delta":{"content":"Hello."}}]}`,
@@ -50,8 +50,8 @@ func TestToolsSizeIsTheNumberOfBytesSentOnTheWire(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got, want := chatcompletions.ToolsSize(offered), len(request.Tools); got != want || got == 0 {
-		t.Errorf("ToolsSize = %d, encoded tools = %d", got, want)
+	if got, want := chatcompletions.ToolsText(offered), string(request.Tools); got != want || got == "" {
+		t.Errorf("ToolsText = %s, encoded tools = %s", got, want)
 	}
 }
 

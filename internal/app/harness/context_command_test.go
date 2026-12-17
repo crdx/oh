@@ -42,7 +42,11 @@ func TestContextShowsTheInstructionsSentBeforeResume(t *testing.T) {
 	conversation.typeAndSettle("/ctx\r")
 	conversation.waitFor(tr.PromptHeading)
 	conversation.requireShown(tr.SystemContextHeading)
-	conversation.typeAndSettle("\x1b")
+	conversation.typeAndSettle("\x1b[B\r")
+	conversation.requireShown(xdgConfigMarker)
+	conversation.requireHidden(relocatedConfigMarker)
+	conversation.typeAndSettle(pressEscape)
+	conversation.typeAndSettle(pressEscape)
 	conversation.quit()
 	if requests := run.endpoint.Requests(); len(requests) != 1 {
 		t.Errorf("resuming sent %d more requests, want none", len(requests)-1)
@@ -57,11 +61,9 @@ func TestContextResizesAndRestoresTheTerminal(t *testing.T) {
 	before := conversation.Count(tr.PromptHeading)
 	conversation.resize(resizedColumns, interactiveRows)
 	conversation.waitForCount(tr.PromptHeading, before+1)
-	conversation.requireShown("# No Sandbox")
-	conversation.typeAndSettle("\x1b[B")
-	conversation.requireShown("# Environment")
-	conversation.typeAndSettle("\x1b[F")
+	conversation.typeAndSettle("\x1b[F\r\x1b[F")
 	conversation.requireShown("</available_skills>")
+	conversation.typeAndSettle(pressEscape)
 	conversation.typeAndSettle(pressEscape)
 	if strings.Contains(conversation.String(), ansi.EnterAltScreen) {
 		t.Error("the prompt replaced the conversation instead of overlaying it")
@@ -76,7 +78,7 @@ func TestContextResizesAndRestoresTheTerminal(t *testing.T) {
 	}
 }
 
-func TestGoldenContextEndsWithThePromptAsText(t *testing.T) {
+func TestGoldenContextReadsThePromptAsText(t *testing.T) {
 	const columns, lines = 64, 12
 	const prompt = "# Environment\n\nKeep **these marks** and `this code`.\n\tAn indented line.\n" +
 		"This sentence is wider than the whole screen. Read the rest of it on the next row.\n\n" +
@@ -104,11 +106,16 @@ func TestGoldenContextEndsWithThePromptAsText(t *testing.T) {
 		label string
 		code  key.Code
 	}{
-		{"1. first page", key.Enter},
-		{"2. next page", key.PageDown},
-		{"3. last page", key.End},
-		{"4. first page again", key.Home},
-		{"5. dismissed", key.Escape},
+		{"01. the list", key.Enter},
+		{"02. the old source has no saved text", key.Enter},
+		{"03. return to sources", key.Escape},
+		{"04. the prompt chosen", key.End},
+		{"05. first page", key.Enter},
+		{"06. next page", key.PageDown},
+		{"07. last page", key.End},
+		{"08. first page again", key.Home},
+		{"09. the list again", key.Escape},
+		{"10. dismissed", key.Escape},
 	} {
 		rig.press(key.Key{Code: step.code})
 		frame := playScreenOfSize(t, rig.drawn.String(), columns, lines)

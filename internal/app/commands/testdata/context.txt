@@ -1,124 +1,386 @@
 === every context category (120 columns) ===
-[38;2;129;162;190mSystem[0m
-   [38;2;150;152;150m~12Kt[0m  harness instructions
-  [38;2;150;152;150m~1.8Kt[0m  model guidance
-    [38;2;150;152;150m~2Kt[0m  /config/SYSTEM.md
-   [38;2;150;152;150m~300t[0m  12 tool definitions
 
-[38;2;129;162;190mProject[0m
-    [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
-
-[38;2;129;162;190mSession[0m
-   [38;2;150;152;150m~300t[0m  29 skill definitions
-    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mgolang[0m/SKILL.md
+            [38;2;150;152;150m╭──[0m [38;2;192;128;80mContext › environment[0m [38;2;150;152;150m─────────────────────────────────────────────────────────────────────╮[0m
+            [38;2;150;152;150m│[0m [38;2;129;162;190mSystem[0m                       [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m # Environment                                               [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m [38;2;192;128;80m› environment[0m          [38;2;150;152;150m~12Kt[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m   guidance            [38;2;150;152;150m~1.8Kt[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m - You run inside the "oh" agent environment                 [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m   SYSTEM.md             [38;2;150;152;150m~2Kt[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m   12 tools             [38;2;150;152;150m~300t[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                              [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m [38;2;129;162;190mProject[0m                      [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m   AGENTS.local.md       [38;2;150;152;150m~4Kt[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                              [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m [38;2;129;162;190mSession[0m                      [38;2;150;152;150m░[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m   29 skills            [38;2;150;152;150m~300t[0m [38;2;150;152;150m░[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m   [38;2;224;160;192mgolang[0m                [38;2;150;152;150m~1Kt[0m [38;2;150;152;150m░[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m╰──────────────────────────────────────────────────────────────────────────────────────────────╯[0m
 === every context category (60 columns) ===
-[38;2;129;162;190mSystem[0m
-   [38;2;150;152;150m~12Kt[0m  harness instructions
-  [38;2;150;152;150m~1.8Kt[0m  model guidance
-    [38;2;150;152;150m~2Kt[0m  /config/SYSTEM.md
-   [38;2;150;152;150m~300t[0m  12 tool definitions
 
-[38;2;129;162;190mProject[0m
-    [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
+      [38;2;150;152;150m╭──[0m [38;2;192;128;80mContext › environment[0m [38;2;150;152;150m─────────────────────╮[0m
+      [38;2;150;152;150m│[0m [38;2;129;162;190mSystem[0m                                     [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m [38;2;192;128;80m› environment[0m                        [38;2;150;152;150m~12Kt[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m   guidance                          [38;2;150;152;150m~1.8Kt[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m   SYSTEM.md                           [38;2;150;152;150m~2Kt[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m   12 tools                           [38;2;150;152;150m~300t[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m                                            [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m [38;2;129;162;190mProject[0m                                    [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m   AGENTS.local.md                     [38;2;150;152;150m~4Kt[0m [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m                                            [38;2;192;128;80m█[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m [38;2;129;162;190mSession[0m                                    [38;2;150;152;150m░[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m   29 skills                          [38;2;150;152;150m~300t[0m [38;2;150;152;150m░[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m│[0m   [38;2;224;160;192mgolang[0m                              [38;2;150;152;150m~1Kt[0m [38;2;150;152;150m░[0m [38;2;150;152;150m│[0m
+      [38;2;150;152;150m╰──────────────────────────────────────────────╯[0m
+=== a source with no known text (120 columns) ===
 
-[38;2;129;162;190mSession[0m
-   [38;2;150;152;150m~300t[0m  29 skill definitions
-    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mgolang[0m/SKILL.md
-=== every context category (30 columns) ===
-[38;2;129;162;190mSystem[0m
-   [38;2;150;152;150m~12Kt[0m  harness instructions
-  [38;2;150;152;150m~1.8Kt[0m  model guidance
-    [38;2;150;152;150m~2Kt[0m  /config/SYSTEM.md
-   [38;2;150;152;150m~300t[0m  12 tool definitions
-
-[38;2;129;162;190mProject[0m
-    [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
-
-[38;2;129;162;190mSession[0m
-   [38;2;150;152;150m~300t[0m  29 skill definitions
-    [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mgolan[0m
-          [38;2;224;160;192mg[0m/SKILL.md
-=== system sources only (120 columns) ===
-[38;2;129;162;190mSystem[0m
-   [38;2;150;152;150m~4Kt[0m  harness instructions
-  [38;2;150;152;150m~300t[0m  4 tool definitions
-=== system sources only (60 columns) ===
-[38;2;129;162;190mSystem[0m
-   [38;2;150;152;150m~4Kt[0m  harness instructions
-  [38;2;150;152;150m~300t[0m  4 tool definitions
-=== system sources only (30 columns) ===
-[38;2;129;162;190mSystem[0m
-   [38;2;150;152;150m~4Kt[0m  harness instructions
-  [38;2;150;152;150m~300t[0m  4 tool definitions
-=== project sources only (120 columns) ===
-[38;2;129;162;190mProject[0m
-  [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
-=== project sources only (60 columns) ===
-[38;2;129;162;190mProject[0m
-  [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
-=== project sources only (30 columns) ===
-[38;2;129;162;190mProject[0m
-  [38;2;150;152;150m~4Kt[0m  /workspace/AGENTS.md
-=== session sources only (120 columns) ===
-[38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mtodo[0m/SKILL.md
-=== session sources only (60 columns) ===
-[38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mtodo[0m/SKILL.md
-=== session sources only (30 columns) ===
-[38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~1Kt[0m  /config/skills/[38;2;224;160;192mtodo[0m/SK
-        ILL.md
+            [38;2;150;152;150m╭──[0m [38;2;192;128;80mContext › environment[0m [38;2;150;152;150m─────────────────────────────────────────────────────────────────────╮[0m
+            [38;2;150;152;150m│[0m [38;2;129;162;190mSystem[0m                         [38;2;150;152;150m│[0m [38;2;150;152;150mNo saved text for this source.[0m                              [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m [38;2;192;128;80m› environment[0m             [38;2;150;152;150m~4Kt[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m╰──────────────────────────────────────────────────────────────────────────────────────────────╯[0m
 === prompt only (120 columns) ===
-[38;2;129;162;190mPrompt[0m
 
-# Instructions
+            [38;2;150;152;150m╭──[0m [38;2;192;128;80mContext › system prompt[0m [38;2;150;152;150m───────────────────────────────────────────────────────────────────╮[0m
+            [38;2;150;152;150m│[0m [38;2;129;162;190mPrompt[0m                         [38;2;150;152;150m│[0m # Instructions                                              [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m [38;2;192;128;80m› system prompt[0m          [38;2;150;152;150m~100t[0m [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m Keep **this** as text.                                      [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m│[0m                                [38;2;150;152;150m│[0m                                                             [38;2;150;152;150m│[0m
+            [38;2;150;152;150m╰──────────────────────────────────────────────────────────────────────────────────────────────╯[0m
+=== no context sources (70 columns) ===
 
-Keep **this** as text.
-=== prompt only (60 columns) ===
-[38;2;129;162;190mPrompt[0m
+       [38;2;150;152;150m╭──[0m [38;2;192;128;80mContext[0m [38;2;150;152;150m───────────────────────────────────────────╮[0m
+       [38;2;150;152;150m│[0m [38;2;150;152;150mNo context sources.[0m                                  [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m│[0m                                                      [38;2;150;152;150m│[0m
+       [38;2;150;152;150m╰──────────────────────────────────────────────────────╯[0m
+=== down chooses the guidance (120 columns) ===
 
-# Instructions
+            ╭── Context › guidance ────────────────────────────────────────────────────────────────────────╮
+            │ System                       █ │ # Model Guidance                                            │
+            │   environment          ~12Kt █ │                                                             │
+            │ › guidance            ~1.8Kt █ │ - Every other instruction takes precedence                  │
+            │   SYSTEM.md             ~2Kt █ │                                                             │
+            │   12 tools             ~300t █ │                                                             │
+            │                              █ │                                                             │
+            │ Project                      █ │                                                             │
+            │   AGENTS.local.md       ~4Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Session                      ░ │                                                             │
+            │   29 skills            ~300t ░ │                                                             │
+            │   golang                ~1Kt ░ │                                                             │
+            ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 
-Keep **this** as text.
-=== prompt only (30 columns) ===
-[38;2;129;162;190mPrompt[0m
+=== down chooses the global instructions (120 columns) ===
 
-# Instructions
+            ╭── Context › SYSTEM.md ───────────────────────────────────────────────────────────────────────╮
+            │ System                       █ │ # General                                                   │
+            │   environment          ~12Kt █ │                                                             │
+            │   guidance            ~1.8Kt █ │ - You are a British animal.                                 │
+            │ › SYSTEM.md             ~2Kt █ │                                                             │
+            │   12 tools             ~300t █ │                                                             │
+            │                              █ │                                                             │
+            │ Project                      █ │                                                             │
+            │   AGENTS.local.md       ~4Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Session                      ░ │                                                             │
+            │   29 skills            ~300t ░ │                                                             │
+            │   golang                ~1Kt ░ │                                                             │
+            ╰───────────────────────────────────────────────────────────────────────── /config/SYSTEM.md ──╯
 
-Keep **this** as text.
-=== prompt after the last source (120 columns) ===
-[38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;224;160;192mgarden[0m/SKILL.md
+=== down chooses the tools (120 columns) ===
 
-[38;2;129;162;190mPrompt[0m
+            ╭── Context › 12 tools ────────────────────────────────────────────────────────────────────────╮
+            │ System                       █ │ [                                                           │
+            │   environment          ~12Kt █ │   {                                                         │
+            │   guidance            ~1.8Kt █ │     "name": "read"                                          │
+            │   SYSTEM.md             ~2Kt █ │   }                                                         │
+            │ › 12 tools             ~300t █ │ ]                                                           │
+            │                              █ │                                                             │
+            │ Project                      █ │                                                             │
+            │   AGENTS.local.md       ~4Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Session                      ░ │                                                             │
+            │   29 skills            ~300t ░ │                                                             │
+            │   golang                ~1Kt ░ │                                                             │
+            ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 
-# Instructions
+=== down crosses into the project group (120 columns) ===
 
-Keep the whole line even when it is wider than the window.
-=== prompt after the last source (60 columns) ===
-[38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;224;160;192mgarden[0m/SKILL.md
+            ╭── Context › AGENTS.local.md ─────────────────────────────────────────────────────────────────╮
+            │ System                       █ │ # Rules                                                     │
+            │   environment          ~12Kt █ │                                                             │
+            │   guidance            ~1.8Kt █ │ - Use terse commit messages.                                │
+            │   SYSTEM.md             ~2Kt █ │                                                             │
+            │   12 tools             ~300t █ │                                                             │
+            │                              █ │                                                             │
+            │ Project                      █ │                                                             │
+            │ › AGENTS.local.md       ~4Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Session                      ░ │                                                             │
+            │   29 skills            ~300t ░ │                                                             │
+            │   golang                ~1Kt ░ │                                                             │
+            ╰──────────────────────────────────────── /workspace/a/deeply/nested/project/AGENTS.local.md ──╯
 
-[38;2;129;162;190mPrompt[0m
+=== down crosses into the session group (120 columns) ===
 
-# Instructions
+            ╭── Context › 29 skills ───────────────────────────────────────────────────────────────────────╮
+            │ System                       █ │ # Skills                                                    │
+            │   environment          ~12Kt █ │                                                             │
+            │   guidance            ~1.8Kt █ │ <available_skills>                                          │
+            │   SYSTEM.md             ~2Kt █ │ </available_skills>                                         │
+            │   12 tools             ~300t █ │                                                             │
+            │                              █ │                                                             │
+            │ Project                      █ │                                                             │
+            │   AGENTS.local.md       ~4Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Session                      ░ │                                                             │
+            │ › 29 skills            ~300t ░ │                                                             │
+            │   golang                ~1Kt ░ │                                                             │
+            ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 
-Keep the whole line even when it is wider than the window.
-=== prompt after the last source (30 columns) ===
-[38;2;129;162;190mSession[0m
-  [38;2;150;152;150m~400t[0m  /config/skills/[38;2;224;160;192mgarden[0m
-         /SKILL.md
+=== down chooses a loaded skill (120 columns) ===
 
-[38;2;129;162;190mPrompt[0m
+            ╭── Context › golang ──────────────────────────────────────────────────────────────────────────╮
+            │ System                       █ │ ---                                                         │
+            │   environment          ~12Kt █ │ name: golang                                                │
+            │   guidance            ~1.8Kt █ │ ---                                                         │
+            │   SYSTEM.md             ~2Kt █ │                                                             │
+            │   12 tools             ~300t █ │ # Go                                                        │
+            │                              █ │                                                             │
+            │ Project                      █ │                                                             │
+            │   AGENTS.local.md       ~4Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Session                      ░ │                                                             │
+            │   29 skills            ~300t ░ │                                                             │
+            │ › golang                ~1Kt ░ │                                                             │
+            ╰──────────────────────────────────────────────────────────── /config/skills/golang/SKILL.md ──╯
 
-# Instructions
+=== end chooses the system prompt (120 columns) ===
 
-Keep the whole line even when
-it is wider than the window.
-=== no context sources (120 columns) ===
-[38;2;150;152;150mNo context sources.[0m
-=== no context sources (60 columns) ===
-[38;2;150;152;150mNo context sources.[0m
-=== no context sources (30 columns) ===
-[38;2;150;152;150mNo context sources.[0m
+            ╭── Context › system prompt ───────────────────────────────────────────────────────────────────╮
+            │   SYSTEM.md             ~2Kt ░ │ # Environment                                               │
+            │   12 tools             ~300t ░ │                                                             │
+            │                              ░ │ Keep **this** as text, even when the line is wider than the │
+            │ Project                      █ │ window.                                                     │
+            │   AGENTS.local.md       ~4Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Session                      █ │                                                             │
+            │   29 skills            ~300t █ │                                                             │
+            │   golang                ~1Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Prompt                       █ │                                                             │
+            │ › system prompt        ~100t █ │                                                             │
+            ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+
+=== enter reads the system prompt (120 columns) ===
+
+            ╭── Context › system prompt ───────────────────────────────────────────────────────────────────╮
+            │   SYSTEM.md             ~2Kt ░ │ # Environment                                               │
+            │   12 tools             ~300t ░ │                                                             │
+            │                              ░ │ Keep **this** as text, even when the line is wider than the │
+            │ Project                      █ │ window.                                                     │
+            │   AGENTS.local.md       ~4Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Session                      █ │                                                             │
+            │   29 skills            ~300t █ │                                                             │
+            │   golang                ~1Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Prompt                       █ │                                                             │
+            │ › system prompt        ~100t █ │                                                             │
+            ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+
+=== escape returns to the list (120 columns) ===
+
+            ╭── Context › system prompt ───────────────────────────────────────────────────────────────────╮
+            │   SYSTEM.md             ~2Kt ░ │ # Environment                                               │
+            │   12 tools             ~300t ░ │                                                             │
+            │                              ░ │ Keep **this** as text, even when the line is wider than the │
+            │ Project                      █ │ window.                                                     │
+            │   AGENTS.local.md       ~4Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Session                      █ │                                                             │
+            │   29 skills            ~300t █ │                                                             │
+            │   golang                ~1Kt █ │                                                             │
+            │                              █ │                                                             │
+            │ Prompt                       █ │                                                             │
+            │ › system prompt        ~100t █ │                                                             │
+            ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+
+=== down chooses the guidance (60 columns) ===
+
+      ╭── Context › guidance ────────────────────────╮
+      │ System                                     █ │
+      │   environment                        ~12Kt █ │
+      │ › guidance                          ~1.8Kt █ │
+      │   SYSTEM.md                           ~2Kt █ │
+      │   12 tools                           ~300t █ │
+      │                                            █ │
+      │ Project                                    █ │
+      │   AGENTS.local.md                     ~4Kt █ │
+      │                                            █ │
+      │ Session                                    ░ │
+      │   29 skills                          ~300t ░ │
+      │   golang                              ~1Kt ░ │
+      ╰──────────────────────────────────────────────╯
+
+=== down chooses the global instructions (60 columns) ===
+
+      ╭── Context › SYSTEM.md ───────────────────────╮
+      │ System                                     █ │
+      │   environment                        ~12Kt █ │
+      │   guidance                          ~1.8Kt █ │
+      │ › SYSTEM.md                           ~2Kt █ │
+      │   12 tools                           ~300t █ │
+      │                                            █ │
+      │ Project                                    █ │
+      │   AGENTS.local.md                     ~4Kt █ │
+      │                                            █ │
+      │ Session                                    ░ │
+      │   29 skills                          ~300t ░ │
+      │   golang                              ~1Kt ░ │
+      ╰───────────────────────── /config/SYSTEM.md ──╯
+
+=== down chooses the tools (60 columns) ===
+
+      ╭── Context › 12 tools ────────────────────────╮
+      │ System                                     █ │
+      │   environment                        ~12Kt █ │
+      │   guidance                          ~1.8Kt █ │
+      │   SYSTEM.md                           ~2Kt █ │
+      │ › 12 tools                           ~300t █ │
+      │                                            █ │
+      │ Project                                    █ │
+      │   AGENTS.local.md                     ~4Kt █ │
+      │                                            █ │
+      │ Session                                    ░ │
+      │   29 skills                          ~300t ░ │
+      │   golang                              ~1Kt ░ │
+      ╰──────────────────────────────────────────────╯
+
+=== down crosses into the project group (60 columns) ===
+
+      ╭── Context › AGENTS.local.md ─────────────────╮
+      │ System                                     █ │
+      │   environment                        ~12Kt █ │
+      │   guidance                          ~1.8Kt █ │
+      │   SYSTEM.md                           ~2Kt █ │
+      │   12 tools                           ~300t █ │
+      │                                            ░ │
+      │ Project                                    ░ │
+      │ › AGENTS.local.md                     ~4Kt ░ │
+      │                                            ░ │
+      ├──────────────────────────────────────────────┤
+      │ /workspace/a/deeply/nested/project/AGENTS.lo │
+      │ cal.md                                       │
+      ╰──────────────────────────────────────────────╯
+
+=== down crosses into the session group (60 columns) ===
+
+      ╭── Context › 29 skills ───────────────────────╮
+      │ System                                     █ │
+      │   environment                        ~12Kt █ │
+      │   guidance                          ~1.8Kt █ │
+      │   SYSTEM.md                           ~2Kt █ │
+      │   12 tools                           ~300t █ │
+      │                                            █ │
+      │ Project                                    █ │
+      │   AGENTS.local.md                     ~4Kt █ │
+      │                                            █ │
+      │ Session                                    ░ │
+      │ › 29 skills                          ~300t ░ │
+      │   golang                              ~1Kt ░ │
+      ╰──────────────────────────────────────────────╯
+
+=== down chooses a loaded skill (60 columns) ===
+
+      ╭── Context › golang ──────────────────────────╮
+      │ System                                     █ │
+      │   environment                        ~12Kt █ │
+      │   guidance                          ~1.8Kt █ │
+      │   SYSTEM.md                           ~2Kt █ │
+      │   12 tools                           ~300t █ │
+      │                                            █ │
+      │ Project                                    █ │
+      │   AGENTS.local.md                     ~4Kt █ │
+      │                                            █ │
+      │ Session                                    ░ │
+      │   29 skills                          ~300t ░ │
+      │ › golang                              ~1Kt ░ │
+      ╰──────────── /config/skills/golang/SKILL.md ──╯
+
+=== end chooses the system prompt (60 columns) ===
+
+      ╭── Context › system prompt ───────────────────╮
+      │   SYSTEM.md                           ~2Kt ░ │
+      │   12 tools                           ~300t ░ │
+      │                                            ░ │
+      │ Project                                    █ │
+      │   AGENTS.local.md                     ~4Kt █ │
+      │                                            █ │
+      │ Session                                    █ │
+      │   29 skills                          ~300t █ │
+      │   golang                              ~1Kt █ │
+      │                                            █ │
+      │ Prompt                                     █ │
+      │ › system prompt                      ~100t █ │
+      ╰──────────────────────────────────────────────╯
+
+=== enter reads the system prompt (60 columns) ===
+
+      ╭── Context › system prompt ───────────────────╮
+      │ # Environment                                │
+      │                                              │
+      │ Keep **this** as text, even when the line is │
+      │ wider than the window.                       │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      ╰──────────────────────────────────────────────╯
+
+=== escape returns to the list (60 columns) ===
+
+      ╭── Context › system prompt ───────────────────╮
+      │   SYSTEM.md                           ~2Kt ░ │
+      │   12 tools                           ~300t ░ │
+      │                                            ░ │
+      │ Project                                    █ │
+      │   AGENTS.local.md                     ~4Kt █ │
+      │                                            █ │
+      │ Session                                    █ │
+      │   29 skills                          ~300t █ │
+      │   golang                              ~1Kt █ │
+      │                                            █ │
+      │ Prompt                                     █ │
+      │ › system prompt                      ~100t █ │
+      ╰──────────────────────────────────────────────╯
+

@@ -1,6 +1,7 @@
 package harness
 
 import (
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -8,72 +9,37 @@ import (
 	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/prompt"
-	"crdx.org/oh/internal/app/skill"
 	"crdx.org/oh/pkg/agent"
 )
 
 func TestStaticContextSourcesAccountForEveryPromptContribution(t *testing.T) {
-	systemBody := strings.Repeat("s", 2_800)
-	projectBody := strings.Repeat("p", 1_400)
-	harnessBody := strings.Repeat("h", 5_600)
-	skills := []skill.Skill{
-		{Name: "one", Description: "First skill.", Location: "/skills/one/SKILL.md"},
-		{Name: "two", Description: "Second skill.", Location: "/skills/two/SKILL.md"},
+	const systemPath, projectPath = "/config/SYSTEM.md", "/workspace/AGENTS.md"
+	sources := prompt.Sources{
+		Files: []prompt.File{{Path: systemPath, IsSystem: true}, {Path: projectPath}},
+		Parts: contextsource.PromptParts{
+			{Source: string(contextsource.HarnessInstructions), Text: "harness"},
+			{Source: string(contextsource.ModelGuidance), Text: "guidance"},
+			{Source: systemPath, Text: "system"},
+			{Source: projectPath, Text: "project"},
+			{Source: string(contextsource.SkillDefinitions), Text: "skills"},
+		},
 	}
-	skillCatalogue := skill.Context(skills)
-	systemPrompt := harnessBody + systemBody + projectBody + skillCatalogue
-	files := []prompt.File{
-		{Name: "SYSTEM.md", Path: "/config/SYSTEM.md", Body: systemBody, IsSystem: true},
-		{Name: "AGENTS.md", Path: "/workspace/AGENTS.md", Body: projectBody},
+	got := identifyStaticContextSources(sources, 2)
+	if want := []contextsource.Source{contextsource.FileFromBytes(systemPath, len("system"))}; !slices.Equal(got.systemFiles, want) {
+		t.Errorf("system files = %v, want %v", got.systemFiles, want)
 	}
-
-	got := identifyStaticContextSources(systemPrompt, files, skills, "")
-	wantSystemFiles := []contextsource.Source{contextsource.FileFromBytes("/config/SYSTEM.md", len(systemBody))}
-	wantProjectFiles := []contextsource.Source{contextsource.FileFromBytes("/workspace/AGENTS.md", len(projectBody))}
-	wantSystemSources := []contextsource.Source{contextsource.KindFromBytes(contextsource.HarnessInstructions, len(harnessBody))}
-	wantSessionSources := []contextsource.Source{
-		contextsource.CountedFromBytes(contextsource.SkillDefinitions, 2, len(skillCatalogue)),
+	if want := []contextsource.Source{contextsource.FileFromBytes(projectPath, len("project"))}; !slices.Equal(got.projectFiles, want) {
+		t.Errorf("project files = %v, want %v", got.projectFiles, want)
 	}
-
-	if !slices.Equal(got.systemFiles, wantSystemFiles) {
-		t.Errorf("system files = %v, want %v", got.systemFiles, wantSystemFiles)
-	}
-	if !slices.Equal(got.projectFiles, wantProjectFiles) {
-		t.Errorf("project files = %v, want %v", got.projectFiles, wantProjectFiles)
+	wantSystemSources := []contextsource.Source{
+		contextsource.KindFromBytes(contextsource.HarnessInstructions, len("harness")),
+		contextsource.KindFromBytes(contextsource.ModelGuidance, len("guidance")),
 	}
 	if !slices.Equal(got.systemSources, wantSystemSources) {
 		t.Errorf("system sources = %v, want %v", got.systemSources, wantSystemSources)
 	}
-	if !slices.Equal(got.sessionSources, wantSessionSources) {
-		t.Errorf("session sources = %v, want %v", got.sessionSources, wantSessionSources)
-	}
-}
-
-func TestStaticContextWithNoFilesOrSkillsIsEntirelyHarness(t *testing.T) {
-	const systemPrompt = "generated context"
-
-	got := identifyStaticContextSources(systemPrompt, nil, nil, "")
-	want := []contextsource.Source{contextsource.KindFromBytes(contextsource.HarnessInstructions, len(systemPrompt))}
-	if !slices.Equal(got.systemSources, want) {
-		t.Errorf("system sources = %v, want %v", got.systemSources, want)
-	}
-	if len(got.systemFiles) != 0 || len(got.projectFiles) != 0 || len(got.sessionSources) != 0 {
-		t.Errorf("unexpected non-harness sources: %+v", got)
-	}
-}
-
-func TestModelGuidanceIsCountedApartFromTheHarness(t *testing.T) {
-	harnessBody := strings.Repeat("h", 5_600)
-	guidance := "## Rule\n\n" + strings.Repeat("g", 2_800)
-	guidanceSection := prompt.GuidanceSection(guidance)
-
-	got := identifyStaticContextSources(harnessBody+guidanceSection, nil, nil, guidance)
-	want := []contextsource.Source{
-		contextsource.KindFromBytes(contextsource.HarnessInstructions, len(harnessBody)),
-		contextsource.KindFromBytes(contextsource.ModelGuidance, len(guidanceSection)),
-	}
-	if !slices.Equal(got.systemSources, want) {
-		t.Errorf("system sources = %v, want %v", got.systemSources, want)
+	if want := []contextsource.Source{contextsource.CountedFromBytes(contextsource.SkillDefinitions, 2, len("skills"))}; !slices.Equal(got.sessionSources, want) {
+		t.Errorf("session sources = %v, want %v", got.sessionSources, want)
 	}
 }
 
@@ -96,6 +62,7 @@ func TestCurrentContextSourcesCombineEveryKindWithoutChangingTheFixedSources(t *
 		},
 	}
 
+	staticSources.texts = map[string]string{string(contextsource.HarnessInstructions): "harness"}
 	got := currentContextSources(staticSources, &toolSource, events)
 	want := commands.ContextSources{
 		SystemSources: []contextsource.Source{
@@ -115,7 +82,14 @@ func TestCurrentContextSourcesCombineEveryKindWithoutChangingTheFixedSources(t *
 		!slices.Equal(got.SessionSources, want.SessionSources) {
 		t.Errorf("context sources = %+v, want %+v", got, want)
 	}
-	if len(staticSources.systemSources) != 1 || len(staticSources.sessionSources) != 1 {
+	if len(staticSources.systemSources) != 1 || len(staticSources.sessionSources) != 1 || len(staticSources.texts) != 1 {
 		t.Errorf("static context sources were changed: %+v", staticSources)
+	}
+	wantTexts := map[string]string{
+		string(contextsource.HarnessInstructions): "harness",
+		"/skills/review/SKILL.md":                 strings.Repeat("s", 1_400),
+	}
+	if !maps.Equal(got.Texts, wantTexts) {
+		t.Errorf("texts = %v, want %v", got.Texts, wantTexts)
 	}
 }

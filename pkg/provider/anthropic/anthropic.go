@@ -39,6 +39,6 @@ func SupportsAdaptiveThinking(id string) bool {
 	return messages.SupportsAdaptiveThinking(id)
 }
 
-func ToolsSize(tools []tool.Tool) int {
-	return messages.ToolsSize(tools)
+func ToolsText(tools []tool.Tool) string {
+	return messages.ToolsText(tools)
 }

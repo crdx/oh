@@ -14,7 +14,7 @@ func connectOllama(choice model.Choice, effort string, endpoints EndpointSetting
 		return nil, err
 	}
 
-	return &Connection{Client: client, ToolsSize: ollama.ToolsSize}, nil
+	return &Connection{Client: client, ToolsText: ollama.ToolsText}, nil
 }
 
 func ollamaEndpointURL(endpoints EndpointSettings) string {

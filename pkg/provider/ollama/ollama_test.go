@@ -130,9 +130,9 @@ func TestModelsReportsARefusedListing(t *testing.T) {
 	}
 }
 
-func TestToolsSizeDelegatesToChatCompletions(t *testing.T) {
-	if size := ollama.ToolsSize(nil); size != len("[]") {
-		t.Errorf("got empty tool size %d", size)
+func TestToolsTextDelegatesToChatCompletions(t *testing.T) {
+	if text := ollama.ToolsText(nil); text != "[]" {
+		t.Errorf("got empty tools %s", text)
 	}
 }
 

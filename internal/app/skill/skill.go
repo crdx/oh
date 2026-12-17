@@ -111,10 +111,15 @@ func NameFromPath(path string) (string, bool) {
 	return filepath.Base(directory), true
 }
 
-func LoadedSkillSources(events []agent.Event) []contextsource.Source {
+type LoadedSkill struct {
+	Source contextsource.Source
+	Text   string
+}
+
+func LoadedSkills(events []agent.Event) []LoadedSkill {
 	requestedPaths := make(map[string]string)
 	seenPaths := make(map[string]struct{})
-	var sources []contextsource.Source
+	var loadedSkills []LoadedSkill
 
 	for _, event := range events {
 		if event.Kind == agent.ToolCallRequestEvent && event.Name == readToolName {
@@ -134,12 +139,15 @@ func LoadedSkillSources(events []agent.Event) []contextsource.Source {
 		delete(requestedPaths, event.ID)
 		_, wasSeen := seenPaths[path]
 		if event.Status == agent.SuccessStatus && !wasSeen {
-			sources = append(sources, contextsource.FileFromBytes(path, len(event.Text)))
+			loadedSkills = append(loadedSkills, LoadedSkill{
+				Source: contextsource.FileFromBytes(path, len(event.Text)),
+				Text:   event.Text,
+			})
 			seenPaths[path] = struct{}{}
 		}
 	}
 
-	return sources
+	return loadedSkills
 }
 
 func Discover(project string, globalDirectories []string, warnings io.Writer) ([]Skill, error) {

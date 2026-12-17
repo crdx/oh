@@ -58,6 +58,6 @@ func (self *Client) ObserveHTTP(observer req.Observer) {
 	self.requests.Observe(observer)
 }
 
-func ToolsSize(tools []tool.Tool) int {
-	return chatcompletions.ToolsSize(tools)
+func ToolsText(tools []tool.Tool) string {
+	return chatcompletions.ToolsText(tools)
 }

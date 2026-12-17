@@ -42,7 +42,7 @@ type Client interface {
 type Connection struct {
 	Client
 
-	ToolsSize func([]tool.Tool) int
+	ToolsText func([]tool.Tool) string
 
 	Search *codex.SearchClient
 }

@@ -503,7 +503,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -515,7 +515,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -527,7 +527,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -539,7 +539,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -551,7 +551,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -566,7 +566,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -578,7 +578,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -590,7 +590,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -602,7 +602,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -616,7 +616,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -628,7 +628,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -640,7 +640,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -652,7 +652,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -664,7 +664,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -679,7 +679,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -695,7 +695,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -711,7 +711,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -726,7 +726,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -741,7 +741,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -756,7 +756,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -768,7 +768,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -780,7 +780,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -792,7 +792,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -808,7 +808,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -823,7 +823,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -839,7 +839,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -851,7 +851,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -863,7 +863,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -875,7 +875,7 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
@@ -938,31 +938,31 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
   /info\e[38;2;150;152;150m              show every bar segment with its curren…\e[0m\r
 \e[38;2;150;152;150m  ⋮ 2 more\e[0m\e[K\r
-\e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[9A\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/c\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m           edit the config and global instructions\e[0m\e[K\e[1B\r  /copy <target>\e[38;2;150;152;150m  copy a target to the clipboard\e[0m\e[K\e[1B\r  /ctx\e[38;2;150;152;150m            show the context sources and full system …\e[0m\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[8A\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/co\e[K\e[3B\r\e[K\e[3A\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/cop\e[K\e[1B\r\e[38;2;192;128;80m› /copy <target>\e[0m\e[38;2;150;152;150m  copy a target to the clipboard\e[0m\e[K\e[1B\r\e[K\e[2A\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy \e[K\e[1B\r\e[38;2;192;128;80m› agents-file\e[0m\e[38;2;150;152;150m        Project instructions (AGENTS.md and AG…\e[0m\e[1B\r  config-dir\e[38;2;150;152;150m         Global configuration directory\e[0m\e[K\e[1B\r  config-file\e[38;2;150;152;150m        Global settings (config.toml)\e[0m\e[K\e[1B\r  defaults-file\e[38;2;150;152;150m      Copy of the built-in defaults\e[0m\e[K\e[1B\r  home-dir\e[38;2;150;152;150m           Shared agent home directory\e[0m\e[K\e[1B\r  last-message\e[38;2;150;152;150m       Text of the last reply\e[0m\e[K\e[1B\r  scratch-dir\e[38;2;150;152;150m        This session's scratch space\e[0m\e[K\e[1B\r\e[38;2;150;152;150m  ⋮ 10 more\e[0m\e[K\e[8A\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy s\e[K\e[1B\r\e[38;2;192;128;80m› scratch-dir\e[0m\e[38;2;150;152;150m        This session's scratch space\e[0m\e[K\e[1B\r  session-chat\e[38;2;150;152;150m       Text of the conversation transcript\e[0m\e[K\e[1B\r  session-chat-file\e[38;2;150;152;150m  Conversation transcript (chat.md)\e[0m\e[K\e[1B\r  session-dir\e[38;2;150;152;150m        This session's stored files\e[0m\e[K\e[1B\r  session-id\e[38;2;150;152;150m         Unique session identifier\e[0m\e[K\e[1B\r  session-log-file\e[38;2;150;152;150m   Event journal (session.jsonl)\e[0m\e[K\e[1B\r  session-name\e[38;2;150;152;150m       Current session name\e[0m\e[K\e[1B\r\e[38;2;150;152;150m  ⋮ 3 more\e[0m\e[K\e[8A\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy sy\e[K\e[1B\r\e[38;2;192;128;80m› system-file\e[0m\e[38;2;150;152;150m    Global instructions (SYSTEM.md)\e[0m\e[K\e[1B\r  system-prompt\e[38;2;150;152;150m  Full system prompt sent to the model\e[0m\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[8A\r\e[8C\e[?25h\e[?2026l
+\e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[9A\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/c\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m           edit the config and global instructions\e[0m\e[K\e[1B\r  /copy <target>\e[38;2;150;152;150m  copy a target to the clipboard\e[0m\e[K\e[1B\r  /ctx\e[38;2;150;152;150m            browse the context sources and system pro…\e[0m\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[8A\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/co\e[K\e[3B\r\e[K\e[3A\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/cop\e[K\e[1B\r\e[38;2;192;128;80m› /copy <target>\e[0m\e[38;2;150;152;150m  copy a target to the clipboard\e[0m\e[K\e[1B\r\e[K\e[2A\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy \e[K\e[1B\r\e[38;2;192;128;80m› agents-file\e[0m\e[38;2;150;152;150m        Project instructions (AGENTS.md and AG…\e[0m\e[1B\r  config-dir\e[38;2;150;152;150m         Global configuration directory\e[0m\e[K\e[1B\r  config-file\e[38;2;150;152;150m        Global settings (config.toml)\e[0m\e[K\e[1B\r  defaults-file\e[38;2;150;152;150m      Copy of the built-in defaults\e[0m\e[K\e[1B\r  home-dir\e[38;2;150;152;150m           Shared agent home directory\e[0m\e[K\e[1B\r  last-message\e[38;2;150;152;150m       Text of the last reply\e[0m\e[K\e[1B\r  scratch-dir\e[38;2;150;152;150m        This session's scratch space\e[0m\e[K\e[1B\r\e[38;2;150;152;150m  ⋮ 10 more\e[0m\e[K\e[8A\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy s\e[K\e[1B\r\e[38;2;192;128;80m› scratch-dir\e[0m\e[38;2;150;152;150m        This session's scratch space\e[0m\e[K\e[1B\r  session-chat\e[38;2;150;152;150m       Text of the conversation transcript\e[0m\e[K\e[1B\r  session-chat-file\e[38;2;150;152;150m  Conversation transcript (chat.md)\e[0m\e[K\e[1B\r  session-dir\e[38;2;150;152;150m        This session's stored files\e[0m\e[K\e[1B\r  session-id\e[38;2;150;152;150m         Unique session identifier\e[0m\e[K\e[1B\r  session-log-file\e[38;2;150;152;150m   Event journal (session.jsonl)\e[0m\e[K\e[1B\r  session-name\e[38;2;150;152;150m       Current session name\e[0m\e[K\e[1B\r\e[38;2;150;152;150m  ⋮ 3 more\e[0m\e[K\e[8A\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy sy\e[K\e[1B\r\e[38;2;192;128;80m› system-file\e[0m\e[38;2;150;152;150m    Global instructions (SYSTEM.md)\e[0m\e[K\e[1B\r  system-prompt\e[38;2;150;152;150m  Full system prompt sent to the model\e[0m\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[8A\r\e[8C\e[?25h\e[?2026l
 === 88 choosing a described target inserts only its name ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r
   /info\e[38;2;150;152;150m              show every bar segment with its curren…\e[0m\r
 \e[38;2;150;152;150m  ⋮ 2 more\e[0m\e[K\r
-\e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[9A\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/c\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m           edit the config and global instructions\e[0m\e[K\e[1B\r  /copy <target>\e[38;2;150;152;150m  copy a target to the clipboard\e[0m\e[K\e[1B\r  /ctx\e[38;2;150;152;150m            show the context sources and full system …\e[0m\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[8A\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/co\e[K\e[3B\r\e[K\e[3A\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/cop\e[K\e[1B\r\e[38;2;192;128;80m› /copy <target>\e[0m\e[38;2;150;152;150m  copy a target to the clipboard\e[0m\e[K\e[1B\r\e[K\e[2A\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy \e[K\e[1B\r\e[38;2;192;128;80m› agents-file\e[0m\e[38;2;150;152;150m        Project instructions (AGENTS.md and AG…\e[0m\e[1B\r  config-dir\e[38;2;150;152;150m         Global configuration directory\e[0m\e[K\e[1B\r  config-file\e[38;2;150;152;150m        Global settings (config.toml)\e[0m\e[K\e[1B\r  defaults-file\e[38;2;150;152;150m      Copy of the built-in defaults\e[0m\e[K\e[1B\r  home-dir\e[38;2;150;152;150m           Shared agent home directory\e[0m\e[K\e[1B\r  last-message\e[38;2;150;152;150m       Text of the last reply\e[0m\e[K\e[1B\r  scratch-dir\e[38;2;150;152;150m        This session's scratch space\e[0m\e[K\e[1B\r\e[38;2;150;152;150m  ⋮ 10 more\e[0m\e[K\e[8A\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy s\e[K\e[1B\r\e[38;2;192;128;80m› scratch-dir\e[0m\e[38;2;150;152;150m        This session's scratch space\e[0m\e[K\e[1B\r  session-chat\e[38;2;150;152;150m       Text of the conversation transcript\e[0m\e[K\e[1B\r  session-chat-file\e[38;2;150;152;150m  Conversation transcript (chat.md)\e[0m\e[K\e[1B\r  session-dir\e[38;2;150;152;150m        This session's stored files\e[0m\e[K\e[1B\r  session-id\e[38;2;150;152;150m         Unique session identifier\e[0m\e[K\e[1B\r  session-log-file\e[38;2;150;152;150m   Event journal (session.jsonl)\e[0m\e[K\e[1B\r  session-name\e[38;2;150;152;150m       Current session name\e[0m\e[K\e[1B\r\e[38;2;150;152;150m  ⋮ 3 more\e[0m\e[K\e[8A\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy sy\e[K\e[1B\r\e[38;2;192;128;80m› system-file\e[0m\e[38;2;150;152;150m    Global instructions (SYSTEM.md)\e[0m\e[K\e[1B\r  system-prompt\e[38;2;150;152;150m  Full system prompt sent to the model\e[0m\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[8A\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[1B\r  system-file\e[38;2;150;152;150m    Global instructions (SYSTEM.md)\e[0m\e[K\e[1B\r\e[38;2;192;128;80m› system-prompt\e[0m\e[38;2;150;152;150m  Full system prompt sent to the model\e[0m\e[K\e[2A\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy system-prompt \e[K\e[1B\r\e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[9A\r\e[20C\e[?25h\e[?2026l
+\e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[9A\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/c\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m           edit the config and global instructions\e[0m\e[K\e[1B\r  /copy <target>\e[38;2;150;152;150m  copy a target to the clipboard\e[0m\e[K\e[1B\r  /ctx\e[38;2;150;152;150m            browse the context sources and system pro…\e[0m\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[8A\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/co\e[K\e[3B\r\e[K\e[3A\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/cop\e[K\e[1B\r\e[38;2;192;128;80m› /copy <target>\e[0m\e[38;2;150;152;150m  copy a target to the clipboard\e[0m\e[K\e[1B\r\e[K\e[2A\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy \e[K\e[1B\r\e[38;2;192;128;80m› agents-file\e[0m\e[38;2;150;152;150m        Project instructions (AGENTS.md and AG…\e[0m\e[1B\r  config-dir\e[38;2;150;152;150m         Global configuration directory\e[0m\e[K\e[1B\r  config-file\e[38;2;150;152;150m        Global settings (config.toml)\e[0m\e[K\e[1B\r  defaults-file\e[38;2;150;152;150m      Copy of the built-in defaults\e[0m\e[K\e[1B\r  home-dir\e[38;2;150;152;150m           Shared agent home directory\e[0m\e[K\e[1B\r  last-message\e[38;2;150;152;150m       Text of the last reply\e[0m\e[K\e[1B\r  scratch-dir\e[38;2;150;152;150m        This session's scratch space\e[0m\e[K\e[1B\r\e[38;2;150;152;150m  ⋮ 10 more\e[0m\e[K\e[8A\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy s\e[K\e[1B\r\e[38;2;192;128;80m› scratch-dir\e[0m\e[38;2;150;152;150m        This session's scratch space\e[0m\e[K\e[1B\r  session-chat\e[38;2;150;152;150m       Text of the conversation transcript\e[0m\e[K\e[1B\r  session-chat-file\e[38;2;150;152;150m  Conversation transcript (chat.md)\e[0m\e[K\e[1B\r  session-dir\e[38;2;150;152;150m        This session's stored files\e[0m\e[K\e[1B\r  session-id\e[38;2;150;152;150m         Unique session identifier\e[0m\e[K\e[1B\r  session-log-file\e[38;2;150;152;150m   Event journal (session.jsonl)\e[0m\e[K\e[1B\r  session-name\e[38;2;150;152;150m       Current session name\e[0m\e[K\e[1B\r\e[38;2;150;152;150m  ⋮ 3 more\e[0m\e[K\e[8A\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy sy\e[K\e[1B\r\e[38;2;192;128;80m› system-file\e[0m\e[38;2;150;152;150m    Global instructions (SYSTEM.md)\e[0m\e[K\e[1B\r  system-prompt\e[38;2;150;152;150m  Full system prompt sent to the model\e[0m\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[8A\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[1B\r  system-file\e[38;2;150;152;150m    Global instructions (SYSTEM.md)\e[0m\e[K\e[1B\r\e[38;2;192;128;80m› system-prompt\e[0m\e[38;2;150;152;150m  Full system prompt sent to the model\e[0m\e[K\e[2A\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r/copy system-prompt \e[K\e[1B\r\e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[9A\r\e[20C\e[?25h\e[?2026l
 === 89 edit shows the shared target descriptions ===
 \e[?2026h\e[?25l\e[?7l\r\e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r/\e[K\e[1B\r\e[38;2;192;128;80m› /conf\e[0m\e[38;2;150;152;150m              edit the config and global instructions\e[0m\r
   /copy <target>\e[38;2;150;152;150m     copy a target to the clipboard\e[0m\e[K\r
-  /ctx\e[38;2;150;152;150m               show the context sources and full syst…\e[0m\r
+  /ctx\e[38;2;150;152;150m               browse the context sources and system …\e[0m\r
   /edit <target>\e[38;2;150;152;150m     open a target in the editor\e[0m\e[K\r
   /fork [<options>]\e[38;2;150;152;150m  fork this session\e[0m\e[K\r
   /help\e[38;2;150;152;150m              list the commands and targets\e[0m\e[K\r

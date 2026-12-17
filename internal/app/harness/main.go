@@ -1327,17 +1327,23 @@ func run(
 	var systemPrompt string
 	guidance := agent.GuidanceOf(client.Client)
 	var fixedContextSources staticContextSources
-	var contextFiles []prompt.File
-	if resumedSession != nil && resumedSession.Meta.SystemPrompt != "" {
+	var contextParts contextsource.PromptParts
+	if resumedSession != nil && (len(resumedSession.Meta.SystemPromptParts) != 0 || resumedSession.Meta.SystemPrompt != "") {
+		contextParts = resumedSession.Meta.SystemPromptParts
 		systemPrompt = resumedSession.Meta.SystemPrompt
+		if len(contextParts) != 0 {
+			systemPrompt = contextParts.Text()
+		}
 		fixedContextSources = staticContextSources{
 			systemFiles:    slices.Clone(resumedSession.Meta.SystemContextFiles),
 			projectFiles:   slices.Clone(resumedSession.Meta.ProjectContextFiles),
 			systemSources:  slices.Clone(resumedSession.Meta.SystemContextSources),
 			sessionSources: slices.Clone(resumedSession.Meta.SessionContextSources),
+			texts:          contextParts.Texts(),
 		}
 	} else {
-		systemPrompt, contextFiles, err = prompt.Load(prompt.Config{
+		var sources prompt.Sources
+		systemPrompt, sources, err = prompt.Load(prompt.Config{
 			GlobalPath:             location.GetGlobalContextPath(),
 			Workspace:              workspace,
 			SessionName:            log.Name(),
@@ -1364,10 +1370,8 @@ func run(
 		if err != nil {
 			return err
 		}
-	}
-	systemPrompt = prompt.WithDropsDirectory(systemPrompt, dropKeeper.GetDirectory())
-	if resumedSession == nil {
-		fixedContextSources = identifyStaticContextSources(systemPrompt, contextFiles, availableSkills, guidance)
+		contextParts = sources.Parts
+		fixedContextSources = identifyStaticContextSources(sources, len(availableSkills))
 	}
 
 	pathGrants := pathgrant.New(workspace, pathAccess)
@@ -1561,6 +1565,7 @@ func run(
 
 	if resumedSession == nil {
 		meta.SystemPrompt = systemPrompt
+		meta.SystemPromptParts = contextParts
 		meta.SystemContextFiles = slices.Clone(fixedContextSources.systemFiles)
 		meta.ProjectContextFiles = slices.Clone(fixedContextSources.projectFiles)
 		meta.SystemContextSources = slices.Clone(fixedContextSources.systemSources)
@@ -1574,15 +1579,16 @@ func run(
 		}
 	}
 
-	toolContextBytes := client.ToolsSize(offeredTools)
+	toolContextText := client.ToolsText(offeredTools)
 	var toolContextSource *contextsource.Source
-	if toolContextBytes > 0 {
+	if toolContextText != "" {
 		source := contextsource.CountedFromBytes(
 			contextsource.ToolDefinitions,
 			len(offeredTools),
-			toolContextBytes,
+			len(toolContextText),
 		)
 		toolContextSource = &source
+		fixedContextSources.texts[source.Key()] = toolContextText
 	}
 
 	if forkSource != nil {
@@ -1921,7 +1927,7 @@ func run(
 		ProjectSkills: projectSkills,
 		GlobalSkills:  globalSkills,
 		Snippets:      len(settings.Snippets),
-		ToolBytes:     toolContextBytes,
+		ToolBytes:     len(toolContextText),
 		LocalConfig:   localConfig,
 		CommandLine:   settings.CommandLineSettings(),
 	}

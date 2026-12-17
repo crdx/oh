@@ -290,23 +290,23 @@ func isTextBlock(block any, text string) bool {
 func TestToolsAreMeasuredInTheWireFormatTheModelIsAskedThrough(t *testing.T) {
 	tools := []tool.Tool{weather()}
 
-	for wire, want := range map[agent.Wire]int{
-		agent.CompletionsWire:     chatcompletions.ToolsSize(tools),
-		agent.ResponsesWire:       responses.ToolsSize(tools),
-		agent.MessagesWire:        messages.ToolsSize(tools),
-		agent.GenerateContentWire: generatecontent.ToolsSize(tools),
+	for wire, want := range map[agent.Wire]string{
+		agent.CompletionsWire:     chatcompletions.ToolsText(tools),
+		agent.ResponsesWire:       responses.ToolsText(tools),
+		agent.MessagesWire:        messages.ToolsText(tools),
+		agent.GenerateContentWire: generatecontent.ToolsText(tools),
 	} {
 		client, err := opencodego.New("http://somewhere/v1/chat/completions", "secret", "model", wire, "high", 64_000)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		if got := client.ToolsSize(tools); got != want {
-			t.Errorf("%s: got %d, want %d", wire, got, want)
+		if got := client.ToolsText(tools); got != want {
+			t.Errorf("%s: got %s, want %s", wire, got, want)
 		}
 	}
 
-	if chatcompletions.ToolsSize(tools) == responses.ToolsSize(tools) {
+	if chatcompletions.ToolsText(tools) == responses.ToolsText(tools) {
 		t.Error("expected the two wire formats to measure a tool differently")
 	}
 }

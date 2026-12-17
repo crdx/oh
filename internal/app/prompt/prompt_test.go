@@ -1,6 +1,7 @@
 package prompt
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -9,6 +10,7 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/conditions"
+	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/skill"
 	"crdx.org/oh/internal/app/work"
@@ -33,7 +35,7 @@ func globalContextPath() string {
 	return filepath.Join(configDir(), globalContextName)
 }
 
-func loadTestContext(workspace *work.Space, skills []skill.Skill) (string, []File, error) {
+func loadTestContext(workspace *work.Space, skills []skill.Skill) (string, Sources, error) {
 	return Load(Config{
 		GlobalPath:  globalContextPath(),
 		Workspace:   workspace,
@@ -58,15 +60,15 @@ func TestTheGlobalContextReplacesTheBuiltInOpeningButKeepsTheHarnessState(t *tes
 		t.Fatal(err)
 	}
 
-	got, contextFiles, err := loadTestContext(workspace, nil)
+	got, sources, err := loadTestContext(workspace, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	wantcontextFiles := []File{{
 		Name: "SYSTEM.md", Path: globalContextPath(), Body: configuredGlobalContext, IsSystem: true,
 	}}
-	if !slices.Equal(contextFiles, wantcontextFiles) {
-		t.Errorf("got context files %v, want %v", contextFiles, wantcontextFiles)
+	if !slices.Equal(sources.Files, wantcontextFiles) {
+		t.Errorf("got context files %v, want %v", sources.Files, wantcontextFiles)
 	}
 	if !strings.Contains(got, "You are a deliberately custom assistant.") {
 		t.Errorf("custom opening is missing: %q", got)
@@ -125,7 +127,7 @@ func TestContextcontextFilesFollowTheOrderTheyAreConcatenatedIn(t *testing.T) {
 		}
 	}
 
-	got, contextFiles, err := loadTestContext(workspace, nil)
+	got, sources, err := loadTestContext(workspace, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,8 +139,8 @@ func TestContextcontextFilesFollowTheOrderTheyAreConcatenatedIn(t *testing.T) {
 			Body: "Never grant more access.",
 		},
 	}
-	if !slices.Equal(contextFiles, wantcontextFiles) {
-		t.Errorf("got context files %v, want %v", contextFiles, wantcontextFiles)
+	if !slices.Equal(sources.Files, wantcontextFiles) {
+		t.Errorf("got context files %v, want %v", sources.Files, wantcontextFiles)
 	}
 	system := strings.Index(got, "You are a deliberately custom assistant.")
 	agents := strings.Index(got, "Run the broad checks.")
@@ -256,15 +258,39 @@ func TestClipboardDropsAreDisclosedInTheHarnessContext(t *testing.T) {
 	}
 }
 
-func TestAStoredPromptLearnsAboutClipboardDropsOnce(t *testing.T) {
-	dropsDirectory := "/state/sessions/tame-impala/drops"
-	got := WithDropsDirectory("stored prompt", dropsDirectory)
-	want := "stored prompt\n\n# Clipboard Drops\n\n- " + dropsRule(dropsDirectory)
-	if got != want {
-		t.Errorf("updated prompt is %q, want %q", got, want)
+func TestSystemPromptPartsKeepDuplicateTextAndHeadingsWithTheirSources(t *testing.T) {
+	workspace := systemWorkspace(t)
+	config := t.TempDir()
+	globalPath := filepath.Join(config, "SYSTEM.md")
+	projectPath := filepath.Join(workspace.GetDir(), "AGENTS.md")
+	const repeated = "Keep the façade.\n\n## AGENTS.md\n\nA heading inside the source."
+	for _, path := range []string{globalPath, projectPath} {
+		if err := os.WriteFile(path, []byte(" \n"+repeated+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if repeated := WithDropsDirectory(got, dropsDirectory); repeated != got {
-		t.Errorf("drops rule was repeated: %q", repeated)
+	settings := Config{GlobalPath: globalPath, Workspace: workspace, Guidance: repeated}
+	got, sources, err := Load(settings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Join([]string{
+		harnessContext(settings), GuidanceSection(repeated), repeated, "# Project Context\n\n## AGENTS.md\n\n" + repeated,
+	}, "\n\n")
+	if got != want {
+		t.Errorf("prompt = %q, want %q", got, want)
+	}
+	wantTexts := map[string]string{
+		string(contextsource.HarnessInstructions): harnessContext(settings),
+		string(contextsource.ModelGuidance):       GuidanceSection(repeated),
+		globalPath:                                repeated,
+		projectPath:                               repeated,
+	}
+	if texts := sources.Parts.Texts(); !maps.Equal(texts, wantTexts) {
+		t.Errorf("source texts = %q, want %q", texts, wantTexts)
+	}
+	if sources.Parts.Text() != got {
+		t.Fatal("saved parts do not produce the model prompt")
 	}
 }
 

@@ -1,7 +1,7 @@
 "/"
   /conf → /conf  (edit the config and global instructions)
   /copy <target> → /copy …  (copy a target to the clipboard)
-  /ctx → /ctx  (show the context sources and full system prompt)
+  /ctx → /ctx  (browse the context sources and system prompt)
   /edit <target> → /edit …  (open a target in the editor)
   /fork [<options>] → /fork …  (fork this session)
   /forward <port> → /forward …  (forward a sandbox port to the host)
@@ -18,7 +18,7 @@
 "/c"
   /conf → /conf  (edit the config and global instructions)
   /copy <target> → /copy …  (copy a target to the clipboard)
-  /ctx → /ctx  (show the context sources and full system prompt)
+  /ctx → /ctx  (browse the context sources and system prompt)
 "/e"
   /edit <target> → /edit …  (open a target in the editor)
 "/f"

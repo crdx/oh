@@ -198,7 +198,7 @@ func TestASkillIsRecognisedByThePathItLivesAt(t *testing.T) {
 	}
 }
 
-func TestLoadedSkillSourcesIncludeOnlySuccessfulSkillReads(t *testing.T) {
+func TestLoadedSkillsIncludeOnlySuccessfulSkillReads(t *testing.T) {
 	one := "/skills/one/SKILL.md"
 	events := []agent.Event{
 		{Kind: agent.UserMessageEvent, Text: "read the skills"},
@@ -214,11 +214,11 @@ func TestLoadedSkillSourcesIncludeOnlySuccessfulSkillReads(t *testing.T) {
 		{Kind: agent.ToolCallResultEvent, ID: "one-again", Name: readToolName, Status: agent.SuccessStatus, Text: strings.Repeat("a", 5_600)},
 	}
 
-	want := []contextsource.Source{
-		{Path: one, EstimatedTokens: 1_001},
-		{Path: ".agents/skills/two/SKILL.md", EstimatedTokens: 501},
+	want := []LoadedSkill{
+		{Source: contextsource.Source{Path: one, EstimatedTokens: 1_001}, Text: strings.Repeat("a", 2_800)},
+		{Source: contextsource.Source{Path: ".agents/skills/two/SKILL.md", EstimatedTokens: 501}, Text: strings.Repeat("b", 1_400)},
 	}
-	if got := LoadedSkillSources(events); !slices.Equal(got, want) {
+	if got := LoadedSkills(events); !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
 }

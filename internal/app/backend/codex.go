@@ -23,7 +23,7 @@ func connectCodex(choice model.Choice, selection model.Selection, endpoint strin
 		return nil, err
 	}
 
-	return &Connection{Client: client, ToolsSize: codex.ToolsSize, Search: search}, nil
+	return &Connection{Client: client, ToolsText: codex.ToolsText, Search: search}, nil
 }
 
 func codexCredentials(endpoint string) (codex.TokenSource, string) {

@@ -27,23 +27,24 @@ import (
 )
 
 type Meta struct {
-	Model                 string                 `json:"model"`
-	WorkspaceDir          string                 `json:"workspaceDir"`
-	Provider              string                 `json:"provider"`
-	Effort                string                 `json:"effort,omitempty"`
-	IsFast                bool                   `json:"fast,omitempty"`
-	ModelChoice           *model.Choice          `json:"model_choice,omitempty"`
-	SystemPrompt          string                 `json:"system_prompt,omitempty"`
-	SystemContextFiles    []contextsource.Source `json:"system_context_files,omitempty"`
-	ProjectContextFiles   []contextsource.Source `json:"project_context_files,omitempty"`
-	SystemContextSources  []contextsource.Source `json:"system_context_sources,omitempty"`
-	SessionContextSources []contextsource.Source `json:"session_context_sources,omitempty"`
-	Tools                 []string               `json:"tools,omitempty"`
-	ToolDefinitions       []ToolDefinition       `json:"tool_definitions,omitempty"`
-	Conditions            *conditions.Conditions `json:"conditions,omitempty"`
-	Environment           *environment.Snapshot  `json:"environment,omitempty"`
-	Yolo                  bool                   `json:"yolo,omitempty"`
-	ShouldSkipWire        bool                   `json:"skip_wire,omitempty"`
+	Model                 string                    `json:"model"`
+	WorkspaceDir          string                    `json:"workspaceDir"`
+	Provider              string                    `json:"provider"`
+	Effort                string                    `json:"effort,omitempty"`
+	IsFast                bool                      `json:"fast,omitempty"`
+	ModelChoice           *model.Choice             `json:"model_choice,omitempty"`
+	SystemPrompt          string                    `json:"system_prompt,omitempty"`
+	SystemPromptParts     contextsource.PromptParts `json:"system_prompt_parts,omitempty"`
+	SystemContextFiles    []contextsource.Source    `json:"system_context_files,omitempty"`
+	ProjectContextFiles   []contextsource.Source    `json:"project_context_files,omitempty"`
+	SystemContextSources  []contextsource.Source    `json:"system_context_sources,omitempty"`
+	SessionContextSources []contextsource.Source    `json:"session_context_sources,omitempty"`
+	Tools                 []string                  `json:"tools,omitempty"`
+	ToolDefinitions       []ToolDefinition          `json:"tool_definitions,omitempty"`
+	Conditions            *conditions.Conditions    `json:"conditions,omitempty"`
+	Environment           *environment.Snapshot     `json:"environment,omitempty"`
+	Yolo                  bool                      `json:"yolo,omitempty"`
+	ShouldSkipWire        bool                      `json:"skip_wire,omitempty"`
 }
 
 func (self Meta) Prices() *agent.TokenPrices {

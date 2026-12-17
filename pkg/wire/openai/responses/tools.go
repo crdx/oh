@@ -31,12 +31,12 @@ func describe(tools []tool.Definition) []functionTool {
 	return offeredTools
 }
 
-func ToolsSize(tools []tool.Tool) int {
+func ToolsText(tools []tool.Tool) string {
 	definitions := make([]tool.Definition, len(tools))
 	for i, offeredTool := range tools {
 		definitions[i] = tool.Describe(offeredTool)
 	}
 
 	encodedTools, _ := json.Marshal(describe(definitions)) //nolint:errchkjson // all fields have safe encoders
-	return len(encodedTools)
+	return string(encodedTools)
 }
