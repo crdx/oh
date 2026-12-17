@@ -30,16 +30,20 @@ func (self *App) subagentProgress() []commands.SubagentProgress {
 	return progress
 }
 
+func (self *childState) clearChatCache() {
+	self.chatCache = nil
+}
+
 func (self *App) subagentConversation(name string) (modal.Content, error) {
-	view := self.children.views[name]
-	if view == nil {
-		view = &preview.Watch{Directory: self.children.directory, Name: name, Currency: self.display.tariff.Currency}
-		if self.children.views == nil {
-			self.children.views = map[string]*preview.Watch{}
+	chat := self.children.chatCache[name]
+	if chat == nil {
+		chat = &preview.Watch{Directory: self.children.directory, Name: name, Currency: self.display.tariff.Currency}
+		if self.children.chatCache == nil {
+			self.children.chatCache = map[string]*preview.Watch{}
 		}
-		self.children.views[name] = view
+		self.children.chatCache[name] = chat
 	}
-	delta, isRunning, err := self.children.manager.ReadConversation(name, view.Refresh)
+	delta, isRunning, err := self.children.manager.ReadConversation(name, chat.Refresh)
 	if err != nil {
 		return modal.Content{}, err
 	}
@@ -48,7 +52,7 @@ func (self *App) subagentConversation(name string) (modal.Content, error) {
 		Title:         commands.SubagentLabel(name, ""),
 		StartAtBottom: true,
 		Body: func(columns int) []string {
-			return view.Rows(columns, options)
+			return chat.Rows(columns, options)
 		},
 	}
 	for _, child := range self.subagentProgress() {

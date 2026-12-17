@@ -74,6 +74,7 @@ func (self *App) currencyRefreshed(refresh money.Refresh) {
 	}
 	self.currency.current = refresh.Currency
 	self.display.tariff.Currency = refresh.Currency
+	self.children.clearChatCache()
 	if refresh.Failure != nil {
 		self.showFeedback(feedback.Config, feedback.Message{
 			Text:   fmt.Sprintf(tr.ExchangeRateFailure, refresh.Code, refresh.Failure.Error()),

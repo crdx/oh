@@ -11981,7 +11981,7 @@ func TestTheReloadConfirmationNamesEveryFileAndWhatItChanged(t *testing.T) {
 		"config.toml: subagent.concurrency"; got != want {
 		t.Errorf("subagents that follow a reload drew %q, want %q", got, want)
 	}
-	if got, want := reloadConfirmation(subagentChange, childState{}.reachOf), tr.ReloadConfirmation+"\n"+
+	if got, want := reloadConfirmation(subagentChange, (&childState{}).reachOf), tr.ReloadConfirmation+"\n"+
 		"config.toml: subagent.concurrency\n"+
 		tr.NextRunReach+": subagent.concurrency"; got != want {
 		t.Errorf("subagents off since startup drew %q, want %q", got, want)

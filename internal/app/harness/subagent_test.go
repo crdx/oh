@@ -29,6 +29,7 @@ import (
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagents"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tool"
@@ -36,6 +37,7 @@ import (
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 func TestGoldenSubagentBarSummarisesEveryState(t *testing.T) {
@@ -591,8 +593,13 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 	compareWithGolden(t, "subagent-conversation", ".ansi", passes)
 	compareWithGolden(t, "subagent-conversation", ".screen", shownPasses(t, passes))
 
+	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	defer restoreTheme()
+	path := filepath.Join(t.TempDir(), "config.toml")
+	writeLiveConfig(t, path, "")
 	var drawn bytes.Buffer
 	conversation := testConversation(t, &drawn)
+	prepareLiveConfig(t, conversation, path)
 	conversation.children.directory = directory
 	view := preview.Watch{Directory: directory, Name: "tame-adder"}
 	if err := view.Refresh(); err != nil {
@@ -652,6 +659,19 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 		frames[step.name] = func() string { return frame }
 		screens[step.name] = func() string { return shown(t, frame, step.columns) }
 	}
+	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"#010203\"\n")
+	settleLiveConfig(t, conversation)
+	if err := showSubagentConversation(conversation, "tame-adder"); err != nil {
+		t.Fatal(err)
+	}
+	conversation.dialog.Frame(38, 5)
+	conversation.dialog.Apply(key.Key{Code: key.Home})
+	reloaded := conversation.dialog.Frame(38, 5)
+	if !strings.Contains(reloaded, "\x1b[48;2;1;2;3m") {
+		t.Errorf("the chat reopened after a theme reload kept its old colours:\n%q", reloaded)
+	}
+	frames["6. reopened after a theme reload"] = func() string { return reloaded }
+	screens["6. reopened after a theme reload"] = func() string { return shown(t, reloaded, 38) }
 	compareWithGolden(t, "subagent-modal", ".ansi", frames)
 	compareWithGolden(t, "subagent-modal", ".screen", screens)
 }
@@ -1363,4 +1383,31 @@ func TestGoldenSubagentChatKeepsLongCode(t *testing.T) {
 
 func showSubagentConversation(app *App, name string) error {
 	return modal.ShowLive(func(content overlay.Content) { app.openDialog(content, "") }, func() (modal.Content, error) { return app.subagentConversation(name) })
+}
+
+func TestASubagentChatIsDrawnAfreshInANewCurrencyOrTheme(t *testing.T) {
+	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	defer restoreTheme()
+	path := filepath.Join(t.TempDir(), "config.toml")
+	writeLiveConfig(t, path, "")
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	prepareLiveConfig(t, self, path)
+	self.currency = newCurrencyState("GBP", money.Dollar(), false)
+	cacheChat := func() {
+		self.children.chatCache = map[string]*preview.Watch{"tame-adder": {Name: "tame-adder", Currency: self.display.tariff.Currency}}
+	}
+
+	cacheChat()
+	self.currencyRefreshed(money.Refresh{Code: "GBP", Currency: money.In("GBP", 0.5)})
+	if self.children.chatCache["tame-adder"] != nil {
+		t.Error("the chat kept the rows it drew in dollars")
+	}
+
+	cacheChat()
+	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"#010203\"\n")
+	settleLiveConfig(t, self)
+	if self.children.chatCache["tame-adder"] != nil {
+		t.Error("the chat kept the rows it drew in the old theme")
+	}
 }

@@ -28,7 +28,7 @@ type childState struct {
 	deliveryAt   time.Time
 	runningNames []string
 	spend        spendLedger
-	views        map[string]*preview.Watch
+	chatCache    map[string]*preview.Watch
 }
 
 type spendLedger struct {
@@ -116,7 +116,7 @@ func (self *App) reportProgress() {
 	self.screen.ReportProgress(self.currentTurn.Running() || self.children.isBusy())
 }
 
-func (self childState) isBusy() bool {
+func (self *childState) isBusy() bool {
 	return len(self.runningNames) > 0 || len(self.reportsDue) > 0
 }
 
@@ -291,14 +291,14 @@ func withoutDelivered(pendingReports []agent.Event, delivery agent.Event) []agen
 	return pendingReports
 }
 
-func (self childState) reconfigure(live config.LiveConfig) {
+func (self *childState) reconfigure(live config.LiveConfig) {
 	if self.manager == nil || self.catalogueOf == nil {
 		return
 	}
 	self.manager.Reconfigure(self.catalogueOf(live.Subagent, live.SelectionDefaults))
 }
 
-func (self childState) reachOf(setting string) config.Reach {
+func (self *childState) reachOf(setting string) config.Reach {
 	if strings.HasPrefix(setting, subagentTable) && self.manager == nil {
 		return config.ReachNextRun
 	}

@@ -1912,6 +1912,7 @@ func (self *App) reloadConfig(watchFailure error) bool {
 		if isThemeChanged {
 			style.ApplyTheme(result.LiveConfig.Theme)
 			self.display.theme = result.LiveConfig.Theme
+			self.children.clearChatCache()
 		}
 		isViewChanged := self.views.Replace(result.LiveConfig.Views)
 		if isThemeChanged || isViewChanged {
