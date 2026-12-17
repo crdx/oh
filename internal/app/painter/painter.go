@@ -174,10 +174,6 @@ func isConversationEvent(event agent.Event) bool {
 	return event.Kind != metrics.RequestCompressionRejected
 }
 
-func (self *Picasso) LastDrawnKind() agent.Kind {
-	return self.previousKind
-}
-
 func (self *Picasso) ProvisionalDelta() agent.Delta {
 	if self.reasoning.Len() > 0 {
 		return agent.Delta{Kind: agent.ModelReasoningEvent, Text: self.reasoning.String()}
@@ -435,14 +431,18 @@ func (self *Picasso) LiveEventCount() int {
 	return self.drawnEvents - self.blockOpenedAt
 }
 
-func (self *Picasso) Redraw(historyKind agent.Kind, liveEvents []agent.Event) {
-	self.isStale = false
-	self.previousKind = historyKind
-	for _, event := range liveEvents {
+func (self *Picasso) ContinueAfter(events []agent.Event) {
+	self.previousKind = ""
+	for _, event := range slices.Backward(events) {
 		if isConversationEvent(event) && self.visibilityOf(event) == drawnEvent {
 			self.previousKind = event.Kind
+			return
 		}
 	}
+}
+
+func (self *Picasso) Redraw(liveEvents []agent.Event) {
+	self.isStale = false
 
 	if self.toolBlock != nil {
 		if self.shows(agent.ToolCallRequestEvent) {

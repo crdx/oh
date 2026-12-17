@@ -2229,19 +2229,16 @@ func (self *App) replay() {
 	self.replayHistory(len(self.recordedEvents))
 }
 
-func (self *App) replayHistory(count int) *painter.Picasso {
-	var historyPainter *painter.Picasso
-	link.Remembering(func() { historyPainter = self.drawHistory(count) })
-	return historyPainter
+func (self *App) replayHistory(count int) {
+	link.Remembering(func() { self.drawHistory(count) })
 }
 
-func (self *App) drawHistory(count int) *painter.Picasso {
-	var picasso *painter.Picasso
+func (self *App) drawHistory(count int) {
 	self.screen.Sync(func() {
 		if self.introductions != nil {
 			self.introductions.Forget()
 		}
-		picasso = self.newPainter(self.currentTurn.Running())
+		picasso := self.newPainter(self.currentTurn.Running())
 
 		for _, event := range self.recordedEvents[:count] {
 			picasso.DrawEvent(event)
@@ -2259,7 +2256,6 @@ func (self *App) drawHistory(count int) *painter.Picasso {
 		self.screen.End()
 		self.refreshPendingMessages()
 	})
-	return picasso
 }
 
 func (self *App) redraw() {
@@ -2279,9 +2275,10 @@ func (self *App) redrawWith(livePainter *painter.Picasso, history int) {
 	self.screen.Sync(func() {
 		self.pendingNotices.renderer = nil
 		self.pendingNotices.block = nil
-		historyPainter := self.replayFromTop(history)
+		self.replayFromTop(history)
 		if livePainter != nil {
-			livePainter.Redraw(historyPainter.LastDrawnKind(), self.recordedEvents[history:])
+			livePainter.ContinueAfter(self.recordedEvents)
+			livePainter.Redraw(self.recordedEvents[history:])
 		}
 		if self.inputLine != nil {
 			self.show(self.inputLine)
@@ -2289,9 +2286,9 @@ func (self *App) redrawWith(livePainter *painter.Picasso, history int) {
 	})
 }
 
-func (self *App) replayFromTop(history int) *painter.Picasso {
+func (self *App) replayFromTop(history int) {
 	self.screen.Reset()
-	return self.replayHistory(history)
+	self.replayHistory(history)
 }
 
 func (self *App) startTurn() {
@@ -2311,8 +2308,10 @@ func (self *App) start(message string) {
 
 	self.agent.AddNotes(self.prelude())
 
+	turnPainter := self.newPainter(true)
+	turnPainter.ContinueAfter(self.recordedEvents)
 	self.currentTurn = Turn{
-		painter: self.newPainter(true),
+		painter: turnPainter,
 		Stream: turn.Start(self.agent, message, turn.Timing{
 			UserTurn: userTurnElapsed,
 		}, self.titleReminder()),

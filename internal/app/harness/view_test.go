@@ -144,6 +144,12 @@ func TestGoldenViews(t *testing.T) {
 		"a replayed conversation opening in its default view, which is compact": func() string {
 			return replayInViewsThenPress(t, entries, viewsWritten(t, compactByDefault), controlL)
 		},
+		"turns taken live in the compact view, across a report it hides": func() string {
+			return liveTurnsInAView(t, "compact")
+		},
+		"turns taken live in a view that hides your messages": func() string {
+			return liveTurnsInAView(t, "answers alone")
+		},
 	}
 
 	compareWithGolden(t, "views", ".screen", shownPasses(t, passes))
@@ -199,6 +205,7 @@ var testViews = map[string][]string{
 	"compact":                      {"user", "answer", "failure"},
 	"calls without their thinking": {"user", "answer", "tool", "task", "subagent", "command"},
 	"thinking without answers":     {"reasoning", "task", "notice"},
+	"answers alone":                {"answer"},
 }
 
 func testView(t *testing.T, name string) output.View {
@@ -618,3 +625,66 @@ func TestAThoughtCycledAwayAndBackDrawsWhatItWouldHaveDrawn(t *testing.T) {
 		cycleMidThought(t, 2),
 	)
 }
+
+func takeWholeTurn(self *App, message string) {
+	self.start(message)
+	for report := range self.currentTurn.Events() {
+		self.takeTurn(report)
+	}
+	self.finish()
+	self.show(self.inputLine)
+}
+
+func turnsInAView(t *testing.T, viewName string, drawn *bytes.Buffer) *App {
+	t.Helper()
+
+	self := testConversation(t, drawn)
+	self.screen = output.NewTerminalOfSize(drawn, replayColumns, replayLines)
+	self.views.Replace(onlyView(t, viewName))
+	self.views.Cycle()
+	self.agent = agent.New("", &plainTurnProvider{}, nil)
+	self.inputLine = edit.NewInput(edit.NewHistory("", historyLimit))
+	return self
+}
+
+func takeTurnsAcrossAReport(self *App) {
+	takeWholeTurn(self, "first")
+	self.pendingNotices.add(subagentrecord.DeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
+		Name: "tame-adder", State: subagentrecord.Done, Answer: "The parser is in parse.go.",
+	}}))
+	self.refreshPendingMessages()
+	takeWholeTurn(self, "")
+	takeWholeTurn(self, "second")
+}
+
+func liveTurnsInAView(t *testing.T, viewName string) string {
+	t.Helper()
+
+	var drawn bytes.Buffer
+	takeTurnsAcrossAReport(turnsInAView(t, viewName, &drawn))
+	return drawn.String()
+}
+
+func TestTurnsInAViewDrawWhatTheirReplayDraws(t *testing.T) {
+	for _, viewName := range []string{"compact", "answers alone"} {
+		t.Run(viewName, func(t *testing.T) {
+			var drawn bytes.Buffer
+			live := turnsInAView(t, viewName, &drawn)
+			takeTurnsAcrossAReport(live)
+
+			var replayed bytes.Buffer
+			restored := turnsInAView(t, viewName, &replayed)
+			restored.recordedEvents = live.recordedEvents
+			restored.replay()
+			restored.show(restored.inputLine)
+
+			requireSameVisibleScreen(t, "the turns differ from their replay", replayed.String(), drawn.String())
+
+			before := drawn.String()
+			pressControlComma(live)
+			pressControlComma(live)
+			requireSameVisibleScreen(t, "cycling away and back changed the turns", before, drawn.String())
+		})
+	}
+}
+

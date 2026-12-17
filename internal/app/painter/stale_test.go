@@ -26,7 +26,7 @@ func TestARedrawLeavesThePainterFresh(t *testing.T) {
 		if paint.Stale() {
 			redraws++
 			screen.Reset()
-			paint.Redraw("", nil)
+			paint.Redraw(nil)
 
 			if paint.Stale() {
 				t.Fatal("the painter is still stale after redrawing")
