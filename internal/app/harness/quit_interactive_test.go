@@ -17,7 +17,7 @@ func TestControlDStopsThenQuitsWithoutSendingQueuedMessages(t *testing.T) {
 		t.Fatal("the provider request never arrived")
 	}
 	session.typeText("must never be delivered" + pressAltEnter)
-	session.waitFor("⏳ must never be delivered")
+	session.waitForDrawn("⏳ must never be delivered", 1)
 	session.typeText(endOfTransmission)
 	session.waitFor("Turn stopped because the user pressed ctrl+d.")
 	session.typeText(endOfTransmission)

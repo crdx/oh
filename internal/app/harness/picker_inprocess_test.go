@@ -162,7 +162,7 @@ func TestGoldenThePickerArchivesRestoresAndDeletesAnotherWorkspacesSessionInProc
 		if !picker.WaitForCount(keyHint, redrawn, interactiveDeadline) {
 			t.Fatalf("picker failed to redraw after confirmation: %s", picker.String())
 		}
-		picker.WaitToSettle(interactiveQuiet, interactiveSettle)
+		picker.waitToSettle(t)
 	}
 
 	waitForPTYText(t, picker, workspaceName)
@@ -276,7 +276,14 @@ func (self *inProcessPicker) typeAndSettle(t *testing.T, text string) {
 	if !self.WaitForGrowth(from, interactiveDeadline) {
 		t.Fatalf("typing %q drew nothing; terminal output:\n%s", text, self.String())
 	}
-	self.WaitToSettle(interactiveQuiet, interactiveSettle)
+	self.waitToSettle(t)
+}
+
+func (self *inProcessPicker) waitToSettle(t *testing.T) {
+	t.Helper()
+	if !self.WaitToSettle(interactiveQuiet, interactiveSettle) {
+		t.Errorf("the picker kept drawing for %v, so wait on drawn text instead of a settle; terminal output:\n%s", interactiveSettle, self.String())
+	}
 }
 
 func pickerScreen(t *testing.T, picker *inProcessPicker) string {
@@ -290,5 +297,5 @@ func waitForPTYText(t *testing.T, picker *inProcessPicker, text string) {
 	if !picker.WaitForCount(text, 1, interactiveDeadline) {
 		t.Fatalf("%q was not drawn; terminal output:\n%s", text, picker.String())
 	}
-	picker.WaitToSettle(interactiveQuiet, interactiveSettle)
+	picker.waitToSettle(t)
 }

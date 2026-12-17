@@ -32,9 +32,12 @@ func TestASettleGivesUpWhileTheScreenNeverFallsQuiet(t *testing.T) {
 	}()
 
 	startedAt := time.Now()
-	self.WaitToSettle(settleQuiet, settleLimit)
+	hasSettled := self.WaitToSettle(settleQuiet, settleLimit)
 	if elapsed := time.Since(startedAt); elapsed > settleMargin {
 		t.Fatalf("a settle took %v while the screen kept drawing, want it to give up after %v", elapsed, settleLimit)
+	}
+	if hasSettled {
+		t.Fatal("a settle reported a quiet screen while the screen kept drawing")
 	}
 }
 
@@ -42,8 +45,11 @@ func TestASettleReturnsOnceTheScreenFallsQuiet(t *testing.T) {
 	self := &Transcript{lastWriteAt: time.Now().Add(-settleQuiet)}
 
 	startedAt := time.Now()
-	self.WaitToSettle(settleQuiet, settleMargin)
+	hasSettled := self.WaitToSettle(settleQuiet, settleMargin)
 	if elapsed := time.Since(startedAt); elapsed >= settleMargin {
 		t.Fatalf("a settle on a quiet screen took %v", elapsed)
+	}
+	if !hasSettled {
+		t.Fatal("a settle on a quiet screen reported giving up")
 	}
 }

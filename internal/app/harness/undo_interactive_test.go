@@ -88,7 +88,7 @@ func TestTakingBackAQueuedMessageThroughTheBinaryDoesNotStopTheTurn(t *testing.T
 		t.Fatal("the provider request never arrived")
 	}
 	conversation.typeText("queued correction" + pressAltEnter)
-	conversation.waitFor("⏳ queued correction")
+	conversation.waitForDrawn("⏳ queued correction", 1)
 	previousDraws := conversation.Count("queued correction")
 	conversation.typeText(pressCtrlZ)
 	if !conversation.WaitForCount("queued correction", previousDraws+1, interactiveDeadline) {
@@ -130,7 +130,8 @@ func TestTurnUndoFailureThroughTheBinaryExplainsTheStopWithoutASecondNotice(t *t
 	case <-time.After(interactiveDeadline):
 		t.Fatal("the provider request never arrived")
 	}
-	conversation.typeAndSettle("keep this draft")
+	conversation.typeText("keep this draft")
+	conversation.waitForShown("keep this draft")
 	stored := rig.storedSessions()
 	if len(stored) != 1 {
 		t.Fatalf("expected one session, got %d", len(stored))

@@ -91,7 +91,8 @@ func TestTurnUndoWithADraftThroughTheBinaryKeepsItUnsent(t *testing.T) {
 	case <-time.After(interactiveDeadline):
 		t.Fatal("the provider request never arrived")
 	}
-	conversation.typeAndSettle("and the extra detail")
+	conversation.typeText("and the extra detail")
+	conversation.waitForShown("and the extra detail")
 	previousDraws := conversation.Count("original prompt")
 	conversation.typeText(pressCtrlZ)
 	conversation.waitForCount("original prompt", previousDraws+1)

@@ -104,17 +104,19 @@ func (self *Transcript) WaitForCount(text string, count int, deadline time.Durat
 	return false
 }
 
-func (self *Transcript) WaitToSettle(quiet time.Duration, limit time.Duration) {
+func (self *Transcript) WaitToSettle(quiet time.Duration, limit time.Duration) bool {
 	giveUpAt := time.Now().Add(limit)
 	for time.Now().Before(giveUpAt) {
 		self.mutex.Lock()
 		lastWriteAt := self.lastWriteAt
 		self.mutex.Unlock()
 		if time.Since(lastWriteAt) >= quiet {
-			return
+			return true
 		}
 		time.Sleep(quiet / 4)
 	}
+
+	return false
 }
 
 func (self *Transcript) readFrom(controller *os.File) {

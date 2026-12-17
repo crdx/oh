@@ -526,8 +526,36 @@ func (self *interactiveSession) waitForCount(text string, count int) {
 	self.waitToSettle()
 }
 
+func (self *interactiveSession) waitForDrawn(text string, count int) {
+	self.t.Helper()
+
+	if !self.WaitForCount(text, count, interactiveDeadline) {
+		self.t.Fatalf("%q was never drawn %d times, having drawn:\n%s", text, count, self.String())
+	}
+}
+
+func (self *interactiveSession) waitForShown(text string) {
+	self.t.Helper()
+
+	giveUpAt := time.Now().Add(interactiveDeadline)
+	for {
+		shown := strings.Join(self.screen(), "\n")
+		if strings.Contains(shown, text) {
+			return
+		}
+		if time.Now().After(giveUpAt) {
+			self.t.Fatalf("%q never showed on the screen, which shows:\n%s", text, shown)
+		}
+		time.Sleep(interactiveQuiet / 4)
+	}
+}
+
 func (self *interactiveSession) waitToSettle() {
-	self.WaitToSettle(interactiveQuiet, interactiveSettle)
+	self.t.Helper()
+
+	if !self.WaitToSettle(interactiveQuiet, interactiveSettle) {
+		self.t.Errorf("the screen kept drawing for %v, so wait on drawn text instead of a settle; the screen shows:\n%s", interactiveSettle, strings.Join(self.screen(), "\n"))
+	}
 }
 
 func (self *interactiveSession) waitToExit() {
