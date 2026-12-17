@@ -2211,7 +2211,7 @@ func (self *App) newPainter(isRunning bool) *painter.Picasso {
 	picasso.DescribeCallsWith(self.describer)
 	picasso.RenderReasoningAs(self.display.reasoningRendering)
 	picasso.LinkToolResults(self.resultLinkSessionName())
-	if self.display.pictures.SessionDirectory != "" {
+	if self.display.pictures.CellWidth > 0 {
 		picasso.DrawPicturesFrom(self.display.pictures)
 	}
 	picasso.SuggestForkingWith(self.display.modelName)

@@ -7,3 +7,11 @@ image: 120x60
 === a terminal that ignores the graphics probe ===
 graphics probes: 1
 transmissions: 0
+
+=== previews off by default ===
+graphics probes: 1
+transmissions: 0
+
+=== previews off by default without graphics ===
+graphics probes: 1
+transmissions: 0

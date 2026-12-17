@@ -454,3 +454,26 @@ That is all the evidence there is.\e[K\r\e[34C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 <picture>􎻮͆̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮\e[39m\r
 <picture>􎻮͊̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮\e[39m\r
 \e[?25h\e[?2026l
+=== b8 a read beside a Markdown image with previews off ===
+\e[?2026h\e[?25l\e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
+\r
+Here is the shape of it:\r
+\r
+\e_Ga=T,U=1,q=2,f=100,t=d,i=<identifier>,c=20,r=2,m=0;<data>\e\\<picture>􎻮̅̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮\e[39m\r
+<picture>􎻮̍̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮\e[39m\r
+\r
+That is all the evidence there is.\r
+\e[?25h\e[?2026l
+=== b9 a read beside a Markdown image with previews on ===
+\e[?2026h\e[?25l\e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
+\e_Ga=T,U=1,q=2,f=100,t=d,i=<identifier>,c=12,r=3,m=0;<data>\e\\<picture>􎻮̅̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮\e[39m\r
+<picture>􎻮̍̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮\e[39m\r
+<picture>􎻮̎̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮\e[39m\r
+\r
+Here is the shape of it:\r
+\r
+\e_Ga=T,U=1,q=2,f=100,t=d,i=<identifier>,c=20,r=2,m=0;<data>\e\\<picture>􎻮̅̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮\e[39m\r
+<picture>􎻮̍̅􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮􎻮\e[39m\r
+\r
+That is all the evidence there is.\r
+\e[?25h\e[?2026l

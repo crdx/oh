@@ -1808,11 +1808,12 @@ func run(
 	cellWidth, cellHeight, hasGraphics := graphics.Detect(keyboard, os.Stdout)
 	if hasGraphics {
 		app.display.pictures = pictures.Display{
-			SessionDirectory: sessionInfo.Directory,
-			ScratchDirectory: shadowedScratch(tmpDir, args.Yolo),
-			CellWidth:        cellWidth,
-			CellHeight:       cellHeight,
-			IsLocal:          isTerminalLocal(),
+			ShowsReadImagePreviews: experimentalToggles.IsEnabled(experimental.RenderImagePreviews),
+			SessionDirectory:       sessionInfo.Directory,
+			ScratchDirectory:       shadowedScratch(tmpDir, args.Yolo),
+			CellWidth:              cellWidth,
+			CellHeight:             cellHeight,
+			IsLocal:                isTerminalLocal(),
 		}
 
 		state.storePictures(app.agent)

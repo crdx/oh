@@ -30,18 +30,19 @@ func TestSettingKeysNameEveryTable(t *testing.T) {
 	keys := settingKeysByName(t, weatherTool)
 
 	for name, want := range map[string]SettingKey{
-		"agent.model":                 {Name: "agent.model"},
-		"agent.round_robin":           {Name: "agent.round_robin", IsAppendable: true},
-		"grants.read":                 {Name: "grants.read", IsAppendable: true},
-		"debug.stalls":                {Name: "debug.stalls", IsBoolean: true},
-		"default.caps":                {Name: "default.caps"},
-		"experimental.shared_history": {Name: "experimental.shared_history", IsBoolean: true},
-		"ui.theme.dark.accent":        {Name: "ui.theme.dark.accent"},
-		"ui.theme.tool":               {Name: "ui.theme.tool"},
-		"tool.bash.host_network":      {Name: "tool.bash.host_network"},
-		"tool.fetch.permission":       {Name: "tool.fetch.permission"},
-		"tool.weather.enabled":        {Name: "tool.weather.enabled", IsBoolean: true},
-		"tool.weather.command":        {Name: "tool.weather.command", IsAppendable: true},
+		"agent.model":                        {Name: "agent.model"},
+		"agent.round_robin":                  {Name: "agent.round_robin", IsAppendable: true},
+		"grants.read":                        {Name: "grants.read", IsAppendable: true},
+		"debug.stalls":                       {Name: "debug.stalls", IsBoolean: true},
+		"default.caps":                       {Name: "default.caps"},
+		"experimental.render_image_previews": {Name: "experimental.render_image_previews", IsBoolean: true},
+		"experimental.shared_history":        {Name: "experimental.shared_history", IsBoolean: true},
+		"ui.theme.dark.accent":               {Name: "ui.theme.dark.accent"},
+		"ui.theme.tool":                      {Name: "ui.theme.tool"},
+		"tool.bash.host_network":             {Name: "tool.bash.host_network"},
+		"tool.fetch.permission":              {Name: "tool.fetch.permission"},
+		"tool.weather.enabled":               {Name: "tool.weather.enabled", IsBoolean: true},
+		"tool.weather.command":               {Name: "tool.weather.command", IsAppendable: true},
 	} {
 		if got, isListed := keys[name]; !isListed || got != want {
 			t.Errorf("%s: got %+v, listed %t", name, got, isListed)

@@ -21,13 +21,14 @@ var reaches = map[string]Reach{
 }
 
 var settingReaches = map[string]Reach{
-	"agent.forward_hostname": ReachNextRun,
-	"agent.resync":           ReachLive,
-	"debug.wire":             ReachNextSession,
-	"default.tool_output":    ReachLive,
-	"tool.bash.host_network": ReachLive,
-	"tool.fetch.permission":  ReachLive,
-	"tool.lookup.permission": ReachLive,
+	"agent.forward_hostname":             ReachNextRun,
+	"agent.resync":                       ReachLive,
+	"debug.wire":                         ReachNextSession,
+	"default.tool_output":                ReachLive,
+	"experimental.render_image_previews": ReachNextRun,
+	"tool.bash.host_network":             ReachLive,
+	"tool.fetch.permission":              ReachLive,
+	"tool.lookup.permission":             ReachLive,
 }
 
 func ReachOf(setting string) Reach {

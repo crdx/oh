@@ -10413,9 +10413,10 @@ func newRig(t *testing.T, openScreen func(*strings.Builder, string) *output.Scre
 		recorder:  record.New(log),
 	}
 	chat.display.pictures = pictures.Display{
-		SessionDirectory: sessionDirectoryWithPictures(t),
-		CellWidth:        replayCellWidth,
-		CellHeight:       replayCellHeight,
+		ShowsReadImagePreviews: true,
+		SessionDirectory:       sessionDirectoryWithPictures(t),
+		CellWidth:              replayCellWidth,
+		CellHeight:             replayCellHeight,
 	}
 
 	return &replayRig{
@@ -24218,10 +24219,11 @@ func pictureStream(t *testing.T, isLocal bool, repaints int, isPictureMissing bo
 
 func goldenPictureDisplay(directory string, isLocal bool) pictures.Display {
 	return pictures.Display{
-		SessionDirectory: directory,
-		CellWidth:        10,
-		CellHeight:       20,
-		IsLocal:          isLocal,
+		ShowsReadImagePreviews: true,
+		SessionDirectory:       directory,
+		CellWidth:              10,
+		CellHeight:             20,
+		IsLocal:                isLocal,
 	}
 }
 
@@ -24306,7 +24308,9 @@ func newAnswerPicturePainterOn(
 	t.Helper()
 
 	picasso := painter.New(screen, false, nil, work.At(directory), defaultStreamingMode)
-	picasso.DrawPicturesFrom(goldenPictureDisplay(directory, isLocal))
+	display := goldenPictureDisplay(directory, isLocal)
+	display.ShowsReadImagePreviews = false
+	picasso.DrawPicturesFrom(display)
 
 	return picasso
 }
@@ -24557,6 +24561,33 @@ func TestAPictureNamedInAnAnswerIsSentOnlyOnceWhileTheAnswerArrives(t *testing.T
 	}
 }
 
+func readPictureBesideAnswerStream(t *testing.T, hasReadPreview bool) string {
+	t.Helper()
+
+	rig := newWideRig(t)
+	directory, reference := storedPictureFor(t, 120, 60)
+	writeAnswerPicture(t, rig.workspace.GetDir(), "chart.png", 200, 40)
+	display := goldenPictureDisplay(directory, false)
+	display.ShowsReadImagePreviews = hasReadPreview
+	rig.chat.display.pictures = display
+	rig.chat.recordedEvents = append(rig.chat.recordedEvents, pictureCallEvents(reference)...)
+	rig.chat.recordedEvents = append(rig.chat.recordedEvents, agent.Event{
+		Kind: agent.ModelMessageEvent,
+		Text: answerNaming("chart.png"),
+	})
+	rig.chat.replay()
+
+	stream := rig.drawn()
+	want := 1
+	if hasReadPreview {
+		want++
+	}
+	if sent := strings.Count(stream, "\x1b_Ga=T,"); sent != want {
+		t.Errorf("sent %d images with read previews set to %t, want %d", sent, hasReadPreview, want)
+	}
+	return stream
+}
+
 func TestGoldenAPictureIsDrawnUnderTheCallThatReadIt(t *testing.T) {
 	passes := map[string]func() string{
 		"1 a picture sent to the terminal": func() string {
@@ -24634,6 +24665,12 @@ func TestGoldenAPictureIsDrawnUnderTheCallThatReadIt(t *testing.T) {
 		"b7 a picture the terminal holds drawn again by a redraw": func() string {
 			replayed, redrawn := redrawnPictureStreams(t)
 			return replayed + redrawn
+		},
+		"b8 a read beside a Markdown image with previews off": func() string {
+			return readPictureBesideAnswerStream(t, false)
+		},
+		"b9 a read beside a Markdown image with previews on": func() string {
+			return readPictureBesideAnswerStream(t, true)
 		},
 	}
 

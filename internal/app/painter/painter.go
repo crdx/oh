@@ -1159,7 +1159,7 @@ func (self *Picasso) attachPicturesAbove(firstRunningRow int) {
 }
 
 func (self *Picasso) holdPicture(index int, event agent.Event) {
-	if event.Picture == nil || self.pictures.SessionDirectory == "" || !self.screen.IsTerminal() {
+	if !self.pictures.ShowsReadImagePreviews || event.Picture == nil || self.pictures.SessionDirectory == "" || !self.screen.IsTerminal() {
 		return
 	}
 

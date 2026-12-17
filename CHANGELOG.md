@@ -4,6 +4,7 @@
 
 ### Interface
 
+- Hide image previews from rendering with read tool by default
 - Hide reasoning in default view, and cycle through views with ctrl+,
 - Toggle subagents dialog with ctrl+o, and tasks dialog with ctrl+t
 - Replace the task and sub commands with the tasks and subs dialogs
