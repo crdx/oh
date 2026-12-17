@@ -180,3 +180,25 @@ func TestAnEmptyGroupIsRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestAGroupingEqualsAnotherThatResolvesTheSame(t *testing.T) {
+	written, err := ParseGrouping(DefaultGroups)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reordered, err := ParseGrouping([]string{"answer", "tool reasoning", "notice", "panel"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	apart, err := ParseGrouping([]string{"notice", "panel", "reasoning", "tool", "answer"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if zero := (Grouping{}); !zero.Equal(written) || !written.Equal(reordered) {
+		t.Error("the default grouping written out, in any order, should equal the zero grouping")
+	}
+	if written.Equal(apart) {
+		t.Error("a grouping that sets reasoning apart from tools should differ from the default")
+	}
+}

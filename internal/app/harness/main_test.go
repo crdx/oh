@@ -6247,6 +6247,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"plain-input":              {".ansi", ".screen"},
 		"print-arguments":          {".txt"},
 		"print-mode":               {".txt"},
+		"reload-redraws":           {".screen"},
 		"priority-approval":        {".ansi", ".screen"},
 		"prompt-arguments":         {".txt"},
 		"queued-messages":          {".ansi", ".screen"},
@@ -11748,14 +11749,22 @@ const structuredThought = "## A heading\n\n- first\n- second\n"
 
 func drawAThoughtThenACall(self *App, thought string) {
 	picasso := self.newPainter(false)
-	picasso.DrawEvent(agent.Event{Kind: agent.ModelReasoningEvent, Text: thought})
-	picasso.DrawEvent(agent.Event{
-		Kind:    agent.ToolCallRequestEvent,
-		ID:      thought,
-		Name:    "read",
-		Subject: "one.go",
-	})
+	for _, event := range aThoughtThenACall(thought) {
+		picasso.DrawEvent(event)
+	}
 	picasso.Close(dynamic.Done)
+}
+
+func aThoughtThenACall(thought string) []agent.Event {
+	return []agent.Event{
+		{Kind: agent.ModelReasoningEvent, Text: thought},
+		{Kind: agent.ToolCallRequestEvent, ID: thought, Name: "read", Subject: "one.go"},
+	}
+}
+
+func recordAThoughtThenACall(self *App, thought string) {
+	self.recordedEvents = append(self.recordedEvents, aThoughtThenACall(thought)...)
+	drawAThoughtThenACall(self, thought)
 }
 
 func TestReloadingConfigChangesTheReasoningRenderingForTheNextTurn(t *testing.T) {
@@ -11794,18 +11803,221 @@ func TestReloadingConfigChangesTheGroupingStraightAway(t *testing.T) {
 	self := testConversation(t, &screenOutput)
 	prepareLiveConfig(t, self, path)
 
-	drawAThoughtThenACall(self, "before")
+	recordAThoughtThenACall(self, "before")
 	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "before\nread one.go") {
 		t.Errorf("a thought and its call drew %q, want them running together", drawn)
 	}
 
+	beforeReload := screenOutput.Len()
 	writeLiveConfig(t, path, "[ui]\ngrouping = [\"notice\", \"reasoning\", \"tool\", \"answer\"]\n")
 	settleLiveConfig(t, self)
+	if redrawn := style.Plain(screenOutput.String()[beforeReload:]); !strings.Contains(redrawn, "before\n\nread one.go") {
+		t.Errorf("the reload drew %q, want the earlier thought redrawn apart from its call", redrawn)
+	}
 
 	screenOutput.Reset()
 	drawAThoughtThenACall(self, "after")
 	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "after\n\nread one.go") {
 		t.Errorf("a thought and its call drew %q, want a blank row between them", drawn)
+	}
+}
+
+func TestReloadingConfigRedrawsEarlierThoughtsInTheNewRendering(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	writeLiveConfig(t, path, "[ui]\nreasoning = \"plain\"\n")
+
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	prepareLiveConfig(t, self, path)
+	recordAThoughtThenACall(self, structuredThought)
+
+	beforeReload := screenOutput.Len()
+	writeLiveConfig(t, path, "[ui]\nreasoning = \"markdown\"\n")
+	settleLiveConfig(t, self)
+	if redrawn := style.Plain(screenOutput.String()[beforeReload:]); !strings.Contains(redrawn, "A heading\n\n• first\n• second") {
+		t.Errorf("the reload drew %q, want the earlier thought redrawn as Markdown", redrawn)
+	}
+}
+
+func TestReloadingConfigRedrawsOnlyForTogglesThatChangeTheDrawing(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	writeLiveConfig(t, path, "")
+
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	prepareLiveConfig(t, self, path)
+	self.recordedEvents = []agent.Event{{Kind: agent.UserMessageEvent, Text: "an earlier message"}}
+
+	for _, test := range []struct {
+		body      string
+		isRedrawn bool
+	}{
+		{body: "[experimental]\nenter_interrupts = true\n", isRedrawn: false},
+		{body: "[experimental]\nenter_interrupts = true\ntask_output_lines = 1\n", isRedrawn: true},
+		{body: "[experimental]\nenter_interrupts = true\ntask_output_lines = 1\ncache_miss_notices = true\n", isRedrawn: true},
+	} {
+		beforeReload := screenOutput.Len()
+		writeLiveConfig(t, path, test.body)
+		settleLiveConfig(t, self)
+		if isRedrawn := strings.Contains(style.Plain(screenOutput.String()[beforeReload:]), "an earlier message"); isRedrawn != test.isRedrawn {
+			t.Errorf("reloading %q redrew the conversation: %t, want %t", test.body, isRedrawn, test.isRedrawn)
+		}
+	}
+}
+
+func TestANewExchangeRateRedrawsOnlyAConversationWithAPrice(t *testing.T) {
+	for _, test := range []struct {
+		name      string
+		events    []agent.Event
+		isRedrawn bool
+	}{
+		{name: "no price", events: []agent.Event{{Kind: agent.UserMessageEvent, Text: "an earlier message"}}},
+		{name: "a cache rebuild", events: []agent.Event{
+			{Kind: agent.UserMessageEvent, Text: "an earlier message"},
+			{Kind: agent.CacheRebuildEvent},
+		}, isRedrawn: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var screenOutput bytes.Buffer
+			self := testConversation(t, &screenOutput)
+			self.currency = newCurrencyState("GBP", money.Dollar(), false)
+			self.display.tariff.Currency = money.Dollar()
+			self.recordedEvents = test.events
+
+			self.currencyRefreshed(money.Refresh{Code: "GBP", Currency: money.In("GBP", 0.5)})
+			if isRedrawn := strings.Contains(style.Plain(screenOutput.String()), "an earlier message"); isRedrawn != test.isRedrawn {
+				t.Errorf("the new rate redrew the conversation: %t, want %t", isRedrawn, test.isRedrawn)
+			}
+		})
+	}
+}
+
+type reloadRedraw struct {
+	before string
+	after  string
+	events []agent.Event
+}
+
+func reloadRedrawStream(t *testing.T, scenario reloadRedraw, isReloaded bool) string {
+	t.Helper()
+
+	path := filepath.Join(t.TempDir(), "config.toml")
+	writeLiveConfig(t, path, scenario.before)
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
+	self.inputLine = edit.NewInput(nil)
+	prepareLiveConfig(t, self, path)
+	self.recordedEvents = scenario.events
+	self.replay()
+	if isReloaded {
+		writeLiveConfig(t, path, scenario.after)
+		settleLiveConfig(t, self)
+		self.feedback.Dismiss()
+	}
+	self.show(self.inputLine)
+
+	return screenOutput.String()
+}
+
+func longTaskEnded() agent.Event {
+	conclusion := endedTaskConclusion()
+	conclusion.Snapshot.Output = "compiling one\ncompiling two\ncompiling three\nundefined: getWidth\nexit status 1\n"
+	return taskrecord.EndedEvent(conclusion)
+}
+
+var aCacheRebuild = agent.Event{
+	Kind:  agent.CacheRebuildEvent,
+	Name:  string(agent.CacheRebuilt),
+	Usage: &agent.Usage{Cache: &agent.CacheUsage{WriteTokens: 40_000}},
+}
+
+func exchangeRateStream(t *testing.T, isRefreshed bool) string {
+	t.Helper()
+
+	path := filepath.Join(t.TempDir(), "config.toml")
+	writeLiveConfig(t, path, "[experimental]\ncache_miss_notices = true\n")
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
+	self.inputLine = edit.NewInput(nil)
+	prepareLiveConfig(t, self, path)
+	self.currency = newCurrencyState("GBP", money.Dollar(), false)
+	self.display.tariff = painter.Tariff{Prices: &agent.TokenPrices{CacheWrite: 10}, Currency: money.Dollar()}
+	self.recordedEvents = []agent.Event{{Kind: agent.UserMessageEvent, Text: "carry on"}, aCacheRebuild}
+	self.replay()
+	if isRefreshed {
+		self.currencyRefreshed(money.Refresh{Code: "GBP", Currency: money.In("GBP", 0.5)})
+	}
+	self.show(self.inputLine)
+
+	return screenOutput.String()
+}
+
+func TestGoldenAReloadRedrawsWhatItChanges(t *testing.T) {
+	scenarios := map[string]reloadRedraw{
+		"a thought beside its call, set apart by the grouping": {
+			before: "[ui]\ngrouping = [\"notice\", \"reasoning tool\", \"answer\"]\n",
+			after:  "[ui]\ngrouping = [\"notice\", \"reasoning\", \"tool\", \"answer\"]\n",
+			events: aThoughtThenACall("Checking the parser"),
+		},
+		"a thought, drawn as Markdown": {
+			before: "[ui]\nreasoning = \"plain\"\n",
+			after:  "[ui]\nreasoning = \"markdown\"\n",
+			events: aThoughtThenACall(structuredThought),
+		},
+		"a task notice, cut to a line at each end": {
+			before: "",
+			after:  "[experimental]\ntask_output_lines = 1\n",
+			events: []agent.Event{{Kind: agent.UserMessageEvent, Text: "build it"}, longTaskEnded()},
+		},
+		"a cache rebuild, noticed": {
+			before: "",
+			after:  "[experimental]\ncache_miss_notices = true\n",
+			events: []agent.Event{{Kind: agent.UserMessageEvent, Text: "carry on"}, aCacheRebuild},
+		},
+	}
+	passes := map[string]func() string{
+		"a cache rebuild, before a new exchange rate": func() string { return exchangeRateStream(t, false) },
+		"a cache rebuild, after a new exchange rate":  func() string { return exchangeRateStream(t, true) },
+	}
+	for name, scenario := range scenarios {
+		passes[name+", before the reload"] = func() string { return reloadRedrawStream(t, scenario, false) }
+		passes[name+", after the reload"] = func() string { return reloadRedrawStream(t, scenario, true) }
+	}
+
+	compareWithGolden(t, "reload-redraws", ".screen", shownPasses(t, passes))
+}
+
+func TestReloadingConfigWithTheSameGroupingLeavesTheConversation(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	writeLiveConfig(t, path, "")
+
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	prepareLiveConfig(t, self, path)
+	recordAThoughtThenACall(self, "before")
+
+	beforeReload := screenOutput.Len()
+	writeLiveConfig(t, path, "[ui]\ngrouping = [\"notice\", \"panel\", \"reasoning tool\", \"answer\"]\n")
+	settleLiveConfig(t, self)
+	if redrawn := style.Plain(screenOutput.String()[beforeReload:]); strings.Contains(redrawn, "before") {
+		t.Errorf("writing out the default grouping redrew the conversation: %q", redrawn)
+	}
+}
+
+var viewSetting = regexp.MustCompile(`(?m)^\s*(\[\[ui\.view\]\]|view\s*=)`)
+
+var uiTable = regexp.MustCompile(`(?m)^\[ui\]\s*$`)
+
+func inTheFullViewUnlessSet(body string) string {
+	switch {
+	case viewSetting.MatchString(body):
+		return body
+	case uiTable.MatchString(body):
+		return uiTable.ReplaceAllString(body, "[ui]\nview = []")
+	default:
+		return body + "\n[ui]\nview = []\n"
 	}
 }
 

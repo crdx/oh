@@ -96,6 +96,16 @@ func (self *Grouping) UnmarshalTOML(value any) error {
 	return nil
 }
 
+func (self *Grouping) Equal(other Grouping) bool {
+	for group := range Group(groupCount) {
+		if self.resolve(group) != other.resolve(group) {
+			return false
+		}
+	}
+
+	return true
+}
+
 func (self *Grouping) resolve(group Group) Group {
 	if self.representatives == nil {
 		return defaultGrouping.representatives[group]

@@ -1915,17 +1915,23 @@ func (self *App) reloadConfig(watchFailure error) bool {
 			self.children.clearChatCache()
 		}
 		isViewChanged := self.views.Replace(result.LiveConfig.Views)
-		if isThemeChanged || isViewChanged {
-			defer self.redraw()
-		}
+		isGroupingChanged := self.screen.SetGrouping(result.LiveConfig.Grouping)
+		isReasoningChanged := self.display.reasoningRendering != result.LiveConfig.ReasoningRendering
+		togglesBefore := painter.DrawingToggles(self.experimental)
 		self.nudge = result.LiveConfig.Nudge
 		self.speedDial.Configure(result.LiveConfig.SpeedDial)
 		self.editorConfig.ReplaceCommand(result.LiveConfig.EditorCommand)
 		self.display.streamingMode = result.LiveConfig.StreamingMode
 		self.display.reasoningRendering = result.LiveConfig.ReasoningRendering
-		self.screen.SetGrouping(result.LiveConfig.Grouping)
+		if self.currentTurn.painter != nil {
+			self.currentTurn.painter.RenderReasoningAs(self.display.reasoningRendering)
+		}
 		self.toolOutputLimit.Replace(result.LiveConfig.ToolOutputBytes)
 		self.experimental.Replace(result.LiveConfig.Experimental)
+		isToggleChanged := togglesBefore != painter.DrawingToggles(self.experimental)
+		if isThemeChanged || isViewChanged || isGroupingChanged || isReasoningChanged || isToggleChanged {
+			defer self.redraw()
+		}
 		self.resyncThreshold = result.LiveConfig.ResyncThreshold
 		if self.tasks != nil {
 			configureTaskManager(self.tasks, self.experimental)

@@ -753,6 +753,18 @@ func isRecordOnlyTaskFact(event agent.Event) bool {
 	return event.Kind == taskrecord.Finished || event.Kind == taskrecord.Listing
 }
 
+type DrawingToggleSet struct {
+	hasCacheMissNotices bool
+	taskOutputLines     int
+}
+
+func DrawingToggles(toggles *experimental.Toggles) DrawingToggleSet {
+	return DrawingToggleSet{
+		hasCacheMissNotices: toggles.IsEnabled(experimental.CacheMissNotices),
+		taskOutputLines:     toggles.GetWholeNumber(experimental.TaskOutputLines, everyTaskOutputLine),
+	}
+}
+
 func (self *Picasso) isTooCheapToNotice(event agent.Event) bool {
 	return event.Kind == agent.CacheRebuildEvent &&
 		(!self.toggles.IsEnabled(experimental.CacheMissNotices) ||

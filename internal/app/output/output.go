@@ -98,11 +98,13 @@ func (self *Screen) WithoutMessageMarks() *Screen {
 	return self
 }
 
-func (self *Screen) SetGrouping(grouping Grouping) {
+func (self *Screen) SetGrouping(grouping Grouping) bool {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
+	isChanged := !self.grouping.Equal(grouping)
 	self.grouping = grouping
+	return isChanged
 }
 
 func (self *Screen) SetTextSizingSupported(isSupported bool) {
