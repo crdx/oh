@@ -3,10 +3,7 @@ package harness
 import (
 	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/preview"
-	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/modal"
-	"crdx.org/oh/pkg/ui/style"
 )
 
 func (self *App) subagentProgress() []commands.SubagentProgress {
@@ -16,15 +13,18 @@ func (self *App) subagentProgress() []commands.SubagentProgress {
 	var progress []commands.SubagentProgress
 	for _, child := range self.children.manager.Progress() {
 		progress = append(progress, commands.SubagentProgress{
-			Name:      child.Name,
-			Alias:     child.Alias,
-			State:     string(child.State),
-			Failure:   child.Failure,
-			IsLive:    child.State.IsLive(),
-			Model:     child.Model,
-			IsTimed:   child.IsTimed,
-			Duration:  child.Duration,
-			ToolCalls: child.ToolCalls,
+			Name:       child.Name,
+			Alias:      child.Alias,
+			State:      string(child.State),
+			Failure:    child.Failure,
+			IsLive:     child.State.IsLive(),
+			Model:      child.Model,
+			Intent:     child.Intent,
+			LastIntent: child.LastIntent,
+			IsTimed:    child.IsTimed,
+			Duration:   child.Duration,
+			EndedAt:    child.EndedAt,
+			ToolCalls:  child.ToolCalls,
 		})
 	}
 	return progress
@@ -47,7 +47,8 @@ func (self *App) subagentConversation(name string) (modal.Content, error) {
 	if err != nil {
 		return modal.Content{}, err
 	}
-	options := preview.Options{IsRunning: isRunning, Delta: delta, Reasoning: self.display.reasoningRendering}
+	view, _ := self.views.Current()
+	options := preview.Options{IsRunning: isRunning, Delta: delta, Reasoning: self.display.reasoningRendering, View: view}
 	content := modal.Content{
 		Title:         commands.SubagentLabel(name, ""),
 		StartAtBottom: true,
@@ -58,13 +59,7 @@ func (self *App) subagentConversation(name string) (modal.Content, error) {
 	for _, child := range self.subagentProgress() {
 		if child.Name == name {
 			content.Title = commands.SubagentLabel(name, child.Alias)
-			content.Status = child.Status()
-			if child.Model != "" {
-				content.Status += style.Dim(tr.DetailSeparator + strutil.Flatten(child.Model))
-			}
-			if child.Failure != "" {
-				content.Status += style.Failure(tr.DetailSeparator + strutil.Flatten(child.Failure))
-			}
+			content.Status = child.FrameStatus()
 		}
 	}
 	return content, nil

@@ -6,6 +6,7 @@ import (
 
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/scrollbar"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -15,12 +16,14 @@ const (
 	minimumPaneColumns = 40
 	dividerColumns     = 3
 	statusGap          = 2
+	scrollbarColumns   = 2
 )
 
 type Item struct {
 	Key     string
 	Heading string
 	Label   string
+	Mark    string
 	Status  string
 }
 
@@ -81,8 +84,8 @@ func (self *View) IsLive() bool {
 }
 
 func (self *View) Apply(keypress key.Key) bool {
-	if self.pane == nil || self.applyAction(keypress) {
-		return self.pane != nil
+	if self.pane == nil {
+		return false
 	}
 	isTab := keypress.Code == key.Rune && keypress.Value == '\t' && keypress.Mod == 0
 	if self.isReading {
@@ -91,6 +94,9 @@ func (self *View) Apply(keypress key.Key) bool {
 			return true
 		}
 		return self.pane.Apply(keypress)
+	}
+	if self.applyAction(keypress) {
+		return self.pane != nil
 	}
 	switch {
 	case keypress.Code == key.Up:
@@ -197,6 +203,10 @@ func (self *View) choose(index int) {
 
 func (self *View) visibleList(columns int, lines int) []string {
 	rows, first, end := self.listRows(columns, self.chosenKey)
+	hasBar := len(rows) > lines && columns > scrollbarColumns
+	if hasBar {
+		rows, first, end = self.listRows(columns-scrollbarColumns, self.chosenKey)
+	}
 	if first < self.listOffset {
 		self.listOffset = first
 	}
@@ -204,7 +214,16 @@ func (self *View) visibleList(columns int, lines int) []string {
 		self.listOffset = end - lines
 	}
 	self.listOffset = min(max(0, self.listOffset), max(0, len(rows)-lines))
-	return rows[self.listOffset:min(len(rows), self.listOffset+lines)]
+	visible := rows[self.listOffset:min(len(rows), self.listOffset+lines)]
+	if !hasBar {
+		return visible
+	}
+	start, size := scrollbar.Thumb(lines, lines, self.listOffset, len(rows)-lines)
+	for index, row := range visible {
+		padding := strings.Repeat(" ", max(0, columns-1-width.Of(row)))
+		visible[index] = row + padding + scrollbar.Cell(index >= start && index < start+size)
+	}
+	return visible
 }
 
 func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
@@ -240,14 +259,18 @@ func (self *View) itemRow(item Item, isChosen bool, columns int) string {
 		marker = chosenMarker
 	}
 	label := marker + item.Label
+	mark := ""
+	if item.Mark != "" {
+		mark = " " + item.Mark
+	}
 	if columns > 0 && item.Status != "" {
-		room := columns - width.Of(item.Status) - statusGap
+		room := columns - width.Of(item.Status) - statusGap - width.Of(mark)
 		label = width.Elide(label, max(width.Of(marker)+1, room))
 	}
 	if isChosen && !self.isReading {
-		label = style.ChosenRow.ForceOver(label)
+		label = style.ChosenRow.ForceOver(label) + mark
 	} else {
-		label = style.Normal.ForceOver(label)
+		label = style.Normal.ForceOver(label) + mark
 	}
 	if item.Status == "" {
 		return elide(label, columns)

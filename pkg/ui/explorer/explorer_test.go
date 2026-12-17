@@ -200,6 +200,23 @@ func TestAnActionRunsOnTheChosenItemAndTheListCatchesUp(t *testing.T) {
 	}
 }
 
+func TestAnActionWaitsForTheListWhileThePaneIsRead(t *testing.T) {
+	self := newFixture(t, "b", threeItems()...)
+	self.press(key.Enter)
+	for range 2 {
+		if self.letter('d') {
+			t.Fatal("the view claimed the action key while the pane was read")
+		}
+	}
+	if len(self.acted) != 0 || self.view.chosenKey != "b" || !self.view.isReading {
+		t.Fatalf("acted on %v, chose %q, reading %t", self.acted, self.view.chosenKey, self.view.isReading)
+	}
+	self.press(key.Escape)
+	if !self.letter('d') || !slices.Equal(self.acted, []string{"b"}) {
+		t.Fatalf("back in the list, d acted on %v", self.acted)
+	}
+}
+
 func TestRefreshKeepsTheChoiceAndRefreshesThePane(t *testing.T) {
 	self := newFixture(t, "b", threeItems()...)
 	self.items = append([]Item{{Key: "z", Heading: running, Label: "zulu"}}, self.items...)
@@ -264,6 +281,23 @@ func TestARowKeepsItsStatusRightAlignedAndElidesItsLabel(t *testing.T) {
 	}
 }
 
+func TestAMarkFollowsTheLabelInItsOwnStyleAndStaysOutOfTheTitle(t *testing.T) {
+	const columns = 20
+	mark := style.Failure("✗")
+	self := newFixture(t, "a", Item{Key: "a", Label: "a label much longer than the row", Mark: mark, Status: "1m 30s"})
+	row := self.view.Draw(columns, 1)[0]
+	if !strings.Contains(row, mark) {
+		t.Errorf("got %q, want the mark in its own style", row)
+	}
+	plain := style.Plain(row)
+	if !strings.Contains(plain, "… ✗  1m 30s") || width.Of(plain) > columns-1 {
+		t.Errorf("got %q, want the elided label, the mark, then the status", plain)
+	}
+	if got := self.view.Title(); got != "Things"+titleSeparator+"a label much longer than the row" {
+		t.Errorf("got title %q, want it without the mark", got)
+	}
+}
+
 func TestTheListScrollsToKeepTheChoiceInView(t *testing.T) {
 	const lines = 4
 	var items []Item
@@ -271,19 +305,66 @@ func TestTheListScrollsToKeepTheChoiceInView(t *testing.T) {
 		items = append(items, Item{Key: strconv.Itoa(index), Heading: finished, Label: fmt.Sprintf("item %02d", index)})
 	}
 	self := newFixture(t, "0", items...)
-	first := plainRows(self.view.Draw(60, lines))
+	first := listText(self.view.Draw(60, lines))
 	if first[0] != finished {
 		t.Fatalf("the first item did not bring its heading: %q", first)
 	}
 	self.press(key.End)
-	last := plainRows(self.view.Draw(60, lines))
+	last := listText(self.view.Draw(60, lines))
 	if last[len(last)-1] != chosenMarker+"item 11" {
 		t.Fatalf("the last item is out of view: %q", last)
 	}
 	self.press(key.Home)
-	if got := plainRows(self.view.Draw(60, lines)); got[0] != finished {
+	if got := listText(self.view.Draw(60, lines)); got[0] != finished {
 		t.Fatalf("returning to the first item left the heading out: %q", got)
 	}
+}
+
+func TestAnOverflowingListDrawsAScrollbarThatFollowsTheChoice(t *testing.T) {
+	const lines = 4
+	var items []Item
+	for index := range 12 {
+		items = append(items, Item{Key: strconv.Itoa(index), Label: fmt.Sprintf("item %02d", index), Status: "1s"})
+	}
+	self := newFixture(t, "0", items...)
+	for _, columns := range []int{60, 120} {
+		self.press(key.Home)
+		if got := thumbRows(self.view.Draw(columns, lines)); !slices.Equal(got, []int{0}) {
+			t.Fatalf("at %d columns, the thumb stood on rows %v at the top", columns, got)
+		}
+		self.press(key.End)
+		rows := self.view.Draw(columns, lines)
+		if got := thumbRows(rows); !slices.Equal(got, []int{lines - 1}) {
+			t.Fatalf("at %d columns, the thumb stood on rows %v at the bottom", columns, got)
+		}
+		if row := style.Plain(rows[0]); !strings.Contains(row, "1s ░") || width.Of(strings.Split(row, "│")[0]) > columns {
+			t.Fatalf("at %d columns, the bar did not follow the status: %q", columns, row)
+		}
+	}
+	short := newFixture(t, "0", threeItems()...)
+	for _, row := range plainRows(short.view.Draw(60, 6)) {
+		if strings.ContainsAny(row, "█░") {
+			t.Fatalf("a list that fits drew a scrollbar: %q", row)
+		}
+	}
+}
+
+func listText(rows []string) []string {
+	text := plainRows(rows)
+	for index, row := range text {
+		text[index] = strings.TrimRight(strings.TrimRight(row, "█░"), " ")
+	}
+	return text
+}
+
+func thumbRows(rows []string) []int {
+	var thumb []int
+	for index, row := range rows {
+		if strings.Contains(style.Plain(row), "█") {
+			thumb = append(thumb, index)
+		}
+	}
+	return thumb
 }
 
 func TestAnEmptyViewSaysSoAndLeavesClosingToTheHost(t *testing.T) {

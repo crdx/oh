@@ -125,16 +125,24 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 	assertGolden(t, "completion.txt", output.String())
 }
 
-func fixtureConversation(name string) (modal.Content, error) {
-	if name == "frugal-wren" {
-		return modal.Content{}, errors.New("that subagent's conversation is gone")
+func fixtureConversation(progress []SubagentProgress) func(name string) (modal.Content, error) {
+	return func(name string) (modal.Content, error) {
+		if name == "frugal-wren" {
+			return modal.Content{}, errors.New("that subagent's conversation is gone")
+		}
+		var text strings.Builder
+		fmt.Fprintf(&text, "Conversation of %s", name)
+		for line := range 24 {
+			fmt.Fprintf(&text, "\nline %d", line+1)
+		}
+		content := modal.Content{Title: SubagentLabel(name, ""), Status: style.Dim("Claude Haiku@med"), Body: modal.Text(text.String()), StartAtBottom: true}
+		for _, child := range progress {
+			if child.Name == name {
+				content.Status = child.FrameStatus()
+			}
+		}
+		return content, nil
 	}
-	var text strings.Builder
-	fmt.Fprintf(&text, "Conversation of %s", name)
-	for line := range 24 {
-		fmt.Fprintf(&text, "\nline %d", line+1)
-	}
-	return modal.Content{Title: SubagentLabel(name, ""), Status: style.Dim("Claude Haiku@med"), Body: modal.Text(text.String()), StartAtBottom: true}, nil
 }
 
 func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
@@ -142,35 +150,35 @@ func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
 	running := []SubagentProgress{
 		{
 			Name: "frugal-otter", Alias: "parser", State: "running", IsLive: true, IsTimed: true, Duration: 90 * time.Second, Model: "Claude Haiku@med",
-			ToolCalls: 12,
+			Intent: "Finding where the parser lives", ToolCalls: 12, LastIntent: "Reading the parser",
 		},
-		{Name: "frugal-lynx", State: "running", IsLive: true, IsTimed: true, Duration: 4 * time.Second, Model: "DeepSeek V4.1 Flash@max"},
+		{Name: "frugal-lynx", State: "running", IsLive: true, IsTimed: true, Duration: 4 * time.Second, Model: "DeepSeek V4.1 Flash@max", Intent: "Checking the build"},
 		{
 			Name: "frugal-moose", State: "stopping", IsLive: true, IsTimed: true, Duration: 2 * time.Minute, Model: "Claude Haiku@med",
-			ToolCalls: 1,
+			Intent: "Watching the logs", ToolCalls: 1, LastIntent: "Tailing the log",
 		},
 	}
 	finished := []SubagentProgress{
-		{Name: "frugal-heron", Alias: "readme", State: "done", IsTimed: true, Duration: time.Minute, Model: "Claude Haiku@med", ToolCalls: 4},
-		{Name: "frugal-wren", State: "failed", IsTimed: true, Duration: 3 * time.Second, Model: "DeepSeek V4.1 Flash@max", ToolCalls: 1},
-		{Name: "frugal-ibis", State: "stopped", IsTimed: true, Duration: 2 * time.Minute, Model: "Claude Haiku@med", ToolCalls: 9},
+		{Name: "frugal-heron", Alias: "readme", State: "done", IsTimed: true, Duration: time.Minute, Model: "Claude Haiku@med", Intent: "Reading the readme", ToolCalls: 4},
+		{Name: "frugal-wren", State: "failed", IsTimed: true, Duration: 3 * time.Second, Model: "DeepSeek V4.1 Flash@max", Intent: "Counting the TODOs", ToolCalls: 1},
+		{Name: "frugal-ibis", State: "stopped", IsTimed: true, Duration: 2 * time.Minute, Model: "Claude Haiku@med", Intent: "Watching the build", ToolCalls: 9},
 	}
 	restored := []SubagentProgress{
-		{Name: "frugal-newt", State: "done", Model: "Claude Haiku"},
-		{Name: "frugal-toad", State: "ended", Model: "DeepSeek V4.1 Flash"},
+		{Name: "frugal-newt", State: "done", Model: "Claude Haiku", Intent: "Reading the parser"},
+		{Name: "frugal-toad", State: "ended", Model: "DeepSeek V4.1 Flash", Intent: "Watching the logs"},
 	}
 	var many []SubagentProgress
 	for index := range 13 {
 		state := []string{"done", "done", "failed", "stopped"}[index%4]
 		many = append(many, SubagentProgress{
 			Name: fmt.Sprintf("frugal-%02d", index), State: state, IsTimed: true, Duration: time.Duration(index+1) * time.Second,
-			Model: "Claude Haiku@med", ToolCalls: index,
+			Model: "Claude Haiku@med", Intent: fmt.Sprintf("Doing task %d", index), ToolCalls: index,
 		})
 	}
 	registry := func(progress []SubagentProgress) slash.Registry {
 		return newCommandRegistry(t, commandEnvironment{subagents: Subagents{
 			Progress:     func() []SubagentProgress { return progress },
-			Conversation: fixtureConversation,
+			Conversation: fixtureConversation(progress),
 		}})
 	}
 	commands := registry(slices.Concat(running, finished))
@@ -215,14 +223,17 @@ func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
 func TestGoldenSubagentsDialogMovesBetweenTheListAndTheChat(t *testing.T) {
 	const lines = 16
 	progress := []SubagentProgress{
-		{Name: "frugal-otter", Alias: "parser", State: "running", IsLive: true, IsTimed: true, Duration: 90 * time.Second, ToolCalls: 12},
+		{
+			Name: "frugal-otter", Alias: "parser", State: "running", IsLive: true, IsTimed: true, Duration: 90 * time.Second,
+			Intent: "Finding where the parser lives", ToolCalls: 12, LastIntent: "Reading the parser",
+		},
 		{Name: "frugal-lynx", State: "running", IsLive: true, IsTimed: true, Duration: 4 * time.Second},
 		{Name: "frugal-heron", State: "done", IsTimed: true, Duration: time.Minute, ToolCalls: 4},
 		{Name: "frugal-wren", State: "failed", IsTimed: true, Duration: 3 * time.Second, ToolCalls: 1},
 	}
 	registry := newCommandRegistry(t, commandEnvironment{subagents: Subagents{
 		Progress:     func() []SubagentProgress { return progress },
-		Conversation: fixtureConversation,
+		Conversation: fixtureConversation(progress),
 	}})
 	var result strings.Builder
 	for _, columns := range []int{120, 60} {
@@ -542,7 +553,7 @@ func fixtureEnvironment(t *testing.T) commandEnvironment {
 		replyInEditor: func(string) error { return nil },
 		subagents: Subagents{
 			Progress:     func() []SubagentProgress { return nil },
-			Conversation: fixtureConversation,
+			Conversation: fixtureConversation(nil),
 		},
 		getCustomCapFlags: func() string { return "a" },
 		getInfo: func() (modal.Section, error) {

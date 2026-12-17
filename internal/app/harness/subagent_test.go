@@ -702,6 +702,16 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 	}
 	frames["6. reopened after a theme reload"] = func() string { return reloaded }
 	screens["6. reopened after a theme reload"] = func() string { return shown(t, reloaded, 38) }
+	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"#010203\"\n\n[[ui.view]]\nname = \"answers\"\nshow = [\"answer\"]\n")
+	settleLiveConfig(t, conversation)
+	conversation.cycleView()
+	conversation.dialog.Apply(key.Key{Code: key.Home})
+	answersOnly := conversation.dialog.Frame(60, 20)
+	if plain := style.Plain(answersOnly); strings.Contains(plain, "Read the README") || !strings.Contains(plain, "hello hello") {
+		t.Errorf("the chat ignored the current view:\n%s", plain)
+	}
+	frames["7. in a view of answers only"] = func() string { return answersOnly }
+	screens["7. in a view of answers only"] = func() string { return shown(t, answersOnly, 60) }
 	compareWithGolden(t, "subagent-modal", ".ansi", frames)
 	compareWithGolden(t, "subagent-modal", ".screen", screens)
 }

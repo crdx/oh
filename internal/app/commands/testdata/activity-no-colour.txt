@@ -1,24 +1,24 @@
 1m (running)
 queued
 1m (stopping)
-1m (done)
-1m (failed) [exited 1]
-1m (stopped)
-1m (timed out)
+✓ 1m (done)
+✗ 1m (failed) ─ [exited 1]
+– 1m (stopped)
+✗ 1m (timed out)
 Running
   task-1                   1m (running)
   task-2                         queued
 › task-3                  1m (stopping)
 
 Finished
-  task-4                      1m (done)
-  task-5                    1m (failed)
-  task-6                   1m (stopped)
-  task-7                 1m (timed out)
+  task-4 ✓                    1m (done)
+  task-5 ✗                  1m (failed)
+  task-6 –                 1m (stopped)
+  task-7 ✗               1m (timed out)
 Running
 › 🦉 calm-owl              1m (running)
 
 Finished
-  🐦 calm-wren                     done
-  🦆 calm-duck                   failed
-  calm-hen                      stopped
+  🐦 calm-wren ✓                   done
+  🦆 calm-duck ✗                 failed
+  calm-hen –                    stopped

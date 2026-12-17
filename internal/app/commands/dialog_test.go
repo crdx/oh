@@ -12,11 +12,13 @@ import (
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const taskOutputLabel = "task output "
@@ -82,6 +84,7 @@ func TestGoldenDialogPages(t *testing.T) {
 				{Kind: contextsource.SkillDefinitions, Count: 4, EstimatedTokens: 200},
 				{Path: "/config/skills/garden/SKILL.md", EstimatedTokens: 400},
 			},
+			Texts: map[string]string{string(contextsource.HarnessInstructions): systemPrompt},
 		}
 	}
 	record("/ctx")
@@ -262,5 +265,49 @@ func TestSubagentsIncludeEveryFinishedChildOnce(t *testing.T) {
 	}
 	if completions := registry.Completions("/subs "); len(completions) != 0 {
 		t.Errorf("unexpected arguments for /subs: %v", completions)
+	}
+}
+
+func TestASubagentFrameStatusNamesItsIntentAndToolCalls(t *testing.T) {
+	cases := []struct {
+		name     string
+		progress SubagentProgress
+		want     string
+	}{
+		{
+			name: "a running child names its latest intent",
+			progress: SubagentProgress{
+				State: "running", IsLive: true, IsTimed: true, Duration: 90 * time.Second, Model: "Claude Haiku@med",
+				Intent: "Finding the parser", ToolCalls: 4, LastIntent: "Reading the parser",
+			},
+			want: "1m 30s ─ Claude Haiku@med ─ Finding the parser ─ 4 tool calls ─ Reading the parser",
+		},
+		{
+			name: "a finished child keeps its count but not its latest intent",
+			progress: SubagentProgress{
+				State: "done", IsTimed: true, Duration: time.Minute, Intent: "Reading the readme", ToolCalls: 1, LastIntent: "Quoting it",
+			},
+			want: "✓ 1m ─ Reading the readme ─ 1 tool call",
+		},
+		{
+			name:     "an untimed child has no count, and its unknown time gives way to its intent",
+			progress: SubagentProgress{State: "ended", Intent: "Watching the logs", ToolCalls: 3},
+			want:     "– Watching the logs",
+		},
+		{
+			name:     "an untimed child with nothing else to say keeps its unknown time",
+			progress: SubagentProgress{State: "done"},
+			want:     "✓ " + tr.UnknownDuration,
+		},
+		{
+			name:     "a blank intent and no calls are left out",
+			progress: SubagentProgress{State: "failed", IsTimed: true, Duration: 3 * time.Second, Intent: " ", Failure: "it crashed"},
+			want:     "✗ 3s ─ it crashed",
+		},
+	}
+	for _, test := range cases {
+		if got := style.Plain(test.progress.FrameStatus()); got != test.want {
+			t.Errorf("%s: got %q, want %q", test.name, got, test.want)
+		}
 	}
 }

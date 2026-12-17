@@ -6,14 +6,14 @@
             │ › docs                      1m │ docs line 11                                               ░│
             │                                │ docs line 12                                               ░│
             │ Finished                       │ docs line 13                                               ░│
-            │   check                     3s │ docs line 14                                               ░│
+            │   check ✗                   3s │ docs line 14                                               ░│
             │                                │ docs line 15                                               ░│
             │                                │ docs line 16                                               ░│
             │                                │ docs line 17                                               ░│
             │                                │ docs line 18                                               █│
             │                                │ docs line 19                                               █│
             │                                │ docs line 20                                               █│
-            ╰──────────────────────────────────────────────────────────────────────────────────── ×2, 1m ──╯
+            ╰──────────────────────────────────────────────────────────────────────────────── 1m ─ run 2 ──╯
 
 === enter reads its output (120 columns) ===
 
@@ -23,14 +23,14 @@
             │ › docs                      1m │ docs line 11                                               ░│
             │                                │ docs line 12                                               ░│
             │ Finished                       │ docs line 13                                               ░│
-            │   check                     3s │ docs line 14                                               ░│
+            │   check ✗                   3s │ docs line 14                                               ░│
             │                                │ docs line 15                                               ░│
             │                                │ docs line 16                                               ░│
             │                                │ docs line 17                                               ░│
             │                                │ docs line 18                                               █│
             │                                │ docs line 19                                               █│
             │                                │ docs line 20                                               █│
-            ╰──────────────────────────────────────────────────────────────────────────────────── ×2, 1m ──╯
+            ╰──────────────────────────────────────────────────────────────────────────────── 1m ─ run 2 ──╯
 
 === home reaches its earlier run (120 columns) ===
 
@@ -40,14 +40,14 @@
             │ › docs                      1m │ served the docs                                            █│
             │                                │                                                            █│
             │ Finished                       │                                                            █│
-            │   check                     3s │                                                            █│
+            │   check ✗                   3s │                                                            █│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
-            ╰──────────────────────────────────────────────────────────────────────────────────────── ×1 ──╯
+            ╰─────────────────────────────────────────────────────────────────────────────────── ✓ run 1 ──╯
 
 === escape returns to the list (120 columns) ===
 
@@ -57,14 +57,14 @@
             │ › docs                      1m │ served the docs                                            █│
             │                                │                                                            █│
             │ Finished                       │                                                            █│
-            │   check                     3s │                                                            █│
+            │   check ✗                   3s │                                                            █│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
-            ╰──────────────────────────────────────────────────────────────────────────────────────── ×1 ──╯
+            ╰─────────────────────────────────────────────────────────────────────────────────── ✓ run 1 ──╯
 
 === up chooses the task above (120 columns) ===
 
@@ -74,7 +74,7 @@
             │   docs                      1m │ build line 11                                              ░│
             │                                │ build line 12                                              ░│
             │ Finished                       │ build line 13                                              ░│
-            │   check                     3s │ build line 14                                              ░│
+            │   check ✗                   3s │ build line 14                                              ░│
             │                                │ build line 15                                              █│
             │                                │ build line 16                                              █│
             │                                │ build line 17                                              █│
@@ -91,14 +91,14 @@
             │   docs                      1m │ check line 11                                              ░│
             │                                │ check line 12                                              ░│
             │ Finished                       │ check line 13                                              ░│
-            │ › check                     3s │ check line 14                                              ░│
+            │ › check ✗                   3s │ check line 14                                              ░│
             │                                │ check line 15                                              █│
             │                                │ check line 16                                              █│
             │                                │ check line 17                                              █│
             │                                │ check line 18                                              █│
             │                                │ check line 19                                              █│
             │                                │ check line 20                                              █│
-            ╰───────────────────────────────────────────────────────────────────────────── 3s [exited 1] ──╯
+            ╰───────────────────────────────────────────────────────────────────────── ✗ 3s ─ [exited 1] ──╯
 
 === open on the newest running task (60 columns) ===
 
@@ -108,14 +108,14 @@
       │ › docs                                    1m │
       │                                              │
       │ Finished                                     │
-      │   check                                   3s │
+      │   check ✗                                 3s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      ╰──────────────────────────────────── ×2, 1m ──╯
+      ╰──────────────────────────────── 1m ─ run 2 ──╯
 
 === enter reads its output (60 columns) ===
 
@@ -132,7 +132,7 @@
       │ docs line 18                                █│
       │ docs line 19                                █│
       │ docs line 20                                █│
-      ╰──────────────────────────────────── ×2, 1m ──╯
+      ╰──────────────────────────────── 1m ─ run 2 ──╯
 
 === home reaches its earlier run (60 columns) ===
 
@@ -149,7 +149,7 @@
       │                                             ░│
       │                                             ░│
       │                                             ░│
-      ╰──────────────────────────────────────── ×1 ──╯
+      ╰─────────────────────────────────── ✓ run 1 ──╯
 
 === escape returns to the list (60 columns) ===
 
@@ -159,14 +159,14 @@
       │ › docs                                    1m │
       │                                              │
       │ Finished                                     │
-      │   check                                   3s │
+      │   check ✗                                 3s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      ╰──────────────────────────────────────── ×1 ──╯
+      ╰─────────────────────────────────── ✓ run 1 ──╯
 
 === up chooses the task above (60 columns) ===
 
@@ -176,7 +176,7 @@
       │   docs                                    1m │
       │                                              │
       │ Finished                                     │
-      │   check                                   3s │
+      │   check ✗                                 3s │
       │                                              │
       │                                              │
       │                                              │
@@ -193,12 +193,12 @@
       │   docs                                    1m │
       │                                              │
       │ Finished                                     │
-      │ › check                                   3s │
+      │ › check ✗                                 3s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      ╰───────────────────────────── 3s [exited 1] ──╯
+      ╰───────────────────────── ✗ 3s ─ [exited 1] ──╯
 

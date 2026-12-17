@@ -2,12 +2,12 @@ package commands
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 	"time"
 
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/taskrecord"
@@ -69,7 +69,7 @@ func tasksDialog(context slash.Context, managedTasks Tasks) *explorer.View {
 	return explorer.New(explorer.Options{
 		Title:       tr.TasksDialogTitle,
 		Empty:       tr.NoTasks,
-		InitialItem: initialTaskItem(items),
+		InitialItem: initialActivityItem(items),
 		Items:       managedTasks.items,
 		Open: func(name string) overlay.Content {
 			return modal.Live(func() (modal.Content, error) { return managedTasks.outputDialog(name) })
@@ -106,36 +106,39 @@ func (self Tasks) actions(context slash.Context) []explorer.Action {
 	}
 }
 
-func initialTaskItem(items []explorer.Item) string {
-	initialItem := ""
-	for _, item := range items {
-		if item.Heading == tr.RunningHeading || initialItem == "" {
-			initialItem = item.Key
-		}
+func (self Tasks) items() []explorer.Item {
+	var activities []activity
+	for _, task := range self.List() {
+		activities = append(activities, taskActivity(task))
 	}
-	return initialItem
+	return activityItems(activities)
 }
 
-func (self Tasks) items() []explorer.Item {
-	item := func(task tasks.Snapshot, heading string) explorer.Item {
-		return explorer.Item{Key: task.ID, Heading: heading, Label: strutil.Flatten(task.ID), Status: styleTaskTime(task)}
+func taskActivity(snapshot tasks.Snapshot) activity {
+	return activity{
+		key:      snapshot.ID,
+		label:    strutil.Flatten(snapshot.ID),
+		state:    snapshot.State.Spoken(),
+		outcome:  taskRowState(snapshot.State),
+		isLive:   snapshot.State.IsLive(),
+		isHeld:   snapshot.State == tasks.Queued || snapshot.State == tasks.Stopping,
+		isTimed:  !snapshot.StartedAt.IsZero() && (snapshot.State.IsLive() || !snapshot.EndedAt.IsZero()),
+		duration: snapshot.ActiveDuration(time.Now()),
+		endedAt:  snapshot.EndedAt,
 	}
-	var items []explorer.Item
-	var finishedTasks []tasks.Snapshot
-	for _, task := range self.List() {
-		if task.State.IsLive() {
-			items = append(items, item(task, tr.RunningHeading))
-		} else {
-			finishedTasks = append(finishedTasks, task)
-		}
+}
+
+func taskRowState(state tasks.State) dynamic.RowState {
+	switch state {
+	case tasks.Done:
+		return dynamic.Succeeded
+	case tasks.Failed, tasks.TimedOut:
+		return dynamic.Failed
+	case tasks.Stopped:
+		return dynamic.Cancelled
+	case tasks.Queued, tasks.Running, tasks.Stopping:
 	}
-	slices.SortStableFunc(finishedTasks, func(first tasks.Snapshot, second tasks.Snapshot) int {
-		return second.EndedAt.Compare(first.EndedAt)
-	})
-	for _, task := range finishedTasks {
-		items = append(items, item(task, tr.FinishedHeading))
-	}
-	return items
+	return dynamic.Running
 }
 
 func stopTask(context slash.Context, managedTasks Tasks, name string) error {
@@ -188,34 +191,6 @@ func pruneEveryFinishedTask(context slash.Context, managedTasks Tasks) {
 	context.Success(fmt.Sprintf(tr.TasksPruned, strings.Join(prunedNames, ", ")))
 }
 
-func styleTaskTime(snapshot tasks.Snapshot) string {
-	isTimed := !snapshot.StartedAt.IsZero() && (snapshot.State.IsLive() || !snapshot.EndedAt.IsZero())
-	duration := activityTime(snapshot.ActiveDuration(time.Now()), isTimed)
-	return taskLabel(snapshot.State, duration)
-}
-
-func taskExitSuffix(failure string) string {
-	if status, isExit := taskrecord.ExitStatus(failure); isExit {
-		return " " + style.Failure(fmt.Sprintf(tr.TaskExitStatus, status))
-	}
-	return ""
-}
-
-func taskLabel(state tasks.State, label string) string {
-	label = activityLabel(label, state.Spoken())
-	switch state {
-	case tasks.Failed, tasks.TimedOut:
-		return style.Failure(label)
-	case tasks.Queued, tasks.Stopped, tasks.Stopping:
-		return style.Warning(label)
-	case tasks.Running:
-		return style.Normal(label)
-	case tasks.Done:
-		return style.Dim(label)
-	}
-	return style.Normal(label)
-}
-
 func describeTask(snapshot tasks.Snapshot) string {
 	return snapshot.ID + ": " + taskOutcome(snapshot)
 }
@@ -255,21 +230,27 @@ func taskOutcome(snapshot tasks.Snapshot) string {
 }
 
 func taskFrameStatus(snapshot tasks.Snapshot) string {
-	status := styleTaskTime(snapshot)
+	subject := taskActivity(snapshot)
+	runMarker := ""
 	if snapshot.Run > 1 {
-		status = style.Dim(fmt.Sprintf(tr.TaskRunMarker, snapshot.Run)+",") + " " + status
+		runMarker = activityDetail(fmt.Sprintf(tr.TaskRun, snapshot.Run))
 	}
 	if snapshot.IsWaitingForUser {
-		return status + style.Warning(", "+tr.TaskWaitingForApproval)
+		return subject.frameStatus(subject.status(), runMarker, style.Warning(tr.TaskWaitingForApproval))
 	}
-	return status + taskFailureSuffix(snapshot.Failure)
+	return subject.frameStatus(subject.status(), runMarker, taskFailureDetail(snapshot.Failure))
 }
 
-func taskFailureSuffix(failure string) string {
-	if suffix := taskExitSuffix(failure); suffix != "" || failure == "" {
-		return suffix
+func previousRunStatus(previous tasks.RunOutcome) string {
+	subject := activity{state: previous.State.Spoken(), outcome: taskRowState(previous.State)}
+	return subject.frameStatus(subject.styleLabel(fmt.Sprintf(tr.TaskRun, previous.Run)), taskFailureDetail(previous.Failure))
+}
+
+func taskFailureDetail(failure string) string {
+	if status, isExit := taskrecord.ExitStatus(failure); isExit {
+		return activityDetail(fmt.Sprintf(tr.TaskExitStatus, status))
 	}
-	return style.Failure(", " + strutil.Flatten(failure))
+	return activityDetail(strutil.Flatten(failure))
 }
 
 func taskOutputDialog(snapshot tasks.Snapshot, command call.Label) modal.Content {
@@ -282,7 +263,7 @@ func taskOutputDialog(snapshot tasks.Snapshot, command call.Label) modal.Content
 	for _, previous := range snapshot.Previous {
 		content.Previous = append(content.Previous, modal.Page{
 			Number: previous.Run,
-			Status: taskLabel(previous.State, fmt.Sprintf(tr.TaskRunMarker, previous.Run)) + taskFailureSuffix(previous.Failure),
+			Status: previousRunStatus(previous),
 			Body:   taskRunBody(command, taskOutput(previous.Output, previous.Failure)),
 		})
 	}

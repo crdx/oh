@@ -2279,6 +2279,9 @@ func (self *App) redraw() {
 
 	history := len(self.recordedEvents) - liveEvents
 
+	if self.dialog != nil {
+		self.dialog.RefreshNow(self.getNow())
+	}
 	link.Remembering(func() { self.redrawWith(livePainter, history) })
 }
 

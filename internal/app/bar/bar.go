@@ -168,7 +168,7 @@ func NewRegistry(options Options) segment.Registry {
 }
 
 func segmentSeparator() string {
-	return " " + style.Subtle("─") + " "
+	return " " + style.Subtle(tr.SegmentSeparator) + " "
 }
 
 func Render(layout segment.Layout, position segment.Position, context segment.Context) string {

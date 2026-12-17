@@ -397,7 +397,7 @@ func (self *Block) getResult(row row) string {
 
 func (self *Block) getProgressIndicator(row row) string {
 	if row.state != Running {
-		return glyph(row.state)
+		return Glyph(row.state)
 	}
 
 	if !self.isSlow {
@@ -419,7 +419,7 @@ func getResultText(mark string, took time.Duration, timeLimit time.Duration, mea
 	return strutil.JoinNonEmpty(mark, waitedText, measuredText)
 }
 
-func glyph(state RowState) string {
+func Glyph(state RowState) string {
 	switch state {
 	case Failed:
 		return style.Failure("✗")

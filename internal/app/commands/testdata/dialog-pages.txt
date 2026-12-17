@@ -1,48 +1,48 @@
 === /ctx ===
 --- open / 96 columns ---
-         ╭── Context ─────────────────────────────────────────────────────────────────╮
-         │ System                                                                    █│
-         │    ~12Kt  harness instructions                                            ░│
-         │   ~1.8Kt  model guidance                                                  ░│
-         │    ~500t  12 tool definitions                                             ░│
-         │                                                                           ░│
-         │ Project                                                                   ░│
+         ╭── Context › environment ───────────────────────────────────────────────────╮
+         │ System                       █ │ # Environment                            █│
+         │ › environment          ~12Kt █ │                                          █│
+         │   guidance            ~1.8Kt ░ │ - A wide character: 木.                  ░│
+         │   12 tools             ~500t ░ │ - A tab:    indented.                    ░│
+         │                              ░ │                                          ░│
+         │ Project                      ░ │ # Model Guidance                         ░│
          ╰────────────────────────────────────────────────────────────────────────────╯
 --- page down / 96 columns ---
-         ╭── Context ─────────────────────────────────────────────────────────────────╮
-         │    ~300t  /workspace/AGENTS.md                                            ░│
-         │                                                                           █│
-         │ Session                                                                   ░│
-         │    ~200t  4 skill definitions                                             ░│
-         │    ~400t  /config/skills/garden/SKILL.md                                  ░│
-         │                                                                           ░│
+         ╭── Context › environment ───────────────────────────────────────────────────╮
+         │ System                       █ │                                          ░│
+         │ › environment          ~12Kt █ │ Preserve **all** of the `literal` marks. ░│
+         │   guidance            ~1.8Kt ░ │                                          █│
+         │   12 tools             ~500t ░ │ # Project Context                        █│
+         │                              ░ │                                          ░│
+         │ Project                      ░ │ A long instruction that wraps across the ░│
          ╰────────────────────────────────────────────────────────────────────────────╯
 --- narrower / 52 columns ---
-     ╭── Context ─────────────────────────────╮
-     │    ~300t  /workspace/AGENTS.md        ░│
-     │                                       █│
-     │ Session                               ░│
-     │    ~200t  4 skill definitions         ░│
-     │    ~400t  /config/skills/garden/SKILL ░│
-     │           .md                         ░│
+     ╭── Context › environment ───────────────╮
+     │ System                               █ │
+     │ › environment                  ~12Kt █ │
+     │   guidance                    ~1.8Kt ░ │
+     │   12 tools                     ~500t ░ │
+     │                                      ░ │
+     │ Project                              ░ │
      ╰────────────────────────────────────────╯
 --- end / 52 columns ---
-     ╭── Context ─────────────────────────────╮
-     │                                       ░│
-     │ A long instruction that wraps across  ░│
-     │ the narrower window.                  ░│
-     │                                       ░│
-     │ <available_skills>                    ░│
-     │ </available_skills>                   █│
+     ╭── Context › system prompt ─────────────╮
+     │ Session                              ░ │
+     │   4 skills                     ~200t ░ │
+     │   garden                       ~400t ░ │
+     │                                      ░ │
+     │ Prompt                               █ │
+     │ › system prompt                ~100t █ │
      ╰────────────────────────────────────────╯
 --- home / 52 columns ---
-     ╭── Context ─────────────────────────────╮
-     │ System                                █│
-     │    ~12Kt  harness instructions        ░│
-     │   ~1.8Kt  model guidance              ░│
-     │    ~500t  12 tool definitions         ░│
-     │                                       ░│
-     │ Project                               ░│
+     ╭── Context › environment ───────────────╮
+     │ System                               █ │
+     │ › environment                  ~12Kt █ │
+     │   guidance                    ~1.8Kt ░ │
+     │   12 tools                     ~500t ░ │
+     │                                      ░ │
+     │ Project                              ░ │
      ╰────────────────────────────────────────╯
 === /help ===
 --- open / 96 columns ---
@@ -185,94 +185,94 @@
 === /tasks ===
 --- open / 96 columns ---
          ╭── Tasks › build-12 ────────────────────────────────────────────────────────╮
-         │   build-7                    — │ $ just check                              │
-         │   build-8                    — │                                           │
-         │   build-9                    — │                                           │
-         │   build-10                   — │                                           │
-         │   build-11                   — │                                           │
-         │ › build-12                   — │                                           │
-         ╰─────────────────────────────────────────────────────────────────────── — ──╯
+         │   build-7                    ░ │ $ just check                              │
+         │   build-8                    ░ │                                           │
+         │   build-9                    ░ │                                           │
+         │   build-10                   ░ │                                           │
+         │   build-11                   █ │                                           │
+         │ › build-12                   █ │                                           │
+         ╰────────────────────────────────────────────────────────────────────────────╯
 --- page down / 96 columns ---
          ╭── Tasks › build-12 ────────────────────────────────────────────────────────╮
-         │   build-7                    — │ $ just check                              │
-         │   build-8                    — │                                           │
-         │   build-9                    — │                                           │
-         │   build-10                   — │                                           │
-         │   build-11                   — │                                           │
-         │ › build-12                   — │                                           │
-         ╰─────────────────────────────────────────────────────────────────────── — ──╯
+         │   build-7                    ░ │ $ just check                              │
+         │   build-8                    ░ │                                           │
+         │   build-9                    ░ │                                           │
+         │   build-10                   ░ │                                           │
+         │   build-11                   █ │                                           │
+         │ › build-12                   █ │                                           │
+         ╰────────────────────────────────────────────────────────────────────────────╯
 --- narrower / 52 columns ---
      ╭── Tasks › build-12 ────────────────────╮
-     │   build-7                            — │
-     │   build-8                            — │
-     │   build-9                            — │
-     │   build-10                           — │
-     │   build-11                           — │
-     │ › build-12                           — │
-     ╰─────────────────────────────────── — ──╯
+     │   build-7                            ░ │
+     │   build-8                            ░ │
+     │   build-9                            ░ │
+     │   build-10                           ░ │
+     │   build-11                           █ │
+     │ › build-12                           █ │
+     ╰────────────────────────────────────────╯
 --- end / 52 columns ---
      ╭── Tasks › build-12 ────────────────────╮
-     │   build-7                            — │
-     │   build-8                            — │
-     │   build-9                            — │
-     │   build-10                           — │
-     │   build-11                           — │
-     │ › build-12                           — │
-     ╰─────────────────────────────────── — ──╯
+     │   build-7                            ░ │
+     │   build-8                            ░ │
+     │   build-9                            ░ │
+     │   build-10                           ░ │
+     │   build-11                           █ │
+     │ › build-12                           █ │
+     ╰────────────────────────────────────────╯
 --- home / 52 columns ---
      ╭── Tasks › build-1 ─────────────────────╮
-     │ Running                                │
-     │ › build-1                            — │
-     │   build-2                            — │
-     │   build-3                            — │
-     │   build-4                            — │
-     │   build-5                            — │
-     ╰─────────────────────────────────── — ──╯
+     │ Running                              █ │
+     │ › build-1                            █ │
+     │   build-2                            ░ │
+     │   build-3                            ░ │
+     │   build-4                            ░ │
+     │   build-5                            ░ │
+     ╰────────────────────────────────────────╯
 === /subs ===
 --- open / 96 columns ---
          ╭── Subagents › 🐦 calm-wren ────────────────────────────────────────────────╮
-         │ Running                        │ line 19                                  ░│
-         │ › 🐦 calm-wren               — │ line 20                                  ░│
-         │                                │ line 21                                  ░│
-         │ Finished                       │ line 22                                  ░│
-         │   swift-01                   — │ line 23                                  ░│
-         │   swift-02                   — │ line 24                                  █│
+         │ Running                      █ │ line 19                                  ░│
+         │ › 🐦 calm-wren               █ │ line 20                                  ░│
+         │                              ░ │ line 21                                  ░│
+         │ Finished                     ░ │ line 22                                  ░│
+         │   swift-01 ✓               — ░ │ line 23                                  ░│
+         │   swift-02 ✓               — ░ │ line 24                                  █│
          ╰──────────────────────────────────────────────────────── Claude Haiku@med ──╯
 --- page down / 96 columns ---
          ╭── Subagents › 🐦 calm-wren ────────────────────────────────────────────────╮
-         │ Running                        │ line 19                                  ░│
-         │ › 🐦 calm-wren               — │ line 20                                  ░│
-         │                                │ line 21                                  ░│
-         │ Finished                       │ line 22                                  ░│
-         │   swift-01                   — │ line 23                                  ░│
-         │   swift-02                   — │ line 24                                  █│
+         │ Running                      █ │ line 19                                  ░│
+         │ › 🐦 calm-wren               █ │ line 20                                  ░│
+         │                              ░ │ line 21                                  ░│
+         │ Finished                     ░ │ line 22                                  ░│
+         │   swift-01 ✓               — ░ │ line 23                                  ░│
+         │   swift-02 ✓               — ░ │ line 24                                  █│
          ╰──────────────────────────────────────────────────────── Claude Haiku@med ──╯
 --- narrower / 52 columns ---
      ╭── Subagents › 🐦 calm-wren ────────────╮
-     │ Running                                │
-     │ › 🐦 calm-wren                       — │
-     │                                        │
-     │ Finished                               │
-     │   swift-01                           — │
-     │   swift-02                           — │
+     │ Running                              █ │
+     │ › 🐦 calm-wren                       █ │
+     │                                      ░ │
+     │ Finished                             ░ │
+     │   swift-01 ✓                       — ░ │
+     │   swift-02 ✓                       — ░ │
      ╰──────────────────── Claude Haiku@med ──╯
 --- end / 52 columns ---
      ╭── Subagents › swift-12 ────────────────╮
-     │   swift-07                           — │
-     │   swift-08                           — │
-     │   swift-09                           — │
-     │   swift-10                           — │
-     │   swift-11                           — │
-     │ › swift-12                           — │
+     │   swift-07 ✓                       — ░ │
+     │   swift-08 ✓                       — ░ │
+     │   swift-09 ✓                       — ░ │
+     │   swift-10 ✓                       — ░ │
+     │   swift-11 ✓                       — █ │
+     │ › swift-12 ✓                       — █ │
      ╰──────────────────── Claude Haiku@med ──╯
 --- home / 52 columns ---
      ╭── Subagents › 🐦 calm-wren ────────────╮
-     │ Running                                │
-     │ › 🐦 calm-wren                       — │
-     │                                        │
-     │ Finished                               │
-     │   swift-01                           — │
-     │   swift-02                           — │
+     │ Running                              █ │
+     │ › 🐦 calm-wren                       █ │
+     │                                      ░ │
+     │ Finished                             ░ │
+     │   swift-01 ✓                       — ░ │
+     │   swift-02 ✓                       — ░ │
      ╰──────────────────── Claude Haiku@med ──╯
 === //help ===
 --- open / 96 columns ---
@@ -329,7 +329,7 @@
          │                                                                           ░│
          │ A longer line of output that wraps across the narrow window.              █│
          │ Still watching.                                                           █│
-         ╰────────────────────────────────────────────────────────────────── ×3, 5s ──╯
+         ╰────────────────────────────────────────────────────────────── 5s ─ run 3 ──╯
 --- home before paging / 96 columns ---
          ╭── Task: watch ─────────────────────────────────────────────────────────────╮
          │ failed to open input                                                      █│
@@ -338,7 +338,7 @@
          │                                                                           ░│
          │                                                                           ░│
          │                                                                           ░│
-         ╰─────────────────────────────────────────────────────────── ×1 [exited 1] ──╯
+         ╰──────────────────────────────────────────────────── ✗ run 1 ─ [exited 1] ──╯
 --- page down / 96 columns ---
          ╭── Task: watch ─────────────────────────────────────────────────────────────╮
          │ processed two files                                                       ░│
@@ -347,7 +347,7 @@
          │                                                                           █│
          │                                                                           ░│
          │                                                                           ░│
-         ╰────────────────────────────────────────────────────────────────────── ×2 ──╯
+         ╰───────────────────────────────────────────────────────────────── ✓ run 2 ──╯
 --- narrower / 52 columns ---
      ╭── Task: watch ─────────────────────────╮
      │ processed two files                   ░│
@@ -356,7 +356,7 @@
      │                                       █│
      │                                       ░│
      │                                       ░│
-     ╰────────────────────────────────── ×2 ──╯
+     ╰───────────────────────────── ✓ run 2 ──╯
 --- end / 52 columns ---
      ╭── Task: watch ─────────────────────────╮
      │     first                             ░│
@@ -365,7 +365,7 @@
      │ A longer line of output that wraps    ░│
      │ across the narrow window.             ░│
      │ Still watching.                       █│
-     ╰────────────────────────────── ×3, 5s ──╯
+     ╰────────────────────────── 5s ─ run 3 ──╯
 --- home / 52 columns ---
      ╭── Task: watch ─────────────────────────╮
      │ failed to open input                  █│
@@ -374,4 +374,4 @@
      │                                       ░│
      │                                       ░│
      │                                       ░│
-     ╰─────────────────────── ×1 [exited 1] ──╯
+     ╰──────────────── ✗ run 1 ─ [exited 1] ──╯

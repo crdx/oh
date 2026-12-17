@@ -48,10 +48,10 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			when("Left or Esc", "Pane", "Return to the list"),
 		),
 		section("Tasks",
-			key("s", "Stop the chosen task"),
-			key("r", "Restart the chosen task"),
-			key("d", "Stop and remove the chosen task"),
-			key("p", "Remove every finished task"),
+			when("s", "List", "Stop the chosen task"),
+			when("r", "List", "Restart the chosen task"),
+			when("d", "List", "Stop and remove the chosen task"),
+			when("p", "List", "Remove every finished task"),
 		),
 		section("Editing",
 			key("^R", "Search input history; repeat for the previous match"),
@@ -197,23 +197,28 @@ const (
 	TaskDiscarded          = "Discarded %s."                   // after d in /tasks, as in "Discarded docs: stopped."
 	NoFinishedTasks        = "No finished tasks to prune."     // after p in /tasks when no task has finished
 	TasksPruned            = "Pruned %s."                      // after p in /tasks, as in "Pruned build, docs."
-	UnknownDuration        = "—"                               // The task or subagent has no recorded time.
-	ActivityWithState      = "%s (%s)"                         // Without colour, show the time or run with its state. Examples: "3s (done)", "×2 (failed)".
-	TaskExitStatus         = "[exited %s]"                     // The exit code after the command or in its frame. Examples: "[exited 1]", "[exited 127]".
+	UnknownDuration        = "—"                               // The task or subagent has no recorded time. A frame leaves it out when other parts follow.
+	ActivityWithState      = "%s (%s)"                         // Without colour, show the time or run with its state. Examples: "3s (done)", "run 2 (failed)".
+	TaskExitStatus         = "[exited %s]"                     // The exit code in the task frame. Examples: "[exited 1]", "[exited 127]".
 	StateForDuration       = "%s for %s"                       // A live task, as in "running for 12s".
 	TaskDoneIn             = "done in %s"                      // The time for a successful task, as in "done in 3m".
 	StateAfterDuration     = "%s after %s"                     // A task that did not finish successfully, as in "failed after 3m".
 	TaskWaitingForApproval = "waiting for user approval"       // instead of "running" when a task needs approval
 	TaskApprovalWait       = "%s; waited %s for user approval" // as in "finished after 1s; waited 44s for user approval"
-	TaskRun                = "run %d"                          // the run of a restarted task, as in "run 2"
-	TaskRunMarker          = "×%d"                             // The run number in the task frame, as in "×3, 5s".
+	TaskRun                = "run %d"                          // The run of a restarted task, in its status and its frame. Examples: "run 2", "5s ─ run 3", "✗ run 1".
 	TaskRespawns           = "respawns on exit"                // a task that starts again when it exits
+)
+
+// The line between the segments of the bar, and between the parts of a dialog status, as in "1m 30s
+// ─ Claude Haiku@med". Spaces stand on each side.
+const (
+	SegmentSeparator = "─"
 )
 
 // The subagents that /subs lists beside the chat of the chosen one.
 const (
-	NoSubagents     = "No subagents." // instead of the list when no subagent exists
-	DetailSeparator = " · "           // between the parts of a status, as in "1m 30s · Claude Haiku@med"
+	NoSubagents  = "No subagents." // instead of the list when no subagent exists
+	ToolCallNoun = "tool call"     // the count of tool calls, as in "1 tool call", with "s" added for more than one
 )
 
 // The access that /grants lists. A heading comes above each kind of access. An approval row ends

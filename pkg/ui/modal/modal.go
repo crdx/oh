@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/style"
+	"crdx.org/oh/pkg/ui/scrollbar"
 	"crdx.org/oh/pkg/ui/width"
 )
 
@@ -217,12 +217,7 @@ func (self *Dialog) scrollbar(row int) string {
 	}
 	start := self.page * self.height / pages
 	span := (self.page+1)*self.height/pages - start
-	size := max(1, span*self.height/(last+self.height))
-	if last > 0 && span > size {
-		start += self.offset * (span - size) / last
-	}
-	if row >= start && row < start+size {
-		return style.Accent("█")
-	}
-	return style.Subtle("░")
+	thumbStart, size := scrollbar.Thumb(span, self.height, self.offset, last)
+	start += thumbStart
+	return scrollbar.Cell(row >= start && row < start+size)
 }

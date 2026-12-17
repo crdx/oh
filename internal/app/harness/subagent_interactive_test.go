@@ -291,11 +291,16 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed.typeText("/subs" + pressEnter)
 	resumed.waitFor(tr.SubagentsDialogTitle)
 	const pressHome, pressDown = "\x1b[H", "\x1b[B"
-	resumed.typeAndSettle(pressHome)
-	for range slices.Index(family.order, reader.Name) {
+	resumed.typeText(pressHome)
+	resumed.waitToSettle()
+	chosenReader := "› " + commands.SubagentLabel(reader.Name, "")
+	for range family.order {
+		if strings.Contains(strings.Join(resumed.screen(), "\n"), chosenReader) {
+			break
+		}
 		resumed.typeAndSettle(pressDown)
 	}
-	resumed.waitFor(commands.SubagentLabel(reader.Name, ""))
+	resumed.waitFor(chosenReader)
 	resumed.waitToSettle()
 	resumed.requireShown("Read the README and quote it")
 	resumed.requireShown("README.md")

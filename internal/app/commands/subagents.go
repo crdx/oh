@@ -1,12 +1,14 @@
 package commands
 
 import (
-	"slices"
+	"strings"
 	"time"
 
+	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/explorer"
@@ -21,15 +23,18 @@ type Subagents struct {
 }
 
 type SubagentProgress struct {
-	Name      string
-	Alias     string
-	State     string
-	Failure   string
-	IsLive    bool
-	Model     string
-	IsTimed   bool
-	Duration  time.Duration
-	ToolCalls int
+	Name       string
+	Alias      string
+	State      string
+	Failure    string
+	IsLive     bool
+	Model      string
+	Intent     string
+	LastIntent string
+	IsTimed    bool
+	Duration   time.Duration
+	EndedAt    time.Time
+	ToolCalls  int
 }
 
 func (self Subagents) isConfigured() bool {
@@ -57,20 +62,10 @@ func subagentsCommand(subagents Subagents) slash.Command {
 }
 
 func subagentsDialog(subagents Subagents) *explorer.View {
-	items := subagentItems(subagents)
-	initialItem := ""
-	if len(items) > 0 {
-		initialItem = items[len(items)-1].Key
-	}
-	for _, item := range items {
-		if item.Heading == tr.RunningHeading {
-			initialItem = item.Key
-		}
-	}
 	return explorer.New(explorer.Options{
 		Title:       tr.SubagentsDialogTitle,
 		Empty:       tr.NoSubagents,
-		InitialItem: initialItem,
+		InitialItem: initialActivityItem(subagentItems(subagents)),
 		Items:       func() []explorer.Item { return subagentItems(subagents) },
 		Open: func(name string) overlay.Content {
 			return modal.Live(func() (modal.Content, error) { return subagents.Conversation(name) })
@@ -79,22 +74,11 @@ func subagentsDialog(subagents Subagents) *explorer.View {
 }
 
 func subagentItems(subagents Subagents) []explorer.Item {
-	var runningItems, finishedItems []explorer.Item
+	var activities []activity
 	for _, child := range subagents.Progress() {
-		item := explorer.Item{
-			Key:     child.Name,
-			Heading: tr.FinishedHeading,
-			Label:   SubagentLabel(child.Name, child.Alias),
-			Status:  child.Status(),
-		}
-		if child.IsLive {
-			item.Heading = tr.RunningHeading
-			runningItems = append(runningItems, item)
-		} else {
-			finishedItems = append(finishedItems, item)
-		}
+		activities = append(activities, child.activity())
 	}
-	return slices.Concat(runningItems, finishedItems)
+	return activityItems(activities)
 }
 
 func SubagentLabel(name string, alias string) string {
@@ -105,16 +89,62 @@ func SubagentLabel(name string, alias string) string {
 	return title
 }
 
-func (self SubagentProgress) Status() string {
-	duration := activityLabel(activityTime(self.Duration, self.IsTimed), self.State)
-	switch self.State {
-	case string(subagentrecord.Failed):
-		return style.Failure(duration)
-	case string(subagentrecord.Stopped), string(subagentrecord.Stopping), string(subagentrecord.Ended):
-		return style.Warning(duration)
+func (self SubagentProgress) FrameStatus() string {
+	subject := self.activity()
+	return subject.frameStatus(
+		subject.status(),
+		activityDetail(strutil.Flatten(self.Model)),
+		intentDetail(self.Intent),
+		activityDetail(self.toolCallCount()),
+		intentDetail(self.latestIntent()),
+		activityDetail(strutil.Flatten(self.Failure)),
+	)
+}
+
+func (self SubagentProgress) toolCallCount() string {
+	if !self.IsTimed || self.ToolCalls == 0 {
+		return ""
 	}
-	if self.IsLive {
-		return style.Normal(duration)
+	return util.Plural(self.ToolCalls, tr.ToolCallNoun)
+}
+
+func (self SubagentProgress) latestIntent() string {
+	if !self.IsTimed || !self.IsLive {
+		return ""
 	}
-	return style.Dim(duration)
+	return self.LastIntent
+}
+
+func intentDetail(intent string) string {
+	if strings.TrimSpace(intent) == "" {
+		return ""
+	}
+	return style.Reasoning(strutil.Flatten(intent))
+}
+
+func (self SubagentProgress) activity() activity {
+	return activity{
+		key:      self.Name,
+		label:    SubagentLabel(self.Name, self.Alias),
+		state:    self.State,
+		outcome:  subagentRowState(subagentrecord.State(self.State)),
+		isLive:   self.IsLive,
+		isHeld:   self.State == string(subagentrecord.Stopping),
+		isTimed:  self.IsTimed,
+		duration: self.Duration,
+		endedAt:  self.EndedAt,
+	}
+}
+
+func subagentRowState(state subagentrecord.State) dynamic.RowState {
+	switch state {
+	case subagentrecord.Done:
+		return dynamic.Succeeded
+	case subagentrecord.Failed:
+		return dynamic.Failed
+	case subagentrecord.Stopped, subagentrecord.Ended:
+		return dynamic.Cancelled
+	case subagentrecord.Running, subagentrecord.Stopping:
+	}
+	return dynamic.Running
 }

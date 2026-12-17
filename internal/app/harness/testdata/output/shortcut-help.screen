@@ -44,10 +44,10 @@
           │   Left or Esc        Pane: Return to the list                                │
           │                                                                              │
           │ Tasks                                                                        │
-          │   s                  Stop the chosen task                                    │
-          │   r                  Restart the chosen task                                 │
-          │   d                  Stop and remove the chosen task                         │
-          │   p                  Remove every finished task                              │
+          │   s                  List: Stop the chosen task                              │
+          │   r                  List: Restart the chosen task                           │
+          │   d                  List: Stop and remove the chosen task                   │
+          │   p                  List: Remove every finished task                        │
           │                                                                              │
           │ Editing                                                                      │
           │   ^R                 Search input history; repeat for the previous match     │

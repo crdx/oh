@@ -56,6 +56,14 @@ func (self *Dialog) Refresh(now time.Time) {
 	}
 }
 
+func (self *Dialog) RefreshNow(now time.Time) {
+	if !self.content.IsLive() {
+		return
+	}
+	self.refreshAt = now.Add(refresh)
+	self.content.Refresh(now)
+}
+
 func (self *Dialog) NextRefresh() time.Time {
 	if !self.content.IsLive() {
 		return time.Time{}

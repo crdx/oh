@@ -18,6 +18,7 @@ type Options struct {
 	IsRunning bool
 	Delta     agent.Delta
 	Reasoning output.ReasoningRendering
+	View      output.View
 }
 
 func Read(directory string, name string, currency money.Currency, room int) ([]string, error) {
@@ -50,6 +51,9 @@ func (self Options) draw(events []agent.Event, tariff painter.Tariff, workspace 
 	}
 	picasso := painter.New(screen, self.IsRunning, nil, workspace, output.StreamingModeASAP)
 	picasso.RenderReasoningAs(self.Reasoning)
+	if self.View != (output.View{}) {
+		picasso.ShowViewsFrom(painter.ShowingOnly(self.View))
+	}
 	picasso.PriceCacheRebuildsAt(tariff)
 
 	for _, event := range events {

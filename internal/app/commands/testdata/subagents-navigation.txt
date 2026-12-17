@@ -6,14 +6,14 @@
             │ › 🐆 frugal-lynx            4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   🐦 frugal-heron           1m │ line 18                                                    ░│
-            │   🐦 frugal-wren            3s │ line 19                                                    ░│
+            │   🐦 frugal-heron ✓         1m │ line 18                                                    ░│
+            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰────────────────────────────────────────────────────────────────────────── Claude Haiku@med ──╯
+            ╰──────────────────────────────────────────────────────────────────────────────────────── 4s ──╯
 
 === up chooses the child above (120 columns) ===
 
@@ -23,14 +23,14 @@
             │   🐆 frugal-lynx            4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   🐦 frugal-heron           1m │ line 18                                                    ░│
-            │   🐦 frugal-wren            3s │ line 19                                                    ░│
+            │   🐦 frugal-heron ✓         1m │ line 18                                                    ░│
+            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰────────────────────────────────────────────────────────────────────────── Claude Haiku@med ──╯
+            ╰────────────── 1m 30s ─ Finding where the parser lives ─ 12 tool calls ─ Reading the parser ──╯
 
 === enter reads its chat (120 columns) ===
 
@@ -40,14 +40,14 @@
             │   🐆 frugal-lynx            4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   🐦 frugal-heron           1m │ line 18                                                    ░│
-            │   🐦 frugal-wren            3s │ line 19                                                    ░│
+            │   🐦 frugal-heron ✓         1m │ line 18                                                    ░│
+            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰────────────────────────────────────────────────────────────────────────── Claude Haiku@med ──╯
+            ╰────────────── 1m 30s ─ Finding where the parser lives ─ 12 tool calls ─ Reading the parser ──╯
 
 === up scrolls the chat (120 columns) ===
 
@@ -57,14 +57,14 @@
             │   🐆 frugal-lynx            4s │ line 14                                                    ░│
             │                                │ line 15                                                    ░│
             │ Finished                       │ line 16                                                    ░│
-            │   🐦 frugal-heron           1m │ line 17                                                    ░│
-            │   🐦 frugal-wren            3s │ line 18                                                    █│
+            │   🐦 frugal-heron ✓         1m │ line 17                                                    ░│
+            │   🐦 frugal-wren ✗          3s │ line 18                                                    █│
             │                                │ line 19                                                    █│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    ░│
-            ╰────────────────────────────────────────────────────────────────────────── Claude Haiku@med ──╯
+            ╰────────────── 1m 30s ─ Finding where the parser lives ─ 12 tool calls ─ Reading the parser ──╯
 
 === escape returns to the list (120 columns) ===
 
@@ -74,14 +74,14 @@
             │   🐆 frugal-lynx            4s │ line 14                                                    ░│
             │                                │ line 15                                                    ░│
             │ Finished                       │ line 16                                                    ░│
-            │   🐦 frugal-heron           1m │ line 17                                                    ░│
-            │   🐦 frugal-wren            3s │ line 18                                                    █│
+            │   🐦 frugal-heron ✓         1m │ line 17                                                    ░│
+            │   🐦 frugal-wren ✗          3s │ line 18                                                    █│
             │                                │ line 19                                                    █│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    ░│
-            ╰────────────────────────────────────────────────────────────────────────── Claude Haiku@med ──╯
+            ╰────────────── 1m 30s ─ Finding where the parser lives ─ 12 tool calls ─ Reading the parser ──╯
 
 === end chooses a child whose chat is gone (120 columns) ===
 
@@ -91,8 +91,8 @@
             │   🐆 frugal-lynx            4s │                                                             │
             │                                │                                                             │
             │ Finished                       │                                                             │
-            │   🐦 frugal-heron           1m │                                                             │
-            │ › 🐦 frugal-wren            3s │                                                             │
+            │   🐦 frugal-heron ✓         1m │                                                             │
+            │ › 🐦 frugal-wren ✗          3s │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
@@ -108,14 +108,14 @@
             │   🐆 frugal-lynx            4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │ › 🐦 frugal-heron           1m │ line 18                                                    ░│
-            │   🐦 frugal-wren            3s │ line 19                                                    ░│
+            │ › 🐦 frugal-heron ✓         1m │ line 18                                                    ░│
+            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰────────────────────────────────────────────────────────────────────────── Claude Haiku@med ──╯
+            ╰─────────────────────────────────────────────────────────────────────── ✓ 1m ─ 4 tool calls ──╯
 
 === up crosses into the running group (120 columns) ===
 
@@ -125,14 +125,14 @@
             │ › 🐆 frugal-lynx            4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   🐦 frugal-heron           1m │ line 18                                                    ░│
-            │   🐦 frugal-wren            3s │ line 19                                                    ░│
+            │   🐦 frugal-heron ✓         1m │ line 18                                                    ░│
+            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰────────────────────────────────────────────────────────────────────────── Claude Haiku@med ──╯
+            ╰──────────────────────────────────────────────────────────────────────────────────────── 4s ──╯
 
 === open on the newest running child (60 columns) ===
 
@@ -142,14 +142,14 @@
       │ › 🐆 frugal-lynx                          4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron                         1m │
-      │   🐦 frugal-wren                          3s │
+      │   🐦 frugal-heron ✓                       1m │
+      │   🐦 frugal-wren ✗                        3s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      ╰────────────────────────── Claude Haiku@med ──╯
+      ╰──────────────────────────────────────── 4s ──╯
 
 === up chooses the child above (60 columns) ===
 
@@ -159,20 +159,35 @@
       │   🐆 frugal-lynx                          4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron                         1m │
-      │   🐦 frugal-wren                          3s │
+      │   🐦 frugal-heron ✓                       1m │
+      │   🐦 frugal-wren ✗                        3s │
       │                                              │
       │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      ╰────────────────────────── Claude Haiku@med ──╯
+      ├──────────────────────────────────────────────┤
+      │ 1m 30s ─ Finding where the parser lives ─ 12 │
+      │ tool calls ─ Reading the parser              │
+      ╰──────────────────────────────────────────────╯
 
 === enter reads its chat (60 columns) ===
 
       ╭── Subagents › 🦦 frugal-otter (parser) ──────╮
-      │ line 13                                     ░│
-      │ line 14                                     ░│
+      │ line 16                                     ░│
+      │ line 17                                     ░│
+      │ line 18                                     ░│
+      │ line 19                                     ░│
+      │ line 20                                     ░│
+      │ line 21                                     ░│
+      │ line 22                                     █│
+      │ line 23                                     █│
+      │ line 24                                     █│
+      ├──────────────────────────────────────────────┤
+      │ 1m 30s ─ Finding where the parser lives ─ 12 │
+      │ tool calls ─ Reading the parser              │
+      ╰──────────────────────────────────────────────╯
+
+=== up scrolls the chat (60 columns) ===
+
+      ╭── Subagents › 🦦 frugal-otter (parser) ──────╮
       │ line 15                                     ░│
       │ line 16                                     ░│
       │ line 17                                     ░│
@@ -181,26 +196,11 @@
       │ line 20                                     █│
       │ line 21                                     █│
       │ line 22                                     █│
-      │ line 23                                     █│
-      │ line 24                                     █│
-      ╰────────────────────────── Claude Haiku@med ──╯
-
-=== up scrolls the chat (60 columns) ===
-
-      ╭── Subagents › 🦦 frugal-otter (parser) ──────╮
-      │ line 12                                     ░│
-      │ line 13                                     ░│
-      │ line 14                                     ░│
-      │ line 15                                     ░│
-      │ line 16                                     ░│
-      │ line 17                                     ░│
-      │ line 18                                     █│
-      │ line 19                                     █│
-      │ line 20                                     █│
-      │ line 21                                     █│
-      │ line 22                                     █│
       │ line 23                                     ░│
-      ╰────────────────────────── Claude Haiku@med ──╯
+      ├──────────────────────────────────────────────┤
+      │ 1m 30s ─ Finding where the parser lives ─ 12 │
+      │ tool calls ─ Reading the parser              │
+      ╰──────────────────────────────────────────────╯
 
 === escape returns to the list (60 columns) ===
 
@@ -210,14 +210,14 @@
       │   🐆 frugal-lynx                          4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron                         1m │
-      │   🐦 frugal-wren                          3s │
+      │   🐦 frugal-heron ✓                       1m │
+      │   🐦 frugal-wren ✗                        3s │
       │                                              │
       │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      ╰────────────────────────── Claude Haiku@med ──╯
+      ├──────────────────────────────────────────────┤
+      │ 1m 30s ─ Finding where the parser lives ─ 12 │
+      │ tool calls ─ Reading the parser              │
+      ╰──────────────────────────────────────────────╯
 
 === end chooses a child whose chat is gone (60 columns) ===
 
@@ -227,8 +227,8 @@
       │   🐆 frugal-lynx                          4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron                         1m │
-      │ › 🐦 frugal-wren                          3s │
+      │   🐦 frugal-heron ✓                       1m │
+      │ › 🐦 frugal-wren ✗                        3s │
       │                                              │
       │                                              │
       │                                              │
@@ -244,14 +244,14 @@
       │   🐆 frugal-lynx                          4s │
       │                                              │
       │ Finished                                     │
-      │ › 🐦 frugal-heron                         1m │
-      │   🐦 frugal-wren                          3s │
+      │ › 🐦 frugal-heron ✓                       1m │
+      │   🐦 frugal-wren ✗                        3s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      ╰────────────────────────── Claude Haiku@med ──╯
+      ╰─────────────────────── ✓ 1m ─ 4 tool calls ──╯
 
 === up crosses into the running group (60 columns) ===
 
@@ -261,12 +261,12 @@
       │ › 🐆 frugal-lynx                          4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron                         1m │
-      │   🐦 frugal-wren                          3s │
+      │   🐦 frugal-heron ✓                       1m │
+      │   🐦 frugal-wren ✗                        3s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      ╰────────────────────────── Claude Haiku@med ──╯
+      ╰──────────────────────────────────────── 4s ──╯
 

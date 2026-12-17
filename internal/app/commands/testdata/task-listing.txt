@@ -80,50 +80,50 @@
 
             ╭── Tasks › build ─────────────────────────────────────────────────────────────────────────────╮
             │ Finished                       │ $ just build                                                │
-            │ › build                     3s │                                                             │
-            │   docs                      3s │ The output of build.                                        │
-            │   slow                      3s │                                                             │
-            │   witness                   3s │                                                             │
+            │ › build ✓                   3s │                                                             │
+            │   docs ✗                    3s │ The output of build.                                        │
+            │   slow ✗                    3s │                                                             │
+            │   witness –                 3s │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
-            ╰──────────────────────────────────────────────────────────────────────────────────────── 3s ──╯
+            ╰────────────────────────────────────────────────────────────────────────────────────── ✓ 3s ──╯
 
 === finished tasks only (60 columns) ===
 
       ╭── Tasks › build ─────────────────────────────╮
       │ Finished                                     │
-      │ › build                                   3s │
-      │   docs                                    3s │
-      │   slow                                    3s │
-      │   witness                                 3s │
+      │ › build ✓                                 3s │
+      │   docs ✗                                  3s │
+      │   slow ✗                                  3s │
+      │   witness –                               3s │
       │                                              │
       │                                              │
       │                                              │
-      ╰──────────────────────────────────────── 3s ──╯
+      ╰────────────────────────────────────── ✓ 3s ──╯
 
 === finished tasks only (30 columns) ===
 
    ╭── Tasks › build ─────╮
    │ Finished             │
-   │ › build           3s │
-   │   docs            3s │
-   │   slow            3s │
-   │   witness         3s │
+   │ › build ✓         3s │
+   │   docs ✗          3s │
+   │   slow ✗          3s │
+   │   witness –       3s │
    │                      │
    │                      │
    │                      │
-   ╰──────────────── 3s ──╯
+   ╰────────────── ✓ 3s ──╯
 
 === queued and timed out (120 columns) ===
 
             ╭── Tasks › stop ──────────────────────────────────────────────────────────────────────────────╮
             │ Running                        │ $ just serve                                                │
-            │   third                      — │                                                             │
+            │   third                        │                                                             │
             │ › stop                      0s │ The output of stop.                                         │
             │                                │                                                             │
             │ Finished                       │                                                             │
-            │   slow                      3s │                                                             │
+            │   slow ✗                    3s │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             ╰──────────────────────────────────────────────────────────────────────────────────────── 0s ──╯
@@ -132,11 +132,11 @@
 
       ╭── Tasks › stop ──────────────────────────────╮
       │ Running                                      │
-      │   third                                    — │
+      │   third                                      │
       │ › stop                                    0s │
       │                                              │
       │ Finished                                     │
-      │   slow                                    3s │
+      │   slow ✗                                  3s │
       │                                              │
       │                                              │
       ╰──────────────────────────────────────── 0s ──╯
@@ -145,11 +145,11 @@
 
    ╭── Tasks › stop ──────╮
    │ Running              │
-   │   third            — │
+   │   third              │
    │ › stop            0s │
    │                      │
    │ Finished             │
-   │   slow            3s │
+   │   slow ✗          3s │
    │                      │
    │                      │
    ╰──────────────── 0s ──╯
@@ -161,11 +161,11 @@
             │ › watch                     0s │                                                             │
             │                                │ The output of watch.                                        │
             │ Finished                       │                                                             │
-            │   serve                     3s │                                                             │
-            │   check                     3s │                                                             │
+            │   serve –                   3s │                                                             │
+            │   check ✓                   3s │                                                             │
             │                                │                                                             │
             │                                │                                                             │
-            ╰──────────────────────────────────────────────────────────────────────────────────── ×3, 0s ──╯
+            ╰──────────────────────────────────────────────────────────────────────────────── 0s ─ run 3 ──╯
 
 === respawning tasks (60 columns) ===
 
@@ -174,11 +174,11 @@
       │ › watch                                   0s │
       │                                              │
       │ Finished                                     │
-      │   serve                                   3s │
-      │   check                                   3s │
+      │   serve –                                 3s │
+      │   check ✓                                 3s │
       │                                              │
       │                                              │
-      ╰──────────────────────────────────── ×3, 0s ──╯
+      ╰──────────────────────────────── 0s ─ run 3 ──╯
 
 === respawning tasks (30 columns) ===
 
@@ -187,9 +187,9 @@
    │ › watch           0s │
    │                      │
    │ Finished             │
-   │   serve           3s │
-   │   check           3s │
+   │   serve –         3s │
+   │   check ✓         3s │
    │                      │
    │                      │
-   ╰──────────── ×3, 0s ──╯
+   ╰──────── 0s ─ run 3 ──╯
 

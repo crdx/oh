@@ -34,13 +34,22 @@ func bashInvocation(command string) *tasks.Invocation {
 }
 
 func describeFixtureCall(snapshot tasks.Snapshot) call.Label {
-	var arguments struct {
-		Command string `json:"command"`
-	}
+	var arguments bash.Args
 	if snapshot.Invocation != nil {
 		_ = json.Unmarshal([]byte(snapshot.Invocation.Arguments), &arguments)
 	}
-	return call.LabelForRendering(bash.DescribeCommand(arguments.Command))
+	rendering := bash.Describe(arguments)
+	label := call.LabelForRendering(rendering)
+	label.Intent = rendering.Intent
+	return label
+}
+
+func bashInvocationWithIntent(command string, intent string) *tasks.Invocation {
+	arguments, err := json.Marshal(map[string]string{"command": command, "intent": intent})
+	if err != nil {
+		panic(err)
+	}
+	return &tasks.Invocation{Arguments: string(arguments)}
 }
 
 func fixtureTasks() (Tasks, *taskActions) {
@@ -181,14 +190,14 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 		tasks   []string
 	}{
 		{tr.RunningHeading, []string{"queued", "running", "stopping"}},
-		{tr.FinishedHeading, []string{"done", "failed", "stopped", "timed_out"}},
+		{tr.FinishedHeading, []string{"done ✓", "failed ✗", "stopped –", "timed_out ✗"}},
 	} {
 		lines := strings.Split(groups[index], "\n")
 		if len(lines) != len(group.tasks)+1 || lines[0] != group.heading {
 			t.Fatalf("unexpected group: %q", lines)
 		}
 		for at, task := range group.tasks {
-			if !strings.HasPrefix(lines[at+1], "  "+task+"  ") {
+			if !strings.HasPrefix(lines[at+1]+"  ", "  "+task+"  ") {
 				t.Errorf("wrong row for %s: %q", task, lines[at+1])
 			}
 		}
@@ -204,22 +213,23 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 	}
 }
 
-func TestTaskOutcomesCarryTheirStateStyle(t *testing.T) {
+func TestTaskOutcomesCarryAQuietTimeAndTheCallRowMark(t *testing.T) {
 	for _, test := range []struct {
 		state tasks.State
 		paint style.Style
+		mark  string
 	}{
-		{state: tasks.Done, paint: style.Dim},
-		{state: tasks.Stopped, paint: style.Warning},
-		{state: tasks.Running, paint: style.Normal},
-		{state: tasks.Queued, paint: style.Warning},
-		{state: tasks.Failed, paint: style.Failure},
-		{state: tasks.TimedOut, paint: style.Failure},
+		{state: tasks.Done, paint: style.Dim, mark: style.Success("✓")},
+		{state: tasks.Stopped, paint: style.Dim, mark: style.CancelledCall("–")},
+		{state: tasks.Failed, paint: style.Dim, mark: style.Failure("✗")},
+		{state: tasks.TimedOut, paint: style.Dim, mark: style.Failure("✗")},
 	} {
-		snapshot := tasks.Snapshot{State: test.state}
-		want := test.paint(tr.UnknownDuration)
-		if got := styleTaskTime(snapshot); got != want {
-			t.Errorf("%s outcome was %q, want %q", test.state, got, want)
+		item := taskActivity(tasks.Snapshot{State: test.state}).item("")
+		if want := test.paint(tr.UnknownDuration); item.Status != want {
+			t.Errorf("%s time was %q, want %q", test.state, item.Status, want)
+		}
+		if item.Mark != test.mark {
+			t.Errorf("%s mark was %q, want %q", test.state, item.Mark, test.mark)
 		}
 	}
 }
@@ -241,8 +251,9 @@ func TestTheTasksCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) 
 		t.Errorf("expected only the finished group, got %q", listingText)
 	}
 	for _, task := range listing {
-		if !strings.Contains(listingText, task.ID) || !strings.Contains(context.notice, styleTaskTime(task)) {
-			t.Errorf("missing finished task or state colour for %s", task.ID)
+		item := taskActivity(task).item(tr.FinishedHeading)
+		if !strings.Contains(listingText, task.ID) || !strings.Contains(context.notice, item.Mark) {
+			t.Errorf("missing finished task or its mark for %s", task.ID)
 		}
 	}
 }
@@ -301,8 +312,8 @@ func TestATaskThatPrintedNothingHasAnEmptyPane(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if content.Status != style.Normal(tr.UnknownDuration) || len(content.Rows(0)) != 0 {
-		t.Fatalf("want an empty body with only the timer in the frame, got %+v", content)
+	if content.Status != "" || len(content.Rows(0)) != 0 {
+		t.Fatalf("want an empty body and an empty frame before the task starts, got %+v", content)
 	}
 }
 
@@ -425,32 +436,32 @@ func TestTheShortcutReferenceListsEveryTaskKey(t *testing.T) {
 	}
 }
 
-func TestTaskTimesExcludeApprovalAndKeepTheExitCodeBesideTheCommand(t *testing.T) {
+func TestTaskTimesExcludeApprovalAndQuietlyNameTheExitCode(t *testing.T) {
 	start := time.Unix(100, 0)
 	task := tasks.Snapshot{
 		State: tasks.Failed, StartedAt: start, EndedAt: start.Add(16 * time.Second), QuestionWait: 6 * time.Second,
 		Run: 2, IsRespawning: true,
 	}
 	for _, test := range []struct{ failure, want string }{
-		{"the command exited with status 1", " " + style.Failure(fmt.Sprintf(tr.TaskExitStatus, "1"))},
-		{"exit status 127", " " + style.Failure(fmt.Sprintf(tr.TaskExitStatus, "127"))},
-		{"exit status 1\nsecond line", ""},
-		{"SIGKILL stopped the command", ""},
-		{"exit status 99999", ""},
+		{"the command exited with status 1", style.Dim(fmt.Sprintf(tr.TaskExitStatus, "1"))},
+		{"exit status 127", style.Dim(fmt.Sprintf(tr.TaskExitStatus, "127"))},
+		{"exit status 1\nsecond line", style.Dim("exit status 1 second line")},
+		{"SIGKILL stopped the command", style.Dim("SIGKILL stopped the command")},
+		{"exit status 99999", style.Dim("exit status 99999")},
 	} {
 		task.Failure = test.failure
-		if got := styleTaskTime(task); got != style.Failure("10s") {
-			t.Errorf("failure %q: expected only the time in red, got %q", task.Failure, got)
+		if got := taskActivity(task).status(); got != style.Dim("10s") {
+			t.Errorf("failure %q: expected only a dim time, got %q", task.Failure, got)
 		}
-		if got := taskExitSuffix(task.Failure); got != test.want {
-			t.Errorf("failure %q: got suffix %q, want %q", task.Failure, got, test.want)
+		if got := taskFailureDetail(task.Failure); got != test.want {
+			t.Errorf("failure %q: got detail %q, want %q", task.Failure, got, test.want)
 		}
 		if !strings.Contains(describeTask(task), task.Failure) {
 			t.Errorf("the task description omitted %q", task.Failure)
 		}
 	}
 	task.State, task.Failure = tasks.Done, ""
-	if got := styleTaskTime(task); got != style.Dim("10s") {
+	if got := taskActivity(task).status(); got != style.Dim("10s") {
 		t.Errorf("expected a dim duration, got %q", got)
 	}
 }
@@ -470,5 +481,21 @@ func TestTaskOutputRemovesOnlyTheMatchingToolStatus(t *testing.T) {
 		if got := taskOutput(test.output, test.failure); got != test.want {
 			t.Errorf("output %q, failure %q: got %q, want %q", test.output, test.failure, got, test.want)
 		}
+	}
+}
+
+func TestALiveTaskWithoutATimeShowsNoDash(t *testing.T) {
+	for _, state := range []tasks.State{tasks.Queued, tasks.Running, tasks.Stopping} {
+		snapshot := tasks.Snapshot{ID: "docs", State: state, Run: 2}
+		if item := taskActivity(snapshot).item(""); item.Status != "" || item.Mark != "" {
+			t.Errorf("%s drew %q and %q, want nothing beside its name", state, item.Mark, item.Status)
+		}
+		if got, want := taskFrameStatus(snapshot), style.Dim(fmt.Sprintf(tr.TaskRun, 2)); got != want {
+			t.Errorf("%s framed %q, want only its run", state, got)
+		}
+	}
+	started := tasks.Snapshot{ID: "docs", State: tasks.Running, StartedAt: time.Now()}
+	if got := taskActivity(started).status(); got != style.Normal("0s") {
+		t.Errorf("a started task drew %q, want its time", got)
 	}
 }
