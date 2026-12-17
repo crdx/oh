@@ -798,7 +798,7 @@ $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
-$ cat > script.py <<'EOF'
+$ cat > script.py << 'EOF'
   print('hello')
   print('hello')
   print('hello')
@@ -885,7 +885,7 @@ $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
-$ cat > script.py <<'EOF'
+$ cat > script.py << 'EOF'
   print('hello')
   print('hello')
   print('hello')
@@ -973,7 +973,7 @@ $ cat > script.py <<'EOF' 38L ✦·
 Run in the sandbox on the host network?
 write a script that greets the world
 
-$ cat > script.py <<'EOF'
+$ cat > script.py << 'EOF'
   print('hello')
   print('hello')
 ⋮ 35 more lines

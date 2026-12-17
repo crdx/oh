@@ -944,7 +944,7 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 }
 
 func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
-	const lines = 9
+	const lines = 12
 	describeFind := func(tasks.Snapshot) call.Label {
 		return call.LabelForRendering(tool.CallRendering{Kind: "find", Subject: "**/*.go", Qualifier: "in pkg/toolbox"})
 	}
@@ -956,11 +956,15 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 	}{
 		{label: "a chain", snapshot: tasks.Snapshot{
 			ID: "build", State: tasks.Done, Output: "built successfully\n",
-			Invocation: bashInvocation("cd docs && just build --release || just clean; echo done"),
+			Invocation: bashInvocationWithIntent("cd docs && just build --release || just clean; echo done", "Building the release docs for the next tag"),
 		}},
 		{label: "a long command", snapshot: tasks.Snapshot{
 			ID: "watch", State: tasks.Running, Output: "Watches established.\n",
 			Invocation: bashInvocation("inotifywait --recursive --exclude '(^|/)\\.git(/|$)' -e close_write,moved_to,create,delete /workspace; sleep 2"),
+		}},
+		{label: "a long pipeline in a chain", snapshot: tasks.Snapshot{
+			ID: "errors", State: tasks.Done, Output: "3 errors\n",
+			Invocation: bashInvocation("cd /var/log && journalctl --since today | grep -E 'error|warning' | sort -u && echo done"),
 		}},
 		{label: "a script", snapshot: tasks.Snapshot{
 			ID: "note", State: tasks.Done,

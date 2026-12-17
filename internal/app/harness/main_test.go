@@ -13675,7 +13675,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		go func() {
 			_ = question.Confirm(t.Context(), broker, question.Confirmation{
 				Label:    "Run this command in the sandbox with host networking?",
-				Detail:   strings.Join(bash.Steps(command), "\n"),
+				Detail:   command,
 				Language: "bash",
 			})
 		}()
@@ -13810,7 +13810,7 @@ func drawApprovalTallerThanTheTerminal(
 	go func() {
 		_ = question.Confirm(t.Context(), broker, question.Confirmation{
 			Label:    "Run this command in the sandbox with host networking?",
-			Detail:   strings.Join(bash.Steps(command), "\n"),
+			Detail:   command,
 			Language: "bash",
 		})
 	}()

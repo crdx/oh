@@ -44,9 +44,9 @@ Run this command in the sandbox with host networking?
 Run this command in the sandbox with host networking?
 
 $ cd /tmp &&
-  curl -sS https://example.com/a/long/path | jq -r .name &&
-  rm -rf build ||
-  echo failed
+    curl -sS https://example.com/a/long/path | jq -r .name &&
+    rm -rf build ||
+    echo failed
 
 [Yes]  No
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -108,7 +108,7 @@ $ /opt/toolbox/notes.py --action add --text 'the toolbox works' --tag oh --tag t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 Run this command in the sandbox with host networking?
 
-$ cat <<EOF > /tmp/note.txt
+$ cat << EOF > /tmp/note.txt
     keep every word
   EOF
 

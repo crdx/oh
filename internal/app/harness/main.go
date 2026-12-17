@@ -32,7 +32,6 @@ import (
 	"crdx.org/oh/pkg/tool/command"
 	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
-	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/fetch"
 	"crdx.org/oh/pkg/toolbox/forward"
 	"crdx.org/oh/pkg/toolbox/lookup"
@@ -266,7 +265,7 @@ func approveHostNetwork(
 	command string,
 	intent string,
 ) error {
-	prompt := hostNetworkApproval.question(strings.Join(bash.Steps(command), "\n"))
+	prompt := hostNetworkApproval.question(command)
 	prompt.Intent = intent
 	return hostNetworkApproval.askFor(ctx, broker, setting, prompt)
 }

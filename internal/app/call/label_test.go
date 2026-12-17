@@ -461,7 +461,7 @@ func TestTheRowsOfACommandHoldNoControlSequences(t *testing.T) {
 	rendering := bash.DescribeCommand("cat <<EOF\n\tbody\x1b[2J\x07\nEOF")
 	rows := call.LabelForRendering(rendering).Rows(40)
 	got := style.Plain(strings.Join(rows, "\n"))
-	want := "$ cat <<EOF\n      body \n  EOF"
+	want := "$ cat << EOF\n      body \n  EOF"
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -473,5 +473,18 @@ func TestAnEmptyLabelHasNoRows(t *testing.T) {
 	}
 	if rows := call.LabelForRendering(bash.DescribeCommand(" ")).Rows(40); rows != nil {
 		t.Errorf("got %q, want no rows for an empty command", rows)
+	}
+}
+
+func TestTheIntentStandsAboveTheCommandInItsOwnStyle(t *testing.T) {
+	rendering := bash.Describe(bash.Args{Command: "just build", Intent: "building the docs"})
+	label := call.LabelForRendering(rendering)
+	label.Intent = rendering.Intent
+	rows := label.Rows(40)
+	if len(rows) != 3 || rows[0] != style.Reasoning("Building the docs") || rows[1] != "" {
+		t.Fatalf("got %q, want the intent, a blank row, then the command", rows)
+	}
+	if got := style.Plain(rows[2]); got != "$ just build" {
+		t.Errorf("got %q, want the command", got)
 	}
 }

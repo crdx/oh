@@ -14,6 +14,7 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/pathutil"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/bashlayout"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/style"
@@ -95,22 +96,11 @@ func renderQuestionDetail(question question.Question, columns int) []string {
 		return nil
 	}
 
-	detail := highlightedDetail(question)
-
 	mark, markStyle := detailMark(question.Language)
-	indent := strings.Repeat(" ", style.Width(mark)+1)
-	gutter := markStyle(mark) + " "
-	room := max(columns-style.Width(indent), 1)
-
-	var rows []string
-	for line := range strings.SplitSeq(detail, "\n") {
-		for _, row := range width.Wrap(line, room) {
-			rows = append(rows, gutter+row)
-			gutter = indent
-		}
+	if question.Language == shellLanguage {
+		question.Detail = strings.Join(bashlayout.Lines(question.Detail, columns-style.Width(mark)-1), "\n")
 	}
-
-	return rows
+	return call.GutterRows(markStyle(mark), strings.Split(highlightedDetail(question), "\n"), max(columns, 1))
 }
 
 func renderQuestionFields(

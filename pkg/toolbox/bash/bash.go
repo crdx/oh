@@ -1,7 +1,6 @@
 package bash
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -16,6 +15,7 @@ import (
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/internal/util/pathutil"
+	"crdx.org/oh/pkg/bashlayout"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
 )
@@ -125,16 +125,7 @@ func Describe(args Args) tool.CallRendering {
 }
 
 func DescribeCommand(command string) tool.CallRendering {
-	var subject string
-	parsedScript, err := parse(command)
-	switch {
-	case err != nil:
-		subject = oneLine(command)
-	case hasHereDocument(parsedScript):
-		subject = strutil.FirstLine(command)
-	default:
-		subject = format(parsedScript)
-	}
+	subject := bashlayout.Line(command)
 
 	rendering := defaultRendering()
 	rendering.Subject = subject
@@ -163,20 +154,6 @@ func emphasisSource(args Args, subject string) string {
 	return ""
 }
 
-func hasHereDocument(parsedScript *syntax.File) bool {
-	isFound := false
-
-	syntax.Walk(parsedScript, func(node syntax.Node) bool {
-		if redirect, ok := node.(*syntax.Redirect); ok && redirect.Hdoc != nil {
-			isFound = true
-		}
-
-		return !isFound
-	})
-
-	return isFound
-}
-
 func validate(args Args, hasNetworkChoice bool) error {
 	if strings.TrimSpace(args.Command) == "" {
 		return errors.New("command is required")
@@ -202,141 +179,8 @@ func validate(args Args, hasNetworkChoice bool) error {
 	return nil
 }
 
-func Steps(command string) []string {
-	parsedScript, err := parse(command)
-	if err != nil || len(parsedScript.Stmts) != 1 {
-		return []string{command}
-	}
-
-	return splitSteps(command, parsedScript.Stmts)
-}
-
-var lineBreaks = strings.NewReplacer("\r\n", "\n", "\r", "\n")
-
-func Layout(command string) []string {
-	command = strings.TrimSpace(lineBreaks.Replace(command))
-	if command == "" {
-		return nil
-	}
-	if strings.Contains(command, "\n") {
-		return strings.Split(command, "\n")
-	}
-
-	parsedScript, err := parse(command)
-	if err != nil || len(parsedScript.Stmts) == 0 {
-		return []string{command}
-	}
-
-	return splitSteps(command, parsedScript.Stmts)
-}
-
-func splitSteps(command string, statements []*syntax.Stmt) []string {
-	var steps []string
-
-	var walk func(statement *syntax.Stmt)
-	walk = func(statement *syntax.Stmt) {
-		binary, isBinary := statement.Cmd.(*syntax.BinaryCmd)
-		if !isBinary || (binary.Op != syntax.AndStmt && binary.Op != syntax.OrStmt) {
-			end := statement.End()
-			if statement.Semicolon.IsValid() && !statement.Background && !statement.Coprocess {
-				end = statement.Semicolon
-			}
-			steps = append(steps, strings.TrimSpace(command[statement.Pos().Offset():end.Offset()]))
-			return
-		}
-
-		walk(binary.X)
-		steps[len(steps)-1] += " " + binary.Op.String()
-		walk(binary.Y)
-	}
-	for _, statement := range statements {
-		walk(statement)
-	}
-
-	sentMeaning, sentErr := canonical(command)
-	stepMeaning, stepErr := canonical(strings.Join(steps, "\n"))
-	if sentErr != nil || stepErr != nil || sentMeaning != stepMeaning {
-		return []string{command}
-	}
-
-	return steps
-}
-
-func canonical(command string) (string, error) {
-	parsedScript, err := parse(command)
-	if err != nil {
-		return "", err
-	}
-
-	var out bytes.Buffer
-	if err := syntax.NewPrinter(syntax.SingleLine(true)).Print(&out, parsedScript); err != nil {
-		return "", err
-	}
-
-	return out.String(), nil
-}
-
 func parse(command string) (*syntax.File, error) {
 	return syntax.NewParser(syntax.Variant(syntax.LangBash)).Parse(strings.NewReader(command), "")
-}
-
-func format(parsedScript *syntax.File) string {
-	command := printScript(parsedScript, syntax.SingleLine(true))
-	if _, err := parse(command); err == nil {
-		return command
-	}
-
-	return oneLine(printScript(parsedScript))
-}
-
-func printScript(parsedScript *syntax.File, options ...syntax.PrinterOption) string {
-	var output bytes.Buffer
-	if err := syntax.NewPrinter(options...).Print(&output, parsedScript); err != nil {
-		panic(err)
-	}
-
-	return strings.TrimSuffix(output.String(), "\n")
-}
-
-func oneLine(command string) string {
-	var out strings.Builder
-	isSeparated := true
-
-	for line := range strings.FieldsFuncSeq(command, func(r rune) bool { return r == '\n' || r == '\r' }) {
-		line = strings.Join(strings.Fields(line), " ")
-		if line == "" {
-			continue
-		}
-
-		if out.Len() > 0 {
-			if isSeparated {
-				out.WriteByte(' ')
-			} else {
-				out.WriteString("; ")
-			}
-		}
-
-		out.WriteString(line)
-		isSeparated = hasSeparator(line)
-	}
-
-	return out.String()
-}
-
-func hasSeparator(line string) bool {
-	line = strings.TrimSpace(line)
-	if line == "" {
-		return true
-	}
-
-	if strings.ContainsRune(";&|<>", rune(line[len(line)-1])) || strings.HasSuffix(line, `\`) {
-		return true
-	}
-
-	fields := strings.Fields(line)
-	last := fields[len(fields)-1]
-
-	return last == "then" || last == "do" || last == "else" || last == "in" || last == "{" || last == "("
 }
 
 func spread(command string) string {
