@@ -87,6 +87,7 @@ func newStartupRun(t *testing.T, configBody string, answers ...string) *startupR
 			backend.EndpointVariable+"="+endpoint.Addresses(server.URL)[sim.Completions],
 			"TERM=xterm-256color",
 		),
+		graphicsReply: deviceReply,
 	}
 	self.writeConfig(t, configBody)
 
