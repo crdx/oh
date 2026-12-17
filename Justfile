@@ -11,6 +11,9 @@ LINT_CACHE := env('GOLANGCI_LINT_CACHE', home_directory() / '.cache' / 'golangci
 TEST_CACHE := env('XDG_CACHE_HOME', home_directory() / '.cache') / 'oh' / 'test'
 TEST_BINARY := TEST_CACHE / sha256(justfile_directory()) / 'oh'
 HARNESS_SHARD_COUNT := "8"
+HARNESS_DURATIONS := TEST_CACHE / sha256(justfile_directory()) / 'harness-durations.tsv'
+UNKNOWN_TEST_SECONDS := "0.2"
+REBALANCE_RATIO := "1.25"
 TEST_TIMEOUT := "5m"
 TEST_BUDGET_SECONDS := "60"
 SLOWEST_SHOWN := "10"
@@ -100,6 +103,55 @@ test:
         fi
     }
 
+    function harness_lanes {
+        local DURATIONS={{ quote(HARNESS_DURATIONS) }}
+        if [[ ! -f $DURATIONS ]]; then
+            DURATIONS=/dev/null
+        fi
+        printf '%s\n' "${HARNESS_TESTS[@]}" |
+            awk -F '\t' -v durations="$DURATIONS" -v unknown={{ UNKNOWN_TEST_SECONDS }} '
+                FILENAME == durations { seconds[$2] = $1; next }
+                { printf "%s\t%s\n", ($1 in seconds ? seconds[$1] : unknown), $1 }
+            ' "$DURATIONS" - |
+            sort -t $'\t' -k1,1nr -k2,2 |
+            awk -F '\t' -v count="$SHARD_COUNT" '
+                {
+                    lane = 0
+                    for (candidate = 1; candidate < count; candidate++) {
+                        if (load[candidate] < load[lane]) {
+                            lane = candidate
+                        }
+                    }
+                    load[lane] += $1
+                    pattern[lane] = pattern[lane] (pattern[lane] == "" ? "" : "|") $2
+                }
+                END { for (lane = 0; lane < count; lane++) print pattern[lane] }
+            '
+    }
+
+    function record_harness_durations {
+        local DURATIONS={{ quote(HARNESS_DURATIONS) }}
+        local LANE_EVENTS=("$LOG_DIRECTORY"/harness-*.json)
+        local TOP_LEVEL='select(.Action == "pass" or .Action == "fail")
+            | select(.Test != null and (.Test | contains("/") | not))'
+        local IS_UNBALANCED
+        IS_UNBALANCED=$(
+            for EVENTS in "${LANE_EVENTS[@]}"; do
+                jq -s "[.[] | $TOP_LEVEL | .Elapsed] | add // 0" "$EVENTS"
+            done |
+                awk -v ratio={{ REBALANCE_RATIO }} '
+                    { total += $1; if ($1 > longest) longest = $1 }
+                    END { print (longest > ratio * total / NR) ? "yes" : "no" }
+                '
+        )
+        if [[ -f $DURATIONS && $IS_UNBALANCED == no ]]; then
+            return
+        fi
+        mkdir -p "$(dirname "$DURATIONS")"
+        jq -r "$TOP_LEVEL | \"\\(.Elapsed)\\t\\(.Test)\"" "${LANE_EVENTS[@]}" |
+            sort -rn >"$DURATIONS"
+    }
+
     function wait_for_tests {
         for I in "${!PIDS[@]}"; do
             if ! wait "${PIDS[$I]}"; then
@@ -132,17 +184,17 @@ test:
 
     echo -e "${YELLOW}Running tests in parallel…${NC}"
     run_tests packages "${PACKAGES[@]}"
-    for ((SHARD = 0; SHARD < SHARD_COUNT; SHARD++)); do
-        PATTERN=$(
-            printf '%s\n' "${HARNESS_TESTS[@]}" |
-                awk -v shard="$SHARD" -v count="$SHARD_COUNT" '(NR - 1) % count == shard' |
-                paste -sd '|' -
-        )
+    mapfile -t LANES < <(harness_lanes)
+    for SHARD in "${!LANES[@]}"; do
+        if [[ -z ${LANES[$SHARD]} ]]; then
+            continue
+        fi
         run_tests "harness-$SHARD" \
             ./internal/app/harness \
-            -run "^(${PATTERN})$"
+            -run "^(${LANES[$SHARD]})$"
     done
     wait_for_tests
+    record_harness_durations
 
     echo -e "${YELLOW}Running scenario tests in parallel…${NC}"
     for ((SHARD = 0; SHARD < SHARD_COUNT; SHARD++)); do
