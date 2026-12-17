@@ -687,10 +687,10 @@ const (
 	graphicsAnswer = "\x1b_Gi=1;OK\x1b\\\x1b[?62;4c"
 )
 
-func answerGraphicsProbes(session *interactiveSession) {
+func answerGraphicsProbes(session *interactiveSession, reply string) {
 	go func() {
 		for asked := 1; session.WaitForCount(graphicsProbe, asked, interactiveDeadline); asked++ {
-			if _, err := session.typing.WriteString(graphicsAnswer); err != nil {
+			if _, err := session.typing.WriteString(reply); err != nil {
 				return
 			}
 		}
@@ -718,11 +718,11 @@ func TestGoldenAPictureIsDrawnOnlyWhereTheTerminalSaidItCould(t *testing.T) {
 			t.Fatal(err)
 		}
 		writeRigConfig(t, rig, emptyBar)
+		if isAnswering {
+			rig.graphicsReply = graphicsAnswer
+		}
 
 		session := rig.start("--yolo", "-m", "opencode-go/fake")
-		if isAnswering {
-			answerGraphicsProbes(session)
-		}
 		session.waitFor(readyBanner)
 		session.typeText("look at the picture" + pressEnter)
 		session.waitFor("Seen it.")

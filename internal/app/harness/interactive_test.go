@@ -239,6 +239,7 @@ func TestTheModelPickerStaysVisibleUntilTheSessionIsReady(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			rig := newInteractiveRig(t)
+			rig.graphicsReply = ""
 			session := rig.start(arguments...)
 			session.waitFor(ansi.EnterAltScreen)
 			session.typeAndSettle("/opencode")
@@ -332,6 +333,7 @@ type interactiveRig struct {
 	stateDirectory  string
 	environment     []string
 	backgroundReply string
+	graphicsReply   string
 	isAnsweringLate bool
 }
 
@@ -376,6 +378,7 @@ func newEndpointRigOn(t *testing.T, endpoint *sim.Endpoint, dialect string) (*in
 			backend.EndpointVariable+"="+endpoint.Addresses(server.URL)[dialect],
 			"TERM=xterm-256color",
 		),
+		graphicsReply: deviceReply,
 	}, endpoint
 }
 
@@ -407,6 +410,9 @@ func (self *interactiveRig) start(arguments ...string) *interactiveSession {
 	}()
 	if !self.isAnsweringLate {
 		answerBackgroundProbes(session, self.backgroundReply)
+		if self.graphicsReply != "" {
+			answerGraphicsProbes(session, self.graphicsReply)
+		}
 	}
 
 	return session
