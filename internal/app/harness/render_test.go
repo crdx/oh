@@ -75,6 +75,7 @@ func TestASceneDrawsWhatItsKeysLeaveOnTheScreen(t *testing.T) {
 model = "claude-opus-5"
 history = ["git status --short", "run the checks", "grep for the spinner"]
 keys = ["<ctrl+r>", "run"]
+settle = "100ms"
 `), 0o600); err != nil {
 		t.Fatal(err)
 	}
