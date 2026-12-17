@@ -1,7 +1,0 @@
-erDiagram
-    EMPLOYEE |o--o| PARKING_SPACE : uses
----
-┌──────────┐          ┌───────────────┐
-│ EMPLOYEE │          │ PARKING_SPACE │
-└─────┬────┘          └───────┬───────┘
-      └|o───────uses────────o|┘

@@ -1033,7 +1033,7 @@ func (self *Picasso) isTailHeldBack(isSettled bool) bool {
 		return false
 	}
 
-	return !strings.HasSuffix(self.answer.String(), "\n") && !self.answerRenderer.IsTailMermaid()
+	return !strings.HasSuffix(self.answer.String(), "\n")
 }
 
 func (self *Picasso) withoutArrivingTableRow(

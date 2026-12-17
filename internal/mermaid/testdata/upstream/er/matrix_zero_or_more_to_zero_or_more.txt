@@ -1,7 +1,0 @@
-erDiagram
-    A }o--o{ B : links
----
-┌───┐           ┌───┐
-│ A │           │ B │
-└─┬─┘           └─┬─┘
-  └}o───links───o{┘

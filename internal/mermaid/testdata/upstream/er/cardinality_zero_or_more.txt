@@ -1,7 +1,0 @@
-erDiagram
-    AUTHOR }o--o{ BOOK : writes
----
-┌────────┐            ┌──────┐
-│ AUTHOR │            │ BOOK │
-└───┬────┘            └───┬──┘
-    └}o─────writes──────o{┘

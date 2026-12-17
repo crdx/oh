@@ -4,6 +4,7 @@
 
 - Show formatted shell command line in task view dialog
 - Redraw the conversation when a reload changes how it draws
+- Show Mermaid fences as code instead of drawing diagrams
 - Hide reasoning in default view, and cycle through views with ctrl+,
 - Show each view's icon in the bar
 - Toggle subagents dialog with ctrl+o, and tasks dialog with ctrl+t

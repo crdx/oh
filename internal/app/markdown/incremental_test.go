@@ -25,7 +25,7 @@ func TestIncrementalRendererMatchesMarkdownThatCanChangeEarlierBlocks(t *testing
 		"indent before a definition": "intro\n\n    [note]:\nhttps://example.com/note\n\nafter",
 		"tab before an HTML opening": "\t<!A\n>0",
 		"html blocks":                "<div>\nfirst\n\nsecond\n</div>\n\nafter",
-		"mermaid blocks":             "```mermaid\ngraph LR\nA --> B\n```\n\nafter\n\n```mermaid\ngraph LR\nB --> C",
+		"diagram source blocks":      "```mermaid\ngraph LR\nA --> B\n```\n\nafter\n\n```mermaid\ngraph LR\nB --> C",
 	} {
 		for _, columns := range []int{0, 1, 10, 40, 100} {
 			t.Run(name, func(t *testing.T) {
@@ -36,9 +36,6 @@ func TestIncrementalRendererMatchesMarkdownThatCanChangeEarlierBlocks(t *testing
 					got := incremental.Render(source[:at], columns)
 					if !slices.Equal(got, want) {
 						t.Fatalf("at %d columns, byte %d produced different rows\nwant: %q\ngot:  %q", columns, at, want, got)
-					}
-					if incremental.IsTailMermaid() != baseline.IsTailMermaid() {
-						t.Fatalf("at %d columns, byte %d disagreed about a Mermaid tail", columns, at)
 					}
 				}
 			})
@@ -99,7 +96,7 @@ func TestIncrementalRendererSettlesOnlyRowsThatNeverChange(t *testing.T) {
 func TestIncrementalRendererSettlesEveryBlockButTheLastTwo(t *testing.T) {
 	for name, source := range map[string]string{
 		"incremental": "first\n\nsecond\n\nthird\n\nfourth",
-		"disabled":    "```mermaid\nflowchart TD\n    one --> two\n```\n\nsecond\n\nthird\n\nfourth",
+		"disabled":    "[note]: https://example.com\n\nfirst\n\nsecond\n\nthird\n\nfourth",
 	} {
 		t.Run(name, func(t *testing.T) {
 			var renderer IncrementalRenderer
@@ -116,19 +113,11 @@ func TestIncrementalRendererSettlesEveryBlockButTheLastTwo(t *testing.T) {
 	}
 }
 
-func TestIncrementalRendererDisablesForDocumentWideState(t *testing.T) {
-	for name, source := range map[string]string{
-		"link reference":           "see [the note][note]\n\n[note]: https://example.com",
-		"backtick Mermaid":         "```mermaid\ngraph LR\nA --> B",
-		"tilde Mermaid in a quote": "> ~~~mermaid\n> graph LR\n> A --> B",
-	} {
-		t.Run(name, func(t *testing.T) {
-			var renderer IncrementalRenderer
-			renderer.Render(source, 100)
-			if !renderer.isDisabled {
-				t.Error("expected incremental rendering to be disabled")
-			}
-		})
+func TestIncrementalRendererDisablesForLinkReferences(t *testing.T) {
+	var renderer IncrementalRenderer
+	renderer.Render("see [the note][note]\n\n[note]: https://example.com", 100)
+	if !renderer.isDisabled {
+		t.Error("expected incremental rendering to be disabled")
 	}
 }
 
@@ -143,7 +132,7 @@ func TestIncrementalRendererResetsForAWidthOrSourceChange(t *testing.T) {
 
 	t.Run("disabled renderer", func(t *testing.T) {
 		var disabled IncrementalRenderer
-		disabled.Render("```mermaid\ngraph LR\nA --> B", 40)
+		disabled.Render("[note]: https://example.com", 40)
 		got := disabled.Render(second, 40)
 		var baseline StreamRenderer
 		want := baseline.Render(second, 40)
@@ -198,14 +187,11 @@ func FuzzIncrementalRenderer(fuzzer *testing.F) {
 			if !slices.Equal(got, want) {
 				t.Fatalf("byte %d produced different rows\nwant: %q\ngot:  %q", at, want, got)
 			}
-			if incremental.IsTailMermaid() != baseline.IsTailMermaid() {
-				t.Fatalf("byte %d disagreed about a Mermaid tail", at)
-			}
 			if settled := incremental.SettledRows(); settled > len(got) {
 				t.Fatalf("byte %d settled %d rows of %d", at, settled, len(got))
 			}
 			fresh := width.Texts(render(source[:at], Options{Columns: columns}, nil))
-			if !baseline.hasMermaid && !slices.Equal(want, fresh) {
+			if !slices.Equal(want, fresh) {
 				t.Fatalf("byte %d streamed different rows from a fresh render\nfresh:    %q\nstreamed: %q", at, fresh, want)
 			}
 		}

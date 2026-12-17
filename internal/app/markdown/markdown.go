@@ -13,14 +13,11 @@ import (
 	"github.com/yuin/goldmark/text"
 
 	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/mermaid"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
 
 const tab = "    "
-
-const mermaidLanguage = "mermaid"
 
 var markdownParser = goldmark.New(goldmark.WithExtensions(extension.GFM)).Parser()
 
@@ -60,11 +57,8 @@ func EndsWithTable(markdown string) bool {
 }
 
 type StreamRenderer struct {
-	mermaidRows             map[int][]string
 	highlightedRows         map[highlightedCode][]string
 	earlierHighlightedRows  map[highlightedCode][]string
-	isTailMermaid           bool
-	hasMermaid              bool
 	hasLinkReference        bool
 	stableCandidateStart    int
 	hasStableCandidateStart bool
@@ -75,16 +69,9 @@ func (self *StreamRenderer) Render(markdown string, columns int) []string {
 	return width.Texts(self.render(markdown, Options{Columns: columns}))
 }
 
-func (self *StreamRenderer) IsTailMermaid() bool {
-	return self.isTailMermaid
-}
-
 func (self *StreamRenderer) Reset() {
-	clear(self.mermaidRows)
 	self.highlightedRows = nil
 	self.earlierHighlightedRows = nil
-	self.isTailMermaid = false
-	self.hasMermaid = false
 	self.hasLinkReference = false
 	self.stableCandidateStart = 0
 	self.hasStableCandidateStart = false
@@ -94,8 +81,6 @@ func (self *StreamRenderer) Reset() {
 func (self *StreamRenderer) render(markdown string, options Options) []width.ScreenRow {
 	self.earlierHighlightedRows = self.highlightedRows
 	self.highlightedRows = nil
-	self.isTailMermaid = false
-	self.hasMermaid = false
 	self.hasLinkReference = false
 	self.stableCandidateStart = 0
 	self.hasStableCandidateStart = false
@@ -121,24 +106,18 @@ func render(markdown string, options Options, stream *StreamRenderer) []width.Sc
 		}
 	}
 
-	mermaidBlock := 0
 	renderer := &renderer{
 		source:                 source,
 		columns:                options.Columns,
-		mermaidBlock:           &mermaidBlock,
 		stream:                 stream,
 		document:               document,
 		settledBefore:          settledBefore,
-		unsettledFrom:          -1,
 		shouldRenderHyperlinks: options.ShouldRenderHyperlinks,
 		linkRoot:               options.LinkRoot,
 		pictures:               options.Pictures,
 		shouldSoftWrapCode:     options.ShouldSoftWrapCode,
 	}
 	renderer.blocks(document)
-	if stream != nil && renderer.unsettledFrom >= 0 {
-		stream.settledRows = min(stream.settledRows, renderer.unsettledFrom)
-	}
 
 	return renderer.rows
 }
@@ -161,13 +140,11 @@ func originalOffset(markdown string, expandedOffset int) int {
 type renderer struct {
 	source                 []byte
 	columns                int
-	mermaidBlock           *int
 	isTight                bool
 	rows                   []width.ScreenRow
 	stream                 *StreamRenderer
 	document               ast.Node
 	settledBefore          ast.Node
-	unsettledFrom          int
 	shouldRenderHyperlinks bool
 	linkRoot               link.Roots
 	pictures               PictureDrawer
@@ -197,10 +174,6 @@ func (self *renderer) blocks(parent ast.Node) {
 }
 
 func (self *renderer) block(node ast.Node) {
-	if self.stream != nil {
-		self.stream.isTailMermaid = false
-	}
-
 	switch node := node.(type) {
 	case *ast.Heading:
 		heading := self.inline(node)
@@ -213,21 +186,6 @@ func (self *renderer) block(node ast.Node) {
 	case *ast.FencedCodeBlock:
 		language := string(node.Language(self.source))
 		lines := self.lines(node)
-		if language == mermaidLanguage {
-			if self.stream != nil {
-				self.stream.hasMermaid = true
-			}
-
-			block := *self.mermaidBlock
-			*self.mermaidBlock++
-			if self.mermaid(lines, block) {
-				if self.stream != nil {
-					self.stream.isTailMermaid = true
-				}
-
-				return
-			}
-		}
 		self.code(self.emphasise(lines, language))
 
 	case *ast.CodeBlock:
@@ -322,82 +280,12 @@ func (self *renderer) code(lines []string) {
 	}
 }
 
-func (self *renderer) mermaid(lines []string, block int) bool {
-	if rows, isDrawable := renderMermaidRows(lines); isDrawable {
-		if neededColumns := widestRow(rows); neededColumns > self.columns {
-			self.forgetMermaidRows(block)
-			self.appendWrapped(style.Warning(diagramWidthNotice(neededColumns)))
-			return false
-		}
-
-		self.add(rows...)
-		self.rememberMermaidRows(block, rows)
-		return true
-	}
-
-	if self.stream == nil {
-		return false
-	}
-	cachedRows, hasCachedRows := self.stream.mermaidRows[block]
-	if !hasCachedRows || widestRow(cachedRows) > self.columns {
-		return false
-	}
-	if self.unsettledFrom < 0 {
-		self.unsettledFrom = len(self.rows)
-	}
-	self.add(cachedRows...)
-	return true
-}
-
-func diagramWidthNotice(neededColumns int) string {
-	return "Diagram needs " + strconv.Itoa(neededColumns) + " columns."
-}
-
-func renderMermaidRows(lines []string) ([]string, bool) {
-	diagram, err := mermaid.Render(strings.Join(lines, "\n"))
-	if err != nil || diagram == "" {
-		return nil, false
-	}
-
-	return strings.Split(diagram, "\n"), true
-}
-
-func (self *renderer) rememberMermaidRows(block int, rows []string) {
-	if self.stream == nil {
-		return
-	}
-
-	if self.stream.mermaidRows == nil {
-		self.stream.mermaidRows = map[int][]string{}
-	}
-
-	self.stream.mermaidRows[block] = rows
-}
-
-func (self *renderer) forgetMermaidRows(block int) {
-	if self.stream == nil {
-		return
-	}
-
-	delete(self.stream.mermaidRows, block)
-}
-
-func widestRow(rows []string) int {
-	widest := 0
-	for _, row := range rows {
-		widest = max(widest, width.Of(row))
-	}
-
-	return widest
-}
-
 func (self *renderer) quote(node ast.Node) {
 	lead, room := margin(self.columns, "│ ")
 
 	inner := &renderer{
 		source:                 self.source,
 		columns:                room,
-		mermaidBlock:           self.mermaidBlock,
 		stream:                 self.stream,
 		shouldRenderHyperlinks: self.shouldRenderHyperlinks,
 		linkRoot:               self.linkRoot,
@@ -436,10 +324,6 @@ func (self *renderer) list(node *ast.List) {
 }
 
 func (self *renderer) item(marker string, node ast.Node) {
-	if self.stream != nil {
-		self.stream.isTailMermaid = false
-	}
-
 	room := self.columns - width.Of(marker)
 	if room < 1 {
 		if self.drawsNothing(node) {
@@ -453,7 +337,6 @@ func (self *renderer) item(marker string, node ast.Node) {
 	inner := &renderer{
 		source:                 self.source,
 		columns:                room,
-		mermaidBlock:           self.mermaidBlock,
 		isTight:                true,
 		stream:                 self.stream,
 		shouldRenderHyperlinks: self.shouldRenderHyperlinks,
@@ -483,7 +366,6 @@ func (self *renderer) drawsNothing(node ast.Node) bool {
 	contents := &renderer{
 		source:                 self.source,
 		columns:                max(self.columns, 1),
-		mermaidBlock:           new(int),
 		isTight:                true,
 		shouldRenderHyperlinks: self.shouldRenderHyperlinks,
 		linkRoot:               self.linkRoot,

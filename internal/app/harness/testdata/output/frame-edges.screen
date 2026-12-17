@@ -445,41 +445,13 @@ write a script that greets the world
 
 Here is how a request travels.
 
-┌──────────┐
-│          │
-│ Receive  │
-│          │
-└─────┬────┘
-      │
-      │
-      │
-      │
-      ▼
-┌──────────┐
-│          │
-│ Validate ├──────────┐
-│          │          │
-└─────┬────┘          │
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Accept  │     │ Reject │
-│          │     │        │
-└─────┬────┘     └────┬───┘
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Store   ├────►│ Reply  │
-│          │     │        │
-└──────────┘     └────────┘
+flowchart TD
+    receive[Receive] --> validate[Validate]
+    validate --> accept[Accept]
+    validate --> reject[Reject]
+    accept --> store[Store]
+    store --> reply[Reply]
+    reject --> reply
 
 The request is validated first.
 
@@ -497,41 +469,13 @@ Nothing else touches it.
 
 Here is how a request travels.
 
-┌──────────┐
-│          │
-│ Receive  │
-│          │
-└─────┬────┘
-      │
-      │
-      │
-      │
-      ▼
-┌──────────┐
-│          │
-│ Validate ├──────────┐
-│          │          │
-└─────┬────┘          │
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Accept  │     │ Reject │
-│          │     │        │
-└─────┬────┘     └────┬───┘
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Store   ├────►│ Reply  │
-│          │     │        │
-└──────────┘     └────────┘
+flowchart TD
+    receive[Receive] --> validate[Validate]
+    validate --> accept[Accept]
+    validate --> reject[Reject]
+    accept --> store[Store]
+    store --> reply[Reply]
+    reject --> reply
 
 The request is validated first.
 
@@ -547,25 +491,12 @@ Nothing else touches it.
  run them
 
 
-⋮ 18 more lines
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Accept  │     │ Reject │
-│          │     │        │
-└─────┬────┘     └────────┘
-      │
-      │
-      │
-      │
-      ▼
-┌──────────┐
-│          │
-│  Store   │
-│          │
+Here is how a request travels.
+
+flowchart TD
+    receive[Receive] --> validate[Validate]
+    validate --> accept[Accept]
+    validate --> reject[Reject]
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -575,9 +506,10 @@ Nothing else touches it.
  run them
 
 
-⋮ 34 more lines
-│  Store   │
-│          │
+⋮ 3 more lines
+    receive[Receive] --> validate[Validate]
+    validate --> accept[Accept]
+    validate --> reject[Reject]
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -588,26 +520,15 @@ Nothing else touches it.
 
 
 Here is how a request travels.
-⋮ 19 more lines
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Accept  │     │ Reject │
-│          │     │        │
-└─────┬────┘     └────┬───┘
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Store   ├────►│ Reply  │
-│          │     │        │
-└──────────┘     └────────┘
 
-The request is validated first.
+flowchart TD
+    receive[Receive] --> validate[Validate]
+    validate --> accept[Accept]
+    validate --> reject[Reject]
+    accept --> store[Store]
+    store --> reply[Reply]
+    reject --> reply
+
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -618,10 +539,10 @@ The request is validated first.
 
 
 Here is how a request travels.
-⋮ 35 more lines
-└──────────┘     └────────┘
-
-The request is validated first.
+⋮ 5 more lines
+    accept --> store[Store]
+    store --> reply[Reply]
+    reject --> reply
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -633,41 +554,13 @@ The request is validated first.
 
 Here is how a request travels.
 
-┌──────────┐
-│          │
-│ Receive  │
-│          │
-└─────┬────┘
-      │
-      │
-      │
-      │
-      ▼
-┌──────────┐
-│          │
-│ Validate ├──────────┐
-│          │          │
-└─────┬────┘          │
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Accept  │     │ Reject │
-│          │     │        │
-└─────┬────┘     └────┬───┘
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Store   ├────►│ Reply  │
-│          │     │        │
-└──────────┘     └────────┘
+flowchart TD
+    receive[Receive] --> validate[Validate]
+    validate --> accept[Accept]
+    validate --> reject[Reject]
+    accept --> store[Store]
+    store --> reply[Reply]
+    reject --> reply
 
 The request is validated first.
 
@@ -685,41 +578,13 @@ Nothing else touches it.
 
 Here is how a request travels.
 
-┌──────────┐
-│          │
-│ Receive  │
-│          │
-└─────┬────┘
-      │
-      │
-      │
-      │
-      ▼
-┌──────────┐
-│          │
-│ Validate ├──────────┐
-│          │          │
-└─────┬────┘          │
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Accept  │     │ Reject │
-│          │     │        │
-└─────┬────┘     └────┬───┘
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Store   ├────►│ Reply  │
-│          │     │        │
-└──────────┘     └────────┘
+flowchart TD
+    receive[Receive] --> validate[Validate]
+    validate --> accept[Accept]
+    validate --> reject[Reject]
+    accept --> store[Store]
+    store --> reply[Reply]
+    reject --> reply
 
 The request is validated first.
 
@@ -735,25 +600,13 @@ Nothing else touches it.
  run them
 
 
-⋮ 19 more lines
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Accept  │     │ Reject │
-│          │     │        │
-└─────┬────┘     └────────┘
-      │
-      │
-      │
-      │
-      ▼
-┌──────────┐
-│          │
-│  Store   │
-│          │
-└──────────┘
+Here is how a request travels.
+
+flowchart TD
+    receive[Receive] --> validate[Validate]
+    validate --> accept[Accept]
+    validate --> reject[Reject]
+    accept --> store[Store]
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -763,9 +616,10 @@ Nothing else touches it.
  run them
 
 
-⋮ 35 more lines
-│          │
-└──────────┘
+⋮ 4 more lines
+    validate --> accept[Accept]
+    validate --> reject[Reject]
+    accept --> store[Store]
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -776,24 +630,14 @@ Nothing else touches it.
 
 
 Here is how a request travels.
-⋮ 19 more lines
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Accept  │     │ Reject │
-│          │     │        │
-└─────┬────┘     └────┬───┘
-      │               │
-      │               │
-      │               │
-      │               │
-      ▼               ▼
-┌──────────┐     ┌────────┐
-│          │     │        │
-│  Store   ├────►│ Reply  │
-│          │     │        │
-└──────────┘     └────────┘
+
+flowchart TD
+    receive[Receive] --> validate[Validate]
+    validate --> accept[Accept]
+    validate --> reject[Reject]
+    accept --> store[Store]
+    store --> reply[Reply]
+    reject --> reply
 
 The request is validated first.
 
@@ -806,8 +650,8 @@ The request is validated first.
 
 
 Here is how a request travels.
-⋮ 35 more lines
-└──────────┘     └────────┘
+⋮ 7 more lines
+    reject --> reply
 
 The request is validated first.
 

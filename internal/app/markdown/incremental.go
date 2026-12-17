@@ -23,10 +23,6 @@ func (self *IncrementalRenderer) Render(markdown string, columns int) []string {
 	return width.Texts(self.RenderWith(markdown, Options{Columns: columns}))
 }
 
-func (self *IncrementalRenderer) IsTailMermaid() bool {
-	return self.tail.IsTailMermaid()
-}
-
 func (self *IncrementalRenderer) EndsWithTable(markdown string) bool {
 	if self.isDisabled || self.stableSource == "" || !strings.HasPrefix(markdown, self.stableSource) {
 		return EndsWithTable(markdown)
@@ -56,7 +52,7 @@ func (self *IncrementalRenderer) RenderWith(markdown string, options Options) []
 	}
 
 	tailRows := self.tail.render(markdown[len(self.stableSource):], options)
-	if self.tail.hasMermaid || self.tail.hasLinkReference {
+	if self.tail.hasLinkReference {
 		rows := self.disable(markdown)
 		self.settledRows = self.tail.settledRows
 		return rows
@@ -100,7 +96,7 @@ func (self *IncrementalRenderer) advance(
 	settledRows := render(markdown[len(self.stableSource):candidate], self.options, nil)
 	var tail StreamRenderer
 	remainingRows := tail.render(markdown[candidate:], self.options)
-	if tail.hasMermaid || tail.hasLinkReference {
+	if tail.hasLinkReference {
 		return nil, false
 	}
 	if !slices.Equal(tailRows, joinRenderedParts(settledRows, remainingRows)) {

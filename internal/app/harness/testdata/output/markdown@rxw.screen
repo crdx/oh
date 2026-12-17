@@ -46,12 +46,6 @@ func main() {
 │      │ network                │      │
 └──────┴────────────────────────┴──────┘
 
-┌──────┐     ┌──────┐
-│      │     │      │
-│ read ├────►│ bash │
-│      │     │      │
-└──────┘     └──────┘
-
 │ The costs are made up, and the table
 │ is here to be watched as it draws.
 
@@ -655,62 +649,6 @@ k
 4
 0
 
-D
-i
-a
-g
-r
-a
-m
-n
-e
-e
-d
-s
-2
-1
-c
-o
-l
-u
-m
-n
-s
-.
-g
-r
-a
-p
-h
-
-L
-R
-r
-e
-a
-d
-[
-r
-e
-a
-d
-]
-
--
--
->
-
-b
-a
-s
-h
-[
-b
-a
-s
-h
-]
-
 T
 h
 e
@@ -906,14 +844,6 @@ a sandbox
 with no
 network | 40
 
-Diagram
-needs 21
-columns.
-graph LR
-read[read] -
--> bash[bash
-]
-
 │ The costs
 │ are made
 │ up, and
@@ -965,12 +895,6 @@ func main() {
 ├──────┼─────────────────────────────────────────────┼──────┤
 │ bash │ runs a command in a sandbox with no network │   40 │
 └──────┴─────────────────────────────────────────────┴──────┘
-
-┌──────┐     ┌──────┐
-│      │     │      │
-│ read ├────►│ bash │
-│      │     │      │
-└──────┘     └──────┘
 
 │ The costs are made up, and the table is here to be watched as it draws.
 

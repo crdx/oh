@@ -1,59 +1,8 @@
-=== 1 first valid prefix ===
-┌───┐     ┌───┐
-│   │     │   │
-│ A ├────►│ B │
-│   │     │   │
-└───┘     └───┘
-=== 10 outgrowing the terminal ===
-Diagram needs 107 columns.
-flowchart TD
-root["Session"] --> replay["Replay the journal"]
-root --> stream["Stream the turn"]
-root --> seal["Seal into scrollback"]
-root --> notice["Draw the harness notice"]
-=== 2 tilde-fenced prefix ===
-┌───┐     ┌───┐
-│   │     │   │
-│ A ├────►│ B │
-│   │     │   │
-└───┘     └───┘
-=== 3 completed fence ===
-┌───┐     ┌───┐
-│   │     │   │
-│ A ├────►│ B │
-│   │     │   │
-└───┘     └───┘
-=== 4 quoted prefix ===
-│ ┌───┐     ┌───┐
-│ │   │     │   │
-│ │ A ├────►│ B │
-│ │   │     │   │
-│ └───┘     └───┘
-=== 5 listed prefix ===
-• ┌───┐     ┌───┐
-  │   │     │   │
-  │ A ├────►│ B │
-  │   │     │   │
-  └───┘     └───┘
-=== 6 invalid extension ===
-┌───┐     ┌───┐
-│   │     │   │
-│ A ├────►│ B │
-│   │     │   │
-└───┘     └───┘
-=== 7 invalid after redraw ===
-┌───┐     ┌───┐
-│   │     │   │
-│ A ├────►│ B │
-│   │     │   │
-└───┘     └───┘
-=== 8 next valid prefix ===
-┌───┐     ┌───┐     ┌───┐
-│   │     │   │     │   │
-│ A ├────►│ B ├────►│ C │
-│   │     │   │     │   │
-└───┘     └───┘     └───┘
-=== 9 completed invalid diagram ===
+=== asap shows the arriving line ===
 graph LR
-A --> B
-B -->
+A[Start] --> B[Done]
+=== line mode holds the arriving line ===
+graph LR
+=== line mode shows the completed line ===
+graph LR
+A[Start] --> B[Done]

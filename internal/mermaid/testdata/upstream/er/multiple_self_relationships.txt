@@ -1,9 +1,0 @@
-erDiagram
-    EMPLOYEE ||--o{ EMPLOYEE : manages
-    EMPLOYEE ||--o| EMPLOYEE : mentors
----
-┌───────────────────────┐
-│       EMPLOYEE        │
-└─┬───┬───────────┬───┬─┘
-  └||─┼───────────┼─o{┘ manages
-      └||───────o|┘ mentors

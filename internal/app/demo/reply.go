@@ -58,11 +58,6 @@ func main() {
 | tools     | the environment     |
 | words     | you, the user       |
 
-` + "```mermaid" + `
-graph LR
-you[you] --> oh[oh] --> simulation[simulation]
-` + "```" + `
-
 > A real model would have read your message first. I only matched a word in it.`
 
 type request struct {
@@ -135,7 +130,7 @@ func matchedReply(sentence string) (sim.Turn, bool) {
 	case mentions(message, "what can you do", "help me", "how does this work", "what do you do"):
 		return sim.Turn{Say: abilities}, true
 
-	case mentions(message, "markdown", "table", "diagram", "mermaid", "show off"):
+	case mentions(message, "markdown", "table", "show off"):
 		return sim.Turn{Think: []string{markdownThought}, Say: markdownShowcase}, true
 
 	case mentions(message, "read", "open", "show me", "look at", "cat"):

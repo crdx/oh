@@ -1,7 +1,0 @@
-erDiagram
-    CUSTOMER_LOYALTY_PROGRAMME ||--o{ QUARTERLY_STATEMENT_ARCHIVE : generates
----
-┌────────────────────────────┐               ┌─────────────────────────────┐
-│ CUSTOMER_LOYALTY_PROGRAMME │               │ QUARTERLY_STATEMENT_ARCHIVE │
-└─────────────┬──────────────┘               └──────────────┬──────────────┘
-              └||────────────────generates────────────────o{┘

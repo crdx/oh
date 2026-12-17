@@ -1,7 +1,0 @@
-erDiagram
-    PERSON ||--|| PASSPORT : holds
----
-┌────────┐           ┌──────────┐
-│ PERSON │           │ PASSPORT │
-└───┬────┘           └────┬─────┘
-    └||──────holds──────||┘

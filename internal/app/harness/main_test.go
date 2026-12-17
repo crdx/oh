@@ -5746,63 +5746,6 @@ func TestARedrawDuringProvisionalReasoningRestoresTheOpenBlock(t *testing.T) {
 	}
 }
 
-func TestAStreamingMermaidDiagramKeepsItsLastValidRendering(t *testing.T) {
-	const columns = 100
-	var screenOutput bytes.Buffer
-	painter := newTestPainter(output.NewTerminalOfSize(&screenOutput, columns, 24), true)
-
-	painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "```mermaid\ngraph LR\nA --> B"})
-	valid := strings.Join(visibleScreen(t, screenOutput.String(), columns), "\n")
-	if !strings.Contains(valid, "►") || strings.Contains(valid, "graph LR") {
-		t.Fatalf("expected the first valid prefix to render, got %q", valid)
-	}
-
-	painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "\nB -->"})
-	invalid := strings.Join(visibleScreen(t, screenOutput.String(), columns), "\n")
-	if invalid != valid {
-		t.Errorf("invalid prefix replaced the last valid diagram\nvalid:\n%s\ninvalid:\n%s", valid, invalid)
-	}
-
-	painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: " C"})
-	nextValid := strings.Join(visibleScreen(t, screenOutput.String(), columns), "\n")
-	if !strings.Contains(nextValid, "C") || strings.Contains(nextValid, "graph LR") {
-		t.Errorf("expected the next valid prefix to replace the cached diagram, got %q", nextValid)
-	}
-}
-
-func TestARedrawKeepsTheLastValidStreamingMermaidDiagram(t *testing.T) {
-	const columns = 100
-	var screenOutput bytes.Buffer
-	testConversation := &App{screen: output.NewTerminalOfSize(&screenOutput, columns, 24)}
-	testConversation.currentTurn = Turn{Stream: testRunningTurnStream(), painter: testConversation.newPainter(true)}
-
-	testConversation.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "```mermaid\ngraph LR\nA --> B"})
-	valid := strings.Join(visibleScreen(t, screenOutput.String(), columns), "\n")
-	testConversation.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "\nB -->"})
-	testConversation.redraw()
-
-	redrawn := strings.Join(visibleScreen(t, screenOutput.String(), columns), "\n")
-	if redrawn != valid {
-		t.Errorf("redraw replaced the last valid diagram\nvalid:\n%s\nredrawn:\n%s", valid, redrawn)
-	}
-}
-
-func TestACompletedInvalidMermaidDiagramFallsBackToSource(t *testing.T) {
-	const columns = 100
-	const invalid = "```mermaid\ngraph LR\nA --> B\nB -->\n```"
-	var screenOutput bytes.Buffer
-	painter := newTestPainter(output.NewTerminalOfSize(&screenOutput, columns, 24), true)
-
-	painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "```mermaid\ngraph LR\nA --> B"})
-	painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "\nB -->"})
-	painter.DrawEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: invalid})
-
-	completed := strings.Join(visibleScreen(t, screenOutput.String(), columns), "\n")
-	if !strings.Contains(completed, "graph LR") || !strings.Contains(completed, "B -->") {
-		t.Errorf("expected completed invalid Mermaid to fall back to source, got %q", completed)
-	}
-}
-
 func TestAnAnswerStreamedIsTheSameAsTheAnswerReplayed(t *testing.T) {
 	const answer = "# Findings\n\nThe **first** thing is `read`.\n\n- one\n- two\n"
 
@@ -7195,44 +7138,18 @@ func modeTakebackStream(t *testing.T, letter rune, toggleCount int, laterLine st
 	return screenOutput.String()
 }
 
-func TestGoldenMermaidStreamingDrawsWhatItDrewBefore(t *testing.T) {
+func TestGoldenADiagramFenceStreamsAsCode(t *testing.T) {
+	const start = "```mermaid\ngraph LR\n"
+	const line = "A[Start] --> B[Done]"
+	render := func(mode output.StreamingMode, ending ...string) func() string {
+		return func() string {
+			return streamedAnswerScreen(t, mode, append([]string{start, line}, ending...)...)
+		}
+	}
 	compareWithGolden(t, "mermaid-streaming", ".screen", map[string]func() string{
-		"1 first valid prefix": func() string {
-			return mermaidStreamingScreen(t, "```mermaid\ngraph LR\nA --> B")
-		},
-		"2 tilde-fenced prefix": func() string {
-			return mermaidStreamingScreen(t, "~~~mermaid\ngraph LR\nA --> B")
-		},
-		"3 completed fence": func() string {
-			return mermaidStreamingScreen(t, "```mermaid\ngraph LR\nA --> B\n```")
-		},
-		"4 quoted prefix": func() string {
-			return mermaidStreamingScreen(t, "> ```mermaid\n> graph LR\n> A --> B")
-		},
-		"5 listed prefix": func() string {
-			return mermaidStreamingScreen(t, "- ```mermaid\n  graph LR\n  A --> B")
-		},
-		"6 invalid extension": func() string {
-			return mermaidStreamingScreen(t, "```mermaid\ngraph LR\nA --> B", "\nB -->")
-		},
-		"7 invalid after redraw": func() string {
-			return mermaidStreamingRedrawnScreen(t)
-		},
-		"8 next valid prefix": func() string {
-			return mermaidStreamingScreen(t, "```mermaid\ngraph LR\nA --> B", "\nB -->", " C")
-		},
-		"9 completed invalid diagram": func() string {
-			return completedInvalidMermaidScreen(t)
-		},
-		"10 outgrowing the terminal": func() string {
-			return mermaidStreamingScreen(
-				t,
-				"```mermaid\nflowchart TD\nroot[\"Session\"] --> replay[\"Replay the journal\"]",
-				"\nroot --> stream[\"Stream the turn\"]",
-				"\nroot --> seal[\"Seal into scrollback\"]",
-				"\nroot --> notice[\"Draw the harness notice\"]",
-			)
-		},
+		"asap shows the arriving line":       render(output.StreamingModeASAP),
+		"line mode holds the arriving line":  render(output.StreamingModeLine),
+		"line mode shows the completed line": render(output.StreamingModeLine, "\n```\n"),
 	})
 }
 
@@ -7485,15 +7402,10 @@ func TestAWrappedLineIsShownAsSoonAsTheNextOneBegins(t *testing.T) {
 	}
 }
 
-func TestCodeIsShownLineByLineWhileADiagramIsShownWhole(t *testing.T) {
+func TestCodeIsShownLineByLine(t *testing.T) {
 	code := streamedAnswerScreen(t, output.StreamingModeLine, "```go\n", "func main() {}\n", "\tmore")
 	if !strings.Contains(code, "func main() {}") {
 		t.Errorf("expected a settled line of code to be shown, got:\n%s", code)
-	}
-
-	diagram := streamedAnswerScreen(t, output.StreamingModeLine, "```mermaid\n", "graph LR\n", "A --> B")
-	if !strings.Contains(diagram, "└") {
-		t.Errorf("expected a diagram to keep its closing edge, got:\n%s", diagram)
 	}
 }
 
@@ -7536,38 +7448,6 @@ func TestALineStillArrivingIsHeldBackUntilSomethingSettlesIt(t *testing.T) {
 	if drawn := streamedAnswerScreen(t, output.StreamingModeLine, "still ", "working"); strings.Contains(drawn, "still working") {
 		t.Errorf("expected the only line to be held back while it arrived, got:\n%s", drawn)
 	}
-}
-
-func mermaidStreamingScreen(t *testing.T, deltas ...string) string {
-	t.Helper()
-	var screenOutput bytes.Buffer
-	painter := newTestPainter(output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines), true)
-	for _, delta := range deltas {
-		painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: delta})
-	}
-	return shown(t, screenOutput.String(), replayColumns)
-}
-
-func mermaidStreamingRedrawnScreen(t *testing.T) string {
-	t.Helper()
-	var screenOutput bytes.Buffer
-	testConversation := &App{screen: output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)}
-	testConversation.currentTurn = Turn{Stream: testRunningTurnStream(), painter: testConversation.newPainter(true)}
-	testConversation.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "```mermaid\ngraph LR\nA --> B"})
-	testConversation.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "\nB -->"})
-	testConversation.redraw()
-	return shown(t, screenOutput.String(), replayColumns)
-}
-
-func completedInvalidMermaidScreen(t *testing.T) string {
-	t.Helper()
-	const invalid = "```mermaid\ngraph LR\nA --> B\nB -->\n```"
-	var screenOutput bytes.Buffer
-	painter := newTestPainter(output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines), true)
-	painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "```mermaid\ngraph LR\nA --> B"})
-	painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "\nB -->"})
-	painter.DrawEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: invalid})
-	return shown(t, screenOutput.String(), replayColumns)
 }
 
 func checkedModelCache(providers string) []byte {
