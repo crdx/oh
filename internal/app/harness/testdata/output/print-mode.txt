@@ -1,0 +1,219 @@
+=== a terminal keyboard with piped output answers once ===
+$ oh --yolo -m opencode-go/fake an ordinary question > pipe
+Refreshing the model list...
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ an ordinary question
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "an ordinary question"
+
+
+=== every message with -p ===
+$ oh -p --yolo -m opencode-go/fake an ordinary question
+Refreshing the model list...
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ an ordinary question
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "an ordinary question"
+
+$ oh -p --yolo -m opencode-go/fake /help
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Only snippets that send a prompt run in print mode: /help (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh -p --yolo -m opencode-go/fake /!ls
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Only snippets that send a prompt run in print mode: /! (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh -p --yolo -m opencode-go/fake /nosuchcommand
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Command not found: /nosuchcommand (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh -p --yolo -m opencode-go/fake //help
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Only snippets that send a prompt run in print mode: //help (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh -p --yolo -m opencode-go/fake //ask why the sky is blue
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ Answer without making changes: why the sky is blue
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "Answer without making changes: why the sky is blue"
+
+$ oh -p --yolo -m opencode-go/fake //ask
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Usage: //ask <args> (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh -p --yolo -m opencode-go/fake //nosuchsnippet
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Snippet not found: //nosuchsnippet (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh -p --yolo -m opencode-go/fake  /help
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ /help
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "/help"
+
+$ oh -p --yolo -m opencode-go/fake  //ask why the sky is blue
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ //ask why the sky is blue
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "//ask why the sky is blue"
+
+$ oh -p --yolo -m opencode-go/fake /tmp/notes.txt
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ /tmp/notes.txt
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "/tmp/notes.txt"
+
+
+=== every message without a terminal ===
+$ oh --yolo -m opencode-go/fake an ordinary question
+Refreshing the model list...
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ an ordinary question
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "an ordinary question"
+
+$ oh --yolo -m opencode-go/fake /help
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Only snippets that send a prompt run in print mode: /help (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh --yolo -m opencode-go/fake /!ls
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Only snippets that send a prompt run in print mode: /! (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh --yolo -m opencode-go/fake /nosuchcommand
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Command not found: /nosuchcommand (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh --yolo -m opencode-go/fake //help
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Only snippets that send a prompt run in print mode: //help (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh --yolo -m opencode-go/fake //ask why the sky is blue
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ Answer without making changes: why the sky is blue
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "Answer without making changes: why the sky is blue"
+
+$ oh --yolo -m opencode-go/fake //ask
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Usage: //ask <args> (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh --yolo -m opencode-go/fake //nosuchsnippet
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+Snippet not found: //nosuchsnippet (prepend a space to send)
+[exit 0]
+model received: nothing
+
+$ oh --yolo -m opencode-go/fake  /help
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ /help
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "/help"
+
+$ oh --yolo -m opencode-go/fake  //ask why the sky is blue
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ //ask why the sky is blue
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "//ask why the sky is blue"
+
+$ oh --yolo -m opencode-go/fake /tmp/notes.txt
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+
+
+ /tmp/notes.txt
+
+Answered.
+
+oh -r <session>
+[exit 0]
+model received: "/tmp/notes.txt"
+
+
+=== no message without a terminal ===
+$ oh --yolo -m opencode-go/fake
+Refreshing the model list...
+Agent <session> ready with 1 skill ⧸ 1 snippet ⧸ <context>.
+[exit 0]
+model requests: 0

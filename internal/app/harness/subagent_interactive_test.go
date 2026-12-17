@@ -291,10 +291,6 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed.requireShown(followedUpAnswer)
 	resumed.requireHidden(followUp)
 	resumed.quit()
-	printed := runTestBinary(t, rig.binary, rig.workspace, rig.environment, "-p", "-r", family.parent.Name, "/sub cat "+reader.Name)
-	if strings.Contains(printed, "\x1b") || !strings.Contains(printed, "Read the README and quote it") {
-		t.Errorf("piped child output contains terminal controls or broken lines: %q", printed)
-	}
 	if got := len(endpoint.Requests()); got != asked {
 		t.Errorf("resuming asked the model %d more times, want delivered completions left alone", got-asked)
 	}

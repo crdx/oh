@@ -1,6 +1,7 @@
 package dispatch_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -155,6 +156,53 @@ func TestACommandIsStillACommandBesideThatChange(t *testing.T) {
 
 			if result != dispatch.Rejected {
 				t.Errorf("got %v with %q, want it refused as an unknown command", result, feedback)
+			}
+		})
+	}
+}
+
+func TestPrintedMessagesRunOnlySnippetsThatSendAPrompt(t *testing.T) {
+	expand := func(arguments slash.Arguments) (string, error) {
+		if arguments.Text == "" {
+			return "", errors.New("needs a subject")
+		}
+		return "review " + arguments.Text, nil
+	}
+	run := func(slash.Context, slash.Arguments) error { return nil }
+	commands, err := slash.NewCommandSet("/", slash.Command{Name: "info", Run: run})
+	if err != nil {
+		t.Fatal(err)
+	}
+	snippets, err := slash.NewCommandSet("//",
+		slash.Command{Name: "review", Run: run}.WithExpansion(expand),
+		slash.Command{Name: "help", Run: run},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry, err := slash.NewRegistry(commands, snippets)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for name, test := range map[string]struct {
+		message string
+		prompt  string
+		failure string
+	}{
+		"a message":                {message: "what changed?", prompt: "what changed?"},
+		"a snippet":                {message: "//review the diff", prompt: "review the diff"},
+		"a literal slash":          {message: " /info please ", prompt: "/info please"},
+		"a command":                {message: "/info", failure: "Only snippets that send a prompt run in print mode: /info (prepend a space to send)"},
+		"a snippet with no prompt": {message: "//help", failure: "Only snippets that send a prompt run in print mode: //help (prepend a space to send)"},
+		"a failed expansion":       {message: "//review", failure: "//review: Needs a subject (prepend a space to send)"},
+		"an unknown command":       {message: "/nosuchcommand", failure: "Command not found: /nosuchcommand (prepend a space to send)"},
+		"an unknown snippet":       {message: "//nosuchsnippet", failure: "Snippet not found: //nosuchsnippet (prepend a space to send)"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			prompt, failure := dispatch.Prompt(registry, test.message)
+			if prompt != test.prompt || failure != test.failure {
+				t.Errorf("got prompt %q and failure %q, want %q and %q", prompt, failure, test.prompt, test.failure)
 			}
 		})
 	}

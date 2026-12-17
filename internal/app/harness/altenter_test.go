@@ -38,7 +38,7 @@ func TestLeadingSpacesStayLiteralAtStartupAndInPlainMode(t *testing.T) {
 				history := edit.NewHistory("", historyLimit)
 				inputLine := edit.NewInput(history)
 				if isPlain {
-					self.acceptPlainInput(history, message)
+					self.acceptPrintedMessage(history, message)
 				} else {
 					self.acceptInitialInput(inputLine, history, message)
 					for report := range self.currentTurn.Events() {

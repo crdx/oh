@@ -13,6 +13,7 @@ type Result int
 
 const (
 	commandNotFoundMessage = "Command not found"
+	printOnlyMessage       = "Only snippets that send a prompt run in print mode"
 	sendAsMessageHint      = " (prepend a space to send)"
 	snippetNotFoundMessage = "Snippet not found"
 	snippetPrefix          = "//"
@@ -63,16 +64,46 @@ func Handle(registry slash.Registry, actions Actions, message string) (Result, s
 		return Handled, ""
 	}
 
+	if failure := notFound(registry, message); failure != "" {
+		return Rejected, failure
+	}
+	return Proceed, ""
+}
+
+func Prompt(registry slash.Registry, message string) (string, string) {
+	if LiteralSlash(message) {
+		return strings.TrimSpace(message), ""
+	}
+
+	invocation, found := registry.Find(message)
+	if found {
+		expansion, isExpandable, err := invocation.Expand()
+		if !isExpandable {
+			return "", fmt.Sprintf("%s: %s%s", printOnlyMessage, invocation.Name, sendAsMessageHint)
+		}
+		if err != nil {
+			return "", slash.FormatError(invocation, err) + sendAsMessageHint
+		}
+		return expansion, ""
+	}
+
+	if failure := notFound(registry, message); failure != "" {
+		return "", failure
+	}
+	return message, ""
+}
+
+func notFound(registry slash.Registry, message string) string {
 	name, isCommand := registry.CommandName(message)
 	if !isCommand {
-		return Proceed, ""
+		return ""
 	}
 
 	notFoundMessage := commandNotFoundMessage
 	if strings.HasPrefix(name, snippetPrefix) {
 		notFoundMessage = snippetNotFoundMessage
 	}
-	return Rejected, fmt.Sprintf("%s: %s%s", notFoundMessage, name, sendAsMessageHint)
+	return fmt.Sprintf("%s: %s%s", notFoundMessage, name, sendAsMessageHint)
 }
 
 func (self Actions) Emit(event agent.Event) {

@@ -266,12 +266,14 @@ func TestAStopKeyReachesTheTurnOnceTheCommandIsStopping(t *testing.T) {
 	endHeldHostCommand(t, self)
 }
 
-func TestAPrintedHostCommandIsAwaitedAndHeldForTheNextLine(t *testing.T) {
+func TestPrintModeRefusesAHostCommand(t *testing.T) {
 	var screenOutput bytes.Buffer
 	self := testConversation(t, &screenOutput)
 	self.settleAccess()
 	self.runMode.isPlain = true
+	wasRun := false
 	self.hostCommand.run = func(_ context.Context, _ string, command string, _ time.Duration, _ *hostcommand.Output) (hostcommand.Result, error) {
+		wasRun = true
 		return hostcommand.Result{Command: command}, nil
 	}
 
@@ -284,24 +286,13 @@ func TestAPrintedHostCommandIsAwaitedAndHeldForTheNextLine(t *testing.T) {
 	}
 	self.commands = fixtureRegistry(t, systemCommands)
 
-	self.acceptPlainInput(edit.NewHistory("", historyLimit), "/!ls")
+	self.acceptPrintedMessage(edit.NewHistory("", historyLimit), "/!ls")
 
-	if self.isHostCommandUnderway() {
-		t.Error("the command was left running, want it awaited")
+	if wasRun || self.isHostCommandUnderway() || self.currentTurn.Running() || len(self.recordedEvents) != 0 {
+		t.Error("print mode ran the host command, want it refused")
 	}
-	if self.currentTurn.Running() {
-		t.Error("the command started a turn, want it held for the next input line")
-	}
-	if len(self.pendingNotices.items) != 1 || len(self.settledNotes) != 0 {
-		t.Errorf(
-			"got %d pending notices and %d settled notes, want one pending notice",
-			len(self.pendingNotices.items), len(self.settledNotes),
-		)
-	}
-	if messages := submittedTexts(self.recordedEvents); slices.ContainsFunc(messages, func(message string) bool {
-		return strings.Contains(message, "ls")
-	}) {
-		t.Errorf("the pending command was recorded as sent: %q", messages)
+	if got := style.Plain(screenOutput.String()); !strings.Contains(got, "/! (prepend a space to send)") {
+		t.Errorf("got %q, want the refusal printed", got)
 	}
 }
 

@@ -44,16 +44,3 @@ index d483cf5..a478bfa 100644
 Said it.
 
 === an empty pipe asks nothing ===
-
-=== typed lines ask one each ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
-\e[48;2;52;53;65m first question                                                                                     \e[0m\r
-\e[48;2;52;53;65m                                                                                                    \e[0m\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
-Said it.\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[8C\e[?25h\e[?2026l\e]9;4;0\e\\\r
-\e]9;4;3\e\\\r
-\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
-\e[48;2;52;53;65m second question                                                                                    \e[0m\r
-\e[48;2;52;53;65m                                                                                                    \e[0m\r
-\e[?2026h\e[?25l\r\e[K\r
-Said it.\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[8C\e[?25h\e[?2026l\e]9;4;0\e\\\r

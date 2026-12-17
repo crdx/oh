@@ -1,3 +1,2 @@
-=== plain help ===
-Commands:
-  /help
+=== print mode refuses a command ===
+Only snippets that send a prompt run in print mode: /help (prepend a space to send)

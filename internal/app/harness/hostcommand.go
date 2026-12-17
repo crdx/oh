@@ -108,23 +108,6 @@ func (self *App) hostCommandRan(event agent.Event) {
 	}
 }
 
-func (self *App) awaitHostCommand() {
-	if !self.isHostCommandUnderway() {
-		return
-	}
-
-	for {
-		select {
-		case outcome := <-self.hostCommandOutcomes():
-			self.hostCommandEnded(outcome)
-			return
-		case receivedSignal := <-self.termination.signals:
-			self.termination.receivedSignal = receivedSignal
-			self.stopHostCommand()
-		}
-	}
-}
-
 func (self *App) endHostCommand() {
 	if !self.isHostCommandUnderway() {
 		return

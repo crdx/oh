@@ -1,7 +1,6 @@
 package harness
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -290,15 +289,9 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 	inputLine := edit.NewInput(history)
 	self.inputLine = inputLine
 
-	if self.runMode.isPrinting {
+	if self.runMode.isPrinting || self.claimTTY() != nil {
 		presentOpening()
 		self.print(history, message)
-		return self.transition
-	}
-
-	if err := self.claimTTY(); err != nil {
-		presentOpening()
-		self.plainly(history, message)
 		return self.transition
 	}
 
@@ -1478,11 +1471,7 @@ func (self *App) openDialog(content overlay.Content, origin string) {
 
 func (self *App) showFeedback(source feedback.Source, message feedback.Message) {
 	if self.runMode.isPlain {
-		text := message.Text
-		if !message.HasOwnStyle {
-			text = painter.NoticeStyle(message.Status)(text)
-		}
-		self.screen.Line(text)
+		self.screen.Line(painter.NoticeStyle(message.Status)(message.Text))
 		return
 	}
 
@@ -2120,70 +2109,20 @@ func (self *App) print(history *edit.History, message string) {
 		self.termination.signals = nil
 	}()
 
-	self.acceptPlainInput(history, message)
+	self.acceptPrintedMessage(history, message)
 }
 
-func (self *App) plainly(history *edit.History, initialMessage string) {
-	self.runMode.isPlain = true
-	defer func() { self.runMode.isPlain = false }()
-
-	if keyboard := self.getKeyboard(); tty.Is(keyboard) {
-		self.acceptTypedLines(history, initialMessage, keyboard)
-		return
-	}
-
-	self.acceptPlainInput(history, initialMessage)
-}
-
-func (self *App) acceptTypedLines(history *edit.History, initialMessage string, source io.Reader) {
-	self.acceptPlainInput(history, initialMessage)
-	if self.isTransitionRequested() {
-		return
-	}
-
-	reader := bufio.NewScanner(source)
-
-	for reader.Scan() {
-		message := reader.Text()
-		if !dispatch.LiteralSlash(message) {
-			message = strings.TrimSpace(message)
-		}
-		self.acceptPlainInput(history, message)
-		if self.isTransitionRequested() {
-			return
-		}
-	}
-
-	if err := reader.Err(); err != nil {
-		fmt.Fprintln(os.Stderr, style.Error(fmt.Errorf("could not read input: %w", err)))
-	}
-}
-
-func (self *App) acceptPlainInput(history *edit.History, message string) {
+func (self *App) acceptPrintedMessage(history *edit.History, message string) {
 	if message == "" {
 		return
 	}
-	if self.handleCommand(message) == dispatch.Proceed {
-		if dispatch.LiteralSlash(message) {
-			history.Add(message)
-			self.start(strings.TrimSpace(message))
-			self.waitForCurrentTurn()
-		} else {
-			self.ask(history, message)
-		}
+	prompt, failure := dispatch.Prompt(self.commands, message)
+	if failure != "" {
+		self.showFeedback(feedback.Command, feedback.Message{Text: failure, Status: agent.ErrorStatus})
 		return
 	}
-
 	history.Add(message)
-	self.awaitHostCommand()
-	if self.currentTurn.Running() {
-		self.waitForCurrentTurn()
-	}
-}
-
-func (self *App) ask(history *edit.History, message string) {
-	history.Add(message)
-	self.start(message)
+	self.start(prompt)
 	self.waitForCurrentTurn()
 }
 

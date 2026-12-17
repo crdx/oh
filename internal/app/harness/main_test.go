@@ -6246,6 +6246,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"picker-menu":              {".ansi", ".screen"},
 		"plain-input":              {".ansi", ".screen"},
 		"print-arguments":          {".txt"},
+		"print-mode":               {".txt"},
 		"priority-approval":        {".ansi", ".screen"},
 		"prompt-arguments":         {".txt"},
 		"queued-messages":          {".ansi", ".screen"},
@@ -8088,6 +8089,14 @@ func firstUserMessage(storedSession *store.Session) string {
 }
 
 func TestAnInterruptedPrintSessionCanBeResumed(t *testing.T) {
+	for name, flags := range map[string][]string{"with -p": {"-p"}, "without a terminal": nil} {
+		t.Run(name, func(t *testing.T) { interruptPrintSession(t, flags) })
+	}
+}
+
+func interruptPrintSession(t *testing.T, flags []string) {
+	t.Helper()
+
 	binary := buildTestBinary(t)
 	endpoint := sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{{Say: "Resumed."}}})
 	requestStarted := make(chan struct{})
@@ -8114,7 +8123,7 @@ func TestAnInterruptedPrintSessionCanBeResumed(t *testing.T) {
 		backend.EndpointVariable+"="+endpoint.Addresses(server.URL)[sim.Completions],
 	)
 	command := exec.CommandContext( //nolint:gosec // running the binary under test
-		t.Context(), binary, "-p", "--yolo", "-m", "opencode-go/fake", "first question",
+		t.Context(), binary, append(flags, "--yolo", "-m", "opencode-go/fake", "first question")...,
 	)
 	command.Dir = workspaceDirectory
 	command.Env = environment
@@ -13265,7 +13274,7 @@ func TestGoldenFeedbackDrawsEveryVisibleState(t *testing.T) {
 	compareWithGolden(t, "feedback", ".ansi", passes)
 	compareWithGolden(t, "feedback", ".screen", shownPasses(t, passes))
 	compareWithGolden(t, "feedback", ".txt", map[string]func() string{
-		"plain help": func() string { return plainFeedback(t) },
+		"print mode refuses a command": func() string { return plainFeedback(t) },
 	})
 }
 
@@ -14053,12 +14062,12 @@ func plainFeedback(t *testing.T) string {
 			return nil
 		},
 	})
-	self.handleCommand("/help")
+	self.acceptPrintedMessage(edit.NewHistory("", historyLimit), "/help")
 	self.screen.End()
 	return strings.TrimSuffix(style.Plain(screenOutput.String()), "\n")
 }
 
-func TestAHeadlessSessionAnswersOneCommandAndStops(t *testing.T) {
+func TestAHeadlessSessionRefusesACommandAndStops(t *testing.T) {
 	var screenOutput bytes.Buffer
 	self := slashCommandFixture(t, caps.Read)
 	self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines).AppendOnly()
@@ -14074,8 +14083,9 @@ func TestAHeadlessSessionAnswersOneCommandAndStops(t *testing.T) {
 	self.print(edit.NewHistory("", 0), "/help")
 
 	requireNothingWasDrawnOver(t, screenOutput.String())
-	if got := style.Plain(screenOutput.String()); got != "Commands:\r\n  /help\r\n" {
-		t.Errorf("got %q", got)
+	want := "Only snippets that send a prompt run in print mode: /help (prepend a space to send)\r\n"
+	if got := style.Plain(screenOutput.String()); got != want || len(self.recordedEvents) != 0 {
+		t.Errorf("got %q and %d events, want %q alone", got, len(self.recordedEvents), want)
 	}
 }
 
@@ -17150,32 +17160,6 @@ func TestSlashCommandCanAddSelfStyledFeedback(t *testing.T) {
 	}, feedback.Message{Text: "fixture notice", HasOwnStyle: true})
 }
 
-func TestPlainCommandFeedbackIsPrintedWithoutEnteringConversationHistory(t *testing.T) {
-	var screenOutput bytes.Buffer
-	self := slashCommandFixture(t, caps.Read)
-	self.screen = output.New(&screenOutput)
-	self.runMode.isPlain = true
-	self.commands = fixtureCommandRegistry(t, slash.Command{
-		Name: "help",
-		Run: func(context slash.Context, _ slash.Arguments) error {
-			context.Notice("Commands:\n  /help")
-			return nil
-		},
-	})
-
-	if got := self.handleCommand("/help"); got != dispatch.Handled {
-		t.Fatalf("got slash input result %d", got)
-	}
-	self.screen.End()
-
-	if len(self.recordedEvents) != 0 {
-		t.Errorf("plain command feedback entered conversation events: %+v", self.recordedEvents)
-	}
-	if !strings.Contains(style.Plain(screenOutput.String()), "Commands:\n  /help") {
-		t.Errorf("plain command feedback was not printed: %q", style.Plain(screenOutput.String()))
-	}
-}
-
 const plainInputDiff = "diff --git a/agent/agent.go b/agent/agent.go\n" +
 	"index d483cf5..a478bfa 100644\n" +
 	"@@ -1,3 +1,3 @@\n" +
@@ -17188,7 +17172,6 @@ const (
 	plainInputPiped plainInputScenario = iota
 	plainInputPipedAfterPrompt
 	plainInputPipedAndPrinted
-	plainInputTypedLines
 	plainInputPipedNothing
 	plainInputPipedUnsized
 )
@@ -17199,8 +17182,7 @@ func TestGoldenPlainInputDrawsEveryVisibleState(t *testing.T) {
 		"a piped prompt follows a given one": func() string {
 			return plainInputStream(t, plainInputPipedAfterPrompt)
 		},
-		"a piped prompt printed":   func() string { return plainInputStream(t, plainInputPipedAndPrinted) },
-		"typed lines ask one each": func() string { return plainInputStream(t, plainInputTypedLines) },
+		"a piped prompt printed": func() string { return plainInputStream(t, plainInputPipedAndPrinted) },
 		"an empty pipe asks nothing": func() string {
 			return plainInputStream(t, plainInputPipedNothing)
 		},
@@ -17233,15 +17215,7 @@ func plainInputStream(t *testing.T, scenario plainInputScenario) string {
 		pipedSource = "\n\n"
 	case plainInputPipedUnsized:
 		self.screen = output.New(&screenOutput)
-	case plainInputPiped, plainInputPipedAndPrinted, plainInputTypedLines:
-	}
-
-	if scenario == plainInputTypedLines {
-		self.runMode.isPlain = true
-		self.acceptTypedLines(history, "", strings.NewReader("first question\nsecond question\n"))
-		self.screen.End()
-
-		return screenOutput.String()
+	case plainInputPiped, plainInputPipedAndPrinted:
 	}
 
 	pipedPrompt, err := startup.ReadPipedPrompt(strings.NewReader(pipedSource))
@@ -17259,7 +17233,7 @@ func plainInputStream(t *testing.T, scenario plainInputScenario) string {
 	}
 
 	self.runMode.isPlain = true
-	self.acceptPlainInput(history, startup.JoinPipedPrompt(givenPrompt, pipedPrompt))
+	self.acceptPrintedMessage(history, startup.JoinPipedPrompt(givenPrompt, pipedPrompt))
 	self.screen.End()
 
 	return screenOutput.String()
@@ -17286,22 +17260,9 @@ func TestAPipedPromptAsksOneQuestionOfEverythingItWasGiven(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	self.acceptPlainInput(edit.NewHistory("", historyLimit), prompt)
+	self.acceptPrintedMessage(edit.NewHistory("", historyLimit), prompt)
 
 	want := []string{strings.TrimSpace(piped)}
-	if got := recordedUserMessages(self.recordedEvents); !slices.Equal(got, want) {
-		t.Errorf("got user messages %q, want %q", got, want)
-	}
-}
-
-func TestTypedPlainLinesEachAskAQuestionOfTheirOwn(t *testing.T) {
-	var screenOutput bytes.Buffer
-	self := testConversation(t, &screenOutput)
-	self.runMode.isPlain = true
-
-	self.acceptTypedLines(edit.NewHistory("", historyLimit), "", strings.NewReader("one\ntwo\n"))
-
-	want := []string{"one", "two"}
 	if got := recordedUserMessages(self.recordedEvents); !slices.Equal(got, want) {
 		t.Errorf("got user messages %q, want %q", got, want)
 	}
@@ -17467,7 +17428,7 @@ func TestPlainSnippetInputWaitsForTheRenderedPrompt(t *testing.T) {
 
 	historyPath := filepath.Join(t.TempDir(), "history")
 	history := edit.NewHistory(historyPath, historyLimit)
-	self.acceptPlainInput(history, "//ask why now")
+	self.acceptPrintedMessage(history, "//ask why now")
 
 	var userMessages []string
 	for _, event := range self.recordedEvents {
@@ -17515,7 +17476,7 @@ func TestATurnCutShortIsPokedAndWaitedForBeforeTheNextInput(t *testing.T) {
 	self := testConversation(t, &screenOutput)
 	self.agent = agent.New("", &cutShortProvider{}, nil)
 
-	self.ask(edit.NewHistory("", historyLimit), "get on with it")
+	self.acceptPrintedMessage(edit.NewHistory("", historyLimit), "get on with it")
 
 	if self.currentTurn.Running() {
 		t.Error("the poked turn was left running")
