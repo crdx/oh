@@ -21,14 +21,6 @@ const TmpDir = sandbox.TmpDir
 
 var errUnconfined = errors.New("sandbox.Direct refuses an unconfined policy")
 
-func Init() {
-	sandbox.Init()
-}
-
-func Supported(ctx context.Context) error {
-	return sandbox.Supported(ctx)
-}
-
 func Direct() Runner {
 	return directRunner{inner: sandbox.Direct()}
 }

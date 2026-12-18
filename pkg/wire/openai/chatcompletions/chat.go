@@ -15,8 +15,6 @@ import (
 	"crdx.org/oh/pkg/wire/openai/internal/imagehistory"
 )
 
-var Efforts = []string{"none", "minimal", "low", "medium", "high", "xhigh", "max"}
-
 const (
 	asideTimeout = 30 * time.Second
 )

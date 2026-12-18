@@ -226,8 +226,6 @@ func exec(
 	return reportText, metrics, nil
 }
 
-var ErrCommandFailed = tool.ErrCommandFailed
-
 func runLive(
 	ctx context.Context,
 	runner sandbox.Runner,

@@ -98,16 +98,6 @@ func Confirm(ctx context.Context, broker *Broker, confirmation Confirmation) err
 	return confirmationResult(index, err)
 }
 
-func ConfirmWithTimeout(
-	ctx context.Context,
-	broker *Broker,
-	confirmation Confirmation,
-	lapseAfter time.Duration,
-) error {
-	index, err := broker.AskWithTimeout(ctx, confirmation.Question(), lapseAfter)
-	return confirmationResult(index, err)
-}
-
 func confirmationResult(index int, err error) error {
 	switch {
 	case errors.Is(err, ErrCancelled):

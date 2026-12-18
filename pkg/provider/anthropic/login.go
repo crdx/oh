@@ -13,7 +13,6 @@ import (
 	"net/url"
 	"time"
 
-	"crdx.org/oh/internal/browser"
 	"crdx.org/oh/internal/oauth"
 	"crdx.org/oh/internal/req"
 )
@@ -31,10 +30,6 @@ const (
 )
 
 const chill = 5 * time.Minute
-
-func Login(ctx context.Context) error {
-	return LoginWithAddress(ctx, printAuthorisationAddress)
-}
 
 func LoginWithAddress(ctx context.Context, presentAddress func(string)) error {
 	return LoginWithRedirect(ctx, presentAddress, nil)
@@ -84,18 +79,6 @@ func callbackAddress() string {
 	}
 
 	return callbackHost
-}
-
-func printAuthorisationAddress(address string) {
-	fmt.Println("Visit this address to authorise:")
-	fmt.Println()
-	fmt.Println("  " + address)
-	fmt.Println()
-	if err := browser.Open(address); err != nil {
-		fmt.Println("Could not open a browser:", err)
-		fmt.Println("Visit the address above to continue.")
-		fmt.Println()
-	}
 }
 
 func authoriseAddress(token string) string {

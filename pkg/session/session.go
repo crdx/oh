@@ -694,15 +694,6 @@ func ListMeta(directory string) ([]*Meta, error) {
 	return metadata, nil
 }
 
-func ReadMetaFromJournal(directory string, name string, listingData json.RawMessage) (*Meta, error) {
-	storedSession, err := Read(directory, name)
-	if err != nil {
-		return nil, err
-	}
-
-	return MetaFromSession(storedSession, listingData), nil
-}
-
 func MetaFromSession(storedSession *Session, listingData json.RawMessage) *Meta {
 	meta := Meta{
 		Version:   MetaFormat,

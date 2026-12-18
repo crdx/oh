@@ -12,10 +12,6 @@ type Scenario = sim.Scenario
 
 type Turn = sim.Turn
 
-type Call = sim.Call
-
-type Duration = sim.Duration
-
 type Request = sim.Request
 
 type Endpoint struct {

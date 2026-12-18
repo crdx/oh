@@ -79,8 +79,7 @@ var (
 	Spinner Style = accent()
 	Prompt  Style = accent()
 
-	ChosenRow            Style = accent()
-	ChosenRunningSession Style = decorate(col.Italic, ChosenRow)
+	ChosenRow Style = accent()
 
 	Simulation Style = simulationGradientStyle()
 
