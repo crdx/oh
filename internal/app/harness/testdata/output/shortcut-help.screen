@@ -47,7 +47,6 @@
           │   s                  List: Stop the chosen task                              │
           │   r                  List: Restart the chosen task                           │
           │   d                  List: Stop and remove the chosen task                   │
-          │   f                  List: Show or hide foreground calls                     │
           │                                                                              │
           │ Editing                                                                      │
           │   ^R                 Search input history; repeat for the previous match     │
@@ -65,6 +64,7 @@
           │                      s: Subagents                                            │
           │                      n: Network                                              │
           │                      l: Lookup                                               │
+          │                                                                              │
           │                                                                              │
           │                                                                              │
           │                                                                              │

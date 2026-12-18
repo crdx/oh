@@ -86,9 +86,8 @@ func fixtureTasks() (Tasks, *taskActions) {
 	}
 
 	managedTasks := Tasks{
-		List:    func() []tasks.Snapshot { return listing },
-		ListAll: func() []tasks.Snapshot { return listing },
-		Status:  find,
+		List:   func() []tasks.Snapshot { return listing },
+		Status: find,
 		Output: func(name string) (tasks.Snapshot, error) {
 			snapshot, err := find(name)
 			snapshot.Output = "Serving HTTP on localhost port 8080 ...\n"
@@ -139,7 +138,6 @@ func withListing(managedTasks Tasks, list func() []tasks.Snapshot) Tasks {
 		return tasks.Snapshot{}, errNoSuchTask
 	}
 	managedTasks.List = list
-	managedTasks.ListAll = list
 	managedTasks.Status = find
 	managedTasks.Output = find
 	return managedTasks
@@ -400,46 +398,6 @@ func TestTheTasksCommandIsAbsentWithoutAManager(t *testing.T) {
 	}
 }
 
-func foregroundTasksFixture(t *testing.T) Tasks {
-	t.Helper()
-
-	managedTasks, _ := fixtureTasks()
-	foreground := tasks.Snapshot{
-		ID: "bash-9", ToolName: "bash", Invocation: bashInvocation("echo hi"), State: tasks.Done, Run: 1,
-		StartedAt: time.Now().Add(-time.Second), EndedAt: time.Now(),
-	}
-	managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return nil })
-	managedTasks.ListAll = func() []tasks.Snapshot { return []tasks.Snapshot{foreground} }
-	return managedTasks
-}
-
-func TestTheForegroundKeyShowsAndHidesForegroundCalls(t *testing.T) {
-	context, err := openTasks(t, foregroundTasksFixture(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-	view := context.view
-	rows := func() string {
-		return style.Plain(strings.Join(view.Draw(120, 20), "\n"))
-	}
-
-	if rows() != tr.NoTasks || strings.Contains(rows(), "bash-9") {
-		t.Fatalf("got %q, want no tasks listed before f", rows())
-	}
-	if !view.Apply(key.Key{Code: key.Rune, Value: foregroundTasksKey}) {
-		t.Fatal("the dialog did not use f")
-	}
-	if !strings.Contains(rows(), "bash-9") {
-		t.Errorf("f did not show the foreground call: %q", rows())
-	}
-	if view.Apply(key.Key{Code: key.Rune, Value: foregroundTasksKey}) {
-		t.Fatal("the dialog kept the pane after f hid it")
-	}
-	if strings.Contains(rows(), "bash-9") {
-		t.Errorf("f did not hide the foreground call: %q", rows())
-	}
-}
-
 func TestTheShortcutReferenceListsEveryTaskKey(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	listed := map[string]bool{}
@@ -448,7 +406,7 @@ func TestTheShortcutReferenceListsEveryTaskKey(t *testing.T) {
 			listed[section.Heading+" "+shortcut.Keys] = true
 		}
 	}
-	for _, action := range managedTasks.actions(newCommandTestContext(t), new(bool)) {
+	for _, action := range managedTasks.actions(newCommandTestContext(t)) {
 		if !listed["Tasks "+string(action.Letter)] {
 			t.Errorf("the shortcut reference leaves out %c", action.Letter)
 		}

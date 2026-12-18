@@ -25,17 +25,15 @@ import (
 const TasksCommandName = "tasks"
 
 const (
-	stopTaskKey        = 's'
-	restartTaskKey     = 'r'
-	discardTaskKey     = 'd'
-	foregroundTasksKey = 'f'
+	stopTaskKey    = 's'
+	restartTaskKey = 'r'
+	discardTaskKey = 'd'
 )
 
 const runKeySeparator = "/"
 
 type Tasks struct {
 	List         func() []tasks.Snapshot
-	ListAll      func() []tasks.Snapshot
 	Status       func(name string) (tasks.Snapshot, error)
 	Output       func(name string) (tasks.Snapshot, error)
 	Stop         func(name string, reason string) error
@@ -45,7 +43,7 @@ type Tasks struct {
 }
 
 func (self Tasks) isConfigured() bool {
-	return self.List != nil && self.ListAll != nil && self.Status != nil && self.Output != nil && self.Stop != nil &&
+	return self.List != nil && self.Status != nil && self.Output != nil && self.Stop != nil &&
 		self.Restart != nil && self.Discard != nil && self.DescribeCall != nil
 }
 
@@ -68,17 +66,15 @@ func tasksCommand(managedTasks Tasks) slash.Command {
 }
 
 func tasksDialog(context slash.Context, managedTasks Tasks) *explorer.View {
-	isForegroundShown := false
-	items := func() []explorer.Item { return managedTasks.items(isForegroundShown) }
 	return explorer.New(explorer.Options{
 		Title:       tr.TasksDialogTitle,
 		Empty:       tr.NoTasks,
-		InitialItem: initialActivityItem(items()),
-		Items:       items,
+		InitialItem: initialActivityItem(managedTasks.items()),
+		Items:       managedTasks.items,
 		Open: func(key string) overlay.Content {
 			return modal.Live(func() (modal.Content, error) { return managedTasks.outputDialog(key) })
 		},
-		Actions: managedTasks.actions(context, &isForegroundShown),
+		Actions: managedTasks.actions(context),
 	})
 }
 
@@ -112,7 +108,7 @@ func parseRunKey(key string) (string, int, bool) {
 	return name, run, err == nil
 }
 
-func (self Tasks) actions(context slash.Context, isForegroundShown *bool) []explorer.Action {
+func (self Tasks) actions(context slash.Context) []explorer.Action {
 	report := func(run func(slash.Context, Tasks, string) error) func(string) {
 		return func(name string) {
 			if _, _, isEarlierRun := parseRunKey(name); isEarlierRun {
@@ -127,17 +123,12 @@ func (self Tasks) actions(context slash.Context, isForegroundShown *bool) []expl
 		{Letter: stopTaskKey, Run: report(stopTask)},
 		{Letter: restartTaskKey, Run: report(restartTask)},
 		{Letter: discardTaskKey, Run: report(discardTask)},
-		{Letter: foregroundTasksKey, Run: func(string) { *isForegroundShown = !*isForegroundShown }},
 	}
 }
 
-func (self Tasks) items(isForegroundIncluded bool) []explorer.Item {
-	list := self.List
-	if isForegroundIncluded {
-		list = self.ListAll
-	}
+func (self Tasks) items() []explorer.Item {
 	var activities []activity
-	for _, task := range list() {
+	for _, task := range self.List() {
 		activities = append(activities, taskActivity(task))
 		for _, previous := range task.Previous {
 			activities = append(activities, runActivity(task.ID, previous))

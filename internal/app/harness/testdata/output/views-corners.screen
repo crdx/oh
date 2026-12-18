@@ -154,7 +154,7 @@ The readme│   ^/ or ^?           Toggle this reference                        
           │   ^L                 Repaint the conversation                               █│
 tame-adder│   ^,                 Cycle the view                                         █│
           │   ^O                 Toggle the subagents dialog                            █│
-          │   ^T                 Toggle the tasks dialog                                ░│
+          │   ^T                 Toggle the tasks dialog                                █│
  start one│   ^D                 Quit when idle with an empty draft                     ░│
           │   Alt+Enter          Draft: Send now, stopping any running turn             ░│
           │   Enter              Draft: Send when idle, queue during a turn             ░│

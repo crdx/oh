@@ -10,7 +10,7 @@ import (
 	"crdx.org/oh/pkg/tool"
 )
 
-func TestTheTasksDialogCanListForegroundCalls(t *testing.T) {
+func TestTheTasksDialogLeavesOutForegroundCalls(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())
 		defer manager.Close()
@@ -27,10 +27,7 @@ func TestTheTasksDialogCanListForegroundCalls(t *testing.T) {
 
 		managed := managedTasks(t.Context(), manager, func(tasks.Snapshot) call.Label { return call.Label{} })
 		if listed := managed.List(); len(listed) != 0 {
-			t.Errorf("the tasks dialog listed a foreground call by default: %+v", listed)
-		}
-		if listed := managed.ListAll(); len(listed) != 1 || listed[0].ID != snapshot.ID {
-			t.Errorf("the foreground key has no foreground call to show: %+v", listed)
+			t.Errorf("the tasks dialog listed a foreground call: %+v", listed)
 		}
 	})
 }

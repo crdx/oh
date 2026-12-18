@@ -26,7 +26,6 @@ func dialogShortcutFixture(t *testing.T) *App {
 		},
 		Tasks: commands.Tasks{
 			List:         func() []tasks.Snapshot { return nil },
-			ListAll:      func() []tasks.Snapshot { return nil },
 			Status:       snapshot,
 			Output:       snapshot,
 			Stop:         func(string, string) error { return nil },

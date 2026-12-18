@@ -51,7 +51,6 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			when("s", "List", "Stop the chosen task"),
 			when("r", "List", "Restart the chosen task"),
 			when("d", "List", "Stop and remove the chosen task"),
-			when("f", "List", "Show or hide foreground calls"),
 		),
 		section("Editing",
 			key("^R", "Search input history; repeat for the previous match"),
