@@ -12,9 +12,6 @@ I will remember the task history.\e[?25h\e[?2026l\r
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m ⚙️ Task \e]8;;oh://task-result?ended=1787495529000000000&run=1&session=tame-impala&task=bash-1\e\\\e[38;2;192;128;80mbash-1\e[0m\e[48;2;48;58;67m\e]8;;\e\\ failed after 0.0s: exited 1                                                         \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m    \e[38;2;150;152;150mexit(1):\e[0m\e[48;2;48;58;67m                                                                                        \e[0m\r
-\e[48;2;48;58;67m    \e[38;2;150;152;150mbroken build\e[0m\e[48;2;48;58;67m                                                                                    \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 The new build used the next unused task ID and reported its failure.\e[K\r\e[68C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[68C\e[?25h\e[?2026l\r

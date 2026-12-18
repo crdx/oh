@@ -116,17 +116,8 @@ func drawChildWindowCase(t *testing.T, scene childWindowCase, columns int, lines
 				Subject: fmt.Sprintf("query %d", index),
 			})
 		}
-		if scene.reports > 0 {
-			reports := make([]subagentrecord.Report, scene.reports)
-			names := make([]string, scene.reports)
-			for index := range reports {
-				names[index] = fmt.Sprintf("tame-adder-%d", index)
-				reports[index] = subagentrecord.Report{
-					Name: names[index], State: subagentrecord.Done,
-					Answer: fmt.Sprintf("Report %d\n", index) + strings.Repeat("A line of verified detail.\n", scene.reportLines),
-				}
-			}
-			paint.DrawEvent(subagentrecord.DeliveryEvent(names, "report", reports))
+		for index := range scene.reports {
+			paint.DrawEvent(tallReport(fmt.Sprintf("report-%d", index), scene.reportLines))
 		}
 		if scene.extraNotice {
 			screen.Line("a separate harness notice")
@@ -195,10 +186,7 @@ func drawPictureBesideReport(t *testing.T, columns int, lines int) (string, stri
 			Kind: agent.ToolCallResultEvent, ID: "picture", Name: "read",
 			Picture: reference, Status: agent.SuccessStatus,
 		})
-		paint.DrawEvent(subagentrecord.DeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
-			Name: "tame-adder", State: subagentrecord.Done,
-			Answer: strings.Repeat("A line of verified detail.\n", 30),
-		}}))
+		paint.DrawEvent(tallReport("report", 30))
 		screen.Footer([]string{"> "}, 0, 2)
 		live = drawn.String()
 		for range 3 {
@@ -217,4 +205,14 @@ func drawPictureBesideReport(t *testing.T, columns int, lines int) (string, stri
 		settled = drawn.String()
 	})
 	return live, settled
+}
+
+func tallReport(name string, rows int) agent.Event {
+	names := make([]string, rows)
+	reports := make([]subagentrecord.Report, rows)
+	for index := range reports {
+		names[index] = fmt.Sprintf("%s-%d", name, index)
+		reports[index] = subagentrecord.Report{Name: names[index], State: subagentrecord.Done}
+	}
+	return subagentrecord.DeliveryEvent(names, "report", reports)
 }

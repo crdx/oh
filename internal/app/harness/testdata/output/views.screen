@@ -7,14 +7,8 @@ $ sleep 60 1m
 $ sleep 61
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The parser is in parse.go.
-
+ 🐍 Subagent tame-adder has finished
  ⚙️ Task build (bash) failed: exited 2
-
-    undefined: getWidth
-    exit status 1
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -46,9 +40,7 @@ tame-alpaca is counting them.
 tame-alpaca is counting them.
 
 
- ⏳ Subagent tame-alpaca has finished:
-
-    There are three TODOs.
+ ⏳ Subagent tame-alpaca has finished
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -66,9 +58,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The parser is in parse.go.
+ 🐍 Subagent tame-adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.
@@ -108,9 +98,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The parser is in parse.go.
+ 🐍 Subagent tame-adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.
@@ -149,9 +137,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The parser is in parse.go.
+ 🐍 Subagent tame-adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.
@@ -214,9 +200,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The parser is in parse.go.
+ 🐍 Subagent tame-adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.

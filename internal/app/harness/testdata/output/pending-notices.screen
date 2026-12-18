@@ -36,25 +36,17 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-=== 4b an ended task with output standing ===
+=== 4b an ended task with an intent standing ===
 
  ⏳ Task build (bash) failed: exited 1 (Building every package once more)
-
-    go build ./...
-    ⋮ 2 more lines
-    exit status 1
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-=== 4c an ended task with output flushed ===
+=== 4c an ended task with an intent flushed ===
 
  ⚙️ Task build (bash) failed: exited 1 (Building every package once more)
-
-    go build ./...
-    ⋮ 2 more lines
-    exit status 1
 
 
 Model returned no reply.
@@ -146,9 +138,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 1 restored and standing ===
 
- ⏳ Subagent tame-adder has finished:
-
-    2+2 = 4
+ ⏳ Subagent tame-adder has finished
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -156,9 +146,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 2 restored after one return ===
 
- ⏳ Subagent tame-adder has finished:
-
-    2+2 = 4
+ ⏳ Subagent tame-adder has finished
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -166,9 +154,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 3 restored and flushed ===
 
- 🐍 Subagent tame-adder has finished:
-
-    2+2 = 4
+ 🐍 Subagent tame-adder has finished
 
 
 Model returned no reply.
@@ -178,9 +164,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 6 a restored message standing ===
 
- ⏳ Subagent tame-adder interjects:
-
-    Halfway there.
+ ⏳ Subagent tame-adder has interjected
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -188,9 +172,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 7 a restored message flushed ===
 
- 🐍 Subagent tame-adder interjects:
-
-    Halfway there.
+ 🐍 Subagent tame-adder has interjected
 
 
 Model returned no reply.
@@ -200,13 +182,8 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagents 4 restored together and standing ===
 
- ⏳ Subagent tame-adder has finished:
-
-    2+2 = 4
-
- ⏳ Subagent tame-alpaca has finished:
-
-    2+2 = 4
+ ⏳ Subagent tame-adder has finished
+ ⏳ Subagent tame-alpaca has finished
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -214,13 +191,8 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagents 5 restored together and flushed ===
 
- 🐍 Subagent tame-adder has finished:
-
-    2+2 = 4
-
- 🦙 Subagent tame-alpaca has finished:
-
-    2+2 = 4
+ 🐍 Subagent tame-adder has finished
+ 🦙 Subagent tame-alpaca has finished
 
 
 Model returned no reply.

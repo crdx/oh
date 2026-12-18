@@ -11,7 +11,6 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/painter"
@@ -397,10 +396,7 @@ func rememberBackgroundApproval(t *testing.T, broker *question.Broker) {
 func drawBackgroundApprovalNotice(t *testing.T, event agent.Event) string {
 	t.Helper()
 	var output strings.Builder
-	drawn, areSaid := painter.DrawnNotices(event, painter.NoticeDrawing{
-		Introductions: painter.NewIntroductions(),
-		Toggles:       experimental.New(map[string]any{string(experimental.TaskOutputLines): int64(0)}),
-	})
+	drawn, areSaid := painter.DrawnNotices(event, painter.NoticeDrawing{Introductions: painter.NewIntroductions()})
 	if !areSaid || len(drawn) != 1 {
 		t.Fatalf("drawn notices: %+v", drawn)
 	}

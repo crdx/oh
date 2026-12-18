@@ -13,8 +13,5 @@ $ release build ✓ backgrounded (named "bash-1"); end your turn to wait
 
  ⚙️ Task bash-1 failed after 0.0s: exited 1
 
-    exit(1):
-    broken build
-
 
 The new build used the next unused task ID and reported its failure.

@@ -22,8 +22,6 @@ restart build
 
  ⚙️ Task build (bash) run 2 finished after 0.0s
 
-    restarted command
-
 
 cat build 3L
 discard build

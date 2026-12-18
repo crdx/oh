@@ -1052,7 +1052,6 @@ var experimentalMinimums = []struct {
 	minimum int64
 }{
 	{name: experimental.MaximumRunningTasks, minimum: 1},
-	{name: experimental.TaskOutputLines, minimum: 0},
 }
 
 func validateExperimentalMinimums(config *Config, meta toml.MetaData) error {

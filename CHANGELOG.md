@@ -6,6 +6,7 @@
 
 - Hide image previews from rendering with read tool by default
 - Show subagent reports and interjections as a single line
+- Remove the task_output_lines setting; task notices always show one line
 - Hide reasoning in default view, and cycle through views with ctrl+,
 - Toggle subagents dialog with ctrl+o, and tasks dialog with ctrl+t
 - Replace the task and sub commands with the tasks and subs dialogs

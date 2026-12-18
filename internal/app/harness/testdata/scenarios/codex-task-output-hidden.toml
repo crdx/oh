@@ -2,9 +2,7 @@ provider = "codex"
 model = "gpt-5.6-sol"
 effort = "medium"
 end-task-before-first = "build"
-end-task-output = "ok  crdx.org/oh/internal/app/config\nok  crdx.org/oh/internal/app/painter\nok  crdx.org/oh/internal/app/taskrecord\nok  crdx.org/oh/internal/app/toolresult\nok  crdx.org/oh/internal/toolresult\nok  crdx.org/oh/pkg/agent\nok  crdx.org/oh/pkg/tasks\n--- FAIL: TestDraw (0.00s)\nFAIL crdx.org/oh/cmd/oh"
-end-task-intent = "Running every package test once more"
-task-output-lines = 3
+end-task-output = "Usage:\n  oh [options]         Start a session\n  oh --help            Show help\ncmd/oh/draw.go:41:9: undefined: getWidth"
 
 [first]
 prompt = "what happened to the build"

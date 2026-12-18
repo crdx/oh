@@ -2,14 +2,12 @@ package painter
 
 import (
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/conditions"
 	"crdx.org/oh/internal/app/environment"
-	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/hostcommand"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/markdown"
@@ -34,7 +32,6 @@ const (
 	harnessMark             = "🤖"
 	taskMark                = "⚙️"
 	unwrappedPreviewColumns = 1 << 16
-	everyTaskOutputLine     = math.MaxInt32
 )
 
 var sendHint = fmt.Sprintf(tr.SendHint, "double-enter")
@@ -261,7 +258,6 @@ type NoticeLink struct {
 
 type NoticeDrawing struct {
 	Introductions *Introductions
-	Toggles       *experimental.Toggles
 	SessionName   string
 }
 
@@ -291,7 +287,7 @@ func DrawnNotices(event agent.Event, drawing NoticeDrawing) ([]Notice, bool) {
 	}
 	if completion, isEnded := taskrecord.CompletionOf(event); isEnded {
 		notice := Notice{
-			Text:     completion.NoticeWithin(drawing.Toggles.GetWholeNumber(experimental.TaskOutputLines, everyTaskOutputLine)),
+			Text:     completion.Heading(),
 			Mark:     taskMark,
 			Intent:   completion.Intent(),
 			ToolName: completion.Snapshot.ToolName,

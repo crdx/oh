@@ -21,9 +21,7 @@ Turn stopped because the user pressed escape.
 Turn stopped because the user pressed escape.
 
 
- ⏳ Subagent tame-adder has finished:
-
-    The tests passed.
+ ⏳ Subagent tame-adder has finished
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -33,9 +31,7 @@ Turn stopped because the user pressed escape.
 Turn stopped because the user pressed escape.
 
 
- ⏳ Subagent tame-adder interjects:
-
-    The tests are running.
+ ⏳ Subagent tame-adder has interjected
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -46,9 +42,6 @@ Turn stopped because the user pressed escape.
 
 
  ⏳ Task build (bash) failed: exited 2
-
-    undefined: getWidth
-    exit status 1
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────

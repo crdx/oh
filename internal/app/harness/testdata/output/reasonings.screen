@@ -1306,10 +1306,6 @@ holds one.
 
  ⚙️ Task build (bash) failed after 12s: exited 2
 
-    go build ./...
-    cmd/oh/draw.go:41:9: undefined: getWidth
-    exit status 1
-
 
 Checking one.go
 
@@ -1333,10 +1329,6 @@ The build failed on an undefined getWidth, and the read has to come first.
 
  ⚙️ Task build (bash) failed after 12s: exited 2
 
-    go build ./...
-    cmd/oh/draw.go:41:9: undefined: getWidth
-    exit status 1
-
 
 Checking one.go
 
@@ -1359,10 +1351,6 @@ The build failed on an undefined getWidth, and the read has to come first.
 
 
  ⚙️ Task build (bash) failed after 12s: exited 2
-
-    go build ./...
-    cmd/oh/draw.go:41:9: undefined: getWidth
-    exit status 1
 
 
 Checking one.go
@@ -2627,10 +2615,6 @@ holds one.
 
  ⚙️ Task build (bash) failed after 12s: exited 2
 
-    go build ./...
-    cmd/oh/draw.go:41:9: undefined: getWidth
-    exit status 1
-
 
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was
 written • the file was written before it was read func main() { println("one") } So the read has to
@@ -2645,10 +2629,6 @@ The build failed on an undefined getWidth, and the read has to come first.
 
  ⚙️ Task build (bash) failed after 12s: exited 2
 
-    go build ./...
-    cmd/oh/draw.go:41:9: undefined: getWidth
-    exit status 1
-
 
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was
 written • the file was written before it was read func main() { println("one") } So the read has to
@@ -2662,10 +2642,6 @@ The build failed on an undefined getWidth, and the read has to come first.
 
 
  ⚙️ Task build (bash) failed after 12s: exited 2
-
-    go build ./...
-    cmd/oh/draw.go:41:9: undefined: getWidth
-    exit status 1
 
 
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was

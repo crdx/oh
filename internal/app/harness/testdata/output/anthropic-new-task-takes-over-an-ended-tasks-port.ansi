@@ -11,8 +11,6 @@
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m ⚙️ Task \e]8;;oh://task-result?ended=1787495529000000000&run=1&session=tame-impala&task=docs\e\\\e[38;2;192;128;80mdocs\e[0m\e[48;2;48;58;67m\e]8;;\e\\ (\e[38;2;207;173;0mbash\e[0m\e[48;2;48;58;67m) finished after 0.0s                                                            \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m    \e[38;2;150;152;150mserver ready\e[0m\e[48;2;48;58;67m                                                                                    \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 The docs are served on port 8000.\e[?25h\e[?2026l\r
 \r
@@ -28,8 +26,6 @@ The docs are served on port 8000.\e[?25h\e[?2026l\r
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m ⚙️ Task \e]8;;oh://task-result?ended=1787495529000000000&run=1&session=tame-impala&task=docs-1\e\\\e[38;2;192;128;80mdocs-1\e[0m\e[48;2;48;58;67m\e]8;;\e\\ (\e[38;2;207;173;0mbash\e[0m\e[48;2;48;58;67m) finished after 0.0s                                                          \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m    \e[38;2;150;152;150mserver ready\e[0m\e[48;2;48;58;67m                                                                                    \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 The new docs task took port 8000 over from the one that ended.\e[K\r\e[62C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[62C\e[?25h\e[?2026l\r

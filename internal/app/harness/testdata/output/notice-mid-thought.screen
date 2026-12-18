@@ -8,11 +8,6 @@
  ⚙️ Task build (bash) failed after 12s:
     exited 2
 
-    go build ./...
-    cmd/oh/draw.go:41:9: undefined:
-    getWidth
-    exit status 1
-
 
 Checking one.go The first thing to
 settle is which of these holds: • the
@@ -175,129 +170,6 @@ e
 d
 
 2
-
-
-g
-
-o
-
-b
-
-u
-
-i
-
-l
-
-d
-
-.
-
-/
-
-.
-
-.
-
-.
-
-c
-
-m
-
-d
-
-/
-
-o
-
-h
-
-/
-
-d
-
-r
-
-a
-
-w
-
-.
-
-g
-
-o
-
-:
-
-4
-
-1
-
-:
-
-9
-
-:
-
-u
-
-n
-
-d
-
-e
-
-f
-
-i
-
-n
-
-e
-
-d
-
-:
-
-g
-
-e
-
-t
-
-W
-
-i
-
-d
-
-t
-
-h
-
-e
-
-x
-
-i
-
-t
-
-s
-
-t
-
-a
-
-t
-
-u
-
-s
-
-1
 
 
 C
@@ -552,20 +424,6 @@ t
     exited
     2
 
-    go
-    build
-    ./...
-    cmd/oh/
-    draw.go
-    :41:9:
-    undefin
-    ed:
-    getWidt
-    h
-    exit
-    status
-    1
-
 
 Checking
 one.go The
@@ -602,10 +460,6 @@ first.
 
 
  ⚙️ Task build (bash) failed after 12s: exited 2
-
-    go build ./...
-    cmd/oh/draw.go:41:9: undefined: getWidth
-    exit status 1
 
 
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was

@@ -21,7 +21,6 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tasks"
-	"crdx.org/oh/pkg/ui/width"
 )
 
 const (
@@ -153,8 +152,8 @@ func endedNotice(event agent.Event, includesApprovalWait bool) (string, bool) {
 	return fact.notice(strings.TrimRight(fact.Snapshot.Output, "\n"), includesApprovalWait), true
 }
 
-func (self Completion) NoticeWithin(edgeLines int) string {
-	return self.notice(centralLines(strings.TrimRight(self.Snapshot.Output, "\n"), edgeLines), false)
+func (self Completion) Heading() string {
+	return self.notice("", false)
 }
 
 func (self Completion) Intent() string {
@@ -234,23 +233,6 @@ func ExitStatus(failure string) (string, bool) {
 		}
 	}
 	return "", false
-}
-
-func centralLines(output string, edgeLines int) string {
-	if output == "" || edgeLines <= 0 {
-		return ""
-	}
-	lines := strings.Split(output, "\n")
-	hiddenLines := len(lines) - 2*edgeLines
-	if hiddenLines <= 1 {
-		return output
-	}
-	keptLines := slices.Concat(
-		lines[:edgeLines],
-		[]string{fmt.Sprintf("%s %d more lines", width.VerticalEllipsis, hiddenLines)},
-		lines[len(lines)-edgeLines:],
-	)
-	return strings.Join(keptLines, "\n")
 }
 
 func Read(directory string, reference toolresult.TaskReference) (tasks.Snapshot, error) {

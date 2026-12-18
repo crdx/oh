@@ -66,20 +66,20 @@ answer grows
 === lookup beside an oversized report ===
 lookup RFC 8620 changes
 
-⋮ 42 more lines
-    A long subagent report takes the visible area.
+⋮ 40 more lines
+ 🤖 Subagent report-39 has finished
 
 > ask something else
-=== narrow windowed subagent report ===
+=== narrow windowed report ===
 lookup RFC 8620 changes
 
 
- 🐍 Subagent tame-adder has finished:
-⋮ 77 more lines
-    A long subagent report takes the
-    visible area.
-    A long subagent report takes the
-    visible area.
+ 🤖 Subagent report-0 has finished
+⋮ 35 more lines
+ 🤖 Subagent report-36 has finished
+ 🤖 Subagent report-37 has finished
+ 🤖 Subagent report-38 has finished
+ 🤖 Subagent report-39 has finished
 
 
 > ask something else
@@ -374,16 +374,16 @@ Turn stopped because the user pressed escape.
 ─┴────────────────────────────────────────────────────────────────────────────────────────────────┴─
 //unknown
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-=== windowed subagent report ===
+=== windowed report ===
 lookup RFC 8620 changes
 
 
- 🐍 Subagent tame-adder has finished:
-⋮ 37 more lines
-    A long subagent report takes the visible area.
-    A long subagent report takes the visible area.
-    A long subagent report takes the visible area.
-    A long subagent report takes the visible area.
+ 🤖 Subagent report-0 has finished
+⋮ 35 more lines
+ 🤖 Subagent report-36 has finished
+ 🤖 Subagent report-37 has finished
+ 🤖 Subagent report-38 has finished
+ 🤖 Subagent report-39 has finished
 
 
 > ask something else

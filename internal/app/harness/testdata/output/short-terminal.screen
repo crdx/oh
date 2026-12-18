@@ -1,6 +1,6 @@
 === a notice beside a region taller than the terminal ===
 read
-⋮ 1 more block · 36 lines
+⋮ 1 more block · 33 lines
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -39,9 +39,6 @@ read –
 
 
  ⚙️ Task build (bash) failed: exited 2
-
-    undefined: getWidth
-    exit status 1
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────

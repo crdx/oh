@@ -7,8 +7,6 @@ $ bash backgrounded (named "checks"); end your turn to wait
 
  ⚙️ Task checks (bash) finished after 0.0s
 
-    tests passed
-
 
 The slow tests moved to the background and finished.
 

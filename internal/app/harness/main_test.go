@@ -1845,10 +1845,7 @@ func TestRunningCallsAndAReportSurviveARedraw(t *testing.T) {
 		var screenOutput bytes.Buffer
 		self := frameEdgeConversation(t, &screenOutput, concurrentCallLines)
 		requestTwoCalls(self)
-		self.recordEvent(subagentrecord.DeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
-			Name: "tame-adder", State: subagentrecord.Done,
-			Answer: strings.Repeat("A long report about the current work.\n", 30),
-		}}))
+		self.recordEvent(tallReport("report", 30))
 		self.show(self.inputLine)
 		if isRedrawn {
 			self.redraw()
@@ -9958,18 +9955,18 @@ func TestGoldenATurnStillRunningDrawsWhatItDrewBefore(t *testing.T) {
 			return shownAnswerStartsAfterAcceptedInputFrames(t, scenario)
 		}
 	}
-	screenPasses["windowed subagent report"] = func() string {
+	screenPasses["windowed report"] = func() string {
 		const lines = 12
 		return shownInLines(t, drawRunningLookupBesideReportInLines(lines), lines)
 	}
-	screenPasses["narrow windowed subagent report"] = func() string {
+	screenPasses["narrow windowed report"] = func() string {
 		const lines = 12
 		return strings.Join(playScreenOfSize(t, drawRunningLookupBesideReportAtSize(narrowColumns, lines), narrowColumns, lines).text(), "\n")
 	}
 	compareWithGolden(t, "running", ".screen", screenPasses)
 }
 
-func TestAWindowedSubagentReportKeepsItsBackground(t *testing.T) {
+func TestAWindowedReportKeepsItsBackground(t *testing.T) {
 	const roomyLines = 12
 	played := playScreenOfSize(t, drawRunningLookupBesideReportInLines(roomyLines), replayColumns, roomyLines)
 	var panelStyle, noticeStyle string
@@ -9979,11 +9976,10 @@ func TestAWindowedSubagentReportKeepsItsBackground(t *testing.T) {
 			continue
 		}
 		switch {
-		case strings.Contains(row, "Subagent tame-adder has finished"):
-			panelStyle = played.Rows()[index][0].Styles
 		case strings.Contains(row, "more lines"):
 			noticeStyle = played.Rows()[index][0].Styles
-		case strings.Contains(row, "A long subagent report takes the visible area"):
+		case strings.Contains(row, "has finished"):
+			panelStyle = played.Rows()[index][0].Styles
 			lastReportRow = index
 		}
 	}
@@ -10018,10 +10014,7 @@ func drawRunningLookupBesideReportAtSize(columns int, lines int) string {
 		ID:   "lookup-1", Name: "lookup",
 		Subject: "RFC 8620 changes",
 	})
-	report := strings.Repeat("A long subagent report takes the visible area.\n", 40)
-	paint.DrawEvent(subagentrecord.DeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
-		Name: "tame-adder", State: subagentrecord.Done, Answer: report,
-	}}))
+	paint.DrawEvent(tallReport("report", 40))
 	screen.Footer([]string{footerPrompt}, 0, len(footerPrompt))
 
 	return drawn.String()
@@ -11762,8 +11755,7 @@ func TestReloadingConfigRedrawsOnlyForTogglesThatChangeTheDrawing(t *testing.T) 
 		isRedrawn bool
 	}{
 		{body: "[experimental]\nenter_interrupts = true\n", isRedrawn: false},
-		{body: "[experimental]\nenter_interrupts = true\ntask_output_lines = 1\n", isRedrawn: true},
-		{body: "[experimental]\nenter_interrupts = true\ntask_output_lines = 1\ncache_miss_notices = true\n", isRedrawn: true},
+		{body: "[experimental]\nenter_interrupts = true\ncache_miss_notices = true\n", isRedrawn: true},
 	} {
 		beforeReload := screenOutput.Len()
 		writeLiveConfig(t, path, test.body)
@@ -11829,12 +11821,6 @@ func reloadRedrawStream(t *testing.T, scenario reloadRedraw, isReloaded bool) st
 	return screenOutput.String()
 }
 
-func longTaskEnded() agent.Event {
-	conclusion := endedTaskConclusion()
-	conclusion.Snapshot.Output = "compiling one\ncompiling two\ncompiling three\nundefined: getWidth\nexit status 1\n"
-	return taskrecord.EndedEvent(conclusion)
-}
-
 var aCacheRebuild = agent.Event{
 	Kind:  agent.CacheRebuildEvent,
 	Name:  string(agent.CacheRebuilt),
@@ -11874,11 +11860,6 @@ func TestGoldenAReloadRedrawsWhatItChanges(t *testing.T) {
 			before: "[ui]\nreasoning = \"plain\"\n",
 			after:  "[ui]\nreasoning = \"markdown\"\n",
 			events: aThoughtThenACall(structuredThought),
-		},
-		"a task notice, cut to a line at each end": {
-			before: "",
-			after:  "[experimental]\ntask_output_lines = 1\n",
-			events: []agent.Event{{Kind: agent.UserMessageEvent, Text: "build it"}, longTaskEnded()},
 		},
 		"a cache rebuild, noticed": {
 			before: "",
@@ -18192,7 +18173,6 @@ type sessionGoldenScenario struct {
 	Asleep                 string                    `toml:"asleep"`
 	Grouping               output.Grouping           `toml:"grouping"`
 	CacheMissNotices       bool                      `toml:"cache-miss-notices"`
-	TaskOutputLines        *int64                    `toml:"task-output-lines"`
 	Hostname               string                    `toml:"hostname"`
 	FirstTokenError        string                    `toml:"first-token-error"`
 	CredentialRefresh      string                    `toml:"credential-refresh"`
@@ -18412,11 +18392,7 @@ func (self sessionGoldenScenario) prices() *agent.TokenPrices {
 }
 
 func (self sessionGoldenScenario) toggles() map[string]any {
-	toggles := map[string]any{string(experimental.CacheMissNotices): self.CacheMissNotices}
-	if self.TaskOutputLines != nil {
-		toggles[string(experimental.TaskOutputLines)] = *self.TaskOutputLines
-	}
-	return toggles
+	return map[string]any{string(experimental.CacheMissNotices): self.CacheMissNotices}
 }
 
 func (self sessionGoldenScenario) display() displayState {
@@ -23791,8 +23767,7 @@ func TestGoldenADoubleReturnFlushesPendingNoticesWithoutTheNudge(t *testing.T) {
 			IsFinal:  true,
 		})
 	}
-	endOneTaskWithOutput := func(self *App) {
-		self.experimental = experimental.New(map[string]any{string(experimental.TaskOutputLines): int64(1)})
+	endOneTaskWithIntent := func(self *App) {
 		self.taskEnded(tasks.Conclusion{
 			Snapshot: tasks.Snapshot{
 				Invocation: &tasks.Invocation{Arguments: `{"command":"go build ./...","intent":"Building every package once more"}`},
@@ -23821,8 +23796,8 @@ func TestGoldenADoubleReturnFlushesPendingNoticesWithoutTheNudge(t *testing.T) {
 		"2 a restored task flushed":                         drawnAt(restoreOneTask, 2),
 		"3 an ended task standing":                          drawnAt(endOneTask, 0),
 		"4 an ended task flushed":                           drawnAt(endOneTask, 2),
-		"4b an ended task with output standing":             drawnAt(endOneTaskWithOutput, 0),
-		"4c an ended task with output flushed":              drawnAt(endOneTaskWithOutput, 2),
+		"4b an ended task with an intent standing":          drawnAt(endOneTaskWithIntent, 0),
+		"4c an ended task with an intent flushed":           drawnAt(endOneTaskWithIntent, 2),
 		"5 a mode change flushed":                           drawnAt(withdrawWrites, 2),
 		"6 nothing standing carries on":                     drawnAt(func(*App) {}, 2),
 		"7 a restored task and one return":                  drawnAt(restoreOneTask, 1),

@@ -2231,7 +2231,6 @@ func (self *App) resultLinkSessionName() string {
 func (self *App) noticeDrawing() painter.NoticeDrawing {
 	return painter.NoticeDrawing{
 		Introductions: self.introductions,
-		Toggles:       self.experimental,
 		SessionName:   self.resultLinkSessionName(),
 	}
 }

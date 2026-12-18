@@ -19,7 +19,6 @@ const (
 	RedrawTimingFeedback   Name = "redraw_timing_feedback"
 	RenderImagePreviews    Name = "render_image_previews"
 	SharedHistory          Name = "shared_history"
-	TaskOutputLines        Name = "task_output_lines"
 	UserCommandTimeout     Name = "user_command_timeout"
 	ResponseTimeout        Name = "response_timeout"
 	StreamIdleTimeout      Name = "stream_idle_timeout"
@@ -58,7 +57,6 @@ var toggleKinds = map[Name]Kind{
 	RedrawTimingFeedback:   BooleanKind,
 	RenderImagePreviews:    BooleanKind,
 	SharedHistory:          BooleanKind,
-	TaskOutputLines:        WholeNumberKind,
 	UserCommandTimeout:     DurationKind,
 	ResponseTimeout:        DurationKind,
 	StreamIdleTimeout:      DurationKind,

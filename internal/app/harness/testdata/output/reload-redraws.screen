@@ -36,34 +36,6 @@ Cache rebuilt: 40Kt sent <1m later.
 ── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
 
 ── workspace ───────────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
-=== a task notice, cut to a line at each end, after the reload ===
-
- build it
-
-
-
- ⚙️ Task build (bash) failed: exited 2
-
-    compiling one
-    ⋮ 3 more lines
-    exit status 1
-
-
-── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
-
-── workspace ───────────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
-=== a task notice, cut to a line at each end, before the reload ===
-
- build it
-
-
-
- ⚙️ Task build (bash) failed: exited 2
-
-
-── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
-
-── workspace ───────────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
 === a thought beside its call, set apart by the grouping, after the reload ===
 Checking the parser
 

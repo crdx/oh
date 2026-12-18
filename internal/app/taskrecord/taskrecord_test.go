@@ -186,46 +186,18 @@ func TestARemovedTaskLeavesNoPendingNotice(t *testing.T) {
 	}
 }
 
-func TestAShownNoticeKeepsOnlyTheEndsOfLongOutput(t *testing.T) {
-	output := "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\n"
+func TestAShownNoticeIsItsHeadingWhileTheModelReadsTheWholeOutput(t *testing.T) {
+	output := "one\ntwo\nthree\n"
 	conclusion := tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "build", Run: 1, State: tasks.Done, Output: output}, IsFinal: true}
 	completion, isEnded := taskrecord.CompletionOf(taskrecord.EndedEvent(conclusion))
 	if !isEnded {
 		t.Fatal("the ended event was not read back")
 	}
-
-	for edgeLines, want := range map[int]string{
-		0: "Task `build` finished",
-		2: "Task `build` finished\n\n```\none\ntwo\n⋮ 5 more lines\neight\nnine\n```",
-		3: "Task `build` finished\n\n```\none\ntwo\nthree\n⋮ 3 more lines\nseven\neight\nnine\n```",
-		4: "Task `build` finished\n\n```\none\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\n```",
-		9: "Task `build` finished\n\n```\none\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\n```",
-	} {
-		if got := completion.NoticeWithin(edgeLines); got != want {
-			t.Errorf("%d lines at each end gave %q, want %q", edgeLines, got, want)
-		}
-	}
-	if notice, _ := taskrecord.EndedNotice(taskrecord.EndedEvent(conclusion)); !strings.Contains(notice, "four\nfive\nsix") {
-		t.Errorf("the model's notice lost the middle of the output: %q", notice)
-	}
-}
-
-func TestNoLinesAtEachEndHidesEvenASingleLine(t *testing.T) {
-	conclusion := tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "build", Run: 1, State: tasks.Done, Output: "built oh\n"}, IsFinal: true}
-	completion, _ := taskrecord.CompletionOf(taskrecord.EndedEvent(conclusion))
-	if got := completion.NoticeWithin(0); got != "Task `build` finished" {
+	if got := completion.Heading(); got != "Task `build` finished" {
 		t.Errorf("got %q", got)
 	}
-	if got := completion.NoticeWithin(1); got != "Task `build` finished\n\n```\nbuilt oh\n```" {
-		t.Errorf("got %q", got)
-	}
-}
-
-func TestAShownNoticeWithoutOutputHasNoBlock(t *testing.T) {
-	conclusion := tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "build", Run: 1, State: tasks.Done}, IsFinal: true}
-	completion, _ := taskrecord.CompletionOf(taskrecord.EndedEvent(conclusion))
-	if got := completion.NoticeWithin(0); got != "Task `build` finished" {
-		t.Errorf("got %q", got)
+	if notice, _ := taskrecord.EndedNotice(taskrecord.EndedEvent(conclusion)); !strings.Contains(notice, "one\ntwo\nthree") {
+		t.Errorf("the model's notice lost the output: %q", notice)
 	}
 }
 
@@ -429,7 +401,7 @@ func TestATaskCompletionNamesItsOriginatingTool(t *testing.T) {
 			t.Errorf("tool %q said %q (%t), want %q", toolName, notice, isSaid, want)
 		}
 		completion, _ := taskrecord.CompletionOf(event)
-		if got := completion.NoticeWithin(0); got != want {
+		if got := completion.Heading(); got != want {
 			t.Errorf("tool %q drew %q, want %q", toolName, got, want)
 		}
 	}
@@ -455,7 +427,7 @@ func TestGeneratedTaskNamesDoNotRepeatTheirTool(t *testing.T) {
 			t.Errorf("task %q said %q (%t), want %q", test.name, got, isSaid, test.want)
 		}
 		completion, _ := taskrecord.CompletionOf(event)
-		if got := completion.NoticeWithin(0); got != test.want {
+		if got := completion.Heading(); got != test.want {
 			t.Errorf("task %q drew %q, want %q", test.name, got, test.want)
 		}
 	}

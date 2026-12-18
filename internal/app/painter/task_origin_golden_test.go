@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/pkg/tasks"
@@ -34,13 +33,11 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 			StartedAt: startedAt, EndedAt: startedAt.Add(14*time.Second + test.questionWait),
 			QuestionWait: test.questionWait,
 			Invocation:   &tasks.Invocation{Arguments: `{"intent":"Rechecking offline command contracts"}`},
-			Output:       "offload output stays unchanged\n",
 		}, IsFinal: true})
 		for _, columns := range []int{120, 60, 30, 16} {
 			for _, isPending := range []bool{false, true} {
 				notices, _ := DrawnNotices(event, NoticeDrawing{
 					Introductions: NewIntroductions(),
-					Toggles:       experimental.New(map[string]any{string(experimental.TaskOutputLines): int64(1)}),
 					SessionName:   "tame-impala",
 				})
 				pending := NewPendingMessages(notices, true, link.Roots{})
@@ -66,14 +63,11 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 	compareCallRowGolden(t, "task-origin.txt", style.Plain(drawn))
 }
 
-func TestATaskOriginUsesGoldWithoutColouringItsParenthesesOrOutput(t *testing.T) {
+func TestATaskOriginUsesGoldWithoutColouringItsParenthesesOrName(t *testing.T) {
 	event := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
-		ID: "offload", ToolName: "offload", Run: 1, State: tasks.Done, Output: "offload",
+		ID: "offload", ToolName: "offload", Run: 1, State: tasks.Done,
 	}, IsFinal: true})
-	notices, _ := DrawnNotices(event, NoticeDrawing{
-		Introductions: NewIntroductions(),
-		Toggles:       experimental.New(map[string]any{string(experimental.TaskOutputLines): int64(1)}),
-	})
+	notices, _ := DrawnNotices(event, NoticeDrawing{Introductions: NewIntroductions()})
 	rows := submittedContentRows(submittedMessage{
 		text: notices[0].Text, kind: pendingHarnessSubmission, toolName: notices[0].ToolName,
 	}, 120, false, link.Roots{})

@@ -543,8 +543,11 @@ func TestASubagentCompletionNoticeLinksItsNameButNotItsAlias(t *testing.T) {
 	))
 	paint.DrawEvent(subagentrecord.DeliveryEvent(
 		[]string{"tame-adder"},
-		"Subagent tame-adder (goose-two) finished:\n\ntame-adder done: complete",
-		[]subagentrecord.Report{{Name: "tame-adder", State: subagentrecord.Done, Answer: "complete"}},
+		"Subagent tame-adder (goose-two) interjects:\n\nquestion\n\nSubagent tame-adder (goose-two) finished:\n\ntame-adder done: complete",
+		[]subagentrecord.Report{
+			{Name: "tame-adder", Message: "question"},
+			{Name: "tame-adder", State: subagentrecord.Done, Answer: "complete"},
+		},
 	))
 
 	address := toolresult.SubagentURL(toolresult.SubagentReference{
@@ -552,68 +555,60 @@ func TestASubagentCompletionNoticeLinksItsNameButNotItsAlias(t *testing.T) {
 		SubagentName: "tame-adder",
 	})
 	linkedName := link.RenderURL("tame-adder", address)
-	if want := "Subagent " + linkedName + " (goose-two) has finished:"; !strings.Contains(screenOutput.String(), want) {
-		t.Errorf("completion does not contain %q in %q", want, screenOutput.String())
+	drawn := screenOutput.String()
+	for _, want := range []string{
+		"Subagent " + linkedName + " (goose-two) has interjected",
+		"Subagent " + linkedName + " (goose-two) has finished",
+	} {
+		if !strings.Contains(drawn, want) {
+			t.Errorf("notices do not contain %q in %q", want, drawn)
+		}
 	}
-	if strings.Contains(screenOutput.String(), link.RenderURL("tame-adder (goose-two)", address)) {
-		t.Errorf("the alias is linked in %q", screenOutput.String())
+	for _, hidden := range []string{"question", "complete", link.RenderURL("tame-adder (goose-two)", address)} {
+		if strings.Contains(drawn, hidden) {
+			t.Errorf("notices contain %q in %q", hidden, drawn)
+		}
 	}
 }
 
-func TestATaskNoticeLinksItsNameAndShowsTheEndsOfItsOutput(t *testing.T) {
+func TestASubagentReportIsOneLine(t *testing.T) {
+	for _, test := range []struct {
+		report subagentrecord.Report
+		want   string
+	}{
+		{subagentrecord.Report{Name: "tame-adder", Message: "Is the\nparser in scope?"}, "Subagent tame-adder has interjected"},
+		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done, Answer: "first\n\nsecond"}, "Subagent tame-adder has finished"},
+		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done}, "Subagent tame-adder has finished"},
+		{
+			subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Failed, Answer: "partial", Failure: "request\nfailed"},
+			"Subagent tame-adder failed: request failed",
+		},
+		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Ended, Answer: "partial"}, "Subagent tame-adder ended"},
+	} {
+		if got := test.report.Notice(""); got != test.want {
+			t.Errorf("got %q, want %q", got, test.want)
+		}
+	}
+}
+
+func TestATaskNoticeLinksItsNameAndHidesItsOutput(t *testing.T) {
 	ended := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
 		ID:      "count",
 		Run:     1,
 		State:   tasks.Done,
 		EndedAt: time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC),
-		Output:  "first\nsecond\nthird\nfourth\nfifth\nsixth\nseventh\neighth\n",
+		Output:  "first\nsecond\nthird\n",
 	}, IsFinal: true})
-	toggles := experimental.New(nil)
 	for name, test := range map[string]struct {
 		sessionName string
-		lines       map[string]any
-		shown       []string
-		hidden      []string
 		shouldLink  bool
 	}{
-		"unset": {
-			sessionName: "tame-impala",
-			shown:       []string{"first", "fourth", "fifth", "eighth"},
-			hidden:      []string{"more lines"},
-			shouldLink:  true,
-		},
-		"none": {
-			sessionName: "tame-impala",
-			lines:       map[string]any{string(experimental.TaskOutputLines): int64(0)},
-			shown:       []string{"Task count finished"},
-			hidden:      []string{"first", "eighth", "more lines"},
-			shouldLink:  true,
-		},
-		"three lines each end": {
-			sessionName: "tame-impala",
-			lines:       map[string]any{string(experimental.TaskOutputLines): int64(3)},
-			shown:       []string{"first", "third", "⋮ 2 more lines", "sixth", "eighth"},
-			hidden:      []string{"fourth", "fifth"},
-			shouldLink:  true,
-		},
-		"one line each end": {
-			sessionName: "tame-impala",
-			lines:       map[string]any{string(experimental.TaskOutputLines): int64(1)},
-			shown:       []string{"first", "⋮ 6 more lines", "eighth"},
-			hidden:      []string{"second", "seventh"},
-			shouldLink:  true,
-		},
-		"unlinked": {
-			lines:  map[string]any{string(experimental.TaskOutputLines): int64(3)},
-			shown:  []string{"first", "⋮ 2 more lines", "eighth"},
-			hidden: []string{"fourth"},
-		},
+		"linked":   {sessionName: "tame-impala", shouldLink: true},
+		"unlinked": {},
 	} {
 		t.Run(name, func(t *testing.T) {
-			toggles.Replace(test.lines)
 			var screenOutput bytes.Buffer
 			paint := New(output.NewTerminalOfSize(&screenOutput, 80, 24), false, nil, nil, output.StreamingModeLine)
-			paint.ReadTogglesFrom(toggles)
 			paint.LinkToolResults(test.sessionName)
 			paint.DrawEvent(ended)
 
@@ -621,12 +616,10 @@ func TestATaskNoticeLinksItsNameAndShowsTheEndsOfItsOutput(t *testing.T) {
 			if !strings.Contains(drawn, taskMark) || strings.Contains(drawn, harnessMark) {
 				t.Errorf("task notice has the wrong mark in %q", drawn)
 			}
-			for _, line := range test.shown {
-				if !strings.Contains(drawn, line) {
-					t.Errorf("%q is missing from %q", line, drawn)
-				}
+			if !strings.Contains(drawn, "Task count finished") {
+				t.Errorf("the heading is missing from %q", drawn)
 			}
-			for _, line := range test.hidden {
+			for _, line := range []string{"first", "second", "third"} {
 				if strings.Contains(drawn, line) {
 					t.Errorf("%q is drawn in %q", line, drawn)
 				}
@@ -640,7 +633,6 @@ func TestATaskNoticeLinksItsNameAndShowsTheEndsOfItsOutput(t *testing.T) {
 }
 
 func TestOnlyTaskCompletionsUseTheTaskMark(t *testing.T) {
-	toggles := experimental.New(nil)
 	for name, test := range map[string]struct {
 		event agent.Event
 		mark  string
@@ -652,7 +644,7 @@ func TestOnlyTaskCompletionsUseTheTaskMark(t *testing.T) {
 		"access withdrawal": {event: caps.TaskStopEvent("build", caps.Write)},
 		"session ended":     {event: taskrecord.EndedWithSessionEvent([]string{"build"})},
 	} {
-		notices, isSaid := DrawnNotices(test.event, NoticeDrawing{Introductions: NewIntroductions(), Toggles: toggles})
+		notices, isSaid := DrawnNotices(test.event, NoticeDrawing{Introductions: NewIntroductions()})
 		if !isSaid || len(notices) != 1 || notices[0].Mark != test.mark {
 			t.Errorf("%s produced %+v (%t), want mark %q", name, notices, isSaid, test.mark)
 		}
@@ -669,10 +661,7 @@ func TestATaskNoticeEndsItsStatusWithTheIntent(t *testing.T) {
 		Failure:    "exit status 1",
 		Output:     "main.go:12: undefined: run\n",
 	}, IsFinal: true})
-	notices, isSaid := DrawnNotices(ended, NoticeDrawing{
-		Introductions: NewIntroductions(),
-		Toggles:       experimental.New(map[string]any{string(experimental.TaskOutputLines): int64(3)}),
-	})
+	notices, isSaid := DrawnNotices(ended, NoticeDrawing{Introductions: NewIntroductions()})
 	if !isSaid || len(notices) != 1 || notices[0].Mark != taskMark || notices[0].Intent != "Building every package once more" {
 		t.Fatalf("got %+v (%t)", notices, isSaid)
 	}
@@ -688,8 +677,8 @@ func TestATaskNoticeEndsItsStatusWithTheIntent(t *testing.T) {
 	if !strings.Contains(wide[0], style.Reasoning("(Building every package once more)")) {
 		t.Errorf("the intent is not drawn like a call row's intent in %q", wide[0])
 	}
-	if !slices.ContainsFunc(wide, func(row string) bool { return strings.Contains(style.Plain(row), "main.go:12: undefined: run") }) {
-		t.Errorf("the output block was lost from %q", wide)
+	if slices.ContainsFunc(wide, func(row string) bool { return strings.Contains(style.Plain(row), "main.go:12: undefined: run") }) {
+		t.Errorf("the output is drawn in %q", wide)
 	}
 
 	narrow := submittedContentRows(message, 30, false, link.Roots{})
