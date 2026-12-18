@@ -800,7 +800,7 @@ func requirePreviewWaitsForRestart(
 ) {
 	t.Helper()
 
-	writeRigConfig(t, rig, emptyBar+renderImagePreviewConfig)
+	writeRigConfig(t, rig, emptyBar+renderImagePreviewConfig+compactViewsConfig)
 	session.waitFor(tr.NextRunReach + ": experimental.render_image_previews")
 	session.typeAndSettle("\f")
 	if session.Count(picturePlaceholder) > 0 {

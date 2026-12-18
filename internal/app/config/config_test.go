@@ -2695,7 +2695,7 @@ func TestAnEmptyListOfViewsLeavesOnlyTheBuiltInView(t *testing.T) {
 	}
 }
 
-func TestTheViewsDefaultToEverythingButReasoningThenCompactThenFull(t *testing.T) {
+func TestTheViewsDefaultToEverythingButReasoningThenFull(t *testing.T) {
 	config, err := Load("")
 	if err != nil {
 		t.Fatal(err)
@@ -2709,8 +2709,7 @@ func TestTheViewsDefaultToEverythingButReasoningThenCompactThenFull(t *testing.T
 	}
 	want := []shape{
 		{name: "default", icon: "🙈", isDefault: true, view: namedView(t, "default", "user", "answer", "tool", "task", "subagent", "command", "notice", "failure")},
-		{name: "compact", icon: "📝", view: namedView(t, "compact", "user", "answer", "failure")},
-		{name: "full", icon: "📖", view: output.FullView("full")},
+		{name: "full", icon: "👀", view: output.FullView("full")},
 	}
 	if len(config.Ui.Views) != len(want) {
 		t.Fatalf("got views %+v, want %d of them", config.Ui.Views, len(want))

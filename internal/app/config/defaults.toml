@@ -25,13 +25,8 @@ show = ["user", "answer", "tool", "task", "subagent", "command", "notice", "fail
 default = true
 
 [[ui.view]]
-name = "compact"
-icon = "📝"
-show = ["user", "answer", "failure"]
-
-[[ui.view]]
 name = "full"
-icon = "📖"
+icon = "👀"
 
 [ui.theme]
 appearance = "auto"

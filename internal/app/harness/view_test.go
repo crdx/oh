@@ -34,6 +34,12 @@ func defaultViews(t *testing.T) output.Views {
 	return builtInConfig(t).Ui.Views
 }
 
+func compactViews(t *testing.T) output.Views {
+	t.Helper()
+
+	return viewsWritten(t, compactViewsConfig)
+}
+
 func viewsJournal(t *testing.T) []replayEntry {
 	t.Helper()
 
@@ -43,7 +49,7 @@ func viewsJournal(t *testing.T) []replayEntry {
 func replayThenPress(t *testing.T, entries []replayEntry, keypresses ...key.Key) string {
 	t.Helper()
 
-	return replayInViewsThenPress(t, entries, defaultViews(t), keypresses...)
+	return replayInViewsThenPress(t, entries, compactViews(t), keypresses...)
 }
 
 func replayInViewsThenPress(t *testing.T, entries []replayEntry, views output.Views, keypresses ...key.Key) string {
@@ -88,7 +94,7 @@ func cycleBesideARunningCall(t *testing.T, step cycleStep) string {
 	synctest.Test(t, func(t *testing.T) {
 		var screenOutput bytes.Buffer
 		self := frameEdgeConversation(t, &screenOutput, replayLines)
-		self.views.Replace(defaultViews(t))
+		self.views.Replace(compactViews(t))
 		requestTwoCalls(self)
 		pressControlComma(self)
 		if step == compactBeforeTheResult {
@@ -119,7 +125,7 @@ func cyclePendingReport(t *testing.T, presses int) string {
 
 	rig := newReplayRig(t, replayColumns)
 	self := rig.chat
-	self.views.Replace(defaultViews(t))
+	self.views.Replace(compactViews(t))
 	self.inputLine = edit.NewInput(nil)
 	self.recordedEvents = []agent.Event{
 		{Kind: agent.UserMessageEvent, Text: "count the TODOs"},
@@ -196,7 +202,7 @@ func TestTheCompactViewHidesAPendingReport(t *testing.T) {
 
 func TestControlCommaCyclesEveryViewBackToTheFirst(t *testing.T) {
 	entries := viewsJournal(t)
-	views := append(defaultViews(t), testView(t, "calls without their thinking"))
+	views := append(compactViews(t), testView(t, "calls without their thinking"))
 	presses := []key.Key{}
 	for range views {
 		presses = append(presses, controlComma)
@@ -257,6 +263,10 @@ func viewsWritten(t *testing.T, body string) output.Views {
 }
 
 const shippedViews = "[[ui.view]]\nname = \"default\"\nicon = \"🙈\"\n" +
+	"show = [\"user\", \"answer\", \"tool\", \"task\", \"subagent\", \"command\", \"notice\", \"failure\"]\ndefault = true\n" +
+	"[[ui.view]]\nname = \"full\"\nicon = \"👀\"\n"
+
+const compactViewsConfig = "[[ui.view]]\nname = \"default\"\nicon = \"🙈\"\n" +
 	"show = [\"user\", \"answer\", \"tool\", \"task\", \"subagent\", \"command\", \"notice\", \"failure\"]\ndefault = true\n" +
 	"[[ui.view]]\nname = \"compact\"\nicon = \"📝\"\nshow = [\"user\", \"answer\", \"failure\"]\n" +
 	"[[ui.view]]\nname = \"full\"\nicon = \"📖\"\n"
@@ -405,7 +415,7 @@ func reloadIntoTheCompactView(t *testing.T, drawn *bytes.Buffer) (*App, string) 
 	t.Helper()
 
 	path := filepath.Join(t.TempDir(), "config.toml")
-	writeLiveConfig(t, path, shippedViews)
+	writeLiveConfig(t, path, compactViewsConfig)
 	self := testConversation(t, drawn)
 	self.screen = output.NewTerminalOfSize(drawn, replayColumns, replayLines)
 	self.inputLine = edit.NewInput(nil)
@@ -463,7 +473,8 @@ func TestTheViewSegmentShowsOnlyOffTheDefaultView(t *testing.T) {
 		views output.Views
 		icons []viewIcon
 	}{
-		{views: defaultViews(t), icons: []viewIcon{{icon: "🙈"}, {icon: "📝", isCycled: true}, {icon: "📖", isCycled: true}, {icon: "🙈"}}},
+		{views: defaultViews(t), icons: []viewIcon{{icon: "🙈"}, {icon: "👀", isCycled: true}, {icon: "🙈"}}},
+		{views: compactViews(t), icons: []viewIcon{{icon: "🙈"}, {icon: "📝", isCycled: true}, {icon: "📖", isCycled: true}, {icon: "🙈"}}},
 		{views: compactAsDefault, icons: []viewIcon{{}, {isCycled: true}, {}}},
 		{views: nil, icons: []viewIcon{{}, {}, {}}},
 	} {
@@ -503,7 +514,7 @@ func cycleMidThought(t *testing.T, presses int) string {
 func TestOnlyADeltaTheViewShowsAsksForAFrame(t *testing.T) {
 	var screenOutput bytes.Buffer
 	self := frameEdgeConversation(t, &screenOutput, replayLines)
-	self.views.Replace(defaultViews(t))
+	self.views.Replace(compactViews(t))
 
 	thought := agent.Delta{Kind: agent.ModelReasoningEvent, Text: "thinking "}
 	if self.takeTurn(TurnEvent{Update: agent.Update{Delta: &thought}}) {
@@ -550,7 +561,7 @@ func reloadedView(t *testing.T, body string) string {
 var controlSlash = key.Key{Code: key.Rune, Value: '/', Mod: key.Ctrl}
 
 func TestGoldenViewsInEveryCorner(t *testing.T) {
-	everyView := append(defaultViews(t), testView(t, "calls without their thinking"))
+	everyView := append(compactViews(t), testView(t, "calls without their thinking"))
 	entries := viewsJournal(t)
 	nothing, err := output.NewView("nothing", nil)
 	if err != nil {
@@ -585,7 +596,7 @@ func TestGoldenViewsInEveryCorner(t *testing.T) {
 			return reloadedView(t, "[[ui.view]]\nname = \"full\"\n[[ui.view]]\nname = \"calls\"\nshow = [\"user\", \"answer\", \"tool\"]\n")
 		},
 		"made compact beneath the keyboard help": func() string {
-			return replayInViewsThenPress(t, entries, defaultViews(t), controlSlash, controlComma)
+			return replayInViewsThenPress(t, entries, compactViews(t), controlSlash, controlComma)
 		},
 		"the shown view reloaded only to become the default": func() string {
 			return reloadedView(t, compactByDefault)
@@ -594,7 +605,7 @@ func TestGoldenViewsInEveryCorner(t *testing.T) {
 			return replayInViewsThenShowAndPress(t, entries, nil, true, controlComma)
 		},
 		"ctrl+, pasted beside a draft": func() string {
-			return replayInViewsThenPress(t, entries, defaultViews(t),
+			return replayInViewsThenPress(t, entries, compactViews(t),
 				key.Key{Code: key.PasteStart}, key.Key{Code: key.Rune, Value: 'a'}, controlComma, key.Key{Code: key.PasteEnd})
 		},
 	}
@@ -606,7 +617,7 @@ func TestGoldenViewsBeneathAQuestion(t *testing.T) {
 	passes := map[string]func() string{
 		"made compact beneath a question": func() string {
 			drawn := askBeneathTwoCalls(t, func(self *App) {
-				self.views.Replace(defaultViews(t))
+				self.views.Replace(compactViews(t))
 				pressControlComma(self)
 			})
 			return shownInLines(t, drawn, questionLines)
@@ -647,13 +658,15 @@ func viewBarStream(t *testing.T, columns int, body string, stashed int, presses 
 func TestGoldenTheViewSegmentShowsOffTheDefaultView(t *testing.T) {
 	passes := map[string]func() string{
 		"the default view draws nothing":           func() string { return viewBarStream(t, replayColumns, "", 0, 0) },
-		"cycled to compact":                        func() string { return viewBarStream(t, replayColumns, "", 0, 1) },
-		"cycled to full":                           func() string { return viewBarStream(t, replayColumns, "", 0, 2) },
-		"cycled back to the default view":          func() string { return viewBarStream(t, replayColumns, "", 0, 3) },
+		"the shipped views cycled to full":         func() string { return viewBarStream(t, replayColumns, "", 0, 1) },
+		"the shipped views cycled back":            func() string { return viewBarStream(t, replayColumns, "", 0, 2) },
+		"cycled to compact":                        func() string { return viewBarStream(t, replayColumns, compactViewsConfig, 0, 1) },
+		"cycled to full":                           func() string { return viewBarStream(t, replayColumns, compactViewsConfig, 0, 2) },
+		"cycled back to the default view":          func() string { return viewBarStream(t, replayColumns, compactViewsConfig, 0, 3) },
 		"compact by default, cycled to full":       func() string { return viewBarStream(t, replayColumns, compactByDefault, 0, 1) },
 		"compact by default, before cycling":       func() string { return viewBarStream(t, replayColumns, compactByDefault, 0, 0) },
-		"cycled to compact beside a stashed draft": func() string { return viewBarStream(t, replayColumns, "", 1, 1) },
-		"cycled to compact on a narrow screen":     func() string { return viewBarStream(t, narrowColumns, "", 1, 1) },
+		"cycled to compact beside a stashed draft": func() string { return viewBarStream(t, replayColumns, compactViewsConfig, 1, 1) },
+		"cycled to compact on a narrow screen":     func() string { return viewBarStream(t, narrowColumns, compactViewsConfig, 1, 1) },
 	}
 
 	compareWithGolden(t, "view-bar", ".ansi", passes)
@@ -673,19 +686,14 @@ func TestControlCommaCyclesTheViewThroughTheBinary(t *testing.T) {
 	rig.useConfig("")
 	session := rig.start("--yolo", "-m", "opencode-go/fake", "say you are ready")
 	session.waitFor("Ready to change view.")
-	session.requireHidden("📝")
-	session.requireHidden("📖")
+	session.requireHidden("👀")
 
 	session.typeAndSettle(kittyControlComma)
-	session.requireShown("📝")
+	session.requireShown("👀")
 	session.requireShown("Ready to change view.")
 
 	session.typeAndSettle(kittyControlComma)
-	session.requireShown("📖")
-
-	session.typeAndSettle(kittyControlComma)
-	session.requireHidden("📝")
-	session.requireHidden("📖")
+	session.requireHidden("👀")
 	session.quit()
 }
 
@@ -767,7 +775,7 @@ const clearScrollback = "\x1b[3J"
 func TestAPastedControlCommaLeavesTheView(t *testing.T) {
 	rig := newReplayRig(t, replayColumns)
 	self := rig.chat
-	self.views.Replace(defaultViews(t))
+	self.views.Replace(compactViews(t))
 	before, _ := self.views.Current()
 	self.inputLine = edit.NewInput(nil)
 	for _, keypress := range []key.Key{{Code: key.PasteStart}, {Code: key.Rune, Value: 'a'}, controlComma, {Code: key.PasteEnd}} {
