@@ -1908,9 +1908,9 @@ func TestCommandsStartTurnsByDefault(t *testing.T) {
 	}
 }
 
-func TestMaximumRunningTasksDefaultsToTenAndCanBeChanged(t *testing.T) {
+func TestMaximumRunningTasksDefaultsToTwentyAndCanBeChanged(t *testing.T) {
 	defaults := configFrom(t, "")
-	if value, isSet := defaults.Experimental["maximum_running_tasks"]; !isSet || value != int64(10) {
+	if value, isSet := defaults.Experimental["maximum_running_tasks"]; !isSet || value != int64(20) {
 		t.Errorf("got experimental defaults %v", defaults.Experimental)
 	}
 
