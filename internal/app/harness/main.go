@@ -330,6 +330,7 @@ func (self terminationSignalError) Error() string {
 }
 
 func Main() {
+	resumeToken := terminal.TakeResumeToken()
 	commandLineSettings, arguments := cli.LeadingSettings(os.Args[1:])
 	if len(arguments) > 0 && arguments[0] == ctl.Flag {
 		os.Exit(ctl.Run(arguments[1:], RenderJournal))
@@ -366,7 +367,7 @@ func Main() {
 	shouldReplaceConversation := false
 	for {
 		transition := cycle.Transition{}
-		err := run(&transition, inputArgs, shouldReplaceConversation)
+		err := run(&transition, inputArgs, shouldReplaceConversation, resumeToken)
 		if err != nil {
 			if interruption, isSignal := errors.AsType[terminationSignalError](err); isSignal {
 				tty.Reraise(interruption.signal)
@@ -781,6 +782,7 @@ func run(
 	requestedTransition *cycle.Transition,
 	inputArgs *cli.Input,
 	shouldReplaceConversation bool,
+	resumeToken string,
 ) error {
 	timing := startup.NewTiming()
 	initial := readConfig(inputArgs.Settings)
@@ -1884,6 +1886,9 @@ func run(
 	if forkSource != nil {
 		app.carryOver(forkSource)
 	}
+	if command, canResume := terminalResumeCommand(inputArgs, log.Name()); canResume && !isSimulated && !args.IsPrinting && isTerminalLocal() {
+		app.terminal.OfferResume(resumeToken, command)
+	}
 	for _, failure := range forwardsRestoreResult.Failures {
 		correction, err := portgrant.ForwardChangeEvent(
 			forwardsAddress,
@@ -1944,6 +1949,7 @@ func run(
 		alternateScreen.Release()
 		preparationNotices.Reset()
 	})
+	app.terminal.ClearResume()
 	if err := app.endTasks(); err != nil {
 		_, _ = fmt.Fprintln(notices, style.Error(fmt.Errorf("the final task state could not be stored: %w", err)))
 	}

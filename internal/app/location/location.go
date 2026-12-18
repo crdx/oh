@@ -31,6 +31,13 @@ func resolve(variable string, fallback func(...string) string, parts []string) s
 	return fallback(append([]string{namespace, app}, parts...)...)
 }
 
+func IsDefault() bool {
+	defaultState := xdg.DefaultStatePath(namespace, app)
+	defaultConfig := xdg.DefaultConfigPath(namespace, app)
+	return defaultState != "" && GetStateDir() == defaultState &&
+		defaultConfig != "" && GetConfigDir() == defaultConfig
+}
+
 func GetConfigFile() string {
 	return GetConfigDir("config.toml")
 }

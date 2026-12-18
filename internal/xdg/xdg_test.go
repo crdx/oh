@@ -48,3 +48,17 @@ func TestConfigPathIgnoresARelativeXDGConfigHome(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
+
+func TestTheDefaultPathsIgnoreTheXDGVariables(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_STATE_HOME", "/elsewhere/state")
+	t.Setenv("XDG_CONFIG_HOME", "/elsewhere/config")
+
+	if got, want := xdg.DefaultStatePath("somewhere"), filepath.Join(home, ".local", "state", "somewhere"); got != want {
+		t.Errorf("got state %q, want %q", got, want)
+	}
+	if got, want := xdg.DefaultConfigPath("somewhere"), filepath.Join(home, ".config", "somewhere"); got != want {
+		t.Errorf("got config %q, want %q", got, want)
+	}
+}

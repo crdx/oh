@@ -77,6 +77,21 @@ func bind(t *testing.T, arguments ...string) Input {
 	return *Bind()
 }
 
+func TestResumeArgumentsCarryTheSettingsAndTheForce(t *testing.T) {
+	for _, test := range []struct {
+		input Input
+		want  []string
+	}{
+		{Input{}, []string{"-r", "able-dolphin"}},
+		{Input{Settings: []string{"ui.currency=GBP", "agent.resync=2h"}}, []string{"--set=ui.currency=GBP", "--set=agent.resync=2h", "-r", "able-dolphin"}},
+		{Input{IsForced: true}, []string{"--force", "-r", "able-dolphin"}},
+	} {
+		if got := test.input.ResumeArguments("able-dolphin"); !slices.Equal(got, test.want) {
+			t.Errorf("got %q, want %q", got, test.want)
+		}
+	}
+}
+
 func TestLoginProviderIsOptional(t *testing.T) {
 	withoutProvider := bind(t, "-L")
 	if !withoutProvider.Login || withoutProvider.Provider != "" {

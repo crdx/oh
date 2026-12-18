@@ -22,6 +22,8 @@ const (
 	optionTerminator = "--"
 	defaultCapFlags  = "rx"
 	settingOption    = "--set"
+	forceOption      = "--force"
+	resumeOption     = "-r"
 )
 
 var usage = `
@@ -344,6 +346,18 @@ func (self Input) ForTransition(transition cycle.Transition) Input {
 		Yolo:          self.Yolo || transition.IsYolo,
 		selection:     transition.Selection,
 	}
+}
+
+func (self Input) ResumeArguments(name string) []string {
+	pickedSession := self.ForPickedSession(name)
+	arguments := make([]string, 0, len(pickedSession.Settings)+3)
+	for _, setting := range pickedSession.Settings {
+		arguments = append(arguments, settingOption+"="+setting)
+	}
+	if pickedSession.IsForced {
+		arguments = append(arguments, forceOption)
+	}
+	return append(arguments, resumeOption, pickedSession.Session)
 }
 
 func (self Input) HasRequestedModel() bool {

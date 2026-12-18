@@ -33,6 +33,37 @@ func TestAnAbsoluteStateDirectoryIsTakenOverTheHomeDirectory(t *testing.T) {
 	}
 }
 
+func TestTheLocationsAreDefaultOnlyWhenNothingMovesThem(t *testing.T) {
+	home := t.TempDir()
+	for name, test := range map[string]struct {
+		variable  string
+		value     string
+		isDefault bool
+	}{
+		"nothing set":               {"", "", true},
+		"XDG state at its default":  {"XDG_STATE_HOME", filepath.Join(home, ".local", "state"), true},
+		"XDG config at its default": {"XDG_CONFIG_HOME", filepath.Join(home, ".config"), true},
+		"XDG state elsewhere":       {"XDG_STATE_HOME", "/elsewhere/state", false},
+		"XDG config elsewhere":      {"XDG_CONFIG_HOME", "/elsewhere/config", false},
+		"oh state elsewhere":        {location.StateDirVariable, "/elsewhere/oh", false},
+		"oh config elsewhere":       {location.ConfigDirVariable, "/elsewhere/oh", false},
+		"a relative oh state":       {location.StateDirVariable, "relative", true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("HOME", home)
+			for _, variable := range []string{"XDG_STATE_HOME", "XDG_CONFIG_HOME", location.StateDirVariable, location.ConfigDirVariable} {
+				t.Setenv(variable, "")
+			}
+			if test.variable != "" {
+				t.Setenv(test.variable, test.value)
+			}
+			if got := location.IsDefault(); got != test.isDefault {
+				t.Errorf("got %v, want %v", got, test.isDefault)
+			}
+		})
+	}
+}
+
 func TestTheAnalysisCacheFollowsTheStateDirectory(t *testing.T) {
 	for _, scenario := range []struct {
 		name           string

@@ -1,0 +1,36 @@
+=== startup, resume, and termination ===
+state and config away from their defaults:
+  nothing
+
+quit before the session is stored:
+  nothing
+
+first question, a host command, then quit:
+  pid=<pid> time=<time> argv=["<binary>" "--set=ui.currency=GBP" "-r" "<session>"] cwd=<workspace>
+  pid=<pid> time=<time> clear=1
+
+resumed with the reported command, then quit:
+  pid=<pid> time=<time> argv=["<binary>" "--set=ui.currency=GBP" "-r" "<session>"] cwd=<workspace>
+  pid=<pid> time=<time> clear=1
+
+resumed, then sent SIGTERM:
+  pid=<pid> time=<time> argv=["<binary>" "--set=ui.currency=GBP" "-r" "<session>"] cwd=<workspace>
+
+resumed, then sent SIGHUP:
+  pid=<pid> time=<time> argv=["<binary>" "--set=ui.currency=GBP" "-r" "<session>"] cwd=<workspace>
+
+printed on a terminal:
+  nothing
+
+=== switching sessions ===
+/new, then quit:
+  pid=<pid> time=<time> argv=["<binary>" "-r" "<first>"] cwd=<workspace>
+  pid=<pid> time=<time> clear=1
+  pid=<pid> time=<time> argv=["<binary>" "-r" "<next>"] cwd=<workspace>
+  pid=<pid> time=<time> clear=1
+
+/fork, then quit:
+  pid=<pid> time=<time> argv=["<binary>" "-r" "<first>"] cwd=<workspace>
+  pid=<pid> time=<time> clear=1
+  pid=<pid> time=<time> argv=["<binary>" "-r" "<next>"] cwd=<workspace>
+  pid=<pid> time=<time> clear=1

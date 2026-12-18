@@ -6234,6 +6234,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"undo-draft":               {".ansi", ".screen"},
 		"take-back-turn":           {".ansi", ".screen"},
 		"terminal-escape":          {".ansi", ".screen"},
+		"terminal-resume":          {".txt"},
 		"terminal-workspace":       {".txt"},
 		"theme-reload":             {".ansi", ".screen"},
 		"timed-approvals":          {".ansi", ".screen"},
@@ -6409,6 +6410,9 @@ func TestTestdataContainsNoPersonalOrSecretMaterial(t *testing.T) {
 func TestMain(testingMain *testing.M) {
 	sandbox.Init()
 	unsetInheritedDirectories()
+	if err := os.Unsetenv(terminal.ResumeTokenVariable); err != nil {
+		panic(err)
+	}
 
 	status := testingMain.Run()
 

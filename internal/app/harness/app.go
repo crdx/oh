@@ -288,6 +288,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 	}
 
 	restoreTitle := self.terminal.Begin(self.mode.Current())
+	self.reportResume()
 	restoreCursor := self.screen.BeginEditing()
 	closeQuestions := func() {}
 	if self.question.broker != nil {
@@ -393,6 +394,7 @@ func (self *App) takeBackTTY() {
 }
 
 func (self *App) drawAfterEvent(inputLine *edit.Input) {
+	self.reportResume()
 	self.deliverChildCompletions()
 	self.announceUnseenQuestion(self.getNow())
 	self.showStorageWarnings()
@@ -1512,6 +1514,12 @@ func (self *App) getBarSources() bar.Sources {
 		GetSubagents:       self.getSubagents,
 		GetStashCount:      self.stashCount,
 		GetViewIcon:        self.getViewIcon,
+	}
+}
+
+func (self *App) reportResume() {
+	if self.terminal.IsResumeOwed() && self.isSessionPersisted() {
+		self.terminal.ReportResume()
 	}
 }
 

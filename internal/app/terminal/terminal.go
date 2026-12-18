@@ -17,6 +17,7 @@ type titler interface {
 type Terminal struct {
 	title         titler
 	focus         *focus
+	resume        *resume
 	writer        io.Writer
 	workspaceDir  string
 	workspaceName string
