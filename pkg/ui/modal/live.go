@@ -62,23 +62,11 @@ func (self *Dialog) reload() {
 	}
 	self.loadFailure = nil
 	content.load = previous.load
-	if self.page == len(previous.Previous) && self.offset == self.lastOffset() {
-		self.page = len(content.Previous)
-	} else {
-		self.page = min(max(0, self.page+previous.firstPage()-content.firstPage()), len(content.Previous))
-	}
 	self.content = content
 	if self.columns > 0 {
-		self.pin(self.pageContent())
-		self.replaceRows(self.frameRows(self.pageContent()))
+		self.pin(self.content)
+		self.replaceRows(self.frameRows(self.content))
 	}
-}
-
-func (self Content) firstPage() int {
-	if !self.hasPreviousPages() {
-		return 1
-	}
-	return self.Previous[0].Number
 }
 
 func (self *Dialog) replaceRows(rows []string) {

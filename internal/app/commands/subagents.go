@@ -8,7 +8,6 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/explorer"
@@ -23,18 +22,16 @@ type Subagents struct {
 }
 
 type SubagentProgress struct {
-	Name       string
-	Alias      string
-	State      string
-	Failure    string
-	IsLive     bool
-	Model      string
-	Intent     string
-	LastIntent string
-	IsTimed    bool
-	Duration   time.Duration
-	EndedAt    time.Time
-	ToolCalls  int
+	Name     string
+	Alias    string
+	State    string
+	Failure  string
+	IsLive   bool
+	Model    string
+	Intent   string
+	IsTimed  bool
+	Duration time.Duration
+	EndedAt  time.Time
 }
 
 func (self Subagents) isConfigured() bool {
@@ -82,37 +79,25 @@ func subagentItems(subagents Subagents) []explorer.Item {
 }
 
 func SubagentLabel(name string, alias string) string {
-	title := strutil.Flatten(subagentrecord.Title(name, alias))
-	if emoji := session.Emoji(name); emoji != "" {
-		return emoji + " " + title
-	}
-	return title
+	animal, _ := session.Animal(name)
+	return strutil.Flatten(subagentrecord.Title(withEmoji(name, animal), alias))
 }
 
-func (self SubagentProgress) FrameStatus() string {
+func withEmoji(name string, displayName string) string {
+	if emoji := session.Emoji(name); emoji != "" {
+		return displayName + " " + emoji
+	}
+	return displayName
+}
+
+func (self SubagentProgress) Summary() string {
 	subject := self.activity()
 	return subject.frameStatus(
 		subject.status(),
-		activityDetail(strutil.Flatten(self.Model)),
+		self.Model,
 		intentDetail(self.Intent),
-		activityDetail(self.toolCallCount()),
-		intentDetail(self.latestIntent()),
 		activityDetail(strutil.Flatten(self.Failure)),
 	)
-}
-
-func (self SubagentProgress) toolCallCount() string {
-	if !self.IsTimed || self.ToolCalls == 0 {
-		return ""
-	}
-	return util.Plural(self.ToolCalls, tr.ToolCallNoun)
-}
-
-func (self SubagentProgress) latestIntent() string {
-	if !self.IsTimed || !self.IsLive {
-		return ""
-	}
-	return self.LastIntent
 }
 
 func intentDetail(intent string) string {

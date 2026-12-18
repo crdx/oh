@@ -8,7 +8,7 @@ read screenshot.png
 lookup RFC 8620
 
 ⋮ 30 more lines
- 🤖 Subagent report-29 has finished
+ 🤖 Subagent 29 has finished
 
 >
 === a picture between calls beside a report at 100 columns by 24 lines ===
@@ -26,13 +26,13 @@ read screenshot.png
 lookup RFC 8620
 
 
- 🤖 Subagent report-0 has finished
+ 🤖 Subagent 0 has finished
 ⋮ 24 more lines
- 🤖 Subagent report-25 has finished
- 🤖 Subagent report-26 has finished
- 🤖 Subagent report-27 has finished
- 🤖 Subagent report-28 has finished
- 🤖 Subagent report-29 has finished
+ 🤖 Subagent 25 has finished
+ 🤖 Subagent 26 has finished
+ 🤖 Subagent 27 has finished
+ 🤖 Subagent 28 has finished
+ 🤖 Subagent 29 has finished
 
 
 >
@@ -51,7 +51,7 @@ read screen…
 lookup RFC …
 
 
-⋮ 179 more …
+⋮ 139 more …
     d
 
 
@@ -65,17 +65,17 @@ lookup RFC …
 
 
  🤖 Subagen
-⋮ 167 more …
- 🤖 Subagen
-    t
-    report-
-    28 has
+⋮ 127 more …
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    29 has
+    t 28
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 29
+    has
     finishe
     d
 
@@ -85,7 +85,7 @@ lookup RFC …
 ⋮ 4 more li…
 lookup RFC …
 
-⋮ 181 more …
+⋮ 141 more …
 
 >
 === a picture between calls beside a report at 40 columns by 12 lines ===
@@ -98,7 +98,7 @@ read screenshot.png
 lookup RFC 8620
 
 ⋮ 30 more lines
- 🤖 Subagent report-29 has finished
+ 🤖 Subagent 29 has finished
 
 >
 === a picture between calls beside a report at 40 columns by 24 lines ===
@@ -116,13 +116,13 @@ read screenshot.png
 lookup RFC 8620
 
 
- 🤖 Subagent report-0 has finished
+ 🤖 Subagent 0 has finished
 ⋮ 24 more lines
- 🤖 Subagent report-25 has finished
- 🤖 Subagent report-26 has finished
- 🤖 Subagent report-27 has finished
- 🤖 Subagent report-28 has finished
- 🤖 Subagent report-29 has finished
+ 🤖 Subagent 25 has finished
+ 🤖 Subagent 26 has finished
+ 🤖 Subagent 27 has finished
+ 🤖 Subagent 28 has finished
+ 🤖 Subagent 29 has finished
 
 
 >

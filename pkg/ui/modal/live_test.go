@@ -133,7 +133,7 @@ func TestRefreshFailurePreservesBothReadingAndFollowing(t *testing.T) {
 	}
 }
 
-func TestOutputPagesKeepEachStatusWithItsOwnText(t *testing.T) {
+func TestALiveStatusStaysWithItsText(t *testing.T) {
 	var dialog *Dialog
 	var failure error
 	content := Content{Title: "Task", Status: "run 1", Body: Text("one\ntwo\nthree\nfour\nfive"), StartAtBottom: true}
@@ -159,25 +159,14 @@ func TestOutputPagesKeepEachStatusWithItsOwnText(t *testing.T) {
 	dialog.Apply(key.Key{Code: key.Up})
 	content.Status = "stopping"
 	check("stopping", "two")
-	content.Previous = []Page{{Number: 1, Status: "first failed", Body: content.Body}}
 	content.Status, content.Body = "run 2", Text("second")
-	check("first failed", "two")
-	dialog.Apply(key.Key{Code: key.End})
 	check("run 2", "second")
-	content.Previous = append(content.Previous, Page{Number: 2, Status: "second failed", Body: content.Body})
 	content.Status, content.Body = "run 3", Text("")
 	check("run 3", "")
 	if len(dialog.rows) != 0 {
 		t.Fatalf("a silent run inherited %q", dialog.rows)
 	}
-	dialog.Apply(key.Key{Code: key.Up})
-	check("second failed", "second")
-	content.Previous = []Page{content.Previous[1], {Number: 3, Status: "third silent"}}
 	content.Status, content.Body = "run 4", Text("fourth")
-	check("second failed", "second")
-	dialog.Apply(key.Key{Code: key.PageDown})
-	check("third silent", "")
-	dialog.Apply(key.Key{Code: key.Down})
 	check("run 4", "fourth")
 	failure = errors.New("could not load")
 	check(failure.Error(), "")

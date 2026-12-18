@@ -62,15 +62,19 @@ func (self activity) item(heading string) explorer.Item {
 		Key:     self.key,
 		Heading: heading,
 		Label:   self.label,
-		Mark:    dynamic.Glyph(self.outcome),
+		Mark:    self.endMark(),
 		Status:  self.status(),
 	}
 }
 
-func (self activity) status() string {
-	if self.isLive && !self.isTimed {
-		return self.styleLabel("")
+func (self activity) endMark() string {
+	if self.outcome != dynamic.Failed {
+		return ""
 	}
+	return dynamic.Glyph(self.outcome)
+}
+
+func (self activity) status() string {
 	return self.styleLabel(activityTime(self.duration, self.isTimed))
 }
 
@@ -89,9 +93,6 @@ func (self activity) styleLabel(label string) string {
 }
 
 func (self activity) frameStatus(lead string, details ...string) string {
-	if style.Plain(lead) == tr.UnknownDuration && slices.ContainsFunc(details, func(detail string) bool { return detail != "" }) {
-		lead = ""
-	}
 	var status strings.Builder
 	for _, part := range append([]string{lead}, details...) {
 		if part == "" {
@@ -104,7 +105,7 @@ func (self activity) frameStatus(lead string, details ...string) string {
 		}
 		status.WriteString(part)
 	}
-	mark := dynamic.Glyph(self.outcome)
+	mark := self.endMark()
 	if mark == "" || status.Len() == 0 {
 		return mark + status.String()
 	}
@@ -120,7 +121,7 @@ func activityDetail(text string) string {
 
 func activityTime(duration time.Duration, isTimed bool) string {
 	if !isTimed {
-		return tr.UnknownDuration
+		return ""
 	}
 	return util.CompactDuration(duration.Round(time.Second))
 }
@@ -129,7 +130,7 @@ func activityLabel(label string, state string) string {
 	if style.IsColourEnabled() {
 		return label
 	}
-	if label == tr.UnknownDuration || label == "" {
+	if label == "" {
 		return state
 	}
 	return fmt.Sprintf(tr.ActivityWithState, label, state)

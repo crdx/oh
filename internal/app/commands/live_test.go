@@ -101,7 +101,6 @@ func TestGoldenLiveSubagents(t *testing.T) {
 		},
 		func() {
 			progress[0].Duration = 4 * time.Second
-			progress[0].ToolCalls = 2
 		},
 		func() {
 			progress[0].State = "done"

@@ -1,7 +1,7 @@
 === one running child ===
 
  ⏳ Bash is now refused.
- ⏳ Subagent tame-adder stopped because shell execution was withdrawn.
+ ⏳ Subagent adder stopped because shell execution was withdrawn.
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -10,7 +10,7 @@
 === two running children ===
 
  ⏳ Bash is now refused.
- ⏳ Subagents tame-adder, tame-alpaca stopped because shell execution was withdrawn.
+ ⏳ Subagents adder, alpaca stopped because shell execution was withdrawn.
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────

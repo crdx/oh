@@ -13,6 +13,7 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/toolbox/bash"
+	"crdx.org/oh/pkg/ui/explorer"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -179,8 +180,8 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 		heading string
 		tasks   []string
 	}{
-		{tr.RunningHeading, []string{"  queued", "  running", "  stopping"}},
-		{tr.FinishedHeading, []string{"✓ done", "✗ failed", "– stopped", "✗ timed_out"}},
+		{tr.RunningHeading, []string{"queued", "running", "stopping"}},
+		{tr.FinishedHeading, []string{"done", "failed ✗", "stopped", "timed_out ✗"}},
 	} {
 		lines := strings.Split(groups[index], "\n")
 		if len(lines) != len(group.tasks)+1 || lines[0] != group.heading {
@@ -203,20 +204,19 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 	}
 }
 
-func TestTaskOutcomesCarryAQuietTimeAndTheCallRowMark(t *testing.T) {
+func TestOnlyAFailedTaskCarriesAMark(t *testing.T) {
 	for _, test := range []struct {
 		state tasks.State
-		paint style.Style
 		mark  string
 	}{
-		{state: tasks.Done, paint: style.Dim, mark: style.Success("✓")},
-		{state: tasks.Stopped, paint: style.Dim, mark: style.CancelledCall("–")},
-		{state: tasks.Failed, paint: style.Dim, mark: style.Failure("✗")},
-		{state: tasks.TimedOut, paint: style.Dim, mark: style.Failure("✗")},
+		{state: tasks.Done, mark: ""},
+		{state: tasks.Stopped, mark: ""},
+		{state: tasks.Failed, mark: style.Failure("✗")},
+		{state: tasks.TimedOut, mark: style.Failure("✗")},
 	} {
 		item := taskActivity(tasks.Snapshot{State: test.state}).item("")
-		if want := test.paint(tr.UnknownDuration); item.Status != want {
-			t.Errorf("%s time was %q, want %q", test.state, item.Status, want)
+		if item.Status != "" {
+			t.Errorf("%s drew the time %q, want none for an untimed task", test.state, item.Status)
 		}
 		if item.Mark != test.mark {
 			t.Errorf("%s mark was %q, want %q", test.state, item.Mark, test.mark)
@@ -254,16 +254,19 @@ func pressOnTask(t *testing.T, managedTasks Tasks, name string, letter rune) *co
 	if err != nil {
 		t.Fatal(err)
 	}
-	view := context.view
+	view, isExplorer := context.view.(*explorer.View)
+	if !isExplorer {
+		t.Fatalf("got %T, want the tasks explorer", context.view)
+	}
 	view.Apply(key.Key{Code: key.Home})
 	for range managedTasks.List() {
-		if strings.HasSuffix(view.Title(), " "+name) {
+		if view.ChosenKey() == name {
 			break
 		}
 		view.Apply(key.Key{Code: key.Down})
 	}
-	if !strings.HasSuffix(view.Title(), " "+name) {
-		t.Fatalf("could not choose %s, got %q", name, view.Title())
+	if view.ChosenKey() != name {
+		t.Fatalf("could not choose %s, got %q", name, view.ChosenKey())
 	}
 	if !view.Apply(key.Key{Code: key.Rune, Value: letter}) {
 		t.Fatalf("the dialog did not use %c", letter)
@@ -285,7 +288,7 @@ func TestTheTaskPaneShowsItsCommandAndWhatATaskPrinted(t *testing.T) {
 	if content.Status != style.Normal("30s") {
 		t.Errorf("got %q in the frame, want the running time", content.Status)
 	}
-	want := "$ python3 -m http.server 8080\n\nServing HTTP on localhost port 8080 ..."
+	want := "$ python3 -m http.server 8080\n" + strings.Repeat("─", 39) + "\nServing HTTP on localhost port 8080 ..."
 	if text := style.Plain(strings.Join(content.Rows(0), "\n")); text != want {
 		t.Errorf("got %q, want the task's command and output", text)
 	}

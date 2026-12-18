@@ -138,7 +138,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 1 restored and standing ===
 
- ⏳ Subagent tame-adder has finished
+ ⏳ Subagent adder has finished
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -146,7 +146,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 2 restored after one return ===
 
- ⏳ Subagent tame-adder has finished
+ ⏳ Subagent adder has finished
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -154,7 +154,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 3 restored and flushed ===
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 Model returned no reply.
@@ -164,7 +164,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 6 a restored message standing ===
 
- ⏳ Subagent tame-adder has interjected
+ ⏳ Subagent adder has interjected
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -172,7 +172,7 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent 7 a restored message flushed ===
 
- 🐍 Subagent tame-adder has interjected
+ 🐍 Subagent adder has interjected
 
 
 Model returned no reply.
@@ -182,8 +182,8 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagents 4 restored together and standing ===
 
- ⏳ Subagent tame-adder has finished
- ⏳ Subagent tame-alpaca has finished
+ ⏳ Subagent adder has finished
+ ⏳ Subagent alpaca has finished
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -191,8 +191,8 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagents 5 restored together and flushed ===
 
- 🐍 Subagent tame-adder has finished
- 🦙 Subagent tame-alpaca has finished
+ 🐍 Subagent adder has finished
+ 🦙 Subagent alpaca has finished
 
 
 Model returned no reply.

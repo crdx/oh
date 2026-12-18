@@ -119,11 +119,9 @@ type Snapshot struct {
 type Progress struct {
 	Snapshot
 
-	Model      string
-	IsTimed    bool
-	Duration   time.Duration
-	ToolCalls  int
-	LastIntent string
+	Model    ChildModel
+	IsTimed  bool
+	Duration time.Duration
 }
 
 type child struct {
@@ -547,12 +545,10 @@ func (self *Manager) Progress() []Progress {
 			duration = endedAt.Sub(current.StartedAt)
 		}
 		progress = append(progress, Progress{
-			Snapshot:   current.Snapshot,
-			Model:      current.displayModel(),
-			IsTimed:    !current.StartedAt.IsZero(),
-			Duration:   duration,
-			ToolCalls:  current.toolCalls,
-			LastIntent: current.lastIntent,
+			Snapshot: current.Snapshot,
+			Model:    ChildModel{Choice: current.choice, Selection: current.selection, Label: current.label},
+			IsTimed:  !current.StartedAt.IsZero(),
+			Duration: duration,
 		})
 	}
 	return progress
@@ -699,20 +695,6 @@ func (self *Manager) Status(names []string) (string, error) {
 		return "no subagents", nil
 	}
 	return strings.Join(lines, "\n"), nil
-}
-
-func (self *child) displayModel() string {
-	name := self.choice.Name
-	if name == "" {
-		name = self.choice.ID
-	}
-	if name != "" && self.selection.Effort != "" {
-		name += "@" + self.selection.Effort
-	}
-	if self.label != "" {
-		return self.label + " (" + name + ")"
-	}
-	return name
 }
 
 func (self *child) modelName() string {

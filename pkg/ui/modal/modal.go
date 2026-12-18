@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/scrollbar"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
@@ -17,19 +18,12 @@ const (
 
 type Body func(columns int) []string
 
-type Page struct {
-	Number int
-	Status string
-	Body   Body
-}
-
 type Content struct {
 	Title         string
 	Status        string
 	Head          Body
 	Body          Body
 	StartAtBottom bool
-	Previous      []Page
 	load          func() (Content, error)
 }
 
@@ -56,9 +50,20 @@ func (self Content) rows(columns int, isHeadPinned bool) []string {
 	}
 	body := self.Body(columns)
 	if len(rows) > 0 && len(body) > 0 {
-		rows = append(rows, "")
+		rows = append(rows, style.Border(strings.Repeat(pinnedRule, ruleColumns(columns, rows, body))))
 	}
 	return append(rows, body...)
+}
+
+func ruleColumns(columns int, head []string, body []string) int {
+	if columns > 0 {
+		return columns
+	}
+	widest := 1
+	for _, row := range slices.Concat(head, body) {
+		widest = max(widest, width.Of(row))
+	}
+	return widest
 }
 
 func (self Content) pinnedHead(columns int, lines int) []string {
@@ -72,25 +77,21 @@ func (self Content) pinnedHead(columns int, lines int) []string {
 	return rows
 }
 
-func (self Content) hasPreviousPages() bool {
-	return len(self.Previous) > 0
-}
-
 type Dialog struct {
-	loadFailure *Dialog
-	failure     string
-	content     Content
-	page        int
-	columns     int
-	lines       int
-	pinnedRows  []string
-	rows        []string
-	height      int
-	offset      int
+	loadFailure  *Dialog
+	failure      string
+	content      Content
+	columns      int
+	lines        int
+	pinnedRows   []string
+	drawnColumns int
+	rows         []string
+	height       int
+	offset       int
 }
 
 func New(content Content) *Dialog {
-	return &Dialog{content: content, page: len(content.Previous)}
+	return &Dialog{content: content}
 }
 
 func (self *Dialog) Content() Content {
@@ -98,14 +99,23 @@ func (self *Dialog) Content() Content {
 }
 
 func (self *Dialog) Title() string {
-	return self.activeDialog().pageContent().Title
+	return self.activeDialog().content.Title
 }
 
 func (self *Dialog) Status() string {
-	return self.activeDialog().pageContent().Status
+	return self.activeDialog().content.Status
+}
+
+func (self *Dialog) Joints() overlay.Joints {
+	active := self.activeDialog()
+	if len(active.pinnedRows) == 0 {
+		return overlay.Joints{}
+	}
+	return overlay.Joints{Rules: []overlay.Rule{{Row: len(active.pinnedRows), Start: 0, End: self.drawnColumns}}}
 }
 
 func (self *Dialog) Draw(columns int, lines int) []string {
+	self.drawnColumns = columns
 	active := self.activeDialog()
 	hasBar := columns > 1
 	if hasBar {
@@ -127,17 +137,17 @@ func (self *Dialog) Apply(keypress key.Key) bool {
 
 	switch keypress.Code {
 	case key.Up:
-		self.scroll(-1)
+		self.offset--
 	case key.Down:
-		self.scroll(1)
+		self.offset++
 	case key.PageUp:
-		self.scroll(-self.height)
+		self.offset -= self.height
 	case key.PageDown:
-		self.scroll(self.height)
+		self.offset += self.height
 	case key.Home:
-		self.selectPage(0, false)
+		self.offset = 0
 	case key.End:
-		self.selectPage(len(self.content.Previous), true)
+		self.offset = self.lastOffset()
 	case key.Rune, key.Escape, key.Enter, key.Backspace, key.Delete, key.Left, key.Right, key.PasteStart, key.PasteEnd,
 		key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
 		return false
@@ -177,43 +187,10 @@ func (self *Dialog) activeDialog() *Dialog {
 	return self
 }
 
-func (self *Dialog) scroll(distance int) {
-	switch {
-	case distance < 0 && self.offset == 0 && self.page > 0:
-		self.selectPage(self.page-1, true)
-	case distance > 0 && self.offset == self.lastOffset() && self.page < len(self.content.Previous):
-		self.selectPage(self.page+1, false)
-	default:
-		self.offset += distance
-	}
-}
-
-func (self *Dialog) selectPage(page int, isAtEnd bool) {
-	if self.page != page {
-		self.page = page
-		self.rows = self.frameRows(self.pageContent())
-	}
-	self.offset = 0
-	if isAtEnd {
-		self.offset = self.lastOffset()
-	}
-}
-
-func (self *Dialog) pageContent() Content {
-	if self.page < len(self.content.Previous) {
-		page := self.content.Previous[self.page]
-		return Content{Title: self.content.Title, Status: page.Status, Head: self.content.Head, Body: page.Body}
-	}
-	return self.content
-}
-
 func (self *Dialog) frameRows(content Content) []string {
 	isHeadPinned := len(self.pinnedRows) > 0
 	if self.columns < 2 {
 		return content.rows(max(1, self.columns), isHeadPinned)
-	}
-	if self.content.hasPreviousPages() {
-		return content.rows(self.columns-1, isHeadPinned)
 	}
 	if len(self.rows) > self.height {
 		rows := content.rows(self.columns-1, isHeadPinned)
@@ -229,7 +206,7 @@ func (self *Dialog) frameRows(content Content) []string {
 }
 
 func (self *Dialog) arrange(columns int, lines int) {
-	content := self.pageContent()
+	content := self.content
 	shouldFollow := content.StartAtBottom && self.offset == self.lastOffset()
 	if self.rows == nil || self.columns != columns || self.lines != lines {
 		self.lines = lines
@@ -269,14 +246,10 @@ func (self *Dialog) clamp() {
 }
 
 func (self *Dialog) scrollbar(row int) string {
-	pages := len(self.content.Previous) + 1
 	last := self.lastOffset()
-	if self.columns < 2 || last == 0 && pages == 1 {
+	if self.columns < 2 || last == 0 {
 		return " "
 	}
-	start := self.page * self.height / pages
-	span := (self.page+1)*self.height/pages - start
-	thumbStart, size := scrollbar.Thumb(span, self.height, self.offset, last)
-	start += thumbStart
+	start, size := scrollbar.Thumb(self.height, self.height, self.offset, last)
 	return scrollbar.Cell(row >= start && row < start+size)
 }

@@ -290,21 +290,28 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed := rig.start("-r", family.parent.Name)
 	resumed.waitFor(followedUpAnswer)
 	resumed.waitToSettle()
-	resumed.requireShown("Subagent " + counter.Name + " has finished")
+	resumed.requireShown("Subagent " + subagentrecord.ShortTitle(counter.Name, "") + " has finished")
 	resumed.typeText("/subs" + pressEnter)
 	resumed.waitFor(tr.SubagentsDialogTitle)
 	const pressHome, pressDown = "\x1b[H", "\x1b[B"
 	resumed.typeText(pressHome)
 	resumed.waitToSettle()
-	chosenReader := "› " + commands.SubagentLabel(reader.Name, "")
+	readerLabel := commands.SubagentLabel(reader.Name, "")
+	isReaderChosen := func() bool {
+		return slices.ContainsFunc(resumed.screen(), func(row string) bool {
+			return strings.Contains(row, "› ") && strings.Contains(row, readerLabel)
+		})
+	}
 	for range family.order {
-		if strings.Contains(strings.Join(resumed.screen(), "\n"), chosenReader) {
+		if isReaderChosen() {
 			break
 		}
 		resumed.typeAndSettle(pressDown)
 	}
-	resumed.waitFor(chosenReader)
 	resumed.waitToSettle()
+	if !isReaderChosen() {
+		t.Fatalf("the dialog never chose %s:\n%s", readerLabel, strings.Join(resumed.screen(), "\n"))
+	}
 	resumed.requireShown("Read the README and quote it")
 	resumed.requireShown("README.md")
 	resumed.requireShown(firstChildAnswer)

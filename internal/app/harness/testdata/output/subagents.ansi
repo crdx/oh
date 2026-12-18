@@ -15,7 +15,7 @@ tame-alpaca counted three TODOs.\r
 tame-adder is still working.\r
 \r
 \e[48;2;48;58;67m                                        \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has finished    \e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished         \e[0m\r
 \e[48;2;48;58;67m                                        \e[0m\r
 \r
 tame-adder reported too: the parser is\r
@@ -31,9 +31,8 @@ It is watching the build.\r
 \r
 \e[48;2;48;58;67m                                        \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                \e[0m\r
-\e[48;2;48;58;67m 🤖 Subagent tame-anchovy stopped       \e[0m\r
-\e[48;2;48;58;67m    because shell execution was         \e[0m\r
-\e[48;2;48;58;67m    withdrawn.                          \e[0m\r
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because    \e[0m\r
+\e[48;2;48;58;67m    shell execution was withdrawn.      \e[0m\r
 \e[48;2;48;58;67m                                        \e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                        \e[0m\r
@@ -274,16 +273,6 @@ g\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mt\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mt\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67ma\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mm\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67me\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67m-\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67ma\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67md\e[0m\r
@@ -493,16 +482,6 @@ d\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mt\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mt\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67ma\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mm\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67me\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67m-\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67ma\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mn\e[0m\r
@@ -650,7 +629,7 @@ read \e[38;2;192;128;80mREADME.md\e[0m \e[38;2;150;152;150m1L\e[0m
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 \e[48;2;48;58;67m\e[0m
-\e[48;2;48;58;67m 🐍 Subagent tame-adder has finished\e[0m
+\e[48;2;48;58;67m 🐍 Subagent adder has finished\e[0m
 \e[48;2;48;58;67m\e[0m
 tame-adder reported too: the parser is in parse.go.
 
@@ -663,7 +642,7 @@ It is watching the build.
 
 \e[48;2;48;58;67m\e[0m
 \e[48;2;48;58;67m 🤖 Bash is now refused.\e[0m
-\e[48;2;48;58;67m 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.\e[0m
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.\e[0m
 \e[48;2;48;58;67m\e[0m
 \e[48;2;52;53;65m\e[0m
 \e[48;2;52;53;65m carry on\e[0m
@@ -683,7 +662,7 @@ Carrying on without it.
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has finished                                                                \e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 tame-adder reported too: the parser is in parse.go.\r
@@ -698,7 +677,7 @@ It is watching the build.\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.                            \e[0m\r
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -720,7 +699,7 @@ Carrying on without it.\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme i\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a sing\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single h\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single headi\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading,\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and\e[K\r\e[35C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alp\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca coun\e[K\r\e[52C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted\e[K\r\e[55C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted thre\e[K\r\e[60C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TO\e[K\r\e[64C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs.\e[K\r\e[68C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tam\e[K\r\e[72C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-ad\e[K\r\e[76C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder\e[K\r\e[79C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is s\e[K\r\e[84C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still\e[K\r\e[88C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still wor\e[K\r\e[92C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working\e[K\r\e[96C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.\e[K\r\e[97C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[97C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has finished                                                                \e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 tame\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-add\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder r\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder repor\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too:\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the par\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser\e[K\r\e[35C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser is i\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser is in pa\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser is in parse.\e[K\r\e[48C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser is in parse.go.\e[K\r\e[51C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[51C\e[?25h\e[?2026l\r
@@ -735,7 +714,7 @@ It i\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is wa\e[K\r\e[8C\e[?25h\e[?2
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.                            \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[?25h\e[?2026l\r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -757,7 +736,7 @@ Carr\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying\e[K\r\e[8C\e[?25h\e[?2
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.\e[K\r\e[97C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[97C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has finished                                                                \e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 tame-adder reported too: the parser is in parse.go.\e[K\r\e[51C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[51C\e[?25h\e[?2026l\r
@@ -772,7 +751,7 @@ It is watching the build.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.                            \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[?25h\e[?2026l\r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -794,7 +773,7 @@ Carrying on without it.\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[23C\e[?2
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme i\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a sing\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single h\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single headi\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading,\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and\e[K\r\e[35C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alp\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca coun\e[K\r\e[52C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted\e[K\r\e[55C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted thre\e[K\r\e[60C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TO\e[K\r\e[64C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs.\e[K\r\e[68C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tam\e[K\r\e[72C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-ad\e[K\r\e[76C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder\e[K\r\e[79C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is s\e[K\r\e[84C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still\e[K\r\e[88C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still wor\e[K\r\e[92C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working\e[K\r\e[96C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.\e[K\r\e[97C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[97C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has finished                                                                \e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 tame\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-add\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder r\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder repor\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too:\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the par\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser\e[K\r\e[35C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser is i\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser is in pa\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser is in parse.\e[K\r\e[48C\e[?25h\e[?2026l\e[?2026h\e[?25l\rtame-adder reported too: the parser is in parse.go.\e[K\r\e[51C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[51C\e[?25h\e[?2026l\r
@@ -809,7 +788,7 @@ It i\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is wa\e[K\r\e[8C\e[?25h\e[?2
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.                            \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[?25h\e[?2026l\r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -848,9 +827,8 @@ working.\r
 \r
 \e[48;2;48;58;67m            \e[0m\r
 \e[48;2;48;58;67m 🐍 Subagen \e[0m\r
-\e[48;2;48;58;67m    t       \e[0m\r
-\e[48;2;48;58;67m    tame-ad \e[0m\r
-\e[48;2;48;58;67m    der has \e[0m\r
+\e[48;2;48;58;67m    t \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ \e[0m\r
+\e[48;2;48;58;67m    has     \e[0m\r
 \e[48;2;48;58;67m    finishe \e[0m\r
 \e[48;2;48;58;67m    d       \e[0m\r
 \e[48;2;48;58;67m            \e[0m\r
@@ -880,8 +858,7 @@ build.\r
 \e[48;2;48;58;67m    .       \e[0m\r
 \e[48;2;48;58;67m 🤖 Subagen \e[0m\r
 \e[48;2;48;58;67m    t       \e[0m\r
-\e[48;2;48;58;67m    tame-an \e[0m\r
-\e[48;2;48;58;67m    chovy   \e[0m\r
+\e[48;2;48;58;67m    anchovy \e[0m\r
 \e[48;2;48;58;67m    stopped \e[0m\r
 \e[48;2;48;58;67m    because \e[0m\r
 \e[48;2;48;58;67m    shell   \e[0m\r
@@ -910,7 +887,7 @@ without it.\r
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.\r
 \r
 \e[48;2;48;58;67m\e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has finished\e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished\e[0m\r
 \e[48;2;48;58;67m\e[0m\r
 tame-adder reported too: the parser is in parse.go.\r
 \r
@@ -923,7 +900,7 @@ It is watching the build.\r
 \r
 \e[48;2;48;58;67m\e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.\e[0m\r
-\e[48;2;48;58;67m 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.\e[0m\r
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.\e[0m\r
 \e[48;2;48;58;67m\e[0m\r
 \e]133;A\e\\\e[48;2;52;53;65m\e[0m\r
 \e[48;2;52;53;65m carry on\e[0m\r
@@ -943,7 +920,7 @@ Carrying on without it.\r
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has finished                                                                \e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 tame-adder reported too: the parser is in parse.go.\r
@@ -958,7 +935,7 @@ It is watching the build.\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.                            \e[0m\r
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r

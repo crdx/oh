@@ -78,7 +78,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.
@@ -93,7 +93,7 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped because shell execution was withdrawn.
 
 
 
@@ -118,7 +118,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.
@@ -133,7 +133,7 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped because shell execution was withdrawn.
 
 
 
@@ -193,7 +193,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.
@@ -207,7 +207,7 @@ spawn 1 subagent on Claude Opus 5
 It is watching the build.
 
 
- 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped because shell execution was withdrawn.
 
 
 
@@ -256,7 +256,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.
@@ -271,7 +271,7 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped because shell execution was withdrawn.
 
 
 

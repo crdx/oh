@@ -1,6 +1,7 @@
 package overlay
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -27,6 +28,28 @@ type Content interface {
 	Apply(keypress key.Key) bool
 	Refresh(now time.Time)
 	IsLive() bool
+}
+
+type Rule struct {
+	Row   int
+	Start int
+	End   int
+}
+
+type Joints struct {
+	Columns []int
+	Rules   []Rule
+}
+
+type JointReporter interface {
+	Joints() Joints
+}
+
+func JointsOf(content Content) Joints {
+	if reporter, isReporter := content.(JointReporter); isReporter {
+		return reporter.Joints()
+	}
+	return Joints{}
 }
 
 type Dialog struct {
@@ -119,22 +142,43 @@ func (self *Dialog) frame(columns int, lines int, nextRow string) string {
 		}
 	}
 	rows := self.content.Draw(interior, max(1, bodyLines))
-	header, bottom := borders(self.content.Title(), status, borderWidth)
+	joints := JointsOf(self.content)
+	lineJoints := make([]int, 0, len(joints.Columns))
+	for _, column := range joints.Columns {
+		lineJoints = append(lineJoints, column+1)
+	}
+	bottomJoints := lineJoints
+	if hasRule {
+		bottomJoints = nil
+	}
+	header, bottom := borders(self.content.Title(), status, borderWidth, lineJoints, bottomJoints)
 	frame.WriteString(inset)
 	frame.WriteString(header)
 	side := style.Border("│")
 	for index := range bodyLines {
+		left, padding, right := side, " ", side
+		for _, rule := range joints.Rules {
+			if rule.Row != index {
+				continue
+			}
+			if rule.Start == 0 {
+				left, padding = style.Border("├"), style.Border("─")
+			}
+			if rule.End >= interior {
+				right = style.Border("┤")
+			}
+		}
 		frame.WriteString(nextRow)
 		frame.WriteString(inset)
-		frame.WriteString(side)
-		frame.WriteByte(' ')
+		frame.WriteString(left)
+		frame.WriteString(padding)
 		frame.WriteString(fit(rowAt(rows, index), interior))
-		frame.WriteString(side)
+		frame.WriteString(right)
 	}
 	if hasRule {
 		frame.WriteString(nextRow)
 		frame.WriteString(inset)
-		frame.WriteString(style.Border("├" + strings.Repeat("─", borderWidth) + "┤"))
+		frame.WriteString(style.Border("├" + rule(borderWidth, 0, lineJoints, "┴") + "┤"))
 	}
 	if len(footer) > 0 {
 		for _, row := range footer {
@@ -164,21 +208,33 @@ func fit(row string, columns int) string {
 	return row + strings.Repeat(" ", max(0, columns-width.Of(row)))
 }
 
-func borders(title string, status string, columns int) (string, string) {
+func borders(title string, status string, columns int, topJoints []int, bottomJoints []int) (string, string) {
 	room := columns - labelPadding - ruleEdge
-	line := strings.Repeat("─", columns)
-	bottom := style.Border("╰" + line + "╯")
+	bottom := style.Border("╰" + rule(columns, 0, bottomJoints, "┴") + "╯")
 	if room < 1 {
-		return style.Border("╭" + line + "╮"), bottom
+		return style.Border("╭" + rule(columns, 0, topJoints, "┬") + "╮"), bottom
 	}
 	edge := strings.Repeat("─", ruleEdge)
 	title = width.Elide(style.Accent(title), room)
 	left := style.Border("╭"+edge) + " " + title + " "
-	tail := columns - labelPadding - width.Of(title)
+	start := labelPadding + width.Of(title)
+	tail := columns - start
 	if status != "" {
 		status = width.Elide(status, room)
 		lead := columns - labelPadding - width.Of(status)
-		bottom = style.Border("╰"+strings.Repeat("─", lead)) + " " + status + " " + style.Border(edge+"╯")
+		bottom = style.Border("╰"+rule(lead, 0, bottomJoints, "┴")) + " " + status + " " + style.Border(edge+"╯")
 	}
-	return left + style.Border(strings.Repeat("─", tail)+"╮"), bottom
+	return left + style.Border(rule(tail, start, topJoints, "┬")+"╮"), bottom
+}
+
+func rule(count int, start int, joints []int, joint string) string {
+	var line strings.Builder
+	for index := range count {
+		if slices.Contains(joints, start+index) {
+			line.WriteString(joint)
+		} else {
+			line.WriteString("─")
+		}
+	}
+	return line.String()
 }

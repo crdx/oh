@@ -35,6 +35,10 @@ func New(settings Settings) segment.Factory {
 	}
 }
 
+func Label(settings Settings) string {
+	return state{settings: settings}.Ladder(segment.Context{})[0]
+}
+
 func (self state) Render(context segment.Context) string {
 	return self.Ladder(context)[0]
 }

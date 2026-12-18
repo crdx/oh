@@ -15,7 +15,7 @@ tame-alpaca counted three TODOs.
 tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 tame-adder reported too: the parser is
@@ -31,9 +31,8 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent tame-anchovy stopped
-    because shell execution was
-    withdrawn.
+ 🤖 Subagent anchovy stopped because
+    shell execution was withdrawn.
 
 
 
@@ -273,16 +272,6 @@ n
 
 t
 
-t
-
-a
-
-m
-
-e
-
--
-
 a
 
 d
@@ -492,16 +481,6 @@ n
 
 t
 
-t
-
-a
-
-m
-
-e
-
--
-
 a
 
 n
@@ -666,9 +645,8 @@ working.
 
 
  🐍 Subagen
-    t
-    tame-ad
-    der has
+    t adder
+    has
     finishe
     d
 
@@ -698,8 +676,7 @@ build.
     .
  🤖 Subagen
     t
-    tame-an
-    chovy
+    anchovy
     stopped
     because
     shell
@@ -728,7 +705,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.
@@ -743,7 +720,7 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent tame-anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped because shell execution was withdrawn.
 
 
 

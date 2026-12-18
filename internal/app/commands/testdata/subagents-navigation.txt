@@ -1,234 +1,234 @@
 === open on the newest running child (120 columns) ===
 
-            ╭── Subagents › 🐆 frugal-lynx ────────────────────────────────────────────────────────────────╮
-            │ Running                        │ line 13                                                    ░│
-            │     🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
-            │ ›   🐆 frugal-lynx          4s │ line 15                                                    ░│
+            ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ 4s                                                          │
+            │   otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
+            │ › lynx 🐆                   4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
-            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
-            │                                │ line 20                                                    █│
+            │   heron 🐦                  1m │ line 18                                                    ░│
+            │   wren 🐦 ✗                 3s │ line 19                                                    ░│
+            │                                │ line 20                                                    ░│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰──────────────────────────────────────────────────────────────────────────────────────── 4s ──╯
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
 === up chooses the child above (120 columns) ===
 
-            ╭── Subagents › 🦦 frugal-otter (parser) ──────────────────────────────────────────────────────╮
-            │ Running                        │ line 13                                                    ░│
-            │ ›   🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
-            │     🐆 frugal-lynx          4s │ line 15                                                    ░│
+            ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ 1m 30s ─ Finding where the parser lives                     │
+            │ › otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
+            │   lynx 🐆                   4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
-            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
-            │                                │ line 20                                                    █│
+            │   heron 🐦                  1m │ line 18                                                    ░│
+            │   wren 🐦 ✗                 3s │ line 19                                                    ░│
+            │                                │ line 20                                                    ░│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰────────────── 1m 30s ─ Finding where the parser lives ─ 12 tool calls ─ Reading the parser ──╯
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
 === enter reads its chat (120 columns) ===
 
-            ╭── Subagents › 🦦 frugal-otter (parser) ──────────────────────────────────────────────────────╮
-            │ Running                        │ line 13                                                    ░│
-            │ ›   🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
-            │     🐆 frugal-lynx          4s │ line 15                                                    ░│
+            ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ 1m 30s ─ Finding where the parser lives                     │
+            │ › otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
+            │   lynx 🐆                   4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
-            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
-            │                                │ line 20                                                    █│
+            │   heron 🐦                  1m │ line 18                                                    ░│
+            │   wren 🐦 ✗                 3s │ line 19                                                    ░│
+            │                                │ line 20                                                    ░│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰────────────── 1m 30s ─ Finding where the parser lives ─ 12 tool calls ─ Reading the parser ──╯
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
 === up scrolls the chat (120 columns) ===
 
-            ╭── Subagents › 🦦 frugal-otter (parser) ──────────────────────────────────────────────────────╮
-            │ Running                        │ line 12                                                    ░│
-            │ ›   🦦 frugal-otter (…  1m 30s │ line 13                                                    ░│
-            │     🐆 frugal-lynx          4s │ line 14                                                    ░│
+            ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ 1m 30s ─ Finding where the parser lives                     │
+            │ › otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
+            │   lynx 🐆                   4s │ line 14                                                    ░│
             │                                │ line 15                                                    ░│
             │ Finished                       │ line 16                                                    ░│
-            │   ✓ 🐦 frugal-heron         1m │ line 17                                                    ░│
-            │   ✗ 🐦 frugal-wren          3s │ line 18                                                    █│
+            │   heron 🐦                  1m │ line 17                                                    ░│
+            │   wren 🐦 ✗                 3s │ line 18                                                    ░│
             │                                │ line 19                                                    █│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    ░│
-            ╰────────────── 1m 30s ─ Finding where the parser lives ─ 12 tool calls ─ Reading the parser ──╯
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
 === escape returns to the list (120 columns) ===
 
-            ╭── Subagents › 🦦 frugal-otter (parser) ──────────────────────────────────────────────────────╮
-            │ Running                        │ line 12                                                    ░│
-            │ ›   🦦 frugal-otter (…  1m 30s │ line 13                                                    ░│
-            │     🐆 frugal-lynx          4s │ line 14                                                    ░│
+            ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ 1m 30s ─ Finding where the parser lives                     │
+            │ › otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
+            │   lynx 🐆                   4s │ line 14                                                    ░│
             │                                │ line 15                                                    ░│
             │ Finished                       │ line 16                                                    ░│
-            │   ✓ 🐦 frugal-heron         1m │ line 17                                                    ░│
-            │   ✗ 🐦 frugal-wren          3s │ line 18                                                    █│
+            │   heron 🐦                  1m │ line 17                                                    ░│
+            │   wren 🐦 ✗                 3s │ line 18                                                    ░│
             │                                │ line 19                                                    █│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    ░│
-            ╰────────────── 1m 30s ─ Finding where the parser lives ─ 12 tool calls ─ Reading the parser ──╯
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
 === end chooses a child whose chat is gone (120 columns) ===
 
-            ╭── Subagents › 🐦 frugal-wren ────────────────────────────────────────────────────────────────╮
+            ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
             │ Running                        │ ✗ That subagent's conversation is gone                      │
-            │     🦦 frugal-otter (…  1m 30s │                                                             │
-            │     🐆 frugal-lynx          4s │                                                             │
+            │   otter 🦦 (parser)     1m 30s │                                                             │
+            │   lynx 🐆                   4s │                                                             │
             │                                │                                                             │
             │ Finished                       │                                                             │
-            │   ✓ 🐦 frugal-heron         1m │                                                             │
-            │ › ✗ 🐦 frugal-wren          3s │                                                             │
+            │   heron 🐦                  1m │                                                             │
+            │ › wren 🐦 ✗                 3s │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
-            ╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
 === up chooses the finished child above (120 columns) ===
 
-            ╭── Subagents › 🐦 frugal-heron ───────────────────────────────────────────────────────────────╮
-            │ Running                        │ line 13                                                    ░│
-            │     🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
-            │     🐆 frugal-lynx          4s │ line 15                                                    ░│
+            ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ 1m                                                          │
+            │   otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
+            │   lynx 🐆                   4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │ › ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
-            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
-            │                                │ line 20                                                    █│
+            │ › heron 🐦                  1m │ line 18                                                    ░│
+            │   wren 🐦 ✗                 3s │ line 19                                                    ░│
+            │                                │ line 20                                                    ░│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰─────────────────────────────────────────────────────────────────────── ✓ 1m ─ 4 tool calls ──╯
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
 === up crosses into the running group (120 columns) ===
 
-            ╭── Subagents › 🐆 frugal-lynx ────────────────────────────────────────────────────────────────╮
-            │ Running                        │ line 13                                                    ░│
-            │     🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
-            │ ›   🐆 frugal-lynx          4s │ line 15                                                    ░│
+            ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ 4s                                                          │
+            │   otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
+            │ › lynx 🐆                   4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
-            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
-            │                                │ line 20                                                    █│
+            │   heron 🐦                  1m │ line 18                                                    ░│
+            │   wren 🐦 ✗                 3s │ line 19                                                    ░│
+            │                                │ line 20                                                    ░│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
-            ╰──────────────────────────────────────────────────────────────────────────────────────── 4s ──╯
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
 === open on the newest running child (60 columns) ===
 
-      ╭── Subagents › 🐆 frugal-lynx ────────────────╮
+      ╭── Subagents ─────────────────────────────────╮
       │ Running                                      │
-      │     🦦 frugal-otter (parser)          1m 30s │
-      │ ›   🐆 frugal-lynx                        4s │
+      │   otter 🦦 (parser)                   1m 30s │
+      │ › lynx 🐆                                 4s │
       │                                              │
       │ Finished                                     │
-      │   ✓ 🐦 frugal-heron                       1m │
-      │   ✗ 🐦 frugal-wren                        3s │
+      │   heron 🐦                                1m │
+      │   wren 🐦 ✗                               3s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      ╰──────────────────────────────────────── 4s ──╯
+      ╰──────────────────────────────────────────────╯
 
 === up chooses the child above (60 columns) ===
 
-      ╭── Subagents › 🦦 frugal-otter (parser) ──────╮
+      ╭── Subagents ─────────────────────────────────╮
       │ Running                                      │
-      │ ›   🦦 frugal-otter (parser)          1m 30s │
-      │     🐆 frugal-lynx                        4s │
+      │ › otter 🦦 (parser)                   1m 30s │
+      │   lynx 🐆                                 4s │
       │                                              │
       │ Finished                                     │
-      │   ✓ 🐦 frugal-heron                       1m │
-      │   ✗ 🐦 frugal-wren                        3s │
+      │   heron 🐦                                1m │
+      │   wren 🐦 ✗                               3s │
       │                                              │
       │                                              │
-      ├──────────────────────────────────────────────┤
-      │ 1m 30s ─ Finding where the parser lives ─ 12 │
-      │ tool calls ─ Reading the parser              │
+      │                                              │
+      │                                              │
+      │                                              │
       ╰──────────────────────────────────────────────╯
 
 === enter reads its chat (60 columns) ===
 
-      ╭── Subagents › 🦦 frugal-otter (parser) ──────╮
-      │ line 16                                     ░│
-      │ line 17                                     ░│
-      │ line 18                                     ░│
-      │ line 19                                     ░│
-      │ line 20                                     ░│
-      │ line 21                                     ░│
-      │ line 22                                     █│
-      │ line 23                                     █│
-      │ line 24                                     █│
+      ╭── Subagents › otter 🦦 (parser) ─────────────╮
+      │ 1m 30s ─ Finding where the parser lives      │
       ├──────────────────────────────────────────────┤
-      │ 1m 30s ─ Finding where the parser lives ─ 12 │
-      │ tool calls ─ Reading the parser              │
-      ╰──────────────────────────────────────────────╯
-
-=== up scrolls the chat (60 columns) ===
-
-      ╭── Subagents › 🦦 frugal-otter (parser) ──────╮
       │ line 15                                     ░│
       │ line 16                                     ░│
       │ line 17                                     ░│
       │ line 18                                     ░│
       │ line 19                                     ░│
+      │ line 20                                     ░│
+      │ line 21                                     █│
+      │ line 22                                     █│
+      │ line 23                                     █│
+      │ line 24                                     █│
+      ╰──────────────────────────────────────────────╯
+
+=== up scrolls the chat (60 columns) ===
+
+      ╭── Subagents › otter 🦦 (parser) ─────────────╮
+      │ 1m 30s ─ Finding where the parser lives      │
+      ├──────────────────────────────────────────────┤
+      │ line 14                                     ░│
+      │ line 15                                     ░│
+      │ line 16                                     ░│
+      │ line 17                                     ░│
+      │ line 18                                     ░│
+      │ line 19                                     █│
       │ line 20                                     █│
       │ line 21                                     █│
       │ line 22                                     █│
       │ line 23                                     ░│
-      ├──────────────────────────────────────────────┤
-      │ 1m 30s ─ Finding where the parser lives ─ 12 │
-      │ tool calls ─ Reading the parser              │
       ╰──────────────────────────────────────────────╯
 
 === escape returns to the list (60 columns) ===
 
-      ╭── Subagents › 🦦 frugal-otter (parser) ──────╮
+      ╭── Subagents ─────────────────────────────────╮
       │ Running                                      │
-      │ ›   🦦 frugal-otter (parser)          1m 30s │
-      │     🐆 frugal-lynx                        4s │
+      │ › otter 🦦 (parser)                   1m 30s │
+      │   lynx 🐆                                 4s │
       │                                              │
       │ Finished                                     │
-      │   ✓ 🐦 frugal-heron                       1m │
-      │   ✗ 🐦 frugal-wren                        3s │
+      │   heron 🐦                                1m │
+      │   wren 🐦 ✗                               3s │
       │                                              │
       │                                              │
-      ├──────────────────────────────────────────────┤
-      │ 1m 30s ─ Finding where the parser lives ─ 12 │
-      │ tool calls ─ Reading the parser              │
+      │                                              │
+      │                                              │
+      │                                              │
       ╰──────────────────────────────────────────────╯
 
 === end chooses a child whose chat is gone (60 columns) ===
 
-      ╭── Subagents › 🐦 frugal-wren ────────────────╮
+      ╭── Subagents ─────────────────────────────────╮
       │ Running                                      │
-      │     🦦 frugal-otter (parser)          1m 30s │
-      │     🐆 frugal-lynx                        4s │
+      │   otter 🦦 (parser)                   1m 30s │
+      │   lynx 🐆                                 4s │
       │                                              │
       │ Finished                                     │
-      │   ✓ 🐦 frugal-heron                       1m │
-      │ › ✗ 🐦 frugal-wren                        3s │
+      │   heron 🐦                                1m │
+      │ › wren 🐦 ✗                               3s │
       │                                              │
       │                                              │
       │                                              │
@@ -238,35 +238,35 @@
 
 === up chooses the finished child above (60 columns) ===
 
-      ╭── Subagents › 🐦 frugal-heron ───────────────╮
+      ╭── Subagents ─────────────────────────────────╮
       │ Running                                      │
-      │     🦦 frugal-otter (parser)          1m 30s │
-      │     🐆 frugal-lynx                        4s │
+      │   otter 🦦 (parser)                   1m 30s │
+      │   lynx 🐆                                 4s │
       │                                              │
       │ Finished                                     │
-      │ › ✓ 🐦 frugal-heron                       1m │
-      │   ✗ 🐦 frugal-wren                        3s │
+      │ › heron 🐦                                1m │
+      │   wren 🐦 ✗                               3s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      ╰─────────────────────── ✓ 1m ─ 4 tool calls ──╯
+      ╰──────────────────────────────────────────────╯
 
 === up crosses into the running group (60 columns) ===
 
-      ╭── Subagents › 🐆 frugal-lynx ────────────────╮
+      ╭── Subagents ─────────────────────────────────╮
       │ Running                                      │
-      │     🦦 frugal-otter (parser)          1m 30s │
-      │ ›   🐆 frugal-lynx                        4s │
+      │   otter 🦦 (parser)                   1m 30s │
+      │ › lynx 🐆                                 4s │
       │                                              │
       │ Finished                                     │
-      │   ✓ 🐦 frugal-heron                       1m │
-      │   ✗ 🐦 frugal-wren                        3s │
+      │   heron 🐦                                1m │
+      │   wren 🐦 ✗                               3s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      ╰──────────────────────────────────────── 4s ──╯
+      ╰──────────────────────────────────────────────╯
 

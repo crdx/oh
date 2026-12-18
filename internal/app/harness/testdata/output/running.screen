@@ -67,19 +67,19 @@ answer grows
 lookup RFC 8620 changes
 
 ⋮ 40 more lines
- 🤖 Subagent report-39 has finished
+ 🤖 Subagent 39 has finished
 
 > ask something else
 === narrow windowed report ===
 lookup RFC 8620 changes
 
 
- 🤖 Subagent report-0 has finished
+ 🤖 Subagent 0 has finished
 ⋮ 35 more lines
- 🤖 Subagent report-36 has finished
- 🤖 Subagent report-37 has finished
- 🤖 Subagent report-38 has finished
- 🤖 Subagent report-39 has finished
+ 🤖 Subagent 36 has finished
+ 🤖 Subagent 37 has finished
+ 🤖 Subagent 38 has finished
+ 🤖 Subagent 39 has finished
 
 
 > ask something else
@@ -378,12 +378,12 @@ Turn stopped because the user pressed escape.
 lookup RFC 8620 changes
 
 
- 🤖 Subagent report-0 has finished
+ 🤖 Subagent 0 has finished
 ⋮ 35 more lines
- 🤖 Subagent report-36 has finished
- 🤖 Subagent report-37 has finished
- 🤖 Subagent report-38 has finished
- 🤖 Subagent report-39 has finished
+ 🤖 Subagent 36 has finished
+ 🤖 Subagent 37 has finished
+ 🤖 Subagent 38 has finished
+ 🤖 Subagent 39 has finished
 
 
 > ask something else

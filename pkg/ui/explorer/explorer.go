@@ -42,13 +42,15 @@ type Options struct {
 }
 
 type View struct {
-	options    Options
-	items      []Item
-	chosenKey  string
-	lastIndex  int
-	isReading  bool
-	pane       overlay.Content
-	listOffset int
+	options      Options
+	items        []Item
+	chosenKey    string
+	lastIndex    int
+	isReading    bool
+	pane         overlay.Content
+	listOffset   int
+	joints       overlay.Joints
+	drawnColumns int
 }
 
 func New(options Options) *View {
@@ -59,10 +61,14 @@ func New(options Options) *View {
 
 func (self *View) Title() string {
 	index := self.chosenIndex()
-	if index < 0 {
+	if index < 0 || self.isListInView() {
 		return self.options.Title
 	}
 	return self.options.Title + titleSeparator + self.items[index].Label
+}
+
+func (self *View) ChosenKey() string {
+	return self.chosenKey
 }
 
 func (self *View) Status() string {
@@ -117,29 +123,66 @@ func (self *View) Apply(keypress key.Key) bool {
 	return true
 }
 
+func paneColumns(columns int) int {
+	return columns - listColumns - dividerColumns
+}
+
+func isSideBySide(columns int) bool {
+	return paneColumns(columns) > minimumPaneColumns
+}
+
+func (self *View) Joints() overlay.Joints {
+	return self.joints
+}
+
 func (self *View) Draw(columns int, lines int) []string {
+	self.joints = overlay.Joints{}
+	self.drawnColumns = columns
 	if self.pane == nil {
 		return []string{width.Elide(style.Subtle(self.options.Empty), columns)}
 	}
-	paneColumns := columns - listColumns - dividerColumns
-	if paneColumns <= minimumPaneColumns {
+	if !isSideBySide(columns) {
 		if self.isReading {
-			return self.pane.Draw(columns, lines)
+			rows := self.pane.Draw(columns, lines)
+			self.joints = overlay.JointsOf(self.pane)
+			return rows
 		}
 		return self.visibleList(max(1, columns-1), lines)
 	}
 	list := self.visibleList(listColumns, lines)
-	pane := self.pane.Draw(paneColumns, lines)
+	pane := self.pane.Draw(paneColumns(columns), lines)
+	paneJoints := overlay.JointsOf(self.pane)
+	const paneStart = listColumns + dividerColumns
+	const dividerColumn = listColumns + 1
+	self.joints.Columns = []int{dividerColumn}
+	joinedRows := map[int]bool{}
+	for _, rule := range paneJoints.Rules {
+		start := paneStart + rule.Start
+		if rule.Start == 0 {
+			start = dividerColumn
+			joinedRows[rule.Row] = true
+		}
+		self.joints.Rules = append(self.joints.Rules, overlay.Rule{Row: rule.Row, Start: start, End: paneStart + rule.End})
+	}
 	divider := " " + style.Border("│") + " "
+	joinedDivider := " " + style.Border("├─")
 	rows := make([]string, lines)
 	for index := range rows {
 		row := ""
 		if index < len(list) {
 			row = list[index]
 		}
-		rows[index] = row + strings.Repeat(" ", max(0, listColumns-width.Of(row))) + divider + pane[index]
+		separator := divider
+		if joinedRows[index] {
+			separator = joinedDivider
+		}
+		rows[index] = row + strings.Repeat(" ", max(0, listColumns-width.Of(row))) + separator + pane[index]
 	}
 	return rows
+}
+
+func (self *View) isListInView() bool {
+	return self.drawnColumns > 0 && (!self.isReading || isSideBySide(self.drawnColumns))
 }
 
 func (self *View) applyAction(keypress key.Key) bool {
@@ -229,10 +272,6 @@ func (self *View) visibleList(columns int, lines int) []string {
 func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
 	var rows []string
 	first, end := 0, 0
-	markColumns := 0
-	for _, item := range self.items {
-		markColumns = max(markColumns, width.Of(item.Mark))
-	}
 	groupStart := 0
 	for index, item := range self.items {
 		isFirstOfGroup := index == 0 || item.Heading != self.items[index-1].Heading
@@ -249,7 +288,7 @@ func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
 		if isFirstOfGroup {
 			start = groupStart
 		}
-		rows = append(rows, self.itemRow(item, item.Key == chosenKey, columns, markColumns))
+		rows = append(rows, self.itemRow(item, item.Key == chosenKey, columns))
 		if item.Key == chosenKey {
 			first, end = start, len(rows)
 		}
@@ -257,25 +296,25 @@ func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
 	return rows, first, end
 }
 
-func (self *View) itemRow(item Item, isChosen bool, columns int, markColumns int) string {
+func (self *View) itemRow(item Item, isChosen bool, columns int) string {
 	marker := unchosenMarker
 	if isChosen {
 		marker = chosenMarker
 	}
+	label := marker + item.Label
 	mark := ""
-	if markColumns > 0 {
-		mark = item.Mark + strings.Repeat(" ", markColumns-width.Of(item.Mark)+1)
+	if item.Mark != "" {
+		mark = " " + item.Mark
 	}
-	label := item.Label
 	if columns > 0 && item.Status != "" {
-		room := columns - width.Of(item.Status) - statusGap - width.Of(marker) - width.Of(mark)
-		label = width.Elide(label, max(1, room))
+		room := columns - width.Of(item.Status) - statusGap - width.Of(mark)
+		label = width.Elide(label, max(width.Of(marker)+1, room))
 	}
-	rowStyle := style.Normal
 	if isChosen && !self.isReading {
-		rowStyle = style.ChosenRow
+		label = style.ChosenRow.ForceOver(label) + mark
+	} else {
+		label = style.Normal.ForceOver(label) + mark
 	}
-	label = rowStyle.ForceOver(marker) + mark + rowStyle.ForceOver(label)
 	if item.Status == "" {
 		return elide(label, columns)
 	}

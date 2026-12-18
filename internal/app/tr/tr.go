@@ -204,7 +204,6 @@ const (
 	NoTasks                = "No background tasks."            // instead of the list when no task exists
 	TaskRestarted          = "Restarted %s as run %d."         // after r in /tasks, as in "Restarted build as run 2."
 	TaskDiscarded          = "Discarded %s."                   // after d in /tasks, as in "Discarded docs: stopped."
-	UnknownDuration        = "—"                               // The task or subagent has no recorded time. A frame leaves it out when other parts follow.
 	ActivityWithState      = "%s (%s)"                         // Without colour, show the time or run with its state. Examples: "3s (done)", "run 2 (failed)".
 	TaskExitStatus         = "[exited %s]"                     // The exit code in the task frame. Examples: "[exited 1]", "[exited 127]".
 	StateForDuration       = "%s for %s"                       // A live task, as in "running for 12s".
@@ -226,8 +225,7 @@ const (
 
 // The subagents that /subs lists beside the chat of the chosen one.
 const (
-	NoSubagents  = "No subagents." // instead of the list when no subagent exists
-	ToolCallNoun = "tool call"     // the count of tool calls, as in "1 tool call", with "s" added for more than one
+	NoSubagents = "No subagents." // instead of the list when no subagent exists
 )
 
 // The access that /grants lists. A heading comes above each kind of access. An approval row ends

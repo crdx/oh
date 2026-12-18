@@ -123,3 +123,28 @@ func TestTheHostRefreshesLiveContentOncePerInterval(t *testing.T) {
 		t.Fatal("the host refreshed content that is not live")
 	}
 }
+
+type jointContent struct {
+	stubContent
+
+	joints Joints
+}
+
+func (self *jointContent) Joints() Joints { return self.joints }
+
+func TestLinesInsideTheFrameJoinItsBorders(t *testing.T) {
+	const interior = 29
+	content := &jointContent{title: "T", lines: []string{strings.Repeat(" ", 20) + "│", strings.Repeat("─", interior)}}
+	content.joints = Joints{Columns: []int{20}, Rules: []Rule{{Row: 1, Start: 0, End: interior}}}
+	rows := screen(t, New(content), 40, 10)
+	if !strings.Contains(rows[1], "─┬─") || !strings.Contains(rows[8], "─┴─") {
+		t.Errorf("the vertical line did not join the borders: %q", rows)
+	}
+	if !strings.Contains(rows[3], "├──") || !strings.HasSuffix(strings.TrimRight(rows[3], " "), "─┤") {
+		t.Errorf("the rule did not join the sides: %q", rows[3])
+	}
+	plain := &stubContent{title: "T", lines: []string{strings.Repeat(" ", 20) + "│"}}
+	if joined := strings.Join(screen(t, New(plain), 40, 10), "\n"); strings.ContainsAny(joined, "┬┴├┤") {
+		t.Errorf("a frame with no joints drew one: %q", joined)
+	}
+}

@@ -81,13 +81,13 @@ d
 === grouped panel and tool at 100 columns by 12 lines ===
 lookup query 0
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 34 more lines
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -97,25 +97,25 @@ lookup query 0
 === grouped panel and tool at 100 columns by 24 lines ===
 lookup query 0
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 22 more lines
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -131,13 +131,13 @@ lookup query 0
 === grouped panel and tool at 100 columns by 5 lines ===
 lookup query 0
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 >
 === grouped panel and tool at 100 columns by 6 lines ===
 lookup query 0
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -145,16 +145,16 @@ lookup query 0
 lookup query 0
 
 ⋮ 39 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === grouped panel and tool at 100 columns by 8 lines ===
 lookup query 0
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 38 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -162,9 +162,9 @@ lookup query 0
 lookup quer…
 
  🤖 Subagen
-⋮ 264 more …
-    report-
-    0-39
+⋮ 194 more …
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -178,21 +178,21 @@ lookup quer…
 lookup quer…
 
  🤖 Subagen
-⋮ 252 more …
+⋮ 182 more …
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-38
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-39
     has
     finishe
     d
@@ -210,13 +210,13 @@ lookup quer…
 >
 === grouped panel and tool at 12 columns by 5 lines ===
 lookup quer…
-⋮ 270 more …
+⋮ 200 more …
     d
 
 >
 === grouped panel and tool at 12 columns by 6 lines ===
 lookup quer…
-⋮ 270 more …
+⋮ 200 more …
     d
 
 
@@ -224,7 +224,7 @@ lookup quer…
 === grouped panel and tool at 12 columns by 7 lines ===
 lookup quer…
 
-⋮ 269 more …
+⋮ 199 more …
     d
 
 
@@ -233,7 +233,7 @@ lookup quer…
 lookup quer…
 
  🤖 Subagen
-⋮ 268 more …
+⋮ 198 more …
     d
 
 
@@ -241,13 +241,13 @@ lookup quer…
 === grouped panel and tool at 40 columns by 12 lines ===
 lookup query 0
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 34 more lines
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -257,25 +257,25 @@ lookup query 0
 === grouped panel and tool at 40 columns by 24 lines ===
 lookup query 0
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 22 more lines
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -291,13 +291,13 @@ lookup query 0
 === grouped panel and tool at 40 columns by 5 lines ===
 lookup query 0
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 >
 === grouped panel and tool at 40 columns by 6 lines ===
 lookup query 0
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -305,16 +305,16 @@ lookup query 0
 lookup query 0
 
 ⋮ 39 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === grouped panel and tool at 40 columns by 8 lines ===
 lookup query 0
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 38 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -402,12 +402,12 @@ d
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 35 more lines
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -418,24 +418,24 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 23 more lines
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -458,14 +458,14 @@ lookup query 0
 lookup query 0
 
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 >
 === one call and long report at 100 columns by 7 lines ===
 lookup query 0
 
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -474,7 +474,7 @@ lookup query 0
 
 
 ⋮ 39 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -483,8 +483,8 @@ lookup quer…
 
 
  🤖 Subagen
-⋮ 265 more …
-    0-39
+⋮ 195 more …
+    t 0-39
     has
     finishe
     d
@@ -499,20 +499,20 @@ lookup quer…
 
 
  🤖 Subagen
-⋮ 253 more …
-    finishe
+⋮ 183 more …
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-37
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -531,20 +531,20 @@ lookup quer…
 === one call and long report at 12 columns by 5 lines ===
 lookup quer…
 
-⋮ 271 more …
+⋮ 201 more …
 
 >
 === one call and long report at 12 columns by 6 lines ===
 lookup quer…
 
-⋮ 270 more …
+⋮ 200 more …
     d
 
 >
 === one call and long report at 12 columns by 7 lines ===
 lookup quer…
 
-⋮ 270 more …
+⋮ 200 more …
     d
 
 
@@ -553,7 +553,7 @@ lookup quer…
 lookup quer…
 
 
-⋮ 269 more …
+⋮ 199 more …
     d
 
 
@@ -562,12 +562,12 @@ lookup quer…
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 35 more lines
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -578,24 +578,24 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 23 more lines
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -618,14 +618,14 @@ lookup query 0
 lookup query 0
 
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 >
 === one call and long report at 40 columns by 7 lines ===
 lookup query 0
 
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -634,7 +634,7 @@ lookup query 0
 
 
 ⋮ 39 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -722,7 +722,7 @@ d
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 
 >
@@ -733,7 +733,7 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 
 >
@@ -756,14 +756,14 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 >
 === one call and short report at 100 columns by 7 lines ===
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 
 >
@@ -771,7 +771,7 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 
 >
@@ -780,9 +780,8 @@ lookup quer…
 
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
+    t 0-0
+    has
     finishe
     d
 
@@ -796,9 +795,8 @@ lookup quer…
 
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
+    t 0-0
+    has
     finishe
     d
 
@@ -816,20 +814,20 @@ lookup quer…
 === one call and short report at 12 columns by 5 lines ===
 lookup quer…
 
-⋮ 7 more li…
+⋮ 6 more li…
 
 >
 === one call and short report at 12 columns by 6 lines ===
 lookup quer…
 
-⋮ 6 more li…
+⋮ 5 more li…
     d
 
 >
 === one call and short report at 12 columns by 7 lines ===
 lookup quer…
 
-⋮ 6 more li…
+⋮ 5 more li…
     d
 
 
@@ -838,7 +836,7 @@ lookup quer…
 lookup quer…
 
 
-⋮ 5 more li…
+⋮ 4 more li…
     d
 
 
@@ -847,7 +845,7 @@ lookup quer…
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 
 >
@@ -858,7 +856,7 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 
 >
@@ -881,14 +879,14 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 >
 === one call and short report at 40 columns by 7 lines ===
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 
 >
@@ -896,7 +894,7 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 
 
 >
@@ -984,10 +982,10 @@ d
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 37 more lines
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -1000,22 +998,22 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 25 more lines
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -1039,7 +1037,7 @@ lookup query 0
 === one call report and notice at 100 columns by 6 lines ===
 lookup query 0
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 a separate harness notice
 
 >
@@ -1055,7 +1053,7 @@ a separate harness notice
 lookup query 0
 
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 a separate harness notice
 
@@ -1064,7 +1062,7 @@ a separate harness notice
 lookup quer…
 
 
-⋮ 269 more …
+⋮ 199 more …
     d
 
 
@@ -1081,16 +1079,16 @@ lookup quer…
 
 
  🤖 Subagen
-⋮ 257 more …
-    report-
-    0-38
+⋮ 187 more …
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-39
     has
     finishe
     d
@@ -1112,13 +1110,13 @@ lookup quer…
 >
 === one call report and notice at 12 columns by 5 lines ===
 lookup quer…
-⋮ 271 more …
+⋮ 201 more …
 ⋮ 1 more bl…
 
 >
 === one call report and notice at 12 columns by 6 lines ===
 lookup quer…
-⋮ 270 more …
+⋮ 200 more …
     d
 ⋮ 3 more li…
 
@@ -1126,7 +1124,7 @@ lookup quer…
 === one call report and notice at 12 columns by 7 lines ===
 lookup quer…
 
-⋮ 271 more …
+⋮ 201 more …
 
 ⋮ 3 more li…
 
@@ -1134,7 +1132,7 @@ lookup quer…
 === one call report and notice at 12 columns by 8 lines ===
 lookup quer…
 
-⋮ 270 more …
+⋮ 200 more …
     d
 
 ⋮ 3 more li…
@@ -1144,10 +1142,10 @@ lookup quer…
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 37 more lines
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -1160,22 +1158,22 @@ lookup query 0
 lookup query 0
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 25 more lines
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -1199,7 +1197,7 @@ lookup query 0
 === one call report and notice at 40 columns by 6 lines ===
 lookup query 0
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 a separate harness notice
 
 >
@@ -1215,7 +1213,7 @@ a separate harness notice
 lookup query 0
 
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 a separate harness notice
 
@@ -1240,20 +1238,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -1300,20 +1284,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -1375,20 +1345,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -1434,20 +1390,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -1499,20 +1441,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -1558,20 +1486,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -1645,20 +1559,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -1704,20 +1604,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -1770,20 +1656,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -1829,20 +1701,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -1896,20 +1754,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -1955,20 +1799,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -2023,20 +1853,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -2082,20 +1898,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -2151,20 +1953,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -2210,20 +1998,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -2280,20 +2054,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -2339,20 +2099,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -2391,46 +2137,46 @@ e
 >
 === only one long report and notice at 100 columns by 12 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -2438,90 +2184,90 @@ a separate harness notice
 >
 === only one long report and notice at 100 columns by 2 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 ⋮ 2 more blocks · 3 lines
 >
 === only one long report and notice at 100 columns by 24 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -2529,137 +2275,137 @@ a separate harness notice
 >
 === only one long report and notice at 100 columns by 3 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 ⋮ 2 more blocks · 3 lines
 
 >
 === only one long report and notice at 100 columns by 4 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 ⋮ 1 more block · 2 lines
 
 >
 === only one long report and notice at 100 columns by 5 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -2667,46 +2413,46 @@ a separate harness notice
 >
 === only one long report and notice at 100 columns by 6 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -2714,46 +2460,46 @@ a separate harness notice
 >
 === only one long report and notice at 100 columns by 7 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -2761,46 +2507,46 @@ a separate harness notice
 >
 === only one long report and notice at 100 columns by 8 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -2809,272 +2555,202 @@ a separate harness notice
 === only one long report and notice at 12 columns by 12 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -3088,272 +2764,202 @@ notice
 === only one long report and notice at 12 columns by 2 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -3362,272 +2968,202 @@ notice
 === only one long report and notice at 12 columns by 24 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -3641,272 +3177,202 @@ notice
 === only one long report and notice at 12 columns by 3 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -3916,272 +3382,202 @@ notice
 === only one long report and notice at 12 columns by 4 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -4192,272 +3588,202 @@ notice
 === only one long report and notice at 12 columns by 5 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -4469,272 +3795,202 @@ notice
 === only one long report and notice at 12 columns by 6 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -4747,272 +4003,202 @@ notice
 === only one long report and notice at 12 columns by 7 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -5026,272 +4212,202 @@ notice
 === only one long report and notice at 12 columns by 8 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -5304,46 +4420,46 @@ notice
 >
 === only one long report and notice at 40 columns by 12 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -5351,90 +4467,90 @@ a separate harness notice
 >
 === only one long report and notice at 40 columns by 2 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 ⋮ 2 more blocks · 3 lines
 >
 === only one long report and notice at 40 columns by 24 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -5442,137 +4558,137 @@ a separate harness notice
 >
 === only one long report and notice at 40 columns by 3 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 ⋮ 2 more blocks · 3 lines
 
 >
 === only one long report and notice at 40 columns by 4 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 ⋮ 1 more block · 2 lines
 
 >
 === only one long report and notice at 40 columns by 5 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -5580,46 +4696,46 @@ a separate harness notice
 >
 === only one long report and notice at 40 columns by 6 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -5627,46 +4743,46 @@ a separate harness notice
 >
 === only one long report and notice at 40 columns by 7 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -5674,46 +4790,46 @@ a separate harness notice
 >
 === only one long report and notice at 40 columns by 8 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 a separate harness notice
@@ -5739,20 +4855,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -5799,20 +4901,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -5865,20 +4953,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -5924,20 +4998,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -5989,20 +5049,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -6048,20 +5094,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -6114,20 +5146,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -6173,20 +5191,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -6239,20 +5243,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -6298,20 +5288,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -6364,20 +5340,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -6423,20 +5385,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -6489,20 +5437,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -6548,20 +5482,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -6614,20 +5534,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -6673,20 +5579,6 @@ e
 n
 
 t
-
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
 
 0
 
@@ -6739,20 +5631,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -6799,20 +5677,6 @@ n
 
 t
 
-r
-
-e
-
-p
-
-o
-
-r
-
-t
-
--
-
 0
 
 -
@@ -6845,677 +5709,607 @@ d
 >
 === only one long report at 100 columns by 12 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 100 columns by 2 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 >
 === only one long report at 100 columns by 24 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 100 columns by 3 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 100 columns by 4 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 100 columns by 5 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 100 columns by 6 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 100 columns by 7 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 100 columns by 8 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 12 columns by 12 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -7525,272 +6319,202 @@ d
 === only one long report at 12 columns by 2 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -7799,272 +6523,202 @@ d
 === only one long report at 12 columns by 24 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -8074,272 +6728,202 @@ d
 === only one long report at 12 columns by 3 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -8349,272 +6933,202 @@ d
 === only one long report at 12 columns by 4 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -8624,272 +7138,202 @@ d
 === only one long report at 12 columns by 5 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -8899,272 +7343,202 @@ d
 === only one long report at 12 columns by 6 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -9174,272 +7548,202 @@ d
 === only one long report at 12 columns by 7 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -9449,272 +7753,202 @@ d
 === only one long report at 12 columns by 8 lines ===
 
  🤖 Subagen
-    t
-    report-
-    0-0 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-1 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-2 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-3 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-4 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-5 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-6 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-7 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-8 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-9 has
-    finishe
-    d
- 🤖 Subagen
-    t
-    report-
-    0-10
+    t 0-0
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-11
+    t 0-1
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-12
+    t 0-2
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-13
+    t 0-3
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-14
+    t 0-4
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-15
+    t 0-5
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-16
+    t 0-6
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-17
+    t 0-7
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-18
+    t 0-8
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-19
+    t 0-9
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-20
+    t 0-10
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-21
+    t 0-11
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-22
+    t 0-12
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-23
+    t 0-13
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-24
+    t 0-14
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-25
+    t 0-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-26
+    t 0-16
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-27
+    t 0-17
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-28
+    t 0-18
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-29
+    t 0-19
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-30
+    t 0-20
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-31
+    t 0-21
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-32
+    t 0-22
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-33
+    t 0-23
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-34
+    t 0-24
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-35
+    t 0-25
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-36
+    t 0-26
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-37
+    t 0-27
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-38
+    t 0-28
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-29
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-30
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-31
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-32
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-33
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-34
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-35
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-36
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-37
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -9723,405 +7957,405 @@ d
 >
 === only one long report at 40 columns by 12 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 40 columns by 2 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 >
 === only one long report at 40 columns by 24 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 40 columns by 3 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 40 columns by 4 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 40 columns by 5 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 40 columns by 6 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 40 columns by 7 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
 === only one long report at 40 columns by 8 lines ===
 
- 🤖 Subagent report-0-0 has finished
- 🤖 Subagent report-0-1 has finished
- 🤖 Subagent report-0-2 has finished
- 🤖 Subagent report-0-3 has finished
- 🤖 Subagent report-0-4 has finished
- 🤖 Subagent report-0-5 has finished
- 🤖 Subagent report-0-6 has finished
- 🤖 Subagent report-0-7 has finished
- 🤖 Subagent report-0-8 has finished
- 🤖 Subagent report-0-9 has finished
- 🤖 Subagent report-0-10 has finished
- 🤖 Subagent report-0-11 has finished
- 🤖 Subagent report-0-12 has finished
- 🤖 Subagent report-0-13 has finished
- 🤖 Subagent report-0-14 has finished
- 🤖 Subagent report-0-15 has finished
- 🤖 Subagent report-0-16 has finished
- 🤖 Subagent report-0-17 has finished
- 🤖 Subagent report-0-18 has finished
- 🤖 Subagent report-0-19 has finished
- 🤖 Subagent report-0-20 has finished
- 🤖 Subagent report-0-21 has finished
- 🤖 Subagent report-0-22 has finished
- 🤖 Subagent report-0-23 has finished
- 🤖 Subagent report-0-24 has finished
- 🤖 Subagent report-0-25 has finished
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-0 has finished
+ 🤖 Subagent 0-1 has finished
+ 🤖 Subagent 0-2 has finished
+ 🤖 Subagent 0-3 has finished
+ 🤖 Subagent 0-4 has finished
+ 🤖 Subagent 0-5 has finished
+ 🤖 Subagent 0-6 has finished
+ 🤖 Subagent 0-7 has finished
+ 🤖 Subagent 0-8 has finished
+ 🤖 Subagent 0-9 has finished
+ 🤖 Subagent 0-10 has finished
+ 🤖 Subagent 0-11 has finished
+ 🤖 Subagent 0-12 has finished
+ 🤖 Subagent 0-13 has finished
+ 🤖 Subagent 0-14 has finished
+ 🤖 Subagent 0-15 has finished
+ 🤖 Subagent 0-16 has finished
+ 🤖 Subagent 0-17 has finished
+ 🤖 Subagent 0-18 has finished
+ 🤖 Subagent 0-19 has finished
+ 🤖 Subagent 0-20 has finished
+ 🤖 Subagent 0-21 has finished
+ 🤖 Subagent 0-22 has finished
+ 🤖 Subagent 0-23 has finished
+ 🤖 Subagent 0-24 has finished
+ 🤖 Subagent 0-25 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -10403,10 +8637,10 @@ lookup query 1
 lookup query 2
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 37 more lines
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -10419,22 +8653,22 @@ lookup query 1
 lookup query 2
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 25 more lines
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -10474,7 +8708,7 @@ lookup query 1
 lookup query 2
 
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 >
 === three calls and long report at 12 columns by 12 lines ===
@@ -10484,7 +8718,7 @@ lookup quer…
 
 
  🤖 Subagen
-⋮ 267 more …
+⋮ 197 more …
     finishe
     d
 
@@ -10500,18 +8734,18 @@ lookup quer…
 
 
  🤖 Subagen
-⋮ 255 more …
- 🤖 Subagen
-    t
-    report-
-    0-38
+⋮ 185 more …
+    t 0-37
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    0-39
+    t 0-38
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 0-39
     has
     finishe
     d
@@ -10530,14 +8764,14 @@ lookup quer…
 === three calls and long report at 12 columns by 5 lines ===
 lookup quer…
 
-⋮ 271 more …
+⋮ 201 more …
 
 >
 === three calls and long report at 12 columns by 6 lines ===
 ⋮ 2 more li…
 lookup quer…
 
-⋮ 271 more …
+⋮ 201 more …
 
 >
 === three calls and long report at 12 columns by 7 lines ===
@@ -10545,7 +8779,7 @@ lookup quer…
 lookup quer…
 lookup quer…
 
-⋮ 271 more …
+⋮ 201 more …
 
 >
 === three calls and long report at 12 columns by 8 lines ===
@@ -10553,7 +8787,7 @@ lookup quer…
 lookup quer…
 lookup quer…
 
-⋮ 270 more …
+⋮ 200 more …
     d
 
 >
@@ -10563,10 +8797,10 @@ lookup query 1
 lookup query 2
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 37 more lines
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -10579,22 +8813,22 @@ lookup query 1
 lookup query 2
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 25 more lines
- 🤖 Subagent report-0-26 has finished
- 🤖 Subagent report-0-27 has finished
- 🤖 Subagent report-0-28 has finished
- 🤖 Subagent report-0-29 has finished
- 🤖 Subagent report-0-30 has finished
- 🤖 Subagent report-0-31 has finished
- 🤖 Subagent report-0-32 has finished
- 🤖 Subagent report-0-33 has finished
- 🤖 Subagent report-0-34 has finished
- 🤖 Subagent report-0-35 has finished
- 🤖 Subagent report-0-36 has finished
- 🤖 Subagent report-0-37 has finished
- 🤖 Subagent report-0-38 has finished
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-26 has finished
+ 🤖 Subagent 0-27 has finished
+ 🤖 Subagent 0-28 has finished
+ 🤖 Subagent 0-29 has finished
+ 🤖 Subagent 0-30 has finished
+ 🤖 Subagent 0-31 has finished
+ 🤖 Subagent 0-32 has finished
+ 🤖 Subagent 0-33 has finished
+ 🤖 Subagent 0-34 has finished
+ 🤖 Subagent 0-35 has finished
+ 🤖 Subagent 0-36 has finished
+ 🤖 Subagent 0-37 has finished
+ 🤖 Subagent 0-38 has finished
+ 🤖 Subagent 0-39 has finished
 
 
 >
@@ -10634,7 +8868,7 @@ lookup query 1
 lookup query 2
 
 ⋮ 40 more lines
- 🤖 Subagent report-0-39 has finished
+ 🤖 Subagent 0-39 has finished
 
 >
 === three calls and two reports at 1 columns by 12 lines ===
@@ -10723,10 +8957,10 @@ lookup query 1
 lookup query 2
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 33 more lines
- 🤖 Subagent report-1-16 has finished
- 🤖 Subagent report-1-17 has finished
+ 🤖 Subagent 1-16 has finished
+ 🤖 Subagent 1-17 has finished
 
 
 >
@@ -10739,22 +8973,22 @@ lookup query 1
 lookup query 2
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 21 more lines
- 🤖 Subagent report-1-4 has finished
- 🤖 Subagent report-1-5 has finished
- 🤖 Subagent report-1-6 has finished
- 🤖 Subagent report-1-7 has finished
- 🤖 Subagent report-1-8 has finished
- 🤖 Subagent report-1-9 has finished
- 🤖 Subagent report-1-10 has finished
- 🤖 Subagent report-1-11 has finished
- 🤖 Subagent report-1-12 has finished
- 🤖 Subagent report-1-13 has finished
- 🤖 Subagent report-1-14 has finished
- 🤖 Subagent report-1-15 has finished
- 🤖 Subagent report-1-16 has finished
- 🤖 Subagent report-1-17 has finished
+ 🤖 Subagent 1-4 has finished
+ 🤖 Subagent 1-5 has finished
+ 🤖 Subagent 1-6 has finished
+ 🤖 Subagent 1-7 has finished
+ 🤖 Subagent 1-8 has finished
+ 🤖 Subagent 1-9 has finished
+ 🤖 Subagent 1-10 has finished
+ 🤖 Subagent 1-11 has finished
+ 🤖 Subagent 1-12 has finished
+ 🤖 Subagent 1-13 has finished
+ 🤖 Subagent 1-14 has finished
+ 🤖 Subagent 1-15 has finished
+ 🤖 Subagent 1-16 has finished
+ 🤖 Subagent 1-17 has finished
 
 
 >
@@ -10794,7 +9028,7 @@ lookup query 1
 lookup query 2
 
 ⋮ 36 more lines
- 🤖 Subagent report-1-17 has finished
+ 🤖 Subagent 1-17 has finished
 
 >
 === three calls and two reports at 12 columns by 12 lines ===
@@ -10804,7 +9038,7 @@ lookup quer…
 
 
  🤖 Subagen
-⋮ 229 more …
+⋮ 177 more …
     finishe
     d
 
@@ -10820,18 +9054,18 @@ lookup quer…
 
 
  🤖 Subagen
-⋮ 217 more …
- 🤖 Subagen
-    t
-    report-
-    1-16
+⋮ 165 more …
+    t 1-15
     has
     finishe
     d
  🤖 Subagen
-    t
-    report-
-    1-17
+    t 1-16
+    has
+    finishe
+    d
+ 🤖 Subagen
+    t 1-17
     has
     finishe
     d
@@ -10850,14 +9084,14 @@ lookup quer…
 === three calls and two reports at 12 columns by 5 lines ===
 lookup quer…
 
-⋮ 233 more …
+⋮ 181 more …
 
 >
 === three calls and two reports at 12 columns by 6 lines ===
 ⋮ 2 more li…
 lookup quer…
 
-⋮ 233 more …
+⋮ 181 more …
 
 >
 === three calls and two reports at 12 columns by 7 lines ===
@@ -10865,7 +9099,7 @@ lookup quer…
 lookup quer…
 lookup quer…
 
-⋮ 233 more …
+⋮ 181 more …
 
 >
 === three calls and two reports at 12 columns by 8 lines ===
@@ -10873,7 +9107,7 @@ lookup quer…
 lookup quer…
 lookup quer…
 
-⋮ 232 more …
+⋮ 180 more …
     d
 
 >
@@ -10883,10 +9117,10 @@ lookup query 1
 lookup query 2
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 33 more lines
- 🤖 Subagent report-1-16 has finished
- 🤖 Subagent report-1-17 has finished
+ 🤖 Subagent 1-16 has finished
+ 🤖 Subagent 1-17 has finished
 
 
 >
@@ -10899,22 +9133,22 @@ lookup query 1
 lookup query 2
 
 
- 🤖 Subagent report-0-0 has finished
+ 🤖 Subagent 0-0 has finished
 ⋮ 21 more lines
- 🤖 Subagent report-1-4 has finished
- 🤖 Subagent report-1-5 has finished
- 🤖 Subagent report-1-6 has finished
- 🤖 Subagent report-1-7 has finished
- 🤖 Subagent report-1-8 has finished
- 🤖 Subagent report-1-9 has finished
- 🤖 Subagent report-1-10 has finished
- 🤖 Subagent report-1-11 has finished
- 🤖 Subagent report-1-12 has finished
- 🤖 Subagent report-1-13 has finished
- 🤖 Subagent report-1-14 has finished
- 🤖 Subagent report-1-15 has finished
- 🤖 Subagent report-1-16 has finished
- 🤖 Subagent report-1-17 has finished
+ 🤖 Subagent 1-4 has finished
+ 🤖 Subagent 1-5 has finished
+ 🤖 Subagent 1-6 has finished
+ 🤖 Subagent 1-7 has finished
+ 🤖 Subagent 1-8 has finished
+ 🤖 Subagent 1-9 has finished
+ 🤖 Subagent 1-10 has finished
+ 🤖 Subagent 1-11 has finished
+ 🤖 Subagent 1-12 has finished
+ 🤖 Subagent 1-13 has finished
+ 🤖 Subagent 1-14 has finished
+ 🤖 Subagent 1-15 has finished
+ 🤖 Subagent 1-16 has finished
+ 🤖 Subagent 1-17 has finished
 
 
 >
@@ -10954,6 +9188,6 @@ lookup query 1
 lookup query 2
 
 ⋮ 36 more lines
- 🤖 Subagent report-1-17 has finished
+ 🤖 Subagent 1-17 has finished
 
 >

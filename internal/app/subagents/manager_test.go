@@ -1230,7 +1230,7 @@ func TestProgressSaysHowLongEachChildRanAndWhatItLastDid(t *testing.T) {
 	if len(progress) != 3 {
 		t.Fatalf("got %d children, want 3", len(progress))
 	}
-	if otter := progress[0]; otter.Duration != 90*time.Second || otter.ToolCalls != 12 || otter.LastIntent != "Reading the parser" {
+	if otter := progress[0]; otter.Duration != 90*time.Second {
 		t.Errorf("a running child's progress was %+v", otter)
 	}
 	if heron := progress[1]; heron.Duration != time.Minute {
@@ -1239,8 +1239,8 @@ func TestProgressSaysHowLongEachChildRanAndWhatItLastDid(t *testing.T) {
 	if wren := progress[2]; wren.Duration != 0 || wren.IsTimed {
 		t.Errorf("a restored child nobody timed ran for %v, timed %t", wren.Duration, wren.IsTimed)
 	}
-	if !progress[0].IsTimed || progress[0].Model != "Claude Haiku@med" || progress[2].Model != "claude-opus-5" {
-		t.Errorf("the children's models read %q and %q", progress[0].Model, progress[2].Model)
+	if !progress[0].IsTimed || progress[0].Model.Choice.Name != "Claude Haiku" || progress[0].Model.Selection.Effort != "med" || progress[2].Model.Choice.ID != "claude-opus-5" {
+		t.Errorf("the children's models read %+v and %+v", progress[0].Model, progress[2].Model)
 	}
 }
 
@@ -1686,10 +1686,10 @@ func TestALabelledStartTakesAReservedMemberAndCarriesItsIdentity(t *testing.T) {
 	}
 	var shownModels []string
 	for _, progress := range manager.Progress() {
-		shownModels = append(shownModels, progress.Model)
+		shownModels = append(shownModels, progress.Model.Label+" "+progress.Model.Selection.String())
 	}
 	slices.Sort(shownModels)
-	if !slices.Equal(shownModels, []string{"explorer (Claude Haiku 5@high)", "explorer (gpt-6-luna@medium)"}) {
+	if !slices.Equal(shownModels, []string{"explorer anthropic/claude-haiku-5@high", "explorer codex/gpt-6-luna@medium"}) {
 		t.Errorf("the person sees %v", shownModels)
 	}
 }

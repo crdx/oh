@@ -6,6 +6,7 @@ import (
 
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -45,13 +46,10 @@ func TestDialogReflowsAndClampsAfterResize(t *testing.T) {
 	}
 }
 
-func TestScrollThumbNeverMovesBackwardsAcrossPages(t *testing.T) {
+func TestScrollThumbNeverMovesBackwards(t *testing.T) {
 	for _, height := range []int{1, 2, 5, 10, 20} {
 		long := strings.Repeat("output\n", 99) + "last"
-		dialog := New(Content{
-			Title: "Build", Body: Text(long),
-			Previous: []Page{{Number: 1, Body: Text(long)}, {Number: 2, Body: Text(long)}, {Number: 3}, {Number: 4, Body: Text("short")}},
-		})
+		dialog := New(Content{Title: "Build", Body: Text(long)})
 		dialog.Frame(60, 12)
 		dialog.height = height
 		dialog.Apply(key.Key{Code: key.Home})
@@ -65,13 +63,13 @@ func TestScrollThumbNeverMovesBackwardsAcrossPages(t *testing.T) {
 				}
 			}
 			if thumb < last {
-				t.Fatalf("height %d, page %d, offset %d: thumb went from %d to %d", height, dialog.page, dialog.offset, last, thumb)
+				t.Fatalf("height %d, offset %d: thumb went from %d to %d", height, dialog.offset, last, thumb)
 			}
 			last = thumb
 			dialog.Apply(key.Key{Code: key.Down})
 		}
-		if dialog.page != len(dialog.content.Previous) || dialog.offset != dialog.lastOffset() {
-			t.Fatal("never reached the last page")
+		if dialog.offset != dialog.lastOffset() {
+			t.Fatal("never reached the end")
 		}
 	}
 }
@@ -125,11 +123,30 @@ func TestATallHeadScrollsWithTheBody(t *testing.T) {
 		Body: Text(strings.Repeat("output\n", 30) + "last"),
 	})
 	dialog.Draw(30, 8)
-	if len(dialog.pinnedRows) != 0 || dialog.height != 8 || dialog.rows[0] != "one" || dialog.rows[4] != "" {
+	if len(dialog.pinnedRows) != 0 || dialog.height != 8 || dialog.rows[0] != "one" || !isRule(dialog.rows[4]) {
 		t.Fatalf("a head taller than half the dialog stayed pinned: pinned %q, rows %q", dialog.pinnedRows, dialog.rows[:6])
 	}
 	dialog.Draw(30, 10)
 	if len(dialog.pinnedRows) != 4 || dialog.height != 5 || dialog.rows[0] != "output" {
 		t.Fatalf("a head within half the dialog was not pinned: pinned %q, rows %q", dialog.pinnedRows, dialog.rows[:2])
+	}
+}
+
+func isRule(row string) bool {
+	plain := style.Plain(row)
+	return plain != "" && strings.Trim(plain, pinnedRule) == ""
+}
+
+func TestAPinnedHeadReportsItsRuleAsAJoint(t *testing.T) {
+	dialog := New(Content{Head: Text("$ just build"), Body: Text(strings.Repeat("output\n", 30))})
+	dialog.Draw(30, 10)
+	joints := dialog.Joints()
+	if len(joints.Rules) != 1 || joints.Rules[0] != (overlay.Rule{Row: 1, Start: 0, End: 30}) {
+		t.Errorf("got %+v, want the rule under the pinned head across the whole width", joints)
+	}
+	tall := New(Content{Head: Text("one\ntwo\nthree\nfour"), Body: Text("output")})
+	tall.Draw(30, 6)
+	if joints := tall.Joints(); len(joints.Rules) != 0 {
+		t.Errorf("a head that scrolls with the body reported %+v", joints)
 	}
 }
