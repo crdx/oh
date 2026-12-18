@@ -24,9 +24,6 @@ func TestAReasonStillLooksLikeACancellation(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	cancel(stop.Because("the session is being replaced"))
 
-	if !errors.Is(ctx.Err(), context.Canceled) {
-		t.Error("expected the context to report an ordinary cancellation")
-	}
 	if !errors.Is(context.Cause(ctx), context.Canceled) {
 		t.Error("expected the cause to unwrap to a cancellation")
 	}

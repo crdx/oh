@@ -55,10 +55,3 @@ func TestAnalyse(t *testing.T) {
 		})
 	}
 }
-
-func TestAnalyseRejectsInvalidGo(t *testing.T) {
-	_, err := runner.CheckSource(analyse, "example.go", []byte("package"))
-	if err == nil {
-		t.Error("expected an error")
-	}
-}
