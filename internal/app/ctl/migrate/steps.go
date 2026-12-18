@@ -27,7 +27,7 @@ type step struct {
 
 var steps = map[int]step{
 	1:  {migrateLine: emphasisReplacesHighlight},
-	2:  {finalise: addSessionMeta},
+	2:  {finalise: store.RebuildMeta},
 	3:  {migrateJournal: addTurnCompletions},
 	4:  {migrateJournal: addLastMode},
 	5:  {migrateLine: addEventStatus},
@@ -39,7 +39,7 @@ var steps = map[int]step{
 	11: {
 		migrateLine:    namedKindsReplaceBareNouns,
 		migrateJournal: harnessNoticesReplaceSubmittedProse,
-		finalise:       addSessionMeta,
+		finalise:       store.RebuildMeta,
 	},
 	12: {migrateLine: lookupFlagReplacesWebFlag},
 	13: {beforeWrite: compressWireTranscript},
@@ -438,10 +438,6 @@ func addEventStatus(line map[string]json.RawMessage) error {
 		event["status"] = encodedStatus
 		return nil
 	})
-}
-
-func addSessionMeta(directory string, name string) error {
-	return store.RebuildMeta(directory, name)
 }
 
 func addLastMode(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {

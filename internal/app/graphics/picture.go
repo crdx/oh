@@ -1,7 +1,6 @@
 package graphics
 
 import (
-	"encoding/base64"
 	"slices"
 	"strconv"
 	"strings"
@@ -83,10 +82,6 @@ func place(imageID int, isHeld bool, format string, medium string, payload strin
 	}
 
 	return rows, true
-}
-
-func encodeBase64(data []byte) string {
-	return base64.StdEncoding.EncodeToString(data)
 }
 
 func transmission(imageID int, format string, medium string, payload string, box Box) string {

@@ -2,6 +2,7 @@ package graphics
 
 import (
 	"crypto/sha256"
+	"encoding/base64"
 	"os"
 	"strconv"
 	"strings"
@@ -53,7 +54,7 @@ func (self *Cache) PlacePNG(data []byte, size Size, box Box) ([]string, bool) {
 
 	key := cacheKey{medium: mediumDirect, digest: sha256.Sum256(data), box: box}
 
-	return self.place(key, size, formatPNG, mediumDirect, encodeBase64(data), box)
+	return self.place(key, size, formatPNG, mediumDirect, base64.StdEncoding.EncodeToString(data), box)
 }
 
 func (self *Cache) PlaceFile(path string, size Size, box Box) ([]string, bool) {
@@ -61,7 +62,7 @@ func (self *Cache) PlaceFile(path string, size Size, box Box) ([]string, bool) {
 		return nil, false
 	}
 
-	payload := encodeBase64([]byte(path))
+	payload := base64.StdEncoding.EncodeToString([]byte(path))
 
 	info, err := os.Stat(path)
 	if err != nil {

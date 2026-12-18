@@ -22,17 +22,17 @@ var markupEscapes = map[string]byte{
 func render(exchange toolresult.Exchange) string {
 	var parts []string
 	if exchange.Request.Name != "" {
-		parts = append(parts, style.Heading(safe(exchange.Request.Name)))
+		parts = append(parts, style.Heading(strutil.StripControl(exchange.Request.Name)))
 	}
 	var arguments bytes.Buffer
 	if err := json.Indent(&arguments, []byte(exchange.Request.Arguments), "", "    "); err != nil {
 		arguments.WriteString(exchange.Request.Arguments)
 	}
 	if arguments.Len() > 0 {
-		parts = append(parts, markdown.HighlightText(safe(unescapeMarkup(arguments.String())), "json"))
+		parts = append(parts, markdown.HighlightText(strutil.StripControl(unescapeMarkup(arguments.String())), "json"))
 	}
 	if exchange.Result.Text != "" {
-		parts = append(parts, safe(exchange.Result.Text))
+		parts = append(parts, strutil.StripControl(exchange.Result.Text))
 	}
 	return strings.Join(parts, "\n\n")
 }
@@ -64,8 +64,4 @@ func unescapeMarkup(text string) string {
 		i++
 	}
 	return out.String()
-}
-
-func safe(text string) string {
-	return strutil.StripControl(text)
 }

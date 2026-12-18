@@ -24,7 +24,7 @@ var dataFileNames = [...]string{
 
 func RequireCurrentDataLayout() error {
 	return state.Locked(GetDataDir(dataLayoutLockName), func() error {
-		isNeeded, err := isDataLayoutMigrationNeeded()
+		isNeeded, err := IsDataLayoutMigrationNeeded()
 		if err != nil {
 			return err
 		}
@@ -34,10 +34,6 @@ func RequireCurrentDataLayout() error {
 
 		return nil
 	})
-}
-
-func IsDataLayoutMigrationNeeded() (bool, error) {
-	return isDataLayoutMigrationNeeded()
 }
 
 func MigrateDataLayout(isDryRun bool) (int, error) {
@@ -89,7 +85,7 @@ func migrateDataLayout(isDryRun bool) (int, error) {
 	return len(files), nil
 }
 
-func isDataLayoutMigrationNeeded() (bool, error) {
+func IsDataLayoutMigrationNeeded() (bool, error) {
 	files, err := legacyDataFiles()
 	return len(files) > 0, err
 }

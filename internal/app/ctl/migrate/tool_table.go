@@ -105,9 +105,9 @@ func rewriteToolLine(line string, currentTable string) (string, string) {
 	switch {
 	case currentTable == "":
 		return rewriteRootToolLine(line, key), currentTable
-	case isToolEntryTable(currentTable):
+	case isToolDottedKey(currentTable):
 		return renameLeadingAccess(line), currentTable
-	case isToolRootTable(currentTable):
+	case isToolRootKey(currentTable):
 		return renameInlineAccess(line, 1), currentTable
 	default:
 		return line, currentTable
@@ -142,10 +142,6 @@ func isToolDottedKey(key string) bool {
 	name := strings.TrimSpace(key)
 	return strings.HasPrefix(name, "tool.") || strings.HasPrefix(name, `"tool".`) || strings.HasPrefix(name, "'tool'.")
 }
-
-func isToolRootTable(name string) bool { return isToolRootKey(name) }
-
-func isToolEntryTable(name string) bool { return isToolDottedKey(name) }
 
 func renameLeadingAccess(line string) string {
 	match := enabledKey.FindStringSubmatchIndex(line)
