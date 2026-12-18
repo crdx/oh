@@ -34,7 +34,9 @@ func rememberAnswerForTest(t *testing.T, broker *question.Broker, key string, is
 	result := make(chan error, 1)
 	go func() {
 		_, err := broker.AskWithTimeout(t.Context(), question.Question{
-			Key: key, Label: "Continue?", Options: []question.Option{option},
+			Key:     key,
+			Label:   "Continue?",
+			Options: []question.Option{option},
 		}, time.Minute)
 		result <- err
 	}()

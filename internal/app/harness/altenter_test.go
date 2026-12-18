@@ -30,10 +30,13 @@ func TestLeadingSpacesStayLiteralAtStartupAndInPlainMode(t *testing.T) {
 					map[string]snippets.Definition{
 						"add": {Prompt: "Expand this: {{ .Arg }}", Arguments: snippets.ArgumentsRequired},
 					},
-					slash.Command{Name: "help", Run: func(slash.Context, slash.Arguments) error {
-						wasCommandRun = true
-						return nil
-					}},
+					slash.Command{
+						Name: "help",
+						Run: func(slash.Context, slash.Arguments) error {
+							wasCommandRun = true
+							return nil
+						},
+					},
 				)
 				history := edit.NewHistory("", historyLimit)
 				inputLine := edit.NewInput(history)

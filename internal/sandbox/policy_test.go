@@ -104,7 +104,9 @@ func TestWhatAPolicyNamesIsGrantedWithTheRightsItAsked(t *testing.T) {
 	}.grants()
 
 	for path, want := range map[string]uint64{
-		"/named-read": rightsRead, "/named-exec": rightsExec, "/named-write": rightsWrite,
+		"/named-read":  rightsRead,
+		"/named-exec":  rightsExec,
+		"/named-write": rightsWrite,
 	} {
 		rights, granted := rightsFor(grants, path)
 		if !granted {

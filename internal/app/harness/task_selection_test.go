@@ -151,9 +151,14 @@ func TestOnlyBashForwardsAPortAndOnlyThroughAnOfferedForwardTool(t *testing.T) {
 	var runs []string
 	var forwarded []string
 	forwardTool := tool.Implement(
-		tool.Definition{Name: "forward", Schema: tool.Schema{
-			tool.String("action", "action"), tool.Integer("port", "port"), tool.String("task_name", "task").Optional(),
-		}},
+		tool.Definition{
+			Name: "forward",
+			Schema: tool.Schema{
+				tool.String("action", "action"),
+				tool.Integer("port", "port"),
+				tool.String("task_name", "task").Optional(),
+			},
+		},
 		func(forward.Args) tool.CallRendering { return tool.CallRendering{} },
 	).Plain(func(_ context.Context, args forward.Args) (string, error) {
 		forwarded = append(forwarded, fmt.Sprintf("%s %d %s", args.Action, args.Port, args.TaskName))

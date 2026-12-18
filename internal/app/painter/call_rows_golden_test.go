@@ -94,7 +94,10 @@ func callRowTools(t *testing.T, isFrozen bool, isBackgroundable bool) func(strin
 		})
 	}
 	customTool, err := command.New(command.Declaration{
-		Name: "offload", Description: "run a command", Command: []string{"true"}, Subject: "intent",
+		Name:        "offload",
+		Description: "run a command",
+		Command:     []string{"true"},
+		Subject:     "intent",
 		Parameters: []command.Parameter{
 			{Name: "intent", Kind: command.KindString, Description: "the intent", IsOptional: true},
 			{Name: "command", Kind: command.KindString, Description: "the command", IsOptional: true},
@@ -223,26 +226,38 @@ func callRowCases() []callRowCase {
 			}},
 		},
 		{title: "shell with arguments that are not JSON", calls: []callRowCall{{"bash", `{"command":`, callRefused("could not parse the arguments")}}},
-		{title: "several shell calls in one round", calls: []callRowCall{
-			{"bash", `{"command":"git status --short","intent":"Checking the working tree state"}`, shellSucceeded("M a.go", 1)},
-			{"bash", `{"command":"go vet ./...","intent":"Vetting every package"}`, shellFailed("exit(1): vet: a.go:3: unreachable code")},
-			{"bash", `{"command":"sleep 5","intent":"Pausing for the build cache"}`, callStopped("the command stopped because the user pressed escape")},
-		}},
-		{title: "task calls", calls: []callRowCall{
-			{"task", `{"action":"status","name":"docs"}`, taskAnswered("docs: running")},
-			{"task", `{"action":"output","name":"docs"}`, taskAnswered("docs: running\nServing HTTP on 0.0.0.0 port 8080")},
-			{"task", `{"action":"restart","name":"docs"}`, taskAnswered("docs: queued, run 2")},
-			{"task", `{"action":"stop","name":"docs"}`, taskAnswered("docs: stopped, run 2")},
-			{"task", `{"action":"discard","name":"docs"}`, taskAnswered("discarded docs: stopped, run 2")},
-		}},
-		{title: "task call naming no task", calls: []callRowCall{
-			{"task", `{"action":"list"}`, taskAnswered("docs: running\nbuild: done")},
-		}},
+		{
+			title: "several shell calls in one round",
+			calls: []callRowCall{
+				{"bash", `{"command":"git status --short","intent":"Checking the working tree state"}`, shellSucceeded("M a.go", 1)},
+				{"bash", `{"command":"go vet ./...","intent":"Vetting every package"}`, shellFailed("exit(1): vet: a.go:3: unreachable code")},
+				{"bash", `{"command":"sleep 5","intent":"Pausing for the build cache"}`, callStopped("the command stopped because the user pressed escape")},
+			},
+		},
+		{
+			title: "task calls",
+			calls: []callRowCall{
+				{"task", `{"action":"status","name":"docs"}`, taskAnswered("docs: running")},
+				{"task", `{"action":"output","name":"docs"}`, taskAnswered("docs: running\nServing HTTP on 0.0.0.0 port 8080")},
+				{"task", `{"action":"restart","name":"docs"}`, taskAnswered("docs: queued, run 2")},
+				{"task", `{"action":"stop","name":"docs"}`, taskAnswered("docs: stopped, run 2")},
+				{"task", `{"action":"discard","name":"docs"}`, taskAnswered("discarded docs: stopped, run 2")},
+			},
+		},
+		{
+			title: "task call naming no task",
+			calls: []callRowCall{
+				{"task", `{"action":"list"}`, taskAnswered("docs: running\nbuild: done")},
+			},
+		},
 		{title: "task call with an unknown action", calls: []callRowCall{{"task", `{"action":"explode","name":"docs"}`, callRefused("action must be one of: status, output, stop, list, restart, discard")}}},
-		{title: "shell and task calls mixed in one round", calls: []callRowCall{
-			{"bash", `{"command":"curl -s localhost:8080 | head -1","intent":"Checking the docs answer requests"}`, shellSucceeded("<!DOCTYPE html>", 1)},
-			{"task", `{"action":"stop","name":"docs"}`, taskAnswered("docs: stopped")},
-		}},
+		{
+			title: "shell and task calls mixed in one round",
+			calls: []callRowCall{
+				{"bash", `{"command":"curl -s localhost:8080 | head -1","intent":"Checking the docs answer requests"}`, shellSucceeded("<!DOCTYPE html>", 1)},
+				{"task", `{"action":"stop","name":"docs"}`, taskAnswered("docs: stopped")},
+			},
+		},
 		{title: "read with an overflowing range", calls: []callRowCall{{"read", `{"path":"notes.txt","offset":2,"limit":9223372036854775807}`, readAnswered("two\nthree")}}},
 	}...)
 }

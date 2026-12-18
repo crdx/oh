@@ -99,7 +99,8 @@ func TestOnlyTheNamedSessionsAreChecked(t *testing.T) {
 
 	var screen, failure strings.Builder
 	if err := run(paths{sessionsDir: directory}, []string{healthyName}, options{}, console.Output{
-		Screen: &screen, Failure: &failure,
+		Screen:  &screen,
+		Failure: &failure,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +122,8 @@ func TestGoldenNamedSessionsAreDeduplicatedBeforeFixingMatchesTheGolden(t *testi
 
 	var screen, failure strings.Builder
 	runError := run(paths{sessionsDir: directory}, []string{name, name}, options{isFixing: true}, console.Output{
-		Screen: &screen, Failure: &failure,
+		Screen:  &screen,
+		Failure: &failure,
 	})
 	if runError != nil {
 		t.Fatalf("duplicate requested session failed its fix: %v\n%s", runError, failure.String())
@@ -139,7 +141,8 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 
 	var warningScreen, warningFailure strings.Builder
 	warningError := run(paths{sessionsDir: directory}, []string{warningName}, options{}, console.Output{
-		Screen: &warningScreen, Failure: &warningFailure,
+		Screen:  &warningScreen,
+		Failure: &warningFailure,
 	})
 	warning := strings.ReplaceAll(report(warningScreen.String(), warningFailure.String(), warningError), warningName, "recoverable-otter")
 	assertGolden(t, "recoverable.txt", warning)
@@ -165,11 +168,13 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 
 	var dryScreen, dryFailure strings.Builder
 	dryError := run(paths{sessionsDir: directory}, []string{fixName}, options{isFixing: true, isDryRun: true}, console.Output{
-		Screen: &dryScreen, Failure: &dryFailure,
+		Screen:  &dryScreen,
+		Failure: &dryFailure,
 	})
 	var fixedScreen, fixedFailure strings.Builder
 	fixedError := run(paths{sessionsDir: directory}, []string{fixName}, options{isFixing: true}, console.Output{
-		Screen: &fixedScreen, Failure: &fixedFailure,
+		Screen:  &fixedScreen,
+		Failure: &fixedFailure,
 	})
 	drawn := "=== dry run ===\n" + report(dryScreen.String(), dryFailure.String(), dryError) +
 		"=== fix ===\n" + report(fixedScreen.String(), fixedFailure.String(), fixedError)

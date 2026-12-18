@@ -107,7 +107,9 @@ func (self *journalTally) recordChild(event agent.Event) {
 	index := slices.IndexFunc(self.children, func(child childRecord) bool { return child.name == event.Subagent })
 	if origin, isDecoded := subagentrecord.DecodeOrigin(event); isDecoded && index < 0 {
 		self.children = append(self.children, childRecord{
-			name: event.Subagent, provider: origin.Choice.Provider, model: origin.Choice.ID,
+			name:     event.Subagent,
+			provider: origin.Choice.Provider,
+			model:    origin.Choice.ID,
 		})
 		return
 	}

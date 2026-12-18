@@ -94,7 +94,10 @@ func TestASessionHoldingNoModelAsksTheModelList(t *testing.T) {
 func TestAForkUsesTheSourcesFrozenModelUnlessAnotherIsRequested(t *testing.T) {
 	held := model.Choice{Provider: model.CodexProvider, ID: "gpt-5.6-sol", MaxOutputTokens: 128_000}
 	source := storedForkSource(t, store.Meta{
-		Provider: held.Provider, Model: held.ID, Effort: "low", ModelChoice: &held,
+		Provider:    held.Provider,
+		Model:       held.ID,
+		Effort:      "low",
+		ModelChoice: &held,
 	}, model.FastModeEvent(false), model.FastModeEvent(true))
 	offered := model.Choice{Provider: model.CodexProvider, ID: "gpt-5.6-luna", MaxOutputTokens: 64_000}
 	choices := []model.Choice{offered}

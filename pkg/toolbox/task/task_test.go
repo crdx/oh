@@ -42,7 +42,11 @@ func TestTheTaskToolNamesTheArgumentsOfAnEarlierRunThatDiffer(t *testing.T) {
 	old := &tasks.Invocation{Arguments: `{"command":"old"}`}
 	current := &tasks.Invocation{Arguments: `{"command":"new"}`}
 	manager.Restore([]tasks.Snapshot{{
-		ID: "dev", State: tasks.Done, Run: 3, Output: "third", Invocation: current,
+		ID:         "dev",
+		State:      tasks.Done,
+		Run:        3,
+		Output:     "third",
+		Invocation: current,
 		Previous: []tasks.RunOutcome{
 			{Run: 1, State: tasks.Failed, Output: "first", Invocation: old},
 			{Run: 2, State: tasks.Done, Output: "second", Invocation: current},

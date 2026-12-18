@@ -757,8 +757,12 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 	}
 	current.snapshot.IsRespawnLimitReached = isRespawnLimitReached
 	conclusion := Conclusion{
-		Snapshot: cloneSnapshot(current.snapshot), Result: result, Failure: err,
-		IsFinal: !isRespawning, IsSilent: current.isStopped, IsSessionEnded: errors.Is(context.Cause(ctx), ErrClosed),
+		Snapshot:       cloneSnapshot(current.snapshot),
+		Result:         result,
+		Failure:        err,
+		IsFinal:        !isRespawning,
+		IsSilent:       current.isStopped,
+		IsSessionEnded: errors.Is(context.Cause(ctx), ErrClosed),
 	}
 	if current.isDetached {
 		self.conclusions = append(self.conclusions, conclusion)

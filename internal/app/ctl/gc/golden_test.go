@@ -437,8 +437,10 @@ func assertGone(t *testing.T, path string) {
 
 func report(screen string, failure string) string {
 	return strings.Join([]string{
-		"=== screen ===\n", screen,
-		"=== failure ===\n", failure,
+		"=== screen ===\n",
+		screen,
+		"=== failure ===\n",
+		failure,
 	}, "")
 }
 

@@ -53,12 +53,17 @@ func TestCurrentContextSourcesCombineEveryKindWithoutChangingTheFixedSources(t *
 	toolSource := contextsource.Source{Kind: contextsource.ToolDefinitions, Count: 3, EstimatedTokens: 500}
 	events := []agent.Event{
 		{
-			Kind: agent.ToolCallRequestEvent, ID: "skill", Name: "read",
+			Kind:    agent.ToolCallRequestEvent,
+			ID:      "skill",
+			Name:    "read",
 			Subject: "/skills/review/SKILL.md",
 		},
 		{
-			Kind: agent.ToolCallResultEvent, ID: "skill", Name: "read",
-			Status: agent.SuccessStatus, Text: strings.Repeat("s", 1_400),
+			Kind:   agent.ToolCallResultEvent,
+			ID:     "skill",
+			Name:   "read",
+			Status: agent.SuccessStatus,
+			Text:   strings.Repeat("s", 1_400),
 		},
 	}
 

@@ -259,8 +259,13 @@ func (self *Screen) enterAlternateScreen() {
 	}
 
 	self.main = &screenContents{
-		rows: self.rows, marks: self.marks, wraps: self.wraps, sizedCharacters: self.sizedCharacters,
-		row: self.row, column: self.column, lowestRow: self.lowestRow,
+		rows:            self.rows,
+		marks:           self.marks,
+		wraps:           self.wraps,
+		sizedCharacters: self.sizedCharacters,
+		row:             self.row,
+		column:          self.column,
+		lowestRow:       self.lowestRow,
 	}
 	self.rows, self.marks, self.wraps, self.sizedCharacters = nil, nil, nil, nil
 	self.row, self.column, self.lowestRow = 0, 0, 0

@@ -820,7 +820,11 @@ func fuzzedWindows(written []byte) []agent.UsageWindow {
 	const fieldsPerWindow = 4
 
 	durations := []time.Duration{
-		time.Hour, 5 * time.Hour, 7 * 24 * time.Hour, 30 * 24 * time.Hour, 0,
+		time.Hour,
+		5 * time.Hour,
+		7 * 24 * time.Hour,
+		30 * 24 * time.Hour,
+		0,
 	}
 
 	var windows []agent.UsageWindow

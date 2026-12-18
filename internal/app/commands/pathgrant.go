@@ -229,7 +229,9 @@ func effectivePathGrants(grants PathGrants) []effectivePathGrant {
 			access |= shell.ExecAccess
 		}
 		allGrants = append(allGrants, shell.ScopedPathGrant{
-			Path: grant.Path, Access: access, Kind: shell.TemporaryGrant,
+			Path:   grant.Path,
+			Access: access,
+			Kind:   shell.TemporaryGrant,
 		})
 	}
 

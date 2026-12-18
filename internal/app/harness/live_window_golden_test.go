@@ -78,8 +78,10 @@ func TestGoldenEveryLiveChildHasAWindow(t *testing.T) {
 	}
 
 	for paletteName, background := range map[string]style.Background{
-		"dark": style.DarkBackground, "grey-dark": style.GreyDarkBackground,
-		"grey-light": style.GreyLightBackground, "light": style.LightBackground,
+		"dark":       style.DarkBackground,
+		"grey-dark":  style.GreyDarkBackground,
+		"grey-light": style.GreyLightBackground,
+		"light":      style.LightBackground,
 	} {
 		ansiPasses["panel elision on "+paletteName] = func() string {
 			restoreTheme := style.ApplyTheme(style.DefaultTheme())
@@ -111,8 +113,9 @@ func drawChildWindowCase(t *testing.T, scene childWindowCase, columns int, lines
 		paint := painter.New(screen, true, nil, nil, output.StreamingModeLine)
 		for index := range scene.calls {
 			paint.DrawEvent(agent.Event{
-				Kind: agent.ToolCallRequestEvent,
-				ID:   fmt.Sprintf("call-%d", index), Name: "lookup",
+				Kind:    agent.ToolCallRequestEvent,
+				ID:      fmt.Sprintf("call-%d", index),
+				Name:    "lookup",
 				Subject: fmt.Sprintf("query %d", index),
 			})
 		}
@@ -127,9 +130,11 @@ func drawChildWindowCase(t *testing.T, scene childWindowCase, columns int, lines
 
 		for index := range scene.calls {
 			paint.DrawEvent(agent.Event{
-				Kind: agent.ToolCallResultEvent,
-				ID:   fmt.Sprintf("call-%d", index), Name: "lookup",
-				Status: agent.SuccessStatus, Took: time.Second,
+				Kind:   agent.ToolCallResultEvent,
+				ID:     fmt.Sprintf("call-%d", index),
+				Name:   "lookup",
+				Status: agent.SuccessStatus,
+				Took:   time.Second,
 			})
 		}
 		screen.Seal()
@@ -175,16 +180,23 @@ func drawPictureBesideReport(t *testing.T, columns int, lines int) (string, stri
 		paint := painter.New(screen, true, nil, nil, output.StreamingModeLine)
 		paint.DrawPicturesFrom(goldenPictureDisplay(sessionDirectory, false))
 		paint.DrawEvent(agent.Event{
-			Kind: agent.ToolCallRequestEvent, ID: "picture", Name: "read",
+			Kind:    agent.ToolCallRequestEvent,
+			ID:      "picture",
+			Name:    "read",
 			Subject: "screenshot.png",
 		})
 		paint.DrawEvent(agent.Event{
-			Kind: agent.ToolCallRequestEvent, ID: "lookup", Name: "lookup",
+			Kind:    agent.ToolCallRequestEvent,
+			ID:      "lookup",
+			Name:    "lookup",
 			Subject: "RFC 8620",
 		})
 		paint.DrawEvent(agent.Event{
-			Kind: agent.ToolCallResultEvent, ID: "picture", Name: "read",
-			Picture: reference, Status: agent.SuccessStatus,
+			Kind:    agent.ToolCallResultEvent,
+			ID:      "picture",
+			Name:    "read",
+			Picture: reference,
+			Status:  agent.SuccessStatus,
 		})
 		paint.DrawEvent(tallReport("report", 30))
 		screen.Footer([]string{"> "}, 0, 2)
@@ -197,8 +209,11 @@ func drawPictureBesideReport(t *testing.T, columns int, lines int) (string, stri
 		}
 
 		paint.DrawEvent(agent.Event{
-			Kind: agent.ToolCallResultEvent, ID: "lookup", Name: "lookup",
-			Status: agent.SuccessStatus, Took: time.Second,
+			Kind:   agent.ToolCallResultEvent,
+			ID:     "lookup",
+			Name:   "lookup",
+			Status: agent.SuccessStatus,
+			Took:   time.Second,
 		})
 		screen.End()
 		screen.Release(true)

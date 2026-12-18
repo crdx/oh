@@ -169,9 +169,17 @@ func newRealSubagentFixture(t *testing.T, responder sim.Responder, extraSkills [
 	t.Cleanup(func() { prepared.manager.Close() })
 
 	return &realSubagentFixture{
-		t: t, workspace: workspace, parent: parentState, manager: prepared.manager, parentLog: writer,
-		parentName: realSubagentParentName, sessions: sessionsDirectory, endpoint: endpoint,
-		provider: choice.Client, system: system, mode: mode,
+		t:          t,
+		workspace:  workspace,
+		parent:     parentState,
+		manager:    prepared.manager,
+		parentLog:  writer,
+		parentName: realSubagentParentName,
+		sessions:   sessionsDirectory,
+		endpoint:   endpoint,
+		provider:   choice.Client,
+		system:     system,
+		mode:       mode,
 	}
 }
 
@@ -308,9 +316,14 @@ func TestInProcessAChildOfAnUnconfinedParentCannotReadHostTmpWithRealAgentStates
 		if hasCallOutput(request) {
 			return sim.Turn{Say: "Delegated."}
 		}
-		start := encodedArguments(subagent.Args{Action: subagent.Start, Subagents: []subagent.Task{{
-			Model: "opencode-go/deepseek-v4.1-flash@high", Prompt: "Read " + hostFile, Intent: "Reading the host temporary file",
-		}}})
+		start := encodedArguments(subagent.Args{
+			Action: subagent.Start,
+			Subagents: []subagent.Task{{
+				Model:  "opencode-go/deepseek-v4.1-flash@high",
+				Prompt: "Read " + hostFile,
+				Intent: "Reading the host temporary file",
+			}},
+		})
 		return sim.Turn{Calls: []sim.Call{{Name: subagent.Name, Arguments: start}}}
 	}, nil)
 	parent := fixture.runParent("read the host tmp note with a child")
@@ -331,10 +344,13 @@ func TestInProcessAChildOfAnUnconfinedParentCannotReadHostTmpWithRealAgentStates
 }
 
 func TestInProcessTheParentChoosesEachSubagentsEffortWithRealAgentStates(t *testing.T) {
-	start := encodedArguments(subagent.Args{Action: subagent.Start, Subagents: []subagent.Task{
-		{Model: "opencode-go/deepseek-v4.1-flash@low", Prompt: "Read the README", Intent: "Quoting what the README says"},
-		{Model: "opencode-go/deepseek-v4.1-flash@high", Prompt: "Count the TODO items", Intent: "Counting the TODO items"},
-	}})
+	start := encodedArguments(subagent.Args{
+		Action: subagent.Start,
+		Subagents: []subagent.Task{
+			{Model: "opencode-go/deepseek-v4.1-flash@low", Prompt: "Read the README", Intent: "Quoting what the README says"},
+			{Model: "opencode-go/deepseek-v4.1-flash@high", Prompt: "Count the TODO items", Intent: "Counting the TODO items"},
+		},
+	})
 	fixture := newRealSubagentFixture(t, func(request sim.Request) sim.Turn {
 		if strings.Contains(request.Instructions, childIdentity) {
 			return sim.Turn{Say: "Done."}

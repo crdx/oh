@@ -28,12 +28,19 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 		{name: "bash-2", toolName: "bash", questionWait: 44 * time.Second},
 	} {
 		toolName := test.toolName
-		event := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
-			ID: test.name, ToolName: toolName, Run: 1, State: tasks.Done,
-			StartedAt: startedAt, EndedAt: startedAt.Add(14*time.Second + test.questionWait),
-			QuestionWait: test.questionWait,
-			Invocation:   &tasks.Invocation{Arguments: `{"intent":"Rechecking offline command contracts"}`},
-		}, IsFinal: true})
+		event := taskrecord.EndedEvent(tasks.Conclusion{
+			Snapshot: tasks.Snapshot{
+				ID:           test.name,
+				ToolName:     toolName,
+				Run:          1,
+				State:        tasks.Done,
+				StartedAt:    startedAt,
+				EndedAt:      startedAt.Add(14*time.Second + test.questionWait),
+				QuestionWait: test.questionWait,
+				Invocation:   &tasks.Invocation{Arguments: `{"intent":"Rechecking offline command contracts"}`},
+			},
+			IsFinal: true,
+		})
 		for _, columns := range []int{120, 60, 30, 16} {
 			for _, isPending := range []bool{false, true} {
 				notices, _ := DrawnNotices(event, NoticeDrawing{
@@ -64,12 +71,20 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 }
 
 func TestATaskOriginUsesGoldWithoutColouringItsParenthesesOrName(t *testing.T) {
-	event := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
-		ID: "offload", ToolName: "offload", Run: 1, State: tasks.Done,
-	}, IsFinal: true})
+	event := taskrecord.EndedEvent(tasks.Conclusion{
+		Snapshot: tasks.Snapshot{
+			ID:       "offload",
+			ToolName: "offload",
+			Run:      1,
+			State:    tasks.Done,
+		},
+		IsFinal: true,
+	})
 	notices, _ := DrawnNotices(event, NoticeDrawing{Introductions: NewIntroductions()})
 	rows := submittedContentRows(submittedMessage{
-		text: notices[0].Text, kind: pendingHarnessSubmission, toolName: notices[0].ToolName,
+		text:     notices[0].Text,
+		kind:     pendingHarnessSubmission,
+		toolName: notices[0].ToolName,
 	}, 120, false, link.Roots{})
 	if !strings.Contains(rows[0], "("+style.Warning("offload")+")") {
 		t.Errorf("the origin does not use gold within normal parentheses: %q", rows[0])

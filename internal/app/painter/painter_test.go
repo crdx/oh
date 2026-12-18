@@ -592,13 +592,16 @@ func TestASubagentReportIsOneLine(t *testing.T) {
 }
 
 func TestATaskNoticeLinksItsNameAndHidesItsOutput(t *testing.T) {
-	ended := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
-		ID:      "count",
-		Run:     1,
-		State:   tasks.Done,
-		EndedAt: time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC),
-		Output:  "first\nsecond\nthird\n",
-	}, IsFinal: true})
+	ended := taskrecord.EndedEvent(tasks.Conclusion{
+		Snapshot: tasks.Snapshot{
+			ID:      "count",
+			Run:     1,
+			State:   tasks.Done,
+			EndedAt: time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC),
+			Output:  "first\nsecond\nthird\n",
+		},
+		IsFinal: true,
+	})
 	for name, test := range map[string]struct {
 		sessionName string
 		shouldLink  bool
@@ -652,15 +655,18 @@ func TestOnlyTaskCompletionsUseTheTaskMark(t *testing.T) {
 }
 
 func TestATaskNoticeEndsItsStatusWithTheIntent(t *testing.T) {
-	ended := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
-		Invocation: &tasks.Invocation{Arguments: `{"command":"go build ./...","intent":"Building every package once more"}`},
-		ID:         "build",
-		ToolName:   "bash",
-		Run:        1,
-		State:      tasks.Failed,
-		Failure:    "exit status 1",
-		Output:     "main.go:12: undefined: run\n",
-	}, IsFinal: true})
+	ended := taskrecord.EndedEvent(tasks.Conclusion{
+		Snapshot: tasks.Snapshot{
+			Invocation: &tasks.Invocation{Arguments: `{"command":"go build ./...","intent":"Building every package once more"}`},
+			ID:         "build",
+			ToolName:   "bash",
+			Run:        1,
+			State:      tasks.Failed,
+			Failure:    "exit status 1",
+			Output:     "main.go:12: undefined: run\n",
+		},
+		IsFinal: true,
+	})
 	notices, isSaid := DrawnNotices(ended, NoticeDrawing{Introductions: NewIntroductions()})
 	if !isSaid || len(notices) != 1 || notices[0].Mark != taskMark || notices[0].Intent != "Building every package once more" {
 		t.Fatalf("got %+v (%t)", notices, isSaid)
@@ -694,15 +700,18 @@ func TestATaskNoticeEndsItsStatusWithTheIntent(t *testing.T) {
 
 func TestASuccessfulTaskNoticePutsItsDurationBeforeItsIntent(t *testing.T) {
 	startedAt := time.Date(2026, time.October, 25, 12, 0, 0, 0, time.UTC)
-	ended := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
-		Invocation: &tasks.Invocation{Arguments: `{"intent":"Correcting the golden fixture regeneration"}`},
-		ID:         "golden-1",
-		ToolName:   "offload",
-		Run:        1,
-		State:      tasks.Done,
-		StartedAt:  startedAt,
-		EndedAt:    startedAt.Add(8*time.Minute + 10*time.Second),
-	}, IsFinal: true})
+	ended := taskrecord.EndedEvent(tasks.Conclusion{
+		Snapshot: tasks.Snapshot{
+			Invocation: &tasks.Invocation{Arguments: `{"intent":"Correcting the golden fixture regeneration"}`},
+			ID:         "golden-1",
+			ToolName:   "offload",
+			Run:        1,
+			State:      tasks.Done,
+			StartedAt:  startedAt,
+			EndedAt:    startedAt.Add(8*time.Minute + 10*time.Second),
+		},
+		IsFinal: true,
+	})
 	notices, _ := DrawnNotices(ended, NoticeDrawing{Introductions: NewIntroductions()})
 	message := submittedMessage{text: notices[0].Text, kind: sentHarnessSubmission, mark: notices[0].Mark, intent: notices[0].Intent, toolName: notices[0].ToolName}
 	rows := submittedContentRows(message, 100, false, link.Roots{})
@@ -712,13 +721,16 @@ func TestASuccessfulTaskNoticePutsItsDurationBeforeItsIntent(t *testing.T) {
 }
 
 func TestATaskNoticeWithoutAnIntentEndsAtItsStatus(t *testing.T) {
-	ended := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
-		Invocation: &tasks.Invocation{Arguments: `{"pattern":"func Run"}`},
-		ID:         "search",
-		ToolName:   "grep",
-		Run:        1,
-		State:      tasks.Done,
-	}, IsFinal: true})
+	ended := taskrecord.EndedEvent(tasks.Conclusion{
+		Snapshot: tasks.Snapshot{
+			Invocation: &tasks.Invocation{Arguments: `{"pattern":"func Run"}`},
+			ID:         "search",
+			ToolName:   "grep",
+			Run:        1,
+			State:      tasks.Done,
+		},
+		IsFinal: true,
+	})
 	notices, _ := DrawnNotices(ended, NoticeDrawing{Introductions: NewIntroductions()})
 	rows := submittedContentRows(submittedMessage{text: notices[0].Text, kind: sentHarnessSubmission, mark: notices[0].Mark, intent: notices[0].Intent, toolName: notices[0].ToolName}, 80, false, link.Roots{})
 	if got := strings.TrimSpace(style.Plain(rows[0])); got != "⚙️ Task search (grep) finished" {

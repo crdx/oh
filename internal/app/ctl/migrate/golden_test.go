@@ -339,8 +339,10 @@ func migration(t *testing.T, directory string, options *inputOpts) string {
 	}
 
 	text := strings.Join([]string{
-		"=== screen ===\n", screen.String(),
-		"=== failure ===\n", failure.String(),
+		"=== screen ===\n",
+		screen.String(),
+		"=== failure ===\n",
+		failure.String(),
 	}, "")
 
 	text = strings.ReplaceAll(text, filepath.Dir(directory), goldenStateDir)

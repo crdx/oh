@@ -1662,7 +1662,9 @@ func run(
 				)...)
 				if dropKeeper.IsMounted() {
 					grants = append(grants, shell.ScopedPathGrant{
-						Path: dropKeeper.GetDirectory(), Access: shell.ReadAccess, Kind: shell.SessionDropsGrant,
+						Path:   dropKeeper.GetDirectory(),
+						Access: shell.ReadAccess,
+						Kind:   shell.SessionDropsGrant,
 					})
 				}
 				return grants

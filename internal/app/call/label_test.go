@@ -243,27 +243,39 @@ func TestCallNamesAndRolesComeFromStoredRendering(t *testing.T) {
 		want  call.Label
 	}{
 		"shell": {
-			event: agent.Event{Name: "bash", FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "bash",
-			}},
+			event: agent.Event{
+				Name: "bash",
+				FallbackRendering: agent.FallbackRendering{
+					RenderingKind: "bash",
+				},
+			},
 			want: call.Label{Name: "$", NameStyle: style.Shell, FocusStyle: style.Subject},
 		},
 		"host network shell": {
-			event: agent.Event{Name: "bash", FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "bash_host_network",
-			}},
+			event: agent.Event{
+				Name: "bash",
+				FallbackRendering: agent.FallbackRendering{
+					RenderingKind: "bash_host_network",
+				},
+			},
 			want: call.Label{Name: "$", NameStyle: style.Hazard, FocusStyle: style.Subject},
 		},
 		"lookup": {
-			event: agent.Event{Name: "lookup", FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "lookup",
-			}},
+			event: agent.Event{
+				Name: "lookup",
+				FallbackRendering: agent.FallbackRendering{
+					RenderingKind: "lookup",
+				},
+			},
 			want: call.Label{Name: "lookup", NameStyle: style.Lookup, FocusStyle: style.Subject},
 		},
 		"fetch": {
-			event: agent.Event{Name: "fetch", FallbackRendering: agent.FallbackRendering{
-				RenderingKind: "fetch",
-			}},
+			event: agent.Event{
+				Name: "fetch",
+				FallbackRendering: agent.FallbackRendering{
+					RenderingKind: "fetch",
+				},
+			},
 			want: call.Label{Name: "fetch", NameStyle: style.Network, FocusStyle: style.Subject},
 		},
 		"ordinary": {event: agent.Event{Name: "grep"}, want: call.Label{Name: "grep"}},

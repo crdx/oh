@@ -42,10 +42,13 @@ const (
 )
 
 func TestAnInteractiveSessionAnswersWhatIsTypedAndGivesTheTerminalBack(t *testing.T) {
-	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{
-		{Say: "Interactive answer."},
-		{Say: "Typed answer."},
-	}}))
+	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
+		Model: "fake",
+		Turns: []sim.Turn{
+			{Say: "Interactive answer."},
+			{Say: "Typed answer."},
+		},
+	}))
 	writeRigConfig(t, rig, spendBar+"\n[debug]\nwire = true\n")
 
 	session := rig.start("--yolo", "-m", "opencode-go/fake", "first question")

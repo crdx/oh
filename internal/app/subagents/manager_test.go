@@ -63,9 +63,15 @@ func (self *answeringProvider) Send(ctx context.Context, yield agent.Yield) (age
 	}
 	answer := strings.Join(self.prompts, " then ")
 	yield(agent.Output{Kind: agent.ModelMessageEvent, Text: answer, Done: false})
-	yield(agent.Output{Kind: agent.ModelMessageEvent, Done: true, Usage: &agent.Usage{
-		InputTokens: 100, OutputTokens: 10, Cache: &agent.CacheUsage{},
-	}})
+	yield(agent.Output{
+		Kind: agent.ModelMessageEvent,
+		Done: true,
+		Usage: &agent.Usage{
+			InputTokens:  100,
+			OutputTokens: 10,
+			Cache:        &agent.CacheUsage{},
+		},
+	})
 	return agent.Reply{}, nil
 }
 
@@ -505,7 +511,8 @@ func TestSendRefusesAChildThatIsStoppingGoneOrReplaced(t *testing.T) {
 	stopping := family.manager(t, waiting())
 	stopping.mutex.Lock()
 	stopping.children["frugal-otter"] = &child{
-		Name: "frugal-otter", State: subagentrecord.Stopping,
+		Name:   "frugal-otter",
+		State:  subagentrecord.Stopping,
 		cancel: func() {},
 		over:   make(chan struct{}),
 	}
@@ -808,13 +815,15 @@ func TestLiveSpendPricesEachChildAtItsOwnModel(t *testing.T) {
 	usage := agent.Usage{InputTokens: 1_000_000}
 	manager.mutex.Lock()
 	manager.children["frugal-otter"] = &child{
-		Name: "frugal-otter", State: subagentrecord.Running,
+		Name:   "frugal-otter",
+		State:  subagentrecord.Running,
 		usage:  usage,
 		cancel: func() {},
 		choice: model.Choice{Prices: &agent.TokenPrices{Input: 3}},
 	}
 	manager.children["frugal-heron"] = &child{
-		Name: "frugal-heron", State: subagentrecord.Running,
+		Name:   "frugal-heron",
+		State:  subagentrecord.Running,
 		usage:  usage,
 		cancel: func() {},
 		choice: model.Choice{Prices: &agent.TokenPrices{Input: 15}},
@@ -825,7 +834,8 @@ func TestLiveSpendPricesEachChildAtItsOwnModel(t *testing.T) {
 	}
 	manager.mutex.Lock()
 	manager.children["frugal-adder"] = &child{
-		Name: "frugal-adder", State: subagentrecord.Running,
+		Name:   "frugal-adder",
+		State:  subagentrecord.Running,
 		usage:  usage,
 		cancel: func() {},
 	}
@@ -1016,7 +1026,9 @@ func TestAStatusSaysHowFarEachChildHasGot(t *testing.T) {
 	t.Cleanup(manager.Close)
 	manager.mutex.Lock()
 	manager.children["frugal-otter"] = &child{
-		Name: "frugal-otter", State: subagentrecord.Running, StartedAt: now.Add(-90 * time.Second),
+		Name:         "frugal-otter",
+		State:        subagentrecord.Running,
+		StartedAt:    now.Add(-90 * time.Second),
 		cancel:       func() {},
 		selection:    model.Selection{Provider: "anthropic", Model: "claude-opus-5", Effort: "high"},
 		choice:       model.Choice{Prices: &agent.TokenPrices{Input: 3, Output: 15}},
@@ -1027,7 +1039,8 @@ func TestAStatusSaysHowFarEachChildHasGot(t *testing.T) {
 		liveActivity: "first\nsecond\nthird\nfourth\nfifth\nsixth",
 	}
 	manager.children["frugal-heron"] = &child{
-		Name: "frugal-heron", State: subagentrecord.Done,
+		Name:         "frugal-heron",
+		State:        subagentrecord.Done,
 		cancel:       func() {},
 		choice:       model.Choice{Provider: "anthropic", ID: "claude-opus-5"},
 		activityKind: agent.ModelMessageEvent,
@@ -1232,7 +1245,9 @@ func TestProgressSaysHowLongEachChildRanAndWhatItLastDid(t *testing.T) {
 	t.Cleanup(manager.Close)
 	manager.mutex.Lock()
 	manager.children["frugal-otter"] = &child{
-		Name: "frugal-otter", State: subagentrecord.Running, StartedAt: now.Add(-90 * time.Second),
+		Name:       "frugal-otter",
+		State:      subagentrecord.Running,
+		StartedAt:  now.Add(-90 * time.Second),
 		cancel:     func() {},
 		toolCalls:  12,
 		lastIntent: "Reading the parser",
@@ -1240,11 +1255,15 @@ func TestProgressSaysHowLongEachChildRanAndWhatItLastDid(t *testing.T) {
 		selection:  model.Selection{Effort: "med"},
 	}
 	manager.children["frugal-heron"] = &child{
-		Name: "frugal-heron", State: subagentrecord.Done, StartedAt: now.Add(-time.Hour), EndedAt: now.Add(-59 * time.Minute),
-		cancel: func() {},
+		Name:      "frugal-heron",
+		State:     subagentrecord.Done,
+		StartedAt: now.Add(-time.Hour),
+		EndedAt:   now.Add(-59 * time.Minute),
+		cancel:    func() {},
 	}
 	manager.children["frugal-wren"] = &child{
-		Name: "frugal-wren", State: subagentrecord.Ended,
+		Name:   "frugal-wren",
+		State:  subagentrecord.Ended,
 		cancel: func() {},
 		choice: model.Choice{ID: "claude-opus-5"},
 	}

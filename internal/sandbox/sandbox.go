@@ -199,13 +199,17 @@ func (self Policy) grants() []grant {
 
 	for _, path := range self.Read {
 		grants = append(grants, grant{
-			path: path, rights: rightsRead, isOptional: slices.Contains(self.OptionalPaths, path),
+			path:       path,
+			rights:     rightsRead,
+			isOptional: slices.Contains(self.OptionalPaths, path),
 		})
 	}
 
 	for _, path := range self.Exec {
 		grants = append(grants, grant{
-			path: path, rights: rightsExec, isOptional: slices.Contains(self.OptionalPaths, path),
+			path:       path,
+			rights:     rightsExec,
+			isOptional: slices.Contains(self.OptionalPaths, path),
 		})
 	}
 
@@ -216,7 +220,9 @@ func (self Policy) grants() []grant {
 		}
 
 		grants = append(grants, grant{
-			path: path, rights: rights, isOptional: slices.Contains(self.OptionalPaths, path),
+			path:       path,
+			rights:     rights,
+			isOptional: slices.Contains(self.OptionalPaths, path),
 		})
 	}
 

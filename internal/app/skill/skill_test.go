@@ -57,7 +57,9 @@ func TestDiscoverReadsProjectAndGlobalDirectories(t *testing.T) {
 	}
 	enabledDirectories := EnabledDirectories(discoveredSkills)
 	for _, directory := range []string{
-		filepath.Dir(projectPath), filepath.Dir(globalPath), filepath.Join(globalDirectory, "review"),
+		filepath.Dir(projectPath),
+		filepath.Dir(globalPath),
+		filepath.Join(globalDirectory, "review"),
 	} {
 		if !slices.Contains(enabledDirectories, directory) {
 			t.Errorf("enabled directories %v do not contain %s", enabledDirectories, directory)

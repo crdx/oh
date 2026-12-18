@@ -339,7 +339,8 @@ func fixSession(directory string, sessionResult result) error {
 	}
 
 	result := inspectSession(directory, candidate{
-		name: sessionResult.candidate.name, target: sessionResult.candidate.target,
+		name:   sessionResult.candidate.name,
+		target: sessionResult.candidate.target,
 	})
 	if result.state != healthy {
 		if result.err != nil {

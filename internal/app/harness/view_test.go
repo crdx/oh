@@ -105,7 +105,9 @@ func cycleBesideARunningCall(t *testing.T, step cycleStep) string {
 
 		self.recordEvent(agent.Event{Kind: agent.ToolCallResultEvent, ID: "sleep 60", Name: "bash", Took: time.Minute})
 		self.recordEvent(subagentrecord.DeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
-			Name: "tame-adder", State: subagentrecord.Done, Answer: "The parser is in parse.go.",
+			Name:   "tame-adder",
+			State:  subagentrecord.Done,
+			Answer: "The parser is in parse.go.",
 		}}))
 		self.taskEnded(endedTaskConclusion())
 		self.show(self.inputLine)
@@ -133,7 +135,9 @@ func cyclePendingReport(t *testing.T, presses int) string {
 	}
 	self.replay()
 	self.pendingNotices.add(subagentrecord.DeliveryEvent([]string{"tame-alpaca"}, "report", []subagentrecord.Report{{
-		Name: "tame-alpaca", State: subagentrecord.Done, Answer: "There are three TODOs.",
+		Name:   "tame-alpaca",
+		State:  subagentrecord.Done,
+		Answer: "There are three TODOs.",
 	}}))
 	self.refreshPendingMessages()
 	self.show(self.inputLine)
@@ -732,7 +736,9 @@ func turnsInAView(t *testing.T, viewName string, drawn *bytes.Buffer) *App {
 func takeTurnsAcrossAReport(self *App) {
 	takeWholeTurn(self, "first")
 	self.pendingNotices.add(subagentrecord.DeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
-		Name: "tame-adder", State: subagentrecord.Done, Answer: "The parser is in parse.go.",
+		Name:   "tame-adder",
+		State:  subagentrecord.Done,
+		Answer: "The parser is in parse.go.",
 	}}))
 	self.refreshPendingMessages()
 	takeWholeTurn(self, "")

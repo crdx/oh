@@ -64,10 +64,13 @@ func newFixture(t *testing.T, initial string, items ...Item) *fixture {
 			self.panes[name] = pane
 			return pane
 		},
-		Actions: []Action{{Letter: 'd', Run: func(name string) {
-			self.acted = append(self.acted, name)
-			self.items = slices.DeleteFunc(self.items, func(item Item) bool { return item.Key == name })
-		}}},
+		Actions: []Action{{
+			Letter: 'd',
+			Run: func(name string) {
+				self.acted = append(self.acted, name)
+				self.items = slices.DeleteFunc(self.items, func(item Item) bool { return item.Key == name })
+			},
+		}},
 	})
 	return self
 }

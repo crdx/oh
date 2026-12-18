@@ -162,7 +162,10 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 	listing := []tasks.Snapshot{}
 	for _, state := range []tasks.State{tasks.Done, tasks.Queued, tasks.Failed, tasks.Running, tasks.Stopped, tasks.Stopping, tasks.TimedOut} {
 		listing = append(listing, tasks.Snapshot{
-			ID: string(state), ToolName: "bash", Invocation: bashInvocation("echo " + string(state)), State: state,
+			ID:         string(state),
+			ToolName:   "bash",
+			Invocation: bashInvocation("echo " + string(state)),
+			State:      state,
 		})
 	}
 	managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return listing })
@@ -419,8 +422,12 @@ func TestTheShortcutReferenceListsEveryTaskKey(t *testing.T) {
 func TestTaskTimesExcludeApprovalAndQuietlyNameTheExitCode(t *testing.T) {
 	start := time.Unix(100, 0)
 	task := tasks.Snapshot{
-		State: tasks.Failed, StartedAt: start, EndedAt: start.Add(16 * time.Second), QuestionWait: 6 * time.Second,
-		Run: 2, IsRespawning: true,
+		State:        tasks.Failed,
+		StartedAt:    start,
+		EndedAt:      start.Add(16 * time.Second),
+		QuestionWait: 6 * time.Second,
+		Run:          2,
+		IsRespawning: true,
 	}
 	for _, test := range []struct{ failure, want string }{
 		{"the command exited with status 1", style.Dim(fmt.Sprintf(tr.TaskExitStatus, "1"))},

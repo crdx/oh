@@ -146,9 +146,17 @@ func TestAQuestionShortensOnlyPathsUnderItsHostScratch(t *testing.T) {
 	roots := link.Roots{Scratch: scratch}
 	rows := RenderQuestion(question, 0, 120, true, roots)
 	want := []string{
-		"Run the commit tool?", "", "message: Record removal of IMU posting", "",
-		"Explain the removal.", "", "patch: <s>/split2/02-record-removal-of-imu-posting.patch",
-		"other: " + scratch + "-elsewhere/unchanged.patch", "host: /tmp/host.patch", "", "[Yes]  No ",
+		"Run the commit tool?",
+		"",
+		"message: Record removal of IMU posting",
+		"",
+		"Explain the removal.",
+		"",
+		"patch: <s>/split2/02-record-removal-of-imu-posting.patch",
+		"other: " + scratch + "-elsewhere/unchanged.patch",
+		"host: /tmp/host.patch",
+		"",
+		"[Yes]  No ",
 	}
 	if got := plainRows(rows); !slices.Equal(got, want) {
 		t.Errorf("got rows %q, want %q", got, want)

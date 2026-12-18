@@ -34,16 +34,21 @@ func write(t *testing.T, directory string) string {
 		Effort:       "high",
 		SystemPrompt: "You are a coding assistant.",
 		SystemContextFiles: []contextsource.Source{{
-			Path: "/config/SYSTEM.md", EstimatedTokens: 1400,
+			Path:            "/config/SYSTEM.md",
+			EstimatedTokens: 1400,
 		}},
 		ProjectContextFiles: []contextsource.Source{{
-			Path: "/tmp/somewhere/AGENTS.md", EstimatedTokens: 700,
+			Path:            "/tmp/somewhere/AGENTS.md",
+			EstimatedTokens: 700,
 		}},
 		SystemContextSources: []contextsource.Source{{
-			Kind: contextsource.HarnessInstructions, EstimatedTokens: 600,
+			Kind:            contextsource.HarnessInstructions,
+			EstimatedTokens: 600,
 		}},
 		SessionContextSources: []contextsource.Source{{
-			Kind: contextsource.SkillDefinitions, Count: 3, EstimatedTokens: 300,
+			Kind:            contextsource.SkillDefinitions,
+			Count:           3,
+			EstimatedTokens: 300,
 		}},
 	})
 	if err != nil {

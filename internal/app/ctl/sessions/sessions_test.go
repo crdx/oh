@@ -127,12 +127,22 @@ func TestAWideTitleIsElidedAndAnEmojiStillLinesUp(t *testing.T) {
 	now := time.Now()
 	listings := []Listing{
 		{
-			Name: "canny-parrot", Status: runningStatus, Title: "fix-blank-title 🟡",
-			Model: "gpt-5.6-sol", WorkspaceDir: "/workspace/io", StartedAt: now, TouchedAt: now,
+			Name:         "canny-parrot",
+			Status:       runningStatus,
+			Title:        "fix-blank-title 🟡",
+			Model:        "gpt-5.6-sol",
+			WorkspaceDir: "/workspace/io",
+			StartedAt:    now,
+			TouchedAt:    now,
 		},
 		{
-			Name: "wild-scorpion", Status: endedStatus, Title: strings.Repeat("long-", 40),
-			Model: "claude-opus-5", WorkspaceDir: "/workspace/elsewhere", StartedAt: now, TouchedAt: now,
+			Name:         "wild-scorpion",
+			Status:       endedStatus,
+			Title:        strings.Repeat("long-", 40),
+			Model:        "claude-opus-5",
+			WorkspaceDir: "/workspace/elsewhere",
+			StartedAt:    now,
+			TouchedAt:    now,
 		},
 	}
 

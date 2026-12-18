@@ -84,7 +84,9 @@ func TestAMessageWithItsOwnStyleIsNotOverpainted(t *testing.T) {
 func TestAContinuationIndentAlignsWrappedRows(t *testing.T) {
 	var self State
 	self.Show(Command, Message{
-		Text: "one two three", HasOwnStyle: true, ContinuationIndent: 4,
+		Text:               "one two three",
+		HasOwnStyle:        true,
+		ContinuationIndent: 4,
 	}, time.Now())
 
 	got := strings.Join(self.Render(10, time.Now()), "\n") + "\n"

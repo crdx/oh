@@ -92,7 +92,9 @@ func transmission(imageID int, format string, medium string, payload string, box
 
 		if chunk.isFirst {
 			command.WriteString(strings.Join([]string{
-				"a=T", "U=1", "q=2",
+				"a=T",
+				"U=1",
+				"q=2",
 				"f=" + format,
 				"t=" + medium,
 				"i=" + strconv.Itoa(imageID),

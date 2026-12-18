@@ -2687,7 +2687,10 @@ func TestAForkCarriesItsSourcesGrantsForwardsAndTasks(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, event := range []agent.Event{
-		{Kind: agent.UserMessageEvent, Text: "begin"}, grantChange, forwardChange, listing,
+		{Kind: agent.UserMessageEvent, Text: "begin"},
+		grantChange,
+		forwardChange,
+		listing,
 	} {
 		if err := source.Event(event); err != nil {
 			t.Fatal(err)
@@ -5273,10 +5276,11 @@ func TestACallToAToolThatIsGoneKeepsWhatWasRecorded(t *testing.T) {
 	callPainter := self.newPainter(false)
 
 	callPainter.DrawEvent(agent.Event{
-		Kind:    agent.ToolCallRequestEvent,
-		ID:      "1",
-		Name:    "gone",
-		Subject: "one.go", ReadOnly: true,
+		Kind:     agent.ToolCallRequestEvent,
+		ID:       "1",
+		Name:     "gone",
+		Subject:  "one.go",
+		ReadOnly: true,
 	})
 	callPainter.Close(dynamic.Done)
 
@@ -8717,7 +8721,10 @@ func TestAnExplicitOrResumedModelDoesNotAskTheRotation(t *testing.T) {
 	for name, request := range map[string]sessionModelRequest{
 		"explicit": {requestedSelection: selection},
 		"resumed": {resumedSession: &store.Session{Meta: store.Meta{
-			Model: choice.ID, Provider: choice.Provider, Effort: selection.Effort, ModelChoice: &choice,
+			Model:       choice.ID,
+			Provider:    choice.Provider,
+			Effort:      selection.Effort,
+			ModelChoice: &choice,
 		}}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -10005,8 +10012,9 @@ func drawRunningLookupBesideReportAtSize(columns int, lines int) string {
 	screen := output.NewTerminalOfSize(&drawn, columns, lines)
 	paint := painter.New(screen, true, nil, nil, output.StreamingModeLine)
 	paint.DrawEvent(agent.Event{
-		Kind: agent.ToolCallRequestEvent,
-		ID:   "lookup-1", Name: "lookup",
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      "lookup-1",
+		Name:    "lookup",
 		Subject: "RFC 8620 changes",
 	})
 	paint.DrawEvent(tallReport("report", 40))
@@ -10695,10 +10703,11 @@ func replayAfterAQuestion(t *testing.T, entries []replayEntry) string {
 		rig.chat.question.broker = broker
 		rig.chat.onQuestionChange()
 		rig.chat.currentTurn.painter.DrawEvent(agent.Event{
-			Kind:    agent.ToolCallRequestEvent,
-			ID:      "call-during-question",
-			Name:    "read",
-			Subject: "main.go", ReadOnly: true,
+			Kind:     agent.ToolCallRequestEvent,
+			ID:       "call-during-question",
+			Name:     "read",
+			Subject:  "main.go",
+			ReadOnly: true,
 		})
 
 		time.Sleep(deliberation)
@@ -10993,15 +11002,18 @@ func TestGoldenTheStartupLineDrawsWhatItDrewBefore(t *testing.T) {
 		return stream.String()
 	}
 
-	wordyConfig := &startup.LocalConfig{Name: "oh.toml", Settings: []string{
-		"agent.round_robin",
-		"default.caps",
-		"editor.command",
-		"agent.resync",
-		"skill.include",
-		"ui.currency",
-		"ui.streaming",
-	}}
+	wordyConfig := &startup.LocalConfig{
+		Name: "oh.toml",
+		Settings: []string{
+			"agent.round_robin",
+			"default.caps",
+			"editor.command",
+			"agent.resync",
+			"skill.include",
+			"ui.currency",
+			"ui.streaming",
+		},
+	}
 
 	streamPasses := map[string]func() string{
 		"wide then following output":            func() string { return terminalStream(replayColumns, nil) },
@@ -11211,15 +11223,23 @@ type inputBlockPass struct {
 func TestGoldenTheInputBlockDrawsWhatItDrewBefore(t *testing.T) {
 	frames := map[string]edit.Frame{
 		"one row": {
-			Rows: []string{"> what is the weather"}, Row: 0, Column: 21,
+			Rows:   []string{"> what is the weather"},
+			Row:    0,
+			Column: 21,
 		},
 		"reverse history search": {
-			Rows: []string{"git diff"}, Row: 0, Column: 8,
-			IsSearching: true, SearchQuery: "git",
+			Rows:        []string{"git diff"},
+			Row:         0,
+			Column:      8,
+			IsSearching: true,
+			SearchQuery: "git",
 		},
 		"scrolled both ways": {
-			Rows: []string{"> the third row", "> the fourth row"}, Row: 1, Column: 16,
-			HiddenLinesAbove: 2, HiddenLinesBelow: 7,
+			Rows:             []string{"> the third row", "> the fourth row"},
+			Row:              1,
+			Column:           16,
+			HiddenLinesAbove: 2,
+			HiddenLinesBelow: 7,
 		},
 	}
 
@@ -11289,10 +11309,14 @@ func TestGoldenTheInputBlockDrawsWhatItDrewBefore(t *testing.T) {
 	}
 
 	addPass("one row yolo at 80 columns", inputBlockPass{
-		frame: frames["one row"], width: 80, mode: runMode{isYolo: true},
+		frame: frames["one row"],
+		width: 80,
+		mode:  runMode{isYolo: true},
 	})
 	addPass("one row simulated yolo at 80 columns", inputBlockPass{
-		frame: frames["one row"], width: 80, mode: runMode{isYolo: true, isSimulated: true},
+		frame: frames["one row"],
+		width: 80,
+		mode:  runMode{isYolo: true, isSimulated: true},
 	})
 
 	for _, width := range []int{80, 60, 50, 40} {
@@ -11330,17 +11354,25 @@ func TestGoldenTheInputBlockDrawsWhatItDrewBefore(t *testing.T) {
 	}
 	for _, width := range []int{80, 20} {
 		addPass(fmt.Sprintf("dropdown at %d columns", width), inputBlockPass{
-			frame: pathRefFrame, width: width, dropdown: openDropdown(pathRefOptions, 21, 0),
+			frame:    pathRefFrame,
+			width:    width,
+			dropdown: openDropdown(pathRefOptions, 21, 0),
 		})
 	}
 	addPass("dropdown scrolled at 80 columns", inputBlockPass{
-		frame: pathRefFrame, width: 80, dropdown: openDropdown(pathRefOptions, 21, 8),
+		frame:    pathRefFrame,
+		width:    80,
+		dropdown: openDropdown(pathRefOptions, 21, 8),
 	})
 	addPass("dropdown with few options at 80 columns", inputBlockPass{
-		frame: pathRefFrame, width: 80, dropdown: openDropdown(pathRefOptions[:2], 2, 1),
+		frame:    pathRefFrame,
+		width:    80,
+		dropdown: openDropdown(pathRefOptions[:2], 2, 1),
 	})
 	addPass("dropdown without options at 80 columns", inputBlockPass{
-		frame: pathRefFrame, width: 80, dropdown: openDropdown(nil, 0, 0),
+		frame:    pathRefFrame,
+		width:    80,
+		dropdown: openDropdown(nil, 0, 0),
 	})
 	addPass("dropdown beneath framed feedback at 80 columns", inputBlockPass{
 		frame:    pathRefFrame,
@@ -11361,7 +11393,9 @@ func TestGoldenTheInputBlockDrawsWhatItDrewBefore(t *testing.T) {
 	}
 	for _, width := range []int{80, 30, 13, 9} {
 		addPass(fmt.Sprintf("dropdown with details at %d columns", width), inputBlockPass{
-			frame: pathRefFrame, width: width, dropdown: openCommandDropdown,
+			frame:    pathRefFrame,
+			width:    width,
+			dropdown: openCommandDropdown,
 		})
 	}
 
@@ -11759,10 +11793,14 @@ func TestANewExchangeRateRedrawsOnlyAConversationWithAPrice(t *testing.T) {
 		isRedrawn bool
 	}{
 		{name: "no price", events: []agent.Event{{Kind: agent.UserMessageEvent, Text: "an earlier message"}}},
-		{name: "a cache rebuild", events: []agent.Event{
-			{Kind: agent.UserMessageEvent, Text: "an earlier message"},
-			{Kind: agent.CacheRebuildEvent},
-		}, isRedrawn: true},
+		{
+			name: "a cache rebuild",
+			events: []agent.Event{
+				{Kind: agent.UserMessageEvent, Text: "an earlier message"},
+				{Kind: agent.CacheRebuildEvent},
+			},
+			isRedrawn: true,
+		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var screenOutput bytes.Buffer
@@ -12025,12 +12063,15 @@ func TestTheReloadConfirmationNamesEveryFileAndWhatItChanged(t *testing.T) {
 		},
 		"both waits beside a setting that landed": {
 			changes: []config.SourceChange{
-				{Path: "config.toml", Settings: []string{
-					"agent.round_robin",
-					"default.caps",
-					"grants.exec",
-					"ui.streaming",
-				}},
+				{
+					Path: "config.toml",
+					Settings: []string{
+						"agent.round_robin",
+						"default.caps",
+						"grants.exec",
+						"ui.streaming",
+					},
+				},
 			},
 			want: tr.ReloadConfirmation + "\n" +
 				"config.toml: agent.round_robin, default.caps, grants.exec, ui.streaming\n" +
@@ -12188,12 +12229,17 @@ func toolThemeReloadStream(t *testing.T) string {
 	`, []agent.Event{
 		{Kind: agent.UserMessageEvent, Text: "show themed tools"},
 		{
-			Kind: agent.ToolCallRequestEvent, ID: "task", Name: "task",
-			RenderingKind: "task_status", Subject: "docs",
+			Kind:          agent.ToolCallRequestEvent,
+			ID:            "task",
+			Name:          "task",
+			RenderingKind: "task_status",
+			Subject:       "docs",
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "task", Name: "task", Status: agent.SuccessStatus},
 		{
-			Kind: agent.ToolCallRequestEvent, ID: "skill", Name: "read",
+			Kind:          agent.ToolCallRequestEvent,
+			ID:            "skill",
+			Name:          "read",
 			RenderingKind: "skill",
 			Subject:       "skills/tidy/SKILL.md",
 			Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "tidy"},
@@ -12210,8 +12256,11 @@ func toolActionThemeReloadStream(t *testing.T) string {
 	call := func(id string, kind string, subject string) []agent.Event {
 		return []agent.Event{
 			{
-				Kind: agent.ToolCallRequestEvent, ID: id, Name: "task",
-				RenderingKind: kind, Subject: subject,
+				Kind:          agent.ToolCallRequestEvent,
+				ID:            id,
+				Name:          "task",
+				RenderingKind: kind,
+				Subject:       subject,
 			},
 			{Kind: agent.ToolCallResultEvent, ID: id, Name: "task", Status: agent.SuccessStatus},
 		}
@@ -12475,22 +12524,33 @@ func paletteConversation() []agent.Event {
 		{Kind: agent.UserMessageEvent, Text: "why does the spinner stutter?"},
 		{Kind: agent.ModelReasoningEvent, Text: "Looking for where the spinner is drawn."},
 		{
-			Kind: agent.ToolCallRequestEvent, ID: "status", Name: "bash",
-			RenderingKind: "bash", Subject: "git status --short",
+			Kind:          agent.ToolCallRequestEvent,
+			ID:            "status",
+			Name:          "bash",
+			RenderingKind: "bash",
+			Subject:       "git status --short",
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "status", Name: "bash", Status: agent.SuccessStatus},
 		{
-			Kind: agent.ToolCallRequestEvent, ID: "build", Name: "bash",
-			RenderingKind: "bash", Subject: "go build ./...",
+			Kind:          agent.ToolCallRequestEvent,
+			ID:            "build",
+			Name:          "bash",
+			RenderingKind: "bash",
+			Subject:       "go build ./...",
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "build", Name: "bash", Status: agent.ErrorStatus, Text: "exit(1)"},
 		{
-			Kind: agent.ToolCallRequestEvent, ID: "docs", Name: "task",
-			RenderingKind: "task_restart", Subject: "docs",
+			Kind:          agent.ToolCallRequestEvent,
+			ID:            "docs",
+			Name:          "task",
+			RenderingKind: "task_restart",
+			Subject:       "docs",
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "docs", Name: "task", Status: agent.SuccessStatus},
 		{
-			Kind: agent.ToolCallRequestEvent, ID: "skill", Name: "read",
+			Kind:          agent.ToolCallRequestEvent,
+			ID:            "skill",
+			Name:          "read",
 			RenderingKind: "skill",
 			Subject:       "skills/tidy/SKILL.md",
 			Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "tidy"},
@@ -12498,7 +12558,8 @@ func paletteConversation() []agent.Event {
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "skill", Name: "read", Status: agent.SuccessStatus},
 		{
-			Kind: agent.ModelMessageEvent, Text: "## Why it stutters\n\n" +
+			Kind: agent.ModelMessageEvent,
+			Text: "## Why it stutters\n\n" +
 				"The spinner is redrawn on every beat, so a tool **blocks** it:\n\n" +
 				"1. Paint from `Screen.paint` only\n" +
 				"2. Skip rows that did not change\n\n" +
@@ -20359,8 +20420,13 @@ func recordSessionGoldenDiscardedTask(testHarness *App, id string) {
 	startedAt := time.Date(2026, time.August, 23, 14, 32, 9, 0, time.UTC)
 	retained := tasks.Snapshot{ID: "task-1", ToolName: "bash", Run: 1, State: tasks.Done, StartedAt: startedAt, EndedAt: startedAt.Add(time.Second)}
 	discarded := tasks.Snapshot{
-		ID: id, ToolName: "bash", Run: 1, State: tasks.Done, StartedAt: startedAt, EndedAt: startedAt.Add(2 * time.Second),
-		Output: "discarded completion must not be repeated",
+		ID:        id,
+		ToolName:  "bash",
+		Run:       1,
+		State:     tasks.Done,
+		StartedAt: startedAt,
+		EndedAt:   startedAt.Add(2 * time.Second),
+		Output:    "discarded completion must not be repeated",
 	}
 	events := []agent.Event{
 		taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: discarded, IsFinal: true}),
@@ -20378,9 +20444,13 @@ func recordSessionGoldenRunningTasks(testHarness *App, names []string) {
 	listing := make([]tasks.Snapshot, 0, len(names))
 	for _, name := range names {
 		listing = append(listing, tasks.Snapshot{
-			ID: name, ToolName: "bash", State: tasks.Running, Run: 1,
-			StartedAt: startedAt, IsRespawning: true,
-			Invocation: &tasks.Invocation{Arguments: `{}`},
+			ID:           name,
+			ToolName:     "bash",
+			State:        tasks.Running,
+			Run:          1,
+			StartedAt:    startedAt,
+			IsRespawning: true,
+			Invocation:   &tasks.Invocation{Arguments: `{}`},
 		})
 	}
 	event := taskrecord.ListingEvent(listing)
@@ -21331,18 +21401,24 @@ func TestGoldenOrdinaryTabDrawsWhatItDrewBefore(t *testing.T) {
 }
 
 func pasteReport(status key.ClipboardStatus, mediaType string, payload []byte) key.Key {
-	return key.Key{Code: key.Clipboard, Clipboard: &key.ClipboardReport{
-		Status:    status,
-		MediaType: mediaType,
-		Payload:   payload,
-	}}
+	return key.Key{
+		Code: key.Clipboard,
+		Clipboard: &key.ClipboardReport{
+			Status:    status,
+			MediaType: mediaType,
+			Payload:   payload,
+		},
+	}
 }
 
 func pasteEvent(mediaTypes string) []key.Key {
-	opened := key.Key{Code: key.Clipboard, Clipboard: &key.ClipboardReport{
-		Status:   key.ClipboardOpened,
-		Password: "one-time-token",
-	}}
+	opened := key.Key{
+		Code: key.Clipboard,
+		Clipboard: &key.ClipboardReport{
+			Status:   key.ClipboardOpened,
+			Password: "one-time-token",
+		},
+	}
 
 	return []key.Key{
 		opened,
@@ -21601,11 +21677,14 @@ func pastedTextStream(t *testing.T) string {
 func primarySelectionPasteStream(t *testing.T) string {
 	t.Helper()
 
-	opened := key.Key{Code: key.Clipboard, Clipboard: &key.ClipboardReport{
-		Status:   key.ClipboardOpened,
-		Password: "one-time-token",
-		Location: "primary",
-	}}
+	opened := key.Key{
+		Code: key.Clipboard,
+		Clipboard: &key.ClipboardReport{
+			Status:   key.ClipboardOpened,
+			Password: "one-time-token",
+			Location: "primary",
+		},
+	}
 
 	return pasteEventStream(t, "note ", nil, slices.Concat(
 		[]key.Key{
@@ -23323,8 +23402,12 @@ func TestAnEndedTaskWakesTheConversationWithATurnOfItsOwn(t *testing.T) {
 func endedTaskConclusion() tasks.Conclusion {
 	return tasks.Conclusion{
 		Snapshot: tasks.Snapshot{
-			ID: "build", ToolName: "bash", Run: 1, State: tasks.Failed,
-			Output: "undefined: getWidth\nexit status 1\n", Failure: "exit status 2",
+			ID:       "build",
+			ToolName: "bash",
+			Run:      1,
+			State:    tasks.Failed,
+			Output:   "undefined: getWidth\nexit status 1\n",
+			Failure:  "exit status 2",
 		},
 		IsFinal: true,
 	}
@@ -23992,8 +24075,12 @@ func pictureAmongCallsStream(t *testing.T) string {
 		{Kind: agent.ToolCallRequestEvent, ID: "after", Name: "grep", Arguments: `{"pattern":"x"}`},
 		{Kind: agent.ToolCallResultEvent, ID: "before", Name: "ls", Text: "3 entries", Status: agent.SuccessStatus},
 		{
-			Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "read",
-			Text: "image/png image (4096 bytes)", Status: agent.SuccessStatus, Picture: reference,
+			Kind:    agent.ToolCallResultEvent,
+			ID:      "call-1",
+			Name:    "read",
+			Text:    "image/png image (4096 bytes)",
+			Status:  agent.SuccessStatus,
+			Picture: reference,
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "after", Name: "grep", Text: "1 match", Status: agent.SuccessStatus},
 	}
@@ -25050,7 +25137,9 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 		segment.TopCenter: {segment.Text("ordinary centre")},
 		segment.TopRight: {
 			goldenShedSegment(t, activeModel.New(activeModel.Settings{
-				Name: "gpt-astra-6", Effort: "high", EffortLevels: []string{"low", "medium", "high"},
+				Name:         "gpt-astra-6",
+				Effort:       "high",
+				EffortLevels: []string{"low", "medium", "high"},
 			})),
 			goldenShedSegment(t, contextUsage.New(func() (int, int) { return 337_000, 922_000 })),
 		},

@@ -103,10 +103,26 @@ func TestListingModelsPrintsTheSameOffersAsThePicker(t *testing.T) {
 	}
 
 	want := []string{
-		tr.ProviderColumn, tr.ModelColumn, tr.EffortColumn, tr.ContextColumn, tr.CostColumn, tr.InputColumn, tr.OutputColumn, tr.IdentifierColumn,
-		"Codex", "Sol", "high ⚡", "gpt-5.6-sol",
-		"OpenCode Go", "DeepSeek", "high", "deepseek-v4-pro",
-		"Anthropic", "Opus", "high", "claude-opus-5",
+		tr.ProviderColumn,
+		tr.ModelColumn,
+		tr.EffortColumn,
+		tr.ContextColumn,
+		tr.CostColumn,
+		tr.InputColumn,
+		tr.OutputColumn,
+		tr.IdentifierColumn,
+		"Codex",
+		"Sol",
+		"high ⚡",
+		"gpt-5.6-sol",
+		"OpenCode Go",
+		"DeepSeek",
+		"high",
+		"deepseek-v4-pro",
+		"Anthropic",
+		"Opus",
+		"high",
+		"claude-opus-5",
 	}
 	rendered := style.Plain(output.String())
 	for _, field := range want {
@@ -972,9 +988,13 @@ func writeCheckedModelCache(t *testing.T, checked time.Time) {
 	if err := saveModelCache(modelCachePath(), modelCache{
 		CheckedAt: checked,
 		Providers: map[string]cachedModels{
-			codexProvider: {FetchedAt: checked, Source: sourceRegistry, Models: []agent.Model{
-				{ID: "stale-model", EffortLevels: []string{"high"}, MaxOutputTokens: 128_000},
-			}},
+			codexProvider: {
+				FetchedAt: checked,
+				Source:    sourceRegistry,
+				Models: []agent.Model{
+					{ID: "stale-model", EffortLevels: []string{"high"}, MaxOutputTokens: 128_000},
+				},
+			},
 		},
 	}); err != nil {
 		t.Fatal(err)
@@ -1082,9 +1102,13 @@ func TestARefreshThatFindsTheSameModelsSaysOnlyThatItRefreshed(t *testing.T) {
 	if err := saveModelCache(modelCachePath(), modelCache{
 		CheckedAt: checked,
 		Providers: map[string]cachedModels{
-			codexProvider: {FetchedAt: checked, Source: sourceRegistry, Models: []agent.Model{
-				{ID: "gpt-5.6-sol", EffortLevels: []string{"low", "high"}, MaxOutputTokens: 128_000},
-			}},
+			codexProvider: {
+				FetchedAt: checked,
+				Source:    sourceRegistry,
+				Models: []agent.Model{
+					{ID: "gpt-5.6-sol", EffortLevels: []string{"low", "high"}, MaxOutputTokens: 128_000},
+				},
+			},
 		},
 	}); err != nil {
 		t.Fatal(err)

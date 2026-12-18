@@ -120,7 +120,9 @@ func TestGoldenDialogPages(t *testing.T) {
 		var listing []tasks.Snapshot
 		for i := range 12 {
 			listing = append(listing, tasks.Snapshot{
-				ID: fmt.Sprintf("build-%d", i+1), ToolName: "bash", State: tasks.Queued,
+				ID:         fmt.Sprintf("build-%d", i+1),
+				ToolName:   "bash",
+				State:      tasks.Queued,
 				Invocation: bashInvocation("just check"),
 			})
 		}
@@ -132,7 +134,8 @@ func TestGoldenDialogPages(t *testing.T) {
 		children := []SubagentProgress{{Name: "calm-wren", State: "running", IsLive: true}}
 		for i := range 12 {
 			children = append(children, SubagentProgress{
-				Name: fmt.Sprintf("swift-%02d", i+1), State: "done",
+				Name:  fmt.Sprintf("swift-%02d", i+1),
+				State: "done",
 			})
 		}
 		return children
@@ -146,7 +149,11 @@ func TestGoldenDialogPages(t *testing.T) {
 
 	environment.tasks.Output = func(name string) (tasks.Snapshot, error) {
 		return tasks.Snapshot{
-			ID: name, Run: 3, State: tasks.Running, IsRespawning: true, StartedAt: time.Now().Add(-5 * time.Second),
+			ID:           name,
+			Run:          3,
+			State:        tasks.Running,
+			IsRespawning: true,
+			StartedAt:    time.Now().Add(-5 * time.Second),
 			Previous: []tasks.RunOutcome{
 				{Run: 1, State: tasks.Failed, Failure: "exit status 1", Output: "exit(1):\nfailed to open input\n"},
 				{Run: 2, State: tasks.Done, Output: "processed two files\n"},
@@ -276,15 +283,22 @@ func TestASubagentSummaryNamesItsModelAndIntent(t *testing.T) {
 		{
 			name: "a running child names its model and intent",
 			progress: SubagentProgress{
-				State: "running", IsLive: true, IsTimed: true, Duration: 90 * time.Second, Model: "Claude Haiku@med",
-				Intent: "Finding the parser",
+				State:    "running",
+				IsLive:   true,
+				IsTimed:  true,
+				Duration: 90 * time.Second,
+				Model:    "Claude Haiku@med",
+				Intent:   "Finding the parser",
 			},
 			want: "1m 30s ─ Claude Haiku@med ─ Finding the parser",
 		},
 		{
 			name: "a finished child keeps its intent",
 			progress: SubagentProgress{
-				State: "done", IsTimed: true, Duration: time.Minute, Intent: "Reading the readme",
+				State:    "done",
+				IsTimed:  true,
+				Duration: time.Minute,
+				Intent:   "Reading the readme",
 			},
 			want: "1m ─ Reading the readme",
 		},

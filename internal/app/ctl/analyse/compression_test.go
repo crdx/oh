@@ -39,16 +39,22 @@ func TestCompressionRejectionsAreCountedBeforeCompletionAndInvalidateTheCache(t 
 func TestCompressionRejectionsIncludeChildSessionsAndShowACompressionOnlyFault(t *testing.T) {
 	analysis := aggregate([]SessionStatistics{
 		{
-			Name: "parent-otter", Provider: "codex", Model: "fake",
-			Faults: FaultStatistics{Sessions: 1, CompressionRejections: 2},
+			Name:     "parent-otter",
+			Provider: "codex",
+			Model:    "fake",
+			Faults:   FaultStatistics{Sessions: 1, CompressionRejections: 2},
 			Subagents: []SessionStatistics{{
-				Name: "child-ibis", Provider: "anthropic", Model: "fake",
-				Faults: FaultStatistics{Sessions: 1, CompressionRejections: 3},
+				Name:     "child-ibis",
+				Provider: "anthropic",
+				Model:    "fake",
+				Faults:   FaultStatistics{Sessions: 1, CompressionRejections: 3},
 			}},
 		},
 		{
-			Name: "other-wren", Provider: "anthropic", Model: "fake",
-			Faults: FaultStatistics{Sessions: 1, CompressionRejections: 1},
+			Name:     "other-wren",
+			Provider: "anthropic",
+			Model:    "fake",
+			Faults:   FaultStatistics{Sessions: 1, CompressionRejections: 1},
 		},
 	}, nil)
 	if analysis.Faults.Total.CompressionRejections != 6 || len(analysis.Faults.Providers) != 2 {

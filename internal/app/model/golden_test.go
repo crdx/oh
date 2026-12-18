@@ -50,7 +50,9 @@ func TestGoldenAnUpdateWithNothingReachableMatchesTheGolden(t *testing.T) {
 
 	assertGolden(t, "update-nothing-reachable.ansi", strings.Join([]string{
 		report(t, output.String()),
-		"=== error ===\n", err.Error(), "\n",
+		"=== error ===\n",
+		err.Error(),
+		"\n",
 	}, ""))
 }
 
@@ -495,7 +497,9 @@ func TestGoldenAnUpdateThatRecordsNothingStillNamesWhatItIgnored(t *testing.T) {
 
 	assertGolden(t, "update-ignoring-everything.ansi", strings.Join([]string{
 		report(t, output.String()),
-		"=== error ===\n", err.Error(), "\n",
+		"=== error ===\n",
+		err.Error(),
+		"\n",
 	}, ""))
 }
 

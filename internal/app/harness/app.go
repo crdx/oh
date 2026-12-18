@@ -791,7 +791,9 @@ func (self *App) handleCommand(message string) dispatch.Result {
 		},
 		ShowIndentedFeedback: func(text string, status agent.Status, continuationIndent int) {
 			self.showFeedback(feedback.Command, feedback.Message{
-				Text: text, Status: status, ContinuationIndent: continuationIndent,
+				Text:               text,
+				Status:             status,
+				ContinuationIndent: continuationIndent,
 			})
 		},
 		ShowListingFeedback: func(text string, status agent.Status) {
@@ -802,7 +804,9 @@ func (self *App) handleCommand(message string) dispatch.Result {
 		},
 		ShowPlainIndentedFeedback: func(text string, continuationIndent int) {
 			self.showFeedback(feedback.Command, feedback.Message{
-				Text: text, HasOwnStyle: true, ContinuationIndent: continuationIndent,
+				Text:               text,
+				HasOwnStyle:        true,
+				ContinuationIndent: continuationIndent,
 			})
 		},
 		ShowPlainListingFeedback: func(text string) {

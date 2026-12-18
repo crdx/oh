@@ -216,10 +216,13 @@ func TestRestartRechecksAccessWithoutLosingThePreviousResult(t *testing.T) {
 	manager.Restore([]tasks.Snapshot{{ID: "build", ToolName: "bash", State: tasks.Done, Output: "old output", Invocation: &tasks.Invocation{Arguments: `{}`}}})
 	withheld := errors.New("access withdrawn")
 	manager.BindTool("bash", func(context.Context, tasks.Invocation) (tasks.PreparationPlan, error) {
-		return tasks.PreparationPlan{Execute: func(context.Context) (tool.ToolCallResult, error) {
-			t.Error("a refused restart executed")
-			return tool.ToolCallResult{}, nil
-		}, Policy: tasks.PolicySource(func() (any, error) { return nil, withheld })}, nil
+		return tasks.PreparationPlan{
+			Execute: func(context.Context) (tool.ToolCallResult, error) {
+				t.Error("a refused restart executed")
+				return tool.ToolCallResult{}, nil
+			},
+			Policy: tasks.PolicySource(func() (any, error) { return nil, withheld }),
+		}, nil
 	})
 	if _, err := manager.Restart(t.Context(), "build"); !errors.Is(err, withheld) {
 		t.Errorf("restart returned %v, want access refusal", err)

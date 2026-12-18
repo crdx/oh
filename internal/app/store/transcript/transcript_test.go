@@ -156,9 +156,12 @@ func TestTranscriptLogsACallAndItsResultOnOneLine(t *testing.T) {
 		t.Fatal(err)
 	}
 	request := agent.Event{
-		Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "bash", Arguments: `{"command":"ls"}`,
-		Subject:  "ls",
-		Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
+		Kind:      agent.ToolCallRequestEvent,
+		ID:        "call-1",
+		Name:      "bash",
+		Arguments: `{"command":"ls"}`,
+		Subject:   "ls",
+		Emphasis:  tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
 	}
 	if err := recorder.Event(time.Unix(3, 4), request); err != nil {
 		t.Fatal(err)
@@ -209,8 +212,11 @@ func TestTranscriptNamesTheActionOfACallThatTakesOne(t *testing.T) {
 		t.Fatal(err)
 	}
 	request := agent.Event{
-		Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "subagent", Arguments: `{"action":"send","message":"hello"}`,
-		Subject: "all",
+		Kind:      agent.ToolCallRequestEvent,
+		ID:        "call-1",
+		Name:      "subagent",
+		Arguments: `{"action":"send","message":"hello"}`,
+		Subject:   "all",
 	}
 	if err := recorder.Event(time.Unix(3, 4), request); err != nil {
 		t.Fatal(err)
@@ -244,7 +250,10 @@ func TestTranscriptDoesNotAttributeToolCallsToTheUser(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := recorder.Event(time.Unix(7, 8), agent.Event{
-		Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "lookup", Status: agent.SuccessStatus,
+		Kind:   agent.ToolCallResultEvent,
+		ID:     "call-1",
+		Name:   "lookup",
+		Status: agent.SuccessStatus,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -274,7 +283,9 @@ func TestTranscriptLogsSeveralCallsInOneFencedBlock(t *testing.T) {
 	}
 	for _, id := range []string{"call-1", "call-2"} {
 		request := agent.Event{
-			Kind: agent.ToolCallRequestEvent, ID: id, Name: "read",
+			Kind:    agent.ToolCallRequestEvent,
+			ID:      id,
+			Name:    "read",
 			Subject: id + ".go",
 		}
 		if err := recorder.Event(time.Unix(3, 4), request); err != nil {
@@ -347,7 +358,9 @@ func TestTranscriptCollapsesAndTruncatesALongSubject(t *testing.T) {
 		t.Fatal(err)
 	}
 	request := agent.Event{
-		Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "bash",
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      "call-1",
+		Name:    "bash",
 		Subject: "for line in\n  one\n  two\ndo\n  " + strings.Repeat("echo hi; ", 20) + "\ndone",
 	}
 	if err := recorder.Event(time.Unix(3, 4), request); err != nil {
@@ -383,7 +396,10 @@ func TestTranscriptLogsACallWithNoSubject(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := recorder.Event(time.Unix(5, 6), agent.Event{
-		Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "ls", Status: agent.SuccessStatus,
+		Kind:   agent.ToolCallResultEvent,
+		ID:     "call-1",
+		Name:   "ls",
+		Status: agent.SuccessStatus,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -407,7 +423,10 @@ func TestTranscriptLogsAResultWithoutAMatchingCallInTheSameRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := recorder.Event(time.Unix(3, 4), agent.Event{
-		Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "read", Status: agent.SuccessStatus,
+		Kind:   agent.ToolCallResultEvent,
+		ID:     "call-1",
+		Name:   "read",
+		Status: agent.SuccessStatus,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -941,9 +960,12 @@ func TestEveryNoticeSectionIsHeadedByATitleRatherThanItsKind(t *testing.T) {
 		{taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "web", Run: 1, State: tasks.Done}}), "Task run ended"},
 		{taskrecord.EndedWithSessionEvent([]string{"web"}), "Tasks ended with the session"},
 		{subagentrecord.AccessWithdrawnStopEvent([]string{"tame-adder"}, caps.Shell), "Subagents stopped"},
-		{subagentrecord.DeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder finished:", []subagentrecord.Report{
-			{Name: "tame-adder", State: subagentrecord.Done, Answer: "done"},
-		}), "Subagent reports"},
+		{
+			subagentrecord.DeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder finished:", []subagentrecord.Report{
+				{Name: "tame-adder", State: subagentrecord.Done, Answer: "done"},
+			}),
+			"Subagent reports",
+		},
 	} {
 		path := filepath.Join(t.TempDir(), "transcript.md")
 		recorder, err := transcript.Open(path, transcript.Meta{Name: "tame-impala", StartedAt: time.Unix(1, 0), Model: "model"})

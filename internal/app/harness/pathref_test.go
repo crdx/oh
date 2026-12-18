@@ -1190,37 +1190,58 @@ func TestAClosedDropdownLeavesTheScreenAsAFreshDrawWould(t *testing.T) {
 		commands func(t *testing.T) slash.Registry
 		steps    func(rig *pathRefRig)
 	}{
-		"bang": {commands: slashGoldenRegistry, steps: func(rig *pathRefRig) {
-			rig.show()
-			rig.typeText("/!")
-		}},
-		"completed argument matching nothing": {commands: completedArgumentsGoldenRegistry, steps: func(rig *pathRefRig) {
-			rig.show()
-			rig.typeText("/new zz")
-		}},
-		"completed argument typed whole": {commands: completedArgumentsGoldenRegistry, steps: func(rig *pathRefRig) {
-			rig.show()
-			rig.typeText("/new anthropic/claude-opus-5@high")
-		}},
-		"chosen completed argument": {commands: completedArgumentsGoldenRegistry, steps: func(rig *pathRefRig) {
-			rig.show()
-			rig.typeText("/new ")
-			rig.press(tabKey)
-		}},
-		"chosen action taking no name": {commands: completedArgumentsGoldenRegistry, steps: func(rig *pathRefRig) {
-			rig.show()
-			rig.typeText("/task pr")
-			rig.press(tabKey)
-		}},
-		"provider typed whole": {commands: completedArgumentsGoldenRegistry, steps: func(rig *pathRefRig) {
-			rig.show()
-			rig.typeText("/new opencode-go/minimax-m3")
-		}},
-		"escape from a long completed list": {commands: completedArgumentsGoldenRegistry, steps: func(rig *pathRefRig) {
-			rig.show()
-			rig.typeText("/fork ")
-			rig.press(pathRefEscape)
-		}},
+		"bang": {
+			commands: slashGoldenRegistry,
+			steps: func(rig *pathRefRig) {
+				rig.show()
+				rig.typeText("/!")
+			},
+		},
+		"completed argument matching nothing": {
+			commands: completedArgumentsGoldenRegistry,
+			steps: func(rig *pathRefRig) {
+				rig.show()
+				rig.typeText("/new zz")
+			},
+		},
+		"completed argument typed whole": {
+			commands: completedArgumentsGoldenRegistry,
+			steps: func(rig *pathRefRig) {
+				rig.show()
+				rig.typeText("/new anthropic/claude-opus-5@high")
+			},
+		},
+		"chosen completed argument": {
+			commands: completedArgumentsGoldenRegistry,
+			steps: func(rig *pathRefRig) {
+				rig.show()
+				rig.typeText("/new ")
+				rig.press(tabKey)
+			},
+		},
+		"chosen action taking no name": {
+			commands: completedArgumentsGoldenRegistry,
+			steps: func(rig *pathRefRig) {
+				rig.show()
+				rig.typeText("/task pr")
+				rig.press(tabKey)
+			},
+		},
+		"provider typed whole": {
+			commands: completedArgumentsGoldenRegistry,
+			steps: func(rig *pathRefRig) {
+				rig.show()
+				rig.typeText("/new opencode-go/minimax-m3")
+			},
+		},
+		"escape from a long completed list": {
+			commands: completedArgumentsGoldenRegistry,
+			steps: func(rig *pathRefRig) {
+				rig.show()
+				rig.typeText("/fork ")
+				rig.press(pathRefEscape)
+			},
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			requireAClosedDropdownLeavesNothing(t, test.commands, test.steps)

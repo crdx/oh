@@ -96,9 +96,14 @@ func TestAResumedAsyncToolParsesAgainstItsFrozenSchema(t *testing.T) {
 		defer manager.Close()
 		completed := make(chan struct{})
 		subject := tool.Implement(
-			tool.Definition{Name: "weather", Description: "get weather", Schema: tool.Schema{
-				tool.String("city", "city name"), tool.String("country", "country name"),
-			}},
+			tool.Definition{
+				Name:        "weather",
+				Description: "get weather",
+				Schema: tool.Schema{
+					tool.String("city", "city name"),
+					tool.String("country", "country name"),
+				},
+			},
 			func(args struct{ City, Country string }) tool.CallRendering {
 				return tool.CallRendering{Subject: args.City}
 			},

@@ -20,15 +20,18 @@ func TestInProcessStoredTaskRunIncludesItsInvocationAndOutput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	completion := taskrecord.Completion{Snapshot: tasks.Snapshot{
-		Invocation: &tasks.Invocation{Arguments: `{"command":"seq 1 3"}`},
-		ID:         "count",
-		ToolName:   "bash",
-		Run:        1,
-		State:      tasks.Done,
-		EndedAt:    time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC),
-		Output:     "1\n2\n3\n",
-	}, IsFinal: true}
+	completion := taskrecord.Completion{
+		Snapshot: tasks.Snapshot{
+			Invocation: &tasks.Invocation{Arguments: `{"command":"seq 1 3"}`},
+			ID:         "count",
+			ToolName:   "bash",
+			Run:        1,
+			State:      tasks.Done,
+			EndedAt:    time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC),
+			Output:     "1\n2\n3\n",
+		},
+		IsFinal: true,
+	}
 	if _, err := writer.Event(taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: completion.Snapshot, IsFinal: true})); err != nil {
 		t.Fatal(err)
 	}

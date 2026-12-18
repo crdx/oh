@@ -15,21 +15,37 @@ func TestASubagentModelReadsLikeTheModelSegment(t *testing.T) {
 		childModel subagents.ChildModel
 		want       string
 	}{
-		{"a model with its effort", subagents.ChildModel{
-			Choice:    model.Choice{ID: "claude-opus-5-5", EffortLevels: levels},
-			Selection: model.Selection{Model: "claude-opus-5-5", Effort: "high"},
-		}, "Opus 5.5 ·▫▫▪▫▫"},
-		{"a model with no effort levels", subagents.ChildModel{
-			Choice: model.Choice{ID: "claude-opus-5-5"},
-		}, "Opus 5.5"},
-		{"a model whose effort was never recorded", subagents.ChildModel{
-			Choice: model.Choice{ID: "claude-opus-5-5", EffortLevels: levels},
-		}, "Opus 5.5"},
-		{"a labelled member", subagents.ChildModel{
-			Choice:    model.Choice{ID: "claude-opus-5-5", EffortLevels: levels},
-			Selection: model.Selection{Model: "claude-opus-5-5", Effort: "high"},
-			Label:     "explorer",
-		}, "explorer (Opus 5.5 ·▫▫▪▫▫)"},
+		{
+			"a model with its effort",
+			subagents.ChildModel{
+				Choice:    model.Choice{ID: "claude-opus-5-5", EffortLevels: levels},
+				Selection: model.Selection{Model: "claude-opus-5-5", Effort: "high"},
+			},
+			"Opus 5.5 ·▫▫▪▫▫",
+		},
+		{
+			"a model with no effort levels",
+			subagents.ChildModel{
+				Choice: model.Choice{ID: "claude-opus-5-5"},
+			},
+			"Opus 5.5",
+		},
+		{
+			"a model whose effort was never recorded",
+			subagents.ChildModel{
+				Choice: model.Choice{ID: "claude-opus-5-5", EffortLevels: levels},
+			},
+			"Opus 5.5",
+		},
+		{
+			"a labelled member",
+			subagents.ChildModel{
+				Choice:    model.Choice{ID: "claude-opus-5-5", EffortLevels: levels},
+				Selection: model.Selection{Model: "claude-opus-5-5", Effort: "high"},
+				Label:     "explorer",
+			},
+			"explorer (Opus 5.5 ·▫▫▪▫▫)",
+		},
 		{"no model at all", subagents.ChildModel{Label: "explorer"}, "explorer"},
 	} {
 		if got := style.Plain(childModelLabel(test.childModel)); got != test.want {

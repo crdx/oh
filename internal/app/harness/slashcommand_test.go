@@ -553,7 +553,10 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"88 choosing a described target inserts only its name": sessionCommanding(false, chooseDescribedTarget),
 		"89 edit shows the shared target descriptions":         sessionCommanding(false, typing("/edit session-")),
 		"90 open keeps the label when the description cannot fit": {
-			columns: 19, lines: 24, commands: sessionCommandsGoldenRegistry(false), steps: typing("/open session-"),
+			columns:  19,
+			lines:    24,
+			commands: sessionCommandsGoldenRegistry(false),
+			steps:    typing("/open session-"),
 		},
 	}
 }

@@ -341,7 +341,8 @@ func TestQuestionsOwnTheirOptionAndFieldSnapshots(t *testing.T) {
 			broker := question.NewBroker()
 			t.Cleanup(broker.Open())
 			prompt := question.Question{
-				Key: "snapshot", Label: "Continue?",
+				Key:     "snapshot",
+				Label:   "Continue?",
 				Options: []question.Option{{Label: "Yes", RememberForSession: true}, {Label: "No"}},
 				Fields:  []question.Field{{Name: "value", Value: "original"}},
 			}

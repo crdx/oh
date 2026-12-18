@@ -8,7 +8,12 @@ import (
 
 func TestFormatBytesUsesCompactWholeUnits(t *testing.T) {
 	for count, want := range map[uint64]string{
-		900: "900B", 1536: "1.5K", 2273: "2.22K", 2 << 20: "2M", 3 << 30: "3G", 4 << 40: "4T",
+		900:     "900B",
+		1536:    "1.5K",
+		2273:    "2.22K",
+		2 << 20: "2M",
+		3 << 30: "3G",
+		4 << 40: "4T",
 	} {
 		if got := util.FormatBytes(count, 3); got != want {
 			t.Errorf("FormatBytes(%d, 3) = %q, want %q", count, got, want)

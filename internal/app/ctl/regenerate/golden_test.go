@@ -47,7 +47,9 @@ func TestGoldenWhatCannotBeWrittenAgainMatchesTheGolden(t *testing.T) {
 
 	assertGolden(t, "failure.txt", strings.Join([]string{
 		report(screen.String(), failure.String(), name),
-		"=== error ===\n", err.Error(), "\n",
+		"=== error ===\n",
+		err.Error(),
+		"\n",
 	}, ""))
 }
 
@@ -62,7 +64,9 @@ func TestGoldenAnEmptyDirectoryMatchesTheGolden(t *testing.T) {
 
 	assertGolden(t, "nothing-stored.txt", strings.Join([]string{
 		report(screen.String(), failure.String(), directory),
-		"=== error ===\n", strings.ReplaceAll(err.Error(), directory, goldenDirectory), "\n",
+		"=== error ===\n",
+		strings.ReplaceAll(err.Error(), directory, goldenDirectory),
+		"\n",
 	}, ""))
 }
 
@@ -89,8 +93,10 @@ func storedSession(t *testing.T, directory string) string {
 
 func report(screen string, failure string, named string) string {
 	text := strings.Join([]string{
-		"=== screen ===\n", screen,
-		"=== failure ===\n", failure,
+		"=== screen ===\n",
+		screen,
+		"=== failure ===\n",
+		failure,
 	}, "")
 
 	return strings.ReplaceAll(text, named, goldenName)

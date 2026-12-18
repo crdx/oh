@@ -15,7 +15,11 @@ import (
 
 func TestACompletedRunIsRecordedAndDescribed(t *testing.T) {
 	event := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
-		ID: "task-7", Run: 2, State: tasks.Failed, Output: "failed output", Failure: "exit status 1",
+		ID:      "task-7",
+		Run:     2,
+		State:   tasks.Failed,
+		Output:  "failed output",
+		Failure: "exit status 1",
 	}})
 	notice, ok := taskrecord.EndedNotice(event)
 	if !ok || !strings.Contains(notice, "task-7") || !strings.Contains(notice, "failed output") || !strings.Contains(notice, "exited 1") {
@@ -36,8 +40,11 @@ func TestASpentRespawnSaysWhyItStopped(t *testing.T) {
 
 func TestTheFinalListingRestoresPreviousRunOutcomesAndRespawnLimit(t *testing.T) {
 	listing := taskrecord.ListingEvent([]tasks.Snapshot{{
-		ID: "task-7", Run: 2, State: tasks.Done, IsRespawnLimitReached: true,
-		Previous: []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "first"}},
+		ID:                    "task-7",
+		Run:                   2,
+		State:                 tasks.Done,
+		IsRespawnLimitReached: true,
+		Previous:              []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "first"}},
 	}})
 	restored, ok := taskrecord.LastRecorded([]agent.Event{listing})
 	if !ok || len(restored) != 1 || len(restored[0].Previous) != 1 ||
@@ -144,15 +151,24 @@ func TestEveryTerminalTaskNoticeUsesTheSamePunctuation(t *testing.T) {
 		{state: tasks.Stopped, failure: "the user stopped it.", isFinal: true, want: "Task `golden-1` stopped after 8m 10s: the user stopped it."},
 		{state: tasks.Done, want: "Task `golden-1` finished after 8m 10s; respawning"},
 		{
-			state: tasks.Done, isFinal: true, isRespawnLimitReached: true,
-			want: "Task `golden-1` finished after 8m 10s; " + tasks.RespawnLimitReason(),
+			state:                 tasks.Done,
+			isFinal:               true,
+			isRespawnLimitReached: true,
+			want:                  "Task `golden-1` finished after 8m 10s; " + tasks.RespawnLimitReason(),
 		},
 	} {
-		conclusion := tasks.Conclusion{Snapshot: tasks.Snapshot{
-			ID: "golden-1", Run: 1, State: test.state, Failure: test.failure,
-			StartedAt: startedAt, EndedAt: startedAt.Add(8*time.Minute + 10*time.Second),
-			IsRespawnLimitReached: test.isRespawnLimitReached,
-		}, IsFinal: test.isFinal}
+		conclusion := tasks.Conclusion{
+			Snapshot: tasks.Snapshot{
+				ID:                    "golden-1",
+				Run:                   1,
+				State:                 test.state,
+				Failure:               test.failure,
+				StartedAt:             startedAt,
+				EndedAt:               startedAt.Add(8*time.Minute + 10*time.Second),
+				IsRespawnLimitReached: test.isRespawnLimitReached,
+			},
+			IsFinal: test.isFinal,
+		}
 		if notice, isSaid := taskrecord.EndedNotice(taskrecord.EndedEvent(conclusion)); !isSaid || notice != test.want {
 			t.Errorf("state %s said %q (%t), want %q", test.state, notice, isSaid, test.want)
 		}
@@ -384,9 +400,15 @@ func TestAnUnfinishedLinkFallsBackToTheLatestFinishedMatchingRun(t *testing.T) {
 
 func TestATaskCompletionNamesItsOriginatingTool(t *testing.T) {
 	for _, toolName := range []string{"offload", "bash", "find", "custom`tool", ""} {
-		conclusion := tasks.Conclusion{Snapshot: tasks.Snapshot{
-			ID: "build", ToolName: toolName, Run: 1, State: tasks.Done,
-		}, IsFinal: true}
+		conclusion := tasks.Conclusion{
+			Snapshot: tasks.Snapshot{
+				ID:       "build",
+				ToolName: toolName,
+				Run:      1,
+				State:    tasks.Done,
+			},
+			IsFinal: true,
+		}
 		want := "Task `build`"
 		if toolName != "" {
 			if toolName == "custom`tool" {
@@ -420,9 +442,15 @@ func TestGeneratedTaskNamesDoNotRepeatTheirTool(t *testing.T) {
 		{name: "bash-check", toolName: "bash", want: "Task `bash-check` (`bash`) finished"},
 		{name: "task-1", toolName: "weather_forecast", want: "Task `task-1` (`weather_forecast`) finished"},
 	} {
-		event := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
-			ID: test.name, ToolName: test.toolName, State: tasks.Done, Run: 1,
-		}, IsFinal: true})
+		event := taskrecord.EndedEvent(tasks.Conclusion{
+			Snapshot: tasks.Snapshot{
+				ID:       test.name,
+				ToolName: test.toolName,
+				State:    tasks.Done,
+				Run:      1,
+			},
+			IsFinal: true,
+		})
 		if got, isSaid := taskrecord.EndedNotice(event); !isSaid || got != test.want {
 			t.Errorf("task %q said %q (%t), want %q", test.name, got, isSaid, test.want)
 		}

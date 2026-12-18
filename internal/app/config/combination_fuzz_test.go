@@ -28,99 +28,141 @@ type setting struct {
 
 func soundSettings() []setting {
 	return []setting{
-		{"default", []string{
-			"",
-			"[default]\ncaps = \"r\"\n",
-			"[default]\ncaps = \"rwxngl\"\ntool_output = \"1M\"\n",
-			"[default]\ncaps = \"\"\neffort = \"none\"\n",
-			"[default]\neffort = \"low\"\nfast = true\ntool_output = \"1024\"\n",
-			"[default]\ntool_output = \"64K\"\n",
-		}},
-		{"editor", []string{
-			"",
-			"[editor]\ncommand = [\"vim\"]\n",
-			"[editor]\ncommand = \"subl --wait\"\n",
-		}},
-		{"input", []string{
-			"",
-			"[input]\nnudge = \"carry on\"\nspeed_dial = [\"yes\", \"no\"]\n",
-		}},
-		{"model", []string{
-			"",
-			"[agent]\nround_robin = [\"anthropic/one\"]\n",
-			"[agent]\nround_robin = [\"a\", \"a\", \"b\"]\n",
-			"[agent]\nmodel = \"anthropic/one@high\"\n",
-		}},
-		{"provider", []string{
-			"",
-			"[provider.ollama]\nhost = \"http://127.0.0.1:11434\"\n",
-		}},
-		{"snippet", []string{
-			"",
-			"[snippet]\nreview = \"review {{ .Arg }}\"\n",
-			"[snippet.plan]\nprompt = \"plan it\"\ndescription = \"plan\"\n",
-		}},
-		{"skill", []string{
-			"",
-			"[skill]\ninclude = [\"/tmp/skills\"]\nexclude = [\"one\"]\n",
-			"[skill]\ninclude = []\nexclude = []\n",
-		}},
-		{"grants", []string{
-			"",
-			"[grants]\nread = [\"/etc\"]\nwrite = [\"/tmp/w\"]\nexec = [\"/usr/bin\"]\n",
-			"[grants]\ndeny = [\"secrets.yml\"]\n",
-			"[grants]\nread = [\"/etc\", \"/etc\"]\n",
-		}},
-		{"ui", []string{
-			"",
-			"[ui]\nstreaming = \"asap\"\n",
-			"[ui]\nstreaming = \"paced\"\nreasoning = \"markdown\"\n",
-			"[ui]\ngrouping = []\n",
-			"[ui]\ngrouping = [\"notice reasoning tool answer\"]\n",
-			"[ui]\ncurrency = \"GBP\"\n",
-		}},
-		{"theme", []string{
-			"",
-			"[ui.theme.dark]\nnormal = \"#010203 bold\"\n",
-			"[ui.theme.dark]\ndim = \"default\"\naccent = \"underline:curly\"\n",
-			"[ui.theme.dark]\nuser = \"#ffffff\"\nharness = \"reverse\"\n",
-		}},
-		{"permission", []string{
-			"",
-			"[tool.bash]\nhost_network = \"allow\"\n",
-			"[tool.bash]\nhost_network = \"ask\"\n[tool.lookup]\npermission = \"ask\"\n[tool.fetch]\npermission = \"allow\"\n",
-		}},
-		{"debug", []string{
-			"",
-			"[debug]\nstalls = false\n",
-			"[debug]\ncpu_profile = true\n",
-			"[debug]\nheap_profile = true\n",
-			"[debug]\nwire = true\n",
-		}},
-		{"experimental", []string{
-			"",
-			"[experimental]\n",
-			"[agent]\nforward_hostname = \"{session}\"\n",
-			"[agent]\nforward_hostname = \"{session}.oh.test\"\n",
-		}},
-		{"bar", []string{
-			"",
-			"[bar.top]\nleft = []\ncenter = []\nright = []\n",
-			"[bar.bottom]\nleft = [{ segment = \"workspace-dir\", type = \"base\" }]\n",
-			"[bar.bottom]\nleft = [{ segment = \"workspace-dir\", type = \"full\" }]\n",
-			"[bar.top]\nleft = [{ segment = \"activity-spinner\", idle = \"…\", frames = [\"…\"], rate = \"1s\" }]\n",
-			"[bar.top]\nright = [{ segment = \"scroll-overflow\", direction = \"down\" }]\n",
-			"[bar.bottom]\nright = [{ segment = \"session-name\", emoji = true }, { segment = \"session-emoji\" }]\n",
-			"[bar.top]\ncenter = [{ segment = \"local-time\", format = \"15:04\" }]\n",
-			"[bar.top]\ncenter = [{ segment = \"git-branch\", rate = \"10s\" }]\n",
-			"[bar.bottom]\ncenter = [{ segment = \"subscription-usage\", rate = \"1m\" }]\n",
-			"[bar.top]\nleft = [{ segment = \"cache-usage\" }, { segment = \"context-usage\" }," +
-				" { segment = \"turn-timer\" }, { segment = \"turn-count\" }," +
-				" { segment = \"session-spend\" }, { segment = \"fast-mode\" }," +
-				" { segment = \"mode-toggle\" }, { segment = \"grants\" }," +
-				" { segment = \"forwards\" }, { segment = \"tasks\" }," +
-				" { segment = \"active-model\" }]\n",
-		}},
+		{
+			"default",
+			[]string{
+				"",
+				"[default]\ncaps = \"r\"\n",
+				"[default]\ncaps = \"rwxngl\"\ntool_output = \"1M\"\n",
+				"[default]\ncaps = \"\"\neffort = \"none\"\n",
+				"[default]\neffort = \"low\"\nfast = true\ntool_output = \"1024\"\n",
+				"[default]\ntool_output = \"64K\"\n",
+			},
+		},
+		{
+			"editor",
+			[]string{
+				"",
+				"[editor]\ncommand = [\"vim\"]\n",
+				"[editor]\ncommand = \"subl --wait\"\n",
+			},
+		},
+		{
+			"input",
+			[]string{
+				"",
+				"[input]\nnudge = \"carry on\"\nspeed_dial = [\"yes\", \"no\"]\n",
+			},
+		},
+		{
+			"model",
+			[]string{
+				"",
+				"[agent]\nround_robin = [\"anthropic/one\"]\n",
+				"[agent]\nround_robin = [\"a\", \"a\", \"b\"]\n",
+				"[agent]\nmodel = \"anthropic/one@high\"\n",
+			},
+		},
+		{
+			"provider",
+			[]string{
+				"",
+				"[provider.ollama]\nhost = \"http://127.0.0.1:11434\"\n",
+			},
+		},
+		{
+			"snippet",
+			[]string{
+				"",
+				"[snippet]\nreview = \"review {{ .Arg }}\"\n",
+				"[snippet.plan]\nprompt = \"plan it\"\ndescription = \"plan\"\n",
+			},
+		},
+		{
+			"skill",
+			[]string{
+				"",
+				"[skill]\ninclude = [\"/tmp/skills\"]\nexclude = [\"one\"]\n",
+				"[skill]\ninclude = []\nexclude = []\n",
+			},
+		},
+		{
+			"grants",
+			[]string{
+				"",
+				"[grants]\nread = [\"/etc\"]\nwrite = [\"/tmp/w\"]\nexec = [\"/usr/bin\"]\n",
+				"[grants]\ndeny = [\"secrets.yml\"]\n",
+				"[grants]\nread = [\"/etc\", \"/etc\"]\n",
+			},
+		},
+		{
+			"ui",
+			[]string{
+				"",
+				"[ui]\nstreaming = \"asap\"\n",
+				"[ui]\nstreaming = \"paced\"\nreasoning = \"markdown\"\n",
+				"[ui]\ngrouping = []\n",
+				"[ui]\ngrouping = [\"notice reasoning tool answer\"]\n",
+				"[ui]\ncurrency = \"GBP\"\n",
+			},
+		},
+		{
+			"theme",
+			[]string{
+				"",
+				"[ui.theme.dark]\nnormal = \"#010203 bold\"\n",
+				"[ui.theme.dark]\ndim = \"default\"\naccent = \"underline:curly\"\n",
+				"[ui.theme.dark]\nuser = \"#ffffff\"\nharness = \"reverse\"\n",
+			},
+		},
+		{
+			"permission",
+			[]string{
+				"",
+				"[tool.bash]\nhost_network = \"allow\"\n",
+				"[tool.bash]\nhost_network = \"ask\"\n[tool.lookup]\npermission = \"ask\"\n[tool.fetch]\npermission = \"allow\"\n",
+			},
+		},
+		{
+			"debug",
+			[]string{
+				"",
+				"[debug]\nstalls = false\n",
+				"[debug]\ncpu_profile = true\n",
+				"[debug]\nheap_profile = true\n",
+				"[debug]\nwire = true\n",
+			},
+		},
+		{
+			"experimental",
+			[]string{
+				"",
+				"[experimental]\n",
+				"[agent]\nforward_hostname = \"{session}\"\n",
+				"[agent]\nforward_hostname = \"{session}.oh.test\"\n",
+			},
+		},
+		{
+			"bar",
+			[]string{
+				"",
+				"[bar.top]\nleft = []\ncenter = []\nright = []\n",
+				"[bar.bottom]\nleft = [{ segment = \"workspace-dir\", type = \"base\" }]\n",
+				"[bar.bottom]\nleft = [{ segment = \"workspace-dir\", type = \"full\" }]\n",
+				"[bar.top]\nleft = [{ segment = \"activity-spinner\", idle = \"…\", frames = [\"…\"], rate = \"1s\" }]\n",
+				"[bar.top]\nright = [{ segment = \"scroll-overflow\", direction = \"down\" }]\n",
+				"[bar.bottom]\nright = [{ segment = \"session-name\", emoji = true }, { segment = \"session-emoji\" }]\n",
+				"[bar.top]\ncenter = [{ segment = \"local-time\", format = \"15:04\" }]\n",
+				"[bar.top]\ncenter = [{ segment = \"git-branch\", rate = \"10s\" }]\n",
+				"[bar.bottom]\ncenter = [{ segment = \"subscription-usage\", rate = \"1m\" }]\n",
+				"[bar.top]\nleft = [{ segment = \"cache-usage\" }, { segment = \"context-usage\" }," +
+					" { segment = \"turn-timer\" }, { segment = \"turn-count\" }," +
+					" { segment = \"session-spend\" }, { segment = \"fast-mode\" }," +
+					" { segment = \"mode-toggle\" }, { segment = \"grants\" }," +
+					" { segment = \"forwards\" }, { segment = \"tasks\" }," +
+					" { segment = \"active-model\" }]\n",
+			},
+		},
 	}
 }
 
@@ -207,9 +249,21 @@ func exercise(t *testing.T, settings config.Config) {
 func FuzzEverySoundCombinationStarts(fuzzer *testing.F) {
 	for seed := range 64 {
 		fuzzer.Add([]byte{
-			byte(seed), byte(seed / 2), byte(seed / 3), byte(seed / 5), byte(seed / 7),
-			byte(seed / 11), byte(seed / 13), byte(seed / 17), byte(seed / 19), byte(seed / 23),
-			byte(seed / 29), byte(seed / 31), byte(seed / 37), byte(seed / 41), byte(seed / 43),
+			byte(seed),
+			byte(seed / 2),
+			byte(seed / 3),
+			byte(seed / 5),
+			byte(seed / 7),
+			byte(seed / 11),
+			byte(seed / 13),
+			byte(seed / 17),
+			byte(seed / 19),
+			byte(seed / 23),
+			byte(seed / 29),
+			byte(seed / 31),
+			byte(seed / 37),
+			byte(seed / 41),
+			byte(seed / 43),
 			byte(seed / 47),
 		})
 	}

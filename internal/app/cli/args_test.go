@@ -675,7 +675,11 @@ func TestANewSessionUsesTheTypedSelectionAndLeavesTheOldInputBehind(t *testing.T
 	current := bind(t, "--print", "-m", "another-model", "-c", "rx", "-t", "grep", "old prompt")
 	selection := model.Selection{Provider: "opencode-go", Model: "a-model", Effort: "high"}
 	next := current.ForTransition(cycle.Transition{
-		Kind: cycle.NewSession, Selection: selection, CapFlags: "r", Tools: []string{"read"}, SourceSessionName: "old-session",
+		Kind:              cycle.NewSession,
+		Selection:         selection,
+		CapFlags:          "r",
+		Tools:             []string{"read"},
+		SourceSessionName: "old-session",
 	})
 	options, err := next.Parse(nil, "", model.Defaults{})
 	if err != nil {

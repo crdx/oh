@@ -1379,7 +1379,9 @@ func TestAWaivedSandboxHasNoResourceBounds(t *testing.T) {
 		t.Errorf("got a wall timeout of %s", policy.Timeout)
 	}
 	for name, bound := range map[string]int64{
-		"file size": policy.MaxFileSize, "open files": policy.MaxOpenFiles, "processes": policy.MaxProcesses,
+		"file size":  policy.MaxFileSize,
+		"open files": policy.MaxOpenFiles,
+		"processes":  policy.MaxProcesses,
 	} {
 		if bound != 0 {
 			t.Errorf("expected no %s limit, got %d", name, bound)
@@ -1389,7 +1391,9 @@ func TestAWaivedSandboxHasNoResourceBounds(t *testing.T) {
 		t.Errorf("expected no processor limit, got %s", policy.MaxCPUTime)
 	}
 	for name, granted := range map[string][]string{
-		"read": policy.Read, "write": policy.Write, "exec": policy.Exec,
+		"read":  policy.Read,
+		"write": policy.Write,
+		"exec":  policy.Exec,
 	} {
 		if len(granted) != 0 {
 			t.Errorf("expected nothing named as %s, got %v", name, granted)
@@ -1664,8 +1668,10 @@ func TestASymlinkedWorkspaceStillProtectsNestedMetadata(t *testing.T) {
 
 func TestABoundBashTaskCannotGainAQueuedWorkspaceGrant(t *testing.T) {
 	initial := sandbox.Policy{
-		Read: []string{"/workspace", "/existing"}, Write: []string{"/scratch"},
-		Exec: []string{"/bin"}, Sockets: []string{"/run/existing.sock"},
+		Read:    []string{"/workspace", "/existing"},
+		Write:   []string{"/scratch"},
+		Exec:    []string{"/bin"},
+		Sockets: []string{"/run/existing.sock"},
 	}
 	current := sandbox.Policy{
 		Read:    []string{"/workspace", "/existing", "/new"},

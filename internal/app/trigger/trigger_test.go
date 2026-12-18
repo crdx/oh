@@ -97,11 +97,14 @@ func typeInto(completer *trigger.Completer, editor *fakeEditor, text string) {
 }
 
 func files() *fakeSource {
-	return &fakeSource{symbol: '@', items: []trigger.Result{
-		{Text: "cmd/", IsOpenEnded: true},
-		{Text: "cmd/main.go"},
-		{Text: "go.mod"},
-	}}
+	return &fakeSource{
+		symbol: '@',
+		items: []trigger.Result{
+			{Text: "cmd/", IsOpenEnded: true},
+			{Text: "cmd/main.go"},
+			{Text: "go.mod"},
+		},
+	}
 }
 
 func tags() *fakeSource {
@@ -579,11 +582,14 @@ func TestANewQueryStartsFromTheFirstPage(t *testing.T) {
 }
 
 func spacedFiles() *fakeSource {
-	return &fakeSource{symbol: '@', items: []trigger.Result{
-		{Text: "a b.txt"},
-		{Text: "my docs/", IsOpenEnded: true},
-		{Text: "my docs/q r.txt"},
-	}}
+	return &fakeSource{
+		symbol: '@',
+		items: []trigger.Result{
+			{Text: "a b.txt"},
+			{Text: "my docs/", IsOpenEnded: true},
+			{Text: "my docs/q r.txt"},
+		},
+	}
 }
 
 func TestChoosingAPathWithASpaceQuotesIt(t *testing.T) {

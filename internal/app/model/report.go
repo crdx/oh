@@ -153,7 +153,9 @@ func providerCells(report providerReport) []string {
 	if !report.hasRecorded() {
 		return []string{
 			ProviderName(report.Provider),
-			style.Subtle(nothingRecordedMark), "", "",
+			style.Subtle(nothingRecordedMark),
+			"",
+			"",
 			style.Subtle(report.Why),
 		}
 	}

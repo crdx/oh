@@ -706,10 +706,13 @@ func TestGoldenAPictureIsDrawnOnlyWhereTheTerminalSaidItCould(t *testing.T) {
 		}
 	}
 	pictureScreen := func(name string, isAnswering bool, hasOptedIn bool) string {
-		rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{
-			{Calls: []sim.Call{{Name: "read", Arguments: `{"path":"picture.png"}`}}},
-			{Say: "Seen it."},
-		}}))
+		rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
+			Model: "fake",
+			Turns: []sim.Turn{
+				{Calls: []sim.Call{{Name: "read", Arguments: `{"path":"picture.png"}`}}},
+				{Say: "Seen it."},
+			},
+		}))
 		if err := os.WriteFile(filepath.Join(rig.workspace, "picture.png"), picture, 0o600); err != nil { //nolint:gosec // the test's own workspace
 			t.Fatal(err)
 		}

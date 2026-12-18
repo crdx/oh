@@ -134,9 +134,12 @@ func TestACustomCommandResolvesEveryPathItWritesAgainstTheConfig(t *testing.T) {
 	}
 
 	wanted := []string{
-		"deno", "run", "--allow-sys",
+		"deno",
+		"run",
+		"--allow-sys",
 		filepath.Join(directory, "forecast"),
-		"--store", filepath.Join(directory, "state.json"),
+		"--store",
+		filepath.Join(directory, "state.json"),
 	}
 
 	if got := strings.Join(declaration.Command, " "); got != strings.Join(wanted, " ") {
@@ -626,9 +629,15 @@ func TestBackgroundEligibilityIsExplicitForCustomToolsAndFixedForBuiltins(t *tes
 		command = ["true"]
 	`)
 	for name, want := range map[string]bool{
-		"bash": true, "find": true, "grep": true, "lookup": true,
-		"offload": true, "commit": false,
-		"read": false, "write": false, "edit": false,
+		"bash":    true,
+		"find":    true,
+		"grep":    true,
+		"lookup":  true,
+		"offload": true,
+		"commit":  false,
+		"read":    false,
+		"write":   false,
+		"edit":    false,
 	} {
 		if got := settings.IsToolBackgroundable(name); got != want {
 			t.Errorf("tool %s backgroundable=%t, want %t", name, got, want)

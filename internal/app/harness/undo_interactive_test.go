@@ -16,11 +16,14 @@ import (
 const pressCtrlZ = "\x1a"
 
 func TestTakingBackAStreamingTurnThroughTheBinaryRemovesItFromTheNextRequest(t *testing.T) {
-	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{
-		{Say: strings.Repeat("discarded answer ", 100), Pace: sim.Duration{Duration: 50 * time.Millisecond}},
-		{Say: "The corrected answer."},
-		{Say: "The resumed answer."},
-	}}))
+	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
+		Model: "fake",
+		Turns: []sim.Turn{
+			{Say: strings.Repeat("discarded answer ", 100), Pace: sim.Duration{Duration: 50 * time.Millisecond}},
+			{Say: "The corrected answer."},
+			{Say: "The resumed answer."},
+		},
+	}))
 	conversation := rig.start("--yolo", "-m", "opencode-go/fake", "a mistaken message")
 	if !conversation.WaitForCount("discarded answer", 1, interactiveDeadline) {
 		t.Fatalf("the streamed answer did not start:\n%s", conversation.String())

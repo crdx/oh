@@ -49,10 +49,14 @@ func TestAConversationWaitingOnTheModelIsLeftAlone(t *testing.T) {
 		"nothing said yet": nil,
 		"a question asked": {userItem("do it")},
 		"an answer replied": {
-			userItem("do it"), assistantItem("done"), userItem("again"),
+			userItem("do it"),
+			assistantItem("done"),
+			userItem("again"),
 		},
 		"an empty tail": {
-			userItem("do it"), assistantItem("done"), userItem("again"),
+			userItem("do it"),
+			assistantItem("done"),
+			userItem("again"),
 			encodeItem(message{Role: assistantRole}),
 		},
 	} {

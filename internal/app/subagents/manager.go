@@ -410,13 +410,27 @@ func (self *Manager) Start(ctx context.Context, sharedPrompt string, tasks []sub
 			return "", err
 		}
 		current := &child{
-			choice: childModel.Choice, selection: childModel.Selection, label: childModel.Label, modelPrompt: childModel.SystemPrompt,
-			Name: name, Alias: task.Alias, Task: task.Prompt, Intent: task.Intent, Workspace: workspace, SessionID: writer.ID(), State: subagentrecord.Running, StartedAt: self.options.Now(),
+			choice:      childModel.Choice,
+			selection:   childModel.Selection,
+			label:       childModel.Label,
+			modelPrompt: childModel.SystemPrompt,
+			Name:        name,
+			Alias:       task.Alias,
+			Task:        task.Prompt,
+			Intent:      task.Intent,
+			Workspace:   workspace,
+			SessionID:   writer.ID(),
+			State:       subagentrecord.Running,
+			StartedAt:   self.options.Now(),
 		}
 		childContext := self.prepare(ctx, current)
-		reservations = append(reservations, reservation{writer: writer, current: current, start: func() {
-			self.launch(childContext, current, writer, nil, sharedPrompt, current.Task)
-		}})
+		reservations = append(reservations, reservation{
+			writer:  writer,
+			current: current,
+			start: func() {
+				self.launch(childContext, current, writer, nil, sharedPrompt, current.Task)
+			},
+		})
 	}
 	var names []string
 	self.mutex.Lock()
@@ -429,7 +443,11 @@ func (self *Manager) Start(ctx context.Context, sharedPrompt string, tasks []sub
 	for _, place := range reservations {
 		current := place.current
 		self.events <- subagentrecord.StartedEvent(current.Name, current.SessionID, current.Task, subagentrecord.Origin{
-			Choice: current.choice, Label: current.label, Workspace: current.Workspace, Intent: current.Intent, Alias: current.Alias,
+			Choice:    current.choice,
+			Label:     current.label,
+			Workspace: current.Workspace,
+			Intent:    current.Intent,
+			Alias:     current.Alias,
 		})
 		place.start()
 	}
@@ -838,8 +856,17 @@ func (self *Manager) restoreStart(event agent.Event) {
 	}
 	origin, _ := subagentrecord.DecodeOrigin(event)
 	self.children[event.Subagent] = &child{
-		choice: origin.Choice, label: origin.Label, selection: self.storedSelection(event.Subagent, event.ID),
-		Name: event.Subagent, Alias: origin.Alias, Task: event.Text, Intent: origin.Intent, Workspace: origin.Workspace, SessionID: event.ID, State: subagentrecord.Running, over: closedOver(),
+		choice:    origin.Choice,
+		label:     origin.Label,
+		selection: self.storedSelection(event.Subagent, event.ID),
+		Name:      event.Subagent,
+		Alias:     origin.Alias,
+		Task:      event.Text,
+		Intent:    origin.Intent,
+		Workspace: origin.Workspace,
+		SessionID: event.ID,
+		State:     subagentrecord.Running,
+		over:      closedOver(),
 	}
 	self.order = append(self.order, event.Subagent)
 }

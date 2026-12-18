@@ -102,10 +102,13 @@ func TestALeadingSpaceSendsCommandsAndSnippetsLiterally(t *testing.T) {
 func TestDispatchDistinguishesACommandThatSendsAMessage(t *testing.T) {
 	set, err := slash.NewCommandSet("/",
 		slash.Command{Name: "show", Run: func(slash.Context, slash.Arguments) error { return nil }},
-		slash.Command{Name: "say", Run: func(context slash.Context, _ slash.Arguments) error {
-			context.Send("hello")
-			return nil
-		}},
+		slash.Command{
+			Name: "say",
+			Run: func(context slash.Context, _ slash.Arguments) error {
+				context.Send("hello")
+				return nil
+			},
+		},
 	)
 	if err != nil {
 		t.Fatal(err)

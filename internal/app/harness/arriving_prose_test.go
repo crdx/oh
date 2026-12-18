@@ -125,13 +125,19 @@ func TestGoldenAThoughtStillGuessingKeepsItsRowsOutOfScrollback(t *testing.T) {
 	for name, scene := range map[string]guessingThought{
 		"an unclosed backtick": {line: guessingLine, rest: "\n\nDone.", mode: output.StreamingModeLine},
 		"an unclosed backtick drawn as it arrives": {
-			line: guessingLine, rest: "\n\nDone.", mode: output.StreamingModeASAP,
+			line: guessingLine,
+			rest: "\n\nDone.",
+			mode: output.StreamingModeASAP,
 		},
 		"an unclosed backtick drawn in paced steps": {
-			line: guessingLine, rest: "\n\nDone.", mode: output.StreamingModePaced,
+			line: guessingLine,
+			rest: "\n\nDone.",
+			mode: output.StreamingModePaced,
 		},
 		"an unclosed star": {
-			line: strings.Replace(plainLine, "the flag", "the *flag", 1), rest: "\n\nDone.", mode: output.StreamingModeLine,
+			line: strings.Replace(plainLine, "the flag", "the *flag", 1),
+			rest: "\n\nDone.",
+			mode: output.StreamingModeLine,
 		},
 		"an unfinished autolink": {
 			line: "See <https://example.com/" + strings.Repeat("a/rather/long/address/", 8) + "index.html> for it.",

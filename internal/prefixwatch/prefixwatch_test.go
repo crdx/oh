@@ -64,25 +64,34 @@ func TestEveryWayOfRewritingWhatWasSentIsNamed(t *testing.T) {
 		want   string
 	}{
 		"a tool appears": {
-			tools: []string{"read", "task"}, system: "be brief", turns: held, want: ToolsChanged,
+			tools:  []string{"read", "task"},
+			system: "be brief",
+			turns:  held,
+			want:   ToolsChanged,
 		},
 		"the system prompt gains a block": {
-			tools: []string{"read"}, system: "be brief, and careful", turns: held, want: SystemChanged,
+			tools:  []string{"read"},
+			system: "be brief, and careful",
+			turns:  held,
+			want:   SystemChanged,
 		},
 		"an answered turn is rewritten": {
-			tools: []string{"read"}, system: "be brief",
-			turns: []json.RawMessage{turn("user", "go on differently"), turn("assistant", "done"), turn("user", "again")},
-			want:  TurnChanged + " (1 of 2)",
+			tools:  []string{"read"},
+			system: "be brief",
+			turns:  []json.RawMessage{turn("user", "go on differently"), turn("assistant", "done"), turn("user", "again")},
+			want:   TurnChanged + " (1 of 2)",
 		},
 		"an answered turn is fused into another": {
-			tools: []string{"read"}, system: "be brief",
-			turns: []json.RawMessage{turn("user", "go on"), turn("assistant", "done and more")},
-			want:  TurnChanged + " (2 of 2)",
+			tools:  []string{"read"},
+			system: "be brief",
+			turns:  []json.RawMessage{turn("user", "go on"), turn("assistant", "done and more")},
+			want:   TurnChanged + " (2 of 2)",
 		},
 		"the conversation is cut short": {
-			tools: []string{"read"}, system: "be brief",
-			turns: []json.RawMessage{turn("user", "go on")},
-			want:  TurnsDropped,
+			tools:  []string{"read"},
+			system: "be brief",
+			turns:  []json.RawMessage{turn("user", "go on")},
+			want:   TurnsDropped,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

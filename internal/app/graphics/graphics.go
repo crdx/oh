@@ -116,7 +116,12 @@ func Transmit(picture *image.RGBA, cells int) (int, string, bool) {
 
 		if chunk.isFirst {
 			placement.WriteString(strings.Join([]string{
-				"a=T", "U=1", "q=2", "f=32", "o=z", "t=d",
+				"a=T",
+				"U=1",
+				"q=2",
+				"f=32",
+				"o=z",
+				"t=d",
 				"i=" + strconv.Itoa(imageID),
 				"s=" + strconv.Itoa(bounds.Dx()),
 				"v=" + strconv.Itoa(bounds.Dy()),

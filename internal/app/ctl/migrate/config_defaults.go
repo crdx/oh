@@ -65,7 +65,9 @@ func standardiseDefaults(data []byte, document map[string]any) ([]byte, error) {
 			return nil, errDefaultsNotMoved
 		}
 		settings = append(settings, locatedRelocation{
-			relocation: request, settingLocation: location, writtenLines: lines[location.start:location.end],
+			relocation:      request,
+			settingLocation: location,
+			writtenLines:    lines[location.start:location.end],
 		})
 	}
 

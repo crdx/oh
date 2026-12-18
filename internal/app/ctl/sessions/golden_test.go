@@ -75,8 +75,10 @@ func TestGoldenAnEmptyListingMatchesTheGolden(t *testing.T) {
 	}
 
 	assertGolden(t, "empty.txt", strings.Join([]string{
-		"=== screen ===\n", screen.String(),
-		"=== failure ===\n", failure.String(),
+		"=== screen ===\n",
+		screen.String(),
+		"=== failure ===\n",
+		failure.String(),
 	}, ""))
 }
 
@@ -105,8 +107,10 @@ func TestGoldenTheListingMeasuresEachSession(t *testing.T) {
 	}
 
 	assertGolden(t, "measured.txt", strings.Join([]string{
-		"=== screen ===\n", screen.String(),
-		"=== failure ===\n", failure.String(),
+		"=== screen ===\n",
+		screen.String(),
+		"=== failure ===\n",
+		failure.String(),
 	}, ""))
 }
 

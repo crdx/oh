@@ -427,13 +427,16 @@ func TestSwitchingSessionsKeepsRememberedApprovalsAndModelHistorySeparate(t *tes
 			const oldMessage = "This message belongs to the old session."
 			const firstDone = "The first session is complete."
 			const nextDone = "The next session is complete."
-			rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{
-				{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"London"}`}}},
-				{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"York"}`}}},
-				{Say: firstDone},
-				{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"Bath"}`}}},
-				{Say: nextDone},
-			}}))
+			rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
+				Model: "fake",
+				Turns: []sim.Turn{
+					{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"London"}`}}},
+					{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"York"}`}}},
+					{Say: firstDone},
+					{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"Bath"}`}}},
+					{Say: nextDone},
+				},
+			}))
 			writeRigConfig(t, rig, fmt.Sprintf(`[tool.weather]
  description = "report the weather"
  command = ["%s"]

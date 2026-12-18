@@ -199,9 +199,14 @@ func TestGoldenLongFailuresStayReadableAcrossRuns(t *testing.T) {
 	const failure = "The command stopped because it received SIGKILL"
 	start := time.Unix(100, 0)
 	snapshot := tasks.Snapshot{
-		ID: "docs", Run: 2, State: tasks.Failed, StartedAt: start, EndedAt: start.Add(time.Minute),
-		Failure: failure, Output: failure,
-		Previous: []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "starting", Failure: failure}},
+		ID:        "docs",
+		Run:       2,
+		State:     tasks.Failed,
+		StartedAt: start,
+		EndedAt:   start.Add(time.Minute),
+		Failure:   failure,
+		Output:    failure,
+		Previous:  []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "starting", Failure: failure}},
 	}
 	contents := []modal.Content{
 		taskOutputDialog(snapshot, describeNoCall),

@@ -61,7 +61,10 @@ func TestGoldenOnboardingEdgeCasesMatchTheGoldens(t *testing.T) {
 				refreshModels: func() error { return nil },
 				getModels: func() []model.Choice {
 					return []model.Choice{{
-						Provider: model.CodexProvider, ID: "gpt-5.6-sol", Name: "GPT-5.6 Sol", EffortLevels: []string{"medium"},
+						Provider:     model.CodexProvider,
+						ID:           "gpt-5.6-sol",
+						Name:         "GPT-5.6 Sol",
+						EffortLevels: []string{"medium"},
 					}}
 				},
 				setInitialModel: func(string) error {
@@ -186,7 +189,10 @@ func TestGoldenOnboardingEdgeCasesMatchTheGoldens(t *testing.T) {
 				refreshModels: func() error { return nil },
 				getModels: func() []model.Choice {
 					return []model.Choice{{
-						Provider: model.CodexProvider, ID: "gpt-5.6-sol", Name: "GPT-5.6 Sol", EffortLevels: []string{"medium"},
+						Provider:     model.CodexProvider,
+						ID:           "gpt-5.6-sol",
+						Name:         "GPT-5.6 Sol",
+						EffortLevels: []string{"medium"},
 					}}
 				},
 				setInitialModel: func(string) error { return errors.New("config is read-only") },

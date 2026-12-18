@@ -60,8 +60,11 @@ func conversation() []agent.Event {
 			ReportsStatus: true,
 		},
 		{
-			Kind: agent.ToolCallResultEvent, ID: "call-3", Name: "subagent", Status: agent.SuccessStatus,
-			Text: "started tame-adder, tame-alpaca; 2/5 subagents running",
+			Kind:   agent.ToolCallResultEvent,
+			ID:     "call-3",
+			Name:   "subagent",
+			Status: agent.SuccessStatus,
+			Text:   "started tame-adder, tame-alpaca; 2/5 subagents running",
 		},
 	}
 }

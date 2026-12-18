@@ -78,15 +78,18 @@ func TestShowWritesTheWholeOutputOfATaskRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	completion := taskrecord.Completion{Snapshot: tasks.Snapshot{
-		Invocation: &tasks.Invocation{Arguments: `{"command":"seq 1 9"}`},
-		ID:         "count",
-		ToolName:   "bash",
-		Run:        1,
-		State:      tasks.Done,
-		EndedAt:    time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC),
-		Output:     "1\n2\n3\n4\n5\n6\n7\n8\n9\n",
-	}, IsFinal: true}
+	completion := taskrecord.Completion{
+		Snapshot: tasks.Snapshot{
+			Invocation: &tasks.Invocation{Arguments: `{"command":"seq 1 9"}`},
+			ID:         "count",
+			ToolName:   "bash",
+			Run:        1,
+			State:      tasks.Done,
+			EndedAt:    time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC),
+			Output:     "1\n2\n3\n4\n5\n6\n7\n8\n9\n",
+		},
+		IsFinal: true,
+	}
 	conclusion := tasks.Conclusion{Snapshot: completion.Snapshot, IsFinal: true}
 	if _, err := writer.Event(taskrecord.FinishedEvent(conclusion)); err != nil {
 		t.Fatal(err)

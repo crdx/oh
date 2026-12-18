@@ -103,8 +103,12 @@ func stopWithUsage(reason string, fresh int, cacheRead int, cacheCreation int) s
 
 func answer(text string) []string {
 	return []string{
-		messageStart, textStart(0), textDelta(0, text), blockStop(0),
-		stop("end_turn"), messageStop,
+		messageStart,
+		textStart(0),
+		textDelta(0, text),
+		blockStop(0),
+		stop("end_turn"),
+		messageStop,
 	}
 }
 

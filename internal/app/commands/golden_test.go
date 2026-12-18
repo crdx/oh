@@ -148,13 +148,24 @@ func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
 	const lines = 16
 	running := []SubagentProgress{
 		{
-			Name: "frugal-otter", Alias: "parser", State: "running", IsLive: true, IsTimed: true, Duration: 90 * time.Second, Model: "Claude Haiku@med",
-			Intent: "Finding where the parser lives",
+			Name:     "frugal-otter",
+			Alias:    "parser",
+			State:    "running",
+			IsLive:   true,
+			IsTimed:  true,
+			Duration: 90 * time.Second,
+			Model:    "Claude Haiku@med",
+			Intent:   "Finding where the parser lives",
 		},
 		{Name: "frugal-lynx", State: "running", IsLive: true, IsTimed: true, Duration: 4 * time.Second, Model: "DeepSeek V4.1 Flash@max", Intent: "Checking the build"},
 		{
-			Name: "frugal-moose", State: "stopping", IsLive: true, IsTimed: true, Duration: 2 * time.Minute, Model: "Claude Haiku@med",
-			Intent: "Watching the logs",
+			Name:     "frugal-moose",
+			State:    "stopping",
+			IsLive:   true,
+			IsTimed:  true,
+			Duration: 2 * time.Minute,
+			Model:    "Claude Haiku@med",
+			Intent:   "Watching the logs",
 		},
 	}
 	finished := []SubagentProgress{
@@ -170,8 +181,12 @@ func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
 	for index := range 13 {
 		state := []string{"done", "done", "failed", "stopped"}[index%4]
 		many = append(many, SubagentProgress{
-			Name: fmt.Sprintf("frugal-%02d", index), State: state, IsTimed: true, Duration: time.Duration(index+1) * time.Second,
-			Model: "Claude Haiku@med", Intent: fmt.Sprintf("Doing task %d", index),
+			Name:     fmt.Sprintf("frugal-%02d", index),
+			State:    state,
+			IsTimed:  true,
+			Duration: time.Duration(index+1) * time.Second,
+			Model:    "Claude Haiku@med",
+			Intent:   fmt.Sprintf("Doing task %d", index),
 		})
 	}
 	registry := func(progress []SubagentProgress) slash.Registry {
@@ -223,8 +238,13 @@ func TestGoldenSubagentsDialogMovesBetweenTheListAndTheChat(t *testing.T) {
 	const lines = 16
 	progress := []SubagentProgress{
 		{
-			Name: "frugal-otter", Alias: "parser", State: "running", IsLive: true, IsTimed: true, Duration: 90 * time.Second,
-			Intent: "Finding where the parser lives",
+			Name:     "frugal-otter",
+			Alias:    "parser",
+			State:    "running",
+			IsLive:   true,
+			IsTimed:  true,
+			Duration: 90 * time.Second,
+			Intent:   "Finding where the parser lives",
 		},
 		{Name: "frugal-lynx", State: "running", IsLive: true, IsTimed: true, Duration: 4 * time.Second},
 		{Name: "frugal-heron", State: "done", IsTimed: true, Duration: time.Minute},
@@ -269,15 +289,29 @@ func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
 		listing := []tasks.Snapshot{
 			{ID: "build", ToolName: "bash", State: tasks.Running, StartedAt: start, Invocation: bashInvocation("just build")},
 			{
-				ID: "docs", ToolName: "bash", State: tasks.Running, StartedAt: start, Run: 2, Invocation: bashInvocation("just docs"),
+				ID:         "docs",
+				ToolName:   "bash",
+				State:      tasks.Running,
+				StartedAt:  start,
+				Run:        2,
+				Invocation: bashInvocation("just docs"),
 				Previous: []tasks.RunOutcome{{
-					Run: 1, State: tasks.Done, Output: "served the docs\n", Invocation: bashInvocation("just docs --draft"),
-					StartedAt: start, EndedAt: start.Add(2 * time.Second),
+					Run:        1,
+					State:      tasks.Done,
+					Output:     "served the docs\n",
+					Invocation: bashInvocation("just docs --draft"),
+					StartedAt:  start,
+					EndedAt:    start.Add(2 * time.Second),
 				}},
 			},
 			{
-				ID: "check", ToolName: "bash", State: tasks.Failed, StartedAt: start, EndedAt: start.Add(3 * time.Second),
-				Failure: "exit status 1", Invocation: bashInvocation("just check"),
+				ID:         "check",
+				ToolName:   "bash",
+				State:      tasks.Failed,
+				StartedAt:  start,
+				EndedAt:    start.Add(3 * time.Second),
+				Failure:    "exit status 1",
+				Invocation: bashInvocation("just check"),
 			},
 		}
 		managedTasks, _ := fixtureTasks()
@@ -346,10 +380,13 @@ func TestGoldenCommandDialogs(t *testing.T) {
 	const columns, lines = 70, 12
 	environment := fixtureEnvironment(t)
 	environment.getContextSources = func() ContextSources {
-		return ContextSources{SystemPrompt: "A sample prompt.", SystemSources: []contextsource.Source{
-			{Kind: contextsource.HarnessInstructions, EstimatedTokens: 12_000},
-			{Path: "/config/SYSTEM.md", EstimatedTokens: 500},
-		}}
+		return ContextSources{
+			SystemPrompt: "A sample prompt.",
+			SystemSources: []contextsource.Source{
+				{Kind: contextsource.HarnessInstructions, EstimatedTokens: 12_000},
+				{Path: "/config/SYSTEM.md", EstimatedTokens: 500},
+			},
+		}
 	}
 	environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot {
 		return []tasks.Snapshot{{ID: "check", ToolName: "bash", State: tasks.Queued, Invocation: bashInvocation("just check")}}
@@ -385,7 +422,8 @@ func TestGoldenContextDialog(t *testing.T) {
 			{Kind: contextsource.ToolDefinitions, Count: 12, EstimatedTokens: 300},
 		},
 		ProjectSources: []contextsource.Source{{
-			Path: "/workspace/a/deeply/nested/project/AGENTS.local.md", EstimatedTokens: 4_000,
+			Path:            "/workspace/a/deeply/nested/project/AGENTS.local.md",
+			EstimatedTokens: 4_000,
 		}},
 		SessionSources: []contextsource.Source{
 			{Kind: contextsource.SkillDefinitions, Count: 29, EstimatedTokens: 300},
@@ -671,7 +709,9 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 		{
 			label: "writable workspace and denied names",
 			permanent: []shell.ScopedPathGrant{{
-				Path: "/workspace", Access: shell.ReadAccess | shell.WriteAccess, Kind: shell.WorkspaceGrant,
+				Path:   "/workspace",
+				Access: shell.ReadAccess | shell.WriteAccess,
+				Kind:   shell.WorkspaceGrant,
 			}},
 			currentCaps: caps.Read | caps.Write,
 			denyPatterns: []string{
@@ -683,7 +723,9 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 			permanent: []shell.ScopedPathGrant{
 				{Path: "/", Access: shell.ReadAccess | shell.ExecAccess | shell.WriteAccess, Kind: shell.UnconfinedShellGrant},
 				{
-					Path: "/workspace", Access: shell.ReadAccess | shell.ExecAccess | shell.WriteAccess, Kind: shell.WorkspaceGrant,
+					Path:   "/workspace",
+					Access: shell.ReadAccess | shell.ExecAccess | shell.WriteAccess,
+					Kind:   shell.WorkspaceGrant,
 				},
 			},
 			currentCaps: caps.Read | caps.Shell | caps.Write,
@@ -859,26 +901,38 @@ func TestGoldenTaskListingMatchesGolden(t *testing.T) {
 			listing []tasks.Snapshot
 		}{
 			{label: "no tasks"},
-			{label: "running tasks", listing: []tasks.Snapshot{
-				liveTask("build", "GOCACHE=/tmp/cache just build && echo done"),
-				liveTask("docs", "python3 -m http.server 8080\n  --bind localhost"),
-			}},
-			{label: "finished tasks only", listing: []tasks.Snapshot{
-				finishedTask("build", "just build"),
-				failedTask("docs", "just docs"),
-				timedOutTask("slow", "just soak"),
-				stoppedTask("witness", "python3 /tmp/model-witness.py"),
-			}},
-			{label: "queued and timed out", listing: []tasks.Snapshot{
-				queuedTask("third", "just check"),
-				stoppingTask,
-				timedOutTask("slow", "just soak"),
-			}},
-			{label: "respawning tasks", listing: []tasks.Snapshot{
-				respawningTask("watch"),
-				stoppedRespawningTask("serve"),
-				spentRespawningTask("check"),
-			}},
+			{
+				label: "running tasks",
+				listing: []tasks.Snapshot{
+					liveTask("build", "GOCACHE=/tmp/cache just build && echo done"),
+					liveTask("docs", "python3 -m http.server 8080\n  --bind localhost"),
+				},
+			},
+			{
+				label: "finished tasks only",
+				listing: []tasks.Snapshot{
+					finishedTask("build", "just build"),
+					failedTask("docs", "just docs"),
+					timedOutTask("slow", "just soak"),
+					stoppedTask("witness", "python3 /tmp/model-witness.py"),
+				},
+			},
+			{
+				label: "queued and timed out",
+				listing: []tasks.Snapshot{
+					queuedTask("third", "just check"),
+					stoppingTask,
+					timedOutTask("slow", "just soak"),
+				},
+			},
+			{
+				label: "respawning tasks",
+				listing: []tasks.Snapshot{
+					respawningTask("watch"),
+					stoppedRespawningTask("serve"),
+					spentRespawningTask("check"),
+				},
+			},
 		} {
 			managedTasks, _ := fixtureTasks()
 			managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return test.listing })
@@ -915,30 +969,54 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 	}{
 		{label: "with output", snapshot: tasks.Snapshot{ID: "build", State: tasks.Done, Output: "built successfully\n"}},
 		{label: "without output", snapshot: tasks.Snapshot{ID: "build", State: tasks.Done, Output: " \n\t"}},
-		{label: "failed without output", snapshot: tasks.Snapshot{
-			ID:      "build",
-			State:   tasks.Failed,
-			Failure: "note: SIGKILL stopped the command.",
-		}},
-		{label: "from a respawned run", snapshot: tasks.Snapshot{
-			ID:     "watch",
-			State:  tasks.Stopped,
-			Run:    4,
-			Output: "built in 3s\n",
-		}},
-		{label: "after the respawn limit", snapshot: tasks.Snapshot{
-			ID: "watch", State: tasks.Done, Run: tasks.QuickRunsTolerated, IsRespawnLimitReached: true,
-		}},
-		{label: "waiting for user approval", snapshot: tasks.Snapshot{
-			ID: "watch", State: tasks.Running, Run: 1, IsWaitingForUser: true,
-		}},
-		{label: "with earlier runs", snapshot: tasks.Snapshot{
-			ID: "watch", State: tasks.Running, Run: 3, IsRespawning: true,
-			Previous: []tasks.RunOutcome{
-				{Run: 1, State: tasks.Failed, Failure: "the command exited with status 1", Output: "crash: port in use\n"},
-				{Run: 2, State: tasks.Done},
+		{
+			label: "failed without output",
+			snapshot: tasks.Snapshot{
+				ID:      "build",
+				State:   tasks.Failed,
+				Failure: "note: SIGKILL stopped the command.",
 			},
-		}},
+		},
+		{
+			label: "from a respawned run",
+			snapshot: tasks.Snapshot{
+				ID:     "watch",
+				State:  tasks.Stopped,
+				Run:    4,
+				Output: "built in 3s\n",
+			},
+		},
+		{
+			label: "after the respawn limit",
+			snapshot: tasks.Snapshot{
+				ID:                    "watch",
+				State:                 tasks.Done,
+				Run:                   tasks.QuickRunsTolerated,
+				IsRespawnLimitReached: true,
+			},
+		},
+		{
+			label: "waiting for user approval",
+			snapshot: tasks.Snapshot{
+				ID:               "watch",
+				State:            tasks.Running,
+				Run:              1,
+				IsWaitingForUser: true,
+			},
+		},
+		{
+			label: "with earlier runs",
+			snapshot: tasks.Snapshot{
+				ID:           "watch",
+				State:        tasks.Running,
+				Run:          3,
+				IsRespawning: true,
+				Previous: []tasks.RunOutcome{
+					{Run: 1, State: tasks.Failed, Failure: "the command exited with status 1", Output: "crash: port in use\n"},
+					{Run: 2, State: tasks.Done},
+				},
+			},
+		},
 	} {
 		managedTasks, _ := fixtureTasks()
 		managedTasks.Output = func(string) (tasks.Snapshot, error) { return test.snapshot, nil }
@@ -972,39 +1050,80 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 		snapshot tasks.Snapshot
 		describe func(tasks.Snapshot) call.Label
 	}{
-		{label: "a chain", snapshot: tasks.Snapshot{
-			ID: "build", State: tasks.Done, Output: "built successfully\n",
-			Invocation: bashInvocationWithIntent("cd docs && just build --release || just clean; echo done", "Building the release docs for the next tag"),
-		}},
-		{label: "a long command", snapshot: tasks.Snapshot{
-			ID: "watch", State: tasks.Running, Output: "Watches established.\n",
-			Invocation: bashInvocation("inotifywait --recursive --exclude '(^|/)\\.git(/|$)' -e close_write,moved_to,create,delete /workspace; sleep 2"),
-		}},
-		{label: "a long pipeline in a chain", snapshot: tasks.Snapshot{
-			ID: "errors", State: tasks.Done, Output: "3 errors\n",
-			Invocation: bashInvocation("cd /var/log && journalctl --since today | grep -E 'error|warning' | sort -u && echo done"),
-		}},
-		{label: "a script", snapshot: tasks.Snapshot{
-			ID: "note", State: tasks.Done,
-			Invocation: bashInvocation("cd /tmp\ncat <<EOF > note.txt\n\tbody\nEOF"),
-		}},
-		{label: "another tool", describe: describeFind, snapshot: tasks.Snapshot{
-			ID: "find", ToolName: "find", State: tasks.Done, Output: "pkg/toolbox/bash/bash.go\n",
-			Invocation: &tasks.Invocation{Arguments: `{"pattern":"**/*.go","path":"pkg/toolbox"}`},
-		}},
-		{label: "earlier runs", snapshot: tasks.Snapshot{
-			ID: "serve", State: tasks.Running, Run: 2, Output: "listening\n",
-			Invocation: bashInvocation("just serve"),
-			Previous:   []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Failure: "exit status 1", Output: "port in use\n"}},
-		}},
-		{label: "an earlier run of another command", snapshot: tasks.Snapshot{
-			ID: "serve", State: tasks.Running, Run: 2, Output: "listening\n",
-			Invocation: bashInvocation("just serve --port 8001"),
-			Previous: []tasks.RunOutcome{{
-				Run: 1, State: tasks.Failed, Failure: "exit status 1", Output: "port in use\n",
+		{
+			label: "a chain",
+			snapshot: tasks.Snapshot{
+				ID:         "build",
+				State:      tasks.Done,
+				Output:     "built successfully\n",
+				Invocation: bashInvocationWithIntent("cd docs && just build --release || just clean; echo done", "Building the release docs for the next tag"),
+			},
+		},
+		{
+			label: "a long command",
+			snapshot: tasks.Snapshot{
+				ID:         "watch",
+				State:      tasks.Running,
+				Output:     "Watches established.\n",
+				Invocation: bashInvocation("inotifywait --recursive --exclude '(^|/)\\.git(/|$)' -e close_write,moved_to,create,delete /workspace; sleep 2"),
+			},
+		},
+		{
+			label: "a long pipeline in a chain",
+			snapshot: tasks.Snapshot{
+				ID:         "errors",
+				State:      tasks.Done,
+				Output:     "3 errors\n",
+				Invocation: bashInvocation("cd /var/log && journalctl --since today | grep -E 'error|warning' | sort -u && echo done"),
+			},
+		},
+		{
+			label: "a script",
+			snapshot: tasks.Snapshot{
+				ID:         "note",
+				State:      tasks.Done,
+				Invocation: bashInvocation("cd /tmp\ncat <<EOF > note.txt\n\tbody\nEOF"),
+			},
+		},
+		{
+			label:    "another tool",
+			describe: describeFind,
+			snapshot: tasks.Snapshot{
+				ID:         "find",
+				ToolName:   "find",
+				State:      tasks.Done,
+				Output:     "pkg/toolbox/bash/bash.go\n",
+				Invocation: &tasks.Invocation{Arguments: `{"pattern":"**/*.go","path":"pkg/toolbox"}`},
+			},
+		},
+		{
+			label: "earlier runs",
+			snapshot: tasks.Snapshot{
+				ID:         "serve",
+				State:      tasks.Running,
+				Run:        2,
+				Output:     "listening\n",
 				Invocation: bashInvocation("just serve"),
-			}},
-		}},
+				Previous:   []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Failure: "exit status 1", Output: "port in use\n"}},
+			},
+		},
+		{
+			label: "an earlier run of another command",
+			snapshot: tasks.Snapshot{
+				ID:         "serve",
+				State:      tasks.Running,
+				Run:        2,
+				Output:     "listening\n",
+				Invocation: bashInvocation("just serve --port 8001"),
+				Previous: []tasks.RunOutcome{{
+					Run:        1,
+					State:      tasks.Failed,
+					Failure:    "exit status 1",
+					Output:     "port in use\n",
+					Invocation: bashInvocation("just serve"),
+				}},
+			},
+		},
 	} {
 		managedTasks, _ := fixtureTasks()
 		managedTasks.Output = func(string) (tasks.Snapshot, error) { return test.snapshot, nil }

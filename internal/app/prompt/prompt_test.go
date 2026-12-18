@@ -65,7 +65,10 @@ func TestTheGlobalContextReplacesTheBuiltInOpeningButKeepsTheHarnessState(t *tes
 		t.Fatal(err)
 	}
 	wantcontextFiles := []File{{
-		Name: "SYSTEM.md", Path: globalContextPath(), Body: configuredGlobalContext, IsSystem: true,
+		Name:     "SYSTEM.md",
+		Path:     globalContextPath(),
+		Body:     configuredGlobalContext,
+		IsSystem: true,
 	}}
 	if !slices.Equal(sources.Files, wantcontextFiles) {
 		t.Errorf("got context files %v, want %v", sources.Files, wantcontextFiles)
@@ -135,7 +138,8 @@ func TestContextcontextFilesFollowTheOrderTheyAreConcatenatedIn(t *testing.T) {
 		{Name: "SYSTEM.md", Path: globalContextPath(), Body: configuredGlobalContext, IsSystem: true},
 		{Name: "AGENTS.md", Path: filepath.Join(workspace.GetDir(), "AGENTS.md"), Body: "Run the broad checks."},
 		{
-			Name: "AGENTS.local.md", Path: filepath.Join(workspace.GetDir(), "AGENTS.local.md"),
+			Name: "AGENTS.local.md",
+			Path: filepath.Join(workspace.GetDir(), "AGENTS.local.md"),
 			Body: "Never grant more access.",
 		},
 	}
@@ -275,7 +279,10 @@ func TestSystemPromptPartsKeepDuplicateTextAndHeadingsWithTheirSources(t *testin
 		t.Fatal(err)
 	}
 	want := strings.Join([]string{
-		harnessContext(settings), GuidanceSection(repeated), repeated, "# Project Context\n\n## AGENTS.md\n\n" + repeated,
+		harnessContext(settings),
+		GuidanceSection(repeated),
+		repeated,
+		"# Project Context\n\n## AGENTS.md\n\n" + repeated,
 	}, "\n\n")
 	if got != want {
 		t.Errorf("prompt = %q, want %q", got, want)
@@ -1539,9 +1546,12 @@ func TestARepositoryWorkspaceAppliesWithoutACeiling(t *testing.T) {
 
 func TestATaskEnabledPromptDescribesTheSupervisedCall(t *testing.T) {
 	got := harnessContext(Config{
-		Workspace: work.At("/workspace"), SessionName: "session-id",
-		TmpDir: "/state/farm/session", HomeDir: "/state/home",
-		OfferedTools: []string{"bash", "task"}, CurrentCaps: caps.Read | caps.Shell,
+		Workspace:    work.At("/workspace"),
+		SessionName:  "session-id",
+		TmpDir:       "/state/farm/session",
+		HomeDir:      "/state/home",
+		OfferedTools: []string{"bash", "task"},
+		CurrentCaps:  caps.Read | caps.Shell,
 		TasksGranted: true,
 	})
 	if !strings.Contains(got, "background tool call keeps running after its receipt returns") ||

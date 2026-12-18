@@ -23,7 +23,9 @@ func pictureArrivingDuringApproval(t *testing.T, isLocal bool) (string, string) 
 	picasso.DrawEvent(pictureCallEvents(reference)[0])
 	for _, identifier := range []string{"fetch-1", "fetch-2"} {
 		picasso.DrawEvent(agent.Event{
-			Kind: agent.ToolCallRequestEvent, ID: identifier, Name: "fetch",
+			Kind:      agent.ToolCallRequestEvent,
+			ID:        identifier,
+			Name:      "fetch",
 			Arguments: `{"url":"https://example.com"}`,
 		})
 	}
@@ -118,7 +120,9 @@ func pictureAlreadyDrawnWhenApprovalOpens(t *testing.T) (string, string, string,
 	screen.Footer([]string{"─", "> ", "─"}, 1, 2)
 	picasso.DrawEvent(pictureCallEvents(reference)[0])
 	picasso.DrawEvent(agent.Event{
-		Kind: agent.ToolCallRequestEvent, ID: "fetch", Name: "fetch",
+		Kind:      agent.ToolCallRequestEvent,
+		ID:        "fetch",
+		Name:      "fetch",
 		Arguments: `{"url":"https://example.com"}`,
 	})
 	picasso.DrawEvent(pictureCallEvents(reference)[1])
@@ -132,7 +136,10 @@ func pictureAlreadyDrawnWhenApprovalOpens(t *testing.T) (string, string, string,
 	screen.Footer([]string{"─", "> ", "─"}, 1, 2)
 	afterApproval := drawn.String()
 	picasso.DrawEvent(agent.Event{
-		Kind: agent.ToolCallResultEvent, ID: "fetch", Name: "fetch", Text: "the page was read",
+		Kind:   agent.ToolCallResultEvent,
+		ID:     "fetch",
+		Name:   "fetch",
+		Text:   "the page was read",
 		Status: agent.SuccessStatus,
 	})
 	screen.Seal()

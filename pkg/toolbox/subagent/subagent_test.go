@@ -349,10 +349,13 @@ func TestTheDescriptionAsksForAListedSelectionRatherThanProviderExceptions(t *te
 }
 
 func TestABatchedStartShowsEveryChosenSelection(t *testing.T) {
-	rendering := Describe(Args{Action: Start, Subagents: []Task{
-		{Model: "codex/gpt-6-luna@low", Intent: "Reviewing the parser"},
-		{Model: "opencode-go/step-5-preview-free@high", Intent: "Checking the tests"},
-	}})
+	rendering := Describe(Args{
+		Action: Start,
+		Subagents: []Task{
+			{Model: "codex/gpt-6-luna@low", Intent: "Reviewing the parser"},
+			{Model: "opencode-go/step-5-preview-free@high", Intent: "Checking the tests"},
+		},
+	})
 	want := "2 subagents · codex/gpt-6-luna@low, opencode-go/step-5-preview-free@high"
 	if rendering.Subject != want {
 		t.Errorf("batch rendered %q, want %q", rendering.Subject, want)
@@ -363,15 +366,18 @@ func TestABatchedStartShowsEveryChosenSelection(t *testing.T) {
 }
 
 func TestABatchedStartCountsRepeatedSelectionsInFirstChosenOrder(t *testing.T) {
-	rendering := Describe(Args{Action: Start, Subagents: []Task{
-		{Model: "opencode-go/beam-free@high"},
-		{Model: "opencode-go/longcat-2.5-preview-free"},
-		{Model: "opencode-go/beam-free@xhigh"},
-		{Model: "opencode-go/longcat-2.5-preview-free"},
-		{Model: "opencode-go/beam-free@high"},
-		{},
-		{Model: "opencode-go/longcat-2.5-preview-free"},
-	}})
+	rendering := Describe(Args{
+		Action: Start,
+		Subagents: []Task{
+			{Model: "opencode-go/beam-free@high"},
+			{Model: "opencode-go/longcat-2.5-preview-free"},
+			{Model: "opencode-go/beam-free@xhigh"},
+			{Model: "opencode-go/longcat-2.5-preview-free"},
+			{Model: "opencode-go/beam-free@high"},
+			{},
+			{Model: "opencode-go/longcat-2.5-preview-free"},
+		},
+	})
 	want := "7 subagents · 2× opencode-go/beam-free@high, 3× opencode-go/longcat-2.5-preview-free, opencode-go/beam-free@xhigh"
 	if rendering.Subject != want {
 		t.Errorf("batch rendered %q, want %q", rendering.Subject, want)

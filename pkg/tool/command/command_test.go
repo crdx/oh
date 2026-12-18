@@ -190,7 +190,10 @@ func TestCommandConcurrencyCapsSimultaneousProcesses(t *testing.T) {
 			printf '%d\n' "$((running - 1))" > "$state/running"
 			`)
 				declaration := command.Declaration{
-					Name: "deploy", Description: "deploy concurrently", Command: []string{script, state}, Concurrency: concurrency,
+					Name:        "deploy",
+					Description: "deploy concurrently",
+					Command:     []string{script, state},
+					Concurrency: concurrency,
 				}
 				subject, err := command.New(declaration, command.Options{})
 				if err != nil {
@@ -775,11 +778,14 @@ func stopOnceItHasAChild(t *testing.T, body string) (string, string) {
 	declaration := command.Declaration{
 		Name:        "build",
 		Description: "build remotely",
-		Command: []string{writeScript(t, body+`
+		Command: []string{
+			writeScript(t, body+`
 sleep 60 &
 echo $! > "$1/child.tmp" && mv "$1/child.tmp" "$1/child"
 wait
-`), state},
+`),
+			state,
+		},
 	}
 	subject, err := command.New(declaration, command.Options{})
 	if err != nil {
@@ -854,11 +860,14 @@ func TestAStoppedCallIsAskedToEndBeforeItIsKilled(t *testing.T) {
 	declaration := command.Declaration{
 		Name:        "build",
 		Description: "build remotely",
-		Command: []string{writeScript(t, `
+		Command: []string{
+			writeScript(t, `
 trap 'echo cleaned > "$1/cleanup"; exit 1' TERM
 touch "$1/ready"
 while true; do sleep 0.01; done
-`), state},
+`),
+			state,
+		},
 	}
 	subject, err := command.New(declaration, command.Options{})
 	if err != nil {
@@ -890,11 +899,14 @@ func TestAProcessLeftBehindByAFinishedCallIsStoppedAndCannotHoldItOpen(t *testin
 	declaration := command.Declaration{
 		Name:        "build",
 		Description: "build remotely",
-		Command: []string{writeScript(t, `
+		Command: []string{
+			writeScript(t, `
 sleep 60 &
 echo $! > "$1/child"
 echo done
-`), state},
+`),
+			state,
+		},
 	}
 	subject, err := command.New(declaration, command.Options{})
 	if err != nil {
@@ -1112,8 +1124,10 @@ func TestNamedStringParametersUseTheSharedIntentAndShellRendering(t *testing.T) 
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			declaration := command.Declaration{
-				Name: "offload", Description: "report the arguments", Subject: test.subject,
-				Command: []string{writeScript(t, `printf '%s\n' "$@"`)},
+				Name:        "offload",
+				Description: "report the arguments",
+				Subject:     test.subject,
+				Command:     []string{writeScript(t, `printf '%s\n' "$@"`)},
 				Parameters: []command.Parameter{
 					{Name: "intent", Kind: command.KindString, Description: "the intent", IsOptional: true},
 					{Name: "command", Kind: command.KindString, Description: "the shell command", IsOptional: true},
@@ -1165,8 +1179,10 @@ func TestNamedStringParametersUseTheSharedIntentAndShellRendering(t *testing.T) 
 
 func TestNonStringIntentAndCommandParametersKeepTheirOrdinaryRendering(t *testing.T) {
 	declaration := command.Declaration{
-		Name: "inspect", Description: "report the arguments", Subject: "intent",
-		Command: []string{writeScript(t, `printf '%s\n' "$@"`)},
+		Name:        "inspect",
+		Description: "report the arguments",
+		Subject:     "intent",
+		Command:     []string{writeScript(t, `printf '%s\n' "$@"`)},
 		Parameters: []command.Parameter{
 			{Name: "intent", Kind: command.KindInteger, Description: "an ordinary number"},
 			{Name: "command", Kind: command.KindBoolean, Description: "an ordinary flag"},

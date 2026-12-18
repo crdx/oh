@@ -29,7 +29,8 @@ func snapshottedTool() tool.Tool {
 
 func TestAChildPromptArraySurvivesToolFreezing(t *testing.T) {
 	original := tool.Implement(tool.Definition{
-		Name: "subagent", Description: "start agents",
+		Name:        "subagent",
+		Description: "start agents",
 		Schema: tool.Schema{tool.ObjectArray("subagents", "agent tasks", tool.Schema{
 			tool.String("prompt", "individual task"),
 		})},

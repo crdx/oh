@@ -72,7 +72,9 @@ func PermanentGrants(
 	if isShellGranted {
 		grants = append(grants,
 			ScopedPathGrant{
-				Path: filepath.Join(homeDirectory, ".cache"), Access: ReadAccess | WriteAccess, Kind: UnixSocketGrant,
+				Path:   filepath.Join(homeDirectory, ".cache"),
+				Access: ReadAccess | WriteAccess,
+				Kind:   UnixSocketGrant,
 			},
 			ScopedPathGrant{Path: sandbox.TmpDir, Access: ReadAccess | WriteAccess, Kind: UnixSocketGrant},
 		)

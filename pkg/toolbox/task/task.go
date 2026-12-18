@@ -50,7 +50,8 @@ func Describe(args Args) tool.CallRendering {
 		subject = "tasks"
 	}
 	rendering := tool.CallRendering{
-		Kind: "task_" + args.Action, Subject: subject,
+		Kind:          "task_" + args.Action,
+		Subject:       subject,
 		ReportsStatus: args.Action == ActionStatus || args.Action == ActionStop || args.Action == ActionRestart || args.Action == ActionDiscard,
 	}
 	if args.Name != "" {
