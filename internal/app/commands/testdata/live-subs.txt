@@ -28,7 +28,7 @@
 === /subs / 4 ===
         ╭── Subagents › 🦌 tame-impala ──────────────────────────────────────╮
         │ Finished                                                           │
-        │ › 🦌 tame-impala ✓                                              4s │
+        │ › ✓ 🦌 tame-impala                                              4s │
         │                                                                    │
         │                                                                    │
         │                                                                    │

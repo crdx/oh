@@ -2,12 +2,12 @@
 
             ╭── Subagents › 🐆 frugal-lynx ────────────────────────────────────────────────────────────────╮
             │ Running                        │ line 13                                                    ░│
-            │   🦦 frugal-otter (pa…  1m 30s │ line 14                                                    ░│
-            │ › 🐆 frugal-lynx            4s │ line 15                                                    ░│
+            │     🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
+            │ ›   🐆 frugal-lynx          4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   🐦 frugal-heron ✓         1m │ line 18                                                    ░│
-            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
+            │   ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
+            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
@@ -19,12 +19,12 @@
 
             ╭── Subagents › 🦦 frugal-otter (parser) ──────────────────────────────────────────────────────╮
             │ Running                        │ line 13                                                    ░│
-            │ › 🦦 frugal-otter (pa…  1m 30s │ line 14                                                    ░│
-            │   🐆 frugal-lynx            4s │ line 15                                                    ░│
+            │ ›   🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
+            │     🐆 frugal-lynx          4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   🐦 frugal-heron ✓         1m │ line 18                                                    ░│
-            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
+            │   ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
+            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
@@ -36,12 +36,12 @@
 
             ╭── Subagents › 🦦 frugal-otter (parser) ──────────────────────────────────────────────────────╮
             │ Running                        │ line 13                                                    ░│
-            │ › 🦦 frugal-otter (pa…  1m 30s │ line 14                                                    ░│
-            │   🐆 frugal-lynx            4s │ line 15                                                    ░│
+            │ ›   🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
+            │     🐆 frugal-lynx          4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   🐦 frugal-heron ✓         1m │ line 18                                                    ░│
-            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
+            │   ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
+            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
@@ -53,12 +53,12 @@
 
             ╭── Subagents › 🦦 frugal-otter (parser) ──────────────────────────────────────────────────────╮
             │ Running                        │ line 12                                                    ░│
-            │ › 🦦 frugal-otter (pa…  1m 30s │ line 13                                                    ░│
-            │   🐆 frugal-lynx            4s │ line 14                                                    ░│
+            │ ›   🦦 frugal-otter (…  1m 30s │ line 13                                                    ░│
+            │     🐆 frugal-lynx          4s │ line 14                                                    ░│
             │                                │ line 15                                                    ░│
             │ Finished                       │ line 16                                                    ░│
-            │   🐦 frugal-heron ✓         1m │ line 17                                                    ░│
-            │   🐦 frugal-wren ✗          3s │ line 18                                                    █│
+            │   ✓ 🐦 frugal-heron         1m │ line 17                                                    ░│
+            │   ✗ 🐦 frugal-wren          3s │ line 18                                                    █│
             │                                │ line 19                                                    █│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
@@ -70,12 +70,12 @@
 
             ╭── Subagents › 🦦 frugal-otter (parser) ──────────────────────────────────────────────────────╮
             │ Running                        │ line 12                                                    ░│
-            │ › 🦦 frugal-otter (pa…  1m 30s │ line 13                                                    ░│
-            │   🐆 frugal-lynx            4s │ line 14                                                    ░│
+            │ ›   🦦 frugal-otter (…  1m 30s │ line 13                                                    ░│
+            │     🐆 frugal-lynx          4s │ line 14                                                    ░│
             │                                │ line 15                                                    ░│
             │ Finished                       │ line 16                                                    ░│
-            │   🐦 frugal-heron ✓         1m │ line 17                                                    ░│
-            │   🐦 frugal-wren ✗          3s │ line 18                                                    █│
+            │   ✓ 🐦 frugal-heron         1m │ line 17                                                    ░│
+            │   ✗ 🐦 frugal-wren          3s │ line 18                                                    █│
             │                                │ line 19                                                    █│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
@@ -87,12 +87,12 @@
 
             ╭── Subagents › 🐦 frugal-wren ────────────────────────────────────────────────────────────────╮
             │ Running                        │ ✗ That subagent's conversation is gone                      │
-            │   🦦 frugal-otter (pa…  1m 30s │                                                             │
-            │   🐆 frugal-lynx            4s │                                                             │
+            │     🦦 frugal-otter (…  1m 30s │                                                             │
+            │     🐆 frugal-lynx          4s │                                                             │
             │                                │                                                             │
             │ Finished                       │                                                             │
-            │   🐦 frugal-heron ✓         1m │                                                             │
-            │ › 🐦 frugal-wren ✗          3s │                                                             │
+            │   ✓ 🐦 frugal-heron         1m │                                                             │
+            │ › ✗ 🐦 frugal-wren          3s │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
@@ -104,12 +104,12 @@
 
             ╭── Subagents › 🐦 frugal-heron ───────────────────────────────────────────────────────────────╮
             │ Running                        │ line 13                                                    ░│
-            │   🦦 frugal-otter (pa…  1m 30s │ line 14                                                    ░│
-            │   🐆 frugal-lynx            4s │ line 15                                                    ░│
+            │     🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
+            │     🐆 frugal-lynx          4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │ › 🐦 frugal-heron ✓         1m │ line 18                                                    ░│
-            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
+            │ › ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
+            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
@@ -121,12 +121,12 @@
 
             ╭── Subagents › 🐆 frugal-lynx ────────────────────────────────────────────────────────────────╮
             │ Running                        │ line 13                                                    ░│
-            │   🦦 frugal-otter (pa…  1m 30s │ line 14                                                    ░│
-            │ › 🐆 frugal-lynx            4s │ line 15                                                    ░│
+            │     🦦 frugal-otter (…  1m 30s │ line 14                                                    ░│
+            │ ›   🐆 frugal-lynx          4s │ line 15                                                    ░│
             │                                │ line 16                                                    ░│
             │ Finished                       │ line 17                                                    ░│
-            │   🐦 frugal-heron ✓         1m │ line 18                                                    ░│
-            │   🐦 frugal-wren ✗          3s │ line 19                                                    ░│
+            │   ✓ 🐦 frugal-heron         1m │ line 18                                                    ░│
+            │   ✗ 🐦 frugal-wren          3s │ line 19                                                    ░│
             │                                │ line 20                                                    █│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
@@ -138,12 +138,12 @@
 
       ╭── Subagents › 🐆 frugal-lynx ────────────────╮
       │ Running                                      │
-      │   🦦 frugal-otter (parser)            1m 30s │
-      │ › 🐆 frugal-lynx                          4s │
+      │     🦦 frugal-otter (parser)          1m 30s │
+      │ ›   🐆 frugal-lynx                        4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron ✓                       1m │
-      │   🐦 frugal-wren ✗                        3s │
+      │   ✓ 🐦 frugal-heron                       1m │
+      │   ✗ 🐦 frugal-wren                        3s │
       │                                              │
       │                                              │
       │                                              │
@@ -155,12 +155,12 @@
 
       ╭── Subagents › 🦦 frugal-otter (parser) ──────╮
       │ Running                                      │
-      │ › 🦦 frugal-otter (parser)            1m 30s │
-      │   🐆 frugal-lynx                          4s │
+      │ ›   🦦 frugal-otter (parser)          1m 30s │
+      │     🐆 frugal-lynx                        4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron ✓                       1m │
-      │   🐦 frugal-wren ✗                        3s │
+      │   ✓ 🐦 frugal-heron                       1m │
+      │   ✗ 🐦 frugal-wren                        3s │
       │                                              │
       │                                              │
       ├──────────────────────────────────────────────┤
@@ -206,12 +206,12 @@
 
       ╭── Subagents › 🦦 frugal-otter (parser) ──────╮
       │ Running                                      │
-      │ › 🦦 frugal-otter (parser)            1m 30s │
-      │   🐆 frugal-lynx                          4s │
+      │ ›   🦦 frugal-otter (parser)          1m 30s │
+      │     🐆 frugal-lynx                        4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron ✓                       1m │
-      │   🐦 frugal-wren ✗                        3s │
+      │   ✓ 🐦 frugal-heron                       1m │
+      │   ✗ 🐦 frugal-wren                        3s │
       │                                              │
       │                                              │
       ├──────────────────────────────────────────────┤
@@ -223,12 +223,12 @@
 
       ╭── Subagents › 🐦 frugal-wren ────────────────╮
       │ Running                                      │
-      │   🦦 frugal-otter (parser)            1m 30s │
-      │   🐆 frugal-lynx                          4s │
+      │     🦦 frugal-otter (parser)          1m 30s │
+      │     🐆 frugal-lynx                        4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron ✓                       1m │
-      │ › 🐦 frugal-wren ✗                        3s │
+      │   ✓ 🐦 frugal-heron                       1m │
+      │ › ✗ 🐦 frugal-wren                        3s │
       │                                              │
       │                                              │
       │                                              │
@@ -240,12 +240,12 @@
 
       ╭── Subagents › 🐦 frugal-heron ───────────────╮
       │ Running                                      │
-      │   🦦 frugal-otter (parser)            1m 30s │
-      │   🐆 frugal-lynx                          4s │
+      │     🦦 frugal-otter (parser)          1m 30s │
+      │     🐆 frugal-lynx                        4s │
       │                                              │
       │ Finished                                     │
-      │ › 🐦 frugal-heron ✓                       1m │
-      │   🐦 frugal-wren ✗                        3s │
+      │ › ✓ 🐦 frugal-heron                       1m │
+      │   ✗ 🐦 frugal-wren                        3s │
       │                                              │
       │                                              │
       │                                              │
@@ -257,12 +257,12 @@
 
       ╭── Subagents › 🐆 frugal-lynx ────────────────╮
       │ Running                                      │
-      │   🦦 frugal-otter (parser)            1m 30s │
-      │ › 🐆 frugal-lynx                          4s │
+      │     🦦 frugal-otter (parser)          1m 30s │
+      │ ›   🐆 frugal-lynx                        4s │
       │                                              │
       │ Finished                                     │
-      │   🐦 frugal-heron ✓                       1m │
-      │   🐦 frugal-wren ✗                        3s │
+      │   ✓ 🐦 frugal-heron                       1m │
+      │   ✗ 🐦 frugal-wren                        3s │
       │                                              │
       │                                              │
       │                                              │

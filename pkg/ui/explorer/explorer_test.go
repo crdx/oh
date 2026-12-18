@@ -281,7 +281,7 @@ func TestARowKeepsItsStatusRightAlignedAndElidesItsLabel(t *testing.T) {
 	}
 }
 
-func TestAMarkFollowsTheLabelInItsOwnStyleAndStaysOutOfTheTitle(t *testing.T) {
+func TestAMarkLeadsTheLabelInItsOwnStyleAndStaysOutOfTheTitle(t *testing.T) {
 	const columns = 20
 	mark := style.Failure("✗")
 	self := newFixture(t, "a", Item{Key: "a", Label: "a label much longer than the row", Mark: mark, Status: "1m 30s"})
@@ -290,11 +290,24 @@ func TestAMarkFollowsTheLabelInItsOwnStyleAndStaysOutOfTheTitle(t *testing.T) {
 		t.Errorf("got %q, want the mark in its own style", row)
 	}
 	plain := style.Plain(row)
-	if !strings.Contains(plain, "… ✗  1m 30s") || width.Of(plain) > columns-1 {
-		t.Errorf("got %q, want the elided label, the mark, then the status", plain)
+	if !strings.HasPrefix(plain, "› ✗ a lab") || !strings.Contains(plain, "…  1m 30s") || width.Of(plain) > columns-1 {
+		t.Errorf("got %q, want the mark, the elided label, then the status", plain)
 	}
 	if got := self.view.Title(); got != "Things"+titleSeparator+"a label much longer than the row" {
 		t.Errorf("got title %q, want it without the mark", got)
+	}
+}
+
+func TestLabelsLineUpWhetherOrNotTheirRowHasAMark(t *testing.T) {
+	self := newFixture(t, "a",
+		Item{Key: "a", Heading: "Running", Label: "build"},
+		Item{Key: "b", Heading: finished, Label: "check", Mark: style.Failure("✗")},
+		Item{Key: "c", Heading: finished, Label: "docs", Mark: style.Success("✓")},
+	)
+	rows := listText(self.view.Draw(60, 6))
+	want := []string{"Running", "›   build", "", finished, "  ✗ check", "  ✓ docs"}
+	if !slices.Equal(rows, want) {
+		t.Errorf("got %q, want %q", rows, want)
 	}
 }
 

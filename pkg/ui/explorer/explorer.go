@@ -229,6 +229,10 @@ func (self *View) visibleList(columns int, lines int) []string {
 func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
 	var rows []string
 	first, end := 0, 0
+	markColumns := 0
+	for _, item := range self.items {
+		markColumns = max(markColumns, width.Of(item.Mark))
+	}
 	groupStart := 0
 	for index, item := range self.items {
 		isFirstOfGroup := index == 0 || item.Heading != self.items[index-1].Heading
@@ -245,7 +249,7 @@ func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
 		if isFirstOfGroup {
 			start = groupStart
 		}
-		rows = append(rows, self.itemRow(item, item.Key == chosenKey, columns))
+		rows = append(rows, self.itemRow(item, item.Key == chosenKey, columns, markColumns))
 		if item.Key == chosenKey {
 			first, end = start, len(rows)
 		}
@@ -253,25 +257,25 @@ func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
 	return rows, first, end
 }
 
-func (self *View) itemRow(item Item, isChosen bool, columns int) string {
+func (self *View) itemRow(item Item, isChosen bool, columns int, markColumns int) string {
 	marker := unchosenMarker
 	if isChosen {
 		marker = chosenMarker
 	}
-	label := marker + item.Label
 	mark := ""
-	if item.Mark != "" {
-		mark = " " + item.Mark
+	if markColumns > 0 {
+		mark = item.Mark + strings.Repeat(" ", markColumns-width.Of(item.Mark)+1)
 	}
+	label := item.Label
 	if columns > 0 && item.Status != "" {
-		room := columns - width.Of(item.Status) - statusGap - width.Of(mark)
-		label = width.Elide(label, max(width.Of(marker)+1, room))
+		room := columns - width.Of(item.Status) - statusGap - width.Of(marker) - width.Of(mark)
+		label = width.Elide(label, max(1, room))
 	}
+	rowStyle := style.Normal
 	if isChosen && !self.isReading {
-		label = style.ChosenRow.ForceOver(label) + mark
-	} else {
-		label = style.Normal.ForceOver(label) + mark
+		rowStyle = style.ChosenRow
 	}
+	label = rowStyle.ForceOver(marker) + mark + rowStyle.ForceOver(label)
 	if item.Status == "" {
 		return elide(label, columns)
 	}

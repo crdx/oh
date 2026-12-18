@@ -232,47 +232,47 @@
 --- open / 96 columns ---
          ╭── Subagents › 🐦 calm-wren ────────────────────────────────────────────────╮
          │ Running                      █ │ line 19                                  ░│
-         │ › 🐦 calm-wren               █ │ line 20                                  ░│
+         │ ›   🐦 calm-wren             █ │ line 20                                  ░│
          │                              ░ │ line 21                                  ░│
          │ Finished                     ░ │ line 22                                  ░│
-         │   swift-01 ✓               — ░ │ line 23                                  ░│
-         │   swift-02 ✓               — ░ │ line 24                                  █│
+         │   ✓ swift-01               — ░ │ line 23                                  ░│
+         │   ✓ swift-02               — ░ │ line 24                                  █│
          ╰──────────────────────────────────────────────────────── Claude Haiku@med ──╯
 --- page down / 96 columns ---
          ╭── Subagents › 🐦 calm-wren ────────────────────────────────────────────────╮
          │ Running                      █ │ line 19                                  ░│
-         │ › 🐦 calm-wren               █ │ line 20                                  ░│
+         │ ›   🐦 calm-wren             █ │ line 20                                  ░│
          │                              ░ │ line 21                                  ░│
          │ Finished                     ░ │ line 22                                  ░│
-         │   swift-01 ✓               — ░ │ line 23                                  ░│
-         │   swift-02 ✓               — ░ │ line 24                                  █│
+         │   ✓ swift-01               — ░ │ line 23                                  ░│
+         │   ✓ swift-02               — ░ │ line 24                                  █│
          ╰──────────────────────────────────────────────────────── Claude Haiku@med ──╯
 --- narrower / 52 columns ---
      ╭── Subagents › 🐦 calm-wren ────────────╮
      │ Running                              █ │
-     │ › 🐦 calm-wren                       █ │
+     │ ›   🐦 calm-wren                     █ │
      │                                      ░ │
      │ Finished                             ░ │
-     │   swift-01 ✓                       — ░ │
-     │   swift-02 ✓                       — ░ │
+     │   ✓ swift-01                       — ░ │
+     │   ✓ swift-02                       — ░ │
      ╰──────────────────── Claude Haiku@med ──╯
 --- end / 52 columns ---
      ╭── Subagents › swift-12 ────────────────╮
-     │   swift-07 ✓                       — ░ │
-     │   swift-08 ✓                       — ░ │
-     │   swift-09 ✓                       — ░ │
-     │   swift-10 ✓                       — ░ │
-     │   swift-11 ✓                       — █ │
-     │ › swift-12 ✓                       — █ │
+     │   ✓ swift-07                       — ░ │
+     │   ✓ swift-08                       — ░ │
+     │   ✓ swift-09                       — ░ │
+     │   ✓ swift-10                       — ░ │
+     │   ✓ swift-11                       — █ │
+     │ › ✓ swift-12                       — █ │
      ╰──────────────────── Claude Haiku@med ──╯
 --- home / 52 columns ---
      ╭── Subagents › 🐦 calm-wren ────────────╮
      │ Running                              █ │
-     │ › 🐦 calm-wren                       █ │
+     │ ›   🐦 calm-wren                     █ │
      │                                      ░ │
      │ Finished                             ░ │
-     │   swift-01 ✓                       — ░ │
-     │   swift-02 ✓                       — ░ │
+     │   ✓ swift-01                       — ░ │
+     │   ✓ swift-02                       — ░ │
      ╰──────────────────── Claude Haiku@med ──╯
 === //help ===
 --- open / 96 columns ---
@@ -323,55 +323,55 @@
 === task output watch ===
 --- open / 96 columns ---
          ╭── Task: watch ─────────────────────────────────────────────────────────────╮
-         │ Reading files                                                             ░│
-         │     first                                                                 ░│
-         │     second                                                                ░│
-         │                                                                           ░│
-         │ A longer line of output that wraps across the narrow window.              █│
-         │ Still watching.                                                           █│
+         │ Reading files                                                              │
+         │     first                                                                  │
+         │     second                                                                 │
+         │                                                                            │
+         │ A longer line of output that wraps across the narrow window.               │
+         │ Still watching.                                                            │
          ╰────────────────────────────────────────────────────────────── 5s ─ run 3 ──╯
 --- home before paging / 96 columns ---
          ╭── Task: watch ─────────────────────────────────────────────────────────────╮
-         │ failed to open input                                                      █│
-         │                                                                           █│
-         │                                                                           ░│
-         │                                                                           ░│
-         │                                                                           ░│
-         │                                                                           ░│
-         ╰──────────────────────────────────────────────────── ✗ run 1 ─ [exited 1] ──╯
+         │ Reading files                                                              │
+         │     first                                                                  │
+         │     second                                                                 │
+         │                                                                            │
+         │ A longer line of output that wraps across the narrow window.               │
+         │ Still watching.                                                            │
+         ╰────────────────────────────────────────────────────────────── 5s ─ run 3 ──╯
 --- page down / 96 columns ---
          ╭── Task: watch ─────────────────────────────────────────────────────────────╮
-         │ processed two files                                                       ░│
-         │                                                                           ░│
-         │                                                                           █│
-         │                                                                           █│
-         │                                                                           ░│
-         │                                                                           ░│
-         ╰───────────────────────────────────────────────────────────────── ✓ run 2 ──╯
+         │ Reading files                                                              │
+         │     first                                                                  │
+         │     second                                                                 │
+         │                                                                            │
+         │ A longer line of output that wraps across the narrow window.               │
+         │ Still watching.                                                            │
+         ╰────────────────────────────────────────────────────────────── 5s ─ run 3 ──╯
 --- narrower / 52 columns ---
      ╭── Task: watch ─────────────────────────╮
-     │ processed two files                   ░│
-     │                                       ░│
+     │     first                             ░│
+     │     second                            █│
      │                                       █│
-     │                                       █│
-     │                                       ░│
-     │                                       ░│
-     ╰───────────────────────────── ✓ run 2 ──╯
+     │ A longer line of output that wraps    █│
+     │ across the narrow window.             █│
+     │ Still watching.                       █│
+     ╰────────────────────────── 5s ─ run 3 ──╯
 --- end / 52 columns ---
      ╭── Task: watch ─────────────────────────╮
      │     first                             ░│
-     │     second                            ░│
-     │                                       ░│
-     │ A longer line of output that wraps    ░│
-     │ across the narrow window.             ░│
+     │     second                            █│
+     │                                       █│
+     │ A longer line of output that wraps    █│
+     │ across the narrow window.             █│
      │ Still watching.                       █│
      ╰────────────────────────── 5s ─ run 3 ──╯
 --- home / 52 columns ---
      ╭── Task: watch ─────────────────────────╮
-     │ failed to open input                  █│
+     │ Reading files                         █│
+     │     first                             █│
+     │     second                            █│
      │                                       █│
-     │                                       ░│
-     │                                       ░│
-     │                                       ░│
-     │                                       ░│
-     ╰──────────────── ✗ run 1 ─ [exited 1] ──╯
+     │ A longer line of output that wraps    █│
+     │ across the narrow window.             ░│
+     ╰────────────────────────── 5s ─ run 3 ──╯

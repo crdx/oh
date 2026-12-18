@@ -179,8 +179,8 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 		heading string
 		tasks   []string
 	}{
-		{tr.RunningHeading, []string{"queued", "running", "stopping"}},
-		{tr.FinishedHeading, []string{"done ✓", "failed ✗", "stopped –", "timed_out ✗"}},
+		{tr.RunningHeading, []string{"  queued", "  running", "  stopping"}},
+		{tr.FinishedHeading, []string{"✓ done", "✗ failed", "– stopped", "✗ timed_out"}},
 	} {
 		lines := strings.Split(groups[index], "\n")
 		if len(lines) != len(group.tasks)+1 || lines[0] != group.heading {
