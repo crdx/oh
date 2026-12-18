@@ -199,29 +199,28 @@ func TestGoldenLiveTasksStayAtTheTopWhenTheLastTaskFinishes(t *testing.T) {
 func TestGoldenLongFailuresStayReadableAcrossRuns(t *testing.T) {
 	const failure = "The command stopped because it received SIGKILL"
 	start := time.Unix(100, 0)
-	content := taskOutputDialog(tasks.Snapshot{
+	snapshot := tasks.Snapshot{
 		ID: "docs", Run: 2, State: tasks.Failed, StartedAt: start, EndedAt: start.Add(time.Minute),
 		Failure: failure, Output: failure,
 		Previous: []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "starting", Failure: failure}},
-	}, call.Label{})
-	dialog := overlay.New(modal.New(content))
+	}
+	contents := []modal.Content{
+		taskOutputDialog(snapshot, describeNoCall),
+		runOutputDialog(snapshot, snapshot.Previous[0], describeNoCall),
+	}
 	var frames strings.Builder
-	for _, test := range []struct {
-		columns int
-		code    key.Code
-	}{
-		{52, key.Unknown}, {52, key.Home}, {52, key.End}, {120, key.Home}, {120, key.End},
-	} {
-		dialog.Apply(key.Key{Code: test.code})
-		screen := vt.New(test.columns, 6)
-		if err := screen.Play(dialog.Frame(test.columns, 6)); err != nil {
-			t.Fatal(err)
+	for _, columns := range []int{52, 120} {
+		for _, content := range contents {
+			screen := vt.New(columns, 6)
+			if err := screen.Play(overlay.New(modal.New(content)).Frame(columns, 6)); err != nil {
+				t.Fatal(err)
+			}
+			frame := strings.Join(screen.OnScreen(), "\n")
+			if strings.Count(frame, "SIGKILL") != 1 {
+				t.Fatalf("expected the complete reason exactly once:\n%s", frame)
+			}
+			fmt.Fprintln(&frames, frame)
 		}
-		frame := strings.Join(screen.OnScreen(), "\n")
-		if strings.Count(frame, "SIGKILL") != 1 {
-			t.Fatalf("expected the complete reason exactly once:\n%s", frame)
-		}
-		fmt.Fprintln(&frames, frame)
 	}
 	assertGolden(t, "task-failure.txt", frames.String())
 }
@@ -245,7 +244,7 @@ func TestGoldenColourlessActivityStates(t *testing.T) {
 				task.Failure = "exit status 1"
 			}
 			listing = append(listing, task)
-			fmt.Fprintln(&output, taskOutputDialog(task, call.Label{}).Status)
+			fmt.Fprintln(&output, taskOutputDialog(task, describeNoCall).Status)
 		}
 		environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot { return listing })
 		environment.subagents.Progress = func() []SubagentProgress {
@@ -307,7 +306,7 @@ func TestGoldenIdenticalTaskOutputRewrapsWhenHistoryChanges(t *testing.T) {
 			t.Helper()
 			dialog.Refresh(time.Now())
 			frame := dialog.Frame(columns, lines)
-			reopened := overlay.New(modal.New(taskOutputDialog(task, call.Label{}))).Frame(columns, lines)
+			reopened := overlay.New(modal.New(taskOutputDialog(task, describeNoCall))).Frame(columns, lines)
 			if frame != reopened {
 				t.Errorf("%s: live output differs from reopening the task:\n%s\nwant:\n%s", label, style.Plain(frame), style.Plain(reopened))
 			}
@@ -327,4 +326,8 @@ func TestGoldenIdenticalTaskOutputRewrapsWhenHistoryChanges(t *testing.T) {
 		capture("same output without history")
 		assertGolden(t, "task-output-respawn.txt", output.String())
 	})
+}
+
+func describeNoCall(tasks.Snapshot) call.Label {
+	return call.Label{}
 }

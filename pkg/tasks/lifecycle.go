@@ -66,10 +66,19 @@ func pattern(limit int) string {
 	return fmt.Sprintf("[a-z0-9-]{1,%d}", limit)
 }
 
-func (self *Manager) availableName(name string) (string, error) {
-	if self.entries[name] == nil {
-		return name, nil
+func (self *Manager) claimName(name string, isDetached bool) (string, *entry, error) {
+	current := self.entries[name]
+	if current == nil {
+		return name, nil, nil
 	}
+	if isDetached && isReplaceable(current) {
+		return name, current, nil
+	}
+	numberedID, err := self.numberedName(name)
+	return numberedID, nil, err
+}
+
+func (self *Manager) numberedName(name string) (string, error) {
 	for number := 1; ; number++ {
 		candidate := fmt.Sprintf("%s-%d", name, number)
 		if len(candidate) > IDLengthLimit {
@@ -79,6 +88,10 @@ func (self *Manager) availableName(name string) (string, error) {
 			return candidate, nil
 		}
 	}
+}
+
+func isReplaceable(current *entry) bool {
+	return !isLive(current.snapshot.State) && current.users == 0 && !current.isRestarting && !current.isDiscarding
 }
 
 func (self *Manager) BindTool(name string, prepare Preparation) {
@@ -350,7 +363,13 @@ func cloneSnapshot(snapshot Snapshot) Snapshot {
 
 func previousRuns(snapshot Snapshot) []RunOutcome {
 	previous := append(slices.Clone(snapshot.Previous), RunOutcome{
-		Run: snapshot.Run, State: snapshot.State, Output: snapshot.Output, Failure: snapshot.Failure,
+		Run:        snapshot.Run,
+		State:      snapshot.State,
+		Output:     snapshot.Output,
+		Failure:    snapshot.Failure,
+		Invocation: cloneInvocation(snapshot.Invocation),
+		StartedAt:  snapshot.StartedAt,
+		EndedAt:    snapshot.EndedAt,
 	})
 	if len(previous) > PreviousRunLimit {
 		previous = previous[len(previous)-PreviousRunLimit:]

@@ -36,6 +36,26 @@ func TestTheTaskToolRetainsPreviousRunOutput(t *testing.T) {
 	}
 }
 
+func TestTheTaskToolNamesTheArgumentsOfAnEarlierRunThatDiffer(t *testing.T) {
+	manager := tasks.New(t.Context())
+	defer manager.Close()
+	old := &tasks.Invocation{Arguments: `{"command":"old"}`}
+	current := &tasks.Invocation{Arguments: `{"command":"new"}`}
+	manager.Restore([]tasks.Snapshot{{
+		ID: "dev", State: tasks.Done, Run: 3, Output: "third", Invocation: current,
+		Previous: []tasks.RunOutcome{
+			{Run: 1, State: tasks.Failed, Output: "first", Invocation: old},
+			{Run: 2, State: tasks.Done, Output: "second", Invocation: current},
+		},
+	}})
+	output := perform(t, manager, `{"action":"output","name":"dev"}`)
+	for _, want := range []string{"run 1, with arguments {\"command\":\"old\"}: failed\nfirst", "run 2: done\nsecond", "third"} {
+		if !strings.Contains(output, want) {
+			t.Errorf("output %q lacks %q", output, want)
+		}
+	}
+}
+
 func TestTaskActionsRenderCompleteSubjects(t *testing.T) {
 	for _, test := range []struct {
 		arguments task.Args

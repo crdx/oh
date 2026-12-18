@@ -15,6 +15,7 @@ const testHost = "127.0.0.1"
 
 type recordingOwners struct {
 	states    map[string]tasks.State
+	ports     map[string]uint16
 	forgotten []Route
 }
 
@@ -23,8 +24,12 @@ func (self *recordingOwners) Status(id string) (tasks.Snapshot, error) {
 	if !exists {
 		return tasks.Snapshot{}, errors.New("there is no such task")
 	}
+	snapshot := tasks.Snapshot{ID: id, State: state}
+	if port, isKnown := self.ports[id]; isKnown {
+		snapshot.Invocation = &tasks.Invocation{ForwardPort: port}
+	}
 
-	return tasks.Snapshot{ID: id, State: state}, nil
+	return snapshot, nil
 }
 
 func (self *recordingOwners) ForgetPort(id string, port uint16) bool {
@@ -469,6 +474,25 @@ func TestATaskTakesOverAForwardWhoseTaskHasEnded(t *testing.T) {
 	}
 	if notice, _ := ForwardNotice(<-ports.Changes()); notice != "Port 8080 now belongs to task docs-1." {
 		t.Errorf("got notice %q, want the port handed to the new task", notice)
+	}
+}
+
+func TestATaskTakesOverAForwardWhoseNamedTaskNoLongerForwardsIt(t *testing.T) {
+	var forwarded []uint16
+	ports := NewForwards(recordingForwarder(&forwarded), testHost)
+	owners := &recordingOwners{states: map[string]tasks.State{"docs": tasks.Running}, ports: map[string]uint16{"docs": 8080}}
+	ports.SetOwners(owners)
+	access := ports.ForModel()
+
+	if _, err := access.Forward(8080, "docs"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := access.Forward(8080, "api"); err == nil {
+		t.Fatal("a port that its running task forwards was taken by another")
+	}
+	owners.ports["docs"] = 0
+	if _, err := access.Forward(8080, "api"); err != nil {
+		t.Fatalf("got %v, want the forward taken from a task that no longer asks for it", err)
 	}
 }
 

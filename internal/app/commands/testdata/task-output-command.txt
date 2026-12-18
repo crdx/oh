@@ -133,25 +133,25 @@
       ╭── Task: serve ───────────────────────────────╮
       │ $ just serve                                 │
       │ ─────────────────────────────────────────────│
-      │ listening                                   ░│
-      │                                             ░│
-      │                                             ░│
-      │                                             █│
-      │                                             █│
-      │                                             █│
+      │ listening                                    │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
       ╰───────────────────────────────────── run 2 ──╯
 
-=== earlier runs, first run (60 columns) ===
+=== earlier runs, run 1 (60 columns) ===
 
       ╭── Task: serve ───────────────────────────────╮
-      │ $ just serve                                 │
-      │ ─────────────────────────────────────────────│
-      │ port in use                                 █│
-      │                                             █│
-      │                                             █│
-      │                                             ░│
-      │                                             ░│
-      │                                             ░│
+      │ port in use                                  │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
       ╰────────────────────── ✗ run 1 ─ [exited 1] ──╯
 
 === earlier runs (32 columns) ===
@@ -159,23 +159,75 @@
    ╭── Task: serve ─────────╮
    │ $ just serve           │
    │ ───────────────────────│
-   │ listening             ░│
-   │                       ░│
-   │                       ░│
-   │                       █│
-   │                       █│
-   │                       █│
+   │ listening              │
+   │                        │
+   │                        │
+   │                        │
+   │                        │
+   │                        │
    ╰─────────────── run 2 ──╯
 
-=== earlier runs, first run (32 columns) ===
+=== earlier runs, run 1 (32 columns) ===
+
+   ╭── Task: serve ─────────╮
+   │ port in use            │
+   │                        │
+   │                        │
+   │                        │
+   │                        │
+   │                        │
+   ├────────────────────────┤
+   │ ✗ run 1 ─ [exited 1]   │
+   ╰────────────────────────╯
+
+=== an earlier run of another command (60 columns) ===
+
+      ╭── Task: serve ───────────────────────────────╮
+      │ $ just serve --port 8001                     │
+      │ ─────────────────────────────────────────────│
+      │ listening                                    │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      ╰───────────────────────────────────── run 2 ──╯
+
+=== an earlier run of another command, run 1 (60 columns) ===
+
+      ╭── Task: serve ───────────────────────────────╮
+      │ $ just serve                                 │
+      │ ─────────────────────────────────────────────│
+      │ port in use                                  │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      ╰────────────────────── ✗ run 1 ─ [exited 1] ──╯
+
+=== an earlier run of another command (32 columns) ===
+
+   ╭── Task: serve ─────────╮
+   │ $ just serve --port    │
+   │       8001             │
+   │ ───────────────────────│
+   │ listening              │
+   │                        │
+   │                        │
+   │                        │
+   │                        │
+   ╰─────────────── run 2 ──╯
+
+=== an earlier run of another command, run 1 (32 columns) ===
 
    ╭── Task: serve ─────────╮
    │ $ just serve           │
    │ ───────────────────────│
-   │ port in use           █│
-   │                       █│
-   │                       ░│
-   │                       ░│
+   │ port in use            │
+   │                        │
+   │                        │
+   │                        │
    ├────────────────────────┤
    │ ✗ run 1 ─ [exited 1]   │
    ╰────────────────────────╯

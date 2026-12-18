@@ -54,10 +54,13 @@ var ErrClosed = errors.New("the task supervisor is closed")
 var errSessionClosed = stop.BecauseOf("the session closed", ErrClosed)
 
 type RunOutcome struct {
-	Run     int    `json:"run"`
-	State   State  `json:"state"`
-	Output  string `json:"output"`
-	Failure string `json:"failure"`
+	Run        int         `json:"run"`
+	State      State       `json:"state"`
+	Output     string      `json:"output"`
+	Failure    string      `json:"failure"`
+	Invocation *Invocation `json:"invocation,omitempty"`
+	StartedAt  time.Time   `json:"started_at,omitzero"`
+	EndedAt    time.Time   `json:"ended_at,omitzero"`
 }
 
 type Invocation struct {
@@ -539,7 +542,7 @@ func (self *Manager) startLocked(
 			return Snapshot{}, err
 		}
 		var err error
-		id, err = self.availableName(options.Name)
+		id, options.replaces, err = self.claimName(options.Name, isDetached)
 		if err != nil {
 			return Snapshot{}, err
 		}
@@ -761,13 +764,7 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 		self.conclusions = append(self.conclusions, conclusion)
 	}
 	if isRespawning {
-		current.snapshot.Previous = append(slices.Clone(current.snapshot.Previous), RunOutcome{
-			Run: current.snapshot.Run, State: current.snapshot.State,
-			Output: current.snapshot.Output, Failure: current.snapshot.Failure,
-		})
-		if len(current.snapshot.Previous) > PreviousRunLimit {
-			current.snapshot.Previous = current.snapshot.Previous[len(current.snapshot.Previous)-PreviousRunLimit:]
-		}
+		current.snapshot.Previous = previousRuns(current.snapshot)
 		current.snapshot.Run++
 		current.snapshot.State = Running
 		current.snapshot.StartedAt = self.now()

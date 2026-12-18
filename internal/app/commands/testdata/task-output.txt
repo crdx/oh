@@ -42,15 +42,22 @@
       ╰───────────────── waiting for user approval ──╯
 === with earlier runs ===
       ╭── Task: watch ───────────────────────────────╮
-      │                                             ░│
-      │                                             ░│
-      │                                             █│
-      │                                             █│
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
       ╰───────────────────────────────────── run 3 ──╯
-=== with earlier runs (first run) ===
+=== with earlier runs (run 1) ===
       ╭── Task: watch ───────────────────────────────╮
-      │ crash: port in use                          █│
-      │                                             ░│
-      │                                             ░│
-      │                                             ░│
+      │ crash: port in use                           │
+      │                                              │
+      │                                              │
+      │                                              │
       ╰────────────────────── ✗ run 1 ─ [exited 1] ──╯
+=== with earlier runs (run 2) ===
+      ╭── Task: watch ───────────────────────────────╮
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      ╰─────────────────────────────────── ✓ run 2 ──╯

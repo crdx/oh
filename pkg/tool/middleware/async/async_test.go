@@ -241,6 +241,33 @@ func TestANamedCallKeepsItsNameOnceItFinishesWithoutReporting(t *testing.T) {
 	})
 }
 
+func TestANamedLaunchTellsTheModelItsRun(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := tasks.New(t.Context())
+		defer manager.Close()
+		release := make(chan struct{})
+		close(release)
+		runs := 0
+		subject := async.Tool(heldTool(release, &runs), manager, async.Options{})
+		async.Bind(subject, subject.Schema())
+		want := []string{
+			"backgrounded (named \"docs\"); end your turn to wait",
+			"backgrounded (named \"docs\", run 2); end your turn to wait",
+		}
+		for _, expected := range want {
+			call, err := subject.Parse(`{"command":"serve docs","background":true,"task_name":"docs"}`)
+			if err != nil {
+				t.Fatal(err)
+			}
+			receipt, err := call.Exec(t.Context())
+			if err != nil || receipt.Output != expected {
+				t.Errorf("named launch returned %+v, %v; want %q", receipt, err, expected)
+			}
+			synctest.Wait()
+		}
+	})
+}
+
 func TestANamedForegroundCallHandsOffAfterTheForegroundLimitWithoutRestarting(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())

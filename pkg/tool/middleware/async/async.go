@@ -67,7 +67,7 @@ func (self configuredTool) Schema() tool.Schema {
 	schema = append(
 		schema,
 		tool.Boolean("background", "start this call as a background task").Optional(),
-		tool.String("task_name", "an optional name; use a single word matching "+tasks.NamePattern()+", such as build or docs; never add a number yourself, since a repeated name is numbered automatically").Optional(),
+		tool.String("task_name", "an optional name; use a single word matching "+tasks.NamePattern()+", such as build or docs; reuse a finished task's name to start its next run; never add a number yourself, since a name still running is numbered automatically").Optional(),
 	)
 	if self.options.PublishPort != nil {
 		schema = append(schema, tool.Integer("forward_port", "a fixed server TCP port to make reachable to the user when starting a background task").Optional())
@@ -264,6 +264,9 @@ func (self scheduledCall) Exec(ctx context.Context) (tool.ToolCallResult, error)
 	}
 	snapshot = conclusion.Snapshot
 	receipt := fmt.Sprintf("backgrounded (named %q); end your turn to wait", snapshot.ID)
+	if snapshot.Run > 1 {
+		receipt = fmt.Sprintf("backgrounded (named %q, run %d); end your turn to wait", snapshot.ID, snapshot.Run)
+	}
 	if port != 0 {
 		publication, state := self.manager.AwaitPublication(ctx, snapshot.ID, tasks.PublicationLimit)
 		receipt += "\n" + tasks.PublicationReceipt(publication, state, port)

@@ -7,10 +7,10 @@
   ╰──────────── 0s ──╯
 === same output after respawn ===
   ╭── Task: docs ────╮
-  │ 123456789012345 ░│
-  │ 6               ░│
-  │                 █│
-  │                 █│
+  │ 1234567890123456 │
+  │                  │
+  │                  │
+  │                  │
   ╰──── 0s ─ run 2 ──╯
 === same output without history ===
   ╭── Task: docs ────╮

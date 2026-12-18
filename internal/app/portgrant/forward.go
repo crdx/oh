@@ -377,8 +377,14 @@ func (self *Forwards) isHeld(route Route) bool {
 		return true
 	}
 	snapshot, err := self.owners.Status(route.TaskName)
+	if err != nil {
+		return true
+	}
+	if snapshot.Invocation != nil && snapshot.Invocation.ForwardPort != route.Port {
+		return false
+	}
 
-	return err != nil || snapshot.State.IsLive()
+	return snapshot.State.IsLive()
 }
 
 func (self *Forwards) release(route Route) {

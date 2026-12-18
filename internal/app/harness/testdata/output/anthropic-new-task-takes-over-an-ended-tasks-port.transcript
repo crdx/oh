@@ -53,25 +53,13 @@ serve the docs again on the same port
 ## Tool calls · +0s
 
 ```
-bash: bash [toolu_3]
-```
-
-## Port forward · 1 forwarded port · changed port 8000 · +0s
-
-```
-Port 8000 now belongs to task docs-1.
-```
-
-## Tool calls · +0s
-
-```
-bash [info, 2 lines, 136B, toolu_3]
+bash: bash [info, 2 lines, 141B, toolu_3]
 ```
 
 ## Task run ended · +0s
 
 ````
-Task `docs-1` (`bash`) finished after 0.0s
+Task `docs` (`bash`) run 2 finished after 0.0s
 
 ```
 server ready

@@ -134,7 +134,7 @@ func act(ctx context.Context, manager *tasks.Manager, args Args) (string, error)
 func describeOutput(snapshot tasks.Snapshot) string {
 	lines := []string{describe(snapshot)}
 	for _, previous := range snapshot.Previous {
-		line := fmt.Sprintf("run %d: %s", previous.Run, previous.State)
+		line := runLabel(previous, snapshot.Invocation) + ": " + string(previous.State)
 		if previous.Failure != "" {
 			line += " — " + previous.Failure
 		}
@@ -153,6 +153,14 @@ func describeOutput(snapshot tasks.Snapshot) string {
 		lines[0] += "; no output"
 	}
 	return strings.Join(lines, "\n")
+}
+
+func runLabel(previous tasks.RunOutcome, current *tasks.Invocation) string {
+	label := fmt.Sprintf("run %d", previous.Run)
+	if previous.Invocation != nil && (current == nil || previous.Invocation.Arguments != current.Arguments) {
+		label += ", with arguments " + previous.Invocation.Arguments
+	}
+	return label
 }
 
 func describe(snapshot tasks.Snapshot) string {

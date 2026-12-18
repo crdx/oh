@@ -35,6 +35,7 @@
 
 - Show foreground tasks in the dialog with f
 - Drop the task tool's prune action; oh keeps the newest 100 finished tasks
+- Start a finished task's next run when a new background task reuses its name
 - Allow new tasks to take forwarded ports from finished tasks
 - Refuse the rest of a batch's approvals once one goes unanswered
 - Only count down the approval timer while the machine is idle

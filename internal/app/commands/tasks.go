@@ -2,6 +2,7 @@ package commands
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -29,6 +30,8 @@ const (
 	discardTaskKey     = 'd'
 	foregroundTasksKey = 'f'
 )
+
+const runKeySeparator = "/"
 
 type Tasks struct {
 	List         func() []tasks.Snapshot
@@ -72,28 +75,49 @@ func tasksDialog(context slash.Context, managedTasks Tasks) *explorer.View {
 		Empty:       tr.NoTasks,
 		InitialItem: initialActivityItem(items()),
 		Items:       items,
-		Open: func(name string) overlay.Content {
-			return modal.Live(func() (modal.Content, error) { return managedTasks.outputDialog(name) })
+		Open: func(key string) overlay.Content {
+			return modal.Live(func() (modal.Content, error) { return managedTasks.outputDialog(key) })
 		},
 		Actions: managedTasks.actions(context, &isForegroundShown),
 	})
 }
 
-func (self Tasks) outputDialog(name string) (modal.Content, error) {
+func (self Tasks) outputDialog(key string) (modal.Content, error) {
+	name, run, isEarlierRun := parseRunKey(key)
 	snapshot, err := self.Output(name)
 	if err != nil {
 		return modal.Content{}, err
 	}
-	var command call.Label
-	if snapshot.Invocation != nil {
-		command = self.DescribeCall(snapshot)
+	if !isEarlierRun {
+		return taskOutputDialog(snapshot, self.DescribeCall), nil
 	}
-	return taskOutputDialog(snapshot, command), nil
+	for _, previous := range snapshot.Previous {
+		if previous.Run == run {
+			return runOutputDialog(snapshot, previous, self.DescribeCall), nil
+		}
+	}
+	return modal.Content{}, fmt.Errorf(tr.TaskRunGone, run, snapshot.ID)
+}
+
+func runKey(name string, run int) string {
+	return name + runKeySeparator + strconv.Itoa(run)
+}
+
+func parseRunKey(key string) (string, int, bool) {
+	name, runText, isRunKey := strings.Cut(key, runKeySeparator)
+	if !isRunKey {
+		return key, 0, false
+	}
+	run, err := strconv.Atoi(runText)
+	return name, run, err == nil
 }
 
 func (self Tasks) actions(context slash.Context, isForegroundShown *bool) []explorer.Action {
 	report := func(run func(slash.Context, Tasks, string) error) func(string) {
 		return func(name string) {
+			if _, _, isEarlierRun := parseRunKey(name); isEarlierRun {
+				return
+			}
 			if err := run(context, self, name); err != nil {
 				context.PlainNotice(style.Error(err))
 			}
@@ -115,6 +139,9 @@ func (self Tasks) items(isForegroundIncluded bool) []explorer.Item {
 	var activities []activity
 	for _, task := range list() {
 		activities = append(activities, taskActivity(task))
+		for _, previous := range task.Previous {
+			activities = append(activities, runActivity(task.ID, previous))
+		}
 	}
 	return activityItems(activities)
 }
@@ -122,7 +149,7 @@ func (self Tasks) items(isForegroundIncluded bool) []explorer.Item {
 func taskActivity(snapshot tasks.Snapshot) activity {
 	return activity{
 		key:      snapshot.ID,
-		label:    strutil.Flatten(snapshot.ID),
+		label:    runLabel(snapshot.ID, snapshot.Run),
 		state:    snapshot.State.Spoken(),
 		outcome:  taskRowState(snapshot.State),
 		isLive:   snapshot.State.IsLive(),
@@ -131,6 +158,26 @@ func taskActivity(snapshot tasks.Snapshot) activity {
 		duration: snapshot.ActiveDuration(time.Now()),
 		endedAt:  snapshot.EndedAt,
 	}
+}
+
+func runActivity(name string, previous tasks.RunOutcome) activity {
+	isTimed := !previous.StartedAt.IsZero() && !previous.EndedAt.IsZero()
+	return activity{
+		key:      runKey(name, previous.Run),
+		label:    runLabel(name, previous.Run),
+		state:    previous.State.Spoken(),
+		outcome:  taskRowState(previous.State),
+		isTimed:  isTimed,
+		duration: previous.EndedAt.Sub(previous.StartedAt),
+		endedAt:  previous.EndedAt,
+	}
+}
+
+func runLabel(name string, run int) string {
+	if run <= 1 {
+		return strutil.Flatten(name)
+	}
+	return fmt.Sprintf(tr.TaskRunItem, strutil.Flatten(name), run)
 }
 
 func taskRowState(state tasks.State) dynamic.RowState {
@@ -249,22 +296,31 @@ func taskFailureDetail(failure string) string {
 	return activityDetail(strutil.Flatten(failure))
 }
 
-func taskOutputDialog(snapshot tasks.Snapshot, command call.Label) modal.Content {
-	content := modal.Content{
+func taskOutputDialog(snapshot tasks.Snapshot, describeCall func(tasks.Snapshot) call.Label) modal.Content {
+	return modal.Content{
 		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
 		Status:        taskFrameStatus(snapshot),
 		StartAtBottom: true,
-		Head:          command.Rows,
+		Head:          taskCommand(snapshot.ToolName, snapshot.Invocation, describeCall),
 		Body:          modal.Text(taskOutput(snapshot.Output, snapshot.Failure)),
 	}
-	for _, previous := range snapshot.Previous {
-		content.Previous = append(content.Previous, modal.Page{
-			Number: previous.Run,
-			Status: previousRunStatus(previous),
-			Body:   modal.Text(taskOutput(previous.Output, previous.Failure)),
-		})
+}
+
+func runOutputDialog(snapshot tasks.Snapshot, previous tasks.RunOutcome, describeCall func(tasks.Snapshot) call.Label) modal.Content {
+	return modal.Content{
+		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
+		Status:        previousRunStatus(previous),
+		StartAtBottom: true,
+		Head:          taskCommand(snapshot.ToolName, previous.Invocation, describeCall),
+		Body:          modal.Text(taskOutput(previous.Output, previous.Failure)),
 	}
-	return content
+}
+
+func taskCommand(toolName string, invocation *tasks.Invocation, describeCall func(tasks.Snapshot) call.Label) modal.Body {
+	if invocation == nil {
+		return nil
+	}
+	return describeCall(tasks.Snapshot{ToolName: toolName, Invocation: invocation}).Rows
 }
 
 func taskOutput(text string, failure string) string {

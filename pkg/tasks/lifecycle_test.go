@@ -47,6 +47,76 @@ func TestNamedTasksAreNumberedWithoutLosingTheirName(t *testing.T) {
 	})
 }
 
+func TestABackgroundTaskNamedLikeAFinishedTaskIsItsNextRun(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := tasks.New(t.Context())
+		defer manager.Close()
+		finish := func(context.Context) (tool.ToolCallResult, error) {
+			return tool.ToolCallResult{Output: "old"}, nil
+		}
+		block := func(ctx context.Context) (tool.ToolCallResult, error) {
+			<-ctx.Done()
+			return tool.ToolCallResult{}, ctx.Err()
+		}
+		invocation := func(command string) tasks.StartOptions {
+			return tasks.StartOptions{Invocation: &tasks.Invocation{Arguments: `{"command":"` + command + `"}`}}
+		}
+		for _, name := range []string{"dev", "keep", "solo"} {
+			options := invocation("old")
+			options.Name = name
+			if _, err := manager.Start(t.Context(), "", "bash", true, false, finish, nil, options); err != nil {
+				t.Fatal(err)
+			}
+		}
+		synctest.Wait()
+		_, release, err := manager.Hold("keep")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer release()
+
+		for _, test := range []struct {
+			name       string
+			isDetached bool
+			want       string
+			run        int
+		}{
+			{"dev", true, "dev", 2},
+			{"dev", true, "dev-1", 1},
+			{"keep", true, "keep-1", 1},
+			{"solo", false, "solo-1", 1},
+		} {
+			options := invocation("new")
+			options.Name = test.name
+			snapshot, err := manager.Start(t.Context(), "", "bash", test.isDetached, false, block, nil, options)
+			if err != nil || snapshot.ID != test.want || snapshot.Run != test.run {
+				t.Errorf("named start %s returned %+v, %v; want %s run %d", test.name, snapshot, err, test.want, test.run)
+			}
+		}
+		synctest.Wait()
+
+		var listed []string
+		for _, snapshot := range manager.List() {
+			listed = append(listed, snapshot.ID+" "+string(snapshot.State))
+		}
+		want := []string{"dev running", "keep done", "solo done", "dev-1 running", "keep-1 running"}
+		if !slices.Equal(listed, want) {
+			t.Errorf("listed %v, want %v", listed, want)
+		}
+		snapshot, err := manager.Output("dev")
+		if err != nil || len(snapshot.Previous) != 1 {
+			t.Fatalf("dev has %+v, %v; want its first run kept", snapshot, err)
+		}
+		previous := snapshot.Previous[0]
+		if previous.Run != 1 || previous.Output != "old" || previous.Invocation == nil || previous.Invocation.Arguments != `{"command":"old"}` {
+			t.Errorf("the first run of dev is %+v, want its own command and result", previous)
+		}
+		if snapshot.Invocation == nil || snapshot.Invocation.Arguments != `{"command":"new"}` {
+			t.Errorf("the second run of dev has %+v, want the new command", snapshot.Invocation)
+		}
+	})
+}
+
 func TestAGeneratedTaskIDNamesItsToolAndSkipsRecordedIDs(t *testing.T) {
 	manager := tasks.New(t.Context())
 	defer manager.Close()

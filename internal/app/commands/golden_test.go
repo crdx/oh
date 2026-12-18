@@ -268,7 +268,13 @@ func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
 		start := time.Now().Add(-time.Minute)
 		listing := []tasks.Snapshot{
 			{ID: "build", ToolName: "bash", State: tasks.Running, StartedAt: start, Invocation: bashInvocation("just build")},
-			{ID: "docs", ToolName: "bash", State: tasks.Running, StartedAt: start, Run: 2, Invocation: bashInvocation("just docs")},
+			{
+				ID: "docs", ToolName: "bash", State: tasks.Running, StartedAt: start, Run: 2, Invocation: bashInvocation("just docs"),
+				Previous: []tasks.RunOutcome{{
+					Run: 1, State: tasks.Done, Output: "served the docs\n", Invocation: bashInvocation("just docs --draft"),
+					StartedAt: start, EndedAt: start.Add(2 * time.Second),
+				}},
+			},
 			{
 				ID: "check", ToolName: "bash", State: tasks.Failed, StartedAt: start, EndedAt: start.Add(3 * time.Second),
 				Failure: "exit status 1", Invocation: bashInvocation("just check"),
@@ -286,9 +292,6 @@ func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
 					fmt.Fprintf(&output, "%s line %d\n", name, line+1)
 				}
 				snapshot.Output = output.String()
-				if snapshot.Run == 2 {
-					snapshot.Previous = []tasks.RunOutcome{{Run: 1, State: tasks.Done, Output: "served the docs\n"}}
-				}
 				return snapshot, nil
 			}
 			return tasks.Snapshot{}, errors.New("no task named " + name)
@@ -303,10 +306,10 @@ func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
 			}{
 				{"open on the newest running task", key.Key{Code: key.Unknown}},
 				{"enter reads its output", key.Key{Code: key.Enter}},
-				{"home reaches its earlier run", key.Key{Code: key.Home}},
 				{"escape returns to the list", key.Key{Code: key.Escape}},
 				{"up chooses the task above", key.Key{Code: key.Up}},
-				{"end chooses the finished task", key.Key{Code: key.End}},
+				{"end chooses the earlier run of docs", key.Key{Code: key.End}},
+				{"up chooses the finished task", key.Key{Code: key.Up}},
 			} {
 				if dialog.Apply(step.keypress) {
 					t.Fatalf("%s closed the dialog", step.label)
@@ -942,9 +945,13 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 		}
 		dialog := overlay.New(modal.New(content))
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, dialogScreen(t, dialog, taskOutputColumns, taskOutputLines))
-		if len(content.Previous) > 0 {
-			dialog.Apply(key.Key{Code: key.Home})
-			fmt.Fprintf(&output, "=== %s (first run) ===\n%s\n", test.label, dialogScreen(t, dialog, taskOutputColumns, taskOutputLines))
+		for _, previous := range test.snapshot.Previous {
+			content, err := managedTasks.outputDialog(runKey("build", previous.Run))
+			if err != nil {
+				t.Fatal(err)
+			}
+			dialog := overlay.New(modal.New(content))
+			fmt.Fprintf(&output, "=== %s (run %d) ===\n%s\n", test.label, previous.Run, dialogScreen(t, dialog, taskOutputColumns, taskOutputLines))
 		}
 	}
 
@@ -987,6 +994,14 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 			Invocation: bashInvocation("just serve"),
 			Previous:   []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Failure: "exit status 1", Output: "port in use\n"}},
 		}},
+		{label: "an earlier run of another command", snapshot: tasks.Snapshot{
+			ID: "serve", State: tasks.Running, Run: 2, Output: "listening\n",
+			Invocation: bashInvocation("just serve --port 8001"),
+			Previous: []tasks.RunOutcome{{
+				Run: 1, State: tasks.Failed, Failure: "exit status 1", Output: "port in use\n",
+				Invocation: bashInvocation("just serve"),
+			}},
+		}},
 	} {
 		managedTasks, _ := fixtureTasks()
 		managedTasks.Output = func(string) (tasks.Snapshot, error) { return test.snapshot, nil }
@@ -1000,9 +1015,13 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 			}
 			dialog := overlay.New(modal.New(content))
 			fmt.Fprintf(&output, "=== %s (%d columns) ===\n%s\n", test.label, columns, dialogScreen(t, dialog, columns, lines))
-			if len(content.Previous) > 0 {
-				dialog.Apply(key.Key{Code: key.Home})
-				fmt.Fprintf(&output, "=== %s, first run (%d columns) ===\n%s\n", test.label, columns, dialogScreen(t, dialog, columns, lines))
+			for _, previous := range test.snapshot.Previous {
+				content, err := managedTasks.outputDialog(runKey(test.snapshot.ID, previous.Run))
+				if err != nil {
+					t.Fatal(err)
+				}
+				dialog := overlay.New(modal.New(content))
+				fmt.Fprintf(&output, "=== %s, run %d (%d columns) ===\n%s\n", test.label, previous.Run, columns, dialogScreen(t, dialog, columns, lines))
 			}
 		}
 	}

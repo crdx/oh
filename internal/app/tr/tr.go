@@ -214,6 +214,8 @@ const (
 	TaskWaitingForApproval = "waiting for user approval"       // instead of "running" when a task needs approval
 	TaskApprovalWait       = "%s; waited %s for user approval" // as in "finished after 1s; waited 44s for user approval"
 	TaskRun                = "run %d"                          // The run of a restarted task, in its status and its frame. Examples: "run 2", "5s ─ run 3", "✗ run 1".
+	TaskRunItem            = "%s (%d)"                         // A run after the first, in its /tasks row. The first run shows the name alone. Example: "build (2)".
+	TaskRunGone            = "run %d of %s is no longer kept"  // A /tasks pane whose run oh has since dropped. Example: "run 1 of build is no longer kept".
 	TaskRespawns           = "respawns on exit"                // a task that starts again when it exits
 )
 
