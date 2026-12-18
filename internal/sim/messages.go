@@ -24,9 +24,8 @@ func (self messagesDialect) Path() string {
 }
 
 type messagesBody struct {
-	Model     string `json:"model"`
-	Stream    bool   `json:"stream"`
-	MaxTokens int    `json:"max_tokens"`
+	Model  string `json:"model"`
+	Stream bool   `json:"stream"`
 
 	System []struct {
 		Text string `json:"text"`

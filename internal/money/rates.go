@@ -135,7 +135,6 @@ func fetchRates(ctx context.Context, address string, codes []string) (map[string
 	query := url.Values{"base": {DollarCode}, "symbols": {strings.Join(codes, ",")}}
 
 	var payload struct {
-		Base  string             `json:"base"`
 		Rates map[string]float64 `json:"rates"`
 	}
 

@@ -373,7 +373,6 @@ func listings(metadata []sessionMetadata) []*picker.Session {
 
 type listingData struct {
 	WorkspaceDir string `json:"workspaceDir"`
-	Provider     string `json:"provider"`
 	Model        string `json:"model"`
 	Effort       string `json:"effort"`
 	IsFast       bool   `json:"fast"`
