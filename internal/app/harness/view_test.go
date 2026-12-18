@@ -189,7 +189,7 @@ func TestTheCompactViewHidesAPendingReport(t *testing.T) {
 		t.Errorf("the compact view shows the pending report:\n%s", compact)
 	}
 	full := style.Plain(shown(t, cyclePendingReport(t, 2), replayColumns))
-	if !strings.Contains(full, "three TODOs") {
+	if !strings.Contains(full, "tame-alpaca has finished") {
 		t.Errorf("the full view lost the pending report:\n%s", full)
 	}
 }

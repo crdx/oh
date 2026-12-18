@@ -7,13 +7,8 @@ spawn subagent · codex/gpt-5.6-sol@medium (Reading the logs from the start)
 It is reading.
 
 
- 🐍 Subagent tame-adder interjects:
-
-    Halfway through the logs.
-
- 🐍 Subagent tame-adder has finished:
-
-    Ended: parent session closed.
+ 🐍 Subagent tame-adder has interjected
+ 🐍 Subagent tame-adder ended: parent session closed
 
 
 

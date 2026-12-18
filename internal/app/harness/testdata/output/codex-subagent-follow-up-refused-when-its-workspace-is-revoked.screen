@@ -8,11 +8,8 @@ send tame-adder (Finding where the config loads)
 A subagent is looking in /revoked.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The loader is in config.go.
-
-    Failed: tame-adder cannot take a follow-up: /revoked is not a directory you can read.
+ 🐍 Subagent tame-adder failed: tame-adder cannot take a follow-up: /revoked is not a directory you
+    can read
 
 
 It found the loader in config.go, but it could not take my second question.

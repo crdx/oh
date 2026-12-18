@@ -77,12 +77,12 @@ func TestInProcessASubagentMessagesItsParentMidRunWithRealAgentStates(t *testing
 		close(loopDone)
 	}()
 
-	for _, want := range []string{parentStartedAnswer, childQuestion, parentRepliedAnswer, parentFinalAnswer} {
+	for _, want := range []string{parentStartedAnswer, parentRepliedAnswer, parentFinalAnswer} {
 		if !transcript.WaitForCount(want, 1, interactiveDeadline) {
 			t.Fatalf("%q was never drawn:\n%s", want, transcript.String())
 		}
 	}
-	for _, want := range []string{"interjects:", "has finished:", childQuotedAnswer} {
+	for _, want := range []string{"has interjected", "has finished"} {
 		if !transcript.WaitForCount(want, 1, interactiveDeadline) {
 			t.Fatalf("%q was never drawn:\n%s", want, transcript.String())
 		}

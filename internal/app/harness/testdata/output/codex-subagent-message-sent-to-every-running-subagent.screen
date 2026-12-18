@@ -5,9 +5,7 @@
 spawn 3 subagents · 3× codex/gpt-5.6-sol@medium
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The readme is one heading.
+ 🐍 Subagent tame-adder has finished
 
 
 send all
@@ -15,17 +13,8 @@ send all
 The two still running have the message.
 
 
- 🦙 Subagent tame-alpaca has finished:
-
-    The loader is in config.go.
-
-    It reads YAML.
-
- 🐟 Subagent tame-anchovy has finished:
-
-    The parser is in parse.go.
-
-    It reads Markdown.
+ 🦙 Subagent tame-alpaca has finished
+ 🐟 Subagent tame-anchovy has finished
 
 
 Both named their formats.

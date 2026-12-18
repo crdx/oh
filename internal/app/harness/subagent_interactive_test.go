@@ -243,9 +243,10 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 
 	session := rig.start("--yolo", "-c", "s", "-m", "opencode-go/deepseek-v4.1-flash", delegatingPrompt)
 	session.waitFor(delegatedAnswer)
-	session.waitFor(firstChildAnswer)
+	session.waitFor("has finished")
 	session.waitFor(followedUpAnswer)
-	session.requireShown(secondChildAnswer)
+	session.requireHidden(firstChildAnswer)
+	session.requireHidden(secondChildAnswer)
 
 	session.typeText("/subs" + pressEnter)
 	session.waitFor(tr.FinishedHeading)
@@ -280,6 +281,8 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	})
 	if len(deliveries) != 2 || len(strings.Split(deliveries[0].Name, ",")) != 2 || deliveries[1].Name != reader.Name {
 		t.Errorf("delivered %+v, want both children in one batch and then the follow-up", deliveries)
+	} else if !strings.Contains(deliveries[0].Text, firstChildAnswer) || !strings.Contains(deliveries[0].Text, secondChildAnswer) {
+		t.Errorf("delivered %q, want both answers told to the model", deliveries[0].Text)
 	}
 	requireChildScratchKept(t, reader)
 
@@ -287,7 +290,7 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed := rig.start("-r", family.parent.Name)
 	resumed.waitFor(followedUpAnswer)
 	resumed.waitToSettle()
-	resumed.requireShown(secondChildAnswer)
+	resumed.requireShown("Subagent " + counter.Name + " has finished")
 	resumed.typeText("/subs" + pressEnter)
 	resumed.waitFor(tr.SubagentsDialogTitle)
 	const pressHome, pressDown = "\x1b[H", "\x1b[B"

@@ -8,11 +8,7 @@ send tame-adder (Watching the build until stopped)
 It is working.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The first pass found nothing.
-
-    Ended: parent process ended before the subagent completed.
+ 🐍 Subagent tame-adder ended: parent process ended before the subagent completed
 
 
 

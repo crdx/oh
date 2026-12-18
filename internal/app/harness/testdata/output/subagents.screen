@@ -15,9 +15,7 @@ tame-alpaca counted three TODOs.
 tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The parser is in parse.go.
+ 🐍 Subagent tame-adder has finished
 
 
 tame-adder reported too: the parser is
@@ -316,53 +314,6 @@ h
 e
 
 d
-
-:
-
-
-T
-
-h
-
-e
-
-p
-
-a
-
-r
-
-s
-
-e
-
-r
-
-i
-
-s
-
-i
-
-n
-
-p
-
-a
-
-r
-
-s
-
-e
-
-.
-
-g
-
-o
-
-.
 
 
 t
@@ -719,13 +670,7 @@ working.
     tame-ad
     der has
     finishe
-    d:
-
-    The
-    parser
-    is in
-    parse.g
-    o.
+    d
 
 
 tame-adder
@@ -783,9 +728,7 @@ subagent tame-alpaca 2L (Counting the TODOs in the code)
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The parser is in parse.go.
+ 🐍 Subagent tame-adder has finished
 
 
 tame-adder reported too: the parser is in parse.go.

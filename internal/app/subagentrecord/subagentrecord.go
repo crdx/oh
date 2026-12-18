@@ -223,19 +223,15 @@ func (self Report) IsMessage() bool {
 }
 
 func (self Report) Notice(alias string) string {
-	if self.IsMessage() {
-		return MessageHeading(Title(self.Name, alias)) + "\n\n" + self.Message
-	}
-	var parts []string
-	if self.Answer != "" {
-		parts = append(parts, self.Answer)
-	}
-	state := strings.ToUpper(string(self.State)[:1]) + string(self.State)[1:]
+	subject := "Subagent " + Title(self.Name, alias)
 	switch {
+	case self.IsMessage():
+		return subject + " has interjected"
+	case self.State == Done:
+		return subject + " has finished"
 	case self.Failure != "":
-		parts = append(parts, state+": "+self.Failure+".")
-	case self.Answer == "":
-		parts = append(parts, state+" without an answer.")
+		return subject + " " + string(self.State) + ": " + strings.Join(strings.Fields(self.Failure), " ")
+	default:
+		return subject + " " + string(self.State)
 	}
-	return "Subagent " + Title(self.Name, alias) + " has finished:\n\n" + strings.Join(parts, "\n\n")
 }

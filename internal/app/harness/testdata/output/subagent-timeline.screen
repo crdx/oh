@@ -1,58 +1,33 @@
 === live ===
 
  🤖 Subagent tame-alpaca stopped because shell execution was withdrawn.
- 🐍 Subagent tame-adder has finished:
-
-    The README says hello.
+ 🐍 Subagent tame-adder has finished
 === message live ===
 
- 🐍 Subagent tame-adder interjects:
-
-    Halfway through the README.
-
- 🐍 Subagent tame-adder has finished:
-
-    The README says hello.
+ 🐍 Subagent tame-adder has interjected
+ 🐍 Subagent tame-adder has finished
 === message replay ===
 
- 🐍 Subagent tame-adder interjects:
-
-    Halfway through the README.
-
- 🐍 Subagent tame-adder has finished:
-
-    The README says hello.
+ 🐍 Subagent tame-adder has interjected
+ 🐍 Subagent tame-adder has finished
 === replay ===
 
  🤖 Subagent tame-alpaca stopped because shell execution was withdrawn.
- 🐍 Subagent tame-adder has finished:
-
-    The README says hello.
+ 🐍 Subagent tame-adder has finished
 === restored pending ===
 
- ⏳ Subagent tame-adder has finished:
-
-    The README says hello.
+ ⏳ Subagent tame-adder has finished
                                                                                double-enter to send
 === restored pending message ===
 
- ⏳ Subagent tame-adder interjects:
-
-    Halfway through the README.
-
- ⏳ Subagent tame-adder has finished:
-
-    The README says hello.
+ ⏳ Subagent tame-adder has interjected
+ ⏳ Subagent tame-adder has finished
                                                                                double-enter to send
 === restored pending message already delivered ===
 
- 🐍 Subagent tame-adder interjects:
-
-    Halfway through the README.
+ 🐍 Subagent tame-adder has interjected
 
 
 
- ⏳ Subagent tame-adder has finished:
-
-    The README says hello.
+ ⏳ Subagent tame-adder has finished
                                                                                double-enter to send

@@ -9,9 +9,7 @@
 The reviewer is looking at the parser.\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has finished:                                                               \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m    Line 12 drops the final token.                                                                  \e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has finished                                                                \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 The reviewer found a fault on line 12.\e[?25h\e[?2026l\r

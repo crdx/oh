@@ -9,9 +9,7 @@ status all
 The reviewer is looking at the parser.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    Line 12 drops the final token.
+ 🐍 Subagent tame-adder has finished
 
 
 The reviewer found a fault on line 12.

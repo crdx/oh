@@ -5,9 +5,7 @@
 \e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mspawn\e[0m\e]8;;\e\\ \e[38;2;192;128;80msubagent · codex/gpt-5.6-sol@medium\e[0m \e[3m\e[38;2;150;152;150m(Finding the slowest database query)\e[0m\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent tame-adder interjects:                                                                 \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m    Found two candidates; narrowing down.                                                           \e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ has interjected                                                             \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 \e]8;;oh://tool-result?call=toolu_2&session=tame-impala\e\\\e[38;2;207;173;0mstop\e[0m\e]8;;\e\\ \e[38;2;192;128;80mtame-adder\e[0m \e[3m\e[38;2;150;152;150m(Finding the slowest database query)\e[0m\e[0m\r

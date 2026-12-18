@@ -7,13 +7,8 @@ spawn 2 subagents · 2× codex/gpt-5.6-sol@medium
 Two subagents are working on it.
 
 
- 🐍 Subagent tame-adder has finished:
-
-    The parser starts at parse.go.
-
- 🦙 Subagent tame-alpaca has finished:
-
-    There are three open TODO items.
+ 🐍 Subagent tame-adder has finished
+ 🦙 Subagent tame-alpaca has finished
 
 
 Both reported: the parser starts at parse.go and there are three open TODO items.
