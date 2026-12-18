@@ -15,7 +15,6 @@
 \e]8;;oh://tool-result?call=stop&session=tame-impala\e\\\e[38;2;207;173;0mstop\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
 \e]8;;oh://tool-result?call=list-tasks&session=tame-impala\e\\list\e]8;;\e\\ \e[38;2;192;128;80mtasks\e[0m\r
 \e]8;;oh://tool-result?call=discard&session=tame-impala\e\\\e[38;2;207;173;0mdiscard\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
-\e]8;;oh://tool-result?call=prune&session=tame-impala\e\\\e[38;2;207;173;0mprune\e[0m\e]8;;\e\\ \e[38;2;192;128;80mfinished tasks\e[0m\r
 \r
 Those are every action label.\r
 \e[?25h\e[?2026l
@@ -101,7 +100,6 @@ Those are every action label.\r
 \e]8;;oh://tool-result?call=stop&session=tame-impala\e\\\e[38;2;207;173;0m…\e[0m\e]8;;\e\\\r
 \e]8;;oh://tool-result?call=list-tasks&session=tame-impala\e\\…\e]8;;\e\\\r
 \e]8;;oh://tool-result?call=discard&session=tame-impala\e\\\e[38;2;207;173;0m…\e[0m\e]8;;\e\\\r
-\e]8;;oh://tool-result?call=prune&session=tame-impala\e\\\e[38;2;207;173;0m…\e[0m\e]8;;\e\\\r
 \r
 T\r
 h\r
@@ -145,7 +143,6 @@ cat \e[38;2;192;128;80mdocs\e[0m
 \e[38;2;207;173;0mstop\e[0m \e[38;2;192;128;80mdocs\e[0m
 list \e[38;2;192;128;80mtasks\e[0m
 \e[38;2;207;173;0mdiscard\e[0m \e[38;2;192;128;80mdocs\e[0m
-\e[38;2;207;173;0mprune\e[0m \e[38;2;192;128;80mfinished tasks\e[0m
 
 Those are every action label.
 
@@ -166,7 +163,6 @@ Those are every action label.
 \e]8;;oh://tool-result?call=stop&session=tame-impala\e\\\e[38;2;207;173;0mstop\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
 \e]8;;oh://tool-result?call=list-tasks&session=tame-impala\e\\list\e]8;;\e\\ \e[38;2;192;128;80mtasks\e[0m\r
 \e]8;;oh://tool-result?call=discard&session=tame-impala\e\\\e[38;2;207;173;0mdiscard\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
-\e]8;;oh://tool-result?call=prune&session=tame-impala\e\\\e[38;2;207;173;0mprune\e[0m\e]8;;\e\\ \e[38;2;192;128;80mfinished tasks\e[0m\r
 \r
 Those are every action label.\r
 
@@ -187,7 +183,6 @@ Those are every action label.\r
 \r\e[38;2;207;173;0mstop\e[0m \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=stop&session=tame-impala\e\\\e[38;2;207;173;0mstop\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \rlist \e[38;2;192;128;80mtasks\e[0m\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=list-tasks&session=tame-impala\e\\list\e]8;;\e\\ \e[38;2;192;128;80mtasks\e[0m\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[38;2;207;173;0mdiscard\e[0m \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=discard&session=tame-impala\e\\\e[38;2;207;173;0mdiscard\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\r\e[38;2;207;173;0mprune\e[0m \e[38;2;192;128;80mfinished tasks\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=prune&session=tame-impala\e\\\e[38;2;207;173;0mprune\e[0m\e]8;;\e\\ \e[38;2;192;128;80mfinished tasks\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Thos\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose ar\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are ev\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every acti\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every action l\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every action label\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every action label.\e[K\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[29C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -208,7 +203,6 @@ Thos\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose ar\e[K\r\e[8C\e[?25h\e[?2
 \r\e[38;2;207;173;0mstop\e[0m \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=stop&session=tame-impala\e\\\e[38;2;207;173;0mstop\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \rlist \e[38;2;192;128;80mtasks\e[0m\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=list-tasks&session=tame-impala\e\\list\e]8;;\e\\ \e[38;2;192;128;80mtasks\e[0m\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[38;2;207;173;0mdiscard\e[0m \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=discard&session=tame-impala\e\\\e[38;2;207;173;0mdiscard\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\r\e[38;2;207;173;0mprune\e[0m \e[38;2;192;128;80mfinished tasks\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=prune&session=tame-impala\e\\\e[38;2;207;173;0mprune\e[0m\e]8;;\e\\ \e[38;2;192;128;80mfinished tasks\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Those are every action label.\e[K\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[29C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -229,7 +223,6 @@ Those are every action label.\e[K\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[29
 \r\e[38;2;207;173;0mstop\e[0m \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=stop&session=tame-impala\e\\\e[38;2;207;173;0mstop\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \rlist \e[38;2;192;128;80mtasks\e[0m\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=list-tasks&session=tame-impala\e\\list\e]8;;\e\\ \e[38;2;192;128;80mtasks\e[0m\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[38;2;207;173;0mdiscard\e[0m \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=discard&session=tame-impala\e\\\e[38;2;207;173;0mdiscard\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\r\e[38;2;207;173;0mprune\e[0m \e[38;2;192;128;80mfinished tasks\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=prune&session=tame-impala\e\\\e[38;2;207;173;0mprune\e[0m\e]8;;\e\\ \e[38;2;192;128;80mfinished tasks\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Thos\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose ar\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are ev\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every acti\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every action l\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every action label\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose are every action label.\e[K\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[29C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -253,7 +246,6 @@ Thos\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThose ar\e[K\r\e[8C\e[?25h\e[?2
 \e]8;;oh://tool-result?call=stop&session=tame-impala\e\\\e[38;2;207;173;0mstop\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
 \e]8;;oh://tool-result?call=list-tasks&session=tame-impala\e\\list\e]8;;\e\\ \e[38;2;192;128;80mtasks\e[0m\r
 \e]8;;oh://tool-result?call=discard&session=tame-impala\e\\\e[38;2;207;173;0mdiscard\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
-\e]8;;oh://tool-result?call=prune&session=tame-impala\e\\\e[38;2;207;173;0mprune\e[0m\e]8;;\e\\ \e[38;2;192;128;80mfinis…\e[0m\r
 \r
 Those are\r
 every action\r
@@ -275,7 +267,6 @@ label.\r
 \e]8;;oh://tool-result?call=stop&session=tame-impala\e\\\e[38;2;207;173;0mstop\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
 \e]8;;oh://tool-result?call=list-tasks&session=tame-impala\e\\list\e]8;;\e\\ \e[38;2;192;128;80mtasks\e[0m\r
 \e]8;;oh://tool-result?call=discard&session=tame-impala\e\\\e[38;2;207;173;0mdiscard\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
-\e]8;;oh://tool-result?call=prune&session=tame-impala\e\\\e[38;2;207;173;0mprune\e[0m\e]8;;\e\\ \e[38;2;192;128;80mfinished tasks\e[0m\r
 \r
 Those are every action label.\r
 \e[?25h\e[?2026l
@@ -296,7 +287,6 @@ Those are every action label.\r
 \e]8;;oh://tool-result?call=stop&session=tame-impala\e\\\e[38;2;207;173;0mstop\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
 \e]8;;oh://tool-result?call=list-tasks&session=tame-impala\e\\list\e]8;;\e\\ \e[38;2;192;128;80mtasks\e[0m\r
 \e]8;;oh://tool-result?call=discard&session=tame-impala\e\\\e[38;2;207;173;0mdiscard\e[0m\e]8;;\e\\ \e[38;2;192;128;80mdocs\e[0m\r
-\e]8;;oh://tool-result?call=prune&session=tame-impala\e\\\e[38;2;207;173;0mprune\e[0m\e]8;;\e\\ \e[38;2;192;128;80mfinished tasks\e[0m\r
 \r
 Those are every action label.\r
 \e[?25h\e[?2026l

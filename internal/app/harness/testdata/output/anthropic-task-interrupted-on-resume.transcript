@@ -53,7 +53,6 @@ restarted command
 ```
 task output: build [ok, 3 lines, 101B, toolu_8]
 task discard: build [ok, 1 line, 28B, toolu_9]
-task prune: finished tasks [ok, 1 line, 37B, toolu_6]
 ```
 
 ## Assistant · +0s

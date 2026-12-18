@@ -646,35 +646,29 @@ restart docs
 stop docs
 discard docs
 
-── task calls naming no task · 120 columns
+── task call naming no task · 120 columns
 list tasks 2L
-prune finished tasks
 
-── task calls naming no task · 80 columns
+── task call naming no task · 80 columns
 list tasks 2L
-prune finished tasks
 
-── task calls naming no task · 60 columns
+── task call naming no task · 60 columns
 list tasks 2L
-prune finished tasks
 
-── task calls naming no task · 44 columns
+── task call naming no task · 44 columns
 list tasks 2L
-prune finished tasks
 
-── task calls naming no task · 30 columns
+── task call naming no task · 30 columns
 list tasks 2L
-prune finished tasks
 
-── task calls naming no task · 16 columns
+── task call naming no task · 16 columns
 list tasks 2L
-prune finished …
 
 ── task call with an unknown action · 120 columns
-manage explode docs ✗ action must be one of: status, output, stop, list, prune, restart, discard
+manage explode docs ✗ action must be one of: status, output, stop, list, restart, discard
 
 ── task call with an unknown action · 80 columns
-manage explode docs ✗ action must be one of: status, output, stop, list, prune,…
+manage explode docs ✗ action must be one of: status, output, stop, list, restar…
 
 ── task call with an unknown action · 60 columns
 manage explode docs ✗ action must be one of: status, output…

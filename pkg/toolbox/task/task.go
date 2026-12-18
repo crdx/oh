@@ -19,10 +19,9 @@ const (
 	ActionRestart = "restart"
 	ActionDiscard = "discard"
 	ActionList    = "list"
-	ActionPrune   = "prune"
 )
 
-var actions = []string{ActionStatus, ActionOutput, ActionStop, ActionList, ActionPrune, ActionRestart, ActionDiscard}
+var actions = []string{ActionStatus, ActionOutput, ActionStop, ActionList, ActionRestart, ActionDiscard}
 
 type Args struct {
 	Action string `json:"action"`
@@ -36,7 +35,7 @@ func New(manager *tasks.Manager) tool.Tool {
 			Description: "manage background tool invocations and read their live output. Restart reuses the saved tool arguments. Discard stops the task and removes its record. A completion reports its result and wakes the conversation, so end your turn to wait for a task.",
 			Schema: tool.Schema{
 				tool.Enum("action", "what to do", actions...),
-				tool.String("name", "the task name or id, except for list and prune").Optional(),
+				tool.String("name", "the task name or id, except for list").Optional(),
 			},
 		},
 		Describe,
@@ -49,13 +48,10 @@ func Describe(args Args) tool.CallRendering {
 	subject := args.Name
 	if subject == "" {
 		subject = "tasks"
-		if args.Action == ActionPrune {
-			subject = "finished tasks"
-		}
 	}
 	rendering := tool.CallRendering{
 		Kind: "task_" + args.Action, Subject: subject,
-		ReportsStatus: args.Action == ActionStatus || args.Action == ActionStop || args.Action == ActionPrune || args.Action == ActionRestart || args.Action == ActionDiscard,
+		ReportsStatus: args.Action == ActionStatus || args.Action == ActionStop || args.Action == ActionRestart || args.Action == ActionDiscard,
 	}
 	if args.Name != "" {
 		rendering.Mentions = []string{args.Name}
@@ -67,9 +63,9 @@ func validate(args Args) error {
 	if !slices.Contains(actions, args.Action) {
 		return fmt.Errorf("action must be %s", strings.Join(actions, ", "))
 	}
-	if args.Action == ActionList || args.Action == ActionPrune {
+	if args.Action == ActionList {
 		if args.Name != "" {
-			return errors.New("list and prune take no name")
+			return errors.New("list takes no name")
 		}
 		return nil
 	}
@@ -130,12 +126,6 @@ func act(ctx context.Context, manager *tasks.Manager, args Args) (string, error)
 			lines = append(lines, describe(snapshot))
 		}
 		return strings.Join(lines, "\n"), nil
-	case ActionPrune:
-		names := manager.PruneFinished()
-		if len(names) == 0 {
-			return "there are no finished tasks to prune.", nil
-		}
-		return "pruned " + strings.Join(names, ", ") + ".", nil
 	default:
 		return "", errors.New("unrecognised action")
 	}

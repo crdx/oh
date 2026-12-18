@@ -456,7 +456,7 @@ func TestInProcessBackgroundAndForegroundShellCallsKeepTheirResultsAcrossResume(
 	if len(taskDefinition.Schema) != 2 {
 		t.Errorf("task offered %d parameters, want action and name", len(taskDefinition.Schema))
 	}
-	if !slices.Equal(taskDefinition.Schema.Find("action").Values, []string{"status", "output", "stop", "list", "prune", "restart", "discard"}) {
+	if !slices.Equal(taskDefinition.Schema.Find("action").Values, []string{"status", "output", "stop", "list", "restart", "discard"}) {
 		t.Errorf("task offered unexpected actions: %v", taskDefinition.Schema.Find("action").Values)
 	}
 	if taskDefinition.Schema.Find("seconds") != nil {

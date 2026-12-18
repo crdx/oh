@@ -23,6 +23,4 @@
 {"event":{"kind":"tool_call_result","status":"success","text":"listed","id":"list-tasks","name":"task"}}
 {"event":{"reports_status":true,"kind":"tool_call_request","id":"discard","name":"task","arguments":"{\"action\":\"discard\",\"name\":\"docs\"}","rendering_kind":"task_discard","render":"docs","mentions":["docs"]}}
 {"event":{"kind":"tool_call_result","status":"success","text":"discarded","id":"discard","name":"task"}}
-{"event":{"reports_status":true,"kind":"tool_call_request","id":"prune","name":"task","arguments":"{\"action\":\"prune\"}","rendering_kind":"task_prune","render":"finished tasks"}}
-{"event":{"kind":"tool_call_result","status":"success","text":"pruned","id":"prune","name":"task"}}
 {"event":{"kind":"model_message","text":"Those are every action label."}}

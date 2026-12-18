@@ -25,6 +25,5 @@ status \e[38;2;192;128;80mbuild\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 cat \e[38;2;192;128;80mbuild\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=toolu_8&session=tame-impala\e\\cat\e]8;;\e\\ \e[38;2;192;128;80mbuild\e[0m \e[38;2;150;152;150m3L\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[38;2;207;173;0mdiscard\e[0m \e[38;2;192;128;80mbuild\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=toolu_9&session=tame-impala\e\\\e[38;2;207;173;0mdiscard\e[0m\e]8;;\e\\ \e[38;2;192;128;80mbuild\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\r\e[38;2;207;173;0mprune\e[0m \e[38;2;192;128;80mfinished tasks\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=toolu_6&session=tame-impala\e\\\e[38;2;207;173;0mprune\e[0m\e]8;;\e\\ \e[38;2;192;128;80mfinished tasks\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 It stopped on close, restarted with its saved arguments, then was discarded.\e[K\r\e[76C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[76C\e[?25h\e[?2026l\r

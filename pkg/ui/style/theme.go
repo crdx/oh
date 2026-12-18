@@ -236,7 +236,6 @@ var defaultTheme = Theme{
 				"discard": {Name: "discard"},
 				"stop":    {Name: "stop"},
 				"list":    {Name: "list", Paint: "text"},
-				"prune":   {Name: "prune"},
 			},
 		},
 		"subagent": {

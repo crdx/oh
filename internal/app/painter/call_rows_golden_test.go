@@ -235,11 +235,10 @@ func callRowCases() []callRowCase {
 			{"task", `{"action":"stop","name":"docs"}`, taskAnswered("docs: stopped, run 2")},
 			{"task", `{"action":"discard","name":"docs"}`, taskAnswered("discarded docs: stopped, run 2")},
 		}},
-		{title: "task calls naming no task", calls: []callRowCall{
+		{title: "task call naming no task", calls: []callRowCall{
 			{"task", `{"action":"list"}`, taskAnswered("docs: running\nbuild: done")},
-			{"task", `{"action":"prune"}`, taskAnswered("pruned build.")},
 		}},
-		{title: "task call with an unknown action", calls: []callRowCall{{"task", `{"action":"explode","name":"docs"}`, callRefused("action must be one of: status, output, stop, list, prune, restart, discard")}}},
+		{title: "task call with an unknown action", calls: []callRowCall{{"task", `{"action":"explode","name":"docs"}`, callRefused("action must be one of: status, output, stop, list, restart, discard")}}},
 		{title: "shell and task calls mixed in one round", calls: []callRowCall{
 			{"bash", `{"command":"curl -s localhost:8080 | head -1","intent":"Checking the docs answer requests"}`, shellSucceeded("<!DOCTYPE html>", 1)},
 			{"task", `{"action":"stop","name":"docs"}`, taskAnswered("docs: stopped")},

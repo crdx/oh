@@ -579,7 +579,6 @@ func TestEveryBuiltInToolKindKeepsItsNameAndPaint(t *testing.T) {
 		"task_discard":      {Name: "discard", Paint: "change"},
 		"task_stop":         {Name: "stop", Paint: "change"},
 		"task_list":         {Name: "list", Paint: "text"},
-		"task_prune":        {Name: "prune", Paint: "change"},
 		"forward":           {Name: "forward", Paint: "change"},
 		"forward_add":       {Name: "forward", Paint: "change"},
 		"forward_remove":    {Name: "close", Paint: "change"},

@@ -160,7 +160,6 @@ status = { name = "status", paint = "text" }
 output = { name = "cat", paint = "text" }
 stop = { name = "stop" }
 list = { name = "list", paint = "text" }
-prune = { name = "prune" }
 
 [ui.theme.tool.subagent]
 default = { name = "subagent", paint = "change" }

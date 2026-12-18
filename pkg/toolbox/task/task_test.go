@@ -26,19 +26,13 @@ func perform(t *testing.T, manager *tasks.Manager, arguments string) string {
 	return result.Output
 }
 
-func TestTheTaskToolRetainsPreviousRunOutputAndPrunes(t *testing.T) {
+func TestTheTaskToolRetainsPreviousRunOutput(t *testing.T) {
 	manager := tasks.New(t.Context())
 	defer manager.Close()
 	manager.Restore([]tasks.Snapshot{{ID: "task-3", State: tasks.Done, Run: 2, Output: "second", Previous: []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "first"}}}})
 	output := perform(t, manager, `{"action":"output","name":"task-3"}`)
 	if !strings.Contains(output, "first") || !strings.Contains(output, "second") {
 		t.Errorf("run output omitted: %q", output)
-	}
-	if result := perform(t, manager, `{"action":"prune"}`); !strings.Contains(result, "task-3") {
-		t.Errorf("prune did not name the task: %q", result)
-	}
-	if result := perform(t, manager, `{"action":"list"}`); !strings.Contains(result, "no background tasks") {
-		t.Errorf("pruned task still listed: %q", result)
 	}
 }
 
@@ -54,7 +48,6 @@ func TestTaskActionsRenderCompleteSubjects(t *testing.T) {
 		{task.Args{Action: task.ActionRestart, Name: "task-7"}, "task-7", ""},
 		{task.Args{Action: task.ActionDiscard, Name: "task-7"}, "task-7", ""},
 		{task.Args{Action: task.ActionList}, "tasks", ""},
-		{task.Args{Action: task.ActionPrune}, "finished tasks", ""},
 	} {
 		rendering := task.Describe(test.arguments)
 		if rendering.Subject != test.subject || rendering.Qualifier != test.qualifier {
@@ -68,7 +61,7 @@ func TestTheTaskInterfaceHasNoWaitActionOrDuration(t *testing.T) {
 	defer manager.Close()
 	subject := task.New(manager)
 	action := subject.Schema().Find("action")
-	if action == nil || !slices.Equal(action.Values, []string{"status", "output", "stop", "list", "prune", "restart", "discard"}) {
+	if action == nil || !slices.Equal(action.Values, []string{"status", "output", "stop", "list", "restart", "discard"}) {
 		t.Fatalf("unexpected task actions: %+v", action)
 	}
 	if subject.Schema().Find("seconds") != nil {
@@ -148,7 +141,7 @@ func TestTaskOutputRefusesAnUnknownTask(t *testing.T) {
 	}
 }
 
-func TestTaskListAndPruneLeaveForegroundCallsAlone(t *testing.T) {
+func TestTaskListLeavesForegroundCallsAlone(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())
 		defer manager.Close()
@@ -164,9 +157,6 @@ func TestTaskListAndPruneLeaveForegroundCallsAlone(t *testing.T) {
 		synctest.Wait()
 		if result := perform(t, manager, `{"action":"list"}`); !strings.Contains(result, "no background tasks") {
 			t.Errorf("task list included a foreground call: %q", result)
-		}
-		if result := perform(t, manager, `{"action":"prune"}`); !strings.Contains(result, "no finished tasks") {
-			t.Errorf("task prune counted a foreground call: %q", result)
 		}
 		if listed := manager.ListAll(); len(listed) != 1 || listed[0].ID != snapshot.ID {
 			t.Errorf("the foreground call is gone: %+v", listed)

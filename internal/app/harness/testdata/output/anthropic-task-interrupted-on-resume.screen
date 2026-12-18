@@ -25,6 +25,5 @@ restart build
 
 cat build 3L
 discard build
-prune finished tasks
 
 It stopped on close, restarted with its saved arguments, then was discarded.

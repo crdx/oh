@@ -245,26 +245,3 @@ func TestForegroundCallsStayOutOfTheBackgroundListings(t *testing.T) {
 		}
 	})
 }
-
-func TestPruningLeavesForegroundCallsAlone(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		manager := tasks.New(t.Context())
-		defer manager.Close()
-		foreground, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
-			return tool.ToolCallResult{Output: "ran"}, nil
-		}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, _, err := manager.WaitOrDetach(t.Context(), foreground.ID); err != nil {
-			t.Fatal(err)
-		}
-		synctest.Wait()
-		if names := manager.PruneFinished(); len(names) != 0 {
-			t.Errorf("pruned the foreground call %v", names)
-		}
-		if listed := manager.ListAll(); len(listed) != 1 || listed[0].ID != foreground.ID {
-			t.Errorf("kept %+v, want the foreground call", listed)
-		}
-	})
-}

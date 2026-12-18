@@ -391,28 +391,6 @@ func (self *Manager) Checkpoint() []Snapshot {
 	return snapshots
 }
 
-func (self *Manager) PruneFinished() []string {
-	self.mutex.Lock()
-	defer self.mutex.Unlock()
-	var names []string
-	self.order = slices.DeleteFunc(self.order, func(id string) bool {
-		current := self.entries[id]
-		if !current.isDetached {
-			return false
-		}
-		if current.users > 0 || current.snapshot.State == Queued || current.snapshot.State == Running || current.snapshot.State == Stopping {
-			return false
-		}
-		delete(self.entries, id)
-		names = append(names, id)
-		return true
-	})
-	if len(names) > 0 {
-		self.signalChange()
-	}
-	return names
-}
-
 func (self *Manager) Hold(id string) (<-chan struct{}, func(), error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()

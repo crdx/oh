@@ -226,7 +226,7 @@ func TestARespawningTaskKeepsItsIdentityAndStopsAfterQuickRuns(t *testing.T) {
 	})
 }
 
-func TestAWaitedOnTaskIsNotPrunedUntilReleased(t *testing.T) {
+func TestAWaitedOnTaskOutlastsTheFinishedTaskLimitUntilReleased(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())
 		defer manager.Close()
@@ -241,12 +241,24 @@ func TestAWaitedOnTaskIsNotPrunedUntilReleased(t *testing.T) {
 			t.Fatal(err)
 		}
 		<-over
-		if names := manager.PruneFinished(); len(names) != 0 {
-			t.Errorf("pruned held task: %v", names)
+		for range tasks.FinishedTaskLimit {
+			snapshot, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
+				return tool.ToolCallResult{}, nil
+			}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := manager.WaitOrDetach(t.Context(), snapshot.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		synctest.Wait()
+		if _, err := manager.Status("one"); err != nil {
+			t.Errorf("the limit removed a held task: %v", err)
 		}
 		release()
-		if names := manager.PruneFinished(); len(names) != 1 || names[0] != "one" {
-			t.Errorf("finished task not pruned: %v", names)
+		if _, err := manager.Status("one"); err == nil {
+			t.Error("the limit kept a released task beyond its count")
 		}
 	})
 }

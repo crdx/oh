@@ -93,15 +93,6 @@ event = [
 
 [[resume.response]]
 event = [
-    '''{"type":"response.output_item.added","item":{"id":"call-item-7","type":"function_call","call_id":"call-6","name":"task","arguments":""}}''',
-    '''{"type":"response.function_call_arguments.delta","item_id":"call-item-7","delta":"{\"action\":\"prune\"}"}''',
-    '''{"type":"response.function_call_arguments.done","item_id":"call-item-7","arguments":"{\"action\":\"prune\"}"}''',
-    '''{"type":"response.output_item.done","item":{"id":"call-item-7","type":"function_call","call_id":"call-6","name":"task","arguments":"{\"action\":\"prune\"}"}}''',
-    '''{"type":"response.completed","response":{"status":"completed"}}''',
-]
-
-[[resume.response]]
-event = [
     '''{"type":"response.output_item.added","item":{"id":"message-2","type":"message","role":"assistant","content":[]}}''',
     '''{"type":"response.content_part.added","part":{"type":"output_text","text":""}}''',
     '''{"type":"response.output_text.delta","delta":"It stopped on close, restarted with its saved arguments, then was discarded."}''',

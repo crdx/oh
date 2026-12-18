@@ -28,9 +28,8 @@ task output: docs [ok, output]
 task stop: docs [ok, stop]
 task list: tasks [ok, list-tasks]
 task discard: docs [ok, discard]
-task prune: finished tasks [ok, prune]
 ```
 
-## Assistant · +27s
+## Assistant · +25s
 
 Those are every action label.

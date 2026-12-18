@@ -646,35 +646,29 @@
 ]8;;oh://tool-result?call=call-4&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
 ]8;;oh://tool-result?call=call-5&session=tame-impala\[38;2;207;173;0mdiscard[0m]8;;\ [38;2;192;128;80mdocs[0m
 
-── task calls naming no task · 120 columns
+── task call naming no task · 120 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mprune[0m]8;;\ [38;2;192;128;80mfinished tasks[0m
 
-── task calls naming no task · 80 columns
+── task call naming no task · 80 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mprune[0m]8;;\ [38;2;192;128;80mfinished tasks[0m
 
-── task calls naming no task · 60 columns
+── task call naming no task · 60 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mprune[0m]8;;\ [38;2;192;128;80mfinished tasks[0m
 
-── task calls naming no task · 44 columns
+── task call naming no task · 44 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mprune[0m]8;;\ [38;2;192;128;80mfinished tasks[0m
 
-── task calls naming no task · 30 columns
+── task call naming no task · 30 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mprune[0m]8;;\ [38;2;192;128;80mfinished tasks[0m
 
-── task calls naming no task · 16 columns
+── task call naming no task · 16 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mprune[0m]8;;\ [38;2;192;128;80mfinished …[0m
 
 ── task call with an unknown action · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output, stop, list, prune, restart, discard[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output, stop, list, restart, discard[0m
 
 ── task call with an unknown action · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output, stop, list, prune,…[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output, stop, list, restar…[0m
 
 ── task call with an unknown action · 60 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output…[0m
