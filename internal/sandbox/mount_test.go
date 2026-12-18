@@ -313,6 +313,10 @@ func TestEveryMountIsHeldReadOnlyWhereItStands(t *testing.T) {
 	}
 
 	root := mountRootOf(t, filepath.Dir(held))
+	if !wasWritable(before, root) {
+		t.Skipf("an outer sandbox already holds %s read-only, so reopening it cannot be seen here", root)
+	}
+
 	granted := []string{root, filepath.Dir(held)}
 	if directory := os.Getenv(coverageVariable); directory != "" {
 		granted = append(granted, directory)
@@ -328,10 +332,25 @@ func TestEveryMountIsHeldReadOnlyWhereItStands(t *testing.T) {
 		}
 	}
 
+	if !wasWritable(before, rootPath) {
+		return
+	}
+
 	reopenWritable(t, rootPath)
 	if err := changeModeInPlace(rootPath); errors.Is(err, unix.EROFS) {
 		t.Error("a write grant on / left the root mount read-only")
 	}
+}
+
+func wasWritable(rows []mountRow, point string) bool {
+	isWritable := false
+	for _, row := range rows {
+		if row.point == point {
+			isWritable = !row.isReadOnly
+		}
+	}
+
+	return isWritable
 }
 
 func TestStandardInputIsOpenedAgainInsideTheNamespace(t *testing.T) {
