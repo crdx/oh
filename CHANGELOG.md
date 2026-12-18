@@ -2,6 +2,8 @@
 
 ## [Next]
 
+## [0.41.0] — 2026-12-18
+
 ### Interface
 
 - Hide image previews from rendering with read tool by default
