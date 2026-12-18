@@ -80,3 +80,11 @@ func RelativeTo(root string, path string) (string, bool) {
 	name, err := filepath.Rel(root, path)
 	return name, err == nil && filepath.IsLocal(name)
 }
+
+func Home() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return home
+}

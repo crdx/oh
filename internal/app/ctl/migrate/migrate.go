@@ -503,7 +503,7 @@ func readJournal(directory string, name string) ([]map[string]json.RawMessage, i
 		encodedLine = bytes.TrimSuffix(encodedLine, []byte{'\n'})
 		var line map[string]json.RawMessage
 		lineError := json.Unmarshal(encodedLine, &line)
-		if lineError != nil && len(lines) > 0 && errors.Is(readErr, io.EOF) && !hasTrailingNewline && isIncompleteJSON(encodedLine) {
+		if lineError != nil && len(lines) > 0 && errors.Is(readErr, io.EOF) && !hasTrailingNewline && util.IsIncompleteJSON(encodedLine) {
 			return lines, formatOf(lines[0]), true, nil
 		}
 		if lineError != nil {
@@ -520,12 +520,6 @@ func readJournal(directory string, name string) ([]map[string]json.RawMessage, i
 	}
 
 	return lines, formatOf(lines[0]), false, nil
-}
-
-func isIncompleteJSON(data []byte) bool {
-	var value json.RawMessage
-	err := json.NewDecoder(bytes.NewReader(data)).Decode(&value)
-	return errors.Is(err, io.ErrUnexpectedEOF)
 }
 
 func formatOf(head map[string]json.RawMessage) int {

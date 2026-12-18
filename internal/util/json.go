@@ -1,7 +1,10 @@
 package util
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
+	"io"
 	"strconv"
 )
 
@@ -26,4 +29,10 @@ func JSONScalar(raw json.RawMessage) string {
 	}
 
 	return ""
+}
+
+func IsIncompleteJSON(data []byte) bool {
+	var value json.RawMessage
+	err := json.NewDecoder(bytes.NewReader(data)).Decode(&value)
+	return errors.Is(err, io.ErrUnexpectedEOF)
 }

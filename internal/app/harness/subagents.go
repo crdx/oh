@@ -59,14 +59,6 @@ type childBrief struct {
 	guidance       string
 }
 
-func userHome() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return ""
-	}
-	return home
-}
-
 type preparedChildManager struct {
 	manager     *subagents.Manager
 	catalogueOf func(config.Subagent, model.Defaults) subagents.Catalogue

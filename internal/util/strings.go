@@ -1,5 +1,7 @@
 package util
 
+import "strings"
+
 const datedSnapshotLength = len("20060102")
 
 func IsDatedSnapshot(segment string) bool {
@@ -14,4 +16,16 @@ func IsDatedSnapshot(segment string) bool {
 	}
 
 	return true
+}
+
+func WithPrefix(word string, candidates []string) []string {
+	var matches []string
+
+	for _, candidate := range candidates {
+		if strings.HasPrefix(candidate, word) {
+			matches = append(matches, candidate)
+		}
+	}
+
+	return matches
 }

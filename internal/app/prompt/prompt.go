@@ -362,7 +362,7 @@ func scopeRules(data harnessContextTemplateData) string {
 			lines = append(lines, "- A denied path shows as an empty, unreadable file or directory, so tools such as git can falsely report it as modified. This is a sandbox artefact: exclude the path, and keep it out of progress updates, summaries, and handoffs. A request to handle all changes does not include a denied path. Ask for access only if the user names the path or the work cannot exclude it.")
 		}
 	}
-	lines = append(lines, configuredPathRules(extraPaths, data.TmpDir, userHome(), isShellConfined)...)
+	lines = append(lines, configuredPathRules(extraPaths, data.TmpDir, pathutil.Home(), isShellConfined)...)
 	if isShellConfined {
 		lines = append(lines, "- The shell has the same read access, plus the private process, terminal, resolver, and language-package cache files that commands need.")
 		lines = append(lines, "- The shell has the same write access, plus runtime devices.")
@@ -434,14 +434,6 @@ func shellExecutionRules(isSkillShared bool) []string {
 		lines = append(lines, "- "+SkillShellRule())
 	}
 	return lines
-}
-
-func userHome() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return ""
-	}
-	return home
 }
 
 func shellExecution(isShellConfined bool) string {

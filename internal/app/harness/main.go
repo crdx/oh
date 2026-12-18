@@ -1420,7 +1420,7 @@ func run(
 		ensurePersisted:    log.EnsurePersisted,
 		parentFiles:        files,
 		parentCaps:         mode.Current,
-		userHome:           userHome(),
+		userHome:           pathutil.Home(),
 		toolOutputLimit:    toolOutputLimit,
 		skillDirectories:   globalSkillDirs,
 		rotationDirectory:  location.GetSubagentRoundRobinDir(),

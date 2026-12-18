@@ -3,7 +3,6 @@ package complete
 import (
 	"fmt"
 	"io"
-	"strings"
 
 	"crdx.org/oh/internal/app/ctl/analyse"
 	"crdx.org/oh/internal/app/ctl/check"
@@ -14,6 +13,7 @@ import (
 	"crdx.org/oh/internal/app/ctl/render"
 	"crdx.org/oh/internal/app/ctl/sessions"
 	"crdx.org/oh/internal/app/location"
+	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
 )
@@ -73,26 +73,14 @@ func request(args []string) (string, string, string, bool) {
 func completions(kind string, word string, command string) []string {
 	switch kind {
 	case kindCommand:
-		return withPrefix(word, commands)
+		return util.WithPrefix(word, commands)
 	case kindOption:
-		return withPrefix(word, optionsByCommand[command])
+		return util.WithPrefix(word, optionsByCommand[command])
 	case kindSession:
-		return withPrefix(word, storedNames())
+		return util.WithPrefix(word, storedNames())
 	default:
 		return nil
 	}
-}
-
-func withPrefix(word string, candidates []string) []string {
-	var matches []string
-
-	for _, candidate := range candidates {
-		if strings.HasPrefix(candidate, word) {
-			matches = append(matches, candidate)
-		}
-	}
-
-	return matches
 }
 
 func storedNames() []string {

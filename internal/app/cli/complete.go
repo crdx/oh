@@ -11,6 +11,7 @@ import (
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/sessions"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/strutil"
 )
 
@@ -75,30 +76,18 @@ func completions(kind string, word string, sources Sources) []string {
 	case completeEffort:
 		return effortCompletions(word, model.SignedInChoices(sources.ModelCachePath, sources.IsLoggedIn))
 	case completeStoredSession:
-		return withPrefix(word, storedSessionNames(sources.SessionsDir))
+		return util.WithPrefix(word, storedSessionNames(sources.SessionsDir))
 	case completeProvider:
-		return withPrefix(word, model.LoginProviderNames())
+		return util.WithPrefix(word, model.LoginProviderNames())
 	case completeCaps:
 		return CapsCompletions(word, sources.CustomCapFlags, false)
 	case completeTool:
-		return withPrefix(word, sources.ToolNames)
+		return util.WithPrefix(word, sources.ToolNames)
 	case completeSetting:
 		return settingCompletions(word, sources.SettingKeys)
 	default:
 		return nil
 	}
-}
-
-func withPrefix(word string, candidates []string) []string {
-	var matches []string
-
-	for _, candidate := range candidates {
-		if strings.HasPrefix(candidate, word) {
-			matches = append(matches, candidate)
-		}
-	}
-
-	return matches
 }
 
 func settingCompletions(word string, keys []config.SettingKey) []string {
@@ -133,15 +122,15 @@ func settingValueCompletions(word string, name string, keys []config.SettingKey)
 		return nil
 	}
 
-	return withPrefix(word, []string{name + settingAssignment + "true", name + settingAssignment + "false"})
+	return util.WithPrefix(word, []string{name + settingAssignment + "true", name + settingAssignment + "false"})
 }
 
 func optionCompletions(word string, options []string) []string {
 	if word == "" {
-		return withPrefix("--", options)
+		return util.WithPrefix("--", options)
 	}
 
-	return withPrefix(word, options)
+	return util.WithPrefix(word, options)
 }
 
 func effortCompletions(word string, choices []model.Choice) []string {
@@ -180,7 +169,7 @@ func CapsCompletions(word string, customFlags string, isYolo bool) []string {
 		flags = (caps.All() &^ caps.Unconfined()).Flags()
 	}
 
-	return withPrefix(word, capsCompletions(flags+customFlags))
+	return util.WithPrefix(word, capsCompletions(flags+customFlags))
 }
 
 func capsCompletions(flags string) []string {

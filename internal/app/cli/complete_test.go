@@ -12,6 +12,7 @@ import (
 
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/model"
+	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
 )
@@ -297,7 +298,7 @@ func TestSessionCompletionsNameTheWorkspaceNewestFirst(t *testing.T) {
 		t.Errorf("got stored names %v", names)
 	}
 
-	if names := withPrefix("old", names); !slices.Equal(names, []string{"older-badger"}) {
+	if names := util.WithPrefix("old", names); !slices.Equal(names, []string{"older-badger"}) {
 		t.Errorf("got prefixed names %v", names)
 	}
 

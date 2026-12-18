@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/format"
+	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 )
 
@@ -498,7 +499,7 @@ func readRecords(
 
 		var line Line
 		err := json.Unmarshal(encodedLine, &line)
-		if err != nil && allowsIncompleteTail && errors.Is(readErr, io.EOF) && !hasTrailingNewline && isIncompleteJSON(encodedLine) {
+		if err != nil && allowsIncompleteTail && errors.Is(readErr, io.EOF) && !hasTrailingNewline && util.IsIncompleteJSON(encodedLine) {
 			if !hasSeenHead {
 				return false, errors.New("session has no complete head")
 			}
@@ -532,12 +533,6 @@ func readRecords(
 		return false, errors.New("session has no complete head")
 	}
 	return false, nil
-}
-
-func isIncompleteJSON(data []byte) bool {
-	var value json.RawMessage
-	err := json.NewDecoder(bytes.NewReader(data)).Decode(&value)
-	return errors.Is(err, io.ErrUnexpectedEOF)
 }
 
 func (self *Session) take(line Line) {
@@ -1070,7 +1065,7 @@ func endJournalCleanly(path string, journalFile *os.File) (bool, error) {
 	switch {
 	case json.Valid(tail):
 		_, err = journalFile.Write([]byte{'\n'})
-	case isIncompleteJSON(tail):
+	case util.IsIncompleteJSON(tail):
 		err = journalFile.Truncate(tailStart)
 	default:
 		return false, errors.New("the final journal record is malformed rather than incomplete")
