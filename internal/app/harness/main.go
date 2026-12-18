@@ -1055,7 +1055,7 @@ func run(
 		args.Caps, args.GroupFlags, args.WereCapsChosen, configuredToolGroups.CustomFlags(), forkSource,
 	)
 
-	resumedSession, err := sessions.LoadForResume(sessionsDir, workspace, args.Session, args.IsForced)
+	resumedSession, err := sessions.LoadForResume(sessionsDir, workspace, args.Session)
 	if err != nil {
 		return err
 	}

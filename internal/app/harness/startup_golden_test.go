@@ -216,17 +216,6 @@ func TestGoldenStartupResolvesTheModelToUse(t *testing.T) {
 			run.requireRotationEffort(t, "")
 			return answer + run.sessionModels(t)
 		},
-		"an archived session resumes by name only when forced": func() string {
-			run := newStartupRun(t, "", "First answer.", "Resumed answer.")
-			first := run.run(t, "-p", "--yolo", "-m", "opencode-go/fake", "a question")
-			name := run.onlySessionName(t)
-			if err := session.Archive(run.statePath("sessions"), name); err != nil {
-				t.Fatal(err)
-			}
-			refused := run.run(t, "-p", "-r", name, "another question")
-			resumed := run.run(t, "-p", "-r", name, "-f", "another question")
-			return strings.ReplaceAll(first+refused+resumed, name, "<session>")
-		},
 		"a rotation naming a model nobody offers": func() string {
 			run := newStartupRun(t, "[agent]\nround_robin = [\"opencode-go/fake\", \"opencode-go/nonesuch\"]\n")
 			return run.run(t, "-p", "--yolo", "a question") + run.sessionModels(t)

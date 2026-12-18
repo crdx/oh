@@ -152,7 +152,6 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 			"change":               Change,
 			"dirty tree":           DirtyTree,
 			"high price":           HighPrice,
-			"preview restore hint": PreviewRestoreHint,
 			"preview running hint": PreviewRunningHint,
 			"stopped turn":         StoppedTurn,
 			"warning":              Warning,

@@ -16,7 +16,6 @@ import (
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/toolbox/bash"
@@ -231,29 +230,6 @@ func TestAStoredConversationIsReadFromItsJournal(t *testing.T) {
 
 	if want := Draw(conversation(), painter.Tariff{}, nil, 100); !slices.Equal(rows, want) {
 		t.Errorf("the stored conversation was read as %q, want %q", rows, want)
-	}
-}
-
-func TestAnArchivedConversationIsReadWithoutBeingRestored(t *testing.T) {
-	directory := t.TempDir()
-	name := storedConversation(t, directory)
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-
-	rows, err := Read(directory, name, money.Dollar(), 100)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if want := Draw(conversation(), painter.Tariff{}, nil, 100); !slices.Equal(rows, want) {
-		t.Errorf("the archived conversation was read as %q, want %q", rows, want)
-	}
-	if !session.IsArchived(directory, name) {
-		t.Error("expected reading an archived conversation to leave it archived")
-	}
-	if _, err := os.Stat(session.Dir(directory, name)); err == nil {
-		t.Error("expected reading an archived conversation to unpack nothing")
 	}
 }
 

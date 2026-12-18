@@ -3,5 +3,4 @@
 === failure ===
 [38;2;150;152;150mthere are no stored sessions to list[0m
 [38;2;150;152;150mthere are no stored sessions to list[0m
-[38;2;150;152;150mthere are no archived sessions to list[0m
 [38;2;150;152;150mno stored session matches "kimi"[0m

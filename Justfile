@@ -363,7 +363,6 @@ golden:
         ./internal/app/ctl/migrate \
         ./internal/app/ctl/regenerate \
         ./internal/app/ctl/sessions \
-        ./pkg/session \
         ./pkg/tool/command \
         ./pkg/toolbox/bash \
         ./pkg/toolbox/read \

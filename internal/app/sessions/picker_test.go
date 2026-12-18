@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
-	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -54,26 +53,6 @@ func TestLoadingSessionsIdentifiesThoseThatAreRunning(t *testing.T) {
 	}
 	if len(loadedSessions) != 1 || loadedSessions[0].IsRunning {
 		t.Errorf("expected one stopped session, got %+v", loadedSessions)
-	}
-}
-
-func TestPickerLoadsStoredAndArchivedSessionsTogether(t *testing.T) {
-	directory := t.TempDir()
-	storedName := writeIdleSession(t, directory, store.Meta{})
-	archivedName := writeIdleSession(t, directory, store.Meta{})
-	if err := session.Archive(directory, archivedName); err != nil {
-		t.Fatal(err)
-	}
-
-	storedSessions, archivedSessions, err := loadPickerSessions(directory, io.Discard)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(storedSessions) != 1 || storedSessions[0].Name != storedName {
-		t.Errorf("loaded stored sessions %+v", storedSessions)
-	}
-	if len(archivedSessions) != 1 || archivedSessions[0].Name != archivedName || !archivedSessions[0].IsArchived {
-		t.Errorf("loaded archived sessions %+v", archivedSessions)
 	}
 }
 
@@ -587,28 +566,7 @@ func TestASessionIsMeasuredByWhatItsFilesOccupy(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := Occupied(Path(directory, loadedSessions[0])); got < 1<<20 {
+	if got := Occupied(session.Dir(directory, loadedSessions[0].Name)); got < 1<<20 {
 		t.Errorf("expected a session holding a 1MB drop to measure at least that, got %d bytes", got)
-	}
-}
-
-func TestAnArchivedSessionIsMeasuredByItsArchive(t *testing.T) {
-	directory := t.TempDir()
-	name := writeIdleSession(t, directory, store.Meta{})
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-
-	archivedSessions, err := LoadArchived(directory)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	info, err := os.Stat(session.ArchivePath(directory, name))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := Occupied(Path(directory, archivedSessions[0])); got < info.Size() {
-		t.Errorf("expected the archive of %d bytes to be measured, got %d bytes", info.Size(), got)
 	}
 }

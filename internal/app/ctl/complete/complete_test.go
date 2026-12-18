@@ -47,7 +47,7 @@ func TestEveryCommandIsOffered(t *testing.T) {
 
 func TestEveryCommandOffersItsOwnOptions(t *testing.T) {
 	got := completions(kindOption, "-", "sessions")
-	if !slices.Contains(got, "-d") || !slices.Contains(got, "--archived") || !slices.Contains(got, "--delete") {
+	if !slices.Contains(got, "-d") || !slices.Contains(got, "--delete") {
 		t.Errorf("expected the sessions flags, got %v", got)
 	}
 	if got := completions(kindOption, "--del", "sessions"); !slices.Equal(got, []string{"--delete"}) {
@@ -82,9 +82,6 @@ func TestGoldenWhatEachKindOffersMatchesTheGolden(t *testing.T) {
 	for _, name := range []string{"able-dolphin", "chewy-sardine", "tame-impala"} {
 		writeStoredJournal(t, sessionsDir, name)
 	}
-	if err := session.Archive(sessionsDir, "tame-impala"); err != nil {
-		t.Fatal(err)
-	}
 
 	requests := []struct {
 		name string
@@ -94,8 +91,6 @@ func TestGoldenWhatEachKindOffersMatchesTheGolden(t *testing.T) {
 		{name: "commands beginning with a word", args: []string{Flag, kindCommand, "se"}},
 		{name: "sessions", args: []string{Flag, kindSession, ""}},
 		{name: "sessions beginning with a word", args: []string{Flag, kindSession, "able"}},
-		{name: "deletable sessions", args: []string{Flag, kindDeletable, ""}},
-		{name: "deletable sessions beginning with a word", args: []string{Flag, kindDeletable, "tame"}},
 		{name: "sessions options beginning with a dash", args: []string{Flag, kindOption, "-", "sessions"}},
 		{name: "sessions options beginning with a word", args: []string{Flag, kindOption, "--del", "sessions"}},
 		{name: "check options beginning with a dash", args: []string{Flag, kindOption, "-", "check"}},
@@ -135,7 +130,7 @@ func assertGolden(t *testing.T, name string, drawn string) {
 	}
 }
 
-func TestAStoredSessionCompletesUntilItIsArchived(t *testing.T) {
+func TestAStoredSessionCompletesUntilItIsDeleted(t *testing.T) {
 	stateDir := t.TempDir()
 	t.Setenv(location.StateDirVariable, stateDir)
 
@@ -157,11 +152,11 @@ func TestAStoredSessionCompletesUntilItIsArchived(t *testing.T) {
 		t.Errorf("expected the stored session to be offered, got %v", got)
 	}
 
-	if err := session.Archive(directory, name); err != nil {
+	if err := session.Delete(directory, name); err != nil {
 		t.Fatal(err)
 	}
 
 	if got := completions(kindSession, "", ""); slices.Contains(got, name) {
-		t.Errorf("expected the archived session to be gone from the stored ones, got %v", got)
+		t.Errorf("expected the deleted session to be gone, got %v", got)
 	}
 }

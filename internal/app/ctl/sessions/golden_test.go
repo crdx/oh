@@ -70,9 +70,6 @@ func TestGoldenAnEmptyListingMatchesTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := run(&inputOpts{Archived: true}, output); err != nil {
-		t.Fatal(err)
-	}
 	if err := run(&inputOpts{Filter: "kimi"}, output); err != nil {
 		t.Fatal(err)
 	}
@@ -94,22 +91,16 @@ func TestGoldenTheNoticeThatCapsTheListingMatchesTheGolden(t *testing.T) {
 	assertGolden(t, "capped.txt", failure.String())
 }
 
-func TestGoldenTheListingMeasuresEachSessionWhereItIsKept(t *testing.T) {
+func TestGoldenTheListingMeasuresEachSession(t *testing.T) {
 	t.Setenv(location.StateDirVariable, t.TempDir())
 	directory := location.GetSessionsDir()
 
 	storedSessionNamed(t, directory, "thick-poodle")
 	storedSessionNamed(t, directory, "wiry-turtle")
-	if err := session.Archive(directory, "wiry-turtle"); err != nil {
-		t.Fatal(err)
-	}
 
 	var screen, failure strings.Builder
 	output := console.Output{Screen: &screen, Failure: &failure}
 	if err := run(&inputOpts{}, output); err != nil {
-		t.Fatal(err)
-	}
-	if err := run(&inputOpts{Archived: true}, output); err != nil {
 		t.Fatal(err)
 	}
 
@@ -207,8 +198,7 @@ func goldenListings(now time.Time) []Listing {
 		{
 			Name:         "tame-impala",
 			Bytes:        1_288_490_188,
-			Status:       archivedStatus,
-			IsArchived:   true,
+			Status:       endedStatus,
 			Title:        "rename the harness to oh",
 			WorkspaceDir: "/home/agent/florp/io",
 			ScratchDir:   "/state/farm/tame-impala",

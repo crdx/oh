@@ -165,7 +165,7 @@ func run(settings Settings, output console.Output) error {
 }
 
 func selectNames(directory string, requestedNames []string) ([]string, error) {
-	storedNames, archivedNames, err := session.ListNames(directory)
+	storedNames, err := session.StoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -175,9 +175,6 @@ func selectNames(directory string, requestedNames []string) ([]string, error) {
 	}
 
 	for _, name := range requestedNames {
-		if slices.Contains(archivedNames, name) {
-			return nil, fmt.Errorf(tr.ArchivedAnalysis, name)
-		}
 		if !slices.Contains(storedNames, name) {
 			return nil, fmt.Errorf(tr.NoStoredSessionNamed, name)
 		}

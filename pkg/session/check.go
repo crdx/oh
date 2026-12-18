@@ -1,17 +1,12 @@
 package session
 
 import (
-	"archive/tar"
-	"bufio"
-	"compress/gzip"
 	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
-	"strings"
 )
 
 var ErrIncompleteJournalTail = errors.New("journal ends with an incomplete record")
@@ -20,7 +15,6 @@ type Inspection struct {
 	Session           *Session
 	Meta              *Meta
 	MetaError         error
-	IsArchived        bool
 	IsInUse           bool
 	HasIncompleteTail bool
 	HasTranscript     bool
@@ -54,31 +48,11 @@ func Inspect(directory string, name string) (*Inspection, error) {
 		return nil, storedError
 	}
 
-	archivePath := ArchivePath(directory, name)
-	archiveInfo, archiveError := os.Lstat(archivePath)
-	isArchived := archiveError == nil
-	if archiveError != nil && !errors.Is(archiveError, fs.ErrNotExist) {
-		return nil, archiveError
-	}
-
 	switch {
-	case isStored && isArchived:
-		return nil, errors.New("the session is both stored and archived")
-	case !isStored && !isArchived:
-		return nil, missing(directory, name)
-	case isStored && !storedInfo.IsDir():
+	case !isStored:
+		return nil, missing(name)
+	case !storedInfo.IsDir():
 		return nil, errors.New("the stored session is not a directory")
-	case isArchived && !archiveInfo.Mode().IsRegular():
-		return nil, errors.New("the session archive is not a regular file")
-	}
-
-	if isArchived {
-		inspection, err := inspectArchive(archivePath, name)
-		if err != nil {
-			return nil, fmt.Errorf("archive: %w", err)
-		}
-		inspection.IsArchived = true
-		return inspection, nil
 	}
 
 	heldLock, err := AcquireLock(directory, name)
@@ -198,95 +172,4 @@ func checkStoredFiles(directory string, name string) error {
 		return fmt.Errorf("%s is not a regular file", metaName)
 	}
 	return nil
-}
-
-func inspectArchive(archivePath string, name string) (*Inspection, error) {
-	file, err := os.Open(archivePath) //nolint:gosec // a path built from a validated session name
-	if err != nil {
-		return nil, err
-	}
-	decompressor, err := gzip.NewReader(file)
-	if err != nil {
-		_ = file.Close()
-		return nil, err
-	}
-
-	inspection := &Inspection{}
-	found := make(map[string]bool)
-	archive := tar.NewReader(bufio.NewReader(decompressor))
-	var inspectionError error
-	for {
-		header, nextError := archive.Next()
-		if errors.Is(nextError, io.EOF) {
-			break
-		}
-		if nextError != nil {
-			inspectionError = errors.Join(inspectionError, nextError)
-			break
-		}
-
-		relativeName, nameError := archiveRelativeName(header.Name, name)
-		if nameError != nil {
-			inspectionError = errors.Join(inspectionError, nameError)
-			_, _ = io.Copy(io.Discard, archive) //nolint:gosec // complete archive verification must drain every entry
-			continue
-		}
-		if found[relativeName] {
-			inspectionError = errors.Join(inspectionError, fmt.Errorf("it holds %q more than once", header.Name))
-			_, _ = io.Copy(io.Discard, archive) //nolint:gosec // complete archive verification must drain every entry
-			continue
-		}
-		found[relativeName] = true
-
-		switch header.Typeflag {
-		case tar.TypeDir:
-		case tar.TypeReg:
-			switch relativeName {
-			case journalName:
-				storedSession, hasIncompleteTail, journalError := inspectJournal(name, archive)
-				inspection.Session = storedSession
-				inspection.HasIncompleteTail = hasIncompleteTail
-				inspectionError = errors.Join(inspectionError, journalError)
-			case metaName:
-				encodedMeta, readError := io.ReadAll(io.LimitReader(archive, maxHeadLine+1))
-				if readError == nil && len(encodedMeta) > maxHeadLine {
-					readError = errors.New("listing metadata is too large")
-				}
-				if readError == nil {
-					inspection.Meta, readError = decodeMeta(encodedMeta, name)
-				}
-				inspection.MetaError = readError
-			case "chat.md":
-				inspection.HasTranscript = true
-			}
-			if _, err := io.Copy(io.Discard, archive); err != nil { //nolint:gosec // complete archive verification must drain every entry
-				inspectionError = errors.Join(inspectionError, err)
-			}
-		default:
-			inspectionError = errors.Join(inspectionError, fmt.Errorf("it holds unsupported entry %q", header.Name))
-		}
-	}
-
-	_, readError := io.Copy(io.Discard, decompressor) //nolint:gosec // reaching gzip's checksum verifies the complete local archive
-	closeError := errors.Join(decompressor.Close(), file.Close())
-	inspectionError = errors.Join(inspectionError, readError, closeError)
-	if inspection.Session == nil && inspectionError == nil {
-		inspectionError = fmt.Errorf("it holds no %q", path.Join(name, journalName))
-	}
-	if inspection.Meta == nil && inspection.MetaError == nil {
-		inspection.MetaError = fmt.Errorf("it holds no %q", path.Join(name, metaName))
-	}
-	if inspectionError != nil {
-		return nil, inspectionError
-	}
-	return inspection, nil
-}
-
-func archiveRelativeName(storedName string, name string) (string, error) {
-	cleanedName := path.Clean(storedName)
-	relativeName, isBelow := strings.CutPrefix(cleanedName, name+"/")
-	if !isBelow || relativeName == "" || !fs.ValidPath(relativeName) {
-		return "", fmt.Errorf("it holds %q, which is not part of the session", storedName)
-	}
-	return relativeName, nil
 }

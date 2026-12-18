@@ -20,27 +20,22 @@ import (
 	"crdx.org/oh/pkg/session"
 )
 
-func TestGoldenThePickerListsStoredAndArchivedSessionsInProcess(t *testing.T) {
+func TestGoldenThePickerListsStoredSessionsInProcess(t *testing.T) {
 	workspace := reachableWorkspaceDir(t)
 	sessionsDirectory := filepath.Join(t.TempDir(), "org.crdx", "oh", "sessions")
 	if err := os.MkdirAll(sessionsDirectory, 0o700); err != nil {
 		t.Fatal(err)
 	}
 	threeHoursAgo := time.Now().Add(-3 * time.Hour).UTC().Format(time.RFC3339)
-	for _, name := range []string{"able-ant", "zany-zebra", "bold-bee", "tidy-tiger"} {
+	for _, name := range []string{"able-ant", "zany-zebra"} {
 		writeStoredSession(t, sessionsDirectory, workspace, name, threeHoursAgo)
-	}
-	for _, name := range []string{"bold-bee", "tidy-tiger"} {
-		if err := session.Archive(sessionsDirectory, name); err != nil {
-			t.Fatal(err)
-		}
 	}
 	for _, name := range []string{"Not-A-Name", "odd-owl.tgz"} {
 		if err := os.Mkdir(filepath.Join(sessionsDirectory, name), 0o700); err != nil {
 			t.Fatal(err)
 		}
 	}
-	for _, name := range []string{"Bad-Name.tgz", "loose-file", "calm-cat.tar"} {
+	for _, name := range []string{"bold-bee.tgz", "Bad-Name.tgz", "loose-file", "calm-cat.tar"} {
 		if err := os.WriteFile(filepath.Join(sessionsDirectory, name), nil, 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -49,31 +44,23 @@ func TestGoldenThePickerListsStoredAndArchivedSessionsInProcess(t *testing.T) {
 	picker, closePicker := runInProcessPicker(t, sessionsDirectory, workspace)
 	waitForPTYText(t, picker, "zany-zebra")
 	storedScreen := pickerScreen(t, picker)
-	picker.typeAndSettle(t, "\x1b[C")
-	waitForPTYText(t, picker, "tidy-tiger")
-	archivedScreen := pickerScreen(t, picker)
 	closePicker()
 
 	compareWithGolden(t, "picker-listing", ".screen", map[string]func() string{
-		"stored":   func() string { return storedScreen },
-		"archived": func() string { return archivedScreen },
+		"stored": func() string { return storedScreen },
 	})
 }
 
-func TestGoldenThePickerArchivesRestoresAndDeletesAnotherWorkspacesSessionInProcess(t *testing.T) {
+func TestGoldenThePickerDeletesAnotherWorkspacesSessionInProcess(t *testing.T) {
 	const (
 		pressTab       = "\t"
 		pressHome      = "\x1b[H"
 		pressDown      = "\x1b[B"
-		pressRight     = "\x1b[C"
-		pressLeft      = "\x1b[D"
 		pressDelete    = "\x1b[3~"
-		pressArchive   = "a"
-		keyHint        = tr.PickerArchiveAction
+		keyHint        = tr.PickerQuitAction
 		workspaceName  = "able-ant"
 		otherName      = "far-fox"
 		runningName    = "busy-bee"
-		archivedName   = "odd-owl"
 		otherWorkspace = "elsewhere"
 	)
 
@@ -88,7 +75,6 @@ func TestGoldenThePickerArchivesRestoresAndDeletesAnotherWorkspacesSessionInProc
 		elsewhere,
 		filepath.Join(farmDirectory, otherName),
 		filepath.Join(farmDirectory, runningName),
-		filepath.Join(farmDirectory, archivedName),
 	} {
 		if err := os.MkdirAll(directory, 0o700); err != nil {
 			t.Fatal(err)
@@ -101,19 +87,13 @@ func TestGoldenThePickerArchivesRestoresAndDeletesAnotherWorkspacesSessionInProc
 	writeStoredSession(t, sessionsDirectory, elsewhere, otherName, hoursAgo(2))
 	writeReadableJournal(t, sessionsDirectory, otherName, "tidy the fox den")
 	writeStoredSession(t, sessionsDirectory, workspace, workspaceName, hoursAgo(3))
-	writeStoredSession(t, sessionsDirectory, elsewhere, archivedName, hoursAgo(4))
-	if err := session.Archive(sessionsDirectory, archivedName); err != nil {
-		t.Fatal(err)
-	}
 	runningLock, err := session.AcquireLock(sessionsDirectory, runningName)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = runningLock.Release() })
 
-	archivePath := session.ArchivePath(sessionsDirectory, otherName)
 	storedPath := session.Dir(sessionsDirectory, otherName)
-	otherArchivePath := session.ArchivePath(sessionsDirectory, archivedName)
 	onDisk := func() string {
 		var listed []string
 		for _, directory := range []string{sessionsDirectory, farmDirectory} {
@@ -171,60 +151,32 @@ func TestGoldenThePickerArchivesRestoresAndDeletesAnotherWorkspacesSessionInProc
 	picker.typeAndSettle(t, pressTab)
 	waitForPTYText(t, picker, fmt.Sprintf(tr.AgentColumnQualified, tr.AllWorkspacesQualifier))
 	picker.typeAndSettle(t, pressHome)
-	if _, err := picker.typing.WriteString(pressArchive + pressArchive + pressDelete + pressDelete); err != nil {
+	if _, err := picker.typing.WriteString(pressDelete + pressDelete); err != nil {
 		t.Fatal(err)
 	}
 	picker.typeAndSettle(t, pressDown)
-	for _, prompt := range []string{fmt.Sprintf(tr.ArchivePrompt, pressArchive, runningName), fmt.Sprintf(tr.DeletePrompt, "delete", runningName)} {
-		if picker.Count(prompt) != 0 {
-			t.Errorf("another workspace's running session was offered %q", prompt)
-		}
+	if prompt := fmt.Sprintf(tr.DeletePrompt, "delete", runningName); picker.Count(prompt) != 0 {
+		t.Errorf("another workspace's running session was offered %q", prompt)
 	}
-	record("02 another workspace's running session is offered neither archiving nor deletion")
+	record("02 another workspace's running session is not offered for deletion")
 
-	picker.typeAndSettle(t, pressArchive)
-	waitForPTYText(t, picker, fmt.Sprintf(tr.ArchivePrompt, pressArchive, otherName))
-	record("03 archiving another workspace's session asks first")
-	confirm(pressArchive, func() bool { return isPresent(archivePath) && !isPresent(storedPath) })
-	record("04 another workspace's session archived")
-
-	picker.typeAndSettle(t, pressRight)
-	picker.typeAndSettle(t, pressHome)
-	picker.typeAndSettle(t, pressArchive)
-	waitForPTYText(t, picker, fmt.Sprintf(tr.RestorePrompt, pressArchive, otherName))
-	record("05 restoring another workspace's archive asks first")
-	confirm(pressArchive, func() bool { return !isPresent(archivePath) && isPresent(storedPath) })
-	record("06 another workspace's archive restored")
-
-	picker.typeAndSettle(t, pressHome)
-	picker.typeAndSettle(t, pressDelete)
-	waitForPTYText(t, picker, fmt.Sprintf(tr.DeletePrompt, "delete", archivedName))
-	record("07 deleting another workspace's archive asks first")
-	confirm(pressDelete, func() bool {
-		return !isPresent(otherArchivePath) && !isPresent(filepath.Join(farmDirectory, archivedName))
-	})
-	record("08 another workspace's archive deleted with its scratch")
-
-	picker.typeAndSettle(t, pressLeft)
-	picker.typeAndSettle(t, pressHome)
-	picker.typeAndSettle(t, pressDown)
 	picker.typeAndSettle(t, pressEnter)
 	waitForPTYText(t, picker, strings.TrimSuffix(tr.OtherWorkspaceMessage, "%s"))
-	record("09 another workspace's session is read but not opened")
+	record("03 another workspace's session is read but not opened")
 	picker.typeAndSettle(t, pressEnter)
-	record("10 another workspace's session stays closed to a second enter")
+	record("04 another workspace's session stays closed to a second enter")
 	picker.typeAndSettle(t, pressEscape)
 
 	picker.typeAndSettle(t, pressDelete)
 	waitForPTYText(t, picker, fmt.Sprintf(tr.DeletePrompt, "delete", otherName))
-	record("11 deleting another workspace's session asks first")
+	record("05 deleting another workspace's session asks first")
 	confirm(pressDelete, func() bool {
 		return !isPresent(storedPath) && !isPresent(filepath.Join(farmDirectory, otherName))
 	})
-	record("12 another workspace's session deleted with its scratch")
+	record("06 another workspace's session deleted with its scratch")
 
 	picker.typeAndSettle(t, pressTab)
-	record("13 this workspace's session left alone")
+	record("07 this workspace's session left alone")
 
 	compareWithGolden(t, "picker-other-workspace", ".screen", passes)
 	closePicker()

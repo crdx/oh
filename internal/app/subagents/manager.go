@@ -1265,7 +1265,7 @@ func (self *Manager) takenNames() []string {
 func (self *Manager) refuseTakenAliases(tasks []subagent.Task) error {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	storedNames, _ := session.AllNames(self.options.Directory)
+	storedNames, _ := session.StoredNames(self.options.Directory)
 	seen := make(map[string]int, len(tasks))
 	for index, task := range tasks {
 		if task.Alias == "" {
@@ -1405,7 +1405,7 @@ func (self *Manager) launch(
 
 func (self *Manager) pickName(siblings []string) (string, error) {
 	siblings = slices.Clone(siblings)
-	if storedNames, err := session.AllNames(self.options.Directory); err == nil {
+	if storedNames, err := session.StoredNames(self.options.Directory); err == nil {
 		siblings = append(siblings, storedNames...)
 	}
 	return session.ChildName(self.options.Parent, siblings, self.options.PickName)

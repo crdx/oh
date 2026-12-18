@@ -1376,7 +1376,7 @@ func TestInvalidSelectionsRefuseTheWholeBatchBeforePersisting(t *testing.T) {
 			if len(manager.ListSnapshots()) != 0 {
 				t.Fatal("a refused batch started a child")
 			}
-			if names, err := session.AllNames(family.directory); err == nil && len(names) != 0 {
+			if names, err := session.StoredNames(family.directory); err == nil && len(names) != 0 {
 				t.Errorf("a refused batch persisted child sessions: %v", names)
 			}
 		})

@@ -12,22 +12,15 @@ sessions
 === sessions ===
 able-dolphin
 chewy-sardine
+tame-impala
 === sessions beginning with a word ===
 able-dolphin
-=== deletable sessions ===
-able-dolphin
-chewy-sardine
-tame-impala
-=== deletable sessions beginning with a word ===
-tame-impala
 === sessions options beginning with a dash ===
---archived
 --delete
 --help
 --json
 --running
 --workspace
--a
 -d
 -h
 -j

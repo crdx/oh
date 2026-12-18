@@ -32,7 +32,6 @@ const (
 	roomForSize         = 80
 	lastMessageColumn   = 12
 	roomForModel        = 100
-	archiveKey          = 'a'
 	deleteKeyName       = "del"
 	deletePromptKeyName = "delete"
 	markWidth           = 2
@@ -55,20 +54,16 @@ type Session struct {
 	Bytes            int64
 	IsRunning        bool
 	IsFast           bool
-	IsArchived       bool
 	IsOtherWorkspace bool
 }
 
 func (self *Session) Messages() int { return self.MessageCount }
 
 type Store struct {
-	Sessions         []*Session
-	ArchivedSessions []*Session
-	Archive          func(*Session) (int64, error)
-	Restore          func(*Session) (int64, error)
-	Delete           func(*Session) error
-	Read             func(*Session, int) ([]string, error)
-	Measure          func(*Session) int64
+	Sessions []*Session
+	Delete   func(*Session) error
+	Read     func(*Session, int) ([]string, error)
+	Measure  func(*Session) int64
 }
 
 func Choose(store Store, terminal *os.File, alternateScreen *menu.AlternateScreen) (*Session, error) {
@@ -83,12 +78,11 @@ func Choose(store Store, terminal *os.File, alternateScreen *menu.AlternateScree
 }
 
 type sessionList struct {
-	store               Store
-	sizeMeasurements    map[*Session]struct{}
-	workspaceRows       [2][]*Session
-	workspaceRowsReady  [2]bool
-	isArchivedView      bool
-	isAllWorkspacesView bool
+	store                Store
+	sizeMeasurements     map[*Session]struct{}
+	workspaceRows        []*Session
+	isWorkspaceRowsReady bool
+	isAllWorkspacesView  bool
 }
 
 func (self *sessionList) Len() int { return len(self.rows()) }
@@ -104,11 +98,6 @@ func (self *sessionList) IsReachable(index int) bool {
 
 func (self *sessionList) Adjust(int, int) {}
 
-func (self *sessionList) Switch(int) bool {
-	self.isArchivedView = !self.isArchivedView
-	return true
-}
-
 func (self *sessionList) SwitchScope() bool {
 	self.isAllWorkspacesView = !self.isAllWorkspacesView
 	return true
@@ -117,9 +106,7 @@ func (self *sessionList) SwitchScope() bool {
 func (self *sessionList) KeyboardHelp(int) []menu.Shortcut {
 	return []menu.Shortcut{
 		{Key: "tab", Description: tr.PickerScopeAction},
-		{Key: "← →", Description: tr.PickerViewAction},
 		{Key: "enter", Description: tr.PickerPreviewAction},
-		{Key: string(archiveKey), Description: tr.PickerArchiveAction},
 		{Key: deleteKeyName, Description: tr.PickerDeleteAction},
 		{Key: "q", Description: tr.PickerQuitAction},
 	}
@@ -131,14 +118,11 @@ func (self *sessionList) Removal(index int, keypress key.Key) (menu.Removal, boo
 		return menu.Removal{}, false
 	}
 
-	switch {
-	case isArchiveKey(keypress):
-		return self.archival(movedSession)
-	case isDeleteKey(keypress):
-		return self.deletion(index, movedSession)
-	default:
+	if !isDeleteKey(keypress) {
 		return menu.Removal{}, false
 	}
+
+	return self.deletion(index, movedSession)
 }
 
 func (self *sessionList) Preview(index int, keypress key.Key) (menu.Preview, bool) {
@@ -149,9 +133,8 @@ func (self *sessionList) Preview(index int, keypress key.Key) (menu.Preview, boo
 	readSession := self.at(index)
 
 	preview := menu.Preview{
-		Title:               previewTitle(readSession),
-		Read:                func(room int) ([]string, error) { return self.store.Read(readSession, room) },
-		RequiresRestoration: readSession.IsArchived,
+		Title: previewTitle(readSession),
+		Read:  func(room int) ([]string, error) { return self.store.Read(readSession, room) },
 	}
 	if readSession.IsOtherWorkspace {
 		preview.UnavailableLabel = tr.OtherWorkspaceLabel
@@ -165,21 +148,8 @@ func previewTitle(readSession *Session) string {
 	return sessionAnimal(readSession) + "  " + sessionTitle(readSession)
 }
 
-func isArchiveKey(keypress key.Key) bool {
-	return menu.IsShortcut(keypress, archiveKey)
-}
-
 func isDeleteKey(keypress key.Key) bool {
 	return keypress.Code == key.Delete
-}
-
-func newestFirst(sessions []*Session) {
-	slices.SortFunc(sessions, func(first, second *Session) int {
-		if order := second.TouchedAt.Compare(first.TouchedAt); order != 0 {
-			return order
-		}
-		return strings.Compare(second.Name, first.Name)
-	})
 }
 
 func (self *sessionList) Text(index int) string {
@@ -241,44 +211,6 @@ func (self *sessionList) canRead() bool {
 	return self.store.Read != nil
 }
 
-func (self *sessionList) archival(movedSession *Session) (menu.Removal, bool) {
-	if self.isArchivedView {
-		if self.store.Restore == nil {
-			return menu.Removal{}, false
-		}
-
-		var restoredBytes int64
-
-		return menu.Removal{
-			Prompt:   fmt.Sprintf(tr.RestorePrompt, string(archiveKey), movedSession.Name),
-			Progress: tr.RestoreProgress,
-			Perform: func() error {
-				bytes, err := self.store.Restore(movedSession)
-				restoredBytes = bytes
-				return err
-			},
-			Apply: func() { self.restore(movedSession, restoredBytes) },
-		}, true
-	}
-
-	if self.store.Archive == nil {
-		return menu.Removal{}, false
-	}
-
-	var archivedBytes int64
-
-	return menu.Removal{
-		Prompt:   fmt.Sprintf(tr.ArchivePrompt, string(archiveKey), movedSession.Name),
-		Progress: tr.ArchiveProgress,
-		Perform: func() error {
-			bytes, err := self.store.Archive(movedSession)
-			archivedBytes = bytes
-			return err
-		},
-		Apply: func() { self.archive(movedSession, archivedBytes) },
-	}, true
-}
-
 func (self *sessionList) deletion(index int, movedSession *Session) (menu.Removal, bool) {
 	if self.store.Delete == nil {
 		return menu.Removal{}, false
@@ -293,15 +225,8 @@ func (self *sessionList) deletion(index int, movedSession *Session) (menu.Remova
 }
 
 func (self *sessionList) forget(index int) {
-	movedSession := self.at(index)
-	if self.isArchivedView {
-		self.store.ArchivedSessions = deleteSession(self.store.ArchivedSessions, movedSession)
-		self.workspaceRowsReady[1] = false
-		return
-	}
-
-	self.store.Sessions = deleteSession(self.store.Sessions, movedSession)
-	self.workspaceRowsReady[0] = false
+	self.store.Sessions = deleteSession(self.store.Sessions, self.at(index))
+	self.isWorkspaceRowsReady = false
 }
 
 func deleteSession(sessions []*Session, deletedSession *Session) []*Session {
@@ -313,80 +238,34 @@ func deleteSession(sessions []*Session, deletedSession *Session) []*Session {
 	return slices.Delete(sessions, index, index+1)
 }
 
-func (self *sessionList) restore(movedSession *Session, restoredBytes int64) {
-	movedSession.IsArchived = false
-	movedSession.Bytes = restoredBytes
-	self.store.ArchivedSessions = deleteSession(self.store.ArchivedSessions, movedSession)
-	self.store.Sessions = append(self.store.Sessions, movedSession)
-	newestFirst(self.store.Sessions)
-	self.workspaceRowsReady = [2]bool{}
-}
-
-func (self *sessionList) archive(movedSession *Session, archivedBytes int64) {
-	movedSession.IsArchived = true
-	movedSession.Bytes = archivedBytes
-	self.store.Sessions = deleteSession(self.store.Sessions, movedSession)
-	self.store.ArchivedSessions = append(self.store.ArchivedSessions, movedSession)
-	newestFirst(self.store.ArchivedSessions)
-	self.workspaceRowsReady = [2]bool{}
-}
-
 func (self *sessionList) rows() []*Session {
-	view := 0
-	sessions := self.store.Sessions
-	if self.isArchivedView {
-		view = 1
-		sessions = self.store.ArchivedSessions
-	}
 	if self.isAllWorkspacesView {
-		return sessions
+		return self.store.Sessions
 	}
-	if !self.workspaceRowsReady[view] {
-		self.workspaceRows[view] = self.workspaceRows[view][:0]
-		for _, storedSession := range sessions {
+	if !self.isWorkspaceRowsReady {
+		self.workspaceRows = self.workspaceRows[:0]
+		for _, storedSession := range self.store.Sessions {
 			if !storedSession.IsOtherWorkspace {
-				self.workspaceRows[view] = append(self.workspaceRows[view], storedSession)
+				self.workspaceRows = append(self.workspaceRows, storedSession)
 			}
 		}
-		self.workspaceRowsReady[view] = true
+		self.isWorkspaceRowsReady = true
 	}
-	return self.workspaceRows[view]
+	return self.workspaceRows
 }
 
 func (self *sessionList) openFirstPopulatedView() {
-	if self.Len() > 0 {
-		return
-	}
-
-	self.isArchivedView = true
-	if self.Len() > 0 {
-		return
-	}
-
-	self.isArchivedView = false
-	self.isAllWorkspacesView = true
-	if self.Len() > 0 {
-		return
-	}
-
-	self.isArchivedView = true
+	self.isAllWorkspacesView = self.Len() == 0
 }
 
 func (self *sessionList) at(index int) *Session { return self.rows()[index] }
 
 func (self *sessionList) agentColumn() string {
-	qualifiers := make([]string, 0, 2)
-	if self.isAllWorkspacesView {
-		qualifiers = append(qualifiers, tr.AllWorkspacesQualifier)
-	}
-	if self.isArchivedView {
-		qualifiers = append(qualifiers, tr.ArchivedQualifier)
-	}
-	if len(qualifiers) == 0 {
+	if !self.isAllWorkspacesView {
 		return tr.AgentColumn
 	}
 
-	return fmt.Sprintf(tr.AgentColumnQualified, strings.Join(qualifiers, " "))
+	return fmt.Sprintf(tr.AgentColumnQualified, tr.AllWorkspacesQualifier)
 }
 
 func (self *sessionList) chosen(index int) (*Session, error) {
@@ -394,14 +273,6 @@ func (self *sessionList) chosen(index int) (*Session, error) {
 	if chosenSession.IsOtherWorkspace {
 		return nil, fmt.Errorf(tr.OtherWorkspaceError, chosenSession.Name)
 	}
-	if !chosenSession.IsArchived {
-		return chosenSession, nil
-	}
-
-	if _, err := self.store.Restore(chosenSession); err != nil {
-		return nil, err
-	}
-	chosenSession.IsArchived = false
 
 	return chosenSession, nil
 }

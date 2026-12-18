@@ -20,8 +20,6 @@ import (
 const (
 	currentWorkspaceDir = "/home/alice/project"
 	otherWorkspaceDir   = "/home/alice/another"
-	archivedBytes       = 6_291_456
-	restoredBytes       = 7_340_032
 	sizesRoom           = 150
 )
 
@@ -83,41 +81,6 @@ func storedSessions() []*Session {
 			MessageCount: 26,
 			StartedAt:    now.Add(-330 * time.Hour),
 			TouchedAt:    now.Add(-300 * time.Hour),
-		},
-	}
-	for _, storedSession := range sessions {
-		storedSession.WorkspaceDir = currentWorkspaceDir
-	}
-
-	return sessions
-}
-
-func archivedSessions() []*Session {
-	now := time.Now()
-
-	sessions := []*Session{
-		{
-			Name:         "tame-impala",
-			Bytes:        831_488,
-			Title:        "rename the harness to oh",
-			Model:        "Codex 5.3",
-			ModelID:      "gpt-5.3-codex",
-			MessageCount: 26,
-			StartedAt:    now.Add(-330 * time.Hour),
-			TouchedAt:    now.Add(-300 * time.Hour),
-			IsArchived:   true,
-		},
-		{
-			Name:         "wiry-turtle",
-			Bytes:        2_411_724,
-			Title:        "add an archive view to the picker",
-			Model:        "Sonnet 5",
-			ModelID:      "claude-sonnet-5",
-			Effort:       "high",
-			MessageCount: 61,
-			StartedAt:    now.Add(-52 * time.Hour),
-			TouchedAt:    now.Add(-49 * time.Hour),
-			IsArchived:   true,
 		},
 	}
 	for _, storedSession := range sessions {
@@ -215,13 +178,9 @@ func TestGoldenWhatTheSessionPickerPaintsMatchesTheGolden(t *testing.T) {
 		read     func(*Session, int) ([]string, error)
 		theme    *style.Theme
 
-		isArchivedView      bool
 		isAllWorkspacesView bool
-		hasNothingArchived  bool
 		hasOtherWorkspace   bool
-		hasOtherArchive     bool
 		isOtherRunning      bool
-		movedIndex          *int
 		removal             *removal
 	}{
 		{name: "a wide terminal, with room for the title", room: 150, height: 24, cursor: 1},
@@ -232,48 +191,25 @@ func TestGoldenWhatTheSessionPickerPaintsMatchesTheGolden(t *testing.T) {
 		{name: "a filter narrowing the list to the model that answered", room: 120, height: 24, cursor: 0, query: "codex"},
 		{name: "a filter matching the mode a session ran in", room: 120, height: 24, cursor: 0, query: "fast"},
 		{name: "a filter no session answers to", room: 120, height: 24, cursor: 0, query: "kimi"},
-		{name: "the confirmation asked before a session is archived", room: 120, height: 24, cursor: 1, keypress: new(archiveKeypress())},
-		{name: "the confirmation in a narrow terminal", room: 46, height: 24, cursor: 1, keypress: new(archiveKeypress())},
-		{name: "the confirmation taking the place of a filter being typed", room: 120, height: 24, cursor: 1, query: "codex", keypress: new(archiveKeypress())},
-		{name: "a running session under the cursor, which is never offered for archiving", room: 120, height: 24, cursor: 0, query: "codex", keypress: new(archiveKeypress())},
-		{name: "the archived view, switched to with left or right", room: 120, height: 24, cursor: 0, isArchivedView: true},
+		{name: "the confirmation taking the place of a filter being typed", room: 120, height: 24, cursor: 1, query: "codex", keypress: new(deleteKeypress())},
+		{name: "a running session under the cursor, which is never offered for deletion", room: 120, height: 24, cursor: 0, query: "codex", keypress: new(deleteKeypress())},
 		{name: "all workspaces, switched to with tab", room: 150, height: 24, cursor: 1, isAllWorkspacesView: true, hasOtherWorkspace: true},
 		{name: "another workspace selected without running italics", room: 150, height: 24, cursor: 5, isAllWorkspacesView: true, hasOtherWorkspace: true},
-		{name: "archived sessions from all workspaces", room: 150, height: 24, cursor: 1, isArchivedView: true, isAllWorkspacesView: true, hasOtherArchive: true},
-		{name: "the confirmation asked before another workspace's session is archived", room: 150, height: 24, cursor: 5, isAllWorkspacesView: true, hasOtherWorkspace: true, keypress: new(archiveKeypress())},
 		{name: "the confirmation asked before another workspace's session is deleted", room: 150, height: 24, cursor: 5, isAllWorkspacesView: true, hasOtherWorkspace: true, keypress: new(deleteKeypress())},
-		{name: "another workspace's running session, which is never offered for archiving", room: 150, height: 24, cursor: 5, isAllWorkspacesView: true, hasOtherWorkspace: true, isOtherRunning: true, keypress: new(archiveKeypress())},
 		{name: "another workspace's running session, which is never offered for deletion", room: 150, height: 24, cursor: 5, isAllWorkspacesView: true, hasOtherWorkspace: true, isOtherRunning: true, keypress: new(deleteKeypress())},
-		{name: "the confirmation asked before another workspace's archive is restored", room: 150, height: 24, cursor: 2, isArchivedView: true, isAllWorkspacesView: true, hasOtherArchive: true, keypress: new(archiveKeypress())},
-		{name: "the confirmation asked before another workspace's archive is deleted", room: 150, height: 24, cursor: 2, isArchivedView: true, isAllWorkspacesView: true, hasOtherArchive: true, keypress: new(deleteKeypress())},
-		{name: "another workspace's session archived, drawn at the size of its archive", room: 150, height: 24, cursor: 0, isArchivedView: true, isAllWorkspacesView: true, hasOtherWorkspace: true, removal: archivedFromEveryWorkspace(5)},
-		{name: "another workspace's session archived, leaving this workspace's sessions alone", room: 150, height: 24, cursor: 0, hasOtherWorkspace: true, removal: archivedFromEveryWorkspace(5)},
-		{name: "another workspace's session archived, leaving this workspace's archives alone", room: 150, height: 24, cursor: 0, isArchivedView: true, hasOtherWorkspace: true, removal: archivedFromEveryWorkspace(5)},
-		{name: "another workspace's archive restored, drawn at the size of its directory", room: 150, height: 24, cursor: 0, isAllWorkspacesView: true, hasOtherArchive: true, removal: restoredFromEveryWorkspace(2)},
-		{name: "another workspace's archive restored, leaving this workspace's sessions alone", room: 150, height: 24, cursor: 0, hasOtherArchive: true, removal: restoredFromEveryWorkspace(2)},
-		{name: "another workspace's archive restored, leaving this workspace's archives alone", room: 150, height: 24, cursor: 0, isArchivedView: true, hasOtherArchive: true, removal: restoredFromEveryWorkspace(2)},
-		{name: "another workspace's session deleted from every workspace's sessions", room: 150, height: 24, cursor: 0, isAllWorkspacesView: true, hasOtherWorkspace: true, removal: deletedFromEveryWorkspace(false, 5)},
-		{name: "another workspace's session deleted, leaving this workspace's sessions alone", room: 150, height: 24, cursor: 0, hasOtherWorkspace: true, removal: deletedFromEveryWorkspace(false, 5)},
-		{name: "another workspace's archive deleted from every workspace's archives", room: 150, height: 24, cursor: 0, isArchivedView: true, isAllWorkspacesView: true, hasOtherArchive: true, removal: deletedFromEveryWorkspace(true, 2)},
-		{name: "the confirmation taking the place of a filter for another workspace", room: 150, height: 24, cursor: 0, query: "another", isAllWorkspacesView: true, hasOtherWorkspace: true, keypress: new(archiveKeypress())},
-		{name: "this workspace's session archived from every workspace, joining this workspace's archives", room: 150, height: 24, cursor: 0, isArchivedView: true, hasOtherWorkspace: true, removal: archivedFromEveryWorkspace(1)},
-		{name: "this workspace's session deleted from every workspace, leaving another workspace's session", room: 150, height: 24, cursor: 0, isAllWorkspacesView: true, hasOtherWorkspace: true, removal: deletedFromEveryWorkspace(false, 1)},
-		{name: "another workspace's archive deleted, leaving this workspace's archives alone", room: 150, height: 24, cursor: 0, isArchivedView: true, hasOtherArchive: true, removal: deletedFromEveryWorkspace(true, 2)},
+		{name: "another workspace's session deleted from every workspace's sessions", room: 150, height: 24, cursor: 0, isAllWorkspacesView: true, hasOtherWorkspace: true, removal: deletedFromEveryWorkspace(5)},
+		{name: "another workspace's session deleted, leaving this workspace's sessions alone", room: 150, height: 24, cursor: 0, hasOtherWorkspace: true, removal: deletedFromEveryWorkspace(5)},
+		{name: "the confirmation taking the place of a filter for another workspace", room: 150, height: 24, cursor: 0, query: "another", isAllWorkspacesView: true, hasOtherWorkspace: true, keypress: new(deleteKeypress())},
+		{name: "this workspace's session deleted from every workspace, leaving another workspace's session", room: 150, height: 24, cursor: 0, isAllWorkspacesView: true, hasOtherWorkspace: true, removal: deletedFromEveryWorkspace(1)},
 		{name: "another workspace's conversation read but not opened", room: 120, height: 12, cursor: 5, isAllWorkspacesView: true, hasOtherWorkspace: true, keypress: new(openKeypress()), read: reading()},
-		{name: "the confirmation asked before an archived session is restored", room: 120, height: 24, cursor: 1, isArchivedView: true, keypress: new(archiveKeypress())},
-		{name: "the archived view with nothing archived", room: 120, height: 24, cursor: 0, isArchivedView: true, hasNothingArchived: true},
 		{name: "the confirmation asked before a session is deleted for good", room: 120, height: 24, cursor: 1, keypress: new(deleteKeypress())},
 		{name: "the deletion confirmation clipped by a narrow terminal", room: 40, height: 24, cursor: 1, keypress: new(deleteKeypress())},
-		{name: "deleting an archived session for good", room: 120, height: 24, cursor: 0, isArchivedView: true, keypress: new(deleteKeypress())},
 		{name: "the whole conversation read", room: 120, height: 24, cursor: 1, keypress: new(openKeypress()), read: reading()},
 		{name: "the conversation read with the terminal too short for it", room: 120, height: 8, cursor: 1, keypress: new(openKeypress()), read: reading()},
 		{name: "a conversation read in a narrow terminal", room: 46, height: 12, cursor: 1, keypress: new(openKeypress()), read: reading()},
 		{name: "a conversation that could not be read", room: 120, height: 12, cursor: 1, keypress: new(openKeypress()), read: unreadable()},
-		{name: "an archived conversation read before it is restored", room: 120, height: 24, cursor: 1, isArchivedView: true, keypress: new(openKeypress()), read: reading()},
 		{name: "a session picker with nothing to read from", room: 120, height: 24, cursor: 1, keypress: new(openKeypress())},
 		{name: "the conversation of a running session, which cannot be opened", room: 120, height: 12, cursor: 0, keypress: new(openKeypress()), read: reading()},
-		{name: "a session archived here, drawn at the size of its archive", room: 120, height: 24, cursor: 0, isArchivedView: true, movedIndex: new(2)},
-		{name: "a session restored here, drawn at the size of its directory", room: 120, height: 24, cursor: 0, movedIndex: new(1)},
 	}
 
 	var output strings.Builder
@@ -287,18 +223,6 @@ func TestGoldenWhatTheSessionPickerPaintsMatchesTheGolden(t *testing.T) {
 			return menu.PaintAfterKey(rows, room, height, cursor, query, *frame.keypress)
 		}
 
-		archived := archivedSessions()
-		if frame.hasNothingArchived {
-			archived = nil
-		}
-		if frame.hasOtherArchive {
-			otherArchive := archivedSessions()[0]
-			otherArchive.Name = "calm-lemur"
-			otherArchive.WorkspaceDir = otherWorkspaceDir
-			otherArchive.IsOtherWorkspace = true
-			archived = append(archived, otherArchive)
-		}
-
 		stored := storedSessions()
 		if frame.hasOtherWorkspace {
 			otherSession := otherWorkspaceSession()
@@ -307,25 +231,16 @@ func TestGoldenWhatTheSessionPickerPaintsMatchesTheGolden(t *testing.T) {
 		}
 		sessions := &sessionList{
 			store: Store{
-				Sessions:         stored,
-				ArchivedSessions: archived,
-				Archive:          archiving(),
-				Restore:          restoring(),
-				Delete:           deleting(),
-				Read:             frame.read,
-				Measure:          measurementsFor(stored, archived),
+				Sessions: stored,
+				Delete:   deleting(),
+				Read:     frame.read,
+				Measure:  measurementsFor(stored),
 			},
 		}
-		if frame.movedIndex != nil {
-			sessions.isArchivedView = !frame.isArchivedView
-			move(t, sessions, *frame.movedIndex, archiveKeypress())
-		}
 		if frame.removal != nil {
-			sessions.isArchivedView = frame.removal.isArchivedView
 			sessions.isAllWorkspacesView = true
 			move(t, sessions, frame.removal.index, frame.removal.keypress)
 		}
-		sessions.isArchivedView = frame.isArchivedView
 		sessions.isAllWorkspacesView = frame.isAllWorkspacesView
 
 		restoreTheme := func() {}
@@ -347,13 +262,11 @@ func TestGoldenWhatTheSessionPickerPaintsMatchesTheGolden(t *testing.T) {
 	compareWithGolden(t, "painted.ansi", output.String())
 }
 
-func measurementsFor(groups ...[]*Session) func(*Session) int64 {
+func measurementsFor(sessions []*Session) func(*Session) int64 {
 	measurements := make(map[*Session]int64)
-	for _, sessions := range groups {
-		for _, storedSession := range sessions {
-			measurements[storedSession] = storedSession.Bytes
-			storedSession.Bytes = 0
-		}
+	for _, storedSession := range sessions {
+		measurements[storedSession] = storedSession.Bytes
+		storedSession.Bytes = 0
 	}
 
 	return func(storedSession *Session) int64 {
@@ -361,30 +274,13 @@ func measurementsFor(groups ...[]*Session) func(*Session) int64 {
 	}
 }
 
-func archiving() func(*Session) (int64, error) {
-	return func(*Session) (int64, error) { return archivedBytes, nil }
-}
-
-func restoring() func(*Session) (int64, error) {
-	return func(*Session) (int64, error) { return restoredBytes, nil }
-}
-
 type removal struct {
-	isArchivedView bool
-	index          int
-	keypress       key.Key
+	index    int
+	keypress key.Key
 }
 
-func archivedFromEveryWorkspace(index int) *removal {
-	return &removal{index: index, keypress: archiveKeypress()}
-}
-
-func restoredFromEveryWorkspace(index int) *removal {
-	return &removal{isArchivedView: true, index: index, keypress: archiveKeypress()}
-}
-
-func deletedFromEveryWorkspace(isArchivedView bool, index int) *removal {
-	return &removal{isArchivedView: isArchivedView, index: index, keypress: deleteKeypress()}
+func deletedFromEveryWorkspace(index int) *removal {
+	return &removal{index: index, keypress: deleteKeypress()}
 }
 
 func move(t *testing.T, sessions *sessionList, index int, keypress key.Key) {

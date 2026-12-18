@@ -20,7 +20,6 @@ import (
 
 const (
 	sessionTranscriptName = "chat.md"
-	forceFlag             = "-f"
 	yoloFlag              = "--yolo"
 )
 
@@ -160,7 +159,7 @@ func ForkedCaps(
 	return lastCaps, groups.String()
 }
 
-func LoadForResume(directory string, workspace *work.Space, name string, isForced bool) (*store.Session, error) {
+func LoadForResume(directory string, workspace *work.Space, name string) (*store.Session, error) {
 	if name == "" {
 		return nil, nil //nolint:nilnil // no name means no fork was asked for
 	}
@@ -172,9 +171,6 @@ func LoadForResume(directory string, workspace *work.Space, name string, isForce
 	if isRunning {
 		return nil, fmt.Errorf(tr.SessionRunning, name)
 	}
-	if session.IsArchived(directory, name) && !isForced {
-		return nil, fmt.Errorf(tr.SessionArchived, name, forceFlag)
-	}
 
 	storedSession, err := store.Read(directory, name)
 	if err != nil {
@@ -182,11 +178,6 @@ func LoadForResume(directory string, workspace *work.Space, name string, isForce
 	}
 	if err := requireWorkspace(storedSession, workspace); err != nil {
 		return nil, err
-	}
-	if session.IsArchived(directory, name) {
-		if err := session.Restore(directory, name); err != nil {
-			return nil, err
-		}
 	}
 	if !storedSession.CanResume() {
 		return recoverIncompleteTurn(directory, storedSession)

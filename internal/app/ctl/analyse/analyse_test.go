@@ -674,28 +674,6 @@ func TestGoldenTheJSONOfAnEmptyAnalysisMatchesTheGolden(t *testing.T) {
 	assertGolden(t, "empty.json", output.String())
 }
 
-func TestArchivedSessionsAreNotAnalysed(t *testing.T) {
-	directory := t.TempDir()
-	writeJournal(t, directory, "quiet-otter")
-	writeJournal(t, directory, "packed-otter")
-	if err := session.Archive(directory, "packed-otter"); err != nil {
-		t.Fatal(err)
-	}
-
-	names, err := selectNames(directory, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(names, []string{"quiet-otter"}) {
-		t.Errorf("got names %#v, want only the stored session", names)
-	}
-
-	if _, err := selectNames(directory, []string{"packed-otter"}); err == nil ||
-		!strings.Contains(err.Error(), "archived") {
-		t.Errorf("got error %v, want an archived session refusal", err)
-	}
-}
-
 func goldenAnalysis() Analysis {
 	analysis := aggregate(goldenSessions(), goldenPricebook())
 	analysis.SkippedSessions = 12

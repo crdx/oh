@@ -88,7 +88,6 @@ type result struct {
 	state     healthState
 	repairs   []repair
 	err       error
-	archived  bool
 }
 
 func Run() error {
@@ -179,10 +178,6 @@ func handleResult(directory string, settings options, output console.Output, ses
 		}
 	}
 
-	if sessionResult.archived {
-		writeFailure(output.Failure, sessionResult.candidate.target, errors.New(tr.RestoreBeforeFixing))
-		return true, false
-	}
 	if settings.isDryRun {
 		writePlanned(output.Screen, sessionResult)
 		return sessionResult.state == repairable, false
@@ -223,16 +218,6 @@ func sessionCandidates(directory string, requestedNames []string) ([]candidate, 
 		switch {
 		case entry.IsDir() && session.IsName(entryName):
 			candidates = append(candidates, candidate{name: entryName, target: entryName})
-		case entry.Type().IsRegular() && strings.HasSuffix(entryName, session.ArchiveMetaCacheSuffix) &&
-			session.IsArchived(directory, strings.TrimSuffix(entryName, session.ArchiveMetaCacheSuffix)):
-			continue
-		case entry.Type().IsRegular() && strings.HasSuffix(entryName, session.ArchiveSuffix):
-			name := strings.TrimSuffix(entryName, session.ArchiveSuffix)
-			if session.IsName(name) {
-				candidates = append(candidates, candidate{name: name, target: entryName})
-				continue
-			}
-			candidates = append(candidates, candidate{target: entryName, err: errors.New(tr.UnrecognisedEntry)})
 		default:
 			candidates = append(candidates, candidate{target: entryName, err: errors.New(tr.UnrecognisedEntry)})
 		}
@@ -283,7 +268,6 @@ func inspectSession(directory string, one candidate) result {
 		sessionResult.state = running
 		return sessionResult
 	}
-	sessionResult.archived = inspection.IsArchived
 
 	expectedMeta, err := store.ListingMetaOf(inspection.Session)
 	if err != nil {
@@ -326,10 +310,6 @@ type journalStamp struct {
 }
 
 func fixSession(directory string, sessionResult result) error {
-	if sessionResult.archived {
-		return errors.New(tr.RestoreBeforeFixing)
-	}
-
 	backupRoot := directory + "_pre_check"
 	heldLock, err := session.AcquireLock(directory, sessionResult.candidate.name)
 	if err != nil {

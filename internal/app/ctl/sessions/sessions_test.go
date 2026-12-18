@@ -280,13 +280,13 @@ func TestTheListingIsCappedUntilAFilterIsLongEnoughToLiftTheCap(t *testing.T) {
 func TestAFilterKeepsOnlyTheSessionsItMatches(t *testing.T) {
 	storedSessions := []*picker.Session{
 		{Name: "chewy-raven", Title: "audit the goldens"},
-		{Name: "wild-scorpion", Title: "add the archive feature", ModelID: "gpt-5.3-codex", IsFast: true},
+		{Name: "wild-scorpion", Title: "add the preview feature", ModelID: "gpt-5.3-codex", IsFast: true},
 	}
 
 	if got := matching(storedSessions, ""); len(got) != 2 {
 		t.Errorf("expected no filter to keep everything, got %d", len(got))
 	}
-	if got := matching(storedSessions, "archive"); len(got) != 1 || got[0].Name != "wild-scorpion" {
+	if got := matching(storedSessions, "preview"); len(got) != 1 || got[0].Name != "wild-scorpion" {
 		t.Errorf("expected the title to be matched, got %+v", got)
 	}
 	if got := matching(storedSessions, "codex scorpion"); len(got) != 1 {
@@ -297,44 +297,6 @@ func TestAFilterKeepsOnlyTheSessionsItMatches(t *testing.T) {
 	}
 	if got := matching(storedSessions, "kimi"); len(got) != 0 {
 		t.Errorf("expected nothing to match, got %+v", got)
-	}
-}
-
-func TestAnArchivedSessionIsListedOnlyWhenTheArchiveIsAskedFor(t *testing.T) {
-	directory := t.TempDir()
-
-	writer, err := store.Create(directory, store.Meta{WorkspaceDir: t.TempDir()})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
-		t.Fatal(err)
-	}
-	if err := writer.Close(); err != nil {
-		t.Fatal(err)
-	}
-
-	name := writer.Name()
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-
-	stored, err := loadSessions(directory, false)
-	if err != nil || len(stored) != 0 {
-		t.Fatalf("expected the archived session to be out of the listing, got %+v and %v", stored, err)
-	}
-
-	archived, err := loadSessions(directory, true)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	listings := describe(directory, archived, false)
-	if len(listings) != 1 || listings[0].Status != archivedStatus || !listings[0].IsArchived {
-		t.Fatalf("expected one archived session, got %+v", listings)
-	}
-	if listings[0].SessionDir != session.ArchivePath(directory, name) {
-		t.Errorf("expected the archive path, got %q", listings[0].SessionDir)
 	}
 }
 

@@ -290,11 +290,7 @@ func TestSessionCompletionsNameTheWorkspaceNewestFirst(t *testing.T) {
 	t.Chdir(workspaceDir)
 	writeStoredSession(t, directory, workspaceDir, "older-badger", "2024-01-01T00:00:00Z")
 	writeStoredSession(t, directory, workspaceDir, "newer-jaguar", "2025-01-01T00:00:00Z")
-	writeStoredSession(t, directory, workspaceDir, "archived-ibis", "2026-01-01T00:00:00Z")
 	writeStoredSession(t, directory, t.TempDir(), "elsewhere-otter", "2027-01-01T00:00:00Z")
-	if err := session.Archive(directory, "archived-ibis"); err != nil {
-		t.Fatal(err)
-	}
 
 	names := storedSessionNames(directory)
 	if !slices.Equal(names, []string{"newer-jaguar", "older-badger"}) {
@@ -305,28 +301,21 @@ func TestSessionCompletionsNameTheWorkspaceNewestFirst(t *testing.T) {
 		t.Errorf("got prefixed names %v", names)
 	}
 
-	anyNames := anySessionNames(directory)
-	if !slices.Equal(anyNames, []string{"archived-ibis", "newer-jaguar", "older-badger"}) {
-		t.Errorf("got any session names %v", anyNames)
-	}
 	var out bytes.Buffer
-	isWanted := WriteCompletions(&out, []string{completeFlag, completeAnySession, "arch"}, func() Sources {
+	isWanted := WriteCompletions(&out, []string{completeFlag, completeStoredSession, "new"}, func() Sources {
 		return Sources{SessionsDir: directory}
 	})
-	if !isWanted || out.String() != "archived-ibis\n" {
-		t.Errorf("got any session completions %q and wanted %t", out.String(), isWanted)
+	if !isWanted || out.String() != "newer-jaguar\n" {
+		t.Errorf("got stored session completions %q and wanted %t", out.String(), isWanted)
 	}
 
 	missingDirectory := filepath.Join(directory, "missing")
 	if names := storedSessionNames(missingDirectory); len(names) > 0 {
 		t.Errorf("expected no names for a missing directory, got %v", names)
 	}
-	if names := anySessionNames(missingDirectory); len(names) > 0 {
-		t.Errorf("expected no session names of any kind for a missing directory, got %v", names)
-	}
 }
 
-func TestGoldenBashCompletionRecognisesEveryForcedResumeFormAndCursorPosition(t *testing.T) {
+func TestGoldenBashCompletionRecognisesEveryResumeFormAndCursorPosition(t *testing.T) {
 	completionPath, err := filepath.Abs(filepath.Join("..", "..", "..", "completion", "oh.bash"))
 	if err != nil {
 		t.Fatal(err)
@@ -339,7 +328,6 @@ set -euo pipefail
 printf '%s\n' "$*" > "$CALLS"
 case "$2" in
     stored-session) printf '%s\n' stored-ibis ;;
-    any-session) printf '%s\n' archived-otter stored-ibis ;;
     option) printf '%s\n' --force ;;
     setting)
         case "${3-}" in
@@ -363,21 +351,9 @@ esac
 	}{
 		{name: "short resume", line: "-r ", cursor: "-r ", kind: completeStoredSession},
 		{name: "long resume", line: "--resume ", cursor: "--resume ", kind: completeStoredSession},
-		{name: "short force after short resume", line: "-r -f ", cursor: "-r -f ", kind: completeAnySession},
-		{name: "long force after long resume", line: "--resume --force ", cursor: "--resume --force ", kind: completeAnySession},
-		{name: "long force after short resume", line: "-r --force ", cursor: "-r --force ", kind: completeAnySession},
-		{name: "short force after long resume", line: "--resume -f ", cursor: "--resume -f ", kind: completeAnySession},
-		{name: "short force before short resume", line: "-f -r ", cursor: "-f -r ", kind: completeAnySession},
-		{name: "long force before long resume", line: "--force --resume ", cursor: "--force --resume ", kind: completeAnySession},
-		{name: "long force before short resume", line: "--force -r ", cursor: "--force -r ", kind: completeAnySession},
-		{name: "short force before long resume", line: "-f --resume ", cursor: "-f --resume ", kind: completeAnySession},
-		{name: "resume then force group", line: "-rf ", cursor: "-rf ", kind: completeAnySession},
-		{name: "force then resume group", line: "-fr ", cursor: "-fr ", kind: completeAnySession},
-		{name: "force group after resume", line: "-r -pf ", cursor: "-r -pf ", kind: completeAnySession},
+		{name: "resume ending a group", line: "-fr ", cursor: "-fr ", kind: completeStoredSession},
 		{name: "later resume ignored", line: "-f --resume ", cursor: "-f ", kind: completeOption},
-		{name: "later force ignored", line: "-r -f ", cursor: "-r ", kind: completeStoredSession},
-		{name: "stored session prefix", line: "-r archived", cursor: "-r archived", kind: completeStoredSession, word: "archived"},
-		{name: "forced session prefix", line: "-r -f arch", cursor: "-r -f arch", kind: completeAnySession, word: "arch"},
+		{name: "stored session prefix", line: "-r stored", cursor: "-r stored", kind: completeStoredSession, word: "stored"},
 		{name: "fork source", line: "--from ", cursor: "--from ", kind: completeStoredSession},
 		{name: "short setting", line: "-s ", cursor: "-s ", kind: completeSetting},
 		{name: "long setting table", line: "--set ui.t", cursor: "--set ui.t", kind: completeSetting, word: "ui.t"},

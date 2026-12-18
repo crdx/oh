@@ -92,6 +92,13 @@ func run(inputArgs *inputOpts, output console.Output) error {
 
 	directory := location.GetSessionsDir()
 
+	archiveCount, archiveError := unpackArchives(directory, backupDir(directory), inputArgs.DryRun, output)
+	hasPendingArchives := inputArgs.DryRun && archiveCount > 0
+
+	return errors.Join(archiveError, migrateSessions(directory, inputArgs, hasPendingArchives, output))
+}
+
+func migrateSessions(directory string, inputArgs *inputOpts, hasPendingArchives bool, output console.Output) error {
 	if err := sweepListingMeta(directory, inputArgs.DryRun, output); err != nil {
 		return err
 	}
@@ -103,6 +110,9 @@ func run(inputArgs *inputOpts, output console.Output) error {
 			return err
 		}
 
+		if len(names) == 0 && hasPendingArchives {
+			return nil
+		}
 		if len(names) == 0 {
 			return sayNothingToDo(directory, output)
 		}
@@ -161,7 +171,7 @@ func run(inputArgs *inputOpts, output console.Output) error {
 
 func refuseDataMigrationWhileSessionsAreOpen() error {
 	directory := location.GetSessionsDir()
-	names, err := session.AllNames(directory)
+	names, err := session.StoredNames(directory)
 	if err != nil {
 		return err
 	}
@@ -277,33 +287,9 @@ type Options struct {
 }
 
 func Session(options Options, name string) (int, error) {
-	keepBundle := func() error {
+	return migrateSession(options, name, func() error {
 		return keepCopy(filepath.Join(options.Directory, name), filepath.Join(options.BackupDir, name))
-	}
-	if options.DryRun || !session.IsArchived(options.Directory, name) {
-		return migrateSession(options, name, keepBundle)
-	}
-
-	keptArchive := filepath.Join(options.BackupDir, name+session.ArchiveSuffix)
-	if err := keepLinked(session.ArchivePath(options.Directory, name), keptArchive); err != nil {
-		return 0, err
-	}
-
-	isArchiveKept := false
-	fromFormat := 0
-	err := session.Unarchived(options.Directory, name, func() error {
-		var err error
-		fromFormat, err = migrateSession(options, name, func() error {
-			isArchiveKept = true
-			return nil
-		})
-		return err
 	})
-	if !isArchiveKept {
-		err = errors.Join(err, os.Remove(keptArchive))
-	}
-
-	return fromFormat, err
 }
 
 func migrateSession(options Options, name string, keep func() error) (int, error) {

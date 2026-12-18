@@ -1,7 +1,6 @@
 package migrate_test
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -1367,35 +1366,12 @@ func TestFormatFifteenMigrationForgetsHostLoopbackPorts(t *testing.T) {
 	}
 }
 
-func TestAJournalMigratesToTheSameBytesWhetherStoredOrArchived(t *testing.T) {
-	lines := firstFormatJournal()
-
-	storedDir, name := storedJournal(t, lines...)
+func TestAFirstFormatJournalMigratesThroughTheWholeChain(t *testing.T) {
+	storedDir, name := storedJournal(t, firstFormatJournal()...)
 	if _, err := migrate.Session(options(storedDir), name); err != nil {
 		t.Fatalf("the stored session did not migrate: %v", err)
 	}
 	storedResult, err := os.ReadFile(filepath.Join(storedDir, name, "session.jsonl")) //nolint:gosec // the test's own path
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	archivedDir, _ := storedJournal(t, lines...)
-	if err := session.Archive(archivedDir, name); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := migrate.Session(options(archivedDir), name); err != nil {
-		t.Fatalf("the archived session did not migrate: %v", err)
-	}
-
-	if !session.IsArchived(archivedDir, name) {
-		t.Fatal("the migrated session was not archived again")
-	}
-	archivedResult, err := session.OpenJournal(archivedDir, name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = archivedResult.Close() }()
-	archivedBody, err := io.ReadAll(archivedResult)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1412,16 +1388,12 @@ func TestAJournalMigratesToTheSameBytesWhetherStoredOrArchived(t *testing.T) {
 		}
 	}
 
-	if string(storedResult) != string(archivedBody) {
-		t.Errorf("storage changed the migration\n--- stored ---\n%s\n--- archived ---\n%s", storedResult, archivedBody)
-	}
-
-	entries, err := session.Entries(archivedDir)
+	entries, err := session.Entries(storedDir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(entries) != 1 || entries[0].Format != session.JournalFormat {
-		t.Errorf("the archived journal ended at %+v, want format %d", entries, session.JournalFormat)
+		t.Errorf("the journal ended at %+v, want format %d", entries, session.JournalFormat)
 	}
 }
 
@@ -1575,55 +1547,6 @@ func TestTheCopyOfABundleSharesItsFilesRatherThanDuplicatingThem(t *testing.T) {
 	}
 	if !os.SameFile(stored, kept) {
 		t.Error("expected the copy to be a link to the file it keeps")
-	}
-}
-
-func TestAnArchivedSessionIsKeptAsItsArchive(t *testing.T) {
-	directory, name := storedJournal(t, `{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala"}`)
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-	archive, err := os.ReadFile(session.ArchivePath(directory, name))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if _, err := migrate.Session(options(directory), name); err != nil {
-		t.Fatal(err)
-	}
-
-	backupDir := options(directory).BackupDir
-	kept, err := os.ReadFile(filepath.Join(backupDir, name+session.ArchiveSuffix)) //nolint:gosec // the test's own path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(kept, archive) {
-		t.Error("expected the archive as it stood before to be kept")
-	}
-	if _, err := os.Stat(filepath.Join(backupDir, name)); !os.IsNotExist(err) {
-		t.Errorf("expected the archive alone to be kept, not the bundle unpacked from it: %v", err)
-	}
-	if !session.IsArchived(directory, name) {
-		t.Error("expected the migrated session to be archived again")
-	}
-}
-
-func TestAnArchivedSessionAlreadyCurrentKeepsNoCopy(t *testing.T) {
-	head := fmt.Sprintf(`{"kind":"head","time":"2026-08-01T00:00:00Z","version":%d,"id":"one","name":"tame-impala"}`, session.JournalFormat)
-	directory, name := storedJournal(t, head)
-	if err := store.RebuildMeta(directory, name); err != nil {
-		t.Fatal(err)
-	}
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-
-	if _, err := migrate.Session(options(directory), name); err != nil {
-		t.Fatal(err)
-	}
-
-	if _, err := os.Stat(filepath.Join(options(directory).BackupDir, name+session.ArchiveSuffix)); !os.IsNotExist(err) {
-		t.Errorf("expected no copy of a session that needed nothing: %v", err)
 	}
 }
 
@@ -2011,35 +1934,6 @@ func TestFormatTwentyOneRefusesToOverwriteAWireAlreadyInDebug(t *testing.T) {
 	for _, path := range []string{filepath.Join(bundle, "wire.http.zst"), filepath.Join(bundle, "debug", "wire.http.zst")} {
 		if data, err := os.ReadFile(path); err != nil || string(data) != "keep me" { //nolint:gosec // the test's own path
 			t.Errorf("the conflicting transcript at %s was changed: %q, %v", path, data, err)
-		}
-	}
-}
-
-func TestFormatTwentyOneMovesWireInArchivedParentsAndSubagents(t *testing.T) {
-	head := `{"kind":"head","time":"2026-08-01T00:00:00Z","version":21,"id":"one","name":"tame-impala"}`
-	directory, name := storedJournal(t, head)
-	childrenDirectory := storedChild(t, directory, name, "tame-otter", strings.ReplaceAll(head, "tame-impala", "tame-otter"))
-	for _, bundle := range []string{filepath.Join(directory, name), filepath.Join(childrenDirectory, "tame-otter")} {
-		if err := os.WriteFile(filepath.Join(bundle, "wire.http.zst"), []byte("wire data"), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := migrate.Session(options(directory), name); err != nil {
-		t.Fatal(err)
-	}
-	if !session.IsArchived(directory, name) {
-		t.Fatal("the migrated parent was not archived again")
-	}
-	if err := session.Restore(directory, name); err != nil {
-		t.Fatal(err)
-	}
-	for _, bundle := range []string{filepath.Join(directory, name), filepath.Join(childrenDirectory, "tame-otter")} {
-		data, err := os.ReadFile(filepath.Join(bundle, "debug", "wire.http.zst")) //nolint:gosec // the test's own path
-		if err != nil || string(data) != "wire data" {
-			t.Errorf("the archived wire in %s was not moved: %q, %v", bundle, data, err)
 		}
 	}
 }

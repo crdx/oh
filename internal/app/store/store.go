@@ -194,7 +194,7 @@ func AbandonIncompleteTurn(directory string, name string, check func() error) (*
 		return nil, transcriptError
 	}
 	if isTranscriptMissing {
-		if err := rebuildTranscript(directory, name); err != nil {
+		if err := Rebuild(directory, name); err != nil {
 			_ = log.Close()
 			return nil, fmt.Errorf("rebuild missing transcript: %w", err)
 		}
@@ -629,30 +629,25 @@ func RebuildMeta(directory string, name string) error {
 }
 
 func RebuildMetaIfIdle(directory string, name string) (bool, error) {
-	isRebuilt := false
-	err := session.Unarchived(directory, name, func() error {
-		heldLock, err := session.AcquireLock(directory, name)
-		if errors.Is(err, session.ErrInUse) {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
+	heldLock, err := session.AcquireLock(directory, name)
+	if errors.Is(err, session.ErrInUse) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
 
-		rebuildError := RebuildMeta(directory, name)
-		releaseError := heldLock.Release()
-		if err := errors.Join(rebuildError, releaseError); err != nil {
-			return err
-		}
-		isRebuilt = true
-		return nil
-	})
+	rebuildError := RebuildMeta(directory, name)
+	releaseError := heldLock.Release()
+	if err := errors.Join(rebuildError, releaseError); err != nil {
+		return false, err
+	}
 
-	return isRebuilt, err
+	return true, nil
 }
 
 func StaleMeta(directory string) ([]string, error) {
-	names, err := session.AllNames(directory)
+	names, err := session.StoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -683,8 +678,7 @@ func RebuildStaleMeta(directory string) (int, error) {
 	}
 
 	for at, name := range stale {
-		err := session.Unarchived(directory, name, func() error { return RebuildMeta(directory, name) })
-		if err != nil {
+		if err := RebuildMeta(directory, name); err != nil {
 			return at, fmt.Errorf("could not rebuild the listing metadata of %s: %w", name, err)
 		}
 	}
@@ -693,12 +687,6 @@ func RebuildStaleMeta(directory string) (int, error) {
 }
 
 func Rebuild(directory string, name string) error {
-	return session.Unarchived(directory, name, func() error {
-		return rebuildTranscript(directory, name)
-	})
-}
-
-func rebuildTranscript(directory string, name string) error {
 	storedSession, err := Read(directory, name)
 	if err != nil {
 		return err

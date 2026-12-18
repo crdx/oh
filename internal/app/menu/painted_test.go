@@ -155,13 +155,13 @@ func TestGoldenTheCompleteRemovalLifecycleMatchesTheGolden(t *testing.T) {
 	}
 
 	keypresses := []key.Key{
-		archiveKey(),
+		removalKey(),
 		{Code: key.Rune, Value: 'n'},
-		archiveKey(),
-		archiveKey(),
+		removalKey(),
+		removalKey(),
 		{Code: key.End},
-		archiveKey(),
-		archiveKey(),
+		removalKey(),
+		removalKey(),
 		{Code: key.Up},
 		{Code: key.Enter},
 	}
@@ -185,44 +185,6 @@ func TestGoldenTheCompleteRemovalLifecycleMatchesTheGolden(t *testing.T) {
 	}
 
 	compareWithGolden(t, "removal.ansi", strutil.VisibleEscapes(output.String()))
-}
-
-func TestGoldenTheCompleteSwitchingLifecycleMatchesTheGolden(t *testing.T) {
-	rows := &switchableList{
-		rows: []string{
-			"thick-poodle    add support for reasoning traces",
-			"funny-badger    the cancelled turn leaves a tool call unanswered",
-		},
-		other: []string{"tame-impala     rename the harness to oh"},
-	}
-
-	keypresses := []key.Key{
-		{Code: key.Right},
-		archiveKey(),
-		archiveKey(),
-		{Code: key.Left},
-		{Code: key.Enter},
-	}
-
-	keys := make(chan key.Key, len(keypresses))
-	for _, keypress := range keypresses {
-		keys <- keypress
-	}
-	close(keys)
-
-	var output strings.Builder
-	chosen, err := chooseTo(rows, keys, func() (int, int) { return 46, 6 }, &output, inline)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if chosen != 0 {
-		t.Errorf("chose row %d, want 0", chosen)
-	}
-	if !slices.Equal(rows.removed, []string{"tame-impala     rename the harness to oh"}) {
-		t.Errorf("got the rows removed as %v", rows.removed)
-	}
-
-	compareWithGolden(t, "switching.ansi", strutil.VisibleEscapes(output.String()))
 }
 
 func TestGoldenTheCompletePreviewLifecycleMatchesTheGolden(t *testing.T) {
@@ -295,13 +257,13 @@ func TestGoldenRemovingFromAPreviewMatchesTheGolden(t *testing.T) {
 	keypresses := []key.Key{
 		{Code: key.Down},
 		{Code: key.Enter},
-		archiveKey(),
+		removalKey(),
 		{Code: key.Up},
-		archiveKey(),
-		archiveKey(),
+		removalKey(),
+		removalKey(),
 		{Code: key.Enter},
-		archiveKey(),
-		archiveKey(),
+		removalKey(),
+		removalKey(),
 		{Code: key.Up},
 		{Code: key.Escape},
 		{Code: key.Up},

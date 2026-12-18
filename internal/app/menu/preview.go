@@ -23,25 +23,21 @@ const (
 	previewRunningInputHint = tr.PreviewRunningPrompt
 )
 
-var (
-	previewLoadInputHint    = fmt.Sprintf(tr.PreviewLoadPrompt, "enter")
-	previewRestoreInputHint = fmt.Sprintf(tr.PreviewRestorePrompt, "enter")
-)
+var previewLoadInputHint = fmt.Sprintf(tr.PreviewLoadPrompt, "enter")
 
 type previewState struct {
-	title               string
-	read                func(room int) ([]string, error)
-	unavailableLabel    string
-	unavailableMessage  string
-	requiresRestoration bool
-	rows                []string
-	room                int
-	offset              int
-	failure             string
-	openedBy            key.Key
-	isOpen              bool
-	isOpenable          bool
-	isTailWanted        bool
+	title              string
+	read               func(room int) ([]string, error)
+	unavailableLabel   string
+	unavailableMessage string
+	rows               []string
+	room               int
+	offset             int
+	failure            string
+	openedBy           key.Key
+	isOpen             bool
+	isOpenable         bool
+	isTailWanted       bool
 }
 
 func (self *state) askToPreview(keypress key.Key) bool {
@@ -56,15 +52,14 @@ func (self *state) askToPreview(keypress key.Key) bool {
 	}
 
 	self.preview = previewState{
-		title:               work.Title,
-		read:                work.Read,
-		unavailableLabel:    work.UnavailableLabel,
-		unavailableMessage:  work.UnavailableMessage,
-		requiresRestoration: work.RequiresRestoration,
-		openedBy:            keypress,
-		isOpen:              true,
-		isOpenable:          self.list.IsChoosable(self.chosen()),
-		isTailWanted:        true,
+		title:              work.Title,
+		read:               work.Read,
+		unavailableLabel:   work.UnavailableLabel,
+		unavailableMessage: work.UnavailableMessage,
+		openedBy:           keypress,
+		isOpen:             true,
+		isOpenable:         self.list.IsChoosable(self.chosen()),
+		isTailWanted:       true,
 	}
 
 	return true
@@ -188,9 +183,6 @@ func (self *state) drawPreview(room int, height int) string {
 	}
 	if self.preview.isOpenable {
 		inputHint = style.PreviewLoadHint(Clip(previewLoadInputHint, room))
-		if self.preview.requiresRestoration {
-			inputHint = style.PreviewRestoreHint(Clip(previewRestoreInputHint, room))
-		}
 	}
 	inputRows, _, _ := input.Block{
 		Input: edit.Frame{Rows: []string{inputHint}},

@@ -40,7 +40,7 @@
 - Only count down the approval timer while the machine is idle
 - Make sure we count the passage of time during suspension
 - Improve fork performance by only transferring running tasks
-- Speed up migrations if you have tons of archived sessions
+- Remove session archiving in anticipation of spring cleaning
 - Drop conflicting rules from the system prompt
 - Always share input history between sessions
 

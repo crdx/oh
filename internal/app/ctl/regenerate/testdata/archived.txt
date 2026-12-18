@@ -1,4 +1,0 @@
-=== screen ===
-[38;2;150;152;150mwrote [0mstored-session
-[38;2;150;152;150m1 transcript written[0m
-=== failure ===

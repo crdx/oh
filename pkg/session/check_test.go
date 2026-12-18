@@ -9,18 +9,12 @@ import (
 	"crdx.org/oh/pkg/session"
 )
 
-func TestAStoredAndAnArchivedSessionPassTheHealthCheck(t *testing.T) {
+func TestAStoredSessionPassesTheHealthCheck(t *testing.T) {
 	directory := t.TempDir()
-	storedName := checkedSession(t, directory)
-	archivedName := checkedSession(t, directory)
-	if err := session.Archive(directory, archivedName); err != nil {
-		t.Fatal(err)
-	}
+	name := checkedSession(t, directory)
 
-	for _, name := range []string{storedName, archivedName} {
-		if err := session.Check(directory, name); err != nil {
-			t.Errorf("%s did not pass the health check: %v", name, err)
-		}
+	if err := session.Check(directory, name); err != nil {
+		t.Errorf("%s did not pass the health check: %v", name, err)
 	}
 }
 
@@ -45,44 +39,6 @@ func TestTheHealthCheckRejectsAnIncompleteJournalTail(t *testing.T) {
 	}
 	if err := session.Check(directory, name); err == nil {
 		t.Fatal("the health check accepted the incomplete tail")
-	}
-}
-
-func TestTheHealthCheckReadsAnArchiveToItsEnd(t *testing.T) {
-	directory := t.TempDir()
-	name := checkedSession(t, directory)
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-
-	archivePath := session.ArchivePath(directory, name)
-	info, err := os.Stat(archivePath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Truncate(archivePath, info.Size()-1); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := session.Check(directory, name); err == nil {
-		t.Fatal("the health check accepted the truncated archive")
-	}
-}
-
-func TestTheHealthCheckRejectsASessionStoredTwice(t *testing.T) {
-	directory := t.TempDir()
-	name := checkedSession(t, directory)
-	storedDirectory := session.Dir(directory, name)
-	archivePath := session.ArchivePath(directory, name)
-	if err := os.WriteFile(archivePath, nil, 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := session.Check(directory, name); err == nil {
-		t.Fatal("the health check accepted both copies")
-	}
-	if _, err := os.Stat(storedDirectory); err != nil {
-		t.Fatalf("the stored copy disappeared: %v", err)
 	}
 }
 
@@ -184,30 +140,6 @@ func BenchmarkInspectStoredSession(benchmark *testing.B) {
 		benchmark.Fatal(err)
 	}
 	name := writer.Name()
-	benchmark.ResetTimer()
-	for benchmark.Loop() {
-		if _, err := session.Inspect(directory, name); err != nil {
-			benchmark.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkInspectArchivedSession(benchmark *testing.B) {
-	directory := benchmark.TempDir()
-	writer, err := session.Create(directory, nil, nil)
-	if err != nil {
-		benchmark.Fatal(err)
-	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
-		benchmark.Fatal(err)
-	}
-	if err := writer.Close(); err != nil {
-		benchmark.Fatal(err)
-	}
-	name := writer.Name()
-	if err := session.Archive(directory, name); err != nil {
-		benchmark.Fatal(err)
-	}
 	benchmark.ResetTimer()
 	for benchmark.Loop() {
 		if _, err := session.Inspect(directory, name); err != nil {

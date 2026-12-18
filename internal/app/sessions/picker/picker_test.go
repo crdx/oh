@@ -1,7 +1,6 @@
 package picker
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -61,10 +60,6 @@ func TestAChosenSessionFromAnotherWorkspaceLeavesSelectionColourToTheMenu(t *tes
 	}
 }
 
-func archiveKeypress() key.Key {
-	return key.Key{Code: key.Rune, Value: 'a'}
-}
-
 func deleteKeypress() key.Key {
 	return key.Key{Code: key.Delete}
 }
@@ -92,57 +87,12 @@ func TestAnUntitledSessionDoesNotPutAnEscapeSequenceThroughTheClipper(t *testing
 	}
 }
 
-func TestOnlyASessionThatIsNotRunningCanBeArchived(t *testing.T) {
-	var archived []string
-	self := &sessionList{store: Store{
-		Sessions: []*Session{{Name: "chewy-sardine", IsRunning: true}, {Name: "thick-poodle"}},
-		Archive: func(storedSession *Session) (int64, error) {
-			archived = append(archived, storedSession.Name)
-			return 0, nil
-		},
-	}}
-
-	if _, isBound := self.Removal(0, archiveKeypress()); isBound {
-		t.Error("expected a running session to be left alone")
-	}
-	if got, isBound := self.Removal(1, archiveKeypress()); !isBound || got.Prompt != fmt.Sprintf(tr.ArchivePrompt, string(archiveKey), "thick-poodle") {
-		t.Errorf("unexpected archival: %q and %t", got.Prompt, isBound)
-	}
-
-	removal, _ := self.Removal(1, archiveKeypress())
-	if err := removal.Perform(); err != nil {
-		t.Fatal(err)
-	}
-	removal.Apply()
-	if len(archived) != 1 || archived[0] != "thick-poodle" {
-		t.Errorf("got the sessions archived as %v", archived)
-	}
-	if self.Len() != 1 {
-		t.Errorf("expected the archived session to leave the list, got %d rows", self.Len())
-	}
-}
-
-func TestASessionPickerWithNowhereToArchiveToRemovesNothing(t *testing.T) {
+func TestASessionPickerWithNothingToDeleteWithRemovesNothing(t *testing.T) {
 	self := &sessionList{store: Store{Sessions: []*Session{{Name: "thick-poodle"}}}}
 
-	if _, isBound := self.Removal(0, archiveKeypress()); isBound {
-		t.Error("expected no session to be archivable without an archiver")
+	if _, isBound := self.Removal(0, deleteKeypress()); isBound {
+		t.Error("expected no session to be deletable without a deleter")
 	}
-}
-
-func archivingStore() (*sessionList, *[]string) {
-	var moved []string
-	record := func(storedSession *Session) (int64, error) {
-		moved = append(moved, storedSession.Name)
-		return 0, nil
-	}
-
-	return &sessionList{store: Store{
-		Sessions:         []*Session{{Name: "thick-poodle"}},
-		ArchivedSessions: []*Session{{Name: "tame-impala", IsArchived: true}},
-		Archive:          record,
-		Restore:          record,
-	}}, &moved
 }
 
 func TestTheFirstPopulatedViewOpensWhenThisWorkspaceHasNoSessions(t *testing.T) {
@@ -152,17 +102,20 @@ func TestTheFirstPopulatedViewOpensWhenThisWorkspaceHasNoSessions(t *testing.T) 
 	}}}}
 
 	self.openFirstPopulatedView()
-	if !self.isAllWorkspacesView || self.isArchivedView || self.Len() != 1 {
-		t.Errorf("expected all stored workspaces, got all=%t archived=%t rows=%d", self.isAllWorkspacesView, self.isArchivedView, self.Len())
+	if !self.isAllWorkspacesView || self.Len() != 1 {
+		t.Errorf("expected every workspace, got all=%t rows=%d", self.isAllWorkspacesView, self.Len())
 	}
 }
 
-func TestTheArchivedViewOpensWhenItIsAllThisWorkspaceHas(t *testing.T) {
-	self := &sessionList{store: Store{ArchivedSessions: []*Session{{Name: "tame-impala"}}}}
+func TestThisWorkspaceOpensWhenItHasSessions(t *testing.T) {
+	self := &sessionList{store: Store{Sessions: []*Session{
+		{Name: "thick-poodle"},
+		{Name: "wiry-turtle", IsOtherWorkspace: true},
+	}}}
 
 	self.openFirstPopulatedView()
-	if self.isAllWorkspacesView || !self.isArchivedView || self.Len() != 1 {
-		t.Errorf("expected this workspace's archives, got all=%t archived=%t rows=%d", self.isAllWorkspacesView, self.isArchivedView, self.Len())
+	if self.isAllWorkspacesView || self.Len() != 1 {
+		t.Errorf("expected this workspace, got all=%t rows=%d", self.isAllWorkspacesView, self.Len())
 	}
 }
 
@@ -199,9 +152,8 @@ func TestAnotherWorkspacesSessionIsReadButNeverOpened(t *testing.T) {
 				WorkspaceDir:     "/home/alice/another",
 				IsOtherWorkspace: true,
 			}},
-			Archive: func(*Session) (int64, error) { return 0, nil },
-			Delete:  func(*Session) error { return nil },
-			Read:    func(*Session, int) ([]string, error) { return []string{"a line"}, nil },
+			Delete: func(*Session) error { return nil },
+			Read:   func(*Session, int) ([]string, error) { return []string{"a line"}, nil },
 		},
 		isAllWorkspacesView: true,
 	}
@@ -222,148 +174,40 @@ func TestAnotherWorkspacesSessionIsReadButNeverOpened(t *testing.T) {
 	}
 }
 
-func TestAnotherWorkspacesSessionIsArchivedRestoredAndDeleted(t *testing.T) {
-	var moved []string
-	record := func(storedSession *Session) (int64, error) {
-		moved = append(moved, storedSession.Name)
-		return 0, nil
-	}
+func TestAnotherWorkspacesSessionIsDeleted(t *testing.T) {
+	var deleted []string
 	self := &sessionList{
 		store: Store{
 			Sessions: []*Session{{Name: "wiry-turtle", IsOtherWorkspace: true}},
-			Archive:  record,
-			Restore:  record,
 			Delete: func(storedSession *Session) error {
-				moved = append(moved, storedSession.Name)
+				deleted = append(deleted, storedSession.Name)
 				return nil
 			},
 		},
 		isAllWorkspacesView: true,
 	}
 
-	perform := func(keypress key.Key, wantPrompt string) {
-		t.Helper()
-		removal, isBound := self.Removal(0, keypress)
-		if !isBound || removal.Prompt != wantPrompt {
-			t.Fatalf("got %q and %t, want %q", removal.Prompt, isBound, wantPrompt)
-		}
-		if err := removal.Perform(); err != nil {
-			t.Fatal(err)
-		}
-		removal.Apply()
+	removal, isBound := self.Removal(0, deleteKeypress())
+	if wantPrompt := fmt.Sprintf(tr.DeletePrompt, deletePromptKeyName, "wiry-turtle"); !isBound || removal.Prompt != wantPrompt {
+		t.Fatalf("got %q and %t, want %q", removal.Prompt, isBound, wantPrompt)
 	}
-
-	perform(archiveKeypress(), fmt.Sprintf(tr.ArchivePrompt, string(archiveKey), "wiry-turtle"))
-	self.Switch(1)
-	perform(archiveKeypress(), fmt.Sprintf(tr.RestorePrompt, string(archiveKey), "wiry-turtle"))
-	self.Switch(-1)
-	perform(deleteKeypress(), fmt.Sprintf(tr.DeletePrompt, deletePromptKeyName, "wiry-turtle"))
-
-	if !slices.Equal(moved, []string{"wiry-turtle", "wiry-turtle", "wiry-turtle"}) {
-		t.Errorf("got the sessions moved as %v", moved)
-	}
-	if self.Len() != 0 || len(self.store.ArchivedSessions) != 0 {
-		t.Errorf("expected the session to be gone, got %d stored and %d archived", self.Len(), len(self.store.ArchivedSessions))
-	}
-}
-
-func TestTheViewSwitchesBetweenTheStoredSessionsAndTheArchivedOnes(t *testing.T) {
-	self, _ := archivingStore()
-
-	if got := self.at(0).Name; got != "thick-poodle" {
-		t.Errorf("expected the stored sessions first, got %q", got)
-	}
-	if got := self.ColumnHeader(120); !strings.Contains(got, tr.AgentColumn+" ") || strings.Contains(got, tr.ArchivedQualifier) {
-		t.Errorf("expected the stored header, got %q", got)
-	}
-
-	if !self.Switch(1) {
-		t.Fatal("expected the view to switch")
-	}
-	if got := self.at(0).Name; got != "tame-impala" {
-		t.Errorf("expected the archived sessions, got %q", got)
-	}
-	if got := self.ColumnHeader(120); !strings.Contains(got, fmt.Sprintf(tr.AgentColumnQualified, tr.ArchivedQualifier)) {
-		t.Errorf("expected the archived header, got %q", got)
-	}
-	if got, _ := self.Removal(0, archiveKeypress()); got.Prompt != fmt.Sprintf(tr.RestorePrompt, string(archiveKey), "tame-impala") {
-		t.Errorf("unexpected prompt: %q", got.Prompt)
-	}
-
-	self.Switch(-1)
-	if self.isArchivedView {
-		t.Error("expected the stored sessions back")
-	}
-}
-
-func TestARestoredSessionMovesBackIntoTheStoredView(t *testing.T) {
-	self, moved := archivingStore()
-	self.Switch(1)
-
-	removal, _ := self.Removal(0, archiveKeypress())
 	if err := removal.Perform(); err != nil {
 		t.Fatal(err)
 	}
 	removal.Apply()
-	if len(*moved) != 1 || (*moved)[0] != "tame-impala" {
-		t.Fatalf("got the sessions moved as %v", *moved)
+
+	if !slices.Equal(deleted, []string{"wiry-turtle"}) {
+		t.Errorf("got the sessions deleted as %v", deleted)
 	}
 	if self.Len() != 0 {
-		t.Errorf("expected the archived view to be empty, got %d rows", self.Len())
-	}
-
-	self.Switch(-1)
-	if self.Len() != 2 {
-		t.Fatalf("expected the restored session among the stored ones, got %d", self.Len())
-	}
-	for index := range self.Len() {
-		if self.at(index).IsArchived {
-			t.Errorf("expected %s to be stored rather than archived", self.at(index).Name)
-		}
+		t.Errorf("expected the session to be gone, got %d rows", self.Len())
 	}
 }
 
-func TestAnArchivedSessionIsRestoredWhenItIsChosen(t *testing.T) {
-	self, moved := archivingStore()
-	self.Switch(1)
-
-	chosenSession, err := self.chosen(0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if chosenSession.Name != "tame-impala" || chosenSession.IsArchived {
-		t.Errorf("expected a restored session, got %+v", chosenSession)
-	}
-	if len(*moved) != 1 {
-		t.Errorf("expected the session to have been restored once, got %v", *moved)
-	}
-
-	self.Switch(-1)
-	if _, err := self.chosen(0); err != nil {
-		t.Fatal(err)
-	}
-	if len(*moved) != 1 {
-		t.Errorf("expected a stored session to be chosen without restoring, got %v", *moved)
-	}
-}
-
-func TestAnArchivedSessionThatCannotBeRestoredIsNotChosen(t *testing.T) {
-	self := &sessionList{store: Store{
-		ArchivedSessions: []*Session{{Name: "tame-impala", IsArchived: true}},
-		Restore:          func(*Session) (int64, error) { return 0, errors.New("the archive is unreadable") },
-	}}
-	self.Switch(1)
-
-	if _, err := self.chosen(0); err == nil {
-		t.Error("expected the failure to be reported")
-	}
-}
-
-func TestDeletingTakesTheSessionOutOfWhicheverViewItIsIn(t *testing.T) {
+func TestDeletingTakesTheSessionOutOfTheList(t *testing.T) {
 	var deleted []string
 	self := &sessionList{store: Store{
-		Sessions:         []*Session{{Name: "thick-poodle"}, {Name: "funny-badger"}},
-		ArchivedSessions: []*Session{{Name: "tame-impala", IsArchived: true}},
+		Sessions: []*Session{{Name: "thick-poodle"}, {Name: "funny-badger"}},
 		Delete: func(storedSession *Session) error {
 			deleted = append(deleted, storedSession.Name)
 			return nil
@@ -385,56 +229,32 @@ func TestDeletingTakesTheSessionOutOfWhicheverViewItIsIn(t *testing.T) {
 	if self.Len() != 1 || self.at(0).Name != "funny-badger" {
 		t.Errorf("expected the session to be gone, got %d rows", self.Len())
 	}
-
-	self.Switch(1)
-	removal, isBound = self.Removal(0, deleteKeypress())
-	if !isBound {
-		t.Fatal("expected an archived session to be deletable")
-	}
-	if err := removal.Perform(); err != nil {
-		t.Fatal(err)
-	}
-	removal.Apply()
-
-	if self.Len() != 0 {
-		t.Errorf("expected the archive to be empty, got %d rows", self.Len())
-	}
-	if !slices.Equal(deleted, []string{"thick-poodle", "tame-impala"}) {
+	if !slices.Equal(deleted, []string{"thick-poodle"}) {
 		t.Errorf("got the sessions deleted as %v", deleted)
-	}
-
-	self.Switch(-1)
-	if self.Len() != 1 {
-		t.Errorf("expected the other view to be untouched, got %d rows", self.Len())
 	}
 }
 
-func TestARunningSessionIsNeitherArchivedNorDeleted(t *testing.T) {
+func TestARunningSessionIsNotDeleted(t *testing.T) {
 	self := &sessionList{store: Store{
 		Sessions: []*Session{{Name: "chewy-sardine", IsRunning: true}},
-		Archive:  func(*Session) (int64, error) { return 0, nil },
 		Delete:   func(*Session) error { return nil },
 	}}
 
-	for name, keypress := range map[string]key.Key{
-		"archive": archiveKeypress(),
-		"delete":  deleteKeypress(),
-	} {
-		if _, isBound := self.Removal(0, keypress); isBound {
-			t.Errorf("expected a running session not to be offered for %s", name)
-		}
+	if _, isBound := self.Removal(0, deleteKeypress()); isBound {
+		t.Error("expected a running session not to be offered for deletion")
 	}
 }
 
 func TestAnUnboundKeyAsksForNothing(t *testing.T) {
 	self := &sessionList{store: Store{
 		Sessions: []*Session{{Name: "thick-poodle"}},
-		Archive:  func(*Session) (int64, error) { return 0, nil },
 		Delete:   func(*Session) error { return nil },
 	}}
 
-	if _, isBound := self.Removal(0, key.Key{Code: key.Rune, Value: 'x'}); isBound {
-		t.Error("expected an unbound letter to be left alone")
+	for _, letter := range []rune{'a', 'x'} {
+		if _, isBound := self.Removal(0, key.Key{Code: key.Rune, Value: letter}); isBound {
+			t.Errorf("expected the unbound letter %q to be left alone", letter)
+		}
 	}
 	if _, isBound := self.Removal(0, key.Key{Code: key.Enter}); isBound {
 		t.Error("expected enter to be left alone")
@@ -466,68 +286,6 @@ func TestASessionCannotBeReadWithoutSomethingToReadItWith(t *testing.T) {
 	}
 	if _, isBound := self.Preview(0, key.Key{Code: key.Enter}); isBound {
 		t.Error("expected no preview when nothing can read it")
-	}
-}
-
-func TestAnArchivedSessionIsReadBeforeItIsRestored(t *testing.T) {
-	self := &sessionList{
-		store: Store{
-			ArchivedSessions: []*Session{{Name: "tame-impala", IsArchived: true}},
-			Read:             func(*Session, int) ([]string, error) { return []string{"a line"}, nil },
-		},
-		isArchivedView: true,
-	}
-
-	preview, isBound := self.Preview(0, key.Key{Code: key.Enter})
-	if !isBound {
-		t.Fatal("expected an archived session to be read")
-	}
-	if !preview.RequiresRestoration {
-		t.Error("expected an archived session preview to require restoration")
-	}
-	rows, err := preview.Read(80)
-	if err != nil || !slices.Equal(rows, []string{"a line"}) {
-		t.Errorf("expected the archived conversation, got %q and %v", rows, err)
-	}
-	if !self.store.ArchivedSessions[0].IsArchived {
-		t.Error("expected reading an archived session to leave it archived")
-	}
-	if !self.IsReachable(0) {
-		t.Error("expected an archived session to stay reachable")
-	}
-}
-
-func TestASessionMovedBetweenViewsTakesTheSizeItNowOccupies(t *testing.T) {
-	self := &sessionList{store: Store{
-		Sessions:         []*Session{{Name: "thick-poodle", Bytes: 4 << 20}},
-		ArchivedSessions: []*Session{},
-		Archive:          func(*Session) (int64, error) { return 1 << 20, nil },
-		Restore:          func(*Session) (int64, error) { return 4 << 20, nil },
-	}}
-
-	removal, _ := self.Removal(0, archiveKeypress())
-	if err := removal.Perform(); err != nil {
-		t.Fatal(err)
-	}
-	removal.Apply()
-	self.Switch(1)
-
-	if got := self.at(0).Bytes; got != 1<<20 {
-		t.Errorf("expected the archive's size, got %d bytes", got)
-	}
-	if got := self.Row(0, false, 120); !strings.Contains(got, "1M") {
-		t.Errorf("expected the archive's size to be drawn, got %q", got)
-	}
-
-	removal, _ = self.Removal(0, archiveKeypress())
-	if err := removal.Perform(); err != nil {
-		t.Fatal(err)
-	}
-	removal.Apply()
-	self.Switch(-1)
-
-	if got := self.at(0).Bytes; got != 4<<20 {
-		t.Errorf("expected the restored directory's size, got %d bytes", got)
 	}
 }
 

@@ -251,18 +251,16 @@ const (
 )
 
 // The session picker that oh --resume opens. Each action follows its key in the key line, as in
-// "tab scope". A prompt asks for the same key again, as in "Press a again to archive wiry-turtle".
+// "tab scope". A prompt asks for the same key again, as in "Press delete again to delete
+// wiry-turtle".
 const (
 	PickerScopeAction        = "scope"                                               // after tab, which switches between this workspace and every workspace
-	PickerViewAction         = "view"                                                // after ← →, which switches between stored and archived sessions
 	PickerPreviewAction      = "preview"                                             // after enter, which opens the preview
-	PickerArchiveAction      = "archive/restore"                                     // after a, which archives a stored session or restores an archived one
 	PickerDeleteAction       = "delete"                                              // after del
 	PickerQuitAction         = "quit"                                                // after q
 	AgentColumn              = "Agent"                                               // heads the column of session names
-	AgentColumnQualified     = "Agent (%s)"                                          // heads the column of session names in a wider view, as in "Agent (all archived)"
+	AgentColumnQualified     = "Agent (%s)"                                          // heads the column of session names in a wider view, as in "Agent (all)"
 	AllWorkspacesQualifier   = "all"                                                 // in AgentColumnQualified while every workspace shows
-	ArchivedQualifier        = "archived"                                            // in AgentColumnQualified while archived sessions show
 	WorkspaceColumn          = "Workspace"                                           // heads the workspace column in the view of every workspace
 	TitleColumn              = "Title"                                               // heads the column of session titles
 	ModelColumn              = "Model"                                               // heads the column of models
@@ -272,11 +270,7 @@ const (
 	LengthColumn             = "Length"                                              // heads the column of session durations
 	LastMessageColumn        = "Last message"                                        // heads the column of times since the last message
 	UntitledSession          = "(untitled)"                                          // in the Title column of a session with no title
-	RestorePrompt            = "Press %s again to restore %s"                        // asks for the key again before a restore, as in "Press a again to restore wiry-turtle"
-	ArchivePrompt            = "Press %s again to archive %s"                        // asks for the key again before an archive, as in "Press a again to archive wiry-turtle"
 	DeletePrompt             = "Press %s again to delete %s"                         // asks for the key again before a delete, as in "Press delete again to delete wiry-turtle"
-	RestoreProgress          = "Restoring…"                                          // while a session is restored
-	ArchiveProgress          = "Archiving…"                                          // while a session is archived
 	DeleteProgress           = "Deleting…"                                           // while a session is deleted
 	OtherWorkspaceLabel      = "other workspace"                                     // starts the key line of a preview from another workspace
 	OtherWorkspaceMessage    = "This session belongs to %s"                          // in the input row of a preview from another workspace, as in "This session belongs to ~/proj/far"
@@ -331,23 +325,20 @@ const (
 // The list of sessions that oh --ctl sessions prints. The table takes the column titles of the
 // session picker, after a Status column. A note goes to standard error when nothing is listed.
 const (
-	StatusColumn             = "Status"                                                                                        // heads the column of session states, as in "running"
-	NoStoredSessions         = "there are no stored sessions to list"                                                          // when no stored session exists
-	NoArchivedSessions       = "there are no archived sessions to list"                                                        // when no archived session exists, with --archived
-	NoStoredSessionMatches   = "no stored session matches %q"                                                                  // when the filter matches no stored session, as in `no stored session matches "kimi"`
-	NoArchivedSessionMatches = "no archived session matches %q"                                                                // when the filter matches no archived session, with --archived
-	ListingLimit             = "listing the newest %d of %d sessions, which a filter of more than %d characters lists in full" // when the list stops at its limit, as in "listing the newest 50 of 57 sessions, …"
-	SessionDeleted           = "deleted session %q"                                                                            // after --delete, as in `deleted session "wiry-turtle"`
-	NoSessionToDelete        = "no stored or archived session named %q"                                                        // refuses --delete of an unknown session
-	SessionDeleteFailure     = "could not delete session %q"                                                                   // before the reason that --delete failed, as in `could not delete session "wiry-turtle": permission denied`
-	WorkspacePathFailure     = "could not resolve the workspace path"                                                          // before the reason that --workspace failed
+	StatusColumn           = "Status"                                                                                        // heads the column of session states, as in "running"
+	NoStoredSessions       = "there are no stored sessions to list"                                                          // when no stored session exists
+	NoStoredSessionMatches = "no stored session matches %q"                                                                  // when the filter matches no stored session, as in `no stored session matches "kimi"`
+	ListingLimit           = "listing the newest %d of %d sessions, which a filter of more than %d characters lists in full" // when the list stops at its limit, as in "listing the newest 50 of 57 sessions, …"
+	SessionDeleted         = "deleted session %q"                                                                            // after --delete, as in `deleted session "wiry-turtle"`
+	NoSessionToDelete      = "no stored session named %q"                                                                    // refuses --delete of an unknown session
+	SessionDeleteFailure   = "could not delete session %q"                                                                   // before the reason that --delete failed, as in `could not delete session "wiry-turtle": permission denied`
+	WorkspacePathFailure   = "could not resolve the workspace path"                                                          // before the reason that --workspace failed
 )
 
 // The refusals when oh starts with a session to resume or fork. The code passes in the flags and
-// commands that a refusal names, as in "pass -f to restore and resume".
+// commands that a refusal names, as in "resume it without --yolo".
 const (
 	SessionRunning        = "session %s is running"                                                                              // when another oh holds the session
-	SessionArchived       = "session %s is archived; pass %s to restore and resume"                                              // when -r names an archived session without -f
 	SessionElsewhere      = "session %s belongs to %s and can only be opened there"                                              // as in "session wiry-turtle belongs to /proj/far and can only be opened there"
 	ResumedModeMismatch   = "a resumed session opens in the mode it was left in, which was %s rather than %s"                    // when -c asks for other access, as in "which was rx rather than rwx"
 	ResumedGroupsMismatch = "a resumed session opens with the custom tool groups it was left with, which were %q rather than %q" // when -c asks for other custom tool groups
@@ -556,7 +547,6 @@ const (
 	LegacySession               = "%s of %s session is in a legacy format and was not considered."                                          // when the only session is in a legacy format, as in "1 of 1 session is …"
 	LegacySessionOfMany         = "%s of %s sessions is in a legacy format and was not considered."                                         // when one of several sessions is in a legacy format
 	LegacySessions              = "%s of %s sessions are in a legacy format and were not considered."                                       // when several sessions are in a legacy format
-	ArchivedAnalysis            = "the session %q is archived"                                                                              // refuses to analyse an archived session
 	NoStoredSessionNamed        = "there is no stored session named %q"                                                                     // refuses to analyse an unknown session
 	AnalysisFailure             = "could not analyse %s"                                                                                    // before the reason that a journal cannot be analysed
 )
@@ -595,7 +585,6 @@ const (
 	ChecksFailed            = "%s failed"                                                                  // as in "2 health checks failed"
 	SkippedInUse            = "skipped %s in use"                                                          // when a session is running
 	RecoverableTurn         = "unfinished turn is recoverable"                                             // a warning about a turn that a resume recovers
-	RestoreBeforeFixing     = "restore the archived session before fixing it"                              // when --fix meets an archived session
 	UnrecognisedEntry       = "unrecognised entry in the session store"                                    // when the store holds an unknown file
 	RemoveIncompleteRecord  = "remove an incomplete final journal record"                                  // a repair
 	AbandonTurn             = "abandon an unfinished turn"                                                 // a repair
@@ -614,15 +603,14 @@ const (
 // The preview of a conversation in a picker. Each action follows its keys in the key line, as in
 // "esc/q return". The position shows as "1-20 of 64".
 const (
-	PreviewReturnAction  = "return"                        // after esc/q, which closes the preview
-	PreviewScrollAction  = "scroll"                        // after ↑↓
-	PreviewBrowseAction  = "browse"                        // after ←→, which moves to the next or previous session
-	PreviewOpenAction    = "to open"                       // after enter, as in "enter to open"
-	PreviewRunningStatus = "running"                       // starts the key line of a preview of a running session
-	PreviewLoadPrompt    = "Press %s to load…"             // in the input row of a preview, as in "Press enter to load…"
-	PreviewRestorePrompt = "Press %s to restore and load…" // in the input row of a preview of an archived session
-	PreviewRunningPrompt = "This session is running…"      // in the input row of a preview of a running session
-	PreviewPosition      = "%d-%d of %d"                   // the lines that show, as in "1-20 of 64"
+	PreviewReturnAction  = "return"                   // after esc/q, which closes the preview
+	PreviewScrollAction  = "scroll"                   // after ↑↓
+	PreviewBrowseAction  = "browse"                   // after ←→, which moves to the next or previous session
+	PreviewOpenAction    = "to open"                  // after enter, as in "enter to open"
+	PreviewRunningStatus = "running"                  // starts the key line of a preview of a running session
+	PreviewLoadPrompt    = "Press %s to load…"        // in the input row of a preview, as in "Press enter to load…"
+	PreviewRunningPrompt = "This session is running…" // in the input row of a preview of a running session
+	PreviewPosition      = "%d-%d of %d"              // the lines that show, as in "1-20 of 64"
 )
 
 // The first run, which greets the person and signs in to a provider. A note follows the name of

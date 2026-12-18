@@ -534,13 +534,13 @@ type removableList struct {
 }
 
 func (self *removableList) Removal(index int, keypress key.Key) (Removal, bool) {
-	if !self.IsChoosable(index) || !IsShortcut(keypress, 'a') {
+	if !self.IsChoosable(index) || !IsShortcut(keypress, 'x') {
 		return Removal{}, false
 	}
 
 	return Removal{
-		Prompt:   "Press a again to archive",
-		Progress: "Archiving…",
+		Prompt:   "Press x again to remove",
+		Progress: "Removing…",
 		Perform:  func() error { return self.perform(index) },
 		Apply:    func() { self.apply(index) },
 	}, true
@@ -562,26 +562,12 @@ func (self *removableList) apply(index int) {
 	self.rows = slices.Delete(self.rows, index, index+1)
 }
 
-type switchableList struct {
-	removableList
-
-	other      []string
-	isSwitched bool
+func removalKey() key.Key {
+	return key.Key{Code: key.Rune, Value: 'x'}
 }
 
-func (self *switchableList) Switch(int) bool {
-	self.rows, self.other = self.other, self.rows
-	self.isSwitched = !self.isSwitched
-
-	return true
-}
-
-func archiveKey() key.Key {
-	return key.Key{Code: key.Rune, Value: 'a'}
-}
-
-func controlArchiveKey() key.Key {
-	return key.Key{Code: key.Rune, Value: 'a', Mod: key.Ctrl}
+func controlRemovalKey() key.Key {
+	return key.Key{Code: key.Rune, Value: 'x', Mod: key.Ctrl}
 }
 
 func removableRows(names ...string) *removableList {
@@ -592,7 +578,7 @@ func TestARowIsRemovedOnlyOnASecondPress(t *testing.T) {
 	rows := removableRows("first", "second", "third")
 	self := listState(rows, 1)
 
-	self.apply(archiveKey())
+	self.apply(removalKey())
 	if self.removalState.index != 1 {
 		t.Fatalf("expected the second row to be awaiting an answer, got %d", self.removalState.index)
 	}
@@ -605,8 +591,8 @@ func TestARowIsRemovedOnlyOnASecondPress(t *testing.T) {
 		t.Errorf("expected the key that cancelled to be swallowed, got the filter %q", self.query)
 	}
 
-	self.apply(archiveKey())
-	self.apply(archiveKey())
+	self.apply(removalKey())
+	self.apply(removalKey())
 
 	if !slices.Equal(rows.removed, []string{"second"}) {
 		t.Fatalf("got the rows removed as %v", rows.removed)
@@ -621,34 +607,34 @@ func TestARowIsRemovedOnlyOnASecondPress(t *testing.T) {
 
 func TestQQuitsFromARemovalConfirmation(t *testing.T) {
 	self := listState(removableRows("first"), 0)
-	self.apply(archiveKey())
+	self.apply(removalKey())
 
 	if got := self.apply(key.Key{Code: key.Rune, Value: 'q'}); got != choiceCancelled {
 		t.Errorf("expected q to quit from the confirmation, got %v", got)
 	}
 }
 
-func TestControlArchiveRemainsACompatibleAlias(t *testing.T) {
+func TestAControlledRemovalLetterRemainsAnAlias(t *testing.T) {
 	rows := removableRows("first")
 	self := listState(rows, 0)
 
-	self.apply(controlArchiveKey())
-	self.apply(controlArchiveKey())
+	self.apply(controlRemovalKey())
+	self.apply(controlRemovalKey())
 
 	if !slices.Equal(rows.removed, []string{"first"}) {
-		t.Errorf("expected ctrl+a to remove the row, got %v", rows.removed)
+		t.Errorf("expected ctrl+x to remove the row, got %v", rows.removed)
 	}
 }
 
-func TestArchiveLetterIsFilterTextWhileFiltering(t *testing.T) {
-	rows := removableRows("apple", "pear")
+func TestTheRemovalLetterIsFilterTextWhileFiltering(t *testing.T) {
+	rows := removableRows("box", "axe")
 	self := listState(rows, 0)
 
 	self.apply(key.Key{Code: key.Rune, Value: '/'})
-	self.apply(archiveKey())
+	self.apply(removalKey())
 
-	if self.removalState.index != -1 || self.query != "a" || !slices.Equal(self.matches, []int{0, 1}) {
-		t.Errorf("expected a to filter without archiving, got removal=%d query=%q matches=%v", self.removalState.index, self.query, self.matches)
+	if self.removalState.index != -1 || self.query != "x" || !slices.Equal(self.matches, []int{0, 1}) {
+		t.Errorf("expected x to filter without removing, got removal=%d query=%q matches=%v", self.removalState.index, self.query, self.matches)
 	}
 }
 
@@ -656,15 +642,15 @@ func TestRemovingTheLastRowLeavesTheCursorOnTheOneBefore(t *testing.T) {
 	rows := removableRows("first", "second")
 	self := listState(rows, 1)
 
-	self.apply(archiveKey())
-	self.apply(archiveKey())
+	self.apply(removalKey())
+	self.apply(removalKey())
 
 	if self.cursor != 0 {
 		t.Errorf("expected the cursor to fall back a row, got %d", self.cursor)
 	}
 
-	self.apply(archiveKey())
-	self.apply(archiveKey())
+	self.apply(removalKey())
+	self.apply(removalKey())
 
 	if self.cursor != -1 {
 		t.Errorf("expected an empty list to have no cursor, got %d", self.cursor)
@@ -676,7 +662,7 @@ func TestARowThatCannotBeRemovedIsNotAskedAbout(t *testing.T) {
 	rows.unrunnable = []bool{false, true}
 	self := listState(rows, 1)
 
-	self.apply(archiveKey())
+	self.apply(removalKey())
 	if self.removalState.index != -1 {
 		t.Errorf("expected the running row to be left alone, got %d", self.removalState.index)
 	}
@@ -687,8 +673,8 @@ func TestAFailedRemovalIsReportedInPlaceOfTheShortcuts(t *testing.T) {
 	rows.failure = errors.New("the session is already open elsewhere")
 	self := listState(rows, 0)
 
-	self.apply(archiveKey())
-	self.apply(archiveKey())
+	self.apply(removalKey())
+	self.apply(removalKey())
 
 	if !strings.Contains(self.promptLine(80), rows.failure.Error()) {
 		t.Errorf("expected the failure on the prompt line, got %q", self.promptLine(80))
@@ -743,28 +729,7 @@ func TestKeyboardHelpOffersFilteringUntilItStarts(t *testing.T) {
 	}
 }
 
-func TestSwitchingTheViewRefiltersAndTakesTheCursorToTheTop(t *testing.T) {
-	rows := &switchableList{
-		rows:  []string{"first", "second", "third"},
-		other: []string{"archived-otter"},
-	}
-	self := listState(rows, 2)
-
-	self.apply(key.Key{Code: key.Right})
-	if !rows.isSwitched || len(self.matches) != 1 {
-		t.Fatalf("expected the other view, got %d rows", len(self.matches))
-	}
-	if self.cursor != 0 || self.chosen() != 0 {
-		t.Errorf("expected the cursor at the top, got %d", self.cursor)
-	}
-
-	self.apply(key.Key{Code: key.Left})
-	if rows.isSwitched || len(self.matches) != 3 {
-		t.Fatalf("expected the first view back, got %d rows", len(self.matches))
-	}
-}
-
-func TestALisWithoutSwitchingStillAdjustsARow(t *testing.T) {
+func TestRightAdjustsTheChosenRow(t *testing.T) {
 	rows := rowsNamed("first", "second")
 	self := listState(rows, 1)
 
@@ -778,14 +743,14 @@ func TestTheRemovalKeyIsNotTypedIntoTheFilter(t *testing.T) {
 	rows := removableRows("first", "second")
 	self := listState(rows, 0)
 
-	self.apply(archiveKey())
+	self.apply(removalKey())
 	self.apply(key.Key{Code: key.Escape})
 
 	if self.query != "" {
 		t.Errorf("expected nothing to have been typed, got %q", self.query)
 	}
 
-	self.apply(archiveKey())
+	self.apply(removalKey())
 	if self.removalState.index != 0 {
 		t.Fatalf("expected the removal to be asked about again, got %d", self.removalState.index)
 	}
@@ -797,7 +762,7 @@ func TestTheRemovalKeyIsNotTypedIntoTheFilter(t *testing.T) {
 func TestALisWithoutRemovalIgnoresTheRemovalKey(t *testing.T) {
 	self := defaultState()
 
-	self.apply(archiveKey())
+	self.apply(removalKey())
 	if self.removalState.index != -1 {
 		t.Errorf("expected nothing to be asked, got %d", self.removalState.index)
 	}
@@ -809,14 +774,14 @@ func TestALisWithoutRemovalIgnoresTheRemovalKey(t *testing.T) {
 func TestKeysAreDiscardedWhileTheWorkRuns(t *testing.T) {
 	rows := removableRows("first", "second")
 	self := listState(rows, 0)
-	self.removalState = removalState{index: -1, isWorking: true, work: Removal{Progress: "Archiving…"}}
+	self.removalState = removalState{index: -1, isWorking: true, work: Removal{Progress: "Removing…"}}
 
 	for _, keypress := range []key.Key{
 		{Code: key.Enter},
 		{Code: key.Down},
 		{Code: key.Escape},
 		{Code: key.Rune, Value: 'x'},
-		archiveKey(),
+		removalKey(),
 	} {
 		if got := self.apply(keypress); got != continuePicking {
 			t.Errorf("expected %v to be discarded, got action %v", keypress, got)
@@ -829,7 +794,7 @@ func TestKeysAreDiscardedWhileTheWorkRuns(t *testing.T) {
 	if self.query != "" {
 		t.Errorf("expected nothing to be typed, got %q", self.query)
 	}
-	if !strings.Contains(self.promptLine(40), "Archiving…") {
+	if !strings.Contains(self.promptLine(40), "Removing…") {
 		t.Errorf("expected the work to be named, got %q", self.promptLine(40))
 	}
 }
@@ -845,16 +810,16 @@ func TestTheWorkIsNamedBeforeItStarts(t *testing.T) {
 		work()
 	}
 
-	self.apply(archiveKey())
-	self.apply(archiveKey())
+	self.apply(removalKey())
+	self.apply(removalKey())
 
-	if !strings.Contains(drawnWhileWorking, "Archiving…") {
+	if !strings.Contains(drawnWhileWorking, "Removing…") {
 		t.Errorf("expected the work to be named before it ran, got %q", drawnWhileWorking)
 	}
 	if !slices.Equal(rows.removed, []string{"first"}) {
 		t.Errorf("expected the work to have been done, got %v", rows.removed)
 	}
-	if strings.Contains(self.promptLine(40), "Archiving…") {
+	if strings.Contains(self.promptLine(40), "Removing…") {
 		t.Errorf("expected the work to be over, got %q", self.promptLine(40))
 	}
 }
@@ -870,8 +835,8 @@ func TestARemovalLeavesTheViewportWhereItWas(t *testing.T) {
 	self.measure = func() (int, int) { return 80, 12 }
 	self.offset = 20
 
-	self.apply(archiveKey())
-	self.apply(archiveKey())
+	self.apply(removalKey())
+	self.apply(removalKey())
 
 	if !slices.Equal(list.removed, []string{"session-25"}) {
 		t.Fatalf("got the rows removed as %v", list.removed)
@@ -900,8 +865,8 @@ func TestRemovingFromTheEndPullsTheViewportBackToFillTheScreen(t *testing.T) {
 	self.measure = func() (int, int) { return 80, 12 }
 	self.offset = 2
 
-	self.apply(archiveKey())
-	self.apply(archiveKey())
+	self.apply(removalKey())
+	self.apply(removalKey())
 
 	if self.offset != 1 {
 		t.Errorf("expected the viewport to pull back to 1, got %d", self.offset)
@@ -1319,11 +1284,11 @@ func TestAPreviewedRowIsRemovedOnASecondPressAndTheRowsReturn(t *testing.T) {
 	self.apply(key.Key{Code: key.Enter})
 	self.draw()
 
-	self.apply(archiveKey())
+	self.apply(removalKey())
 	if self.removalState.index != 1 || !self.preview.isOpen {
 		t.Fatalf("expected the preview to ask about its row, got %d", self.removalState.index)
 	}
-	if !strings.Contains(self.previewHint(40), "Press a again") {
+	if !strings.Contains(self.previewHint(40), "Press x again") {
 		t.Errorf("expected the question in place of the hint, got %q", self.previewHint(40))
 	}
 
@@ -1332,8 +1297,8 @@ func TestAPreviewedRowIsRemovedOnASecondPressAndTheRowsReturn(t *testing.T) {
 		t.Fatalf("expected any other key to leave the preview and its row alone, got %v", rows.removed)
 	}
 
-	self.apply(archiveKey())
-	self.apply(archiveKey())
+	self.apply(removalKey())
+	self.apply(removalKey())
 
 	if !slices.Equal(rows.removed, []string{"second"}) {
 		t.Fatalf("got the rows removed as %v", rows.removed)
@@ -1353,8 +1318,8 @@ func TestAFailedRemovalIsReportedInPlaceOfThePreviewHint(t *testing.T) {
 	self.measure = func() (int, int) { return 80, 9 }
 
 	self.apply(key.Key{Code: key.Enter})
-	self.apply(archiveKey())
-	self.apply(archiveKey())
+	self.apply(removalKey())
+	self.apply(removalKey())
 
 	if !self.preview.isOpen {
 		t.Fatal("expected the preview to stay open after a failure")

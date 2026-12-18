@@ -98,11 +98,26 @@ func TestGoldenNothingLeftToMigrateMatchesTheGolden(t *testing.T) {
 	assertGolden(t, "nothing-to-do.txt", migration(t, directory, &inputOpts{}))
 }
 
-func TestGoldenAnArchivedSessionIsMigratedLikeAnyOtherMatchingTheGolden(t *testing.T) {
+func TestGoldenAnArchivedSessionIsUnpackedMatchingTheGolden(t *testing.T) {
 	directory := goldenSessions(t, currentCodexJournal()...)
 	archiveWithAnOldListing(t, directory)
 
 	assertGolden(t, "archived-session.txt", migration(t, directory, &inputOpts{}))
+
+	if _, err := session.ReadMeta(directory, goldenName); err != nil {
+		t.Errorf("expected the unpacked session to be listed, got %v", err)
+	}
+	for _, path := range []string{
+		filepath.Join(directory, goldenName+archiveSuffix),
+		filepath.Join(directory, goldenName+archiveMetaCacheSuffix),
+	} {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			t.Errorf("expected %s to be gone, got %v", path, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(backupDir(directory), goldenName+archiveSuffix)); err != nil {
+		t.Errorf("expected the archive to be kept, got %v", err)
+	}
 }
 
 func TestGoldenAnArchivedSessionDryRunMatchesTheGolden(t *testing.T) {
@@ -110,26 +125,27 @@ func TestGoldenAnArchivedSessionDryRunMatchesTheGolden(t *testing.T) {
 	archiveWithAnOldListing(t, directory)
 
 	assertGolden(t, "archived-session-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
+
+	if _, err := os.Stat(filepath.Join(directory, goldenName+archiveSuffix)); err != nil {
+		t.Errorf("expected a dry run to leave the archive alone, got %v", err)
+	}
+	if _, err := os.Lstat(session.Dir(directory, goldenName)); !os.IsNotExist(err) {
+		t.Errorf("expected a dry run to unpack nothing, got %v", err)
+	}
 }
 
-func TestGoldenAnArchivedSessionInAnOlderFormatIsMigratedAndPutBack(t *testing.T) {
+func TestGoldenAnArchivedSessionInAnOlderFormatIsUnpackedAndMigrated(t *testing.T) {
 	directory := goldenSessions(t, oldJournal())
 	archiveWithAnOldListing(t, directory)
 
 	assertGolden(t, "archived-outdated.txt", migration(t, directory, &inputOpts{}))
 
-	if !session.IsArchived(directory, goldenName) {
-		t.Error("expected the migrated session to be archived again")
-	}
 	entries, err := session.Entries(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 1 || !entries[0].IsArchived {
-		t.Fatalf("got entries %+v", entries)
-	}
-	if entries[0].Format != session.JournalFormat {
-		t.Errorf("the archived journal is at format %d, want %d", entries[0].Format, session.JournalFormat)
+	if len(entries) != 1 || entries[0].Format != session.JournalFormat {
+		t.Fatalf("got entries %+v, want one stored session at format %d", entries, session.JournalFormat)
 	}
 }
 
@@ -145,9 +161,7 @@ func archiveWithAnOldListing(t *testing.T, directory string) {
 	if err := os.WriteFile(path, []byte(meta), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := session.Archive(directory, goldenName); err != nil {
-		t.Fatal(err)
-	}
+	packArchive(t, directory, goldenName)
 }
 
 func TestGoldenAConfigMigrationMatchesTheGolden(t *testing.T) {

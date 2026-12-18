@@ -21,10 +21,9 @@ import (
 const Flag = "--complete"
 
 const (
-	kindCommand   = "command"
-	kindDeletable = "deletable"
-	kindOption    = "option"
-	kindSession   = "session"
+	kindCommand = "command"
+	kindOption  = "option"
+	kindSession = "session"
 )
 
 var commands = []string{"analyse", "check", "gc", "migrate", "models", "regenerate", "render", "sessions"}
@@ -75,8 +74,6 @@ func completions(kind string, word string, command string) []string {
 	switch kind {
 	case kindCommand:
 		return withPrefix(word, commands)
-	case kindDeletable:
-		return withPrefix(word, deletableNames())
 	case kindOption:
 		return withPrefix(word, optionsByCommand[command])
 	case kindSession:
@@ -96,15 +93,6 @@ func withPrefix(word string, candidates []string) []string {
 	}
 
 	return matches
-}
-
-func deletableNames() []string {
-	names, err := session.AllNames(location.GetSessionsDir())
-	if err != nil {
-		return nil
-	}
-
-	return names
 }
 
 func storedNames() []string {

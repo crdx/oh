@@ -17,36 +17,29 @@ import (
 
 func TestGoldenASessionInAnOlderFormatIsRefusedWhereverItIsRead(t *testing.T) {
 	var drawn strings.Builder
-	for _, isArchived := range []bool{false, true} {
-		directory := t.TempDir()
-		workspace := work.At(t.TempDir())
-		writeOutdatedJournal(t, directory, "able-dolphin")
-		heading := "stored"
-		if isArchived {
-			archive(t, directory, "able-dolphin")
-			heading = "archived"
-		}
+	directory := t.TempDir()
+	workspace := work.At(t.TempDir())
+	writeOutdatedJournal(t, directory, "able-dolphin")
 
-		_, resumeError := LoadForResume(directory, workspace, "able-dolphin", true)
-		_, forkError := GetForkSource(directory, workspace, "able-dolphin", "")
-		var listed strings.Builder
-		listingError := RefreshListing(directory, &listed, "able-dolphin")
-		pickerError := ValidateFormats(directory)
-		for _, refusal := range []error{resumeError, forkError, listingError, pickerError} {
-			if refusal == nil {
-				t.Fatalf("expected the %s session in an older format to be refused everywhere it is read", heading)
-			}
+	_, resumeError := LoadForResume(directory, workspace, "able-dolphin")
+	_, forkError := GetForkSource(directory, workspace, "able-dolphin", "")
+	var listed strings.Builder
+	listingError := RefreshListing(directory, &listed, "able-dolphin")
+	pickerError := ValidateFormats(directory)
+	for _, refusal := range []error{resumeError, forkError, listingError, pickerError} {
+		if refusal == nil {
+			t.Fatal("expected the session in an older format to be refused everywhere it is read")
 		}
-
-		_, _ = fmt.Fprintf(&drawn, "=== %s: resume ===\n%s", heading, said(resumeError))
-		_, _ = fmt.Fprintf(&drawn, "=== %s: fork ===\n%s", heading, said(forkError))
-		_, _ = fmt.Fprintf(&drawn, "=== %s: listing ===\n%s%s", heading, listed.String(), said(listingError))
-		_, _ = fmt.Fprintf(&drawn, "=== %s: picker ===\n%s", heading, said(pickerError))
 	}
 
-	directory := t.TempDir()
+	_, _ = fmt.Fprintf(&drawn, "=== stored: resume ===\n%s", said(resumeError))
+	_, _ = fmt.Fprintf(&drawn, "=== stored: fork ===\n%s", said(forkError))
+	_, _ = fmt.Fprintf(&drawn, "=== stored: listing ===\n%s%s", listed.String(), said(listingError))
+	_, _ = fmt.Fprintf(&drawn, "=== stored: picker ===\n%s", said(pickerError))
+
+	directory = t.TempDir()
 	writeJournalInFormat(t, directory, "able-dolphin", session.JournalFormat+1)
-	_, aheadError := LoadForResume(directory, work.At(t.TempDir()), "able-dolphin", false)
+	_, aheadError := LoadForResume(directory, work.At(t.TempDir()), "able-dolphin")
 	if aheadError == nil {
 		t.Fatal("expected a session in a newer format to be refused")
 	}
@@ -77,7 +70,7 @@ func TestASessionInAnOlderFormatLeavesEveryOtherSessionAlone(t *testing.T) {
 	if err := RefreshListing(directory, io.Discard, writer.Name()); err != nil {
 		t.Errorf("expected the current session's listing to refresh, got %v", err)
 	}
-	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name(), false); err != nil {
+	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name()); err != nil {
 		t.Errorf("expected the current session to resume, got %v", err)
 	}
 	if _, err := GetForkSource(directory, work.At(workspaceDir), writer.Name(), ""); err != nil {
@@ -91,17 +84,6 @@ func said(err error) string {
 	}
 
 	return err.Error() + "\n"
-}
-
-func archive(t *testing.T, directory string, name string) {
-	t.Helper()
-
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-	if !session.IsArchived(directory, name) {
-		t.Fatalf("expected %s to be archived", name)
-	}
 }
 
 func writeOutdatedJournal(t *testing.T, directory string, name string) {

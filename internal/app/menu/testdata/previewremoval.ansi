@@ -23,7 +23,7 @@ thick-poodle    add support for reasoning tra…\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 \e[3m\e[2m\e[38;2;76;154;44mPress enter to load…\e[0m\e[0m\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\e[J\e[?2026l\e[?2026h\e[H\e[38;2;192;128;80mreading thick-poodle    add support for reaso…\e[0m\e[K\r
-\e[38;2;207;173;0mPress a again to archive\e[0m\e[K\r
+\e[38;2;207;173;0mPress x again to remove\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 thick-poodle    add support for reasoning tra…\e[0m\e[K\r
 thick-poodle    add support for reasoning tra…\e[0m\e[K\r
@@ -39,7 +39,7 @@ thick-poodle    add support for reasoning tra…\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 \e[3m\e[2m\e[38;2;76;154;44mPress enter to load…\e[0m\e[0m\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\e[J\e[?2026l\e[?2026h\e[H\e[38;2;192;128;80mreading thick-poodle    add support for reaso…\e[0m\e[K\r
-\e[38;2;207;173;0mPress a again to archive\e[0m\e[K\r
+\e[38;2;207;173;0mPress x again to remove\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 thick-poodle    add support for reasoning tra…\e[0m\e[K\r
 thick-poodle    add support for reasoning tra…\e[0m\e[K\r
@@ -47,7 +47,7 @@ thick-poodle    add support for reasoning tra…\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 \e[3m\e[2m\e[38;2;76;154;44mPress enter to load…\e[0m\e[0m\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\e[J\e[?2026l\e[?2026h\e[H\e[38;2;192;128;80mreading thick-poodle    add support for reaso…\e[0m\e[K\r
-\e[38;2;207;173;0m✦· Archiving…\e[0m\e[K\r
+\e[38;2;207;173;0m✦· Removing…\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 thick-poodle    add support for reasoning tra…\e[0m\e[K\r
 thick-poodle    add support for reasoning tra…\e[0m\e[K\r
@@ -71,7 +71,7 @@ quiet-marmot    tidy the changelog two\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 \e[3m\e[2m\e[38;2;76;154;44mPress enter to load…\e[0m\e[0m\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\e[J\e[?2026l\e[?2026h\e[H\e[38;2;192;128;80mreading quiet-marmot    tidy the changelog\e[0m\e[K\r
-\e[38;2;207;173;0mPress a again to archive\e[0m\e[K\r
+\e[38;2;207;173;0mPress x again to remove\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 quiet-marmot    tidy the changelog one\e[0m\e[K\r
 quiet-marmot    tidy the changelog two\e[0m\e[K\r
@@ -79,7 +79,7 @@ quiet-marmot    tidy the changelog two\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 \e[3m\e[2m\e[38;2;76;154;44mPress enter to load…\e[0m\e[0m\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\e[J\e[?2026l\e[?2026h\e[H\e[38;2;192;128;80mreading quiet-marmot    tidy the changelog\e[0m\e[K\r
-\e[38;2;207;173;0m✦· Archiving…\e[0m\e[K\r
+\e[38;2;207;173;0m✦· Removing…\e[0m\e[K\r
 \e[38;2;150;152;150m──────────────────────────────────────────────\e[0m\e[K\r
 quiet-marmot    tidy the changelog one\e[0m\e[K\r
 quiet-marmot    tidy the changelog two\e[0m\e[K\r

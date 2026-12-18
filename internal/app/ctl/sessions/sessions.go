@@ -30,15 +30,14 @@ import (
 const Usage = `oh --ctl sessions — list or delete stored sessions
 
 Usage:
-    $0 --ctl sessions [-j] [-w <dir>] [-r] [-a] [<filter>]
+    $0 --ctl sessions [-j] [-w <dir>] [-r] [<filter>]
     $0 --ctl sessions (-d | --delete) <label>
 
 Options:
-    -d, --delete             Delete one stored or archived session by its exact label
+    -d, --delete             Delete one stored session by its exact label
     -j, --json               Write the listing as JSON
     -w, --workspace <dir>    List only the sessions of one workspace
     -r, --running            List only the sessions that are running
-    -a, --archived           List the archived sessions rather than the stored ones
     -h, --help               Show this help
 
 The newest 50 sessions are listed, unless a filter of more than three characters is given, which
@@ -46,12 +45,11 @@ lists every session it matches.
 `
 
 const (
-	runningStatus  = "running"
-	endedStatus    = "ended"
-	archivedStatus = "archived"
-	titleColumn    = 40
-	listLimit      = 50
-	shortFilter    = 3
+	runningStatus = "running"
+	endedStatus   = "ended"
+	titleColumn   = 40
+	listLimit     = 50
+	shortFilter   = 3
 )
 
 type inputOpts struct {
@@ -60,7 +58,6 @@ type inputOpts struct {
 	JSON          bool   `docopt:"--json"`
 	Workspace     string `docopt:"--workspace"`
 	Running       bool   `docopt:"--running"`
-	Archived      bool   `docopt:"--archived"`
 	Delete        bool   `docopt:"--delete"`
 	Label         string `docopt:"<label>"`
 	Filter        string `docopt:"<filter>"`
@@ -70,7 +67,6 @@ type Listing struct {
 	Name         string    `json:"name"`
 	Status       string    `json:"status"`
 	IsRunning    bool      `json:"isRunning"`
-	IsArchived   bool      `json:"isArchived"`
 	IsFast       bool      `json:"isFast"`
 	Title        string    `json:"title"`
 	WorkspaceDir string    `json:"workspaceDir"`
@@ -139,16 +135,11 @@ func run(options *inputOpts, output console.Output) error {
 }
 
 func nothingToList(options *inputOpts) string {
-	switch {
-	case options.Archived && options.Filter != "":
-		return fmt.Sprintf(tr.NoArchivedSessionMatches, options.Filter)
-	case options.Filter != "":
+	if options.Filter != "" {
 		return fmt.Sprintf(tr.NoStoredSessionMatches, options.Filter)
-	case options.Archived:
-		return tr.NoArchivedSessions
-	default:
-		return tr.NoStoredSessions
 	}
+
+	return tr.NoStoredSessions
 }
 
 func loadRequestedSessions(directory string, options *inputOpts, failure io.Writer) ([]*picker.Session, int, error) {
@@ -159,7 +150,7 @@ func loadRequestedSessions(directory string, options *inputOpts, failure io.Writ
 	if err := sessions.RefreshListings(directory, failure); err != nil {
 		return nil, 0, err
 	}
-	storedSessions, err := loadSessions(directory, options.Archived)
+	storedSessions, err := sessions.Load(directory)
 	return storedSessions, 0, err
 }
 
@@ -177,15 +168,7 @@ func loadNewestSessions(directory string, failure io.Writer) ([]*picker.Session,
 }
 
 func canLoadNewest(options *inputOpts) bool {
-	return !options.Archived && !options.Running && options.Workspace == "" && options.Filter == ""
-}
-
-func loadSessions(directory string, isArchivedWanted bool) ([]*picker.Session, error) {
-	if isArchivedWanted {
-		return sessions.LoadArchived(directory)
-	}
-
-	return sessions.Load(directory)
+	return !options.Running && options.Workspace == "" && options.Filter == ""
 }
 
 func matching(storedSessions []*picker.Session, filter string) []*picker.Session {
@@ -230,12 +213,11 @@ func describe(directory string, storedSessions []*picker.Session, isRunningOnly 
 			Name:         storedSession.Name,
 			Status:       status(storedSession),
 			IsRunning:    storedSession.IsRunning,
-			IsArchived:   storedSession.IsArchived,
 			IsFast:       storedSession.IsFast,
 			Title:        oneLine(storedSession.Title),
 			WorkspaceDir: storedSession.WorkspaceDir,
 			ScratchDir:   location.GetTmpDir(storedSession.Name),
-			SessionDir:   sessions.Path(directory, storedSession),
+			SessionDir:   session.Dir(directory, storedSession.Name),
 			Model:        storedSession.ModelID,
 			Effort:       storedSession.Effort,
 			Messages:     storedSession.MessageCount,
@@ -248,14 +230,11 @@ func describe(directory string, storedSessions []*picker.Session, isRunningOnly 
 }
 
 func status(storedSession *picker.Session) string {
-	switch {
-	case storedSession.IsArchived:
-		return archivedStatus
-	case storedSession.IsRunning:
+	if storedSession.IsRunning {
 		return runningStatus
-	default:
-		return endedStatus
 	}
+
+	return endedStatus
 }
 
 func writeJSON(listings []Listing, writer io.Writer) error {

@@ -1,4 +1,6 @@
 === screen ===
+[38;2;150;152;150marchives kept in [0m/state/sessions_pre_v24
+[38;2;150;152;150munpacked[0m 1 archived session
 [38;2;150;152;150mrebuilt[0m listing metadata of 1 session
 [38;2;150;152;150mthe one session is at format 24[0m
 === failure ===

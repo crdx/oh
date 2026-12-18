@@ -208,29 +208,6 @@ func TestAReadOnlyModuleCacheIsStillRemoved(t *testing.T) {
 	assertGone(t, filepath.Join(directories.Farm, goldenName, ".cache"))
 }
 
-func TestGoldenAnArchivedSessionKeepsItsScratchAndLosesItsCaches(t *testing.T) {
-	directories := Directories{Farm: t.TempDir(), Sessions: t.TempDir(), Home: t.TempDir()}
-	archivedSession(t, directories.Sessions, goldenName)
-
-	scratch := filepath.Join(directories.Farm, goldenName)
-	write(t, filepath.Join(scratch, ".cache", "packed"), 4096)
-	write(t, filepath.Join(scratch, "checkout", "source.go"), 512)
-
-	var screen, failure strings.Builder
-	if err := run(directories, options{}, console.Output{Screen: &screen, Failure: &failure}); err != nil {
-		t.Fatal(err)
-	}
-
-	assertGolden(t, "archived.txt", report(screen.String(), failure.String()))
-	assertGone(t, filepath.Join(scratch, ".cache"))
-
-	for _, kept := range []string{scratch, filepath.Join(scratch, "checkout", "source.go")} {
-		if _, err := os.Stat(kept); err != nil {
-			t.Errorf("an archived session lost %s", kept)
-		}
-	}
-}
-
 func TestGoldenOneOfEachIsCountedInTheSingular(t *testing.T) {
 	directories := Directories{Farm: t.TempDir(), Sessions: t.TempDir(), Home: t.TempDir()}
 
@@ -408,12 +385,6 @@ func populated(t *testing.T) Directories {
 	write(t, filepath.Join(directories.Home, ".config", "settings"), 256)
 
 	return directories
-}
-
-func archivedSession(t *testing.T, directory string, name string) {
-	t.Helper()
-
-	write(t, filepath.Join(directory, name+session.ArchiveSuffix), 64)
 }
 
 func storedSessionNamed(t *testing.T, directory string, name string) {

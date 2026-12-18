@@ -21,7 +21,6 @@ const (
 	completeModel         = "model"
 	completeEffort        = "effort"
 	completeStoredSession = "stored-session"
-	completeAnySession    = "any-session"
 	completeProvider      = "provider"
 	completeCaps          = "caps"
 	completeTool          = "tool"
@@ -77,8 +76,6 @@ func completions(kind string, word string, sources Sources) []string {
 		return effortCompletions(word, model.SignedInChoices(sources.ModelCachePath, sources.IsLoggedIn))
 	case completeStoredSession:
 		return withPrefix(word, storedSessionNames(sources.SessionsDir))
-	case completeAnySession:
-		return withPrefix(word, anySessionNames(sources.SessionsDir))
 	case completeProvider:
 		return withPrefix(word, model.LoginProviderNames())
 	case completeCaps:
@@ -170,20 +167,6 @@ func storedSessionNames(directory string) []string {
 	}
 
 	names, err := sessions.NamesInWorkspace(directory, workspace)
-	if err != nil {
-		return nil
-	}
-
-	return names
-}
-
-func anySessionNames(directory string) []string {
-	workspace, err := work.Current()
-	if err != nil {
-		return nil
-	}
-
-	names, err := sessions.AllNamesInWorkspace(directory, workspace)
 	if err != nil {
 		return nil
 	}

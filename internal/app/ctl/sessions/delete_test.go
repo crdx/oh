@@ -53,21 +53,6 @@ func TestDeletingASessionByExactLabel(t *testing.T) {
 	}
 }
 
-func TestDeletingAnArchiveByExactLabel(t *testing.T) {
-	t.Setenv(location.StateDirVariable, t.TempDir())
-	directory := location.GetSessionsDir()
-	storedSessionNamed(t, directory, "tame-impala")
-	if err := session.Archive(directory, "tame-impala"); err != nil {
-		t.Fatal(err)
-	}
-	if err := run(&inputOpts{Delete: true, Label: "tame-impala"}, console.Output{Screen: &strings.Builder{}}); err != nil {
-		t.Fatal(err)
-	}
-	if session.Exists(directory, "tame-impala") {
-		t.Error("archive was not deleted")
-	}
-}
-
 func TestDeletingAnUnknownSessionRefusesIt(t *testing.T) {
 	t.Setenv(location.StateDirVariable, t.TempDir())
 	if err := run(&inputOpts{Delete: true, Label: "missing-otter"}, console.Output{Screen: &strings.Builder{}}); err == nil || err.Error() != fmt.Sprintf(tr.NoSessionToDelete, "missing-otter") {

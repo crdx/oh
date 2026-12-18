@@ -52,10 +52,6 @@ type List interface {
 	Adjust(index int, direction int)
 }
 
-type Switchable interface {
-	Switch(direction int) bool
-}
-
 type ScopeSwitchable interface {
 	SwitchScope() bool
 }
@@ -94,11 +90,10 @@ type Previewable interface {
 }
 
 type Preview struct {
-	Title               string
-	Read                func(room int) ([]string, error)
-	UnavailableLabel    string
-	UnavailableMessage  string
-	RequiresRestoration bool
+	Title              string
+	Read               func(room int) ([]string, error)
+	UnavailableLabel   string
+	UnavailableMessage string
 }
 
 func choose(
@@ -584,13 +579,6 @@ func (self *state) switchScope() {
 }
 
 func (self *state) adjust(direction int) {
-	if rows, isSwitchable := self.list.(Switchable); isSwitchable {
-		if rows.Switch(direction) {
-			self.refilter()
-			return
-		}
-	}
-
 	if self.cursor >= 0 {
 		self.list.Adjust(self.chosen(), direction)
 	}

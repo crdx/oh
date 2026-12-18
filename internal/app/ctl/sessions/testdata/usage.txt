@@ -1,15 +1,14 @@
 oh --ctl sessions — list or delete stored sessions
 
 Usage:
-    oh --ctl sessions [-j] [-w <dir>] [-r] [-a] [<filter>]
+    oh --ctl sessions [-j] [-w <dir>] [-r] [<filter>]
     oh --ctl sessions (-d | --delete) <label>
 
 Options:
-    -d, --delete             Delete one stored or archived session by its exact label
+    -d, --delete             Delete one stored session by its exact label
     -j, --json               Write the listing as JSON
     -w, --workspace <dir>    List only the sessions of one workspace
     -r, --running            List only the sessions that are running
-    -a, --archived           List the archived sessions rather than the stored ones
     -h, --help               Show this help
 
 The newest 50 sessions are listed, unless a filter of more than three characters is given, which

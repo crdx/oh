@@ -26,34 +26,18 @@ import (
 )
 
 func Choose(directory string, workspace *work.Space, currency money.Currency, terminal *os.File, alternateScreen *menu.AlternateScreen) (string, error) {
-	sessions, archivedSessions, err := loadPickerSessions(directory, alternateScreen.Output())
+	sessions, err := loadPickerSessions(directory, alternateScreen.Output())
 	if err != nil {
 		return "", err
 	}
 	markOtherWorkspaces(sessions, workspace)
-	markOtherWorkspaces(archivedSessions, workspace)
 
-	if len(sessions) == 0 && len(archivedSessions) == 0 {
+	if len(sessions) == 0 {
 		return "", errors.New(tr.NoStoredConversations)
 	}
 
 	store := picker.Store{
-		Sessions:         sessions,
-		ArchivedSessions: archivedSessions,
-		Archive: func(storedSession *picker.Session) (int64, error) {
-			if err := session.Archive(directory, storedSession.Name); err != nil {
-				return 0, err
-			}
-
-			return Occupied(session.ArchivePath(directory, storedSession.Name)), nil
-		},
-		Restore: func(storedSession *picker.Session) (int64, error) {
-			if err := session.Restore(directory, storedSession.Name); err != nil {
-				return 0, err
-			}
-
-			return Occupied(session.Dir(directory, storedSession.Name)), nil
-		},
+		Sessions: sessions,
 		Delete: func(storedSession *picker.Session) error {
 			if err := session.Delete(directory, storedSession.Name); err != nil {
 				return err
@@ -65,7 +49,7 @@ func Choose(directory string, workspace *work.Space, currency money.Currency, te
 			return preview.Read(directory, storedSession.Name, currency, room)
 		},
 		Measure: func(storedSession *picker.Session) int64 {
-			return Occupied(Path(directory, storedSession))
+			return Occupied(session.Dir(directory, storedSession.Name))
 		},
 	}
 
@@ -106,21 +90,13 @@ func Occupied(path string) int64 {
 	return occupiedBytes
 }
 
-func Path(directory string, storedSession *picker.Session) string {
-	if storedSession.IsArchived {
-		return session.ArchivePath(directory, storedSession.Name)
-	}
-
-	return session.Dir(directory, storedSession.Name)
-}
-
 func ListingsInWorkspace(directory string, workspace *work.Space) ([]*picker.Session, error) {
 	storedNames, err := session.StoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
 
-	return listingsInWorkspace(directory, workspace, metadataKeys(storedNames, false)), nil
+	return listingsInWorkspace(directory, workspace, storedNames), nil
 }
 
 func NamesInWorkspace(directory string, workspace *work.Space) ([]string, error) {
@@ -131,21 +107,11 @@ func NamesInWorkspace(directory string, workspace *work.Space) ([]string, error)
 	return listingNames(listings), nil
 }
 
-func AllNamesInWorkspace(directory string, workspace *work.Space) ([]string, error) {
-	storedNames, archivedNames, err := session.ListNames(directory)
-	if err != nil {
-		return nil, err
-	}
-
-	keys := append(metadataKeys(storedNames, false), metadataKeys(archivedNames, true)...)
-	return listingNames(listingsInWorkspace(directory, workspace, keys)), nil
-}
-
-func listingsInWorkspace(directory string, workspace *work.Space, keys []metadataKey) []*picker.Session {
-	readResults := readMetadata(directory, keys)
-	listedSessions := make([]*picker.Session, 0, len(keys))
-	for _, key := range keys {
-		result := readResults[key]
+func listingsInWorkspace(directory string, workspace *work.Space, names []string) []*picker.Session {
+	readResults := readMetadata(directory, names)
+	listedSessions := make([]*picker.Session, 0, len(names))
+	for _, name := range names {
+		result := readResults[name]
 		if result.err != nil {
 			continue
 		}
@@ -172,24 +138,18 @@ func listingNames(chosenSessions []*picker.Session) []string {
 	return chosenNames
 }
 
-type metadataKey struct {
-	name       string
-	isArchived bool
-}
-
 type metadataResult struct {
 	metadata *session.Meta
 	err      error
 }
 
 func RefreshListings(directory string, screen io.Writer) error {
-	storedNames, archivedNames, err := session.ListNames(directory)
+	storedNames, err := session.StoredNames(directory)
 	if err != nil {
 		return err
 	}
 
-	keys := append(metadataKeys(storedNames, false), metadataKeys(archivedNames, true)...)
-	_, err = refreshMetadata(directory, screen, keys, ValidateFormats)
+	_, err = refreshMetadata(directory, screen, storedNames, ValidateFormats)
 	return err
 }
 
@@ -198,21 +158,21 @@ func RefreshListing(directory string, screen io.Writer, name string) error {
 		return nil
 	}
 
-	_, err := refreshMetadata(directory, screen, []metadataKey{{name: name}}, nil)
+	_, err := refreshMetadata(directory, screen, []string{name}, nil)
 	return explainFormat(name, err)
 }
 
 func refreshMetadata(
 	directory string,
 	screen io.Writer,
-	keys []metadataKey,
+	names []string,
 	validate func(directory string) error,
-) (map[metadataKey]metadataResult, error) {
-	metadata := readMetadata(directory, keys)
-	stale := make([]metadataKey, 0)
-	for _, key := range keys {
-		if metadata[key].err != nil {
-			stale = append(stale, key)
+) (map[string]metadataResult, error) {
+	metadata := readMetadata(directory, names)
+	stale := make([]string, 0)
+	for _, name := range names {
+		if metadata[name].err != nil {
+			stale = append(stale, name)
 		}
 	}
 	if len(stale) == 0 {
@@ -226,15 +186,15 @@ func refreshMetadata(
 	}
 
 	rebuilt := 0
-	for _, key := range stale {
-		wasRebuilt, err := store.RebuildMetaIfIdle(directory, key.name)
+	for _, name := range stale {
+		wasRebuilt, err := store.RebuildMetaIfIdle(directory, name)
 		if err != nil {
 			return nil, err
 		}
 		if wasRebuilt {
 			rebuilt++
 		}
-		metadata[key] = readOneMetadata(directory, key)
+		metadata[name] = readOneMetadata(directory, name)
 	}
 	if rebuilt > 0 {
 		_, _ = fmt.Fprintln(screen, style.Subtle(tr.RebuildingSessionListing))
@@ -242,78 +202,56 @@ func refreshMetadata(
 	return metadata, nil
 }
 
-func metadataKeys(names []string, isArchived bool) []metadataKey {
-	keys := make([]metadataKey, 0, len(names))
-	for _, name := range names {
-		keys = append(keys, metadataKey{name: name, isArchived: isArchived})
-	}
-	return keys
-}
-
-func readMetadata(directory string, keys []metadataKey) map[metadataKey]metadataResult {
-	results := make([]metadataResult, len(keys))
+func readMetadata(directory string, names []string) map[string]metadataResult {
+	results := make([]metadataResult, len(names))
 	indexes := make(chan int)
-	readerCount := min(len(keys), runtime.GOMAXPROCS(0))
+	readerCount := min(len(names), runtime.GOMAXPROCS(0))
 	var readers sync.WaitGroup
 	for range readerCount {
 		readers.Go(func() {
 			for index := range indexes {
-				results[index] = readOneMetadata(directory, keys[index])
+				results[index] = readOneMetadata(directory, names[index])
 			}
 		})
 	}
-	for index := range keys {
+	for index := range names {
 		indexes <- index
 	}
 	close(indexes)
 	readers.Wait()
 
-	metadata := make(map[metadataKey]metadataResult, len(keys))
-	for index, key := range keys {
-		metadata[key] = results[index]
+	metadata := make(map[string]metadataResult, len(names))
+	for index, name := range names {
+		metadata[name] = results[index]
 	}
 	return metadata
 }
 
-func readOneMetadata(directory string, key metadataKey) metadataResult {
-	var storedMeta *session.Meta
-	var err error
-	if key.isArchived {
-		storedMeta, err = session.ArchivedMeta(directory, key.name)
-	} else {
-		storedMeta, err = session.ReadMeta(directory, key.name)
-	}
+func readOneMetadata(directory string, name string) metadataResult {
+	storedMeta, err := session.ReadMeta(directory, name)
 	return metadataResult{metadata: storedMeta, err: err}
 }
 
-func loadPickerSessions(
-	directory string,
-	screen io.Writer,
-) ([]*picker.Session, []*picker.Session, error) {
-	storedNames, archivedNames, err := session.ListNames(directory)
+func loadPickerSessions(directory string, screen io.Writer) ([]*picker.Session, error) {
+	storedNames, err := session.StoredNames(directory)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
-	keys := append(metadataKeys(storedNames, false), metadataKeys(archivedNames, true)...)
-	readResults, err := refreshMetadata(directory, screen, keys, ValidateFormats)
+	readResults, err := refreshMetadata(directory, screen, storedNames, ValidateFormats)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
 	storedMetadata, err := loadNamedMetadataFrom(directory, storedNames, readResults)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if err := inspect(directory, storedMetadata); err != nil {
-		return nil, nil, err
-	}
-	archivedSessions, err := loadArchivedMetadataFrom(archivedNames, readResults)
-	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
-	return listings(storedMetadata), archivedSessions, nil
+	return listings(storedMetadata), nil
 }
 
 func Load(directory string) ([]*picker.Session, error) {
@@ -364,18 +302,18 @@ func loadMetadata(directory string) ([]sessionMetadata, error) {
 }
 
 func loadNamedMetadata(directory string, names []string) ([]sessionMetadata, error) {
-	return loadNamedMetadataFrom(directory, names, readMetadata(directory, metadataKeys(names, false)))
+	return loadNamedMetadataFrom(directory, names, readMetadata(directory, names))
 }
 
 func loadNamedMetadataFrom(
 	directory string,
 	names []string,
-	readResults map[metadataKey]metadataResult,
+	readResults map[string]metadataResult,
 ) ([]sessionMetadata, error) {
 	metadata := make([]sessionMetadata, 0, len(names))
 
 	for _, name := range names {
-		result := readResults[metadataKey{name: name}]
+		result := readResults[name]
 		storedMeta := result.metadata
 		metaError := result.err
 		isRunning := false
@@ -431,39 +369,6 @@ func listings(metadata []sessionMetadata) []*picker.Session {
 		sessions = append(sessions, storedMetadata.listing)
 	}
 	return sessions
-}
-
-func LoadArchived(directory string) ([]*picker.Session, error) {
-	names, err := session.ArchivedNames(directory)
-	if err != nil {
-		return nil, err
-	}
-
-	return loadArchivedMetadataFrom(names, readMetadata(directory, metadataKeys(names, true)))
-}
-
-func loadArchivedMetadataFrom(
-	names []string,
-	readResults map[metadataKey]metadataResult,
-) ([]*picker.Session, error) {
-	sessions := make([]*picker.Session, 0, len(names))
-	for _, name := range names {
-		result := readResults[metadataKey{name: name, isArchived: true}]
-		if result.err != nil {
-			return nil, fmt.Errorf("could not read archived session %s metadata: %w", name, result.err)
-		}
-
-		listing, isDescribed := describe(result.metadata)
-		if !isDescribed {
-			continue
-		}
-		listing.IsArchived = true
-
-		sessions = append(sessions, listing)
-	}
-
-	newestFirst(sessions)
-	return sessions, nil
 }
 
 type listingData struct {

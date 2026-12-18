@@ -1,8 +1,6 @@
 package check
 
 import (
-	"archive/tar"
-	"compress/gzip"
 	"flag"
 	"fmt"
 	"os"
@@ -60,10 +58,6 @@ func TestGoldenAnInvalidConfigurationMatchesTheGolden(t *testing.T) {
 func TestGoldenSessionProblemsMatchTheGolden(t *testing.T) {
 	directory := t.TempDir()
 	healthyName := storedSession(t, directory)
-	archivedName := storedSession(t, directory)
-	if err := session.Archive(directory, archivedName); err != nil {
-		t.Fatal(err)
-	}
 	brokenName := storedSession(t, directory)
 	journalPath := filepath.Join(directory, brokenName, "session.jsonl")
 	journal, err := os.OpenFile(journalPath, os.O_APPEND|os.O_WRONLY, 0o600) //nolint:gosec // the test's own path
@@ -77,26 +71,8 @@ func TestGoldenSessionProblemsMatchTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	unexpectedName := "000-unfinished.tgz"
-	if err := os.WriteFile(filepath.Join(directory, unexpectedName), []byte("unfinished"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	foreign, err := os.Create(session.ArchivePath(directory, "zzz-otter"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	compressor := gzip.NewWriter(foreign)
-	archive := tar.NewWriter(compressor)
-	if err := archive.WriteHeader(&tar.Header{Name: "elsewhere/meta.json", Mode: 0o600, Typeflag: tar.TypeReg}); err != nil {
-		t.Fatal(err)
-	}
-	if err := archive.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := compressor.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := foreign.Close(); err != nil {
+	unexpectedName := "000-stray"
+	if err := os.WriteFile(filepath.Join(directory, unexpectedName), []byte("stray"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -106,15 +82,10 @@ func TestGoldenSessionProblemsMatchTheGolden(t *testing.T) {
 		t.Fatal("expected the unhealthy sessions to fail the check")
 	}
 
-	drawn := report(screen.String(), failure.String(), err)
-	if !strings.Contains(drawn, "zzz-otter.tgz: archive: it holds") {
-		t.Fatalf("the malformed archive was not checked: %s", drawn)
-	}
-	drawn = strings.NewReplacer(
+	drawn := strings.NewReplacer(
 		healthyName, "healthy-otter",
-		archivedName, "archived-mole",
 		brokenName, "broken-newt",
-	).Replace(drawn)
+	).Replace(report(screen.String(), failure.String(), err))
 	assertGolden(t, "problems.txt", drawn)
 }
 
@@ -336,37 +307,6 @@ func TestFixRefusesToReplaceAnEarlierBackup(t *testing.T) {
 	}
 	if stored.CanResume() {
 		t.Error("session was repaired despite the backup collision")
-	}
-}
-
-func TestFixRefusesToMutateAnArchivedSession(t *testing.T) {
-	directory := t.TempDir()
-	name := unfinishedSession(t, directory)
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-	archivePath := session.ArchivePath(directory, name)
-	before, err := os.ReadFile(archivePath) //nolint:gosec // the test's own archive
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	var screen, failure strings.Builder
-	err = run(paths{sessionsDir: directory}, []string{name}, options{isFixing: true}, console.Output{
-		Screen: &screen, Failure: &failure,
-	})
-	if err == nil || !strings.Contains(failure.String(), "restore the archived session") {
-		t.Fatalf("archived repair returned %v and %q", err, failure.String())
-	}
-	after, err := os.ReadFile(archivePath) //nolint:gosec // the test's own archive
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(after) != string(before) {
-		t.Error("refused archived repair changed the archive")
-	}
-	if _, err := os.Stat(directory + "_pre_check"); !os.IsNotExist(err) {
-		t.Errorf("refused archived repair created a backup: %v", err)
 	}
 }
 

@@ -1,5 +1,5 @@
 function _oh {
-    local LINE WORD PREVIOUS KIND TOKEN
+    local LINE WORD PREVIOUS KIND
     local FLAG_GROUP='^-[fpluUIJvh]*[rmL]?[fpluUIJvh]*$'
     local -a TOKENS
 
@@ -22,10 +22,9 @@ function _oh {
             KIND='command'
         elif [[ $WORD == -* ]]; then
             KIND=option
-        elif [[ $COMMAND == analyse || $COMMAND == regenerate || $COMMAND == migrate ]]; then
+        elif [[ $COMMAND == analyse || $COMMAND == regenerate || $COMMAND == migrate ||
+            ( $COMMAND == sessions && ( $PREVIOUS == -d || $PREVIOUS == --delete ) ) ]]; then
             KIND=session
-        elif [[ $COMMAND == sessions && ( $PREVIOUS == -d || $PREVIOUS == --delete ) ]]; then
-            KIND=deletable
         elif [[ $COMMAND == render ]]; then
             mapfile -t COMPREPLY < <(compgen -f -- "$WORD")
             return
@@ -39,25 +38,10 @@ function _oh {
 
     if [[ $PREVIOUS =~ $FLAG_GROUP && $PREVIOUS == *r* ]]; then
         PREVIOUS=-r
-    elif [[ $PREVIOUS == --force || ( $PREVIOUS =~ $FLAG_GROUP && $PREVIOUS == *f* ) ]]; then
-        for TOKEN in "${TOKENS[@]}"; do
-            if [[ $TOKEN == --resume || ( $TOKEN =~ $FLAG_GROUP && $TOKEN == *r* ) ]]; then
-                PREVIOUS=-r
-                break
-            fi
-        done
     fi
 
     case $PREVIOUS in
-        -r | --resume)
-            KIND=stored-session
-            for TOKEN in "${TOKENS[@]}"; do
-                if [[ $TOKEN == --force || ( $TOKEN =~ $FLAG_GROUP && $TOKEN == *f* ) ]]; then
-                    KIND=any-session
-                fi
-            done
-            ;;
-        --from) KIND=stored-session ;;
+        -r | --resume | --from) KIND=stored-session ;;
         -L | --login) KIND=provider ;;
         -c | --caps) KIND=caps ;;
         -t | --tool) KIND=tool ;;

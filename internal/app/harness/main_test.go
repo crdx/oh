@@ -4657,10 +4657,6 @@ func TestGoldenCompletionProtocolMatchesTheGolden(t *testing.T) {
 	}
 	writeStoredSession(t, directory, workspaceDir, "older-badger", "2024-01-01T00:00:00Z")
 	writeStoredSession(t, directory, workspaceDir, "newer-jaguar", "2025-01-01T00:00:00Z")
-	writeStoredSession(t, directory, workspaceDir, "archived-ibis", "2026-01-01T00:00:00Z")
-	if err := session.Archive(directory, "archived-ibis"); err != nil {
-		t.Fatal(err)
-	}
 	sources := cli.Sources{
 		ModelCachePath: cachePath,
 		SessionsDir:    directory,
@@ -4683,7 +4679,6 @@ func TestGoldenCompletionProtocolMatchesTheGolden(t *testing.T) {
 		{name: "capabilities", args: []string{"--complete", "caps", "rxw"}},
 		{name: "tools", args: []string{"--complete", "tool", ""}},
 		{name: "stored sessions", args: []string{"--complete", "stored-session", ""}},
-		{name: "any sessions", args: []string{"--complete", "any-session", ""}},
 	}
 
 	var output strings.Builder

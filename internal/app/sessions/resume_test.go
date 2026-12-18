@@ -210,7 +210,7 @@ func TestLoadingASessionThatCrashedMidWriteKeepsItsJournalReadable(t *testing.T)
 		t.Fatal(err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(workspaceDir), name, false); err != nil {
+	if _, err := LoadForResume(directory, work.At(workspaceDir), name); err != nil {
 		t.Fatalf("expected the session to recover, got %v", err)
 	}
 	recovered, err := store.Read(directory, name)
@@ -247,7 +247,7 @@ func TestLoadingACrashedSessionRebuildsAMissingTranscriptBeforeRecovery(t *testi
 		t.Fatal(err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(workspaceDirectory), name, false); err != nil {
+	if _, err := LoadForResume(directory, work.At(workspaceDirectory), name); err != nil {
 		t.Fatal(err)
 	}
 	transcript, err := os.ReadFile(transcriptPath) //nolint:gosec // the test's own transcript
@@ -291,7 +291,7 @@ func TestLoadingACrashedSessionAbandonsOnlyItsUncommittedProviderState(t *testin
 		t.Fatal(err)
 	}
 
-	recovered, err := LoadForResume(directory, work.At(workspaceDir), name, false)
+	recovered, err := LoadForResume(directory, work.At(workspaceDir), name)
 	if err != nil {
 		t.Fatalf("expected the crashed session to recover, got %v", err)
 	}
@@ -309,7 +309,7 @@ func TestLoadingACrashedSessionAbandonsOnlyItsUncommittedProviderState(t *testin
 		t.Errorf("got recovery event %+v", lastEvent)
 	}
 
-	again, err := LoadForResume(directory, work.At(workspaceDir), name, false)
+	again, err := LoadForResume(directory, work.At(workspaceDir), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -411,7 +411,7 @@ func TestLoadingARunningSessionReportsThatItIsRunning(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name(), false); err == nil || err.Error() != fmt.Sprintf(tr.SessionRunning, writer.Name()) {
+	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name()); err == nil || err.Error() != fmt.Sprintf(tr.SessionRunning, writer.Name()) {
 		t.Fatalf("expected the running session to be identified, got %v", err)
 	}
 }
@@ -436,69 +436,13 @@ func TestLoadingACompletedSessionSucceeds(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name(), false); err != nil {
+	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name()); err != nil {
 		t.Fatalf("expected the completed session to load: %v", err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(t.TempDir()), writer.Name(), false); err == nil ||
+	if _, err := LoadForResume(directory, work.At(t.TempDir()), writer.Name()); err == nil ||
 		err.Error() != fmt.Sprintf(tr.SessionElsewhere, writer.Name(), workspaceDir) {
 		t.Fatalf("expected a session of another workspace to be refused, got %v", err)
-	}
-}
-
-func TestLoadingAnArchivedSessionRestoresItOnlyWhenForced(t *testing.T) {
-	directory := t.TempDir()
-	workspaceDir := t.TempDir()
-	writer, err := store.Create(directory, store.Meta{WorkspaceDir: workspaceDir})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
-		t.Fatal(err)
-	}
-	if err := writer.Item(json.RawMessage(`{"role":"user"}`)); err != nil {
-		t.Fatal(err)
-	}
-	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
-		t.Fatal(err)
-	}
-	name := writer.Name()
-	if err := writer.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := session.Archive(directory, name); err != nil {
-		t.Fatal(err)
-	}
-
-	if _, err := LoadForResume(directory, work.At(workspaceDir), name, false); err == nil ||
-		err.Error() != fmt.Sprintf(tr.SessionArchived, name, forceFlag) {
-		t.Fatalf("expected an archived session to be refused without --force, got %v", err)
-	}
-	if !session.IsArchived(directory, name) {
-		t.Fatal("a resume without --force restored the archived session")
-	}
-
-	if _, err := LoadForResume(directory, work.At(t.TempDir()), name, true); err == nil ||
-		err.Error() != fmt.Sprintf(tr.SessionElsewhere, name, workspaceDir) {
-		t.Fatalf("expected a session of another workspace to be refused, got %v", err)
-	}
-	if !session.IsArchived(directory, name) {
-		t.Fatal("a refused resume restored the archived session")
-	}
-
-	resumedSession, err := LoadForResume(directory, work.At(workspaceDir), name, true)
-	if err != nil {
-		t.Fatalf("expected the archived session to load: %v", err)
-	}
-	if session.IsArchived(directory, name) {
-		t.Fatal("the loaded session is still archived")
-	}
-	resumedWriter, err := OpenWriter(directory, resumedSession, store.Meta{})
-	if err != nil {
-		t.Fatalf("expected the restored session to open: %v", err)
-	}
-	if err := resumedWriter.Close(); err != nil {
-		t.Fatal(err)
 	}
 }
 
@@ -527,7 +471,7 @@ func TestASessionRecordedThroughALinkResumesInTheWorkspaceItNames(t *testing.T) 
 		t.Fatal(err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name(), false); err != nil {
+	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name()); err != nil {
 		t.Errorf("unexpected error: %v", err)
 	}
 
@@ -556,7 +500,7 @@ func TestAForkSourceOfAnotherWorkspaceIsRefused(t *testing.T) {
 }
 
 func TestNamingNoSessionResumesNothing(t *testing.T) {
-	resumedSession, err := LoadForResume(t.TempDir(), work.At(t.TempDir()), "", false)
+	resumedSession, err := LoadForResume(t.TempDir(), work.At(t.TempDir()), "")
 	if err != nil || resumedSession != nil {
 		t.Errorf("expected nothing to resume, got %v and %v", resumedSession, err)
 	}

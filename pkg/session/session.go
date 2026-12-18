@@ -11,7 +11,6 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -122,22 +121,19 @@ type Lock struct {
 func openSessionDir(directory string, name string) (*os.File, error) {
 	sessionDir, err := os.Open(Dir(directory, name))
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, missing(directory, name)
+		return nil, missing(name)
 	}
 	return sessionDir, err
 }
 
-func missing(directory string, name string) error {
-	if IsArchived(directory, name) {
-		return fmt.Errorf("%w %q, so restore it with oh -r %s --force", ErrArchived, name, name)
-	}
+func missing(name string) error {
 	return fmt.Errorf("%w %q", ErrNotFound, name)
 }
 
 func openJournal(directory string, name string, flag int) (*os.File, error) {
 	file, err := os.OpenFile(journalPath(directory, name), flag, 0o600)
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, missing(directory, name)
+		return nil, missing(name)
 	}
 	return file, err
 }
@@ -150,11 +146,8 @@ func openStoredFile(directory string, name string, fileName string) (io.ReadClos
 	if !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
-	if IsArchived(directory, name) {
-		return openArchivedFile(ArchivePath(directory, name), path.Join(name, fileName))
-	}
 
-	return nil, fmt.Errorf("%w %q", ErrNotFound, name)
+	return nil, missing(name)
 }
 
 func OpenJournal(directory string, name string) (io.ReadCloser, error) {
@@ -202,10 +195,6 @@ func (self *Lock) Release() error {
 }
 
 func IsInUse(directory string, name string) (bool, error) {
-	if IsArchived(directory, name) {
-		return false, nil
-	}
-
 	heldLock, err := AcquireLock(directory, name)
 	if errors.Is(err, ErrInUse) {
 		return true, nil
@@ -359,10 +348,6 @@ func (self *Writer) ensureOpen() error {
 	directory := Dir(self.directory, self.name)
 	if err := os.Mkdir(directory, 0o700); err != nil {
 		return err
-	}
-	if IsArchived(self.directory, self.name) {
-		_ = os.Remove(directory)
-		return fmt.Errorf("%w %q", ErrArchived, self.name)
 	}
 
 	sessionDir, err := openSessionDir(self.directory, self.name)
@@ -650,9 +635,6 @@ func ReadMeta(directory string, name string) (*Meta, error) {
 	}
 
 	file, err := os.Open(metaPath(directory, name))
-	if errors.Is(err, fs.ErrNotExist) && IsArchived(directory, name) {
-		return ArchivedMeta(directory, name)
-	}
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, fmt.Errorf("%w %q", ErrNotFound, name)
 	}
@@ -780,33 +762,19 @@ func writeMeta(directory string, meta Meta) error {
 }
 
 type Entry struct {
-	Name       string
-	ID         string
-	StartedAt  time.Time
-	Format     int
-	IsArchived bool
+	Name      string
+	ID        string
+	StartedAt time.Time
+	Format    int
 }
 
 func Entries(directory string) ([]Entry, error) {
-	storedNames, archivedNames, err := ListNames(directory)
+	storedNames, err := StoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
 
-	entries := make([]Entry, 0, len(storedNames)+len(archivedNames))
-	entries = appendEntries(entries, directory, storedNames, false)
-	entries = appendEntries(entries, directory, archivedNames, true)
-
-	return sortedEntries(entries), nil
-}
-
-func AllNames(directory string) ([]string, error) {
-	storedNames, archivedNames, err := ListNames(directory)
-	if err != nil {
-		return nil, err
-	}
-
-	return append(storedNames, archivedNames...), nil
+	return sortedEntries(appendEntries(make([]Entry, 0, len(storedNames)), directory, storedNames)), nil
 }
 
 func sortedEntries(entries []Entry) []Entry {
@@ -820,18 +788,17 @@ func sortedEntries(entries []Entry) []Entry {
 	return entries
 }
 
-func appendEntries(entries []Entry, directory string, names []string, isArchived bool) []Entry {
+func appendEntries(entries []Entry, directory string, names []string) []Entry {
 	for _, name := range names {
 		head, err := HeadSummary(directory, name)
 		if err != nil {
 			continue
 		}
 		entries = append(entries, Entry{
-			Name:       name,
-			ID:         head.ID,
-			StartedAt:  head.Time,
-			Format:     formatOf(head),
-			IsArchived: isArchived,
+			Name:      name,
+			ID:        head.ID,
+			StartedAt: head.Time,
+			Format:    formatOf(head),
 		})
 	}
 
@@ -862,7 +829,7 @@ func namesInFormat(directory string, isWanted func(storedFormat int) bool) ([]st
 
 	var names []string
 	for _, entry := range entries {
-		if isWanted(entry.Format) || !entry.IsArchived && hasChildInFormat(directory, entry.Name, isWanted) {
+		if isWanted(entry.Format) || hasChildInFormat(directory, entry.Name, isWanted) {
 			names = append(names, entry.Name)
 		}
 	}
@@ -879,35 +846,22 @@ func hasChildInFormat(directory string, name string, isWanted func(storedFormat 
 }
 
 func StoredNames(directory string) ([]string, error) {
-	storedNames, _, err := ListNames(directory)
-	return storedNames, err
-}
-
-func ListNames(directory string) ([]string, []string, error) {
 	found, err := os.ReadDir(directory)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return nil, nil, nil
+			return nil, nil
 		}
-		return nil, nil, err
+		return nil, err
 	}
 
-	var storedNames, archivedNames []string
+	var storedNames []string
 	for _, candidate := range found {
-		if candidate.IsDir() {
-			if validateName(candidate.Name()) == nil {
-				storedNames = append(storedNames, candidate.Name())
-			}
-			continue
-		}
-		name, isArchive := strings.CutSuffix(candidate.Name(), ArchiveSuffix)
-		if isArchive && validateName(name) == nil {
-			archivedNames = append(archivedNames, name)
+		if candidate.IsDir() && validateName(candidate.Name()) == nil {
+			storedNames = append(storedNames, candidate.Name())
 		}
 	}
-	slices.Sort(archivedNames)
 
-	return storedNames, archivedNames, nil
+	return storedNames, nil
 }
 
 func HeadSummary(directory string, name string) (Line, error) {
@@ -916,9 +870,6 @@ func HeadSummary(directory string, name string) (Line, error) {
 	}
 
 	file, err := os.Open(journalPath(directory, name))
-	if errors.Is(err, fs.ErrNotExist) && IsArchived(directory, name) {
-		return archivedHeadSummary(directory, name)
-	}
 	if errors.Is(err, fs.ErrNotExist) {
 		return Line{}, fmt.Errorf("%w %q", ErrNotFound, name)
 	}
@@ -1030,11 +981,9 @@ func Exists(directory string, name string) bool {
 		return false
 	}
 
-	if journal, err := os.Stat(journalPath(directory, name)); err == nil && journal.Mode().IsRegular() {
-		return true
-	}
+	journal, err := os.Stat(journalPath(directory, name))
 
-	return IsArchived(directory, name)
+	return err == nil && journal.Mode().IsRegular()
 }
 
 func JournalPath(directory string, name string) string {
