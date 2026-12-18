@@ -584,9 +584,9 @@ func fixtureSnippets() map[string]snippets.Definition {
 }
 
 func TestGoldenGrantListingMatchesGolden(t *testing.T) {
-	const columns = 100
+	const columns, lines = 120, 16
 
-	var output strings.Builder
+	var output, styled strings.Builder
 	for _, test := range []struct {
 		label        string
 		permanent    []shell.ScopedPathGrant
@@ -705,18 +705,21 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 			pathGrants: pathGrants,
 			forwards:   forwards,
 		})
-		invocation, found := commands.Find("/grants")
-		if !found {
-			t.Fatal("expected /grants to be registered")
+		dialog := overlay.New(dialogForCommand(t, commands, "/grants"))
+		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, dialogScreen(t, dialog, columns, lines))
+		fmt.Fprintf(&styled, "=== %s ===\n%s\n", test.label, styledDialogScreen(t, dialog, columns, lines))
+		if test.label != "effective paths and ports" {
+			continue
 		}
-		context := newCommandTestContext(t)
-		if err := invocation.Command.Run(context, invocation.Arguments); err != nil {
-			t.Fatal(err)
+		for _, step := range []string{"config", "config + temporary", "temporary", "first port", "second port"} {
+			if dialog.Apply(key.Key{Code: key.Down}) {
+				t.Fatalf("down to the %s closed the dialog", step)
+			}
+			fmt.Fprintf(&output, "=== down chooses the %s ===\n%s\n", step, dialogScreen(t, dialog, columns, lines))
 		}
-		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, renderCommandFeedback(context, columns))
 	}
-	assertGolden(t, "grants.txt", style.Plain(output.String()))
-	assertGolden(t, "grants.ansi", strutil.VisibleEscapes(output.String()))
+	assertGolden(t, "grants.txt", output.String())
+	assertGolden(t, "grants.ansi", strutil.VisibleEscapes(styled.String()))
 }
 
 func TestGoldenSnippetHelpMatchesGolden(t *testing.T) {

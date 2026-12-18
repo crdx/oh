@@ -2,14 +2,10 @@ package commands
 
 import (
 	"fmt"
-	"time"
 
 	"crdx.org/oh/internal/app/revocation"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/question"
-	"crdx.org/oh/pkg/ui/modal"
-	"crdx.org/oh/pkg/ui/style"
 )
 
 type AnswerRevocations struct {
@@ -32,20 +28,4 @@ func (self AnswerRevocations) Revoke(key string) (revocation.Result, error) {
 		return revocation.Result{}, fmt.Errorf(tr.NoApproval, key)
 	}
 	return revocation.Result{Message: fmt.Sprintf(tr.ApprovalRevoked, key)}, nil
-}
-
-func approvalSection(broker *question.Broker) modal.Section {
-	section := modal.Section{Heading: tr.ApprovedHeading}
-	if broker == nil {
-		return section
-	}
-	for _, answer := range broker.RememberedAnswers() {
-		lifetime := tr.UntilQuitLifetime
-		if !answer.ExpiresAt.IsZero() {
-			remainingTime := max(time.Until(answer.ExpiresAt), time.Second)
-			lifetime = fmt.Sprintf(tr.RemainingLifetime, util.CompactDuration(remainingTime.Round(time.Second)))
-		}
-		section.Add(style.Accent(answer.Key), answer.Option.Label+" "+style.Subtle("("+lifetime+")"))
-	}
-	return section
 }

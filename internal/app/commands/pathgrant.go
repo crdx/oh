@@ -3,9 +3,7 @@ package commands
 import (
 	"errors"
 	"maps"
-	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 
 	"crdx.org/oh/internal/app/caps"
@@ -17,8 +15,6 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
-	"crdx.org/oh/pkg/ui/modal"
-	"crdx.org/oh/pkg/ui/style"
 )
 
 type PathGrants struct {
@@ -136,14 +132,8 @@ func grantsCommand(grants PathGrants, forwards Forwards, broker *question.Broker
 			if len(arguments.Fields) != 0 {
 				return slash.Usage()
 			}
-			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
-				return modal.Listing(tr.GrantsDialogTitle, tr.NoGrants,
-					pathSection(effectivePathGrants(grants)),
-					deniedSection(grants),
-					forwardedSection(forwards),
-					approvalSection(broker),
-				), nil
-			})
+			context.Dialog(grantsDialog(grants, forwards, broker))
+			return nil
 		},
 	}
 }
@@ -262,38 +252,6 @@ func effectivePathGrants(grants PathGrants) []effectivePathGrant {
 	return effectiveGrants
 }
 
-func deniedSection(grants PathGrants) modal.Section {
-	section := modal.Section{Heading: tr.DeniedHeading}
-	if len(grants.DenyPatterns) > 0 {
-		section.Add(strings.Join(grants.DenyPatterns, ", "))
-	}
-	return section
-}
-
-func forwardedSection(forwards Forwards) modal.Section {
-	section := modal.Section{Heading: tr.ForwardedHeading}
-	if forwards.isConfigured() {
-		for _, port := range forwards.GetCurrent() {
-			section.Add(style.Accent(strconv.FormatUint(uint64(port), 10)) + " → " + forwards.GetURL(port))
-		}
-	}
-	return section
-}
-
-type pathGrantGroup struct {
-	access  pathgrant.Access
-	sources string
-	paths   []string
-}
-
-func pathSection(grants []effectivePathGrant) modal.Section {
-	section := modal.Section{Heading: tr.PathsHeading}
-	for _, group := range groupPathGrants(grants) {
-		section.Add(group.access.Flags(), group.sources, strings.Join(compactPaths(group.paths), " "))
-	}
-	return section
-}
-
 func groupPathGrants(grants []effectivePathGrant) []pathGrantGroup {
 	groupsByKey := make(map[string]pathGrantGroup)
 	for _, grant := range grants {
@@ -318,33 +276,4 @@ func groupPathGrants(grants []effectivePathGrant) []pathGrantGroup {
 		groups = append(groups, group)
 	}
 	return groups
-}
-
-func compactPaths(paths []string) []string {
-	pathsByParent := make(map[string][]string)
-	for _, path := range paths {
-		parent := filepath.Dir(path)
-		pathsByParent[parent] = append(pathsByParent[parent], filepath.Base(path))
-	}
-
-	parents := slices.Sorted(maps.Keys(pathsByParent))
-	compactedPaths := make([]string, 0, len(parents))
-	for _, parent := range parents {
-		names := pathsByParent[parent]
-		slices.Sort(names)
-		if len(names) == 1 || !canUsePathBraces(names) {
-			for _, name := range names {
-				compactedPaths = append(compactedPaths, filepath.Join(parent, name))
-			}
-			continue
-		}
-		compactedPaths = append(compactedPaths, filepath.Join(parent, "{"+strings.Join(names, ",")+"}"))
-	}
-	return compactedPaths
-}
-
-func canUsePathBraces(names []string) bool {
-	return !slices.ContainsFunc(names, func(name string) bool {
-		return strings.ContainsAny(name, "{},")
-	})
 }

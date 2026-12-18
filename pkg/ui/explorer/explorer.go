@@ -23,6 +23,7 @@ type Item struct {
 	Key     string
 	Heading string
 	Label   string
+	Title   string
 	Mark    string
 	Status  string
 }
@@ -64,7 +65,11 @@ func (self *View) Title() string {
 	if index < 0 || self.isListInView() {
 		return self.options.Title
 	}
-	return self.options.Title + titleSeparator + self.items[index].Label
+	item := self.items[index]
+	if item.Title != "" {
+		return self.options.Title + titleSeparator + item.Title
+	}
+	return self.options.Title + titleSeparator + item.Label
 }
 
 func (self *View) ChosenKey() string {

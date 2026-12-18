@@ -12,8 +12,6 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/ui/modal"
-	"crdx.org/oh/pkg/ui/style"
 )
 
 func fixturePathGrants() (PathGrants, *[]pathgrant.Grant) {
@@ -159,16 +157,25 @@ func TestGrantsCommandListsEffectivePermanentAndTemporaryAccess(t *testing.T) {
 		{Path: "/read", Access: pathgrant.ReadAccess},
 		{Path: "/tools", Access: pathgrant.ReadAccess | pathgrant.WriteAccess},
 	}
-	context, err := invokePathGrantCommand(t, grants, "/grants")
-	if err != nil {
-		t.Fatal(err)
+	want := map[string]string{
+		"rw   config":             "/write",
+		"rx   config + temporary": "/read",
+		"rxw  temporary":          "/tools",
 	}
-	want := tr.PathsHeading + "\n" +
-		"  rw   config              /write\n" +
-		"  rx   config + temporary  /read\n" +
-		"  rxw  temporary           /tools"
-	if got := style.Plain(context.notice); got != want {
-		t.Errorf("got notice %q", got)
+	items := grantItems(grants, Forwards{}, nil)
+	if len(items) != len(want) {
+		t.Fatalf("got items %#v", items)
+	}
+	for _, item := range items {
+		path, isWanted := want[item.Label]
+		if !isWanted {
+			t.Errorf("unexpected item %q", item.Label)
+			continue
+		}
+		pane := strings.Join(grantPane(grants, Forwards{}, nil, item.Key).Rows(80), "\n")
+		if pane != path {
+			t.Errorf("%s: got pane %q, want %q", item.Label, pane, path)
+		}
 	}
 }
 
@@ -182,23 +189,19 @@ func TestGrantsCommandTakesNoArguments(t *testing.T) {
 	}
 }
 
-func TestGrantsDialogWrapsPathsWithoutElision(t *testing.T) {
+func TestGrantsPaneListsOnePathPerLine(t *testing.T) {
 	grants, _ := fixturePathGrants()
 	grants.Permanent = []shell.ScopedPathGrant{
-		{Path: "/skills/one", Access: pathgrant.ReadAccess, Kind: shell.GlobalSkillGrant},
 		{Path: "/skills/two", Access: pathgrant.ReadAccess, Kind: shell.GlobalSkillGrant},
+		{Path: "/skills/one", Access: pathgrant.ReadAccess, Kind: shell.GlobalSkillGrant},
 	}
-	context, err := invokePathGrantCommand(t, grants, "/grants")
-	if err != nil {
-		t.Fatal(err)
+	items := grantItems(grants, Forwards{}, nil)
+	if len(items) != 1 || items[0].Label != "r  skills" || items[0].Heading != tr.PathsHeading {
+		t.Fatalf("got items %#v", items)
 	}
-	if context.dialog == nil {
-		t.Fatal("/grants did not open a dialog")
-	}
-	rows := context.dialog.Rows(20)
-	want := []string{"  r  skills", "    /skills/{one,two", "    }"}
-	if len(rows) == 0 || !slices.Equal(rows[1:], want) {
-		t.Errorf("got %q, want a heading and %q", rows, want)
+	rows := grantPane(grants, Forwards{}, nil, items[0].Key).Rows(80)
+	if want := []string{"/skills/one", "/skills/two"}; !slices.Equal(rows, want) {
+		t.Errorf("got %q, want %q", rows, want)
 	}
 }
 
@@ -232,34 +235,22 @@ func TestGrantsCommandReadsLiveWorkspaceAccess(t *testing.T) {
 	}
 }
 
-func TestPathGrantRowsGroupMatchingSourcesAndFoldSiblingPaths(t *testing.T) {
+func TestPathGrantGroupsGatherMatchingSourcesAndAccess(t *testing.T) {
 	grants := []effectivePathGrant{
 		{path: "/etc/two", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.ConfiguredGrant}},
 		{path: "/dev/null", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.ConfiguredGrant}},
 		{path: "/etc/one", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.ConfiguredGrant}},
+		{path: "/output", access: pathgrant.ReadAccess | pathgrant.WriteAccess, sources: []shell.GrantKind{shell.ConfiguredGrant}},
 	}
-	want := tr.PathsHeading + "\n  r  config  /dev/null /etc/{one,two}"
-	if got := style.Plain(strings.Join(modal.Content{Body: modal.Sections(pathSection(grants))}.Rows(0), "\n")); got != want {
-		t.Errorf("got %q, want %q", got, want)
+	groups := groupPathGrants(grants)
+	if len(groups) != 2 {
+		t.Fatalf("got groups %#v", groups)
 	}
-}
-
-func TestPathGrantRowsListEnabledSkillPaths(t *testing.T) {
-	grants := []effectivePathGrant{
-		{path: "/skills/one", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.GlobalSkillGrant}},
-		{path: "/skills/two", access: pathgrant.ReadAccess, sources: []shell.GrantKind{shell.GlobalSkillGrant}},
+	if want := []string{"/dev/null", "/etc/one", "/etc/two"}; !slices.Equal(groups[0].paths, want) {
+		t.Errorf("got paths %q, want %q", groups[0].paths, want)
 	}
-	want := tr.PathsHeading + "\n  r  skills  /skills/{one,two}"
-	if got := style.Plain(strings.Join(modal.Content{Body: modal.Sections(pathSection(grants))}.Rows(0), "\n")); got != want {
-		t.Errorf("got %q, want %q", got, want)
-	}
-}
-
-func TestPathGrantRowsDoNotFoldNamesThatUseBraceSyntax(t *testing.T) {
-	paths := compactPaths([]string{"/reference/a,b", "/reference/c"})
-	want := []string{"/reference/a,b", "/reference/c"}
-	if !slices.Equal(paths, want) {
-		t.Errorf("got %v, want %v", paths, want)
+	if want := []string{"/output"}; !slices.Equal(groups[1].paths, want) {
+		t.Errorf("got paths %q, want %q", groups[1].paths, want)
 	}
 }
 

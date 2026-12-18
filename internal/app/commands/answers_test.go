@@ -13,6 +13,8 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/overlay"
 )
 
 func revocableSubjects(registry *revocation.Registry) []string {
@@ -102,8 +104,14 @@ func TestGoldenRememberedAnswersAppearInGrantsAndLeaveWhenExpired(t *testing.T) 
 			if err := grantsCommand(grants, Forwards{}, broker).Run(context, slash.Arguments{}); err != nil {
 				t.Fatal(err)
 			}
+			dialog := overlay.New(context.view)
 			fmt.Fprintf(&output, "=== %s ===\n", stage)
-			fmt.Fprintln(&output, renderCommandFeedback(context, 80))
+			fmt.Fprintln(&output, styledDialogScreen(t, dialog, 100, 8))
+			if len(broker.RememberedAnswers()) > 1 {
+				dialog.Apply(key.Key{Code: key.Down})
+				fmt.Fprintf(&output, "=== %s, second approval ===\n", stage)
+				fmt.Fprintln(&output, styledDialogScreen(t, dialog, 100, 8))
+			}
 			targets := strings.Join(revocableSubjects(registry), ", ")
 			if targets == "" {
 				targets = "(none)"

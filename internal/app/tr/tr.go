@@ -233,6 +233,7 @@ const (
 const (
 	NoGrants          = "No grants, forwarded ports or approvals." // instead of the list when nothing is granted
 	DeniedHeading     = "Denied"                                   // heads the path patterns that stay denied
+	DeniedNameNoun    = "name"                                     // counts the denied names, as in "8 names"
 	ForwardedHeading  = "Forwarded"                                // heads the forwarded ports
 	PathsHeading      = "Paths"                                    // heads the granted paths
 	ApprovedHeading   = "Approved"                                 // heads the remembered approvals
