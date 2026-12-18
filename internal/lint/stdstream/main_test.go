@@ -74,7 +74,6 @@ func TestAnalyse(t *testing.T) {
 	}
 }
 
-
 func TestOnlyLibraryPackagesAreClaimed(t *testing.T) {
 	tests := map[string]struct {
 		packageName string
