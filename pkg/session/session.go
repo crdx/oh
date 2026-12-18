@@ -918,6 +918,17 @@ func readHeadSummary(file io.Reader) (Line, error) {
 	return head, nil
 }
 
+func ReadHead(directory string, name string) (Line, error) {
+	head, err := readHead(directory, name)
+	if err != nil {
+		return Line{}, err
+	}
+	if err := format.Require(formatOf(head), JournalFormat); err != nil {
+		return Line{}, fmt.Errorf("session %s: journal %w", name, err)
+	}
+	return head, nil
+}
+
 func readHead(directory string, name string) (Line, error) {
 	file, err := OpenJournal(directory, name)
 	if err != nil {

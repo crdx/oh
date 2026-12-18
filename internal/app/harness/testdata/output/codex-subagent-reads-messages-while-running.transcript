@@ -91,7 +91,7 @@ how did they get on?
 ## Tool calls · +0s
 
 ```
-subagent status: all [ok, 2 lines, 118B, toolu_6]
+subagent status: all [ok, 2 lines, 132B, toolu_6]
 subagent output: all [ok, 8 lines, 574B, toolu_7]
 ```
 

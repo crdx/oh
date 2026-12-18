@@ -755,6 +755,9 @@ func TestAFollowUpRunsOnTheModelTheChildStartedOn(t *testing.T) {
 
 	second := configured("claude-sonnet-5", "low")
 	second.Restore(events)
+	if progress := second.Progress(); len(progress) != 1 || progress[0].Model.Selection != (model.Selection{Provider: "anthropic", Model: "claude-opus-5", Effort: "high"}) {
+		t.Errorf("a restored child reads %+v, want the selection its own session records", progress)
+	}
 	if _, err := second.Send(t.Context(), name, "again"); err != nil {
 		t.Fatal(err)
 	}
@@ -776,6 +779,27 @@ func TestAFollowUpRunsOnTheModelTheChildStartedOn(t *testing.T) {
 		if child.Choice.ID != "claude-opus-5" || child.Selection.Model != "claude-opus-5" || child.Selection.Effort != "high" {
 			t.Errorf("a run opened on %+v and %+v, want the model the child started on", child.Choice, child.Selection)
 		}
+	}
+
+	replaced := slices.Clone(events)
+	for index, event := range replaced {
+		if event.Kind == subagentrecord.Started {
+			replaced[index].ID = "another-session"
+		}
+	}
+	third := configured("claude-sonnet-5", "low")
+	third.Restore(replaced)
+	if progress := third.Progress(); len(progress) != 1 || progress[0].Model.Selection != (model.Selection{}) {
+		t.Errorf("a child whose session was replaced reads %+v, want no selection", progress)
+	}
+
+	if err := os.RemoveAll(session.Dir(family.directory, name)); err != nil {
+		t.Fatal(err)
+	}
+	fourth := configured("claude-sonnet-5", "low")
+	fourth.Restore(events)
+	if progress := fourth.Progress(); len(progress) != 1 || progress[0].Model.Selection != (model.Selection{}) || progress[0].Model.Choice.ID != "claude-opus-5" {
+		t.Errorf("a child whose session is gone reads %+v, want its recorded choice and no selection", progress)
 	}
 }
 

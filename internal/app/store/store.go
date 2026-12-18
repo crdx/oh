@@ -544,6 +544,25 @@ func Read(directory string, name string) (*Session, error) {
 	return decode(storedSession)
 }
 
+type Head struct {
+	ID   string
+	Meta Meta
+}
+
+func ReadHead(directory string, name string) (Head, error) {
+	line, err := session.ReadHead(directory, name)
+	if err != nil {
+		return Head{}, err
+	}
+	var meta Meta
+	if len(line.Meta) > 0 {
+		if err := json.Unmarshal(line.Meta, &meta); err != nil {
+			return Head{}, err
+		}
+	}
+	return Head{ID: line.ID, Meta: meta}, nil
+}
+
 func decode(storedSession *session.Session) (*Session, error) {
 	var meta Meta
 	if len(storedSession.Meta) > 0 {

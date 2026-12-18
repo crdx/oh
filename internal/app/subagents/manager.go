@@ -838,10 +838,18 @@ func (self *Manager) restoreStart(event agent.Event) {
 	}
 	origin, _ := subagentrecord.DecodeOrigin(event)
 	self.children[event.Subagent] = &child{
-		choice: origin.Choice, label: origin.Label,
+		choice: origin.Choice, label: origin.Label, selection: self.storedSelection(event.Subagent, event.ID),
 		Name: event.Subagent, Alias: origin.Alias, Task: event.Text, Intent: origin.Intent, Workspace: origin.Workspace, SessionID: event.ID, State: subagentrecord.Running, over: closedOver(),
 	}
 	self.order = append(self.order, event.Subagent)
+}
+
+func (self *Manager) storedSelection(name string, sessionID string) model.Selection {
+	head, err := store.ReadHead(self.options.Directory, name)
+	if err != nil || head.ID != sessionID {
+		return model.Selection{}
+	}
+	return recordedSelection(head.Meta)
 }
 
 func (self *Manager) childMeta(workspace string, childModel ChildModel) store.Meta {

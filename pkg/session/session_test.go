@@ -1217,3 +1217,43 @@ func TestAWriterWhoseDirectoryWasTakenLeavesItToWhoeverTookIt(t *testing.T) {
 		t.Errorf("the directory that was taken lost what it held: %v", err)
 	}
 }
+
+func TestReadingAHeadGivesItsIdentifierAndMetaButRefusesAnotherFormat(t *testing.T) {
+	directory := t.TempDir()
+	writer, err := session.Create(directory, json.RawMessage(`{"effort":"high"}`), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.EnsurePersisted(); err != nil {
+		t.Fatal(err)
+	}
+	name, id := writer.Name(), writer.ID()
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	head, err := session.ReadHead(directory, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if head.ID != id || string(head.Meta) != `{"effort":"high"}` {
+		t.Errorf("read the head %q with meta %s, want %q with its effort", head.ID, head.Meta, id)
+	}
+
+	journalPath := filepath.Join(directory, name, "session.jsonl")
+	journal, err := os.ReadFile(journalPath) //nolint:gosec // the test's own journal
+	if err != nil {
+		t.Fatal(err)
+	}
+	currentVersion := fmt.Sprintf(`"version":%d`, session.JournalFormat)
+	newerVersion := fmt.Sprintf(`"version":%d`, session.JournalFormat+1)
+	if err := os.WriteFile(journalPath, []byte(strings.Replace(string(journal), currentVersion, newerVersion, 1)), 0o600); err != nil { //nolint:gosec // the test's own journal
+		t.Fatal(err)
+	}
+	if _, err := session.ReadHead(directory, name); err == nil || !strings.Contains(err.Error(), "newer build") {
+		t.Errorf("got %v, want the newer journal refused", err)
+	}
+	if _, err := session.ReadHead(directory, "missing-name"); !errors.Is(err, session.ErrNotFound) {
+		t.Errorf("got %v, want a missing session not found", err)
+	}
+}
