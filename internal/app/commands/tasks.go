@@ -254,28 +254,17 @@ func taskOutputDialog(snapshot tasks.Snapshot, command call.Label) modal.Content
 		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
 		Status:        taskFrameStatus(snapshot),
 		StartAtBottom: true,
-		Body:          taskRunBody(command, taskOutput(snapshot.Output, snapshot.Failure)),
+		Head:          command.Rows,
+		Body:          modal.Text(taskOutput(snapshot.Output, snapshot.Failure)),
 	}
 	for _, previous := range snapshot.Previous {
 		content.Previous = append(content.Previous, modal.Page{
 			Number: previous.Run,
 			Status: previousRunStatus(previous),
-			Body:   taskRunBody(command, taskOutput(previous.Output, previous.Failure)),
+			Body:   modal.Text(taskOutput(previous.Output, previous.Failure)),
 		})
 	}
 	return content
-}
-
-func taskRunBody(command call.Label, output string) modal.Body {
-	outputBody := modal.Text(output)
-	return func(columns int) []string {
-		rows := command.Rows(columns)
-		outputRows := outputBody(columns)
-		if len(rows) > 0 && len(outputRows) > 0 {
-			rows = append(rows, "")
-		}
-		return append(rows, outputRows...)
-	}
 }
 
 func taskOutput(text string, failure string) string {

@@ -6,7 +6,13 @@ import (
 
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/scrollbar"
+	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
+)
+
+const (
+	maximumPinnedShare = 2
+	pinnedRule         = "─"
 )
 
 type Body func(columns int) []string
@@ -20,6 +26,7 @@ type Page struct {
 type Content struct {
 	Title         string
 	Status        string
+	Head          Body
 	Body          Body
 	StartAtBottom bool
 	Previous      []Page
@@ -36,10 +43,33 @@ func Text(text string) Body {
 }
 
 func (self Content) Rows(columns int) []string {
+	return self.rows(columns, false)
+}
+
+func (self Content) rows(columns int, isHeadPinned bool) []string {
+	var rows []string
+	if self.Head != nil && !isHeadPinned {
+		rows = self.Head(columns)
+	}
 	if self.Body == nil {
+		return rows
+	}
+	body := self.Body(columns)
+	if len(rows) > 0 && len(body) > 0 {
+		rows = append(rows, "")
+	}
+	return append(rows, body...)
+}
+
+func (self Content) pinnedHead(columns int, lines int) []string {
+	if self.Head == nil {
 		return nil
 	}
-	return self.Body(columns)
+	rows := self.Head(columns)
+	if len(rows) == 0 || (len(rows)+1)*maximumPinnedShare > lines {
+		return nil
+	}
+	return rows
 }
 
 func (self Content) hasPreviousPages() bool {
@@ -52,6 +82,8 @@ type Dialog struct {
 	content     Content
 	page        int
 	columns     int
+	lines       int
+	pinnedRows  []string
 	rows        []string
 	height      int
 	offset      int
@@ -80,9 +112,10 @@ func (self *Dialog) Draw(columns int, lines int) []string {
 		columns--
 	}
 	active.arrange(max(1, columns), max(1, lines))
-	rows := make([]string, active.height)
-	for index := range rows {
-		rows[index] = active.bodyRow(index, hasBar)
+	rows := make([]string, 0, active.lines)
+	rows = append(rows, active.drawPins(hasBar)...)
+	for index := range active.height {
+		rows = append(rows, active.bodyRow(index, hasBar))
 	}
 	return rows
 }
@@ -111,6 +144,30 @@ func (self *Dialog) Apply(keypress key.Key) bool {
 	}
 	self.clamp()
 	return true
+}
+
+func (self *Dialog) drawPins(hasBar bool) []string {
+	if len(self.pinnedRows) == 0 {
+		return nil
+	}
+	ruleColumns := self.columns
+	if hasBar {
+		ruleColumns++
+	}
+	rows := make([]string, 0, len(self.pinnedRows)+1)
+	for _, row := range self.pinnedRows {
+		text := width.Elide(row, self.columns)
+		rows = append(rows, text+strings.Repeat(" ", max(0, ruleColumns-width.Of(text))))
+	}
+	return append(rows, style.Border(strings.Repeat(pinnedRule, ruleColumns)))
+}
+
+func (self *Dialog) pin(content Content) {
+	self.pinnedRows = content.pinnedHead(self.columns, self.lines)
+	self.height = self.lines
+	if len(self.pinnedRows) > 0 {
+		self.height -= len(self.pinnedRows) + 1
+	}
 }
 
 func (self *Dialog) activeDialog() *Dialog {
@@ -145,37 +202,39 @@ func (self *Dialog) selectPage(page int, isAtEnd bool) {
 func (self *Dialog) pageContent() Content {
 	if self.page < len(self.content.Previous) {
 		page := self.content.Previous[self.page]
-		return Content{Title: self.content.Title, Status: page.Status, Body: page.Body}
+		return Content{Title: self.content.Title, Status: page.Status, Head: self.content.Head, Body: page.Body}
 	}
 	return self.content
 }
 
 func (self *Dialog) frameRows(content Content) []string {
+	isHeadPinned := len(self.pinnedRows) > 0
 	if self.columns < 2 {
-		return content.Rows(max(1, self.columns))
+		return content.rows(max(1, self.columns), isHeadPinned)
 	}
 	if self.content.hasPreviousPages() {
-		return content.Rows(self.columns - 1)
+		return content.rows(self.columns-1, isHeadPinned)
 	}
 	if len(self.rows) > self.height {
-		rows := content.Rows(self.columns - 1)
+		rows := content.rows(self.columns-1, isHeadPinned)
 		if len(rows) > self.height && slices.Equal(rows[:self.height+1], self.rows[:self.height+1]) {
 			return rows
 		}
 	}
-	rows := content.Rows(self.columns)
+	rows := content.rows(self.columns, isHeadPinned)
 	if len(rows) <= self.height {
 		return rows
 	}
-	return content.Rows(self.columns - 1)
+	return content.rows(self.columns-1, isHeadPinned)
 }
 
 func (self *Dialog) arrange(columns int, lines int) {
 	content := self.pageContent()
 	shouldFollow := content.StartAtBottom && self.offset == self.lastOffset()
-	if self.rows == nil || self.columns != columns || self.height != lines {
-		self.height = lines
+	if self.rows == nil || self.columns != columns || self.lines != lines {
+		self.lines = lines
 		self.columns = columns
+		self.pin(content)
 		self.rows = nil
 		self.rows = self.frameRows(content)
 	}

@@ -1015,6 +1015,7 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	fmt.Fprintf(&output, "=== styled ===\n%s\n", styledDialogScreen(t, overlay.New(modal.New(content)), 40, 6))
+	fmt.Fprintf(&output, "=== styled, pinned ===\n%s\n", styledDialogScreen(t, overlay.New(modal.New(content)), 40, 10))
 
 	assertGolden(t, "task-output-command.txt", output.String())
 }

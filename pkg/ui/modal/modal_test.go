@@ -96,3 +96,40 @@ func TestScrollbarLeavesOneClearCellOnlyWhenItIsPresent(t *testing.T) {
 		}
 	}
 }
+
+func TestHeadStaysPinnedWhileTheBodyScrolls(t *testing.T) {
+	dialog := New(Content{
+		Head:          Text("$ just build"),
+		Body:          Text(strings.Repeat("output\n", 30) + "last"),
+		StartAtBottom: true,
+	})
+	for _, code := range []key.Code{key.Unknown, key.Home, key.PageDown} {
+		dialog.Apply(key.Key{Code: code})
+		screen := vt.New(30, 10)
+		if err := screen.Play(dialog.Frame(30, 10)); err != nil {
+			t.Fatal(err)
+		}
+		rows := screen.OnScreen()
+		if !strings.Contains(rows[2], "$ just build") || !strings.Contains(rows[3], "──────") {
+			t.Fatalf("the head scrolled away: %q", rows)
+		}
+		if strings.Count(strings.Join(rows, "\n"), "$ just build") != 1 {
+			t.Fatalf("the body repeated the pinned head: %q", rows)
+		}
+	}
+}
+
+func TestATallHeadScrollsWithTheBody(t *testing.T) {
+	dialog := New(Content{
+		Head: Text("one\ntwo\nthree\nfour"),
+		Body: Text(strings.Repeat("output\n", 30) + "last"),
+	})
+	dialog.Draw(30, 8)
+	if len(dialog.pinnedRows) != 0 || dialog.height != 8 || dialog.rows[0] != "one" || dialog.rows[4] != "" {
+		t.Fatalf("a head taller than half the dialog stayed pinned: pinned %q, rows %q", dialog.pinnedRows, dialog.rows[:6])
+	}
+	dialog.Draw(30, 10)
+	if len(dialog.pinnedRows) != 4 || dialog.height != 5 || dialog.rows[0] != "output" {
+		t.Fatalf("a head within half the dialog was not pinned: pinned %q, rows %q", dialog.pinnedRows, dialog.rows[:2])
+	}
+}

@@ -69,6 +69,7 @@ func (self *Dialog) reload() {
 	}
 	self.content = content
 	if self.columns > 0 {
+		self.pin(self.pageContent())
 		self.replaceRows(self.frameRows(self.pageContent()))
 	}
 }

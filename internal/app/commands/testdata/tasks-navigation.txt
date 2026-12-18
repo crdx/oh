@@ -1,8 +1,8 @@
 === open on the newest running task (120 columns) ===
 
             ╭── Tasks › docs ──────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ docs line 9                                                ░│
-            │   build                     1m │ docs line 10                                               ░│
+            │ Running                        │ $ just docs                                                 │
+            │   build                     1m │ ────────────────────────────────────────────────────────────│
             │ › docs                      1m │ docs line 11                                               ░│
             │                                │ docs line 12                                               ░│
             │ Finished                       │ docs line 13                                               ░│
@@ -10,7 +10,7 @@
             │                                │ docs line 15                                               ░│
             │                                │ docs line 16                                               ░│
             │                                │ docs line 17                                               ░│
-            │                                │ docs line 18                                               █│
+            │                                │ docs line 18                                               ░│
             │                                │ docs line 19                                               █│
             │                                │ docs line 20                                               █│
             ╰──────────────────────────────────────────────────────────────────────────────── 1m ─ run 2 ──╯
@@ -18,8 +18,8 @@
 === enter reads its output (120 columns) ===
 
             ╭── Tasks › docs ──────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ docs line 9                                                ░│
-            │   build                     1m │ docs line 10                                               ░│
+            │ Running                        │ $ just docs                                                 │
+            │   build                     1m │ ────────────────────────────────────────────────────────────│
             │ › docs                      1m │ docs line 11                                               ░│
             │                                │ docs line 12                                               ░│
             │ Finished                       │ docs line 13                                               ░│
@@ -27,7 +27,7 @@
             │                                │ docs line 15                                               ░│
             │                                │ docs line 16                                               ░│
             │                                │ docs line 17                                               ░│
-            │                                │ docs line 18                                               █│
+            │                                │ docs line 18                                               ░│
             │                                │ docs line 19                                               █│
             │                                │ docs line 20                                               █│
             ╰──────────────────────────────────────────────────────────────────────────────── 1m ─ run 2 ──╯
@@ -35,13 +35,13 @@
 === home reaches its earlier run (120 columns) ===
 
             ╭── Tasks › docs ──────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ $ just docs                                                █│
-            │   build                     1m │                                                            █│
+            │ Running                        │ $ just docs                                                 │
+            │   build                     1m │ ────────────────────────────────────────────────────────────│
             │ › docs                      1m │ served the docs                                            █│
             │                                │                                                            █│
             │ Finished                       │                                                            █│
             │   check ✗                   3s │                                                            █│
-            │                                │                                                            ░│
+            │                                │                                                            █│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
@@ -52,13 +52,13 @@
 === escape returns to the list (120 columns) ===
 
             ╭── Tasks › docs ──────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ $ just docs                                                █│
-            │   build                     1m │                                                            █│
+            │ Running                        │ $ just docs                                                 │
+            │   build                     1m │ ────────────────────────────────────────────────────────────│
             │ › docs                      1m │ served the docs                                            █│
             │                                │                                                            █│
             │ Finished                       │                                                            █│
             │   check ✗                   3s │                                                            █│
-            │                                │                                                            ░│
+            │                                │                                                            █│
             │                                │                                                            ░│
             │                                │                                                            ░│
             │                                │                                                            ░│
@@ -69,13 +69,13 @@
 === up chooses the task above (120 columns) ===
 
             ╭── Tasks › build ─────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ build line 9                                               ░│
-            │ › build                     1m │ build line 10                                              ░│
+            │ Running                        │ $ just build                                                │
+            │ › build                     1m │ ────────────────────────────────────────────────────────────│
             │   docs                      1m │ build line 11                                              ░│
             │                                │ build line 12                                              ░│
             │ Finished                       │ build line 13                                              ░│
             │   check ✗                   3s │ build line 14                                              ░│
-            │                                │ build line 15                                              █│
+            │                                │ build line 15                                              ░│
             │                                │ build line 16                                              █│
             │                                │ build line 17                                              █│
             │                                │ build line 18                                              █│
@@ -86,13 +86,13 @@
 === end chooses the finished task (120 columns) ===
 
             ╭── Tasks › check ─────────────────────────────────────────────────────────────────────────────╮
-            │ Running                        │ check line 9                                               ░│
-            │   build                     1m │ check line 10                                              ░│
+            │ Running                        │ $ just check                                                │
+            │   build                     1m │ ────────────────────────────────────────────────────────────│
             │   docs                      1m │ check line 11                                              ░│
             │                                │ check line 12                                              ░│
             │ Finished                       │ check line 13                                              ░│
             │ › check ✗                   3s │ check line 14                                              ░│
-            │                                │ check line 15                                              █│
+            │                                │ check line 15                                              ░│
             │                                │ check line 16                                              █│
             │                                │ check line 17                                              █│
             │                                │ check line 18                                              █│
@@ -120,8 +120,8 @@
 === enter reads its output (60 columns) ===
 
       ╭── Tasks › docs ──────────────────────────────╮
-      │ docs line 9                                 ░│
-      │ docs line 10                                ░│
+      │ $ just docs                                  │
+      │ ─────────────────────────────────────────────│
       │ docs line 11                                ░│
       │ docs line 12                                ░│
       │ docs line 13                                ░│
@@ -129,7 +129,7 @@
       │ docs line 15                                ░│
       │ docs line 16                                ░│
       │ docs line 17                                ░│
-      │ docs line 18                                █│
+      │ docs line 18                                ░│
       │ docs line 19                                █│
       │ docs line 20                                █│
       ╰──────────────────────────────── 1m ─ run 2 ──╯
@@ -137,13 +137,13 @@
 === home reaches its earlier run (60 columns) ===
 
       ╭── Tasks › docs ──────────────────────────────╮
-      │ $ just docs                                 █│
-      │                                             █│
+      │ $ just docs                                  │
+      │ ─────────────────────────────────────────────│
       │ served the docs                             █│
       │                                             █│
       │                                             █│
       │                                             █│
-      │                                             ░│
+      │                                             █│
       │                                             ░│
       │                                             ░│
       │                                             ░│
