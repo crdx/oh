@@ -183,12 +183,7 @@ func (self *Client) ToolsText(tools []tool.Tool) string {
 }
 
 func (self *Client) observedRequests() *req.Client {
-	client := req.New(asideTimeout)
-	if self.observer != nil {
-		client.Observe(self.observer)
-	}
-
-	return client
+	return req.NewObserved(asideTimeout, self.observer)
 }
 
 func (self *Client) headers() http.Header {

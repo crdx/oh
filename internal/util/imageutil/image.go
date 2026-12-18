@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"container/list"
 	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
 	"image"
 	_ "image/gif"
 	"image/jpeg"
@@ -202,4 +204,38 @@ func Verify(data []byte) error {
 func Dimensions(data []byte) (int, int, bool) {
 	config, _, err := image.DecodeConfig(bytes.NewReader(data))
 	return config.Width, config.Height, err == nil
+}
+
+func BoundEncoded(mediaType string, encodedData string) (tool.Image, bool) {
+	data, err := base64.StdEncoding.DecodeString(encodedData)
+	if err != nil {
+		return tool.Image{}, false
+	}
+
+	subject := tool.Image{MediaType: mediaType, Data: data}
+	boundedImage := Bound(subject)
+	if boundedImage.MediaType == subject.MediaType && len(boundedImage.Data) == len(subject.Data) {
+		return tool.Image{}, false
+	}
+
+	return boundedImage, true
+}
+
+func BoundJSON(payload []byte, boundValue func(any) (any, bool)) []byte {
+	var value any
+	if json.Unmarshal(payload, &value) != nil {
+		return payload
+	}
+
+	boundedValue, wasBounded := boundValue(value)
+	if !wasBounded {
+		return payload
+	}
+
+	encodedPayload, err := json.Marshal(boundedValue)
+	if err != nil {
+		return payload
+	}
+
+	return encodedPayload
 }

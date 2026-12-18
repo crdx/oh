@@ -46,6 +46,13 @@ func New(timeout time.Duration) *Client {
 	return newClient(&http.Client{Timeout: timeout}, 0)
 }
 
+func NewObserved(timeout time.Duration, observer Observer) *Client {
+	client := New(timeout)
+	client.Observe(observer)
+
+	return client
+}
+
 func NewStreaming(responseHeaderTimeout time.Duration, idleTimeout time.Duration) *Client {
 	return newClient(newStreamingHTTP(responseHeaderTimeout), idleTimeout)
 }

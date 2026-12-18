@@ -13,6 +13,7 @@ import (
 	"crdx.org/oh/internal/req"
 	"crdx.org/oh/internal/sse"
 	"crdx.org/oh/internal/useragent"
+	"crdx.org/oh/internal/util"
 )
 
 const (
@@ -37,7 +38,7 @@ func NewSearch(tokens TokenSource, model string) (*SearchClient, error) {
 		URL:      Endpoint,
 		Model:    model,
 		tokens:   tokens,
-		session:  newToken(),
+		session:  util.NewToken(),
 		requests: req.NewStreaming(searchHeaderTimeout, searchIdleTimeout),
 	}
 

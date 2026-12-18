@@ -231,7 +231,7 @@ func (self *imageHistory) prepare(items []json.RawMessage) []json.RawMessage {
 	}
 
 	for _, item := range items[len(self.preparedItems):] {
-		self.preparedItems = append(self.preparedItems, boundJSONImages(item))
+		self.preparedItems = append(self.preparedItems, imageutil.BoundJSON(item, boundValueImages))
 	}
 
 	return self.preparedItems
@@ -239,25 +239,6 @@ func (self *imageHistory) prepare(items []json.RawMessage) []json.RawMessage {
 
 func (self *imageHistory) reset() {
 	self.preparedItems = nil
-}
-
-func boundJSONImages(payload []byte) []byte {
-	var value any
-	if json.Unmarshal(payload, &value) != nil {
-		return payload
-	}
-
-	boundedValue, wasBounded := boundValueImages(value)
-	if !wasBounded {
-		return payload
-	}
-
-	encodedPayload, err := json.Marshal(boundedValue)
-	if err != nil {
-		return payload
-	}
-
-	return encodedPayload
 }
 
 func boundValueImages(value any) (any, bool) {

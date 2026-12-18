@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 
 	"crdx.org/oh/internal/util/imageutil"
-	"crdx.org/oh/pkg/tool"
 )
 
 type imageHistory struct {
@@ -18,32 +17,13 @@ func (self *imageHistory) prepare(items []json.RawMessage) []json.RawMessage {
 	}
 
 	for _, item := range items[len(self.preparedItems):] {
-		self.preparedItems = append(self.preparedItems, boundJSONImages(item))
+		self.preparedItems = append(self.preparedItems, imageutil.BoundJSON(item, boundValueImages))
 	}
 	return self.preparedItems
 }
 
 func (self *imageHistory) reset() {
 	self.preparedItems = nil
-}
-
-func boundJSONImages(payload []byte) []byte {
-	var value any
-	if json.Unmarshal(payload, &value) != nil {
-		return payload
-	}
-
-	boundedValue, wasBounded := boundValueImages(value)
-	if !wasBounded {
-		return payload
-	}
-
-	encodedPayload, err := json.Marshal(boundedValue)
-	if err != nil {
-		return payload
-	}
-
-	return encodedPayload
 }
 
 func boundValueImages(value any) (any, bool) {
@@ -82,7 +62,7 @@ func boundImageSource(source map[string]any) bool {
 		return false
 	}
 
-	boundedImage, wasBounded := boundEncodedImage(mediaType, encodedData)
+	boundedImage, wasBounded := imageutil.BoundEncoded(mediaType, encodedData)
 	if !wasBounded {
 		return false
 	}
@@ -91,19 +71,4 @@ func boundImageSource(source map[string]any) bool {
 	source["data"] = base64.StdEncoding.EncodeToString(boundedImage.Data)
 
 	return true
-}
-
-func boundEncodedImage(mediaType string, encodedData string) (tool.Image, bool) {
-	data, err := base64.StdEncoding.DecodeString(encodedData)
-	if err != nil {
-		return tool.Image{}, false
-	}
-
-	subject := tool.Image{MediaType: mediaType, Data: data}
-	boundedImage := imageutil.Bound(subject)
-	if boundedImage.MediaType == subject.MediaType && len(boundedImage.Data) == len(subject.Data) {
-		return tool.Image{}, false
-	}
-
-	return boundedImage, true
 }

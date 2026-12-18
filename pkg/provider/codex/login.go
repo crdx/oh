@@ -2,10 +2,8 @@ package codex
 
 import (
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,6 +15,7 @@ import (
 
 	"crdx.org/oh/internal/oauth"
 	"crdx.org/oh/internal/req"
+	"crdx.org/oh/internal/util"
 )
 
 const (
@@ -39,8 +38,8 @@ func LoginWithRedirect(
 	presentAddress func(string),
 	redirects <-chan string,
 ) error {
-	verifier := newToken()
-	state := newToken()
+	verifier := util.NewToken()
+	state := util.NewToken()
 
 	listener, err := callbackListener(ctx)
 	if err != nil {
@@ -257,11 +256,4 @@ func accountID(access string) (string, error) {
 	}
 
 	return claims.Auth.AccountID, nil
-}
-
-func newToken() string {
-	buffer := make([]byte, 32)
-	_, _ = rand.Read(buffer)
-
-	return hex.EncodeToString(buffer)
 }

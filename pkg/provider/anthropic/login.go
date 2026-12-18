@@ -2,10 +2,8 @@ package anthropic
 
 import (
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
@@ -15,6 +13,7 @@ import (
 
 	"crdx.org/oh/internal/oauth"
 	"crdx.org/oh/internal/req"
+	"crdx.org/oh/internal/util"
 )
 
 const (
@@ -40,7 +39,7 @@ func LoginWithRedirect(
 	presentAddress func(string),
 	redirects <-chan string,
 ) error {
-	token := newToken()
+	token := util.NewToken()
 
 	listener, err := callbackListener(ctx)
 	if err != nil {
@@ -237,11 +236,4 @@ func tokenEndpoint() string {
 	}
 
 	return tokenURL
-}
-
-func newToken() string {
-	buffer := make([]byte, 32)
-	_, _ = rand.Read(buffer)
-
-	return hex.EncodeToString(buffer)
 }

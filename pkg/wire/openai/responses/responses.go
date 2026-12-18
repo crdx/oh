@@ -2,7 +2,6 @@ package responses
 
 import (
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -15,6 +14,7 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/req"
+	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/wire/openai/internal/imagehistory"
@@ -86,7 +86,7 @@ func New(tokens TokenSource, model string, effort string) (*Client, error) {
 		Model:    model,
 		Effort:   effort,
 		tokens:   tokens,
-		session:  newToken(),
+		session:  util.NewToken(),
 		requests: req.NewStreaming(req.DefaultStreamTimeout, req.DefaultStreamTimeout),
 	}
 	client.headerSource = client.codexHeaders
@@ -120,7 +120,7 @@ func NewAt(
 		Effort:          effort,
 		MaxOutputTokens: maxOutputTokens,
 		tokens:          noTokens{},
-		session:         newToken(),
+		session:         util.NewToken(),
 		requests:        req.NewStreaming(req.DefaultStreamTimeout, req.DefaultStreamTimeout),
 		headerSource: func(Token) http.Header {
 			header := fixedHeader.Clone()
@@ -237,12 +237,7 @@ func (self *Client) Send(ctx context.Context, yield agent.Yield) (agent.Reply, e
 }
 
 func (self *Client) observedRequests() *req.Client {
-	client := req.New(asideTimeout)
-	if self.observer != nil {
-		client.Observe(self.observer)
-	}
-
-	return client
+	return req.NewObserved(asideTimeout, self.observer)
 }
 
 func (self *Client) post(ctx context.Context, yield agent.Yield) (reply, error) {
@@ -439,13 +434,6 @@ func encodeToolOutput(result agent.ToolCallResult) any {
 	})
 
 	return content
-}
-
-func newToken() string {
-	buffer := make([]byte, 32)
-	_, _ = rand.Read(buffer)
-
-	return hex.EncodeToString(buffer)
 }
 
 func sessionToken(id string) string {

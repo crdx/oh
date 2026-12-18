@@ -280,12 +280,7 @@ func (self *Client) Send(ctx context.Context, yield agent.Yield) (agent.Reply, e
 }
 
 func (self *Client) observedRequests() *req.Client {
-	client := req.New(asideTimeout)
-	if self.observer != nil {
-		client.Observe(self.observer)
-	}
-
-	return client
+	return req.NewObserved(asideTimeout, self.observer)
 }
 
 func (self *Client) settled() error {
