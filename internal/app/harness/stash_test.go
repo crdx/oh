@@ -230,7 +230,7 @@ func TestTheDefaultStashSegmentDrawsNothingWhenEmpty(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	drawn := style.Plain(bar.Render(layout, segment.BottomCenter, segment.Context{}))
+	drawn := style.Plain(renderBar(layout, segment.BottomCenter))
 	if strings.Contains(drawn, "🗃️") {
 		t.Errorf("empty stash drew %q", drawn)
 	}

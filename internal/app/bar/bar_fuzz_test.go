@@ -123,7 +123,7 @@ func requireEverySegmentFits(t *testing.T, layout segment.Layout, ladders [][]st
 		}
 	}
 
-	whole := Render(layout, segment.TopLeft, segment.Context{})
+	whole := newFittingPosition(layout[segment.TopLeft], segment.Context{}).text()
 	if room >= addedWidth(whole) && drawn != whole {
 		t.Fatalf("%d cells hold the whole bar %q, but drew %q", room, whole, drawn)
 	}

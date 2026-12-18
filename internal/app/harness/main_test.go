@@ -9182,7 +9182,7 @@ func TestNothingIsMarkedWhereAConversationIsPreviewedInsideAMenu(t *testing.T) {
 		events = append(events, *entry.Event)
 	}
 
-	drawn := preview.Draw(events, painter.Tariff{}, layOutWorkspace(t), replayColumns)
+	drawn := preview.DrawSession(&store.Session{Events: events}, layOutWorkspace(t), money.Currency{}, replayColumns, preview.Options{})
 
 	if found := strings.Contains(strings.Join(drawn, "\n"), escape.MessageMark); found {
 		t.Error("a previewed conversation marked rows the menu draws wherever it likes")
@@ -14556,7 +14556,9 @@ func availableSegments(workspace *work.Space, harness *App) segment.Registry {
 }
 
 func renderBar(layout segment.Layout, position segment.Position) string {
-	return bar.Render(layout, position, segment.Context{})
+	const roomForAnyBar = 1 << 20
+	positions := [3]segment.Position{position, position, position}
+	return bar.RenderRuler(layout, positions, segment.Context{}, roomForAnyBar).Left
 }
 
 func goldenBarLayout(t *testing.T, harness *App) segment.Layout {
@@ -14876,7 +14878,7 @@ func goldenShedPass(t *testing.T, instances ...segment.Segment) func() string {
 	return func() string {
 		var drawn strings.Builder
 
-		widest := style.Width(bar.Render(layout, segment.TopCenter, segment.Context{}))
+		widest := style.Width(renderBar(layout, segment.TopCenter))
 		lastDrawing := ""
 		widestFitting := 0
 

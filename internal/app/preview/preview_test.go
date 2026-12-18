@@ -152,7 +152,7 @@ func TestGoldenWhatAConversationLooksLikeBeforeItIsOpenedMatchesTheGolden(t *tes
 
 	for _, room := range []int{100, 46} {
 		fmt.Fprintf(&drawn, "=== %d columns ===\n", room)
-		for _, row := range Draw(conversation(), painter.Tariff{}, nil, room) {
+		for _, row := range (Options{}).draw(conversation(), painter.Tariff{}, nil, room) {
 			fmt.Fprintln(&drawn, row)
 		}
 		fmt.Fprintf(&drawn, "=== %d columns, a subagent with a running call ===\n", room)
@@ -161,15 +161,15 @@ func TestGoldenWhatAConversationLooksLikeBeforeItIsOpenedMatchesTheGolden(t *tes
 			fmt.Fprintln(&drawn, row)
 		}
 		fmt.Fprintf(&drawn, "=== %d columns, ports forwarded in a row ===\n", room)
-		for _, row := range Draw(forwardedPorts(t), painter.Tariff{}, nil, room) {
+		for _, row := range (Options{}).draw(forwardedPorts(t), painter.Tariff{}, nil, room) {
 			fmt.Fprintln(&drawn, row)
 		}
 		fmt.Fprintf(&drawn, "=== %d columns, the context window filled ===\n", room)
-		for _, row := range Draw(contextExceeded(), painter.Tariff{}, nil, room) {
+		for _, row := range (Options{}).draw(contextExceeded(), painter.Tariff{}, nil, room) {
 			fmt.Fprintln(&drawn, row)
 		}
 		fmt.Fprintf(&drawn, "=== %d columns, a subagent messaging its parent ===\n", room)
-		for _, row := range Draw(childConversation(), painter.Tariff{}, nil, room) {
+		for _, row := range (Options{}).draw(childConversation(), painter.Tariff{}, nil, room) {
 			fmt.Fprintln(&drawn, row)
 		}
 	}
@@ -187,11 +187,11 @@ func TestGoldenAConversationOnEveryOtherBackgroundMatchesTheGolden(t *testing.T)
 	} {
 		restore := style.ReportBackground(background)
 		fmt.Fprintf(&drawn, "=== %s, 100 columns ===\n", background)
-		for _, row := range Draw(conversation(), painter.Tariff{}, nil, 100) {
+		for _, row := range (Options{}).draw(conversation(), painter.Tariff{}, nil, 100) {
 			fmt.Fprintln(&drawn, row)
 		}
 		fmt.Fprintf(&drawn, "=== %s, 100 columns, the context window filled ===\n", background)
-		for _, row := range Draw(contextExceeded(), painter.Tariff{}, nil, 100) {
+		for _, row := range (Options{}).draw(contextExceeded(), painter.Tariff{}, nil, 100) {
 			fmt.Fprintln(&drawn, row)
 		}
 		restore()
@@ -228,7 +228,7 @@ func TestAStoredConversationIsReadFromItsJournal(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if want := Draw(conversation(), painter.Tariff{}, nil, 100); !slices.Equal(rows, want) {
+	if want := (Options{}).draw(conversation(), painter.Tariff{}, nil, 100); !slices.Equal(rows, want) {
 		t.Errorf("the stored conversation was read as %q, want %q", rows, want)
 	}
 }
@@ -240,8 +240,8 @@ func TestAConversationThatWasNeverStoredIsReported(t *testing.T) {
 }
 
 func TestANarrowTerminalIsGivenTheLeastRoomAConversationCanBeDrawnIn(t *testing.T) {
-	narrow := Draw(conversation(), painter.Tariff{}, nil, 1)
-	least := Draw(conversation(), painter.Tariff{}, nil, minimumRoom)
+	narrow := (Options{}).draw(conversation(), painter.Tariff{}, nil, 1)
+	least := (Options{}).draw(conversation(), painter.Tariff{}, nil, minimumRoom)
 
 	if !slices.Equal(narrow, least) {
 		t.Error("expected a terminal narrower than the minimum to be drawn at the minimum")
@@ -249,7 +249,7 @@ func TestANarrowTerminalIsGivenTheLeastRoomAConversationCanBeDrawnIn(t *testing.
 }
 
 func TestNothingStoredIsDrawnAsNoRows(t *testing.T) {
-	if rows := Draw(nil, painter.Tariff{}, nil, 100); len(rows) != 0 {
+	if rows := (Options{}).draw(nil, painter.Tariff{}, nil, 100); len(rows) != 0 {
 		t.Errorf("expected nothing to be drawn, got %q", rows)
 	}
 }

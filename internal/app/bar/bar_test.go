@@ -142,7 +142,7 @@ func TestAnUnboundedPositionDrawsTheRichestRungOfEverySegment(t *testing.T) {
 		},
 	}
 
-	if got := style.Plain(Render(layout, segment.TopLeft, segment.Context{})); got != "alpha ─ bravo" {
+	if got := style.Plain(newFittingPosition(layout[segment.TopLeft], segment.Context{}).text()); got != "alpha ─ bravo" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -160,7 +160,7 @@ func TestTheSegmentSeparatorFollowsTheActiveTheme(t *testing.T) {
 		},
 	}
 
-	got := Render(layout, segment.TopLeft, segment.Context{})
+	got := newFittingPosition(layout[segment.TopLeft], segment.Context{}).text()
 	if want := " " + style.Dim("─") + " "; !strings.Contains(got, want) {
 		t.Errorf("got %q, want the separator drawn as %q", got, want)
 	}

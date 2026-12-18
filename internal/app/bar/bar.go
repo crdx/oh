@@ -171,10 +171,6 @@ func segmentSeparator() string {
 	return " " + style.Subtle(tr.SegmentSeparator) + " "
 }
 
-func Render(layout segment.Layout, position segment.Position, context segment.Context) string {
-	return newFittingPosition(layout[position], context).text()
-}
-
 type fittingPosition struct {
 	ladders    [][]string
 	rungs      []int

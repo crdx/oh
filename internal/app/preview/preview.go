@@ -34,10 +34,6 @@ func DrawSession(storedSession *store.Session, workspace *work.Space, currency m
 	return options.draw(storedSession.Events, tariff, workspace, room)
 }
 
-func Draw(events []agent.Event, tariff painter.Tariff, workspace *work.Space, room int) []string {
-	return Options{}.draw(events, tariff, workspace, room)
-}
-
 func (self Options) draw(events []agent.Event, tariff painter.Tariff, workspace *work.Space, room int) []string {
 	var conversation strings.Builder
 
