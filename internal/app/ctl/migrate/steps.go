@@ -906,7 +906,7 @@ func namedKindsReplaceBareNouns(line map[string]json.RawMessage) error {
 
 		switch {
 		case kind == string(agent.InterruptionEvent) && text != "":
-			cause, isKnown := interrupt.CauseSaying(text)
+			cause, isKnown := interruptionCauses[text]
 			if !isKnown {
 				return nil
 			}
@@ -959,4 +959,15 @@ func dropEqualTotalBytes(event map[string]json.RawMessage) error {
 	event["stats"] = encodedMetrics
 
 	return nil
+}
+
+var interruptionCauses = map[string]interrupt.Cause{
+	"the user pressed escape":                    interrupt.Escape,
+	"the user pressed ctrl+d":                    interrupt.ControlD,
+	"the user pressed ctrl+z":                    interrupt.ControlZ,
+	"the user sent another message":              interrupt.Replacement,
+	"access changed":                             interrupt.AccessChange,
+	"the session closed":                         interrupt.SessionClose,
+	"the process received SIGINT":                interrupt.SignalInterrupt,
+	"the previous oh process ended unexpectedly": interrupt.ProcessExit,
 }

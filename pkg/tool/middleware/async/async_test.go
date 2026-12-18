@@ -350,7 +350,7 @@ func TestAPortPublicationFailureEndsTheRun(t *testing.T) {
 			t.Fatal(err)
 		}
 		receipt, err := call.Exec(t.Context())
-		if err != nil || !strings.Contains(receipt.Output, "port 8000 was not forwarded because the task ended") {
+		if err != nil || !strings.Contains(receipt.Output, "port 8000 not forwarded (task ended") {
 			t.Errorf("port refusal returned %+v, %v", receipt, err)
 		}
 		synctest.Wait()

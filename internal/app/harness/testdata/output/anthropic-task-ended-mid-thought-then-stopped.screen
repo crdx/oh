@@ -2,7 +2,7 @@
  has the build finished
 
 
-Turn stopped because the user pressed escape.
+Turn stopped (user pressed escape).
 
 
  ⚙️ Task build (bash) failed after 12s: exited 1

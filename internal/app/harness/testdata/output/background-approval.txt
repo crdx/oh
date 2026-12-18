@@ -63,24 +63,23 @@ ok
 </codex_internal_context>
 
 === approval unavailable ===
-Initial status: bash-1: failed — The tool call did not run because there is no user to ask for approval.
-Settled status: bash-1: failed — The tool call did not run because there is no user to ask for approval.
+Initial status: bash-1: failed — The tool call did not run (no user to ask for approval).
+Settled status: bash-1: failed — The tool call did not run (no user to ask for approval).
 
 Terminal:
- ⚙️ Task bash-1 failed after 0.0s: The tool call did not run because there is no user to ask for
-    approval.
+ ⚙️ Task bash-1 failed after 0.0s: The tool call did not run (no user to ask for approval).
 
 Transcript:
-Task `bash-1` failed after 0.0s: The tool call did not run because there is no user to ask for approval.
+Task `bash-1` failed after 0.0s: The tool call did not run (no user to ask for approval).
 
 Anthropic:
 <system-reminder>
-Task `bash-1` failed after 0.0s: The tool call did not run because there is no user to ask for approval.
+Task `bash-1` failed after 0.0s: The tool call did not run (no user to ask for approval).
 </system-reminder>
 
 Codex:
 <codex_internal_context source="task">
-Task `bash-1` failed after 0.0s: The tool call did not run because there is no user to ask for approval.
+Task `bash-1` failed after 0.0s: The tool call did not run (no user to ask for approval).
 </codex_internal_context>
 
 === approved after waiting ===
@@ -154,68 +153,65 @@ ok
 === cancelled ===
 Initial status: bash-1: waiting for user approval
 Prompt: Run in the sandbox on the host network?
-After prompt: bash-1: failed — The tool call did not run because the user denied it host network access.
-Settled status: bash-1: failed — The tool call did not run because the user denied it host network access.
+After prompt: bash-1: failed — The tool call did not run (user denied it host network access).
+Settled status: bash-1: failed — The tool call did not run (user denied it host network access).
 
 Terminal:
- ⚙️ Task bash-1 failed after 0.0s: The tool call did not run because the user denied it host
-    network access.
+ ⚙️ Task bash-1 failed after 0.0s: The tool call did not run (user denied it host network access).
 
 Transcript:
-Task `bash-1` failed after 0.0s: The tool call did not run because the user denied it host network access.
+Task `bash-1` failed after 0.0s: The tool call did not run (user denied it host network access).
 
 Anthropic:
 <system-reminder>
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run because the user denied it host network access.
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it host network access).
 </system-reminder>
 
 Codex:
 <codex_internal_context source="task">
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run because the user denied it host network access.
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it host network access).
 </codex_internal_context>
 
 === denied ===
 Initial status: bash-1: waiting for user approval
 Prompt: Run in the sandbox on the host network?
-After prompt: bash-1: failed — The tool call did not run because the user denied it host network access.
-Settled status: bash-1: failed — The tool call did not run because the user denied it host network access.
+After prompt: bash-1: failed — The tool call did not run (user denied it host network access).
+Settled status: bash-1: failed — The tool call did not run (user denied it host network access).
 
 Terminal:
- ⚙️ Task bash-1 failed after 0.0s: The tool call did not run because the user denied it host
-    network access.
+ ⚙️ Task bash-1 failed after 0.0s: The tool call did not run (user denied it host network access).
 
 Transcript:
-Task `bash-1` failed after 0.0s: The tool call did not run because the user denied it host network access.
+Task `bash-1` failed after 0.0s: The tool call did not run (user denied it host network access).
 
 Anthropic:
 <system-reminder>
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run because the user denied it host network access.
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it host network access).
 </system-reminder>
 
 Codex:
 <codex_internal_context source="task">
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run because the user denied it host network access.
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it host network access).
 </codex_internal_context>
 
 === expired ===
 Initial status: bash-1: waiting for user approval
 Prompt: Run in the sandbox on the host network?
-After prompt: bash-1: failed — The tool call did not run because the user did not answer the approval question within 44s.
-Settled status: bash-1: failed — The tool call did not run because the user did not answer the approval question within 44s.
+After prompt: bash-1: failed — The tool call did not run (approval unanswered after 44s).
+Settled status: bash-1: failed — The tool call did not run (approval unanswered after 44s).
 
 Terminal:
- ⚙️ Task bash-1 failed after 0.0s: The tool call did not run because the user did not answer the
-    approval question within 44s.
+ ⚙️ Task bash-1 failed after 0.0s: The tool call did not run (approval unanswered after 44s).
 
 Transcript:
-Task `bash-1` failed after 0.0s: The tool call did not run because the user did not answer the approval question within 44s.
+Task `bash-1` failed after 0.0s: The tool call did not run (approval unanswered after 44s).
 
 Anthropic:
 <system-reminder>
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run because the user did not answer the approval question within 44s.
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (approval unanswered after 44s).
 </system-reminder>
 
 Codex:
 <codex_internal_context source="task">
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run because the user did not answer the approval question within 44s.
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (approval unanswered after 44s).
 </codex_internal_context>

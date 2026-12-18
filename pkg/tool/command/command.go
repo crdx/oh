@@ -443,7 +443,7 @@ func execute(
 	}
 
 	if wasStopped && errors.Is(runContext.Err(), context.DeadlineExceeded) {
-		note := "The command stopped because it reached its " + timeLimit.String() + " time limit"
+		note := "The command stopped (" + timeLimit.String() + " time limit reached)"
 		if hasEscalated {
 			note += escalationNote()
 		}
@@ -471,7 +471,7 @@ func execute(
 }
 
 func groupWithheld(declaration Declaration) error {
-	return tool.Refused("the session does not grant the " + declaration.Name + " tool").
+	return tool.Refused(declaration.Name + " tool not granted").
 		Guide("The user can grant it with ctrl+x " + declaration.Group + ".")
 }
 
@@ -485,9 +485,9 @@ func escalationNote() string {
 func ending(exit *exec.ExitError) (string, bool) {
 	if waitStatus, isWaitStatus := exit.Sys().(syscall.WaitStatus); isWaitStatus && waitStatus.Signaled() {
 		if name := unix.SignalName(waitStatus.Signal()); name != "" {
-			return "The command stopped because it received " + name, true
+			return "The command stopped (received " + name + ")", true
 		}
-		return fmt.Sprintf("The command stopped because it received signal %d", waitStatus.Signal()), true
+		return fmt.Sprintf("The command stopped (received signal %d)", waitStatus.Signal()), true
 	}
 
 	return fmt.Sprintf("exit(%d)", exit.ExitCode()), false

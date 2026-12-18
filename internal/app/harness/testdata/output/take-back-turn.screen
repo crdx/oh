@@ -5,7 +5,7 @@
 
 Said it.
 
-Turn stopped because the user pressed escape.
+Turn stopped (user pressed escape).
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -21,7 +21,7 @@ a mistaken message
 
 Said it.
 
-Turn stopped because the user pressed escape.
+Turn stopped (user pressed escape).
 
 ──────────────────────────── cannot undo: the turn reached a tool call ─────────────────────────────
 
@@ -33,8 +33,7 @@ Turn stopped because the user pressed escape.
 
 Said it.
 
-Turn stopped because the user pressed
-escape.
+Turn stopped (user pressed escape).
 
 ──────────────────────────────────────
 
@@ -50,8 +49,7 @@ a mistaken message
 
 Said it.
 
-Turn stopped because the user pressed
-escape.
+Turn stopped (user pressed escape).
 
  cannot undo: the turn reached a too…
 

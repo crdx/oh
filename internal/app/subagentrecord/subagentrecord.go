@@ -171,15 +171,15 @@ func AccessWithdrawnStopNoticeTitled(event agent.Event, titleOf func(string) str
 	for name := range strings.SplitSeq(event.Name, ",") {
 		titles = append(titles, titleOf(name))
 	}
-	return namedSubagents(titles) + " stopped because " + reason + ".", true
+	return namedSubagents(titles) + " stopped (" + reason + ").", true
 }
 
 func Withdrawal(withdrawnCaps caps.Set) string {
 	switch {
 	case withdrawnCaps.Has(caps.Subagents):
-		return "subagents were withdrawn"
+		return "subagents withdrawn"
 	case withdrawnCaps.Has(caps.Shell):
-		return "shell execution was withdrawn"
+		return "shell execution withdrawn"
 	default:
 		return ""
 	}

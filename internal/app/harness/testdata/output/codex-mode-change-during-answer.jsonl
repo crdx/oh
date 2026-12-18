@@ -6,7 +6,7 @@
 {"kind":"event","event":{"kind":"turn_interruption","name":"access_change"}}
 {"kind":"item","payload":{"role":"user","content":"change two capabilities while the answer is streaming"}}
 {"kind":"item","payload":{"content":[{"text":"Partial answer.","type":"output_text"}],"role":"assistant","type":"message"}}
-{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped because access changed.\n\u003c/turn_aborted\u003e"}}
+{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped (access changed).\n\u003c/turn_aborted\u003e"}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"mode_change","name":"w","state":"rxsnlg"}}
 {"kind":"event","event":{"kind":"mode_change","name":"g","state":"rxsnl"}}

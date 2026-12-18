@@ -51,7 +51,7 @@ Bash is now refused.
 ## Subagents stopped · +0s
 
 ```
-Subagent tame-adder stopped because shell execution was withdrawn.
+Subagent tame-adder stopped (shell execution withdrawn).
 ```
 
 ## Subagent reports · +0s

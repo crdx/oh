@@ -170,7 +170,7 @@ func TestACancelledTurnKeepsATaskPendingAndNotifiesThroughTheBinary(t *testing.T
 		t.Fatal("the model never started its answer")
 	}
 	session.typeText(pressEscape)
-	session.waitFor("Turn stopped because the user pressed escape.")
+	session.waitFor("Turn stopped (user pressed escape).")
 	session.typeText("\x1b[Omy unfinished message")
 	session.waitFor("my unfinished message")
 	if err := os.WriteFile(filepath.Join(rig.workspace, "release-task"), nil, 0o600); err != nil {

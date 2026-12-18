@@ -804,7 +804,7 @@ wait
 	}()
 
 	child := readPid(t, filepath.Join(state, "child"))
-	cancel(stop.Because("the user pressed escape"))
+	cancel(stop.Because("user pressed escape"))
 
 	select {
 	case output := <-finished:
@@ -832,13 +832,13 @@ func TestACancelledCallDoesNotStartItsCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancelCause(t.Context())
-	cancel(stop.Because("the user pressed escape"))
+	cancel(stop.Because("user pressed escape"))
 
 	_, err = parsed.Exec(ctx)
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("got %v, want a cancellation", err)
 	}
-	if want := "The tool call did not run because the user pressed escape"; err.Error() != want {
+	if want := "The tool call did not run (user pressed escape)"; err.Error() != want {
 		t.Errorf("got %q, want %q", err, want)
 	}
 	if _, err := os.Stat(filepath.Join(state, "started")); !errors.Is(err, os.ErrNotExist) {
@@ -849,7 +849,7 @@ func TestACancelledCallDoesNotStartItsCommand(t *testing.T) {
 func TestStoppingACallStopsEveryProcessItStarted(t *testing.T) {
 	child, output := stopOnceItHasAChild(t, "echo started")
 	requireGone(t, child)
-	want := "started\nnote: The command stopped because the user pressed escape."
+	want := "started\nnote: The command stopped (user pressed escape)."
 	if output != want {
 		t.Errorf("got %q, want %q", output, want)
 	}
@@ -930,7 +930,7 @@ echo done
 func TestACallThatIgnoresTheRequestToEndIsKilled(t *testing.T) {
 	child, output := stopOnceItHasAChild(t, "trap '' TERM")
 	requireGone(t, child)
-	want := "The command stopped because the user pressed escape. It ignored SIGTERM, so it was sent SIGKILL after 2s"
+	want := "The command stopped (user pressed escape). It ignored SIGTERM, so it was sent SIGKILL after 2s"
 	if output != want {
 		t.Errorf("got %q, want %q", output, want)
 	}
@@ -949,10 +949,10 @@ func TestACallThatIgnoresItsLimitSaysItWasKilledForIt(t *testing.T) {
 	}
 
 	output, err := call(t, subject, `{}`)
-	if !errors.Is(err, command.ErrCommandFailed) || !strings.HasPrefix(err.Error(), "The command stopped because it reached its 100ms time limit") {
+	if !errors.Is(err, command.ErrCommandFailed) || !strings.HasPrefix(err.Error(), "The command stopped (100ms time limit reached)") {
 		t.Fatalf("got %v", err)
 	}
-	want := "started\nnote: The command stopped because it reached its 100ms time limit. It ignored SIGTERM, so it was sent SIGKILL after 2s."
+	want := "started\nnote: The command stopped (100ms time limit reached). It ignored SIGTERM, so it was sent SIGKILL after 2s."
 	if output != want {
 		t.Errorf("got %q, want %q", output, want)
 	}
@@ -970,10 +970,10 @@ func TestACallKilledByASignalNamesIt(t *testing.T) {
 	}
 
 	output, err := call(t, subject, `{}`)
-	if !errors.Is(err, command.ErrCommandFailed) || err.Error() != "The command stopped because it received SIGKILL" {
+	if !errors.Is(err, command.ErrCommandFailed) || err.Error() != "The command stopped (received SIGKILL)" {
 		t.Fatalf("got %v", err)
 	}
-	if output != "started\nnote: The command stopped because it received SIGKILL." {
+	if output != "started\nnote: The command stopped (received SIGKILL)." {
 		t.Errorf("got %q", output)
 	}
 }
@@ -999,7 +999,7 @@ func TestACommandDoesNotStartIfItsGroupIsWithdrawnDuringApproval(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = call(t, subject, `{}`)
-	if err == nil || !strings.Contains(err.Error(), "does not grant the report tool") {
+	if err == nil || !strings.Contains(err.Error(), "report tool not granted") {
 		t.Errorf("expected withdrawn group refusal, got %v", err)
 	}
 	if _, err := os.Stat(marker); !errors.Is(err, os.ErrNotExist) {

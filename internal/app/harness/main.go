@@ -112,9 +112,9 @@ const (
 const approvalRememberFor = 5 * time.Minute
 
 const (
-	deniedApproval      = "the user denied it"
-	lapsedApproval      = "the user did not answer the approval question within "
-	unavailableApproval = "there is no user to ask for approval"
+	deniedApproval      = "user denied it"
+	lapsedApproval      = "approval unanswered after "
+	unavailableApproval = "no user to ask for approval"
 )
 
 type approval struct {
@@ -129,7 +129,7 @@ var (
 		key:      "network:host",
 		label:    tr.HostNetworkQuestion,
 		language: "bash",
-		denial:   "the user denied it host network access",
+		denial:   "user denied it host network access",
 	}
 	lookupApproval = approval{
 		key:   "tool:lookup",

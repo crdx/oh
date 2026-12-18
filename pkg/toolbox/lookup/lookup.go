@@ -10,7 +10,7 @@ import (
 	"crdx.org/oh/pkg/tool"
 )
 
-var ErrWithheld = tool.Refused("the session does not grant lookup access").Guide("The user can grant it with ctrl+x l.")
+var ErrWithheld = tool.Refused("lookup access not granted").Guide("The user can grant it with ctrl+x l.")
 
 type Args struct {
 	Query string `json:"query"`

@@ -2,7 +2,7 @@
  run a command while shell access is withheld
 
 
-Printing a word to test access $ echo forbidden ✗ the session does not grant shell access
+Printing a word to test access $ echo forbidden ✗ shell access not granted
 
 Shell access is unavailable.
 

@@ -36,7 +36,7 @@ func TestATaskWithoutALimitRunsUntilItIsStopped(t *testing.T) {
 		if snapshot := buildAfter(t, manager, time.Hour); snapshot.State != tasks.Running {
 			t.Fatalf("the task was %s after an hour", snapshot.State)
 		}
-		if err := manager.Stop("build", "the user stopped it"); err != nil {
+		if err := manager.Stop("build", "user stopped it"); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -103,7 +103,7 @@ func TestATaskAtItsLimitTellsTheCallWhy(t *testing.T) {
 		if snapshot.State != tasks.TimedOut {
 			t.Errorf("the task was %s after its limit", snapshot.State)
 		}
-		if want := "the task reached its 3s time limit"; snapshot.Failure != want {
+		if want := "3s time limit reached"; snapshot.Failure != want {
 			t.Errorf("got failure %q, want %q", snapshot.Failure, want)
 		}
 	})

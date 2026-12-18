@@ -17,7 +17,7 @@ import (
 
 const Name = "subagent"
 
-var ErrWithheld = tool.Refused("the session does not grant subagents").Guide("The user can grant them with ctrl+x s.")
+var ErrWithheld = tool.Refused("subagents not granted").Guide("The user can grant them with ctrl+x s.")
 
 const (
 	Start  = "start"

@@ -617,7 +617,7 @@ func TestWithdrawingSubagentsStopsEveryRunningChild(t *testing.T) {
 		t.Fatalf("withdrawing subagents stopped %v, want both children", stopped)
 	}
 	notice, isNoticed := subagentrecord.AccessWithdrawnStopNotice(subagentrecord.AccessWithdrawnStopEvent(stopped, caps.Subagents))
-	if !isNoticed || notice != "Subagents "+strings.Join(stopped, ", ")+" stopped because subagents were withdrawn." {
+	if !isNoticed || notice != "Subagents "+strings.Join(stopped, ", ")+" stopped (subagents withdrawn)." {
 		t.Errorf("got notice %q", notice)
 	}
 	if again := manager.StopLosing(caps.Write); len(again) != 0 {
@@ -718,7 +718,7 @@ func TestAStoppedChildIsToldWhyWhenItIsResumed(t *testing.T) {
 	for _, item := range stored.Items {
 		history.Write(item)
 	}
-	if want := "Turn stopped because shell execution was withdrawn."; !strings.Contains(history.String(), want) {
+	if want := "Turn stopped (shell execution withdrawn)."; !strings.Contains(history.String(), want) {
 		t.Errorf("the child's history does not tell it %q: %s", want, history.String())
 	}
 }
@@ -1394,7 +1394,7 @@ func TestLiveToolResultsShowOutcomesWithoutSuccessfulPayloads(t *testing.T) {
 			event: agent.Event{Name: "bash", Status: agent.SuccessStatus, Failure: &agent.Failure{Kind: agent.GenericFailure, Message: "broken"}},
 			want:  "error from bash: broken",
 		},
-		{event: agent.Event{Name: "bash", Status: agent.CancelledStatus, Text: "the parent stopped it"}, want: "bash cancelled: the parent stopped it"},
+		{event: agent.Event{Name: "bash", Status: agent.CancelledStatus, Text: "parent stopped it"}, want: "bash cancelled: parent stopped it"},
 		{event: agent.Event{Name: "bash", Status: agent.WarningStatus, Text: "nearly full"}, want: "warning from bash: nearly full"},
 		{event: agent.Event{Name: "bash", Status: agent.InfoStatus, Text: "scheduled"}, want: "update from bash: scheduled"},
 		{event: agent.Event{Text: "unknown status"}, want: "result from tool: unknown status"},

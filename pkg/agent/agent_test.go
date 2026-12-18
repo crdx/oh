@@ -587,9 +587,9 @@ func TestACallThatFailedWithSomethingToSaySaysItAndIsMarkedFailed(t *testing.T) 
 }
 
 func TestAnExplainedFailureRecordsItsReasonBesideWhatTheModelReads(t *testing.T) {
-	denial := tool.Refused("the user denied it")
+	denial := tool.Refused("user denied it")
 	result := singleResult(t, plainOutputTool("", denial))
-	if result.Text != denial.Error() || result.Reason != "the user denied it" {
+	if result.Text != denial.Error() || result.Reason != "user denied it" {
 		t.Errorf("got text %q and reason %q", result.Text, result.Reason)
 	}
 
@@ -763,7 +763,7 @@ func TestACallTheUserStoppedIsMarkedApartFromOneThatFailed(t *testing.T) {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
 	).Plain(func(callContext context.Context, _ struct{}) (string, error) {
-		cancel(stop.Because("the user pressed escape"))
+		cancel(stop.Because("user pressed escape"))
 		return "half done", callContext.Err()
 	})
 

@@ -110,14 +110,14 @@ func TestCancelledNotificationStopsNotifySend(t *testing.T) {
 	t.Setenv("KITTY_WINDOW_ID", "")
 
 	ctx, cancel := context.WithCancelCause(t.Context())
-	time.AfterFunc(100*time.Millisecond, func() { cancel(stop.Because("the user sent another message")) })
+	time.AfterFunc(100*time.Millisecond, func() { cancel(stop.Because("user sent another message")) })
 
 	startedAt := time.Now()
 	_, err := Send(ctx, nil, Args{Title: "Greeting", Message: "hello", Icon: "info"}, ExpiresAsUsual)
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("expected context cancellation, got %v", err)
 	}
-	if want := "The notification stopped because the user sent another message"; err.Error() != want {
+	if want := "The notification stopped (user sent another message)"; err.Error() != want {
 		t.Errorf("got %q, want %q", err.Error(), want)
 	}
 	if took := time.Since(startedAt); took > 2*time.Second {

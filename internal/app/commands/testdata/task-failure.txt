@@ -2,23 +2,23 @@
      │                                        │
      ├────────────────────────────────────────┤
      │ ✗ 1m ─ run 2 ─ The command stopped     │
-     │ because it received SIGKILL            │
+     │ (received SIGKILL)                     │
      ╰────────────────────────────────────────╯
      ╭── Task: docs ──────────────────────────╮
      │ starting                               │
      ├────────────────────────────────────────┤
-     │ ✗ run 1 ─ The command stopped because  │
-     │ it received SIGKILL                    │
+     │ ✗ run 1 ─ The command stopped          │
+     │ (received SIGKILL)                     │
      ╰────────────────────────────────────────╯
             ╭── Task: docs ────────────────────────────────────────────────────────────────────────────────╮
             │                                                                                              │
             │                                                                                              │
             │                                                                                              │
             │                                                                                              │
-            ╰──────────────────────────── ✗ 1m ─ run 2 ─ The command stopped because it received SIGKILL ──╯
+            ╰───────────────────────────────────── ✗ 1m ─ run 2 ─ The command stopped (received SIGKILL) ──╯
             ╭── Task: docs ────────────────────────────────────────────────────────────────────────────────╮
             │ starting                                                                                     │
             │                                                                                              │
             │                                                                                              │
             │                                                                                              │
-            ╰───────────────────────────────── ✗ run 1 ─ The command stopped because it received SIGKILL ──╯
+            ╰────────────────────────────────────────── ✗ run 1 ─ The command stopped (received SIGKILL) ──╯

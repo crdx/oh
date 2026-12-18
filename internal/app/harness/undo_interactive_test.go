@@ -38,7 +38,7 @@ func TestTakingBackAStreamingTurnThroughTheBinaryRemovesItFromTheNextRequest(t *
 	conversation.waitForCount("a mistaken message", previousDraws+1)
 	conversation.requireShown("a mistaken message")
 	conversation.requireHidden("discarded answer")
-	if strings.Contains(conversation.String(), "Turn stopped because the user pressed ctrl+z.") {
+	if strings.Contains(conversation.String(), "Turn stopped (user pressed ctrl+z).") {
 		t.Fatal("successful undo emitted its internal stop notice")
 	}
 	conversation.requireHidden("Message taken back")
@@ -162,7 +162,7 @@ func TestTurnUndoFailureThroughTheBinaryExplainsTheStopWithoutASecondNotice(t *t
 	conversation.typeText(pressCtrlZ)
 	conversation.waitFor(strings.TrimSuffix(tr.UndoFailureStopped, " %s"))
 	conversation.requireShown("keep this draft")
-	if strings.Contains(conversation.String(), "Turn stopped because the user pressed ctrl+z.") {
+	if strings.Contains(conversation.String(), "Turn stopped (user pressed ctrl+z).") {
 		t.Fatal("failed undo emitted a duplicate stop notice")
 	}
 	restoreJournal()

@@ -11,6 +11,6 @@
 {"kind":"item","payload":{"type":"function_call_output","call_id":"toolu_21","output":"message is required"}}
 {"kind":"item","payload":{"id":"call-item-12","type":"function_call","call_id":"toolu_22","name":"message_parent","arguments":"{\"message\":\"The build uses just; watching it now.\"}"}}
 {"kind":"item","payload":{"type":"function_call_output","call_id":"toolu_22","output":"sent to your parent"}}
-{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped because the parent session closed.\n\u003c/turn_aborted\u003e"}}
+{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped (parent session closed).\n\u003c/turn_aborted\u003e"}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"turn_interruption","name":"session_close"}}

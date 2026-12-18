@@ -226,23 +226,23 @@ func TaskStopNotice(event agent.Event) (string, bool) {
 		return "", false
 	}
 
-	return fmt.Sprintf("Task %s stopped because %s.", markdown.CodeSpan(event.Name), reason), true
+	return fmt.Sprintf("Task %s stopped (%s).", markdown.CodeSpan(event.Name), reason), true
 }
 
 func TaskStopReason(event agent.Event) string {
 	if len(event.State) == 0 {
-		return "the user stopped it"
+		return "user stopped it"
 	}
 
 	var stopReason taskStopReason
 	if err := json.Unmarshal(event.State, &stopReason); err == nil && stopReason.Path != "" {
-		return "access to " + stopReason.Path + " was revoked"
+		return "access to " + stopReason.Path + " revoked"
 	}
 	var groupReason struct {
 		Group string `json:"group"`
 	}
 	if err := json.Unmarshal(event.State, &groupReason); err == nil && groupReason.Group != "" {
-		return "tool group " + groupReason.Group + " was withdrawn"
+		return "tool group " + groupReason.Group + " withdrawn"
 	}
 
 	withdrawnCaps, err := GrantedBy(event)

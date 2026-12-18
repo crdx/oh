@@ -7,6 +7,6 @@
 {"kind":"item","payload":{"role":"user","content":"Watch the build"}}
 {"kind":"item","payload":{"id":"message-11","type":"message","role":"assistant","content":[{"type":"output_text","text":"The first pass found nothing."}]}}
 {"kind":"item","payload":{"role":"user","content":"Look closer"}}
-{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped because the parent session closed.\n\u003c/turn_aborted\u003e"}}
+{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped (parent session closed).\n\u003c/turn_aborted\u003e"}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"turn_interruption","name":"session_close"}}

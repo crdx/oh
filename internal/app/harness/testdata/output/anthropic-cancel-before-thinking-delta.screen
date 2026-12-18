@@ -2,7 +2,7 @@
  interrupt before thought text
 
 
-Turn stopped because the process received SIGINT.
+Turn stopped (process received SIGINT).
 
 
  continue after the interruption

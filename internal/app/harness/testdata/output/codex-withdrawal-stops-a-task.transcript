@@ -19,7 +19,7 @@ The workspace is now read-only.
 ## Task stopped · +0s
 
 ```
-Task `web` stopped because the workspace was made read-only.
+Task `web` stopped (workspace made read-only).
 ```
 
 ## User · +0s

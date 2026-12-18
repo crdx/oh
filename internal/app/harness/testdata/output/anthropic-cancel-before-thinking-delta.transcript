@@ -16,7 +16,7 @@ interrupt before thought text
 
 ## Interrupted · +0s
 
-Turn stopped because the process received SIGINT.
+Turn stopped (process received SIGINT).
 
 ## User · +0s
 

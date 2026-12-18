@@ -91,7 +91,7 @@ func act(ctx context.Context, manager *tasks.Manager, args Args) (string, error)
 		}
 		return describeOutput(snapshot), nil
 	case ActionStop:
-		if err := manager.Stop(args.Name, "the agent stopped it"); err != nil {
+		if err := manager.Stop(args.Name, "agent stopped it"); err != nil {
 			return "", err
 		}
 		snapshot, err := manager.Status(args.Name)

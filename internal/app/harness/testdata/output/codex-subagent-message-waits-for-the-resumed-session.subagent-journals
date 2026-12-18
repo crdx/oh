@@ -7,6 +7,6 @@
 {"kind":"item","payload":{"role":"user","content":"Read every log"}}
 {"kind":"item","payload":{"id":"call-item-11","type":"function_call","call_id":"toolu_21","name":"message_parent","arguments":"{\"message\":\"Halfway through the logs.\"}"}}
 {"kind":"item","payload":{"type":"function_call_output","call_id":"toolu_21","output":"sent to your parent"}}
-{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped because the parent session closed.\n\u003c/turn_aborted\u003e"}}
+{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped (parent session closed).\n\u003c/turn_aborted\u003e"}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"turn_interruption","name":"session_close"}}

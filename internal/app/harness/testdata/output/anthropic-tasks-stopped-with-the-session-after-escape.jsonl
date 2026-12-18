@@ -8,7 +8,7 @@
 {"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"interrupt while the tool is working"}]}}
 {"kind":"item","payload":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"work","input":{}}]}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"compiling agent\nnote: the command stopped because the user pressed escape. The command ran for 12s.","is_error":true}]}}
-{"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"\u003csystem-reminder\u003e\nTurn stopped because the user pressed escape.\n\u003c/system-reminder\u003e"}]}}
+{"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"\u003csystem-reminder\u003e\nTurn stopped (user pressed escape).\n\u003c/system-reminder\u003e"}]}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"task_listing","state":[{"invocation":{"arguments":"{}"},"id":"docs","tool_name":"bash","run":1,"is_respawning":false,"state":"stopped","started_at":"2026-08-23T14:32:09Z","ended_at":"0001-01-01T00:00:00Z","output":"","failure":"the task did not carry over into this session"}]}}
 {"kind":"event","event":{"kind":"tasks_ended_with_session","state":["docs"]}}

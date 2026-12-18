@@ -130,7 +130,7 @@ func pausedBatchStream(t *testing.T, isBatched bool) string {
 
 		time.Sleep(approvalIdleGrace + approvalLimit)
 		synctest.Wait()
-		if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "within 5m") {
+		if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "after 5m") {
 			t.Fatalf("the first approval did not lapse once the person was idle: %v", err)
 		}
 		synctest.Wait()
@@ -139,7 +139,7 @@ func pausedBatchStream(t *testing.T, isBatched bool) string {
 		stream = screenOutput.String()
 
 		if isBatched {
-			if err := <-secondResult; err == nil || !strings.Contains(err.Error(), "within 5m") {
+			if err := <-secondResult; err == nil || !strings.Contains(err.Error(), "after 5m") {
 				t.Fatalf("the second approval did not lapse with its batch: %v", err)
 			}
 			if !strings.Contains(stream, batchDraft) || self.isAwaitingAnswer() {
@@ -205,7 +205,7 @@ func TestKeypressesAndFocusChangesKeepAnApprovalFromLapsing(t *testing.T) {
 
 		time.Sleep(approvalIdleGrace + approvalLimit)
 		synctest.Wait()
-		if err := <-result; err == nil || !strings.Contains(err.Error(), "within 5m") {
+		if err := <-result; err == nil || !strings.Contains(err.Error(), "after 5m") {
 			t.Fatalf("the approval did not lapse once the keypresses stopped: %v", err)
 		}
 	})

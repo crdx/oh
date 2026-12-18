@@ -11,7 +11,7 @@ func TestUndoKeepsItsReasonWithoutAnnouncingIt(t *testing.T) {
 	if interrupt.IsAnnounced(event) {
 		t.Fatal("an internal undo interruption was announced")
 	}
-	if interrupt.Reason(event) != "the user pressed ctrl+z" {
+	if interrupt.Reason(event) != "user pressed ctrl+z" {
 		t.Fatal("hiding the undo notice removed its recorded reason")
 	}
 	if !interrupt.IsAnnounced(interrupt.Event(interrupt.Escape)) {

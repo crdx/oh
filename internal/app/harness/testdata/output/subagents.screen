@@ -31,8 +31,8 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent anchovy stopped because
-    shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped (shell
+    execution withdrawn).
 
 
 
@@ -509,19 +509,7 @@ e
 
 d
 
-b
-
-e
-
-c
-
-a
-
-u
-
-s
-
-e
+(
 
 s
 
@@ -553,12 +541,6 @@ n
 
 w
 
-a
-
-s
-
-w
-
 i
 
 t
@@ -574,6 +556,8 @@ a
 w
 
 n
+
+)
 
 .
 
@@ -678,12 +662,11 @@ build.
     t
     anchovy
     stopped
-    because
-    shell
+    (shell
     executi
-    on was
+    on
     withdra
-    wn.
+    wn).
 
 
 
@@ -720,7 +703,7 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped (shell execution withdrawn).
 
 
 

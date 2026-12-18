@@ -31,8 +31,8 @@ It is watching the build.\r
 \r
 \e[48;2;48;58;67m                                        \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                \e[0m\r
-\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because    \e[0m\r
-\e[48;2;48;58;67m    shell execution was withdrawn.      \e[0m\r
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped (shell     \e[0m\r
+\e[48;2;48;58;67m    execution withdrawn).               \e[0m\r
 \e[48;2;48;58;67m                                        \e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                        \e[0m\r
@@ -510,19 +510,7 @@ d\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67md\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mb\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67me\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mc\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67ma\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mu\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67ms\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67me\e[0m\r
+\e[48;2;48;58;67m(\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67ms\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
@@ -554,12 +542,6 @@ d\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mw\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67ma\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67ms\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mw\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mi\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mt\e[0m\r
@@ -575,6 +557,8 @@ d\r
 \e[48;2;48;58;67mw\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mn\e[0m\r
+\e[48;2;48;58;67m \e[0m\r
+\e[48;2;48;58;67m)\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67m.\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
@@ -642,7 +626,7 @@ It is watching the build.
 
 \e[48;2;48;58;67m\e[0m
 \e[48;2;48;58;67m 🤖 Bash is now refused.\e[0m
-\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.\e[0m
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped (shell execution withdrawn).\e[0m
 \e[48;2;48;58;67m\e[0m
 \e[48;2;52;53;65m\e[0m
 \e[48;2;52;53;65m carry on\e[0m
@@ -677,7 +661,7 @@ It is watching the build.\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped (shell execution withdrawn).                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -714,7 +698,7 @@ It i\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is wa\e[K\r\e[8C\e[?25h\e[?2
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent anchovy stopped (shell execution withdrawn).                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[?25h\e[?2026l\r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -751,7 +735,7 @@ It is watching the build.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent anchovy stopped (shell execution withdrawn).                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[?25h\e[?2026l\r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -788,7 +772,7 @@ It i\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is wa\e[K\r\e[8C\e[?25h\e[?2
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Subagent anchovy stopped (shell execution withdrawn).                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[?25h\e[?2026l\r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
@@ -860,12 +844,11 @@ build.\r
 \e[48;2;48;58;67m    t       \e[0m\r
 \e[48;2;48;58;67m    anchovy \e[0m\r
 \e[48;2;48;58;67m    stopped \e[0m\r
-\e[48;2;48;58;67m    because \e[0m\r
-\e[48;2;48;58;67m    shell   \e[0m\r
+\e[48;2;48;58;67m    (shell  \e[0m\r
 \e[48;2;48;58;67m    executi \e[0m\r
-\e[48;2;48;58;67m    on was  \e[0m\r
+\e[48;2;48;58;67m    on      \e[0m\r
 \e[48;2;48;58;67m    withdra \e[0m\r
-\e[48;2;48;58;67m    wn.     \e[0m\r
+\e[48;2;48;58;67m    wn).    \e[0m\r
 \e[48;2;48;58;67m            \e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
@@ -900,7 +883,7 @@ It is watching the build.\r
 \r
 \e[48;2;48;58;67m\e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.\e[0m\r
-\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.\e[0m\r
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped (shell execution withdrawn).\e[0m\r
 \e[48;2;48;58;67m\e[0m\r
 \e]133;A\e\\\e[48;2;52;53;65m\e[0m\r
 \e[48;2;52;53;65m carry on\e[0m\r
@@ -935,7 +918,7 @@ It is watching the build.\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m 🤖 Subagent anchovy stopped because shell execution was withdrawn.                                 \e[0m\r
+\e[48;2;48;58;67m 🤖 Subagent anchovy stopped (shell execution withdrawn).                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r

@@ -8,7 +8,7 @@
 {"kind":"item","payload":{"role":"user","content":"change what I am allowed to do and then press return twice while the tool is working"}}
 {"kind":"item","payload":{"id":"call-item-1","type":"function_call","call_id":"call-1","name":"work","arguments":"{}"}}
 {"kind":"item","payload":{"type":"function_call_output","call_id":"call-1","output":"the call stopped because the user changed what the harness is allowed to do. The call ran for 4s"}}
-{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped because access changed.\n\u003c/turn_aborted\u003e"}}
+{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped (access changed).\n\u003c/turn_aborted\u003e"}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"mode_change","name":"w","state":"rxsnlg"}}
 {"kind":"event","event":{"kind":"model_message","text":"Noted, the workspace is read-only now."}}

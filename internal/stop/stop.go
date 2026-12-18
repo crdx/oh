@@ -10,8 +10,8 @@ import (
 
 const (
 	notRunSentence     = "The tool call did not run"
-	limitReachedReason = "it reached its time limit"
-	limitElapsedReason = "its time limit passed"
+	limitReachedReason = "time limit reached"
+	limitElapsedReason = "time limit passed"
 )
 
 type stopError struct {
@@ -43,7 +43,7 @@ func Sentence(ctx context.Context) string {
 
 func Phrase(ctx context.Context) string {
 	if sentence := Sentence(ctx); sentence != "" {
-		return " because " + sentence
+		return " (" + sentence + ")"
 	}
 
 	return ""
@@ -56,7 +56,7 @@ func Error(ctx context.Context, subject string) error {
 	}
 
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		return stopError{sentence: subject + " stopped because " + limitReachedReason, reason: limitReachedReason, cause: context.DeadlineExceeded}
+		return stopError{sentence: subject + " stopped (" + limitReachedReason + ")", reason: limitReachedReason, cause: context.DeadlineExceeded}
 	}
 
 	return stopError{sentence: subject + " stopped" + Phrase(ctx), reason: Sentence(ctx), cause: context.Canceled}
@@ -72,7 +72,7 @@ func ErrorFrom(ctx context.Context, subject string, err error) error {
 
 func NotRun(ctx context.Context) error {
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		return stopError{sentence: notRunSentence + " because " + limitElapsedReason, reason: limitElapsedReason, cause: context.DeadlineExceeded}
+		return stopError{sentence: notRunSentence + " (" + limitElapsedReason + ")", reason: limitElapsedReason, cause: context.DeadlineExceeded}
 	}
 
 	return stopError{sentence: notRunSentence + Phrase(ctx), reason: Sentence(ctx), cause: context.Canceled}

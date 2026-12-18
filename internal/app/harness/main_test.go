@@ -1182,7 +1182,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 		case firstApprovalLapse:
 			time.Sleep(approvalLimit)
 			synctest.Wait()
-			if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "within 5m") {
+			if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "after 5m") {
 				t.Fatalf("the first approval did not lapse as expected: %v", err)
 			}
 		case firstApprovalAnswer, firstApprovalRemembered:
@@ -1208,7 +1208,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 			if firstOutcome == firstApprovalRemembered && err != nil {
 				t.Fatalf("the second approval did not reuse the first: %v", err)
 			}
-			if isBatchLapse && (err == nil || !strings.Contains(err.Error(), "within 5m")) {
+			if isBatchLapse && (err == nil || !strings.Contains(err.Error(), "after 5m")) {
 				t.Fatalf("the second approval did not lapse with the first: %v", err)
 			}
 			if !strings.Contains(stream, draft) || strings.Contains(stream, secondSubject) || self.isAwaitingAnswer() {
@@ -2160,7 +2160,7 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 
 				return t.Context()
 			},
-			want: "the user denied it host network access",
+			want: "user denied it host network access",
 		},
 		"unanswered": {
 			prepare: func(t *testing.T, broker *question.Broker) context.Context {
@@ -2171,7 +2171,7 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 
 				return ctx
 			},
-			want: "did not answer the approval question within 5m",
+			want: "approval unanswered after 5m",
 		},
 		"nobody to ask": {
 			prepare: func(t *testing.T, _ *question.Broker) context.Context {
@@ -2179,7 +2179,7 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 
 				return t.Context()
 			},
-			want: "there is no user to ask for approval",
+			want: "no user to ask for approval",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -2283,7 +2283,7 @@ func TestAToolRequestAsksWithTheToolsOwnWordsAndSaysItDidNotFinish(t *testing.T)
 		t.Errorf("got question %+v", asked)
 	}
 	request.Choose(denyApprovalIndex)
-	if err := <-result; err == nil || err.Error() != "The tool call did not run because the user denied it." {
+	if err := <-result; err == nil || err.Error() != "The tool call did not run (user denied it)." {
 		t.Errorf("got %v", err)
 	}
 }
@@ -22096,11 +22096,11 @@ func TestEveryWayOfStoppingATurnSaysWhy(t *testing.T) {
 	}{
 		"escape": {
 			stopTurn: func(self *App) { self.cancelTurn(interrupt.Escape) },
-			want:     "the user pressed escape",
+			want:     "user pressed escape",
 		},
 		"another message": {
 			stopTurn: func(self *App) { self.replaceTurn("do this instead") },
-			want:     "the user sent another message",
+			want:     "user sent another message",
 		},
 		"a capability change": {
 			stopTurn: func(self *App) { self.toggleCap(caps.Git) },
@@ -22112,7 +22112,7 @@ func TestEveryWayOfStoppingATurnSaysWhy(t *testing.T) {
 					t.Fatal(err)
 				}
 			},
-			want: "the session closed",
+			want: "session closed",
 		},
 	}
 
@@ -24692,7 +24692,7 @@ func TestEveryPermissionRefusalSaysTheUserDeniedIt(t *testing.T) {
 			ask: func(broker *question.Broker) error {
 				return approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "")
 			},
-			want: "The tool call did not run because the user denied it host network access.",
+			want: "The tool call did not run (user denied it host network access).",
 		},
 		"lookup": {
 			ask: func(broker *question.Broker) error {
@@ -25040,7 +25040,7 @@ func TestAGatedActionWaitsAsLongAsItsPermissionSays(t *testing.T) {
 			permission.Setting{Rule: permission.Ask, Timeout: 90 * time.Second},
 			"https://example.com",
 		)
-		if err == nil || !strings.Contains(err.Error(), "within 1m 30s") {
+		if err == nil || !strings.Contains(err.Error(), "after 1m 30s") {
 			t.Fatalf("got %v, want the configured timeout named", err)
 		}
 		if waited := time.Since(started); waited != 90*time.Second {

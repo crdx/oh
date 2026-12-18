@@ -57,12 +57,12 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "call stopped before running",
 			exchange: resultExchange("read", read.Args{Path: "main.go"}, agent.CancelledStatus,
-				"the call stopped because the user pressed escape"),
+				"the call stopped (user pressed escape)"),
 		},
 		{
 			name: "read stopped",
 			exchange: resultExchange("read", read.Args{Path: "main.go"}, agent.CancelledStatus,
-				"the read stopped because the user pressed escape"),
+				"the read stopped (user pressed escape)"),
 		},
 		{
 			name: "write file",
@@ -77,7 +77,7 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "write stopped",
 			exchange: resultExchange("write", write.Args{Path: "config.yaml", Content: "enabled: false\n"}, agent.CancelledStatus,
-				"the write stopped because the user pressed escape"),
+				"the write stopped (user pressed escape)"),
 		},
 		{
 			name: "write unread file",
@@ -105,7 +105,7 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "edit stopped",
 			exchange: resultExchange("edit", edit.Args{Path: "main.go", OldText: "old", NewText: "new"}, agent.CancelledStatus,
-				"the edit stopped because the user pressed escape"),
+				"the edit stopped (user pressed escape)"),
 		},
 		{
 			name: "shell success",
@@ -134,7 +134,7 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "shell cancelled",
 			exchange: resultExchange("bash", bash.Args{Command: "sleep 30"}, agent.CancelledStatus,
-				"the command stopped because the user pressed escape"),
+				"the command stopped (user pressed escape)"),
 		},
 		{
 			name: "list directory",
@@ -148,7 +148,7 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "listing stopped",
 			exchange: resultExchange("ls", ls.Args{Path: "cmd"}, agent.CancelledStatus,
-				"the listing stopped because the user pressed escape"),
+				"the listing stopped (user pressed escape)"),
 		},
 		{
 			name: "find files",
@@ -162,7 +162,7 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "search stopped",
 			exchange: resultExchange("find", find.Args{Pattern: "**/*.go"}, agent.CancelledStatus,
-				"the search stopped because the user pressed escape"),
+				"the search stopped (user pressed escape)"),
 		},
 		{
 			name: "grep source",
@@ -201,12 +201,12 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "lookup stopped",
 			exchange: resultExchange("lookup", lookup.Args{Query: "modern Go release"}, agent.CancelledStatus,
-				"the search stopped because the user pressed escape"),
+				"the search stopped (user pressed escape)"),
 		},
 		{
 			name: "lookup stopped with partial output",
 			exchange: resultExchange("lookup", lookup.Args{Query: "modern Go release"}, agent.CancelledStatus,
-				tool.MarkUntrusted(`a web search for "modern Go release"`, "Partial answer.")+"\n\nnote: the search stopped because the user pressed escape."),
+				tool.MarkUntrusted(`a web search for "modern Go release"`, "Partial answer.")+"\n\nnote: the search stopped (user pressed escape)."),
 		},
 		{
 			name: "fetch markdown",
@@ -260,7 +260,7 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "fetch stopped",
 			exchange: resultExchange("fetch", fetch.Args{URL: "https://example.test/article", Type: "markdown"}, agent.CancelledStatus,
-				"the fetch stopped because the user pressed escape"),
+				"the fetch stopped (user pressed escape)"),
 		},
 		{
 			name: "fetch reached its time limit",
@@ -285,7 +285,7 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "task request stopped",
 			exchange: resultExchange("task", task.Args{Action: "list"}, agent.CancelledStatus,
-				"the task request stopped because the user pressed escape"),
+				"the task request stopped (user pressed escape)"),
 		},
 		{
 			name: "title",
@@ -295,22 +295,22 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 		{
 			name: "title change stopped",
 			exchange: resultExchange("title", title.Args{Title: "render-useful-results"}, agent.CancelledStatus,
-				"the title change stopped because the user pressed escape"),
+				"the title change stopped (user pressed escape)"),
 		},
 		{
 			name: "port request stopped",
 			exchange: resultExchange("forward", map[string]any{"action": "add", "port": 8080}, agent.CancelledStatus,
-				"the port request stopped because the user pressed escape"),
+				"the port request stopped (user pressed escape)"),
 		},
 		{
 			name: "subagent request stopped",
 			exchange: resultExchange("subagent", map[string]any{"action": "status"}, agent.CancelledStatus,
-				"the subagent request stopped because the user pressed escape"),
+				"the subagent request stopped (user pressed escape)"),
 		},
 		{
 			name: "parent message stopped",
 			exchange: resultExchange("message_parent", map[string]any{"message": "halfway there"}, agent.CancelledStatus,
-				"the message stopped because the user pressed escape"),
+				"the message stopped (user pressed escape)"),
 		},
 		{
 			name: "unknown tool",

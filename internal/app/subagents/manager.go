@@ -751,7 +751,7 @@ func (self *Manager) Stop(names []string) (string, error) {
 	if err := self.requireKnown(names); err != nil {
 		return "", err
 	}
-	stoppedNames := self.stopLocked(names, "the parent stopped it")
+	stoppedNames := self.stopLocked(names, "parent stopped it")
 	if len(stoppedNames) == 0 && len(names) == 0 {
 		return "", errors.New("no subagent is running")
 	}
@@ -1435,15 +1435,15 @@ func (self *Manager) interruptionNote(ctx context.Context, current *child) strin
 	self.mutex.Unlock()
 	switch state {
 	case subagentrecord.Ended:
-		reason = "the parent session closed"
+		reason = "parent session closed"
 	case subagentrecord.Failed:
-		reason = "it ran longer than " + util.CompactDuration(maxChildLife)
+		reason = "ran longer than " + util.CompactDuration(maxChildLife)
 	case subagentrecord.Running, subagentrecord.Stopping, subagentrecord.Stopped, subagentrecord.Done:
 	}
 	if reason == "" {
 		return "Turn stopped."
 	}
-	return "Turn stopped because " + reason + "."
+	return "Turn stopped (" + reason + ")."
 }
 
 func recordedSelection(meta store.Meta) model.Selection {

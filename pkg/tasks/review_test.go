@@ -59,7 +59,7 @@ func TestAStopSupersedesAnInProgressRestart(t *testing.T) {
 						if !slices.Equal(stopped, []string{"worker"}) {
 							t.Errorf("withdrawal did not stop the pending restart: %v", stopped)
 						}
-					} else if err := manager.Stop("worker", "the user stopped it"); err != nil {
+					} else if err := manager.Stop("worker", "user stopped it"); err != nil {
 						t.Fatal(err)
 					}
 					close(releasePreparation)
@@ -190,7 +190,7 @@ func TestRespawnQuickRunDetectionExcludesApprovalTime(t *testing.T) {
 		case <-over:
 		case <-tooManyRuns:
 			t.Error("approval time bypassed the quick-run breaker")
-			if err := manager.Stop("quick", "the user stopped it"); err != nil {
+			if err := manager.Stop("quick", "user stopped it"); err != nil {
 				t.Fatal(err)
 			}
 			<-over
@@ -383,7 +383,7 @@ func TestAPortRevokedDuringARestartIsNotPublishedAgain(t *testing.T) {
 		if publications != 1 || state != tasks.PublicationWithdrawn || publication != "" {
 			t.Errorf("the restart published %d times, state %d, %q", publications, state, publication)
 		}
-		if got := tasks.PublicationReceipt(publication, state, 8000); !strings.Contains(got, "not forwarded because its forward was removed") {
+		if got := tasks.PublicationReceipt(publication, state, 8000); !strings.Contains(got, "not forwarded (forward removed)") {
 			t.Errorf("receipt %q", got)
 		}
 	})

@@ -6,7 +6,7 @@
 {"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":1}}
 {"kind":"event","event":{"kind":"turn_interruption","name":"access_change"}}
 {"kind":"item","payload":{"role":"user","content":"change what I am allowed to do while the answer is being asked for again"}}
-{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped because access changed.\n\u003c/turn_aborted\u003e"}}
+{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped (access changed).\n\u003c/turn_aborted\u003e"}}
 {"kind":"turn_completion","turn":{}}
 {"kind":"event","event":{"kind":"mode_change","name":"w","state":"rxsnlg"}}
 {"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":1}}

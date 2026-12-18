@@ -2,7 +2,7 @@
  interrupt while forming a tool call
 
 
-Turn stopped because the user pressed escape.
+Turn stopped (user pressed escape).
 
 
  continue without the incomplete call

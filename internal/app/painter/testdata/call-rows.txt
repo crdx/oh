@@ -233,10 +233,10 @@ Building every package once… ✗
 Building ever… ✗
 
 ── shell stopped by the user · 120 columns
-Waiting for the server to settle $ sleep 10 – the command stopped because the user pressed escape
+Waiting for the server to settle $ sleep 10 – the command stopped (user pressed escape)
 
 ── shell stopped by the user · 80 columns
-Waiting for the server to settle $ sleep 10 – the command stopped because the u…
+Waiting for the server to settle $ sleep 10 – the command stopped (user pressed…
 
 ── shell stopped by the user · 60 columns
 Waiting for the server to settle $ sleep 10 – the command s…
@@ -251,7 +251,7 @@ Waiting for the server to s… –
 Waiting for t… –
 
 ── shell stopped with partial output · 120 columns
-Running the whole test suite $ just test – test started note: the command stopped because the user pressed escape. The …
+Running the whole test suite $ just test – test started note: the command stopped (user pressed escape). The command ra…
 
 ── shell stopped with partial output · 80 columns
 Running the whole test suite $ just test – test started note: the command stopp…
@@ -577,12 +577,12 @@ $ {"c… ✗ could …
 ── several shell calls in one round · 120 columns
 Checking the working tree state $ git status --short ✓ 0.2s 1L 28M M a.go
 Vetting every package $ go vet ./... ✗ 2L 30M exit(1): vet: a.go:3: unreachable code
-Pausing for the build cache $ sleep 5 – the command stopped because the user pressed escape
+Pausing for the build cache $ sleep 5 – the command stopped (user pressed escape)
 
 ── several shell calls in one round · 80 columns
 Checking the working tree state $ git status --short ✓ 0.2s 1L 28M M a.go
 Vetting every package $ go vet ./... ✗ 2L 30M exit(1): vet: a.go:3: unreachable…
-Pausing for the build cache $ sleep 5 – the command stopped because the user pr…
+Pausing for the build cache $ sleep 5 – the command stopped (user pressed escap…
 
 ── several shell calls in one round · 60 columns
 Checking the working tree state $ git status … ✓ 0.2s 1L 28M

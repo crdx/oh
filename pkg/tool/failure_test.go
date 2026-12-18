@@ -13,10 +13,10 @@ func TestAnExplanationTellsTheModelTheOutcomeAndItsCause(t *testing.T) {
 		explanation *tool.ExplanationError
 		want        string
 	}{
-		{explanation: tool.Refused("the user denied it"), want: "The tool call did not run because the user denied it."},
+		{explanation: tool.Refused("user denied it"), want: "The tool call did not run (user denied it)."},
 		{
-			explanation: tool.Refused("the session does not grant shell access").Guide("The user can grant it with ctrl+x x."),
-			want:        "The tool call did not run because the session does not grant shell access. The user can grant it with ctrl+x x.",
+			explanation: tool.Refused("shell access not granted").Guide("The user can grant it with ctrl+x x."),
+			want:        "The tool call did not run (shell access not granted). The user can grant it with ctrl+x x.",
 		},
 		{explanation: &tool.ExplanationError{Outcome: "The command stopped", Guidance: "It ran for 2s"}, want: "The command stopped. It ran for 2s"},
 	} {
@@ -27,8 +27,8 @@ func TestAnExplanationTellsTheModelTheOutcomeAndItsCause(t *testing.T) {
 }
 
 func TestTheReasonOfAnErrorIsItsCause(t *testing.T) {
-	denial := tool.Refused("the user denied it")
-	if got := tool.ReasonOf(fmt.Errorf("wrapped: %w", denial)); got != "the user denied it" {
+	denial := tool.Refused("user denied it")
+	if got := tool.ReasonOf(fmt.Errorf("wrapped: %w", denial)); got != "user denied it" {
 		t.Errorf("got %q", got)
 	}
 	if got := tool.ReasonOf(errors.New("plain")); got != "" {

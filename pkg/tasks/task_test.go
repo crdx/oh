@@ -107,7 +107,7 @@ func TestABackgroundCallRunsUntilItIsStopped(t *testing.T) {
 		if snapshot, err := manager.Status("one"); err != nil || snapshot.State != tasks.Running {
 			t.Fatalf("the task was %s after an hour, failure %v", snapshot.State, err)
 		}
-		if err := manager.Stop("one", "the user stopped it"); err != nil {
+		if err := manager.Stop("one", "user stopped it"); err != nil {
 			t.Fatal(err)
 		}
 		synctest.Wait()
@@ -183,7 +183,7 @@ func TestApprovalTimeDoesNotConsumeForegroundOrBackgroundAllowance(t *testing.T)
 		if snapshot, err := manager.Status("one"); err != nil || snapshot.State != tasks.Running {
 			t.Fatalf("the task was %s after an hour, failure %v", snapshot.State, err)
 		}
-		if err := manager.Stop("one", "the user stopped it"); err != nil {
+		if err := manager.Stop("one", "user stopped it"); err != nil {
 			t.Fatal(err)
 		}
 		synctest.Wait()
@@ -447,7 +447,7 @@ func TestARespawnPreservesThePreviousRunOutcome(t *testing.T) {
 		if err != nil || len(snapshot.Previous) == 0 || snapshot.Previous[0].Output != "first output" {
 			t.Errorf("previous output missing: %+v, %v", snapshot, err)
 		}
-		if err := manager.Stop("one", "the user stopped it"); err != nil {
+		if err := manager.Stop("one", "user stopped it"); err != nil {
 			t.Fatal(err)
 		}
 	})

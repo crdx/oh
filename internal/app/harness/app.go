@@ -2628,7 +2628,7 @@ func (self *App) interruptionNote() string {
 
 	note := "Turn stopped"
 	if reason := self.interruptionReason(); reason != "" {
-		note += " because " + reason
+		note += " (" + reason + ")"
 	}
 
 	return note + "."

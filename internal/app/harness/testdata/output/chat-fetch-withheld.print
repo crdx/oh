@@ -2,7 +2,7 @@
  fetch a page while network access is withheld
 
 
-fetch https://example.com/news as markdown ✗ the session does not grant network access
+fetch https://example.com/news as markdown ✗ network access not granted
 
 Network access is unavailable.
 

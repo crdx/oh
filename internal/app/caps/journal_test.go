@@ -120,7 +120,7 @@ func TestATaskStoppedForACapabilityStillNamesTheCapability(t *testing.T) {
 
 func TestATaskStoppedOnGitWithdrawalDoesNotClaimItWroteGit(t *testing.T) {
 	notice, isShown := TaskStopNotice(TaskStopEvent("docs", Git))
-	want := "Task `docs` stopped because g was withdrawn while it had write access."
+	want := "Task `docs` stopped (g withdrawn while it had write access)."
 	if !isShown || notice != want {
 		t.Errorf("got %q (shown %t), want %q", notice, isShown, want)
 	}
@@ -128,9 +128,9 @@ func TestATaskStoppedOnGitWithdrawalDoesNotClaimItWroteGit(t *testing.T) {
 
 func TestEveryWithdrawalThatStopsATaskSaysWhy(t *testing.T) {
 	for withdrawnCaps, want := range map[Set]string{
-		Network: "Task `docs` stopped because the host network was withdrawn.",
-		Lookup:  "Task `docs` stopped because lookup was refused.",
-		Read:    "Task `docs` stopped because read access was withdrawn.",
+		Network: "Task `docs` stopped (host network withdrawn).",
+		Lookup:  "Task `docs` stopped (lookup refused).",
+		Read:    "Task `docs` stopped (read access withdrawn).",
 	} {
 		if notice, isShown := TaskStopNotice(TaskStopEvent("docs", withdrawnCaps)); !isShown || notice != want {
 			t.Errorf("got %q (shown %t), want %q", notice, isShown, want)

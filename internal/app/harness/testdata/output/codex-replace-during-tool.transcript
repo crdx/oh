@@ -22,7 +22,7 @@ work: work [cancelled, 1 line, 75B, call-1]
 
 ## Interrupted · +0s
 
-Turn stopped because the user sent another message.
+Turn stopped (user sent another message).
 
 ## User · +0s
 

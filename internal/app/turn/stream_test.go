@@ -56,10 +56,10 @@ func TestInterruptReachesProvider(t *testing.T) {
 		}}
 		stream := Start(agent.New("", provider, nil), "begin", Timing{}, agent.Reminder{})
 		synctest.Wait()
-		if !stream.Interrupt(stop.Because("the user pressed escape")) || !stream.Cancelled() {
+		if !stream.Interrupt(stop.Because("user pressed escape")) || !stream.Cancelled() {
 			t.Fatal("stream was not interrupted")
 		}
-		if stream.Reason() == nil || stream.Reason().Error() != "the user pressed escape" {
+		if stream.Reason() == nil || stream.Reason().Error() != "user pressed escape" {
 			t.Errorf("got reason %v, want the one it was interrupted with", stream.Reason())
 		}
 		for event := range stream.Events() {

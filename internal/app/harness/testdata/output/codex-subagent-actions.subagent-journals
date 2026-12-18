@@ -16,6 +16,6 @@
 {"kind":"item","payload":{"id":"call-child-2","type":"function_call","call_id":"toolu_check","name":"check","arguments":"{}"}}
 {"kind":"item","payload":{"type":"function_call_output","call_id":"toolu_check","output":"successful payload hidden from status"}}
 {"kind":"item","payload":{"content":[{"text":"Still watching.","type":"output_text"}],"role":"assistant","type":"message"}}
-{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped because the parent stopped it.\n\u003c/turn_aborted\u003e"}}
+{"kind":"item","payload":{"role":"user","content":"\u003cturn_aborted\u003e\nTurn stopped (parent stopped it).\n\u003c/turn_aborted\u003e"}}
 {"kind":"turn_completion","turn":{}}
-{"kind":"event","event":{"kind":"turn_interruption","text":"the parent stopped it"}}
+{"kind":"event","event":{"kind":"turn_interruption","text":"parent stopped it"}}

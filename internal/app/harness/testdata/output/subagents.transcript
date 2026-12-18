@@ -91,7 +91,7 @@ Bash is now refused.
 ## Subagents stopped · +21s
 
 ```
-Subagent tame-anchovy stopped because shell execution was withdrawn.
+Subagent tame-anchovy stopped (shell execution withdrawn).
 ```
 
 ## Subagent finished · tame-anchovy · stopped · +22s

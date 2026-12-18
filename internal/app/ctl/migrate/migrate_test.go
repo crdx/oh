@@ -1747,7 +1747,7 @@ func TestFormatTwentyMigrationGrantsSubagentsToASessionThatOfferedThem(t *testin
 		}
 		if event.Kind == subagentrecord.AccessWithdrawnStop {
 			notice, isNoticed := subagentrecord.AccessWithdrawnStopNotice(event)
-			if want := "Subagent tame-adder stopped because shell execution was withdrawn."; !isNoticed || notice != want {
+			if want := "Subagent tame-adder stopped (shell execution withdrawn)."; !isNoticed || notice != want {
 				t.Errorf("the stop reads %q, want %q", notice, want)
 			}
 		}

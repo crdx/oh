@@ -1,5 +1,5 @@
 === experimental host command ===
-Turn stopped because the user pressed escape.
+Turn stopped (user pressed escape).
 
 
  ⏳ The user ran the following command on the host:
@@ -18,7 +18,7 @@ Turn stopped because the user pressed escape.
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent completion ===
-Turn stopped because the user pressed escape.
+Turn stopped (user pressed escape).
 
 
  ⏳ Subagent adder has finished
@@ -28,7 +28,7 @@ Turn stopped because the user pressed escape.
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === subagent message ===
-Turn stopped because the user pressed escape.
+Turn stopped (user pressed escape).
 
 
  ⏳ Subagent adder has interjected
@@ -38,7 +38,7 @@ Turn stopped because the user pressed escape.
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === task ===
-Turn stopped because the user pressed escape.
+Turn stopped (user pressed escape).
 
 
  ⏳ Task build (bash) failed: exited 2

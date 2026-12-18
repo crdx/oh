@@ -145,7 +145,7 @@ func (self *Manager) Restart(ctx context.Context, id string) (Snapshot, error) {
 			current.isStopped = true
 			current.snapshot.State = Stopping
 			current.snapshot.IsRespawning = false
-			current.cancel(stop.Because("the task restarted"))
+			current.cancel(stop.Because("task restarted"))
 			self.signalChange()
 		}
 		over := current.over
@@ -195,7 +195,7 @@ func (self *Manager) Discard(ctx context.Context, id string) (Snapshot, error) {
 		current.isStopped = true
 		current.snapshot.State = Stopping
 		current.snapshot.IsRespawning = false
-		current.cancel(stop.Because("the task was discarded"))
+		current.cancel(stop.Because("task discarded"))
 		self.signalChange()
 	}
 	over := current.over
@@ -301,11 +301,11 @@ func PublicationReceipt(publication string, state PublicationState, port uint16)
 	case PublicationDone:
 		return publication
 	case PublicationWithdrawn:
-		return fmt.Sprintf("port %d is not forwarded because its forward was removed", port)
+		return fmt.Sprintf("port %d not forwarded (forward removed)", port)
 	case PublicationEnded:
-		return fmt.Sprintf("port %d was not forwarded because the task ended; its notice gives the reason", port)
+		return fmt.Sprintf("port %d not forwarded (task ended; see its notice)", port)
 	case PublicationStopped:
-		return fmt.Sprintf("port %d was not forwarded because the task was stopped", port)
+		return fmt.Sprintf("port %d not forwarded (task stopped)", port)
 	case PublicationPending:
 	}
 	return fmt.Sprintf("port %d is forwarded once the task starts; a notice gives its address", port)

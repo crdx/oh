@@ -90,7 +90,7 @@ func TestStoppingATaskWaitingForAToolSlotStopsIt(t *testing.T) {
 			t.Fatal(err)
 		}
 		synctest.Wait()
-		if err := manager.Stop(snapshot.ID, "the user stopped it"); err != nil {
+		if err := manager.Stop(snapshot.ID, "user stopped it"); err != nil {
 			t.Fatal(err)
 		}
 		synctest.Wait()

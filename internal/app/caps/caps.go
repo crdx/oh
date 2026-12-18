@@ -397,17 +397,17 @@ func changeNotices(changedCaps Set, currentCaps Set, isUnconfined bool) []string
 func withdrawal(withdrawnCaps Set) string {
 	switch {
 	case withdrawnCaps.Has(Shell):
-		return "the bash tool was refused"
+		return "bash tool refused"
 	case withdrawnCaps.Has(Write):
-		return "the workspace was made read-only"
+		return "workspace made read-only"
 	case withdrawnCaps.Has(Git):
-		return "g was withdrawn while it had write access"
+		return "g withdrawn while it had write access"
 	case withdrawnCaps.Has(Network):
-		return "the host network was withdrawn"
+		return "host network withdrawn"
 	case withdrawnCaps.Has(Lookup):
-		return "lookup was refused"
+		return "lookup refused"
 	case withdrawnCaps.Has(Read):
-		return "read access was withdrawn"
+		return "read access withdrawn"
 	default:
 		return ""
 	}

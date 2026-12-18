@@ -51,7 +51,7 @@ func (self State) Spoken() string {
 
 var ErrClosed = errors.New("the task supervisor is closed")
 
-var errSessionClosed = stop.BecauseOf("the session closed", ErrClosed)
+var errSessionClosed = stop.BecauseOf("session closed", ErrClosed)
 
 type RunOutcome struct {
 	Run        int         `json:"run"`
@@ -658,7 +658,7 @@ func (self *Manager) run(ctx context.Context, current *entry, execute Execution)
 	if current.runLimit > 0 {
 		go func() {
 			if activeTimeExpired(runContext, current.clock, current.runLimit, runFinished) {
-				cancel(stop.BecauseOf("the task reached its "+util.CompactDuration(current.runLimit)+" time limit", context.DeadlineExceeded))
+				cancel(stop.BecauseOf(util.CompactDuration(current.runLimit)+" time limit reached", context.DeadlineExceeded))
 			}
 		}()
 	}
@@ -865,5 +865,5 @@ func stopReason(ctx context.Context) string {
 	if sentence := stop.Sentence(ctx); sentence != "" {
 		return sentence
 	}
-	return "its request stopped"
+	return "request stopped"
 }

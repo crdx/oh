@@ -196,7 +196,7 @@ func TestGoldenLiveTasksStayAtTheTopWhenTheLastTaskFinishes(t *testing.T) {
 }
 
 func TestGoldenLongFailuresStayReadableAcrossRuns(t *testing.T) {
-	const failure = "The command stopped because it received SIGKILL"
+	const failure = "The command stopped (received SIGKILL)"
 	start := time.Unix(100, 0)
 	snapshot := tasks.Snapshot{
 		ID:        "docs",

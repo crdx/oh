@@ -117,7 +117,7 @@ Model returned no reply.
 === 8 a stopped task standing ===
 
  ⏳ The workspace is now read-only.
- ⏳ Task web stopped because the workspace was made read-only.
+ ⏳ Task web stopped (workspace made read-only).
  ⏳ The workspace is now read-write.
                                                                                double-enter to send
 
@@ -127,7 +127,7 @@ Model returned no reply.
 === 9 a stopped task flushed ===
 
  🤖 The workspace is now read-only.
- 🤖 Task web stopped because the workspace was made read-only.
+ 🤖 Task web stopped (workspace made read-only).
  🤖 The workspace is now read-write.
 
 

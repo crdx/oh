@@ -10,12 +10,12 @@ import (
 
 func TestAReasonIsReadBackFromTheContext(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
-	cancel(stop.Because("the user pressed escape"))
+	cancel(stop.Because("user pressed escape"))
 
-	if got := stop.Sentence(ctx); got != "the user pressed escape" {
+	if got := stop.Sentence(ctx); got != "user pressed escape" {
 		t.Errorf("got %q, want the reason it was cancelled with", got)
 	}
-	if got := stop.Phrase(ctx); got != " because the user pressed escape" {
+	if got := stop.Phrase(ctx); got != " (user pressed escape)" {
 		t.Errorf("got %q, want a clause to append", got)
 	}
 }
@@ -49,10 +49,10 @@ func TestALiveContextSaysNothing(t *testing.T) {
 
 func TestStoppedWorkIsExplainedInProse(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
-	cancel(stop.Because("the user sent another message"))
+	cancel(stop.Because("user sent another message"))
 
 	err := stop.Error(ctx, "the search")
-	want := "The search stopped because the user sent another message"
+	want := "The search stopped (user sent another message)"
 	if err.Error() != want {
 		t.Errorf("got %q, want %q", err.Error(), want)
 	}
@@ -66,7 +66,7 @@ func TestStoppedWorkNeedsNoSubjectWhenTheCallNamesIt(t *testing.T) {
 	cancel(stop.Because("access changed"))
 
 	err := stop.Error(ctx, "")
-	if got, want := err.Error(), "The tool call stopped because access changed"; got != want {
+	if got, want := err.Error(), "The tool call stopped (access changed)"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 	if !errors.Is(err, context.Canceled) {
@@ -89,7 +89,7 @@ func TestWorkThatReachesItsTimeLimitSaysSo(t *testing.T) {
 	<-ctx.Done()
 
 	err := stop.Error(ctx, "the search")
-	if err.Error() != "The search stopped because it reached its time limit" {
+	if err.Error() != "The search stopped (time limit reached)" {
 		t.Errorf("got %q", err.Error())
 	}
 	if !errors.Is(err, context.DeadlineExceeded) {
@@ -99,10 +99,10 @@ func TestWorkThatReachesItsTimeLimitSaysSo(t *testing.T) {
 
 func TestAnErrorFromStoppedWorkUsesTheStopReason(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
-	cancel(stop.Because("the user pressed escape"))
+	cancel(stop.Because("user pressed escape"))
 
 	err := stop.ErrorFrom(ctx, "the fetch", errors.New("Get: context canceled"))
-	if got, want := err.Error(), "The fetch stopped because the user pressed escape"; got != want {
+	if got, want := err.Error(), "The fetch stopped (user pressed escape)"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 	if !errors.Is(err, context.Canceled) {
@@ -128,8 +128,8 @@ func TestSuccessfulWorkStaysSuccessfulAfterCancellation(t *testing.T) {
 }
 
 func TestAStopReportKeepsPartialOutput(t *testing.T) {
-	failure := errors.New("The command stopped because the user pressed escape")
-	want := "partial output\nnote: The command stopped because the user pressed escape."
+	failure := errors.New("The command stopped (user pressed escape)")
+	want := "partial output\nnote: The command stopped (user pressed escape)."
 
 	if got := stop.Report("partial output\n", failure); got != want {
 		t.Errorf("got %q, want %q", got, want)
@@ -141,10 +141,10 @@ func TestAStopReportKeepsPartialOutput(t *testing.T) {
 
 func TestWorkThatNeverRanSaysSo(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
-	cancel(stop.Because("the user pressed escape"))
+	cancel(stop.Because("user pressed escape"))
 
 	err := stop.NotRun(ctx)
-	if got, want := err.Error(), "The tool call did not run because the user pressed escape"; got != want {
+	if got, want := err.Error(), "The tool call did not run (user pressed escape)"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 	if !errors.Is(err, context.Canceled) {
@@ -169,18 +169,18 @@ func TestWorkThatNeverRanBeforeItsTimeLimitSaysSo(t *testing.T) {
 	<-ctx.Done()
 
 	err := stop.NotRun(ctx)
-	if err.Error() != "The tool call did not run because its time limit passed" || !errors.Is(err, context.DeadlineExceeded) {
+	if err.Error() != "The tool call did not run (time limit passed)" || !errors.Is(err, context.DeadlineExceeded) {
 		t.Errorf("got %q", err.Error())
 	}
 }
 
 func TestAStopGivesItsReasonApartFromItsSentence(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
-	cancel(stop.Because("the user pressed escape"))
+	cancel(stop.Because("user pressed escape"))
 
 	for _, err := range []error{stop.Error(ctx, "the search"), stop.NotRun(ctx)} {
 		reasoned, isReasoned := err.(interface{ Reason() string })
-		if !isReasoned || reasoned.Reason() != "the user pressed escape" {
+		if !isReasoned || reasoned.Reason() != "user pressed escape" {
 			t.Errorf("%q gave no reason of its own", err)
 		}
 	}
@@ -188,7 +188,7 @@ func TestAStopGivesItsReasonApartFromItsSentence(t *testing.T) {
 	limited, cancelLimit := context.WithTimeout(t.Context(), 0)
 	defer cancelLimit()
 	<-limited.Done()
-	if reasoned, _ := stop.Error(limited, "the search").(interface{ Reason() string }); reasoned.Reason() != "it reached its time limit" {
+	if reasoned, _ := stop.Error(limited, "the search").(interface{ Reason() string }); reasoned.Reason() != "time limit reached" {
 		t.Errorf("got reason %q", reasoned.Reason())
 	}
 }

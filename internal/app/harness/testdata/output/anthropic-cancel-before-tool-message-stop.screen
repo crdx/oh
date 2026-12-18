@@ -2,7 +2,7 @@
  interrupt after a complete but uncommitted tool call
 
 
-Turn stopped because the user pressed escape.
+Turn stopped (user pressed escape).
 
 
  continue without the uncommitted call

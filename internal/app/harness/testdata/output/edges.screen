@@ -11,8 +11,8 @@ summon plenty 900L+ ~700t of ~321Kt
 summon japanese 1L ~1.9Kt
 summon too much 900L+ ~4.4Kt of ~21Kt
 
-Turn stopped because the user asked
-something else.
+Turn stopped (the user asked something
+else).
 
 That is all of the awkward ones.
 === one column ===
@@ -70,13 +70,7 @@ p
 p
 e
 d
-b
-e
-c
-a
-u
-s
-e
+(
 t
 h
 e
@@ -102,6 +96,7 @@ e
 l
 s
 e
+)
 .
 
 T
@@ -146,10 +141,10 @@ s… 1L ~1.9Kt
 summon too …
 
 Turn stopped
-because the
-user asked
+(the user
+asked
 something
-else.
+else).
 
 That is all
 of the
@@ -168,6 +163,6 @@ summon plenty 900L+ ~700t of ~321Kt
 summon japanese 1L ~1.9Kt
 summon too much 900L+ ~4.4Kt of ~21Kt
 
-Turn stopped because the user asked something else.
+Turn stopped (the user asked something else).
 
 That is all of the awkward ones.

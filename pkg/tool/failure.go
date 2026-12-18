@@ -35,7 +35,7 @@ func (self *ExplanationError) Guide(guidance string) *ExplanationError {
 func (self *ExplanationError) Error() string {
 	sentence := self.Outcome
 	if self.Cause != "" {
-		sentence += " because " + self.Cause
+		sentence += " (" + self.Cause + ")"
 	}
 	sentence += "."
 	if self.Guidance != "" {

@@ -199,8 +199,8 @@ func callRowCases() []callRowCase {
 		{title: "shell succeeded with output", calls: []callRowCall{{"bash", `{"command":"git status --short","intent":"Checking the working tree state"}`, shellSucceeded("M internal/app/call/call.go\nM pkg/toolbox/job/job.go", 2)}}},
 		{title: "shell succeeded with no output", calls: []callRowCall{{"bash", `{"command":"touch build.lock","intent":"Creating the build lock file"}`, shellSilent()}}},
 		{title: "shell failed with an exit code", calls: []callRowCall{{"bash", `{"command":"go build ./...","intent":"Building every package once more"}`, shellFailed("exit(1): ./cmd/oh/main.go:12:2: undefined: spinner")}}},
-		{title: "shell stopped by the user", calls: []callRowCall{{"bash", `{"command":"sleep 10","intent":"Waiting for the server to settle"}`, callStopped("the command stopped because the user pressed escape")}}},
-		{title: "shell stopped with partial output", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, callStopped("test started\nnote: the command stopped because the user pressed escape. The command ran for 4s.")}}},
+		{title: "shell stopped by the user", calls: []callRowCall{{"bash", `{"command":"sleep 10","intent":"Waiting for the server to settle"}`, callStopped("the command stopped (user pressed escape)")}}},
+		{title: "shell stopped with partial output", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, callStopped("test started\nnote: the command stopped (user pressed escape). The command ran for 4s.")}}},
 		{title: "shell stopped by its time limit", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, callStopped("the command reached its 2m time limit")}}},
 		{title: "shell with a multi-line command", calls: []callRowCall{{"bash", `{"command":"for NAME in one two three; do\n  echo \"$NAME\"\ndone","intent":"Printing each name in turn"}`, shellSucceeded("one\ntwo\nthree", 3)}}},
 		{title: "shell with a heredoc", calls: []callRowCall{{"bash", `{"command":"cat > notes.md <<'EOF'\n# Notes\n\nKeep the intent first.\nEOF","intent":"Writing the design notes file"}`, shellSilent()}}},
@@ -231,7 +231,7 @@ func callRowCases() []callRowCase {
 			calls: []callRowCall{
 				{"bash", `{"command":"git status --short","intent":"Checking the working tree state"}`, shellSucceeded("M a.go", 1)},
 				{"bash", `{"command":"go vet ./...","intent":"Vetting every package"}`, shellFailed("exit(1): vet: a.go:3: unreachable code")},
-				{"bash", `{"command":"sleep 5","intent":"Pausing for the build cache"}`, callStopped("the command stopped because the user pressed escape")},
+				{"bash", `{"command":"sleep 5","intent":"Pausing for the build cache"}`, callStopped("the command stopped (user pressed escape)")},
 			},
 		},
 		{

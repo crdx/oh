@@ -308,7 +308,7 @@ func TestLoadingACrashedSessionAbandonsOnlyItsUncommittedProviderState(t *testin
 		t.Fatalf("got recovered events %+v", recovered.Events)
 	}
 	lastEvent := recovered.Events[len(recovered.Events)-1]
-	if lastEvent.Kind != agent.InterruptionEvent || interrupt.Reason(lastEvent) != "the previous oh process ended unexpectedly" {
+	if lastEvent.Kind != agent.InterruptionEvent || interrupt.Reason(lastEvent) != "previous oh process ended unexpectedly" {
 		t.Errorf("got recovery event %+v", lastEvent)
 	}
 

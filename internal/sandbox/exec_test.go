@@ -184,11 +184,11 @@ func TestACommandStoppedByItsCallerDoesNotBlameTheTimeout(t *testing.T) {
 
 func TestACommandStoppedForAReasonRepeatsIt(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
-	cancel(stop.Because("the user pressed escape"))
+	cancel(stop.Because("user pressed escape"))
 
 	result, err := stoppedResult(ctx, Policy{}, Result{Output: "partial"}, time.Now().Add(-12*time.Second))
 
-	want := commandStopped + " because the user pressed escape. " + fmt.Sprintf(ranFor, "12s")
+	want := commandStopped + " (user pressed escape). " + fmt.Sprintf(ranFor, "12s")
 	if err == nil || err.Error() != want {
 		t.Errorf("got %v, want %q", err, want)
 	}

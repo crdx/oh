@@ -758,7 +758,7 @@ func TestTranscriptNamesWhyATurnWasInterrupted(t *testing.T) {
 	}{
 		"with a cause": {
 			cause: interrupt.Escape,
-			want:  "Turn stopped because the user pressed escape.",
+			want:  "Turn stopped (user pressed escape).",
 		},
 		"without a cause": {
 			cause: "",

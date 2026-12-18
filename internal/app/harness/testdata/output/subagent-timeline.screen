@@ -1,6 +1,6 @@
 === live ===
 
- 🤖 Subagent alpaca stopped because shell execution was withdrawn.
+ 🤖 Subagent alpaca stopped (shell execution withdrawn).
  🐍 Subagent adder has finished
 === message live ===
 
@@ -12,7 +12,7 @@
  🐍 Subagent adder has finished
 === replay ===
 
- 🤖 Subagent alpaca stopped because shell execution was withdrawn.
+ 🤖 Subagent alpaca stopped (shell execution withdrawn).
  🐍 Subagent adder has finished
 === restored pending ===
 

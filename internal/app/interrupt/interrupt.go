@@ -21,28 +21,18 @@ const (
 )
 
 var sentences = map[Cause]string{
-	Escape:          "the user pressed escape",
-	ControlD:        "the user pressed ctrl+d",
-	ControlZ:        "the user pressed ctrl+z",
-	Replacement:     "the user sent another message",
+	Escape:          "user pressed escape",
+	ControlD:        "user pressed ctrl+d",
+	ControlZ:        "user pressed ctrl+z",
+	Replacement:     "user sent another message",
 	AccessChange:    "access changed",
-	SessionClose:    "the session closed",
-	SignalInterrupt: "the process received SIGINT",
-	ProcessExit:     "the previous oh process ended unexpectedly",
+	SessionClose:    "session closed",
+	SignalInterrupt: "process received SIGINT",
+	ProcessExit:     "previous oh process ended unexpectedly",
 }
 
 func Sentence(cause Cause) string {
 	return sentences[cause]
-}
-
-func CauseSaying(sentence string) (Cause, bool) {
-	for cause, causeSentence := range sentences {
-		if causeSentence == sentence {
-			return cause, true
-		}
-	}
-
-	return "", false
 }
 
 type interruption struct {
@@ -93,7 +83,7 @@ func Notice(event agent.Event) string {
 		return "The previous oh process ended unexpectedly."
 	}
 	if reason := Reason(event); reason != "" {
-		return "Turn stopped because " + reason + "."
+		return "Turn stopped (" + reason + ")."
 	}
 
 	return "Turn stopped."

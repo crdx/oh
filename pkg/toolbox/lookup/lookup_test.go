@@ -37,13 +37,13 @@ func TestACancelledLookupStopsBeforeItSearches(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancelCause(t.Context())
-	cancel(stop.Because("the user pressed escape"))
+	cancel(stop.Because("user pressed escape"))
 
 	_, err = call.Exec(ctx)
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("got %v, want a cancellation", err)
 	}
-	if want := "The tool call did not run because the user pressed escape"; err.Error() != want {
+	if want := "The tool call did not run (user pressed escape)"; err.Error() != want {
 		t.Errorf("got %q, want %q", err, want)
 	}
 	if searcher.queries != 0 {
@@ -56,7 +56,7 @@ func TestACancelledLookupKeepsPartialOutput(t *testing.T) {
 	searcher := &searchStub{
 		output:       "partial answer",
 		err:          context.Canceled,
-		beforeReturn: func() { cancel(stop.Because("the user pressed escape")) },
+		beforeReturn: func() { cancel(stop.Because("user pressed escape")) },
 	}
 	call, err := New(func() bool { return true }, allowLookup, searcher).Parse(`{"query":"weather"}`)
 	if err != nil {
@@ -70,7 +70,7 @@ func TestACancelledLookupKeepsPartialOutput(t *testing.T) {
 	if !strings.Contains(result.Output, "partial answer") {
 		t.Errorf("lost partial output: %q", result.Output)
 	}
-	wantNote := "note: The search stopped because the user pressed escape."
+	wantNote := "note: The search stopped (user pressed escape)."
 	if !strings.Contains(result.Output, wantNote) {
 		t.Errorf("got %q, want %q", result.Output, wantNote)
 	}

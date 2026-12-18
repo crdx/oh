@@ -73,7 +73,7 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped (shell execution withdrawn).
 
 
 
@@ -113,7 +113,7 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped (shell execution withdrawn).
 
 
 
@@ -152,7 +152,7 @@ It is watching the build.
 
 
  🤖 Bash is now refused.
- 🤖 Subagent anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped (shell execution withdrawn).
 
 
 
@@ -214,7 +214,7 @@ spawn 1 subagent on Claude Opus 5
 It is watching the build.
 
 
- 🤖 Subagent anchovy stopped because shell execution was withdrawn.
+ 🤖 Subagent anchovy stopped (shell execution withdrawn).
 
 
 

@@ -376,20 +376,20 @@ func TestOnlyAShellCommandOrAFailureSaysWhatItReturned(t *testing.T) {
 			event: agent.Event{
 				Name:   "bash",
 				Status: agent.ErrorStatus,
-				Text:   "The tool call did not run because the user denied it host network access.",
-				Reason: "the user denied it host network access",
+				Text:   "The tool call did not run (user denied it host network access).",
+				Reason: "user denied it host network access",
 			},
 			showOutput: true,
-			want:       "the user denied it host network access",
+			want:       "user denied it host network access",
 		},
 		"stop with a reason": {
 			event: agent.Event{
 				Name:   "read",
 				Status: agent.CancelledStatus,
-				Text:   "The tool call did not run because the user pressed escape",
-				Reason: "the user pressed escape",
+				Text:   "The tool call did not run (user pressed escape)",
+				Reason: "user pressed escape",
 			},
-			want: "the user pressed escape",
+			want: "user pressed escape",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

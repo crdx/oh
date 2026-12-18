@@ -147,7 +147,7 @@ func TestStoppingATaskNamesWhoStoppedIt(t *testing.T) {
 		if status := perform(t, manager, `{"action":"stop","name":"watch"}`); status != "watch: stopping" {
 			t.Errorf("got %q, want the stop without a promise to respawn", status)
 		}
-		if sentence := <-stopped; sentence != "the agent stopped it" {
+		if sentence := <-stopped; sentence != "agent stopped it" {
 			t.Errorf("got %q, want the agent named as the reason", sentence)
 		}
 	})

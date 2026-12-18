@@ -26,7 +26,7 @@ const (
 	userAgent         = "oh fetch"
 )
 
-var ErrWithheld = tool.Refused("the session does not grant network access").Guide("The user can grant it with ctrl+x n.")
+var ErrWithheld = tool.Refused("network access not granted").Guide("The user can grant it with ctrl+x n.")
 
 type Args struct {
 	URL  string `json:"url"`

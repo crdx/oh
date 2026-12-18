@@ -8,7 +8,7 @@ Both are running.
 
 
  🤖 The subagent tool is now refused.
- 🤖 Subagent adder (watcher) stopped because subagents were withdrawn.
+ 🤖 Subagent adder (watcher) stopped (subagents withdrawn).
  🦙 Subagent alpaca (finder) has finished
 
 
@@ -18,6 +18,6 @@ tame-alpaca named the build tool; tame-adder stopped when subagents went.
  start one more subagent
 
 
-spawn subagent · anthropic/claude-opus-5@medium ✗ the session does not grant subagents
+spawn subagent · anthropic/claude-opus-5@medium ✗ subagents not granted
 
 Subagents are refused until you grant them with ctrl+x s.
