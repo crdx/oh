@@ -31,8 +31,8 @@ The terminal emulator is full of features we can use to enhance the experience. 
 - OSC 133 prompt marks for easy navigation through the past conversation
 - OSC 52 for copying via in-band signalling, so it works over ssh
 - ?5522 for pasting via in-band signalling, for pasting images
-- OSC 2 window titles that follow the session and mark write access, with the title stack so yours comes back
-- Kitty keyboard protocol to tell a bare escape from a fragmented sequence, so escape stops a turn at once
+- OSC 2 window titles that follow the session and mark write access
+- Kitty keyboard protocol to tell a bare escape from a fragmented sequence
 - Bracketed paste so a multi-line paste arrives as one dedented edit
 
 ## Run Demo
