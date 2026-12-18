@@ -27,7 +27,6 @@ const (
 	EditDraft
 	ReplyToAnswer
 	StashInput
-	PopStash
 )
 
 type Input struct {
@@ -433,9 +432,8 @@ func (self *Input) rune(keypress key.Key) Action {
 
 	case 's', 'S':
 		if keypress.Mod.Has(key.Shift) {
-			return PopStash
+			return StashInput
 		}
-		return StashInput
 
 	case '.':
 		return ReplyToAnswer

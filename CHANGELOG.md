@@ -5,6 +5,8 @@
 ### Interface
 
 - Browse grants by access and source in the grants dialog
+- Toggle subagents dialog with ctrl+s instead of ctrl+o
+- Move draft stashing to ctrl+shift+s, and drop the separate swap-with-stash key
 
 ## [0.41.0] — 2026-12-18
 

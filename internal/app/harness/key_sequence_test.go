@@ -10,7 +10,7 @@ func keysHandledBeforeTheInput() map[string][]key.Key {
 	return map[string][]key.Key{
 		"ctrl+,":       {controlComma},
 		"ctrl+l":       {controlL},
-		"ctrl+o twice": {undoKey('o'), undoKey('o')},
+		"ctrl+s twice": {undoKey('s'), undoKey('s')},
 		"ctrl+t twice": {undoKey('t'), undoKey('t')},
 		"ctrl+/ twice": {shortcutHelpKey(), shortcutHelpKey()},
 	}

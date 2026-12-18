@@ -12,16 +12,12 @@ import (
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/stash"
-	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
 )
 
-var (
-	stashKey = key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl}
-	popKey   = key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl | key.Shift}
-)
+var stashKey = key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl | key.Shift}
 
 func TestStashingDuringATurnDoesNotQueueOrSendTheDraft(t *testing.T) {
 	self := testConversation(t, &bytes.Buffer{})
@@ -85,7 +81,7 @@ func TestStashedDraftsPopNewestFirst(t *testing.T) {
 		self.apply(inputLine, nil, stashKey)
 	}
 
-	self.apply(inputLine, nil, popKey)
+	self.apply(inputLine, nil, stashKey)
 	if got := inputLine.Text(); got != "second" {
 		t.Errorf("restored %q, want the newest draft", got)
 	}
@@ -94,7 +90,7 @@ func TestStashedDraftsPopNewestFirst(t *testing.T) {
 	}
 
 	inputLine.Reset()
-	self.apply(inputLine, nil, popKey)
+	self.apply(inputLine, nil, stashKey)
 	if got := inputLine.Text(); got != "first" {
 		t.Errorf("restored %q, want the oldest draft", got)
 	}
@@ -103,31 +99,7 @@ func TestStashedDraftsPopNewestFirst(t *testing.T) {
 	}
 }
 
-func TestPoppingWithADraftSwapsItIntoTheStash(t *testing.T) {
-	self := testConversation(t, &bytes.Buffer{})
-	self.draftStash = stash.NewMemory()
-	if _, err := self.draftStash.Push("stashed"); err != nil {
-		t.Fatal(err)
-	}
-	inputLine := edit.NewInput(nil)
-	inputLine.SetText("current")
-
-	self.apply(inputLine, nil, popKey)
-	if got := inputLine.Text(); got != "stashed" {
-		t.Errorf("restored %q, want the stashed draft", got)
-	}
-	if self.draftStash.Count() != 1 {
-		t.Errorf("got %d drafts, want the current draft suspended", self.draftStash.Count())
-	}
-
-	inputLine.Reset()
-	self.apply(inputLine, nil, popKey)
-	if got := inputLine.Text(); got != "current" {
-		t.Errorf("restored %q, want the suspended current draft", got)
-	}
-}
-
-func TestControlSOnEmptyInputPopsTheStash(t *testing.T) {
+func TestControlShiftSOnEmptyInputPopsTheStash(t *testing.T) {
 	self := testConversation(t, &bytes.Buffer{})
 	self.draftStash = stash.NewMemory()
 	if _, err := self.draftStash.Push("come back to this"); err != nil {
@@ -144,7 +116,7 @@ func TestControlSOnEmptyInputPopsTheStash(t *testing.T) {
 	}
 }
 
-func TestControlSOnEmptyInputAndEmptyStashSaysNothing(t *testing.T) {
+func TestControlShiftSOnEmptyInputAndEmptyStashSaysNothing(t *testing.T) {
 	self := testConversation(t, &bytes.Buffer{})
 	self.draftStash = stash.NewMemory()
 	inputLine := edit.NewInput(nil)
@@ -155,24 +127,9 @@ func TestControlSOnEmptyInputAndEmptyStashSaysNothing(t *testing.T) {
 	}
 }
 
-func TestPoppingAnEmptyStashLeavesTheDraftAndSaysWhy(t *testing.T) {
-	self := testConversation(t, &bytes.Buffer{})
-	self.draftStash = stash.NewMemory()
-	inputLine := edit.NewInput(nil)
-	inputLine.SetText("keep this")
-
-	self.apply(inputLine, nil, popKey)
-	if got := inputLine.Text(); got != "keep this" {
-		t.Errorf("empty pop changed the draft to %q", got)
-	}
-	if got := self.feedback.Message().Text; got != tr.StashEmpty {
-		t.Errorf("empty pop said %q", got)
-	}
-}
-
 func TestAForkKeepsAnIndependentCopyOfStashedDrafts(t *testing.T) {
 	const (
-		pressStash   = "\x13"
+		pressStash   = "\x1b[115;6u"
 		firstDraft   = "check the docs"
 		lastDraft    = "try another approach"
 		sourceAnswer = "Ready for drafts."
@@ -247,7 +204,7 @@ func stashGoldenStream(t *testing.T, drafts int, doesPop bool) string {
 		self.handleKeypressAndShowInput(inputLine, nil, stashKey)
 	}
 	if doesPop {
-		self.handleKeypressAndShowInput(inputLine, nil, popKey)
+		self.handleKeypressAndShowInput(inputLine, nil, stashKey)
 	}
 
 	return screenOutput.String()

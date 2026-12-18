@@ -14,7 +14,7 @@
           │   ^/ or ^?           Toggle this reference                                   │
           │   ^L                 Repaint the conversation                                │
           │   ^,                 Cycle the view                                          │
-          │   ^O                 Toggle the subagents dialog                             │
+          │   ^S                 Toggle the subagents dialog                             │
           │   ^T                 Toggle the tasks dialog                                 │
           │   ^D                 Quit when idle with an empty draft                      │
           │   Alt+Enter          Draft: Send now, stopping any running turn              │
@@ -52,8 +52,7 @@
           │   ^R                 Search input history; repeat for the previous match     │
           │   Shift+Enter or ^J  Insert a newline                                        │
           │   ^C twice or ^U     Clear the draft and any search without stopping work    │
-          │   ^S                 Stash the draft or restore the latest stash if empty    │
-          │   ^Shift+S           Swap the draft with the latest stash                    │
+          │   ^Shift+S           Stash the draft or restore the latest stash if empty    │
           │   ^G                 Edit the draft externally                               │
           │   ^.                 Reply to the last answer in the editor                  │
           │                                                                              │
@@ -94,6 +93,7 @@
           │                                                                              │
           │                                                                              │
           │                                                                              │
+          │                                                                              │
           ╰──────────────────────────────────────────────────────────────────────────────╯
 === approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -103,7 +103,7 @@ Continue?
 ───────│   ^/ or ^?           Toggle this reference          █│───────
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
-       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
@@ -126,7 +126,7 @@ Continue?
        │   ^/ or ^?           Toggle this reference          █│
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
-       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
@@ -149,7 +149,7 @@ Fetch this page?
        │   ^/ or ^?           Toggle this reference          █│
 [Deny] │   ^L                 Repaint the conversation       █│
 ───────│   ^,                 Cycle the view                 █│───────
-       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
@@ -172,7 +172,7 @@ Fetch this page?
        │   ^/ or ^?           Toggle this reference          █│
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
-       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
@@ -195,7 +195,7 @@ Fetch this page?
        │   ^/ or ^?           Toggle this reference          █│
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
-       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
@@ -220,7 +220,7 @@ Fetch this page?
    │     conversation            ░│
    │   ^,                        ░│
    │     Cycle the view          ░│
-   │   ^O                        ░│
+   │   ^S                        ░│
    │     Toggle the subagents    ░│
    │     dialog                  ░│
    ╰──────────────────────────────╯
@@ -232,7 +232,7 @@ Fetch this page?
        │   ^/ or ^?           Toggle this reference          █│
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
-       │   ^O                 Toggle the subagents dialog    ░│
+       │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
@@ -272,6 +272,6 @@ Fetch this page?
    │     conversation            ░│
    │   ^,                        ░│
    │     Cycle the view          ░│
-   │   ^O                        ░│
+   │   ^S                        ░│
    │     Toggle the subagents    ░│
    ╰──────────────────────────────╯

@@ -347,7 +347,7 @@ func stashWithModelRotation(t *testing.T) string {
 	t.Helper()
 
 	const draft = "keep this for later"
-	const pressStash = "\x13"
+	const pressStash = "\x1b[115;6u"
 	run := newStartupRun(t, startupRotation, "Source answer.", "Fork answer.")
 	conversation := run.rig.start("--yolo", "first question")
 	conversation.waitFor("Source answer.")

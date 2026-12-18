@@ -14,7 +14,7 @@ type dialogShortcut struct {
 }
 
 var dialogShortcuts = []dialogShortcut{
-	{letter: 'o', command: "/" + commands.SubagentsCommandName},
+	{letter: 's', command: "/" + commands.SubagentsCommandName},
 	{letter: 't', command: "/" + commands.TasksCommandName},
 }
 

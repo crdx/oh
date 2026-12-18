@@ -153,7 +153,7 @@ Carrying on without it.
 The readme│   ^/ or ^?           Toggle this reference                                  █│orking.
           │   ^L                 Repaint the conversation                               █│
 tame-adder│   ^,                 Cycle the view                                         █│
-          │   ^O                 Toggle the subagents dialog                            █│
+          │   ^S                 Toggle the subagents dialog                            █│
           │   ^T                 Toggle the tasks dialog                                █│
  start one│   ^D                 Quit when idle with an empty draft                     ░│
           │   Alt+Enter          Draft: Send now, stopping any running turn             ░│

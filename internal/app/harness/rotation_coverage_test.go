@@ -92,7 +92,7 @@ func assertForkModelSelections(t *testing.T, run *startupRun, sourceName string)
 func weightedRotationAfterExplicitModel(t *testing.T) string {
 	t.Helper()
 
-	const pressStash = "\x13"
+	const pressStash = "\x1b[115;6u"
 	run := newStartupRun(t, `[agent]
 round_robin = ["opencode-go/fake@low", "opencode-go/fake@low", "opencode-go/fake@high"]
 `+rotationBar)
@@ -148,7 +148,7 @@ func stashWithBrokenRotationState(t *testing.T) string {
 	t.Helper()
 
 	const draft = "keep this despite the warning"
-	const pressStash = "\x13"
+	const pressStash = "\x1b[115;6u"
 	run := newStartupRun(t, startupRotation)
 	conversation := run.rig.start("--yolo")
 	conversation.waitFor(readyBanner)

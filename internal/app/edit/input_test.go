@@ -1025,10 +1025,11 @@ func TestAltReturnSelectsTheAlternateAcceptAction(t *testing.T) {
 	}
 }
 
-func TestControlSStashesWithoutChangingTheDraft(t *testing.T) {
+func TestShiftControlSStashesWithoutChangingTheDraft(t *testing.T) {
 	self := inputFromKeys(t, "future task")
 
-	if got := self.Apply(key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl}, true); got != StashInput {
+	keypress := key.Key{Code: key.Rune, Value: 'S', Mod: key.Ctrl | key.Shift}
+	if got := self.Apply(keypress, true); got != StashInput {
 		t.Errorf("got %v, want a stash action", got)
 	}
 	if got := self.Text(); got != "future task" {
@@ -1036,15 +1037,14 @@ func TestControlSStashesWithoutChangingTheDraft(t *testing.T) {
 	}
 }
 
-func TestShiftControlSPopsWithoutChangingTheDraft(t *testing.T) {
+func TestControlSDoesNotStash(t *testing.T) {
 	self := inputFromKeys(t, "current task")
 
-	keypress := key.Key{Code: key.Rune, Value: 'S', Mod: key.Ctrl | key.Shift}
-	if got := self.Apply(keypress, true); got != PopStash {
-		t.Errorf("got %v, want a pop action", got)
+	if got := self.Apply(key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl}, true); got == StashInput {
+		t.Error("^S stashed the draft")
 	}
 	if got := self.Text(); got != "current task" {
-		t.Errorf("pop action changed the draft to %q", got)
+		t.Errorf("^S changed the draft to %q", got)
 	}
 }
 

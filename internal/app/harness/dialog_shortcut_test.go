@@ -41,7 +41,7 @@ func dialogShortcutFixture(t *testing.T) *App {
 	return self
 }
 
-func TestControlOAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
+func TestControlSAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 	self := dialogShortcutFixture(t)
 	inputLine, history := self.inputLine, edit.NewHistory("", historyLimit)
 	inputLine.SetText("keep this draft")
@@ -50,10 +50,10 @@ func TestControlOAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: letter, Mod: key.Ctrl})
 	}
 
-	press('o')
+	press('s')
 	subagents := self.dialog
 	if !self.dialog.isFrom("/subs") {
-		t.Fatalf("^O opened %+v", self.dialog)
+		t.Fatalf("^S opened %+v", self.dialog)
 	}
 	press('t')
 	if self.dialog == subagents || !self.dialog.isFrom("/tasks") {
@@ -63,10 +63,10 @@ func TestControlOAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 	if self.dialog != nil {
 		t.Fatal("a second ^T left the tasks open")
 	}
-	press('o')
-	press('o')
+	press('s')
+	press('s')
 	if self.dialog != nil {
-		t.Fatal("a second ^O left the subagents open")
+		t.Fatal("a second ^S left the subagents open")
 	}
 
 	self.handleCommand("/tasks")
@@ -78,9 +78,9 @@ func TestControlOAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 	if !self.dialog.isFrom(shortcutHelpOrigin) {
 		t.Fatal("^/ did not open the shortcut reference")
 	}
-	press('o')
+	press('s')
 	if !self.dialog.isFrom("/subs") {
-		t.Fatal("^O over the shortcut reference did not open the subagents")
+		t.Fatal("^S over the shortcut reference did not open the subagents")
 	}
 	press('/')
 	press('/')
@@ -106,8 +106,8 @@ func TestDialogShortcutsDoNotOpenInsideAPaste(t *testing.T) {
 	self := dialogShortcutFixture(t)
 	history := edit.NewHistory("", historyLimit)
 	self.handleKeypressAndShowInput(self.inputLine, history, key.Key{Code: key.PasteStart})
-	self.handleKeypressAndShowInput(self.inputLine, history, key.Key{Code: key.Rune, Value: 'o', Mod: key.Ctrl})
+	self.handleKeypressAndShowInput(self.inputLine, history, key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl})
 	if self.dialog != nil || !self.inputLine.IsPasting() {
-		t.Fatal("^O took over a paste")
+		t.Fatal("^S took over a paste")
 	}
 }

@@ -18,7 +18,7 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			key("^/ or ^?", "Toggle this reference"),
 			key("^L", "Repaint the conversation"),
 			key("^,", "Cycle the view"),
-			key("^O", "Toggle the subagents dialog"),
+			key("^S", "Toggle the subagents dialog"),
 			key("^T", "Toggle the tasks dialog"),
 			key("^D", "Quit when idle with an empty draft"),
 			when(sendNow, "Draft", "Send now, stopping any running turn"),
@@ -56,8 +56,7 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			key("^R", "Search input history; repeat for the previous match"),
 			key("Shift+Enter or ^J", "Insert a newline"),
 			key("^C twice or ^U", "Clear the draft and any search without stopping work"),
-			key("^S", "Stash the draft or restore the latest stash if empty"),
-			key("^Shift+S", "Swap the draft with the latest stash"),
+			key("^Shift+S", "Stash the draft or restore the latest stash if empty"),
 			key("^G", "Edit the draft externally"),
 			key("^.", "Reply to the last answer in the editor"),
 		),
@@ -711,13 +710,12 @@ const (
 	ConversationStateFailure   = "Could not store the conversation state: %s"      // when the provider state cannot be written to the journal
 )
 
-// The feedback for the stash that ^S keeps, and for the redraw that ^L does, as in "Redrawn in
-// 42ms".
+// The feedback for the stash that ^Shift+S keeps, and for the redraw that ^L does, as in "Redrawn
+// in 42ms".
 const (
-	StashFailure        = "Could not stash the draft: %s"           // when ^S cannot stash the draft, with the reason
-	StashRestoreFailure = "Could not restore the stashed draft: %s" // when ^S cannot restore a stashed draft, with the reason
+	StashFailure        = "Could not stash the draft: %s"           // when ^Shift+S cannot stash the draft, with the reason
+	StashRestoreFailure = "Could not restore the stashed draft: %s" // when ^Shift+S cannot restore a stashed draft, with the reason
 	StashCarryFailure   = "Could not carry over stashed drafts: %v" // when a fork cannot copy the stash, with the reason
-	StashEmpty          = "The stash is empty."                     // when ^Shift+S finds nothing to swap
 	RedrawTime          = "Redrawn in %s"                           // after ^L, with the redraw-timing experiment on
 )
 

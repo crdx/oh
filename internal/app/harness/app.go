@@ -642,9 +642,6 @@ func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress ke
 	case edit.StashInput:
 		self.stashDraft(inputLine)
 
-	case edit.PopStash:
-		self.popStash(inputLine, true)
-
 	case edit.DrawInput:
 	}
 
@@ -653,7 +650,7 @@ func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress ke
 
 func (self *App) stashDraft(inputLine *edit.Input) {
 	if inputLine.Text() == "" {
-		self.popStash(inputLine, false)
+		self.popStash(inputLine)
 		return
 	}
 
@@ -669,7 +666,7 @@ func (self *App) stashDraft(inputLine *edit.Input) {
 	inputLine.Reset()
 }
 
-func (self *App) popStash(inputLine *edit.Input, doesReportEmpty bool) {
+func (self *App) popStash(inputLine *edit.Input) {
 	restoredDraft, _, isFound, err := self.getDraftStash().Exchange(inputLine.Text())
 	if err != nil {
 		self.showFeedback(feedback.Command, feedback.Message{
@@ -679,12 +676,6 @@ func (self *App) popStash(inputLine *edit.Input, doesReportEmpty bool) {
 		return
 	}
 	if !isFound {
-		if doesReportEmpty {
-			self.showFeedback(feedback.Command, feedback.Message{
-				Text:   tr.StashEmpty,
-				Status: agent.InfoStatus,
-			})
-		}
 		return
 	}
 
