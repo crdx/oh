@@ -2,15 +2,19 @@ package sandbox
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 
 	"crdx.org/oh/internal/sandbox/testnamespace"
 	"crdx.org/oh/internal/util/pathutil"
+
+	"golang.org/x/sys/unix"
 )
 
 func TestTheNamespaceProbeCannotRunTestsIfInitIsMissing(t *testing.T) {
@@ -253,5 +257,228 @@ func TestADeniedPathThatVanishedBeforeMountingRefusesTheCommand(t *testing.T) {
 	mounts, err := prepareDenialMounts([]string{filepath.Join(t.TempDir(), "gone")})
 	if err == nil || len(mounts) != 0 {
 		t.Errorf("got %d mounts and error %v, want refusal", len(mounts), err)
+	}
+}
+
+const heldVariable = "IO_SANDBOX_HELD"
+
+func privateMountNamespace() *syscall.SysProcAttr {
+	return &syscall.SysProcAttr{
+		Cloneflags:  syscall.CLONE_NEWUSER | syscall.CLONE_NEWNS,
+		AmbientCaps: []uintptr{unix.CAP_SYS_ADMIN},
+	}
+}
+
+func TestEveryMountIsHeldReadOnlyWhereItStands(t *testing.T) {
+	if !insideChildProcess() {
+		held := filepath.Join(t.TempDir(), "held")
+		if err := os.WriteFile(held, []byte("held"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		runAgainInChildProcessWith(t, privateMountNamespace(), heldVariable+"="+held)
+		return
+	}
+
+	held := os.Getenv(heldVariable)
+	t.Chdir(filepath.Dir(held))
+	before := mountTable(t)
+
+	if err := holdEverythingReadOnly(); err != nil {
+		t.Fatalf("could not hold the mounts read-only: %v", err)
+	}
+
+	after := mountTable(t)
+	if len(after) != len(before) {
+		t.Errorf("got %d mounts, want the %d that were there before", len(after), len(before))
+	}
+	for _, mount := range after {
+		if !mount.isReadOnly {
+			t.Errorf("%s is still writable", mount.point)
+		}
+		if mount.isPropagated {
+			t.Errorf("%s still receives mounts from elsewhere", mount.point)
+		}
+	}
+
+	for name, path := range map[string]string{
+		"by its full path":           held,
+		"from the working directory": filepath.Base(held),
+	} {
+		if err := changeModeInPlace(path); !errors.Is(err, unix.EROFS) {
+			t.Errorf("got %v changing the mode of the file %s, want the mount read-only", err, name)
+		}
+		if err := changeTimesInPlace(path); !errors.Is(err, unix.EROFS) {
+			t.Errorf("got %v changing the times of the file %s, want the mount read-only", err, name)
+		}
+	}
+
+	root := mountRootOf(t, filepath.Dir(held))
+	granted := []string{root, filepath.Dir(held)}
+	if directory := os.Getenv(coverageVariable); directory != "" {
+		granted = append(granted, directory)
+	}
+	reopenWritable(t, granted...)
+
+	if err := changeModeInPlace(held); err != nil {
+		t.Errorf("got %v, want the reopened mount writable", err)
+	}
+	if root != rootPath {
+		if err := changeModeInPlace(rootPath); !errors.Is(err, unix.EROFS) {
+			t.Errorf("got %v changing the mode of /, want every other mount still read-only", err)
+		}
+	}
+
+	reopenWritable(t, rootPath)
+	if err := changeModeInPlace(rootPath); errors.Is(err, unix.EROFS) {
+		t.Error("a write grant on / left the root mount read-only")
+	}
+}
+
+func TestStandardInputIsOpenedAgainInsideTheNamespace(t *testing.T) {
+	if !insideChildProcess() {
+		runAgainInChildProcessWith(t, privateMountNamespace())
+		return
+	}
+
+	if mountIdentityOfDescriptor(t, 0) == mountIdentityOf(t, os.DevNull) {
+		t.Skip("standard input already comes from this namespace")
+	}
+
+	if err := reopenStandardInput(); err != nil {
+		t.Fatal(err)
+	}
+
+	if mountIdentityOfDescriptor(t, 0) != mountIdentityOf(t, os.DevNull) {
+		t.Error("standard input still comes from the mount it was opened on outside")
+	}
+}
+
+type mountRow struct {
+	point        string
+	isReadOnly   bool
+	isPropagated bool
+}
+
+func mountTable(t *testing.T) []mountRow {
+	t.Helper()
+
+	contents, err := os.ReadFile("/proc/self/mountinfo")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var rows []mountRow
+	for line := range strings.SplitSeq(strings.TrimSpace(string(contents)), "\n") {
+		fields := strings.Fields(line)
+		row := mountRow{
+			point:      fields[4],
+			isReadOnly: slices.Contains(strings.Split(fields[5], ","), "ro"),
+		}
+		for _, field := range fields[6:] {
+			if field == "-" {
+				break
+			}
+			if strings.HasPrefix(field, "shared:") || strings.HasPrefix(field, "master:") {
+				row.isPropagated = true
+			}
+		}
+		rows = append(rows, row)
+	}
+
+	return rows
+}
+
+func changeModeInPlace(path string) error {
+	var stat unix.Stat_t
+	if err := unix.Stat(path, &stat); err != nil {
+		return err
+	}
+
+	return unix.Chmod(path, stat.Mode&0o7777)
+}
+
+func changeTimesInPlace(path string) error {
+	var stat unix.Stat_t
+	if err := unix.Stat(path, &stat); err != nil {
+		return err
+	}
+
+	return os.Chtimes(path, time.Unix(stat.Atim.Unix()), time.Unix(stat.Mtim.Unix()))
+}
+
+func reopenWritable(t *testing.T, paths ...string) {
+	t.Helper()
+
+	mounts, err := openWritableMounts(Policy{Write: paths})
+	defer closeHeldMounts(mounts)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := reopenForWriting(mounts); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func mountRootOf(t *testing.T, path string) string {
+	t.Helper()
+
+	mount := mountIdentityOf(t, path)
+	for path != "/" {
+		parent := filepath.Dir(path)
+		if mountIdentityOf(t, parent) != mount {
+			return path
+		}
+		path = parent
+	}
+
+	return path
+}
+
+func mountIdentityOf(t *testing.T, path string) uint64 {
+	t.Helper()
+
+	var stat unix.Statx_t
+	if err := unix.Statx(unix.AT_FDCWD, path, unix.AT_STATX_SYNC_AS_STAT, unix.STATX_MNT_ID, &stat); err != nil {
+		t.Fatal(err)
+	}
+
+	return stat.Mnt_id
+}
+
+func mountIdentityOfDescriptor(t *testing.T, fd int) uint64 {
+	t.Helper()
+
+	var stat unix.Statx_t
+	if err := unix.Statx(fd, "", unix.AT_EMPTY_PATH, unix.STATX_MNT_ID, &stat); err != nil {
+		t.Fatal(err)
+	}
+
+	return stat.Mnt_id
+}
+
+func TestAWriteGrantInsideAMountBeneathItsCoverIsFound(t *testing.T) {
+	directory := t.TempDir()
+	root := mountRootOf(t, directory)
+	if root == rootPath {
+		t.Skip("the temporary directory sits on the root mount, so no mount lies between them")
+	}
+
+	for _, test := range []struct {
+		path  string
+		cover string
+		want  bool
+	}{
+		{path: directory, cover: rootPath, want: true},
+		{path: root, cover: rootPath, want: false},
+		{path: directory, cover: root, want: false},
+	} {
+		got, err := isOnNestedMount(test.path, test.cover, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != test.want {
+			t.Errorf("got %t for %s beneath %s, want %t", got, test.path, test.cover, test.want)
+		}
 	}
 }

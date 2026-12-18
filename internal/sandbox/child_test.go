@@ -1,9 +1,11 @@
 package sandbox
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -22,6 +24,12 @@ func insideChildProcess() bool {
 }
 
 func runAgainInChildProcess(t *testing.T, environment ...string) {
+	t.Helper()
+
+	runAgainInChildProcessWith(t, nil, environment...)
+}
+
+func runAgainInChildProcessWith(t *testing.T, attributes *syscall.SysProcAttr, environment ...string) {
 	t.Helper()
 
 	self, err := os.Executable()
@@ -43,8 +51,14 @@ func runAgainInChildProcess(t *testing.T, environment ...string) {
 		"HOME=" + t.TempDir(),
 		"TMPDIR=" + t.TempDir(),
 	}, environment...)
+	child.SysProcAttr = attributes
 
 	output, err := child.CombinedOutput()
+
+	var exitError *exec.ExitError
+	if err != nil && attributes != nil && !errors.As(err, &exitError) {
+		t.Skipf("this machine will not start a child in namespaces of its own: %v", err)
+	}
 
 	if reason, wasSkipped := skipReasonOf(string(output)); wasSkipped {
 		t.Skip(reason)

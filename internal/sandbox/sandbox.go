@@ -52,6 +52,12 @@ var systemPathGrants = []grant{
 	{path: "/dev/urandom", rights: rightsRead, isOptional: true},
 }
 
+var privateDeviceGrants = []grant{
+	{path: "/dev/ptmx", rights: rightsWrite},
+	{path: "/dev/pts", rights: rightsWrite},
+	{path: SharedMemoryPath, rights: rightsWrite, isOptional: true},
+}
+
 func BaselineReadablePaths() []string {
 	return baselinePathsWith(rightsRead)
 }
@@ -83,7 +89,11 @@ func RuntimeReadablePaths() []string {
 }
 
 func RuntimeWritablePaths() []string {
-	return []string{"/dev/ptmx", "/dev/pts", SharedMemoryPath}
+	paths := make([]string, 0, len(privateDeviceGrants))
+	for _, grant := range privateDeviceGrants {
+		paths = append(paths, grant.path)
+	}
+	return paths
 }
 
 type Policy struct {
@@ -180,14 +190,8 @@ type grant struct {
 func (self Policy) grants() []grant {
 	grants := make([]grant, 0, len(systemPathGrants)+len(self.Read)+len(self.Write)+len(self.Exec)+2)
 	grants = append(grants, systemPathGrants...)
-
-	grants = append(
-		grants,
-		grant{path: "/dev/ptmx", rights: rightsWrite},
-		grant{path: "/dev/pts", rights: rightsWrite},
-		grant{path: SharedMemoryPath, rights: rightsWrite, isOptional: true},
-		grant{path: processFilesystemPath, rights: rightsRead},
-	)
+	grants = append(grants, privateDeviceGrants...)
+	grants = append(grants, grant{path: processFilesystemPath, rights: rightsRead})
 
 	for _, file := range resolverFiles {
 		grants = append(grants, grant{path: file.path, rights: rightsRead})

@@ -98,9 +98,10 @@ func TestAGrantTheScratchWouldCoverIsRefused(t *testing.T) {
 }
 
 func TestTheScratchItselfIsNotRefused(t *testing.T) {
-	policy := sandbox.Policy{TmpDir: t.TempDir(), Write: []string{sandbox.TmpDir}}
+	scratch := t.TempDir()
+	policy := sandbox.Policy{TmpDir: scratch, Write: []string{sandbox.TmpDir}}
 
-	_, err := sandbox.Direct().Run(t.Context(), t.TempDir(), "true", policy)
+	_, err := sandbox.Direct().Run(t.Context(), scratch, "true", policy)
 	if err != nil && strings.Contains(err.Error(), "granted but unreachable") {
 		t.Errorf("expected the scratch to be granted, got %v", err)
 	}

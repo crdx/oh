@@ -44,6 +44,11 @@
 - Drop conflicting rules from the system prompt
 - Always share input history between sessions
 
+### Grants and sandbox
+
+- Stop sandboxed commands changing file modes and times outside their write grants
+- Make mounts nested inside a write grant read-only unless they are granted too
+
 ## [0.40.2] — 2026-12-14
 
 - Behind-the-scenes maintenance.
