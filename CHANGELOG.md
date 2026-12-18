@@ -2,6 +2,8 @@
 
 ## [Next]
 
+## [0.42.0] — 2026-12-18
+
 ### Interface
 
 - Browse grants by access and source in the grants dialog
