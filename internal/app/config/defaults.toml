@@ -190,7 +190,6 @@ enter_interrupts = true
 maximum_running_tasks = 10
 redraw_timing_feedback = false
 render_image_previews = false
-shared_history = true
 user_command_timeout = "10m"
 response_timeout = "10m"
 stream_idle_timeout = "10m"

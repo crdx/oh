@@ -36,7 +36,6 @@ func TestSettingKeysNameEveryTable(t *testing.T) {
 		"debug.stalls":                       {Name: "debug.stalls", IsBoolean: true},
 		"default.caps":                       {Name: "default.caps"},
 		"experimental.render_image_previews": {Name: "experimental.render_image_previews", IsBoolean: true},
-		"experimental.shared_history":        {Name: "experimental.shared_history", IsBoolean: true},
 		"ui.theme.dark.accent":               {Name: "ui.theme.dark.accent"},
 		"ui.theme.tool":                      {Name: "ui.theme.tool"},
 		"tool.bash.host_network":             {Name: "tool.bash.host_network"},

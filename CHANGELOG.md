@@ -41,6 +41,7 @@
 - Improve fork performance by only transferring running tasks
 - Speed up migrations if you have tons of archived sessions
 - Drop conflicting rules from the system prompt
+- Always share input history between sessions
 
 ## [0.40.2] — 2026-12-14
 

@@ -11582,16 +11582,11 @@ func readlineInputStream(t *testing.T, historyLines []string, text string, keypr
 	return screenOutput.String()
 }
 
-func TestGoldenSharedHistoryRecallsWhatItsToggleAllows(t *testing.T) {
+func TestGoldenSharedHistoryRecallsEverySession(t *testing.T) {
 	up := key.Key{Code: key.Up}
 	search := key.Key{Code: key.Rune, Value: 'r', Mod: key.Ctrl}
 	character := func(value rune) key.Key {
 		return key.Key{Code: key.Rune, Value: value}
-	}
-	toggles := map[string]map[string]any{
-		"absent": {},
-		"off":    {string(experimental.SharedHistory): false},
-		"on":     {string(experimental.SharedHistory): true},
 	}
 	actions := map[string][]key.Key{
 		"1 up once":             {up},
@@ -11602,15 +11597,12 @@ func TestGoldenSharedHistoryRecallsWhatItsToggleAllows(t *testing.T) {
 
 	passes := map[string]func() string{}
 	shownPasses := map[string]func() string{}
-	for toggleName, values := range toggles {
-		for actionName, keypresses := range actions {
-			name := toggleName + " " + actionName
-			passes[name] = func() string {
-				return sharedHistoryStream(t, values, keypresses...)
-			}
-			shownPasses[name] = func() string {
-				return shown(t, sharedHistoryStream(t, values, keypresses...), sharedHistoryColumns)
-			}
+	for actionName, keypresses := range actions {
+		passes[actionName] = func() string {
+			return sharedHistoryStream(t, keypresses...)
+		}
+		shownPasses[actionName] = func() string {
+			return shown(t, sharedHistoryStream(t, keypresses...), sharedHistoryColumns)
 		}
 	}
 
@@ -11620,16 +11612,15 @@ func TestGoldenSharedHistoryRecallsWhatItsToggleAllows(t *testing.T) {
 
 const sharedHistoryColumns = 40
 
-func sharedHistoryStream(t *testing.T, toggles map[string]any, keypresses ...key.Key) string {
+func sharedHistoryStream(t *testing.T, keypresses ...key.Key) string {
 	t.Helper()
 
 	self := slashCommandFixture(t, caps.Read)
-	self.experimental = experimental.New(toggles)
 	var screenOutput strings.Builder
 	self.screen = output.NewTerminalOfSize(&screenOutput, sharedHistoryColumns, replayLines)
 
 	historyPath := filepath.Join(t.TempDir(), "history")
-	history := self.openHistory(historyPath)
+	history := edit.NewHistory(historyPath, historyLimit)
 	elsewhere := edit.NewHistory(historyPath, historyLimit)
 
 	elsewhere.Add("away one")
@@ -12053,10 +12044,10 @@ func TestTheReloadConfirmationNamesEveryFileAndWhatItChanged(t *testing.T) {
 		},
 		"an experiment read once at startup": {
 			changes: []config.SourceChange{
-				{Path: "config.toml", Settings: []string{"agent.forward_hostname", "experimental.shared_history"}},
+				{Path: "config.toml", Settings: []string{"agent.forward_hostname", "experimental.enter_interrupts"}},
 			},
 			want: tr.ReloadConfirmation + "\n" +
-				"config.toml: agent.forward_hostname, experimental.shared_history\n" +
+				"config.toml: agent.forward_hostname, experimental.enter_interrupts\n" +
 				tr.NextRunReach + ": agent.forward_hostname",
 		},
 		"one setting named by two files is said once": {
@@ -12788,80 +12779,6 @@ func TestReloadingCacheMissNoticesChangesAnExistingPainter(t *testing.T) {
 	paint.DrawEvent(event)
 	if got := strings.Count(screenOutput.String(), "Cache rebuilt:"); got != before {
 		t.Error("existing painter did not pick up the disabled toggle")
-	}
-}
-
-func TestTheSharedHistoryToggleDecidesWhetherASessionRecallsOtherSessions(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "config.toml")
-	writeLiveConfig(t, path, "[experimental]\nshared_history = false\n")
-
-	self := testConversation(t, &bytes.Buffer{})
-	prepareLiveConfig(t, self, path)
-
-	historyPath := filepath.Join(t.TempDir(), "history")
-	history := self.openHistory(historyPath)
-	elsewhere := edit.NewHistory(historyPath, historyLimit)
-
-	elsewhere.Add("elsewhere one")
-	history.Add("here one")
-
-	if got, want := recalledHistory(history), []string{"here one"}; !slices.Equal(got, want) {
-		t.Errorf("with the toggle off, recalled %q, want %q", got, want)
-	}
-
-	writeLiveConfig(t, path, "[experimental]\nshared_history = true\n")
-	settleLiveConfig(t, self)
-
-	elsewhere.Add("elsewhere two")
-	history.Add("here two")
-
-	if got, want := recalledHistory(history), []string{
-		"here two",
-		"elsewhere two",
-		"here one",
-		"elsewhere one",
-	}; !slices.Equal(got, want) {
-		t.Errorf("with the toggle on, recalled %q, want %q", got, want)
-	}
-
-	writeLiveConfig(t, path, "[experimental]\nshared_history = false\n")
-	settleLiveConfig(t, self)
-
-	elsewhere.Add("elsewhere three")
-	history.Add("here three")
-
-	if got, want := recalledHistory(history), []string{
-		"here three",
-		"here two",
-		"elsewhere two",
-		"here one",
-		"elsewhere one",
-	}; !slices.Equal(got, want) {
-		t.Errorf("with the toggle off, recalled %q, want %q", got, want)
-	}
-
-	if got, want := recalledHistory(edit.NewHistory(historyPath, historyLimit)), []string{
-		"here three",
-		"elsewhere three",
-		"here two",
-		"elsewhere two",
-		"here one",
-		"elsewhere one",
-	}; !slices.Equal(got, want) {
-		t.Errorf("a fresh session recalled %q, want every entry from both sessions", got)
-	}
-}
-
-func recalledHistory(history *edit.History) []string {
-	inputLine := edit.NewInput(history)
-	var recalled []string
-	for {
-		previous := inputLine.Text()
-		inputLine.Apply(key.Key{Code: key.Up}, false)
-		if inputLine.Text() == previous {
-			return recalled
-		}
-		recalled = append(recalled, inputLine.Text())
 	}
 }
 

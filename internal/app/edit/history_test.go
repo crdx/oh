@@ -235,39 +235,21 @@ func TestConcurrentSessionsLoseNoHistoryEntry(t *testing.T) {
 	}
 }
 
-func TestASessionNotSharingRecallsOnlyItsOwnEntries(t *testing.T) {
+func TestASessionRecallsEveryEntryOnceItAddsOne(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "history")
 	first := NewHistory(path, 0)
 	second := NewHistory(path, 0)
 
 	second.Add("from the second")
-	first.Add("from the first")
 
-	if want := []string{"from the first"}; !slices.Equal(first.lines, want) {
-		t.Errorf("recalled %q, want %q", first.lines, want)
+	if len(first.lines) != 0 {
+		t.Errorf("recalled %q before adding, want nothing", first.lines)
 	}
-}
 
-func TestASessionSharingRecallsEveryEntryOnceItAddsOne(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "history")
-	first := NewHistory(path, 0)
-	isShared := true
-	first.ShareWhen(func() bool { return isShared })
-	second := NewHistory(path, 0)
-
-	second.Add("from the second")
 	first.Add("from the first")
 
 	if want := []string{"from the second", "from the first"}; !slices.Equal(first.lines, want) {
 		t.Errorf("recalled %q, want %q", first.lines, want)
-	}
-
-	isShared = false
-	second.Add("second again")
-	first.Add("first again")
-
-	if want := []string{"from the second", "from the first", "first again"}; !slices.Equal(first.lines, want) {
-		t.Errorf("recalled %q after sharing stopped, want %q", first.lines, want)
 	}
 }
 

@@ -1456,7 +1456,7 @@ lookup = "ask"
 caps = "rxs"
 
 [experimental]
-shared_history = true
+enter_interrupts = true
 
 [snippets]
 gold = { prompt = "golden?", description = "check goldens" }
@@ -1502,7 +1502,7 @@ permission = "ask"
 caps = "rxs"
 
 [experimental]
-shared_history = true
+enter_interrupts = true
 
 [snippet]
 gold = { prompt = "golden?", description = "check goldens" }

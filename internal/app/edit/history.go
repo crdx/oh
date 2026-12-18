@@ -8,18 +8,13 @@ import (
 )
 
 type History struct {
-	path     string
-	limit    int
-	lines    []string
-	isShared func() bool
+	path  string
+	limit int
+	lines []string
 }
 
 func NewHistory(path string, limit int) *History {
 	return &History{path: path, limit: limit, lines: readHistory(path, limit)}
-}
-
-func (self *History) ShareWhen(isShared func() bool) {
-	self.isShared = isShared
 }
 
 func (self *History) Add(line string) {
@@ -27,19 +22,16 @@ func (self *History) Add(line string) {
 		return
 	}
 
-	own, _ := withEntry(self.lines, line, self.limit)
+	lines, _ := withEntry(self.lines, line, self.limit)
 
 	if self.path == "" {
-		self.lines = own
+		self.lines = lines
 		return
 	}
 
 	_ = state.Locked(self.path, func() error {
 		everyEntry, isAdded := withEntry(readHistory(self.path, self.limit), line, self.limit)
-
-		if self.isSharing() {
-			own = everyEntry
-		}
+		lines = everyEntry
 
 		if !isAdded {
 			return nil
@@ -48,11 +40,7 @@ func (self *History) Add(line string) {
 		return state.WriteFile(self.path, []byte(encodeHistory(everyEntry)))
 	})
 
-	self.lines = own
-}
-
-func (self *History) isSharing() bool {
-	return self.isShared != nil && self.isShared()
+	self.lines = lines
 }
 
 func (self *History) recall() *Recall {

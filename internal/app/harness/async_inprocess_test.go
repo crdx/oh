@@ -237,7 +237,7 @@ func taskFlowStartEventLoop(t *testing.T, app *App) *taskFlowEventLoop {
 	}
 	keyboard := interaction.NewKeyboard(terminal)
 	app.keypresses = keyboard
-	history := app.openHistory(filepath.Join(t.TempDir(), "history"))
+	history := edit.NewHistory(filepath.Join(t.TempDir(), "history"), historyLimit)
 	app.inputLine = edit.NewInput(history)
 	loop := &taskFlowEventLoop{
 		t:            t,
