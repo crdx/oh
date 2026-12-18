@@ -1,12 +1,19 @@
 package session
 
-import "strings"
-
 func Emoji(name string) string {
-	_, animal, found := strings.Cut(name, "-")
+	animal, found := Animal(name)
 	if !found {
 		return ""
 	}
 
 	return animalEmojis[animal]
+}
+
+func Animal(name string) (string, bool) {
+	_, animal, found := splitName(name)
+	if !found {
+		return name, false
+	}
+
+	return animal, true
 }

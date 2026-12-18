@@ -63,7 +63,7 @@ carry on
 ## Tool calls · +0s
 
 ```
-subagent status: all [ok, 1 line, 118B, toolu_3]
+subagent status: all [ok, 1 line, 125B, toolu_3]
 ```
 
 ## Assistant · +0s

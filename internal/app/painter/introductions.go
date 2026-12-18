@@ -36,7 +36,7 @@ func (self *Introductions) SubagentAlias(name string) string {
 }
 
 func (self *Introductions) SubagentTitle(name string) string {
-	return subagentrecord.Title(name, self.SubagentAlias(name))
+	return subagentrecord.ShortTitle(name, self.SubagentAlias(name))
 }
 
 func (self *Introductions) introduceAlias(name string, alias string) {

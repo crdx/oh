@@ -7,7 +7,7 @@ spawn subagent · anthropic/claude-opus-5@medium (Reading the logs for errors)
 It is running.
 
 
- 🐍 Subagent tame-adder failed: HTTP 400: prompt is too long
+ 🐍 Subagent adder failed: HTTP 400: prompt is too long
 
 
 The subagent failed, so I will read the logs myself.

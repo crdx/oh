@@ -177,7 +177,7 @@ func TestGoldenViews(t *testing.T) {
 
 func TestTheCompactViewShowsOnlyMessagesAnswersAndFailures(t *testing.T) {
 	compact := style.Plain(shown(t, replayThenPress(t, viewsJournal(t), controlComma), replayColumns))
-	for _, hidden := range []string{"README.md", "children are still working", "The parser is in parse.go.", "has finished", "Bash is now refused", "tame-anchovy stopped"} {
+	for _, hidden := range []string{"README.md", "children are still working", "The parser is in parse.go.", "has finished", "Bash is now refused", "anchovy stopped"} {
 		if strings.Contains(compact, hidden) {
 			t.Errorf("the compact view shows %q:\n%s", hidden, compact)
 		}
@@ -191,11 +191,11 @@ func TestTheCompactViewShowsOnlyMessagesAnswersAndFailures(t *testing.T) {
 
 func TestTheCompactViewHidesAPendingReport(t *testing.T) {
 	compact := style.Plain(shown(t, cyclePendingReport(t, 1), replayColumns))
-	if strings.Contains(compact, "tame-alpaca has finished") || strings.Contains(compact, "double-enter") {
+	if strings.Contains(compact, "alpaca has finished") || strings.Contains(compact, "double-enter") {
 		t.Errorf("the compact view shows the pending report:\n%s", compact)
 	}
 	full := style.Plain(shown(t, cyclePendingReport(t, 2), replayColumns))
-	if !strings.Contains(full, "tame-alpaca has finished") {
+	if !strings.Contains(full, "alpaca has finished") {
 		t.Errorf("the full view lost the pending report:\n%s", full)
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/session"
 )
 
 const (
@@ -82,6 +83,11 @@ func Title(name string, alias string) string {
 		return name
 	}
 	return name + " (" + alias + ")"
+}
+
+func ShortTitle(name string, alias string) string {
+	animal, _ := session.Animal(name)
+	return Title(animal, alias)
 }
 
 func MessageHeading(title string) string {
@@ -223,7 +229,7 @@ func (self Report) IsMessage() bool {
 }
 
 func (self Report) Notice(alias string) string {
-	subject := "Subagent " + Title(self.Name, alias)
+	subject := "Subagent " + ShortTitle(self.Name, alias)
 	switch {
 	case self.IsMessage():
 		return subject + " has interjected"

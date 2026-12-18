@@ -5,7 +5,7 @@
 spawn 3 subagents · 3× anthropic/claude-opus-5@medium
 
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 send all
@@ -13,8 +13,8 @@ send all
 The two still running have the message.
 
 
- 🦙 Subagent tame-alpaca has finished
- 🐟 Subagent tame-anchovy has finished
+ 🦙 Subagent alpaca has finished
+ 🐟 Subagent anchovy has finished
 
 
 Both named their formats.

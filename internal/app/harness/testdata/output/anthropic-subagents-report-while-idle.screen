@@ -7,8 +7,8 @@ spawn 2 subagents · 2× anthropic/claude-opus-5@medium
 Two subagents are working on it.
 
 
- 🐍 Subagent tame-adder has finished
- 🦙 Subagent tame-alpaca has finished
+ 🐍 Subagent adder has finished
+ 🦙 Subagent alpaca has finished
 
 
 Both reported: the parser starts at parse.go and there are three open TODO items.

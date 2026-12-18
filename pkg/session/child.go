@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 )
 
 const ChildrenDirectoryName = "subagents"
@@ -18,7 +17,7 @@ func ChildrenDir(directory string, name string) string {
 }
 
 func ChildName(parent string, siblings []string, pick func(int) int) (string, error) {
-	adjective, parentAnimal, isNamed := strings.Cut(parent, "-")
+	adjective, parentAnimal, isNamed := splitName(parent)
 	if !isNamed {
 		return "", errors.New("the parent session has no adjective to share")
 	}
@@ -30,7 +29,7 @@ func ChildName(parent string, siblings []string, pick func(int) int) (string, er
 
 	var distinct, available []string
 	for _, animal := range animals {
-		candidate := adjective + "-" + animal
+		candidate := joinName(adjective, animal)
 		if candidate == parent || slices.Contains(siblings, candidate) {
 			continue
 		}

@@ -7,7 +7,7 @@ spawn subagent · anthropic/claude-opus-5@medium (Watching the build until stopp
 It is running.
 
 
- 🐍 Subagent tame-adder ended: parent session closed
+ 🐍 Subagent adder ended: parent session closed
 
 
 

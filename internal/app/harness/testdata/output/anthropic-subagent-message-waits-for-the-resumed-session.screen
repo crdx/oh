@@ -7,8 +7,8 @@ spawn subagent · anthropic/claude-opus-5@medium (Reading the logs from the star
 It is reading.
 
 
- 🐍 Subagent tame-adder has interjected
- 🐍 Subagent tame-adder ended: parent session closed
+ 🐍 Subagent adder has interjected
+ 🐍 Subagent adder ended: parent session closed
 
 
 

@@ -7,7 +7,7 @@ spawn subagent · codex/gpt-5.6-sol@medium (Finding where the config loads)
 A subagent is looking in internal.
 
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 It found the loader in config.go.
@@ -21,7 +21,7 @@ send tame-adder (Finding where the config loads)
 I asked it again.
 
 
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has finished
 
 
 Its tests are in config_test.go.

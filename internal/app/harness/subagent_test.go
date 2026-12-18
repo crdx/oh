@@ -416,7 +416,7 @@ func TestAMidRunMessageJoinsTheBatchAheadOfTheFinishes(t *testing.T) {
 	if len(reports) != 2 || !reports[0].IsMessage() || reports[0].Message != "Is the parser in scope?" || reports[1].IsMessage() {
 		t.Errorf("reported %+v", reports)
 	}
-	if notice := reports[0].Notice(""); notice != "Subagent tame-adder has interjected" {
+	if notice := reports[0].Notice(""); notice != "Subagent adder has interjected" {
 		t.Errorf("drew %q", notice)
 	}
 }
@@ -438,9 +438,9 @@ func TestAnAliasedChildIsHeadedByItsNameAndAlias(t *testing.T) {
 	}
 	reports := completionReports(due)
 	for index, want := range []string{
-		"Subagent tame-adder (core) has interjected",
-		"Subagent tame-adder (core) has finished",
-		"Subagent tame-alpaca has finished",
+		"Subagent adder (core) has interjected",
+		"Subagent adder (core) has finished",
+		"Subagent alpaca has finished",
 	} {
 		if notice := reports[index].Notice(aliasOf(reports[index].Name)); notice != want {
 			t.Errorf("drew %q, want %q", notice, want)

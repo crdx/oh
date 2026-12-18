@@ -4,9 +4,20 @@ import (
 	"errors"
 	"math/rand/v2"
 	"regexp"
+	"strings"
 )
 
-var namePattern = regexp.MustCompile(`^[a-z]+-[a-z]+$`)
+const nameSeparator = "-"
+
+var namePattern = regexp.MustCompile(`^[a-z]+` + nameSeparator + `[a-z]+$`)
+
+func joinName(adjective string, animal string) string {
+	return adjective + nameSeparator + animal
+}
+
+func splitName(name string) (string, string, bool) {
+	return strings.Cut(name, nameSeparator)
+}
 
 func newName(directory string) (string, error) {
 	names, err := StoredNames(directory)
@@ -24,7 +35,7 @@ func newName(directory string) (string, error) {
 
 	for offset := range total {
 		index := (start + offset) % total
-		candidate := adjectives[index/len(animals)] + "-" + animals[index%len(animals)]
+		candidate := joinName(adjectives[index/len(animals)], animals[index%len(animals)])
 		if !takenNames[candidate] {
 			return candidate, nil
 		}

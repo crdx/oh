@@ -8,8 +8,8 @@
 A subagent is looking in /revoked.\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\tame-adder\e]8;;\e\\ failed: tame-adder cannot take a follow-up: /revoked is not a directory you \e[0m\r
-\e[48;2;48;58;67m    can read                                                                                        \e[0m\r
+\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ failed: tame-adder cannot take a follow-up: /revoked is not a directory you can  \e[0m\r
+\e[48;2;48;58;67m    read                                                                                            \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
 It found the loader in config.go, but it could not take my second question.\e[?25h\e[?2026l\r

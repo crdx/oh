@@ -554,7 +554,7 @@ func TestASubagentCompletionNoticeLinksItsNameButNotItsAlias(t *testing.T) {
 		SessionName:  "tame-impala",
 		SubagentName: "tame-adder",
 	})
-	linkedName := link.RenderURL("tame-adder", address)
+	linkedName := link.RenderURL("adder", address)
 	drawn := screenOutput.String()
 	for _, want := range []string{
 		"Subagent " + linkedName + " (goose-two) has interjected",
@@ -564,7 +564,7 @@ func TestASubagentCompletionNoticeLinksItsNameButNotItsAlias(t *testing.T) {
 			t.Errorf("notices do not contain %q in %q", want, drawn)
 		}
 	}
-	for _, hidden := range []string{"question", "complete", link.RenderURL("tame-adder (goose-two)", address)} {
+	for _, hidden := range []string{"question", "complete", link.RenderURL("adder (goose-two)", address)} {
 		if strings.Contains(drawn, hidden) {
 			t.Errorf("notices contain %q in %q", hidden, drawn)
 		}
@@ -576,14 +576,14 @@ func TestASubagentReportIsOneLine(t *testing.T) {
 		report subagentrecord.Report
 		want   string
 	}{
-		{subagentrecord.Report{Name: "tame-adder", Message: "Is the\nparser in scope?"}, "Subagent tame-adder has interjected"},
-		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done, Answer: "first\n\nsecond"}, "Subagent tame-adder has finished"},
-		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done}, "Subagent tame-adder has finished"},
+		{subagentrecord.Report{Name: "tame-adder", Message: "Is the\nparser in scope?"}, "Subagent adder has interjected"},
+		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done, Answer: "first\n\nsecond"}, "Subagent adder has finished"},
+		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done}, "Subagent adder has finished"},
 		{
 			subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Failed, Answer: "partial", Failure: "request\nfailed"},
-			"Subagent tame-adder failed: request failed",
+			"Subagent adder failed: request failed",
 		},
-		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Ended, Answer: "partial"}, "Subagent tame-adder ended"},
+		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Ended, Answer: "partial"}, "Subagent adder ended"},
 	} {
 		if got := test.report.Notice(""); got != test.want {
 			t.Errorf("got %q, want %q", got, test.want)

@@ -8,7 +8,7 @@ send tame-adder (Watching the build until stopped)
 It is working.
 
 
- 🐍 Subagent tame-adder ended: parent process ended before the subagent completed
+ 🐍 Subagent adder ended: parent process ended before the subagent completed
 
 
 

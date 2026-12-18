@@ -267,8 +267,9 @@ func DrawnNotices(event agent.Event, drawing NoticeDrawing) ([]Notice, bool) {
 		for index, report := range reports {
 			notice := Notice{Text: report.Notice(drawing.Introductions.SubagentAlias(report.Name)), Mark: session.Emoji(report.Name)}
 			if drawing.SessionName != "" {
+				animal, _ := session.Animal(report.Name)
 				notice.Link = NoticeLink{
-					Text: report.Name,
+					Text: animal,
 					URL: toolresult.SubagentURL(toolresult.SubagentReference{
 						SessionName:  drawing.SessionName,
 						SubagentName: report.Name,

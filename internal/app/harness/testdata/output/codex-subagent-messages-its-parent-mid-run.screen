@@ -6,7 +6,7 @@ spawn subagent · codex/gpt-5.6-sol@medium (Finding where the parser lives)
 probe probe 1L
 
 
- 🐍 Subagent tame-adder has interjected
+ 🐍 Subagent adder has interjected
 
 
 send tame-adder (Finding where the parser lives)
@@ -14,8 +14,8 @@ send tame-adder (Finding where the parser lives)
 Asked it to check the tests too.
 
 
- 🐍 Subagent tame-adder has interjected
- 🐍 Subagent tame-adder has finished
+ 🐍 Subagent adder has interjected
+ 🐍 Subagent adder has finished
 
 
 The tests are in parse_test.go.

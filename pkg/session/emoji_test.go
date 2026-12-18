@@ -39,3 +39,19 @@ func TestARetiredAnimalKeepsItsEmojiForTheSessionsNamedAfterIt(t *testing.T) {
 		}
 	}
 }
+
+func TestAnAnimalIsTheNameWithoutItsAdjective(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		animal string
+		found  bool
+	}{
+		{"frugal-otter", "otter", true},
+		{"tame-impala", "impala", true},
+		{"plain", "plain", false},
+	} {
+		if animal, found := Animal(test.name); animal != test.animal || found != test.found {
+			t.Errorf("%s gave %q, %t; want %q, %t", test.name, animal, found, test.animal, test.found)
+		}
+	}
+}

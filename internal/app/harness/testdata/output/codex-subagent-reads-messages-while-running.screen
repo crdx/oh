@@ -9,8 +9,8 @@ send tame-alpaca (Finding where the config loads)
 Both are working.
 
 
- 🐍 Subagent tame-adder has finished
- 🦙 Subagent tame-alpaca has finished
+ 🐍 Subagent adder has finished
+ 🦙 Subagent alpaca has finished
 
 
 status all
