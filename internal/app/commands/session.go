@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	sessionArgumentUsage   = "[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]"
+	sessionArgumentUsage   = "[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [--from <session>]"
 	sessionCompletionUsage = "[<options>]"
 	optionMarker           = "-"
 )

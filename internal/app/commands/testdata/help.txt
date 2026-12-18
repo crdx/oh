@@ -6,7 +6,7 @@ Commands
   /edit     <target>
   /info
   /open     <target>
-  /new      [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]
+  /new      [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [--from <session>]
   /reply
   /forward  <port>
   /grant    {r|rw} <path>...
@@ -14,7 +14,7 @@ Commands
   /revoke   <target>...
   /tasks
   /subs
-  /fork     [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]
+  /fork     [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [--from <session>]
 
 Targets
   agents-file        Project instructions (AGENTS.md and AGENTS.local.md)

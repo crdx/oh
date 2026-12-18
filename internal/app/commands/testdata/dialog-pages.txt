@@ -59,7 +59,7 @@
          │   /edit     <target>                                                      ░│
          │   /info                                                                   █│
          │   /open     <target>                                                      ░│
-         │   /new      [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f         ░│
+         │   /new      [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [--from     ░│
          │             <session>]                                                    ░│
          │   /reply                                                                  ░│
          ╰────────────────────────────────────────────────────────────────────────────╯

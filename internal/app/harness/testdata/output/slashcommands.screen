@@ -421,7 +421,7 @@ Run the tests.
 === 66 enter on an option missing its value shows the usage ===
  ╭────────────────────────────────────────────────────────╮
  │ Usage: /new [-m <model>] [-c <flags>] [-t <tool>]...   │
- │ [--yolo] [-f <session>] (prepend a space to send)      │
+ │ [--yolo] [--from <session>] (prepend a space to send)  │
 ─┴────────────────────────────────────────────────────────┴─
 /new -m
 › -m  pick which model to use
@@ -493,7 +493,7 @@ Run the tests.
 === 76 enter on a bare model beside -m shows the usage ===
  ╭────────────────────────────────────────────────────────╮
  │ Usage: /new [-m <model>] [-c <flags>] [-t <tool>]...   │
- │ [--yolo] [-f <session>] (prepend a space to send)      │
+ │ [--yolo] [--from <session>] (prepend a space to send)  │
 ─┴────────────────────────────────────────────────────────┴─
 /new sonnet -m opus
 ────────────────────────────────────────────────────────────

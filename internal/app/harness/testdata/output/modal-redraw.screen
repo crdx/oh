@@ -10,9 +10,9 @@
        │   /info                                                 ░│
        │   /open  <target>                                       ░│
        │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
        │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
        ╰──────────────────────────────────────────────────────────╯
 === empty session / second scroll ===
 
@@ -25,9 +25,9 @@
        │   /info                                                 ░│
        │   /open  <target>                                       ░│
        │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
        │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
        │                                                         ░│
        ╰──────────────────────────────────────────────────────────╯
 === fresh session / first scroll ===
@@ -42,9 +42,9 @@
        │   /info                                                 ░│
        │   /open  <target>                                       ░│
        │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
        │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
        ╰──────────────────────────────────────────────────────────╯
 === fresh session / second scroll ===
 
@@ -57,9 +57,9 @@
        │   /info                                                 ░│
        │   /open  <target>                                       ░│
        │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
        │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
        │                                                         ░│
        ╰──────────────────────────────────────────────────────────╯
 === full screen / first scroll ===
@@ -74,9 +74,9 @@ An answ│          name|system-prompt|<target>}                   █│
  A ques│   /info                                                 ░│
        │   /open  <target>                                       ░│
        │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-An answ│          [--yolo] [-f <session>]                        ░│
+An answ│          [--yolo] [--from <session>]                    ░│
        │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-───────│          [--yolo] [-f <session>]                        ░│───────
+───────│          [--yolo] [--from <session>]                    ░│───────
        ╰──────────────────────────────────────────────────────────╯
 ──────────────────────────────────────────────────────────────────────────
 === full screen / second scroll ===
@@ -90,9 +90,9 @@ An answ│   /ctx                                                  █│
        │   /info                                                 ░│
  A ques│   /open  <target>                                       ░│
        │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
 An answ│   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
 ───────│                                                         ░│───────
        ╰──────────────────────────────────────────────────────────╯
 ──────────────────────────────────────────────────────────────────────────
@@ -108,9 +108,9 @@ An answ│   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
 An answ│   /info                                                 ░│
        │   /open  <target>                                       ░│
 ───────│   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│───────
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
 ───────│   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│───────
-       │          [--yolo] [-f <session>]                        ░│
+       │          [--yolo] [--from <session>]                    ░│
        ╰──────────────────────────────────────────────────────────╯
 === short conversation / second scroll ===
 
@@ -123,8 +123,8 @@ An answ│   /info                                                 ░│
        │   /info                                                 ░│
 An answ│   /open  <target>                                       ░│
        │   /new   [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-───────│          [--yolo] [-f <session>]                        ░│───────
+───────│          [--yolo] [--from <session>]                    ░│───────
        │   /fork  [-m <model>] [-c <flags>] [-t <tool>]...       ░│
-───────│          [--yolo] [-f <session>]                        ░│───────
+───────│          [--yolo] [--from <session>]                    ░│───────
        │                                                         ░│
        ╰──────────────────────────────────────────────────────────╯

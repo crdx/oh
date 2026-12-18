@@ -519,6 +519,19 @@ func TestCommandsRejectUnknownOrExtraTargets(t *testing.T) {
 	}
 }
 
+func TestSessionUsageNamesOnlyAcceptedOptions(t *testing.T) {
+	for word := range strings.FieldsSeq(sessionArgumentUsage) {
+		name := strings.TrimSuffix(strings.TrimPrefix(word, "["), "]...")
+		name = strings.TrimSuffix(name, "]")
+		if !strings.HasPrefix(name, optionMarker) {
+			continue
+		}
+		if _, isOption := findSessionOption(name); !isOption {
+			t.Errorf("usage names unaccepted option %q", name)
+		}
+	}
+}
+
 func TestAModelThatCannotBeResolvedLeavesTheCommandToBeCorrected(t *testing.T) {
 	commands := newCommandRegistry(t, commandEnvironment{
 		startSession: func(SessionStart) error {

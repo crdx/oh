@@ -6,7 +6,7 @@
   /edit     \e[38;2;150;152;150m<target>\e[0m
   /info
   /open     \e[38;2;150;152;150m<target>\e[0m
-  /new      \e[38;2;150;152;150m[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]\e[0m
+  /new      \e[38;2;150;152;150m[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [--from <session>]\e[0m
   /reply
   /forward  \e[38;2;150;152;150m<port>\e[0m
   /grant    \e[38;2;150;152;150m{r|rw} <path>...\e[0m
@@ -14,7 +14,7 @@
   /revoke   \e[38;2;150;152;150m<target>...\e[0m
   /tasks
   /subs
-  /fork     \e[38;2;150;152;150m[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [-f <session>]\e[0m
+  /fork     \e[38;2;150;152;150m[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [--from <session>]\e[0m
 
 \e[38;2;129;162;190mTargets\e[0m
   agents-file        \e[38;2;150;152;150mProject instructions (AGENTS.md and AGENTS.local.md)\e[0m

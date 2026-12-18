@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Show correct flags in help output for /new and /fork
+
 ## [0.42.0] — 2026-12-18
 
 - Browse grants by access and source in the grants dialog
