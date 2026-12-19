@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/commands"
-	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/startup"
 	"crdx.org/oh/internal/app/work"
@@ -32,7 +31,6 @@ func TestGoldenControlLRestoresAnOpenModal(t *testing.T) {
 		rig.drawn.Reset()
 		rig.app.screen = output.NewTerminalOfSize(rig.drawn, columns, lines)
 		rig.app.screen.SetTextSizingSupported(true)
-		rig.app.experimental = experimental.New(map[string]any{string(experimental.RedrawTimingFeedback): true})
 		set, err := commands.New(commands.Options{Workspace: work.At(t.TempDir())})
 		if err != nil {
 			t.Fatal(err)

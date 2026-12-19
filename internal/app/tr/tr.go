@@ -714,7 +714,6 @@ const (
 	StashFailure        = "Could not stash the draft: %s"           // when ^Shift+S cannot stash the draft, with the reason
 	StashRestoreFailure = "Could not restore the stashed draft: %s" // when ^Shift+S cannot restore a stashed draft, with the reason
 	StashCarryFailure   = "Could not carry over stashed drafts: %v" // when a fork cannot copy the stash, with the reason
-	RedrawTime          = "Redrawn in %s"                           // after ^L, with the redraw-timing experiment on
 )
 
 // The clipboard paste. The terminal shows the event name when it asks to share the clipboard. A

@@ -2,18 +2,14 @@ package harness
 
 import (
 	"bytes"
-	"fmt"
 	"strings"
 	"testing"
 	"testing/synctest"
-	"time"
 
-	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/feedback"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/permission"
-	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/ansi"
@@ -73,11 +69,7 @@ func askBeneathTwoCalls(t *testing.T, redraw func(*App)) string {
 		<-broker.Changes()
 		self.onQuestionChange()
 		self.show(self.inputLine)
-		self.experimental = experimental.New(map[string]any{string(experimental.RedrawTimingFeedback): true})
 		redraw(self)
-		if !self.feedback.IsEmpty() {
-			t.Error("ctrl+l covered a standing question with timing feedback")
-		}
 		self.feedback.Dismiss()
 		self.show(self.inputLine)
 
@@ -170,130 +162,13 @@ func submittedMessageRedraw(t *testing.T, columns int, isResized bool) string {
 	return redrawn
 }
 
-func TestControlLWithoutTheExperimentalToggleDoesNotShowTiming(t *testing.T) {
-	var screenOutput bytes.Buffer
-	self := frameEdgeConversation(t, &screenOutput, replayLines)
-	pressControlL(self)
-	if !self.feedback.IsEmpty() {
-		t.Errorf("timing feedback was shown by default: %+v", self.feedback.Message())
-	}
-	if !strings.Contains(screenOutput.String(), ansi.EraseScreen) {
-		t.Error("ctrl+l stopped redrawing without its experimental feedback")
-	}
-}
-
-func TestControlLReportsCompletedRedrawTimeAndDismissesIt(t *testing.T) {
-	var screenOutput bytes.Buffer
-	self := frameEdgeConversation(t, &screenOutput, replayLines)
-	base := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
-	self.now = func() time.Time { return base }
-	self.experimental = experimental.New(map[string]any{string(experimental.RedrawTimingFeedback): true})
-
-	pressControlL(self)
-	if got := self.feedback.Message().Text; got != fmt.Sprintf(tr.RedrawTime, "0ms") {
-		t.Errorf("ctrl+l feedback = %q, want redraw time", got)
-	}
-	if got := self.nextRefresh(base); !got.Equal(base.Add(time.Second)) {
-		t.Errorf("next refresh = %s, want feedback countdown tick", got)
-	}
-	self.feedback.ClearExpired(base.Add(redrawFeedbackDuration))
-	if !self.feedback.IsEmpty() {
-		t.Error("redraw feedback did not expire")
-	}
-}
-
 func TestControlLLeavesStandingSystemWarningsVisible(t *testing.T) {
 	var screenOutput bytes.Buffer
 	self := frameEdgeConversation(t, &screenOutput, replayLines)
 	self.showFeedback(feedback.System, feedback.Message{Text: "recording failed", Status: agent.ErrorStatus})
-	self.experimental = experimental.New(map[string]any{string(experimental.RedrawTimingFeedback): true})
 	pressControlL(self)
 
 	if got := self.feedback.Message().Text; got != "recording failed" {
 		t.Errorf("ctrl+l replaced a standing warning with %q", got)
 	}
-}
-
-func TestRedrawElapsedUsesMillisecondsUntilOneSecond(t *testing.T) {
-	for _, test := range []struct {
-		elapsed time.Duration
-		want    string
-	}{
-		{0, "0ms"},
-		{35 * time.Millisecond, "35ms"},
-		{999 * time.Millisecond, "999ms"},
-		{1500 * time.Millisecond, "1s"},
-	} {
-		if got := redrawElapsed(test.elapsed); got != test.want {
-			t.Errorf("redrawElapsed(%s) = %q, want %q", test.elapsed, got, test.want)
-		}
-	}
-}
-
-type redrawTimingWriter struct {
-	bytes.Buffer
-
-	onWrite func()
-}
-
-func (self *redrawTimingWriter) Write(data []byte) (int, error) {
-	if self.onWrite != nil {
-		self.onWrite()
-		self.onWrite = nil
-	}
-	return self.Buffer.Write(data)
-}
-
-func (self *redrawTimingWriter) WriteString(text string) (int, error) {
-	return self.Write([]byte(text))
-}
-
-func TestControlLMeasuresThroughTheTerminalWrite(t *testing.T) {
-	var initialOutput bytes.Buffer
-	self := frameEdgeConversation(t, &initialOutput, replayLines)
-	base := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
-	current := base
-	self.now = func() time.Time { return current }
-	writer := &redrawTimingWriter{onWrite: func() { current = base.Add(42 * time.Millisecond) }}
-	self.screen = output.NewTerminalOfSize(writer, replayColumns, replayLines)
-	self.experimental = experimental.New(map[string]any{string(experimental.RedrawTimingFeedback): true})
-
-	pressControlL(self)
-	if got := self.feedback.Message().Text; got != fmt.Sprintf(tr.RedrawTime, "42ms") {
-		t.Errorf("feedback = %q, want time through the terminal write", got)
-	}
-}
-
-func TestGoldenControlLShowsRedrawFeedbackOverConversation(t *testing.T) {
-	columnsByName := map[string]int{
-		"wide":   replayColumns,
-		"narrow": narrowColumns,
-	}
-	passes := map[string]func() string{}
-	screens := map[string]func() string{}
-	for name, columns := range columnsByName {
-		passes[name] = func() string { return controlLFeedbackStream(t, columns) }
-		screens[name] = func() string { return shown(t, controlLFeedbackStream(t, columns), columns) }
-	}
-	compareWithGolden(t, "redraw-feedback", ".ansi", passes)
-	compareWithGolden(t, "redraw-feedback", ".screen", screens)
-}
-
-func controlLFeedbackStream(t *testing.T, columns int) string {
-	t.Helper()
-
-	var screenOutput bytes.Buffer
-	self := frameEdgeConversation(t, &screenOutput, replayLines)
-	screenOutput.Reset()
-	self.screen = output.NewTerminalOfSize(&screenOutput, columns, replayLines)
-	self.now = func() time.Time { return time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC) }
-	self.experimental = experimental.New(map[string]any{string(experimental.RedrawTimingFeedback): true})
-	self.show(self.inputLine)
-	pressControlL(self)
-	if got := self.feedback.Message().Text; got != fmt.Sprintf(tr.RedrawTime, "0ms") {
-		t.Errorf("redraw feedback = %q", got)
-	}
-	requireNothingDrawnAboveTheScreen(t, "ctrl+l feedback", screenOutput.String(), replayLines)
-
-	return screenOutput.String()
 }

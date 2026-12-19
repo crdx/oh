@@ -1942,18 +1942,6 @@ func TestEnterInterruptsDefaultsToOffAndCanBeEnabled(t *testing.T) {
 	}
 }
 
-func TestRedrawTimingFeedbackDefaultsToOffAndCanBeEnabled(t *testing.T) {
-	defaults := configFrom(t, "")
-	if value, isSet := defaults.Experimental["redraw_timing_feedback"]; !isSet || value != false {
-		t.Errorf("got experimental defaults %v", defaults.Experimental)
-	}
-
-	enabled := configFrom(t, "[experimental]\nredraw_timing_feedback = true\n")
-	if enabled.Experimental["redraw_timing_feedback"] != true {
-		t.Errorf("got experimental toggles %v", enabled.Experimental)
-	}
-}
-
 func TestAnExperimentalToggleNothingDeclaresIsReportedOnceAndNamesItsFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.toml")
 	if err := writeConfigFile(path, "[experimental]\nretired_thing = true\n"); err != nil {

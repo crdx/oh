@@ -14,7 +14,6 @@ const (
 	CommandStartsTurn      Name = "command_starts_turn"
 	EnterInterrupts        Name = "enter_interrupts"
 	MaximumRunningTasks    Name = "maximum_running_tasks"
-	RedrawTimingFeedback   Name = "redraw_timing_feedback"
 	UserCommandTimeout     Name = "user_command_timeout"
 	ResponseTimeout        Name = "response_timeout"
 	StreamIdleTimeout      Name = "stream_idle_timeout"
@@ -49,7 +48,6 @@ var toggleKinds = map[Name]Kind{
 	CommandStartsTurn:      BooleanKind,
 	EnterInterrupts:        BooleanKind,
 	MaximumRunningTasks:    WholeNumberKind,
-	RedrawTimingFeedback:   BooleanKind,
 	UserCommandTimeout:     DurationKind,
 	ResponseTimeout:        DurationKind,
 	StreamIdleTimeout:      DurationKind,

@@ -73,7 +73,6 @@ import (
 
 const (
 	configReloadConfirmationDuration = 10 * time.Second
-	redrawFeedbackDuration           = 2 * time.Second
 	focusLossGrace                   = 5 * time.Second
 	queuedNoticeDelay                = 100 * time.Millisecond
 )
@@ -465,20 +464,7 @@ func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, 
 
 	if isRedrawKey(keypress) && !inputLine.IsPasting() {
 		self.feedback.Dismiss()
-		isRedrawTimingEnabled := self.experimental.IsEnabled(experimental.RedrawTimingFeedback)
-		var startedAt time.Time
-		if isRedrawTimingEnabled {
-			startedAt = self.getNow()
-		}
 		self.redraw()
-		if isRedrawTimingEnabled && self.feedback.IsEmpty() && !self.isAwaitingAnswer() {
-			self.showFeedback(feedback.Command, feedback.Message{
-				Text:         fmt.Sprintf(tr.RedrawTime, redrawElapsed(self.getNow().Sub(startedAt))),
-				Status:       agent.InfoStatus,
-				DismissAfter: redrawFeedbackDuration,
-			})
-			self.show(inputLine)
-		}
 		return true
 	}
 
@@ -1227,14 +1213,6 @@ func (self *App) getViewIcon() (string, bool) {
 
 func isRedrawKey(keypress key.Key) bool {
 	return keypress.Code == key.Rune && keypress.Value == 'l' && keypress.Mod == key.Ctrl
-}
-
-func redrawElapsed(elapsedTime time.Duration) string {
-	if elapsedTime < time.Second {
-		return fmt.Sprintf("%dms", elapsedTime.Round(time.Millisecond).Milliseconds())
-	}
-
-	return util.CompactDuration(elapsedTime)
 }
 
 func stopKeyCause(keypress key.Key) interrupt.Cause {

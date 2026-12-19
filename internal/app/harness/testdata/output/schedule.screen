@@ -47,9 +47,6 @@
 === git status alone outside a repository ===
       +0s
      +10s
-=== redraw feedback ticks at its own start and expires ===
-      +1s  Redrawn in 42ms (dismissing in 1s)
-      +2s
 === running turn ===
       +0s  ✦·· ─ 0m 0m ─ rxw snlg ─ workspace ─ GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/?
    +125ms  ·✦· ─ 0m 0m ─ rxw snlg ─ workspace ─ GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/?

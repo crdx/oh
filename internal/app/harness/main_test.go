@@ -6213,7 +6213,6 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"frame-edges":              {".screen"},
 		"recovered-session":        {".screen"},
 		"modal-redraw":             {".screen"},
-		"redraw-feedback":          {".ansi", ".screen"},
 		"submitted-message-redraw": {".ansi", ".screen"},
 		"readline-bindings":        {".ansi", ".screen"},
 		"resume-arguments":         {".txt"},
@@ -11855,7 +11854,7 @@ func TestReloadingExperimentalTogglesLeavesTheConversation(t *testing.T) {
 
 	for _, body := range []string{
 		"[experimental]\nenter_interrupts = true\n",
-		"[experimental]\nenter_interrupts = true\nredraw_timing_feedback = true\n",
+		"[experimental]\nenter_interrupts = true\ncommand_starts_turn = false\n",
 	} {
 		beforeReload := screenOutput.Len()
 		writeLiveConfig(t, path, body)
@@ -12796,19 +12795,19 @@ func TestReloadingConfigChangesTheEditorAndToolOutputLimit(t *testing.T) {
 
 func TestReloadingConfigLeavesExperimentalToggles(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.toml")
-	writeLiveConfig(t, path, "[experimental]\nredraw_timing_feedback = true\nenter_interrupts = false\n")
+	writeLiveConfig(t, path, "[experimental]\ncommand_starts_turn = false\nenter_interrupts = false\n")
 
 	self := testConversation(t, &bytes.Buffer{})
 	prepareLiveConfig(t, self, path)
 
-	if !self.experimental.IsEnabled(experimental.RedrawTimingFeedback) || self.experimental.IsEnabled(experimental.EnterInterrupts) {
+	if self.experimental.IsEnabled(experimental.CommandStartsTurn) || self.experimental.IsEnabled(experimental.EnterInterrupts) {
 		t.Fatal("the toggles were not read from the configuration")
 	}
 
-	writeLiveConfig(t, path, "[experimental]\nredraw_timing_feedback = false\nenter_interrupts = true\n")
+	writeLiveConfig(t, path, "[experimental]\ncommand_starts_turn = true\nenter_interrupts = true\n")
 	settleLiveConfig(t, self)
 
-	if !self.experimental.IsEnabled(experimental.RedrawTimingFeedback) || self.experimental.IsEnabled(experimental.EnterInterrupts) {
+	if self.experimental.IsEnabled(experimental.CommandStartsTurn) || self.experimental.IsEnabled(experimental.EnterInterrupts) {
 		t.Error("the reload changed the toggles read at startup")
 	}
 }
@@ -13233,7 +13232,6 @@ const (
 	feedbackSurvivesBackspace
 	feedbackClearedByControlD
 	feedbackClearedByControlL
-	feedbackTimedByControlL
 	feedbackSurvivingADismissKey
 	feedbackClearedByTurnCompletion
 	feedbackStorageWarnings
@@ -13303,7 +13301,6 @@ func TestGoldenFeedbackDrawsEveryVisibleState(t *testing.T) {
 		"backspace leaves feedback":         feedbackSurvivesBackspace,
 		"ctrl+d clears feedback":            feedbackClearedByControlD,
 		"ctrl+l clears feedback by default": feedbackClearedByControlL,
-		"ctrl+l shows experimental timing":  feedbackTimedByControlL,
 		"a warning survives escape":         feedbackSurvivingADismissKey,
 		"turn completion clears it":         feedbackClearedByTurnCompletion,
 		"combined storage warnings":         feedbackStorageWarnings,
@@ -13520,13 +13517,9 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		self.handleCommand("/unknown")
 		self.show(inputLine)
 		self.handleKeypressAndShowInput(inputLine, nil, feedbackKeys[scenario])
-	case feedbackClearedByControlL, feedbackTimedByControlL:
+	case feedbackClearedByControlL:
 		self.handleCommand("/unknown")
 		self.show(inputLine)
-		if scenario == feedbackTimedByControlL {
-			self.experimental = experimental.New(map[string]any{string(experimental.RedrawTimingFeedback): true})
-			self.now = func() time.Time { return time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC) }
-		}
 		pressControlL(self)
 	case feedbackSurvivingADismissKey:
 		self.notifyFailure("chat.md recording disabled: transcript append failed")
@@ -14884,20 +14877,19 @@ func TestGoldenTheRedrawScheduleRunsWhenItRanBefore(t *testing.T) {
 	isolateGoldenGit(t)
 
 	passes := map[string]func() string{
-		"running turn":                                       goldenSchedulePass(t, true, 0, 2*time.Second),
-		"running turn with a slow pass":                      goldenSchedulePass(t, true, 40*time.Millisecond, 2*time.Second),
-		"running turn with a pass past due":                  goldenSchedulePass(t, true, 200*time.Millisecond, 2*time.Second),
-		"waiting between turns":                              goldenSchedulePass(t, false, 0, 3*time.Second),
-		"turn timer alone on a slow loop":                    goldenTimerSchedulePass(t, 200*time.Millisecond, 3*time.Minute),
-		"clock alone to the minute":                          goldenClockSchedulePass(t, "15:04", 3*time.Minute),
-		"clock alone to the second":                          goldenClockSchedulePass(t, "15:04:05", 3*time.Second),
-		"confirmation feedback ticks down to its dismissal":  goldenFeedbackSchedulePass(t, configReloadConfirmationDuration+time.Second, configReloadConfirmationDuration, tr.ReloadConfirmation),
-		"redraw feedback ticks at its own start and expires": goldenFeedbackSchedulePass(t, redrawFeedbackDuration+time.Second, redrawFeedbackDuration, fmt.Sprintf(tr.RedrawTime, "42ms")),
-		"a finished task lingers on the bar and then goes":   goldenTaskSchedulePass(t, 3*time.Second, 40*time.Second),
-		"default bar between turns outside a repository":     goldenDefaultBarSchedulePass(t, false, 16*time.Second),
-		"default bar during a turn outside a repository":     goldenDefaultBarSchedulePass(t, true, time.Second),
-		"git status alone outside a repository":              goldenGitStatusSchedulePass(t, workspaceMarker, 11*time.Second),
-		"git status alone in a repository":                   goldenGitStatusSchedulePass(t, goldenGitRepository(t, goldenCleanRepository), 11*time.Second),
+		"running turn":                                      goldenSchedulePass(t, true, 0, 2*time.Second),
+		"running turn with a slow pass":                     goldenSchedulePass(t, true, 40*time.Millisecond, 2*time.Second),
+		"running turn with a pass past due":                 goldenSchedulePass(t, true, 200*time.Millisecond, 2*time.Second),
+		"waiting between turns":                             goldenSchedulePass(t, false, 0, 3*time.Second),
+		"turn timer alone on a slow loop":                   goldenTimerSchedulePass(t, 200*time.Millisecond, 3*time.Minute),
+		"clock alone to the minute":                         goldenClockSchedulePass(t, "15:04", 3*time.Minute),
+		"clock alone to the second":                         goldenClockSchedulePass(t, "15:04:05", 3*time.Second),
+		"confirmation feedback ticks down to its dismissal": goldenFeedbackSchedulePass(t, configReloadConfirmationDuration+time.Second, configReloadConfirmationDuration, tr.ReloadConfirmation),
+		"a finished task lingers on the bar and then goes":  goldenTaskSchedulePass(t, 3*time.Second, 40*time.Second),
+		"default bar between turns outside a repository":    goldenDefaultBarSchedulePass(t, false, 16*time.Second),
+		"default bar during a turn outside a repository":    goldenDefaultBarSchedulePass(t, true, time.Second),
+		"git status alone outside a repository":             goldenGitStatusSchedulePass(t, workspaceMarker, 11*time.Second),
+		"git status alone in a repository":                  goldenGitStatusSchedulePass(t, goldenGitRepository(t, goldenCleanRepository), 11*time.Second),
 	}
 
 	compareWithGolden(t, "schedule", ".ansi", passes)

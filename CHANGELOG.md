@@ -12,6 +12,7 @@
 - Remove cache rebuild notices
 - Read experimental toggles only when oh starts
 - Remove image previews under read calls
+- Remove redraw timing feedback
 
 ## [0.43.4] — 2026-12-19
 
