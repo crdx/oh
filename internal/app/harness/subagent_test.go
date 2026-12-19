@@ -235,17 +235,6 @@ func TestCompletionsWaitOutTheConfiguredDebounce(t *testing.T) {
 	if !conversation.children.deliveryAt.Equal(firstDeadline) {
 		t.Fatalf("a configured debounce delivers at %v, want %v", conversation.children.deliveryAt, firstDeadline)
 	}
-	conversation.experimental.Replace(map[string]any{string(experimental.SubagentDebounce): "2s"})
-	conversation.subagentEvent(finished("tame-alpaca", "second"))
-	if !conversation.children.deliveryAt.Equal(firstDeadline) {
-		t.Fatalf("a reload moved the open window to %v", conversation.children.deliveryAt)
-	}
-	conversation.children.reportsDue = nil
-
-	conversation.subagentEvent(finished("tame-adder", "third"))
-	if want := current.Add(2 * time.Second); !conversation.children.deliveryAt.Equal(want) {
-		t.Errorf("a reloaded debounce delivers at %v, want %v", conversation.children.deliveryAt, want)
-	}
 }
 
 var progressReport = regexp.MustCompile(`\x1b\]9;4;[0-9]\x1b\\`)

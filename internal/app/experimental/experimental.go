@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"sync/atomic"
 	"time"
 )
 
@@ -111,18 +110,11 @@ func (self Kind) accepts(value any) bool {
 }
 
 type Toggles struct {
-	values atomic.Pointer[map[string]any]
+	values map[string]any
 }
 
 func New(values map[string]any) *Toggles {
-	toggles := &Toggles{}
-	toggles.Replace(values)
-	return toggles
-}
-
-func (self *Toggles) Replace(values map[string]any) {
-	replacement := maps.Clone(values)
-	self.values.Store(&replacement)
+	return &Toggles{values: maps.Clone(values)}
 }
 
 func (self *Toggles) IsEnabled(name Name) bool {
@@ -161,11 +153,7 @@ func read[T any](toggles *Toggles, name Name) (T, bool) {
 	if toggles == nil {
 		return absent, false
 	}
-	values := toggles.values.Load()
-	if values == nil {
-		return absent, false
-	}
-	value, exists := (*values)[string(name)]
+	value, exists := toggles.values[string(name)]
 	if !exists {
 		return absent, false
 	}

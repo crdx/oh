@@ -301,7 +301,6 @@ type LiveConfig struct {
 	Theme              style.Theme
 	ToolOutputBytes    int
 	Permissions        permission.Set
-	Experimental       map[string]any
 	ResyncThreshold    time.Duration
 	Subagent           Subagent
 	SelectionDefaults  model.Defaults
@@ -339,7 +338,6 @@ func (self Config) BuildLive(registry segment.Registry) (LiveConfig, error) {
 		Theme:              self.Ui.Theme,
 		ToolOutputBytes:    self.Defaults.ToolOutput.Bytes,
 		Permissions:        permissions,
-		Experimental:       maps.Clone(self.Experimental),
 		ResyncThreshold:    self.Agent.Resync.Duration,
 		Subagent:           self.Subagent,
 		SelectionDefaults:  self.Defaults.ForSelections(),

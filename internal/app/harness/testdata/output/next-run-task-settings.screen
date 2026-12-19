@@ -1,6 +1,8 @@
 === request settings ===
 Reloaded the config:
 config.toml: experimental.response_timeout, experimental.stream_idle_timeout
+applies when oh next starts: experimental.response_timeout, experimental.stream_idle_timeout
 === task settings ===
 Reloaded the config:
 config.toml: experimental.background_after_seconds, experimental.maximum_running_tasks
+applies when oh next starts: experimental.background_after_seconds, experimental.maximum_running_tasks

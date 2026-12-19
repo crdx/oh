@@ -1937,12 +1937,8 @@ func TestEnterInterruptsDefaultsToOffAndCanBeEnabled(t *testing.T) {
 	}
 
 	enabled := configFrom(t, "[experimental]\nenter_interrupts = true\n")
-	live, err := enabled.BuildLive(testSegments())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if live.Experimental["enter_interrupts"] != true {
-		t.Errorf("got live experimental toggles %v", live.Experimental)
+	if enabled.Experimental["enter_interrupts"] != true {
+		t.Errorf("got experimental toggles %v", enabled.Experimental)
 	}
 }
 
@@ -1953,32 +1949,8 @@ func TestRedrawTimingFeedbackDefaultsToOffAndCanBeEnabled(t *testing.T) {
 	}
 
 	enabled := configFrom(t, "[experimental]\nredraw_timing_feedback = true\n")
-	live, err := enabled.BuildLive(testSegments())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if live.Experimental["redraw_timing_feedback"] != true {
-		t.Errorf("got live experimental toggles %v", live.Experimental)
-	}
-}
-
-func TestAnExperimentalToggleIsCarriedToTheLiveConfiguration(t *testing.T) {
-	config := configFrom(t, `
-		[experimental]
-		quiet_rounds = true
-		rounds = 3
-	`)
-
-	live, err := config.BuildLive(testSegments())
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if live.Experimental["quiet_rounds"] != true {
-		t.Errorf("got toggles %v", live.Experimental)
-	}
-	if live.Experimental["rounds"] != int64(3) {
-		t.Errorf("got toggles %v", live.Experimental)
+	if enabled.Experimental["redraw_timing_feedback"] != true {
+		t.Errorf("got experimental toggles %v", enabled.Experimental)
 	}
 }
 

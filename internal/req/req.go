@@ -12,7 +12,6 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
-	"sync"
 	"sync/atomic"
 	"time"
 
@@ -34,10 +33,6 @@ type Client struct {
 	idleChecks            time.Duration
 	now                   func() time.Time
 	observer              Observer
-	streamTimeouts        func() StreamTimeouts
-	streamMutex           sync.Mutex
-	streamHTTP            *http.Client
-	streamResponseTimeout time.Duration
 	compression           Compression
 	isCompressionRejected atomic.Bool
 }
@@ -211,11 +206,10 @@ func (self *Client) postJSON(
 }
 
 func (self *Client) do(request *http.Request, requestBody []byte) (io.ReadCloser, http.Header, error) {
-	client, idleTimeout := self.streamSettings()
 	var watchdog *idleWatchdog
-	if idleTimeout > 0 {
+	if self.idle > 0 {
 		ctx, cancel := context.WithCancel(request.Context())
-		watchdog = newIdleWatchdog(idleTimeout, self.idleChecks, self.now, cancel)
+		watchdog = newIdleWatchdog(self.idle, self.idleChecks, self.now, cancel)
 		request = request.WithContext(ctx)
 	}
 
@@ -231,7 +225,7 @@ func (self *Client) do(request *http.Request, requestBody []byte) (io.ReadCloser
 		})
 	}
 
-	response, err := client.Do(request)
+	response, err := self.http.Do(request)
 	if err != nil {
 		if watchdog != nil {
 			err = watchdog.explain(err)

@@ -158,16 +158,7 @@ func TestAToggleOfTheWrongKindReadsAsItsFallback(t *testing.T) {
 	}
 }
 
-func TestReplacingTogglesIsSeenByLaterReads(t *testing.T) {
-	toggles := New(map[string]any{"quiet": true})
-	toggles.Replace(map[string]any{"quiet": false})
-
-	if toggles.IsEnabled("quiet") {
-		t.Error("the replaced toggle is still enabled")
-	}
-}
-
-func TestTogglesReplacedFromTheirSourceAreNotChangedByLaterWritesToIt(t *testing.T) {
+func TestTogglesAreNotChangedByLaterWritesToTheirSource(t *testing.T) {
 	values := map[string]any{"quiet": true}
 	toggles := New(values)
 	values["quiet"] = false
@@ -247,10 +238,6 @@ func TestDurationSettingsRequireAPositiveDuration(t *testing.T) {
 			toggles := New(nil)
 			if got := toggles.GetDuration(setting, time.Minute); got != time.Minute {
 				t.Errorf("got missing duration %s", got)
-			}
-			toggles.Replace(map[string]any{string(setting): "2m"})
-			if got := toggles.GetDuration(setting, time.Minute); got != 2*time.Minute {
-				t.Errorf("got replaced duration %s", got)
 			}
 		})
 	}

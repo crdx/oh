@@ -20,7 +20,7 @@ const EndpointVariable = "OH_ENDPOINT_URL"
 type EndpointSettings struct {
 	OverrideURL    string
 	OllamaHost     string
-	StreamTimeouts func() req.StreamTimeouts
+	StreamTimeouts req.StreamTimeouts
 }
 
 const (
@@ -36,7 +36,7 @@ type Client interface {
 	agent.State
 	SystemPrompt() string
 	ObserveHTTP(observer req.Observer)
-	TakeStreamTimeoutsFrom(source func() req.StreamTimeouts)
+	TakeStreamTimeouts(timeouts req.StreamTimeouts)
 }
 
 type Connection struct {
@@ -75,7 +75,7 @@ func Connect(choice model.Choice, selection model.Selection, endpoints EndpointS
 		return nil, err
 	}
 
-	connection.TakeStreamTimeoutsFrom(endpoints.StreamTimeouts)
+	connection.TakeStreamTimeouts(endpoints.StreamTimeouts)
 
 	if connection.Search == nil {
 		tokens, address := codexCredentials(endpoints.OverrideURL)

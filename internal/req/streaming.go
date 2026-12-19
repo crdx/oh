@@ -26,30 +26,11 @@ func newStreamingHTTP(responseTimeout time.Duration) *http.Client {
 	return &http.Client{Transport: streaming}
 }
 
-func (self *Client) TakeStreamTimeoutsFrom(source func() StreamTimeouts) {
-	self.streamTimeouts = source
-}
-
-func (self *Client) streamSettings() (*http.Client, time.Duration) {
-	if self.streamTimeouts == nil {
-		return self.http, self.idle
+func (self *Client) TakeStreamTimeouts(timeouts StreamTimeouts) {
+	if timeouts.Response > 0 {
+		self.http = newStreamingHTTP(timeouts.Response)
 	}
-	timeouts := self.streamTimeouts()
-	if timeouts.Response <= 0 {
-		timeouts.Response = DefaultStreamTimeout
+	if timeouts.Idle > 0 {
+		self.idle = timeouts.Idle
 	}
-	if timeouts.Idle <= 0 {
-		timeouts.Idle = DefaultStreamTimeout
-	}
-	self.streamMutex.Lock()
-	defer self.streamMutex.Unlock()
-	if self.streamHTTP == nil || self.streamResponseTimeout != timeouts.Response {
-		previous := self.streamHTTP
-		self.streamHTTP = newStreamingHTTP(timeouts.Response)
-		self.streamResponseTimeout = timeouts.Response
-		if previous != nil {
-			previous.CloseIdleConnections()
-		}
-	}
-	return self.streamHTTP, timeouts.Idle
 }

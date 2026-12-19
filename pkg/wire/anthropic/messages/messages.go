@@ -149,8 +149,8 @@ func (self *Client) SetRequestHeader(name string, value string) {
 	self.extraHeader.Set(name, value)
 }
 
-func (self *Client) TakeStreamTimeoutsFrom(source func() req.StreamTimeouts) {
-	self.requests.TakeStreamTimeoutsFrom(source)
+func (self *Client) TakeStreamTimeouts(timeouts req.StreamTimeouts) {
+	self.requests.TakeStreamTimeouts(timeouts)
 }
 
 func (self *Client) IdleAfter(after time.Duration) {

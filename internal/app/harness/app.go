@@ -1922,14 +1922,10 @@ func (self *App) reloadConfig(watchFailure error) bool {
 			self.currentTurn.painter.RenderReasoningAs(self.display.reasoningRendering)
 		}
 		self.toolOutputLimit.Replace(result.LiveConfig.ToolOutputBytes)
-		self.experimental.Replace(result.LiveConfig.Experimental)
 		if isThemeChanged || isViewChanged || isGroupingChanged || isReasoningChanged {
 			defer self.redraw()
 		}
 		self.resyncThreshold = result.LiveConfig.ResyncThreshold
-		if self.tasks != nil {
-			configureTaskManager(self.tasks, self.experimental)
-		}
 		if self.permissions != nil {
 			self.permissions.Replace(result.LiveConfig.Permissions)
 		}

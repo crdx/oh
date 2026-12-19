@@ -2,19 +2,6 @@ package tasks
 
 import "context"
 
-func (self *Manager) SetMaximumRunning(maximumRunning int) {
-	if maximumRunning < 1 {
-		return
-	}
-	self.mutex.Lock()
-	defer self.mutex.Unlock()
-	if self.maximumRunning == maximumRunning {
-		return
-	}
-	self.maximumRunning = maximumRunning
-	self.notifySlotChange()
-}
-
 func (self *Manager) takeSlot(ctx context.Context) error {
 	for {
 		self.mutex.Lock()

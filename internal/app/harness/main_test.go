@@ -6158,7 +6158,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"context-yolo":             {".prompt"},
 		"host-command":             {".ansi", ".screen"},
 		"host-command-running":     {".ansi", ".screen"},
-		"live-task-settings":       {".screen"},
+		"next-run-task-settings":   {".screen"},
 		"stopped-call-names":       {".ansi", ".screen"},
 		"host-command-queued":      {".screen"},
 		"inputblock":               {".ansi", ".screen"},
@@ -11863,6 +11863,28 @@ func TestReloadingConfigRedrawsEarlierThoughtsInTheNewRendering(t *testing.T) {
 	}
 }
 
+func TestReloadingExperimentalTogglesLeavesTheConversation(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	writeLiveConfig(t, path, "")
+
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	prepareLiveConfig(t, self, path)
+	self.recordedEvents = []agent.Event{{Kind: agent.UserMessageEvent, Text: "an earlier message"}}
+
+	for _, body := range []string{
+		"[experimental]\nenter_interrupts = true\n",
+		"[experimental]\nenter_interrupts = true\nredraw_timing_feedback = true\n",
+	} {
+		beforeReload := screenOutput.Len()
+		writeLiveConfig(t, path, body)
+		settleLiveConfig(t, self)
+		if strings.Contains(style.Plain(screenOutput.String()[beforeReload:]), "an earlier message") {
+			t.Errorf("reloading %q redrew the conversation", body)
+		}
+	}
+}
+
 type reloadRedraw struct {
 	before string
 	after  string
@@ -11990,11 +12012,7 @@ func prepareLiveConfigSources(t *testing.T, self *App, sources ...config.Source)
 	} else {
 		self.toolOutputLimit.Replace(live.ToolOutputBytes)
 	}
-	if self.experimental == nil {
-		self.experimental = experimental.New(live.Experimental)
-	} else {
-		self.experimental.Replace(live.Experimental)
-	}
+	self.experimental = experimental.New(settings.Experimental)
 	self.nudge = live.Nudge
 	self.resyncThreshold = live.ResyncThreshold
 	self.speedDial.Configure(live.SpeedDial)
@@ -12094,7 +12112,7 @@ func TestTheReloadConfirmationNamesEveryFileAndWhatItChanged(t *testing.T) {
 			},
 			want: tr.ReloadConfirmation + "\n" +
 				"config.toml: agent.forward_hostname, experimental.enter_interrupts\n" +
-				tr.NextRunReach + ": agent.forward_hostname",
+				tr.NextRunReach + ": agent.forward_hostname, experimental.enter_interrupts",
 		},
 		"one setting named by two files is said once": {
 			changes: []config.SourceChange{
@@ -12795,7 +12813,7 @@ func TestReloadingConfigChangesTheEditorAndToolOutputLimit(t *testing.T) {
 	}
 }
 
-func TestReloadingConfigChangesExperimentalToggles(t *testing.T) {
+func TestReloadingConfigLeavesExperimentalToggles(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.toml")
 	writeLiveConfig(t, path, "[experimental]\nredraw_timing_feedback = true\nenter_interrupts = false\n")
 
@@ -12809,8 +12827,8 @@ func TestReloadingConfigChangesExperimentalToggles(t *testing.T) {
 	writeLiveConfig(t, path, "[experimental]\nredraw_timing_feedback = false\nenter_interrupts = true\n")
 	settleLiveConfig(t, self)
 
-	if self.experimental.IsEnabled(experimental.RedrawTimingFeedback) || !self.experimental.IsEnabled(experimental.EnterInterrupts) {
-		t.Error("the reloaded toggles did not take effect")
+	if !self.experimental.IsEnabled(experimental.RedrawTimingFeedback) || self.experimental.IsEnabled(experimental.EnterInterrupts) {
+		t.Error("the reload changed the toggles read at startup")
 	}
 }
 

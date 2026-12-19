@@ -10,6 +10,7 @@
 - Remove support for Gemini models
 - Stop showing an idle session limit on plans without one
 - Remove cache rebuild notices
+- Read experimental toggles only when oh starts
 
 ## [0.43.4] — 2026-12-19
 
