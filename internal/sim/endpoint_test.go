@@ -96,21 +96,6 @@ func providers() []speaker {
 			},
 		},
 		{
-			name:       "generate-content",
-			format:     sim.Completions,
-			isUnlisted: true,
-			connect: func(t *testing.T, address string) agent.Provider {
-				t.Helper()
-
-				client, err := opencodego.New(address, "token", "fake", agent.GenerateContentWire, "high", 128_000)
-				if err != nil {
-					t.Fatal(err)
-				}
-
-				return client
-			},
-		},
-		{
 			name:                 "ollama",
 			format:               sim.Completions,
 			hasModelCapabilities: true,
@@ -595,7 +580,6 @@ func TestAnAddressThatNoApiAnswersAtIsRefused(t *testing.T) {
 func TestEachApiIsAnsweredWhereverItsPathStands(t *testing.T) {
 	for model, wire := range map[string]string{
 		"muse-spark-1.3-contributor": sim.Responses,
-		"gemini-9":                   sim.GenerateContent,
 	} {
 		t.Run(wire, func(t *testing.T) {
 			scenario := &sim.Scenario{
@@ -651,10 +635,6 @@ func TestAStrictEndpointRefusesARequestNoRealOneWouldTake(t *testing.T) {
 	server := httptest.NewServer(sim.New(conversation))
 	t.Cleanup(server.Close)
 	addresses := sim.New(conversation).Addresses(server.URL)
-	addresses[sim.GenerateContent] = server.URL + "/google/v1beta/models/fake:streamGenerateContent?alt=sse"
-	addresses["unstreamed"] = server.URL + "/google/v1beta/models/fake:streamGenerateContent"
-	addresses["another model"] = server.URL + "/google/v1beta/models/other:streamGenerateContent?alt=sse"
-	instruction := `"systemInstruction":{"parts":[{"text":"You are a helpful assistant"}]}`
 
 	system := `[{"role":"system","content":"You are a helpful assistant"}]`
 	for name, testCase := range map[string]struct {
@@ -711,28 +691,6 @@ func TestAStrictEndpointRefusesARequestNoRealOneWouldTake(t *testing.T) {
 			dialect: sim.Responses,
 			body:    `{"model":"fake","stream":true}`,
 			want:    "the request carried no instructions",
-		},
-		"generate content without streaming": {
-			dialect: "unstreamed",
-			body:    `{` + instruction + `}`,
-			want:    "only streaming responses are supported",
-		},
-		"generate content without instructions": {
-			dialect: sim.GenerateContent,
-			body:    `{}`,
-			want:    "the request carried no instructions",
-		},
-		"generate content for another model": {
-			dialect: "another model",
-			body:    `{` + instruction + `}`,
-			want:    `the model "other" is not available`,
-		},
-		"generate content with a call unanswered": {
-			dialect: sim.GenerateContent,
-			body: `{` + instruction + `,"contents":[{"role":"user","parts":[{"text":"hi"}]},` +
-				`{"role":"model","parts":[{"functionCall":{"id":"call_1","name":"weather","args":{}}}]},` +
-				`{"role":"user","parts":[{"text":"well?"}]}]}`,
-			want: "No function response found for function call call_1.",
 		},
 		"responses for another model": {
 			dialect: sim.Responses,

@@ -99,23 +99,6 @@ assistant: Compression works.
 
 oh -r <session>
 
-=== gateway generate content ===
-model: opencode-go/fake
-attempt 1: POST /google/v1beta/models/fake:streamGenerateContent
-  content-encoding: ""
-  content-type: application/json
-  accept: text/event-stream
-  status: 200
-  json fields: contents, generationConfig, systemInstruction, tools
-  upload smaller: false
-  body equals first attempt: true
-processed turns: 1
-compression rejections in analyse: 0
-wire recording: disabled
-assistant: Compression works.
-
-oh -r <session>
-
 === gateway messages ===
 model: opencode-go/fake
 attempt 1: POST /v1/messages

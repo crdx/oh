@@ -118,8 +118,6 @@ func inProcessOpenCodeKeyHeader(wire string) (string, string) {
 		return "Authorization", "Bearer stand-in"
 	case sim.Messages:
 		return "X-Api-Key", "stand-in"
-	case sim.GenerateContent:
-		return "X-Goog-Api-Key", "stand-in"
 	default:
 		panic("unknown OpenCode wire " + wire)
 	}
@@ -436,7 +434,6 @@ func TestInProcessAnEffortlessOpenCodeModelResumesWithoutAnEffort(t *testing.T) 
 	}{
 		{sim.Messages, "/messages", requireThinkingWithoutAnEffort},
 		{sim.Responses, "/responses", requireAReasoningSummaryWithoutAnEffort},
-		{sim.GenerateContent, ":streamGenerateContent", requireThoughtsWithoutAThinkingLevel},
 	} {
 		t.Run(test.wire, func(t *testing.T) {
 			keyHeader, _ := inProcessOpenCodeKeyHeader(test.wire)
@@ -482,7 +479,6 @@ func TestInProcessOpenCodeRequestsCarryTheKeyAndStoredSessionIdentifier(t *testi
 		{sim.Completions, "/v1/chat/completions", "Authorization", "Bearer stand-in"},
 		{sim.Responses, "/v1/responses", "Authorization", "Bearer stand-in"},
 		{sim.Messages, "/v1/messages", "X-Api-Key", "stand-in"},
-		{sim.GenerateContent, "/google/v1beta/models/fake:streamGenerateContent", "X-Goog-Api-Key", "stand-in"},
 	} {
 		t.Run(test.wire, func(t *testing.T) {
 			endpoint := newInProcessOpenCodeServer(t, &sim.Scenario{Model: "fake", Wire: test.wire, Turns: []sim.Turn{{Say: "First answer."}, {Say: "Second answer."}}}, test.keyName)

@@ -46,8 +46,7 @@
       "high"
     ],
     "context": 1000000,
-    "output": 64000,
-    "wire": "generate-content"
+    "output": 64000
   },
   {
     "id": "titan-9",

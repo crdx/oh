@@ -86,7 +86,6 @@ var contextExceededPhrases = []string{
 	"context length",
 	"context size",
 	"context window",
-	"input token count",
 	"prompt is too long",
 	"prompt too long",
 }

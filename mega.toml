@@ -9,7 +9,6 @@ no-comments.exclude = [
     "pkg/agent/tr.go",
     "pkg/tool/command/tr.go",
     "pkg/wire/anthropic/messages/tr.go",
-    "pkg/wire/google/generatecontent/tr.go",
 ]
 
 comment-lines = false

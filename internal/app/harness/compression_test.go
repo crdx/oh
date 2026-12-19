@@ -41,7 +41,6 @@ func TestGoldenProviderRequestCompressionRunsThroughTheBinary(t *testing.T) {
 		{"gateway completions", "opencode-go/fake", sim.Completions, sim.Completions, "/chat/completions", "", false},
 		{"gateway responses", "opencode-go/fake", sim.Completions, sim.Responses, "/responses", "", false},
 		{"gateway messages", "opencode-go/fake", sim.Completions, sim.Messages, "/messages", "", false},
-		{"gateway generate content", "opencode-go/fake", sim.Completions, sim.GenerateContent, ":streamGenerateContent", "", false},
 		{"ollama", "ollama/fake", sim.Completions, "", "/chat/completions", "", false},
 	} {
 		t.Run(test.name, func(t *testing.T) {

@@ -7946,16 +7946,6 @@ func requireAReasoningSummaryWithoutAnEffort(t *testing.T, request int, body map
 	}
 }
 
-func requireThoughtsWithoutAThinkingLevel(t *testing.T, request int, body map[string]any) {
-	t.Helper()
-
-	settings, _ := body["generationConfig"].(map[string]any)
-	thinking, _ := settings["thinkingConfig"].(map[string]any)
-	if _, isSent := thinking["thinkingLevel"]; isSent || thinking["includeThoughts"] != true {
-		t.Errorf("request %d asked for thinking %v", request, settings["thinkingConfig"])
-	}
-}
-
 func storedSessionsIn(t *testing.T, directory string) []*store.Session {
 	t.Helper()
 
@@ -25071,7 +25061,6 @@ func TestEveryProviderTagsItsNotesTheWayItsOwnHarnessDoes(t *testing.T) {
 		{"opencode-go/fake", sim.Completions, sim.Completions, "/chat/completions", agent.SystemReminders},
 		{"opencode-go/fake-responses", sim.Completions, sim.Responses, "/responses", agent.SystemReminders},
 		{"opencode-go/fake-messages", sim.Completions, sim.Messages, "/messages", agent.SystemReminders},
-		{"opencode-go/fake-gemini", sim.Completions, sim.GenerateContent, ":streamGenerateContent", agent.SystemReminders},
 		{"ollama/fake", sim.Completions, "", "/chat/completions", agent.SystemReminders},
 	} {
 		t.Run(test.model, func(t *testing.T) {

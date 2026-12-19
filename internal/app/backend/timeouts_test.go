@@ -26,7 +26,6 @@ func TestEveryProviderReadsLiveStreamTimeouts(t *testing.T) {
 		{model.OpencodeGoProvider, agent.CompletionsWire},
 		{model.OpencodeGoProvider, agent.ResponsesWire},
 		{model.OpencodeGoProvider, agent.MessagesWire},
-		{model.OpencodeGoProvider, agent.GenerateContentWire},
 	} {
 		t.Run(test.provider+"/"+string(test.wire), func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, request *http.Request) {

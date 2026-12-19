@@ -31,10 +31,9 @@ type State interface {
 type Wire string
 
 const (
-	CompletionsWire     Wire = "completions"
-	ResponsesWire       Wire = "responses"
-	MessagesWire        Wire = "messages"
-	GenerateContentWire Wire = "generate-content"
+	CompletionsWire Wire = "completions"
+	ResponsesWire   Wire = "responses"
+	MessagesWire    Wire = "messages"
 )
 
 type Model struct {

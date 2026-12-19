@@ -7,10 +7,9 @@ import (
 )
 
 const (
-	Responses       = "responses"
-	Completions     = "completions"
-	Messages        = "messages"
-	GenerateContent = "generate-content"
+	Responses   = "responses"
+	Completions = "completions"
+	Messages    = "messages"
 )
 
 type Dialect interface {
@@ -28,7 +27,7 @@ type Dialect interface {
 }
 
 func Dialects() []Dialect {
-	return []Dialect{responsesDialect{}, completionsDialect{}, messagesDialect{}, generateContentDialect{}}
+	return []Dialect{responsesDialect{}, completionsDialect{}, messagesDialect{}}
 }
 
 type Stream struct {

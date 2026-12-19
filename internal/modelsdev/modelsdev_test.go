@@ -190,7 +190,7 @@ func TestFetchTakesEachModelsWireFromThePackageItsProviderOrItselfNames(t *testi
 		{"opencode-go", "inherits", agent.CompletionsWire},
 		{"opencode-go", "messages", agent.MessagesWire},
 		{"opencode-go", "responses", agent.ResponsesWire},
-		{"opencode-go", "google", agent.GenerateContentWire},
+		{"opencode-go", "google", ""},
 		{"opencode-go", "foreign", ""},
 		{"opencode-go", "blank", agent.CompletionsWire},
 		{"elsewhere", "inherits-the-unknown", ""},

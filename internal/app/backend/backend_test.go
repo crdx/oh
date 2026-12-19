@@ -417,7 +417,6 @@ func TestEveryConnectionReportsItsSystemPrompt(t *testing.T) {
 		{opencodeGoProvider, agent.MessagesWire, prompt},
 		{opencodeGoProvider, agent.ResponsesWire, prompt},
 		{opencodeGoProvider, agent.CompletionsWire, prompt},
-		{opencodeGoProvider, agent.GenerateContentWire, prompt},
 	} {
 		connection, err := Connect(
 			model.Choice{Provider: test.provider, ID: "fake", MaxOutputTokens: 128_000, Wire: test.wire},

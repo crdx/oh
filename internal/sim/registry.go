@@ -50,10 +50,9 @@ var providerPackages = map[string]string{
 }
 
 var wirePackages = map[string]string{
-	Completions:     compatiblePackage,
-	Responses:       "@ai-sdk/openai",
-	Messages:        "@ai-sdk/anthropic",
-	GenerateContent: "@ai-sdk/google",
+	Completions: compatiblePackage,
+	Responses:   "@ai-sdk/openai",
+	Messages:    "@ai-sdk/anthropic",
 }
 
 func packageOf(providerName string) string {

@@ -238,16 +238,6 @@ func TestIsContextExceededRecognisesEveryEndpointsWording(t *testing.T) {
 			want: true,
 		},
 		{
-			name: "Gemini counts the input tokens",
-			failure: agent.Failure{
-				Kind:       agent.HTTPStatusFailure,
-				HTTPStatus: 400,
-				Code:       "INVALID_ARGUMENT",
-				Message:    "The input token count (1100000) exceeds the maximum allowed",
-			},
-			want: true,
-		},
-		{
 			name: "an unparsed body still carries the wording",
 			failure: agent.Failure{
 				Kind:       agent.HTTPStatusFailure,
