@@ -103,6 +103,29 @@ func TestACustomToolConcurrencyMustBePositive(t *testing.T) {
 	}
 }
 
+func TestACustomToolSpeaksTheProtocolItNames(t *testing.T) {
+	config, _ := configWithACustomTool(t, `
+		[tool.weather]
+		description = "report the weather"
+		command = ["./forecast"]
+		protocol = "jsonl"
+	`)
+	declaration, err := config.declare("weather")
+	if err != nil || declaration.Protocol != command.ProtocolJSONL {
+		t.Errorf("got %q, %v", declaration.Protocol, err)
+	}
+
+	config, _ = configWithACustomTool(t, `
+		[tool.weather]
+		description = "report the weather"
+		command = ["./forecast"]
+		protocol = "xml"
+	`)
+	if _, err := config.BuildCustomTools(command.Options{}); err == nil || !strings.Contains(err.Error(), `protocol "xml" is not one of`) {
+		t.Errorf("got %v", err)
+	}
+}
+
 func TestACustomCommandIsResolvedAgainstTheConfigThatSuppliedIt(t *testing.T) {
 	config, directory := configWithACustomTool(t, `
 		[tool.weather]
@@ -545,6 +568,7 @@ func TestBuiltinsRefuseCustomImplementationAndUnknownNetworkSettings(t *testing.
 		{"command", "[tool.read]\ncommand = [\"true\"]\n", fmt.Sprintf(tr.BuiltinToolSetting, "command")},
 		{"parameters", "[tool.read]\nparameters = []\n", fmt.Sprintf(tr.BuiltinToolSetting, "parameters")},
 		{"version", "[tool.read]\nversion = 2\n", fmt.Sprintf(tr.BuiltinToolSetting, "version")},
+		{"protocol", "[tool.read]\nprotocol = \"jsonl\"\n", fmt.Sprintf(tr.BuiltinToolSetting, "protocol")},
 		{"network", "[tool.read]\nhost_network = \"ask\"\n", fmt.Sprintf(tr.OnlyForBash, "tool.read.host_network")},
 		{"typo", "[tool.read]\nhost_netwrk = \"ask\"\n", fmt.Sprintf(tr.UnknownToolSetting, "tool.read.host_netwrk")},
 		{"bash typo", "[tool.bash]\nhost_netwrk = \"ask\"\n", fmt.Sprintf(tr.UnknownToolSetting, "tool.bash.host_netwrk")},

@@ -22,11 +22,22 @@ type Option struct {
 	RememberForSession bool
 }
 
+type FieldKind uint8
+
+const (
+	FieldText FieldKind = iota
+	FieldInput
+	FieldEditor
+)
+
 type Field struct {
 	Name      string
 	Value     string
 	IsSubject bool
+	Kind      FieldKind
 }
+
+func (self Field) IsEditable() bool { return self.Kind != FieldText }
 
 type Question struct {
 	Key      string

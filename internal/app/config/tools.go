@@ -41,6 +41,7 @@ type ToolConfig struct {
 	Permission       Permission        `toml:"permission"`
 	Group            string            `toml:"group"`
 	Version          int               `toml:"version"`
+	Protocol         string            `toml:"protocol"`
 }
 
 type Permission struct {
@@ -264,6 +265,7 @@ func (self Config) declare(name string) (command.Declaration, error) {
 		ApprovalTimeout: approval.Timeout,
 		Group:           setting.Group,
 		Version:         setting.Version,
+		Protocol:        setting.Protocol,
 	}, nil
 }
 
@@ -334,7 +336,7 @@ func (self Config) validateToolSettings() error {
 func (self Config) validateBuiltinSettings(name string, setting ToolConfig) error {
 	for _, field := range []string{
 		"enabled", "granted", "background", "description", "command", "parameters", "subject",
-		"timeout", "concurrency", "permission", "group", "version",
+		"timeout", "concurrency", "permission", "group", "version", "protocol",
 	} {
 		if field == "permission" && slices.Contains(gatedBuiltins, name) {
 			continue

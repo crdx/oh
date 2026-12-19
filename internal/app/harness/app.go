@@ -41,6 +41,7 @@ import (
 	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/internal/app/pictures"
 	"crdx.org/oh/internal/app/portgrant"
+	"crdx.org/oh/internal/app/questionbox"
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/schedule"
 	"crdx.org/oh/internal/app/segment"
@@ -187,6 +188,8 @@ type questionState struct {
 	broker       *question.Broker
 	request      *question.Request
 	cursor       int
+	focus        int
+	caret        int
 	scroll       int
 	isHandingOff bool
 	isAnnounced  bool
@@ -536,6 +539,10 @@ func (self *App) discardPastedKey(inputLine *edit.Input, keypress key.Key) bool 
 
 func (self *App) answerQuestion(keypress key.Key) {
 	if self.question.isHandingOff {
+		return
+	}
+
+	if self.answerForm(keypress) {
 		return
 	}
 
@@ -1309,7 +1316,7 @@ func (self *App) showInput(inputLine *edit.Input) {
 	if self.isAwaitingAnswer() {
 		overrides = segment.Layout{
 			segment.TopCenter: {segment.Instance{
-				Segment: segment.Text(painter.QuestionHead(
+				Segment: segment.Text(questionbox.Head(
 					self.question.request.Question,
 					self.answerCountdown(self.getNow()),
 				)),
@@ -1350,9 +1357,9 @@ func (self *App) showInput(inputLine *edit.Input) {
 	if self.isAwaitingAnswer() {
 		firstQuestionRow := cursorRow - (len(block.Question) - 1)
 		question := self.question.request.Question
-		yieldingOffset, yieldingRows := painter.QuestionYieldingRows(question, columns)
+		yieldingOffset, yieldingRows := questionbox.YieldingRows(question, columns)
 		pins := output.Pins{
-			Head:          firstQuestionRow + painter.QuestionPinnedRows(question, columns),
+			Head:          firstQuestionRow + questionbox.PinnedRows(question, columns),
 			Tail:          len(rows) - cursorRow + 1,
 			YieldingStart: firstQuestionRow + yieldingOffset,
 			YieldingRows:  yieldingRows,
@@ -1379,19 +1386,18 @@ func (self *App) questionRows(columns int) []string {
 		return nil
 	}
 
-	question := self.question.request.Question
+	prompt := request.Question
+	prompt.Fields = slices.Clone(prompt.Fields)
+	for index := range prompt.Fields {
+		prompt.Fields[index].Value = request.Value(index)
+	}
+	view := questionbox.View{Cursor: self.question.cursor, Focus: self.question.focus, Caret: self.question.caret}
 
 	if self.screen == nil {
-		return painter.RenderQuestion(question, self.question.cursor, columns, false, link.Roots{})
+		return questionbox.Render(prompt, view, columns, false, link.Roots{})
 	}
 
-	return painter.RenderQuestion(
-		question,
-		self.question.cursor,
-		columns,
-		self.screen.IsTerminal(),
-		self.screen.LinkRoots(),
-	)
+	return questionbox.Render(prompt, view, columns, self.screen.IsTerminal(), self.screen.LinkRoots())
 }
 
 func (self *App) answerCountdown(at time.Time) question.Countdown {
@@ -1553,6 +1559,8 @@ func (self *App) onQuestionChange() {
 	}
 
 	self.question.cursor = request.Question.DefaultIndex()
+	self.question.focus = -1
+	self.question.caret = 0
 	self.question.scroll = 0
 
 	if self.currentTurn.painter != nil {

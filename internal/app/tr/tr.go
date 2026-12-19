@@ -681,6 +681,17 @@ const (
 	PausedCountdown = "%s in %s, paused" // while the person uses the computer, as in "denies in 1m, paused"
 )
 
+// The hints beside the choices of a question whose fields can be edited.
+const (
+	FormFieldsHint   = "  tab to edit"                    // beside the choices while they have the focus
+	FormEditorHint   = "  ^G to edit"                     // beside the choices while a field that opens in the editor has the focus
+	FormEmptyEditor  = "(empty)"                          // in place of the value of an empty field that opens in the editor
+	EditingFieldLead = "Editing the field in "            // while ^G edits a field of a question
+	KeepFieldHint    = "%s to keep the field as it was"   // at the right of EditingFieldLead, as in "esc to keep the field as it was"
+	FieldKept        = "The field was kept as it was: %s" // when the editor fails while a field is edited, with the reason
+	FieldEditFailure = "Could not edit the field: %s"     // when ^G cannot open the editor for a field, with the reason
+)
+
 // The external editor that ^G and ^. open. A lead comes before the name of the editor, as in
 // "Editing the draft in vim". A hint names its key, as in "esc to keep the draft as it was".
 const (

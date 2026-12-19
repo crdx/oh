@@ -14,6 +14,7 @@ const message = "a library package minds its own business"
 
 var (
 	applicationRoots = []string{"cmd", "internal"}
+	streamOwners     = []string{"pkg/tool/protocol/jsonl/"}
 	standardStreams  = []string{"Stdin", "Stdout", "Stderr"}
 )
 
@@ -26,7 +27,11 @@ func isApplication(filename string, packageName string) bool {
 		return true
 	}
 
-	root, _, _ := strings.Cut(filepath.ToSlash(filename), "/")
+	path := filepath.ToSlash(filename)
+	if slices.ContainsFunc(streamOwners, func(owner string) bool { return strings.HasPrefix(path, owner) }) {
+		return true
+	}
+	root, _, _ := strings.Cut(path, "/")
 	return slices.Contains(applicationRoots, root)
 }
 

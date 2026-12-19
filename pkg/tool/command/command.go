@@ -4,23 +4,20 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
-	"golang.org/x/sys/unix"
-
-	"crdx.org/oh/internal/priority"
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/pkg/strutil"
-	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/tool/protocol"
+	"crdx.org/oh/pkg/tool/protocol/argv"
+	"crdx.org/oh/pkg/tool/protocol/jsonl"
 	"crdx.org/oh/pkg/toolbox/bash"
 )
 
@@ -39,15 +36,21 @@ var kinds = []Kind{KindString, KindInteger, KindBoolean, KindStrings, KindEnum}
 const (
 	defaultApprovalTimeout = 5 * time.Minute
 	defaultTimeLimit       = 30 * time.Second
-	stopGrace              = 2 * time.Second
-	strayOutputGrace       = time.Second
 	toolVariable           = "OH_TOOL"
 	scratchVariable        = "OH_SCRATCH_DIR"
 	sessionVariable        = "OH_SESSION"
 	capsVariable           = "OH_CAPS"
-	approvedVariable       = "OH_APPROVED"
-	approvalRequestStatus  = 75
 )
+
+const (
+	ProtocolArgv  = "argv"
+	ProtocolJSONL = "jsonl"
+)
+
+var protocols = map[string]protocol.Protocol{
+	ProtocolArgv:  argv.Protocol{},
+	ProtocolJSONL: jsonl.Protocol{},
+}
 
 var namePattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
@@ -73,6 +76,7 @@ type Declaration struct {
 	ApprovalTimeout time.Duration
 	Group           string
 	Version         int
+	Protocol        string
 }
 
 type Options struct {
@@ -86,12 +90,12 @@ type Options struct {
 		arguments tool.Arguments,
 		timeout time.Duration,
 	) error
-	ApproveRequest func(
+	ApproveForm func(
 		ctx context.Context,
 		name string,
-		request string,
+		form protocol.Form,
 		timeout time.Duration,
-	) error
+	) (map[string]string, error)
 	GroupForTool   func(name string) string
 	IsGroupAllowed func(group string) bool
 	Caps           func() string
@@ -124,6 +128,13 @@ func New(declaration Declaration, options Options) (tool.Tool, error) {
 		return nil, fmt.Errorf("subject names %s, which is not a parameter", subject)
 	}
 	declaration.Subject = subject
+
+	if declaration.Protocol == "" {
+		declaration.Protocol = ProtocolArgv
+	}
+	if _, isKnown := protocols[declaration.Protocol]; !isKnown {
+		return nil, fmt.Errorf(unknownProtocol, declaration.Protocol, ProtocolArgv, ProtocolJSONL)
+	}
 
 	timeLimit := declaration.TimeLimit
 	if timeLimit <= 0 {
@@ -261,35 +272,6 @@ func joinKinds() string {
 	return strings.Join(names, ", ")
 }
 
-func argv(executable string, command []string, arguments tool.Arguments) []string {
-	line := make([]string, 0, len(command)+2*len(arguments.Schema()))
-	line = append(line, executable)
-	line = append(line, command[1:]...)
-
-	for _, parameter := range arguments.Schema() {
-		if !arguments.IsPresent(parameter.Name) {
-			continue
-		}
-
-		option := "--" + strings.ReplaceAll(parameter.Name, "_", "-")
-
-		switch parameter.Type {
-		case tool.TypeBoolean:
-			if arguments.GetBoolean(parameter.Name) {
-				line = append(line, option)
-			}
-		case tool.TypeArray:
-			for _, item := range arguments.GetStrings(parameter.Name) {
-				line = append(line, option, item)
-			}
-		case tool.TypeString, tool.TypeInteger, tool.TypeObject:
-			line = append(line, option, arguments.GetText(parameter.Name))
-		}
-	}
-
-	return line
-}
-
 func describe(arguments tool.Arguments, subject string) tool.CallRendering {
 	rendering := tool.CallRendering{}
 	var values []string
@@ -360,7 +342,6 @@ func run(
 	if ctx.Err() != nil {
 		return "", stop.NotRun(ctx)
 	}
-	line := argv(executable, declaration.Command, arguments)
 
 	isApproved := false
 	if declaration.MustAsk && options.Approve != nil {
@@ -375,99 +356,27 @@ func run(
 		}
 		isApproved = true
 	}
-
-	attempt := execute(ctx, declaration, line, options, timeLimit, isApproved)
-	if !attempt.isApprovalRequested || isApproved || options.ApproveRequest == nil {
-		return attempt.text, attempt.err
-	}
-
-	if err := options.ApproveRequest(ctx, declaration.Name, attempt.request, approvalTimeout); err != nil {
-		return "", stop.NotRunFrom(ctx, err)
-	}
-
-	if output := tool.LiveOutput(ctx); output != nil {
-		output.Reset()
-	}
-
-	attempt = execute(ctx, declaration, line, options, timeLimit, true)
-	return attempt.text, attempt.err
-}
-
-type execution struct {
-	text                string
-	err                 error
-	request             string
-	isApprovalRequested bool
-}
-
-func execute(
-	ctx context.Context,
-	declaration Declaration,
-	line []string,
-	options Options,
-	timeLimit time.Duration,
-	isApproved bool,
-) execution {
 	if ctx.Err() != nil {
-		return execution{err: stop.NotRun(ctx)}
+		return "", stop.NotRun(ctx)
 	}
 	if declaration.Group != "" && (options.IsGroupAllowed == nil || !options.IsGroupAllowed(declaration.Group)) {
-		return execution{err: groupWithheld(declaration)}
+		return "", groupWithheld(declaration)
 	}
 
-	var runContext context.Context
-	var cancel context.CancelFunc
-	if tasks.Managed(ctx) {
-		runContext, cancel = context.WithCancel(ctx)
-	} else {
-		runContext, cancel = context.WithTimeout(ctx, timeLimit)
+	call := protocol.Call{
+		Line:        append([]string{executable}, declaration.Command[1:]...),
+		Arguments:   arguments,
+		Directory:   options.Workspace,
+		Environment: environment(os.Environ(), declaration.Name, options),
+		TimeLimit:   timeLimit,
+		IsApproved:  isApproved,
 	}
-	defer cancel()
-
-	//nolint:gosec // the person declared this executable themselves, and every argument is its own word
-	process := exec.CommandContext(context.WithoutCancel(runContext), line[0], line[1:]...)
-	process.Dir = options.Workspace
-	process.Stdin = nil
-	process.Env = environment(process.Environ(), declaration.Name, options, isApproved)
-	process.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-
-	output, hasEscalated, wasStopped, err := runGroup(runContext, process)
-	text := strings.TrimRight(output, "\n")
-
-	if wasStopped && ctx.Err() != nil {
-		note := stop.Error(ctx, "the command").Error()
-		if hasEscalated {
-			note += escalationNote()
+	if options.ApproveForm != nil {
+		call.Form = func(ctx context.Context, form protocol.Form) (map[string]string, error) {
+			return options.ApproveForm(ctx, declaration.Name, form, approvalTimeout)
 		}
-		return execution{text: stoppedStatus(text, note), err: stop.Error(ctx, "the command")}
 	}
-
-	if wasStopped && errors.Is(runContext.Err(), context.DeadlineExceeded) {
-		note := "The command stopped (" + timeLimit.String() + " time limit reached)"
-		if hasEscalated {
-			note += escalationNote()
-		}
-		return execution{text: stoppedStatus(text, note), err: tool.CommandFailed(note)}
-	}
-
-	var exit *exec.ExitError
-	switch {
-	case errors.As(err, &exit):
-		note, wasSignalled := ending(exit)
-		if wasSignalled {
-			return execution{text: stoppedStatus(text, note), err: tool.CommandFailed(note)}
-		}
-		return execution{
-			text:                status(text, note),
-			err:                 tool.CommandFailed(fmt.Sprintf("the command exited with status %d", exit.ExitCode())),
-			request:             text,
-			isApprovalRequested: exit.ExitCode() == approvalRequestStatus,
-		}
-	case err != nil:
-		return execution{err: err}
-	}
-
-	return execution{text: text}
+	return protocols[declaration.Protocol].Run(ctx, call)
 }
 
 func groupWithheld(declaration Declaration) error {
@@ -475,108 +384,13 @@ func groupWithheld(declaration Declaration) error {
 		Guide("The user can grant it with ctrl+x " + declaration.Group + ".")
 }
 
-func escalationNote() string {
-	return fmt.Sprintf(
-		". It ignored SIGTERM, so it was sent SIGKILL after %s",
-		stopGrace,
-	)
-}
-
-func ending(exit *exec.ExitError) (string, bool) {
-	if waitStatus, isWaitStatus := exit.Sys().(syscall.WaitStatus); isWaitStatus && waitStatus.Signaled() {
-		if name := unix.SignalName(waitStatus.Signal()); name != "" {
-			return "The command stopped (received " + name + ")", true
-		}
-		return fmt.Sprintf("The command stopped (received signal %d)", waitStatus.Signal()), true
-	}
-
-	return fmt.Sprintf("exit(%d)", exit.ExitCode()), false
-}
-
-func runGroup(ctx context.Context, process *exec.Cmd) (string, bool, bool, error) {
-	reader, writer, err := os.Pipe()
-	if err != nil {
-		return "", false, false, err
-	}
-	process.Stdout = writer
-	process.Stderr = writer
-
-	err = priority.Start(process)
-	_ = writer.Close()
-	if err != nil {
-		_ = reader.Close()
-		return "", false, false, err
-	}
-
-	output := tool.LiveOutput(ctx)
-	if output == nil {
-		output = &tool.OutputBuffer{}
-	}
-	endOfOutput := make(chan struct{})
-	go func() {
-		defer close(endOfOutput)
-		_, _ = io.Copy(output, reader)
-	}()
-
-	group := -process.Process.Pid
-	hasEscalated := false
-	wasStopped := false
-	processEnd := make(chan error, 1)
-	go func() { processEnd <- process.Wait() }()
-
-	select {
-	case err = <-processEnd:
-	case <-ctx.Done():
-		select {
-		case err = <-processEnd:
-		default:
-			wasStopped = true
-			_ = syscall.Kill(group, syscall.SIGTERM)
-			select {
-			case err = <-processEnd:
-			case <-time.After(stopGrace):
-				_ = syscall.Kill(group, syscall.SIGKILL)
-				hasEscalated = true
-				err = <-processEnd
-			}
-		}
-	}
-	_ = syscall.Kill(group, syscall.SIGKILL)
-
-	select {
-	case <-endOfOutput:
-	case <-time.After(strayOutputGrace):
-		_ = reader.Close()
-		<-endOfOutput
-	}
-	_ = reader.Close()
-
-	return output.Report(), hasEscalated, wasStopped, err
-}
-
-func status(output string, note string) string {
-	if strings.TrimSpace(output) == "" {
-		return note
-	}
-
-	return note + ":\n" + output
-}
-
-func stoppedStatus(output string, note string) string {
-	return stop.Report(output, errors.New(note))
-}
-
-func environment(inheritedEnvironment []string, name string, options Options, isApproved bool) []string {
+func environment(inheritedEnvironment []string, name string, options Options) []string {
 	result := slices.DeleteFunc(slices.Clone(inheritedEnvironment), func(entry string) bool {
 		return strings.HasPrefix(entry, scratchVariable+"=") ||
 			strings.HasPrefix(entry, sessionVariable+"=") ||
-			strings.HasPrefix(entry, capsVariable+"=") ||
-			strings.HasPrefix(entry, approvedVariable+"=")
+			strings.HasPrefix(entry, capsVariable+"=")
 	})
 	result = append(result, toolVariable+"="+name)
-	if isApproved {
-		result = append(result, approvedVariable+"=1")
-	}
 	if options.Scratch != "" {
 		result = append(result, scratchVariable+"="+options.Scratch)
 	}

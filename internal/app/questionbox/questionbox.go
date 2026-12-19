@@ -1,8 +1,9 @@
-package painter
+package questionbox
 
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -10,6 +11,7 @@ import (
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/markdown"
+	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/pathutil"
@@ -29,26 +31,46 @@ const (
 	shellLanguage        = "bash"
 )
 
-func RenderQuestion(
+type View struct {
+	Cursor int
+	Focus  int
+	Caret  int
+}
+
+func Render(
 	question question.Question,
-	cursor int,
+	view View,
 	columns int,
 	shouldRenderHyperlinks bool,
 	pathRoots link.Roots,
 ) []string {
 	rows := renderQuestionHead(question, columns)
 	details := renderQuestionDetail(question, columns)
-	details = append(details, renderQuestionFields(question.Fields, columns, shouldRenderHyperlinks, pathRoots)...)
+	details = append(details, renderQuestionFields(question.Fields, view, columns, shouldRenderHyperlinks, pathRoots)...)
 
 	if len(details) > 0 {
 		rows = append(rows, "")
 		rows = append(rows, details...)
 	}
 
-	return append(rows, "", renderOptions(question, cursor, columns))
+	options := renderOptions(question, view.Cursor, columns)
+	if hint := formHint(question, view); hint != "" && style.Width(options)+style.Width(hint) <= columns {
+		options += hint
+	}
+	return append(rows, "", options)
 }
 
-func QuestionPinnedRows(question question.Question, columns int) int {
+func formHint(prompt question.Question, view View) string {
+	if view.Focus >= 0 && view.Focus < len(prompt.Fields) && prompt.Fields[view.Focus].Kind == question.FieldEditor {
+		return style.Subtle(tr.FormEditorHint)
+	}
+	if view.Focus < 0 && slices.ContainsFunc(prompt.Fields, question.Field.IsEditable) {
+		return style.Subtle(tr.FormFieldsHint)
+	}
+	return ""
+}
+
+func PinnedRows(question question.Question, columns int) int {
 	headRows := len(renderQuestionHead(question, columns))
 	if question.Detail == "" && len(question.Fields) == 0 {
 		return headRows
@@ -57,7 +79,7 @@ func QuestionPinnedRows(question question.Question, columns int) int {
 	return headRows + 1
 }
 
-func QuestionYieldingRows(question question.Question, columns int) (int, int) {
+func YieldingRows(question question.Question, columns int) (int, int) {
 	return len(renderQuestionLabel(question.Label, columns)), len(renderQuestionIntent(question.Intent, columns))
 }
 
@@ -76,12 +98,12 @@ func renderQuestionIntent(intent string, columns int) []string {
 	return width.Wrap(intent, columns)
 }
 
-func QuestionHead(question question.Question, countdown question.Countdown) string {
+func Head(question question.Question, countdown question.Countdown) string {
 	return renderCountdown(question.Lapse, countdown)
 }
 
 func renderQuestionLabel(label string, columns int) []string {
-	labelStyle := NoticeStyle(agent.WarningStatus)
+	labelStyle := painter.NoticeStyle(agent.WarningStatus)
 	rows := width.Wrap(label, columns)
 
 	for index, row := range rows {
@@ -105,6 +127,7 @@ func renderQuestionDetail(question question.Question, columns int) []string {
 
 func renderQuestionFields(
 	fields []question.Field,
+	view View,
 	columns int,
 	shouldRenderHyperlinks bool,
 	pathRoots link.Roots,
@@ -112,11 +135,23 @@ func renderQuestionFields(
 	var rows []string
 
 	for index, field := range fields {
-		if index > 0 && strings.Contains(fields[index-1].Value, "\n") {
+		if index > 0 && (strings.Contains(fields[index-1].Value, "\n") || field.Name == "" && fields[index-1].Name != "") {
 			for len(rows) > 0 && style.Plain(rows[len(rows)-1]) == "" {
 				rows = rows[:len(rows)-1]
 			}
 			rows = append(rows, "")
+		}
+		isFocused := index == view.Focus
+		switch {
+		case field.Kind == question.FieldInput:
+			rows = append(rows, renderInputField(field, isFocused, view.Caret, columns)...)
+			continue
+		case field.Kind == question.FieldEditor:
+			rows = append(rows, renderEditorField(field, isFocused, columns)...)
+			continue
+		case field.Name == "":
+			rows = append(rows, call.GutterRows(style.Subject(detailGutter), strings.Split(strutil.StripControl(field.Value), "\n"), max(columns, 1))...)
+			continue
 		}
 
 		value := strutil.StripControl(field.Value)
@@ -139,6 +174,41 @@ func renderQuestionFields(
 	}
 
 	return rows
+}
+
+func renderFieldName(name string, isFocused bool) string {
+	name = strutil.StripControl(name) + ":"
+	if isFocused {
+		return style.ChosenRow(name) + " "
+	}
+	return style.Subject(name) + " "
+}
+
+func renderInputField(field question.Field, isFocused bool, caret int, columns int) []string {
+	prefix := renderFieldName(field.Name, isFocused)
+	value := []rune(strutil.Flatten(field.Value))
+	text := string(value)
+	if isFocused {
+		caret = min(max(caret, 0), len(value))
+		under := " "
+		rest := ""
+		if caret < len(value) {
+			under = string(value[caret])
+			rest = string(value[caret+1:])
+		}
+		text = string(value[:caret]) + style.Caret(under) + rest
+	}
+	indent := min(style.Width(prefix), max(columns-1, 0))
+	return width.WrapIndented(prefix+text, columns, indent)
+}
+
+func renderEditorField(field question.Field, isFocused bool, columns int) []string {
+	rows := []string{strings.TrimSuffix(renderFieldName(field.Name, isFocused), " ")}
+	lines := strings.Split(strutil.StripControl(field.Value), "\n")
+	if field.Value == "" {
+		lines = []string{style.Subtle(tr.FormEmptyEditor)}
+	}
+	return append(rows, call.GutterRows(style.Subject(detailGutter), lines, max(columns, 1))...)
 }
 
 func highlightedDetail(question question.Question) string {

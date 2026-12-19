@@ -2,7 +2,9 @@ package sandbox
 
 import (
 	"errors"
+	"runtime"
 	"testing"
+	"unsafe"
 
 	"golang.org/x/sys/unix"
 )
@@ -113,7 +115,7 @@ func TestTheFilterLeavesNoNewPrivilegesBehindIt(t *testing.T) {
 	}
 }
 
-func evaluate(filter []unix.SockFilter, arch uint32, number uint32, argument uint32) uint32 {
+func evaluate(filter []unix.SockFilter, arch uint32, number uint32, arguments ...uint32) uint32 {
 	var accumulator uint32
 
 	for at := 0; at < len(filter); {
@@ -126,12 +128,21 @@ func evaluate(filter []unix.SockFilter, arch uint32, number uint32, argument uin
 				accumulator = arch
 			case offsetNr:
 				accumulator = number
-			case offsetArgZero:
-				accumulator = argument
+			default:
+				accumulator = 0
+				if index := int(instruction.K-offsetArgZero) / argumentSize; index < len(arguments) {
+					accumulator = arguments[index]
+				}
 			}
 			at++
 		case unix.BPF_JMP | unix.BPF_JEQ | unix.BPF_K:
 			if accumulator == instruction.K {
+				at += int(instruction.Jt) + 1
+			} else {
+				at += int(instruction.Jf) + 1
+			}
+		case unix.BPF_JMP | unix.BPF_JSET | unix.BPF_K:
+			if accumulator&instruction.K != 0 {
 				at += int(instruction.Jt) + 1
 			} else {
 				at += int(instruction.Jf) + 1
@@ -194,4 +205,81 @@ func requireNoOuterSocketFilter(t *testing.T, families ...int) {
 			)
 		}
 	}
+}
+
+func TestTheFilterRefusesOnlyMountNamespacesThatCanLeaveAMountBehind(t *testing.T) {
+	target, err := architecture()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	filter, err := buildFilter(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	refused := actionErrno | uint32(unix.EPERM)
+	for _, test := range []struct {
+		name      string
+		number    uint32
+		arguments []uint32
+		want      uint32
+	}{
+		{"an empty mount namespace", unix.SYS_UNSHARE, []uint32{unshareEmptyMountNamespace | unix.CLONE_NEWNS}, refused},
+		{"a copied mount namespace", unix.SYS_UNSHARE, []uint32{unix.CLONE_NEWUSER | unix.CLONE_NEWNS}, actionAllow},
+		{"a tree in a new namespace", unix.SYS_OPEN_TREE, []uint32{0, 0, openTreeNamespace | unix.OPEN_TREE_CLONE}, refused},
+		{"a detached tree", unix.SYS_OPEN_TREE, []uint32{0, 0, unix.OPEN_TREE_CLONE}, actionAllow},
+		{"a tree with attributes in a new namespace", unix.SYS_OPEN_TREE_ATTR, []uint32{0, 0, openTreeNamespace}, refused},
+		{"a detached tree with attributes", unix.SYS_OPEN_TREE_ATTR, []uint32{0, 0, unix.OPEN_TREE_CLONE}, actionAllow},
+		{"a new filesystem in a new namespace", unix.SYS_FSMOUNT, []uint32{0, fsmountNamespace}, refused},
+		{"a detached new filesystem", unix.SYS_FSMOUNT, []uint32{0, unix.FSMOUNT_CLOEXEC}, actionAllow},
+		{"clone3, whose flags the filter cannot read", unix.SYS_CLONE3, nil, actionErrno | uint32(unix.ENOSYS)},
+		{"clone with a copied mount namespace", unix.SYS_CLONE, []uint32{unix.CLONE_NEWUSER | unix.CLONE_NEWNS}, actionAllow},
+	} {
+		if got := evaluate(filter, target.audit, test.number, test.arguments...); got != test.want {
+			t.Errorf("%s: got action %#x, want %#x", test.name, got, test.want)
+		}
+	}
+}
+
+func TestAnInstalledFilterRefusesAMountNamespaceThatCanLeaveAMountBehind(t *testing.T) {
+	if !insideChildProcess() {
+		runAgainInChildProcessWith(t, privateMountNamespace())
+		return
+	}
+
+	runtime.LockOSThread()
+
+	if err := applySeccomp(true); err != nil {
+		t.Fatalf("could not install the filter: %v", err)
+	}
+
+	for _, test := range []struct {
+		name      string
+		number    uintptr
+		arguments [3]uintptr
+		want      unix.Errno
+	}{
+		{"an empty mount namespace", unix.SYS_UNSHARE, [3]uintptr{unshareEmptyMountNamespace | unix.CLONE_NEWNS}, unix.EPERM},
+		{"a copied mount namespace", unix.SYS_UNSHARE, [3]uintptr{unix.CLONE_NEWNS}, 0},
+		{"a tree in a new namespace", unix.SYS_OPEN_TREE, [3]uintptr{badDescriptor, emptyNameAddress(), unix.AT_EMPTY_PATH | openTreeNamespace}, unix.EPERM},
+		{"a detached tree", unix.SYS_OPEN_TREE, [3]uintptr{badDescriptor, emptyNameAddress(), unix.AT_EMPTY_PATH | unix.OPEN_TREE_CLONE}, unix.EBADF},
+		{"a tree with attributes in a new namespace", unix.SYS_OPEN_TREE_ATTR, [3]uintptr{badDescriptor, emptyNameAddress(), unix.AT_EMPTY_PATH | openTreeNamespace}, unix.EPERM},
+		{"a detached tree with attributes", unix.SYS_OPEN_TREE_ATTR, [3]uintptr{badDescriptor, emptyNameAddress(), unix.AT_EMPTY_PATH | unix.OPEN_TREE_CLONE}, unix.EBADF},
+		{"a new filesystem in a new namespace", unix.SYS_FSMOUNT, [3]uintptr{badDescriptor, fsmountNamespace}, unix.EPERM},
+		{"a detached new filesystem", unix.SYS_FSMOUNT, [3]uintptr{badDescriptor, 0}, unix.EBADF},
+		{"clone3", unix.SYS_CLONE3, [3]uintptr{}, unix.ENOSYS},
+	} {
+		if _, _, errno := unix.RawSyscall(test.number, test.arguments[0], test.arguments[1], test.arguments[2]); errno != test.want {
+			t.Errorf("%s: got %v, want %v", test.name, errno, test.want)
+		}
+	}
+}
+
+const badDescriptor = ^uintptr(0)
+
+var emptyName [1]byte
+
+func emptyNameAddress() uintptr {
+	return uintptr(unsafe.Pointer(&emptyName)) //nolint:gosec // the syscall reads the name by address
 }

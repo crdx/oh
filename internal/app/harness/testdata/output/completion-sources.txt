@@ -52,6 +52,7 @@ tool.weather.granted=
 tool.weather.group=
 tool.weather.parameters=
 tool.weather.permission=
+tool.weather.protocol=
 tool.weather.subject=
 tool.weather.timeout=
 tool.weather.version=

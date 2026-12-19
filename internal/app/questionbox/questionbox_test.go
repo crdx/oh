@@ -1,9 +1,10 @@
-package painter
+package questionbox
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -35,7 +36,7 @@ func TestAConfirmationDrawsItsLabelDetailAndOptions(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	rows := plainRows(RenderQuestion(question, question.DefaultIndex(), 80, false, link.Roots{}))
+	rows := plainRows(Render(question, View{Cursor: question.DefaultIndex(), Focus: -1}, 80, false, link.Roots{}))
 
 	want := []string{
 		"Run this command in the sandbox with host networking?",
@@ -62,7 +63,7 @@ func TestAConfirmationDrawsItsIntentUnderItsLabel(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	rows := plainRows(RenderQuestion(question, question.DefaultIndex(), 30, false, link.Roots{}))
+	rows := plainRows(Render(question, View{Cursor: question.DefaultIndex(), Focus: -1}, 30, false, link.Roots{}))
 
 	want := []string{
 		"Run this command in the",
@@ -77,7 +78,7 @@ func TestAConfirmationDrawsItsIntentUnderItsLabel(t *testing.T) {
 	if !slices.Equal(rows, want) {
 		t.Errorf("got rows %q, want %q", rows, want)
 	}
-	if pinned := QuestionPinnedRows(question, 30); pinned != 5 {
+	if pinned := PinnedRows(question, 30); pinned != 5 {
 		t.Errorf("got %d pinned rows, want the label, the intent, and the blank beneath them", pinned)
 	}
 }
@@ -96,7 +97,7 @@ func TestAConfirmationDrawsNamedFieldsAndLinksTheirPaths(t *testing.T) {
 		},
 	}.Question()
 
-	rows := RenderQuestion(question, question.DefaultIndex(), 120, true, link.Roots{})
+	rows := Render(question, View{Cursor: question.DefaultIndex(), Focus: -1}, 120, true, link.Roots{})
 	plain := plainRows(rows)
 	want := []string{
 		"Run the commit tool?",
@@ -119,7 +120,7 @@ func TestAConfirmationDrawsNamedFieldsAndLinksTheirPaths(t *testing.T) {
 		t.Errorf("got patch row %q, want the patch path linked", rows[6])
 	}
 
-	unlinked := RenderQuestion(question, question.DefaultIndex(), 120, false, link.Roots{})
+	unlinked := Render(question, View{Cursor: question.DefaultIndex(), Focus: -1}, 120, false, link.Roots{})
 	if strings.Contains(unlinked[6], link.RenderPath(patchPath, patchPath)) {
 		t.Errorf("got patch row %q without terminal hyperlinks", unlinked[6])
 	}
@@ -144,7 +145,7 @@ func TestAQuestionShortensOnlyPathsUnderItsHostScratch(t *testing.T) {
 		},
 	}.Question()
 	roots := link.Roots{Scratch: scratch}
-	rows := RenderQuestion(question, 0, 120, true, roots)
+	rows := Render(question, View{Cursor: 0, Focus: -1}, 120, true, roots)
 	want := []string{
 		"Run the commit tool?",
 		"",
@@ -166,7 +167,7 @@ func TestAQuestionShortensOnlyPathsUnderItsHostScratch(t *testing.T) {
 		!strings.Contains(rows[6], link.PathURL(patchPath)) {
 		t.Errorf("got patch row %q, want the styled alias linked to the complete path", rows[6])
 	}
-	withoutLinks := RenderQuestion(question, 0, 120, false, roots)
+	withoutLinks := Render(question, View{Cursor: 0, Focus: -1}, 120, false, roots)
 	if !strings.Contains(withoutLinks[6], alias) || strings.Contains(withoutLinks[6], "\x1b]8;;") {
 		t.Errorf("got patch row %q without links, want the styled alias", withoutLinks[6])
 	}
@@ -175,21 +176,21 @@ func TestAQuestionShortensOnlyPathsUnderItsHostScratch(t *testing.T) {
 func TestTheHeadOfAQuestionCountsDownWhereThereIsADeadline(t *testing.T) {
 	confirmation := question.Confirmation{Label: "Continue?"}.Question()
 
-	head := QuestionHead(confirmation, question.Countdown{TimeLeft: time.Minute})
+	head := Head(confirmation, question.Countdown{TimeLeft: time.Minute})
 	if got := style.Plain(head); got != "auto-denies in 1m" {
 		t.Errorf("got head %q, want a countdown", got)
 	}
 
-	paused := QuestionHead(confirmation, question.Countdown{TimeLeft: 90 * time.Second, IsPaused: true})
+	paused := Head(confirmation, question.Countdown{TimeLeft: 90 * time.Second, IsPaused: true})
 	if got, want := style.Plain(paused), fmt.Sprintf(tr.PausedCountdown, "auto-denies", "1m 30s"); got != want {
 		t.Errorf("got head %q while the person is active, want %q", got, want)
 	}
 
-	if got := style.Plain(QuestionHead(confirmation, question.Countdown{})); got != "" {
+	if got := style.Plain(Head(confirmation, question.Countdown{})); got != "" {
 		t.Errorf("got head %q without a deadline, want nothing", got)
 	}
 	choice := question.Choice{Label: "Which one?", Labels: []string{"first"}}.Question()
-	if got := style.Plain(QuestionHead(choice, question.Countdown{TimeLeft: time.Minute})); got != "auto-cancels in 1m" {
+	if got := style.Plain(Head(choice, question.Countdown{TimeLeft: time.Minute})); got != "auto-cancels in 1m" {
 		t.Errorf("got head %q for a choice, want it to cancel rather than deny", got)
 	}
 	if head == style.Plain(head) {
@@ -200,7 +201,7 @@ func TestTheHeadOfAQuestionCountsDownWhereThereIsADeadline(t *testing.T) {
 func TestAQuestionDrawsNothingButItsLabelAndOptions(t *testing.T) {
 	question := question.Confirmation{Label: "Continue?"}.Question()
 
-	rows := plainRows(RenderQuestion(question, 0, 80, false, link.Roots{}))
+	rows := plainRows(Render(question, View{Cursor: 0, Focus: -1}, 80, false, link.Roots{}))
 
 	if len(rows) != 3 {
 		t.Fatalf("got %d rows %q, want a label, a blank row and its options", len(rows), rows)
@@ -220,7 +221,7 @@ func TestACommandMarksTheURLItReaches(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	detail := RenderQuestion(question, 0, 80, false, link.Roots{})[2]
+	detail := Render(question, View{Cursor: 0, Focus: -1}, 80, false, link.Roots{})[2]
 
 	if !strings.Contains(detail, style.Hazard("https://example.com/drop")) {
 		t.Errorf("got detail %q, want the url marked", detail)
@@ -237,7 +238,7 @@ func TestACommandIsMarkedTheWayTheToolMarksIt(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	detail := RenderQuestion(question, 0, 80, false, link.Roots{})[2]
+	detail := Render(question, View{Cursor: 0, Focus: -1}, 80, false, link.Roots{})[2]
 
 	if !strings.HasPrefix(style.Plain(detail), "$ curl") {
 		t.Errorf("got detail %q, want the shell mark the tool uses", style.Plain(detail))
@@ -257,7 +258,7 @@ func TestACommandMarkFollowsTheToolTheme(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	detail := RenderQuestion(question, 0, 80, false, link.Roots{})[2]
+	detail := Render(question, View{Cursor: 0, Focus: -1}, 80, false, link.Roots{})[2]
 
 	if !strings.HasPrefix(style.Plain(detail), "fire curl") {
 		t.Errorf("got detail %q, want the themed shell mark", style.Plain(detail))
@@ -270,7 +271,7 @@ func TestALongDetailIsWrappedUnderItsGutter(t *testing.T) {
 		Detail: strings.Repeat("word ", 12),
 	}.Question()
 
-	rows := plainRows(RenderQuestion(question, 0, 30, false, link.Roots{}))
+	rows := plainRows(Render(question, View{Cursor: 0, Focus: -1}, 30, false, link.Roots{}))
 
 	for _, row := range rows {
 		if style.Width(row) > 30 {
@@ -288,7 +289,7 @@ func TestALongDetailIsWrappedUnderItsGutter(t *testing.T) {
 func TestTheChosenOptionIsTheOnlyOnePainted(t *testing.T) {
 	question := question.Choice{Label: "Which one?", Labels: []string{"first", "second"}}.Question()
 
-	options := lastRow(RenderQuestion(question, 1, 80, false, link.Roots{}))
+	options := lastRow(Render(question, View{Cursor: 1, Focus: -1}, 80, false, link.Roots{}))
 
 	if !strings.Contains(style.Plain(options), "1 first") {
 		t.Errorf("got options %q, want numbered labels", style.Plain(options))
@@ -312,7 +313,7 @@ func TestOnlyTheBracketsMoveBetweenOptions(t *testing.T) {
 		"resting on no":  {cursor: 1, want: "Yes  [No]"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			options := style.Plain(lastRow(RenderQuestion(question, test.cursor, 80, false, link.Roots{})))
+			options := style.Plain(lastRow(Render(question, View{Cursor: test.cursor, Focus: -1}, 80, false, link.Roots{})))
 			if strings.TrimSpace(options) != test.want {
 				t.Errorf("got options %q, want %q", strings.TrimSpace(options), test.want)
 			}
@@ -323,7 +324,7 @@ func TestOnlyTheBracketsMoveBetweenOptions(t *testing.T) {
 func TestAnOptionWithoutAKeyStandsAlone(t *testing.T) {
 	question := question.Question{Options: []question.Option{{Label: "carry on"}, {Label: "stop"}}}
 
-	options := style.Plain(lastRow(RenderQuestion(question, 1, 80, false, link.Roots{})))
+	options := style.Plain(lastRow(Render(question, View{Cursor: 1, Focus: -1}, 80, false, link.Roots{})))
 
 	if strings.TrimSpace(options) != "carry on  [stop]" {
 		t.Errorf("got options %q, want bare labels but for the brackets", options)
@@ -336,8 +337,48 @@ func TestWideCallerDefinedOptionsKeepTheSelectionVisible(t *testing.T) {
 		{Label: "Second choice"},
 		{Label: "Third choice"},
 	}}
-	options := style.Plain(lastRow(RenderQuestion(prompt, 2, 24, false, link.Roots{})))
+	options := style.Plain(lastRow(Render(prompt, View{Cursor: 2, Focus: -1}, 24, false, link.Roots{})))
 	if !strings.Contains(options, "[Third choice]") || !strings.Contains(options, "←/→") || style.Width(options) > 24 {
 		t.Fatalf("the selected caller-defined option is not visible: %q", options)
+	}
+}
+
+func TestAFormDrawsItsFieldsWithTheFocusAndCaret(t *testing.T) {
+	form := question.Question{
+		Label: "Commit onto main?",
+		Fields: []question.Field{
+			{Name: "Subject", Value: "Drop krea", Kind: question.FieldInput},
+			{Name: "Body", Value: "Remove the tool.\nNothing uses it.", Kind: question.FieldEditor},
+			{Value: " krea | 61 ---"},
+		},
+		Options: []question.Option{{Label: "Deny"}, {Label: "Allow"}},
+	}
+
+	unfocused := plainRows(Render(form, View{Cursor: 1, Focus: -1}, 80, false, link.Roots{}))
+	want := []string{
+		"Commit onto main?",
+		"",
+		"Subject: Drop krea",
+		"Body:",
+		"❯ Remove the tool.",
+		"  Nothing uses it.",
+		"",
+		"❯  krea | 61 ---",
+		"",
+		" Deny  [Allow]  tab to edit",
+	}
+	if !reflect.DeepEqual(unfocused, want) {
+		t.Errorf("got\n%s\nwant\n%s", strings.Join(unfocused, "\n"), strings.Join(want, "\n"))
+	}
+
+	focused := Render(form, View{Cursor: 1, Focus: 0, Caret: 5}, 80, false, link.Roots{})
+	if !strings.Contains(focused[2], style.Caret("k")) || style.Plain(focused[2]) != "Subject: Drop krea" {
+		t.Errorf("got subject row %q", focused[2])
+	}
+	if last := style.Plain(focused[len(focused)-1]); strings.Contains(last, "tab to edit") {
+		t.Errorf("got choices %q while a field has the focus", last)
+	}
+	if last := style.Plain(lastRow(Render(form, View{Cursor: 1, Focus: 1}, 80, false, link.Roots{}))); !strings.HasSuffix(last, "^G to edit") {
+		t.Errorf("got choices %q while the editor field has the focus", last)
 	}
 }

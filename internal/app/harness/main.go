@@ -32,6 +32,7 @@ import (
 	"crdx.org/oh/pkg/tool/command"
 	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/toolbox/fetch"
 	"crdx.org/oh/pkg/toolbox/forward"
 	"crdx.org/oh/pkg/toolbox/lookup"
@@ -212,20 +213,6 @@ func (self approval) confirmArguments(
 	return self.confirmWith(ctx, broker, prompt, timeout)
 }
 
-func (self approval) confirmRequest(
-	ctx context.Context,
-	broker *question.Broker,
-	request string,
-	timeout time.Duration,
-) error {
-	label, detail, _ := strings.Cut(request, "\n")
-	prompt := self.question(strings.Trim(strutil.PrintableLines(detail), " \n"))
-	if label = strutil.Flatten(label); label != "" {
-		prompt.Label = label
-	}
-	return self.confirmWith(ctx, broker, prompt, timeout)
-}
-
 func argumentField(arguments tool.Arguments, parameter tool.Parameter, isSubject bool) question.Field {
 	value := arguments.GetText(parameter.Name)
 	if parameter.Type == tool.TypeArray {
@@ -241,6 +228,10 @@ func (self approval) confirmWith(
 	timeout time.Duration,
 ) error {
 	index, err := broker.AskWithTimeout(ctx, prompt, timeout)
+	return self.refusal(index, err, timeout)
+}
+
+func (self approval) refusal(index int, err error, timeout time.Duration) error {
 	isAllowed := index == onceApprovalIndex || index == timedApprovalIndex || index == sessionApprovalIndex
 
 	switch {
@@ -1505,8 +1496,8 @@ func run(
 		) error {
 			return customToolApproval(name).confirmArguments(ctx, questionBroker, subject, arguments, timeout)
 		},
-		ApproveRequest: func(ctx context.Context, name string, request string, timeout time.Duration) error {
-			return customToolApproval(name).confirmRequest(ctx, questionBroker, request, timeout)
+		ApproveForm: func(ctx context.Context, name string, form protocol.Form, timeout time.Duration) (map[string]string, error) {
+			return customToolApproval(name).confirmForm(ctx, questionBroker, form, timeout)
 		},
 	})
 	if err != nil {

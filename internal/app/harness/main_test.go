@@ -76,6 +76,7 @@ import (
 	"crdx.org/oh/internal/app/preview"
 	"crdx.org/oh/internal/app/prompt"
 	"crdx.org/oh/internal/app/ptytest"
+	"crdx.org/oh/internal/app/questionbox"
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/activeModel"
@@ -143,6 +144,7 @@ import (
 	"crdx.org/oh/pkg/tool/command"
 	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/toolbox"
 	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/fetch"
@@ -1411,7 +1413,8 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 		result := make(chan error, 1)
 		go func() {
 			if scene.request != "" {
-				result <- customToolApproval("remember").confirmRequest(t.Context(), broker, scene.request, approvalLimit)
+				_, err := customToolApproval("remember").confirmForm(t.Context(), broker, requestForm(scene.request), approvalLimit)
+				result <- err
 				return
 			}
 			if scene.fields != nil {
@@ -2265,12 +2268,13 @@ func TestAToolRequestAsksWithTheToolsOwnWordsAndSaysItDidNotFinish(t *testing.T)
 	t.Cleanup(broker.Open())
 	result := make(chan error, 1)
 	go func() {
-		result <- customToolApproval("remember").confirmRequest(
+		_, err := customToolApproval("remember").confirmForm(
 			t.Context(),
 			broker,
-			"Add to global memory?\n\nNew fact",
+			requestForm("Add to global memory?\nNew fact"),
 			approvalLimit,
 		)
+		result <- err
 	}()
 	<-broker.Changes()
 
@@ -2278,8 +2282,8 @@ func TestAToolRequestAsksWithTheToolsOwnWordsAndSaysItDidNotFinish(t *testing.T)
 	if request == nil {
 		t.Fatal("the tool request asked no question")
 	}
-	if asked := request.Question; asked.Label != "Add to global memory?" ||
-		asked.Detail != "New fact" || asked.Key != "tool:remember" {
+	if asked := request.Question; asked.Label != "Add to global memory?" || len(asked.Fields) != 1 ||
+		asked.Fields[0].Value != "New fact" || asked.Key != "tool:remember" {
 		t.Errorf("got question %+v", asked)
 	}
 	request.Choose(denyApprovalIndex)
@@ -2294,7 +2298,8 @@ func TestAToolRequestWithoutWordsKeepsTheToolsOwnQuestion(t *testing.T) {
 		t.Cleanup(broker.Open())
 		result := make(chan error, 1)
 		go func() {
-			result <- customToolApproval("remember").confirmRequest(t.Context(), broker, request, approvalLimit)
+			_, err := customToolApproval("remember").confirmForm(t.Context(), broker, requestForm(request), approvalLimit)
+			result <- err
 		}()
 		<-broker.Changes()
 
@@ -2302,7 +2307,7 @@ func TestAToolRequestWithoutWordsKeepsTheToolsOwnQuestion(t *testing.T) {
 		if asked == nil {
 			t.Fatal("the tool request asked no question")
 		}
-		if asked.Question.Label != fmt.Sprintf(tr.CustomToolQuestion, "remember") || asked.Question.Detail != "" {
+		if asked.Question.Label != fmt.Sprintf(tr.CustomToolQuestion, "remember") || len(asked.Question.Fields) != 0 {
 			t.Errorf("%q: got question %+v", request, asked.Question)
 		}
 		asked.Choose(onceApprovalIndex)
@@ -2390,7 +2395,7 @@ func TestAQuestionCountsDownToItsDeadline(t *testing.T) {
 	if len(self.questionRows(80)) == 0 {
 		t.Fatal("a question awaiting an answer drew nothing")
 	}
-	head := painter.QuestionHead(self.question.request.Question, self.answerCountdown(askedAt))
+	head := questionbox.Head(self.question.request.Question, self.answerCountdown(askedAt))
 	if got := style.Plain(head); !strings.Contains(got, tr.ApprovalLapse+" in 1m") {
 		t.Errorf("got head %q, want a countdown", got)
 	}
@@ -25193,4 +25198,9 @@ func (self *pendingNotices) notices() []string {
 		}
 	}
 	return notices
+}
+
+func requestForm(request string) protocol.Form {
+	title, detail, _ := strings.Cut(request, "\n")
+	return protocol.Form{Title: title, Fields: []protocol.FormField{{Kind: protocol.FieldText, Value: detail}}}
 }

@@ -19,6 +19,7 @@ import (
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/command"
 	"crdx.org/oh/pkg/tool/middleware/async"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/toolbox/bash"
 
 	"golang.org/x/sys/unix"
@@ -1202,98 +1203,17 @@ func TestNonStringIntentAndCommandParametersKeepTheirOrdinaryRendering(t *testin
 	}
 }
 
-func requestingDeclaration(t *testing.T, body string) command.Declaration {
-	t.Helper()
-
-	return command.Declaration{
+func TestAnArgvCommandEndingWithStatus75FailsLikeAnyOther(t *testing.T) {
+	subject, err := command.New(command.Declaration{
 		Name:        "remember",
 		Description: "remember a fact",
-		Command:     []string{writeScript(t, body)},
-	}
-}
-
-const requestingScript = `if [[ "${OH_APPROVED-}" == 1 ]]; then
-    echo saved
-else
-    printf 'Add to global memory?\n\nNew fact\n'
-    exit 75
-fi`
-
-func TestACommandAsksForApprovalWithItsRequestStatusAndRunsAgainOnceApproved(t *testing.T) {
-	var askedName, askedRequest string
-	var askedTimeout time.Duration
-	subject, err := command.New(requestingDeclaration(t, requestingScript), command.Options{
-		ApproveRequest: func(_ context.Context, name string, request string, timeout time.Duration) error {
-			askedName = name
-			askedRequest = request
-			askedTimeout = timeout
-			return nil
+		Command:     []string{writeScript(t, "echo 'Add to global memory?'; exit 75")},
+	}, command.Options{
+		ApproveForm: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
+			t.Error("an argv command was asked about")
+			return map[string]string{}, nil
 		},
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	parsed, err := subject.Parse(`{}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var output tool.OutputBuffer
-	result, err := parsed.Exec(tool.WithOutput(t.Context(), &output))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if result.Output != "saved" || output.String() != "saved\n" {
-		t.Errorf("got result %q and live output %q, want only the approved run", result.Output, output.String())
-	}
-	if askedName != "remember" || askedRequest != "Add to global memory?\n\nNew fact" || askedTimeout != 5*time.Minute {
-		t.Errorf("asked %q about %q for %s", askedName, askedRequest, askedTimeout)
-	}
-}
-
-func TestARefusedRequestDoesNotRunTheCommandAgain(t *testing.T) {
-	refusal := errors.New("the user said no")
-	runs := filepath.Join(t.TempDir(), "runs")
-	subject, err := command.New(
-		requestingDeclaration(t, "echo run >> "+runs+"\n"+requestingScript),
-		command.Options{
-			ApproveRequest: func(context.Context, string, string, time.Duration) error { return refusal },
-		},
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := call(t, subject, `{}`); !errors.Is(err, refusal) {
-		t.Fatalf("got %v", err)
-	}
-	recorded, err := os.ReadFile(runs) //nolint:gosec // the test's own run log
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(recorded) != "run\n" {
-		t.Errorf("the command ran %d times", strings.Count(string(recorded), "run"))
-	}
-}
-
-func TestACommandApprovedBeforeItRunsIsToldSoAndNeverAskedAgain(t *testing.T) {
-	declaration := requestingDeclaration(t, requestingScript)
-	declaration.MustAsk = true
-	subject, err := command.New(declaration, command.Options{
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error { return nil },
-		ApproveRequest: func(context.Context, string, string, time.Duration) error {
-			t.Error("a command approved before it ran was asked about again")
-			return nil
-		},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if output, err := call(t, subject, `{}`); err != nil || output != "saved" {
-		t.Errorf("got %q, %v", output, err)
-	}
-}
-
-func TestARequestNobodyCanAnswerFailsWithItsStatus(t *testing.T) {
-	subject, err := command.New(requestingDeclaration(t, requestingScript), command.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1301,40 +1221,7 @@ func TestARequestNobodyCanAnswerFailsWithItsStatus(t *testing.T) {
 	if !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), "status 75") {
 		t.Errorf("got %v", err)
 	}
-	if output != "exit(75):\nAdd to global memory?\n\nNew fact" {
+	if output != "exit(75):\nAdd to global memory?" {
 		t.Errorf("got output %q", output)
-	}
-}
-
-func TestACommandThatAsksAgainAfterApprovalFails(t *testing.T) {
-	asked := 0
-	subject, err := command.New(requestingDeclaration(t, "echo again; exit 75"), command.Options{
-		ApproveRequest: func(context.Context, string, string, time.Duration) error {
-			asked++
-			return nil
-		},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := call(t, subject, `{}`); !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), "status 75") {
-		t.Errorf("got %v", err)
-	}
-	if asked != 1 {
-		t.Errorf("asked %d times, want 1", asked)
-	}
-}
-
-func TestAnInheritedApprovalNeverReachesTheCommand(t *testing.T) {
-	t.Setenv("OH_APPROVED", "1")
-	subject, err := command.New(
-		requestingDeclaration(t, `printf '%s\n' "${OH_APPROVED-unset}"`),
-		command.Options{},
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if output, err := call(t, subject, `{}`); err != nil || output != "unset" {
-		t.Errorf("got %q, %v", output, err)
 	}
 }

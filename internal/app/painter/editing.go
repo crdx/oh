@@ -14,11 +14,15 @@ type DraftPurpose int
 const (
 	EditingTheDraft DraftPurpose = iota
 	WritingAReply
+	EditingAField
 )
 
 func (self DraftPurpose) FailureMessage(reason string) string {
 	if self == WritingAReply {
 		return fmt.Sprintf(tr.ReplyDropped, reason)
+	}
+	if self == EditingAField {
+		return fmt.Sprintf(tr.FieldKept, reason)
 	}
 	return fmt.Sprintf(tr.DraftKept, reason)
 }
@@ -27,12 +31,18 @@ func (self DraftPurpose) lead() string {
 	if self == WritingAReply {
 		return tr.WritingReplyLead
 	}
+	if self == EditingAField {
+		return tr.EditingFieldLead
+	}
 	return tr.EditingDraftLead
 }
 
 func (self DraftPurpose) hint() string {
 	if self == WritingAReply {
 		return fmt.Sprintf(tr.DropReplyHint, "esc")
+	}
+	if self == EditingAField {
+		return fmt.Sprintf(tr.KeepFieldHint, "esc")
 	}
 	return fmt.Sprintf(tr.KeepDraftHint, "esc")
 }

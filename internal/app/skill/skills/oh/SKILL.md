@@ -336,6 +336,7 @@ The command runs on the host, in the workspace directory. The sandbox does not c
 | `enabled`     | offer the tool to new sessions; `true` by default                |
 | `background`  | permit background calls; `false` by default for custom tools     |
 | `granted`     | grant its custom group at session start; `false` by default      |
+| `protocol`    | `argv` by default, or `jsonl` for a command that talks back      |
 
 The model reads the description alone to choose a tool. Write it for the model. The subject leads the tool's call row and, when approval is required, its supplied arguments. Remove a tool's table or set `enabled = false` to stop offering it in new sessions.
 
@@ -357,9 +358,9 @@ Give each parameter a `name`, a `kind`, and a `description`. Add `optional = tru
 | `strings` | `--name` once for each item                      |
 | `enum`    | `--name value`, refused unless `values` holds it |
 
-An underscore in a parameter name becomes a dash in the option, so `max_lines` arrives as `--max-lines`. An optional parameter the model leaves out passes nothing. The command reads the tool name from `OH_TOOL`, the session name from `OH_SESSION`, and the host path of the session's scratch directory from `OH_SCRATCH_DIR`. `OH_CAPS` holds the session's built-in capability flags at the start of each call, such as `rxws`, without custom group letters. If `OH_CAPS` is absent, assume no additional capabilities.
+An `argv` command takes the arguments as options. An underscore in a parameter name becomes a dash in the option, so `max_lines` arrives as `--max-lines`. An optional parameter the model leaves out passes nothing. The command reads the tool name from `OH_TOOL`, the session name from `OH_SESSION`, and the host path of the session's scratch directory from `OH_SCRATCH_DIR`. `OH_CAPS` holds the session's built-in capability flags at the start of each call, such as `rxws`, without custom group letters. If `OH_CAPS` is absent, assume no additional capabilities.
 
-A command can ask for approval itself, such as for only some of its calls. It prints the question and exits with status 75. oh asks its first line as the question and shows the rest beneath it, with the same answers and timeout as `ask`. A command that prints nothing gets the usual question naming the tool. A yes runs the command again with `OH_APPROVED=1`, and the model sees only that run's output. A no tells the model the user denied the call, as with `ask`. oh also sets `OH_APPROVED=1` on a call that `ask` already approved, so the command never asks twice. Print mode has nobody to ask, so the call fails. A command that exits with status 75 under `OH_APPROVED=1` fails with that status.
+An `argv` command cannot ask anything once it runs. A command that needs to ask, such as for only some of its calls, sets `protocol = "jsonl"`.
 
 ```toml
 [tool.weather]
@@ -381,7 +382,38 @@ parameters = [
 
 oh resolves the first word of `command` against the config file when the word holds a `/`. It resolves a later word the same way when the word starts with `./` or `../`. It leaves a bare word to `PATH`. A command oh cannot find stops startup. The message names the config file and the tool.
 
-The result holds standard output and standard error. A non-zero exit reports a failure with that output. A timeout reports a failure the same way. Custom commands retain the most recent 256 KiB and report omitted bytes. Redirect output to a scratch file for a larger log.
+### The jsonl Protocol
+
+A `jsonl` command talks to oh in JSON Lines: one JSON object per line, on its standard input and output. Standard output carries messages and nothing else. Standard error is the call's live output, which the model does not see. A command reads the tool name, the session, the scratch directory and the caps from the same variables as an `argv` command, and runs in the workspace.
+
+Every message has a `type`. Both sides ignore a key they do not know, so either side can add one. A message with an `id` is a request, and the other side sends one `reply` with the same `id`.
+
+| Type     | From    | Keys                       | Meaning                                                                    |
+|----------|---------|----------------------------|----------------------------------------------------------------------------|
+| `start`  | oh      | `arguments`                | the first line: the parameters as typed JSON                               |
+| `form`   | command | `id`, `title`, `fields`    | ask the user to approve a form; oh replies on a yes, ends the call on a no |
+| `reply`  | oh      | `id`, `values`, or `error` | the answer to a request; a request oh does not know gets an `error`        |
+| `finish` | command | `text`, or `error`         | the last message: `text` for the model, or `error` to fail the call        |
+
+A form describes what the approval box shows. Its `title` is the question, and each field has a `kind`, a `name` that keys its value in the reply, a `label` that the box shows in place of the name, and a `value`:
+
+| Kind     | Shows                                                               |
+|----------|---------------------------------------------------------------------|
+| `text`   | read-only text; without a name or label, a block under the question |
+| `input`  | one line that the user edits in the box                             |
+| `editor` | several lines that the user edits in the external editor            |
+
+oh draws a kind it does not know as `text`. The reply's `values` holds each `input` and `editor` field by name, as the user left it. In the box, tab moves between the fields and the choices, an `input` takes typing, the arrows, home, end, backspace and delete, ctrl+g opens the field in the editor, enter approves, and esc refuses. The box opens on the choices.
+
+The fixed words of `command` arrive as arguments; the parameters do not. A form uses the same box and timeout as `permission = "ask"`, and a no is reported as that refusal. A call that `permission = "ask"` already approved is not asked again: oh replies at once with the form's own values. Print mode has nobody to ask, so it refuses. The time limit waits while the user is asked.
+
+The call succeeds when the command sends `finish` without an `error` and exits 0. A command that exits without finishing fails with its standard error, and so does one that writes anything but a message to standard output. oh stops a command by closing its standard input and sending `SIGTERM`, then `SIGKILL` 2 seconds later.
+
+The Go package `crdx.org/oh/pkg/tool/protocol/jsonl` is the client. `jsonl.Main` serves one call: it runs a handler, sends its result as the `finish`, and cancels the handler's context when oh stops the call. `Call.Arguments` decodes the arguments into a struct, `Call.Form` shows a form and returns its values, and `Call.Ask` shows a title and a block of text. `jsonl/jsonltest` runs a handler against oh's own side of the protocol, for tests.
+
+### Results
+
+An `argv` command's result holds standard output and standard error. A non-zero exit reports a failure with that output. A timeout reports a failure the same way. Custom commands retain the most recent 256 KiB and report omitted bytes. Redirect output to a scratch file for a larger log.
 
 `-t` selects the tools for a session, custom tools included. `-t weather` also offers `task` when weather permits background calls. New definitions reach new sessions; an incompatible change disables the tool in sessions that froze its previous contract.
 

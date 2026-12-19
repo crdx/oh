@@ -13,6 +13,7 @@ import (
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/key"
 )
 
@@ -69,6 +70,8 @@ type externalEditState struct {
 	release       func()
 	columns       int
 	lines         int
+	field         int
+	fieldRequest  *question.Request
 }
 
 func (self *App) editorOutcomes() chan editor.Outcome {
@@ -299,6 +302,7 @@ func (self *App) editorEnded(outcome editor.Outcome) {
 	draftPath := self.externalEdit.draftPath
 	draftOriginal := self.externalEdit.draftOriginal
 	draftPurpose := self.externalEdit.draftPurpose
+	field, fieldRequest := self.externalEdit.field, self.externalEdit.fieldRequest
 	release := self.externalEdit.release
 	if release != nil {
 		if err := self.takeTerminalBack(); err != nil && self.onFailure != nil {
@@ -317,6 +321,8 @@ func (self *App) editorEnded(outcome editor.Outcome) {
 		if !errors.Is(outcome.Failure, context.Canceled) {
 			self.showEditorFailure(draftPurpose.FailureMessage(outcome.Failure.Error()))
 		}
+	case draftPurpose == painter.EditingAField:
+		self.takeEditedField(draftPath, draftOriginal, fieldRequest, field)
 	default:
 		self.takeDraft(draftPath, draftOriginal, draftPurpose)
 	}
@@ -343,6 +349,21 @@ func (self *App) takeDraft(draftPath string, draftOriginal string, draftPurpose 
 		return
 	}
 	self.inputLine.SetText(draft)
+}
+
+func (self *App) takeEditedField(draftPath string, draftOriginal string, request *question.Request, field int) {
+	defer func() { _ = os.Remove(draftPath) }()
+
+	content, err := os.ReadFile(draftPath) //nolint:gosec // the draft this session wrote
+	if err != nil {
+		self.showEditorFailure(painter.EditingAField.FailureMessage(err.Error()))
+		return
+	}
+	draft := strings.TrimRight(string(content), "\n")
+	if draft == strings.TrimRight(draftOriginal, "\n") {
+		return
+	}
+	self.takeField(draft, request, field)
 }
 
 func (self *App) showEditorFailure(text string) {

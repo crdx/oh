@@ -365,3 +365,45 @@ func TestCancellationWithdrawsAQueuedQuestionBeforeItBecomesCurrent(t *testing.T
 		}
 	})
 }
+
+func TestAnAnswerCarriesTheEditedFields(t *testing.T) {
+	broker := question.NewBroker()
+	closeBroker := broker.Open()
+	defer closeBroker()
+
+	asked := question.Question{
+		Label: "Commit onto main?",
+		Fields: []question.Field{
+			{Name: "subject", Value: "Drop krea", Kind: question.FieldInput},
+			{Name: "stat", Value: "krea | 61 ---"},
+			{Name: "body", Value: "Remove the tool.", Kind: question.FieldEditor},
+		},
+		Options: []question.Option{{Key: 'y', Label: "Yes"}, {Key: 'n', Label: "No"}},
+	}
+	type result struct {
+		index  int
+		values []string
+		err    error
+	}
+	results := make(chan result, 1)
+	go func() {
+		index, values, err := broker.AskForValues(t.Context(), asked, time.Minute)
+		results <- result{index, values, err}
+	}()
+
+	<-broker.Changes()
+	request := broker.Current()
+	request.SetValue(0, "Drop the krea tool")
+	request.SetValue(1, "a read-only field keeps its value")
+	request.SetValue(2, "Remove the tool and its config.")
+	if request.Value(0) != "Drop the krea tool" || request.Value(1) != "krea | 61 ---" {
+		t.Errorf("got values %q and %q", request.Value(0), request.Value(1))
+	}
+	request.Choose(0)
+
+	got := <-results
+	want := []string{"Drop the krea tool", "krea | 61 ---", "Remove the tool and its config."}
+	if got.err != nil || got.index != 0 || !reflect.DeepEqual(got.values, want) {
+		t.Errorf("got %+v, want values %q", got, want)
+	}
+}

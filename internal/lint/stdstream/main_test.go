@@ -87,6 +87,8 @@ func TestOnlyLibraryPackagesAreClaimed(t *testing.T) {
 		"internal/sandbox/exec.go":               {packageName: "sandbox", expected: true},
 		"internal/lint/stdstream/main.go":        {packageName: "main", expected: true},
 		"notify.go":                              {packageName: "notify"},
+		"pkg/tool/protocol/jsonl/client.go":      {packageName: "jsonl", expected: true},
+		"pkg/tool/protocol/protocol.go":          {packageName: "protocol"},
 	}
 
 	for filename, test := range tests {

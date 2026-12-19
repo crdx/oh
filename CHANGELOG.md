@@ -2,6 +2,9 @@
 
 ## [Next]
 
+- Add a JSON-based protocol for custom tools, and a client package
+- Remove exit code 75 behaviour from custom tools (use the JSON-based protocol instead)
+
 ## [0.42.1] — 2026-12-19
 
 - Simplify approval timer idle detection and make it cross-platform

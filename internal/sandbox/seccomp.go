@@ -12,7 +12,27 @@ const (
 	offsetNr      = 0
 	offsetArch    = 4
 	offsetArgZero = 16
+	argumentSize  = 8
 )
+
+const (
+	unshareEmptyMountNamespace = 0x00100000
+	openTreeNamespace          = 1 << 1
+	fsmountNamespace           = 1 << 1
+)
+
+type flagRefusal struct {
+	number   uint32
+	argument uint32
+	flags    uint32
+}
+
+var mountNamespaceRefusals = []flagRefusal{
+	{number: unix.SYS_UNSHARE, argument: 0, flags: unshareEmptyMountNamespace},
+	{number: unix.SYS_OPEN_TREE, argument: 2, flags: openTreeNamespace},
+	{number: unix.SYS_OPEN_TREE_ATTR, argument: 2, flags: openTreeNamespace},
+	{number: unix.SYS_FSMOUNT, argument: 1, flags: fsmountNamespace},
+}
 
 const (
 	actionKillProcess = 0x80000000
@@ -77,6 +97,19 @@ func buildFilter(isUnixSocketScoped bool) ([]unix.SockFilter, error) {
 		load(offsetNr),
 		jumpIfGreaterOrEqual(x32SyscallBase, 0, 1),
 		ret(actionErrno | uint32(unix.ENOSYS)),
+		jumpIfEqual(unix.SYS_CLONE3, 0, 1),
+		ret(actionErrno | uint32(unix.ENOSYS)),
+	}
+
+	for _, refusal := range mountNamespaceRefusals {
+		filter = append(
+			filter,
+			jumpIfEqual(refusal.number, 0, 4),
+			load(offsetArgZero+refusal.argument*argumentSize),
+			jumpIfAnySet(refusal.flags, 0, 1),
+			ret(actionErrno|uint32(unix.EPERM)),
+			ret(actionAllow),
+		)
 	}
 
 	filter = append(
@@ -125,6 +158,15 @@ func jumpIfEqual(value uint32, whenTrue uint8, whenFalse uint8) unix.SockFilter 
 		Jt:   whenTrue,
 		Jf:   whenFalse,
 		K:    value,
+	}
+}
+
+func jumpIfAnySet(flags uint32, whenTrue uint8, whenFalse uint8) unix.SockFilter {
+	return unix.SockFilter{
+		Code: unix.BPF_JMP | unix.BPF_JSET | unix.BPF_K,
+		Jt:   whenTrue,
+		Jf:   whenFalse,
+		K:    flags,
 	}
 }
 
