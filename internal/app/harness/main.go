@@ -191,25 +191,36 @@ func (self approval) confirmArguments(
 	ctx context.Context,
 	broker *question.Broker,
 	subject string,
+	editable []string,
 	arguments tool.Arguments,
 	timeout time.Duration,
-) error {
+) (map[string]string, error) {
 	schema := arguments.Schema()
 	fields := make([]question.Field, 0, len(schema))
 	if parameter := schema.Find(subject); parameter != nil && arguments.IsPresent(subject) {
-		fields = append(fields, argumentField(arguments, *parameter, true))
+		fields = append(fields, argumentField(arguments, *parameter, true, slices.Contains(editable, subject)))
 	}
 	for _, parameter := range schema {
 		if parameter.Name == subject || !arguments.IsPresent(parameter.Name) {
 			continue
 		}
 
-		fields = append(fields, argumentField(arguments, parameter, false))
+		fields = append(fields, argumentField(arguments, parameter, false, slices.Contains(editable, parameter.Name)))
 	}
 
 	prompt := self.question("")
 	prompt.Fields = fields
-	return self.confirmWith(ctx, broker, prompt, timeout)
+	index, values, err := broker.AskForValues(ctx, prompt, timeout)
+	if err := self.refusal(index, err, timeout); err != nil {
+		return nil, err
+	}
+	edits := map[string]string{}
+	for position, field := range fields {
+		if field.IsEditable {
+			edits[field.Name] = values[position]
+		}
+	}
+	return edits, nil
 }
 
 func (self approval) confirmRequest(
@@ -226,12 +237,12 @@ func (self approval) confirmRequest(
 	return self.confirmWith(ctx, broker, prompt, timeout)
 }
 
-func argumentField(arguments tool.Arguments, parameter tool.Parameter, isSubject bool) question.Field {
+func argumentField(arguments tool.Arguments, parameter tool.Parameter, isSubject bool, isEditable bool) question.Field {
 	value := arguments.GetText(parameter.Name)
 	if parameter.Type == tool.TypeArray {
 		value = strings.Join(arguments.GetStrings(parameter.Name), ", ")
 	}
-	return question.Field{Name: parameter.Name, Value: value, IsSubject: isSubject}
+	return question.Field{Name: parameter.Name, Value: value, IsSubject: isSubject, IsEditable: isEditable}
 }
 
 func (self approval) confirmWith(
@@ -241,6 +252,10 @@ func (self approval) confirmWith(
 	timeout time.Duration,
 ) error {
 	index, err := broker.AskWithTimeout(ctx, prompt, timeout)
+	return self.refusal(index, err, timeout)
+}
+
+func (self approval) refusal(index int, err error, timeout time.Duration) error {
 	isAllowed := index == onceApprovalIndex || index == timedApprovalIndex || index == sessionApprovalIndex
 
 	switch {
@@ -1500,10 +1515,11 @@ func run(
 			ctx context.Context,
 			name string,
 			subject string,
+			editable []string,
 			arguments tool.Arguments,
 			timeout time.Duration,
-		) error {
-			return customToolApproval(name).confirmArguments(ctx, questionBroker, subject, arguments, timeout)
+		) (map[string]string, error) {
+			return customToolApproval(name).confirmArguments(ctx, questionBroker, subject, editable, arguments, timeout)
 		},
 		ApproveRequest: func(ctx context.Context, name string, request string, timeout time.Duration) error {
 			return customToolApproval(name).confirmRequest(ctx, questionBroker, request, timeout)

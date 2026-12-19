@@ -35,7 +35,7 @@ func TestAConfirmationDrawsItsLabelDetailAndOptions(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	rows := plainRows(RenderQuestion(question, question.DefaultIndex(), 80, false, link.Roots{}))
+	rows := plainRows(RenderQuestion(question, QuestionView{Cursor: question.DefaultIndex(), Focus: -1}, 80, false, link.Roots{}))
 
 	want := []string{
 		"Run this command in the sandbox with host networking?",
@@ -62,7 +62,7 @@ func TestAConfirmationDrawsItsIntentUnderItsLabel(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	rows := plainRows(RenderQuestion(question, question.DefaultIndex(), 30, false, link.Roots{}))
+	rows := plainRows(RenderQuestion(question, QuestionView{Cursor: question.DefaultIndex(), Focus: -1}, 30, false, link.Roots{}))
 
 	want := []string{
 		"Run this command in the",
@@ -96,7 +96,7 @@ func TestAConfirmationDrawsNamedFieldsAndLinksTheirPaths(t *testing.T) {
 		},
 	}.Question()
 
-	rows := RenderQuestion(question, question.DefaultIndex(), 120, true, link.Roots{})
+	rows := RenderQuestion(question, QuestionView{Cursor: question.DefaultIndex(), Focus: -1}, 120, true, link.Roots{})
 	plain := plainRows(rows)
 	want := []string{
 		"Run the commit tool?",
@@ -119,7 +119,7 @@ func TestAConfirmationDrawsNamedFieldsAndLinksTheirPaths(t *testing.T) {
 		t.Errorf("got patch row %q, want the patch path linked", rows[6])
 	}
 
-	unlinked := RenderQuestion(question, question.DefaultIndex(), 120, false, link.Roots{})
+	unlinked := RenderQuestion(question, QuestionView{Cursor: question.DefaultIndex(), Focus: -1}, 120, false, link.Roots{})
 	if strings.Contains(unlinked[6], link.RenderPath(patchPath, patchPath)) {
 		t.Errorf("got patch row %q without terminal hyperlinks", unlinked[6])
 	}
@@ -144,7 +144,7 @@ func TestAQuestionShortensOnlyPathsUnderItsHostScratch(t *testing.T) {
 		},
 	}.Question()
 	roots := link.Roots{Scratch: scratch}
-	rows := RenderQuestion(question, 0, 120, true, roots)
+	rows := RenderQuestion(question, QuestionView{Cursor: 0, Focus: -1}, 120, true, roots)
 	want := []string{
 		"Run the commit tool?",
 		"",
@@ -166,7 +166,7 @@ func TestAQuestionShortensOnlyPathsUnderItsHostScratch(t *testing.T) {
 		!strings.Contains(rows[6], link.PathURL(patchPath)) {
 		t.Errorf("got patch row %q, want the styled alias linked to the complete path", rows[6])
 	}
-	withoutLinks := RenderQuestion(question, 0, 120, false, roots)
+	withoutLinks := RenderQuestion(question, QuestionView{Cursor: 0, Focus: -1}, 120, false, roots)
 	if !strings.Contains(withoutLinks[6], alias) || strings.Contains(withoutLinks[6], "\x1b]8;;") {
 		t.Errorf("got patch row %q without links, want the styled alias", withoutLinks[6])
 	}
@@ -200,7 +200,7 @@ func TestTheHeadOfAQuestionCountsDownWhereThereIsADeadline(t *testing.T) {
 func TestAQuestionDrawsNothingButItsLabelAndOptions(t *testing.T) {
 	question := question.Confirmation{Label: "Continue?"}.Question()
 
-	rows := plainRows(RenderQuestion(question, 0, 80, false, link.Roots{}))
+	rows := plainRows(RenderQuestion(question, QuestionView{Cursor: 0, Focus: -1}, 80, false, link.Roots{}))
 
 	if len(rows) != 3 {
 		t.Fatalf("got %d rows %q, want a label, a blank row and its options", len(rows), rows)
@@ -220,7 +220,7 @@ func TestACommandMarksTheURLItReaches(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	detail := RenderQuestion(question, 0, 80, false, link.Roots{})[2]
+	detail := RenderQuestion(question, QuestionView{Cursor: 0, Focus: -1}, 80, false, link.Roots{})[2]
 
 	if !strings.Contains(detail, style.Hazard("https://example.com/drop")) {
 		t.Errorf("got detail %q, want the url marked", detail)
@@ -237,7 +237,7 @@ func TestACommandIsMarkedTheWayTheToolMarksIt(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	detail := RenderQuestion(question, 0, 80, false, link.Roots{})[2]
+	detail := RenderQuestion(question, QuestionView{Cursor: 0, Focus: -1}, 80, false, link.Roots{})[2]
 
 	if !strings.HasPrefix(style.Plain(detail), "$ curl") {
 		t.Errorf("got detail %q, want the shell mark the tool uses", style.Plain(detail))
@@ -257,7 +257,7 @@ func TestACommandMarkFollowsTheToolTheme(t *testing.T) {
 		Language: "bash",
 	}.Question()
 
-	detail := RenderQuestion(question, 0, 80, false, link.Roots{})[2]
+	detail := RenderQuestion(question, QuestionView{Cursor: 0, Focus: -1}, 80, false, link.Roots{})[2]
 
 	if !strings.HasPrefix(style.Plain(detail), "fire curl") {
 		t.Errorf("got detail %q, want the themed shell mark", style.Plain(detail))
@@ -270,7 +270,7 @@ func TestALongDetailIsWrappedUnderItsGutter(t *testing.T) {
 		Detail: strings.Repeat("word ", 12),
 	}.Question()
 
-	rows := plainRows(RenderQuestion(question, 0, 30, false, link.Roots{}))
+	rows := plainRows(RenderQuestion(question, QuestionView{Cursor: 0, Focus: -1}, 30, false, link.Roots{}))
 
 	for _, row := range rows {
 		if style.Width(row) > 30 {
@@ -288,7 +288,7 @@ func TestALongDetailIsWrappedUnderItsGutter(t *testing.T) {
 func TestTheChosenOptionIsTheOnlyOnePainted(t *testing.T) {
 	question := question.Choice{Label: "Which one?", Labels: []string{"first", "second"}}.Question()
 
-	options := lastRow(RenderQuestion(question, 1, 80, false, link.Roots{}))
+	options := lastRow(RenderQuestion(question, QuestionView{Cursor: 1, Focus: -1}, 80, false, link.Roots{}))
 
 	if !strings.Contains(style.Plain(options), "1 first") {
 		t.Errorf("got options %q, want numbered labels", style.Plain(options))
@@ -312,7 +312,7 @@ func TestOnlyTheBracketsMoveBetweenOptions(t *testing.T) {
 		"resting on no":  {cursor: 1, want: "Yes  [No]"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			options := style.Plain(lastRow(RenderQuestion(question, test.cursor, 80, false, link.Roots{})))
+			options := style.Plain(lastRow(RenderQuestion(question, QuestionView{Cursor: test.cursor, Focus: -1}, 80, false, link.Roots{})))
 			if strings.TrimSpace(options) != test.want {
 				t.Errorf("got options %q, want %q", strings.TrimSpace(options), test.want)
 			}
@@ -323,7 +323,7 @@ func TestOnlyTheBracketsMoveBetweenOptions(t *testing.T) {
 func TestAnOptionWithoutAKeyStandsAlone(t *testing.T) {
 	question := question.Question{Options: []question.Option{{Label: "carry on"}, {Label: "stop"}}}
 
-	options := style.Plain(lastRow(RenderQuestion(question, 1, 80, false, link.Roots{})))
+	options := style.Plain(lastRow(RenderQuestion(question, QuestionView{Cursor: 1, Focus: -1}, 80, false, link.Roots{})))
 
 	if strings.TrimSpace(options) != "carry on  [stop]" {
 		t.Errorf("got options %q, want bare labels but for the brackets", options)
@@ -336,7 +336,7 @@ func TestWideCallerDefinedOptionsKeepTheSelectionVisible(t *testing.T) {
 		{Label: "Second choice"},
 		{Label: "Third choice"},
 	}}
-	options := style.Plain(lastRow(RenderQuestion(prompt, 2, 24, false, link.Roots{})))
+	options := style.Plain(lastRow(RenderQuestion(prompt, QuestionView{Cursor: 2, Focus: -1}, 24, false, link.Roots{})))
 	if !strings.Contains(options, "[Third choice]") || !strings.Contains(options, "←/→") || style.Width(options) > 24 {
 		t.Fatalf("the selected caller-defined option is not visible: %q", options)
 	}

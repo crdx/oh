@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -473,14 +474,15 @@ func TestTheApprovalSeesEverySuppliedArgumentAndCanRefuseIt(t *testing.T) {
 			_ context.Context,
 			name string,
 			subject string,
+			_ []string,
 			arguments tool.Arguments,
 			timeout time.Duration,
-		) error {
+		) (map[string]string, error) {
 			askedName = name
 			askedSubject = subject
 			askedArguments = arguments
 			askedTimeout = timeout
-			return refusal
+			return nil, refusal
 		},
 	})
 	if err != nil {
@@ -520,9 +522,9 @@ func TestTheApprovalReceivesItsConfiguredTimeout(t *testing.T) {
 	var askedTimeout time.Duration
 
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(_ context.Context, _ string, _ string, _ tool.Arguments, timeout time.Duration) error {
+		Approve: func(_ context.Context, _ string, _ string, _ []string, _ tool.Arguments, timeout time.Duration) (map[string]string, error) {
 			askedTimeout = timeout
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -548,9 +550,9 @@ func TestAGroupRefusesACommandBeforeApproval(t *testing.T) {
 		IsGroupAllowed: func(group string) bool {
 			return group == "a" && isGranted
 		},
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error {
+		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
 			approvalCount++
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -575,9 +577,9 @@ func TestAGroupRefusesACommandBeforeApproval(t *testing.T) {
 
 func TestAToolTheDeclarationDoesNotGateIsNeverAskedAbout(t *testing.T) {
 	subject, err := command.New(echoingDeclaration(t), command.Options{
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error {
+		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
 			t.Error("the tool was asked about")
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -594,9 +596,9 @@ func TestACallTheSchemaRefusesNeverReachesTheCommand(t *testing.T) {
 	declaration.MustAsk = true
 
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error {
+		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
 			t.Error("the command was approved")
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -990,9 +992,9 @@ func TestACommandDoesNotStartIfItsGroupIsWithdrawnDuringApproval(t *testing.T) {
 	isAllowed := true
 	subject, err := command.New(declaration, command.Options{
 		IsGroupAllowed: func(string) bool { return isAllowed },
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error {
+		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
 			isAllowed = false
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -1278,7 +1280,9 @@ func TestACommandApprovedBeforeItRunsIsToldSoAndNeverAskedAgain(t *testing.T) {
 	declaration := requestingDeclaration(t, requestingScript)
 	declaration.MustAsk = true
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error { return nil },
+		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
+			return map[string]string{}, nil
+		},
 		ApproveRequest: func(context.Context, string, string, time.Duration) error {
 			t.Error("a command approved before it ran was asked about again")
 			return nil
@@ -1336,5 +1340,87 @@ func TestAnInheritedApprovalNeverReachesTheCommand(t *testing.T) {
 	}
 	if output, err := call(t, subject, `{}`); err != nil || output != "unset" {
 		t.Errorf("got %q, %v", output, err)
+	}
+}
+
+func messageDeclaration(t *testing.T) command.Declaration {
+	t.Helper()
+
+	return command.Declaration{
+		Name:        "commit",
+		Description: "commit the staged changes",
+		Command:     []string{writeScript(t, `printf '%s\n' "$@"`)},
+		MustAsk:     true,
+		Parameters: []command.Parameter{
+			{Name: "message", Kind: command.KindString, Description: "the commit message", IsEditable: true},
+			{Name: "branch", Kind: command.KindString, Description: "the branch to commit to"},
+		},
+	}
+}
+
+func TestAnEditedArgumentReachesTheCommandAndTheModel(t *testing.T) {
+	var askedEditable []string
+	subject, err := command.New(messageDeclaration(t), command.Options{
+		Approve: func(
+			_ context.Context,
+			_ string,
+			_ string,
+			editable []string,
+			_ tool.Arguments,
+			_ time.Duration,
+		) (map[string]string, error) {
+			askedEditable = editable
+			return map[string]string{"message": "Drop the krea tool"}, nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	output, err := call(t, subject, `{"message":"Drop krea","branch":"main"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "The user edited message before approving the call, so the command ran with:\nDrop the krea tool\n\n" +
+		"--message\nDrop the krea tool\n--branch\nmain"
+	if output != want {
+		t.Errorf("got output %q, want %q", output, want)
+	}
+	if !slices.Equal(askedEditable, []string{"message"}) {
+		t.Errorf("got editable %q", askedEditable)
+	}
+}
+
+func TestAnArgumentLeftAsItWasAddsNoNote(t *testing.T) {
+	subject, err := command.New(messageDeclaration(t), command.Options{
+		Approve: func(
+			context.Context,
+			string,
+			string,
+			[]string,
+			tool.Arguments,
+			time.Duration,
+		) (map[string]string, error) {
+			return map[string]string{"message": "Drop krea"}, nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if output, err := call(t, subject, `{"message":"Drop krea","branch":"main"}`); err != nil ||
+		output != "--message\nDrop krea\n--branch\nmain" {
+		t.Errorf("got %q, %v", output, err)
+	}
+}
+
+func TestOnlyAStringCanBeEditable(t *testing.T) {
+	declaration := messageDeclaration(t)
+	declaration.Parameters = append(declaration.Parameters, command.Parameter{
+		Name: "count", Kind: command.KindInteger, Description: "how many", IsEditable: true,
+	})
+	if _, err := command.New(declaration, command.Options{}); err == nil ||
+		err.Error() != "count is not a string, so it cannot be editable" {
+		t.Errorf("got %v", err)
 	}
 }

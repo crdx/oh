@@ -54,6 +54,7 @@ type CustomParameter struct {
 	Description string   `toml:"description"`
 	Values      []string `toml:"values"`
 	IsOptional  bool     `toml:"optional"`
+	IsEditable  bool     `toml:"editable"`
 }
 
 func (self *Permission) UnmarshalTOML(value any) error {
@@ -249,6 +250,7 @@ func (self Config) declare(name string) (command.Declaration, error) {
 			Description: parameter.Description,
 			Values:      parameter.Values,
 			IsOptional:  parameter.IsOptional,
+			IsEditable:  parameter.IsEditable,
 		})
 	}
 

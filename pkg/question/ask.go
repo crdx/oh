@@ -32,6 +32,7 @@ type answer struct {
 	index        int
 	until        time.Time
 	isForSession bool
+	values       []string
 }
 
 type Request struct {
@@ -50,6 +51,8 @@ type Request struct {
 	currentSignal chan struct{}
 	answer        chan answer
 	answerOnce    sync.Once
+	valueMutex    sync.Mutex
+	values        []string
 	startOnce     sync.Once
 	finishOnce    sync.Once
 	finish        func()
@@ -75,6 +78,23 @@ func (self *Request) Countdown(at time.Time) (Countdown, bool) {
 	return countdown, hasCountdown
 }
 
+func (self *Request) Value(index int) string {
+	self.valueMutex.Lock()
+	defer self.valueMutex.Unlock()
+	if index < 0 || index >= len(self.values) {
+		return ""
+	}
+	return self.values[index]
+}
+
+func (self *Request) SetValue(index int, value string) {
+	self.valueMutex.Lock()
+	defer self.valueMutex.Unlock()
+	if index >= 0 && index < len(self.values) && self.Question.Fields[index].IsEditable {
+		self.values[index] = value
+	}
+}
+
 func (self *Request) Choose(index int) {
 	if index < 0 || index >= len(self.options) {
 		return
@@ -85,6 +105,12 @@ func (self *Request) Choose(index int) {
 
 func (self *Request) Cancel() {
 	self.settle(noChoice)
+}
+
+func (self *Request) currentValues() []string {
+	self.valueMutex.Lock()
+	defer self.valueMutex.Unlock()
+	return slices.Clone(self.values)
 }
 
 func (self *Request) lapseLeftAt(at time.Time) time.Duration {
@@ -144,7 +170,7 @@ func (self *Request) start(at time.Time) {
 
 func (self *Request) settle(index int) {
 	self.answerOnce.Do(func() {
-		result := answer{index: index}
+		result := answer{index: index, values: self.currentValues()}
 		if index != noChoice {
 			select {
 			case <-self.cancellation:
@@ -249,6 +275,26 @@ func (self *Broker) AskWithTimeout(
 	return result.index, err
 }
 
+func (self *Broker) AskForValues(
+	ctx context.Context,
+	question Question,
+	lapseAfter time.Duration,
+) (int, []string, error) {
+	result, err := self.ask(ctx, question, lapseAfter, true)
+	if result.values == nil {
+		result.values = fieldValues(question.Fields)
+	}
+	return result.index, result.values, err
+}
+
+func fieldValues(fields []Field) []string {
+	values := make([]string, len(fields))
+	for index, field := range fields {
+		values[index] = field.Value
+	}
+	return values
+}
+
 func (self *Broker) register(
 	ctx context.Context,
 	question Question,
@@ -264,6 +310,7 @@ func (self *Broker) register(
 		presence:      self.presence,
 		currentSignal: make(chan struct{}),
 		answer:        make(chan answer, 1),
+		values:        fieldValues(question.Fields),
 	}
 	request.Question.Options = slices.Clone(question.Options)
 	request.finish = func() { self.finish(request) }

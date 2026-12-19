@@ -347,7 +347,7 @@ With `ask`, oh shows the supplied argument names and values after the tool's gro
 
 A session freezes each tool's description, parameters, group, and version. Keep the version when edits remain compatible with calls using the frozen definition. Increase it when the tool interprets a call differently or changes its effects or guarantees. A resumed session delegates a matching version to the current implementation while continuing to show the model its frozen definition. A changed version disables the tool for that conversation and tells the model both versions.
 
-Give each parameter a `name`, a `kind`, and a `description`. Add `optional = true` where the model can leave it out. Add `values` for an enum.
+Give each parameter a `name`, a `kind`, and a `description`. Add `optional = true` where the model can leave it out. Add `values` for an enum. Add `editable = true` to a `string` the user may change in the `ask` box before approving. Tab and shift+Tab cycle between the choices and each editable field. A focused field is an editor with the prompt's keys, where shift+Enter or ctrl+J starts a new line, and Enter, Tab or shift+Tab leaves it. Enter moves to the next field, or to the choices from the last one. The command receives the edit, and the model reads the new value before the output.
 
 | Kind      | Passes                                           |
 |-----------|--------------------------------------------------|

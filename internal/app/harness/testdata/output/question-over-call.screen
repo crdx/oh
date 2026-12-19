@@ -50,6 +50,60 @@ patch: /tmp/layout.patch
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a question with an editable field focused, answered ===
+
+ write the script
+
+
+Writing it.
+$ curl example.com ✦· 5s
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a question with an editable field focused, standing ===
+
+ write the script
+
+
+Writing it.
+$ curl example.com ✦·
+
+───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
+Run the commit tool?
+
+message: Drop krea tool
+patch: /tmp/krea.patch
+
+ Deny   Allow   Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a question with an editable field, answered ===
+
+ write the script
+
+
+Writing it.
+$ curl example.com ✦· 5s
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a question with an editable field, standing ===
+
+ write the script
+
+
+Writing it.
+$ curl example.com ✦·
+
+───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
+Run the commit tool?
+
+message: Drop krea tool
+patch: /tmp/krea.patch
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
 === a question with an extended message and scratch patch, answered ===
 
  write the script

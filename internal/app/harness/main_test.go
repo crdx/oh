@@ -1358,6 +1358,13 @@ func repeatedKey(code key.Code, count int) []key.Key {
 	return keypresses
 }
 
+func editableQuestionFields() []question.Field {
+	return []question.Field{
+		{Name: "message", Value: "Drop krea tool", IsSubject: true, IsEditable: true},
+		{Name: "patch", Value: "/tmp/krea.patch"},
+	}
+}
+
 func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOverCall {
 	t.Helper()
 
@@ -1495,6 +1502,15 @@ func TestGoldenAQuestionOverARunningCallDrawsEveryVisibleState(t *testing.T) {
 				{Name: "message", Value: "Record removal of IMU posting\n\nExplain the removal.", IsSubject: true},
 				{Name: "patch", Value: "/state/farm/tame-impala/split2/02-record-removal-of-imu-posting.patch"},
 			},
+		},
+		"a question with an editable field": {
+			command: "curl example.com",
+			fields:  editableQuestionFields(),
+		},
+		"a question with an editable field focused": {
+			command:    "curl example.com",
+			fields:     editableQuestionFields(),
+			keypresses: []key.Key{tabKey, {Code: key.Left}},
 		},
 		"a question a tool asked for": {
 			command: "curl example.com",
@@ -2225,13 +2241,15 @@ func TestACustomToolApprovalCarriesNamedArgumentsAndItsTimeout(t *testing.T) {
 	result := make(chan error, 1)
 
 	go func() {
-		result <- customToolApproval("commit").confirmArguments(
+		_, err := customToolApproval("commit").confirmArguments(
 			t.Context(),
 			broker,
 			"message",
+			nil,
 			arguments,
 			approvalTimeout,
 		)
+		result <- err
 	}()
 	<-broker.Changes()
 	reachedAt := time.Now()

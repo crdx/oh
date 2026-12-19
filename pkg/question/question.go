@@ -23,9 +23,10 @@ type Option struct {
 }
 
 type Field struct {
-	Name      string
-	Value     string
-	IsSubject bool
+	Name       string
+	Value      string
+	IsSubject  bool
+	IsEditable bool
 }
 
 type Question struct {

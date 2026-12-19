@@ -29,6 +29,9 @@ import (
 )
 
 func allowApprovalOnce(chat *App) {
+	for chat.question.editor != nil {
+		chat.answerQuestion(tabKey)
+	}
 	chat.question.cursor = onceApprovalIndex
 	chat.answerQuestion(key.Key{Code: key.Enter})
 }

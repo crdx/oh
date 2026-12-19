@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"regexp"
@@ -59,6 +60,7 @@ type Parameter struct {
 	Description string
 	Values      []string
 	IsOptional  bool
+	IsEditable  bool
 }
 
 type Declaration struct {
@@ -83,9 +85,10 @@ type Options struct {
 		ctx context.Context,
 		name string,
 		subject string,
+		editable []string,
 		arguments tool.Arguments,
 		timeout time.Duration,
-	) error
+	) (map[string]string, error)
 	ApproveRequest func(
 		ctx context.Context,
 		name string,
@@ -223,6 +226,10 @@ func (self Parameter) build() (tool.Parameter, error) {
 		)
 	}
 
+	if self.IsEditable && self.Kind != KindString {
+		return tool.Parameter{}, fmt.Errorf("%s is not a string, so it cannot be editable", self.Name)
+	}
+
 	if self.Kind != KindEnum && len(self.Values) > 0 {
 		return tool.Parameter{}, fmt.Errorf("%s is not an enum, so it takes no values", self.Name)
 	}
@@ -261,7 +268,7 @@ func joinKinds() string {
 	return strings.Join(names, ", ")
 }
 
-func argv(executable string, command []string, arguments tool.Arguments) []string {
+func argv(executable string, command []string, arguments tool.Arguments, edits map[string]string) []string {
 	line := make([]string, 0, len(command)+2*len(arguments.Schema()))
 	line = append(line, executable)
 	line = append(line, command[1:]...)
@@ -283,7 +290,11 @@ func argv(executable string, command []string, arguments tool.Arguments) []strin
 				line = append(line, option, item)
 			}
 		case tool.TypeString, tool.TypeInteger, tool.TypeObject:
-			line = append(line, option, arguments.GetText(parameter.Name))
+			text, isEdited := edits[parameter.Name]
+			if !isEdited {
+				text = arguments.GetText(parameter.Name)
+			}
+			line = append(line, option, text)
 		}
 	}
 
@@ -360,25 +371,28 @@ func run(
 	if ctx.Err() != nil {
 		return "", stop.NotRun(ctx)
 	}
-	line := argv(executable, declaration.Command, arguments)
-
 	isApproved := false
+	var edits map[string]string
 	if declaration.MustAsk && options.Approve != nil {
-		if err := options.Approve(
+		values, err := options.Approve(
 			ctx,
 			declaration.Name,
 			declaration.Subject,
+			declaration.editable(),
 			arguments,
 			approvalTimeout,
-		); err != nil {
+		)
+		if err != nil {
 			return "", stop.NotRunFrom(ctx, err)
 		}
+		edits = changes(arguments, values)
 		isApproved = true
 	}
+	line := argv(executable, declaration.Command, arguments, edits)
 
 	attempt := execute(ctx, declaration, line, options, timeLimit, isApproved)
 	if !attempt.isApprovalRequested || isApproved || options.ApproveRequest == nil {
-		return attempt.text, attempt.err
+		return withEdits(attempt.text, edits), attempt.err
 	}
 
 	if err := options.ApproveRequest(ctx, declaration.Name, attempt.request, approvalTimeout); err != nil {
@@ -391,6 +405,39 @@ func run(
 
 	attempt = execute(ctx, declaration, line, options, timeLimit, true)
 	return attempt.text, attempt.err
+}
+
+func (self Declaration) editable() []string {
+	var names []string
+	for _, parameter := range self.Parameters {
+		if parameter.IsEditable {
+			names = append(names, parameter.Name)
+		}
+	}
+	return names
+}
+
+func changes(arguments tool.Arguments, values map[string]string) map[string]string {
+	edits := map[string]string{}
+	for name, value := range values {
+		if parameter := arguments.Schema().Find(name); parameter != nil && arguments.IsPresent(name) &&
+			parameter.Type == tool.TypeString && value != arguments.GetString(name) {
+			edits[name] = value
+		}
+	}
+	return edits
+}
+
+func withEdits(text string, edits map[string]string) string {
+	names := slices.Sorted(maps.Keys(edits))
+	notes := make([]string, 0, len(names)+1)
+	for _, name := range names {
+		notes = append(notes, fmt.Sprintf(editedNote, name, edits[name]))
+	}
+	if text != "" {
+		notes = append(notes, text)
+	}
+	return strings.Join(notes, "\n\n")
 }
 
 type execution struct {

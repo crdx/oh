@@ -187,6 +187,8 @@ type questionState struct {
 	broker       *question.Broker
 	request      *question.Request
 	cursor       int
+	focus        int
+	editor       *edit.Input
 	scroll       int
 	isHandingOff bool
 	isAnnounced  bool
@@ -541,6 +543,9 @@ func (self *App) answerQuestion(keypress key.Key) {
 
 	request := self.question.request
 	options := len(request.Question.Options)
+	if self.answerField(keypress) {
+		return
+	}
 
 	switch {
 	case keypress.IsCancel():
@@ -1379,15 +1384,20 @@ func (self *App) questionRows(columns int) []string {
 		return nil
 	}
 
-	question := self.question.request.Question
+	question := request.Question
+	question.Fields = slices.Clone(question.Fields)
+	for index := range question.Fields {
+		question.Fields[index].Value = request.Value(index)
+	}
+	view := painter.QuestionView{Cursor: self.question.cursor, Focus: self.question.focus, Editor: self.question.editor}
 
 	if self.screen == nil {
-		return painter.RenderQuestion(question, self.question.cursor, columns, false, link.Roots{})
+		return painter.RenderQuestion(question, view, columns, false, link.Roots{})
 	}
 
 	return painter.RenderQuestion(
 		question,
-		self.question.cursor,
+		view,
 		columns,
 		self.screen.IsTerminal(),
 		self.screen.LinkRoots(),
@@ -1553,6 +1563,8 @@ func (self *App) onQuestionChange() {
 	}
 
 	self.question.cursor = request.Question.DefaultIndex()
+	self.question.focus = -1
+	self.question.editor = nil
 	self.question.scroll = 0
 
 	if self.currentTurn.painter != nil {

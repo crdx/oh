@@ -7,6 +7,7 @@ no-comments.exclude = [
     "internal/sandbox/tr.go",
     "internal/sse/tr.go",
     "pkg/agent/tr.go",
+    "pkg/tool/command/tr.go",
     "pkg/wire/anthropic/messages/tr.go",
     "pkg/wire/google/generatecontent/tr.go",
 ]

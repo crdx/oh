@@ -3,11 +3,13 @@ package painter
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
 
 	"crdx.org/oh/internal/app/call"
+	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/tr"
@@ -29,22 +31,32 @@ const (
 	shellLanguage        = "bash"
 )
 
+type QuestionView struct {
+	Cursor int
+	Focus  int
+	Editor *edit.Input
+}
+
 func RenderQuestion(
 	question question.Question,
-	cursor int,
+	view QuestionView,
 	columns int,
 	shouldRenderHyperlinks bool,
 	pathRoots link.Roots,
 ) []string {
 	rows := renderQuestionHead(question, columns)
 	details := renderQuestionDetail(question, columns)
-	details = append(details, renderQuestionFields(question.Fields, columns, shouldRenderHyperlinks, pathRoots)...)
+	details = append(details, renderQuestionFields(question.Fields, view, columns, shouldRenderHyperlinks, pathRoots)...)
 
 	if len(details) > 0 {
 		rows = append(rows, "")
 		rows = append(rows, details...)
 	}
 
+	cursor := view.Cursor
+	if view.Editor != nil {
+		cursor = -1
+	}
 	return append(rows, "", renderOptions(question, cursor, columns))
 }
 
@@ -105,6 +117,7 @@ func renderQuestionDetail(question question.Question, columns int) []string {
 
 func renderQuestionFields(
 	fields []question.Field,
+	view QuestionView,
 	columns int,
 	shouldRenderHyperlinks bool,
 	pathRoots link.Roots,
@@ -117,6 +130,15 @@ func renderQuestionFields(
 				rows = rows[:len(rows)-1]
 			}
 			rows = append(rows, "")
+		}
+
+		if field.IsEditable {
+			var editor *edit.Input
+			if index == view.Focus {
+				editor = view.Editor
+			}
+			rows = append(rows, renderEditableField(field, editor, columns)...)
+			continue
 		}
 
 		value := strutil.StripControl(field.Value)
@@ -139,6 +161,55 @@ func renderQuestionFields(
 	}
 
 	return rows
+}
+
+func renderEditableField(field question.Field, editor *edit.Input, columns int) []string {
+	label := style.Subject(strutil.StripControl(field.Name) + ":")
+	indent := min(style.Width(label)+1, max(columns-1, 0))
+	room := max(columns-indent, 1)
+
+	var lines []string
+	if editor == nil {
+		for line := range strings.SplitSeq(strutil.StripControl(field.Value), "\n") {
+			lineRows := width.Wrap(line, room)
+			if len(lineRows) == 0 {
+				lineRows = []string{""}
+			}
+			lines = append(lines, lineRows...)
+		}
+	} else {
+		label = style.Caret(label)
+		frame := editor.Frame(room)
+		lines = slices.Clone(frame.Rows)
+		if frame.Row >= 0 && frame.Row < len(lines) {
+			lines[frame.Row] = withCaret(lines[frame.Row], frame.Column)
+		}
+	}
+
+	rows := make([]string, 0, len(lines))
+	for index, line := range lines {
+		if field.IsSubject {
+			line = style.Info.Over(line)
+		}
+		if index == 0 {
+			rows = append(rows, label+" "+line)
+			continue
+		}
+		rows = append(rows, strings.Repeat(" ", indent)+line)
+	}
+	return rows
+}
+
+func withCaret(row string, column int) string {
+	at := 0
+	for index, letter := range []rune(row) {
+		if at >= column {
+			runes := []rune(row)
+			return string(runes[:index]) + style.Caret(string(letter)) + string(runes[index+1:])
+		}
+		at += width.Of(string(letter))
+	}
+	return row + style.Caret(" ")
 }
 
 func highlightedDetail(question question.Question) string {

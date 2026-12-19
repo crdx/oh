@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Make custom tool fields optionally editable
+
 ## [0.43.0] — 2026-12-19
 
 - Update seccomp filter and make sure future-added syscalls get reviewed
