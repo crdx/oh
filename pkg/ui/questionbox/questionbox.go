@@ -161,7 +161,7 @@ func renderQuestionFields(
 func renderFieldName(name string, isFocused bool) string {
 	name = strutil.StripControl(name) + ":"
 	if isFocused {
-		return style.ChosenRow(name) + " "
+		return style.Caret(style.Subject(name)) + " "
 	}
 	return style.Subject(name) + " "
 }
