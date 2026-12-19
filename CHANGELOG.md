@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Behind-the-scenes maintenance.
+
 ## [0.43.2] — 2026-12-19
 
 - Also refuse io_uring in the sandbox
