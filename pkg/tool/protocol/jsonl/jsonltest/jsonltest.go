@@ -13,9 +13,8 @@ import (
 type Answer func(form jsonl.Form) (map[string]string, error)
 
 type Call struct {
-	Arguments  map[string]any
-	IsApproved bool
-	Answer     Answer
+	Arguments map[string]any
+	Answer    Answer
 }
 
 type Result struct {
@@ -44,7 +43,7 @@ func Run(ctx context.Context, handler jsonl.Handler, call Call) Result {
 	toHost, fromTool := io.Pipe()
 
 	var result Result
-	host := jsonl.Host{IsApproved: call.IsApproved}
+	var host jsonl.Host
 	if call.Answer != nil {
 		host.Form = func(_ context.Context, form jsonl.Form) (map[string]string, error) {
 			result.Forms = append(result.Forms, form)

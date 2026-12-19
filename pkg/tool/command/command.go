@@ -86,13 +86,6 @@ type Options struct {
 	Approve   func(
 		ctx context.Context,
 		name string,
-		subject string,
-		arguments tool.Arguments,
-		timeout time.Duration,
-	) error
-	ApproveForm func(
-		ctx context.Context,
-		name string,
 		form protocol.Form,
 		timeout time.Duration,
 	) (map[string]string, error)
@@ -343,18 +336,17 @@ func run(
 		return "", stop.NotRun(ctx)
 	}
 
-	isApproved := false
-	if declaration.MustAsk && options.Approve != nil {
-		if err := options.Approve(
-			ctx,
-			declaration.Name,
-			declaration.Subject,
-			arguments,
-			approvalTimeout,
-		); err != nil {
+	var ask func(ctx context.Context, form protocol.Form) (map[string]string, error)
+	if options.Approve != nil {
+		ask = func(ctx context.Context, form protocol.Form) (map[string]string, error) {
+			return options.Approve(ctx, declaration.Name, form, approvalTimeout)
+		}
+	}
+	if declaration.MustAsk && ask != nil {
+		if _, err := ask(ctx, argumentsForm(declaration.Subject, arguments)); err != nil {
 			return "", stop.NotRunFrom(ctx, err)
 		}
-		isApproved = true
+		ask = func(_ context.Context, form protocol.Form) (map[string]string, error) { return form.Values(), nil }
 	}
 	if ctx.Err() != nil {
 		return "", stop.NotRun(ctx)
@@ -369,14 +361,31 @@ func run(
 		Directory:   options.Workspace,
 		Environment: environment(os.Environ(), declaration.Name, options),
 		TimeLimit:   timeLimit,
-		IsApproved:  isApproved,
-	}
-	if options.ApproveForm != nil {
-		call.Form = func(ctx context.Context, form protocol.Form) (map[string]string, error) {
-			return options.ApproveForm(ctx, declaration.Name, form, approvalTimeout)
-		}
+		Form:        ask,
 	}
 	return protocols[declaration.Protocol].Run(ctx, call)
+}
+
+func argumentsForm(subject string, arguments tool.Arguments) protocol.Form {
+	var form protocol.Form
+	schema := arguments.Schema()
+	if parameter := schema.Find(subject); parameter != nil && arguments.IsPresent(subject) {
+		form.Fields = append(form.Fields, argumentField(arguments, *parameter, true))
+	}
+	for _, parameter := range schema {
+		if parameter.Name != subject && arguments.IsPresent(parameter.Name) {
+			form.Fields = append(form.Fields, argumentField(arguments, parameter, false))
+		}
+	}
+	return form
+}
+
+func argumentField(arguments tool.Arguments, parameter tool.Parameter, isSubject bool) protocol.FormField {
+	value := arguments.GetText(parameter.Name)
+	if parameter.Type == tool.TypeArray {
+		value = strings.Join(arguments.GetStrings(parameter.Name), ", ")
+	}
+	return protocol.FormField{Name: parameter.Name, Kind: protocol.FieldText, Value: value, IsSubject: isSubject}
 }
 
 func groupWithheld(declaration Declaration) error {

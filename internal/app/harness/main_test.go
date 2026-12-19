@@ -2203,38 +2203,24 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 	}
 }
 
-func TestACustomToolApprovalCarriesNamedArgumentsAndItsTimeout(t *testing.T) {
+func TestACustomToolApprovalCarriesItsFieldsAndItsTimeout(t *testing.T) {
 	const approvalTimeout = 5 * time.Minute
 
 	broker := question.NewBroker()
 	t.Cleanup(broker.Open())
-	arguments, err := (tool.Schema{
-		tool.String("patch", ""),
-		tool.String("message", ""),
-		tool.StringArray("labels", ""),
-		tool.Boolean("force", ""),
-		tool.Integer("retries", ""),
-		tool.String("omitted", "").Optional(),
-	}).Decode(`{
-		"patch":"/tmp/layout.patch",
-		"message":"Align header controls consistently",
-		"labels":["one","two words"],
-		"force":false,
-		"retries":2
-	}`)
-	if err != nil {
-		t.Fatal(err)
-	}
 	result := make(chan error, 1)
 
 	go func() {
-		result <- customToolApproval("commit").confirmArguments(
+		_, err := customToolApproval("commit").confirmForm(
 			t.Context(),
 			broker,
-			"message",
-			arguments,
+			protocol.Form{Fields: []protocol.FormField{
+				{Name: "message", Kind: protocol.FieldText, Value: "Align header controls consistently", IsSubject: true},
+				{Name: "patch", Kind: protocol.FieldText, Value: "/tmp/layout.patch"},
+			}},
 			approvalTimeout,
 		)
+		result <- err
 	}()
 	<-broker.Changes()
 	reachedAt := time.Now()
@@ -2251,9 +2237,6 @@ func TestACustomToolApprovalCarriesNamedArgumentsAndItsTimeout(t *testing.T) {
 	if asked.Label != fmt.Sprintf(tr.CustomToolQuestion, "commit") || !slices.Equal(asked.Fields, []question.Field{
 		{Name: "message", Value: "Align header controls consistently", IsSubject: true},
 		{Name: "patch", Value: "/tmp/layout.patch"},
-		{Name: "labels", Value: "one, two words"},
-		{Name: "force", Value: "false"},
-		{Name: "retries", Value: "2"},
 	}) {
 		t.Errorf("got question %+v", asked)
 	}

@@ -462,26 +462,18 @@ func TestTheCommandReadsTheCurrentCapsOnEachCall(t *testing.T) {
 func TestTheApprovalSeesEverySuppliedArgumentAndCanRefuseIt(t *testing.T) {
 	refusal := errors.New("the user said no")
 	var askedName string
-	var askedSubject string
-	var askedArguments tool.Arguments
+	var askedForm protocol.Form
 	var askedTimeout time.Duration
 
 	declaration := echoingDeclaration(t)
 	declaration.MustAsk = true
 
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(
-			_ context.Context,
-			name string,
-			subject string,
-			arguments tool.Arguments,
-			timeout time.Duration,
-		) error {
+		Approve: func(_ context.Context, name string, form protocol.Form, timeout time.Duration) (map[string]string, error) {
 			askedName = name
-			askedSubject = subject
-			askedArguments = arguments
+			askedForm = form
 			askedTimeout = timeout
-			return refusal
+			return nil, refusal
 		},
 	})
 	if err != nil {
@@ -495,17 +487,17 @@ func TestTheApprovalSeesEverySuppliedArgumentAndCanRefuseIt(t *testing.T) {
 	); !errors.Is(err, refusal) {
 		t.Fatalf("got %v", err)
 	}
-	if askedArguments.GetString("environment") != "live" ||
-		askedArguments.GetBoolean("dry_run") ||
-		askedArguments.GetInteger("retries") != 2 ||
-		strings.Join(askedArguments.GetStrings("tag"), "|") != "a b|release" {
-		t.Errorf("got the wrong arguments")
+	want := protocol.Form{Fields: []protocol.FormField{
+		{Name: "environment", Kind: protocol.FieldText, Value: "live", IsSubject: true},
+		{Name: "dry_run", Kind: protocol.FieldText, Value: "false"},
+		{Name: "retries", Kind: protocol.FieldText, Value: "2"},
+		{Name: "tag", Kind: protocol.FieldText, Value: "a b, release"},
+	}}
+	if !reflect.DeepEqual(askedForm, want) {
+		t.Errorf("got form %+v", askedForm)
 	}
 	if askedName != "deploy" {
 		t.Errorf("got name %q", askedName)
-	}
-	if askedSubject != "environment" {
-		t.Errorf("got subject %q", askedSubject)
 	}
 	if askedTimeout != 5*time.Minute {
 		t.Errorf("got timeout %s", askedTimeout)
@@ -521,9 +513,9 @@ func TestTheApprovalReceivesItsConfiguredTimeout(t *testing.T) {
 	var askedTimeout time.Duration
 
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(_ context.Context, _ string, _ string, _ tool.Arguments, timeout time.Duration) error {
+		Approve: func(_ context.Context, _ string, _ protocol.Form, timeout time.Duration) (map[string]string, error) {
 			askedTimeout = timeout
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -549,9 +541,9 @@ func TestAGroupRefusesACommandBeforeApproval(t *testing.T) {
 		IsGroupAllowed: func(group string) bool {
 			return group == "a" && isGranted
 		},
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error {
+		Approve: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
 			approvalCount++
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -576,9 +568,9 @@ func TestAGroupRefusesACommandBeforeApproval(t *testing.T) {
 
 func TestAToolTheDeclarationDoesNotGateIsNeverAskedAbout(t *testing.T) {
 	subject, err := command.New(echoingDeclaration(t), command.Options{
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error {
+		Approve: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
 			t.Error("the tool was asked about")
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -595,9 +587,9 @@ func TestACallTheSchemaRefusesNeverReachesTheCommand(t *testing.T) {
 	declaration.MustAsk = true
 
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error {
+		Approve: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
 			t.Error("the command was approved")
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -991,9 +983,9 @@ func TestACommandDoesNotStartIfItsGroupIsWithdrawnDuringApproval(t *testing.T) {
 	isAllowed := true
 	subject, err := command.New(declaration, command.Options{
 		IsGroupAllowed: func(string) bool { return isAllowed },
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error {
+		Approve: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
 			isAllowed = false
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -1209,7 +1201,7 @@ func TestAnArgvCommandEndingWithStatus75FailsLikeAnyOther(t *testing.T) {
 		Description: "remember a fact",
 		Command:     []string{writeScript(t, "echo 'Add to global memory?'; exit 75")},
 	}, command.Options{
-		ApproveForm: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
+		Approve: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
 			t.Error("an argv command was asked about")
 			return map[string]string{}, nil
 		},

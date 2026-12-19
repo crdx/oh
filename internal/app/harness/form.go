@@ -45,7 +45,12 @@ func (self approval) confirmForm(
 		if kind == question.FieldText && field.Name == "" && field.Label == "" && value == "" {
 			continue
 		}
-		prompt.Fields = append(prompt.Fields, question.Field{Name: cmp.Or(field.Label, field.Name), Value: value, Kind: kind})
+		prompt.Fields = append(prompt.Fields, question.Field{
+			Name:      cmp.Or(field.Label, field.Name),
+			Value:     value,
+			IsSubject: field.IsSubject,
+			Kind:      kind,
+		})
 		names = append(names, field.Name)
 	}
 

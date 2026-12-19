@@ -19,7 +19,7 @@ func (Protocol) Run(ctx context.Context, call protocol.Call) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	host := Host{Form: call.Form, IsApproved: call.IsApproved, Pause: process.Pause}
+	host := Host{Form: call.Form, Pause: process.Pause}
 	conversation, err := host.Begin(process.Stdin, Values(call.Arguments))
 	if err != nil {
 		return process.Wait(ctx, nil).Report()

@@ -35,7 +35,6 @@ type Call struct {
 	Directory   string
 	Environment []string
 	TimeLimit   time.Duration
-	IsApproved  bool
 	Form        func(ctx context.Context, form Form) (map[string]string, error)
 }
 

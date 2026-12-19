@@ -75,18 +75,6 @@ func TestAFormReturnsWhatTheUserEdited(t *testing.T) {
 	}
 }
 
-func TestAnApprovedCallGetsTheFormsOwnValues(t *testing.T) {
-	result := jsonltest.Run(t.Context(), func(ctx context.Context, call *jsonl.Call) (string, error) {
-		values, err := call.Form(ctx, jsonl.Form{Title: "Commit?", Fields: []jsonl.Field{
-			{Name: "subject", Kind: jsonl.FieldInput, Value: "Drop krea"},
-		}})
-		return values["subject"], err
-	}, jsonltest.Call{IsApproved: true})
-	if result.Text != "Drop krea" || len(result.Forms) != 0 {
-		t.Errorf("got %+v", result)
-	}
-}
-
 func TestARefusalEndsTheCall(t *testing.T) {
 	var askError error
 	result := jsonltest.Run(t.Context(), func(ctx context.Context, call *jsonl.Call) (string, error) {
@@ -98,15 +86,6 @@ func TestARefusalEndsTheCall(t *testing.T) {
 	}
 	if askError == nil {
 		t.Error("the tool's ask succeeded after a refusal")
-	}
-}
-
-func TestACallApprovedBeforeItStartsIsNotAskedAgain(t *testing.T) {
-	result := jsonltest.Run(t.Context(), func(ctx context.Context, call *jsonl.Call) (string, error) {
-		return "committed", call.Ask(ctx, "Commit?", "")
-	}, jsonltest.Call{IsApproved: true, Answer: jsonltest.Refuse("asked twice")})
-	if result.Text != "committed" || result.Refusal != nil || len(result.Forms) != 0 {
-		t.Errorf("got %+v", result)
 	}
 }
 

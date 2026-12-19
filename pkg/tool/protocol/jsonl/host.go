@@ -11,9 +11,8 @@ import (
 )
 
 type Host struct {
-	Form       func(ctx context.Context, form Form) (map[string]string, error)
-	IsApproved bool
-	Pause      func(isPaused bool)
+	Form  func(ctx context.Context, form Form) (map[string]string, error)
+	Pause func(isPaused bool)
 }
 
 type Outcome struct {
@@ -80,9 +79,6 @@ func (self *Conversation) form(ctx context.Context, message Message) (map[string
 		if err := message.Into(KeyFields, &form.Fields); err != nil {
 			return nil, err
 		}
-	}
-	if self.host.IsApproved {
-		return form.Values(), nil
 	}
 	if self.host.Form == nil {
 		return nil, errors.New(NobodyToAsk)

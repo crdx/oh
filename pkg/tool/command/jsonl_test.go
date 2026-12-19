@@ -94,7 +94,7 @@ printf '%s\n' "$reply" > `+record+`
 echo '{"type":"finish","text":"answered"}'`)
 	var asked []string
 	subject, err := command.New(declaration, command.Options{
-		ApproveForm: func(_ context.Context, name string, form protocol.Form, timeout time.Duration) (map[string]string, error) {
+		Approve: func(_ context.Context, name string, form protocol.Form, timeout time.Duration) (map[string]string, error) {
 			asked = append(asked, name, form.Title, form.Fields[0].Value, form.Fields[1].Value, timeout.String())
 			return map[string]string{"subject": "Drop the krea tool"}, nil
 		},
@@ -121,7 +121,7 @@ echo '{"type":"form","id":"q1","title":"Commit?"}'
 read -r reply
 echo '{"type":"finish","text":"went ahead"}'`)
 	subject, err := command.New(declaration, command.Options{
-		ApproveForm: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
+		Approve: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
 			return nil, refusal
 		},
 	})
@@ -139,10 +139,10 @@ echo '{"type":"form","id":"q1","title":"Commit?"}'
 read -r reply
 echo '{"type":"finish","text":"ok"}'`)
 	declaration.MustAsk = true
+	var asked []protocol.Form
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(context.Context, string, string, tool.Arguments, time.Duration) error { return nil },
-		ApproveForm: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
-			t.Error("an approved call was asked again")
+		Approve: func(_ context.Context, _ string, form protocol.Form, _ time.Duration) (map[string]string, error) {
+			asked = append(asked, form)
 			return map[string]string{}, nil
 		},
 	})
@@ -151,6 +151,9 @@ echo '{"type":"finish","text":"ok"}'`)
 	}
 	if output, err := call(t, subject, `{"environment":"live"}`); err != nil || output != "ok" {
 		t.Errorf("got %q, %v", output, err)
+	}
+	if len(asked) != 1 || asked[0].Title != "" || len(asked[0].Fields) != 1 || asked[0].Fields[0].Value != "live" {
+		t.Errorf("asked %+v", asked)
 	}
 }
 
@@ -225,7 +228,7 @@ read -r reply
 echo '{"type":"finish","text":"in time"}'`)
 	declaration.TimeLimit = 200 * time.Millisecond
 	subject, err := command.New(declaration, command.Options{
-		ApproveForm: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
+		Approve: func(context.Context, string, protocol.Form, time.Duration) (map[string]string, error) {
 			time.Sleep(500 * time.Millisecond)
 			return map[string]string{}, nil
 		},
@@ -288,7 +291,7 @@ func TestARealToolTalksToTheRealHost(t *testing.T) {
 	refusal := tool.Refused("denied")
 	answer := error(nil)
 	subject, err := command.New(declaration, command.Options{
-		ApproveForm: func(_ context.Context, _ string, form protocol.Form, _ time.Duration) (map[string]string, error) {
+		Approve: func(_ context.Context, _ string, form protocol.Form, _ time.Duration) (map[string]string, error) {
 			asked = append(asked, form.Title+" "+form.Fields[0].Value)
 			return form.Values(), answer
 		},

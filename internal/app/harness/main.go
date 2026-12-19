@@ -188,39 +188,6 @@ func (self approval) question(subject string) question.Question {
 	}
 }
 
-func (self approval) confirmArguments(
-	ctx context.Context,
-	broker *question.Broker,
-	subject string,
-	arguments tool.Arguments,
-	timeout time.Duration,
-) error {
-	schema := arguments.Schema()
-	fields := make([]question.Field, 0, len(schema))
-	if parameter := schema.Find(subject); parameter != nil && arguments.IsPresent(subject) {
-		fields = append(fields, argumentField(arguments, *parameter, true))
-	}
-	for _, parameter := range schema {
-		if parameter.Name == subject || !arguments.IsPresent(parameter.Name) {
-			continue
-		}
-
-		fields = append(fields, argumentField(arguments, parameter, false))
-	}
-
-	prompt := self.question("")
-	prompt.Fields = fields
-	return self.confirmWith(ctx, broker, prompt, timeout)
-}
-
-func argumentField(arguments tool.Arguments, parameter tool.Parameter, isSubject bool) question.Field {
-	value := arguments.GetText(parameter.Name)
-	if parameter.Type == tool.TypeArray {
-		value = strings.Join(arguments.GetStrings(parameter.Name), ", ")
-	}
-	return question.Field{Name: parameter.Name, Value: value, IsSubject: isSubject}
-}
-
 func (self approval) confirmWith(
 	ctx context.Context,
 	broker *question.Broker,
@@ -1487,16 +1454,7 @@ func run(
 		GroupForTool:   frozenToolGroups.GroupOf,
 		IsGroupAllowed: mode.Allows,
 		Caps:           func() string { return mode.Current().Flags() },
-		Approve: func(
-			ctx context.Context,
-			name string,
-			subject string,
-			arguments tool.Arguments,
-			timeout time.Duration,
-		) error {
-			return customToolApproval(name).confirmArguments(ctx, questionBroker, subject, arguments, timeout)
-		},
-		ApproveForm: func(ctx context.Context, name string, form protocol.Form, timeout time.Duration) (map[string]string, error) {
+		Approve: func(ctx context.Context, name string, form protocol.Form, timeout time.Duration) (map[string]string, error) {
 			return customToolApproval(name).confirmForm(ctx, questionBroker, form, timeout)
 		},
 	})

@@ -16,6 +16,8 @@ type FormField struct {
 	Kind  string `json:"kind,omitempty"`
 	Label string `json:"label,omitempty"`
 	Value string `json:"value,omitempty"`
+
+	IsSubject bool `json:"-"`
 }
 
 func (self FormField) IsEditable() bool {
