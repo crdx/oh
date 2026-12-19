@@ -2079,7 +2079,7 @@ func managedTasks(ctx context.Context, manager *tasks.Manager, describeCall func
 	}
 
 	return commands.Tasks{
-		List:   manager.List,
+		List:   manager.ListAll,
 		Status: manager.Status,
 		Output: manager.Output,
 		Stop:   manager.Stop,

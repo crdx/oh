@@ -1,7 +1,7 @@
 === no tasks (120 columns) ===
 
             ╭── Tasks ─────────────────────────────────────────────────────────────────────────────────────╮
-            │ No background tasks.                                                                         │
+            │ No tasks.                                                                                    │
             │                                                                                              │
             │                                                                                              │
             │                                                                                              │
@@ -14,7 +14,7 @@
 === no tasks (60 columns) ===
 
       ╭── Tasks ─────────────────────────────────────╮
-      │ No background tasks.                         │
+      │ No tasks.                                    │
       │                                              │
       │                                              │
       │                                              │
@@ -27,7 +27,7 @@
 === no tasks (30 columns) ===
 
    ╭── Tasks ─────────────╮
-   │ No background tasks. │
+   │ No tasks.            │
    │                      │
    │                      │
    │                      │

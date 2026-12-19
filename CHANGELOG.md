@@ -3,6 +3,7 @@
 ## [Next]
 
 - Show a paused approval timer in parentheses
+- List all tasks in /tasks, not just background ones
 
 ## [0.43.4] — 2026-12-19
 

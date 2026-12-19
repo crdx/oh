@@ -102,7 +102,7 @@ const (
 	GrantDescription       = "grant temporary access to a path"                // for /grant
 	GrantsDescription      = "list effective access, ports, and approvals"     // for /grants
 	RevokeDescription      = "revoke a listed target"                          // for /revoke
-	TasksDescription       = "list this session's background tasks"            // for /tasks
+	TasksDescription       = "list this session's tasks"                       // for /tasks
 	SubagentsDescription   = "browse this session's subagents and their chats" // for /subs
 	SnippetsDescription    = "list the configured snippets"                    // for //help
 )
@@ -197,10 +197,10 @@ const (
 	FinishedHeading = "Finished"
 )
 
-// The background tasks that /tasks lists and its letters act on. A task shows its state and its
+// The tasks that /tasks lists and its letters act on. A task shows its state and its
 // time, as in "docs: running for 12s, run 2, respawns on exit".
 const (
-	NoTasks                = "No background tasks."            // instead of the list when no task exists
+	NoTasks                = "No tasks."                       // instead of the list when no task exists
 	TaskRestarted          = "Restarted %s as run %d."         // after r in /tasks, as in "Restarted build as run 2."
 	TaskDiscarded          = "Discarded %s."                   // after d in /tasks, as in "Discarded docs: stopped."
 	ActivityWithState      = "%s (%s)"                         // Without colour, show the time or run with its state. Examples: "3s (done)", "run 2 (failed)".
