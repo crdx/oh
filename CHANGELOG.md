@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Also refuse io_uring in the sandbox
+
 ## [0.43.1] — 2026-12-19
 
 - Make custom tool fields optionally editable

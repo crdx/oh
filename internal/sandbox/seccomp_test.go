@@ -163,6 +163,49 @@ func evaluate(filter []unix.SockFilter, arch uint32, number uint32, arguments ..
 	panic("filter did not return")
 }
 
+func TestTheFilterMakesIOUringUnavailable(t *testing.T) {
+	target, err := architecture()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	filter, err := buildFilter(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, number := range []uint32{unix.SYS_IO_URING_SETUP, unix.SYS_IO_URING_ENTER, unix.SYS_IO_URING_REGISTER} {
+		if got := evaluate(filter, target.audit, number); got != actionErrno|uint32(unix.ENOSYS) {
+			t.Errorf("syscall %d: got action %#x, want ENOSYS", number, got)
+		}
+	}
+}
+
+func TestAnInstalledFilterMakesIOUringUnavailable(t *testing.T) {
+	if !insideChildProcess() {
+		runAgainInChildProcess(t)
+		return
+	}
+
+	if err := applySeccomp(true); err != nil {
+		t.Fatalf("could not install the filter: %v", err)
+	}
+
+	var parameters [ioUringParametersSize]byte
+	descriptor, _, errno := unix.Syscall(
+		unix.SYS_IO_URING_SETUP,
+		1,
+		uintptr(unsafe.Pointer(&parameters)), //nolint:gosec // the syscall takes the parameters by address
+		0,
+	)
+	if errno == 0 {
+		_ = unix.Close(int(descriptor))
+	}
+	if errno != unix.ENOSYS {
+		t.Errorf("io_uring_setup got fd %d and %v, want ENOSYS", descriptor, errno)
+	}
+}
+
 func TestAnInstalledFilterRefusesTheX32ABI(t *testing.T) {
 	if !insideChildProcess() {
 		runAgainInChildProcess(t)
@@ -335,6 +378,8 @@ func TestAnInstalledFilterRefusesAMountNamespaceThatCanLeaveAMountBehind(t *test
 const badDescriptor = ^uintptr(0)
 
 const x32SyscallBase = 0x40000000
+
+const ioUringParametersSize = 120
 
 const (
 	unshareEmptyMountNamespace = 0x00100000

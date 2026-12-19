@@ -32,6 +32,13 @@ type flagLimit struct {
 	allowedFlags uint32
 }
 
+var unavailableSyscalls = []uint32{
+	unix.SYS_CLONE3,
+	unix.SYS_IO_URING_SETUP,
+	unix.SYS_IO_URING_ENTER,
+	unix.SYS_IO_URING_REGISTER,
+}
+
 var flagLimits = []flagLimit{
 	{number: unix.SYS_UNSHARE, argument: 0, allowedFlags: unshareAllowedFlags},
 	{number: unix.SYS_OPEN_TREE, argument: 2, allowedFlags: openTreeAllowedFlags},
@@ -99,8 +106,14 @@ func buildFilter(isUnixSocketScoped bool) ([]unix.SockFilter, error) {
 		load(offsetNr),
 		jumpIfGreaterOrEqual(newestReviewedSyscall+1, 0, 1),
 		ret(actionErrno | uint32(unix.ENOSYS)),
-		jumpIfEqual(unix.SYS_CLONE3, 0, 1),
-		ret(actionErrno | uint32(unix.ENOSYS)),
+	}
+
+	for _, number := range unavailableSyscalls {
+		filter = append(
+			filter,
+			jumpIfEqual(number, 0, 1),
+			ret(actionErrno|uint32(unix.ENOSYS)),
+		)
 	}
 
 	for _, limit := range flagLimits {
