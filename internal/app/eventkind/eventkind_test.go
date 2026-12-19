@@ -1,4 +1,4 @@
-package painter
+package eventkind
 
 import (
 	"testing"
@@ -42,8 +42,16 @@ func TestEveryHarnessNoticeIsToldAsTheKindOfNoteItIs(t *testing.T) {
 		agent.StateChangeEvent:             "",
 		agent.RetryingEvent:                "",
 	} {
-		if got := HarnessNoteKind(kind); got != want {
+		if got := Of(kind).NoteKind; got != want {
 			t.Errorf("%s: got %q, want %q", kind, got, want)
+		}
+	}
+}
+
+func TestEveryHarnessNoticeIsToldAsSomeKindOfNote(t *testing.T) {
+	for kind, spec := range specs {
+		if spec.IsNotice() != (spec.NoteKind != "") {
+			t.Errorf("%s: is a notice %t, but is told as note %q", kind, spec.IsNotice(), spec.NoteKind)
 		}
 	}
 }

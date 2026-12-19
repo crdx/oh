@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"os"
 	"path"
-	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -15,18 +13,9 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
 
-	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/conditions"
-	"crdx.org/oh/internal/app/environment"
-	"crdx.org/oh/internal/app/hostcommand"
+	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/interrupt"
-	"crdx.org/oh/internal/app/metrics"
-	"crdx.org/oh/internal/app/pathgrant"
-	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/subagentrecord"
-	"crdx.org/oh/internal/app/taskrecord"
-	"crdx.org/oh/internal/app/toolset"
-	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
@@ -109,13 +98,16 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 	if self.file == nil {
 		return os.ErrClosed
 	}
-	switch event.Kind {
-	case agent.StateChangeEvent, agent.ModelReasoningEvent, taskrecord.Listing, taskrecord.Finished, metrics.RequestCompressionRejected:
+	spec := eventkind.Of(event.Kind)
+	if spec.IsUntranscribed {
 		return nil
-	case conditions.Change, environment.Change:
-		if _, isSaid := harnessNotice(event); !isSaid {
+	}
+	if spec.IsUntranscribedUnlessSaid {
+		if _, isSaid := eventkind.RecordedNotice(event); !isSaid {
 			return nil
 		}
+	}
+	switch event.Kind { //nolint:exhaustive // Only these kinds are recorded other than as a section.
 	case agent.ToolCallRequestEvent:
 		self.bufferToolCall(at, event)
 		return nil
@@ -126,9 +118,6 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 		if !agent.IsCacheRebuildWorthNoticing(event, self.prices) {
 			return nil
 		}
-	case agent.StartupEvent, agent.UserMessageEvent, agent.ModelMessageEvent,
-		agent.InterruptionEvent, agent.RetryingEvent, agent.FailureEvent, agent.SilentTurnEvent,
-		agent.PrefixRewriteEvent:
 	}
 
 	isHeld := self.isHeldSection(event)
@@ -141,7 +130,7 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 	var output document
 	output.paragraph("## " + joinParts(append(heading(event), self.offset(at))...))
 
-	switch event.Kind {
+	switch event.Kind { //nolint:exhaustive // The table gives every other kind's notice.
 	case agent.UserMessageEvent, agent.ModelMessageEvent:
 		if event.Text != "" {
 			output.markdown(event.Text)
@@ -166,12 +155,6 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 		output.fence(agent.CacheRebuildNotice(event, self.cacheRebuildCost(event)))
 	case agent.PrefixRewriteEvent:
 		output.fence(agent.PrefixRewriteNotice + event.Text)
-	case turn.HarnessPoke, turn.TimePassage, taskrecord.RunEnded, taskrecord.EndedWithSession, caps.TaskStop, caps.ModeChange, subagentrecord.ReportsDelivered, subagentrecord.AccessWithdrawnStop,
-		conditions.Change, environment.Change, toolset.AvailabilityChange, pathgrant.Change,
-		portgrant.ForwardChange, hostcommand.Ran:
-		if notice, isSaid := harnessNotice(event); isSaid {
-			output.fence(notice)
-		}
 	case agent.InterruptionEvent:
 		output.paragraph(interrupt.Notice(event))
 	case agent.RetryingEvent:
@@ -179,59 +162,13 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 		if event.Arguments != "" {
 			output.fence(event.Arguments)
 		}
-	case agent.StartupEvent, agent.ModelReasoningEvent, agent.ToolCallRequestEvent,
-		agent.ToolCallResultEvent, agent.StateChangeEvent:
+	default:
+		if notice, isSaid := eventkind.RecordedNotice(event); isSaid {
+			output.fence(notice)
+		}
 	}
 
 	return self.write(output.String(), isHeld)
-}
-
-func harnessNotice(event agent.Event) (string, bool) {
-	switch event.Kind {
-	case turn.HarnessPoke:
-		return turn.PokeNotice(event)
-	case turn.TimePassage:
-		return turn.PassageNotice(event)
-	case subagentrecord.ReportsDelivered:
-		return event.Text, true
-	case subagentrecord.AccessWithdrawnStop:
-		return subagentrecord.AccessWithdrawnStopNotice(event)
-	case taskrecord.RunEnded:
-		return taskrecord.EndedNotice(event)
-	case taskrecord.EndedWithSession:
-		return taskrecord.EndedWithSessionNotice(event)
-	case caps.TaskStop:
-		return caps.TaskStopNotice(event)
-	case hostcommand.Ran:
-		return hostcommand.Notice(event)
-	case caps.ModeChange:
-		return joined(caps.ModeNotice(event))
-	case conditions.Change:
-		return joined(conditions.Notice(event))
-	case environment.Change:
-		return joined(environment.Notice(event))
-	case toolset.AvailabilityChange:
-		return joined(toolset.AvailabilityNotice(event))
-	case pathgrant.Change:
-		return pathgrant.Notice(event)
-	case portgrant.ForwardChange:
-		return portgrant.ForwardNotice(event)
-	case agent.StartupEvent, agent.UserMessageEvent, agent.SilentTurnEvent, agent.PrefixRewriteEvent,
-		agent.CacheRebuildEvent, agent.ModelReasoningEvent, agent.ModelMessageEvent,
-		agent.ToolCallRequestEvent, agent.ToolCallResultEvent, agent.StateChangeEvent,
-		agent.InterruptionEvent, agent.RetryingEvent, agent.FailureEvent:
-		return "", false
-	}
-
-	return "", false
-}
-
-func joined(notices []string, areSaid bool) (string, bool) {
-	if !areSaid {
-		return "", false
-	}
-
-	return strings.Join(notices, "\n"), true
 }
 
 func (self *toolCallEntry) line() string {
@@ -248,44 +185,12 @@ func (self *toolCallEntry) line() string {
 }
 
 func heading(event agent.Event) []string {
-	name := title(event.Kind)
+	name := eventkind.Of(event.Kind).Title
 	if event.Name != "" && event.Kind == agent.RetryingEvent {
 		name += " — " + event.Name
 	}
 
-	switch event.Kind {
-	case caps.ModeChange:
-		return []string{name, modeFlags(event), prefixed("toggled ", event.Name)}
-	case conditions.Change:
-		summary, _ := conditions.Summary(event)
-		return []string{name, summary}
-	case environment.Change:
-		summary, _ := environment.Summary(event)
-		return []string{name, summary}
-	case toolset.AvailabilityChange:
-		summary, _ := toolset.AvailabilitySummary(event)
-		return []string{name, summary}
-	case pathgrant.Change:
-		summary, _ := pathgrant.Summary(event)
-		return []string{name, summary, prefixed("changed ", event.Name)}
-	case portgrant.ForwardChange:
-		summary, _ := portgrant.ForwardSummary(event)
-		return []string{name, summary, prefixed("changed port ", event.Name)}
-	case subagentrecord.Started:
-		origin, _ := subagentrecord.DecodeOrigin(event)
-		return []string{name, subagentrecord.Title(event.Subagent, origin.Alias)}
-	case subagentrecord.Sent, subagentrecord.Received:
-		return []string{name, event.Subagent}
-	case subagentrecord.Finished:
-		return []string{name, event.Subagent, event.Name}
-	case agent.RetryingEvent:
-		return []string{name, "attempt " + strconv.Itoa(event.Attempt), prefixed("waited ", util.CompactDuration(event.Took))}
-	case agent.StartupEvent, agent.UserMessageEvent, agent.ModelMessageEvent, agent.InterruptionEvent, agent.FailureEvent,
-		agent.ModelReasoningEvent, agent.ToolCallRequestEvent, agent.ToolCallResultEvent, agent.StateChangeEvent,
-		agent.SilentTurnEvent, agent.CacheRebuildEvent, agent.PrefixRewriteEvent:
-	}
-
-	return []string{name}
+	return append([]string{name}, eventkind.Summary(event)...)
 }
 
 func callName(event agent.Event) string {
@@ -371,14 +276,6 @@ func joinWith(separator string, parts ...string) string {
 	return strings.Join(present, separator)
 }
 
-func prefixed(prefix string, value string) string {
-	if value == "" {
-		return ""
-	}
-
-	return prefix + value
-}
-
 func plural(count int64, noun string) string {
 	if count == 1 {
 		return "1 " + noun
@@ -397,10 +294,8 @@ func (self *Recorder) Close() error {
 	return errors.Join(flushError, closeError)
 }
 
-var heldKinds = []agent.Kind{subagentrecord.Started, subagentrecord.Sent, subagentrecord.Received, subagentrecord.Finished}
-
 func (self *Recorder) isHeldSection(event agent.Event) bool {
-	return slices.Contains(heldKinds, event.Kind) && len(self.callByID) > 0
+	return eventkind.Of(event.Kind).IsSubagentFact && len(self.callByID) > 0
 }
 
 func (self *Recorder) write(section string, isHeld bool) error {
@@ -482,85 +377,6 @@ func (self *Recorder) cacheRebuildCost(event agent.Event) string {
 	}
 
 	return money.Dollar().Format(dollars)
-}
-
-func modeFlags(event agent.Event) string {
-	flags, err := caps.FlagsBy(event)
-	if err != nil {
-		return ""
-	}
-
-	return flags
-}
-
-func title(kind agent.Kind) string {
-	switch kind {
-	case agent.StartupEvent:
-		return "Startup"
-	case subagentrecord.Started:
-		return "Subagent started"
-	case subagentrecord.Sent:
-		return "Subagent message"
-	case subagentrecord.Received:
-		return "Message from subagent"
-	case subagentrecord.Finished:
-		return "Subagent finished"
-	case agent.UserMessageEvent:
-		return "User"
-	case agent.ModelReasoningEvent:
-		return "Reasoning"
-	case agent.ModelMessageEvent:
-		return "Assistant"
-	case agent.ToolCallRequestEvent:
-		return "Tool call"
-	case agent.ToolCallResultEvent:
-		return "Tool result"
-	case caps.ModeChange:
-		return "Mode"
-	case conditions.Change:
-		return "Conditions"
-	case environment.Change:
-		return "Environment"
-	case toolset.AvailabilityChange:
-		return "Tool availability"
-	case pathgrant.Change:
-		return "Path grant"
-	case portgrant.ForwardChange:
-		return "Port forward"
-	case turn.HarnessPoke:
-		return "Poke"
-	case turn.TimePassage:
-		return "Time passage"
-	case hostcommand.Ran:
-		return "Host command"
-	case caps.TaskStop, taskrecord.RunEnded, taskrecord.EndedWithSession,
-		subagentrecord.AccessWithdrawnStop, subagentrecord.ReportsDelivered:
-		return stoppedTitles[kind]
-	case agent.SilentTurnEvent:
-		return "Silent turn"
-	case agent.CacheRebuildEvent:
-		return "Cache rebuild"
-	case agent.PrefixRewriteEvent:
-		return "Prefix rewrite"
-	case agent.InterruptionEvent:
-		return "Interrupted"
-	case agent.RetryingEvent:
-		return "Retrying"
-	case agent.FailureEvent:
-		return "Failure"
-	case agent.StateChangeEvent:
-		return string(kind)
-	default:
-		return string(kind)
-	}
-}
-
-var stoppedTitles = map[agent.Kind]string{
-	caps.TaskStop:                      "Task stopped",
-	taskrecord.RunEnded:                "Task run ended",
-	taskrecord.EndedWithSession:        "Tasks ended with the session",
-	subagentrecord.AccessWithdrawnStop: "Subagents stopped",
-	subagentrecord.ReportsDelivered:    "Subagent reports",
 }
 
 type document struct {

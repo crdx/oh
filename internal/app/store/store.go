@@ -18,7 +18,7 @@ import (
 	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/diagnostics"
 	"crdx.org/oh/internal/app/environment"
-	"crdx.org/oh/internal/app/hostcommand"
+	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/interrupt"
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/model"
@@ -400,7 +400,7 @@ func (self *Writer) release(event agent.Event) []agent.Event {
 	self.writerMutex.Lock()
 	defer self.writerMutex.Unlock()
 
-	if !self.innerWriter.IsPersisted() && !isSaidByThePerson(event.Kind) {
+	if !self.innerWriter.IsPersisted() && !eventkind.Of(event.Kind).IsSaidByThePerson {
 		self.eventBuffer = append(self.eventBuffer, event)
 		return nil
 	}
@@ -409,10 +409,6 @@ func (self *Writer) release(event agent.Event) []agent.Event {
 	self.eventBuffer = nil
 
 	return append(releasedEvents, event)
-}
-
-func isSaidByThePerson(kind agent.Kind) bool {
-	return kind == agent.UserMessageEvent || kind == hostcommand.Ran
 }
 
 func (self *Writer) appendEvent(event agent.Event) error {

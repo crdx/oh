@@ -26,6 +26,7 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/editor"
 	"crdx.org/oh/internal/app/environment"
+	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/feedback"
 	"crdx.org/oh/internal/app/input"
@@ -51,7 +52,6 @@ import (
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/terminal"
-	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/internal/app/turn"
@@ -129,13 +129,9 @@ func (self *pendingNotices) drawnNotices(drawing painter.NoticeDrawing, shows fu
 func (self *pendingNotices) modelNotes() []agent.Note {
 	var notes []agent.Note
 	for _, item := range self.items {
-		itemNotices, areSaid := painter.HarnessNotices(item.state)
-		if item.state.Kind == environment.Change {
-			itemNotices, areSaid = environment.ModelNotice(item.state)
-		}
-		if areSaid {
+		if itemNotices, areSaid := eventkind.ModelNotices(item.state); areSaid {
 			notes = append(notes, agent.Note{
-				Kind: painter.HarnessNoteKind(item.state.Kind),
+				Kind: eventkind.Of(item.state.Kind).NoteKind,
 				Text: strings.Join(itemNotices, noticeSeparator),
 			})
 		}
@@ -146,15 +142,11 @@ func (self *pendingNotices) modelNotes() []agent.Note {
 func (self *pendingNotices) accessNotices() []string {
 	var notices []string
 	for _, item := range self.items {
-		kind := item.state.Kind
-		isAccessChange := kind == caps.ModeChange || kind == caps.TaskStop ||
-			kind == toolset.AvailabilityChange || kind == environment.Change ||
-			kind == pathgrant.Change || kind == portgrant.ForwardChange
-		if !isAccessChange {
+		if !eventkind.Of(item.state.Kind).IsAccessChange {
 			continue
 		}
 
-		if itemNotices, areSaid := painter.HarnessNotices(item.state); areSaid {
+		if itemNotices, areSaid := eventkind.Notices(item.state); areSaid {
 			notices = append(notices, itemNotices...)
 		}
 	}
@@ -833,17 +825,12 @@ func (self *App) handleCommand(message string) dispatch.Result {
 }
 
 func (self *App) emitCommandEvent(event agent.Event) {
-	switch event.Kind {
+	switch event.Kind { //nolint:exhaustive // Every other kind is only drawn.
 	case portgrant.ForwardChange:
 		self.queueAccessChange(event)
 	case pathgrant.Change:
 		self.queuePathGrantChange(event)
 		self.finishAccessChange()
-	case agent.StartupEvent, agent.UserMessageEvent, agent.SilentTurnEvent, agent.PrefixRewriteEvent,
-		agent.CacheRebuildEvent, agent.ModelReasoningEvent, agent.ModelMessageEvent,
-		agent.ToolCallRequestEvent, agent.ToolCallResultEvent, agent.StateChangeEvent,
-		agent.InterruptionEvent, agent.RetryingEvent, agent.FailureEvent:
-		self.notify(event)
 	default:
 		self.notify(event)
 	}
@@ -864,12 +851,12 @@ func (self *App) finishAccessChange() {
 }
 
 func (self *App) holdNotice(event agent.Event, doesWake bool) bool {
-	notices, areSaid := painter.HarnessNotices(event)
+	notices, areSaid := eventkind.Notices(event)
 	if !areSaid {
 		return false
 	}
 
-	if self.currentTurn.Note(agent.Note{Kind: painter.HarnessNoteKind(event.Kind), Text: strings.Join(notices, noticeSeparator)}) {
+	if self.currentTurn.Note(agent.Note{Kind: eventkind.Of(event.Kind).NoteKind, Text: strings.Join(notices, noticeSeparator)}) {
 		self.notify(event)
 		return false
 	}

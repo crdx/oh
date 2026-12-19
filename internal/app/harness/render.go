@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/app/work"
@@ -75,28 +76,11 @@ func rowOwners(events []agent.Event, columns int, final *vt.Screen) ([]int, erro
 }
 
 func RegionName(event agent.Event) string {
-	switch event.Kind {
-	case agent.StartupEvent:
-		return "banner"
-	case agent.UserMessageEvent:
-		return "user"
-	case agent.ModelMessageEvent:
-		return "answer"
-	case agent.ModelReasoningEvent:
-		return "reasoning"
-	case agent.ToolCallRequestEvent, agent.ToolCallResultEvent:
+	if event.Kind == agent.ToolCallRequestEvent || event.Kind == agent.ToolCallResultEvent {
 		return "tool:" + event.Name
-	case agent.FailureEvent:
-		return "failure"
-	case agent.InterruptionEvent:
-		return "interruption"
-	case agent.RetryingEvent:
-		return "retry"
-	case agent.SilentTurnEvent, agent.PrefixRewriteEvent, agent.CacheRebuildEvent, agent.StateChangeEvent:
-		return string(event.Kind)
-	default:
-		return string(event.Kind)
 	}
+
+	return eventkind.Of(event.Kind).Region
 }
 
 func settledReplay(events []agent.Event, columns int) (*vt.Screen, error) {

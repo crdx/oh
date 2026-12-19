@@ -16,26 +16,18 @@ import (
 	"crdx.org/oh/pkg/toolbox/subagent"
 
 	"crdx.org/oh/internal/app/call"
-	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/conditions"
 	"crdx.org/oh/internal/app/dynamic"
-	"crdx.org/oh/internal/app/environment"
+	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/experimental"
-	"crdx.org/oh/internal/app/hostcommand"
 	"crdx.org/oh/internal/app/interrupt"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/pictures"
-	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/startup"
 	"crdx.org/oh/internal/app/subagentrecord"
-	"crdx.org/oh/internal/app/taskrecord"
-	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
@@ -471,12 +463,7 @@ func (self *Picasso) Redraw(liveEvents []agent.Event) {
 }
 
 func isDrawnBesideAnOpenBlock(event agent.Event) bool {
-	switch event.Kind { //nolint:exhaustive // Only these notices arrive while a call is in flight.
-	case portgrant.ForwardChange, hostcommand.Ran, taskrecord.RunEnded, subagentrecord.ReportsDelivered:
-		return true
-	default:
-		return false
-	}
+	return eventkind.Of(event.Kind).IsDrawnBesideOpenCalls
 }
 
 func (self *Picasso) HoldTiming() {
@@ -529,26 +516,6 @@ func (self *Picasso) shows(kind agent.Kind) bool {
 	return self.views.Shows(kind)
 }
 
-var submittedNoticeKinds = []agent.Kind{
-	caps.ModeChange,
-	caps.TaskStop,
-	subagentrecord.AccessWithdrawnStop,
-	taskrecord.EndedWithSession,
-	conditions.Change,
-	environment.Change,
-	toolset.AvailabilityChange,
-	pathgrant.Change,
-	turn.HarnessPoke,
-	turn.TimePassage,
-}
-
-var childFactKinds = []agent.Kind{
-	subagentrecord.Started,
-	subagentrecord.Sent,
-	subagentrecord.Received,
-	subagentrecord.Finished,
-}
-
 func IntroduceSubagent(introductions *Introductions, event agent.Event) {
 	if origin, isDecoded := subagentrecord.DecodeOrigin(event); isDecoded && introductions != nil {
 		introductions.Introduce(subagent.Mention(event.Subagent), origin.Intent)
@@ -559,8 +526,9 @@ func IntroduceSubagent(introductions *Introductions, event agent.Event) {
 	}
 }
 
-func isChildEvent(event agent.Event) bool {
-	return slices.Contains(childFactKinds, event.Kind)
+func isSubmittedNotice(event agent.Event) bool {
+	spec := eventkind.Of(event.Kind)
+	return spec.IsNotice() && !spec.IsDrawnBesideOpenCalls
 }
 
 func (self *Picasso) drawConversationEvent(event agent.Event) {
@@ -592,7 +560,7 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 		self.Close(dynamic.Cancelled)
 	}
 
-	switch event.Kind {
+	switch event.Kind { //nolint:exhaustive // The table says how every other kind is drawn.
 	case agent.UserMessageEvent:
 		self.discardProvisionalReasoning()
 		self.answer.Reset()
@@ -635,9 +603,6 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 	case agent.CacheRebuildEvent:
 		self.screen.Line(style.Change(agent.CacheRebuildNotice(event, self.tariff.cacheRebuildCost(event))))
 
-	case portgrant.ForwardChange, hostcommand.Ran, taskrecord.RunEnded, subagentrecord.ReportsDelivered:
-		self.drawNotices(event, self.drawSubmittedPanel)
-
 	case agent.RetryingEvent:
 		self.screen.Line(style.StoppedTurn(RenderRetry(event)))
 
@@ -652,10 +617,11 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 			self.screen.Line(style.StoppedTurn(interrupt.Notice(event)))
 		}
 
-	case agent.StateChangeEvent:
-
 	default:
-		if slices.Contains(submittedNoticeKinds, event.Kind) {
+		switch {
+		case isDrawnBesideAnOpenBlock(event):
+			self.drawNotices(event, self.drawSubmittedPanel)
+		case isSubmittedNotice(event):
 			self.drawNotices(event, self.drawSubmitted)
 		}
 	}
@@ -663,7 +629,7 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 
 func (self *Picasso) visibilityOf(event agent.Event) eventVisibility {
 	switch {
-	case isChildEvent(event) || isRecordOnlyTaskFact(event) || self.isTooCheapToNotice(event):
+	case isUndrawn(event) || self.isTooCheapToNotice(event):
 		return skippedEvent
 	case !self.shows(event.Kind):
 		return hiddenEvent
@@ -704,7 +670,7 @@ func (self *Picasso) closesCalls(event agent.Event) bool {
 		return true
 	case event.Kind == agent.InterruptionEvent:
 		return interrupt.IsAnnounced(event)
-	case slices.Contains(submittedNoticeKinds, event.Kind):
+	case isSubmittedNotice(event):
 		_, areSaid := DrawnNotices(event, self.noticeDrawing())
 		return areSaid
 	default:
@@ -752,8 +718,9 @@ func (self *Picasso) settleBeforeEvent(kind agent.Kind) {
 	self.answer.Reset()
 }
 
-func isRecordOnlyTaskFact(event agent.Event) bool {
-	return event.Kind == taskrecord.Finished || event.Kind == taskrecord.Listing
+func isUndrawn(event agent.Event) bool {
+	spec := eventkind.Of(event.Kind)
+	return spec.IsSubagentFact || spec.IsRecordOnly
 }
 
 type DrawingToggleSet struct {
@@ -791,20 +758,7 @@ func (self *Picasso) drawNotices(event agent.Event, draw func(submittedMessage))
 }
 
 func isJoinableNotice(event agent.Event) bool {
-	switch event.Kind {
-	case caps.ModeChange, caps.TaskStop, subagentrecord.AccessWithdrawnStop, portgrant.ForwardChange,
-		taskrecord.RunEnded, taskrecord.EndedWithSession, conditions.Change, environment.Change, toolset.AvailabilityChange,
-		pathgrant.Change, turn.HarnessPoke, turn.TimePassage,
-		hostcommand.Ran, subagentrecord.ReportsDelivered:
-		return true
-	case agent.StartupEvent, agent.UserMessageEvent, agent.SilentTurnEvent, agent.PrefixRewriteEvent,
-		agent.CacheRebuildEvent, agent.ModelReasoningEvent, agent.ModelMessageEvent, agent.ToolCallRequestEvent,
-		agent.ToolCallResultEvent, agent.StateChangeEvent, taskrecord.Listing, taskrecord.Finished, agent.InterruptionEvent,
-		agent.RetryingEvent, agent.FailureEvent:
-		return false
-	}
-
-	return false
+	return eventkind.Of(event.Kind).IsNotice()
 }
 
 func (self *Picasso) drawSubmitted(message submittedMessage) {

@@ -1119,7 +1119,7 @@ func appendLiveActivity(current *child, kind agent.Kind, text string, isNewBlock
 }
 
 func liveEventText(event agent.Event) string {
-	switch event.Kind {
+	switch event.Kind { //nolint:exhaustive // Every other kind has no live activity.
 	case agent.ToolCallRequestEvent:
 		detail := event.Intent
 		if detail == "" {
@@ -1137,9 +1137,6 @@ func liveEventText(event agent.Event) string {
 		return agent.FailurePartsOf(event).After("error")
 	case agent.InterruptionEvent:
 		return activityLine("interrupted", event.Text)
-	case agent.StartupEvent, agent.UserMessageEvent, agent.SilentTurnEvent, agent.PrefixRewriteEvent,
-		agent.CacheRebuildEvent, agent.ModelReasoningEvent, agent.ModelMessageEvent, agent.StateChangeEvent:
-		return ""
 	default:
 		return ""
 	}

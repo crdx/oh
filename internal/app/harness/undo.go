@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/edit"
+	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/feedback"
 	"crdx.org/oh/internal/app/interrupt"
 	"crdx.org/oh/internal/app/metrics"
@@ -87,24 +88,22 @@ func (self *App) undoBlocker() string {
 	}
 	messages := 0
 	for _, event := range self.recordedEvents[self.undo.events:] {
-		switch event.Kind {
+		switch event.Kind { //nolint:exhaustive // The table says which other kinds undo takes back.
 		case agent.UserMessageEvent:
 			messages++
 			if messages > 1 || event.Text != self.undo.message {
 				return tr.NextMessageBlocker
 			}
-		case agent.ModelMessageEvent, agent.ModelReasoningEvent, agent.CacheRebuildEvent,
-			agent.PrefixRewriteEvent, agent.RetryingEvent, agent.FailureEvent:
 		case agent.InterruptionEvent:
 			if !slices.Contains([]string{string(interrupt.ControlZ), string(interrupt.Escape), string(interrupt.ControlD)}, event.Name) {
 				return tr.InterruptionBlocker
 			}
 		case agent.ToolCallRequestEvent, agent.ToolCallResultEvent:
 			return tr.ToolCallBlocker
-		case agent.StartupEvent, agent.SilentTurnEvent, agent.StateChangeEvent:
-			return tr.StateChangeBlocker
 		default:
-			return tr.StateChangeBlocker
+			if !eventkind.Of(event.Kind).IsUndoneWithTheTurn {
+				return tr.StateChangeBlocker
+			}
 		}
 	}
 	return ""

@@ -4,11 +4,8 @@ import (
 	"slices"
 	"sync/atomic"
 
-	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/hostcommand"
+	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/subagentrecord"
-	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/pkg/agent"
 )
 
@@ -89,33 +86,8 @@ func (self *Views) Shows(kind agent.Kind) bool {
 		return true
 	}
 
-	part, isOptional := partOf(kind)
-	return !isOptional || view.Shows(part)
-}
-
-func partOf(kind agent.Kind) (output.ViewPart, bool) {
-	switch kind { //nolint:exhaustive // Every other kind is a notice.
-	case agent.StartupEvent:
-		return 0, false
-	case agent.UserMessageEvent:
-		return output.UserPart, true
-	case agent.ModelMessageEvent:
-		return output.AnswerPart, true
-	case agent.ModelReasoningEvent:
-		return output.ReasoningPart, true
-	case agent.ToolCallRequestEvent, agent.ToolCallResultEvent:
-		return output.ToolPart, true
-	case taskrecord.RunEnded, taskrecord.EndedWithSession, caps.TaskStop:
-		return output.TaskPart, true
-	case subagentrecord.ReportsDelivered, subagentrecord.AccessWithdrawnStop:
-		return output.SubagentPart, true
-	case hostcommand.Ran:
-		return output.CommandPart, true
-	case agent.FailureEvent, agent.InterruptionEvent, agent.SilentTurnEvent:
-		return output.FailurePart, true
-	default:
-		return output.NoticePart, true
-	}
+	spec := eventkind.Of(kind)
+	return spec.IsAlwaysShown || view.Shows(spec.Part)
 }
 
 type eventVisibility uint8

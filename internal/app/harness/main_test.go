@@ -55,6 +55,7 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/editor"
 	"crdx.org/oh/internal/app/environment"
+	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/feedback"
 	"crdx.org/oh/internal/app/hostcommand"
@@ -2825,7 +2826,7 @@ func submittedTexts(events []agent.Event) []string {
 			texts = append(texts, event.Text)
 			continue
 		}
-		if notices, areSaid := painter.HarnessNotices(event); areSaid {
+		if notices, areSaid := eventkind.Notices(event); areSaid {
 			texts = append(texts, notices...)
 		}
 	}
@@ -25288,7 +25289,7 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 func (self *pendingNotices) notices() []string {
 	var notices []string
 	for _, item := range self.items {
-		if itemNotices, areSaid := painter.HarnessNotices(item.state); areSaid {
+		if itemNotices, areSaid := eventkind.Notices(item.state); areSaid {
 			notices = append(notices, itemNotices...)
 		}
 	}

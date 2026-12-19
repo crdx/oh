@@ -5,20 +5,13 @@ import (
 	"slices"
 	"strings"
 
-	"crdx.org/oh/internal/app/caps"
-	"crdx.org/oh/internal/app/conditions"
-	"crdx.org/oh/internal/app/environment"
-	"crdx.org/oh/internal/app/hostcommand"
+	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/pathgrant"
-	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/taskrecord"
-	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
@@ -203,45 +196,6 @@ func (self *PendingMessages) sendHintRow(columns int) string {
 	return renderHintRow(sendHint, columns)
 }
 
-func HarnessNotices(event agent.Event) ([]string, bool) {
-	switch event.Kind {
-	case caps.ModeChange:
-		return caps.ModeNotice(event)
-	case caps.TaskStop:
-		return oneNotice(caps.TaskStopNotice(event))
-	case taskrecord.RunEnded:
-		return oneNotice(taskrecord.EndedModelNotice(event))
-	case taskrecord.EndedWithSession:
-		return oneNotice(taskrecord.EndedWithSessionNotice(event))
-	case subagentrecord.ReportsDelivered:
-		return oneNotice(event.Text, true)
-	case subagentrecord.AccessWithdrawnStop:
-		return oneNotice(subagentrecord.AccessWithdrawnStopNotice(event))
-	case hostcommand.Ran:
-		return oneNotice(hostcommand.Notice(event))
-	case conditions.Change:
-		return conditions.Notice(event)
-	case environment.Change:
-		return environment.Notice(event)
-	case toolset.AvailabilityChange:
-		return toolset.AvailabilityNotice(event)
-	case pathgrant.Change:
-		return oneNotice(pathgrant.Notice(event))
-	case portgrant.ForwardChange:
-		return oneNotice(portgrant.ForwardNotice(event))
-	case turn.HarnessPoke:
-		return oneNotice(turn.PokeNotice(event))
-	case turn.TimePassage:
-		return oneNotice(turn.PassageNotice(event))
-	case agent.StartupEvent, agent.UserMessageEvent, agent.SilentTurnEvent, agent.CacheRebuildEvent, agent.PrefixRewriteEvent,
-		agent.ModelReasoningEvent, agent.ModelMessageEvent, agent.ToolCallRequestEvent,
-		agent.ToolCallResultEvent, agent.StateChangeEvent, taskrecord.Listing, taskrecord.Finished, agent.InterruptionEvent,
-		agent.RetryingEvent, agent.FailureEvent:
-		return nil, false
-	}
-	return nil, false
-}
-
 type Notice struct {
 	Text     string
 	Mark     string
@@ -305,40 +259,10 @@ func DrawnNotices(event agent.Event, drawing NoticeDrawing) ([]Notice, bool) {
 		}
 		return []Notice{notice}, true
 	}
-	texts, areSaid := HarnessNotices(event)
+	texts, areSaid := eventkind.Notices(event)
 	notices := make([]Notice, len(texts))
 	for index, text := range texts {
 		notices[index] = Notice{Text: text}
 	}
 	return notices, areSaid
-}
-
-func HarnessNoteKind(kind agent.Kind) agent.NoteKind {
-	switch kind {
-	case caps.TaskStop, taskrecord.RunEnded, taskrecord.EndedWithSession:
-		return agent.TaskNote
-	case hostcommand.Ran:
-		return agent.HostCommandNote
-	case turn.HarnessPoke:
-		return agent.PokeNote
-	case subagentrecord.ReportsDelivered, subagentrecord.AccessWithdrawnStop:
-		return agent.SubagentNote
-	case caps.ModeChange, conditions.Change, environment.Change, toolset.AvailabilityChange, pathgrant.Change,
-		portgrant.ForwardChange, turn.TimePassage:
-		return agent.EnvironmentNote
-	case agent.StartupEvent, agent.UserMessageEvent, agent.SilentTurnEvent, agent.CacheRebuildEvent, agent.PrefixRewriteEvent,
-		agent.ModelReasoningEvent, agent.ModelMessageEvent, agent.ToolCallRequestEvent,
-		agent.ToolCallResultEvent, agent.StateChangeEvent, taskrecord.Listing, taskrecord.Finished, agent.InterruptionEvent,
-		agent.RetryingEvent, agent.FailureEvent:
-		return ""
-	}
-	return ""
-}
-
-func oneNotice(notice string, isSaid bool) ([]string, bool) {
-	if !isSaid {
-		return nil, false
-	}
-
-	return []string{notice}, true
 }
