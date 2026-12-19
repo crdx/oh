@@ -2,6 +2,8 @@
 
 ## [Next]
 
+## [0.42.1] — 2026-12-19
+
 - Simplify approval timer idle detection and make it cross-platform
 - Show correct flags in help output for /new and /fork
 - Shorten some messages by using parentheses for the reason
