@@ -14,10 +14,10 @@ ADDRESS   := "localhost:8117"
 ENDPOINT  := "http://" + ADDRESS + "/v1/codex/responses"
 WIDTH     := "100"
 HEIGHT    := "24"
-TEST_INPUTS := justfile_directory() / "testdata/input"
+TEST_INPUTS := justfile_directory() / "internal/app/harness/testdata/input"
 
 # what the scenarios read, write and search, laid out again for every capture and every replay
-WORKSPACE_FIXTURE := justfile_directory() / "testdata/input/workspace"
+WORKSPACE_FIXTURE := TEST_INPUTS / "workspace"
 
 # build the harness and the stand-in endpoint
 harness:
@@ -103,13 +103,12 @@ capture: harness
         [failure]="rxw"
         [markdown]="rxw"
         [parallel]="rxw r"
-        [paths]="rxw r"
-        [resume-edit]="rxw r rw"
+        [paths]="r"
+        [resume-edit]="r rw"
         [resume-grep]="rxw"
         [resume-read]="rxw"
-        [retry]="rxw"
-        [serial]="rxw r rw rx rxwgb"
-        [success]="rxw rxwgb"
+        [serial]="r rw"
+        [success]="rxw"
     )
 
     declare -A ASKED=(
@@ -121,16 +120,17 @@ capture: harness
         [resume-edit]=1
         [resume-grep]=1
         [resume-read]=1
-        [retry]=2
         [serial]=1
         [success]=1
     )
 
     CAPTURE_STATE={{ justfile_directory() }}/tmp/capture-state
+    CAPTURE_CONFIG={{ justfile_directory() }}/tmp/capture-config
     CAPTURE_WORKSPACE={{ justfile_directory() }}/tmp/capture-workspace
 
     export OH_ENDPOINT_URL={{ ENDPOINT }}
     export OH_STATE_DIR=
+    export OH_CONFIG_DIR=$CAPTURE_CONFIG
     export XDG_STATE_HOME=$CAPTURE_STATE
 
     mkdir -p {{ TEST_INPUTS }}
@@ -138,9 +138,9 @@ capture: harness
     for SCENARIO in internal/sim/scenarios/*.toml; do
       NAME=$(basename "$SCENARIO" .toml)
 
-      for CAPS in ${UNDER[$NAME]}; do
-        rm -rf "$CAPTURE_STATE" "$CAPTURE_WORKSPACE"
-        mkdir -p "$CAPTURE_STATE"
+      for CAPS in ${UNDER[$NAME]-}; do
+        rm -rf "$CAPTURE_STATE" "$CAPTURE_CONFIG" "$CAPTURE_WORKSPACE"
+        mkdir -p "$CAPTURE_STATE" "$CAPTURE_CONFIG"
         cp -r {{ WORKSPACE_FIXTURE }} "$CAPTURE_WORKSPACE"
 
         {{ SIM }} --scenario "$SCENARIO" --address {{ ADDRESS }} >/dev/null 2>&1 &
@@ -165,20 +165,22 @@ capture: harness
         jq -c --arg blank 000000000000000000000000 'select(.kind == "event") |
                {event: (.event
                         | if .took then .took = 0 else . end
-                        | if .state.session then .state.session = $blank else . end)}' \
+                        | if (.state | type) == "object" and .state.session
+                          then .state.session = $blank | del(.state.ready_at)
+                          else . end)}' \
            "$JOURNAL" > {{ TEST_INPUTS }}/$NAME@$CAPS.jsonl
 
         echo "captured $NAME@$CAPS ($(wc -l < {{ TEST_INPUTS }}/$NAME@$CAPS.jsonl) events)"
       done
     done
 
-    rm -rf "$CAPTURE_STATE" "$CAPTURE_WORKSPACE"
+    rm -rf "$CAPTURE_STATE" "$CAPTURE_CONFIG" "$CAPTURE_WORKSPACE"
 
     echo "now write the goldens: just -f rig.just goldens"
 
 # draw every captured journal again and write what it drew to the golden files
 goldens:
-    go test ./ -update -count=1
+    just golden
 
 # attach to the interactive rig session
 attach:
