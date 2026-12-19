@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Behind-the-scenes maintenance.
+
 ## [0.43.3] — 2026-12-19
 
 - Behind-the-scenes maintenance.
