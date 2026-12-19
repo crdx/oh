@@ -3,12 +3,9 @@ package harness
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"image/png"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -29,9 +26,7 @@ import (
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/location"
-	"crdx.org/oh/internal/app/pictures"
 	"crdx.org/oh/internal/app/toolset"
-	"crdx.org/oh/internal/app/tr"
 )
 
 var (
@@ -686,165 +681,6 @@ func answerGraphicsProbes(session *interactiveSession, reply string) {
 			}
 		}
 	}()
-}
-
-const renderImagePreviewConfig = "\n[experimental]\nrender_image_previews = true\n"
-
-func TestGoldenAPictureIsDrawnOnlyWhereTheTerminalSaidItCould(t *testing.T) {
-	picture, err := os.ReadFile(filepath.Join(
-		"testdata", "input", "pictures", "9e0f33117e1831a53359e08b58884030cc8df3582cd71fffbe3fd794b1f355bb-w800.png",
-	))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	screenPasses := map[string]func() string{}
-	capture := func(name string, session *interactiveSession) {
-		screen := wrappedBanner.ReplaceAllString(strings.Join(session.screen(), "\n"), "Agent <banner>")
-		screenPasses[name] = func() string {
-			return fmt.Sprintf("graphics probes: %d\n%s", session.Count(graphicsProbe), screen)
-		}
-	}
-	pictureScreen := func(name string, isAnswering bool, hasOptedIn bool) string {
-		rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
-			Model: "fake",
-			Turns: []sim.Turn{
-				{Calls: []sim.Call{{Name: "read", Arguments: `{"path":"picture.png"}`}}},
-				{Say: "Seen it."},
-			},
-		}))
-		if err := os.WriteFile(filepath.Join(rig.workspace, "picture.png"), picture, 0o600); err != nil { //nolint:gosec // the test's own workspace
-			t.Fatal(err)
-		}
-		body := emptyBar
-		if hasOptedIn {
-			body += renderImagePreviewConfig
-		}
-		writeRigConfig(t, rig, body)
-		if isAnswering {
-			rig.graphicsReply = graphicsAnswer
-		}
-
-		session := rig.start("--yolo", "-m", "opencode-go/fake")
-		session.waitFor(readyBanner)
-		session.typeText("look at the picture" + pressEnter)
-		session.waitFor("Seen it.")
-		session.waitToSettle()
-		requirePictureReachedModel(t, endpoint.Requests(), picture)
-		capture(name, session)
-		asked := session.Count(graphicsProbe)
-		transmissions := regexp.MustCompile(`\x1b_Ga=T,[^\x1b]*\x1b\\`).FindAllString(session.String(), -1)
-		var protocol strings.Builder
-		fmt.Fprintf(&protocol, "graphics probes: %d\ntransmissions: %d\n", asked, len(transmissions))
-		for _, transmission := range transmissions {
-			header, payload, isFound := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(transmission, "\x1b_G"), "\x1b\\"), ";")
-			if !isFound || !strings.Contains(header, "f=100,t=f,") {
-				t.Fatalf("picture was not transmitted by file as PNG: %q", header)
-			}
-			path, err := base64.StdEncoding.DecodeString(payload)
-			if err != nil {
-				t.Fatal(err)
-			}
-			digest := sha256.Sum256(picture)
-			wantName := fmt.Sprintf("%x-w%d.png", digest, pictures.DisplayWidth)
-			if filepath.Base(string(path)) != wantName || filepath.Base(filepath.Dir(string(path))) != "images" {
-				t.Fatalf("transmitted %q instead of the stored picture", path)
-			}
-			stored, err := os.ReadFile(string(path))
-			if err != nil {
-				t.Fatal(err)
-			}
-			image, err := png.DecodeConfig(bytes.NewReader(stored))
-			if err != nil || image.Width <= 0 || image.Height <= 0 {
-				t.Fatalf("transmitted picture is not a valid PNG: %v", err)
-			}
-			fmt.Fprintf(&protocol, "format: png file\nimage: %dx%d\n", image.Width, image.Height)
-		}
-		if isAnswering && !hasOptedIn {
-			requirePreviewWaitsForRestart(t, rig, session, capture)
-		} else {
-			session.quit()
-		}
-
-		return protocol.String()
-	}
-
-	protocolPasses := map[string]func() string{}
-	for _, test := range []struct {
-		name        string
-		isAnswering bool
-		hasOptedIn  bool
-	}{
-		{name: "a terminal that answers the graphics probe", isAnswering: true, hasOptedIn: true},
-		{name: "a terminal that ignores the graphics probe", hasOptedIn: true},
-		{name: "previews off by default", isAnswering: true},
-		{name: "previews off by default without graphics"},
-	} {
-		protocol := pictureScreen(test.name, test.isAnswering, test.hasOptedIn)
-		protocolPasses[test.name] = func() string { return protocol }
-	}
-	compareWithGolden(t, "picture-detection", ".screen", screenPasses)
-	compareWithGolden(t, "picture-detection", ".txt", protocolPasses)
-}
-
-func requirePreviewWaitsForRestart(
-	t *testing.T, rig *interactiveRig, session *interactiveSession, capture func(string, *interactiveSession),
-) {
-	t.Helper()
-
-	writeRigConfig(t, rig, emptyBar+renderImagePreviewConfig+compactViewsConfig)
-	session.waitFor(tr.NextRunReach + ": experimental.render_image_previews")
-	session.typeAndSettle("\f")
-	if session.Count(picturePlaceholder) > 0 {
-		t.Error("the preview appeared before restarting")
-	}
-	session.quit()
-
-	stored := rig.storedSessions()
-	if len(stored) != 1 {
-		t.Fatalf("got %d stored sessions, want one to resume", len(stored))
-	}
-	resumed := rig.start("--yolo", "-r", stored[0].Name)
-	resumed.waitFor(picturePlaceholder)
-	capture("resumed with previews on", resumed)
-
-	resumed.typeAndSettle(kittyControlComma)
-	resumed.requireHidden("read picture.png")
-	resumed.requireHidden(picturePlaceholder)
-	resumed.requireShown("Seen it.")
-	capture("resumed with previews on, compact view", resumed)
-
-	resumed.typeAndSettle(kittyControlComma)
-	resumed.requireShown("read picture.png")
-	resumed.requireShown(picturePlaceholder)
-	capture("resumed with previews on, full view", resumed)
-
-	writeRigConfig(t, rig, emptyBar+"\n[experimental]\nrender_image_previews = false\n")
-	resumed.waitFor(tr.NextRunReach + ": experimental.render_image_previews")
-	resumed.typeAndSettle("\f")
-	resumed.requireShown(picturePlaceholder)
-	resumed.quit()
-
-	disabled := rig.start("--yolo", "-r", stored[0].Name)
-	disabled.waitFor("Seen it.")
-	disabled.requireShown("read picture.png")
-	disabled.requireHidden(picturePlaceholder)
-	capture("resumed with previews turned off", disabled)
-	disabled.quit()
-}
-
-func requirePictureReachedModel(t *testing.T, requests []sim.Request, picture []byte) {
-	t.Helper()
-
-	encoded := base64.StdEncoding.EncodeToString(picture)
-	for _, request := range requests {
-		for _, entry := range request.Input {
-			if strings.Contains(string(entry.Raw), encoded) {
-				return
-			}
-		}
-	}
-	t.Fatal("the model did not receive the image")
 }
 
 func (self *startupRun) sessionTools(t *testing.T) string {

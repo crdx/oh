@@ -68,7 +68,6 @@ type row struct {
 	state     RowState
 	startedAt time.Time
 	timeLimit time.Duration
-	picture   *pictureRows
 
 	timeTaken time.Duration
 	summary   string
@@ -162,10 +161,6 @@ func (self *Block) RowsWithPriority(columns int) ([]string, []int) {
 	for _, item := range self.rows {
 		priority = append(priority, len(rows))
 		rows = append(rows, self.line(item, columns))
-
-		if item.picture != nil {
-			rows = append(rows, item.picture.render(columns)...)
-		}
 	}
 
 	return rows, priority

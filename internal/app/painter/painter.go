@@ -2,7 +2,6 @@ package painter
 
 import (
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 	"time"
@@ -66,13 +65,6 @@ type Picasso struct {
 	workspace     *work.Space
 	pictures      pictures.Display
 	pictureDrawer markdown.PictureDrawer
-
-	heldPictures []heldPicture
-}
-
-type heldPicture struct {
-	index   int
-	picture dynamic.Picture
 }
 
 func New(
@@ -461,7 +453,6 @@ func (self *Picasso) Close(state dynamic.RowState) {
 	self.settleAnswer()
 
 	if self.toolBlock != nil {
-		self.attachPicturesAbove(math.MaxInt)
 		self.toolBlock.Close(state)
 		self.toolBlock = nil
 		self.rows = nil
@@ -1009,90 +1000,9 @@ func (self *Picasso) mark(event agent.Event) {
 		call.ResultMeasurements(event, label.ReportsStatus),
 	)
 
-	self.holdPicture(index, event)
-	self.attachSettledPictures()
-
 	if len(self.rows) == 0 {
 		self.Close(dynamic.Done)
 	}
-}
-
-func (self *Picasso) attachSettledPictures() {
-	self.attachPicturesAbove(self.firstRunningRow())
-}
-
-func (self *Picasso) firstRunningRow() int {
-	firstRow := math.MaxInt
-
-	for _, index := range self.rows {
-		firstRow = min(firstRow, index)
-	}
-
-	return firstRow
-}
-
-func (self *Picasso) attachPicturesAbove(firstRunningRow int) {
-	if self.toolBlock == nil {
-		return
-	}
-
-	var picturesAbove []heldPicture
-	var picturesBelow []heldPicture
-
-	for _, entry := range self.heldPictures {
-		if entry.index < firstRunningRow {
-			picturesAbove = append(picturesAbove, entry)
-		} else {
-			picturesBelow = append(picturesBelow, entry)
-		}
-	}
-
-	if len(picturesAbove) == 0 {
-		return
-	}
-
-	self.heldPictures = picturesBelow
-
-	slices.SortFunc(picturesAbove, func(one heldPicture, other heldPicture) int {
-		return one.index - other.index
-	})
-
-	self.screen.Sync(func() {
-		for _, entry := range picturesAbove {
-			self.toolBlock.AttachPicture(entry.index, entry.picture)
-		}
-	})
-}
-
-func (self *Picasso) holdPicture(index int, event agent.Event) {
-	if !self.pictures.ShowsReadImagePreviews || event.Picture == nil || self.pictures.SessionDirectory == "" || !self.screen.IsTerminal() {
-		return
-	}
-
-	drawing, isStored := pictures.Prepare(self.pictures.SessionDirectory, event.Picture)
-	if !isStored {
-		return
-	}
-
-	picture := dynamic.Picture{
-		Path:       drawing.Path,
-		Width:      drawing.Width,
-		Height:     drawing.Height,
-		CellWidth:  self.pictures.CellWidth,
-		CellHeight: self.pictures.CellHeight,
-		IsLocal:    self.pictures.IsLocal,
-		Cache:      self.screen.PictureCache(),
-	}
-
-	if !self.pictures.IsLocal {
-		data, isRead := pictures.Read(drawing.Path)
-		if !isRead {
-			return
-		}
-		picture.Data = data
-	}
-
-	self.heldPictures = append(self.heldPictures, heldPicture{index: index, picture: picture})
 }
 
 func (self *Picasso) drawStartup(event agent.Event) {

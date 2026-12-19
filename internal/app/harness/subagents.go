@@ -249,7 +249,6 @@ func newChildFactory(options childOptions) subagents.Factory {
 			closeChild()
 			return subagents.Worker{}, err
 		}
-		state.storePictures(worker)
 		return subagents.Worker{Agent: worker, Tools: tools, SystemPrompt: systemPrompt, Changes: changes, Close: closeChild}, nil
 	}
 }

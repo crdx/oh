@@ -9,7 +9,6 @@ import (
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/drops"
 	"crdx.org/oh/internal/app/model"
-	"crdx.org/oh/internal/app/pictures"
 	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/skill"
 	"crdx.org/oh/internal/app/toolset"
@@ -17,7 +16,6 @@ import (
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/internal/sandbox"
-	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
 	"crdx.org/oh/pkg/toolbox"
@@ -168,17 +166,6 @@ func (self *agentState) capped(tools []tool.Tool, custom []tool.Tool) ([]tool.To
 	}
 
 	return truncate.Tools(tools, self.options.outputLimit, self.drops.SaveOutput), nil
-}
-
-func (self *agentState) storePictures(worker *agent.Agent) {
-	worker.StorePicturesWith(func(picture tool.Image) *agent.Picture {
-		reference, err := pictures.Store(self.options.sessionDirectory, self.options.ensurePersisted, picture)
-		if err != nil {
-			return nil
-		}
-
-		return reference
-	})
 }
 
 func (self *agentState) closeRoots(roots ...*file.Root) {

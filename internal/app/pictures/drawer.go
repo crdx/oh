@@ -20,12 +20,10 @@ const maxPlacements = 32
 var pngSignature = []byte("\x89PNG\r\n\x1a\n")
 
 type Display struct {
-	ShowsReadImagePreviews bool
-	SessionDirectory       string
-	ScratchDirectory       string
-	CellWidth              int
-	CellHeight             int
-	IsLocal                bool
+	ScratchDirectory string
+	CellWidth        int
+	CellHeight       int
+	IsLocal          bool
 }
 
 type Drawer struct {

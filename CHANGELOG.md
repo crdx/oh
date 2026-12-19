@@ -11,6 +11,7 @@
 - Stop showing an idle session limit on plans without one
 - Remove cache rebuild notices
 - Read experimental toggles only when oh starts
+- Remove image previews under read calls
 
 ## [0.43.4] — 2026-12-19
 

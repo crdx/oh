@@ -621,9 +621,6 @@ func (self *Agent) runBatch(
 				Took:    max(time.Since(startedAt)-waitedTime(), 0),
 				Metrics: metrics,
 			}}
-			if self.storePicture != nil && len(executionResult.Image.Data) > 0 {
-				completion.result.Picture = self.storePicture(executionResult.Image)
-			}
 			if ok && len(executionResult.State) > 0 {
 				completion.state = Event{
 					Kind:  StateChangeEvent,

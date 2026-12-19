@@ -6098,7 +6098,6 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"corrupt-session":          {".txt"},
 		"picker-listing":           {".screen"},
 		"picker-other-workspace":   {".screen"},
-		"picture-detection":        {".screen", ".txt"},
 		"headless-tools":           {".txt"},
 		"rate-refresh":             {".txt"},
 		"spend-currency":           {".screen"},
@@ -6168,7 +6167,6 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"lifecycle":                {".ansi", ".screen"},
 		"line-resize":              {".screen"},
 		"live-child-windows":       {".ansi", ".screen"},
-		"live-child-pictures":      {".ansi", ".screen"},
 		"short-terminal":           {".screen"},
 		"notice-mid-prose-modes":   {".screen"},
 		"notice-mid-prose":         {".screen"},
@@ -10511,10 +10509,8 @@ func newRig(t *testing.T, openScreen func(*strings.Builder, string) *output.Scre
 		recorder:  record.New(log),
 	}
 	chat.display.pictures = pictures.Display{
-		ShowsReadImagePreviews: true,
-		SessionDirectory:       sessionDirectoryWithPictures(t),
-		CellWidth:              replayCellWidth,
-		CellHeight:             replayCellHeight,
+		CellWidth:  replayCellWidth,
+		CellHeight: replayCellHeight,
 	}
 
 	return &replayRig{
@@ -10529,21 +10525,6 @@ const (
 	replayCellWidth  = 10
 	replayCellHeight = 20
 )
-
-func sessionDirectoryWithPictures(t *testing.T) string {
-	t.Helper()
-
-	sessionDirectory := t.TempDir()
-
-	if err := os.CopyFS(
-		pictures.GetDirectory(sessionDirectory),
-		os.DirFS(filepath.Join("testdata", "input", "pictures")),
-	); err != nil {
-		t.Fatal(err)
-	}
-
-	return sessionDirectory
-}
 
 func (self *replayRig) load(entries []replayEntry) {
 	for _, entry := range entries {
@@ -23960,200 +23941,11 @@ func drawnPNGFor(t *testing.T, width int, height int) []byte {
 	return encoded.Bytes()
 }
 
-func storedPictureFor(t *testing.T, width int, height int) (string, *agent.Picture) {
-	t.Helper()
-
-	sessionDirectory := filepath.Join(t.TempDir(), "tame-impala")
-
-	reference, err := pictures.Store(
-		sessionDirectory,
-		func() error { return os.MkdirAll(sessionDirectory, 0o700) },
-		tool.Image{MediaType: "image/png", Data: drawnPNGFor(t, width, height)},
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return sessionDirectory, reference
-}
-
-func pictureCallEvents(reference *agent.Picture) []agent.Event {
-	return pictureCallEventsFor("call-1", "screenshot.png", reference)
-}
-
-func pictureCallEventsFor(id string, path string, reference *agent.Picture) []agent.Event {
-	return []agent.Event{
-		{
-			Kind:      agent.ToolCallRequestEvent,
-			ID:        id,
-			Name:      "read",
-			Arguments: fmt.Sprintf(`{"path":%q}`, path),
-		},
-		{
-			Kind:    agent.ToolCallResultEvent,
-			ID:      id,
-			Name:    "read",
-			Text:    "image/png image (4096 bytes)",
-			Status:  agent.SuccessStatus,
-			Picture: reference,
-		},
-	}
-}
-
-func paintPictureEvents(t *testing.T, sessionDirectory string, columns int, events []agent.Event) string {
-	t.Helper()
-
-	var screenOutput strings.Builder
-	screen := output.NewTerminalOfSize(&screenOutput, columns, replayLines)
-	picasso := newTestPainter(screen, false)
-	picasso.DrawPicturesFrom(goldenPictureDisplay(sessionDirectory, false))
-
-	for _, event := range events {
-		picasso.DrawEvent(event)
-	}
-
-	picasso.Close(dynamic.Done)
-	screen.Seal()
-
-	return screenOutput.String()
-}
-
-func pictureAmongCallsStream(t *testing.T) string {
-	t.Helper()
-
-	sessionDirectory, reference := storedPictureFor(t, 400, 200)
-
-	events := []agent.Event{
-		{Kind: agent.ToolCallRequestEvent, ID: "before", Name: "ls", Arguments: `{"path":"."}`},
-		{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", Arguments: `{"path":"screenshot.png"}`},
-		{Kind: agent.ToolCallRequestEvent, ID: "after", Name: "grep", Arguments: `{"pattern":"x"}`},
-		{Kind: agent.ToolCallResultEvent, ID: "before", Name: "ls", Text: "3 entries", Status: agent.SuccessStatus},
-		{
-			Kind:    agent.ToolCallResultEvent,
-			ID:      "call-1",
-			Name:    "read",
-			Text:    "image/png image (4096 bytes)",
-			Status:  agent.SuccessStatus,
-			Picture: reference,
-		},
-		{Kind: agent.ToolCallResultEvent, ID: "after", Name: "grep", Text: "1 match", Status: agent.SuccessStatus},
-	}
-
-	return paintPictureEvents(t, sessionDirectory, replayColumns, events)
-}
-
-func twoPicturesStream(t *testing.T) string {
-	t.Helper()
-
-	sessionDirectory, first := storedPictureFor(t, 400, 200)
-	second := storedPictureIn(t, sessionDirectory, 200, 200)
-
-	events := slices.Concat(
-		pictureCallEventsFor("call-1", "wide.png", first),
-		pictureCallEventsFor("call-2", "square.png", second),
-	)
-
-	return paintPictureEvents(t, sessionDirectory, replayColumns, events)
-}
-
-func storedPictureIn(t *testing.T, sessionDirectory string, width int, height int) *agent.Picture {
-	t.Helper()
-
-	reference, err := pictures.Store(
-		sessionDirectory,
-		func() error { return os.MkdirAll(sessionDirectory, 0o700) },
-		tool.Image{MediaType: "image/png", Data: drawnPNGFor(t, width, height)},
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return reference
-}
-
-func unorderedPicturesStream(t *testing.T) string {
-	t.Helper()
-
-	sessionDirectory, first := storedPictureFor(t, 800, 600)
-	second := storedPictureIn(t, sessionDirectory, 700, 500)
-	third := storedPictureIn(t, sessionDirectory, 600, 450)
-
-	requests, results := pictureRoundEvents(map[string]*agent.Picture{
-		"call-1": first,
-		"call-2": second,
-		"call-3": third,
-	})
-
-	return paintPictureEvents(t, sessionDirectory, replayColumns, slices.Concat(requests, results))
-}
-
-func pictureRoundEvents(references map[string]*agent.Picture) ([]agent.Event, []agent.Event) {
-	var requests []agent.Event
-	var results []agent.Event
-
-	for _, id := range []string{"call-1", "call-2", "call-3"} {
-		requests = append(requests, pictureCallEventsFor(id, id+".png", references[id])[0])
-	}
-
-	for _, id := range []string{"call-3", "call-1", "call-2"} {
-		results = append(results, pictureCallEventsFor(id, id+".png", references[id])[1])
-	}
-
-	return requests, results
-}
-
-func narrowPictureStream(t *testing.T) string {
-	t.Helper()
-
-	sessionDirectory, reference := storedPictureFor(t, 400, 200)
-
-	return paintPictureEvents(t, sessionDirectory, 20, pictureCallEvents(reference))
-}
-
-func tallPictureStream(t *testing.T) string {
-	t.Helper()
-
-	sessionDirectory, reference := storedPictureFor(t, 100, 4000)
-
-	return paintPictureEvents(t, sessionDirectory, replayColumns, pictureCallEvents(reference))
-}
-
-func pictureStream(t *testing.T, isLocal bool, repaints int, isPictureMissing bool) string {
-	t.Helper()
-
-	sessionDirectory, reference := storedPictureFor(t, 400, 200)
-	if isPictureMissing {
-		if err := os.RemoveAll(pictures.GetDirectory(sessionDirectory)); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	var screenOutput strings.Builder
-	screen := output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
-	picasso := newTestPainter(screen, false)
-	picasso.DrawPicturesFrom(goldenPictureDisplay(sessionDirectory, isLocal))
-
-	for _, event := range pictureCallEvents(reference) {
-		picasso.DrawEvent(event)
-	}
-
-	for range repaints {
-		screen.Refresh()
-	}
-
-	picasso.Close(dynamic.Done)
-	screen.Seal()
-
-	return screenOutput.String()
-}
-
-func goldenPictureDisplay(directory string, isLocal bool) pictures.Display {
+func goldenPictureDisplay(isLocal bool) pictures.Display {
 	return pictures.Display{
-		ShowsReadImagePreviews: true,
-		SessionDirectory:       directory,
-		CellWidth:              10,
-		CellHeight:             20,
-		IsLocal:                isLocal,
+		CellWidth:  10,
+		CellHeight: 20,
+		IsLocal:    isLocal,
 	}
 }
 
@@ -24166,7 +23958,7 @@ func scratchedAnswerPictureStream(t *testing.T) string {
 	screen := output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
 	picasso := painter.New(screen, false, nil, work.At(t.TempDir()), defaultStreamingMode)
 
-	display := goldenPictureDisplay(directory, false)
+	display := goldenPictureDisplay(false)
 	display.ScratchDirectory = directory
 	picasso.DrawPicturesFrom(display)
 
@@ -24238,9 +24030,7 @@ func newAnswerPicturePainterOn(
 	t.Helper()
 
 	picasso := painter.New(screen, false, nil, work.At(directory), defaultStreamingMode)
-	display := goldenPictureDisplay(directory, isLocal)
-	display.ShowsReadImagePreviews = false
-	picasso.DrawPicturesFrom(display)
+	picasso.DrawPicturesFrom(goldenPictureDisplay(isLocal))
 
 	return picasso
 }
@@ -24328,29 +24118,10 @@ func writtenAnswerPictureStream(t *testing.T, answer string, isDrawingPictures b
 	picasso := newTestPainter(screen, false)
 
 	if isDrawingPictures {
-		picasso.DrawPicturesFrom(goldenPictureDisplay(t.TempDir(), false))
+		picasso.DrawPicturesFrom(goldenPictureDisplay(false))
 	}
 
 	picasso.DrawEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: answer})
-	screen.Seal()
-
-	return screenOutput.String()
-}
-
-func pictureWithoutGraphicsStream(t *testing.T) string {
-	t.Helper()
-
-	_, reference := storedPictureFor(t, 400, 200)
-
-	var screenOutput strings.Builder
-	screen := output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
-	picasso := newTestPainter(screen, false)
-
-	for _, event := range pictureCallEvents(reference) {
-		picasso.DrawEvent(event)
-	}
-
-	picasso.Close(dynamic.Done)
 	screen.Seal()
 
 	return screenOutput.String()
@@ -24391,63 +24162,16 @@ func TestPictureAnonymisationIgnoresPayloadEncodingAndChunking(t *testing.T) {
 	}
 }
 
-func rebuiltPictureStream(t *testing.T) string {
-	t.Helper()
-
-	sessionDirectory, reference := storedPictureFor(t, 400, 200)
-
-	drawing, isStored := pictures.Prepare(sessionDirectory, reference)
-	if !isStored {
-		t.Fatal("the drawn copy was never made")
-	}
-	if err := os.Remove(drawing.Path); err != nil {
-		t.Fatal(err)
-	}
-
-	return paintPictureEvents(t, sessionDirectory, replayColumns, pictureCallEvents(reference))
-}
-
-func resizedPictureRows(t *testing.T) string {
-	t.Helper()
-
-	block := dynamic.NewBlock(func() {})
-	t.Cleanup(block.Stop)
-
-	index := block.Add(call.LabelFor(agent.Event{
-		Kind:      agent.ToolCallRequestEvent,
-		ID:        "call-1",
-		Name:      "read",
-		Arguments: `{"path":"screenshot.png"}`,
-	}, nil, nil), 0)
-
-	block.AttachPicture(index, dynamic.Picture{
-		Data:       drawnPNGFor(t, 400, 200),
-		Width:      400,
-		Height:     200,
-		CellWidth:  10,
-		CellHeight: 20,
-	})
-
-	var drawn strings.Builder
-	for _, columns := range []int{60, 30, 60} {
-		fmt.Fprintf(&drawn, "--- at %d columns ---\n", columns)
-		for _, row := range block.Rows(columns) {
-			drawn.WriteString(row)
-			drawn.WriteString("\n")
-		}
-	}
-
-	return drawn.String()
-}
-
 func redrawnPictureStreams(t *testing.T) (string, string) {
 	t.Helper()
 
-	sessionDirectory, reference := storedPictureFor(t, 400, 200)
-
 	rig := newWideRig(t)
-	rig.chat.display.pictures = goldenPictureDisplay(sessionDirectory, true)
-	rig.chat.recordedEvents = append(rig.chat.recordedEvents, pictureCallEvents(reference)...)
+	writeAnswerPicture(t, rig.workspace.GetDir(), "chart.png", 400, 200)
+	rig.chat.display.pictures = goldenPictureDisplay(true)
+	rig.chat.recordedEvents = append(rig.chat.recordedEvents, agent.Event{
+		Kind: agent.ModelMessageEvent,
+		Text: answerNaming("chart.png"),
+	})
 
 	rig.chat.replay()
 	replayed := rig.drawn()
@@ -24491,71 +24215,28 @@ func TestAPictureNamedInAnAnswerIsSentOnlyOnceWhileTheAnswerArrives(t *testing.T
 	}
 }
 
-func readPictureBesideAnswerStream(t *testing.T, hasReadPreview bool) string {
+func readPictureBesideAnswerStream(t *testing.T) string {
 	t.Helper()
 
 	rig := newWideRig(t)
-	directory, reference := storedPictureFor(t, 120, 60)
 	writeAnswerPicture(t, rig.workspace.GetDir(), "chart.png", 200, 40)
-	display := goldenPictureDisplay(directory, false)
-	display.ShowsReadImagePreviews = hasReadPreview
-	rig.chat.display.pictures = display
-	rig.chat.recordedEvents = append(rig.chat.recordedEvents, pictureCallEvents(reference)...)
-	rig.chat.recordedEvents = append(rig.chat.recordedEvents, agent.Event{
-		Kind: agent.ModelMessageEvent,
-		Text: answerNaming("chart.png"),
-	})
+	rig.chat.display.pictures = goldenPictureDisplay(false)
+	rig.chat.recordedEvents = append(rig.chat.recordedEvents,
+		agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", Arguments: `{"path":"screenshot.png"}`},
+		agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "read", Text: "image/png image (4096 bytes)", Status: agent.SuccessStatus},
+		agent.Event{Kind: agent.ModelMessageEvent, Text: answerNaming("chart.png")},
+	)
 	rig.chat.replay()
 
 	stream := rig.drawn()
-	want := 1
-	if hasReadPreview {
-		want++
-	}
-	if sent := strings.Count(stream, "\x1b_Ga=T,"); sent != want {
-		t.Errorf("sent %d images with read previews set to %t, want %d", sent, hasReadPreview, want)
+	if sent := strings.Count(stream, "\x1b_Ga=T,"); sent != 1 {
+		t.Errorf("sent %d images, want only the Markdown one", sent)
 	}
 	return stream
 }
 
 func TestGoldenAPictureIsDrawnUnderTheCallThatReadIt(t *testing.T) {
 	passes := map[string]func() string{
-		"1 a picture sent to the terminal": func() string {
-			return pictureStream(t, false, 0, false)
-		},
-		"2 a picture painted a second time": func() string {
-			return pictureStream(t, false, 1, false)
-		},
-		"3 a picture sent by path": func() string {
-			return pictureStream(t, true, 0, false)
-		},
-		"4 a picture no longer stored": func() string {
-			return pictureStream(t, false, 0, true)
-		},
-		"5 a terminal that draws no pictures": func() string {
-			return pictureWithoutGraphicsStream(t)
-		},
-		"6 a picture among other calls": func() string {
-			return pictureAmongCallsStream(t)
-		},
-		"7 two pictures in one block": func() string {
-			return twoPicturesStream(t)
-		},
-		"8 a picture wider than the screen": func() string {
-			return narrowPictureStream(t)
-		},
-		"9 a picture taller than a placement allows": func() string {
-			return tallPictureStream(t)
-		},
-		"a1 a picture laid out again for a new width": func() string {
-			return resizedPictureRows(t)
-		},
-		"a2 a drawn copy rebuilt from the original": func() string {
-			return rebuiltPictureStream(t)
-		},
-		"a3 pictures whose calls finish out of order": func() string {
-			return unorderedPicturesStream(t)
-		},
 		"a4 a picture named in an answer": func() string {
 			return answerPictureStream(t, false)
 		},
@@ -24596,11 +24277,8 @@ func TestGoldenAPictureIsDrawnUnderTheCallThatReadIt(t *testing.T) {
 			replayed, redrawn := redrawnPictureStreams(t)
 			return replayed + redrawn
 		},
-		"b8 a read beside a Markdown image with previews off": func() string {
-			return readPictureBesideAnswerStream(t, false)
-		},
-		"b9 a read beside a Markdown image with previews on": func() string {
-			return readPictureBesideAnswerStream(t, true)
+		"b8 a read beside a Markdown image": func() string {
+			return readPictureBesideAnswerStream(t)
 		},
 	}
 

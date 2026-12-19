@@ -25,7 +25,6 @@ func TestReachOfNamesWhenASettingLands(t *testing.T) {
 		"subagent.concurrency":                  ReachLive,
 		"subagent.free":                         ReachLive,
 		"subagent.model":                        ReachLive,
-		"experimental.render_image_previews":    ReachNextRun,
 		"experimental.enter_interrupts":         ReachNextRun,
 		"experimental.user_command_timeout":     ReachNextRun,
 		"experimental.response_timeout":         ReachNextRun,

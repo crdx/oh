@@ -182,7 +182,6 @@ command_starts_turn = true
 enter_interrupts = false
 maximum_running_tasks = 20
 redraw_timing_feedback = false
-render_image_previews = false
 user_command_timeout = "10m"
 response_timeout = "10m"
 stream_idle_timeout = "10m"

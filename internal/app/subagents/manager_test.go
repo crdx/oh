@@ -1388,7 +1388,6 @@ func TestLiveToolResultsShowOutcomesWithoutSuccessfulPayloads(t *testing.T) {
 		want  string
 	}{
 		{event: agent.Event{Name: "bash", Status: agent.SuccessStatus, Text: "secret successful output"}, want: "bash completed"},
-		{event: agent.Event{Name: "read", Status: agent.SuccessStatus, Picture: &agent.Picture{}}, want: "read completed"},
 		{event: agent.Event{Name: "bash", Status: agent.ErrorStatus, Text: "exit status 1"}, want: "error from bash: exit status 1"},
 		{
 			event: agent.Event{Name: "bash", Status: agent.SuccessStatus, Failure: &agent.Failure{Kind: agent.GenericFailure, Message: "broken"}},
