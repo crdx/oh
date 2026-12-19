@@ -56,6 +56,7 @@ import (
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/internal/idle"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
@@ -191,6 +192,7 @@ type questionState struct {
 	isAnnounced  bool
 	announceAt   time.Time
 	withdraw     func()
+	activity     *idle.Activity
 }
 
 type App struct {
@@ -424,6 +426,10 @@ func restoreTerminalState(screen *output.Screen, isPersisted bool, restorers ...
 }
 
 func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
+	if self.question.activity != nil {
+		self.question.activity.Observe()
+	}
+
 	if self.terminal.ObserveFocus(keypress.Code) {
 		self.observeQuestionFocus(self.getNow())
 		return true

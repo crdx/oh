@@ -2,6 +2,7 @@
 
 ## [Next]
 
+- Simplify approval timer idle detection and make it cross-platform
 - Show correct flags in help output for /new and /fork
 
 ## [0.42.0] — 2026-12-18

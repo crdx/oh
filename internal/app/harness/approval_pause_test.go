@@ -11,7 +11,9 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/permission"
+	"crdx.org/oh/internal/idle"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 const (
@@ -165,4 +167,46 @@ func TestGoldenABatchLapsesOnlyOnceThePersonIsIdle(t *testing.T) {
 
 	compareWithGolden(t, "approval-pause-batch", ".ansi", passes)
 	compareWithGolden(t, "approval-pause-batch", ".screen", shownPasses(t, passes))
+}
+
+func TestKeypressesAndFocusChangesKeepAnApprovalFromLapsing(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var screenOutput strings.Builder
+		self := slashCommandFixture(t, caps.Read)
+		self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
+		inputLine := edit.NewInput(nil)
+		history := edit.NewHistory("", historyLimit)
+
+		activity := idle.NewActivity(time.Now)
+		broker := question.NewBrokerWithPresence(activity)
+		t.Cleanup(broker.Open())
+		self.question.broker = broker
+		self.question.activity = activity
+
+		result := make(chan error, 1)
+		go func() {
+			result <- fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "some page")
+		}()
+		<-broker.Changes()
+		self.onQuestionChange()
+
+		const gap = approvalIdleGrace - 10*time.Second
+		presses := []key.Key{{Code: key.Up}, {Code: key.FocusOut}, {Code: key.FocusIn}}
+		for elapsed := time.Duration(0); elapsed < 2*approvalLimit; elapsed += gap {
+			time.Sleep(gap)
+			self.handleKeypressAndShowInput(inputLine, history, presses[int(elapsed/gap)%len(presses)])
+			synctest.Wait()
+			select {
+			case err := <-result:
+				t.Fatalf("the approval lapsed after %s of keypresses: %v", elapsed+gap, err)
+			default:
+			}
+		}
+
+		time.Sleep(approvalIdleGrace + approvalLimit)
+		synctest.Wait()
+		if err := <-result; err == nil || !strings.Contains(err.Error(), "within 5m") {
+			t.Fatalf("the approval did not lapse once the keypresses stopped: %v", err)
+		}
+	})
 }

@@ -1440,9 +1440,12 @@ func run(
 	if childManager != nil {
 		toolsBeforeShell = append(toolsBeforeShell, subagent.New(childManager, func() bool { return mode.Current().Has(caps.Subagents) }))
 	}
-	presence := idle.NewX11()
-	defer presence.Close()
-	questionBroker := question.NewBrokerWithPresence(presence)
+	var activity *idle.Activity
+	questionBroker := question.NewBroker()
+	if canSuperviseTasks(args.IsPrinting, keyboard) {
+		activity = idle.NewActivity(time.Now)
+		questionBroker = question.NewBrokerWithPresence(activity)
+	}
 	permissionSet, err := settings.BuildPermissions()
 	if err != nil {
 		return err
@@ -1761,7 +1764,7 @@ func run(
 		tasksDoWake:      doesWake,
 		configObserver:   configObserver,
 		runMode:          runMode{isPrinting: args.IsPrinting, isYolo: args.Yolo, isSimulated: isSimulated},
-		question:         questionState{broker: questionBroker},
+		question:         questionState{broker: questionBroker, activity: activity},
 		completer: trigger.New(
 			pathref.NewSource(pathref.NewIndex(workspace.GetDir(), files.ExcludedNames)),
 			slash.NewSource(func() slash.Registry { return app.commands }),
