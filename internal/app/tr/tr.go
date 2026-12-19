@@ -677,8 +677,8 @@ const (
 // "auto-cancels". The second %s is the time left, such as "1m" or "4m 30s". The countdown pauses
 // while the person uses the computer, and runs again once they have been idle for 30s.
 const (
-	Countdown       = "%s in %s"         // while it counts down, as in "denies in 1m"
-	PausedCountdown = "%s in %s, paused" // while the person uses the computer, as in "denies in 1m, paused"
+	Countdown       = "%s in %s"          // while it counts down, as in "denies in 1m"
+	PausedCountdown = "%s in %s (paused)" // while the person uses the computer, as in "denies in 1m (paused)"
 )
 
 // The external editor that ^G and ^. open. A lead comes before the name of the editor, as in

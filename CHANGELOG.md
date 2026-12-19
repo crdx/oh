@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Show a paused approval timer in parentheses
+
 ## [0.43.4] — 2026-12-19
 
 - Behind-the-scenes maintenance
