@@ -4,11 +4,11 @@
 
 ## [0.43.4] — 2026-12-19
 
-- Behind-the-scenes maintenance.
+- Behind-the-scenes maintenance
 
 ## [0.43.3] — 2026-12-19
 
-- Behind-the-scenes maintenance.
+- Behind-the-scenes maintenance
 
 ## [0.43.2] — 2026-12-19
 
@@ -85,7 +85,7 @@
 
 ## [0.40.2] — 2026-12-14
 
-- Behind-the-scenes maintenance.
+- Behind-the-scenes maintenance
 
 ## [0.40.1] — 2026-12-12
 
