@@ -76,7 +76,6 @@ import (
 	"crdx.org/oh/internal/app/preview"
 	"crdx.org/oh/internal/app/prompt"
 	"crdx.org/oh/internal/app/ptytest"
-	"crdx.org/oh/internal/app/questionbox"
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/activeModel"
@@ -2378,7 +2377,7 @@ func TestAQuestionCountsDownToItsDeadline(t *testing.T) {
 	if len(self.questionRows(80)) == 0 {
 		t.Fatal("a question awaiting an answer drew nothing")
 	}
-	head := questionbox.Head(self.question.request.Question, self.answerCountdown(askedAt))
+	head := questionHead(self.question.request.Question, self.answerCountdown(askedAt))
 	if got := style.Plain(head); !strings.Contains(got, tr.ApprovalLapse+" in 1m") {
 		t.Errorf("got head %q, want a countdown", got)
 	}

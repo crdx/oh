@@ -41,7 +41,6 @@ import (
 	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/internal/app/pictures"
 	"crdx.org/oh/internal/app/portgrant"
-	"crdx.org/oh/internal/app/questionbox"
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/schedule"
 	"crdx.org/oh/internal/app/segment"
@@ -68,6 +67,7 @@ import (
 	"crdx.org/oh/pkg/toolbox/title"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/questionbox"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/tty"
 )
@@ -1316,7 +1316,7 @@ func (self *App) showInput(inputLine *edit.Input) {
 	if self.isAwaitingAnswer() {
 		overrides = segment.Layout{
 			segment.TopCenter: {segment.Instance{
-				Segment: segment.Text(questionbox.Head(
+				Segment: segment.Text(questionHead(
 					self.question.request.Question,
 					self.answerCountdown(self.getNow()),
 				)),
@@ -1378,26 +1378,6 @@ func (self *App) showInput(inputLine *edit.Input) {
 
 func (self *App) isAwaitingAnswer() bool {
 	return self.question.request != nil
-}
-
-func (self *App) questionRows(columns int) []string {
-	request := self.question.request
-	if request == nil {
-		return nil
-	}
-
-	prompt := request.Question
-	prompt.Fields = slices.Clone(prompt.Fields)
-	for index := range prompt.Fields {
-		prompt.Fields[index].Value = request.Value(index)
-	}
-	view := questionbox.View{Cursor: self.question.cursor, Focus: self.question.focus, Caret: self.question.caret}
-
-	if self.screen == nil {
-		return questionbox.Render(prompt, view, columns, false, link.Roots{})
-	}
-
-	return questionbox.Render(prompt, view, columns, self.screen.IsTerminal(), self.screen.LinkRoots())
 }
 
 func (self *App) answerCountdown(at time.Time) question.Countdown {

@@ -15,6 +15,7 @@ import (
 	"crdx.org/oh/pkg/bashlayout"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/ui/gutter"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -27,9 +28,8 @@ const (
 
 	AsideSeparator = "; "
 
-	tabStop           = 4
-	wrappedStepIndent = 4
-	bashLanguage      = "bash"
+	tabStop      = 4
+	bashLanguage = "bash"
 )
 
 var tabExpander = strings.NewReplacer("\t", strings.Repeat(" ", tabStop))
@@ -157,26 +157,7 @@ func (self Label) callRows(columns int) []string {
 	for _, line := range bashlayout.Lines(cmp.Or(self.Emphasis.Source, self.Subject), columns-width.Of(self.Name)-1) {
 		lines = append(lines, strutil.Printable(tabExpander.Replace(line)))
 	}
-	return GutterRows(self.style()(self.Name), markdown.HighlightBashLines(lines), columns)
-}
-
-func GutterRows(mark string, lines []string, columns int) []string {
-	gutter := mark + " "
-	indent := strings.Repeat(" ", width.Of(gutter))
-	room := columns - len(indent)
-	if columns > 0 {
-		room = max(room, 1)
-	}
-	var rows []string
-	for _, line := range lines {
-		lineIndent := width.Of(line) - width.Of(strings.TrimLeft(style.Plain(line), " "))
-		for _, row := range width.WrapIndented(line, room, min(lineIndent+wrappedStepIndent, room-1)) {
-			rows = append(rows, gutter+row)
-			gutter = indent
-		}
-	}
-
-	return rows
+	return gutter.Rows(self.style()(self.Name), markdown.HighlightBashLines(lines), columns)
 }
 
 func (self Label) compose() string {

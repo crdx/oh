@@ -1,24 +1,14 @@
 package questionbox
 
 import (
-	"fmt"
-	"path/filepath"
 	"slices"
 	"strings"
-	"time"
 	"unicode"
 
-	"crdx.org/oh/internal/app/call"
-	"crdx.org/oh/internal/app/link"
-	"crdx.org/oh/internal/app/markdown"
-	"crdx.org/oh/internal/app/painter"
-	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/util"
-	"crdx.org/oh/internal/util/pathutil"
-	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/bashlayout"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/gutter"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -27,7 +17,6 @@ const (
 	detailGutter         = "❯"
 	optionGap            = " "
 	optionNavigationHint = " ←/→"
-	lapseFallback        = "auto-cancels"
 	shellLanguage        = "bash"
 )
 
@@ -37,16 +26,15 @@ type View struct {
 	Caret  int
 }
 
-func Render(
-	question question.Question,
-	view View,
-	columns int,
-	shouldRenderHyperlinks bool,
-	pathRoots link.Roots,
-) []string {
+type Decoration struct {
+	Detail func(language string, detail string) string
+	Value  func(value string) string
+}
+
+func Render(question question.Question, view View, columns int, decoration Decoration) []string {
 	rows := renderQuestionHead(question, columns)
-	details := renderQuestionDetail(question, columns)
-	details = append(details, renderQuestionFields(question.Fields, view, columns, shouldRenderHyperlinks, pathRoots)...)
+	details := renderQuestionDetail(question, columns, decoration)
+	details = append(details, renderQuestionFields(question.Fields, view, columns, decoration)...)
 
 	if len(details) > 0 {
 		rows = append(rows, "")
@@ -62,10 +50,10 @@ func Render(
 
 func formHint(prompt question.Question, view View) string {
 	if view.Focus >= 0 && view.Focus < len(prompt.Fields) && prompt.Fields[view.Focus].Kind == question.FieldEditor {
-		return style.Subtle(tr.FormEditorHint)
+		return style.Subtle(editorHint)
 	}
 	if view.Focus < 0 && slices.ContainsFunc(prompt.Fields, question.Field.IsEditable) {
-		return style.Subtle(tr.FormFieldsHint)
+		return style.Subtle(fieldsHint)
 	}
 	return ""
 }
@@ -98,12 +86,8 @@ func renderQuestionIntent(intent string, columns int) []string {
 	return width.Wrap(intent, columns)
 }
 
-func Head(question question.Question, countdown question.Countdown) string {
-	return renderCountdown(question.Lapse, countdown)
-}
-
 func renderQuestionLabel(label string, columns int) []string {
-	labelStyle := painter.NoticeStyle(agent.WarningStatus)
+	labelStyle := style.StoppedTurn
 	rows := width.Wrap(label, columns)
 
 	for index, row := range rows {
@@ -113,7 +97,7 @@ func renderQuestionLabel(label string, columns int) []string {
 	return rows
 }
 
-func renderQuestionDetail(question question.Question, columns int) []string {
+func renderQuestionDetail(question question.Question, columns int, decoration Decoration) []string {
 	if question.Detail == "" {
 		return nil
 	}
@@ -122,15 +106,18 @@ func renderQuestionDetail(question question.Question, columns int) []string {
 	if question.Language == shellLanguage {
 		question.Detail = strings.Join(bashlayout.Lines(question.Detail, columns-style.Width(mark)-1), "\n")
 	}
-	return call.GutterRows(markStyle(mark), strings.Split(highlightedDetail(question), "\n"), max(columns, 1))
+	detail := question.Detail
+	if decoration.Detail != nil {
+		detail = decoration.Detail(question.Language, detail)
+	}
+	return gutter.Rows(markStyle(mark), strings.Split(detail, "\n"), max(columns, 1))
 }
 
 func renderQuestionFields(
 	fields []question.Field,
 	view View,
 	columns int,
-	shouldRenderHyperlinks bool,
-	pathRoots link.Roots,
+	decoration Decoration,
 ) []string {
 	var rows []string
 
@@ -150,18 +137,13 @@ func renderQuestionFields(
 			rows = append(rows, renderEditorField(field, isFocused, columns)...)
 			continue
 		case field.Name == "":
-			rows = append(rows, call.GutterRows(style.Subject(detailGutter), strings.Split(strutil.StripControl(field.Value), "\n"), max(columns, 1))...)
+			rows = append(rows, gutter.Rows(style.Subject(detailGutter), strings.Split(strutil.StripControl(field.Value), "\n"), max(columns, 1))...)
 			continue
 		}
 
 		value := strutil.StripControl(field.Value)
-		if relative, isBeneath := pathutil.RelativeTo(pathRoots.Scratch, value); pathRoots.Scratch != "" && isBeneath {
-			value = style.ScratchAlias(link.ScratchAlias) + style.Subtle("/"+filepath.ToSlash(relative))
-			if shouldRenderHyperlinks {
-				value = link.Render(value, pathRoots)
-			}
-		} else if shouldRenderHyperlinks {
-			value = link.Render(value, pathRoots.WithoutScratch())
+		if decoration.Value != nil {
+			value = decoration.Value(value)
 		}
 		if field.IsSubject {
 			value = style.Info.Over(value)
@@ -206,24 +188,13 @@ func renderEditorField(field question.Field, isFocused bool, columns int) []stri
 	rows := []string{strings.TrimSuffix(renderFieldName(field.Name, isFocused), " ")}
 	lines := strings.Split(strutil.StripControl(field.Value), "\n")
 	if field.Value == "" {
-		lines = []string{style.Subtle(tr.FormEmptyEditor)}
+		lines = []string{style.Subtle(emptyEditor)}
 	}
-	return append(rows, call.GutterRows(style.Subject(detailGutter), lines, max(columns, 1))...)
-}
-
-func highlightedDetail(question question.Question) string {
-	switch question.Language {
-	case "":
-		return question.Detail
-	case shellLanguage:
-		return markdown.HighlightURLs(question.Detail)
-	default:
-		return markdown.Highlight(question.Detail, question.Detail, question.Language, false)
-	}
+	return append(rows, gutter.Rows(style.Subject(detailGutter), lines, max(columns, 1))...)
 }
 
 func detailMark(language string) (string, style.Style) {
-	if mark, markStyle := call.ToolMark(language); mark != "" {
+	if mark, markStyle, _ := style.ToolCallAppearance(language, "", false); mark != "" {
 		return mark, markStyle
 	}
 
@@ -267,21 +238,4 @@ func isKeyLeading(option question.Option) bool {
 	letters := []rune(option.Label)
 
 	return len(letters) > 0 && unicode.ToLower(letters[0]) == unicode.ToLower(option.Key)
-}
-
-func renderCountdown(lapse string, countdown question.Countdown) string {
-	if countdown.TimeLeft <= 0 {
-		return ""
-	}
-
-	if lapse == "" {
-		lapse = lapseFallback
-	}
-
-	timeLeft := util.CompactDuration((countdown.TimeLeft + time.Second - 1).Truncate(time.Second))
-	if countdown.IsPaused {
-		return style.Subtle(fmt.Sprintf(tr.PausedCountdown, lapse, timeLeft))
-	}
-
-	return style.Subtle(fmt.Sprintf(tr.Countdown, lapse, timeLeft))
 }

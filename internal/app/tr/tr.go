@@ -679,13 +679,11 @@ const (
 const (
 	Countdown       = "%s in %s"         // while it counts down, as in "denies in 1m"
 	PausedCountdown = "%s in %s, paused" // while the person uses the computer, as in "denies in 1m, paused"
+	CountdownLapse  = "auto-cancels"     // the lapse of a question that names none of its own
 )
 
-// The hints beside the choices of a question whose fields can be edited.
+// The editing of a field of a question.
 const (
-	FormFieldsHint   = "  tab to edit"                    // beside the choices while they have the focus
-	FormEditorHint   = "  ^G to edit"                     // beside the choices while a field that opens in the editor has the focus
-	FormEmptyEditor  = "(empty)"                          // in place of the value of an empty field that opens in the editor
 	EditingFieldLead = "Editing the field in "            // while ^G edits a field of a question
 	KeepFieldHint    = "%s to keep the field as it was"   // at the right of EditingFieldLead, as in "esc to keep the field as it was"
 	FieldKept        = "The field was kept as it was: %s" // when the editor fails while a field is edited, with the reason
