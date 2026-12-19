@@ -12,7 +12,32 @@ const (
 	offsetNr      = 0
 	offsetArch    = 4
 	offsetArgZero = 16
+	argumentSize  = 8
 )
+
+const newestReviewedSyscall = 472
+
+const (
+	unshareAllowedFlags = unix.CLONE_THREAD | unix.CLONE_FS | unix.CLONE_SIGHAND | unix.CLONE_VM | unix.CLONE_FILES |
+		unix.CLONE_SYSVSEM | unix.CLONE_NEWNS | unix.CLONE_NEWUTS | unix.CLONE_NEWIPC | unix.CLONE_NEWNET |
+		unix.CLONE_NEWUSER | unix.CLONE_NEWPID | unix.CLONE_NEWCGROUP | unix.CLONE_NEWTIME
+	openTreeAllowedFlags = unix.OPEN_TREE_CLONE | unix.OPEN_TREE_CLOEXEC | unix.AT_EMPTY_PATH | unix.AT_NO_AUTOMOUNT |
+		unix.AT_RECURSIVE | unix.AT_SYMLINK_NOFOLLOW
+	fsmountAllowedFlags = unix.FSMOUNT_CLOEXEC
+)
+
+type flagLimit struct {
+	number       uint32
+	argument     uint32
+	allowedFlags uint32
+}
+
+var flagLimits = []flagLimit{
+	{number: unix.SYS_UNSHARE, argument: 0, allowedFlags: unshareAllowedFlags},
+	{number: unix.SYS_OPEN_TREE, argument: 2, allowedFlags: openTreeAllowedFlags},
+	{number: unix.SYS_OPEN_TREE_ATTR, argument: 2, allowedFlags: openTreeAllowedFlags},
+	{number: unix.SYS_FSMOUNT, argument: 1, allowedFlags: fsmountAllowedFlags},
+}
 
 const (
 	actionKillProcess = 0x80000000
@@ -20,10 +45,7 @@ const (
 	actionAllow       = 0x7fff0000
 )
 
-const (
-	seccompSetModeFilter = 1
-	x32SyscallBase       = 0x40000000
-)
+const seccompSetModeFilter = 1
 
 func blockedFamilies(isUnixSocketScoped bool) []uint32 {
 	families := []uint32{unix.AF_PACKET, unix.AF_NETLINK}
@@ -75,8 +97,21 @@ func buildFilter(isUnixSocketScoped bool) ([]unix.SockFilter, error) {
 		jumpIfEqual(target.audit, 1, 0),
 		ret(actionKillProcess),
 		load(offsetNr),
-		jumpIfGreaterOrEqual(x32SyscallBase, 0, 1),
+		jumpIfGreaterOrEqual(newestReviewedSyscall+1, 0, 1),
 		ret(actionErrno | uint32(unix.ENOSYS)),
+		jumpIfEqual(unix.SYS_CLONE3, 0, 1),
+		ret(actionErrno | uint32(unix.ENOSYS)),
+	}
+
+	for _, limit := range flagLimits {
+		filter = append(
+			filter,
+			jumpIfEqual(limit.number, 0, 4),
+			load(offsetArgZero+limit.argument*argumentSize),
+			jumpIfAnySet(^limit.allowedFlags, 0, 1),
+			ret(actionErrno|uint32(unix.EINVAL)),
+			ret(actionAllow),
+		)
 	}
 
 	filter = append(
@@ -125,6 +160,15 @@ func jumpIfEqual(value uint32, whenTrue uint8, whenFalse uint8) unix.SockFilter 
 		Jt:   whenTrue,
 		Jf:   whenFalse,
 		K:    value,
+	}
+}
+
+func jumpIfAnySet(flags uint32, whenTrue uint8, whenFalse uint8) unix.SockFilter {
+	return unix.SockFilter{
+		Code: unix.BPF_JMP | unix.BPF_JSET | unix.BPF_K,
+		Jt:   whenTrue,
+		Jf:   whenFalse,
+		K:    flags,
 	}
 }
 

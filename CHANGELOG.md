@@ -2,6 +2,8 @@
 
 ## [Next]
 
+- Update seccomp filter and make sure future-added syscalls get reviewed
+
 ## [0.42.1] — 2026-12-19
 
 - Simplify approval timer idle detection and make it cross-platform
