@@ -166,11 +166,11 @@ var specs = map[agent.Kind]Spec{
 		IsDrawnBesideOpenCalls: true,
 		IsAccessChange:         true,
 	},
-	turn.HarnessPoke: {
-		Title:    "Poke",
+	turn.ContinueRequest: {
+		Title:    "Continue request",
 		Part:     output.NoticePart,
-		Notices:  one(turn.PokeNotice),
-		NoteKind: agent.PokeNote,
+		Notices:  one(turn.ContinueNotice),
+		NoteKind: agent.ContinueNote,
 	},
 	turn.TimePassage: {
 		Title:    "Time passage",

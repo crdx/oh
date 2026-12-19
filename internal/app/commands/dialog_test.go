@@ -76,7 +76,7 @@ func TestGoldenDialogPages(t *testing.T) {
 		return ContextSources{
 			SystemPrompt: systemPrompt,
 			SystemSources: []contextsource.Source{
-				{Kind: contextsource.HarnessInstructions, EstimatedTokens: 12_000},
+				{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 12_000},
 				{Kind: contextsource.ModelGuidance, EstimatedTokens: 1_800},
 				{Kind: contextsource.ToolDefinitions, Count: 12, EstimatedTokens: 500},
 			},
@@ -85,7 +85,7 @@ func TestGoldenDialogPages(t *testing.T) {
 				{Kind: contextsource.SkillDefinitions, Count: 4, EstimatedTokens: 200},
 				{Path: "/config/skills/garden/SKILL.md", EstimatedTokens: 400},
 			},
-			Texts: map[string]string{string(contextsource.HarnessInstructions): systemPrompt},
+			Texts: map[string]string{string(contextsource.EnvironmentInstructions): systemPrompt},
 		}
 	}
 	record("/ctx")

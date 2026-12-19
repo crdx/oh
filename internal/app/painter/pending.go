@@ -22,7 +22,7 @@ import (
 
 const (
 	unsentMark              = "⏳"
-	harnessMark             = "🤖"
+	botMark                 = "🤖"
 	unwrappedPreviewColumns = 1 << 16
 )
 
@@ -32,8 +32,8 @@ type submissionKind uint8
 
 const (
 	userSubmission submissionKind = iota
-	pendingHarnessSubmission
-	sentHarnessSubmission
+	pendingBotSubmission
+	sentBotSubmission
 )
 
 type submittedMessage struct {
@@ -46,13 +46,13 @@ type submittedMessage struct {
 
 func (self submittedMessage) marker() string {
 	switch self.kind {
-	case pendingHarnessSubmission:
+	case pendingBotSubmission:
 		return unsentMark + " "
-	case sentHarnessSubmission:
+	case sentBotSubmission:
 		if self.mark != "" {
 			return self.mark + " "
 		}
-		return harnessMark + " "
+		return botMark + " "
 	case userSubmission:
 		return ""
 	}
@@ -65,7 +65,7 @@ func (self submittedMessage) background() style.Style {
 		return style.User
 	}
 
-	return style.Harness
+	return style.Note
 }
 
 type Queue struct {
@@ -146,7 +146,7 @@ func NewPendingMessages(messages []Notice, shouldRenderHyperlinks bool, pathRoot
 	return &PendingMessages{
 		messages:               slices.Clone(messages),
 		pathRoots:              pathRoots,
-		kind:                   pendingHarnessSubmission,
+		kind:                   pendingBotSubmission,
 		shouldRenderHyperlinks: shouldRenderHyperlinks,
 	}
 }
@@ -156,7 +156,7 @@ func (self *PendingMessages) Replace(messages []Notice) {
 }
 
 func (self *PendingMessages) MarkSent() {
-	self.kind = sentHarnessSubmission
+	self.kind = sentBotSubmission
 }
 
 func (self *PendingMessages) KeepsBottomPadding() bool {
@@ -183,11 +183,11 @@ func (self *PendingMessages) Rows(columns int) []string {
 
 	content := output.Stack(parts)
 
-	return frameSubmitted(content, self.sendHintRow(columns), columns, style.Harness)
+	return frameSubmitted(content, self.sendHintRow(columns), columns, style.Note)
 }
 
 func (self *PendingMessages) sendHintRow(columns int) string {
-	if self.kind != pendingHarnessSubmission {
+	if self.kind != pendingBotSubmission {
 		return ""
 	}
 

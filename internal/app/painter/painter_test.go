@@ -69,9 +69,9 @@ func TestSubmittedMessagePresentationFollowsItsKind(t *testing.T) {
 		marker     string
 		background style.Style
 	}{
-		"user":            {kind: userSubmission, background: style.User},
-		"pending harness": {kind: pendingHarnessSubmission, marker: unsentMark + " ", background: style.Harness},
-		"sent harness":    {kind: sentHarnessSubmission, marker: harnessMark + " ", background: style.Harness},
+		"user":        {kind: userSubmission, background: style.User},
+		"pending bot": {kind: pendingBotSubmission, marker: unsentMark + " ", background: style.Note},
+		"sent bot":    {kind: sentBotSubmission, marker: botMark + " ", background: style.Note},
 	} {
 		t.Run(name, func(t *testing.T) {
 			message := submittedMessage{kind: testCase.kind}
@@ -117,9 +117,9 @@ func TestSubmittedBoxesReserveBothSideMarginsWhenTextWraps(t *testing.T) {
 			"list":     "- " + strings.Repeat("word ", columns),
 		} {
 			for kindName, kind := range map[string]submissionKind{
-				"user":            userSubmission,
-				"pending harness": pendingHarnessSubmission,
-				"sent harness":    sentHarnessSubmission,
+				"user":        userSubmission,
+				"pending bot": pendingBotSubmission,
+				"sent bot":    sentBotSubmission,
 			} {
 				t.Run(name+"/"+kindName+"/"+strconv.Itoa(columns), func(t *testing.T) {
 					message := submittedMessage{kind: kind, text: text}
@@ -175,10 +175,10 @@ func TestVisibleUserMarkdownKeepsItsRendering(t *testing.T) {
 }
 
 func TestOnlyUserMessagesFallBackToPlainText(t *testing.T) {
-	for _, kind := range []submissionKind{pendingHarnessSubmission, sentHarnessSubmission} {
+	for _, kind := range []submissionKind{pendingBotSubmission, sentBotSubmission} {
 		rows := submittedContentRows(submittedMessage{kind: kind, text: "1."}, 80, false, link.Roots{})
 		if len(rows) != 0 {
-			t.Errorf("harness submission %d rendered as %q, want no rows", kind, rows)
+			t.Errorf("bot submission %d rendered as %q, want no rows", kind, rows)
 		}
 	}
 }
@@ -369,12 +369,12 @@ func TestAnEmptyQueueDrawsNothing(t *testing.T) {
 }
 
 func TestQueuedNoticesStandDimBeforeTheMessages(t *testing.T) {
-	queue := RenderQueue([]string{"mine"}, []string{"harness"}, true, 40, false, link.Roots{})
+	queue := RenderQueue([]string{"mine"}, []string{"umwelt"}, true, 40, false, link.Roots{})
 
 	if len(queue.Rows) != 2 {
 		t.Fatalf("got rows %q, want the notice and the message", queue.Rows)
 	}
-	if queue.Rows[0] != style.Subtle.Over(unsentMark+" harness") {
+	if queue.Rows[0] != style.Subtle.Over(unsentMark+" umwelt") {
 		t.Errorf("got notice row %q, want it dim", queue.Rows[0])
 	}
 	if queue.Rows[1] != unsentMark+" mine" {
@@ -409,7 +409,7 @@ func TestTheSendHintIsDroppedWhenItDoesNotFit(t *testing.T) {
 	}
 }
 
-func TestConsecutiveHarnessNoticesShareOneBlock(t *testing.T) {
+func TestConsecutiveBotMessagesShareOneBlock(t *testing.T) {
 	var screenOutput strings.Builder
 	screen := output.NewTerminalOfSize(&screenOutput, 80, 24)
 	paint := New(screen, false, nil, nil, output.StreamingModeLine)
@@ -614,7 +614,7 @@ func TestATaskNoticeLinksItsNameAndHidesItsOutput(t *testing.T) {
 			paint.DrawEvent(ended)
 
 			drawn := style.Plain(screenOutput.String())
-			if strings.Contains(drawn, harnessMark) || strings.Contains(drawn, "Task") {
+			if strings.Contains(drawn, botMark) || strings.Contains(drawn, "Task") {
 				t.Errorf("the task is drawn as a notice in %q", drawn)
 			}
 			if !strings.Contains(drawn, "count ✓") {
@@ -839,7 +839,7 @@ func TestNewQuestionClosesOldToolBlockAndResetsRows(t *testing.T) {
 	}
 }
 
-func TestHarnessAsideKeepsToolBlockOpen(t *testing.T) {
+func TestUmweltAsideKeepsToolBlockOpen(t *testing.T) {
 	paint := New(output.New(&bytes.Buffer{}), true, nil, nil, output.StreamingModeLine)
 	paint.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read"})
 	paint.DrawEvent(agent.Event{Kind: agent.SilentTurnEvent})

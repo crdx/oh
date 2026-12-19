@@ -174,16 +174,16 @@ const (
 
 // The sources of model context that /ctx lists. A heading comes above the sources of each kind.
 const (
-	NoContextSources      = "No context sources." // instead of the list when no source exists
-	SystemContextHeading  = "System"              // heads the sources from the harness
-	ProjectContextHeading = "Project"             // heads the sources from the workspace
-	SessionContextHeading = "Session"             // heads the sources from this session
-	PromptHeading         = "Prompt"              // Heads the literal system prompt at the end of /ctx.
-	HarnessContextLabel   = "environment"         // the instructions that the harness writes
-	GuidanceContextLabel  = "guidance"            // the guidance for this model
-	ToolContextNoun       = "tool"                // the count of tool definitions, as in "19 tools"
-	SkillContextNoun      = "skill"               // the count of skill definitions, as in "39 skills"
-	SystemPromptItem      = "system prompt"       // the full system prompt under the Prompt heading
+	NoContextSources        = "No context sources." // instead of the list when no source exists
+	SystemContextHeading    = "System"              // heads the sources from oh itself
+	ProjectContextHeading   = "Project"             // heads the sources from the workspace
+	SessionContextHeading   = "Session"             // heads the sources from this session
+	PromptHeading           = "Prompt"              // Heads the literal system prompt at the end of /ctx.
+	EnvironmentContextLabel = "environment"         // the instructions that describe the environment
+	GuidanceContextLabel    = "guidance"            // the guidance for this model
+	ToolContextNoun         = "tool"                // the count of tool definitions, as in "19 tools"
+	SkillContextNoun        = "skill"               // the count of skill definitions, as in "39 skills"
+	SystemPromptItem        = "system prompt"       // the full system prompt under the Prompt heading
 )
 
 // The /ctx pane shows this when it has no text for the chosen source.

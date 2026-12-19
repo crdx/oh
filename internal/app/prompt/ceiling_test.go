@@ -42,7 +42,7 @@ func requireTheWorkflowJudgesTruthfully(t *testing.T, parent string) {
 		t.Fatal(err)
 	}
 
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    work.At(workspaceDirectory),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",

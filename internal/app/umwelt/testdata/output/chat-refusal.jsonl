@@ -1,0 +1,12 @@
+{"kind":"head","version":26,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"medium","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"refuse this request"}}
+{"kind":"event","event":{"kind":"model_message","text":"I cannot help with that.","usage":{"input_tokens":5000,"cache":{"read_tokens":0,"write_tokens":5000}}}}
+{"kind":"item","payload":{"role":"user","content":"refuse this request"}}
+{"kind":"item","payload":{"role":"assistant","content":"I cannot help with that."}}
+{"kind":"turn_completion","turn":{"input_tokens":5000}}
+{"kind":"event","event":{"kind":"user_message","text":"continue after the first response"}}
+{"kind":"event","event":{"kind":"model_message","text":"Resumed.","usage":{"input_tokens":5100,"cache":{"read_tokens":5000,"write_tokens":100}}}}
+{"kind":"item","payload":{"role":"user","content":"continue after the first response"}}
+{"kind":"item","payload":{"role":"assistant","content":"Resumed."}}
+{"kind":"turn_completion","turn":{"input_tokens":5100}}

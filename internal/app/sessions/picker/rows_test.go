@@ -71,7 +71,7 @@ func storedSessions() []*Session {
 		{
 			Name:         "tame-impala",
 			Bytes:        4_300_800,
-			Title:        "rename the harness to oh",
+			Title:        "rename the umwelt to oh",
 			Model:        "Codex 5.3",
 			ModelID:      "gpt-5.3-codex",
 			MessageCount: 26,

@@ -14,18 +14,18 @@ ADDRESS   := "localhost:8117"
 ENDPOINT  := "http://" + ADDRESS + "/v1/codex/responses"
 WIDTH     := "100"
 HEIGHT    := "24"
-TEST_INPUTS := justfile_directory() / "internal/app/harness/testdata/input"
+TEST_INPUTS := justfile_directory() / "internal/app/umwelt/testdata/input"
 
 # what the scenarios read, write and search, laid out again for every capture and every replay
 WORKSPACE_FIXTURE := TEST_INPUTS / "workspace"
 
-# build the harness and the stand-in endpoint
-harness:
+# build the umwelt and the stand-in endpoint
+umwelt:
     go build -o {{ OH }} ./
     go build -o {{ SIM }} ./cmd/simulate/
 
-# run the harness for real against a scenario, in a workspace of its own
-live scenario=SCENARIO workspace=WORKSPACE opening="" caps="rxw": harness down
+# run the umwelt for real against a scenario, in a workspace of its own
+live scenario=SCENARIO workspace=WORKSPACE opening="" caps="rxw": umwelt down
     rm -rf {{ LIVE_STATE }}
     mkdir -p {{ workspace }} {{ LIVE_STATE }}
     tmux new-session -d -s {{ SESSION }} -x {{ WIDTH }} -y {{ HEIGHT }} \
@@ -40,7 +40,7 @@ live scenario=SCENARIO workspace=WORKSPACE opening="" caps="rxw": harness down
     tmux select-pane -t {{ SESSION }}.{bottom}
 
 # start an isolated session whose read snapshot can be resumed
-resume-up scenario="internal/sim/scenarios/resume-read.toml": harness down
+resume-up scenario="internal/sim/scenarios/resume-read.toml": umwelt down
     rm -rf {{ STATE }} {{ WORKSPACE }}
     mkdir -p {{ STATE }} {{ WORKSPACE }}
     printf 'one\n' > {{ WORKSPACE }}/target.txt
@@ -55,7 +55,7 @@ resume-up scenario="internal/sim/scenarios/resume-read.toml": harness down
     tmux select-pane -t {{ SESSION }}.{bottom}
 
 # restart the fake endpoint and resume the isolated session
-resume scenario="internal/sim/scenarios/resume-edit.toml": harness
+resume scenario="internal/sim/scenarios/resume-edit.toml": umwelt
     #!/bin/bash
     set -euo pipefail
     ID="$(find {{ SESSIONS }} -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | head -n 1)"
@@ -68,11 +68,11 @@ resume scenario="internal/sim/scenarios/resume-edit.toml": harness
         {{ OH }} --caps rw --resume "$ID"
     tmux select-pane -t {{ SESSION }}.{bottom}
 
-# stop the harness while leaving its fake endpoint available
+# stop the umwelt while leaving its fake endpoint available
 resume-stop:
     tmux respawn-pane -k -t {{ SESSION }}.{bottom} /bin/true
 
-# replace the resume target while the harness is stopped
+# replace the resume target while the umwelt is stopped
 resume-target content:
     printf '%s\n' '{{ content }}' > {{ WORKSPACE }}/target.txt
 
@@ -89,7 +89,7 @@ resume-target-show:
     cat {{ WORKSPACE }}/target.txt
 
 # capture the journal fixtures the golden replay test draws from
-capture: harness
+capture: umwelt
     #!/bin/bash
     set -euo pipefail
 
@@ -197,7 +197,7 @@ resume-status:
         tmux capture-pane -p -S - -t {{ SESSION }}.$POSITION
     done
 
-# type into the harness pane and press return
+# type into the umwelt pane and press return
 say text:
     tmux send-keys -t {{ SESSION }}.{bottom} -l '{{ text }}'
     tmux send-keys -t {{ SESSION }}.{bottom} Enter

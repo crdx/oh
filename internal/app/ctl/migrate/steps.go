@@ -13,7 +13,6 @@ import (
 	"crdx.org/oh/internal/app/interrupt"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/store"
-	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 )
@@ -38,7 +37,7 @@ var steps = map[int]step{
 	10: {migrateLine: pathGrantFlagsReplaceWords},
 	11: {
 		migrateLine:    namedKindsReplaceBareNouns,
-		migrateJournal: harnessNoticesReplaceSubmittedProse,
+		migrateJournal: botMessagesReplaceSubmittedProse,
 		finalise:       store.RebuildMeta,
 	},
 	12: {migrateLine: lookupFlagReplacesWebFlag},
@@ -54,6 +53,7 @@ var steps = map[int]step{
 	22: {},
 	23: {migrateJournal: jobFactsBecomeTaskFacts},
 	24: {migrateJournal: dropEventsOf(legacyCacheRebuild)},
+	25: {migrateLine: currentKindsReplaceOldKinds},
 }
 
 var legacyGrantAccess = map[string]string{
@@ -645,7 +645,7 @@ func markMigratedTurnCompletion(lines []map[string]json.RawMessage, start int, e
 		}
 
 		event, hasEvent, err := eventOf(lines[index])
-		if err == nil && hasEvent && event.Kind == legacyHarnessMessage && legacyEventFailed(lines[index]) &&
+		if err == nil && hasEvent && event.Kind == legacyMessageKind && legacyEventFailed(lines[index]) &&
 			strings.Contains(event.Text, "conversation state could not be stored") {
 			hasProviderStateFailure = true
 		}
@@ -709,7 +709,7 @@ func with(line map[string]json.RawMessage, visit func(map[string]json.RawMessage
 	return nil
 }
 
-func harnessNoticesReplaceSubmittedProse(
+func botMessagesReplaceSubmittedProse(
 	lines []map[string]json.RawMessage,
 ) ([]map[string]json.RawMessage, error) {
 	migratedLines := make([]map[string]json.RawMessage, 0, len(lines))
@@ -727,7 +727,7 @@ func harnessNoticesReplaceSubmittedProse(
 			}
 		}
 
-		if hasEvent && event.Kind == legacyHarnessMessage {
+		if hasEvent && event.Kind == legacyMessageKind {
 			continue
 		}
 
@@ -746,7 +746,7 @@ func harnessNoticesReplaceSubmittedProse(
 			continue
 		}
 
-		noticeEvent, isNamed := nameHarnessNotice(previousEvent, event.Text, knownPaths)
+		noticeEvent, isNamed := nameBotMessage(previousEvent, event.Text, knownPaths)
 		if !isNamed {
 			migratedLines = append(migratedLines, line)
 			continue
@@ -766,11 +766,11 @@ func announcesItself(kind agent.Kind) bool {
 	return kind == caps.ModeChange || kind == pathgrant.Change
 }
 
-func nameHarnessNotice(event agent.Event, notice string, knownPaths map[string]bool) (agent.Event, bool) {
+func nameBotMessage(event agent.Event, notice string, knownPaths map[string]bool) (agent.Event, bool) {
 	for _, name := range noticeNames(event, knownPaths) {
 		candidate := event
 		candidate.Name = name
-		if candidateNotice, isSaid := harnessNotice(candidate); isSaid && candidateNotice == notice {
+		if candidateNotice, isSaid := botMessage(candidate); isSaid && candidateNotice == notice {
 			return candidate, true
 		}
 	}
@@ -786,7 +786,7 @@ func noticeNames(event agent.Event, knownPaths map[string]bool) []string {
 	return slices.Sorted(maps.Keys(knownPaths))
 }
 
-func harnessNotice(event agent.Event) (string, bool) {
+func botMessage(event agent.Event) (string, bool) {
 	if event.Kind == caps.ModeChange {
 		return recordedModeNotice(event)
 	}
@@ -867,7 +867,7 @@ func grantedPaths(event agent.Event) []string {
 	return paths
 }
 
-const legacyHarnessMessage agent.Kind = "harness_message"
+const legacyMessageKind agent.Kind = "harness_message"
 
 var renamedKinds = map[string]agent.Kind{
 	"startup":      agent.StartupEvent,
@@ -922,14 +922,14 @@ func namedKindsReplaceBareNouns(line map[string]json.RawMessage) error {
 			}
 			event["name"] = encodedCause
 			delete(event, "text")
-		case kind == string(agent.UserMessageEvent) && text == turn.PokeMessage:
-			encodedKind, err := json.Marshal(string(turn.HarnessPoke))
+		case kind == string(agent.UserMessageEvent) && text == historicalPokeMessage:
+			encodedKind, err := json.Marshal(historicalPokeKind)
 			if err != nil {
 				return err
 			}
 			event["kind"] = encodedKind
 			delete(event, "text")
-		case kind == string(legacyHarnessMessage) && text == agent.SilentTurnNotice:
+		case kind == string(legacyMessageKind) && text == agent.SilentTurnNotice:
 			encodedKind, err := json.Marshal(string(agent.SilentTurnEvent))
 			if err != nil {
 				return err

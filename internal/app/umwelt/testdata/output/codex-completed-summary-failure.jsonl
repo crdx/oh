@@ -1,0 +1,13 @@
+{"kind":"head","version":26,"meta":{"model":"gpt-5.6-sol","workspaceDir":"","provider":"codex","effort":"medium","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"state_change","name":"fast-mode","state":{"fast":false}}}
+{"kind":"event","event":{"kind":"user_message","text":"complete a summary, then fail"}}
+{"kind":"event","event":{"kind":"model_reasoning","text":"Completed summary."}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"stream_error","message":"model failed after reasoning"}}}
+{"kind":"item","payload":{"role":"user","content":"complete a summary, then fail"}}
+{"kind":"turn_completion","turn":{}}
+{"kind":"event","event":{"kind":"user_message","text":"continue after the first response"}}
+{"kind":"event","event":{"kind":"model_message","text":"Resumed."}}
+{"kind":"item","payload":{"role":"user","content":"continue after the first response"}}
+{"kind":"item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Resumed."}]}}
+{"kind":"turn_completion","turn":{}}

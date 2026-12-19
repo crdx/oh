@@ -10,7 +10,7 @@ const (
 	EnvironmentNote  NoteKind = "environment"
 	TaskNote         NoteKind = "task"
 	TitleNote        NoteKind = "title"
-	PokeNote         NoteKind = "poke"
+	ContinueNote     NoteKind = "continue"
 	SubagentNote     NoteKind = "subagent"
 )
 

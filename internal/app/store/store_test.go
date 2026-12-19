@@ -42,7 +42,7 @@ func write(t *testing.T, directory string) string {
 			EstimatedTokens: 700,
 		}},
 		SystemContextSources: []contextsource.Source{{
-			Kind:            contextsource.HarnessInstructions,
+			Kind:            contextsource.EnvironmentInstructions,
 			EstimatedTokens: 600,
 		}},
 		SessionContextSources: []contextsource.Source{{
@@ -115,7 +115,7 @@ func TestASessionReadsBackAsItWasWritten(t *testing.T) {
 	}
 
 	if storedSession.Meta.Effort != "high" {
-		t.Errorf("expected the harness config to survive, got %+v", storedSession.Meta)
+		t.Errorf("expected the umwelt config to survive, got %+v", storedSession.Meta)
 	}
 
 	if storedSession.Meta.SystemPrompt != "You are a coding assistant." {
@@ -129,7 +129,7 @@ func TestASessionReadsBackAsItWasWritten(t *testing.T) {
 	if !reflect.DeepEqual(storedSession.Meta.ProjectContextFiles, wantProjectContextFiles) {
 		t.Errorf("expected project context files %v, got %v", wantProjectContextFiles, storedSession.Meta.ProjectContextFiles)
 	}
-	wantSystemContextSources := []contextsource.Source{{Kind: contextsource.HarnessInstructions, EstimatedTokens: 600}}
+	wantSystemContextSources := []contextsource.Source{{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 600}}
 	if !reflect.DeepEqual(storedSession.Meta.SystemContextSources, wantSystemContextSources) {
 		t.Errorf("expected system context sources %v, got %v", wantSystemContextSources, storedSession.Meta.SystemContextSources)
 	}

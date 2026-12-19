@@ -69,8 +69,8 @@ func TestApplyingAThemeChangesExistingStyles(t *testing.T) {
 	if got := User("user"); !strings.Contains(got, "48;2;4;5;6") {
 		t.Errorf("user message used the wrong theme background: %q", got)
 	}
-	if got := Harness("harness"); !strings.Contains(got, "48;2;7;8;9") {
-		t.Errorf("harness message used the wrong theme background: %q", got)
+	if got := Note("note"); !strings.Contains(got, "48;2;7;8;9") {
+		t.Errorf("note message used the wrong theme background: %q", got)
 	}
 }
 

@@ -1,0 +1,49 @@
+{"kind":"head","version":26,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"medium","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"close without the done sentinel"}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":1}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":2}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":3}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":4}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":5}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":6}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":7}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":8}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":9}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":10}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":11}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":12}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":13}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":14}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":15}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":16}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":17}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream ended early"},"attempt":18}}
+{"kind":"event","event":{"kind":"model_message","text":"Partial answer."}}
+{"kind":"event","event":{"kind":"turn_failure","failure":{"kind":"generic_error","message":"stream ended early"}}}
+{"kind":"item","payload":{"role":"user","content":"close without the done sentinel"}}
+{"kind":"item","payload":{"role":"assistant","content":"Partial answer."}}
+{"kind":"turn_completion","turn":{}}
+{"kind":"event","event":{"kind":"user_message","text":"continue after the first response"}}
+{"kind":"event","event":{"kind":"model_message","text":"Resumed."}}
+{"kind":"item","payload":{"role":"user","content":"continue after the first response"}}
+{"kind":"item","payload":{"role":"assistant","content":"Resumed."}}
+{"kind":"turn_completion","turn":{}}

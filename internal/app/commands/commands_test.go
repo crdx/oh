@@ -160,7 +160,7 @@ func commandRegistry(t *testing.T, sets ...slash.CommandSet) slash.Registry {
 	return registry
 }
 
-func TestCommandsRunWithoutStoppingTheHarness(t *testing.T) {
+func TestCommandsRunWithoutStoppingTheUmwelt(t *testing.T) {
 	const systemPrompt = "# Instructions\n\n\tKeep **this** line.\n"
 	configHome := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", configHome)

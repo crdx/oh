@@ -62,7 +62,7 @@ func TestModelsComeFromTheCodexCatalogue(t *testing.T) {
 	}
 }
 
-func TestTheCodexHarnessModesAreNotOfferedAsEfforts(t *testing.T) {
+func TestTheCodexClientModesAreNotOfferedAsEfforts(t *testing.T) {
 	models, _ := listModels(t, `{"models":[
 		{"slug":"first","display_name":"First","visibility":"list",
 			"supported_reasoning_levels":[{"effort":"high"},{"effort":"max"},{"effort":"ultra"},{"effort":"persistent"}]},
@@ -79,7 +79,7 @@ func TestTheCodexHarnessModesAreNotOfferedAsEfforts(t *testing.T) {
 	}
 
 	if len(models[1].EffortLevels) != 0 {
-		t.Errorf("expected a model offering only harness modes to have no known efforts, got %v", models[1].EffortLevels)
+		t.Errorf("expected a model offering only client modes to have no known efforts, got %v", models[1].EffortLevels)
 	}
 }
 

@@ -1,0 +1,13 @@
+{"kind":"head","version":26,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"medium","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"answer before anything goes wrong"}}
+{"kind":"event","event":{"kind":"model_message","text":"All well so far."}}
+{"kind":"item","payload":{"role":"user","content":"answer before anything goes wrong"}}
+{"kind":"item","payload":{"role":"assistant","content":"All well so far."}}
+{"kind":"turn_completion","turn":{}}
+{"kind":"event","event":{"kind":"user_message","text":"receive HTTP 500 on the turn after a replay"}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"http_status","http_status":500,"media_type":"text/event-stream"},"attempt":1}}
+{"kind":"event","event":{"kind":"model_message","text":"Recovered after the replay."}}
+{"kind":"item","payload":{"role":"user","content":"receive HTTP 500 on the turn after a replay"}}
+{"kind":"item","payload":{"role":"assistant","content":"Recovered after the replay."}}
+{"kind":"turn_completion","turn":{}}

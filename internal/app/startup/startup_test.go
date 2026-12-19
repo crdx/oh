@@ -194,7 +194,7 @@ func TestAHeadingThatDoesNotFitBesideTheEmojiGetsTheOrdinaryStartupSentence(t *t
 	}
 }
 
-func TestWaitingOnAPersonIsNotTimeTheHarnessTook(t *testing.T) {
+func TestWaitingOnAPersonIsNotTimeTheUmweltTook(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		timing := NewTiming()
 		time.Sleep(time.Second)

@@ -111,8 +111,8 @@ func contextLabel(source contextsource.Source) string {
 	}
 
 	switch source.Kind {
-	case contextsource.HarnessInstructions:
-		return tr.HarnessContextLabel
+	case contextsource.EnvironmentInstructions:
+		return tr.EnvironmentContextLabel
 	case contextsource.ModelGuidance:
 		return tr.GuidanceContextLabel
 	case contextsource.SkillDefinitions:

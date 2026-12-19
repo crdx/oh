@@ -36,7 +36,7 @@
         "status": "ended",
         "isRunning": false,
         "isFast": false,
-        "title": "rename the harness to oh",
+        "title": "rename the umwelt to oh",
         "workspaceDir": "/home/agent/florp/io",
         "scratchDir": "/state/farm/tame-impala",
         "sessionDir": "/state/sessions/tame-impala.tgz",

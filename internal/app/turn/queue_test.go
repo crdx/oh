@@ -43,7 +43,7 @@ func TestASilentTurnIsPokedWithTheMessageSayingWhy(t *testing.T) {
 	queue.MarkSilentTurn()
 
 	kind, message := queue.Take()
-	if kind != Poke || message != PokeMessage {
+	if kind != Continue || message != ContinueMessage {
 		t.Errorf("got %v %q", kind, message)
 	}
 	if !queue.Empty() {
@@ -51,7 +51,7 @@ func TestASilentTurnIsPokedWithTheMessageSayingWhy(t *testing.T) {
 	}
 }
 
-func TestAMessageOfTheUsersOwnIsTakenAheadOfAPoke(t *testing.T) {
+func TestAMessageOfTheUsersOwnIsTakenAheadOfAContinueRequest(t *testing.T) {
 	var queue Queue
 	queue.MarkSilentTurn()
 	queue.Replace("never mind that")
@@ -62,7 +62,7 @@ func TestAMessageOfTheUsersOwnIsTakenAheadOfAPoke(t *testing.T) {
 	}
 }
 
-func TestAStoppedTurnDropsThePokeItAskedFor(t *testing.T) {
+func TestAStoppedTurnDropsTheContinueRequestItAskedFor(t *testing.T) {
 	var queue Queue
 	queue.MarkSilentTurn()
 	queue.Drop()

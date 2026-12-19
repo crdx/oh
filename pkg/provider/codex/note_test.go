@@ -23,7 +23,7 @@ func TestEachKindOfNoteTakesTheTagCodexGivesIt(t *testing.T) {
 		{agent.EnvironmentNote, "<environment_context>\nnote\n</environment_context>"},
 		{agent.TaskNote, "<codex_internal_context source=\"task\">\nnote\n</codex_internal_context>"},
 		{agent.TitleNote, "<codex_internal_context source=\"title\">\nnote\n</codex_internal_context>"},
-		{agent.PokeNote, "<codex_internal_context source=\"poke\">\nnote\n</codex_internal_context>"},
+		{agent.ContinueNote, "<codex_internal_context source=\"continue\">\nnote\n</codex_internal_context>"},
 	} {
 		if got := format.Wrap(agent.Note{Kind: scenario.kind, Text: "note"}); got != scenario.want {
 			t.Errorf("%s: got %q, want %q", scenario.kind, got, scenario.want)

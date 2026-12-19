@@ -69,7 +69,7 @@ func TestASizeMustBeAWholeNumberAboveZero(t *testing.T) {
 
 func TestAJournalKeepsOnlyItsEvents(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "session.jsonl")
-	journal := `{"kind":"head","version":25,"meta":{}}
+	journal := `{"kind":"head","version":26,"meta":{}}
 {"kind":"event","event":{"kind":"user_message","text":"hello"}}
 {"kind":"items","items":[]}
 

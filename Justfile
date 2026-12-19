@@ -10,11 +10,11 @@ set positional-arguments
 LINT_CACHE := env('GOLANGCI_LINT_CACHE', home_directory() / '.cache' / 'golangci-lint')
 TEST_CACHE := env('XDG_CACHE_HOME', home_directory() / '.cache') / 'oh' / 'test'
 TEST_BINARY := TEST_CACHE / sha256(justfile_directory()) / 'oh'
-HARNESS_SHARD_COUNT := "8"
+UMWELT_SHARD_COUNT := "8"
 IN_PROCESS_SHARD_COUNT := "2"
 IN_PROCESS_PATTERN := '^(TestInProcess.*|TestGolden.*InProcess)$'
 GREP_TAGGED_TEST := 'TestInProcessAYoloSessionSearchesOnTheHostWithNoStandIn'
-HARNESS_DURATIONS := TEST_CACHE / sha256(justfile_directory()) / 'harness-durations.tsv'
+UMWELT_DURATIONS := TEST_CACHE / sha256(justfile_directory()) / 'umwelt-durations.tsv'
 UNKNOWN_TEST_SECONDS := "0.2"
 REBALANCE_RATIO := "1.25"
 TEST_TIMEOUT := "5m"
@@ -43,7 +43,7 @@ test:
     RED='\e[31m'
     YELLOW='\e[33m'
     NC='\e[0m'
-    SHARD_COUNT={{ HARNESS_SHARD_COUNT }}
+    SHARD_COUNT={{ UMWELT_SHARD_COUNT }}
     LOG_DIRECTORY=$(mktemp -d -t oh-test.XXXXXX)
     trap 'rm -rf "$LOG_DIRECTORY"' EXIT
     PIDS=()
@@ -108,10 +108,10 @@ test:
         fi
     }
 
-    function harness_lanes {
+    function umwelt_lanes {
         local COUNT=$1
         shift
-        local DURATIONS={{ quote(HARNESS_DURATIONS) }}
+        local DURATIONS={{ quote(UMWELT_DURATIONS) }}
         if [[ ! -f $DURATIONS ]]; then
             DURATIONS=/dev/null
         fi
@@ -136,9 +136,9 @@ test:
             '
     }
 
-    function record_harness_durations {
-        local DURATIONS={{ quote(HARNESS_DURATIONS) }}
-        local LANE_EVENTS=("$LOG_DIRECTORY"/harness-*.json)
+    function record_umwelt_durations {
+        local DURATIONS={{ quote(UMWELT_DURATIONS) }}
+        local LANE_EVENTS=("$LOG_DIRECTORY"/umwelt-*.json)
         local RECORDED_EVENTS=("${LANE_EVENTS[@]}" "$LOG_DIRECTORY"/in-process-*.json)
         local TOP_LEVEL='select(.Action == "pass" or .Action == "fail")
             | select(.Test != null and (.Test | contains("/") | not))'
@@ -175,17 +175,17 @@ test:
     PACKAGE_LIST=$(go list ./...)
     mapfile -t PACKAGES < <(
         printf '%s\n' "$PACKAGE_LIST" |
-            grep -vx 'crdx.org/oh/internal/app/harness'
+            grep -vx 'crdx.org/oh/internal/app/umwelt'
     )
-    HARNESS_TEST_LIST=$(go test ./internal/app/harness -list '.')
-    mapfile -t HARNESS_TESTS < <(
-        printf '%s\n' "$HARNESS_TEST_LIST" |
+    UMWELT_TEST_LIST=$(go test ./internal/app/umwelt -list '.')
+    mapfile -t UMWELT_TESTS < <(
+        printf '%s\n' "$UMWELT_TEST_LIST" |
             grep -E '^(Test|Example|Fuzz)' |
             grep -vx 'TestGoldenScenariosProduceCanonicalOutputs' |
             grep -vE {{ quote(IN_PROCESS_PATTERN) }} || true
     )
     mapfile -t IN_PROCESS_LIST < <(
-        printf '%s\n' "$HARNESS_TEST_LIST" | grep -E {{ quote(IN_PROCESS_PATTERN) }} || true
+        printf '%s\n' "$UMWELT_TEST_LIST" | grep -E {{ quote(IN_PROCESS_PATTERN) }} || true
     )
 
     export OH_TEST_BINARY='{{ TEST_BINARY }}'
@@ -196,37 +196,37 @@ test:
 
     echo -e "${YELLOW}Running tests in parallel…${NC}"
     run_tests packages "${PACKAGES[@]}"
-    mapfile -t LANES < <(harness_lanes "$SHARD_COUNT" "${HARNESS_TESTS[@]}")
+    mapfile -t LANES < <(umwelt_lanes "$SHARD_COUNT" "${UMWELT_TESTS[@]}")
     for SHARD in "${!LANES[@]}"; do
         if [[ -z ${LANES[$SHARD]} ]]; then
             continue
         fi
-        run_tests "harness-$SHARD" \
-            ./internal/app/harness \
+        run_tests "umwelt-$SHARD" \
+            ./internal/app/umwelt \
             -run "^(${LANES[$SHARD]})$"
     done
     LANE_ENVIRONMENT=("OH_TEST_BINARY=$LOG_DIRECTORY/must-not-exist" "OH_TEST_BINARY_COVERAGE=")
-    mapfile -t LANES < <(harness_lanes {{ IN_PROCESS_SHARD_COUNT }} "${IN_PROCESS_LIST[@]}")
+    mapfile -t LANES < <(umwelt_lanes {{ IN_PROCESS_SHARD_COUNT }} "${IN_PROCESS_LIST[@]}")
     for SHARD in "${!LANES[@]}"; do
         if [[ -z ${LANES[$SHARD]} ]]; then
             continue
         fi
         run_tests "in-process-$SHARD" \
-            ./internal/app/harness \
+            ./internal/app/umwelt \
             -run "^(${LANES[$SHARD]})$"
     done
     run_tests in-process-grep \
         -tags=oh_grep_test \
-        ./internal/app/harness \
+        ./internal/app/umwelt \
         -run '^{{ GREP_TAGGED_TEST }}$'
     LANE_ENVIRONMENT=()
     wait_for_tests
-    record_harness_durations
+    record_umwelt_durations
 
     echo -e "${YELLOW}Running scenario tests in parallel…${NC}"
     for ((SHARD = 0; SHARD < SHARD_COUNT; SHARD++)); do
         run_tests "scenarios-$SHARD" \
-            ./internal/app/harness \
+            ./internal/app/umwelt \
             -run '^TestGoldenScenariosProduceCanonicalOutputs$' \
             -session-golden-shard "$SHARD" \
             -session-golden-shard-count "$SHARD_COUNT"
@@ -243,7 +243,7 @@ test:
 
 # exercise clearing, stopping, undo, quitting and help
 test-shortcuts rounds='1':
-    go test ./internal/app/harness -count={{ rounds }} \
+    go test ./internal/app/umwelt -count={{ rounds }} \
         -run '^Test(TakingBack|TurnUndo|Control[CD]|EscapeThrough|ShortcutHelpThrough)'
 
 # run the migrated tests with no oh executable available
@@ -255,13 +255,13 @@ test-inprocess race='false':
     export OH_TEST_BINARY="$DIRECTORY/must-not-exist"
     export OH_TEST_BINARY_COVERAGE=
     go test \
-        ./internal/app/harness \
+        ./internal/app/umwelt \
         ./internal/app/cli \
         ./internal/app/config \
         ./internal/app/ctl/analyse \
         ./internal/app/toolresult \
         -race={{ quote(race) }} -count=1 -run '^(TestInProcess|TestGolden.*InProcess$)' -v
-    go test -tags=oh_grep_test ./internal/app/harness \
+    go test -tags=oh_grep_test ./internal/app/umwelt \
         -race={{ quote(race) }} -count=1 \
         -run '^{{ GREP_TAGGED_TEST }}$'
 
@@ -301,19 +301,19 @@ golden:
 
     echo -e "${YELLOW}Generating goldens…${NC}"
 
-    # isolate shards because the generator harness mutates process-wide state
+    # isolate shards because the generator mutates process-wide state
     for PATTERN in '[A-D]' '[E-L]' '[M-R]' '[S-Z]'; do
         generate_goldens \
-            ./internal/app/harness \
+            ./internal/app/umwelt \
             -run "^TestGolden${PATTERN}" \
             -skip-session-goldens
     done
-    for ((SHARD = 0; SHARD < {{ HARNESS_SHARD_COUNT }}; SHARD++)); do
+    for ((SHARD = 0; SHARD < {{ UMWELT_SHARD_COUNT }}; SHARD++)); do
         generate_goldens \
-            ./internal/app/harness \
+            ./internal/app/umwelt \
             -run '^TestGoldenScenariosProduceCanonicalOutputs$' \
             -session-golden-shard "$SHARD" \
-            -session-golden-shard-count {{ HARNESS_SHARD_COUNT }}
+            -session-golden-shard-count {{ UMWELT_SHARD_COUNT }}
     done
 
     generate_goldens \
@@ -386,7 +386,7 @@ covprofile profile:
     mkdir -p "$(dirname "$PROFILE")"
     export OH_TEST_BINARY_COVERAGE="$BINARY"
     go test ./... -coverpkg=./... -coverprofile="$PROFILE" -count=1
-    go test -tags=oh_grep_test ./internal/app/harness \
+    go test -tags=oh_grep_test ./internal/app/umwelt \
         -coverpkg=./... -coverprofile="$BINARY/grep.profile" \
         -count=1 -run '^TestInProcessAYoloSessionSearchesOnTheHostWithNoStandIn$'
     tail -n +2 "$BINARY/grep.profile" >> "$PROFILE"

@@ -1024,7 +1024,7 @@ func TestFormatSeventeenMigrationStoresContextSourceKindsRatherThanTheirNames(t 
 	if !slices.Equal(storedSession.Meta.SystemContextFiles, wantFiles) {
 		t.Errorf("got system files %#v", storedSession.Meta.SystemContextFiles)
 	}
-	wantSystem := []contextsource.Source{{Kind: contextsource.HarnessInstructions, EstimatedTokens: 3379}}
+	wantSystem := []contextsource.Source{{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 3379}}
 	if !slices.Equal(storedSession.Meta.SystemContextSources, wantSystem) {
 		t.Errorf("got system sources %#v", storedSession.Meta.SystemContextSources)
 	}
@@ -1032,7 +1032,7 @@ func TestFormatSeventeenMigrationStoresContextSourceKindsRatherThanTheirNames(t 
 		{Kind: contextsource.SkillDefinitions, Count: 25, EstimatedTokens: 3276},
 		{Kind: contextsource.SkillDefinitions, Count: 1, EstimatedTokens: 30},
 		{Kind: contextsource.SkillDefinitions, Count: 2, EstimatedTokens: 60},
-		{Kind: contextsource.HarnessInstructions, EstimatedTokens: 10},
+		{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 10},
 	}
 	if !slices.Equal(storedSession.Meta.SessionContextSources, wantSession) {
 		t.Errorf("got session sources %#v", storedSession.Meta.SessionContextSources)
@@ -1080,7 +1080,7 @@ func TestFormatElevenMigrationKeepsTheFactAndDropsTheProse(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:07Z","event":{"kind":"mode_change","text":"rxgs"}}`,
 		`{"kind":"event","time":"2026-08-01T00:00:08Z","event":{"kind":"user_message","text":"The workspace is now read-only."}}`,
 		`{"kind":"event","time":"2026-08-01T00:00:09Z","event":{"kind":"harness_message","status":"warning","text":"`+agent.SilentTurnNotice+`"}}`,
-		`{"kind":"event","time":"2026-08-01T00:00:10Z","event":{"kind":"user_message","text":"`+turn.PokeMessage+`"}}`,
+		`{"kind":"event","time":"2026-08-01T00:00:10Z","event":{"kind":"user_message","text":"No reply was returned; continue from where you stopped."}}`,
 		`{"kind":"item","time":"2026-08-01T00:00:11Z","payload":{"role":"user","content":"carry on"}}`,
 		`{"kind":"turn_completion","time":"2026-08-01T00:00:12Z"}`,
 	)
@@ -1105,7 +1105,7 @@ func TestFormatElevenMigrationKeepsTheFactAndDropsTheProse(t *testing.T) {
 		string(agent.InterruptionEvent),
 		string(caps.ModeChange),
 		string(agent.SilentTurnEvent),
-		string(turn.HarnessPoke),
+		string(turn.ContinueRequest),
 	}
 	if !slices.Equal(kinds, wantKinds) {
 		t.Errorf("got kinds %q, want %q", kinds, wantKinds)
@@ -1123,7 +1123,7 @@ func TestFormatElevenMigrationKeepsTheFactAndDropsTheProse(t *testing.T) {
 		}
 		isFactOnly := event.Kind == agent.InterruptionEvent ||
 			event.Kind == agent.SilentTurnEvent ||
-			event.Kind == turn.HarnessPoke
+			event.Kind == turn.ContinueRequest
 		if isFactOnly && event.Text != "" {
 			t.Errorf("prose was kept on %+v", event)
 		}
@@ -2081,8 +2081,8 @@ func TestFormatTwentyFourMigrationKeepsAJournalWithoutCacheRebuildsWhole(t *test
 	}
 
 	lines := journalLines(t, directory, name)
-	if got := string(lines[0]["version"]); got != "25" {
-		t.Errorf("the head says format %s, want 25", got)
+	if got := string(lines[0]["version"]); got != strconv.Itoa(session.JournalFormat) {
+		t.Errorf("the head says format %s, want %d", got, session.JournalFormat)
 	}
 	if len(lines) != len(events)+1 {
 		t.Fatalf("kept %d lines, want %d", len(lines), len(events)+1)
@@ -2095,5 +2095,64 @@ func TestFormatTwentyFourMigrationKeepsAJournalWithoutCacheRebuildsWhole(t *test
 		if !reflect.DeepEqual(lines[index+1], want) {
 			t.Errorf("line %d changed: got %s, want %s", index+2, lines[index+1], want)
 		}
+	}
+}
+
+func TestFormatTwentyFiveMigrationRenamesStoredKinds(t *testing.T) {
+	directory, name := storedJournal(
+		t,
+		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":25,"id":"one","name":"tame-impala","meta":{"model":"m","workspaceDir":"/w","provider":"p",`+
+			`"system_prompt_parts":[{"source":"harness_instructions","text":"rules"},{"source":"/w/AGENTS.md","text":"notes"}],`+
+			`"system_context_sources":[{"kind":"harness_instructions","estimated_tokens":3},{"kind":"tool_definitions","estimated_tokens":5}],`+
+			`"session_context_sources":[{"kind":"harness_instructions","estimated_tokens":7}]}}`,
+		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"harness_poke"}}`,
+		`{"kind":"event","time":"2026-08-01T00:00:02Z","event":{"kind":"user_message","text":"harness_poke"}}`,
+	)
+
+	from, err := migrate.Session(options(directory), name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if from != 25 {
+		t.Errorf("migrated from format %d, want 25", from)
+	}
+
+	lines := journalLines(t, directory, name)
+	var meta store.Meta
+	if err := json.Unmarshal(lines[0]["meta"], &meta); err != nil {
+		t.Fatal(err)
+	}
+
+	wantParts := contextsource.PromptParts{
+		{Source: string(contextsource.EnvironmentInstructions), Text: "rules"},
+		{Source: "/w/AGENTS.md", Text: "notes"},
+	}
+	if !slices.Equal(meta.SystemPromptParts, wantParts) {
+		t.Errorf("got prompt parts %+v, want %+v", meta.SystemPromptParts, wantParts)
+	}
+
+	wantSystem := []contextsource.Source{
+		{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 3},
+		{Kind: contextsource.ToolDefinitions, EstimatedTokens: 5},
+	}
+	if !slices.Equal(meta.SystemContextSources, wantSystem) {
+		t.Errorf("got system sources %+v, want %+v", meta.SystemContextSources, wantSystem)
+	}
+
+	wantSession := []contextsource.Source{{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 7}}
+	if !slices.Equal(meta.SessionContextSources, wantSession) {
+		t.Errorf("got session sources %+v, want %+v", meta.SessionContextSources, wantSession)
+	}
+
+	var events []string
+	for _, line := range lines[1:] {
+		events = append(events, string(line["event"]))
+	}
+	want := []string{
+		`{"kind":"continue_request"}`,
+		`{"kind":"user_message","text":"harness_poke"}`,
+	}
+	if !slices.Equal(events, want) {
+		t.Errorf("got events\n%s\nwant\n%s", strings.Join(events, "\n"), strings.Join(want, "\n"))
 	}
 }

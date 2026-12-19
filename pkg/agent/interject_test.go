@@ -241,7 +241,7 @@ func TestANilQueueIsSafeToUse(t *testing.T) {
 	}
 }
 
-func TestAHarnessNoteReachesTheModelWithoutBeingDrawnAsAUserMessage(t *testing.T) {
+func TestABotMessageReachesTheModelWithoutBeingDrawnAsAUserMessage(t *testing.T) {
 	interjections := &agent.Interjections{}
 	provider := &interjectionProvider{rounds: 1, interjections: interjections}
 	assistant := agent.New("", provider, []tool.Tool{noop()})
@@ -273,7 +273,7 @@ func TestAHarnessNoteReachesTheModelWithoutBeingDrawnAsAUserMessage(t *testing.T
 	}
 }
 
-func TestAHarnessNoteArrivingDuringTheFinalAnswerGetsAnotherRound(t *testing.T) {
+func TestABotMessageArrivingDuringTheFinalAnswerGetsAnotherRound(t *testing.T) {
 	interjections := &agent.Interjections{}
 	provider := &interjectionProvider{
 		rounds:        0,
@@ -345,7 +345,7 @@ func TestAReminderReachesTheModelOnceAfterTheFirstRoundOfCalls(t *testing.T) {
 	}
 }
 
-func TestAReminderJoinsTheHarnessNotesAheadOfAQueuedMessage(t *testing.T) {
+func TestAReminderJoinsTheBotMessagesAheadOfAQueuedMessage(t *testing.T) {
 	interjections := &agent.Interjections{}
 	interjections.Remind(titleReminder(isNever))
 	provider := &interjectionProvider{

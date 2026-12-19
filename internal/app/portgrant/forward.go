@@ -455,7 +455,7 @@ func (self *Forwards) judge(port uint16) error {
 		return errors.New("port 0 is invalid")
 	}
 	if port < lowestPort {
-		return fmt.Errorf("port %d is below %d, which an unprivileged harness cannot bind", port, lowestPort)
+		return fmt.Errorf("port %d is below %d, which oh cannot bind without privileges", port, lowestPort)
 	}
 	if len(self.state.GetCurrent()) >= maxForwardedPorts {
 		return fmt.Errorf("%d ports are forwarded already, which is as many as a session may open", maxForwardedPorts)

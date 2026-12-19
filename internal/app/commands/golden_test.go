@@ -418,7 +418,7 @@ func TestGoldenCommandDialogs(t *testing.T) {
 		return ContextSources{
 			SystemPrompt: "A sample prompt.",
 			SystemSources: []contextsource.Source{
-				{Kind: contextsource.HarnessInstructions, EstimatedTokens: 12_000},
+				{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 12_000},
 				{Path: "/config/SYSTEM.md", EstimatedTokens: 500},
 			},
 		}
@@ -451,7 +451,7 @@ func TestGoldenContextDialog(t *testing.T) {
 	const lines = 16
 	everyCategory := ContextSources{
 		SystemSources: []contextsource.Source{
-			{Kind: contextsource.HarnessInstructions, EstimatedTokens: 12_000},
+			{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 12_000},
 			{Kind: contextsource.ModelGuidance, EstimatedTokens: 1_800},
 			{Path: "/config/SYSTEM.md", EstimatedTokens: 2_000},
 			{Kind: contextsource.ToolDefinitions, Count: 12, EstimatedTokens: 300},
@@ -465,7 +465,7 @@ func TestGoldenContextDialog(t *testing.T) {
 			{Path: "/config/skills/golang/SKILL.md", EstimatedTokens: 1_000},
 		},
 		Texts: map[string]string{
-			string(contextsource.HarnessInstructions):            "# Environment\n\n- You run inside the \"oh\" agent environment",
+			string(contextsource.EnvironmentInstructions):        "# Environment\n\n- You run inside the \"oh\" agent environment",
 			string(contextsource.ModelGuidance):                  "# Model Guidance\n\n- Every other instruction takes precedence",
 			"/config/SYSTEM.md":                                  "# General\n\n- You are a British animal.",
 			string(contextsource.ToolDefinitions):                "[\n  {\n    \"name\": \"read\"\n  }\n]",
@@ -486,7 +486,7 @@ func TestGoldenContextDialog(t *testing.T) {
 		{
 			label: "a source with no known text",
 			sources: ContextSources{SystemSources: []contextsource.Source{
-				{Kind: contextsource.HarnessInstructions, EstimatedTokens: 4_000},
+				{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 4_000},
 			}},
 			columns: 120,
 		},

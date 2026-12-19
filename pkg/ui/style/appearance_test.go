@@ -152,7 +152,7 @@ func TestAChosenAppearanceOutranksTheReportedBackground(t *testing.T) {
 	t.Cleanup(ApplyTheme(theme))
 
 	want := "\x1b[" + backgroundSequence(DefaultTheme().GreyDark.NoteBackground) + "m"
-	if got := Harness("x"); !strings.HasPrefix(got, want) {
+	if got := Note("x"); !strings.HasPrefix(got, want) {
 		t.Errorf("a grey-dark appearance on a light background drew %q, want the grey-dark panel", got)
 	}
 }

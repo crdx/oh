@@ -323,7 +323,7 @@ Writing the design notes fi… ✓
 Writing the d… ✓
 
 ── shell with a long command · 120 columns
-Inspecting the host command golden changes $ git diff --word-diff=plain -- internal/app/harness/testdat… ✓ 0.2s 103L 28M
+Inspecting the host command golden changes $ git diff --word-diff=plain -- internal/app/umwelt/testdata… ✓ 0.2s 103L 28M
 
 ── shell with a long command · 80 columns
 Inspecting the host command golden changes $ git diff --word-di… ✓ 0.2s 103L 28M

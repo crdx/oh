@@ -9,10 +9,10 @@ import (
 type Kind string
 
 const (
-	HarnessInstructions Kind = "harness_instructions"
-	ModelGuidance       Kind = "model_guidance"
-	SkillDefinitions    Kind = "skill_definitions"
-	ToolDefinitions     Kind = "tool_definitions"
+	EnvironmentInstructions Kind = "environment_instructions"
+	ModelGuidance           Kind = "model_guidance"
+	SkillDefinitions        Kind = "skill_definitions"
+	ToolDefinitions         Kind = "tool_definitions"
 )
 
 type Source struct {

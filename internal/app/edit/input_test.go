@@ -998,7 +998,7 @@ func TestControlDAtRestLeavesOnlyFromAnEmptyLine(t *testing.T) {
 	self.Apply(key.Key{Code: key.Home}, false)
 
 	if got := self.Apply(keypress, false); got == QuitSession {
-		t.Errorf("expected a line with something on it to keep the harness, got %v", got)
+		t.Errorf("expected a line with something on it to keep the umwelt, got %v", got)
 	}
 
 	if self.Text() != "hello" {

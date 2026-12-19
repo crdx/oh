@@ -201,7 +201,7 @@ func callRowCases() []callRowCase {
 		{title: "shell stopped by its time limit", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, callStopped("the command reached its 2m time limit")}}},
 		{title: "shell with a multi-line command", calls: []callRowCall{{"bash", `{"command":"for NAME in one two three; do\n  echo \"$NAME\"\ndone","intent":"Printing each name in turn"}`, shellSucceeded("one\ntwo\nthree", 3)}}},
 		{title: "shell with a heredoc", calls: []callRowCall{{"bash", `{"command":"cat > notes.md <<'EOF'\n# Notes\n\nKeep the intent first.\nEOF","intent":"Writing the design notes file"}`, shellSilent()}}},
-		{title: "shell with a long command", calls: []callRowCall{{"bash", `{"command":"git diff --word-diff=plain -- internal/app/harness/testdata/output/host-commands.ansi internal/app/harness/testdata/output/frame-edges.screen","intent":"Inspecting the host command golden changes"}`, shellSucceeded("diff --git a/internal/app/harness/testdata/output/host-commands.ansi", 103)}}},
+		{title: "shell with a long command", calls: []callRowCall{{"bash", `{"command":"git diff --word-diff=plain -- internal/app/umwelt/testdata/output/host-commands.ansi internal/app/umwelt/testdata/output/frame-edges.screen","intent":"Inspecting the host command golden changes"}`, shellSucceeded("diff --git a/internal/app/umwelt/testdata/output/host-commands.ansi", 103)}}},
 		{title: "shell with a long intent", calls: []callRowCall{{"bash", `{"command":"ls","intent":"Listing everything in the workspace root before deciding which of the many directories to search next"}`, shellSucceeded("README.md", 1)}}},
 		{title: "shell with a lowercase intent", calls: []callRowCall{{"bash", `{"command":"just check","intent":"running every lint and test"}`, shellSucceeded("ok all eight steps", 1)}}},
 		{title: "shell with whitespace and control characters in its intent", calls: []callRowCall{{"bash", `{"command":"true","intent":"  Checking\tthe\nshell \u001b[31mworks  "}`, shellSilent()}}},
@@ -342,7 +342,7 @@ func runningCallRows() []callRowCase {
 		{title: "custom tool running", calls: []callRowCall{{"offload", `{"command":"just test","intent":"Running the whole test suite"}`, nil}}},
 		{title: "shell running", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, nil}}},
 		{title: "shell running on the host network", calls: []callRowCall{{"bash", `{"command":"curl https://example.com/status","intent":"Checking what the status endpoint reports","network":"host"}`, nil}}},
-		{title: "shell running a long command", calls: []callRowCall{{"bash", `{"command":"go test -run 'TestGolden' -count=1 ./internal/app/harness/ ./internal/app/painter/ ./internal/app/call/","intent":"Regenerating the harness golden files"}`, nil}}},
+		{title: "shell running a long command", calls: []callRowCall{{"bash", `{"command":"go test -run 'TestGolden' -count=1 ./internal/app/umwelt/ ./internal/app/painter/ ./internal/app/call/","intent":"Regenerating the umwelt golden files"}`, nil}}},
 	}
 }
 

@@ -101,7 +101,7 @@ func TestANoticeBlockStaysItsOwnBesideALaterLine(t *testing.T) {
 	block := &mutableBlock{text: "unsent"}
 
 	handle := screen.OpenPanel(block)
-	screen.Line("the harness said something")
+	screen.Line("the umwelt said something")
 
 	block.text = "submitted"
 	if !screen.RefreshBlock(handle) {
@@ -113,7 +113,7 @@ func TestANoticeBlockStaysItsOwnBesideALaterLine(t *testing.T) {
 	if !strings.Contains(drawn, "submitted") {
 		t.Errorf("the notice kept its superseded state: %q", drawn)
 	}
-	if !strings.Contains(drawn, "the harness said something") {
+	if !strings.Contains(drawn, "the umwelt said something") {
 		t.Errorf("the line beside the notice was lost: %q", drawn)
 	}
 }
@@ -209,13 +209,13 @@ func TestAPanelAfterALineStartsItsOwnFrame(t *testing.T) {
 	screen, _ := region()
 
 	screen.Panel(textBlock{text: "first notice"}, framed)
-	screen.Line("the harness said something")
+	screen.Line("the umwelt said something")
 	screen.Panel(textBlock{text: "second notice"}, framed)
 
 	want := []string{
 		"top", "first notice", "bottom",
 		"",
-		"the harness said something",
+		"the umwelt said something",
 		"",
 		"top", "second notice", "bottom",
 	}
@@ -242,7 +242,7 @@ func TestDiscardingANoticeBesideALaterLineKeepsTheLine(t *testing.T) {
 	screen, screenOutput := region()
 
 	handle := screen.OpenPanel(textBlock{text: "temporary notice"})
-	screen.Line("the harness said something")
+	screen.Line("the umwelt said something")
 
 	if !screen.DiscardBlock(handle) {
 		t.Fatal("a line drawn beside the notice left the notice undiscardable")
@@ -251,7 +251,7 @@ func TestDiscardingANoticeBesideALaterLineKeepsTheLine(t *testing.T) {
 	screen.Seal()
 
 	drawn := screenOutput.String()
-	if !strings.Contains(drawn, "the harness said something") {
+	if !strings.Contains(drawn, "the umwelt said something") {
 		t.Errorf("the line beside the discarded notice was lost: %q", drawn)
 	}
 }
@@ -449,7 +449,7 @@ func TestMoreChildrenThanRowsStillNameTheRunningCall(t *testing.T) {
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 4}
 	screen.OpenTool(textBlock{text: "lookup still running"})
 	screen.Panel(textBlock{text: "first report"}, framed)
-	screen.Line("another harness notice")
+	screen.Line("another bot message")
 	screen.Footer([]string{"> "}, 0, 2)
 
 	rows := drawnTexts(screen)
@@ -495,9 +495,9 @@ type paddedPanel struct {
 
 func (self paddedPanel) Rows(columns int) []string {
 	return slices.Concat(
-		[]string{style.Harness("top")},
+		[]string{style.Note("top")},
 		self.rowsBlock.Rows(columns),
-		[]string{style.Harness(strings.Repeat(" ", columns))},
+		[]string{style.Note(strings.Repeat(" ", columns))},
 	)
 }
 
@@ -521,7 +521,7 @@ func TestAWindowedPanelKeepsItsBottomPadding(t *testing.T) {
 				t.Errorf("painted %d rows in %d lines: %q", len(shown), lines, shown)
 			}
 			if len(shown) < 6 || !strings.Contains(shown[0], "more lines") || shown[len(shown)-6] != "line 19" ||
-				shown[len(shown)-5] != style.Harness(strings.Repeat(" ", columns)) {
+				shown[len(shown)-5] != style.Note(strings.Repeat(" ", columns)) {
 				t.Errorf("width %d height %d windowed to %q, want the last content line followed by the blue padding", columns, lines, shown)
 			}
 		}
@@ -548,12 +548,12 @@ func TestAPanelBesideAToolKeepsItsBottomPadding(t *testing.T) {
 		block.rows = append(block.rows, "line "+strconv.Itoa(i))
 	}
 	screen.Panel(block, func(rows []string, columns int) []string {
-		return slices.Concat([]string{style.Harness("top")}, rows, []string{style.Harness(strings.Repeat(" ", columns))})
+		return slices.Concat([]string{style.Note("top")}, rows, []string{style.Note(strings.Repeat(" ", columns))})
 	})
 	screen.Footer([]string{"─", "> ", "─"}, 1, 2)
 
 	shown := drawnTexts(screen)
-	padding := style.Harness(strings.Repeat(" ", 40))
+	padding := style.Note(strings.Repeat(" ", 40))
 	if !slices.Contains(shown, padding) || shown[len(shown)-6] != "line 19" {
 		t.Errorf("tool and panel windowed to %q, want the last content line and its blue bottom padding", shown)
 	}

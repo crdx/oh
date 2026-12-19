@@ -1,0 +1,13 @@
+{"kind":"head","version":26,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"high","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"lose the network during reasoning"}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"unexpected EOF"},"attempt":1}}
+{"kind":"event","event":{"kind":"model_message","text":"Through on the second attempt."}}
+{"kind":"item","payload":{"role":"user","content":"lose the network during reasoning"}}
+{"kind":"item","payload":{"role":"assistant","content":"Through on the second attempt."}}
+{"kind":"turn_completion","turn":{}}
+{"kind":"event","event":{"kind":"user_message","text":"continue after the network interruption"}}
+{"kind":"event","event":{"kind":"model_message","text":"Resumed."}}
+{"kind":"item","payload":{"role":"user","content":"continue after the network interruption"}}
+{"kind":"item","payload":{"role":"assistant","content":"Resumed."}}
+{"kind":"turn_completion","turn":{}}

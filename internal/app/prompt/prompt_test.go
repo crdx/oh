@@ -48,7 +48,7 @@ func loadTestContext(workspace *work.Space, skills []skill.Skill) (string, Sourc
 	})
 }
 
-func TestTheGlobalContextReplacesTheBuiltInOpeningButKeepsTheHarnessState(t *testing.T) {
+func TestTheGlobalContextReplacesTheBuiltInOpeningButKeepsTheEnvironmentState(t *testing.T) {
 	workspace := systemWorkspace(t)
 	config := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", config)
@@ -79,8 +79,8 @@ func TestTheGlobalContextReplacesTheBuiltInOpeningButKeepsTheHarnessState(t *tes
 	if strings.Contains(got, defaultGlobalContext) {
 		t.Errorf("built-in opening was not replaced: %q", got)
 	}
-	if harness, opening := strings.Index(got, "# Scope"), strings.Index(got, "You are a deliberately"); harness > opening {
-		t.Errorf("the harness does not come before the global context: %q", got)
+	if environment, opening := strings.Index(got, "# Scope"), strings.Index(got, "You are a deliberately"); environment > opening {
+		t.Errorf("the environment does not come before the global context: %q", got)
 	}
 	for _, want := range []string{
 		"A file path in a user message can start with \"@\", which is not part of the path",
@@ -105,8 +105,8 @@ func TestAMissingGlobalContextUsesTheBuiltInOpening(t *testing.T) {
 	if !strings.Contains(got, defaultGlobalContext) {
 		t.Errorf("built-in opening is missing: %q", got)
 	}
-	if harness, opening := strings.Index(got, "# Scope"), strings.Index(got, defaultGlobalContext); harness > opening {
-		t.Errorf("the harness does not come before the built-in opening: %q", got)
+	if environment, opening := strings.Index(got, "# Scope"), strings.Index(got, defaultGlobalContext); environment > opening {
+		t.Errorf("the environment does not come before the built-in opening: %q", got)
 	}
 }
 
@@ -154,14 +154,14 @@ func TestContextcontextFilesFollowTheOrderTheyAreConcatenatedIn(t *testing.T) {
 	}
 }
 
-func TestConfiguredPathsAreDisclosedInTheHarnessContext(t *testing.T) {
+func TestConfiguredPathsAreDisclosedInTheEnvironmentContext(t *testing.T) {
 	paths := shell.Paths{
 		Deny:  []string{"*.env", "/workspace/auth.json"},
 		Read:  []string{"/reference"},
 		Write: []string{"/output"},
 		Exec:  []string{"/commands"},
 	}
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -188,7 +188,7 @@ func TestConfiguredPathsAreDisclosedInTheHarnessContext(t *testing.T) {
 }
 
 func TestASessionWithNoDenyPatternIsNeverToldWhatADeniedPathLooksLike(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -206,8 +206,8 @@ var pathGrantWording = []string{
 	"If you need a path, ask the user to grant it; do not work around it or give up.",
 }
 
-func TestTheHarnessDisclosesThatAPathOutOfReachCanBeGranted(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentDisclosesThatAPathOutOfReachCanBeGranted(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -225,7 +225,7 @@ func TestTheHarnessDisclosesThatAPathOutOfReachCanBeGranted(t *testing.T) {
 }
 
 func TestAPathCanBeAskedForEvenWhenNobodyIsListening(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -241,9 +241,9 @@ func TestAPathCanBeAskedForEvenWhenNobodyIsListening(t *testing.T) {
 	}
 }
 
-func TestClipboardDropsAreDisclosedInTheHarnessContext(t *testing.T) {
+func TestClipboardDropsAreDisclosedInTheEnvironmentContext(t *testing.T) {
 	dropsDirectory := "/state/sessions/tame-impala/drops"
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:      work.At("/workspace"),
 		SessionName:    "tame-impala",
 		TmpDir:         "/state/farm/session",
@@ -279,7 +279,7 @@ func TestSystemPromptPartsKeepDuplicateTextAndHeadingsWithTheirSources(t *testin
 		t.Fatal(err)
 	}
 	want := strings.Join([]string{
-		harnessContext(settings),
+		environmentContext(settings),
 		GuidanceSection(repeated),
 		repeated,
 		"# Project Context\n\n## AGENTS.md\n\n" + repeated,
@@ -288,10 +288,10 @@ func TestSystemPromptPartsKeepDuplicateTextAndHeadingsWithTheirSources(t *testin
 		t.Errorf("prompt = %q, want %q", got, want)
 	}
 	wantTexts := map[string]string{
-		string(contextsource.HarnessInstructions): harnessContext(settings),
-		string(contextsource.ModelGuidance):       GuidanceSection(repeated),
-		globalPath:                                repeated,
-		projectPath:                               repeated,
+		string(contextsource.EnvironmentInstructions): environmentContext(settings),
+		string(contextsource.ModelGuidance):           GuidanceSection(repeated),
+		globalPath:                                    repeated,
+		projectPath:                                   repeated,
 	}
 	if texts := sources.Parts.Texts(); !maps.Equal(texts, wantTexts) {
 		t.Errorf("source texts = %q, want %q", texts, wantTexts)
@@ -301,8 +301,8 @@ func TestSystemPromptPartsKeepDuplicateTextAndHeadingsWithTheirSources(t *testin
 	}
 }
 
-func TestTheHarnessDisclosesTheSessionName(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentDisclosesTheSessionName(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "tame-impala",
 		TmpDir:      "/tmp/x",
@@ -312,12 +312,12 @@ func TestTheHarnessDisclosesTheSessionName(t *testing.T) {
 	})
 
 	if !strings.Contains(got, "The session name is tame-impala") {
-		t.Errorf("harness context does not contain the session name: %q", got)
+		t.Errorf("environment context does not contain the session name: %q", got)
 	}
 }
 
-func TestTheHarnessGivesTheSessionItsAnimalPersonality(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentGivesTheSessionItsAnimalPersonality(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "tame-impala",
 		TmpDir:      "/tmp/x",
@@ -327,12 +327,12 @@ func TestTheHarnessGivesTheSessionItsAnimalPersonality(t *testing.T) {
 	})
 
 	if !strings.Contains(got, "Adopt the personality and emoji of the animal in your session name") {
-		t.Errorf("harness context does not give the session its animal personality: %q", got)
+		t.Errorf("environment context does not give the session its animal personality: %q", got)
 	}
 }
 
-func TestTheHarnessDisclosesCustomToolGroupAccess(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentDisclosesCustomToolGroupAccess(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -352,12 +352,12 @@ func TestTheHarnessDisclosesCustomToolGroupAccess(t *testing.T) {
 		"When offered, the publish tool belongs to mode group n; it started this conversation available, and ctrl+x n toggles it",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 }
 
-func TestTheHarnessDisclosesLookupAndFetchAccess(t *testing.T) {
+func TestTheEnvironmentDisclosesLookupAndFetchAccess(t *testing.T) {
 	for name, test := range map[string]struct {
 		currentCaps      caps.Set
 		isNetworkGranted bool
@@ -378,7 +378,7 @@ func TestTheHarnessDisclosesLookupAndFetchAccess(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:      work.At("/workspace"),
 				SessionName:    "session-id",
 				TmpDir:         "/tmp/x",
@@ -389,15 +389,15 @@ func TestTheHarnessDisclosesLookupAndFetchAccess(t *testing.T) {
 			})
 			for _, want := range test.want {
 				if !strings.Contains(got, want) {
-					t.Errorf("harness context does not contain %q: %q", want, got)
+					t.Errorf("environment context does not contain %q: %q", want, got)
 				}
 			}
 		})
 	}
 }
 
-func TestTheHarnessDisclosesPrivateLoopbackNetworking(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentDisclosesPrivateLoopbackNetworking(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -414,13 +414,13 @@ func TestTheHarnessDisclosesPrivateLoopbackNetworking(t *testing.T) {
 		"host's loopback interface and external networks are unreachable",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 }
 
-func TestTheHarnessDisclosesWhatThisMachineCannotDo(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentDisclosesWhatThisMachineCannotDo(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -434,19 +434,19 @@ func TestTheHarnessDisclosesWhatThisMachineCannotDo(t *testing.T) {
 		"Unix sockets do not work",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 
 	for _, unwanted := range []string{"and ::1", "A Unix socket works"} {
 		if strings.Contains(got, unwanted) {
-			t.Errorf("harness context still promises %q: %q", unwanted, got)
+			t.Errorf("environment context still promises %q: %q", unwanted, got)
 		}
 	}
 }
 
-func TestTheHarnessSaysWhenHomeCanBeWrittenTo(t *testing.T) {
-	confined := harnessContext(Config{
+func TestTheEnvironmentSaysWhenHomeCanBeWrittenTo(t *testing.T) {
+	confined := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -457,10 +457,10 @@ func TestTheHarnessSaysWhenHomeCanBeWrittenTo(t *testing.T) {
 
 	want := "HOME is writable only while the workspace is writable; HOME/.cache is always writable"
 	if !strings.Contains(confined, want) {
-		t.Errorf("harness context does not contain %q: %q", want, confined)
+		t.Errorf("environment context does not contain %q: %q", want, confined)
 	}
 
-	waived := harnessContext(Config{
+	waived := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -471,12 +471,12 @@ func TestTheHarnessSaysWhenHomeCanBeWrittenTo(t *testing.T) {
 	})
 
 	if want := "- All of HOME is writable"; !strings.Contains(waived, want) {
-		t.Errorf("harness context does not contain %q: %q", want, waived)
+		t.Errorf("environment context does not contain %q: %q", want, waived)
 	}
 }
 
-func TestTheHarnessDisclosesTheHostNetworkACallCanAskFor(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentDisclosesTheHostNetworkACallCanAskFor(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:      work.At("/workspace"),
 		SessionName:    "session-id",
 		TmpDir:         "/tmp/x",
@@ -495,17 +495,17 @@ func TestTheHarnessDisclosesTheHostNetworkACallCanAskFor(t *testing.T) {
 		"The user can be asked to approve each host call",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 
 	if unwanted := "Anything else that requires external networking must be asked of the user"; strings.Contains(got, unwanted) {
-		t.Errorf("harness context still claims %q: %q", unwanted, got)
+		t.Errorf("environment context still claims %q: %q", unwanted, got)
 	}
 }
 
-func TestTheHarnessDoesNotOfferTheHostNetworkWhenItIsNotGranted(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentDoesNotOfferTheHostNetworkWhenItIsNotGranted(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -517,7 +517,7 @@ func TestTheHarnessDoesNotOfferTheHostNetworkWhenItIsNotGranted(t *testing.T) {
 
 	for _, unwanted := range []string{"A network=host call uses", "By default,"} {
 		if strings.Contains(got, unwanted) {
-			t.Errorf("harness context offers %q without the network grant: %q", unwanted, got)
+			t.Errorf("environment context offers %q without the network grant: %q", unwanted, got)
 		}
 	}
 
@@ -528,7 +528,7 @@ func TestTheHarnessDoesNotOfferTheHostNetworkWhenItIsNotGranted(t *testing.T) {
 		"Suggest both to the user: granting the host network, or running the command themselves as a /! line",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 }
@@ -537,7 +537,7 @@ func TestTheScratchMappingIsWrittenInFull(t *testing.T) {
 	t.Setenv("HOME", "/home/alice")
 
 	scratch := "/home/alice/.local/state/org.crdx/oh/farm/0d3f"
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      scratch,
@@ -551,13 +551,13 @@ func TestTheScratchMappingIsWrittenInFull(t *testing.T) {
 		"/tmp/foo.png → " + scratch + "/foo.png",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 }
 
-func TestTheHarnessDisclosesTheShellHome(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentDisclosesTheShellHome(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -572,16 +572,16 @@ func TestTheHarnessDisclosesTheShellHome(t *testing.T) {
 		"Your tilde (~) is not the user's",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 }
 
-func TestTheHarnessNeverAbbreviatesAPathToATilde(t *testing.T) {
+func TestTheEnvironmentNeverAbbreviatesAPathToATilde(t *testing.T) {
 	home := "/home/alice"
 	t.Setenv("HOME", home)
 
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   work.At(filepath.Join(home, "workspace")),
 		SessionName: "session-id",
 		TmpDir:      filepath.Join(home, ".local", "state", "org.crdx", "oh", "farm", "0d3f"),
@@ -592,7 +592,7 @@ func TestTheHarnessNeverAbbreviatesAPathToATilde(t *testing.T) {
 
 	for line := range strings.SplitSeq(got, "\n") {
 		if strings.Contains(line, "~/") {
-			t.Errorf("harness context abbreviates a path: %q", line)
+			t.Errorf("environment context abbreviates a path: %q", line)
 		}
 	}
 }
@@ -617,7 +617,7 @@ func TestTheSkillCatalogueIsAppendedToTheContext(t *testing.T) {
 }
 
 func TestPromptSeparatesTheWorkspaceFromTmp(t *testing.T) {
-	system := harnessContext(Config{
+	system := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -660,7 +660,7 @@ func TestPromptStatesWhetherTheShellCanRun(t *testing.T) {
 		"refused": {caps.Read, false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:   work.At("/workspace"),
 				SessionName: "session-id",
 				TmpDir:      "/state/farm/session",
@@ -681,7 +681,7 @@ func TestPromptStatesWhetherTheShellCanRun(t *testing.T) {
 }
 
 func TestAWaivedSandboxIsDisclosedRatherThanImplied(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -699,7 +699,7 @@ func TestAWaivedSandboxIsDisclosedRatherThanImplied(t *testing.T) {
 		"The bash tool is granted, and runs unconfined",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 
@@ -709,13 +709,13 @@ func TestAWaivedSandboxIsDisclosedRatherThanImplied(t *testing.T) {
 		"On the user's machine it is /state/farm/session",
 	} {
 		if strings.Contains(got, unwanted) {
-			t.Errorf("harness context still claims %q: %q", unwanted, got)
+			t.Errorf("environment context still claims %q: %q", unwanted, got)
 		}
 	}
 }
 
 func TestASandboxedSessionIsNeverToldThereIsNoSandbox(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -725,13 +725,13 @@ func TestASandboxedSessionIsNeverToldThereIsNoSandbox(t *testing.T) {
 
 	for _, unwanted := range []string{"# No Sandbox", "unconfined", "--yolo"} {
 		if strings.Contains(got, unwanted) {
-			t.Errorf("harness context contains %q: %q", unwanted, got)
+			t.Errorf("environment context contains %q: %q", unwanted, got)
 		}
 	}
 }
 
 func TestAToolThatIsNotOfferedIsNeverMentioned(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:              work.At("/workspace"),
 		SessionName:            "session-id",
 		TmpDir:                 "/tmp/x",
@@ -752,13 +752,13 @@ func TestAToolThatIsNotOfferedIsNeverMentioned(t *testing.T) {
 		"git clone --shared",
 	} {
 		if strings.Contains(got, unwanted) {
-			t.Errorf("harness context mentions %q with no such tool offered: %q", unwanted, got)
+			t.Errorf("environment context mentions %q with no such tool offered: %q", unwanted, got)
 		}
 	}
 }
 
 func TestASessionWithNoShellIsNeverToldWhatItsShellCouldDo(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/tmp/x",
@@ -770,13 +770,13 @@ func TestASessionWithNoShellIsNeverToldWhatItsShellCouldDo(t *testing.T) {
 
 	for _, unwanted := range []string{"# No Sandbox", "bash", "--yolo"} {
 		if strings.Contains(got, unwanted) {
-			t.Errorf("harness context mentions %q with no shell offered: %q", unwanted, got)
+			t.Errorf("environment context mentions %q with no shell offered: %q", unwanted, got)
 		}
 	}
 }
 
 func TestAnOfferedToolIsStillMentioned(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:              work.At("/workspace"),
 		SessionName:            "session-id",
 		TmpDir:                 "/tmp/x",
@@ -795,13 +795,13 @@ func TestAnOfferedToolIsStillMentioned(t *testing.T) {
 		"cp -r <workspace> <destination>",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 
 	for _, unwanted := range []string{"lookup tool", "fetch tool"} {
 		if strings.Contains(got, unwanted) {
-			t.Errorf("harness context mentions %q with no such tool offered: %q", unwanted, got)
+			t.Errorf("environment context mentions %q with no such tool offered: %q", unwanted, got)
 		}
 	}
 }
@@ -812,7 +812,7 @@ func TestARepositoryWorkspaceReportsItsGitDirectory(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   workspace,
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -822,15 +822,15 @@ func TestARepositoryWorkspaceReportsItsGitDirectory(t *testing.T) {
 
 	want := "Its .git directory (" + filepath.Join(workspace.GetDir(), ".git") + ") is read-only"
 	if !strings.Contains(got, want) {
-		t.Errorf("harness context does not contain %q: %q", want, got)
+		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 	if unwanted := "not a git repository"; strings.Contains(got, unwanted) {
-		t.Errorf("harness context contains %q for a repository: %q", unwanted, got)
+		t.Errorf("environment context contains %q for a repository: %q", unwanted, got)
 	}
 }
 
 func TestAWorkspaceWithNoRepositorySaysSoInsteadOfNamingAGitDirectory(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   systemWorkspace(t),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -840,15 +840,15 @@ func TestAWorkspaceWithNoRepositorySaysSoInsteadOfNamingAGitDirectory(t *testing
 
 	want := "The workspace is not a git repository"
 	if !strings.Contains(got, want) {
-		t.Errorf("harness context does not contain %q: %q", want, got)
+		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 	if unwanted := "Its .git directory"; strings.Contains(got, unwanted) {
-		t.Errorf("harness context names %q with no repository: %q", unwanted, got)
+		t.Errorf("environment context names %q with no repository: %q", unwanted, got)
 	}
 }
 
 func TestAReadOnlyPathHoldingTheScratchReportsTheScratchAsWritable(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "tame-impala",
 		TmpDir:      "/state/farm/tame-impala",
@@ -863,13 +863,13 @@ func TestAReadOnlyPathHoldingTheScratchReportsTheScratchAsWritable(t *testing.T)
 		"Configured path /state/sessions is read-only.",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 }
 
 func TestTheShellReportsWhereItMayExecuteFiles(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -881,12 +881,12 @@ func TestTheShellReportsWhereItMayExecuteFiles(t *testing.T) {
 	want := "The shell can execute files under system directories, PATH directories, " +
 		"the workspace, HOME, and /tmp."
 	if !strings.Contains(got, want) {
-		t.Errorf("harness context does not contain %q: %q", want, got)
+		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 }
 
 func TestTheShellAndPathToolsReportSystemReadAccess(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -901,13 +901,13 @@ func TestTheShellAndPathToolsReportSystemReadAccess(t *testing.T) {
 		"The shell has the same write access, plus runtime devices.",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 }
 
 func TestAnUnconfinedShellDoesNotReportWhereItMayRead(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -918,15 +918,15 @@ func TestAnUnconfinedShellDoesNotReportWhereItMayRead(t *testing.T) {
 	})
 
 	if unwanted := "private process, terminal, resolver, and language-package cache files"; strings.Contains(got, unwanted) {
-		t.Errorf("harness context mentions %q with no sandbox: %q", unwanted, got)
+		t.Errorf("environment context mentions %q with no sandbox: %q", unwanted, got)
 	}
 	if want := "With --yolo the shell is unconfined; path tools stay limited to the paths above."; !strings.Contains(got, want) {
-		t.Errorf("harness context does not contain %q: %q", want, got)
+		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 }
 
 func TestYoloDoesNotReportDenyPatterns(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -939,14 +939,14 @@ func TestYoloDoesNotReportDenyPatterns(t *testing.T) {
 
 	for _, unwanted := range []string{"*.env", "deny pattern", "denied path"} {
 		if strings.Contains(got, unwanted) {
-			t.Errorf("harness context mentions %q under yolo: %q", unwanted, got)
+			t.Errorf("environment context mentions %q under yolo: %q", unwanted, got)
 		}
 	}
 }
 
 func TestAnUnconfinedShellSaysWhatItLeavesBehindAndHowWorkOutlivesACall(t *testing.T) {
 	for _, isBackgroundShellGranted := range []bool{false, true} {
-		got := harnessContext(Config{
+		got := environmentContext(Config{
 			Workspace:              work.At("/workspace"),
 			SessionName:            "session-id",
 			TmpDir:                 "/state/farm/session",
@@ -959,7 +959,7 @@ func TestAnUnconfinedShellSaysWhatItLeavesBehindAndHowWorkOutlivesACall(t *testi
 
 		const leftBehind = "- A process that a bash call leaves running in its process group dies when the call ends"
 		if !strings.Contains(got, leftBehind) {
-			t.Errorf("background shell granted %v: harness context does not contain %q: %q", isBackgroundShellGranted, leftBehind, got)
+			t.Errorf("background shell granted %v: environment context does not contain %q: %q", isBackgroundShellGranted, leftBehind, got)
 		}
 		const survival = "set background=true for anything that must outlive the call"
 		if strings.Contains(got, survival) != isBackgroundShellGranted {
@@ -969,7 +969,7 @@ func TestAnUnconfinedShellSaysWhatItLeavesBehindAndHowWorkOutlivesACall(t *testi
 }
 
 func TestAnUnconfinedShellReportsNoExecutableDirectories(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -981,12 +981,12 @@ func TestAnUnconfinedShellReportsNoExecutableDirectories(t *testing.T) {
 	})
 
 	if unwanted := "may execute files"; strings.Contains(got, unwanted) {
-		t.Errorf("harness context mentions %q with no sandbox: %q", unwanted, got)
+		t.Errorf("environment context mentions %q with no sandbox: %q", unwanted, got)
 	}
 }
 
-func TestTheHarnessDisclosesThatABashCallTakesItsProcessesWithIt(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentDisclosesThatABashCallTakesItsProcessesWithIt(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:              work.At("/workspace"),
 		SessionName:            "session-id",
 		TmpDir:                 "/state/farm/session",
@@ -999,7 +999,7 @@ func TestTheHarnessDisclosesThatABashCallTakesItsProcessesWithIt(t *testing.T) {
 	want := "A process that a bash call leaves running dies when the call ends; set background=true " +
 		"for anything that must outlive the call"
 	if !strings.Contains(got, want) {
-		t.Errorf("harness context does not contain %q: %q", want, got)
+		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 }
 
@@ -1009,7 +1009,7 @@ func TestTheReadOnlyWorkspaceWorkflowHasItsOwnSection(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:              workspace,
 		SessionName:            "session-id",
 		TmpDir:                 "/state/farm/session",
@@ -1073,7 +1073,7 @@ func TestWaitingForTheUserFollowsWatcherAvailability(t *testing.T) {
 		"no inotifywait":      {isBackgroundShellGranted: true, hasInotifywait: false, expected: false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:              work.At("/workspace"),
 				SessionName:            "session-id",
 				TmpDir:                 "/state/farm/session",
@@ -1106,8 +1106,8 @@ func TestWaitingForTheUserFollowsWatcherAvailability(t *testing.T) {
 	}
 }
 
-func TestTheHarnessOffersNoBackgroundCallWithoutTasks(t *testing.T) {
-	got := harnessContext(Config{
+func TestTheEnvironmentOffersNoBackgroundCallWithoutTasks(t *testing.T) {
+	got := environmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -1118,10 +1118,10 @@ func TestTheHarnessOffersNoBackgroundCallWithoutTasks(t *testing.T) {
 
 	want := "A process that a bash call leaves running dies when the call ends"
 	if !strings.Contains(got, want) {
-		t.Errorf("harness context does not contain %q: %q", want, got)
+		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 	if unwanted := "background=true"; strings.Contains(got, unwanted) {
-		t.Errorf("harness context offers %q with no such tool: %q", unwanted, got)
+		t.Errorf("environment context offers %q with no such tool: %q", unwanted, got)
 	}
 }
 
@@ -1130,7 +1130,7 @@ func TestEveryConfiguredPathKindHasItsFileToolAccessDocumented(t *testing.T) {
 	t.Setenv("HOME", userHome)
 	homePath := filepath.Join(userHome, ".config", "git", "ignore")
 	outsideHomePath := filepath.Join(t.TempDir(), "git", "ignore")
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -1150,13 +1150,13 @@ func TestEveryConfiguredPathKindHasItsFileToolAccessDocumented(t *testing.T) {
 		"Configured home path " + outsideHomePath + " is read-only to path tools; it is outside the user's home, so it is not in private HOME.",
 	} {
 		if !strings.Contains(got, want) {
-			t.Errorf("harness context does not contain %q: %q", want, got)
+			t.Errorf("environment context does not contain %q: %q", want, got)
 		}
 	}
 }
 
 func TestABackgroundServiceIsReachableOnLoopbackInTheSandbox(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:              work.At("/workspace"),
 		SessionName:            "session-id",
 		TmpDir:                 "/state/farm/session",
@@ -1167,10 +1167,10 @@ func TestABackgroundServiceIsReachableOnLoopbackInTheSandbox(t *testing.T) {
 	})
 
 	if want := "A service started by a background bash call keeps running and stays reachable on 127.0.0.1"; !strings.Contains(got, want) {
-		t.Errorf("harness context does not contain %q: %q", want, got)
+		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 	if want := "The bash tool takes network=loopback (the default) or network=host"; !strings.Contains(got, want) {
-		t.Errorf("harness context does not contain %q: %q", want, got)
+		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 }
 
@@ -1188,7 +1188,7 @@ func TestTitlesFollowTheirTool(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:    work.At("/workspace"),
 				SessionName:  "session-id",
 				CurrentCaps:  caps.Read,
@@ -1198,7 +1198,7 @@ func TestTitlesFollowTheirTool(t *testing.T) {
 			for _, text := range []string{"# Titles", "title tool"} {
 				isPresent := strings.Contains(got, text)
 				if isPresent != test.isWanted {
-					t.Errorf("harness context presence of %q is %t, want %t: %q", text, isPresent, test.isWanted, got)
+					t.Errorf("environment context presence of %q is %t, want %t: %q", text, isPresent, test.isWanted, got)
 				}
 			}
 		})
@@ -1219,7 +1219,7 @@ func TestCommandsForTheUserAreOfferedAsBangBlocksOnlyWhenSomebodyCanTypeThem(t *
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:    work.At("/workspace"),
 				SessionName:  "session-id",
 				TmpDir:       "/state/farm/session",
@@ -1249,7 +1249,7 @@ func TestCommandsForTheUserAreOfferedAsBangBlocksOnlyWhenSomebodyCanTypeThem(t *
 }
 
 func TestAWorkspaceWithNoRepositoryIsCopiedAndMadeOneBeforeTheWork(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    systemWorkspace(t),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -1289,7 +1289,7 @@ func TestConfiguredPathsSayTheyAreShownWithSymlinksResolved(t *testing.T) {
 		"none":      {expected: false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:   work.At("/workspace"),
 				SessionName: "session-id",
 				TmpDir:      "/state/farm/session",
@@ -1308,7 +1308,7 @@ func TestConfiguredPathsSayTheyAreShownWithSymlinksResolved(t *testing.T) {
 func TestTheStateSaysWhetherTheSessionIsInteractive(t *testing.T) {
 	for name, isInteractive := range map[string]bool{"interactive": true, "non-interactive": false} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:   work.At("/workspace"),
 				SessionName: "session-id",
 				TmpDir:      "/state/farm/session",
@@ -1357,7 +1357,7 @@ func TestARefusedNetworkToolSaysHowItIsGranted(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:      work.At("/workspace"),
 				SessionName:    "session-id",
 				TmpDir:         "/state/farm/session",
@@ -1370,7 +1370,7 @@ func TestARefusedNetworkToolSaysHowItIsGranted(t *testing.T) {
 
 			for _, want := range testCase.wanted {
 				if !strings.Contains(got, want) {
-					t.Errorf("harness context does not contain %q: %q", want, got)
+					t.Errorf("environment context does not contain %q: %q", want, got)
 				}
 			}
 		})
@@ -1408,7 +1408,7 @@ func TestTheSubagentToolSaysWhetherItIsGrantedAndHow(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:    work.At("/workspace"),
 				SessionName:  "session-id",
 				TmpDir:       "/state/farm/session",
@@ -1421,7 +1421,7 @@ func TestTheSubagentToolSaysWhetherItIsGrantedAndHow(t *testing.T) {
 			state := strings.Index(got, "# State")
 			if testCase.want == "" {
 				if strings.Contains(got, "subagent tool") {
-					t.Errorf("harness context mentions a subagent tool nobody offered: %q", got)
+					t.Errorf("environment context mentions a subagent tool nobody offered: %q", got)
 				}
 				return
 			}
@@ -1460,7 +1460,7 @@ func TestTheShellIsToldItCanReadAndRunASharedSkill(t *testing.T) {
 		"unconfined shell": {skills: globalSkills, offeredTools: []string{"bash"}, isYolo: true, expected: false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:    work.At("/workspace"),
 				SessionName:  "session-id",
 				TmpDir:       "/state/farm/session",
@@ -1491,7 +1491,7 @@ func TestAWorkspaceInsideARepositoryIsKeptFromIt(t *testing.T) {
 
 	for name, isInteractive := range map[string]bool{"interactive": true, "non-interactive": false} {
 		t.Run(name, func(t *testing.T) {
-			got := harnessContext(Config{
+			got := environmentContext(Config{
 				Workspace:    work.At(workspaceDirectory),
 				SessionName:  "session-id",
 				TmpDir:       "/state/farm/session",
@@ -1525,7 +1525,7 @@ func TestARepositoryWorkspaceAppliesWithoutACeiling(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    workspace,
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -1539,12 +1539,12 @@ func TestARepositoryWorkspaceAppliesWithoutACeiling(t *testing.T) {
 		t.Errorf("a repository workspace is kept from a repository above it: %q", got)
 	}
 	if want := "Tell the user to apply it with: /!git apply <user's path to patch>"; !strings.Contains(got, want) {
-		t.Errorf("harness context does not contain %q: %q", want, got)
+		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 }
 
 func TestATaskEnabledPromptDescribesTheSupervisedCall(t *testing.T) {
-	got := harnessContext(Config{
+	got := environmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",

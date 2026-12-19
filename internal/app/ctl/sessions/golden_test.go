@@ -201,7 +201,7 @@ func goldenListings(now time.Time) []Listing {
 			Name:         "tame-impala",
 			Bytes:        1_288_490_188,
 			Status:       endedStatus,
-			Title:        "rename the harness to oh",
+			Title:        "rename the umwelt to oh",
 			WorkspaceDir: "/home/agent/florp/io",
 			ScratchDir:   "/state/farm/tame-impala",
 			SessionDir:   "/state/sessions/tame-impala.tgz",

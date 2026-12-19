@@ -40,10 +40,10 @@ func TestAMatchNeedsEveryCharacterInOrder(t *testing.T) {
 		paths, _ := matcher.Match(pathref.NewListing([]string{path}), query, 1)
 		return slices.Contains(paths, path)
 	}
-	if !matches("internal/app/harness/app.go", "harapp") {
+	if !matches("internal/app/umwelt/app.go", "umwapp") {
 		t.Error("a subsequence did not match")
 	}
-	if matches("internal/app/harness/app.go", "ppah") {
+	if matches("internal/app/umwelt/app.go", "ppah") {
 		t.Error("characters out of order matched")
 	}
 	if !matches("README.md", "readme") {
@@ -56,14 +56,14 @@ func TestAMatchNeedsEveryCharacterInOrder(t *testing.T) {
 
 func TestMatchRanksTheBestMatchFirst(t *testing.T) {
 	listing := pathref.NewListing([]string{
-		"internal/app/harness/main_test.go",
-		"internal/app/harness/app.go",
+		"internal/app/umwelt/main_test.go",
+		"internal/app/umwelt/app.go",
 		"internal/app/happy/pancakes.go",
 		"cmd/weather/main.go",
 	})
 
 	for query, want := range map[string]string{
-		"harapp": "internal/app/harness/app.go",
+		"umwapp": "internal/app/umwelt/app.go",
 		"main":   "cmd/weather/main.go",
 		"weat":   "cmd/weather/",
 		"":       "cmd/",
@@ -77,12 +77,12 @@ func TestMatchRanksTheBestMatchFirst(t *testing.T) {
 }
 
 func TestMatchListsADirectorysChildrenBeforeItsDescendants(t *testing.T) {
-	listing := pathref.NewListing([]string{"internal/app/harness/app.go", "internal/app/edit.go"})
+	listing := pathref.NewListing([]string{"internal/app/umwelt/app.go", "internal/app/edit.go"})
 
 	var matcher pathref.Matcher
 	got, _ := matcher.Match(listing, "internal/app/", 10)
 
-	want := []string{"internal/app/edit.go", "internal/app/harness/", "internal/app/harness/app.go"}
+	want := []string{"internal/app/edit.go", "internal/app/umwelt/", "internal/app/umwelt/app.go"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}

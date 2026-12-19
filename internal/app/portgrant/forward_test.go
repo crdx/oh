@@ -310,7 +310,7 @@ func TestAnAddressIsDerivedFromTheSessionNameAndIsAlwaysLoopback(t *testing.T) {
 	}
 }
 
-func TestWhatTheModelForwardsIsAnnouncedToTheHarness(t *testing.T) {
+func TestWhatTheModelForwardsIsAnnouncedToTheUmwelt(t *testing.T) {
 	var forwarded []uint16
 	ports := NewForwards(recordingForwarder(&forwarded), testHost)
 	access := ports.ForModel()

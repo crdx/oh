@@ -1,0 +1,14 @@
+{"kind":"head","version":26,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"medium","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"go quiet halfway through the answer"}}
+{"kind":"event","event":{"kind":"model_message","text":"Half an ans"}}
+{"kind":"event","event":{"kind":"request_retry","failure":{"kind":"generic_error","message":"stream idle for 0.2s"},"attempt":1}}
+{"kind":"event","event":{"kind":"model_message","text":"Through on the second attempt."}}
+{"kind":"item","payload":{"role":"user","content":"go quiet halfway through the answer"}}
+{"kind":"item","payload":{"role":"assistant","content":"Through on the second attempt."}}
+{"kind":"turn_completion","turn":{}}
+{"kind":"event","event":{"kind":"user_message","text":"carry on"}}
+{"kind":"event","event":{"kind":"model_message","text":"Carrying on."}}
+{"kind":"item","payload":{"role":"user","content":"carry on"}}
+{"kind":"item","payload":{"role":"assistant","content":"Carrying on."}}
+{"kind":"turn_completion","turn":{}}

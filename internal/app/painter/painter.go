@@ -710,7 +710,7 @@ func (self *Picasso) drawNotices(event agent.Event, draw func(submittedMessage))
 	}
 
 	for _, notice := range notices {
-		draw(submittedMessage{text: notice.Text, kind: sentHarnessSubmission, mark: notice.Mark, link: notice.Link})
+		draw(submittedMessage{text: notice.Text, kind: sentBotSubmission, mark: notice.Mark, link: notice.Link})
 	}
 }
 
@@ -719,7 +719,7 @@ func isJoinableNotice(event agent.Event) bool {
 }
 
 func (self *Picasso) drawSubmitted(message submittedMessage) {
-	if message.kind == sentHarnessSubmission {
+	if message.kind == sentBotSubmission {
 		self.drawSubmittedPanel(message)
 		return
 	}

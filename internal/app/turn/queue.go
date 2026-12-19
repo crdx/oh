@@ -7,7 +7,7 @@ const (
 	Replacement
 	AccessChange
 	AccessNotice
-	Poke
+	Continue
 )
 
 type PendingEntry struct {
@@ -15,7 +15,7 @@ type PendingEntry struct {
 	Replacement  bool
 	AccessChange bool
 	AccessNotice bool
-	Poke         bool
+	Continue     bool
 }
 
 type Queue struct {
@@ -32,7 +32,7 @@ func (self *Queue) MarkAccessChange() {
 }
 
 func (self *Queue) MarkSilentTurn() {
-	self.pendingEntry.Poke = true
+	self.pendingEntry.Continue = true
 }
 
 func (self *Queue) Clear() {
@@ -45,7 +45,7 @@ func (self *Queue) Drop() {
 
 func (self *Queue) Empty() bool {
 	return !self.pendingEntry.Replacement && !self.pendingEntry.AccessChange &&
-		!self.pendingEntry.AccessNotice && !self.pendingEntry.Poke
+		!self.pendingEntry.AccessNotice && !self.pendingEntry.Continue
 }
 
 func (self *Queue) Peek() PendingEntry {
@@ -63,8 +63,8 @@ func (self *Queue) Take() (Kind, string) {
 		return AccessChange, ""
 	case pendingEntry.AccessNotice:
 		return AccessNotice, ""
-	case pendingEntry.Poke:
-		return Poke, PokeMessage
+	case pendingEntry.Continue:
+		return Continue, ContinueMessage
 	default:
 		return None, ""
 	}

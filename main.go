@@ -1,7 +1,7 @@
 package main
 
-import "crdx.org/oh/internal/app/harness"
+import "crdx.org/oh/internal/app/umwelt"
 
 func main() {
-	harness.Main()
+	umwelt.Inhabit()
 }

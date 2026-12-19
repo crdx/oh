@@ -167,10 +167,10 @@ func TestTheHeightNeverShrinksWhileOpen(t *testing.T) {
 }
 
 func TestStartElisionKeepsTheTailOfAnOption(t *testing.T) {
-	menu := opened([]dropdown.Option{{Label: "internal/app/harness/app.go"}}, 1)
+	menu := opened([]dropdown.Option{{Label: "internal/app/umwelt/app.go"}}, 1)
 	menu.SetElision(dropdown.ElideStart)
 
-	if got := plainRows(menu, 14); got[0] != "› …ness/app.go" {
+	if got := plainRows(menu, 14); got[0] != "› …welt/app.go" {
 		t.Errorf("drew %q", got[0])
 	}
 
@@ -307,10 +307,10 @@ func TestANarrowRowCutsTheDetailBeforeTheLabel(t *testing.T) {
 }
 
 func TestAStartElidedLabelKeepsItsTailBesideADetail(t *testing.T) {
-	menu := opened([]dropdown.Option{{Label: "internal/app/harness/app.go", Detail: "The app."}}, 1)
+	menu := opened([]dropdown.Option{{Label: "internal/app/umwelt/app.go", Detail: "The app."}}, 1)
 	menu.SetElision(dropdown.ElideStart)
 
-	if got := plainRows(menu, 14); got[0] != "› …ness/app.go" {
+	if got := plainRows(menu, 14); got[0] != "› …welt/app.go" {
 		t.Errorf("drew %q", got[0])
 	}
 }

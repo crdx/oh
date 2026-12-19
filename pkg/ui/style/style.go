@@ -70,8 +70,8 @@ var (
 	Subtle        Style = Dim
 	ScrolledInput Style = Dim
 
-	Harness Style = noteBackground()
-	User    Style = userBackground()
+	Note Style = noteBackground()
+	User Style = userBackground()
 
 	Skill Style = skill()
 

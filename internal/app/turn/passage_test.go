@@ -37,8 +37,8 @@ func TestAPassageOfTimeIsToldInItsLargestUnit(t *testing.T) {
 }
 
 func TestOnlyAPassageOfTimeIsToldAsOne(t *testing.T) {
-	if notice, isSaid := PassageNotice(PokeEvent()); isSaid {
-		t.Errorf("a poke was told as %q", notice)
+	if notice, isSaid := PassageNotice(ContinueRequestEvent()); isSaid {
+		t.Errorf("a continue request was told as %q", notice)
 	}
 	if notice, isSaid := PassageNotice(agent.Event{Kind: TimePassage, State: []byte("{")}); isSaid {
 		t.Errorf("an unreadable passage was told as %q", notice)

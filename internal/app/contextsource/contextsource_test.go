@@ -8,9 +8,9 @@ func TestContextSourcesEstimateTokensFromBytes(t *testing.T) {
 		t.Errorf("got file source %+v", file)
 	}
 
-	harness := KindFromBytes(HarnessInstructions, 1_400)
-	if harness.Key() != string(HarnessInstructions) || harness.EstimatedTokens != 501 {
-		t.Errorf("got harness source %+v", harness)
+	umwelt := KindFromBytes(EnvironmentInstructions, 1_400)
+	if umwelt.Key() != string(EnvironmentInstructions) || umwelt.EstimatedTokens != 501 {
+		t.Errorf("got umwelt source %+v", umwelt)
 	}
 }
 
@@ -31,16 +31,16 @@ func TestASourceIsKeyedByItsPathOrElseItsKind(t *testing.T) {
 
 func TestPromptPartsRenderTheSameTextForThePromptAndItsSources(t *testing.T) {
 	parts := PromptParts{
-		{Source: string(HarnessInstructions), Text: "left"},
+		{Source: string(EnvironmentInstructions), Text: "left"},
 		{Text: "# Project Context"},
 		{Source: "/workspace/AGENTS.md", Text: "outside"},
-		{Source: string(HarnessInstructions), Text: "right"},
+		{Source: string(EnvironmentInstructions), Text: "right"},
 	}
 	if got := parts.Text(); got != "left\n\n# Project Context\n\noutside\n\nright" {
 		t.Errorf("prompt = %q", got)
 	}
 	got := parts.Texts()
-	if len(got) != 2 || got[string(HarnessInstructions)] != "left\n\nright" || got["/workspace/AGENTS.md"] != "outside" {
+	if len(got) != 2 || got[string(EnvironmentInstructions)] != "left\n\nright" || got["/workspace/AGENTS.md"] != "outside" {
 		t.Errorf("texts = %q", got)
 	}
 }

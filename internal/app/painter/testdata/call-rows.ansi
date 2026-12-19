@@ -323,7 +323,7 @@
 [3m[38;2;150;152;150mWriting the d…[0m[0m [38;2;76;154;44m✓[0m
 
 ── shell with a long command · 120 columns
-[3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-diff=plain -- internal/app/harness/testdat[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 103L 28M[0m
+[3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-diff=plain -- internal/app/umwelt/testdata[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 103L 28M[0m
 
 ── shell with a long command · 80 columns
 [3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-di[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 103L 28M[0m

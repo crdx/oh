@@ -136,19 +136,19 @@ func TestListingSaysWhatIsOpenOrThatNothingIs(t *testing.T) {
 	}
 }
 
-func TestARefusalFromTheHarnessReachesTheModel(t *testing.T) {
+func TestARefusalFromTheUmweltReachesTheModel(t *testing.T) {
 	refused := errors.New("port 8080 is already forwarded")
 	ports := &recordedPorts{refusal: refused}
 
 	if _, err := run(ports, Args{Action: actionAdd, Port: 8080}); !errors.Is(err, refused) {
-		t.Errorf("got %v, want the harness's reason", err)
+		t.Errorf("got %v, want the umwelt's reason", err)
 	}
 	if _, err := run(ports, Args{Action: actionRemove, Port: 8080}); !errors.Is(err, refused) {
-		t.Errorf("got %v, want the harness's reason", err)
+		t.Errorf("got %v, want the umwelt's reason", err)
 	}
 }
 
-func TestACallIsRefusedBeforeItReachesTheHarness(t *testing.T) {
+func TestACallIsRefusedBeforeItReachesTheUmwelt(t *testing.T) {
 	for name, args := range map[string]Args{
 		"unknown action":    {Action: "forward", Port: 8080},
 		"no port":           {Action: actionAdd},

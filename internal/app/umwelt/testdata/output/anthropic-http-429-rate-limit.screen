@@ -1,0 +1,11 @@
+
+ receive a rate limit asking for longer than the umwelt will wait
+
+
+HTTP 429: rate limit exceeded
+
+
+ continue after the rate limit
+
+
+Resumed.

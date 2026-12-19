@@ -26,7 +26,7 @@ func paintedRows() *fakeList {
 			"thick-poodle    add support for reasoning traces",
 			"funny-badger    the cancelled turn leaves a tool call unanswered",
 			"able-dolphin    (untitled)",
-			"tame-impala     rename the harness to oh",
+			"tame-impala     rename the umwelt to oh",
 		},
 		unrunnable: []bool{true, false, false, false, false},
 	}

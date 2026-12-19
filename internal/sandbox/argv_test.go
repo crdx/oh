@@ -35,7 +35,7 @@ func TestArgvRefusesUnconfinedExecution(t *testing.T) {
 	}
 }
 
-func TestUnconfinedArgvRunsInTheHarnessUserNamespace(t *testing.T) {
+func TestUnconfinedArgvRunsInTheUmweltUserNamespace(t *testing.T) {
 	own, err := os.Readlink("/proc/self/ns/user")
 	if err != nil {
 		t.Skipf("no user namespace to compare: %v", err)

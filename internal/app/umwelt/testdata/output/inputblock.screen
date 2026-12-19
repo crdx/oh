@@ -1,0 +1,202 @@
+=== dropdown at 20 columns ===
+── workspace ───────
+have a look at @umwe
+› …ernal/app/umwelt/
+  …app/umwelt/app.go
+  …pp/umwelt/main.go
+  …welt/main_test.go
+  …umwelt/pathref.go
+  …p/umwelt/print.go
+  …/umwelt/replay.go
+  ⋮ 14 more
+───── tame-impala ──
+=== dropdown at 80 columns ===
+── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
+have a look at @umwe
+› internal/app/umwelt/
+  internal/app/umwelt/app.go
+  internal/app/umwelt/main.go
+  internal/app/umwelt/main_test.go
+  internal/app/umwelt/pathref.go
+  internal/app/umwelt/print.go
+  internal/app/umwelt/replay.go
+  ⋮ 14 more
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== dropdown beneath framed feedback at 80 columns ===
+ ╭────────────────────────────────────────────────────────────────────────────╮
+ │ Command not found: /unknown                                                │
+─┴── workspace ─────────────── GPT Sol 5.6 ▫▫▫▪·· ────────────────────────────┴─
+have a look at @umwe
+› internal/app/umwelt/
+  internal/app/umwelt/app.go
+  internal/app/umwelt/main.go
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== dropdown scrolled at 80 columns ===
+── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
+have a look at @umwe
+  internal/app/umwelt/main.go
+  internal/app/umwelt/main_test.go
+  internal/app/umwelt/pathref.go
+  internal/app/umwelt/print.go
+  internal/app/umwelt/replay.go
+  internal/app/umwelt/testdata/
+› internal/app/umwelt/turn.go
+  ⋮ 2 above, 12 below
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== dropdown with details at 13 columns ===
+── workspace
+have a look a
+t @umwe
+  /conf    e…
+› /copy    c…
+  /export  e…
+  /open
+── ··✦ ──────
+=== dropdown with details at 30 columns ===
+── workspace ─ GPTS5.6 ▫▫▫▪··
+have a look at @umwe
+  /conf    edit the config an…
+› /copy    copy a target to t…
+  /export  export the transcr…
+  /open
+─────── tame-impala ─ 00:00 ──
+=== dropdown with details at 80 columns ===
+── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
+have a look at @umwe
+  /conf    edit the config and global instructions
+› /copy    copy a target to the clipboard
+  /export  export the transcript of the whole session
+  /open
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== dropdown with details at 9 columns ===
+ GPTS5.6
+have a lo
+ok at @um
+we
+  /conf
+› /copy
+  /export
+  /open
+── ··✦ ──
+=== dropdown with few options at 80 columns ===
+── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
+have a look at @umwe
+  internal/app/umwelt/
+› internal/app/umwelt/app.go
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== dropdown without options at 80 columns ===
+── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
+have a look at @umwe
+  no matching paths
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== framed feedback at 40 columns ===
+ ╭────────────────────────────────────╮
+ │ Command not found: /unknown        │
+─┴── workspace ─ GPT Sol 5.6 ▫▫▫▪·· ──┴─
+> what is the weather
+── ··✦ ─ 0m 0m ── tame-impala ─ 00:00 ──
+=== framed feedback at 50 columns ===
+ ╭──────────────────────────────────────────────╮
+ │ Command not found: /unknown                  │
+─┴── workspace ─ GPT Sol 5.6 ▫▫▫▪·· ────────────┴─
+> what is the weather
+── ··✦ ─ 0m 0m ─ rxw snlg ─ tame-impala ─ 00:00 ──
+=== framed feedback at 60 columns ===
+ ╭────────────────────────────────────────────────────────╮
+ │ Command not found: /unknown                            │
+─┴── workspace ───── GPT Sol 5.6 ▫▫▫▪·· ──────────────────┴─
+> what is the weather
+── ··✦ ─ 0m 0m ─ rxw snlg ─────────── tame-impala ─ 00:00 ──
+=== framed feedback at 80 columns ===
+ ╭────────────────────────────────────────────────────────────────────────────╮
+ │ Command not found: /unknown                                                │
+─┴── workspace ─────────────── GPT Sol 5.6 ▫▫▫▪·· ────────────────────────────┴─
+> what is the weather
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== one row at 20 columns ===
+── workspace ───────
+> what is the weathe
+r
+───── tame-impala ──
+=== one row at 30 columns ===
+── workspace ─ GPTS5.6 ▫▫▫▪··
+> what is the weather
+─────── tame-impala ─ 00:00 ──
+=== one row at 40 columns ===
+── workspace ─ GPT Sol 5.6 ▫▫▫▪·· ──────
+> what is the weather
+── ··✦ ─ 0m 0m ── tame-impala ─ 00:00 ──
+=== one row at 44 columns ===
+── workspace ─ GPT Sol 5.6 ▫▫▫▪·· ──────────
+> what is the weather
+── ··✦ ─ 0m 0m ────── tame-impala ─ 00:00 ──
+=== one row at 60 columns ===
+── workspace ─────── GPT Sol 5.6 ▫▫▫▪·· ────────────────────
+> what is the weather
+── ··✦ ─ 0m 0m ─ rxw snlg ─────────── tame-impala ─ 00:00 ──
+=== one row at 80 columns ===
+── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
+> what is the weather
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== one row simulated yolo at 80 columns ===
+── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
+> what is the weather
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== one row yolo at 80 columns ===
+── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
+> what is the weather
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== reverse history search at 20 columns ===
+────────────────────
+git diff
+───── tame-impala ──
+=== reverse history search at 30 columns ===
+── reverse-i-search: git ─────
+git diff
+─────── tame-impala ─ 00:00 ──
+=== reverse history search at 40 columns ===
+── reverse-i-search: git ───────────────
+git diff
+── ··✦ ─ 0m 0m ── tame-impala ─ 00:00 ──
+=== reverse history search at 44 columns ===
+── reverse-i-search: git ───────────────────
+git diff
+── ··✦ ─ 0m 0m ────── tame-impala ─ 00:00 ──
+=== reverse history search at 60 columns ===
+── reverse-i-search: git ─ GPT Sol 5.6 ▫▫▫▪·· ──────────────
+git diff
+── ··✦ ─ 0m 0m ─ rxw snlg ─────────── tame-impala ─ 00:00 ──
+=== reverse history search at 80 columns ===
+── reverse-i-search: git ───── GPT Sol 5.6 ▫▫▫▪·· ──────────────────────────────
+git diff
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ GPTS5.6 ─ ?% ──── tame-impala ─ 00:00 ──
+=== scrolled both ways at 20 columns ===
+─── GPTS5.6 ─ ↑ 2 ──
+> the third row
+> the fourth row
+───── tame-impala ──
+=== scrolled both ways at 30 columns ===
+── workspace ────────── ↑ 2 ──
+> the third row
+> the fourth row
+─ tame-impala ─ 00:00 ─ ↓ 7 ──
+=== scrolled both ways at 40 columns ===
+── workspace ─ GPTS5.6 ▫▫▫▪·· ─── ↑ 2 ──
+> the third row
+> the fourth row
+── ··✦ ──── tame-impala ─ 00:00 ─ ↓ 7 ──
+=== scrolled both ways at 44 columns ===
+── workspace ─ GPT Sol 5.6 ▫▫▫▪·· ─── ↑ 2 ──
+> the third row
+> the fourth row
+── ··✦ ──────── tame-impala ─ 00:00 ─ ↓ 7 ──
+=== scrolled both ways at 60 columns ===
+── workspace ─────── GPT Sol 5.6 ▫▫▫▪·· ───────────── ↑ 2 ──
+> the third row
+> the fourth row
+── ··✦ ─ 0m 0m ─ rxw snlg ───── tame-impala ─ 00:00 ─ ↓ 7 ──
+=== scrolled both ways at 80 columns ===
+── workspace ───────────────── GPT Sol 5.6 ▫▫▫▪·· ─────────────────────── ↑ 2 ──
+> the third row
+> the fourth row
+── ··✦ ─ 0m 0m ─ rxw snlg ─ workspace ─ ?% ──────── tame-impala ─ 00:00 ─ ↓ 7 ──

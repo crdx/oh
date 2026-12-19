@@ -40,8 +40,8 @@ const (
 )
 
 var (
-	projectContextNames    = []string{"AGENTS.md", "AGENTS.local.md"}
-	harnessContextTemplate = template.Must(template.New("harness").Funcs(template.FuncMap{
+	projectContextNames        = []string{"AGENTS.md", "AGENTS.local.md"}
+	environmentContextTemplate = template.Must(template.New("environment").Funcs(template.FuncMap{
 		"filesystem":               filesystem,
 		"filepathJoin":             filepath.Join,
 		"scopeRules":               scopeRules,
@@ -103,7 +103,7 @@ var (
 	`)))
 )
 
-type harnessContextTemplateData struct {
+type environmentContextTemplateData struct {
 	WorkspaceDir           string
 	SessionName            string
 	SessionsDir            string
@@ -205,11 +205,11 @@ func Load(config Config) (string, Sources, error) {
 			parts = append(parts, contextsource.PromptPart{Source: source, Text: text})
 		}
 	}
-	add(string(contextsource.HarnessInstructions), harnessContext(config))
+	add(string(contextsource.EnvironmentInstructions), environmentContext(config))
 	add(string(contextsource.ModelGuidance), GuidanceSection(config.Guidance))
 	files := projectFiles
 	if globalFile == nil {
-		add(string(contextsource.HarnessInstructions), defaultGlobalContext)
+		add(string(contextsource.EnvironmentInstructions), defaultGlobalContext)
 	} else {
 		add(globalFile.Path, globalFile.Body)
 		files = append([]File{*globalFile}, projectFiles...)
@@ -269,10 +269,10 @@ func readProjectContext(root *os.Root) ([]File, error) {
 	return files, nil
 }
 
-func harnessContext(config Config) string {
+func environmentContext(config Config) string {
 	currentCaps := config.CurrentCaps
 	isBackgroundShellGranted := config.BackgroundShellGranted && toolset.Offers(config.OfferedTools, shellToolName)
-	data := harnessContextTemplateData{
+	data := environmentContextTemplateData{
 		WorkspaceDir:           config.Workspace.GetDir(),
 		SessionName:            config.SessionName,
 		SessionsDir:            config.SessionsDir,
@@ -306,7 +306,7 @@ func harnessContext(config Config) string {
 	}
 
 	var renderedText strings.Builder
-	if err := harnessContextTemplate.Execute(&renderedText, data); err != nil {
+	if err := environmentContextTemplate.Execute(&renderedText, data); err != nil {
 		panic(err)
 	}
 	return strings.TrimSpace(renderedText.String())
@@ -332,7 +332,7 @@ func SkillShellRule() string {
 	return "The shell can read and execute files in every skill directory listed under Skills."
 }
 
-func titleSection(data harnessContextTemplateData) string {
+func titleSection(data environmentContextTemplateData) string {
 	if !data.TitleOffered {
 		return ""
 	}
@@ -346,7 +346,7 @@ func titleSection(data harnessContextTemplateData) string {
 	}, "\n") + "\n\n"
 }
 
-func scopeRules(data harnessContextTemplateData) string {
+func scopeRules(data environmentContextTemplateData) string {
 	extraPaths := data.ExtraPaths
 	dropsDirectory := data.DropsDirectory
 	isShellConfined := data.ShellOffered && !data.Yolo
@@ -543,7 +543,7 @@ func sandboxHeader(isYolo bool, isShellOffered bool) string {
 	`) + "\n"
 }
 
-func networkSection(data harnessContextTemplateData) string {
+func networkSection(data environmentContextTemplateData) string {
 	rules := networkRules(data)
 	if rules == "" {
 		return ""
@@ -552,7 +552,7 @@ func networkSection(data harnessContextTemplateData) string {
 	return "# Network\n\n" + rules + "\n\n"
 }
 
-func stateRules(data harnessContextTemplateData) string {
+func stateRules(data environmentContextTemplateData) string {
 	lines := []string{
 		workspaceStateRule("The workspace ("+data.WorkspaceDir+")", data.WorkspaceWritable),
 	}
@@ -624,7 +624,7 @@ func backgroundSurvival(isBackgroundShellGranted bool) string {
 	return "; set background=true for anything that must outlive the call"
 }
 
-func networkRules(data harnessContextTemplateData) string {
+func networkRules(data environmentContextTemplateData) string {
 	if !data.ShellOffered {
 		return strings.Join(networkToolRules(data), "\n")
 	}
@@ -687,7 +687,7 @@ func unreachableRule(text string, canRequest bool) string {
 	return "- " + strutil.Capitalise(text)
 }
 
-func networkToolRules(data harnessContextTemplateData) []string {
+func networkToolRules(data environmentContextTemplateData) []string {
 	var lines []string
 
 	if data.LookupOffered {
@@ -755,7 +755,7 @@ func hostNetworkRules(isNetworkGranted bool, isInteractive bool) []string {
 	)
 }
 
-func scratchRules(data harnessContextTemplateData) string {
+func scratchRules(data environmentContextTemplateData) string {
 	var lines []string
 
 	if data.Yolo {
@@ -776,7 +776,7 @@ func scratchRules(data harnessContextTemplateData) string {
 	return strings.Join(lines, "\n")
 }
 
-func waitingForUserSection(data harnessContextTemplateData) string {
+func waitingForUserSection(data environmentContextTemplateData) string {
 	if !data.WatcherAvailable {
 		return ""
 	}
@@ -792,7 +792,7 @@ func waitingForUserSection(data harnessContextTemplateData) string {
 	}, "\n") + "\n\n"
 }
 
-func userCommandSection(data harnessContextTemplateData) string {
+func userCommandSection(data environmentContextTemplateData) string {
 	if !data.Conditions.Interactive {
 		return ""
 	}
@@ -808,7 +808,7 @@ func userCommandSection(data harnessContextTemplateData) string {
 	}, "\n") + "\n\n"
 }
 
-func readOnlyWorkspaceSection(data harnessContextTemplateData) string {
+func readOnlyWorkspaceSection(data environmentContextTemplateData) string {
 	if !data.ShellOffered || data.Yolo {
 		return ""
 	}
@@ -856,7 +856,7 @@ func readOnlyWorkspaceSection(data harnessContextTemplateData) string {
 	return strings.Join(lines, "\n")
 }
 
-func patchHandoffRule(data harnessContextTemplateData) string {
+func patchHandoffRule(data environmentContextTemplateData) string {
 	if data.Conditions.Interactive {
 		return "    - Tell the user to apply it with: /!" + ceilingPrefix(data) + "git apply <user's path to patch>"
 	}
@@ -864,11 +864,11 @@ func patchHandoffRule(data harnessContextTemplateData) string {
 	return "    - Tell the user to apply it with: cd <workspace> && " + ceilingPrefix(data) + "git apply <user's path to patch>"
 }
 
-func applyCommand(data harnessContextTemplateData) string {
+func applyCommand(data environmentContextTemplateData) string {
 	return ceilingPrefix(data) + "git -C <workspace> apply"
 }
 
-func ceilingPrefix(data harnessContextTemplateData) string {
+func ceilingPrefix(data environmentContextTemplateData) string {
 	if data.IsRepository {
 		return ""
 	}

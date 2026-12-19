@@ -15,7 +15,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 )
 
-func TestEveryHarnessNoticeIsToldAsTheKindOfNoteItIs(t *testing.T) {
+func TestEveryBotMessageIsToldAsTheKindOfNoteItIs(t *testing.T) {
 	for kind, want := range map[agent.Kind]agent.NoteKind{
 		caps.ModeChange:                    agent.EnvironmentNote,
 		conditions.Change:                  agent.EnvironmentNote,
@@ -25,7 +25,7 @@ func TestEveryHarnessNoticeIsToldAsTheKindOfNoteItIs(t *testing.T) {
 		portgrant.ForwardChange:            agent.EnvironmentNote,
 		turn.TimePassage:                   agent.EnvironmentNote,
 		hostcommand.Ran:                    agent.HostCommandNote,
-		turn.HarnessPoke:                   agent.PokeNote,
+		turn.ContinueRequest:               agent.ContinueNote,
 		subagentrecord.ReportsDelivered:    agent.SubagentNote,
 		subagentrecord.AccessWithdrawnStop: agent.SubagentNote,
 		agent.UserMessageEvent:             "",
@@ -47,7 +47,7 @@ func TestEveryHarnessNoticeIsToldAsTheKindOfNoteItIs(t *testing.T) {
 	}
 }
 
-func TestEveryHarnessNoticeIsToldAsSomeKindOfNote(t *testing.T) {
+func TestEveryBotMessageIsToldAsSomeKindOfNote(t *testing.T) {
 	for kind, spec := range specs {
 		if spec.IsNotice() != (spec.NoteKind != "") {
 			t.Errorf("%s: is a notice %t, but is told as note %q", kind, spec.IsNotice(), spec.NoteKind)

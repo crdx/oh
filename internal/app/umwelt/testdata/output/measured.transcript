@@ -1,0 +1,48 @@
+=== written down ===
+# Conversation
+
+- **Session:** `tame-impala`
+- **Started:** `2001-01-01T00:00:00Z`
+- **Model:** `gpt-5.6-sol`
+- **Effort:** `high`
+- **Provider:** `codex`
+- **Workspace:** `/workspace`
+- **Tool detail:** `jq 'select(.event.id == "<id>")' session.jsonl`, for the `[id]` of any call
+
+## User · +0s
+
+do one of everything so I can see what each call says about itself
+
+## Assistant · +1s
+
+One of each, then.
+
+## Tool calls · +2s
+
+```
+bash: COUNT=0; for NAME in *.go; do COUNT=$((COUNT + 1)); done; echo $COUNT [ok, 3 lines, 96B, 2s CPU, 700M peak, call_1]
+ls [ok, 2 lines, call_2]
+read: diagram.png [ok, 180K, ~1.6Kt, call_3]
+edit: screen.go [ok, +12 −5, call_4]
+grep: ^func\\s+(New|Draw)[A-Z]\\w{2,8}\\( [ok, 7 lines, 240B of 9.38K, truncated, call_5]
+read: README.md [ok, 3 lines, 52B, ~100t, call_6]
+```
+
+## Assistant · +14s
+
+Here is a script, and a pattern beside it:
+
+```bash
+for NAME in $(ls *.go); do
+    COUNT=$(grep -c "func" "$NAME")
+    echo "$NAME has $COUNT"
+done
+```
+
+```regexp
+^\\s*(func|type)\\s+\\w{3,12}\\(
+```
+
+## Assistant · +15s
+
+That is one call of every kind the umwelt knows how to measure.
