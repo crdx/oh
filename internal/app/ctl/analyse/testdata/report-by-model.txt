@@ -41,12 +41,12 @@ Total                                 5     22       24       21         56     
 
 Faults
 
-Provider    Model              Retries  Interruptions  Failures  Compression rejections  Silent turns  Rewrites  Rebuilds  Rebuilt tokens
-Anthropic   claude-haiku-5-5         0              2         0                       0             1         0         0              0t
-Anthropic   claude-sonnet-4-6        1              0         0                       2             0         0         1            15Kt
-Codex       gpt-5.6-sol              3              0         1                       1             0         2         3            30Kt
-Openrouter  kimi-k2-thinking         0              0         1                       0             0         0         0              0t
-Total                                4              2         2                       3             1         2         4            45Kt
+Provider    Model              Retries  Interruptions  Failures  Compression rejections  Silent turns  Rewrites
+Anthropic   claude-haiku-5-5         0              2         0                       0             1         0
+Anthropic   claude-sonnet-4-6        1              0         0                       2             0         0
+Codex       gpt-5.6-sol              3              0         1                       1             0         2
+Openrouter  kimi-k2-thinking         0              0         1                       0             0         0
+Total                                4              2         2                       3             1         2
 
 Tools
 

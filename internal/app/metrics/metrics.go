@@ -66,9 +66,6 @@ func (self *Tracker) BeginTurn() {
 }
 
 func (self *Tracker) Record(event agent.Event) {
-	if event.Kind == agent.CacheRebuildEvent {
-		return
-	}
 	hasInput := event.Usage != nil && event.Usage.InputTokens > 0
 	if hasInput {
 		self.inputTokens = event.Usage.InputTokens
@@ -103,10 +100,6 @@ func (self *Tracker) Restore(events []agent.Event, turns []session.TurnSummary) 
 	self.cacheAskedTokens = 0
 
 	for _, event := range events {
-		if event.Kind == agent.CacheRebuildEvent {
-			continue
-		}
-
 		self.accumulate(event)
 	}
 

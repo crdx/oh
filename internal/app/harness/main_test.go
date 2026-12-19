@@ -9291,7 +9291,7 @@ func TestNothingIsMarkedWhereAConversationIsPreviewedInsideAMenu(t *testing.T) {
 		events = append(events, *entry.Event)
 	}
 
-	drawn := preview.DrawSession(&store.Session{Events: events}, layOutWorkspace(t), money.Currency{}, replayColumns, preview.Options{})
+	drawn := preview.DrawSession(&store.Session{Events: events}, layOutWorkspace(t), replayColumns, preview.Options{})
 
 	if found := strings.Contains(strings.Join(drawn, "\n"), escape.MessageMark); found {
 		t.Error("a previewed conversation marked rows the menu draws wherever it likes")
@@ -11863,62 +11863,6 @@ func TestReloadingConfigRedrawsEarlierThoughtsInTheNewRendering(t *testing.T) {
 	}
 }
 
-func TestReloadingConfigRedrawsOnlyForTogglesThatChangeTheDrawing(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "config.toml")
-	writeLiveConfig(t, path, "")
-
-	var screenOutput bytes.Buffer
-	self := testConversation(t, &screenOutput)
-	prepareLiveConfig(t, self, path)
-	self.recordedEvents = []agent.Event{{Kind: agent.UserMessageEvent, Text: "an earlier message"}}
-
-	for _, test := range []struct {
-		body      string
-		isRedrawn bool
-	}{
-		{body: "[experimental]\nenter_interrupts = true\n", isRedrawn: false},
-		{body: "[experimental]\nenter_interrupts = true\ncache_miss_notices = true\n", isRedrawn: true},
-	} {
-		beforeReload := screenOutput.Len()
-		writeLiveConfig(t, path, test.body)
-		settleLiveConfig(t, self)
-		if isRedrawn := strings.Contains(style.Plain(screenOutput.String()[beforeReload:]), "an earlier message"); isRedrawn != test.isRedrawn {
-			t.Errorf("reloading %q redrew the conversation: %t, want %t", test.body, isRedrawn, test.isRedrawn)
-		}
-	}
-}
-
-func TestANewExchangeRateRedrawsOnlyAConversationWithAPrice(t *testing.T) {
-	for _, test := range []struct {
-		name      string
-		events    []agent.Event
-		isRedrawn bool
-	}{
-		{name: "no price", events: []agent.Event{{Kind: agent.UserMessageEvent, Text: "an earlier message"}}},
-		{
-			name: "a cache rebuild",
-			events: []agent.Event{
-				{Kind: agent.UserMessageEvent, Text: "an earlier message"},
-				{Kind: agent.CacheRebuildEvent},
-			},
-			isRedrawn: true,
-		},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			var screenOutput bytes.Buffer
-			self := testConversation(t, &screenOutput)
-			self.currency = newCurrencyState("GBP", money.Dollar(), false)
-			self.display.tariff.Currency = money.Dollar()
-			self.recordedEvents = test.events
-
-			self.currencyRefreshed(money.Refresh{Code: "GBP", Currency: money.In("GBP", 0.5)})
-			if isRedrawn := strings.Contains(style.Plain(screenOutput.String()), "an earlier message"); isRedrawn != test.isRedrawn {
-				t.Errorf("the new rate redrew the conversation: %t, want %t", isRedrawn, test.isRedrawn)
-			}
-		})
-	}
-}
-
 type reloadRedraw struct {
 	before string
 	after  string
@@ -11947,34 +11891,6 @@ func reloadRedrawStream(t *testing.T, scenario reloadRedraw, isReloaded bool) st
 	return screenOutput.String()
 }
 
-var aCacheRebuild = agent.Event{
-	Kind:  agent.CacheRebuildEvent,
-	Name:  string(agent.CacheRebuilt),
-	Usage: &agent.Usage{Cache: &agent.CacheUsage{WriteTokens: 40_000}},
-}
-
-func exchangeRateStream(t *testing.T, isRefreshed bool) string {
-	t.Helper()
-
-	path := filepath.Join(t.TempDir(), "config.toml")
-	writeLiveConfig(t, path, "[experimental]\ncache_miss_notices = true\n")
-	var screenOutput bytes.Buffer
-	self := testConversation(t, &screenOutput)
-	self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
-	self.inputLine = edit.NewInput(nil)
-	prepareLiveConfig(t, self, path)
-	self.currency = newCurrencyState("GBP", money.Dollar(), false)
-	self.display.tariff = painter.Tariff{Prices: &agent.TokenPrices{CacheWrite: 10}, Currency: money.Dollar()}
-	self.recordedEvents = []agent.Event{{Kind: agent.UserMessageEvent, Text: "carry on"}, aCacheRebuild}
-	self.replay()
-	if isRefreshed {
-		self.currencyRefreshed(money.Refresh{Code: "GBP", Currency: money.In("GBP", 0.5)})
-	}
-	self.show(self.inputLine)
-
-	return screenOutput.String()
-}
-
 func TestGoldenAReloadRedrawsWhatItChanges(t *testing.T) {
 	scenarios := map[string]reloadRedraw{
 		"a thought beside its call, set apart by the grouping": {
@@ -11987,16 +11903,8 @@ func TestGoldenAReloadRedrawsWhatItChanges(t *testing.T) {
 			after:  "[ui]\nreasoning = \"markdown\"\n",
 			events: aThoughtThenACall(structuredThought),
 		},
-		"a cache rebuild, noticed": {
-			before: "",
-			after:  "[experimental]\ncache_miss_notices = true\n",
-			events: []agent.Event{{Kind: agent.UserMessageEvent, Text: "carry on"}, aCacheRebuild},
-		},
 	}
-	passes := map[string]func() string{
-		"a cache rebuild, before a new exchange rate": func() string { return exchangeRateStream(t, false) },
-		"a cache rebuild, after a new exchange rate":  func() string { return exchangeRateStream(t, true) },
-	}
+	passes := map[string]func() string{}
 	for name, scenario := range scenarios {
 		passes[name+", before the reload"] = func() string { return reloadRedrawStream(t, scenario, false) }
 		passes[name+", after the reload"] = func() string { return reloadRedrawStream(t, scenario, true) }
@@ -12903,40 +12811,6 @@ func TestReloadingConfigChangesExperimentalToggles(t *testing.T) {
 
 	if self.experimental.IsEnabled(experimental.RedrawTimingFeedback) || !self.experimental.IsEnabled(experimental.EnterInterrupts) {
 		t.Error("the reloaded toggles did not take effect")
-	}
-}
-
-func TestReloadingCacheMissNoticesChangesAnExistingPainter(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "config.toml")
-	writeLiveConfig(t, path, "[experimental]\ncache_miss_notices = false\n")
-
-	var screenOutput bytes.Buffer
-	self := testConversation(t, &screenOutput)
-	prepareLiveConfig(t, self, path)
-	paint := self.newPainter(false)
-	event := agent.Event{
-		Kind:  agent.CacheRebuildEvent,
-		Name:  string(agent.CacheRebuilt),
-		Usage: &agent.Usage{Cache: &agent.CacheUsage{WriteTokens: 40_000}},
-	}
-	paint.DrawEvent(event)
-	if strings.Contains(screenOutput.String(), "Cache rebuilt:") {
-		t.Fatal("notice was drawn before the toggle was enabled")
-	}
-
-	writeLiveConfig(t, path, "[experimental]\ncache_miss_notices = true\n")
-	settleLiveConfig(t, self)
-	paint.DrawEvent(event)
-	if !strings.Contains(screenOutput.String(), "Cache rebuilt: 40Kt sent") {
-		t.Fatal("existing painter did not pick up the enabled toggle")
-	}
-
-	writeLiveConfig(t, path, "[experimental]\ncache_miss_notices = false\n")
-	settleLiveConfig(t, self)
-	before := strings.Count(screenOutput.String(), "Cache rebuilt:")
-	paint.DrawEvent(event)
-	if got := strings.Count(screenOutput.String(), "Cache rebuilt:"); got != before {
-		t.Error("existing painter did not pick up the disabled toggle")
 	}
 }
 
@@ -16185,7 +16059,7 @@ func TestSessionsComeFromJournalParsing(t *testing.T) {
 }
 
 func TestChoosingWithoutStoredSessionsFails(t *testing.T) {
-	if _, err := sessions.Choose(t.TempDir(), work.At(t.TempDir()), money.Dollar(), nil, menu.NewAlternateScreen(io.Discard)); err == nil {
+	if _, err := sessions.Choose(t.TempDir(), work.At(t.TempDir()), nil, menu.NewAlternateScreen(io.Discard)); err == nil {
 		t.Error("expected an empty session list to fail")
 	}
 }
@@ -16235,7 +16109,7 @@ func TestChoosingASessionFromANewerOhAdvisesAnUpgrade(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, err := sessions.Choose(directory, work.At(t.TempDir()), money.Dollar(), nil, menu.NewAlternateScreen(io.Discard))
+	_, err := sessions.Choose(directory, work.At(t.TempDir()), nil, menu.NewAlternateScreen(io.Discard))
 	if err == nil {
 		t.Fatal("expected the newer session to be refused")
 	}
@@ -16251,7 +16125,7 @@ func TestChoosingAnOutdatedSessionAdvisesMigration(t *testing.T) {
 	directory := t.TempDir()
 	writeStoredJournal(t, directory, "able-dolphin", "2026-08-01T00:00:00Z")
 
-	_, err := sessions.Choose(directory, work.At(t.TempDir()), money.Dollar(), nil, menu.NewAlternateScreen(io.Discard))
+	_, err := sessions.Choose(directory, work.At(t.TempDir()), nil, menu.NewAlternateScreen(io.Discard))
 	if err == nil {
 		t.Fatal("expected the outdated session to be refused")
 	}
@@ -18247,9 +18121,7 @@ type sessionGoldenScenario struct {
 	Effort                 string                    `toml:"effort"`
 	IsFast                 bool                      `toml:"fast"`
 	IdleAfter              string                    `toml:"idle-after"`
-	Asleep                 string                    `toml:"asleep"`
 	Grouping               output.Grouping           `toml:"grouping"`
-	CacheMissNotices       bool                      `toml:"cache-miss-notices"`
 	Hostname               string                    `toml:"hostname"`
 	FirstTokenError        string                    `toml:"first-token-error"`
 	CredentialRefresh      string                    `toml:"credential-refresh"`
@@ -18468,12 +18340,8 @@ func (self sessionGoldenScenario) prices() *agent.TokenPrices {
 	}
 }
 
-func (self sessionGoldenScenario) toggles() map[string]any {
-	return map[string]any{string(experimental.CacheMissNotices): self.CacheMissNotices}
-}
-
 func (self sessionGoldenScenario) display() displayState {
-	return displayState{modelName: self.Model, tariff: painter.Tariff{Prices: self.prices(), Currency: money.Dollar()}}
+	return displayState{modelName: self.Model}
 }
 
 func (self sessionGoldenScenario) screen(writer io.Writer) *output.Screen {
@@ -18600,36 +18468,6 @@ func sessionGoldenProviderFor(
 	}
 
 	return provider
-}
-
-func newSessionGoldenClock(t *testing.T, scenario sessionGoldenScenario) func(*agent.Agent) {
-	t.Helper()
-
-	if scenario.Asleep == "" {
-		return func(*agent.Agent) {}
-	}
-
-	sleepBetweenRequests, err := time.ParseDuration(scenario.Asleep)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	var mutex sync.Mutex
-	var sleepSoFar time.Duration
-
-	clock := func() time.Time {
-		mutex.Lock()
-		defer mutex.Unlock()
-
-		at := time.Now().Add(sleepSoFar)
-		sleepSoFar += sleepBetweenRequests
-
-		return at
-	}
-
-	return func(assistant *agent.Agent) {
-		assistant.TakeTimeFrom(clock)
-	}
 }
 
 func newSessionGoldenProvider(
@@ -19772,8 +19610,6 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		firstTools,
 	)
 	firstAssistant.TakeRetryWaitsAtOnce()
-	settleClock := newSessionGoldenClock(t, scenario)
-	settleClock(firstAssistant)
 	var firstScreenOutput bytes.Buffer
 	firstHarness = &App{
 		agent:        firstAssistant,
@@ -19781,7 +19617,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		recorder:     record.New(log),
 		forwards:     goldenPorts,
 		display:      scenario.display(),
-		experimental: experimental.New(scenario.toggles()),
+		experimental: experimental.New(nil),
 		nudge:        builtInConfig(t).Input.Nudge,
 		children:     childState{manager: firstChildManager},
 		tasks:        firstTaskManager,
@@ -19904,14 +19740,12 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		restoredTools.OfferedTools,
 	)
 	resumedAssistant.TakeRetryWaitsAtOnce()
-	settleClock(resumedAssistant)
 	if err := resumedAssistant.RestoreState(storedSession.Events); err != nil {
 		t.Fatal(err)
 	}
 	if err := resumedAssistant.Load(storedSession.Items); err != nil {
 		t.Fatal(err)
 	}
-	resumedAssistant.RestoreCache(storedSession.CacheReading)
 
 	log, err = store.Open(directory, sessionName)
 	if err != nil {
@@ -19927,7 +19761,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		recordedEvents: slices.Clone(storedSession.Events),
 		forwards:       goldenPorts,
 		display:        scenario.display(),
-		experimental:   experimental.New(scenario.toggles()),
+		experimental:   experimental.New(nil),
 		children: childState{
 			manager:   resumedChildManager,
 			directory: session.ChildrenDir(directory, sessionName),
@@ -20024,7 +19858,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		screen:         scenario.screen(&replayOutput),
 		recordedEvents: storedSession.Events,
 		display:        scenario.display(),
-		experimental:   experimental.New(scenario.toggles()),
+		experimental:   experimental.New(nil),
 	}
 	replayHarness.replay()
 
@@ -20042,7 +19876,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		recordedEvents: storedSession.Events,
 		runMode:        runMode{isPrinting: true},
 		display:        scenario.display(),
-		experimental:   experimental.New(scenario.toggles()),
+		experimental:   experimental.New(nil),
 	}
 	printedReplayHarness.replay()
 
@@ -20615,7 +20449,7 @@ func drawPrintedSessionGoldenTurn(
 		recorder:     record.New(log),
 		runMode:      runMode{isPrinting: true},
 		display:      scenario.display(),
-		experimental: experimental.New(scenario.toggles()),
+		experimental: experimental.New(nil),
 	}
 	if len(restoredEvents) > 0 {
 		printedHarness.recordedEvents = slices.Clone(restoredEvents)

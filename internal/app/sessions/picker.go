@@ -19,13 +19,12 @@ import (
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/util/diskutil"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/ui/style"
 )
 
-func Choose(directory string, workspace *work.Space, currency money.Currency, terminal *os.File, alternateScreen *menu.AlternateScreen) (string, error) {
+func Choose(directory string, workspace *work.Space, terminal *os.File, alternateScreen *menu.AlternateScreen) (string, error) {
 	sessions, err := loadPickerSessions(directory, alternateScreen.Output())
 	if err != nil {
 		return "", err
@@ -46,7 +45,7 @@ func Choose(directory string, workspace *work.Space, currency money.Currency, te
 			return diskutil.RemoveAll(location.GetTmpDir(storedSession.Name))
 		},
 		Read: func(storedSession *picker.Session, room int) ([]string, error) {
-			return preview.Read(directory, storedSession.Name, currency, room)
+			return preview.Read(directory, storedSession.Name, room)
 		},
 		Measure: func(storedSession *picker.Session) int64 {
 			return Occupied(session.Dir(directory, storedSession.Name))

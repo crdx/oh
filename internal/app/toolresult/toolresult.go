@@ -11,7 +11,6 @@ import (
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/preview"
 	"crdx.org/oh/internal/app/taskrecord"
-	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/session"
 	"golang.org/x/term"
@@ -86,7 +85,6 @@ func view(directory string, url string, columns int) (string, error) {
 		rows, err := preview.Read(
 			session.ChildrenDir(directory, reference.SessionName),
 			reference.SubagentName,
-			money.Dollar(),
 			columns,
 		)
 		if err != nil {

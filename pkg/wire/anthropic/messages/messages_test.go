@@ -4,8 +4,6 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
-
-	"crdx.org/oh/pkg/agent"
 )
 
 func assistantItem(text string) json.RawMessage {
@@ -129,10 +127,6 @@ func TestTheCacheLifetimeIsLeftToTheEndpoint(t *testing.T) {
 
 	if string(asked) != `{"type":"ephemeral"}` {
 		t.Errorf("the breakpoint asks for %s, want nothing beyond an ephemeral breakpoint", asked)
-	}
-
-	if _, isReported := any(&Client{}).(agent.CacheLifetimeReporter); isReported {
-		t.Error("the client declares a cache lifetime it does not ask the endpoint for")
 	}
 }
 

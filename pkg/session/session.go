@@ -25,7 +25,7 @@ import (
 const journalTailChunk = 64 << 10
 
 const (
-	JournalFormat = 24
+	JournalFormat = 25
 	MetaFormat    = 3
 )
 
@@ -438,10 +438,8 @@ type Session struct {
 	Turns             []TurnSummary
 	HasIncompleteTurn bool
 	HasAbandonedTurn  bool
-	CacheReading      agent.CacheReading
 
-	committedItems        int
-	committedCacheReading agent.CacheReading
+	committedItems int
 }
 
 func Read(directory string, name string) (*Session, error) {
@@ -551,7 +549,6 @@ func (self *Session) take(line Line) {
 			if belongsToTurn(line.Event.Kind) {
 				self.HasIncompleteTurn = true
 			}
-			self.takeCacheReading(*line.Event, line.Time)
 		}
 	case Item:
 		self.Items = append(self.Items, line.Payload)
@@ -559,7 +556,6 @@ func (self *Session) take(line Line) {
 	case TurnCompletion:
 		self.TurnCompletions++
 		self.committedItems = len(self.Items)
-		self.committedCacheReading = self.CacheReading
 		self.HasIncompleteTurn = false
 		self.HasAbandonedTurn = false
 		if line.Turn != nil {
@@ -567,7 +563,6 @@ func (self *Session) take(line Line) {
 		}
 	case TurnAbandonment:
 		self.Items = self.Items[:self.committedItems]
-		self.CacheReading = self.committedCacheReading
 		self.HasIncompleteTurn = false
 		self.HasAbandonedTurn = true
 	}
@@ -575,7 +570,7 @@ func (self *Session) take(line Line) {
 
 func belongsToTurn(kind agent.Kind) bool {
 	switch kind {
-	case agent.UserMessageEvent, agent.SilentTurnEvent, agent.PrefixRewriteEvent, agent.CacheRebuildEvent,
+	case agent.UserMessageEvent, agent.SilentTurnEvent, agent.PrefixRewriteEvent,
 		agent.ModelReasoningEvent, agent.ModelMessageEvent, agent.ToolCallRequestEvent,
 		agent.ToolCallResultEvent, agent.InterruptionEvent, agent.RetryingEvent, agent.FailureEvent:
 		return true
@@ -584,14 +579,6 @@ func belongsToTurn(kind agent.Kind) bool {
 	}
 
 	return false
-}
-
-func (self *Session) takeCacheReading(event agent.Event, writtenAt time.Time) {
-	if event.Kind == agent.CacheRebuildEvent || event.Usage == nil || event.Usage.Cache == nil {
-		return
-	}
-
-	self.CacheReading = agent.CacheReading{ReadTokens: event.Usage.Cache.ReadTokens, At: writtenAt}
 }
 
 type Meta struct {

@@ -1,4 +1,4 @@
-{"kind":"head","version":24,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"medium","system_prompt":"You are a test assistant."}}
+{"kind":"head","version":25,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"medium","system_prompt":"You are a test assistant."}}
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"user_message","text":"receive a bad request whose body spans lines"}}
 {"kind":"event","event":{"kind":"request_retry","failure":{"kind":"http_status","http_status":400,"body":"upstream refused the request\nreason: the gateway is draining","media_type":"text/plain"},"attempt":1}}

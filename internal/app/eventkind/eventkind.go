@@ -65,11 +65,6 @@ var specs = map[agent.Kind]Spec{
 		Part:                output.NoticePart,
 		IsUndoneWithTheTurn: true,
 	},
-	agent.CacheRebuildEvent: {
-		Title:               "Cache rebuild",
-		Part:                output.NoticePart,
-		IsUndoneWithTheTurn: true,
-	},
 	agent.ModelReasoningEvent: {
 		Title:               "Reasoning",
 		Region:              "reasoning",

@@ -21,7 +21,7 @@ Codex            3      3        3        1          1           0            7s
 
 Faults
 
-Provider  Retries  Interruptions  Failures  Compression rejections  Silent turns  Rewrites  Rebuilds  Rebuilt tokens
-Codex           0              1         1                       0             0         0         0              0t
+Provider  Retries  Interruptions  Failures  Compression rejections  Silent turns  Rewrites
+Codex           0              1         1                       0             0         0
 
 1 of 4 sessions is in a legacy format and was not considered.

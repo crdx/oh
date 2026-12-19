@@ -160,7 +160,6 @@ type displayState struct {
 	theme              style.Theme
 	pictures           pictures.Display
 	modelName          string
-	tariff             painter.Tariff
 }
 
 type runMode struct {
@@ -1914,7 +1913,6 @@ func (self *App) reloadConfig(watchFailure error) bool {
 		isViewChanged := self.views.Replace(result.LiveConfig.Views)
 		isGroupingChanged := self.screen.SetGrouping(result.LiveConfig.Grouping)
 		isReasoningChanged := self.display.reasoningRendering != result.LiveConfig.ReasoningRendering
-		togglesBefore := painter.DrawingToggles(self.experimental)
 		self.nudge = result.LiveConfig.Nudge
 		self.speedDial.Configure(result.LiveConfig.SpeedDial)
 		self.editorConfig.ReplaceCommand(result.LiveConfig.EditorCommand)
@@ -1925,8 +1923,7 @@ func (self *App) reloadConfig(watchFailure error) bool {
 		}
 		self.toolOutputLimit.Replace(result.LiveConfig.ToolOutputBytes)
 		self.experimental.Replace(result.LiveConfig.Experimental)
-		isToggleChanged := togglesBefore != painter.DrawingToggles(self.experimental)
-		if isThemeChanged || isViewChanged || isGroupingChanged || isReasoningChanged || isToggleChanged {
+		if isThemeChanged || isViewChanged || isGroupingChanged || isReasoningChanged {
 			defer self.redraw()
 		}
 		self.resyncThreshold = result.LiveConfig.ResyncThreshold
@@ -2185,7 +2182,6 @@ func (self *App) restore(storedSession *store.Session) {
 		self.takeSessionTitle(event)
 	}
 
-	self.agent.RestoreCache(storedSession.CacheReading)
 	self.metrics.Restore(storedSession.Events, storedSession.Turns)
 	self.restoreTasks(storedSession.Events)
 	self.restoreChildren(storedSession.Events)
@@ -2209,8 +2205,6 @@ func (self *App) newPainter(isRunning bool) *painter.Picasso {
 		picasso.DrawPicturesFrom(self.display.pictures)
 	}
 	picasso.SuggestForkingWith(self.display.modelName)
-	picasso.PriceCacheRebuildsAt(self.display.tariff)
-	picasso.ReadTogglesFrom(self.experimental)
 	picasso.ShowViewsFrom(&self.views)
 	return picasso
 }

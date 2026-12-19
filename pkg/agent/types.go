@@ -116,10 +116,6 @@ type UsageProbe struct {
 	RefreshAfter time.Duration
 }
 
-type CacheLifetimeReporter interface {
-	CacheLifetime() time.Duration
-}
-
 type UsageProber interface {
 	ProbeUsage(context context.Context) (UsageProbe, error)
 }
@@ -202,7 +198,6 @@ const (
 	UserMessageEvent     Kind = "user_message"
 	SilentTurnEvent      Kind = "silent_turn"
 	PrefixRewriteEvent   Kind = "prefix_rewrite"
-	CacheRebuildEvent    Kind = "cache_rebuild"
 	ModelReasoningEvent  Kind = "model_reasoning"
 	ModelMessageEvent    Kind = "model_message"
 	ToolCallRequestEvent Kind = "tool_call_request"
@@ -328,9 +323,6 @@ type Agent struct {
 	enabledToolNames map[string]struct{}
 	owners           map[string]tool.Tool
 	state            []json.RawMessage
-	cache            CacheReading
-	cacheLifetime    time.Duration
-	now              func() time.Time
 
 	retryWaitsPassAtOnce bool
 	storePicture         func(tool.Image) *Picture

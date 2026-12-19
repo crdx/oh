@@ -12,7 +12,6 @@ type Name string
 
 const (
 	BackgroundAfterSeconds Name = "background_after_seconds"
-	CacheMissNotices       Name = "cache_miss_notices"
 	CommandStartsTurn      Name = "command_starts_turn"
 	EnterInterrupts        Name = "enter_interrupts"
 	MaximumRunningTasks    Name = "maximum_running_tasks"
@@ -49,7 +48,6 @@ func (self Kind) String() string {
 
 var toggleKinds = map[Name]Kind{
 	BackgroundAfterSeconds: WholeNumberKind,
-	CacheMissNotices:       BooleanKind,
 	CommandStartsTurn:      BooleanKind,
 	EnterInterrupts:        BooleanKind,
 	MaximumRunningTasks:    WholeNumberKind,

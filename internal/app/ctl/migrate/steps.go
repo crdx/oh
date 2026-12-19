@@ -44,7 +44,7 @@ var steps = map[int]step{
 	12: {migrateLine: lookupFlagReplacesWebFlag},
 	13: {beforeWrite: compressWireTranscript},
 	14: {migrateLine: completeToolCallRendering},
-	15: {migrateLine: forwardKindsReplaceExposeKinds, migrateJournal: dropHostLoopbackPorts},
+	15: {migrateLine: forwardKindsReplaceExposeKinds, migrateJournal: dropEventsOf(legacyHostLoopbackPortChange)},
 	16: {migrateLine: temporaryPathGrantsImplyExecution},
 	17: {migrateLine: contextKindsReplaceNames},
 	18: {migrateLine: intentsJoinRenderings},
@@ -53,6 +53,7 @@ var steps = map[int]step{
 	21: {beforeWrite: moveWireTranscript},
 	22: {},
 	23: {migrateJournal: jobFactsBecomeTaskFacts},
+	24: {migrateJournal: dropEventsOf(legacyCacheRebuild)},
 }
 
 var legacyGrantAccess = map[string]string{
@@ -191,7 +192,10 @@ func announces(mode string, text string) bool {
 
 const legacyBackgroundFlag = "b"
 
-const legacyHostLoopbackPortChange agent.Kind = "sandbox_to_host_change"
+const (
+	legacyHostLoopbackPortChange agent.Kind = "sandbox_to_host_change"
+	legacyCacheRebuild           agent.Kind = "cache_rebuild"
+)
 
 var renamedExposeKinds = map[string]string{
 	"expose":        "forward",
@@ -226,22 +230,24 @@ func forwardKindsReplaceExposeKinds(line map[string]json.RawMessage) error {
 	})
 }
 
-func dropHostLoopbackPorts(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
-	migratedLines := make([]map[string]json.RawMessage, 0, len(lines))
+func dropEventsOf(kind agent.Kind) func([]map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
+	return func(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
+		migratedLines := make([]map[string]json.RawMessage, 0, len(lines))
 
-	for index, line := range lines {
-		event, hasEvent, err := eventOf(line)
-		if err != nil {
-			return nil, fmt.Errorf("line %d: %w", index+1, err)
-		}
-		if hasEvent && event.Kind == legacyHostLoopbackPortChange {
-			continue
+		for index, line := range lines {
+			event, hasEvent, err := eventOf(line)
+			if err != nil {
+				return nil, fmt.Errorf("line %d: %w", index+1, err)
+			}
+			if hasEvent && event.Kind == kind {
+				continue
+			}
+
+			migratedLines = append(migratedLines, line)
 		}
 
-		migratedLines = append(migratedLines, line)
+		return migratedLines, nil
 	}
-
-	return migratedLines, nil
 }
 
 func dropBackgroundCapability(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {

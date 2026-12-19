@@ -3,7 +3,6 @@ package harness
 import (
 	"context"
 	"fmt"
-	"slices"
 	"time"
 
 	"crdx.org/oh/internal/app/feedback"
@@ -73,21 +72,11 @@ func (self *App) currencyRefreshed(refresh money.Refresh) {
 	if refresh.Code != self.currency.code {
 		return
 	}
-	isCurrencyChanged := self.display.tariff.Currency != refresh.Currency
 	self.currency.current = refresh.Currency
-	self.display.tariff.Currency = refresh.Currency
-	self.children.clearChatCache()
-	if isCurrencyChanged && slices.ContainsFunc(self.recordedEvents, isPricedEvent) {
-		self.redraw()
-	}
 	if refresh.Failure != nil {
 		self.showFeedback(feedback.Config, feedback.Message{
 			Text:   fmt.Sprintf(tr.ExchangeRateFailure, refresh.Code, refresh.Failure.Error()),
 			Status: agent.WarningStatus,
 		})
 	}
-}
-
-func isPricedEvent(event agent.Event) bool {
-	return event.Kind == agent.CacheRebuildEvent
 }

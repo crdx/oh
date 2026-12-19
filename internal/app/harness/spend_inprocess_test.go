@@ -20,7 +20,6 @@ import (
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/startup"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/sim"
@@ -101,7 +100,6 @@ func inProcessSpendScreen(t *testing.T, configuration string, rates string) stri
 		t.Fatal(err)
 	}
 	self.display.bar = bar.NewConfiguration(registry, live.SegmentLayout)
-	self.display.tariff = painter.Tariff{Prices: choice.Prices, Currency: currency}
 	self.display.streamingMode = live.StreamingMode
 	self.display.reasoningRendering = live.ReasoningRendering
 	self.display.theme = live.Theme

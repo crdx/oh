@@ -56,14 +56,7 @@
             "interruptions": 0,
             "failures": 0,
             "silentTurns": 0,
-            "prefixRewrites": 0,
-            "cacheRebuilds": {
-                "reopenings": 0,
-                "expiries": 0,
-                "settlements": 0,
-                "rebuilds": 0,
-                "writtenTokens": 0
-            }
+            "prefixRewrites": 0
         }
     },
     "tools": {

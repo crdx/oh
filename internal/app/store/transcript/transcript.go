@@ -16,7 +16,6 @@ import (
 	"crdx.org/oh/internal/app/eventkind"
 	"crdx.org/oh/internal/app/interrupt"
 	"crdx.org/oh/internal/app/subagentrecord"
-	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
@@ -43,13 +42,11 @@ var markdownSafetyParser = goldmark.New().Parser()
 type Meta struct {
 	Name, Model, Effort, Provider, Workspace string
 	StartedAt                                time.Time
-	Prices                                   *agent.TokenPrices
 }
 
 type Recorder struct {
 	file          *os.File
 	startedAt     time.Time
-	prices        *agent.TokenPrices
 	pendingCalls  []*toolCallEntry
 	pendingCallAt time.Time
 	heldSections  []string
@@ -70,7 +67,7 @@ func Open(path string, meta Meta) (*Recorder, error) {
 	if err != nil {
 		return nil, err
 	}
-	recorder := &Recorder{file: file, startedAt: meta.StartedAt, prices: meta.Prices}
+	recorder := &Recorder{file: file, startedAt: meta.StartedAt}
 	info, err := file.Stat()
 	if err != nil {
 		_ = file.Close()
@@ -114,10 +111,6 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 	case agent.ToolCallResultEvent:
 		self.bufferToolResult(at, event)
 		return nil
-	case agent.CacheRebuildEvent:
-		if !agent.IsCacheRebuildWorthNoticing(event, self.prices) {
-			return nil
-		}
 	}
 
 	isHeld := self.isHeldSection(event)
@@ -151,8 +144,6 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 		}
 	case agent.SilentTurnEvent:
 		output.fence(agent.SilentTurnNotice)
-	case agent.CacheRebuildEvent:
-		output.fence(agent.CacheRebuildNotice(event, self.cacheRebuildCost(event)))
 	case agent.PrefixRewriteEvent:
 		output.fence(agent.PrefixRewriteNotice + event.Text)
 	case agent.InterruptionEvent:
@@ -368,15 +359,6 @@ func (self *Recorder) offset(at time.Time) string {
 	}
 
 	return "+" + util.CompactDuration(at.Sub(self.startedAt))
-}
-
-func (self *Recorder) cacheRebuildCost(event agent.Event) string {
-	dollars, isPriced := agent.CacheRebuildCost(event, self.prices)
-	if !isPriced {
-		return ""
-	}
-
-	return money.Dollar().Format(dollars)
 }
 
 type document struct {

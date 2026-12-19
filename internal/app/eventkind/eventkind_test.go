@@ -35,7 +35,6 @@ func TestEveryHarnessNoticeIsToldAsTheKindOfNoteItIs(t *testing.T) {
 		agent.FailureEvent:                 "",
 		agent.SilentTurnEvent:              "",
 		agent.StartupEvent:                 "",
-		agent.CacheRebuildEvent:            "",
 		agent.PrefixRewriteEvent:           "",
 		agent.ModelReasoningEvent:          "",
 		agent.ToolCallRequestEvent:         "",

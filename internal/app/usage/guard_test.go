@@ -655,12 +655,6 @@ func (self *recordingProvider) AddToolResults(results []agent.ToolCallResult) {
 	self.calls = append(self.calls, "results "+results[0].ID)
 }
 
-type lastingProvider struct {
-	providerStub
-}
-
-func (*lastingProvider) CacheLifetime() time.Duration { return time.Hour }
-
 func TestAGuardHandsTheConversationToTheProviderItGuards(t *testing.T) {
 	clock := &testClock{now: testNow}
 	provider := &recordingProvider{}
@@ -677,30 +671,6 @@ func TestAGuardHandsTheConversationToTheProviderItGuards(t *testing.T) {
 	}
 	if dumped := guarded.Dump(); len(dumped) != 1 || string(dumped[0]) != `"held"` {
 		t.Errorf("got state %q, want what was loaded", dumped)
-	}
-}
-
-func TestAGuardReportsTheCacheLifetimeOfTheProviderItGuards(t *testing.T) {
-	clock := &testClock{now: testNow}
-
-	for name, testCase := range map[string]struct {
-		provider usage.StatefulProvider
-		want     time.Duration
-	}{
-		"a provider that asks for an hour": {provider: &lastingProvider{}, want: time.Hour},
-		"a provider that says nothing":     {provider: &providerStub{}, want: 0},
-	} {
-		t.Run(name, func(t *testing.T) {
-			guarded := usage.Guard(stoppedContext(t), testCase.provider, guardSettings(cachePath(t), "gpt-5.6-sol", clock))
-
-			reporter, isReported := guarded.(agent.CacheLifetimeReporter)
-			if !isReported {
-				t.Fatal("a guarded provider hides its cache lifetime")
-			}
-			if got := reporter.CacheLifetime(); got != testCase.want {
-				t.Errorf("got %s, want %s", got, testCase.want)
-			}
-		})
 	}
 }
 

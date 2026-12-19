@@ -396,14 +396,7 @@
                 "interruptions": 2,
                 "failures": 0,
                 "silentTurns": 1,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 1,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 15000
-                }
+                "prefixRewrites": 0
             },
             {
                 "provider": "codex",
@@ -413,14 +406,7 @@
                 "interruptions": 0,
                 "failures": 1,
                 "silentTurns": 0,
-                "prefixRewrites": 2,
-                "cacheRebuilds": {
-                    "reopenings": 1,
-                    "expiries": 0,
-                    "settlements": 2,
-                    "rebuilds": 0,
-                    "writtenTokens": 30000
-                }
+                "prefixRewrites": 2
             },
             {
                 "provider": "ollama",
@@ -430,14 +416,7 @@
                 "interruptions": 0,
                 "failures": 0,
                 "silentTurns": 0,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 0,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 0
-                }
+                "prefixRewrites": 0
             },
             {
                 "provider": "openrouter",
@@ -447,14 +426,7 @@
                 "interruptions": 0,
                 "failures": 1,
                 "silentTurns": 0,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 0,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 0
-                }
+                "prefixRewrites": 0
             }
         ],
         "models": [
@@ -467,14 +439,7 @@
                 "interruptions": 2,
                 "failures": 0,
                 "silentTurns": 1,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 0,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 0
-                }
+                "prefixRewrites": 0
             },
             {
                 "provider": "anthropic",
@@ -485,14 +450,7 @@
                 "interruptions": 0,
                 "failures": 0,
                 "silentTurns": 0,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 1,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 15000
-                }
+                "prefixRewrites": 0
             },
             {
                 "provider": "codex",
@@ -503,14 +461,7 @@
                 "interruptions": 0,
                 "failures": 1,
                 "silentTurns": 0,
-                "prefixRewrites": 2,
-                "cacheRebuilds": {
-                    "reopenings": 1,
-                    "expiries": 0,
-                    "settlements": 2,
-                    "rebuilds": 0,
-                    "writtenTokens": 30000
-                }
+                "prefixRewrites": 2
             },
             {
                 "provider": "ollama",
@@ -521,14 +472,7 @@
                 "interruptions": 0,
                 "failures": 0,
                 "silentTurns": 0,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 0,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 0
-                }
+                "prefixRewrites": 0
             },
             {
                 "provider": "openrouter",
@@ -539,14 +483,7 @@
                 "interruptions": 0,
                 "failures": 1,
                 "silentTurns": 0,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 0,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 0
-                }
+                "prefixRewrites": 0
             }
         ],
         "total": {
@@ -556,14 +493,7 @@
             "interruptions": 2,
             "failures": 2,
             "silentTurns": 1,
-            "prefixRewrites": 2,
-            "cacheRebuilds": {
-                "reopenings": 1,
-                "expiries": 1,
-                "settlements": 2,
-                "rebuilds": 0,
-                "writtenTokens": 45000
-            }
+            "prefixRewrites": 2
         }
     },
     "tools": {
@@ -635,14 +565,7 @@
                 "interruptions": 0,
                 "failures": 0,
                 "silentTurns": 0,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 1,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 15000
-                }
+                "prefixRewrites": 0
             },
             "tools": [
                 {
@@ -699,14 +622,7 @@
                 "interruptions": 2,
                 "failures": 0,
                 "silentTurns": 1,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 0,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 0
-                }
+                "prefixRewrites": 0
             },
             "tools": [
                 {
@@ -756,14 +672,7 @@
                 "interruptions": 0,
                 "failures": 1,
                 "silentTurns": 0,
-                "prefixRewrites": 2,
-                "cacheRebuilds": {
-                    "reopenings": 1,
-                    "expiries": 0,
-                    "settlements": 2,
-                    "rebuilds": 0,
-                    "writtenTokens": 30000
-                }
+                "prefixRewrites": 2
             },
             "tools": [
                 {
@@ -826,14 +735,7 @@
                 "interruptions": 0,
                 "failures": 1,
                 "silentTurns": 0,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 0,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 0
-                }
+                "prefixRewrites": 0
             },
             "spend": 0,
             "isPriced": false
@@ -873,14 +775,7 @@
                 "interruptions": 0,
                 "failures": 0,
                 "silentTurns": 0,
-                "prefixRewrites": 0,
-                "cacheRebuilds": {
-                    "reopenings": 0,
-                    "expiries": 0,
-                    "settlements": 0,
-                    "rebuilds": 0,
-                    "writtenTokens": 0
-                }
+                "prefixRewrites": 0
             },
             "tools": [
                 {

@@ -387,8 +387,6 @@ func faultSection(analysis FaultAnalysis, isByModel bool) section {
 			tr.CompressionRejectionsColumn,
 			tr.SilentTurnsColumn,
 			tr.RewritesColumn,
-			tr.RebuildsColumn,
-			tr.RebuiltTokensColumn,
 		),
 		rows: rows,
 	}
@@ -404,8 +402,6 @@ func faultRow(names []string, statistics FaultStatistics, appearance style.Style
 			util.FormatCount(statistics.CompressionRejections),
 			util.FormatCount(statistics.SilentTurns),
 			util.FormatCount(statistics.PrefixRewrites),
-			util.FormatCount(statistics.CacheRebuilds.Count()),
-			util.FormatTokens(statistics.CacheRebuilds.WrittenTokens),
 		),
 	}
 }

@@ -203,7 +203,6 @@ func TestAJournalReportsTurnsToolsAndFaults(t *testing.T) {
 		event("00:00:10", `{"kind":"turn_interruption"}`),
 		event("00:00:11", `{"kind":"silent_turn"}`),
 		event("00:00:12", `{"kind":"prefix_rewrite","text":"tools"}`),
-		event("00:00:13", `{"kind":"cache_rebuild","name":"expired","usage":{"cache":{"write_tokens":4000}}}`),
 		event("00:00:14",
 			`{"kind":"model_message","text":"done","usage":{"input_tokens":9000,"output_tokens":700,`+
 				`"cache":{"read_tokens":8000,"write_tokens":400}}}`),
@@ -230,10 +229,6 @@ func TestAJournalReportsTurnsToolsAndFaults(t *testing.T) {
 	faults := statistics.Faults
 	if faults.Retries != 1 || faults.Interruptions != 1 || faults.SilentTurns != 1 || faults.PrefixRewrites != 1 {
 		t.Errorf("got faults %#v", faults)
-	}
-	if faults.CacheRebuilds.Expiries != 1 || faults.CacheRebuilds.Count() != 1 ||
-		faults.CacheRebuilds.WrittenTokens != 4000 {
-		t.Errorf("got rebuilds %#v", faults.CacheRebuilds)
 	}
 
 	want := []ToolStatistics{
@@ -343,25 +338,6 @@ func TestAnAverageTurnCoversEveryTurnThatWasRead(t *testing.T) {
 	}
 	if activity.AverageTurn() != 3*time.Second {
 		t.Errorf("got an average turn of %s, want 3s", activity.AverageTurn())
-	}
-}
-
-func TestARebuiltCacheIsNotCountedAsUsage(t *testing.T) {
-	directory := t.TempDir()
-	writeJournal(t, directory, "rebuilt-heron",
-		event("00:00:02", `{"kind":"cache_rebuild","name":"reopened","usage":{"input_tokens":50,"cache":{"write_tokens":9000}}}`),
-		event("00:00:03",
-			`{"kind":"model_message","usage":{"input_tokens":9000,"output_tokens":140,`+
-				`"cache":{"read_tokens":0,"write_tokens":9000}}}`),
-	)
-
-	statistics := analyseOne(t, directory, "rebuilt-heron")
-
-	if statistics.Cache.Requests != 1 {
-		t.Errorf("got %d requests, want 1", statistics.Cache.Requests)
-	}
-	if statistics.Faults.CacheRebuilds.Reopenings != 1 || statistics.Faults.CacheRebuilds.WrittenTokens != 9000 {
-		t.Errorf("got rebuilds %#v", statistics.Faults.CacheRebuilds)
 	}
 }
 
@@ -726,7 +702,6 @@ func goldenSessions() []SessionStatistics {
 				Sessions:              1,
 				Retries:               1,
 				CompressionRejections: 2,
-				CacheRebuilds:         RebuildStatistics{Expiries: 1, WrittenTokens: 15_000},
 			},
 			Tools: []ToolStatistics{
 				{Name: "bash", Calls: 12, Failures: 2, Took: 40 * time.Second},
@@ -799,7 +774,6 @@ func goldenSessions() []SessionStatistics {
 				CompressionRejections: 1,
 				Failures:              1,
 				PrefixRewrites:        2,
-				CacheRebuilds:         RebuildStatistics{Reopenings: 1, Settlements: 2, WrittenTokens: 30_000},
 			},
 			Tools: []ToolStatistics{
 				{Name: "bash", Calls: 60, Failures: 4, Cancellations: 1, Took: 9 * time.Minute},

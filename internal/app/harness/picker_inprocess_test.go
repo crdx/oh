@@ -16,7 +16,6 @@ import (
 	"crdx.org/oh/internal/app/sessions"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/session"
 )
 
@@ -196,7 +195,7 @@ func runInProcessPicker(t *testing.T, directory string, workspace string) (*inPr
 	picker := &inProcessPicker{Transcript: transcript, typing: controller, result: make(chan error, 1)}
 	go func() {
 		alternateScreen := menu.NewAlternateScreen(terminal)
-		_, err := sessions.Choose(directory, work.At(workspace), money.Dollar(), terminal, alternateScreen)
+		_, err := sessions.Choose(directory, work.At(workspace), terminal, alternateScreen)
 		alternateScreen.Close()
 		picker.result <- err
 	}()

@@ -65,16 +65,10 @@ work: work [ok, 1 line, 4B, toolu_1]
 
 The cache went cold on that request.
 
-## Cache rebuild · +15s
-
-```
-Cache rebuilt: 28Kt sent <1m later.
-```
-
-## User · +16s
+## User · +15s
 
 carry on
 
-## Assistant · +17s
+## Assistant · +16s
 
 Carrying on.

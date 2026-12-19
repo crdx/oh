@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/stop"
-	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/waiting"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/strutil"
@@ -45,8 +44,6 @@ func NewWithEnabledTools(systemPrompt string, provider Provider, tools []tool.To
 		registeredTools:  availableTools,
 		enabledToolNames: enabledNames,
 		owners:           stateOwners,
-		cacheLifetime:    reportedCacheLifetime(provider),
-		now:              time.Now,
 	}
 }
 
@@ -85,13 +82,8 @@ func (self *Agent) Checkpoint() (func() error, error) {
 	if err != nil {
 		return nil, err
 	}
-	cache := self.cache
 	return func() error {
-		if err := self.Load(items); err != nil {
-			return err
-		}
-		self.cache = cache
-		return nil
+		return self.Load(items)
 	}, nil
 }
 
@@ -111,34 +103,13 @@ type proseStream struct {
 	kind              Kind
 	text              strings.Builder
 	pendingEvent      *Event
-	cacheUsage        *Usage
 	hasReportedUsage  bool
 	hasReportedOutput bool
 	hasAnswered       bool
 }
 
-func (self *proseStream) startAttempt() {
-	self.cacheUsage = nil
-}
-
-func (self *proseStream) takeAttemptUsage() (Usage, bool) {
-	if self.cacheUsage == nil {
-		return Usage{}, false
-	}
-
-	usage := *self.cacheUsage
-	self.cacheUsage = nil
-
-	return usage, true
-}
-
 func (self *proseStream) add(output Output) []Update {
 	output.Text = strutil.StripControl(output.Text)
-
-	if output.Usage != nil && output.Usage.Cache != nil && self.cacheUsage == nil {
-		usage := *output.Usage
-		self.cacheUsage = &usage
-	}
 
 	if output.Done {
 		if self.kind != output.Kind || self.text.Len() == 0 {
@@ -233,183 +204,10 @@ func (self *proseStream) resetText() {
 }
 
 const (
-	SilentTurnNotice     = "Model returned no reply."
-	PrefixRewriteNotice  = "Request prefix changed: "
-	defaultCacheLifetime = 5 * time.Minute
+	SilentTurnNotice    = "Model returned no reply."
+	PrefixRewriteNotice = "Request prefix changed: "
+	TokensPerPricedUnit = 1_000_000
 )
-
-type CacheCause string
-
-const (
-	CacheReopened CacheCause = "reopened"
-	CacheExpired  CacheCause = "expired"
-	CacheRebuilt  CacheCause = "rebuilt"
-	CacheSettling CacheCause = "settling"
-)
-
-const (
-	cacheSettlingGap              = 30 * time.Second
-	noticeableCacheRebuildDollars = 0.20
-	TokensPerPricedUnit           = 1_000_000
-)
-
-type CacheReading struct {
-	ReadTokens int
-	At         time.Time
-}
-
-func (self CacheReading) exists() bool {
-	return !self.At.IsZero()
-}
-
-func CacheRebuildNotice(event Event, cost string) string {
-	var rewrittenTokens int
-	if event.Usage != nil && event.Usage.Cache != nil {
-		rewrittenTokens = event.Usage.Cache.WriteTokens
-	}
-
-	tokens := util.FormatTokens(rewrittenTokens)
-	gap := util.CoarseDuration(event.Took)
-
-	var notice string
-	switch CacheCause(event.Name) {
-	case CacheReopened:
-		notice = fmt.Sprintf("Cache gone: %s sent", tokens)
-	case CacheExpired:
-		notice = fmt.Sprintf("Cache expired: %s sent after %s", tokens, gap)
-	case CacheSettling:
-		notice = fmt.Sprintf("Cache unsettled: %s sent", tokens)
-	case CacheRebuilt:
-		notice = fmt.Sprintf("Cache rebuilt: %s sent %s later", tokens, gap)
-	default:
-		notice = fmt.Sprintf("Cache rebuilt: %s sent", tokens)
-	}
-
-	if cost != "" {
-		notice += " for " + cost
-	}
-
-	return notice + "."
-}
-
-func CacheRebuildCost(event Event, prices *TokenPrices) (float64, bool) {
-	if prices == nil || !prices.IsKnown() {
-		return 0, false
-	}
-
-	return CacheRebuildDollars(event, *prices), true
-}
-
-func IsCacheRebuildWorthNoticing(event Event, prices *TokenPrices) bool {
-	dollars, isPriced := CacheRebuildCost(event, prices)
-
-	return !isPriced || dollars >= noticeableCacheRebuildDollars
-}
-
-func CacheRebuildDollars(event Event, prices TokenPrices) float64 {
-	if event.Usage == nil || event.Usage.Cache == nil {
-		return 0
-	}
-
-	writePrice := prices.CacheWrite
-	if writePrice == 0 {
-		writePrice = prices.Input
-	}
-
-	return float64(event.Usage.Cache.WriteTokens) * max(writePrice-prices.CacheRead, 0) / TokensPerPricedUnit
-}
-
-func cacheCause(gap time.Duration, lifetime time.Duration, previousRead int, rewrittenTokens int) CacheCause {
-	switch {
-	case gap >= lifetime:
-		return CacheExpired
-	case gap <= cacheSettlingGap && rewrittenTokens*100 < previousRead:
-		return CacheSettling
-	}
-
-	return CacheRebuilt
-}
-
-func reportedCacheLifetime(provider Provider) time.Duration {
-	if reporter, isReported := provider.(CacheLifetimeReporter); isReported {
-		if lifetime := reporter.CacheLifetime(); lifetime > 0 {
-			return lifetime
-		}
-	}
-
-	return defaultCacheLifetime
-}
-
-func (self *Agent) CacheLifetime() time.Duration {
-	return self.cacheLifetime
-}
-
-func (self *Agent) RestoreCache(cacheReading CacheReading) {
-	if !cacheReading.exists() {
-		return
-	}
-
-	self.cache = CacheReading{ReadTokens: cacheReading.ReadTokens, At: util.WallClock(cacheReading.At)}
-}
-
-func (self *Agent) readCache(usage Usage, at time.Time) (Event, bool) {
-	if usage.Cache == nil {
-		return Event{}, false
-	}
-
-	previous := self.cache
-	self.cache = CacheReading{ReadTokens: usage.Cache.ReadTokens, At: util.WallClock(at)}
-
-	if !previous.exists() || usage.Cache.ReadTokens >= previous.ReadTokens {
-		return Event{}, false
-	}
-	if usage.Cache.WriteTokens == 0 && usage.Cache.ReadTokens > 0 {
-		return Event{}, false
-	}
-
-	rewrittenTokens := rewrittenTokens(usage)
-	if rewrittenTokens == 0 {
-		return Event{}, false
-	}
-
-	gap := util.WallClock(at).Sub(previous.At)
-	cause := cacheCause(gap, self.cacheLifetime, previous.ReadTokens, rewrittenTokens)
-
-	return cacheRebuild(cause, gap, usage.Cache.ReadTokens, rewrittenTokens), true
-}
-
-func rewrittenTokens(usage Usage) int {
-	if usage.Cache.WriteTokens > 0 {
-		return usage.Cache.WriteTokens
-	}
-
-	return max(usage.InputTokens-usage.Cache.ReadTokens, 0)
-}
-
-func cacheRebuild(cause CacheCause, gap time.Duration, readTokens int, rewrittenTokens int) Event {
-	return Event{
-		Kind: CacheRebuildEvent,
-		Name: string(cause),
-		Took: gap,
-		Usage: &Usage{
-			Cache: &CacheUsage{ReadTokens: readTokens, WriteTokens: rewrittenTokens},
-		},
-	}
-}
-
-func (self *Agent) readAbandonedCache(prose *proseStream, askedAt time.Time, yieldEvent func(Event, error) bool) bool {
-	usage, isReported := prose.takeAttemptUsage()
-	if !isReported {
-		return true
-	}
-
-	notice, wasRebuilt := self.readCache(usage, askedAt)
-	if !wasRebuilt {
-		return true
-	}
-
-	return yieldEvent(notice, nil)
-}
 
 func (self *Agent) Stream(ctx context.Context, message string, interjections *Interjections) iter.Seq2[Update, error] {
 	return func(yield func(Update, error) bool) {
@@ -444,7 +242,7 @@ func (self *Agent) Stream(ctx context.Context, message string, interjections *In
 		for {
 			var prose proseStream
 
-			reply, askedAt, isListening, err := self.send(ctx, &prose, yieldUpdates, yieldEvent)
+			reply, isListening, err := self.send(ctx, &prose, yieldUpdates, yieldEvent)
 
 			switch {
 			case !isListening:
@@ -452,9 +250,6 @@ func (self *Agent) Stream(ctx context.Context, message string, interjections *In
 				return
 			case err != nil:
 				if !yieldUpdates(prose.interrupted()) {
-					return
-				}
-				if !self.readAbandonedCache(&prose, askedAt, yieldEvent) {
 					return
 				}
 				yield(Update{}, err)
@@ -465,11 +260,6 @@ func (self *Agent) Stream(ctx context.Context, message string, interjections *In
 				}
 				if reply.PrefixRewrite != "" {
 					if !yieldEvent(Event{Kind: PrefixRewriteEvent, Text: reply.PrefixRewrite}, nil) {
-						return
-					}
-				}
-				if notice, wasRebuilt := self.readCache(reply.Usage, askedAt); wasRebuilt {
-					if !yieldEvent(notice, nil) {
 						return
 					}
 				}
@@ -489,13 +279,6 @@ func (self *Agent) Stream(ctx context.Context, message string, interjections *In
 
 			if reply.PrefixRewrite != "" {
 				if !yieldEvent(Event{Kind: PrefixRewriteEvent, Text: reply.PrefixRewrite}, nil) {
-					self.answer(cancelledResults(ctx, reply.Calls))
-					return
-				}
-			}
-
-			if notice, wasRebuilt := self.readCache(reply.Usage, askedAt); wasRebuilt {
-				if !yieldEvent(notice, nil) {
 					self.answer(cancelledResults(ctx, reply.Calls))
 					return
 				}
@@ -559,28 +342,25 @@ func (self *Agent) send(
 	prose *proseStream,
 	yieldUpdates func([]Update) bool,
 	yieldEvent func(Event, error) bool,
-) (Reply, time.Time, bool, error) {
+) (Reply, bool, error) {
 	isListening := true
 	askedRewind := rewindOf(self.provider)
 
 	var spentTime time.Duration
 
 	for attempt := 1; ; attempt++ {
-		askedAt := self.now()
-		prose.startAttempt()
-
 		reply, err := self.provider.Send(ctx, func(output Output) bool {
 			isListening = yieldUpdates(prose.add(output))
 			return isListening
 		})
 
 		if !isListening || err == nil || ctx.Err() != nil {
-			return reply, askedAt, isListening, err
+			return reply, isListening, err
 		}
 
 		wait, worthIt := self.retryWait(err, attempt, spentTime)
 		if !worthIt {
-			return reply, askedAt, isListening, err
+			return reply, isListening, err
 		}
 
 		spentTime += wait
@@ -590,11 +370,7 @@ func (self *Agent) send(
 		}
 
 		if !yieldUpdates(prose.interrupted()) {
-			return reply, askedAt, false, err
-		}
-
-		if !self.readAbandonedCache(prose, askedAt, yieldEvent) {
-			return reply, askedAt, false, err
+			return reply, false, err
 		}
 
 		notice := Event{
@@ -609,11 +385,11 @@ func (self *Agent) send(
 		}
 
 		if !yieldEvent(notice, nil) {
-			return reply, askedAt, false, err
+			return reply, false, err
 		}
 
 		if !self.waitBeforeRetry(ctx, wait) {
-			return reply, askedAt, isListening, err
+			return reply, isListening, err
 		}
 	}
 }

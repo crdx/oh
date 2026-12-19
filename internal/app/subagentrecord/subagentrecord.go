@@ -139,7 +139,7 @@ func AddUsage(total *agent.Usage, usage agent.Usage) {
 }
 
 func IsCounted(event agent.Event) bool {
-	return event.Usage != nil && event.Kind != agent.CacheRebuildEvent
+	return event.Usage != nil
 }
 
 func AccessWithdrawnStopEvent(names []string, withdrawnCaps caps.Set) agent.Event {

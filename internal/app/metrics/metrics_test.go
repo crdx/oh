@@ -110,20 +110,6 @@ func TestSpendChargesFreshInputCacheAndOutputSeparately(t *testing.T) {
 	}
 }
 
-func TestSpendIgnoresTheCacheRebuildNotice(t *testing.T) {
-	prices := testPrices
-	tracker := New(Settings{Prices: &prices})
-
-	tracker.Record(agent.Event{
-		Kind:  agent.CacheRebuildEvent,
-		Usage: &agent.Usage{Cache: &agent.CacheUsage{ReadTokens: 1_000_000, WriteTokens: 1_000_000}},
-	})
-
-	if spend, _ := tracker.Spend(); spend != 0 {
-		t.Errorf("expected a derived notice to cost nothing, got %v", spend)
-	}
-}
-
 func TestSpendIsRestoredFromTheWholeHistory(t *testing.T) {
 	prices := testPrices
 	tracker := New(Settings{Prices: &prices})
@@ -145,12 +131,11 @@ func TestCacheUsageIsRestoredFromTheWholeHistory(t *testing.T) {
 
 	tracker.Restore([]agent.Event{
 		{Kind: agent.ModelMessageEvent, Usage: &agent.Usage{InputTokens: 1_000, Cache: &agent.CacheUsage{ReadTokens: 800}}},
-		{Kind: agent.CacheRebuildEvent, Usage: &agent.Usage{InputTokens: 5_000}},
 		{Kind: agent.ModelMessageEvent, Usage: &agent.Usage{InputTokens: 2_000, Cache: &agent.CacheUsage{ReadTokens: 1_900}}},
 	}, nil)
 
 	if read, asked := tracker.CacheUsage(); read != 2_700 || asked != 3_000 {
-		t.Errorf("got %d read of %d asked, want 2700 of 3000 from the stored requests alone", read, asked)
+		t.Errorf("got %d read of %d asked, want 2700 of 3000 from the stored requests", read, asked)
 	}
 }
 

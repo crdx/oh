@@ -179,9 +179,6 @@ func (self *journalTally) recordEvent(event agent.Event) {
 		self.statistics.Faults.SilentTurns++
 	case agent.PrefixRewriteEvent:
 		self.statistics.Faults.PrefixRewrites++
-	case agent.CacheRebuildEvent:
-		self.recordRebuild(event)
-		return
 	case agent.StartupEvent, agent.StateChangeEvent:
 	}
 
@@ -204,27 +201,6 @@ func (self *journalTally) recordToolCall(event agent.Event) {
 	case agent.CancelledStatus:
 		statistics.Cancellations++
 	case agent.InfoStatus, agent.SuccessStatus, agent.WarningStatus:
-	}
-}
-
-func (self *journalTally) recordRebuild(event agent.Event) {
-	rebuilds := &self.statistics.Faults.CacheRebuilds
-
-	switch agent.CacheCause(event.Name) {
-	case agent.CacheReopened:
-		rebuilds.Reopenings++
-	case agent.CacheExpired:
-		rebuilds.Expiries++
-	case agent.CacheSettling:
-		rebuilds.Settlements++
-	case agent.CacheRebuilt:
-		rebuilds.Rebuilds++
-	default:
-		rebuilds.Rebuilds++
-	}
-
-	if event.Usage != nil && event.Usage.Cache != nil {
-		rebuilds.WrittenTokens += int64(event.Usage.Cache.WriteTokens)
 	}
 }
 

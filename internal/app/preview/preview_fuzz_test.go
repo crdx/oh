@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/preview"
-	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/session"
 )
 
@@ -67,7 +66,7 @@ func previewJournal(t *testing.T, directory string, journal string) ([]string, e
 		t.Fatal(err)
 	}
 
-	return preview.Read(directory, name, money.Dollar(), fuzzedRoom)
+	return preview.Read(directory, name, fuzzedRoom)
 }
 
 func TestEveryWholeSeedJournalIsDrawn(t *testing.T) {

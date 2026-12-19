@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
@@ -18,7 +17,6 @@ import (
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/eventkind"
-	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/interrupt"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/markdown"
@@ -63,8 +61,6 @@ type Picasso struct {
 	reasoningRendering    output.ReasoningRendering
 	resultLinkSessionName string
 	forkModelName         string
-	tariff                Tariff
-	toggles               *experimental.Toggles
 	views                 *Views
 
 	workspace     *work.Space
@@ -72,20 +68,6 @@ type Picasso struct {
 	pictureDrawer markdown.PictureDrawer
 
 	heldPictures []heldPicture
-}
-
-type Tariff struct {
-	Prices   *agent.TokenPrices
-	Currency money.Currency
-}
-
-func (self Tariff) cacheRebuildCost(event agent.Event) string {
-	dollars, isPriced := agent.CacheRebuildCost(event, self.Prices)
-	if !isPriced {
-		return ""
-	}
-
-	return self.Currency.Format(dollars)
 }
 
 type heldPicture struct {
@@ -138,14 +120,6 @@ func (self *Picasso) LinkToolResults(sessionName string) {
 
 func (self *Picasso) SuggestForkingWith(modelName string) {
 	self.forkModelName = modelName
-}
-
-func (self *Picasso) PriceCacheRebuildsAt(tariff Tariff) {
-	self.tariff = tariff
-}
-
-func (self *Picasso) ReadTogglesFrom(toggles *experimental.Toggles) {
-	self.toggles = toggles
 }
 
 func (self *Picasso) ShowViewsFrom(views *Views) {
@@ -600,9 +574,6 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 	case agent.PrefixRewriteEvent:
 		self.screen.Line(style.Failure(agent.PrefixRewriteNotice + event.Text))
 
-	case agent.CacheRebuildEvent:
-		self.screen.Line(style.Change(agent.CacheRebuildNotice(event, self.tariff.cacheRebuildCost(event))))
-
 	case agent.RetryingEvent:
 		self.screen.Line(style.StoppedTurn(RenderRetry(event)))
 
@@ -629,7 +600,7 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 
 func (self *Picasso) visibilityOf(event agent.Event) eventVisibility {
 	switch {
-	case isUndrawn(event) || self.isTooCheapToNotice(event):
+	case isUndrawn(event):
 		return skippedEvent
 	case !self.shows(event.Kind):
 		return hiddenEvent
@@ -721,22 +692,6 @@ func (self *Picasso) settleBeforeEvent(kind agent.Kind) {
 func isUndrawn(event agent.Event) bool {
 	spec := eventkind.Of(event.Kind)
 	return spec.IsSubagentFact || spec.IsRecordOnly
-}
-
-type DrawingToggleSet struct {
-	hasCacheMissNotices bool
-}
-
-func DrawingToggles(toggles *experimental.Toggles) DrawingToggleSet {
-	return DrawingToggleSet{
-		hasCacheMissNotices: toggles.IsEnabled(experimental.CacheMissNotices),
-	}
-}
-
-func (self *Picasso) isTooCheapToNotice(event agent.Event) bool {
-	return event.Kind == agent.CacheRebuildEvent &&
-		(!self.toggles.IsEnabled(experimental.CacheMissNotices) ||
-			!agent.IsCacheRebuildWorthNoticing(event, self.tariff.Prices))
 }
 
 func (self *Picasso) noticeDrawing() NoticeDrawing {

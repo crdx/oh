@@ -1357,7 +1357,6 @@ func resume(worker Worker, _ *store.Writer, recorder *record.Recorder, current *
 	if err := worker.Agent.Load(storedSession.Items); err != nil {
 		return err
 	}
-	worker.Agent.RestoreCache(storedSession.CacheReading)
 	recorder.Resume(len(storedSession.Items))
 	for _, change := range worker.Changes {
 		if notices, isSaid := toolset.AvailabilityNotice(change); isSaid {

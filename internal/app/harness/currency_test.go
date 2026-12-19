@@ -46,9 +46,6 @@ func TestReloadingConfigChangesTheCurrencyOnceItsRateArrives(t *testing.T) {
 	if got := self.getCurrency().Format(1); !strings.Contains(got, "£") {
 		t.Errorf("a dollar drew as %q after the reload, want pounds", got)
 	}
-	if got := self.display.tariff.Currency.Format(1); !strings.Contains(got, "£") {
-		t.Errorf("the painter's tariff drew a dollar as %q", got)
-	}
 
 	writeLiveConfig(t, path, "[ui]\nstreaming = \"line\"\ncurrency = \"XAU\"\n")
 	settleLiveConfig(t, self)

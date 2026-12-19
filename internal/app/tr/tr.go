@@ -530,8 +530,6 @@ const (
 	CompressionRejectionsColumn = "Compression rejections"                                                                                  // heads the count of refused compressed requests
 	SilentTurnsColumn           = "Silent turns"                                                                                            // heads the count of turns with no reply
 	RewritesColumn              = "Rewrites"                                                                                                // heads the count of prefix rewrites
-	RebuildsColumn              = "Rebuilds"                                                                                                // heads the count of cache rebuilds
-	RebuiltTokensColumn         = "Rebuilt tokens"                                                                                          // heads the tokens that cache rebuilds wrote again
 	ToolColumn                  = "Tool"                                                                                                    // heads the column of tool names
 	CallsColumn                 = "Calls"                                                                                                   // heads the count of calls
 	CancelledColumn             = "Cancelled"                                                                                               // heads the count of cancelled calls

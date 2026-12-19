@@ -57,7 +57,7 @@ func (self *childState) clearChatCache() {
 func (self *App) subagentConversation(name string) (modal.Content, error) {
 	chat := self.children.chatCache[name]
 	if chat == nil {
-		chat = &preview.Watch{Directory: self.children.directory, Name: name, Currency: self.display.tariff.Currency}
+		chat = &preview.Watch{Directory: self.children.directory, Name: name}
 		if self.children.chatCache == nil {
 			self.children.chatCache = map[string]*preview.Watch{}
 		}

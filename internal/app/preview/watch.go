@@ -6,7 +6,6 @@ import (
 
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -16,7 +15,6 @@ var ErrConversationGone = errors.New(conversationGone)
 type Watch struct {
 	Directory string
 	Name      string
-	Currency  money.Currency
 
 	journal       os.FileInfo
 	storedSession *store.Session
@@ -57,7 +55,7 @@ func sameJournal(previous os.FileInfo, current os.FileInfo) bool {
 
 func (self *Watch) Rows(columns int, options Options) []string {
 	if self.rows == nil || columns != self.columns || options != self.options {
-		self.rows = fitRows(DrawSession(self.storedSession, self.workspace, self.Currency, columns, options), columns)
+		self.rows = fitRows(DrawSession(self.storedSession, self.workspace, columns, options), columns)
 		self.columns = columns
 		self.options = options
 	}

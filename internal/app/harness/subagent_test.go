@@ -30,7 +30,6 @@ import (
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagents"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tool"
@@ -608,7 +607,7 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 			var drawn bytes.Buffer
 			conversation := testConversation(t, &drawn)
 			conversation.children.directory = directory
-			rows, err := preview.Read(directory, name, conversation.display.tariff.Currency, columns)
+			rows, err := preview.Read(directory, name, columns)
 			if err != nil {
 				return "error: " + err.Error() + "\n"
 			}
@@ -636,7 +635,7 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, columns := range []int{replayColumns, 40} {
-		want, err := preview.Read(directory, view.Name, view.Currency, columns)
+		want, err := preview.Read(directory, view.Name, columns)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1425,7 +1424,7 @@ func showSubagentConversation(app *App, name string) error {
 	return modal.ShowLive(func(content overlay.Content) { app.openDialog(content, "") }, func() (modal.Content, error) { return app.subagentConversation(name) })
 }
 
-func TestASubagentChatIsDrawnAfreshInANewCurrencyOrTheme(t *testing.T) {
+func TestASubagentChatIsDrawnAfreshInANewTheme(t *testing.T) {
 	restoreTheme := style.ApplyTheme(style.DefaultTheme())
 	defer restoreTheme()
 	path := filepath.Join(t.TempDir(), "config.toml")
@@ -1433,18 +1432,7 @@ func TestASubagentChatIsDrawnAfreshInANewCurrencyOrTheme(t *testing.T) {
 	var screenOutput bytes.Buffer
 	self := testConversation(t, &screenOutput)
 	prepareLiveConfig(t, self, path)
-	self.currency = newCurrencyState("GBP", money.Dollar(), false)
-	cacheChat := func() {
-		self.children.chatCache = map[string]*preview.Watch{"tame-adder": {Name: "tame-adder", Currency: self.display.tariff.Currency}}
-	}
-
-	cacheChat()
-	self.currencyRefreshed(money.Refresh{Code: "GBP", Currency: money.In("GBP", 0.5)})
-	if self.children.chatCache["tame-adder"] != nil {
-		t.Error("the chat kept the rows it drew in dollars")
-	}
-
-	cacheChat()
+	self.children.chatCache = map[string]*preview.Watch{"tame-adder": {Name: "tame-adder"}}
 	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"#010203\"\n")
 	settleLiveConfig(t, self)
 	if self.children.chatCache["tame-adder"] != nil {

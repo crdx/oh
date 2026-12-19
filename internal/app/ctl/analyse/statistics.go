@@ -50,24 +50,15 @@ type ActivityStatistics struct {
 }
 
 type FaultStatistics struct {
-	Provider              string            `json:"provider,omitempty"`
-	Model                 string            `json:"model,omitempty"`
-	Sessions              int               `json:"sessions"`
-	Retries               int               `json:"retries"`
-	CompressionRejections int               `json:"compressionRejections"`
-	Interruptions         int               `json:"interruptions"`
-	Failures              int               `json:"failures"`
-	SilentTurns           int               `json:"silentTurns"`
-	PrefixRewrites        int               `json:"prefixRewrites"`
-	CacheRebuilds         RebuildStatistics `json:"cacheRebuilds"`
-}
-
-type RebuildStatistics struct {
-	Reopenings    int   `json:"reopenings"`
-	Expiries      int   `json:"expiries"`
-	Settlements   int   `json:"settlements"`
-	Rebuilds      int   `json:"rebuilds"`
-	WrittenTokens int64 `json:"writtenTokens"`
+	Provider              string `json:"provider,omitempty"`
+	Model                 string `json:"model,omitempty"`
+	Sessions              int    `json:"sessions"`
+	Retries               int    `json:"retries"`
+	CompressionRejections int    `json:"compressionRejections"`
+	Interruptions         int    `json:"interruptions"`
+	Failures              int    `json:"failures"`
+	SilentTurns           int    `json:"silentTurns"`
+	PrefixRewrites        int    `json:"prefixRewrites"`
 }
 
 type ToolStatistics struct {
@@ -170,8 +161,7 @@ func (self *FaultStatistics) IsQuiet() bool {
 		self.Interruptions == 0 &&
 		self.Failures == 0 &&
 		self.SilentTurns == 0 &&
-		self.PrefixRewrites == 0 &&
-		self.CacheRebuilds.Count() == 0
+		self.PrefixRewrites == 0
 }
 
 func (self *FaultStatistics) add(statisticsToAdd FaultStatistics) {
@@ -182,19 +172,6 @@ func (self *FaultStatistics) add(statisticsToAdd FaultStatistics) {
 	self.Failures += statisticsToAdd.Failures
 	self.SilentTurns += statisticsToAdd.SilentTurns
 	self.PrefixRewrites += statisticsToAdd.PrefixRewrites
-	self.CacheRebuilds.add(statisticsToAdd.CacheRebuilds)
-}
-
-func (self *RebuildStatistics) Count() int {
-	return self.Reopenings + self.Expiries + self.Settlements + self.Rebuilds
-}
-
-func (self *RebuildStatistics) add(statisticsToAdd RebuildStatistics) {
-	self.Reopenings += statisticsToAdd.Reopenings
-	self.Expiries += statisticsToAdd.Expiries
-	self.Settlements += statisticsToAdd.Settlements
-	self.Rebuilds += statisticsToAdd.Rebuilds
-	self.WrittenTokens += statisticsToAdd.WrittenTokens
 }
 
 func (self *ToolStatistics) AverageCall() time.Duration {

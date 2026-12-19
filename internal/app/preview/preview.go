@@ -8,7 +8,6 @@ import (
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/agent"
 )
 
@@ -21,20 +20,19 @@ type Options struct {
 	View      output.View
 }
 
-func Read(directory string, name string, currency money.Currency, room int) ([]string, error) {
-	watch := Watch{Directory: directory, Name: name, Currency: currency}
+func Read(directory string, name string, room int) ([]string, error) {
+	watch := Watch{Directory: directory, Name: name}
 	if err := watch.Refresh(); err != nil {
 		return nil, err
 	}
-	return DrawSession(watch.storedSession, watch.workspace, currency, room, Options{}), nil
+	return DrawSession(watch.storedSession, watch.workspace, room, Options{}), nil
 }
 
-func DrawSession(storedSession *store.Session, workspace *work.Space, currency money.Currency, room int, options Options) []string {
-	tariff := painter.Tariff{Prices: storedSession.Meta.Prices(), Currency: currency}
-	return options.draw(storedSession.Events, tariff, workspace, room)
+func DrawSession(storedSession *store.Session, workspace *work.Space, room int, options Options) []string {
+	return options.draw(storedSession.Events, workspace, room)
 }
 
-func (self Options) draw(events []agent.Event, tariff painter.Tariff, workspace *work.Space, room int) []string {
+func (self Options) draw(events []agent.Event, workspace *work.Space, room int) []string {
 	var conversation strings.Builder
 
 	var screen *output.Screen
@@ -50,7 +48,6 @@ func (self Options) draw(events []agent.Event, tariff painter.Tariff, workspace 
 	if self.View != (output.View{}) {
 		picasso.ShowViewsFrom(painter.ShowingOnly(self.View))
 	}
-	picasso.PriceCacheRebuildsAt(tariff)
 
 	for _, event := range events {
 		picasso.DrawEvent(event)

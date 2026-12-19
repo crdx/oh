@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -2010,5 +2011,89 @@ func TestFormatTwentyThreeMigrationRefusesAnUnreadableJobConclusion(t *testing.T
 
 	if _, err := migrate.Session(options(directory), name); err == nil || !strings.Contains(err.Error(), "job conclusion") {
 		t.Errorf("got %v, want the unreadable conclusion refused", err)
+	}
+}
+
+func TestFormatTwentyFourMigrationForgetsCacheRebuilds(t *testing.T) {
+	directory, name := storedJournal(
+		t,
+		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":24,"id":"one","name":"tame-impala"}`,
+		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"user_message","text":"carry on"}}`,
+		`{"kind":"event","time":"2026-08-01T00:00:02Z","event":{"kind":"cache_rebuild","name":"expired","text":"6m","usage":{"input_tokens":50,"cache":{"write_tokens":9000}}}}`,
+		`{"kind":"event","time":"2026-08-01T00:00:03Z","event":{"kind":"model_message","text":"Done.","usage":{"input_tokens":9000,"output_tokens":140,"cache":{"write_tokens":9000}}}}`,
+		`{"kind":"turn_completion","time":"2026-08-01T00:00:04Z","turn":{"took":3000000000,"input_tokens":9000}}`,
+	)
+	stale := filepath.Join(directory, name, "chat.md")
+	if err := os.WriteFile(stale, []byte("## Cache rebuild · +2s\n\nThe prompt cache expired.\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	from, err := migrate.Session(options(directory), name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if from != 24 {
+		t.Errorf("migrated from format %d, want 24", from)
+	}
+
+	storedSession, err := store.Read(directory, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds := make([]agent.Kind, 0, len(storedSession.Events))
+	for _, event := range storedSession.Events {
+		kinds = append(kinds, event.Kind)
+	}
+	if want := []agent.Kind{agent.UserMessageEvent, agent.ModelMessageEvent}; !slices.Equal(kinds, want) {
+		t.Errorf("kept %q, want %q", kinds, want)
+	}
+	if storedSession.TurnCompletions != 1 {
+		t.Errorf("kept %d turn completions, want 1", storedSession.TurnCompletions)
+	}
+
+	body, err := os.ReadFile(filepath.Join(directory, name, "session.jsonl")) //nolint:gosec // the test's own path
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(body), "cache_rebuild") {
+		t.Errorf("the migration kept a cache rebuild:\n%s", body)
+	}
+	written, err := os.ReadFile(stale) //nolint:gosec // the test's own path
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(written), "Cache rebuild") || !strings.Contains(string(written), "Done.") {
+		t.Errorf("the transcript still tells of the rebuild, or lost the answer:\n%s", written)
+	}
+}
+
+func TestFormatTwentyFourMigrationKeepsAJournalWithoutCacheRebuildsWhole(t *testing.T) {
+	events := []string{
+		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"user_message","text":"carry on"}}`,
+		`{"kind":"event","time":"2026-08-01T00:00:03Z","event":{"kind":"model_message","text":"Done.","usage":{"input_tokens":9000,"output_tokens":140}}}`,
+		`{"kind":"turn_completion","time":"2026-08-01T00:00:04Z","turn":{"took":3000000000,"input_tokens":9000}}`,
+	}
+	head := `{"kind":"head","time":"2026-08-01T00:00:00Z","version":24,"id":"one","name":"tame-impala"}`
+	directory, name := storedJournal(t, append([]string{head}, events...)...)
+
+	if _, err := migrate.Session(options(directory), name); err != nil {
+		t.Fatal(err)
+	}
+
+	lines := journalLines(t, directory, name)
+	if got := string(lines[0]["version"]); got != "25" {
+		t.Errorf("the head says format %s, want 25", got)
+	}
+	if len(lines) != len(events)+1 {
+		t.Fatalf("kept %d lines, want %d", len(lines), len(events)+1)
+	}
+	for index, event := range events {
+		var want map[string]json.RawMessage
+		if err := json.Unmarshal([]byte(event), &want); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(lines[index+1], want) {
+			t.Errorf("line %d changed: got %s, want %s", index+2, lines[index+1], want)
+		}
 	}
 }

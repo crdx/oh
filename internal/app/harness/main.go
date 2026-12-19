@@ -65,7 +65,6 @@ import (
 	"crdx.org/oh/internal/app/notification"
 	"crdx.org/oh/internal/app/onboarding"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/pathref"
 	"crdx.org/oh/internal/app/permission"
@@ -693,14 +692,6 @@ func applyObservedTheme(current config.Config, latest config.Config) {
 	style.ApplyTheme(latest.Ui.Theme)
 }
 
-func availableCurrency(initial initialConfig) money.Currency {
-	if initial.err != nil {
-		return money.Dollar()
-	}
-
-	return money.Load(location.GetExchangeRateCachePath(), currencyCode(initial.observable.Config.Ui.Currency))
-}
-
 func currencyCode(code string) string {
 	return strings.ToUpper(strings.TrimSpace(code))
 }
@@ -918,7 +909,7 @@ func run(
 		textSizingSupported()
 		var chosenSession string
 		timing.Wait(func() {
-			chosenSession, err = sessions.Choose(sessionsDir, workspace, availableCurrency(initial), keyboard, alternateScreen)
+			chosenSession, err = sessions.Choose(sessionsDir, workspace, keyboard, alternateScreen)
 		})
 		if err != nil || chosenSession == "" {
 			return err
@@ -1915,7 +1906,6 @@ func run(
 	app.display.reasoningRendering = liveConfig.ReasoningRendering
 	app.display.theme = liveConfig.Theme
 	app.display.modelName = selection.Model
-	app.display.tariff = painter.Tariff{Prices: choice.Prices, Currency: currency}
 	app.currency = newCurrencyState(settings.Ui.Currency, currency, isSimulated)
 	screen.SetGrouping(liveConfig.Grouping)
 	app.views.Replace(liveConfig.Views)
