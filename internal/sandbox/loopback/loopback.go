@@ -3,16 +3,10 @@ package loopback
 import (
 	"fmt"
 
-	"crdx.org/oh/internal/sandbox/testnamespace"
-
 	"golang.org/x/sys/unix"
 )
 
 func Up() error {
-	if testnamespace.IsUnmapped() {
-		return nil
-	}
-
 	fd, err := unix.Socket(unix.AF_INET, unix.SOCK_DGRAM|unix.SOCK_CLOEXEC, 0)
 	if err != nil {
 		return fmt.Errorf("could not open the loopback control socket: %w", err)

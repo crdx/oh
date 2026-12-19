@@ -10,12 +10,11 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
 	"crdx.org/hereduck"
-	"crdx.org/oh/internal/sandbox/testnamespace"
 	"crdx.org/oh/internal/util/pathutil"
 
 	"golang.org/x/sys/unix"
@@ -140,12 +139,10 @@ var resolverFiles = []virtualFile{
 	{path: "/etc/nsswitch.conf", contents: nssContents},
 }
 
-var probedNamespaces sync.Map
+var namespacesProbed atomic.Bool
 
 func checkNamespaces(ctx context.Context) error {
-	isUnmapped := testnamespace.IsUnmapped()
-
-	if _, wasProbed := probedNamespaces.Load(isUnmapped); wasProbed {
+	if namespacesProbed.Load() {
 		return nil
 	}
 
@@ -153,7 +150,7 @@ func checkNamespaces(ctx context.Context) error {
 		return err
 	}
 
-	probedNamespaces.Store(isUnmapped, struct{}{})
+	namespacesProbed.Store(true)
 
 	return nil
 }
@@ -191,16 +188,12 @@ func saysProbeSucceeded(output []byte) bool {
 func namespaceProbeCommand(ctx context.Context) *exec.Cmd {
 	probe := exec.CommandContext(ctx, executable, "-test.run=^$")
 	probe.Args = []string{probeName, "-test.run=^$"}
-	probe.Env = append([]string{envProbe + "=1"}, testnamespace.Environment()...)
+	probe.Env = []string{envProbe + "=1"}
 	probe.SysProcAttr = namespaceAttributes()
 	return probe
 }
 
 func applyMounts(policy Policy) error {
-	if testnamespace.IsUnmapped() {
-		return nil
-	}
-
 	directory, err := unix.Getwd()
 	if err != nil {
 		return fmt.Errorf("could not find the working directory: %w", err)
@@ -730,10 +723,6 @@ func moveTree(fd int, source string, targetDirectory int, target string, attribu
 const lastCapability = 63
 
 func dropCapabilities() error {
-	if testnamespace.IsUnmapped() {
-		return nil
-	}
-
 	for capability := range lastCapability + 1 {
 		err := unix.Prctl(unix.PR_CAPBSET_DROP, uintptr(capability), 0, 0, 0)
 		if err != nil && !errors.Is(err, unix.EINVAL) {
@@ -753,14 +742,6 @@ func hostNetworkAttributes() *syscall.SysProcAttr {
 }
 
 func namespaceAttributesFor(flags uintptr) *syscall.SysProcAttr {
-	if testnamespace.IsUnmapped() {
-		return &syscall.SysProcAttr{
-			Setpgid:    true,
-			Pdeathsig:  syscall.SIGKILL,
-			Cloneflags: flags,
-		}
-	}
-
 	return &syscall.SysProcAttr{
 		Setpgid:     true,
 		Pdeathsig:   syscall.SIGKILL,

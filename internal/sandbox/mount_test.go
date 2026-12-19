@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/sandbox/testnamespace"
 	"crdx.org/oh/internal/util/pathutil"
 
 	"golang.org/x/sys/unix"
@@ -146,16 +145,6 @@ func TestEveryCommandGetsTheIsolatedNamespaces(t *testing.T) {
 func TestEveryCommandMapsTheCallerToRoot(t *testing.T) {
 	attributes := namespaceAttributes()
 
-	if testnamespace.IsUnmapped() {
-		if len(attributes.UidMappings) != 0 || len(attributes.GidMappings) != 0 {
-			t.Errorf(
-				"got mappings %v and %v, want none on a machine that cannot map namespaces",
-				attributes.UidMappings, attributes.GidMappings,
-			)
-		}
-		return
-	}
-
 	if len(attributes.UidMappings) != 1 || attributes.UidMappings[0].HostID != os.Getuid() {
 		t.Errorf("got %v, want the caller mapped to root of the namespace", attributes.UidMappings)
 	}
@@ -184,13 +173,12 @@ func TestNetworkingEnabledKeepsTheHostNetworkNamespace(t *testing.T) {
 }
 
 func TestTheNamespaceProbeIsRememberedOnlyOnceItHasSucceeded(t *testing.T) {
-	isUnmapped := testnamespace.IsUnmapped()
-	probedNamespaces.Delete(isUnmapped)
-	t.Cleanup(func() { probedNamespaces.Delete(isUnmapped) })
+	namespacesProbed.Store(false)
+	t.Cleanup(func() { namespacesProbed.Store(false) })
 
 	err := checkNamespaces(t.Context())
 
-	if _, wasProbed := probedNamespaces.Load(isUnmapped); wasProbed != (err == nil) {
+	if wasProbed := namespacesProbed.Load(); wasProbed != (err == nil) {
 		t.Errorf("got probe error %v with remembered=%t, want the two to agree", err, wasProbed)
 	}
 
@@ -204,9 +192,8 @@ func TestTheNamespaceProbeIsRememberedOnlyOnceItHasSucceeded(t *testing.T) {
 }
 
 func TestAFailedNamespaceProbeIsNotRemembered(t *testing.T) {
-	isUnmapped := testnamespace.IsUnmapped()
-	probedNamespaces.Delete(isUnmapped)
-	t.Cleanup(func() { probedNamespaces.Delete(isUnmapped) })
+	namespacesProbed.Store(false)
+	t.Cleanup(func() { namespacesProbed.Store(false) })
 
 	stopped, cancel := context.WithCancel(t.Context())
 	cancel()
@@ -215,24 +202,18 @@ func TestAFailedNamespaceProbeIsNotRemembered(t *testing.T) {
 		t.Fatal("expected a probe that could not run to fail")
 	}
 
-	if _, wasProbed := probedNamespaces.Load(isUnmapped); wasProbed {
+	if namespacesProbed.Load() {
 		t.Error("a failed probe was remembered, so the machine would never be asked again")
 	}
 }
 
 func TestARememberedProbeStillLeavesTheNamespacesToRefuseTheCommand(t *testing.T) {
-	t.Setenv(testnamespace.Variable, "")
-
-	if testnamespace.IsUnmapped() {
-		t.Fatal("expected the mapped attributes once the test variable is cleared")
-	}
-
 	if probeNamespaces(t.Context()) == nil {
 		t.Skip("this machine can map a namespace, so nothing here can refuse the spawn")
 	}
 
-	probedNamespaces.Store(false, struct{}{})
-	t.Cleanup(func() { probedNamespaces.Delete(false) })
+	namespacesProbed.Store(true)
+	t.Cleanup(func() { namespacesProbed.Store(false) })
 
 	if err := checkNamespaces(t.Context()); err != nil {
 		t.Fatalf("expected the remembered probe to answer, got %v", err)

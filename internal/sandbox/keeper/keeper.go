@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/priority"
-	"crdx.org/oh/internal/sandbox/testnamespace"
 
 	"crdx.org/oh/internal/util"
 
@@ -53,14 +52,6 @@ func Attributes() *syscall.SysProcAttr {
 			syscall.CLONE_NEWUTS,
 	)
 
-	if testnamespace.IsUnmapped() {
-		return &syscall.SysProcAttr{
-			Setpgid:    true,
-			Pdeathsig:  syscall.SIGKILL,
-			Cloneflags: flags,
-		}
-	}
-
 	return &syscall.SysProcAttr{
 		Setpgid:     true,
 		Pdeathsig:   syscall.SIGKILL,
@@ -71,13 +62,6 @@ func Attributes() *syscall.SysProcAttr {
 }
 
 func CommandAttributes() *syscall.SysProcAttr {
-	if testnamespace.IsUnmapped() {
-		return &syscall.SysProcAttr{
-			Setpgid:   true,
-			Pdeathsig: syscall.SIGKILL,
-		}
-	}
-
 	return &syscall.SysProcAttr{
 		Setpgid:    true,
 		Pdeathsig:  syscall.SIGKILL,
@@ -138,7 +122,7 @@ func Open(ctx context.Context) (*Keeper, error) {
 
 	process := exec.CommandContext(context.WithoutCancel(ctx), executable)
 	process.Args = []string{keeperName}
-	process.Env = append([]string{envKeeper + "=1"}, testnamespace.Environment()...)
+	process.Env = []string{envKeeper + "=1"}
 	process.ExtraFiles = []*os.File{far}
 	process.SysProcAttr = Attributes()
 	process.Stderr = &self.notice

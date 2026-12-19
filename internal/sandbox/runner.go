@@ -14,7 +14,6 @@ import (
 
 	"crdx.org/oh/internal/priority"
 	"crdx.org/oh/internal/sandbox/keeper"
-	"crdx.org/oh/internal/sandbox/testnamespace"
 )
 
 type Output interface {
@@ -145,7 +144,7 @@ func commandEnvironment(policy Policy, encodedPolicy string, invocationKey strin
 	environment := getEnvironment(policy.Env)
 	environment = append(environment, envPolicy+"="+encodedPolicy, invocationKey+"="+invocation)
 
-	return append(environment, testnamespace.Environment()...)
+	return environment
 }
 
 func (self runner) spawnerFor(policy Policy) spawner {

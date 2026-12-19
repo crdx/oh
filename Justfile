@@ -269,29 +269,6 @@ test-inprocess race='false':
 flakes rounds='3' width='4' *packages:
     ./script/flakes {{ rounds }} {{ width }} {{ packages }}
 
-# run the sandbox tests without privs
-sandbox *args:
-    #!/bin/bash
-    set -euo pipefail
-    GREEN='\e[32m'
-    NC='\e[0m'
-    if (exec 3>>/proc/self/uid_map) 2>/dev/null; then
-        echo -e "${GREEN}this machine can map a namespace, so the sandbox tests ran for real${NC}"
-        exit 0
-    fi
-    PACKAGES=(
-        ./internal/sandbox
-        ./internal/sandbox/keeper
-        ./internal/app/shell
-        ./internal/app/segment/gitStatus
-        ./pkg/toolbox/bash
-    )
-    if [[ $# -gt 0 ]]; then
-        PACKAGES=("$@")
-    fi
-    export IO_SANDBOX_TEST_UNMAPPED=1
-    go test -count=1 "${PACKAGES[@]}"
-
 # run a fuzzing campaign against one target, for a minute unless told otherwise
 fuzz package target time='1m':
     go test ./{{ package }} -run '^$' -fuzz '^{{ target }}$' -fuzztime {{ time }}
@@ -443,7 +420,7 @@ covhtml package:
     go tool cover -html="$PROFILE"
 
 check:
-    steps fmt vet lint1 lint2 lint3 mega test sandbox
+    steps fmt vet lint1 lint2 lint3 mega test
 
 # download the API references for each wire format
 refs:
