@@ -137,7 +137,7 @@ func fixtureConversation(progress []SubagentProgress) func(name string) (modal.C
 		content := modal.Content{Title: SubagentLabel(name, ""), Head: modal.Text(style.Dim("Claude Haiku@med")), Body: modal.Text(text.String()), StartAtBottom: true}
 		for _, child := range progress {
 			if child.Name == name {
-				content.Head = modal.Text(child.Summary())
+				content.Head = child.Summary()
 			}
 		}
 		return content, nil
@@ -280,6 +280,41 @@ func TestGoldenSubagentsDialogMovesBetweenTheListAndTheChat(t *testing.T) {
 		}
 	}
 	assertGolden(t, "subagents-navigation.txt", result.String())
+}
+
+func TestGoldenASubagentChatHeadBreaksBetweenItsParts(t *testing.T) {
+	const lines = 16
+	progress := []SubagentProgress{{
+		Name:     "frugal-otter",
+		State:    "running",
+		IsLive:   true,
+		IsTimed:  true,
+		Duration: 3 * time.Minute,
+		Model:    "explorer (Claude Haiku@med)",
+		Intent:   "Surveying the tool's interfaces and commands",
+	}}
+	registry := newCommandRegistry(t, commandEnvironment{subagents: Subagents{
+		Progress:     func() []SubagentProgress { return progress },
+		Conversation: fixtureConversation(progress),
+	}})
+	var result strings.Builder
+	for _, run := range []struct {
+		label   string
+		columns int
+	}{
+		{"the intent stands above a gap and the status row", 160},
+		{"the same beside a narrower list", 120},
+		{"the same once the chat takes the whole dialog", 80},
+		{"an intent wider than a row wraps above the gap", 56},
+		{"the model takes a row of its own as well", 40},
+	} {
+		dialog := overlay.New(dialogForCommand(t, registry, "/subs"))
+		if dialog.Apply(key.Key{Code: key.Enter}) {
+			t.Fatalf("enter closed the dialog at %d columns", run.columns)
+		}
+		fmt.Fprintf(&result, "=== %s (%d columns) ===\n%s\n", run.label, run.columns, dialogScreen(t, dialog, run.columns, lines))
+	}
+	assertGolden(t, "subagent-head.txt", result.String())
 }
 
 func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {

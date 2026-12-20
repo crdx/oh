@@ -3,6 +3,7 @@ package commands
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -274,6 +275,29 @@ func TestSubagentsIncludeEveryFinishedChildOnce(t *testing.T) {
 	}
 }
 
+func TestASubagentSummaryPutsItsIntentAboveAGapAndItsStatus(t *testing.T) {
+	progress := SubagentProgress{
+		State:    "running",
+		IsLive:   true,
+		IsTimed:  true,
+		Duration: 3 * time.Minute,
+		Model:    "explorer (Claude Haiku@med)",
+		Intent:   "Surveying the tool's interfaces and commands",
+	}
+	want := []string{"Surveying the tool's interfaces and commands", "", "3m ─ explorer (Claude Haiku@med)"}
+	if got := progress.Summary()(60); !slices.Equal(stripAll(got), want) {
+		t.Errorf("got %q, want %q", stripAll(got), want)
+	}
+}
+
+func stripAll(rows []string) []string {
+	plain := make([]string, len(rows))
+	for i, row := range rows {
+		plain[i] = style.Plain(row)
+	}
+	return plain
+}
+
 func TestASubagentSummaryNamesItsModelAndIntent(t *testing.T) {
 	cases := []struct {
 		name     string
@@ -290,7 +314,7 @@ func TestASubagentSummaryNamesItsModelAndIntent(t *testing.T) {
 				Model:    "Claude Haiku@med",
 				Intent:   "Finding the parser",
 			},
-			want: "1m 30s ─ Claude Haiku@med ─ Finding the parser",
+			want: "Finding the parser\n\n1m 30s ─ Claude Haiku@med",
 		},
 		{
 			name: "a finished child keeps its intent",
@@ -300,7 +324,7 @@ func TestASubagentSummaryNamesItsModelAndIntent(t *testing.T) {
 				Duration: time.Minute,
 				Intent:   "Reading the readme",
 			},
-			want: "1m ─ Reading the readme",
+			want: "Reading the readme\n\n1m",
 		},
 		{
 			name:     "an untimed child shows its intent alone",
@@ -319,7 +343,7 @@ func TestASubagentSummaryNamesItsModelAndIntent(t *testing.T) {
 		},
 	}
 	for _, test := range cases {
-		if got := style.Plain(test.progress.Summary()); got != test.want {
+		if got := style.Plain(strings.Join(test.progress.Summary()(0), "\n")); got != test.want {
 			t.Errorf("%s: got %q, want %q", test.name, got, test.want)
 		}
 	}

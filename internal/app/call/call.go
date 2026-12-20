@@ -95,11 +95,18 @@ func (self Label) Render() string {
 func (self Label) Rows(columns int) []string {
 	intent := self.Intent
 	self.Intent = ""
-	rows := self.callRows(columns)
-	if intent == "" || len(rows) == 0 {
+	return RowsUnderIntent(intent, self.callRows(columns), columns)
+}
+
+func RowsUnderIntent(intent string, rows []string, columns int) []string {
+	if intent == "" {
 		return rows
 	}
-	return append(append(width.Wrap(style.Reasoning(intent), columns), ""), rows...)
+	intentRows := width.Wrap(style.Reasoning(intent), columns)
+	if len(rows) == 0 {
+		return intentRows
+	}
+	return slices.Concat(intentRows, []string{""}, rows)
 }
 
 func lineRangeStart(lineRange string) string {

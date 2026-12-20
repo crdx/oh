@@ -18,16 +18,16 @@
 === up chooses the child above (120 columns) ===
 
             ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
-            │ Running                        │ 1m 30s ─ Finding where the parser lives                     │
-            │ › otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
-            │   lynx 🐆                   4s │ line 15                                                    ░│
-            │                                │ line 16                                                    ░│
+            │ Running                        │ Finding where the parser lives                              │
+            │ › otter 🦦 (parser)     1m 30s │                                                             │
+            │   lynx 🐆                   4s │ 1m 30s                                                      │
+            │                                ├─────────────────────────────────────────────────────────────┤
             │ Finished                       │ line 17                                                    ░│
             │   heron 🐦                  1m │ line 18                                                    ░│
             │   wren 🐦 ✗                 3s │ line 19                                                    ░│
             │                                │ line 20                                                    ░│
-            │                                │ line 21                                                    █│
-            │                                │ line 22                                                    █│
+            │                                │ line 21                                                    ░│
+            │                                │ line 22                                                    ░│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
             ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
@@ -35,16 +35,16 @@
 === enter reads its chat (120 columns) ===
 
             ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
-            │ Running                        │ 1m 30s ─ Finding where the parser lives                     │
-            │ › otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
-            │   lynx 🐆                   4s │ line 15                                                    ░│
-            │                                │ line 16                                                    ░│
+            │ Running                        │ Finding where the parser lives                              │
+            │ › otter 🦦 (parser)     1m 30s │                                                             │
+            │   lynx 🐆                   4s │ 1m 30s                                                      │
+            │                                ├─────────────────────────────────────────────────────────────┤
             │ Finished                       │ line 17                                                    ░│
             │   heron 🐦                  1m │ line 18                                                    ░│
             │   wren 🐦 ✗                 3s │ line 19                                                    ░│
             │                                │ line 20                                                    ░│
-            │                                │ line 21                                                    █│
-            │                                │ line 22                                                    █│
+            │                                │ line 21                                                    ░│
+            │                                │ line 22                                                    ░│
             │                                │ line 23                                                    █│
             │                                │ line 24                                                    █│
             ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
@@ -52,15 +52,15 @@
 === up scrolls the chat (120 columns) ===
 
             ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
-            │ Running                        │ 1m 30s ─ Finding where the parser lives                     │
-            │ › otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
-            │   lynx 🐆                   4s │ line 14                                                    ░│
-            │                                │ line 15                                                    ░│
+            │ Running                        │ Finding where the parser lives                              │
+            │ › otter 🦦 (parser)     1m 30s │                                                             │
+            │   lynx 🐆                   4s │ 1m 30s                                                      │
+            │                                ├─────────────────────────────────────────────────────────────┤
             │ Finished                       │ line 16                                                    ░│
             │   heron 🐦                  1m │ line 17                                                    ░│
             │   wren 🐦 ✗                 3s │ line 18                                                    ░│
-            │                                │ line 19                                                    █│
-            │                                │ line 20                                                    █│
+            │                                │ line 19                                                    ░│
+            │                                │ line 20                                                    ░│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    ░│
@@ -69,15 +69,15 @@
 === escape returns to the list (120 columns) ===
 
             ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
-            │ Running                        │ 1m 30s ─ Finding where the parser lives                     │
-            │ › otter 🦦 (parser)     1m 30s ├─────────────────────────────────────────────────────────────┤
-            │   lynx 🐆                   4s │ line 14                                                    ░│
-            │                                │ line 15                                                    ░│
+            │ Running                        │ Finding where the parser lives                              │
+            │ › otter 🦦 (parser)     1m 30s │                                                             │
+            │   lynx 🐆                   4s │ 1m 30s                                                      │
+            │                                ├─────────────────────────────────────────────────────────────┤
             │ Finished                       │ line 16                                                    ░│
             │   heron 🐦                  1m │ line 17                                                    ░│
             │   wren 🐦 ✗                 3s │ line 18                                                    ░│
-            │                                │ line 19                                                    █│
-            │                                │ line 20                                                    █│
+            │                                │ line 19                                                    ░│
+            │                                │ line 20                                                    ░│
             │                                │ line 21                                                    █│
             │                                │ line 22                                                    █│
             │                                │ line 23                                                    ░│
@@ -171,16 +171,16 @@
 === enter reads its chat (60 columns) ===
 
       ╭── Subagents › otter 🦦 (parser) ─────────────╮
-      │ 1m 30s ─ Finding where the parser lives      │
+      │ Finding where the parser lives               │
+      │                                              │
+      │ 1m 30s                                       │
       ├──────────────────────────────────────────────┤
-      │ line 15                                     ░│
-      │ line 16                                     ░│
       │ line 17                                     ░│
       │ line 18                                     ░│
       │ line 19                                     ░│
       │ line 20                                     ░│
-      │ line 21                                     █│
-      │ line 22                                     █│
+      │ line 21                                     ░│
+      │ line 22                                     ░│
       │ line 23                                     █│
       │ line 24                                     █│
       ╰──────────────────────────────────────────────╯
@@ -188,15 +188,15 @@
 === up scrolls the chat (60 columns) ===
 
       ╭── Subagents › otter 🦦 (parser) ─────────────╮
-      │ 1m 30s ─ Finding where the parser lives      │
+      │ Finding where the parser lives               │
+      │                                              │
+      │ 1m 30s                                       │
       ├──────────────────────────────────────────────┤
-      │ line 14                                     ░│
-      │ line 15                                     ░│
       │ line 16                                     ░│
       │ line 17                                     ░│
       │ line 18                                     ░│
-      │ line 19                                     █│
-      │ line 20                                     █│
+      │ line 19                                     ░│
+      │ line 20                                     ░│
       │ line 21                                     █│
       │ line 22                                     █│
       │ line 23                                     ░│

@@ -79,7 +79,7 @@ func (self *App) subagentConversation(name string) (modal.Content, error) {
 	for _, child := range self.subagentProgress() {
 		if child.Name == name {
 			content.Title = commands.SubagentLabel(name, child.Alias)
-			content.Head = modal.Text(child.Summary())
+			content.Head = child.Summary()
 		}
 	}
 	return content, nil

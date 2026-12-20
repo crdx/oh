@@ -6,10 +6,14 @@ import (
 	"strings"
 	"time"
 
+	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/explorer"
+	"crdx.org/oh/pkg/ui/flow"
+	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -93,23 +97,25 @@ func (self activity) styleLabel(label string) string {
 }
 
 func (self activity) frameStatus(lead string, details ...string) string {
-	var status strings.Builder
-	for _, part := range append([]string{lead}, details...) {
-		if part == "" {
-			continue
-		}
-		if status.Len() > 0 {
-			status.WriteString(" ")
-			status.WriteString(style.Subtle(tr.SegmentSeparator))
-			status.WriteString(" ")
-		}
-		status.WriteString(part)
+	return flow.Join(self.frameParts(lead, details...), frameSeparator())
+}
+
+func (self activity) frameRows(intent string, lead string, details ...string) modal.Body {
+	parts := self.frameParts(lead, details...)
+	return func(columns int) []string {
+		return call.RowsUnderIntent(intent, flow.Rows(parts, frameSeparator(), columns), columns)
 	}
-	mark := self.endMark()
-	if mark == "" || status.Len() == 0 {
-		return mark + status.String()
-	}
-	return mark + " " + status.String()
+}
+
+func (self activity) frameParts(lead string, details ...string) []string {
+	parts := append([]string{lead}, details...)
+	index := max(slices.IndexFunc(parts, func(part string) bool { return part != "" }), 0)
+	parts[index] = strutil.JoinNonEmpty(self.endMark(), parts[index])
+	return parts
+}
+
+func frameSeparator() string {
+	return " " + style.Subtle(tr.SegmentSeparator) + " "
 }
 
 func activityDetail(text string) string {

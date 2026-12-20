@@ -1,7 +1,6 @@
 package commands
 
 import (
-	"strings"
 	"time"
 
 	"crdx.org/oh/internal/app/dynamic"
@@ -13,7 +12,6 @@ import (
 	"crdx.org/oh/pkg/ui/explorer"
 	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
-	"crdx.org/oh/pkg/ui/style"
 )
 
 type Subagents struct {
@@ -90,21 +88,14 @@ func withEmoji(name string, displayName string) string {
 	return displayName
 }
 
-func (self SubagentProgress) Summary() string {
+func (self SubagentProgress) Summary() modal.Body {
 	subject := self.activity()
-	return subject.frameStatus(
+	return subject.frameRows(
+		strutil.Flatten(self.Intent),
 		subject.status(),
 		self.Model,
-		intentDetail(self.Intent),
 		activityDetail(strutil.Flatten(self.Failure)),
 	)
-}
-
-func intentDetail(intent string) string {
-	if strings.TrimSpace(intent) == "" {
-		return ""
-	}
-	return style.Reasoning(strutil.Flatten(intent))
 }
 
 func (self SubagentProgress) activity() activity {

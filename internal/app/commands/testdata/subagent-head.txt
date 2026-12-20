@@ -1,0 +1,85 @@
+=== the intent stands above a gap and the status row (160 columns) ===
+
+                ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────╮
+                │ Running                        │ Surveying the tool's interfaces and commands                                                │
+                │ › otter 🦦                  3m │                                                                                             │
+                │                                │ 3m ─ explorer (Claude Haiku@med)                                                            │
+                │                                ├─────────────────────────────────────────────────────────────────────────────────────────────┤
+                │                                │ line 17                                                                                    ░│
+                │                                │ line 18                                                                                    ░│
+                │                                │ line 19                                                                                    ░│
+                │                                │ line 20                                                                                    ░│
+                │                                │ line 21                                                                                    ░│
+                │                                │ line 22                                                                                    ░│
+                │                                │ line 23                                                                                    █│
+                │                                │ line 24                                                                                    █│
+                ╰────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────╯
+
+=== the same beside a narrower list (120 columns) ===
+
+            ╭── Subagents ───────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ Surveying the tool's interfaces and commands                │
+            │ › otter 🦦                  3m │                                                             │
+            │                                │ 3m ─ explorer (Claude Haiku@med)                            │
+            │                                ├─────────────────────────────────────────────────────────────┤
+            │                                │ line 17                                                    ░│
+            │                                │ line 18                                                    ░│
+            │                                │ line 19                                                    ░│
+            │                                │ line 20                                                    ░│
+            │                                │ line 21                                                    ░│
+            │                                │ line 22                                                    ░│
+            │                                │ line 23                                                    █│
+            │                                │ line 24                                                    █│
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
+
+=== the same once the chat takes the whole dialog (80 columns) ===
+
+        ╭── Subagents › otter 🦦 ──────────────────────────────────────╮
+        │ Surveying the tool's interfaces and commands                 │
+        │                                                              │
+        │ 3m ─ explorer (Claude Haiku@med)                             │
+        ├──────────────────────────────────────────────────────────────┤
+        │ line 17                                                     ░│
+        │ line 18                                                     ░│
+        │ line 19                                                     ░│
+        │ line 20                                                     ░│
+        │ line 21                                                     ░│
+        │ line 22                                                     ░│
+        │ line 23                                                     █│
+        │ line 24                                                     █│
+        ╰──────────────────────────────────────────────────────────────╯
+
+=== an intent wider than a row wraps above the gap (56 columns) ===
+
+     ╭── Subagents › otter 🦦 ────────────────────╮
+     │ Surveying the tool's interfaces and        │
+     │ commands                                   │
+     │                                            │
+     │ 3m ─ explorer (Claude Haiku@med)           │
+     ├────────────────────────────────────────────┤
+     │ line 18                                   ░│
+     │ line 19                                   ░│
+     │ line 20                                   ░│
+     │ line 21                                   ░│
+     │ line 22                                   ░│
+     │ line 23                                   ░│
+     │ line 24                                   █│
+     ╰────────────────────────────────────────────╯
+
+=== the model takes a row of its own as well (40 columns) ===
+
+    ╭── Subagents › otter 🦦 ──────╮
+    │ Surveying the tool's         │
+    │ interfaces and commands      │
+    │                              │
+    │ 3m                           │
+    │ explorer (Claude Haiku@med)  │
+    ├──────────────────────────────┤
+    │ line 19                     ░│
+    │ line 20                     ░│
+    │ line 21                     ░│
+    │ line 22                     ░│
+    │ line 23                     ░│
+    │ line 24                     █│
+    ╰──────────────────────────────╯
+
