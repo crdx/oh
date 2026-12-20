@@ -19,7 +19,7 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			key("^L", "Repaint the conversation"),
 			key("^,", "Cycle the view"),
 			key("^S", "Toggle the subagents dialog"),
-			key("^T", "Toggle the tasks dialog"),
+			key("^T", "Toggle the tools dialog"),
 			key("^O", "Toggle the side panel"),
 			when("Alt+Left or Right", "Panel", "Navigate frames"),
 			when("Alt+Up or Down", "Panel", "Navigate animations"),
@@ -52,6 +52,7 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			when("Left or Esc", "Pane", "Return to the list"),
 		),
 		section("Tasks",
+			when("t", "Tools or Tasks", "Switch between tools and tasks"),
 			when("s", "List", "Stop the chosen task"),
 			when("r", "List", "Restart the chosen task"),
 			when("d", "List", "Stop and remove the chosen task"),
@@ -84,6 +85,7 @@ const (
 	InfoDialogTitle      = "Session"   // for /info
 	EmptySegments        = "(empty)"   // Labels the segments that show no value in /info.
 	TasksDialogTitle     = "Tasks"     // for /tasks
+	ToolsDialogTitle     = "Tools"     // for /tools
 	TaskOutputTitle      = "Task: %s"  // Names the task in the /tasks pane, as in "Task: build".
 	SubagentsDialogTitle = "Subagents" // for /subs
 	SnippetsDialogTitle  = "Snippets"  // for //help
@@ -107,6 +109,7 @@ const (
 	GrantsDescription      = "list effective access, ports, and approvals"     // for /grants
 	RevokeDescription      = "revoke a listed target"                          // for /revoke
 	TasksDescription       = "list this session's tasks"                       // for /tasks
+	ToolsDescription       = "list this session's tool calls"                  // for /tools
 	SubagentsDescription   = "browse this session's subagents and their chats" // for /subs
 	SnippetsDescription    = "list the configured snippets"                    // for //help
 )
@@ -205,6 +208,7 @@ const (
 // "docs: running for 12s, run 2, respawns on exit".
 const (
 	NoTasks                = "No tasks."                       // instead of the list when no task exists
+	NoToolCalls            = "No tool calls."                  // instead of the list when /tools has no call to show
 	TaskRestarted          = "Restarted %s as run %d."         // after r in /tasks, as in "Restarted build as run 2."
 	TaskDiscarded          = "Discarded %s."                   // after d in /tasks, as in "Discarded docs: stopped."
 	ActivityWithState      = "%s (%s)"                         // Without colour, show the time or run with its state. Examples: "3s (done)", "run 2 (failed)".

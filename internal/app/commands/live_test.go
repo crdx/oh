@@ -11,6 +11,7 @@ import (
 	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/golden"
+	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/document"
@@ -333,6 +334,6 @@ func TestGoldenIdenticalTaskOutputRewrapsWhenHistoryChanges(t *testing.T) {
 	})
 }
 
-func describeNoCall(tasks.Snapshot) call.Label {
+func describeNoCall(agent.Event) call.Label {
 	return call.Label{}
 }

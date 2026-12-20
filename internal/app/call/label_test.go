@@ -41,17 +41,6 @@ func TestALabelThatFitsIsLeftAlone(t *testing.T) {
 	check(t, 80, "grep", "hello", "in internal")
 }
 
-func TestAResultLinkWrapsOnlyTheCallName(t *testing.T) {
-	resultURI := "oh://tool-result?call=one&session=tame-impala"
-	rendered := call.Label{Name: "read", Subject: "main.go", ResultURI: resultURI}.Render()
-	if !strings.Contains(rendered, "\x1b]8;;"+resultURI+"\x1b\\") {
-		t.Errorf("result URI is missing from %q", rendered)
-	}
-	if strings.Index(rendered, "\x1b]8;;\x1b\\") > strings.Index(rendered, "main.go") {
-		t.Errorf("subject is inside the result link in %q", rendered)
-	}
-}
-
 func TestAnElidedPathKeepsItsCompleteLinkTarget(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)

@@ -45,7 +45,6 @@ type Label struct {
 	ShowOutput      bool
 	MarksSuccess    bool
 	ReportsStatus   bool
-	ResultURI       string
 	TimeLimit       time.Duration
 	PathRoots       link.Roots
 	Continuation    []Label
@@ -186,9 +185,6 @@ func (self Label) compose() string {
 	var name string
 	if self.Name != "" {
 		name = self.style()(self.Name)
-		if self.ResultURI != "" {
-			name = link.RenderURL(name, self.ResultURI)
-		}
 	}
 	line := name
 	if lead := self.lead(); lead != "" {

@@ -15,7 +15,7 @@
           │   ^L                 Repaint the conversation                                │
           │   ^,                 Cycle the view                                          │
           │   ^S                 Toggle the subagents dialog                             │
-          │   ^T                 Toggle the tasks dialog                                 │
+          │   ^T                 Toggle the tools dialog                                 │
           │   ^O                 Toggle the side panel                                   │
           │   Alt+Left or Right  Panel: Navigate frames                                  │
           │   Alt+Up or Down     Panel: Navigate animations                              │
@@ -48,6 +48,7 @@
           │   Left or Esc        Pane: Return to the list                                │
           │                                                                              │
           │ Tasks                                                                        │
+          │   t                  Tools or Tasks: Switch between tools and tasks          │
           │   s                  List: Stop the chosen task                              │
           │   r                  List: Restart the chosen task                           │
           │   d                  List: Stop and remove the chosen task                   │
@@ -93,7 +94,6 @@
           │                                                                              │
           │                                                                              │
           │                                                                              │
-          │                                                                              │
           ╰──────────────────────────────────────────────────────────────────────────────╯
 === approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -104,7 +104,7 @@ Continue?
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
-       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^T                 Toggle the tools dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
@@ -127,7 +127,7 @@ Continue?
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
-       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^T                 Toggle the tools dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
@@ -150,7 +150,7 @@ Fetch this page?
 [Deny] │   ^L                 Repaint the conversation       █│
 ───────│   ^,                 Cycle the view                 █│───────
        │   ^S                 Toggle the subagents dialog    ░│
-       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^T                 Toggle the tools dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
@@ -173,7 +173,7 @@ Fetch this page?
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
-       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^T                 Toggle the tools dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
@@ -196,7 +196,7 @@ Fetch this page?
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
-       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^T                 Toggle the tools dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
@@ -233,7 +233,7 @@ Fetch this page?
        │   ^L                 Repaint the conversation       █│
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
-       │   ^T                 Toggle the tasks dialog        ░│
+       │   ^T                 Toggle the tools dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│

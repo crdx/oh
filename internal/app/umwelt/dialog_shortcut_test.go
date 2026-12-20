@@ -8,6 +8,7 @@ import (
 	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
@@ -31,7 +32,8 @@ func dialogShortcutFixture(t *testing.T) *App {
 			Stop:         func(string, string) error { return nil },
 			Restart:      snapshot,
 			Discard:      snapshot,
-			DescribeCall: func(tasks.Snapshot) call.Label { return call.Label{} },
+			Calls:        func() []commands.ToolCall { return nil },
+			DescribeCall: func(agent.Event) call.Label { return call.Label{} },
 		},
 	})
 	if err != nil {
@@ -55,12 +57,12 @@ func TestControlSAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 		t.Fatalf("^S opened %+v", self.layers)
 	}
 	press('t')
-	if !self.layers.IsFrom("/tasks") {
+	if !self.layers.IsFrom("/tools") {
 		t.Fatalf("^T over the subagents opened %+v", self.layers)
 	}
 	press('t')
 	if self.layers.HandlesKeys() {
-		t.Fatal("a second ^T left the tasks open")
+		t.Fatal("a second ^T left the tools open")
 	}
 	press('s')
 	press('s')
@@ -68,10 +70,10 @@ func TestControlSAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 		t.Fatal("a second ^S left the subagents open")
 	}
 
-	self.handleCommand("/tasks")
+	self.handleCommand("/tools")
 	press('t')
 	if self.layers.HandlesKeys() {
-		t.Fatal("^T left a typed /tasks open")
+		t.Fatal("^T left a typed /tools open")
 	}
 	press('/')
 	if !self.layers.IsFrom(shortcutHelpOrigin) {

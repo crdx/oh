@@ -38,7 +38,6 @@ type submittedMessage struct {
 	text string
 	kind submissionKind
 	mark string
-	link NoticeLink
 	row  output.Block
 }
 
@@ -170,7 +169,7 @@ func (self *PendingMessages) Rows(columns int) []string {
 	for _, message := range self.messages {
 		parts = append(parts, output.StackPart{
 			Rows: submittedContentRows(
-				submittedMessage{text: message.Text, kind: self.kind, mark: message.Mark, link: message.Link, row: message.Row},
+				submittedMessage{text: message.Text, kind: self.kind, mark: message.Mark, row: message.Row},
 				columns,
 				self.shouldRenderHyperlinks,
 				self.pathRoots,
@@ -195,25 +194,18 @@ func (self *PendingMessages) sendHintRow(columns int) string {
 type Notice struct {
 	Text string
 	Mark string
-	Link NoticeLink
 	Row  output.Block
-}
-
-type NoticeLink struct {
-	Text string
-	URL  string
 }
 
 type NoticeDrawing struct {
 	Introductions *Introductions
-	SessionName   string
 }
 
 func DrawnNotices(event agent.Event, drawing NoticeDrawing) ([]Notice, bool) {
 	if reports, isReported := subagentrecord.ReportsOf(event); isReported {
 		notices := make([]Notice, len(reports))
 		for index, report := range reports {
-			notices[index] = Notice{Row: subagentRow(report, drawing.Introductions, drawing.SessionName)}
+			notices[index] = Notice{Row: subagentRow(report, drawing.Introductions)}
 		}
 		return notices, true
 	}
@@ -224,7 +216,7 @@ func DrawnNotices(event agent.Event, drawing NoticeDrawing) ([]Notice, bool) {
 		return nil, false
 	}
 	if completion, isEnded := taskrecord.CompletionOf(event); isEnded {
-		return []Notice{{Row: taskRow(completion, drawing.SessionName)}}, true
+		return []Notice{{Row: taskRow(completion)}}, true
 	}
 	texts, areSaid := eventkind.Notices(event)
 	notices := make([]Notice, len(texts))

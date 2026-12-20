@@ -11,9 +11,10 @@ import (
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/bash"
-	"crdx.org/oh/pkg/ui/explorer"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -34,11 +35,16 @@ func bashInvocation(command string) *tasks.Invocation {
 	return &tasks.Invocation{Arguments: string(arguments)}
 }
 
-func describeFixtureCall(snapshot tasks.Snapshot) call.Label {
-	var arguments bash.Args
-	if snapshot.Invocation != nil {
-		_ = json.Unmarshal([]byte(snapshot.Invocation.Arguments), &arguments)
+func describeFixtureCall(request agent.Event) call.Label {
+	if request.Name != "" && request.Name != bash.Name {
+		var arguments struct {
+			Path string `json:"path"`
+		}
+		_ = json.Unmarshal([]byte(request.Arguments), &arguments)
+		return call.LabelForRendering(tool.CallRendering{Kind: request.Name, Subject: arguments.Path})
 	}
+	var arguments bash.Args
+	_ = json.Unmarshal([]byte(request.Arguments), &arguments)
 	rendering := bash.Describe(arguments)
 	label := call.LabelForRendering(rendering)
 	label.ModelIntent = rendering.Intent
@@ -122,6 +128,7 @@ func fixtureTasks() (Tasks, *taskActions) {
 			}
 			return snapshot, nil
 		},
+		Calls:        func() []ToolCall { return nil },
 		DescribeCall: describeFixtureCall,
 	}
 
@@ -257,10 +264,11 @@ func pressOnTask(t *testing.T, managedTasks Tasks, name string, letter rune) *co
 	if err != nil {
 		t.Fatal(err)
 	}
-	view, isExplorer := context.view.(*explorer.View)
-	if !isExplorer {
-		t.Fatalf("got %T, want the tasks explorer", context.view)
+	switched, isSwitched := context.view.(*switchedView)
+	if !isSwitched {
+		t.Fatalf("got %T, want the tasks dialog", context.view)
 	}
+	view := switched.view()
 	view.Apply(key.Key{Code: key.Home})
 	for range managedTasks.List() {
 		if view.ChosenKey() == name {

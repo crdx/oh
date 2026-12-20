@@ -1,71 +1,71 @@
 ── "offload" · 120 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;150;152;150m(offload)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mcheck-1[0m [38;2;150;152;150m(offload)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "offload" · 60 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;150;152;150m(offload)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mcheck-1[0m [38;2;150;152;150m(offload)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "offload" · 30 columns
-]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;150;152;150m(offload)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[38;2;192;128;80mcheck-1[0m [38;2;150;152;150m(offload)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "offload" · 16 columns
-]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[38;2;192;128;80mcheck-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "bash" · 120 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;150;152;150m(bash)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mcheck-1[0m [38;2;150;152;150m(bash)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "bash" · 60 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;150;152;150m(bash)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mcheck-1[0m [38;2;150;152;150m(bash)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "bash" · 30 columns
-]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;150;152;150m(bash)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[38;2;192;128;80mcheck-1[0m [38;2;150;152;150m(bash)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "bash" · 16 columns
-]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[38;2;192;128;80mcheck-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "find" · 120 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;150;152;150m(find)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mcheck-1[0m [38;2;150;152;150m(find)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "find" · 60 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;150;152;150m(find)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mcheck-1[0m [38;2;150;152;150m(find)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "find" · 30 columns
-]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;150;152;150m(find)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[38;2;192;128;80mcheck-1[0m [38;2;150;152;150m(find)[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "find" · 16 columns
-]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[38;2;192;128;80mcheck-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "" · 120 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mcheck-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "" · 60 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mcheck-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "" · 30 columns
-[3m[38;2;150;152;150mRechecking offl…[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offl…[0m[0m [38;2;192;128;80mcheck-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "" · 16 columns
-]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=check-1\[38;2;192;128;80mcheck-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[38;2;192;128;80mcheck-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "offload-1 / offload" · 120 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=offload-1\[38;2;192;128;80moffload-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80moffload-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "offload-1 / offload" · 60 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=offload-1\[38;2;192;128;80moffload-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80moffload-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "offload-1 / offload" · 30 columns
-[3m[38;2;150;152;150mRechecking of…[0m[0m ]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=offload-1\[38;2;192;128;80moffload-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking of…[0m[0m [38;2;192;128;80moffload-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "offload-1 / offload" · 16 columns
-]8;;oh://task-result?ended=1792929614000000000&run=1&session=tame-impala&task=offload-1\[38;2;192;128;80moffload-1[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[38;2;192;128;80moffload-1[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "bash-2 / bash" · 120 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mbash-2[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "bash-2 / bash" · 60 columns
-[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offline command contracts[0m[0m [38;2;192;128;80mbash-2[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "bash-2 / bash" · 30 columns
-[3m[38;2;150;152;150mRechecking offli…[0m[0m ]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[3m[38;2;150;152;150mRechecking offli…[0m[0m [38;2;192;128;80mbash-2[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
 
 ── "bash-2 / bash" · 16 columns
-]8;;oh://task-result?ended=1792929658000000000&run=1&session=tame-impala&task=bash-2\[38;2;192;128;80mbash-2[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m
+[38;2;192;128;80mbash-2[0m [38;2;76;154;44m✓[0m [38;2;192;128;80m14s[0m

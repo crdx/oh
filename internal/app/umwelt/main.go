@@ -85,7 +85,6 @@ import (
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/textsizing"
-	"crdx.org/oh/internal/app/toolresult"
 	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/internal/app/usage"
@@ -273,18 +272,6 @@ func Inhabit() {
 	}
 
 	sandbox.Init()
-
-	if request, isRequested, err := toolresult.ParseRequest(os.Args[1:]); isRequested {
-		style.Init(os.Stdout)
-		if err == nil {
-			err = toolresult.Show(request.URL, request.ShouldPage)
-		}
-		if err != nil {
-			fmt.Fprintln(os.Stderr, style.Error(err))
-			os.Exit(1)
-		}
-		return
-	}
 
 	if cli.WriteCompletions(os.Stdout, arguments, func() cli.Sources {
 		return completionSources(commandLineSettings)
@@ -1569,6 +1556,7 @@ func run(
 		}
 		return sessionChoices
 	}
+	isTaskTool := taskToolNames(toolboxTools)
 	systemCommands, err := commands.New(commands.Options{
 		Questions:         questionBroker,
 		Revocations:       []revocation.Source{commands.AnswerRevocations{Broker: questionBroker}},
@@ -1626,7 +1614,9 @@ func run(
 			GetCurrent: forwards.GetCurrent,
 			GetURL:     forwards.URL,
 		},
-		Tasks: managedTasks(ctx, taskManager, func(snapshot tasks.Snapshot) call.Label { return app.describeTaskCall(snapshot) }),
+		Tasks: managedTasks(ctx, taskManager, func(request agent.Event) call.Label { return app.describeCall(request) }, func() []commands.ToolCall {
+			return app.toolCalls(isTaskTool)
+		}),
 		Subagents: commands.Subagents{
 			Progress:     func() []commands.SubagentProgress { return app.subagentProgress() },
 			Conversation: func(name string) (document.Content, error) { return app.subagentConversation(name) },
@@ -2003,7 +1993,22 @@ func toolChoices(tools []tool.Tool) []slash.ArgumentChoice {
 	return choices
 }
 
-func managedTasks(ctx context.Context, manager *tasks.Manager, describeCall func(tasks.Snapshot) call.Label) commands.Tasks {
+func taskToolNames(toolboxTools []tool.Tool) func(name string) bool {
+	names := map[string]bool{}
+	for _, subject := range toolboxTools {
+		if async.StartsTasks(subject) {
+			names[subject.Name()] = true
+		}
+	}
+	return func(name string) bool { return names[name] }
+}
+
+func managedTasks(
+	ctx context.Context,
+	manager *tasks.Manager,
+	describeCall func(agent.Event) call.Label,
+	calls func() []commands.ToolCall,
+) commands.Tasks {
 	if manager == nil {
 		return commands.Tasks{}
 	}
@@ -2019,6 +2024,7 @@ func managedTasks(ctx context.Context, manager *tasks.Manager, describeCall func
 		Discard: func(name string) (tasks.Snapshot, error) {
 			return manager.Discard(ctx, name)
 		},
+		Calls:        calls,
 		DescribeCall: describeCall,
 	}
 }

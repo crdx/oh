@@ -393,6 +393,75 @@ func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
 	})
 }
 
+func fixtureToolCalls() []ToolCall {
+	return []ToolCall{
+		{
+			Request: agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", Arguments: `{"path":"main.go"}`},
+			Result:  &agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-1", Status: agent.SuccessStatus, Took: 2 * time.Second, Text: "package main\n\nfunc main() {}\n"},
+		},
+		{
+			Request: agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-2", Name: "edit", Arguments: `{"path":"main.go","old":"func main() {}","new":"func main() {\n\tprintln(\"<hi>\")\n}"}`},
+			Result:  &agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-2", Status: agent.ErrorStatus, Reason: "the old text is not in main.go", Text: "the old text is not in main.go"},
+		},
+		{
+			Request: agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-3", Name: "write", Arguments: `{"path":"notes.txt","content":"one\ntwo\n"}`},
+		},
+	}
+}
+
+func TestGoldenToolsDialogListsCallsAndSwitchesToTasks(t *testing.T) {
+	const lines = 16
+	start := time.Date(2026, time.March, 18, 12, 0, 0, 0, time.UTC)
+	managedTasks, _ := fixtureTasks()
+	managedTasks = withListing(managedTasks, func() []tasks.Snapshot {
+		return []tasks.Snapshot{{ID: "build", ToolName: "bash", State: tasks.Done, StartedAt: start, EndedAt: start.Add(3 * time.Second), Invocation: bashInvocation("just build")}}
+	})
+	managedTasks.Calls = fixtureToolCalls
+	registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
+	var result strings.Builder
+	for _, columns := range []int{120, 60} {
+		dialog := overlay.New(dialogForCommand(t, registry, "/tools"))
+		for _, step := range []struct {
+			label    string
+			keypress key.Key
+		}{
+			{"open on the running call", key.Key{Code: key.Unknown}},
+			{"down chooses the newest finished call", key.Key{Code: key.Down}},
+			{"enter reads its arguments and reason", key.Key{Code: key.Enter}},
+			{"t switches to the tasks", key.Key{Code: key.Rune, Value: 't'}},
+			{"t switches back to the tools", key.Key{Code: key.Rune, Value: 't'}},
+			{"escape returns to the list", key.Key{Code: key.Escape}},
+			{"end chooses the oldest call", key.Key{Code: key.End}},
+		} {
+			if dialog.Apply(step.keypress) {
+				t.Fatalf("%s closed the dialog", step.label)
+			}
+			fmt.Fprintf(&result, "=== %s (%d columns) ===\n%s\n", step.label, columns, dialogScreen(t, dialog, columns, lines))
+		}
+		if !dialog.Apply(key.Key{Code: key.Rune, Value: 'q'}) {
+			t.Fatalf("q left the dialog open at %d columns", columns)
+		}
+	}
+	golden.Assert(t, "tools-navigation.txt", result.String())
+}
+
+func TestGoldenToolsAndTasksDialogsStartOnTheirOwnList(t *testing.T) {
+	const lines = 8
+	managedTasks, _ := fixtureTasks()
+	managedTasks.Calls = func() []ToolCall { return nil }
+	registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
+	var result strings.Builder
+	for _, command := range []string{"/tools", "/tasks"} {
+		dialog := overlay.New(dialogForCommand(t, registry, command))
+		fmt.Fprintf(&result, "=== %s ===\n%s\n", command, dialogScreen(t, dialog, 80, lines))
+		if dialog.Apply(key.Key{Code: key.Rune, Value: 't'}) {
+			t.Fatalf("t closed %s", command)
+		}
+		fmt.Fprintf(&result, "=== %s, then t ===\n%s\n", command, dialogScreen(t, dialog, 80, lines))
+	}
+	golden.Assert(t, "tools-empty.txt", result.String())
+}
+
 func dialogScreen(t *testing.T, dialog *overlay.Dialog, columns int, lines int) string {
 	t.Helper()
 	screen := vt.New(columns, lines)
@@ -1058,14 +1127,14 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 
 func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 	const lines = 12
-	describeFind := func(tasks.Snapshot) call.Label {
+	describeFind := func(agent.Event) call.Label {
 		return call.LabelForRendering(tool.CallRendering{Kind: "find", Subject: "**/*.go", Qualifier: "in pkg/toolbox"})
 	}
 	var output strings.Builder
 	for _, test := range []struct {
 		label    string
 		snapshot tasks.Snapshot
-		describe func(tasks.Snapshot) call.Label
+		describe func(agent.Event) call.Label
 	}{
 		{
 			label: "a chain",

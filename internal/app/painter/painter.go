@@ -6,7 +6,6 @@ import (
 	"strings"
 	"time"
 
-	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
@@ -55,16 +54,15 @@ type Picasso struct {
 	reasoningStyles   rowMemory
 	previousKind      agent.Kind
 
-	isStale               bool
-	isRunning             bool
-	isTimingHeld          bool
-	drawnEvents           int
-	blockOpenedAt         int
-	streamingMode         output.StreamingMode
-	reasoningRendering    output.ReasoningRendering
-	resultLinkSessionName string
-	forkModelName         string
-	views                 *Views
+	isStale            bool
+	isRunning          bool
+	isTimingHeld       bool
+	drawnEvents        int
+	blockOpenedAt      int
+	streamingMode      output.StreamingMode
+	reasoningRendering output.ReasoningRendering
+	forkModelName      string
+	views              *Views
 
 	workspace     *work.Space
 	pictures      pictures.Display
@@ -108,10 +106,6 @@ func (self *Picasso) RenderReasoningAs(rendering output.ReasoningRendering) {
 func (self *Picasso) DrawPicturesFrom(display pictures.Display) {
 	self.pictures = display
 	self.pictureDrawer = pictures.NewDrawer(display, self.workspace.GetDir(), self.screen.PictureCache())
-}
-
-func (self *Picasso) LinkToolResults(sessionName string) {
-	self.resultLinkSessionName = sessionName
 }
 
 func (self *Picasso) SuggestForkingWith(modelName string) {
@@ -207,9 +201,6 @@ func submittedContentRows(
 	}) {
 		content = width.Wrap(text, contentColumns)
 	}
-	if shouldRenderHyperlinks {
-		linkNotice(content, message.link)
-	}
 	for i, row := range content {
 		prefix := " "
 		switch {
@@ -223,22 +214,6 @@ func submittedContentRows(
 	}
 
 	return content
-}
-
-func linkNotice(rows []string, noticeLink NoticeLink) {
-	if noticeLink.URL == "" {
-		return
-	}
-	text := strutil.StripControl(noticeLink.Text)
-	if text == "" {
-		return
-	}
-	for index, row := range rows {
-		if strings.Contains(row, text) {
-			rows[index] = strings.Replace(row, text, link.RenderURL(text, noticeLink.URL), 1)
-			return
-		}
-	}
 }
 
 func frameSubmitted(content []string, foot string, columns int, background style.Style) []string {
@@ -563,13 +538,13 @@ func (self *Picasso) drawKind(event agent.Event) {
 
 	case taskrecord.RunEnded:
 		if completion, isEnded := taskrecord.CompletionOf(event); isEnded {
-			self.screen.ToolRow(taskRow(completion, self.resultLinkSessionName))
+			self.screen.ToolRow(taskRow(completion))
 		}
 
 	case subagentrecord.ReportsDelivered:
 		reports, _ := subagentrecord.ReportsOf(event)
 		for _, report := range reports {
-			self.screen.ToolRow(subagentRow(report, self.introductions, self.resultLinkSessionName))
+			self.screen.ToolRow(subagentRow(report, self.introductions))
 		}
 
 	default:
@@ -710,11 +685,10 @@ func isUndrawn(event agent.Event) bool {
 func (self *Picasso) noticeDrawing() NoticeDrawing {
 	return NoticeDrawing{
 		Introductions: self.introductions,
-		SessionName:   self.resultLinkSessionName,
 	}
 }
 
-func taskRow(completion taskrecord.Completion, sessionName string) dynamic.FinishedRow {
+func taskRow(completion taskrecord.Completion) dynamic.FinishedRow {
 	snapshot := completion.Snapshot
 	label := call.Label{Name: snapshot.ID, NameStyle: style.Code, ModelIntent: completion.Intent()}
 	if toolName := strutil.Flatten(snapshot.ToolName); toolName != "" && !snapshot.HasGeneratedToolName() {
@@ -722,9 +696,6 @@ func taskRow(completion taskrecord.Completion, sessionName string) dynamic.Finis
 	}
 	if snapshot.Run > 1 {
 		label.Qualifier = strings.TrimSpace(fmt.Sprintf("%s run %d", label.Qualifier, snapshot.Run))
-	}
-	if sessionName != "" {
-		label.ResultURI = toolresult.TaskURL(completion.Reference(sessionName))
 	}
 
 	outcome := completion.Outcome()
@@ -742,7 +713,7 @@ func taskRow(completion taskrecord.Completion, sessionName string) dynamic.Finis
 	return dynamic.FinishedRow{Label: settledLabel{Label: label}, State: state, TimeTaken: took, Summary: strings.Join(outcome, "; ")}
 }
 
-func subagentRow(report subagentrecord.Report, introductions *Introductions, sessionName string) dynamic.FinishedRow {
+func subagentRow(report subagentrecord.Report, introductions *Introductions) dynamic.FinishedRow {
 	animal, _ := session.Animal(report.Name)
 	label := call.Label{
 		Name:        animal,
@@ -752,9 +723,6 @@ func subagentRow(report subagentrecord.Report, introductions *Introductions, ses
 	}
 	if alias := strutil.Flatten(introductions.SubagentAlias(report.Name)); alias != "" {
 		label.Qualifier = strutil.JoinNonEmpty(label.Qualifier, "("+alias+")")
-	}
-	if sessionName != "" {
-		label.ResultURI = toolresult.SubagentURL(toolresult.SubagentReference{SessionName: sessionName, SubagentName: report.Name})
 	}
 
 	finishedRow := dynamic.FinishedRow{Label: settledLabel{Label: label}, TimeTaken: report.TimeTaken}
@@ -784,7 +752,7 @@ func (self *Picasso) drawNotices(event agent.Event, draw func(submittedMessage))
 	}
 
 	for _, notice := range notices {
-		draw(submittedMessage{text: notice.Text, kind: sentBotSubmission, mark: notice.Mark, link: notice.Link})
+		draw(submittedMessage{text: notice.Text, kind: sentBotSubmission, mark: notice.Mark})
 	}
 }
 
@@ -1072,13 +1040,6 @@ func (self *Picasso) mark(event agent.Event) {
 	delete(self.rows, event.ID)
 	label := self.labels[event.ID]
 	delete(self.labels, event.ID)
-	if self.resultLinkSessionName != "" {
-		label.ResultURI = toolresult.URL(self.resultLinkSessionName, event.ID)
-	}
-	if mentioningLabel, isMentioning := self.mentioningRows[index]; isMentioning {
-		mentioningLabel.ResultURI = label.ResultURI
-		self.mentioningRows[index] = mentioningLabel
-	}
 	self.introduce(event.Task, label.ModelIntent, index)
 
 	self.toolBlock.FinaliseRowWithLabel(

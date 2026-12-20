@@ -43,7 +43,7 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 		})
 		completion, _ := taskrecord.CompletionOf(event)
 		for _, columns := range []int{120, 60, 30, 16} {
-			row := taskRow(completion, "tame-impala").Rows(columns)[0]
+			row := taskRow(completion).Rows(columns)[0]
 			if style.Width(row) > columns {
 				t.Errorf("tool %q has a row wider than %d columns: %q", toolName, columns, style.Plain(row))
 			}

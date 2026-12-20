@@ -30,7 +30,6 @@ import (
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/sandbox"
-	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tasks"
@@ -275,9 +274,8 @@ func taskFlowStartEventLoop(t *testing.T, app *App) *taskFlowEventLoop {
 				app.tasksChanged()
 				loop.taskListings <- app.tasks.List()
 			},
-			TaskActivity:   app.taskActivity(),
-			OnTaskActivity: app.taskActivityChanged,
-			OnDraw:         func() {},
+			TaskActivity: app.taskActivity(),
+			OnDraw:       func() {},
 		})
 	}()
 	return loop
@@ -392,19 +390,18 @@ func taskFlowWaitForTurnToSettle(t *testing.T, loop *taskFlowEventLoop) {
 	}
 }
 
-func taskFlowWaitForTaskOutput(t *testing.T, manager *tasks.Manager, id string, run int, contains string) tasks.Snapshot {
+func taskFlowWaitForTaskOutput(t *testing.T, manager *tasks.Manager, id string, run int, contains string) {
 	t.Helper()
 	deadline := time.Now().Add(10 * time.Second)
 	for time.Now().Before(deadline) {
 		snapshot, err := manager.Output(id)
 		if err == nil && snapshot.Run == run && strings.Contains(snapshot.Output, contains) {
-			return snapshot
+			return
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
 	snapshot, err := manager.Output(id)
 	t.Fatalf("task %s run %d did not produce %q: %+v, %v", id, run, contains, snapshot, err)
-	return tasks.Snapshot{}
 }
 
 func taskFlowWaitForAssistantInput(t *testing.T, provider *taskFlowProvider, request int, text string) {
@@ -514,20 +511,7 @@ func TestInProcessANamedShellTaskStreamsRestartsAfterResumeAndCanBeDiscarded(t *
 	app.start("start and inspect a named shell task")
 	loop := taskFlowStartEventLoop(t, app)
 	defer loop.close()
-	firstOutput := taskFlowWaitForTaskOutput(t, manager, "build", 1, "first phase")
-	deadline := time.Now().Add(5 * time.Second)
-	var current tasks.Snapshot
-	var currentErr error
-	for time.Now().Before(deadline) {
-		current, currentErr = taskrecord.Read(firstSession.directory, toolresult.TaskReference{SessionName: firstSession.name, TaskName: "build", Run: 1})
-		if currentErr == nil && current.State == tasks.Running && current.Output == firstOutput.Output && current.Invocation != nil {
-			break
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
-	if currentErr != nil || current.State != tasks.Running || current.Output != firstOutput.Output || current.Invocation == nil {
-		t.Fatalf("TaskActivity did not persist current output for the active session: %+v, %v", current, currentErr)
-	}
+	taskFlowWaitForTaskOutput(t, manager, "build", 1, "first phase")
 	close(liveOutputReady)
 	taskFlowWaitForAssistantInput(t, provider, 2, "first phase")
 	taskFlowWaitForAssistantInput(t, provider, 2, "build: running")

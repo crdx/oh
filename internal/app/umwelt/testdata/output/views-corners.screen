@@ -150,7 +150,7 @@ The readme│   ^/ or ^?           Toggle this reference                        
           │   ^L                 Repaint the conversation                               █│
 tame-adder│   ^,                 Cycle the view                                         █│
           │   ^S                 Toggle the subagents dialog                            █│
-          │   ^T                 Toggle the tasks dialog                                ░│
+          │   ^T                 Toggle the tools dialog                                ░│
  start one│   ^O                 Toggle the side panel                                  ░│
           │   Alt+Left or Right  Panel: Navigate frames                                 ░│
           │   Alt+Up or Down     Panel: Navigate animations                             ░│

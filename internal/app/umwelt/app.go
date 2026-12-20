@@ -18,6 +18,7 @@ import (
 	"crdx.org/oh/internal/app/bar"
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/conditions"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/cycle"
@@ -341,7 +342,6 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		TaskChanges:       self.taskChanges(),
 		TaskActivity:      self.taskActivity(),
 		OnTasksChanged:    self.tasksChanged,
-		OnTaskActivity:    self.taskActivityChanged,
 		SubagentEvents:    self.subagentEvents(),
 		SubagentActivity:  self.subagentActivity(),
 		OnSubagentEvent:   self.subagentEvent,
@@ -1579,12 +1579,38 @@ func (self *App) drainForwardChanges() bool {
 	}
 }
 
-func (self *App) describeTaskCall(snapshot tasks.Snapshot) call.Label {
-	event := agent.Event{Name: snapshot.ToolName}
-	if snapshot.Invocation != nil {
-		event.Arguments = snapshot.Invocation.Arguments
+func (self *App) describeCall(request agent.Event) call.Label {
+	return call.LabelFor(request, self.agent.Tool, self.workspace)
+}
+
+func (self *App) toolCalls(isTask func(name string) bool) []commands.ToolCall {
+	var calls []commands.ToolCall
+	indexes := map[string]int{}
+	for _, event := range self.recordedEvents {
+		if event.Subagent != "" {
+			continue
+		}
+		switch event.Kind { //nolint:exhaustive // Only tool calls are listed.
+		case agent.ToolCallRequestEvent:
+			if isTask(event.Name) {
+				continue
+			}
+			indexes[event.ID] = len(calls)
+			calls = append(calls, commands.ToolCall{Request: event})
+		case agent.ToolCallResultEvent:
+			if index, isListed := indexes[event.ID]; isListed {
+				calls[index].Result = &event
+			}
+		}
 	}
-	return call.LabelFor(event, self.agent.Tool, self.workspace)
+	if !self.currentTurn.Running() {
+		for index := range calls {
+			if calls[index].Result == nil {
+				calls[index].Result = &agent.Event{Status: agent.CancelledStatus}
+			}
+		}
+	}
+	return calls
 }
 
 func (self *App) getRecentTasks(endedSince time.Time) []tasks.Snapshot {
@@ -1627,12 +1653,7 @@ func (self *App) tasksChanged() {
 		self.taskEnded(conclusion)
 	}
 	self.recordTaskListing()
-	self.recordCurrentTaskResults()
 	self.forgetRemovedTaskNotices()
-}
-
-func (self *App) taskActivityChanged() {
-	self.recordCurrentTaskResults()
 }
 
 func (self *App) forgetRemovedTaskNotices() {
@@ -1703,7 +1724,6 @@ func (self *App) endTasks() error {
 	}
 	snapshots := self.tasks.Checkpoint()
 	failures = append(failures, self.recordTaskSnapshots(snapshots))
-	failures = append(failures, self.writeCurrentTaskResults(snapshots))
 	return errors.Join(failures...)
 }
 
@@ -2140,7 +2160,6 @@ func (self *App) newPainter(isRunning bool) *painter.Picasso {
 	}
 	picasso.DescribeCallsWith(self.describer)
 	picasso.RenderReasoningAs(self.display.reasoningRendering)
-	picasso.LinkToolResults(self.resultLinkSessionName())
 	if self.display.pictures.CellWidth > 0 {
 		picasso.DrawPicturesFrom(self.display.pictures)
 	}
@@ -2149,17 +2168,9 @@ func (self *App) newPainter(isRunning bool) *painter.Picasso {
 	return picasso
 }
 
-func (self *App) resultLinkSessionName() string {
-	if !self.screen.IsTerminal() || self.recorder == nil {
-		return ""
-	}
-	return self.recorder.Name()
-}
-
 func (self *App) noticeDrawing() painter.NoticeDrawing {
 	return painter.NoticeDrawing{
 		Introductions: self.introductions,
-		SessionName:   self.resultLinkSessionName(),
 	}
 }
 
@@ -2392,30 +2403,6 @@ func (self *App) boundedSnapshot(snapshot tasks.Snapshot) tasks.Snapshot {
 	return snapshot
 }
 
-func (self *App) recordCurrentTaskResults() {
-	if self.tasks == nil {
-		return
-	}
-	if err := self.writeCurrentTaskResults(self.tasks.Checkpoint()); err != nil {
-		self.notifyFailure(err.Error())
-	}
-}
-
-func (self *App) writeCurrentTaskResults(snapshots []tasks.Snapshot) error {
-	if self.sessionDirectory == "" {
-		return nil
-	}
-	if self.toolOutputLimit != nil {
-		for index := range snapshots {
-			snapshots[index].Output = truncate.Output(snapshots[index].Output, self.toolOutputLimit, nil)
-			for previous := range snapshots[index].Previous {
-				snapshots[index].Previous[previous].Output = truncate.Output(snapshots[index].Previous[previous].Output, self.toolOutputLimit, nil)
-			}
-		}
-	}
-	return taskrecord.WriteCurrent(self.sessionDirectory, snapshots)
-}
-
 func (self *App) recordTaskSnapshots(listing []tasks.Snapshot) error {
 	if len(listing) == 0 && !self.tasksHasRecorded {
 		return nil
@@ -2453,7 +2440,6 @@ func (self *App) restoreTasks(events []agent.Event) {
 	for _, notice := range taskrecord.PendingNotices(events) {
 		self.pendingNotices.add(notice)
 	}
-	self.recordCurrentTaskResults()
 }
 
 func (self *App) rememberTasks(events []agent.Event) []string {

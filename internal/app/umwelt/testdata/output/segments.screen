@@ -373,9 +373,6 @@ usage failed
 ● docs ✗
 ● ✗
 +
-=== tasks / no session leaves task unlinked ===
-● docs
-●
 === tasks / none ===
 
 === tasks / nothing is left of a closed session ===
@@ -408,9 +405,6 @@ usage failed
 ● docs ●
 ● ●
 +
-=== tasks / unknown run leaves task unlinked ===
-● docs
-●
 === turn-count / nothing asked yet ===
 
 === turn-count / third turn ===

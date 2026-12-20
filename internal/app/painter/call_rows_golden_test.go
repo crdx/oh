@@ -28,8 +28,6 @@ import (
 
 var callRowColumns = []int{120, 80, 60, 44, 30, 16}
 
-const callRowSession = "tame-impala"
-
 type callRowOutcome struct {
 	status  agent.Status
 	text    string
@@ -313,7 +311,6 @@ func drawCallRows(t *testing.T, item callRowCase, columns int, isStored bool) st
 		drawingTool = nil
 	}
 	picasso := New(screen, false, drawingTool, nil, output.StreamingModeLine)
-	picasso.LinkToolResults(callRowSession)
 	for _, event := range events {
 		picasso.DrawEvent(event)
 	}

@@ -18,7 +18,7 @@ type dialogShortcut struct {
 
 var dialogShortcuts = []dialogShortcut{
 	{letter: 's', command: "/" + commands.SubagentsCommandName},
-	{letter: 't', command: "/" + commands.TasksCommandName},
+	{letter: 't', command: "/" + commands.ToolsCommandName},
 }
 
 func (self *App) dialogShortcut(keypress key.Key) (string, func()) {

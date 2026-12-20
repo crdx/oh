@@ -48,9 +48,8 @@ func TestGoldenSubagentBarSummarisesEveryState(t *testing.T) {
 		{Name: "tame-anchovy", State: subagentrecord.Done, EndedAt: at.Add(-time.Second)},
 		{Name: "tame-badger", State: subagentrecord.Failed, EndedAt: at.Add(-time.Second)},
 	}
-	renderFor := func(sessionName string, now time.Time, snapshots []subagents.Snapshot) string {
+	render := func(now time.Time, snapshots []subagents.Snapshot) string {
 		factory := subagentCounts.New(
-			sessionName,
 			func() []subagents.Snapshot { return snapshots },
 			func() time.Time { return now },
 		)
@@ -60,16 +59,10 @@ func TestGoldenSubagentBarSummarisesEveryState(t *testing.T) {
 		}
 		return built.Render(segment.Context{})
 	}
-	render := func(now time.Time, snapshots []subagents.Snapshot) string {
-		return renderFor("tame-impala", now, snapshots)
-	}
 	passes := map[string]func() string{
 		"one running one stopping one done one failed": func() string { return render(at, states) },
-		"unknown child uses linked fallback mark": func() string {
+		"unknown child uses fallback mark": func() string {
 			return render(at, []subagents.Snapshot{{Name: "worker", State: subagentrecord.Running, ActivityAt: at}})
-		},
-		"missing session leaves child unlinked": func() string {
-			return renderFor("", at, []subagents.Snapshot{{Name: "tame-adder", State: subagentrecord.Running, ActivityAt: at}})
 		},
 		"flash expires but running continues": func() string { return render(at.Add(time.Second), states) },
 		"idle after outcomes expire":          func() string { return render(at.Add(31*time.Second), states[2:]) },

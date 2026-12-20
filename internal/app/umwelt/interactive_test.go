@@ -886,3 +886,29 @@ func TestSwitchingSessionsKeepsTheOldViewUntilTheNextFrame(t *testing.T) {
 		})
 	}
 }
+
+func TestControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
+	rig, _ := newEndpointRig(t, sim.New(&sim.Scenario{
+		Model: "fake",
+		Turns: []sim.Turn{
+			{Calls: []sim.Call{{Name: "read", Arguments: `{"path":"notes.txt"}`}}},
+			{Say: "Read the notes."},
+		},
+	}))
+	if err := os.WriteFile(filepath.Join(rig.workspace, "notes.txt"), []byte("first note\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	session := rig.start("--yolo", "-m", "opencode-go/fake", "read the notes")
+	session.waitFor("Read the notes.")
+	session.waitToSettle()
+	session.typeAndSettle("\x14")
+	session.waitFor(tr.ToolsDialogTitle)
+	session.requireShown("› read notes.txt")
+	session.requireShown("first note")
+	session.typeAndSettle("t")
+	session.requireShown(tr.TasksDialogTitle)
+	session.requireHidden("› read notes.txt")
+	session.typeAndSettle(pressEscape)
+	session.quit()
+}

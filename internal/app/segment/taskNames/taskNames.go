@@ -6,12 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/schedule"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/fit"
-	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -31,10 +29,9 @@ const (
 var _ segment.Refresher = state{}
 
 type state struct {
-	sessionName string
-	getTasks    func(endedSince time.Time) []tasks.Snapshot
-	getRoutes   func() []portgrant.Route
-	now         func() time.Time
+	getTasks  func(endedSince time.Time) []tasks.Snapshot
+	getRoutes func() []portgrant.Route
+	now       func() time.Time
 }
 
 type taskMark struct {
@@ -43,13 +40,12 @@ type taskMark struct {
 }
 
 func New(
-	sessionName string,
 	getTasks func(endedSince time.Time) []tasks.Snapshot,
 	getRoutes func() []portgrant.Route,
 	now func() time.Time,
 ) segment.Factory {
 	return func(segment.Options) (segment.Segment, error) {
-		return state{sessionName: sessionName, getTasks: getTasks, getRoutes: getRoutes, now: now}, nil
+		return state{getTasks: getTasks, getRoutes: getRoutes, now: now}, nil
 	}
 }
 
@@ -121,7 +117,7 @@ func (self state) marks() []taskMark {
 			continue
 		}
 
-		if mark := describe(item, now, self.sessionName); mark.label != "" {
+		if mark := describe(item, now); mark.label != "" {
 			marks = append(marks, mark)
 		}
 	}
@@ -173,7 +169,7 @@ func taskStateOrder(state tasks.State) int {
 	}
 }
 
-func describe(item tasks.Snapshot, now time.Time, sessionName string) taskMark {
+func describe(item tasks.Snapshot, now time.Time) taskMark {
 	var mark string
 	switch item.State {
 	case tasks.Queued, tasks.Running, tasks.Stopping:
@@ -194,20 +190,7 @@ func describe(item tasks.Snapshot, now time.Time, sessionName string) taskMark {
 	if item.State.IsLive() {
 		label = icon + " " + RenderState(item.State, item.ID)
 	}
-	if sessionName == "" || item.Run < 1 {
-		return taskMark{icon: icon, label: label}
-	}
-
-	address := toolresult.TaskURL(toolresult.TaskReference{
-		EndedAt:     item.EndedAt,
-		SessionName: sessionName,
-		TaskName:    item.ID,
-		Run:         item.Run,
-	})
-	return taskMark{
-		icon:  link.RenderURL(icon, address),
-		label: link.RenderURL(label, address),
-	}
+	return taskMark{icon: icon, label: label}
 }
 
 func RenderState(state tasks.State, text string) string {

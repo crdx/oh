@@ -5,11 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/subagents"
-	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -17,17 +15,16 @@ import (
 const ghostLife = 30 * time.Second
 
 type state struct {
-	sessionName string
-	get         func() []subagents.Snapshot
-	now         func() time.Time
+	get func() []subagents.Snapshot
+	now func() time.Time
 }
 
-func New(sessionName string, get func() []subagents.Snapshot, now func() time.Time) segment.Factory {
+func New(get func() []subagents.Snapshot, now func() time.Time) segment.Factory {
 	if get == nil {
 		get = func() []subagents.Snapshot { return nil }
 	}
 	return func(segment.Options) (segment.Segment, error) {
-		return state{sessionName: sessionName, get: get, now: now}, nil
+		return state{get: get, now: now}, nil
 	}
 }
 
@@ -36,7 +33,7 @@ func (self state) Render(segment.Context) string {
 	failureCount := 0
 	for _, snapshot := range self.get() {
 		if snapshot.State.IsLive() {
-			labels = append(labels, childMark(snapshot, self.now(), self.sessionName))
+			labels = append(labels, childMark(snapshot, self.now()))
 			continue
 		}
 		if snapshot.EndedAt.IsZero() || self.now().Sub(snapshot.EndedAt) >= ghostLife {
@@ -52,20 +49,13 @@ func (self state) Render(segment.Context) string {
 	return strings.Join(labels, " ")
 }
 
-func childMark(snapshot subagents.Snapshot, now time.Time, sessionName string) string {
+func childMark(snapshot subagents.Snapshot, now time.Time) string {
 	mark := session.Emoji(snapshot.Name)
 	if mark == "" {
 		mark = style.Info("●")
 	}
 	if snapshot.ActivityAt.IsZero() || !now.Before(snapshot.ActivityAt.Add(subagents.ActivityFlash)) {
 		mark = style.QuietSubagent(mark)
-	}
-	if sessionName != "" {
-		address := toolresult.SubagentURL(toolresult.SubagentReference{
-			SessionName:  sessionName,
-			SubagentName: snapshot.Name,
-		})
-		mark = link.RenderURL(mark, address)
 	}
 	if snapshot.State == subagentrecord.Stopping {
 		return mark + style.Change("…")

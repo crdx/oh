@@ -15,6 +15,7 @@
   /revoke <target>... → /revoke …  (revoke a listed target)
   /subs → /subs  (browse this session's subagents and their chats)
   /tasks → /tasks  (list this session's tasks)
+  /tools → /tools  (list this session's tool calls)
 "/c"
   /conf → /conf  (edit the config and global instructions)
   /copy <target> → /copy …  (copy a target to the clipboard)

@@ -27,7 +27,7 @@ The terminal emulator is full of features we can use to enhance the experience. 
 - OSC 9;4 progress indicators so you know when work is happening
 - OSC 99 desktop notifications so you know when work is done
 - ?1004 focus reporting so desktop notifications don't send pointlessly
-- OSC 8 hyperlinks for everything linkable, including out-of-band tool results
+- OSC 8 hyperlinks for everything linkable
 - OSC 133 prompt marks for easy navigation through the past conversation
 - OSC 52 for copying via in-band signalling, so it works over ssh
 - ?5522 for pasting via in-band signalling, for pasting images

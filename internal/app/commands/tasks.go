@@ -14,6 +14,7 @@ import (
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/document"
@@ -22,7 +23,10 @@ import (
 	"crdx.org/oh/pkg/ui/style"
 )
 
-const TasksCommandName = "tasks"
+const (
+	TasksCommandName = "tasks"
+	ToolsCommandName = "tools"
+)
 
 const (
 	stopTaskKey    = 's'
@@ -39,27 +43,34 @@ type Tasks struct {
 	Stop         func(name string, reason string) error
 	Restart      func(name string) (tasks.Snapshot, error)
 	Discard      func(name string) (tasks.Snapshot, error)
-	DescribeCall func(snapshot tasks.Snapshot) call.Label
+	Calls        func() []ToolCall
+	DescribeCall func(request agent.Event) call.Label
 }
 
 func (self Tasks) isConfigured() bool {
 	return self.List != nil && self.Status != nil && self.Output != nil && self.Stop != nil &&
-		self.Restart != nil && self.Discard != nil && self.DescribeCall != nil
+		self.Restart != nil && self.Discard != nil && self.Calls != nil && self.DescribeCall != nil
 }
 
 func taskCommands(managedTasks Tasks) []slash.Command {
-	return []slash.Command{tasksCommand(managedTasks)}
+	return []slash.Command{
+		activityCommand(ToolsCommandName, tr.ToolsDescription, managedTasks, 0),
+		activityCommand(TasksCommandName, tr.TasksDescription, managedTasks, 1),
+	}
 }
 
-func tasksCommand(managedTasks Tasks) slash.Command {
+func activityCommand(name string, description string, managedTasks Tasks, index int) slash.Command {
 	return slash.Command{
-		Name:        TasksCommandName,
-		Description: tr.TasksDescription,
+		Name:        name,
+		Description: description,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if arguments.Text != "" {
 				return slash.Usage()
 			}
-			context.Dialog(tasksDialog(context, managedTasks))
+			context.Dialog(&switchedView{
+				views: [2]*explorer.View{toolsDialog(managedTasks), tasksDialog(context, managedTasks)},
+				index: index,
+			})
 			return nil
 		},
 	}
@@ -287,7 +298,7 @@ func taskFailureDetail(failure string) string {
 	return activityDetail(strutil.Flatten(failure))
 }
 
-func taskOutputDialog(snapshot tasks.Snapshot, describeCall func(tasks.Snapshot) call.Label) document.Content {
+func taskOutputDialog(snapshot tasks.Snapshot, describeCall func(agent.Event) call.Label) document.Content {
 	return document.Content{
 		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
 		Status:        taskFrameStatus(snapshot),
@@ -297,7 +308,7 @@ func taskOutputDialog(snapshot tasks.Snapshot, describeCall func(tasks.Snapshot)
 	}
 }
 
-func runOutputDialog(snapshot tasks.Snapshot, previous tasks.RunOutcome, describeCall func(tasks.Snapshot) call.Label) document.Content {
+func runOutputDialog(snapshot tasks.Snapshot, previous tasks.RunOutcome, describeCall func(agent.Event) call.Label) document.Content {
 	return document.Content{
 		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
 		Status:        previousRunStatus(previous),
@@ -307,11 +318,11 @@ func runOutputDialog(snapshot tasks.Snapshot, previous tasks.RunOutcome, describ
 	}
 }
 
-func taskCommand(toolName string, invocation *tasks.Invocation, describeCall func(tasks.Snapshot) call.Label) document.Body {
+func taskCommand(toolName string, invocation *tasks.Invocation, describeCall func(agent.Event) call.Label) document.Body {
 	if invocation == nil {
 		return nil
 	}
-	return describeCall(tasks.Snapshot{ToolName: toolName, Invocation: invocation}).Rows
+	return describeCall(agent.Event{Name: toolName, Arguments: invocation.Arguments}).Rows
 }
 
 func taskOutput(text string, failure string) string {

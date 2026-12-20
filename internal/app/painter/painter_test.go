@@ -22,7 +22,6 @@ import (
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
@@ -504,35 +503,9 @@ func drawsNothingButErases(frame string) bool {
 
 var cursorMotion = regexp.MustCompile(`\x1b\[[0-9]*[ABCDJK]`)
 
-func TestToolResultLinksAreOptIn(t *testing.T) {
-	for name, test := range map[string]struct {
-		sessionName string
-		resultText  string
-		shouldLink  bool
-	}{
-		"linked":             {sessionName: "tame-impala", resultText: "output", shouldLink: true},
-		"empty result":       {sessionName: "tame-impala", shouldLink: true},
-		"plain":              {resultText: "output"},
-		"plain empty result": {},
-	} {
-		t.Run(name, func(t *testing.T) {
-			var screenOutput bytes.Buffer
-			paint := New(output.NewTerminalOfSize(&screenOutput, 80, 24), false, nil, nil, output.StreamingModeLine)
-			paint.LinkToolResults(test.sessionName)
-			paint.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read"})
-			paint.DrawEvent(agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-1", Status: agent.SuccessStatus, Text: test.resultText})
-			hasLink := strings.Contains(screenOutput.String(), "\x1b]8;;oh://tool-result?")
-			if hasLink != test.shouldLink {
-				t.Errorf("link presence = %t in %q", hasLink, screenOutput.String())
-			}
-		})
-	}
-}
-
-func TestASubagentRowLinksItsNameButNotItsAlias(t *testing.T) {
+func TestASubagentRowNamesItsAliasAndHidesItsReport(t *testing.T) {
 	var screenOutput bytes.Buffer
 	paint := New(output.NewTerminalOfSize(&screenOutput, 80, 24), false, nil, nil, output.StreamingModeLine)
-	paint.LinkToolResults("tame-impala")
 	paint.DrawEvent(subagentrecord.StartedEvent(
 		"tame-adder",
 		"child-session-id",
@@ -548,15 +521,7 @@ func TestASubagentRowLinksItsNameButNotItsAlias(t *testing.T) {
 		},
 	))
 
-	address := toolresult.SubagentURL(toolresult.SubagentReference{
-		SessionName:  "tame-impala",
-		SubagentName: "tame-adder",
-	})
-	drawn := screenOutput.String()
-	if linkedName := link.RenderURL(style.Code("adder"), address); strings.Count(drawn, linkedName) != 2 {
-		t.Errorf("the rows do not each link the name alone in %q", drawn)
-	}
-	plain := strutil.StripControl(drawn)
+	plain := strutil.StripControl(screenOutput.String())
 	for _, want := range []string{
 		"adder 🐍 (goose-two) interjected",
 		"adder 🐍 (goose-two) ✓",
@@ -590,7 +555,7 @@ func TestASubagentReportIsOneLine(t *testing.T) {
 			"adder 🐍 – stopped; access withdrawn",
 		},
 	} {
-		rows := subagentRow(test.report, NewIntroductions(), "").Rows(80)
+		rows := subagentRow(test.report, NewIntroductions()).Rows(80)
 		if len(rows) != 1 || strings.ContainsAny(rows[0], "\n\a") {
 			t.Fatalf("the report is not one clean row: %q", rows)
 		}
@@ -611,7 +576,7 @@ func TestASubagentRowShortensItsIntentBeforeItsNameAndOutcome(t *testing.T) {
 		56: "Finding where the pa… adder 🐍 (parser) ✗ request failed",
 		36: "adder 🐍 (parser) ✗ request failed",
 	} {
-		row := subagentRow(report, introductions, "").Rows(columns)[0]
+		row := subagentRow(report, introductions).Rows(columns)[0]
 		if style.Width(row) > columns {
 			t.Errorf("row %q is wider than %d columns", style.Plain(row), columns)
 		}
@@ -621,7 +586,7 @@ func TestASubagentRowShortensItsIntentBeforeItsNameAndOutcome(t *testing.T) {
 	}
 }
 
-func TestATaskNoticeLinksItsNameAndHidesItsOutput(t *testing.T) {
+func TestATaskNoticeIsARowThatHidesItsOutput(t *testing.T) {
 	ended := taskrecord.EndedEvent(tasks.Conclusion{
 		Snapshot: tasks.Snapshot{
 			ID:      "count",
@@ -632,36 +597,21 @@ func TestATaskNoticeLinksItsNameAndHidesItsOutput(t *testing.T) {
 		},
 		IsFinal: true,
 	})
-	for name, test := range map[string]struct {
-		sessionName string
-		shouldLink  bool
-	}{
-		"linked":   {sessionName: "tame-impala", shouldLink: true},
-		"unlinked": {},
-	} {
-		t.Run(name, func(t *testing.T) {
-			var screenOutput bytes.Buffer
-			paint := New(output.NewTerminalOfSize(&screenOutput, 80, 24), false, nil, nil, output.StreamingModeLine)
-			paint.LinkToolResults(test.sessionName)
-			paint.DrawEvent(ended)
+	var screenOutput bytes.Buffer
+	paint := New(output.NewTerminalOfSize(&screenOutput, 80, 24), false, nil, nil, output.StreamingModeLine)
+	paint.DrawEvent(ended)
 
-			drawn := style.Plain(screenOutput.String())
-			if strings.Contains(drawn, botMark) || strings.Contains(drawn, "Task") {
-				t.Errorf("the task is drawn as a notice in %q", drawn)
-			}
-			if !strings.Contains(drawn, "count ✓") {
-				t.Errorf("the task row is missing from %q", drawn)
-			}
-			for _, line := range []string{"first", "second", "third"} {
-				if strings.Contains(drawn, line) {
-					t.Errorf("%q is drawn in %q", line, drawn)
-				}
-			}
-			address := "\x1b]8;;oh://task-result?ended=1792843200000000000&run=1&session=tame-impala&task=count\x1b\\"
-			if hasLink := strings.Contains(screenOutput.String(), address+style.Code("count")); hasLink != test.shouldLink {
-				t.Errorf("link presence = %t in %q", hasLink, screenOutput.String())
-			}
-		})
+	drawn := style.Plain(screenOutput.String())
+	if strings.Contains(drawn, botMark) || strings.Contains(drawn, "Task") {
+		t.Errorf("the task is drawn as a notice in %q", drawn)
+	}
+	if !strings.Contains(drawn, "count ✓") {
+		t.Errorf("the task row is missing from %q", drawn)
+	}
+	for _, line := range []string{"first", "second", "third"} {
+		if strings.Contains(drawn, line) {
+			t.Errorf("%q is drawn in %q", line, drawn)
+		}
 	}
 }
 
@@ -690,7 +640,7 @@ func TestAWaitingTaskCompletionIsQueuedAsItsRow(t *testing.T) {
 
 func drawnTaskRow(snapshot tasks.Snapshot, isFinal bool, columns int) string {
 	completion, _ := taskrecord.CompletionOf(taskrecord.EndedEvent(tasks.Conclusion{Snapshot: snapshot, IsFinal: isFinal}))
-	return taskRow(completion, "").Rows(columns)[0]
+	return taskRow(completion).Rows(columns)[0]
 }
 
 func TestATaskRowLeadsWithItsIntentLikeTheCallThatStartedIt(t *testing.T) {
@@ -818,7 +768,7 @@ func TestATaskRowKeepsControlCharactersInItsIntentAndToolOffTheTerminal(t *testi
 		Failure:    "exit status 1",
 	}
 	completion, _ := taskrecord.CompletionOf(taskrecord.EndedEvent(tasks.Conclusion{Snapshot: snapshot, IsFinal: true}))
-	rows := taskRow(completion, "").Rows(80)
+	rows := taskRow(completion).Rows(80)
 	if len(rows) != 1 || strings.ContainsAny(rows[0], "\n\a") || strings.Contains(rows[0], "\x1b]") {
 		t.Fatalf("the row carries the intent's control characters: %q", rows)
 	}

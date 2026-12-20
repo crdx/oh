@@ -150,8 +150,8 @@ func NewRegistry(options Options) segment.Registry {
 		turnCountSegment:      turnCount.New(options.Sources.GetTurnCount),
 		gitBranchSegment:      gitBranch.New(options.Workspace.GetDir()),
 		gitStatusSegment:      gitStatus.New(options.Workspace.GetDir(), sandbox.ArgvFor(options.IsUnconfined)),
-		taskNamesSegment:      taskNames.New(options.Session.Name, options.Sources.GetRecentTasks, options.Sources.GetForwardedRoutes, time.Now),
-		subagentCountsSegment: subagentCounts.New(options.Session.Name, options.Sources.GetSubagents, time.Now),
+		taskNamesSegment:      taskNames.New(options.Sources.GetRecentTasks, options.Sources.GetForwardedRoutes, time.Now),
+		subagentCountsSegment: subagentCounts.New(options.Sources.GetSubagents, time.Now),
 		stashCountSegment:     stashCount.New(options.Sources.GetStashCount),
 		viewMarkSegment:       viewMark.New(options.Sources.GetViewIcon),
 		subUsageSegment: subUsage.New(subUsage.Settings{

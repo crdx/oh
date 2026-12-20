@@ -259,7 +259,6 @@ test-inprocess race='false':
         ./internal/app/cli \
         ./internal/app/config \
         ./internal/app/ctl/analyse \
-        ./internal/app/toolresult \
         -race={{ quote(race) }} -count=1 -run '^(TestInProcess|TestGolden.*InProcess$)' -v
     go test -tags=oh_grep_test ./internal/app/umwelt \
         -race={{ quote(race) }} -count=1 \
@@ -330,7 +329,6 @@ golden:
         ./internal/app/sessions \
         ./internal/app/sessions/picker \
         ./internal/app/shell \
-        ./internal/app/toolresult \
         ./internal/app/usage \
         ./internal/app/ctl \
         ./internal/app/ctl/analyse \

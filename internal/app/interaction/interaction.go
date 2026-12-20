@@ -33,7 +33,6 @@ type Handler struct {
 	TaskChanges       <-chan struct{}
 	TaskActivity      <-chan struct{}
 	OnTasksChanged    func()
-	OnTaskActivity    func()
 	SubagentEvents    <-chan agent.Event
 	SubagentActivity  <-chan struct{}
 	OnSubagentEvent   func(agent.Event)
@@ -117,7 +116,7 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 		case <-handler.TaskChanges:
 			change = drawAfter(handler.OnTasksChanged)
 		case <-handler.TaskActivity:
-			change = drawAfter(handler.OnTaskActivity)
+			change = drawNow
 		case <-handler.SubagentActivity:
 			change = drawNow
 		case event, isOpen := <-subagentEvents:
@@ -249,9 +248,6 @@ func beatStep(refreshes <-chan time.Time) loopStep {
 func (self Handler) withDefaults() Handler {
 	if self.Present == nil {
 		self.Present = func(draw func()) { draw() }
-	}
-	if self.OnTaskActivity == nil {
-		self.OnTaskActivity = func() {}
 	}
 	if self.OnChange == nil {
 		self.OnChange = func(error) bool { return true }
