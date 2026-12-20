@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/util/imageutil"
-	"crdx.org/oh/pkg/wire/openai/internal/imagehistory"
+	"crdx.org/oh/pkg/wire/internal/imagehistory"
 )
 
 func TestStoredOpenAIImagesAreBounded(t *testing.T) {
@@ -22,7 +22,7 @@ func TestStoredOpenAIImagesAreBounded(t *testing.T) {
 
 	for name, stored := range tests {
 		t.Run(name, func(t *testing.T) {
-			var history imagehistory.Cache
+			var history imagehistory.Cache[imagehistory.OpenAI]
 			bounded := history.Prepare([]json.RawMessage{json.RawMessage(stored)})[0]
 			dataURL := getDataURL(t, bounded)
 			_, encoded, isDataURL := strings.Cut(dataURL, ";base64,")
@@ -49,7 +49,7 @@ func TestOpenAIHistoryWithoutAnOversizedImageIsLeftExactlyAsStored(t *testing.T)
 		json.RawMessage(`not json at all`),
 	}
 
-	var history imagehistory.Cache
+	var history imagehistory.Cache[imagehistory.OpenAI]
 	for index, bounded := range history.Prepare(items) {
 		if !bytes.Equal(bounded, items[index]) {
 			t.Errorf("item %d was rewritten:\n%s\n%s", index, bounded, items[index])
@@ -58,7 +58,7 @@ func TestOpenAIHistoryWithoutAnOversizedImageIsLeftExactlyAsStored(t *testing.T)
 }
 
 func TestOpenAIHistoryReusesPreparedItemsUntilReset(t *testing.T) {
-	var history imagehistory.Cache
+	var history imagehistory.Cache[imagehistory.OpenAI]
 	items := []json.RawMessage{json.RawMessage(`{"image_url":"data:image/png;base64,` +
 		base64.StdEncoding.EncodeToString(oversizedPNG(t)) + `"}`)}
 

@@ -1,4 +1,4 @@
-package messages
+package imagehistory_test
 
 import (
 	"bytes"
@@ -6,18 +6,18 @@ import (
 	"encoding/json"
 	"image"
 	"image/gif"
-	"image/png"
 	"testing"
 
 	"crdx.org/oh/internal/util/imageutil"
+	"crdx.org/oh/pkg/wire/internal/imagehistory"
 )
 
 func TestStoredAnthropicImageIsBounded(t *testing.T) {
 	stored := json.RawMessage(`{"source":{"type":"base64","media_type":"image/png","data":"` +
 		base64.StdEncoding.EncodeToString(encodePNG(t, image.Rect(0, 0, 1600, 800))) + `"}}`)
 
-	var history imageHistory
-	bounded := history.prepare([]json.RawMessage{stored})[0]
+	var history imagehistory.Cache[imagehistory.Anthropic]
+	bounded := history.Prepare([]json.RawMessage{stored})[0]
 	mediaType, data := getImageSource(t, bounded)
 	width, height, isMeasured := imageutil.Dimensions(data)
 	if mediaType != "image/png" || !isMeasured || width != imageutil.MaxEdge || height != imageutil.MaxEdge/2 {
@@ -33,8 +33,8 @@ func TestStoredAnthropicGIFCarriesItsBoundedMediaType(t *testing.T) {
 	stored := json.RawMessage(`{"source":{"type":"base64","media_type":"image/gif","data":"` +
 		base64.StdEncoding.EncodeToString(encoded.Bytes()) + `"}}`)
 
-	var history imageHistory
-	bounded := history.prepare([]json.RawMessage{stored})[0]
+	var history imagehistory.Cache[imagehistory.Anthropic]
+	bounded := history.Prepare([]json.RawMessage{stored})[0]
 	mediaType, data := getImageSource(t, bounded)
 	width, _, isMeasured := imageutil.Dimensions(data)
 	if mediaType != "image/png" || !isMeasured || width != imageutil.MaxEdge {
@@ -52,8 +52,8 @@ func TestAnthropicHistoryWithoutAnOversizedImageIsLeftExactlyAsStored(t *testing
 		json.RawMessage(`not json at all`),
 	}
 
-	var history imageHistory
-	for index, bounded := range history.prepare(items) {
+	var history imagehistory.Cache[imagehistory.Anthropic]
+	for index, bounded := range history.Prepare(items) {
 		if !bytes.Equal(bounded, items[index]) {
 			t.Errorf("item %d was rewritten:\n%s\n%s", index, bounded, items[index])
 		}
@@ -61,46 +61,39 @@ func TestAnthropicHistoryWithoutAnOversizedImageIsLeftExactlyAsStored(t *testing
 }
 
 func TestAnthropicHistoryReusesPreparedItemsUntilReset(t *testing.T) {
-	var history imageHistory
+	var history imagehistory.Cache[imagehistory.Anthropic]
 	items := []json.RawMessage{json.RawMessage(`{"source":{"type":"base64","media_type":"image/png","data":"` +
 		base64.StdEncoding.EncodeToString(encodePNG(t, image.Rect(0, 0, 1600, 800))) + `"}}`)}
 
-	prepared := history.prepare(items)
-	if allocations := testing.AllocsPerRun(100, func() { history.prepare(items) }); allocations != 0 {
+	prepared := history.Prepare(items)
+	if allocations := testing.AllocsPerRun(100, func() { history.Prepare(items) }); allocations != 0 {
 		t.Errorf("unchanged history allocated %.1f times per preparation", allocations)
 	}
 
 	firstPrepared := bytes.Clone(prepared[0])
 	appended := json.RawMessage(`{"content":"appended"}`)
 	items = append(items, appended)
-	prepared = history.prepare(items)
+	prepared = history.Prepare(items)
 	if len(prepared) != 2 || !bytes.Equal(prepared[0], firstPrepared) || !bytes.Equal(prepared[1], appended) {
 		t.Errorf("appending rebuilt prepared history: %s", prepared)
 	}
 
 	replacement := []json.RawMessage{json.RawMessage(`{"content":"replacement"}`)}
-	history.reset()
-	prepared = history.prepare(replacement)
+	history.Reset()
+	prepared = history.Prepare(replacement)
 	if !bytes.Equal(prepared[0], replacement[0]) {
 		t.Errorf("reset history retained the old item: %s", prepared[0])
 	}
-}
-
-func encodePNG(t *testing.T, bounds image.Rectangle) []byte {
-	t.Helper()
-
-	var encoded bytes.Buffer
-	if err := png.Encode(&encoded, image.NewNRGBA(bounds)); err != nil {
-		t.Fatal(err)
-	}
-	return encoded.Bytes()
 }
 
 func getImageSource(t *testing.T, payload []byte) (string, []byte) {
 	t.Helper()
 
 	var stored struct {
-		Source imageSource `json:"source"`
+		Source struct {
+			MediaType string `json:"media_type"`
+			Data      string `json:"data"`
+		} `json:"source"`
 	}
 	if err := json.Unmarshal(payload, &stored); err != nil {
 		t.Fatal(err)

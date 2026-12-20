@@ -12,7 +12,7 @@ import (
 	"crdx.org/oh/internal/req"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tool"
-	"crdx.org/oh/pkg/wire/openai/internal/imagehistory"
+	"crdx.org/oh/pkg/wire/internal/imagehistory"
 )
 
 const (
@@ -29,7 +29,7 @@ type Client struct {
 	instructions   string
 	tools          []functionTool
 	history        []json.RawMessage
-	requestHistory imagehistory.Cache
+	requestHistory imagehistory.Cache[imagehistory.OpenAI]
 	requests       *req.Client
 	observer       req.Observer
 }

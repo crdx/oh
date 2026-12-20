@@ -15,6 +15,7 @@ import (
 	"crdx.org/oh/internal/req"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/wire/internal/imagehistory"
 )
 
 const (
@@ -60,7 +61,7 @@ type Client struct {
 	tools            []functionTool
 	toolNames        []string
 	history          []json.RawMessage
-	requestHistory   imageHistory
+	requestHistory   imagehistory.Cache[imagehistory.Anthropic]
 	prefix           prefixwatch.Watcher
 	rewrite          string
 	requests         *req.Client
@@ -208,7 +209,7 @@ func (self *Client) Dump() []json.RawMessage {
 
 func (self *Client) Load(items []json.RawMessage) {
 	self.history = slices.Clone(items)
-	self.requestHistory.reset()
+	self.requestHistory.Reset()
 }
 
 func encodeItem(item any) json.RawMessage {
@@ -363,7 +364,7 @@ func (self *Client) body() request {
 		Tools:           self.tools,
 		Thinking:        self.requestedThinking(),
 		Output:          self.outputConfig(),
-		Messages:        encodeMessages(merged(self.requestHistory.prepare(self.history))),
+		Messages:        encodeMessages(merged(self.requestHistory.Prepare(self.history))),
 	}
 }
 
