@@ -10,6 +10,7 @@ import (
 	"syscall"
 
 	"crdx.org/oh/internal/format"
+	"crdx.org/oh/internal/util/diskutil"
 )
 
 func Update[State any](path string, supportedFormat int, update func(*State) error) error {
@@ -122,20 +123,7 @@ func write(path string, state any) error {
 }
 
 func WriteFile(path string, data []byte) error {
-	pendingFile, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*")
-	if err != nil {
-		return fmt.Errorf("write state: %w", err)
-	}
-	defer func() { _ = os.Remove(pendingFile.Name()) }()
-
-	if _, err := pendingFile.Write(data); err != nil {
-		_ = pendingFile.Close()
-		return fmt.Errorf("write state: %w", err)
-	}
-	if err := pendingFile.Close(); err != nil {
-		return fmt.Errorf("write state: %w", err)
-	}
-	if err := os.Rename(pendingFile.Name(), path); err != nil {
+	if err := diskutil.Replace(path, data); err != nil {
 		return fmt.Errorf("write state: %w", err)
 	}
 

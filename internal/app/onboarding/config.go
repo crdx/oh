@@ -13,6 +13,7 @@ import (
 	"github.com/BurntSushi/toml"
 
 	"crdx.org/oh/internal/app/config"
+	"crdx.org/oh/internal/util/diskutil"
 )
 
 func setInitialModel(path string, selection string) (bool, error) {
@@ -110,20 +111,7 @@ func unlockConfig(lock *os.File) {
 }
 
 func writeConfig(path string, contents []byte) error {
-	pendingFile, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*")
-	if err != nil {
-		return fmt.Errorf("write config: %w", err)
-	}
-	defer func() { _ = os.Remove(pendingFile.Name()) }()
-
-	if _, err := pendingFile.Write(contents); err != nil {
-		_ = pendingFile.Close()
-		return fmt.Errorf("write config: %w", err)
-	}
-	if err := pendingFile.Close(); err != nil {
-		return fmt.Errorf("write config: %w", err)
-	}
-	if err := os.Rename(pendingFile.Name(), path); err != nil {
+	if err := diskutil.Replace(path, contents); err != nil {
 		return fmt.Errorf("write config: %w", err)
 	}
 

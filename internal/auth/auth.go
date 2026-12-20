@@ -9,6 +9,7 @@ import (
 	"syscall"
 
 	"crdx.org/oh/internal/format"
+	"crdx.org/oh/internal/util/diskutil"
 	"crdx.org/oh/internal/xdg"
 )
 
@@ -91,24 +92,7 @@ func Save(path string, credentials *Credentials) error {
 		return err
 	}
 
-	pendingFile, err := os.CreateTemp(directory, filepath.Base(path)+".*")
-	if err != nil {
-		return fmt.Errorf("%s: %w", saveLogin, err)
-	}
-
-	defer func() { _ = os.Remove(pendingFile.Name()) }()
-
-	if _, err := pendingFile.Write(data); err != nil {
-		_ = pendingFile.Close()
-
-		return fmt.Errorf("%s: %w", saveLogin, err)
-	}
-
-	if err := pendingFile.Close(); err != nil {
-		return fmt.Errorf("%s: %w", saveLogin, err)
-	}
-
-	if err := os.Rename(pendingFile.Name(), path); err != nil {
+	if err := diskutil.Replace(path, data); err != nil {
 		return fmt.Errorf("%s: %w", saveLogin, err)
 	}
 
