@@ -90,7 +90,7 @@ func TestTakingBackAQueuedMessageThroughTheBinaryDoesNotStopTheTurn(t *testing.T
 	case <-time.After(interactiveDeadline):
 		t.Fatal("the provider request never arrived")
 	}
-	conversation.typeText("queued correction" + pressAltEnter)
+	conversation.typeText("queued correction" + pressEnter)
 	conversation.waitForDrawn("⏳ queued correction", 1)
 	previousDraws := conversation.Count("queued correction")
 	conversation.typeText(pressCtrlZ)

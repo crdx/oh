@@ -1930,18 +1930,18 @@ func TestMaximumRunningTasksMustBePositive(t *testing.T) {
 	}
 }
 
-func TestEnterInterruptsDefaultsToOnAndCanBeDisabled(t *testing.T) {
+func TestEnterInterruptsDefaultsToOffAndCanBeEnabled(t *testing.T) {
 	defaults := configFrom(t, "")
-	if value, isSet := defaults.Experimental["enter_interrupts"]; !isSet || value != true {
+	if value, isSet := defaults.Experimental["enter_interrupts"]; !isSet || value != false {
 		t.Errorf("got experimental defaults %v", defaults.Experimental)
 	}
 
-	disabled := configFrom(t, "[experimental]\nenter_interrupts = false\n")
-	live, err := disabled.BuildLive(testSegments())
+	enabled := configFrom(t, "[experimental]\nenter_interrupts = true\n")
+	live, err := enabled.BuildLive(testSegments())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if live.Experimental["enter_interrupts"] != false {
+	if live.Experimental["enter_interrupts"] != true {
 		t.Errorf("got live experimental toggles %v", live.Experimental)
 	}
 }

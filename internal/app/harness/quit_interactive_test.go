@@ -16,7 +16,7 @@ func TestControlDStopsThenQuitsWithoutSendingQueuedMessages(t *testing.T) {
 	case <-time.After(interactiveDeadline):
 		t.Fatal("the provider request never arrived")
 	}
-	session.typeText("must never be delivered" + pressAltEnter)
+	session.typeText("must never be delivered" + pressEnter)
 	session.waitForDrawn("⏳ must never be delivered", 1)
 	session.typeText(endOfTransmission)
 	session.waitFor("Turn stopped (user pressed ctrl+d).")
