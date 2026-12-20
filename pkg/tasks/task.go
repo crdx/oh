@@ -175,6 +175,7 @@ type Manager struct {
 	preparations    map[string]Preparation
 	now             func() time.Time
 	foregroundLimit time.Duration
+	detachesOnStop  func(error) bool
 }
 
 func New(ctx context.Context) *Manager {
@@ -212,6 +213,12 @@ func (self *Manager) ForegroundLimit() time.Duration {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	return self.foregroundLimit
+}
+
+func (self *Manager) SetDetachesOnStop(detaches func(cause error) bool) {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	self.detachesOnStop = detaches
 }
 
 func (self *Manager) Changes() <-chan struct{}  { return self.changes }
@@ -262,7 +269,7 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 			_ = self.Stop(id, stopReason(ctx))
 			return Conclusion{}, false, err
 		}
-		return self.cancelOrResult(current, err)
+		return self.detachOrCancel(ctx, current)
 	}
 	if isDetached {
 		return self.detach(current), true, nil
@@ -274,7 +281,7 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 	case <-over:
 		return self.result(current)
 	case <-ctx.Done():
-		return self.cancelOrResult(current, ctx.Err())
+		return self.detachOrCancel(ctx, current)
 	case <-queueTimer.C:
 		self.mutex.Lock()
 		if current.snapshot.State == Queued {
@@ -288,7 +295,7 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 		case <-over:
 			return self.result(current)
 		case <-ctx.Done():
-			return self.cancelOrResult(current, ctx.Err())
+			return self.detachOrCancel(ctx, current)
 		}
 	}
 	self.mutex.Lock()
@@ -296,7 +303,7 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 	self.mutex.Unlock()
 	if !activeTimeExpired(ctx, clock, foregroundLimit, over) {
 		if err := ctx.Err(); err != nil {
-			return self.cancelOrResult(current, err)
+			return self.detachOrCancel(ctx, current)
 		}
 		return self.result(current)
 	}
@@ -825,6 +832,23 @@ func (self *Manager) result(current *entry) (Conclusion, bool, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	return Conclusion{Snapshot: cloneSnapshot(current.snapshot), Result: current.result, Failure: current.failure}, false, nil
+}
+
+func (self *Manager) detachOrCancel(ctx context.Context, current *entry) (Conclusion, bool, error) {
+	self.mutex.Lock()
+	detaches := self.detachesOnStop
+	self.mutex.Unlock()
+	if detaches == nil || !detaches(context.Cause(ctx)) {
+		return self.cancelOrResult(current, ctx.Err())
+	}
+	self.mutex.Lock()
+	if current.snapshot.State == Running {
+		conclusion := self.detachLocked(current)
+		self.mutex.Unlock()
+		return conclusion, true, nil
+	}
+	self.mutex.Unlock()
+	return self.cancelOrResult(current, ctx.Err())
 }
 
 func (self *Manager) cancelOrResult(current *entry, cause error) (Conclusion, bool, error) {

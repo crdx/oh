@@ -245,3 +245,90 @@ func TestForegroundCallsStayOutOfTheBackgroundListings(t *testing.T) {
 		}
 	})
 }
+
+var errReplaced = errors.New("replaced")
+
+func TestAStopWithADetachingCauseLeavesTheRunningCallInTheBackground(t *testing.T) {
+	for _, test := range []struct {
+		name         string
+		cause        error
+		isBackground bool
+	}{
+		{"detaching cause", errReplaced, true},
+		{"other cause", errors.New("escape"), false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				manager := tasks.New(t.Context())
+				defer manager.Close()
+				manager.SetForegroundLimit(time.Minute)
+				manager.SetDetachesOnStop(func(cause error) bool { return errors.Is(cause, errReplaced) })
+				ctx, cancel := context.WithCancelCause(t.Context())
+				defer cancel(nil)
+				snapshot, err := manager.Start(ctx, "", "bash", false, false, holdUntilStopped, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				synctest.Wait()
+				go func() {
+					time.Sleep(time.Second)
+					cancel(test.cause)
+				}()
+				conclusion, isBackground, err := manager.WaitOrDetach(ctx, snapshot.ID)
+				if isBackground != test.isBackground {
+					t.Fatalf("the stopped call returned background=%t, want %t (%v)", isBackground, test.isBackground, err)
+				}
+				synctest.Wait()
+				status, statusErr := manager.Status(snapshot.ID)
+				if statusErr != nil {
+					t.Fatal(statusErr)
+				}
+				if !test.isBackground {
+					if err == nil || status.State.IsLive() {
+						t.Errorf("the stopped call was not cancelled: %v, %s", err, status.State)
+					}
+					return
+				}
+				if err != nil || conclusion.Snapshot.ID != snapshot.ID || status.State != tasks.Running {
+					t.Errorf("the detached call is not running in the background: %v, %+v, %s", err, conclusion.Snapshot, status.State)
+				}
+				listing := manager.List()
+				if len(listing) != 1 || listing[0].ID != snapshot.ID {
+					t.Errorf("the detached call is missing from the task listing: %+v", listing)
+				}
+			})
+		})
+	}
+}
+
+func TestAStopWithADetachingCauseThatLandsAsTheCallStartsLeavesItRunning(t *testing.T) {
+	const rounds = 50000
+	stopped := 0
+	for range rounds {
+		manager := tasks.New(t.Context())
+		manager.SetForegroundLimit(time.Minute)
+		manager.SetDetachesOnStop(func(cause error) bool { return errors.Is(cause, errReplaced) })
+		ctx, cancel := context.WithCancelCause(t.Context())
+		started := make(chan struct{})
+		snapshot, err := manager.Start(ctx, "", "bash", false, false, func(ctx context.Context) (tool.ToolCallResult, error) {
+			close(started)
+			<-ctx.Done()
+			return tool.ToolCallResult{}, ctx.Err()
+		}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		go func() {
+			<-started
+			cancel(errReplaced)
+		}()
+		if _, isBackground, _ := manager.WaitOrDetach(ctx, snapshot.ID); !isBackground {
+			stopped++
+		}
+		cancel(nil)
+		manager.Close()
+	}
+	if stopped > 0 {
+		t.Errorf("%d of %d running calls were stopped despite the detaching cause", stopped, rounds)
+	}
+}

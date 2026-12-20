@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/experimental"
+	"crdx.org/oh/internal/app/interrupt"
 	"crdx.org/oh/pkg/tasks"
 )
 
@@ -13,4 +14,10 @@ func configureTaskManager(manager *tasks.Manager, toggles *experimental.Toggles)
 		foregroundLimit = tasks.ForegroundLimit
 	}
 	manager.SetForegroundLimit(foregroundLimit)
+	manager.SetDetachesOnStop(detachesOnStop)
+}
+
+func detachesOnStop(cause error) bool {
+	stopCause, isInterruption := interrupt.CauseOf(cause)
+	return isInterruption && stopCause == interrupt.Replacement
 }
