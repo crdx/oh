@@ -1,20 +1,17 @@
 package subUsage
 
 import (
-	"flag"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 	"time"
 
 	"crdx.org/oh/internal/app/usage"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/ui/style"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 const usagePage = "https://usage.example/settings"
 
@@ -272,15 +269,15 @@ func withoutPayload(drawn string) string {
 }
 
 func TestGoldenEverySegmentMatchesTheGolden(t *testing.T) {
-	checkGolden(t, "segment.txt", drawEachCase(t, true, ""))
+	golden.Assert(t, "segment.txt", drawEachCase(t, true, ""))
 }
 
 func TestGoldenEveryStyledSegmentMatchesTheGolden(t *testing.T) {
-	checkGolden(t, "segment.ansi", drawEachCase(t, false, ""))
+	golden.Assert(t, "segment.ansi", drawEachCase(t, false, ""))
 }
 
 func TestGoldenEveryLinkedSegmentMatchesTheGolden(t *testing.T) {
-	checkGolden(t, "segment-linked.ansi", drawEachCase(t, false, usagePage))
+	golden.Assert(t, "segment-linked.ansi", drawEachCase(t, false, usagePage))
 }
 
 func TestALinkedSegmentReadsAsTheUnlinkedOneDoes(t *testing.T) {
@@ -340,32 +337,5 @@ func TestEveryGoldenIsClaimedByATest(t *testing.T) {
 
 	for name := range claimed {
 		t.Errorf("testdata/%s was never written", name)
-	}
-}
-
-func checkGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if drawn != string(want) {
-		t.Errorf("what was drawn differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
 	}
 }

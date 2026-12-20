@@ -3,7 +3,6 @@ package migrate
 import (
 	"bytes"
 	"encoding/json"
-	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,6 +11,7 @@ import (
 
 	"crdx.org/oh/internal/app/ctl/console"
 	"crdx.org/oh/internal/app/location"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/session"
 )
 
@@ -21,8 +21,6 @@ const (
 	goldenConfigDir = "/config"
 )
 
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
-
 func TestMain(testingMain *testing.M) {
 	if err := os.Unsetenv(location.ConfigDirVariable); err != nil {
 		panic(err)
@@ -31,19 +29,19 @@ func TestMain(testingMain *testing.M) {
 }
 
 func TestGoldenUsageMatchesTheGolden(t *testing.T) {
-	assertGolden(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
+	golden.Assert(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
 }
 
 func TestGoldenADryRunMatchesTheGolden(t *testing.T) {
 	directory := goldenSessions(t, oldJournal())
 
-	assertGolden(t, "dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
+	golden.Assert(t, "dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
 }
 
 func TestGoldenAMigrationMatchesTheGolden(t *testing.T) {
 	directory := goldenSessions(t, oldJournal())
 
-	assertGolden(t, "migrated.txt", migration(t, directory, &inputOpts{}))
+	golden.Assert(t, "migrated.txt", migration(t, directory, &inputOpts{}))
 
 	if _, err := session.ReadMeta(directory, goldenName); err != nil {
 		t.Errorf("expected the migrated session to be listed, got %v", err)
@@ -53,13 +51,13 @@ func TestGoldenAMigrationMatchesTheGolden(t *testing.T) {
 func TestGoldenATornFormatTwentyTwoJournalMigratesMatchesTheGolden(t *testing.T) {
 	directory := goldenTornSession(t, 22)
 
-	assertGolden(t, "torn-tail.txt", migration(t, directory, &inputOpts{Sessions: []string{goldenName}}))
+	golden.Assert(t, "torn-tail.txt", migration(t, directory, &inputOpts{Sessions: []string{goldenName}}))
 }
 
 func TestGoldenATornFormatTwentyTwoJournalDryRunMatchesTheGolden(t *testing.T) {
 	directory := goldenTornSession(t, 22)
 
-	assertGolden(t, "torn-tail-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true, Sessions: []string{goldenName}}))
+	golden.Assert(t, "torn-tail-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true, Sessions: []string{goldenName}}))
 }
 
 func TestGoldenACurrentTornJournalIsRefusedMatchesTheGolden(t *testing.T) {
@@ -72,7 +70,7 @@ func TestGoldenACurrentTornJournalIsRefusedMatchesTheGolden(t *testing.T) {
 
 	drawn := fmt.Sprintf("=== screen ===\n%s=== failure ===\n%s=== error ===\n%v\n", screen.String(), failure.String(), err)
 	drawn = strings.ReplaceAll(drawn, filepath.Dir(directory), goldenStateDir)
-	assertGolden(t, "current-torn-tail.txt", drawn)
+	golden.Assert(t, "current-torn-tail.txt", drawn)
 }
 
 func TestGoldenASessionInUseMatchesTheGolden(t *testing.T) {
@@ -84,7 +82,7 @@ func TestGoldenASessionInUseMatchesTheGolden(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = heldLock.Release() })
 
-	assertGolden(t, "in-use.txt", migration(t, directory, &inputOpts{Sessions: []string{goldenName}}))
+	golden.Assert(t, "in-use.txt", migration(t, directory, &inputOpts{Sessions: []string{goldenName}}))
 }
 
 func TestGoldenNothingLeftToMigrateMatchesTheGolden(t *testing.T) {
@@ -95,14 +93,14 @@ func TestGoldenNothingLeftToMigrateMatchesTheGolden(t *testing.T) {
 	)
 	directory := goldenSessions(t, head)
 
-	assertGolden(t, "nothing-to-do.txt", migration(t, directory, &inputOpts{}))
+	golden.Assert(t, "nothing-to-do.txt", migration(t, directory, &inputOpts{}))
 }
 
 func TestGoldenAnArchivedSessionIsUnpackedMatchingTheGolden(t *testing.T) {
 	directory := goldenSessions(t, currentCodexJournal()...)
 	archiveWithAnOldListing(t, directory)
 
-	assertGolden(t, "archived-session.txt", migration(t, directory, &inputOpts{}))
+	golden.Assert(t, "archived-session.txt", migration(t, directory, &inputOpts{}))
 
 	if _, err := session.ReadMeta(directory, goldenName); err != nil {
 		t.Errorf("expected the unpacked session to be listed, got %v", err)
@@ -124,7 +122,7 @@ func TestGoldenAnArchivedSessionDryRunMatchesTheGolden(t *testing.T) {
 	directory := goldenSessions(t, currentCodexJournal()...)
 	archiveWithAnOldListing(t, directory)
 
-	assertGolden(t, "archived-session-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
+	golden.Assert(t, "archived-session-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
 
 	if _, err := os.Stat(filepath.Join(directory, goldenName+archiveSuffix)); err != nil {
 		t.Errorf("expected a dry run to leave the archive alone, got %v", err)
@@ -138,7 +136,7 @@ func TestGoldenAnArchivedSessionInAnOlderFormatIsUnpackedAndMigrated(t *testing.
 	directory := goldenSessions(t, oldJournal())
 	archiveWithAnOldListing(t, directory)
 
-	assertGolden(t, "archived-outdated.txt", migration(t, directory, &inputOpts{}))
+	golden.Assert(t, "archived-outdated.txt", migration(t, directory, &inputOpts{}))
 
 	entries, err := session.Entries(directory)
 	if err != nil {
@@ -171,13 +169,13 @@ model = "gpt-5.6-sol"
 effort = "medium"
 `)
 
-	assertGolden(t, "config.txt", migration(t, directory, &inputOpts{}))
+	golden.Assert(t, "config.txt", migration(t, directory, &inputOpts{}))
 }
 
 func TestGoldenNoStoredSessionsMatchesTheGolden(t *testing.T) {
 	directory := goldenSessions(t)
 
-	assertGolden(t, "no-sessions.txt", migration(t, directory, &inputOpts{}))
+	golden.Assert(t, "no-sessions.txt", migration(t, directory, &inputOpts{}))
 }
 
 func TestGoldenLegacyStateDataMovesIntoItsDirectory(t *testing.T) {
@@ -194,7 +192,7 @@ func TestGoldenLegacyStateDataMovesIntoItsDirectory(t *testing.T) {
 		}
 	}
 
-	assertGolden(t, "state-data.txt", migration(t, directory, &inputOpts{}))
+	golden.Assert(t, "state-data.txt", migration(t, directory, &inputOpts{}))
 
 	for name, body := range legacyData {
 		data, err := os.ReadFile(filepath.Join(root, "data", name)) //nolint:gosec // the test's own path
@@ -215,7 +213,7 @@ func TestGoldenLegacyStateDataDryRunLeavesItAlone(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "state-data-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
+	golden.Assert(t, "state-data-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
 
 	if _, err := os.Stat(path); err != nil {
 		t.Errorf("dry run changed the legacy state data: %v", err)
@@ -349,29 +347,6 @@ func migration(t *testing.T, directory string, options *inputOpts) string {
 	return strings.ReplaceAll(text, filepath.Dir(location.GetConfigFile()), goldenConfigDir)
 }
 
-func assertGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
-}
-
 const seenModelsBeforeWires = `{"version":1,"providers":{` +
 	`"opencode-go":[` +
 	`{"id":"deepseek-v4-pro","efforts":["high","max"],"output":384000},` +
@@ -416,8 +391,8 @@ func TestGoldenSeenModelsMigrateOntoTheWiresTheyWereSpokenOver(t *testing.T) {
 	directory := goldenSessions(t)
 	path := storedSeenModels(t, seenModelsBeforeWires)
 
-	assertGolden(t, "seen-models.txt", migration(t, directory, &inputOpts{}))
-	assertGolden(t, "seen-models.json", indentedFile(t, path))
+	golden.Assert(t, "seen-models.txt", migration(t, directory, &inputOpts{}))
+	golden.Assert(t, "seen-models.json", indentedFile(t, path))
 
 	if kept := indentedFile(t, path+".pre-v2"); kept != indentedFile(t, storedSeenModels(t, seenModelsBeforeWires)) {
 		t.Errorf("expected the copy kept aside to be the original, got %s", kept)
@@ -428,7 +403,7 @@ func TestGoldenSeenModelsDryRunLeavesThemAlone(t *testing.T) {
 	directory := goldenSessions(t)
 	path := storedSeenModels(t, seenModelsBeforeWires)
 
-	assertGolden(t, "seen-models-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
+	golden.Assert(t, "seen-models-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
 
 	data, err := os.ReadFile(path) //nolint:gosec // a file the test wrote
 	if err != nil {

@@ -2,47 +2,20 @@ package picker
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"math"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
 	"crdx.org/oh/internal/app/menu"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
-
-func compareWithGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-
-	if *updateGoldens {
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if drawn != string(want) {
-		t.Errorf("rows differ from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
-}
 
 func levels(names ...string) []Effort {
 	ladder := make([]Effort, 0, len(names))
@@ -256,7 +229,7 @@ func TestGoldenTheRowsOfTheModelPickerMatchTheGolden(t *testing.T) {
 		_, _ = fmt.Fprintln(&output, modelRow(model, pounds, index == 1, 150))
 	}
 
-	compareWithGolden(t, "rows.golden", output.String())
+	golden.Assert(t, "rows.golden", output.String())
 }
 
 func TestGoldenTheStaticModelListMatchesThePicker(t *testing.T) {
@@ -275,7 +248,7 @@ func TestGoldenTheStaticModelListMatchesThePicker(t *testing.T) {
 		}
 		plain.WriteString(listing.String())
 	}
-	compareWithGolden(t, "static-list.golden", plain.String())
+	golden.Assert(t, "static-list.golden", plain.String())
 
 	var coloured strings.Builder
 	for index, columns := range []int{150, 100, 46} {
@@ -289,7 +262,7 @@ func TestGoldenTheStaticModelListMatchesThePicker(t *testing.T) {
 		}
 		coloured.WriteString(listing.String())
 	}
-	compareWithGolden(t, "static-list.ansi", coloured.String())
+	golden.Assert(t, "static-list.ansi", coloured.String())
 }
 
 func TestCostSortingUsesUnroundedEstimatesAndLeavesUnknownPricesLast(t *testing.T) {
@@ -345,7 +318,7 @@ func TestGoldenEveryCostSortOrderFitsThePicker(t *testing.T) {
 			}
 		}
 	}
-	compareWithGolden(t, "sort.ansi", output.String())
+	golden.Assert(t, "sort.ansi", output.String())
 }
 
 func TestGoldenTheCostColumnAppearsOnlyWhenItFits(t *testing.T) {
@@ -356,7 +329,7 @@ func TestGoldenTheCostColumnAppearsOnlyWhenItFits(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	compareWithGolden(t, "cost-widths.ansi", output.String())
+	golden.Assert(t, "cost-widths.ansi", output.String())
 }
 
 func TestTheStaticModelListReportsWriterFailures(t *testing.T) {
@@ -401,7 +374,7 @@ func TestGoldenWhatTheModelPickerPaintsMatchesTheGolden(t *testing.T) {
 		))
 	}
 
-	compareWithGolden(t, "painted.ansi", output.String())
+	golden.Assert(t, "painted.ansi", output.String())
 }
 
 func TestTheCostColumnFitsSmallEstimatesInEveryCurrency(t *testing.T) {

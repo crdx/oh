@@ -2,7 +2,6 @@ package cli
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"os"
 	"os/exec"
@@ -16,11 +15,10 @@ import (
 	"crdx.org/oh/internal/app/cycle"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/golden"
 )
 
 const helpProcessVariable = "OH_TEST_HELP_PROCESS"
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 func TestGoldenUsageMatchesTheGolden(t *testing.T) {
 	if os.Getenv(helpProcessVariable) != "" {
@@ -38,24 +36,7 @@ func TestGoldenUsageMatchesTheGolden(t *testing.T) {
 		t.Fatalf("help process returned %v", err)
 	}
 
-	goldenPath := filepath.Join("testdata", "usage.txt")
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, output, 0o600); err != nil { //nolint:gosec // fixed testdata path
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(output) != string(want) {
-		t.Errorf("usage differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, output, want)
-	}
+	golden.Assert(t, "usage.txt", string(output))
 }
 
 func modelCachePath() string {

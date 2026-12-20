@@ -2,7 +2,6 @@ package usage
 
 import (
 	"encoding/json"
-	"flag"
 	"fmt"
 	"image"
 	"os"
@@ -12,11 +11,10 @@ import (
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/ui/style"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 var (
 	payloadPattern    = regexp.MustCompile(`;[A-Za-z0-9+/=]+\x1b\\`)
@@ -204,11 +202,11 @@ func drawEachCase(t *testing.T, isPlain bool) string {
 }
 
 func TestGoldenEveryViewMatchesTheGolden(t *testing.T) {
-	checkGolden(t, "views.txt", drawEachCase(t, true))
+	golden.Assert(t, "views.txt", drawEachCase(t, true))
 }
 
 func TestGoldenEveryStyledViewMatchesTheGolden(t *testing.T) {
-	checkGolden(t, "views.ansi", drawEachCase(t, false))
+	golden.Assert(t, "views.ansi", drawEachCase(t, false))
 }
 
 func seededCache(t *testing.T, nextProbeAt time.Time) string {
@@ -337,11 +335,11 @@ func drawEachStandingLimit(t *testing.T, isPlain bool) string {
 }
 
 func TestGoldenASnapshotUnderAStandingLimitMatchesTheGolden(t *testing.T) {
-	checkGolden(t, "standing-limit.txt", drawEachStandingLimit(t, true))
+	golden.Assert(t, "standing-limit.txt", drawEachStandingLimit(t, true))
 }
 
 func TestGoldenAStyledSnapshotUnderAStandingLimitMatchesTheGolden(t *testing.T) {
-	checkGolden(t, "standing-limit.ansi", drawEachStandingLimit(t, false))
+	golden.Assert(t, "standing-limit.ansi", drawEachStandingLimit(t, false))
 }
 
 func TestGoldenProviderLimitFailuresMatchTheGolden(t *testing.T) {
@@ -352,11 +350,11 @@ func TestGoldenProviderLimitFailuresMatchTheGolden(t *testing.T) {
 
 	text := limitedError("Codex", windows, collectedAt).Error() + "\n"
 	text += limitedError("Anthropic", []agent.UsageWindow{{IsLimited: true}}, collectedAt).Error() + "\n"
-	checkGolden(t, "limits.txt", text)
+	golden.Assert(t, "limits.txt", text)
 }
 
 func TestGoldenEveryDrawnGaugeMatchesTheGolden(t *testing.T) {
-	checkGolden(t, "gauges.txt", drawnGauges(t))
+	golden.Assert(t, "gauges.txt", drawnGauges(t))
 }
 
 func TestGoldenEveryDrawnGaugeOnEveryOtherBackgroundMatchesTheGolden(t *testing.T) {
@@ -373,7 +371,7 @@ func TestGoldenEveryDrawnGaugeOnEveryOtherBackgroundMatchesTheGolden(t *testing.
 		restore()
 	}
 
-	checkGolden(t, "gauges-backgrounds.txt", drawn.String())
+	golden.Assert(t, "gauges-backgrounds.txt", drawn.String())
 }
 
 func drawnGauges(t *testing.T) string {
@@ -459,7 +457,7 @@ func TestGoldenTheCollectionMatchesTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	checkGolden(t, "report.json", string(document)+"\n")
+	golden.Assert(t, "report.json", string(document)+"\n")
 }
 
 func TestEveryGoldenIsClaimedByATest(t *testing.T) {
@@ -546,31 +544,4 @@ func withoutPayload(placement string) string {
 	placement = identifierPattern.ReplaceAllString(placement, "i=<identifier>")
 
 	return colourPattern.ReplaceAllString(placement, "38;2;<identifier>m\U0010EEEE")
-}
-
-func checkGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if drawn != string(want) {
-		t.Errorf("what was drawn differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
 }

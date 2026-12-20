@@ -2,7 +2,6 @@ package gc
 
 import (
 	"debug/buildinfo"
-	"flag"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,6 +9,7 @@ import (
 
 	"crdx.org/oh/internal/app/ctl/console"
 	"crdx.org/oh/internal/app/store"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 )
@@ -20,10 +20,8 @@ const (
 	binaryFixtureBytes = 32 << 20
 )
 
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
-
 func TestGoldenUsageMatchesTheGolden(t *testing.T) {
-	assertGolden(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
+	golden.Assert(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
 }
 
 func TestGoldenEveryCacheIsRemovedAndReported(t *testing.T) {
@@ -34,7 +32,7 @@ func TestGoldenEveryCacheIsRemovedAndReported(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "removed.txt", report(screen.String(), failure.String()))
+	golden.Assert(t, "removed.txt", report(screen.String(), failure.String()))
 	assertGone(t, filepath.Join(directories.Farm, goldenName, ".cache"))
 	assertGone(t, filepath.Join(directories.Home, ".cache"))
 	assertGone(t, filepath.Join(directories.Farm, "able-dolphin"))
@@ -58,7 +56,7 @@ func TestGoldenAnAggressiveSweepTakesTheCachesWithinACheckout(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "aggressive.txt", report(screen.String(), failure.String()))
+	golden.Assert(t, "aggressive.txt", report(screen.String(), failure.String()))
 	assertGone(t, filepath.Join(directories.Farm, goldenName, "checkout", ".cache"))
 }
 
@@ -70,7 +68,7 @@ func TestGoldenADryRunReportsWhatItWouldRemoveAndRemovesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "dry-run.txt", report(screen.String(), failure.String()))
+	golden.Assert(t, "dry-run.txt", report(screen.String(), failure.String()))
 
 	kept := filepath.Join(directories.Farm, goldenName, ".cache")
 	if _, err := os.Stat(kept); err != nil {
@@ -105,7 +103,7 @@ func TestGoldenARunningSessionKeepsItsCachesAndTheHomeItShares(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "running.txt", report(screen.String(), failure.String()))
+	golden.Assert(t, "running.txt", report(screen.String(), failure.String()))
 
 	for _, path := range emptyWork {
 		assertGone(t, path)
@@ -130,7 +128,7 @@ func TestGoldenTheCachesTheGoToolchainLeavesBehindAreTaken(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "toolchain.txt", report(screen.String(), failure.String()))
+	golden.Assert(t, "toolchain.txt", report(screen.String(), failure.String()))
 
 	scratch := filepath.Join(directories.Farm, goldenName)
 	for _, taken := range []string{
@@ -226,7 +224,7 @@ func TestGoldenOneOfEachIsCountedInTheSingular(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "singular.txt", report(screen.String(), failure.String()))
+	golden.Assert(t, "singular.txt", report(screen.String(), failure.String()))
 }
 
 func TestGoldenARootThatCannotBeReadIsNamedAndCountedAgainstTheTotal(t *testing.T) {
@@ -244,7 +242,7 @@ func TestGoldenARootThatCannotBeReadIsNamedAndCountedAgainstTheTotal(t *testing.
 	}
 
 	drawn := report(screen.String(), failure.String()) + "=== error ===\n" + err.Error() + "\n"
-	assertGolden(t, "unreadable.txt", strings.ReplaceAll(drawn, unreadable, homePlaceholder))
+	golden.Assert(t, "unreadable.txt", strings.ReplaceAll(drawn, unreadable, homePlaceholder))
 }
 
 func TestGoldenAGoBinaryGoesWhenItsOwnSourceStandsAboveIt(t *testing.T) {
@@ -256,7 +254,7 @@ func TestGoldenAGoBinaryGoesWhenItsOwnSourceStandsAboveIt(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "binaries.txt", report(screen.String(), failure.String()))
+	golden.Assert(t, "binaries.txt", report(screen.String(), failure.String()))
 	assertGone(t, filepath.Join(scratch, "checkout", "dist", "oh"))
 
 	for _, kept := range []string{
@@ -366,7 +364,7 @@ func TestGoldenNothingToRemoveIsStillReported(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "nothing.txt", report(screen.String(), failure.String()))
+	golden.Assert(t, "nothing.txt", report(screen.String(), failure.String()))
 }
 
 func populated(t *testing.T) Directories {
@@ -444,29 +442,6 @@ func report(screen string, failure string) string {
 	}, "")
 }
 
-func assertGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
-}
-
 func childScratch(directories Directories, parent string, child string) string {
 	return filepath.Join(directories.Farm, parent, session.ChildrenDirectoryName, child)
 }
@@ -490,7 +465,7 @@ func TestGoldenASubagentsCachesAreTakenWithoutReachingFurther(t *testing.T) {
 		if isAggressive {
 			name = "subagent-aggressive.txt"
 		}
-		assertGolden(t, name, report(screen.String(), failure.String()))
+		golden.Assert(t, name, report(screen.String(), failure.String()))
 		assertGone(t, filepath.Join(scratch, ".cache"))
 		assertGone(t, filepath.Join(scratch, "home", ".cache"))
 		for _, kept := range []string{filepath.Join(scratch, "report.md"), filepath.Join(scratch, "home", ".config", "settings")} {

@@ -1,7 +1,6 @@
 package complete
 
 import (
-	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -10,11 +9,10 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/location"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 func TestOnlyACompletionRequestIsAnsweredAtAll(t *testing.T) {
 	var out strings.Builder
@@ -104,30 +102,7 @@ func TestGoldenWhatEachKindOffersMatchesTheGolden(t *testing.T) {
 		}
 	}
 
-	assertGolden(t, "completion.txt", drawn.String())
-}
-
-func assertGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("completions differ from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
+	golden.Assert(t, "completion.txt", drawn.String())
 }
 
 func TestAStoredSessionCompletesUntilItIsDeleted(t *testing.T) {

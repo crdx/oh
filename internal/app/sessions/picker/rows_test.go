@@ -2,16 +2,14 @@ package picker
 
 import (
 	"errors"
-	"flag"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"crdx.org/oh/internal/app/menu"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
@@ -22,8 +20,6 @@ const (
 	otherWorkspaceDir   = "/home/alice/another"
 	sizesRoom           = 150
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 func storedSessions() []*Session {
 	now := time.Now()
@@ -99,32 +95,6 @@ func otherWorkspaceSession() *Session {
 	return storedSession
 }
 
-func compareWithGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if drawn != string(want) {
-		t.Errorf("rows differ from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
-}
-
 func TestGoldenTheRowsOfTheSessionPickerMatchTheGolden(t *testing.T) {
 	sessions := &sessionList{store: Store{Sessions: storedSessions()}}
 
@@ -141,7 +111,7 @@ func TestGoldenTheRowsOfTheSessionPickerMatchTheGolden(t *testing.T) {
 		}
 	}
 
-	compareWithGolden(t, "rows.golden", output.String())
+	golden.Assert(t, "rows.golden", output.String())
 }
 
 func TestGoldenEverySizeASessionCanOccupyIsDrawnWithinItsColumn(t *testing.T) {
@@ -161,7 +131,7 @@ func TestGoldenEverySizeASessionCanOccupyIsDrawnWithinItsColumn(t *testing.T) {
 		}, false, sizesRoom))
 	}
 
-	compareWithGolden(t, "sizes.golden", output.String())
+	golden.Assert(t, "sizes.golden", output.String())
 }
 
 func TestGoldenWhatTheSessionPickerPaintsMatchesTheGolden(t *testing.T) {
@@ -259,7 +229,7 @@ func TestGoldenWhatTheSessionPickerPaintsMatchesTheGolden(t *testing.T) {
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", frame.name, strutil.VisibleEscapes(drawn))
 	}
 
-	compareWithGolden(t, "painted.ansi", output.String())
+	golden.Assert(t, "painted.ansi", output.String())
 }
 
 func measurementsFor(sessions []*Session) func(*Session) int64 {

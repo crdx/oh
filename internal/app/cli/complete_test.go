@@ -12,6 +12,7 @@ import (
 
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/model"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
@@ -360,7 +361,7 @@ esac
 		{name: "long setting table", line: "--set ui.t", cursor: "--set ui.t", kind: completeSetting, word: "ui.t"},
 		{name: "setting value", line: "-s debug.stalls=", cursor: "-s debug.stalls=", kind: completeSetting, word: "debug.stalls="},
 	}
-	var golden strings.Builder
+	var completions strings.Builder
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			command := exec.CommandContext(t.Context(), "bash", "-c", `
@@ -401,7 +402,7 @@ printf '%s\n' "${COMPREPLY[@]}" > "$REPLIES"
 				t.Fatal(err)
 			}
 			_, _ = fmt.Fprintf(
-				&golden,
+				&completions,
 				"%s\n  line: %q\n  cursor: %q\n  request: %q\n  replies: %q\n\n",
 				test.name,
 				test.line,
@@ -411,24 +412,5 @@ printf '%s\n' "${COMPREPLY[@]}" > "$REPLIES"
 			)
 		})
 	}
-	assertCLIGolden(t, "bash-completion.txt", strings.TrimRight(golden.String(), "\n")+"\n")
-}
-
-func assertCLIGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
+	golden.Assert(t, "bash-completion.txt", strings.TrimRight(completions.String(), "\n")+"\n")
 }

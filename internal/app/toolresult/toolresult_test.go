@@ -1,7 +1,6 @@
 package toolresult
 
 import (
-	"flag"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,8 +15,6 @@ import (
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/style"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 func TestAnInternalRequestIsParsed(t *testing.T) {
 	for name, test := range map[string]struct {

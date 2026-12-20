@@ -3,7 +3,6 @@ package onboarding
 import (
 	"bytes"
 	"errors"
-	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -22,8 +21,6 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/ui/style"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 func TestMain(testingMain *testing.M) {
 	if err := os.Unsetenv(location.ConfigDirVariable); err != nil {

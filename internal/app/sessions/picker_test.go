@@ -3,7 +3,6 @@ package sessions
 import (
 	"encoding/json"
 	"errors"
-	"flag"
 	"os"
 	"path/filepath"
 	"slices"
@@ -13,6 +12,7 @@ import (
 
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 
@@ -21,8 +21,6 @@ import (
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/work"
 )
-
-var updateGoldens = flag.Bool("update", false, "update golden files")
 
 func TestLoadingSessionsIdentifiesThoseThatAreRunning(t *testing.T) {
 	directory := t.TempDir()
@@ -438,7 +436,7 @@ func TestGoldenAnOlderRunningSessionDoesNotKeepTriggeringListingRebuilds(t *test
 		t.Fatalf("expected the stopped session to have a current listing, got %v", err)
 	}
 
-	comparePickerGolden(t, "listing-refresh.txt", strings.Join([]string{
+	golden.Assert(t, "listing-refresh.txt", strings.Join([]string{
 		"=== running old session, twice ===\n",
 		runningOutput.String(),
 		"=== stopped old session ===\n",
@@ -473,7 +471,7 @@ func TestGoldenOnlyTheListingOfTheResumedSessionIsWrittenAgainAtStartup(t *testi
 		t.Errorf("expected the picker to write the remaining listing again, got %v", err)
 	}
 
-	comparePickerGolden(t, "resumed-listing-refresh.txt", strings.Join([]string{
+	golden.Assert(t, "resumed-listing-refresh.txt", strings.Join([]string{
 		"=== startup, resuming one of two behind ===\n",
 		startupOutput.String(),
 		"=== picker ===\n",
@@ -498,29 +496,6 @@ func TestStartupSaysNothingOfAListingItWasNotAskedFor(t *testing.T) {
 
 	if _, err := session.ReadMeta(directory, name); err == nil {
 		t.Error("expected the listing to be left as it was")
-	}
-}
-
-func comparePickerGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
 	}
 }
 

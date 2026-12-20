@@ -120,6 +120,7 @@ import (
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/auth"
 	"crdx.org/oh/internal/file"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/req"
 	"crdx.org/oh/internal/sandbox"
@@ -4711,21 +4712,7 @@ func TestGoldenCompletionProtocolMatchesTheGolden(t *testing.T) {
 		}
 	}
 
-	goldenPath := filepath.Join("testdata", "output", "completion.txt")
-	if *updateGoldens {
-		if err := os.WriteFile(goldenPath, []byte(output.String()), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if output.String() != string(want) {
-		t.Errorf("completion protocol differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, output.String(), want)
-	}
+	golden.Assert(t, filepath.Join("output", "completion.txt"), output.String())
 }
 
 func TestGoldenPromptArgumentsMatchTheGolden(t *testing.T) {
@@ -4754,7 +4741,7 @@ func TestGoldenPromptArgumentsMatchTheGolden(t *testing.T) {
 		)
 	}
 
-	compareTextWithGolden(t, "prompt-arguments.txt", output.String())
+	compareOutputGolden(t, "prompt-arguments.txt", output.String())
 }
 
 func TestGoldenResumeArgumentsMatchTheGolden(t *testing.T) {
@@ -4781,7 +4768,7 @@ func TestGoldenResumeArgumentsMatchTheGolden(t *testing.T) {
 		)
 	}
 
-	compareTextWithGolden(t, "resume-arguments.txt", output.String())
+	compareOutputGolden(t, "resume-arguments.txt", output.String())
 }
 
 func TestGoldenPrintArgumentsMatchTheGolden(t *testing.T) {
@@ -4831,7 +4818,7 @@ func TestGoldenPrintArgumentsMatchTheGolden(t *testing.T) {
 		)
 	}
 
-	compareTextWithGolden(t, "print-arguments.txt", output.String())
+	compareOutputGolden(t, "print-arguments.txt", output.String())
 }
 
 func TestGoldenModelArgumentsMatchTheGolden(t *testing.T) {
@@ -4859,7 +4846,7 @@ func TestGoldenModelArgumentsMatchTheGolden(t *testing.T) {
 		)
 	}
 
-	compareTextWithGolden(t, "model-arguments.txt", output.String())
+	compareOutputGolden(t, "model-arguments.txt", output.String())
 }
 
 func TestGoldenRefusingAModelOnResumeMatchesTheGolden(t *testing.T) {
@@ -4895,7 +4882,7 @@ func TestGoldenRefusingAModelOnResumeMatchesTheGolden(t *testing.T) {
 		fmt.Fprintf(&output, "%-56q %s\n", strings.Join(arguments, " "), refusal)
 	}
 
-	compareTextWithGolden(t, "resume-model-arguments.txt", output.String())
+	compareOutputGolden(t, "resume-model-arguments.txt", output.String())
 }
 
 func TestGoldenTheUsageArgumentsMatchTheGolden(t *testing.T) {
@@ -4922,7 +4909,7 @@ func TestGoldenTheUsageArgumentsMatchTheGolden(t *testing.T) {
 		)
 	}
 
-	compareTextWithGolden(t, "usage-arguments.txt", output.String())
+	compareOutputGolden(t, "usage-arguments.txt", output.String())
 }
 
 func TestGoldenTheUsageReportMatchesTheGolden(t *testing.T) {
@@ -4962,27 +4949,7 @@ func TestGoldenTheUsageReportMatchesTheGolden(t *testing.T) {
 		written.WriteString("\n")
 	}
 
-	compareTextWithGolden(t, "usage.json", strings.TrimSuffix(written.String(), "\n"))
-}
-
-func compareTextWithGolden(t *testing.T, name string, got string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", "output", name)
-	if *updateGoldens {
-		if err := os.WriteFile(goldenPath, []byte(got), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != string(want) {
-		t.Errorf("what was written differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, got, want)
-	}
+	compareOutputGolden(t, "usage.json", strings.TrimSuffix(written.String(), "\n"))
 }
 
 func configFrom(t *testing.T, body string) config.Config {
@@ -6287,7 +6254,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		}
 		actual[entry.Name()] = struct{}{}
 		if _, exists := expected[entry.Name()]; !exists {
-			if *updateGoldens {
+			if golden.IsUpdating() {
 				if err := os.Remove(filepath.Join(outputDirectory, entry.Name())); err != nil {
 					t.Error(err)
 				}
@@ -6297,7 +6264,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		}
 	}
 
-	if *updateGoldens {
+	if golden.IsUpdating() {
 		return
 	}
 	for name, owner := range expected {
@@ -9129,21 +9096,7 @@ func compareSystemPromptWithGolden(t *testing.T, name string, shape promptGolden
 	got = strings.ReplaceAll(got, configDirectory, "/config")
 	got = strings.ReplaceAll(got, "127.0.0.1", "<loopback>")
 
-	goldenPath := filepath.Join("testdata", "output", name+".prompt")
-	if *updateGoldens {
-		if err := os.WriteFile(goldenPath, []byte(got), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != string(want) {
-		t.Errorf("system prompt differs from %s\n--- got ---\n%s\n--- want ---\n%s", goldenPath, got, want)
-	}
+	golden.Assert(t, filepath.Join("output", name+".prompt"), got)
 }
 
 const (
@@ -9166,7 +9119,6 @@ const (
 )
 
 var (
-	updateGoldens           = flag.Bool("update", false, "write what was drawn back to the golden files")
 	sessionGoldenShard      = flag.Int("session-golden-shard", 0, "run this session golden shard")
 	sessionGoldenShardCount = flag.Int("session-golden-shard-count", 1, "split session goldens into this many shards")
 	skipSessionGoldens      = flag.Bool("skip-session-goldens", false, "skip the session golden scenarios")
@@ -10378,30 +10330,7 @@ func compareWithGolden(t *testing.T, name string, suffix string, passes map[stri
 		fmt.Fprintf(&drawn, "=== %s ===\n%s\n", pass, strutil.VisibleEscapes(anonymisePictures(passes[pass]())))
 	}
 
-	golden := strings.TrimRight(drawn.String(), "\n") + "\n"
-
-	goldenPath := filepath.Join("testdata", "output", name+suffix)
-
-	if *updateGoldens {
-		if err := os.WriteFile(goldenPath, []byte(golden), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatalf("%v: write the goldens with `just -f rig.just goldens`", err)
-	}
-
-	if golden != string(want) {
-		t.Errorf(
-			"%s drew something else; write the goldens again and read the diff\n"+
-				"--- drawn ---\n%s\n--- golden ---\n%s",
-			name, golden, want,
-		)
-	}
+	golden.Assert(t, filepath.Join("output", name+suffix), strings.TrimRight(drawn.String(), "\n")+"\n")
 }
 
 func readJournal(tb testing.TB, path string) []replayEntry {
@@ -18173,7 +18102,7 @@ func TestGoldenScenariosProduceCanonicalOutputs(t *testing.T) {
 		scenario := readSessionGoldenScenario(t, path)
 		t.Run(scenario.Name, func(t *testing.T) {
 			for extension, got := range runSessionGoldenScenario(t, scenario) {
-				compareScenarioGolden(t, scenario.Name+extension, got)
+				compareOutputGolden(t, scenario.Name+extension, got)
 			}
 		})
 	}
@@ -18345,28 +18274,10 @@ func (self sessionGoldenScenario) screen(writer io.Writer) *output.Screen {
 	return screen
 }
 
-func compareScenarioGolden(t *testing.T, name string, got string) {
+func compareOutputGolden(t *testing.T, name string, got string) {
 	t.Helper()
 
-	goldenPath := filepath.Join("testdata", "output", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		//nolint:gosec // the path is built from the fixed testdata directory
-		if err := os.WriteFile(goldenPath, []byte(got), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, got, want)
-	}
+	golden.Assert(t, filepath.Join("output", name), got)
 }
 
 type failingAnthropicTokenSource struct {
@@ -22620,8 +22531,8 @@ func TestGoldenTheAppWritesAndResumesASessionOnItsOwn(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	compareScenarioGolden(t, "app-plain-turn.jsonl", canonicalSessionJournal(t, directory, sessionName))
-	compareScenarioGolden(
+	compareOutputGolden(t, "app-plain-turn.jsonl", canonicalSessionJournal(t, directory, sessionName))
+	compareOutputGolden(
 		t, "app-plain-turn.transcript", canonicalSessionTranscript(string(transcript), sessionName),
 	)
 
@@ -22703,8 +22614,8 @@ func resumeAppPlainTurn(t *testing.T, directory string, sessionName string) {
 		t.Fatal(err)
 	}
 
-	compareScenarioGolden(t, "app-plain-resume.jsonl", canonicalSessionJournal(t, directory, sessionName))
-	compareScenarioGolden(
+	compareOutputGolden(t, "app-plain-resume.jsonl", canonicalSessionJournal(t, directory, sessionName))
+	compareOutputGolden(
 		t, "app-plain-resume.transcript", canonicalSessionTranscript(string(transcript), sessionName),
 	)
 }

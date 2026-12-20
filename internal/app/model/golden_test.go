@@ -5,16 +5,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"flag"
 	"io"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/state"
 	"crdx.org/oh/pkg/agent"
@@ -27,8 +25,6 @@ const (
 	goldenRegistryAddress = `"<registry>"`
 )
 
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
-
 func TestGoldenQualifiedModelListMatchesTheFormerListing(t *testing.T) {
 	useCachedModels(t)
 
@@ -36,7 +32,7 @@ func TestGoldenQualifiedModelListMatchesTheFormerListing(t *testing.T) {
 	if err := ListNames(&output, modelCachePath(), nil, func(string) bool { return true }); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "qualified-list.txt", output.String())
+	golden.Assert(t, "qualified-list.txt", output.String())
 }
 
 func TestGoldenAnUpdateWithNothingReachableMatchesTheGolden(t *testing.T) {
@@ -48,7 +44,7 @@ func TestGoldenAnUpdateWithNothingReachableMatchesTheGolden(t *testing.T) {
 		t.Fatal("expected an update with nothing reachable to fail")
 	}
 
-	assertGolden(t, "update-nothing-reachable.ansi", strings.Join([]string{
+	golden.Assert(t, "update-nothing-reachable.ansi", strings.Join([]string{
 		report(t, output.String()),
 		"=== error ===\n",
 		err.Error(),
@@ -64,7 +60,7 @@ func TestGoldenAnUpdateFromTheRegistryAloneMatchesTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "update-from-registry.ansi", report(t, output.String()))
+	golden.Assert(t, "update-from-registry.ansi", report(t, output.String()))
 }
 
 func TestGoldenAProviderNobodyLoggedInToListsNothingFromTheRegistry(t *testing.T) {
@@ -84,7 +80,7 @@ func TestGoldenAProviderNobodyLoggedInToListsNothingFromTheRegistry(t *testing.T
 		t.Fatal("expected an update with nobody logged in to fail")
 	}
 
-	assertGolden(t, "update-without-login.ansi", report(t, output.String()))
+	golden.Assert(t, "update-without-login.ansi", report(t, output.String()))
 }
 
 func TestGoldenAnUpdateAProviderListsItselfMatchesTheGolden(t *testing.T) {
@@ -124,8 +120,8 @@ func TestGoldenAnUpdateAProviderListsItselfMatchesTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "update-listed-by-provider.ansi", report(t, output.String()))
-	assertGolden(t, "update-listed-by-provider.models.json", cachedProviderModels(t, CodexProvider))
+	golden.Assert(t, "update-listed-by-provider.ansi", report(t, output.String()))
+	golden.Assert(t, "update-listed-by-provider.models.json", cachedProviderModels(t, CodexProvider))
 }
 
 func cachedProviderModels(t *testing.T, providerName string) string {
@@ -190,7 +186,7 @@ func TestGoldenAnUpdateNamesTheModelsThatCameAndWent(t *testing.T) {
 	var output bytes.Buffer
 	updateOverFirstListings(t, &output)
 
-	assertGolden(t, "update-naming-changes.ansi", report(t, output.String()))
+	golden.Assert(t, "update-naming-changes.ansi", report(t, output.String()))
 }
 
 func TestGoldenModelChangesWithoutColourMatchTheGolden(t *testing.T) {
@@ -202,7 +198,7 @@ func TestGoldenModelChangesWithoutColourMatchTheGolden(t *testing.T) {
 
 	updateOverFirstListings(t, &output)
 
-	assertGolden(t, "update-naming-changes-plain.txt", report(t, output.String()))
+	golden.Assert(t, "update-naming-changes-plain.txt", report(t, output.String()))
 }
 
 func updateOverFirstListings(t *testing.T, output io.Writer) {
@@ -321,7 +317,7 @@ func TestGoldenQualifiedModelListAddsIgnoredModels(t *testing.T) {
 	if err := ListNames(&output, modelCachePath(), ignoredChoices, func(string) bool { return true }); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "qualified-list-ignored.txt", output.String())
+	golden.Assert(t, "qualified-list-ignored.txt", output.String())
 }
 
 const ignoredListingColumns = 140
@@ -334,7 +330,7 @@ func TestGoldenListingDrawsIgnoredModelsDim(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "list-ignored.ansi", report(t, output.String()))
+	golden.Assert(t, "list-ignored.ansi", report(t, output.String()))
 }
 
 func TestGoldenListingIgnoredModelsWithoutColourKeepsTheirColumns(t *testing.T) {
@@ -348,7 +344,7 @@ func TestGoldenListingIgnoredModelsWithoutColourKeepsTheirColumns(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "list-ignored-plain.txt", report(t, output.String()))
+	golden.Assert(t, "list-ignored-plain.txt", report(t, output.String()))
 }
 
 func TestGoldenAnUpdateDrawsWhatChangedBesideWhatItIgnored(t *testing.T) {
@@ -357,7 +353,7 @@ func TestGoldenAnUpdateDrawsWhatChangedBesideWhatItIgnored(t *testing.T) {
 	var output bytes.Buffer
 	updateOverStoredModels(t, &output, true)
 
-	assertGolden(t, "update-changed-and-ignored.ansi", report(t, output.String()))
+	golden.Assert(t, "update-changed-and-ignored.ansi", report(t, output.String()))
 }
 
 func TestGoldenChangesWithoutColourKeepTheirColumns(t *testing.T) {
@@ -369,7 +365,7 @@ func TestGoldenChangesWithoutColourKeepTheirColumns(t *testing.T) {
 
 	updateOverStoredModels(t, &output, false)
 
-	assertGolden(t, "update-changed-plain.txt", report(t, output.String()))
+	golden.Assert(t, "update-changed-plain.txt", report(t, output.String()))
 }
 
 func TestGoldenAnUpdateNamesEveryModelItIgnoresAndWhy(t *testing.T) {
@@ -380,7 +376,7 @@ func TestGoldenAnUpdateNamesEveryModelItIgnoresAndWhy(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "update-ignoring-models.ansi", report(t, output.String()))
+	golden.Assert(t, "update-ignoring-models.ansi", report(t, output.String()))
 }
 
 func TestEveryCountedRowAddsUpToTheModelsTheProviderOffered(t *testing.T) {
@@ -440,7 +436,7 @@ func TestGoldenAnUpdateWithoutTheFlagCountsWhatItIgnoredAndSaysHowToSeeIt(t *tes
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "update-counting-ignored.ansi", report(t, output.String()))
+	golden.Assert(t, "update-counting-ignored.ansi", report(t, output.String()))
 }
 
 func TestGoldenAnUpdateWithoutColourKeepsItsColumns(t *testing.T) {
@@ -454,7 +450,7 @@ func TestGoldenAnUpdateWithoutColourKeepsItsColumns(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "update-ignoring-models-plain.txt", report(t, output.String()))
+	golden.Assert(t, "update-ignoring-models-plain.txt", report(t, output.String()))
 }
 
 func TestGoldenAProviderWhoseModelsAreAllIgnoredSaysSoAndOneIgnoredModelReadsAsOne(t *testing.T) {
@@ -472,7 +468,7 @@ func TestGoldenAProviderWhoseModelsAreAllIgnoredSaysSoAndOneIgnoredModelReadsAsO
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "update-ignoring-every-model.ansi", report(t, output.String()))
+	golden.Assert(t, "update-ignoring-every-model.ansi", report(t, output.String()))
 }
 
 func TestGoldenAnUpdateThatRecordsNothingStillNamesWhatItIgnored(t *testing.T) {
@@ -495,7 +491,7 @@ func TestGoldenAnUpdateThatRecordsNothingStillNamesWhatItIgnored(t *testing.T) {
 		t.Fatal("expected an update that recorded nothing to fail")
 	}
 
-	assertGolden(t, "update-ignoring-everything.ansi", strings.Join([]string{
+	golden.Assert(t, "update-ignoring-everything.ansi", strings.Join([]string{
 		report(t, output.String()),
 		"=== error ===\n",
 		err.Error(),
@@ -522,7 +518,7 @@ func TestGoldenAStartupRefreshThatRecordsNothingShowsWhatItIgnored(t *testing.T)
 		t.Fatalf("expected a failed refresh to be forgiven, got %v", err)
 	}
 
-	assertGolden(t, "ensure-refresh-ignoring-every-model.ansi", report(t, output.String()))
+	golden.Assert(t, "ensure-refresh-ignoring-every-model.ansi", report(t, output.String()))
 }
 
 func TestGoldenAStartupRefreshNamesWhatChangedAndNothingElse(t *testing.T) {
@@ -549,7 +545,7 @@ func TestGoldenAStartupRefreshNamesWhatChangedAndNothingElse(t *testing.T) {
 		t.Fatalf("expected the refresh to succeed, got %v", err)
 	}
 
-	assertGolden(t, "ensure-refresh-naming-changes.ansi", report(t, output.String()))
+	golden.Assert(t, "ensure-refresh-naming-changes.ansi", report(t, output.String()))
 }
 
 func ageModelCache(t *testing.T, checked time.Time) {
@@ -585,29 +581,6 @@ func report(t *testing.T, drawn string) string {
 	drawn = registryAddressPattern.ReplaceAllString(drawn, goldenRegistryAddress)
 
 	return strutil.VisibleEscapes(drawn)
-}
-
-func assertGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
 }
 
 const opencodeGoRegistry = `{
@@ -672,9 +645,9 @@ func TestGoldenOpenCodeGoSpeaksToEachModelOverTheWireTheRegistryNames(t *testing
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "update-opencode-go-wires.ansi", report(t, output.String()))
-	assertGolden(t, "update-opencode-go-wires.models.json", cachedProviderModels(t, OpencodeGoProvider))
-	assertGolden(t, "update-opencode-go-wires.seen.json", seenProviderModels(t, OpencodeGoProvider))
+	golden.Assert(t, "update-opencode-go-wires.ansi", report(t, output.String()))
+	golden.Assert(t, "update-opencode-go-wires.models.json", cachedProviderModels(t, OpencodeGoProvider))
+	golden.Assert(t, "update-opencode-go-wires.seen.json", seenProviderModels(t, OpencodeGoProvider))
 }
 
 const opencodeGoRegistryWithZen = `{
@@ -728,8 +701,8 @@ func TestGoldenOpenCodeGoFallsBackToZenForListedModelsItsRegistryMisses(t *testi
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "update-opencode-go-zen-fallback.ansi", report(t, output.String()))
-	assertGolden(t, "update-opencode-go-zen-fallback.models.json", cachedProviderModels(t, OpencodeGoProvider))
+	golden.Assert(t, "update-opencode-go-zen-fallback.ansi", report(t, output.String()))
+	golden.Assert(t, "update-opencode-go-zen-fallback.models.json", cachedProviderModels(t, OpencodeGoProvider))
 }
 
 func seenProviderModels(t *testing.T, providerName string) string {

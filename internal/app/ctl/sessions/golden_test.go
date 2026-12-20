@@ -2,7 +2,6 @@ package sessions
 
 import (
 	"encoding/json"
-	"flag"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,6 +11,7 @@ import (
 	"crdx.org/oh/internal/app/ctl/console"
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/store"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 )
@@ -22,10 +22,8 @@ const (
 	dropBytes       = 1 << 20
 )
 
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
-
 func TestGoldenUsageMatchesTheGolden(t *testing.T) {
-	assertGolden(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
+	golden.Assert(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
 }
 
 func TestGoldenDeletingASessionMatchesTheGolden(t *testing.T) {
@@ -36,7 +34,7 @@ func TestGoldenDeletingASessionMatchesTheGolden(t *testing.T) {
 	if err := run(&inputOpts{Delete: true, Label: "tame-impala"}, console.Output{Screen: &screen}); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "deleted.txt", screen.String())
+	golden.Assert(t, "deleted.txt", screen.String())
 }
 
 func TestGoldenTheListingMatchesTheGolden(t *testing.T) {
@@ -45,7 +43,7 @@ func TestGoldenTheListingMatchesTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "listing.txt", drawn.String())
+	golden.Assert(t, "listing.txt", drawn.String())
 }
 
 func TestGoldenTheJSONListingMatchesTheGolden(t *testing.T) {
@@ -55,7 +53,7 @@ func TestGoldenTheJSONListingMatchesTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "listing.json", written.String())
+	golden.Assert(t, "listing.json", written.String())
 }
 
 func TestGoldenAnEmptyListingMatchesTheGolden(t *testing.T) {
@@ -74,7 +72,7 @@ func TestGoldenAnEmptyListingMatchesTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "empty.txt", strings.Join([]string{
+	golden.Assert(t, "empty.txt", strings.Join([]string{
 		"=== screen ===\n",
 		screen.String(),
 		"=== failure ===\n",
@@ -90,7 +88,7 @@ func TestGoldenTheNoticeThatCapsTheListingMatchesTheGolden(t *testing.T) {
 	withinLimit(manyListings(listLimit+7), listLimit+7, "sessions", &failure)
 	withinLimit(manyListings(listLimit), listLimit, "", &failure)
 
-	assertGolden(t, "capped.txt", failure.String())
+	golden.Assert(t, "capped.txt", failure.String())
 }
 
 func TestGoldenTheListingMeasuresEachSession(t *testing.T) {
@@ -106,7 +104,7 @@ func TestGoldenTheListingMeasuresEachSession(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "measured.txt", strings.Join([]string{
+	golden.Assert(t, "measured.txt", strings.Join([]string{
 		"=== screen ===\n",
 		screen.String(),
 		"=== failure ===\n",
@@ -222,28 +220,5 @@ func goldenListings(now time.Time) []Listing {
 			StartedAt:    now,
 			TouchedAt:    now,
 		},
-	}
-}
-
-func assertGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
 	}
 }

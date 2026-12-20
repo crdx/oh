@@ -3,10 +3,8 @@ package painter
 import (
 	"bytes"
 	"context"
-	"flag"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -15,6 +13,7 @@ import (
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/file"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tasks"
@@ -26,8 +25,6 @@ import (
 	"crdx.org/oh/pkg/toolbox/task"
 	"crdx.org/oh/pkg/ui/style"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 var callRowColumns = []int{120, 80, 60, 44, 30, 16}
 
@@ -360,30 +357,6 @@ func callRowDocument(draw func(item callRowCase, columns int) string, cases []ca
 	return strings.Join(sections, "\n")
 }
 
-func compareCallRowGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("rows differ from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
-}
-
 func TestGoldenEveryShellAndJobRowIsDrawnAsBefore(t *testing.T) {
 	settled := callRowDocument(func(item callRowCase, columns int) string {
 		return drawCallRows(t, item, columns, false)
@@ -392,10 +365,10 @@ func TestGoldenEveryShellAndJobRowIsDrawnAsBefore(t *testing.T) {
 		return drawRunningCallRow(t, item.calls[0], columns)
 	}, runningCallRows())
 
-	compareCallRowGolden(t, "call-rows.ansi", settled)
-	compareCallRowGolden(t, "call-rows.txt", style.Plain(settled))
-	compareCallRowGolden(t, "running-call-rows.ansi", running)
-	compareCallRowGolden(t, "running-call-rows.txt", style.Plain(running))
+	golden.Assert(t, "call-rows.ansi", settled)
+	golden.Assert(t, "call-rows.txt", style.Plain(settled))
+	golden.Assert(t, "running-call-rows.ansi", running)
+	golden.Assert(t, "running-call-rows.txt", style.Plain(running))
 }
 
 func TestGoldenAStoredCallIsDrawnAsItWasLive(t *testing.T) {

@@ -1,7 +1,6 @@
 package check
 
 import (
-	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,14 +11,13 @@ import (
 	"crdx.org/oh/internal/app/ctl/console"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 )
 
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
-
 func TestGoldenUsageMatchesTheGolden(t *testing.T) {
-	assertGolden(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
+	golden.Assert(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
 }
 
 func TestGoldenAHealthyEmptyStoreMatchesTheGolden(t *testing.T) {
@@ -32,7 +30,7 @@ func TestGoldenAHealthyEmptyStoreMatchesTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "empty.txt", report(screen.String(), failure.String(), err))
+	golden.Assert(t, "empty.txt", report(screen.String(), failure.String(), err))
 }
 
 func TestGoldenAnInvalidConfigurationMatchesTheGolden(t *testing.T) {
@@ -52,7 +50,7 @@ func TestGoldenAnInvalidConfigurationMatchesTheGolden(t *testing.T) {
 	}
 
 	drawn := strings.ReplaceAll(report(screen.String(), failure.String(), err), configPath, "/config/config.toml")
-	assertGolden(t, "config.txt", drawn)
+	golden.Assert(t, "config.txt", drawn)
 }
 
 func TestGoldenSessionProblemsMatchTheGolden(t *testing.T) {
@@ -86,7 +84,7 @@ func TestGoldenSessionProblemsMatchTheGolden(t *testing.T) {
 		healthyName, "healthy-otter",
 		brokenName, "broken-newt",
 	).Replace(report(screen.String(), failure.String(), err))
-	assertGolden(t, "problems.txt", drawn)
+	golden.Assert(t, "problems.txt", drawn)
 }
 
 func TestOnlyTheNamedSessionsAreChecked(t *testing.T) {
@@ -132,7 +130,7 @@ func TestGoldenNamedSessionsAreDeduplicatedBeforeFixingMatchesTheGolden(t *testi
 		name, "duplicate-otter",
 		directory, "/state/sessions",
 	).Replace(report(screen.String(), failure.String(), runError))
-	assertGolden(t, "duplicate-fix.txt", drawn)
+	golden.Assert(t, "duplicate-fix.txt", drawn)
 }
 
 func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
@@ -145,7 +143,7 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 		Failure: &warningFailure,
 	})
 	warning := strings.ReplaceAll(report(warningScreen.String(), warningFailure.String(), warningError), warningName, "recoverable-otter")
-	assertGolden(t, "recoverable.txt", warning)
+	golden.Assert(t, "recoverable.txt", warning)
 
 	fixName := unfinishedSession(t, directory)
 	bundle := session.Dir(directory, fixName)
@@ -180,7 +178,7 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 		"=== fix ===\n" + report(fixedScreen.String(), fixedFailure.String(), fixedError)
 	drawn = strings.ReplaceAll(drawn, fixName, "repairable-newt")
 	drawn = strings.ReplaceAll(drawn, directory, "/state/sessions")
-	assertGolden(t, "fix.txt", drawn)
+	golden.Assert(t, "fix.txt", drawn)
 }
 
 func TestFixRecoversAnUnfinishedTurnAndKeepsACopy(t *testing.T) {
@@ -400,27 +398,4 @@ func storedSession(t *testing.T, directory string) string {
 
 func report(screen string, failure string, err error) string {
 	return fmt.Sprintf("=== screen ===\n%s=== failure ===\n%s=== error ===\n%v\n", screen, failure, err)
-}
-
-func assertGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
 }

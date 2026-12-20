@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/hostcommand"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -26,5 +27,5 @@ func TestGoldenHostCommandCountdownUsesItsOwnTimeLimit(t *testing.T) {
 			drawn.WriteString("\n")
 		}
 	}
-	compareCallRowGolden(t, "host-command-countdown.screen", strings.TrimRight(drawn.String(), "\n")+"\n")
+	golden.Assert(t, "host-command-countdown.screen", strings.TrimRight(drawn.String(), "\n")+"\n")
 }

@@ -13,6 +13,7 @@ import (
 
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/internal/golden"
 )
 
 func TestGoldenASessionInAnOlderFormatIsRefusedWhereverItIsRead(t *testing.T) {
@@ -45,7 +46,7 @@ func TestGoldenASessionInAnOlderFormatIsRefusedWhereverItIsRead(t *testing.T) {
 	}
 	_, _ = fmt.Fprintf(&drawn, "=== newer: resume ===\n%s", said(aheadError))
 
-	comparePickerGolden(t, "format-refusal.txt", drawn.String())
+	golden.Assert(t, "format-refusal.txt", drawn.String())
 }
 
 func TestASessionInAnOlderFormatLeavesEveryOtherSessionAlone(t *testing.T) {

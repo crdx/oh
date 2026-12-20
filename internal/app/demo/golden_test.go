@@ -1,18 +1,14 @@
 package demo
 
 import (
-	"flag"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/toolbox/ls"
 )
-
-var updateGoldens = flag.Bool("update", false, "update golden files")
 
 func TestGoldenRepliesMatchGolden(t *testing.T) {
 	var got strings.Builder
@@ -33,19 +29,5 @@ func TestGoldenRepliesMatchGolden(t *testing.T) {
 		turn := report(request{toolName: toolReport.toolName, toolOutput: toolReport.output, hasOutput: true})
 		fmt.Fprintf(&got, "\n%s\n\n%s\n", toolReport.name, turn.Say)
 	}
-	goldenPath := filepath.Join("testdata", "replies.txt")
-
-	if *updateGoldens {
-		if err := os.WriteFile(goldenPath, []byte(got.String()), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got.String() != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, got.String(), want)
-	}
+	golden.Assert(t, "replies.txt", got.String())
 }

@@ -1,19 +1,15 @@
 package read_test
 
 import (
-	"flag"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"crdx.org/oh/internal/file"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
 	"crdx.org/oh/pkg/toolbox/read"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was read back to the golden files")
 
 func TestGoldenATruncatedReadNamesWhereToContinue(t *testing.T) {
 	const outputLimit = 14
@@ -68,28 +64,5 @@ func TestGoldenATruncatedReadNamesWhereToContinue(t *testing.T) {
 		fmt.Fprintf(&drawn, "=== %s ===\n%s\n\n", test.name, result.Output)
 	}
 
-	compareReadGolden(t, "truncated.txt", strings.TrimRight(drawn.String(), "\n")+"\n")
-}
-
-func compareReadGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("read differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
+	golden.Assert(t, "truncated.txt", strings.TrimRight(drawn.String(), "\n")+"\n")
 }

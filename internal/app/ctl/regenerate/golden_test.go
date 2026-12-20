@@ -1,14 +1,12 @@
 package regenerate
 
 import (
-	"flag"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"crdx.org/oh/internal/app/ctl/console"
 	"crdx.org/oh/internal/app/store"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 )
 
@@ -17,10 +15,8 @@ const (
 	goldenDirectory = "/state/sessions"
 )
 
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
-
 func TestGoldenUsageMatchesTheGolden(t *testing.T) {
-	assertGolden(t, "usage.txt", helpText(Usage))
+	golden.Assert(t, "usage.txt", helpText(Usage))
 }
 
 func TestGoldenWhatIsWrittenAgainMatchesTheGolden(t *testing.T) {
@@ -32,7 +28,7 @@ func TestGoldenWhatIsWrittenAgainMatchesTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "report.txt", report(screen.String(), failure.String(), name))
+	golden.Assert(t, "report.txt", report(screen.String(), failure.String(), name))
 }
 
 func TestGoldenWhatCannotBeWrittenAgainMatchesTheGolden(t *testing.T) {
@@ -45,7 +41,7 @@ func TestGoldenWhatCannotBeWrittenAgainMatchesTheGolden(t *testing.T) {
 		t.Fatal("expected the missing session to be reported as a failure")
 	}
 
-	assertGolden(t, "failure.txt", strings.Join([]string{
+	golden.Assert(t, "failure.txt", strings.Join([]string{
 		report(screen.String(), failure.String(), name),
 		"=== error ===\n",
 		err.Error(),
@@ -62,7 +58,7 @@ func TestGoldenAnEmptyDirectoryMatchesTheGolden(t *testing.T) {
 		t.Fatal("expected an empty directory to be reported")
 	}
 
-	assertGolden(t, "nothing-stored.txt", strings.Join([]string{
+	golden.Assert(t, "nothing-stored.txt", strings.Join([]string{
 		report(screen.String(), failure.String(), directory),
 		"=== error ===\n",
 		strings.ReplaceAll(err.Error(), directory, goldenDirectory),
@@ -100,27 +96,4 @@ func report(screen string, failure string, named string) string {
 	}, "")
 
 	return strings.ReplaceAll(text, named, goldenName)
-}
-
-func assertGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
 }

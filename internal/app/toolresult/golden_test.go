@@ -3,12 +3,11 @@ package toolresult
 import (
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"crdx.org/oh/internal/file"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
@@ -323,7 +322,7 @@ func TestGoldenToolResultsRenderForTheUser(t *testing.T) {
 	for _, test := range cases {
 		fmt.Fprintf(&drawn, "=== %s ===\n%s\n\n", test.name, strutil.VisibleEscapes(render(test.exchange)))
 	}
-	assertGolden(t, "render.ansi", drawn.String())
+	golden.Assert(t, "render.ansi", drawn.String())
 }
 
 func TestGoldenTaskRunsRenderForTheUser(t *testing.T) {
@@ -389,7 +388,7 @@ func TestGoldenTaskRunsRenderForTheUser(t *testing.T) {
 	for _, test := range cases {
 		fmt.Fprintf(&drawn, "=== %s ===\n%s\n\n", test.name, strutil.VisibleEscapes(renderTask(test.snapshot)))
 	}
-	assertGolden(t, "task.ansi", drawn.String())
+	golden.Assert(t, "task.ansi", drawn.String())
 }
 
 func taskSnapshot(arguments any, state tasks.State, failure string, output string) tasks.Snapshot {
@@ -433,29 +432,5 @@ func resultExchange(name string, arguments any, status agent.Status, text string
 	return toolresult.Exchange{
 		Request: agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: name, Arguments: string(encodedArguments)},
 		Result:  agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-1", Name: name, Status: status, Text: text},
-	}
-}
-
-func assertGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-
-	if *updateGoldens {
-		if err := os.MkdirAll("testdata", 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
 	}
 }

@@ -5,13 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"crdx.org/oh/internal/app/menu"
 	"crdx.org/oh/internal/app/model"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/oauth"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -529,36 +529,12 @@ func assertANSIGolden(t *testing.T, name string, rendered string) {
 	t.Helper()
 
 	got := strings.NewReplacer("\x1b", `\e`, "\r", `\r`).Replace(rendered)
-	path := filepath.Join("testdata", name+".ansi")
-	if *updateGoldens {
-		if err := os.WriteFile(path, []byte(got), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	want, err := os.ReadFile(path) //nolint:gosec // the test's own golden
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != string(want) {
-		t.Errorf("rendering differs from %s\n--- got ---\n%s--- want ---\n%s", path, got, want)
-	}
+	golden.Assert(t, name+".ansi", got)
 }
 
 func assertScreenGolden(t *testing.T, name string, rendered string) {
 	t.Helper()
 
 	got := visibleTranscript(rendered)
-	path := filepath.Join("testdata", name+".screen")
-	if *updateGoldens {
-		if err := os.WriteFile(path, []byte(got), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	want, err := os.ReadFile(path) //nolint:gosec // the test's own golden
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != string(want) {
-		t.Errorf("rendering differs from %s\n--- got ---\n%s--- want ---\n%s", path, got, want)
-	}
+	golden.Assert(t, name+".screen", got)
 }

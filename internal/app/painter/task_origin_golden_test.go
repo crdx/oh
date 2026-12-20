@@ -8,6 +8,7 @@ import (
 
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/taskrecord"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -66,8 +67,8 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 		}
 	}
 	drawn := strings.Join(sections, "\n")
-	compareCallRowGolden(t, "task-origin.ansi", drawn)
-	compareCallRowGolden(t, "task-origin.txt", style.Plain(drawn))
+	golden.Assert(t, "task-origin.ansi", drawn)
+	golden.Assert(t, "task-origin.txt", style.Plain(drawn))
 }
 
 func TestATaskOriginUsesGoldWithoutColouringItsParenthesesOrName(t *testing.T) {

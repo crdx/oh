@@ -1,10 +1,7 @@
 package preview
 
 import (
-	"flag"
 	"fmt"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -13,6 +10,7 @@ import (
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/taskrecord"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
@@ -20,8 +18,6 @@ import (
 	"crdx.org/oh/pkg/toolbox/messageparent"
 	"crdx.org/oh/pkg/ui/style"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 func conversation() []agent.Event {
 	return []agent.Event{
@@ -175,7 +171,7 @@ func TestGoldenWhatAConversationLooksLikeBeforeItIsOpenedMatchesTheGolden(t *tes
 		}
 	}
 
-	compareWithGolden(t, "conversation.ansi", strutil.VisibleEscapes(drawn.String()))
+	golden.Assert(t, "conversation.ansi", strutil.VisibleEscapes(drawn.String()))
 }
 
 func TestGoldenAConversationOnEveryOtherBackgroundMatchesTheGolden(t *testing.T) {
@@ -198,7 +194,7 @@ func TestGoldenAConversationOnEveryOtherBackgroundMatchesTheGolden(t *testing.T)
 		restore()
 	}
 
-	compareWithGolden(t, "conversation-backgrounds.ansi", strutil.VisibleEscapes(drawn.String()))
+	golden.Assert(t, "conversation-backgrounds.ansi", strutil.VisibleEscapes(drawn.String()))
 }
 
 func storedConversation(t *testing.T, directory string) string {
@@ -252,31 +248,5 @@ func TestANarrowTerminalIsGivenTheLeastRoomAConversationCanBeDrawnIn(t *testing.
 func TestNothingStoredIsDrawnAsNoRows(t *testing.T) {
 	if rows := (Options{}).draw(nil, nil, 100); len(rows) != 0 {
 		t.Errorf("expected nothing to be drawn, got %q", rows)
-	}
-}
-
-func compareWithGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if drawn != string(want) {
-		t.Errorf("the conversation differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
 	}
 }

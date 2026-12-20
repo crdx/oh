@@ -10,6 +10,7 @@ import (
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/contextsource"
 	"crdx.org/oh/internal/app/vt"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/key"
@@ -18,13 +19,13 @@ import (
 	"crdx.org/oh/pkg/ui/style"
 )
 
-func checkLiveDialog(t *testing.T, environment commandEnvironment, command string, golden string, changes ...func()) {
+func checkLiveDialog(t *testing.T, environment commandEnvironment, command string, goldenName string, changes ...func()) {
 	t.Helper()
-	checkLiveDialogAfter(t, environment, command, key.Key{Code: key.Unknown}, golden, changes...)
+	checkLiveDialogAfter(t, environment, command, key.Key{Code: key.Unknown}, goldenName, changes...)
 }
 
 func checkLiveDialogAfter(
-	t *testing.T, environment commandEnvironment, command string, keypress key.Key, golden string, changes ...func(),
+	t *testing.T, environment commandEnvironment, command string, keypress key.Key, goldenName string, changes ...func(),
 ) {
 	t.Helper()
 	const columns, lines = 86, 8
@@ -50,7 +51,7 @@ func checkLiveDialogAfter(
 		}
 		fmt.Fprintf(&output, "=== %s / %d ===\n%s\n", command, frame+1, strings.Join(screen.OnScreen(), "\n"))
 	}
-	assertGolden(t, golden+".txt", output.String())
+	golden.Assert(t, goldenName+".txt", output.String())
 }
 
 func TestGoldenLiveTasks(t *testing.T) {
@@ -178,7 +179,7 @@ func TestGoldenTaskStatusStaysInTheBorder(t *testing.T) {
 		task.State, task.Failure = tasks.TimedOut, "time limit reached\n\x1b[2Jafter 12s"
 		task.Output = ""
 		capture("timed out without output", 34)
-		assertGolden(t, "task-status.ansi", frames.String())
+		golden.Assert(t, "task-status.ansi", frames.String())
 	})
 }
 
@@ -226,7 +227,7 @@ func TestGoldenLongFailuresStayReadableAcrossRuns(t *testing.T) {
 			fmt.Fprintln(&frames, frame)
 		}
 	}
-	assertGolden(t, "task-failure.txt", frames.String())
+	golden.Assert(t, "task-failure.txt", frames.String())
 }
 
 func TestGoldenColourlessActivityStates(t *testing.T) {
@@ -263,7 +264,7 @@ func TestGoldenColourlessActivityStates(t *testing.T) {
 			content := openDialog(t, environment, newCommandRegistry(t, environment), command)
 			fmt.Fprintln(&output, drawnListing(content))
 		}
-		assertGolden(t, "activity-no-colour.txt", output.String())
+		golden.Assert(t, "activity-no-colour.txt", output.String())
 	})
 }
 
@@ -328,7 +329,7 @@ func TestGoldenIdenticalTaskOutputRewrapsWhenHistoryChanges(t *testing.T) {
 		task.Previous = nil
 		task.Run, task.StartedAt = 1, time.Now()
 		capture("same output without history")
-		assertGolden(t, "task-output-respawn.txt", output.String())
+		golden.Assert(t, "task-output-respawn.txt", output.String())
 	})
 }
 

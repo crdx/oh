@@ -2,7 +2,6 @@ package commands
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -22,6 +21,7 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
 	"crdx.org/oh/internal/app/vt"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
@@ -121,7 +121,7 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 		}
 	}
 
-	assertGolden(t, "completion.txt", output.String())
+	golden.Assert(t, "completion.txt", output.String())
 }
 
 func fixtureConversation(progress []SubagentProgress) func(name string) (modal.Content, error) {
@@ -231,7 +231,7 @@ func TestGoldenSubagentsListsRunningAndAllFinishedChildren(t *testing.T) {
 		}
 		fmt.Fprintf(&result, "%s%s\n", heading, styledDialogScreen(t, overlay.New(context.view), run.columns, lines))
 	}
-	assertGolden(t, "subagents.txt", result.String())
+	golden.Assert(t, "subagents.txt", result.String())
 }
 
 func TestGoldenSubagentsDialogMovesBetweenTheListAndTheChat(t *testing.T) {
@@ -279,7 +279,7 @@ func TestGoldenSubagentsDialogMovesBetweenTheListAndTheChat(t *testing.T) {
 			t.Fatalf("q left the dialog open at %d columns", columns)
 		}
 	}
-	assertGolden(t, "subagents-navigation.txt", result.String())
+	golden.Assert(t, "subagents-navigation.txt", result.String())
 }
 
 func TestGoldenASubagentChatHeadBreaksBetweenItsParts(t *testing.T) {
@@ -314,7 +314,7 @@ func TestGoldenASubagentChatHeadBreaksBetweenItsParts(t *testing.T) {
 		}
 		fmt.Fprintf(&result, "=== %s (%d columns) ===\n%s\n", run.label, run.columns, dialogScreen(t, dialog, run.columns, lines))
 	}
-	assertGolden(t, "subagent-head.txt", result.String())
+	golden.Assert(t, "subagent-head.txt", result.String())
 }
 
 func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
@@ -389,7 +389,7 @@ func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
 				t.Fatalf("q left the dialog open at %d columns", columns)
 			}
 		}
-		assertGolden(t, "tasks-navigation.txt", result.String())
+		golden.Assert(t, "tasks-navigation.txt", result.String())
 	})
 }
 
@@ -444,7 +444,7 @@ func TestGoldenCommandDialogs(t *testing.T) {
 		}
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", command, strings.Join(screen.OnScreen(), "\n"))
 	}
-	assertGolden(t, "dialogs.txt", strings.TrimRight(output.String(), "\n")+"\n")
+	golden.Assert(t, "dialogs.txt", strings.TrimRight(output.String(), "\n")+"\n")
 }
 
 func TestGoldenContextDialog(t *testing.T) {
@@ -526,7 +526,7 @@ func TestGoldenContextDialog(t *testing.T) {
 		}
 	}
 
-	assertGolden(t, "context.txt", output.String())
+	golden.Assert(t, "context.txt", output.String())
 }
 
 func TestEveryCommandIsDescribedInOneLowercaseSentence(t *testing.T) {
@@ -565,25 +565,6 @@ func renderCommandFeedback(context *commandTestContext, columns int) string {
 		ContinuationIndent: context.continuationIndent,
 	}, time.Time{})
 	return strings.Join(shown.Render(columns, time.Time{}), "\n")
-}
-
-func assertGolden(t *testing.T, name string, got string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.WriteFile(goldenPath, []byte(got), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, got, want)
-	}
 }
 
 func fixtureEnvironment(t *testing.T) commandEnvironment {
@@ -795,8 +776,8 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 			fmt.Fprintf(&output, "=== down chooses the %s ===\n%s\n", step, dialogScreen(t, dialog, columns, lines))
 		}
 	}
-	assertGolden(t, "grants.txt", output.String())
-	assertGolden(t, "grants.ansi", strutil.VisibleEscapes(styled.String()))
+	golden.Assert(t, "grants.txt", output.String())
+	golden.Assert(t, "grants.ansi", strutil.VisibleEscapes(styled.String()))
 }
 
 func TestGoldenSnippetHelpMatchesGolden(t *testing.T) {
@@ -821,7 +802,7 @@ func TestGoldenSnippetHelpMatchesGolden(t *testing.T) {
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, context.notice)
 	}
 
-	assertGolden(t, "snippet-help.txt", output.String())
+	golden.Assert(t, "snippet-help.txt", output.String())
 }
 
 func expansionSnippets() map[string]snippets.Definition {
@@ -856,7 +837,7 @@ func TestGoldenSnippetExpansionMatchesGolden(t *testing.T) {
 		fmt.Fprintf(&output, "=== %q ===\n%s\n", input, context.sent)
 	}
 
-	assertGolden(t, "snippet-expansion.txt", output.String())
+	golden.Assert(t, "snippet-expansion.txt", output.String())
 }
 
 func TestGoldenTaskListingMatchesGolden(t *testing.T) {
@@ -991,7 +972,7 @@ func TestGoldenTaskListingMatchesGolden(t *testing.T) {
 			}
 		}
 
-		assertGolden(t, "task-listing.txt", output.String())
+		golden.Assert(t, "task-listing.txt", output.String())
 	})
 }
 
@@ -1071,7 +1052,7 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 		}
 	}
 
-	assertGolden(t, "task-output.txt", output.String())
+	golden.Assert(t, "task-output.txt", output.String())
 }
 
 func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
@@ -1193,10 +1174,8 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 	fmt.Fprintf(&output, "=== styled ===\n%s\n", styledDialogScreen(t, overlay.New(modal.New(content)), 40, 6))
 	fmt.Fprintf(&output, "=== styled, pinned ===\n%s\n", styledDialogScreen(t, overlay.New(modal.New(content)), 40, 10))
 
-	assertGolden(t, "task-output-command.txt", output.String())
+	golden.Assert(t, "task-output-command.txt", output.String())
 }
-
-var updateGoldens = flag.Bool("update", false, "write command output back to the golden files")
 
 type helpContext struct {
 	notice string
@@ -1270,7 +1249,7 @@ func TestGoldenInfoMatchesGolden(t *testing.T) {
 	if !context.hasOwnStyle {
 		t.Error("session info was painted over its own styling")
 	}
-	assertGolden(t, "info.txt", renderCommandFeedback(context, 80)+"\n")
+	golden.Assert(t, "info.txt", renderCommandFeedback(context, 80)+"\n")
 }
 
 func TestGoldenHelpMatchesGolden(t *testing.T) {
@@ -1284,6 +1263,6 @@ func TestGoldenHelpMatchesGolden(t *testing.T) {
 	if err := invocation.Command.Run(context, invocation.Arguments); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "help.txt", style.Plain(context.notice)+"\n")
-	assertGolden(t, "help.ansi", strutil.VisibleEscapes(context.notice)+"\n")
+	golden.Assert(t, "help.txt", style.Plain(context.notice)+"\n")
+	golden.Assert(t, "help.ansi", strutil.VisibleEscapes(context.notice)+"\n")
 }

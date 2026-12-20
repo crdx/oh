@@ -13,6 +13,7 @@ import (
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/file"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/sandbox"
 )
 
@@ -43,7 +44,7 @@ func TestGoldenShellPoliciesHandleFilesystemChanges(t *testing.T) {
 		"=== virtual tmp mount attribution ===\n" + virtualTmpMountGolden(t),
 		"=== unconfined host tmp ===\n" + yoloTmpGolden(t),
 	}
-	compareShellGolden(t, "policies.txt", strings.Join(sections, "\n\n")+"\n")
+	golden.Assert(t, "policies.txt", strings.Join(sections, "\n\n")+"\n")
 }
 
 func workspacePathAliasesGolden(t *testing.T) string {
@@ -238,26 +239,6 @@ func renderPaths(root string, paths []string) string {
 		rendered = append(rendered, path)
 	}
 	return strings.Join(rendered, "\n")
-}
-
-func compareShellGolden(t *testing.T, name string, got string) {
-	t.Helper()
-
-	path := filepath.Join("testdata", name)
-	if *updateGoldens {
-		if err := os.WriteFile(path, []byte(got), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(path) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", path, got, want)
-	}
 }
 
 func symlinkedWorkspaceGolden(t *testing.T) string {

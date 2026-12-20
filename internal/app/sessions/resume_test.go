@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/file"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 
@@ -573,7 +574,7 @@ func TestGoldenTheRefusalOfAConfinementChangeMatchesTheGolden(t *testing.T) {
 		t.Fatal("expected a sandboxed conversation to refuse being reopened without its sandbox")
 	}
 
-	comparePickerGolden(t, "confinement-refusal.txt", err.Error()+"\n")
+	golden.Assert(t, "confinement-refusal.txt", err.Error()+"\n")
 }
 
 func storedForkSource(t *testing.T, meta store.Meta, events ...agent.Event) *ForkSource {

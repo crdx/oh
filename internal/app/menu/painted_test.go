@@ -2,11 +2,9 @@ package menu
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"syscall"
@@ -15,12 +13,11 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/link"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/ansi"
 	"crdx.org/oh/pkg/ui/key"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 func paintedRows() *fakeList {
 	return &fakeList{
@@ -36,32 +33,6 @@ func paintedRows() *fakeList {
 }
 
 func inline(work func()) { work() }
-
-func compareWithGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if drawn != string(want) {
-		t.Errorf("menu differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, drawn, want)
-	}
-}
 
 func TestGoldenWhatAMenuPaintsMatchesTheGolden(t *testing.T) {
 	frames := []struct {
@@ -88,7 +59,7 @@ func TestGoldenWhatAMenuPaintsMatchesTheGolden(t *testing.T) {
 		))
 	}
 
-	compareWithGolden(t, "painted.ansi", output.String())
+	golden.Assert(t, "painted.ansi", output.String())
 }
 
 func TestGoldenTheCompleteMenuLifecycleMatchesTheGolden(t *testing.T) {
@@ -114,7 +85,7 @@ func TestGoldenTheCompleteMenuLifecycleMatchesTheGolden(t *testing.T) {
 		t.Errorf("chose row %d, want 2", chosen)
 	}
 
-	compareWithGolden(t, "lifecycle.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "lifecycle.ansi", strutil.VisibleEscapes(output.String()))
 }
 
 func TestGoldenAMenuOpeningPastRowsThatCannotBeChosenMatchesTheGolden(t *testing.T) {
@@ -139,7 +110,7 @@ func TestGoldenAMenuOpeningPastRowsThatCannotBeChosenMatchesTheGolden(t *testing
 		t.Errorf("chose row %d, want 2", chosen)
 	}
 
-	compareWithGolden(t, "reached.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "reached.ansi", strutil.VisibleEscapes(output.String()))
 }
 
 func TestGoldenTheCompleteRemovalLifecycleMatchesTheGolden(t *testing.T) {
@@ -184,7 +155,7 @@ func TestGoldenTheCompleteRemovalLifecycleMatchesTheGolden(t *testing.T) {
 		t.Errorf("got the rows removed as %v", rows.removed)
 	}
 
-	compareWithGolden(t, "removal.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "removal.ansi", strutil.VisibleEscapes(output.String()))
 }
 
 func TestGoldenTheCompletePreviewLifecycleMatchesTheGolden(t *testing.T) {
@@ -243,7 +214,7 @@ func TestGoldenTheCompletePreviewLifecycleMatchesTheGolden(t *testing.T) {
 		t.Errorf("chose row %d, want 1", chosen)
 	}
 
-	compareWithGolden(t, "previewed.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "previewed.ansi", strutil.VisibleEscapes(output.String()))
 }
 
 func TestGoldenRemovingFromAPreviewMatchesTheGolden(t *testing.T) {
@@ -289,7 +260,7 @@ func TestGoldenRemovingFromAPreviewMatchesTheGolden(t *testing.T) {
 		t.Errorf("got the rows removed as %v", rows.removed)
 	}
 
-	compareWithGolden(t, "previewremoval.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "previewremoval.ansi", strutil.VisibleEscapes(output.String()))
 }
 
 type capturedMenuFrames chan string
@@ -339,7 +310,7 @@ func TestGoldenResizeBatchDrawsThePickerBeforeAndAfterTheBurst(t *testing.T) {
 
 		drawn = fmt.Sprintf("=== initial at 46 columns ===\n%s\n=== first resize at 36 columns ===\n%s\n=== final resize at 20 columns ===\n%s", strutil.VisibleEscapes(initial), strutil.VisibleEscapes(first), strutil.VisibleEscapes(last))
 	})
-	compareWithGolden(t, "resized.ansi", drawn)
+	golden.Assert(t, "resized.ansi", drawn)
 }
 
 type presentationWrites []string

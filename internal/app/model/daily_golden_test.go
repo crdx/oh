@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -78,7 +79,7 @@ func TestGoldenADailyRefreshKeepsModelsFromAnUnreachableProvider(t *testing.T) {
 			if nextOutput.Len() != 0 || nextLineup.HasChangedModels || !reflect.DeepEqual(nextLineup.Choices, choices) {
 				t.Fatalf("the same-day launch refreshed or changed its choices: output %q, lineup %+v", nextOutput.String(), nextLineup)
 			}
-			assertGolden(t, test.name, report(t, output.String()))
+			golden.Assert(t, test.name, report(t, output.String()))
 		})
 	}
 }

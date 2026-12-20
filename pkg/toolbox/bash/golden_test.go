@@ -2,46 +2,17 @@ package bash
 
 import (
 	"context"
-	"flag"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"syscall"
 	"testing"
 	"time"
 
 	"crdx.org/oh/internal/file"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/sandbox"
 )
-
-var updateGoldens = flag.Bool("update", false, "write what was reported back to the golden files")
-
-func compareWithGolden(t *testing.T, name string, reported string) {
-	t.Helper()
-
-	goldenPath := filepath.Join("testdata", name)
-
-	if *updateGoldens {
-		if err := os.MkdirAll(filepath.Dir(goldenPath), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(goldenPath, []byte(reported), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath) //nolint:gosec // fixed testdata path
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if reported != string(want) {
-		t.Errorf("report differs from %s\n--- got ---\n%s--- want ---\n%s", goldenPath, reported, want)
-	}
-}
 
 func goldenPolicy() sandbox.Policy {
 	return sandbox.Policy{
@@ -258,7 +229,7 @@ func TestGoldenEveryWholeReportACommandCanEndOnMatchesTheGolden(t *testing.T) {
 		fmt.Fprintf(&written, "=== %s ===\n%s\n\n", reported.name, report(reported.result, reported.policy))
 	}
 
-	compareWithGolden(t, "report.txt", strings.TrimSuffix(written.String(), "\n"))
+	golden.Assert(t, "report.txt", strings.TrimSuffix(written.String(), "\n"))
 }
 
 func TestGoldenAReplacedWorkspaceExplainsItsRefusal(t *testing.T) {
@@ -293,5 +264,5 @@ func TestGoldenAReplacedWorkspaceExplainsItsRefusal(t *testing.T) {
 	if refusal == nil {
 		t.Fatal("the replaced workspace was accepted")
 	}
-	compareWithGolden(t, "workspace-refusal.txt", refusal.Error()+"\n")
+	golden.Assert(t, "workspace-refusal.txt", refusal.Error()+"\n")
 }

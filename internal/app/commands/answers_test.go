@@ -12,6 +12,7 @@ import (
 	"crdx.org/oh/internal/app/revocation"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/overlay"
@@ -121,7 +122,7 @@ func TestGoldenRememberedAnswersAppearInGrantsAndLeaveWhenExpired(t *testing.T) 
 			fmt.Fprintf(&output, "revoke: %s\n", targets)
 		}
 	})
-	assertGolden(t, "remembered-answers.txt", output.String())
+	golden.Assert(t, "remembered-answers.txt", output.String())
 }
 
 func TestAnswerRevocationsUseQuestionKeysWithoutAnExtraPrefix(t *testing.T) {

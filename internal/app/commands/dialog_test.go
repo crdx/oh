@@ -14,6 +14,7 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/snippets"
 	"crdx.org/oh/internal/app/vt"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/modal"
@@ -164,7 +165,7 @@ func TestGoldenDialogPages(t *testing.T) {
 	}
 	synctest.Test(t, func(*testing.T) { record(taskOutputLabel + "watch") })
 
-	assertGolden(t, "dialog-pages.txt", output.String())
+	golden.Assert(t, "dialog-pages.txt", output.String())
 }
 
 func recordDialogPages(t *testing.T, output *strings.Builder, content overlay.Content) {
@@ -230,7 +231,7 @@ func TestGoldenEmptyAndPrintedDialogs(t *testing.T) {
 	for _, command := range []string{"/ctx", "/tasks", "//help"} {
 		record(populated, command)
 	}
-	assertGolden(t, "dialog-output.txt", output.String())
+	golden.Assert(t, "dialog-output.txt", output.String())
 }
 
 func TestDialogErrorsAndTaskStatusStayInline(t *testing.T) {

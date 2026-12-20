@@ -2,7 +2,6 @@ package analyse
 
 import (
 	"bytes"
-	"flag"
 	"fmt"
 	"math"
 	"os"
@@ -16,6 +15,7 @@ import (
 	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
@@ -24,8 +24,6 @@ import (
 )
 
 const journalProvider = "codex"
-
-var updateGoldens = flag.Bool("update", false, "write what was drawn back to the golden files")
 
 func TestEverySectionIsGatheredByProviderAndByModel(t *testing.T) {
 	parent := SessionStatistics{
@@ -187,7 +185,7 @@ func TestOutputTokensArrivingAfterTheirRequestAreCounted(t *testing.T) {
 }
 
 func TestGoldenUsageMatchesTheGolden(t *testing.T) {
-	assertGolden(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
+	golden.Assert(t, "usage.txt", strings.ReplaceAll(Usage, "$0", "oh"))
 }
 
 func TestAJournalReportsTurnsToolsAndFaults(t *testing.T) {
@@ -319,7 +317,7 @@ func TestGoldenATurnStoppedOrRefusedBeforeAnyReplyIsCountedRatherThanSkipped(t *
 	if err := writeText(analysis, presentation{currency: money.Dollar()}, &output); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "unanswered.txt", output.String())
+	golden.Assert(t, "unanswered.txt", output.String())
 }
 
 func TestAnAverageTurnCoversEveryTurnThatWasRead(t *testing.T) {
@@ -394,7 +392,7 @@ func TestGoldenTheWholeAnalysisMatchesTheGolden(t *testing.T) {
 	if err := writeText(goldenAnalysis(), presentation{currency: money.Dollar()}, &output); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "report.txt", output.String())
+	golden.Assert(t, "report.txt", output.String())
 }
 
 func TestGoldenTheAnalysisByModelMatchesTheGolden(t *testing.T) {
@@ -402,7 +400,7 @@ func TestGoldenTheAnalysisByModelMatchesTheGolden(t *testing.T) {
 	if err := writeText(goldenAnalysis(), presentation{currency: money.Dollar(), isByModel: true}, &output); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "report-by-model.txt", output.String())
+	golden.Assert(t, "report-by-model.txt", output.String())
 }
 
 func TestGoldenTheColouredAnalysisMatchesTheGolden(t *testing.T) {
@@ -411,7 +409,7 @@ func TestGoldenTheColouredAnalysisMatchesTheGolden(t *testing.T) {
 	if err := drawText(goldenAnalysis(), shown, &output); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "report.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "report.ansi", strutil.VisibleEscapes(output.String()))
 }
 
 func TestGoldenOneOfEverythingNeedsNoTotalsAndDrawsNoFaults(t *testing.T) {
@@ -458,7 +456,7 @@ func TestGoldenOneOfEverythingNeedsNoTotalsAndDrawsNoFaults(t *testing.T) {
 			t.Errorf("a single row of each kind should need no total, got %q", line)
 		}
 	}
-	assertGolden(t, "one-of-everything.txt", output.String())
+	golden.Assert(t, "one-of-everything.txt", output.String())
 }
 
 func TestGoldenSeveralUnpricedModelsAreCountedTogether(t *testing.T) {
@@ -510,7 +508,7 @@ func TestGoldenSeveralUnpricedModelsAreCountedTogether(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	assertGolden(t, "unpriced-models.txt", output.String())
+	golden.Assert(t, "unpriced-models.txt", output.String())
 }
 
 func TestGoldenNamedSessionsAreDrawnRowByRowInTheChosenCurrency(t *testing.T) {
@@ -519,7 +517,7 @@ func TestGoldenNamedSessionsAreDrawnRowByRowInTheChosenCurrency(t *testing.T) {
 	if err := writeText(goldenAnalysis(), shown, &output); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "sessions.txt", output.String())
+	golden.Assert(t, "sessions.txt", output.String())
 }
 
 func TestGoldenEveryReportWithoutATotalMatchesTheGolden(t *testing.T) {
@@ -631,7 +629,7 @@ func TestGoldenEveryReportWithoutATotalMatchesTheGolden(t *testing.T) {
 		fmt.Fprintln(&drawn)
 	}
 
-	assertGolden(t, "sparse.txt", drawn.String())
+	golden.Assert(t, "sparse.txt", drawn.String())
 }
 
 func TestGoldenTheJSONAnalysisMatchesTheGolden(t *testing.T) {
@@ -639,7 +637,7 @@ func TestGoldenTheJSONAnalysisMatchesTheGolden(t *testing.T) {
 	if err := writeJSON(goldenAnalysis(), &output); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "analysis.json", output.String())
+	golden.Assert(t, "analysis.json", output.String())
 }
 
 func TestGoldenTheJSONOfAnEmptyAnalysisMatchesTheGolden(t *testing.T) {
@@ -647,7 +645,7 @@ func TestGoldenTheJSONOfAnEmptyAnalysisMatchesTheGolden(t *testing.T) {
 	if err := writeJSON(aggregate(nil, pricebook{}), &output); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "empty.json", output.String())
+	golden.Assert(t, "empty.json", output.String())
 }
 
 func goldenAnalysis() Analysis {
@@ -880,29 +878,6 @@ func writeJournal(t *testing.T, directory string, name string, events ...string)
 	}
 }
 
-func assertGolden(t *testing.T, name string, drawn string) {
-	t.Helper()
-	root, err := os.OpenRoot("testdata")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = root.Close() }()
-
-	if *updateGoldens {
-		if err := root.WriteFile(name, []byte(drawn), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-	want, err := root.ReadFile(name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if drawn != string(want) {
-		t.Errorf("output differs from %s\n--- got ---\n%s--- want ---\n%s", name, drawn, want)
-	}
-}
-
 func TestPricesAreReadFromTheModelCache(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "models.json")
 	prices := agent.TokenPrices{Input: 3, Output: 15, CacheRead: 0.3, CacheWrite: 3.75}
@@ -1000,7 +975,7 @@ func TestGoldenAChildIsFoldedIntoItsParentAtItsOwnModel(t *testing.T) {
 	if err := writeText(analysis, presentation{currency: money.Dollar(), isPerSession: true}, &report); err != nil {
 		t.Fatal(err)
 	}
-	assertGolden(t, "subagent-family.txt", report.String())
+	golden.Assert(t, "subagent-family.txt", report.String())
 }
 
 func TestGoldenAMissingChildIsCountedFromItsParentsRecord(t *testing.T) {
@@ -1024,7 +999,7 @@ func TestGoldenAMissingChildIsCountedFromItsParentsRecord(t *testing.T) {
 	if !strings.Contains(report.String(), fmt.Sprintf(tr.MissingSubagentJournal, "1")) {
 		t.Errorf("the report hides the missing child: %s", report.String())
 	}
-	assertGolden(t, "missing-subagent.txt", report.String())
+	golden.Assert(t, "missing-subagent.txt", report.String())
 }
 
 func TestAChildThatCannotAccountForItselfSkipsItsFamily(t *testing.T) {
