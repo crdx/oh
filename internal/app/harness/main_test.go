@@ -19191,6 +19191,7 @@ func serveSessionGoldenResponse(
 	request *http.Request,
 	response sessionGoldenResponse,
 	cancelSignals chan<- struct{},
+	waitSignals chan<- struct{},
 ) {
 	if response.RefuseConnection {
 		resetSessionGoldenConnection(writer)
@@ -19230,8 +19231,77 @@ func serveSessionGoldenResponse(
 		}
 	}
 	if response.WaitForCancellation {
+		waitSignals <- struct{}{}
 		<-request.Context().Done()
 	}
+}
+
+type sessionGoldenDeadline struct {
+	context.Context //nolint:containedctx // the deadline is itself a context
+
+	done               chan struct{}
+	once               sync.Once
+	err                error
+	stopWatchingParent func() bool
+}
+
+func newSessionGoldenDeadline(
+	parent context.Context, timeout time.Duration, waitSignals <-chan struct{},
+) *sessionGoldenDeadline {
+	deadline := &sessionGoldenDeadline{Context: parent, done: make(chan struct{})}
+	deadline.stopWatchingParent = context.AfterFunc(parent, func() { deadline.end(parent.Err()) })
+
+	go func() {
+		select {
+		case <-waitSignals:
+		case <-deadline.done:
+			return
+		}
+		timer := time.NewTimer(timeout)
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+			deadline.end(context.DeadlineExceeded)
+		case <-deadline.done:
+		}
+	}()
+
+	return deadline
+}
+
+func discardSessionGoldenWaitSignals(waitSignals <-chan struct{}) {
+	for {
+		select {
+		case <-waitSignals:
+		default:
+			return
+		}
+	}
+}
+
+func (self *sessionGoldenDeadline) Done() <-chan struct{} {
+	return self.done
+}
+
+func (self *sessionGoldenDeadline) Err() error {
+	select {
+	case <-self.done:
+		return self.err
+	default:
+		return nil
+	}
+}
+
+func (self *sessionGoldenDeadline) stop() {
+	self.stopWatchingParent()
+	self.end(context.Canceled)
+}
+
+func (self *sessionGoldenDeadline) end(err error) {
+	self.once.Do(func() {
+		self.err = err
+		close(self.done)
+	})
 }
 
 func resetSessionGoldenConnection(writer http.ResponseWriter) {
@@ -19518,6 +19588,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		append(slices.Clone(scenario.FirstTurn.Responses), scenario.ResumeTurn.Responses...),
 	)
 	cancelSignals := make(chan struct{}, len(responses))
+	waitSignals := make(chan struct{}, len(responses))
 	var requestCount atomic.Int32
 	var requestMutex sync.Mutex
 	var requestBodies [][]byte
@@ -19540,7 +19611,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 			http.Error(writer, "scenario has no response for this request", http.StatusConflict)
 			return
 		}
-		serveSessionGoldenResponse(writer, request, responses[requestIndex], cancelSignals)
+		serveSessionGoldenResponse(writer, request, responses[requestIndex], cancelSignals, waitSignals)
 	}))
 	defer server.Close()
 
@@ -19655,7 +19726,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		firstAssistant.AddNotes(firstHarness.takeSettledNotes())
 	}
 	firstHarness.currentTurn = Turn{Stream: testRunningTurnStream(), painter: firstHarness.newPainter(true)}
-	firstTurns := runSessionGoldenTurn(t, firstHarness, scenario.FirstTurn, cancelSignals, children)
+	firstTurns := runSessionGoldenTurn(t, firstHarness, scenario.FirstTurn, cancelSignals, waitSignals, children)
 	if scenario.DiscardedTaskOnResume != "" {
 		recordSessionGoldenDiscardedTask(firstHarness, scenario.DiscardedTaskOnResume)
 	}
@@ -19805,7 +19876,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	}
 	resumedHarness.settleAccess()
 	resumedAssistant.AddNotes(resumedHarness.prelude())
-	resumeTurns := runSessionGoldenTurn(t, resumedHarness, scenario.ResumeTurn, cancelSignals, children)
+	resumeTurns := runSessionGoldenTurn(t, resumedHarness, scenario.ResumeTurn, cancelSignals, waitSignals, children)
 	resumedHarness.dropPendingInput()
 
 	printedScreen := printedSessionIsImpossible
@@ -20503,6 +20574,7 @@ func runSessionGoldenTurn(
 	testHarness *App,
 	turn sessionGoldenTurn,
 	cancelSignals <-chan struct{},
+	waitSignals <-chan struct{},
 	children *sessionGoldenChildren,
 ) [][]TurnEvent {
 	t.Helper()
@@ -20519,9 +20591,10 @@ func runSessionGoldenTurn(
 		if err != nil {
 			t.Fatal(err)
 		}
-		timed, stopTimer := context.WithTimeout(t.Context(), timeout)
-		defer stopTimer()
-		streamContext, cancel = context.WithCancelCause(timed)
+		discardSessionGoldenWaitSignals(waitSignals)
+		deadline := newSessionGoldenDeadline(t.Context(), timeout, waitSignals)
+		defer deadline.stop()
+		streamContext, cancel = context.WithCancelCause(deadline)
 	}
 	defer cancel(nil)
 	testHarness.currentTurn.Stream = testRunningTurnStreamWithCancel(cancel)

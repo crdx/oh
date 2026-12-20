@@ -9,7 +9,7 @@ state-key = "work-count"
 
 [first]
 prompt = "start a tool call, then wait beyond the request deadline"
-timeout = "50ms"
+timeout = "500ms"
 
 [[first.response]]
 event = [
