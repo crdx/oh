@@ -43,7 +43,7 @@ func (self Config) SettingKeys() []SettingKey {
 
 func (self Config) toolSettingKeys() []SettingKey {
 	keys := []SettingKey{{Name: toolsSetting + ".bash." + hostNetworkSetting}}
-	for _, name := range gatedBuiltins {
+	for _, name := range toolset.GatedNames {
 		keys = append(keys, SettingKey{Name: toolsSetting + "." + name + ".permission"})
 	}
 

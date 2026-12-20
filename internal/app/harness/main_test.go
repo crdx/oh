@@ -4683,7 +4683,7 @@ func TestGoldenCompletionProtocolMatchesTheGolden(t *testing.T) {
 	sources := cli.Sources{
 		ModelCachePath: cachePath,
 		SessionsDir:    directory,
-		ToolNames:      completableToolNames,
+		ToolNames:      toolset.CompletableNames,
 		IsLoggedIn: func(providerName string) bool {
 			return providerName != model.CodexProvider
 		},

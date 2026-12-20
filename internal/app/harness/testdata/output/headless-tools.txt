@@ -28,7 +28,7 @@ session tools: read, bash
 
 === a headless session naming tools that need somebody there ===
 $ oh -p --yolo -m opencode-go/fake -t read -t task -t weather a question
-✗ A headless session offers only read, ls, find, grep, bash, write, edit, so it cannot offer task, weather
+✗ A headless session offers only read, ls, find, grep, write, edit, bash, so it cannot offer task, weather
 [exit 1]
 
 === a headless session resumed interactively ===

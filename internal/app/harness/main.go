@@ -284,25 +284,11 @@ func approveHostNetwork(
 	return hostNetworkApproval.askFor(ctx, broker, setting, prompt)
 }
 
-var completableToolNames = []string{
-	"read",
-	"ls",
-	"find",
-	"grep",
-	"write",
-	"edit",
-	"bash",
-	"task",
-	title.Name,
-	"lookup",
-	"fetch",
-}
-
 func completionSources(commandLineSettings []string) cli.Sources {
 	sources := cli.Sources{
 		ModelCachePath: location.GetModelCachePath(),
 		SessionsDir:    location.GetSessionsDir(),
-		ToolNames:      slices.Clone(completableToolNames),
+		ToolNames:      slices.Clone(toolset.CompletableNames),
 		IsLoggedIn: func(providerName string) bool {
 			return backend.IsAvailable(providerName, backend.EndpointSettings{
 				OverrideURL: os.Getenv(backend.EndpointVariable),
@@ -734,7 +720,7 @@ func selectedGroupToolNames(configuredNames []string, offeredNames []string, gro
 }
 
 func taskStartsAvailable(settings config.Config, selectedTools []string) bool {
-	names := append([]string{"bash", "grep", "lookup"}, settings.CustomToolNames()...)
+	names := append(slices.Clone(toolset.TaskStartingNames), settings.CustomToolNames()...)
 	return slices.ContainsFunc(names, func(name string) bool {
 		return toolset.Offers(selectedTools, name) && settings.IsToolBackgroundable(name)
 	})

@@ -22,11 +22,6 @@ const (
 	hostNetworkSetting = "host_network"
 )
 
-var (
-	backgroundableBuiltins = []string{"bash", "find", "grep", "lookup"}
-	gatedBuiltins          = []string{"lookup", "fetch"}
-)
-
 type ToolConfig struct {
 	IsOffered        *bool             `toml:"enabled"`
 	IsGranted        bool              `toml:"granted"`
@@ -156,7 +151,7 @@ func (self Config) CustomToolNames() []string {
 
 func (self Config) IsToolBackgroundable(name string) bool {
 	if toolset.IsBuiltin(name) {
-		return slices.Contains(backgroundableBuiltins, name)
+		return slices.Contains(toolset.BackgroundableNames, name)
 	}
 	setting := self.Tools[name]
 	return setting.IsBackgroundable != nil && *setting.IsBackgroundable
@@ -338,7 +333,7 @@ func (self Config) validateBuiltinSettings(name string, setting ToolConfig) erro
 		"enabled", "granted", "background", "description", "command", "parameters", "subject",
 		"timeout", "concurrency", "permission", "group", "version",
 	} {
-		if field == "permission" && slices.Contains(gatedBuiltins, name) {
+		if field == "permission" && slices.Contains(toolset.GatedNames, name) {
 			continue
 		}
 		if self.getSourcePath(toolsSetting, name, field) != "" {
