@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"strings"
 	"testing"
 
 	"crdx.org/oh/internal/auth"
@@ -57,6 +59,44 @@ func TestALoginPresentsWhereToAuthoriseAndTakesTheCallback(t *testing.T) {
 	}
 	if stored.Codex == nil || stored.Codex.Access != presentedAccess {
 		t.Errorf("stored %+v, want the access the callback earned", stored)
+	}
+}
+
+func TestALoginDeniedAtTheCallbackSaysSoAndStoresNothing(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+
+	callbackAddress := ListenOnAnyPort(t)
+	callbacks := make(chan error, 1)
+	err := LoginWithAddress(t.Context(), func(address string) {
+		parsed, err := url.Parse(address)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+
+		callback := "http://" + callbackAddress() + "/auth/callback" + "?error=access_denied&state=" + url.QueryEscape(parsed.Query().Get("state"))
+		go func() {
+			request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, callback, nil)
+			if err != nil {
+				callbacks <- err
+				return
+			}
+			response, err := http.DefaultClient.Do(request)
+			if err == nil {
+				_ = response.Body.Close()
+			}
+			callbacks <- err
+		}()
+	})
+	if err == nil || !strings.Contains(err.Error(), "authorisation failed: access_denied") {
+		t.Fatalf("got %v, want the denial named", err)
+	}
+	if err := <-callbacks; err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := os.Stat(CredentialsPath()); !os.IsNotExist(err) {
+		t.Errorf("credentials were stored after a denied login: %v", err)
 	}
 }
 

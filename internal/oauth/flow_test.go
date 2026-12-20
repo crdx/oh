@@ -1,4 +1,4 @@
-package anthropic
+package oauth
 
 import (
 	"fmt"
@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestWaitForCallbackAcceptsTheLoopbackCallback(t *testing.T) {
+func TestWaitForCodeAcceptsTheLoopbackCallback(t *testing.T) {
 	var listenConfig net.ListenConfig
 
 	listener, err := listenConfig.Listen(t.Context(), "tcp", "127.0.0.1:0")
@@ -20,7 +20,7 @@ func TestWaitForCallbackAcceptsTheLoopbackCallback(t *testing.T) {
 		err  error
 	}, 1)
 	go func() {
-		code, err := waitForCallback(t.Context(), listener, "expected", nil)
+		code, err := WaitForCode(t.Context(), listener, "/callback", "expected", nil)
 		result <- struct {
 			code string
 			err  error
@@ -49,7 +49,7 @@ func TestWaitForCallbackAcceptsTheLoopbackCallback(t *testing.T) {
 	}
 }
 
-func TestWaitForCallbackValidatesTheStateOfAnError(t *testing.T) {
+func TestWaitForCodeValidatesTheStateOfAnError(t *testing.T) {
 	for _, test := range []struct {
 		query string
 		want  string
@@ -67,7 +67,7 @@ func TestWaitForCallbackValidatesTheStateOfAnError(t *testing.T) {
 
 		result := make(chan error, 1)
 		go func() {
-			_, err := waitForCallback(t.Context(), listener, "expected", nil)
+			_, err := WaitForCode(t.Context(), listener, "/callback", "expected", nil)
 			result <- err
 		}()
 
@@ -89,7 +89,7 @@ func TestWaitForCallbackValidatesTheStateOfAnError(t *testing.T) {
 	}
 }
 
-func TestWaitForCallbackAcceptsAPastedRedirect(t *testing.T) {
+func TestWaitForCodeAcceptsAPastedRedirect(t *testing.T) {
 	var listenConfig net.ListenConfig
 
 	listener, err := listenConfig.Listen(t.Context(), "tcp", "127.0.0.1:0")
@@ -99,11 +99,42 @@ func TestWaitForCallbackAcceptsAPastedRedirect(t *testing.T) {
 	redirects := make(chan string, 1)
 	redirects <- "http://localhost:53692/callback?code=accepted&state=expected"
 
-	code, err := waitForCallback(t.Context(), listener, "expected", redirects)
+	code, err := WaitForCode(t.Context(), listener, "/callback", "expected", redirects)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if code != "accepted" {
+		t.Errorf("got code %q", code)
+	}
+}
+
+func TestWaitForCodeWithoutAPathAcceptsAnyPath(t *testing.T) {
+	var listenConfig net.ListenConfig
+
+	listener, err := listenConfig.Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	result := make(chan string, 1)
+	go func() {
+		code, _ := WaitForCode(t.Context(), listener, "", "expected", nil)
+		result <- code
+	}()
+
+	address := fmt.Sprintf("http://%s/auth/callback?code=accepted&state=expected", listener.Addr())
+	request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, address, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = response.Body.Close()
+
+	if code := <-result; code != "accepted" {
 		t.Errorf("got code %q", code)
 	}
 }

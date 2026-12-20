@@ -1,12 +1,11 @@
 package codex
 
 import (
-	"errors"
-	"fmt"
 	"sync"
 	"time"
 
 	"crdx.org/oh/internal/auth"
+	"crdx.org/oh/internal/oauth"
 	"crdx.org/oh/internal/req"
 	"crdx.org/oh/pkg/wire/openai/responses"
 )
@@ -74,51 +73,20 @@ func (self *credentialStore) ObserveHTTP(observer req.Observer) {
 }
 
 func (self *credentialStore) refresh() error {
-	var currentCredentials *Credentials
-	wasRefreshed := false
-
-	err := auth.Update(self.path, func(storedCredentials *auth.Credentials) error {
-		currentCredentials = storedCredentials.Codex
-		if currentCredentials == nil {
-			return fmt.Errorf(auth.NotLoggedIn, "ChatGPT")
-		}
-		if !stale(currentCredentials) {
-			return nil
-		}
-		if currentCredentials.Refresh == "" {
-			return errors.New(auth.LoginExpired)
-		}
-
-		attemptedCredentials := *currentCredentials
-		refreshedCredentials, err := refreshToken(self.requests, currentCredentials.Refresh)
-		if err != nil {
-			if req.IsRejected(err) {
-				latestStoredCredentials, loadErr := auth.Load(self.path)
-				if loadErr == nil && latestStoredCredentials.Codex != nil && *latestStoredCredentials.Codex != attemptedCredentials && !stale(latestStoredCredentials.Codex) {
-					*storedCredentials = *latestStoredCredentials
-					currentCredentials = latestStoredCredentials.Codex
-					return nil
-				}
-
-				return fmt.Errorf("%s: %w", auth.LoginRefused, err)
-			}
-
-			return fmt.Errorf("%s: %w", auth.LoginRefresh, err)
-		}
-
-		inherit(refreshedCredentials, currentCredentials)
-		storedCredentials.Codex = refreshedCredentials
-		currentCredentials = refreshedCredentials
-		wasRefreshed = true
-		return nil
-	})
+	credentials, err := oauth.Refresh(self.path, self.requests, credentialSlot)
 	if err != nil {
-		if wasRefreshed {
-			return err
-		}
 		return err
 	}
 
-	self.credentials = currentCredentials
+	self.credentials = credentials
 	return nil
+}
+
+var credentialSlot = oauth.Slot[Credentials]{
+	Provider:     "ChatGPT",
+	Field:        func(everyCredential *auth.Credentials) **Credentials { return &everyCredential.Codex },
+	IsStale:      stale,
+	RefreshToken: func(credentials *Credentials) string { return credentials.Refresh },
+	Refresh:      refreshToken,
+	Inherit:      inherit,
 }

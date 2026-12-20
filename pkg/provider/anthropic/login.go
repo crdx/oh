@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"net/http"
 	"net/url"
 	"time"
 
@@ -28,8 +27,6 @@ const (
 		"user:sessions:claude_code user:mcp_servers user:file_upload"
 )
 
-const chill = 5 * time.Minute
-
 func LoginWithAddress(ctx context.Context, presentAddress func(string)) error {
 	return LoginWithRedirect(ctx, presentAddress, nil)
 }
@@ -49,7 +46,7 @@ func LoginWithRedirect(
 	address := authoriseAddress(token)
 	presentAddress(address)
 
-	code, err := waitForCallback(ctx, listener, token, redirects)
+	code, err := oauth.WaitForCode(ctx, listener, callbackPath, token, redirects)
 	if err != nil {
 		return err
 	}
@@ -95,77 +92,6 @@ func authoriseAddress(token string) string {
 	}
 
 	return authoriseURL + "?" + query.Encode()
-}
-
-func waitForCallback(
-	ctx context.Context,
-	listener net.Listener,
-	state string,
-	redirects <-chan string,
-) (string, error) {
-	type transmission struct {
-		code string
-		err  error
-	}
-
-	radio := make(chan transmission, 1)
-
-	server := &http.Server{
-		ReadHeaderTimeout: 10 * time.Second,
-		Handler: http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-			if request.URL.Path != callbackPath {
-				http.Error(writer, "not found", http.StatusNotFound)
-
-				return
-			}
-
-			query := request.URL.Query()
-
-			if query.Get("state") != state {
-				http.Error(writer, "state did not match", http.StatusBadRequest)
-				radio <- transmission{err: errors.New("the callback state did not match")}
-
-				return
-			}
-
-			if failure := query.Get("error"); failure != "" {
-				http.Error(writer, failure, http.StatusBadRequest)
-				radio <- transmission{err: errors.New("authorisation failed: " + failure)}
-
-				return
-			}
-
-			if code := query.Get("code"); code != "" {
-				_, _ = fmt.Fprintln(writer, "Authorised. You can close this tab.")
-				radio <- transmission{code: code}
-
-				return
-			}
-
-			http.Error(writer, "no code", http.StatusBadRequest)
-			radio <- transmission{err: errors.New("the callback carried no code")}
-		}),
-	}
-
-	go func() { _ = server.Serve(listener) }()
-
-	defer func() {
-		shutdownContext, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Second)
-		defer cancel()
-
-		_ = server.Shutdown(shutdownContext)
-	}()
-
-	select {
-	case transmission := <-radio:
-		return transmission.code, transmission.err
-	case redirect := <-redirects:
-		return oauth.CodeFromRedirect(redirect, state)
-	case <-ctx.Done():
-		return "", ctx.Err()
-	case <-time.After(chill):
-		return "", errors.New("gave up waiting")
-	}
 }
 
 type tokenRequest struct {
