@@ -237,29 +237,6 @@ func paceMark(limit Limit, state string) string {
 	}
 }
 
-func paceOf(limit Limit) Pace {
-	switch limit.Severity {
-	case SeverityWarning:
-		return PaceAhead
-	case SeverityError:
-		return PaceCritical
-	default:
-		return PaceEven
-	}
-}
-
-func PaceStyle(pace Pace) style.Style {
-	switch pace {
-	case PaceAhead:
-		return style.Change
-	case PaceCritical:
-		return style.Failure
-	case PaceEven:
-	}
-
-	return style.Info
-}
-
 func sameStyle(left style.Style, right style.Style) bool {
 	const marker = "\x00"
 

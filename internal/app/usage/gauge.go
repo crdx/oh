@@ -153,18 +153,6 @@ func gaugeImage(usedPercent int, expectedPercent *int, pace Pace, cells int, dra
 	return picture
 }
 
-func paceColour(pace Pace) color.RGBA {
-	switch pace {
-	case PaceAhead:
-		return style.ChangeColour()
-	case PaceCritical:
-		return style.FailureColour()
-	case PaceEven:
-	}
-
-	return style.InformationColour()
-}
-
 func scale(value color.RGBA, divisor uint8) color.RGBA {
 	return color.RGBA{
 		R: value.R / divisor,

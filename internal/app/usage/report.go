@@ -284,15 +284,3 @@ func scopeOrder(window agent.UsageWindow) int {
 
 	return 1
 }
-
-func severity(pace Pace) string {
-	switch pace {
-	case PaceAhead:
-		return SeverityWarning
-	case PaceCritical:
-		return SeverityError
-	case PaceEven:
-	}
-
-	return SeverityNormal
-}
