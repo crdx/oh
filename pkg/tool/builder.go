@@ -18,16 +18,18 @@ type Builder[T any] struct {
 	validate            Validator[T]
 	decode              Decoder[T]
 
-	parallel        bool
-	isSuccessMarked bool
-	stateName       string
-	restore         Restorer
-	emphasis        func(rendering CallRendering) Emphasis
-	emphasisSource  func(args T, subject string) string
-	timeLimit       func(args T) time.Duration
-	isAllowed       func() bool
-	withheld        error
-	fallback        CallRendering
+	parallel           bool
+	isSuccessMarked    bool
+	isRestartable      bool
+	startsInBackground bool
+	stateName          string
+	restore            Restorer
+	emphasis           func(rendering CallRendering) Emphasis
+	emphasisSource     func(args T, subject string) string
+	timeLimit          func(args T) time.Duration
+	isAllowed          func() bool
+	withheld           error
+	fallback           CallRendering
 }
 
 func Implement[T any](definition Definition, render Renderer[T]) Builder[T] {
@@ -73,6 +75,16 @@ func (self Builder[T]) IsEmbarrassinglyParallel() Builder[T] {
 
 func (self Builder[T]) MarksSuccess() Builder[T] {
 	self.isSuccessMarked = true
+	return self
+}
+
+func (self Builder[T]) IsRestartable() Builder[T] {
+	self.isRestartable = true
+	return self
+}
+
+func (self Builder[T]) StartsInBackground() Builder[T] {
+	self.startsInBackground = true
 	return self
 }
 
@@ -204,6 +216,8 @@ func (self Builder[T]) build(exec ResultExecutor[T]) Tool {
 		compatibleRevisions: maps.Clone(self.compatibleRevisions),
 		parallel:            self.parallel,
 		isSuccessMarked:     self.isSuccessMarked,
+		isRestartable:       self.isRestartable,
+		startsInBackground:  self.startsInBackground,
 		stateName:           self.stateName,
 		restore:             self.restore,
 		fallback:            self.fallback,

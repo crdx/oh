@@ -121,7 +121,6 @@ func backgroundTools(toolboxTools []tool.Tool, options backgroundOptions) ([]too
 		}
 		wrappedTools[index] = async.Tool(subject, controller, async.Options{
 			PublishPort:           publishPort,
-			IsRestartable:         subject.Name() == bash.Name,
 			BackgroundUnavailable: toolUnavailable,
 			TaskPolicy:            options.policyFor(subject.Name()),
 			RunLimit:              options.settings.Tools[subject.Name()].Timeout,

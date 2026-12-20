@@ -20,10 +20,14 @@ type arguments struct {
 }
 
 func heldTool(release <-chan struct{}, runs *int) tool.Tool {
-	return tool.Implement(
+	return heldToolWith(release, runs, tool.Builder[arguments].IsRestartable)
+}
+
+func heldToolWith(release <-chan struct{}, runs *int, trait func(tool.Builder[arguments]) tool.Builder[arguments]) tool.Tool {
+	return trait(tool.Implement(
 		tool.Definition{Name: "bash", Description: "run a command", Schema: tool.Schema{tool.String("command", "shell command")}},
 		func(args arguments) tool.CallRendering { return tool.CallRendering{Subject: args.Command} },
-	).Plain(func(ctx context.Context, _ arguments) (string, error) {
+	)).Plain(func(ctx context.Context, _ arguments) (string, error) {
 		*runs++
 		if err := tool.Launched(ctx); err != nil {
 			return "", err
@@ -39,7 +43,7 @@ func TestBackgroundCallReturnsAReceiptAndKeepsExecuting(t *testing.T) {
 		defer manager.Close()
 		release := make(chan struct{})
 		runs := 0
-		subject := async.Tool(heldTool(release, &runs), manager, async.Options{IsRestartable: true})
+		subject := async.Tool(heldTool(release, &runs), manager, async.Options{})
 		call, err := subject.Parse(`{"command":"sleep","background":true}`)
 		if err != nil {
 			t.Fatal(err)
@@ -58,6 +62,62 @@ func TestBackgroundCallReturnsAReceiptAndKeepsExecuting(t *testing.T) {
 			t.Errorf("got %v conclusions after %d executions", conclusions, runs)
 		}
 	})
+}
+
+func TestAnAlwaysBackgroundToolStartsEveryCallInTheBackground(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := tasks.New(t.Context())
+		defer manager.Close()
+		release := make(chan struct{})
+		runs := 0
+		subject := async.Tool(heldToolWith(release, &runs, tool.Builder[arguments].StartsInBackground), manager, async.Options{})
+		if subject.Schema().Find("background") != nil || subject.Schema().Find("task_name") == nil {
+			t.Errorf("got schema %+v, want task_name without background", subject.Schema())
+		}
+		if description := subject.Description(); !strings.Contains(description, "Every call runs in the background.") || strings.Contains(description, "background=true") {
+			t.Errorf("got description %q", description)
+		}
+		frozenSchema := append(subject.Schema(), tool.Boolean("background", "start this call as a background task").Optional())
+		for _, launch := range []struct {
+			schema    tool.Schema
+			arguments string
+		}{
+			{subject.Schema(), `{"command":"sleep"}`},
+			{frozenSchema, `{"command":"sleep","background":false}`},
+		} {
+			call, err := tool.ParseUnder(subject, launch.schema, launch.arguments)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if acknowledgement, err := call.Exec(t.Context()); err != nil || !acknowledgement.IsPending {
+				t.Errorf("%s got acknowledgement %+v, %v", launch.arguments, acknowledgement, err)
+			}
+		}
+		close(release)
+		synctest.Wait()
+		if conclusions := manager.Drain(); len(conclusions) != 2 || runs != 2 {
+			t.Errorf("got %v conclusions after %d executions", conclusions, runs)
+		}
+	})
+}
+
+func TestAnAlwaysBackgroundToolRunsInTheForegroundWhenTasksAreUnavailable(t *testing.T) {
+	release := make(chan struct{})
+	close(release)
+	runs := 0
+	subject := async.Tool(heldToolWith(release, &runs, tool.Builder[arguments].StartsInBackground), nil, async.Options{
+		BackgroundUnavailable: "background calls are unavailable in print mode",
+	})
+	if subject.Schema().Find("task_name") != nil {
+		t.Errorf("got schema %+v, want no task options", subject.Schema())
+	}
+	call, err := subject.Parse(`{"command":"true"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result, err := call.Exec(t.Context()); err != nil || result.IsPending || result.Output != "done" || runs != 1 {
+		t.Errorf("got %+v, %v after %d executions", result, err, runs)
+	}
 }
 
 func TestFrozenOldSchemaKeepsItsForegroundCall(t *testing.T) {
@@ -87,7 +147,7 @@ func TestRespawnRequiresBackgroundAtParseTime(t *testing.T) {
 	manager := tasks.New(t.Context())
 	defer manager.Close()
 	var runs int
-	subject := async.Tool(heldTool(nil, &runs), manager, async.Options{IsRestartable: true})
+	subject := async.Tool(heldTool(nil, &runs), manager, async.Options{})
 	if _, err := subject.Parse(`{"command":"true","respawn":true}`); err == nil {
 		t.Error("respawned a foreground call")
 	}
@@ -483,8 +543,7 @@ func TestAnInvalidAsyncOptionDoesNotHideTheCallRendering(t *testing.T) {
 	manager := tasks.New(t.Context())
 	defer manager.Close()
 	subject := async.Tool(heldTool(nil, new(int)), manager, async.Options{
-		IsRestartable: true,
-		PublishPort:   func(context.Context, uint16, string) (string, error) { return "forwarded", nil },
+		PublishPort: func(context.Context, uint16, string) (string, error) { return "forwarded", nil },
 	})
 	for _, arguments := range []string{
 		`{"command":"serve docs","background":true,"task_name":"http-server","forward_port":8000}`,

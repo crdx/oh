@@ -24,6 +24,14 @@ type SuccessMarker interface {
 	MarksSuccess() bool
 }
 
+type Restartable interface {
+	IsRestartable() bool
+}
+
+type BackgroundStarter interface {
+	StartsInBackground() bool
+}
+
 type SchemaParser interface {
 	ParseUnder(schema Schema, arguments string) (ToolCall, error)
 	RenderUnder(schema Schema, arguments string) (CallRendering, bool)
@@ -48,6 +56,16 @@ func RenderUnder(subject Tool, schema Schema, arguments string) (CallRendering, 
 func MarksSuccess(subject Tool) bool {
 	marker, isMarker := subject.(SuccessMarker)
 	return isMarker && marker.MarksSuccess()
+}
+
+func IsRestartable(subject Tool) bool {
+	restartable, isRestartable := subject.(Restartable)
+	return isRestartable && restartable.IsRestartable()
+}
+
+func StartsInBackground(subject Tool) bool {
+	starter, isStarter := subject.(BackgroundStarter)
+	return isStarter && starter.StartsInBackground()
 }
 
 type ToolCall interface {

@@ -18,13 +18,33 @@ import (
 	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/toolbox/forward"
 )
 
-func TestSelectingBackgroundableBashAlsoOffersTaskControls(t *testing.T) {
+func TestSelectingALookupThatStartsInTheBackgroundAlsoOffersTaskControls(t *testing.T) {
+	manager := tasks.New(t.Context())
+	defer manager.Close()
 	tools := []tool.Tool{
-		tool.Implement(tool.Definition{Name: "bash", Schema: tool.Schema{tool.Boolean("background", "allow background").Optional()}},
-			func(struct{}) tool.CallRendering { return tool.CallRendering{} }).Plain(func(_ context.Context, _ struct{}) (string, error) { return "", nil }),
+		async.Tool(tool.Implement(tool.Definition{Name: "lookup"}, func(struct{}) tool.CallRendering { return tool.CallRendering{} }).
+			StartsInBackground().Plain(func(_ context.Context, _ struct{}) (string, error) { return "", nil }), manager, async.Options{}),
+		tool.Implement(tool.Definition{Name: "task"}, func(struct{}) tool.CallRendering { return tool.CallRendering{} }).Plain(func(_ context.Context, _ struct{}) (string, error) { return "", nil }),
+	}
+	prepared, err := prepareLegacyTools(nil, tools, []string{"lookup"}, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if names := toolset.Names(prepared.offeredTools); !slices.Equal(names, []string{"lookup", "task"}) {
+		t.Errorf("lookup offered %v, want lookup and task", names)
+	}
+}
+
+func TestSelectingBackgroundableBashAlsoOffersTaskControls(t *testing.T) {
+	manager := tasks.New(t.Context())
+	defer manager.Close()
+	tools := []tool.Tool{
+		async.Tool(tool.Implement(tool.Definition{Name: "bash"},
+			func(struct{}) tool.CallRendering { return tool.CallRendering{} }).Plain(func(_ context.Context, _ struct{}) (string, error) { return "", nil }), manager, async.Options{}),
 		tool.Implement(tool.Definition{Name: "task"}, func(struct{}) tool.CallRendering { return tool.CallRendering{} }).Plain(func(_ context.Context, _ struct{}) (string, error) { return "", nil }),
 	}
 	prepared, err := prepareLegacyTools(nil, tools, []string{"bash"}, io.Discard)

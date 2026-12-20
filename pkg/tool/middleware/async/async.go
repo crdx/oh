@@ -14,7 +14,6 @@ import (
 )
 
 type Options struct {
-	IsRestartable         bool
 	BackgroundUnavailable string
 	TaskPolicy            func(context.Context, string) (any, error)
 	PublishPort           func(context.Context, uint16, string) (string, error)
@@ -44,8 +43,11 @@ func (self configuredTool) Description() string {
 	if self.options.RunLimit > 0 {
 		taskLifetime = fmt.Sprintf("A task stops after %s, or sooner where the tool has a shorter time limit.", activeSpan(self.options.RunLimit))
 	}
-	return description + " A call still running after the configured foreground limit continues in the background; " +
-		"set background=true to start it there at once. " + taskLifetime + " To wait for a task, you can just end your turn."
+	launch := " A call still running after the configured foreground limit continues in the background; set background=true to start it there at once."
+	if tool.StartsInBackground(self.Tool) {
+		launch = " Every call runs in the background."
+	}
+	return description + launch + " " + taskLifetime + " To wait for a task, you can just end your turn."
 }
 
 func activeSpan(limit time.Duration) string {
@@ -64,15 +66,17 @@ func (self configuredTool) Schema() tool.Schema {
 		return self.Tool.Schema()
 	}
 	schema := slices.Clone(self.Tool.Schema())
+	if !tool.StartsInBackground(self.Tool) {
+		schema = append(schema, tool.Boolean("background", "start this call as a background task").Optional())
+	}
 	schema = append(
 		schema,
-		tool.Boolean("background", "start this call as a background task").Optional(),
 		tool.String("task_name", "an optional name; use a single word matching "+tasks.NamePattern()+", such as build or docs; reuse a finished task's name to start its next run; never add a number yourself, since a name still running is numbered automatically").Optional(),
 	)
 	if self.options.PublishPort != nil {
 		schema = append(schema, tool.Integer("forward_port", "a fixed server TCP port to make reachable to the user when starting a background task").Optional())
 	}
-	if self.options.IsRestartable {
+	if tool.IsRestartable(self.Tool) {
 		schema = append(schema, tool.Boolean("respawn", fmt.Sprintf("restart after each run exits; requires background; stops after %d runs in a row each end within %s", tasks.QuickRunsTolerated, tasks.QuickRunLimit)).Optional())
 	}
 	return schema
@@ -101,7 +105,7 @@ func (self configuredTool) Parse(arguments string) (tool.ToolCall, error) {
 }
 
 func (self configuredTool) ParseUnder(schema tool.Schema, arguments string) (tool.ToolCall, error) {
-	if schema.Find("background") == nil {
+	if schema.Find("background") == nil && !tool.StartsInBackground(self.Tool) {
 		return tool.ParseUnder(self.Tool, schema, arguments)
 	}
 	argumentsJSON, options, err := self.extract(schema, arguments)
@@ -126,6 +130,11 @@ func baseSchema(schema tool.Schema) tool.Schema {
 	return slices.DeleteFunc(slices.Clone(schema), func(parameter tool.Parameter) bool {
 		return IsReserved(parameter.Name)
 	})
+}
+
+func StartsTasks(subject tool.Tool) bool {
+	wrappedTool, isWrapped := subject.(configuredTool)
+	return isWrapped && wrappedTool.options.BackgroundUnavailable == ""
 }
 
 func IsReserved(name string) bool {
@@ -169,6 +178,9 @@ func (self configuredTool) decode(schema tool.Schema, arguments string) (decoded
 	if raw, hasBackground := values["background"]; hasBackground {
 		_ = json.Unmarshal(raw, &options.IsBackground)
 		delete(values, "background")
+	}
+	if tool.StartsInBackground(self.Tool) && self.options.BackgroundUnavailable == "" {
+		options.IsBackground = true
 	}
 	if raw, hasRespawn := values["respawn"]; hasRespawn {
 		_ = json.Unmarshal(raw, &options.IsRespawning)
@@ -294,7 +306,7 @@ func (self Options) prepare(ctx context.Context, invocation tasks.Invocation, ca
 
 func Bind(subject tool.Tool, schema tool.Schema) {
 	wrappedTool, isWrapped := subject.(configuredTool)
-	if !isWrapped || wrappedTool.manager == nil || wrappedTool.options.BackgroundUnavailable != "" || schema.Find("background") == nil {
+	if !isWrapped || wrappedTool.manager == nil || wrappedTool.options.BackgroundUnavailable != "" || schema.Find("background") == nil && !tool.StartsInBackground(wrappedTool.Tool) {
 		return
 	}
 	wrappedTool.manager.BindTool(subject.Name(), func(ctx context.Context, invocation tasks.Invocation) (tasks.PreparationPlan, error) {

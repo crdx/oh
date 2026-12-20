@@ -84,7 +84,6 @@ func callRowTools(t *testing.T, isFrozen bool, isBackgroundable bool) func(strin
 	t.Cleanup(manager.Close)
 	if isBackgroundable {
 		shellTool = async.Tool(shellTool, manager, async.Options{
-			IsRestartable: true,
 			PublishPort: func(context.Context, uint16, string) (string, error) {
 				return "forwarded", nil
 			},

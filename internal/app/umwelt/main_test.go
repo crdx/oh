@@ -18302,7 +18302,6 @@ func wrapSessionGoldenAsyncTools(tools []tool.Tool, manager *tasks.Manager, port
 		}
 		options := async.Options{BackgroundUnavailable: unavailable}
 		if subject.Name() == "bash" {
-			options.IsRestartable = true
 			options.TaskPolicy = sessionGoldenBashTaskPolicy
 			options.PublishPort = func(_ context.Context, port uint16, taskName string) (string, error) {
 				return forward.Publish(ports.ForModel(), port, taskName)
@@ -18448,6 +18447,7 @@ func newSessionGoldenTools(
 				return tool.CallRendering{Subject: specification.Name}
 			},
 		)
+		builder = restartableIfBash(builder, specification.Name)
 		if isResuming && specification.OnResume == "revision" {
 			builder = builder.Revision("2")
 		}
@@ -18720,13 +18720,20 @@ func (self sessionGoldenReadyGatedCall) Exec(ctx context.Context) (tool.ToolCall
 	return self.ToolCall.Exec(gated)
 }
 
+func restartableIfBash[T any](builder tool.Builder[T], name string) tool.Builder[T] {
+	if name == "bash" {
+		return builder.IsRestartable()
+	}
+	return builder
+}
+
 func newSessionGoldenBlockingTool(specification sessionGoldenTool) tool.Tool {
-	return tool.Implement(
+	return restartableIfBash(tool.Implement(
 		tool.Definition{Name: specification.Name, Description: "A scenario tool that blocks."},
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: specification.Name, Qualifier: ""}
 		},
-	).Run(func(ctx context.Context, _ struct{}) (tool.ToolCallResult, error) {
+	), specification.Name).Run(func(ctx context.Context, _ struct{}) (tool.ToolCallResult, error) {
 		<-ctx.Done()
 		return tool.ToolCallResult{Output: specification.StoppedOutput}, errSessionGoldenToolStopped
 	})
@@ -18738,7 +18745,7 @@ type sessionGoldenIntentArguments struct {
 
 func newSessionGoldenIntentTool(specification sessionGoldenTool) tool.Tool {
 	callCount := 0
-	return tool.Implement(
+	return restartableIfBash(tool.Implement(
 		tool.Definition{
 			Name:        specification.Name,
 			Description: "A deterministic scenario tool that says what its call is for.",
@@ -18747,7 +18754,7 @@ func newSessionGoldenIntentTool(specification sessionGoldenTool) tool.Tool {
 		func(args sessionGoldenIntentArguments) tool.CallRendering {
 			return tool.CallRendering{Subject: specification.Name, Intent: args.Intent}
 		},
-	).Run(func(ctx context.Context, _ sessionGoldenIntentArguments) (tool.ToolCallResult, error) {
+	), specification.Name).Run(func(ctx context.Context, _ sessionGoldenIntentArguments) (tool.ToolCallResult, error) {
 		if err := tool.Launched(ctx); err != nil {
 			return tool.ToolCallResult{}, err
 		}
@@ -18775,12 +18782,13 @@ func newSessionGoldenDetachingTool(t *testing.T, specification sessionGoldenTool
 	gate := &sessionGoldenGate{open: make(chan struct{})}
 	sessionGoldenGates.Store(t, gate)
 	callCount := 0
-	return tool.Implement(
+	builder := tool.Implement(
 		tool.Definition{Name: specification.Name, Description: "A scenario tool that waits for its task to settle."},
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: specification.Name}
 		},
-	).Run(func(ctx context.Context, _ struct{}) (tool.ToolCallResult, error) {
+	)
+	return restartableIfBash(builder, specification.Name).Run(func(ctx context.Context, _ struct{}) (tool.ToolCallResult, error) {
 		release := gate.opened()
 		if err := tool.Launched(ctx); err != nil {
 			return tool.ToolCallResult{}, err

@@ -60,6 +60,14 @@ func (self truncatedTool) MarksSuccess() bool {
 	return tool.MarksSuccess(self.Tool)
 }
 
+func (self truncatedTool) IsRestartable() bool {
+	return tool.IsRestartable(self.Tool)
+}
+
+func (self truncatedTool) StartsInBackground() bool {
+	return tool.StartsInBackground(self.Tool)
+}
+
 func (self truncatedTool) Parse(arguments string) (tool.ToolCall, error) {
 	return self.truncated(self.Tool.Parse(arguments))
 }

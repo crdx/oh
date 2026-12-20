@@ -15,11 +15,13 @@ type _tool struct {
 	parse               func(schema Schema, arguments string) (_call, error)
 	render              func(schema Schema, arguments string) (CallRendering, bool)
 
-	parallel        bool
-	isSuccessMarked bool
-	stateName       string
-	restore         Restorer
-	fallback        CallRendering
+	parallel           bool
+	isSuccessMarked    bool
+	isRestartable      bool
+	startsInBackground bool
+	stateName          string
+	restore            Restorer
+	fallback           CallRendering
 }
 
 func (self _tool) Name() string        { return self.name }
@@ -30,9 +32,11 @@ func (self _tool) CompatibleWith(revision string) bool {
 	_, isCompatible := self.compatibleRevisions[revision]
 	return isCompatible
 }
-func (self _tool) Concurrent() bool   { return self.parallel }
-func (self _tool) StateKey() string   { return self.stateName }
-func (self _tool) MarksSuccess() bool { return self.isSuccessMarked }
+func (self _tool) Concurrent() bool         { return self.parallel }
+func (self _tool) StateKey() string         { return self.stateName }
+func (self _tool) MarksSuccess() bool       { return self.isSuccessMarked }
+func (self _tool) IsRestartable() bool      { return self.isRestartable }
+func (self _tool) StartsInBackground() bool { return self.startsInBackground }
 func (self _tool) Render(arguments string) (CallRendering, bool) {
 	return self.render(self.schema, arguments)
 }

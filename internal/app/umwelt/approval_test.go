@@ -87,6 +87,7 @@ func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 			{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/York","type":"text"}`}}},
 			{Calls: []sim.Call{{Name: "lookup", Arguments: `{"query":"Bath","intent":"Finding out about Bath"}`}}},
 			{Say: "Timed approvals finished."},
+			{Say: "The backgrounded lookup was denied."},
 			{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/Leeds","type":"text"}`}}},
 			{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/Derby","type":"text"}`}}},
 			{Say: "Session approvals finished."},
@@ -106,6 +107,7 @@ func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 	session.waitForShown("[" + tr.DenyOption + "]")
 	session.typeText(pressEnter)
 	session.waitFor("Timed approvals finished.")
+	session.waitFor("The backgrounded lookup was denied.")
 	session.typeText("/grants" + pressEnter + pressEnd)
 	session.waitFor(tr.ApprovedHeading)
 	session.requireShown("tool:fetch")
@@ -143,10 +145,13 @@ func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 	session.waitFor("Revocation finished.")
 	session.quit()
 	var results []string
+	isLookupDenied := false
 	requests := endpoint.Requests()
 	for _, entry := range requests[len(requests)-1].Input {
 		if entry.Type == sim.CallOutput {
 			results = append(results, entry.Output)
+		} else if strings.Contains(entry.Content, "lookup-1") && strings.Contains(entry.Content, deniedApproval) {
+			isLookupDenied = true
 		}
 	}
 	if len(results) != 7 {
@@ -154,9 +159,12 @@ func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 	}
 	for position, result := range results {
 		isDenied := strings.Contains(result, deniedApproval)
-		if wasDenied := position == 2 || position == 6; isDenied != wasDenied {
+		if wasDenied := position == 6; isDenied != wasDenied {
 			t.Errorf("call %d denied = %t, want %t: %s", position+1, isDenied, wasDenied, result)
 		}
+	}
+	if !isLookupDenied {
+		t.Error("the backgrounded lookup's denial never reached the model")
 	}
 }
 

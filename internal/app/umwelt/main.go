@@ -596,7 +596,7 @@ func prepareLegacyTools(
 	if resumedSession == nil && len(enabledNames) > 0 && slices.ContainsFunc(toolboxTools, func(subject tool.Tool) bool {
 		return subject.Name() == task.Name
 	}) && slices.ContainsFunc(toolboxTools, func(subject tool.Tool) bool {
-		return slices.Contains(enabledNames, subject.Name()) && subject.Schema().Find("background") != nil
+		return slices.Contains(enabledNames, subject.Name()) && async.StartsTasks(subject)
 	}) {
 		enabledNames = append(slices.Clone(enabledNames), task.Name)
 	}
