@@ -1,6 +1,5 @@
 === every provider ===
 ● Anthropic
-Session         0% ░░░░░░░░░░░░░░░░   idle
 Week           51% ████████░░░┃░░░░ ▼ 1d 23h
 Opus Session   88% ███████████┃██░░ ▲ 1h 29m
 

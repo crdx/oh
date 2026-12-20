@@ -17,8 +17,7 @@ type Source struct {
 	Reporter  agent.UsageReporter
 	CachePath string
 
-	HasIdleSessionWindow bool
-	IsSelfRefreshing     bool
+	IsSelfRefreshing bool
 }
 
 type Options struct {

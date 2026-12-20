@@ -160,10 +160,6 @@ func (self Limit) StateAt(now time.Time) string {
 	}
 }
 
-func (self Limit) IsSessionLimit() bool {
-	return self.ShortLabel == DurationLabel(sessionLength)
-}
-
 func buildSnapshot(
 	source Source, outcome result, refreshAfter time.Duration, now time.Time,
 ) Snapshot {
@@ -187,7 +183,7 @@ func buildSnapshot(
 		snapshot.Freshness = snapshot.FreshnessAt(age)
 	}
 
-	snapshot.Limits = buildLimits(outcome.windows, source, outcome.measuredAt, now)
+	snapshot.Limits = buildLimits(outcome.windows, outcome.measuredAt, now)
 
 	switch {
 	case outcome.failure != "":
@@ -201,9 +197,7 @@ func buildSnapshot(
 	return snapshot
 }
 
-func buildLimits(
-	windows []agent.UsageWindow, source Source, measuredAt time.Time, now time.Time,
-) []Limit {
+func buildLimits(windows []agent.UsageWindow, measuredAt time.Time, now time.Time) []Limit {
 	windows = slices.Clone(windows)
 
 	slices.SortStableFunc(windows, func(left agent.UsageWindow, right agent.UsageWindow) int {
@@ -221,10 +215,6 @@ func buildLimits(
 		}
 
 		limits = append(limits, buildLimit(window, measuredAt, now))
-	}
-
-	if source.HasIdleSessionWindow && len(limits) > 0 && !hasSessionLimit(limits) {
-		limits = append([]Limit{idleSessionLimit()}, limits...)
 	}
 
 	return limits
@@ -265,25 +255,6 @@ func buildLimit(window agent.UsageWindow, measuredAt time.Time, now time.Time) L
 	}
 
 	return limit
-}
-
-func idleSessionLimit() Limit {
-	window := agent.UsageWindow{Duration: sessionLength}
-
-	return Limit{
-		ID:            limitID(window),
-		Label:         WindowLabel(window),
-		ShortLabel:    shortLabel(window),
-		WindowSeconds: int(window.Duration.Seconds()),
-		State:         StateIdle,
-		Severity:      SeverityNormal,
-	}
-}
-
-func hasSessionLimit(limits []Limit) bool {
-	return slices.ContainsFunc(limits, func(candidate Limit) bool {
-		return candidate.IsSessionLimit()
-	})
 }
 
 func limitID(window agent.UsageWindow) string {

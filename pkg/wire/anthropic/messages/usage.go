@@ -85,9 +85,14 @@ func usageWindows(limits []usageLimit) []agent.UsageWindow {
 	var unscopedWindows, scopedWindows []agent.UsageWindow
 
 	for _, limit := range limits {
-		resetsAt, err := time.Parse(time.RFC3339, limit.ResetsAt)
-		if err != nil {
-			continue
+		var resetsAt time.Time
+		if limit.ResetsAt != "" {
+			reportedReset, err := time.Parse(time.RFC3339, limit.ResetsAt)
+			if err != nil {
+				continue
+			}
+
+			resetsAt = reportedReset
 		}
 
 		scopeName := ""

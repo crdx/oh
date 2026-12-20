@@ -73,11 +73,10 @@ func reporting(windows ...agent.UsageWindow) *scriptedReporter {
 func everyProvider() []Source {
 	return []Source{
 		{
-			Provider:             "anthropic",
-			Label:                "Anthropic",
-			Reporter:             reporting(weeklyWindow(51), scopedWindow("opus", 88)),
-			HasIdleSessionWindow: true,
-			IsSelfRefreshing:     true,
+			Provider:         "anthropic",
+			Label:            "Anthropic",
+			Reporter:         reporting(weeklyWindow(51), scopedWindow("opus", 88)),
+			IsSelfRefreshing: true,
 		},
 		{
 			Provider: "codex",

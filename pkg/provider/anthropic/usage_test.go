@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -190,6 +192,74 @@ func TestAMalformedUsageLimitIsDroppedRatherThanGuessedAt(t *testing.T) {
 
 	if len(windows) != 1 || windows[0].Percent != 7 {
 		t.Errorf("expected only the weekly window, got %v", windows)
+	}
+}
+
+func TestAUsageLimitWithNoResetIsKeptAsNotYetStarted(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(
+		func(writer http.ResponseWriter, _ *http.Request) {
+			writer.Header().Set("Content-Type", "application/json")
+			_, _ = fmt.Fprint(writer, `{"limits":[`+
+				`{"group":"session","percent":0,"resets_at":null,"is_active":false},`+
+				`{"group":"weekly","percent":7,"resets_at":"2026-01-05T00:00:00Z"}]}`)
+		},
+	))
+
+	t.Cleanup(server.Close)
+
+	client := newClient(t, server.URL+"/v1/messages")
+
+	windows, err := client.UsageWindows(t.Context())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if len(windows) != 2 {
+		t.Fatalf("expected the session and weekly windows, got %v", windows)
+	}
+
+	if windows[0].Duration != 5*time.Hour || windows[0].Percent != 0 || !windows[0].ResetsAt.IsZero() {
+		t.Errorf("expected a session window with no reset, got %+v", windows[0])
+	}
+}
+
+func TestAUsageReportWithNoSessionLimitReportsNone(t *testing.T) {
+	reply, err := os.ReadFile(filepath.Join("testdata", "usage-without-session.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	server := httptest.NewServer(http.HandlerFunc(
+		func(writer http.ResponseWriter, _ *http.Request) {
+			writer.Header().Set("Content-Type", "application/json")
+			_, _ = writer.Write(reply)
+		},
+	))
+
+	t.Cleanup(server.Close)
+
+	client := newClient(t, server.URL+"/v1/messages")
+
+	windows, err := client.UsageWindows(t.Context())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	resetsAt := time.Date(2026, 1, 5, 9, 0, 0, 0, time.UTC)
+	want := []agent.UsageWindow{
+		{Duration: 7 * 24 * time.Hour, Percent: 3, ResetsAt: resetsAt},
+		{Duration: 7 * 24 * time.Hour, Percent: 2, ResetsAt: resetsAt, Scope: "fable"},
+	}
+
+	if len(windows) != len(want) {
+		t.Fatalf("expected %d windows, got %v", len(want), windows)
+	}
+
+	for i, window := range windows {
+		if window.Duration != want[i].Duration || window.Percent != want[i].Percent ||
+			!window.ResetsAt.Equal(want[i].ResetsAt) || window.Scope != want[i].Scope {
+			t.Errorf("window %d: expected %+v, got %+v", i, want[i], window)
+		}
 	}
 }
 

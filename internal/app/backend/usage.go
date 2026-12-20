@@ -19,17 +19,14 @@ type UsageSource struct {
 	Provider string
 	Label    string
 	Reporter agent.UsageReporter
-
-	HasIdleSessionWindow bool
 }
 
 func UsageSources() []UsageSource {
 	return []UsageSource{
 		{
-			Provider:             model.AnthropicProvider,
-			Label:                anthropicLabel,
-			Reporter:             anthropicUsage(),
-			HasIdleSessionWindow: true,
+			Provider: model.AnthropicProvider,
+			Label:    anthropicLabel,
+			Reporter: anthropicUsage(),
 		},
 		{
 			Provider: model.CodexProvider,

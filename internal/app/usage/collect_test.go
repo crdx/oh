@@ -102,12 +102,27 @@ func TestARefusedFetchIsReportedWithItsStatus(t *testing.T) {
 	}
 }
 
-func TestASessionWindowIsShownAsIdleWhereAProviderOmitsIt(t *testing.T) {
+func TestNoSessionLimitIsShownWhereAProviderReportsNone(t *testing.T) {
 	report := Collect(t.Context(), []Source{{
-		Provider:             "anthropic",
-		Label:                "Anthropic",
-		Reporter:             &scriptedReporter{windows: []agent.UsageWindow{weeklyWindow(20)}},
-		HasIdleSessionWindow: true,
+		Provider: "anthropic",
+		Label:    "Anthropic",
+		Reporter: &scriptedReporter{windows: []agent.UsageWindow{weeklyWindow(20)}},
+	}}, nowAt(collectedAt))
+
+	limits := report.Providers[0].Limits
+	if len(limits) != 1 || limits[0].Label != "Week" {
+		t.Errorf("collected %+v, want only the weekly limit", limits)
+	}
+}
+
+func TestASessionLimitThatHasNotStartedIsShownAsIdle(t *testing.T) {
+	report := Collect(t.Context(), []Source{{
+		Provider: "anthropic",
+		Label:    "Anthropic",
+		Reporter: &scriptedReporter{windows: []agent.UsageWindow{
+			{Duration: 5 * time.Hour},
+			weeklyWindow(20),
+		}},
 	}}, nowAt(collectedAt))
 
 	limits := report.Providers[0].Limits
@@ -115,8 +130,9 @@ func TestASessionWindowIsShownAsIdleWhereAProviderOmitsIt(t *testing.T) {
 		t.Fatalf("collected %d limits, want 2", len(limits))
 	}
 
-	if limits[0].Label != "Session" || limits[0].IsActive || limits[0].UsedPercent != 0 {
-		t.Errorf("the idle session limit reads %+v", limits[0])
+	session := limits[0]
+	if session.Label != "Session" || session.IsActive || session.State != StateIdle || session.ResetsAt != nil {
+		t.Errorf("the session limit reads %+v", session)
 	}
 }
 

@@ -39,12 +39,11 @@ func StoredSources() []Source {
 
 	for _, source := range usageSources {
 		sources = append(sources, Source{
-			Provider:             source.Provider,
-			Label:                source.Label,
-			Reporter:             source.Reporter,
-			CachePath:            location.GetUsageCachePath(source.Provider, false),
-			HasIdleSessionWindow: source.HasIdleSessionWindow,
-			IsSelfRefreshing:     source.Reporter != nil,
+			Provider:         source.Provider,
+			Label:            source.Label,
+			Reporter:         source.Reporter,
+			CachePath:        location.GetUsageCachePath(source.Provider, false),
+			IsSelfRefreshing: source.Reporter != nil,
 		})
 	}
 

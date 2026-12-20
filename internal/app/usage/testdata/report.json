@@ -16,20 +16,6 @@
             "freshness": "fresh",
             "limits": [
                 {
-                    "id": "5h",
-                    "label": "Session",
-                    "short_label": "5h",
-                    "window_seconds": 18000,
-                    "used_percent": 0,
-                    "expected_percent": null,
-                    "pace_delta": null,
-                    "resets_at": null,
-                    "remaining_seconds": null,
-                    "is_active": false,
-                    "state": "idle",
-                    "severity": "normal"
-                },
-                {
                     "id": "7d",
                     "label": "Week",
                     "short_label": "wk",

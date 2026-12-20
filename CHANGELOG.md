@@ -8,6 +8,7 @@
 - List all tasks in /tasks, not just background ones
 - Stop login waiting for the browser launcher to exit
 - Remove support for Gemini models
+- Stop showing an idle session limit on plans without one
 
 ## [0.43.4] — 2026-12-19
 

@@ -53,10 +53,9 @@ func drawnReport(t *testing.T, at time.Time) string {
 			Reporter: &scriptedReporter{windows: []agent.UsageWindow{sessionWindow(70), weeklyWindow(20), scoped}},
 		},
 		{
-			Provider:             "anthropic",
-			Label:                "Anthropic",
-			Reporter:             &scriptedReporter{windows: []agent.UsageWindow{weeklyWindow(50)}},
-			HasIdleSessionWindow: true,
+			Provider: "anthropic",
+			Label:    "Anthropic",
+			Reporter: &scriptedReporter{windows: []agent.UsageWindow{weeklyWindow(50)}},
 		},
 	}, nowAt(collectedAt))
 
@@ -73,7 +72,6 @@ func TestEveryGaugeIsDrawnAgainstTheSameColumn(t *testing.T) {
 		"Spark Session   8% █░░░░░░░░┃░░░░░░ ▼ 1h 59m",
 		"",
 		"● Anthropic",
-		"Session         0% ░░░░░░░░░░░░░░░░   idle",
 		"Week           50% ████████░░░┃░░░░ ▼ 1d 23h",
 		"",
 	}, "\n")
