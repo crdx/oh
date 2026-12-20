@@ -146,6 +146,7 @@ func AddUsage(total *agent.Usage, usage agent.Usage) {
 	}
 	total.Cache.ReadTokens += usage.Cache.ReadTokens
 	total.Cache.WriteTokens += usage.Cache.WriteTokens
+	total.Cache.HourWriteTokens += usage.Cache.HourWriteTokens
 }
 
 func IsCounted(event agent.Event) bool {

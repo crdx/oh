@@ -1037,6 +1037,9 @@ func run(
 	if err != nil {
 		return err
 	}
+	if cachedClient, isCached := client.Client.(interface{ KeepCacheForAnHour() }); isCached {
+		cachedClient.KeepCacheForAnHour()
+	}
 
 	meta := store.Meta{
 		Model:          selection.Model,

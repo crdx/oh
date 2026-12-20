@@ -110,6 +110,18 @@ func TestSpendChargesFreshInputCacheAndOutputSeparately(t *testing.T) {
 	}
 }
 
+func TestSpendChargesHourLongCacheWritesAtTwiceTheInputPrice(t *testing.T) {
+	spend := Spend(testPrices, agent.Usage{
+		InputTokens: 1_000_000,
+		Cache:       &agent.CacheUsage{ReadTokens: 500_000, WriteTokens: 400_000, HourWriteTokens: 300_000},
+	})
+
+	want := 0.1*3 + 0.5*0.3 + 0.1*3.75 + 0.3*3*2
+	if math.Abs(spend-want) > 1e-9 {
+		t.Errorf("expected %v, got %v", want, spend)
+	}
+}
+
 func TestSpendIsRestoredFromTheWholeHistory(t *testing.T) {
 	prices := testPrices
 	tracker := New(Settings{Prices: &prices})

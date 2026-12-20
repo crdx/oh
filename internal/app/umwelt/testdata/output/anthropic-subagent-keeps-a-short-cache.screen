@@ -1,0 +1,17 @@
+
+ start a subagent while the main conversation caches for an hour
+
+
+Reading the logs for errors spawn subagent · anthropic/claude-opus-5@medium
+
+It is running.
+
+Reading the logs for errors adder 🐍 ✓
+
+The subagent found one timeout.
+
+
+ carry on
+
+
+Carrying on.

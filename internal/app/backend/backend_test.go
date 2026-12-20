@@ -210,6 +210,23 @@ func TestCodexConnectionsCarryFastMode(t *testing.T) {
 	}
 }
 
+func TestOnlyAnAnthropicConnectionCanKeepItsCacheForAnHour(t *testing.T) {
+	for _, providerName := range []string{anthropicProvider, codexProvider} {
+		connection, err := Connect(
+			model.Choice{Provider: providerName, ID: "fake", MaxOutputTokens: 128_000},
+			model.Selection{Provider: providerName, Model: "fake", Effort: "high"},
+			EndpointSettings{OverrideURL: "http://somewhere"},
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, canKeep := connection.Client.(interface{ KeepCacheForAnHour() })
+		if isAnthropic := providerName == anthropicProvider; canKeep != isAnthropic {
+			t.Errorf("%s can keep its cache for an hour: %t, want %t", providerName, canKeep, isAnthropic)
+		}
+	}
+}
+
 func TestFastModeIsRejectedBeforeConnectingAnotherProvider(t *testing.T) {
 	selection := model.Selection{Provider: anthropicProvider, Model: "claude-opus-5", Effort: "high", IsFast: true}
 	connection, err := Connect(

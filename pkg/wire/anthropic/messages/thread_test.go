@@ -200,6 +200,26 @@ func TestALaterTurnSendsOnlyItsNewMessages(t *testing.T) {
 	}
 }
 
+func TestAnHourLongCacheIsAskedForAlongAThread(t *testing.T) {
+	server := &threadServer{}
+	client := threadedClient(t, server.serve(t))
+	client.KeepCacheForAnHour()
+
+	mustAsk(t, client, "one", "two")
+
+	expectThread(t, server.sent[0], thread.Create, "", 1)
+	expectThread(t, server.sent[1], thread.Continue, "msg_1", 1)
+
+	for _, sent := range server.sent {
+		if got, want := sent.Header.Get("Anthropic-Beta"), Beta+","+hourCacheBeta+","+thread.Beta; got != want {
+			t.Errorf("betas are %q, want %q", got, want)
+		}
+		if got := string(sent.Body["cache_control"]); got != `{"type":"ephemeral","ttl":"1h"}` {
+			t.Errorf("a turn asks for %s, want an hour-long breakpoint", got)
+		}
+	}
+}
+
 func TestToolResultsContinueTheThread(t *testing.T) {
 	server := &threadServer{}
 	client := threadedClient(t, server.serve(t))

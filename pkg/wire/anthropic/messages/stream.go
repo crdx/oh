@@ -63,6 +63,9 @@ type usage struct {
 	OutputTokens  int `json:"output_tokens"`
 	CacheRead     int `json:"cache_read_input_tokens"`
 	CacheCreation int `json:"cache_creation_input_tokens"`
+	CacheWrites   struct {
+		Hour int `json:"ephemeral_1h_input_tokens"`
+	} `json:"cache_creation"`
 }
 
 func (self usage) normalise() agent.Usage {
@@ -70,8 +73,9 @@ func (self usage) normalise() agent.Usage {
 		InputTokens:  self.InputTokens + self.CacheRead + self.CacheCreation,
 		OutputTokens: self.OutputTokens,
 		Cache: &agent.CacheUsage{
-			ReadTokens:  self.CacheRead,
-			WriteTokens: self.CacheCreation,
+			ReadTokens:      self.CacheRead,
+			WriteTokens:     self.CacheCreation,
+			HourWriteTokens: self.CacheWrites.Hour,
 		},
 	}
 }
@@ -334,9 +338,12 @@ func (self *reply) recordUsage(usage *usage) {
 
 	normalisedUsage := usage.normalise()
 	if normalisedUsage.InputTokens > 0 {
-		outputTokens := self.usage.OutputTokens
+		earlierUsage := self.usage
 		self.usage = normalisedUsage
-		self.usage.OutputTokens = max(normalisedUsage.OutputTokens, outputTokens)
+		self.usage.OutputTokens = max(normalisedUsage.OutputTokens, earlierUsage.OutputTokens)
+		if earlierUsage.Cache != nil {
+			self.usage.Cache.HourWriteTokens = max(normalisedUsage.Cache.HourWriteTokens, earlierUsage.Cache.HourWriteTokens)
+		}
 	}
 	if normalisedUsage.OutputTokens > self.usage.OutputTokens {
 		self.usage.OutputTokens = normalisedUsage.OutputTokens

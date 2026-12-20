@@ -339,6 +339,24 @@ func TestAnAverageTurnCoversEveryTurnThatWasRead(t *testing.T) {
 	}
 }
 
+func TestHourLongCacheWritesAreCountedApart(t *testing.T) {
+	directory := t.TempDir()
+	writeJournal(t, directory, "patient-otter",
+		event("00:00:02",
+			`{"kind":"model_message","usage":{"input_tokens":9000,"output_tokens":140,`+
+				`"cache":{"read_tokens":0,"write_tokens":9000,"hour_write_tokens":8000}}}`),
+		event("00:00:04",
+			`{"kind":"model_message","usage":{"input_tokens":9500,"output_tokens":90,`+
+				`"cache":{"read_tokens":9000,"write_tokens":500,"hour_write_tokens":500}}}`),
+	)
+
+	cache := analyseOne(t, directory, "patient-otter").Cache
+
+	if cache.WrittenTokens != 9500 || cache.HourWrittenTokens != 8500 {
+		t.Errorf("got %d written and %d kept for an hour, want 9500 and 8500", cache.WrittenTokens, cache.HourWrittenTokens)
+	}
+}
+
 func TestSpendIsChargedFromTheListedPrices(t *testing.T) {
 	analysis := aggregate([]SessionStatistics{{
 		Name:     "thrifty-vole",
@@ -675,15 +693,16 @@ func goldenSessions() []SessionStatistics {
 			StartedAt: startedAt,
 			EndedAt:   startedAt.Add(42 * time.Minute),
 			Cache: CacheStatistics{
-				Sessions:        1,
-				Requests:        5,
-				Hits:            4,
-				Misses:          1,
-				InputTokens:     300_000,
-				CachedTokens:    270_000,
-				WrittenTokens:   15_000,
-				OutputTokens:    9_000,
-				PeakInputTokens: 100_000,
+				Sessions:          1,
+				Requests:          5,
+				Hits:              4,
+				Misses:            1,
+				InputTokens:       300_000,
+				CachedTokens:      270_000,
+				WrittenTokens:     15_000,
+				HourWrittenTokens: 15_000,
+				OutputTokens:      9_000,
+				PeakInputTokens:   100_000,
 			},
 			Activity: ActivityStatistics{
 				Sessions:        1,
@@ -714,15 +733,16 @@ func goldenSessions() []SessionStatistics {
 			StartedAt: startedAt.Add(time.Hour),
 			EndedAt:   startedAt.Add(time.Hour + 8*time.Minute),
 			Cache: CacheStatistics{
-				Sessions:        1,
-				Requests:        3,
-				Hits:            2,
-				Misses:          1,
-				InputTokens:     200_000,
-				CachedTokens:    180_000,
-				WrittenTokens:   10_000,
-				OutputTokens:    4_000,
-				PeakInputTokens: 90_000,
+				Sessions:          1,
+				Requests:          3,
+				Hits:              2,
+				Misses:            1,
+				InputTokens:       200_000,
+				CachedTokens:      180_000,
+				WrittenTokens:     10_000,
+				HourWrittenTokens: 4_000,
+				OutputTokens:      4_000,
+				PeakInputTokens:   90_000,
 			},
 			Activity: ActivityStatistics{
 				Sessions:    1,

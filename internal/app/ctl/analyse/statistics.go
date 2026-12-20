@@ -22,17 +22,18 @@ type SessionStatistics struct {
 }
 
 type CacheStatistics struct {
-	Provider        string `json:"provider,omitempty"`
-	Model           string `json:"model,omitempty"`
-	Sessions        int    `json:"sessions"`
-	Requests        int    `json:"requests"`
-	Hits            int    `json:"hits"`
-	Misses          int    `json:"misses"`
-	InputTokens     int64  `json:"inputTokens"`
-	CachedTokens    int64  `json:"cachedTokens"`
-	WrittenTokens   int64  `json:"writtenTokens"`
-	OutputTokens    int64  `json:"outputTokens"`
-	PeakInputTokens int64  `json:"peakInputTokens"`
+	Provider          string `json:"provider,omitempty"`
+	Model             string `json:"model,omitempty"`
+	Sessions          int    `json:"sessions"`
+	Requests          int    `json:"requests"`
+	Hits              int    `json:"hits"`
+	Misses            int    `json:"misses"`
+	InputTokens       int64  `json:"inputTokens"`
+	CachedTokens      int64  `json:"cachedTokens"`
+	WrittenTokens     int64  `json:"writtenTokens"`
+	HourWrittenTokens int64  `json:"hourWrittenTokens,omitempty"`
+	OutputTokens      int64  `json:"outputTokens"`
+	PeakInputTokens   int64  `json:"peakInputTokens"`
 }
 
 type ActivityStatistics struct {
@@ -83,10 +84,11 @@ type ModelStatistics struct {
 }
 
 type usageReport struct {
-	inputTokens   int64
-	cachedTokens  int64
-	writtenTokens int64
-	outputTokens  int64
+	inputTokens       int64
+	cachedTokens      int64
+	writtenTokens     int64
+	hourWrittenTokens int64
+	outputTokens      int64
 }
 
 func (self *CacheStatistics) CountFreshTokens() int64 {
@@ -106,6 +108,7 @@ func (self *CacheStatistics) record(report usageReport) {
 	self.InputTokens += report.inputTokens
 	self.CachedTokens += report.cachedTokens
 	self.WrittenTokens += report.writtenTokens
+	self.HourWrittenTokens += report.hourWrittenTokens
 	self.OutputTokens += report.outputTokens
 	self.PeakInputTokens = max(self.PeakInputTokens, report.inputTokens)
 	if report.cachedTokens > 0 {
@@ -131,6 +134,7 @@ func (self *CacheStatistics) add(statisticsToAdd CacheStatistics) {
 	self.InputTokens += statisticsToAdd.InputTokens
 	self.CachedTokens += statisticsToAdd.CachedTokens
 	self.WrittenTokens += statisticsToAdd.WrittenTokens
+	self.HourWrittenTokens += statisticsToAdd.HourWrittenTokens
 	self.OutputTokens += statisticsToAdd.OutputTokens
 	self.PeakInputTokens = max(self.PeakInputTokens, statisticsToAdd.PeakInputTokens)
 }

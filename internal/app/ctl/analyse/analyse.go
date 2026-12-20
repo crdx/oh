@@ -86,7 +86,7 @@ type ToolAnalysis struct {
 	Total ToolStatistics   `json:"total"`
 }
 
-const analysisCacheFormat = 9
+const analysisCacheFormat = 10
 
 type analysisCache struct {
 	Format   int                      `json:"format"`
@@ -478,8 +478,9 @@ func (self pricebook) charge(statistics SessionStatistics) (float64, bool) {
 		InputTokens:  int(statistics.Cache.InputTokens),
 		OutputTokens: int(statistics.Cache.OutputTokens),
 		Cache: &agent.CacheUsage{
-			ReadTokens:  int(statistics.Cache.CachedTokens),
-			WriteTokens: int(statistics.Cache.WrittenTokens),
+			ReadTokens:      int(statistics.Cache.CachedTokens),
+			WriteTokens:     int(statistics.Cache.WrittenTokens),
+			HourWriteTokens: int(statistics.Cache.HourWrittenTokens),
 		},
 	}), true
 }

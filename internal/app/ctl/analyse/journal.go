@@ -42,10 +42,11 @@ func (self childRecord) buildStatistics() SessionStatistics {
 		Provider: self.provider,
 		Model:    self.model,
 		Cache: CacheStatistics{
-			InputTokens:   int64(self.usage.InputTokens),
-			CachedTokens:  int64(countCacheReads(self.usage)),
-			WrittenTokens: int64(countCacheWrites(self.usage)),
-			OutputTokens:  int64(self.usage.OutputTokens),
+			InputTokens:       int64(self.usage.InputTokens),
+			CachedTokens:      int64(countCacheReads(self.usage)),
+			WrittenTokens:     int64(countCacheWrites(self.usage)),
+			HourWrittenTokens: int64(countHourCacheWrites(self.usage)),
+			OutputTokens:      int64(self.usage.OutputTokens),
 		},
 	}
 }
@@ -62,6 +63,13 @@ func countCacheWrites(usage agent.Usage) int {
 		return 0
 	}
 	return usage.Cache.WriteTokens
+}
+
+func countHourCacheWrites(usage agent.Usage) int {
+	if usage.Cache == nil {
+		return 0
+	}
+	return usage.Cache.HourWriteTokens
 }
 
 func analyseFamily(directory string, name string) (SessionStatistics, bool, error) {
@@ -220,10 +228,11 @@ func (self *journalTally) recordUsage(event agent.Event) {
 	}
 
 	self.statistics.Cache.record(usageReport{
-		inputTokens:   int64(event.Usage.InputTokens),
-		cachedTokens:  int64(event.Usage.Cache.ReadTokens),
-		writtenTokens: int64(event.Usage.Cache.WriteTokens),
-		outputTokens:  int64(event.Usage.OutputTokens),
+		inputTokens:       int64(event.Usage.InputTokens),
+		cachedTokens:      int64(event.Usage.Cache.ReadTokens),
+		writtenTokens:     int64(event.Usage.Cache.WriteTokens),
+		hourWrittenTokens: int64(event.Usage.Cache.HourWriteTokens),
+		outputTokens:      int64(event.Usage.OutputTokens),
 	})
 }
 

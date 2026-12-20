@@ -174,8 +174,9 @@ type Usage struct {
 }
 
 type CacheUsage struct {
-	ReadTokens  int `json:"read_tokens"`
-	WriteTokens int `json:"write_tokens,omitempty"`
+	ReadTokens      int `json:"read_tokens"`
+	WriteTokens     int `json:"write_tokens,omitempty"`
+	HourWriteTokens int `json:"hour_write_tokens,omitempty"`
 }
 
 type ToolCall struct {

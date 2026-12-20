@@ -10,6 +10,7 @@
                 "inputTokens": 500000,
                 "cachedTokens": 450000,
                 "writtenTokens": 25000,
+                "hourWrittenTokens": 19000,
                 "outputTokens": 13000,
                 "peakInputTokens": 100000
             },
@@ -61,6 +62,7 @@
                 "inputTokens": 200000,
                 "cachedTokens": 180000,
                 "writtenTokens": 10000,
+                "hourWrittenTokens": 4000,
                 "outputTokens": 4000,
                 "peakInputTokens": 90000
             },
@@ -74,6 +76,7 @@
                 "inputTokens": 300000,
                 "cachedTokens": 270000,
                 "writtenTokens": 15000,
+                "hourWrittenTokens": 15000,
                 "outputTokens": 9000,
                 "peakInputTokens": 100000
             },
@@ -125,6 +128,7 @@
             "inputTokens": 822000,
             "cachedTokens": 625000,
             "writtenTokens": 35000,
+            "hourWrittenTokens": 19000,
             "outputTokens": 37650,
             "peakInputTokens": 100000
         }
@@ -140,7 +144,7 @@
                 "cachedTokens": 450000,
                 "writtenTokens": 25000,
                 "outputTokens": 13000,
-                "spend": 0.37775,
+                "spend": 0.4145,
                 "isPriced": true
             },
             {
@@ -190,7 +194,7 @@
                 "cachedTokens": 180000,
                 "writtenTokens": 10000,
                 "outputTokens": 4000,
-                "spend": 0.0605,
+                "spend": 0.0635,
                 "isPriced": true
             },
             {
@@ -202,7 +206,7 @@
                 "cachedTokens": 270000,
                 "writtenTokens": 15000,
                 "outputTokens": 9000,
-                "spend": 0.31725,
+                "spend": 0.351,
                 "isPriced": true
             },
             {
@@ -251,7 +255,7 @@
             "cachedTokens": 625000,
             "writtenTokens": 35000,
             "outputTokens": 37650,
-            "spend": 0.7008749999999999,
+            "spend": 0.737625,
             "isPriced": true
         },
         "unpricedModels": 2
@@ -544,6 +548,7 @@
                 "inputTokens": 300000,
                 "cachedTokens": 270000,
                 "writtenTokens": 15000,
+                "hourWrittenTokens": 15000,
                 "outputTokens": 9000,
                 "peakInputTokens": 100000
             },
@@ -583,7 +588,7 @@
                     "took": 3000000000
                 }
             ],
-            "spend": 0.31725,
+            "spend": 0.351,
             "isPriced": true
         },
         {
@@ -601,6 +606,7 @@
                 "inputTokens": 200000,
                 "cachedTokens": 180000,
                 "writtenTokens": 10000,
+                "hourWrittenTokens": 4000,
                 "outputTokens": 4000,
                 "peakInputTokens": 90000
             },
@@ -633,7 +639,7 @@
                     "took": 1000000000
                 }
             ],
-            "spend": 0.0605,
+            "spend": 0.0635,
             "isPriced": true
         },
         {

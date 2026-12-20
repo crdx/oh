@@ -35,6 +35,8 @@ var Efforts = []string{"low", "medium", "high", "xhigh", "max"}
 
 const (
 	asideTimeout              = 30 * time.Second
+	hourCacheTTL              = "1h"
+	hourCacheBeta             = "extended-cache-ttl-2025-04-11"
 	toolInputCorrectionFormat = "Your previous response could not be used because the %q tool call did not contain a JSON object. Try again with a JSON object for its input."
 )
 
@@ -59,6 +61,7 @@ type Client struct {
 	thinking         *thinking
 	isEffortRequired bool
 	instructions     string
+	cacheTTL         string
 	tools            []functionTool
 	toolNames        []string
 	history          []json.RawMessage
@@ -151,6 +154,10 @@ func (self *Client) SetRequestHeader(name string, value string) {
 	}
 
 	self.extraHeader.Set(name, value)
+}
+
+func (self *Client) KeepCacheForAnHour() {
+	self.cacheTTL = hourCacheTTL
 }
 
 func (self *Client) TakeStreamTimeouts(timeouts req.StreamTimeouts) {
@@ -381,9 +388,9 @@ func (self *Client) buildBody() request {
 		Model:           self.Model,
 		MaxOutputTokens: self.MaxOutputTokens,
 		Stream:          true,
-		Cache:           buildEphemeral(),
+		Cache:           self.buildBreakpoint(),
 		System:          self.buildSystem(),
-		Tools:           self.tools,
+		Tools:           self.listOfferedTools(),
 		Thinking:        self.chooseThinking(),
 		Output:          self.buildOutputConfig(),
 		Messages:        encodeMessages(mergeMessages(self.requestHistory.Prepare(self.history))),
@@ -409,14 +416,29 @@ func (self *Client) buildOutputConfig() *outputConfig {
 func (self *Client) buildSystem() []textBlock {
 	var blocks []textBlock
 	if self.identity != "" {
-		blocks = append(blocks, textBlock{Type: "text", Text: self.identity, Cache: buildEphemeral()})
+		blocks = append(blocks, textBlock{Type: "text", Text: self.identity, Cache: self.buildBreakpoint()})
 	}
 
 	if self.instructions != "" {
-		blocks = append(blocks, textBlock{Type: "text", Text: self.instructions, Cache: buildEphemeral()})
+		blocks = append(blocks, textBlock{Type: "text", Text: self.instructions, Cache: self.buildBreakpoint()})
 	}
 
 	return blocks
+}
+
+func (self *Client) buildBreakpoint() *cacheControl {
+	return &cacheControl{Type: "ephemeral", TTL: self.cacheTTL}
+}
+
+func (self *Client) listOfferedTools() []functionTool {
+	if len(self.tools) == 0 {
+		return self.tools
+	}
+
+	offeredTools := slices.Clone(self.tools)
+	offeredTools[len(offeredTools)-1].Cache = self.buildBreakpoint()
+
+	return offeredTools
 }
 
 func (self *Client) buildHeaders(token string) http.Header {
@@ -433,13 +455,21 @@ func (self *Client) buildSubscriptionHeaders(token string) http.Header {
 
 	header.Set("Authorization", "Bearer "+token)
 	header.Set("Anthropic-Version", Version)
-	header.Set("Anthropic-Beta", Beta)
+	header.Set("Anthropic-Beta", self.formatBetas())
 	header.Set("Anthropic-Dangerous-Direct-Browser-Access", "true")
 	header.Set("Accept", "text/event-stream")
 	header.Set("User-Agent", UserAgent)
 	header.Set("X-App", "cli")
 
 	return header
+}
+
+func (self *Client) formatBetas() string {
+	if self.cacheTTL == hourCacheTTL {
+		return Beta + "," + hourCacheBeta
+	}
+
+	return Beta
 }
 
 type request struct {

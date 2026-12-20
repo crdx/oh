@@ -1,0 +1,12 @@
+{"kind":"head","version":29,"meta":{"model":"claude-opus-5","workspaceDir":"","provider":"anthropic","effort":"medium","system_prompt":"You are a test assistant."}}
+{"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
+{"kind":"event","event":{"kind":"user_message","text":"report writes kept for five minutes and for an hour"}}
+{"kind":"event","event":{"kind":"model_message","text":"Some writes were kept for five minutes and some for an hour.","usage":{"input_tokens":4300,"output_tokens":40,"cache":{"read_tokens":2000,"write_tokens":2200,"hour_write_tokens":1500}}}}
+{"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"report writes kept for five minutes and for an hour"}]}}
+{"kind":"item","payload":{"role":"assistant","content":[{"type":"text","text":"Some writes were kept for five minutes and some for an hour."}]}}
+{"kind":"turn_completion","turn":{"input_tokens":4300}}
+{"kind":"event","event":{"kind":"user_message","text":"report writes kept for five minutes alone"}}
+{"kind":"event","event":{"kind":"model_message","text":"Only five-minute writes this time.","usage":{"input_tokens":4560,"output_tokens":40,"cache":{"read_tokens":4200,"write_tokens":250}}}}
+{"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"report writes kept for five minutes alone"}]}}
+{"kind":"item","payload":{"role":"assistant","content":[{"type":"text","text":"Only five-minute writes this time."}]}}
+{"kind":"turn_completion","turn":{"input_tokens":4560}}

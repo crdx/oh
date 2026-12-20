@@ -9,6 +9,8 @@ import (
 
 const RequestCompressionRejected agent.Kind = "request_compression_rejected"
 
+const hourCacheWriteMultiplier = 2
+
 type Settings struct {
 	ContextWindowTokens int
 	Prices              *agent.TokenPrices
@@ -143,17 +145,19 @@ func (self *Tracker) spendOn(event agent.Event) float64 {
 }
 
 func Spend(prices agent.TokenPrices, usage agent.Usage) float64 {
-	var readTokens, writeTokens int
+	var readTokens, writeTokens, hourWriteTokens int
 	if usage.Cache != nil {
 		readTokens = usage.Cache.ReadTokens
 		writeTokens = usage.Cache.WriteTokens
+		hourWriteTokens = min(usage.Cache.HourWriteTokens, writeTokens)
 	}
 
 	freshTokens := max(usage.InputTokens-readTokens-writeTokens, 0)
 
 	dollars := float64(freshTokens)*prices.Input +
 		float64(readTokens)*prices.CacheRead +
-		float64(writeTokens)*prices.CacheWrite +
+		float64(writeTokens-hourWriteTokens)*prices.CacheWrite +
+		float64(hourWriteTokens)*prices.Input*hourCacheWriteMultiplier +
 		float64(usage.OutputTokens)*prices.Output
 
 	return dollars / agent.TokensPerPricedUnit

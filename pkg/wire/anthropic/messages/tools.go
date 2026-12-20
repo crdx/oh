@@ -17,6 +17,7 @@ type functionTool struct {
 
 type cacheControl struct {
 	Type string `json:"type"`
+	TTL  string `json:"ttl,omitempty"`
 }
 
 func buildEphemeral() *cacheControl {

@@ -17870,6 +17870,23 @@ func newSessionGoldenCodexTokenSource(credentialsPath string) codex.TokenSource 
 	return codex.BuildStatic("test-token", "test-account")
 }
 
+func mainSessionGoldenProvider(
+	t *testing.T,
+	scenario sessionGoldenScenario,
+	endpoint string,
+	tokenError string,
+	sessionName string,
+) agent.Provider {
+	t.Helper()
+
+	provider := sessionGoldenProviderFor(t, scenario, endpoint, tokenError, sessionName)
+	if cached, isCached := provider.(interface{ KeepCacheForAnHour() }); isCached {
+		cached.KeepCacheForAnHour()
+	}
+
+	return provider
+}
+
 func sessionGoldenProviderFor(
 	t *testing.T,
 	scenario sessionGoldenScenario,
@@ -19143,7 +19160,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	}
 	firstAssistant := agent.New(
 		sessionGoldenSystemPrompt,
-		sessionGoldenProviderFor(
+		mainSessionGoldenProvider(
 			t, scenario, server.URL, scenario.FirstTokenError, log.GetName(),
 		),
 		firstTools,
@@ -19274,7 +19291,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	}
 	resumedAssistant := agent.NewWithEnabledTools(
 		storedSession.Meta.SystemPrompt,
-		sessionGoldenProviderFor(t, scenario, server.URL, "", sessionName),
+		mainSessionGoldenProvider(t, scenario, server.URL, "", sessionName),
 		restoredTools.RegisteredTools,
 		restoredTools.OfferedTools,
 	)

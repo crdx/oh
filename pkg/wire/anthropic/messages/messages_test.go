@@ -2,8 +2,11 @@ package messages
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
+
+	"crdx.org/oh/pkg/tool"
 )
 
 func assistantItem(text string) json.RawMessage {
@@ -119,14 +122,81 @@ func TestACorrectionIsSaidInTheConversationRatherThanTheSystemPrompt(t *testing.
 	}
 }
 
-func TestTheCacheLifetimeIsLeftToTheEndpoint(t *testing.T) {
-	asked, err := json.Marshal(buildEphemeral())
+func cacheLifetimes(t *testing.T, client *Client) []string {
+	t.Helper()
+
+	encodedBody, err := json.Marshal(client.buildRequestBody())
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if string(asked) != `{"type":"ephemeral"}` {
-		t.Errorf("the breakpoint asks for %s, want nothing beyond an ephemeral breakpoint", asked)
+	var lifetimes []string
+	for _, piece := range strings.Split(string(encodedBody), `"cache_control":`)[1:] {
+		var breakpoint cacheControl
+		if err := json.NewDecoder(strings.NewReader(piece)).Decode(&breakpoint); err != nil {
+			t.Fatal(err)
+		}
+		lifetimes = append(lifetimes, breakpoint.TTL)
+	}
+
+	return lifetimes
+}
+
+func configuredClient() *Client {
+	client := &Client{identity: Identity}
+	client.Configure("Be brief.", []tool.Definition{{Name: "read"}, {Name: "bash"}})
+	client.AddUserMessage("do it")
+
+	return client
+}
+
+func TestTheCacheLifetimeIsLeftToTheEndpointByDefault(t *testing.T) {
+	lifetimes := cacheLifetimes(t, configuredClient())
+
+	if len(lifetimes) != 4 {
+		t.Fatalf("got %d breakpoints, want 4", len(lifetimes))
+	}
+	for _, lifetime := range lifetimes {
+		if lifetime != "" {
+			t.Errorf("a breakpoint asks for %q, want nothing beyond an ephemeral breakpoint", lifetime)
+		}
+	}
+}
+
+func TestEveryBreakpointKeepsTheCacheForAnHourWhenAsked(t *testing.T) {
+	client := configuredClient()
+	client.KeepCacheForAnHour()
+	lifetimes := cacheLifetimes(t, client)
+
+	if len(lifetimes) != 4 {
+		t.Fatalf("got %d breakpoints, want 4", len(lifetimes))
+	}
+	for _, lifetime := range lifetimes {
+		if lifetime != hourCacheTTL {
+			t.Errorf("a breakpoint asks for %q, want %q", lifetime, hourCacheTTL)
+		}
+	}
+}
+
+func TestOnlyAnHourLongCacheAsksForTheExtendedCacheBeta(t *testing.T) {
+	client := configuredClient()
+	if betas := client.buildSubscriptionHeaders("token").Get("Anthropic-Beta"); betas != Beta {
+		t.Errorf("betas are %q, want %q", betas, Beta)
+	}
+
+	client.KeepCacheForAnHour()
+	if betas := strings.Split(client.buildSubscriptionHeaders("token").Get("Anthropic-Beta"), ","); !slices.Contains(betas, hourCacheBeta) {
+		t.Errorf("betas are %v, want %s among them", betas, hourCacheBeta)
+	}
+}
+
+func TestKeepingTheCacheLongerLeavesTheDescribedToolsAlone(t *testing.T) {
+	client := configuredClient()
+	client.KeepCacheForAnHour()
+	client.buildRequestBody()
+
+	if lifetime := client.tools[len(client.tools)-1].Cache.TTL; lifetime != "" {
+		t.Errorf("the described tools ask for %q, want them unchanged", lifetime)
 	}
 }
 
