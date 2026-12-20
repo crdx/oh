@@ -103,6 +103,10 @@ func (self *ForkSource) GetEvents() []agent.Event {
 	return self.events
 }
 
+func (self *ForkSource) GetSelection() model.Selection {
+	return self.selection
+}
+
 func (self *ForkSource) ChooseModel(
 	requestedSelection model.Selection,
 	choices []model.Choice,

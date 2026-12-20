@@ -2,6 +2,7 @@
 
 ## [Next]
 
+- Fork onto the next round-robin model when the source's model is usage-limited
 - Show a paused approval timer in parentheses
 - List all tasks in /tasks, not just background ones
 

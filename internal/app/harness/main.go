@@ -524,8 +524,7 @@ type sessionModelRequest struct {
 
 func chooseSessionModel(request sessionModelRequest) (model.OpeningSelection, model.Choice, error) {
 	if request.forkSource != nil {
-		selection, choice, err := request.forkSource.ChooseModel(request.requestedSelection, request.modelChoices, request.seenModelsPath)
-		return model.OpeningSelection{Selection: selection}, choice, err
+		return request.chooseForkModel()
 	}
 
 	openingModel := model.OpeningSelection{Selection: request.requestedSelection}
@@ -544,7 +543,33 @@ func chooseSessionModel(request sessionModelRequest) (model.OpeningSelection, mo
 	return openingModel, choice, err
 }
 
+func (self sessionModelRequest) chooseForkModel() (model.OpeningSelection, model.Choice, error) {
+	openingModel := model.OpeningSelection{Selection: self.requestedSelection}
+	selectionTime := time.Now()
+	if openingModel.Selection.Model == "" && !self.isAvailable(self.forkSource.GetSelection(), selectionTime) {
+		rotationSlot, err := self.previewAvailableRotation(selectionTime)
+		if err != nil && !errors.Is(err, model.ErrNoSelection) {
+			return model.OpeningSelection{}, model.Choice{}, err
+		}
+		if err == nil && self.isAvailable(rotationSlot.Selection, selectionTime) {
+			openingModel = rotationSlot
+		}
+	}
+
+	selection, choice, err := self.forkSource.ChooseModel(openingModel.Selection, self.modelChoices, self.seenModelsPath)
+	openingModel.Selection = selection
+	return openingModel, choice, err
+}
+
 func (self sessionModelRequest) previewRotation() (model.OpeningSelection, error) {
+	openingModel, err := self.previewAvailableRotation(time.Now())
+	if err != nil {
+		openingModel.Selection, err = model.ChooseWhenNoneSelected(err, self.keyboard, os.Stdout, self.pickModel)
+	}
+	return openingModel, err
+}
+
+func (self sessionModelRequest) previewAvailableRotation(selectionTime time.Time) (model.OpeningSelection, error) {
 	settings := self.settings
 	configuredModels, err := model.ParseRoundRobin(
 		self.modelChoices,
@@ -556,25 +581,24 @@ func (self sessionModelRequest) previewRotation() (model.OpeningSelection, error
 		return model.OpeningSelection{}, fmt.Errorf("%s: %w", settings.Agent.Setting(), err)
 	}
 
-	selectionTime := time.Now()
-	openingModel, err := model.PreviewAvailableRoundRobin(
+	return model.PreviewAvailableRoundRobin(
 		location.GetModelRoundRobinPath(),
 		configuredModels,
 		func(candidate model.Selection) bool {
-			if model.IsGoQuotaExempt(self.modelChoices, candidate) {
-				return true
-			}
-			return usage.IsSelectionAvailable(
-				location.GetUsageCachePath(candidate.Provider, self.isEndpointOverridden),
-				candidate.Model,
-				selectionTime,
-			)
+			return self.isAvailable(candidate, selectionTime)
 		},
 	)
-	if err != nil {
-		openingModel.Selection, err = model.ChooseWhenNoneSelected(err, self.keyboard, os.Stdout, self.pickModel)
+}
+
+func (self sessionModelRequest) isAvailable(candidate model.Selection, selectionTime time.Time) bool {
+	if model.IsGoQuotaExempt(self.modelChoices, candidate) {
+		return true
 	}
-	return openingModel, err
+	return usage.IsSelectionAvailable(
+		location.GetUsageCachePath(candidate.Provider, self.isEndpointOverridden),
+		candidate.Model,
+		selectionTime,
+	)
 }
 
 func listedIgnoredChoices(isShowingIgnored bool, modelCachePath string, seenModelsPath string) ([]model.Choice, error) {

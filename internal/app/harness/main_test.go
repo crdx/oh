@@ -8757,6 +8757,98 @@ func TestAnExplicitOrResumedModelDoesNotAskTheRotation(t *testing.T) {
 	}
 }
 
+func TestABareForkOfALimitedModelTakesTheNextAvailableRotationSlot(t *testing.T) {
+	limited := model.Choice{Provider: model.CodexProvider, ID: "gpt-5.6-luna", EffortLevels: []string{"high"}}
+	open := model.Choice{Provider: model.CodexProvider, ID: "gpt-5.6-sol", EffortLevels: []string{"high"}}
+	limitedSelection := model.Selection{Provider: limited.Provider, Model: limited.ID, Effort: "high"}
+	openSelection := model.Selection{Provider: open.Provider, Model: open.ID, Effort: "high"}
+	for name, test := range map[string]struct {
+		source        model.Choice
+		requested     model.Selection
+		rotation      []string
+		want          model.Selection
+		isRotationDue bool
+	}{
+		"a limited source moves to the rotation": {
+			source:        limited,
+			rotation:      []string{"codex/gpt-5.6-luna@high", "codex/gpt-5.6-sol@high"},
+			want:          openSelection,
+			isRotationDue: true,
+		},
+		"an available source keeps its model": {
+			source:   open,
+			rotation: []string{"codex/gpt-5.6-luna@high", "codex/gpt-5.6-sol@high"},
+			want:     openSelection,
+		},
+		"a limited source keeps its model when the rotation is limited too": {
+			source:   limited,
+			rotation: []string{"codex/gpt-5.6-luna@high"},
+			want:     limitedSelection,
+		},
+		"a limited source keeps its model without a rotation": {
+			source: limited,
+			want:   limitedSelection,
+		},
+		"an explicit model is kept even when limited": {
+			source:    open,
+			requested: limitedSelection,
+			rotation:  []string{"codex/gpt-5.6-sol@high"},
+			want:      limitedSelection,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv(location.StateDirVariable, t.TempDir())
+			writeLimitedUsage(t, model.CodexProvider, "luna")
+			source := storedGoldenForkSource(t, reachableWorkspaceDir(t), store.Meta{
+				Provider:    test.source.Provider,
+				Model:       test.source.ID,
+				Effort:      "high",
+				ModelChoice: &test.source,
+			}, nil)
+			request := sessionModelRequest{
+				requestedSelection: test.requested,
+				forkSource:         source,
+				modelChoices:       []model.Choice{limited, open},
+				seenModelsPath:     filepath.Join(t.TempDir(), "seen_models.json"),
+			}
+			request.settings.Agent.RoundRobin = test.rotation
+
+			opening, chosen, err := chooseSessionModel(request)
+			if err != nil || opening.Selection != test.want || chosen.ID != test.want.Model {
+				t.Fatalf("got %s and %s with %v, want %s", opening.Selection, chosen.ID, err, test.want)
+			}
+			if isRotationDue := opening.AdvanceRotation != nil; isRotationDue != test.isRotationDue {
+				t.Errorf("rotation due to advance: got %t, want %t", isRotationDue, test.isRotationDue)
+			}
+		})
+	}
+}
+
+func writeLimitedUsage(t *testing.T, provider string, scope string) {
+	t.Helper()
+
+	path := location.GetUsageCachePath(provider, false)
+	encoded, err := json.Marshal(map[string]any{
+		"version": 1,
+		"windows": []agent.UsageWindow{{
+			Duration:  5 * time.Hour,
+			Percent:   100,
+			ResetsAt:  time.Now().Add(time.Hour),
+			Scope:     scope,
+			IsLimited: true,
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, encoded, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestConfiguredCapabilitiesReplaceTheCommandLineDefault(t *testing.T) {
 	options := cli.Options{Caps: caps.Read | caps.Shell}
 	settings := config.Config{Defaults: config.Defaults{Caps: "rwg"}}
