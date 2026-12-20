@@ -1,42 +1,38 @@
-#!/bin/bash
-set -euo pipefail
+#!/usr/bin/env python3
+import datetime
+import os
+import subprocess
+import sys
 
-NEW_VERSION="$1"
-ENTRIES_DIR=changelog.d
+version, folder = sys.argv[1], 'changelog.d'
 
-mapfile -t ENTRIES < <(
-    {
-        git log --reverse --diff-filter=A --name-only --format= -- "$ENTRIES_DIR" |
-            awk 'NF { last[$0] = NR } END { for (f in last) print last[f], f }' |
-            sort -n | cut -d' ' -f2-
-        find "$ENTRIES_DIR" -maxdepth 1 -type f -name '*.md' | sort
-    } | awk '!seen[$0]++' | grep -v "^$ENTRIES_DIR/README.md\$" | while read -r FILE; do
-        [[ -f $FILE ]] && echo "$FILE"
-    done
-)
+log = subprocess.run(
+    ['git', 'log', '--reverse', '--diff-filter=A', '--name-only', '--format=', '--', folder],
+    capture_output=True, text=True, check=True,
+).stdout.splitlines()
+last = {path: i for i, path in enumerate(log) if path}
+names = os.listdir(folder) if os.path.isdir(folder) else []
+present = sorted(f'{folder}/{name}' for name in names if name.endswith('.md'))
+entries = [
+    path for path in dict.fromkeys(sorted(last, key=last.get) + present)
+    if os.path.isfile(path)
+]
+if not entries:
+    sys.exit(f'{folder} has no changelog entries')
 
-if [[ ${#ENTRIES[@]} -eq 0 ]]; then
-    echo "$ENTRIES_DIR has no changelog entries" >&2
-    exit 1
-fi
+section = f'## [{version}] — {datetime.date.today()}\n'
+for path in entries:
+    lines = [line for line in open(path).read().splitlines() if line]
+    if len(lines) != 1:
+        sys.exit(f'{path} must hold one entry on a single line')
+    section += f'\n- {lines[0].removeprefix("- ")}'
 
-SECTION="## [${NEW_VERSION}] — $(date +%F)"$'\n'
-for FILE in "${ENTRIES[@]}"; do
-    if [[ $(grep -c . "$FILE") -ne 1 ]]; then
-        echo "$FILE must hold one entry on a single line" >&2
-        exit 1
-    fi
-    ENTRY=$(grep . "$FILE")
-    SECTION+=$'\n'"- ${ENTRY#- }"
-done
+text = open('CHANGELOG.md').read()
+at = ('\n' + text).find('\n## ')
+text = f'{text[:at]}{section}\n\n{text[at:]}' if at >= 0 else f'{text}\n{section}\n'
+open('CHANGELOG.md', 'w').write(text)
 
-SECTION="$SECTION" awk '
-    !done && /^## / { print ENVIRON["SECTION"] "\n"; done = 1 }
-    { print }
-    END { if (!done) print "\n" ENVIRON["SECTION"] }
-' CHANGELOG.md >CHANGELOG.md.tmp
-mv CHANGELOG.md.tmp CHANGELOG.md
-
-rm -- "${ENTRIES[@]}"
-git add --all -- CHANGELOG.md "$ENTRIES_DIR"
-git commit -m "Release v${NEW_VERSION}"
+for path in entries:
+    os.remove(path)
+subprocess.run(['git', 'add', '--all', '--', 'CHANGELOG.md', folder], check=True)
+subprocess.run(['git', 'commit', '-m', f'Release v{version}'], check=True)
