@@ -21,8 +21,6 @@ import (
 	"crdx.org/oh/internal/modelsdev"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/provider/anthropic"
-	"crdx.org/oh/pkg/provider/codex"
 	"crdx.org/oh/pkg/provider/opencodego"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -34,31 +32,6 @@ const (
 	updateTimeout  = 90 * time.Second
 	refreshTimeout = 20 * time.Second
 )
-
-const (
-	CodexProvider      = "codex"
-	OpencodeGoProvider = "opencode-go"
-	AnthropicProvider  = "anthropic"
-	OllamaProvider     = "ollama"
-)
-
-var registryNames = map[string]string{
-	CodexProvider:      "openai",
-	OpencodeGoProvider: "opencode-go",
-	AnthropicProvider:  "anthropic",
-}
-
-var registryFallbackNames = map[string]string{
-	OpencodeGoProvider: "opencode",
-}
-
-func ProviderNames() []string {
-	return []string{CodexProvider, OpencodeGoProvider, AnthropicProvider, OllamaProvider}
-}
-
-func LoginProviderNames() []string {
-	return []string{CodexProvider, OpencodeGoProvider, AnthropicProvider}
-}
 
 type modelCache struct {
 	Version   int                     `json:"version"`
@@ -102,14 +75,7 @@ func registryAddress(endpoint string) string {
 		return ""
 	}
 
-	wantedNames := make([]string, 0, len(registryNames)+len(registryFallbackNames))
-	for _, name := range registryNames {
-		wantedNames = append(wantedNames, name)
-	}
-	for _, name := range registryFallbackNames {
-		wantedNames = append(wantedNames, name)
-	}
-
+	wantedNames := registryNames()
 	slices.Sort(wantedNames)
 
 	query := url.Values{simulatedRegistryQuery: {strings.Join(wantedNames, ",")}}
@@ -329,17 +295,6 @@ func supersededBy(latest map[modelFamily]latestIteration, id string) (string, bo
 	}
 
 	return knownLatest.ID, true
-}
-
-func isDrivable(providerName string, id string) bool {
-	switch providerName {
-	case AnthropicProvider:
-		return anthropic.SupportsAdaptiveThinking(id)
-	case CodexProvider:
-		return codex.SupportsResponses(id)
-	default:
-		return true
-	}
 }
 
 const undrivableReason = "unsupported request shape"
@@ -625,8 +580,9 @@ func updateModels(
 	listedByProvider := make(map[string][]agent.Model, len(ProviderNames()))
 
 	for _, providerName := range ProviderNames() {
-		registeredModels := registry.Provider(registryNames[providerName])
-		fallbackModels := registry.Provider(registryFallbackNames[providerName])
+		registryName, registryFallbackName := registryNamesOf(providerName)
+		registeredModels := registry.Provider(registryName)
+		fallbackModels := registry.Provider(registryFallbackName)
 		storedListing, isStored := cache.Providers[providerName]
 
 		listedModels, source, why, listingError := describeProviderModels(

@@ -209,7 +209,7 @@ func TestEveryProviderIsWrittenForAPerson(t *testing.T) {
 
 func TestEveryProviderThereIsHasAName(t *testing.T) {
 	for _, id := range ProviderNames() {
-		if _, isFound := providerNames[id]; !isFound {
+		if providerNamed(id).label == "" {
 			t.Errorf("%s is not written for a person anywhere", id)
 		}
 	}

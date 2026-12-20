@@ -28,13 +28,6 @@ var spellings = map[string]string{
 	"xs":       "XS",
 }
 
-var providerNames = map[string]string{
-	AnthropicProvider:  "Anthropic",
-	CodexProvider:      "Codex",
-	OllamaProvider:     "Ollama",
-	OpencodeGoProvider: "OpenCode Go",
-}
-
 var standalone = map[string]bool{
 	"codex":  true,
 	"fable":  true,
@@ -53,8 +46,8 @@ var (
 )
 
 func ProviderName(id string) string {
-	if name, isFound := providerNames[id]; isFound {
-		return name
+	if label := providerNamed(id).label; label != "" {
+		return label
 	}
 
 	return capitalise(id)

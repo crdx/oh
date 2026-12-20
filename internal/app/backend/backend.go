@@ -7,9 +7,7 @@ import (
 
 	"crdx.org/oh/internal/req"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/provider/anthropic"
 	"crdx.org/oh/pkg/provider/codex"
-	"crdx.org/oh/pkg/provider/opencodego"
 	"crdx.org/oh/pkg/tool"
 
 	"crdx.org/oh/internal/app/model"
@@ -108,22 +106,7 @@ func requireCredentials(providerName string, overrideURL string) error {
 		return nil
 	}
 
-	switch providerName {
-	case model.CodexProvider:
-		_, err := codex.LoadStoredCredentials()
-
-		return err
-	case model.AnthropicProvider:
-		_, err := anthropic.LoadStoredCredentials()
-
-		return err
-	case model.OpencodeGoProvider:
-		_, err := opencodego.StoredKey()
-
-		return err
-	default:
-		return nil
-	}
+	return model.LoadProviderCredentials(providerName)
 }
 
 func UsagePage(providerName string, overrideURL string) string {
@@ -131,16 +114,7 @@ func UsagePage(providerName string, overrideURL string) string {
 		return ""
 	}
 
-	switch providerName {
-	case model.CodexProvider:
-		return codex.UsagePage
-	case model.AnthropicProvider:
-		return anthropic.UsagePage
-	case model.OpencodeGoProvider:
-		return opencodego.UsagePage
-	default:
-		return ""
-	}
+	return model.ProviderUsagePage(providerName)
 }
 
 func connectProvider(choice model.Choice, selection model.Selection, endpoints EndpointSettings) (*Connection, error) {
