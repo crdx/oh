@@ -94,6 +94,10 @@ type UsageWindow struct {
 	IsLimited bool          `json:"limited,omitempty"`
 }
 
+type ContextWindowReporter interface {
+	ContextWindow(ctx context.Context) (int, error)
+}
+
 type UsageReporter interface {
 	IsAvailable() bool
 	UsageWindows(context context.Context) ([]UsageWindow, error)

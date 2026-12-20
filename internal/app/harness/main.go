@@ -1864,6 +1864,10 @@ func run(
 		state.storePictures(app.agent)
 	}
 
+	if reporter, ok := client.Client.(agent.ContextWindowReporter); ok && !args.IsPrinting {
+		app.metrics.FollowContextWindow(usageContext, reporter)
+	}
+
 	usageReporter, _ := client.Client.(agent.UsageReporter)
 	if isScene {
 		usageReporter, err = scene.ReadUsage(time.Now)

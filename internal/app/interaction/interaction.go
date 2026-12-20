@@ -47,6 +47,8 @@ type Handler struct {
 	OnHostCommand     func(hostcommand.Outcome)
 	EditorOutcomes    <-chan editor.Outcome
 	OnEditorEnded     func(editor.Outcome)
+	ContextWindows    <-chan int
+	OnContextWindow   func(int)
 	CurrencyRefreshes <-chan money.Refresh
 	OnCurrencyRefresh func(money.Refresh)
 	OnDraw            func()
@@ -153,6 +155,8 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 			change = func() { handler.OnHostCommand(outcome) }
 		case outcome := <-editorOutcomes:
 			change = func() { handler.OnEditorEnded(outcome) }
+		case tokens := <-handler.ContextWindows:
+			change = func() { handler.OnContextWindow(tokens) }
 		case refresh := <-currencyRefreshes:
 			change = func() { handler.OnCurrencyRefresh(refresh) }
 		case failure, isOpen := <-changes:

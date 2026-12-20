@@ -1,0 +1,6 @@
+=== 1 before load ===
+?% 0/?
+=== 2 after reply ===
+13% 4.1K/33K
+=== 3 resumed with a larger allocation ===
+2% 4.1K/262K

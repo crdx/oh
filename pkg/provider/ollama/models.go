@@ -4,12 +4,14 @@ import (
 	"cmp"
 	"context"
 	"slices"
+	"strings"
 
 	"crdx.org/oh/pkg/agent"
 )
 
 const (
 	modelsPath                 = "/api/tags"
+	processesPath              = "/api/ps"
 	defaultContextWindow       = 32_768
 	maximumMaxOutputTokens     = 32_768
 	outputContextWindowDivisor = 4
@@ -64,6 +66,27 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 	})
 
 	return models, nil
+}
+
+func (self *Client) ContextWindow(ctx context.Context) (int, error) {
+	var payload struct {
+		Models []struct {
+			Name          string `json:"name"`
+			Model         string `json:"model"`
+			ContextLength int    `json:"context_length"`
+		} `json:"models"`
+	}
+	if err := self.requests.Get(ctx, self.EndpointURL+processesPath, nil, &payload); err != nil {
+		return 0, err
+	}
+
+	for _, process := range payload.Models {
+		name := cmp.Or(process.Name, process.Model)
+		if strings.TrimSuffix(name, ":latest") == strings.TrimSuffix(self.Model, ":latest") {
+			return max(0, process.ContextLength), nil
+		}
+	}
+	return 0, nil
 }
 
 func maxOutputTokens(contextWindowTokens int) int {

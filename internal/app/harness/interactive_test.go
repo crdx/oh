@@ -372,6 +372,12 @@ func newEndpointRigOn(t *testing.T, endpoint *sim.Endpoint, dialect string) (*in
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
 
+	return newInteractiveRigAt(t, endpoint.Addresses(server.URL)[dialect]), endpoint
+}
+
+func newInteractiveRigAt(t *testing.T, address string) *interactiveRig {
+	t.Helper()
+
 	stateDirectory := t.TempDir()
 	return &interactiveRig{
 		t:              t,
@@ -380,11 +386,11 @@ func newEndpointRigOn(t *testing.T, endpoint *sim.Endpoint, dialect string) (*in
 		stateDirectory: stateDirectory,
 		environment: append(
 			interactiveEnvironment(t, stateDirectory),
-			backend.EndpointVariable+"="+endpoint.Addresses(server.URL)[dialect],
+			backend.EndpointVariable+"="+address,
 			"TERM=xterm-256color",
 		),
 		graphicsReply: deviceReply,
-	}, endpoint
+	}
 }
 
 func (self *interactiveRig) start(arguments ...string) *interactiveSession {

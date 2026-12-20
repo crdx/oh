@@ -1,6 +1,7 @@
 package metrics
 
 import (
+	"context"
 	"math"
 	"testing"
 
@@ -151,4 +152,37 @@ func TestCacheUsageIsRestoredFromTheWholeHistory(t *testing.T) {
 	if read, asked := tracker.CacheUsage(); read != 2_700 || asked != 3_000 {
 		t.Errorf("got %d read of %d asked, want 2700 of 3000 from the stored requests alone", read, asked)
 	}
+}
+
+type windowProbe struct {
+	tokens int
+	err    error
+}
+
+func (self *windowProbe) ContextWindow(context.Context) (int, error) {
+	return self.tokens, self.err
+}
+
+func TestTheMeterNeverSubstitutesTheCatalogueForALiveAllocation(t *testing.T) {
+	tracker := New(Settings{ContextWindowTokens: 1_048_576})
+	probe := &windowProbe{tokens: 32_768}
+	tracker.FollowContextWindow(t.Context(), probe)
+	tracker.Restore(nil, []session.TurnSummary{{InputTokens: 31_725}})
+	check := func(want int) {
+		t.Helper()
+		if used, total := tracker.ContextUsage(); used != 31_725 || total != want {
+			t.Fatalf("got %d/%d, want 31725/%d", used, total, want)
+		}
+	}
+	check(0)
+	tracker.SetContextWindow(<-tracker.ContextWindows)
+	check(32_768)
+	probe.err = context.DeadlineExceeded
+	tracker.Record(agent.Event{Kind: agent.FailureEvent})
+	tracker.SetContextWindow(<-tracker.ContextWindows)
+	check(0)
+	probe.tokens, probe.err = 262_144, nil
+	tracker.Record(agent.Event{Kind: agent.InterruptionEvent})
+	tracker.SetContextWindow(<-tracker.ContextWindows)
+	check(262_144)
 }

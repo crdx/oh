@@ -6201,6 +6201,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"pictures":                 {".ansi", ".screen"},
 		"picker-handoff":           {".ansi"},
 		"picker-menu":              {".ansi", ".screen"},
+		"ollama-context":           {".screen"},
 		"plain-input":              {".ansi", ".screen"},
 		"print-arguments":          {".txt"},
 		"print-mode":               {".txt"},

@@ -366,6 +366,8 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		OnHostCommand:     self.hostCommandEnded,
 		EditorOutcomes:    self.editorOutcomes(),
 		OnEditorEnded:     self.editorEnded,
+		ContextWindows:    self.metrics.ContextWindows,
+		OnContextWindow:   self.metrics.SetContextWindow,
 		CurrencyRefreshes: self.currencyRefreshes(),
 		OnCurrencyRefresh: self.currencyRefreshed,
 		OnDraw:            func() { self.drawAfterEvent(inputLine) },

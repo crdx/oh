@@ -175,3 +175,35 @@ func (self *countingObserver) Start(req.Request) req.ExchangeObserver {
 
 	return nil
 }
+
+func TestContextWindowUsesOnlyTheSelectedRunner(t *testing.T) {
+	for _, test := range []struct {
+		name      string
+		model     string
+		processes string
+		want      int
+	}{
+		{"tagged", "fake:q4", `{"name":"fake:q4","context_length":32768}`, 32_768},
+		{"default tag", "fake", `{"model":"fake:latest","context_length":262144}`, 262_144},
+		{"unloaded", "fake", `{"name":"fake:q4","context_length":32768}`, 0},
+		{"missing", "fake", `{"name":"fake","details":{"context_length":1048576}}`, 0},
+		{"invalid", "fake", `{"name":"fake","context_length":-1}`, 0},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+				if request.Method != http.MethodGet || request.URL.Path != "/api/ps" {
+					t.Errorf("got %s %s", request.Method, request.URL.Path)
+				}
+				_, _ = fmt.Fprintf(writer, `{"models":[{"name":"other","context_length":4096},%s]}`, test.processes)
+			}))
+			t.Cleanup(server.Close)
+			client, err := ollama.New(server.URL, test.model, "high", 32_768)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, err := client.ContextWindow(t.Context()); err != nil || got != test.want {
+				t.Fatalf("got %d, %v; want %d", got, err, test.want)
+			}
+		})
+	}
+}

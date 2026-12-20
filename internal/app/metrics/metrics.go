@@ -1,6 +1,8 @@
 package metrics
 
 import (
+	"context"
+
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 )
@@ -13,6 +15,8 @@ type Settings struct {
 }
 
 type Tracker struct {
+	ContextWindows      <-chan int
+	refreshWindow       chan<- struct{}
 	contextWindowTokens int
 	prices              *agent.TokenPrices
 	inputTokens         int
@@ -26,6 +30,37 @@ func New(settings Settings) Tracker {
 	return Tracker{contextWindowTokens: settings.ContextWindowTokens, prices: settings.Prices}
 }
 
+func (self *Tracker) FollowContextWindow(ctx context.Context, reporter agent.ContextWindowReporter) {
+	refresh := make(chan struct{}, 1)
+	windows := make(chan int)
+	self.contextWindowTokens = 0
+	self.refreshWindow = refresh
+	self.ContextWindows = windows
+
+	go func() {
+		for {
+			tokens, err := reporter.ContextWindow(ctx)
+			if err != nil {
+				tokens = 0
+			}
+			select {
+			case windows <- tokens:
+			case <-ctx.Done():
+				return
+			}
+			select {
+			case <-refresh:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+}
+
+func (self *Tracker) SetContextWindow(tokens int) {
+	self.contextWindowTokens = tokens
+}
+
 func (self *Tracker) BeginTurn() {
 	self.turnsTaken++
 }
@@ -34,8 +69,15 @@ func (self *Tracker) Record(event agent.Event) {
 	if event.Kind == agent.CacheRebuildEvent {
 		return
 	}
-	if event.Usage != nil && event.Usage.InputTokens > 0 {
+	hasInput := event.Usage != nil && event.Usage.InputTokens > 0
+	if hasInput {
 		self.inputTokens = event.Usage.InputTokens
+	}
+	if hasInput || event.Kind == agent.FailureEvent || event.Kind == agent.InterruptionEvent {
+		select {
+		case self.refreshWindow <- struct{}{}:
+		default:
+		}
 	}
 
 	self.accumulate(event)
