@@ -2,22 +2,41 @@
 set -euo pipefail
 
 NEW_VERSION="$1"
+ENTRIES_DIR=changelog.d
 
-if ! awk '
-    /^## \[Next\]$/ { sections++; in_next = 1; next }
-    in_next && /^## / { in_next = 0 }
-    in_next && /^- / { has_entry = 1 }
-    END { exit !(sections == 1 && has_entry) }
-' CHANGELOG.md; then
-    echo "CHANGELOG.md must contain one non-empty ## [Next] section" >&2
+mapfile -t ENTRIES < <(
+    {
+        git log --reverse --diff-filter=A --name-only --format= -- "$ENTRIES_DIR" |
+            awk 'NF { last[$0] = NR } END { for (f in last) print last[f], f }' |
+            sort -n | cut -d' ' -f2-
+        find "$ENTRIES_DIR" -maxdepth 1 -type f -name '*.md' | sort
+    } | awk '!seen[$0]++' | grep -v "^$ENTRIES_DIR/README.md\$" | while read -r FILE; do
+        [[ -f $FILE ]] && echo "$FILE"
+    done
+)
+
+if [[ ${#ENTRIES[@]} -eq 0 ]]; then
+    echo "$ENTRIES_DIR has no changelog entries" >&2
     exit 1
 fi
 
-sed -i "s/^## \[Next\]\$/&\n\n## [${NEW_VERSION}] — $(date +%F)/" CHANGELOG.md
+SECTION="## [${NEW_VERSION}] — $(date +%F)"$'\n'
+for FILE in "${ENTRIES[@]}"; do
+    if [[ $(grep -c . "$FILE") -ne 1 ]]; then
+        echo "$FILE must hold one entry on a single line" >&2
+        exit 1
+    fi
+    ENTRY=$(grep . "$FILE")
+    SECTION+=$'\n'"- ${ENTRY#- }"
+done
 
-git add CHANGELOG.md
-if git diff --cached --quiet; then
-    echo "Nothing to commit (files already committed)."
-else
-    git commit -m "Release v${NEW_VERSION}"
-fi
+SECTION="$SECTION" awk '
+    !done && /^## / { print ENVIRON["SECTION"] "\n"; done = 1 }
+    { print }
+    END { if (!done) print "\n" ENVIRON["SECTION"] }
+' CHANGELOG.md >CHANGELOG.md.tmp
+mv CHANGELOG.md.tmp CHANGELOG.md
+
+rm -- "${ENTRIES[@]}"
+git add --all -- CHANGELOG.md "$ENTRIES_DIR"
+git commit -m "Release v${NEW_VERSION}"
