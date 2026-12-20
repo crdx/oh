@@ -116,9 +116,7 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 		case <-beats:
 			change = func() {
 				handler.OnBeat()
-				if !hasArrived(refreshes) {
-					step = skipDraw
-				}
+				step = beatStep(refreshes)
 			}
 		case <-refreshes:
 		case <-frames.due():
@@ -214,12 +212,12 @@ func takeTurnEvent(handler Handler, frames *frameGate, event turn.Event, isRunni
 	return drawFrame
 }
 
-func hasArrived(refreshes <-chan time.Time) bool {
+func beatStep(refreshes <-chan time.Time) loopStep {
 	select {
 	case <-refreshes:
-		return true
+		return drawFrame
 	default:
-		return false
+		return skipDraw
 	}
 }
 
