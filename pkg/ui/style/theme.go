@@ -30,7 +30,6 @@ type Palette struct {
 	Warning        Paint `toml:"warning"`
 	Danger         Paint `toml:"danger"`
 	Heading        Paint `toml:"heading"`
-	Change         Paint `toml:"change"`
 	Link           Paint `toml:"link"`
 	Skill          Paint `toml:"skill"`
 	InlineCode     Paint `toml:"inline_code"`
@@ -89,7 +88,6 @@ var toolPaintRoles = map[string]bool{
 	"info":    true,
 	"warning": true,
 	"danger":  true,
-	"change":  true,
 	"skill":   true,
 }
 
@@ -124,7 +122,6 @@ var defaultTheme = Theme{
 		Warning:        "#cfad00",
 		Danger:         "#cc6666",
 		Heading:        "#cfad00",
-		Change:         "#cfad00",
 		Link:           "#81a2be",
 		Skill:          "#e0a0c0",
 		InlineCode:     "#c08050",
@@ -149,7 +146,6 @@ var defaultTheme = Theme{
 		Warning:        "#ffe27a",
 		Danger:         "#ffb8b8",
 		Heading:        "#ffe27a",
-		Change:         "#ffe27a",
 		Link:           "#bcdcff",
 		Skill:          "#ffcce0",
 		InlineCode:     "#ffc49a",
@@ -174,7 +170,6 @@ var defaultTheme = Theme{
 		Warning:        "#563f00",
 		Danger:         "#761616",
 		Heading:        "#563f00",
-		Change:         "#563f00",
 		Link:           "#1c3d63",
 		Skill:          "#6a1f48",
 		InlineCode:     "#6a3210",
@@ -199,7 +194,6 @@ var defaultTheme = Theme{
 		Warning:        "#8f6a00",
 		Danger:         "#b83c3c",
 		Heading:        "#8f6a00",
-		Change:         "#8f6a00",
 		Link:           "#3d6d9a",
 		Skill:          "#a83d72",
 		InlineCode:     "#a65d2e",
@@ -228,34 +222,34 @@ var defaultTheme = Theme{
 			},
 		},
 		"task": {
-			Default: ToolAppearance{Name: "manage", Paint: "change"},
+			Default: ToolAppearance{Name: "manage"},
 			Actions: map[string]ToolAppearance{
-				"status":  {Name: "status", Paint: "text"},
-				"output":  {Name: "cat", Paint: "text"},
+				"status":  {Name: "status"},
+				"output":  {Name: "cat"},
 				"restart": {Name: "restart"},
 				"discard": {Name: "discard"},
 				"stop":    {Name: "stop"},
-				"list":    {Name: "list", Paint: "text"},
+				"list":    {Name: "list"},
 			},
 		},
 		"subagent": {
-			Default: ToolAppearance{Name: "subagent", Paint: "change"},
+			Default: ToolAppearance{Name: "subagent"},
 			Actions: map[string]ToolAppearance{
 				"start":  {Name: "spawn"},
 				"send":   {},
 				"stop":   {},
-				"status": {Paint: "text"},
-				"output": {Name: "cat", Paint: "text"},
-				"list":   {Paint: "text"},
-				"models": {Name: "list", Paint: "text"},
+				"status": {},
+				"output": {Name: "cat"},
+				"list":   {},
+				"models": {Name: "list"},
 			},
 		},
 		"forward": {
-			Default: ToolAppearance{Name: "forward", Paint: "change"},
+			Default: ToolAppearance{Name: "forward"},
 			Actions: map[string]ToolAppearance{
 				"add":    {Name: "forward"},
 				"remove": {Name: "close"},
-				"list":   {Paint: "text"},
+				"list":   {},
 			},
 		},
 		"lookup": {Default: ToolAppearance{Name: "lookup", Paint: "info"}},
@@ -288,7 +282,6 @@ type compiledTheme struct {
 	warning        string
 	danger         string
 	heading        string
-	change         string
 	link           string
 	skill          string
 	inlineCode     string
@@ -391,7 +384,6 @@ func compileTheme(theme Theme, background Background) *compiledTheme {
 		warning:        foregroundSequence(palette.Warning),
 		danger:         foregroundSequence(palette.Danger),
 		heading:        foregroundSequence(palette.Heading),
-		change:         foregroundSequence(palette.Change),
 		link:           foregroundSequence(palette.Link),
 		skill:          foregroundSequence(palette.Skill),
 		inlineCode:     foregroundSequence(palette.InlineCode),
@@ -443,8 +435,6 @@ func resolveToolPaint(theme *compiledTheme, paint ToolPaint) string {
 		return theme.warning
 	case "danger":
 		return theme.danger
-	case "change":
-		return theme.change
 	case "skill":
 		return theme.skill
 	default:
@@ -452,7 +442,7 @@ func resolveToolPaint(theme *compiledTheme, paint ToolPaint) string {
 	}
 }
 
-func ToolCallAppearance(kind string, fallbackName string, isReadOnly bool) (string, Style, Style) {
+func ToolCallAppearance(kind string, fallbackName string) (string, Style, Style) {
 	appearance := activeTheme.Load().tool[kind]
 	name := appearance.name
 	if name == "" {
@@ -462,10 +452,7 @@ func ToolCallAppearance(kind string, fallbackName string, isReadOnly bool) (stri
 		if configuredAppearance, isKnown := theme.tool[kind]; isKnown && configuredAppearance.hasPaint {
 			return configuredAppearance.paint
 		}
-		if isReadOnly {
-			return theme.text
-		}
-		return theme.change
+		return theme.text
 	})
 	focusStyle := themedForeground(func(theme *compiledTheme) string {
 		if configuredAppearance, isKnown := theme.tool[kind]; isKnown && configuredAppearance.hasFocus {

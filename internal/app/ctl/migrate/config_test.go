@@ -779,10 +779,10 @@ round_robin = ["codex/gpt@high"]
 		"job_start":         {name: "launch", paint: "info"},
 		"job_wait_any":      {name: "hold", paint: ""},
 		"bash_host_network": {name: "$", paint: "danger"},
-		"forward":           {name: "share", paint: "change"},
+		"forward":           {name: "share", paint: ""},
 		"forward_add":       {name: "open-gangway", paint: "warning"},
-		"forward_remove":    {name: "close-gangway", paint: "change"},
-		"forward_list":      {name: "peek", paint: "text"},
+		"forward_remove":    {name: "close-gangway", paint: ""},
+		"forward_list":      {name: "peek", paint: ""},
 		"read":              {name: "look", paint: ""},
 		"deploy":            {name: "ship", paint: ""},
 	} {
@@ -1911,9 +1911,170 @@ status_warning = "#010203"
 [ui.theme.light]
 warning = "#010203"
 heading = "#010203"
-change = "#010203"
 `
 	if written != want {
 		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheEighteenthConfigFormatRemovesTheChangeColourFromEveryPalette(t *testing.T) {
+	written := migratedConfig(t, `version = 17
+
+[ui.theme.dark] # mine
+text = "#010101"
+change = "#020202" # gold
+  heading = "#030303"
+
+[ui.theme.grey-light]
+  change = "#040404 bold"
+
+[ui.theme.light]
+warning = "#050505"
+`)
+
+	want := currentVersionLine() + `
+
+[ui.theme.dark] # mine
+text = "#010101"
+  heading = "#030303"
+
+[ui.theme.grey-light]
+
+[ui.theme.light]
+warning = "#050505"
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheEighteenthConfigFormatRemovesADottedChangeColour(t *testing.T) {
+	written := migratedConfig(t, `version = 17
+ui.theme.light.change = "#010203"
+
+[ui.theme]
+grey-dark.change = "#040506"
+grey-dark.heading = "#040506"
+
+[ui]
+theme.dark.change = "#070809"
+`)
+
+	want := currentVersionLine() + `
+
+[ui.theme]
+grey-dark.heading = "#040506"
+
+[ui]
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheEighteenthConfigFormatPaintsAToolThatUsedTheChangeColourAsText(t *testing.T) {
+	written := migratedConfig(t, `version = 17
+
+[ui.theme.tool]
+bash.default = { name = "$", paint = "change", focus = "Change" }
+
+[ui.theme.tool.task]
+default = { paint = 'change' } # gold
+stop = { name = "change", paint = "danger" }
+
+[ui.theme.tool.forward.list]
+paint = " change "
+focus = "#010203"
+`)
+
+	want := currentVersionLine() + `
+
+[ui.theme.tool]
+bash.default = { name = "$", paint = "text", focus = "text" }
+
+[ui.theme.tool.task]
+default = { paint = "text" } # gold
+stop = { name = "change", paint = "danger" }
+
+[ui.theme.tool.forward.list]
+paint = "text"
+focus = "#010203"
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheEighteenthConfigFormatLeavesCommentsAndOtherTablesAlone(t *testing.T) {
+	original := `version = 17
+
+# [ui.theme.dark]
+# change = "#010101"
+
+[ui.theme.sepia]
+change = "#020202"
+
+[other]
+change = "kept"
+paint = "change"
+`
+	written := migratedConfig(t, original)
+
+	if want := strings.Replace(original, "version = 17", currentVersionLine(), 1); written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheEighteenthConfigFormatRefusesAChangeColourItCannotRemove(t *testing.T) {
+	for name, original := range map[string]string{
+		"an inline palette": "version = 17\n\n[ui.theme]\ndark = { change = \"#010203\" }\n",
+		"a quoted key":      "version = 17\n\n[ui.theme.dark]\n\"change\" = \"#010203\"\n",
+	} {
+		path := configFile(t, original)
+
+		_, _, err := migrate.MigrateConfig(migrate.ConfigOptions{Path: path})
+		if err == nil || !strings.Contains(err.Error(), "remove it by hand") {
+			t.Fatalf("%s: got %v, want a refusal naming what to do", name, err)
+		}
+		if body, _ := os.ReadFile(path); string(body) != original { //nolint:gosec // the test's own path
+			t.Errorf("%s: a refused migration rewrote the config:\n%s", name, body)
+		}
+	}
+}
+
+func TestAConfigMigratedOffTheChangeColourLoadsWithNothingUnknown(t *testing.T) {
+	path := configFile(t, `version = 17
+
+[ui.theme.dark]
+change = "#010203"
+heading = "#040506"
+
+[ui.theme.tool.task]
+default = { paint = "change" }
+stop = { paint = "danger" }
+`)
+	if _, _, err := migrate.MigrateConfig(migrate.ConfigOptions{Path: path}); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := config.Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := loaded.Ui.Theme.Dark.Heading; got != "#040506" {
+		t.Errorf("got dark heading %q", got)
+	}
+	resolved := loaded.Ui.Theme.Tool.Resolved()
+	for kind, want := range map[string]style.ToolPaint{
+		"task":         "text",
+		"task_restart": "text",
+		"task_stop":    "danger",
+	} {
+		if got := resolved[kind].Paint; got != want {
+			t.Errorf("%s is painted %q, want %q", kind, got, want)
+		}
+	}
+	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+		t.Errorf("the migrated config has unknown settings: %v", unknown)
 	}
 }

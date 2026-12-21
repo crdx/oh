@@ -190,7 +190,6 @@ func TestOnlyTheFocusedPartOfArgumentsIsPainted(t *testing.T) {
 	label := Label{
 		Name:     "read",
 		Subject:  "cmd/oh/draw.go",
-		ReadOnly: true,
 		Emphasis: tool.Emphasis{Kind: tool.EmphasisFocus, Value: "draw.go"},
 	}
 	want := style.Call("read") + " " + style.Subtle("cmd/oh/") + style.Subject("draw.go")
@@ -207,7 +206,7 @@ func TestALeadingFocusIsPaintedFromTheStartAlone(t *testing.T) {
 			Subject:  name + ":8080",
 			Emphasis: tool.Emphasis{Kind: tool.EmphasisLead, Value: name},
 		}
-		want := style.ChangingCall("start") + " " + style.Subject(name) + style.Subtle(":8080")
+		want := style.Call("start") + " " + style.Subject(name) + style.Subtle(":8080")
 
 		if got := label.Render(); got != want {
 			t.Errorf("%s: got %q, want %q", name, got, want)
@@ -237,7 +236,7 @@ func TestArgumentsWithSyntaxAreHighlighted(t *testing.T) {
 		Subject:  "echo one && true",
 		Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
 	}
-	want := style.ChangingCall("bash") + " " + markdown.Highlight(label.Subject, label.Subject, "bash", false)
+	want := style.Call("bash") + " " + markdown.Highlight(label.Subject, label.Subject, "bash", false)
 
 	if got := label.Render(); got != want {
 		t.Errorf("got %q, want %q", got, want)
@@ -253,7 +252,7 @@ func TestAContinuedBashCommandUsesTheOrdinaryBashLabel(t *testing.T) {
 	}
 	label := Label{Name: "task", Subject: "check", Continuation: []Label{bashLabel}}
 
-	want := style.ChangingCall("task") + " " + style.Subject("check") + " " + bashLabel.Render()
+	want := style.Call("task") + " " + style.Subject("check") + " " + bashLabel.Render()
 	if got := label.Render(); got != want {
 		t.Errorf("got %q, want the exact bash label after the task name", got)
 	}
@@ -269,7 +268,7 @@ func TestSyntaxCanBeHighlightedFromSourceBeyondTheDisplayedSubject(t *testing.T)
 			Source: "cat <<'EOF'\nhello\nEOF",
 		},
 	}
-	want := style.ChangingCall("bash") + " " + style.Function("cat") + style.Block(" ") +
+	want := style.Call("bash") + " " + style.Function("cat") + style.Block(" ") +
 		style.Operator("<<") + style.Block("'EOF'")
 
 	if got := label.Render(); got != want {
@@ -426,19 +425,11 @@ func TestAPathInTheDetailCanBeFocused(t *testing.T) {
 		Qualifier: "in cmd/oh/draw.go",
 		Emphasis:  tool.Emphasis{Kind: tool.EmphasisFocus, Value: "draw.go"},
 	}
-	want := style.ChangingCall("grep") + " " + style.Subject("text") + " " +
+	want := style.Call("grep") + " " + style.Subject("text") + " " +
 		style.Qualifier("in cmd/oh/") + style.Subject("draw.go")
 
 	if got := label.Render(); got != want {
 		t.Errorf("got %q, want %q", got, want)
-	}
-}
-
-func TestALabelIsColouredByWhetherItsCallWrites(t *testing.T) {
-	label := Label{Name: "write", Subject: "main.go"}
-
-	if got := label.Render(); got != style.ChangingCall("write")+" "+style.Subject("main.go") {
-		t.Errorf("expected a call that writes to be painted as one, got %q", got)
 	}
 }
 

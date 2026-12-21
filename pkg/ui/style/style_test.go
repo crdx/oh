@@ -98,7 +98,6 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 		CodeComment:  "#121212",
 		DiffAdded:    "#131313",
 		DiffRemoved:  "#141414",
-		Change:       "#151515",
 	}}))
 
 	roles := map[string]map[string]Style{
@@ -176,7 +175,6 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 		"38;2;18;18;18": {"comment": Comment},
 		"38;2;19;19;19": {"inserted text": InsertedText},
 		"38;2;20;20;20": {"deleted text": DeletedText},
-		"38;2;21;21;21": {"changing call": ChangingCall},
 	}
 
 	for sequence, styles := range roles {
@@ -223,7 +221,7 @@ func TestAToolAppearanceCanConfigureItsNameAndPaints(t *testing.T) {
 	}}
 	t.Cleanup(ApplyTheme(theme))
 
-	name, nameStyle, focusStyle := ToolCallAppearance("skill", "read", true)
+	name, nameStyle, focusStyle := ToolCallAppearance("skill", "read")
 	if name != "consult-chart" {
 		t.Errorf("got name %q", name)
 	}
@@ -236,26 +234,38 @@ func TestAToolAppearanceCanConfigureItsNameAndPaints(t *testing.T) {
 }
 
 func TestAnUnknownToolAppearanceUsesItsCallDefaults(t *testing.T) {
-	name, readStyle, _ := ToolCallAppearance("custom", "inspect", true)
-	if name != "inspect" || readStyle("call") != Call("call") {
-		t.Errorf("got %q and %q", name, readStyle("call"))
+	enableColor(t)
+
+	name, nameStyle, focusStyle := ToolCallAppearance("custom", "inspect")
+	if name != "inspect" || nameStyle("call") != Call("call") {
+		t.Errorf("got %q and %q", name, nameStyle("call"))
 	}
-	_, changeStyle, _ := ToolCallAppearance("custom", "change", false)
-	if changeStyle("call") != ChangingCall("call") {
-		t.Errorf("got change style %q", changeStyle("call"))
+	if got, want := focusStyle("focus"), Subject("focus"); got != want {
+		t.Errorf("got focus paint %q, want %q", got, want)
 	}
 }
 
-func TestObservationalActionsUseNormalPaintWithinToolsThatMayChangeThings(t *testing.T) {
+func TestEveryActionOfAToolThatSetsNoPaintUsesNormalPaint(t *testing.T) {
 	enableColor(t)
 
 	for _, kind := range []string{
+		"write",
+		"edit",
+		"task",
+		"task_restart",
+		"task_stop",
+		"task_discard",
 		"task_status",
 		"task_output",
 		"task_list",
+		"subagent_start",
+		"subagent_send",
+		"subagent_stop",
+		"forward_add",
+		"forward_remove",
 		"forward_list",
 	} {
-		_, nameStyle, _ := ToolCallAppearance(kind, "", false)
+		_, nameStyle, _ := ToolCallAppearance(kind, "")
 		if got, want := nameStyle("call"), Normal("call"); got != want {
 			t.Errorf("%s used %q, want normal paint %q", kind, got, want)
 		}
@@ -502,7 +512,7 @@ func TestEveryForwardKindHasItsOwnDefaultName(t *testing.T) {
 		"forward_remove": "close",
 		"forward_list":   "list",
 	} {
-		if name, _, _ := ToolCallAppearance(kind, "recorded", false); name != want {
+		if name, _, _ := ToolCallAppearance(kind, "recorded"); name != want {
 			t.Errorf("%s is named %q, want %q", kind, name, want)
 		}
 	}
@@ -532,7 +542,7 @@ func TestAnActionInheritsItsToolsPaintsAndIsNamedAfterItself(t *testing.T) {
 		"tool_stop": {name: "halt", paint: Failure, focus: Info},
 		"tool_look": {name: "look", paint: Normal, focus: Info},
 	} {
-		name, nameStyle, focusStyle := ToolCallAppearance(kind, "recorded", false)
+		name, nameStyle, focusStyle := ToolCallAppearance(kind, "recorded")
 		if name != want.name {
 			t.Errorf("%s is named %q, want %q", kind, name, want.name)
 		}
@@ -571,17 +581,22 @@ func TestEveryBuiltInToolKindKeepsItsNameAndPaint(t *testing.T) {
 		"skill":             {Name: "load", Paint: "skill", Focus: "skill"},
 		"bash":              {Name: "$", Paint: "info"},
 		"bash_host_network": {Name: "$", Paint: "danger"},
-		"task":              {Name: "manage", Paint: "change"},
-		"task_status":       {Name: "status", Paint: "text"},
-		"task_output":       {Name: "cat", Paint: "text"},
-		"task_restart":      {Name: "restart", Paint: "change"},
-		"task_discard":      {Name: "discard", Paint: "change"},
-		"task_stop":         {Name: "stop", Paint: "change"},
-		"task_list":         {Name: "list", Paint: "text"},
-		"forward":           {Name: "forward", Paint: "change"},
-		"forward_add":       {Name: "forward", Paint: "change"},
-		"forward_remove":    {Name: "close", Paint: "change"},
-		"forward_list":      {Name: "list", Paint: "text"},
+		"task":              {Name: "manage"},
+		"task_status":       {Name: "status"},
+		"task_output":       {Name: "cat"},
+		"task_restart":      {Name: "restart"},
+		"task_discard":      {Name: "discard"},
+		"task_stop":         {Name: "stop"},
+		"task_list":         {Name: "list"},
+		"subagent":          {Name: "subagent"},
+		"subagent_start":    {Name: "spawn"},
+		"subagent_send":     {Name: "send"},
+		"subagent_output":   {Name: "cat"},
+		"subagent_models":   {Name: "list"},
+		"forward":           {Name: "forward"},
+		"forward_add":       {Name: "forward"},
+		"forward_remove":    {Name: "close"},
+		"forward_list":      {Name: "list"},
 		"lookup":            {Name: "lookup", Paint: "info"},
 	}
 

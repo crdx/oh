@@ -43,7 +43,6 @@ type Label struct {
 	IntentLeads     bool
 	Mentions        []string
 	Aside           string
-	ReadOnly        bool
 	NameStyle       style.Style
 	FocusStyle      style.Style
 	ShowOutput      bool
@@ -402,10 +401,7 @@ func (self Label) style() style.Style {
 	if self.NameStyle != nil {
 		return self.NameStyle
 	}
-	if self.ReadOnly {
-		return style.Call
-	}
-	return style.ChangingCall
+	return style.Call
 }
 
 func Measurements(metrics *tool.ToolCallMetrics) string {

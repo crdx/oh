@@ -5231,28 +5231,6 @@ func TestTheFileASkillIsKeptInIsNotStoodOut(t *testing.T) {
 	}
 }
 
-func TestWhetherACallChangedAnythingComesFromTheToolOfTheMoment(t *testing.T) {
-	var screenOutput bytes.Buffer
-	self := &App{
-		agent:  agent.New("", quietProvider{}, []tool.Tool{slowTool("write")}),
-		screen: output.New(&screenOutput),
-	}
-	callPainter := self.newPainter(false)
-
-	callPainter.DrawEvent(agent.Event{
-		Kind:      agent.ToolCallRequestEvent,
-		ID:        "1",
-		Name:      "write",
-		Arguments: `{"path":"one.go"}`,
-		ReadOnly:  true,
-	})
-	callPainter.Close(dynamic.Done)
-
-	if want := style.ChangingCall("write"); !strings.Contains(screenOutput.String(), want) {
-		t.Errorf("got %q, want %q", screenOutput.String(), want)
-	}
-}
-
 func TestACallToAToolThatIsGoneKeepsWhatWasRecorded(t *testing.T) {
 	var screenOutput bytes.Buffer
 	self := &App{

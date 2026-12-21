@@ -70,7 +70,6 @@ func describeKnownTool(
 	rendering agent.FallbackRendering,
 	calledTool tool.Tool,
 ) (agent.FallbackRendering, time.Duration) {
-	rendering.ReadOnly = calledTool.ReadOnly()
 	rendering.MarksSuccess = tool.MarksSuccess(calledTool)
 	parsedToolCall, err := calledTool.Parse(event.Arguments)
 	if err == nil {
@@ -127,7 +126,7 @@ func labelFrom(name string, rendering agent.FallbackRendering, timeLimit time.Du
 		PathLine:   rendering.PathLine,
 		Emphasis:   rendering.Emphasis,
 		ShowOutput: rendering.ShowOutput,
-	}, name, rendering.ReadOnly)
+	}, name)
 	label.TimeLimit = timeLimit
 	label.Intent = rendering.Intent
 	label.IntentLeads = intentLeads(rendering.RenderingKind)
@@ -137,14 +136,14 @@ func labelFrom(name string, rendering agent.FallbackRendering, timeLimit time.Du
 	label.lineRange = rendering.PathLine
 	label.Continuation = make([]Label, 0, len(rendering.Continuation))
 	for _, part := range rendering.Continuation {
-		label.Continuation = append(label.Continuation, getLabel(part, part.Kind, false))
+		label.Continuation = append(label.Continuation, getLabel(part, part.Kind))
 	}
 
 	return label
 }
 
 func LabelForRendering(rendering tool.CallRendering) Label {
-	label := getLabel(rendering, rendering.Kind, false)
+	label := getLabel(rendering, rendering.Kind)
 	label.lineRange = rendering.PathLine
 	return label
 }
@@ -162,14 +161,13 @@ func intentLeads(renderingKind string) bool {
 	}
 }
 
-func getLabel(rendering tool.CallRendering, fallbackName string, isReadOnly bool) Label {
-	name, nameStyle, focusStyle := style.ToolCallAppearance(rendering.Kind, fallbackName, isReadOnly)
+func getLabel(rendering tool.CallRendering, fallbackName string) Label {
+	name, nameStyle, focusStyle := style.ToolCallAppearance(rendering.Kind, fallbackName)
 	return Label{
 		Name:       name,
 		Subject:    rendering.Subject,
 		Emphasis:   rendering.Emphasis,
 		Qualifier:  rendering.Qualifier,
-		ReadOnly:   isReadOnly,
 		NameStyle:  nameStyle,
 		FocusStyle: focusStyle,
 		ShowOutput: rendering.ShowOutput,
@@ -177,6 +175,6 @@ func getLabel(rendering tool.CallRendering, fallbackName string, isReadOnly bool
 }
 
 func ToolMark(kind string) (string, style.Style) {
-	name, nameStyle, _ := style.ToolCallAppearance(kind, "", false)
+	name, nameStyle, _ := style.ToolCallAppearance(kind, "")
 	return name, nameStyle
 }

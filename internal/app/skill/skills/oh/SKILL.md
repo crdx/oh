@@ -119,7 +119,6 @@ The decorations are `bold`, `faint`, `italic`, `underline`, `blink`, `reverse`, 
 | `warning`       | writes, changes, a stopped turn, a dirty git tree     |
 | `danger`        | failures, hazards, a costly turn, a troubled git tree |
 | `heading`       | headings                                              |
-| `change`        | names of calls to tools that may change something     |
 | `link`          | links                                                 |
 | `skill`         | skill names in a tool call                            |
 | `inline_code`   | inline code                                           |
@@ -145,7 +144,6 @@ The decorations are `bold`, `faint`, `italic`, `underline`, `blink`, `reverse`, 
 | `warning`       | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
 | `danger`        | `#cc6666` | `#ffb8b8`   | `#761616`    | `#b83c3c` |
 | `heading`       | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
-| `change`        | `#cfad00` | `#ffe27a`   | `#563f00`    | `#8f6a00` |
 | `link`          | `#81a2be` | `#bcdcff`   | `#1c3d63`    | `#3d6d9a` |
 | `skill`         | `#e0a0c0` | `#ffcce0`   | `#6a1f48`    | `#a83d72` |
 | `inline_code`   | `#c08050` | `#ffc49a`   | `#6a3210`    | `#a65d2e` |
@@ -180,7 +178,7 @@ user_bg = "#f0ece4"
 
 An action inherits `paint` and `focus` from its tool's `default`, and is named after its own key unless it sets a `name`, so `start = {}` says "the tool's paint, called start". A tool with no actions takes only a `default`. Every action key is read as an action, so `default` is reserved and no tool has an action called `default`, `name`, `paint`, or `focus`.
 
-A paint is either a direct theme paint or one of `text`, `dim`, `accent`, `success`, `info`, `warning`, `danger`, `change`, and `skill`. A direct paint takes the same colour and decorations as an ordinary theme value.
+A paint is either a direct theme paint or one of `text`, `dim`, `accent`, `success`, `info`, `warning`, `danger`, and `skill`. A direct paint takes the same colour and decorations as an ordinary theme value.
 
 ```toml
 [ui.theme.tool.skill]
@@ -198,31 +196,31 @@ remove = { name = "close-gangway", paint = "danger" }
 
 | Tool      | Action         | Default name | Default paint | Focus  |
 |-----------|----------------|--------------|---------------|--------|
-| `read`    | `default`      | `read`       | call default  | accent |
+| `read`    | `default`      | `read`       | `text`        | accent |
 | `skill`   | `default`      | `load`       | `skill`       | skill  |
-| `ls`      | `default`      | `ls`         | call default  | accent |
-| `find`    | `default`      | `find`       | call default  | accent |
-| `grep`    | `default`      | `grep`       | call default  | accent |
-| `write`   | `default`      | `write`      | call default  | accent |
-| `edit`    | `default`      | `edit`       | call default  | accent |
+| `ls`      | `default`      | `ls`         | `text`        | accent |
+| `find`    | `default`      | `find`       | `text`        | accent |
+| `grep`    | `default`      | `grep`       | `text`        | accent |
+| `write`   | `default`      | `write`      | `text`        | accent |
+| `edit`    | `default`      | `edit`       | `text`        | accent |
 | `bash`    | `default`      | `$`          | `info`        | accent |
 | `bash`    | `host_network` | `$`          | `danger`      | accent |
 | `lookup`  | `default`      | `lookup`     | `info`        | accent |
 | `fetch`   | `default`      | `fetch`      | `info`        | accent |
-| `title`   | `default`      | `title`      | call default  | accent |
-| `task`    | `default`      | `manage`     | `change`      | accent |
+| `title`   | `default`      | `title`      | `text`        | accent |
+| `task`    | `default`      | `manage`     | `text`        | accent |
 | `task`    | `status`       | `status`     | `text`        | accent |
 | `task`    | `output`       | `cat`        | `text`        | accent |
-| `task`    | `restart`      | `restart`    | `change`      | accent |
-| `task`    | `discard`      | `discard`    | `change`      | accent |
-| `task`    | `stop`         | `stop`       | `change`      | accent |
+| `task`    | `restart`      | `restart`    | `text`        | accent |
+| `task`    | `discard`      | `discard`    | `text`        | accent |
+| `task`    | `stop`         | `stop`       | `text`        | accent |
 | `task`    | `list`         | `list`       | `text`        | accent |
-| `forward` | `default`      | `forward`    | `change`      | accent |
-| `forward` | `add`          | `forward`    | `change`      | accent |
-| `forward` | `remove`       | `close`      | `change`      | accent |
+| `forward` | `default`      | `forward`    | `text`        | accent |
+| `forward` | `add`          | `forward`    | `text`        | accent |
+| `forward` | `remove`       | `close`      | `text`        | accent |
 | `forward` | `list`         | `list`       | `text`        | accent |
 
-The call default is `text` for a read-only tool and `change` for a tool that may change something. A tool's `default` is also the malformed-call fallback for `task` and `forward`; valid calls use their action. An unlisted custom or removed tool keeps its recorded name and uses that same default, and a custom tool is themed the same way, by its own name.
+A tool that sets no paint draws its name in `text`. A tool's `default` is also the malformed-call fallback for `task` and `forward`; valid calls use their action. An unlisted custom or removed tool keeps its recorded name and is drawn in `text` too, and a custom tool is themed the same way, by its own name.
 
 A tool records its semantic kind rather than its themed name, joining the tool and the action with an underscore as in `task_restart`, so changing `task.restart` rewrites old and new restart calls alike when the conversation replays. `skill` is an ordinary tool: its `load` name and mauve paint come entirely from this table rather than a renderer exception. Its subject remains the complete linked skill path.
 

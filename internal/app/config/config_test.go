@@ -1323,9 +1323,9 @@ func TestAToolDefaultReachesEveryActionThatSetsNothingOfItsOwn(t *testing.T) {
 		"task":         "danger",
 		"task_stop":    "danger",
 		"task_restart": "danger",
-		"task_status":  "text",
-		"task_output":  "text",
-		"task_list":    "text",
+		"task_status":  "danger",
+		"task_output":  "danger",
+		"task_list":    "danger",
 	} {
 		if got := resolved[kind].Paint; got != want {
 			t.Errorf("%s is painted %q, want %q", kind, got, want)
@@ -1334,7 +1334,7 @@ func TestAToolDefaultReachesEveryActionThatSetsNothingOfItsOwn(t *testing.T) {
 	if got := resolved["task_output"].Name; got != "cat" {
 		t.Errorf("the output action was renamed %q", got)
 	}
-	if got := resolved["forward_add"].Paint; got != "change" {
+	if got := resolved["forward_add"].Paint; got != "" {
 		t.Errorf("another tool was repainted %q", got)
 	}
 }
@@ -1347,8 +1347,8 @@ func TestAnActionCanBeRestyledAlone(t *testing.T) {
 	`)
 
 	resolved := config.Ui.Theme.Tool.Resolved()
-	if got := resolved["task_restart"]; got.Name != "launch" || got.Paint != "change" {
-		t.Errorf("task_restart resolves to %+v, want the new name and the inherited paint", got)
+	if got := resolved["task_restart"]; got.Name != "launch" || got.Paint != "" {
+		t.Errorf("task_restart resolves to %+v, want the new name and no paint of its own", got)
 	}
 	if got := resolved["task_output"]; got.Name != "cat" || got.Paint != "dim" {
 		t.Errorf("task_output resolves to %+v, want the default name and the new paint", got)
@@ -1419,7 +1419,7 @@ func TestLoadingAConfigDoesNotChangeTheBuiltInTheme(t *testing.T) {
 	if got := style.DefaultTheme().Tool["task"].Actions["restart"].Name; got != "restart" {
 		t.Errorf("a loaded config changed the built-in theme: %q", got)
 	}
-	if got := style.DefaultTheme().Tool["task"].Default.Paint; got != "change" {
+	if got := style.DefaultTheme().Tool["task"].Default.Paint; got != "" {
 		t.Errorf("a loaded config changed the built-in paint to %q", got)
 	}
 }

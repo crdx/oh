@@ -24,10 +24,9 @@ var (
 	Normal Style = text()
 	Dim    Style = dim()
 
-	Answer       Style = Normal
-	Call         Style = Normal
-	ChangingCall Style = changingCall()
-	TypedInput   Style = Normal
+	Answer     Style = Normal
+	Call       Style = Normal
+	TypedInput Style = Normal
 
 	PreviewLoadHint       Style = decorate(col.Italic, decorate(col.Dim, Success))
 	PreviewRunningHint    Style = decorate(col.Italic, decorate(col.Dim, Change))
@@ -348,10 +347,6 @@ func channelAlong(from uint8, to uint8, along float64) uint8 {
 
 func text() Style {
 	return themedForeground(func(theme *compiledTheme) string { return theme.text })
-}
-
-func changingCall() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.change })
 }
 
 func dim() Style {

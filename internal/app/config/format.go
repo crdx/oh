@@ -18,6 +18,7 @@ const (
 	ToolTableFormat         = 15
 	SingularConfigFormat    = 16
 	ThemeKeyFormat          = 17
+	PlainCallFormat         = 18
 
-	Format = ThemeKeyFormat
+	Format = PlainCallFormat
 )

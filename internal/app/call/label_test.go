@@ -414,7 +414,6 @@ func TestASkillReadUsesItsStoredSemanticRendering(t *testing.T) {
 		FocusStyle: style.Skill,
 		Subject:    "/skills/guard-basics/SKILL.md",
 		Emphasis:   tool.Emphasis{Kind: tool.EmphasisFocus, Value: "guard-basics"},
-		ReadOnly:   false,
 	}
 
 	if got := label.Render(); got != want.Render() {
