@@ -2,9 +2,9 @@
 \e[48;2;52;53;65m find the logs and the Go files from here, then search them                                         \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\find\e]8;;\e\\ \e[38;2;192;128;80m./*.log\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call-2&session=tame-impala\e\\find\e]8;;\e\\ \e[38;2;192;128;80m./**/*.go\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call-3&session=tame-impala\e\\grep\e]8;;\e\\ \e[38;2;201;166;212m^\e[0m\e[38;2;150;152;150mpackage\e[0m \e[38;2;150;152;150m./\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mFinding files\e[0m\e[0m \e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\find\e]8;;\e\\ \e[38;2;192;128;80m./*.log\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mFinding files\e[0m\e[0m \e]8;;oh://tool-result?call=call-2&session=tame-impala\e\\find\e]8;;\e\\ \e[38;2;192;128;80m./**/*.go\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mDonning spectacles\e[0m\e[0m \e]8;;oh://tool-result?call=call-3&session=tame-impala\e\\grep\e]8;;\e\\ \e[38;2;201;166;212m^\e[0m\e[38;2;150;152;150mpackage\e[0m \e[38;2;150;152;150m./\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 Found them.\e[?25h\e[?2026l\r
 \r

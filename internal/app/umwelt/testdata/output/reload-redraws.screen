@@ -1,14 +1,14 @@
 === a thought beside its call, set apart by the grouping, after the reload ===
 Checking the parser
 
-read one.go –
+Reading file read one.go –
 
 ── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
 
 ── workspace ───────────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
 === a thought beside its call, set apart by the grouping, before the reload ===
 Checking the parser
-read one.go –
+Reading file read one.go –
 
 ── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
 
@@ -18,14 +18,14 @@ A heading
 
 • first
 • second
-read one.go –
+Reading file read one.go –
 
 ── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
 
 ── workspace ───────────────────────────── tame-impala 🦌 ───────────────────────────── usage n/a ──
 === a thought, drawn as Markdown, before the reload ===
 A heading • first • second
-read one.go –
+Reading file read one.go –
 
 ── ·✦· ─ rxw snlg ─────────────────────────────────────────────────── GPT Sol 5.6 ▫▫▫▪·· ─ ?% 0/? ──
 

@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/dynamic"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/pkg/agent"
@@ -51,6 +52,10 @@ func taskCall(id string, kind string, name string) agent.Event {
 	}
 }
 
+func stockIntentOf(event agent.Event) string {
+	return call.LabelFor(event, nil, nil).StockIntent
+}
+
 func settledCall(id string) agent.Event {
 	return agent.Event{Kind: agent.ToolCallResultEvent, ID: id, Name: "task", Status: agent.SuccessStatus}
 }
@@ -73,8 +78,8 @@ func TestACallNamingATaskLeadsWithItsIntent(t *testing.T) {
 	if !strings.Contains(drawn, "Serving the documentation locally status docs") {
 		t.Errorf("drew %q, want the task's intent ahead of the call naming it", drawn)
 	}
-	if !strings.Contains(drawn, "\nstatus other") {
-		t.Errorf("drew %q, want no intent for a task nobody started", drawn)
+	if !strings.Contains(drawn, "\n"+stockIntentOf(taskCall("3", "task_status", "other"))+" status other") {
+		t.Errorf("drew %q, want the stock intent for a task nobody started", drawn)
 	}
 }
 
@@ -105,8 +110,8 @@ func TestACallThatRanAsNoTaskIntroducesNothing(t *testing.T) {
 		taskCall("2", "task_status", "docs"), settledCall("2"),
 	))
 
-	if !strings.Contains(drawn, "\nstatus docs") {
-		t.Errorf("drew %q, want no intent for a name no result gave a task", drawn)
+	if !strings.Contains(drawn, "\n"+stockIntentOf(taskCall("2", "task_status", "docs"))+" status docs") {
+		t.Errorf("drew %q, want the stock intent for a name no result gave a task", drawn)
 	}
 }
 

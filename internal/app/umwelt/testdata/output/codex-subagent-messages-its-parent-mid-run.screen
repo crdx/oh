@@ -2,10 +2,10 @@
  start a subagent and keep working
 
 
-spawn subagent · codex/gpt-5.6-sol@medium (Finding where the parser lives)
-probe probe 1L
+Finding where the parser lives spawn subagent · codex/gpt-5.6-sol@medium
+Running tool probe probe 1L
 Finding where the parser lives adder 🐍 interjected
-send tame-adder (Finding where the parser lives)
+Finding where the parser lives send tame-adder
 
 Asked it to check the tests too.
 

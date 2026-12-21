@@ -725,7 +725,7 @@ Available after the reset.
  rebuild the prompt cache halfway through the turn
 
 
-work work 1L
+Running tool work work 1L
 
 The cache went cold on that request.
 

@@ -2,8 +2,8 @@
 \e[48;2;52;53;65m find Go files in the foreground, then find log files in the background                             \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\find\e]8;;\e\\ \e[38;2;192;128;80m*.go\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call-2&session=tame-impala\e\\find\e]8;;\e\\ \e[38;2;192;128;80m*.log\e[0m \e[38;2;150;152;150mbackgrounded (named "logs"); end your turn to wait\e[0m\r
+\e[3m\e[38;2;150;152;150mFinding files\e[0m\e[0m \e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\find\e]8;;\e\\ \e[38;2;192;128;80m*.go\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mFinding files\e[0m\e[0m \e]8;;oh://tool-result?call=call-2&session=tame-impala\e\\find\e]8;;\e\\ \e[38;2;192;128;80m*.log\e[0m \e[38;2;150;152;150mbackgrounded (named "logs"); end your turn to wait\e[0m\r
 \e]8;;oh://task-result?ended=1787495529000000000&run=1&session=tame-impala&task=logs\e\\\e[38;2;192;128;80mlogs\e[0m\e]8;;\e\\ \e[38;2;150;152;150m(find)\e[0m \e[38;2;76;154;44m✓\e[0m\r
 \r
 The foreground search found main.go. The background search found server.log.\e[?25h\e[?2026l\r

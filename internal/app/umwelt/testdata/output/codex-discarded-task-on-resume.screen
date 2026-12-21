@@ -8,7 +8,7 @@ I will remember the task history.
  start another build in the background
 
 
-$ release build ✓ backgrounded (named "bash-1"); end your turn to wait
+Running command $ release build ✓ backgrounded (named "bash-1"); end your turn to wait
 bash-1 ✗ exited 1
 
 The new build used the next unused task ID and reported its failure.

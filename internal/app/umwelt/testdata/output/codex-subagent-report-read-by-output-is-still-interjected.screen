@@ -2,8 +2,8 @@
  ask two subagents and read the first
 
 
-spawn 2 subagents · 2× codex/gpt-5.6-sol@medium
-cat tame-adder 4L ~100t (Finding where the config loads)
+Sharing the work between subagents spawn 2 subagents · 2× codex/gpt-5.6-sol@medium
+Finding where the config loads cat tame-adder 4L ~100t
 
 The loader is in config.go; the parser report will follow.
 

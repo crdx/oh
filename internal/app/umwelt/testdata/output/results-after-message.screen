@@ -167,8 +167,8 @@ spinner.
 
 Taking them together.
 
-read screen.go 3L
-grep spinner *.go 1L
+Reading file read screen.go 3L
+Donning spectacles grep spinner *.go 1L
 docs (bash) ✓ 12s
 
 Both still mention the spinner.

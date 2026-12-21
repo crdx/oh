@@ -662,10 +662,8 @@ func (self *Picasso) addCall(event agent.Event) {
 }
 
 func (self *Picasso) reminded(label call.Label) call.Label {
-	if recalledIntents := self.introductions.recall(label.Mentions); label.IntentLeads && label.Intent == "" {
-		label.Intent = recalledIntents
-	} else {
-		label.Aside = recalledIntents
+	if label.ModelIntent == "" {
+		label.ModelIntent = self.introductions.recall(label.Mentions)
 	}
 
 	return label
@@ -718,7 +716,7 @@ func (self *Picasso) noticeDrawing() NoticeDrawing {
 
 func taskRow(completion taskrecord.Completion, sessionName string) dynamic.FinishedRow {
 	snapshot := completion.Snapshot
-	label := call.Label{Name: snapshot.ID, NameStyle: style.Code, Intent: completion.Intent(), IntentLeads: true}
+	label := call.Label{Name: snapshot.ID, NameStyle: style.Code, ModelIntent: completion.Intent()}
 	if toolName := strutil.Flatten(snapshot.ToolName); toolName != "" && !snapshot.HasGeneratedToolName() {
 		label.Qualifier = "(" + toolName + ")"
 	}
@@ -750,8 +748,7 @@ func subagentRow(report subagentrecord.Report, introductions *Introductions, ses
 		Name:        animal,
 		NameStyle:   style.Code,
 		Qualifier:   session.Emoji(report.Name),
-		Intent:      introductions.SubagentIntent(report.Name),
-		IntentLeads: true,
+		ModelIntent: introductions.SubagentIntent(report.Name),
 	}
 	if alias := strutil.Flatten(introductions.SubagentAlias(report.Name)); alias != "" {
 		label.Qualifier = strutil.JoinNonEmpty(label.Qualifier, "("+alias+")")
@@ -1082,7 +1079,7 @@ func (self *Picasso) mark(event agent.Event) {
 		mentioningLabel.ResultURI = label.ResultURI
 		self.mentioningRows[index] = mentioningLabel
 	}
-	self.introduce(event.Task, label.Intent, index)
+	self.introduce(event.Task, label.ModelIntent, index)
 
 	self.toolBlock.FinaliseRowWithLabel(
 		index,

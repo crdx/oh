@@ -1,41 +1,41 @@
 === a notice beside a region taller than the terminal ===
-read
+Reading file read
 ⋮ 1 more block · 30 lines
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === a notice beside a region taller than the terminal, sealed ===
-read
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
-read –
+Reading file read
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
+Reading file read –
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -47,11 +47,11 @@ build (bash) ✗ exited 2
 
 
 Forwarding each port in turn.
-forward 8001
-forward 8002
-forward 8003
-forward 8004
-forward 8005
+Managing forwards forward 8001
+Managing forwards forward 8002
+Managing forwards forward 8003
+Managing forwards forward 8004
+Managing forwards forward 8005
 
 
  🤖 Port 8001 is now forwarded to http://127.27.192.223:8001.
@@ -73,22 +73,22 @@ Taking the four of them together rather than one after another.
 
 Let me get the shape of this first.
 
-ls 7L
-find **/*.go 2L
-find **/*.toml 1L
-grep package *.go 2L
+Reading directory ls 7L
+Finding files find **/*.go 2L
+Finding files find **/*.toml 1L
+Donning spectacles grep package *.go 2L
 Three searches, all at once.
 
 Now to find where the drawing happens.
 
-grep spinner *.go 1L
-grep footer *.go 1L
-grep cursor *.go 1L
+Donning spectacles grep spinner *.go 1L
+Donning spectacles grep footer *.go 1L
+Donning spectacles grep cursor *.go 1L
 
 One more pair, and one of them will not be there.
 
-ls 7L
-read nowhere/at/all.go ✗ nowhere/at/all.go: no such file or directory
+Reading directory ls 7L
+Reading file read nowhere/at/all.go ✗ nowhere/at/all.go: no such file or directory
 
 That is the lot: four together, then three together, then a pair where only one of them could be
 answered.

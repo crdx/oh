@@ -2,16 +2,16 @@
 \e[48;2;52;53;65m start two subagents and steer them while they run                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mspawn\e[0m\e]8;;\e\\ \e[38;2;192;128;80m2 subagents · 2× codex/gpt-5.6-sol@medium\e[0m\r
-\e]8;;oh://tool-result?call=toolu_2&session=tame-impala\e\\\e[38;2;207;173;0msend\e[0m\e]8;;\e\\ \e[38;2;192;128;80mtame-adder\e[0m \e[3m\e[38;2;150;152;150m(Finding the largest workspace file)\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=toolu_3&session=tame-impala\e\\\e[38;2;207;173;0msend\e[0m\e]8;;\e\\ \e[38;2;192;128;80mtame-alpaca\e[0m \e[3m\e[38;2;150;152;150m(Finding where the config loads)\e[0m\e[0m\r
+\e[3m\e[38;2;150;152;150mSharing the work between subagents\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\spawn\e]8;;\e\\ \e[38;2;192;128;80m2 subagents · 2× codex/gpt-5.6-sol@medium\e[0m\r
+\e[3m\e[38;2;150;152;150mFinding the largest workspace file\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_2&session=tame-impala\e\\send\e]8;;\e\\ \e[38;2;192;128;80mtame-adder\e[0m\r
+\e[3m\e[38;2;150;152;150mFinding where the config loads\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_3&session=tame-impala\e\\send\e]8;;\e\\ \e[38;2;192;128;80mtame-alpaca\e[0m\r
 \r
 Both are working.\r
 \r
 \e[3m\e[38;2;150;152;150mFinding the largest workspace file\e[0m\e[0m \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\\e[38;2;192;128;80madder\e[0m\e]8;;\e\\ \e[38;2;150;152;150m🐍\e[0m \e[38;2;76;154;44m✓\e[0m\r
 \e[3m\e[38;2;150;152;150mFinding where the config loads\e[0m\e[0m \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-alpaca\e\\\e[38;2;192;128;80malpaca\e[0m\e]8;;\e\\ \e[38;2;150;152;150m🦙\e[0m \e[38;2;76;154;44m✓\e[0m\r
-\e]8;;oh://tool-result?call=toolu_4&session=tame-impala\e\\status\e]8;;\e\\ \e[38;2;192;128;80mall\e[0m\r
-\e]8;;oh://tool-result?call=toolu_5&session=tame-impala\e\\cat\e]8;;\e\\ \e[38;2;192;128;80mall\e[0m \e[38;2;150;152;150m10L ~300t\e[0m\r
+\e[3m\e[38;2;150;152;150mChecking subagents\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_4&session=tame-impala\e\\status\e]8;;\e\\ \e[38;2;192;128;80mall\e[0m\r
+\e[3m\e[38;2;150;152;150mReading subagent output\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_5&session=tame-impala\e\\cat\e]8;;\e\\ \e[38;2;192;128;80mall\e[0m \e[38;2;150;152;150m10L ~300t\e[0m\r
 \r
 Both answered everything they were sent.\e[?25h\e[?2026l\r
 \r
@@ -19,7 +19,7 @@ Both answered everything they were sent.\e[?25h\e[?2026l\r
 \e[48;2;52;53;65m how did they get on?                                                                               \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-status \e[38;2;192;128;80mall\e[0m\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=toolu_6&session=tame-impala\e\\status\e]8;;\e\\ \e[38;2;192;128;80mall\e[0m\e[K\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[10C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rcat \e[38;2;192;128;80mall\e[0m\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=toolu_7&session=tame-impala\e\\cat\e]8;;\e\\ \e[38;2;192;128;80mall\e[0m \e[38;2;150;152;150m8L ~200t\e[0m\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mChecking subagents\e[0m\e[0m status \e[38;2;192;128;80mall\e[0m\e[K\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mChecking subagents\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_6&session=tame-impala\e\\status\e]8;;\e\\ \e[38;2;192;128;80mall\e[0m\e[K\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading subagent output\e[0m\e[0m cat \e[38;2;192;128;80mall\e[0m\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading subagent output\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_7&session=tame-impala\e\\cat\e]8;;\e\\ \e[38;2;192;128;80mall\e[0m \e[38;2;150;152;150m8L ~200t\e[0m\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Both are done.\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[14C\e[?25h\e[?2026l\r

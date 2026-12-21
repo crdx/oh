@@ -79,7 +79,7 @@ e
 
 >
 === grouped panel and tool at 100 columns by 12 lines ===
-lookup query 0
+Searching the web lookup query 0
 
  🤖 The user ran the following command on the host:
 ⋮ 42 more lines
@@ -92,10 +92,10 @@ lookup query 0
 
 >
 === grouped panel and tool at 100 columns by 2 lines ===
-lookup query 0
+Searching the web lookup query 0
 >
 === grouped panel and tool at 100 columns by 24 lines ===
-lookup query 0
+Searching the web lookup query 0
 
  🤖 The user ran the following command on the host:
 ⋮ 30 more lines
@@ -120,29 +120,29 @@ lookup query 0
 
 >
 === grouped panel and tool at 100 columns by 3 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 >
 === grouped panel and tool at 100 columns by 4 lines ===
-lookup query 0
+Searching the web lookup query 0
 ⋮ 1 more block · 50 lines
 
 >
 === grouped panel and tool at 100 columns by 5 lines ===
-lookup query 0
+Searching the web lookup query 0
 ⋮ 48 more lines
     Exit code: 0
 
 >
 === grouped panel and tool at 100 columns by 6 lines ===
-lookup query 0
+Searching the web lookup query 0
 ⋮ 48 more lines
     Exit code: 0
 
 
 >
 === grouped panel and tool at 100 columns by 7 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 ⋮ 47 more lines
     Exit code: 0
@@ -150,7 +150,7 @@ lookup query 0
 
 >
 === grouped panel and tool at 100 columns by 8 lines ===
-lookup query 0
+Searching the web lookup query 0
 
  🤖 The user ran the following command on the host:
 ⋮ 46 more lines
@@ -399,7 +399,7 @@ e
 
 >
 === one call and long panel at 100 columns by 12 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
  🤖 The user ran the following command on the host:
@@ -412,10 +412,10 @@ lookup query 0
 
 >
 === one call and long panel at 100 columns by 2 lines ===
-lookup query 0
+Searching the web lookup query 0
 >
 === one call and long panel at 100 columns by 24 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
  🤖 The user ran the following command on the host:
@@ -440,29 +440,29 @@ lookup query 0
 
 >
 === one call and long panel at 100 columns by 3 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 >
 === one call and long panel at 100 columns by 4 lines ===
-lookup query 0
+Searching the web lookup query 0
 ⋮ 1 more block · 51 lines
 
 >
 === one call and long panel at 100 columns by 5 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 ⋮ 49 more lines
 
 >
 === one call and long panel at 100 columns by 6 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 ⋮ 48 more lines
     Exit code: 0
 
 >
 === one call and long panel at 100 columns by 7 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 ⋮ 48 more lines
     Exit code: 0
@@ -470,7 +470,7 @@ lookup query 0
 
 >
 === one call and long panel at 100 columns by 8 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
 ⋮ 47 more lines
@@ -719,7 +719,7 @@ lookup query 0
 
 >
 === one call and short panel at 100 columns by 12 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
  🤖 Port 3000 is now forwarded to http://127.0.0.1:3000.
@@ -727,10 +727,10 @@ lookup query 0
 
 >
 === one call and short panel at 100 columns by 2 lines ===
-lookup query 0
+Searching the web lookup query 0
 >
 === one call and short panel at 100 columns by 24 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
  🤖 Port 3000 is now forwarded to http://127.0.0.1:3000.
@@ -738,29 +738,29 @@ lookup query 0
 
 >
 === one call and short panel at 100 columns by 3 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 >
 === one call and short panel at 100 columns by 4 lines ===
-lookup query 0
+Searching the web lookup query 0
 ⋮ 1 more block · 4 lines
 
 >
 === one call and short panel at 100 columns by 5 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 ⋮ 2 more lines
 
 >
 === one call and short panel at 100 columns by 6 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
  🤖 Port 3000 is now forwarded to http://127.0.0.1:3000.
 
 >
 === one call and short panel at 100 columns by 7 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
  🤖 Port 3000 is now forwarded to http://127.0.0.1:3000.
@@ -768,7 +768,7 @@ lookup query 0
 
 >
 === one call and short panel at 100 columns by 8 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
  🤖 Port 3000 is now forwarded to http://127.0.0.1:3000.
@@ -960,53 +960,53 @@ lookup query 0
 
 >
 === one call and three reports at 100 columns by 12 lines ===
-lookup query 0
+Searching the web lookup query 0
 0 ✓
 1 ✓
 2 ✓
 
 >
 === one call and three reports at 100 columns by 2 lines ===
-lookup query 0
+Searching the web lookup query 0
 >
 === one call and three reports at 100 columns by 24 lines ===
-lookup query 0
+Searching the web lookup query 0
 0 ✓
 1 ✓
 2 ✓
 
 >
 === one call and three reports at 100 columns by 3 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 >
 === one call and three reports at 100 columns by 4 lines ===
-lookup query 0
+Searching the web lookup query 0
 ⋮ 3 more lines
 
 >
 === one call and three reports at 100 columns by 5 lines ===
-lookup query 0
+Searching the web lookup query 0
 2 ✓
 ⋮ 2 more lines
 
 >
 === one call and three reports at 100 columns by 6 lines ===
-lookup query 0
+Searching the web lookup query 0
 0 ✓
 1 ✓
 2 ✓
 
 >
 === one call and three reports at 100 columns by 7 lines ===
-lookup query 0
+Searching the web lookup query 0
 0 ✓
 1 ✓
 2 ✓
 
 >
 === one call and three reports at 100 columns by 8 lines ===
-lookup query 0
+Searching the web lookup query 0
 0 ✓
 1 ✓
 2 ✓
@@ -1199,7 +1199,7 @@ e
 
 >
 === one call panel and notice at 100 columns by 12 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
  🤖 The user ran the following command on the host:
@@ -1212,10 +1212,10 @@ a separate bot message
 
 >
 === one call panel and notice at 100 columns by 2 lines ===
-lookup query 0
+Searching the web lookup query 0
 >
 === one call panel and notice at 100 columns by 24 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 
  🤖 The user ran the following command on the host:
@@ -1240,29 +1240,29 @@ a separate bot message
 
 >
 === one call panel and notice at 100 columns by 3 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 >
 === one call panel and notice at 100 columns by 4 lines ===
-lookup query 0
+Searching the web lookup query 0
 ⋮ 2 more blocks · 53 lines
 
 >
 === one call panel and notice at 100 columns by 5 lines ===
-lookup query 0
+Searching the web lookup query 0
 ⋮ 49 more lines
 ⋮ 1 more block · 2 lines
 
 >
 === one call panel and notice at 100 columns by 6 lines ===
-lookup query 0
+Searching the web lookup query 0
 ⋮ 48 more lines
     Exit code: 0
 a separate bot message
 
 >
 === one call panel and notice at 100 columns by 7 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 ⋮ 49 more lines
 
@@ -1270,7 +1270,7 @@ a separate bot message
 
 >
 === one call panel and notice at 100 columns by 8 lines ===
-lookup query 0
+Searching the web lookup query 0
 
 ⋮ 48 more lines
     Exit code: 0
@@ -8839,51 +8839,51 @@ e
 
 >
 === only three calls at 100 columns by 12 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 >
 === only three calls at 100 columns by 2 lines ===
-lookup query 2
+Searching the web lookup query 2
 >
 === only three calls at 100 columns by 24 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 >
 === only three calls at 100 columns by 3 lines ===
-lookup query 2
+Searching the web lookup query 2
 
 >
 === only three calls at 100 columns by 4 lines ===
 ⋮ 2 more lines
-lookup query 2
+Searching the web lookup query 2
 
 >
 === only three calls at 100 columns by 5 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 >
 === only three calls at 100 columns by 6 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 >
 === only three calls at 100 columns by 7 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 >
 === only three calls at 100 columns by 8 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 >
 === only three calls at 12 columns by 12 lines ===
@@ -9063,9 +9063,9 @@ lookup query 2
 
 >
 === three calls and forty reports at 100 columns by 12 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 34 ✓
 35 ✓
 36 ✓
@@ -9076,12 +9076,12 @@ lookup query 2
 
 >
 === three calls and forty reports at 100 columns by 2 lines ===
-lookup query 2
+Searching the web lookup query 2
 >
 === three calls and forty reports at 100 columns by 24 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 22 ✓
 23 ✓
 24 ✓
@@ -9104,39 +9104,39 @@ lookup query 2
 
 >
 === three calls and forty reports at 100 columns by 3 lines ===
-lookup query 2
+Searching the web lookup query 2
 
 >
 === three calls and forty reports at 100 columns by 4 lines ===
-lookup query 2
+Searching the web lookup query 2
 ⋮ 40 more blocks · 42 lines
 
 >
 === three calls and forty reports at 100 columns by 5 lines ===
-lookup query 1
-lookup query 2
+Searching the web lookup query 1
+Searching the web lookup query 2
 ⋮ 40 more blocks · 41 lines
 
 >
 === three calls and forty reports at 100 columns by 6 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 ⋮ 40 more lines
 
 >
 === three calls and forty reports at 100 columns by 7 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 39 ✓
 ⋮ 39 more lines
 
 >
 === three calls and forty reports at 100 columns by 8 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 38 ✓
 39 ✓
 ⋮ 38 more lines
@@ -9383,9 +9383,9 @@ e
 
 >
 === three calls and long panel at 100 columns by 12 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 
  🤖 The user ran the following command on the host:
@@ -9396,12 +9396,12 @@ lookup query 2
 
 >
 === three calls and long panel at 100 columns by 2 lines ===
-lookup query 2
+Searching the web lookup query 2
 >
 === three calls and long panel at 100 columns by 24 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 
  🤖 The user ran the following command on the host:
@@ -9424,39 +9424,39 @@ lookup query 2
 
 >
 === three calls and long panel at 100 columns by 3 lines ===
-lookup query 2
+Searching the web lookup query 2
 
 >
 === three calls and long panel at 100 columns by 4 lines ===
-lookup query 2
+Searching the web lookup query 2
 ⋮ 1 more block · 53 lines
 
 >
 === three calls and long panel at 100 columns by 5 lines ===
-lookup query 2
+Searching the web lookup query 2
 
 ⋮ 49 more lines
 
 >
 === three calls and long panel at 100 columns by 6 lines ===
 ⋮ 2 more lines
-lookup query 2
+Searching the web lookup query 2
 
 ⋮ 49 more lines
 
 >
 === three calls and long panel at 100 columns by 7 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 ⋮ 49 more lines
 
 >
 === three calls and long panel at 100 columns by 8 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 ⋮ 48 more lines
     Exit code: 0
@@ -9703,9 +9703,9 @@ e
 
 >
 === three calls and two panels at 100 columns by 12 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 
  🤖 The user ran the following command on the host:
@@ -9716,12 +9716,12 @@ lookup query 2
 
 >
 === three calls and two panels at 100 columns by 2 lines ===
-lookup query 2
+Searching the web lookup query 2
 >
 === three calls and two panels at 100 columns by 24 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 
  🤖 The user ran the following command on the host:
@@ -9744,39 +9744,39 @@ lookup query 2
 
 >
 === three calls and two panels at 100 columns by 3 lines ===
-lookup query 2
+Searching the web lookup query 2
 
 >
 === three calls and two panels at 100 columns by 4 lines ===
-lookup query 2
+Searching the web lookup query 2
 ⋮ 1 more block · 58 lines
 
 >
 === three calls and two panels at 100 columns by 5 lines ===
-lookup query 2
+Searching the web lookup query 2
 
 ⋮ 54 more lines
 
 >
 === three calls and two panels at 100 columns by 6 lines ===
 ⋮ 2 more lines
-lookup query 2
+Searching the web lookup query 2
 
 ⋮ 54 more lines
 
 >
 === three calls and two panels at 100 columns by 7 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 ⋮ 54 more lines
 
 >
 === three calls and two panels at 100 columns by 8 lines ===
-lookup query 0
-lookup query 1
-lookup query 2
+Searching the web lookup query 0
+Searching the web lookup query 1
+Searching the web lookup query 2
 
 ⋮ 53 more lines
     Exit code: 0

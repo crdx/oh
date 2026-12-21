@@ -6,12 +6,12 @@
  start a subagent without a shell
 
 
-spawn subagent · anthropic/claude-opus-5@medium (Reading the logs for errors)
+Reading the logs for errors spawn subagent · anthropic/claude-opus-5@medium
 
 A reader is on it.
 
 Reading the logs for errors adder 🐍 ✓
-cat all 4L ~100t
+Reading subagent output cat all 4L ~100t
 
 The logs show no errors.
 

@@ -4,11 +4,11 @@
 \e[48;2;52;53;65m                                        \e[0m\r
 \r
 \e[3m\e[38;2;150;152;150mForwarding each port in turn.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
-\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
-\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
+\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
+\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
+\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
+\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
+\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
 \r
 \e[48;2;48;58;67m                                        \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8001 is now forwarded to       \e[0m\r
@@ -106,11 +106,11 @@ All five previews are up.\r
 \e[3m\e[38;2;150;152;150mr\e[0m\r
 \e[3m\e[38;2;150;152;150mn\e[0m\r
 \e[3m\e[38;2;150;152;150m.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\\e[38;2;207;173;0m…\e[0m\e]8;;\e\\\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\\e[38;2;207;173;0m…\e[0m\e]8;;\e\\\r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\\e[38;2;207;173;0m…\e[0m\e]8;;\e\\\r
-\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\\e[38;2;207;173;0m…\e[0m\e]8;;\e\\\r
-\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\\e[38;2;207;173;0m…\e[0m\e]8;;\e\\\r
+\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\…\e]8;;\e\\\r
+\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\…\e]8;;\e\\\r
+\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\…\e]8;;\e\\\r
+\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\…\e]8;;\e\\\r
+\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\…\e]8;;\e\\\r
 \r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67m \e[0m\r
@@ -662,11 +662,11 @@ p\r
 \e[48;2;52;53;65m forward the five preview ports\e[0m
 \e[48;2;52;53;65m\e[0m
 \e[3m\e[38;2;150;152;150mForwarding each port in turn.\e[0m\e[0m
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8001\e[0m
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8002\e[0m
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8003\e[0m
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8004\e[0m
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8005\e[0m
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8001\e[0m
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8002\e[0m
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8003\e[0m
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8004\e[0m
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8005\e[0m
 
 \e[48;2;48;58;67m\e[0m
 \e[48;2;48;58;67m 🤖 Port 8001 is now forwarded to http://127.27.192.223:8001.\e[0m
@@ -683,11 +683,11 @@ All five previews are up.
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[3m\e[38;2;150;152;150mForwarding each port in turn.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
-\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
-\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8001 is now forwarded to \e]8;;http://127.27.192.223:8001\e\\http://127.27.192.223:8001\e]8;;\e\\.                                       \e[0m\r
@@ -705,19 +705,19 @@ All five previews are up.\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[3m\e[38;2;150;152;150mForw\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwardi\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding e\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each\e[0m\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each port\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each port in\e[0m\e[0m\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each port in turn\e[0m\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each port in turn.\e[0m\e[0m\e[K\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\r\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8001\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8002\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8003\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8004\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8005\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8001\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8002\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8003\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8004\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8005\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8001 is now forwarded to \e]8;;http://127.27.192.223:8001\e\\http://127.27.192.223:8001\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8002 is now forwarded to \e]8;;http://127.27.192.223:8002\e\\http://127.27.192.223:8002\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8003 is now forwarded to \e]8;;http://127.27.192.223:8003\e\\http://127.27.192.223:8003\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8004 is now forwarded to \e]8;;http://127.27.192.223:8004\e\\http://127.27.192.223:8004\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8005 is now forwarded to \e]8;;http://127.27.192.223:8005\e\\http://127.27.192.223:8005\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8002 is now forwarded to \e]8;;http://127.27.192.223:8002\e\\http://127.27.192.223:8002\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8003 is now forwarded to \e]8;;http://127.27.192.223:8003\e\\http://127.27.192.223:8003\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8004 is now forwarded to \e]8;;http://127.27.192.223:8004\e\\http://127.27.192.223:8004\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8005 is now forwarded to \e]8;;http://127.27.192.223:8005\e\\http://127.27.192.223:8005\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 All\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five pre\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five preview\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews ar\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews are up\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews are up.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -727,19 +727,19 @@ All\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five\e[K\r\e[8C\e[?25h\e[?20
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[3m\e[38;2;150;152;150mForwarding each port in turn.\e[0m\e[0m\e[K\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\r\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8001\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8002\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8003\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8004\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8005\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8001\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8002\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8003\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8004\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8005\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8001 is now forwarded to \e]8;;http://127.27.192.223:8001\e\\http://127.27.192.223:8001\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8002 is now forwarded to \e]8;;http://127.27.192.223:8002\e\\http://127.27.192.223:8002\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8003 is now forwarded to \e]8;;http://127.27.192.223:8003\e\\http://127.27.192.223:8003\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8004 is now forwarded to \e]8;;http://127.27.192.223:8004\e\\http://127.27.192.223:8004\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8005 is now forwarded to \e]8;;http://127.27.192.223:8005\e\\http://127.27.192.223:8005\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8002 is now forwarded to \e]8;;http://127.27.192.223:8002\e\\http://127.27.192.223:8002\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8003 is now forwarded to \e]8;;http://127.27.192.223:8003\e\\http://127.27.192.223:8003\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8004 is now forwarded to \e]8;;http://127.27.192.223:8004\e\\http://127.27.192.223:8004\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8005 is now forwarded to \e]8;;http://127.27.192.223:8005\e\\http://127.27.192.223:8005\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 All five previews are up.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -749,19 +749,19 @@ All five previews are up.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[3m\e[38;2;150;152;150mForw\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwardi\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding e\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each\e[0m\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each port\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each port in\e[0m\e[0m\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each port in turn\e[0m\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding each port in turn.\e[0m\e[0m\e[K\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[29C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\r\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8001\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8002\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8003\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8004\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mforward\e[0m \e[38;2;192;128;80m8005\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8001\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8002\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8003\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8004\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m forward \e[38;2;192;128;80m8005\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8001 is now forwarded to \e]8;;http://127.27.192.223:8001\e\\http://127.27.192.223:8001\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8002 is now forwarded to \e]8;;http://127.27.192.223:8002\e\\http://127.27.192.223:8002\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8003 is now forwarded to \e]8;;http://127.27.192.223:8003\e\\http://127.27.192.223:8003\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8004 is now forwarded to \e]8;;http://127.27.192.223:8004\e\\http://127.27.192.223:8004\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8005 is now forwarded to \e]8;;http://127.27.192.223:8005\e\\http://127.27.192.223:8005\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8002 is now forwarded to \e]8;;http://127.27.192.223:8002\e\\http://127.27.192.223:8002\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8003 is now forwarded to \e]8;;http://127.27.192.223:8003\e\\http://127.27.192.223:8003\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8004 is now forwarded to \e]8;;http://127.27.192.223:8004\e\\http://127.27.192.223:8004\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8005 is now forwarded to \e]8;;http://127.27.192.223:8005\e\\http://127.27.192.223:8005\e]8;;\e\\.                                       \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[8A\r\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\e[K\e[8B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 All\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five pre\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five preview\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews ar\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews are up\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews are up.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -776,11 +776,11 @@ All\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five\e[K\r\e[8C\e[?25h\e[?20
 \e[3m\e[38;2;150;152;150mForwarding\e[0m\r
 \e[3m\e[38;2;150;152;150meach port in\e[0m\r
 \e[3m\e[38;2;150;152;150mturn.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
-\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
-\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
+\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
+\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
+\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
+\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
+\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
 \r
 \e[48;2;48;58;67m            \e[0m\r
 \e[48;2;48;58;67m 🤖 Port    \e[0m\r
@@ -839,11 +839,11 @@ up.\r
 \e[48;2;52;53;65m forward the five preview ports\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
 \e[3m\e[38;2;150;152;150mForwarding each port in turn.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
-\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
-\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
 \r
 \e[48;2;48;58;67m\e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8001 is now forwarded to \e]8;;http://127.27.192.223:8001\e\\http://127.27.192.223:8001\e]8;;\e\\.\e[0m\r
@@ -860,11 +860,11 @@ All five previews are up.\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[3m\e[38;2;150;152;150mForwarding each port in turn.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
-\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
-\e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\\e[38;2;207;173;0mforward\e[0m\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8001\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8002\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8003\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8004\e[0m\r
+\e[3m\e[38;2;150;152;150mManaging forwards\e[0m\e[0m \e]8;;oh://tool-result?call=call_5&session=tame-impala\e\\forward\e]8;;\e\\ \e[38;2;192;128;80m8005\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8001 is now forwarded to \e]8;;http://127.27.192.223:8001\e\\http://127.27.192.223:8001\e]8;;\e\\.                                       \e[0m\r

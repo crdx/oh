@@ -37,7 +37,7 @@ Available after the reset.\r
 \e[48;2;52;53;65m through the turn                       \e[0m\r
 \e[48;2;52;53;65m                                        \e[0m\r
 \r
-\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mwork\e[0m\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\work\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 The cache went cold on that request.\r
 \r
@@ -554,7 +554,7 @@ t\r
 \e[48;2;52;53;65mn\e[0m\r
 \e[48;2;52;53;65m \e[0m\r
 \r
-\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0m…\e[0m\e]8;;\e\\\r
+\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\…\e]8;;\e\\\r
 \r
 T\r
 h\r
@@ -644,7 +644,7 @@ Available after the reset.
 \e[48;2;52;53;65m\e[0m
 \e[48;2;52;53;65m rebuild the prompt cache halfway through the turn\e[0m
 \e[48;2;52;53;65m\e[0m
-\e[38;2;207;173;0mwork\e[0m \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m
+\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m work \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m
 
 The cache went cold on that request.
 
@@ -686,7 +686,7 @@ Available after the reset.\r
 \e[48;2;52;53;65m rebuild the prompt cache halfway through the turn                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mwork\e[0m\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\work\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 The cache went cold on that request.\r
 \r
@@ -729,7 +729,7 @@ Avai\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAvailabl\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m rebuild the prompt cache halfway through the turn                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mwork\e[0m \e[38;2;192;128;80mwork\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mwork\e[0m\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m work \e[38;2;192;128;80mwork\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\work\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cach\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache we\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went c\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold on t\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold on that\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold on that requ\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold on that request.\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[36C\e[?25h\e[?2026l\r
 \r
@@ -772,7 +772,7 @@ Available after the reset.\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e
 \e[48;2;52;53;65m rebuild the prompt cache halfway through the turn                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mwork\e[0m \e[38;2;192;128;80mwork\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mwork\e[0m\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m work \e[38;2;192;128;80mwork\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\work\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The cache went cold on that request.\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[36C\e[?25h\e[?2026l\r
 \r
@@ -815,7 +815,7 @@ Avai\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAvailabl\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m rebuild the prompt cache halfway through the turn                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;207;173;0mwork\e[0m \e[38;2;192;128;80mwork\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mwork\e[0m\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m work \e[38;2;192;128;80mwork\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\work\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cach\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache we\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went c\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold on t\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold on that\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold on that requ\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe cache went cold on that request.\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[36C\e[?25h\e[?2026l\r
 \r
@@ -891,7 +891,7 @@ reset.\r
 \e[48;2;52;53;65m the turn   \e[0m\r
 \e[48;2;52;53;65m            \e[0m\r
 \r
-\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mwork\e[0m\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\work\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 The cache\r
 went cold on\r
@@ -932,7 +932,7 @@ Available after the reset.\r
 \e]133;A\e\\\e[48;2;52;53;65m\e[0m\r
 \e[48;2;52;53;65m rebuild the prompt cache halfway through the turn\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
-\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mwork\e[0m\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\work\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 The cache went cold on that request.\r
 \r
@@ -974,7 +974,7 @@ Available after the reset.\r
 \e[48;2;52;53;65m rebuild the prompt cache halfway through the turn                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;207;173;0mwork\e[0m\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m \e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\work\e]8;;\e\\ \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 The cache went cold on that request.\r
 \r

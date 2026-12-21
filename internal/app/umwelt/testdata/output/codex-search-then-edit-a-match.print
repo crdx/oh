@@ -2,8 +2,8 @@
  find the error, then fix its wording
 
 
-grep ERROR 1L
-edit server.log +1 −1
+Donning spectacles grep ERROR 1L
+Editing file edit server.log +1 −1
 
 Reworded.
 

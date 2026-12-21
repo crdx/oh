@@ -697,8 +697,8 @@ reply.
 Model returned no reply.
 [#1] Error: the stream ended before the response did
 
-read target.txt 1L
-ls 2L
+Reading file read target.txt 1L
+Reading directory ls 2L
 
 
  🤖 Port 8080 is now forwarded to http://127.27.192.223:8080.
@@ -706,9 +706,9 @@ ls 2L
 
 A tool ran, and an answer followed it.
 
-read README.md 1L
+Reading file read README.md 1L
 A thought after a tool call.
-ls cmd 1L
+Reading directory ls cmd 1L
 
 Model returned no reply.
 

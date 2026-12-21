@@ -646,7 +646,7 @@ Anything else and you'll be answered by the DOCTOR script Weizenbaum published i
 
 Here's what's there.
 
-ls \e[38;2;150;152;150m1L\e[0m
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls \e[38;2;150;152;150m1L\e[0m
 \e[3m\e[38;2;150;152;150mThe tool has answered.\e[0m\e[0m
 
 That's one entry. Name one and I'll read it.
@@ -679,7 +679,7 @@ Anything else and you'll be answered by the DOCTOR script Weizenbaum published i
 \r
 Here's what's there.\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\r
 \e[3m\e[38;2;150;152;150mThe tool has answered.\e[0m\e[0m\r
 \r
 That's one entry. Name one and I'll read it.\r
@@ -712,7 +712,7 @@ Any\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAnythin\e[K\r\e[7C\e[?25h\e[?202
 \r\e[K\r
 Here\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere's w\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere's what'\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere's what's th\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere's what's there.\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-ls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[3m\e[38;2;150;152;150mThe\e[0m\e[0m\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool has\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool has ans\e[0m\e[0m\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool has answere\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool has answered.\e[0m\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 That\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's o\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one e\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Na\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name o\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one a\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one and I\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one and I'll\e[K\r\e[35C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one and I'll read\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one and I'll read it.\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[44C\e[?25h\e[?2026l\r
@@ -745,7 +745,7 @@ Anything else and you'll be answered by the DOCTOR script Weizenbaum published i
 \r\e[K\r
 Here's what's there.\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-ls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[3m\e[38;2;150;152;150mThe tool has answered.\e[0m\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 That's one entry. Name one and I'll read it.\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[44C\e[?25h\e[?2026l\r
@@ -778,7 +778,7 @@ Any\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAnythin\e[K\r\e[7C\e[?25h\e[?202
 \r\e[K\r
 Here\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere's w\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere's what'\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere's what's th\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere's what's there.\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-ls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[3m\e[38;2;150;152;150mThe\e[0m\e[0m\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool has\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool has ans\e[0m\e[0m\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool has answere\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mThe tool has answered.\e[0m\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 That\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's o\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one e\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Na\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name o\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one a\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one and I\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one and I'll\e[K\r\e[35C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one and I'll read\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat's one entry. Name one and I'll read it.\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[44C\e[?25h\e[?2026l\r
@@ -894,7 +894,7 @@ Anything else and you'll be answered by the DOCTOR script Weizenbaum published i
 \r
 Here's what's there.\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\r
 \e[3m\e[38;2;150;152;150mThe tool has answered.\e[0m\e[0m\r
 \r
 That's one entry. Name one and I'll read it.\r
@@ -927,7 +927,7 @@ Anything else and you'll be answered by the DOCTOR script Weizenbaum published i
 \r
 Here's what's there.\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m1L\e[0m\r
 \e[3m\e[38;2;150;152;150mThe tool has answered.\e[0m\e[0m\r
 \r
 That's one entry. Name one and I'll read it.\r

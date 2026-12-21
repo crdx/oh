@@ -272,7 +272,7 @@
 
    check the notes while that runs
 
-  read notes.txt 2L
+  Reading file read notes.txt 2L
 
 
    🤖 The user ran the following command on the host:
@@ -861,7 +861,7 @@
    check the notes while that runs
 
 
-  read notes.txt 2L
+  Reading file read notes.txt 2L
 
 
    🤖 The user ran the following command on the host:
@@ -969,14 +969,14 @@
 
   Reading it now.
 
-  read cmd/oh/line/render.go –
+  Reading file read cmd/oh/line/render.go –
 
   Turn stopped.
 
 
    never mind, what is in target.txt?
 
-  read target.txt 1L
+  Reading file read target.txt 1L
 
   It holds the word one, and nothing else.
 === mid-call-message, tiny ===
@@ -1026,7 +1026,7 @@
 
   Reading it now.
 
-  read cmd/oh/line/render.go –
+  Reading file read cmd/oh/line/render.go –
 
   Turn stopped.
 
@@ -1034,7 +1034,7 @@
    never mind, what is in target.txt?
 
 
-  read target.txt 1L
+  Reading file read target.txt 1L
 
   It holds the word one, and nothing else.
 === modes, narrow ===
@@ -1143,7 +1143,7 @@
    look at the first path
 
 
-  work the first path –
+  Running tool work the first path –
 
 ▸
    check the other path too
@@ -1157,7 +1157,7 @@
    look at the first path
 
 
-  work the first path
+  Running tool work the first path
 
    ╭── double-enter to send ────────────────────────────────────────────────────────────────────────╮
    │ ⏳ check the other path too                                                                    │

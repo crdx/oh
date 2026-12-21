@@ -17,9 +17,11 @@ type settledLabel struct {
 
 func (self settledLabel) LeadWidth() int { return 0 }
 
+func (self settledLabel) Lean() dynamic.Label { return self }
+
 func (self settledLabel) Width() int {
 	identity := self.Label
-	identity.Intent = ""
+	identity.ModelIntent = ""
 
 	return identity.Width()
 }
@@ -27,14 +29,14 @@ func (self settledLabel) Width() int {
 func (self settledLabel) Elide(room int) dynamic.Label {
 	intentRoom := room - self.Width() - 1
 	switch {
-	case intentRoom >= width.Of(self.Intent):
+	case intentRoom >= width.Of(self.ModelIntent):
 	case intentRoom < shortestRowIntent:
-		self.Intent = ""
+		self.ModelIntent = ""
 	default:
-		self.Intent = width.Elide(self.Intent, intentRoom)
+		self.ModelIntent = width.Elide(self.ModelIntent, intentRoom)
 	}
-	if self.Intent != "" {
-		room -= width.Of(self.Intent) + 1
+	if self.ModelIntent != "" {
+		room -= width.Of(self.ModelIntent) + 1
 	}
 
 	self.Name = width.Elide(self.Name, room)

@@ -2,7 +2,7 @@
  start a subagent to read the logs
 
 
-spawn subagent · anthropic/claude-opus-5@medium (Reading the logs from the start)
+Reading the logs from the start spawn subagent · anthropic/claude-opus-5@medium
 
 It is reading.
 

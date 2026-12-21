@@ -2,15 +2,15 @@
  start named background work and publish its port
 
 
-$ bash backgrounded (named "docs"); end your turn to wait Use http://127.82.233.168:8000 for the us…
+Running command $ bash backgrounded (named "docs"); end your turn to wait Use http://127.82.233.168…
 
 
  🤖 Port 8000 is now forwarded to http://127.82.233.168:8000.
 
 
 docs (bash) ✓
-cat docs 2L
-discard docs
+Reading task output cat docs 2L
+Discarding task discard docs
 
 The named task published its port and was discarded.
 

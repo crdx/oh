@@ -35,13 +35,13 @@ Checking the host machine o… ✓
 Checking the … ✓
 
 ── custom tool with command only · 120 columns
-offload $ echo "hello world" | cat ✓ 0.2s 1L 28M
+Running tool offload $ echo "hello world" | cat ✓ 0.2s 1L 28M
 
 ── custom tool with command only · 80 columns
-offload $ echo "hello world" | cat ✓ 0.2s 1L 28M
+Running tool offload $ echo "hello world" | cat ✓ 0.2s 1L 28M
 
 ── custom tool with command only · 60 columns
-offload $ echo "hello world" | cat ✓ 0.2s 1L 28M
+Running tool offload $ echo "hello world" | … ✓ 0.2s 1L 28M
 
 ── custom tool with command only · 44 columns
 offload $ echo "hello world"… ✓ 0.2s 1L 28M
@@ -161,13 +161,13 @@ Checking the failure row re… ✗
 Checking the … ✗
 
 ── custom tool with no promoted arguments · 120 columns
-offload project ✓ no output 2M
+Running tool offload project ✓ no output 2M
 
 ── custom tool with no promoted arguments · 80 columns
-offload project ✓ no output 2M
+Running tool offload project ✓ no output 2M
 
 ── custom tool with no promoted arguments · 60 columns
-offload project ✓ no output 2M
+Running tool offload project ✓ no output 2M
 
 ── custom tool with no promoted arguments · 44 columns
 offload project ✓ no output 2M
@@ -485,13 +485,13 @@ Trying out some broken synt… ✗
 Trying out so… ✗
 
 ── shell without an intent in a new session · 120 columns
-$ ls -la ✗ intent is required
+Running command $ ls -la ✗ intent is required
 
 ── shell without an intent in a new session · 80 columns
-$ ls -la ✗ intent is required
+Running command $ ls -la ✗ intent is required
 
 ── shell without an intent in a new session · 60 columns
-$ ls -la ✗ intent is required
+Running command $ ls -la ✗ intent is required
 
 ── shell without an intent in a new session · 44 columns
 $ ls -la ✗ intent is required
@@ -503,13 +503,13 @@ $ ls -la ✗ intent is required
 $ ls … ✗ intent…
 
 ── shell without an intent in an old session · 120 columns
-$ ls -la ✓ 0.2s 1L 28M total 8
+Running command $ ls -la ✓ 0.2s 1L 28M total 8
 
 ── shell without an intent in an old session · 80 columns
-$ ls -la ✓ 0.2s 1L 28M total 8
+Running command $ ls -la ✓ 0.2s 1L 28M total 8
 
 ── shell without an intent in an old session · 60 columns
-$ ls -la ✓ 0.2s 1L 28M total 8
+Running command $ ls -la ✓ 0.2s 1L 28M total 8
 
 ── shell without an intent in an old session · 44 columns
 $ ls -la ✓ 0.2s 1L 28M total 8
@@ -521,13 +521,13 @@ $ ls -la ✓ 0.2s 1L 28M total 8
 $ ✓ 0.2s 1L 28M
 
 ── shell with an unknown parameter · 120 columns
-$ ls Listing the files ✗ unknown parameter: colour
+Running command $ ls Listing the files ✗ unknown parameter: colour
 
 ── shell with an unknown parameter · 80 columns
-$ ls Listing the files ✗ unknown parameter: colour
+Running command $ ls Listing the files ✗ unknown parameter: colour
 
 ── shell with an unknown parameter · 60 columns
-$ ls Listing the files ✗ unknown parameter: colour
+Running command $ ls Listing the fi… ✗ unknown parameter: c…
 
 ── shell with an unknown parameter · 44 columns
 $ ls Listing the fi… ✗ unknown parameter: c…
@@ -557,13 +557,13 @@ Serving the workspace over … ✗
 Serving the w… ✗
 
 ── shell with arguments that are not JSON · 120 columns
-$ {"command": ✗ could not parse the arguments
+Running command $ {"command": ✗ could not parse the arguments
 
 ── shell with arguments that are not JSON · 80 columns
-$ {"command": ✗ could not parse the arguments
+Running command $ {"command": ✗ could not parse the arguments
 
 ── shell with arguments that are not JSON · 60 columns
-$ {"command": ✗ could not parse the arguments
+Running command $ {"command": ✗ could not parse the argumen…
 
 ── shell with arguments that are not JSON · 44 columns
 $ {"command": ✗ could not parse the argumen…
@@ -605,25 +605,25 @@ Vetting every… ✗
 Pausing for t… –
 
 ── task calls · 120 columns
-status docs
-cat docs 2L
-restart docs
-stop docs
-discard docs
+Checking task status docs
+Reading task output cat docs 2L
+Restarting task restart docs
+Stopping task stop docs
+Discarding task discard docs
 
 ── task calls · 80 columns
-status docs
-cat docs 2L
-restart docs
-stop docs
-discard docs
+Checking task status docs
+Reading task output cat docs 2L
+Restarting task restart docs
+Stopping task stop docs
+Discarding task discard docs
 
 ── task calls · 60 columns
-status docs
-cat docs 2L
-restart docs
-stop docs
-discard docs
+Checking task status docs
+Reading task output cat docs 2L
+Restarting task restart docs
+Stopping task stop docs
+Discarding task discard docs
 
 ── task calls · 44 columns
 status docs
@@ -647,13 +647,13 @@ stop docs
 discard docs
 
 ── task call naming no task · 120 columns
-list tasks 2L
+Listing tasks list tasks 2L
 
 ── task call naming no task · 80 columns
-list tasks 2L
+Listing tasks list tasks 2L
 
 ── task call naming no task · 60 columns
-list tasks 2L
+Listing tasks list tasks 2L
 
 ── task call naming no task · 44 columns
 list tasks 2L
@@ -665,13 +665,13 @@ list tasks 2L
 list tasks 2L
 
 ── task call with an unknown action · 120 columns
-manage explode docs ✗ action must be one of: status, output, stop, list, restart, discard
+Managing task manage explode docs ✗ action must be one of: status, output, stop, list, restart, discard
 
 ── task call with an unknown action · 80 columns
-manage explode docs ✗ action must be one of: status, output, stop, list, restar…
+Managing task manage explode docs ✗ action must be one of: status, output, stop…
 
 ── task call with an unknown action · 60 columns
-manage explode docs ✗ action must be one of: status, output…
+Managing task manage explode docs ✗ action must be one of: …
 
 ── task call with an unknown action · 44 columns
 manage explode docs ✗ action must be one of…
@@ -684,15 +684,15 @@ manage ✗ action…
 
 ── shell and task calls mixed in one round · 120 columns
 Checking the docs answer requests $ curl -s localhost:8080 | head -1 ✓ 0.2s 1L 28M <!DOCTYPE html>
-stop docs
+Stopping task stop docs
 
 ── shell and task calls mixed in one round · 80 columns
 Checking the docs answer requests $ curl -s localhost:8080 | head… ✓ 0.2s 1L 28M
-stop docs
+Stopping task stop docs
 
 ── shell and task calls mixed in one round · 60 columns
 Checking the docs answer requests $ curl -s l… ✓ 0.2s 1L 28M
-stop docs
+Stopping task stop docs
 
 ── shell and task calls mixed in one round · 44 columns
 Checking the docs answer requests $ curl … ✓
@@ -707,13 +707,13 @@ Checking the … ✓
 stop docs
 
 ── read with an overflowing range · 120 columns
-read notes.txt 2+ 2L
+Reading file read notes.txt 2+ 2L
 
 ── read with an overflowing range · 80 columns
-read notes.txt 2+ 2L
+Reading file read notes.txt 2+ 2L
 
 ── read with an overflowing range · 60 columns
-read notes.txt 2+ 2L
+Reading file read notes.txt 2+ 2L
 
 ── read with an overflowing range · 44 columns
 read notes.txt 2+ 2L

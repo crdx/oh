@@ -276,8 +276,8 @@ up.
  read the screenshot and forward the preview
 
 
-read screenshot.png
-read notes.md
+Reading image read screenshot.png
+Reading file read notes.md
 
 
  🤖 Port 8080 is now forwarded to http://127.27.192.223:8080.

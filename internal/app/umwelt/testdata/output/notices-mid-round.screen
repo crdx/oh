@@ -729,11 +729,11 @@ up.
 
 
 Forwarding each port in turn.
-forward 8001
-forward 8002
-forward 8003
-forward 8004
-forward 8005
+Managing forwards forward 8001
+Managing forwards forward 8002
+Managing forwards forward 8003
+Managing forwards forward 8004
+Managing forwards forward 8005
 
 
  🤖 Port 8001 is now forwarded to http://127.27.192.223:8001.

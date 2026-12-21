@@ -155,13 +155,13 @@ ones.
  the awkward shapes
 
 
-divine one.go lines 1-400
-conjure func Draw(rows []string, columns int) ([]string, error) { return rows, nil }
+Running tool divine one.go lines 1-400
+Running tool conjure func Draw(rows []string, columns int) ([]string, error) { return rows, nil }
 Running this command for the test $ for do done esac fi "unclosed ✗ syntax error
-summon nothing no output
-summon plenty 900L+ ~700t of ~321Kt
-summon japanese 1L ~1.9Kt
-summon too much 900L+ ~4.4Kt of ~21Kt
+Running tool summon nothing no output
+Running tool summon plenty 900L+ ~700t of ~321Kt
+Running tool summon japanese 1L ~1.9Kt
+Running tool summon too much 900L+ ~4.4Kt of ~21Kt
 
 Turn stopped (the user asked something else).
 

@@ -1,104 +1,104 @@
 ── custom tool with intent and command · 120 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with intent and command · 80 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with intent and command · 60 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with intent and command · 44 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mof…[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\of…]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with intent and command · 30 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0m…[0m]8;;\ [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\…]8;;\ [38;2;76;154;44m✓[0m
 
 ── custom tool with intent and command · 16 columns
 [3m[38;2;150;152;150mReading the r…[0m[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with intent only · 120 columns
-[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with intent only · 80 columns
-[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with intent only · 60 columns
-[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with intent only · 44 columns
-[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mof…[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\of…]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with intent only · 30 columns
-[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mo…[0m]8;;\ [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the host machine[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\o…]8;;\ [38;2;76;154;44m✓[0m
 
 ── custom tool with intent only · 16 columns
 [3m[38;2;150;152;150mChecking the …[0m[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with command only · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mcat[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mRunning tool[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mcat[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with command only · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mcat[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mRunning tool[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mcat[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with command only · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mcat[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mRunning tool[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with command only · 44 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with command only · 30 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with command only · 16 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mo…[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\o…]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with other arguments · 120 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;150;152;150mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;150;152;150mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with other arguments · 80 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;150;152;150mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;150;152;150mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with other arguments · 60 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with other arguments · 44 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mof…[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\of…]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with other arguments · 30 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0m…[0m]8;;\ [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\…]8;;\ [38;2;76;154;44m✓[0m
 
 ── custom tool with other arguments · 16 columns
 [3m[38;2;150;152;150mReading the r…[0m[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with multiline shell · 120 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"$NAME"[0m[38;2;138;190;183m;[0m[38;2;150;152;150m [0m[38;2;201;166;212mdone[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"$NAME"[0m[38;2;138;190;183m;[0m[38;2;150;152;150m [0m[38;2;201;166;212mdone[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
 
 ── custom tool with multiline shell · 80 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mech[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mech[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
 
 ── custom tool with multiline shell · 60 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAM[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAM[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
 
 ── custom tool with multiline shell · 44 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mof…[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\of…]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
 
 ── custom tool with multiline shell · 30 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0m…[0m]8;;\ [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\…]8;;\ [38;2;76;154;44m✓[0m
 
 ── custom tool with multiline shell · 16 columns
 [3m[38;2;150;152;150mPrinting each…[0m[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with a heredoc · 120 columns
-[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m<<[0m[38;2;150;152;150m'EOF'[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m<<[0m[38;2;150;152;150m'EOF'[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with a heredoc · 80 columns
-[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m<<[0m[38;2;150;152;150m'EOF'[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m<<[0m[38;2;150;152;150m'EOF'[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with a heredoc · 60 columns
-[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with a heredoc · 44 columns
-[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mofflo…[0m]8;;\ [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offlo…]8;;\ [38;2;76;154;44m✓[0m
 
 ── custom tool with a heredoc · 30 columns
 [3m[38;2;150;152;150mPrinting the heredoc body u…[0m[0m [38;2;76;154;44m✓[0m
@@ -107,16 +107,16 @@
 [3m[38;2;150;152;150mPrinting the …[0m[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with a long command · 120 columns
-[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-diff=plain -- internal/app/painter/te[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-diff=plain -- internal/app/painter/te[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with a long command · 80 columns
-[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --wo[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --wo[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with a long command · 60 columns
-[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffl…[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offl…]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with a long command · 44 columns
-[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mo…[0m]8;;\ [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\o…]8;;\ [38;2;76;154;44m✓[0m
 
 ── custom tool with a long command · 30 columns
 [3m[38;2;150;152;150mInspecting the custom tool …[0m[0m [38;2;76;154;44m✓[0m
@@ -125,34 +125,34 @@
 [3m[38;2;150;152;150mInspecting th…[0m[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with an unsafe intent · 120 columns
-[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mtrue[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mtrue[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with an unsafe intent · 80 columns
-[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mtrue[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mtrue[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with an unsafe intent · 60 columns
-[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mtrue[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mtrue[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with an unsafe intent · 44 columns
-[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffl…[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offl…]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with an unsafe intent · 30 columns
-[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moff…[0m]8;;\ [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the host works[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\off…]8;;\ [38;2;76;154;44m✓[0m
 
 ── custom tool with an unsafe intent · 16 columns
 [3m[38;2;150;152;150mChecking the …[0m[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with a failed command · 120 columns
-[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mfalse[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
+[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mfalse[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
 
 ── custom tool with a failed command · 80 columns
-[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mfalse[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
+[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;129;162;190m$[0m [38;2;129;162;190mfalse[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
 
 ── custom tool with a failed command · 60 columns
-[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
+[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
 
 ── custom tool with a failed command · 44 columns
-[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mof…[0m]8;;\ [38;2;204;102;102m✗[0m [38;2;204;102;102mex…[0m
+[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\of…]8;;\ [38;2;204;102;102m✗[0m [38;2;204;102;102mex…[0m
 
 ── custom tool with a failed command · 30 columns
 [3m[38;2;150;152;150mChecking the failure row re…[0m[0m [38;2;204;102;102m✗[0m
@@ -161,22 +161,22 @@
 [3m[38;2;150;152;150mChecking the …[0m[0m [38;2;204;102;102m✗[0m
 
 ── custom tool with no promoted arguments · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mRunning tool[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with no promoted arguments · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mRunning tool[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with no promoted arguments · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mRunning tool[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with no promoted arguments · 44 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with no promoted arguments · 30 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0moffload[0m]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\offload]8;;\ [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with no promoted arguments · 16 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0m…[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\…]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── shell succeeded with output · 120 columns
 [3m[38;2;150;152;150mChecking the working tree state[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mstatus[0m[38;2;150;152;150m --short[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m [38;2;150;152;150mM internal/app/call/call.go M pkg/toolbox/job/job.go[0m
@@ -485,13 +485,13 @@
 [3m[38;2;150;152;150mTrying out so…[0m[0m [38;2;204;102;102m✗[0m
 
 ── shell without an intent in a new session · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls -la[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mintent is required[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls -la[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mintent is required[0m
 
 ── shell without an intent in a new session · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls -la[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mintent is required[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls -la[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mintent is required[0m
 
 ── shell without an intent in a new session · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls -la[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mintent is required[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls -la[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mintent is required[0m
 
 ── shell without an intent in a new session · 44 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls -la[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mintent is required[0m
@@ -503,13 +503,13 @@
 ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls …[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mintent…[0m
 
 ── shell without an intent in an old session · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mls[0m[38;2;150;152;150m [0m[38;2;129;162;190m-la[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mtotal 8[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mls[0m[38;2;150;152;150m [0m[38;2;129;162;190m-la[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mtotal 8[0m
 
 ── shell without an intent in an old session · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mls[0m[38;2;150;152;150m [0m[38;2;129;162;190m-la[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mtotal 8[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mls[0m[38;2;150;152;150m [0m[38;2;129;162;190m-la[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mtotal 8[0m
 
 ── shell without an intent in an old session · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mls[0m[38;2;150;152;150m [0m[38;2;129;162;190m-la[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mtotal 8[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mls[0m[38;2;150;152;150m [0m[38;2;129;162;190m-la[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mtotal 8[0m
 
 ── shell without an intent in an old session · 44 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mls[0m[38;2;150;152;150m [0m[38;2;129;162;190m-la[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mtotal 8[0m
@@ -521,13 +521,13 @@
 ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── shell with an unknown parameter · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls Listing the files[0m [38;2;204;102;102m✗[0m [38;2;204;102;102munknown parameter: colour[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls Listing the files[0m [38;2;204;102;102m✗[0m [38;2;204;102;102munknown parameter: colour[0m
 
 ── shell with an unknown parameter · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls Listing the files[0m [38;2;204;102;102m✗[0m [38;2;204;102;102munknown parameter: colour[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls Listing the files[0m [38;2;204;102;102m✗[0m [38;2;204;102;102munknown parameter: colour[0m
 
 ── shell with an unknown parameter · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls Listing the files[0m [38;2;204;102;102m✗[0m [38;2;204;102;102munknown parameter: colour[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls Listing the fi…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102munknown parameter: c…[0m
 
 ── shell with an unknown parameter · 44 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80mls Listing the fi…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102munknown parameter: c…[0m
@@ -557,13 +557,13 @@
 [3m[38;2;150;152;150mServing the w…[0m[0m [38;2;204;102;102m✗[0m
 
 ── shell with arguments that are not JSON · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80m{"command":[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mcould not parse the arguments[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80m{"command":[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mcould not parse the arguments[0m
 
 ── shell with arguments that are not JSON · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80m{"command":[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mcould not parse the arguments[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80m{"command":[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mcould not parse the arguments[0m
 
 ── shell with arguments that are not JSON · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80m{"command":[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mcould not parse the arguments[0m
+[3m[38;2;150;152;150mRunning command[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80m{"command":[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mcould not parse the argumen…[0m
 
 ── shell with arguments that are not JSON · 44 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;192;128;80m{"command":[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mcould not parse the argumen…[0m
@@ -605,55 +605,55 @@
 [3m[38;2;150;152;150mPausing for t…[0m[0m [38;2;150;152;150m–[0m
 
 ── task calls · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\status]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\cat]8;;\ [38;2;192;128;80mdocs[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-3&session=tame-impala\[38;2;207;173;0mrestart[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-4&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-5&session=tame-impala\[38;2;207;173;0mdiscard[0m]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mChecking task[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\status]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mReading task output[0m[0m ]8;;oh://tool-result?call=call-2&session=tame-impala\cat]8;;\ [38;2;192;128;80mdocs[0m [38;2;150;152;150m2L[0m
+[3m[38;2;150;152;150mRestarting task[0m[0m ]8;;oh://tool-result?call=call-3&session=tame-impala\restart]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mStopping task[0m[0m ]8;;oh://tool-result?call=call-4&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mDiscarding task[0m[0m ]8;;oh://tool-result?call=call-5&session=tame-impala\discard]8;;\ [38;2;192;128;80mdocs[0m
 
 ── task calls · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\status]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\cat]8;;\ [38;2;192;128;80mdocs[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-3&session=tame-impala\[38;2;207;173;0mrestart[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-4&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-5&session=tame-impala\[38;2;207;173;0mdiscard[0m]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mChecking task[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\status]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mReading task output[0m[0m ]8;;oh://tool-result?call=call-2&session=tame-impala\cat]8;;\ [38;2;192;128;80mdocs[0m [38;2;150;152;150m2L[0m
+[3m[38;2;150;152;150mRestarting task[0m[0m ]8;;oh://tool-result?call=call-3&session=tame-impala\restart]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mStopping task[0m[0m ]8;;oh://tool-result?call=call-4&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mDiscarding task[0m[0m ]8;;oh://tool-result?call=call-5&session=tame-impala\discard]8;;\ [38;2;192;128;80mdocs[0m
 
 ── task calls · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\status]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\cat]8;;\ [38;2;192;128;80mdocs[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-3&session=tame-impala\[38;2;207;173;0mrestart[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-4&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-5&session=tame-impala\[38;2;207;173;0mdiscard[0m]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mChecking task[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\status]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mReading task output[0m[0m ]8;;oh://tool-result?call=call-2&session=tame-impala\cat]8;;\ [38;2;192;128;80mdocs[0m [38;2;150;152;150m2L[0m
+[3m[38;2;150;152;150mRestarting task[0m[0m ]8;;oh://tool-result?call=call-3&session=tame-impala\restart]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mStopping task[0m[0m ]8;;oh://tool-result?call=call-4&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mDiscarding task[0m[0m ]8;;oh://tool-result?call=call-5&session=tame-impala\discard]8;;\ [38;2;192;128;80mdocs[0m
 
 ── task calls · 44 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\status]8;;\ [38;2;192;128;80mdocs[0m
 ]8;;oh://tool-result?call=call-2&session=tame-impala\cat]8;;\ [38;2;192;128;80mdocs[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-3&session=tame-impala\[38;2;207;173;0mrestart[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-4&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-5&session=tame-impala\[38;2;207;173;0mdiscard[0m]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-3&session=tame-impala\restart]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-4&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-5&session=tame-impala\discard]8;;\ [38;2;192;128;80mdocs[0m
 
 ── task calls · 30 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\status]8;;\ [38;2;192;128;80mdocs[0m
 ]8;;oh://tool-result?call=call-2&session=tame-impala\cat]8;;\ [38;2;192;128;80mdocs[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-3&session=tame-impala\[38;2;207;173;0mrestart[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-4&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-5&session=tame-impala\[38;2;207;173;0mdiscard[0m]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-3&session=tame-impala\restart]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-4&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-5&session=tame-impala\discard]8;;\ [38;2;192;128;80mdocs[0m
 
 ── task calls · 16 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\status]8;;\ [38;2;192;128;80mdocs[0m
 ]8;;oh://tool-result?call=call-2&session=tame-impala\cat]8;;\ [38;2;192;128;80mdocs[0m [38;2;150;152;150m2L[0m
-]8;;oh://tool-result?call=call-3&session=tame-impala\[38;2;207;173;0mrestart[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-4&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
-]8;;oh://tool-result?call=call-5&session=tame-impala\[38;2;207;173;0mdiscard[0m]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-3&session=tame-impala\restart]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-4&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-5&session=tame-impala\discard]8;;\ [38;2;192;128;80mdocs[0m
 
 ── task call naming no task · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
+[3m[38;2;150;152;150mListing tasks[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
 
 ── task call naming no task · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
+[3m[38;2;150;152;150mListing tasks[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
 
 ── task call naming no task · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
+[3m[38;2;150;152;150mListing tasks[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
 
 ── task call naming no task · 44 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
@@ -665,55 +665,55 @@
 ]8;;oh://tool-result?call=call-1&session=tame-impala\list]8;;\ [38;2;192;128;80mtasks[0m [38;2;150;152;150m2L[0m
 
 ── task call with an unknown action · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output, stop, list, restart, discard[0m
+[3m[38;2;150;152;150mManaging task[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\manage]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output, stop, list, restart, discard[0m
 
 ── task call with an unknown action · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output, stop, list, restar…[0m
+[3m[38;2;150;152;150mManaging task[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\manage]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output, stop…[0m
 
 ── task call with an unknown action · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: status, output…[0m
+[3m[38;2;150;152;150mManaging task[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\manage]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of: …[0m
 
 ── task call with an unknown action · 44 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of…[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\manage]8;;\ [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must be one of…[0m
 
 ── task call with an unknown action · 30 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;192;128;80mexplo…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must b…[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\manage]8;;\ [38;2;192;128;80mexplo…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must b…[0m
 
 ── task call with an unknown action · 16 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;207;173;0mmanage[0m]8;;\ [38;2;204;102;102m✗[0m [38;2;204;102;102maction…[0m
+]8;;oh://tool-result?call=call-1&session=tame-impala\manage]8;;\ [38;2;204;102;102m✗[0m [38;2;204;102;102maction…[0m
 
 ── shell and task calls mixed in one round · 120 columns
 [3m[38;2;150;152;150mChecking the docs answer requests[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m-s[0m[38;2;150;152;150m localhost:8080 [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mhead[0m[38;2;150;152;150m [0m[38;2;129;162;190m-1[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150m<!DOCTYPE html>[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mStopping task[0m[0m ]8;;oh://tool-result?call=call-2&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
 
 ── shell and task calls mixed in one round · 80 columns
 [3m[38;2;150;152;150mChecking the docs answer requests[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m-s[0m[38;2;150;152;150m localhost:8080 [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mhead[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mStopping task[0m[0m ]8;;oh://tool-result?call=call-2&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
 
 ── shell and task calls mixed in one round · 60 columns
 [3m[38;2;150;152;150mChecking the docs answer requests[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m-s[0m[38;2;150;152;150m l[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
+[3m[38;2;150;152;150mStopping task[0m[0m ]8;;oh://tool-result?call=call-2&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
 
 ── shell and task calls mixed in one round · 44 columns
 [3m[38;2;150;152;150mChecking the docs answer requests[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\[38;2;129;162;190m$[0m]8;;\ [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-2&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
 
 ── shell and task calls mixed in one round · 30 columns
 [3m[38;2;150;152;150mChecking the docs answer re…[0m[0m [38;2;76;154;44m✓[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-2&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
 
 ── shell and task calls mixed in one round · 16 columns
 [3m[38;2;150;152;150mChecking the …[0m[0m [38;2;76;154;44m✓[0m
-]8;;oh://tool-result?call=call-2&session=tame-impala\[38;2;207;173;0mstop[0m]8;;\ [38;2;192;128;80mdocs[0m
+]8;;oh://tool-result?call=call-2&session=tame-impala\stop]8;;\ [38;2;192;128;80mdocs[0m
 
 ── read with an overflowing range · 120 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\read]8;;\ [38;2;192;128;80mnotes.txt[0m [38;2;150;152;150m2+[0m [38;2;150;152;150m2L[0m
+[3m[38;2;150;152;150mReading file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\read]8;;\ [38;2;192;128;80mnotes.txt[0m [38;2;150;152;150m2+[0m [38;2;150;152;150m2L[0m
 
 ── read with an overflowing range · 80 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\read]8;;\ [38;2;192;128;80mnotes.txt[0m [38;2;150;152;150m2+[0m [38;2;150;152;150m2L[0m
+[3m[38;2;150;152;150mReading file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\read]8;;\ [38;2;192;128;80mnotes.txt[0m [38;2;150;152;150m2+[0m [38;2;150;152;150m2L[0m
 
 ── read with an overflowing range · 60 columns
-]8;;oh://tool-result?call=call-1&session=tame-impala\read]8;;\ [38;2;192;128;80mnotes.txt[0m [38;2;150;152;150m2+[0m [38;2;150;152;150m2L[0m
+[3m[38;2;150;152;150mReading file[0m[0m ]8;;oh://tool-result?call=call-1&session=tame-impala\read]8;;\ [38;2;192;128;80mnotes.txt[0m [38;2;150;152;150m2+[0m [38;2;150;152;150m2L[0m
 
 ── read with an overflowing range · 44 columns
 ]8;;oh://tool-result?call=call-1&session=tame-impala\read]8;;\ [38;2;192;128;80mnotes.txt[0m [38;2;150;152;150m2+[0m [38;2;150;152;150m2L[0m

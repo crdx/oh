@@ -255,9 +255,9 @@ Agent 000000000000000000000000 ready in 0s with 0 skills ⧸ 0 snippets ⧸ ~800
 
 I checked each boundary without crossing it.
 
-read huge.log ✗ 0L ~96Mt file is larger than the 20971520-byte limit
-grep secret linked ✗ linked: path escapes from parent
-fetch http://[2001:db8::1]/private as text ✗ the fetch failed: Get "http://[2001:db8::1]/private": …
+Reading file read huge.log ✗ 0L ~96Mt file is larger than the 20971520-byte limit
+Donning spectacles grep secret linked ✗ linked: path escapes from parent
+Fetching web page fetch http://[2001:db8::1]/private as … ✗ the fetch failed: Get "http://[2001:db8…
 Running this command for the test $ echo ready ✗ the shell cannot be confined: writable policy unsu…
 
 Each boundary stayed closed.

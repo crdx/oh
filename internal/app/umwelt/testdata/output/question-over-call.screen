@@ -4,7 +4,7 @@
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -15,7 +15,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Add to global memory?
@@ -30,7 +30,7 @@ Add to global memory?
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -41,7 +41,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run the commit tool?
@@ -56,7 +56,7 @@ patch: /tmp/layout.patch
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -67,7 +67,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run the commit tool?
@@ -83,7 +83,7 @@ patch: /tmp/krea.patch
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -94,7 +94,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run the commit tool?
@@ -110,7 +110,7 @@ patch: /tmp/krea.patch
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -121,7 +121,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run the commit tool?
 
@@ -139,7 +139,7 @@ patch: <s>/split2/02-record-removal-of-imu-posting.patch
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -150,7 +150,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run the commit tool?
@@ -166,7 +166,7 @@ patch: /tmp/layout.patch
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -177,7 +177,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -192,7 +192,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -203,7 +203,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -218,8 +218,8 @@ $ curl example.com
 
 
 Writing it.
-$ sleep 60 ✦· 5s
-$ curl example.com ✦· 5s
+Running command $ sleep 60 ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -230,8 +230,8 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ sleep 60 ✦· 5s
-$ curl example.com ✦· 5s
+Running command $ sleep 60 ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -242,8 +242,8 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ sleep 60 ✦·
-$ curl example.com ✦·
+Running command $ sleep 60 ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -258,8 +258,8 @@ $ curl example.com
 
 
 Writing it.
-$ sleep 60 ✦· 5s
-$ curl example.com ✦· 5s
+Running command $ sleep 60 ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -270,8 +270,8 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ sleep 60 ✦·
-$ curl example.com ✦·
+Running command $ sleep 60 ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -286,8 +286,8 @@ $ curl example.com
 
 
 Writing it.
-$ sleep 60 ✦·
-$ curl example.com ✦·
+Running command $ sleep 60 ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -302,7 +302,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -313,7 +313,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -328,7 +328,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -339,7 +339,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -354,7 +354,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -365,7 +365,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -383,8 +383,8 @@ $ curl example.com
 
 
 Writing it.
-$ sleep 60 ✦· 5s
-$ curl example.com ✦· 5s
+Running command $ sleep 60 ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -395,8 +395,8 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ sleep 60 ✦·
-$ curl example.com ✦·
+Running command $ sleep 60 ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -412,7 +412,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -423,7 +423,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -439,7 +439,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -450,7 +450,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -461,7 +461,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -477,7 +477,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -488,7 +488,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -504,7 +504,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -520,7 +520,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -531,7 +531,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦· 5s
+Running command $ curl example.com ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -542,7 +542,7 @@ $ curl example.com ✦· 5s
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -557,7 +557,7 @@ $ curl example.com
 
 
 Writing it.
-$ curl example.com ✦·
+Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
@@ -572,7 +572,7 @@ $ curl example.com
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -583,7 +583,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -601,7 +601,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -612,7 +612,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -630,8 +630,8 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ sleep 60 ✦· 5s
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ sleep 60 ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -642,8 +642,8 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ sleep 60 ✦· 5s
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ sleep 60 ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -654,7 +654,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -672,8 +672,8 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ sleep 60 ✦· 5s
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ sleep 60 ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -684,7 +684,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -702,8 +702,8 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ sleep 60 ✦· 5s
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ sleep 60 ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -714,7 +714,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -732,7 +732,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -750,7 +750,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -761,7 +761,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -779,7 +779,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -790,7 +790,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -808,7 +808,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -819,7 +819,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -837,7 +837,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -848,7 +848,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -866,7 +866,7 @@ $ cat > script.py << 'EOF'
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -877,7 +877,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -888,7 +888,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -906,7 +906,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -924,7 +924,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -935,7 +935,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -953,7 +953,7 @@ $ cat > script.py << 'EOF'
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -964,7 +964,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -982,7 +982,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -993,7 +993,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 write a script that greets the world
@@ -1011,7 +1011,7 @@ write a script that greets the world
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1022,7 +1022,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 write a script that greets the world
@@ -1040,7 +1040,7 @@ $ cat > script.py << 'EOF'
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1051,7 +1051,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 write a script that greets the world
@@ -1069,7 +1069,7 @@ write a script that greets the world
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1080,7 +1080,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1091,7 +1091,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 write a script that greets the world
@@ -1109,7 +1109,7 @@ write a script that greets the world
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1120,7 +1120,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 write a script that greets the world
@@ -1138,7 +1138,7 @@ write a script that greets the world
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1149,7 +1149,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 write a script that greets the world
@@ -1167,7 +1167,7 @@ write a script that greets the world
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 write a script that greets the world
@@ -1185,7 +1185,7 @@ write a script that greets the world
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1196,7 +1196,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1207,7 +1207,7 @@ $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -1225,7 +1225,7 @@ Run in the sandbox on the host network?
 
 
 Writing it.
-$ cat > script.py <<'EOF' 38L ✦·
+Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
 Run in the sandbox on the host network?
 

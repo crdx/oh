@@ -2,16 +2,16 @@
  start two subagents and steer them while they run
 
 
-spawn 2 subagents · 2× codex/gpt-5.6-sol@medium
-send tame-adder (Finding the largest workspace file)
-send tame-alpaca (Finding where the config loads)
+Sharing the work between subagents spawn 2 subagents · 2× codex/gpt-5.6-sol@medium
+Finding the largest workspace file send tame-adder
+Finding where the config loads send tame-alpaca
 
 Both are working.
 
 Finding the largest workspace file adder 🐍 ✓
 Finding where the config loads alpaca 🦙 ✓
-status all
-cat all 10L ~300t
+Checking subagents status all
+Reading subagent output cat all 10L ~300t
 
 Both answered everything they were sent.
 
@@ -19,7 +19,7 @@ Both answered everything they were sent.
  how did they get on?
 
 
-status all
-cat all 8L ~200t
+Checking subagents status all
+Reading subagent output cat all 8L ~200t
 
 Both are done.

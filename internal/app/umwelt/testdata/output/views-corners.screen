@@ -39,7 +39,7 @@ The readme is short; the children are still working.
 
 Reading it now.
 
-read cmd/oh/line/render.go –
+Reading file read cmd/oh/line/render.go –
 
 Turn stopped.
 
@@ -47,7 +47,7 @@ Turn stopped.
  never mind, what is in target.txt?
 
 
-read target.txt 1L
+Reading file read target.txt 1L
 
 It holds the word one, and nothing else.
 === an interrupted call, cycled to its view ===
@@ -57,13 +57,13 @@ It holds the word one, and nothing else.
 
 Reading it now.
 
-read cmd/oh/line/render.go –
+Reading file read cmd/oh/line/render.go –
 
 
  never mind, what is in target.txt?
 
 
-read target.txt 1L
+Reading file read target.txt 1L
 
 It holds the word one, and nothing else.
 === ctrl+, pasted beside a draft ===
@@ -71,9 +71,9 @@ It holds the word one, and nothing else.
  split the review and read the readme yourself
 
 
-spawn 2 subagents on Claude Opus 5
-read README.md 1L
-subagent tame-alpaca 2L (Counting the TODOs in the code)
+Running subagents spawn 2 subagents on Claude Opus 5
+Reading file read README.md 1L
+Counting the TODOs in the code subagent tame-alpaca 2L
 
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
@@ -85,7 +85,7 @@ tame-adder reported too: the parser is in parse.go.
  start one more and drop shell
 
 
-spawn 1 subagent on Claude Opus 5
+Running subagents spawn 1 subagent on Claude Opus 5
 
 It is watching the build.
 
@@ -108,10 +108,10 @@ a
  split the review and read the readme yourself
 
 
-spawn 2 subagents on Claude Opus 5
-read README.md 1L
+Running subagents spawn 2 subagents on Claude Opus 5
+Reading file read README.md 1L
 The readme is short; the children are still working.
-subagent tame-alpaca 2L (Counting the TODOs in the code)
+Counting the TODOs in the code subagent tame-alpaca 2L
 
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
@@ -123,7 +123,7 @@ tame-adder reported too: the parser is in parse.go.
  start one more and drop shell
 
 
-spawn 1 subagent on Claude Opus 5
+Running subagents spawn 1 subagent on Claude Opus 5
 
 It is watching the build.
 
@@ -182,9 +182,9 @@ Carrying o│ Cancellation                                                      
  split the review and read the readme yourself
 
 
-spawn 2 subagents on Claude Opus 5
-read README.md 1L
-subagent tame-alpaca 2L (Counting the TODOs in the code)
+Running subagents spawn 2 subagents on Claude Opus 5
+Reading file read README.md 1L
+Counting the TODOs in the code subagent tame-alpaca 2L
 
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
@@ -196,7 +196,7 @@ tame-adder reported too: the parser is in parse.go.
  start one more and drop shell
 
 
-spawn 1 subagent on Claude Opus 5
+Running subagents spawn 1 subagent on Claude Opus 5
 
 It is watching the build.
 
@@ -242,10 +242,10 @@ Carrying on without it.
  split the review and read the readme yourself
 
 
-spawn 2 subagents on Claude Opus 5
-read README.md 1L
+Running subagents spawn 2 subagents on Claude Opus 5
+Reading file read README.md 1L
 The readme is short; the children are still working.
-subagent tame-alpaca 2L (Counting the TODOs in the code)
+Counting the TODOs in the code subagent tame-alpaca 2L
 
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
@@ -257,7 +257,7 @@ tame-adder reported too: the parser is in parse.go.
  start one more and drop shell
 
 
-spawn 1 subagent on Claude Opus 5
+Running subagents spawn 1 subagent on Claude Opus 5
 
 It is watching the build.
 
@@ -280,7 +280,7 @@ Carrying on without it.
  read the readme
 
 
-read README.md
+Reading file read README.md
 
 It is one heading.
 
@@ -302,7 +302,7 @@ It is one heading.
  read the readme
 
 
-read README.md
+Reading file read README.md
 
 It is one heading.
 

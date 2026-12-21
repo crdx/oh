@@ -1099,7 +1099,7 @@ func main() {
 }
 
 So read_file has to come before write_file.
-read target.txt 1L
+Reading file read target.txt 1L
 A plain thought with no markup in it at all.
 Every way markup can stand in a thought
 
@@ -1375,7 +1375,7 @@ func main() {
 }
 
 So read_file has to come before write_file.
-read target.txt 1L
+Reading file read target.txt 1L
 A plain thought with no markup in it at all.
 Every way markup can stand in a thought
 
@@ -2461,7 +2461,7 @@ e
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was
 written • the file was written before it was read func main() { println("one") } So read_file has to
 come before write_file.
-read target.txt 1L
+Reading file read target.txt 1L
 A plain thought with no markup in it at all.
 Every way markup can stand in a thought • intraword foo_bar_baz and snake_case_name • leading
 _private • trailing trailing_ • dunder init • emphasis one two three four five six • nested foo_bar
@@ -2639,7 +2639,7 @@ The build failed on an undefined getWidth, and the read has to come first.
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was
 written • the file was written before it was read func main() { println("one") } So read_file has to
 come before write_file.
-read target.txt 1L
+Reading file read target.txt 1L
 A plain thought with no markup in it at all.
 Every way markup can stand in a thought • intraword foo_bar_baz and snake_case_name • leading
 _private • trailing trailing_ • dunder init • emphasis one two three four five six • nested foo_bar

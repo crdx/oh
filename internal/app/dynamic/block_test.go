@@ -704,3 +704,50 @@ func TestAMarkAndThenALeadAreKeptBeforeAnythingElseOnTheRow(t *testing.T) {
 		}
 	}
 }
+
+type stockedLabel struct {
+	textLabel
+
+	stock string
+}
+
+func (self stockedLabel) Elide(room int) Label {
+	if self.stock == "" {
+		return self.textLabel.Elide(room)
+	}
+
+	return textLabel{text: self.stock + " " + self.text}.Elide(room)
+}
+
+func (self stockedLabel) Render() string { return strings.TrimSpace(self.stock + " " + self.text) }
+
+func (self stockedLabel) Width() int { return width.Of(self.Render()) }
+
+func (self stockedLabel) Lean() Label {
+	self.stock = ""
+	return self
+}
+
+func drawnRow(label Label, columns int) string {
+	block := testBlock()
+	block.Add(label, 0)
+	block.FinaliseRowWithLabel(0, nil, Done, time.Second, "", "")
+
+	return style.Plain(block.Rows(columns)[0])
+}
+
+func TestANarrowRowDrawsTheLeanLabel(t *testing.T) {
+	label := stockedLabel{text: "read main.go", stock: "Reading file"}
+
+	for columns, want := range map[int]string{
+		0:                    "Reading file read main.go",
+		wide:                 "Reading file read main.go",
+		narrowestFullRow:     "Reading file read main.go",
+		narrowestFullRow - 1: "read main.go",
+		tiny:                 "read main.go",
+	} {
+		if got := drawnRow(label, columns); got != want {
+			t.Errorf("in %d columns got %q, want %q", columns, got, want)
+		}
+	}
+}

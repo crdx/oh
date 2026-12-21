@@ -2,7 +2,7 @@
  ask a subagent to find the config loader
 
 
-spawn subagent · anthropic/claude-opus-5@medium (Finding where the config loads)
+Finding where the config loads spawn subagent · anthropic/claude-opus-5@medium
 
 A subagent is looking in internal.
 
@@ -14,7 +14,7 @@ It found the loader in config.go.
  ask the same subagent for the tests
 
 
-send tame-adder (Finding where the config loads)
+Finding where the config loads send tame-adder
 
 I asked it again.
 

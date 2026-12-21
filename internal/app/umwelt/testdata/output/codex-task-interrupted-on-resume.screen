@@ -13,13 +13,13 @@ I will check it later.
  what happened to build
 
 
-status build
-cat build 1L
-list tasks 1L
-stop build
-restart build
+Checking task status build
+Reading task output cat build 1L
+Listing tasks list tasks 1L
+Stopping task stop build
+Restarting task restart build
 build (bash) run 2 ✓
-cat build 3L
-discard build
+Reading task output cat build 3L
+Discarding task discard build
 
 It stopped on close, restarted with its saved arguments, then was discarded.

@@ -4,10 +4,10 @@
 
 
 Looking for where the spinner is drawn.
-$ git status --short
-$ go build ./... ✗ exit(1)
-restart docs
-load skills/tidy/SKILL.md
+Running command $ git status --short
+Running command $ go build ./... ✗ exit(1)
+Restarting task restart docs
+Suiting up load skills/tidy/SKILL.md
 
 Why it stutters
 
@@ -40,10 +40,10 @@ See the notes (https://example.com/paint).
 
 
 Looking for where the spinner is drawn.
-$ git status --short
-$ go build ./... ✗ exit(1)
-restart docs
-load skills/tidy/SKILL.md
+Running command $ git status --short
+Running command $ go build ./... ✗ exit(1)
+Restarting task restart docs
+Suiting up load skills/tidy/SKILL.md
 
 Why it stutters
 
@@ -76,10 +76,10 @@ See the notes (https://example.com/paint).
 
 
 Looking for where the spinner is drawn.
-$ git status --short
-$ go build ./... ✗ exit(1)
-restart docs
-load skills/tidy/SKILL.md
+Running command $ git status --short
+Running command $ go build ./... ✗ exit(1)
+Restarting task restart docs
+Suiting up load skills/tidy/SKILL.md
 
 Why it stutters
 
@@ -112,10 +112,10 @@ See the notes (https://example.com/paint).
 
 
 Looking for where the spinner is drawn.
-$ git status --short
-$ go build ./... ✗ exit(1)
-restart docs
-load skills/tidy/SKILL.md
+Running command $ git status --short
+Running command $ go build ./... ✗ exit(1)
+Restarting task restart docs
+Suiting up load skills/tidy/SKILL.md
 
 Why it stutters
 
@@ -148,10 +148,10 @@ See the notes (https://example.com/paint).
 
 
 Looking for where the spinner is drawn.
-$ git status --short
-$ go build ./... ✗ exit(1)
-restart docs
-load skills/tidy/SKILL.md
+Running command $ git status --short
+Running command $ go build ./... ✗ exit(1)
+Restarting task restart docs
+Suiting up load skills/tidy/SKILL.md
 
 Why it stutters
 
@@ -184,10 +184,10 @@ See the notes (https://example.com/paint).
 
 
 Looking for where the spinner is drawn.
-$ git status --short
-$ go build ./... ✗ exit(1)
-restart docs
-load skills/tidy/SKILL.md
+Running command $ git status --short
+Running command $ go build ./... ✗ exit(1)
+Restarting task restart docs
+Suiting up load skills/tidy/SKILL.md
 
 Why it stutters
 
@@ -220,10 +220,10 @@ See the notes (https://example.com/paint).
 
 
 Looking for where the spinner is drawn.
-$ git status --short
-$ go build ./... ✗ exit(1)
-restart docs
-load skills/tidy/SKILL.md
+Running command $ git status --short
+Running command $ go build ./... ✗ exit(1)
+Restarting task restart docs
+Suiting up load skills/tidy/SKILL.md
 
 Why it stutters
 
@@ -256,10 +256,10 @@ See the notes (https://example.com/paint).
 
 
 Looking for where the spinner is drawn.
-$ git status --short
-$ go build ./... ✗ exit(1)
-restart docs
-load skills/tidy/SKILL.md
+Running command $ git status --short
+Running command $ go build ./... ✗ exit(1)
+Restarting task restart docs
+Suiting up load skills/tidy/SKILL.md
 
 Why it stutters
 
@@ -396,11 +396,11 @@ model answer
  show themed actions
 
 
-restart docs
-scuttle docs
-cat docs
-forward 8080
-close-gangway 8080
+Restarting task restart docs
+Stopping task scuttle docs
+Reading task output cat docs
+Forwarding port forward 8080
+Closing forward close-gangway 8080
 
 themed
 === tool vocabulary and paints ===
@@ -408,7 +408,7 @@ themed
  show themed tools
 
 
-captain docs
-consult-chart skills/tidy/SKILL.md
+Checking task captain docs
+Suiting up consult-chart skills/tidy/SKILL.md
 
 themed

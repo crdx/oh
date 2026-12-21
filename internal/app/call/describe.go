@@ -9,8 +9,6 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
-	"crdx.org/oh/pkg/toolbox/bash"
-	"crdx.org/oh/pkg/toolbox/task"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -128,8 +126,8 @@ func labelFrom(name string, rendering agent.FallbackRendering, timeLimit time.Du
 		ShowOutput: rendering.ShowOutput,
 	}, name)
 	label.TimeLimit = timeLimit
-	label.Intent = rendering.Intent
-	label.IntentLeads = intentLeads(rendering.RenderingKind)
+	label.ModelIntent = rendering.Intent
+	label.StockIntent = stockIntent(renderingKind, name, rendering.Subject)
 	label.Mentions = slices.Clone(rendering.Mentions)
 	label.MarksSuccess = rendering.MarksSuccess
 	label.ReportsStatus = rendering.ReportsStatus
@@ -146,19 +144,6 @@ func LabelForRendering(rendering tool.CallRendering) Label {
 	label := getLabel(rendering, rendering.Kind)
 	label.lineRange = rendering.PathLine
 	return label
-}
-
-func intentLeads(renderingKind string) bool {
-	switch {
-	case renderingKind == "":
-		return true
-	case bash.IsRenderingKind(renderingKind):
-		return true
-	case task.IsRenderingKind(renderingKind):
-		return true
-	default:
-		return false
-	}
 }
 
 func getLabel(rendering tool.CallRendering, fallbackName string) Label {

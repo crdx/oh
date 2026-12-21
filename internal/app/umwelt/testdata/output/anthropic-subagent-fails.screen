@@ -2,7 +2,7 @@
  start a subagent that fails
 
 
-spawn subagent · anthropic/claude-opus-5@medium (Reading the logs for errors)
+Reading the logs for errors spawn subagent · anthropic/claude-opus-5@medium
 
 It is running.
 

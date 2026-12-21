@@ -25,8 +25,6 @@ const (
 
 	noTimeAtAll = "0s"
 
-	AsideSeparator = "; "
-
 	tabStop           = 4
 	wrappedStepIndent = 4
 	bashLanguage      = "bash"
@@ -39,10 +37,9 @@ type Label struct {
 	Subject         string
 	Emphasis        tool.Emphasis
 	Qualifier       string
-	Intent          string
-	IntentLeads     bool
+	ModelIntent     string
+	StockIntent     string
 	Mentions        []string
-	Aside           string
 	NameStyle       style.Style
 	FocusStyle      style.Style
 	ShowOutput      bool
@@ -58,23 +55,19 @@ type Label struct {
 	renderedSubject string
 }
 
-func (self Label) GetAside() string {
-	if self.IntentLeads || self.Intent == "" {
-		return self.Aside
-	}
-	if self.Aside == "" {
-		return self.Intent
-	}
-
-	return self.Intent + AsideSeparator + self.Aside
-}
-
 func (self Label) LeadWidth() int {
-	if !self.IntentLeads || self.Intent == "" {
+	lead := self.lead()
+	if lead == "" {
 		return 0
 	}
 
-	return width.Of(self.Intent) + 1
+	return width.Of(lead) + 1
+}
+
+func (self Label) Lean() dynamic.Label {
+	self.StockIntent = ""
+
+	return self
 }
 
 func (self Label) Elide(room int) dynamic.Label {
@@ -91,8 +84,9 @@ func (self Label) Render() string {
 }
 
 func (self Label) Rows(columns int) []string {
-	intent := self.Intent
-	self.Intent = ""
+	intent := self.ModelIntent
+	self.ModelIntent = ""
+	self.StockIntent = ""
 	return RowsUnderIntent(intent, self.callRows(columns), columns)
 }
 
@@ -140,14 +134,18 @@ func (self Label) Width() int {
 		total += partWidth
 	}
 
-	if self.IntentLeads && self.Intent != "" {
+	if lead := self.lead(); lead != "" {
 		if total > 0 {
 			total++
 		}
-		total += width.Of(self.Intent)
+		total += width.Of(lead)
 	}
 
 	return total
+}
+
+func (self Label) lead() string {
+	return cmp.Or(self.ModelIntent, self.StockIntent)
 }
 
 func (self Label) callRows(columns int) []string {
@@ -193,8 +191,8 @@ func (self Label) compose() string {
 		}
 	}
 	line := name
-	if self.IntentLeads && self.Intent != "" {
-		line = strings.TrimSuffix(style.Reasoning(self.Intent)+" "+line, " ")
+	if lead := self.lead(); lead != "" {
+		line = strings.TrimSuffix(style.Reasoning(lead)+" "+line, " ")
 	}
 	isQualifierLinked := false
 
@@ -235,9 +233,14 @@ func (self Label) elide(room int) Label {
 		self.pathSubject = self.Subject
 	}
 
-	if self.IntentLeads && self.Intent != "" {
-		self.Intent = width.Elide(self.Intent, room)
-		room -= width.Of(self.Intent) + 1
+	switch {
+	case self.ModelIntent != "":
+		self.StockIntent = ""
+		self.ModelIntent = width.Elide(self.ModelIntent, room)
+		room -= width.Of(self.ModelIntent) + 1
+	case self.StockIntent != "":
+		self.StockIntent = width.Elide(self.StockIntent, room)
+		room -= width.Of(self.StockIntent) + 1
 	}
 
 	self.Name = width.Elide(self.Name, max(room, 0))

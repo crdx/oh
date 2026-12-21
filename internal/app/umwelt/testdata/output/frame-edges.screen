@@ -3,8 +3,8 @@
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -14,8 +14,8 @@ $ sleep 61
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -24,7 +24,7 @@ $ sleep 61
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -33,7 +33,7 @@ $ sleep 61
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ⋮ 1 more block · 2 lines
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -43,8 +43,8 @@ $ sleep 61
 
  run them
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -55,8 +55,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -67,8 +67,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -79,8 +79,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -91,8 +91,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -103,8 +103,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -115,8 +115,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -127,8 +127,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -139,8 +139,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -151,8 +151,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -163,8 +163,8 @@ build (bash) ✗ exited 2
  run them
 
 
-$ sleep 60
-$ sleep 61
+Running command $ sleep 60
+Running command $ sleep 61
 build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -274,7 +274,7 @@ prose off the screen. And a fifth rounds it off, which is where a redraw is aske
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
  Deny  [Allow]  Allow for 5m   Allow for session
@@ -282,7 +282,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 ⋮ 40 more lines
@@ -291,7 +291,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 ⋮ 40 more lines
@@ -301,7 +301,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
  Deny  [Allow]  Allow for 5m   Allow for session
@@ -309,7 +309,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 ⋮ 40 more lines
@@ -318,7 +318,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 ⋮ 40 more lines
@@ -328,7 +328,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -339,7 +339,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -351,7 +351,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -364,7 +364,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 
@@ -378,7 +378,7 @@ Run in the sandbox on the host network?
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 write a script that greets the world
@@ -393,7 +393,7 @@ write a script that greets the world
 
  run them
 
-$ sleep 61
+Running command $ sleep 61
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Run in the sandbox on the host network?
 write a script that greets the world

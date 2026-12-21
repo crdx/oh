@@ -2,8 +2,8 @@
 \e[48;2;52;53;65m find the error, then fix its wording                                                               \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\grep\e]8;;\e\\ \e[38;2;150;152;150mERROR\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call-2&session=tame-impala\e\\\e[38;2;207;173;0medit\e[0m\e]8;;\e\\ \e[38;2;192;128;80mserver.log\e[0m \e[38;2;76;154;44m+1\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;204;102;102m−1\e[0m\r
+\e[3m\e[38;2;150;152;150mDonning spectacles\e[0m\e[0m \e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\grep\e]8;;\e\\ \e[38;2;150;152;150mERROR\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mEditing file\e[0m\e[0m \e]8;;oh://tool-result?call=call-2&session=tame-impala\e\\edit\e]8;;\e\\ \e[38;2;192;128;80mserver.log\e[0m \e[38;2;76;154;44m+1\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;204;102;102m−1\e[0m\r
 \r
 Reworded.\e[?25h\e[?2026l\r
 \r

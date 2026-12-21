@@ -2,7 +2,7 @@
  ask a subagent to find the config loader
 
 
-spawn subagent · codex/gpt-5.6-sol@medium (Finding where the config loads)
+Finding where the config loads spawn subagent · codex/gpt-5.6-sol@medium
 Finding where the config loads adder 🐍 ✓
 
 It is looking; I will summarise when you ask.

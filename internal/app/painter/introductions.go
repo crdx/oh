@@ -1,9 +1,6 @@
 package painter
 
 import (
-	"strings"
-
-	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/toolbox/subagent"
@@ -54,16 +51,9 @@ func (self *Introductions) introduceAlias(name string, alias string) {
 }
 
 func (self *Introductions) recall(names []string) string {
-	var intents []string
-	for _, name := range names {
-		intent := self.intents[name]
-		if alias := self.aliases[name]; alias != "" && intent != "" {
-			intent = alias + ": " + intent
-		}
-		if intent != "" {
-			intents = append(intents, intent)
-		}
+	if len(names) != 1 {
+		return ""
 	}
 
-	return strings.Join(intents, call.AsideSeparator)
+	return self.intents[names[0]]
 }

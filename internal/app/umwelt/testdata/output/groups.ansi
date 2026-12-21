@@ -615,17 +615,17 @@ t\r
 \e[38;2;207;173;0mModel returned no reply.\e[0m
 \e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m
 
-read \e[38;2;192;128;80mtarget.txt\e[0m \e[38;2;150;152;150m1L\e[0m
-ls \e[38;2;150;152;150m2L\e[0m
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mtarget.txt\e[0m \e[38;2;150;152;150m1L\e[0m
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls \e[38;2;150;152;150m2L\e[0m
 
 \e[48;2;48;58;67m\e[0m
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to http://127.27.192.223:8080.\e[0m
 \e[48;2;48;58;67m\e[0m
 A tool ran, and an answer followed it.
 
-read \e[38;2;192;128;80mREADME.md\e[0m \e[38;2;150;152;150m1L\e[0m
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mREADME.md\e[0m \e[38;2;150;152;150m1L\e[0m
 \e[3m\e[38;2;150;152;150mA thought after a tool call.\e[0m\e[0m
-ls \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m
 
 \e[38;2;207;173;0mModel returned no reply.\e[0m
 
@@ -652,8 +652,8 @@ An answer after a thought.
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
 \e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
@@ -661,9 +661,9 @@ An answer after a thought.
 \r
 A tool ran, and an answer followed it.\r
 \r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \e[3m\e[38;2;150;152;150mA thought after a tool call.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
 \r
@@ -690,8 +690,8 @@ An answer after a thought.\r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
 \e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
@@ -699,9 +699,9 @@ read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e
 \e[K\r
 A to\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool r\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran,\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an a\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answe\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answer fo\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answer follow\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answer followed i\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answer followed it.\e[K\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[17C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[17C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[3m\e[38;2;150;152;150mA th\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA though\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought af\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after\e[0m\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a to\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a tool c\e[0m\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a tool call.\e[0m\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rls \e[38;2;192;128;80mcmd\e[0m\e[K\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[9C\e[?25h\e[?2026l\r
+\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls \e[38;2;192;128;80mcmd\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[27C\e[?25h\e[?2026l\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
@@ -728,8 +728,8 @@ An a\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAn answe\e[K\r\e[8C\e[?25h\e[?2
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
 \e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
@@ -737,9 +737,9 @@ read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e
 \e[K\r
 A tool ran, and an answer followed it.\e[K\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[17C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[17C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[3m\e[38;2;150;152;150mA thought after a tool call.\e[0m\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rls \e[38;2;192;128;80mcmd\e[0m\e[K\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[9C\e[?25h\e[?2026l\r
+\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls \e[38;2;192;128;80mcmd\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[27C\e[?25h\e[?2026l\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
@@ -766,8 +766,8 @@ An answer after a thought.\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
 \e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
@@ -775,9 +775,9 @@ read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e
 \e[K\r
 A to\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool r\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran,\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an a\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answe\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answer fo\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answer follow\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answer followed i\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rA tool ran, and an answer followed it.\e[K\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[17C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[17C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[30C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[3m\e[38;2;150;152;150mA th\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA though\e[0m\e[0m\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought af\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after\e[0m\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a to\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a tool c\e[0m\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mA thought after a tool call.\e[0m\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rls \e[38;2;192;128;80mcmd\e[0m\e[K\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[9C\e[?25h\e[?2026l\r
+\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls \e[38;2;192;128;80mcmd\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[27C\e[?25h\e[?2026l\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
@@ -887,17 +887,17 @@ thought.\r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
 \e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
 \r
 \e[48;2;48;58;67m\e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.\e[0m\r
 \e[48;2;48;58;67m\e[0m\r
 A tool ran, and an answer followed it.\r
 \r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \e[3m\e[38;2;150;152;150mA thought after a tool call.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
 \r
@@ -924,8 +924,8 @@ An answer after a thought.\r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
 \e[38;2;207;173;0m[#1] Error: the stream ended before the response did\e[0m\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
@@ -933,9 +933,9 @@ An answer after a thought.\r
 \r
 A tool ran, and an answer followed it.\r
 \r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \e[3m\e[38;2;150;152;150mA thought after a tool call.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_4&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;192;128;80mcmd\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 \e[38;2;207;173;0mModel returned no reply.\e[0m\r
 \r

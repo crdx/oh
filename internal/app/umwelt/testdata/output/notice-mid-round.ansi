@@ -288,9 +288,9 @@ e\r
 \e[48;2;52;53;65m forward the preview and read the notes\e[0m
 \e[48;2;52;53;65m\e[0m
 \e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the preview.\e[0m\e[0m
-read \e[38;2;192;128;80mtarget.txt\e[0m \e[38;2;150;152;150m1L\e[0m
-read \e[38;2;192;128;80mREADME.md\e[0m \e[38;2;150;152;150m1L\e[0m
-ls \e[38;2;150;152;150m2L\e[0m
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mtarget.txt\e[0m \e[38;2;150;152;150m1L\e[0m
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mREADME.md\e[0m \e[38;2;150;152;150m1L\e[0m
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls \e[38;2;150;152;150m2L\e[0m
 
 \e[48;2;48;58;67m\e[0m
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to http://127.27.192.223:8080.\e[0m
@@ -303,9 +303,9 @@ The preview is up, and the notes hold one line.
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the preview.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
@@ -319,13 +319,13 @@ The preview is up, and the notes hold one line.\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[3m\e[38;2;150;152;150mLook\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking\e[0m\e[0m\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at t\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the n\e[0m\e[0m\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes fir\e[0m\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first,\e[0m\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then\e[0m\e[0m\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then for\e[0m\e[0m\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forward\e[0m\e[0m\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding\e[0m\e[0m\e[K\r\e[43C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the\e[0m\e[0m\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the prev\e[0m\e[0m\e[K\r\e[52C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the preview.\e[0m\e[0m\e[K\r\e[56C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[56C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rread \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rread \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-ls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[1A\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\e[1B\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[1A\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\e[1B\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[4A\r\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\e[4B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[4A\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\e[4B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe prev\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is u\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, a\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and t\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the n\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes hol\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes hold on\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes hold one li\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes hold one line.\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[47C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -335,13 +335,13 @@ The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe prev\e[K\r\e[8C\e[?25h\e[?20
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the preview.\e[0m\e[0m\e[K\r\e[56C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[56C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rread \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rread \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-ls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[1A\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\e[1B\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[1A\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\e[1B\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[4A\r\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\e[4B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[4A\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\e[4B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The preview is up, and the notes hold one line.\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[47C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -351,13 +351,13 @@ The preview is up, and the notes hold one line.\e[K\r\e[47C\e[?25h\e[?2026l\e[?2
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[3m\e[38;2;150;152;150mLook\e[0m\e[0m\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking\e[0m\e[0m\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at t\e[0m\e[0m\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the n\e[0m\e[0m\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes\e[0m\e[0m\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes fir\e[0m\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first,\e[0m\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then\e[0m\e[0m\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then for\e[0m\e[0m\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forward\e[0m\e[0m\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding\e[0m\e[0m\e[K\r\e[43C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the\e[0m\e[0m\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the prev\e[0m\e[0m\e[K\r\e[52C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the preview.\e[0m\e[0m\e[K\r\e[56C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[56C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rread \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rread \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-ls\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[1A\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\e[1B\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m ls\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[1A\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\e[1B\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[4A\r\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\e[4B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[4A\r\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\e[K\e[4B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe prev\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is u\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, a\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and t\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the n\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes hol\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes hold on\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes hold one li\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe preview is up, and the notes hold one line.\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[47C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -402,9 +402,9 @@ line.\r
 \e[48;2;52;53;65m forward the preview and read the notes\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
 \e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the preview.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
 \r
 \e[48;2;48;58;67m\e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.\e[0m\r
@@ -417,9 +417,9 @@ The preview is up, and the notes hold one line.\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[3m\e[38;2;150;152;150mLooking at the notes first, then forwarding the preview.\e[0m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/target.txt\e\\target.txt\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/README.md\e\\README.md\e]8;;\e\\\e[0m \e[38;2;150;152;150m1L\e[0m\r
+\e[3m\e[38;2;150;152;150mReading directory\e[0m\e[0m \e]8;;oh://tool-result?call=call_3&session=tame-impala\e\\ls\e]8;;\e\\ \e[38;2;150;152;150m2L\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r

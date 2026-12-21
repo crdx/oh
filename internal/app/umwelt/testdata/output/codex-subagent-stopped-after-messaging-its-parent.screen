@@ -2,9 +2,9 @@
  start a subagent and stop it once it reports
 
 
-spawn subagent · codex/gpt-5.6-sol@medium (Finding the slowest database query)
+Finding the slowest database query spawn subagent · codex/gpt-5.6-sol@medium
 Finding the slowest database query adder 🐍 interjected
-stop tame-adder (Finding the slowest database query)
+Finding the slowest database query stop tame-adder
 
 Stopped it after its update.
 

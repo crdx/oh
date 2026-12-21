@@ -2,8 +2,8 @@
  ask a subagent to find the config loader in /revoked, then ask when it loads
 
 
-spawn subagent · codex/gpt-5.6-sol@medium (Finding where the config loads)
-send tame-adder (Finding where the config loads)
+Finding where the config loads spawn subagent · codex/gpt-5.6-sol@medium
+Finding where the config loads send tame-adder
 
 A subagent is looking in /revoked.
 
@@ -15,6 +15,6 @@ It found the loader in config.go, but it could not take my second question.
  ask it again when the config loads
 
 
-send tame-adder ✗ tame-adder cannot take a follow-up: /revoked is not a directory you can read
+Finding where the config loads send tame-adder ✗ tame-adder cannot take a follow-up: /revoked is no…
 
 It cannot take a follow-up until I can read /revoked again.

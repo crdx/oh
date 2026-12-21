@@ -5423,6 +5423,10 @@ func TestAKeptThoughtResumesItsOwnStyleUnderTheMarkdown(t *testing.T) {
 	}
 }
 
+func drawnReadOfOneGo() string {
+	return style.Plain(call.LabelFor(agent.Event{Name: "read", Subject: "one.go"}, nil, nil).Render())
+}
+
 func TestAThoughtRunsDirectlyIntoAToolCall(t *testing.T) {
 	var screenOutput bytes.Buffer
 	callPainter := newTestPainter(output.New(&screenOutput), false)
@@ -5432,7 +5436,7 @@ func TestAThoughtRunsDirectlyIntoAToolCall(t *testing.T) {
 	callPainter.Close(dynamic.Cancelled)
 
 	plain := style.Plain(screenOutput.String())
-	if !strings.Contains(plain, "checking\nread one.go") {
+	if !strings.Contains(plain, "checking\n"+drawnReadOfOneGo()) {
 		t.Errorf("expected no blank line between reasoning and the tool call, got %q", plain)
 	}
 }
@@ -11716,20 +11720,20 @@ func TestReloadingConfigChangesTheGroupingStraightAway(t *testing.T) {
 	prepareLiveConfig(t, self, path)
 
 	recordAThoughtThenACall(self, "before")
-	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "before\nread one.go") {
+	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "before\n"+drawnReadOfOneGo()) {
 		t.Errorf("a thought and its call drew %q, want them running together", drawn)
 	}
 
 	beforeReload := screenOutput.Len()
 	writeLiveConfig(t, path, "[ui]\ngrouping = [\"notice\", \"reasoning\", \"tool\", \"answer\"]\n")
 	settleLiveConfig(t, self)
-	if redrawn := style.Plain(screenOutput.String()[beforeReload:]); !strings.Contains(redrawn, "before\n\nread one.go") {
+	if redrawn := style.Plain(screenOutput.String()[beforeReload:]); !strings.Contains(redrawn, "before\n\n"+drawnReadOfOneGo()) {
 		t.Errorf("the reload drew %q, want the earlier thought redrawn apart from its call", redrawn)
 	}
 
 	screenOutput.Reset()
 	drawAThoughtThenACall(self, "after")
-	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "after\n\nread one.go") {
+	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "after\n\n"+drawnReadOfOneGo()) {
 		t.Errorf("a thought and its call drew %q, want a blank row between them", drawn)
 	}
 }

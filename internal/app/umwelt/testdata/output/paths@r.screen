@@ -689,7 +689,7 @@ Reading the renderer before saying anything about it.
 
 Let me read the renderer.
 
-read cmd/oh/line/render.go 5L
+Reading file read cmd/oh/line/render.go 5L
 
 The prompt is built in cmd/oh/line/render.go:4:9, and screen.go holds the spinner beside it. There
 is nothing about it in README.md, and nothing at all in cmd/oh/line/missing.go, which is where I

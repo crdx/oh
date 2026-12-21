@@ -2,9 +2,9 @@
  start three subagents, then tell every running one to name the format
 
 
-spawn 3 subagents · 3× anthropic/claude-opus-5@medium
+Sharing the work between subagents spawn 3 subagents · 3× anthropic/claude-opus-5@medium
 Reading the readme adder 🐍 ✓
-send all
+Messaging subagents send all
 
 The two still running have the message.
 

@@ -41,7 +41,7 @@ func describeFixtureCall(snapshot tasks.Snapshot) call.Label {
 	}
 	rendering := bash.Describe(arguments)
 	label := call.LabelForRendering(rendering)
-	label.Intent = rendering.Intent
+	label.ModelIntent = rendering.Intent
 	return label
 }
 

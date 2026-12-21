@@ -180,9 +180,9 @@ stopped.
  read both of those files, then check on the check task
 
 
-read one.txt 1L
-read two.txt – the call stopped because the user pressed escape
-status check – the task request stopped because the user pressed escape
+Reading file read one.txt 1L
+Reading file read two.txt – the call stopped because the user pressed escape
+Checking task status check – the task request stopped because the user pressed escape
 
 Turn stopped.
 

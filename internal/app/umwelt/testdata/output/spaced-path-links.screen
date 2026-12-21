@@ -8,10 +8,10 @@
  • assigned: out=one two three four.txt links, out=one two three four five.txt does not
 
 
-read one two three four.txt
-read one two three four five.txt
-$ cat one two three four.txt
-$ cat one two three four five.txt
+Reading file read one two three four.txt
+Reading file read one two three four five.txt
+Running command $ cat one two three four.txt
+Running command $ cat one two three four five.txt
 
 • backwards: one two three four.txt links, one two three four five.txt does not
 • forwards: docs/my long folder name links, docs/my much longer folder name does not

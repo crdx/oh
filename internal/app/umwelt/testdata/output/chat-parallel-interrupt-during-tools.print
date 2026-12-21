@@ -2,8 +2,8 @@
  call two tools and interrupt while the second is working
 
 
-alpha alpha 1L
-beta beta – the tool stopped
+Running tool alpha alpha 1L
+Running tool beta beta – the tool stopped
 
 Turn stopped (user pressed escape).
 

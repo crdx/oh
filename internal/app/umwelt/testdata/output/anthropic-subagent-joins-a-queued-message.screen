@@ -2,7 +2,7 @@
  ask a subagent to find the config loader
 
 
-spawn subagent · anthropic/claude-opus-5@medium (Finding where the config loads)
+Finding where the config loads spawn subagent · anthropic/claude-opus-5@medium
 Finding where the config loads adder 🐍 ✓
 
 It is looking; I will summarise when you ask.

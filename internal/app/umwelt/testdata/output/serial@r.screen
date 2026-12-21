@@ -541,15 +541,15 @@ Writing the file the rest of this needs.
 
 I'll put a file down to work with.
 
-write notes.md 26B ✗ the filesystem is read-only
+Writing file write notes.md 26B ✗ the filesystem is read-only
 Reading, then writing, then reading what was written.
 
 Now to read it, add to it, and read it back.
 
-read notes.md ✗ notes.md: no such file or directory
-ls 7L
-write notes.md 32B ✗ the filesystem is read-only
-read notes.md ✗ notes.md: no such file or directory
+Reading file read notes.md ✗ notes.md: no such file or directory
+Reading directory ls 7L
+Writing file write notes.md 32B ✗ the filesystem is read-only
+Reading file read notes.md ✗ notes.md: no such file or directory
 
 The reads went together, the write waited for them and ran on its own, and the read after it waited
 for the write. Every write was refused because the workspace is read-only, so nothing was there for

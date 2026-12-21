@@ -75,7 +75,7 @@ func TestADescribedCallDrawsAsItsUncachedLabel(t *testing.T) {
 			if got.Render() != want.Render() {
 				t.Errorf("%s draw %d: got %q, want %q", name, draw, got.Render(), want.Render())
 			}
-			if got.TimeLimit != want.TimeLimit || got.Intent != want.Intent || len(got.Mentions) != len(want.Mentions) {
+			if got.TimeLimit != want.TimeLimit || got.ModelIntent != want.ModelIntent || len(got.Mentions) != len(want.Mentions) {
 				t.Errorf("%s draw %d: got %+v, want %+v", name, draw, got, want)
 			}
 		}

@@ -15,6 +15,8 @@ import (
 const (
 	reveal   = time.Second
 	patience = 5 * time.Second
+
+	narrowestFullRow = 60
 )
 
 type Label interface {
@@ -29,19 +31,19 @@ type LeadingLabel interface {
 	LeadWidth() int
 }
 
-type AsideLabel interface {
+type LeanLabel interface {
 	Label
 
-	GetAside() string
+	Lean() Label
 }
 
-func asideText(label Label) string {
-	asideLabel, hasAside := label.(AsideLabel)
-	if !hasAside || asideLabel.GetAside() == "" {
-		return ""
+func leanLabel(label Label) (Label, bool) {
+	fullLabel, isLean := label.(LeanLabel)
+	if !isLean {
+		return label, false
 	}
 
-	return "(" + asideLabel.GetAside() + ")"
+	return fullLabel.Lean(), true
 }
 
 func leadWidth(label Label) int {
@@ -298,6 +300,9 @@ const failureShare = 2
 
 func (self *Block) line(row row, columns int) string {
 	label := row.label
+	if lean, isLean := leanLabel(label); isLean && columns > 0 && columns < narrowestFullRow {
+		label = lean
+	}
 	summary := row.summary
 	markRoom := 0
 	if mark := self.getProgressIndicator(row); mark != "" {
@@ -322,12 +327,7 @@ func (self *Block) line(row row, columns int) string {
 		label = label.Elide(room)
 	}
 
-	line := strutil.JoinNonEmpty(label.Render(), result, summaryText(row.state, summary))
-	if aside := asideText(row.label); aside != "" && (columns <= 0 || style.Width(line)+1+width.Of(aside) <= columns) {
-		line = strutil.JoinNonEmpty(line, style.Reasoning(aside))
-	}
-
-	return line
+	return strutil.JoinNonEmpty(label.Render(), result, summaryText(row.state, summary))
 }
 
 func summaryRoom(state RowState, room int, labelWidth int) int {

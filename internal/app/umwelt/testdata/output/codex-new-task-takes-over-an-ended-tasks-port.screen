@@ -2,7 +2,7 @@
  serve the docs on port 8000
 
 
-$ bash backgrounded (named "docs"); end your turn to wait Use http://127.82.233.168:8000 for the us…
+Running command $ bash backgrounded (named "docs"); end your turn to wait Use http://127.82.233.168…
 
 
  🤖 Port 8000 is now forwarded to http://127.82.233.168:8000.
@@ -16,7 +16,7 @@ The docs are served on port 8000.
  serve the docs again on the same port
 
 
-$ bash backgrounded (named "docs", run 2); end your turn to wait Use http://127.82.233.168:8000 for…
+Running command $ bash backgrounded (named "docs", run 2); end your turn to wait Use http://127.82.…
 docs (bash) run 2 ✓
 
 The new docs task took port 8000 over from the one that ended.

@@ -2,7 +2,7 @@
  start two subagents
 
 
-spawn 2 subagents · 2× anthropic/claude-opus-5@medium
+Sharing the work between subagents spawn 2 subagents · 2× anthropic/claude-opus-5@medium
 
 Both are running.
 

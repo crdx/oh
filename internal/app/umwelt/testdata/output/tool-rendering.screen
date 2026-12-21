@@ -136,8 +136,8 @@ done.
 
 
 Running this command for the test $ NAME=alpha; case "$NAME" in alpha) echo alpha ;; esac; (ec… ✓ 2L
-notify stale notification title stale notification message
-lookup how to quote a shell variable 1L
-fetch https://gnu.org/bash as clean_html 1L
+Running tool notify stale notification title stale notification message
+Searching the web lookup how to quote a shell variable 1L
+Fetching web page fetch https://gnu.org/bash as clean_html 1L
 
 done.

@@ -3,8 +3,8 @@
  run them
 
 
-$ sleep 60 1m
-$ sleep 61
+Running command $ sleep 60 1m
+Running command $ sleep 61
 adder 🐍 ✓
 build (bash) ✗ exited 2
 
@@ -48,9 +48,9 @@ tame-alpaca is counting them.
  split the review and read the readme yourself
 
 
-spawn 2 subagents on Claude Opus 5
-read README.md 1L
-subagent tame-alpaca 2L (Counting the TODOs in the code)
+Running subagents spawn 2 subagents on Claude Opus 5
+Reading file read README.md 1L
+Counting the TODOs in the code subagent tame-alpaca 2L
 
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
@@ -62,7 +62,7 @@ tame-adder reported too: the parser is in parse.go.
  start one more and drop shell
 
 
-spawn 1 subagent on Claude Opus 5
+Running subagents spawn 1 subagent on Claude Opus 5
 
 It is watching the build.
 
@@ -85,10 +85,10 @@ Carrying on without it.
  split the review and read the readme yourself
 
 
-spawn 2 subagents on Claude Opus 5
-read README.md 1L
+Running subagents spawn 2 subagents on Claude Opus 5
+Reading file read README.md 1L
 The readme is short; the children are still working.
-subagent tame-alpaca 2L (Counting the TODOs in the code)
+Counting the TODOs in the code subagent tame-alpaca 2L
 
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
@@ -100,7 +100,7 @@ tame-adder reported too: the parser is in parse.go.
  start one more and drop shell
 
 
-spawn 1 subagent on Claude Opus 5
+Running subagents spawn 1 subagent on Claude Opus 5
 
 It is watching the build.
 
@@ -123,9 +123,9 @@ Carrying on without it.
  split the review and read the readme yourself
 
 
-spawn 2 subagents on Claude Opus 5
-read README.md 1L
-subagent tame-alpaca 2L (Counting the TODOs in the code)
+Running subagents spawn 2 subagents on Claude Opus 5
+Reading file read README.md 1L
+Counting the TODOs in the code subagent tame-alpaca 2L
 
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
@@ -137,7 +137,7 @@ tame-adder reported too: the parser is in parse.go.
  start one more and drop shell
 
 
-spawn 1 subagent on Claude Opus 5
+Running subagents spawn 1 subagent on Claude Opus 5
 
 It is watching the build.
 
@@ -184,9 +184,9 @@ Carrying on without it.
  split the review and read the readme yourself
 
 
-spawn 2 subagents on Claude Opus 5
-read README.md 1L
-subagent tame-alpaca 2L (Counting the TODOs in the code)
+Running subagents spawn 2 subagents on Claude Opus 5
+Reading file read README.md 1L
+Counting the TODOs in the code subagent tame-alpaca 2L
 
 The readme is a single heading, and tame-alpaca counted three TODOs. tame-adder is still working.
 
@@ -198,7 +198,7 @@ tame-adder reported too: the parser is in parse.go.
  start one more and drop shell
 
 
-spawn 1 subagent on Claude Opus 5
+Running subagents spawn 1 subagent on Claude Opus 5
 
 It is watching the build.
 

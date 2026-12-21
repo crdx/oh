@@ -4,7 +4,7 @@
 
 
 Running them.
-$ sleep 60 ✦· 6s
+Running command $ sleep 60 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -15,7 +15,7 @@ $ sleep 60 ✦· 6s
 
 
 Running them.
-$ sleep 60 ✦·
+Running command $ sleep 60 ✦·
 ⋮ 2 more lines
 a line of the draft
 a line of the draft
@@ -33,7 +33,7 @@ a line of the draft
 
 
 Running them.
-$ sleep 60 ✦· 6s
+Running command $ sleep 60 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -44,7 +44,7 @@ $ sleep 60 ✦· 6s
 
 
 Running them.
-$ sleep 60 ✦·
+Running command $ sleep 60 ✦·
 ⋮ 2 more lines
 a line of the draft
 a line of the draft
@@ -62,7 +62,7 @@ a line of the draft
 
 
 Running them.
-$ sleep 60 ✦· 6s
+Running command $ sleep 60 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -73,7 +73,7 @@ $ sleep 60 ✦· 6s
 
 
 Running them.
-$ sleep 60 ✦·
+Running command $ sleep 60 ✦·
 ⋮ 20 more lines
  │   /copy                                                                                        │
  │   /copy                                                                                        │
@@ -91,7 +91,7 @@ $ sleep 60 ✦·
 
 
 Running them.
-$ sleep 60 ✦· 6s
+Running command $ sleep 60 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -102,7 +102,7 @@ $ sleep 60 ✦· 6s
 
 
 Running them.
-$ sleep 60 ✦·
+Running command $ sleep 60 ✦·
 ⋮ 20 more lines
  │   /copy                                                                                        │
  │   /copy                                                                                        │
@@ -120,7 +120,7 @@ $ sleep 60 ✦·
 
 
 Running them.
-$ sleep 60 ✦· 6s
+Running command $ sleep 60 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -131,7 +131,7 @@ $ sleep 60 ✦· 6s
 
 
 Running them.
-$ sleep 60 ✦·
+Running command $ sleep 60 ✦·
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -142,8 +142,8 @@ $ sleep 60 ✦·
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -154,7 +154,7 @@ $ sleep 61 ✦· 6s
 
 
 Running them.
-$ sleep 61 ✦·
+Running command $ sleep 61 ✦·
 ⋮ 2 more lines
 a line of the draft
 a line of the draft
@@ -172,8 +172,8 @@ a line of the draft
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -184,7 +184,7 @@ $ sleep 61 ✦· 6s
 
 
 Running them.
-$ sleep 61 ✦·
+Running command $ sleep 61 ✦·
 ⋮ 2 more lines
 a line of the draft
 a line of the draft
@@ -202,8 +202,8 @@ a line of the draft
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -214,7 +214,7 @@ $ sleep 61 ✦· 6s
 
 
 Running them.
-$ sleep 61 ✦·
+Running command $ sleep 61 ✦·
 ⋮ 20 more lines
  │   /copy                                                                                        │
  │   /copy                                                                                        │
@@ -232,8 +232,8 @@ $ sleep 61 ✦·
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -244,7 +244,7 @@ $ sleep 61 ✦· 6s
 
 
 Running them.
-$ sleep 61 ✦·
+Running command $ sleep 61 ✦·
 ⋮ 20 more lines
  │   /copy                                                                                        │
  │   /copy                                                                                        │
@@ -262,8 +262,8 @@ $ sleep 61 ✦·
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -274,8 +274,8 @@ $ sleep 61 ✦· 6s
 
 
 Running them.
-$ sleep 60 ✦·
-$ sleep 61 ✦·
+Running command $ sleep 60 ✦·
+Running command $ sleep 61 ✦·
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -286,14 +286,14 @@ $ sleep 61 ✦·
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -304,7 +304,7 @@ $ sleep 67 ✦· 6s
 
 
 Running them.
-$ sleep 67 ✦·
+Running command $ sleep 67 ✦·
 ⋮ 2 more lines
 a line of the draft
 a line of the draft
@@ -322,14 +322,14 @@ a line of the draft
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -340,7 +340,7 @@ $ sleep 67 ✦· 6s
 
 
 Running them.
-$ sleep 67 ✦·
+Running command $ sleep 67 ✦·
 ⋮ 2 more lines
 a line of the draft
 a line of the draft
@@ -358,14 +358,14 @@ a line of the draft
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -376,7 +376,7 @@ $ sleep 67 ✦· 6s
 
 
 Running them.
-$ sleep 67 ✦·
+Running command $ sleep 67 ✦·
 ⋮ 20 more lines
  │   /copy                                                                                        │
  │   /copy                                                                                        │
@@ -394,14 +394,14 @@ $ sleep 67 ✦·
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -412,7 +412,7 @@ $ sleep 67 ✦· 6s
 
 
 Running them.
-$ sleep 67 ✦·
+Running command $ sleep 67 ✦·
 ⋮ 20 more lines
  │   /copy                                                                                        │
  │   /copy                                                                                        │
@@ -430,14 +430,14 @@ $ sleep 67 ✦·
 
 
 Running them.
-$ sleep 60 ✦· 6s
-$ sleep 61 ✦· 6s
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
+Running command $ sleep 60 ✦· 6s
+Running command $ sleep 61 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -448,14 +448,14 @@ $ sleep 67 ✦· 6s
 
 
 Running them.
-$ sleep 60 ✦·
-$ sleep 61 ✦·
-$ sleep 62 ✦·
-$ sleep 63 ✦·
-$ sleep 64 ✦·
-$ sleep 65 ✦·
-$ sleep 66 ✦·
-$ sleep 67 ✦·
+Running command $ sleep 60 ✦·
+Running command $ sleep 61 ✦·
+Running command $ sleep 62 ✦·
+Running command $ sleep 63 ✦·
+Running command $ sleep 64 ✦·
+Running command $ sleep 65 ✦·
+Running command $ sleep 66 ✦·
+Running command $ sleep 67 ✦·
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -467,13 +467,13 @@ $ sleep 67 ✦·
 
 Running them.
 ⋮ 2 more lines
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
-$ sleep 68 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
+Running command $ sleep 68 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -484,7 +484,7 @@ $ sleep 68 ✦· 6s
 
 
 Running them.
-$ sleep 68 ✦·
+Running command $ sleep 68 ✦·
 ⋮ 2 more lines
 a line of the draft
 a line of the draft
@@ -503,13 +503,13 @@ a line of the draft
 
 Running them.
 ⋮ 2 more lines
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
-$ sleep 68 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
+Running command $ sleep 68 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -520,7 +520,7 @@ $ sleep 68 ✦· 6s
 
 
 Running them.
-$ sleep 68 ✦·
+Running command $ sleep 68 ✦·
 ⋮ 2 more lines
 a line of the draft
 a line of the draft
@@ -539,13 +539,13 @@ a line of the draft
 
 Running them.
 ⋮ 2 more lines
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
-$ sleep 68 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
+Running command $ sleep 68 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -556,7 +556,7 @@ $ sleep 68 ✦· 6s
 
 
 Running them.
-$ sleep 68 ✦·
+Running command $ sleep 68 ✦·
 ⋮ 20 more lines
  │   /copy                                                                                        │
  │   /copy                                                                                        │
@@ -575,13 +575,13 @@ $ sleep 68 ✦·
 
 Running them.
 ⋮ 2 more lines
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
-$ sleep 68 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
+Running command $ sleep 68 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -592,7 +592,7 @@ $ sleep 68 ✦· 6s
 
 
 Running them.
-$ sleep 68 ✦·
+Running command $ sleep 68 ✦·
 ⋮ 20 more lines
  │   /copy                                                                                        │
  │   /copy                                                                                        │
@@ -611,13 +611,13 @@ $ sleep 68 ✦·
 
 Running them.
 ⋮ 2 more lines
-$ sleep 62 ✦· 6s
-$ sleep 63 ✦· 6s
-$ sleep 64 ✦· 6s
-$ sleep 65 ✦· 6s
-$ sleep 66 ✦· 6s
-$ sleep 67 ✦· 6s
-$ sleep 68 ✦· 6s
+Running command $ sleep 62 ✦· 6s
+Running command $ sleep 63 ✦· 6s
+Running command $ sleep 64 ✦· 6s
+Running command $ sleep 65 ✦· 6s
+Running command $ sleep 66 ✦· 6s
+Running command $ sleep 67 ✦· 6s
+Running command $ sleep 68 ✦· 6s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -629,13 +629,13 @@ $ sleep 68 ✦· 6s
 
 Running them.
 ⋮ 2 more lines
-$ sleep 62 ✦·
-$ sleep 63 ✦·
-$ sleep 64 ✦·
-$ sleep 65 ✦·
-$ sleep 66 ✦·
-$ sleep 67 ✦·
-$ sleep 68 ✦·
+Running command $ sleep 62 ✦·
+Running command $ sleep 63 ✦·
+Running command $ sleep 64 ✦·
+Running command $ sleep 65 ✦·
+Running command $ sleep 66 ✦·
+Running command $ sleep 67 ✦·
+Running command $ sleep 68 ✦·
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 

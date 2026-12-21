@@ -322,9 +322,9 @@ line.
 
 
 Looking at the notes first, then forwarding the preview.
-read target.txt 1L
-read README.md 1L
-ls 2L
+Reading file read target.txt 1L
+Reading file read README.md 1L
+Reading directory ls 2L
 
 
  🤖 Port 8080 is now forwarded to http://127.27.192.223:8080.

@@ -252,7 +252,7 @@ else.
 
 Reading it now.
 
-read cmd/oh/line/render.go –
+Reading file read cmd/oh/line/render.go –
 
 Turn stopped.
 
@@ -260,6 +260,6 @@ Turn stopped.
  never mind, what is in target.txt?
 
 
-read target.txt 1L
+Reading file read target.txt 1L
 
 It holds the word one, and nothing else.

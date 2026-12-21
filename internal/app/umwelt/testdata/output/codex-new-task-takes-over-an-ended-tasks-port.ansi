@@ -2,7 +2,7 @@
 \e[48;2;52;53;65m serve the docs on port 8000                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\\e[38;2;129;162;190m$\e[0m\e]8;;\e\\ \e[38;2;192;128;80mbash\e[0m \e[38;2;150;152;150mbackgrounded (named "docs"); end your turn to wait Use http://127.82.233.168:8000 for the us…\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning command\e[0m\e[0m \e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\\e[38;2;129;162;190m$\e[0m\e]8;;\e\\ \e[38;2;192;128;80mbash\e[0m \e[38;2;150;152;150mbackgrounded (named "docs"); end your turn to wait Use http://127.82.233.168…\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8000 is now forwarded to http://127.82.233.168:8000.                                       \e[0m\r
@@ -16,7 +16,7 @@ The docs are served on port 8000.\e[?25h\e[?2026l\r
 \e[48;2;52;53;65m serve the docs again on the same port                                                              \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\e[38;2;129;162;190m$\e[0m \e[38;2;192;128;80mbash\e[0m\e[K\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call-3&session=tame-impala\e\\\e[38;2;129;162;190m$\e[0m\e]8;;\e\\ \e[38;2;192;128;80mbash\e[0m \e[38;2;150;152;150mbackgrounded (named "docs", run 2); end your turn to wait Use http://127.82.233.168:8000 for…\e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\e[3m\e[38;2;150;152;150mRunning command\e[0m\e[0m \e[38;2;129;162;190m$\e[0m \e[38;2;192;128;80mbash\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mRunning command\e[0m\e[0m \e]8;;oh://tool-result?call=call-3&session=tame-impala\e\\\e[38;2;129;162;190m$\e[0m\e]8;;\e\\ \e[38;2;192;128;80mbash\e[0m \e[38;2;150;152;150mbackgrounded (named "docs", run 2); end your turn to wait Use http://127.82.…\e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
 \e]8;;oh://task-result?ended=1787495529000000000&run=2&session=tame-impala&task=docs\e\\\e[38;2;192;128;80mdocs\e[0m\e]8;;\e\\ \e[38;2;150;152;150m(bash) run 2\e[0m \e[38;2;76;154;44m✓\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
 The new docs task took port 8000 over from the one that ended.\e[K\r\e[62C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[62C\e[?25h\e[?2026l\r

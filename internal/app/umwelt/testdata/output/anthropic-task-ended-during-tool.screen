@@ -2,7 +2,7 @@
  get on with the refactor while the build runs
 
 
-work work 1L
+Running tool work work 1L
 build (bash) ✗ 12s exited 1
 
 The refactor is done. The build failed on an undefined getWidth, which I will fix next.

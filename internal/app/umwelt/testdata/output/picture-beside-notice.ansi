@@ -247,8 +247,8 @@ p\r
 \e[48;2;52;53;65m\e[0m
 \e[48;2;52;53;65m read the screenshot and forward the preview\e[0m
 \e[48;2;52;53;65m\e[0m
-read \e[38;2;192;128;80mscreenshot.png\e[0m
-read \e[38;2;192;128;80mnotes.md\e[0m
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m read \e[38;2;192;128;80mscreenshot.png\e[0m
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mnotes.md\e[0m
 
 \e[48;2;48;58;67m\e[0m
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to http://127.27.192.223:8080.\e[0m
@@ -260,8 +260,8 @@ The gradient is in place, and the preview is up.
 \e[48;2;52;53;65m read the screenshot and forward the preview                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
@@ -274,12 +274,12 @@ The gradient is in place, and the preview is up.\r
 \e[48;2;52;53;65m read the screenshot and forward the preview                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[33C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[5A\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\e[5B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[5A\r\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\e[5B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe grad\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in p\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, an\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and th\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and the pr\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and the previe\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and the preview is\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and the preview is up.\e[K\r\e[48C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -288,12 +288,12 @@ The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe grad\e[K\r\e[8C\e[?25h\e[?20
 \e[48;2;52;53;65m read the screenshot and forward the preview                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[33C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[5A\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\e[5B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[5A\r\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\e[5B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The gradient is in place, and the preview is up.\e[K\r\e[48C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -302,12 +302,12 @@ The gradient is in place, and the preview is up.\e[K\r\e[48C\e[?25h\e[?2026l\e[?
 \e[48;2;52;53;65m read the screenshot and forward the preview                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[33C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[5A\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\e[5B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[5A\r\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\e[5B\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe grad\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in p\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, an\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and th\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and the pr\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and the previe\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and the preview is\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe gradient is in place, and the preview is up.\e[K\r\e[48C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -346,8 +346,8 @@ up.\r
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m\e[0m\r
 \e[48;2;52;53;65m read the screenshot and forward the preview\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
 \r
 \e[48;2;48;58;67m\e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.\e[0m\r
@@ -359,8 +359,8 @@ The gradient is in place, and the preview is up.\r
 \e[48;2;52;53;65m read the screenshot and forward the preview                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to \e]8;;http://127.27.192.223:8080\e\\http://127.27.192.223:8080\e]8;;\e\\.                                       \e[0m\r

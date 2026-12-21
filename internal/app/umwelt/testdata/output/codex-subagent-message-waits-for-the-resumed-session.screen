@@ -2,7 +2,7 @@
  start a subagent to read the logs
 
 
-spawn subagent · codex/gpt-5.6-sol@medium (Reading the logs from the start)
+Reading the logs from the start spawn subagent · codex/gpt-5.6-sol@medium
 
 It is reading.
 

@@ -2,7 +2,7 @@
  search for the package clause
 
 
-grep ^package 1L
+Donning spectacles grep ^package 1L
 
 main.go declares it.
 

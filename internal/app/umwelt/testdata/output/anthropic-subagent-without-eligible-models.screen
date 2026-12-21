@@ -2,8 +2,8 @@
  list the subagent models, then try to start one anyway
 
 
-list models 1L
-spawn subagent · anthropic/claude-haiku-5-5@medium ✗ no eligible subagent models are available
+Listing subagent models list models 1L
+Reviewing the parser for missed errors spawn subagent · anthropic/c… ✗ no eligible subagent models …
 
 No subagent model is eligible, so I did the review myself.
 

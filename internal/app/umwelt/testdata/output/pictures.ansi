@@ -181,7 +181,7 @@ That is all the evidence there is.\r
 That is all the evidence there is.\r
 \e[?25h\e[?2026l
 === b8 a read beside a Markdown image ===
-\e[?2026h\e[?25l\e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
+\e[?2026h\e[?25l\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call-1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m\r
 \r
 Here is the shape of it:\r
 \r

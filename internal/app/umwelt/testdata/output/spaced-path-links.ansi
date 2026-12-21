@@ -8,10 +8,10 @@
 \e[48;2;52;53;65m \e[38;2;192;128;80m• \e[0m\e[48;2;52;53;65massigned: out=\e]8;;file:///workspace/one%20two%20three%20four.txt\e\\one two three four.txt\e]8;;\e\\ links, out=one two three four five.txt does not                                                                                                                 \e[0m\r
 \e[48;2;52;53;65m                                                                                                                                                                                                        \e[0m\r
 \r
-\e]8;;oh://tool-result?call=0&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/one%20two%20three%20four.txt\e\\one two three four.txt\e]8;;\e\\\e[0m\r
-\e]8;;oh://tool-result?call=1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mone two three four five.txt\e[0m\r
-\e]8;;oh://tool-result?call=2&session=tame-impala\e\\\e[38;2;129;162;190m$\e[0m\e]8;;\e\\ \e[38;2;129;162;190mcat\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;129;162;190m\e]8;;file:///workspace/one%20two%20three%20four.txt\e\\one\e[0m\e[38;2;150;152;150m two three four.txt\e]8;;\e\\\e[0m\r
-\e]8;;oh://tool-result?call=3&session=tame-impala\e\\\e[38;2;129;162;190m$\e[0m\e]8;;\e\\ \e[38;2;129;162;190mcat\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;129;162;190mone\e[0m\e[38;2;150;152;150m two three four five.txt\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=0&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80m\e]8;;file:///workspace/one%20two%20three%20four.txt\e\\one two three four.txt\e]8;;\e\\\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mone two three four five.txt\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning command\e[0m\e[0m \e]8;;oh://tool-result?call=2&session=tame-impala\e\\\e[38;2;129;162;190m$\e[0m\e]8;;\e\\ \e[38;2;129;162;190mcat\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;129;162;190m\e]8;;file:///workspace/one%20two%20three%20four.txt\e\\one\e[0m\e[38;2;150;152;150m two three four.txt\e]8;;\e\\\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning command\e[0m\e[0m \e]8;;oh://tool-result?call=3&session=tame-impala\e\\\e[38;2;129;162;190m$\e[0m\e]8;;\e\\ \e[38;2;129;162;190mcat\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;129;162;190mone\e[0m\e[38;2;150;152;150m two three four five.txt\e[0m\r
 \r
 \e[38;2;192;128;80m• \e[0mbackwards: \e]8;;file:///workspace/one%20two%20three%20four.txt\e\\one two three four.txt\e]8;;\e\\ links, one two three four five.txt does not\r
 \e[38;2;192;128;80m• \e[0mforwards: \e]8;;file:///workspace/docs/my%20long%20folder%20name\e\\docs/my long folder name\e]8;;\e\\ links, docs/my much longer folder name does not\r

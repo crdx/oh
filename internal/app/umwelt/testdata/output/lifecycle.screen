@@ -9,12 +9,12 @@ Looking for where the prompt is drawn.
 
 I'll have a look at how the editor draws its prompt.
 
-grep prompt *.go 1L
+Donning spectacles grep prompt *.go 1L
 The prompt is drawn by the renderer, so that is the file to read.
 
 Found it. Reading the renderer now.
 
-read cmd/oh/line/render.go 5L
+Reading file read cmd/oh/line/render.go 5L
 
 The prompt is drawn by layout, which wraps the buffer against the terminal width and reports where
 the cursor landed. Nothing there needs changing to make it sticky: the work belongs in the output
@@ -32,12 +32,12 @@ Looking for where the prompt is drawn.
 
 I'll have a look at how the editor draws its prompt.
 
-grep prompt *.go 1L
+Donning spectacles grep prompt *.go 1L
 The prompt is drawn by the renderer, so that is the file to read.
 
 Found it. Reading the renderer now.
 
-read cmd/oh/line/render.go 5L
+Reading file read cmd/oh/line/render.go 5L
 
 The prompt is drawn by layout, which wraps the buffer against the terminal width and reports where
 the cursor landed. Nothing there needs changing to make it sticky: the work belongs in the output
@@ -55,12 +55,12 @@ Looking for where the prompt is drawn.
 
 I'll have a look at how the editor draws its prompt.
 
-grep prompt *.go 1L
+Donning spectacles grep prompt *.go 1L
 The prompt is drawn by the renderer, so that is the file to read.
 
 Found it. Reading the renderer now.
 
-read cmd/oh/line/render.go 5L
+Reading file read cmd/oh/line/render.go 5L
 
 The prompt is drawn by layout, which wraps the buffer against the terminal width and reports where
 the cursor landed. Nothing there needs changing to make it sticky: the work belongs in the output
@@ -76,7 +76,7 @@ Looking for where the prompt is drawn.
 
 I'll have a look at how the editor draws its prompt.
 
-grep prompt *.go –
+Donning spectacles grep prompt *.go –
 === under a footer ===
 Agent 000000000000000000000000 ready in 0s with 0 skills ⧸ 0 snippets ⧸ ~800t context.
 
@@ -88,12 +88,12 @@ Looking for where the prompt is drawn.
 
 I'll have a look at how the editor draws its prompt.
 
-grep prompt *.go 1L
+Donning spectacles grep prompt *.go 1L
 The prompt is drawn by the renderer, so that is the file to read.
 
 Found it. Reading the renderer now.
 
-read cmd/oh/line/render.go 5L
+Reading file read cmd/oh/line/render.go 5L
 
 The prompt is drawn by layout, which wraps the buffer against the terminal width and reports where
 the cursor landed. Nothing there needs changing to make it sticky: the work belongs in the output

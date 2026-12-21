@@ -2,8 +2,8 @@
  run a quick foreground check, then start the build in the background
 
 
-$ bash 1L
-$ bash backgrounded (named "bash-2"); end your turn to wait
+Running command $ bash 1L
+Running command $ bash backgrounded (named "bash-2"); end your turn to wait
 bash-2 ✓
 
 The generated background task finished.

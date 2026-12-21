@@ -27,7 +27,7 @@ Task `build` finished after 2s
  🤖 The workspace is now read-only.
  🤖 .git is now read-write.
 === 6 queued beside a running call ===
-$ sleep 600
+Running command $ sleep 600
 
  ╭── sending… ────────────────────────────────────────────────────────────────────────────────────╮
  │ ⏳ The workspace is now read-only.                                                             │
@@ -35,7 +35,7 @@ $ sleep 600
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 7 queued beside a user message ===
-$ sleep 600
+Running command $ sleep 600
 
  ╭── sending… ────────────────────────────────────────────────────────────────────────────────────╮
  │ ⏳ The workspace is now read-only.                                                             │
@@ -44,7 +44,7 @@ $ sleep 600
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 8 two queued beside a running call ===
-$ sleep 600
+Running command $ sleep 600
 
  ╭── sending… ────────────────────────────────────────────────────────────────────────────────────╮
  │ ⏳ The workspace is now read-only.                                                             │
@@ -53,7 +53,7 @@ $ sleep 600
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 9 taken back beside a running call ===
-$ sleep 600
+Running command $ sleep 600
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 

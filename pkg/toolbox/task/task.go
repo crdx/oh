@@ -46,10 +46,6 @@ func New(manager *tasks.Manager) tool.Tool {
 
 const renderingKindPrefix = "task_"
 
-func IsRenderingKind(kind string) bool {
-	return strings.HasPrefix(kind, renderingKindPrefix)
-}
-
 func Describe(args Args) tool.CallRendering {
 	subject := args.Name
 	if subject == "" {

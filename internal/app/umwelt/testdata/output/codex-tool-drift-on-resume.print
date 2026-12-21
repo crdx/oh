@@ -3,12 +3,12 @@
 
 
 I must use the original contracts.
-stable stable 1L
-changed changed 1L
-revision revision 1L
-schema schema 1L
-compatible compatible 1L
-missing missing 1L
+Running tool stable stable 1L
+Running tool changed changed 1L
+Running tool revision revision 1L
+Running tool schema schema 1L
+Running tool compatible compatible 1L
+Running tool missing missing 1L
 
 Every original tool ran.
 
@@ -22,12 +22,12 @@ Every original tool ran.
  try every tool again
 
 
-stable stable 1L
-changed changed 1L
-revision ✗ the revision tool changed from version 1 to version 2 and is disabled for the remainder …
-schema schema 1L
-compatible compatible 1L
-missing ✗ the missing tool is no longer installed and is disabled for this conversation
-added {} ✗ there is no tool called "added"
+Running tool stable stable 1L
+Running tool changed changed 1L
+Running tool revision ✗ the revision tool changed from version 1 to version 2 and is disabled for t…
+Running tool schema schema 1L
+Running tool compatible compatible 1L
+Running tool missing ✗ the missing tool is no longer installed and is disabled for this conversation
+Running tool added {} ✗ there is no tool called "added"
 
 Tools at compatible versions ran with their frozen definitions; the changed version was refused.

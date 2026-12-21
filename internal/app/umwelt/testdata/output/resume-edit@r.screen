@@ -258,6 +258,6 @@ Agent 000000000000000000000000 ready in 0s with 0 skills ⧸ 0 snippets ⧸ ~800
 
 Editing the target without reading it again.
 
-edit target.txt ✗ the filesystem is read-only
+Editing file edit target.txt ✗ the filesystem is read-only
 
 The resumed edit was refused because the workspace is read-only.

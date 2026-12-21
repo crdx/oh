@@ -2,9 +2,9 @@
  find the logs and the Go files from here, then search them
 
 
-find ./*.log 1L
-find ./**/*.go 1L
-grep ^package ./ 1L
+Finding files find ./*.log 1L
+Finding files find ./**/*.go 1L
+Donning spectacles grep ^package ./ 1L
 
 Found them.
 

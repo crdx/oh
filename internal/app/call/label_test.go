@@ -187,7 +187,7 @@ func TestAReadOfModelScratchShowsAndLinksTheHostScratchAlias(t *testing.T) {
 	label.PathRoots = roots
 	rendered := label.Render()
 
-	if got := style.Plain(rendered); got != "read <s>/io/cmd/oh/output/region.go 100-214" {
+	if got := style.Plain(rendered); got != label.StockIntent+" read <s>/io/cmd/oh/output/region.go 100-214" {
 		t.Errorf("visible call is %q", got)
 	}
 	wantAddress := "file://" + filepath.ToSlash(path) + "#100"
@@ -282,6 +282,7 @@ func TestCallNamesAndRolesComeFromStoredRendering(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			label := call.LabelFor(test.event, nil, nil)
+			label.StockIntent = ""
 
 			if got, want := label.Render(), test.want.Render(); got != want {
 				t.Errorf("got %q, want %q", got, want)
@@ -407,6 +408,7 @@ func TestASkillReadUsesItsStoredSemanticRendering(t *testing.T) {
 		Subject:       "/skills/guard-basics/SKILL.md",
 		Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "guard-basics"},
 	}, nil, nil)
+	label.StockIntent = ""
 
 	want := call.Label{
 		Name:       "load",
@@ -490,7 +492,7 @@ func TestAnEmptyLabelHasNoRows(t *testing.T) {
 func TestTheIntentStandsAboveTheCommandInItsOwnStyle(t *testing.T) {
 	rendering := bash.Describe(bash.Args{Command: "just build", Intent: "building the docs"})
 	label := call.LabelForRendering(rendering)
-	label.Intent = rendering.Intent
+	label.ModelIntent = rendering.Intent
 	rows := label.Rows(40)
 	if len(rows) != 3 || rows[0] != style.Reasoning("Building the docs") || rows[1] != "" {
 		t.Fatalf("got %q, want the intent, a blank row, then the command", rows)

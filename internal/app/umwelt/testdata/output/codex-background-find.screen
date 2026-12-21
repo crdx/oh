@@ -2,8 +2,8 @@
  find Go files in the foreground, then find log files in the background
 
 
-find *.go 1L
-find *.log backgrounded (named "logs"); end your turn to wait
+Finding files find *.go 1L
+Finding files find *.log backgrounded (named "logs"); end your turn to wait
 logs (find) ✓
 
 The foreground search found main.go. The background search found server.log.

@@ -1,8 +1,8 @@
 === paths named against the workspace ===
-read named-in-full.md
-read named-by-tilde.md
-read
-read
-read /etc/hosts
-grep in-full **/*.go
-grep by-tilde **/*.md
+Reading file read named-in-full.md
+Reading file read named-by-tilde.md
+Reading file read
+Reading file read
+Reading file read /etc/hosts
+Donning spectacles grep in-full **/*.go
+Donning spectacles grep by-tilde **/*.md

@@ -421,11 +421,11 @@ measure.
 One of each, then.
 
 Running this command for the test $ COUNT=0; for NAME in *.go; do COUNT=$((COUNT + 1))… ✓ 2s 3L 700M
-ls 2L
-read diagram.png ~1.6Kt
-edit screen.go +12 −5
-grep ^func\\s+(New|Draw)[A-Z]\\w{2,8}\\( *.go 7L+ ~100t of ~3.4Kt
-read README.md 3L
+Reading directory ls 2L
+Reading image read diagram.png ~1.6Kt
+Editing file edit screen.go +12 −5
+Donning spectacles grep ^func\\s+(New|Draw)[A-Z]\\w{2,8}\\( *.go 7L+ ~100t of ~3.4Kt
+Reading file read README.md 3L
 
 Here is a script, and a pattern beside it:
 

@@ -2,9 +2,9 @@
  list the subagent models, then have the reviewer look at the parser
 
 
-list models 3L
-spawn subagent · reviewer (Reviewing the parser for missed errors)
-status all
+Listing subagent models list models 3L
+Reviewing the parser for missed errors spawn subagent · reviewer
+Checking subagents status all
 
 The reviewer is looking at the parser.
 

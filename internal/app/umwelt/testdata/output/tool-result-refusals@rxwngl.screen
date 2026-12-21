@@ -291,19 +291,19 @@ Agent 000000000000000000000000 ready in 0s with 0 skills ⧸ 0 snippets ⧸ ~800
 
 Checking each refusal and failure shape.
 
-write config.yaml 15B ✗ read the file first
-write config.yaml 15B ✗ file changed; re-read it
-grep hello ✗ shim: Permission denied
-restart way-too-long ✗ task name must match [a-z0-9-]{1,10}
+Writing file write config.yaml 15B ✗ read the file first
+Writing file write config.yaml 15B ✗ file changed; re-read it
+Donning spectacles grep hello ✗ shim: Permission denied
+Restarting task restart way-too-long ✗ task name must match [a-z0-9-]{1,10}
 Running this command for the test $ curl example.com ✗ approval timed out after 1m; command did not…
 Running this command for the test $ curl example.com ✗ approval unavailable; command did not run
-lookup modern Go release ✗ approval timed out after 1m; lookup did not run
-lookup modern Go release ✗ approval unavailable; lookup did not run
-fetch https://example.test/article as markdown ✗ fetch refused; fetch did not run
-fetch https://example.test/article as markdown ✗ approval timed out after 1m; fetch did not run
-fetch https://example.test/article as markdown ✗ approval unavailable; fetch did not run
-fetch https://example.test/teapot as text ✗ fetch returned HTTP 418: not today (raw HTML saved to /…
-fetch https://example.test/empty as text ✗ fetch returned no content (raw HTML saved to /state/sess…
-fetch https://example.test/article as markdown ✗ save raw HTML: drops are unavailable
+Searching the web lookup modern Go release ✗ approval timed out after 1m; lookup did not run
+Searching the web lookup modern Go release ✗ approval unavailable; lookup did not run
+Fetching web page fetch https://example.test/article as markdown ✗ fetch refused; fetch did not run
+Fetching web page fetch https://example.test/article as … ✗ approval timed out after 1m; fetch did …
+Fetching web page fetch https://example.test/article as m… ✗ approval unavailable; fetch did not run
+Fetching web page fetch https://example.test/teapot as t… ✗ fetch returned HTTP 418: not today (raw…
+Fetching web page fetch https://example.test/empty as te… ✗ fetch returned no content (raw HTML sav…
+Fetching web page fetch https://example.test/article as mark… ✗ save raw HTML: drops are unavailable
 
 Every recent refusal remained visible.

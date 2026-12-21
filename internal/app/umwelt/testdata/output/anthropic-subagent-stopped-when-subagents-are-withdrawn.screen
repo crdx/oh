@@ -2,7 +2,7 @@
  start two subagents
 
 
-spawn 2 subagents · 2× anthropic/claude-opus-5@medium
+Sharing the work between subagents spawn 2 subagents · 2× anthropic/claude-opus-5@medium
 
 Both are running.
 
@@ -19,6 +19,6 @@ tame-alpaca named the build tool; tame-adder stopped when subagents went.
  start one more subagent
 
 
-spawn subagent · anthropic/claude-opus-5@medium ✗ subagents not granted
+Naming the tool that runs tests spawn subagent · anthropic/claude-opus-5@me… ✗ subagents not granted
 
 Subagents are refused until you grant them with ctrl+x s.

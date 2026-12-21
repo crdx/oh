@@ -109,8 +109,8 @@ t\r
 \e[48;2;52;53;65m\e[0m
 \e[48;2;52;53;65m what is in this screenshot?\e[0m
 \e[48;2;52;53;65m\e[0m
-read \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m
-read \e[38;2;192;128;80mnotes.md\e[0m
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m read \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mnotes.md\e[0m
 
 It is a gradient, and the notes beside it are short.
 
@@ -119,8 +119,8 @@ It is a gradient, and the notes beside it are short.
 \e[48;2;52;53;65m what is in this screenshot?                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
 \r
 It is a gradient, and the notes beside it are short.\r
 
@@ -129,8 +129,8 @@ It is a gradient, and the notes beside it are short.\r
 \e[48;2;52;53;65m what is in this screenshot?                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rread \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[33C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 It i\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a grad\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, an\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and th\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the no\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes besi\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes beside i\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes beside it ar\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes beside it are sh\e[K\r\e[48C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes beside it are short.\e[K\r\e[52C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[52C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -139,8 +139,8 @@ It i\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a\e[K\r\e[7C\e[?25h\e[?20
 \e[48;2;52;53;65m what is in this screenshot?                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rread \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[33C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 It is a gradient, and the notes beside it are short.\e[K\r\e[52C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[52C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -149,8 +149,8 @@ It is a gradient, and the notes beside it are short.\e[K\r\e[52C\e[?25h\e[?2026l
 \e[48;2;52;53;65m what is in this screenshot?                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
-\rread \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m read \e[38;2;192;128;80mscreenshot.png\e[0m\e[K\r\e[33C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m read \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 It i\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a grad\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, an\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and th\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the no\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes besi\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes beside i\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes beside it ar\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes beside it are sh\e[K\r\e[48C\e[?25h\e[?2026l\e[?2026h\e[?25l\rIt is a gradient, and the notes beside it are short.\e[K\r\e[52C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[52C\e[?25h\e[?2026l\r
 \e]9;4;0\e\\
@@ -176,8 +176,8 @@ short.\r
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m\e[0m\r
 \e[48;2;52;53;65m what is in this screenshot?\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
 \r
 It is a gradient, and the notes beside it are short.\r
 \e[?25h\e[?2026l
@@ -186,8 +186,8 @@ It is a gradient, and the notes beside it are short.\r
 \e[48;2;52;53;65m what is in this screenshot?                                                                        \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\r
-\e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
+\e[3m\e[38;2;150;152;150mReading image\e[0m\e[0m \e]8;;oh://tool-result?call=call_1&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mscreenshot.png\e[0m \e[38;2;150;152;150m0t\e[0m\r
+\e[3m\e[38;2;150;152;150mReading file\e[0m\e[0m \e]8;;oh://tool-result?call=call_2&session=tame-impala\e\\read\e]8;;\e\\ \e[38;2;192;128;80mnotes.md\e[0m\r
 \r
 It is a gradient, and the notes beside it are short.\r
 \e[?25h\e[?2026l

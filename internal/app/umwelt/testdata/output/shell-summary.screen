@@ -136,7 +136,7 @@ broken.
 
 Running this command for the test $ git status --short ✓ 2L 4M M cmd/oh/main.go M cmd/oh/dynamic/dy…
 Running this command for the test $ touch build.lock ✓ no output 2M
-read cmd/oh/dynamic/dynamic.go 1L
+Reading file read cmd/oh/dynamic/dynamic.go 1L
 Running this command for the test $ printf 'one\\ttwo\\r\\n\\n\\tthree\\n' ✓ 3L 2M one two three
 Running this command for the test $ ls /usr/bin ✓ 1L 6M awk basename bash cat chmod cp date diff du…
 Running this command for the test $ for NAME in cmd/oh/dynamic cmd/oh/painter cmd/oh/c… ✓ 1s 1L 400M
