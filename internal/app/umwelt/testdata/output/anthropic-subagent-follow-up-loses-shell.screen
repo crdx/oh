@@ -8,8 +8,9 @@ A subagent is looking in internal.
 
 
  🤖 Bash is now refused.
- 🐍 Subagent adder has finished
 
+
+Finding where the config loads adder 🐍 ✓
 
 It found the loader in config.go.
 
@@ -21,8 +22,6 @@ send tame-adder (Finding where the config loads)
 
 I asked it again.
 
-
- 🐍 Subagent adder has finished
-
+Finding where the config loads adder 🐍 ✓
 
 Its tests are in config_test.go.

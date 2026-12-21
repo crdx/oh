@@ -148,7 +148,7 @@ func TestAChildFollowUpNeedsItsParentToReadItsWorkspaceNow(t *testing.T) {
 		for name, directory := range map[string]string{"frugal-otter": grantedChild, "frugal-heron": workspace.GetDir()} {
 			prepared.manager.Restore([]agent.Event{
 				subagentrecord.StartedEvent(name, "session-of-"+name, "List it", subagentrecord.Origin{Choice: choice, Workspace: directory}),
-				subagentrecord.FinishedEvent(name, subagentrecord.Done, "Listed.", nil, &agent.Usage{}),
+				subagentrecord.FinishedEvent(name, subagentrecord.Done, "Listed.", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}),
 			})
 		}
 		return func(name string) string {

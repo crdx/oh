@@ -271,7 +271,7 @@ func Endings(directory string, events []agent.Event) []agent.Event {
 		}
 		answer, usage := unfinishedRun(directory, name, openingMessages[name])
 		finishes = append(finishes, subagentrecord.FinishedEvent(
-			name, subagentrecord.Ended, answer, subagentrecord.Failure(unfinishedReason), usage,
+			name, subagentrecord.Ended, answer, subagentrecord.Failure(unfinishedReason), subagentrecord.Outcome{Usage: usage},
 		))
 	}
 	return finishes
@@ -932,8 +932,10 @@ func (self *Manager) run(ctx context.Context, current *child, writer *store.Writ
 	self.mutex.Lock()
 	current.inbox = nil
 	usage := current.usage
+	endedAt := self.options.Now()
+	timeTaken := endedAt.Sub(current.StartedAt)
 	self.mutex.Unlock()
-	self.events <- subagentrecord.FinishedEvent(current.Name, state, answer, failure, &usage)
+	self.events <- subagentrecord.FinishedEvent(current.Name, state, answer, failure, subagentrecord.Outcome{Usage: &usage, TimeTaken: timeTaken})
 	self.eventMutex.Unlock()
 
 	self.mutex.Lock()
@@ -941,7 +943,7 @@ func (self *Manager) run(ctx context.Context, current *child, writer *store.Writ
 	current.prose.Reset()
 	current.Answer = answer
 	current.Failure = subagentrecord.FailureOf(agent.Event{Failure: failure})
-	current.EndedAt = self.options.Now()
+	current.EndedAt = endedAt
 	close(current.over)
 	self.mutex.Unlock()
 }

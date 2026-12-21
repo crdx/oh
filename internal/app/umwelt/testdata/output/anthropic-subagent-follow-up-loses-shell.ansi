@@ -8,8 +8,9 @@ A subagent is looking in internal.\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Bash is now refused.                                                                            \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
+\r
+\e[3m\e[38;2;150;152;150mFinding where the config loads\e[0m\e[0m \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\\e[38;2;192;128;80madder\e[0m\e]8;;\e\\ \e[38;2;150;152;150m🐍\e[0m \e[38;2;76;154;44m✓\e[0m\r
 \r
 It found the loader in config.go.\e[?25h\e[?2026l\r
 \r
@@ -22,10 +23,8 @@ It found the loader in config.go.\e[?25h\e[?2026l\r
 I asked it again.\e[K\r\e[17C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[17C\e[?25h\e[?2026l\r
 \e]9;4;3\e\\\e[?2026h\e[?25l\r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m ⏳ Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
-\e[48;2;48;58;67m                                                                               \e[38;2;150;152;150mdouble-enter to send\e[0m\e[48;2;48;58;67m \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[3A\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[3A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[K\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
+\e[48;2;48;58;67m ⏳ \e[3m\e[38;2;150;152;150mFinding where the config loads\e[0m\e[48;2;48;58;67m\e[0m\e[48;2;48;58;67m \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\\e[38;2;192;128;80madder\e[0m\e[48;2;48;58;67m\e]8;;\e\\ \e[38;2;150;152;150m🐍\e[0m\e[48;2;48;58;67m \e[38;2;76;154;44m✓\e[0m\e[48;2;48;58;67m                                                       \e[0m\r
+\e[48;2;48;58;67m                                                                               \e[38;2;150;152;150mdouble-enter to send\e[0m\e[48;2;48;58;67m \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[3A\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[3A\r\e[?25h\e[?2026l\r
+\e[3m\e[38;2;150;152;150mFinding where the config loads\e[0m\e[0m \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\\e[38;2;192;128;80madder\e[0m\e]8;;\e\\ \e[38;2;150;152;150m🐍\e[0m \e[38;2;76;154;44m✓\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
 Its tests are in config_test.go.\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[32C\e[?25h\e[?2026l\e]9;4;0\e\\\r

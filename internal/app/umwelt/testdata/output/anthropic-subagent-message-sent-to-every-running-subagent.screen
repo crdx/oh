@@ -3,19 +3,13 @@
 
 
 spawn 3 subagents · 3× anthropic/claude-opus-5@medium
-
-
- 🐍 Subagent adder has finished
-
-
+Reading the readme adder 🐍 ✓
 send all
 
 The two still running have the message.
 
-
- 🦙 Subagent alpaca has finished
- 🐟 Subagent anchovy has finished
-
+Finding where the config loads alpaca 🦙 ✓
+Finding where the parser lives anchovy 🐟 ✓
 
 Both named their formats.
 

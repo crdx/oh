@@ -8,11 +8,8 @@ send tame-alpaca (Finding where the config loads)
 
 Both are working.
 
-
- 🐍 Subagent adder has finished
- 🦙 Subagent alpaca has finished
-
-
+Finding the largest workspace file adder 🐍 ✓
+Finding where the config loads alpaca 🦙 ✓
 status all
 cat all 10L ~300t
 

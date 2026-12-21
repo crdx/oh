@@ -246,7 +246,7 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 
 	session := rig.start("--yolo", "-c", "s", "-m", "opencode-go/deepseek-v4.1-flash", delegatingPrompt)
 	session.waitFor(delegatedAnswer)
-	session.waitFor("has finished")
+	session.waitFor("✓")
 	session.waitFor(followedUpAnswer)
 	session.requireHidden(firstChildAnswer)
 	session.requireHidden(secondChildAnswer)
@@ -293,7 +293,7 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed := rig.start("-r", family.parent.Name)
 	resumed.waitFor(followedUpAnswer)
 	resumed.waitToSettle()
-	resumed.requireShown("Subagent " + subagentrecord.ShortTitle(counter.Name, "") + " has finished")
+	resumed.requireShown(finishedSubagentRow(counter.Name))
 	resumed.typeText("/subs" + pressEnter)
 	resumed.waitFor(tr.SubagentsDialogTitle)
 	const pressHome, pressDown = "\x1b[H", "\x1b[B"

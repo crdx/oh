@@ -3,6 +3,7 @@ package subagentrecord
 import (
 	"encoding/json"
 	"strings"
+	"time"
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/model"
@@ -95,11 +96,12 @@ func MessageHeading(title string) string {
 }
 
 type Outcome struct {
-	Usage *agent.Usage `json:"usage,omitempty"`
+	Usage     *agent.Usage  `json:"usage,omitempty"`
+	TimeTaken time.Duration `json:"time_taken,omitempty"`
 }
 
-func FinishedEvent(name string, state State, answer string, failure *agent.Failure, usage *agent.Usage) agent.Event {
-	encodedOutcome, err := json.Marshal(Outcome{Usage: usage})
+func FinishedEvent(name string, state State, answer string, failure *agent.Failure, outcome Outcome) agent.Event {
+	encodedOutcome, err := json.Marshal(outcome)
 	if err != nil {
 		return agent.Event{}
 	}
@@ -107,11 +109,19 @@ func FinishedEvent(name string, state State, answer string, failure *agent.Failu
 }
 
 func UsageOf(event agent.Event) *agent.Usage {
+	return outcomeOf(event).Usage
+}
+
+func TimeTakenOf(event agent.Event) time.Duration {
+	return outcomeOf(event).TimeTaken
+}
+
+func outcomeOf(event agent.Event) Outcome {
 	var outcome Outcome
 	if event.Kind != Finished || json.Unmarshal(event.State, &outcome) != nil {
-		return nil
+		return Outcome{}
 	}
-	return outcome.Usage
+	return outcome
 }
 
 func Failure(message string) *agent.Failure {
@@ -197,11 +207,12 @@ func namedSubagents(titles []string) string {
 }
 
 type Report struct {
-	Name    string `json:"name"`
-	State   State  `json:"state,omitempty"`
-	Answer  string `json:"answer,omitempty"`
-	Failure string `json:"failure,omitempty"`
-	Message string `json:"message,omitempty"`
+	Name      string        `json:"name"`
+	State     State         `json:"state,omitempty"`
+	Answer    string        `json:"answer,omitempty"`
+	Failure   string        `json:"failure,omitempty"`
+	Message   string        `json:"message,omitempty"`
+	TimeTaken time.Duration `json:"time_taken,omitempty"`
 }
 
 type delivery struct {
@@ -226,18 +237,4 @@ func ReportsOf(event agent.Event) ([]Report, bool) {
 
 func (self Report) IsMessage() bool {
 	return self.State == ""
-}
-
-func (self Report) Notice(alias string) string {
-	subject := "Subagent " + ShortTitle(self.Name, alias)
-	switch {
-	case self.IsMessage():
-		return subject + " has interjected"
-	case self.State == Done:
-		return subject + " has finished"
-	case self.Failure != "":
-		return subject + " " + string(self.State) + ": " + strings.Join(strings.Fields(self.Failure), " ")
-	default:
-		return subject + " " + string(self.State)
-	}
 }

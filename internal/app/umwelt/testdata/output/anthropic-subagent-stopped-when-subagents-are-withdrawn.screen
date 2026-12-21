@@ -9,8 +9,9 @@ Both are running.
 
  🤖 The subagent tool is now refused.
  🤖 Subagent adder (watcher) stopped (subagents withdrawn).
- 🦙 Subagent alpaca (finder) has finished
 
+
+Naming the tool that builds this alpaca 🦙 (finder) ✓
 
 tame-alpaca named the build tool; tame-adder stopped when subagents went.
 

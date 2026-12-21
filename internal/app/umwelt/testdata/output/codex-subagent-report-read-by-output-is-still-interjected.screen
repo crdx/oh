@@ -7,10 +7,8 @@ cat tame-adder 4L ~100t (Finding where the config loads)
 
 The loader is in config.go; the parser report will follow.
 
-
- 🐍 Subagent adder has finished
- 🦙 Subagent alpaca has finished
-
+Finding where the config loads adder 🐍 ✓
+Finding where the parser lives alpaca 🦙 ✓
 
 The parser is in parse.go, so both are found.
 

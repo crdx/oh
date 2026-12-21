@@ -3,10 +3,7 @@
 
 
 spawn subagent · codex/gpt-5.6-sol@medium (Finding where the config loads)
-
-
- 🐍 Subagent adder has finished
-
+Finding where the config loads adder 🐍 ✓
 
 It is looking; I will summarise when you ask.
 

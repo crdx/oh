@@ -214,10 +214,11 @@ func completionReports(due []agent.Event) []subagentrecord.Report {
 			continue
 		}
 		reports[index] = subagentrecord.Report{
-			Name:    event.Subagent,
-			State:   subagentrecord.State(event.Name),
-			Answer:  event.Text,
-			Failure: subagentrecord.FailureOf(event),
+			Name:      event.Subagent,
+			State:     subagentrecord.State(event.Name),
+			Answer:    event.Text,
+			Failure:   subagentrecord.FailureOf(event),
+			TimeTaken: subagentrecord.TimeTakenOf(event),
 		}
 	}
 	return reports

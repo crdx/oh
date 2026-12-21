@@ -9975,8 +9975,8 @@ func TestGoldenATurnStillRunningDrawsWhatItDrewBefore(t *testing.T) {
 	entries := readJournal(t, filepath.Join("testdata", "input", lifecycleScenario))
 
 	passes := map[string]func() string{
-		"a call still running":              func() string { return replayWhileRunning(t, entries) },
-		"lookup beside an oversized report": drawRunningLookupBesideReport,
+		"a call still running":             func() string { return replayWhileRunning(t, entries) },
+		"lookup beside an oversized panel": func() string { return drawRunningLookupBesidePanel(t) },
 		"a call carrying on after its question": func() string {
 			return replayAfterAQuestion(t, entries)
 		},
@@ -10008,22 +10008,22 @@ func TestGoldenATurnStillRunningDrawsWhatItDrewBefore(t *testing.T) {
 			return shownAnswerStartsAfterAcceptedInputFrames(t, scenario)
 		}
 	}
-	screenPasses["windowed report"] = func() string {
+	screenPasses["windowed panel"] = func() string {
 		const lines = 12
-		return shownInLines(t, drawRunningLookupBesideReportInLines(lines), lines)
+		return shownInLines(t, drawRunningLookupBesidePanelInLines(t, lines), lines)
 	}
-	screenPasses["narrow windowed report"] = func() string {
+	screenPasses["narrow windowed panel"] = func() string {
 		const lines = 12
-		return strings.Join(playScreenOfSize(t, drawRunningLookupBesideReportAtSize(narrowColumns, lines), narrowColumns, lines).text(), "\n")
+		return strings.Join(playScreenOfSize(t, drawRunningLookupBesidePanelAtSize(t, narrowColumns, lines), narrowColumns, lines).text(), "\n")
 	}
 	compareWithGolden(t, "running", ".screen", screenPasses)
 }
 
-func TestAWindowedReportKeepsItsBackground(t *testing.T) {
+func TestAWindowedPanelKeepsItsBackground(t *testing.T) {
 	const roomyLines = 12
-	played := playScreenOfSize(t, drawRunningLookupBesideReportInLines(roomyLines), replayColumns, roomyLines)
+	played := playScreenOfSize(t, drawRunningLookupBesidePanelInLines(t, roomyLines), replayColumns, roomyLines)
 	var panelStyle, noticeStyle string
-	lastReportRow := -1
+	lastPanelRow := -1
 	for index, row := range played.text() {
 		if len(played.Rows()[index]) == 0 {
 			continue
@@ -10031,34 +10031,37 @@ func TestAWindowedReportKeepsItsBackground(t *testing.T) {
 		switch {
 		case strings.Contains(row, "more lines"):
 			noticeStyle = played.Rows()[index][0].Styles
-		case strings.Contains(row, "has finished"):
+		case strings.Contains(row, "Exit code"):
 			panelStyle = played.Rows()[index][0].Styles
-			lastReportRow = index
+			lastPanelRow = index
 		}
 	}
 	background := regexp.MustCompile(`48;2;[0-9]+;[0-9]+;[0-9]+`).FindString(panelStyle)
 	if background == "" || !strings.Contains(noticeStyle, background) {
-		t.Errorf("report background %q did not continue through the hidden-rows notice %q", panelStyle, noticeStyle)
+		t.Errorf("panel background %q did not continue through the hidden-rows notice %q", panelStyle, noticeStyle)
 	}
-	if lastReportRow < 0 || lastReportRow+1 >= len(played.Rows()) {
-		t.Fatal("the report's last line has no row below it")
+	if lastPanelRow < 0 || lastPanelRow+1 >= len(played.Rows()) {
+		t.Fatal("the panel's last line has no row below it")
 	}
-	padding := played.Rows()[lastReportRow+1]
-	if len(padding) == 0 || strings.TrimSpace(played.text()[lastReportRow+1]) != "" ||
+	padding := played.Rows()[lastPanelRow+1]
+	if len(padding) == 0 || strings.TrimSpace(played.text()[lastPanelRow+1]) != "" ||
 		!strings.Contains(padding[0].Styles, background) {
-		t.Errorf("row after the report has no blue bottom padding: %q", played.text()[lastReportRow+1])
+		t.Errorf("row after the panel has no bottom padding in its background: %q", played.text()[lastPanelRow+1])
 	}
 }
 
-func drawRunningLookupBesideReport() string {
-	return drawRunningLookupBesideReportInLines(shortLines)
+func drawRunningLookupBesidePanel(t *testing.T) string {
+	t.Helper()
+	return drawRunningLookupBesidePanelInLines(t, shortLines)
 }
 
-func drawRunningLookupBesideReportInLines(lines int) string {
-	return drawRunningLookupBesideReportAtSize(replayColumns, lines)
+func drawRunningLookupBesidePanelInLines(t *testing.T, lines int) string {
+	t.Helper()
+	return drawRunningLookupBesidePanelAtSize(t, replayColumns, lines)
 }
 
-func drawRunningLookupBesideReportAtSize(columns int, lines int) string {
+func drawRunningLookupBesidePanelAtSize(t *testing.T, columns int, lines int) string {
+	t.Helper()
 	var drawn strings.Builder
 	screen := output.NewTerminalOfSize(&drawn, columns, lines)
 	paint := painter.New(screen, true, nil, nil, output.StreamingModeLine)
@@ -10068,7 +10071,7 @@ func drawRunningLookupBesideReportAtSize(columns int, lines int) string {
 		Name:    "lookup",
 		Subject: "RFC 8620 changes",
 	})
-	paint.DrawEvent(tallReport("report", 40))
+	paint.DrawEvent(tallPanel(t, "panel", 40))
 	screen.Footer([]string{footerPrompt}, 0, len(footerPrompt))
 
 	return drawn.String()

@@ -6,9 +6,7 @@ spawn subagent · anthropic/claude-opus-5@medium (Watching the build until stopp
 
 It is running.
 
-
- 🐍 Subagent adder ended: parent process ended before the subagent completed
-
+Watching the build until stopp… adder 🐍 – ended; parent process ended before the subagent completed
 
 
  carry on

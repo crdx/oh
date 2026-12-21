@@ -227,6 +227,11 @@ const (
 	NoSubagents = "No subagents." // instead of the list when no subagent exists
 )
 
+// A subagent's row among the tool calls of the conversation.
+const (
+	SubagentInterjected = "interjected" // when it sends its parent a message, as in "otter 🦦 interjected"
+)
+
 // The access that /grants lists. A heading comes above each kind of access. An approval row ends
 // with its lifetime, as in "tool:fetch — Allow (session) (until you quit)".
 const (

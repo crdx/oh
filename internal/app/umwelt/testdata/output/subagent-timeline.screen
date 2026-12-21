@@ -1,33 +1,33 @@
 === live ===
 
  🤖 Subagent alpaca stopped (shell execution withdrawn).
- 🐍 Subagent adder has finished
+
+
+adder 🐍 ✓
 === message live ===
-
- 🐍 Subagent adder has interjected
- 🐍 Subagent adder has finished
+adder 🐍 interjected
+adder 🐍 ✓
 === message replay ===
-
- 🐍 Subagent adder has interjected
- 🐍 Subagent adder has finished
+adder 🐍 interjected
+adder 🐍 ✓
 === replay ===
 
  🤖 Subagent alpaca stopped (shell execution withdrawn).
- 🐍 Subagent adder has finished
+
+
+adder 🐍 ✓
 === restored pending ===
 
- ⏳ Subagent adder has finished
+ ⏳ adder 🐍 ✓
                                                                                double-enter to send
 === restored pending message ===
 
- ⏳ Subagent adder has interjected
- ⏳ Subagent adder has finished
+ ⏳ adder 🐍 interjected
+ ⏳ adder 🐍 ✓
                                                                                double-enter to send
 === restored pending message already delivered ===
-
- 🐍 Subagent adder has interjected
-
+adder 🐍 interjected
 
 
- ⏳ Subagent adder has finished
+ ⏳ adder 🐍 ✓
                                                                                double-enter to send

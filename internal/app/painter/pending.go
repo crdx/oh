@@ -12,9 +12,7 @@ import (
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
-	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
@@ -215,18 +213,7 @@ func DrawnNotices(event agent.Event, drawing NoticeDrawing) ([]Notice, bool) {
 	if reports, isReported := subagentrecord.ReportsOf(event); isReported {
 		notices := make([]Notice, len(reports))
 		for index, report := range reports {
-			notice := Notice{Text: report.Notice(drawing.Introductions.SubagentAlias(report.Name)), Mark: session.Emoji(report.Name)}
-			if drawing.SessionName != "" {
-				animal, _ := session.Animal(report.Name)
-				notice.Link = NoticeLink{
-					Text: animal,
-					URL: toolresult.SubagentURL(toolresult.SubagentReference{
-						SessionName:  drawing.SessionName,
-						SubagentName: report.Name,
-					}),
-				}
-			}
-			notices[index] = notice
+			notices[index] = Notice{Row: subagentRow(report, drawing.Introductions, drawing.SessionName)}
 		}
 		return notices, true
 	}

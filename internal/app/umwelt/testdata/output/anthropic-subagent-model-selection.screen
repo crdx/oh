@@ -11,9 +11,7 @@ spawn subagent · anthropic/claude-haiku-5-5@medium (Reviewing the parser for mi
 
 I chose the listed model explicitly.
 
-
- 🐍 Subagent adder has finished
-
+Reviewing the parser for missed errors adder 🐍 ✓
 
 The selected subagent completed the review.
 

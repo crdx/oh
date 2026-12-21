@@ -10,10 +10,7 @@
 \r
 A reader is on it.\r
 \r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
-\r
+\e[3m\e[38;2;150;152;150mReading the logs for errors\e[0m\e[0m \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\\e[38;2;192;128;80madder\e[0m\e]8;;\e\\ \e[38;2;150;152;150m🐍\e[0m \e[38;2;76;154;44m✓\e[0m\r
 \e]8;;oh://tool-result?call=toolu_90&session=tame-impala\e\\cat\e]8;;\e\\ \e[38;2;192;128;80mall\e[0m \e[38;2;150;152;150m4L ~100t\e[0m\r
 \r
 The logs show no errors.\e[?25h\e[?2026l\r

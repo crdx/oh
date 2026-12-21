@@ -6,15 +6,11 @@ spawn subagent · anthropic/claude-opus-5@medium (Watching the build until stopp
 
 It is watching.
 
-
- 🐍 Subagent adder has interjected
-
+Watching the build until stopped adder 🐍 interjected
 
 It says the build uses just.
 
-
- 🐍 Subagent adder ended: parent session closed
-
+Watching the build until stopped adder 🐍 – ended; parent session closed
 
 
  carry on

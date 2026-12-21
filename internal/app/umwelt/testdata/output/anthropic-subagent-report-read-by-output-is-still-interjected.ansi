@@ -7,10 +7,8 @@
 \r
 The loader is in config.go; the parser report will follow.\r
 \r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🐍 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\adder\e]8;;\e\\ has finished                                                                     \e[0m\r
-\e[48;2;48;58;67m 🦙 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-alpaca\e\\alpaca\e]8;;\e\\ has finished                                                                    \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r
+\e[3m\e[38;2;150;152;150mFinding where the config loads\e[0m\e[0m \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-adder\e\\\e[38;2;192;128;80madder\e[0m\e]8;;\e\\ \e[38;2;150;152;150m🐍\e[0m \e[38;2;76;154;44m✓\e[0m\r
+\e[3m\e[38;2;150;152;150mFinding where the parser lives\e[0m\e[0m \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-alpaca\e\\\e[38;2;192;128;80malpaca\e[0m\e]8;;\e\\ \e[38;2;150;152;150m🦙\e[0m \e[38;2;76;154;44m✓\e[0m\r
 \r
 The parser is in parse.go, so both are found.\e[?25h\e[?2026l\r
 \r

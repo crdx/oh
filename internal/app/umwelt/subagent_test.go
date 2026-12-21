@@ -154,9 +154,9 @@ func childFixtureEvents() []agent.Event {
 	return []agent.Event{
 		subagentrecord.StartedEvent("tame-adder", "child-1", "Find the issue", origin),
 		subagentrecord.StartedEvent("tame-alpaca", "child-2", "Check the tests", origin),
-		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "The README says hello.", nil, &agent.Usage{InputTokens: 10}),
+		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "The README says hello.", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 10}}),
 		subagentrecord.AccessWithdrawnStopEvent([]string{"tame-alpaca"}, caps.Shell),
-		subagentrecord.FinishedEvent("tame-alpaca", subagentrecord.Stopped, "", nil, &agent.Usage{}),
+		subagentrecord.FinishedEvent("tame-alpaca", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}),
 		subagentrecord.DeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder finished:\n\ntame-adder done: The README says hello.", []subagentrecord.Report{
 			{Name: "tame-adder", State: subagentrecord.Done, Answer: "The README says hello."},
 		}),
@@ -167,7 +167,7 @@ func childMessageFixtureEvents() []agent.Event {
 	return []agent.Event{
 		subagentrecord.StartedEvent("tame-adder", "child-1", "Find the issue", subagentrecord.Origin{Workspace: sessionGoldenWorkspace}),
 		subagentrecord.ReceivedEvent("tame-adder", "Halfway through the README."),
-		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "The README says hello.", nil, &agent.Usage{InputTokens: 10}),
+		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "The README says hello.", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 10}}),
 		subagentrecord.DeliveryEvent(
 			[]string{"tame-adder"},
 			"Subagent tame-adder interjects:\n\nHalfway through the README.\n\nSubagent tame-adder finished:\n\ntame-adder done: The README says hello.",
@@ -180,7 +180,7 @@ func childMessageFixtureEvents() []agent.Event {
 }
 
 func finished(name string, answer string) agent.Event {
-	return subagentrecord.FinishedEvent(name, subagentrecord.Done, answer, nil, &agent.Usage{})
+	return subagentrecord.FinishedEvent(name, subagentrecord.Done, answer, nil, subagentrecord.Outcome{Usage: &agent.Usage{}})
 }
 
 func TestCompletionsOpenOneFixedWindowAndWakeOneTurn(t *testing.T) {
@@ -272,7 +272,7 @@ func TestTheTerminalStaysBusyUntilEveryChildIsDoneAndReported(t *testing.T) {
 		t.Fatalf("a turn ending with children running reported %q, want %q", got, want)
 	}
 
-	conversation.subagentEvent(subagentrecord.FinishedEvent("tame-alpaca", subagentrecord.Stopped, "", nil, &agent.Usage{}))
+	conversation.subagentEvent(subagentrecord.FinishedEvent("tame-alpaca", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}))
 	conversation.subagentEvent(finished("tame-adder", "the build passed"))
 	if got, want := progressReports(screenOutput.String()), []string{busy}; !slices.Equal(got, want) {
 		t.Fatalf("a report waiting for delivery reported %q, want %q", got, want)
@@ -305,7 +305,7 @@ func TestAStoppedChildEndsTheBusyStatusOfAnIdleParent(t *testing.T) {
 	}
 	conversation.finish()
 	conversation.subagentEvent(subagentrecord.SentEvent("tame-adder", "carry on"))
-	conversation.subagentEvent(subagentrecord.FinishedEvent("tame-adder", subagentrecord.Stopped, "", nil, &agent.Usage{}))
+	conversation.subagentEvent(subagentrecord.FinishedEvent("tame-adder", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}))
 	if got, want := progressReports(screenOutput.String()), []string{"\x1b]9;4;3\x1b\\", "\x1b]9;4;0\x1b\\"}; !slices.Equal(got, want) {
 		t.Fatalf("stopping the last child reported %q, want %q", got, want)
 	}
@@ -404,12 +404,13 @@ func TestAMidRunMessageJoinsTheBatchAheadOfTheFinishes(t *testing.T) {
 	if len(reports) != 2 || !reports[0].IsMessage() || reports[0].Message != "Is the parser in scope?" || reports[1].IsMessage() {
 		t.Errorf("reported %+v", reports)
 	}
-	if notice := reports[0].Notice(""); notice != "Subagent adder has interjected" {
-		t.Errorf("drew %q", notice)
-	}
 }
 
 func noAlias(string) string { return "" }
+
+func finishedSubagentRow(name string) string {
+	return subagentrecord.ShortTitle(name, "") + " " + session.Emoji(name) + " ✓"
+}
 
 func TestAnAliasedChildIsHeadedByItsNameAndAlias(t *testing.T) {
 	aliasOf := func(name string) string { return map[string]string{"tame-adder": "core"}[name] }
@@ -423,16 +424,6 @@ func TestAnAliasedChildIsHeadedByItsNameAndAlias(t *testing.T) {
 		"Subagents tame-adder (core), tame-alpaca finished:\n\ntame-adder done: first answer\n\ntame-alpaca done: second answer"
 	if message != want {
 		t.Errorf("told the parent %q, want %q", message, want)
-	}
-	reports := completionReports(due)
-	for index, want := range []string{
-		"Subagent adder (core) has interjected",
-		"Subagent adder (core) has finished",
-		"Subagent alpaca has finished",
-	} {
-		if notice := reports[index].Notice(aliasOf(reports[index].Name)); notice != want {
-			t.Errorf("drew %q, want %q", notice, want)
-		}
 	}
 }
 
@@ -471,7 +462,7 @@ func TestAnUnpricedChildMakesTheSessionTotalUnknown(t *testing.T) {
 		Choice: model.Choice{Provider: "ollama", ID: "local"},
 	}))
 	conversation.children.spend.record(subagentrecord.FinishedEvent(
-		"tame-adder", subagentrecord.Done, "", nil, &agent.Usage{InputTokens: 12},
+		"tame-adder", subagentrecord.Done, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 12}},
 	))
 	if _, isPriced := conversation.sessionSpend(); isPriced {
 		t.Fatal("an unpriced subagent was charged as free")
@@ -483,7 +474,7 @@ func TestAChildWhoseUsageIsUnknownMakesTheSessionTotalUnknown(t *testing.T) {
 	conversation.children.spend.record(subagentrecord.StartedEvent("tame-adder", "child-1", "inspect", subagentrecord.Origin{
 		Choice: model.Choice{Prices: &agent.TokenPrices{Input: 12}},
 	}))
-	conversation.children.spend.record(subagentrecord.FinishedEvent("tame-adder", subagentrecord.Ended, "", nil, nil))
+	conversation.children.spend.record(subagentrecord.FinishedEvent("tame-adder", subagentrecord.Ended, "", nil, subagentrecord.Outcome{}))
 	if _, isPriced := conversation.sessionSpend(); isPriced {
 		t.Fatal("a child whose usage was lost was charged as free")
 	}
@@ -495,7 +486,7 @@ func TestSubagentUsageUsesItsOwnPrice(t *testing.T) {
 		Choice: model.Choice{Prices: &agent.TokenPrices{Input: 12}},
 	}))
 	conversation.children.spend.record(subagentrecord.FinishedEvent(
-		"tame-adder", subagentrecord.Done, "", nil, &agent.Usage{InputTokens: 1_000_000},
+		"tame-adder", subagentrecord.Done, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 1_000_000}},
 	))
 	cost, known := conversation.sessionSpend()
 	if !known || cost != 12 {
@@ -646,7 +637,7 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 	conversation.children.manager = waitingChildManager(t, unaskedProvider{})
 	conversation.children.manager.Restore([]agent.Event{
 		subagentrecord.StartedEvent("tame-adder", writer.ID(), "Read the README and quote it", subagentrecord.Origin{}),
-		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "hello hello", nil, nil),
+		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "hello hello", nil, subagentrecord.Outcome{}),
 	})
 	if err := showSubagentConversation(conversation, "tame-adder"); err != nil {
 		t.Fatal(err)

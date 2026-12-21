@@ -9,8 +9,9 @@ Both are running.\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 The subagent tool is now refused.                                                               \e[0m\r
 \e[48;2;48;58;67m 🤖 Subagent adder stopped (subagents withdrawn).                                                   \e[0m\r
-\e[48;2;48;58;67m 🦙 Subagent \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-alpaca\e\\alpaca\e]8;;\e\\ has finished                                                                    \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
+\r
+\e[3m\e[38;2;150;152;150mNaming the tool that builds this\e[0m\e[0m \e]8;;oh://subagent-conversation?session=tame-impala&subagent=tame-alpaca\e\\\e[38;2;192;128;80malpaca\e[0m\e]8;;\e\\ \e[38;2;150;152;150m🦙\e[0m \e[38;2;76;154;44m✓\e[0m\r
 \r
 tame-alpaca named the build tool; tame-adder stopped when subagents went.\e[?25h\e[?2026l\r
 \r

@@ -7,10 +7,7 @@ spawn subagent · codex/gpt-5.6-sol@medium (Dumping the whole log)
 
 A subagent is dumping it too.
 
-
- 🐍 Subagent adder has finished
-
-
+Dumping the whole log adder 🐍 ✓
 cat all 4L ~100t
 
 Both dumps were cut short and saved.

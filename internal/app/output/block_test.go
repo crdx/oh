@@ -464,6 +464,45 @@ func TestMoreChildrenThanRowsStillNameTheRunningCall(t *testing.T) {
 	}
 }
 
+func TestMoreSettledRowsThanRoomKeepEveryRunningCall(t *testing.T) {
+	screen := &Screen{writer: &strings.Builder{}, isTerminal: true, canRepaint: true, columns: 40, lines: 8}
+	screen.OpenTool(priorityBlock{rows: []string{"call one", "call two"}, priority: []int{0, 1}})
+	for index := range 30 {
+		screen.ToolRow(textBlock{text: "settled row " + strconv.Itoa(index)})
+	}
+	screen.Footer([]string{"> "}, 0, 2)
+
+	rows := drawnTexts(screen)
+	want := []string{"call one", "call two", "settled row 27", "settled row 28", "settled row 29"}
+	if !slices.Equal(rows[:len(want)], want) {
+		t.Errorf("drew %q, want the running calls and then the newest settled rows", rows)
+	}
+	if notice := style.Plain(rows[len(want)]); !strings.HasSuffix(notice, " 27 more lines") {
+		t.Errorf("counted the hidden settled rows as %q", notice)
+	}
+	if len(rows) > screen.lines {
+		t.Errorf("drew %d rows in %d-line terminal", len(rows), screen.lines)
+	}
+}
+
+func TestACrowdedRegionCountsTheCallsItHides(t *testing.T) {
+	screen := &Screen{writer: &strings.Builder{}, isTerminal: true, canRepaint: true, columns: 40, lines: 5}
+	screen.OpenTool(priorityBlock{rows: []string{"call one", "call two", "call three", "call four"}, priority: []int{0, 1, 2, 3}})
+	for index := range 4 {
+		screen.ToolRow(textBlock{text: "settled row " + strconv.Itoa(index)})
+	}
+	screen.Footer([]string{"> "}, 0, 2)
+
+	rows := drawnTexts(screen)
+	want := []string{"call three", "call four"}
+	if !slices.Equal(rows[:len(want)], want) {
+		t.Errorf("drew %q, want the newest running calls", rows)
+	}
+	if notice := style.Plain(rows[len(want)]); !strings.Contains(notice, "4 more blocks · 6 lines") {
+		t.Errorf("counted the hidden calls and settled rows as %q", notice)
+	}
+}
+
 func TestManyLiveChildrenAlwaysFitTheTerminal(t *testing.T) {
 	for lines := 1; lines <= 12; lines++ {
 		for calls := 1; calls <= 6; calls++ {

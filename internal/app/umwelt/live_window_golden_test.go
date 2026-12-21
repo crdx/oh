@@ -8,8 +8,10 @@ import (
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/hostcommand"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/painter"
+	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/subagentrecord"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/ui/style"
@@ -18,25 +20,28 @@ import (
 type childWindowCase struct {
 	name        string
 	calls       int
+	panels      int
+	panelLines  int
 	reports     int
-	reportLines int
 	extraNotice bool
 	grouping    []string
 }
 
 var childWindowCases = []childWindowCase{
-	{name: "one call and long report", calls: 1, reports: 1, reportLines: 40},
-	{name: "three calls and long report", calls: 3, reports: 1, reportLines: 40},
-	{name: "three calls and two reports", calls: 3, reports: 2, reportLines: 18},
-	{name: "one call and short report", calls: 1, reports: 1, reportLines: 1},
-	{name: "one call report and notice", calls: 1, reports: 1, reportLines: 40, extraNotice: true},
-	{name: "only one long report", reports: 1, reportLines: 40},
-	{name: "only one long report and notice", reports: 1, reportLines: 40, extraNotice: true},
+	{name: "one call and long panel", calls: 1, panels: 1, panelLines: 40},
+	{name: "three calls and long panel", calls: 3, panels: 1, panelLines: 40},
+	{name: "three calls and two panels", calls: 3, panels: 2, panelLines: 18},
+	{name: "one call and short panel", calls: 1, panels: 1, panelLines: 1},
+	{name: "one call panel and notice", calls: 1, panels: 1, panelLines: 40, extraNotice: true},
+	{name: "only one long panel", panels: 1, panelLines: 40},
+	{name: "only one long panel and notice", panels: 1, panelLines: 40, extraNotice: true},
 	{name: "only three calls", calls: 3},
-	{name: "grouped panel and tool", calls: 1, reports: 1, reportLines: 40, grouping: []string{"panel tool", "notice", "reasoning", "answer"}},
+	{name: "grouped panel and tool", calls: 1, panels: 1, panelLines: 40, grouping: []string{"panel tool", "notice", "reasoning", "answer"}},
+	{name: "one call and three reports", calls: 1, reports: 3},
+	{name: "three calls and forty reports", calls: 3, reports: 40},
 }
 
-const oneColumnCommittedReportLines = 2
+const oneColumnCommittedPanelLines = 2
 
 var (
 	childWindowWidths  = []int{oneColumn, tinyColumns, narrowColumns, replayColumns}
@@ -53,7 +58,7 @@ func TestGoldenEveryLiveChildHasAWindow(t *testing.T) {
 				name := fmt.Sprintf("%s at %d columns by %d lines", scene.name, columns, lines)
 				scene := scene
 				if columns == oneColumn && scene.calls == 0 {
-					scene.reportLines = min(scene.reportLines, oneColumnCommittedReportLines)
+					scene.panelLines = min(scene.panelLines, oneColumnCommittedPanelLines)
 				}
 				screenPasses[name] = func() string {
 					live, settled := drawChildWindowCase(t, scene, columns, lines)
@@ -67,8 +72,9 @@ func TestGoldenEveryLiveChildHasAWindow(t *testing.T) {
 	}
 
 	for _, scene := range childWindowCases {
-		if scene.name == "one call and long report" || scene.name == "three calls and two reports" ||
-			scene.name == "only one long report" || scene.name == "grouped panel and tool" {
+		if scene.name == "one call and long panel" || scene.name == "three calls and two panels" ||
+			scene.name == "only one long panel" || scene.name == "grouped panel and tool" ||
+			scene.name == "one call and three reports" {
 			name := scene.name + " at 40 columns by 12 lines"
 			ansiPasses[name] = func() string {
 				live, _ := drawChildWindowCase(t, scene, 40, 12)
@@ -100,7 +106,8 @@ func TestGoldenEveryLiveChildHasAWindow(t *testing.T) {
 func drawChildWindowCase(t *testing.T, scene childWindowCase, columns int, lines int) (string, string) {
 	t.Helper()
 	var live, settled string
-	synctest.Test(t, func(t *testing.T) {
+	draw := func(t *testing.T) {
+		t.Helper()
 		var drawn bytes.Buffer
 		screen := output.NewTerminalOfSize(&drawn, columns, lines)
 		if scene.grouping != nil {
@@ -119,8 +126,11 @@ func drawChildWindowCase(t *testing.T, scene childWindowCase, columns int, lines
 				Subject: fmt.Sprintf("query %d", index),
 			})
 		}
-		for index := range scene.reports {
-			paint.DrawEvent(tallReport(fmt.Sprintf("report-%d", index), scene.reportLines))
+		for index := range scene.panels {
+			paint.DrawEvent(tallPanel(t, fmt.Sprintf("panel-%d", index), scene.panelLines))
+		}
+		if scene.reports > 0 {
+			paint.DrawEvent(tallReport("report", scene.reports))
 		}
 		if scene.extraNotice {
 			screen.Line("a separate bot message")
@@ -141,8 +151,29 @@ func drawChildWindowCase(t *testing.T, scene childWindowCase, columns int, lines
 		screen.End()
 		screen.Release(true)
 		settled = drawn.String()
-	})
+	}
+	if scene.panels > 0 && scene.panelLines > 1 {
+		draw(t)
+	} else {
+		synctest.Test(t, draw)
+	}
 	return live, settled
+}
+
+func tallPanel(t *testing.T, name string, lines int) agent.Event {
+	t.Helper()
+	if lines == 1 {
+		event, err := portgrant.ForwardChangeEvent(portgrant.LocalHost, 3000, []portgrant.Route{{Port: 3000}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return event
+	}
+	output := make([]string, lines)
+	for index := range output {
+		output[index] = fmt.Sprintf("%s line %d", name, index)
+	}
+	return hostcommand.RanEvent(hostcommand.Result{Command: "just " + name, Output: strings.Join(output, "\n") + "\n"})
 }
 
 func tallReport(name string, rows int) agent.Event {

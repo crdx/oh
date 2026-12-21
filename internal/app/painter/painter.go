@@ -9,6 +9,7 @@ import (
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
@@ -562,6 +563,12 @@ func (self *Picasso) drawKind(event agent.Event) {
 			self.screen.ToolRow(taskRow(completion, self.resultLinkSessionName))
 		}
 
+	case subagentrecord.ReportsDelivered:
+		reports, _ := subagentrecord.ReportsOf(event)
+		for _, report := range reports {
+			self.screen.ToolRow(subagentRow(report, self.introductions, self.resultLinkSessionName))
+		}
+
 	default:
 		switch {
 		case isDrawnBesideAnOpenBlock(event):
@@ -700,7 +707,43 @@ func taskRow(completion taskrecord.Completion, sessionName string) dynamic.Finis
 	}
 	took, _ := completion.Took()
 
-	return dynamic.FinishedRow{Label: taskLabel{Label: label}, State: state, TimeTaken: took, Summary: strings.Join(outcome, "; ")}
+	return dynamic.FinishedRow{Label: settledLabel{Label: label}, State: state, TimeTaken: took, Summary: strings.Join(outcome, "; ")}
+}
+
+func subagentRow(report subagentrecord.Report, introductions *Introductions, sessionName string) dynamic.FinishedRow {
+	animal, _ := session.Animal(report.Name)
+	label := call.Label{
+		Name:        animal,
+		NameStyle:   style.Code,
+		Qualifier:   session.Emoji(report.Name),
+		Intent:      introductions.SubagentIntent(report.Name),
+		IntentLeads: true,
+	}
+	if alias := strutil.Flatten(introductions.SubagentAlias(report.Name)); alias != "" {
+		label.Qualifier = strutil.JoinNonEmpty(label.Qualifier, "("+alias+")")
+	}
+	if sessionName != "" {
+		label.ResultURI = toolresult.SubagentURL(toolresult.SubagentReference{SessionName: sessionName, SubagentName: report.Name})
+	}
+
+	finishedRow := dynamic.FinishedRow{Label: settledLabel{Label: label}, TimeTaken: report.TimeTaken}
+	switch {
+	case report.IsMessage():
+		finishedRow.State = dynamic.Done
+		finishedRow.Summary = tr.SubagentInterjected
+	case report.State == subagentrecord.Done:
+		finishedRow.State = dynamic.Succeeded
+	case report.State == subagentrecord.Failed:
+		finishedRow.State = dynamic.Failed
+		finishedRow.Summary = report.Failure
+	default:
+		finishedRow.State = dynamic.Cancelled
+		finishedRow.Summary = strings.Join(slices.DeleteFunc([]string{string(report.State), report.Failure}, func(part string) bool {
+			return strings.TrimSpace(part) == ""
+		}), "; ")
+	}
+
+	return finishedRow
 }
 
 func (self *Picasso) drawNotices(event agent.Event, draw func(submittedMessage)) {

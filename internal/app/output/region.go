@@ -356,6 +356,10 @@ func (self *Screen) hiddenRowsNotice(hiddenLines int) string {
 }
 
 func (self *Screen) hiddenBlocksNotice(blocks int, lines int) string {
+	if blocks == lines {
+		return self.hiddenRowsNotice(lines)
+	}
+
 	noun := "blocks"
 	if blocks == 1 {
 		noun = "block"

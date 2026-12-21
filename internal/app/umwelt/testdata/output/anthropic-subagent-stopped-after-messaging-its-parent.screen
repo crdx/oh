@@ -3,11 +3,7 @@
 
 
 spawn subagent · anthropic/claude-opus-5@medium (Finding the slowest database query)
-
-
- 🐍 Subagent adder has interjected
-
-
+Finding the slowest database query adder 🐍 interjected
 stop tame-adder (Finding the slowest database query)
 
 Stopped it after its update.

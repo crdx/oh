@@ -367,33 +367,33 @@ func (self *Screen) summariseCrowdedBlocks(rows []width.ScreenRow, spans []block
 	if room <= 0 {
 		return nil
 	}
-	isSelected := make([]bool, len(spans))
-	chosenBlocks := 0
+	budgets := make([]int, len(spans))
+	spentRows := 0
 	for _, isRunning := range []bool{true, false} {
 		for _, index := range slices.Backward(active) {
-			if spans[index].group == ToolGroup && spans[index].isRunning() == isRunning && chosenBlocks < room {
-				isSelected[index] = true
-				chosenBlocks++
+			if spans[index].group == ToolGroup && spans[index].isRunning() == isRunning {
+				budgets[index] = min(max(len(spans[index].priority), 1), room-spentRows)
+				spentRows += budgets[index]
 			}
 		}
 	}
 	for _, index := range active {
-		if chosenBlocks >= room-1 {
+		if spentRows >= room-1 {
 			break
 		}
-		if !isSelected[index] {
-			isSelected[index] = true
-			chosenBlocks++
+		if budgets[index] == 0 {
+			budgets[index] = 1
+			spentRows++
 		}
 	}
-	if chosenBlocks == room && room > 1 {
-		isChosen := func(index int) bool { return isSelected[index] }
-		isSettled := func(index int) bool { return isSelected[index] && !spans[index].isRunning() }
-		droppedIndex := slices.IndexFunc(active, isSettled)
-		if droppedIndex < 0 {
-			droppedIndex = slices.IndexFunc(active, isChosen)
+	if spentRows == room && room > 1 {
+		isShown := func(index int) bool { return budgets[index] > 0 }
+		isSettled := func(index int) bool { return budgets[index] > 0 && !spans[index].isRunning() }
+		trimmedIndex := slices.IndexFunc(active, isSettled)
+		if trimmedIndex < 0 {
+			trimmedIndex = slices.IndexFunc(active, isShown)
 		}
-		isSelected[active[droppedIndex]] = false
+		budgets[active[trimmedIndex]]--
 	}
 
 	visible := make([]width.ScreenRow, 0, room)
@@ -401,14 +401,16 @@ func (self *Screen) summariseCrowdedBlocks(rows []width.ScreenRow, spans []block
 	hiddenBlocks := 0
 	for _, index := range active {
 		span := spans[index]
-		if !isSelected[index] {
+		blockRows := rows[span.start:span.end]
+		if budgets[index] == 0 {
 			hiddenBlocks++
-			hiddenRows += span.end - span.start + span.gap
+			hiddenRows += len(blockRows) + span.gap
 			continue
 		}
-		visible = append(visible, self.windowBlock(rows[span.start:span.end], 1, span)...)
+		shownRows := self.crowdedBlock(blockRows, budgets[index], span)
+		visible = append(visible, shownRows...)
 		if span.group == ToolGroup {
-			hiddenRows += span.end - span.start - 1
+			hiddenRows += len(blockRows) - len(shownRows)
 		}
 	}
 	if hiddenBlocks > 0 && len(visible) < room {
@@ -416,6 +418,19 @@ func (self *Screen) summariseCrowdedBlocks(rows []width.ScreenRow, spans []block
 	}
 
 	return visible
+}
+
+func (self *Screen) crowdedBlock(rows []width.ScreenRow, room int, span blockSpan) []width.ScreenRow {
+	if room == 1 {
+		return self.windowBlock(rows, room, span)
+	}
+
+	shownRows := make([]width.ScreenRow, 0, room)
+	for _, index := range span.priority[len(span.priority)-room:] {
+		shownRows = append(shownRows, rows[index])
+	}
+
+	return shownRows
 }
 
 func (self *Screen) childHiddenRowsNotice(hiddenRows int, span blockSpan) string {

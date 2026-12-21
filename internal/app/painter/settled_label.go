@@ -7,28 +7,28 @@ import (
 )
 
 const (
-	shortestTaskIntent    = 12
-	shortestTaskQualifier = 4
+	shortestRowIntent    = 12
+	shortestRowQualifier = 4
 )
 
-type taskLabel struct {
+type settledLabel struct {
 	call.Label
 }
 
-func (self taskLabel) LeadWidth() int { return 0 }
+func (self settledLabel) LeadWidth() int { return 0 }
 
-func (self taskLabel) Width() int {
+func (self settledLabel) Width() int {
 	identity := self.Label
 	identity.Intent = ""
 
 	return identity.Width()
 }
 
-func (self taskLabel) Elide(room int) dynamic.Label {
+func (self settledLabel) Elide(room int) dynamic.Label {
 	intentRoom := room - self.Width() - 1
 	switch {
 	case intentRoom >= width.Of(self.Intent):
-	case intentRoom < shortestTaskIntent:
+	case intentRoom < shortestRowIntent:
 		self.Intent = ""
 	default:
 		self.Intent = width.Elide(self.Intent, intentRoom)
@@ -40,7 +40,7 @@ func (self taskLabel) Elide(room int) dynamic.Label {
 	self.Name = width.Elide(self.Name, room)
 	room -= width.Of(self.Name) + 1
 
-	if room < min(width.Of(self.Qualifier), shortestTaskQualifier) {
+	if room < min(width.Of(self.Qualifier), shortestRowQualifier) {
 		room = 0
 	}
 	self.Qualifier = width.Elide(self.Qualifier, room)

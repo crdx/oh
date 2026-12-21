@@ -8,9 +8,7 @@ status all
 
 The reviewer is looking at the parser.
 
-
- 🐍 Subagent adder has finished
-
+Reviewing the parser for missed errors adder 🐍 ✓
 
 The reviewer found a fault on line 12.
 

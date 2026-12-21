@@ -24,6 +24,7 @@ import (
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/toolresult"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
@@ -529,7 +530,7 @@ func TestToolResultLinksAreOptIn(t *testing.T) {
 	}
 }
 
-func TestASubagentCompletionNoticeLinksItsNameButNotItsAlias(t *testing.T) {
+func TestASubagentRowLinksItsNameButNotItsAlias(t *testing.T) {
 	var screenOutput bytes.Buffer
 	paint := New(output.NewTerminalOfSize(&screenOutput, 80, 24), false, nil, nil, output.StreamingModeLine)
 	paint.LinkToolResults("tame-impala")
@@ -552,19 +553,22 @@ func TestASubagentCompletionNoticeLinksItsNameButNotItsAlias(t *testing.T) {
 		SessionName:  "tame-impala",
 		SubagentName: "tame-adder",
 	})
-	linkedName := link.RenderURL("adder", address)
 	drawn := screenOutput.String()
+	if linkedName := link.RenderURL(style.Code("adder"), address); strings.Count(drawn, linkedName) != 2 {
+		t.Errorf("the rows do not each link the name alone in %q", drawn)
+	}
+	plain := strutil.StripControl(drawn)
 	for _, want := range []string{
-		"Subagent " + linkedName + " (goose-two) has interjected",
-		"Subagent " + linkedName + " (goose-two) has finished",
+		"adder 🐍 (goose-two) interjected",
+		"adder 🐍 (goose-two) ✓",
 	} {
-		if !strings.Contains(drawn, want) {
-			t.Errorf("notices do not contain %q in %q", want, drawn)
+		if !strings.Contains(plain, want) {
+			t.Errorf("the rows do not contain %q in %q", want, plain)
 		}
 	}
-	for _, hidden := range []string{"question", "complete", link.RenderURL("adder (goose-two)", address)} {
-		if strings.Contains(drawn, hidden) {
-			t.Errorf("notices contain %q in %q", hidden, drawn)
+	for _, hidden := range []string{"question", "complete", "Subagent"} {
+		if strings.Contains(plain, hidden) {
+			t.Errorf("the rows contain %q in %q", hidden, plain)
 		}
 	}
 }
@@ -574,17 +578,46 @@ func TestASubagentReportIsOneLine(t *testing.T) {
 		report subagentrecord.Report
 		want   string
 	}{
-		{subagentrecord.Report{Name: "tame-adder", Message: "Is the\nparser in scope?"}, "Subagent adder has interjected"},
-		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done, Answer: "first\n\nsecond"}, "Subagent adder has finished"},
-		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done}, "Subagent adder has finished"},
+		{subagentrecord.Report{Name: "tame-adder", Message: "Is the\nparser in scope?"}, "adder 🐍 interjected"},
+		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done, Answer: "first\n\nsecond"}, "adder 🐍 ✓"},
+		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Done, TimeTaken: 3 * time.Minute}, "adder 🐍 ✓ 3m"},
 		{
 			subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Failed, Answer: "partial", Failure: "request\nfailed"},
-			"Subagent adder failed: request failed",
+			"adder 🐍 ✗ request failed",
 		},
-		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Ended, Answer: "partial"}, "Subagent adder ended"},
+		{subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Ended, Answer: "partial"}, "adder 🐍 – ended"},
+		{
+			subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Stopped, Failure: "access\x1b]0;title\x07 withdrawn"},
+			"adder 🐍 – stopped; access withdrawn",
+		},
 	} {
-		if got := test.report.Notice(""); got != test.want {
+		rows := subagentRow(test.report, NewIntroductions(), "").Rows(80)
+		if len(rows) != 1 || strings.ContainsAny(rows[0], "\n\a") {
+			t.Fatalf("the report is not one clean row: %q", rows)
+		}
+		if got := style.Plain(rows[0]); got != test.want {
 			t.Errorf("got %q, want %q", got, test.want)
+		}
+	}
+}
+
+func TestASubagentRowShortensItsIntentBeforeItsNameAndOutcome(t *testing.T) {
+	introductions := NewIntroductions()
+	IntroduceSubagent(introductions, subagentrecord.StartedEvent(
+		"tame-adder", "child-session-id", "task", subagentrecord.Origin{Intent: "Finding where the parser lives", Alias: "parser"},
+	))
+	report := subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Failed, Failure: "request failed"}
+	for columns, want := range map[int]string{
+		80: "Finding where the parser lives adder 🐍 (parser) ✗ request failed",
+		56: "Finding where the pa… adder 🐍 (parser) ✗ request failed",
+		36: "adder 🐍 (parser) ✗ request failed",
+	} {
+		row := subagentRow(report, introductions, "").Rows(columns)[0]
+		if style.Width(row) > columns {
+			t.Errorf("row %q is wider than %d columns", style.Plain(row), columns)
+		}
+		if got := style.Plain(row); got != want {
+			t.Errorf("at %d columns got %q, want %q", columns, got, want)
 		}
 	}
 }

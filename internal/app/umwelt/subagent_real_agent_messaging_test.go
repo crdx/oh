@@ -16,6 +16,7 @@ import (
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/subagentrecord"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/toolbox/messageparent"
@@ -82,7 +83,7 @@ func TestInProcessASubagentMessagesItsParentMidRunWithRealAgentStates(t *testing
 			t.Fatalf("%q was never drawn:\n%s", want, transcript.String())
 		}
 	}
-	for _, want := range []string{"has interjected", "has finished"} {
+	for _, want := range []string{tr.SubagentInterjected, "✓"} {
 		if !transcript.WaitForCount(want, 1, interactiveDeadline) {
 			t.Fatalf("%q was never drawn:\n%s", want, transcript.String())
 		}

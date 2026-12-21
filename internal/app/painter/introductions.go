@@ -5,6 +5,7 @@ import (
 
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/subagentrecord"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/toolbox/subagent"
 )
 
@@ -33,6 +34,13 @@ func (self *Introductions) SubagentAlias(name string) string {
 		return ""
 	}
 	return self.aliases[subagent.Mention(name)]
+}
+
+func (self *Introductions) SubagentIntent(name string) string {
+	if self == nil {
+		return ""
+	}
+	return strutil.Flatten(self.intents[subagent.Mention(name)])
 }
 
 func (self *Introductions) SubagentTitle(name string) string {

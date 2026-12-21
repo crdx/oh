@@ -6,9 +6,7 @@ spawn subagent · anthropic/claude-opus-5@medium (Reading the logs for errors)
 
 It is running.
 
-
- 🐍 Subagent adder failed: HTTP 400: prompt is too long
-
+Reading the logs for errors adder 🐍 ✗ HTTP 400: prompt is too long
 
 The subagent failed, so I will read the logs myself.
 
