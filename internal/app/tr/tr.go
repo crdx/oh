@@ -493,6 +493,7 @@ const (
 	OnlyForBash          = "%s is only valid for bash"                                                     // as in "tool.read.host_network is only valid for bash"
 	ReservedParameter    = "parameter %s is reserved for task execution"                                   // when a backgroundable tool names a reserved parameter
 	BuiltinToolSetting   = "%s cannot be set on a built-in tool"                                           // as in "command cannot be set on a built-in tool"
+	CustomToolPermission = "permission cannot be set on a custom tool"                                     // when a custom tool sets permission, which only lookup and fetch take
 )
 
 // The report that oh --ctl analyse prints. Each section has a heading and a table. The tables also
@@ -668,7 +669,6 @@ const (
 	HostNetworkQuestion   = "Run in the sandbox on the host network?" // above a command that asks for the host network
 	LookupQuestion        = "Look this up on the web?"                // above a web lookup
 	FetchQuestion         = "Fetch this page?"                        // above the address of a page to fetch
-	CustomToolQuestion    = "Run the %s tool?"                        // above the arguments of a custom tool, as in "Run the commit tool?"
 	ApprovalLapse         = "denies"                                  // before the time left, as in "denies in 1m"
 	DenyOption            = "Deny"                                    // the first option
 	AllowOnceOption       = "Allow"                                   // the second option, and the default

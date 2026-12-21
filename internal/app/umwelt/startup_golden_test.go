@@ -700,7 +700,7 @@ func (self *startupRun) sessionTools(t *testing.T) string {
 }
 
 func TestGoldenAHeadlessSessionOffersOnlyTheToolsThatWorkAlone(t *testing.T) {
-	const everythingElse = "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\npermission = \"allow\"\ngroup = \"a\"\n"
+	const everythingElse = "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\ngroup = \"a\"\n"
 	compareWithGolden(t, "headless-tools", ".txt", map[string]func() string{
 		"a headless session beside every other kind of tool": func() string {
 			run := newStartupRun(t, everythingElse, "Headless answer.")
@@ -741,8 +741,8 @@ func TestGoldenAHeadlessSessionOffersOnlyTheToolsThatWorkAlone(t *testing.T) {
 }
 
 func TestGoldenACommandLineSettingTurnsOffOneCustomTool(t *testing.T) {
-	const twoTools = "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\npermission = \"allow\"\ngranted = true\n\n" +
-		"[tool.tide]\ndescription = \"report the tide\"\ncommand = [\"true\"]\npermission = \"allow\"\ngranted = true\n"
+	const twoTools = "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\ngranted = true\n\n" +
+		"[tool.tide]\ndescription = \"report the tide\"\ncommand = [\"true\"]\ngranted = true\n"
 	interactiveTools := func(arguments ...string) string {
 		run := newStartupRun(t, twoTools, "Tool answer.")
 		session := run.rig.start(append([]string{"--yolo", "-m", "opencode-go/fake"}, arguments...)...)

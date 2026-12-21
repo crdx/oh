@@ -785,21 +785,18 @@ func TestASessionIsDrawnInTheWorkspaceTheme(t *testing.T) {
 
 func TestAnInteractiveApprovalReservesCountdownSpaceAndRestoresTheBar(t *testing.T) {
 	rig := newScriptedRig(t,
-		sim.Turn{Calls: []sim.Call{{Name: "weather", Arguments: `{}`}}},
+		sim.Turn{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/weather","type":"text"}`}}},
 		sim.Turn{Say: "The approval has ended."},
 	)
 	writeRigConfig(t, rig, `
-[tool.weather]
-description = "report the weather"
-command = ["true"]
-group = "a"
+[tool.fetch]
 permission = { rule = "ask", timeout = "1m" }
 [bar.top]
 left = [{ segment = "local-time", format = "ordinary-left-with-detail-that-can-yield" }]
 center = [{ segment = "local-time", format = "ordinary-centre" }]
 right = [{ segment = "local-time", format = "ordinary-right-with-detail-that-can-yield" }]
 `)
-	session := rig.start("--yolo", "-c", "a", "-m", "opencode-go/fake", "Ask for the weather.")
+	session := rig.start("--yolo", "-m", "opencode-go/fake", "Ask for the weather.")
 	session.waitFor(tr.ApprovalLapse + " in")
 	session.requireShown(tr.ApprovalLapse + " in")
 	session.requireHidden("ordinary-left-with-detail-that-can-yield")

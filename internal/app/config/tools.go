@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -20,6 +21,7 @@ import (
 const (
 	toolsSetting       = "tool"
 	hostNetworkSetting = "host_network"
+	permissionSetting  = "permission"
 )
 
 type ToolConfig struct {
@@ -49,21 +51,20 @@ type CustomParameter struct {
 	Description string   `toml:"description"`
 	Values      []string `toml:"values"`
 	IsOptional  bool     `toml:"optional"`
-	IsEditable  bool     `toml:"editable"`
 }
 
 func (self *Permission) UnmarshalTOML(value any) error {
 	switch configuredValue := value.(type) {
 	case string:
 		if strings.TrimSpace(configuredValue) == "" {
-			return fmt.Errorf(tr.SettingEmpty, "permission")
+			return fmt.Errorf(tr.SettingEmpty, permissionSetting)
 		}
 		*self = Permission{Rule: configuredValue}
 		return nil
 	case map[string]any:
 		return self.unmarshalTable(configuredValue)
 	default:
-		return fmt.Errorf(tr.PermissionShape, "permission")
+		return fmt.Errorf(tr.PermissionShape, permissionSetting)
 	}
 }
 
@@ -226,11 +227,6 @@ func (self Config) declare(name string) (command.Declaration, error) {
 		return command.Declaration{}, fmt.Errorf(tr.GroupLetter, setting.Group)
 	}
 
-	approval, err := setting.Permission.setting()
-	if err != nil {
-		return command.Declaration{}, fmt.Errorf("permission: %w", err)
-	}
-
 	resolvedCommand, err := self.resolveCommand(name, setting.Command)
 	if err != nil {
 		return command.Declaration{}, err
@@ -245,22 +241,19 @@ func (self Config) declare(name string) (command.Declaration, error) {
 			Description: parameter.Description,
 			Values:      parameter.Values,
 			IsOptional:  parameter.IsOptional,
-			IsEditable:  parameter.IsEditable,
 		})
 	}
 
 	return command.Declaration{
-		Name:            name,
-		Description:     setting.Description,
-		Command:         resolvedCommand,
-		Parameters:      parameters,
-		Subject:         setting.Subject,
-		TimeLimit:       setting.Timeout,
-		Concurrency:     setting.Concurrency,
-		MustAsk:         !approval.IsAllowed(),
-		ApprovalTimeout: approval.Timeout,
-		Group:           setting.Group,
-		Version:         setting.Version,
+		Name:        name,
+		Description: setting.Description,
+		Command:     resolvedCommand,
+		Parameters:  parameters,
+		Subject:     setting.Subject,
+		TimeLimit:   setting.Timeout,
+		Concurrency: setting.Concurrency,
+		Group:       setting.Group,
+		Version:     setting.Version,
 	}, nil
 }
 
@@ -311,6 +304,9 @@ func (self Config) validateToolSettings() error {
 			}
 			continue
 		}
+		if self.getSourcePath(toolsSetting, name, permissionSetting) != "" {
+			return self.complain(name, errors.New(tr.CustomToolPermission))
+		}
 		if timeoutType := self.getSourceType(toolsSetting, name, "timeout"); timeoutType != "" && timeoutType != "String" {
 			return self.complain(name, fmt.Errorf(tr.SettingDurationShape, "timeout", "30s"))
 		}
@@ -331,9 +327,9 @@ func (self Config) validateToolSettings() error {
 func (self Config) validateBuiltinSettings(name string, setting ToolConfig) error {
 	for _, field := range []string{
 		"enabled", "granted", "background", "description", "command", "parameters", "subject",
-		"timeout", "concurrency", "permission", "group", "version",
+		"timeout", "concurrency", permissionSetting, "group", "version",
 	} {
-		if field == "permission" && slices.Contains(toolset.GatedNames, name) {
+		if field == permissionSetting && slices.Contains(toolset.GatedNames, name) {
 			continue
 		}
 		if self.getSourcePath(toolsSetting, name, field) != "" {
@@ -341,7 +337,7 @@ func (self Config) validateBuiltinSettings(name string, setting ToolConfig) erro
 		}
 	}
 	if _, err := setting.Permission.setting(); err != nil {
-		return self.complain(name, fmt.Errorf("permission: %w", err))
+		return self.complain(name, fmt.Errorf("%s: %w", permissionSetting, err))
 	}
 	if _, err := setting.HostNetwork.setting(); err != nil {
 		return self.complain(name, fmt.Errorf("%s: %w", hostNetworkSetting, err))

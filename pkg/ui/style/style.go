@@ -80,7 +80,6 @@ var (
 	Prompt  Style = accent()
 
 	ChosenRow Style = accent()
-	Caret     Style = col.Reverse
 
 	Simulation Style = simulationGradientStyle()
 

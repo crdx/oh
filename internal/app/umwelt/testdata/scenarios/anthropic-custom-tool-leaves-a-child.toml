@@ -6,8 +6,8 @@ effort = "medium"
 name = "kitchen"
 declared = '''
 sleep 60 &
-(sleep 0.5; echo "a helper outlived the call") &
-echo "plated up"
+(sleep 0.5; echo "a helper outlived the call" >&2) &
+echo '{"type":"goodbye","text":"plated up"}'
 '''
 
 [first]

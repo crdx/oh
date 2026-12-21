@@ -29,9 +29,6 @@ import (
 )
 
 func allowApprovalOnce(chat *App) {
-	for chat.question.editor != nil {
-		chat.answerQuestion(tabKey)
-	}
 	chat.question.cursor = onceApprovalIndex
 	chat.answerQuestion(key.Key{Code: key.Enter})
 }
@@ -81,57 +78,46 @@ func TestGoldenApprovalsDrawCallerDefinedLifetimes(t *testing.T) {
 	compareWithGolden(t, "timed-approvals", ".ansi", ansiPasses)
 }
 
-func TestAnInteractiveTimedApprovalCoversOnlyTheSameCustomTool(t *testing.T) {
+func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 	const pressEnd = "\x1b[F"
 	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
 		Model: "fake",
 		Turns: []sim.Turn{
-			{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"London"}`}}},
-			{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"York"}`}}},
-			{Calls: []sim.Call{{Name: "forecast", Arguments: `{"city":"Bath"}`}}},
+			{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/London","type":"text"}`}}},
+			{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/York","type":"text"}`}}},
+			{Calls: []sim.Call{{Name: "lookup", Arguments: `{"query":"Bath"}`}}},
 			{Say: "Timed approvals finished."},
-			{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"Leeds"}`}}},
-			{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"Derby"}`}}},
+			{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/Leeds","type":"text"}`}}},
+			{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/Derby","type":"text"}`}}},
 			{Say: "Session approvals finished."},
-			{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"Exeter"}`}}},
-			{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"Truro"}`}}},
+			{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/Exeter","type":"text"}`}}},
+			{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/Truro","type":"text"}`}}},
 			{Say: "Revocation finished."},
 		},
 	}))
-	script := declaredToolScript(t)
-	var configuration strings.Builder
-	for _, name := range []string{"weather", "forecast"} {
-		fmt.Fprintf(&configuration, `[tool.%s]
-description = "report the weather"
-command = ["%s"]
-permission = "ask"
-group = "a"
-parameters = [{ name = "city", kind = "string", description = "the city" }]
-`, name, script)
-	}
-	writeRigConfig(t, rig, configuration.String())
-	session := rig.start("--yolo", "-m", "opencode-go/fake", "-c", "a", "check the weather twice, then the forecast")
-	session.waitForDrawn(fmt.Sprintf(tr.CustomToolQuestion, "weather"), 1)
+	writeRigConfig(t, rig, "[tool.lookup]\npermission = \"ask\"\n")
+	session := rig.start("--yolo", "-m", "opencode-go/fake", "-c", "l", "fetch two pages, then look one up")
+	session.waitForDrawn(tr.FetchQuestion, 1)
 	session.typeText("\t")
 	session.waitForShown("[" + tr.AllowForMinutesOption + "]")
 	session.typeText(pressEnter)
-	session.waitForDrawn(fmt.Sprintf(tr.CustomToolQuestion, "forecast"), 1)
+	session.waitForDrawn(tr.LookupQuestion, 1)
 	session.typeText(pressLeft)
 	session.waitForShown("[" + tr.DenyOption + "]")
 	session.typeText(pressEnter)
 	session.waitFor("Timed approvals finished.")
 	session.typeText("/grants" + pressEnter + pressEnd)
 	session.waitFor(tr.ApprovedHeading)
-	session.requireShown("tool:weather")
+	session.requireShown("tool:fetch")
 	session.typeAndSettle(pressEscape)
 	session.typeAndSettle("/revoke ")
-	session.requireShown("tool:weather")
-	session.typeText("tool:weather" + pressEnter)
-	session.waitFor("Revoked the approval for tool:weather.")
+	session.requireShown("tool:fetch")
+	session.typeText("tool:fetch" + pressEnter)
+	session.waitFor("Revoked the approval for tool:fetch.")
 	session.typeAndSettle(pressEscape)
-	questionCount := session.Count(fmt.Sprintf(tr.CustomToolQuestion, "weather"))
+	questionCount := session.Count(tr.FetchQuestion)
 	session.typeText("check again" + pressEnter)
-	session.waitForDrawn(fmt.Sprintf(tr.CustomToolQuestion, "weather"), questionCount+1)
+	session.waitForDrawn(tr.FetchQuestion, questionCount+1)
 	session.typeText("\t\t")
 	session.waitForShown("[" + tr.AllowForSessionOption + "]")
 	session.typeText(pressEnter)
@@ -139,17 +125,17 @@ parameters = [{ name = "city", kind = "string", description = "the city" }]
 	session.typeText("/grants" + pressEnter + pressEnd)
 	session.waitFor("until you quit")
 	session.typeAndSettle(pressEscape)
-	forgetCount := session.Count("Revoked the approval for tool:weather.")
-	session.typeText("/revoke tool:weather" + pressEnter)
-	session.waitForCount("Revoked the approval for tool:weather.", forgetCount+1)
+	forgetCount := session.Count("Revoked the approval for tool:fetch.")
+	session.typeText("/revoke tool:fetch" + pressEnter)
+	session.waitForCount("Revoked the approval for tool:fetch.", forgetCount+1)
 	session.typeAndSettle(pressEscape)
-	questionCount = session.Count(fmt.Sprintf(tr.CustomToolQuestion, "weather"))
+	questionCount = session.Count(tr.FetchQuestion)
 	session.typeText("check after revocation" + pressEnter)
-	session.waitForDrawn(fmt.Sprintf(tr.CustomToolQuestion, "weather"), questionCount+1)
+	session.waitForDrawn(tr.FetchQuestion, questionCount+1)
 	session.waitForShown("[" + tr.AllowOnceOption + "]")
-	questionCount = session.Count(fmt.Sprintf(tr.CustomToolQuestion, "weather"))
+	questionCount = session.Count(tr.FetchQuestion)
 	session.typeText(pressEnter)
-	session.waitForDrawn(fmt.Sprintf(tr.CustomToolQuestion, "weather"), questionCount+1)
+	session.waitForDrawn(tr.FetchQuestion, questionCount+1)
 	session.waitForShown("Truro")
 	session.typeText(pressLeft)
 	session.waitForShown("[" + tr.DenyOption + "]")
@@ -157,17 +143,19 @@ parameters = [{ name = "city", kind = "string", description = "the city" }]
 	session.waitFor("Revocation finished.")
 	session.quit()
 	var results []string
-	for _, request := range endpoint.Requests() {
-		for _, entry := range request.Input {
-			if entry.Type == sim.CallOutput {
-				results = append(results, entry.Output)
-			}
+	requests := endpoint.Requests()
+	for _, entry := range requests[len(requests)-1].Input {
+		if entry.Type == sim.CallOutput {
+			results = append(results, entry.Output)
 		}
 	}
-	joined := strings.Join(results, "\n")
-	for _, expected := range []string{"forecast for --city London", "forecast for --city York", deniedApproval, "forecast for --city Leeds", "forecast for --city Derby", "forecast for --city Exeter"} {
-		if !strings.Contains(joined, expected) {
-			t.Errorf("missing %q in results: %s", expected, joined)
+	if len(results) != 7 {
+		t.Fatalf("got %d results, want one for each of the seven calls: %q", len(results), results)
+	}
+	for position, result := range results {
+		isDenied := strings.Contains(result, deniedApproval)
+		if wasDenied := position == 2 || position == 6; isDenied != wasDenied {
+			t.Errorf("call %d denied = %t, want %t: %s", position+1, isDenied, wasDenied, result)
 		}
 	}
 }
@@ -254,7 +242,6 @@ func TestApprovalKindsUseConsistentRevocationKeys(t *testing.T) {
 	}{
 		{approval: fetchApproval, key: "tool:fetch"},
 		{approval: lookupApproval, key: "tool:lookup"},
-		{approval: customToolApproval("commit"), key: "tool:commit"},
 		{approval: hostNetworkApproval, key: "network:host"},
 	} {
 		t.Run(test.key, func(t *testing.T) {
@@ -433,22 +420,15 @@ func TestSwitchingSessionsKeepsRememberedApprovalsAndModelHistorySeparate(t *tes
 			rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
 				Model: "fake",
 				Turns: []sim.Turn{
-					{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"London"}`}}},
-					{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"York"}`}}},
+					{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/London","type":"text"}`}}},
+					{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/York","type":"text"}`}}},
 					{Say: firstDone},
-					{Calls: []sim.Call{{Name: "weather", Arguments: `{"city":"Bath"}`}}},
+					{Calls: []sim.Call{{Name: "fetch", Arguments: `{"url":"http://127.0.0.1/Bath","type":"text"}`}}},
 					{Say: nextDone},
 				},
 			}))
-			writeRigConfig(t, rig, fmt.Sprintf(`[tool.weather]
- description = "report the weather"
- command = ["%s"]
- permission = "ask"
- group = "a"
- parameters = [{ name = "city", kind = "string", description = "the city" }]
-`, declaredToolScript(t)))
-			session := rig.start("--yolo", "-c", "a", "-m", "opencode-go/fake", oldMessage)
-			prompt := fmt.Sprintf(tr.CustomToolQuestion, "weather")
+			session := rig.start("--yolo", "-m", "opencode-go/fake", oldMessage)
+			prompt := tr.FetchQuestion
 			session.waitForDrawn(prompt, 1)
 			session.typeText("\t\t")
 			session.waitForShown("[" + tr.AllowForSessionOption + "]")
@@ -458,7 +438,7 @@ func TestSwitchingSessionsKeepsRememberedApprovalsAndModelHistorySeparate(t *tes
 				t.Fatalf("the remembered answer was not reused in the same session: %d prompts", got)
 			}
 			previousRequests := len(endpoint.Requests())
-			session.typeText(command + " -m opencode-go/fake -c a -t weather" + pressEnter)
+			session.typeText(command + " -m opencode-go/fake -t fetch" + pressEnter)
 			session.waitForDrawn(readyBanner, 2)
 			if command == "/new" {
 				session.typeText("Check the next city." + pressEnter)

@@ -13,7 +13,7 @@ import (
 const message = "a library package minds its own business"
 
 var (
-	applicationRoots = []string{"cmd", "internal"}
+	applicationRoots = []string{"cmd", "internal", "tool"}
 	standardStreams  = []string{"Stdin", "Stdout", "Stderr"}
 )
 

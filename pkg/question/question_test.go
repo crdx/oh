@@ -74,7 +74,6 @@ func TestConfirmationOffersYesAndNoAndPrefersYes(t *testing.T) {
 		Label:    "Continue?",
 		Detail:   "rm -rf /",
 		Language: "bash",
-		Fields:   []question.Field{{Name: "target", Value: "/"}},
 	}.Question()
 
 	if len(confirmation.Options) != 2 {
@@ -88,9 +87,6 @@ func TestConfirmationOffersYesAndNoAndPrefersYes(t *testing.T) {
 	}
 	if confirmation.Detail != "rm -rf /" || confirmation.Language != "bash" {
 		t.Errorf("got detail %q in %q", confirmation.Detail, confirmation.Language)
-	}
-	if len(confirmation.Fields) != 1 || confirmation.Fields[0] != (question.Field{Name: "target", Value: "/"}) {
-		t.Errorf("got fields %+v", confirmation.Fields)
 	}
 }
 

@@ -2380,7 +2380,7 @@ func TestTheRemovedSubagentRotationIsReportedAsUnknown(t *testing.T) {
 	}
 }
 
-func TestAGatedActionTakesItsApprovalTimeoutAsACustomToolDoes(t *testing.T) {
+func TestAGatedActionTakesItsApprovalTimeout(t *testing.T) {
 	permissions, err := configFrom(t, `
 		[tool.bash]
 		host_network = { rule = "ask", timeout = "2m" }

@@ -7,10 +7,10 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -25,12 +25,15 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+const goodbyeFunction = `goodbye() { printf '{"type":"goodbye","text":"%s"}\n' "$1"; }
+`
+
 func writeScript(t *testing.T, body string) string {
 	t.Helper()
 
 	path := filepath.Join(t.TempDir(), "reporter")
 	//nolint:gosec // a tool the test declares has to be runnable
-	if err := os.WriteFile(path, []byte("#!/bin/bash\n"+body+"\n"), 0o700); err != nil {
+	if err := os.WriteFile(path, []byte("#!/bin/bash\n"+goodbyeFunction+body+"\n"), 0o700); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -43,7 +46,7 @@ func echoingDeclaration(t *testing.T) command.Declaration {
 	return command.Declaration{
 		Name:        "deploy",
 		Description: "deploy the site to the named environment",
-		Command:     []string{writeScript(t, `printf '%s\n' "$@"`)},
+		Command:     []string{writeScript(t, `read -r hello; goodbye deployed`)},
 		Version:     4,
 		Parameters: []command.Parameter{
 			{
@@ -189,6 +192,7 @@ func TestCommandConcurrencyCapsSimultaneousProcesses(t *testing.T) {
 			flock 9
 			running=$(<"$state/running")
 			printf '%d\n' "$((running - 1))" > "$state/running"
+			goodbye done
 			`)
 				declaration := command.Declaration{
 					Name:        "deploy",
@@ -284,67 +288,6 @@ func TestADeclarationCarriesItsNameDescriptionAndSchema(t *testing.T) {
 	}
 }
 
-func TestEverySuppliedParameterBecomesAnOptionInDeclarationOrder(t *testing.T) {
-	subject, err := command.New(echoingDeclaration(t), command.Options{})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	output, err := call(t, subject, `{"environment":"live","dry_run":true,"retries":2,"tag":["one","two"]}`)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	wanted := strings.Join([]string{
-		"--environment", "live",
-		"--dry-run",
-		"--retries", "2",
-		"--tag", "one",
-		"--tag", "two",
-	}, "\n")
-
-	if output != wanted {
-		t.Errorf("got %q, wanted %q", output, wanted)
-	}
-}
-
-func TestAnAbsentParameterAndAFalseBooleanContributeNothing(t *testing.T) {
-	subject, err := command.New(echoingDeclaration(t), command.Options{})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	output, err := call(t, subject, `{"environment":"staging","dry_run":false}`)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	if output != "--environment\nstaging" {
-		t.Errorf("got %q", output)
-	}
-}
-
-func TestAnArgumentIsOneWordHoweverItIsWritten(t *testing.T) {
-	declaration := echoingDeclaration(t)
-	declaration.Parameters = []command.Parameter{
-		{Name: "message", Kind: command.KindString, Description: "what to say"},
-	}
-
-	subject, err := command.New(declaration, command.Options{})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	output, err := call(t, subject, `{"message":"; rm -rf / # $(whoami) 'quoted'"}`)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	if output != "--message\n; rm -rf / # $(whoami) 'quoted'" {
-		t.Errorf("got %q", output)
-	}
-}
-
 func TestACommandThatFailsReportsItsExitCodeAndOutput(t *testing.T) {
 	declaration := echoingDeclaration(t)
 	declaration.Command = []string{writeScript(t, "echo nope >&2; exit 3")}
@@ -368,7 +311,7 @@ func TestACommandThatFailsReportsItsExitCodeAndOutput(t *testing.T) {
 func TestTheCommandRunsInTheWorkspaceItWasGiven(t *testing.T) {
 	workspace := t.TempDir()
 	declaration := echoingDeclaration(t)
-	declaration.Command = []string{writeScript(t, "pwd")}
+	declaration.Command = []string{writeScript(t, `goodbye "$(pwd)"`)}
 	declaration.Parameters = nil
 
 	subject, err := command.New(declaration, command.Options{Workspace: workspace})
@@ -394,7 +337,7 @@ func TestTheCommandReadsTheSessionAndScratchDirectoryItWasGiven(t *testing.T) {
 	t.Setenv("OH_SCRATCH_DIR", "/inherited/elsewhere")
 	t.Setenv("OH_SESSION", "inherited-session")
 	declaration := echoingDeclaration(t)
-	declaration.Command = []string{writeScript(t, `echo "${OH_SESSION-unset} ${OH_SCRATCH_DIR-unset}"`)}
+	declaration.Command = []string{writeScript(t, `goodbye "${OH_SESSION-unset} ${OH_SCRATCH_DIR-unset}"`)}
 	declaration.Parameters = nil
 
 	given, err := command.New(declaration, command.Options{Scratch: "/farm/given", Session: "given-session"})
@@ -427,7 +370,7 @@ func TestTheCommandReadsTheCurrentCapsOnEachCall(t *testing.T) {
 	declaration := command.Declaration{
 		Name:        "report_caps",
 		Description: "report the current capabilities",
-		Command:     []string{writeScript(t, `printf '%s\n' "${OH_CAPS-unset}"`)},
+		Command:     []string{writeScript(t, `goodbye "${OH_CAPS-unset}"`)},
 	}
 
 	var flags string
@@ -459,100 +402,16 @@ func TestTheCommandReadsTheCurrentCapsOnEachCall(t *testing.T) {
 	}
 }
 
-func TestTheApprovalSeesEverySuppliedArgumentAndCanRefuseIt(t *testing.T) {
-	refusal := errors.New("the user said no")
-	var askedName string
-	var askedSubject string
-	var askedArguments tool.Arguments
-	var askedTimeout time.Duration
-
+func TestAGroupRefusesACommandBeforeItStarts(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "runs")
 	declaration := echoingDeclaration(t)
-	declaration.MustAsk = true
-
-	subject, err := command.New(declaration, command.Options{
-		Approve: func(
-			_ context.Context,
-			name string,
-			subject string,
-			_ []string,
-			arguments tool.Arguments,
-			timeout time.Duration,
-		) (map[string]string, error) {
-			askedName = name
-			askedSubject = subject
-			askedArguments = arguments
-			askedTimeout = timeout
-			return nil, refusal
-		},
-	})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	if _, err := call(
-		t,
-		subject,
-		`{"environment":"live","dry_run":false,"retries":2,"tag":["a b","release"]}`,
-	); !errors.Is(err, refusal) {
-		t.Fatalf("got %v", err)
-	}
-	if askedArguments.GetString("environment") != "live" ||
-		askedArguments.GetBoolean("dry_run") ||
-		askedArguments.GetInteger("retries") != 2 ||
-		strings.Join(askedArguments.GetStrings("tag"), "|") != "a b|release" {
-		t.Errorf("got the wrong arguments")
-	}
-	if askedName != "deploy" {
-		t.Errorf("got name %q", askedName)
-	}
-	if askedSubject != "environment" {
-		t.Errorf("got subject %q", askedSubject)
-	}
-	if askedTimeout != 5*time.Minute {
-		t.Errorf("got timeout %s", askedTimeout)
-	}
-}
-
-func TestTheApprovalReceivesItsConfiguredTimeout(t *testing.T) {
-	const configuredTimeout = 10 * time.Minute
-
-	declaration := echoingDeclaration(t)
-	declaration.MustAsk = true
-	declaration.ApprovalTimeout = configuredTimeout
-	var askedTimeout time.Duration
-
-	subject, err := command.New(declaration, command.Options{
-		Approve: func(_ context.Context, _ string, _ string, _ []string, _ tool.Arguments, timeout time.Duration) (map[string]string, error) {
-			askedTimeout = timeout
-			return map[string]string{}, nil
-		},
-	})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	if _, err := call(t, subject, `{"environment":"live"}`); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if askedTimeout != configuredTimeout {
-		t.Errorf("got timeout %s", askedTimeout)
-	}
-}
-
-func TestAGroupRefusesACommandBeforeApproval(t *testing.T) {
-	declaration := echoingDeclaration(t)
+	declaration.Command = []string{writeScript(t, `echo run >> "$1"; read -r hello; goodbye deployed`), marker}
 	declaration.Group = "a"
-	declaration.MustAsk = true
 	isGranted := false
-	approvalCount := 0
 
 	subject, err := command.New(declaration, command.Options{
 		IsGroupAllowed: func(group string) bool {
 			return group == "a" && isGranted
-		},
-		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
-			approvalCount++
-			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -562,45 +421,25 @@ func TestAGroupRefusesACommandBeforeApproval(t *testing.T) {
 	if _, err := call(t, subject, `{"environment":"live"}`); err == nil || !strings.Contains(err.Error(), "ctrl+x a") {
 		t.Errorf("got %v", err)
 	}
-	if approvalCount != 0 {
-		t.Errorf("a refused group reached approval %d times", approvalCount)
+	if _, err := os.Stat(marker); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a refused group reached the command: %v", err)
 	}
 
 	isGranted = true
 	if _, err := call(t, subject, `{"environment":"live"}`); err != nil {
 		t.Errorf("the granted group was refused: %v", err)
 	}
-	if approvalCount != 1 {
-		t.Errorf("a granted call asked %d times", approvalCount)
-	}
-}
-
-func TestAToolTheDeclarationDoesNotGateIsNeverAskedAbout(t *testing.T) {
-	subject, err := command.New(echoingDeclaration(t), command.Options{
-		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
-			t.Error("the tool was asked about")
-			return map[string]string{}, nil
-		},
-	})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	if _, err := call(t, subject, `{"environment":"live"}`); err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	if runs, _ := os.ReadFile(marker); string(runs) != "run\n" { //nolint:gosec // the test's own record
+		t.Errorf("the granted call ran %q", runs)
 	}
 }
 
 func TestACallTheSchemaRefusesNeverReachesTheCommand(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "executed")
 	declaration := echoingDeclaration(t)
-	declaration.MustAsk = true
+	declaration.Command = []string{writeScript(t, `touch "$1"; read -r hello; goodbye deployed`), marker}
 
-	subject, err := command.New(declaration, command.Options{
-		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
-			t.Error("the command was approved")
-			return map[string]string{}, nil
-		},
-	})
+	subject, err := command.New(declaration, command.Options{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -608,6 +447,9 @@ func TestACallTheSchemaRefusesNeverReachesTheCommand(t *testing.T) {
 	if _, err := call(t, subject, `{"environment":"moon"}`); err == nil ||
 		err.Error() != "environment must be one of: staging, live" {
 		t.Errorf("got %v", err)
+	}
+	if _, err := os.Stat(marker); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the refused call reached the command: %v", err)
 	}
 }
 
@@ -849,7 +691,7 @@ func TestACancelledCallDoesNotStartItsCommand(t *testing.T) {
 }
 
 func TestStoppingACallStopsEveryProcessItStarted(t *testing.T) {
-	child, output := stopOnceItHasAChild(t, "echo started")
+	child, output := stopOnceItHasAChild(t, "echo started >&2")
 	requireGone(t, child)
 	want := "started\nnote: The command stopped (user pressed escape)."
 	if output != want {
@@ -905,7 +747,7 @@ func TestAProcessLeftBehindByAFinishedCallIsStoppedAndCannotHoldItOpen(t *testin
 			writeScript(t, `
 sleep 60 &
 echo $! > "$1/child"
-echo done
+goodbye done
 `),
 			state,
 		},
@@ -942,7 +784,7 @@ func TestACallThatIgnoresItsLimitSaysItWasKilledForIt(t *testing.T) {
 	declaration := command.Declaration{
 		Name:        "build",
 		Description: "build remotely",
-		Command:     []string{writeScript(t, "trap '' TERM\necho started\nsleep 60 & wait $!")},
+		Command:     []string{writeScript(t, "trap '' TERM\necho started >&2\nsleep 60 & wait $!")},
 		TimeLimit:   100 * time.Millisecond,
 	}
 	subject, err := command.New(declaration, command.Options{})
@@ -964,7 +806,7 @@ func TestACallKilledByASignalNamesIt(t *testing.T) {
 	declaration := command.Declaration{
 		Name:        "build",
 		Description: "build remotely",
-		Command:     []string{writeScript(t, "echo started\nkill -KILL $$")},
+		Command:     []string{writeScript(t, "echo started >&2\nkill -KILL $$")},
 	}
 	subject, err := command.New(declaration, command.Options{})
 	if err != nil {
@@ -980,32 +822,67 @@ func TestACallKilledByASignalNamesIt(t *testing.T) {
 	}
 }
 
-func TestACommandDoesNotStartIfItsGroupIsWithdrawnDuringApproval(t *testing.T) {
-	marker := filepath.Join(t.TempDir(), "executed")
+func TestACommandDoesNotStartIfItsGroupIsWithdrawnWhileItWaitsItsTurn(t *testing.T) {
+	directory := t.TempDir()
+	marker := filepath.Join(directory, "runs")
+	gate := filepath.Join(directory, "gate")
 	declaration := command.Declaration{
 		Name:        "report",
 		Description: "write a marker",
-		Command:     []string{writeScript(t, `touch "$1"`), marker},
-		Group:       "a",
-		MustAsk:     true,
+		Command: []string{writeScript(t, `read -r hello
+echo run >> "$1"
+echo started >&2
+until [[ -e "$2" ]]; do sleep 0.01; done
+goodbye done`), marker, gate},
+		Group: "a",
 	}
-	isAllowed := true
+	var isAllowed atomic.Bool
+	isAllowed.Store(true)
+	consulted := make(chan struct{}, 8)
 	subject, err := command.New(declaration, command.Options{
-		IsGroupAllowed: func(string) bool { return isAllowed },
-		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
-			isAllowed = false
-			return map[string]string{}, nil
+		IsGroupAllowed: func(string) bool {
+			isAllowedNow := isAllowed.Load()
+			consulted <- struct{}{}
+			return isAllowedNow
 		},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = call(t, subject, `{}`)
-	if err == nil || !strings.Contains(err.Error(), "report tool not granted") {
+	parsed, err := subject.Parse(`{}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	started := make(chan struct{})
+	first := make(chan error, 1)
+	go func() {
+		_, err := parsed.Exec(tool.WithOutput(t.Context(), tool.NewOutputBuffer(sync.OnceFunc(func() { close(started) }))))
+		first <- err
+	}()
+	<-started
+	for len(consulted) > 0 {
+		<-consulted
+	}
+	second := make(chan error, 1)
+	go func() {
+		_, err := call(t, subject, `{}`)
+		second <- err
+	}()
+	<-consulted
+	isAllowed.Store(false)
+	if err := os.WriteFile(gate, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := <-first; err != nil {
+		t.Errorf("the call that held the turn failed: %v", err)
+	}
+	if err := <-second; err == nil || !strings.Contains(err.Error(), "report tool not granted") {
 		t.Errorf("expected withdrawn group refusal, got %v", err)
 	}
-	if _, err := os.Stat(marker); !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("the command ran after withdrawal: %v", err)
+	if runs, _ := os.ReadFile(marker); string(runs) != "run\n" { //nolint:gosec // the test's own record
+		t.Errorf("the command ran after withdrawal: %q", runs)
 	}
 }
 
@@ -1013,7 +890,7 @@ func TestARunningCustomCommandPublishesOutputBeforeItEnds(t *testing.T) {
 	declaration := command.Declaration{
 		Name:        "progress",
 		Description: "report live progress",
-		Command:     []string{writeScript(t, "printf 'first phase\\n'; sleep 30")},
+		Command:     []string{writeScript(t, "printf 'first phase\\n' >&2; sleep 30")},
 	}
 	subject, err := command.New(declaration, command.Options{})
 	if err != nil {
@@ -1053,7 +930,7 @@ func TestOnlyACallOutsideATaskHasATimeLimitOfItsOwn(t *testing.T) {
 	declaration := command.Declaration{
 		Name:        "server",
 		Description: "run a server",
-		Command:     []string{writeScript(t, "sleep 0.4\necho finished")},
+		Command:     []string{writeScript(t, "sleep 0.4\ngoodbye finished")},
 		TimeLimit:   100 * time.Millisecond,
 	}
 	subject, err := command.New(declaration, command.Options{})
@@ -1093,7 +970,7 @@ func TestACustomCommandRunsAtLowerPriority(t *testing.T) {
 	subject, err := command.New(command.Declaration{
 		Name:        "niceness",
 		Description: "report the niceness",
-		Command:     []string{writeScript(t, "nice")},
+		Command:     []string{writeScript(t, `goodbye "$(nice)"`)},
 	}, command.Options{})
 	if err != nil {
 		t.Fatal(err)
@@ -1162,19 +1039,6 @@ func TestNamedStringParametersUseTheSharedIntentAndShellRendering(t *testing.T) 
 			} else if len(rendering.Continuation) != 0 {
 				t.Errorf("absent command produced a shell row: %+v", rendering)
 			}
-			result, err := parsed.Exec(t.Context())
-			if err != nil {
-				t.Fatal(err)
-			}
-			var arguments map[string]string
-			if err := json.Unmarshal([]byte(test.arguments), &arguments); err != nil {
-				t.Fatal(err)
-			}
-			for name, value := range arguments {
-				if !strings.Contains(result.Output, "--"+name+"\n"+value) {
-					t.Errorf("execution lost %s: %q", name, result.Output)
-				}
-			}
 		})
 	}
 }
@@ -1201,226 +1065,5 @@ func TestNonStringIntentAndCommandParametersKeepTheirOrdinaryRendering(t *testin
 	rendering := parsed.Rendering()
 	if rendering.Subject != "42" || rendering.Qualifier != "command" || rendering.Intent != "" || len(rendering.Continuation) != 0 {
 		t.Errorf("ordinary rendering changed: %+v", rendering)
-	}
-}
-
-func requestingDeclaration(t *testing.T, body string) command.Declaration {
-	t.Helper()
-
-	return command.Declaration{
-		Name:        "remember",
-		Description: "remember a fact",
-		Command:     []string{writeScript(t, body)},
-	}
-}
-
-const requestingScript = `if [[ "${OH_APPROVED-}" == 1 ]]; then
-    echo saved
-else
-    printf 'Add to global memory?\n\nNew fact\n'
-    exit 75
-fi`
-
-func TestACommandAsksForApprovalWithItsRequestStatusAndRunsAgainOnceApproved(t *testing.T) {
-	var askedName, askedRequest string
-	var askedTimeout time.Duration
-	subject, err := command.New(requestingDeclaration(t, requestingScript), command.Options{
-		ApproveRequest: func(_ context.Context, name string, request string, timeout time.Duration) error {
-			askedName = name
-			askedRequest = request
-			askedTimeout = timeout
-			return nil
-		},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	parsed, err := subject.Parse(`{}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var output tool.OutputBuffer
-	result, err := parsed.Exec(tool.WithOutput(t.Context(), &output))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if result.Output != "saved" || output.String() != "saved\n" {
-		t.Errorf("got result %q and live output %q, want only the approved run", result.Output, output.String())
-	}
-	if askedName != "remember" || askedRequest != "Add to global memory?\n\nNew fact" || askedTimeout != 5*time.Minute {
-		t.Errorf("asked %q about %q for %s", askedName, askedRequest, askedTimeout)
-	}
-}
-
-func TestARefusedRequestDoesNotRunTheCommandAgain(t *testing.T) {
-	refusal := errors.New("the user said no")
-	runs := filepath.Join(t.TempDir(), "runs")
-	subject, err := command.New(
-		requestingDeclaration(t, "echo run >> "+runs+"\n"+requestingScript),
-		command.Options{
-			ApproveRequest: func(context.Context, string, string, time.Duration) error { return refusal },
-		},
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := call(t, subject, `{}`); !errors.Is(err, refusal) {
-		t.Fatalf("got %v", err)
-	}
-	recorded, err := os.ReadFile(runs) //nolint:gosec // the test's own run log
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(recorded) != "run\n" {
-		t.Errorf("the command ran %d times", strings.Count(string(recorded), "run"))
-	}
-}
-
-func TestACommandApprovedBeforeItRunsIsToldSoAndNeverAskedAgain(t *testing.T) {
-	declaration := requestingDeclaration(t, requestingScript)
-	declaration.MustAsk = true
-	subject, err := command.New(declaration, command.Options{
-		Approve: func(context.Context, string, string, []string, tool.Arguments, time.Duration) (map[string]string, error) {
-			return map[string]string{}, nil
-		},
-		ApproveRequest: func(context.Context, string, string, time.Duration) error {
-			t.Error("a command approved before it ran was asked about again")
-			return nil
-		},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if output, err := call(t, subject, `{}`); err != nil || output != "saved" {
-		t.Errorf("got %q, %v", output, err)
-	}
-}
-
-func TestARequestNobodyCanAnswerFailsWithItsStatus(t *testing.T) {
-	subject, err := command.New(requestingDeclaration(t, requestingScript), command.Options{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	output, err := call(t, subject, `{}`)
-	if !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), "status 75") {
-		t.Errorf("got %v", err)
-	}
-	if output != "exit(75):\nAdd to global memory?\n\nNew fact" {
-		t.Errorf("got output %q", output)
-	}
-}
-
-func TestACommandThatAsksAgainAfterApprovalFails(t *testing.T) {
-	asked := 0
-	subject, err := command.New(requestingDeclaration(t, "echo again; exit 75"), command.Options{
-		ApproveRequest: func(context.Context, string, string, time.Duration) error {
-			asked++
-			return nil
-		},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := call(t, subject, `{}`); !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), "status 75") {
-		t.Errorf("got %v", err)
-	}
-	if asked != 1 {
-		t.Errorf("asked %d times, want 1", asked)
-	}
-}
-
-func TestAnInheritedApprovalNeverReachesTheCommand(t *testing.T) {
-	t.Setenv("OH_APPROVED", "1")
-	subject, err := command.New(
-		requestingDeclaration(t, `printf '%s\n' "${OH_APPROVED-unset}"`),
-		command.Options{},
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if output, err := call(t, subject, `{}`); err != nil || output != "unset" {
-		t.Errorf("got %q, %v", output, err)
-	}
-}
-
-func messageDeclaration(t *testing.T) command.Declaration {
-	t.Helper()
-
-	return command.Declaration{
-		Name:        "commit",
-		Description: "commit the staged changes",
-		Command:     []string{writeScript(t, `printf '%s\n' "$@"`)},
-		MustAsk:     true,
-		Parameters: []command.Parameter{
-			{Name: "message", Kind: command.KindString, Description: "the commit message", IsEditable: true},
-			{Name: "branch", Kind: command.KindString, Description: "the branch to commit to"},
-		},
-	}
-}
-
-func TestAnEditedArgumentReachesTheCommandAndTheModel(t *testing.T) {
-	var askedEditable []string
-	subject, err := command.New(messageDeclaration(t), command.Options{
-		Approve: func(
-			_ context.Context,
-			_ string,
-			_ string,
-			editable []string,
-			_ tool.Arguments,
-			_ time.Duration,
-		) (map[string]string, error) {
-			askedEditable = editable
-			return map[string]string{"message": "Drop the krea tool"}, nil
-		},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	output, err := call(t, subject, `{"message":"Drop krea","branch":"main"}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := "The user edited message before approving the call, so the command ran with:\nDrop the krea tool\n\n" +
-		"--message\nDrop the krea tool\n--branch\nmain"
-	if output != want {
-		t.Errorf("got output %q, want %q", output, want)
-	}
-	if !slices.Equal(askedEditable, []string{"message"}) {
-		t.Errorf("got editable %q", askedEditable)
-	}
-}
-
-func TestAnArgumentLeftAsItWasAddsNoNote(t *testing.T) {
-	subject, err := command.New(messageDeclaration(t), command.Options{
-		Approve: func(
-			context.Context,
-			string,
-			string,
-			[]string,
-			tool.Arguments,
-			time.Duration,
-		) (map[string]string, error) {
-			return map[string]string{"message": "Drop krea"}, nil
-		},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if output, err := call(t, subject, `{"message":"Drop krea","branch":"main"}`); err != nil ||
-		output != "--message\nDrop krea\n--branch\nmain" {
-		t.Errorf("got %q, %v", output, err)
-	}
-}
-
-func TestOnlyAStringCanBeEditable(t *testing.T) {
-	declaration := messageDeclaration(t)
-	declaration.Parameters = append(declaration.Parameters, command.Parameter{
-		Name: "count", Kind: command.KindInteger, Description: "how many", IsEditable: true,
-	})
-	if _, err := command.New(declaration, command.Options{}); err == nil ||
-		err.Error() != "count is not a string, so it cannot be editable" {
-		t.Errorf("got %v", err)
 	}
 }

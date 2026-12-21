@@ -41,7 +41,6 @@ func (self *Broker) ask(
 	hasLapse bool,
 ) (answer, error) {
 	question.Options = slices.Clone(question.Options)
-	question.Fields = slices.Clone(question.Fields)
 	for _, option := range question.Options {
 		if option.RememberFor < 0 {
 			return answer{index: noChoice}, errors.New("a question option has a negative memory duration")

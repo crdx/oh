@@ -31,11 +31,11 @@ import (
 func TestInProcessBackgroundCustomToolCompletionWakesTheModel(t *testing.T) {
 	gate := filepath.Join(t.TempDir(), "finish")
 	script := declaredToolScript(t)
-	if err := os.WriteFile(script, []byte("#!/bin/bash\nset -euo pipefail\nwhile [ ! -e \"$1\" ]; do sleep 0.02; done\nprintf 'forecast complete\\n'\n"), 0o600); err != nil {
+	if err := os.WriteFile(script, []byte("#!/bin/bash\nset -euo pipefail\nwhile [ ! -e \"$1\" ]; do sleep 0.02; done\necho '{\"type\":\"goodbye\",\"text\":\"forecast complete\"}'\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	configPath := filepath.Join(t.TempDir(), "config.toml")
-	body := fmt.Sprintf("version = %d\n[tool.weather]\ndescription = \"report the weather\"\ncommand = [%q, %q]\npermission = \"allow\"\nbackground = true\ngroup = \"a\"\n", config.Format, script, gate)
+	body := fmt.Sprintf("version = %d\n[tool.weather]\ndescription = \"report the weather\"\ncommand = [%q, %q]\nbackground = true\ngroup = \"a\"\n", config.Format, script, gate)
 	if err := os.WriteFile(configPath, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}

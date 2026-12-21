@@ -22,13 +22,6 @@ type Option struct {
 	RememberForSession bool
 }
 
-type Field struct {
-	Name       string
-	Value      string
-	IsSubject  bool
-	IsEditable bool
-}
-
 type Question struct {
 	Key      string
 	Label    string
@@ -36,7 +29,6 @@ type Question struct {
 	Lapse    string
 	Detail   string
 	Language string
-	Fields   []Field
 	Options  []Option
 	Default  int
 }
@@ -71,7 +63,6 @@ type Confirmation struct {
 	Intent   string
 	Detail   string
 	Language string
-	Fields   []Field
 }
 
 const confirmationLapse = "auto-denies"
@@ -88,7 +79,6 @@ func (self Confirmation) Question() Question {
 		Lapse:    confirmationLapse,
 		Detail:   self.Detail,
 		Language: self.Language,
-		Fields:   slices.Clone(self.Fields),
 		Options:  slices.Clone(confirmationOptions),
 		Default:  yesIndex,
 	}

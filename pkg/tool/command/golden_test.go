@@ -13,16 +13,16 @@ func TestGoldenAnOversizedCommandNamesItsOmittedOutput(t *testing.T) {
 	subject, err := command.New(command.Declaration{
 		Name:        "large",
 		Description: "emit a large foreground result",
-		Command:     []string{writeScript(t, `printf '%1048576s' ' ' | tr ' ' x; printf tail`)},
+		Command:     []string{writeScript(t, `{ printf '%1048576s' ' ' | tr ' ' x; printf tail; } >&2; exit 1`)},
 	}, command.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	output, err := call(t, subject, `{}`)
-	if err != nil {
-		t.Fatal(err)
+	if err == nil {
+		t.Fatal("a command that exited 1 succeeded")
 	}
-	notice, retained, found := strings.Cut(output, "\n")
+	notice, retained, found := strings.Cut(strings.TrimPrefix(output, "exit(1):\n"), "\n")
 	if !found {
 		t.Fatalf("bounded output has no notice: %q", output)
 	}

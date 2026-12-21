@@ -319,7 +319,7 @@ host_network = { rule = "ask", timeout = "2m" }
 
 The table name is the tool name. Use lowercase letters, digits, and underscores. Start with a letter. A built-in name cannot declare a custom tool.
 
-The command runs on the host, in the workspace directory. The sandbox does not confine it. A configured `group` gates it through a mode flag, then `permission` decides whether each allowed call needs approval.
+The command runs on the host, in the workspace directory. The sandbox does not confine it. A configured `group` gates it through a mode flag. oh asks nothing before it runs, and `permission` on a custom tool fails startup.
 
 | Key           | Holds                                                            |
 |---------------|------------------------------------------------------------------|
@@ -330,35 +330,20 @@ The command runs on the host, in the workspace directory. The sandbox does not c
 | `subject`     | the primary parameter; the first by default                      |
 | `timeout`     | the limit for one call; `30s` by default and unlimited as a task |
 | `concurrency` | maximum simultaneous calls; `1` by default                       |
-| `permission`  | `ask` by default; a table can set its optional timeout           |
 | `group`       | one lowercase mode flag that must grant access                   |
 | `enabled`     | offer the tool to new sessions; `true` by default                |
 | `background`  | permit background calls; `false` by default for custom tools     |
 | `granted`     | grant its custom group at session start; `false` by default      |
 
-The model reads the description alone to choose a tool. Write it for the model. The subject leads the tool's call row and, when approval is required, its supplied arguments. Remove a tool's table or set `enabled = false` to stop offering it in new sessions.
+The model reads the description alone to choose a tool. Write it for the model. The subject leads the tool's call row. Remove a tool's table or set `enabled = false` to stop offering it in new sessions.
 
 `concurrency` greater than one lets separate calls to this custom tool run together, up to that limit and `experimental.maximum_running_tasks`. Calls beyond the limit wait for a slot without consuming their command timeout. A task waiting for a slot shows as queued. This setting does not split one call into multiple tasks or make the model issue a batch; it only permits parallel execution when one model response contains multiple calls, or when calls run as background tasks. Leave it at one for commands that share mutable state without their own locking.
 
 A group using `r`, `x`, `w`, `s`, `n`, `l`, or `g` follows that built-in capability and ignores `granted`. A custom group letter appears after the built-in letters in the mode display, as in `rxw nglabc`, and ctrl+x followed by that letter toggles every tool in its group. Set `granted = true` on a tool in a custom group or add the letter to `default.caps` to grant the group initially. Enabling one tool grants every tool sharing its group. An explicit `-c` overrides both defaults. Read is always granted, so a tool in group `r` is always available.
 
-With `ask`, oh shows the supplied argument names and values after the tool's group grants access. A no tells the model to try something else. Print mode has nobody to ask, so the call fails. The string `permission = "ask"` uses the five-minute approval timeout. To change it, write `permission = { rule = "ask", timeout = "10m" }`; `rule` is required, and the optional positive `timeout` defaults to five minutes. The countdown starts when a queued question reaches the front. This timeout covers approval only; the tool's top-level `timeout` starts after approval and limits the command. `permission = "allow"` runs without a question, and a permission table that combines `allow` with a timeout is refused.
-
 A session freezes each tool's description, parameters, group, and version. Keep the version when edits remain compatible with calls using the frozen definition. Increase it when the tool interprets a call differently or changes its effects or guarantees. A resumed session delegates a matching version to the current implementation while continuing to show the model its frozen definition. A changed version disables the tool for that conversation and tells the model both versions.
 
-Give each parameter a `name`, a `kind`, and a `description`. Add `optional = true` where the model can leave it out. Add `values` for an enum. Add `editable = true` to a `string` the user may change in the `ask` box before approving. Tab and shift+Tab cycle between the choices and each editable field. A focused field is an editor with the prompt's keys, where shift+Enter or ctrl+J starts a new line, and Enter, Tab or shift+Tab leaves it. Enter moves to the next field, or to the choices from the last one. The command receives the edit, and the model reads the new value before the output.
-
-| Kind      | Passes                                           |
-|-----------|--------------------------------------------------|
-| `string`  | `--name value`                                   |
-| `integer` | `--name 7`                                       |
-| `boolean` | `--name` when true, and nothing when false       |
-| `strings` | `--name` once for each item                      |
-| `enum`    | `--name value`, refused unless `values` holds it |
-
-An underscore in a parameter name becomes a dash in the option, so `max_lines` arrives as `--max-lines`. An optional parameter the model leaves out passes nothing. The command reads the tool name from `OH_TOOL`, the session name from `OH_SESSION`, and the host path of the session's scratch directory from `OH_SCRATCH_DIR`. `OH_CAPS` holds the session's built-in capability flags at the start of each call, such as `rxws`, without custom group letters. If `OH_CAPS` is absent, assume no additional capabilities.
-
-A command can ask for approval itself, such as for only some of its calls. It prints the question and exits with status 75. oh asks its first line as the question and shows the rest beneath it, with the same answers and timeout as `ask`. A command that prints nothing gets the usual question naming the tool. A yes runs the command again with `OH_APPROVED=1`, and the model sees only that run's output. A no tells the model the user denied the call, as with `ask`. oh also sets `OH_APPROVED=1` on a call that `ask` already approved, so the command never asks twice. Print mode has nobody to ask, so the call fails. A command that exits with status 75 under `OH_APPROVED=1` fails with that status.
+Give each parameter a `name`, a `kind`, and a `description`. Add `optional = true` where the model can leave it out. Add `values` for an enum. The kinds are `string`, `integer`, `boolean`, `strings` (a list of text), and `enum`, which is refused unless `values` holds it.
 
 ```toml
 [tool.weather]
@@ -368,7 +353,6 @@ command = ["./tools/forecast"]
 subject = "city"
 timeout = "10s"
 concurrency = 4
-permission = { rule = "ask", timeout = "5m" }
 group = "a"
 granted = true
 parameters = [
@@ -380,7 +364,41 @@ parameters = [
 
 oh resolves the first word of `command` against the config file when the word holds a `/`. It resolves a later word the same way when the word starts with `./` or `../`. It leaves a bare word to `PATH`. A command oh cannot find stops startup. The message names the config file and the tool.
 
-The result holds standard output and standard error. A non-zero exit reports a failure with that output. A timeout reports a failure the same way. Custom commands retain the most recent 256 KiB and report omitted bytes. Redirect output to a scratch file for a larger log.
+### The Tool Protocol
+
+A command talks to oh in JSON Lines: one JSON object per line, on its standard input and output. Standard output carries messages and nothing else. Standard error is the call's live output, which the model does not see. The command runs in the workspace, and the fixed words of `command` arrive as its arguments. It reads the tool name from `OH_TOOL`, the session name from `OH_SESSION`, and the host path of the session's scratch directory from `OH_SCRATCH_DIR`. `OH_CAPS` holds the session's built-in capability flags at the start of each call, such as `rxws`, without custom group letters. If `OH_CAPS` is absent, assume no additional capabilities.
+
+Every message has a `type`. Both sides ignore a type or a key they do not know.
+
+| Type      | From    | Keys               | Meaning                                                             |
+|-----------|---------|--------------------|---------------------------------------------------------------------|
+| `hello`   | oh      | `arguments`        | the first line: the parameters the model supplied, as typed JSON    |
+| `goodbye` | command | `text`, or `error` | the last message: `text` for the model, or `error` to fail the call |
+
+The call succeeds when the command sends `goodbye` without an `error` and exits 0, and the model reads the `goodbye` text. A command that exits without a `goodbye` fails with its standard error, and so does one that writes anything but a message to standard output. A timeout fails the same way. oh keeps the most recent 256 KiB of standard error and reports omitted bytes. oh stops a command by closing its standard input and sending `SIGTERM`, then `SIGKILL` 2 seconds later.
+
+A shell script that needs no Go reads the `hello` line and prints one `goodbye`:
+
+```bash
+#!/bin/bash
+read -r hello
+echo "looking up the weather" >&2
+echo '{"type":"goodbye","text":"sunny"}'
+```
+
+The Go package `crdx.org/oh/tool` is the client. `tool.Run` serves one call: it decodes the arguments into the handler's `tool.Call[A]` as `call.Args`, runs the handler, sends its result as the `goodbye`, and cancels the handler's context when oh stops the call. `crdx.org/oh/tool/tooltest` runs a handler against oh's own side of the protocol, for tests.
+
+```go
+type Args struct {
+    City string `json:"city"`
+}
+
+func main() {
+    tool.Run(func(_ context.Context, call tool.Call[Args]) (string, error) {
+        return "sunny in " + call.Args.City, nil
+    })
+}
+```
 
 `-t` selects the tools for a session, custom tools included. `-t weather` also offers `task` when weather permits background calls. New definitions reach new sessions; an incompatible change disables the tool in sessions that froze its previous contract.
 

@@ -254,8 +254,8 @@ func (self Config) BuildPermissions() (permission.Set, error) {
 		target  *permission.Setting
 	}{
 		{setting: []string{toolsSetting, "bash", hostNetworkSetting}, value: self.Tools["bash"].HostNetwork, target: &set.Network},
-		{setting: []string{toolsSetting, "lookup", "permission"}, value: self.Tools["lookup"].Permission, target: &set.Lookup},
-		{setting: []string{toolsSetting, "fetch", "permission"}, value: self.Tools["fetch"].Permission, target: &set.Fetch},
+		{setting: []string{toolsSetting, "lookup", permissionSetting}, value: self.Tools["lookup"].Permission, target: &set.Lookup},
+		{setting: []string{toolsSetting, "fetch", permissionSetting}, value: self.Tools["fetch"].Permission, target: &set.Fetch},
 	} {
 		path := self.getSourcePath(entry.setting...)
 		if path == "" {

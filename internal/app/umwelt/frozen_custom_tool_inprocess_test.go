@@ -31,7 +31,7 @@ func TestInProcessFrozenCustomToolRunsCompatibleRevisionAndRefusesNewVersion(t *
 	writeConfig := func(version int, description string) []tool.Tool {
 		t.Helper()
 		path := filepath.Join(directory, "config.toml")
-		body := fmt.Sprintf("version = %d\n[tool.weather]\nversion = %d\ndescription = %q\ncommand = [%q]\npermission = \"allow\"\n", config.Format, version, description, script)
+		body := fmt.Sprintf("version = %d\n[tool.weather]\nversion = %d\ndescription = %q\ncommand = [%q]\n", config.Format, version, description, script)
 		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -46,7 +46,7 @@ func TestInProcessFrozenCustomToolRunsCompatibleRevisionAndRefusesNewVersion(t *
 		return tools
 	}
 
-	writeScript("echo original")
+	writeScript(`echo '{"type":"goodbye","text":"original"}'`)
 	original := writeConfig(1, "report the weather")
 	sessionsDirectory := t.TempDir()
 	log, err := store.Create(sessionsDirectory, store.Meta{ToolDefinitions: store.FreezeTools(original)})
@@ -70,7 +70,7 @@ func TestInProcessFrozenCustomToolRunsCompatibleRevisionAndRefusesNewVersion(t *
 		t.Fatalf("got stored frozen definitions %+v", frozenDefinitions)
 	}
 
-	writeScript("echo changed implementation")
+	writeScript(`echo '{"type":"goodbye","text":"changed implementation"}'`)
 	compatible, err := prepareFrozenTools(frozenDefinitions, stored.Events, writeConfig(1, "forecast the weather"), nil)
 	if err != nil {
 		t.Fatal(err)
