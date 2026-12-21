@@ -99,7 +99,7 @@ func TestGoldenDialogPages(t *testing.T) {
 			{Path: "/work/notes", Access: pathgrant.ReadAccess | pathgrant.WriteAccess},
 		}
 	}
-	environment.pathGrants.DenyPatterns = []string{"*.pem", "*.key"}
+	environment.pathGrants.DeniedPaths = []string{"/home/example/.ssh", "/home/example/.gnupg"}
 	record("/grants")
 
 	environment.getInfo = func() (document.Section, error) {

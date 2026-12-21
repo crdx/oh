@@ -114,7 +114,6 @@ configured writer stopped: true
 cache-only task kept: true
 
 === absolute denied home secret ===
-directory walks: 0
 shell denies exact path: true
 file tools deny read: true
 

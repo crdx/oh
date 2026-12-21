@@ -1234,7 +1234,7 @@ func TestAWorkspaceWriteGrantLetsFileToolsWriteUntilItIsRevoked(t *testing.T) {
 	defer func() { _ = root.Close() }()
 	mode := caps.NewMode(caps.Read)
 	files := file.New(root, caps.RefuseWrite(mode))
-	access, err := NewPathAccessForMode(files, mode, Paths{Deny: []string{"*.env"}}, false)
+	access, err := NewPathAccessForMode(files, mode, Paths{}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1251,9 +1251,6 @@ func TestAWorkspaceWriteGrantLetsFileToolsWriteUntilItIsRevoked(t *testing.T) {
 	}
 	if err := files.WriteFile(".git/config", []byte("blocked"), 0o600); !errors.Is(err, file.ErrGitDir) {
 		t.Errorf("write into repository metadata without g: %v", err)
-	}
-	if err := files.WriteFile("auth.env", []byte("blocked"), 0o600); err == nil {
-		t.Error("write grant overrode a denied name")
 	}
 	if !access.Revoke(workspace) {
 		t.Fatal("workspace grant could not be revoked")

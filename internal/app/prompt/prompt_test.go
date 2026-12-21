@@ -156,7 +156,7 @@ func TestContextcontextFilesFollowTheOrderTheyAreConcatenatedIn(t *testing.T) {
 
 func TestConfiguredPathsAreDisclosedInTheEnvironmentContext(t *testing.T) {
 	paths := shell.Paths{
-		Deny:  []string{"*.env", "/workspace/auth.json"},
+		Deny:  []string{"/workspace/.env", "/workspace/auth.json"},
 		Read:  []string{"/reference"},
 		Write: []string{"/output"},
 		Exec:  []string{"/commands"},
@@ -171,7 +171,7 @@ func TestConfiguredPathsAreDisclosedInTheEnvironmentContext(t *testing.T) {
 	})
 
 	for _, want := range []string{
-		"cannot access a file or directory whose name matches the deny pattern *.env",
+		"cannot access the denied path /workspace/.env or anything beneath it",
 		"cannot access the denied path /workspace/auth.json or anything beneath it",
 		"A denied path shows as an empty, unreadable file or directory",
 		"This is a sandbox artefact: exclude the path, and keep it out of progress updates, summaries, and handoffs",
@@ -925,19 +925,19 @@ func TestAnUnconfinedShellDoesNotReportWhereItMayRead(t *testing.T) {
 	}
 }
 
-func TestYoloDoesNotReportDenyPatterns(t *testing.T) {
+func TestYoloDoesNotReportDeniedPaths(t *testing.T) {
 	got := environmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
 		HomeDir:      "/state/home",
 		CurrentCaps:  caps.Read | caps.Shell,
-		ExtraPaths:   shell.Paths{Deny: []string{"*.env"}},
+		ExtraPaths:   shell.Paths{Deny: []string{"/workspace/.env"}},
 		OfferedTools: []string{"bash"},
 		Yolo:         true,
 	})
 
-	for _, unwanted := range []string{"*.env", "deny pattern", "denied path"} {
+	for _, unwanted := range []string{".env", "denied path"} {
 		if strings.Contains(got, unwanted) {
 			t.Errorf("environment context mentions %q under yolo: %q", unwanted, got)
 		}

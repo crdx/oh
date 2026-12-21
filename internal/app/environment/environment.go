@@ -2,7 +2,6 @@ package environment
 
 import (
 	"encoding/json"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -14,7 +13,7 @@ import (
 )
 
 type Sandbox struct {
-	DenyPatterns    []string `json:"deny,omitempty"`
+	DeniedPaths     []string `json:"deny,omitempty"`
 	ReadPaths       []string `json:"read,omitempty"`
 	WritePaths      []string `json:"write,omitempty"`
 	ExecutablePaths []string `json:"exec,omitempty"`
@@ -48,7 +47,7 @@ func Capture(paths shell.Paths, availableSkills []skill.Skill, isRepository bool
 
 	return canonicalSnapshot(Snapshot{
 		Sandbox: Sandbox{
-			DenyPatterns:    paths.Deny,
+			DeniedPaths:     paths.Deny,
 			ReadPaths:       paths.Read,
 			WritePaths:      paths.Write,
 			ExecutablePaths: paths.Exec,
@@ -121,7 +120,7 @@ func definition() access.Definition[Snapshot] {
 
 func canonicalSnapshot(snapshot Snapshot) Snapshot {
 	snapshot.Sandbox = Sandbox{
-		DenyPatterns:    canonicalSet(snapshot.Sandbox.DenyPatterns),
+		DeniedPaths:     canonicalSet(snapshot.Sandbox.DeniedPaths),
 		ReadPaths:       canonicalSet(snapshot.Sandbox.ReadPaths),
 		WritePaths:      canonicalSet(snapshot.Sandbox.WritePaths),
 		ExecutablePaths: canonicalSet(snapshot.Sandbox.ExecutablePaths),
@@ -168,15 +167,9 @@ func changeNotices(
 	wording skillWording,
 ) []string {
 	var notices []string
-	denyLabel := "Sandbox deny patterns"
-	denyExplanation := "Paths matching a sandbox deny pattern appear empty and unreadable; treat them as sandbox artefacts."
-	if slices.ContainsFunc(slices.Concat(knownEnvironment.Sandbox.DenyPatterns, current.Sandbox.DenyPatterns), filepath.IsAbs) {
-		denyLabel = "Sandbox deny entries"
-		denyExplanation = "Paths denied by grants.deny appear empty and unreadable; treat them as sandbox artefacts."
-	}
-	notices = append(notices, setChangeNotices(denyLabel, knownEnvironment.Sandbox.DenyPatterns, current.Sandbox.DenyPatterns)...)
-	if len(difference(current.Sandbox.DenyPatterns, knownEnvironment.Sandbox.DenyPatterns)) > 0 {
-		notices = append(notices, denyExplanation)
+	notices = append(notices, setChangeNotices("Sandbox deny entries", knownEnvironment.Sandbox.DeniedPaths, current.Sandbox.DeniedPaths)...)
+	if len(difference(current.Sandbox.DeniedPaths, knownEnvironment.Sandbox.DeniedPaths)) > 0 {
+		notices = append(notices, "Paths denied by grants.deny appear empty and unreadable; treat them as sandbox artefacts.")
 	}
 	notices = append(notices, setChangeNotices("Configured read-only paths", knownEnvironment.Sandbox.ReadPaths, current.Sandbox.ReadPaths)...)
 	notices = append(notices, setChangeNotices("Configured read-write paths", knownEnvironment.Sandbox.WritePaths, current.Sandbox.WritePaths)...)
@@ -394,7 +387,7 @@ func notices(event agent.Event, wording skillWording) ([]string, bool) {
 }
 
 func sandboxEqual(left Sandbox, right Sandbox) bool {
-	return slices.Equal(left.DenyPatterns, right.DenyPatterns) &&
+	return slices.Equal(left.DeniedPaths, right.DeniedPaths) &&
 		slices.Equal(left.ReadPaths, right.ReadPaths) &&
 		slices.Equal(left.WritePaths, right.WritePaths) &&
 		slices.Equal(left.ExecutablePaths, right.ExecutablePaths) &&

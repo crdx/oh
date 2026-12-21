@@ -3,7 +3,7 @@ model = "claude-opus-5"
 effort = "medium"
 
 [environment]
-deny = ["old-secret.yml", "shared-secret.yml"]
+deny = ["/secrets/old-secret.yml", "/secrets/shared-secret.yml"]
 read = ["/old/reference", "/shared/reference"]
 write = ["/old/output"]
 exec = ["/old/bin"]
@@ -33,7 +33,7 @@ description = "use the moved process"
 location = "/skills/moved-old/SKILL.md"
 
 [environment-on-resume]
-deny = ["new-secret.yml", "shared-secret.yml"]
+deny = ["/secrets/new-secret.yml", "/secrets/shared-secret.yml"]
 read = ["/new/reference", "/shared/reference"]
 write = ["/new/output"]
 exec = ["/new/bin"]

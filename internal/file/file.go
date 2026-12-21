@@ -45,7 +45,7 @@ type Root struct {
 	exactName             string
 	refuse                func(name string) error
 	access                func(path string) error
-	excludedNames         []string
+	deniedPaths           []string
 	gitWriteAllowed       func() bool
 	gitOnly               func() bool
 	writeGrantAllows      func(name string) bool
@@ -95,7 +95,7 @@ func (self *Root) MountFile(path string, root *Root, name string) {
 	self.mountsMutex.Lock()
 	defer self.mountsMutex.Unlock()
 	root.setAccessRefusal(self.access)
-	root.setExcludedNames(self.excludedNames)
+	root.setDeniedPaths(self.deniedPaths)
 	root.governor = self.governWrite
 	if root != self {
 		root.SetGitWriteAllowed(self.gitWriteAllowed)
@@ -135,16 +135,16 @@ func (self *Root) SetGitWriteAllowed(isGitWriteAllowed func() bool) {
 	}
 }
 
-func (self *Root) SetExcludedNames(patterns []string) {
+func (self *Root) SetDeniedPaths(patterns []string) {
 	self.mountsMutex.Lock()
 	defer self.mountsMutex.Unlock()
-	self.setExcludedNames(patterns)
+	self.setDeniedPaths(patterns)
 }
 
-func (self *Root) ExcludedNames() []string {
+func (self *Root) DeniedPaths() []string {
 	self.mountsMutex.RLock()
 	defer self.mountsMutex.RUnlock()
-	return slices.Clone(self.excludedNames)
+	return slices.Clone(self.deniedPaths)
 }
 
 func (self *Root) Unmount(path string) {
@@ -356,7 +356,7 @@ func (self *Root) mount(path string, root *Root, isVirtual bool) {
 	self.mountsMutex.Lock()
 	defer self.mountsMutex.Unlock()
 	root.setAccessRefusal(self.access)
-	root.setExcludedNames(self.excludedNames)
+	root.setDeniedPaths(self.deniedPaths)
 	if !isVirtual {
 		root.governor = self.governWrite
 	}
@@ -502,10 +502,10 @@ func (self *Root) setAccessRefusal(refuse func(path string) error) {
 	}
 }
 
-func (self *Root) setExcludedNames(patterns []string) {
-	self.excludedNames = slices.Clone(patterns)
+func (self *Root) setDeniedPaths(patterns []string) {
+	self.deniedPaths = slices.Clone(patterns)
 	for _, mount := range self.mounts {
-		mount.root.SetExcludedNames(patterns)
+		mount.root.SetDeniedPaths(patterns)
 	}
 }
 

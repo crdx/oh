@@ -3,7 +3,7 @@ model = "claude-opus-5"
 effort = "medium"
 
 [environment]
-deny = ["secret.yml"]
+deny = ["/secrets/secret.yml"]
 read = ["/reference"]
 repository = true
 hostname = "session.agent.test"

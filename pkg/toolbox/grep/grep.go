@@ -124,15 +124,11 @@ func run(ctx context.Context, root *file.Root, args Args, runner sandbox.ArgvRun
 		arguments = append(arguments, "--glob="+args.Glob)
 	}
 	var deniedPaths []string
-	for _, entry := range root.ExcludedNames() {
-		if filepath.IsAbs(entry) {
-			deniedPaths = append(deniedPaths, entry)
-			if relative, isInside := pathutil.RelativeTo(root.Name(), entry); isInside {
-				arguments = append(arguments, "--glob=!/"+filepath.ToSlash(relative))
-			}
-			continue
+	for _, entry := range root.DeniedPaths() {
+		deniedPaths = append(deniedPaths, entry)
+		if relative, isInside := pathutil.RelativeTo(root.Name(), entry); isInside {
+			arguments = append(arguments, "--glob=!/"+filepath.ToSlash(relative))
 		}
-		arguments = append(arguments, "--glob=!"+entry)
 	}
 	arguments = append(arguments, "--regexp="+args.Pattern, "--", name)
 

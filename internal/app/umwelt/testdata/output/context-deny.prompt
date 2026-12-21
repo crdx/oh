@@ -15,7 +15,7 @@
 - The workspace is the current directory, /workspace
 - The session name is tame-impala
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the configured paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern *.key.
+- Path tools and the shell cannot access the denied path /secrets/key or anything beneath it.
 - A denied path shows as an empty, unreadable file or directory, so tools such as git can falsely report it as modified. This is a sandbox artefact: exclude the path, and keep it out of progress updates, summaries, and handoffs. A request to handle all changes does not include a denied path. Ask for access only if the user names the path or the work cannot exclude it.
 - Configured path /reference is read-only.
 - Configured path /output is read-write.

@@ -9,7 +9,7 @@
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools, and the shell can execute files at or under it.
 - Configured PATH directory /users/person/bin is read-only to path tools, and the shell can execute files at or under it.
@@ -71,7 +71,7 @@
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools, and the shell can execute files at or under it.
 - Configured PATH directory /users/person/bin is read-only to path tools, and the shell can execute files at or under it.
@@ -133,7 +133,7 @@
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools.
 - Configured PATH directory /users/person/bin is read-only to path tools.
@@ -185,7 +185,7 @@
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools, and the shell can execute files at or under it.
 - Configured PATH directory /users/person/bin is read-only to path tools, and the shell can execute files at or under it.
@@ -247,7 +247,7 @@
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools, and the shell can execute files at or under it.
 - Configured PATH directory /users/person/bin is read-only to path tools, and the shell can execute files at or under it.
@@ -313,7 +313,7 @@ You are a careful explorer.
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools, and the shell can execute files at or under it.
 - Configured PATH directory /users/person/bin is read-only to path tools, and the shell can execute files at or under it.
@@ -500,7 +500,7 @@ You are a careful explorer.
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools, and the shell can execute files at or under it.
 - Configured PATH directory /users/person/bin is read-only to path tools, and the shell can execute files at or under it.
@@ -574,7 +574,7 @@ When a task matches a skill description below, use the read tool to read its SKI
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools, and the shell can execute files at or under it.
 - Configured PATH directory /users/person/bin is read-only to path tools, and the shell can execute files at or under it.
@@ -696,7 +696,7 @@ Answer in one sentence.
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools, and the shell can execute files at or under it.
 - Configured PATH directory /users/person/bin is read-only to path tools, and the shell can execute files at or under it.
@@ -778,7 +778,7 @@ Use the skills.
 # Scope
 
 - Path tools can access the workspace, private home, /tmp, read-only system and PATH directories, and the paths listed here.
-- Path tools and the shell cannot access a file or directory whose name matches the deny pattern .env.
+- Path tools and the shell cannot access the denied path /srv/docs/.env or anything beneath it.
 - Configured path /srv/docs is read-only.
 - Configured executable path /opt is read-only to path tools.
 - Configured PATH directory /users/person/bin is read-only to path tools.

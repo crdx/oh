@@ -723,7 +723,7 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 			currentCaps: caps.Read,
 		},
 		{
-			label: "writable workspace and denied names",
+			label: "writable workspace and denied paths",
 			permanent: []shell.ScopedPathGrant{{
 				Path:   "/workspace",
 				Access: shell.ReadAccess | shell.WriteAccess,
@@ -731,7 +731,8 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 			}},
 			currentCaps: caps.Read | caps.Write,
 			denyPatterns: []string{
-				"secrets.yml", "expenses.yml", "domains.yml", "auth.json", "creds.json", ".env", ".env.prod", "production",
+				"/home/example/.ssh", "/home/example/.gnupg", "/home/example/.claude/.credentials.json",
+				"/home/example/.codex/auth.json", "/home/example/.config/chromium/Default/Cookies",
 			},
 		},
 		{
@@ -752,7 +753,7 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 	} {
 		pathGrants, current := fixturePathGrants()
 		pathGrants.Permanent = test.permanent
-		pathGrants.DenyPatterns = test.denyPatterns
+		pathGrants.DeniedPaths = test.denyPatterns
 		if test.currentCaps != 0 {
 			pathGrants.GetCurrentCaps = func() caps.Set { return test.currentCaps }
 		}

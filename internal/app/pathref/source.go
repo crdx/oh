@@ -24,7 +24,7 @@ type Source struct {
 }
 
 func NewSource(index *Index) *Source {
-	ignoredIndex := NewIndexWith(index.directory, index.getExcludedNames, ListIgnoredFiles, index.now)
+	ignoredIndex := NewIndexWith(index.directory, index.getDeniedPaths, ListIgnoredFiles, index.now)
 	return NewSourceWithIgnored(index, ignoredIndex)
 }
 

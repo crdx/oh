@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"sync"
 
 	"crdx.org/oh/internal/app/caps"
@@ -33,10 +32,9 @@ type mountedPath struct {
 }
 
 type PathAccess struct {
-	files      *file.Root
-	mode       *caps.Mode
-	isYolo     bool
-	searchDeny sandbox.DenySearch
+	files  *file.Root
+	mode   *caps.Mode
+	isYolo bool
 
 	mutex            sync.RWMutex
 	configuredPaths  Paths
@@ -44,16 +42,9 @@ type PathAccess struct {
 	configuredMounts map[string]mountedPath
 	temporaryMounts  map[string]mountedPath
 	temporaryAccess  map[string]Access
-	denySearches     map[string]*pendingDenySearch
 	denials          pathDenials
 	roots            []*file.Root
 	skillDirectories []string
-}
-
-type pendingDenySearch struct {
-	over  chan struct{}
-	paths []string
-	err   error
 }
 
 func NewPathAccessForMode(files *file.Root, mode *caps.Mode, paths Paths, isYolo bool) (*PathAccess, error) {
@@ -62,7 +53,7 @@ func NewPathAccessForMode(files *file.Root, mode *caps.Mode, paths Paths, isYolo
 		return nil, err
 	}
 	files.SetAccessRefusal(denials.Refuse)
-	files.SetExcludedNames(paths.Deny)
+	files.SetDeniedPaths(paths.Deny)
 	files.SetGitWriteAllowed(func() bool { return mode.Current().Has(caps.Git) })
 	files.SetGitOnly(func() bool {
 		current := mode.Current()
@@ -73,13 +64,11 @@ func NewPathAccessForMode(files *file.Root, mode *caps.Mode, paths Paths, isYolo
 		files:            files,
 		mode:             mode,
 		isYolo:           isYolo,
-		searchDeny:       sandbox.FindDenyPathsSkipping,
 		configuredPaths:  clonePaths(paths),
 		baselineMounts:   make(map[string]mountedPath),
 		configuredMounts: make(map[string]mountedPath),
 		temporaryMounts:  make(map[string]mountedPath),
 		temporaryAccess:  make(map[string]Access),
-		denySearches:     make(map[string]*pendingDenySearch),
 		denials:          denials,
 	}
 	files.SetWriteGrant(access.workspaceWriteGrantAllows)
@@ -227,35 +216,7 @@ func (self *PathAccess) workspaceWriteGrantAllows(name string) bool {
 }
 
 func (self *PathAccess) getDenyPaths(policy sandbox.Policy) ([]string, error) {
-	return policy.DiscoverDenyPathsWith(self.searchDenyPaths)
-}
-
-func (self *PathAccess) searchDenyPaths(patterns []string, root string, skip string) ([]string, error) {
-	key := denySearchKey(patterns, root, skip)
-
-	self.mutex.Lock()
-	if sharedSearch, isRunning := self.denySearches[key]; isRunning {
-		self.mutex.Unlock()
-		<-sharedSearch.over
-		return slices.Clone(sharedSearch.paths), sharedSearch.err
-	}
-	search := &pendingDenySearch{over: make(chan struct{})}
-	self.denySearches[key] = search
-	self.mutex.Unlock()
-
-	search.paths, search.err = self.searchDeny(patterns, root, skip)
-
-	self.mutex.Lock()
-	delete(self.denySearches, key)
-	self.mutex.Unlock()
-	close(search.over)
-
-	return slices.Clone(search.paths), search.err
-}
-
-func denySearchKey(patterns []string, root string, skip string) string {
-	sortedPatterns := slices.Sorted(slices.Values(patterns))
-	return strings.Join(sortedPatterns, "\x00") + "\x01" + root + "\x00" + skip
+	return policy.DiscoverDenyPaths()
 }
 
 func (self *PathAccess) getPaths() (Paths, []string) {
@@ -446,7 +407,7 @@ func PreparePathsForMode(paths Paths, warnings io.Writer, isYolo bool) (Paths, e
 		return Paths{}, err
 	}
 
-	filteredPaths := Paths{Deny: slices.Clone(denials.patterns)}
+	filteredPaths := Paths{Deny: slices.Clone(denials.paths)}
 	lists := []struct {
 		source  []string
 		target  *[]string

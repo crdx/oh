@@ -790,30 +790,8 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 		config.Snippets[name] = definition
 	}
 
-	lists := []struct {
-		name   string
-		values *[]string
-	}{
-		{"skill.include", &config.Skills.Include},
-		{"skill.exclude", &config.Skills.Exclude},
-		{"grants.read", &config.Grants.Read},
-		{"grants.write", &config.Grants.Write},
-		{"grants.exec", &config.Grants.Exec},
-		{"grants.path", &config.Grants.Path},
-		{"grants.home", &config.Grants.Home},
-	}
-	for _, list := range lists {
-		if !meta.IsDefined(strings.Split(list.name, ".")...) {
-			continue
-		}
-		for i, writtenPath := range *list.values {
-			resolvedPath, err := resolveConfigPath(source.directory(), writtenPath)
-			if err != nil {
-				return fmt.Errorf("%s: %s: %w", displayPath, list.name, err)
-			}
-			(*list.values)[i] = resolvedPath
-		}
-		*list.values = deduplicate(*list.values)
+	if err := resolveConfigPaths(config, meta, source.directory(), displayPath); err != nil {
+		return err
 	}
 
 	for _, mappedPath := range config.Grants.Home {
@@ -1119,6 +1097,58 @@ func isHostnameCharacter(character rune) bool {
 	default:
 		return character == '.' || character == '-'
 	}
+}
+
+func resolveConfigPaths(config *Config, meta toml.MetaData, directory string, displayPath string) error {
+	if err := resolveDenyPaths(config, meta, directory, displayPath); err != nil {
+		return err
+	}
+
+	lists := []struct {
+		name   string
+		values *[]string
+	}{
+		{"skill.include", &config.Skills.Include},
+		{"skill.exclude", &config.Skills.Exclude},
+		{"grants.read", &config.Grants.Read},
+		{"grants.write", &config.Grants.Write},
+		{"grants.exec", &config.Grants.Exec},
+		{"grants.path", &config.Grants.Path},
+		{"grants.home", &config.Grants.Home},
+	}
+	for _, list := range lists {
+		if !meta.IsDefined(strings.Split(list.name, ".")...) {
+			continue
+		}
+		for i, writtenPath := range *list.values {
+			resolvedPath, err := resolveConfigPath(directory, writtenPath)
+			if err != nil {
+				return fmt.Errorf("%s: %s: %w", displayPath, list.name, err)
+			}
+			(*list.values)[i] = resolvedPath
+		}
+		*list.values = deduplicate(*list.values)
+	}
+
+	return nil
+}
+
+func resolveDenyPaths(config *Config, meta toml.MetaData, directory string, displayPath string) error {
+	if !meta.IsDefined("grants", "deny") {
+		return nil
+	}
+	for i, writtenPath := range config.Grants.Deny {
+		if writtenPath != "~" && !strings.HasPrefix(writtenPath, "~/") && !filepath.IsAbs(writtenPath) {
+			return fmt.Errorf("%s: grants.deny: %s", displayPath, fmt.Sprintf(tr.DenyEntryNotAPath, writtenPath))
+		}
+		resolvedPath, err := resolveConfigPath(directory, writtenPath)
+		if err != nil {
+			return fmt.Errorf("%s: grants.deny: %w", displayPath, err)
+		}
+		config.Grants.Deny[i] = resolvedPath
+	}
+	config.Grants.Deny = deduplicate(config.Grants.Deny)
+	return nil
 }
 
 func resolveConfigPath(directory string, writtenPath string) (string, error) {

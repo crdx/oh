@@ -62,11 +62,11 @@ func grantItems(grants PathGrants, forwards Forwards, broker *question.Broker) [
 		})
 	}
 
-	if len(grants.DenyPatterns) > 0 {
+	if len(grants.DeniedPaths) > 0 {
 		items = append(items, explorer.Item{
 			Key:     deniedKey,
 			Heading: tr.DeniedHeading,
-			Label:   util.Plural(len(grants.DenyPatterns), tr.DeniedNameNoun),
+			Label:   util.Plural(len(grants.DeniedPaths), tr.DeniedPathNoun),
 		})
 	}
 
@@ -105,7 +105,7 @@ func grantPane(grants PathGrants, forwards Forwards, broker *question.Broker, ke
 			}
 		}
 	case key == deniedKey:
-		return document.Content{Body: document.Text(strings.Join(grants.DenyPatterns, "\n"))}
+		return document.Content{Body: document.Text(strings.Join(grants.DeniedPaths, "\n"))}
 	case strings.HasPrefix(key, forwardKeyPrefix):
 		port, err := strconv.ParseUint(strings.TrimPrefix(key, forwardKeyPrefix), 10, 16)
 		if err == nil && forwards.isConfigured() {

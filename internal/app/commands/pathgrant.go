@@ -19,7 +19,7 @@ import (
 
 type PathGrants struct {
 	Permanent      []shell.ScopedPathGrant
-	DenyPatterns   []string
+	DeniedPaths    []string
 	Grant          func(path string, access pathgrant.Access) (agent.Event, error)
 	Revoke         func(path string) (agent.Event, error)
 	Resolve        func(path string) (string, error)

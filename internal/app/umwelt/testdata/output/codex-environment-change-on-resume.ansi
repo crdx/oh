@@ -5,10 +5,9 @@
 I have the original environment.\e[?25h\e[?2026l\e[?2026h\e[?25l\e[?7l\r
 \r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m ⏳ Sandbox deny patterns added: \e[38;2;192;128;80mnew-secret.yml\e[0m\e[48;2;48;58;67m.                                                    \e[0m\r
-\e[48;2;48;58;67m ⏳ Sandbox deny patterns removed: \e[38;2;192;128;80mold-secret.yml\e[0m\e[48;2;48;58;67m.                                                  \e[0m\r
-\e[48;2;48;58;67m ⏳ Paths matching a sandbox deny pattern appear empty and unreadable; treat them as sandbox        \e[0m\r
-\e[48;2;48;58;67m    artefacts.                                                                                      \e[0m\r
+\e[48;2;48;58;67m ⏳ Sandbox deny entries added: \e[38;2;192;128;80m/secrets/new-secret.yml\e[0m\e[48;2;48;58;67m.                                            \e[0m\r
+\e[48;2;48;58;67m ⏳ Sandbox deny entries removed: \e[38;2;192;128;80m/secrets/old-secret.yml\e[0m\e[48;2;48;58;67m.                                          \e[0m\r
+\e[48;2;48;58;67m ⏳ Paths denied by grants.deny appear empty and unreadable; treat them as sandbox artefacts.       \e[0m\r
 \e[48;2;48;58;67m ⏳ Configured read-only paths added: \e[38;2;192;128;80m/new/reference\e[0m\e[48;2;48;58;67m.                                               \e[0m\r
 \e[48;2;48;58;67m ⏳ Configured read-only paths removed: \e[38;2;192;128;80m/old/reference\e[0m\e[48;2;48;58;67m.                                             \e[0m\r
 \e[48;2;48;58;67m ⏳ Configured read-write paths added: \e[38;2;192;128;80m/new/output\e[0m\e[48;2;48;58;67m.                                                 \e[0m\r
@@ -25,12 +24,11 @@ I have the original environment.\e[?25h\e[?2026l\e[?2026h\e[?25l\e[?7l\r
 \e[48;2;48;58;67m    \e[38;2;192;128;80m/skills/renamed/SKILL.md\e[0m\e[48;2;48;58;67m.                                                                       \e[0m\r
 \e[48;2;48;58;67m ⏳ The workspace is now a Git repository.                                                          \e[0m\r
 \e[48;2;48;58;67m ⏳ Host-facing URLs for forwarded sandbox ports now use \e[38;2;192;128;80mnew.agent.test\e[0m\e[48;2;48;58;67m instead of \e[38;2;192;128;80mold.agent.test\e[0m\e[48;2;48;58;67m.  \e[0m\r
-\e[48;2;48;58;67m                                                                               \e[38;2;150;152;150mdouble-enter to send\e[0m\e[48;2;48;58;67m \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[22A\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[22A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[K\r
+\e[48;2;48;58;67m                                                                               \e[38;2;150;152;150mdouble-enter to send\e[0m\e[48;2;48;58;67m \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\e[21A\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[1B\r\e[K\e[21A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🤖 Sandbox deny patterns added: \e[38;2;192;128;80mnew-secret.yml\e[0m\e[48;2;48;58;67m.                                                    \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Sandbox deny patterns removed: \e[38;2;192;128;80mold-secret.yml\e[0m\e[48;2;48;58;67m.                                                  \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Paths matching a sandbox deny pattern appear empty and unreadable; treat them as sandbox        \e[0m\r
-\e[48;2;48;58;67m    artefacts.                                                                                      \e[0m\r
+\e[48;2;48;58;67m 🤖 Sandbox deny entries added: \e[38;2;192;128;80m/secrets/new-secret.yml\e[0m\e[48;2;48;58;67m.                                            \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Sandbox deny entries removed: \e[38;2;192;128;80m/secrets/old-secret.yml\e[0m\e[48;2;48;58;67m.                                          \e[0m\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Paths denied by grants.deny appear empty and unreadable; treat them as sandbox artefacts.       \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Configured read-only paths added: \e[38;2;192;128;80m/new/reference\e[0m\e[48;2;48;58;67m.                                               \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Configured read-only paths removed: \e[38;2;192;128;80m/old/reference\e[0m\e[48;2;48;58;67m.                                             \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Configured read-write paths added: \e[38;2;192;128;80m/new/output\e[0m\e[48;2;48;58;67m.                                                 \e[0m\r

@@ -405,26 +405,9 @@ func TestAnAbsoluteDeniedFileIsNotReadBySearches(t *testing.T) {
 		"auth.json":  "private-token\n",
 		"other.json": "public-token\n",
 	})
-	root.SetExcludedNames([]string{filepath.Join(root.Name(), "auth.json")})
+	root.SetDeniedPaths([]string{filepath.Join(root.Name(), "auth.json")})
 
 	output, err := runGrep(t, root, `{"pattern":"private-token"}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if output != "(no matches)" {
-		t.Errorf("got %q, want no matches", output)
-	}
-}
-
-func TestDeniedNamesAreNotReadBySearches(t *testing.T) {
-	root := testRoot(t, map[string]string{
-		"foo.txt":        "secret\n",
-		"nested/foo.txt": "secret\n",
-		"visible.txt":    "public\n",
-	})
-	root.SetExcludedNames([]string{"foo.txt"})
-
-	output, err := runGrep(t, root, `{"pattern":"secret"}`)
 	if err != nil {
 		t.Fatal(err)
 	}

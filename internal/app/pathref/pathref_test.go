@@ -135,7 +135,7 @@ func TestListFilesHonoursIgnoresAndExclusions(t *testing.T) {
 		}
 	}
 
-	files, isTruncated, err := pathref.ListFiles(context.Background(), directory, []string{"secrets.yml"})
+	files, isTruncated, err := pathref.ListFiles(context.Background(), directory, []string{filepath.Join(directory, "secrets.yml")})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -197,7 +197,7 @@ func TestListIgnoredFilesOnlyShowsIgnoredAndPermittedPaths(t *testing.T) {
 		}
 	}
 
-	files, isTruncated, err := pathref.ListIgnoredFiles(context.Background(), directory, []string{"private.log"})
+	files, isTruncated, err := pathref.ListIgnoredFiles(context.Background(), directory, []string{filepath.Join(directory, "private.log")})
 	if err != nil || isTruncated {
 		t.Fatalf("listing ignored files: %q, truncated %t, %v", files, isTruncated, err)
 	}

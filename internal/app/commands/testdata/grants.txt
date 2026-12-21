@@ -185,14 +185,14 @@
             │                                │                                                             │
             ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
-=== writable workspace and denied names ===
+=== writable workspace and denied paths ===
 
             ╭── Grants ──────────────────────┬─────────────────────────────────────────────────────────────╮
             │ Paths                          │ /workspace                                                  │
             │ › rw  workspace                │                                                             │
             │                                │                                                             │
             │ Denied                         │                                                             │
-            │   8 names                      │                                                             │
+            │   5 paths                      │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │

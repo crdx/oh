@@ -456,7 +456,7 @@ Set `forward_port` beside `background = true` on a `bash` call to expose a serve
 
 `[grants]` decides which user paths exist; capabilities, starting from `default.caps`, decide what may be done with them. The six structured path tools (`read`, `ls`, `find`, `grep`, `write`, and `edit`) share one mounted filesystem root. Sandboxed `bash` tasks use the same prepared grants as foreground commands.
 
-- `deny` — file or directory name globs that path tools and confined shell commands cannot access anywhere; patterns contain no path separator, and a matched directory denies its whole tree
+- `deny` — absolute paths that path tools and confined shell commands cannot access, even inside a granted path; a denied directory denies its whole tree, and each path must exist when oh starts
 - `read` — read-only to path tools and shell commands
 - `write` — readable and writable to path tools and shell commands, apart from any `.git` within it, which only `g` makes writable
 - `exec` — read-only to path tools, and readable plus executable to shell commands
@@ -473,7 +473,7 @@ A confined shell receives a few runtime grants that do not represent ordinary us
 
 ```toml
 [grants]
-deny = [".env", "*.pem", ".ssh"]
+deny = ["~/.ssh", "~/.gnupg"]
 read = ["~/src/reference"]
 write = ["~/.config/org.crdx/oh/skills"]
 exec = ["/opt", "~/.local/share/toolchains"]
@@ -483,7 +483,7 @@ home = ["~/.config/git/ignore"]
 
 An `exec` grant makes a directory runnable, not findable: the shell inherits the `PATH` oh was launched with, so a tool granted that way is reachable only by its full path. `path` grants the same and puts the directory on `PATH` as well, which is what a directory of binaries wants. It is appended rather than prepended, so nothing there can shadow a host tool of the same name.
 
-Deny patterns are checked directly by path tools. Before the first confined command uses a set of grants, oh finds matching paths across its reachable trees and reuses that result for later commands with the same grants. A symlink cannot provide another route to a denied name. Under `--yolo`, deny rules do not apply to any tool.
+Path tools check denied paths directly, and confined shell commands see each one replaced by an empty, unreadable file or directory. A symlink cannot provide another route to a denied path. Under `--yolo`, deny rules do not apply to any tool.
 
 Every setting here is read once, when oh starts. Editing `[grants]` changes nothing about the session running now, in either direction, so tell the user the grant waits for oh's next run and that resuming this conversation in that run is enough to collect it.
 

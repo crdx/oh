@@ -218,7 +218,7 @@ var childPromptSettings = config.Config{Grants: shell.Paths{
 	Home: []string{"/users/person/.local/share/notes", "/etc/person"},
 	Exec: []string{"/opt"},
 	Path: []string{"/users/person/bin"},
-	Deny: []string{".env"},
+	Deny: []string{"/srv/docs/.env"},
 }}
 
 func TestGoldenAChildIsToldWhatItCanDo(t *testing.T) {
@@ -388,7 +388,7 @@ func TestAChildsReportIsMarkedUnverifiedAndItsScratchNamedAsItsParentSeesIt(t *t
 
 func TestAChildIsGivenEveryReadablePathItsParentIsConfiguredWith(t *testing.T) {
 	configured := shell.Paths{
-		Deny:  []string{".env"},
+		Deny:  []string{"/srv/docs/.env"},
 		Read:  []string{"/srv/docs"},
 		Write: []string{"/srv/out"},
 		Exec:  []string{"/opt"},

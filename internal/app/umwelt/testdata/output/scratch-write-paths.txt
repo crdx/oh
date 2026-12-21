@@ -17,12 +17,6 @@ error: the filesystem is read-only
 write {"path":"<farm>/neighbour/private.txt","content":"blocked\\n"}
 error: the filesystem is read-only
 
-write {"path":"<scratch>/secret.key","content":"blocked\\n"}
-error: <scratch>/secret.key: the path is denied by grants.deny
-
-write {"path":"/tmp/secret.key","content":"blocked\\n"}
-error: <scratch>/secret.key: the path is denied by grants.deny
-
 write {"path":"<scratch>/git-link/config","content":"blocked\\n"}
 error: openat git-link/config: path escapes from parent
 

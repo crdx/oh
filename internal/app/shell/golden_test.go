@@ -517,16 +517,12 @@ func absoluteDenyGolden(t *testing.T) string {
 	t.Cleanup(access.Close)
 	_, fileError := files.ReadFile("auth.json")
 	policy := sandbox.Policy{Deny: []string{secret}, Read: []string{workspace}}
-	walks := 0
-	deniedPaths, err := policy.DiscoverDenyPathsWith(func([]string, string, string) ([]string, error) {
-		walks++
-		return nil, nil
-	})
+	deniedPaths, err := policy.DiscoverDenyPaths()
 	if err != nil {
 		t.Fatal(err)
 	}
-	return fmt.Sprintf("directory walks: %d\nshell denies exact path: %t\nfile tools deny read: %t",
-		walks, slices.Contains(deniedPaths, secret), errors.Is(fileError, ErrDenied))
+	return fmt.Sprintf("shell denies exact path: %t\nfile tools deny read: %t",
+		slices.Contains(deniedPaths, secret), errors.Is(fileError, ErrDenied))
 }
 
 func hardLinkGolden(t *testing.T) string {

@@ -3,7 +3,7 @@ model = "gpt-5.6-sol"
 effort = "medium"
 
 [environment]
-deny = ["secret.yml"]
+deny = ["/secrets/secret.yml"]
 read = ["/reference"]
 repository = true
 hostname = "session.agent.test"
@@ -14,7 +14,7 @@ description = "use the steady process"
 location = "/skills/steady/SKILL.md"
 
 [environment-on-resume]
-deny = ["secret.yml"]
+deny = ["/secrets/secret.yml"]
 read = ["/reference"]
 repository = true
 hostname = "session.agent.test"

@@ -4,14 +4,10 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"slices"
-	"sync"
 	"testing"
-	"time"
 
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/file"
-	"crdx.org/oh/internal/sandbox"
 )
 
 func TestAnAbsoluteDenyPathProtectsAHomeWorkspace(t *testing.T) {
@@ -64,22 +60,6 @@ func TestAnAbsentAbsoluteDenyPathRefusesStartup(t *testing.T) {
 	}
 }
 
-func TestDenyGlobsMatchNamesAtEveryDepth(t *testing.T) {
-	root := t.TempDir()
-	denials, err := newPathDenials([]string{"*.env"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range []string{
-		filepath.Join(root, ".env"),
-		filepath.Join(root, "nested", "deeper", "local.env"),
-	} {
-		if err := denials.Refuse(name); !errors.Is(err, ErrDenied) {
-			t.Errorf("%s got %v, want a denial", name, err)
-		}
-	}
-}
-
 func TestADeniedDirectoryCoversItsContents(t *testing.T) {
 	root := t.TempDir()
 	private := filepath.Join(root, "private")
@@ -87,7 +67,7 @@ func TestADeniedDirectoryCoversItsContents(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	denials, err := newPathDenials([]string{"private"})
+	denials, err := newPathDenials([]string{private})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,10 +79,10 @@ func TestADeniedDirectoryCoversItsContents(t *testing.T) {
 	}
 }
 
-func TestDenyPatternsMustBeNamesAndValid(t *testing.T) {
-	for _, pattern := range []string{"", "directory/name", "broken["} {
-		if _, err := newPathDenials([]string{pattern}); err == nil {
-			t.Errorf("pattern %q was accepted", pattern)
+func TestANamePatternIsNoLongerADenyEntry(t *testing.T) {
+	for _, entry := range []string{"", "*.env", "auth.json", "directory/name"} {
+		if _, err := newPathDenials([]string{entry}); err == nil {
+			t.Errorf("entry %q was accepted", entry)
 		}
 	}
 }
@@ -124,7 +104,7 @@ func TestPathToolsCannotReadDeniedPathsOrGrantThem(t *testing.T) {
 
 	files := file.New(workspaceRoot, func(string) error { return nil })
 	access, err := NewPathAccessForMode(files, caps.NewMode(caps.All()), Paths{
-		Deny: []string{"*.env"},
+		Deny: []string{secret},
 	}, false)
 	if err != nil {
 		t.Fatal(err)
@@ -175,7 +155,7 @@ func TestADanglingSymlinkCannotWriteIntoADeniedDirectory(t *testing.T) {
 	}
 	defer func() { _ = root.Close() }()
 	files := file.New(root, func(string) error { return nil })
-	access, err := NewPathAccessForMode(files, caps.NewMode(caps.All()), Paths{Deny: []string{"private"}}, false)
+	access, err := NewPathAccessForMode(files, caps.NewMode(caps.All()), Paths{Deny: []string{private}}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -188,133 +168,3 @@ func TestADanglingSymlinkCannotWriteIntoADeniedDirectory(t *testing.T) {
 		t.Errorf("a denied file was created: %v", err)
 	}
 }
-
-func TestDenySearchKeyDependsOnThePatternSetRatherThanItsOrder(t *testing.T) {
-	left := denySearchKey([]string{"*.env", "secrets.yml"}, "/read", "")
-	right := denySearchKey([]string{"secrets.yml", "*.env"}, "/read", "")
-	if left != right {
-		t.Error("equivalent patterns produced different cache keys")
-	}
-	if denySearchKey([]string{"*.env"}, "/other", "") == left {
-		t.Error("a different root produced the same cache key")
-	}
-	if denySearchKey([]string{"*.env", "secrets.yml"}, "/read", "/scratch") == left {
-		t.Error("a skipped subtree reused a whole-tree search")
-	}
-}
-
-func TestANameAppearingAfterTheFirstSearchIsDeniedOnTheNextCommand(t *testing.T) {
-	mode := caps.NewMode(caps.All())
-	access, err := NewPathAccessForMode(configuredPathTestRoot(t, mode), mode, Paths{Deny: []string{"auth.json"}}, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer access.Close()
-	workspace := t.TempDir()
-	policy := sandbox.Policy{Deny: []string{"auth.json"}, Read: []string{workspace}}
-	if paths, err := access.getDenyPaths(policy); err != nil || len(paths) != 0 {
-		t.Fatalf("first search found %v: %v", paths, err)
-	}
-
-	secret := filepath.Join(workspace, "auth.json")
-	if err := os.WriteFile(secret, []byte("private"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if paths, err := access.getDenyPaths(policy); err != nil || !slices.Contains(paths, secret) {
-		t.Errorf("second search found %v: %v, want %s denied", paths, err, secret)
-	}
-}
-
-func TestAPathIsGrantedWhileADenySearchIsStillWalking(t *testing.T) {
-	mode := caps.NewMode(caps.All())
-	access, err := NewPathAccessForMode(configuredPathTestRoot(t, mode), mode, Paths{Deny: []string{"*.env"}}, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(access.Close)
-
-	hasStarted := make(chan struct{})
-	release := make(chan struct{})
-	finish := sync.OnceFunc(func() { close(release) })
-	t.Cleanup(finish)
-	hold := sync.OnceFunc(func() {
-		close(hasStarted)
-		<-release
-	})
-	access.searchDeny = func([]string, string, string) ([]string, error) {
-		hold()
-		return nil, nil
-	}
-
-	policy := sandbox.Policy{Deny: []string{"*.env"}, Read: []string{t.TempDir()}}
-	searched := make(chan error, 1)
-	go func() {
-		_, err := access.getDenyPaths(policy)
-		searched <- err
-	}()
-	<-hasStarted
-
-	directory := t.TempDir()
-	granted := make(chan error, 1)
-	go func() {
-		_, err := access.Grant(directory, ReadAccess)
-		granted <- err
-	}()
-
-	select {
-	case err := <-granted:
-		if err != nil {
-			t.Fatal(err)
-		}
-	case <-time.After(denyGrantWait):
-		t.Fatalf("the grant waited %s for the deny search", denyGrantWait)
-	}
-
-	finish()
-	if err := <-searched; err != nil {
-		t.Fatal(err)
-	}
-}
-
-func TestConcurrentPoliciesShareOneSearchOfTheSameRoot(t *testing.T) {
-	mode := caps.NewMode(caps.All())
-	access, err := NewPathAccessForMode(configuredPathTestRoot(t, mode), mode, Paths{Deny: []string{"*.env"}}, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer access.Close()
-
-	var mutex sync.Mutex
-	searches := make(map[string]int)
-	access.searchDeny = func(_ []string, root string, _ string) ([]string, error) {
-		mutex.Lock()
-		searches[root]++
-		mutex.Unlock()
-		time.Sleep(denyOverlapWait)
-		return nil, nil
-	}
-
-	root := t.TempDir()
-	policy := sandbox.Policy{Deny: []string{"*.env"}, Read: []string{root}}
-
-	var group sync.WaitGroup
-	for range 4 {
-		group.Go(func() {
-			if _, err := access.getDenyPaths(policy); err != nil {
-				t.Error(err)
-			}
-		})
-	}
-	group.Wait()
-
-	mutex.Lock()
-	defer mutex.Unlock()
-	if searches[root] != 1 {
-		t.Errorf("%s was searched %d times, want once", root, searches[root])
-	}
-}
-
-const (
-	denyGrantWait   = 10 * time.Second
-	denyOverlapWait = 50 * time.Millisecond
-)

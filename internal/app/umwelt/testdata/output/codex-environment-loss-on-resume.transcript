@@ -21,7 +21,7 @@ I have the original environment.
 ## Environment · sandbox, skills, repository, port hostname · +0s
 
 ```
-Sandbox deny patterns removed: `secret.yml`.
+Sandbox deny entries removed: `/secrets/secret.yml`.
 Configured read-only paths removed: `/reference`.
 Configured read-write paths removed: `/output`.
 Configured executable paths removed: `/opt/tool`.

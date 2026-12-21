@@ -393,11 +393,7 @@ func pathToolRule(isDropsShared bool, extraPaths shell.Paths) string {
 func denyRules(deny []string) []string {
 	var lines []string
 	for _, entry := range deny {
-		if filepath.IsAbs(entry) {
-			lines = append(lines, "- Path tools and the shell cannot access the denied path "+entry+" or anything beneath it.")
-		} else {
-			lines = append(lines, "- Path tools and the shell cannot access a file or directory whose name matches the deny pattern "+entry+".")
-		}
+		lines = append(lines, "- Path tools and the shell cannot access the denied path "+entry+" or anything beneath it.")
 	}
 	return lines
 }

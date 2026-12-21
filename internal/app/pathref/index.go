@@ -63,13 +63,13 @@ func NewListing(files []string) *Listing {
 	return listing
 }
 
-type Lister func(ctx context.Context, directory string, excludedNames []string) ([]string, bool, error)
+type Lister func(ctx context.Context, directory string, deniedPaths []string) ([]string, bool, error)
 
 type Index struct {
-	directory        string
-	getExcludedNames func() []string
-	list             Lister
-	now              func() time.Time
+	directory      string
+	getDeniedPaths func() []string
+	list           Lister
+	now            func() time.Time
 
 	mutex     sync.Mutex
 	listing   *Listing
@@ -77,16 +77,16 @@ type Index struct {
 	isListing bool
 }
 
-func NewIndex(directory string, getExcludedNames func() []string) *Index {
-	return NewIndexWith(directory, getExcludedNames, ListFiles, time.Now)
+func NewIndex(directory string, getDeniedPaths func() []string) *Index {
+	return NewIndexWith(directory, getDeniedPaths, ListFiles, time.Now)
 }
 
-func NewIndexWith(directory string, getExcludedNames func() []string, list Lister, now func() time.Time) *Index {
+func NewIndexWith(directory string, getDeniedPaths func() []string, list Lister, now func() time.Time) *Index {
 	return &Index{
-		directory:        directory,
-		getExcludedNames: getExcludedNames,
-		list:             list,
-		now:              now,
+		directory:      directory,
+		getDeniedPaths: getDeniedPaths,
+		list:           list,
+		now:            now,
 	}
 }
 
@@ -106,19 +106,19 @@ func (self *Index) Refresh(announceChange func()) {
 	}
 
 	self.isListing = true
-	var excludedNames []string
-	if self.getExcludedNames != nil {
-		excludedNames = self.getExcludedNames()
+	var deniedPaths []string
+	if self.getDeniedPaths != nil {
+		deniedPaths = self.getDeniedPaths()
 	}
 
-	go self.refresh(excludedNames, announceChange)
+	go self.refresh(deniedPaths, announceChange)
 }
 
-func (self *Index) refresh(excludedNames []string, announceChange func()) {
+func (self *Index) refresh(deniedPaths []string, announceChange func()) {
 	ctx, cancel := context.WithTimeout(context.Background(), listingTimeout)
 	defer cancel()
 
-	files, isTruncated, err := self.list(ctx, self.directory, excludedNames)
+	files, isTruncated, err := self.list(ctx, self.directory, deniedPaths)
 	listing := NewListing(files)
 	listing.IsTruncated = isTruncated
 	listing.Err = err
@@ -132,12 +132,12 @@ func (self *Index) refresh(excludedNames []string, announceChange func()) {
 	announceChange()
 }
 
-func ListFiles(ctx context.Context, directory string, excludedNames []string) ([]string, bool, error) {
-	return listFiles(ctx, directory, excludedNames, false)
+func ListFiles(ctx context.Context, directory string, deniedPaths []string) ([]string, bool, error) {
+	return listFiles(ctx, directory, deniedPaths, false)
 }
 
-func ListIgnoredFiles(ctx context.Context, directory string, excludedNames []string) ([]string, bool, error) {
-	ordinaryFiles, isTruncated, err := ListFiles(ctx, directory, excludedNames)
+func ListIgnoredFiles(ctx context.Context, directory string, deniedPaths []string) ([]string, bool, error) {
+	ordinaryFiles, isTruncated, err := ListFiles(ctx, directory, deniedPaths)
 	if err != nil {
 		return nil, isTruncated, err
 	}
@@ -145,7 +145,7 @@ func ListIgnoredFiles(ctx context.Context, directory string, excludedNames []str
 		return nil, true, errors.New("too many ordinary paths to identify ignored paths")
 	}
 
-	allFiles, allTruncated, err := listFiles(ctx, directory, excludedNames, true)
+	allFiles, allTruncated, err := listFiles(ctx, directory, deniedPaths, true)
 	if err != nil {
 		return nil, allTruncated, err
 	}
@@ -162,7 +162,7 @@ func ListIgnoredFiles(ctx context.Context, directory string, excludedNames []str
 	return ignoredFiles, allTruncated, nil
 }
 
-func listFiles(ctx context.Context, directory string, excludedNames []string, isIncludingIgnored bool) ([]string, bool, error) {
+func listFiles(ctx context.Context, directory string, deniedPaths []string, isIncludingIgnored bool) ([]string, bool, error) {
 	arguments := []string{
 		"--no-config",
 		"--files",
@@ -176,14 +176,10 @@ func listFiles(ctx context.Context, directory string, excludedNames []string, is
 		arguments = append(arguments, "--no-ignore")
 	}
 	var deniedRelativePaths []string
-	for _, entry := range excludedNames {
-		if filepath.IsAbs(entry) {
-			if relative, isInside := pathutil.RelativeTo(pathutil.Canonicalise(directory), pathutil.Canonicalise(entry)); isInside {
-				deniedRelativePaths = append(deniedRelativePaths, filepath.ToSlash(relative))
-			}
-			continue
+	for _, entry := range deniedPaths {
+		if relative, isInside := pathutil.RelativeTo(pathutil.Canonicalise(directory), pathutil.Canonicalise(entry)); isInside {
+			deniedRelativePaths = append(deniedRelativePaths, filepath.ToSlash(relative))
 		}
-		arguments = append(arguments, "--glob=!"+entry)
 	}
 
 	listContext, stopListing := context.WithCancel(ctx)

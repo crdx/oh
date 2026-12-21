@@ -13,7 +13,7 @@ import (
 
 func TestCaptureClonesAndCanonicalisesTheEnvironment(t *testing.T) {
 	paths := shell.Paths{
-		Deny: []string{"two", "one", "one"},
+		Deny: []string{"/two", "/one", "/one"},
 		Path: []string{"/second", "/first", "/second"},
 	}
 	skills := []skill.Skill{{Name: "write", Description: "write things", Location: "/skills/write/SKILL.md"}}
@@ -22,8 +22,8 @@ func TestCaptureClonesAndCanonicalisesTheEnvironment(t *testing.T) {
 	paths.Deny[0] = "changed"
 	skills[0].Name = "changed"
 
-	if !slices.Equal(captured.Sandbox.DenyPatterns, []string{"one", "two"}) {
-		t.Errorf("got deny patterns %q", captured.Sandbox.DenyPatterns)
+	if !slices.Equal(captured.Sandbox.DeniedPaths, []string{"/one", "/two"}) {
+		t.Errorf("got denied paths %q", captured.Sandbox.DeniedPaths)
 	}
 	if !slices.Equal(captured.Sandbox.PathDirectories, []string{"/second", "/first"}) {
 		t.Errorf("got PATH directories %q", captured.Sandbox.PathDirectories)
@@ -33,8 +33,8 @@ func TestCaptureClonesAndCanonicalisesTheEnvironment(t *testing.T) {
 	}
 }
 
-func TestAnAbsoluteDenyPathIsDescribedAsAnEntryNotANamePattern(t *testing.T) {
-	event, err := ChangeEvent(Snapshot{}, Snapshot{Sandbox: Sandbox{DenyPatterns: []string{"/home/example/auth.json"}}})
+func TestAnAddedDenyEntryIsAnnounced(t *testing.T) {
+	event, err := ChangeEvent(Snapshot{}, Snapshot{Sandbox: Sandbox{DeniedPaths: []string{"/home/example/auth.json"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,16 +43,15 @@ func TestAnAbsoluteDenyPathIsDescribedAsAnEntryNotANamePattern(t *testing.T) {
 		t.Fatal("the denied path was not announced")
 	}
 	joined := strings.Join(notices, "\n")
-	if !strings.Contains(joined, "Sandbox deny entries added: `/home/example/auth.json`.") ||
-		strings.Contains(joined, "deny pattern") {
-		t.Errorf("the absolute path was misdescribed: %s", joined)
+	if !strings.Contains(joined, "Sandbox deny entries added: `/home/example/auth.json`.") {
+		t.Errorf("the denied path was misdescribed: %s", joined)
 	}
 }
 
 func TestEveryEnvironmentChangeIsDescribed(t *testing.T) {
 	known := Snapshot{
 		Sandbox: Sandbox{
-			DenyPatterns:    []string{"old-secret"},
+			DeniedPaths:     []string{"old-secret"},
 			ReadPaths:       []string{"/old-read"},
 			WritePaths:      []string{"/old-write"},
 			ExecutablePaths: []string{"/old-executable"},
@@ -69,7 +68,7 @@ func TestEveryEnvironmentChangeIsDescribed(t *testing.T) {
 	}
 	current := Snapshot{
 		Sandbox: Sandbox{
-			DenyPatterns:    []string{"new-secret"},
+			DeniedPaths:     []string{"new-secret"},
 			ReadPaths:       []string{"/new-read"},
 			WritePaths:      []string{"/new-write"},
 			ExecutablePaths: []string{"/new-executable"},

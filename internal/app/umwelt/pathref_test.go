@@ -586,7 +586,7 @@ func (self *pathRefRig) ignoredListingArrives() {
 func (self *pathRefRig) gatedPathListing(
 	ctx context.Context,
 	directory string,
-	excludedNames []string,
+	deniedPaths []string,
 ) ([]string, bool, error) {
 	select {
 	case <-self.pathListings:
@@ -594,7 +594,7 @@ func (self *pathRefRig) gatedPathListing(
 		return nil, false, ctx.Err()
 	}
 
-	return slash.ListPathDirectory(ctx, directory, excludedNames)
+	return slash.ListPathDirectory(ctx, directory, deniedPaths)
 }
 
 func (self *pathRefRig) pathListingArrives() {

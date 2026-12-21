@@ -1048,9 +1048,6 @@ func run(
 	activeToolGroups := frozenToolGroups.Only(selectedToolGroupNames)
 
 	settings.Grants = sandboxPathsForMode(settings.Grants, args.Yolo)
-	if err := startup.CheckDenyWorkspace(ctx, workspaceDir, settings.Grants.Deny, args.Caps.Has(caps.Shell), args.IsForced); err != nil {
-		return err
-	}
 
 	if err := workspace.Validate(); err != nil {
 		return err
@@ -1590,9 +1587,9 @@ func run(
 		},
 		Output: os.Stdout,
 		PathGrants: commands.PathGrants{
-			DenyPatterns: settings.Grants.Deny,
-			Grant:        pathGrants.Grant,
-			Resolve:      pathGrants.ResolveRevocation,
+			DeniedPaths: settings.Grants.Deny,
+			Grant:       pathGrants.Grant,
+			Resolve:     pathGrants.ResolveRevocation,
 			Revoke: func(path string) (agent.Event, error) {
 				event, err := pathGrants.Revoke(path)
 				if err != nil {
@@ -1716,7 +1713,7 @@ func run(
 		runMode:          runMode{isPrinting: args.IsPrinting, isYolo: args.Yolo, isSimulated: isSimulated},
 		question:         questionState{broker: questionBroker, activity: activity},
 		completer: trigger.New(
-			pathref.NewSource(pathref.NewIndex(workspace.GetDir(), files.ExcludedNames)),
+			pathref.NewSource(pathref.NewIndex(workspace.GetDir(), files.DeniedPaths)),
 			slash.NewSource(func() slash.Registry { return app.commands }),
 			slash.NewPathSource(workspace.GetDir(), func() slash.Registry { return app.commands }),
 		),

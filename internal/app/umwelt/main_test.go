@@ -5892,7 +5892,6 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"rotation-persistence":     {".screen"},
 		"startup-model-selection":  {".txt"},
 		"daily-model-refresh":      {".txt"},
-		"startup-deny-workspace":   {".txt"},
 		"default-bar":              {".ansi", ".screen"},
 		"editing-config":           {".ansi", ".screen"},
 		"editing-draft":            {".ansi", ".screen"},
@@ -8730,7 +8729,7 @@ type promptGolden struct {
 	isYolo              bool
 	hasBackgroundShell  bool
 	hasClipboardDrops   bool
-	hasDenyPattern      bool
+	hasDeniedPath       bool
 	isNetworkGranted    bool
 	isPrinting          bool
 	offeredTools        []string
@@ -8749,7 +8748,7 @@ type promptGolden struct {
 func TestGoldenTheCompleteSystemPromptMatchesTheGolden(t *testing.T) {
 	for name, shape := range map[string]promptGolden{
 		"context":               {},
-		"context-deny":          {hasDenyPattern: true},
+		"context-deny":          {hasDeniedPath: true},
 		"context-yolo":          {isYolo: true, hasBackgroundShell: true},
 		"context-tasks":         {hasBackgroundShell: true},
 		"context-drops":         {hasClipboardDrops: true},
@@ -8852,8 +8851,8 @@ func compareSystemPromptWithGolden(t *testing.T, name string, shape promptGolden
 		extraPaths.Path = []string{"/toolbox"}
 		extraPaths.Home = []string{"/users/alice/.config/git/ignore", "/outside/git/ignore"}
 	}
-	if shape.hasDenyPattern {
-		extraPaths.Deny = []string{"*.key"}
+	if shape.hasDeniedPath {
+		extraPaths.Deny = []string{"/secrets/key"}
 	}
 
 	currentCaps := caps.Read | caps.Write | caps.Git | caps.Shell
@@ -17831,7 +17830,7 @@ type sessionGoldenSkill struct {
 }
 
 type sessionGoldenEnvironment struct {
-	DenyPatterns    []string             `toml:"deny"`
+	DeniedPaths     []string             `toml:"deny"`
 	ReadPaths       []string             `toml:"read"`
 	WritePaths      []string             `toml:"write"`
 	ExecutablePaths []string             `toml:"exec"`
@@ -20023,7 +20022,7 @@ func (self sessionGoldenEnvironment) snapshot() environment.Snapshot {
 	}
 	return environment.Snapshot{
 		Sandbox: environment.Sandbox{
-			DenyPatterns:    self.DenyPatterns,
+			DeniedPaths:     self.DeniedPaths,
 			ReadPaths:       self.ReadPaths,
 			WritePaths:      self.WritePaths,
 			ExecutablePaths: self.ExecutablePaths,
@@ -24236,15 +24235,15 @@ func TestEveryPermissionRefusalSaysTheUserDeniedIt(t *testing.T) {
 	}
 }
 
-func TestYoloDropsDenyPatternsForEveryTool(t *testing.T) {
-	configured := shell.Paths{Deny: []string{"*.key"}}
+func TestYoloDropsDeniedPathsForEveryTool(t *testing.T) {
+	configured := shell.Paths{Deny: []string{"/secrets/key"}}
 	if got := sandboxPathsForMode(configured, true); len(got.Deny) != 0 {
-		t.Errorf("yolo kept deny patterns %v", got.Deny)
+		t.Errorf("yolo kept denied paths %v", got.Deny)
 	}
 	if got := sandboxPathsForMode(configured, false); !slices.Equal(got.Deny, configured.Deny) {
-		t.Errorf("confined mode changed deny patterns from %v to %v", configured.Deny, got.Deny)
+		t.Errorf("confined mode changed denied paths from %v to %v", configured.Deny, got.Deny)
 	}
-	if !slices.Equal(configured.Deny, []string{"*.key"}) {
+	if !slices.Equal(configured.Deny, []string{"/secrets/key"}) {
 		t.Errorf("choosing a mode mutated configured paths to %v", configured.Deny)
 	}
 }
