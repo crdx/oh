@@ -23,7 +23,6 @@ import (
 const (
 	unsentMark              = "⏳"
 	harnessMark             = "🤖"
-	taskMark                = "⚙️"
 	unwrappedPreviewColumns = 1 << 16
 )
 
@@ -38,12 +37,11 @@ const (
 )
 
 type submittedMessage struct {
-	text     string
-	kind     submissionKind
-	mark     string
-	intent   string
-	toolName string
-	link     NoticeLink
+	text string
+	kind submissionKind
+	mark string
+	link NoticeLink
+	row  output.Block
 }
 
 func (self submittedMessage) marker() string {
@@ -174,7 +172,7 @@ func (self *PendingMessages) Rows(columns int) []string {
 	for _, message := range self.messages {
 		parts = append(parts, output.StackPart{
 			Rows: submittedContentRows(
-				submittedMessage{text: message.Text, kind: self.kind, mark: message.Mark, intent: message.Intent, toolName: message.ToolName, link: message.Link},
+				submittedMessage{text: message.Text, kind: self.kind, mark: message.Mark, link: message.Link, row: message.Row},
 				columns,
 				self.shouldRenderHyperlinks,
 				self.pathRoots,
@@ -197,17 +195,15 @@ func (self *PendingMessages) sendHintRow(columns int) string {
 }
 
 type Notice struct {
-	Text     string
-	Mark     string
-	Intent   string
-	ToolName string
-	Link     NoticeLink
+	Text string
+	Mark string
+	Link NoticeLink
+	Row  output.Block
 }
 
 type NoticeLink struct {
-	Text   string
-	URL    string
-	IsCode bool
+	Text string
+	URL  string
 }
 
 type NoticeDrawing struct {
@@ -241,23 +237,7 @@ func DrawnNotices(event agent.Event, drawing NoticeDrawing) ([]Notice, bool) {
 		return nil, false
 	}
 	if completion, isEnded := taskrecord.CompletionOf(event); isEnded {
-		notice := Notice{
-			Text:     completion.Heading(),
-			Mark:     taskMark,
-			Intent:   completion.Intent(),
-			ToolName: completion.Snapshot.ToolName,
-		}
-		if completion.Snapshot.HasGeneratedToolName() {
-			notice.ToolName = ""
-		}
-		if drawing.SessionName != "" {
-			notice.Link = NoticeLink{
-				Text:   completion.Snapshot.ID,
-				URL:    toolresult.TaskURL(completion.Reference(drawing.SessionName)),
-				IsCode: true,
-			}
-		}
-		return []Notice{notice}, true
+		return []Notice{{Row: taskRow(completion, drawing.SessionName)}}, true
 	}
 	texts, areSaid := eventkind.Notices(event)
 	notices := make([]Notice, len(texts))

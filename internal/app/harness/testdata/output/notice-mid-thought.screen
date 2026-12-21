@@ -4,11 +4,7 @@
  finishes
 
 
-
- ⚙️ Task build (bash) failed after 12s:
-    exited 2
-
-
+build (bash) ✗ 12s exited 2
 Checking one.go The first thing to
 settle is which of these holds: • the
 file was read before it was written •
@@ -93,85 +89,7 @@ e
 s
 
 
-
-
-⚙️
-
-T
-
-a
-
-s
-
-k
-
-b
-
-u
-
-i
-
-l
-
-d
-
-(
-
-b
-
-a
-
-s
-
-h
-
-)
-
-f
-
-a
-
-i
-
-l
-
-e
-
-d
-
-a
-
-f
-
-t
-
-e
-
-r
-
-1
-
-2
-
-s
-
-:
-
-e
-
-x
-
-i
-
-t
-
-e
-
-d
-
-2
-
-
+✗
 C
 h
 e
@@ -414,17 +332,7 @@ t
  finishes
 
 
-
- ⚙️ Task
-    build
-    (bash)
-    failed
-    after
-    12s:
-    exited
-    2
-
-
+b… ✗ 12s ex…
 Checking
 one.go The
 first thing
@@ -458,10 +366,7 @@ first.
  think it through while the build finishes
 
 
-
- ⚙️ Task build (bash) failed after 12s: exited 2
-
-
+build (bash) ✗ 12s exited 2
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was
 written • the file was written before it was read func main() { println("one") } So the read has to
 come first.

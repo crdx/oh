@@ -4,10 +4,7 @@
 
 $ bash 1L
 $ bash backgrounded (named "bash-2"); end your turn to wait
-
-
- ⚙️ Task bash-2 finished after 0.0s
-
+bash-2 ✓
 
 The generated background task finished.
 

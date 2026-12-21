@@ -1,6 +1,6 @@
 === a notice beside a region taller than the terminal ===
 read
-⋮ 1 more block · 33 lines
+⋮ 1 more block · 30 lines
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -36,10 +36,7 @@ read –
 read –
 read –
 read –
-
-
- ⚙️ Task build (bash) failed: exited 2
-
+build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 

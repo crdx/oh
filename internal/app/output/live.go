@@ -369,10 +369,12 @@ func (self *Screen) summariseCrowdedBlocks(rows []width.ScreenRow, spans []block
 	}
 	isSelected := make([]bool, len(spans))
 	chosenBlocks := 0
-	for _, index := range slices.Backward(active) {
-		if spans[index].group == ToolGroup && chosenBlocks < room {
-			isSelected[index] = true
-			chosenBlocks++
+	for _, isRunning := range []bool{true, false} {
+		for _, index := range slices.Backward(active) {
+			if spans[index].group == ToolGroup && spans[index].isRunning() == isRunning && chosenBlocks < room {
+				isSelected[index] = true
+				chosenBlocks++
+			}
 		}
 	}
 	for _, index := range active {
@@ -385,12 +387,13 @@ func (self *Screen) summariseCrowdedBlocks(rows []width.ScreenRow, spans []block
 		}
 	}
 	if chosenBlocks == room && room > 1 {
-		for _, index := range active {
-			if isSelected[index] {
-				isSelected[index] = false
-				break
-			}
+		isChosen := func(index int) bool { return isSelected[index] }
+		isSettled := func(index int) bool { return isSelected[index] && !spans[index].isRunning() }
+		droppedIndex := slices.IndexFunc(active, isSettled)
+		if droppedIndex < 0 {
+			droppedIndex = slices.IndexFunc(active, isChosen)
 		}
+		isSelected[active[droppedIndex]] = false
 	}
 
 	visible := make([]width.ScreenRow, 0, room)

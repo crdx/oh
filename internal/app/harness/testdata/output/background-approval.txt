@@ -3,7 +3,7 @@ Initial status: bash-1: running
 Settled status: bash-1: done
 
 Terminal:
- ⚙️ Task bash-1 finished after 0.8s
+ 🤖 bash-1 ✓
 
 Transcript:
 Task `bash-1` finished after 0.8s
@@ -35,7 +35,7 @@ Initial status: bash-1: running
 Settled status: bash-1: done
 
 Terminal:
- ⚙️ Task bash-1 finished after 0.8s
+ 🤖 bash-1 ✓
 
 Transcript:
 Task `bash-1` finished after 0.8s
@@ -67,7 +67,7 @@ Initial status: bash-1: failed — The tool call did not run (no user to ask for
 Settled status: bash-1: failed — The tool call did not run (no user to ask for approval).
 
 Terminal:
- ⚙️ Task bash-1 failed after 0.0s: The tool call did not run (no user to ask for approval).
+ 🤖 bash-1 ✗ The tool call did not run (no user to ask for approval).
 
 Transcript:
 Task `bash-1` failed after 0.0s: The tool call did not run (no user to ask for approval).
@@ -89,7 +89,7 @@ After prompt: bash-1: running
 Settled status: bash-1: done
 
 Terminal:
- ⚙️ Task bash-1 finished after 0.8s
+ 🤖 bash-1 ✓
 
 Transcript:
 Task `bash-1` finished after 0.8s
@@ -123,7 +123,7 @@ After prompt: bash-1: running
 Settled status: bash-1: done
 
 Terminal:
- ⚙️ Task bash-1 finished after 0.8s
+ 🤖 bash-1 ✓
 
 Transcript:
 Task `bash-1` finished after 0.8s
@@ -157,7 +157,7 @@ After prompt: bash-1: failed — The tool call did not run (user denied it host 
 Settled status: bash-1: failed — The tool call did not run (user denied it host network access).
 
 Terminal:
- ⚙️ Task bash-1 failed after 0.0s: The tool call did not run (user denied it host network access).
+ 🤖 bash-1 ✗ The tool call did not run (user denied it host network access).
 
 Transcript:
 Task `bash-1` failed after 0.0s: The tool call did not run (user denied it host network access).
@@ -179,7 +179,7 @@ After prompt: bash-1: failed — The tool call did not run (user denied it host 
 Settled status: bash-1: failed — The tool call did not run (user denied it host network access).
 
 Terminal:
- ⚙️ Task bash-1 failed after 0.0s: The tool call did not run (user denied it host network access).
+ 🤖 bash-1 ✗ The tool call did not run (user denied it host network access).
 
 Transcript:
 Task `bash-1` failed after 0.0s: The tool call did not run (user denied it host network access).
@@ -201,7 +201,7 @@ After prompt: bash-1: failed — The tool call did not run (approval unanswered 
 Settled status: bash-1: failed — The tool call did not run (approval unanswered after 44s).
 
 Terminal:
- ⚙️ Task bash-1 failed after 0.0s: The tool call did not run (approval unanswered after 44s).
+ 🤖 bash-1 ✗ The tool call did not run (approval unanswered after 44s).
 
 Transcript:
 Task `bash-1` failed after 0.0s: The tool call did not run (approval unanswered after 44s).

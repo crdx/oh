@@ -8,9 +8,7 @@ $ bash backgrounded (named "docs"); end your turn to wait Use http://127.82.233.
  🤖 Port 8000 is now forwarded to http://127.82.233.168:8000.
 
 
-
- ⚙️ Task docs (bash) finished after 0.0s
-
+docs (bash) ✓
 
 The docs are served on port 8000.
 
@@ -19,9 +17,6 @@ The docs are served on port 8000.
 
 
 $ bash backgrounded (named "docs", run 2); end your turn to wait Use http://127.82.233.168:8000 for…
-
-
- ⚙️ Task docs (bash) run 2 finished after 0.0s
-
+docs (bash) run 2 ✓
 
 The new docs task took port 8000 over from the one that ended.

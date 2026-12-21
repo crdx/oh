@@ -120,6 +120,19 @@ func RunningLine(label Label, elapsedTime time.Duration, timeLimit time.Duration
 	return block.line(row{label: label, startedAt: startedAt, timeLimit: timeLimit}, columns)
 }
 
+type FinishedRow struct {
+	Label     Label
+	State     RowState
+	TimeTaken time.Duration
+	Summary   string
+}
+
+func (self FinishedRow) Rows(columns int) []string {
+	finishedRow := row{label: self.Label, state: self.State, timeTaken: self.TimeTaken, summary: summarise(self.Summary)}
+
+	return []string{(&Block{}).line(finishedRow, columns)}
+}
+
 func (self *Block) HoldTiming() {
 	self.change(func() {
 		if self.heldAt.IsZero() {

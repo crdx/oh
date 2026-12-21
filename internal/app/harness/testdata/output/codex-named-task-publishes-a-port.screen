@@ -8,10 +8,7 @@ $ bash backgrounded (named "docs"); end your turn to wait Use http://127.82.233.
  🤖 Port 8000 is now forwarded to http://127.82.233.168:8000.
 
 
-
- ⚙️ Task docs (bash) finished after 0.0s
-
-
+docs (bash) ✓
 cat docs 2L
 discard docs
 

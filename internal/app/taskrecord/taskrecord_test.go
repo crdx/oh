@@ -202,16 +202,9 @@ func TestARemovedTaskLeavesNoPendingNotice(t *testing.T) {
 	}
 }
 
-func TestAShownNoticeIsItsHeadingWhileTheModelReadsTheWholeOutput(t *testing.T) {
+func TestTheModelReadsTheWholeOutputOfAnEndedTask(t *testing.T) {
 	output := "one\ntwo\nthree\n"
 	conclusion := tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "build", Run: 1, State: tasks.Done, Output: output}, IsFinal: true}
-	completion, isEnded := taskrecord.CompletionOf(taskrecord.EndedEvent(conclusion))
-	if !isEnded {
-		t.Fatal("the ended event was not read back")
-	}
-	if got := completion.Heading(); got != "Task `build` finished" {
-		t.Errorf("got %q", got)
-	}
 	if notice, _ := taskrecord.EndedNotice(taskrecord.EndedEvent(conclusion)); !strings.Contains(notice, "one\ntwo\nthree") {
 		t.Errorf("the model's notice lost the output: %q", notice)
 	}
@@ -422,10 +415,6 @@ func TestATaskCompletionNamesItsOriginatingTool(t *testing.T) {
 		if notice, isSaid := taskrecord.EndedNotice(event); !isSaid || notice != want {
 			t.Errorf("tool %q said %q (%t), want %q", toolName, notice, isSaid, want)
 		}
-		completion, _ := taskrecord.CompletionOf(event)
-		if got := completion.Heading(); got != want {
-			t.Errorf("tool %q drew %q, want %q", toolName, got, want)
-		}
 	}
 }
 
@@ -453,10 +442,6 @@ func TestGeneratedTaskNamesDoNotRepeatTheirTool(t *testing.T) {
 		})
 		if got, isSaid := taskrecord.EndedNotice(event); !isSaid || got != test.want {
 			t.Errorf("task %q said %q (%t), want %q", test.name, got, isSaid, test.want)
-		}
-		completion, _ := taskrecord.CompletionOf(event)
-		if got := completion.Heading(); got != test.want {
-			t.Errorf("task %q drew %q, want %q", test.name, got, test.want)
 		}
 	}
 }

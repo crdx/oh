@@ -107,9 +107,7 @@ func TestANoticeBlockStaysItsOwnBesideALaterLine(t *testing.T) {
 	if !screen.RefreshBlock(handle) {
 		t.Fatal("a line drawn beside the notice took its handle away")
 	}
-	if !screen.SealBlock(handle) {
-		t.Fatal("a line drawn beside the notice left the notice unsealable")
-	}
+	screen.Seal()
 
 	drawn := screenOutput.String()
 	if !strings.Contains(drawn, "submitted") {

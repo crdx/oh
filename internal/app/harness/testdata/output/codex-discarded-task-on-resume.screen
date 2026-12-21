@@ -9,9 +9,6 @@ I will remember the task history.
 
 
 $ release build ✓ backgrounded (named "bash-1"); end your turn to wait
-
-
- ⚙️ Task bash-1 failed after 0.0s: exited 1
-
+bash-1 ✗ exited 1
 
 The new build used the next unused task ID and reported its failure.

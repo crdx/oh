@@ -115,7 +115,7 @@ func TestInProcessBackgroundCustomToolCompletionWakesTheModel(t *testing.T) {
 		t.Fatal(err)
 	}
 	session.waitFor("Completed.")
-	session.requireShown("Task weather-1 finished after ")
+	session.requireShown("weather-1 ✓")
 	session.requireHidden("forecast complete")
 	session.waitToExit()
 	if !strings.Contains(strings.Join(provider.messages, "\n"), "forecast complete") {

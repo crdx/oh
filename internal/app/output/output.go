@@ -181,6 +181,13 @@ func (self *Screen) End() {
 	self.changed()
 }
 
+func (self *Screen) ToolRow(block Block) {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+
+	self.add(block, ToolGroup)
+}
+
 func (self *Screen) line(text string, isMarked bool, group Group) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
@@ -190,8 +197,12 @@ func (self *Screen) line(text string, isMarked bool, group Group) {
 		text = escape.MessageMark + text
 	}
 
+	self.add(textBlock{text: text}, group)
+}
+
+func (self *Screen) add(block Block, group Group) {
 	if len(self.blocks) > 0 {
-		self.blocks = append(self.blocks, groupedBlock{Block: textBlock{text: text}, group: group})
+		self.blocks = append(self.blocks, groupedBlock{Block: block, group: group})
 		self.changed()
 
 		return
@@ -204,16 +215,8 @@ func (self *Screen) line(text string, isMarked bool, group Group) {
 		self.newline()
 	}
 
-	self.write(self.wrapToWidth(text))
+	self.write(strings.Join(block.Rows(self.columns), "\n"))
 	self.changed()
-}
-
-func (self *Screen) wrapToWidth(text string) string {
-	if self.columns <= 0 {
-		return text
-	}
-
-	return strings.Join(width.Wrap(text, self.columns), "\n")
 }
 
 func (self *Screen) measureTerminal() {

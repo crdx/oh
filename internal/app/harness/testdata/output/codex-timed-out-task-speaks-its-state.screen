@@ -1,6 +1,4 @@
-
- ⚙️ Task deploy-wait (bash) timed out after 12s: the call reached its time limit of 5m
-
+deploy-wait (bash) – 12s timed out; the call reached its time limit of 5m
 
 
  what happened to the task

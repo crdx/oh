@@ -1303,10 +1303,7 @@ holds one.
  think it through while the build finishes
 
 
-
- ⚙️ Task build (bash) failed after 12s: exited 2
-
-
+build (bash) ✗ 12s exited 2
 Checking one.go
 
 The first thing to settle is which of these holds:
@@ -1326,10 +1323,7 @@ The build failed on an undefined getWidth, and the read has to come first.
  think it through while the build finishes
 
 
-
- ⚙️ Task build (bash) failed after 12s: exited 2
-
-
+build (bash) ✗ 12s exited 2
 Checking one.go
 
 The first thing to settle is which of these holds:
@@ -1349,10 +1343,7 @@ The build failed on an undefined getWidth, and the read has to come first.
  think it through while the build finishes
 
 
-
- ⚙️ Task build (bash) failed after 12s: exited 2
-
-
+build (bash) ✗ 12s exited 2
 Checking one.go
 
 The first thing to settle is which of these holds:
@@ -2612,10 +2603,7 @@ holds one.
  think it through while the build finishes
 
 
-
- ⚙️ Task build (bash) failed after 12s: exited 2
-
-
+build (bash) ✗ 12s exited 2
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was
 written • the file was written before it was read func main() { println("one") } So the read has to
 come first.
@@ -2626,10 +2614,7 @@ The build failed on an undefined getWidth, and the read has to come first.
  think it through while the build finishes
 
 
-
- ⚙️ Task build (bash) failed after 12s: exited 2
-
-
+build (bash) ✗ 12s exited 2
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was
 written • the file was written before it was read func main() { println("one") } So the read has to
 come first.
@@ -2640,10 +2625,7 @@ The build failed on an undefined getWidth, and the read has to come first.
  think it through while the build finishes
 
 
-
- ⚙️ Task build (bash) failed after 12s: exited 2
-
-
+build (bash) ✗ 12s exited 2
 Checking one.go The first thing to settle is which of these holds: • the file was read before it was
 written • the file was written before it was read func main() { println("one") } So the read has to
 come first.

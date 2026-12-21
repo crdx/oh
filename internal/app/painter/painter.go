@@ -10,6 +10,7 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/subagent"
 
@@ -24,6 +25,7 @@ import (
 	"crdx.org/oh/internal/app/pictures"
 	"crdx.org/oh/internal/app/startup"
 	"crdx.org/oh/internal/app/subagentrecord"
+	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/ui/style"
@@ -194,28 +196,15 @@ func submittedContentRows(
 		}
 		return markdown.Render(text, columns)
 	}
-	var content []string
-	if message.toolName == "" {
-		content = render(text, contentColumns)
-	} else {
-		header, output, hasOutput := strings.Cut(text, "\n\n")
-		rows := render(header, unwrappedPreviewColumns)
-		toolName := strutil.StripControl(message.toolName)
-		for _, row := range rows {
-			row = strings.Replace(row, "("+style.Code(toolName)+")", "("+style.Warning(toolName)+")", 1)
-			content = append(content, width.Wrap(row, contentColumns)...)
-		}
-		if hasOutput {
-			content = append(content, "")
-			content = append(content, render(output, contentColumns)...)
-		}
+	content := render(text, contentColumns)
+	if message.row != nil {
+		content = message.row.Rows(contentColumns)
 	}
 	if message.kind == userSubmission && strings.TrimSpace(text) != "" && !slices.ContainsFunc(content, func(row string) bool {
 		return strings.TrimSpace(style.Plain(row)) != ""
 	}) {
 		content = width.Wrap(text, contentColumns)
 	}
-	content = withIntent(content, strutil.StripControl(message.intent), contentColumns)
 	if shouldRenderHyperlinks {
 		linkNotice(content, message.link)
 	}
@@ -234,18 +223,6 @@ func submittedContentRows(
 	return content
 }
 
-func withIntent(rows []string, intent string, columns int) []string {
-	if intent == "" || len(rows) == 0 {
-		return rows
-	}
-	end := slices.IndexFunc(rows, func(row string) bool { return style.Plain(row) == "" })
-	if end < 0 {
-		end = len(rows)
-	}
-	paragraph := strings.Join(rows[:end], " ") + " " + style.Reasoning("("+intent+")")
-	return slices.Concat(width.Wrap(paragraph, columns), rows[end:])
-}
-
 func linkNotice(rows []string, noticeLink NoticeLink) {
 	if noticeLink.URL == "" {
 		return
@@ -253,9 +230,6 @@ func linkNotice(rows []string, noticeLink NoticeLink) {
 	text := strutil.StripControl(noticeLink.Text)
 	if text == "" {
 		return
-	}
-	if noticeLink.IsCode {
-		text = style.Code(text)
 	}
 	for index, row := range rows {
 		if strings.Contains(row, text) {
@@ -409,7 +383,7 @@ func (self *Picasso) Redraw(liveEvents []agent.Event) {
 
 		for _, event := range liveEvents {
 			if isDrawnBesideAnOpenBlock(event) && self.visibilityOf(event) == drawnEvent {
-				self.drawNotices(event, self.drawSubmittedPanel)
+				self.drawKind(event)
 			}
 		}
 	}
@@ -525,6 +499,10 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 		self.Close(dynamic.Cancelled)
 	}
 
+	self.drawKind(event)
+}
+
+func (self *Picasso) drawKind(event agent.Event) {
 	switch event.Kind { //nolint:exhaustive // The table says how every other kind is drawn.
 	case agent.UserMessageEvent:
 		self.discardProvisionalReasoning()
@@ -577,6 +555,11 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 	case agent.InterruptionEvent:
 		if interrupt.IsAnnounced(event) {
 			self.screen.Line(style.StoppedTurn(interrupt.Notice(event)))
+		}
+
+	case taskrecord.RunEnded:
+		if completion, isEnded := taskrecord.CompletionOf(event); isEnded {
+			self.screen.ToolRow(taskRow(completion, self.resultLinkSessionName))
 		}
 
 	default:
@@ -692,6 +675,34 @@ func (self *Picasso) noticeDrawing() NoticeDrawing {
 	}
 }
 
+func taskRow(completion taskrecord.Completion, sessionName string) dynamic.FinishedRow {
+	snapshot := completion.Snapshot
+	label := call.Label{Name: snapshot.ID, NameStyle: style.Code, Intent: completion.Intent(), IntentLeads: true}
+	if toolName := strutil.Flatten(snapshot.ToolName); toolName != "" && !snapshot.HasGeneratedToolName() {
+		label.Qualifier = "(" + toolName + ")"
+	}
+	if snapshot.Run > 1 {
+		label.Qualifier = strings.TrimSpace(fmt.Sprintf("%s run %d", label.Qualifier, snapshot.Run))
+	}
+	if sessionName != "" {
+		label.ResultURI = toolresult.TaskURL(completion.Reference(sessionName))
+	}
+
+	outcome := completion.Outcome()
+	state := dynamic.Cancelled
+	switch snapshot.State {
+	case tasks.Done:
+		state = dynamic.Succeeded
+	case tasks.Failed:
+		state = dynamic.Failed
+	case tasks.Queued, tasks.Running, tasks.Stopping, tasks.TimedOut, tasks.Stopped:
+		outcome = append([]string{snapshot.State.Spoken()}, outcome...)
+	}
+	took, _ := completion.Took()
+
+	return dynamic.FinishedRow{Label: taskLabel{Label: label}, State: state, TimeTaken: took, Summary: strings.Join(outcome, "; ")}
+}
+
 func (self *Picasso) drawNotices(event agent.Event, draw func(submittedMessage)) {
 	notices, areSaid := DrawnNotices(event, self.noticeDrawing())
 	if !areSaid {
@@ -699,7 +710,7 @@ func (self *Picasso) drawNotices(event agent.Event, draw func(submittedMessage))
 	}
 
 	for _, notice := range notices {
-		draw(submittedMessage{text: notice.Text, kind: sentHarnessSubmission, mark: notice.Mark, intent: notice.Intent, toolName: notice.ToolName, link: notice.Link})
+		draw(submittedMessage{text: notice.Text, kind: sentHarnessSubmission, mark: notice.Mark, link: notice.Link})
 	}
 }
 

@@ -41,7 +41,7 @@ Turn stopped (user pressed escape).
 Turn stopped (user pressed escape).
 
 
- ⏳ Task build (bash) failed: exited 2
+ ⏳ build (bash) ✗ exited 2
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────

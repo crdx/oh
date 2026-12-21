@@ -20,16 +20,14 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 3 an ended task standing ===
 
- ⏳ Task build (bash) failed
+ ⏳ build (bash) ✗
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 4 an ended task flushed ===
-
- ⚙️ Task build (bash) failed
-
+build (bash) ✗
 
 Model returned no reply.
 
@@ -38,16 +36,14 @@ Model returned no reply.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 4b an ended task with an intent standing ===
 
- ⏳ Task build (bash) failed: exited 1 (Building every package once more)
+ ⏳ Building every package once more build (bash) ✗ exited 1
                                                                                double-enter to send
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 4c an ended task with an intent flushed ===
-
- ⚙️ Task build (bash) failed: exited 1 (Building every package once more)
-
+Building every package once more build (bash) ✗ exited 1
 
 Model returned no reply.
 

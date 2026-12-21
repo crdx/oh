@@ -18,11 +18,7 @@ cat build 1L
 list tasks 1L
 stop build
 restart build
-
-
- ⚙️ Task build (bash) run 2 finished after 0.0s
-
-
+build (bash) run 2 ✓
 cat build 3L
 discard build
 

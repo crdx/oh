@@ -8,8 +8,9 @@ $ sleep 61
 
 
  🐍 Subagent adder has finished
- ⚙️ Task build (bash) failed: exited 2
 
+
+build (bash) ✗ exited 2
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 

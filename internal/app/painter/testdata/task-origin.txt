@@ -1,375 +1,71 @@
-── "offload" · 120 columns · pending false
-                                                                                                                        
- ⚙️ Task check-1 (offload) finished after 14s (Rechecking offline command contracts)                                    
-                                                                                                                        
+── "offload" · 120 columns
+Rechecking offline command contracts check-1 (offload) ✓ 14s
 
-── "offload" · 120 columns · pending true
-                                                                                                                        
- ⏳ Task check-1 (offload) finished after 14s (Rechecking offline command contracts)                                    
-                                                                                                   double-enter to send 
+── "offload" · 60 columns
+Rechecking offline command contracts check-1 (offload) ✓ 14s
 
-── "offload" · 60 columns · pending false
-                                                            
- ⚙️ Task check-1 (offload) finished after 14s (Rechecking   
-    offline command contracts)                              
-                                                            
+── "offload" · 30 columns
+check-1 (offload) ✓ 14s
 
-── "offload" · 60 columns · pending true
-                                                            
- ⏳ Task check-1 (offload) finished after 14s (Rechecking   
-    offline command contracts)                              
-                                       double-enter to send 
+── "offload" · 16 columns
+check-1 ✓ 14s
 
-── "offload" · 30 columns · pending false
-                              
- ⚙️ Task check-1 (offload)    
-    finished after 14s        
-    (Rechecking offline       
-    command contracts)        
-                              
+── "bash" · 120 columns
+Rechecking offline command contracts check-1 (bash) ✓ 14s
 
-── "offload" · 30 columns · pending true
-                              
- ⏳ Task check-1 (offload)    
-    finished after 14s        
-    (Rechecking offline       
-    command contracts)        
-         double-enter to send 
+── "bash" · 60 columns
+Rechecking offline command contracts check-1 (bash) ✓ 14s
 
-── "offload" · 16 columns · pending false
-                
- ⚙️ Task        
-    check-1     
-    (offload)   
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
+── "bash" · 30 columns
+check-1 (bash) ✓ 14s
 
-── "offload" · 16 columns · pending true
-                
- ⏳ Task        
-    check-1     
-    (offload)   
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
+── "bash" · 16 columns
+check-1 ✓ 14s
 
-── "bash" · 120 columns · pending false
-                                                                                                                        
- ⚙️ Task check-1 (bash) finished after 14s (Rechecking offline command contracts)                                       
-                                                                                                                        
+── "find" · 120 columns
+Rechecking offline command contracts check-1 (find) ✓ 14s
 
-── "bash" · 120 columns · pending true
-                                                                                                                        
- ⏳ Task check-1 (bash) finished after 14s (Rechecking offline command contracts)                                       
-                                                                                                   double-enter to send 
+── "find" · 60 columns
+Rechecking offline command contracts check-1 (find) ✓ 14s
 
-── "bash" · 60 columns · pending false
-                                                            
- ⚙️ Task check-1 (bash) finished after 14s (Rechecking      
-    offline command contracts)                              
-                                                            
+── "find" · 30 columns
+check-1 (find) ✓ 14s
 
-── "bash" · 60 columns · pending true
-                                                            
- ⏳ Task check-1 (bash) finished after 14s (Rechecking      
-    offline command contracts)                              
-                                       double-enter to send 
+── "find" · 16 columns
+check-1 ✓ 14s
 
-── "bash" · 30 columns · pending false
-                              
- ⚙️ Task check-1 (bash)       
-    finished after 14s        
-    (Rechecking offline       
-    command contracts)        
-                              
+── "" · 120 columns
+Rechecking offline command contracts check-1 ✓ 14s
 
-── "bash" · 30 columns · pending true
-                              
- ⏳ Task check-1 (bash)       
-    finished after 14s        
-    (Rechecking offline       
-    command contracts)        
-         double-enter to send 
+── "" · 60 columns
+Rechecking offline command contracts check-1 ✓ 14s
 
-── "bash" · 16 columns · pending false
-                
- ⚙️ Task        
-    check-1     
-    (bash)      
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
+── "" · 30 columns
+Rechecking offl… check-1 ✓ 14s
 
-── "bash" · 16 columns · pending true
-                
- ⏳ Task        
-    check-1     
-    (bash)      
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
+── "" · 16 columns
+check-1 ✓ 14s
 
-── "find" · 120 columns · pending false
-                                                                                                                        
- ⚙️ Task check-1 (find) finished after 14s (Rechecking offline command contracts)                                       
-                                                                                                                        
+── "offload-1 / offload" · 120 columns
+Rechecking offline command contracts offload-1 ✓ 14s
 
-── "find" · 120 columns · pending true
-                                                                                                                        
- ⏳ Task check-1 (find) finished after 14s (Rechecking offline command contracts)                                       
-                                                                                                   double-enter to send 
+── "offload-1 / offload" · 60 columns
+Rechecking offline command contracts offload-1 ✓ 14s
 
-── "find" · 60 columns · pending false
-                                                            
- ⚙️ Task check-1 (find) finished after 14s (Rechecking      
-    offline command contracts)                              
-                                                            
+── "offload-1 / offload" · 30 columns
+Rechecking of… offload-1 ✓ 14s
 
-── "find" · 60 columns · pending true
-                                                            
- ⏳ Task check-1 (find) finished after 14s (Rechecking      
-    offline command contracts)                              
-                                       double-enter to send 
+── "offload-1 / offload" · 16 columns
+offload-1 ✓ 14s
 
-── "find" · 30 columns · pending false
-                              
- ⚙️ Task check-1 (find)       
-    finished after 14s        
-    (Rechecking offline       
-    command contracts)        
-                              
+── "bash-2 / bash" · 120 columns
+Rechecking offline command contracts bash-2 ✓ 14s
 
-── "find" · 30 columns · pending true
-                              
- ⏳ Task check-1 (find)       
-    finished after 14s        
-    (Rechecking offline       
-    command contracts)        
-         double-enter to send 
+── "bash-2 / bash" · 60 columns
+Rechecking offline command contracts bash-2 ✓ 14s
 
-── "find" · 16 columns · pending false
-                
- ⚙️ Task        
-    check-1     
-    (find)      
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
+── "bash-2 / bash" · 30 columns
+Rechecking offli… bash-2 ✓ 14s
 
-── "find" · 16 columns · pending true
-                
- ⏳ Task        
-    check-1     
-    (find)      
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
-
-── "" · 120 columns · pending false
-                                                                                                                        
- ⚙️ Task check-1 finished after 14s (Rechecking offline command contracts)                                              
-                                                                                                                        
-
-── "" · 120 columns · pending true
-                                                                                                                        
- ⏳ Task check-1 finished after 14s (Rechecking offline command contracts)                                              
-                                                                                                   double-enter to send 
-
-── "" · 60 columns · pending false
-                                                            
- ⚙️ Task check-1 finished after 14s (Rechecking offline     
-    command contracts)                                      
-                                                            
-
-── "" · 60 columns · pending true
-                                                            
- ⏳ Task check-1 finished after 14s (Rechecking offline     
-    command contracts)                                      
-                                       double-enter to send 
-
-── "" · 30 columns · pending false
-                              
- ⚙️ Task check-1 finished     
-    after 14s (Rechecking     
-    offline command           
-    contracts)                
-                              
-
-── "" · 30 columns · pending true
-                              
- ⏳ Task check-1 finished     
-    after 14s (Rechecking     
-    offline command           
-    contracts)                
-         double-enter to send 
-
-── "" · 16 columns · pending false
-                
- ⚙️ Task        
-    check-1     
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
-
-── "" · 16 columns · pending true
-                
- ⏳ Task        
-    check-1     
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
-
-── "offload-1 / offload" · 120 columns · pending false
-                                                                                                                        
- ⚙️ Task offload-1 finished after 14s (Rechecking offline command contracts)                                            
-                                                                                                                        
-
-── "offload-1 / offload" · 120 columns · pending true
-                                                                                                                        
- ⏳ Task offload-1 finished after 14s (Rechecking offline command contracts)                                            
-                                                                                                   double-enter to send 
-
-── "offload-1 / offload" · 60 columns · pending false
-                                                            
- ⚙️ Task offload-1 finished after 14s (Rechecking offline   
-    command contracts)                                      
-                                                            
-
-── "offload-1 / offload" · 60 columns · pending true
-                                                            
- ⏳ Task offload-1 finished after 14s (Rechecking offline   
-    command contracts)                                      
-                                       double-enter to send 
-
-── "offload-1 / offload" · 30 columns · pending false
-                              
- ⚙️ Task offload-1 finished   
-    after 14s (Rechecking     
-    offline command           
-    contracts)                
-                              
-
-── "offload-1 / offload" · 30 columns · pending true
-                              
- ⏳ Task offload-1 finished   
-    after 14s (Rechecking     
-    offline command           
-    contracts)                
-         double-enter to send 
-
-── "offload-1 / offload" · 16 columns · pending false
-                
- ⚙️ Task        
-    offload-1   
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
-
-── "offload-1 / offload" · 16 columns · pending true
-                
- ⏳ Task        
-    offload-1   
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
-
-── "bash-2 / bash" · 120 columns · pending false
-                                                                                                                        
- ⚙️ Task bash-2 finished after 14s (Rechecking offline command contracts)                                               
-                                                                                                                        
-
-── "bash-2 / bash" · 120 columns · pending true
-                                                                                                                        
- ⏳ Task bash-2 finished after 14s (Rechecking offline command contracts)                                               
-                                                                                                   double-enter to send 
-
-── "bash-2 / bash" · 60 columns · pending false
-                                                            
- ⚙️ Task bash-2 finished after 14s (Rechecking offline      
-    command contracts)                                      
-                                                            
-
-── "bash-2 / bash" · 60 columns · pending true
-                                                            
- ⏳ Task bash-2 finished after 14s (Rechecking offline      
-    command contracts)                                      
-                                       double-enter to send 
-
-── "bash-2 / bash" · 30 columns · pending false
-                              
- ⚙️ Task bash-2 finished      
-    after 14s (Rechecking     
-    offline command           
-    contracts)                
-                              
-
-── "bash-2 / bash" · 30 columns · pending true
-                              
- ⏳ Task bash-2 finished      
-    after 14s (Rechecking     
-    offline command           
-    contracts)                
-         double-enter to send 
-
-── "bash-2 / bash" · 16 columns · pending false
-                
- ⚙️ Task bash-2 
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
-
-── "bash-2 / bash" · 16 columns · pending true
-                
- ⏳ Task bash-2 
-    finished    
-    after 14s   
-    (Rechecking 
-    offline     
-    command     
-    contracts)  
-                
+── "bash-2 / bash" · 16 columns
+bash-2 ✓ 14s

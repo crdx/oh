@@ -213,20 +213,6 @@ func (self *Screen) DiscardBlock(handle *BlockHandle) bool {
 	return true
 }
 
-func (self *Screen) SealBlock(handle *BlockHandle) bool {
-	self.mutex.Lock()
-	defer self.mutex.Unlock()
-
-	if self.indexOfBlock(handle) < 0 {
-		return false
-	}
-
-	self.seal()
-	self.changed()
-
-	return true
-}
-
 func (self *Screen) Seal() {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
@@ -257,6 +243,10 @@ type blockSpan struct {
 	settledRows        int
 	framer             hiddenNoticeFramer
 	keepsBottomPadding bool
+}
+
+func (self blockSpan) isRunning() bool {
+	return len(self.priority) > 0
 }
 
 func renderGroupedBlocksWithSpans(blocks []groupedBlock, columns int, grouping Grouping) ([]string, Group, Group, []blockSpan) {

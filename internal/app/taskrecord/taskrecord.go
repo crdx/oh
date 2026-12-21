@@ -20,6 +20,7 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 )
 
@@ -152,10 +153,6 @@ func endedNotice(event agent.Event, includesApprovalWait bool) (string, bool) {
 	return fact.notice(strings.TrimRight(fact.Snapshot.Output, "\n"), includesApprovalWait), true
 }
 
-func (self Completion) Heading() string {
-	return self.notice("", false)
-}
-
 func (self Completion) Intent() string {
 	if self.Snapshot.Invocation == nil {
 		return ""
@@ -166,7 +163,7 @@ func (self Completion) Intent() string {
 	if json.Unmarshal([]byte(self.Snapshot.Invocation.Arguments), &arguments) != nil {
 		return ""
 	}
-	return strings.TrimSpace(arguments.Intent)
+	return strutil.Flatten(arguments.Intent)
 }
 
 func (self Completion) Reference(sessionName string) toolresult.TaskReference {
@@ -176,6 +173,33 @@ func (self Completion) Reference(sessionName string) toolresult.TaskReference {
 		TaskName:    self.Snapshot.ID,
 		Run:         self.Snapshot.Run,
 	}
+}
+
+func (self Completion) Took() (time.Duration, bool) {
+	snapshot := self.Snapshot
+	if snapshot.StartedAt.IsZero() || snapshot.EndedAt.IsZero() || snapshot.EndedAt.Before(snapshot.StartedAt) {
+		return 0, false
+	}
+	return snapshot.ActiveDuration(snapshot.EndedAt), true
+}
+
+func (self Completion) Outcome() []string {
+	var outcome []string
+	if self.Snapshot.Failure != "" {
+		outcome = append(outcome, noticeFailure(self.Snapshot.Failure))
+	}
+	return append(outcome, self.asides()...)
+}
+
+func (self Completion) asides() []string {
+	var asides []string
+	if !self.IsFinal {
+		asides = append(asides, "respawning")
+	}
+	if self.Snapshot.IsRespawnLimitReached {
+		asides = append(asides, tasks.RespawnLimitReason())
+	}
+	return asides
 }
 
 func (self Completion) notice(output string, includesApprovalWait bool) string {
@@ -188,17 +212,14 @@ func (self Completion) notice(output string, includesApprovalWait bool) string {
 		status += fmt.Sprintf(" run %d", snapshot.Run)
 	}
 	status += " " + noticeState(snapshot.State)
-	if !snapshot.StartedAt.IsZero() && !snapshot.EndedAt.IsZero() && !snapshot.EndedAt.Before(snapshot.StartedAt) {
-		status += " after " + util.FormatDuration(snapshot.ActiveDuration(snapshot.EndedAt))
+	if took, isTimed := self.Took(); isTimed {
+		status += " after " + util.FormatDuration(took)
 	}
 	if includesApprovalWait && snapshot.QuestionWait >= 100*time.Millisecond {
 		status = fmt.Sprintf(tr.TaskApprovalWait, status, util.FormatDuration(snapshot.QuestionWait))
 	}
-	if !self.IsFinal {
-		status += "; respawning"
-	}
-	if snapshot.IsRespawnLimitReached {
-		status += "; " + tasks.RespawnLimitReason()
+	if asides := self.asides(); len(asides) > 0 {
+		status += "; " + strings.Join(asides, "; ")
 	}
 	if snapshot.Failure != "" {
 		status += ": " + noticeFailure(snapshot.Failure)

@@ -23190,8 +23190,30 @@ func TestAPendingNoticeIsMarkedSubmittedThoughTheHarnessDrewBesideIt(t *testing.
 	if strings.Contains(drawn, "⏳") {
 		t.Errorf("the submitted notice still reads as unsent:\n%s", drawn)
 	}
-	if !strings.Contains(drawn, "⚙") {
-		t.Errorf("the submitted notice was not marked as a task:\n%s", drawn)
+	if !strings.Contains(drawn, "build (bash) ✗ exited 2") {
+		t.Errorf("the submitted notice was not drawn as the task's row:\n%s", drawn)
+	}
+}
+
+func TestASentQueueDrawsATaskAsItsRowBesideTheOtherNotices(t *testing.T) {
+	var screenOutput bytes.Buffer
+	self := testConversation(t, &screenOutput)
+	completeTurn(self)
+
+	self.toggleCap(caps.Git)
+	self.taskEnded(endedTaskConclusion())
+	self.settleAccess()
+	self.screen.End()
+
+	drawn := strings.Join(visibleScreen(t, screenOutput.String(), replayColumns), "\n")
+	if strings.Contains(drawn, "⏳") || strings.Contains(drawn, "Task build") {
+		t.Errorf("the sent queue still shows its waiting panel:\n%s", drawn)
+	}
+	if !strings.Contains(drawn, ".git is now read-write.") {
+		t.Errorf("the mode change was not drawn:\n%s", drawn)
+	}
+	if !strings.Contains(drawn, "build (bash) ✗ exited 2") {
+		t.Errorf("the task was not drawn as its row:\n%s", drawn)
 	}
 }
 
@@ -23275,7 +23297,7 @@ func TestEveryHarnessNoticeReachesTheScreenBesideARegionTallerThanTheTerminal(t 
 			drawn := strings.Join(visibleScreen(t, screenOutput.String(), replayColumns), "\n")
 			mark := "🤖"
 			if name == "an ended task" {
-				mark = "⚙"
+				mark = "build (bash) ✗"
 			}
 			if !strings.Contains(drawn, mark) {
 				t.Errorf("the notice never reached the screen with %s:\n%s", mark, drawn)

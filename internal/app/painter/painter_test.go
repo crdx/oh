@@ -614,11 +614,11 @@ func TestATaskNoticeLinksItsNameAndHidesItsOutput(t *testing.T) {
 			paint.DrawEvent(ended)
 
 			drawn := style.Plain(screenOutput.String())
-			if !strings.Contains(drawn, taskMark) || strings.Contains(drawn, harnessMark) {
-				t.Errorf("task notice has the wrong mark in %q", drawn)
+			if strings.Contains(drawn, harnessMark) || strings.Contains(drawn, "Task") {
+				t.Errorf("the task is drawn as a notice in %q", drawn)
 			}
-			if !strings.Contains(drawn, "Task count finished") {
-				t.Errorf("the heading is missing from %q", drawn)
+			if !strings.Contains(drawn, "count ✓") {
+				t.Errorf("the task row is missing from %q", drawn)
 			}
 			for _, line := range []string{"first", "second", "third"} {
 				if strings.Contains(drawn, line) {
@@ -633,106 +633,195 @@ func TestATaskNoticeLinksItsNameAndHidesItsOutput(t *testing.T) {
 	}
 }
 
-func TestOnlyTaskCompletionsUseTheTaskMark(t *testing.T) {
-	for name, test := range map[string]struct {
-		event agent.Event
-		mark  string
-	}{
-		"completion": {
-			event: taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "build", Run: 1, State: tasks.Done}}),
-			mark:  taskMark,
-		},
-		"access withdrawal": {event: caps.TaskStopEvent("build", caps.Write)},
-		"session ended":     {event: taskrecord.EndedWithSessionEvent([]string{"build"})},
+func TestAWaitingTaskCompletionIsQueuedAsItsRow(t *testing.T) {
+	completion := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "build", ToolName: "bash", Run: 1, State: tasks.Done, Output: "lots of output\n"}, IsFinal: true})
+	notices, isSaid := DrawnNotices(completion, NoticeDrawing{Introductions: NewIntroductions()})
+	if !isSaid || len(notices) != 1 {
+		t.Fatalf("a waiting completion is queued as %+v (%t)", notices, isSaid)
+	}
+	rows := NewPendingMessages(notices, false, link.Roots{}).Rows(80)
+	if got := strings.TrimSpace(style.Plain(rows[1])); got != "⏳ build (bash) ✓" {
+		t.Errorf("the queue shows %q, want the task's row", got)
+	}
+	if drawn := style.Plain(strings.Join(rows, "\n")); strings.Contains(drawn, "lots of output") {
+		t.Errorf("the queue shows the task's output: %q", drawn)
+	}
+	for name, event := range map[string]agent.Event{
+		"access withdrawal": caps.TaskStopEvent("build", caps.Write),
+		"session ended":     taskrecord.EndedWithSessionEvent([]string{"build"}),
 	} {
-		notices, isSaid := DrawnNotices(test.event, NoticeDrawing{Introductions: NewIntroductions()})
-		if !isSaid || len(notices) != 1 || notices[0].Mark != test.mark {
-			t.Errorf("%s produced %+v (%t), want mark %q", name, notices, isSaid, test.mark)
+		if notices, isSaid := DrawnNotices(event, NoticeDrawing{Introductions: NewIntroductions()}); !isSaid || len(notices) != 1 {
+			t.Errorf("%s produced %+v (%t), want one notice", name, notices, isSaid)
 		}
 	}
 }
 
-func TestATaskNoticeEndsItsStatusWithTheIntent(t *testing.T) {
-	ended := taskrecord.EndedEvent(tasks.Conclusion{
-		Snapshot: tasks.Snapshot{
-			Invocation: &tasks.Invocation{Arguments: `{"command":"go build ./...","intent":"Building every package once more"}`},
-			ID:         "build",
-			ToolName:   "bash",
-			Run:        1,
-			State:      tasks.Failed,
-			Failure:    "exit status 1",
-			Output:     "main.go:12: undefined: run\n",
-		},
-		IsFinal: true,
-	})
-	notices, isSaid := DrawnNotices(ended, NoticeDrawing{Introductions: NewIntroductions()})
-	if !isSaid || len(notices) != 1 || notices[0].Mark != taskMark || notices[0].Intent != "Building every package once more" {
-		t.Fatalf("got %+v (%t)", notices, isSaid)
-	}
-	if strings.Contains(notices[0].Text, "Building") {
-		t.Errorf("the intent is part of the notice text %q", notices[0].Text)
-	}
-	message := submittedMessage{text: notices[0].Text, kind: sentHarnessSubmission, mark: notices[0].Mark, intent: notices[0].Intent, toolName: notices[0].ToolName}
+func drawnTaskRow(snapshot tasks.Snapshot, isFinal bool, columns int) string {
+	completion, _ := taskrecord.CompletionOf(taskrecord.EndedEvent(tasks.Conclusion{Snapshot: snapshot, IsFinal: isFinal}))
+	return taskRow(completion, "").Rows(columns)[0]
+}
 
-	wide := submittedContentRows(message, 80, false, link.Roots{})
-	if want := "Task build (bash) failed: exited 1 (Building every package once more)"; !strings.Contains(style.Plain(wide[0]), want) {
-		t.Errorf("first row is %q, want it to hold %q", style.Plain(wide[0]), want)
-	}
-	if !strings.Contains(wide[0], style.Reasoning("(Building every package once more)")) {
-		t.Errorf("the intent is not drawn like a call row's intent in %q", wide[0])
-	}
-	if slices.ContainsFunc(wide, func(row string) bool { return strings.Contains(style.Plain(row), "main.go:12: undefined: run") }) {
-		t.Errorf("the output is drawn in %q", wide)
+func TestATaskRowLeadsWithItsIntentLikeTheCallThatStartedIt(t *testing.T) {
+	snapshot := tasks.Snapshot{
+		Invocation: &tasks.Invocation{Arguments: `{"command":"go build ./...","intent":"Building every package once more"}`},
+		ID:         "build",
+		ToolName:   "bash",
+		Run:        1,
+		State:      tasks.Failed,
+		Failure:    "exit status 1",
+		Output:     "main.go:12: undefined: run\n",
 	}
 
-	narrow := submittedContentRows(message, 30, false, link.Roots{})
-	for _, row := range narrow {
-		if style.Width(row) > 30 {
-			t.Errorf("row %q is wider than 30 columns", style.Plain(row))
+	wide := drawnTaskRow(snapshot, true, 80)
+	if got, want := style.Plain(wide), "Building every package once more build (bash) ✗ exited 1"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if !strings.HasPrefix(wide, style.Reasoning("Building every package once more")) {
+		t.Errorf("the intent is not drawn like a call row's intent in %q", wide)
+	}
+
+	for _, columns := range []int{40, 20} {
+		narrow := drawnTaskRow(snapshot, true, columns)
+		if style.Width(narrow) > columns {
+			t.Errorf("row %q is wider than %d columns", style.Plain(narrow), columns)
 		}
-	}
-	if joined := style.Plain(strings.Join(narrow, " ")); !strings.Contains(strings.Join(strings.Fields(joined), " "), "exited 1 (Building every package once more)") {
-		t.Errorf("the wrapped status lost its intent: %q", joined)
+		for _, fact := range []string{"build", "✗", "exited 1"} {
+			if !strings.Contains(style.Plain(narrow), fact) {
+				t.Errorf("the row %q at %d columns lost %q", style.Plain(narrow), columns, fact)
+			}
+		}
 	}
 }
 
-func TestASuccessfulTaskNoticePutsItsDurationBeforeItsIntent(t *testing.T) {
+func TestATaskRowShortensItsIntentBeforeItsNameAndOutcome(t *testing.T) {
 	startedAt := time.Date(2026, time.October, 25, 12, 0, 0, 0, time.UTC)
-	ended := taskrecord.EndedEvent(tasks.Conclusion{
-		Snapshot: tasks.Snapshot{
-			Invocation: &tasks.Invocation{Arguments: `{"intent":"Correcting the golden fixture regeneration"}`},
-			ID:         "golden-1",
-			ToolName:   "offload",
-			Run:        1,
-			State:      tasks.Done,
-			StartedAt:  startedAt,
-			EndedAt:    startedAt.Add(8*time.Minute + 10*time.Second),
+	for _, test := range []struct {
+		name     string
+		snapshot tasks.Snapshot
+		columns  int
+		want     string
+	}{
+		{
+			name: "respawn limit",
+			snapshot: tasks.Snapshot{
+				Invocation:            &tasks.Invocation{Arguments: `{"intent":"Rebuilding the site whenever a source changes"}`},
+				ID:                    "watch",
+				ToolName:              "bash",
+				Run:                   5,
+				State:                 tasks.Failed,
+				Failure:               "exit status 1",
+				IsRespawnLimitReached: true,
+				StartedAt:             startedAt,
+				EndedAt:               startedAt.Add(time.Second),
+			},
+			columns: 100,
+			want:    "watch (bash) run 5 ✗ exited 1; respawning stopped after 3 runs in a row each ended within 2s",
 		},
-		IsFinal: true,
-	})
-	notices, _ := DrawnNotices(ended, NoticeDrawing{Introductions: NewIntroductions()})
-	message := submittedMessage{text: notices[0].Text, kind: sentHarnessSubmission, mark: notices[0].Mark, intent: notices[0].Intent, toolName: notices[0].ToolName}
-	rows := submittedContentRows(message, 100, false, link.Roots{})
-	if got := strings.TrimSpace(style.Plain(rows[0])); got != "⚙️ Task golden-1 (offload) finished after 8m 10s (Correcting the golden fixture regeneration)" {
-		t.Errorf("got %q", got)
+		{
+			name: "respawn limit with room for some intent",
+			snapshot: tasks.Snapshot{
+				Invocation:            &tasks.Invocation{Arguments: `{"intent":"Rebuilding the site whenever a source changes"}`},
+				ID:                    "watch",
+				ToolName:              "bash",
+				Run:                   5,
+				State:                 tasks.Failed,
+				Failure:               "exit status 1",
+				IsRespawnLimitReached: true,
+				StartedAt:             startedAt,
+				EndedAt:               startedAt.Add(time.Second),
+			},
+			columns: 120,
+			want:    "Rebuilding the site whenev… watch (bash) run 5 ✗ exited 1; respawning stopped after 3 runs in a row each ended within 2s",
+		},
+		{
+			name: "time limit",
+			snapshot: tasks.Snapshot{
+				Invocation: &tasks.Invocation{Arguments: `{"intent":"Waiting for the deployment to finish rolling"}`},
+				ID:         "deploy-wait",
+				ToolName:   "bash",
+				Run:        1,
+				State:      tasks.TimedOut,
+				Failure:    "5m time limit reached",
+				StartedAt:  startedAt,
+				EndedAt:    startedAt.Add(5 * time.Minute),
+			},
+			columns: 80,
+			want:    "Waiting for the deploy… deploy-wait (bash) – 5m timed out; 5m time limit reached",
+		},
+		{
+			name: "no room for an intent",
+			snapshot: tasks.Snapshot{
+				Invocation: &tasks.Invocation{Arguments: `{"intent":"Waiting for the deployment to finish rolling"}`},
+				ID:         "deploy-wait",
+				ToolName:   "bash",
+				Run:        1,
+				State:      tasks.TimedOut,
+				Failure:    "5m time limit reached",
+				StartedAt:  startedAt,
+				EndedAt:    startedAt.Add(5 * time.Minute),
+			},
+			columns: 64,
+			want:    "deploy-wait (bash) – 5m timed out; 5m time limit reached",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			row := drawnTaskRow(test.snapshot, true, test.columns)
+			if style.Width(row) > test.columns {
+				t.Errorf("row %q is wider than %d columns", style.Plain(row), test.columns)
+			}
+			if got := style.Plain(row); got != test.want {
+				t.Errorf("got  %q\nwant %q", got, test.want)
+			}
+		})
 	}
 }
 
-func TestATaskNoticeWithoutAnIntentEndsAtItsStatus(t *testing.T) {
-	ended := taskrecord.EndedEvent(tasks.Conclusion{
-		Snapshot: tasks.Snapshot{
-			Invocation: &tasks.Invocation{Arguments: `{"pattern":"func Run"}`},
-			ID:         "search",
-			ToolName:   "grep",
-			Run:        1,
-			State:      tasks.Done,
-		},
-		IsFinal: true,
-	})
-	notices, _ := DrawnNotices(ended, NoticeDrawing{Introductions: NewIntroductions()})
-	rows := submittedContentRows(submittedMessage{text: notices[0].Text, kind: sentHarnessSubmission, mark: notices[0].Mark, intent: notices[0].Intent, toolName: notices[0].ToolName}, 80, false, link.Roots{})
-	if got := strings.TrimSpace(style.Plain(rows[0])); got != "⚙️ Task search (grep) finished" {
-		t.Errorf("got %q", got)
+func TestATaskRowKeepsControlCharactersInItsIntentAndToolOffTheTerminal(t *testing.T) {
+	snapshot := tasks.Snapshot{
+		Invocation: &tasks.Invocation{Arguments: `{"intent":"Line one\nline two \u001b]0;title\u0007 tail"}`},
+		ID:         "build",
+		ToolName:   "ba\x1b[31msh\n",
+		Run:        1,
+		State:      tasks.Failed,
+		Failure:    "exit status 1",
+	}
+	completion, _ := taskrecord.CompletionOf(taskrecord.EndedEvent(tasks.Conclusion{Snapshot: snapshot, IsFinal: true}))
+	rows := taskRow(completion, "").Rows(80)
+	if len(rows) != 1 || strings.ContainsAny(rows[0], "\n\a") || strings.Contains(rows[0], "\x1b]") {
+		t.Fatalf("the row carries the intent's control characters: %q", rows)
+	}
+	if got, want := style.Plain(rows[0]), "Line one line two tail build (bash) ✗ exited 1"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestATaskRowShowsADurationAsACallRowDoes(t *testing.T) {
+	startedAt := time.Date(2026, time.October, 25, 12, 0, 0, 0, time.UTC)
+	snapshot := tasks.Snapshot{
+		Invocation: &tasks.Invocation{Arguments: `{"intent":"Correcting the golden fixture regeneration"}`},
+		ID:         "golden-1",
+		ToolName:   "offload",
+		Run:        1,
+		State:      tasks.Done,
+		StartedAt:  startedAt,
+		EndedAt:    startedAt.Add(8*time.Minute + 10*time.Second),
+	}
+	if got, want := style.Plain(drawnTaskRow(snapshot, true, 100)), "Correcting the golden fixture regeneration golden-1 (offload) ✓ 8m 10s"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestATaskRowWithoutAnIntentStartsAtItsName(t *testing.T) {
+	snapshot := tasks.Snapshot{Invocation: &tasks.Invocation{Arguments: `{"pattern":"func Run"}`}, ID: "search", ToolName: "grep", Run: 1, State: tasks.Done}
+	if got, want := style.Plain(drawnTaskRow(snapshot, true, 80)), "search (grep) ✓"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestATaskRowSaysAStateItHasNoMarkFor(t *testing.T) {
+	snapshot := tasks.Snapshot{ID: "watch", ToolName: "bash", Run: 2, State: tasks.TimedOut}
+	if got, want := style.Plain(drawnTaskRow(snapshot, false, 80)), "watch (bash) run 2 – timed out; respawning"; got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 

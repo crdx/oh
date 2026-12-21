@@ -1164,7 +1164,7 @@ func (self *App) settlePendingInput() {
 	self.settledNotes = append(self.settledNotes, self.pendingNotices.modelNotes()...)
 	self.markAccessTold()
 
-	wasShown := self.pendingNotices.block != nil
+	wasShown := self.pendingNotices.block != nil && !self.screen.DiscardBlock(self.pendingNotices.block)
 	for _, item := range self.pendingNotices.items {
 		if item.state.Kind == "" {
 			continue
@@ -1177,10 +1177,12 @@ func (self *App) settlePendingInput() {
 		}
 	}
 
-	if self.pendingNotices.block != nil {
+	if wasShown {
 		self.pendingNotices.renderer.MarkSent()
 		self.screen.RefreshBlock(self.pendingNotices.block)
-		self.screen.SealBlock(self.pendingNotices.block)
+	}
+	if self.pendingNotices.block != nil {
+		self.screen.Seal()
 	}
 	self.pendingNotices = pendingNotices{}
 }
