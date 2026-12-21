@@ -22,7 +22,8 @@ const (
 	tokenURL     = "https://auth.openai.com/oauth/token" //nolint:gosec // an address, not a credential
 	clientID     = "app_EMoamEEZ73f0CkXaXp7hrann"
 	callbackHost = "127.0.0.1:1455"
-	redirectURL  = "http://localhost:1455/auth/callback"
+	callbackPath = "/auth/callback"
+	redirectURL  = "http://localhost:1455" + callbackPath
 	Scope        = "openid profile email offline_access api.connectors.read api.connectors.invoke"
 )
 
@@ -46,7 +47,7 @@ func LoginWithRedirect(
 	address := authoriseAddress(verifier, state)
 	presentAddress(address)
 
-	code, err := oauth.WaitForCode(ctx, listener, "", state, redirects)
+	code, err := oauth.WaitForCode(ctx, listener, callbackPath, state, redirects)
 	if err != nil {
 		return err
 	}

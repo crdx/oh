@@ -97,7 +97,7 @@ func WaitForCode(
 	server := &http.Server{
 		ReadHeaderTimeout: 10 * time.Second,
 		Handler: http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-			if path != "" && request.URL.Path != path {
+			if request.URL.Path != path {
 				http.Error(writer, "not found", http.StatusNotFound)
 
 				return

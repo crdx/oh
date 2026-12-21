@@ -108,7 +108,7 @@ func TestWaitForCodeAcceptsAPastedRedirect(t *testing.T) {
 	}
 }
 
-func TestWaitForCodeWithoutAPathAcceptsAnyPath(t *testing.T) {
+func TestWaitForCodeKeepsWaitingThroughARequestForAnotherPath(t *testing.T) {
 	var listenConfig net.ListenConfig
 
 	listener, err := listenConfig.Listen(t.Context(), "tcp", "127.0.0.1:0")
@@ -116,25 +116,41 @@ func TestWaitForCodeWithoutAPathAcceptsAnyPath(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	result := make(chan string, 1)
+	result := make(chan struct {
+		code string
+		err  error
+	}, 1)
 	go func() {
-		code, _ := WaitForCode(t.Context(), listener, "", "expected", nil)
-		result <- code
+		code, err := WaitForCode(t.Context(), listener, "/callback", "expected", nil)
+		result <- struct {
+			code string
+			err  error
+		}{code: code, err: err}
 	}()
 
-	address := fmt.Sprintf("http://%s/auth/callback?code=accepted&state=expected", listener.Addr())
-	request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, address, nil)
-	if err != nil {
-		t.Fatal(err)
+	for _, visit := range []struct {
+		path string
+		want int
+	}{
+		{"/favicon.ico", http.StatusNotFound},
+		{"/callback?code=accepted&state=expected", http.StatusOK},
+	} {
+		request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, fmt.Sprintf("http://%s%s", listener.Addr(), visit.path), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response, err := http.DefaultClient.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = response.Body.Close()
+		if response.StatusCode != visit.want {
+			t.Errorf("%s answered %d, want %d", visit.path, response.StatusCode, visit.want)
+		}
 	}
 
-	response, err := http.DefaultClient.Do(request)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_ = response.Body.Close()
-
-	if code := <-result; code != "accepted" {
-		t.Errorf("got code %q", code)
+	got := <-result
+	if got.err != nil || got.code != "accepted" {
+		t.Errorf("got code %q and %v, want the code after the stray request", got.code, got.err)
 	}
 }
