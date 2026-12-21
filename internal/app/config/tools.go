@@ -48,6 +48,7 @@ type CustomParameter struct {
 	Kind        string   `toml:"kind"`
 	Description string   `toml:"description"`
 	Values      []string `toml:"values"`
+	Example     string   `toml:"example"`
 	IsOptional  bool     `toml:"optional"`
 	IsEditable  bool     `toml:"editable"`
 }
@@ -244,6 +245,7 @@ func (self Config) declare(name string) (command.Declaration, error) {
 			Kind:        command.Kind(parameter.Kind),
 			Description: parameter.Description,
 			Values:      parameter.Values,
+			Example:     parameter.Example,
 			IsOptional:  parameter.IsOptional,
 			IsEditable:  parameter.IsEditable,
 		})

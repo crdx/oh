@@ -33,9 +33,10 @@ const (
 	KindBoolean Kind = "boolean"
 	KindStrings Kind = "strings"
 	KindEnum    Kind = "enum"
+	KindIntent  Kind = "intent"
 )
 
-var kinds = []Kind{KindString, KindInteger, KindBoolean, KindStrings, KindEnum}
+var kinds = []Kind{KindString, KindInteger, KindBoolean, KindStrings, KindEnum, KindIntent}
 
 const (
 	defaultApprovalTimeout = 5 * time.Minute
@@ -59,6 +60,7 @@ type Parameter struct {
 	Kind        Kind
 	Description string
 	Values      []string
+	Example     string
 	IsOptional  bool
 	IsEditable  bool
 }
@@ -204,7 +206,7 @@ func (self Declaration) buildSchema() (tool.Schema, error) {
 		if schema.Find(declaration.Name) != nil {
 			return nil, fmt.Errorf("%s is declared twice", declaration.Name)
 		}
-		if strings.TrimSpace(declaration.Description) == "" {
+		if declaration.Kind != KindIntent && strings.TrimSpace(declaration.Description) == "" {
 			return nil, fmt.Errorf("%s has no description", declaration.Name)
 		}
 
@@ -234,6 +236,10 @@ func (self Parameter) build() (tool.Parameter, error) {
 		return tool.Parameter{}, fmt.Errorf("%s is not an enum, so it takes no values", self.Name)
 	}
 
+	if self.Kind != KindIntent && self.Example != "" {
+		return tool.Parameter{}, fmt.Errorf("%s is not an intent, so it takes no example", self.Name)
+	}
+
 	var parameter tool.Parameter
 
 	switch self.Kind {
@@ -250,6 +256,11 @@ func (self Parameter) build() (tool.Parameter, error) {
 			return tool.Parameter{}, fmt.Errorf("%s is an enum, so it needs values", self.Name)
 		}
 		parameter = tool.Enum(self.Name, self.Description, self.Values...)
+	case KindIntent:
+		if self.Name != tool.IntentName {
+			return tool.Parameter{}, fmt.Errorf("%s is an intent, so it must be called %s", self.Name, tool.IntentName)
+		}
+		parameter = tool.Intent(self.Description, self.Example)
 	}
 
 	if self.IsOptional {

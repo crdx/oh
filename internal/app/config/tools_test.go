@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/command"
 )
 
@@ -38,6 +39,28 @@ func configWithACustomTool(t *testing.T, body string) (Config, string) {
 	}
 
 	return config, directory
+}
+
+func TestACustomToolAsksForAnIntentByKind(t *testing.T) {
+	config, _ := configWithACustomTool(t, `
+		[tool.weather]
+		description = "report the weather for a city"
+		command = ["./forecast"]
+		parameters = [
+			{ name = "intent", kind = "intent", description = "what this forecast is for", example = "Checking tomorrow for the walk" },
+			{ name = "city", kind = "string", description = "the city to report on" },
+		]
+	`)
+
+	tools, err := config.BuildCustomTools(command.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := tool.Intent("what this forecast is for", "Checking tomorrow for the walk").Description
+	if declared := tools[0].Schema().Find(tool.IntentName); declared == nil || declared.Description != want {
+		t.Errorf("got the parameter %#v, want one described as %q", declared, want)
+	}
 }
 
 func TestACustomToolBecomesAToolTheModelIsOffered(t *testing.T) {

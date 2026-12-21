@@ -679,7 +679,7 @@ func TestADeclarationIsRefusedForTheReasonItIsUnusable(t *testing.T) {
 		{
 			"unknown kind",
 			func(d *command.Declaration) { d.Parameters[0].Kind = "number" },
-			`environment has kind "number", which is not one of: string, integer, boolean, strings, enum`,
+			`environment has kind "number", which is not one of: string, integer, boolean, strings, enum, intent`,
 		},
 		{
 			"enum without values",
@@ -690,6 +690,16 @@ func TestADeclarationIsRefusedForTheReasonItIsUnusable(t *testing.T) {
 			"values on a plain kind",
 			func(d *command.Declaration) { d.Parameters[2].Values = []string{"one"} },
 			"retries is not an enum, so it takes no values",
+		},
+		{
+			"example on a plain kind",
+			func(d *command.Declaration) { d.Parameters[2].Example = "Deploying the release" },
+			"retries is not an intent, so it takes no example",
+		},
+		{
+			"intent under another name",
+			func(d *command.Declaration) { d.Parameters[1].Kind = command.KindIntent },
+			"dry_run is an intent, so it must be called intent",
 		},
 		{
 			"no parameter description",
