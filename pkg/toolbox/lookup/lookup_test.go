@@ -32,7 +32,7 @@ func allowLookup(context.Context, string) error { return nil }
 
 func TestACancelledLookupStopsBeforeItSearches(t *testing.T) {
 	searcher := &searchStub{output: "cited answer"}
-	call, err := New(func() bool { return true }, allowLookup, searcher).Parse(`{"query":"weather"}`)
+	call, err := New(func() bool { return true }, allowLookup, searcher).Parse(`{"query":"weather","intent":"Checking the weather for today"}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestACancelledLookupKeepsPartialOutput(t *testing.T) {
 		err:          context.Canceled,
 		beforeReturn: func() { cancel(stop.Because("user pressed escape")) },
 	}
-	call, err := New(func() bool { return true }, allowLookup, searcher).Parse(`{"query":"weather"}`)
+	call, err := New(func() bool { return true }, allowLookup, searcher).Parse(`{"query":"weather","intent":"Checking the weather for today"}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestACancelledLookupKeepsPartialOutput(t *testing.T) {
 
 func TestLookupDelegatesToTheConfiguredSearcher(t *testing.T) {
 	searcher := &searchStub{output: "cited answer"}
-	call, err := New(func() bool { return true }, allowLookup, searcher).Parse(`{"query":"current weather"}`)
+	call, err := New(func() bool { return true }, allowLookup, searcher).Parse(`{"query":"current weather","intent":"Checking the weather for today"}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func TestLookupDelegatesToTheConfiguredSearcher(t *testing.T) {
 
 func TestLookupReportsTheSearchersFailure(t *testing.T) {
 	failure := errors.New("search failed")
-	call, err := New(func() bool { return true }, allowLookup, &searchStub{err: failure}).Parse(`{"query":"weather"}`)
+	call, err := New(func() bool { return true }, allowLookup, &searchStub{err: failure}).Parse(`{"query":"weather","intent":"Checking the weather for today"}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestLookupReportsTheSearchersFailure(t *testing.T) {
 }
 
 func TestLookupRejectsAnEmptyQuery(t *testing.T) {
-	if _, err := New(func() bool { return true }, allowLookup, &searchStub{}).Parse(`{"query":"  "}`); err == nil {
+	if _, err := New(func() bool { return true }, allowLookup, &searchStub{}).Parse(`{"query":"  ","intent":"Checking the weather for today"}`); err == nil {
 		t.Error("expected an empty query to be rejected")
 	}
 }
@@ -124,7 +124,7 @@ func TestLookupIsAConcurrentTool(t *testing.T) {
 func TestLookupIsRefusedWithoutLookupAccess(t *testing.T) {
 	searcher := &searchStub{output: "cited answer"}
 
-	call, err := New(func() bool { return false }, allowLookup, searcher).Parse(`{"query":"weather"}`)
+	call, err := New(func() bool { return false }, allowLookup, searcher).Parse(`{"query":"weather","intent":"Checking the weather for today"}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +138,7 @@ func TestLookupIsRefusedWithoutLookupAccess(t *testing.T) {
 }
 
 func TestLookupReportsAnAnswerWithNoContent(t *testing.T) {
-	call, err := New(func() bool { return true }, allowLookup, &searchStub{}).Parse(`{"query":"weather"}`)
+	call, err := New(func() bool { return true }, allowLookup, &searchStub{}).Parse(`{"query":"weather","intent":"Checking the weather for today"}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,7 +156,7 @@ func TestARefusedLookupSearchesForNothing(t *testing.T) {
 		func() bool { return true },
 		func(context.Context, string) error { return refusal },
 		searcher,
-	).Parse(`{"query":"weather"}`)
+	).Parse(`{"query":"weather","intent":"Checking the weather for today"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -179,7 +179,7 @@ func TestALookupIsAskedAboutTheQueryItWasGiven(t *testing.T) {
 			return nil
 		},
 		&searchStub{output: "cited answer"},
-	).Parse(`{"query":"current weather"}`)
+	).Parse(`{"query":"current weather","intent":"Checking the weather for today"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -189,5 +189,46 @@ func TestALookupIsAskedAboutTheQueryItWasGiven(t *testing.T) {
 
 	if asked != "current weather" {
 		t.Errorf("got approval for %q, want the query", asked)
+	}
+}
+
+func TestALookupWithoutAnIntentIsRefused(t *testing.T) {
+	_, err := New(func() bool { return true }, allowLookup, &searchStub{}).Parse(`{"query":"weather"}`)
+
+	if err == nil || err.Error() != "intent is required" {
+		t.Fatalf("got %v, want the required-intent error", err)
+	}
+}
+
+func TestALookupMadeBeforeItTookAnIntentStillParses(t *testing.T) {
+	current := New(func() bool { return true }, allowLookup, &searchStub{})
+	frozen := tool.WithSnapshot(current, tool.Snapshot{
+		Definition: tool.Definition{
+			Name:        current.Name(),
+			Description: current.Description(),
+			Schema:      tool.Schema{tool.String("query", "web lookup query")},
+		},
+		Revision: current.Revision(),
+	})
+
+	call, err := frozen.Parse(`{"query":"weather"}`)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if rendering := call.Rendering(); rendering.Subject != "weather" || rendering.Intent != "" {
+		t.Errorf("got rendering %#v, want the query alone", rendering)
+	}
+}
+
+func TestTheIntentOfALookupReachesItsCallRow(t *testing.T) {
+	call, err := New(func() bool { return true }, allowLookup, &searchStub{}).
+		Parse(`{"query":"weather","intent":"checking the weather for today"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	rendering := call.Rendering()
+	if rendering.Intent != "Checking the weather for today" || rendering.Subject != "weather" || rendering.Kind != Name {
+		t.Errorf("got rendering %#v, want the spoken intent ahead of the query", rendering)
 	}
 }

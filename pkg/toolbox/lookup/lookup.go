@@ -8,12 +8,20 @@ import (
 
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/toolbox/bash"
+)
+
+const (
+	Name = "lookup"
+
+	intentDescription = `what you are finding out, as a 5 to 7 word phrase opening with a capitalised -ing verb, such as "Finding the newest Go release notes"`
 )
 
 var ErrWithheld = tool.Refused("lookup access not granted").Guide("The user can grant it with ctrl+x l.")
 
 type Args struct {
-	Query string `json:"query"`
+	Query  string `json:"query"`
+	Intent string `json:"intent,omitempty"`
 }
 
 type Searcher interface {
@@ -27,10 +35,11 @@ func New(
 ) tool.Tool {
 	return tool.Implement(
 		tool.Definition{
-			Name:        "lookup",
+			Name:        Name,
 			Description: "search the web using OpenAI and return a cited answer",
 			Schema: tool.Schema{
 				tool.String("query", "web lookup query"),
+				tool.String("intent", intentDescription),
 			},
 		},
 		Describe,
@@ -77,7 +86,7 @@ func New(
 }
 
 func Describe(args Args) tool.CallRendering {
-	return tool.CallRendering{Kind: "lookup", Subject: args.Query}
+	return tool.CallRendering{Kind: Name, Subject: args.Query, Intent: bash.SpokenIntent(args.Intent)}
 }
 
 func validate(args Args) error {

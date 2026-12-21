@@ -13,9 +13,9 @@ prompt = "look up the latest Go release, then answer"
 event = [
     '''{"type":"response.created","response":{"status":"in_progress"}}''',
     '''{"type":"response.output_item.added","item":{"id":"call-item-1","type":"function_call","call_id":"call-1","name":"lookup","arguments":""}}''',
-    '''{"type":"response.function_call_arguments.delta","item_id":"call-item-1","delta":"{\"query\":\"latest Go release\"}"}''',
-    '''{"type":"response.function_call_arguments.done","item_id":"call-item-1","arguments":"{\"query\":\"latest Go release\"}"}''',
-    '''{"type":"response.output_item.done","item":{"id":"call-item-1","type":"function_call","call_id":"call-1","name":"lookup","arguments":"{\"query\":\"latest Go release\"}"}}''',
+    '''{"type":"response.function_call_arguments.delta","item_id":"call-item-1","delta":"{\"query\":\"latest Go release\",\"intent\":\"Finding the newest Go release\"}"}''',
+    '''{"type":"response.function_call_arguments.done","item_id":"call-item-1","arguments":"{\"query\":\"latest Go release\",\"intent\":\"Finding the newest Go release\"}"}''',
+    '''{"type":"response.output_item.done","item":{"id":"call-item-1","type":"function_call","call_id":"call-1","name":"lookup","arguments":"{\"query\":\"latest Go release\",\"intent\":\"Finding the newest Go release\"}"}}''',
     '''{"type":"response.completed","response":{"status":"completed"}}''',
 ]
 
