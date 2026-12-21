@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"unicode"
 
 	"mvdan.cc/sh/v3/syntax"
 
@@ -38,18 +37,6 @@ type Args struct {
 
 const Name = "bash"
 
-const IntentDescription = `what you are doing, as a 5 to 7 word phrase opening with a capitalised -ing verb, such as "Regenerating every golden in the scratch copy"`
-
-func SpokenIntent(intent string) string {
-	runes := []rune(strings.TrimSpace(intent))
-	if len(runes) == 0 {
-		return ""
-	}
-
-	runes[0] = unicode.ToUpper(runes[0])
-	return string(runes)
-}
-
 func New(
 	root *file.Root,
 	buildPolicy func(context.Context) (sandbox.Policy, error),
@@ -59,7 +46,7 @@ func New(
 ) tool.Tool {
 	schema := tool.Schema{
 		tool.String("command", "the command line"),
-		tool.String("intent", IntentDescription),
+		tool.Intent("what you are doing", "Regenerating every golden in the scratch copy"),
 	}
 	if hasNetworkChoice {
 		schema = append(schema, tool.Enum(
@@ -85,7 +72,7 @@ func New(
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
 			isHostNetwork := hasNetworkChoice && args.Network == HostNetwork
 			if isHostNetwork {
-				if err := approveNetwork(ctx, args.Command, SpokenIntent(args.Intent)); err != nil {
+				if err := approveNetwork(ctx, args.Command, tool.SpokenIntent(args.Intent)); err != nil {
 					return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 				}
 			}
@@ -113,7 +100,7 @@ func ProtectedPolicy(policy sandbox.Policy) sandbox.Policy {
 
 func Describe(args Args) tool.CallRendering {
 	rendering := DescribeCommand(args.Command)
-	rendering.Intent = SpokenIntent(args.Intent)
+	rendering.Intent = tool.SpokenIntent(args.Intent)
 	if args.Network == HostNetwork {
 		rendering.Kind = hostNetworkRenderingKind
 	}

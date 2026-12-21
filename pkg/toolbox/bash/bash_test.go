@@ -277,21 +277,6 @@ func TestTheIntentReachesTheCallRow(t *testing.T) {
 	}
 }
 
-func TestTheIntentOpensWithACapitalLikeReasoning(t *testing.T) {
-	for intent, want := range map[string]string{
-		"running every test":  "Running every test",
-		"Running every test":  "Running every test",
-		"  checking around  ": "Checking around",
-		"élan checking":       "Élan checking",
-		"API checks only":     "API checks only",
-		"":                    "",
-	} {
-		if got := bash.SpokenIntent(intent); got != want {
-			t.Errorf("%q: got %q, want %q", intent, got, want)
-		}
-	}
-}
-
 func TestAnEmptyCommandIsRefusedDuringParsing(t *testing.T) {
 	call, err := fixedShell(nil, func() sandbox.Policy { return sandbox.Policy{} }).
 		Parse(`{"intent":"try it","command":"   "}`)

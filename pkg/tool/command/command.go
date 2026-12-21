@@ -306,7 +306,7 @@ func describe(arguments tool.Arguments, subject string) tool.CallRendering {
 	var values []string
 
 	for _, parameter := range arguments.Schema() {
-		isIntent := parameter.Name == "intent" && parameter.Type == tool.TypeString
+		isIntent := parameter.Name == tool.IntentName && parameter.Type == tool.TypeString
 		isCommand := parameter.Name == "command" && parameter.Type == tool.TypeString
 		if isIntent || isCommand {
 			if subject == parameter.Name {
@@ -317,7 +317,7 @@ func describe(arguments tool.Arguments, subject string) tool.CallRendering {
 			}
 			text := arguments.GetString(parameter.Name)
 			if isIntent {
-				rendering.Intent = bash.SpokenIntent(text)
+				rendering.Intent = tool.SpokenIntent(text)
 			} else {
 				rendering.Continuation = []tool.CallRendering{bash.DescribeCommand(text)}
 			}

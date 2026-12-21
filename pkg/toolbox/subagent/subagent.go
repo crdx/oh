@@ -12,7 +12,6 @@ import (
 
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/pkg/tool"
-	"crdx.org/oh/pkg/toolbox/bash"
 )
 
 const Name = "subagent"
@@ -63,6 +62,8 @@ type Manager interface {
 }
 
 func New(manager Manager, isAllowed func() bool) tool.Tool {
+	groupIntent := tool.Intent("what this group of subagents is for", "Reviewing every package for missed errors").Optional()
+	groupIntent.Description += " (for start)"
 	definition := tool.Definition{
 		Name: Name,
 		Description: "start independent subagents with a shared optional system prompt and individual tasks, " +
@@ -93,12 +94,12 @@ func New(manager Manager, isAllowed func() bool) tool.Tool {
 			tool.StringArray("names", "the subagents for status, output, or stop, by name or alias; empty means all of them").Optional(),
 			tool.String("name", "the subagent to send a message to, by name or alias (for send); absent means every running subagent").Optional(),
 			tool.String("message", "the message to send (for send)").Optional(),
-			tool.String("intent", "what this group of subagents is for, as a 5 to 7 word phrase opening with a capitalised -ing verb, such as \"Reviewing every package for missed errors\" (for start)").Optional(),
+			groupIntent,
 			tool.String("system_prompt", "the only instructions every subagent shares, beside a short description of its sandbox (for start)").Optional(),
 			tool.ObjectArray("subagents", "one task per independent subagent (for start)", tool.Schema{
 				tool.String("model", "one selection exactly as action=models lists it"),
 				tool.String("prompt", "the whole task for this subagent, with whatever context it needs"),
-				tool.String("intent", "what this subagent is for, as a 5 to 7 word phrase opening with a capitalised -ing verb, such as \"Reviewing the parser for missed errors\""),
+				tool.Intent("what this subagent is for", "Reviewing the parser for missed errors"),
 				tool.String("workspace", "the subagent's read-only workspace, any directory you can read outside your /tmp; absent means yours").Optional(),
 				tool.String("name", "an optional alias of your own for this subagent, unique in this session, which works anywhere its given name does").Optional(),
 			}).Optional(),
@@ -121,7 +122,7 @@ func act(ctx context.Context, manager Manager, args Args) (string, error) {
 	case Start:
 		tasks := slices.Clone(args.Subagents)
 		for index := range tasks {
-			tasks[index].Intent = bash.SpokenIntent(tasks[index].Intent)
+			tasks[index].Intent = tool.SpokenIntent(tasks[index].Intent)
 			tasks[index].Alias = strings.TrimSpace(tasks[index].Alias)
 		}
 		return manager.Start(ctx, args.SystemPrompt, tasks)
@@ -154,7 +155,7 @@ func Describe(args Args) tool.CallRendering {
 	switch args.Action {
 	case Start:
 		rendering.Subject = startSubject(args)
-		rendering.Intent = bash.SpokenIntent(args.Intent)
+		rendering.Intent = tool.SpokenIntent(args.Intent)
 	case Send:
 		rendering.Subject = args.Name
 		rendering.Mentions = mentions([]string{args.Name})
