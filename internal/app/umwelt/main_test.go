@@ -17920,6 +17920,7 @@ type sessionGoldenTurn struct {
 	CancelAfterToolRequest       int                     `toml:"cancel-after-tool-request"`
 	CancelAfterRetryNotice       int                     `toml:"cancel-after-retry-notice"`
 	ReplaceAfterToolRequest      string                  `toml:"replace-after-tool-request"`
+	ReplaceOnceTaskRuns          string                  `toml:"replace-once-task-runs"`
 	QueueAfterToolRequest        []string                `toml:"queue-after-tool-request"`
 	QueueAfterEachToolRequest    []string                `toml:"queue-after-each-tool-request"`
 	QueueAfterMessageDelta       []string                `toml:"queue-after-message-delta"`
@@ -17972,6 +17973,7 @@ func (self sessionGoldenScenario) usesTheInterface() bool {
 
 func (self sessionGoldenTurn) usesTheInterface() bool {
 	return self.ReplaceAfterToolRequest != "" ||
+		self.ReplaceOnceTaskRuns != "" ||
 		self.ToggleAfterMessageDelta != "" ||
 		self.ToggleAfterToolRequest != "" ||
 		self.ToggleAfterRetryNotice != "" ||
@@ -18478,6 +18480,7 @@ func newSessionGoldenPorts(sessionName string, hostnameTemplate string) *portgra
 func newSessionGoldenTaskManager(ctx context.Context) *tasks.Manager {
 	manager := tasks.New(ctx)
 	manager.TakeTimeFrom(func() time.Time { return time.Date(2026, time.August, 23, 14, 32, 9, 0, time.UTC) })
+	manager.SetDetachesOnStop(detachesOnStop)
 	return manager
 }
 
@@ -18974,6 +18977,36 @@ func (self *sessionGoldenGate) opened() <-chan struct{} {
 	}
 	self.waiters++
 	return self.open
+}
+
+func (self *sessionGoldenGate) isAwaited() bool {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+	return self.waiters > 0
+}
+
+func replaceOnceSessionGoldenTaskRuns(t *testing.T, testUmwelt *App, message string) {
+	t.Helper()
+
+	loaded, isLoaded := sessionGoldenGates.Load(t)
+	gate, isGate := loaded.(*sessionGoldenGate)
+	if !isLoaded || !isGate {
+		t.Fatal("a turn replaced once its task runs needs a detaching tool")
+	}
+	testUmwelt.tasks.SetForegroundLimit(time.Hour)
+	testUmwelt.queuedTurn.Replace(message)
+	stream := testUmwelt.currentTurn.Stream
+	ctx := t.Context()
+	go func() {
+		for !gate.isAwaited() {
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(time.Millisecond):
+			}
+		}
+		stream.Interrupt(interrupt.Because(interrupt.Replacement))
+	}()
 }
 
 func (self *sessionGoldenGate) release() {
@@ -20651,6 +20684,10 @@ func takeFirstSessionGoldenToolRequest(
 
 	if turn.ReplaceAfterToolRequest != "" {
 		testUmwelt.replaceTurn(turn.ReplaceAfterToolRequest)
+	}
+
+	if turn.ReplaceOnceTaskRuns != "" {
+		replaceOnceSessionGoldenTaskRuns(t, testUmwelt, turn.ReplaceOnceTaskRuns)
 	}
 
 	for _, queued := range turn.QueueAfterToolRequest {

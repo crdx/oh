@@ -1,0 +1,18 @@
+
+ run the slow tests as checks
+
+
+$ bash backgrounded (named "checks"); end your turn to wait
+checks (bash) ✓
+
+
+ leave them running and tell me what they cover
+
+
+They cover the slow paths, and they have now passed.
+
+
+ did my message stop the tests
+
+
+No, they carried on in the background and passed.

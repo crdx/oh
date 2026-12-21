@@ -1,0 +1,18 @@
+\e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m run the slow tests as checks                                                                       \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\r
+\e]8;;oh://tool-result?call=toolu_1&session=tame-impala\e\\\e[38;2;129;162;190m$\e[0m\e]8;;\e\\ \e[38;2;192;128;80mbash\e[0m \e[38;2;150;152;150mbackgrounded (named "checks"); end your turn to wait\e[0m\r
+\e]8;;oh://task-result?ended=1787495529000000000&run=1&session=tame-impala&task=checks\e\\\e[38;2;192;128;80mchecks\e[0m\e]8;;\e\\ \e[38;2;150;152;150m(bash)\e[0m \e[38;2;76;154;44m✓\e[0m\r
+\r
+\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m leave them running and tell me what they cover                                                     \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\r
+They cover the slow paths, and they have now passed.\e[?25h\e[?2026l\r
+\r
+\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[48;2;52;53;65m did my message stop the tests                                                                      \e[0m\r
+\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e[?2026h\e[?25l\e[?7l\r\e[K\r
+No, they carried on in the background and passed.\e[K\r\e[49C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[49C\e[?25h\e[?2026l\r
