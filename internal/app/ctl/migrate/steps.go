@@ -55,6 +55,7 @@ var steps = map[int]step{
 	24: {migrateJournal: dropEventsOf(legacyCacheRebuild)},
 	25: {migrateLine: currentKindsReplaceOldKinds},
 	26: {migrateJournal: tasksNameTheCallsThatRanThem},
+	27: {migrateLine: startsForgetTheIntentsOfTheirSubagents},
 }
 
 var legacyGrantAccess = map[string]string{

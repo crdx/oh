@@ -116,6 +116,7 @@ func readmeReaderIn(request sim.Request) string {
 func delegatingResponder(firstChildCall sim.Call) sim.Responder {
 	start := encodedArguments(subagent.Args{
 		Action: subagent.Start,
+		Intent: "Sharing the work out",
 		Subagents: []subagent.Task{
 			{Model: "opencode-go/deepseek-v4.1-flash@low", Prompt: "Read the README and quote it", Intent: "Quoting what the README says"},
 			{Model: "opencode-go/deepseek-v4.1-flash@high", Prompt: "Count the TODO items", Intent: "Counting the TODO items in docs", Workspace: secondWorkspace},
@@ -389,6 +390,7 @@ var interjector = regexp.MustCompile(`Subagent (\S+) interjects:`)
 func messagingResponder() sim.Responder {
 	start := encodedArguments(subagent.Args{
 		Action: subagent.Start,
+		Intent: "Sharing the work out",
 		Subagents: []subagent.Task{
 			{Model: "opencode-go/deepseek-v4.1-flash@low", Prompt: "Check the README", Intent: "Checking what the README says"},
 		},

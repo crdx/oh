@@ -46,10 +46,10 @@ func conversation() []agent.Event {
 			Kind:          agent.ToolCallRequestEvent,
 			ID:            "call-3",
 			Name:          "subagent",
-			Arguments:     `{"action":"start","subagents":[{"prompt":"x","intent":"Reading the spinner"},{"prompt":"y","intent":"Timing the beat"}]}`,
+			Arguments:     `{"action":"start","intent":"Checking the spinner two ways","subagents":[{"prompt":"x","intent":"Reading the spinner"},{"prompt":"y","intent":"Timing the beat"}]}`,
 			RenderingKind: "subagent_start",
 			Subject:       "2 subagents",
-			Intent:        "Reading the spinner; Timing the beat",
+			Intent:        "Checking the spinner two ways",
 			ReportsStatus: true,
 		},
 		{

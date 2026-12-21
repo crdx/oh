@@ -66,6 +66,7 @@ func readCallOf(path string) sim.Call {
 func cappingResponder(skillPath *string) sim.Responder {
 	start := encodedArguments(subagent.Args{
 		Action: subagent.Start,
+		Intent: "Sharing the work out",
 		Subagents: []subagent.Task{{
 			Model:  "opencode-go/deepseek-v4.1-flash@high",
 			Prompt: "Read the big file, the listing, and the probe skill",

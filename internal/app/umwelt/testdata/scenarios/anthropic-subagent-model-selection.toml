@@ -39,7 +39,7 @@ event = [
 event = [
     '''{"type":"message_start","message":{}}''',
     '''{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"toolu_2","name":"subagent","input":{}}}''',
-    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"subagents\":[{\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
+    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"intent\":\"Reviewing the parser for missed errors\",\"subagents\":[{\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
     '''{"type":"content_block_stop","index":0}''',
     '''{"type":"message_delta","delta":{"stop_reason":"tool_use"}}''',
     '''{"type":"message_stop"}''',
@@ -49,7 +49,7 @@ event = [
 event = [
     '''{"type":"message_start","message":{}}''',
     '''{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"toolu_3","name":"subagent","input":{}}}''',
-    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"subagents\":[{\"model\":\"anthropic/claude-opus-5-5@high\",\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
+    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"intent\":\"Reviewing the parser for missed errors\",\"subagents\":[{\"model\":\"anthropic/claude-opus-5-5@high\",\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
     '''{"type":"content_block_stop","index":0}''',
     '''{"type":"message_delta","delta":{"stop_reason":"tool_use"}}''',
     '''{"type":"message_stop"}''',
@@ -59,7 +59,7 @@ event = [
 event = [
     '''{"type":"message_start","message":{}}''',
     '''{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"toolu_fast","name":"subagent","input":{}}}''',
-    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"subagents\":[{\"model\":\"anthropic/claude-haiku-5-5@medium+fast\",\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
+    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"intent\":\"Reviewing the parser for missed errors\",\"subagents\":[{\"model\":\"anthropic/claude-haiku-5-5@medium+fast\",\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
     '''{"type":"content_block_stop","index":0}''',
     '''{"type":"message_delta","delta":{"stop_reason":"tool_use"}}''',
     '''{"type":"message_stop"}''',
@@ -69,7 +69,7 @@ event = [
 event = [
     '''{"type":"message_start","message":{}}''',
     '''{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"toolu_effort","name":"subagent","input":{}}}''',
-    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"subagents\":[{\"model\":\"anthropic/claude-haiku-5-5@high\",\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
+    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"intent\":\"Reviewing the parser for missed errors\",\"subagents\":[{\"model\":\"anthropic/claude-haiku-5-5@high\",\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
     '''{"type":"content_block_stop","index":0}''',
     '''{"type":"message_delta","delta":{"stop_reason":"tool_use"}}''',
     '''{"type":"message_stop"}''',
@@ -79,7 +79,7 @@ event = [
 event = [
     '''{"type":"message_start","message":{}}''',
     '''{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"toolu_4","name":"subagent","input":{}}}''',
-    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"subagents\":[{\"model\":\"anthropic/claude-haiku-5-5@medium\",\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
+    '''{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"action\":\"start\",\"intent\":\"Reviewing the parser for missed errors\",\"subagents\":[{\"model\":\"anthropic/claude-haiku-5-5@medium\",\"prompt\":\"Review the parser\",\"intent\":\"Reviewing the parser for missed errors\"}]}"}}''',
     '''{"type":"content_block_stop","index":0}''',
     '''{"type":"message_delta","delta":{"stop_reason":"tool_use"}}''',
     '''{"type":"message_stop"}''',

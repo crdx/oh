@@ -83,7 +83,7 @@ func TestACancelledSubagentRequestStopsBeforeTheManager(t *testing.T) {
 
 func TestEveryActionIsRefusedWithoutSubagentAccess(t *testing.T) {
 	for _, arguments := range []string{
-		`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x"}]}`,
+		`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x"}]}`,
 		`{"action":"send","name":"frugal-otter","message":"hello"}`,
 		`{"action":"status"}`,
 		`{"action":"output"}`,
@@ -117,7 +117,7 @@ func TestStartTakesIndependentObjectPrompts(t *testing.T) {
 			t.Errorf("schema %s omits %s", schema, required)
 		}
 	}
-	parsed, err := built.Parse(`{"action":"start","system_prompt":"review independently","subagents":[{"model":"anthropic/claude-opus-5","prompt":"same","intent":"reviewing the same thing"},{"model":"anthropic/claude-opus-5","prompt":"same","intent":"Reviewing it again","workspace":"/tmp/job"}]}`)
+	parsed, err := built.Parse(`{"action":"start","intent":"Sharing the work out","system_prompt":"review independently","subagents":[{"model":"anthropic/claude-opus-5","prompt":"same","intent":"reviewing the same thing"},{"model":"anthropic/claude-opus-5","prompt":"same","intent":"Reviewing it again","workspace":"/tmp/job"}]}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ func TestStartTakesIndependentObjectPrompts(t *testing.T) {
 
 func TestATaskNamedByTheModelHandsOnItsAlias(t *testing.T) {
 	manager := &fakeManager{}
-	parsed, err := New(manager, isGranted).Parse(`{"action":"start","subagents":[{"name":" core ","model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Doing y"}]}`)
+	parsed, err := New(manager, isGranted).Parse(`{"action":"start","intent":"Sharing the work out","subagents":[{"name":" core ","model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Doing y"}]}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,21 +235,21 @@ func TestTheDescriptionLeavesTheLimitToStartSinceItCanChange(t *testing.T) {
 func TestInvalidChildArgumentsAreRefused(t *testing.T) {
 	built := New(&fakeManager{}, isGranted)
 	for _, input := range []string{
-		`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":""}]}`,
-		`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x"}]}`,
-		`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":" "}]}`,
+		`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":""}]}`,
+		`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x"}]}`,
+		`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":" "}]}`,
 		`{"action":"status","wait_seconds":5}`,
-		`{"action":"start","subagents":[{"prompt":"x","intent":"Doing x"}]}`,
-		`{"action":"start","subagents":[{"model":" ","prompt":"x","intent":"Doing x"}]}`,
+		`{"action":"start","intent":"Sharing the work out","subagents":[{"prompt":"x","intent":"Doing x"}]}`,
+		`{"action":"start","intent":"Sharing the work out","subagents":[{"model":" ","prompt":"x","intent":"Doing x"}]}`,
 		`{"action":"status","names":["frugal-otter"],"subagents":[{"model":"anthropic/claude-opus-5","prompt":"x"}]}`,
 		`{"action":"send","name":"frugal-otter"}`,
 		`{"action":"send","message":" "}`,
-		`{"action":"start","names":["frugal-otter"],"subagents":[{"model":"anthropic/claude-opus-5","prompt":"x"}]}`,
+		`{"action":"start","intent":"Sharing the work out","names":["frugal-otter"],"subagents":[{"model":"anthropic/claude-opus-5","prompt":"x"}]}`,
 		`{"action":"list","names":["frugal-otter"]}`,
 		`{"action":"wait","name":"frugal-otter"}`,
 		`{"action":"wait"}`,
-		`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x","name":"core"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Doing y","name":" core "}]}`,
-		`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x","label":"core"}]}`,
+		`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x","name":"core"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Doing y","name":" core "}]}`,
+		`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x","label":"core"}]}`,
 	} {
 		if _, err := built.Parse(input); err == nil {
 			t.Errorf("accepted %s", input)
@@ -277,44 +277,62 @@ func TestEveryCallNamingSubagentsMentionsThem(t *testing.T) {
 			t.Errorf("%s mentioned %v, want %v", input, got, want)
 		}
 	}
-	single, err := built.Parse(`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"reading the parser"}]}`)
+	single, err := built.Parse(`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"reading the parser"}]}`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if intent := single.Rendering().Intent; intent != "Reading the parser" {
-		t.Errorf("a single spawn intended %q", intent)
+	if intent := single.Rendering().Intent; intent != "Sharing the work out" {
+		t.Errorf("a single spawn intended %q, want the intent of the start", intent)
 	}
-	several, err := built.Parse(`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Reading"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Writing"}]}`)
+	several, err := built.Parse(`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Reading"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Writing"}]}`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if intent := several.Rendering().Intent; intent != "Reading; Writing" {
-		t.Errorf("a spawn of several intended %q", intent)
+	if intent := several.Rendering().Intent; intent != "Sharing the work out" {
+		t.Errorf("a spawn of several intended %q, want the intent of the start", intent)
 	}
 }
 
-func TestAStartRowShowsSelectionsApartFromItsIntents(t *testing.T) {
+func TestAStartRowShowsSelectionsApartFromItsIntent(t *testing.T) {
 	built := New(&fakeManager{}, isGranted)
 	for _, test := range []struct {
 		input   string
 		subject string
-		intent  string
 	}{
 		{
-			`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"reading the readme"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Finding the parser"}]}`,
+			`{"action":"start","intent":"sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"reading the readme"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Finding the parser"}]}`,
 			"2 subagents · 2× anthropic/claude-opus-5",
-			"Reading the readme; Finding the parser",
 		},
-		{`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Reading the readme"}]}`, "subagent · anthropic/claude-opus-5", "Reading the readme"},
+		{`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Reading the readme"}]}`, "subagent · anthropic/claude-opus-5"},
 	} {
 		parsed, err := built.Parse(test.input)
 		if err != nil {
 			t.Fatal(err)
 		}
 		rendering := parsed.Rendering()
-		if rendering.Subject != test.subject || rendering.Intent != test.intent || rendering.Qualifier != "" {
+		if rendering.Subject != test.subject || rendering.Intent != "Sharing the work out" || rendering.Qualifier != "" {
 			t.Errorf("a start drew %q, intent %q, qualified %q", rendering.Subject, rendering.Intent, rendering.Qualifier)
 		}
+	}
+}
+
+func TestAStartMustSayWhatItIsFor(t *testing.T) {
+	built := New(&fakeManager{}, isGranted)
+	for _, input := range []string{
+		`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x"}]}`,
+		`{"action":"start","intent":"  ","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x"}]}`,
+	} {
+		if _, err := built.Parse(input); err == nil || err.Error() != "start requires a nonempty intent" {
+			t.Errorf("%s gave %v, want the start refused for its missing intent", input, err)
+		}
+	}
+	if _, err := built.Parse(`{"action":"status","intent":"Checking on everyone"}`); err == nil {
+		t.Error("an intent was accepted on a call that starts nothing")
+	}
+
+	recorded, isRendered := built.Render(`{"action":"start","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Doing x"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Doing y"}]}`)
+	if !isRendered || recorded.Subject != "2 subagents · 2× anthropic/claude-opus-5" || recorded.Intent != "" {
+		t.Errorf("a start recorded before it took an intent drew %#v (%t), want its subject and no intent", recorded, isRendered)
 	}
 }
 
@@ -351,6 +369,7 @@ func TestTheDescriptionAsksForAListedSelectionRatherThanProviderExceptions(t *te
 func TestABatchedStartShowsEveryChosenSelection(t *testing.T) {
 	rendering := Describe(Args{
 		Action: Start,
+		Intent: "sharing the review out",
 		Subagents: []Task{
 			{Model: "codex/gpt-6-luna@low", Intent: "Reviewing the parser"},
 			{Model: "opencode-go/step-5-preview-free@high", Intent: "Checking the tests"},
@@ -360,7 +379,7 @@ func TestABatchedStartShowsEveryChosenSelection(t *testing.T) {
 	if rendering.Subject != want {
 		t.Errorf("batch rendered %q, want %q", rendering.Subject, want)
 	}
-	if rendering.Intent != "Reviewing the parser; Checking the tests" {
+	if rendering.Intent != "Sharing the review out" {
 		t.Errorf("batch intended %q", rendering.Intent)
 	}
 }

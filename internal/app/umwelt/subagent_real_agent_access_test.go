@@ -318,6 +318,7 @@ func TestInProcessAChildOfAnUnconfinedParentCannotReadHostTmpWithRealAgentStates
 		}
 		start := encodedArguments(subagent.Args{
 			Action: subagent.Start,
+			Intent: "Sharing the work out",
 			Subagents: []subagent.Task{{
 				Model:  "opencode-go/deepseek-v4.1-flash@high",
 				Prompt: "Read " + hostFile,
@@ -346,6 +347,7 @@ func TestInProcessAChildOfAnUnconfinedParentCannotReadHostTmpWithRealAgentStates
 func TestInProcessTheParentChoosesEachSubagentsEffortWithRealAgentStates(t *testing.T) {
 	start := encodedArguments(subagent.Args{
 		Action: subagent.Start,
+		Intent: "Sharing the work out",
 		Subagents: []subagent.Task{
 			{Model: "opencode-go/deepseek-v4.1-flash@low", Prompt: "Read the README", Intent: "Quoting what the README says"},
 			{Model: "opencode-go/deepseek-v4.1-flash@high", Prompt: "Count the TODO items", Intent: "Counting the TODO items"},

@@ -37,7 +37,7 @@ event = [
 ]
 [[first.response]]
 event = [
-    '''{"type":"response.output_item.done","item":{"id":"call-item-44","type":"function_call","call_id":"toolu_2","name":"subagent","arguments":"{\"action\":\"start\",\"subagents\":[{\"model\":\"codex/gpt-5.6-sol@medium\",\"prompt\":\"Dump the log\",\"intent\":\"Dumping the whole log\"}]}"}}''',
+    '''{"type":"response.output_item.done","item":{"id":"call-item-44","type":"function_call","call_id":"toolu_2","name":"subagent","arguments":"{\"action\":\"start\",\"intent\":\"Dumping the whole log\",\"subagents\":[{\"model\":\"codex/gpt-5.6-sol@medium\",\"prompt\":\"Dump the log\",\"intent\":\"Dumping the whole log\"}]}"}}''',
     '''{"type":"response.completed","response":{"status":"completed"}}''',
 ]
 [[first.response]]

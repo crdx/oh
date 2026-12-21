@@ -1,11 +1,11 @@
-{"kind":"head","version":27,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"medium","system_prompt":"You are a test assistant.","tools":["lookup"],"tool_definitions":[{"name":"lookup","description":"search the web using OpenAI and return a cited answer","revision":"1","parameters":[{"name":"query","type":"string","description":"web lookup query"}]}]}}
+{"kind":"head","version":28,"meta":{"model":"deepseek-v4-pro","workspaceDir":"","provider":"chat","effort":"medium","system_prompt":"You are a test assistant.","tools":["lookup"],"tool_definitions":[{"name":"lookup","description":"search the web using OpenAI and return a cited answer","revision":"1","parameters":[{"name":"query","type":"string","description":"web lookup query"},{"name":"intent","type":"string","description":"what you are finding out, as a 5 to 7 word phrase opening with a capitalised -ing verb, such as \"Finding the newest Go release notes\""}]}]}}
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"user_message","text":"look up a topic the user will refuse"}}
-{"kind":"event","event":{"render":"current weather","kind":"tool_call_request","id":"call-1","name":"lookup","arguments":"{\"query\":\"current weather\"}"}}
+{"kind":"event","event":{"render":"current weather","intent":"Checking the weather for today","kind":"tool_call_request","id":"call-1","name":"lookup","arguments":"{\"query\":\"current weather\",\"intent\":\"Checking the weather for today\"}"}}
 {"kind":"event","event":{"kind":"tool_call_result","text":"The tool call did not run (user denied it).","id":"call-1","name":"lookup","status":"error","reason":"user denied it","stats":{"kind":"output","lines":1,"bytes":43}}}
 {"kind":"event","event":{"kind":"model_message","text":"I will not look that up then."}}
 {"kind":"item","payload":{"role":"user","content":"look up a topic the user will refuse"}}
-{"kind":"item","payload":{"role":"assistant","content":"","tool_calls":[{"id":"call-1","type":"function","function":{"name":"lookup","arguments":"{\"query\":\"current weather\"}"}}]}}
+{"kind":"item","payload":{"role":"assistant","content":"","tool_calls":[{"id":"call-1","type":"function","function":{"name":"lookup","arguments":"{\"query\":\"current weather\",\"intent\":\"Checking the weather for today\"}"}}]}}
 {"kind":"item","payload":{"role":"tool","content":"The tool call did not run (user denied it).","tool_call_id":"call-1"}}
 {"kind":"item","payload":{"role":"assistant","content":"I will not look that up then."}}
 {"kind":"turn_completion","turn":{}}

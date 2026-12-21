@@ -2298,3 +2298,43 @@ func TestFormatTwentySixMigrationRefusesUnreadableSessionMetadata(t *testing.T) 
 		t.Error("unreadable tool definitions were migrated")
 	}
 }
+
+func TestFormatTwentySevenMigrationForgetsTheIntentsAStartJoined(t *testing.T) {
+	directory, name := storedJournal(
+		t,
+		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":27,"id":"one","name":"tame-impala","meta":{}}`,
+		`{"kind":"event","event":{"kind":"tool_call_request","id":"1","name":"subagent","rendering_kind":"subagent_start",`+
+			`"intent":"Reading the readme; Finding the parser","render":"2 subagents",`+
+			`"arguments":"{\"action\":\"start\",\"subagents\":[{\"prompt\":\"x\",\"intent\":\"Reading the readme\"},{\"prompt\":\"y\",\"intent\":\"Finding the parser\"}]}"}}`,
+		`{"kind":"event","event":{"kind":"tool_call_request","id":"2","name":"subagent","rendering_kind":"subagent_start",`+
+			`"intent":"Reading the readme","render":"subagent",`+
+			`"arguments":"{\"action\":\"start\",\"subagents\":[{\"prompt\":\"x\",\"intent\":\"Reading the readme\"}]}"}}`,
+		`{"kind":"event","event":{"kind":"tool_call_request","id":"3","name":"subagent","rendering_kind":"subagent_status",`+
+			`"render":"all","arguments":"{\"action\":\"status\"}"}}`,
+		`{"kind":"event","event":{"kind":"tool_call_request","id":"4","name":"bash","rendering_kind":"bash",`+
+			`"intent":"Running every test","render":"go test ./...",`+
+			`"arguments":"{\"command\":\"go test ./...\",\"intent\":\"Running every test\"}"}}`,
+	)
+
+	if _, err := migrate.Session(options(directory), name); err != nil {
+		t.Fatal(err)
+	}
+
+	storedSession, err := store.Read(directory, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"1": "", "2": "", "3": "", "4": "Running every test"}
+	subjects := map[string]string{"1": "2 subagents", "2": "subagent", "3": "all", "4": "go test ./..."}
+	for _, event := range storedSession.Events {
+		if event.Kind != agent.ToolCallRequestEvent {
+			continue
+		}
+		if event.Intent != want[event.ID] {
+			t.Errorf("call %s stored the intent %q, want %q", event.ID, event.Intent, want[event.ID])
+		}
+		if event.Subject != subjects[event.ID] {
+			t.Errorf("call %s stored the subject %q, want %q", event.ID, event.Subject, subjects[event.ID])
+		}
+	}
+}

@@ -46,6 +46,7 @@ type Args struct {
 	Names        []string `json:"names,omitempty"`
 	Name         string   `json:"name,omitempty"`
 	Message      string   `json:"message,omitempty"`
+	Intent       string   `json:"intent,omitempty"`
 	SystemPrompt string   `json:"system_prompt,omitempty"`
 	Subagents    []Task   `json:"subagents,omitempty"`
 }
@@ -92,6 +93,7 @@ func New(manager Manager, isAllowed func() bool) tool.Tool {
 			tool.StringArray("names", "the subagents for status, output, or stop, by name or alias; empty means all of them").Optional(),
 			tool.String("name", "the subagent to send a message to, by name or alias (for send); absent means every running subagent").Optional(),
 			tool.String("message", "the message to send (for send)").Optional(),
+			tool.String("intent", "what this group of subagents is for, as a 5 to 7 word phrase opening with a capitalised -ing verb, such as \"Reviewing every package for missed errors\" (for start)").Optional(),
 			tool.String("system_prompt", "the only instructions every subagent shares, beside a short description of its sandbox (for start)").Optional(),
 			tool.ObjectArray("subagents", "one task per independent subagent (for start)", tool.Schema{
 				tool.String("model", "one selection exactly as action=models lists it"),
@@ -144,8 +146,6 @@ func act(ctx context.Context, manager Manager, args Args) (string, error) {
 
 var statusActions = []string{Start, Send, Status, Stop}
 
-const intentSeparator = "; "
-
 func Describe(args Args) tool.CallRendering {
 	rendering := tool.CallRendering{
 		Kind:          Name + "_" + args.Action,
@@ -154,7 +154,7 @@ func Describe(args Args) tool.CallRendering {
 	switch args.Action {
 	case Start:
 		rendering.Subject = startSubject(args)
-		rendering.Intent = startIntent(args)
+		rendering.Intent = bash.SpokenIntent(args.Intent)
 	case Send:
 		rendering.Subject = args.Name
 		rendering.Mentions = mentions([]string{args.Name})
@@ -224,16 +224,6 @@ func groupedSelections(tasks []Task) []string {
 	return selections
 }
 
-func startIntent(args Args) string {
-	intents := make([]string, 0, len(args.Subagents))
-	for _, task := range args.Subagents {
-		if intent := bash.SpokenIntent(task.Intent); intent != "" {
-			intents = append(intents, intent)
-		}
-	}
-	return strings.Join(intents, intentSeparator)
-}
-
 func everyOrAll(names []string, separator string) string {
 	if len(names) == 0 {
 		return "all"
@@ -270,6 +260,9 @@ func validate(args Args) error {
 		if len(args.Subagents) == 0 {
 			return errors.New("start requires a nonempty subagents list")
 		}
+		if strings.TrimSpace(args.Intent) == "" {
+			return errors.New("start requires a nonempty intent")
+		}
 		var aliases []string
 		for index, task := range args.Subagents {
 			if alias := strings.TrimSpace(task.Alias); alias != "" {
@@ -305,8 +298,8 @@ func validate(args Args) error {
 	if !isSend && (args.Name != "" || args.Message != "") {
 		return errors.New("name and message require action=send")
 	}
-	if !isStart && (args.SystemPrompt != "" || len(args.Subagents) != 0) {
-		return errors.New("system_prompt and subagents require action=start")
+	if !isStart && (args.Intent != "" || args.SystemPrompt != "" || len(args.Subagents) != 0) {
+		return errors.New("intent, system_prompt and subagents require action=start")
 	}
 	return nil
 }
