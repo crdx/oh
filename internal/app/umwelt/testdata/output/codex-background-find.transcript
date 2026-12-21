@@ -18,7 +18,7 @@ find Go files in the foreground, then find log files in the background
 
 ```
 find: *.go [ok, 1 line, 7B, call-1]
-find: *.log [info, 1 line, 50B, call-2]
+find: *.log [info, 1 line, 43B, call-2]
 ```
 
 ## Task run ended · +0s

@@ -2,7 +2,7 @@
  start named background work and publish its port
 
 
-Running command $ bash backgrounded (named "docs"); end your turn to wait Use http://127.82.233.168…
+Running command $ bash backgrounded as docs; end your turn to wait Use http://127.82.233.168:8000 f…
 
 
  🤖 Port 8000 is now forwarded to http://127.82.233.168:8000.

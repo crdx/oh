@@ -3,7 +3,7 @@
 
 
 Finding files find *.go 1L
-Finding files find *.log backgrounded (named "logs"); end your turn to wait
+Finding files find *.log backgrounded as logs; end your turn to wait
 logs (find) ✓
 
 The foreground search found main.go. The background search found server.log.

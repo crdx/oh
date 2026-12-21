@@ -66,7 +66,7 @@ func TestFindRunsInTheForegroundOrBackground(t *testing.T) {
 					t.Fatalf("find pending=%t, want %t: %s", result.IsPending, test.isBackground, result.Output)
 				}
 				if test.isBackground {
-					if !strings.Contains(result.Output, `backgrounded (named "find-1")`) {
+					if !strings.Contains(result.Output, `backgrounded as find-1`) {
 						t.Fatalf("find returned no task receipt: %s", result.Output)
 					}
 					time.Sleep(test.delay)

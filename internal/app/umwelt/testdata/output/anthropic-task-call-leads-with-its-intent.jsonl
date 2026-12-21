@@ -4,7 +4,7 @@
 {"kind":"event","event":{"render":"bash","intent":"Checking the working tree","kind":"tool_call_request","id":"toolu_tree","name":"bash","arguments":"{\"intent\":\"Checking the working tree\",\"task_name\":\"tree\"}"}}
 {"kind":"event","event":{"kind":"tool_call_result","task":"tree","text":"working tree clean","id":"toolu_tree","name":"bash","status":"success","stats":{"kind":"output","lines":1,"bytes":18}}}
 {"kind":"event","event":{"render":"bash","intent":"Building every package","kind":"tool_call_request","id":"toolu_0","name":"bash","arguments":"{\"intent\":\"Building every package\",\"background\":true}"}}
-{"kind":"event","event":{"kind":"tool_call_result","task":"bash-1","text":"backgrounded (named \"bash-1\"); end your turn to wait","id":"toolu_0","name":"bash","status":"info","stats":{"kind":"output","lines":1,"bytes":52}}}
+{"kind":"event","event":{"kind":"tool_call_result","task":"bash-1","text":"backgrounded as bash-1; end your turn to wait","id":"toolu_0","name":"bash","status":"info","stats":{"kind":"output","lines":1,"bytes":45}}}
 {"kind":"event","event":{"kind":"task_run_finished","name":"bash-1","state":{"snapshot":{"invocation":{"arguments":"{\"intent\":\"Building every package\"}"},"id":"bash-1","tool_name":"bash","run":1,"is_respawning":false,"state":"done","started_at":"2026-08-23T14:32:09Z","ended_at":"2026-08-23T14:32:09Z","output":"build finished","failure":""},"is_final":true}}}
 {"kind":"event","event":{"kind":"task_run_ended","name":"bash-1","state":{"snapshot":{"invocation":{"arguments":"{\"intent\":\"Building every package\"}"},"id":"bash-1","tool_name":"bash","run":1,"is_respawning":false,"state":"done","started_at":"2026-08-23T14:32:09Z","ended_at":"2026-08-23T14:32:09Z","output":"build finished","failure":""},"is_final":true}}}
 {"kind":"event","event":{"kind":"task_listing","state":[{"invocation":{"arguments":"{\"intent\":\"Building every package\"}"},"id":"bash-1","tool_name":"bash","run":1,"is_respawning":false,"state":"done","started_at":"2026-08-23T14:32:09Z","ended_at":"2026-08-23T14:32:09Z","output":"build finished","failure":""}]}}
@@ -17,7 +17,7 @@
 {"kind":"item","payload":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_tree","name":"bash","input":{"intent":"Checking the working tree","task_name":"tree"}}]}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_tree","content":"working tree clean"}]}}
 {"kind":"item","payload":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_0","name":"bash","input":{"intent":"Building every package","background":true}}]}}
-{"kind":"item","payload":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_0","content":"backgrounded (named \"bash-1\"); end your turn to wait"}]}}
+{"kind":"item","payload":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_0","content":"backgrounded as bash-1; end your turn to wait"}]}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"text","text":"\u003csystem-reminder\u003e\nTask `bash-1` finished after 0.0s\n\n```\nbuild finished\n```\n\u003c/system-reminder\u003e"}]}}
 {"kind":"item","payload":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"task","input":{"action":"status","name":"bash-1"}}]}}
 {"kind":"item","payload":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"bash-1: done"}]}}

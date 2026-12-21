@@ -3,7 +3,7 @@
 
 
 Running command $ bash 1L
-Running command $ bash backgrounded (named "bash-2"); end your turn to wait
+Running command $ bash backgrounded as bash-2; end your turn to wait
 bash-2 ✓
 
 The generated background task finished.

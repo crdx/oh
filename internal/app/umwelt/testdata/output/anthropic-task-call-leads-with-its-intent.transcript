@@ -18,7 +18,7 @@ check the working tree, start the build in the background, then check on both
 
 ```
 bash: bash [ok, 1 line, 18B, toolu_tree]
-bash: bash [info, 1 line, 52B, toolu_0]
+bash: bash [info, 1 line, 45B, toolu_0]
 ```
 
 ## Task run ended · +0s

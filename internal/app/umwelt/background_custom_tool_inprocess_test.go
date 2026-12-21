@@ -134,7 +134,7 @@ func TestInProcessBackgroundCustomToolCompletionWakesTheModel(t *testing.T) {
 	if len(results) != 1 || results[0].State != tasks.Done || !strings.Contains(results[0].Output, "forecast complete") {
 		t.Errorf("background command result was not retained: %+v", results)
 	}
-	if len(provider.toolResults) != 1 || !strings.Contains(provider.toolResults[0].Output, `backgrounded (named "weather-1"); end your turn to wait`) {
+	if len(provider.toolResults) != 1 || !strings.Contains(provider.toolResults[0].Output, `backgrounded as weather-1; end your turn to wait`) {
 		t.Errorf("background call returned unexpected result: %+v", provider.toolResults)
 	}
 }

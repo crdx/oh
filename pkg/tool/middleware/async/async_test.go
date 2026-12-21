@@ -45,7 +45,7 @@ func TestBackgroundCallReturnsAReceiptAndKeepsExecuting(t *testing.T) {
 			t.Fatal(err)
 		}
 		acknowledgement, err := call.Exec(t.Context())
-		if err != nil || !acknowledgement.IsPending || acknowledgement.Output != "backgrounded (named \"bash-1\"); end your turn to wait" {
+		if err != nil || !acknowledgement.IsPending || acknowledgement.Output != "backgrounded as bash-1; end your turn to wait" {
 			t.Errorf("got acknowledgement %+v, %v", acknowledgement, err)
 		}
 		if acknowledgement.Task != "bash-1" {
@@ -204,7 +204,7 @@ func TestAQueuedBackgroundReceiptDoesNotClaimTheTaskIsRunning(t *testing.T) {
 			t.Fatal(err)
 		}
 		receipt, err := call.Exec(t.Context())
-		if err != nil || receipt.Output != "backgrounded (named \"bash-1\"); end your turn to wait" || strings.Contains(receipt.Output, "is running") {
+		if err != nil || receipt.Output != "backgrounded as bash-1; end your turn to wait" || strings.Contains(receipt.Output, "is running") {
 			t.Errorf("queued call claimed to run: %+v, %v", receipt, err)
 		}
 		if snapshot, err := manager.Status("bash-1"); err != nil || snapshot.State != tasks.Queued {
@@ -280,8 +280,8 @@ func TestANamedLaunchTellsTheModelItsRun(t *testing.T) {
 		subject := async.Tool(heldTool(release, &runs), manager, async.Options{})
 		async.Bind(subject, subject.Schema())
 		want := []string{
-			"backgrounded (named \"docs\"); end your turn to wait",
-			"backgrounded (named \"docs\", run 2); end your turn to wait",
+			"backgrounded as docs; end your turn to wait",
+			"backgrounded as docs (run 2); end your turn to wait",
 		}
 		for _, expected := range want {
 			call, err := subject.Parse(`{"command":"serve docs","background":true,"task_name":"docs"}`)
@@ -313,7 +313,7 @@ func TestANamedForegroundCallHandsOffAfterTheForegroundLimitWithoutRestarting(t 
 		if elapsed := time.Since(startedAt); elapsed != tasks.ForegroundLimit {
 			t.Errorf("handoff took %s, want %s", elapsed, tasks.ForegroundLimit)
 		}
-		if err != nil || !receipt.IsPending || receipt.Output != "backgrounded (named \"build\"); end your turn to wait" {
+		if err != nil || !receipt.IsPending || receipt.Output != "backgrounded as build; end your turn to wait" {
 			t.Errorf("automatic handoff returned %+v, %v", receipt, err)
 		}
 		close(release)
@@ -347,7 +347,7 @@ func TestNamedBackgroundLaunchesPublishTheirPortOnceStarted(t *testing.T) {
 			t.Fatal(err)
 		}
 		receipt, err := call.Exec(t.Context())
-		if err != nil || !strings.Contains(receipt.Output, "backgrounded (named \"docs\"); end your turn to wait") || !strings.Contains(receipt.Output, "http://127.1.2.3:8000") {
+		if err != nil || !strings.Contains(receipt.Output, "backgrounded as docs; end your turn to wait") || !strings.Contains(receipt.Output, "http://127.1.2.3:8000") {
 			t.Errorf("named server receipt is %+v, %v", receipt, err)
 		}
 		synctest.Wait()
@@ -622,7 +622,7 @@ func TestEveryCallTakesTheNextNumberButOnlyDetachedCallsReport(t *testing.T) {
 						t.Fatal(err)
 					}
 					receipt, err := call.Exec(t.Context())
-					want := fmt.Sprintf("backgrounded (named %q); end your turn to wait", fmt.Sprintf("bash-%d", 216+number))
+					want := fmt.Sprintf("backgrounded as %s; end your turn to wait", fmt.Sprintf("bash-%d", 216+number))
 					if err != nil || !receipt.IsPending || receipt.Output != want || receipt.Task != fmt.Sprintf("bash-%d", 216+number) {
 						t.Fatalf("background receipt: %+v, %v; want %s", receipt, err, want)
 					}

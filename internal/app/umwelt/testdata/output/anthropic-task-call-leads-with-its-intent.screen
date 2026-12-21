@@ -3,7 +3,7 @@
 
 
 Checking the working tree $ bash 1L
-Building every package $ bash backgrounded (named "bash-1"); end your turn to wait
+Building every package $ bash backgrounded as bash-1; end your turn to wait
 Building every package bash-1 ✓
 Building every package status bash-1
 Checking the working tree cat tree 2L

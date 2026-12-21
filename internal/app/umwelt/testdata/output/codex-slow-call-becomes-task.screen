@@ -2,7 +2,7 @@
  run the slow tests as checks
 
 
-Running command $ bash backgrounded (named "checks"); end your turn to wait
+Running command $ bash backgrounded as checks; end your turn to wait
 checks (bash) ✓
 
 The slow tests moved to the background and finished.

@@ -263,9 +263,9 @@ func (self scheduledCall) Exec(ctx context.Context) (tool.ToolCallResult, error)
 		return conclusion.Result, conclusion.Failure
 	}
 	snapshot = conclusion.Snapshot
-	receipt := fmt.Sprintf("backgrounded (named %q); end your turn to wait", snapshot.ID)
+	receipt := fmt.Sprintf("backgrounded as %s; end your turn to wait", snapshot.ID)
 	if snapshot.Run > 1 {
-		receipt = fmt.Sprintf("backgrounded (named %q, run %d); end your turn to wait", snapshot.ID, snapshot.Run)
+		receipt = fmt.Sprintf("backgrounded as %s (run %d); end your turn to wait", snapshot.ID, snapshot.Run)
 	}
 	if port != 0 {
 		publication, state := self.manager.AwaitPublication(ctx, snapshot.ID, tasks.PublicationLimit)
