@@ -21,7 +21,6 @@ var builtins = []builtin{
 	{name: "bash", isHeadless: true, isCompletable: true, isBackgroundable: true, startsTasks: true},
 	{name: "task", isCompletable: true},
 	{name: "forward"},
-	{name: "wait"},
 	{name: "subagent"},
 	{name: "title", isCompletable: true},
 	{name: "lookup", isCompletable: true, isBackgroundable: true, startsTasks: true, isGated: true},

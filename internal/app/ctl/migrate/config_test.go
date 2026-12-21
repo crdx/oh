@@ -1358,10 +1358,10 @@ func TestTheToolTableMigrationRefusesConflictingTables(t *testing.T) {
 }
 
 func TestMigratingACustomToolThatNowNamesABuiltinRefusesWithoutWriting(t *testing.T) {
-	original := "version = 14\n[tools.wait]\ndescription = \"my own wait\"\ncommand = [\"true\"]\n"
+	original := "version = 14\n[tools.lookup]\ndescription = \"my own lookup\"\ncommand = [\"true\"]\n"
 	path := configFile(t, original)
 	_, _, err := migrate.MigrateConfig(migrate.ConfigOptions{Path: path})
-	if err == nil || !strings.Contains(err.Error(), `custom tool "wait" now names a built-in`) {
+	if err == nil || !strings.Contains(err.Error(), `custom tool "lookup" now names a built-in`) {
 		t.Errorf("got migration result %v", err)
 	}
 	body, err := os.ReadFile(path) //nolint:gosec // the test's own file
