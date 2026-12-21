@@ -48,6 +48,9 @@ func TestBackgroundCallReturnsAReceiptAndKeepsExecuting(t *testing.T) {
 		if err != nil || !acknowledgement.IsPending || acknowledgement.Output != "backgrounded (named \"bash-1\"); end your turn to wait" {
 			t.Errorf("got acknowledgement %+v, %v", acknowledgement, err)
 		}
+		if acknowledgement.Task != "bash-1" {
+			t.Errorf("the acknowledgement ran as task %q, want the task it names", acknowledgement.Task)
+		}
 		close(release)
 		synctest.Wait()
 		conclusions := manager.Drain()
@@ -234,7 +237,7 @@ func TestANamedCallKeepsItsNameOnceItFinishesWithoutReporting(t *testing.T) {
 			t.Fatal(err)
 		}
 		result, err := call.Exec(t.Context())
-		if err != nil || result.IsPending || result.Output != "done" || runs != 1 {
+		if err != nil || result.IsPending || result.Task != "build" || result.Output != "done" || runs != 1 {
 			t.Errorf("foreground call returned %+v, %v after %d runs", result, err, runs)
 		}
 		if snapshot, err := manager.Status("build"); err != nil || snapshot.State != tasks.Done {
@@ -242,6 +245,27 @@ func TestANamedCallKeepsItsNameOnceItFinishesWithoutReporting(t *testing.T) {
 		}
 		if conclusions := manager.Drain(); len(conclusions) != 0 {
 			t.Errorf("reported %+v, want the caller told alone", conclusions)
+		}
+	})
+}
+
+func TestACallThatFailsStillNamesTheTaskItRanAs(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := tasks.New(t.Context())
+		defer manager.Close()
+		failingTool := tool.Implement(
+			tool.Definition{Name: "bash", Description: "run a command", Schema: tool.Schema{tool.String("command", "shell command")}},
+			func(args arguments) tool.CallRendering { return tool.CallRendering{Subject: args.Command} },
+		).Plain(func(context.Context, arguments) (string, error) {
+			return "exit(1)", errors.New("the command failed")
+		})
+		call, err := async.Tool(failingTool, manager, async.Options{}).Parse(`{"command":"false","task_name":"build"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result, err := call.Exec(t.Context())
+		if err == nil || result.Task != "build" || result.Output != "exit(1)" {
+			t.Errorf("the failed call returned %+v, %v, want its output and the task it ran as", result, err)
 		}
 	})
 }
@@ -473,7 +497,7 @@ func TestAnInvalidAsyncOptionDoesNotHideTheCallRendering(t *testing.T) {
 			t.Errorf("accepted invalid async options: %s", arguments)
 		}
 		rendering, isRendered := subject.Render(arguments)
-		if !isRendered || rendering.Subject != "serve docs" || rendering.Introduces != "" {
+		if !isRendered || rendering.Subject != "serve docs" {
 			t.Errorf("%s got rendered=%t and rendering %+v", arguments, isRendered, rendering)
 		}
 	}
@@ -579,13 +603,13 @@ func TestEveryCallTakesTheNextNumberButOnlyDetachedCallsReport(t *testing.T) {
 				close(quickRelease)
 				quickRuns := 0
 				quick := async.Tool(heldTool(quickRelease, &quickRuns), manager, async.Options{})
-				for range 216 {
+				for number := range 216 {
 					call, err := quick.Parse(`{"command":"quick"}`)
 					if err != nil {
 						t.Fatal(err)
 					}
 					result, err := call.Exec(t.Context())
-					if err != nil || result.IsPending || result.Output != "done" {
+					if err != nil || result.IsPending || result.Output != "done" || result.Task != fmt.Sprintf("bash-%d", number+1) {
 						t.Fatalf("foreground result: %+v, %v", result, err)
 					}
 				}
@@ -599,7 +623,7 @@ func TestEveryCallTakesTheNextNumberButOnlyDetachedCallsReport(t *testing.T) {
 					}
 					receipt, err := call.Exec(t.Context())
 					want := fmt.Sprintf("backgrounded (named %q); end your turn to wait", fmt.Sprintf("bash-%d", 216+number))
-					if err != nil || !receipt.IsPending || receipt.Output != want {
+					if err != nil || !receipt.IsPending || receipt.Output != want || receipt.Task != fmt.Sprintf("bash-%d", 216+number) {
 						t.Fatalf("background receipt: %+v, %v; want %s", receipt, err, want)
 					}
 					synctest.Wait()

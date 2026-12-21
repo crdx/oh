@@ -1623,6 +1623,7 @@ func TestFormatEighteenMigrationStoresTheIntentInTheRendering(t *testing.T) {
 			`"arguments":"{\"command\":\"true\",\"intent\":\"  \"}"}}`,
 		`{"kind":"event","event":{"kind":"tool_call_request","id":"4","name":"job",`+
 			`"arguments":"{\"action\":\"start\",\"name\":\"docs\",\"command\":\"just docs\",\"intent\":\"serve the docs\"}"}}`,
+		`{"kind":"event","event":{"kind":"tool_call_result","id":"4","name":"job","text":"docs: running for 0s","status":"success"}}`,
 		`{"kind":"event","event":{"kind":"tool_call_request","id":"5","name":"job",`+
 			`"arguments":"{\"action\":\"stop\",\"name\":\"docs\",\"intent\":\"stop the docs\"}"}}`,
 		`{"kind":"event","event":{"kind":"tool_call_request","id":"6","name":"read",`+
@@ -1650,8 +1651,8 @@ func TestFormatEighteenMigrationStoresTheIntentInTheRendering(t *testing.T) {
 	for _, event := range storedSession.Events {
 		switch event.ID {
 		case "4":
-			if event.Introduces != "docs" {
-				t.Errorf("the start introduced %q, want docs", event.Introduces)
+			if event.Kind == agent.ToolCallResultEvent && event.Task != "docs" {
+				t.Errorf("the start ran as task %q, want docs", event.Task)
 			}
 		case "5":
 			if !slices.Equal(event.Mentions, []string{"docs"}) {
@@ -2154,5 +2155,146 @@ func TestFormatTwentyFiveMigrationRenamesStoredKinds(t *testing.T) {
 	}
 	if !slices.Equal(events, want) {
 		t.Errorf("got events\n%s\nwant\n%s", strings.Join(events, "\n"), strings.Join(want, "\n"))
+	}
+}
+
+func TestFormatTwentySixMigrationNamesTheTaskEachCallRanAs(t *testing.T) {
+	type call struct {
+		tool      string
+		request   string
+		status    string
+		text      string
+		wantTask  string
+		wantsNone bool
+	}
+	calls := []call{
+		{tool: "bash", status: "info", text: `backgrounded (named \"check\"); end your turn to wait`, wantTask: "check"},
+		{tool: "bash", request: `"arguments":"{\"task_name\":\"check\"}"`, status: "info", text: `backgrounded (named \"check-1\", run 2); end your turn to wait`, wantTask: "check-1"},
+		{tool: "bash", status: "info", text: `backgrounded (named \"dev\"); end your turn to wait\nUse http://tame-impala.agent:4001 for the user`, wantTask: "dev"},
+		{tool: "lookup", status: "info", text: "backgrounded (task-4)", wantTask: "task-4"},
+		{tool: "bash", status: "info", text: "backgrounded (bash-57); end your turn to wait", wantTask: "bash-57"},
+		{tool: "offload", status: "info", text: "scheduled as checks2", wantTask: "checks2"},
+		{tool: "bash", status: "info", text: "task patchwatch-2 scheduled", wantTask: "patchwatch-2"},
+		{tool: "bash", status: "info", text: "task checkfd is scheduled; use task to inspect or stop it", wantTask: "checkfd"},
+		{tool: "bash", status: "info", text: "task task-113 continues in the background; use task to inspect or stop it", wantTask: "task-113"},
+		{tool: "lookup", status: "info", text: "moved to the background as task-1", wantTask: "task-1"},
+		{tool: "bash", status: "info", text: "waiting for an answer", wantsNone: true},
+		{tool: "bash", status: "success", text: "scheduled as lunch", wantsNone: true},
+		{tool: "bash", request: `"arguments":"{\"task_name\":\"recipes\"}"`, status: "success", text: "Available recipes", wantTask: "recipes"},
+		{tool: "bash", request: `"arguments":"{\"task_name\":\"build\"}"`, status: "error", text: "exit(1)", wantTask: "build"},
+		{tool: "bash", request: `"arguments":"{\"task_name\":\"goldens\"}"`, status: "error", text: "task_name and forward_port require background=true", wantsNone: true},
+		{tool: "bash", request: `"arguments":"{\"task_name\":\"harnessfail\"}"`, status: "error", text: "task name must match [a-z0-9-]{1,10}", wantsNone: true},
+		{tool: "bash", request: `"arguments":"{\"task_name\":\"dev\"}"`, status: "error", text: "forward_port requires the sandbox loopback network", wantsNone: true},
+		{tool: "bash", request: `"arguments":"{\"task_name\":\"live\"}"`, status: "error", text: "host-network access refused; command did not run", wantsNone: true},
+		{tool: "bash", request: `"arguments":"{\"task_name\":\"bat20\"}"`, status: "error", text: "the shell cannot be confined: could not furnish the shell home", wantsNone: true},
+		{tool: "bash", request: `"arguments":"{\"task_name\":\"check\"}"`, status: "cancelled", text: "context canceled", wantTask: "check"},
+		{tool: "bash", request: `"arguments":"{\"task_name\":7}"`, status: "error", text: "task_name must be a string", wantsNone: true},
+		{tool: "forward", request: `"arguments":"{\"action\":\"add\",\"port\":4001,\"task_name\":\"dev\"}"`, status: "success", text: "Use http://tame-impala.agent:4001", wantsNone: true},
+		{tool: "bash", status: "success", text: "done", wantsNone: true},
+		{tool: "job", request: `"introduces":"watch"`, status: "success", text: "watch: running for 0s", wantTask: "watch"},
+		{tool: "job", request: `"introduces":"watch"`, status: "success", text: "watch-1: running for 0s", wantTask: "watch-1"},
+		{tool: "job", request: `"introduces":"gallery"`, status: "error", text: `could not forward port 8833 for job \"gallery\"`, wantsNone: true},
+	}
+
+	journal := []string{
+		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":26,"id":"one","name":"tame-impala","meta":{"tool_definitions":[` +
+			`{"name":"bash","parameters":[{"name":"command"},{"name":"background"},{"name":"task_name"}]},` +
+			`{"name":"offload","parameters":[{"name":"background"}]},` +
+			`{"name":"lookup","parameters":[{"name":"query"},{"name":"background"}]},` +
+			`{"name":"forward","parameters":[{"name":"action"},{"name":"port"},{"name":"task_name"}]}]}}`,
+	}
+	for index, made := range calls {
+		request := made.request
+		if request != "" {
+			request = "," + request
+		}
+		journal = append(
+			journal,
+			fmt.Sprintf(`{"kind":"event","event":{"kind":"tool_call_request","id":"%d","name":"%s"%s}}`, index, made.tool, request),
+			fmt.Sprintf(`{"kind":"event","event":{"kind":"tool_call_result","id":"%d","name":"%s","status":"%s","text":"%s"}}`, index, made.tool, made.status, made.text),
+		)
+	}
+	journal = append(journal, `{"kind":"event","event":{"kind":"tool_call_result","id":"unpaired","name":"bash","status":"info","text":"scheduled as lost"}}`)
+	directory, name := storedJournal(t, journal...)
+
+	from, err := migrate.Session(options(directory), name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if from != 26 {
+		t.Errorf("migrated from format %d, want 26", from)
+	}
+
+	type storedEvent struct {
+		Kind       string  `json:"kind"`
+		ID         string  `json:"id"`
+		Task       *string `json:"task"`
+		Introduces *string `json:"introduces"`
+	}
+	tasks := map[string]*string{}
+	for _, line := range journalLines(t, directory, name)[1:] {
+		var event storedEvent
+		if err := json.Unmarshal(line["event"], &event); err != nil {
+			t.Fatal(err)
+		}
+		if event.Introduces != nil {
+			t.Errorf("%s %s still introduces %q", event.Kind, event.ID, *event.Introduces)
+		}
+		if event.Kind == "tool_call_request" && event.Task != nil {
+			t.Errorf("request %s was given the task %q", event.ID, *event.Task)
+		}
+		if event.Kind == "tool_call_result" {
+			tasks[event.ID] = event.Task
+		}
+	}
+
+	for index, made := range calls {
+		got := tasks[strconv.Itoa(index)]
+		switch {
+		case made.wantsNone && got != nil:
+			t.Errorf("%s answering %q ran as task %q, want none", made.tool, made.text, *got)
+		case !made.wantsNone && (got == nil || *got != made.wantTask):
+			t.Errorf("%s answering %q ran as task %v, want %q", made.tool, made.text, got, made.wantTask)
+		}
+	}
+	if tasks["unpaired"] != nil {
+		t.Errorf("a result with no request ran as task %q", *tasks["unpaired"])
+	}
+}
+
+func TestFormatTwentySixMigrationNamesNoForegroundTaskWithoutFrozenDefinitions(t *testing.T) {
+	directory, name := storedJournal(
+		t,
+		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":26,"id":"one","name":"tame-impala","meta":{}}`,
+		`{"kind":"event","event":{"kind":"tool_call_request","id":"1","name":"bash","arguments":"{\"task_name\":\"build\"}"}}`,
+		`{"kind":"event","event":{"kind":"tool_call_result","id":"1","name":"bash","status":"success","text":"done"}}`,
+		`{"kind":"event","event":{"kind":"tool_call_request","id":"2","name":"bash"}}`,
+		`{"kind":"event","event":{"kind":"tool_call_result","id":"2","name":"bash","status":"info","text":"scheduled as check"}}`,
+	)
+
+	if _, err := migrate.Session(options(directory), name); err != nil {
+		t.Fatal(err)
+	}
+
+	storedSession, err := store.Read(directory, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"1": "", "2": "check"}
+	for _, event := range storedSession.Events {
+		if event.Kind == agent.ToolCallResultEvent && event.Task != want[event.ID] {
+			t.Errorf("call %s ran as task %q, want %q", event.ID, event.Task, want[event.ID])
+		}
+	}
+}
+
+func TestFormatTwentySixMigrationRefusesUnreadableSessionMetadata(t *testing.T) {
+	directory, name := storedJournal(
+		t,
+		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":26,"id":"one","name":"tame-impala","meta":{"tool_definitions":"bash"}}`,
+	)
+
+	if _, err := migrate.Session(options(directory), name); err == nil {
+		t.Error("unreadable tool definitions were migrated")
 	}
 }

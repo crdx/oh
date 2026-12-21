@@ -25,7 +25,7 @@ import (
 const journalTailChunk = 64 << 10
 
 const (
-	JournalFormat = 26
+	JournalFormat = 27
 	MetaFormat    = 3
 )
 

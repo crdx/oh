@@ -783,6 +783,25 @@ func TestACallTheUserStoppedIsMarkedApartFromOneThatFailed(t *testing.T) {
 	}
 }
 
+func TestAResultCarriesTheTaskItsCallRanAs(t *testing.T) {
+	backgroundedTool := tool.Implement(
+		tool.Definition{Name: "output", Description: "", Schema: tool.Schema{}},
+		func(struct{}) tool.CallRendering {
+			return tool.CallRendering{Subject: "", Qualifier: ""}
+		},
+	).Run(func(context.Context, struct{}) (tool.ToolCallResult, error) {
+		return tool.ToolCallResult{Output: "backgrounded", IsPending: true, Task: "output-1"}, nil
+	})
+
+	result := singleResult(t, backgroundedTool)
+	if result.Task != "output-1" || result.Status != agent.InfoStatus {
+		t.Errorf("got task %q with status %q, want the task its call ran as", result.Task, result.Status)
+	}
+	if result := singleResult(t, plainOutputTool("done", nil)); result.Task != "" {
+		t.Errorf("a call that ran as no task named %q", result.Task)
+	}
+}
+
 func TestAFailedExecutedCallReceivesOutputMetrics(t *testing.T) {
 	const output = "permission denied\nexit status 1"
 	result := singleResult(t, plainOutputTool(output, errors.New("failed")))

@@ -65,7 +65,6 @@ type CallRendering struct {
 	Emphasis      Emphasis        `json:"emphasis,omitzero"`
 	Continuation  []CallRendering `json:"continuation,omitempty"`
 	Intent        string          `json:"intent,omitempty"`
-	Introduces    string          `json:"introduces,omitempty"`
 	Mentions      []string        `json:"mentions,omitempty"`
 	ShowOutput    bool            `json:"show_output,omitempty"`
 	ReportsStatus bool            `json:"reports_status,omitempty"`
@@ -78,6 +77,7 @@ func (self CallRendering) HasArguments() bool {
 type ToolCallResult struct {
 	Output    string
 	IsPending bool
+	Task      string
 	Image     Image
 	Metrics   ToolCallMetrics
 	State     json.RawMessage

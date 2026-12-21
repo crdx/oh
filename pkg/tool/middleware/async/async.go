@@ -89,15 +89,11 @@ func (self configuredTool) Render(arguments string) (tool.CallRendering, bool) {
 }
 
 func (self configuredTool) RenderUnder(schema tool.Schema, arguments string) (tool.CallRendering, bool) {
-	argumentsJSON, options, values, decodeErr := self.decode(schema, arguments)
-	if argumentsJSON == "" {
+	call, _ := self.decode(schema, arguments)
+	if call.argumentsJSON == "" {
 		return self.Tool.Render(arguments)
 	}
-	rendering, isRendered := tool.RenderUnder(self.Tool, baseSchema(schema), argumentsJSON)
-	if isRendered && decodeErr == nil && self.validateOptions(options, values) == nil && options.Name != "" {
-		rendering.Introduces = options.Name
-	}
-	return rendering, isRendered
+	return tool.RenderUnder(self.Tool, baseSchema(schema), call.argumentsJSON)
 }
 
 func (self configuredTool) Parse(arguments string) (tool.ToolCall, error) {
@@ -144,27 +140,30 @@ type callOptions struct {
 }
 
 func (self configuredTool) extract(schema tool.Schema, arguments string) (string, callOptions, error) {
-	argumentsJSON, options, values, err := self.decode(schema, arguments)
+	call, err := self.decode(schema, arguments)
 	if err != nil {
 		return "", callOptions{}, err
 	}
-	if err := self.validateOptions(options, values); err != nil {
-		return "", options, err
+	if err := self.validateOptions(call.options, call.values); err != nil {
+		return "", call.options, err
 	}
-	return argumentsJSON, options, nil
+	return call.argumentsJSON, call.options, nil
 }
 
-func (self configuredTool) decode(
-	schema tool.Schema,
-	arguments string,
-) (string, callOptions, map[string]json.RawMessage, error) {
+type decodedCall struct {
+	argumentsJSON string
+	options       callOptions
+	values        map[string]json.RawMessage
+}
+
+func (self configuredTool) decode(schema tool.Schema, arguments string) (decodedCall, error) {
 	if strings.TrimSpace(arguments) == "" {
 		arguments = "{}"
 	}
 	_, validationErr := schema.Decode(arguments)
 	var values map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(arguments), &values); err != nil {
-		return "", callOptions{}, nil, err
+		return decodedCall{}, err
 	}
 	var options callOptions
 	if raw, hasBackground := values["background"]; hasBackground {
@@ -185,9 +184,9 @@ func (self configuredTool) decode(
 	}
 	argumentsJSON, err := json.Marshal(values)
 	if err != nil {
-		return "", options, nil, err
+		return decodedCall{options: options}, err
 	}
-	return string(argumentsJSON), options, values, validationErr
+	return decodedCall{argumentsJSON: string(argumentsJSON), options: options, values: values}, validationErr
 }
 
 func (self configuredTool) validateOptions(options callOptions, values map[string]json.RawMessage) error {
@@ -257,9 +256,10 @@ func (self scheduledCall) Exec(ctx context.Context) (tool.ToolCallResult, error)
 	}
 	conclusion, isBackground, err := self.manager.WaitOrDetach(ctx, snapshot.ID)
 	if err != nil {
-		return tool.ToolCallResult{}, err
+		return tool.ToolCallResult{Task: snapshot.ID}, err
 	}
 	if !isBackground {
+		conclusion.Result.Task = snapshot.ID
 		return conclusion.Result, conclusion.Failure
 	}
 	snapshot = conclusion.Snapshot
@@ -271,7 +271,7 @@ func (self scheduledCall) Exec(ctx context.Context) (tool.ToolCallResult, error)
 		publication, state := self.manager.AwaitPublication(ctx, snapshot.ID, tasks.PublicationLimit)
 		receipt += "\n" + tasks.PublicationReceipt(publication, state, port)
 	}
-	return tool.ToolCallResult{Output: receipt, IsPending: true}, nil
+	return tool.ToolCallResult{Output: receipt, IsPending: true, Task: snapshot.ID}, nil
 }
 
 func (self Options) prepare(ctx context.Context, invocation tasks.Invocation, call tool.ToolCall) (tasks.PreparationPlan, error) {

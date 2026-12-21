@@ -43,6 +43,7 @@ type Picasso struct {
 	toolBlock         *dynamic.Block
 	rows              map[string]int
 	labels            map[string]call.Label
+	mentioningRows    map[int]call.Label
 	introductions     *Introductions
 	describer         *call.Describer
 	answer            liveText
@@ -432,6 +433,7 @@ func (self *Picasso) Close(state dynamic.RowState) {
 		self.toolBlock = nil
 		self.rows = nil
 		self.labels = nil
+		self.mentioningRows = nil
 
 		self.screen.Seal()
 	}
@@ -447,6 +449,7 @@ func (self *Picasso) Stop() {
 		self.toolBlock = nil
 		self.rows = nil
 		self.labels = nil
+		self.mentioningRows = nil
 
 		self.screen.Seal()
 	}
@@ -642,17 +645,48 @@ func (self *Picasso) addCall(event agent.Event) {
 		}
 		self.rows = map[string]int{}
 		self.labels = map[string]call.Label{}
+		self.mentioningRows = map[int]call.Label{}
 	}
 
 	roots := self.linkRoots()
 	label := self.describer.LabelFor(event).WithHostPathAliases(roots)
-	self.introductions.note(label)
-	label.Aside = self.introductions.recall(label.Mentions)
 	if self.screen.IsTerminal() {
 		label.PathRoots = roots
 	}
-	self.rows[event.ID] = self.toolBlock.Add(label, label.TimeLimit)
-	self.labels[event.ID] = label
+	index := self.toolBlock.Add(self.reminded(label), label.TimeLimit)
+	self.rows[event.ID] = index
+	self.labels[event.ID] = self.reminded(label)
+	if len(label.Mentions) > 0 {
+		self.mentioningRows[index] = label
+	}
+}
+
+func (self *Picasso) reminded(label call.Label) call.Label {
+	if recalledIntents := self.introductions.recall(label.Mentions); label.IntentLeads && label.Intent == "" {
+		label.Intent = recalledIntents
+	} else {
+		label.Aside = recalledIntents
+	}
+
+	return label
+}
+
+func (self *Picasso) introduce(taskName string, intent string, startIndex int) {
+	if taskName == "" || intent == "" {
+		return
+	}
+
+	self.introductions.Introduce(taskName, intent)
+	for index, label := range self.mentioningRows {
+		if index > startIndex && slices.Contains(label.Mentions, taskName) {
+			self.toolBlock.Relabel(index, self.reminded(label))
+		}
+	}
+	for id, index := range self.rows {
+		if label, isMentioning := self.mentioningRows[index]; isMentioning && index > startIndex {
+			self.labels[id] = self.reminded(label)
+		}
+	}
 }
 
 func (self *Picasso) refreshCalls() {
@@ -1044,6 +1078,11 @@ func (self *Picasso) mark(event agent.Event) {
 	if self.resultLinkSessionName != "" {
 		label.ResultURI = toolresult.URL(self.resultLinkSessionName, event.ID)
 	}
+	if mentioningLabel, isMentioning := self.mentioningRows[index]; isMentioning {
+		mentioningLabel.ResultURI = label.ResultURI
+		self.mentioningRows[index] = mentioningLabel
+	}
+	self.introduce(event.Task, label.Intent, index)
 
 	self.toolBlock.FinaliseRowWithLabel(
 		index,

@@ -220,6 +220,14 @@ func (self *Block) Close(state RowState) {
 	})
 }
 
+func (self *Block) Relabel(rowIndex int, label Label) {
+	self.change(func() {
+		if rowIndex >= 0 && rowIndex < len(self.rows) {
+			self.rows[rowIndex].label = label
+		}
+	})
+}
+
 func (self *Block) finaliseRow(
 	rowIndex int,
 	label Label,

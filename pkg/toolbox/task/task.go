@@ -44,13 +44,19 @@ func New(manager *tasks.Manager) tool.Tool {
 	})
 }
 
+const renderingKindPrefix = "task_"
+
+func IsRenderingKind(kind string) bool {
+	return strings.HasPrefix(kind, renderingKindPrefix)
+}
+
 func Describe(args Args) tool.CallRendering {
 	subject := args.Name
 	if subject == "" {
 		subject = "tasks"
 	}
 	rendering := tool.CallRendering{
-		Kind:          "task_" + args.Action,
+		Kind:          renderingKindPrefix + args.Action,
 		Subject:       subject,
 		ReportsStatus: args.Action == ActionStatus || args.Action == ActionStop || args.Action == ActionRestart || args.Action == ActionDiscard,
 	}

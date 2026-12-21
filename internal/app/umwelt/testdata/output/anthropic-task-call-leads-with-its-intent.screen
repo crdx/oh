@@ -1,0 +1,19 @@
+
+ check the working tree, start the build in the background, then check on both
+
+
+Checking the working tree $ bash 1L
+Building every package $ bash backgrounded (named "bash-1"); end your turn to wait
+Building every package bash-1 ✓
+Building every package status bash-1
+Checking the working tree cat tree 2L
+
+The build finished.
+
+
+ read its output
+
+
+Building every package cat bash-1 2L
+
+It says the build finished.

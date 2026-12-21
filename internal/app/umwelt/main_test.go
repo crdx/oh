@@ -12852,7 +12852,6 @@ func drawElidedPathLinks(t *testing.T, columns int) string {
 			RenderingKind: "retired_start",
 			Subject:       "serve",
 			Intent:        "Serving the files",
-			Introduces:    "serve",
 			Continuation:  []tool.CallRendering{bash.DescribeCommand("cat screen.go cmd/oh/line/render.go")},
 		},
 	}
@@ -18017,6 +18016,7 @@ type sessionGoldenTool struct {
 	OnResume              string        `toml:"on-resume"`
 	ShouldRun             bool          `toml:"runs"`
 	Runner                string        `toml:"runner"`
+	TakesIntent           bool          `toml:"takes-intent"`
 }
 
 type sessionGoldenSkill struct {
@@ -18624,6 +18624,11 @@ func newSessionGoldenTools(
 			continue
 		}
 
+		if specification.TakesIntent {
+			tools = append(tools, newSessionGoldenIntentTool(specification))
+			continue
+		}
+
 		callCount := 0
 		description := "A deterministic scenario tool."
 		if isResuming && specification.OnResume == "changed" {
@@ -18920,6 +18925,34 @@ func newSessionGoldenBlockingTool(specification sessionGoldenTool) tool.Tool {
 	).Run(func(ctx context.Context, _ struct{}) (tool.ToolCallResult, error) {
 		<-ctx.Done()
 		return tool.ToolCallResult{Output: specification.StoppedOutput}, errSessionGoldenToolStopped
+	})
+}
+
+type sessionGoldenIntentArguments struct {
+	Intent string `json:"intent"`
+}
+
+func newSessionGoldenIntentTool(specification sessionGoldenTool) tool.Tool {
+	callCount := 0
+	return tool.Implement(
+		tool.Definition{
+			Name:        specification.Name,
+			Description: "A deterministic scenario tool that says what its call is for.",
+			Schema:      tool.Schema{tool.String("intent", "what the call is for")},
+		},
+		func(args sessionGoldenIntentArguments) tool.CallRendering {
+			return tool.CallRendering{Subject: specification.Name, Intent: args.Intent}
+		},
+	).Run(func(ctx context.Context, _ sessionGoldenIntentArguments) (tool.ToolCallResult, error) {
+		if err := tool.Launched(ctx); err != nil {
+			return tool.ToolCallResult{}, err
+		}
+		if callCount >= len(specification.Outputs) {
+			return tool.ToolCallResult{}, fmt.Errorf("tool %s has no output for call %d", specification.Name, callCount+1)
+		}
+		output := specification.Outputs[callCount]
+		callCount++
+		return tool.ToolCallResult{Output: output}, nil
 	})
 }
 

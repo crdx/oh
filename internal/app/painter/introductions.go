@@ -67,7 +67,3 @@ func (self *Introductions) recall(names []string) string {
 
 	return strings.Join(intents, call.AsideSeparator)
 }
-
-func (self *Introductions) note(label call.Label) {
-	self.Introduce(label.Introduces, label.Intent)
-}

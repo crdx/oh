@@ -41,7 +41,6 @@ type Label struct {
 	Qualifier       string
 	Intent          string
 	IntentLeads     bool
-	Introduces      string
 	Mentions        []string
 	Aside           string
 	ReadOnly        bool

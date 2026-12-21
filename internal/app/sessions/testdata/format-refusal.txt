@@ -1,10 +1,10 @@
 === stored: resume ===
-able-dolphin is written in an older journal format: run `oh --ctl migrate` to bring it up to format 26
+able-dolphin is written in an older journal format: run `oh --ctl migrate` to bring it up to format 27
 === stored: fork ===
-able-dolphin is written in an older journal format: run `oh --ctl migrate` to bring it up to format 26
+able-dolphin is written in an older journal format: run `oh --ctl migrate` to bring it up to format 27
 === stored: listing ===
-able-dolphin is written in an older journal format: run `oh --ctl migrate` to bring it up to format 26
+able-dolphin is written in an older journal format: run `oh --ctl migrate` to bring it up to format 27
 === stored: picker ===
-able-dolphin is written in an older journal format: run `oh --ctl migrate` to bring it up to format 26
+able-dolphin is written in an older journal format: run `oh --ctl migrate` to bring it up to format 27
 === newer: resume ===
-able-dolphin is written in a newer journal format than this oh reads (format 26): upgrade oh
+able-dolphin is written in a newer journal format than this oh reads (format 27): upgrade oh

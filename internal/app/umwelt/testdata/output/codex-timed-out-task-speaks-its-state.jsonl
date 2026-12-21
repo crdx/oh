@@ -1,4 +1,4 @@
-{"kind":"head","version":26,"meta":{"model":"gpt-5.6-sol","workspaceDir":"","provider":"codex","effort":"medium","system_prompt":"You are a test assistant."}}
+{"kind":"head","version":27,"meta":{"model":"gpt-5.6-sol","workspaceDir":"","provider":"codex","effort":"medium","system_prompt":"You are a test assistant."}}
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"state_change","name":"fast-mode","state":{"fast":false}}}
 {"kind":"event","event":{"kind":"task_run_ended","name":"deploy-wait","state":{"snapshot":{"id":"deploy-wait","tool_name":"bash","run":1,"is_respawning":false,"state":"timed_out","started_at":"2026-08-23T14:32:09Z","ended_at":"2026-08-23T14:32:21Z","output":"","failure":"the call reached its time limit of 5m"},"is_final":true}}}
