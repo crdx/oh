@@ -9,6 +9,7 @@ import (
 
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/interrupt"
+	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 )
@@ -90,5 +91,20 @@ func TestOnlyASentMessageSendsARunningForegroundTaskToTheBackground(t *testing.T
 				t.Errorf("the interrupted task was not stopped: %v, %s", err, status.State)
 			}
 		})
+	}
+}
+
+func TestEveryBackgroundableBuiltinMakesTasksAvailable(t *testing.T) {
+	settings, err := config.LoadSources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range toolset.BackgroundableNames {
+		if !taskStartsAvailable(settings, []string{"read", name}) {
+			t.Errorf("a session offering %s cannot start a task", name)
+		}
+	}
+	if taskStartsAvailable(settings, []string{"read", "edit"}) {
+		t.Error("a session with no backgroundable tool can start a task")
 	}
 }

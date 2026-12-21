@@ -720,7 +720,7 @@ func selectedGroupToolNames(configuredNames []string, offeredNames []string, gro
 }
 
 func taskStartsAvailable(settings config.Config, selectedTools []string) bool {
-	names := append(slices.Clone(toolset.TaskStartingNames), settings.CustomToolNames()...)
+	names := append(slices.Clone(toolset.BackgroundableNames), settings.CustomToolNames()...)
 	return slices.ContainsFunc(names, func(name string) bool {
 		return toolset.Offers(selectedTools, name) && settings.IsToolBackgroundable(name)
 	})

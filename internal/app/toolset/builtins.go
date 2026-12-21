@@ -7,7 +7,6 @@ type builtin struct {
 	isHeadless       bool
 	isCompletable    bool
 	isBackgroundable bool
-	startsTasks      bool
 	isGated          bool
 }
 
@@ -15,15 +14,15 @@ var builtins = []builtin{
 	{name: "read", isHeadless: true, isCompletable: true},
 	{name: "ls", isHeadless: true, isCompletable: true},
 	{name: "find", isHeadless: true, isCompletable: true, isBackgroundable: true},
-	{name: "grep", isHeadless: true, isCompletable: true, isBackgroundable: true, startsTasks: true},
+	{name: "grep", isHeadless: true, isCompletable: true, isBackgroundable: true},
 	{name: "write", isHeadless: true, isCompletable: true},
 	{name: "edit", isHeadless: true, isCompletable: true},
-	{name: "bash", isHeadless: true, isCompletable: true, isBackgroundable: true, startsTasks: true},
+	{name: "bash", isHeadless: true, isCompletable: true, isBackgroundable: true},
 	{name: "task", isCompletable: true},
 	{name: "forward"},
 	{name: "subagent"},
 	{name: "title", isCompletable: true},
-	{name: "lookup", isCompletable: true, isBackgroundable: true, startsTasks: true, isGated: true},
+	{name: "lookup", isCompletable: true, isBackgroundable: true, isGated: true},
 	{name: "fetch", isCompletable: true, isGated: true},
 }
 
@@ -31,7 +30,6 @@ var (
 	HeadlessTools       = builtinNames(func(tool builtin) bool { return tool.isHeadless })
 	CompletableNames    = builtinNames(func(tool builtin) bool { return tool.isCompletable })
 	BackgroundableNames = builtinNames(func(tool builtin) bool { return tool.isBackgroundable })
-	TaskStartingNames   = builtinNames(func(tool builtin) bool { return tool.startsTasks })
 	GatedNames          = builtinNames(func(tool builtin) bool { return tool.isGated })
 )
 
