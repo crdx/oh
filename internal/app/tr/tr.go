@@ -353,10 +353,10 @@ const (
 	ResumedModelKept      = "a resumed session keeps its model; start a new session to choose another"                           // when -r comes with -m
 	ResumedToolboxKept    = "a resumed session keeps its toolbox; start a new session to change it"                              // when -r comes with -t
 	ResumedSandboxed      = "this session is sandboxed; resume it without %s"                                                    // when --yolo resumes a sandboxed session
-	NewerFormatSession    = "%s is written in a newer journal format than this oh reads (format %d): upgrade oh"                 // as in "wiry-turtle is written in a newer journal format than this oh reads (format 24): upgrade oh"
-	NewerFormatSessions   = "%d sessions are written in a newer journal format than this oh reads (format %d): upgrade oh"       // when more than one session has a newer format
-	OlderFormatSession    = "%s is written in an older journal format: run `%s` to bring it up to format %d"                     // as in "wiry-turtle is written in an older journal format: run `oh --ctl migrate` to bring it up to format 24"
-	OlderFormatSessions   = "%d sessions are written in an older journal format: run `%s` to bring them up to format %d"         // when more than one session has an older format
+	NewerFormatSession    = "session %s is a newer journal than this oh reads (format %d): upgrade oh"                           // as in "session wiry-turtle is a newer journal than this oh reads (format 24): upgrade oh"
+	NewerFormatSessions   = "%d sessions are newer journals than this oh reads (format %d): upgrade oh"                          // when more than one session has a newer format
+	OlderFormatSession    = "session %s is an older journal: run `%s` to bring it up to format %d"                               // as in "session wiry-turtle is an older journal: run `oh --ctl migrate` to bring it up to format 24"
+	OlderFormatSessions   = "%d sessions are older journals: run `%s` to bring them up to format %d"                             // when more than one session has an older format
 )
 
 // The refusal when a lone dash starts the prompt on the command line. The code passes in the dash
