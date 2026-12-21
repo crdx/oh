@@ -574,7 +574,8 @@ const (
 )
 
 // The report that oh --ctl check prints. Each row starts with a status, then the target and the
-// detail, as in "fixed wiry-turtle: rebuild the transcript".
+// detail, as in "fixed wiry-turtle: rebuild the transcript". Without --fix, a hint follows the
+// summary when --fix can repair any of the sessions.
 const (
 	CheckPassed             = "ok"                                                                         // the status of a healthy target
 	CheckFixed              = "fixed"                                                                      // the status of a repaired target
@@ -592,6 +593,8 @@ const (
 	ChecksFailed            = "%s failed"                                                                  // as in "2 health checks failed"
 	SkippedInUse            = "skipped %s in use"                                                          // when a session is running
 	RecoverableTurn         = "unfinished turn is recoverable"                                             // a warning about a turn that a resume recovers
+	FixHintLead             = "Run "                                                                       // before the command in the hint after the rows that --fix can repair
+	FixHintEnd              = " to repair %s."                                                             // after the command, as in "Run oh --ctl check --fix to repair 5 sessions."
 	UnrecognisedEntry       = "unrecognised entry in the session store"                                    // when the store holds an unknown file
 	RemoveIncompleteRecord  = "remove an incomplete final journal record"                                  // a repair
 	AbandonTurn             = "abandon an unfinished turn"                                                 // a repair

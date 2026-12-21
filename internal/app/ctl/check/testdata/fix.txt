@@ -1,3 +1,12 @@
+=== check ===
+=== screen ===
+[38;2;76;154;44mok[0m config
+[38;2;150;152;150mchecked 1 session[0m
+[38;2;150;152;150mRun [0m[38;2;192;128;80moh --ctl check --fix[0m[38;2;150;152;150m to repair 1 session.[0m
+=== failure ===
+[38;2;207;173;0mrepairable[0m repairable-newt: remove an incomplete final journal record, abandon an unfinished turn, rebuild listing metadata, rebuild the transcript
+=== error ===
+1 health check failed
 === dry run ===
 === screen ===
 [38;2;76;154;44mok[0m config

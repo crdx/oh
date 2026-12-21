@@ -40,6 +40,8 @@ Options:
 
 const maxCheckWorkers = 4
 
+const fixHintCommand = "oh --ctl check --fix"
+
 type inputOpts struct {
 	IsControlling bool     `docopt:"--ctl"`
 	Check         bool     `docopt:"check"`
@@ -123,37 +125,49 @@ func run(checkPaths paths, requestedNames []string, settings options, output con
 		failureCount++
 		writeFailure(output.Failure, tr.StoreTarget, err)
 	} else {
-		results := checkSessions(checkPaths.sessionsDir, candidates)
-		sessionFailureCount := 0
-		fixedCount := 0
-		for index := range results {
-			didFail, wasFixed := handleResult(checkPaths.sessionsDir, settings, output, &results[index])
-			if didFail {
-				failureCount++
-				sessionFailureCount++
-			}
-			if wasFixed {
-				fixedCount++
-			}
-		}
-
-		sessionCount := len(candidates)
-		switch {
-		case sessionCount == 0:
-			_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckPassed)+" "+tr.EmptyStore)
-		case fixedCount > 0 && sessionFailureCount == 0:
-			_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckFixed)+" "+fmt.Sprintf(tr.FixedCount, fixedCount, util.Plural(sessionCount, tr.SessionNoun)))
-		case sessionFailureCount == 0:
-			_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckPassed)+" "+util.Plural(sessionCount, tr.SessionNoun))
-		default:
-			_, _ = fmt.Fprintln(output.Screen, style.Subtle(fmt.Sprintf(tr.CheckedCount, util.Plural(sessionCount, tr.SessionNoun))))
-		}
+		failureCount += checkStore(checkPaths.sessionsDir, candidates, settings, output)
 	}
 
 	if failureCount > 0 {
 		return fmt.Errorf(tr.ChecksFailed, util.Plural(failureCount, tr.HealthCheckNoun))
 	}
 	return nil
+}
+
+func checkStore(directory string, candidates []candidate, settings options, output console.Output) int {
+	results := checkSessions(directory, candidates)
+	failureCount := 0
+	fixedCount := 0
+	fixableCount := 0
+	for index := range results {
+		didFail, wasFixed := handleResult(directory, settings, output, &results[index])
+		if didFail {
+			failureCount++
+		}
+		if wasFixed {
+			fixedCount++
+		}
+		if !settings.isFixing && (results[index].state == recoverable || results[index].state == repairable) {
+			fixableCount++
+		}
+	}
+
+	sessionCount := len(candidates)
+	switch {
+	case sessionCount == 0:
+		_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckPassed)+" "+tr.EmptyStore)
+	case fixedCount > 0 && failureCount == 0:
+		_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckFixed)+" "+fmt.Sprintf(tr.FixedCount, fixedCount, util.Plural(sessionCount, tr.SessionNoun)))
+	case failureCount == 0:
+		_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckPassed)+" "+util.Plural(sessionCount, tr.SessionNoun))
+	default:
+		_, _ = fmt.Fprintln(output.Screen, style.Subtle(fmt.Sprintf(tr.CheckedCount, util.Plural(sessionCount, tr.SessionNoun))))
+	}
+	if fixableCount > 0 {
+		_, _ = fmt.Fprintln(output.Screen, style.Subtle(tr.FixHintLead)+style.Accent(fixHintCommand)+
+			style.Subtle(fmt.Sprintf(tr.FixHintEnd, util.Plural(fixableCount, tr.SessionNoun))))
+	}
+	return failureCount
 }
 
 func handleResult(directory string, settings options, output console.Output, sessionResult *result) (bool, bool) {

@@ -164,6 +164,11 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	var checkScreen, checkFailure strings.Builder
+	checkError := run(paths{sessionsDir: directory}, []string{fixName}, options{}, console.Output{
+		Screen:  &checkScreen,
+		Failure: &checkFailure,
+	})
 	var dryScreen, dryFailure strings.Builder
 	dryError := run(paths{sessionsDir: directory}, []string{fixName}, options{isFixing: true, isDryRun: true}, console.Output{
 		Screen:  &dryScreen,
@@ -174,7 +179,8 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 		Screen:  &fixedScreen,
 		Failure: &fixedFailure,
 	})
-	drawn := "=== dry run ===\n" + report(dryScreen.String(), dryFailure.String(), dryError) +
+	drawn := "=== check ===\n" + report(checkScreen.String(), checkFailure.String(), checkError) +
+		"=== dry run ===\n" + report(dryScreen.String(), dryFailure.String(), dryError) +
 		"=== fix ===\n" + report(fixedScreen.String(), fixedFailure.String(), fixedError)
 	drawn = strings.ReplaceAll(drawn, fixName, "repairable-newt")
 	drawn = strings.ReplaceAll(drawn, directory, "/state/sessions")
