@@ -1,1 +1,1 @@
-Show a subagent's intent above its status in the subagents dialog
+Show subagent intent above its status in the dialog
