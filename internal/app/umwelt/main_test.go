@@ -17952,7 +17952,7 @@ const grepToolName = "grep"
 
 const shellToolName = "bash"
 
-const printedSessionIsImpossible = "this scenario drives the interface, which a headless session has none of\n"
+const printedSessionIsImpossible = "this scenario drives the interface, which a headless session doesn't have\n"
 
 func (self sessionGoldenScenario) usesTheInterface() bool {
 	if slices.ContainsFunc(self.Tools, func(specification sessionGoldenTool) bool {
