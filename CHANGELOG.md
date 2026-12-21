@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.44.0] — 2026-12-21
+
+- Read experimental toggles on startup only
+- Fork onto the next available, non-limited model
+- Stop showing an idle session limit on plans without one
+- List all tasks in /tasks, not just background ones
+- Stop login waiting for the browser launcher to exit
+- Show the context window Ollama actually allocated
+- Show a paused approval timer in parentheses
+- Remove cache rebuild notices
+- Remove support for Gemini models
+- Remove image previews under read calls
+- Remove redraw timing feedback feature
+- Show subagent intent above its status in the dialog
+- Send tasks to the background when interrupted
+- Blend finished background tasks in on a single line
+- Unreserve a custom tool named wait
+- Blend subagent reports in on a single line
+- Show task intent at beginning of task-related tool calls
+
 ## [0.43.4] — 2026-12-19
 
 - Behind-the-scenes maintenance
