@@ -2,10 +2,10 @@
 {"event":{"kind":"user_message","text":"have a look at that"}}
 {"event":{"kind":"model_reasoning","text":"Taking the four of them together rather than one after another."}}
 {"event":{"kind":"model_message","text":"Let me get the shape of this first."}}
-{"event":{"kind":"tool_call_request","id":"call_2","name":"ls","arguments":"{\"path\":\".\"}","emphasis":{"kind":"focus","value":""},"read_only":true}}
-{"event":{"kind":"tool_call_request","id":"call_3","name":"find","arguments":"{\"pattern\":\"**/*.go\"}","render":"**/*.go","emphasis":{"kind":"focus","value":""},"read_only":true}}
-{"event":{"kind":"tool_call_request","id":"call_4","name":"find","arguments":"{\"pattern\":\"**/*.toml\"}","render":"**/*.toml","emphasis":{"kind":"focus","value":""},"read_only":true}}
-{"event":{"kind":"tool_call_request","id":"call_5","name":"grep","arguments":"{\"pattern\":\"package\",\"glob\":\"*.go\"}","render":"package","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"},"read_only":true}}
+{"event":{"kind":"tool_call_request","id":"call_2","name":"ls","arguments":"{\"path\":\".\"}","emphasis":{"kind":"focus","value":""}}}
+{"event":{"kind":"tool_call_request","id":"call_3","name":"find","arguments":"{\"pattern\":\"**/*.go\"}","render":"**/*.go","emphasis":{"kind":"focus","value":""}}}
+{"event":{"kind":"tool_call_request","id":"call_4","name":"find","arguments":"{\"pattern\":\"**/*.toml\"}","render":"**/*.toml","emphasis":{"kind":"focus","value":""}}}
+{"event":{"kind":"tool_call_request","id":"call_5","name":"grep","arguments":"{\"pattern\":\"package\",\"glob\":\"*.go\"}","render":"package","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"}}}
 {"event":{"kind":"tool_call_result","status":"success","text":"README.md\ncmd/\nscreen.go\nsettings.toml\nskills/\ntarget.txt\nwide.md","id":"call_2","name":"ls","took":0,"stats":{"kind":"output","lines":7,"bytes":65}}}
 {"event":{"kind":"tool_call_result","status":"success","text":"cmd/oh/line/render.go\nscreen.go","id":"call_3","name":"find","took":0,"stats":{"kind":"output","lines":2,"bytes":31}}}
 {"event":{"kind":"tool_call_result","status":"success","text":"settings.toml","id":"call_4","name":"find","took":0,"stats":{"kind":"output","lines":1,"bytes":13}}}
@@ -13,9 +13,9 @@
 {"event":{"kind":"tool_call_result","status":"success","text":"screen.go:1:package output\ncmd/oh/line/render.go:1:package line","id":"call_5","name":"grep","took":0,"stats":{"kind":"output","lines":2,"bytes":63}}}
 {"event":{"kind":"model_reasoning","text":"Three searches, all at once."}}
 {"event":{"kind":"model_message","text":"Now to find where the drawing happens."}}
-{"event":{"kind":"tool_call_request","id":"call_7","name":"grep","arguments":"{\"pattern\":\"spinner\",\"glob\":\"*.go\"}","render":"spinner","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"},"read_only":true}}
-{"event":{"kind":"tool_call_request","id":"call_8","name":"grep","arguments":"{\"pattern\":\"footer\",\"glob\":\"*.go\"}","render":"footer","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"},"read_only":true}}
-{"event":{"kind":"tool_call_request","id":"call_9","name":"grep","arguments":"{\"pattern\":\"cursor\",\"glob\":\"*.go\"}","render":"cursor","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"},"read_only":true}}
+{"event":{"kind":"tool_call_request","id":"call_7","name":"grep","arguments":"{\"pattern\":\"spinner\",\"glob\":\"*.go\"}","render":"spinner","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"}}}
+{"event":{"kind":"tool_call_request","id":"call_8","name":"grep","arguments":"{\"pattern\":\"footer\",\"glob\":\"*.go\"}","render":"footer","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"}}}
+{"event":{"kind":"tool_call_request","id":"call_9","name":"grep","arguments":"{\"pattern\":\"cursor\",\"glob\":\"*.go\"}","render":"cursor","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"}}}
 {"event":{"kind":"state_change","id":"call_7","name":"file_read","state":{"files":[{"path":"screen.go","sha256":"dc25e27e64083a7d4689a7c1bc5d325f1ba7d98a9c8adc4bea9a62a6b26e2beb"}]}}}
 {"event":{"kind":"tool_call_result","status":"success","text":"screen.go:3:var spinner, footer, cursor string","id":"call_7","name":"grep","took":0,"stats":{"kind":"output","lines":1,"bytes":46}}}
 {"event":{"kind":"state_change","id":"call_9","name":"file_read","state":{"files":[{"path":"screen.go","sha256":"dc25e27e64083a7d4689a7c1bc5d325f1ba7d98a9c8adc4bea9a62a6b26e2beb"}]}}}
@@ -23,8 +23,8 @@
 {"event":{"kind":"state_change","id":"call_8","name":"file_read","state":{"files":[{"path":"screen.go","sha256":"dc25e27e64083a7d4689a7c1bc5d325f1ba7d98a9c8adc4bea9a62a6b26e2beb"}]}}}
 {"event":{"kind":"tool_call_result","status":"success","text":"screen.go:3:var spinner, footer, cursor string","id":"call_8","name":"grep","took":0,"stats":{"kind":"output","lines":1,"bytes":46}}}
 {"event":{"kind":"model_message","text":"One more pair, and one of them will not be there."}}
-{"event":{"kind":"tool_call_request","id":"call_10","name":"ls","arguments":"{\"path\":\".\"}","emphasis":{"kind":"focus","value":""},"read_only":true}}
-{"event":{"kind":"tool_call_request","id":"call_11","name":"read","arguments":"{\"path\":\"nowhere/at/all.go\"}","render":"nowhere/at/all.go","emphasis":{"kind":"focus","value":"all.go"},"read_only":true}}
+{"event":{"kind":"tool_call_request","id":"call_10","name":"ls","arguments":"{\"path\":\".\"}","emphasis":{"kind":"focus","value":""}}}
+{"event":{"kind":"tool_call_request","id":"call_11","name":"read","arguments":"{\"path\":\"nowhere/at/all.go\"}","render":"nowhere/at/all.go","emphasis":{"kind":"focus","value":"all.go"}}}
 {"event":{"kind":"tool_call_result","text":"nowhere/at/all.go: no such file or directory","id":"call_11","name":"read","status":"error","took":0,"stats":{"kind":"output","lines":1,"bytes":44}}}
 {"event":{"kind":"tool_call_result","status":"success","text":"README.md\ncmd/\nscreen.go\nsettings.toml\nskills/\ntarget.txt\nwide.md","id":"call_10","name":"ls","took":0,"stats":{"kind":"output","lines":7,"bytes":65}}}
 {"event":{"kind":"model_message","text":"That is the lot: four together, then three together, then a pair where only one of them could be answered.\n"}}

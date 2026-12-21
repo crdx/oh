@@ -232,15 +232,6 @@ func TestEditingIsRefusedWhileTheTreeIsReadOnly(t *testing.T) {
 	}
 }
 
-func TestTheToolSaysItWritesEvenOverAReadOnlyTree(t *testing.T) {
-	isWritable := false
-	root, _ := switchableRoot(t, &isWritable)
-
-	if edit.New(root, file.NewSnapshots()).ReadOnly() {
-		t.Error("expected an edit tool to say it writes whatever the tree of the moment allows")
-	}
-}
-
 func TestTheToolLeavesASuccessfulEditUnmarked(t *testing.T) {
 	isWritable := true
 	root, _ := switchableRoot(t, &isWritable)

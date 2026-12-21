@@ -26,7 +26,7 @@ func journalHead() string {
 func wholeJournals() []string {
 	head := journalHead()
 	readRequest := func(path string) string {
-		return `{"kind":"event","event":{"render":"` + path + `","emphasis":{"kind":"focus","value":"` + path + `"},"read_only":true,"kind":"tool_call_request","id":"call_1","name":"read","arguments":"{\"path\":\"` + path + `\"}"}}`
+		return `{"kind":"event","event":{"render":"` + path + `","emphasis":{"kind":"focus","value":"` + path + `"},"kind":"tool_call_request","id":"call_1","name":"read","arguments":"{\"path\":\"` + path + `\"}"}}`
 	}
 
 	return []string{

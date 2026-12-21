@@ -673,35 +673,6 @@ func TestASuccessfulCallIsMarkedSuccessful(t *testing.T) {
 	}
 }
 
-func TestAReadOnlyCallStoresReadOnlyFallbackRendering(t *testing.T) {
-	calledTool := tool.Implement(
-		tool.Definition{Name: "inspect", Description: "", Schema: tool.Schema{}},
-		func(struct{}) tool.CallRendering {
-			return tool.CallRendering{Subject: "target", Qualifier: ""}
-		},
-	).ChangesNothing().Plain(func(context.Context, struct{}) (string, error) {
-		return "done", nil
-	})
-	provider := &oneCallProvider{
-		call: agent.ToolCall{ID: "a", Name: calledTool.Name(), Arguments: `{}`},
-	}
-	assistant := agent.New("", provider, []tool.Tool{calledTool})
-
-	for update, err := range assistant.Stream(t.Context(), "go", nil) {
-		if err != nil {
-			t.Fatal(err)
-		}
-		if update.Event != nil && update.Event.Kind == agent.ToolCallRequestEvent {
-			if !update.Event.ReadOnly {
-				t.Error("read-only call did not store read-only fallback rendering")
-			}
-			return
-		}
-	}
-
-	t.Fatal("expected a tool call request")
-}
-
 func plainOutputTool(output string, executionError error) tool.Tool {
 	return tool.Implement(
 		tool.Definition{Name: "output", Description: "", Schema: tool.Schema{}},
@@ -971,16 +942,16 @@ func TestANoteGoesAheadOfTheNextPrompt(t *testing.T) {
 }
 
 func TestHowACallLookedIsWrittenFlatSoOldSessionsStillRead(t *testing.T) {
-	const stored = `{"kind":"call","id":"1","name":"write","arguments":"{}","render":"a","detail":"1 KB","emphasis":{"kind":"syntax","value":"bash"},"read_only":true}`
+	const stored = `{"kind":"call","id":"1","name":"write","arguments":"{}","render":"a","detail":"1 KB","emphasis":{"kind":"syntax","value":"bash"}}`
 
-	const written = `{"render":"a","detail":"1 KB","emphasis":{"kind":"syntax","value":"bash"},"read_only":true,"kind":"call","id":"1","name":"write","arguments":"{}"}`
+	const written = `{"render":"a","detail":"1 KB","emphasis":{"kind":"syntax","value":"bash"},"kind":"call","id":"1","name":"write","arguments":"{}"}`
 
 	var event agent.Event
 	if err := json.Unmarshal([]byte(stored), &event); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if event.Subject != "a" || event.Note != "1 KB" || !event.ReadOnly {
+	if event.Subject != "a" || event.Note != "1 KB" {
 		t.Errorf("expected a stored appearance to read back, got %#v", event.FallbackRendering)
 	}
 

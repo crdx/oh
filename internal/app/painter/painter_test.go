@@ -236,11 +236,10 @@ func TestToolCallPathsAreLinkedToTheModelFacingFile(t *testing.T) {
 	screen := output.NewTerminalOfSize(&screenOutput, 80, 24).LinkPathsUnder(link.Roots{Scratch: scratchDirectory})
 	paint := New(screen, false, nil, nil, output.StreamingModeLine)
 	paint.DrawEvent(agent.Event{
-		Kind:     agent.ToolCallRequestEvent,
-		ID:       "call-1",
-		Name:     "read",
-		Subject:  "/tmp/candle-shots/dl-sorted.png",
-		ReadOnly: true,
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      "call-1",
+		Name:    "read",
+		Subject: "/tmp/candle-shots/dl-sorted.png",
 	})
 
 	wantTarget := "file://" + filepath.ToSlash(path)

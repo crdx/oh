@@ -57,7 +57,6 @@ func NewWithRunner(root *file.Root, snapshots *file.Snapshots, runner sandbox.Ar
 		Focuses(util.SearchPath).
 		Syntax("regexp").
 		IsEmbarrassinglyParallel().
-		ChangesNothing().
 		Run(func(ctx context.Context, args Args) (tool.ToolCallResult, error) {
 			output, metrics, err := run(ctx, root, args, runner)
 			return tool.ToolCallResult{

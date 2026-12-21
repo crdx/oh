@@ -71,7 +71,6 @@ func newTool(
 		Validate(validate).
 		Focuses(func(rendering tool.CallRendering) string { return rendering.Subject }).
 		IsEmbarrassinglyParallel().
-		ChangesNothing().
 		Requires(isAllowed, ErrWithheld).
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
 			if ctx.Err() != nil {

@@ -67,8 +67,8 @@ func TestTitlingASessionRecordsDurableState(t *testing.T) {
 	if key := titleTool.StateKey(); key != agent.TitleStateKey {
 		t.Errorf("the tool owns %q, want %q", key, agent.TitleStateKey)
 	}
-	if !titleTool.ReadOnly() || !titleTool.Concurrent() {
-		t.Error("expected titling to change nothing and to run beside other calls")
+	if !titleTool.Concurrent() {
+		t.Error("expected titling to run beside other calls")
 	}
 
 	result := call(t, titleTool, `{"title": "fix the picker clipping"}`)

@@ -30,10 +30,10 @@
 {"kind":"event","event":{"kind":"user_message","text":"try every tool again"}}
 {"kind":"event","event":{"render":"stable","kind":"tool_call_request","id":"toolu_7","name":"stable","arguments":"{}"}}
 {"kind":"event","event":{"render":"changed","kind":"tool_call_request","id":"toolu_8","name":"changed","arguments":"{}"}}
-{"kind":"event","event":{"read_only":true,"kind":"tool_call_request","id":"toolu_9","name":"revision","arguments":"{}"}}
+{"kind":"event","event":{"kind":"tool_call_request","id":"toolu_9","name":"revision","arguments":"{}"}}
 {"kind":"event","event":{"render":"schema","kind":"tool_call_request","id":"toolu_10","name":"schema","arguments":"{}"}}
 {"kind":"event","event":{"render":"compatible","kind":"tool_call_request","id":"toolu_11","name":"compatible","arguments":"{}"}}
-{"kind":"event","event":{"read_only":true,"kind":"tool_call_request","id":"toolu_12","name":"missing","arguments":"{}"}}
+{"kind":"event","event":{"kind":"tool_call_request","id":"toolu_12","name":"missing","arguments":"{}"}}
 {"kind":"event","event":{"render":"{}","kind":"tool_call_request","id":"toolu_13","name":"added","arguments":"{}"}}
 {"kind":"event","event":{"kind":"state_change","id":"toolu_7","state":1}}
 {"kind":"event","event":{"kind":"tool_call_result","text":"stable output","id":"toolu_7","name":"stable","status":"success","stats":{"kind":"output","lines":1,"bytes":13}}}

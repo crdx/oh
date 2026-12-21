@@ -29,7 +29,6 @@ func New(root *file.Root) tool.Tool {
 	).
 		FocusPath().
 		IsEmbarrassinglyParallel().
-		ChangesNothing().
 		Plain(func(ctx context.Context, args Args) (string, error) {
 			if ctx.Err() != nil {
 				return "", stop.NotRun(ctx)

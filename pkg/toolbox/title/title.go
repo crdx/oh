@@ -41,7 +41,6 @@ func New() tool.Tool {
 	).
 		State(agent.TitleStateKey, givenTitles.restore).
 		IsEmbarrassinglyParallel().
-		ChangesNothing().
 		Validate(validate).
 		Run(givenTitles.exec)
 }

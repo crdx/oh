@@ -1,6 +1,6 @@
 {"event":{"kind":"user_message","text":"read both of those files, then check on the check task"}}
-{"event":{"kind":"tool_call_request","id":"call_1","name":"read","arguments":"{\"path\":\"one.txt\"}","render":"one.txt","read_only":true}}
-{"event":{"kind":"tool_call_request","id":"call_2","name":"read","arguments":"{\"path\":\"two.txt\"}","render":"two.txt","read_only":true}}
+{"event":{"kind":"tool_call_request","id":"call_1","name":"read","arguments":"{\"path\":\"one.txt\"}","render":"one.txt"}}
+{"event":{"kind":"tool_call_request","id":"call_2","name":"read","arguments":"{\"path\":\"two.txt\"}","render":"two.txt"}}
 {"event":{"reports_status":true,"kind":"tool_call_request","id":"call_3","name":"task","arguments":"{\"action\":\"status\",\"name\":\"check\"}","rendering_kind":"task_status","render":"check","mentions":["check"]}}
 {"event":{"kind":"tool_call_result","status":"success","id":"call_1","name":"read","text":"one\n","took":0,"stats":{"kind":"read","lines":1,"bytes":4}}}
 {"event":{"kind":"tool_call_result","status":"cancelled","id":"call_2","name":"read","text":"the call stopped because the user pressed escape","took":0}}

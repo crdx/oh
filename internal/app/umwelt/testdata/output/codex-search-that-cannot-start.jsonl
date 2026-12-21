@@ -2,7 +2,7 @@
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"state_change","name":"fast-mode","state":{"fast":false}}}
 {"kind":"event","event":{"kind":"user_message","text":"search for passata"}}
-{"kind":"event","event":{"render":"(?i)passata","emphasis":{"kind":"syntax","value":"regexp"},"read_only":true,"kind":"tool_call_request","id":"call-1","name":"grep","arguments":"{\"pattern\":\"(?i)passata\"}"}}
+{"kind":"event","event":{"render":"(?i)passata","emphasis":{"kind":"syntax","value":"regexp"},"kind":"tool_call_request","id":"call-1","name":"grep","arguments":"{\"pattern\":\"(?i)passata\"}"}}
 {"kind":"event","event":{"kind":"tool_call_result","text":"could not start the search: this machine will not give the sandbox its namespaces: fork/exec /proc/self/exe: read-only file system","id":"call-1","name":"grep","status":"error","stats":{"kind":"output","lines":1,"bytes":130}}}
 {"kind":"event","event":{"kind":"model_message","text":"The search could not run."}}
 {"kind":"item","payload":{"role":"user","content":"search for passata"}}

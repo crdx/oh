@@ -14,7 +14,6 @@ type Tool interface {
 	Schema() Schema
 	Revision() string
 	Concurrent() bool
-	ReadOnly() bool
 	StateKey() string
 	Render(arguments string) (CallRendering, bool)
 	Parse(arguments string) (ToolCall, error)

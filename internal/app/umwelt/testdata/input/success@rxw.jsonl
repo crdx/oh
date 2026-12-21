@@ -2,12 +2,12 @@
 {"event":{"kind":"user_message","text":"have a look at that"}}
 {"event":{"kind":"model_reasoning","text":"Looking for where the prompt is drawn."}}
 {"event":{"kind":"model_message","text":"I'll have a look at how the editor draws its prompt."}}
-{"event":{"kind":"tool_call_request","id":"call_2","name":"grep","arguments":"{\"pattern\":\"prompt\",\"glob\":\"*.go\"}","render":"prompt","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"},"read_only":true}}
+{"event":{"kind":"tool_call_request","id":"call_2","name":"grep","arguments":"{\"pattern\":\"prompt\",\"glob\":\"*.go\"}","render":"prompt","detail":"*.go","emphasis":{"kind":"syntax","value":"regexp"}}}
 {"event":{"kind":"state_change","id":"call_2","name":"file_read","state":{"files":[{"path":"cmd/oh/line/render.go","sha256":"20a0815670f99c0a9de02e0e66948fb6ee69dc76dcc0a8e4ffa8b81c110be52b"}]}}}
 {"event":{"kind":"tool_call_result","status":"success","text":"cmd/oh/line/render.go:4:\treturn \"the prompt\"","id":"call_2","name":"grep","took":0,"stats":{"kind":"output","lines":1,"bytes":44}}}
 {"event":{"kind":"model_reasoning","text":"The prompt is drawn by the renderer, so that is the file to read."}}
 {"event":{"kind":"model_message","text":"Found it. Reading the renderer now."}}
-{"event":{"kind":"tool_call_request","id":"call_4","name":"read","arguments":"{\"path\":\"cmd/oh/line/render.go\"}","render":"cmd/oh/line/render.go","emphasis":{"kind":"focus","value":"render.go"},"read_only":true}}
+{"event":{"kind":"tool_call_request","id":"call_4","name":"read","arguments":"{\"path\":\"cmd/oh/line/render.go\"}","render":"cmd/oh/line/render.go","emphasis":{"kind":"focus","value":"render.go"}}}
 {"event":{"kind":"state_change","id":"call_4","name":"file_read","state":{"files":[{"path":"cmd/oh/line/render.go","sha256":"20a0815670f99c0a9de02e0e66948fb6ee69dc76dcc0a8e4ffa8b81c110be52b"}]}}}
 {"event":{"kind":"tool_call_result","status":"success","text":"package line\n\nfunc layout() string {\n\treturn \"the prompt\"\n}\n","id":"call_4","name":"read","took":0,"stats":{"kind":"read","lines":5,"bytes":60}}}
 {"event":{"kind":"model_message","text":"The prompt is drawn by `layout`, which wraps the buffer against the terminal width and reports where the cursor landed. Nothing there needs changing to make it sticky: the work belongs in the output layer instead.\n"}}

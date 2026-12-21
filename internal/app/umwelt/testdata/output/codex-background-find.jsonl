@@ -2,9 +2,9 @@
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"state_change","name":"fast-mode","state":{"fast":false}}}
 {"kind":"event","event":{"kind":"user_message","text":"find Go files in the foreground, then find log files in the background"}}
-{"kind":"event","event":{"render":"*.go","emphasis":{"kind":"focus","value":""},"read_only":true,"kind":"tool_call_request","id":"call-1","name":"find","arguments":"{\"pattern\":\"*.go\"}"}}
+{"kind":"event","event":{"render":"*.go","emphasis":{"kind":"focus","value":""},"kind":"tool_call_request","id":"call-1","name":"find","arguments":"{\"pattern\":\"*.go\"}"}}
 {"kind":"event","event":{"kind":"tool_call_result","task":"find-1","text":"main.go","id":"call-1","name":"find","status":"success","stats":{"kind":"search","lines":1,"bytes":7}}}
-{"kind":"event","event":{"render":"*.log","emphasis":{"kind":"focus","value":""},"read_only":true,"kind":"tool_call_request","id":"call-2","name":"find","arguments":"{\"pattern\":\"*.log\",\"background\":true,\"task_name\":\"logs\"}"}}
+{"kind":"event","event":{"render":"*.log","emphasis":{"kind":"focus","value":""},"kind":"tool_call_request","id":"call-2","name":"find","arguments":"{\"pattern\":\"*.log\",\"background\":true,\"task_name\":\"logs\"}"}}
 {"kind":"event","event":{"kind":"tool_call_result","task":"logs","text":"backgrounded (named \"logs\"); end your turn to wait","id":"call-2","name":"find","status":"info","stats":{"kind":"output","lines":1,"bytes":50}}}
 {"kind":"event","event":{"kind":"task_run_finished","name":"logs","state":{"snapshot":{"invocation":{"arguments":"{\"pattern\":\"*.log\"}"},"id":"logs","tool_name":"find","run":1,"is_respawning":false,"state":"done","started_at":"2026-08-23T14:32:09Z","ended_at":"2026-08-23T14:32:09Z","output":"server.log","failure":""},"is_final":true}}}
 {"kind":"event","event":{"kind":"task_run_ended","name":"logs","state":{"snapshot":{"invocation":{"arguments":"{\"pattern\":\"*.log\"}"},"id":"logs","tool_name":"find","run":1,"is_respawning":false,"state":"done","started_at":"2026-08-23T14:32:09Z","ended_at":"2026-08-23T14:32:09Z","output":"server.log","failure":""},"is_final":true}}}

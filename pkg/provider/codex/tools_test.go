@@ -15,7 +15,6 @@ func (sizedTool) Schema() tool.Schema        { return tool.Schema{} }
 func (sizedTool) Revision() string           { return "1" }
 func (sizedTool) CompatibleWith(string) bool { return false }
 func (sizedTool) Concurrent() bool           { return true }
-func (sizedTool) ReadOnly() bool             { return true }
 func (sizedTool) StateKey() string           { return "" }
 func (sizedTool) Render(string) (tool.CallRendering, bool) {
 	return tool.CallRendering{}, true

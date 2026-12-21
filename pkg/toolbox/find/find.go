@@ -35,7 +35,6 @@ func New(root *file.Root) tool.Tool {
 	).
 		Focuses(util.SearchPath).
 		IsEmbarrassinglyParallel().
-		ChangesNothing().
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
 			return exec(ctx, root, args)
 		})

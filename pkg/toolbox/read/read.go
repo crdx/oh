@@ -73,7 +73,6 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 		State(file.FileReadState, restoreReadState).
 		Focuses(focus).
 		IsEmbarrassinglyParallel().
-		ChangesNothing().
 		Run(func(ctx context.Context, args Args) (tool.ToolCallResult, error) {
 			if ctx.Err() != nil {
 				return tool.ToolCallResult{}, stop.NotRun(ctx)

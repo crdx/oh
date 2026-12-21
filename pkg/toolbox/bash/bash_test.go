@@ -505,18 +505,6 @@ func TestTheToolIsNeverConcurrent(t *testing.T) {
 	}
 }
 
-func TestTheToolAlwaysSaysItMayChangeSomething(t *testing.T) {
-	root, directory := testRoot(t)
-
-	shell := fixedShell(root, func() sandbox.Policy {
-		return sandbox.Policy{Write: []string{directory}}
-	})
-
-	if shell.ReadOnly() {
-		t.Errorf("a shell may change something whatever the policy of the moment grants")
-	}
-}
-
 func allowAll(string) error { return nil }
 
 func TestAnUnconfinedShellOffersNoNetworkChoice(t *testing.T) {

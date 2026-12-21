@@ -16,7 +16,6 @@ type _tool struct {
 	render              func(schema Schema, arguments string) (CallRendering, bool)
 
 	parallel        bool
-	readOnly        bool
 	isSuccessMarked bool
 	stateName       string
 	restore         Restorer
@@ -32,7 +31,6 @@ func (self _tool) CompatibleWith(revision string) bool {
 	return isCompatible
 }
 func (self _tool) Concurrent() bool   { return self.parallel }
-func (self _tool) ReadOnly() bool     { return self.readOnly }
 func (self _tool) StateKey() string   { return self.stateName }
 func (self _tool) MarksSuccess() bool { return self.isSuccessMarked }
 func (self _tool) Render(arguments string) (CallRendering, bool) {

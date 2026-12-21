@@ -31,7 +31,6 @@ func conversation() []agent.Event {
 			Arguments: `{"pattern":"spinner"}`,
 			Subject:   "spinner",
 			Note:      "*.go",
-			ReadOnly:  true,
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "grep", Status: agent.SuccessStatus, Text: "1 line"},
 		{

@@ -19,7 +19,6 @@ type Builder[T any] struct {
 	decode              Decoder[T]
 
 	parallel        bool
-	readOnly        bool
 	isSuccessMarked bool
 	stateName       string
 	restore         Restorer
@@ -69,11 +68,6 @@ func (self Builder[T]) CompatibleWith(revisions ...string) Builder[T] {
 
 func (self Builder[T]) IsEmbarrassinglyParallel() Builder[T] {
 	self.parallel = true
-	return self
-}
-
-func (self Builder[T]) ChangesNothing() Builder[T] {
-	self.readOnly = true
 	return self
 }
 
@@ -209,7 +203,6 @@ func (self Builder[T]) build(exec ResultExecutor[T]) Tool {
 		revision:            self.revision,
 		compatibleRevisions: maps.Clone(self.compatibleRevisions),
 		parallel:            self.parallel,
-		readOnly:            self.readOnly,
 		isSuccessMarked:     self.isSuccessMarked,
 		stateName:           self.stateName,
 		restore:             self.restore,

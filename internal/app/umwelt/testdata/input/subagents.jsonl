@@ -3,7 +3,7 @@
 {"event":{"kind":"tool_call_result","status":"success","text":"started tame-adder, tame-alpaca","id":"call_1","name":"subagent","took":0,"stats":{"kind":"output","lines":1,"bytes":31}}}
 {"event":{"kind":"subagent_started","subagent":"tame-adder","text":"Find the parser","id":"session-of-tame-adder","state":{"choice":{"provider":"anthropic","id":"claude-opus-5"},"workspace":"/workspace","intent":"Finding where the parser lives"}}}
 {"event":{"kind":"subagent_started","subagent":"tame-alpaca","text":"Count the TODOs","id":"session-of-tame-alpaca","state":{"choice":{"provider":"anthropic","id":"claude-opus-5"},"workspace":"/workspace","intent":"Counting the TODOs in the code"}}}
-{"event":{"kind":"tool_call_request","id":"call_2","name":"read","arguments":"{\"path\": \"README.md\"}","render":"README.md","read_only":true}}
+{"event":{"kind":"tool_call_request","id":"call_2","name":"read","arguments":"{\"path\": \"README.md\"}","render":"README.md"}}
 {"event":{"kind":"tool_call_result","status":"success","text":"# Readme\n","id":"call_2","name":"read","took":0,"stats":{"kind":"read","lines":1,"bytes":9}}}
 {"event":{"kind":"model_reasoning","text":"The readme is short; the children are still working."}}
 {"event":{"kind":"tool_call_request","id":"call_4","name":"subagent","arguments":"{\"action\": \"wait\", \"names\": [\"tame-alpaca\"]}","render":"tame-alpaca","rendering_kind":"subagent_wait","mentions":["subagent:tame-alpaca"]}}

@@ -233,12 +233,3 @@ func TestWritingIsRefusedWhileTheTreeIsReadOnly(t *testing.T) {
 		t.Error("expected no file to have been made")
 	}
 }
-
-func TestTheToolSaysItWritesEvenOverAReadOnlyTree(t *testing.T) {
-	isWritable := false
-	root, _ := switchableRoot(t, &isWritable)
-
-	if write.New(root, file.NewSnapshots()).ReadOnly() {
-		t.Error("expected a write tool to say it writes whatever the tree of the moment allows")
-	}
-}

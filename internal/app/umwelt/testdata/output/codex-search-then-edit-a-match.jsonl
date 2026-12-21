@@ -2,7 +2,7 @@
 {"kind":"event","event":{"kind":"mode_change","state":"rxwsnlg"}}
 {"kind":"event","event":{"kind":"state_change","name":"fast-mode","state":{"fast":false}}}
 {"kind":"event","event":{"kind":"user_message","text":"find the error, then fix its wording"}}
-{"kind":"event","event":{"render":"ERROR","emphasis":{"kind":"syntax","value":"regexp"},"read_only":true,"kind":"tool_call_request","id":"call-1","name":"grep","arguments":"{\"pattern\":\"ERROR\"}"}}
+{"kind":"event","event":{"render":"ERROR","emphasis":{"kind":"syntax","value":"regexp"},"kind":"tool_call_request","id":"call-1","name":"grep","arguments":"{\"pattern\":\"ERROR\"}"}}
 {"kind":"event","event":{"kind":"state_change","id":"call-1","name":"file_read","state":{"files":[{"path":"server.log","sha256":"9d6748a86aed633fe3824b2a1c8337f5f33f1dde1cdb366eae881e3bb70d6b7b"}]}}}
 {"kind":"event","event":{"kind":"tool_call_result","text":"server.log:1:ERROR 10:30:00 disk full","id":"call-1","name":"grep","status":"success","stats":{"kind":"search","lines":1,"bytes":37}}}
 {"kind":"event","event":{"render":"server.log","emphasis":{"kind":"focus","value":"server.log"},"kind":"tool_call_request","id":"call-2","name":"edit","arguments":"{\"path\":\"server.log\",\"old_text\":\"disk full\",\"new_text\":\"the disk is full\"}"}}

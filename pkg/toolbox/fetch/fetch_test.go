@@ -253,7 +253,7 @@ func TestFetchReportsWhenRawHTMLCannotBeSaved(t *testing.T) {
 	}
 }
 
-func TestFetchIsAReadOnlyConcurrentTool(t *testing.T) {
+func TestFetchIsAConcurrentTool(t *testing.T) {
 	offeredTool := New(func() bool { return true }, allowFetch, saveTestHTML)
 
 	if offeredTool.Name() != "fetch" {
@@ -261,9 +261,6 @@ func TestFetchIsAReadOnlyConcurrentTool(t *testing.T) {
 	}
 	if !offeredTool.Concurrent() {
 		t.Error("expected the tool to be concurrent")
-	}
-	if !offeredTool.ReadOnly() {
-		t.Error("expected the tool to be read-only")
 	}
 }
 

@@ -24,10 +24,10 @@
 {"event":{"kind":"user_message","text":"try every tool again"}}
 {"event":{"render":"stable","kind":"tool_call_request","id":"call-7","name":"stable","arguments":"{}"}}
 {"event":{"render":"changed","kind":"tool_call_request","id":"call-8","name":"changed","arguments":"{}"}}
-{"event":{"read_only":true,"kind":"tool_call_request","id":"call-9","name":"revision","arguments":"{}"}}
+{"event":{"kind":"tool_call_request","id":"call-9","name":"revision","arguments":"{}"}}
 {"event":{"render":"schema","kind":"tool_call_request","id":"call-10","name":"schema","arguments":"{}"}}
 {"event":{"render":"compatible","kind":"tool_call_request","id":"call-11","name":"compatible","arguments":"{}"}}
-{"event":{"read_only":true,"kind":"tool_call_request","id":"call-12","name":"missing","arguments":"{}"}}
+{"event":{"kind":"tool_call_request","id":"call-12","name":"missing","arguments":"{}"}}
 {"event":{"render":"{}","kind":"tool_call_request","id":"call-13","name":"added","arguments":"{}"}}
 {"event":{"kind":"state_change","id":"call-7","state":1}}
 {"event":{"kind":"tool_call_result","text":"stable output","id":"call-7","name":"stable","status":"success","stats":{"kind":"output","lines":1,"bytes":13}}}

@@ -110,7 +110,7 @@ func TestLookupRejectsAnEmptyQuery(t *testing.T) {
 	}
 }
 
-func TestLookupIsAReadOnlyConcurrentTool(t *testing.T) {
+func TestLookupIsAConcurrentTool(t *testing.T) {
 	offeredTool := New(func() bool { return true }, allowLookup, &searchStub{})
 
 	if offeredTool.Name() != "lookup" {
@@ -118,9 +118,6 @@ func TestLookupIsAReadOnlyConcurrentTool(t *testing.T) {
 	}
 	if !offeredTool.Concurrent() {
 		t.Error("expected the tool to be concurrent")
-	}
-	if !offeredTool.ReadOnly() {
-		t.Error("expected the tool to be read-only")
 	}
 }
 

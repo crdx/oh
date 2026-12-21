@@ -474,7 +474,6 @@ func (self *Agent) runCalls(
 			ID:           rawCall.ID,
 			Arguments:    rawCall.Arguments,
 			Name:         rawCall.Name,
-			ReadOnly:     self.readOnly(rawCall),
 			MarksSuccess: self.marksSuccess(rawCall),
 		}
 		fallbackRendering, argumentsWereDecoded := self.fallbackRendering(rawCall)
@@ -543,12 +542,6 @@ func (self *Agent) describeUnparsedToolCall(call ToolCall) string {
 	}
 
 	return tool.DescribeUnparsedArguments(calledTool, call.Arguments)
-}
-
-func (self *Agent) readOnly(call ToolCall) bool {
-	calledTool, isFound := self.registeredTools[call.Name]
-
-	return isFound && calledTool.ReadOnly()
 }
 
 func (self *Agent) marksSuccess(call ToolCall) bool {

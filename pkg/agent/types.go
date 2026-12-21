@@ -257,7 +257,6 @@ type FallbackRendering struct {
 	Mentions      []string             `json:"mentions,omitempty"`
 	ShowOutput    bool                 `json:"show_output,omitempty"`
 	ReportsStatus bool                 `json:"reports_status,omitempty"`
-	ReadOnly      bool                 `json:"read_only,omitempty"`
 	MarksSuccess  bool                 `json:"marks_success,omitempty"`
 }
 

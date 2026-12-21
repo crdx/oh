@@ -38,7 +38,6 @@ func New(
 		DefaultsTo(Describe(Args{})).
 		Validate(validate).
 		IsEmbarrassinglyParallel().
-		ChangesNothing().
 		Requires(isAllowed, ErrWithheld).
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
 			if ctx.Err() != nil {

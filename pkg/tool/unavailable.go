@@ -26,7 +26,6 @@ func (self unavailableTool) Schema() Schema             { return self.snapshot.D
 func (self unavailableTool) Revision() string           { return self.snapshot.Revision }
 func (self unavailableTool) CompatibleWith(string) bool { return false }
 func (self unavailableTool) Concurrent() bool           { return false }
-func (self unavailableTool) ReadOnly() bool             { return true }
 func (self unavailableTool) StateKey() string           { return "" }
 
 func (self unavailableTool) Render(arguments string) (CallRendering, bool) {

@@ -9,7 +9,7 @@
 {"event": {"kind": "host_command_ran", "name": "find / -name '*.go'", "state": {"command": "find / -name '*.go'", "output": "/one.go\n/two.go\n\n[truncated at 18B of 3.1K; full output in /workspace/drops/output-9f2a.txt]"}}}
 {"event": {"kind": "model_message", "text": "The push was refused, so pull first."}}
 {"event": {"kind": "user_message", "text": "check the notes while that runs"}}
-{"event": {"kind": "tool_call_request", "id": "call_1", "name": "read", "arguments": "{\"path\":\"notes.txt\"}", "render": "notes.txt", "read_only": true}}
+{"event": {"kind": "tool_call_request", "id": "call_1", "name": "read", "arguments": "{\"path\":\"notes.txt\"}", "render": "notes.txt"}}
 {"event": {"kind": "host_command_ran", "name": "wc -l notes.txt", "state": {"command": "wc -l notes.txt", "output": "2 notes.txt\n"}}}
 {"event": {"kind": "tool_call_result", "status": "success", "text": "first\nsecond\n", "id": "call_1", "name": "read", "took": 0, "stats": {"kind": "read", "lines": 2, "bytes": 13}}}
 {"event": {"kind": "host_command_ran", "name": "ls --color=always", "state": {"command": "ls --color=always", "output": "\u001b[0m\u001b[01;34mcmd\u001b[0m\n\u001b[01;32mbuild.sh\u001b[0m\n\u001b[2J\u001b]52;c;cHduZWQ=\u0007README.md\n"}}}

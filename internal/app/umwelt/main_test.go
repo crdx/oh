@@ -5240,11 +5240,10 @@ func TestACallToAToolThatIsGoneKeepsWhatWasRecorded(t *testing.T) {
 	callPainter := self.newPainter(false)
 
 	callPainter.DrawEvent(agent.Event{
-		Kind:     agent.ToolCallRequestEvent,
-		ID:       "1",
-		Name:     "gone",
-		Subject:  "one.go",
-		ReadOnly: true,
+		Kind:    agent.ToolCallRequestEvent,
+		ID:      "1",
+		Name:    "gone",
+		Subject: "one.go",
 	})
 	callPainter.Close(dynamic.Done)
 
@@ -10695,11 +10694,10 @@ func replayAfterAQuestion(t *testing.T, entries []replayEntry) string {
 		rig.chat.question.broker = broker
 		rig.chat.onQuestionChange()
 		rig.chat.currentTurn.painter.DrawEvent(agent.Event{
-			Kind:     agent.ToolCallRequestEvent,
-			ID:       "call-during-question",
-			Name:     "read",
-			Subject:  "main.go",
-			ReadOnly: true,
+			Kind:    agent.ToolCallRequestEvent,
+			ID:      "call-during-question",
+			Name:    "read",
+			Subject: "main.go",
 		})
 
 		time.Sleep(deliberation)
@@ -12161,7 +12159,6 @@ func toolThemeReloadStream(t *testing.T) string {
 			RenderingKind: "skill",
 			Subject:       "skills/tidy/SKILL.md",
 			Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "tidy"},
-			ReadOnly:      true,
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "skill", Name: "read", Status: agent.SuccessStatus},
 		{Kind: agent.ModelMessageEvent, Text: "themed"},
@@ -12472,7 +12469,6 @@ func paletteConversation() []agent.Event {
 			RenderingKind: "skill",
 			Subject:       "skills/tidy/SKILL.md",
 			Emphasis:      tool.Emphasis{Kind: tool.EmphasisFocus, Value: "tidy"},
-			ReadOnly:      true,
 		},
 		{Kind: agent.ToolCallResultEvent, ID: "skill", Name: "read", Status: agent.SuccessStatus},
 		{
@@ -12802,7 +12798,6 @@ func drawElidedPathLinks(t *testing.T, columns int) string {
 			Name:          "old_read",
 			RenderingKind: "read",
 			Subject:       existingPath,
-			ReadOnly:      true,
 		},
 		{
 			Name:          "old_read",
@@ -12810,7 +12805,6 @@ func drawElidedPathLinks(t *testing.T, columns int) string {
 			Subject:       existingPath,
 			Note:          "10-14",
 			PathLine:      "10-14",
-			ReadOnly:      true,
 		},
 		{
 			Name:          "old_shell",
@@ -12916,13 +12910,11 @@ func drawSpacedPathLinks(t *testing.T) string {
 			Name:          "old_read",
 			RenderingKind: "read",
 			Subject:       "one two three four.txt",
-			ReadOnly:      true,
 		},
 		{
 			Name:          "old_read",
 			RenderingKind: "read",
 			Subject:       "one two three four five.txt",
-			ReadOnly:      true,
 		},
 		elidedShellCall("cat one two three four.txt", ""),
 		elidedShellCall("cat one two three four five.txt", ""),
