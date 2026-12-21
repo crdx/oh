@@ -49,8 +49,8 @@ task may outlive its call.
 Checking the flag `--yolo first, since
 it changes what the sandbox allows and
 every later step depends on whether the
-shell can reach the host network or not,
-so it has to be settled first. It also
+shell can reach the network or not, so
+it has to be settled first. It also
 decides which paths are readable, which
 ports can be forwarded, and whether a
 task may outlive its call. Done.
@@ -62,7 +62,7 @@ task may outlive its call. Done.
 ⋮ 5 more lines
 decides which paths are readable, which
 ports can be forwarded, and whether a
-task may outlive its cal
+task may outlive its call
 === an unclosed backtick drawn in paced steps, landed ===
 
  check it
@@ -71,8 +71,8 @@ task may outlive its cal
 Checking the flag `--yolo first, since
 it changes what the sandbox allows and
 every later step depends on whether the
-shell can reach the host network or not,
-so it has to be settled first. It also
+shell can reach the network or not, so
+it has to be settled first. It also
 decides which paths are readable, which
 ports can be forwarded, and whether a
 task may outlive its call. Done.
@@ -82,7 +82,7 @@ task may outlive its call. Done.
 
 
 ⋮ 4 more lines
-so it has to be settled first. It also
+it has to be settled first. It also
 decides which paths are readable, which
 ports can be forwarded, and whether a
 === an unclosed backtick, landed ===
@@ -93,8 +93,8 @@ ports can be forwarded, and whether a
 Checking the flag `--yolo first, since
 it changes what the sandbox allows and
 every later step depends on whether the
-shell can reach the host network or not,
-so it has to be settled first. It also
+shell can reach the network or not, so
+it has to be settled first. It also
 decides which paths are readable, which
 ports can be forwarded, and whether a
 task may outlive its call. Done.
@@ -104,7 +104,7 @@ task may outlive its call. Done.
 
 
 ⋮ 4 more lines
-so it has to be settled first. It also
+it has to be settled first. It also
 decides which paths are readable, which
 ports can be forwarded, and whether a
 === an unclosed star, landed ===
@@ -115,8 +115,8 @@ ports can be forwarded, and whether a
 Checking the *flag --yolo first, since
 it changes what the sandbox allows and
 every later step depends on whether the
-shell can reach the host network or not,
-so it has to be settled first. It also
+shell can reach the network or not, so
+it has to be settled first. It also
 decides which paths are readable, which
 ports can be forwarded, and whether a
 task may outlive its call. Done.
@@ -149,8 +149,8 @@ x.html for it. Done.
 Checking the flag --yolo first, since it
 changes what the sandbox allows and
 every later step depends on whether the
-shell can reach the host network or not,
-so it has to be settled first. It also
+shell can reach the network or not, so
+it has to be settled first. It also
 decides which paths are readable, which
 ports can be forwarded, and whether a
 === nothing open, landed ===
@@ -161,8 +161,8 @@ ports can be forwarded, and whether a
 Checking the flag --yolo first, since it
 changes what the sandbox allows and
 every later step depends on whether the
-shell can reach the host network or not,
-so it has to be settled first. It also
+shell can reach the network or not, so
+it has to be settled first. It also
 decides which paths are readable, which
 ports can be forwarded, and whether a
 task may outlive its call. Done.

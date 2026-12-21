@@ -6,12 +6,13 @@ const (
 	requestSpawn       = "spawn"
 	requestSignal      = "signal"
 	requestForwardDial = "dial"
+	requestListen      = "listen"
 
-	replyReady          = "ready"
-	replySpawned        = "spawned"
-	replyRefused        = "refused"
-	replyFinished       = "finished"
-	replyForwardDialled = "dialled"
+	replyReady      = "ready"
+	replySpawned    = "spawned"
+	replyRefused    = "refused"
+	replyFinished   = "finished"
+	replyHandedOver = "handed_over"
 )
 
 type request struct {

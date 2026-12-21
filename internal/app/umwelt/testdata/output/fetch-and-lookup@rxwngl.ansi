@@ -28,8 +28,8 @@ smaller allocation header.\r
 \e[48;2;52;53;65m                                        \e[0m\r
 \r
 \e[48;2;48;58;67m                                        \e[0m\r
-\e[48;2;48;58;67m 🤖 Bash may no longer request the host \e[0m\r
-\e[48;2;48;58;67m    network.                            \e[0m\r
+\e[48;2;48;58;67m 🤖 Bash may no longer use the network  \e[0m\r
+\e[48;2;48;58;67m    proxy.                              \e[0m\r
 \e[48;2;48;58;67m 🤖 Fetch is now refused.               \e[0m\r
 \e[48;2;48;58;67m                                        \e[0m\r
 \r
@@ -547,33 +547,17 @@ r\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mr\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mr\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67me\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mq\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mu\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67me\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67ms\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mt\e[0m\r
+\e[48;2;48;58;67me\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mt\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mh\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67me\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mh\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mo\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67ms\e[0m\r
-\e[48;2;48;58;67m \e[0m\r
-\e[48;2;48;58;67mt\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mn\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
@@ -588,6 +572,16 @@ r\r
 \e[48;2;48;58;67mr\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67mk\e[0m\r
+\e[48;2;48;58;67m \e[0m\r
+\e[48;2;48;58;67mp\e[0m\r
+\e[48;2;48;58;67m \e[0m\r
+\e[48;2;48;58;67mr\e[0m\r
+\e[48;2;48;58;67m \e[0m\r
+\e[48;2;48;58;67mo\e[0m\r
+\e[48;2;48;58;67m \e[0m\r
+\e[48;2;48;58;67mx\e[0m\r
+\e[48;2;48;58;67m \e[0m\r
+\e[48;2;48;58;67my\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
 \e[48;2;48;58;67m.\e[0m\r
 \e[48;2;48;58;67m \e[0m\r
@@ -716,7 +710,7 @@ Go \e[1m1.26\e[0m is current. The announcement calls out iterators in \e[38;2;19
 \e[48;2;52;53;65m now read the release notes as plain text\e[0m
 \e[48;2;52;53;65m\e[0m
 \e[48;2;48;58;67m\e[0m
-\e[48;2;48;58;67m 🤖 Bash may no longer request the host network.\e[0m
+\e[48;2;48;58;67m 🤖 Bash may no longer use the network proxy.\e[0m
 \e[48;2;48;58;67m 🤖 Fetch is now refused.\e[0m
 \e[48;2;48;58;67m\e[0m
 \e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://go.dev/doc/go1.26\e\\https://go.dev/doc/go1.26\e]8;;\e\\\e[0m \e[38;2;150;152;150mas text\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnetwork access is not granted; the user can grant it with ctrl+x n\e[0m
@@ -745,7 +739,7 @@ Go \e[1m1.26\e[0m is current. The announcement calls out iterators in \e[38;2;19
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🤖 Bash may no longer request the host network.                                                    \e[0m\r
+\e[48;2;48;58;67m 🤖 Bash may no longer use the network proxy.                                                       \e[0m\r
 \e[48;2;48;58;67m 🤖 Fetch is now refused.                                                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r
@@ -775,7 +769,7 @@ Go *\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rGo **1.2\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🤖 Bash may no longer request the host network.                                                    \e[0m\r
+\e[48;2;48;58;67m 🤖 Bash may no longer use the network proxy.                                                       \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Fetch is now refused.                                                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -805,7 +799,7 @@ Go \e[1m1.26\e[0m is current. The announcement calls out iterators in \e[38;2;19
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🤖 Bash may no longer request the host network.                                                    \e[0m\r
+\e[48;2;48;58;67m 🤖 Bash may no longer use the network proxy.                                                       \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Fetch is now refused.                                                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -835,7 +829,7 @@ Go *\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rGo **1.2\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🤖 Bash may no longer request the host network.                                                    \e[0m\r
+\e[48;2;48;58;67m 🤖 Bash may no longer use the network proxy.                                                       \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Fetch is now refused.                                                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -907,11 +901,9 @@ header.\r
 \e[48;2;48;58;67m 🤖 Bash    \e[0m\r
 \e[48;2;48;58;67m    may no  \e[0m\r
 \e[48;2;48;58;67m    longer  \e[0m\r
-\e[48;2;48;58;67m    request \e[0m\r
-\e[48;2;48;58;67m    the     \e[0m\r
-\e[48;2;48;58;67m    host    \e[0m\r
+\e[48;2;48;58;67m    use the \e[0m\r
 \e[48;2;48;58;67m    network \e[0m\r
-\e[48;2;48;58;67m    .       \e[0m\r
+\e[48;2;48;58;67m    proxy.  \e[0m\r
 \e[48;2;48;58;67m 🤖 Fetch   \e[0m\r
 \e[48;2;48;58;67m    is now  \e[0m\r
 \e[48;2;48;58;67m    refused \e[0m\r
@@ -948,7 +940,7 @@ Go \e[1m1.26\e[0m is current. The announcement calls out iterators in \e[38;2;19
 \e[48;2;52;53;65m now read the release notes as plain text\e[0m\r
 \e[48;2;52;53;65m\e[0m\r
 \e[48;2;48;58;67m\e[0m\r
-\e[48;2;48;58;67m 🤖 Bash may no longer request the host network.\e[0m\r
+\e[48;2;48;58;67m 🤖 Bash may no longer use the network proxy.\e[0m\r
 \e[48;2;48;58;67m 🤖 Fetch is now refused.\e[0m\r
 \e[48;2;48;58;67m\e[0m\r
 \e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://go.dev/doc/go1.26\e\\https://go.dev/doc/go1.26\e]8;;\e\\\e[0m \e[38;2;150;152;150mas text\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnetwork access is not granted; the user can grant it with ctrl+x n\e[0m\r
@@ -977,7 +969,7 @@ Go \e[1m1.26\e[0m is current. The announcement calls out iterators in \e[38;2;19
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
-\e[48;2;48;58;67m 🤖 Bash may no longer request the host network.                                                    \e[0m\r
+\e[48;2;48;58;67m 🤖 Bash may no longer use the network proxy.                                                       \e[0m\r
 \e[48;2;48;58;67m 🤖 Fetch is now refused.                                                                           \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \r

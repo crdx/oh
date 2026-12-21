@@ -18,7 +18,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ curl example.com
 
@@ -44,7 +44,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ curl example.com
 
@@ -84,7 +84,7 @@ Running command $ sleep 60 ✦·
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ curl example.com
 
@@ -112,7 +112,7 @@ Running command $ sleep 60 ✦·
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ curl example.com
 
@@ -128,7 +128,7 @@ Running command $ sleep 60 ✦·
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ curl example.com
 
@@ -154,7 +154,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ curl example.com
 
@@ -180,7 +180,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ curl example.com
 
@@ -206,10 +206,10 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world many times over, so the greeting is impossible to miss, and
 check every line of it reads the same before anything runs it, since a script nobody has read is not
-one anybody should run with the host network
+one anybody should run with the network
 
 $ curl example.com
 
@@ -237,7 +237,7 @@ Running command $ sleep 60 ✦·
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 $ curl example.com
@@ -264,7 +264,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 greet the world
 
 $ curl example.com
@@ -302,7 +302,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 $ curl example.com
@@ -329,7 +329,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 $ curl example.com
@@ -345,7 +345,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 $ curl example.com
@@ -383,7 +383,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ curl example.com
 
@@ -398,7 +398,7 @@ Writing it.
 Running command $ curl example.com ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ curl example.com
 
@@ -423,7 +423,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -452,7 +452,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -494,7 +494,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -524,7 +524,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -554,7 +554,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -572,7 +572,7 @@ Run in the sandbox on the host network?
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -601,7 +601,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -630,7 +630,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -659,7 +659,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 3 more lines
   print('hello')
@@ -688,7 +688,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ cat > script.py << 'EOF'
   print('hello')
@@ -728,7 +728,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 33 more lines
   print('hello')
@@ -746,7 +746,7 @@ Run in the sandbox on the host network?
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 31 more lines
   print('hello')
@@ -775,7 +775,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 $ cat > script.py << 'EOF'
   print('hello')
@@ -804,7 +804,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -833,7 +833,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 ⋮ 35 more lines
@@ -862,7 +862,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 $ cat > script.py << 'EOF'
@@ -891,7 +891,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 ⋮ 32 more lines
@@ -931,7 +931,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 ⋮ 35 more lines
@@ -960,7 +960,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 ⋮ 35 more lines
@@ -989,7 +989,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 ⋮ 35 more lines
@@ -1007,7 +1007,7 @@ write a script that greets the world
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 write a script that greets the world
 
 ⋮ 35 more lines
@@ -1047,7 +1047,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')
@@ -1065,7 +1065,7 @@ Run in the sandbox on the host network?
 Writing it.
 Running command $ cat > script.py <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 34 more lines
   print('hello')

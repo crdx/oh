@@ -240,11 +240,11 @@ func TestCallNamesAndRolesComeFromStoredRendering(t *testing.T) {
 			},
 			want: call.Label{Name: "$", NameStyle: style.Shell, FocusStyle: style.Subject},
 		},
-		"host network shell": {
+		"proxy shell": {
 			event: agent.Event{
 				Name: "bash",
 				FallbackRendering: agent.FallbackRendering{
-					RenderingKind: "bash_host_network",
+					RenderingKind: "bash_proxy",
 				},
 			},
 			want: call.Label{Name: "$", NameStyle: style.Hazard, FocusStyle: style.Subject},

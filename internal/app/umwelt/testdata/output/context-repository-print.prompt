@@ -40,9 +40,9 @@
 - The host's loopback interface and external networks are unreachable
 - The lookup tool is refused; do not call it
 - The fetch tool is refused; do not call it
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
-- The user cannot grant the host network here; stay on the private loopback
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
+- The user cannot grant network access here; stay on the private loopback
 
 # /tmp
 

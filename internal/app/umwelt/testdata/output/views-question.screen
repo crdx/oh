@@ -3,7 +3,7 @@
  run them
 
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Run in the sandbox on the host network?
+Let this command reach example.com:443?
 
 ⋮ 22 more lines
   print('hello')

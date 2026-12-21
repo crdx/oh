@@ -23,10 +23,10 @@ type Network string
 
 const (
 	LoopbackNetwork Network = "loopback"
-	HostNetwork     Network = "host"
+	ProxyNetwork    Network = "proxy"
 
-	bashRenderingKind        = "bash"
-	hostNetworkRenderingKind = "bash_host_network"
+	bashRenderingKind  = "bash"
+	proxyRenderingKind = "bash_proxy"
 )
 
 type Args struct {
@@ -40,7 +40,7 @@ const Name = "bash"
 func New(
 	root *file.Root,
 	buildPolicy func(context.Context) (sandbox.Policy, error),
-	approveNetwork func(ctx context.Context, command string, intent string) error,
+	openProxy func(ctx context.Context, command string, intent string) (string, func(), error),
 	runner sandbox.Runner,
 	hasNetworkChoice bool,
 ) tool.Tool {
@@ -51,9 +51,9 @@ func New(
 	if hasNetworkChoice {
 		schema = append(schema, tool.Enum(
 			"network",
-			"the networking state available to run on: loopback (default, your sandbox env) or host (the user's)",
+			"the network to run on: loopback (default, the sandbox's own) or proxy (loopback plus a proxy out to the allowed hosts)",
 			string(LoopbackNetwork),
-			string(HostNetwork),
+			string(ProxyNetwork),
 		).Optional())
 	}
 
@@ -71,19 +71,30 @@ func New(
 		MarksSuccess().
 		IsRestartable().
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
-			isHostNetwork := hasNetworkChoice && args.Network == HostNetwork
-			if isHostNetwork {
-				if err := approveNetwork(ctx, args.Command, tool.SpokenIntent(args.Intent)); err != nil {
-					return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
-				}
-			}
 			policy, err := buildPolicy(ctx)
 			if err != nil {
 				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 			}
-			policy.Network = isHostNetwork
+			if hasNetworkChoice && args.Network == ProxyNetwork {
+				address, closeProxy, err := openProxy(ctx, args.Command, tool.SpokenIntent(args.Intent))
+				if err != nil {
+					return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
+				}
+				defer closeProxy()
+				policy = throughProxy(policy, address)
+			}
 			return exec(ctx, runner, root, policy, args)
 		})
+}
+
+func throughProxy(policy sandbox.Policy, address string) sandbox.Policy {
+	for _, name := range []string{"http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY"} {
+		policy = policy.WithSetEnv(name, address)
+	}
+	for _, name := range []string{"no_proxy", "NO_PROXY"} {
+		policy = policy.WithSetEnv(name, "localhost,127.0.0.1,::1")
+	}
+	return policy
 }
 
 func ProtectedPolicy(policy sandbox.Policy) sandbox.Policy {
@@ -102,8 +113,8 @@ func ProtectedPolicy(policy sandbox.Policy) sandbox.Policy {
 func Describe(args Args) tool.CallRendering {
 	rendering := DescribeCommand(args.Command)
 	rendering.Intent = tool.SpokenIntent(args.Intent)
-	if args.Network == HostNetwork {
-		rendering.Kind = hostNetworkRenderingKind
+	if args.Network == ProxyNetwork {
+		rendering.Kind = proxyRenderingKind
 	}
 	return rendering
 }
@@ -152,11 +163,11 @@ func validate(args Args, hasNetworkChoice bool) error {
 	}
 
 	switch args.Network {
-	case "", LoopbackNetwork, HostNetwork:
+	case "", LoopbackNetwork, ProxyNetwork:
 	default:
 		return fmt.Errorf(
 			"network must be %q or %q (got %q)",
-			LoopbackNetwork, HostNetwork, args.Network,
+			LoopbackNetwork, ProxyNetwork, args.Network,
 		)
 	}
 
@@ -298,14 +309,9 @@ func matches(output string, wordings []string) bool {
 }
 
 func note(policy sandbox.Policy) string {
-	reach := "external networks and the host's loopback interface are unavailable."
-	if policy.Network {
-		reach = "this command ran on the host network."
-	}
-
 	lines := []string{
 		"note: this command ran in a sandbox.",
-		reach,
+		"only a network=proxy call reaches other networks, and only through its proxy.",
 		"writable: " + strings.Join(policy.Write, ", "),
 	}
 

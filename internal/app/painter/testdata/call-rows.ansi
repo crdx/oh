@@ -412,40 +412,40 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 ── shell with wide characters · 16 columns
 [3m[38;2;150;152;150mPrinting 日本…[0m[0m [38;2;76;154;44m✓[0m
 
-── shell on the host network, approved · 120 columns
+── shell through the proxy · 120 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://example.com/status]8;;\[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150m{"status":"ok"}[0m
 
-── shell on the host network, approved · 80 columns
+── shell through the proxy · 80 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://example.[0m[38;2;129;162;190m…]8;;\[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
-── shell on the host network, approved · 60 columns
+── shell through the proxy · 60 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mc[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
-── shell on the host network, approved · 44 columns
+── shell through the proxy · 44 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;76;154;44m✓[0m
 
-── shell on the host network, approved · 30 columns
+── shell through the proxy · 30 columns
 [3m[38;2;150;152;150mChecking what the status en…[0m[0m [38;2;76;154;44m✓[0m
 
-── shell on the host network, approved · 16 columns
+── shell through the proxy · 16 columns
 [3m[38;2;150;152;150mChecking what…[0m[0m [38;2;76;154;44m✓[0m
 
-── shell on the host network, refused · 120 columns
-[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexample.com[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mhost-network access refused; command did not run[0m
+── shell through the proxy, withheld · 120 columns
+[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexample.com[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnetwork not granted[0m
 
-── shell on the host network, refused · 80 columns
-[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexample.com[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mhost-network access refus…[0m
+── shell through the proxy, withheld · 80 columns
+[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexample.com[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnetwork not granted[0m
 
-── shell on the host network, refused · 60 columns
-[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexam[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mhost-networ…[0m
+── shell through the proxy, withheld · 60 columns
+[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexam[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnetwork not…[0m
 
-── shell on the host network, refused · 44 columns
-[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mc[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mhos…[0m
+── shell through the proxy, withheld · 44 columns
+[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mc[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnet…[0m
 
-── shell on the host network, refused · 30 columns
+── shell through the proxy, withheld · 30 columns
 [3m[38;2;150;152;150mChecking what example.com s…[0m[0m [38;2;204;102;102m✗[0m
 
-── shell on the host network, refused · 16 columns
+── shell through the proxy, withheld · 16 columns
 [3m[38;2;150;152;150mChecking what…[0m[0m [38;2;204;102;102m✗[0m
 
 ── shell withheld · 120 columns

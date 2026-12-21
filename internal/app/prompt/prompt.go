@@ -21,6 +21,7 @@ import (
 	"crdx.org/oh/internal/app/skill"
 	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/internal/proxy"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/internal/util/pathutil"
 	"crdx.org/oh/pkg/agent"
@@ -471,11 +472,11 @@ func mergeContexts(sections ...string) string {
 }
 
 const (
-	loopbackRule            = "- A bash call on network=loopback, the default, has only the sandbox's private loopback network"
-	hostNetworkChoiceRule   = "- The bash tool takes network=loopback (the default) or network=host"
-	hostNetworkWithheldRule = "- The host network is unavailable, so a network=host call is refused"
-	shellRootRule           = "- The shell runs as root in its sandbox, so test -r, test -w, and file modes do not show access; only an attempt shows it"
-	scratchPersistenceRule  = "- /tmp is your persistent, always-writable scratch space"
+	loopbackRule           = "- A bash call on network=loopback, the default, has only the sandbox's private loopback network"
+	proxyChoiceRule        = "- The bash tool takes network=loopback (the default) or network=proxy"
+	proxyWithheldRule      = "- The network proxy is unavailable, so a network=proxy call is refused"
+	shellRootRule          = "- The shell runs as root in its sandbox, so test -r, test -w, and file modes do not show access; only an attempt shows it"
+	scratchPersistenceRule = "- /tmp is your persistent, always-writable scratch space"
 )
 
 func tildeRules() string {
@@ -650,15 +651,14 @@ func networkRules(data environmentContextTemplateData) string {
 		lines = append(lines, "- A service started by a background bash call keeps running and stays reachable on 127.0.0.1")
 	}
 
-	canRequestHostNetwork := data.NetworkGranted
 	hostReachability := unreachableRule(
 		"the host's loopback interface and external networks are unreachable",
-		canRequestHostNetwork,
+		data.NetworkGranted,
 	)
 	lines = append(lines, unixSocketRule(data.Conditions.UnixSockets), hostReachability)
 	lines = append(lines, networkToolRules(data)...)
 
-	return strings.Join(append(lines, hostNetworkRules(data.NetworkGranted, data.Conditions.Interactive)...), "\n")
+	return strings.Join(append(lines, proxyRules(data.NetworkGranted, data.Conditions.Interactive)...), "\n")
 }
 
 func homeWriteRule(isAllWritable bool) string {
@@ -711,45 +711,45 @@ func grantHint(isGranted bool, isInteractive bool, capability caps.Set, grantedN
 	return "; do not call it unless the user grants " + grantedName + " with ctrl+x " + capability.Flag()
 }
 
-func hostNetworkRules(isNetworkGranted bool, isInteractive bool) []string {
-	lines := []string{hostNetworkChoiceRule}
+func proxyRules(isNetworkGranted bool, isInteractive bool) []string {
+	lines := []string{proxyChoiceRule}
 
 	if !isNetworkGranted {
-		lines = append(lines, hostNetworkWithheldRule)
+		lines = append(lines, proxyWithheldRule)
 		if isInteractive {
 			return append(
 				lines,
-				"- The user can grant network access with ctrl+x n, which allows network=host calls",
-				"- Suggest both to the user: granting the host network, or running the command themselves as a /! line",
+				"- The user can grant network access with ctrl+x n, which allows network=proxy calls",
+				"- Suggest both to the user: granting network access, or running the command themselves as a /! line",
 			)
 		}
 
 		return append(lines,
-			"- The user cannot grant the host network here; stay on the private loopback")
+			"- The user cannot grant network access here; stay on the private loopback")
 	}
 
 	lines = append(
 		lines,
-		"- A network=host call uses the host's own network, not the private loopback",
-		"- It reaches the internet, the local network, and the host's loopback listeners",
-		"- It cannot reach the sandbox's private loopback or any service on it",
+		"- A network=proxy call stays on the private loopback, with http_proxy and https_proxy set to a proxy beyond it",
+		"- Through the proxy it reaches the hosts the user allows: on the internet by name, and on the user's machine as "+proxy.HostName,
+		"- Only programs that honour those variables get through; nothing else leaves the sandbox",
 	)
 
 	if isInteractive {
 		lines = append(
 			lines,
-			"- The user can be asked to approve each host call, and can refuse it or let it time out",
+			"- The user can be asked to approve each new host, and can refuse it or let it time out",
 		)
 	} else {
 		lines = append(
 			lines,
-			"- Nobody can approve a host call, so expect refusal unless permission is granted in advance",
+			"- Nobody can approve a new host, so expect refusal of any host not allowed in advance",
 		)
 	}
 
 	return append(
 		lines,
-		"- Use network=host only when the work needs it, and say why in the call",
+		"- Use network=proxy only when the work needs it, and say why in the call",
 	)
 }
 

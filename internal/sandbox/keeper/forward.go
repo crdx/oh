@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"net"
+	"os"
 	"slices"
 	"strconv"
 	"time"
@@ -66,33 +67,51 @@ func (self *Keeper) closeForwards() {
 }
 
 func (self *Keeper) dialForward(ctx context.Context, port uint16) (net.Conn, error) {
+	file, err := self.fetch(ctx, request{Kind: requestForwardDial, Port: port})
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = file.Close() }()
+
+	return net.FileConn(file)
+}
+
+func (self *Keeper) Listen(ctx context.Context) (net.Listener, error) {
+	file, err := self.fetch(ctx, request{Kind: requestListen})
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = file.Close() }()
+
+	return net.FileListener(file)
+}
+
+func (self *Keeper) fetch(ctx context.Context, instruction request) (*os.File, error) {
 	if self.isClosed.Load() {
 		return nil, ErrClosed
 	}
 
-	id := self.nextID.Add(1)
+	instruction.Token = self.nextID.Add(1)
 	answers := make(chan arrival, 1)
 
 	self.answersMutex.Lock()
-	self.answers[id] = answers
+	self.answers[instruction.Token] = answers
 	self.answersMutex.Unlock()
+	defer self.forget(instruction.Token)
 
-	if err := self.ask(request{Kind: requestForwardDial, Token: id, Port: port}, nil); err != nil {
-		self.forget(id)
+	if err := self.ask(instruction, nil); err != nil {
 		return nil, err
 	}
 
 	select {
 	case packet, isOpen := <-answers:
-		self.forget(id)
-		return connectionFrom(packet, isOpen)
+		return handoverFrom(packet, isOpen)
 	case <-ctx.Done():
-		self.forget(id)
 		return nil, ctx.Err()
 	}
 }
 
-func connectionFrom(packet arrival, isOpen bool) (net.Conn, error) {
+func handoverFrom(packet arrival, isOpen bool) (*os.File, error) {
 	if !isOpen {
 		return nil, ErrClosed
 	}
@@ -100,18 +119,43 @@ func connectionFrom(packet arrival, isOpen bool) (net.Conn, error) {
 		if packet.answer.Failure != "" {
 			return nil, errors.New(packet.answer.Failure)
 		}
-		return nil, errors.New("the keeper passed no connection")
+		return nil, errors.New("the keeper passed nothing")
 	}
 
-	defer func() { _ = packet.handover.Close() }()
+	return packet.handover, nil
+}
 
-	return net.FileConn(packet.handover)
+func (self *service) listen(instruction request) {
+	if err := self.loopbackUp(); err != nil {
+		self.refuse(instruction, err)
+		return
+	}
+
+	var listenConfig net.ListenConfig
+	listener, err := listenConfig.Listen(context.Background(), "tcp4", "127.0.0.1:0")
+	if err != nil {
+		self.refuse(instruction, err)
+		return
+	}
+	defer func() { _ = listener.Close() }()
+
+	tcp, isTCP := listener.(*net.TCPListener)
+	if !isTCP {
+		self.refuse(instruction, errors.New("the sandbox listener is not TCP"))
+		return
+	}
+
+	self.handOver(instruction, tcp)
+}
+
+func (self *service) loopbackUp() error {
+	self.loopbackOnce.Do(func() { self.loopbackErr = loopback.Up() })
+	return self.loopbackErr
 }
 
 func (self *service) dialForward(instruction request) {
-	self.loopbackOnce.Do(func() { self.loopbackErr = loopback.Up() })
-	if self.loopbackErr != nil {
-		self.refuse(instruction, self.loopbackErr)
+	if err := self.loopbackUp(); err != nil {
+		self.refuse(instruction, err)
 		return
 	}
 
@@ -128,14 +172,18 @@ func (self *service) dialForward(instruction request) {
 		return
 	}
 
-	file, err := tcp.File()
+	self.handOver(instruction, tcp)
+}
+
+func (self *service) handOver(instruction request, socket interface{ File() (*os.File, error) }) {
+	file, err := socket.File()
 	if err != nil {
 		self.refuse(instruction, err)
 		return
 	}
 	defer func() { _ = file.Close() }()
 
-	_ = self.sendFile(reply{Kind: replyForwardDialled, Token: instruction.Token}, file)
+	_ = self.sendFile(reply{Kind: replyHandedOver, Token: instruction.Token}, file)
 }
 
 func (self *service) refuse(instruction request, err error) {

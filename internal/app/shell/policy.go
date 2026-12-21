@@ -390,9 +390,9 @@ func protectedPolicyWithOptionalRoots(
 
 var (
 	ErrWithheld                = tool.Refused("shell access not granted").Guide("The user can grant it with ctrl+x x.")
-	ErrNetworkWithheld         = tool.Refused("host network not granted").Guide("The user can grant it with ctrl+x n.")
+	ErrNetworkWithheld         = tool.Refused("network not granted").Guide("The user can grant it with ctrl+x n.")
 	ErrSubagentWithheld        = tool.Refused("subagent has no shell access")
-	ErrSubagentNetworkWithheld = tool.Refused("subagent has no host network")
+	ErrSubagentNetworkWithheld = tool.Refused("subagent has no network")
 )
 
 func RequireSandbox(ctx context.Context) error {
@@ -463,6 +463,8 @@ func (self *Parent) confine(policy sandbox.Policy) sandbox.Policy {
 	return policy
 }
 
+type Admit func(ctx context.Context, command string, intent string) (address string, revoke func())
+
 func New(
 	workspaceDir string,
 	roots Roots,
@@ -471,7 +473,7 @@ func New(
 	mode *caps.Mode,
 	files *file.Root,
 	isYolo bool,
-	approveNetwork func(ctx context.Context, command string, intent string) error,
+	admit Admit,
 	runner sandbox.Runner,
 ) tool.Tool {
 	fresh := func(ctx context.Context) (sandbox.Policy, error) {
@@ -486,15 +488,16 @@ func New(
 		}
 		return policy, parent.withheld(err)
 	}
-	networkApproval := func(ctx context.Context, command string, intent string) error {
-		if !mode.Current().Has(caps.Network) || approveNetwork == nil {
-			return parent.withheld(ErrNetworkWithheld)
+	openProxy := func(ctx context.Context, command string, intent string) (string, func(), error) {
+		if !mode.Current().Has(caps.Network) || admit == nil {
+			return "", nil, parent.withheld(ErrNetworkWithheld)
 		}
 
-		return approveNetwork(ctx, command, intent)
+		address, revoke := admit(ctx, command, intent)
+		return address, revoke, nil
 	}
 
-	return bash.New(files, fresh, networkApproval, runner, !isYolo)
+	return bash.New(files, fresh, openProxy, runner, !isYolo)
 }
 
 func StoppedBy(withdrawnCaps caps.Set, workspaceDir string) (func(sandbox.Policy) bool, bool) {

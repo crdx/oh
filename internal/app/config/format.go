@@ -19,6 +19,7 @@ const (
 	SingularConfigFormat    = 16
 	ThemeKeyFormat          = 17
 	PlainCallFormat         = 18
+	ProxyFormat             = 19
 
-	Format = PlainCallFormat
+	Format = ProxyFormat
 )

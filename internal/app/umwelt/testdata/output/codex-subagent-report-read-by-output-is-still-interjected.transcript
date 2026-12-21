@@ -43,7 +43,7 @@ The parser is in parse.go.
 ## Tool calls · +0s
 
 ```
-subagent output: tame-adder [ok, 4 lines, 354B, toolu_2]
+subagent output: tame-adder [ok, 4 lines, 349B, toolu_2]
 ```
 
 ## Assistant · +0s

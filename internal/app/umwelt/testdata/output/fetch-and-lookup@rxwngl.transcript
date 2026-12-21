@@ -37,7 +37,7 @@ now read the release notes as plain text
 ## Mode · rxwlg · toggled n · +10s
 
 ```
-Bash may no longer request the host network.
+Bash may no longer use the network proxy.
 Fetch is now refused.
 ```
 

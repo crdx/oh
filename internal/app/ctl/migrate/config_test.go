@@ -749,7 +749,7 @@ round_robin = ["codex/gpt@high"]
 		`job.default = { name = "tasks" }`,
 		`job.start = { name = "launch", paint = "info" } # starting`,
 		`job.wait_any.name = "hold"`,
-		`bash.host_network = { paint = "danger" }`,
+		`bash.proxy = { paint = "danger" }`,
 		`forward.default = { name = "share" }`,
 		`forward.add = { name = "open-gangway", paint = "warning" } # opening`,
 		`forward.remove.name = "close-gangway"`,
@@ -762,7 +762,7 @@ round_robin = ["codex/gpt@high"]
 			t.Errorf("migration omitted %q from:\n%s", expected, written)
 		}
 	}
-	for _, legacy := range []string{`exposed-ports`, `path-grants`, `expose`, `job_start`, `job_wait_any`, `bash_host_network`, "\nskill =", "\njob ="} {
+	for _, legacy := range []string{`exposed-ports`, `path-grants`, `expose`, `job_start`, `job_wait_any`, `host_network`, "\nskill =", "\njob ="} {
 		if strings.Contains(written, legacy) {
 			t.Errorf("migration kept %q in:\n%s", legacy, written)
 		}
@@ -774,17 +774,17 @@ round_robin = ["codex/gpt@high"]
 	}
 	resolved := loaded.Ui.Theme.Tool.Resolved()
 	for kind, want := range map[string]struct{ name, paint string }{
-		"skill":             {name: "consult-chart", paint: "#e6a8ff bold"},
-		"job":               {name: "tasks", paint: ""},
-		"job_start":         {name: "launch", paint: "info"},
-		"job_wait_any":      {name: "hold", paint: ""},
-		"bash_host_network": {name: "$", paint: "danger"},
-		"forward":           {name: "share", paint: ""},
-		"forward_add":       {name: "open-gangway", paint: "warning"},
-		"forward_remove":    {name: "close-gangway", paint: ""},
-		"forward_list":      {name: "peek", paint: ""},
-		"read":              {name: "look", paint: ""},
-		"deploy":            {name: "ship", paint: ""},
+		"skill":          {name: "consult-chart", paint: "#e6a8ff bold"},
+		"job":            {name: "tasks", paint: ""},
+		"job_start":      {name: "launch", paint: "info"},
+		"job_wait_any":   {name: "hold", paint: ""},
+		"bash_proxy":     {name: "$", paint: "danger"},
+		"forward":        {name: "share", paint: ""},
+		"forward_add":    {name: "open-gangway", paint: "warning"},
+		"forward_remove": {name: "close-gangway", paint: ""},
+		"forward_list":   {name: "peek", paint: ""},
+		"read":           {name: "look", paint: ""},
+		"deploy":         {name: "ship", paint: ""},
 	} {
 		if got := resolved[kind]; string(got.Name) != want.name || string(got.Paint) != want.paint {
 			t.Errorf("%s resolves to %+v after migrating, want %+v", kind, got, want)
@@ -1588,7 +1588,7 @@ command = ["true"]
 # what a granted capability buys
 
 [tool.bash]
-host_network = { rule = "ask", timeout = "2m" }
+proxy = { rule = "ask", timeout = "2m" }
 
 [tool.fetch]
 # fetching asks first
@@ -2081,7 +2081,7 @@ kind = "string"
 	want := currentVersionLine() + `
 
 [tool.bash]
-host_network = "allow"
+proxy = "allow"
 
 [tool.commit]
 description = "commit" # mine
@@ -2131,7 +2131,7 @@ func TestTheEighteenthConfigFormatLeavesTheWordEditableElsewhereAlone(t *testing
 	original := `version = 17
 
 [tool.bash]
-host_network = "allow"
+proxy = "allow"
 
 [tool.commit]
 description = "commit a message, editable = true"
@@ -2146,7 +2146,7 @@ editable = true
 `
 	written := migratedConfig(t, original)
 
-	if want := strings.Replace(original, "version = 17", currentVersionLine(), 1); written != want {
+	if want := strings.NewReplacer("version = 17", currentVersionLine(), "host_network", "proxy").Replace(original); written != want {
 		t.Errorf("got:\n%s\nwant:\n%s", written, want)
 	}
 }
@@ -2236,5 +2236,60 @@ stop = { paint = "danger" }
 	}
 	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
 		t.Errorf("the migrated config has unknown settings: %v", unknown)
+	}
+}
+
+func TestTheNineteenthConfigFormatRenamesTheHostNetworkToTheProxy(t *testing.T) {
+	written := migratedConfig(t, `version = 18
+
+[tool.bash] # the shell
+host_network = "allow" # always
+
+[ui.theme.tool.bash]
+host_network = { name = "$", paint = "danger" }
+`)
+
+	want := currentVersionLine() + `
+
+[tool.bash] # the shell
+proxy = "allow" # always
+
+[ui.theme.tool.bash]
+proxy = { name = "$", paint = "danger" }
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheNineteenthConfigFormatRenamesDottedAndTabledHostNetworks(t *testing.T) {
+	for original, want := range map[string]string{
+		"version = 18\nui.theme.tool.bash.host_network.paint = \"warning\"\n\n[tool]\nbash.host_network.rule = \"ask\"\n": currentVersionLine() +
+			"\nui.theme.tool.bash.proxy.paint = \"warning\"\n\n[tool]\nbash.proxy.rule = \"ask\"\n",
+		"version = 18\n\n[tool.bash.host_network]\nrule = \"ask\"\ntimeout = \"2m\"\n": currentVersionLine() +
+			"\n\n[tool.bash.proxy]\nrule = \"ask\"\ntimeout = \"2m\"\n",
+	} {
+		if written := migratedConfig(t, original); written != want {
+			t.Errorf("got:\n%s\nwant:\n%s", written, want)
+		}
+	}
+}
+
+func TestTheNineteenthConfigFormatRefusesAHostNetworkItCannotRename(t *testing.T) {
+	for name, original := range map[string]string{
+		"inline":  "version = 18\n\n[tool]\nbash = { host_network = \"allow\" }\n",
+		"doubled": "version = 18\n\n[tool.bash]\nhost_network = \"allow\"\nproxy = \"ask\"\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := configFile(t, original)
+
+			_, _, err := migrate.MigrateConfig(migrate.ConfigOptions{Path: path})
+			if err == nil || !strings.Contains(err.Error(), "by hand") {
+				t.Fatalf("got %v, want a refusal naming what to do", err)
+			}
+			if body, _ := os.ReadFile(path); string(body) != original { //nolint:gosec // the test's own path
+				t.Errorf("a refused migration rewrote the config:\n%s", body)
+			}
+		})
 	}
 }

@@ -34,22 +34,22 @@ Running the whole test suite $
 ── shell running · 16 columns
 Running the who…
 
-── shell running on the host network · 120 columns
+── shell running through the proxy · 120 columns
 Checking what the status endpoint reports $ curl https://example.com/status
 
-── shell running on the host network · 80 columns
+── shell running through the proxy · 80 columns
 Checking what the status endpoint reports $ curl https://example.com/status
 
-── shell running on the host network · 60 columns
+── shell running through the proxy · 60 columns
 Checking what the status endpoint reports $ curl https://ex…
 
-── shell running on the host network · 44 columns
+── shell running through the proxy · 44 columns
 Checking what the status endpoint reports $
 
-── shell running on the host network · 30 columns
+── shell running through the proxy · 30 columns
 Checking what the status endp…
 
-── shell running on the host network · 16 columns
+── shell running through the proxy · 16 columns
 Checking what t…
 
 ── shell running a long command · 120 columns

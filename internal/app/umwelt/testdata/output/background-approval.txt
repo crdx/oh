@@ -84,7 +84,7 @@ Task `bash-1` failed after 0.0s: The tool call did not run (no user to ask for a
 
 === approved after waiting ===
 Initial status: bash-1: waiting for user approval
-Prompt: Run in the sandbox on the host network?
+Prompt: Let this command reach example.com:443?
 After prompt: bash-1: running
 Settled status: bash-1: done
 
@@ -118,7 +118,7 @@ ok
 
 === approved immediately ===
 Initial status: bash-1: waiting for user approval
-Prompt: Run in the sandbox on the host network?
+Prompt: Let this command reach example.com:443?
 After prompt: bash-1: running
 Settled status: bash-1: done
 
@@ -152,51 +152,51 @@ ok
 
 === cancelled ===
 Initial status: bash-1: waiting for user approval
-Prompt: Run in the sandbox on the host network?
-After prompt: bash-1: failed — The tool call did not run (user denied it host network access).
-Settled status: bash-1: failed — The tool call did not run (user denied it host network access).
+Prompt: Let this command reach example.com:443?
+After prompt: bash-1: failed — The tool call did not run (user denied it example.com:443).
+Settled status: bash-1: failed — The tool call did not run (user denied it example.com:443).
 
 Terminal:
- 🤖 bash-1 ✗ The tool call did not run (user denied it host network access).
+ 🤖 bash-1 ✗ The tool call did not run (user denied it example.com:443).
 
 Transcript:
-Task `bash-1` failed after 0.0s: The tool call did not run (user denied it host network access).
+Task `bash-1` failed after 0.0s: The tool call did not run (user denied it example.com:443).
 
 Anthropic:
 <system-reminder>
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it host network access).
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com:443).
 </system-reminder>
 
 Codex:
 <codex_internal_context source="task">
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it host network access).
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com:443).
 </codex_internal_context>
 
 === denied ===
 Initial status: bash-1: waiting for user approval
-Prompt: Run in the sandbox on the host network?
-After prompt: bash-1: failed — The tool call did not run (user denied it host network access).
-Settled status: bash-1: failed — The tool call did not run (user denied it host network access).
+Prompt: Let this command reach example.com:443?
+After prompt: bash-1: failed — The tool call did not run (user denied it example.com:443).
+Settled status: bash-1: failed — The tool call did not run (user denied it example.com:443).
 
 Terminal:
- 🤖 bash-1 ✗ The tool call did not run (user denied it host network access).
+ 🤖 bash-1 ✗ The tool call did not run (user denied it example.com:443).
 
 Transcript:
-Task `bash-1` failed after 0.0s: The tool call did not run (user denied it host network access).
+Task `bash-1` failed after 0.0s: The tool call did not run (user denied it example.com:443).
 
 Anthropic:
 <system-reminder>
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it host network access).
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com:443).
 </system-reminder>
 
 Codex:
 <codex_internal_context source="task">
-Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it host network access).
+Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did not run (user denied it example.com:443).
 </codex_internal_context>
 
 === expired ===
 Initial status: bash-1: waiting for user approval
-Prompt: Run in the sandbox on the host network?
+Prompt: Let this command reach example.com:443?
 After prompt: bash-1: failed — The tool call did not run (approval unanswered after 44s).
 Settled status: bash-1: failed — The tool call did not run (approval unanswered after 44s).
 

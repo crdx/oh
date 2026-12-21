@@ -1556,9 +1556,9 @@ func (self *Manager) attestation(name string) string {
 	case current == nil || current.caps == 0:
 		return ""
 	case current.caps.Has(caps.Shell):
-		return "confinement: oh let it write only its own scratch and kept it off the host network"
+		return "confinement: oh let it write only its own scratch and kept it off the network"
 	}
-	return "confinement: oh let it write nothing and kept it off the host network"
+	return "confinement: oh let it write nothing and kept it off the network"
 }
 
 func (self *Manager) runningAgainstLimit() string {

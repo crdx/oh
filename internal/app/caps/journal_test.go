@@ -128,7 +128,7 @@ func TestATaskStoppedOnGitWithdrawalDoesNotClaimItWroteGit(t *testing.T) {
 
 func TestEveryWithdrawalThatStopsATaskSaysWhy(t *testing.T) {
 	for withdrawnCaps, want := range map[Set]string{
-		Network: "Task `docs` stopped (host network withdrawn).",
+		Network: "Task `docs` stopped (network withdrawn).",
 		Lookup:  "Task `docs` stopped (lookup refused).",
 		Read:    "Task `docs` stopped (read access withdrawn).",
 	} {

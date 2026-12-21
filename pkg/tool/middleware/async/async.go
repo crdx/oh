@@ -153,7 +153,7 @@ func (self configuredTool) extract(schema tool.Schema, arguments string) (string
 	if err != nil {
 		return "", callOptions{}, err
 	}
-	if err := self.validateOptions(call.options, call.values); err != nil {
+	if err := self.validateOptions(call.options); err != nil {
 		return "", call.options, err
 	}
 	return call.argumentsJSON, call.options, nil
@@ -162,7 +162,6 @@ func (self configuredTool) extract(schema tool.Schema, arguments string) (string
 type decodedCall struct {
 	argumentsJSON string
 	options       callOptions
-	values        map[string]json.RawMessage
 }
 
 func (self configuredTool) decode(schema tool.Schema, arguments string) (decodedCall, error) {
@@ -198,10 +197,10 @@ func (self configuredTool) decode(schema tool.Schema, arguments string) (decoded
 	if err != nil {
 		return decodedCall{options: options}, err
 	}
-	return decodedCall{argumentsJSON: string(argumentsJSON), options: options, values: values}, validationErr
+	return decodedCall{argumentsJSON: string(argumentsJSON), options: options}, validationErr
 }
 
-func (self configuredTool) validateOptions(options callOptions, values map[string]json.RawMessage) error {
+func (self configuredTool) validateOptions(options callOptions) error {
 	if self.options.BackgroundUnavailable != "" && options.IsBackground {
 		return errors.New(self.options.BackgroundUnavailable)
 	}
@@ -218,13 +217,6 @@ func (self configuredTool) validateOptions(options callOptions, values map[strin
 	}
 	if !options.IsBackground && options.ForwardPort != 0 {
 		return errors.New("forward_port requires background=true")
-	}
-	if self.Name() == "bash" && options.ForwardPort != 0 {
-		var network string
-		_ = json.Unmarshal(values["network"], &network)
-		if network == "host" {
-			return errors.New("forward_port requires the sandbox loopback network")
-		}
 	}
 	if options.IsRespawning && !options.IsBackground {
 		return errors.New("respawn requires background=true")

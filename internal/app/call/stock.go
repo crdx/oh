@@ -48,8 +48,8 @@ var stockIntents = map[string]string{
 	"write":           stockIntentWrite,
 	"edit":            stockIntentEdit,
 
-	"bash":              stockIntentBash,
-	"bash_host_network": stockIntentBash,
+	"bash":       stockIntentBash,
+	"bash_proxy": stockIntentBash,
 
 	"task":         stockIntentTask,
 	"task_status":  stockIntentTaskStatus,

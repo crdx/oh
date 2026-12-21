@@ -61,7 +61,7 @@ conversation remains in scrollback
 conversation remains in scrollback
 
 
- ⏳ Bash may now request the host network.
+ ⏳ Bash may now use the network proxy.
  ⏳ Fetch can now access the internet.
                                                                                double-enter to send
 

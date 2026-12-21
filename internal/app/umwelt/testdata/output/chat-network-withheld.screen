@@ -1,10 +1,10 @@
 
- run a command on the host network while network access is withheld
+ run a command on the network proxy while network access is withheld
 
 
-Checking what example.com serves $ curl example.com ✗ host network not granted
+Checking what example.com serves $ curl example.com ✗ network not granted
 
-Host network access is unavailable.
+Network access is unavailable.
 
 
  continue after the refused command

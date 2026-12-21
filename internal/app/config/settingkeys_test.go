@@ -30,25 +30,25 @@ func TestSettingKeysNameEveryTable(t *testing.T) {
 	keys := settingKeysByName(t, weatherTool)
 
 	for name, want := range map[string]SettingKey{
-		"agent.model":            {Name: "agent.model"},
-		"agent.round_robin":      {Name: "agent.round_robin", IsAppendable: true},
-		"grants.read":            {Name: "grants.read", IsAppendable: true},
-		"debug.stalls":           {Name: "debug.stalls", IsBoolean: true},
-		"default.caps":           {Name: "default.caps"},
-		"ui.theme.dark.accent":   {Name: "ui.theme.dark.accent"},
-		"ui.theme.tool":          {Name: "ui.theme.tool"},
-		"tool.bash.host_network": {Name: "tool.bash.host_network"},
-		"tool.fetch.permission":  {Name: "tool.fetch.permission"},
-		"tool.draw.enabled":      {Name: "tool.draw.enabled", IsBoolean: true},
-		"tool.weather.enabled":   {Name: "tool.weather.enabled", IsBoolean: true},
-		"tool.weather.command":   {Name: "tool.weather.command", IsAppendable: true},
+		"agent.model":           {Name: "agent.model"},
+		"agent.round_robin":     {Name: "agent.round_robin", IsAppendable: true},
+		"grants.read":           {Name: "grants.read", IsAppendable: true},
+		"debug.stalls":          {Name: "debug.stalls", IsBoolean: true},
+		"default.caps":          {Name: "default.caps"},
+		"ui.theme.dark.accent":  {Name: "ui.theme.dark.accent"},
+		"ui.theme.tool":         {Name: "ui.theme.tool"},
+		"tool.bash.proxy":       {Name: "tool.bash.proxy"},
+		"tool.fetch.permission": {Name: "tool.fetch.permission"},
+		"tool.draw.enabled":     {Name: "tool.draw.enabled", IsBoolean: true},
+		"tool.weather.enabled":  {Name: "tool.weather.enabled", IsBoolean: true},
+		"tool.weather.command":  {Name: "tool.weather.command", IsAppendable: true},
 	} {
 		if got, isListed := keys[name]; !isListed || got != want {
 			t.Errorf("%s: got %+v, listed %t", name, got, isListed)
 		}
 	}
 
-	for _, name := range []string{"version", "tool.weather.host_network", "tool.read.enabled", "tool.bash.command", "agent.rotationFile"} {
+	for _, name := range []string{"version", "tool.weather.proxy", "tool.weather.hosts", "tool.read.enabled", "tool.bash.command", "agent.rotationFile"} {
 		if _, isListed := keys[name]; isListed {
 			t.Errorf("%s is listed", name)
 		}

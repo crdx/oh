@@ -96,7 +96,8 @@ const privateNamespaces = uintptr(
 		syscall.CLONE_NEWPID |
 		syscall.CLONE_NEWNS |
 		syscall.CLONE_NEWIPC |
-		syscall.CLONE_NEWUTS,
+		syscall.CLONE_NEWUTS |
+		syscall.CLONE_NEWNET,
 )
 
 const (
@@ -211,11 +212,9 @@ func applyMounts(policy Policy) error {
 		return err
 	}
 
-	if !policy.Network {
-		for _, file := range resolverFiles {
-			if err := mountReadOnlyTextFile(file.path, file.contents); err != nil {
-				return err
-			}
+	for _, file := range resolverFiles {
+		if err := mountReadOnlyTextFile(file.path, file.contents); err != nil {
+			return err
 		}
 	}
 
@@ -734,18 +733,10 @@ func dropCapabilities() error {
 }
 
 func namespaceAttributes() *syscall.SysProcAttr {
-	return namespaceAttributesFor(privateNamespaces | syscall.CLONE_NEWNET)
-}
-
-func hostNetworkAttributes() *syscall.SysProcAttr {
-	return namespaceAttributesFor(privateNamespaces)
-}
-
-func namespaceAttributesFor(flags uintptr) *syscall.SysProcAttr {
 	return &syscall.SysProcAttr{
 		Setpgid:     true,
 		Pdeathsig:   syscall.SIGKILL,
-		Cloneflags:  flags,
+		Cloneflags:  privateNamespaces,
 		UidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getuid(), Size: 1}},
 		GidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getgid(), Size: 1}},
 	}

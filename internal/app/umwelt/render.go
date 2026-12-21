@@ -132,7 +132,7 @@ func renderTools(workspace *work.Space) []tool.Tool {
 		bash.New(
 			files,
 			func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-			func(context.Context, string, string) error { return nil },
+			func(context.Context, string, string) (string, func(), error) { return "", nil, errRenderRunsNoTools },
 			sandbox.Direct(),
 			true,
 		),

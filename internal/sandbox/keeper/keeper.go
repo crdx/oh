@@ -510,6 +510,8 @@ func (self *service) take(message []byte, flags int, output *os.File) {
 		self.kill(instruction)
 	case requestForwardDial:
 		self.dialForward(instruction)
+	case requestListen:
+		self.listen(instruction)
 	}
 }
 

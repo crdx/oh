@@ -55,20 +55,20 @@
 
 === next question arriving in focus ===
 +0s   question arrives: Fetch this page?
-+0s   question queued: Run this command in the sandbox with host networking?
++0s   question queued: Let this command reach example.com:443?
 +0s   answered
 +10s  drawn
 +10s  focus leaves
 +15s  drawn
-      notified: oh — io: Run this command in the sandbox with host networking? / curl -sI https://example.com
+      notified: oh — io: Let this command reach example.com:443? / curl -sI https://example.com
 
 === next question arriving while away ===
 +0s   question arrives: Fetch this page?
-+0s   question queued: Run this command in the sandbox with host networking?
++0s   question queued: Let this command reach example.com:443?
 +0s   focus leaves
 +5s   drawn
       notified: oh — io: Fetch this page? / https://example.com/news
 +5s   question lapses
       withdrawn
-      notified: oh — io: Run this command in the sandbox with host networking? / curl -sI https://example.com
+      notified: oh — io: Let this command reach example.com:443? / curl -sI https://example.com
 +15s  drawn

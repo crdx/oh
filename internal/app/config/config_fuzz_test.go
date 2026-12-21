@@ -27,7 +27,7 @@ func FuzzAConfigFileIsReadWithoutFallingOver(fuzzer *testing.F) {
 		"[ui]\nstreaming = \"asap\"\ngrouping = [\"answer\"]\n",
 		"[bar.top]\nleft = [{ name = \"model\" }]\n",
 		"[grants]\nread = [\"~/x\"]\n",
-		"[tool.bash]\nhost_network = \"ask\"\n",
+		"[tool.bash]\nproxy = \"ask\"\n",
 		"[snippet]\nx = \"y\"\n",
 		"[default]\ntool_output = \"12K\"\n",
 		"[default]\ncaps = \"rwxng\"\n",

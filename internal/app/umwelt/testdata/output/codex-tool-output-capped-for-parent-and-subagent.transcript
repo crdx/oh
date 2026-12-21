@@ -46,7 +46,7 @@ tame-adder done (unverified: check what matters before relying on it; its /tmp i
 ## Tool calls · +0s
 
 ```
-subagent output: all [ok, 4 lines, 362B, toolu_90]
+subagent output: all [ok, 4 lines, 357B, toolu_90]
 ```
 
 ## Assistant · +0s

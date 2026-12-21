@@ -253,7 +253,7 @@ func (self Config) BuildPermissions() (permission.Set, error) {
 		value   Permission
 		target  *permission.Setting
 	}{
-		{setting: []string{toolsSetting, "bash", hostNetworkSetting}, value: self.Tools["bash"].HostNetwork, target: &set.Network},
+		{setting: []string{toolsSetting, "bash", proxySetting}, value: self.Tools["bash"].Proxy, target: &set.Network},
 		{setting: []string{toolsSetting, "lookup", permissionSetting}, value: self.Tools["lookup"].Permission, target: &set.Lookup},
 		{setting: []string{toolsSetting, "fetch", permissionSetting}, value: self.Tools["fetch"].Permission, target: &set.Fetch},
 	} {

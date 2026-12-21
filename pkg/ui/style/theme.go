@@ -218,7 +218,7 @@ var defaultTheme = Theme{
 		"bash": {
 			Default: ToolAppearance{Name: "$", Paint: "info"},
 			Actions: map[string]ToolAppearance{
-				"host_network": {Name: "$", Paint: "danger"},
+				"proxy": {Name: "$", Paint: "danger"},
 			},
 		},
 		"task": {

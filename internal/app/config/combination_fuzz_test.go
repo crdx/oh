@@ -119,8 +119,8 @@ func soundSettings() []setting {
 			"permission",
 			[]string{
 				"",
-				"[tool.bash]\nhost_network = \"allow\"\n",
-				"[tool.bash]\nhost_network = \"ask\"\n[tool.lookup]\npermission = \"ask\"\n[tool.fetch]\npermission = \"allow\"\n",
+				"[tool.bash]\nproxy = \"allow\"\n",
+				"[tool.bash]\nproxy = \"ask\"\n[tool.lookup]\npermission = \"ask\"\n[tool.fetch]\npermission = \"allow\"\n",
 			},
 		},
 		{

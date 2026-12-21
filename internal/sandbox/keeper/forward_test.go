@@ -116,19 +116,19 @@ func TestABridgeJoinsWhatItAcceptsToWhatItConnects(t *testing.T) {
 	}
 }
 
-func TestAConnectionIsTakenFromTheKeepersAnswerOrItsRefusal(t *testing.T) {
-	if _, err := connectionFrom(arrival{}, false); !errors.Is(err, ErrClosed) {
+func TestAHandoverIsTakenFromTheKeepersAnswerOrItsRefusal(t *testing.T) {
+	if _, err := handoverFrom(arrival{}, false); !errors.Is(err, ErrClosed) {
 		t.Errorf("got %v, want the keeper to be closed", err)
 	}
 
 	refusal := arrival{answer: reply{Kind: replyRefused, Failure: "connection refused"}}
-	if _, err := connectionFrom(refusal, true); err == nil || err.Error() != "connection refused" {
+	if _, err := handoverFrom(refusal, true); err == nil || err.Error() != "connection refused" {
 		t.Errorf("got %v, want the keeper's own failure", err)
 	}
 
-	silence := arrival{answer: reply{Kind: replyForwardDialled}}
-	if _, err := connectionFrom(silence, true); err == nil {
-		t.Error("a reply carrying no connection was accepted")
+	silence := arrival{answer: reply{Kind: replyHandedOver}}
+	if _, err := handoverFrom(silence, true); err == nil {
+		t.Error("a reply carrying nothing was accepted")
 	}
 }
 
@@ -475,5 +475,46 @@ func TestAPortStopsCarryingTrafficOnceItIsRevoked(t *testing.T) {
 	}
 	if err := keeperProcess.OpenForward(t.Context(), outsideHost, port); err != nil {
 		t.Errorf("a revoked port could not be forwarded again: %v", err)
+	}
+}
+
+func TestAListenerOpenedInTheSandboxAnswersOutsideIt(t *testing.T) {
+	keeperProcess := joinedKeeperAndService(t)
+
+	listener, err := keeperProcess.Listen(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = listener.Close() }()
+	if address, isTCP := listener.Addr().(*net.TCPAddr); !isTCP || !address.IP.IsLoopback() {
+		t.Fatalf("listening on %v, want the loopback", listener.Addr())
+	}
+
+	go func() {
+		accepted, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer func() { _ = accepted.Close() }()
+		_, _ = accepted.Write([]byte("answered"))
+	}()
+
+	var dialer net.Dialer
+	connection, err := dialer.DialContext(t.Context(), "tcp", listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = connection.Close() }()
+	if answer, err := io.ReadAll(connection); err != nil || string(answer) != "answered" {
+		t.Errorf("got %q (%v), want the listener's answer", answer, err)
+	}
+}
+
+func TestListeningIsRefusedOnceTheKeeperIsClosed(t *testing.T) {
+	keeperProcess := joinedKeeperAndService(t)
+	_ = keeperProcess.Close()
+
+	if _, err := keeperProcess.Listen(t.Context()); !errors.Is(err, ErrClosed) {
+		t.Errorf("got %v, want the keeper to be closed", err)
 	}
 }

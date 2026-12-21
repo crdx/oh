@@ -48,7 +48,7 @@ Where `~/.config/org.crdx/oh/` is a symlink into a dotfiles repository, edit the
 - `[snippet]` — `//name` expansions, inline or `{ file = "path/name.md" }`, whose frontmatter fills any `description` or `arguments` the entry leaves out; `{{ .Arg }}` takes the rest of the line, and a field of any other name, as `{{ .Question }}`, takes it too while naming it `<question>` in completion and help rather than `<args>`; `{{ .Args }}` is the same text split into words
 - `[ui]` — `streaming`, `grouping`, `reasoning`, `currency`, `[[ui.view]]`, `[ui.theme]`, `[ui.theme.<palette>]`
 - `[[ui.view]]` lists the views ctrl+, cycles through, in the order written. Each has a `name`, a `show` list of any of `user`, `answer`, `reasoning`, `tool`, `task`, `subagent`, `command` (a `/!` result), `notice`, and `failure` (a failed, interrupted, or silent turn), an optional `icon` that the `view` bar segment shows while that view is shown, and an optional `default = true` on at most one view, which oh starts in; without one, oh starts in the first. A view without `show` shows everything. oh ships two: `default` (🙈, everything but `reasoning`, and the default) and `full` (👀, everything). Writing any view replaces both, and `view = []` leaves a single `full` view. The startup banner always shows. A change to the shown view redraws it at once, and a reload that drops it returns to the default view
-- `[tool]` — custom tools, each `[tool.<name>]` naming a `command` to run. `[tool.lookup]` and `[tool.fetch]` `permission` and `[tool.bash]` `host_network` say what a granted capability buys: `ask` or `allow`, or `{ rule = "ask", timeout = "2m" }` to change how long its question waits. `[tool.draw]` `enabled` turns on the side panel's `draw` tool
+- `[tool]` — custom tools, each `[tool.<name>]` naming a `command` to run. `[tool.lookup]` and `[tool.fetch]` `permission` and `[tool.bash]` `proxy` say what a granted capability buys: `ask` or `allow`, or `{ rule = "ask", timeout = "2m" }` to change how long its question waits. `[tool.draw]` `enabled` turns on the side panel's `draw` tool
 - `[grants]`, `[skill]` — paths each workspace then overrides
 - `[bar.top]`, `[bar.bottom]` — status bar segments, each naming a `segment` and its options
 - `[input]` — `nudge`, defaulting to `"continue"`, is sent by double-enter on an empty input; `speed_dial`, defaulting to `["yes"]`, places messages there through successive tab presses until the input is edited
@@ -194,32 +194,32 @@ add = { name = "open-gangway" }
 remove = { name = "close-gangway", paint = "danger" }
 ```
 
-| Tool      | Action         | Default name | Default paint | Focus  |
-|-----------|----------------|--------------|---------------|--------|
-| `read`    | `default`      | `read`       | `text`        | accent |
-| `skill`   | `default`      | `load`       | `skill`       | skill  |
-| `ls`      | `default`      | `ls`         | `text`        | accent |
-| `find`    | `default`      | `find`       | `text`        | accent |
-| `grep`    | `default`      | `grep`       | `text`        | accent |
-| `write`   | `default`      | `write`      | `text`        | accent |
-| `edit`    | `default`      | `edit`       | `text`        | accent |
-| `bash`    | `default`      | `$`          | `info`        | accent |
-| `bash`    | `host_network` | `$`          | `danger`      | accent |
-| `lookup`  | `default`      | `lookup`     | `info`        | accent |
-| `fetch`   | `default`      | `fetch`      | `info`        | accent |
-| `title`   | `default`      | `title`      | `text`        | accent |
-| `draw`    | `default`      | `draw`       | `text`        | accent |
-| `task`    | `default`      | `manage`     | `text`        | accent |
-| `task`    | `status`       | `status`     | `text`        | accent |
-| `task`    | `output`       | `cat`        | `text`        | accent |
-| `task`    | `restart`      | `restart`    | `text`        | accent |
-| `task`    | `discard`      | `discard`    | `text`        | accent |
-| `task`    | `stop`         | `stop`       | `text`        | accent |
-| `task`    | `list`         | `list`       | `text`        | accent |
-| `forward` | `default`      | `forward`    | `text`        | accent |
-| `forward` | `add`          | `forward`    | `text`        | accent |
-| `forward` | `remove`       | `close`      | `text`        | accent |
-| `forward` | `list`         | `list`       | `text`        | accent |
+| Tool      | Action    | Default name | Default paint | Focus  |
+|-----------|-----------|--------------|---------------|--------|
+| `read`    | `default` | `read`       | `text`        | accent |
+| `skill`   | `default` | `load`       | `skill`       | skill  |
+| `ls`      | `default` | `ls`         | `text`        | accent |
+| `find`    | `default` | `find`       | `text`        | accent |
+| `grep`    | `default` | `grep`       | `text`        | accent |
+| `write`   | `default` | `write`      | `text`        | accent |
+| `edit`    | `default` | `edit`       | `text`        | accent |
+| `bash`    | `default` | `$`          | `info`        | accent |
+| `bash`    | `proxy`   | `$`          | `danger`      | accent |
+| `lookup`  | `default` | `lookup`     | `info`        | accent |
+| `fetch`   | `default` | `fetch`      | `info`        | accent |
+| `title`   | `default` | `title`      | `text`        | accent |
+| `draw`    | `default` | `draw`       | `text`        | accent |
+| `task`    | `default` | `manage`     | `text`        | accent |
+| `task`    | `status`  | `status`     | `text`        | accent |
+| `task`    | `output`  | `cat`        | `text`        | accent |
+| `task`    | `restart` | `restart`    | `text`        | accent |
+| `task`    | `discard` | `discard`    | `text`        | accent |
+| `task`    | `stop`    | `stop`       | `text`        | accent |
+| `task`    | `list`    | `list`       | `text`        | accent |
+| `forward` | `default` | `forward`    | `text`        | accent |
+| `forward` | `add`     | `forward`    | `text`        | accent |
+| `forward` | `remove`  | `close`      | `text`        | accent |
+| `forward` | `list`    | `list`       | `text`        | accent |
 
 A tool that sets no paint draws its name in `text`. A tool's `default` is also the malformed-call fallback for `task` and `forward`; valid calls use their action. An unlisted custom or removed tool keeps its recorded name and is drawn in `text` too, and a custom tool is themed the same way, by its own name.
 
@@ -300,9 +300,9 @@ Grant the narrowest set that does the job. Leave `default.caps` to the user: pro
 
 `[tool.<name>]` declares a custom tool, which runs the command in `command`. A built-in tool cannot be overridden: its table takes only the settings below, and any other field fails startup.
 
-Put `[tool]` in the global config. A workspace `oh.toml` that sets it stops startup. Unknown fields under `[tool]` fail startup instead of becoming warnings. A session freezes the tool definition and group it was offered with. Permission rules are checked again when oh restarts, including on resume. Changes to `[tool]` while this process runs wait until its next start, except lookup and fetch `permission` and bash `host_network`, which reload live.
+Put `[tool]` in the global config. A workspace `oh.toml` that sets it stops startup. Unknown fields under `[tool]` fail startup instead of becoming warnings. A session freezes the tool definition and group it was offered with. Permission rules are checked again when oh restarts, including on resume. Changes to `[tool]` while this process runs wait until its next start, except lookup and fetch `permission` and bash `proxy`, which reload live.
 
-For `lookup` and `fetch`, `permission` is the rule for the gated action itself: lookup allows and fetch asks unless configured otherwise. `[tool.bash] host_network` decides what a `network = "host"` call needs, asking unless configured otherwise, and takes the same values as `permission`. Host networking still requires `n`. `host_network` on another tool fails startup.
+For `lookup` and `fetch`, `permission` is the rule for the gated action itself: lookup allows and fetch asks unless configured otherwise. `[tool.bash] proxy` decides what each new destination of a `network = "proxy"` call needs, asking unless configured otherwise, and takes the same values as `permission`. The proxy still requires `n`. `proxy` on another tool fails startup.
 
 `[tool.draw] enabled = true` offers the `draw` tool to new sessions. It is off by default, and no other built-in tool takes `enabled`. The model draws text or ASCII art with it in a panel at the top right of the terminal, as one frame or as several that play once, or over and over when the call sets `loop`. It can read the frames from a text file that `read` could open, each drawn as it will look, with a line of only `%` between them. The panel stays in view until the next call replaces it. ctrl+o hides it and shows it again. An animation pauses while the panel is out of view.
 
@@ -314,7 +314,7 @@ enabled = true
 permission = "allow"
 
 [tool.bash]
-host_network = { rule = "ask", timeout = "2m" }
+proxy = { rule = "ask", timeout = "2m" }
 ```
 
 ## Custom Tools
@@ -469,7 +469,7 @@ Temporary `/grant` access takes `r` or `rw`; both let the shell execute files at
 
 Two implicit sets use the same source functions for both enforcement paths: the system paths needed to run commands (such as `/usr` and selected runtime configuration under `/etc`), and existing directories inherited through `PATH`. Path tools can read both sets; shell commands can also execute the executable directories. Beyond those sets and the exceptions below, a path absent from `[grants]` is unreachable however generous the caps.
 
-A confined shell receives a few runtime grants that do not represent ordinary user paths: its namespaced `/proc`, pseudoterminals, synthetic resolver files, host language-package proxy cache, and writable runtime devices. Private `.cache` and `/tmp` are writable to both path tools and shell commands. Clipboard drops are mounted for path tools specifically and are identified that way in the prompt; they are not general shell grants. Each enabled global skill's directory is mounted for path tools and also given to a confined shell to read and execute, so a skill's bundled scripts run without a `[grants]` entry; a project skill gets nothing beyond the workspace's own grant. Under `--yolo`, only shell commands become unconfined—structured path tools retain their mounted-root restrictions. A background `bash` call uses the same filesystem policy as a foreground one. Only a call explicitly requesting `network=host` asks to leave private loopback networking.
+A confined shell receives a few runtime grants that do not represent ordinary user paths: its namespaced `/proc`, pseudoterminals, synthetic resolver files, host language-package proxy cache, and writable runtime devices. Private `.cache` and `/tmp` are writable to both path tools and shell commands. Clipboard drops are mounted for path tools specifically and are identified that way in the prompt; they are not general shell grants. Each enabled global skill's directory is mounted for path tools and also given to a confined shell to read and execute, so a skill's bundled scripts run without a `[grants]` entry; a project skill gets nothing beyond the workspace's own grant. Under `--yolo`, only shell commands become unconfined—structured path tools retain their mounted-root restrictions. A background `bash` call uses the same filesystem policy as a foreground one. Only a call explicitly requesting `network=proxy` gets a proxy out of private loopback networking, and the proxy asks before reaching each new host: by name on the internet, or as `host.oh.internal` on the user's machine.
 
 ```toml
 [grants]

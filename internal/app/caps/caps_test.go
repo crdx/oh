@@ -21,8 +21,8 @@ var (
 	lookupWithheld    = lookupNotice(false)
 	subagentsGranted  = subagentsNotice(true)
 	subagentsWithheld = subagentsNotice(false)
-	networkGranted    = hostNetworkNotice(true) + " " + fetchNotice(true)
-	networkWithheld   = hostNetworkNotice(false) + " " + fetchNotice(false)
+	networkGranted    = proxyNotice(true) + " " + fetchNotice(true)
+	networkWithheld   = proxyNotice(false) + " " + fetchNotice(false)
 )
 
 func TestEveryClauseSaysSomethingAndSaysItBothWays(t *testing.T) {
@@ -189,7 +189,7 @@ func TestSwitchingTheShellIsAnnounced(t *testing.T) {
 	}
 }
 
-func TestSwitchingHostNetworkAccessIsAnnounced(t *testing.T) {
+func TestSwitchingNetworkAccessIsAnnounced(t *testing.T) {
 	self := NewMode(Read)
 	self.Toggle(Network)
 
@@ -210,7 +210,7 @@ func TestEachToolAffectedByAChangeSaysSoOnItsOwn(t *testing.T) {
 		t.Fatal("expected the network capability to say something")
 	}
 
-	want := []string{hostNetworkNotice(true), fetchNotice(true)}
+	want := []string{proxyNotice(true), fetchNotice(true)}
 	if !slices.Equal(notices, want) {
 		t.Errorf("expected %q, got %q", want, notices)
 	}
@@ -370,7 +370,7 @@ func TestAnUnconfinedModeKeepsWhatItLeavesOpen(t *testing.T) {
 	}
 
 	notices, _ := ModeNotice(mode.Event(Network.Flag()))
-	if joined := strings.Join(notices, " "); strings.Contains(joined, "host network") || !strings.Contains(joined, "Fetch") {
+	if joined := strings.Join(notices, " "); strings.Contains(joined, "proxy") || !strings.Contains(joined, "Fetch") {
 		t.Errorf("an unconfined mode said %q", joined)
 	}
 	if !mode.IsUnconfined() || NewMode(Read).IsUnconfined() {

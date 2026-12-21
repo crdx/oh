@@ -682,11 +682,11 @@ func TestBuiltinsRefuseCustomImplementationAndUnknownNetworkSettings(t *testing.
 		{"parameters", "[tool.read]\nparameters = []\n", fmt.Sprintf(tr.BuiltinToolSetting, "parameters")},
 		{"version", "[tool.read]\nversion = 2\n", fmt.Sprintf(tr.BuiltinToolSetting, "version")},
 		{"draw command", "[tool.draw]\nenabled = true\ncommand = [\"true\"]\n", fmt.Sprintf(tr.BuiltinToolSetting, "command")},
-		{"network", "[tool.read]\nhost_network = \"ask\"\n", fmt.Sprintf(tr.OnlyForBash, "tool.read.host_network")},
+		{"network", "[tool.read]\nproxy = \"ask\"\n", fmt.Sprintf(tr.OnlyForBash, "tool.read.proxy")},
 		{"typo", "[tool.read]\nhost_netwrk = \"ask\"\n", fmt.Sprintf(tr.UnknownToolSetting, "tool.read.host_netwrk")},
 		{"bash typo", "[tool.bash]\nhost_netwrk = \"ask\"\n", fmt.Sprintf(tr.UnknownToolSetting, "tool.bash.host_netwrk")},
 		{"nested host permission", "[tool.bash.network.host]\npermission = \"ask\"\n", fmt.Sprintf(tr.UnknownToolSetting, "tool.bash.network")},
-		{"unreadable host permission", "[tool.bash]\nhost_network = \"whenever\"\n", "tool.bash: host_network: must be"},
+		{"unreadable proxy permission", "[tool.bash]\nproxy = \"whenever\"\n", "tool.bash: proxy: must be"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "config.toml")
@@ -719,7 +719,7 @@ func TestToolPermissionsReachTheLiveConfig(t *testing.T) {
 		[tool.fetch]
 		permission = "allow"
 		[tool.bash]
-		host_network = "allow"
+		proxy = "allow"
 	`)
 	live, err := settings.BuildLive(testSegments())
 	if err != nil {
@@ -728,7 +728,7 @@ func TestToolPermissionsReachTheLiveConfig(t *testing.T) {
 	if !live.Permissions.Network.IsAllowed() || live.Permissions.Lookup.IsAllowed() || !live.Permissions.Fetch.IsAllowed() {
 		t.Errorf("got live permissions %+v", live.Permissions)
 	}
-	for _, setting := range []string{"tool.lookup.permission", "tool.fetch.permission.rule", "tool.bash.host_network"} {
+	for _, setting := range []string{"tool.lookup.permission", "tool.fetch.permission.rule", "tool.bash.proxy"} {
 		if reach := ReachOf(setting); reach != ReachLive {
 			t.Errorf("%s reaches %d, want it live", setting, reach)
 		}

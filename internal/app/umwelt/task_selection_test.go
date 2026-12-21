@@ -219,7 +219,7 @@ func TestCapabilityWithdrawalMatchesEveryBackgroundTool(t *testing.T) {
 		withdrawn caps.Set
 		want      bool
 	}{
-		{"host network", taskAccess{ToolName: "bash", IsHostNetwork: true}, caps.Network, true},
+		{"proxy", taskAccess{ToolName: "bash", IsProxied: true}, caps.Network, true},
 		{"sandbox network", taskAccess{ToolName: "bash"}, caps.Network, false},
 		{"shell access", taskAccess{ToolName: "bash"}, caps.Shell, true},
 		{"grep read", taskAccess{ToolName: "grep"}, caps.Read, true},

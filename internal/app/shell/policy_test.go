@@ -18,7 +18,22 @@ import (
 	"crdx.org/oh/internal/sandbox"
 )
 
-func allowNetworking(context.Context, string, string) error { return nil }
+const testProxy = "http://127.0.0.1:3128"
+
+func testAdmit(context.Context, string, string) (string, func()) { return testProxy, func() {} }
+
+type policyRunner struct {
+	policy sandbox.Policy
+}
+
+func (self *policyRunner) Run(_ context.Context, _ string, _ string, policy sandbox.Policy) (sandbox.Result, error) {
+	self.policy = policy
+	return sandbox.Result{}, nil
+}
+
+func (self *policyRunner) Start(context.Context, string, string, sandbox.Policy, sandbox.Output) (sandbox.Command, error) {
+	return nil, errors.New("unexpected Start call")
+}
 
 func TestMain(testingMain *testing.M) {
 	sandbox.Init()
@@ -121,7 +136,7 @@ func TestAWithheldShellIsStillOfferedAndTurnsCommandsAway(t *testing.T) {
 	files := file.New(workspaceRoot, func(string) error { return file.ErrReadOnly })
 	mode := caps.NewMode(caps.Read)
 	pathAccess := newTestPathAccess(t, files, mode)
-	shell := New(t.TempDir(), testPlaces(t, t.TempDir(), t.TempDir()), nil, pathAccess, mode, files, false, allowNetworking, sandbox.Direct())
+	shell := New(t.TempDir(), testPlaces(t, t.TempDir(), t.TempDir()), nil, pathAccess, mode, files, false, testAdmit, sandbox.Direct())
 
 	if shell.Name() != "bash" {
 		t.Errorf("expected the shell to be offered as bash, got %q", shell.Name())
@@ -152,7 +167,7 @@ func TestASubagentsShellRefusesWithoutPointingAtKeysItCannotPress(t *testing.T) 
 		want      error
 	}{
 		{caps.Read, `{"intent":"try it","command":"true"}`, ErrSubagentWithheld},
-		{caps.Read | caps.Shell, `{"intent":"try it","command":"true","network":"host"}`, ErrSubagentNetworkWithheld},
+		{caps.Read | caps.Shell, `{"intent":"try it","command":"true","network":"proxy"}`, ErrSubagentNetworkWithheld},
 	} {
 		mode := caps.NewMode(test.granted)
 		shell := New(t.TempDir(), testPlaces(t, t.TempDir(), t.TempDir()), linked, newTestPathAccess(t, files, mode), mode, files, false, nil, sandbox.Direct())
@@ -166,7 +181,7 @@ func TestASubagentsShellRefusesWithoutPointingAtKeysItCannotPress(t *testing.T) 
 	}
 }
 
-func TestHostNetworkingRequiresItsCapability(t *testing.T) {
+func TestTheProxyRequiresItsCapability(t *testing.T) {
 	workspaceRoot, err := os.OpenRoot(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -174,50 +189,39 @@ func TestHostNetworkingRequiresItsCapability(t *testing.T) {
 	defer func() { _ = workspaceRoot.Close() }()
 
 	files := file.New(workspaceRoot, func(string) error { return file.ErrReadOnly })
-	mode := caps.NewMode(caps.Read | caps.Shell)
-	pathAccess := newTestPathAccess(t, files, mode)
-	approvalFailure := errors.New("approval reached")
-	approvalCount := 0
-	shell := New(
-		t.TempDir(),
-		testPlaces(t, t.TempDir(), t.TempDir()),
-		nil,
-		pathAccess,
-		mode,
-		files,
-		false,
-		func(_ context.Context, _ string, intent string) error {
-			approvalCount++
-			if intent != "Trying it" {
-				t.Errorf("got intent %q, want %q", intent, "Trying it")
-			}
-			return approvalFailure
-		},
-		sandbox.Direct(),
-	)
-
-	execute := func() error {
-		call, parseErr := shell.Parse(`{"intent":"trying it","command":"true","network":"host"}`)
-		if parseErr != nil {
-			t.Fatal(parseErr)
+	execute := func(granted caps.Set, admit Admit) (sandbox.Policy, error) {
+		mode := caps.NewMode(granted)
+		runner := &policyRunner{}
+		shell := New(
+			t.TempDir(), testPlaces(t, t.TempDir(), t.TempDir()), nil, newTestPathAccess(t, files, mode),
+			mode, files, false, admit, runner,
+		)
+		call, err := shell.Parse(`{"intent":"trying it","command":"true","network":"proxy"}`)
+		if err != nil {
+			t.Fatal(err)
 		}
-		_, execErr := call.Exec(t.Context())
-		return execErr
+		_, err = call.Exec(t.Context())
+		return runner.policy, err
 	}
 
-	if err := execute(); !errors.Is(err, ErrNetworkWithheld) {
-		t.Errorf("without network capability got %v, want %v", err, ErrNetworkWithheld)
-	}
-	if approvalCount != 0 {
-		t.Errorf("approval was requested %d times without the network capability", approvalCount)
+	for name, test := range map[string]struct {
+		granted caps.Set
+		admit   Admit
+	}{
+		"without the network capability": {caps.Read | caps.Shell, testAdmit},
+		"without a proxy":                {caps.Read | caps.Shell | caps.Network, nil},
+	} {
+		if _, err := execute(test.granted, test.admit); !errors.Is(err, ErrNetworkWithheld) {
+			t.Errorf("%s got %v, want %v", name, err, ErrNetworkWithheld)
+		}
 	}
 
-	mode.Toggle(caps.Network)
-	if err := execute(); !errors.Is(err, approvalFailure) {
-		t.Errorf("with network capability got %v, want approval to be reached", err)
+	policy, err := execute(caps.Read|caps.Shell|caps.Network, testAdmit)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if approvalCount != 1 {
-		t.Errorf("approval was requested %d times, want once", approvalCount)
+	if got := policy.SetEnv["https_proxy"]; got != testProxy {
+		t.Errorf("got https_proxy %q, want %q", got, testProxy)
 	}
 }
 
@@ -1301,7 +1305,7 @@ func TestASymlinkedCacheIsReportedToWhoeverAskedForTheCommand(t *testing.T) {
 	files := file.New(workspaceRoot, func(string) error { return file.ErrReadOnly })
 	mode := caps.NewMode(caps.Write | caps.Shell)
 	pathAccess := newTestPathAccess(t, files, mode)
-	shell := New(workspace, testPlaces(t, home, t.TempDir()), nil, pathAccess, mode, files, false, allowNetworking, sandbox.Direct())
+	shell := New(workspace, testPlaces(t, home, t.TempDir()), nil, pathAccess, mode, files, false, testAdmit, sandbox.Direct())
 
 	call, err := shell.Parse(`{"intent":"try it","command":"echo one"}`)
 	if err != nil {
@@ -1329,7 +1333,7 @@ func TestAWaivedSandboxStillWithholdsAnUngrantedShell(t *testing.T) {
 
 	files := file.New(workspaceRoot, func(string) error { return file.ErrReadOnly })
 	mode := caps.NewMode(caps.Read)
-	shell := New(t.TempDir(), testPlaces(t, t.TempDir(), t.TempDir()), nil, newTestPathAccess(t, files, mode), mode, files, true, allowNetworking, sandbox.Direct())
+	shell := New(t.TempDir(), testPlaces(t, t.TempDir(), t.TempDir()), nil, newTestPathAccess(t, files, mode), mode, files, true, testAdmit, sandbox.Direct())
 
 	call, err := shell.Parse(`{"intent":"try it","command":"echo one"}`)
 	if err != nil {
@@ -1353,7 +1357,7 @@ func TestAWaivedSandboxRunsACommandWhereTheSandboxCouldNot(t *testing.T) {
 
 	files := file.New(workspaceRoot, func(string) error { return file.ErrReadOnly })
 	mode := caps.NewMode(caps.Read | caps.Shell)
-	shell := New(workspace, testPlaces(t, home, tmp), nil, newTestPathAccess(t, files, mode), mode, files, true, allowNetworking, sandbox.Direct())
+	shell := New(workspace, testPlaces(t, home, tmp), nil, newTestPathAccess(t, files, mode), mode, files, true, testAdmit, sandbox.Direct())
 
 	call, err := shell.Parse(`{"intent":"try it","command":"printf %s \"$HOME:$TMPDIR\""}`)
 	if err != nil {

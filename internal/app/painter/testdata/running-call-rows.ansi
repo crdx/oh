@@ -34,22 +34,22 @@
 ── shell running · 16 columns
 [3m[38;2;150;152;150mRunning the who…[0m[0m
 
-── shell running on the host network · 120 columns
+── shell running through the proxy · 120 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://example.com/status]8;;\[0m
 
-── shell running on the host network · 80 columns
+── shell running through the proxy · 80 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://example.com/status]8;;\[0m
 
-── shell running on the host network · 60 columns
+── shell running through the proxy · 60 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://ex[0m[38;2;129;162;190m…]8;;\[0m
 
-── shell running on the host network · 44 columns
+── shell running through the proxy · 44 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m
 
-── shell running on the host network · 30 columns
+── shell running through the proxy · 30 columns
 [3m[38;2;150;152;150mChecking what the status endp…[0m[0m
 
-── shell running on the host network · 16 columns
+── shell running through the proxy · 16 columns
 [3m[38;2;150;152;150mChecking what t…[0m[0m
 
 ── shell running a long command · 120 columns

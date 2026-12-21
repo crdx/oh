@@ -1,4 +1,4 @@
-version = 18
+version = 19
 
 [default]
 caps = "rx"
@@ -142,7 +142,7 @@ draw.default = { name = "draw" }
 
 [ui.theme.tool.bash]
 default = { name = "$", paint = "info" }
-host_network = { name = "$", paint = "danger" }
+proxy = { name = "$", paint = "danger" }
 
 [ui.theme.tool.task]
 default = { name = "manage" }

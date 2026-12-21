@@ -936,7 +936,7 @@ func TestAReportNamesWhereItsChildWrites(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := name + ": done (its /tmp is your /tmp/subagents/" + name + ")\n" +
-		"confinement: oh let it write nothing and kept it off the host network\n" +
+		"confinement: oh let it write nothing and kept it off the network\n" +
 		"journal: " + session.JournalPath(family.directory, name) + "\nhello"
 	if report != want {
 		t.Errorf("the report read %q, want %q", report, want)

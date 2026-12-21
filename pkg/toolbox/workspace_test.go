@@ -141,29 +141,29 @@ func TestPublicWorkspaceSharesItsRootWithBash(t *testing.T) {
 	buildPolicy := func(context.Context) (sandbox.Policy, error) {
 		return sandbox.Policy{Write: []string{directory}, TmpDir: directory}, nil
 	}
-	approval := func(context.Context, string, string) error { return nil }
-	bash := workspace.Bash(buildPolicy, approval, runner, false)
+	proxy := func(context.Context, string, string) (string, func(), error) { return "", func() {}, nil }
+	bash := workspace.Bash(buildPolicy, proxy, runner, false)
 
 	if err := callWorkspaceTool(t, bash, `{"command":"pwd","intent":"Checking the workspace directory"}`); err != nil {
 		t.Fatal(err)
 	}
-	if runner.calls != 1 || runner.directory != directory || !slices.Contains(runner.policy.Write, directory) || runner.policy.Network {
+	if runner.calls != 1 || runner.directory != directory || !slices.Contains(runner.policy.Write, directory) {
 		t.Errorf("runner got %d calls in %s with policy %+v", runner.calls, runner.directory, runner.policy)
 	}
 }
 
-func TestPublicWorkspaceRequiresApprovalForHostNetworking(t *testing.T) {
+func TestPublicWorkspaceRunsNothingOnAProxyItIsRefused(t *testing.T) {
 	workspace, _ := testWorkspace(t, func(string) error { return nil })
 	runner := &recordingRunner{}
-	denied := errors.New("host network refused")
+	denied := errors.New("proxy refused")
 	bash := workspace.Bash(
 		func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-		func(context.Context, string, string) error { return denied },
+		func(context.Context, string, string) (string, func(), error) { return "", nil, denied },
 		runner,
 		true,
 	)
 
-	err := callWorkspaceTool(t, bash, `{"command":"true","intent":"Checking host network approval","network":"host"}`)
+	err := callWorkspaceTool(t, bash, `{"command":"true","intent":"Checking the proxy refusal","network":"proxy"}`)
 	if !errors.Is(err, denied) || runner.calls != 0 {
 		t.Errorf("got %v and %d runs, want refusal before run", err, runner.calls)
 	}
@@ -192,11 +192,11 @@ func TestPublicWorkspaceRejectsMissingRootAtConstruction(t *testing.T) {
 	toolbox.NewWorkspace(nil, func(string) error { return nil })
 }
 
-func TestPublicWorkspaceRejectsHostNetworkingWithoutApproval(t *testing.T) {
+func TestPublicWorkspaceRejectsANetworkChoiceWithoutAProxy(t *testing.T) {
 	workspace, _ := testWorkspace(t, func(string) error { return nil })
 	defer func() {
 		if recover() == nil {
-			t.Error("host networking without approval was accepted")
+			t.Error("a network choice without a proxy was accepted")
 		}
 	}()
 	workspace.Bash(

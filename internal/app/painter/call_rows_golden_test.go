@@ -52,7 +52,7 @@ func shellRowTool() tool.Tool {
 	return bash.New(
 		nil,
 		func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-		func(context.Context, string, string) error { return nil },
+		func(context.Context, string, string) (string, func(), error) { return "", func() {}, nil },
 		sandbox.Direct(),
 		true,
 	)
@@ -203,8 +203,8 @@ func callRowCases() []callRowCase {
 		{title: "shell with a lowercase intent", calls: []callRowCall{{"bash", `{"command":"just check","intent":"running every lint and test"}`, shellSucceeded("ok all eight steps", 1)}}},
 		{title: "shell with whitespace and control characters in its intent", calls: []callRowCall{{"bash", `{"command":"true","intent":"  Checking\tthe\nshell \u001b[31mworks  "}`, shellSilent()}}},
 		{title: "shell with wide characters", calls: []callRowCall{{"bash", `{"command":"echo 日本語のテキスト","intent":"Printing 日本語 to the terminal"}`, shellSucceeded("日本語のテキスト", 1)}}},
-		{title: "shell on the host network, approved", calls: []callRowCall{{"bash", `{"command":"curl https://example.com/status","intent":"Checking what the status endpoint reports","network":"host"}`, shellSucceeded(`{"status":"ok"}`, 1)}}},
-		{title: "shell on the host network, refused", calls: []callRowCall{{"bash", `{"command":"curl example.com","intent":"Checking what example.com serves","network":"host"}`, callRefused("host-network access refused; command did not run")}}},
+		{title: "shell through the proxy", calls: []callRowCall{{"bash", `{"command":"curl https://example.com/status","intent":"Checking what the status endpoint reports","network":"proxy"}`, shellSucceeded(`{"status":"ok"}`, 1)}}},
+		{title: "shell through the proxy, withheld", calls: []callRowCall{{"bash", `{"command":"curl example.com","intent":"Checking what example.com serves","network":"proxy"}`, callRefused("network not granted")}}},
 		{title: "shell withheld", calls: []callRowCall{{"bash", `{"command":"echo forbidden","intent":"Printing a word to test access"}`, callRefused("shell access unavailable; ctrl+x x grants it")}}},
 		{title: "shell with invalid Bash", calls: []callRowCall{{"bash", `{"command":"for do done esac fi \"unclosed","intent":"Trying out some broken syntax"}`, callRefused("syntax error")}}},
 		{title: "shell without an intent in a new session", calls: []callRowCall{{"bash", `{"command":"ls -la"}`, callRefused("intent is required")}}},
@@ -337,7 +337,7 @@ func runningCallRows() []callRowCase {
 	return []callRowCase{
 		{title: "custom tool running", calls: []callRowCall{{"offload", `{"command":"just test","intent":"Running the whole test suite"}`, nil}}},
 		{title: "shell running", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, nil}}},
-		{title: "shell running on the host network", calls: []callRowCall{{"bash", `{"command":"curl https://example.com/status","intent":"Checking what the status endpoint reports","network":"host"}`, nil}}},
+		{title: "shell running through the proxy", calls: []callRowCall{{"bash", `{"command":"curl https://example.com/status","intent":"Checking what the status endpoint reports","network":"proxy"}`, nil}}},
 		{title: "shell running a long command", calls: []callRowCall{{"bash", `{"command":"go test -run 'TestGolden' -count=1 ./internal/app/umwelt/ ./internal/app/painter/ ./internal/app/call/","intent":"Regenerating the umwelt golden files"}`, nil}}},
 	}
 }

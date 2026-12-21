@@ -31,12 +31,12 @@ func (self *Workspace) Rummage() []tool.Tool {
 
 func (self *Workspace) Bash(
 	buildPolicy func(context.Context) (sandbox.Policy, error),
-	approveNetwork func(context.Context, string, string) error,
+	openProxy func(ctx context.Context, command string, intent string) (string, func(), error),
 	runner sandbox.Runner,
 	hasNetworkChoice bool,
 ) tool.Tool {
-	if buildPolicy == nil || runner == nil || hasNetworkChoice && approveNetwork == nil {
-		panic("bash needs a policy, runner and network approval when host networking is offered")
+	if buildPolicy == nil || runner == nil || hasNetworkChoice && openProxy == nil {
+		panic("bash needs a policy, runner and proxy when the network choice is offered")
 	}
-	return bash.New(self.files, buildPolicy, approveNetwork, runner, hasNetworkChoice)
+	return bash.New(self.files, buildPolicy, openProxy, runner, hasNetworkChoice)
 }

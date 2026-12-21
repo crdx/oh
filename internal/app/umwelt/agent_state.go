@@ -134,7 +134,7 @@ func (self *agentState) Close() {
 }
 
 func (self *agentState) shell(
-	approveNetwork func(ctx context.Context, command string, intent string) error,
+	admit shell.Admit,
 	runner sandbox.Runner,
 ) tool.Tool {
 	return shell.New(
@@ -145,7 +145,7 @@ func (self *agentState) shell(
 		self.options.mode,
 		self.files,
 		self.options.isUnconfined,
-		approveNetwork,
+		admit,
 		runner,
 	)
 }

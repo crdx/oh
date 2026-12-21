@@ -58,7 +58,7 @@ func TestACustomToolCanShareABuiltInCapability(t *testing.T) {
 	}
 	notice := mode.Inject()
 	for _, wanted := range []string{
-		hostNetworkNotice(true),
+		proxyNotice(true),
 		fetchNotice(true),
 		"The publish tool is now available.",
 	} {

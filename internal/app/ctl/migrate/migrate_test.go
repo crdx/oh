@@ -2338,3 +2338,35 @@ func TestFormatTwentySevenMigrationForgetsTheIntentsAStartJoined(t *testing.T) {
 		}
 	}
 }
+
+func TestFormatTwentyEightMigrationRendersHostNetworkCallsAsProxyCalls(t *testing.T) {
+	directory, name := storedJournal(
+		t,
+		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":28,"id":"one","name":"tame-impala","meta":{"model":"m","workspaceDir":"/w","provider":"p"}}`,
+		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call_request","rendering_kind":"bash_host_network","render":"curl example.com"}}`,
+		`{"kind":"event","time":"2026-08-01T00:00:02Z","event":{"kind":"tool_call_request","rendering_kind":"bash","render":"bash_host_network"}}`,
+	)
+
+	from, err := migrate.Session(options(directory), name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if from != 28 {
+		t.Errorf("migrated from format %d, want 28", from)
+	}
+
+	var kinds []string
+	for _, line := range journalLines(t, directory, name)[1:] {
+		var event struct {
+			RenderingKind string `json:"rendering_kind"`
+			Render        string `json:"render"`
+		}
+		if err := json.Unmarshal(line["event"], &event); err != nil {
+			t.Fatal(err)
+		}
+		kinds = append(kinds, event.RenderingKind+" "+event.Render)
+	}
+	if want := []string{"bash_proxy curl example.com", "bash bash_host_network"}; !slices.Equal(kinds, want) {
+		t.Errorf("got %q, want %q", kinds, want)
+	}
+}

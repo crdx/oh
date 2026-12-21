@@ -12,17 +12,17 @@
 
 ## User · +0s
 
-run a command on the host network while network access is withheld
+run a command on the network proxy while network access is withheld
 
 ## Tool calls · +0s
 
 ```
-bash: curl example.com [error, 1 line, 90B, call-1]
+bash: curl example.com [error, 1 line, 85B, call-1]
 ```
 
 ## Assistant · +0s
 
-Host network access is unavailable.
+Network access is unavailable.
 
 ## User · +0s
 

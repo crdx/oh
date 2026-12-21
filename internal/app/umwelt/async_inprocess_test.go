@@ -66,7 +66,7 @@ func taskFlowShellTool(t *testing.T, manager *tasks.Manager) tool.Tool {
 		t.Fatal(err)
 	}
 	t.Cleanup(state.Close)
-	shellTool := state.shell(func(context.Context, string, string) error { return nil }, sandbox.Direct())
+	shellTool := state.shell(nil, sandbox.Direct())
 	isBackgroundable := true
 	tools, err := backgroundTools([]tool.Tool{shellTool, task.New(manager)}, backgroundOptions{
 		settings: config.Config{Tools: map[string]config.ToolConfig{"bash": {IsBackgroundable: &isBackgroundable}}},

@@ -44,7 +44,7 @@ func fixedShell(root *file.Root, policy func() sandbox.Policy) tool.Tool {
 	return bash.New(
 		root,
 		func(context.Context) (sandbox.Policy, error) { return policy(), nil },
-		func(context.Context, string, string) error { return nil },
+		func(context.Context, string, string) (string, func(), error) { return "", func() {}, nil },
 		sandbox.Direct(),
 		true,
 	)
@@ -84,32 +84,25 @@ func TestTheToolIsCalledExec(t *testing.T) {
 	}
 }
 
-func TestNetworkingFollowsTheArgument(t *testing.T) {
+func TestOnlyAProxyCallIsGivenTheProxy(t *testing.T) {
 	root, _ := testRoot(t)
 
 	for _, test := range []struct {
 		name      string
 		arguments string
-		want      bool
+		want      string
 	}{
 		{name: "omitted", arguments: `{"intent":"try it","command":"true"}`},
 		{name: "loopback", arguments: `{"intent":"try it","command":"true","network":"loopback"}`},
-		{name: "host", arguments: `{"intent":"try it","command":"true","network":"host"}`, want: true},
+		{name: "proxy", arguments: `{"intent":"try it","command":"true","network":"proxy"}`, want: "http://127.0.0.1:3128"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			runner := &recordingRunner{}
-			approvalCount := 0
 			shell := bash.New(
 				root,
-				func(context.Context) (sandbox.Policy, error) {
-					return sandbox.Policy{Network: true}, nil
-				},
-				func(_ context.Context, command string, _ string) error {
-					approvalCount++
-					if command != "true" {
-						t.Errorf("got approval for %q, want %q", command, "true")
-					}
-					return nil
+				func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
+				func(context.Context, string, string) (string, func(), error) {
+					return "http://127.0.0.1:3128", func() {}, nil
 				},
 				runner,
 				true,
@@ -122,15 +115,13 @@ func TestNetworkingFollowsTheArgument(t *testing.T) {
 			if _, err := call.Exec(t.Context()); err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if runner.policy.Network != test.want {
-				t.Errorf("got networking %t, want %t", runner.policy.Network, test.want)
+			for _, name := range []string{"http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY"} {
+				if got := runner.policy.SetEnv[name]; got != test.want {
+					t.Errorf("got %s=%q, want %q", name, got, test.want)
+				}
 			}
-			wantApprovalCount := 0
-			if test.want {
-				wantApprovalCount = 1
-			}
-			if approvalCount != wantApprovalCount {
-				t.Errorf("got %d approvals, want %d", approvalCount, wantApprovalCount)
+			if got := runner.policy.SetEnv["no_proxy"]; (got != "") != (test.want != "") {
+				t.Errorf("got no_proxy=%q", got)
 			}
 		})
 	}
@@ -141,7 +132,7 @@ func TestANetworkNobodyOffersIsRefused(t *testing.T) {
 	shell := bash.New(
 		root,
 		func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-		func(context.Context, string, string) error { return nil },
+		func(context.Context, string, string) (string, func(), error) { return "", func() {}, nil },
 		&recordingRunner{},
 		true,
 	)
@@ -151,53 +142,27 @@ func TestANetworkNobodyOffersIsRefused(t *testing.T) {
 	}
 }
 
-func TestDeniedNetworkingDoesNotRun(t *testing.T) {
+func TestAWithheldProxyDoesNotRun(t *testing.T) {
 	root, _ := testRoot(t)
 	runner := &recordingRunner{}
-	approvalFailure := errors.New("no")
+	withheld := errors.New("no")
 	shell := bash.New(
 		root,
 		func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-		func(context.Context, string, string) error { return approvalFailure },
+		func(context.Context, string, string) (string, func(), error) { return "", nil, withheld },
 		runner,
 		true,
 	)
 
-	call, err := shell.Parse(`{"intent":"try it","command":"true","network":"host"}`)
+	call, err := shell.Parse(`{"intent":"try it","command":"true","network":"proxy"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if _, err := call.Exec(t.Context()); !errors.Is(err, approvalFailure) {
-		t.Fatalf("got %v, want the approval failure", err)
+	if _, err := call.Exec(t.Context()); !errors.Is(err, withheld) {
+		t.Fatalf("got %v, want the refusal", err)
 	}
 	if runner.runCount != 0 {
 		t.Errorf("the runner was called %d times", runner.runCount)
-	}
-}
-
-func TestTheIntentReachesTheNetworkApproval(t *testing.T) {
-	root, _ := testRoot(t)
-	var approvedIntent string
-	shell := bash.New(
-		root,
-		func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-		func(_ context.Context, _ string, intent string) error {
-			approvedIntent = intent
-			return nil
-		},
-		&recordingRunner{},
-		true,
-	)
-
-	call, err := shell.Parse(`{"intent":"Fetching the example page","command":"true","network":"host"}`)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if _, err := call.Exec(t.Context()); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if approvedIntent != "Fetching the example page" {
-		t.Errorf("got intent %q, want %q", approvedIntent, "Fetching the example page")
 	}
 }
 
@@ -249,7 +214,7 @@ func TestAReplacedWorkspaceRefusesTheShell(t *testing.T) {
 	shell := bash.New(
 		root,
 		func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-		func(context.Context, string, string) error { return nil },
+		func(context.Context, string, string) (string, func(), error) { return "", func() {}, nil },
 		runner,
 		true,
 	)
@@ -332,16 +297,16 @@ func TestACommandRenderingIsMarkedAsBash(t *testing.T) {
 	}
 }
 
-func TestAHostNetworkCommandUsesHostNetworkRendering(t *testing.T) {
+func TestAProxyCommandUsesProxyRendering(t *testing.T) {
 	root, _ := testRoot(t)
 	call, err := fixedShell(root, func() sandbox.Policy { return sandbox.Policy{} }).Parse(
-		`{"intent":"try it","command":"echo one","network":"host"}`,
+		`{"intent":"try it","command":"echo one","network":"proxy"}`,
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if got, want := call.Rendering().Kind, "bash_host_network"; got != want {
+	if got, want := call.Rendering().Kind, "bash_proxy"; got != want {
 		t.Errorf("got rendering kind %q, want %q", got, want)
 	}
 }
@@ -498,9 +463,9 @@ func TestAnUnconfinedShellOffersNoNetworkChoice(t *testing.T) {
 	shell := bash.New(
 		root,
 		func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{Yolo: true}, nil },
-		func(context.Context, string, string) error {
-			t.Error("an unconfined shell asked for approval")
-			return nil
+		func(context.Context, string, string) (string, func(), error) {
+			t.Error("an unconfined shell asked for the proxy")
+			return "", func() {}, nil
 		},
 		runner,
 		false,
@@ -512,7 +477,7 @@ func TestAnUnconfinedShellOffersNoNetworkChoice(t *testing.T) {
 		}
 	}
 
-	_, err := shell.Parse(`{"intent":"try it","command":"true","network":"host"}`)
+	_, err := shell.Parse(`{"intent":"try it","command":"true","network":"proxy"}`)
 	if err == nil || !strings.Contains(err.Error(), "unknown parameter: network") {
 		t.Errorf("got %v, want the network argument refused", err)
 	}

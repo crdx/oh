@@ -42,7 +42,10 @@ func (self Config) SettingKeys() []SettingKey {
 }
 
 func (self Config) toolSettingKeys() []SettingKey {
-	keys := []SettingKey{{Name: toolsSetting + ".bash." + hostNetworkSetting}}
+	var keys []SettingKey
+	for _, bashOnly := range bashOnlySettings {
+		keys = append(keys, SettingKey{Name: toolsSetting + ".bash." + bashOnly})
+	}
 	for _, name := range toolset.GatedNames {
 		keys = append(keys, SettingKey{Name: toolsSetting + "." + name + "." + permissionSetting})
 	}
@@ -55,7 +58,7 @@ func (self Config) toolSettingKeys() []SettingKey {
 			continue
 		}
 		for _, key := range settingKeysOf(toolsSetting+"."+name, reflect.ValueOf(self.Tools[name])) {
-			if !strings.HasSuffix(key.Name, "."+hostNetworkSetting) {
+			if !slices.Contains(bashOnlySettings, strings.TrimPrefix(key.Name, toolsSetting+"."+name+".")) {
 				keys = append(keys, key)
 			}
 		}

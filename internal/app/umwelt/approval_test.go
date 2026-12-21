@@ -250,7 +250,8 @@ func TestApprovalKindsUseConsistentRevocationKeys(t *testing.T) {
 	}{
 		{approval: fetchApproval, key: "tool:fetch"},
 		{approval: lookupApproval, key: "tool:lookup"},
-		{approval: hostNetworkApproval, key: "network:host"},
+		{approval: customToolApproval("commit"), key: "tool:commit"},
+		{approval: destinationApproval("example.com:443"), key: "proxy:example.com:443"},
 	} {
 		t.Run(test.key, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -326,7 +327,7 @@ func drawBackgroundApproval(t *testing.T, test backgroundApprovalCase) string {
 	}
 	const workTime = 800 * time.Millisecond
 	_, err := manager.Start(t.Context(), "bash-1", "bash", true, false, func(ctx context.Context) (tool.ToolCallResult, error) {
-		if err := approveHostNetwork(ctx, broker, setting, "true", "Checking background approval timing"); err != nil {
+		if err := approveDestination(ctx, broker, setting, "true", "Checking background approval timing", "example.com", "443"); err != nil {
 			return tool.ToolCallResult{}, err
 		}
 		time.Sleep(workTime)
@@ -378,7 +379,7 @@ func rememberBackgroundApproval(t *testing.T, broker *question.Broker) {
 	t.Helper()
 	result := make(chan error, 1)
 	go func() {
-		result <- approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "true", "Getting approval for later commands")
+		result <- approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "true", "Getting approval for later commands", "example.com", "443")
 	}()
 	synctest.Wait()
 	request := broker.Current()

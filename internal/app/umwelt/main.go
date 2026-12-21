@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -19,6 +20,7 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/idle"
 	"crdx.org/oh/internal/money"
+	"crdx.org/oh/internal/proxy"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/sandbox/keeper"
 	"crdx.org/oh/internal/util"
@@ -32,6 +34,7 @@ import (
 	"crdx.org/oh/pkg/tool/command"
 	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
+	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/draw"
 	"crdx.org/oh/pkg/toolbox/fetch"
 	"crdx.org/oh/pkg/toolbox/forward"
@@ -125,12 +128,6 @@ type approval struct {
 }
 
 var (
-	hostNetworkApproval = approval{
-		key:      "network:host",
-		label:    tr.HostNetworkQuestion,
-		language: "bash",
-		denial:   "user denied it host network access",
-	}
 	lookupApproval = approval{
 		key:   "tool:lookup",
 		label: tr.LookupQuestion,
@@ -208,16 +205,52 @@ func (self approval) refusal(index int, err error, timeout time.Duration) error 
 	return err
 }
 
-func approveHostNetwork(
+func approveDestination(
 	ctx context.Context,
 	broker *question.Broker,
 	setting permission.Setting,
 	command string,
 	intent string,
+	host string,
+	port string,
 ) error {
-	prompt := hostNetworkApproval.question(command)
+	gate := destinationApproval(net.JoinHostPort(host, port))
+	prompt := gate.question(command)
 	prompt.Intent = intent
-	return hostNetworkApproval.askFor(ctx, broker, setting, prompt)
+	return gate.askFor(ctx, broker, setting, prompt)
+}
+
+func destinationApproval(destination string) approval {
+	return approval{
+		key:      "proxy:" + destination,
+		label:    fmt.Sprintf(tr.ProxyQuestion, destination),
+		language: "bash",
+		denial:   "user denied it " + destination,
+	}
+}
+
+func proxyAdmission(
+	ctx context.Context,
+	keeperProcess *keeper.Keeper,
+	approve func(ctx context.Context, command string, intent string, host string, port string) error,
+) (shell.Admit, error) {
+	listener, err := keeperProcess.Listen(ctx)
+	if err != nil {
+		return nil, err
+	}
+	egress := proxy.Serve(ctx, listener)
+
+	return func(ctx context.Context, command string, intent string) (string, func()) {
+		ctx, cancel := context.WithCancel(ctx)
+		address, revoke := egress.Admit(func(_ context.Context, host string, port string) error {
+			err := approve(ctx, command, intent, host, port)
+			if reason := tool.ReasonOf(err); reason != "" {
+				return errors.New(reason)
+			}
+			return err
+		})
+		return address, func() { revoke(); cancel() }
+	}, nil
 }
 
 func completionSources(commandLineSettings []string) cli.Sources {
@@ -651,11 +684,11 @@ func taskStartsAvailable(settings config.Config, selectedTools []string) bool {
 }
 
 type taskAccess struct {
-	ToolName      string
-	Group         string
-	Policy        sandbox.Policy
-	SearchPath    string
-	IsHostNetwork bool
+	ToolName   string
+	Group      string
+	Policy     sandbox.Policy
+	SearchPath string
+	IsProxied  bool
 }
 
 func taskPolicyFor(
@@ -683,7 +716,7 @@ func taskPolicyFor(
 				Network string `json:"network"`
 			}
 			if json.Unmarshal([]byte(arguments), &call) == nil {
-				access.IsHostNetwork = call.Network == "host"
+				access.IsProxied = call.Network == string(bash.ProxyNetwork)
 			}
 		}
 		if toolName == "grep" {
@@ -1388,10 +1421,19 @@ func run(
 		return err
 	}
 	permissions := permission.New(permissionSet)
-	approveNetwork := func(ctx context.Context, command string, intent string) error {
-		return approveHostNetwork(ctx, questionBroker, permissions.Network(), command, intent)
+	var admit shell.Admit
+	if keeperProcess != nil {
+		admit, err = proxyAdmission(ctx, keeperProcess, func(ctx context.Context, command string, intent string, host string, port string) error {
+			if !mode.Current().Has(caps.Network) {
+				return shell.ErrNetworkWithheld
+			}
+			return approveDestination(ctx, questionBroker, permissions.Network(), command, intent, host, port)
+		})
+		if err != nil {
+			_, _ = fmt.Fprintln(notices, style.Change("the network proxy is unavailable: "+err.Error()))
+		}
 	}
-	shellTool := state.shell(approveNetwork, sandboxRunner)
+	shellTool := state.shell(admit, sandboxRunner)
 
 	doesWake := !args.IsPrinting
 	var taskManager *tasks.Manager

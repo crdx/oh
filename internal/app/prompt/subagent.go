@@ -93,8 +93,8 @@ func subagentNetworkSection(config SubagentConfig) string {
 
 	return section("Network", []string{
 		loopbackRule,
-		hostNetworkChoiceRule,
-		hostNetworkWithheldRule,
+		proxyChoiceRule,
+		proxyWithheldRule,
 		"- Stay on the private loopback",
 	})
 }

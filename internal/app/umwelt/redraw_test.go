@@ -64,7 +64,7 @@ func askBeneathTwoCalls(t *testing.T, redraw func(*App)) string {
 		self.question.broker = broker
 
 		go func() {
-			_ = approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, tallQuestionCommand(), "")
+			_ = approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, tallQuestionCommand(), "", "example.com", "443")
 		}()
 		<-broker.Changes()
 		self.onQuestionChange()

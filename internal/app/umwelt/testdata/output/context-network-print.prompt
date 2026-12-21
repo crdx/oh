@@ -40,12 +40,12 @@
 - By default, the host's loopback interface and external networks are unreachable
 - The lookup tool is refused; do not call it
 - The fetch tool is granted external network access
-- The bash tool takes network=loopback (the default) or network=host
-- A network=host call uses the host's own network, not the private loopback
-- It reaches the internet, the local network, and the host's loopback listeners
-- It cannot reach the sandbox's private loopback or any service on it
-- Nobody can approve a host call, so expect refusal unless permission is granted in advance
-- Use network=host only when the work needs it, and say why in the call
+- The bash tool takes network=loopback (the default) or network=proxy
+- A network=proxy call stays on the private loopback, with http_proxy and https_proxy set to a proxy beyond it
+- Through the proxy it reaches the hosts the user allows: on the internet by name, and on the user's machine as host.oh.internal
+- Only programs that honour those variables get through; nothing else leaves the sandbox
+- Nobody can approve a new host, so expect refusal of any host not allowed in advance
+- Use network=proxy only when the work needs it, and say why in the call
 
 # /tmp
 

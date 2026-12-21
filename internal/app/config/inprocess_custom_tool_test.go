@@ -82,26 +82,26 @@ func TestInProcessWorkspaceSourceCannotDeclareACustomTool(t *testing.T) {
 	}
 }
 
-func TestInProcessOnlyBashAcceptsHostNetworkSettings(t *testing.T) {
+func TestInProcessOnlyBashAcceptsTheProxySetting(t *testing.T) {
 	directory := t.TempDir()
 	path := filepath.Join(directory, "config.toml")
-	if err := writeConfigFile(path, "[tool.read]\nhost_network = \"ask\"\n"); err != nil {
+	if err := writeConfigFile(path, "[tool.read]\nproxy = \"ask\"\n"); err != nil {
 		t.Fatal(err)
 	}
 	_, err := Load(path)
-	want := path + ": " + fmt.Sprintf(tr.OnlyForBash, "tool.read.host_network")
+	want := path + ": " + fmt.Sprintf(tr.OnlyForBash, "tool.read.proxy")
 	if err == nil || err.Error() != want {
 		t.Errorf("got %v, want %q", err, want)
 	}
 
-	if err := writeConfigFile(path, "[tool.bash]\nhost_network = \"ask\"\n"); err != nil {
+	if err := writeConfigFile(path, "[tool.bash]\nproxy = \"ask\"\n"); err != nil {
 		t.Fatal(err)
 	}
 	settings, err := Load(path)
 	if err != nil {
-		t.Fatalf("bash host_network setting was refused: %v", err)
+		t.Fatalf("the bash proxy setting was refused: %v", err)
 	}
-	if got := settings.Tools["bash"].HostNetwork.Rule; got != "ask" {
-		t.Errorf("bash host_network rule is %q, want ask", got)
+	if got := settings.Tools["bash"]; got.Proxy.Rule != "ask" {
+		t.Errorf("got bash settings %+v, want the proxy asked about", got)
 	}
 }

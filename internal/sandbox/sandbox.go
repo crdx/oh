@@ -97,8 +97,7 @@ func RuntimeWritablePaths() []string {
 }
 
 type Policy struct {
-	Yolo    bool `json:"yolo,omitempty"`
-	Network bool `json:"network,omitempty"`
+	Yolo bool `json:"yolo,omitempty"`
 
 	Deny           []string          `json:"deny,omitempty"`
 	DenyPaths      []string          `json:"deny_paths,omitempty"`

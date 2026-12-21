@@ -27,8 +27,8 @@
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -89,8 +89,8 @@
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -203,8 +203,8 @@
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -265,8 +265,8 @@
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -331,8 +331,8 @@ You are a careful explorer.
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -400,8 +400,8 @@ You are a careful explorer.
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -456,8 +456,8 @@ You are a careful explorer.
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -518,8 +518,8 @@ You are a careful explorer.
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -592,8 +592,8 @@ When a task matches a skill description below, use the read tool to read its SKI
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -651,8 +651,8 @@ Answer in one sentence.
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp
@@ -715,8 +715,8 @@ Answer in one sentence.
 # Network
 
 - A bash call on network=loopback, the default, has only the sandbox's private loopback network
-- The bash tool takes network=loopback (the default) or network=host
-- The host network is unavailable, so a network=host call is refused
+- The bash tool takes network=loopback (the default) or network=proxy
+- The network proxy is unavailable, so a network=proxy call is refused
 - Stay on the private loopback
 
 # /tmp

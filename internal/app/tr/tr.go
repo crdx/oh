@@ -500,7 +500,7 @@ const (
 	UngroupedDenial      = "%s has no effect without a group; add a group or remove the setting"                                           // as in "granted = false has no effect without a group; …"
 	ToolCommandType      = "command is not a script or an array of words"                                                                  // when a custom tool command is neither text nor an array of text
 	GroupLetter          = "group %q is not one lowercase letter"                                                                          // when a custom tool group is not a letter
-	OnlyForBash          = "%s is only valid for bash"                                                                                     // as in "tool.read.host_network is only valid for bash"
+	OnlyForBash          = "%s is only valid for bash"                                                                                     // as in "tool.read.proxy is only valid for bash"
 	ReservedParameter    = "parameter %s is reserved for task execution"                                                                   // when a backgroundable tool names a reserved parameter
 	BuiltinToolSetting   = "%s cannot be set on a built-in tool"                                                                           // as in "command cannot be set on a built-in tool"
 )
@@ -678,15 +678,15 @@ const (
 // The approval question for a tool or a command. The lapse comes before the time that remains, as
 // in "denies in 1m". The options show from left to right in this order.
 const (
-	HostNetworkQuestion   = "Run in the sandbox on the host network?" // above a command that asks for the host network
-	LookupQuestion        = "Look this up on the web?"                // above a web lookup
-	FetchQuestion         = "Fetch this page?"                        // above the address of a page to fetch
-	CustomToolQuestion    = "Run the %s tool?"                        // above the arguments of a custom tool, as in "Run the commit tool?"
-	ApprovalLapse         = "denies"                                  // before the time left, as in "denies in 1m"
-	DenyOption            = "Deny"                                    // the first option
-	AllowOnceOption       = "Allow"                                   // the second option, and the default
-	AllowForMinutesOption = "Allow for 5m"                            // the third option, which approves for 5 minutes
-	AllowForSessionOption = "Allow for session"                       // the fourth option, which approves until oh quits
+	ProxyQuestion         = "Let this command reach %s?" // above a command that asks the proxy for a host, as in "Let this command reach example.com:443?"
+	LookupQuestion        = "Look this up on the web?"   // above a web lookup
+	FetchQuestion         = "Fetch this page?"           // above the address of a page to fetch
+	CustomToolQuestion    = "Run the %s tool?"           // above the arguments of a custom tool, as in "Run the commit tool?"
+	ApprovalLapse         = "denies"                     // before the time left, as in "denies in 1m"
+	DenyOption            = "Deny"                       // the first option
+	AllowOnceOption       = "Allow"                      // the second option, and the default
+	AllowForMinutesOption = "Allow for 5m"               // the third option, which approves for 5 minutes
+	AllowForSessionOption = "Allow for session"          // the fourth option, which approves until oh quits
 )
 
 // The countdown above a question that lapses. The first %s is the lapse, such as "denies" or

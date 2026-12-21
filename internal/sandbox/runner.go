@@ -147,14 +147,6 @@ func commandEnvironment(policy Policy, encodedPolicy string, invocationKey strin
 	return environment
 }
 
-func (self runner) spawnerFor(policy Policy) spawner {
-	if policy.Network {
-		return spawnOnHostNetwork
-	}
-
-	return self.spawn
-}
-
 func (self runner) begin(
 	ctx context.Context,
 	cancel context.CancelFunc,
@@ -165,9 +157,7 @@ func (self runner) begin(
 ) (Command, error) {
 	startedAt := time.Now()
 
-	spawn := self.spawnerFor(policy)
-
-	child, err := spawn(ctx, directory, environment, output)
+	child, err := self.spawn(ctx, directory, environment, output)
 	if err != nil {
 		defer cancel()
 
@@ -240,15 +230,6 @@ func spawnAlone(
 	output Output,
 ) (process, error) {
 	return spawnStub(ctx, directory, environment, output, namespaceAttributes())
-}
-
-func spawnOnHostNetwork(
-	ctx context.Context,
-	directory string,
-	environment []string,
-	output Output,
-) (process, error) {
-	return spawnStub(ctx, directory, environment, output, hostNetworkAttributes())
 }
 
 func spawnStub(

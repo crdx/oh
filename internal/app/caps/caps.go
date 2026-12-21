@@ -377,7 +377,7 @@ func changeNotices(changedCaps Set, currentCaps Set, isUnconfined bool) []string
 	}
 	if changedCaps.Has(Network) {
 		if !isUnconfined {
-			notices = append(notices, hostNetworkNotice(currentCaps.Has(Network)))
+			notices = append(notices, proxyNotice(currentCaps.Has(Network)))
 		}
 		notices = append(notices, fetchNotice(currentCaps.Has(Network)))
 	}
@@ -403,7 +403,7 @@ func withdrawal(withdrawnCaps Set) string {
 	case withdrawnCaps.Has(Git):
 		return "g withdrawn while it had write access"
 	case withdrawnCaps.Has(Network):
-		return "host network withdrawn"
+		return "network withdrawn"
 	case withdrawnCaps.Has(Lookup):
 		return "lookup refused"
 	case withdrawnCaps.Has(Read):
@@ -453,12 +453,12 @@ func subagentsNotice(isGranted bool) string {
 	return "The subagent tool is now refused."
 }
 
-func hostNetworkNotice(isGranted bool) string {
+func proxyNotice(isGranted bool) string {
 	if isGranted {
-		return "Bash may now request the host network."
+		return "Bash may now use the network proxy."
 	}
 
-	return "Bash may no longer request the host network."
+	return "Bash may no longer use the network proxy."
 }
 
 func fetchNotice(isGranted bool) string {

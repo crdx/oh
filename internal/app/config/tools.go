@@ -19,20 +19,22 @@ import (
 )
 
 const (
-	toolsSetting       = "tool"
-	hostNetworkSetting = "host_network"
-	permissionSetting  = "permission"
-	enabledSetting     = "enabled"
-	protocolSetting    = "protocol"
-	argvProtocol       = "argv"
-	jsonLinesProtocol  = "jsonl"
+	toolsSetting      = "tool"
+	proxySetting      = "proxy"
+	permissionSetting = "permission"
+	enabledSetting    = "enabled"
+	protocolSetting   = "protocol"
+	argvProtocol      = "argv"
+	jsonLinesProtocol = "jsonl"
 )
+
+var bashOnlySettings = []string{proxySetting}
 
 type ToolConfig struct {
 	IsOffered        *bool             `toml:"enabled"`
 	IsGranted        bool              `toml:"granted"`
 	IsBackgroundable *bool             `toml:"background"`
-	HostNetwork      Permission        `toml:"host_network"`
+	Proxy            Permission        `toml:"proxy"`
 	Description      string            `toml:"description"`
 	Command          ToolCommand       `toml:"command"`
 	Parameters       []CustomParameter `toml:"parameters"`
@@ -356,8 +358,10 @@ func (self Config) validateToolSettings() error {
 
 	for _, name := range slices.Sorted(maps.Keys(self.Tools)) {
 		setting := self.Tools[name]
-		if path := self.getSourcePath(toolsSetting, name, hostNetworkSetting); path != "" && name != "bash" {
-			return fmt.Errorf("%s: %s", path, fmt.Sprintf(tr.OnlyForBash, toolsSetting+"."+name+"."+hostNetworkSetting))
+		for _, bashOnly := range bashOnlySettings {
+			if path := self.getSourcePath(toolsSetting, name, bashOnly); path != "" && name != "bash" {
+				return fmt.Errorf("%s: %s", path, fmt.Sprintf(tr.OnlyForBash, toolsSetting+"."+name+"."+bashOnly))
+			}
 		}
 		if toolset.IsBuiltin(name) {
 			if err := self.validateBuiltinSettings(name, setting); err != nil {
@@ -400,8 +404,8 @@ func (self Config) validateBuiltinSettings(name string, setting ToolConfig) erro
 	if _, err := setting.Permission.setting(); err != nil {
 		return self.complain(name, fmt.Errorf("%s: %w", permissionSetting, err))
 	}
-	if _, err := setting.HostNetwork.setting(); err != nil {
-		return self.complain(name, fmt.Errorf("%s: %w", hostNetworkSetting, err))
+	if _, err := setting.Proxy.setting(); err != nil {
+		return self.complain(name, fmt.Errorf("%s: %w", proxySetting, err))
 	}
 	return nil
 }

@@ -28,8 +28,8 @@ smaller allocation header.
 
 
 
- 🤖 Bash may no longer request the host
-    network.
+ 🤖 Bash may no longer use the network
+    proxy.
  🤖 Fetch is now refused.
 
 
@@ -546,33 +546,17 @@ e
 
 r
 
-r
-
-e
-
-q
-
 u
 
-e
-
 s
 
-t
+e
 
 t
 
 h
 
 e
-
-h
-
-o
-
-s
-
-t
 
 n
 
@@ -587,6 +571,16 @@ o
 r
 
 k
+
+p
+
+r
+
+o
+
+x
+
+y
 
 .
 
@@ -759,11 +753,9 @@ header.
  🤖 Bash
     may no
     longer
-    request
-    the
-    host
+    use the
     network
-    .
+    proxy.
  🤖 Fetch
     is now
     refused
@@ -802,7 +794,7 @@ go test, and a smaller allocation header.
 
 
 
- 🤖 Bash may no longer request the host network.
+ 🤖 Bash may no longer use the network proxy.
  🤖 Fetch is now refused.
 
 

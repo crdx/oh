@@ -1780,7 +1780,7 @@ func (self *App) stopTasksLosingAccess(withdrawnCaps caps.Set) {
 func taskAccessLost(access taskAccess, withdrawnCaps caps.Set, holds func(sandbox.Policy) bool, doesStop bool) bool {
 	switch access.ToolName {
 	case "bash":
-		return doesStop && holds(access.Policy) || withdrawnCaps.Has(caps.Network) && access.IsHostNetwork
+		return doesStop && holds(access.Policy) || withdrawnCaps.Has(caps.Network) && access.IsProxied
 	case "grep":
 		return withdrawnCaps.Has(caps.Read)
 	case "lookup":

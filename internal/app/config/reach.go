@@ -26,7 +26,7 @@ var settingReaches = map[string]Reach{
 	"agent.resync":           ReachLive,
 	"debug.wire":             ReachNextSession,
 	"default.tool_output":    ReachLive,
-	"tool.bash.host_network": ReachLive,
+	"tool.bash.proxy":        ReachLive,
 	"tool.fetch.permission":  ReachLive,
 	"tool.lookup.permission": ReachLive,
 }

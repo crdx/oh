@@ -65,7 +65,7 @@ func TestAYoloSessionLeftConfinedIsToldWhatItWasGranted(t *testing.T) {
 			t.Errorf("the model was told %q, want it to contain %q", told, wanted)
 		}
 	}
-	for _, unwanted := range []string{"host network", "Bash is now"} {
+	for _, unwanted := range []string{"proxy", "Bash is now"} {
 		if strings.Contains(told, unwanted) {
 			t.Errorf("the model was told %q, which mentions %q", told, unwanted)
 		}

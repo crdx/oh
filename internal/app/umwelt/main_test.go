@@ -869,7 +869,7 @@ var questionNotificationScenarios = map[string]questionNotificationScenario{
 const (
 	notifiedFetchLabel        = "Fetch this page?"
 	notifiedFetchAddress      = "https://example.com/news"
-	notifiedCurlLabel         = "Run this command in the sandbox with host networking?"
+	notifiedCurlLabel         = "Let this command reach example.com:443?"
 	notifiedCurlCommand       = "curl -sI https://example.com"
 	notificationEscapeOpening = "\x1b]99;;"
 	notificationEscapeClosing = "\x1b\\"
@@ -1284,7 +1284,7 @@ func TestACallIsNotTimedWhileItsQuestionStands(t *testing.T) {
 
 		result := make(chan error, 1)
 		go func() {
-			result <- approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "")
+			result <- approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443")
 		}()
 		<-broker.Changes()
 
@@ -1339,7 +1339,7 @@ const (
 	questionIntent     = "write a script that greets the world"
 	longQuestionIntent = "write a script that greets the world many times over, so the greeting is " +
 		"impossible to miss, and check every line of it reads the same before anything runs it, " +
-		"since a script nobody has read is not one anybody should run with the host network"
+		"since a script nobody has read is not one anybody should run with the network"
 )
 
 func tallQuestionCommand() string {
@@ -1407,7 +1407,7 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 
 		result := make(chan error, 1)
 		go func() {
-			result <- approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, scene.command, scene.intent)
+			result <- approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, scene.command, scene.intent, "example.com", "443")
 		}()
 		<-broker.Changes()
 		chat.onQuestionChange()
@@ -1953,7 +1953,7 @@ func drawQuestionOnATinyTerminal(t *testing.T, lines int, intent string) string 
 		self.question.broker = broker
 
 		go func() {
-			_ = approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, tallQuestionCommand(), intent)
+			_ = approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, tallQuestionCommand(), intent, "example.com", "443")
 		}()
 		<-broker.Changes()
 		self.onQuestionChange()
@@ -2102,7 +2102,7 @@ func TestAQuestionMovesItsCursorAndAnswersWhereItRests(t *testing.T) {
 	}
 }
 
-func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
+func TestARefusedDestinationSaysSoInWordsTheModelCanAct(t *testing.T) {
 	for name, test := range map[string]struct {
 		prepare func(t *testing.T, broker *question.Broker) context.Context
 		want    string
@@ -2118,7 +2118,7 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 
 				return t.Context()
 			},
-			want: "user denied it host network access",
+			want: "user denied it example.com:443",
 		},
 		"unanswered": {
 			prepare: func(t *testing.T, broker *question.Broker) context.Context {
@@ -2144,7 +2144,7 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 			broker := question.NewBroker()
 			ctx := test.prepare(t, broker)
 
-			err := approveHostNetwork(ctx, broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "")
+			err := approveDestination(ctx, broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443")
 			if err == nil {
 				t.Fatal("a command nobody allowed was approved")
 			}
@@ -2158,7 +2158,7 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 	}
 }
 
-func TestAnApprovedHostNetworkRunsTheCommand(t *testing.T) {
+func TestAnApprovedDestinationLetsTheCommandThrough(t *testing.T) {
 	broker := question.NewBroker()
 	t.Cleanup(broker.Open())
 
@@ -2167,12 +2167,12 @@ func TestAnApprovedHostNetworkRunsTheCommand(t *testing.T) {
 		broker.Current().Choose(onceApprovalIndex)
 	}()
 
-	if err := approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", ""); err != nil {
+	if err := approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443"); err != nil {
 		t.Errorf("got %v, want the approved command to run", err)
 	}
 }
 
-func TestAHostNetworkQuestionCarriesTheIntent(t *testing.T) {
+func TestADestinationQuestionCarriesTheCommandsIntent(t *testing.T) {
 	broker := question.NewBroker()
 	t.Cleanup(broker.Open())
 
@@ -2183,7 +2183,7 @@ func TestAHostNetworkQuestionCarriesTheIntent(t *testing.T) {
 		broker.Current().Choose(onceApprovalIndex)
 	}()
 
-	if err := approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "fetch the page"); err != nil {
+	if err := approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "fetch the page", "example.com", "443"); err != nil {
 		t.Fatalf("got %v, want the approved command to run", err)
 	}
 
@@ -2207,7 +2207,7 @@ func TestAnApprovalChargesTheTimeItStoodToTheCallThatAskedForIt(t *testing.T) {
 			broker.Current().Choose(onceApprovalIndex)
 		}()
 
-		if err := approveHostNetwork(ctx, broker, permission.Setting{Rule: permission.Ask}, "curl example.com", ""); err != nil {
+		if err := approveDestination(ctx, broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443"); err != nil {
 			t.Fatalf("got %v, want the approved command to run", err)
 		}
 
@@ -10189,7 +10189,7 @@ func newRig(t *testing.T, openScreen func(*strings.Builder, string) *output.Scre
 		bash.New(
 			files,
 			func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-			func(context.Context, string, string) error { return nil },
+			func(context.Context, string, string) (string, func(), error) { return "", func() {}, nil },
 			sandbox.Direct(),
 			true,
 		),
@@ -10475,7 +10475,7 @@ func replayAfterAQuestion(t *testing.T, entries []replayEntry) string {
 		result := make(chan error, 1)
 		go func() {
 			result <- question.Confirm(t.Context(), broker, question.Confirmation{
-				Label:    "Run this command in the sandbox with host networking?",
+				Label:    "Let this command reach example.com:443?",
 				Detail:   "grep prompt *.go",
 				Language: "bash",
 			})
@@ -13289,7 +13289,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		}
 		go func() {
 			_ = question.Confirm(t.Context(), broker, question.Confirmation{
-				Label:    "Run this command in the sandbox with host networking?",
+				Label:    "Let this command reach example.com:443?",
 				Detail:   command,
 				Language: "bash",
 			})
@@ -13306,7 +13306,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		defer cancelQuestion()
 		go func() {
 			_ = question.Confirm(questionContext, broker, question.Confirmation{
-				Label:    "Run this command in the sandbox with host networking?",
+				Label:    "Let this command reach example.com:443?",
 				Intent:   "Checking what the status endpoint reports",
 				Detail:   "curl https://example.com/status",
 				Language: "bash",
@@ -13424,7 +13424,7 @@ func drawApprovalTallerThanTheTerminal(
 
 	go func() {
 		_ = question.Confirm(t.Context(), broker, question.Confirmation{
-			Label:    "Run this command in the sandbox with host networking?",
+			Label:    "Let this command reach example.com:443?",
 			Detail:   command,
 			Language: "bash",
 		})
@@ -13455,7 +13455,7 @@ func drawApprovalDuringACall(
 			bash.New(
 				nil,
 				func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-				func(context.Context, string, string) error { return nil },
+				func(context.Context, string, string) (string, func(), error) { return "", func() {}, nil },
 				sandbox.Direct(),
 				true,
 			),
@@ -13465,7 +13465,7 @@ func drawApprovalDuringACall(
 			Kind:      agent.ToolCallRequestEvent,
 			ID:        "call-1",
 			Name:      "bash",
-			Arguments: `{"command":"curl https://example.com/status","intent":"Checking what the status endpoint reports","network":"host"}`,
+			Arguments: `{"command":"curl https://example.com/status","intent":"Checking what the status endpoint reports","network":"proxy"}`,
 		})
 
 		time.Sleep(revealAndSomeFrames)
@@ -13478,7 +13478,7 @@ func drawApprovalDuringACall(
 		result := make(chan error, 1)
 		go func() {
 			result <- question.Confirm(t.Context(), broker, question.Confirmation{
-				Label:    "Run this command in the sandbox with host networking?",
+				Label:    "Let this command reach example.com:443?",
 				Detail:   "curl https://example.com/status",
 				Language: "bash",
 			})
@@ -17747,7 +17747,6 @@ type sessionGoldenTool struct {
 	StateKey              string        `toml:"state-key"`
 	ShellWithheld         bool          `toml:"shell-withheld"`
 	ShouldWithholdNetwork bool          `toml:"network-withheld"`
-	ShouldRefuseNetwork   bool          `toml:"network-refused"`
 	LookupWithheld        bool          `toml:"lookup-withheld"`
 	ShouldRefuseLookup    bool          `toml:"lookup-refused"`
 	FetchWithheld         bool          `toml:"fetch-withheld"`
@@ -18322,11 +18321,6 @@ func newSessionGoldenTools(
 			continue
 		}
 
-		if specification.ShouldRefuseNetwork {
-			tools = append(tools, newSessionGoldenRefusingShell(t))
-			continue
-		}
-
 		if specification.Name == title.Name {
 			tools = append(tools, title.New())
 			continue
@@ -18864,7 +18858,7 @@ func newSessionGoldenShell(t *testing.T, grantedCaps caps.Set, isYolo bool) tool
 
 	return shell.New(
 		workspace, openTestRoots(t, t.TempDir(), t.TempDir()), nil, pathAccess, mode, files, isYolo,
-		func(context.Context, string, string) error { return nil }, sandbox.Direct(),
+		nil, sandbox.Direct(),
 	)
 }
 
@@ -18889,35 +18883,6 @@ func newRefusingQuestionBroker(t *testing.T) *question.Broker {
 	}()
 
 	return broker
-}
-
-func newSessionGoldenRefusingShell(t *testing.T) tool.Tool {
-	t.Helper()
-
-	broker := newRefusingQuestionBroker(t)
-
-	workspace := t.TempDir()
-	workspaceRoot, err := os.OpenRoot(workspace)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = workspaceRoot.Close() })
-
-	files := file.New(workspaceRoot, func(string) error { return file.ErrReadOnly })
-	mode := caps.NewMode(caps.Read | caps.Shell | caps.Network)
-	pathAccess, err := shell.NewPathAccessForMode(files, mode, shell.Paths{}, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pathAccess.Close)
-
-	return shell.New(
-		workspace, openTestRoots(t, t.TempDir(), t.TempDir()), nil, pathAccess, mode, files, false,
-		func(ctx context.Context, command string, intent string) error {
-			return approveHostNetwork(ctx, broker, permission.Setting{Rule: permission.Ask}, command, intent)
-		},
-		sandbox.Direct(),
-	)
 }
 
 func serveSessionGoldenResponse(
@@ -24123,7 +24088,7 @@ func TestAnAllowedPermissionAsksNobody(t *testing.T) {
 
 	for name, ask := range map[string]func() error{
 		"network": func() error {
-			return approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Allow}, "curl example.com", "")
+			return approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Allow}, "curl example.com", "", "example.com", "443")
 		},
 		"lookup": func() error {
 			return lookupApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Allow}, "weather")
@@ -24147,9 +24112,9 @@ func TestEveryPermissionRefusalSaysTheUserDeniedIt(t *testing.T) {
 	}{
 		"network": {
 			ask: func(broker *question.Broker) error {
-				return approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "")
+				return approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443")
 			},
-			want: "The tool call did not run (user denied it host network access).",
+			want: "The tool call did not run (user denied it example.com:443).",
 		},
 		"lookup": {
 			ask: func(broker *question.Broker) error {
@@ -24753,7 +24718,7 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 	defer cancelQuestion()
 	result := make(chan error, 1)
 	confirmation := question.Confirmation{
-		Label:    "Run this command in the sandbox with host networking?",
+		Label:    "Let this command reach example.com:443?",
 		Intent:   "Checking a fixed generic browser header",
 		Detail:   "curl -I https://example.com",
 		Language: "bash",

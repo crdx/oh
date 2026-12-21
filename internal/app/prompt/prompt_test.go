@@ -475,7 +475,7 @@ func TestTheEnvironmentSaysWhenHomeCanBeWrittenTo(t *testing.T) {
 	}
 }
 
-func TestTheEnvironmentDisclosesTheHostNetworkACallCanAskFor(t *testing.T) {
+func TestTheEnvironmentDisclosesTheProxyACallCanAskFor(t *testing.T) {
 	got := environmentContext(Config{
 		Workspace:      work.At("/workspace"),
 		SessionName:    "session-id",
@@ -489,10 +489,10 @@ func TestTheEnvironmentDisclosesTheHostNetworkACallCanAskFor(t *testing.T) {
 
 	for _, want := range []string{
 		"By default, the host's loopback interface and external networks are unreachable",
-		"The bash tool takes network=loopback (the default) or network=host",
-		"A network=host call uses the host's own network",
-		"It cannot reach the sandbox's private loopback",
-		"The user can be asked to approve each host call",
+		"The bash tool takes network=loopback (the default) or network=proxy",
+		"A network=proxy call stays on the private loopback",
+		"Only programs that honour those variables get through",
+		"The user can be asked to approve each new host",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("environment context does not contain %q: %q", want, got)
@@ -504,7 +504,7 @@ func TestTheEnvironmentDisclosesTheHostNetworkACallCanAskFor(t *testing.T) {
 	}
 }
 
-func TestTheEnvironmentDoesNotOfferTheHostNetworkWhenItIsNotGranted(t *testing.T) {
+func TestTheEnvironmentDoesNotOfferTheProxyWhenItIsNotGranted(t *testing.T) {
 	got := environmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
@@ -515,17 +515,17 @@ func TestTheEnvironmentDoesNotOfferTheHostNetworkWhenItIsNotGranted(t *testing.T
 		Conditions:  conditions.Conditions{Interactive: true},
 	})
 
-	for _, unwanted := range []string{"A network=host call uses", "By default,"} {
+	for _, unwanted := range []string{"A network=proxy call stays", "By default,"} {
 		if strings.Contains(got, unwanted) {
 			t.Errorf("environment context offers %q without the network grant: %q", unwanted, got)
 		}
 	}
 
 	for _, want := range []string{
-		"The bash tool takes network=loopback (the default) or network=host",
-		"The host network is unavailable, so a network=host call is refused",
-		"The user can grant network access with ctrl+x n, which allows network=host calls",
-		"Suggest both to the user: granting the host network, or running the command themselves as a /! line",
+		"The bash tool takes network=loopback (the default) or network=proxy",
+		"The network proxy is unavailable, so a network=proxy call is refused",
+		"The user can grant network access with ctrl+x n, which allows network=proxy calls",
+		"Suggest both to the user: granting network access, or running the command themselves as a /! line",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("environment context does not contain %q: %q", want, got)
@@ -1169,7 +1169,7 @@ func TestABackgroundServiceIsReachableOnLoopbackInTheSandbox(t *testing.T) {
 	if want := "A service started by a background bash call keeps running and stays reachable on 127.0.0.1"; !strings.Contains(got, want) {
 		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
-	if want := "The bash tool takes network=loopback (the default) or network=host"; !strings.Contains(got, want) {
+	if want := "The bash tool takes network=loopback (the default) or network=proxy"; !strings.Contains(got, want) {
 		t.Errorf("environment context does not contain %q: %q", want, got)
 	}
 }

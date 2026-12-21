@@ -412,40 +412,40 @@ Printing 日本語 to the term… ✓
 ── shell with wide characters · 16 columns
 Printing 日本… ✓
 
-── shell on the host network, approved · 120 columns
+── shell through the proxy · 120 columns
 Checking what the status endpoint reports $ curl https://example.com/status ✓ 0.2s 1L 28M {"status":"ok"}
 
-── shell on the host network, approved · 80 columns
+── shell through the proxy · 80 columns
 Checking what the status endpoint reports $ curl https://example.… ✓ 0.2s 1L 28M
 
-── shell on the host network, approved · 60 columns
+── shell through the proxy · 60 columns
 Checking what the status endpoint reports $ c… ✓ 0.2s 1L 28M
 
-── shell on the host network, approved · 44 columns
+── shell through the proxy · 44 columns
 Checking what the status endpoint reports ✓
 
-── shell on the host network, approved · 30 columns
+── shell through the proxy · 30 columns
 Checking what the status en… ✓
 
-── shell on the host network, approved · 16 columns
+── shell through the proxy · 16 columns
 Checking what… ✓
 
-── shell on the host network, refused · 120 columns
-Checking what example.com serves $ curl example.com ✗ host-network access refused; command did not run
+── shell through the proxy, withheld · 120 columns
+Checking what example.com serves $ curl example.com ✗ network not granted
 
-── shell on the host network, refused · 80 columns
-Checking what example.com serves $ curl example.com ✗ host-network access refus…
+── shell through the proxy, withheld · 80 columns
+Checking what example.com serves $ curl example.com ✗ network not granted
 
-── shell on the host network, refused · 60 columns
-Checking what example.com serves $ curl exam… ✗ host-networ…
+── shell through the proxy, withheld · 60 columns
+Checking what example.com serves $ curl exam… ✗ network not…
 
-── shell on the host network, refused · 44 columns
-Checking what example.com serves $ c… ✗ hos…
+── shell through the proxy, withheld · 44 columns
+Checking what example.com serves $ c… ✗ net…
 
-── shell on the host network, refused · 30 columns
+── shell through the proxy, withheld · 30 columns
 Checking what example.com s… ✗
 
-── shell on the host network, refused · 16 columns
+── shell through the proxy, withheld · 16 columns
 Checking what… ✗
 
 ── shell withheld · 120 columns

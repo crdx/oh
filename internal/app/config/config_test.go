@@ -1991,7 +1991,7 @@ func TestPermissionsUseSafeDefaults(t *testing.T) {
 	}
 
 	if permissions.Network.Rule != permission.Ask || permissions.Fetch.Rule != permission.Ask {
-		t.Errorf("got %+v, want the host network and fetch to be asked about", permissions)
+		t.Errorf("got %+v, want the proxy and fetch to be asked about", permissions)
 	}
 	if permissions.Lookup.Rule != permission.Allow {
 		t.Errorf("got lookup %q, want lookup allowed", permissions.Lookup)
@@ -2141,7 +2141,7 @@ func TestTheBuiltInDefaultsAreThemselvesAConfigSomebodyMayWrite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if builtPermissions, _ := built.BuildPermissions(); writtenPermissions != builtPermissions {
+	if builtPermissions, _ := built.BuildPermissions(); !reflect.DeepEqual(writtenPermissions, builtPermissions) {
 		t.Errorf("got permissions %+v, want %+v", writtenPermissions, builtPermissions)
 	}
 }
@@ -2383,7 +2383,7 @@ func TestTheRemovedSubagentRotationIsReportedAsUnknown(t *testing.T) {
 func TestAGatedActionTakesItsApprovalTimeout(t *testing.T) {
 	permissions, err := configFrom(t, `
 		[tool.bash]
-		host_network = { rule = "ask", timeout = "2m" }
+		proxy = { rule = "ask", timeout = "2m" }
 
 		[tool.fetch]
 		permission = "allow"
@@ -2399,10 +2399,10 @@ func TestAGatedActionTakesItsApprovalTimeout(t *testing.T) {
 	}
 
 	for name, body := range map[string]string{
-		"allowed with a timeout": "[tool.bash]\nhost_network = { rule = \"allow\", timeout = \"2m\" }\n",
-		"no rule":                "[tool.bash]\nhost_network = { timeout = \"2m\" }\n",
-		"empty":                  "[tool.bash]\nhost_network = \"\"\n",
-		"unknown key":            "[tool.bash]\nhost_network = { rule = \"ask\", wait = \"2m\" }\n",
+		"allowed with a timeout": "[tool.bash]\nproxy = { rule = \"allow\", timeout = \"2m\" }\n",
+		"no rule":                "[tool.bash]\nproxy = { timeout = \"2m\" }\n",
+		"empty":                  "[tool.bash]\nproxy = \"\"\n",
+		"unknown key":            "[tool.bash]\nproxy = { rule = \"ask\", wait = \"2m\" }\n",
 	} {
 		t.Run(name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "config.toml")

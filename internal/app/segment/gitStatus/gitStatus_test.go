@@ -403,7 +403,7 @@ func TestGitRunsUnderAReadOnlyPolicy(t *testing.T) {
 	}
 
 	policy := runner.policy
-	if len(policy.Write) != 0 || policy.Network || policy.Yolo || policy.TmpDir != "" || policy.Timeout <= 0 {
+	if len(policy.Write) != 0 || policy.Yolo || policy.TmpDir != "" || policy.Timeout <= 0 {
 		t.Errorf("git status used an unsafe policy: %+v", policy)
 	}
 	if len(policy.Exec) != 1 || filepath.Base(policy.Exec[0]) != "git" {
