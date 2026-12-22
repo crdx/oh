@@ -139,28 +139,12 @@ func title(workspace *work.Space) string {
 }
 
 func questionMessage(question question.Question) string {
-	detail := questionDetail(question)
+	detail := detailLine(question.Detail)
 	if detail == "" {
 		return question.Label
 	}
 
 	return question.Label + "\n" + detail
-}
-
-func questionDetail(question question.Question) string {
-	if question.Detail != "" {
-		return detailLine(question.Detail)
-	}
-	if len(question.Fields) == 0 {
-		return ""
-	}
-
-	detail := question.Fields[0].Name + ": " + question.Fields[0].Value
-	if len(question.Fields) > 1 {
-		detail += "\n" + question.Fields[1].Name
-	}
-
-	return detailLine(detail)
 }
 
 func detailLine(detail string) string {

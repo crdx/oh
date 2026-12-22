@@ -42,6 +42,7 @@ tool.lookup.
 tool.weather.
 [exit 0]
 $ oh --complete setting tool.weather.
+tool.weather.argv=
 tool.weather.background=
 tool.weather.command=
 tool.weather.command+=

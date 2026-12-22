@@ -90,7 +90,6 @@ func TestACommandLineSettingKeepsTheRestOfACustomTool(t *testing.T) {
 		"[tool.notify]",
 		`description = "Send a notification."`,
 		`command = ["notify", "--quiet"]`,
-		`permission = "allow"`,
 		"granted = true",
 		"",
 	}, "\n")

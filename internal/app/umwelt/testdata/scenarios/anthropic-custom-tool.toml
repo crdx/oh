@@ -5,9 +5,9 @@ effort = "medium"
 [[tool]]
 name = "sysinfo"
 declared = '''
-if [[ "$*" == *--verbose* ]]; then
-    echo "kernel: 7.2.4"
-    echo "reported by $OH_TOOL on the host"
+read -r hello
+if [[ "$hello" == *'"verbose":true'* ]]; then
+    printf '{"type":"goodbye","text":"kernel: 7.2.4\\nreported by %s on the host"}\n' "$OH_TOOL"
 else
     echo "no fact was asked for" >&2
     exit 2

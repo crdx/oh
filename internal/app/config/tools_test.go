@@ -328,7 +328,7 @@ func TestASessionCanPreserveAnUngroupedCustomTool(t *testing.T) {
 	config, _ := configWithACustomTool(t, `
 		[tool.weather]
 		description = "report the weather"
-		command = ["true"]
+		command = ["echo", '{"type":"goodbye"}']
 		group = "a"
 	`)
 
@@ -363,16 +363,15 @@ func TestACustomToolGroupIsOneLowercaseLetter(t *testing.T) {
 	}
 }
 
-func TestACustomToolAsksUnlessItSaysOtherwise(t *testing.T) {
+func TestACustomToolAsksOnlyWhenItsPermissionSaysSo(t *testing.T) {
 	tests := map[string]struct {
 		written         string
 		mustAsk         bool
 		approvalTimeout time.Duration
 	}{
-		"omitted":         {mustAsk: true},
+		"omitted":         {mustAsk: false},
 		"ask":             {written: `"ask"`, mustAsk: true},
 		"allow":           {written: `"allow"`, mustAsk: false},
-		"allow table":     {written: `{ rule = "allow" }`, mustAsk: false},
 		"ask table":       {written: `{ rule = "ask" }`, mustAsk: true},
 		"timed ask table": {written: `{ rule = "ask", timeout = "5m" }`, mustAsk: true, approvalTimeout: 5 * time.Minute},
 	}
@@ -392,13 +391,37 @@ func TestACustomToolAsksUnlessItSaysOtherwise(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if declaration.MustAsk != test.mustAsk {
-				t.Errorf("got must ask %v", declaration.MustAsk)
-			}
-			if declaration.ApprovalTimeout != test.approvalTimeout {
-				t.Errorf("got approval timeout %s", declaration.ApprovalTimeout)
+			if declaration.MustAsk != test.mustAsk || declaration.ApprovalTimeout != test.approvalTimeout {
+				t.Errorf("got must ask %v with timeout %s", declaration.MustAsk, declaration.ApprovalTimeout)
 			}
 		})
+	}
+}
+
+func TestACustomToolTakesItsArgumentsAsOptionsWhenToldTo(t *testing.T) {
+	for written, isArgv := range map[string]bool{"": false, "argv = false\n": false, "argv = true\n": true} {
+		config, _ := configWithACustomTool(t, "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\n"+written)
+		declaration, err := config.declare("weather")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if declaration.IsArgv != isArgv {
+			t.Errorf("%q: got argv %v", written, declaration.IsArgv)
+		}
+	}
+}
+
+func TestAnUnreadableCustomToolPermissionIsRefusedByName(t *testing.T) {
+	config, _ := configWithACustomTool(t, `
+		[tool.weather]
+		description = "report the weather for a city"
+		command = ["true"]
+		permission = "whenever"
+	`)
+
+	_, err := config.BuildCustomTools(command.Options{})
+	if err == nil || !strings.Contains(err.Error(), "tool.weather: permission:") {
+		t.Errorf("got %v", err)
 	}
 }
 
@@ -419,20 +442,16 @@ func TestACustomToolNamesItsConfigWhenItCannotBeBuilt(t *testing.T) {
 }
 
 func TestAnUnreadablePermissionIsRefusedByName(t *testing.T) {
-	config, _ := configWithACustomTool(t, `
-		[tool.weather]
-		description = "report the weather for a city"
-		command = ["true"]
-		permission = "whenever"
-	`)
-
-	_, err := config.BuildCustomTools(command.Options{})
-	if err == nil || !strings.Contains(err.Error(), "tool.weather: permission:") {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := writeConfigFile(path, "[tool.lookup]\npermission = \"whenever\"\n"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "tool.lookup: permission:") {
 		t.Errorf("got %v", err)
 	}
 }
 
-func TestAnInvalidCustomToolPermissionTableIsRefused(t *testing.T) {
+func TestAnInvalidPermissionTableIsRefused(t *testing.T) {
 	tests := map[string]struct {
 		written string
 		want    string
@@ -474,15 +493,11 @@ func TestAnInvalidCustomToolPermissionTableIsRefused(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			directory := t.TempDir()
 			path := filepath.Join(directory, "config.toml")
-			body := "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\npermission = " + test.written + "\n"
-			if err := writeConfigFile(path, body); err != nil {
+			if err := writeConfigFile(path, "[tool.lookup]\npermission = "+test.written+"\n"); err != nil {
 				t.Fatal(err)
 			}
 
-			settings, err := Load(path)
-			if err == nil {
-				_, err = settings.BuildCustomTools(command.Options{})
-			}
+			_, err := Load(path)
 			if err == nil || !strings.Contains(err.Error(), test.want) {
 				t.Errorf("got %v", err)
 			}
@@ -530,7 +545,7 @@ func TestACustomToolReachesTheNextSession(t *testing.T) {
 func TestABuiltinToolTakesNoOverrides(t *testing.T) {
 	for _, field := range []string{
 		"enabled = false", "granted = true", "background = false", "description = \"read a document\"",
-		"timeout = \"5m\"", "concurrency = 2", "permission = \"ask\"", "group = \"z\"",
+		"timeout = \"5m\"", "concurrency = 2", "permission = \"ask\"", "group = \"z\"", "argv = true",
 	} {
 		t.Run(field, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "config.toml")

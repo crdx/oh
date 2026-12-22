@@ -18,7 +18,7 @@ func TestInProcessCustomToolReceivesItsSessionAndScratchDirectory(t *testing.T) 
 	directory := t.TempDir()
 	script := filepath.Join(directory, "session-and-scratch")
 	writeRunnableFile(t, script)
-	if err := os.WriteFile(script, []byte("#!/bin/bash\nset -euo pipefail\nprintf '%s %s' \"$OH_SESSION\" \"$OH_SCRATCH_DIR\"\n"), 0o600); err != nil {
+	if err := os.WriteFile(script, []byte("#!/bin/bash\nset -euo pipefail\nprintf '{\"type\":\"goodbye\",\"text\":\"%s %s\"}\\n' \"$OH_SESSION\" \"$OH_SCRATCH_DIR\"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(directory, "config.toml")

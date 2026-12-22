@@ -335,7 +335,7 @@ func TestDuplicateOptionsNeverReuseTheWrongAnswerIndex(t *testing.T) {
 	})
 }
 
-func TestQuestionsOwnTheirOptionAndFieldSnapshots(t *testing.T) {
+func TestQuestionsOwnTheirOptionSnapshots(t *testing.T) {
 	for _, index := range []int{0, 1} {
 		synctest.Test(t, func(t *testing.T) {
 			broker := question.NewBroker()
@@ -344,7 +344,6 @@ func TestQuestionsOwnTheirOptionAndFieldSnapshots(t *testing.T) {
 				Key:     "snapshot",
 				Label:   "Continue?",
 				Options: []question.Option{{Label: "Yes", RememberForSession: true}, {Label: "No"}},
-				Fields:  []question.Field{{Name: "value", Value: "original"}},
 			}
 			result := make(chan error, 1)
 			go func() {
@@ -353,10 +352,9 @@ func TestQuestionsOwnTheirOptionAndFieldSnapshots(t *testing.T) {
 			}()
 			synctest.Wait()
 			prompt.Options[0].Label = "changed"
-			prompt.Fields[0].Value = "changed"
 			request := broker.Current()
-			if request.Question.Options[0].Label != "Yes" || request.Question.Fields[0].Value != "original" {
-				t.Fatal("caller-owned slices changed the question")
+			if request.Question.Options[0].Label != "Yes" {
+				t.Fatal("a caller-owned slice changed the question")
 			}
 			request.Question.Options[0].RememberForSession = false
 			request.Question.Options[1].RememberForSession = true

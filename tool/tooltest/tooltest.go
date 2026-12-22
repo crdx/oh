@@ -1,0 +1,38 @@
+package tooltest
+
+import (
+	"context"
+	"io"
+	"sync"
+
+	"crdx.org/oh/pkg/tool/protocol"
+	"crdx.org/oh/tool"
+)
+
+type Result struct {
+	protocol.Outcome
+
+	Failure error
+}
+
+func Run[A any](ctx context.Context, handler tool.Handler[A], arguments map[string]any) Result {
+	toTool, fromHost := io.Pipe()
+	toHost, fromTool := io.Pipe()
+
+	var result Result
+	var group sync.WaitGroup
+	group.Go(func() {
+		defer func() { _ = fromHost.Close() }()
+		_ = protocol.SendHello(fromHost, arguments)
+		result.Outcome = protocol.Follow(toHost)
+		if result.Violation != nil {
+			_ = fromHost.Close()
+			_, _ = io.Copy(io.Discard, toHost)
+		}
+	})
+
+	result.Failure = tool.Serve(ctx, toTool, fromTool, handler)
+	_ = fromTool.Close()
+	group.Wait()
+	return result
+}

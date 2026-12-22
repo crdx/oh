@@ -1324,10 +1324,6 @@ const questionLines = 12
 type questionOverCall struct {
 	command               string
 	intent                string
-	fields                []question.Field
-	request               string
-	approvalTimeout       time.Duration
-	scratch               string
 	isAskedFirst          bool
 	isRedrawn             bool
 	isRedrawnWhileRunning bool
@@ -1360,13 +1356,6 @@ func repeatedKey(code key.Code, count int) []key.Key {
 	return keypresses
 }
 
-func editableQuestionFields() []question.Field {
-	return []question.Field{
-		{Name: "message", Value: "Drop krea tool", IsSubject: true, IsEditable: true},
-		{Name: "patch", Value: "/tmp/krea.patch"},
-	}
-}
-
 func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOverCall {
 	t.Helper()
 
@@ -1375,7 +1364,7 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 	synctest.Test(t, func(t *testing.T) {
 		var written bytes.Buffer
 		chat := testConversation(t, &written)
-		chat.screen = output.NewTerminalOfSize(&written, replayColumns, questionLines).LinkPathsUnder(link.Roots{Scratch: scene.scratch})
+		chat.screen = output.NewTerminalOfSize(&written, replayColumns, questionLines)
 		chat.inputLine = edit.NewInput(nil)
 		chat.currentTurn.Stream = testRunningTurnStream()
 		chat.currentTurn.painter = chat.newPainter(true)
@@ -1419,21 +1408,6 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 
 		result := make(chan error, 1)
 		go func() {
-			if scene.request != "" {
-				result <- customToolApproval("remember").confirmRequest(t.Context(), broker, scene.request, approvalLimit)
-				return
-			}
-			if scene.fields != nil {
-				timeout := scene.approvalTimeout
-				if timeout == 0 {
-					timeout = approvalLimit
-				}
-				approval := customToolApproval("commit")
-				prompt := approval.question("")
-				prompt.Fields = scene.fields
-				result <- approval.confirmWith(t.Context(), broker, prompt, timeout)
-				return
-			}
 			result <- approveHostNetwork(t.Context(), broker, permission.Setting{Rule: permission.Ask}, scene.command, scene.intent)
 		}()
 		<-broker.Changes()
@@ -1490,39 +1464,6 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 
 func TestGoldenAQuestionOverARunningCallDrawsEveryVisibleState(t *testing.T) {
 	scenes := map[string]questionOverCall{
-		"a question with fields": {
-			command: "curl example.com",
-			fields: []question.Field{
-				{Name: "message", Value: "Align header controls consistently", IsSubject: true},
-				{Name: "patch", Value: "/tmp/layout.patch"},
-			},
-		},
-		"a question with an extended message and scratch patch": {
-			command: "curl example.com",
-			scratch: "/state/farm/tame-impala",
-			fields: []question.Field{
-				{Name: "message", Value: "Record removal of IMU posting\n\nExplain the removal.", IsSubject: true},
-				{Name: "patch", Value: "/state/farm/tame-impala/split2/02-record-removal-of-imu-posting.patch"},
-			},
-		},
-		"a question with an editable field": {
-			command: "curl example.com",
-			fields:  editableQuestionFields(),
-		},
-		"a question with an editable field focused": {
-			command:    "curl example.com",
-			fields:     editableQuestionFields(),
-			keypresses: []key.Key{tabKey, {Code: key.Left}},
-		},
-		"a question a tool asked for": {
-			command: "curl example.com",
-			request: "Add to global memory?\n\nPrefer pastel colours in generated palettes.",
-		},
-		"a question with a configured timeout": {
-			command:         "curl example.com",
-			fields:          []question.Field{{Name: "patch", Value: "/tmp/layout.patch"}},
-			approvalTimeout: 5 * time.Minute,
-		},
 		"a short question":                                                     {command: "curl example.com"},
 		"a short question asked before its call":                               {command: "curl example.com", isAskedFirst: true},
 		"a short question redrawn while it stands":                             {command: "curl example.com", isRedrawn: true},
@@ -2215,120 +2156,6 @@ func TestARefusedHostNetworkSaysSoInWordsTheModelCanAct(t *testing.T) {
 				t.Errorf("got %q, want words rather than plumbing", err)
 			}
 		})
-	}
-}
-
-func TestACustomToolApprovalCarriesNamedArgumentsAndItsTimeout(t *testing.T) {
-	const approvalTimeout = 5 * time.Minute
-
-	broker := question.NewBroker()
-	t.Cleanup(broker.Open())
-	arguments, err := (tool.Schema{
-		tool.String("patch", ""),
-		tool.String("message", ""),
-		tool.StringArray("labels", ""),
-		tool.Boolean("force", ""),
-		tool.Integer("retries", ""),
-		tool.String("omitted", "").Optional(),
-	}).Decode(`{
-		"patch":"/tmp/layout.patch",
-		"message":"Align header controls consistently",
-		"labels":["one","two words"],
-		"force":false,
-		"retries":2
-	}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	result := make(chan error, 1)
-
-	go func() {
-		_, err := customToolApproval("commit").confirmArguments(
-			t.Context(),
-			broker,
-			"message",
-			nil,
-			arguments,
-			approvalTimeout,
-		)
-		result <- err
-	}()
-	<-broker.Changes()
-	reachedAt := time.Now()
-
-	request := broker.Current()
-	if request == nil {
-		t.Fatal("the custom tool asked no question")
-	}
-	countdown, hasCountdown := request.Countdown(reachedAt)
-	if !hasCountdown || countdown.TimeLeft <= 0 || countdown.TimeLeft > approvalTimeout {
-		t.Errorf("got countdown %+v, want at most %s", countdown, approvalTimeout)
-	}
-	asked := request.Question
-	if asked.Label != fmt.Sprintf(tr.CustomToolQuestion, "commit") || !slices.Equal(asked.Fields, []question.Field{
-		{Name: "message", Value: "Align header controls consistently", IsSubject: true},
-		{Name: "patch", Value: "/tmp/layout.patch"},
-		{Name: "labels", Value: "one, two words"},
-		{Name: "force", Value: "false"},
-		{Name: "retries", Value: "2"},
-	}) {
-		t.Errorf("got question %+v", asked)
-	}
-	request.Choose(onceApprovalIndex)
-	if err := <-result; err != nil {
-		t.Errorf("the approved tool was refused: %v", err)
-	}
-}
-
-func TestAToolRequestAsksWithTheToolsOwnWordsAndSaysItDidNotFinish(t *testing.T) {
-	broker := question.NewBroker()
-	t.Cleanup(broker.Open())
-	result := make(chan error, 1)
-	go func() {
-		result <- customToolApproval("remember").confirmRequest(
-			t.Context(),
-			broker,
-			"Add to global memory?\n\nNew fact",
-			approvalLimit,
-		)
-	}()
-	<-broker.Changes()
-
-	request := broker.Current()
-	if request == nil {
-		t.Fatal("the tool request asked no question")
-	}
-	if asked := request.Question; asked.Label != "Add to global memory?" ||
-		asked.Detail != "New fact" || asked.Key != "tool:remember" {
-		t.Errorf("got question %+v", asked)
-	}
-	request.Choose(denyApprovalIndex)
-	if err := <-result; err == nil || err.Error() != "The tool call did not run (user denied it)." {
-		t.Errorf("got %v", err)
-	}
-}
-
-func TestAToolRequestWithoutWordsKeepsTheToolsOwnQuestion(t *testing.T) {
-	for _, request := range []string{"", "\x1b[31m\n\n"} {
-		broker := question.NewBroker()
-		t.Cleanup(broker.Open())
-		result := make(chan error, 1)
-		go func() {
-			result <- customToolApproval("remember").confirmRequest(t.Context(), broker, request, approvalLimit)
-		}()
-		<-broker.Changes()
-
-		asked := broker.Current()
-		if asked == nil {
-			t.Fatal("the tool request asked no question")
-		}
-		if asked.Question.Label != fmt.Sprintf(tr.CustomToolQuestion, "remember") || asked.Question.Detail != "" {
-			t.Errorf("%q: got question %+v", request, asked.Question)
-		}
-		asked.Choose(onceApprovalIndex)
-		if err := <-result; err != nil {
-			t.Errorf("%q: got %v", request, err)
-		}
 	}
 }
 
@@ -24471,12 +24298,15 @@ func writeDeclaredToolConfig(t *testing.T, environment []string, body string) {
 	}
 }
 
+const forecastScript = `read -r hello
+printf '{"type":"goodbye","text":"forecast for %s"}\n' "$(sed 's/[\\"]/\\&/g' <<< "$hello")"`
+
 func declaredToolScript(t *testing.T) string {
 	t.Helper()
 
 	path := filepath.Join(reachableWorkspaceDir(t), "forecast")
 	//nolint:gosec // a tool the test declares has to be runnable
-	if err := os.WriteFile(path, []byte("#!/bin/bash\necho \"forecast for $*\"\n"), 0o700); err != nil {
+	if err := os.WriteFile(path, []byte("#!/bin/bash\n"+forecastScript+"\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
 
@@ -24493,8 +24323,7 @@ func TestADeclaredToolRunsItsOwnCommandAndReportsWhatItSaid(t *testing.T) {
 	}))
 	writeRigConfig(t, rig, `[tool.weather]
 description = "report the weather for a city"
-command = ["/bin/bash", "-c", 'printf "forecast for %s\nOH_CAPS=%s\n" "$*" "${OH_CAPS-unset}"', "forecast"]
-permission = "allow"
+command = ["/bin/bash", "-c", '''read -r hello; printf '{"type":"goodbye","text":"%s OH_CAPS=%s"}\n' "${hello//\"/}" "${OH_CAPS-unset}"''']
 group = "a"
 parameters = [
     { name = "city", kind = "string", description = "the city to report on" },
@@ -24521,7 +24350,7 @@ parameters = [
 			reported = entry.Output
 		}
 	}
-	if reported != "forecast for --city London --days 2\nOH_CAPS=rxwng" {
+	if reported != "{arguments:{city:London,days:2},type:hello} OH_CAPS=rxwng" {
 		t.Errorf("the model was told %q", reported)
 	}
 }
@@ -24538,7 +24367,6 @@ func TestAHeadlessSessionOffersNoDeclaredTool(t *testing.T) {
 	writeDeclaredToolConfig(t, environment, `[tool.weather]
 description = "report the weather for a city"
 command = ["`+script+`"]
-permission = "allow"
 group = "a"
 parameters = [
     { name = "city", kind = "string", description = "the city to report on" },

@@ -140,13 +140,6 @@ var (
 	}
 )
 
-func customToolApproval(name string) approval {
-	return approval{
-		key:   "tool:" + name,
-		label: fmt.Sprintf(tr.CustomToolQuestion, name),
-	}
-}
-
 func (self approval) ask(
 	ctx context.Context,
 	broker *question.Broker,
@@ -184,64 +177,6 @@ func (self approval) question(subject string) question.Question {
 			{Label: tr.AllowForSessionOption, RememberForSession: true},
 		},
 	}
-}
-
-func (self approval) confirmArguments(
-	ctx context.Context,
-	broker *question.Broker,
-	subject string,
-	editable []string,
-	arguments tool.Arguments,
-	timeout time.Duration,
-) (map[string]string, error) {
-	schema := arguments.Schema()
-	fields := make([]question.Field, 0, len(schema))
-	if parameter := schema.Find(subject); parameter != nil && arguments.IsPresent(subject) {
-		fields = append(fields, argumentField(arguments, *parameter, true, slices.Contains(editable, subject)))
-	}
-	for _, parameter := range schema {
-		if parameter.Name == subject || !arguments.IsPresent(parameter.Name) {
-			continue
-		}
-
-		fields = append(fields, argumentField(arguments, parameter, false, slices.Contains(editable, parameter.Name)))
-	}
-
-	prompt := self.question("")
-	prompt.Fields = fields
-	index, values, err := broker.AskForValues(ctx, prompt, timeout)
-	if err := self.refusal(index, err, timeout); err != nil {
-		return nil, err
-	}
-	edits := map[string]string{}
-	for position, field := range fields {
-		if field.IsEditable {
-			edits[field.Name] = values[position]
-		}
-	}
-	return edits, nil
-}
-
-func (self approval) confirmRequest(
-	ctx context.Context,
-	broker *question.Broker,
-	request string,
-	timeout time.Duration,
-) error {
-	label, detail, _ := strings.Cut(request, "\n")
-	prompt := self.question(strings.Trim(strutil.PrintableLines(detail), " \n"))
-	if label = strutil.Flatten(label); label != "" {
-		prompt.Label = label
-	}
-	return self.confirmWith(ctx, broker, prompt, timeout)
-}
-
-func argumentField(arguments tool.Arguments, parameter tool.Parameter, isSubject bool, isEditable bool) question.Field {
-	value := arguments.GetText(parameter.Name)
-	if parameter.Type == tool.TypeArray {
-		value = strings.Join(arguments.GetStrings(parameter.Name), ", ")
-	}
-	return question.Field{Name: parameter.Name, Value: value, IsSubject: isSubject, IsEditable: isEditable}
 }
 
 func (self approval) confirmWith(
@@ -1512,18 +1447,8 @@ func run(
 		GroupForTool:   frozenToolGroups.GroupOf,
 		IsGroupAllowed: mode.Allows,
 		Caps:           func() string { return mode.Current().Flags() },
-		Approve: func(
-			ctx context.Context,
-			name string,
-			subject string,
-			editable []string,
-			arguments tool.Arguments,
-			timeout time.Duration,
-		) (map[string]string, error) {
-			return customToolApproval(name).confirmArguments(ctx, questionBroker, subject, editable, arguments, timeout)
-		},
-		ApproveRequest: func(ctx context.Context, name string, request string, timeout time.Duration) error {
-			return customToolApproval(name).confirmRequest(ctx, questionBroker, request, timeout)
+		Approve: func(ctx context.Context, name string, label string, detail string, timeout time.Duration) error {
+			return customToolApproval(name).confirmCustomTool(ctx, questionBroker, label, detail, timeout)
 		},
 	})
 	if err != nil {

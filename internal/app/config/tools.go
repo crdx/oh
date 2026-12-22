@@ -20,6 +20,7 @@ import (
 const (
 	toolsSetting       = "tool"
 	hostNetworkSetting = "host_network"
+	permissionSetting  = "permission"
 )
 
 type ToolConfig struct {
@@ -34,6 +35,7 @@ type ToolConfig struct {
 	Timeout          time.Duration     `toml:"timeout"`
 	Concurrency      int               `toml:"concurrency"`
 	Permission       Permission        `toml:"permission"`
+	IsArgv           bool              `toml:"argv"`
 	Group            string            `toml:"group"`
 	Version          int               `toml:"version"`
 }
@@ -50,21 +52,20 @@ type CustomParameter struct {
 	Values      []string `toml:"values"`
 	Example     string   `toml:"example"`
 	IsOptional  bool     `toml:"optional"`
-	IsEditable  bool     `toml:"editable"`
 }
 
 func (self *Permission) UnmarshalTOML(value any) error {
 	switch configuredValue := value.(type) {
 	case string:
 		if strings.TrimSpace(configuredValue) == "" {
-			return fmt.Errorf(tr.SettingEmpty, "permission")
+			return fmt.Errorf(tr.SettingEmpty, permissionSetting)
 		}
 		*self = Permission{Rule: configuredValue}
 		return nil
 	case map[string]any:
 		return self.unmarshalTable(configuredValue)
 	default:
-		return fmt.Errorf(tr.PermissionShape, "permission")
+		return fmt.Errorf(tr.PermissionShape, permissionSetting)
 	}
 }
 
@@ -227,9 +228,12 @@ func (self Config) declare(name string) (command.Declaration, error) {
 		return command.Declaration{}, fmt.Errorf(tr.GroupLetter, setting.Group)
 	}
 
-	approval, err := setting.Permission.setting()
-	if err != nil {
-		return command.Declaration{}, fmt.Errorf("permission: %w", err)
+	var approval permission.Setting
+	if self.getSourcePath(toolsSetting, name, permissionSetting) != "" {
+		var err error
+		if approval, err = setting.Permission.setting(); err != nil {
+			return command.Declaration{}, fmt.Errorf("%s: %w", permissionSetting, err)
+		}
 	}
 
 	resolvedCommand, err := self.resolveCommand(name, setting.Command)
@@ -247,22 +251,23 @@ func (self Config) declare(name string) (command.Declaration, error) {
 			Values:      parameter.Values,
 			Example:     parameter.Example,
 			IsOptional:  parameter.IsOptional,
-			IsEditable:  parameter.IsEditable,
 		})
 	}
 
 	return command.Declaration{
-		Name:            name,
-		Description:     setting.Description,
-		Command:         resolvedCommand,
-		Parameters:      parameters,
-		Subject:         setting.Subject,
-		TimeLimit:       setting.Timeout,
-		Concurrency:     setting.Concurrency,
-		MustAsk:         !approval.IsAllowed(),
+		Name:        name,
+		Description: setting.Description,
+		Command:     resolvedCommand,
+		Parameters:  parameters,
+		Subject:     setting.Subject,
+		TimeLimit:   setting.Timeout,
+		Concurrency: setting.Concurrency,
+		Group:       setting.Group,
+		Version:     setting.Version,
+
+		IsArgv:          setting.IsArgv,
+		MustAsk:         approval.Rule == permission.Ask,
 		ApprovalTimeout: approval.Timeout,
-		Group:           setting.Group,
-		Version:         setting.Version,
 	}, nil
 }
 
@@ -333,9 +338,9 @@ func (self Config) validateToolSettings() error {
 func (self Config) validateBuiltinSettings(name string, setting ToolConfig) error {
 	for _, field := range []string{
 		"enabled", "granted", "background", "description", "command", "parameters", "subject",
-		"timeout", "concurrency", "permission", "group", "version",
+		"timeout", "concurrency", permissionSetting, "group", "version", "argv",
 	} {
-		if field == "permission" && slices.Contains(toolset.GatedNames, name) {
+		if field == permissionSetting && slices.Contains(toolset.GatedNames, name) {
 			continue
 		}
 		if self.getSourcePath(toolsSetting, name, field) != "" {
@@ -343,7 +348,7 @@ func (self Config) validateBuiltinSettings(name string, setting ToolConfig) erro
 		}
 	}
 	if _, err := setting.Permission.setting(); err != nil {
-		return self.complain(name, fmt.Errorf("permission: %w", err))
+		return self.complain(name, fmt.Errorf("%s: %w", permissionSetting, err))
 	}
 	if _, err := setting.HostNetwork.setting(); err != nil {
 		return self.complain(name, fmt.Errorf("%s: %w", hostNetworkSetting, err))
