@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.46.0] — 2026-12-22
+
+- Shorten the backgrounded call notice
+- Add a drawing tool and a side panel
+- Let a custom tool's command be a script
+
 ## [0.45.0] — 2026-12-22
 
 - Stop a stray request from ending a Codex login
