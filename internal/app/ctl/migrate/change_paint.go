@@ -39,6 +39,10 @@ func migrateConfigFromVersionSeventeen(data []byte) ([]byte, error) {
 	if !isChangePaintRemoved(document, migratedData) {
 		return nil, errChangePaintNotRemoved
 	}
+	migratedData, err = removeEditable(migratedData)
+	if err != nil {
+		return nil, err
+	}
 
 	return rewriteConfigVersion(migratedData, config.PlainCallFormat), nil
 }

@@ -2042,6 +2042,166 @@ func TestTheEighteenthConfigFormatRefusesAChangeColourItCannotRemove(t *testing.
 	}
 }
 
+func TestTheEighteenthConfigFormatRemovesEditableFromEveryFormOfParameter(t *testing.T) {
+	written := migratedConfig(t, `version = 17
+
+[tool.bash]
+host_network = "allow"
+
+[tool.commit]
+description = "commit" # mine
+parameters = [
+    { name = "message", kind = "string", editable = true }, # the message
+    { editable = false, name = "body", kind = "string" },
+    { name = "count", kind = "integer" },
+]
+
+[tool.spread]
+parameters = [
+    {
+        name = "first",
+        editable = true, # gone
+        kind = "string",
+    },
+    {
+        name = "last",
+        editable = true
+    },
+]
+
+[tool]
+inner.parameters = [{ name = "one", editable=true }, { name = "two", editable = true }]
+
+[[tool.weather.parameters]]
+name = "city"
+editable = true # gone
+kind = "string"
+`)
+
+	want := currentVersionLine() + `
+
+[tool.bash]
+host_network = "allow"
+
+[tool.commit]
+description = "commit" # mine
+parameters = [
+    { name = "message", kind = "string" }, # the message
+    { name = "body", kind = "string" },
+    { name = "count", kind = "integer" },
+]
+
+[tool.spread]
+parameters = [
+    {
+        name = "first",
+        kind = "string",
+    },
+    {
+        name = "last",
+    },
+]
+
+[tool]
+inner.parameters = [{ name = "one" }, { name = "two" }]
+
+[[tool.weather.parameters]]
+name = "city"
+kind = "string"
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheEighteenthConfigFormatRemovesEditableFromADottedParameter(t *testing.T) {
+	written := migratedConfig(t, `version = 17
+tool.commit.parameters = [{ name = "message", editable = true, kind = "string" }]
+`)
+
+	want := currentVersionLine() + `
+tool.commit.parameters = [{ name = "message", kind = "string" }]
+`
+	if written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheEighteenthConfigFormatLeavesTheWordEditableElsewhereAlone(t *testing.T) {
+	original := `version = 17
+
+[tool.bash]
+host_network = "allow"
+
+[tool.commit]
+description = "commit a message, editable = true"
+# editable = true
+parameters = [
+    # { name = "body", editable = true },
+    { name = "editable", kind = "string", description = "yes, editable = true" },
+]
+
+[other]
+editable = true
+`
+	written := migratedConfig(t, original)
+
+	if want := strings.Replace(original, "version = 17", currentVersionLine(), 1); written != want {
+		t.Errorf("got:\n%s\nwant:\n%s", written, want)
+	}
+}
+
+func TestTheEighteenthConfigFormatRefusesAnEditableSettingItCannotRemove(t *testing.T) {
+	for name, original := range map[string]string{
+		"a quoted key": "version = 17\n\n[[tool.commit.parameters]]\nname = \"message\"\n\"editable\" = true\n",
+		"a description that reads like the setting": "version = 17\n\n[[tool.commit.parameters]]\n" +
+			"name = \"message\"\ndescription = \"text, editable = true\"\neditable = true\n",
+	} {
+		path := configFile(t, original)
+
+		_, _, err := migrate.MigrateConfig(migrate.ConfigOptions{Path: path})
+		if err == nil || !strings.Contains(err.Error(), "delete editable") {
+			t.Fatalf("%s: got %v, want a refusal naming what to do", name, err)
+		}
+		if body, _ := os.ReadFile(path); string(body) != original { //nolint:gosec // the test's own path
+			t.Errorf("%s: a refused migration rewrote the config:\n%s", name, body)
+		}
+	}
+}
+
+func TestAConfigMigratedOffEditableParametersLoadsItsTools(t *testing.T) {
+	path := configFile(t, `version = 17
+
+[tool.bash]
+host_network = "allow"
+
+[tool.commit]
+description = "commit a message"
+command = ["commit"]
+parameters = [
+    { name = "message", kind = "string", description = "the message", editable = true },
+]
+`)
+	if _, err := config.Load(path); err == nil {
+		t.Fatal("the config loaded before it was migrated")
+	}
+	if _, _, err := migrate.MigrateConfig(migrate.ConfigOptions{Path: path}); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := config.Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parameters := loaded.Tools["commit"].Parameters
+	if len(parameters) != 1 || parameters[0].Name != "message" || parameters[0].Description != "the message" {
+		t.Errorf("got parameters %+v", parameters)
+	}
+	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+		t.Errorf("the migrated config has unknown settings: %v", unknown)
+	}
+}
+
 func TestAConfigMigratedOffTheChangeColourLoadsWithNothingUnknown(t *testing.T) {
 	path := configFile(t, `version = 17
 
