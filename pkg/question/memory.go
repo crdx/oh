@@ -38,7 +38,6 @@ func (self *Broker) ask(
 	ctx context.Context,
 	question Question,
 	lapseAfter time.Duration,
-	hasLapse bool,
 ) (answer, error) {
 	question.Options = slices.Clone(question.Options)
 	for _, option := range question.Options {
@@ -55,7 +54,7 @@ func (self *Broker) ask(
 
 	finishWaiting := waiting.Begin(ctx)
 	defer finishWaiting()
-	request, gate := self.register(ctx, question, lapseAfter, hasLapse)
+	request, gate := self.register(ctx, question, lapseAfter)
 	hasGateToken := false
 	defer func() {
 		request.finishRequest()

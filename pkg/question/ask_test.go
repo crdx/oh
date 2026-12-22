@@ -365,3 +365,34 @@ func TestCancellationWithdrawsAQueuedQuestionBeforeItBecomesCurrent(t *testing.T
 		}
 	})
 }
+
+func TestAQuestionWithoutAPositiveLapseWaitsForItsAnswer(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		broker := question.NewBroker()
+		closeBroker := broker.Open()
+		defer closeBroker()
+
+		result := make(chan error, 1)
+		go func() {
+			_, err := broker.AskWithTimeout(question.WithBatch(t.Context()), question.Confirmation{Label: "Continue?"}.Question(), 0)
+			result <- err
+		}()
+		<-broker.Changes()
+
+		asked := broker.Current()
+		if _, hasCountdown := asked.Countdown(time.Now()); hasCountdown {
+			t.Error("a question without a lapse counts down")
+		}
+		time.Sleep(time.Hour)
+		synctest.Wait()
+		select {
+		case err := <-result:
+			t.Fatalf("the question ended on its own: %v", err)
+		default:
+		}
+		asked.Choose(0)
+		if err := <-result; err != nil {
+			t.Errorf("got %v", err)
+		}
+	})
+}

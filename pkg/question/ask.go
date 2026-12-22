@@ -40,7 +40,6 @@ type Request struct {
 	cancellation  <-chan struct{}
 	deadline      time.Time
 	lapseAfter    time.Duration
-	hasLapse      bool
 	batch         chan struct{}
 	presence      Presence
 	lapseMutex    sync.Mutex
@@ -60,7 +59,7 @@ func (self *Request) Countdown(at time.Time) (Countdown, bool) {
 	defer self.lapseMutex.Unlock()
 
 	var countdown Countdown
-	hasCountdown := self.hasLapse && !self.countedAt.IsZero()
+	hasCountdown := self.canLapse() && !self.countedAt.IsZero()
 	if hasCountdown {
 		countdown = Countdown{TimeLeft: self.lapseLeftAt(at), IsPaused: self.isPaused}
 	}
@@ -103,7 +102,11 @@ func (self *Request) hasExpired(at time.Time) bool {
 	self.lapseMutex.Lock()
 	defer self.lapseMutex.Unlock()
 
-	return self.hasLapse && !self.countedAt.IsZero() && self.lapseLeftAt(at) <= 0
+	return self.canLapse() && !self.countedAt.IsZero() && self.lapseLeftAt(at) <= 0
+}
+
+func (self *Request) canLapse() bool {
+	return self.lapseAfter > 0
 }
 
 func (self *Request) observe(at time.Time) time.Duration {
@@ -132,7 +135,7 @@ func (self *Request) observe(at time.Time) time.Duration {
 
 func (self *Request) start(at time.Time) {
 	self.startOnce.Do(func() {
-		if self.hasLapse {
+		if self.canLapse() {
 			self.lapseMutex.Lock()
 			self.lapseLeft = self.lapseAfter
 			self.countedAt = at
@@ -236,7 +239,7 @@ func (self *Broker) View() Presentation {
 }
 
 func (self *Broker) Ask(ctx context.Context, question Question) (int, error) {
-	result, err := self.ask(ctx, question, 0, false)
+	result, err := self.ask(ctx, question, 0)
 	return result.index, err
 }
 
@@ -245,7 +248,7 @@ func (self *Broker) AskWithTimeout(
 	question Question,
 	lapseAfter time.Duration,
 ) (int, error) {
-	result, err := self.ask(ctx, question, lapseAfter, true)
+	result, err := self.ask(ctx, question, lapseAfter)
 	return result.index, err
 }
 
@@ -253,22 +256,20 @@ func (self *Broker) register(
 	ctx context.Context,
 	question Question,
 	lapseAfter time.Duration,
-	hasLapse bool,
 ) (*Request, *memoryGate) {
 	request := &Request{
 		Question:      question,
 		options:       question.Options,
 		cancellation:  ctx.Done(),
 		lapseAfter:    lapseAfter,
-		hasLapse:      hasLapse,
 		presence:      self.presence,
 		currentSignal: make(chan struct{}),
 		answer:        make(chan answer, 1),
 	}
 	request.Question.Options = slices.Clone(question.Options)
 	request.finish = func() { self.finish(request) }
-	if hasLapse {
-		request.batch, _ = ctx.Value(batchKey{}).(chan struct{})
+	if request.canLapse() {
+		request.batch = batchOf(ctx)
 	}
 	if deadline, hasDeadline := ctx.Deadline(); hasDeadline {
 		request.deadline = deadline
@@ -327,6 +328,11 @@ func WithBatch(ctx context.Context) context.Context {
 	return context.WithValue(ctx, batchKey{}, make(chan struct{}))
 }
 
+func batchOf(ctx context.Context) chan struct{} {
+	batch, _ := ctx.Value(batchKey{}).(chan struct{})
+	return batch
+}
+
 func (self *Broker) abandonBatch(request *Request) {
 	if request.batch == nil {
 		return
@@ -347,7 +353,7 @@ func (self *Broker) abandonBatch(request *Request) {
 func (self *Request) waitForAnswer(ctx context.Context) (answer, error) {
 	var check <-chan time.Time
 	var timer *time.Timer
-	if self.hasLapse {
+	if self.canLapse() {
 		timer = time.NewTimer(self.observe(time.Now()))
 		check = timer.C
 		defer timer.Stop()
