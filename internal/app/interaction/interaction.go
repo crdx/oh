@@ -91,12 +91,7 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 			if !isOpen {
 				return
 			}
-			change = func() loopStep {
-				if !handler.OnKey(keypress) {
-					return stopLoop
-				}
-				return drawFrame
-			}
+			change = keyStep(handler, keypress)
 		case event, isRunning := <-handler.GetTurnEvents():
 			change = func() loopStep { return takeTurnEvent(handler, frames, event, isRunning) }
 		case <-resizeSignals:
@@ -161,17 +156,30 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 				changes = nil
 				continue
 			}
-			change = func() loopStep {
-				if !handler.OnChange(failure) {
-					return skipDraw
-				}
-				return drawFrame
-			}
+			change = changeStep(handler, failure)
 		}
 
 		if !presentEvent(handler, change, frames) {
 			return
 		}
+	}
+}
+
+func keyStep(handler Handler, keypress key.Key) func() loopStep {
+	return func() loopStep {
+		if !handler.OnKey(keypress) {
+			return stopLoop
+		}
+		return drawFrame
+	}
+}
+
+func changeStep(handler Handler, failure error) func() loopStep {
+	return func() loopStep {
+		if !handler.OnChange(failure) {
+			return skipDraw
+		}
+		return drawFrame
 	}
 }
 
