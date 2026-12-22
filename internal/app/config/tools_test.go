@@ -347,6 +347,71 @@ func TestASessionCanPreserveAnUngroupedCustomTool(t *testing.T) {
 	}
 }
 
+func TestACommandWrittenAsAStringIsAScript(t *testing.T) {
+	for name, test := range map[string]struct {
+		settings string
+		want     string
+	}{
+		"options": {`command = "./missing || true; echo $0 $1 $2"`, "script --city York"},
+		"protocol": {`protocol = "jsonl"
+command = '''
+read -r hello
+jq -c '{type: "goodbye", text: .arguments.city}' <<< "$hello"
+'''`, "York"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			output, err := runScriptTool(t, test.settings)
+			if err != nil || !strings.HasSuffix(output, test.want) {
+				t.Errorf("got %q, %v, want %q", output, err, test.want)
+			}
+		})
+	}
+}
+
+func TestAScriptStopsAtItsFirstFailure(t *testing.T) {
+	if output, err := runScriptTool(t, `command = "false; echo carried on"`); err == nil || strings.Contains(output, "carried on") {
+		t.Errorf("got %q, %v", output, err)
+	}
+}
+
+func runScriptTool(t *testing.T, settings string) (string, error) {
+	t.Helper()
+
+	config, _ := configWithACustomTool(t, "[tool.weather]\ndescription = \"report the weather\"\n"+
+		"parameters = [{ name = \"city\", kind = \"string\", description = \"the city\" }]\n"+settings+"\n")
+	tools, err := config.BuildCustomTools(command.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	call, err := tools[0].Parse(`{"city":"York"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := call.Exec(t.Context())
+	return strings.TrimSpace(result.Output), err
+}
+
+func TestACommandIsAScriptOrAnArrayOfWords(t *testing.T) {
+	for written, want := range map[string]string{
+		`command = 3`:         "command is not a script or an array of words",
+		`command = ["ls", 3]`: "command is not a script or an array of words",
+		`command = " "`:       "command is empty",
+	} {
+		directory := t.TempDir()
+		path := filepath.Join(directory, "config.toml")
+		if err := writeConfigFile(path, "[tool.weather]\ndescription = \"report the weather\"\n"+written+"\n"); err != nil {
+			t.Fatal(err)
+		}
+		config, err := Load(path)
+		if err == nil {
+			_, err = config.BuildCustomTools(command.Options{})
+		}
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: got %v, want %q", written, err, want)
+		}
+	}
+}
+
 func TestACustomToolGroupIsOneLowercaseLetter(t *testing.T) {
 	for _, group := range []string{"ab", "A", "é"} {
 		t.Run(group, func(t *testing.T) {

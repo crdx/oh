@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -32,7 +33,7 @@ type ToolConfig struct {
 	IsBackgroundable *bool             `toml:"background"`
 	HostNetwork      Permission        `toml:"host_network"`
 	Description      string            `toml:"description"`
-	Command          []string          `toml:"command"`
+	Command          ToolCommand       `toml:"command"`
 	Parameters       []CustomParameter `toml:"parameters"`
 	Subject          string            `toml:"subject"`
 	Timeout          time.Duration     `toml:"timeout"`
@@ -42,6 +43,13 @@ type ToolConfig struct {
 	Group            string            `toml:"group"`
 	Version          int               `toml:"version"`
 }
+
+type ToolCommand []string
+
+const (
+	scriptName    = "script"
+	notAPathStart = " "
+)
 
 type Permission struct {
 	Rule    string
@@ -55,6 +63,30 @@ type CustomParameter struct {
 	Values      []string `toml:"values"`
 	Example     string   `toml:"example"`
 	IsOptional  bool     `toml:"optional"`
+}
+
+func (self *ToolCommand) UnmarshalTOML(value any) error {
+	switch setting := value.(type) {
+	case string:
+		*self = nil
+		if strings.TrimSpace(setting) != "" {
+			*self = ToolCommand{"bash", "-euo", "pipefail", "-c", notAPathStart + setting, scriptName}
+		}
+		return nil
+	case []any:
+		words := make(ToolCommand, len(setting))
+		for at, word := range setting {
+			text, isText := word.(string)
+			if !isText {
+				return errors.New(tr.ToolCommandType)
+			}
+			words[at] = text
+		}
+		*self = words
+		return nil
+	default:
+		return errors.New(tr.ToolCommandType)
+	}
 }
 
 func (self *Permission) UnmarshalTOML(value any) error {

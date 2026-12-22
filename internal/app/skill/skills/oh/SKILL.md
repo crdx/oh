@@ -323,7 +323,7 @@ The command runs on the host, in the workspace directory. The sandbox does not c
 |---------------|------------------------------------------------------------------|
 | `version`     | positive compatibility version; `1` by default                   |
 | `description` | what the tool does; required                                     |
-| `command`     | the executable and its fixed arguments; required                 |
+| `command`     | a bash script, or an array to run as a command; required         |
 | `parameters`  | the arguments the model supplies, each one a table               |
 | `subject`     | the primary parameter; the first by default                      |
 | `timeout`     | the limit for one call; `30s` by default and unlimited as a task |
@@ -367,7 +367,24 @@ parameters = [
 ]
 ```
 
-oh resolves the first word of `command` against the config file when the word holds a `/`. It resolves a later word the same way when the word starts with `./` or `../`. It leaves a bare word to `PATH`. A command oh cannot find stops startup. The message names the config file and the tool.
+Write `command` as a string to hold a whole script in the config. oh runs it with bash in the workspace, under `set -euo pipefail`. Its first argument is `$1`. oh keeps standard input open, so take the `hello` with `read -r` and never read to the end:
+
+```toml
+[tool.panel]
+description = "show text beside the conversation"
+protocol = "jsonl"
+command = '''
+read -r hello
+jq -c '.arguments | {type: "frame", title, text}' <<< "$hello"
+echo '{"type":"goodbye","text":"shown"}'
+'''
+parameters = [
+    { name = "title", kind = "string", description = "the title" },
+    { name = "text", kind = "string", description = "what to show" },
+]
+```
+
+In an array, oh resolves the first word against the config file when the word holds a `/`. It resolves a later word the same way when the word starts with `./` or `../`. It leaves a bare word to `PATH`. A command oh cannot find stops startup. The message names the config file and the tool.
 
 ### The Tool Protocol
 

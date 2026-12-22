@@ -490,6 +490,7 @@ const (
 	PermissionShape      = "%s is not a rule or a table"                                                   // as in "permission is not a rule or a table"
 	TimeoutOnlyWhenRule  = "%s applies only when %s is %q"                                                 // as in `timeout applies only when rule is "ask"`
 	UngroupedDenial      = "%s has no effect without a group; add a group or remove the setting"           // as in "granted = false has no effect without a group; …"
+	ToolCommandType      = "command is not a script or an array of words"                                  // when a custom tool command is neither text nor an array of text
 	GroupLetter          = "group %q is not one lowercase letter"                                          // when a custom tool group is not a letter
 	OnlyForBash          = "%s is only valid for bash"                                                     // as in "tool.read.host_network is only valid for bash"
 	ReservedParameter    = "parameter %s is reserved for task execution"                                   // when a backgroundable tool names a reserved parameter

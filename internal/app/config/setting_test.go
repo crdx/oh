@@ -80,7 +80,7 @@ func TestACommandLineSettingMaySetWhatAWorkspaceMayNot(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if command := settings.Tools["weather"].Command; !slices.Equal(command, []string{"forecast"}) {
+	if command := settings.Tools["weather"].Command; !slices.Equal(command, ToolCommand{"forecast"}) {
 		t.Errorf("got weather command %#v", command)
 	}
 }
@@ -103,7 +103,7 @@ func TestACommandLineSettingKeepsTheRestOfACustomTool(t *testing.T) {
 	if notify.Description != "Send a notification." {
 		t.Errorf("got description %q", notify.Description)
 	}
-	if !slices.Equal(notify.Command, []string{"notify", "--quiet"}) {
+	if !slices.Equal(notify.Command, ToolCommand{"notify", "--quiet"}) {
 		t.Errorf("got command %#v", notify.Command)
 	}
 	if !notify.IsGranted {
