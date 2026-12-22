@@ -45,6 +45,7 @@ func answerFrom(ctx context.Context, keys <-chan key.Key, resizes <-chan os.Sign
 	defer cancel()
 	control := &Control{Broker: NewBroker()}
 	defer control.Open()()
+	screen.ReportStatus(output.BuildBlockedStatus(prompt.Label))
 
 	answers := make(chan error, 1)
 	go func() { answers <- control.Broker.Ask(ctx, permission.Setting{}, prompt) }()

@@ -1,0 +1,60 @@
+=== a custom tool approval ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]7501;state=blocked:kind=permission:app=oh:msg=UnVuIHRoZSBjb21taXQgdG9vbD8=\e\\
+\e]7501;state=working:app=oh\e\\
+\e]9;4;0\e\\
+\e]7501;state=done:app=oh\e\\
+=== a custom tool approval with a long question ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPyBDb21taXQgdGhlc2UgZmlsZXM/IENvbW1pdCB0aGVzZSBmaWxlcz8gQ29tbWl0IHRoZXNlIGZpbGVzPyBDb21taXQgdGhlc2UgZmlsZXM/IENvbW1pdCB0aGVzZSBmaWxlcz8gQ29tbWl0IHRoZXNlIGZpbGVzPyBDb21taXQgdGhlc2UgZmlsZXM/4oCm\e\\
+\e]7501;state=working:app=oh\e\\
+\e]9;4;0\e\\
+\e]7501;state=done:app=oh\e\\
+=== a failed turn ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]9;4;0\e\\
+\e]7501;state=error:app=oh\e\\
+=== a lookup approval ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]7501;state=blocked:kind=permission:app=oh:msg=TG9vayB0aGlzIHVwIG9uIHRoZSB3ZWI/\e\\
+\e]7501;state=working:app=oh\e\\
+\e]9;4;0\e\\
+\e]7501;state=done:app=oh\e\\
+=== a queued message ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]9;4;0\e\\
+\e]7501;state=done:app=oh\e\\
+=== a subagent outliving the turn ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]9;4;0\e\\
+\e]7501;state=done:app=oh\e\\
+=== an answered turn ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]9;4;0\e\\
+\e]7501;state=done:app=oh\e\\
+=== an interrupted turn ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]9;4;0\e\\
+\e]7501;state=idle:app=oh\e\\
+=== quitting ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]9;4;0\e\\
+\e]7501;state=clear\e\\

@@ -18,3 +18,4 @@ It found the loader in config.go, but it could not take my second question.\e[?2
 \e[3m\e[38;2;150;152;150mFinding where the config loads\e[0m\e[0m send \e[38;2;192;128;80mtame-adder\e[0m\e[K\r\e[46C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mFinding where the config loads\e[0m\e[0m send \e[38;2;192;128;80mtame-adder\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mtame-adder cannot take a follow-up: /revoked is no…\e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 It cannot take a follow-up until I can read /revoked again.\e[K\r\e[59C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[59C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\

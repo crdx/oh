@@ -120,7 +120,7 @@ Nothing moved.
 Nothing moved.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m run whatever you like                                                                              \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -131,9 +131,9 @@ Nothing moved.\r
 \e[38;2;207;173;0m[#1] Error: upstream said no\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
 Noth\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing move\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing moved.\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[14C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m run whatever you like                                                                              \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -144,9 +144,9 @@ Noth\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing\e[K\r\e[7C\e[?25h\e[?20
 \e[38;2;207;173;0m[#1] Error: upstream said no\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
 Nothing moved.\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[14C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m run whatever you like                                                                              \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -157,7 +157,7 @@ Nothing moved.\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[14C\e[?25h\e[?202
 \e[38;2;207;173;0m[#1] Error: upstream said no\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
 Noth\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing move\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing moved.\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[14C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m run        \e[0m\r

@@ -122,16 +122,22 @@ func TestAnEscapeCodeIsNotWrittenToRedirectedOutput(t *testing.T) {
 	}
 }
 
-func TestProgressReportsAnIndeterminateTurnAndClearsIt(t *testing.T) {
+func TestAStatusIsReportedOnceBesideTheProgressItImplies(t *testing.T) {
+	const (
+		working = "\x1b]7501;state=working:app=oh\x1b\\"
+		blocked = "\x1b]7501;state=blocked:kind=permission:app=oh:msg=RmV0Y2ggdGhpcyBwYWdlPw==\x1b\\"
+		done    = "\x1b]7501;state=done:app=oh\x1b\\"
+	)
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true}
 
-	screen.ReportProgress(true)
-	screen.ReportProgress(true)
-	screen.ReportProgress(false)
+	for _, status := range []Status{WorkingStatus, WorkingStatus, BuildBlockedStatus("Fetch this page?"), WorkingStatus, DoneStatus} {
+		screen.ReportStatus(status)
+	}
 
-	if got, want := screenOutput.String(), progressIndeterminate+progressClear; got != want {
-		t.Errorf("got progress report %q, want %q", got, want)
+	want := progressIndeterminate + working + blocked + working + progressClear + done
+	if got := screenOutput.String(); got != want {
+		t.Errorf("got status reports %q, want %q", got, want)
 	}
 }
 
@@ -139,7 +145,7 @@ func TestProgressIsAnnouncedAgainWhileATurnRuns(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true}
 
-	screen.ReportProgress(true)
+	screen.ReportStatus(WorkingStatus)
 	screenOutput.Reset()
 
 	screen.RefreshProgress()
@@ -160,26 +166,26 @@ func TestProgressIsNotAnnouncedAgainBetweenTurns(t *testing.T) {
 	}
 }
 
-func TestProgressIsNotWrittenToRedirectedOutput(t *testing.T) {
+func TestAStatusIsNotWrittenToRedirectedOutput(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := New(screenOutput)
 
-	screen.ReportProgress(true)
+	screen.ReportStatus(WorkingStatus)
 
 	if screenOutput.Len() != 0 {
-		t.Errorf("expected no progress report, got %q", screenOutput.String())
+		t.Errorf("expected no status report, got %q", screenOutput.String())
 	}
 }
 
-func TestReleaseClearsActiveProgress(t *testing.T) {
+func TestReleaseClearsTheStatus(t *testing.T) {
 	screen, screenOutput := screenWithInput()
-	screen.ReportProgress(true)
+	screen.ReportStatus(WorkingStatus)
 	screenOutput.Reset()
 
 	screen.Release(false)
 
-	if got := screenOutput.String(); !strings.Contains(got, progressClear) {
-		t.Errorf("expected progress to be cleared, got %q", got)
+	if got := screenOutput.String(); !strings.Contains(got, progressClear+"\x1b]7501;state=clear\x1b\\") {
+		t.Errorf("expected the status to be cleared, got %q", got)
 	}
 }
 

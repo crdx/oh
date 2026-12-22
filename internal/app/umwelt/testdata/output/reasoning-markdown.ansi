@@ -1072,7 +1072,7 @@ The read came first, and the file holds \e[38;2;192;128;80mone\e[0m.
 The read came first, and the file holds \e[38;2;192;128;80mone\e[0m.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m think about it in markdown before you answer                                                       \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -1094,9 +1094,9 @@ The read came first, and the file holds \e[38;2;192;128;80mone\e[0m.\r
 \e[3m\e[38;2;150;152;150mthese.\e[0m\e[0m\e[K\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read cam\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came fi\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first,\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the fil\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the file ho\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the file holds\e[K\r\e[39C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the file holds `one\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the file holds \e[38;2;192;128;80mone\e[0m.\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[44C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m think about it in markdown before you answer                                                       \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -1118,9 +1118,9 @@ The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read\e[K\r\e[8C\e[?25h\e[?20
 \e[3m\e[38;2;150;152;150mthese.\e[0m\e[0m\e[K\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The read came first, and the file holds \e[38;2;192;128;80mone\e[0m.\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[44C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m think about it in markdown before you answer                                                       \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -1142,7 +1142,7 @@ The read came first, and the file holds \e[38;2;192;128;80mone\e[0m.\e[K\r\e[44C
 \e[3m\e[38;2;150;152;150mthese.\e[0m\e[0m\e[K\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[6C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read cam\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came fi\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first,\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the fil\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the file ho\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the file holds\e[K\r\e[39C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the file holds `one\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe read came first, and the file holds \e[38;2;192;128;80mone\e[0m.\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[44C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m think      \e[0m\r

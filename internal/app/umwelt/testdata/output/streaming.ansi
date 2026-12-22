@@ -562,7 +562,7 @@ And a nested list, whose markers arrive before the items they introduce:\r
 That is the lot.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m show me how to count the go files                                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -594,9 +594,9 @@ And\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAnd a ne\e[K\r\e[8C\e[?25h\e[?20
 \e[38;2;192;128;80m• \e[0mgr\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep w\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tre\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tree fo\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tree for a\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tree for a patt\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tree for a pattern\e[K\r\e[35C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 Tha\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the lot\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the lot.\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[16C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m show me how to count the go files                                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -628,9 +628,9 @@ And a nested list, whose markers arrive before the items they introduce:\e[K\r
 \e[38;2;192;128;80m• \e[0mgrep walks the tree for a pattern\e[K\r\e[35C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 That is the lot.\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[16C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m show me how to count the go files                                                                  \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -662,7 +662,7 @@ And\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAnd a ne\e[K\r\e[8C\e[?25h\e[?20
 \e[38;2;192;128;80m• \e[0mgr\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep w\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tre\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tree fo\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tree for a\e[K\r\e[27C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tree for a patt\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;192;128;80m• \e[0mgrep walks the tree for a pattern\e[K\r\e[35C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 Tha\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the lot\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the lot.\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[16C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m show me    \e[0m\r

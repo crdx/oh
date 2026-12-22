@@ -12,3 +12,4 @@ It clips it, and marks the clipping.\e[?25h\e[?2026l\r
 \r\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m work \e[38;2;192;128;80mwork\e[0m\e[K\r\e[22C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m work \e[38;2;192;128;80mwork\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 It wraps now.\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[13C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\

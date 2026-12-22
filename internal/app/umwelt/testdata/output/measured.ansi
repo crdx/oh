@@ -303,7 +303,7 @@ Here is a script, and a pattern beside it:\r
 That is one call of every kind the umwelt knows how to measure.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m do one of everything so I can see what each call says about itself                                 \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -326,9 +326,9 @@ Here\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere is\e[K\r\e[7C\e[?25h\e[?20
 \e[38;2;150;152;150m^\e[0m\e[K\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|typ\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|type)\\s\e[0m\e[K\r\e[17C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|type)\\s+\\w{\e[0m\e[K\r\e[21C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|type)\\s+\\w{3,12\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|type)\\s+\\w{3,12}\\(\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 That\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of ever\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every ki\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind t\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the u\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwel\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt kn\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows how\e[K\r\e[51C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows how to m\e[K\r\e[56C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows how to measu\e[K\r\e[60C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows how to measure.\e[K\r\e[63C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[63C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m do one of everything so I can see what each call says about itself                                 \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -351,9 +351,9 @@ Here is a script, and a pattern beside it:\e[K\r\e[42C\e[?25h\e[?2026l\e[?2026h\
 \e[38;2;150;152;150m^\\s*(func|type)\\s+\\w{3,12}\\(\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 That is one call of every kind the umwelt knows how to measure.\e[K\r\e[63C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[63C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m do one of everything so I can see what each call says about itself                                 \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -376,7 +376,7 @@ Here\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rHere is\e[K\r\e[7C\e[?25h\e[?20
 \e[38;2;150;152;150m^\e[0m\e[K\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(\e[0m\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func\e[0m\e[K\r\e[9C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|typ\e[0m\e[K\r\e[13C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|type)\\s\e[0m\e[K\r\e[17C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|type)\\s+\\w{\e[0m\e[K\r\e[21C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|type)\\s+\\w{3,12\e[0m\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\s*(func|type)\\s+\\w{3,12}\\(\e[0m\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 That\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of ever\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every ki\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind t\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the u\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwel\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt kn\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows how\e[K\r\e[51C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows how to m\e[K\r\e[56C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows how to measu\e[K\r\e[60C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is one call of every kind the umwelt knows how to measure.\e[K\r\e[63C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[63C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m do one of  \e[0m\r

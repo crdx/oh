@@ -347,7 +347,7 @@ The build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read 
 The build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to come first.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m think it through while the build finishes                                                          \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
@@ -357,9 +357,9 @@ The build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read 
 \e[3m\e[38;2;150;152;150mcom\e[0m\e[0m\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mcome fi\e[0m\e[0m\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mcome first.\e[0m\e[0m\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe buil\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build fa\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an u\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undef\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined `ge\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined `getWid\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m,\e[K\r\e[42C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and\e[K\r\e[46C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the\e[K\r\e[50C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the rea\e[K\r\e[54C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read ha\e[K\r\e[58C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to\e[K\r\e[62C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to com\e[K\r\e[66C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to come fi\e[K\r\e[70C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to come first.\e[K\r\e[74C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[74C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m think it through while the build finishes                                                          \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
@@ -369,9 +369,9 @@ The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe buil\e[K\r\e[8C\e[?25h\e[?20
 \e[3m\e[38;2;150;152;150mcome first.\e[0m\e[0m\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to come first.\e[K\r\e[74C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[74C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m think it through while the build finishes                                                          \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
@@ -381,7 +381,7 @@ The build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read 
 \e[3m\e[38;2;150;152;150mcom\e[0m\e[0m\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mcome fi\e[0m\e[0m\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mcome first.\e[0m\e[0m\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe buil\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build fa\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an u\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undef\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined `ge\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined `getWid\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m,\e[K\r\e[42C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and\e[K\r\e[46C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the\e[K\r\e[50C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the rea\e[K\r\e[54C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read ha\e[K\r\e[58C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to\e[K\r\e[62C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to com\e[K\r\e[66C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to come fi\e[K\r\e[70C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe build failed on an undefined \e[38;2;192;128;80mgetWidth\e[0m, and the read has to come first.\e[K\r\e[74C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[74C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m think it   \e[0m\r

@@ -25,6 +25,7 @@ The terminal emulator is full of features we can use to enhance the experience. 
 - OSC 66 text sizing so we can see our session mascot in all its glory
 - ?2026 synchronised output for tear-free repainting
 - OSC 9;4 progress indicators so you know when work is happening
+- OSC 7501 program status so the terminal knows when a question is waiting for you
 - OSC 99 desktop notifications so you know when work is done
 - ?1004 focus reporting so desktop notifications don't send pointlessly
 - OSC 8 hyperlinks for everything linkable

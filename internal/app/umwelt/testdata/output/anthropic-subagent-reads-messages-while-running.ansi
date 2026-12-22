@@ -23,3 +23,4 @@ Both answered everything they were sent.\e[?25h\e[?2026l\r
 \r\e[3m\e[38;2;150;152;150mReading subagent output\e[0m\e[0m cat \e[38;2;192;128;80mall\e[0m\e[K\r\e[31C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mReading subagent output\e[0m\e[0m cat \e[38;2;192;128;80mall\e[0m \e[38;2;150;152;150m8L ~200t\e[0m\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Both are done.\e[K\r\e[14C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[14C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\

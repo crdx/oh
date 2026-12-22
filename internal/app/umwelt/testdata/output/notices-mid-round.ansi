@@ -700,7 +700,7 @@ All five previews are up.
 All five previews are up.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m forward the five preview ports                                                                     \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -720,9 +720,9 @@ All five previews are up.\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 All\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five pre\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five preview\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews ar\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews are up\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews are up.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m forward the five preview ports                                                                     \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -742,9 +742,9 @@ All\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five\e[K\r\e[8C\e[?25h\e[?20
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 All five previews are up.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m forward the five preview ports                                                                     \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -764,7 +764,7 @@ All five previews are up.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 All\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five pre\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five preview\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews ar\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews are up\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAll five previews are up.\e[K\r\e[25C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[25C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m forward    \e[0m\r

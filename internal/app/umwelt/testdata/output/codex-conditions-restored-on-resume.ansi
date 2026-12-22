@@ -22,3 +22,4 @@ There is no IPv6 here, so 127.0.0.1 instead.\e[?25h\e[?2026l\e[?2026h\e[?25l\e[?
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r
 ::1 answers now.\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[16C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\

@@ -730,7 +730,7 @@ two\r
 three\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m what does the accented file say? 🖊                                                                 \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -767,9 +767,9 @@ A\e[K\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAnd a\e[K\r\e[5C\e[?25h\e[?2026l\e
 o\e[K\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\rone\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 two\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 thr\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rthree\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m what does the accented file say? 🖊                                                                 \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -806,9 +806,9 @@ And a result that came back with Windows line endings:\e[K\r\e[54C\e[?25h\e[?202
 one\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 two\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 three\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m what does the accented file say? 🖊                                                                 \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -845,7 +845,7 @@ A\e[K\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\rAnd a\e[K\r\e[5C\e[?25h\e[?2026l\e
 o\e[K\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\rone\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 two\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 thr\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rthree\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m what does  \e[0m\r

@@ -945,7 +945,7 @@ And a pattern with a unicode class in it:\r
 \e[38;2;150;152;150m^\\p{Lu}\\w{2,8}(?:-\\d+)?$\e[0m\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m show me every kind of formatting you can draw                                                      \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -1028,9 +1028,9 @@ And a pattern with a unicode class in it:\e[K\r
 \e[K\r
 `\e[K\r\e[1C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p\e[0m\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p{Lu}\e[0m\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p{Lu}\\w{2\e[0m\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p{Lu}\\w{2,8}(\e[0m\e[K\r\e[15C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p{Lu}\\w{2,8}(?:-\\\e[0m\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p{Lu}\\w{2,8}(?:-\\d+)?\e[0m\e[K\r\e[23C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p{Lu}\\w{2,8}(?:-\\d+)?$\e[0m\e[K\r
 \e[38;2;150;152;150m``\e[0m\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[K\e[1A\r\e[24C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m show me every kind of formatting you can draw                                                      \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -1112,9 +1112,9 @@ A script with a bit of everything in it:\e[K\r
 And a pattern with a unicode class in it:\e[K\r
 \e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[38;2;150;152;150m^\\p{Lu}\\w{2,8}(?:-\\d+)?$\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[24C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m show me every kind of formatting you can draw                                                      \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -1197,7 +1197,7 @@ And a pattern with a unicode class in it:\e[K\r\e[41C\e[?25h\e[?2026l\e[?2026h\e
 \e[K\r
 \e[38;2;150;152;150m^\\p\e[0m\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p{Lu}\\w{2\e[0m\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p{Lu}\\w{2,8}(?:-\\\e[0m\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38;2;150;152;150m^\\p{Lu}\\w{2,8}(?:-\\d+)?$\e[0m\e[K\r
 \e[38;2;150;152;150m``\e[0m\e[K\r\e[2C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[K\e[1A\r\e[24C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m show me    \e[0m\r

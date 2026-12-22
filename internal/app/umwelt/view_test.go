@@ -350,7 +350,7 @@ func streamTogglingAt(t *testing.T, rig *replayRig, entries []replayEntry, point
 	t.Helper()
 
 	rig.chat.currentTurn = Turn{Stream: testRunningTurnStream(), painter: rig.chat.newPainter(true)}
-	rig.chat.screen.ReportProgress(true)
+	rig.chat.screen.ReportStatus(output.WorkingStatus)
 
 	for index, entry := range entries {
 		event := *entry.Event
@@ -381,7 +381,7 @@ func streamTogglingAt(t *testing.T, rig *replayRig, entries []replayEntry, point
 		rig.chat.redraw()
 	}
 	rig.chat.screen.End()
-	rig.chat.screen.ReportProgress(false)
+	rig.chat.screen.ReportStatus(output.DoneStatus)
 
 	return rig.drawn()
 }

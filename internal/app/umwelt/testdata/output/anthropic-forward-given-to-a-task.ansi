@@ -24,3 +24,4 @@ Port 8080 now belongs to docs.\e[?25h\e[?2026l\r
 \r\e[3m\e[38;2;150;152;150mForwarding port\e[0m\e[0m forward \e[38;2;192;128;80mapi:8080\e[0m\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mForwarding port\e[0m\e[0m forward \e[38;2;192;128;80mapi:8080\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mport 8080 is already forwarded\e[0m\e[K\r\e[65C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[65C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Port 8080 stays with docs.\e[K\r\e[26C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[26C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\

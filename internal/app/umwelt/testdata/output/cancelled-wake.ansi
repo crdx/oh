@@ -1,6 +1,6 @@
 === experimental host command ===
 \e[38;2;207;173;0mTurn stopped (user pressed escape).\e[0m\r
-\e]99;;oh — project: Background results are waiting. The turn remains cancelled. Send a message or double-enter to resume.\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e]7501;state=idle:app=oh\e\\\e]99;;oh — project: Background results are waiting. The turn remains cancelled. Send a message or double-enter to resume.\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m ⏳ The user ran the following command on the host:                                                 \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
@@ -18,8 +18,8 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[?25h\e[?2026l
 === subagent completion ===
-\e]9;4;3\e\\\e]9;4;0\e\\\e[38;2;207;173;0mTurn stopped (user pressed escape).\e[0m\r
-\e]99;;oh — project: Background results are waiting. The turn remains cancelled. Send a message or double-enter to resume.\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;207;173;0mTurn stopped (user pressed escape).\e[0m\r
+\e]9;4;0\e\\\e]7501;state=idle:app=oh\e\\\e]99;;oh — project: Background results are waiting. The turn remains cancelled. Send a message or double-enter to resume.\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m ⏳ \e[38;2;192;128;80madder\e[0m\e[48;2;48;58;67m \e[38;2;150;152;150m🐍\e[0m\e[48;2;48;58;67m \e[38;2;76;154;44m✓\e[0m\e[48;2;48;58;67m                                                                                      \e[0m\r
 \e[48;2;48;58;67m                                                                               \e[38;2;150;152;150mdouble-enter to send\e[0m\e[48;2;48;58;67m \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -28,8 +28,8 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[?25h\e[?2026l
 === subagent message ===
-\e]9;4;3\e\\\e]9;4;0\e\\\e[38;2;207;173;0mTurn stopped (user pressed escape).\e[0m\r
-\e]99;;oh — project: Background results are waiting. The turn remains cancelled. Send a message or double-enter to resume.\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;207;173;0mTurn stopped (user pressed escape).\e[0m\r
+\e]9;4;0\e\\\e]7501;state=idle:app=oh\e\\\e]99;;oh — project: Background results are waiting. The turn remains cancelled. Send a message or double-enter to resume.\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m ⏳ \e[38;2;192;128;80madder\e[0m\e[48;2;48;58;67m \e[38;2;150;152;150m🐍\e[0m\e[48;2;48;58;67m \e[38;2;150;152;150minterjected\e[0m\e[48;2;48;58;67m                                                                            \e[0m\r
 \e[48;2;48;58;67m                                                                               \e[38;2;150;152;150mdouble-enter to send\e[0m\e[48;2;48;58;67m \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -39,7 +39,7 @@
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[?25h\e[?2026l
 === task ===
 \e[38;2;207;173;0mTurn stopped (user pressed escape).\e[0m\r
-\e]99;;oh — project: Background results are waiting. The turn remains cancelled. Send a message or double-enter to resume.\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e]7501;state=idle:app=oh\e\\\e]99;;oh — project: Background results are waiting. The turn remains cancelled. Send a message or double-enter to resume.\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m ⏳ \e[38;2;192;128;80mbuild\e[0m\e[48;2;48;58;67m \e[38;2;150;152;150m(bash)\e[0m\e[48;2;48;58;67m \e[38;2;204;102;102m✗\e[0m\e[48;2;48;58;67m \e[38;2;204;102;102mexited 2\e[0m\e[48;2;48;58;67m                                                                         \e[0m\r
 \e[48;2;48;58;67m                                                                               \e[38;2;150;152;150mdouble-enter to send\e[0m\e[48;2;48;58;67m \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r

@@ -608,7 +608,7 @@ func TestAQuestionIgnoresOtherKeys(t *testing.T) {
 	}()
 	<-broker.GetChanges()
 
-	self := &App{approvals: approval.Control{Broker: broker}}
+	self := &App{screen: output.New(&bytes.Buffer{}), approvals: approval.Control{Broker: broker}}
 	self.onApprovalChange()
 	pressApproval(self, key.Key{Code: key.Rune, Value: 'x'})
 	pressApproval(self, undoKey('d'))
@@ -638,7 +638,7 @@ func TestFocusChangesAreTrackedWhileAQuestionStands(t *testing.T) {
 	restoreTerminal := trackedTerminal.Begin(caps.Read)
 	defer restoreTerminal()
 
-	self := &App{approvals: approval.Control{Broker: broker}, terminal: trackedTerminal}
+	self := &App{screen: output.New(&bytes.Buffer{}), approvals: approval.Control{Broker: broker}, terminal: trackedTerminal}
 	self.onApprovalChange()
 	self.onKey(nil, nil, key.Key{Code: key.FocusOut})
 	if self.terminal.IsFocused() {
@@ -661,7 +661,7 @@ func TestEveryQuestionSendsOneDesktopNotification(t *testing.T) {
 	defer closeBroker()
 
 	var notified []string
-	self := &App{approvals: approval.Control{Broker: broker}}
+	self := &App{screen: output.New(&bytes.Buffer{}), approvals: approval.Control{Broker: broker}}
 	self.approvals.Announce = func(prompt approval.Prompt) func() {
 		notified = append(notified, prompt.Label)
 		return nil
@@ -708,7 +708,7 @@ func standingQuestionWithFocus(t *testing.T, notified *[]string) *App {
 	trackedTerminal := terminal.New(io.Discard, work.At("/workspace"))
 	t.Cleanup(trackedTerminal.Begin(caps.Read))
 
-	self := &App{approvals: approval.Control{Broker: broker}, terminal: trackedTerminal}
+	self := &App{screen: output.New(&bytes.Buffer{}), approvals: approval.Control{Broker: broker}, terminal: trackedTerminal}
 	self.approvals.Announce = func(prompt approval.Prompt) func() {
 		*notified = append(*notified, prompt.Label)
 		return nil
@@ -5858,6 +5858,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"terminal-workspace":       {".txt"},
 		"theme-reload":             {".ansi", ".screen"},
 		"timed-approvals":          {".ansi", ".screen"},
+		"terminal-status":          {".ansi"},
 		"tool-approvals":           {".ansi", ".screen"},
 		"config-reload-recovery":   {".screen"},
 		"tool-availability":        {".ansi", ".screen"},
@@ -9023,7 +9024,7 @@ func streamThroughHoldingTheNotice(t *testing.T, rig *replayRig, entries []repla
 	t.Helper()
 
 	rig.chat.currentTurn = Turn{Stream: testRunningTurnStream(), painter: rig.chat.newPainter(true)}
-	rig.chat.screen.ReportProgress(true)
+	rig.chat.screen.ReportStatus(output.WorkingStatus)
 
 	var held *agent.Event
 
@@ -9057,7 +9058,7 @@ func streamThroughHoldingTheNotice(t *testing.T, rig *replayRig, entries []repla
 
 	rig.chat.currentTurn.painter.Close(dynamic.Done)
 	rig.chat.screen.End()
-	rig.chat.screen.ReportProgress(false)
+	rig.chat.screen.ReportStatus(output.DoneStatus)
 
 	return rig.drawn()
 }
@@ -10119,7 +10120,7 @@ func streamThrough(t *testing.T, rig *replayRig, entries []replayEntry) string {
 	t.Helper()
 
 	startStreamedTurn(rig)
-	rig.chat.screen.ReportProgress(true)
+	rig.chat.screen.ReportStatus(output.WorkingStatus)
 
 	var previous *agent.Event
 	for _, entry := range entries {
@@ -10149,7 +10150,7 @@ func streamThrough(t *testing.T, rig *replayRig, entries []replayEntry) string {
 		rig.chat.redraw()
 	}
 	rig.chat.screen.End()
-	rig.chat.screen.ReportProgress(false)
+	rig.chat.screen.ReportStatus(output.DoneStatus)
 
 	return rig.drawn()
 }
@@ -10238,8 +10239,8 @@ func replayThenRelease(t *testing.T, openRig func(*testing.T) *replayRig, entrie
 	t.Helper()
 
 	rig := openRig(t)
-	rig.chat.screen.ReportProgress(true)
-	rig.chat.screen.ReportProgress(true)
+	rig.chat.screen.ReportStatus(output.WorkingStatus)
+	rig.chat.screen.ReportStatus(output.WorkingStatus)
 	rig.load(entries)
 	rig.chat.replay()
 	rig.chat.screen.DrawFooter([]string{footerPrompt}, 0, len(footerPrompt))
@@ -10252,7 +10253,7 @@ func replayThenRefreshProgress(t *testing.T, openRig func(*testing.T) *replayRig
 	t.Helper()
 
 	rig := openRig(t)
-	rig.chat.screen.ReportProgress(true)
+	rig.chat.screen.ReportStatus(output.WorkingStatus)
 	rig.load(entries)
 	rig.chat.replay()
 	rig.chat.screen.DrawFooter([]string{footerPrompt}, 0, len(footerPrompt))

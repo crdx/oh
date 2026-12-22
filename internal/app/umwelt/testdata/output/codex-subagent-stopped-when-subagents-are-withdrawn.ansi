@@ -22,3 +22,4 @@ tame-alpaca named the build tool; tame-adder stopped when subagents went.\e[?25h
 \e[3m\e[38;2;150;152;150mNaming the tool that runs tests\e[0m\e[0m spawn \e[38;2;192;128;80msubagent · codex/gpt-5.6-sol@medium\e[0m\e[K\r\e[73C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mNaming the tool that runs tests\e[0m\e[0m spawn \e[38;2;192;128;80msubagent · codex/gpt-5.6-sol@medium\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102msubagents not granted\e[0m\e[K\r\e[97C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[97C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Subagents are refused until you grant them with ctrl+x s.\e[K\r\e[57C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[57C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\

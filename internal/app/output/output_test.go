@@ -342,7 +342,7 @@ func TestAnAppendOnlyScreenWritesNoEscapeSequences(t *testing.T) {
 
 	screen := appendOnlyScreen(&screenOutput)
 	screen.BeginEditing()
-	screen.ReportProgress(true)
+	screen.ReportStatus(output.WorkingStatus)
 	screen.DrawArrivingReasoning([]string{"thinking"}, 1)
 	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"answered"}))
 	screen.DrawFooter([]string{"input"}, 0, 0)

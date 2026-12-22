@@ -732,7 +732,7 @@ One tracked file has changed and \e[38;2;192;128;80mnotes.txt\e[0m is not tracke
 The push was refused. Pull first, then push again.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m see what the working tree looks like                                                               \e[0m\r
@@ -766,9 +766,9 @@ One\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rOne trac\e[K\r\e[8C\e[?25h\e[?20
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was ref\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pu\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull f\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, th\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, then p\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, then push\e[K\r\e[43C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, then push agai\e[K\r\e[48C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, then push again.\e[K\r\e[50C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[50C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m see what the working tree looks like                                                               \e[0m\r
@@ -802,9 +802,9 @@ One tracked file has changed and \e[38;2;192;128;80mnotes.txt\e[0m is not tracke
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 The push was refused. Pull first, then push again.\e[K\r\e[50C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[50C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m see what the working tree looks like                                                               \e[0m\r
@@ -838,7 +838,7 @@ One\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rOne trac\e[K\r\e[8C\e[?25h\e[?20
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was ref\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pu\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull f\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, th\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, then p\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, then push\e[K\r\e[43C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, then push agai\e[K\r\e[48C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe push was refused. Pull first, then push again.\e[K\r\e[50C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[50C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m\e[0m\r
 \e[38;2;150;152;150m\e[0m000000000000\r

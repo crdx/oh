@@ -286,7 +286,7 @@ Carrying on from the transcript.
 Carrying on from the transcript.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m finish the implementation                                                                          \e[0m\r
@@ -301,9 +301,9 @@ Carrying on from the transcript.\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r
 Carr\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from the\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from the tra\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from the transcr\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from the transcript.\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[32C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m finish the implementation                                                                          \e[0m\r
@@ -318,9 +318,9 @@ Carr\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r
 Carrying on from the transcript.\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[32C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m finish the implementation                                                                          \e[0m\r
@@ -335,7 +335,7 @@ Carrying on from the transcript.\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\r\e[K\r
 Carr\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from the\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from the tra\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from the transcr\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rCarrying on from the transcript.\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[32C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m\e[0m\r
 \e[38;2;150;152;150m\e[0m000000000000\r

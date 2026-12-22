@@ -110,15 +110,11 @@ func (self *App) onSubagentEvent(event agent.Event) {
 		}
 		self.children.reportsDue = append(self.children.reportsDue, event)
 	}
-	self.reportProgress()
+	self.reportStatus()
 }
 
 func (self *App) getChildDebounce() time.Duration {
 	return self.experimental.GetDuration(experimental.SubagentDebounce, defaultChildDebounce)
-}
-
-func (self *App) reportProgress() {
-	self.screen.ReportProgress(self.currentTurn.IsRunning() || self.children.isBusy())
 }
 
 func (self *childState) isBusy() bool {
@@ -163,7 +159,7 @@ func (self *App) deliverChildCompletions() {
 	if self.queueReadyChildCompletions() {
 		self.wake()
 	}
-	self.reportProgress()
+	self.reportStatus()
 }
 
 func (self *App) queueReadyChildCompletions() bool {

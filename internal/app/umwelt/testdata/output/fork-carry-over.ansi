@@ -1,5 +1,5 @@
 === a discarded task completion left behind ===
-\e[38;2;192;128;80mtask-4\e[0m \e[38;2;150;152;150m(bash)\e[0m \e[38;2;76;154;44m✓\e[0m\e]9;4;3\e\\\r
+\e[38;2;192;128;80mtask-4\e[0m \e[38;2;150;152;150m(bash)\e[0m \e[38;2;76;154;44m✓\e[0m\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
@@ -8,15 +8,15 @@
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
 === a forward carried over ===
 \e[?2026h\e[?25l\e[?7l\r\e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to http://127.9.9.9:8080.                                            \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
@@ -25,21 +25,21 @@
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
 === a forward that cannot be opened again ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
 \e[48;2;52;53;65m Check able-dolphin.chat.md's size first, then read its head and tail before continuing.            \e[0m\r
 \e[48;2;52;53;65m Its own opening message will say whether able-dolphin was forked from an earlier session.          \e[0m\r
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
  \e[38;2;150;152;150m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\e[0m\e[K\r
  \e[38;2;150;152;150m│\e[0m \e[38;2;204;102;102mCould not forward port 8080 again: address already in use\e[0m                                      \e[38;2;150;152;150m│\e[0m\e[K\r
 \e[38;2;150;152;150m─┴\e[0m\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[38;2;150;152;150m┴─\e[0m\r
@@ -49,7 +49,7 @@
 \e[?2026h\e[?25l\e[?7l\r\e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Granted temporary read and write access to                                                      \e[0m\r
 \e[48;2;48;58;67m    /golden-grants/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/reference.             \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
@@ -58,34 +58,34 @@
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
 === a grant revoked in the source ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
 \e[48;2;52;53;65m Check able-dolphin.chat.md's size first, then read its head and tail before continuing.            \e[0m\r
 \e[48;2;52;53;65m Its own opening message will say whether able-dolphin was forked from an earlier session.          \e[0m\r
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
 === a grant that no longer resolves ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
 \e[48;2;52;53;65m Check able-dolphin.chat.md's size first, then read its head and tail before continuing.            \e[0m\r
 \e[48;2;52;53;65m Its own opening message will say whether able-dolphin was forked from an earlier session.          \e[0m\r
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
  \e[38;2;150;152;150m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\e[0m\e[K\r
  \e[38;2;150;152;150m│\e[0m \e[38;2;204;102;102mCould not carry over temporary access to\e[0m                                                       \e[38;2;150;152;150m│\e[0m\e[K\r
  \e[38;2;150;152;150m│\e[0m \e[38;2;204;102;102m/golden-grants/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/missing: no such file\e[0m \e[38;2;150;152;150m│\e[0m\e[K\r
@@ -94,15 +94,15 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
 === a grant whose path became a symbolic link ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
 \e[48;2;52;53;65m Check able-dolphin.chat.md's size first, then read its head and tail before continuing.            \e[0m\r
 \e[48;2;52;53;65m Its own opening message will say whether able-dolphin was forked from an earlier session.          \e[0m\r
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
  \e[38;2;150;152;150m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\e[0m\e[K\r
  \e[38;2;150;152;150m│\e[0m \e[38;2;204;102;102mCould not carry over temporary access to\e[0m                                                       \e[38;2;150;152;150m│\e[0m\e[K\r
  \e[38;2;150;152;150m│\e[0m \e[38;2;204;102;102m/golden-grants/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/moved: path now\e[0m       \e[38;2;150;152;150m│\e[0m\e[K\r
@@ -116,7 +116,7 @@
 \e[48;2;48;58;67m    /golden-grants/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/reference.             \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Tasks \e[38;2;192;128;80mtask-1\e[0m\e[48;2;48;58;67m and \e[38;2;192;128;80mtask-2\e[0m\e[48;2;48;58;67m were running in session \e[38;2;192;128;80mable-dolphin\e[0m\e[48;2;48;58;67m when this session was forked from  \e[0m\r
 \e[48;2;48;58;67m    it. Restart each if still needed.                                                               \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
@@ -125,8 +125,8 @@
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\r\e[K\r
  \e[38;2;150;152;150m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\e[0m\e[K\r
  \e[38;2;150;152;150m│\e[0m \e[38;2;204;102;102mCould not forward port 8080 again: a forwarded sandbox port needs the sandbox's own network,\e[0m   \e[38;2;150;152;150m│\e[0m\e[K\r
  \e[38;2;150;152;150m│\e[0m \e[38;2;204;102;102mwhich this session does not have\e[0m                                                               \e[38;2;150;152;150m│\e[0m\e[K\r
@@ -134,28 +134,28 @@
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
 === a source holding nothing to carry ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
 \e[48;2;52;53;65m Check able-dolphin.chat.md's size first, then read its head and tail before continuing.            \e[0m\r
 \e[48;2;52;53;65m Its own opening message will say whether able-dolphin was forked from an earlier session.          \e[0m\r
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
 === an unreadable stash left behind ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
 \e[48;2;52;53;65m Check able-dolphin.chat.md's size first, then read its head and tail before continuing.            \e[0m\r
 \e[48;2;52;53;65m Its own opening message will say whether able-dolphin was forked from an earlier session.          \e[0m\r
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
  \e[38;2;150;152;150m╭────────────────────────────────────────────────────────────────────────────────────────────────╮\e[0m\e[K\r
  \e[38;2;150;152;150m│\e[0m \e[38;2;204;102;102mCould not carry over stashed drafts: read stash: read state: unexpected end of JSON input\e[0m      \e[38;2;150;152;150m│\e[0m\e[K\r
 \e[38;2;150;152;150m─┴\e[0m\e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[38;2;150;152;150m┴─\e[0m\r
@@ -169,7 +169,7 @@
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Port 8080 is now forwarded to http://127.9.9.9:8080.                                            \e[0m\r
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[48;2;48;58;67m 🤖 Tasks \e[38;2;192;128;80mtask-1\e[0m\e[48;2;48;58;67m and \e[38;2;192;128;80mtask-2\e[0m\e[48;2;48;58;67m were running in session \e[38;2;192;128;80mable-dolphin\e[0m\e[48;2;48;58;67m when this session was forked from  \e[0m\r
 \e[48;2;48;58;67m    it. Restart each if still needed.                                                               \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
@@ -178,21 +178,21 @@
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
 === finished tasks left behind ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
 \e[48;2;52;53;65m Check able-dolphin.chat.md's size first, then read its head and tail before continuing.            \e[0m\r
 \e[48;2;52;53;65m Its own opening message will say whether able-dolphin was forked from an earlier session.          \e[0m\r
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
@@ -200,7 +200,7 @@
 \e[?2026h\e[?25l\e[?7l\r\e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Tasks \e[38;2;192;128;80mtask-1\e[0m\e[48;2;48;58;67m and \e[38;2;192;128;80mtask-2\e[0m\e[48;2;48;58;67m were running in session \e[38;2;192;128;80mable-dolphin\e[0m\e[48;2;48;58;67m when this session was forked from  \e[0m\r
 \e[48;2;48;58;67m    it. Restart each if still needed.                                                               \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
@@ -209,21 +209,21 @@
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
 === stashed drafts carried over ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
 \e[48;2;52;53;65m Check able-dolphin.chat.md's size first, then read its head and tail before continuing.            \e[0m\r
 \e[48;2;52;53;65m Its own opening message will say whether able-dolphin was forked from an earlier session.          \e[0m\r
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\e[?7l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\e[?7l\r\e[K\r
 \e[38;2;150;152;150m──\e[0m \e[38;2;150;152;150m·✦·\e[0m \e[38;2;150;152;150m─\e[0m \e[38;2;76;154;44mr\e[0m\e[38;2;150;152;150mx\e[0m\e[38;2;207;173;0mw\e[0m \e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150mn\e[0m\e[38;2;150;152;150ml\e[0m\e[38;2;150;152;150mg\e[0m \e[38;2;150;152;150m───────────────────────────────────────────────────\e[0m GPT Sol \e[38;2;150;152;150m5.6\e[0m \e[38;2;150;152;150m▫▫▫\e[0m\e[38;2;192;128;80m▪\e[0m\e[38;2;150;152;150m··\e[0m \e[38;2;150;152;150m─\e[0m ?\e[38;2;150;152;150m% \e[0m0\e[38;2;150;152;150m/\e[0m? \e[38;2;150;152;150m──\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m──\e[0m \e]8;;file:///workspace\e\\workspace\e]8;;\e\\ \e[38;2;150;152;150m─\e[0m 🗃️ \e[38;2;129;162;190m2\e[0m \e[38;2;150;152;150m──────────────────────\e[0m \e]8;;file:///state/sessions/tame-impala\e\\\e[38;2;150;152;150mtame-impala\e[0m\e]8;;\e\\ 🦌 \e[38;2;150;152;150m─────────────────────────────\e[0m \e[38;2;150;152;150musage n/a\e[0m \e[38;2;150;152;150m──\e[0m\e[1A\r\e[?25h\e[?2026l
@@ -231,7 +231,7 @@
 \e[?2026h\e[?25l\e[?7l\r\e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Tasks \e[38;2;192;128;80mtask-1\e[0m\e[48;2;48;58;67m and \e[38;2;192;128;80mtask-2\e[0m\e[48;2;48;58;67m were running in session \e[38;2;192;128;80mable-dolphin\e[0m\e[48;2;48;58;67m when this session was forked from  \e[0m\r
 \e[48;2;48;58;67m    it. Restart each if still needed.                                                               \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
@@ -240,8 +240,8 @@
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
@@ -249,7 +249,7 @@
 \e[?2026h\e[?25l\e[?7l\r\e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Task \e[38;2;192;128;80mdev\e[0m\e[48;2;48;58;67m was running in session \e[38;2;192;128;80mable-dolphin\e[0m\e[48;2;48;58;67m when this session was forked from it. Restart it   \e[0m\r
 \e[48;2;48;58;67m    if still needed.                                                                                \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
@@ -258,8 +258,8 @@
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l
@@ -267,7 +267,7 @@
 \e[?2026h\e[?25l\e[?7l\r\e[48;2;48;58;67m                                                                                                    \e[0m\r
 \e[48;2;48;58;67m 🤖 Task \e[38;2;192;128;80mtask-1\e[0m\e[48;2;48;58;67m was running in session \e[38;2;192;128;80mable-dolphin\e[0m\e[48;2;48;58;67m when this session was forked from it. Restart   \e[0m\r
 \e[48;2;48;58;67m    it if still needed.                                                                             \e[0m\r
-\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
+\e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m This session was forked from able-dolphin.                                                         \e[0m\r
@@ -276,8 +276,8 @@
 \e[48;2;52;53;65m If so, follow the chain to get the full context.                                                   \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \r
-\e[38;2;207;173;0mModel returned no reply.\e[0m\e]9;4;0\e\\\r
-\e[?2026h\e[?25l\r\e[K\r
+\e[38;2;207;173;0mModel returned no reply.\e[0m\r
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\\e[?2026h\e[?25l\r\e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\r
 \e[K\r
 \e[38;2;150;152;150m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?25h\e[?2026l

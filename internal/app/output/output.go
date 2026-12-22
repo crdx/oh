@@ -33,7 +33,7 @@ type Screen struct {
 	marksMessages         bool
 	isTextSizingSupported bool
 	linkRoots             link.Roots
-	isProgressReported    bool
+	status                Status
 	grouping              Grouping
 
 	columns    int

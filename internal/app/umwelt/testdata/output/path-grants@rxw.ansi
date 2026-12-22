@@ -936,7 +936,7 @@ I will use the reference alone from here.\r
 I will no longer use it.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m use the external reference                                                                         \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -976,9 +976,9 @@ I wi\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will u\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 I wi\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will n\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will no lo\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will no longer\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will no longer use\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will no longer use it.\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[24C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m use the external reference                                                                         \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -1018,9 +1018,9 @@ I will use the reference alone from here.\e[K\r\e[41C\e[?25h\e[?2026l\e[?2026h\e
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 I will no longer use it.\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[24C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m use the external reference                                                                         \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -1060,7 +1060,7 @@ I wi\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will u\e[K\r\e[8C\e[?25h\e[?2
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 I wi\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will n\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will no lo\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will no longer\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will no longer use\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rI will no longer use it.\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[24C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m use the    \e[0m\r

@@ -275,7 +275,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 
 	restoreTerminal := func() {
 		if self.isTransitionRequested() {
-			self.screen.ReportProgress(false)
+			self.screen.ReportStatus(output.IdleStatus)
 			restoreCursor()
 			restoreTitle()
 			self.takeBackTTY()
@@ -295,6 +295,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 	defer stopListening()
 	defer self.dropPendingInput()
 
+	self.reportStatus()
 	self.show(inputLine)
 	if len(self.pendingNotices.items) > 0 {
 		self.refreshPendingMessages()
@@ -1388,6 +1389,7 @@ func (self *App) onApprovalChange() {
 	if !self.approvals.Refresh(self.terminal.IsFocused()) {
 		return
 	}
+	self.reportStatus()
 	self.isDiscardingPaste = self.isDiscardingPaste || editor != nil && editor.IsPasting()
 	if self.currentTurn.painter == nil {
 		return
@@ -2100,7 +2102,26 @@ func (self *App) start(message string) {
 		}, self.buildTitleReminder()),
 	}
 
-	self.screen.ReportProgress(true)
+	self.reportStatus()
+}
+
+func (self *App) reportStatus() {
+	self.screen.ReportStatus(self.getStatus())
+}
+
+func (self *App) getStatus() output.Status {
+	switch {
+	case self.approvals.IsStanding():
+		return output.BuildBlockedStatus(self.approvals.GetLabel())
+	case self.currentTurn.IsRunning() || self.children.isBusy():
+		return output.WorkingStatus
+	case self.currentTurn.Stream == nil || self.currentTurn.IsCancelled():
+		return output.IdleStatus
+	case self.currentTurn.GetError() != nil:
+		return output.ErrorStatus
+	default:
+		return output.DoneStatus
+	}
 }
 
 func (self *App) notePassage() {
@@ -2524,7 +2545,6 @@ func (self *App) onTurnEnd() {
 	self.drainForwardChanges()
 	self.currentTurn.MarkFinished(time.Now())
 	self.quietSince = util.StripMonotonic(self.getNow())
-	self.screen.ReportProgress(self.children.isBusy())
 
 	var turnError error
 	if self.currentTurn.IsCancelled() {
@@ -2554,11 +2574,14 @@ func (self *App) onTurnEnd() {
 	self.currentTurn.Finish()
 
 	if self.undo.isPending && self.inputLine != nil {
+		self.reportStatus()
 		if !self.takeBackTurn(self.inputLine) {
 			self.refreshPendingMessages()
 		}
 		return
 	}
+
+	defer self.reportStatus()
 
 	if turnError != nil && self.onFailure != nil {
 		self.onFailure(turnError)

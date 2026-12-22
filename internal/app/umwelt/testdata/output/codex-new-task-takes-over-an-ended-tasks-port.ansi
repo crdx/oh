@@ -20,3 +20,4 @@ The docs are served on port 8000.\e[?25h\e[?2026l\r
 \e[38;2;192;128;80mdocs\e[0m \e[38;2;150;152;150m(bash) run 2\e[0m \e[38;2;76;154;44m✓\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
 The new docs task took port 8000 over from the one that ended.\e[K\r\e[62C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[62C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\

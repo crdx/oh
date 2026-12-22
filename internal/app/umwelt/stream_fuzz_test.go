@@ -114,7 +114,7 @@ func streamWithSteps(
 	rig.chat.display.streamingMode = mode
 	rig.chat.display.reasoningRendering = rendering
 	rig.chat.currentTurn = Turn{Stream: testRunningTurnStream(), painter: rig.chat.newPainter(true)}
-	rig.chat.screen.ReportProgress(true)
+	rig.chat.screen.ReportStatus(output.WorkingStatus)
 
 	endedTasks := 0
 	act := func(action byte) {
@@ -153,7 +153,7 @@ func streamWithSteps(
 		rig.chat.redraw()
 	}
 	rig.chat.screen.End()
-	rig.chat.screen.ReportProgress(false)
+	rig.chat.screen.ReportStatus(output.DoneStatus)
 
 	return fuzzedStream{
 		drawn:          rig.drawn(),

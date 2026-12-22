@@ -12,17 +12,15 @@ import (
 )
 
 const (
-	clearBelow            = ansi.EraseBelow
-	beginFrame            = ansi.BeginFrame
-	endFrame              = ansi.EndFrame
-	hideCursor            = ansi.HideCursor
-	showCursor            = ansi.ShowCursor
-	barCursor             = ansi.BarCursor
-	defaultCursor         = ansi.DefaultCursor
-	clearScreen           = ansi.EraseScreen
-	clearScrollback       = ansi.EraseScrollback
-	progressIndeterminate = "\x1b]9;4;3\x1b\\"
-	progressClear         = "\x1b]9;4;0\x1b\\"
+	clearBelow      = ansi.EraseBelow
+	beginFrame      = ansi.BeginFrame
+	endFrame        = ansi.EndFrame
+	hideCursor      = ansi.HideCursor
+	showCursor      = ansi.ShowCursor
+	barCursor       = ansi.BarCursor
+	defaultCursor   = ansi.DefaultCursor
+	clearScreen     = ansi.EraseScreen
+	clearScrollback = ansi.EraseScrollback
 )
 
 func (self *Screen) BeginEditing() func() {
@@ -393,44 +391,6 @@ func (self *Screen) WriteEscape(escape string) bool {
 	return true
 }
 
-func (self *Screen) ReportProgress(isRunning bool) {
-	if !self.canRepaint {
-		return
-	}
-
-	self.mutex.Lock()
-	defer self.mutex.Unlock()
-
-	self.setProgress(isRunning)
-}
-
-func (self *Screen) RefreshProgress() {
-	if !self.canRepaint {
-		return
-	}
-
-	self.mutex.Lock()
-	defer self.mutex.Unlock()
-
-	if self.isProgressReported {
-		self.emitRaw(progressIndeterminate)
-	}
-}
-
-func (self *Screen) setProgress(isRunning bool) {
-	if self.isProgressReported == isRunning {
-		return
-	}
-
-	sequence := progressClear
-	if isRunning {
-		sequence = progressIndeterminate
-	}
-
-	self.emitRaw(sequence)
-	self.isProgressReported = isRunning
-}
-
 func (self *Screen) Release(shouldKeep bool) {
 	if !self.canRepaint {
 		return
@@ -440,7 +400,7 @@ func (self *Screen) Release(shouldKeep bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	self.setProgress(false)
+	self.setStatus(Status{})
 
 	if shouldKeep {
 		self.seal()

@@ -4082,7 +4082,7 @@ The call was being unsettled because the notice closed the live block.\r
 That is the whole change, and your diff agrees.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m see what the working tree looks like                                                               \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -4246,9 +4246,9 @@ The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe call\e[K\r\e[8C\e[?25h\e[?20
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 That\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whol\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole ch\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, an\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and yo\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and your d\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and your diff\e[K\r\e[39C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and your diff agre\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and your diff agrees.\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[47C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m see what the working tree looks like                                                               \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -4412,9 +4412,9 @@ The call was being unsettled because the notice closed the live block.\e[K\r\e[7
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 That is the whole change, and your diff agrees.\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[47C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m see what the working tree looks like                                                               \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
@@ -4578,7 +4578,7 @@ The\e[K\r\e[3C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThe call\e[K\r\e[8C\e[?25h\e[?20
 \e[48;2;48;58;67m                                                                                                    \e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \e[K\r
 That\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the\e[K\r\e[11C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whol\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole ch\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, an\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and yo\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and your d\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and your diff\e[K\r\e[39C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and your diff agre\e[K\r\e[44C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is the whole change, and your diff agrees.\e[K\r\e[47C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[47C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m see what   \e[0m\r

@@ -57,7 +57,7 @@ func TestATerminalWithoutASessionAnswersThroughTheSamePrompt(t *testing.T) {
 					!test.isRefused && err != nil {
 					t.Errorf("got answer %v, want it refused: %t", err, test.isRefused)
 				}
-				for _, want := range []string{"Allow this?", "the last row", "denies in 5m", "[Allow]"} {
+				for _, want := range []string{"Allow this?", "the last row", "denies in 5m", "[Allow]", "state=blocked:kind=permission"} {
 					if !strings.Contains(screen, want) {
 						t.Errorf("the prompt did not show %q:\n%q", want, screen)
 					}

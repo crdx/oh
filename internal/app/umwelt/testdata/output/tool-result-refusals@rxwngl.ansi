@@ -294,7 +294,7 @@ Checking each refusal and failure shape.\r
 Every recent refusal remained visible.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m exercise every recent refusal                                                                      \e[0m\r
@@ -318,9 +318,9 @@ Chec\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rChecking\e[K\r\e[8C\e[?25h\e[?2
 \r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://example.test/article\e\\https://example.test/article\e]8;;\e\\\e[0m \e[38;2;150;152;150mas markdown\e[0m\e[K\r\e[64C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://example.test/article\e\\https://example.test/article\e]8;;\e\\\e[0m \e[38;2;150;152;150mas mark…\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102msave raw HTML: drops are unavailable\e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Ever\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery re\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent ref\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal rem\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal remaine\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal remained vi\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal remained visibl\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal remained visible.\e[K\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m exercise every recent refusal                                                                      \e[0m\r
@@ -344,9 +344,9 @@ Checking each refusal and failure shape.\e[K\r\e[40C\e[?25h\e[?2026l\e[?2026h\e[
 \r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://example.test/article\e\\https://example.test/article\e]8;;\e\\\e[0m \e[38;2;150;152;150mas markdown\e[0m\e[K\r\e[64C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://example.test/article\e\\https://example.test/article\e]8;;\e\\\e[0m \e[38;2;150;152;150mas mark…\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102msave raw HTML: drops are unavailable\e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Every recent refusal remained visible.\e[K\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m \e[0m000000000000000000000000\e[38;2;150;152;150m ready in \e[0m0\e[38;2;150;152;150ms\e[0m\e[38;2;150;152;150m with \e[0m0\e[38;2;150;152;150m skills \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m0\e[38;2;150;152;150m snippets \e[0m\e[38;2;192;128;80m⧸\e[0m\e[38;2;150;152;150m \e[0m\e[38;2;150;152;150m~\e[0m800\e[38;2;150;152;150mt\e[0m\e[38;2;150;152;150m context.\e[0m\r
 \r
 \e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m exercise every recent refusal                                                                      \e[0m\r
@@ -370,7 +370,7 @@ Chec\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rChecking\e[K\r\e[8C\e[?25h\e[?2
 \r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://example.test/article\e\\https://example.test/article\e]8;;\e\\\e[0m \e[38;2;150;152;150mas markdown\e[0m\e[K\r\e[64C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://example.test/article\e\\https://example.test/article\e]8;;\e\\\e[0m \e[38;2;150;152;150mas mark…\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102msave raw HTML: drops are unavailable\e[0m\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[100C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Ever\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery re\e[K\r\e[8C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent ref\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal\e[K\r\e[20C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal rem\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal remaine\e[K\r\e[28C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal remained vi\e[K\r\e[32C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal remained visibl\e[K\r\e[36C\e[?25h\e[?2026l\e[?2026h\e[?25l\rEvery recent refusal remained visible.\e[K\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e[38;2;150;152;150mAgent\e[0m\e[38;2;150;152;150m\e[0m\r
 \e[38;2;150;152;150m\e[0m000000000000\r

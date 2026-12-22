@@ -114,7 +114,7 @@ Nothing came back.
 Nothing came back.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m run the thing that takes no arguments                                                              \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -122,9 +122,9 @@ Nothing came back.\r
 \r\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m notify \e[38;2;192;128;80mdone\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Noth\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing came\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing came bac\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing came back.\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m run the thing that takes no arguments                                                              \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -132,9 +132,9 @@ Noth\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing\e[K\r\e[7C\e[?25h\e[?20
 \r\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m notify \e[38;2;192;128;80mdone\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Nothing came back.\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m run the thing that takes no arguments                                                              \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -142,7 +142,7 @@ Nothing came back.\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[
 \r\e[3m\e[38;2;150;152;150mRunning tool\e[0m\e[0m notify \e[38;2;192;128;80mdone\e[0m\e[K\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[24C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Noth\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing\e[K\r\e[7C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing came\e[K\r\e[12C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing came bac\e[K\r\e[16C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing came back.\e[K\r\e[18C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[18C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m run the    \e[0m\r

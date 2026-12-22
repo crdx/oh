@@ -17,3 +17,4 @@ The reviewer found a fault on line 12.\e[?25h\e[?2026l\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r
 The labelled reviewer survives replay.\e[K\r\e[38C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[38C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\

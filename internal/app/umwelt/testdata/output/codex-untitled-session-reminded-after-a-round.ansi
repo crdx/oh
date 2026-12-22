@@ -14,3 +14,4 @@ The picker has its own package now.\e[?25h\e[?2026l\r
 \e[3m\e[38;2;150;152;150mNaming session\e[0m\e[0m title \e[38;2;192;128;80msplit picker package\e[0m\e[K\r\e[41C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[41C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 Named it, as asked.\e[K\r\e[19C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[19C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\

@@ -47,6 +47,10 @@ func (self *Control) IsStanding() bool {
 	return self.request != nil
 }
 
+func (self *Control) GetLabel() string {
+	return self.request.Prompt.Label
+}
+
 func (self *Control) GetEditor() *edit.Input {
 	return self.editor
 }

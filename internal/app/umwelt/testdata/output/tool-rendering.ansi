@@ -140,7 +140,7 @@ done.
 done.\r
 
 === streamed asap ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m run a multiline command and notify me when it finishes                                             \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -150,9 +150,9 @@ done.\r
 \r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://gnu.org/bash\e\\https://gnu.org/bash\e]8;;\e\\\e[0m \e[38;2;150;152;150mas clean_html\e[0m\e[K\r\e[58C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://gnu.org/bash\e\\https://gnu.org/bash\e]8;;\e\\\e[0m \e[38;2;150;152;150mas clean_html\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[61C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[61C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 done\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rdone.\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed line ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m run a multiline command and notify me when it finishes                                             \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -162,9 +162,9 @@ done\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rdone.\e[K\r\e[5C\e[?25h\e[?2026
 \r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://gnu.org/bash\e\\https://gnu.org/bash\e]8;;\e\\\e[0m \e[38;2;150;152;150mas clean_html\e[0m\e[K\r\e[58C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://gnu.org/bash\e\\https://gnu.org/bash\e]8;;\e\\\e[0m \e[38;2;150;152;150mas clean_html\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[61C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[61C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 done.\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === streamed paced ===
-\e]9;4;3\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
+\e]9;4;3\e\\\e]7501;state=working:app=oh\e\\\e]133;A\e\\\e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[48;2;52;53;65m run a multiline command and notify me when it finishes                                             \e[0m\r
 \e[48;2;52;53;65m                                                                                                    \e[0m\r
 \e[?2026h\e[?25l\e[?7l\r\e[K\r\e[?25h\e[?2026l\e[?2026h\e[?25l\r
@@ -174,7 +174,7 @@ done.\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\r
 \r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://gnu.org/bash\e\\https://gnu.org/bash\e]8;;\e\\\e[0m \e[38;2;150;152;150mas clean_html\e[0m\e[K\r\e[58C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[3m\e[38;2;150;152;150mFetching web page\e[0m\e[0m \e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://gnu.org/bash\e\\https://gnu.org/bash\e]8;;\e\\\e[0m \e[38;2;150;152;150mas clean_html\e[0m \e[38;2;150;152;150m1L\e[0m\e[K\r\e[61C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[61C\e[?25h\e[?2026l\e[?2026h\e[?25l\r
 \r\e[K\r
 done\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rdone.\e[K\r\e[5C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[5C\e[?25h\e[?2026l\r
-\e]9;4;0\e\\
+\e]9;4;0\e\\\e]7501;state=done:app=oh\e\\
 === tiny ===
 \e[?2026h\e[?25l\e]133;A\e\\\e[48;2;52;53;65m            \e[0m\r
 \e[48;2;52;53;65m run a      \e[0m\r

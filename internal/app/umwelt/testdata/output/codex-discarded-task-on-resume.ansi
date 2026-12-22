@@ -12,3 +12,4 @@ I will remember the task history.\e[?25h\e[?2026l\r
 \e[38;2;192;128;80mbash-1\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mexited 1\e[0m\e[?2026h\e[?25l\r
 \r\e[K\r
 The new build used the next unused task ID and reported its failure.\e[K\r\e[68C\e[?25h\e[?2026l\e[?2026h\e[?25l\r\e[68C\e[?25h\e[?2026l\r
+\e]7501;state=done:app=oh\e\\
