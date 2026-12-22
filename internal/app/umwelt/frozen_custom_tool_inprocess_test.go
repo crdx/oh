@@ -31,7 +31,7 @@ func TestInProcessFrozenCustomToolRunsCompatibleRevisionAndRefusesNewVersion(t *
 	writeConfig := func(version int, description string) []tool.Tool {
 		t.Helper()
 		path := filepath.Join(directory, "config.toml")
-		body := fmt.Sprintf("version = %d\n[tool.weather]\nversion = %d\ndescription = %q\ncommand = [%q]\n", config.Format, version, description, script)
+		body := fmt.Sprintf("version = %d\n[tool.weather]\nversion = %d\ndescription = %q\ncommand = [%q]\nprotocol = \"jsonl\"\n", config.Format, version, description, script)
 		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 			t.Fatal(err)
 		}

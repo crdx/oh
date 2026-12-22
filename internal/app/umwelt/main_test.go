@@ -24324,6 +24324,7 @@ func TestADeclaredToolRunsItsOwnCommandAndReportsWhatItSaid(t *testing.T) {
 	writeRigConfig(t, rig, `[tool.weather]
 description = "report the weather for a city"
 command = ["/bin/bash", "-c", '''read -r hello; printf '{"type":"goodbye","text":"%s OH_CAPS=%s"}\n' "${hello//\"/}" "${OH_CAPS-unset}"''']
+protocol = "jsonl"
 group = "a"
 parameters = [
     { name = "city", kind = "string", description = "the city to report on" },
@@ -24367,6 +24368,7 @@ func TestAHeadlessSessionOffersNoDeclaredTool(t *testing.T) {
 	writeDeclaredToolConfig(t, environment, `[tool.weather]
 description = "report the weather for a city"
 command = ["`+script+`"]
+protocol = "jsonl"
 group = "a"
 parameters = [
     { name = "city", kind = "string", description = "the city to report on" },
@@ -24393,6 +24395,7 @@ func TestADeclaredToolIsOfferedAloneWhenItIsNamed(t *testing.T) {
 	writeRigConfig(t, rig, `[tool.weather]
 description = "report the weather for a city"
 command = ["`+script+`"]
+protocol = "jsonl"
 parameters = [
     { name = "city", kind = "string", description = "the city to report on" },
 ]

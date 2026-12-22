@@ -398,8 +398,8 @@ func TestACustomToolAsksOnlyWhenItsPermissionSaysSo(t *testing.T) {
 	}
 }
 
-func TestACustomToolTakesItsArgumentsAsOptionsWhenToldTo(t *testing.T) {
-	for written, isArgv := range map[string]bool{"": false, "argv = false\n": false, "argv = true\n": true} {
+func TestACustomToolTakesItsArgumentsAsOptionsUnlessItSpeaksJSONLines(t *testing.T) {
+	for written, isArgv := range map[string]bool{"": true, "protocol = \"argv\"\n": true, "protocol = \"jsonl\"\n": false} {
 		config, _ := configWithACustomTool(t, "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\n"+written)
 		declaration, err := config.declare("weather")
 		if err != nil {
@@ -408,6 +408,14 @@ func TestACustomToolTakesItsArgumentsAsOptionsWhenToldTo(t *testing.T) {
 		if declaration.IsArgv != isArgv {
 			t.Errorf("%q: got argv %v", written, declaration.IsArgv)
 		}
+	}
+}
+
+func TestAnUnknownCustomToolProtocolIsRefusedByName(t *testing.T) {
+	config, _ := configWithACustomTool(t, "[tool.weather]\ndescription = \"report the weather\"\ncommand = [\"true\"]\nprotocol = \"json\"\n")
+	_, err := config.BuildCustomTools(command.Options{})
+	if err == nil || !strings.Contains(err.Error(), "tool.weather: protocol must be argv or jsonl") {
+		t.Errorf("got %v", err)
 	}
 }
 
@@ -545,7 +553,7 @@ func TestACustomToolReachesTheNextSession(t *testing.T) {
 func TestABuiltinToolTakesNoOverrides(t *testing.T) {
 	for _, field := range []string{
 		"enabled = false", "granted = true", "background = false", "description = \"read a document\"",
-		"timeout = \"5m\"", "concurrency = 2", "permission = \"ask\"", "group = \"z\"", "argv = true",
+		"timeout = \"5m\"", "concurrency = 2", "permission = \"ask\"", "group = \"z\"", "protocol = \"jsonl\"",
 	} {
 		t.Run(field, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "config.toml")

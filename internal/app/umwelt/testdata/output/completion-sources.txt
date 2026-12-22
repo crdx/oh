@@ -42,7 +42,6 @@ tool.lookup.
 tool.weather.
 [exit 0]
 $ oh --complete setting tool.weather.
-tool.weather.argv=
 tool.weather.background=
 tool.weather.command=
 tool.weather.command+=
@@ -53,6 +52,7 @@ tool.weather.granted=
 tool.weather.group=
 tool.weather.parameters=
 tool.weather.permission=
+tool.weather.protocol=
 tool.weather.subject=
 tool.weather.timeout=
 tool.weather.version=

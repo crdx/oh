@@ -333,9 +333,9 @@ The command runs on the host, in the workspace directory. The sandbox does not c
 | `background`  | permit background calls; `false` by default for custom tools     |
 | `granted`     | grant its custom group at session start; `false` by default      |
 | `permission`  | `ask` to ask before each call; `allow` by default                |
-| `argv`        | take arguments as options, as before the protocol; temporary     |
+| `protocol`    | `jsonl` to speak the tool protocol; `argv` by default, for now   |
 
-A tool with `argv = true` takes its arguments as `--name value` options and does not speak the protocol. Its stdout and stderr together are the result, and a nonzero status fails the call. Status 75 asks the person, with the first output line as the question and the rest as its detail. After approval, oh runs the command again with `OH_APPROVED=1`. This mode is temporary.
+A tool without `protocol = "jsonl"` takes its arguments as `--name value` options and does not speak the protocol. Its stdout and stderr together are the result, and a nonzero status fails the call. Status 75 asks the person, with the first output line as the question and the rest as its detail. After approval, oh runs the command again with `OH_APPROVED=1`. This default is temporary, so give every new tool `protocol = "jsonl"`.
 
 The model reads the description alone to choose a tool. Write it for the model. The subject leads the tool's call row. Remove a tool's table or set `enabled = false` to stop offering it in new sessions.
 
@@ -354,6 +354,7 @@ An `intent` parameter asks the model to say what a call is for in a 5 to 7 word 
 version = 1
 description = "report the weather for a city"
 command = ["./tools/forecast"]
+protocol = "jsonl"
 subject = "city"
 timeout = "10s"
 concurrency = 4
@@ -370,7 +371,7 @@ oh resolves the first word of `command` against the config file when the word ho
 
 ### The Tool Protocol
 
-A command talks to oh in JSON Lines: one JSON object per line, on its standard input and output. Standard output carries messages and nothing else. Standard error is the call's live output, which the model does not see. The command runs in the workspace, and the fixed words of `command` arrive as its arguments. It reads the tool name from `OH_TOOL`, the session name from `OH_SESSION`, and the host path of the session's scratch directory from `OH_SCRATCH_DIR`. `OH_CAPS` holds the session's built-in capability flags at the start of each call, such as `rxws`, without custom group letters. If `OH_CAPS` is absent, assume no additional capabilities.
+A command with `protocol = "jsonl"` talks to oh in JSON Lines: one JSON object per line, on its standard input and output. Standard output carries messages and nothing else. Standard error is the call's live output, which the model does not see. The command runs in the workspace, and the fixed words of `command` arrive as its arguments. It reads the tool name from `OH_TOOL`, the session name from `OH_SESSION`, and the host path of the session's scratch directory from `OH_SCRATCH_DIR`. `OH_CAPS` holds the session's built-in capability flags at the start of each call, such as `rxws`, without custom group letters. If `OH_CAPS` is absent, assume no additional capabilities.
 
 Every message has a `type`. Both sides ignore a type or a key they do not know.
 

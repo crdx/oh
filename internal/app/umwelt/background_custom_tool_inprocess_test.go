@@ -35,7 +35,7 @@ func TestInProcessBackgroundCustomToolCompletionWakesTheModel(t *testing.T) {
 		t.Fatal(err)
 	}
 	configPath := filepath.Join(t.TempDir(), "config.toml")
-	body := fmt.Sprintf("version = %d\n[tool.weather]\ndescription = \"report the weather\"\ncommand = [%q, %q]\nbackground = true\ngroup = \"a\"\n", config.Format, script, gate)
+	body := fmt.Sprintf("version = %d\n[tool.weather]\ndescription = \"report the weather\"\ncommand = [%q, %q]\nprotocol = \"jsonl\"\nbackground = true\ngroup = \"a\"\n", config.Format, script, gate)
 	if err := os.WriteFile(configPath, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}

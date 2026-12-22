@@ -22,7 +22,7 @@ func TestInProcessCustomToolReceivesItsSessionAndScratchDirectory(t *testing.T) 
 		t.Fatal(err)
 	}
 	path := filepath.Join(directory, "config.toml")
-	body := fmt.Sprintf("[tool.scratch]\ndescription = \"report session and scratch\"\ncommand = [%q]\n", script)
+	body := fmt.Sprintf("[tool.scratch]\ndescription = \"report session and scratch\"\ncommand = [%q]\nprotocol = \"jsonl\"\n", script)
 	if err := writeConfigFile(path, body); err != nil {
 		t.Fatal(err)
 	}

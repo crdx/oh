@@ -21,6 +21,9 @@ const (
 	toolsSetting       = "tool"
 	hostNetworkSetting = "host_network"
 	permissionSetting  = "permission"
+	protocolSetting    = "protocol"
+	argvProtocol       = "argv"
+	jsonLinesProtocol  = "jsonl"
 )
 
 type ToolConfig struct {
@@ -35,7 +38,7 @@ type ToolConfig struct {
 	Timeout          time.Duration     `toml:"timeout"`
 	Concurrency      int               `toml:"concurrency"`
 	Permission       Permission        `toml:"permission"`
-	IsArgv           bool              `toml:"argv"`
+	Protocol         string            `toml:"protocol"`
 	Group            string            `toml:"group"`
 	Version          int               `toml:"version"`
 }
@@ -236,6 +239,10 @@ func (self Config) declare(name string) (command.Declaration, error) {
 		}
 	}
 
+	if setting.Protocol != "" && setting.Protocol != argvProtocol && setting.Protocol != jsonLinesProtocol {
+		return command.Declaration{}, fmt.Errorf(tr.AvailabilityChoice, protocolSetting, argvProtocol, jsonLinesProtocol)
+	}
+
 	resolvedCommand, err := self.resolveCommand(name, setting.Command)
 	if err != nil {
 		return command.Declaration{}, err
@@ -265,7 +272,7 @@ func (self Config) declare(name string) (command.Declaration, error) {
 		Group:       setting.Group,
 		Version:     setting.Version,
 
-		IsArgv:          setting.IsArgv,
+		IsArgv:          setting.Protocol != jsonLinesProtocol,
 		MustAsk:         approval.Rule == permission.Ask,
 		ApprovalTimeout: approval.Timeout,
 	}, nil
@@ -338,7 +345,7 @@ func (self Config) validateToolSettings() error {
 func (self Config) validateBuiltinSettings(name string, setting ToolConfig) error {
 	for _, field := range []string{
 		"enabled", "granted", "background", "description", "command", "parameters", "subject",
-		"timeout", "concurrency", permissionSetting, "group", "version", "argv",
+		"timeout", "concurrency", permissionSetting, "group", "version", protocolSetting,
 	} {
 		if field == permissionSetting && slices.Contains(toolset.GatedNames, name) {
 			continue
