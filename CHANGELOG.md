@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.45.0] — 2026-12-22
+
+- Stop a stray request from ending a Codex login
+- Render all tool calls in text colour
+- Require an intent on lookups
+- Require an intent on subagent groups
+- Lead every tool call with an intent
+- Add an intent parameter kind for custom tools
+- Add jsonl protocol for custom tools
+- Remove editable parameters from custom tools
+
 ## [0.44.0] — 2026-12-21
 
 - Read experimental toggles on startup only
