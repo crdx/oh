@@ -15,7 +15,7 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/strutil"
-	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/document"
 )
 
 const (
@@ -119,7 +119,7 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 				return slash.Usage()
 			}
 
-			context.Dialog(modal.New(helpDialog(set.GetHelpEntries(), snippetPrefix+help.Name)))
+			context.Dialog(document.New(helpDialog(set.GetHelpEntries(), snippetPrefix+help.Name)))
 			return nil
 		},
 	}
@@ -130,19 +130,19 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 	return set, err
 }
 
-func helpDialog(entries []slash.HelpEntry, hiddenUsage string) modal.Content {
-	var snippets modal.Section
+func helpDialog(entries []slash.HelpEntry, hiddenUsage string) document.Content {
+	var snippets document.Section
 	for _, entry := range entries {
 		if entry.Usage != hiddenUsage {
 			snippets.AddLabelledRow(entry.Usage, entry.Description)
 		}
 	}
 	if len(snippets.Rows) == 0 {
-		return modal.Empty(tr.SnippetsDialogTitle, tr.NoSnippets)
+		return document.Empty(tr.SnippetsDialogTitle, tr.NoSnippets)
 	}
-	return modal.Content{
+	return document.Content{
 		Title: tr.SnippetsDialogTitle,
-		Body:  modal.Sections(snippets),
+		Body:  document.Sections(snippets),
 	}
 }
 

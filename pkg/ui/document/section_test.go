@@ -1,4 +1,4 @@
-package modal
+package document
 
 import (
 	"strings"
@@ -63,9 +63,9 @@ func TestNarrowSectionsStackInsteadOfEliding(t *testing.T) {
 }
 
 func TestLiveSectionsRefreshAndRealign(t *testing.T) {
-	var dialog *Dialog
+	var view *View
 	label := "a"
-	err := showLiveInto(&dialog, func() (Content, error) {
+	err := showLiveInto(&view, func() (Content, error) {
 		section := Section{FirstColumn: table.Right}
 		section.Add("ab", "one")
 		section.Add(label, "two")
@@ -74,15 +74,15 @@ func TestLiveSectionsRefreshAndRealign(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dialog.Refresh(time.Unix(10, 0))
-	dialog.Frame(80, 12)
-	if dialog.rows[1] != " a  two" {
-		t.Fatalf("initial rows: %q", dialog.rows)
+	view.Refresh(time.Unix(10, 0))
+	view.Frame(80, 12)
+	if view.rows[1] != " a  two" {
+		t.Fatalf("initial rows: %q", view.rows)
 	}
 	label = "longer"
-	dialog.Refresh(time.Time{})
-	if dialog.rows[0] != "    ab  one" || dialog.rows[1] != "longer  two" {
-		t.Fatalf("updated rows: %q", dialog.rows)
+	view.Refresh(time.Time{})
+	if view.rows[0] != "    ab  one" || view.rows[1] != "longer  two" {
+		t.Fatalf("updated rows: %q", view.rows)
 	}
 }
 

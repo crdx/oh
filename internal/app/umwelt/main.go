@@ -90,7 +90,8 @@ import (
 	"crdx.org/oh/internal/app/usage"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/question"
-	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/document"
+	"crdx.org/oh/pkg/ui/layer"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/tty"
 )
@@ -1440,6 +1441,7 @@ func run(
 			dropKeeper.SaveHTML,
 		),
 	)
+	panel := layer.NewPanel()
 	customTools, err := settings.BuildCustomTools(command.Options{
 		Workspace:      workspace.GetDir(),
 		Scratch:        tmpDir,
@@ -1447,6 +1449,7 @@ func run(
 		GroupForTool:   frozenToolGroups.GroupOf,
 		IsGroupAllowed: mode.Allows,
 		Caps:           func() string { return mode.Current().Flags() },
+		Canvas:         panel,
 		Approve: func(ctx context.Context, name string, label string, detail string, timeout time.Duration) error {
 			return customToolApproval(name).confirmCustomTool(ctx, questionBroker, label, detail, timeout)
 		},
@@ -1625,12 +1628,12 @@ func run(
 		Tasks: managedTasks(ctx, taskManager, func(snapshot tasks.Snapshot) call.Label { return app.describeTaskCall(snapshot) }),
 		Subagents: commands.Subagents{
 			Progress:     func() []commands.SubagentProgress { return app.subagentProgress() },
-			Conversation: func(name string) (modal.Content, error) { return app.subagentConversation(name) },
+			Conversation: func(name string) (document.Content, error) { return app.subagentConversation(name) },
 		},
 		StartHostCommand: func(directory string, command string) error {
 			return app.startHostCommand(directory, command)
 		},
-		GetInfo: func() (modal.Section, error) {
+		GetInfo: func() (document.Section, error) {
 			return app.display.bar.Info(segment.Context{})
 		},
 		GetContextSources: func() commands.ContextSources {
@@ -1695,6 +1698,7 @@ func run(
 		toolOutputLimit:  toolOutputLimit,
 		saveOverflow:     dropKeeper.SaveOutput,
 		experimental:     experimentalToggles,
+		layers:           layer.NewStack(panel),
 		workspace:        workspace,
 		mode:             mode,
 		conditions:       restoredConditions.State,

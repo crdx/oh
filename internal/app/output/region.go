@@ -100,7 +100,7 @@ func (self *Screen) closeFrame() string {
 }
 
 func (self *Screen) cursorVisibility() string {
-	if self.input.isCursorHidden || self.modal.frame != "" {
+	if self.input.isCursorHidden || self.overlay.Text != "" && !self.overlay.KeepsCursor {
 		return ""
 	}
 	return showCursor
@@ -436,7 +436,7 @@ func (self *Screen) Release(shouldKeep bool) {
 		return
 	}
 
-	self.CloseModal()
+	self.CloseOverlay()
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 

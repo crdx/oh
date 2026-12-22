@@ -13,8 +13,8 @@ import (
 	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -113,8 +113,8 @@ func TestGoldenLiveSubagents(t *testing.T) {
 func TestGoldenLiveSessionInfo(t *testing.T) {
 	environment := fixtureEnvironment(t)
 	count := "#1"
-	environment.getInfo = func() (modal.Section, error) {
-		return modal.Section{Rows: [][]string{{"turn-count", count}}}, nil
+	environment.getInfo = func() (document.Section, error) {
+		return document.Section{Rows: [][]string{{"turn-count", count}}}, nil
 	}
 	checkLiveDialog(t, environment, "/info", "live-info", func() { count = "#2" })
 }
@@ -209,7 +209,7 @@ func TestGoldenLongFailuresStayReadableAcrossRuns(t *testing.T) {
 		Output:    failure,
 		Previous:  []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "starting", Failure: failure}},
 	}
-	contents := []modal.Content{
+	contents := []document.Content{
 		taskOutputDialog(snapshot, describeNoCall),
 		runOutputDialog(snapshot, snapshot.Previous[0], describeNoCall),
 	}
@@ -217,7 +217,7 @@ func TestGoldenLongFailuresStayReadableAcrossRuns(t *testing.T) {
 	for _, columns := range []int{52, 120} {
 		for _, content := range contents {
 			screen := vt.New(columns, 6)
-			if err := screen.Play(overlay.New(modal.New(content)).Frame(columns, 6)); err != nil {
+			if err := screen.Play(overlay.New(document.New(content)).Frame(columns, 6)); err != nil {
 				t.Fatal(err)
 			}
 			frame := strings.Join(screen.OnScreen(), "\n")
@@ -311,7 +311,7 @@ func TestGoldenIdenticalTaskOutputRewrapsWhenHistoryChanges(t *testing.T) {
 			t.Helper()
 			dialog.Refresh(time.Now())
 			frame := dialog.Frame(columns, lines)
-			reopened := overlay.New(modal.New(taskOutputDialog(task, describeNoCall))).Frame(columns, lines)
+			reopened := overlay.New(document.New(taskOutputDialog(task, describeNoCall))).Frame(columns, lines)
 			if frame != reopened {
 				t.Errorf("%s: live output differs from reopening the task:\n%s\nwant:\n%s", label, style.Plain(frame), style.Plain(reopened))
 			}

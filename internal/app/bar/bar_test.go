@@ -22,7 +22,7 @@ import (
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/strutil"
-	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -87,7 +87,7 @@ func TestInfoDrawsEveryAvailableNonemptySegmentAndSummarisesTheEmptyOnes(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := strutil.VisibleEscapes(strings.Join(modal.Content{Body: modal.Sections(info)}.Rows(0), "\n")) + "\n"
+	got := strutil.VisibleEscapes(strings.Join(document.Content{Body: document.Sections(info)}.Rows(0), "\n")) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "info.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -233,7 +233,7 @@ func TestInfoLeavesTheStylingOfEveryRealSegmentToTheSegment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := strutil.VisibleEscapes(strings.Join(modal.Content{Body: modal.Sections(info)}.Rows(0), "\n")) + "\n"
+	got := strutil.VisibleEscapes(strings.Join(document.Content{Body: document.Sections(info)}.Rows(0), "\n")) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "info-segments.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -366,7 +366,7 @@ func TestInfoReusesSegmentsOutsideTheBarAndRefreshesTheirValues(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := style.Plain(strings.Join(modal.Content{Body: modal.Sections(fields)}.Rows(0), "\n"))
+		got := style.Plain(strings.Join(document.Content{Body: document.Sections(fields)}.Rows(0), "\n"))
 		if !strings.Contains(got, want) || instances != count {
 			t.Fatalf("got %q after %d creations, want %q after %d", got, instances, want, count)
 		}
@@ -397,7 +397,7 @@ func TestInfoFollowsTheSpinnerWithOrWithoutABarEntry(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := strings.Join((modal.Content{Body: modal.Sections(fields)}).Rows(0), "\n"); got != style.Info(activitySpinnerSegment)+"  "+want {
+		if got := strings.Join((document.Content{Body: document.Sections(fields)}).Rows(0), "\n"); got != style.Info(activitySpinnerSegment)+"  "+want {
 			t.Fatalf("got %q, want the spinner with value %q", got, want)
 		}
 	}

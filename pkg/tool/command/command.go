@@ -69,6 +69,11 @@ type Declaration struct {
 	ApprovalTimeout time.Duration
 }
 
+type Canvas interface {
+	Size() (columns int, rows int)
+	Show(title string, rows []string)
+}
+
 type Options struct {
 	Workspace      string
 	Scratch        string
@@ -77,6 +82,7 @@ type Options struct {
 	GroupForTool   func(name string) string
 	IsGroupAllowed func(group string) bool
 	Caps           func() string
+	Canvas         Canvas
 }
 
 func New(declaration Declaration, options Options) (tool.Tool, error) {
@@ -154,14 +160,30 @@ func New(declaration Declaration, options Options) (tool.Tool, error) {
 		)
 	}
 
+	if options.Canvas != nil {
+		builder = builder.State(pictureStatePrefix+declaration.Name, restorePicture(options.Canvas))
+	}
+
 	slots := make(chan struct{}, concurrency)
 
-	return builder.Plain(func(ctx context.Context, arguments tool.Arguments) (string, error) {
+	return builder.Run(func(ctx context.Context, arguments tool.Arguments) (tool.ToolCallResult, error) {
 		if err := tool.TakeSlot(ctx, slots); err != nil {
-			return "", stop.NotRun(ctx)
+			return tool.ToolCallResult{}, stop.NotRun(ctx)
 		}
 		defer func() { <-slots }()
-		return run(ctx, declaration, executable, arguments, options, timeLimit)
+		if options.Canvas == nil {
+			output, err := run(ctx, declaration, executable, arguments, options, timeLimit)
+			return tool.ToolCallResult{Output: output}, err
+		}
+		callOptions := options
+		canvas := &rememberingCanvas{Canvas: options.Canvas}
+		callOptions.Canvas = canvas
+		output, err := run(ctx, declaration, executable, arguments, callOptions, timeLimit)
+		if err != nil {
+			return tool.ToolCallResult{Output: output}, err
+		}
+		state, err := canvas.state()
+		return tool.ToolCallResult{Output: output, State: state}, err
 	}), nil
 }
 
@@ -332,11 +354,13 @@ func run(
 	}
 
 	call := execution{
+		Name:        declaration.Name,
 		Line:        append([]string{executable}, declaration.Command[1:]...),
 		Arguments:   arguments,
 		Directory:   options.Workspace,
 		Environment: environment(os.Environ(), declaration.Name, options),
 		TimeLimit:   timeLimit,
+		Canvas:      options.Canvas,
 	}
 	return execute(ctx, call)
 }

@@ -46,7 +46,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/tasks"
-	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -287,8 +287,8 @@ func (self *Config) ReplaceLayout(layout segment.Layout) {
 	clear(self.infoSegments)
 }
 
-func (self *Config) Info(context segment.Context) (modal.Section, error) {
-	var fields modal.Section
+func (self *Config) Info(context segment.Context) (document.Section, error) {
+	var fields document.Section
 	var emptyNames []string
 	for _, name := range self.registry.Available() {
 		if name == scrollOverflowSegment {
@@ -296,7 +296,7 @@ func (self *Config) Info(context segment.Context) (modal.Section, error) {
 		}
 		instance, err := self.getInfoSegment(name)
 		if err != nil {
-			return modal.Section{}, err
+			return document.Section{}, err
 		}
 		value := instance.Render(context)
 		if value == "" {

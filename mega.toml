@@ -1,5 +1,6 @@
 no-comments.exclude = [
     "pkg/ui/explorer/tr.go",
+    "pkg/ui/layer/tr.go",
     "internal/app/call/tr.go",
     "internal/app/preview/tr.go",
     "internal/app/tr/tr.go",

@@ -12,9 +12,32 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/ui/ansi"
 	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/overlay"
 )
 
-func TestGoldenControlLRestoresAnOpenModal(t *testing.T) {
+type frameSurface struct {
+	columns int
+	lines   int
+	frame   string
+}
+
+func (*frameSurface) Sync(draw func()) { draw() }
+
+func (self *frameSurface) OverlaySize() (int, int) { return self.columns, self.lines }
+
+func (self *frameSurface) ShowOverlay(frame overlay.Frame) { self.frame = ansi.Home + frame.Text }
+
+func (*frameSurface) CloseOverlay() {}
+
+func (self *frameSurface) Columns() int { return self.columns }
+
+func frameOf(app *App, columns int, lines int) string {
+	surface := &frameSurface{columns: columns, lines: lines}
+	app.layers.Draw(surface, app.getNow(), func(int) {})
+	return surface.frame
+}
+
+func TestGoldenControlLRestoresAnOpenDialog(t *testing.T) {
 	const columns, lines = 74, 16
 	passes := map[string]func() string{}
 	for _, scenario := range []struct {
@@ -52,8 +75,8 @@ func TestGoldenControlLRestoresAnOpenModal(t *testing.T) {
 		}
 		original := rig.drawn.String()
 		rig.app.acceptInitialInput(rig.input, rig.history, "/help")
-		dialog := rig.app.dialog
-		if dialog == nil {
+		opened := rig.app.layers
+		if !opened.HandlesKeys() {
 			t.Fatal("/help did not open")
 		}
 		for _, step := range []string{"first scroll", "second scroll"} {
@@ -66,13 +89,13 @@ func TestGoldenControlLRestoresAnOpenModal(t *testing.T) {
 			if !strings.Contains(redraw, ansi.EraseScreen) || !strings.Contains(redraw, ansi.EraseScrollback) {
 				t.Fatalf("%s: ctrl+l did not redraw the terminal", scenario.name)
 			}
-			if rig.app.dialog != dialog || !rig.app.feedback.IsEmpty() {
+			if rig.app.layers != opened || !rig.app.feedback.IsEmpty() {
 				t.Fatal("ctrl+l closed the dialog or left feedback behind it")
 			}
 			requireSameVisibleScreenOfSize(t, scenario.name, columns, lines, before, shifted+redraw)
 			rig.press(key.Key{Code: key.Down})
 			actual := shifted + rig.drawn.String()[len(before):]
-			want := original + dialog.Frame(columns, lines)
+			want := original + frameOf(rig.app, columns, lines)
 			requireSameVisibleScreenOfSize(t, scenario.name+" after down", columns, lines, want, actual)
 			passes[scenario.name+" / "+step] = func() string {
 				return strings.Join(trimmedScreenRows(playScreenOfSize(t, actual, columns, lines).onScreen()), "\n")
@@ -81,14 +104,14 @@ func TestGoldenControlLRestoresAnOpenModal(t *testing.T) {
 		rig.press(key.Key{Code: key.Escape})
 		requireSameVisibleScreenOfSize(t, scenario.name+" dismissed", columns, lines, original, rig.drawn.String())
 	}
-	compareWithGolden(t, "modal-redraw", ".screen", passes)
+	compareWithGolden(t, "dialog-redraw", ".screen", passes)
 }
 
 func TestControlLRestoresKeyboardShortcutsOverAStreamingAnswer(t *testing.T) {
 	pressed := streamHalfAnAnswer(t, func(conversation *App) {
 		conversation.handleKeypressAndShowInput(conversation.inputLine, nil, shortcutHelpKey())
 		pressControlL(conversation)
-		if conversation.dialog == nil {
+		if !conversation.layers.HandlesKeys() {
 			t.Fatal("ctrl+l closed the keyboard shortcuts")
 		}
 		conversation.handleKeypressAndShowInput(conversation.inputLine, nil, shortcutHelpKey())

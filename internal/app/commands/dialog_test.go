@@ -16,8 +16,8 @@ import (
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -26,7 +26,7 @@ const taskOutputLabel = "task output "
 
 func taskOutputContent(t *testing.T, managedTasks Tasks, name string) overlay.Content {
 	t.Helper()
-	return modal.Live(func() (modal.Content, error) { return managedTasks.outputDialog(name) })
+	return document.Live(func() (document.Content, error) { return managedTasks.outputDialog(name) })
 }
 
 func openDialog(t *testing.T, environment commandEnvironment, registry slash.Registry, command string) overlay.Content {
@@ -102,8 +102,8 @@ func TestGoldenDialogPages(t *testing.T) {
 	environment.pathGrants.DenyPatterns = []string{"*.pem", "*.key"}
 	record("/grants")
 
-	environment.getInfo = func() (modal.Section, error) {
-		return modal.Section{Rows: [][]string{
+	environment.getInfo = func() (document.Section, error) {
+		return document.Section{Rows: [][]string{
 			{"active-model", "Example"},
 			{"cache-usage", "90%"},
 			{"context-usage", "12%"},
@@ -182,7 +182,7 @@ func recordDialogPages(t *testing.T, output *strings.Builder, content overlay.Co
 		fmt.Fprintf(output, "--- %s / %d columns ---\n%s\n", label, room, strings.Join(screen.OnScreen(), "\n"))
 	}
 	capture("open", columns)
-	if page, isModal := content.(*modal.Dialog); isModal && page.Content().StartAtBottom {
+	if page, isDocument := content.(*document.View); isDocument && page.Content().StartAtBottom {
 		dialog.Apply(key.Key{Code: key.Home})
 		capture("home before paging", columns)
 	}
@@ -236,7 +236,7 @@ func TestGoldenEmptyAndPrintedDialogs(t *testing.T) {
 
 func TestDialogErrorsAndTaskStatusStayInline(t *testing.T) {
 	environment := fixtureEnvironment(t)
-	environment.getInfo = func() (modal.Section, error) { return modal.Section{}, errors.New("cannot load segments") }
+	environment.getInfo = func() (document.Section, error) { return document.Section{}, errors.New("cannot load segments") }
 	registry := newCommandRegistryWithSnippets(t, environment, fixtureSnippets())
 	for _, command := range []string{
 		"/ctx extra", "/help extra", "//help extra", "/info", "/grants other", "/tasks extra",

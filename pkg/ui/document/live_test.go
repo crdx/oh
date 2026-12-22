@@ -1,4 +1,4 @@
-package modal
+package document
 
 import (
 	"errors"
@@ -13,120 +13,120 @@ import (
 
 func TestLiveDialogRecoversAfterALoadFailure(t *testing.T) {
 	failure := errors.New("cannot read the listing")
-	var dialog *Dialog
+	var view *View
 	open := func() error {
-		return showLiveInto(&dialog, func() (Content, error) {
+		return showLiveInto(&view, func() (Content, error) {
 			return Content{Title: "Example", Body: Text("the listing")}, failure
 		})
 	}
-	if err := open(); !errors.Is(err, failure) || dialog != nil {
-		t.Fatal("an initial failure should stay outside the modal")
+	if err := open(); !errors.Is(err, failure) || view != nil {
+		t.Fatal("an initial failure should stay outside the dialog")
 	}
 	failure = nil
 	if err := open(); err != nil {
 		t.Fatal(err)
 	}
 	at := time.Unix(100, 0)
-	dialog.Refresh(at)
-	dialog.Frame(50, 6)
+	view.Refresh(at)
+	view.Frame(50, 6)
 	failure = errors.New("no longer present")
-	dialog.Refresh(time.Time{})
-	if !strings.Contains(dialog.Frame(50, 6), style.Error(failure)) {
+	view.Refresh(time.Time{})
+	if !strings.Contains(view.Frame(50, 6), style.Error(failure)) {
 		t.Fatal("the old listing hid the failure")
 	}
 	failure = nil
-	dialog.Refresh(time.Time{})
-	if !strings.Contains(dialog.Frame(50, 6), "the listing") {
+	view.Refresh(time.Time{})
+	if !strings.Contains(view.Frame(50, 6), "the listing") {
 		t.Fatal("the next load did not replace the error")
 	}
 }
 
 func TestChangingRowsUseAnUnambiguousAnchor(t *testing.T) {
 	rows := []string{"old", "repeated", "repeated", "keep", "last", "more"}
-	dialog := Live(func() (Content, error) {
+	view := Live(func() (Content, error) {
 		current := rows
 		return Content{Body: func(int) []string { return current }}, nil
 	})
-	dialog.Frame(30, 5)
-	dialog.Apply(key.Key{Code: key.Down})
+	view.Frame(30, 5)
+	view.Apply(key.Key{Code: key.Down})
 	rows = []string{"new", "before", "repeated", "repeated", "keep", "last", "more"}
-	dialog.Refresh(time.Time{})
-	dialog.Frame(30, 5)
-	if dialog.offset != 2 {
-		t.Fatalf("repeated lines moved the page to %d", dialog.offset)
+	view.Refresh(time.Time{})
+	view.Frame(30, 5)
+	if view.offset != 2 {
+		t.Fatalf("repeated lines moved the page to %d", view.offset)
 	}
 	rows = []string{"a", "b", "c", "d", "e", "f"}
-	dialog.Refresh(time.Time{})
-	dialog.Frame(30, 5)
-	if dialog.offset != 2 {
+	view.Refresh(time.Time{})
+	view.Frame(30, 5)
+	if view.offset != 2 {
 		t.Fatal("without an anchor the page should keep its offset")
 	}
 }
 
 func TestStartAtBottomFollowsUntilTheReaderScrollsAway(t *testing.T) {
 	text := "one\ntwo\nthree\nfour\nfive\nsix\nseven"
-	var dialog *Dialog
-	if err := showLiveInto(&dialog, func() (Content, error) {
+	var view *View
+	if err := showLiveInto(&view, func() (Content, error) {
 		return Content{Body: Text(text), StartAtBottom: true}, nil
 	}); err != nil {
 		t.Fatal(err)
 	}
 	check := func(columns int, lines int, first string, last string) {
 		t.Helper()
-		dialog.Frame(columns, lines)
-		page := dialog.rows[dialog.offset : dialog.offset+dialog.height]
+		view.Frame(columns, lines)
+		page := view.rows[view.offset : view.offset+view.height]
 		if page[0] != first || page[len(page)-1] != last {
 			t.Fatalf("got %q, want %q through %q", page, first, last)
 		}
 	}
-	dialog.Refresh(time.Unix(100, 0))
+	view.Refresh(time.Unix(100, 0))
 	check(30, 6, "four", "seven")
 	check(24, 5, "five", "seven")
 	text += "\neight"
-	dialog.Refresh(time.Time{})
+	view.Refresh(time.Time{})
 	check(24, 5, "six", "eight")
-	dialog.Apply(key.Key{Code: key.Up})
+	view.Apply(key.Key{Code: key.Up})
 	text += "\nnine"
-	dialog.Refresh(time.Time{})
+	view.Refresh(time.Time{})
 	check(24, 5, "five", "seven")
 	check(32, 6, "five", "eight")
-	dialog.Apply(key.Key{Code: key.End})
+	view.Apply(key.Key{Code: key.End})
 	text += "\nten"
-	dialog.Refresh(time.Time{})
+	view.Refresh(time.Time{})
 	check(32, 6, "seven", "ten")
-	dialog.Apply(key.Key{Code: key.Home})
+	view.Apply(key.Key{Code: key.Home})
 	check(32, 6, "one", "four")
 }
 
 func TestRefreshFailurePreservesBothReadingAndFollowing(t *testing.T) {
 	for _, isFollowing := range []bool{false, true} {
-		var dialog *Dialog
+		var view *View
 		var failure error
 		text := "one\ntwo\nthree\nfour\nfive\nsix\nseven"
-		err := showLiveInto(&dialog, func() (Content, error) {
+		err := showLiveInto(&view, func() (Content, error) {
 			return Content{Body: Text(text), StartAtBottom: true}, failure
 		})
 		if err != nil {
 			t.Fatal(err)
 		}
-		dialog.Refresh(time.Unix(1, 0))
-		dialog.Frame(40, 6)
+		view.Refresh(time.Unix(1, 0))
+		view.Frame(40, 6)
 		if !isFollowing {
-			dialog.Apply(key.Key{Code: key.Up})
+			view.Apply(key.Key{Code: key.Up})
 		}
-		before := dialog.Frame(40, 6)
+		before := view.Frame(40, 6)
 		failure = errors.New("try again")
 		for range 2 {
-			dialog.Refresh(time.Time{})
-			if !strings.Contains(dialog.Frame(40, 6), style.Error(failure)) {
+			view.Refresh(time.Time{})
+			if !strings.Contains(view.Frame(40, 6), style.Error(failure)) {
 				t.Fatal("the failure was hidden")
 			}
-			dialog.Apply(key.Key{Code: key.Home})
+			view.Apply(key.Key{Code: key.Home})
 		}
 		failure = nil
 		text += "\neight"
-		dialog.Refresh(time.Time{})
-		after := dialog.Frame(40, 6)
+		view.Refresh(time.Time{})
+		after := view.Frame(40, 6)
 		if isFollowing && !strings.Contains(after, "eight") || !isFollowing && after != before {
 			t.Errorf("following %t: recovery changed the reading position: %q", isFollowing, after)
 		}
@@ -134,18 +134,18 @@ func TestRefreshFailurePreservesBothReadingAndFollowing(t *testing.T) {
 }
 
 func TestALiveStatusStaysWithItsText(t *testing.T) {
-	var dialog *Dialog
+	var view *View
 	var failure error
 	content := Content{Title: "Task", Status: "run 1", Body: Text("one\ntwo\nthree\nfour\nfive"), StartAtBottom: true}
-	if err := showLiveInto(&dialog, func() (Content, error) {
+	if err := showLiveInto(&view, func() (Content, error) {
 		return content, failure
 	}); err != nil {
 		t.Fatal(err)
 	}
 	check := func(status string, body string) {
 		t.Helper()
-		dialog.Refresh(time.Time{})
-		frame := strings.Split(style.Plain(dialog.Frame(50, 5)), "\r\n")
+		view.Refresh(time.Time{})
+		frame := strings.Split(style.Plain(view.Frame(50, 5)), "\r\n")
 		last := len(frame) - 1
 		if !strings.HasSuffix(frame[last], " "+status+" ──╯") || strings.Contains(strings.Join(frame[:last], ""), status) {
 			t.Fatalf("want %q only at the bottom right: %q", status, frame)
@@ -154,17 +154,17 @@ func TestALiveStatusStaysWithItsText(t *testing.T) {
 			t.Fatalf("want first line %q: %q", body, frame)
 		}
 	}
-	dialog.Refresh(time.Unix(1, 0))
+	view.Refresh(time.Unix(1, 0))
 	check("run 1", "three")
-	dialog.Apply(key.Key{Code: key.Up})
+	view.Apply(key.Key{Code: key.Up})
 	content.Status = "stopping"
 	check("stopping", "two")
 	content.Status, content.Body = "run 2", Text("second")
 	check("run 2", "second")
 	content.Status, content.Body = "run 3", Text("")
 	check("run 3", "")
-	if len(dialog.rows) != 0 {
-		t.Fatalf("a silent run inherited %q", dialog.rows)
+	if len(view.rows) != 0 {
+		t.Fatalf("a silent run inherited %q", view.rows)
 	}
 	content.Status, content.Body = "run 4", Text("fourth")
 	check("run 4", "fourth")
@@ -175,35 +175,35 @@ func TestALiveStatusStaysWithItsText(t *testing.T) {
 }
 
 func TestScrolledOutputKeepsItsRenderWidthOnRefresh(t *testing.T) {
-	var dialog *Dialog
+	var view *View
 	var widths []int
 	content := Content{Body: func(columns int) []string {
 		widths = append(widths, columns)
 		return []string{"first", "second", "third", "fourth"}
 	}}
-	if err := showLiveInto(&dialog, func() (Content, error) {
+	if err := showLiveInto(&view, func() (Content, error) {
 		return content, nil
 	}); err != nil {
 		t.Fatal(err)
 	}
-	dialog.Refresh(time.Unix(1, 0))
-	dialog.Frame(24, 5)
+	view.Refresh(time.Unix(1, 0))
+	view.Frame(24, 5)
 	widths = nil
-	dialog.Refresh(time.Time{})
+	view.Refresh(time.Time{})
 	if len(widths) != 1 || widths[0] != 15 {
 		t.Fatalf("a refresh changed the width of the cached output: %v", widths)
 	}
 }
 
-func showLiveInto(dialog **Dialog, load func() (Content, error)) error {
+func showLiveInto(view **View, load func() (Content, error)) error {
 	var shown overlay.Content
 	if err := ShowLive(func(content overlay.Content) { shown = content }, load); err != nil {
 		return err
 	}
-	opened, isModal := shown.(*Dialog)
-	if !isModal {
-		return errors.New("ShowLive showed something other than a dialog")
+	opened, isDocument := shown.(*View)
+	if !isDocument {
+		return errors.New("ShowLive showed something other than a view")
 	}
-	*dialog = opened
+	*view = opened
 	return nil
 }

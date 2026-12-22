@@ -16,6 +16,7 @@
           │   ^,                 Cycle the view                                          │
           │   ^S                 Toggle the subagents dialog                             │
           │   ^T                 Toggle the tasks dialog                                 │
+          │   ^O                 Toggle the side panel                                   │
           │   ^D                 Quit when idle with an empty draft                      │
           │   Alt+Enter          Draft: Send now, stopping any running turn              │
           │   Enter              Draft: Send when idle, queue during a turn              │
@@ -93,7 +94,6 @@
           │                                                                              │
           │                                                                              │
           │                                                                              │
-          │                                                                              │
           ╰──────────────────────────────────────────────────────────────────────────────╯
 === approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -105,6 +105,7 @@ Continue?
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
+       │   ^O                 Toggle the side panel          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -116,7 +117,6 @@ Continue?
        │                      No Queue: Send notices or      ░│
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
-       │                      message                        ░│
        ╰──────────────────────────────────────────────────────╯
 === external editor / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -128,6 +128,7 @@ Continue?
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
+       │   ^O                 Toggle the side panel          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -139,7 +140,6 @@ Continue?
        │                      No Queue: Send notices or      ░│
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
-       │                      message                        ░│
        ╰──────────────────────────────────────────────────────╯
 === gated approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -151,6 +151,7 @@ Fetch this page?
 ───────│   ^,                 Cycle the view                 █│───────
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
+       │   ^O                 Toggle the side panel          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -162,7 +163,6 @@ Fetch this page?
        │                      No Queue: Send notices or      ░│
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
-       │                      message                        ░│
        ╰──────────────────────────────────────────────────────╯
 === history search / 70 columns ===
 ── reverse-i-search:  ────────────────────────────────────────────────
@@ -174,6 +174,7 @@ Fetch this page?
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
+       │   ^O                 Toggle the side panel          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -185,7 +186,6 @@ Fetch this page?
        │                      No Queue: Send notices or      ░│
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
-       │                      message                        ░│
        ╰──────────────────────────────────────────────────────╯
 === mode prefix / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -197,6 +197,7 @@ Fetch this page?
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
+       │   ^O                 Toggle the side panel          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -208,7 +209,6 @@ Fetch this page?
        │                      No Queue: Send notices or      ░│
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
-       │                      message                        ░│
        ╰──────────────────────────────────────────────────────╯
 === one step down / 38 columns ===
 ──────────────────────────────────────
@@ -234,6 +234,7 @@ Fetch this page?
        │   ^,                 Cycle the view                 █│
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
+       │   ^O                 Toggle the side panel          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -245,7 +246,6 @@ Fetch this page?
        │                      No Queue: Send notices or      ░│
        │                      continue when idle             ░│
        │   ^Z                 Queue: Take back the newest    ░│
-       │                      message                        ░│
        ╰──────────────────────────────────────────────────────╯
 === scrolled to end / 38 columns ===
 ──────────────────────────────────────

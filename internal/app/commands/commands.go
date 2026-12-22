@@ -21,7 +21,7 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/question"
-	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -61,7 +61,7 @@ type Options struct {
 	Forwards          Forwards
 	Tasks             Tasks
 	Subagents         Subagents
-	GetInfo           func() (modal.Section, error)
+	GetInfo           func() (document.Section, error)
 	GetContextSources func() ContextSources
 	GetModelChoices   func() []model.Choice
 	GetSessionChoices func() []slash.ArgumentChoice
@@ -109,7 +109,7 @@ type commandEnvironment struct {
 	forwards          Forwards
 	tasks             Tasks
 	subagents         Subagents
-	getInfo           func() (modal.Section, error)
+	getInfo           func() (document.Section, error)
 	getContextSources func() ContextSources
 	getModelChoices   func() []model.Choice
 	getSessionChoices func() []slash.ArgumentChoice
@@ -199,7 +199,7 @@ func buildCommands(environment commandEnvironment) (slash.CommandSet, error) {
 
 	var set slash.CommandSet
 	var help slash.Command
-	help = helpCommand(func() modal.Content {
+	help = helpCommand(func() document.Content {
 		return helpDialog(set.Usages(), systemCommandPrefix+help.Name, targetNames)
 	})
 	commands := []slash.Command{
@@ -378,7 +378,7 @@ func locationTargets(environment commandEnvironment) map[string]commandTarget {
 	return targets
 }
 
-func helpCommand(getHelp func() modal.Content) slash.Command {
+func helpCommand(getHelp func() document.Content) slash.Command {
 	return slash.Command{
 		Name:        "help",
 		Description: tr.HelpDescription,
@@ -387,13 +387,13 @@ func helpCommand(getHelp func() modal.Content) slash.Command {
 				return slash.Usage()
 			}
 
-			context.Dialog(modal.New(getHelp()))
+			context.Dialog(document.New(getHelp()))
 			return nil
 		},
 	}
 }
 
-func infoCommand(getInfo func() (modal.Section, error)) slash.Command {
+func infoCommand(getInfo func() (document.Section, error)) slash.Command {
 	return slash.Command{
 		Name:        "info",
 		Description: tr.InfoDescription,
@@ -402,9 +402,9 @@ func infoCommand(getInfo func() (modal.Section, error)) slash.Command {
 				return slash.Usage()
 			}
 
-			return modal.ShowLive(context.Dialog, func() (modal.Content, error) {
+			return document.ShowLive(context.Dialog, func() (document.Content, error) {
 				info, err := getInfo()
-				return modal.Content{Title: tr.InfoDialogTitle, Body: modal.Sections(info)}, err
+				return document.Content{Title: tr.InfoDialogTitle, Body: document.Sections(info)}, err
 			})
 		},
 	}
@@ -446,8 +446,8 @@ func commandsRequiringPersistedSession(isSessionPersisted func() bool, commands 
 	return commands
 }
 
-func helpDialog(commandUsages []string, hiddenCommandUsage string, targetNames []string) modal.Content {
-	commands := modal.Section{Heading: tr.CommandsHeading}
+func helpDialog(commandUsages []string, hiddenCommandUsage string, targetNames []string) document.Content {
+	commands := document.Section{Heading: tr.CommandsHeading}
 	usesTargets := false
 	for _, usage := range commandUsages {
 		if usage == hiddenCommandUsage {
@@ -461,15 +461,15 @@ func helpDialog(commandUsages []string, hiddenCommandUsage string, targetNames [
 		commands.AddLabelledRow(name, arguments)
 		usesTargets = usesTargets || strings.Contains(usage, targetPlaceholder)
 	}
-	sections := []modal.Section{commands}
+	sections := []document.Section{commands}
 	if usesTargets {
-		targets := modal.Section{Heading: tr.TargetsHeading}
+		targets := document.Section{Heading: tr.TargetsHeading}
 		for _, name := range targetNames {
 			targets.AddLabelledRow(name, tr.TargetDescriptions[name])
 		}
 		sections = append(sections, targets)
 	}
-	return modal.Content{Title: tr.HelpDialogTitle, Body: modal.Sections(sections...)}
+	return document.Content{Title: tr.HelpDialogTitle, Body: document.Sections(sections...)}
 }
 
 func staticTarget(values ...string) commandTarget {

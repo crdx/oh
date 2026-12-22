@@ -9,6 +9,7 @@ import (
 	"crdx.org/oh/internal/app/graphics"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/pkg/ui/escape"
+	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/tty"
 	"crdx.org/oh/pkg/ui/width"
@@ -45,7 +46,7 @@ type Screen struct {
 	synchronisedBytes strings.Builder
 
 	input   footer
-	modal   overlay
+	overlay overlay.Frame
 	surface surface
 
 	owedText              strings.Builder

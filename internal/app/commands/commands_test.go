@@ -16,7 +16,7 @@ import (
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
-	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -29,7 +29,7 @@ type commandTestContext struct {
 	isListing          bool
 	success            string
 	paintedOver        []string
-	dialog             *modal.Content
+	dialog             *document.Content
 	view               overlay.Content
 }
 
@@ -51,8 +51,8 @@ func (self *commandTestContext) Send(string)            {}
 func (self *commandTestContext) Dialog(content overlay.Content) {
 	self.view = content
 	self.hasOwnStyle = true
-	dialog, isModal := content.(*modal.Dialog)
-	if !isModal {
+	dialog, isDocument := content.(*document.View)
+	if !isDocument {
 		self.notice = drawnListing(content)
 		return
 	}

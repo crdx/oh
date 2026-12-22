@@ -23,8 +23,8 @@ func Run[A any](ctx context.Context, handler tool.Handler[A], arguments map[stri
 	var group sync.WaitGroup
 	group.Go(func() {
 		defer func() { _ = fromHost.Close() }()
-		_ = protocol.SendHello(fromHost, arguments)
-		result.Outcome = protocol.Follow(toHost)
+		_ = protocol.SendHello(fromHost, protocol.Hello{Arguments: arguments})
+		result.Outcome = protocol.Follow(toHost, nil)
 		if result.Violation != nil {
 			_ = fromHost.Close()
 			_, _ = io.Copy(io.Discard, toHost)

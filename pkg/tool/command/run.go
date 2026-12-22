@@ -18,11 +18,13 @@ func execute(ctx context.Context, call execution) (string, error) {
 		return "", err
 	}
 
+	columns, lines, draw := canvasFor(call)
+	hello := protocol.Hello{Arguments: typedArguments(call.Arguments), Width: columns, Height: lines}
 	outcomes := make(chan protocol.Outcome, 1)
 	interrupt := make(chan error, 1)
 	go func() {
-		_ = protocol.SendHello(process.stdin, typedArguments(call.Arguments))
-		outcome := protocol.Follow(process.stdout)
+		_ = protocol.SendHello(process.stdin, hello)
+		outcome := protocol.Follow(process.stdout, draw)
 		if outcome.Violation != nil {
 			interrupt <- tool.CommandFailed(outcome.Violation.Error())
 		}

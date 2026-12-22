@@ -26,8 +26,8 @@ import (
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
@@ -124,17 +124,17 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 	golden.Assert(t, "completion.txt", output.String())
 }
 
-func fixtureConversation(progress []SubagentProgress) func(name string) (modal.Content, error) {
-	return func(name string) (modal.Content, error) {
+func fixtureConversation(progress []SubagentProgress) func(name string) (document.Content, error) {
+	return func(name string) (document.Content, error) {
 		if name == "frugal-wren" {
-			return modal.Content{}, errors.New("that subagent's conversation is gone")
+			return document.Content{}, errors.New("that subagent's conversation is gone")
 		}
 		var text strings.Builder
 		fmt.Fprintf(&text, "Conversation of %s", name)
 		for line := range 24 {
 			fmt.Fprintf(&text, "\nline %d", line+1)
 		}
-		content := modal.Content{Title: SubagentLabel(name, ""), Head: modal.Text(style.Dim("Claude Haiku@med")), Body: modal.Text(text.String()), StartAtBottom: true}
+		content := document.Content{Title: SubagentLabel(name, ""), Head: document.Text(style.Dim("Claude Haiku@med")), Body: document.Text(text.String()), StartAtBottom: true}
 		for _, child := range progress {
 			if child.Name == name {
 				content.Head = child.Summary()
@@ -610,8 +610,8 @@ func fixtureEnvironment(t *testing.T) commandEnvironment {
 			Conversation: fixtureConversation(nil),
 		},
 		getCustomCapFlags: func() string { return "a" },
-		getInfo: func() (modal.Section, error) {
-			var fields modal.Section
+		getInfo: func() (document.Section, error) {
+			var fields document.Section
 			fields.Add(style.Info("cache-usage"), "5m ttl")
 			fields.Add(style.Info("mode-toggle"), style.Subtle("rxw ngl"))
 			return fields, nil
@@ -1040,14 +1040,14 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		dialog := overlay.New(modal.New(content))
+		dialog := overlay.New(document.New(content))
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, dialogScreen(t, dialog, taskOutputColumns, taskOutputLines))
 		for _, previous := range test.snapshot.Previous {
 			content, err := managedTasks.outputDialog(runKey("build", previous.Run))
 			if err != nil {
 				t.Fatal(err)
 			}
-			dialog := overlay.New(modal.New(content))
+			dialog := overlay.New(document.New(content))
 			fmt.Fprintf(&output, "=== %s (run %d) ===\n%s\n", test.label, previous.Run, dialogScreen(t, dialog, taskOutputColumns, taskOutputLines))
 		}
 	}
@@ -1151,14 +1151,14 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			dialog := overlay.New(modal.New(content))
+			dialog := overlay.New(document.New(content))
 			fmt.Fprintf(&output, "=== %s (%d columns) ===\n%s\n", test.label, columns, dialogScreen(t, dialog, columns, lines))
 			for _, previous := range test.snapshot.Previous {
 				content, err := managedTasks.outputDialog(runKey(test.snapshot.ID, previous.Run))
 				if err != nil {
 					t.Fatal(err)
 				}
-				dialog := overlay.New(modal.New(content))
+				dialog := overlay.New(document.New(content))
 				fmt.Fprintf(&output, "=== %s, run %d (%d columns) ===\n%s\n", test.label, previous.Run, columns, dialogScreen(t, dialog, columns, lines))
 			}
 		}
@@ -1171,8 +1171,8 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fmt.Fprintf(&output, "=== styled ===\n%s\n", styledDialogScreen(t, overlay.New(modal.New(content)), 40, 6))
-	fmt.Fprintf(&output, "=== styled, pinned ===\n%s\n", styledDialogScreen(t, overlay.New(modal.New(content)), 40, 10))
+	fmt.Fprintf(&output, "=== styled ===\n%s\n", styledDialogScreen(t, overlay.New(document.New(content)), 40, 6))
+	fmt.Fprintf(&output, "=== styled, pinned ===\n%s\n", styledDialogScreen(t, overlay.New(document.New(content)), 40, 10))
 
 	golden.Assert(t, "task-output-command.txt", output.String())
 }
@@ -1184,7 +1184,7 @@ type helpContext struct {
 func (self *helpContext) Emit(agent.Event) {}
 func (self *helpContext) Send(string)      {}
 func (self *helpContext) Dialog(content overlay.Content) {
-	if dialog, isModal := content.(*modal.Dialog); isModal {
+	if dialog, isDocument := content.(*document.View); isDocument {
 		self.notice = strings.Join(dialog.Content().Rows(0), "\n")
 	}
 }

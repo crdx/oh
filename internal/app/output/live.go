@@ -679,7 +679,7 @@ func (self *Screen) paint() {
 
 	if sealedText == "" && slices.Equal(self.canvas.rows, layout.rows) &&
 		self.canvas.cursorRow == layout.cursorRow && self.canvas.cursorColumn == layout.cursorColumn &&
-		self.modal == self.surface.modal {
+		self.overlay == self.surface.overlay {
 		return
 	}
 

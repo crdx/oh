@@ -10,8 +10,8 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/explorer"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -39,7 +39,7 @@ func grantsDialog(grants PathGrants, forwards Forwards, broker *question.Broker)
 		Empty: tr.NoGrants,
 		Items: func() []explorer.Item { return grantItems(grants, forwards, broker) },
 		Open: func(key string) overlay.Content {
-			return modal.Live(func() (modal.Content, error) { return grantPane(grants, forwards, broker, key), nil })
+			return document.Live(func() (document.Content, error) { return grantPane(grants, forwards, broker, key), nil })
 		},
 	})
 }
@@ -96,29 +96,29 @@ func grantItems(grants PathGrants, forwards Forwards, broker *question.Broker) [
 	return items
 }
 
-func grantPane(grants PathGrants, forwards Forwards, broker *question.Broker, key string) modal.Content {
+func grantPane(grants PathGrants, forwards Forwards, broker *question.Broker, key string) document.Content {
 	switch {
 	case strings.HasPrefix(key, pathGroupKeyPrefix):
 		for _, group := range groupPathGrants(effectivePathGrants(grants)) {
 			if group.key() == key {
-				return modal.Content{Body: modal.Text(strings.Join(group.paths, "\n"))}
+				return document.Content{Body: document.Text(strings.Join(group.paths, "\n"))}
 			}
 		}
 	case key == deniedKey:
-		return modal.Content{Body: modal.Text(strings.Join(grants.DenyPatterns, "\n"))}
+		return document.Content{Body: document.Text(strings.Join(grants.DenyPatterns, "\n"))}
 	case strings.HasPrefix(key, forwardKeyPrefix):
 		port, err := strconv.ParseUint(strings.TrimPrefix(key, forwardKeyPrefix), 10, 16)
 		if err == nil && forwards.isConfigured() {
-			return modal.Content{Body: modal.Text(forwards.GetURL(uint16(port)))}
+			return document.Content{Body: document.Text(forwards.GetURL(uint16(port)))}
 		}
 	case strings.HasPrefix(key, approvalKeyPrefix):
 		for _, answer := range rememberedAnswers(broker) {
 			if approvalKeyPrefix+answer.Key == key {
-				return modal.Content{Body: modal.Text(answer.Option.Label + "\n" + style.Subtle(approvalLifetime(answer)))}
+				return document.Content{Body: document.Text(answer.Option.Label + "\n" + style.Subtle(approvalLifetime(answer)))}
 			}
 		}
 	}
-	return modal.Content{}
+	return document.Content{}
 }
 
 func rememberedAnswers(broker *question.Broker) []question.RememberedAnswer {

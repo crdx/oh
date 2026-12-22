@@ -10,7 +10,7 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -18,7 +18,7 @@ import (
 type snippetContext struct {
 	sent   string
 	notice string
-	dialog modal.Content
+	dialog document.Content
 }
 
 func (self *snippetContext) Emit(agent.Event) {}
@@ -27,7 +27,7 @@ func (self *snippetContext) Send(prompt string) {
 }
 
 func (self *snippetContext) Dialog(content overlay.Content) {
-	if dialog, isModal := content.(*modal.Dialog); isModal {
+	if dialog, isDocument := content.(*document.View); isDocument {
 		self.dialog = dialog.Content()
 	}
 }

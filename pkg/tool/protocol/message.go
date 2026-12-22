@@ -12,13 +12,17 @@ import (
 const (
 	TypeHello   = "hello"
 	TypeGoodbye = "goodbye"
+	TypeFrame   = "frame"
 )
 
 const (
 	KeyType      = "type"
 	KeyArguments = "arguments"
+	KeyTitle     = "title"
 	KeyText      = "text"
 	KeyError     = "error"
+	KeyWidth     = "width"
+	KeyHeight    = "height"
 )
 
 const (

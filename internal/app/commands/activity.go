@@ -11,9 +11,9 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/explorer"
 	"crdx.org/oh/pkg/ui/flow"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -100,7 +100,7 @@ func (self activity) frameStatus(lead string, details ...string) string {
 	return flow.Join(self.frameParts(lead, details...), frameSeparator())
 }
 
-func (self activity) frameRows(intent string, lead string, details ...string) modal.Body {
+func (self activity) frameRows(intent string, lead string, details ...string) document.Body {
 	parts := self.frameParts(lead, details...)
 	return func(columns int) []string {
 		return call.RowsUnderIntent(intent, flow.Rows(parts, frameSeparator(), columns), columns)

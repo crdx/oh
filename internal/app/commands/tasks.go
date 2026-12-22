@@ -16,8 +16,8 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/explorer"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -72,17 +72,17 @@ func tasksDialog(context slash.Context, managedTasks Tasks) *explorer.View {
 		InitialItem: initialActivityItem(managedTasks.items()),
 		Items:       managedTasks.items,
 		Open: func(key string) overlay.Content {
-			return modal.Live(func() (modal.Content, error) { return managedTasks.outputDialog(key) })
+			return document.Live(func() (document.Content, error) { return managedTasks.outputDialog(key) })
 		},
 		Actions: managedTasks.actions(context),
 	})
 }
 
-func (self Tasks) outputDialog(key string) (modal.Content, error) {
+func (self Tasks) outputDialog(key string) (document.Content, error) {
 	name, run, isEarlierRun := parseRunKey(key)
 	snapshot, err := self.Output(name)
 	if err != nil {
-		return modal.Content{}, err
+		return document.Content{}, err
 	}
 	if !isEarlierRun {
 		return taskOutputDialog(snapshot, self.DescribeCall), nil
@@ -92,7 +92,7 @@ func (self Tasks) outputDialog(key string) (modal.Content, error) {
 			return runOutputDialog(snapshot, previous, self.DescribeCall), nil
 		}
 	}
-	return modal.Content{}, fmt.Errorf(tr.TaskRunGone, run, snapshot.ID)
+	return document.Content{}, fmt.Errorf(tr.TaskRunGone, run, snapshot.ID)
 }
 
 func runKey(name string, run int) string {
@@ -287,27 +287,27 @@ func taskFailureDetail(failure string) string {
 	return activityDetail(strutil.Flatten(failure))
 }
 
-func taskOutputDialog(snapshot tasks.Snapshot, describeCall func(tasks.Snapshot) call.Label) modal.Content {
-	return modal.Content{
+func taskOutputDialog(snapshot tasks.Snapshot, describeCall func(tasks.Snapshot) call.Label) document.Content {
+	return document.Content{
 		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
 		Status:        taskFrameStatus(snapshot),
 		StartAtBottom: true,
 		Head:          taskCommand(snapshot.ToolName, snapshot.Invocation, describeCall),
-		Body:          modal.Text(taskOutput(snapshot.Output, snapshot.Failure)),
+		Body:          document.Text(taskOutput(snapshot.Output, snapshot.Failure)),
 	}
 }
 
-func runOutputDialog(snapshot tasks.Snapshot, previous tasks.RunOutcome, describeCall func(tasks.Snapshot) call.Label) modal.Content {
-	return modal.Content{
+func runOutputDialog(snapshot tasks.Snapshot, previous tasks.RunOutcome, describeCall func(tasks.Snapshot) call.Label) document.Content {
+	return document.Content{
 		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
 		Status:        previousRunStatus(previous),
 		StartAtBottom: true,
 		Head:          taskCommand(snapshot.ToolName, previous.Invocation, describeCall),
-		Body:          modal.Text(taskOutput(previous.Output, previous.Failure)),
+		Body:          document.Text(taskOutput(previous.Output, previous.Failure)),
 	}
 }
 
-func taskCommand(toolName string, invocation *tasks.Invocation, describeCall func(tasks.Snapshot) call.Label) modal.Body {
+func taskCommand(toolName string, invocation *tasks.Invocation, describeCall func(tasks.Snapshot) call.Label) document.Body {
 	if invocation == nil {
 		return nil
 	}

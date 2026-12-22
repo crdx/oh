@@ -9,8 +9,8 @@ import (
 	"crdx.org/oh/internal/app/graphics"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
@@ -59,7 +59,7 @@ func (self *overlayPair) check(t *testing.T, step string, dialog *overlay.Dialog
 	}
 }
 
-func TestModalSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
+func TestDialogSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
 	for _, columns := range []int{8, 9, 10, 11, 23, 40, 77} {
 		for _, lines := range []int{3, 6, 9, 10, 11, 20, 31, 40} {
 			t.Run(fmt.Sprintf("%dx%d", columns, lines), func(t *testing.T) {
@@ -71,8 +71,8 @@ func TestModalSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
 					screen.Footer([]string{"draft"}, 0, 3)
 					screen.DrawArrivingReasoning([]string{"first"}, 0)
 				})
-				dialog := overlay.New(modal.New(modal.Content{Title: "View", Body: modal.Text(strings.Repeat("More\n", lines) + "Last")}))
-				pair.layered.ShowModal(dialog.Overlay(columns, lines))
+				dialog := overlay.New(document.New(document.Content{Title: "View", Body: document.Text(strings.Repeat("More\n", lines) + "Last")}))
+				pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
 				pair.check(t, "open", dialog)
 				pair.draw(func(screen *output.Screen) {
 					screen.DrawArrivingReasoning([]string{"first", "second"}, 2)
@@ -90,27 +90,27 @@ func TestModalSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
 					})
 					pair.check(t, fmt.Sprintf("stream after %d fragments", length), dialog)
 				}
-				pair.layered.CloseModal()
+				pair.layered.CloseOverlay()
 				pair.check(t, "closed mid-answer", nil)
 				dialog.Apply(key.Key{Code: key.End})
-				pair.layered.ShowModal(dialog.Overlay(columns, lines))
+				pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
 				pair.draw(func(screen *output.Screen) {
 					screen.Seal()
 					screen.Line("finished")
 					screen.Footer([]string{"draft"}, 0, 1)
 				})
 				pair.check(t, "sealed", dialog)
-				pair.layered.CloseModal()
+				pair.layered.CloseOverlay()
 				pair.check(t, "closed again", nil)
 				if strings.Contains(pair.covered.String(), ansi.EraseScrollback) {
-					t.Error("viewing a modal cleared scrollback")
+					t.Error("viewing a dialog cleared scrollback")
 				}
 			})
 		}
 	}
 }
 
-func TestGoldenModalRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
+func TestGoldenDialogRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
 	const columns, lines = 48, 12
 	pair := newOverlayPair(columns, lines)
 	picture, ok := pair.layered.PictureCache().PlacePNG(drawnPNGFor(t, 180, 80), graphics.Size{Width: 180, Height: 80}, graphics.Box{Cells: 18, Rows: 4})
@@ -122,15 +122,15 @@ func TestGoldenModalRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
 		screen.DrawLinkedAnswer(width.HardRows(append([]string{"here it is:"}, picture...)))
 		screen.Seal()
 	})
-	dialog := overlay.New(modal.New(modal.Content{Title: "Picture", Body: modal.Text("Details")}))
+	dialog := overlay.New(document.New(document.Content{Title: "Picture", Body: document.Text("Details")}))
 	before := pair.covered.Len()
-	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
 	pair.check(t, "over picture", dialog)
 	opened := pair.covered.Len()
-	pair.layered.CloseModal()
+	pair.layered.CloseOverlay()
 	pair.check(t, "picture restored", nil)
 	stream := pair.covered.String()
-	compareWithGolden(t, "modal-pictures", ".ansi", map[string]func() string{
+	compareWithGolden(t, "dialog-pictures", ".ansi", map[string]func() string{
 		"1. picture": func() string { return stream[:before] },
 		"2. open":    func() string { return stream[before:opened] },
 		"3. restore": func() string { return stream[opened:] },
@@ -140,10 +140,10 @@ func TestGoldenModalRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
 	}
 }
 
-func TestGoldenModalRestoration(t *testing.T) {
+func TestGoldenDialogRestoration(t *testing.T) {
 	const columns, lines = 42, 12
 	pair := newOverlayPair(columns, lines)
-	dialog := overlay.New(modal.New(modal.Content{Title: "Review", Body: modal.Text("Reviewing a change\n\nKeep the current draft.")}))
+	dialog := overlay.New(document.New(document.Content{Title: "Review", Body: document.Text("Reviewing a change\n\nKeep the current draft.")}))
 	passes := map[string]func() string{}
 	capture := func(name string, active *overlay.Dialog) {
 		t.Helper()
@@ -157,16 +157,16 @@ func TestGoldenModalRestoration(t *testing.T) {
 		screen.Footer([]string{"a draft"}, 0, 3)
 		screen.DrawArrivingAnswer(width.Fold("A partial answer", columns), 0)
 	})
-	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
 	capture("1. over a partial answer", dialog)
 	pair.draw(func(screen *output.Screen) {
 		screen.DrawLinkedAnswer(width.Fold(strings.Repeat("A partial answer continued. ", 16), columns))
 		screen.Footer([]string{"a draft", "on two lines"}, 1, 5)
 	})
 	capture("2. flowing across both borders", dialog)
-	pair.layered.CloseModal()
+	pair.layered.CloseOverlay()
 	capture("3. soft wraps restored", nil)
-	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
 	pair.draw(func(screen *output.Screen) {
 		screen.Reset()
 		screen.MarkedPanelLine(style.User("the replayed question"))
@@ -174,19 +174,19 @@ func TestGoldenModalRestoration(t *testing.T) {
 		screen.Footer([]string{"a draft"}, 0, 2)
 	})
 	capture("4. still open after redraw", dialog)
-	pair.layered.CloseModal()
+	pair.layered.CloseOverlay()
 	capture("5. only the new frame returns", nil)
-	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
 	pair.draw(func(screen *output.Screen) {
 		screen.InertFooter([]string{"Continue?", "", "[Yes]  No"}, 2, output.Pins{}, 0)
 	})
 	capture("6. question behind the dialog", dialog)
-	pair.layered.CloseModal()
+	pair.layered.CloseOverlay()
 	capture("7. question uncovered", nil)
-	compareWithGolden(t, "modal-restoration", ".screen", passes)
+	compareWithGolden(t, "dialog-restoration", ".screen", passes)
 }
 
-func TestEveryModalCloseKeyReturnsToTheUnchangedDraft(t *testing.T) {
+func TestEveryDialogCloseKeyReturnsToTheUnchangedDraft(t *testing.T) {
 	for _, press := range []key.Key{
 		{Code: key.Escape},
 		undoKey('c'),
@@ -200,15 +200,15 @@ func TestEveryModalCloseKeyReturnsToTheUnchangedDraft(t *testing.T) {
 		for range 2 {
 			conversation.handleKeypressAndShowInput(input, history, shortcutHelpKey())
 			conversation.handleKeypressAndShowInput(input, history, key.Key{Code: key.End})
-			if conversation.dialog == nil {
+			if !conversation.layers.HandlesKeys() {
 				t.Fatal("shortcut help never opened")
 			}
 			for _, ignored := range []key.Key{{Code: key.Rune, Value: 'Q'}, {Code: key.Rune, Value: 'q', Mod: key.Alt}, undoKey('q'), undoKey('d')} {
-				if !conversation.handleKeypressAndShowInput(input, history, ignored) || conversation.dialog == nil || conversation.currentTurn.Cancelled() {
+				if !conversation.handleKeypressAndShowInput(input, history, ignored) || !conversation.layers.HandlesKeys() || conversation.currentTurn.Cancelled() {
 					t.Fatalf("%+v closed the dialog or stopped work", ignored)
 				}
 			}
-			if !conversation.handleKeypressAndShowInput(input, history, press) || conversation.dialog != nil || conversation.currentTurn.Cancelled() {
+			if !conversation.handleKeypressAndShowInput(input, history, press) || conversation.layers.HandlesKeys() || conversation.currentTurn.Cancelled() {
 				t.Fatalf("%+v did not close just the dialog", press)
 			}
 			if input.Text() != "keep this draft" {
@@ -220,7 +220,7 @@ func TestEveryModalCloseKeyReturnsToTheUnchangedDraft(t *testing.T) {
 	}
 }
 
-func TestGoldenModalPreservesTheShellAboveTheConversation(t *testing.T) {
+func TestGoldenDialogPreservesTheShellAboveTheConversation(t *testing.T) {
 	const columns, lines = 50, 15
 	passes := map[string]func() string{}
 	for _, test := range []struct {
@@ -248,14 +248,14 @@ func TestGoldenModalPreservesTheShellAboveTheConversation(t *testing.T) {
 			row = initial.CursorRow() - initial.TopRow() + 1
 		}
 		pair.layered.ObserveCursorRow(row)
-		dialog := overlay.New(modal.New(modal.Content{Title: "View", Body: modal.Text("first\nsecond\nthird\nfourth\nfifth\nlast")}))
+		dialog := overlay.New(document.New(document.Content{Title: "View", Body: document.Text("first\nsecond\nthird\nfourth\nfifth\nlast")}))
 		capture := func(stage string) {
 			t.Helper()
 			opened := playScreenOfSize(t, pair.covered.String(), columns, lines)
 			passes[test.name+" / "+stage] = func() string { return strings.Join(trimmedScreenRows(opened.onScreen()), "\n") }
 			plain := playScreenOfSize(t, pair.normal.String(), columns, lines)
 			if opened.TopRow() != plain.TopRow() || opened.CursorRow() != plain.CursorRow() || opened.CursorColumn() != plain.CursorColumn() {
-				t.Fatalf("%s / %s: the modal moved the viewport or cursor", test.name, stage)
+				t.Fatalf("%s / %s: the dialog moved the viewport or cursor", test.name, stage)
 			}
 			for index, line := range plain.onScreen() {
 				if strings.HasPrefix(line, "shell line") && opened.onScreen()[index] != line {
@@ -264,42 +264,42 @@ func TestGoldenModalPreservesTheShellAboveTheConversation(t *testing.T) {
 			}
 		}
 		capture("1. before")
-		pair.layered.ShowModal(dialog.Overlay(pair.layered.ModalSize()))
+		pair.layered.ShowOverlay(dialog.Overlay(pair.layered.OverlaySize()))
 		capture("2. open")
-		pair.layered.CloseModal()
+		pair.layered.CloseOverlay()
 		pair.check(t, test.name+" closed", nil)
 		capture("3. restored")
-		pair.layered.ShowModal(dialog.Overlay(pair.layered.ModalSize()))
+		pair.layered.ShowOverlay(dialog.Overlay(pair.layered.OverlaySize()))
 		for _, count := range []int{2, 5, 13} {
 			pair.draw(func(screen *output.Screen) {
 				screen.Line(strings.Repeat("more text\n", count) + "next")
 			})
-			pair.layered.ShowModal(dialog.Overlay(pair.layered.ModalSize()))
+			pair.layered.ShowOverlay(dialog.Overlay(pair.layered.OverlaySize()))
 			capture(fmt.Sprintf("4. grew by %02d", count))
 		}
-		pair.layered.CloseModal()
+		pair.layered.CloseOverlay()
 		pair.check(t, test.name+" after scrolling", nil)
 	}
-	compareWithGolden(t, "modal-shell", ".screen", passes)
+	compareWithGolden(t, "dialog-shell", ".screen", passes)
 }
 
-func TestChangingOnlyTheBottomBarDoesNotSendTheModalAgain(t *testing.T) {
+func TestChangingOnlyTheBottomBarDoesNotSendTheDialogAgain(t *testing.T) {
 	const columns, lines = 100, 24
 	pair := newOverlayPair(columns, lines)
 	pair.draw(func(screen *output.Screen) {
 		screen.Line(strings.Repeat("earlier\n", lines))
 		screen.Footer([]string{"ruler", "draft", "tick one"}, 1, 3)
 	})
-	dialog := overlay.New(modal.New(modal.Content{Title: "Details", Body: modal.Text("unchanged content")}))
-	pair.layered.ShowModal(dialog.Overlay(columns, lines))
+	dialog := overlay.New(document.New(document.Content{Title: "Details", Body: document.Text("unchanged content")}))
+	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
 	opened := pair.covered.Len()
 	pair.draw(func(screen *output.Screen) {
 		screen.Footer([]string{"ruler", "draft", "tick two"}, 1, 3)
 	})
 	if strings.Contains(pair.covered.String()[opened:], "unchanged content") {
-		t.Fatal("a change below the modal repainted the entire modal")
+		t.Fatal("a change below the dialog repainted the entire dialog")
 	}
 	pair.check(t, "footer only", dialog)
-	pair.layered.CloseModal()
+	pair.layered.CloseOverlay()
 	pair.check(t, "footer after close", nil)
 }

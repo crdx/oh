@@ -34,8 +34,8 @@ import (
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/subagent"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -620,7 +620,7 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 			t.Fatal(err)
 		}
 		if got := view.Rows(columns, preview.Options{}); !slices.Equal(got, want) {
-			t.Fatalf("the modal differs from the transcript at %d columns:\n%q\nwant %q", columns, got, want)
+			t.Fatalf("the dialog differs from the transcript at %d columns:\n%q\nwant %q", columns, got, want)
 		}
 	}
 	history := view.Rows(replayColumns, preview.Options{})
@@ -639,10 +639,11 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 		subagentrecord.StartedEvent("tame-adder", writer.ID(), "Read the README and quote it", subagentrecord.Origin{}),
 		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "hello hello", nil, subagentrecord.Outcome{}),
 	})
-	if err := showSubagentConversation(conversation, "tame-adder"); err != nil {
+	dialog, err := showSubagentConversation(conversation, "tame-adder")
+	if err != nil {
 		t.Fatal(err)
 	}
-	if conversation.dialog == nil {
+	if !conversation.layers.HandlesKeys() {
 		t.Fatal("the chat did not open a dialog")
 	}
 	frames := map[string]func() string{}
@@ -660,22 +661,23 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 		{"4. narrow terminal", 38, 5, key.Home},
 		{"5. last message", 38, 5, key.End},
 	} {
-		frame := conversation.dialog.Frame(step.columns, step.lines)
+		frame := dialog.Frame(step.columns, step.lines)
 		if step.code != key.Unknown {
-			conversation.dialog.Apply(key.Key{Code: step.code})
-			frame = conversation.dialog.Frame(step.columns, step.lines)
+			dialog.Apply(key.Key{Code: step.code})
+			frame = dialog.Frame(step.columns, step.lines)
 		}
 		frames[step.name] = func() string { return frame }
 		screens[step.name] = func() string { return shown(t, frame, step.columns) }
 	}
 	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"#010203\"\n")
 	settleLiveConfig(t, conversation)
-	if err := showSubagentConversation(conversation, "tame-adder"); err != nil {
+	dialog, err = showSubagentConversation(conversation, "tame-adder")
+	if err != nil {
 		t.Fatal(err)
 	}
-	conversation.dialog.Frame(38, 5)
-	conversation.dialog.Apply(key.Key{Code: key.Home})
-	reloaded := conversation.dialog.Frame(38, 5)
+	dialog.Frame(38, 5)
+	dialog.Apply(key.Key{Code: key.Home})
+	reloaded := dialog.Frame(38, 5)
 	if !strings.Contains(reloaded, "\x1b[48;2;1;2;3m") {
 		t.Errorf("the chat reopened after a theme reload kept its old colours:\n%q", reloaded)
 	}
@@ -684,15 +686,15 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"#010203\"\n\n[[ui.view]]\nname = \"answers\"\nshow = [\"answer\"]\n")
 	settleLiveConfig(t, conversation)
 	conversation.cycleView()
-	conversation.dialog.Apply(key.Key{Code: key.Home})
-	answersOnly := conversation.dialog.Frame(60, 20)
+	dialog.Apply(key.Key{Code: key.Home})
+	answersOnly := dialog.Frame(60, 20)
 	if plain := style.Plain(answersOnly); strings.Contains(plain, "Read the README") || !strings.Contains(plain, "hello hello") {
 		t.Errorf("the chat ignored the current view:\n%s", plain)
 	}
 	frames["7. in a view of answers only"] = func() string { return answersOnly }
 	screens["7. in a view of answers only"] = func() string { return shown(t, answersOnly, 60) }
-	compareWithGolden(t, "subagent-modal", ".ansi", frames)
-	compareWithGolden(t, "subagent-modal", ".screen", screens)
+	compareWithGolden(t, "subagent-dialog", ".ansi", frames)
+	compareWithGolden(t, "subagent-dialog", ".screen", screens)
 }
 
 type promptlyAnsweringProvider struct{ unaskedProvider }
@@ -1311,10 +1313,10 @@ func TestGoldenSubagentChatFollowsAnAnswerWithoutRepeatingIt(t *testing.T) {
 	rig := newEditingRigOfWidth(t, nil, "", columns)
 	rig.app.children.manager = manager
 	rig.app.children.directory = manager.Directory()
-	if err := showSubagentConversation(rig.app, name); err != nil {
+	dialog, err := showSubagentConversation(rig.app, name)
+	if err != nil {
 		t.Fatal(err)
 	}
-	dialog := rig.app.dialog
 	dialog.Refresh(startupDate)
 	capture := func() string {
 		frame := playScreenOfSize(t, dialog.Frame(columns, lines), columns, lines)
@@ -1351,12 +1353,12 @@ func TestGoldenSubagentChatFollowsAnAnswerWithoutRepeatingIt(t *testing.T) {
 	if !strings.Contains(complete, "An unfinished answer is now complete.") || strings.Count(complete, "An unfinished") != 1 {
 		t.Fatalf("the final answer did not replace the partial one:\n%s", complete)
 	}
-	compareWithGolden(t, "subagent-modal-live", ".ansi", map[string]func() string{
+	compareWithGolden(t, "subagent-dialog-live", ".ansi", map[string]func() string{
 		"0. thinking":  func() string { return thoughtFrame },
 		"1. streaming": func() string { return partialFrame },
 		"2. recorded":  func() string { return dialog.Frame(columns, lines) },
 	})
-	compareWithGolden(t, "subagent-modal-live", ".screen", map[string]func() string{
+	compareWithGolden(t, "subagent-dialog-live", ".screen", map[string]func() string{
 		"0. thinking":  func() string { return thought },
 		"1. streaming": func() string { return partial },
 		"2. recorded":  func() string { return complete },
@@ -1384,13 +1386,14 @@ func TestGoldenSubagentChatKeepsLongCode(t *testing.T) {
 	var drawn bytes.Buffer
 	conversation := testConversation(t, &drawn)
 	conversation.children.directory = directory
-	if err := showSubagentConversation(conversation, name); err != nil {
+	dialog, err := showSubagentConversation(conversation, name)
+	if err != nil {
 		t.Fatal(err)
 	}
 	frames := map[string]func() string{}
 	for _, columns := range []int{36, 64} {
 		const lines = 16
-		frame := conversation.dialog.Frame(columns, lines)
+		frame := dialog.Frame(columns, lines)
 		visible := strings.Join(playScreenOfSize(t, frame, columns, lines).onScreen(), "\n")
 		if !strings.Contains(visible, "END") || strings.Contains(visible, "…") {
 			t.Fatalf("lost the end of the code in %d columns:\n%s", columns, visible)
@@ -1400,8 +1403,13 @@ func TestGoldenSubagentChatKeepsLongCode(t *testing.T) {
 	compareWithGolden(t, "subagent-code", ".screen", frames)
 }
 
-func showSubagentConversation(app *App, name string) error {
-	return modal.ShowLive(func(content overlay.Content) { app.openDialog(content, "") }, func() (modal.Content, error) { return app.subagentConversation(name) })
+func showSubagentConversation(app *App, name string) (*overlay.Dialog, error) {
+	var dialog *overlay.Dialog
+	err := document.ShowLive(func(content overlay.Content) {
+		app.layers.Open(content, "")
+		dialog = overlay.New(content)
+	}, func() (document.Content, error) { return app.subagentConversation(name) })
+	return dialog, err
 }
 
 func TestASubagentChatIsDrawnAfreshInANewTheme(t *testing.T) {

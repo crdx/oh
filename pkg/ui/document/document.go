@@ -1,4 +1,4 @@
-package modal
+package document
 
 import (
 	"slices"
@@ -77,8 +77,8 @@ func (self Content) pinnedHead(columns int, lines int) []string {
 	return rows
 }
 
-type Dialog struct {
-	loadFailure  *Dialog
+type View struct {
+	loadFailure  *View
 	failure      string
 	content      Content
 	columns      int
@@ -90,33 +90,33 @@ type Dialog struct {
 	offset       int
 }
 
-func New(content Content) *Dialog {
-	return &Dialog{content: content}
+func New(content Content) *View {
+	return &View{content: content}
 }
 
-func (self *Dialog) Content() Content {
+func (self *View) Content() Content {
 	return self.content
 }
 
-func (self *Dialog) Title() string {
-	return self.activeDialog().content.Title
+func (self *View) Title() string {
+	return self.activeView().content.Title
 }
 
-func (self *Dialog) Status() string {
-	return self.activeDialog().content.Status
+func (self *View) Status() string {
+	return self.activeView().content.Status
 }
 
-func (self *Dialog) Joints() overlay.Joints {
-	active := self.activeDialog()
+func (self *View) Joints() overlay.Joints {
+	active := self.activeView()
 	if len(active.pinnedRows) == 0 {
 		return overlay.Joints{}
 	}
 	return overlay.Joints{Rules: []overlay.Rule{{Row: len(active.pinnedRows), Start: 0, End: self.drawnColumns}}}
 }
 
-func (self *Dialog) Draw(columns int, lines int) []string {
+func (self *View) Draw(columns int, lines int) []string {
 	self.drawnColumns = columns
-	active := self.activeDialog()
+	active := self.activeView()
 	hasBar := columns > 1
 	if hasBar {
 		columns--
@@ -130,7 +130,7 @@ func (self *Dialog) Draw(columns int, lines int) []string {
 	return rows
 }
 
-func (self *Dialog) Apply(keypress key.Key) bool {
+func (self *View) Apply(keypress key.Key) bool {
 	if self.loadFailure != nil {
 		return self.loadFailure.Apply(keypress)
 	}
@@ -156,7 +156,7 @@ func (self *Dialog) Apply(keypress key.Key) bool {
 	return true
 }
 
-func (self *Dialog) drawPins(hasBar bool) []string {
+func (self *View) drawPins(hasBar bool) []string {
 	if len(self.pinnedRows) == 0 {
 		return nil
 	}
@@ -172,7 +172,7 @@ func (self *Dialog) drawPins(hasBar bool) []string {
 	return append(rows, style.Border(strings.Repeat(pinnedRule, ruleColumns)))
 }
 
-func (self *Dialog) pin(content Content) {
+func (self *View) pin(content Content) {
 	self.pinnedRows = content.pinnedHead(self.columns, self.lines)
 	self.height = self.lines
 	if len(self.pinnedRows) > 0 {
@@ -180,14 +180,14 @@ func (self *Dialog) pin(content Content) {
 	}
 }
 
-func (self *Dialog) activeDialog() *Dialog {
+func (self *View) activeView() *View {
 	if self.loadFailure != nil {
 		return self.loadFailure
 	}
 	return self
 }
 
-func (self *Dialog) frameRows(content Content) []string {
+func (self *View) frameRows(content Content) []string {
 	isHeadPinned := len(self.pinnedRows) > 0
 	if self.columns < 2 {
 		return content.rows(max(1, self.columns), isHeadPinned)
@@ -205,7 +205,7 @@ func (self *Dialog) frameRows(content Content) []string {
 	return content.rows(self.columns-1, isHeadPinned)
 }
 
-func (self *Dialog) arrange(columns int, lines int) {
+func (self *View) arrange(columns int, lines int) {
 	content := self.content
 	shouldFollow := content.StartAtBottom && self.offset == self.lastOffset()
 	if self.rows == nil || self.columns != columns || self.lines != lines {
@@ -221,7 +221,7 @@ func (self *Dialog) arrange(columns int, lines int) {
 	self.clamp()
 }
 
-func (self *Dialog) bodyRow(index int, hasBar bool) string {
+func (self *View) bodyRow(index int, hasBar bool) string {
 	bar := ""
 	if hasBar {
 		bar = self.scrollbar(index)
@@ -237,15 +237,15 @@ func (self *Dialog) bodyRow(index int, hasBar bool) string {
 	return text + strings.Repeat(" ", max(0, self.columns-width.Of(text))) + bar
 }
 
-func (self *Dialog) lastOffset() int {
+func (self *View) lastOffset() int {
 	return max(0, len(self.rows)-self.height)
 }
 
-func (self *Dialog) clamp() {
+func (self *View) clamp() {
 	self.offset = min(max(self.offset, 0), self.lastOffset())
 }
 
-func (self *Dialog) scrollbar(row int) string {
+func (self *View) scrollbar(row int) string {
 	last := self.lastOffset()
 	if self.columns < 2 || last == 0 {
 		return " "

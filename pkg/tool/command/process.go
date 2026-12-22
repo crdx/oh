@@ -25,12 +25,14 @@ const (
 )
 
 type execution struct {
+	Name        string
 	Line        []string
 	Arguments   tool.Arguments
 	Directory   string
 	Environment []string
 	TimeLimit   time.Duration
 	IsArgv      bool
+	Canvas      Canvas
 }
 
 type child struct {

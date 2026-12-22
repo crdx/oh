@@ -51,6 +51,7 @@ type Handler struct {
 	OnContextWindow   func(int)
 	CurrencyRefreshes <-chan money.Refresh
 	OnCurrencyRefresh func(money.Refresh)
+	OverlayUpdates    <-chan struct{}
 	OnDraw            func()
 	Present           func(func())
 	Watch             func(work string) func()
@@ -151,6 +152,8 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 			change = drawAfter(func() { handler.OnContextWindow(tokens) })
 		case refresh := <-handler.CurrencyRefreshes:
 			change = drawAfter(func() { handler.OnCurrencyRefresh(refresh) })
+		case <-handler.OverlayUpdates:
+			change = drawNow
 		case failure, isOpen := <-changes:
 			if !isOpen {
 				changes = nil

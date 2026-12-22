@@ -5,7 +5,7 @@ import (
 	"crdx.org/oh/internal/app/preview"
 	"crdx.org/oh/internal/app/segment/activeModel"
 	"crdx.org/oh/internal/app/subagents"
-	"crdx.org/oh/pkg/ui/modal"
+	"crdx.org/oh/pkg/ui/document"
 )
 
 func (self *App) subagentProgress() []commands.SubagentProgress {
@@ -54,7 +54,7 @@ func (self *childState) clearChatCache() {
 	self.chatCache = nil
 }
 
-func (self *App) subagentConversation(name string) (modal.Content, error) {
+func (self *App) subagentConversation(name string) (document.Content, error) {
 	chat := self.children.chatCache[name]
 	if chat == nil {
 		chat = &preview.Watch{Directory: self.children.directory, Name: name}
@@ -65,11 +65,11 @@ func (self *App) subagentConversation(name string) (modal.Content, error) {
 	}
 	delta, isRunning, err := self.children.manager.ReadConversation(name, chat.Refresh)
 	if err != nil {
-		return modal.Content{}, err
+		return document.Content{}, err
 	}
 	view, _ := self.views.Current()
 	options := preview.Options{IsRunning: isRunning, Delta: delta, Reasoning: self.display.reasoningRendering, View: view}
-	content := modal.Content{
+	content := document.Content{
 		Title:         commands.SubagentLabel(name, ""),
 		StartAtBottom: true,
 		Body: func(columns int) []string {

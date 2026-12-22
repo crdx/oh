@@ -148,3 +148,21 @@ func TestLinesInsideTheFrameJoinItsBorders(t *testing.T) {
 		t.Errorf("a frame with no joints drew one: %q", joined)
 	}
 }
+
+func TestTheBoxAroundASizeHasThatInterior(t *testing.T) {
+	if columns, lines := Interior(Around(40, 20)); columns != 40 || lines != 20 {
+		t.Errorf("got %dx%d", columns, lines)
+	}
+}
+
+func TestTheInteriorIsTheSizeTheContentIsDrawnAt(t *testing.T) {
+	for _, size := range [][2]int{{120, 40}, {80, 24}, {20, 6}, {6, 3}, {1, 1}} {
+		content := &stubContent{}
+		if rows := New(content).Box(size[0], size[1]); len(rows) != max(1, size[1]) {
+			t.Errorf("%dx%d: drew %d rows", size[0], size[1], len(rows))
+		}
+		if columns, lines := Interior(size[0], size[1]); [2]int{columns, lines} != content.drawn {
+			t.Errorf("%dx%d: interior %dx%d, content drawn at %dx%d", size[0], size[1], columns, lines, content.drawn[0], content.drawn[1])
+		}
+	}
+}

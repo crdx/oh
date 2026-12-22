@@ -55,7 +55,7 @@ func TestEscapeClosesHelpBeforeStoppingTheTurn(t *testing.T) {
 	inputLine.SetText("unfinished draft")
 	self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
 	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
-	if self.dialog != nil || self.currentTurn.Cancelled() || inputLine.Text() != "unfinished draft" {
+	if self.layers.HandlesKeys() || self.currentTurn.Cancelled() || inputLine.Text() != "unfinished draft" {
 		t.Fatal("the first escape did more than close help")
 	}
 	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})

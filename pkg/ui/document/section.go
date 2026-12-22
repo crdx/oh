@@ -1,4 +1,4 @@
-package modal
+package document
 
 import (
 	"slices"

@@ -20,6 +20,7 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			key("^,", "Cycle the view"),
 			key("^S", "Toggle the subagents dialog"),
 			key("^T", "Toggle the tasks dialog"),
+			key("^O", "Toggle the side panel"),
 			key("^D", "Quit when idle with an empty draft"),
 			when(sendNow, "Draft", "Send now, stopping any running turn"),
 			when(queue, "Draft", "Send when idle, queue during a turn"),

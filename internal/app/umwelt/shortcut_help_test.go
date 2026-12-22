@@ -15,8 +15,8 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -35,13 +35,13 @@ func TestShortcutHelpPreservesTheDraftAndNeverSendsIt(t *testing.T) {
 		inputLine.SetText("keep this draft")
 		before := len(self.recordedEvents)
 		self.handleKeypressAndShowInput(inputLine, history, keypress)
-		if self.dialog == nil {
+		if !self.layers.HandlesKeys() {
 			t.Fatalf("%+v did not open shortcut help", keypress)
 		}
 		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
 		self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
 		self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
-		if self.dialog != nil || inputLine.Text() != "keep this draft" || self.currentTurn.Cancelled() || len(self.recordedEvents) != before {
+		if self.layers.HandlesKeys() || inputLine.Text() != "keep this draft" || self.currentTurn.Cancelled() || len(self.recordedEvents) != before {
 			t.Fatal("shortcut help changed the draft, turn or conversation")
 		}
 		self.finish()
@@ -52,14 +52,14 @@ func TestShortcutHelpDoesNotOpenInsideAPaste(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
 	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.PasteStart})
 	self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
-	if self.dialog != nil || !inputLine.IsPasting() {
+	if self.layers.HandlesKeys() || !inputLine.IsPasting() {
 		t.Fatal("shortcut help took over a paste")
 	}
 	self.finish()
 }
 
 func shortcutReference(self *App) string {
-	return style.Plain(strings.Join(modal.Content{Body: modal.Sections(self.keyboardShortcuts()...)}.Rows(0), "\n"))
+	return style.Plain(strings.Join(document.Content{Body: document.Sections(self.keyboardShortcuts()...)}.Rows(0), "\n"))
 }
 
 func shortcutActions(t *testing.T, self *App, keys string) []string {
@@ -196,7 +196,7 @@ func TestGoldenShortcutHelpFitsAndScrollsWithoutChangingTheDraft(t *testing.T) {
 				self.externalEdit.isAwaited = true
 			}
 			self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
-			if self.dialog == nil || shortcutReference(self) != reference {
+			if !self.layers.HandlesKeys() || shortcutReference(self) != reference {
 				t.Fatalf("%s changed the keyboard reference", name)
 			}
 			switch scenario.context {

@@ -10,21 +10,21 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
 
-func TestModalCapturesInputWhileTheConversationContinues(t *testing.T) {
+func TestDialogCapturesInputWhileTheConversationContinues(t *testing.T) {
 	rig := newEditingRig(t, nil, "held draft")
 	before := len(rig.app.recordedEvents)
-	rig.app.openDialog(modal.New(modal.Content{Title: "Example", Body: modal.Text("Only in the dialog")}), "")
+	rig.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.Text("Only in the dialog")}), "")
 	rig.app.show(rig.input)
 	rig.requireScreenContains("Only in the dialog")
 	rig.requireScreenContains("held draft")
-	openedDialog := rig.app.dialog
+	opened := rig.app.layers
 	rig.app.screen.Line("Arrived during the dialog")
 	rig.requireScreenContains("Arrived during the dialog")
 	rig.requireScreenContains("Only in the dialog")
@@ -47,14 +47,14 @@ func TestModalCapturesInputWhileTheConversationContinues(t *testing.T) {
 	}
 	rig.typeText("/new")
 	rig.press(key.Key{Code: key.Enter})
-	if rig.drawn.Len() != openLength || rig.app.dialog != openedDialog || rig.input.IsPrefixPending() {
+	if rig.drawn.Len() != openLength || rig.app.layers != opened || rig.input.IsPrefixPending() {
 		t.Error("input or background output disturbed the open dialog")
 	}
 	rig.press(key.Key{Code: key.Escape})
 	rig.requireInput("held draft")
 	rig.requireScreenOmits("Only in the dialog")
 	rig.requireScreenContains("Arrived during the dialog")
-	if rig.app.dialog != nil || len(rig.app.recordedEvents) != before || rig.app.isTransitionRequested() {
+	if rig.app.layers.HandlesKeys() || len(rig.app.recordedEvents) != before || rig.app.isTransitionRequested() {
 		t.Error("the dialog changed the conversation")
 	}
 	for _, sequence := range []string{ansi.EnterAltScreen, ansi.LeaveAltScreen, ansi.EraseScreen, ansi.EraseScrollback} {
@@ -64,9 +64,9 @@ func TestModalCapturesInputWhileTheConversationContinues(t *testing.T) {
 	}
 }
 
-func TestAnApprovalArrivingBehindAModalCannotBeAnsweredUntilItCloses(t *testing.T) {
+func TestAnApprovalArrivingBehindADialogCannotBeAnsweredUntilItCloses(t *testing.T) {
 	rig := newEditingRig(t, nil, "")
-	rig.app.openDialog(modal.New(modal.Content{Title: "Example", Body: modal.Text("Read first")}), "")
+	rig.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.Text("Read first")}), "")
 	rig.app.show(rig.input)
 	broker := question.NewBroker()
 	closeBroker := broker.Open()
@@ -78,7 +78,7 @@ func TestAnApprovalArrivingBehindAModalCannotBeAnsweredUntilItCloses(t *testing.
 	rig.app.onQuestionChange()
 	rig.press(key.Key{Code: key.Enter})
 	rig.requireScreenContains("Read first")
-	if rig.app.question.request == nil || rig.app.dialog == nil {
+	if rig.app.question.request == nil || !rig.app.layers.HandlesKeys() {
 		t.Fatal("the dialog did not retain focus over the pending question")
 	}
 	rig.press(key.Key{Code: key.Escape})
@@ -89,7 +89,7 @@ func TestAnApprovalArrivingBehindAModalCannotBeAnsweredUntilItCloses(t *testing.
 	}
 }
 
-func TestGoldenModalFrameAndScrollbar(t *testing.T) {
+func TestGoldenDialogFrameAndScrollbar(t *testing.T) {
 	const columns, lines = 80, 15
 	var body []string
 	for i := range 24 {
@@ -101,7 +101,7 @@ func TestGoldenModalFrameAndScrollbar(t *testing.T) {
 	rig.app.commands = fixtureCommandRegistry(t, slash.Command{
 		Name: "example",
 		Run: func(context slash.Context, _ slash.Arguments) error {
-			context.Dialog(modal.New(modal.Content{Title: "Example", Body: modal.Text(strings.Join(body, "\n"))}))
+			context.Dialog(document.New(document.Content{Title: "Example", Body: document.Text(strings.Join(body, "\n"))}))
 			return nil
 		},
 	})
@@ -123,10 +123,10 @@ func TestGoldenModalFrameAndScrollbar(t *testing.T) {
 		frame := playScreenOfSize(t, rig.drawn.String(), columns, lines)
 		passes[step.name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
 	}
-	compareWithGolden(t, "modal", ".screen", passes)
+	compareWithGolden(t, "dialog", ".screen", passes)
 }
 
-func TestGoldenModalBordersAndLayout(t *testing.T) {
+func TestGoldenDialogBordersAndLayout(t *testing.T) {
 	const overflowing = "one\ntwo\nthree\nfour\nfive"
 	screens := map[string]func() string{}
 	borders := map[string]func() string{}
@@ -156,7 +156,7 @@ func TestGoldenModalBordersAndLayout(t *testing.T) {
 		{"long word and indentation", 34, 8, "Code", "    012345678901234567890123456789\n\n    next"},
 	} {
 		name := fmt.Sprintf("%s / %dx%d", view.name, view.columns, view.lines)
-		dialog := overlay.New(modal.New(modal.Content{Title: view.title, Body: modal.Text(view.body)}))
+		dialog := overlay.New(document.New(document.Content{Title: view.title, Body: document.Text(view.body)}))
 		frame := dialog.Frame(view.columns, view.lines)
 		screens[name] = func() string {
 			return strings.Join(playScreenOfSize(t, frame, view.columns, view.lines).onScreen(), "\n")
@@ -166,11 +166,11 @@ func TestGoldenModalBordersAndLayout(t *testing.T) {
 			borders[name] = func() string { return rows[0] + "\r\n" + rows[len(rows)-1] }
 		}
 	}
-	compareWithGolden(t, "modal-layout", ".screen", screens)
-	compareWithGolden(t, "modal-borders", ".ansi", borders)
+	compareWithGolden(t, "dialog-layout", ".screen", screens)
+	compareWithGolden(t, "dialog-borders", ".ansi", borders)
 }
 
-func TestGoldenModalOverConversation(t *testing.T) {
+func TestGoldenDialogOverConversation(t *testing.T) {
 	const columns, lines = 70, 15
 	var normal, covered strings.Builder
 	plain := output.NewTerminalOfSize(&normal, columns, lines)
@@ -188,18 +188,18 @@ func TestGoldenModalOverConversation(t *testing.T) {
 		}
 	}
 	capture("1. conversation")
-	dialog := overlay.New(modal.New(modal.Content{Title: "Details", Body: modal.Text(strings.Repeat("A line of text\n", 15) + "End of document")}))
-	layered.ShowModal(dialog.Overlay(columns, lines))
+	dialog := overlay.New(document.New(document.Content{Title: "Details", Body: document.Text(strings.Repeat("A line of text\n", 15) + "End of document")}))
+	layered.ShowOverlay(dialog.Overlay(columns, lines))
 	capture("2. over the conversation")
 	dialog.Apply(key.Key{Code: key.End})
-	layered.ShowModal(dialog.Overlay(columns, lines))
+	layered.ShowOverlay(dialog.Overlay(columns, lines))
 	capture("3. scrolled to the end")
 	for _, screen := range []*output.Screen{plain, layered} {
 		screen.Line("New message during the dialog")
 		screen.DrawLinkedAnswer(width.Fold(strings.Repeat("Long answer. ", 24), columns))
 	}
 	capture("4. new output behind the dialog")
-	layered.CloseModal()
+	layered.CloseOverlay()
 	capture("5. restored")
 	requireSameVisibleScreenOfSize(t, "closing a dialog", columns, lines, normal.String(), covered.String())
 	want := playScreenOfSize(t, normal.String(), columns, lines)
@@ -207,5 +207,5 @@ func TestGoldenModalOverConversation(t *testing.T) {
 	if want.CursorRow() != got.CursorRow() || want.CursorColumn() != got.CursorColumn() {
 		t.Error("closing the dialog moved the cursor")
 	}
-	compareWithGolden(t, "modal-overlay", ".screen", passes)
+	compareWithGolden(t, "dialog-overlay", ".screen", passes)
 }

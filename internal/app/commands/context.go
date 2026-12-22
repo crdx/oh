@@ -9,8 +9,8 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/explorer"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -70,7 +70,7 @@ func contextDialog(getSources func() ContextSources) *explorer.View {
 		Empty: tr.NoContextSources,
 		Items: func() []explorer.Item { return contextItems(getSources()) },
 		Open: func(key string) overlay.Content {
-			return modal.Live(func() (modal.Content, error) { return contextPane(getSources(), key), nil })
+			return document.Live(func() (document.Content, error) { return contextPane(getSources(), key), nil })
 		},
 	})
 }
@@ -123,9 +123,9 @@ func contextLabel(source contextsource.Source) string {
 	return string(source.Kind)
 }
 
-func contextPane(sources ContextSources, key string) modal.Content {
+func contextPane(sources ContextSources, key string) document.Content {
 	if key == systemPromptKey {
-		return modal.Content{Body: modal.Text(edit.Drawable(sources.SystemPrompt))}
+		return document.Content{Body: document.Text(edit.Drawable(sources.SystemPrompt))}
 	}
 
 	var status string
@@ -134,7 +134,7 @@ func contextPane(sources ContextSources, key string) modal.Content {
 	}
 	text, isKnown := sources.Texts[key]
 	if !isKnown {
-		return modal.Content{Status: status, Body: modal.Text(style.Subtle(tr.UnknownContextText))}
+		return document.Content{Status: status, Body: document.Text(style.Subtle(tr.UnknownContextText))}
 	}
-	return modal.Content{Status: status, Body: modal.Text(edit.Drawable(text))}
+	return document.Content{Status: status, Body: document.Text(edit.Drawable(text))}
 }

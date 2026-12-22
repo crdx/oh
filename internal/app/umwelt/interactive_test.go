@@ -1,6 +1,7 @@
 package umwelt
 
 import (
+	"cmp"
 	"fmt"
 	"net/http/httptest"
 	"os"
@@ -339,6 +340,7 @@ type interactiveRig struct {
 	backgroundReply string
 	graphicsReply   string
 	isAnsweringLate bool
+	columns         int
 }
 
 func newInteractiveRig(t *testing.T, answers ...string) *interactiveRig {
@@ -395,7 +397,8 @@ func newInteractiveRigAt(t *testing.T, address string) *interactiveRig {
 func (self *interactiveRig) start(arguments ...string) *interactiveSession {
 	self.t.Helper()
 
-	controller, terminal := ptytest.OpenSized(self.t, interactiveColumns, interactiveRows)
+	columns := cmp.Or(self.columns, interactiveColumns)
+	controller, terminal := ptytest.OpenSized(self.t, columns, interactiveRows)
 
 	command := exec.CommandContext(self.t.Context(), self.binary, arguments...) //nolint:gosec // running the binary under test
 	command.Env = self.environment
@@ -403,7 +406,7 @@ func (self *interactiveRig) start(arguments ...string) *interactiveSession {
 	command.Stdin, command.Stdout, command.Stderr = terminal, terminal, terminal
 	command.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true}
 
-	session := &interactiveSession{t: self.t, command: command, terminal: terminal, typing: controller}
+	session := &interactiveSession{t: self.t, command: command, terminal: terminal, typing: controller, columns: columns}
 	session.exited = make(chan error, 1)
 	if err := command.Start(); err != nil {
 		self.t.Fatal(err)
@@ -489,6 +492,7 @@ type interactiveSession struct {
 	terminal *os.File
 	exited   chan error
 	typing   *os.File
+	columns  int
 }
 
 func (self *interactiveSession) modes() unix.Termios {
@@ -612,7 +616,7 @@ func (self *interactiveSession) screen() []string {
 	self.t.Helper()
 
 	drawn := terminalQueries.ReplaceAllString(self.String(), "")
-	return playScreenOfSize(self.t, drawn, interactiveColumns, interactiveRows).text()
+	return playScreenOfSize(self.t, drawn, cmp.Or(self.columns, interactiveColumns), interactiveRows).text()
 }
 
 func TestStartingASessionAsksTheTerminalAboutGraphicsOnce(t *testing.T) {

@@ -52,6 +52,13 @@ func JointsOf(content Content) Joints {
 	return Joints{}
 }
 
+type Frame struct {
+	Text        string
+	Margin      int
+	Lines       int
+	KeepsCursor bool
+}
+
 type Dialog struct {
 	content   Content
 	refreshAt time.Time
@@ -94,40 +101,37 @@ func (self *Dialog) NextRefresh() time.Time {
 	return self.refreshAt
 }
 
-func (self *Dialog) Overlay(columns int, lines int) (string, int) {
-	return self.frame(columns, lines, ansi.NextRow), lines / marginDivisor
+func Interior(boxColumns int, boxLines int) (int, int) {
+	if boxColumns <= frameColumns || boxLines <= frameLines {
+		return max(1, boxColumns), max(1, boxLines)
+	}
+	return boxColumns - 3, boxLines - frameLines
+}
+
+func Around(columns int, lines int) (int, int) {
+	return columns + 3, lines + frameLines
+}
+
+func (self *Dialog) Overlay(columns int, lines int) Frame {
+	return Frame{Text: self.frame(columns, lines, ansi.NextRow), Margin: lines / marginDivisor, Lines: lines}
 }
 
 func (self *Dialog) Frame(columns int, lines int) string {
 	return ansi.Home + self.frame(columns, lines, "\r\n")
 }
 
-func (self *Dialog) frame(columns int, lines int, nextRow string) string {
-	left, top := columns/marginDivisor, lines/marginDivisor
-	boxColumns, boxLines := columns-2*left, lines-2*top
-	var frame strings.Builder
-	if top > 0 {
-		frame.WriteString(ansi.Down(top))
-	}
-	inset := ""
-	if left > 0 {
-		inset = ansi.Right(left)
-	}
+func (self *Dialog) Box(boxColumns int, boxLines int) []string {
+	interior, bodyLines := Interior(boxColumns, boxLines)
 	if boxColumns <= frameColumns || boxLines <= frameLines {
-		rows := self.content.Draw(max(1, boxColumns), max(1, boxLines))
-		for index := range max(1, boxLines) {
-			if index > 0 {
-				frame.WriteString(nextRow)
-			}
-			frame.WriteString(inset)
-			frame.WriteString(fit(rowAt(rows, index), boxColumns))
+		content := self.content.Draw(interior, bodyLines)
+		rows := make([]string, bodyLines)
+		for index := range rows {
+			rows[index] = fit(rowAt(content, index), boxColumns)
 		}
-		return frame.String()
+		return rows
 	}
 
 	borderWidth := boxColumns - 2
-	interior := borderWidth - 1
-	bodyLines := boxLines - frameLines
 	status := self.content.Status()
 	var footer []string
 	hasRule := false
@@ -141,7 +145,7 @@ func (self *Dialog) frame(columns int, lines int, nextRow string) string {
 			bodyLines--
 		}
 	}
-	rows := self.content.Draw(interior, max(1, bodyLines))
+	content := self.content.Draw(interior, max(1, bodyLines))
 	joints := JointsOf(self.content)
 	lineJoints := make([]int, 0, len(joints.Columns))
 	for _, column := range joints.Columns {
@@ -152,8 +156,8 @@ func (self *Dialog) frame(columns int, lines int, nextRow string) string {
 		bottomJoints = nil
 	}
 	header, bottom := borders(self.content.Title(), status, borderWidth, lineJoints, bottomJoints)
-	frame.WriteString(inset)
-	frame.WriteString(header)
+	rows := make([]string, 0, boxLines)
+	rows = append(rows, header)
 	side := style.Border("│")
 	for index := range bodyLines {
 		left, padding, right := side, " ", side
@@ -168,31 +172,29 @@ func (self *Dialog) frame(columns int, lines int, nextRow string) string {
 				right = style.Border("┤")
 			}
 		}
-		frame.WriteString(nextRow)
-		frame.WriteString(inset)
-		frame.WriteString(left)
-		frame.WriteString(padding)
-		frame.WriteString(fit(rowAt(rows, index), interior))
-		frame.WriteString(right)
+		rows = append(rows, left+padding+fit(rowAt(content, index), interior)+right)
 	}
 	if hasRule {
-		frame.WriteString(nextRow)
-		frame.WriteString(inset)
-		frame.WriteString(style.Border("├" + rule(borderWidth, 0, lineJoints, "┴") + "┤"))
+		rows = append(rows, style.Border("├"+rule(borderWidth, 0, lineJoints, "┴")+"┤"))
 	}
-	if len(footer) > 0 {
-		for _, row := range footer {
-			frame.WriteString(nextRow)
-			frame.WriteString(inset)
-			frame.WriteString(side)
-			frame.WriteByte(' ')
-			frame.WriteString(fit(row, interior))
-			frame.WriteString(side)
-		}
+	for _, row := range footer {
+		rows = append(rows, side+" "+fit(row, interior)+side)
 	}
-	frame.WriteString(nextRow)
+	return append(rows, bottom)
+}
+
+func (self *Dialog) frame(columns int, lines int, nextRow string) string {
+	left, top := columns/marginDivisor, lines/marginDivisor
+	var frame strings.Builder
+	if top > 0 {
+		frame.WriteString(ansi.Down(top))
+	}
+	inset := ""
+	if left > 0 {
+		inset = ansi.Right(left)
+	}
 	frame.WriteString(inset)
-	frame.WriteString(bottom)
+	frame.WriteString(strings.Join(self.Box(columns-2*left, lines-2*top), nextRow+inset))
 	return frame.String()
 }
 

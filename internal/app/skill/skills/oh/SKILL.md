@@ -375,12 +375,17 @@ A command with `protocol = "jsonl"` talks to oh in JSON Lines: one JSON object p
 
 Every message has a `type`. Both sides ignore a type or a key they do not know.
 
-| Type      | From    | Keys               | Meaning                                                             |
-|-----------|---------|--------------------|---------------------------------------------------------------------|
-| `hello`   | oh      | `arguments`        | the first line: the parameters the model supplied, as typed JSON    |
-| `goodbye` | command | `text`, or `error` | the last message: `text` for the model, or `error` to fail the call |
+| Type      | From    | Keys                           | Meaning                                   |
+|-----------|---------|--------------------------------|-------------------------------------------|
+| `hello`   | oh      | `arguments`, `width`, `height` | the parameters, and the side panel's size |
+| `frame`   | command | `title`, `text`                | a picture, its rows split by line breaks  |
+| `goodbye` | command | `text`, or `error`             | `text` for the model, or `error` to fail  |
+
+`hello` is the first line, and `goodbye` is the last message. The parameters arrive as typed JSON.
 
 The call succeeds when the command sends `goodbye` without an `error` and exits 0, and the model reads the `goodbye` text. A command that exits without a `goodbye` fails with its standard error, and so does one that writes anything but a message to standard output. A timeout fails the same way. oh keeps the most recent 256 KiB of standard error and reports omitted bytes. oh stops a command by closing its standard input and sending `SIGTERM`, then `SIGKILL` 2 seconds later.
+
+`width` and `height` give the side panel's room in columns and rows. The panel sits in the top right corner. oh decides its size, which can differ from call to call, so read it from every `hello` and never write it into a tool or its description. oh sends the same size whatever the size of the terminal. Each `frame` replaces the panel's picture and shows the panel again if the person hid it with ctrl+o. The `title` goes in the panel's top border, cut if it is too long, and the tool's name stands in for a missing one. oh draws the text as it is and never wraps it. One line break at the start or the end adds no row. The text may hold ANSI colour and style codes, `ESC [ … m`, which take no width. A colour left open carries on to the next row, and never reaches the border. A frame wider or taller than the panel, a title holding any control character, a row holding any other control character, or a frame sent with no panel fails the call. A size failure names the panel's size, so the model can try again within it. A terminal too small for the panel shows less of it, and marks what it cuts.
 
 A shell script that needs no Go reads the `hello` line and prints one `goodbye`:
 

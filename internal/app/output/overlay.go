@@ -5,19 +5,19 @@ import (
 	"strings"
 
 	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/width"
 )
 
-type overlay struct {
-	frame  string
-	margin int
-	lines  int
-}
-
 type surface struct {
 	history    []width.ScreenRow
-	modal      overlay
+	overlay    overlay.Frame
 	prefixRows int
+}
+
+func isSameShape(frame overlay.Frame, previous overlay.Frame) bool {
+	return frame.Text != "" && frame.Lines == previous.Lines && frame.Margin == previous.Margin &&
+		frame.KeepsCursor == previous.KeepsCursor
 }
 
 func (self *Screen) ObserveCursorRow(row int) {
@@ -32,30 +32,26 @@ func (self *Screen) ObserveCursorRow(row int) {
 	self.surface.prefixRows = min(available, max(0, row-1-len(self.surface.history)-self.canvas.cursorRow))
 }
 
-func (self *Screen) ModalSize() (int, int) {
+func (self *Screen) OverlaySize() (int, int) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
 	return self.columns, self.lines - self.surface.prefixRows
 }
 
-func (self *Screen) ShowModal(frame string, margin int) {
+func (self *Screen) ShowOverlay(frame overlay.Frame) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	var next overlay
-	if frame != "" {
-		next = overlay{frame: frame, margin: margin, lines: self.lines - self.surface.prefixRows}
-	}
-	if !self.canRepaint || self.modal == next {
+	if !self.canRepaint || self.overlay == frame {
 		return
 	}
-	self.modal = next
+	self.overlay = frame
 	self.changed()
 }
 
-func (self *Screen) CloseModal() {
-	self.ShowModal("", 0)
+func (self *Screen) CloseOverlay() {
+	self.ShowOverlay(overlay.Frame{})
 }
 
 func (self *Screen) rememberAppend(rows []width.ScreenRow, hasTrailingNewline bool) {
@@ -91,12 +87,12 @@ func (self *Screen) rememberRows(rows []width.ScreenRow, liveRows int) {
 }
 
 func (self *Screen) drawOverlay(out *strings.Builder) {
-	self.surface.modal = self.modal
-	if self.modal.frame == "" {
+	self.surface.overlay = self.overlay
+	if self.overlay.Text == "" {
 		return
 	}
 	self.beginOverlay(out)
-	out.WriteString(self.modal.frame)
+	out.WriteString(self.overlay.Text)
 	out.WriteString(ansi.RestoreCursor)
 }
 
@@ -106,17 +102,17 @@ func (self *Screen) beginOverlay(out *strings.Builder) {
 }
 
 func (self *Screen) prepareOverlay(out *strings.Builder, first int, rowCount int) bool {
-	previous := self.surface.modal
-	if previous.frame == "" {
-		return self.modal.frame != ""
+	previous := self.surface.overlay
+	if previous.Text == "" {
+		return self.overlay.Text != ""
 	}
-	if self.modal.frame != "" && self.modal.lines == previous.lines &&
+	if isSameShape(self.overlay, previous) &&
 		self.surface.prefixRows+len(self.surface.history)+rowCount <= self.lines {
-		return self.modal != previous || len(self.surface.history)+first < previous.lines-previous.margin
+		return self.overlay != previous || len(self.surface.history)+first < previous.Lines-previous.Margin
 	}
 	rows := slices.Concat(self.surface.history, self.canvas.rows)
-	start := previous.margin
-	end := previous.lines - start
+	start := previous.Margin
+	end := previous.Lines - start
 	for start > 0 && start <= len(rows) && rows[start-1].HasSoftBreak {
 		start--
 	}

@@ -9,8 +9,8 @@ import (
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/tasks"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 )
 
 func dialogShortcutFixture(t *testing.T) *App {
@@ -22,7 +22,7 @@ func dialogShortcutFixture(t *testing.T) *App {
 		Workspace: work.At(t.TempDir()),
 		Subagents: commands.Subagents{
 			Progress:     func() []commands.SubagentProgress { return nil },
-			Conversation: func(name string) (modal.Content, error) { return modal.Content{Title: name}, nil },
+			Conversation: func(name string) (document.Content, error) { return document.Content{Title: name}, nil },
 		},
 		Tasks: commands.Tasks{
 			List:         func() []tasks.Snapshot { return nil },
@@ -51,40 +51,39 @@ func TestControlSAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 	}
 
 	press('s')
-	subagents := self.dialog
-	if !self.dialog.isFrom("/subs") {
-		t.Fatalf("^S opened %+v", self.dialog)
+	if !self.layers.IsFrom("/subs") {
+		t.Fatalf("^S opened %+v", self.layers)
 	}
 	press('t')
-	if self.dialog == subagents || !self.dialog.isFrom("/tasks") {
-		t.Fatalf("^T over the subagents opened %+v", self.dialog)
+	if !self.layers.IsFrom("/tasks") {
+		t.Fatalf("^T over the subagents opened %+v", self.layers)
 	}
 	press('t')
-	if self.dialog != nil {
+	if self.layers.HandlesKeys() {
 		t.Fatal("a second ^T left the tasks open")
 	}
 	press('s')
 	press('s')
-	if self.dialog != nil {
+	if self.layers.HandlesKeys() {
 		t.Fatal("a second ^S left the subagents open")
 	}
 
 	self.handleCommand("/tasks")
 	press('t')
-	if self.dialog != nil {
+	if self.layers.HandlesKeys() {
 		t.Fatal("^T left a typed /tasks open")
 	}
 	press('/')
-	if !self.dialog.isFrom(shortcutHelpOrigin) {
+	if !self.layers.IsFrom(shortcutHelpOrigin) {
 		t.Fatal("^/ did not open the shortcut reference")
 	}
 	press('s')
-	if !self.dialog.isFrom("/subs") {
+	if !self.layers.IsFrom("/subs") {
 		t.Fatal("^S over the shortcut reference did not open the subagents")
 	}
 	press('/')
 	press('/')
-	if self.dialog != nil {
+	if self.layers.HandlesKeys() {
 		t.Fatal("a second ^/ left the shortcut reference open")
 	}
 	self.handleCommand("/subs")
@@ -94,7 +93,7 @@ func TestControlSAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 	}
 	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
 	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.PasteEnd})
-	if self.dialog == nil {
+	if !self.layers.HandlesKeys() {
 		t.Fatal("a paste closed the open dialog")
 	}
 	if inputLine.Text() != "keep this draft" || len(self.recordedEvents) != before {
@@ -107,7 +106,7 @@ func TestDialogShortcutsDoNotOpenInsideAPaste(t *testing.T) {
 	history := edit.NewHistory("", historyLimit)
 	self.handleKeypressAndShowInput(self.inputLine, history, key.Key{Code: key.PasteStart})
 	self.handleKeypressAndShowInput(self.inputLine, history, key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl})
-	if self.dialog != nil || !self.inputLine.IsPasting() {
+	if self.layers.HandlesKeys() || !self.inputLine.IsPasting() {
 		t.Fatal("^S took over a paste")
 	}
 }

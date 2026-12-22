@@ -151,18 +151,18 @@ The readme│   ^/ or ^?           Toggle this reference                        
 tame-adder│   ^,                 Cycle the view                                         █│
           │   ^S                 Toggle the subagents dialog                            █│
           │   ^T                 Toggle the tasks dialog                                █│
- start one│   ^D                 Quit when idle with an empty draft                     ░│
+ start one│   ^O                 Toggle the side panel                                  ░│
+          │   ^D                 Quit when idle with an empty draft                     ░│
           │   Alt+Enter          Draft: Send now, stopping any running turn             ░│
-          │   Enter              Draft: Send when idle, queue during a turn             ░│
-It is watc│   Enter twice        Empty Draft: Send queued messages                      ░│
+It is watc│   Enter              Draft: Send when idle, queue during a turn             ░│
+          │   Enter twice        Empty Draft: Send queued messages                      ░│
           │                      No Queue: Send notices or continue when idle           ░│
-          │   ^Z                 Queue: Take back the newest message                    ░│
- carry on │                      No Queue: Undo the last turn if it used no tools       ░│
+ carry on │   ^Z                 Queue: Take back the newest message                    ░│
+          │                      No Queue: Undo the last turn if it used no tools       ░│
           │   ^C                 Cancel a pending undo                                  ░│
-          │                                                                             ░│
-Carrying o│ Cancellation                                                                ░│
-          │   Esc or ^C          Question: Cancel                                       ░│
-──────────│                      Mode Prefix: Cancel                                    ░│──────────
+Carrying o│                                                                             ░│
+          │ Cancellation                                                                ░│
+──────────│   Esc or ^C          Question: Cancel                                       ░│──────────
           ╰──────────────────────────────────────────────────────────────────────────────╯
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === notices either side of a hidden user message ===

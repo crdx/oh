@@ -1,4 +1,4 @@
-package modal
+package document
 
 import (
 	"slices"
@@ -10,15 +10,15 @@ import (
 )
 
 func ShowLive(show func(overlay.Content), load func() (Content, error)) error {
-	dialog, err := newLive(load)
+	view, err := newLive(load)
 	if err != nil {
 		return err
 	}
-	show(dialog)
+	show(view)
 	return nil
 }
 
-func Live(load func() (Content, error)) *Dialog {
+func Live(load func() (Content, error)) *View {
 	content, err := load()
 	if err != nil {
 		content = Content{Body: Text(style.Error(err))}
@@ -27,7 +27,7 @@ func Live(load func() (Content, error)) *Dialog {
 	return New(content)
 }
 
-func newLive(load func() (Content, error)) (*Dialog, error) {
+func newLive(load func() (Content, error)) (*View, error) {
 	content, err := load()
 	if err != nil {
 		return nil, err
@@ -36,17 +36,17 @@ func newLive(load func() (Content, error)) (*Dialog, error) {
 	return New(content), nil
 }
 
-func (self *Dialog) IsLive() bool {
+func (self *View) IsLive() bool {
 	return self.content.load != nil
 }
 
-func (self *Dialog) Refresh(time.Time) {
+func (self *View) Refresh(time.Time) {
 	if self.IsLive() {
 		self.reload()
 	}
 }
 
-func (self *Dialog) reload() {
+func (self *View) reload() {
 	previous := self.content
 	content, err := previous.load()
 	if err != nil {
@@ -69,7 +69,7 @@ func (self *Dialog) reload() {
 	}
 }
 
-func (self *Dialog) replaceRows(rows []string) {
+func (self *View) replaceRows(rows []string) {
 	if slices.Equal(self.rows, rows) {
 		return
 	}

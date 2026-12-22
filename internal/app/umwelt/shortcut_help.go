@@ -5,8 +5,8 @@ import (
 
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -18,19 +18,19 @@ func isShortcutHelpKey(keypress key.Key) bool {
 }
 
 func (self *App) openShortcutHelp() {
-	self.openDialog(modal.New(modal.Content{
+	self.layers.Open(document.New(document.Content{
 		Title: tr.ShortcutHelpTitle,
-		Body:  modal.Sections(self.keyboardShortcuts()...),
+		Body:  document.Sections(self.keyboardShortcuts()...),
 	}), shortcutHelpOrigin)
 }
 
-func (self *App) keyboardShortcuts() []modal.Section {
+func (self *App) keyboardShortcuts() []document.Section {
 	var customKeys string
 	if self.mode != nil {
 		customKeys = strings.Join(strings.Split(self.mode.Groups().Flags, ""), ", ")
 	}
 	reference := tr.KeyboardShortcuts(self.experimental.IsEnabled(experimental.EnterInterrupts), customKeys)
-	sections := make([]modal.Section, len(reference))
+	sections := make([]document.Section, len(reference))
 	for i, group := range reference {
 		section := &sections[i]
 		section.Heading = group.Heading

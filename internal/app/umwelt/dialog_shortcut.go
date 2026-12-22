@@ -6,7 +6,10 @@ import (
 	"crdx.org/oh/pkg/ui/key"
 )
 
-const shortcutHelpOrigin = "shortcut help"
+const (
+	shortcutHelpOrigin = "shortcut help"
+	panelLetter        = 'o'
+)
 
 type dialogShortcut struct {
 	letter  rune
@@ -30,16 +33,17 @@ func (self *App) dialogShortcut(keypress key.Key) (string, func()) {
 	return "", nil
 }
 
-func (self *App) handleDialogShortcut(inputLine *edit.Input, keypress key.Key) bool {
+func (self *App) handleOverlayShortcut(inputLine *edit.Input, keypress key.Key) bool {
+	if isControlKey(keypress, panelLetter) && !inputLine.IsPasting() {
+		self.layers.TogglePanel()
+		return true
+	}
 	origin, open := self.dialogShortcut(keypress)
 	if open == nil || inputLine.IsPasting() {
 		return false
 	}
-	isOpen := self.dialog.isFrom(origin)
-	if self.dialog != nil {
-		self.dialog = nil
-		self.screen.CloseModal()
-	}
+	isOpen := self.layers.IsFrom(origin)
+	self.layers.Close(self.screen)
 	if !isOpen {
 		open()
 	}

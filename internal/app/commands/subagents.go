@@ -9,14 +9,14 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/explorer"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/overlay"
 )
 
 type Subagents struct {
 	Progress     func() []SubagentProgress
-	Conversation func(name string) (modal.Content, error)
+	Conversation func(name string) (document.Content, error)
 }
 
 type SubagentProgress struct {
@@ -63,7 +63,7 @@ func subagentsDialog(subagents Subagents) *explorer.View {
 		InitialItem: initialActivityItem(subagentItems(subagents)),
 		Items:       func() []explorer.Item { return subagentItems(subagents) },
 		Open: func(name string) overlay.Content {
-			return modal.Live(func() (modal.Content, error) { return subagents.Conversation(name) })
+			return document.Live(func() (document.Content, error) { return subagents.Conversation(name) })
 		},
 	})
 }
@@ -88,7 +88,7 @@ func withEmoji(name string, displayName string) string {
 	return displayName
 }
 
-func (self SubagentProgress) Summary() modal.Body {
+func (self SubagentProgress) Summary() document.Body {
 	subject := self.activity()
 	return subject.frameRows(
 		strutil.Flatten(self.Intent),

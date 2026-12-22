@@ -66,6 +66,7 @@ import (
 	"crdx.org/oh/pkg/tool/middleware/truncate"
 	"crdx.org/oh/pkg/toolbox/title"
 	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/layer"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/tty"
@@ -212,7 +213,7 @@ type App struct {
 	settledCaps          caps.Set
 	pendingNotices       pendingNotices
 	feedback             feedback.State
-	dialog               *dialog
+	layers               layer.Stack
 	terminal             terminal.Terminal
 	metrics              metrics.Tracker
 	toolOutputLimit      *truncate.Limit
@@ -358,6 +359,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		OnContextWindow:   self.metrics.SetContextWindow,
 		CurrencyRefreshes: self.currencyRefreshes(),
 		OnCurrencyRefresh: self.currencyRefreshed,
+		OverlayUpdates:    self.layers.Updates(),
 		OnDraw:            func() { self.drawAfterEvent(inputLine) },
 		Present:           self.screen.Sync,
 		Watch:             self.watchStalls,
@@ -440,21 +442,18 @@ func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, 
 		return true
 	}
 
-	if self.handleDialogShortcut(inputLine, keypress) {
+	if self.handleOverlayShortcut(inputLine, keypress) {
 		self.screen.Sync(func() { self.show(inputLine) })
 		return true
 	}
 
-	if self.dialog != nil {
+	if self.layers.HandlesKeys() {
 		if isRedrawKey(keypress) {
 			self.redraw()
 			return true
 		}
 		self.screen.Sync(func() {
-			if self.dialog.Apply(keypress) {
-				self.dialog = nil
-				self.screen.CloseModal()
-			}
+			self.layers.Press(self.screen, keypress)
 			self.show(inputLine)
 		})
 		return true
@@ -505,7 +504,7 @@ func (self *App) discardPastedKey(inputLine *edit.Input, keypress key.Key) bool 
 	case self.isDiscardingPaste:
 		self.isDiscardingPaste = keypress.Code != key.PasteEnd
 		return true
-	case keypress.Code == key.PasteStart && (self.dialog != nil || self.isAwaitingAnswer()) && !inputLine.IsPasting():
+	case keypress.Code == key.PasteStart && (self.layers.HandlesKeys() || self.isAwaitingAnswer()) && !inputLine.IsPasting():
 		self.isDiscardingPaste = true
 		return true
 	default:
@@ -770,7 +769,7 @@ func (self *App) handleCommand(message string) dispatch.Result {
 	result, failure := dispatch.Handle(self.commands, dispatch.Actions{
 		EmitEvent:  self.emitCommandEvent,
 		SendPrompt: self.sendCommandPrompt,
-		ShowDialog: func(content overlay.Content) { self.openDialog(content, command) },
+		ShowDialog: func(content overlay.Content) { self.layers.Open(content, command) },
 		ShowFeedback: func(text string, status agent.Status) {
 			self.showFeedback(feedback.Command, feedback.Message{Text: text, Status: status})
 		},
@@ -1249,22 +1248,15 @@ func (self *App) show(inputLine *edit.Input) {
 
 	now := self.getNow()
 	self.feedback.ClearExpired(now)
-	if self.dialog != nil {
-		self.dialog.Refresh(now)
-		self.screen.Sync(func() {
-			self.showInput(inputLine)
-			self.screen.ShowModal(self.dialog.Overlay(self.screen.ModalSize()))
-		})
-		return
-	}
-	self.showInput(inputLine)
+	self.layers.ConcealPanel(self.isAwaitingAnswer())
+	self.layers.Draw(self.screen, now, func(draftColumns int) { self.showInput(inputLine, draftColumns) })
 }
 
-func (self *App) showInput(inputLine *edit.Input) {
+func (self *App) showInput(inputLine *edit.Input, draftColumns int) {
 	self.syncCompleter(inputLine)
 
 	columns := self.screen.Columns()
-	frame := inputLine.Frame(columns)
+	frame := inputLine.Frame(draftColumns)
 	tabWidth := input.FeedbackContentWidth(columns)
 	self.updateQueueReveal()
 	queue := self.queue(tabWidth)
@@ -1414,10 +1406,6 @@ func (self *App) queue(columns int) painter.Queue {
 		self.screen.IsTerminal(),
 		self.screen.LinkRoots().WithoutScratch(),
 	)
-}
-
-func (self *App) openDialog(content overlay.Content, origin string) {
-	self.dialog = &dialog{Dialog: overlay.New(content), origin: origin}
 }
 
 func (self *App) showFeedback(source feedback.Source, message feedback.Message) {
@@ -1813,7 +1801,7 @@ func (self *App) nextRefresh(at time.Time) time.Time {
 	return schedule.Soonest(
 		self.nextBarRefresh(at),
 		self.feedback.NextRefresh(at),
-		self.nextDialogRefresh(),
+		self.layers.NextRefresh(),
 		self.nextAnswerRefresh(at),
 		self.nextQuestionAnnouncement(),
 		self.nextHostCommandRefresh(at),
@@ -2218,9 +2206,7 @@ func (self *App) redraw() {
 
 	history := len(self.recordedEvents) - liveEvents
 
-	if self.dialog != nil {
-		self.dialog.RefreshNow(self.getNow())
-	}
+	self.layers.RefreshNow(self.getNow())
 	link.Remembering(func() { self.redrawWith(livePainter, history) })
 }
 
@@ -2298,8 +2284,7 @@ func (self *App) takeSessionTitle(event agent.Event) {
 }
 
 func (self *App) prelude() []agent.Note {
-	notes := self.takeSettledNotes()
-	notes = append(notes, agent.Note{Kind: agent.TitleNote, Text: self.titleNote()})
+	notes := append(self.takeSettledNotes(), self.missingTitleNote())
 
 	return slices.DeleteFunc(notes, func(note agent.Note) bool { return note.Text == "" })
 }
@@ -2334,12 +2319,12 @@ func (self *App) markAccessTold() {
 	self.accessTellers().Inject()
 }
 
-func (self *App) titleNote() string {
+func (self *App) missingTitleNote() agent.Note {
 	if !self.isUntitled() || !self.hasAnswered() {
-		return ""
+		return agent.Note{}
 	}
 
-	return untitledSessionNote
+	return agent.Note{Kind: agent.TitleNote, Text: untitledSessionNote}
 }
 
 func (self *App) titleReminder() agent.Reminder {

@@ -1,4 +1,4 @@
-package modal
+package document
 
 import (
 	"strings"
@@ -11,18 +11,18 @@ import (
 	"crdx.org/oh/pkg/ui/width"
 )
 
-func TestDialogFitsAndScrollsAtEverySize(t *testing.T) {
-	dialog := New(Content{Title: "A long title with an emoji 🦥", Status: style.Failure("Failed 界"), Body: Text(strings.Repeat("Wide 界\n", 40) + "last")})
+func TestViewFitsAndScrollsAtEverySize(t *testing.T) {
+	view := New(Content{Title: "A long title with an emoji 🦥", Status: style.Failure("Failed 界"), Body: Text(strings.Repeat("Wide 界\n", 40) + "last")})
 	for _, columns := range []int{1, 2, 4, 5, 8, 18, 48, 100} {
 		for _, lines := range []int{1, 2, 3, 6, 20, 100} {
 			for _, code := range []key.Code{key.Home, key.Up, key.Down, key.PageDown, key.End, key.Down, key.PageUp} {
-				dialog.Apply(key.Key{Code: code})
+				view.Apply(key.Key{Code: code})
 				frame := vt.New(columns, lines)
-				if err := frame.Play(dialog.Frame(columns, lines)); err != nil {
+				if err := frame.Play(view.Frame(columns, lines)); err != nil {
 					t.Fatal(err)
 				}
 				if frame.TopRow() != 0 {
-					t.Fatalf("the dialog scrolled a %dx%d screen", columns, lines)
+					t.Fatalf("the view scrolled a %dx%d screen", columns, lines)
 				}
 				for _, row := range frame.OnScreen() {
 					if width.Of(row) > columns {
@@ -34,14 +34,14 @@ func TestDialogFitsAndScrollsAtEverySize(t *testing.T) {
 	}
 }
 
-func TestDialogReflowsAndClampsAfterResize(t *testing.T) {
-	dialog := New(Content{Title: "Example", Body: Text("first\n" + strings.Repeat("one two three four five six seven\n", 6) + "last")})
-	dialog.Frame(25, 6)
-	dialog.Apply(key.Key{Code: key.End})
-	if got := style.Plain(dialog.Frame(25, 6)); !strings.Contains(got, "last") || !strings.Contains(got, "█") {
+func TestViewReflowsAndClampsAfterResize(t *testing.T) {
+	view := New(Content{Title: "Example", Body: Text("first\n" + strings.Repeat("one two three four five six seven\n", 6) + "last")})
+	view.Frame(25, 6)
+	view.Apply(key.Key{Code: key.End})
+	if got := style.Plain(view.Frame(25, 6)); !strings.Contains(got, "last") || !strings.Contains(got, "█") {
 		t.Fatalf("end of short screen: %q", got)
 	}
-	if got := style.Plain(dialog.Frame(80, 20)); !strings.Contains(got, "first") || !strings.Contains(got, "last") || strings.Contains(got, "█") {
+	if got := style.Plain(view.Frame(80, 20)); !strings.Contains(got, "first") || !strings.Contains(got, "last") || strings.Contains(got, "█") {
 		t.Fatalf("resized screen: %q", got)
 	}
 }
@@ -49,26 +49,26 @@ func TestDialogReflowsAndClampsAfterResize(t *testing.T) {
 func TestScrollThumbNeverMovesBackwards(t *testing.T) {
 	for _, height := range []int{1, 2, 5, 10, 20} {
 		long := strings.Repeat("output\n", 99) + "last"
-		dialog := New(Content{Title: "Build", Body: Text(long)})
-		dialog.Frame(60, 12)
-		dialog.height = height
-		dialog.Apply(key.Key{Code: key.Home})
+		view := New(Content{Title: "Build", Body: Text(long)})
+		view.Frame(60, 12)
+		view.height = height
+		view.Apply(key.Key{Code: key.Home})
 		last := 0
 		for range 400 {
 			thumb := -1
 			for i := range height {
-				if dialog.scrollbar(i) == style.Accent("█") {
+				if view.scrollbar(i) == style.Accent("█") {
 					thumb = i
 					break
 				}
 			}
 			if thumb < last {
-				t.Fatalf("height %d, offset %d: thumb went from %d to %d", height, dialog.offset, last, thumb)
+				t.Fatalf("height %d, offset %d: thumb went from %d to %d", height, view.offset, last, thumb)
 			}
 			last = thumb
-			dialog.Apply(key.Key{Code: key.Down})
+			view.Apply(key.Key{Code: key.Down})
 		}
-		if dialog.offset != dialog.lastOffset() {
+		if view.offset != view.lastOffset() {
 			t.Fatal("never reached the end")
 		}
 	}
@@ -76,15 +76,15 @@ func TestScrollThumbNeverMovesBackwards(t *testing.T) {
 
 func TestScrollbarLeavesOneClearCellOnlyWhenItIsPresent(t *testing.T) {
 	const line = "1234567890123456"
-	dialog := New(Content{Body: Text(line + "\nsecond\nthird")})
+	view := New(Content{Body: Text(line + "\nsecond\nthird")})
 	for _, height := range []int{5, 4, 5} {
 		screen := vt.New(24, height)
-		if err := screen.Play(dialog.Frame(24, height)); err != nil {
+		if err := screen.Play(view.Frame(24, height)); err != nil {
 			t.Fatal(err)
 		}
 		rows := screen.OnScreen()
 		if height == 5 {
-			if !strings.Contains(rows[1], line+" │") || len(dialog.rows) != 3 {
+			if !strings.Contains(rows[1], line+" │") || len(view.rows) != 3 {
 				t.Fatalf("a hidden scrollbar wasted space: %q", rows)
 			}
 			continue
@@ -96,15 +96,15 @@ func TestScrollbarLeavesOneClearCellOnlyWhenItIsPresent(t *testing.T) {
 }
 
 func TestHeadStaysPinnedWhileTheBodyScrolls(t *testing.T) {
-	dialog := New(Content{
+	view := New(Content{
 		Head:          Text("$ just build"),
 		Body:          Text(strings.Repeat("output\n", 30) + "last"),
 		StartAtBottom: true,
 	})
 	for _, code := range []key.Code{key.Unknown, key.Home, key.PageDown} {
-		dialog.Apply(key.Key{Code: code})
+		view.Apply(key.Key{Code: code})
 		screen := vt.New(30, 10)
-		if err := screen.Play(dialog.Frame(30, 10)); err != nil {
+		if err := screen.Play(view.Frame(30, 10)); err != nil {
 			t.Fatal(err)
 		}
 		rows := screen.OnScreen()
@@ -118,17 +118,17 @@ func TestHeadStaysPinnedWhileTheBodyScrolls(t *testing.T) {
 }
 
 func TestATallHeadScrollsWithTheBody(t *testing.T) {
-	dialog := New(Content{
+	view := New(Content{
 		Head: Text("one\ntwo\nthree\nfour"),
 		Body: Text(strings.Repeat("output\n", 30) + "last"),
 	})
-	dialog.Draw(30, 8)
-	if len(dialog.pinnedRows) != 0 || dialog.height != 8 || dialog.rows[0] != "one" || !isRule(dialog.rows[4]) {
-		t.Fatalf("a head taller than half the dialog stayed pinned: pinned %q, rows %q", dialog.pinnedRows, dialog.rows[:6])
+	view.Draw(30, 8)
+	if len(view.pinnedRows) != 0 || view.height != 8 || view.rows[0] != "one" || !isRule(view.rows[4]) {
+		t.Fatalf("a head taller than half the view stayed pinned: pinned %q, rows %q", view.pinnedRows, view.rows[:6])
 	}
-	dialog.Draw(30, 10)
-	if len(dialog.pinnedRows) != 4 || dialog.height != 5 || dialog.rows[0] != "output" {
-		t.Fatalf("a head within half the dialog was not pinned: pinned %q, rows %q", dialog.pinnedRows, dialog.rows[:2])
+	view.Draw(30, 10)
+	if len(view.pinnedRows) != 4 || view.height != 5 || view.rows[0] != "output" {
+		t.Fatalf("a head within half the view was not pinned: pinned %q, rows %q", view.pinnedRows, view.rows[:2])
 	}
 }
 
@@ -138,9 +138,9 @@ func isRule(row string) bool {
 }
 
 func TestAPinnedHeadReportsItsRuleAsAJoint(t *testing.T) {
-	dialog := New(Content{Head: Text("$ just build"), Body: Text(strings.Repeat("output\n", 30))})
-	dialog.Draw(30, 10)
-	joints := dialog.Joints()
+	view := New(Content{Head: Text("$ just build"), Body: Text(strings.Repeat("output\n", 30))})
+	view.Draw(30, 10)
+	joints := view.Joints()
 	if len(joints.Rules) != 1 || joints.Rules[0] != (overlay.Rule{Row: 1, Start: 0, End: 30}) {
 		t.Errorf("got %+v, want the rule under the pinned head across the whole width", joints)
 	}

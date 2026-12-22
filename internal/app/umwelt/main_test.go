@@ -154,9 +154,9 @@ import (
 	"crdx.org/oh/pkg/toolbox/task"
 	"crdx.org/oh/pkg/toolbox/title"
 	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/escape"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/modal"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/tty"
 	"crdx.org/oh/pkg/ui/width"
@@ -5885,8 +5885,8 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"subagent-model-rotation":  {".txt"},
 		"subagent-model-reload":    {".screen"},
 		"subagent-conversation":    {".ansi", ".screen"},
-		"subagent-modal":           {".ansi", ".screen"},
-		"subagent-modal-live":      {".ansi", ".screen"},
+		"subagent-dialog":          {".ansi", ".screen"},
+		"subagent-dialog-live":     {".ansi", ".screen"},
 		"subagent-code":            {".screen"},
 		"context-command":          {".screen"},
 		"rotation-persistence":     {".screen"},
@@ -5987,7 +5987,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"footer-over-calls":        {".screen"},
 		"frame-edges":              {".screen"},
 		"recovered-session":        {".screen"},
-		"modal-redraw":             {".screen"},
+		"dialog-redraw":            {".screen"},
 		"submitted-message-redraw": {".ansi", ".screen"},
 		"readline-bindings":        {".ansi", ".screen"},
 		"resume-arguments":         {".txt"},
@@ -6011,14 +6011,15 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"startup-local-config":     {".ansi", ".screen"},
 		"startup-sized":            {".ansi", ".screen"},
 		"startup-sized-output":     {".ansi", ".screen"},
-		"modal":                    {".screen"},
-		"modal-borders":            {".ansi"},
-		"modal-layout":             {".screen"},
-		"modal-live":               {".screen"},
-		"modal-overlay":            {".screen"},
-		"modal-restoration":        {".screen"},
-		"modal-pictures":           {".ansi"},
-		"modal-shell":              {".screen"},
+		"dialog":                   {".screen"},
+		"dialog-borders":           {".ansi"},
+		"dialog-layout":            {".screen"},
+		"dialog-live":              {".screen"},
+		"dialog-overlay":           {".screen"},
+		"dialog-restoration":       {".screen"},
+		"dialog-pictures":          {".ansi"},
+		"dialog-shell":             {".screen"},
+		"panel":                    {".screen"},
 		"shortcut-help":            {".ansi", ".screen"},
 		"queued-undo":              {".ansi", ".screen"},
 		"undo-failure":             {".ansi", ".screen"},
@@ -13215,8 +13216,8 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		self.show(inputLine)
 	case feedbackStartupInfo:
 		systemSet, err := commands.New(commands.Options{
-			GetInfo: func() (modal.Section, error) {
-				var fields modal.Section
+			GetInfo: func() (document.Section, error) {
+				var fields document.Section
 				fields.Add(style.Info("active-model"), "GPT Sol")
 				fields.Add(style.Info("cache-usage"), style.Quantity("91%"))
 				fields.Add(style.Info("mode-toggle"), style.Subtle("rxw ngl"))
@@ -16013,8 +16014,8 @@ func TestReadingASubagentDuringATurnDoesNotInterruptIt(t *testing.T) {
 					Progress: func() []commands.SubagentProgress {
 						return []commands.SubagentProgress{{Name: "quiet-otter", State: "running", IsLive: true}}
 					},
-					Conversation: func(name string) (modal.Content, error) {
-						return modal.Content{Title: name}, nil
+					Conversation: func(name string) (document.Content, error) {
+						return document.Content{Title: name}, nil
 					},
 				},
 			})
@@ -16030,7 +16031,7 @@ func TestReadingASubagentDuringATurnDoesNotInterruptIt(t *testing.T) {
 			inputLine := edit.NewInput(history)
 			inputLine.SetText("/subs")
 			self.apply(inputLine, history, keypress)
-			isShown := self.dialog != nil
+			isShown := self.layers.HandlesKeys()
 			if !isShown || self.currentTurn.Cancelled() || !self.currentTurn.Running() {
 				t.Errorf("enter_interrupts=%t key=%+v: shown=%t cancelled=%t running=%t", interruptOnEnter, keypress, isShown, self.currentTurn.Cancelled(), self.currentTurn.Running())
 			}
@@ -21952,7 +21953,7 @@ func TestTheUmweltAsksForATitleOnlyOnceTheModelHasAnsweredWithoutGivingOne(t *te
 	backend := &notingProvider{}
 	self.agent = agent.New("", backend, []tool.Tool{title.New()})
 
-	if note := self.titleNote(); note != "" {
+	if note := self.missingTitleNote().Text; note != "" {
 		t.Errorf("expected the opening turn to be left alone, got %q", note)
 	}
 	if reminder := self.titleReminder(); !strings.Contains(reminder.Note.Text, title.Name) {
@@ -21960,7 +21961,7 @@ func TestTheUmweltAsksForATitleOnlyOnceTheModelHasAnsweredWithoutGivingOne(t *te
 	}
 
 	self.recordedEvents = append(self.recordedEvents, agent.Event{Kind: agent.ModelMessageEvent, Text: "done"})
-	if note := self.titleNote(); !strings.Contains(note, title.Name) {
+	if note := self.missingTitleNote().Text; !strings.Contains(note, title.Name) {
 		t.Errorf("expected an unanswered session to be asked for a title, got %q", note)
 	}
 	if reminder := self.titleReminder(); reminder.Note.Text != "" {
@@ -21979,7 +21980,7 @@ func TestTheUmweltAsksForATitleOnlyOnceTheModelHasAnsweredWithoutGivingOne(t *te
 		Name:  agent.TitleStateKey,
 		State: json.RawMessage(`{"title":"fix the picker clipping"}`),
 	})
-	if note := self.titleNote(); note != "" {
+	if note := self.missingTitleNote().Text; note != "" {
 		t.Errorf("expected a titled session to be left alone, got %q", note)
 	}
 	if reminder := self.titleReminder(); reminder.Note.Text != "" {
@@ -22215,7 +22216,7 @@ func TestASessionWithoutTheTitleToolIsNeverAskedForATitle(t *testing.T) {
 
 	self.recordedEvents = append(self.recordedEvents, agent.Event{Kind: agent.ModelMessageEvent, Text: "done"})
 
-	if note := self.titleNote(); note != "" {
+	if note := self.missingTitleNote().Text; note != "" {
 		t.Errorf("expected a session that cannot title itself to be left alone, got %q", note)
 	}
 }
@@ -24351,9 +24352,53 @@ parameters = [
 			reported = entry.Output
 		}
 	}
-	if reported != "{arguments:{city:London,days:2},type:hello} OH_CAPS=rxwng" {
+	if reported != "{arguments:{city:London,days:2},height:15,type:hello,width:34} OH_CAPS=rxwng" {
 		t.Errorf("the model was told %q", reported)
 	}
+}
+
+func TestADeclaredToolDrawsInASidePanelThatControlOTogglesAndTheNextFrameReopens(t *testing.T) {
+	rig, _ := newEndpointRig(t, sim.New(&sim.Scenario{
+		Model: "fake",
+		Turns: []sim.Turn{
+			{Calls: []sim.Call{{Name: "panel", Arguments: `{"text":"first look"}`}}},
+			{Say: "It is up."},
+			{Calls: []sim.Call{{Name: "panel", Arguments: `{"text":"second look","title":"Findings"}`}}},
+			{Say: "It is back."},
+		},
+	}))
+	rig.columns = 132
+	writeRigConfig(t, rig, `[tool.panel]
+description = "show something beside the conversation"
+command = ["/bin/bash", "-c", '''read -r hello; jq -c "{type: \"frame\", title: .arguments.title, text: \"\\(.arguments.text)\n\\(.width) by \\(.height)\"}" <<< "$hello"; echo '{"type":"goodbye","text":"shown"}'''']
+protocol = "jsonl"
+granted = true
+parameters = [
+    { name = "text", kind = "string", description = "the picture" },
+    { name = "title", kind = "string", description = "its title", optional = true },
+]
+`)
+
+	session := rig.start("--yolo", "-m", "opencode-go/fake", "show me")
+	session.waitFor("It is up.")
+	session.waitForShown("first look")
+	session.requireShown("── panel ──")
+	session.requireShown("34 by 15")
+	session.typeAndSettle("\x0f")
+	session.requireHidden("── panel ──")
+	session.typeAndSettle("\x0f")
+	session.requireShown("── panel ──")
+	session.typeAndSettle("\x0f")
+	session.typeAndSettle("again\r")
+	session.waitFor("It is back.")
+	session.waitForShown("second look")
+	session.requireShown("── Findings ──")
+	session.quit()
+
+	resumed := rig.start("--yolo", "-r", rig.storedSessions()[0].Name)
+	resumed.waitForShown("second look")
+	resumed.requireShown("── Findings ──")
+	resumed.quit()
 }
 
 func TestAHeadlessSessionOffersNoDeclaredTool(t *testing.T) {
