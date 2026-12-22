@@ -76,6 +76,7 @@ var stockIntents = map[string]string{
 	"lookup":         stockIntentLookup,
 	"fetch":          stockIntentFetch,
 	"title":          stockIntentTitle,
+	"draw":           stockIntentDraw,
 	"message_parent": stockIntentMessageParent,
 }
 

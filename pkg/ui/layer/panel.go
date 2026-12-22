@@ -1,8 +1,11 @@
 package layer
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"crdx.org/oh/pkg/ui/ansi"
 	"crdx.org/oh/pkg/ui/canvas"
@@ -16,30 +19,50 @@ const (
 
 	minimumBoxColumns   = 5
 	minimumDraftColumns = 20
+
+	minimumTimedDuration = 5 * time.Second
+	clockUnit            = time.Second
 )
 
 type Panel struct {
 	updates chan struct{}
 
 	mutex       sync.Mutex
-	picture     canvas.Content
+	frames      []canvas.Content
+	firstFrames []int
+	first       int
+	position    int
+	interval    time.Duration
+	startedAt   time.Time
+	refreshAt   time.Time
 	isOpen      bool
 	isConcealed bool
 }
 
 func NewPanel() *Panel {
-	return &Panel{updates: make(chan struct{}, 1), picture: canvas.New(emptyTitle, nil)}
+	return &Panel{updates: make(chan struct{}, 1)}
 }
 
 func (*Panel) Size() (int, int) {
 	return panelColumns, panelLines
 }
 
-func (self *Panel) Show(title string, rows []string) {
+func (self *Panel) Show(title string, frames [][]string, interval time.Duration) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	self.picture = canvas.New(title, rows)
+	self.first = len(self.frames)
+	for _, rows := range frames {
+		self.frames = append(self.frames, canvas.New(title, rows))
+	}
+	self.position = len(self.frames) - 1
+	self.firstFrames = append(self.firstFrames, self.first)
+	if interval > 0 {
+		self.position = self.first
+	}
+	self.interval = interval
+	self.startedAt = time.Time{}
+	self.refreshAt = time.Time{}
 	self.isOpen = true
 	select {
 	case self.updates <- struct{}{}:
@@ -56,6 +79,40 @@ func (self *Panel) toggle() {
 	}
 }
 
+func (self *Panel) stepFrame(distance int) bool {
+	return self.step(func() int { return (self.position + distance + len(self.frames)) % len(self.frames) })
+}
+
+func (self *Panel) stepDrawing(distance int) bool {
+	return self.step(func() int {
+		stops := self.firstFrames
+		if last := len(self.frames) - 1; last > self.first {
+			stops = append(slices.Clone(stops), last)
+		}
+		index, isStop := slices.BinarySearch(stops, self.position)
+		if distance > 0 && !isStop {
+			distance--
+		}
+		return stops[(index+distance+len(stops))%len(stops)]
+	})
+}
+
+func (self *Panel) step(destination func() int) bool {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+
+	if !self.isShown() || len(self.frames) == 0 {
+		return false
+	}
+	if self.isPlaying() {
+		return true
+	}
+	self.position = destination()
+	self.interval = 0
+	self.refreshAt = time.Time{}
+	return true
+}
+
 func (self *Panel) conceal(isConcealed bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
@@ -63,20 +120,97 @@ func (self *Panel) conceal(isConcealed bool) {
 	self.isConcealed = isConcealed
 }
 
-func (self *Panel) shownPicture() (canvas.Content, bool) {
+func (self *Panel) shownFrame(now time.Time) (canvas.Content, bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	return self.picture, self.isOpen && !self.isConcealed
+	if !self.isShown() {
+		return canvas.Content{}, false
+	}
+	if len(self.frames) == 0 {
+		return canvas.New(emptyTitle, nil), true
+	}
+	if self.interval > 0 {
+		self.play(now)
+	}
+	frame := self.frames[self.position]
+	switch {
+	case self.position == len(self.frames)-1:
+		return frame, true
+	case !self.isPlaying():
+		return frame.WithProgress(fmt.Sprintf(frameProgress, self.position+1, len(self.frames))), true
+	case self.isTimed():
+		playTime, wholeTime := self.playTime(now), self.wholeTime()
+		progress := fmt.Sprintf(playProgress, clockTime(playTime), clockTime(wholeTime))
+		return frame.WithProgress(progress).WithMeter(float64(playTime) / float64(wholeTime)), true
+	}
+	return frame, true
 }
 
-func panelFrame(picture canvas.Content, columns int, lines int) (string, int) {
+func (self *Panel) play(now time.Time) {
+	if self.startedAt.IsZero() {
+		self.startedAt = now
+	}
+	last := len(self.frames) - 1
+	playTime := self.playTime(now)
+	turns := int(playTime / self.interval)
+	self.position = min(self.first+turns, last)
+	self.refreshAt = time.Time{}
+	if self.position == last {
+		return
+	}
+	refreshAfter := time.Duration(turns+1) * self.interval
+	if self.isTimed() {
+		refreshAfter = min(refreshAfter, playTime.Truncate(clockUnit)+clockUnit)
+	}
+	self.refreshAt = self.startedAt.Add(refreshAfter)
+}
+
+func (self *Panel) isPlaying() bool {
+	return self.interval > 0 && self.position < len(self.frames)-1
+}
+
+func (self *Panel) playTime(now time.Time) time.Duration {
+	return max(0, now.Sub(self.startedAt))
+}
+
+func (self *Panel) wholeTime() time.Duration {
+	return time.Duration(len(self.frames)-1-self.first) * self.interval
+}
+
+func (self *Panel) isTimed() bool {
+	return self.wholeTime() >= minimumTimedDuration
+}
+
+func clockTime(duration time.Duration) string {
+	hours, minutes, seconds := int(duration.Hours()), int(duration.Minutes())%60, int(duration.Seconds())%60
+	if hours > 0 {
+		return fmt.Sprintf("%d:%02d:%02d", hours, minutes, seconds)
+	}
+	return fmt.Sprintf("%d:%02d", minutes, seconds)
+}
+
+func (self *Panel) nextRefresh() time.Time {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+
+	if !self.isShown() {
+		return time.Time{}
+	}
+	return self.refreshAt
+}
+
+func (self *Panel) isShown() bool {
+	return self.isOpen && !self.isConcealed
+}
+
+func drawnPanel(frame canvas.Content, columns int, lines int) (string, int) {
 	boxColumns, boxLines := panelBox(columns, lines)
 	inset := ""
 	if columns > boxColumns {
 		inset = ansi.Right(columns - boxColumns)
 	}
-	rows := overlay.New(picture).Box(boxColumns, boxLines)
+	rows := overlay.New(frame).Box(boxColumns, boxLines)
 	return inset + strings.Join(rows, ansi.NextRow+inset), boxLines
 }
 

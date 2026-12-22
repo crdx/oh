@@ -15,6 +15,7 @@ import (
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/tool/drawing"
 	"crdx.org/oh/pkg/toolbox/bash"
 )
 
@@ -69,11 +70,6 @@ type Declaration struct {
 	ApprovalTimeout time.Duration
 }
 
-type Canvas interface {
-	Size() (columns int, rows int)
-	Show(title string, rows []string)
-}
-
 type Options struct {
 	Workspace      string
 	Scratch        string
@@ -82,7 +78,7 @@ type Options struct {
 	GroupForTool   func(name string) string
 	IsGroupAllowed func(group string) bool
 	Caps           func() string
-	Canvas         Canvas
+	Canvas         drawing.Canvas
 }
 
 func New(declaration Declaration, options Options) (tool.Tool, error) {
@@ -160,8 +156,10 @@ func New(declaration Declaration, options Options) (tool.Tool, error) {
 		)
 	}
 
+	var pen *drawing.Pen
 	if options.Canvas != nil {
-		builder = builder.State(pictureStatePrefix+declaration.Name, restorePicture(options.Canvas))
+		pen = drawing.NewPen(options.Canvas)
+		builder = builder.State(pictureStatePrefix+declaration.Name, pen.Restore)
 	}
 
 	slots := make(chan struct{}, concurrency)
@@ -171,19 +169,12 @@ func New(declaration Declaration, options Options) (tool.Tool, error) {
 			return tool.ToolCallResult{}, stop.NotRun(ctx)
 		}
 		defer func() { <-slots }()
-		if options.Canvas == nil {
-			output, err := run(ctx, declaration, executable, arguments, options, timeLimit)
-			return tool.ToolCallResult{Output: output}, err
-		}
-		callOptions := options
-		canvas := &rememberingCanvas{Canvas: options.Canvas}
-		callOptions.Canvas = canvas
-		output, err := run(ctx, declaration, executable, arguments, callOptions, timeLimit)
+		callSketch := &sketch{pen: pen}
+		output, err := run(ctx, declaration, executable, arguments, options, timeLimit, callSketch)
 		if err != nil {
 			return tool.ToolCallResult{Output: output}, err
 		}
-		state, err := canvas.state()
-		return tool.ToolCallResult{Output: output, State: state}, err
+		return tool.ToolCallResult{Output: output, State: callSketch.state}, nil
 	}), nil
 }
 
@@ -335,6 +326,7 @@ func run(
 	arguments tool.Arguments,
 	options Options,
 	timeLimit time.Duration,
+	callSketch *sketch,
 ) (string, error) {
 	if ctx.Err() != nil {
 		return "", stop.NotRun(ctx)
@@ -360,7 +352,7 @@ func run(
 		Directory:   options.Workspace,
 		Environment: environment(os.Environ(), declaration.Name, options),
 		TimeLimit:   timeLimit,
-		Canvas:      options.Canvas,
+		Sketch:      callSketch,
 	}
 	return execute(ctx, call)
 }

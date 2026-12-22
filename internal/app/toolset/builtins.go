@@ -8,6 +8,7 @@ type builtin struct {
 	isCompletable    bool
 	isBackgroundable bool
 	isGated          bool
+	isOptIn          bool
 }
 
 var builtins = []builtin{
@@ -24,6 +25,7 @@ var builtins = []builtin{
 	{name: "title", isCompletable: true},
 	{name: "lookup", isCompletable: true, isBackgroundable: true, isGated: true},
 	{name: "fetch", isCompletable: true, isGated: true},
+	{name: "draw", isOptIn: true},
 }
 
 var (
@@ -31,6 +33,7 @@ var (
 	CompletableNames    = builtinNames(func(tool builtin) bool { return tool.isCompletable })
 	BackgroundableNames = builtinNames(func(tool builtin) bool { return tool.isBackgroundable })
 	GatedNames          = builtinNames(func(tool builtin) bool { return tool.isGated })
+	OptInNames          = builtinNames(func(tool builtin) bool { return tool.isOptIn })
 )
 
 func IsBuiltin(name string) bool {

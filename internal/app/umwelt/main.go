@@ -32,6 +32,7 @@ import (
 	"crdx.org/oh/pkg/tool/command"
 	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
+	"crdx.org/oh/pkg/toolbox/draw"
 	"crdx.org/oh/pkg/toolbox/fetch"
 	"crdx.org/oh/pkg/toolbox/forward"
 	"crdx.org/oh/pkg/toolbox/lookup"
@@ -245,7 +246,7 @@ func completionSources(commandLineSettings []string) cli.Sources {
 	if err != nil {
 		return sources
 	}
-	for _, name := range settings.CustomToolNames() {
+	for _, name := range slices.Concat(settings.EnabledOptInNames(), settings.CustomToolNames()) {
 		if !slices.Contains(sources.ToolNames, name) {
 			sources.ToolNames = append(sources.ToolNames, name)
 		}
@@ -1442,6 +1443,9 @@ func run(
 		),
 	)
 	panel := layer.NewPanel()
+	if slices.Contains(settings.EnabledOptInNames(), draw.Name) {
+		toolsAfterShell = append(toolsAfterShell, draw.New(files, panel))
+	}
 	customTools, err := settings.BuildCustomTools(command.Options{
 		Workspace:      workspace.GetDir(),
 		Scratch:        tmpDir,

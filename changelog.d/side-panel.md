@@ -1,1 +1,1 @@
-Add a dynamic side panel for custom tools
+Add a drawing tool and a side panel

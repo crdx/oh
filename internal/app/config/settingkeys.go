@@ -46,6 +46,9 @@ func (self Config) toolSettingKeys() []SettingKey {
 	for _, name := range toolset.GatedNames {
 		keys = append(keys, SettingKey{Name: toolsSetting + "." + name + "." + permissionSetting})
 	}
+	for _, name := range toolset.OptInNames {
+		keys = append(keys, SettingKey{Name: toolsSetting + "." + name + "." + enabledSetting, IsBoolean: true})
+	}
 
 	for _, name := range slices.Sorted(maps.Keys(self.Tools)) {
 		if toolset.IsBuiltin(name) {

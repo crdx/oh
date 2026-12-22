@@ -39,6 +39,7 @@ func TestSettingKeysNameEveryTable(t *testing.T) {
 		"ui.theme.tool":          {Name: "ui.theme.tool"},
 		"tool.bash.host_network": {Name: "tool.bash.host_network"},
 		"tool.fetch.permission":  {Name: "tool.fetch.permission"},
+		"tool.draw.enabled":      {Name: "tool.draw.enabled", IsBoolean: true},
 		"tool.weather.enabled":   {Name: "tool.weather.enabled", IsBoolean: true},
 		"tool.weather.command":   {Name: "tool.weather.command", IsAppendable: true},
 	} {

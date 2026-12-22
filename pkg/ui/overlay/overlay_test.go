@@ -69,6 +69,58 @@ func TestTheHostClosesOnACloseKeyTheContentLeaves(t *testing.T) {
 	}
 }
 
+type progressContent struct {
+	stubContent
+
+	progress string
+	meter    float64
+}
+
+func (self *progressContent) Progress() string { return self.progress }
+
+func (self *progressContent) Meter() float64 { return self.meter }
+
+func TestTheTopBorderEndsWithTheProgress(t *testing.T) {
+	for _, test := range []struct {
+		title    string
+		progress string
+		columns  int
+		want     string
+	}{
+		{"Flipbook", "1/5", 39, "╭── Flipbook ────────────────── 1/5 ──╮"},
+		{"Flipbook", "", 39, "╭── Flipbook ─────────────────────────╮"},
+		{"Flipbook", "10/12", 24, "╭── Flipbo… ── 10/12 ──╮"},
+		{"Flipbook", "1/5", 15, "╭── Flipbo… ──╮"},
+	} {
+		content := &progressContent{title: test.title, progress: test.progress}
+		if got := style.Plain(New(content).Box(test.columns, 4)[0]); got != test.want {
+			t.Errorf("got %q, want %q", got, test.want)
+		}
+	}
+}
+
+func TestTheBottomBorderFillsWithTheMeter(t *testing.T) {
+	for _, test := range []struct {
+		meter  float64
+		status string
+		want   string
+	}{
+		{0, "", "╰──────────╯"},
+		{0.04, "", "╰──────────╯"},
+		{0.05, "", "╰╾─────────╯"},
+		{0.5, "", "╰━━━━━─────╯"},
+		{0.99, "", "╰━━━━━━━━━╾╯"},
+		{1, "", "╰━━━━━━━━━━╯"},
+		{2, "", "╰━━━━━━━━━━╯"},
+		{0.5, "ok", "╰──── ok ──╯"},
+	} {
+		content := &progressContent{status: test.status, meter: test.meter}
+		if got := style.Plain(New(content).Box(12, 4)[3]); got != test.want {
+			t.Errorf("%v: got %q, want %q", test.meter, got, test.want)
+		}
+	}
+}
+
 func TestTheHostDrawsTheTitleAndStatusAroundTheContent(t *testing.T) {
 	content := &stubContent{title: "Title", status: "status", lines: []string{"first", "second"}}
 	rows := screen(t, New(content), 40, 10)

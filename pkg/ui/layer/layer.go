@@ -68,6 +68,14 @@ func (self *Stack) TogglePanel() {
 	}
 }
 
+func (self *Stack) StepPanelFrame(distance int) bool {
+	return self.dialog == nil && self.panel != nil && self.panel.stepFrame(distance)
+}
+
+func (self *Stack) StepPanelDrawing(distance int) bool {
+	return self.dialog == nil && self.panel != nil && self.panel.stepDrawing(distance)
+}
+
 func (self *Stack) ConcealPanel(isConcealed bool) {
 	if self.panel != nil {
 		self.panel.conceal(isConcealed)
@@ -76,7 +84,7 @@ func (self *Stack) ConcealPanel(isConcealed bool) {
 
 func (self *Stack) Draw(surface Surface, now time.Time, drawBeneath func(draftColumns int)) {
 	columns := surface.Columns()
-	picture, isPanelShown := self.panelPicture()
+	frame, isPanelShown := self.panelFrame(now)
 	if self.dialog == nil && !isPanelShown {
 		surface.CloseOverlay()
 		drawBeneath(columns)
@@ -92,7 +100,7 @@ func (self *Stack) Draw(surface Surface, now time.Time, drawBeneath func(draftCo
 			return
 		}
 		drawBeneath(draftColumnsBeside(surface.OverlaySize()))
-		self.drawPanel(surface, picture)
+		self.drawPanel(surface, frame)
 	})
 }
 
@@ -103,22 +111,29 @@ func (self *Stack) RefreshNow(now time.Time) {
 }
 
 func (self *Stack) NextRefresh() time.Time {
-	if self.dialog == nil {
-		return time.Time{}
+	var dialogAt, panelAt time.Time
+	if self.dialog != nil {
+		dialogAt = self.dialog.NextRefresh()
 	}
-	return self.dialog.NextRefresh()
+	if self.panel != nil {
+		panelAt = self.panel.nextRefresh()
+	}
+	if dialogAt.IsZero() || !panelAt.IsZero() && panelAt.Before(dialogAt) {
+		return panelAt
+	}
+	return dialogAt
 }
 
-func (self *Stack) panelPicture() (canvas.Content, bool) {
+func (self *Stack) panelFrame(now time.Time) (canvas.Content, bool) {
 	if self.panel == nil {
 		return canvas.Content{}, false
 	}
-	return self.panel.shownPicture()
+	return self.panel.shownFrame(now)
 }
 
-func (self *Stack) drawPanel(surface Surface, picture canvas.Content) {
+func (self *Stack) drawPanel(surface Surface, frame canvas.Content) {
 	columns, lines := surface.OverlaySize()
-	panel, boxLines := panelFrame(picture, columns, lines)
+	panel, boxLines := drawnPanel(frame, columns, lines)
 	if self.dialog == nil {
 		surface.ShowOverlay(overlay.Frame{Text: panel, Lines: lines, KeepsCursor: true})
 		return

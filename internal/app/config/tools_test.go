@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -651,11 +652,36 @@ func TestOnlyGatedBuiltinsTakeAPermission(t *testing.T) {
 	}
 }
 
+func TestDrawIsOffUntilTheConfigEnablesIt(t *testing.T) {
+	for body, isEnabled := range map[string]bool{
+		"":                             false,
+		"[tool.draw]\n":                false,
+		"[tool.draw]\nenabled = false": false,
+		"[tool.draw]\nenabled = true":  true,
+	} {
+		path := filepath.Join(t.TempDir(), "config.toml")
+		if err := writeConfigFile(path, body+"\n"); err != nil {
+			t.Fatal(err)
+		}
+		settings, err := Load(path)
+		if err != nil {
+			t.Fatalf("%q: %v", body, err)
+		}
+		if got := slices.Contains(settings.EnabledOptInNames(), "draw"); got != isEnabled {
+			t.Errorf("%q: enabled %v, want %v", body, got, isEnabled)
+		}
+		if names := settings.CustomToolNames(); len(names) != 0 {
+			t.Errorf("%q declared %q as custom tools", body, names)
+		}
+	}
+}
+
 func TestBuiltinsRefuseCustomImplementationAndUnknownNetworkSettings(t *testing.T) {
 	for _, test := range []struct{ name, body, reason string }{
 		{"command", "[tool.read]\ncommand = [\"true\"]\n", fmt.Sprintf(tr.BuiltinToolSetting, "command")},
 		{"parameters", "[tool.read]\nparameters = []\n", fmt.Sprintf(tr.BuiltinToolSetting, "parameters")},
 		{"version", "[tool.read]\nversion = 2\n", fmt.Sprintf(tr.BuiltinToolSetting, "version")},
+		{"draw command", "[tool.draw]\nenabled = true\ncommand = [\"true\"]\n", fmt.Sprintf(tr.BuiltinToolSetting, "command")},
 		{"network", "[tool.read]\nhost_network = \"ask\"\n", fmt.Sprintf(tr.OnlyForBash, "tool.read.host_network")},
 		{"typo", "[tool.read]\nhost_netwrk = \"ask\"\n", fmt.Sprintf(tr.UnknownToolSetting, "tool.read.host_netwrk")},
 		{"bash typo", "[tool.bash]\nhost_netwrk = \"ask\"\n", fmt.Sprintf(tr.UnknownToolSetting, "tool.bash.host_netwrk")},

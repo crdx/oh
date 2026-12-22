@@ -17,6 +17,8 @@
           │   ^S                 Toggle the subagents dialog                             │
           │   ^T                 Toggle the tasks dialog                                 │
           │   ^O                 Toggle the side panel                                   │
+          │   Alt+Left or Right  Panel: Navigate frames                                  │
+          │   Alt+Up or Down     Panel: Navigate films                                   │
           │   ^D                 Quit when idle with an empty draft                      │
           │   Alt+Enter          Draft: Send now, stopping any running turn              │
           │   Enter              Draft: Send when idle, queue during a turn              │
@@ -92,8 +94,6 @@
           │                                                                              │
           │                                                                              │
           │                                                                              │
-          │                                                                              │
-          │                                                                              │
           ╰──────────────────────────────────────────────────────────────────────────────╯
 === approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -106,6 +106,8 @@ Continue?
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
+       │   Alt+Left or Right  Panel: Navigate frames         ░│
+       │   Alt+Up or Down     Panel: Navigate films          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -115,8 +117,6 @@ Continue?
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
        │                      No Queue: Send notices or      ░│
-       │                      continue when idle             ░│
-       │   ^Z                 Queue: Take back the newest    ░│
        ╰──────────────────────────────────────────────────────╯
 === external editor / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -129,6 +129,8 @@ Continue?
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
+       │   Alt+Left or Right  Panel: Navigate frames         ░│
+       │   Alt+Up or Down     Panel: Navigate films          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -138,8 +140,6 @@ Continue?
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
        │                      No Queue: Send notices or      ░│
-       │                      continue when idle             ░│
-       │   ^Z                 Queue: Take back the newest    ░│
        ╰──────────────────────────────────────────────────────╯
 === gated approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -152,6 +152,8 @@ Fetch this page?
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
+       │   Alt+Left or Right  Panel: Navigate frames         ░│
+       │   Alt+Up or Down     Panel: Navigate films          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -161,8 +163,6 @@ Fetch this page?
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
        │                      No Queue: Send notices or      ░│
-       │                      continue when idle             ░│
-       │   ^Z                 Queue: Take back the newest    ░│
        ╰──────────────────────────────────────────────────────╯
 === history search / 70 columns ===
 ── reverse-i-search:  ────────────────────────────────────────────────
@@ -175,6 +175,8 @@ Fetch this page?
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
+       │   Alt+Left or Right  Panel: Navigate frames         ░│
+       │   Alt+Up or Down     Panel: Navigate films          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -184,8 +186,6 @@ Fetch this page?
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
        │                      No Queue: Send notices or      ░│
-       │                      continue when idle             ░│
-       │   ^Z                 Queue: Take back the newest    ░│
        ╰──────────────────────────────────────────────────────╯
 === mode prefix / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -198,6 +198,8 @@ Fetch this page?
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
+       │   Alt+Left or Right  Panel: Navigate frames         ░│
+       │   Alt+Up or Down     Panel: Navigate films          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -207,8 +209,6 @@ Fetch this page?
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
        │                      No Queue: Send notices or      ░│
-       │                      continue when idle             ░│
-       │   ^Z                 Queue: Take back the newest    ░│
        ╰──────────────────────────────────────────────────────╯
 === one step down / 38 columns ===
 ──────────────────────────────────────
@@ -235,6 +235,8 @@ Fetch this page?
        │   ^S                 Toggle the subagents dialog    ░│
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
+       │   Alt+Left or Right  Panel: Navigate frames         ░│
+       │   Alt+Up or Down     Panel: Navigate films          ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -244,8 +246,6 @@ Fetch this page?
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
        │                      No Queue: Send notices or      ░│
-       │                      continue when idle             ░│
-       │   ^Z                 Queue: Take back the newest    ░│
        ╰──────────────────────────────────────────────────────╯
 === scrolled to end / 38 columns ===
 ──────────────────────────────────────

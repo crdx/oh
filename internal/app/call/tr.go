@@ -52,6 +52,7 @@ const (
 
 	stockIntentFetch         = "Fetching web page"
 	stockIntentTitle         = "Naming session"
+	stockIntentDraw          = "Drawing picture"
 	stockIntentMessageParent = "Messaging parent"
 
 	// A custom tool that takes no intent. A tool that is no longer available leads with this too.

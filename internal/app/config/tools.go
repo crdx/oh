@@ -22,6 +22,7 @@ const (
 	toolsSetting       = "tool"
 	hostNetworkSetting = "host_network"
 	permissionSetting  = "permission"
+	enabledSetting     = "enabled"
 	protocolSetting    = "protocol"
 	argvProtocol       = "argv"
 	jsonLinesProtocol  = "jsonl"
@@ -183,6 +184,13 @@ func (self Config) CustomToolNames() []string {
 	names := slices.Sorted(maps.Keys(self.Tools))
 	return slices.DeleteFunc(names, func(name string) bool {
 		return toolset.IsBuiltin(name) || !self.Tools[name].offered()
+	})
+}
+
+func (self Config) EnabledOptInNames() []string {
+	return slices.DeleteFunc(slices.Clone(toolset.OptInNames), func(name string) bool {
+		isOffered := self.Tools[name].IsOffered
+		return isOffered == nil || !*isOffered
 	})
 }
 
@@ -376,10 +384,13 @@ func (self Config) validateToolSettings() error {
 
 func (self Config) validateBuiltinSettings(name string, setting ToolConfig) error {
 	for _, field := range []string{
-		"enabled", "granted", "background", "description", "command", "parameters", "subject",
+		enabledSetting, "granted", "background", "description", "command", "parameters", "subject",
 		"timeout", "concurrency", permissionSetting, "group", "version", protocolSetting,
 	} {
 		if field == permissionSetting && slices.Contains(toolset.GatedNames, name) {
+			continue
+		}
+		if field == enabledSetting && slices.Contains(toolset.OptInNames, name) {
 			continue
 		}
 		if self.getSourcePath(toolsSetting, name, field) != "" {

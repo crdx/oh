@@ -48,7 +48,7 @@ Where `~/.config/org.crdx/oh/` is a symlink into a dotfiles repository, edit the
 - `[snippet]` — `//name` expansions, inline or `{ file = "path/name.md" }`, whose frontmatter fills any `description` or `arguments` the entry leaves out; `{{ .Arg }}` takes the rest of the line, and a field of any other name, as `{{ .Question }}`, takes it too while naming it `<question>` in completion and help rather than `<args>`; `{{ .Args }}` is the same text split into words
 - `[ui]` — `streaming`, `grouping`, `reasoning`, `currency`, `[[ui.view]]`, `[ui.theme]`, `[ui.theme.<palette>]`
 - `[[ui.view]]` lists the views ctrl+, cycles through, in the order written. Each has a `name`, a `show` list of any of `user`, `answer`, `reasoning`, `tool`, `task`, `subagent`, `command` (a `/!` result), `notice`, and `failure` (a failed, interrupted, or silent turn), an optional `icon` that the `view` bar segment shows while that view is shown, and an optional `default = true` on at most one view, which oh starts in; without one, oh starts in the first. A view without `show` shows everything. oh ships two: `default` (🙈, everything but `reasoning`, and the default) and `full` (👀, everything). Writing any view replaces both, and `view = []` leaves a single `full` view. The startup banner always shows. A change to the shown view redraws it at once, and a reload that drops it returns to the default view
-- `[tool]` — custom tools, each `[tool.<name>]` naming a `command` to run. `[tool.lookup]` and `[tool.fetch]` `permission` and `[tool.bash]` `host_network` say what a granted capability buys: `ask` or `allow`, or `{ rule = "ask", timeout = "2m" }` to change how long its question waits
+- `[tool]` — custom tools, each `[tool.<name>]` naming a `command` to run. `[tool.lookup]` and `[tool.fetch]` `permission` and `[tool.bash]` `host_network` say what a granted capability buys: `ask` or `allow`, or `{ rule = "ask", timeout = "2m" }` to change how long its question waits. `[tool.draw]` `enabled` turns on the side panel's `draw` tool
 - `[grants]`, `[skill]` — paths each workspace then overrides
 - `[bar.top]`, `[bar.bottom]` — status bar segments, each naming a `segment` and its options
 - `[input]` — `nudge`, defaulting to `"continue"`, is sent by double-enter on an empty input; `speed_dial`, defaulting to `["yes"]`, places messages there through successive tab presses until the input is edited
@@ -208,6 +208,7 @@ remove = { name = "close-gangway", paint = "danger" }
 | `lookup`  | `default`      | `lookup`     | `info`        | accent |
 | `fetch`   | `default`      | `fetch`      | `info`        | accent |
 | `title`   | `default`      | `title`      | `text`        | accent |
+| `draw`    | `default`      | `draw`       | `text`        | accent |
 | `task`    | `default`      | `manage`     | `text`        | accent |
 | `task`    | `status`       | `status`     | `text`        | accent |
 | `task`    | `output`       | `cat`        | `text`        | accent |
@@ -297,13 +298,18 @@ Grant the narrowest set that does the job. Leave `default.caps` to the user: pro
 
 ## Tool Configuration
 
-`[tool.<name>]` declares a custom tool, which runs the command in `command`. A built-in tool cannot be overridden: its table takes only the gated-action settings below, and any other field fails startup.
+`[tool.<name>]` declares a custom tool, which runs the command in `command`. A built-in tool cannot be overridden: its table takes only the settings below, and any other field fails startup.
 
 Put `[tool]` in the global config. A workspace `oh.toml` that sets it stops startup. Unknown fields under `[tool]` fail startup instead of becoming warnings. A session freezes the tool definition and group it was offered with. Permission rules are checked again when oh restarts, including on resume. Changes to `[tool]` while this process runs wait until its next start, except lookup and fetch `permission` and bash `host_network`, which reload live.
 
 For `lookup` and `fetch`, `permission` is the rule for the gated action itself: lookup allows and fetch asks unless configured otherwise. `[tool.bash] host_network` decides what a `network = "host"` call needs, asking unless configured otherwise, and takes the same values as `permission`. Host networking still requires `n`. `host_network` on another tool fails startup.
 
+`[tool.draw] enabled = true` offers the `draw` tool to new sessions. It is off by default, and no other built-in tool takes `enabled`. The model draws text or ASCII art with it in a panel at the top right of the terminal, as one frame or as several that play once. It can read the frames from a text file that `read` could open, each drawn as it will look, with a line of only `%` between them. The panel stays in view until the next call replaces it. ctrl+o hides it and shows it again.
+
 ```toml
+[tool.draw]
+enabled = true
+
 [tool.fetch]
 permission = "allow"
 
@@ -370,7 +376,7 @@ parameters = [
 Write `command` as a string to hold a whole script in the config. oh runs it with bash in the workspace, under `set -euo pipefail`. Its first argument is `$1`. oh keeps standard input open, so take the `hello` with `read -r` and never read to the end:
 
 ```toml
-[tool.panel]
+[tool.sketch]
 description = "show text beside the conversation"
 protocol = "jsonl"
 command = '''
@@ -392,17 +398,24 @@ A command with `protocol = "jsonl"` talks to oh in JSON Lines: one JSON object p
 
 Every message has a `type`. Both sides ignore a type or a key they do not know.
 
-| Type      | From    | Keys                           | Meaning                                   |
-|-----------|---------|--------------------------------|-------------------------------------------|
-| `hello`   | oh      | `arguments`, `width`, `height` | the parameters, and the side panel's size |
-| `frame`   | command | `title`, `text`                | a picture, its rows split by line breaks  |
-| `goodbye` | command | `text`, or `error`             | `text` for the model, or `error` to fail  |
+| Type        | From    | Keys                           | Meaning                                   |
+|-------------|---------|--------------------------------|-------------------------------------------|
+| `hello`     | oh      | `arguments`, `width`, `height` | the parameters, and the side panel's size |
+| `frame`     | command | `title`, `text`                | a picture, its rows split by line breaks  |
+| `animation` | command | `title`, `frames`, `interval`  | a list of pictures to play in turn        |
+| `goodbye`   | command | `text`, or `error`             | `text` for the model, or `error` to fail  |
 
 `hello` is the first line, and `goodbye` is the last message. The parameters arrive as typed JSON.
 
 The call succeeds when the command sends `goodbye` without an `error` and exits 0, and the model reads the `goodbye` text. A command that exits without a `goodbye` fails with its standard error, and so does one that writes anything but a message to standard output. A timeout fails the same way. oh keeps the most recent 256 KiB of standard error and reports omitted bytes. oh stops a command by closing its standard input and sending `SIGTERM`, then `SIGKILL` 2 seconds later.
 
 `width` and `height` give the side panel's room in columns and rows. The panel sits in the top right corner. oh decides its size, which can differ from call to call, so read it from every `hello` and never write it into a tool or its description. oh sends the same size whatever the size of the terminal. Each `frame` replaces the panel's picture and shows the panel again if the person hid it with ctrl+o. The `title` goes in the panel's top border, cut if it is too long, and the tool's name stands in for a missing one. oh draws the text as it is and never wraps it. One line break at the start or the end adds no row. The text may hold ANSI colour and style codes, `ESC [ … m`, which take no width. A colour left open carries on to the next row, and never reaches the border. A frame wider or taller than the panel, a title holding any control character, a row holding any other control character, or a frame sent with no panel fails the call. A size failure names the panel's size, so the model can try again within it. A terminal too small for the panel shows less of it, and marks what it cuts.
+
+An `animation` holds its pictures in `frames`, each written like the `text` of a `frame`, and `interval` is the time each one stays, from 50 to 60000 milliseconds. oh plays them once and stops on the last. The command does not wait for that, so send `goodbye` straight after. The next `frame` or `animation` replaces one that is still playing. A frame that does not fit fails the call before any of them shows, and the failure names it. A resumed session shows the last frame, and never plays the animation again.
+
+While an animation of five seconds or longer plays, the right of the top border shows the time played and the whole time, as in `0:49 / 2:01`, and the bottom border fills from the left. Both go on the last frame.
+
+While the panel shows, alt+left and alt+right step through every frame it has shown since the conversation began, wrapping at either end. alt+up and alt+down stop only at the first frame of each drawing and the last frame of the latest one. None of them does anything while an animation is playing. On an earlier frame, the right of the top border shows its place among every frame so far, as in `2 / 5`. The next picture takes the panel back. A resumed session keeps the frames of the last picture each call sent.
 
 A shell script that needs no Go reads the `hello` line and prints one `goodbye`:
 

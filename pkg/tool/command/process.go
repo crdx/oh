@@ -32,7 +32,7 @@ type execution struct {
 	Environment []string
 	TimeLimit   time.Duration
 	IsArgv      bool
-	Canvas      Canvas
+	Sketch      *sketch
 }
 
 type child struct {

@@ -6020,6 +6020,8 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"dialog-pictures":          {".ansi"},
 		"dialog-shell":             {".screen"},
 		"panel":                    {".screen"},
+		"panel-animation":          {".screen"},
+		"panel-progress":           {".screen"},
 		"shortcut-help":            {".ansi", ".screen"},
 		"queued-undo":              {".ansi", ".screen"},
 		"undo-failure":             {".ansi", ".screen"},
@@ -24399,6 +24401,82 @@ parameters = [
 	resumed.waitForShown("second look")
 	resumed.requireShown("── Findings ──")
 	resumed.quit()
+}
+
+func TestDrawPlaysItsFramesInTheSidePanelAndAResumeKeepsThem(t *testing.T) {
+	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
+		Model: "fake",
+		Turns: []sim.Turn{
+			{Calls: []sim.Call{{Name: "draw", Arguments: `{"intent":"playing three frames","title":"Reel","frames":["first frame","second frame","\\e[38;2;133;189;104mlast frame"],"interval":300}`}}},
+			{Say: "It is playing."},
+		},
+	}))
+	rig.columns = 132
+	writeRigConfig(t, rig, "[tool.draw]\nenabled = true\n")
+
+	session := rig.start("--yolo", "-m", "opencode-go/fake", "show me")
+	session.waitFor("It is playing.")
+	for _, drawn := range []string{"first frame", "second frame", "last frame"} {
+		session.waitFor(drawn)
+	}
+	session.requireShown("Playing three frames draw Reel")
+	session.requireShown("── Reel ──")
+	session.requireHidden("/ 3 ──╮")
+	session.quit()
+	if tools := endpoint.Requests()[0].Tools; !slices.Contains(tools, "draw") {
+		t.Errorf("draw was not offered: %q", tools)
+	}
+
+	resumed := rig.start("--yolo", "-r", rig.storedSessions()[0].Name)
+	resumed.waitForShown("── Reel ──")
+	resumed.requireShown("last frame")
+	resumed.requireHidden("/ 3 ──╮")
+	resumed.typeAndSettle("\x1b[1;3D")
+	resumed.requireShown("│ second frame")
+	resumed.requireShown("2 / 3")
+	resumed.quit()
+}
+
+func TestDrawPlaysTheFramesInAFileAndAResumeOutlivesTheFile(t *testing.T) {
+	rig, _ := newEndpointRig(t, sim.New(&sim.Scenario{
+		Model: "fake",
+		Turns: []sim.Turn{
+			{Calls: []sim.Call{{Name: "draw", Arguments: `{"intent":"playing a file","title":"Reel","path":"reel.txt","interval":300}`}}},
+			{Say: "It is playing."},
+		},
+	}))
+	rig.columns = 132
+	writeRigConfig(t, rig, "[tool.draw]\nenabled = true\n")
+	framesFile := filepath.Join(rig.workspace, "reel.txt")
+	if err := os.WriteFile(framesFile, []byte("first frame\n%\nlast frame\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	session := rig.start("--yolo", "-m", "opencode-go/fake", "show me")
+	session.waitFor("It is playing.")
+	session.waitFor("first frame")
+	session.waitFor("last frame")
+	session.requireShown("Playing a file draw Reel")
+	session.quit()
+
+	if err := os.Remove(framesFile); err != nil {
+		t.Fatal(err)
+	}
+	resumed := rig.start("--yolo", "-r", rig.storedSessions()[0].Name)
+	resumed.waitForShown("│ last frame")
+	resumed.typeAndSettle("\x1b[1;3D")
+	resumed.requireShown("│ first frame")
+	resumed.quit()
+}
+
+func TestDrawIsNotOfferedUnlessTheConfigEnablesIt(t *testing.T) {
+	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{{Say: "Nothing to draw."}}}))
+	session := rig.start("--yolo", "-m", "opencode-go/fake", "show me")
+	session.waitFor("Nothing to draw.")
+	session.quit()
+	if tools := endpoint.Requests()[0].Tools; slices.Contains(tools, "draw") {
+		t.Errorf("draw was offered: %q", tools)
+	}
 }
 
 func TestAHeadlessSessionOffersNoDeclaredTool(t *testing.T) {

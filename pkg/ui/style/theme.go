@@ -255,6 +255,7 @@ var defaultTheme = Theme{
 		"lookup": {Default: ToolAppearance{Name: "lookup", Paint: "info"}},
 		"fetch":  {Default: ToolAppearance{Name: "fetch", Paint: "info"}},
 		"title":  {Default: ToolAppearance{Name: "title"}},
+		"draw":   {Default: ToolAppearance{Name: "draw"}},
 	},
 }
 

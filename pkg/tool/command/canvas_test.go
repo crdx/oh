@@ -4,28 +4,31 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"crdx.org/oh/pkg/tool/command"
 )
 
-type shownFrame struct {
-	title string
-	rows  []string
+type shownPicture struct {
+	title    string
+	frames   [][]string
+	interval time.Duration
 }
 
 type recordingCanvas struct {
 	columns int
 	rows    int
-	shown   []shownFrame
+	shown   []shownPicture
 }
 
 func (self *recordingCanvas) Size() (int, int) { return self.columns, self.rows }
 
-func (self *recordingCanvas) Show(title string, rows []string) {
-	self.shown = append(self.shown, shownFrame{title: title, rows: rows})
+func (self *recordingCanvas) Show(title string, frames [][]string, interval time.Duration) {
+	self.shown = append(self.shown, shownPicture{title: title, frames: frames, interval: interval})
 }
 
 func drawingDeclaration(t *testing.T, body string) command.Declaration {
@@ -86,11 +89,9 @@ goodbye drew`), command.Options{Canvas: canvas})
 	if output, err := call(t, subject, `{}`); err != nil || output != "drew" {
 		t.Fatalf("got %q, %v", output, err)
 	}
-	want := []shownFrame{{"draw", []string{"(o.o)"}}, {"Cat", []string{`/\_/\`, "(o.o)", " > ^ <"}}}
-	if !slices.EqualFunc(canvas.shown, want, func(got shownFrame, want shownFrame) bool {
-		return got.title == want.title && slices.Equal(got.rows, want.rows)
-	}) {
-		t.Errorf("showed %q", canvas.shown)
+	want := []shownPicture{{"draw", [][]string{{"(o.o)"}}, 0}, {"Cat", [][]string{{`/\_/\`, "(o.o)", " > ^ <"}}, 0}}
+	if !reflect.DeepEqual(canvas.shown, want) {
+		t.Errorf("showed %+v", canvas.shown)
 	}
 }
 
@@ -124,9 +125,43 @@ goodbye drew`), command.Options{Canvas: canvas})
 				t.Errorf("got %v, want %q", err, test.want)
 			}
 			if len(canvas.shown) != 0 {
-				t.Errorf("showed %q", canvas.shown)
+				t.Errorf("showed %+v", canvas.shown)
 			}
 		})
+	}
+}
+
+func TestAnAnimationIsShownWhole(t *testing.T) {
+	canvas := &recordingCanvas{columns: 7, rows: 3}
+	subject, err := command.New(drawingDeclaration(t, `read -r hello
+echo '{"type":"animation","title":"Cat","frames":["\n(o.o)\n","\u001b[31m(-.-)"],"interval":250}'
+goodbye drew`), command.Options{Canvas: canvas})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if output, err := call(t, subject, `{}`); err != nil || output != "drew" {
+		t.Fatalf("got %q, %v", output, err)
+	}
+	want := []shownPicture{{"Cat", [][]string{{"(o.o)"}, {"\x1b[31m(-.-)\x1b[0m"}}, 250 * time.Millisecond}}
+	if !reflect.DeepEqual(canvas.shown, want) {
+		t.Errorf("showed %+v", canvas.shown)
+	}
+}
+
+func TestAnAnimationWithAFrameThatDoesNotFitShowsNothingAndNamesTheFrame(t *testing.T) {
+	canvas := &recordingCanvas{columns: 5, rows: 2}
+	subject, err := command.New(drawingDeclaration(t, `read -r hello
+echo '{"type":"animation","frames":["ok","ok\nfar too wide"],"interval":250}'
+goodbye drew`), command.Options{Canvas: canvas})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = "frame 2: row 2 is 12 columns wide; the panel is 5 columns by 2 rows"
+	if _, err := call(t, subject, `{}`); !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), want) {
+		t.Errorf("got %v, want %q", err, want)
+	}
+	if len(canvas.shown) != 0 {
+		t.Errorf("showed %+v", canvas.shown)
 	}
 }
 
@@ -143,10 +178,28 @@ goodbye drew`), command.Options{})
 }
 
 func TestTheLatestPictureIsSavedAndRestored(t *testing.T) {
-	declaration := drawingDeclaration(t, `read -r hello
-echo '{"type":"frame","title":"Plan","text":"first"}'
-echo '{"type":"frame","title":"Plan","text":"second\nrow"}'
-goodbye drew`)
+	for name, test := range map[string]struct {
+		body string
+		want [][]string
+	}{
+		"stills": {
+			`echo '{"type":"frame","title":"Plan","text":"first"}'
+echo '{"type":"frame","title":"Plan","text":"second\nrow"}'`,
+			[][]string{{"second", "row"}},
+		},
+		"animation": {
+			`echo '{"type":"animation","title":"Plan","frames":["first","second\nrow"],"interval":250}'`,
+			[][]string{{"first"}, {"second", "row"}},
+		},
+	} {
+		t.Run(name, func(t *testing.T) { requireRestored(t, test.body, test.want) })
+	}
+}
+
+func requireRestored(t *testing.T, body string, frames [][]string) {
+	t.Helper()
+
+	declaration := drawingDeclaration(t, "read -r hello\n"+body+"\ngoodbye drew")
 	subject, err := command.New(declaration, command.Options{Canvas: &recordingCanvas{columns: 9, rows: 3}})
 	if err != nil {
 		t.Fatal(err)
@@ -168,8 +221,33 @@ goodbye drew`)
 	if err := again.Restore(result.State); err != nil {
 		t.Fatal(err)
 	}
-	if len(resumed.shown) != 1 || resumed.shown[0].title != "Plan" || !slices.Equal(resumed.shown[0].rows, []string{"second", "row"}) {
-		t.Errorf("restored %q", resumed.shown)
+	if want := []shownPicture{{"Plan", frames, 0}}; !reflect.DeepEqual(resumed.shown, want) {
+		t.Errorf("restored %+v", resumed.shown)
+	}
+}
+
+func TestTheStateOfACallNeverRedrawsWhatTheCallDrew(t *testing.T) {
+	canvas := &recordingCanvas{columns: 9, rows: 3}
+	subject, err := command.New(drawingDeclaration(t, `read -r hello
+echo '{"type":"animation","title":"Plan","frames":["first","second"],"interval":250}'
+goodbye drew`), command.Options{Canvas: canvas})
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := subject.Parse(`{}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := parsed.Exec(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := subject.Restore(result.State); err != nil {
+		t.Fatal(err)
+	}
+	want := []shownPicture{{"Plan", [][]string{{"first"}, {"second"}}, 250 * time.Millisecond}}
+	if !reflect.DeepEqual(canvas.shown, want) {
+		t.Errorf("showed %+v", canvas.shown)
 	}
 }
 
@@ -204,7 +282,7 @@ goodbye drew`), command.Options{Canvas: canvas})
 		"plain",
 		"\x1b[31mr\x1b[mp\x1b[0m",
 	}
-	if len(canvas.shown) != 1 || !slices.Equal(canvas.shown[0].rows, want) {
-		t.Errorf("showed %q", canvas.shown)
+	if len(canvas.shown) != 1 || !slices.Equal(canvas.shown[0].frames[0], want) {
+		t.Errorf("showed %+v", canvas.shown)
 	}
 }

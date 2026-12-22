@@ -138,6 +138,7 @@ edit.default = { name = "edit" }
 lookup.default = { name = "lookup", paint = "info" }
 fetch.default = { name = "fetch", paint = "info" }
 title.default = { name = "title" }
+draw.default = { name = "draw" }
 
 [ui.theme.tool.bash]
 default = { name = "$", paint = "info" }

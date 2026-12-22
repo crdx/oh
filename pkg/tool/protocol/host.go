@@ -38,12 +38,13 @@ func SendHello(input io.Writer, hello Hello) error {
 	return err
 }
 
-type Frame struct {
-	Title string
-	Text  string
+type Picture struct {
+	Title    string
+	Frames   []string
+	Interval int
 }
 
-func Follow(output io.Reader, draw func(frame Frame) error) Outcome {
+func Follow(output io.Reader, draw func(picture Picture) error) Outcome {
 	var outcome Outcome
 	reader := bufio.NewReaderSize(output, 64<<10)
 	for {
@@ -66,21 +67,41 @@ func Follow(output io.Reader, draw func(frame Frame) error) Outcome {
 				outcome.Text = message.String(KeyText)
 				outcome.Failure = message.String(KeyError)
 			}
-		case TypeFrame:
-			if outcome.Violation = drawFrame(message, draw); outcome.Violation != nil {
+		case TypeFrame, TypeAnimation:
+			if outcome.Violation = drawPicture(message, draw); outcome.Violation != nil {
 				return outcome
 			}
 		}
 	}
 }
 
-func drawFrame(message Message, draw func(frame Frame) error) error {
+func drawPicture(message Message, draw func(picture Picture) error) error {
 	if draw == nil {
 		return errors.New(NoRoomForFrames)
 	}
-	frame := Frame{Title: message.String(KeyTitle)}
-	if err := message.Into(KeyText, &frame.Text); err != nil {
-		return fmt.Errorf("%s: %w", TypeFrame, err)
+	readPicture := readStill
+	if message.Type() == TypeAnimation {
+		readPicture = readAnimation
 	}
-	return draw(frame)
+	picture, err := readPicture(message)
+	if err != nil {
+		return fmt.Errorf("%s: %w", message.Type(), err)
+	}
+	picture.Title = message.String(KeyTitle)
+	return draw(picture)
+}
+
+func readStill(message Message) (Picture, error) {
+	var text string
+	err := message.Into(KeyText, &text)
+	return Picture{Frames: []string{text}}, err
+}
+
+func readAnimation(message Message) (Picture, error) {
+	var picture Picture
+	if err := message.Into(KeyFrames, &picture.Frames); err != nil {
+		return picture, err
+	}
+	err := message.Into(KeyInterval, &picture.Interval)
+	return picture, err
 }

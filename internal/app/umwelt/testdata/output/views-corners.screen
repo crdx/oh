@@ -150,19 +150,19 @@ The readme│   ^/ or ^?           Toggle this reference                        
           │   ^L                 Repaint the conversation                               █│
 tame-adder│   ^,                 Cycle the view                                         █│
           │   ^S                 Toggle the subagents dialog                            █│
-          │   ^T                 Toggle the tasks dialog                                █│
+          │   ^T                 Toggle the tasks dialog                                ░│
  start one│   ^O                 Toggle the side panel                                  ░│
-          │   ^D                 Quit when idle with an empty draft                     ░│
+          │   Alt+Left or Right  Panel: Navigate frames                                 ░│
+          │   Alt+Up or Down     Panel: Navigate films                                  ░│
+It is watc│   ^D                 Quit when idle with an empty draft                     ░│
           │   Alt+Enter          Draft: Send now, stopping any running turn             ░│
-It is watc│   Enter              Draft: Send when idle, queue during a turn             ░│
-          │   Enter twice        Empty Draft: Send queued messages                      ░│
+          │   Enter              Draft: Send when idle, queue during a turn             ░│
+ carry on │   Enter twice        Empty Draft: Send queued messages                      ░│
           │                      No Queue: Send notices or continue when idle           ░│
- carry on │   ^Z                 Queue: Take back the newest message                    ░│
-          │                      No Queue: Undo the last turn if it used no tools       ░│
+          │   ^Z                 Queue: Take back the newest message                    ░│
+Carrying o│                      No Queue: Undo the last turn if it used no tools       ░│
           │   ^C                 Cancel a pending undo                                  ░│
-Carrying o│                                                                             ░│
-          │ Cancellation                                                                ░│
-──────────│   Esc or ^C          Question: Cancel                                       ░│──────────
+──────────│                                                                             ░│──────────
           ╰──────────────────────────────────────────────────────────────────────────────╯
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === notices either side of a hidden user message ===

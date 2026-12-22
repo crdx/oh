@@ -10,9 +10,10 @@ import (
 )
 
 const (
-	TypeHello   = "hello"
-	TypeGoodbye = "goodbye"
-	TypeFrame   = "frame"
+	TypeHello     = "hello"
+	TypeGoodbye   = "goodbye"
+	TypeFrame     = "frame"
+	TypeAnimation = "animation"
 )
 
 const (
@@ -20,6 +21,8 @@ const (
 	KeyArguments = "arguments"
 	KeyTitle     = "title"
 	KeyText      = "text"
+	KeyFrames    = "frames"
+	KeyInterval  = "interval"
 	KeyError     = "error"
 	KeyWidth     = "width"
 	KeyHeight    = "height"

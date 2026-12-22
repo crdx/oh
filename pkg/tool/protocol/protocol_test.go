@@ -3,7 +3,7 @@ package protocol_test
 import (
 	"errors"
 	"fmt"
-	"slices"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -76,18 +76,24 @@ func TestAHostWithRoomForFramesOpensWithItsSize(t *testing.T) {
 }
 
 func TestAHostHandsOnEachFrame(t *testing.T) {
-	var drawn []protocol.Frame
+	var drawn []protocol.Picture
 	outcome := protocol.Follow(strings.NewReader(
-		`{"type":"frame","text":"(o.o)"}`+"\n"+`{"type":"frame","title":"Cat","text":"/\\_/\\\n(o.o)"}`+"\n"+`{"type":"goodbye","text":"drew"}`+"\n",
-	), func(frame protocol.Frame) error {
-		drawn = append(drawn, frame)
+		`{"type":"frame","text":"(o.o)"}`+"\n"+`{"type":"frame","title":"Cat","text":"/\\_/\\\n(o.o)"}`+"\n"+
+			`{"type":"animation","title":"Dog","frames":["a","b"],"interval":250}`+"\n"+`{"type":"goodbye","text":"drew"}`+"\n",
+	), func(picture protocol.Picture) error {
+		drawn = append(drawn, picture)
 		return nil
 	})
 	if outcome.Violation != nil || outcome.Text != "drew" {
 		t.Errorf("got %+v", outcome)
 	}
-	if !slices.Equal(drawn, []protocol.Frame{{Text: "(o.o)"}, {Title: "Cat", Text: "/\\_/\\\n(o.o)"}}) {
-		t.Errorf("drew %q", drawn)
+	want := []protocol.Picture{
+		{Frames: []string{"(o.o)"}},
+		{Title: "Cat", Frames: []string{"/\\_/\\\n(o.o)"}},
+		{Title: "Dog", Frames: []string{"a", "b"}, Interval: 250},
+	}
+	if !reflect.DeepEqual(drawn, want) {
+		t.Errorf("drew %+v", drawn)
 	}
 }
 
@@ -95,13 +101,15 @@ func TestAFrameTheHostCannotDrawEndsTheCall(t *testing.T) {
 	refusal := errors.New("row 1 is too wide")
 	tests := map[string]struct {
 		line string
-		draw func(protocol.Frame) error
+		draw func(protocol.Picture) error
 		want string
 	}{
 		"no room":      {`{"type":"frame","text":"x"}`, nil, protocol.NoRoomForFrames},
-		"no text":      {`{"type":"frame"}`, func(protocol.Frame) error { return nil }, "frame: no text"},
-		"not a string": {`{"type":"frame","text":["x"]}`, func(protocol.Frame) error { return nil }, "frame: json: cannot unmarshal array"},
-		"refused":      {`{"type":"frame","text":"xx"}`, func(protocol.Frame) error { return refusal }, "row 1 is too wide"},
+		"no text":      {`{"type":"frame"}`, func(protocol.Picture) error { return nil }, "frame: no text"},
+		"not a string": {`{"type":"frame","text":["x"]}`, func(protocol.Picture) error { return nil }, "frame: json: cannot unmarshal array"},
+		"refused":      {`{"type":"frame","text":"xx"}`, func(protocol.Picture) error { return refusal }, "row 1 is too wide"},
+		"no frames":    {`{"type":"animation","interval":250}`, func(protocol.Picture) error { return nil }, "animation: no frames"},
+		"no interval":  {`{"type":"animation","frames":["a"]}`, func(protocol.Picture) error { return nil }, "animation: no interval"},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {

@@ -45,6 +45,28 @@ type JointReporter interface {
 	Joints() Joints
 }
 
+type ProgressReporter interface {
+	Progress() string
+}
+
+func ProgressOf(content Content) string {
+	if reporter, isReporter := content.(ProgressReporter); isReporter {
+		return reporter.Progress()
+	}
+	return ""
+}
+
+type MeterReporter interface {
+	Meter() float64
+}
+
+func MeterOf(content Content) float64 {
+	if reporter, isReporter := content.(MeterReporter); isReporter {
+		return reporter.Meter()
+	}
+	return 0
+}
+
 func JointsOf(content Content) Joints {
 	if reporter, isReporter := content.(JointReporter); isReporter {
 		return reporter.Joints()
@@ -155,7 +177,10 @@ func (self *Dialog) Box(boxColumns int, boxLines int) []string {
 	if hasRule {
 		bottomJoints = nil
 	}
-	header, bottom := borders(self.content.Title(), status, borderWidth, lineJoints, bottomJoints)
+	header, bottom := borders(self.content.Title(), ProgressOf(self.content), status, borderWidth, lineJoints, bottomJoints)
+	if meter := MeterOf(self.content); meter > 0 && status == "" {
+		bottom = meteredBottom(meter, borderWidth, bottomJoints)
+	}
 	rows := make([]string, 0, boxLines)
 	rows = append(rows, header)
 	side := style.Border("│")
@@ -210,23 +235,38 @@ func fit(row string, columns int) string {
 	return row + strings.Repeat(" ", max(0, columns-width.Of(row)))
 }
 
-func borders(title string, status string, columns int, topJoints []int, bottomJoints []int) (string, string) {
+func borders(title string, progress string, status string, columns int, topJoints []int, bottomJoints []int) (string, string) {
 	room := columns - labelPadding - ruleEdge
 	bottom := style.Border("╰" + rule(columns, 0, bottomJoints, "┴") + "╯")
 	if room < 1 {
 		return style.Border("╭" + rule(columns, 0, topJoints, "┬") + "╮"), bottom
 	}
 	edge := strings.Repeat("─", ruleEdge)
-	title = width.Elide(style.Accent(title), room)
+	progressColumns := width.Of(progress) + labelPadding
+	if progress == "" || progressColumns >= room {
+		progress, progressColumns = "", 0
+	}
+	title = width.Elide(style.Accent(title), room-progressColumns)
 	left := style.Border("╭"+edge) + " " + title + " "
 	start := labelPadding + width.Of(title)
-	tail := columns - start
+	tail := columns - start - progressColumns
+	top := left + style.Border(rule(tail, start, topJoints, "┬")+"╮")
+	if progress != "" {
+		top = left + style.Border(rule(tail, start, topJoints, "┬")) + " " + style.Dim(progress) + " " + style.Border(edge+"╮")
+	}
 	if status != "" {
 		status = width.Elide(status, room)
 		lead := columns - labelPadding - width.Of(status)
 		bottom = style.Border("╰"+rule(lead, 0, bottomJoints, "┴")) + " " + status + " " + style.Border(edge+"╯")
 	}
-	return left + style.Border(rule(tail, start, topJoints, "┬")+"╮"), bottom
+	return top, bottom
+}
+
+func meteredBottom(meter float64, columns int, joints []int) string {
+	halves := int(min(meter, 1) * float64(columns) * 2)
+	bar := strings.Repeat("━", halves/2) + strings.Repeat("╾", halves%2)
+	start := width.Of(bar)
+	return style.Border("╰") + style.Accent(bar) + style.Border(rule(columns-start, start, joints, "┴")+"╯")
 }
 
 func rule(count int, start int, joints []int, joint string) string {

@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/pkg/question"
@@ -43,7 +44,7 @@ func newPanelRig(t *testing.T, draft string) *panelRig {
 }
 
 func (self *panelRig) drawPanel(rows ...string) {
-	self.panel.Show("panel", rows)
+	self.panel.Show("panel", [][]string{rows}, 0)
 	self.app.show(self.input)
 }
 
@@ -80,6 +81,93 @@ func TestGoldenTheSidePanelOverTheConversation(t *testing.T) {
 	narrow := playScreenOfSize(t, rig.drawn.String(), narrowColumns, narrowLines)
 	passes["9. cut to fit a smaller terminal"] = func() string { return strings.Join(trimmedScreenRows(narrow.onScreen()), "\n") }
 	compareWithGolden(t, "panel", ".screen", passes)
+}
+
+func TestGoldenAnAnimationPlaysOnceInTheSidePanel(t *testing.T) {
+	rig := newPanelRig(t, "draft")
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	rig.app.now = func() time.Time { return now }
+	passes := map[string]func() string{}
+	capture := func(name string) {
+		t.Helper()
+		rig.app.show(rig.input)
+		frame := playScreenOfSize(t, rig.drawn.String(), panelRigColumns, panelRigLines)
+		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+	}
+	advance := func(want time.Duration) {
+		t.Helper()
+		due := rig.app.layers.NextRefresh()
+		if due.Sub(now) != want {
+			t.Fatalf("the next frame is due in %v, want %v", due.Sub(now), want)
+		}
+		now = due
+	}
+	const interval = 400 * time.Millisecond
+	rig.panel.Show("Flipbook", [][]string{{"(o.o)", "/|"}, {"(-.-)"}, {"(o.o)", " |\\"}}, interval)
+	capture("1. the first frame")
+	advance(interval)
+	capture("2. the second frame, with nothing left of the first")
+	rig.press(controlO)
+	if !rig.app.layers.NextRefresh().IsZero() {
+		t.Error("a hidden panel asked to be redrawn")
+	}
+	capture("3. hidden")
+	rig.press(controlO)
+	advance(interval)
+	capture("4. the last frame, shown again")
+	if !rig.app.layers.NextRefresh().IsZero() {
+		t.Error("the panel asked to be redrawn after the last frame")
+	}
+	rig.panel.Show("Flipbook", [][]string{{"first"}, {"second"}}, interval)
+	capture("5. another animation starts")
+	rig.panel.Show("Plan", [][]string{{"a still"}}, 0)
+	capture("6. a still picture interrupts it")
+	if !rig.app.layers.NextRefresh().IsZero() {
+		t.Error("the interrupted animation asked to be redrawn")
+	}
+	stepBack := key.Key{Code: key.Left, Mod: key.Alt}
+	for range 3 {
+		rig.press(stepBack)
+	}
+	capture("7. three steps back, into the first animation")
+	rig.press(key.Key{Code: key.Right, Mod: key.Alt})
+	capture("8. a step forward")
+	rig.press(key.Key{Code: key.Up, Mod: key.Alt})
+	capture("9. an animation back, to the start of the first")
+	rig.press(controlO)
+	rig.press(stepBack)
+	rig.typeText("|")
+	rig.requireInput("draf|t")
+	compareWithGolden(t, "panel-animation", ".screen", passes)
+}
+
+func TestGoldenALongAnimationShowsTheTimePlayed(t *testing.T) {
+	rig := newPanelRig(t, "draft")
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	rig.app.now = func() time.Time { return now }
+	passes := map[string]func() string{}
+	capture := func(name string) {
+		t.Helper()
+		rig.app.show(rig.input)
+		frame := playScreenOfSize(t, rig.drawn.String(), panelRigColumns, panelRigLines)
+		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+	}
+	slides := [][]string{{"first"}, {"second"}, {"third"}, {"last"}}
+	const interval = 2500 * time.Millisecond
+	rig.panel.Show("Slides", slides, interval)
+	capture("1. the first frame, before any time has passed")
+	now = rig.app.layers.NextRefresh()
+	capture("2. a second later, on the same frame")
+	now = now.Add(interval)
+	capture("3. the second frame, part way through")
+	stepBack := key.Key{Code: key.Left, Mod: key.Alt}
+	rig.press(stepBack)
+	capture("4. a step back, which changes nothing while it plays")
+	now = now.Add(2 * interval)
+	capture("5. the last frame")
+	rig.press(stepBack)
+	capture("6. a step back, now that it has ended")
+	compareWithGolden(t, "panel-progress", ".screen", passes)
 }
 
 func TestThePanelLeavesNothingBehind(t *testing.T) {

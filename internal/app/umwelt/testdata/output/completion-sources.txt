@@ -37,6 +37,7 @@ ui.
 [exit 0]
 $ oh --complete setting tool.
 tool.bash.
+tool.draw.
 tool.fetch.
 tool.lookup.
 tool.weather.
