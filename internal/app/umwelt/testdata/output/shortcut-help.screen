@@ -19,7 +19,7 @@
           │   ^O                 Toggle the side panel                                   │
           │   Alt+Left or Right  Panel: Navigate frames                                  │
           │   Alt+Up or Down     Panel: Navigate animations                              │
-          │   Alt+Esc            Panel: Stop the animation                               │
+          │   Alt+Esc            Panel: Go to the latest frame                           │
           │   ^D                 Quit when idle with an empty draft                      │
           │   Alt+Enter          Draft: Send now, stopping any running turn              │
           │   Enter              Draft: Send when idle, queue during a turn              │
@@ -108,7 +108,7 @@ Continue?
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
-       │   Alt+Esc            Panel: Stop the animation      ░│
+       │   Alt+Esc            Panel: Go to the latest frame  ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -131,7 +131,7 @@ Continue?
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
-       │   Alt+Esc            Panel: Stop the animation      ░│
+       │   Alt+Esc            Panel: Go to the latest frame  ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -154,7 +154,7 @@ Fetch this page?
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
-       │   Alt+Esc            Panel: Stop the animation      ░│
+       │   Alt+Esc            Panel: Go to the latest frame  ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -177,7 +177,7 @@ Fetch this page?
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
-       │   Alt+Esc            Panel: Stop the animation      ░│
+       │   Alt+Esc            Panel: Go to the latest frame  ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -200,7 +200,7 @@ Fetch this page?
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
-       │   Alt+Esc            Panel: Stop the animation      ░│
+       │   Alt+Esc            Panel: Go to the latest frame  ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -237,7 +237,7 @@ Fetch this page?
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
        │   Alt+Up or Down     Panel: Navigate animations     ░│
-       │   Alt+Esc            Panel: Stop the animation      ░│
+       │   Alt+Esc            Panel: Go to the latest frame  ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│

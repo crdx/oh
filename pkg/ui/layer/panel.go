@@ -10,6 +10,7 @@ import (
 	"crdx.org/oh/pkg/ui/ansi"
 	"crdx.org/oh/pkg/ui/canvas"
 	"crdx.org/oh/pkg/ui/overlay"
+	"crdx.org/oh/pkg/ui/style"
 )
 
 const (
@@ -34,6 +35,7 @@ type Panel struct {
 	position    int
 	interval    time.Duration
 	isLooping   bool
+	pausedAfter time.Duration
 	startedAt   time.Time
 	refreshAt   time.Time
 	isOpen      bool
@@ -71,6 +73,7 @@ func (self *Panel) show(title string, frames [][]string, interval time.Duration,
 	}
 	self.interval = interval
 	self.isLooping = isLooping
+	self.pausedAfter = 0
 	self.startedAt = time.Time{}
 	self.refreshAt = time.Time{}
 	self.isOpen = true
@@ -122,13 +125,14 @@ func (self *Panel) step(destination func() int) bool {
 	return true
 }
 
-func (self *Panel) stop() bool {
+func (self *Panel) reset() bool {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
 	if !self.isShown() {
 		return false
 	}
+	self.position = len(self.frames) - 1
 	self.halt()
 	return true
 }
@@ -150,6 +154,7 @@ func (self *Panel) shownFrame(now time.Time) (canvas.Content, bool) {
 	defer self.mutex.Unlock()
 
 	if !self.isShown() {
+		self.pause(now)
 		return canvas.Content{}, false
 	}
 	if len(self.frames) == 0 {
@@ -159,20 +164,29 @@ func (self *Panel) shownFrame(now time.Time) (canvas.Content, bool) {
 		self.play(now)
 	}
 	frame := self.frames[self.position]
-	switch {
-	case self.isPlaying() && self.isTimed():
+	if self.isPlaying() && self.isTimed() {
 		playTime, wholeTime := self.playTime(now), self.wholeTime()
-		progress := fmt.Sprintf(playProgress, clockTime(playTime), clockTime(wholeTime))
-		return frame.WithProgress(progress).WithMeter(float64(playTime) / float64(wholeTime)), true
-	case self.isPlaying() || self.position == len(self.frames)-1:
-		return frame, true
+		progress := style.Dim(fmt.Sprintf(playProgress, clockTime(playTime), clockTime(wholeTime)))
+		return frame.WithProgress(progress), true
 	}
-	return frame.WithProgress(fmt.Sprintf(frameProgress, self.position+1, len(self.frames))), true
+	paint := style.Accent
+	if self.isPlaying() || self.position == len(self.frames)-1 {
+		paint = style.Dim
+	}
+	return frame.WithProgress(paint(fmt.Sprintf(frameProgress, self.position+1, len(self.frames)))), true
+}
+
+func (self *Panel) pause(now time.Time) {
+	if !self.startedAt.IsZero() {
+		self.pausedAfter = self.elapsed(now)
+	}
+	self.startedAt = time.Time{}
+	self.refreshAt = time.Time{}
 }
 
 func (self *Panel) play(now time.Time) {
 	if self.startedAt.IsZero() {
-		self.startedAt = now
+		self.startedAt = now.Add(-self.pausedAfter)
 	}
 	last := len(self.frames) - 1
 	playTime := self.playTime(now)
@@ -228,9 +242,6 @@ func (self *Panel) nextRefresh() time.Time {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	if !self.isShown() {
-		return time.Time{}
-	}
 	return self.refreshAt
 }
 

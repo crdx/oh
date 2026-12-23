@@ -87,12 +87,15 @@ func TestGoldenAnAnimationPlaysOnceInTheSidePanel(t *testing.T) {
 	rig := newPanelRig(t, "draft")
 	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	rig.app.now = func() time.Time { return now }
-	passes := map[string]func() string{}
+	passes, borders := map[string]func() string{}, map[string]func() string{}
 	capture := func(name string) {
 		t.Helper()
 		rig.app.show(rig.input)
 		frame := playScreenOfSize(t, rig.drawn.String(), panelRigColumns, panelRigLines)
 		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+		if index := slices.IndexFunc(frame.onScreen(), func(row string) bool { return strings.Contains(row, "╭") }); index >= 0 {
+			borders[name] = func() string { return frame.StyledOnScreen()[index] }
+		}
 	}
 	advance := func(want time.Duration) {
 		t.Helper()
@@ -112,6 +115,7 @@ func TestGoldenAnAnimationPlaysOnceInTheSidePanel(t *testing.T) {
 		t.Error("a hidden panel asked to be redrawn")
 	}
 	capture("3. hidden")
+	now = now.Add(time.Hour)
 	rig.press(controlO)
 	advance(interval)
 	capture("4. the last frame, shown again")
@@ -139,6 +143,7 @@ func TestGoldenAnAnimationPlaysOnceInTheSidePanel(t *testing.T) {
 	rig.typeText("|")
 	rig.requireInput("draf|t")
 	compareWithGolden(t, "panel-animation", ".screen", passes)
+	compareWithGolden(t, "panel-animation", ".ansi", borders)
 }
 
 func TestGoldenALongAnimationShowsTheTimePlayed(t *testing.T) {
@@ -192,7 +197,7 @@ func TestGoldenALoopPlaysUntilItIsStopped(t *testing.T) {
 	capture("4. the second frame again")
 	rig.press(key.Key{Code: key.Escape, Mod: key.Alt})
 	now = now.Add(interval)
-	capture("5. stopped, and a frame later")
+	capture("5. stopped on the last frame, and a frame later")
 	rig.press(key.Key{Code: key.Left, Mod: key.Alt})
 	capture("6. a step back")
 	compareWithGolden(t, "panel-loop", ".screen", passes)

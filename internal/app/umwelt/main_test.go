@@ -6020,7 +6020,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"dialog-pictures":          {".ansi"},
 		"dialog-shell":             {".screen"},
 		"panel":                    {".screen"},
-		"panel-animation":          {".screen"},
+		"panel-animation":          {".ansi", ".screen"},
 		"panel-loop":               {".screen"},
 		"panel-progress":           {".screen"},
 		"shortcut-help":            {".ansi", ".screen"},
@@ -24421,17 +24421,15 @@ func TestDrawPlaysItsFramesInTheSidePanelAndAResumeKeepsThem(t *testing.T) {
 		session.waitFor(drawn)
 	}
 	session.requireShown("Playing three frames draw Reel")
-	session.requireShown("── Reel ──")
-	session.requireHidden("/ 3 ──╮")
+	session.requireShown("── Reel ─────────────────── 3 / 3 ──╮")
 	session.quit()
 	if tools := endpoint.Requests()[0].Tools; !slices.Contains(tools, "draw") {
 		t.Errorf("draw was not offered: %q", tools)
 	}
 
 	resumed := rig.start("--yolo", "-r", rig.storedSessions()[0].Name)
-	resumed.waitForShown("── Reel ──")
+	resumed.waitForShown("── Reel ─────────────────── 3 / 3 ──╮")
 	resumed.requireShown("last frame")
-	resumed.requireHidden("/ 3 ──╮")
 	resumed.typeAndSettle("\x1b[1;3D")
 	resumed.requireShown("│ second frame")
 	resumed.requireShown("2 / 3")

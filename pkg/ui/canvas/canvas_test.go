@@ -48,16 +48,6 @@ func TestTheCanvasReportsTheProgressItIsGiven(t *testing.T) {
 	}
 }
 
-func TestTheCanvasReportsTheMeterItIsGiven(t *testing.T) {
-	still := canvas.New("draw", nil)
-	if meter := still.WithMeter(0.5).Meter(); meter != 0.5 {
-		t.Errorf("got %v", meter)
-	}
-	if meter := still.Meter(); meter != 0 {
-		t.Errorf("a still picture reported %v", meter)
-	}
-}
-
 func TestTheCanvasLeavesItsRightColumnBlank(t *testing.T) {
 	picture := canvas.New("draw", []string{"abcd"})
 	for columns, want := range map[int]string{5: "abcd", 4: "ab…", 2: "…", 1: "…"} {

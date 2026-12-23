@@ -56,17 +56,6 @@ func ProgressOf(content Content) string {
 	return ""
 }
 
-type MeterReporter interface {
-	Meter() float64
-}
-
-func MeterOf(content Content) float64 {
-	if reporter, isReporter := content.(MeterReporter); isReporter {
-		return reporter.Meter()
-	}
-	return 0
-}
-
 func JointsOf(content Content) Joints {
 	if reporter, isReporter := content.(JointReporter); isReporter {
 		return reporter.Joints()
@@ -178,9 +167,6 @@ func (self *Dialog) Box(boxColumns int, boxLines int) []string {
 		bottomJoints = nil
 	}
 	header, bottom := borders(self.content.Title(), ProgressOf(self.content), status, borderWidth, lineJoints, bottomJoints)
-	if meter := MeterOf(self.content); meter > 0 && status == "" {
-		bottom = meteredBottom(meter, borderWidth, bottomJoints)
-	}
 	rows := make([]string, 0, boxLines)
 	rows = append(rows, header)
 	side := style.Border("│")
@@ -252,7 +238,7 @@ func borders(title string, progress string, status string, columns int, topJoint
 	tail := columns - start - progressColumns
 	top := left + style.Border(rule(tail, start, topJoints, "┬")+"╮")
 	if progress != "" {
-		top = left + style.Border(rule(tail, start, topJoints, "┬")) + " " + style.Dim(progress) + " " + style.Border(edge+"╮")
+		top = left + style.Border(rule(tail, start, topJoints, "┬")) + " " + progress + " " + style.Border(edge+"╮")
 	}
 	if status != "" {
 		status = width.Elide(status, room)
@@ -260,13 +246,6 @@ func borders(title string, progress string, status string, columns int, topJoint
 		bottom = style.Border("╰"+rule(lead, 0, bottomJoints, "┴")) + " " + status + " " + style.Border(edge+"╯")
 	}
 	return top, bottom
-}
-
-func meteredBottom(meter float64, columns int, joints []int) string {
-	halves := int(min(meter, 1) * float64(columns) * 2)
-	bar := strings.Repeat("━", halves/2) + strings.Repeat("╾", halves%2)
-	start := width.Of(bar)
-	return style.Border("╰") + style.Accent(bar) + style.Border(rule(columns-start, start, joints, "┴")+"╯")
 }
 
 func rule(count int, start int, joints []int, joint string) string {

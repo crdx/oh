@@ -154,7 +154,7 @@ tame-adder│   ^,                 Cycle the view                               
  start one│   ^O                 Toggle the side panel                                  ░│
           │   Alt+Left or Right  Panel: Navigate frames                                 ░│
           │   Alt+Up or Down     Panel: Navigate animations                             ░│
-It is watc│   Alt+Esc            Panel: Stop the animation                              ░│
+It is watc│   Alt+Esc            Panel: Go to the latest frame                          ░│
           │   ^D                 Quit when idle with an empty draft                     ░│
           │   Alt+Enter          Draft: Send now, stopping any running turn             ░│
  carry on │   Enter              Draft: Send when idle, queue during a turn             ░│

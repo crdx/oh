@@ -23,7 +23,7 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			key("^O", "Toggle the side panel"),
 			when("Alt+Left or Right", "Panel", "Navigate frames"),
 			when("Alt+Up or Down", "Panel", "Navigate animations"),
-			when("Alt+Esc", "Panel", "Stop the animation"),
+			when("Alt+Esc", "Panel", "Go to the latest frame"),
 			key("^D", "Quit when idle with an empty draft"),
 			when(sendNow, "Draft", "Send now, stopping any running turn"),
 			when(queue, "Draft", "Send when idle, queue during a turn"),

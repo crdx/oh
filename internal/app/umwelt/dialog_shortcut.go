@@ -46,7 +46,7 @@ func (self *App) controlPanel(keypress key.Key) bool {
 	case keypress.Code == key.Down:
 		return self.layers.StepPanelDrawing(1)
 	case keypress.Code == key.Escape:
-		return self.layers.StopPanel()
+		return self.layers.ResetPanel()
 	default:
 		return false
 	}
