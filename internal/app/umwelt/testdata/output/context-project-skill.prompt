@@ -73,11 +73,13 @@ If a state blocks the work and no workflow below covers it, ask the user to chan
 
 # Titles
 
-- Title the conversation with the title tool as soon as possible.
-- Use 3 hyphen-separated words, verb-modifier-noun, such as fix-picker-clipping.
+- Title the conversation with the title tool as soon as possible, and before any long task.
+- The title sums up the whole conversation so far, never only the latest request.
+- Keep the title while it fits. A question, a review, or a commit that is part of the same work does not need a new title.
+- When a new request does not fit, widen the title to the theme that covers every request so far. For example, if a request to fix footer clipping follows fix-picker-clipping, retitle to fix-interface-clipping.
+- When no theme covers them all, name the work that most of the conversation is about.
+- Use 3 hyphen-separated words, verb-modifier-noun.
 - Keep it to 30 characters or fewer.
-- Set a title before any long task.
-- A provisional title is fine; you can change it later.
 
 # Commands for the User
 

@@ -31,10 +31,10 @@ func New() tool.Tool {
 	return tool.Implement(
 		tool.Definition{
 			Name: Name,
-			Description: "name the task this session is doing, in a few words, " +
-				"as soon as the task is clear; ensure to retitle as the session evolves",
+			Description: "title the conversation, summing up all of it so far, never only the latest request; " +
+				"set a title as soon as the task is clear, keep it while it fits, and widen it when a new request does not",
 			Schema: tool.Schema{
-				tool.String("title", `a 3-word slug description of the task, like "fix-picker-clipping"`),
+				tool.String("title", `a 3-word slug that sums up the whole conversation, like "fix-picker-clipping"`),
 			},
 		},
 		Describe,
