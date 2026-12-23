@@ -304,7 +304,7 @@ Put `[tool]` in the global config. A workspace `oh.toml` that sets it stops star
 
 For `lookup` and `fetch`, `permission` is the rule for the gated action itself: lookup allows and fetch asks unless configured otherwise. `[tool.bash] host_network` decides what a `network = "host"` call needs, asking unless configured otherwise, and takes the same values as `permission`. Host networking still requires `n`. `host_network` on another tool fails startup.
 
-`[tool.draw] enabled = true` offers the `draw` tool to new sessions. It is off by default, and no other built-in tool takes `enabled`. The model draws text or ASCII art with it in a panel at the top right of the terminal, as one frame or as several that play once. It can read the frames from a text file that `read` could open, each drawn as it will look, with a line of only `%` between them. The panel stays in view until the next call replaces it. ctrl+o hides it and shows it again.
+`[tool.draw] enabled = true` offers the `draw` tool to new sessions. It is off by default, and no other built-in tool takes `enabled`. The model draws text or ASCII art with it in a panel at the top right of the terminal, as one frame or as several that play once, or over and over when the call sets `loop`. It can read the frames from a text file that `read` could open, each drawn as it will look, with a line of only `%` between them. The panel stays in view until the next call replaces it. ctrl+o hides it and shows it again.
 
 ```toml
 [tool.draw]
@@ -413,9 +413,9 @@ The call succeeds when the command sends `goodbye` without an `error` and exits 
 
 An `animation` holds its pictures in `frames`, each written like the `text` of a `frame`, and `interval` is the time each one stays, from 50 to 60000 milliseconds. oh plays them once and stops on the last. The command does not wait for that, so send `goodbye` straight after. The next `frame` or `animation` replaces one that is still playing. A frame that does not fit fails the call before any of them shows, and the failure names it. A resumed session shows the last frame, and never plays the animation again.
 
-While an animation of five seconds or longer plays, the right of the top border shows the time played and the whole time, as in `0:49 / 2:01`, and the bottom border fills from the left. Both go on the last frame.
+While an animation of five seconds or longer plays, the right of the top border shows the time played and the whole time, as in `0:49 / 2:01`, and the bottom border fills from the left. Both go on the last frame. A loop starts both again on each pass, and they go when it is stopped.
 
-While the panel shows, alt+left and alt+right step through every frame it has shown since the conversation began, wrapping at either end. alt+up and alt+down stop only at the first frame of each drawing and the last frame of the latest one. None of them does anything while an animation is playing. On an earlier frame, the right of the top border shows its place among every frame so far, as in `2 / 5`. The next picture takes the panel back. A resumed session keeps the frames of the last picture each call sent.
+While the panel shows, alt+left and alt+right step through every frame it has shown since the conversation began, wrapping at either end. alt+up and alt+down stop only at the first frame of each drawing and the last frame of the latest one. None of them does anything while an animation is playing. alt+esc stops the animation on the frame in view, and those keys then step from there. On an earlier frame, the right of the top border shows its place among every frame so far, as in `2 / 5`. The next picture takes the panel back. A resumed session keeps the frames of the last picture each call sent.
 
 A shell script that needs no Go reads the `hello` line and prints one `goodbye`:
 

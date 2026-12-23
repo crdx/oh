@@ -33,7 +33,7 @@ func (self *App) dialogShortcut(keypress key.Key) (string, func()) {
 	return "", nil
 }
 
-func (self *App) stepPanel(keypress key.Key) bool {
+func (self *App) controlPanel(keypress key.Key) bool {
 	switch {
 	case keypress.Mod != key.Alt:
 		return false
@@ -45,6 +45,8 @@ func (self *App) stepPanel(keypress key.Key) bool {
 		return self.layers.StepPanelDrawing(-1)
 	case keypress.Code == key.Down:
 		return self.layers.StepPanelDrawing(1)
+	case keypress.Code == key.Escape:
+		return self.layers.StopPanel()
 	default:
 		return false
 	}
@@ -55,7 +57,7 @@ func (self *App) handleOverlayShortcut(inputLine *edit.Input, keypress key.Key) 
 		self.layers.TogglePanel()
 		return true
 	}
-	if !inputLine.IsPasting() && self.stepPanel(keypress) {
+	if !inputLine.IsPasting() && self.controlPanel(keypress) {
 		return true
 	}
 	origin, open := self.dialogShortcut(keypress)

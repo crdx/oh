@@ -170,6 +170,34 @@ func TestGoldenALongAnimationShowsTheTimePlayed(t *testing.T) {
 	compareWithGolden(t, "panel-progress", ".screen", passes)
 }
 
+func TestGoldenALoopPlaysUntilItIsStopped(t *testing.T) {
+	rig := newPanelRig(t, "draft")
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	rig.app.now = func() time.Time { return now }
+	passes := map[string]func() string{}
+	capture := func(name string) {
+		t.Helper()
+		rig.app.show(rig.input)
+		frame := playScreenOfSize(t, rig.drawn.String(), panelRigColumns, panelRigLines)
+		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+	}
+	const interval = 2500 * time.Millisecond
+	rig.panel.Loop("Flipbook", [][]string{{"(o.o)", "/|"}, {"(-.-)"}, {"(o.o)", " |\\"}}, interval)
+	capture("1. the first frame")
+	now = now.Add(2 * interval)
+	capture("2. the last frame, still playing")
+	now = now.Add(interval)
+	capture("3. the first frame again")
+	now = now.Add(interval)
+	capture("4. the second frame again")
+	rig.press(key.Key{Code: key.Escape, Mod: key.Alt})
+	now = now.Add(interval)
+	capture("5. stopped, and a frame later")
+	rig.press(key.Key{Code: key.Left, Mod: key.Alt})
+	capture("6. a step back")
+	compareWithGolden(t, "panel-loop", ".screen", passes)
+}
+
 func TestThePanelLeavesNothingBehind(t *testing.T) {
 	plain, panelled := newPanelRig(t, "draft"), newPanelRig(t, "draft")
 	panelled.drawPanel("first")

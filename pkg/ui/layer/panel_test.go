@@ -189,6 +189,108 @@ func TestALongAnimationShowsTheTimePlayedUntilItsLastFrame(t *testing.T) {
 	}
 }
 
+func TestALoopStartsAgainAfterItsLastFrame(t *testing.T) {
+	const quick, slow = 100 * time.Millisecond, 2500 * time.Millisecond
+	for _, test := range []struct {
+		interval time.Duration
+		after    time.Duration
+		body     string
+		progress string
+		next     time.Duration
+	}{
+		{quick, 0, "one", "", quick},
+		{quick, 2 * quick, "three", "", 3 * quick},
+		{quick, 3 * quick, "one", "", 4 * quick},
+		{quick, 3000*quick + quick, "two", "", 3000*quick + 2*quick},
+		{quick, -time.Second, "one", "", quick},
+		{slow, slow, "two", " 0:02 / 0:07 ", 3 * time.Second},
+		{slow, 7 * time.Second, "three", " 0:07 / 0:07 ", 3 * slow},
+		{slow, 3 * slow, "one", " 0:00 / 0:07 ", 3*slow + time.Second},
+	} {
+		panel, stack, surface := panelOverScreen()
+		panel.Show("Before", [][]string{{"before"}}, 0)
+		panel.Loop("Film", [][]string{{"one"}, {"two"}, {"three"}}, test.interval)
+		stack.Draw(surface, now, surface.drawBeneath)
+		stack.Draw(surface, now.Add(test.after), surface.drawBeneath)
+		shown := style.Plain(surface.frame)
+		if !strings.Contains(shown, "│ "+test.body+" ") || !strings.Contains(shown, test.progress) || test.progress == "" && strings.Contains(shown, "/") {
+			t.Errorf("every %v after %v: got %q, want %q under %q", test.interval, test.after, shown, test.body, test.progress)
+		}
+		if got, want := stack.NextRefresh(), now.Add(test.next); !got.Equal(want) {
+			t.Errorf("every %v after %v: next at %v, want %v", test.interval, test.after, got, want)
+		}
+	}
+}
+
+func TestALoopOfOneFrameIsAStill(t *testing.T) {
+	panel, stack, surface := panelOverScreen()
+	panel.Loop("Plan", [][]string{{"plan"}}, time.Second)
+	stack.Draw(surface, now, surface.drawBeneath)
+	if !stack.NextRefresh().IsZero() {
+		t.Error("a single frame asked to be redrawn")
+	}
+}
+
+func TestStoppingAnAnimationHoldsTheFrameInViewAndLetsItBeStepped(t *testing.T) {
+	for name, play := range map[string]func(*layer.Panel, string, [][]string, time.Duration){
+		"once": (*layer.Panel).Show,
+		"loop": (*layer.Panel).Loop,
+	} {
+		t.Run(name, func(t *testing.T) {
+			panel, stack, surface := panelOverScreen()
+			requireFrame := func(body string, border string) {
+				t.Helper()
+
+				stack.Draw(surface, now.Add(time.Hour), surface.drawBeneath)
+				if shown := style.Plain(surface.frame); !strings.Contains(shown, "│ "+body+" ") || !strings.Contains(shown, border) {
+					t.Errorf("got %q, want %q under %q", shown, body, border)
+				}
+			}
+			play(panel, "Film", [][]string{{"one"}, {"two"}, {"three"}}, 2*time.Second)
+			stack.Draw(surface, now, surface.drawBeneath)
+			stack.Draw(surface, now.Add(2*time.Second), surface.drawBeneath)
+			if !stack.StopPanel() {
+				t.Error("the panel left the stop to the turn")
+			}
+			if !stack.NextRefresh().IsZero() {
+				t.Error("a stopped animation asked to be redrawn")
+			}
+			requireFrame("two", "── Film ─────────────────── 2 / 3 ──╮")
+			stack.StepPanelFrame(1)
+			requireFrame("three", "── Film ────────────────────────────╮")
+			play(panel, "Film", [][]string{{"four"}, {"five"}}, time.Second)
+			requireFrame("four", "── Film ────────────────────────────╮")
+			if stack.NextRefresh().IsZero() {
+				t.Error("the next animation did not play")
+			}
+		})
+	}
+}
+
+func TestOnlyAPanelInViewTakesAStop(t *testing.T) {
+	panel, stack, surface := panelOverScreen()
+	requireTaken := func(when string, want bool) {
+		t.Helper()
+
+		if got := stack.StopPanel(); got != want {
+			t.Errorf("%s: the stop was taken: %v, want %v", when, got, want)
+		}
+	}
+	requireTaken("before the panel is opened", false)
+	panel.Show("panel", [][]string{{"notes"}}, 0)
+	requireTaken("over a still", true)
+	stack.TogglePanel()
+	requireTaken("while hidden", false)
+	stack.TogglePanel()
+	stack.ConcealPanel(true)
+	requireTaken("while a question stands", false)
+	stack.ConcealPanel(false)
+	stack.Open(&stubContent{}, "")
+	requireTaken("under a dialog", false)
+	stack.Close(surface)
+	requireTaken("once the dialog closes", true)
+}
+
 func TestAStepIsTakenButChangesNothingUntilTheAnimationEnds(t *testing.T) {
 	panel, stack, surface := panelOverScreen()
 	panel.Show("Film", slices.Repeat([][]string{{"frame"}}, 11), time.Second)
@@ -384,8 +486,8 @@ func TestAStackWithoutAPanelHasNothingToShow(t *testing.T) {
 	stack.TogglePanel()
 	stack.Draw(surface, now, surface.drawBeneath)
 	surface.requireCalls(t, "close", "beneath in 120")
-	if stack.StepPanelFrame(1) {
-		t.Error("a missing panel took a step")
+	if stack.StepPanelFrame(1) || stack.StopPanel() {
+		t.Error("a missing panel took a key")
 	}
 	if stack.Updates() != nil {
 		t.Error("a missing panel reported something")

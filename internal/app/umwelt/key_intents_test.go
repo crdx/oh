@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+	"time"
 
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/layer"
 )
 
 func TestControlCOnlyClearsTheDraftWithoutStoppingOrRecalling(t *testing.T) {
@@ -61,6 +63,28 @@ func TestEscapeClosesHelpBeforeStoppingTheTurn(t *testing.T) {
 	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
 	if !self.currentTurn.Cancelled() || inputLine.Text() != "unfinished draft" {
 		t.Fatalf("the second escape did not stop the turn alone: %q", inputLine.Text())
+	}
+	self.finish()
+}
+
+func TestAltEscapeStopsThePanelAndNeverTheTurn(t *testing.T) {
+	self, _, inputLine, history, _ := undoFixture(t)
+	panel := layer.NewPanel()
+	self.layers = layer.NewStack(panel)
+	panel.Loop("Film", [][]string{{"one"}, {"two"}}, time.Second)
+	self.show(inputLine)
+	if self.layers.NextRefresh().IsZero() {
+		t.Fatal("the loop never started")
+	}
+	for range 2 {
+		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape, Mod: key.Alt})
+		if !self.layers.NextRefresh().IsZero() || self.currentTurn.Cancelled() {
+			t.Fatalf("next frame at %v, turn stopped: %v", self.layers.NextRefresh(), self.currentTurn.Cancelled())
+		}
+	}
+	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
+	if !self.currentTurn.Cancelled() {
+		t.Fatal("a plain escape did not stop the turn")
 	}
 	self.finish()
 }

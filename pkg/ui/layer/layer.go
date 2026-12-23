@@ -76,6 +76,10 @@ func (self *Stack) StepPanelDrawing(distance int) bool {
 	return self.dialog == nil && self.panel != nil && self.panel.stepDrawing(distance)
 }
 
+func (self *Stack) StopPanel() bool {
+	return self.dialog == nil && self.panel != nil && self.panel.stop()
+}
+
 func (self *Stack) ConcealPanel(isConcealed bool) {
 	if self.panel != nil {
 		self.panel.conceal(isConcealed)

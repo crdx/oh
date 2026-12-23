@@ -6021,6 +6021,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"dialog-shell":             {".screen"},
 		"panel":                    {".screen"},
 		"panel-animation":          {".screen"},
+		"panel-loop":               {".screen"},
 		"panel-progress":           {".screen"},
 		"shortcut-help":            {".ansi", ".screen"},
 		"queued-undo":              {".ansi", ".screen"},
@@ -24435,6 +24436,27 @@ func TestDrawPlaysItsFramesInTheSidePanelAndAResumeKeepsThem(t *testing.T) {
 	resumed.requireShown("│ second frame")
 	resumed.requireShown("2 / 3")
 	resumed.quit()
+}
+
+func TestAltEscapeStopsADrawnLoop(t *testing.T) {
+	rig, _ := newEndpointRig(t, sim.New(&sim.Scenario{
+		Model: "fake",
+		Turns: []sim.Turn{
+			{Calls: []sim.Call{{Name: "draw", Arguments: `{"intent":"looping two frames","title":"Reel","frames":["first frame","second frame"],"interval":100,"loop":true}`}}},
+			{Say: "It is looping."},
+		},
+	}))
+	rig.columns = 132
+	writeRigConfig(t, rig, "[tool.draw]\nenabled = true\n")
+
+	session := rig.start("--yolo", "-m", "opencode-go/fake", "show me")
+	session.waitForDrawn("It is looping.", 1)
+	for _, drawn := range []string{"second frame", "first frame", "second frame", "first frame"} {
+		session.waitForShown(drawn)
+	}
+	session.typeAndSettle("\x1b[27;3u")
+	session.requireShown("── Reel ──")
+	session.quit()
 }
 
 func TestDrawPlaysTheFramesInAFileAndAResumeOutlivesTheFile(t *testing.T) {

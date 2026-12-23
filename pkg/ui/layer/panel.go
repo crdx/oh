@@ -33,6 +33,7 @@ type Panel struct {
 	first       int
 	position    int
 	interval    time.Duration
+	isLooping   bool
 	startedAt   time.Time
 	refreshAt   time.Time
 	isOpen      bool
@@ -48,6 +49,14 @@ func (*Panel) Size() (int, int) {
 }
 
 func (self *Panel) Show(title string, frames [][]string, interval time.Duration) {
+	self.show(title, frames, interval, false)
+}
+
+func (self *Panel) Loop(title string, frames [][]string, interval time.Duration) {
+	self.show(title, frames, interval, len(frames) > 1)
+}
+
+func (self *Panel) show(title string, frames [][]string, interval time.Duration, isLooping bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -61,6 +70,7 @@ func (self *Panel) Show(title string, frames [][]string, interval time.Duration)
 		self.position = self.first
 	}
 	self.interval = interval
+	self.isLooping = isLooping
 	self.startedAt = time.Time{}
 	self.refreshAt = time.Time{}
 	self.isOpen = true
@@ -108,9 +118,24 @@ func (self *Panel) step(destination func() int) bool {
 		return true
 	}
 	self.position = destination()
+	self.halt()
+	return true
+}
+
+func (self *Panel) stop() bool {
+	self.mutex.Lock()
+	defer self.mutex.Unlock()
+
+	if !self.isShown() {
+		return false
+	}
+	self.halt()
+	return true
+}
+
+func (self *Panel) halt() {
 	self.interval = 0
 	self.refreshAt = time.Time{}
-	return true
 }
 
 func (self *Panel) conceal(isConcealed bool) {
@@ -135,16 +160,14 @@ func (self *Panel) shownFrame(now time.Time) (canvas.Content, bool) {
 	}
 	frame := self.frames[self.position]
 	switch {
-	case self.position == len(self.frames)-1:
-		return frame, true
-	case !self.isPlaying():
-		return frame.WithProgress(fmt.Sprintf(frameProgress, self.position+1, len(self.frames))), true
-	case self.isTimed():
+	case self.isPlaying() && self.isTimed():
 		playTime, wholeTime := self.playTime(now), self.wholeTime()
 		progress := fmt.Sprintf(playProgress, clockTime(playTime), clockTime(wholeTime))
 		return frame.WithProgress(progress).WithMeter(float64(playTime) / float64(wholeTime)), true
+	case self.isPlaying() || self.position == len(self.frames)-1:
+		return frame, true
 	}
-	return frame, true
+	return frame.WithProgress(fmt.Sprintf(frameProgress, self.position+1, len(self.frames))), true
 }
 
 func (self *Panel) play(now time.Time) {
@@ -156,26 +179,37 @@ func (self *Panel) play(now time.Time) {
 	turns := int(playTime / self.interval)
 	self.position = min(self.first+turns, last)
 	self.refreshAt = time.Time{}
-	if self.position == last {
+	if !self.isPlaying() {
 		return
 	}
 	refreshAfter := time.Duration(turns+1) * self.interval
 	if self.isTimed() {
 		refreshAfter = min(refreshAfter, playTime.Truncate(clockUnit)+clockUnit)
 	}
-	self.refreshAt = self.startedAt.Add(refreshAfter)
+	self.refreshAt = self.startedAt.Add(self.elapsed(now) - playTime + refreshAfter)
 }
 
 func (self *Panel) isPlaying() bool {
-	return self.interval > 0 && self.position < len(self.frames)-1
+	return self.interval > 0 && (self.isLooping || self.position < len(self.frames)-1)
 }
 
 func (self *Panel) playTime(now time.Time) time.Duration {
+	if self.isLooping {
+		return self.elapsed(now) % self.wholeTime()
+	}
+	return self.elapsed(now)
+}
+
+func (self *Panel) elapsed(now time.Time) time.Duration {
 	return max(0, now.Sub(self.startedAt))
 }
 
 func (self *Panel) wholeTime() time.Duration {
-	return time.Duration(len(self.frames)-1-self.first) * self.interval
+	turns := len(self.frames) - 1 - self.first
+	if self.isLooping {
+		turns++
+	}
+	return time.Duration(turns) * self.interval
 }
 
 func (self *Panel) isTimed() bool {

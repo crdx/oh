@@ -14,15 +14,21 @@ import (
 )
 
 type recordingCanvas struct {
-	title    string
-	frames   [][]string
-	interval time.Duration
+	title     string
+	frames    [][]string
+	interval  time.Duration
+	isLooping bool
 }
 
 func (*recordingCanvas) Size() (int, int) { return 34, 15 }
 
 func (self *recordingCanvas) Show(title string, frames [][]string, interval time.Duration) {
 	self.title, self.frames, self.interval = title, frames, interval
+}
+
+func (self *recordingCanvas) Loop(title string, frames [][]string, interval time.Duration) {
+	self.Show(title, frames, interval)
+	self.isLooping = true
 }
 
 func call(ctx context.Context, t *testing.T, subject tool.Tool, arguments string) (tool.ToolCallResult, error) {
@@ -94,6 +100,19 @@ func TestTheResultSaysHowLongAnAnimationHasLeftToPlay(t *testing.T) {
 				t.Errorf("got %q, %v, want %q", result.Output, err, test.want)
 			}
 		})
+	}
+}
+
+func TestALoopSaysThatItNeverEndsOnItsOwn(t *testing.T) {
+	for frames, want := range map[string]string{
+		`["a"]`:     "drawn",
+		`["a","b"]`: "looping in the background until you draw again or the user stops it",
+	} {
+		canvas := &recordingCanvas{}
+		result, err := call(t.Context(), t, draw.New(nil, canvas), `{"intent":"drawing","title":"Bird","loop":true,"frames":`+frames+`}`)
+		if err != nil || result.Output != want || !canvas.isLooping {
+			t.Errorf("%s: got %q, %v, want %q; looping: %v", frames, result.Output, err, want, canvas.isLooping)
+		}
 	}
 }
 

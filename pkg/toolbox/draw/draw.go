@@ -25,14 +25,15 @@ const (
 	markSpacing     = 5
 	minimumMarkGap  = 2
 
-	description = `show the user persistent text or ascii art in a cute little panel beside the conversation.
-Give one frame for a still picture, or several to play once in turn and stop on the last.
-For a long animation, hauseve a script to write the frames to a text file and provide its path instead.
+	description = `show the user persistent text or ascii art in a little panel that sits beside the conversation.
+Give one frame for a still picture, or several for an animation. Animations can be looped.
+For a long animation, script the frames into a text file and provide its path instead.
 A frame can be up to %d columns by %d rows. Smaller is fine, but anything bigger will error.
-Use for plans, checklists, findings, drawings, games, stats, progress, info, or just for fun.
+Use for plans, checklists, explanations, drawings, games, stats, progress, info, or just for fun.
 Colour text with ANSI codes, such as \e[32m and \e[0m, which take up no space.
-Each call replaces everything in the panel, even frames that are still playing.
-Write only what goes inside the border. This is the full size, each number ending at its column:
+Each call replaces everything in the panel, and will interrupt a playing animation.
+Only provide the inner frame, i.e., what goes inside the border.
+Here is a helpful diagram. Each number ends at its column:
 
 %s`
 )
@@ -45,6 +46,7 @@ type Args struct {
 	Frames   []string `json:"frames,omitempty"`
 	Path     string   `json:"path,omitempty"`
 	Interval int      `json:"interval,omitempty"`
+	Loop     bool     `json:"loop,omitempty"`
 }
 
 func New(root *file.Root, canvas drawing.Canvas) tool.Tool {
@@ -57,13 +59,14 @@ func New(root *file.Root, canvas drawing.Canvas) tool.Tool {
 			Description: fmt.Sprintf(description, columns, lines, examplePanel(columns, lines)),
 			Schema: tool.Schema{
 				tool.Intent("what you are showing", "Showing the plan so far"),
-				tool.String("title", "the title of the panel, in a word or two of Title Case, such as House Plan"),
+				tool.String("title", "the title of the panel, in a word or two of Title Case, such as Final Plan"),
 				tool.StringArray("frames", "the frames, each raw text with line breaks").Optional(),
 				tool.String("path", "a text file of frames to draw instead, with a line of only % between each frame").Optional(),
 				tool.Integer("interval", fmt.Sprintf(
-					"how many milliseconds each frame stays, from %d to %d; %d when absent",
+					"number of milliseconds each frame is shown for, from %d to %d; %d when absent",
 					drawing.MinimumInterval, drawing.MaximumInterval, defaultInterval,
 				)).Optional(),
+				tool.Boolean("loop", "whether to loop the sequence of frames").Optional(),
 			},
 		},
 		Describe,
@@ -110,15 +113,19 @@ func pictureOf(args Args) drawing.Picture {
 		frames[index] = writtenEscape.ReplaceAllString(frame, "\x1b[")
 	}
 	return drawing.Picture{
-		Title:    strings.TrimSpace(args.Title),
-		Frames:   frames,
-		Interval: cmp.Or(args.Interval, defaultInterval),
+		Title:     strings.TrimSpace(args.Title),
+		Frames:    frames,
+		Interval:  cmp.Or(args.Interval, defaultInterval),
+		IsLooping: args.Loop,
 	}
 }
 
 func outputOf(picture drawing.Picture) string {
 	if len(picture.Frames) == 1 {
 		return "drawn"
+	}
+	if picture.IsLooping {
+		return "looping in the background until you draw again or the user stops it"
 	}
 	playTime := time.Duration((len(picture.Frames)-1)*picture.Interval) * time.Millisecond
 	return fmt.Sprintf(

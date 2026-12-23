@@ -29,7 +29,7 @@ func (self *sketch) drawFor(toolName string) func(picture protocol.Picture) erro
 	}
 	return func(picture protocol.Picture) error {
 		picture.Title = cmp.Or(strings.TrimSpace(picture.Title), toolName)
-		state, err := self.pen.Draw(drawing.Picture(picture))
+		state, err := self.pen.Draw(drawing.Picture{Title: picture.Title, Frames: picture.Frames, Interval: picture.Interval})
 		if err != nil {
 			return err
 		}

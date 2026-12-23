@@ -25,12 +25,14 @@ var colourCode = regexp.MustCompile(`\x1b\[[0-9;:]*m`)
 type Canvas interface {
 	Size() (columns int, lines int)
 	Show(title string, frames [][]string, interval time.Duration)
+	Loop(title string, frames [][]string, interval time.Duration)
 }
 
 type Picture struct {
-	Title    string
-	Frames   []string
-	Interval int
+	Title     string
+	Frames    []string
+	Interval  int
+	IsLooping bool
 }
 
 type savedPicture struct {
@@ -63,7 +65,11 @@ func (self *Pen) Draw(picture Picture) (json.RawMessage, error) {
 		return nil, err
 	}
 	self.hasDrawn.Store(true)
-	self.canvas.Show(picture.Title, frames, time.Duration(picture.Interval)*time.Millisecond)
+	show := self.canvas.Show
+	if picture.IsLooping {
+		show = self.canvas.Loop
+	}
+	show(picture.Title, frames, time.Duration(picture.Interval)*time.Millisecond)
 	return state, nil
 }
 

@@ -153,16 +153,16 @@ tame-adder│   ^,                 Cycle the view                               
           │   ^T                 Toggle the tasks dialog                                ░│
  start one│   ^O                 Toggle the side panel                                  ░│
           │   Alt+Left or Right  Panel: Navigate frames                                 ░│
-          │   Alt+Up or Down     Panel: Navigate films                                  ░│
-It is watc│   ^D                 Quit when idle with an empty draft                     ░│
+          │   Alt+Up or Down     Panel: Navigate animations                             ░│
+It is watc│   Alt+Esc            Panel: Stop the animation                              ░│
+          │   ^D                 Quit when idle with an empty draft                     ░│
           │   Alt+Enter          Draft: Send now, stopping any running turn             ░│
-          │   Enter              Draft: Send when idle, queue during a turn             ░│
- carry on │   Enter twice        Empty Draft: Send queued messages                      ░│
+ carry on │   Enter              Draft: Send when idle, queue during a turn             ░│
+          │   Enter twice        Empty Draft: Send queued messages                      ░│
           │                      No Queue: Send notices or continue when idle           ░│
-          │   ^Z                 Queue: Take back the newest message                    ░│
-Carrying o│                      No Queue: Undo the last turn if it used no tools       ░│
-          │   ^C                 Cancel a pending undo                                  ░│
-──────────│                                                                             ░│──────────
+Carrying o│   ^Z                 Queue: Take back the newest message                    ░│
+          │                      No Queue: Undo the last turn if it used no tools       ░│
+──────────│   ^C                 Cancel a pending undo                                  ░│──────────
           ╰──────────────────────────────────────────────────────────────────────────────╯
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === notices either side of a hidden user message ===

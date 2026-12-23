@@ -31,6 +31,10 @@ func (self *recordingCanvas) Show(title string, frames [][]string, interval time
 	self.shown = append(self.shown, shownPicture{title: title, frames: frames, interval: interval})
 }
 
+func (self *recordingCanvas) Loop(title string, frames [][]string, interval time.Duration) {
+	self.Show("looping "+title, frames, interval)
+}
+
 func drawingDeclaration(t *testing.T, body string) command.Declaration {
 	t.Helper()
 

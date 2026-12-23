@@ -18,7 +18,8 @@
           │   ^T                 Toggle the tasks dialog                                 │
           │   ^O                 Toggle the side panel                                   │
           │   Alt+Left or Right  Panel: Navigate frames                                  │
-          │   Alt+Up or Down     Panel: Navigate films                                   │
+          │   Alt+Up or Down     Panel: Navigate animations                              │
+          │   Alt+Esc            Panel: Stop the animation                               │
           │   ^D                 Quit when idle with an empty draft                      │
           │   Alt+Enter          Draft: Send now, stopping any running turn              │
           │   Enter              Draft: Send when idle, queue during a turn              │
@@ -93,7 +94,6 @@
           │                                                                              │
           │                                                                              │
           │                                                                              │
-          │                                                                              │
           ╰──────────────────────────────────────────────────────────────────────────────╯
 === approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -107,7 +107,8 @@ Continue?
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
-       │   Alt+Up or Down     Panel: Navigate films          ░│
+       │   Alt+Up or Down     Panel: Navigate animations     ░│
+       │   Alt+Esc            Panel: Stop the animation      ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -116,7 +117,6 @@ Continue?
        │                      during a turn                  ░│
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
-       │                      No Queue: Send notices or      ░│
        ╰──────────────────────────────────────────────────────╯
 === external editor / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -130,7 +130,8 @@ Continue?
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
-       │   Alt+Up or Down     Panel: Navigate films          ░│
+       │   Alt+Up or Down     Panel: Navigate animations     ░│
+       │   Alt+Esc            Panel: Stop the animation      ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -139,7 +140,6 @@ Continue?
        │                      during a turn                  ░│
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
-       │                      No Queue: Send notices or      ░│
        ╰──────────────────────────────────────────────────────╯
 === gated approval / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -153,7 +153,8 @@ Fetch this page?
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
-       │   Alt+Up or Down     Panel: Navigate films          ░│
+       │   Alt+Up or Down     Panel: Navigate animations     ░│
+       │   Alt+Esc            Panel: Stop the animation      ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -162,7 +163,6 @@ Fetch this page?
        │                      during a turn                  ░│
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
-       │                      No Queue: Send notices or      ░│
        ╰──────────────────────────────────────────────────────╯
 === history search / 70 columns ===
 ── reverse-i-search:  ────────────────────────────────────────────────
@@ -176,7 +176,8 @@ Fetch this page?
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
-       │   Alt+Up or Down     Panel: Navigate films          ░│
+       │   Alt+Up or Down     Panel: Navigate animations     ░│
+       │   Alt+Esc            Panel: Stop the animation      ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -185,7 +186,6 @@ Fetch this page?
        │                      during a turn                  ░│
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
-       │                      No Queue: Send notices or      ░│
        ╰──────────────────────────────────────────────────────╯
 === mode prefix / 70 columns ===
 ──────────────────────────────────────────────────────────────────────
@@ -199,7 +199,8 @@ Fetch this page?
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
-       │   Alt+Up or Down     Panel: Navigate films          ░│
+       │   Alt+Up or Down     Panel: Navigate animations     ░│
+       │   Alt+Esc            Panel: Stop the animation      ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -208,7 +209,6 @@ Fetch this page?
        │                      during a turn                  ░│
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
-       │                      No Queue: Send notices or      ░│
        ╰──────────────────────────────────────────────────────╯
 === one step down / 38 columns ===
 ──────────────────────────────────────
@@ -236,7 +236,8 @@ Fetch this page?
        │   ^T                 Toggle the tasks dialog        ░│
        │   ^O                 Toggle the side panel          ░│
        │   Alt+Left or Right  Panel: Navigate frames         ░│
-       │   Alt+Up or Down     Panel: Navigate films          ░│
+       │   Alt+Up or Down     Panel: Navigate animations     ░│
+       │   Alt+Esc            Panel: Stop the animation      ░│
        │   ^D                 Quit when idle with an empty   ░│
        │                      draft                          ░│
        │   Alt+Enter          Draft: Send now, stopping any  ░│
@@ -245,7 +246,6 @@ Fetch this page?
        │                      during a turn                  ░│
        │   Enter twice        Empty Draft: Send queued       ░│
        │                      messages                       ░│
-       │                      No Queue: Send notices or      ░│
        ╰──────────────────────────────────────────────────────╯
 === scrolled to end / 38 columns ===
 ──────────────────────────────────────

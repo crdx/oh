@@ -9,9 +9,10 @@ import (
 )
 
 type shownPicture struct {
-	title    string
-	frames   [][]string
-	interval time.Duration
+	title     string
+	frames    [][]string
+	interval  time.Duration
+	isLooping bool
 }
 
 type recordingCanvas struct {
@@ -21,7 +22,11 @@ type recordingCanvas struct {
 func (*recordingCanvas) Size() (int, int) { return 9, 2 }
 
 func (self *recordingCanvas) Show(title string, frames [][]string, interval time.Duration) {
-	self.shown = append(self.shown, shownPicture{title, frames, interval})
+	self.shown = append(self.shown, shownPicture{title, frames, interval, false})
+}
+
+func (self *recordingCanvas) Loop(title string, frames [][]string, interval time.Duration) {
+	self.shown = append(self.shown, shownPicture{title, frames, interval, true})
 }
 
 func TestAPictureIsRefusedWhole(t *testing.T) {
@@ -54,7 +59,7 @@ func TestAStillNeedsNoInterval(t *testing.T) {
 	if _, err := drawing.NewPen(canvas).Draw(drawing.Picture{Title: "Plan", Frames: []string{"a"}}); err != nil {
 		t.Fatal(err)
 	}
-	if want := []shownPicture{{"Plan", [][]string{{"a"}}, 0}}; !reflect.DeepEqual(canvas.shown, want) {
+	if want := []shownPicture{{"Plan", [][]string{{"a"}}, 0, false}}; !reflect.DeepEqual(canvas.shown, want) {
 		t.Errorf("showed %+v", canvas.shown)
 	}
 }
@@ -69,7 +74,7 @@ func TestOnlyAPenThatHasNotDrawnRestores(t *testing.T) {
 	if err := pen.Restore(state); err != nil {
 		t.Fatal(err)
 	}
-	if want := []shownPicture{{"Reel", [][]string{{"a"}, {"b"}}, 250 * time.Millisecond}}; !reflect.DeepEqual(canvas.shown, want) {
+	if want := []shownPicture{{"Reel", [][]string{{"a"}, {"b"}}, 250 * time.Millisecond, false}}; !reflect.DeepEqual(canvas.shown, want) {
 		t.Errorf("showed %+v", canvas.shown)
 	}
 
@@ -77,8 +82,23 @@ func TestOnlyAPenThatHasNotDrawnRestores(t *testing.T) {
 	if err := drawing.NewPen(resumed).Restore(state); err != nil {
 		t.Fatal(err)
 	}
-	if want := []shownPicture{{"Reel", [][]string{{"a"}, {"b"}}, 0}}; !reflect.DeepEqual(resumed.shown, want) {
+	if want := []shownPicture{{"Reel", [][]string{{"a"}, {"b"}}, 0, false}}; !reflect.DeepEqual(resumed.shown, want) {
 		t.Errorf("restored %+v", resumed.shown)
+	}
+}
+
+func TestALoopIsRestoredAsAStill(t *testing.T) {
+	canvas := &recordingCanvas{}
+	state, err := drawing.NewPen(canvas).Draw(drawing.Picture{Title: "Reel", Frames: []string{"a", "b"}, Interval: 250, IsLooping: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := drawing.NewPen(canvas).Restore(state); err != nil {
+		t.Fatal(err)
+	}
+	frames := [][]string{{"a"}, {"b"}}
+	if want := []shownPicture{{"Reel", frames, 250 * time.Millisecond, true}, {"Reel", frames, 0, false}}; !reflect.DeepEqual(canvas.shown, want) {
+		t.Errorf("showed %+v", canvas.shown)
 	}
 }
 
@@ -87,7 +107,7 @@ func TestAPictureSavedWithOneFrameIsRestored(t *testing.T) {
 	if err := drawing.NewPen(canvas).Restore([]byte(`{"title":"Plan","rows":["a","b"]}`)); err != nil {
 		t.Fatal(err)
 	}
-	if want := []shownPicture{{"Plan", [][]string{{"a", "b"}}, 0}}; !reflect.DeepEqual(canvas.shown, want) {
+	if want := []shownPicture{{"Plan", [][]string{{"a", "b"}}, 0, false}}; !reflect.DeepEqual(canvas.shown, want) {
 		t.Errorf("restored %+v", canvas.shown)
 	}
 	if err := drawing.NewPen(canvas).Restore([]byte("{")); err == nil {
