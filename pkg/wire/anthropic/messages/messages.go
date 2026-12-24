@@ -15,6 +15,7 @@ import (
 	"crdx.org/oh/internal/req"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/wire/anthropic/thread"
 	"crdx.org/oh/pkg/wire/internal/imagehistory"
 )
 
@@ -66,6 +67,7 @@ type Client struct {
 	rewrite          string
 	requests         *req.Client
 	observer         req.Observer
+	thread           thread.Thread
 }
 
 func New(tokens TokenSource, model string, effort string, maxOutputTokens int) (*Client, error) {
@@ -79,6 +81,7 @@ func New(tokens TokenSource, model string, effort string, maxOutputTokens int) (
 		thinking:         &thinking{Type: "adaptive", Display: "summarized"},
 		isEffortRequired: true,
 		requests:         req.NewStreaming(req.DefaultStreamTimeout, req.DefaultStreamTimeout),
+		thread:           thread.New(Endpoint),
 	}
 	client.headerSource = client.subscriptionHeaders
 	client.requests.CompressWith(req.Gzip)
@@ -321,7 +324,26 @@ func (self *Client) post(ctx context.Context, yield agent.Yield) (reply, error) 
 		return reply{}, err
 	}
 
-	stream, responseHeader, err := self.requests.Stream(ctx, self.URL, self.requestBody(), self.headers(token))
+	full := self.requestBody()
+
+	return thread.Send(&self.thread, self.URL, full.conversation(), func(attempt thread.Attempt) (reply, thread.Reply, error) {
+		header := self.headers(token)
+		attempt.Mark(header)
+
+		answer, err := self.exchange(ctx, full.attempting(attempt), header, yield)
+		if err == nil {
+			err = answer.validateToolInputs()
+		}
+		if err != nil {
+			return answer, thread.Reply{}, err
+		}
+
+		return answer, thread.Reply{ID: answer.id, Answer: answer.message()}, nil
+	})
+}
+
+func (self *Client) exchange(ctx context.Context, body request, header http.Header, yield agent.Yield) (reply, error) {
+	stream, responseHeader, err := self.requests.Stream(ctx, self.URL, body, header)
 	if err != nil {
 		if isUsageLimited(responseHeader) {
 			return reply{}, &agent.UsageLimitError{Cause: err, Windows: responseUsageWindows(responseHeader)}
@@ -430,6 +452,7 @@ type request struct {
 	Messages        []json.RawMessage `json:"messages"`
 	Thinking        *thinking         `json:"thinking,omitempty"`
 	Output          *outputConfig     `json:"output_config,omitempty"`
+	Thread          *thread.Parameter `json:"thread,omitempty"`
 }
 
 type thinking struct {

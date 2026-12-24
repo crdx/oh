@@ -51,6 +51,7 @@ func (self *block) hasObjectArguments() bool {
 }
 
 type reply struct {
+	id              string
 	blocks          []*block
 	stopReason      string
 	stopExplanation string
@@ -193,6 +194,7 @@ type event struct {
 }
 
 type startedMessage struct {
+	ID    string `json:"id"`
 	Usage *usage `json:"usage"`
 }
 
@@ -272,6 +274,7 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 	switch event.Type {
 	case "message_start":
 		if event.Message != nil {
+			self.id = event.Message.ID
 			self.recordStartUsage(event.Message.Usage)
 		}
 
