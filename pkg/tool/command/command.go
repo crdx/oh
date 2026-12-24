@@ -69,6 +69,7 @@ type Declaration struct {
 	IsArgv          bool
 	MustAsk         bool
 	ApprovalTimeout time.Duration
+	Check           func() error
 }
 
 type Options struct {
@@ -339,11 +340,11 @@ func run(
 	if ctx.Err() != nil {
 		return "", stop.NotRun(ctx)
 	}
-	if declaration.Group != "" && (options.IsGroupAllowed == nil || !options.IsGroupAllowed(declaration.Group)) {
-		return "", groupWithheld(declaration)
-	}
 	if declaration.IsArgv {
 		return runArgv(ctx, declaration, executable, arguments, options, timeLimit, isApproved)
+	}
+	if err := refuse(declaration, options); err != nil {
+		return "", err
 	}
 
 	call := execution{
@@ -361,6 +362,16 @@ func run(
 		}
 	}
 	return execute(ctx, call)
+}
+
+func refuse(declaration Declaration, options Options) error {
+	if declaration.Group != "" && (options.IsGroupAllowed == nil || !options.IsGroupAllowed(declaration.Group)) {
+		return groupWithheld(declaration)
+	}
+	if declaration.Check != nil {
+		return declaration.Check()
+	}
+	return nil
 }
 
 func groupWithheld(declaration Declaration) error {

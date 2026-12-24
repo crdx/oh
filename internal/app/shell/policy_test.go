@@ -14,8 +14,10 @@ import (
 	"testing"
 
 	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/internal/sandbox"
+	"crdx.org/oh/internal/util/pathutil"
 )
 
 const testProxy = "http://127.0.0.1:3128"
@@ -825,6 +827,31 @@ func TestNoPolicyGrantsMoreThanItsCapsAskFor(t *testing.T) {
 
 		if currentCaps.Has(caps.Write) && !slices.Contains(granted, workspace) {
 			t.Errorf("%s: the tree is not writable with w, got %v", currentCaps.Flags(), granted)
+		}
+	}
+}
+
+func TestNoPolicyReachesTheProjectApprovals(t *testing.T) {
+	t.Setenv(location.StateDirVariable, t.TempDir())
+	homeDir, tmpDir := location.GetShellHomeDir(), location.GetTmpDir("wiry-turtle")
+	for _, directory := range []string{homeDir, tmpDir} {
+		if err := os.MkdirAll(directory, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for _, currentCaps := range everyCap {
+		policy, err := createTestPolicy(t, t.TempDir(), homeDir, tmpDir, Paths{}, currentCaps)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, path := range slices.Concat(policy.Read, policy.Write, policy.Exec) {
+			if path == sandbox.TmpDir {
+				continue
+			}
+			if _, isReached := pathutil.RelativeTo(path, location.GetProjectGrantsPath()); isReached {
+				t.Errorf("with %s, %s reaches the approvals", currentCaps.Flags(), path)
+			}
 		}
 	}
 }

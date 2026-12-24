@@ -157,19 +157,20 @@ var TargetDescriptions = map[string]string{
 	"workspace-dir":     "Current workspace",
 }
 
-// CapabilityNames expands the flags in /new and /fork.
-var CapabilityNames = map[rune]string{
-	'r': "read",
-	'x': "shell",
-	'w': "write",
-	's': "subagents",
-	'n': "network",
-	'l': "lookup",
-	'g': "git",
+// CapabilityNames expands the flags in /new and /fork, and in the question about a project's
+// oh.toml.
+var CapabilityNames = map[string]string{
+	"r": "read",
+	"x": "shell",
+	"w": "write",
+	"s": "subagents",
+	"n": "network",
+	"l": "lookup",
+	"g": "git",
 }
 
 const (
-	CustomCapability = "tool group %c" // The custom flag for a group of tools, as in "tool group a".
+	CustomCapability = "tool group %s" // The custom flag for a group of tools, as in "tool group a".
 	ModelContextSize = "%s context"    // The number of tokens in the context window, as in "200K context".
 )
 
@@ -626,6 +627,16 @@ const (
 	PreviewLoadPrompt    = "Press %s to load…"        // in the input row of a preview, as in "Press enter to load…"
 	PreviewRunningPrompt = "This session is running…" // in the input row of a preview of a running session
 	PreviewPosition      = "%d-%d of %d"              // the lines that show, as in "1-20 of 64"
+)
+
+// The question that opens a session when oh.toml asks for access that the user has not approved. It
+// stands above that access.
+const (
+	ProjectGrantsQuestion   = "Always allow %s this access?"         // as in "Always allow ~/proj/oh/oh.toml this access?"
+	ProjectGrantsChanged    = "%s (changed)"                         // an approved tool whose definition or script is no longer the same
+	ProjectToolChanged      = "%s has changed since it was approved" // when the model calls a project's tool after its script was edited
+	ProjectToolApproval     = "The user can approve it again the next time oh starts."
+	ProjectGrantsUnapproved = "%s asks for access you haven't approved: %s" // when there is nobody to ask, as in "… approved: write ~/.cache/go"
 )
 
 // The first run, which greets the person and signs in to a provider. A note follows the name of

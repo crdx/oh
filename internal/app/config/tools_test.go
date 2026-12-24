@@ -597,19 +597,6 @@ func TestAWorkspaceMayNotAddACustomTool(t *testing.T) {
 	}
 }
 
-func TestAWorkspaceMayNotOpenAToolTableAtAll(t *testing.T) {
-	directory := t.TempDir()
-	overridePath := filepath.Join(directory, "oh.toml")
-	if err := os.WriteFile(overridePath, []byte("[tool.weather]\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	_, err := LoadSources(Source{Path: overridePath, IsOverride: true})
-	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf(strings.TrimPrefix(tr.WorkspaceOverride, "%s "), "oh.toml")) {
-		t.Errorf("got %v", err)
-	}
-}
-
 func TestACustomToolReachesTheNextSession(t *testing.T) {
 	if got := ReachOf("tool.weather"); got != ReachNextSession {
 		t.Errorf("got reach %v", got)

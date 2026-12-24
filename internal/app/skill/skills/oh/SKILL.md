@@ -49,7 +49,8 @@ Where `~/.config/org.crdx/oh/` is a symlink into a dotfiles repository, edit the
 - `[ui]` — `streaming`, `grouping`, `reasoning`, `currency`, `[[ui.view]]`, `[ui.theme]`, `[ui.theme.<palette>]`
 - `[[ui.view]]` lists the views ctrl+, cycles through, in the order written. Each has a `name`, a `show` list of any of `user`, `answer`, `reasoning`, `tool`, `task`, `subagent`, `command` (a `/!` result), `notice`, and `failure` (a failed, interrupted, or silent turn), an optional `icon` that the `view` bar segment shows while that view is shown, and an optional `default = true` on at most one view, which oh starts in; without one, oh starts in the first. A view without `show` shows everything. oh ships two: `default` (🙈, everything but `reasoning`, and the default) and `full` (👀, everything). Writing any view replaces both, and `view = []` leaves a single `full` view. The startup banner always shows. A change to the shown view redraws it at once, and a reload that drops it returns to the default view
 - `[tool]` — custom tools, each `[tool.<name>]` naming a `command` to run. `[tool.lookup]` and `[tool.fetch]` `permission` and `[tool.bash]` `proxy` say what a granted capability buys: `ask` or `allow`, or `{ rule = "ask", timeout = "2m" }` to change how long its question waits. `[tool.draw]` `enabled` turns on the side panel's `draw` tool
-- `[grants]`, `[skill]` — paths each workspace then overrides
+- `[grants]` — paths open in every workspace, to which each workspace asks to add its own
+- `[skill]` — skill directories to include and exclude
 - `[bar.top]`, `[bar.bottom]` — status bar segments, each naming a `segment` and its options
 - `[input]` — `nudge`, defaulting to `"continue"`, is sent by double-enter on an empty input; `speed_dial`, defaulting to `["yes"]`, places messages there through successive tab presses until the input is edited
 - `[editor]` — editor command
@@ -70,11 +71,10 @@ A table merges: a later source changes only the keys it sets. This holds for a n
 A workspace file comes with whatever repository you cloned, so it may not set what decides where the agent may reach or what runs on your machine. Setting one of these fails at startup, naming the file and the setting:
 
 - `[editor]`, whose `command` runs on your machine
-- `[grants]`, which says where the agent may read, write, and execute
-- `[skill]`, which says what instructions reach the model
+- `grants.deny`, which says what the agent may never reach
 - `[provider]`, which says which endpoint the conversation goes to
 - `agent.forward_hostname`, which names the host shown for forwarded ports
-- `[tool]`, which can name host commands and change the instructions or permissions offered to the model
+- `[tool.<name>]` for a built-in tool or one of the user's own, and `granted` for any tool
 - `[experimental]`, which is unknown by definition
 
 Those belong to the config that follows you between projects, and paths in them resolve relative to it, with `~` expanded.
@@ -294,13 +294,13 @@ A `rate` or a duration takes Go's form, as `125ms`, `10s`, or `5m`. A segment re
 
 The user toggles capabilities at runtime, so `default.caps` is a starting posture, not a ceiling.
 
-Grant the narrowest set that does the job. Leave `default.caps` to the user: propose a string and name the capabilities it adds.
+Grant the narrowest set that does the job. Leave `default.caps` to the user: propose a string and name the capabilities it adds. In a workspace `oh.toml`, any flag beyond the user's own `default.caps` waits for their approval, as project grants do.
 
 ## Tool Configuration
 
 `[tool.<name>]` declares a custom tool, which runs the command in `command`. A built-in tool cannot be overridden: its table takes only the settings below, and any other field fails startup.
 
-Put `[tool]` in the global config. A workspace `oh.toml` that sets it stops startup. Unknown fields under `[tool]` fail startup instead of becoming warnings. A session freezes the tool definition and group it was offered with. Permission rules are checked again when oh restarts, including on resume. Changes to `[tool]` while this process runs wait until its next start, except lookup and fetch `permission` and bash `proxy`, which reload live.
+Put a tool that follows the user in the global config, and one that belongs to a project in its `oh.toml`, where it waits for the user's approval. Unknown fields under `[tool]` fail startup instead of becoming warnings. A session freezes the tool definition and group it was offered with. Permission rules are checked again when oh restarts, including on resume. Changes to `[tool]` while this process runs wait until its next start, except lookup and fetch `permission` and bash `proxy`, which reload live.
 
 For `lookup` and `fetch`, `permission` is the rule for the gated action itself: lookup allows and fetch asks unless configured otherwise. Fetch asks about each new destination it connects to, redirects included, through the same check as the proxy, so it reaches the same places: the internet by name, and the user's machine as `host.oh.internal`. `[tool.bash] proxy` decides what each new destination of a `network = "proxy"` call needs, asking unless configured otherwise, and takes the same values as `permission`. The proxy still requires `n`. `proxy` on another tool fails startup.
 
@@ -500,6 +500,8 @@ home = ["~/.config/git/ignore"]
 ```
 
 An `exec` grant makes a directory runnable, not findable: the shell inherits the `PATH` oh was launched with, so a tool granted that way is reachable only by its full path. `path` grants the same and puts the directory on `PATH` as well, which is what a directory of binaries wants. It is appended rather than prepended, so nothing there can shadow a host tool of the same name.
+
+A workspace `oh.toml` may ask for `read`, `write`, `exec`, `path`, and `home`, which add to the global lists, and for `default.caps`, `skill.include`, and new `[tool.<name>]` tables. Asking grants nothing. `skill.exclude` applies without asking. A tool runs outside the sandbox, so it is approved together with the contents of the files its command names. When any of them changes, calls to the tool are refused until the user approves it again. Files that those files run in turn are not covered. Do not name an output file in the command, since writing it would count as a change: put it in a script instead. When oh next starts, it shows the user what they have not yet approved for that project, in the same prompt as every other approval, and applies only what they allow. A path is approved as the place it resolves to, so a symlink that later points elsewhere needs approving again. Approvals live in oh's state directory, outside every sandbox. Where nobody can answer, as with `-p`, unapproved access is left out with a warning. To propose access a project needs, add it to that project's `oh.toml` and tell the user they will be asked.
 
 Path tools check denied paths directly, and confined shell commands see each one replaced by an empty, unreadable file or directory. A symlink cannot provide another route to a denied path. Under `--yolo`, deny rules do not apply to any tool.
 

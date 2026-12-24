@@ -1,0 +1,276 @@
+package projectgrant
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"crdx.org/oh/internal/app/approval"
+	"crdx.org/oh/internal/app/config"
+	"crdx.org/oh/internal/app/permission"
+	"crdx.org/oh/internal/app/shell"
+	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/internal/golden"
+	"crdx.org/oh/pkg/ui/key"
+	"crdx.org/oh/pkg/ui/style"
+)
+
+type fixture struct {
+	t         *testing.T
+	home      string
+	workspace string
+	storePath string
+	caps      string
+	skills    []string
+	tools     []config.ProjectTool
+	screen    bytes.Buffer
+	warnings  bytes.Buffer
+}
+
+func newFixture(t *testing.T) *fixture {
+	t.Helper()
+
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", home)
+	self := &fixture{
+		t:         t,
+		home:      home,
+		workspace: filepath.Join(home, "project"),
+		storePath: filepath.Join(home, "state", "project-grants.json"),
+	}
+	self.makeDirectory("project")
+	return self
+}
+
+func (self *fixture) path(name string) string {
+	return filepath.Join(self.home, name)
+}
+
+func (self *fixture) makeDirectory(name string) {
+	self.t.Helper()
+
+	if err := os.Mkdir(self.path(name), 0o700); err != nil {
+		self.t.Fatal(err)
+	}
+}
+
+func (self *fixture) pointOutputAt(target string) {
+	self.t.Helper()
+
+	_ = os.Remove(self.path("project/out"))
+	if err := os.Symlink(self.path(target), self.path("project/out")); err != nil {
+		self.t.Fatal(err)
+	}
+}
+
+func (self *fixture) options(requested shell.Paths) Options {
+	return Options{
+		StorePath: self.storePath,
+		Workspace: work.At(self.workspace),
+		Request:   config.ProjectRequest{Grants: requested, Caps: self.caps, Skills: self.skills, Tools: self.tools},
+		Warnings:  &self.warnings,
+	}
+}
+
+func (self *fixture) answer(requested shell.Paths, isApproved bool) shell.Paths {
+	self.t.Helper()
+
+	options := self.options(requested)
+	options.CanAsk = true
+	options.Ask = func(prompt approval.Prompt) (bool, error) {
+		self.draw(prompt)
+		return isApproved, nil
+	}
+	return self.review(options)
+}
+
+func (self *fixture) draw(prompt approval.Prompt) {
+	control := approval.Control{Broker: approval.NewBroker()}
+	defer control.Open()()
+
+	go func() { _ = control.Broker.Ask(self.t.Context(), permission.Setting{}, prompt) }()
+	<-control.Changes()
+	control.Refresh(true)
+	for _, row := range append(control.Rows(72), "") {
+		self.screen.WriteString(row)
+		self.screen.WriteString("\n")
+	}
+	control.Press(key.Key{Code: key.Escape})
+}
+
+func (self *fixture) startQuietly(requested shell.Paths) shell.Paths {
+	self.t.Helper()
+
+	options := self.options(requested)
+	options.CanAsk = true
+	options.Ask = func(approval.Prompt) (bool, error) {
+		self.t.Fatalf("approved access was asked about again:\n%s", self.screen.String())
+		return false, nil
+	}
+	return self.review(options)
+}
+
+func (self *fixture) startUnattended(requested shell.Paths) shell.Paths {
+	self.t.Helper()
+
+	return self.review(self.options(requested))
+}
+
+func (self *fixture) review(options Options) shell.Paths {
+	self.t.Helper()
+
+	granted, err := Review(options)
+	if err != nil {
+		self.t.Fatal(err)
+	}
+	return granted.Grants
+}
+
+func requirePaths(t *testing.T, got shell.Paths, want shell.Paths) {
+	t.Helper()
+
+	for i, list := range shell.GrantLists(&got) {
+		wantPaths := *shell.GrantLists(&want)[i].Paths
+		if len(*list.Paths)+len(wantPaths) > 0 && !reflect.DeepEqual(*list.Paths, wantPaths) {
+			t.Errorf("got %s %v, want %v", list.Kind, *list.Paths, wantPaths)
+		}
+	}
+}
+
+func TestGoldenTheApprovalQuestion(t *testing.T) {
+	self := newFixture(t)
+	requested := shell.Paths{
+		Read:  []string{self.path("notes")},
+		Write: []string{self.path(".cache/go")},
+		Exec:  []string{self.path("tools")},
+		Path:  []string{self.path("bin")},
+		Home:  []string{self.path(".gitconfig")},
+	}
+
+	self.caps = "wna"
+	self.skills = []string{self.path("skills")}
+	self.tools = []config.ProjectTool{{Name: "deploy", Command: "./scripts/deploy.sh --all", Digest: "1"}}
+	self.screen.WriteString("--- the first start, declined ---\n")
+	self.answer(requested, false)
+	self.screen.WriteString("--- the next start, approved ---\n")
+	self.answer(requested, true)
+	self.screen.WriteString("--- after additions, with an edited script ---\n")
+	self.tools[0].Digest = "2"
+	self.tools = append(self.tools, config.ProjectTool{Name: "lint", Command: "make lint\nrm -rf ~", Digest: "1"})
+	self.caps = "wnag"
+	requested.Write = append(requested.Write, self.path(".ssh"), self.path("\x1b[2Ksafe\u202e\nread  ~/notes"))
+	self.answer(requested, false)
+	self.screen.WriteString("--- with nobody to ask ---\n")
+	self.startUnattended(requested)
+	self.screen.WriteString(style.Plain(self.warnings.String()))
+
+	golden.Assert(t, "question.screen", self.screen.String())
+}
+
+func TestOnlyApprovedAccessIsGranted(t *testing.T) {
+	self := newFixture(t)
+	first := shell.Paths{Read: []string{self.path("notes")}, Write: []string{self.path("cache")}}
+
+	requirePaths(t, self.startUnattended(first), shell.Paths{})
+	requirePaths(t, self.answer(first, false), shell.Paths{})
+	requirePaths(t, self.answer(first, true), first)
+	requirePaths(t, self.startQuietly(first), first)
+
+	widened := shell.Paths{Read: first.Read, Write: []string{self.path("cache"), self.path("notes")}}
+	requirePaths(t, self.answer(widened, false), first)
+	requirePaths(t, self.startUnattended(widened), first)
+
+	narrowed := shell.Paths{Read: first.Read}
+	requirePaths(t, self.startQuietly(narrowed), narrowed)
+}
+
+func TestOnlyApprovedCapabilitiesAreGranted(t *testing.T) {
+	self := newFixture(t)
+	self.caps = "w"
+	self.answer(shell.Paths{}, true)
+
+	options := self.options(shell.Paths{})
+	options.Request.Caps = "wn"
+	granted, err := Review(options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if granted.Caps != "w" {
+		t.Errorf("got capabilities %q, want only the approved ones", granted.Caps)
+	}
+}
+
+func TestAnApprovalBelongsToOneProject(t *testing.T) {
+	self := newFixture(t)
+	requested := shell.Paths{Read: []string{self.path("notes")}}
+	self.answer(requested, true)
+
+	original := self.workspace
+	self.makeDirectory("copy")
+	self.workspace = self.path("copy")
+	requirePaths(t, self.startUnattended(requested), shell.Paths{})
+	self.answer(requested, true)
+
+	self.workspace = original
+	requirePaths(t, self.startQuietly(requested), requested)
+}
+
+func TestAnApprovedLinkThatIsRepointedNeedsApprovingAgain(t *testing.T) {
+	self := newFixture(t)
+	self.makeDirectory("cache")
+	self.makeDirectory("secrets")
+	self.pointOutputAt("cache")
+	requested := shell.Paths{Write: []string{self.path("project/out")}, Home: []string{self.path("project/out")}}
+
+	requirePaths(t, self.answer(requested, true), requested)
+	if !strings.Contains(self.screen.String(), "~/cache") {
+		t.Errorf("the question did not name where the link leads:\n%s", self.screen.String())
+	}
+
+	self.pointOutputAt("secrets")
+	requirePaths(t, self.startUnattended(requested), shell.Paths{})
+}
+
+func TestAPlainDirectoryReplacedByALinkNeedsApprovingAgain(t *testing.T) {
+	self := newFixture(t)
+	self.makeDirectory("project/out")
+	self.makeDirectory("secrets")
+	requested := shell.Paths{Write: []string{self.path("project/out")}}
+
+	requirePaths(t, self.answer(requested, true), requested)
+	self.pointOutputAt("secrets")
+	requirePaths(t, self.startUnattended(requested), shell.Paths{})
+}
+
+func TestALinkRepointedWhileTheQuestionIsOpenIsNotGranted(t *testing.T) {
+	self := newFixture(t)
+	self.makeDirectory("cache")
+	self.makeDirectory("secrets")
+	self.pointOutputAt("cache")
+	options := self.options(shell.Paths{Write: []string{self.path("project/out")}})
+	options.CanAsk = true
+	options.Ask = func(approval.Prompt) (bool, error) {
+		self.pointOutputAt("secrets")
+		return true, nil
+	}
+
+	requirePaths(t, self.review(options), shell.Paths{})
+}
+
+func TestAnUnreadableStoreStopsTheStart(t *testing.T) {
+	self := newFixture(t)
+	self.makeDirectory("state")
+	if err := os.WriteFile(self.storePath, []byte("not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := Review(self.options(shell.Paths{Read: []string{self.path("notes")}})); err == nil {
+		t.Error("an unreadable store was treated as an empty one")
+	}
+}

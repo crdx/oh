@@ -1,0 +1,45 @@
+--- the first start, declined ---
+[38;2;207;173;0mAlways allow ~/project/oh.toml this access?[0m
+
+[38;2;192;128;80m❯[0m caps   write
+  caps   network
+  caps   tool group a
+  tool   deploy: ./scripts/deploy.sh --all
+  skill  ~/skills
+  read   ~/notes
+  write  ~/.cache/go
+  exec   ~/tools
+  path   ~/bin
+  home   ~/.gitconfig
+
+[38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m
+
+--- the next start, approved ---
+[38;2;207;173;0mAlways allow ~/project/oh.toml this access?[0m
+
+[38;2;192;128;80m❯[0m caps   write
+  caps   network
+  caps   tool group a
+  tool   deploy: ./scripts/deploy.sh --all
+  skill  ~/skills
+  read   ~/notes
+  write  ~/.cache/go
+  exec   ~/tools
+  path   ~/bin
+  home   ~/.gitconfig
+
+[38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m
+
+--- after additions, with an edited script ---
+[38;2;207;173;0mAlways allow ~/project/oh.toml this access?[0m
+
+[38;2;192;128;80m❯[0m caps   git
+  tool   deploy: ./scripts/deploy.sh --all (changed)
+  tool   lint: "make lint\nrm -rf ~"
+  write  ~/.ssh
+  write  "~/\x1b[2Ksafe\u202e\nread  ~/notes"
+
+[38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m
+
+--- with nobody to ask ---
+warning: ~/project/oh.toml asks for access you haven't approved: caps git, tool deploy: ./scripts/deploy.sh --all (changed), tool lint: "make lint\nrm -rf ~", write ~/.ssh, write "~/\x1b[2Ksafe\u202e\nread  ~/notes"

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"crdx.org/oh/internal/app/location"
@@ -63,22 +62,6 @@ func TestInProcessCustomToolReceivesItsSessionAndScratchDirectory(t *testing.T) 
 	}
 	if result.Output != sessionName+" "+scratch {
 		t.Errorf("command received %q, want session name and scratch directory", result.Output)
-	}
-}
-
-func TestInProcessWorkspaceSourceCannotDeclareACustomTool(t *testing.T) {
-	directory := t.TempDir()
-	globalPath := filepath.Join(directory, "config.toml")
-	workspacePath := filepath.Join(directory, "oh.toml")
-	if err := writeConfigFile(globalPath, ""); err != nil {
-		t.Fatal(err)
-	}
-	if err := writeConfigFile(workspacePath, "[tool.weather]\ndescription = \"x\"\ncommand = [\"echo\"]\n"); err != nil {
-		t.Fatal(err)
-	}
-	_, err := LoadSources(Source{Path: globalPath}, Source{Path: workspacePath, IsOverride: true})
-	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf(strings.TrimPrefix(tr.WorkspaceOverride, "%s "), "oh.toml")) {
-		t.Errorf("got %v", err)
 	}
 }
 

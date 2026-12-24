@@ -185,7 +185,7 @@ func (self Config) BuildCustomTools(options command.Options) ([]tool.Tool, error
 func (self Config) CustomToolNames() []string {
 	names := slices.Sorted(maps.Keys(self.Tools))
 	return slices.DeleteFunc(names, func(name string) bool {
-		return toolset.IsBuiltin(name) || !self.Tools[name].offered()
+		return toolset.IsBuiltin(name) || !self.offers(name)
 	})
 }
 
@@ -206,7 +206,7 @@ func (self Config) IsToolBackgroundable(name string) bool {
 
 func (self Config) ToolGroupNames() []string {
 	names := slices.Sorted(maps.Keys(self.Tools))
-	return slices.DeleteFunc(names, func(name string) bool { return !self.Tools[name].offered() })
+	return slices.DeleteFunc(names, func(name string) bool { return !self.offers(name) })
 }
 
 func (self Config) ToolGroups() (caps.ToolGroups, error) {
@@ -262,6 +262,12 @@ func (self Config) buildCustomTool(name string, options command.Options) (tool.T
 	}
 	if options.GroupForTool != nil {
 		declaration.Group = options.GroupForTool(name)
+	}
+
+	for _, candidate := range self.approvedTools {
+		if candidate.Name == name {
+			declaration.Check = candidate.check
+		}
 	}
 
 	return command.New(declaration, options)

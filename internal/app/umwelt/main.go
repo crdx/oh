@@ -866,6 +866,13 @@ func run(
 		inputArgs.Model = chosenModel.String()
 	}
 
+	settings, err = approveProject(ctx, settings, workspace, inputArgs.IsPrinting, grantQuestion{
+		keyboard: keyboard, screen: alternateScreen, timing: timing,
+	})
+	if err != nil {
+		return err
+	}
+
 	configuredToolGroups, err := settings.ToolGroups()
 	if err != nil {
 		return err

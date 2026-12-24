@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/cli"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/slash"
@@ -222,11 +223,7 @@ func sessionValueChoices(
 		for i, flags := range values {
 			var names []string
 			for _, flag := range flags {
-				name := tr.CapabilityNames[flag]
-				if name == "" {
-					name = fmt.Sprintf(tr.CustomCapability, flag)
-				}
-				names = append(names, name)
+				names = append(names, caps.DescribeFlag(string(flag)))
 			}
 			choices[i] = slash.ArgumentChoice{Text: flags, Detail: strings.Join(names, ", ")}
 		}

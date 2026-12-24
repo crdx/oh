@@ -75,6 +75,10 @@ func GetSubagentRoundRobinDir() string {
 	return GetDataDir("subagent-round-robin")
 }
 
+func GetProjectGrantsPath() string {
+	return GetDataDir("project-grants.json")
+}
+
 func GetHistoryPath() string {
 	return GetDataDir("history")
 }

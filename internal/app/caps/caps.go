@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"crdx.org/oh/internal/app/access"
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/file"
 )
 
@@ -86,6 +87,14 @@ func Named(flag string) (Set, bool) {
 	}
 
 	return 0, false
+}
+
+func DescribeFlag(flag string) string {
+	if name, isBuiltIn := tr.CapabilityNames[flag]; isBuiltIn {
+		return name
+	}
+
+	return fmt.Sprintf(tr.CustomCapability, flag)
 }
 
 func Parse(flags string) (Set, error) {

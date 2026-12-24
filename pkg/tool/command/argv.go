@@ -72,8 +72,8 @@ func attemptArgv(
 	if ctx.Err() != nil {
 		return argvAttempt{err: stop.NotRun(ctx)}
 	}
-	if declaration.Group != "" && (options.IsGroupAllowed == nil || !options.IsGroupAllowed(declaration.Group)) {
-		return argvAttempt{err: groupWithheld(declaration)}
+	if err := refuse(declaration, options); err != nil {
+		return argvAttempt{err: err}
 	}
 
 	process, err := launch(ctx, execution{

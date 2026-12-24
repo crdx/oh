@@ -325,6 +325,7 @@ golden:
         ./internal/app/onboarding \
         ./internal/app/painter \
         ./internal/app/preview \
+        ./internal/app/projectgrant \
         ./internal/app/segment/subUsage \
         ./internal/app/sessions \
         ./internal/app/sessions/picker \

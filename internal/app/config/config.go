@@ -90,6 +90,8 @@ type Config struct {
 
 	Experimental map[string]any `toml:"experimental"`
 
+	projectRequest       ProjectRequest
+	approvedTools        []ProjectTool
 	fallback             *toml.MetaData
 	sources              []sourceMetadata
 	snippetFileSnapshots map[string]snapshot
@@ -587,11 +589,7 @@ func (self Config) getSourceDirectory(keys ...string) string {
 	return ""
 }
 
-func readConfigVersion(data []byte, isOverride bool) (int, error) {
-	if isOverride {
-		return Format, nil
-	}
-
+func readConfigVersion(data []byte) (int, error) {
 	version, err := format.ReadTOML(data)
 	if err != nil {
 		return 0, err
@@ -667,7 +665,7 @@ func loadSnapshots(sources []sourceSnapshot) (Config, error) {
 	if err != nil {
 		return config, err
 	}
-	if _, _, err := caps.ParseWithGroups(string(config.Defaults.Caps), toolGroups.CustomFlags()); err != nil {
+	if _, _, err := caps.ParseWithGroups(string(config.Defaults.Caps)+config.projectRequest.Caps, toolGroups.CustomFlags()); err != nil {
 		return config, fmt.Errorf("%s.caps: %w", defaultSetting, err)
 	}
 
@@ -685,7 +683,11 @@ func applySnapshot(config *Config, source sourceSnapshot) error {
 		return fmt.Errorf("%s: %w", displayPath, source.snapshot.failure)
 	}
 
-	version, err := readConfigVersion(source.snapshot.data, source.source.IsOverride)
+	if source.source.IsOverride {
+		return applyOverride(config, source.source, displayPath, source.snapshot.data)
+	}
+
+	version, err := readConfigVersion(source.snapshot.data)
 	switch {
 	case err != nil:
 		return fmt.Errorf("%s: %w", displayPath, err)
@@ -715,10 +717,8 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 	if !source.isVersioned() {
 		config.Version = previousVersion
 	}
-	if source.IsOverride {
-		if err := refuseWorkspaceSettings(meta); err != nil {
-			return fmt.Errorf("%s: %w", displayPath, err)
-		}
+	if meta.IsDefined(defaultSetting, "caps") {
+		config.projectRequest.Caps = ""
 	}
 
 	config.sources = append(config.sources, sourceMetadata{source: source, path: displayPath, meta: &meta})
@@ -993,18 +993,24 @@ var settingsAWorkspaceMayNotSet = []string{
 	"editor",
 	experimentalSetting,
 	"provider",
-	grantsSetting,
-	"skill",
-	toolsSetting,
+	grantsSetting + ".deny",
+	forwardHostnameSetting,
 }
 
-func refuseWorkspaceSettings(meta toml.MetaData) error {
+func refuseWorkspaceSettings(data []byte, userTools map[string]ToolConfig) error {
+	var document map[string]any
+	meta, err := toml.Decode(string(data), &document)
+	if err != nil {
+		return err
+	}
+
 	for _, key := range meta.Keys() {
 		if !meta.IsDefined(key...) || (meta.Type(key...) == "Hash" && len(key) < 2) {
 			continue
 		}
 
-		if slices.Contains(settingsAWorkspaceMayNotSet, key[0]) || key.String() == forwardHostnameSetting {
+		if slices.Contains(settingsAWorkspaceMayNotSet, key[0]) || slices.Contains(settingsAWorkspaceMayNotSet, key.String()) ||
+			isProjectToolRefused(key, userTools) {
 			return fmt.Errorf(tr.WorkspaceOverride, key.String(), "oh.toml")
 		}
 	}
