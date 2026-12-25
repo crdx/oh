@@ -678,15 +678,14 @@ const (
 // The approval question for a tool or a command. The lapse comes before the time that remains, as
 // in "denies in 1m". The options show from left to right in this order.
 const (
-	ProxyQuestion         = "Let this command reach %s?" // above a command that asks the proxy for a host, as in "Let this command reach example.com:443?"
-	LookupQuestion        = "Look this up on the web?"   // above a web lookup
-	FetchQuestion         = "Fetch this page?"           // above the address of a page to fetch
-	CustomToolQuestion    = "Run the %s tool?"           // above the arguments of a custom tool, as in "Run the commit tool?"
-	ApprovalLapse         = "denies"                     // before the time left, as in "denies in 1m"
-	DenyOption            = "Deny"                       // the first option
-	AllowOnceOption       = "Allow"                      // the second option, and the default
-	AllowForMinutesOption = "Allow for 5m"               // the third option, which approves for 5 minutes
-	AllowForSessionOption = "Allow for session"          // the fourth option, which approves until oh quits
+	DestinationQuestion   = "Allow %s?"                // above a command or page that would reach a host, as in "Allow example.com:443?"
+	LookupQuestion        = "Look this up on the web?" // above a web lookup
+	CustomToolQuestion    = "Run the %s tool?"         // above the arguments of a custom tool, as in "Run the commit tool?"
+	ApprovalLapse         = "denies"                   // before the time left, as in "denies in 1m"
+	DenyOption            = "Deny"                     // the first option
+	AllowOnceOption       = "Allow"                    // the second option, and the default
+	AllowForMinutesOption = "Allow for 5m"             // the third option, which approves for 5 minutes
+	AllowForSessionOption = "Allow for session"        // the fourth option, which approves until oh quits
 )
 
 // The countdown above a question that lapses. The first %s is the lapse, such as "denies" or

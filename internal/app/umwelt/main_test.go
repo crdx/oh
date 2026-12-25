@@ -869,7 +869,7 @@ var questionNotificationScenarios = map[string]questionNotificationScenario{
 const (
 	notifiedFetchLabel        = "Fetch this page?"
 	notifiedFetchAddress      = "https://example.com/news"
-	notifiedCurlLabel         = "Let this command reach example.com:443?"
+	notifiedCurlLabel         = "Allow example.com:443?"
 	notifiedCurlCommand       = "curl -sI https://example.com"
 	notificationEscapeOpening = "\x1b]99;;"
 	notificationEscapeClosing = "\x1b\\"
@@ -1177,7 +1177,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 				nil,
 				key.Key{Code: key.Rune, Value: 'c', Mod: key.Ctrl},
 			)
-			if err := <-firstResult; err == nil || err.Error() != tool.Refused(deniedApproval).Error() {
+			if err := <-firstResult; err == nil || err.Error() != tool.Refused(fetchApproval.denial).Error() {
 				t.Fatalf("ctrl+c did not cancel the first approval: %v", err)
 			}
 		case firstApprovalLapse:
@@ -10197,7 +10197,7 @@ func newRig(t *testing.T, openScreen func(*strings.Builder, string) *output.Scre
 	tools = append(
 		tools,
 		lookup.New(func() bool { return true }, allowApproval, sessionGoldenSearcher{}),
-		fetch.New(func() bool { return true }, allowApproval, saveTestHTML),
+		fetch.New(func() bool { return true }, allowDestination, saveTestHTML),
 	)
 	log := testLog(t)
 
@@ -10475,7 +10475,7 @@ func replayAfterAQuestion(t *testing.T, entries []replayEntry) string {
 		result := make(chan error, 1)
 		go func() {
 			result <- question.Confirm(t.Context(), broker, question.Confirmation{
-				Label:    "Let this command reach example.com:443?",
+				Label:    "Allow example.com:443?",
 				Detail:   "grep prompt *.go",
 				Language: "bash",
 			})
@@ -13289,7 +13289,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		}
 		go func() {
 			_ = question.Confirm(t.Context(), broker, question.Confirmation{
-				Label:    "Let this command reach example.com:443?",
+				Label:    "Allow example.com:443?",
 				Detail:   command,
 				Language: "bash",
 			})
@@ -13306,7 +13306,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		defer cancelQuestion()
 		go func() {
 			_ = question.Confirm(questionContext, broker, question.Confirmation{
-				Label:    "Let this command reach example.com:443?",
+				Label:    "Allow example.com:443?",
 				Intent:   "Checking what the status endpoint reports",
 				Detail:   "curl https://example.com/status",
 				Language: "bash",
@@ -13424,7 +13424,7 @@ func drawApprovalTallerThanTheTerminal(
 
 	go func() {
 		_ = question.Confirm(t.Context(), broker, question.Confirmation{
-			Label:    "Let this command reach example.com:443?",
+			Label:    "Allow example.com:443?",
 			Detail:   command,
 			Language: "bash",
 		})
@@ -13478,7 +13478,7 @@ func drawApprovalDuringACall(
 		result := make(chan error, 1)
 		go func() {
 			result <- question.Confirm(t.Context(), broker, question.Confirmation{
-				Label:    "Let this command reach example.com:443?",
+				Label:    "Allow example.com:443?",
 				Detail:   "curl https://example.com/status",
 				Language: "bash",
 			})
@@ -18343,7 +18343,7 @@ func newSessionGoldenTools(
 			tools = append(
 				tools,
 				lookup.New(func() bool { return !specification.LookupWithheld }, allowApproval, searcher),
-				fetch.New(func() bool { return !specification.FetchWithheld }, allowApproval, saveTestHTML),
+				fetch.New(func() bool { return !specification.FetchWithheld }, allowDestination, saveTestHTML),
 			)
 			continue
 		}
@@ -18863,6 +18863,8 @@ func newSessionGoldenShell(t *testing.T, grantedCaps caps.Set, isYolo bool) tool
 }
 
 func allowApproval(context.Context, string) error { return nil }
+
+func allowDestination(context.Context, string, string, string) error { return nil }
 
 func saveTestHTML([]byte) (string, error) {
 	return "/state/sessions/tame-impala/drops/fetch-test.html", nil
@@ -24718,7 +24720,7 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 	defer cancelQuestion()
 	result := make(chan error, 1)
 	confirmation := question.Confirmation{
-		Label:    "Let this command reach example.com:443?",
+		Label:    "Allow example.com:443?",
 		Intent:   "Checking a fixed generic browser header",
 		Detail:   "curl -I https://example.com",
 		Language: "bash",

@@ -38,23 +38,10 @@ type fetchedPage struct {
 	statusCode int
 }
 
-func defaultClient() *http.Client {
-	return &http.Client{Timeout: fetchTimeout, Transport: publicTransport()}
-}
-
 func New(
 	isAllowed func() bool,
-	approve func(context.Context, string) error,
+	approve func(ctx context.Context, address string, host string, port string) error,
 	saveRawHTML func([]byte) (string, error),
-) tool.Tool {
-	return newTool(isAllowed, approve, saveRawHTML, defaultClient())
-}
-
-func newTool(
-	isAllowed func() bool,
-	approve func(context.Context, string) error,
-	saveRawHTML func([]byte) (string, error),
-	client *http.Client,
 ) tool.Tool {
 	return tool.Implement(
 		tool.Definition{
@@ -76,11 +63,15 @@ func newTool(
 			if ctx.Err() != nil {
 				return "", tool.ToolCallMetrics{}, stop.NotRun(ctx)
 			}
-			if err := approve(ctx, args.URL); err != nil {
-				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
-			}
-
+			var refusal error
+			client := clientThrough(func(ctx context.Context, host string, port string) error {
+				refusal = approve(ctx, args.URL, host, port)
+				return refusal
+			})
 			page, err := fetchPage(ctx, client, args.URL)
+			if refusal != nil {
+				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, refusal)
+			}
 			if err != nil {
 				return "", tool.ToolCallMetrics{}, stop.ErrorFrom(ctx, "the fetch", err)
 			}

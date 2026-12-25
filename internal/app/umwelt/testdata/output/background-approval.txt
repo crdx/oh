@@ -84,7 +84,7 @@ Task `bash-1` failed after 0.0s: The tool call did not run (no user to ask for a
 
 === approved after waiting ===
 Initial status: bash-1: waiting for user approval
-Prompt: Let this command reach example.com:443?
+Prompt: Allow example.com:443?
 After prompt: bash-1: running
 Settled status: bash-1: done
 
@@ -118,7 +118,7 @@ ok
 
 === approved immediately ===
 Initial status: bash-1: waiting for user approval
-Prompt: Let this command reach example.com:443?
+Prompt: Allow example.com:443?
 After prompt: bash-1: running
 Settled status: bash-1: done
 
@@ -152,7 +152,7 @@ ok
 
 === cancelled ===
 Initial status: bash-1: waiting for user approval
-Prompt: Let this command reach example.com:443?
+Prompt: Allow example.com:443?
 After prompt: bash-1: failed — The tool call did not run (user denied it example.com:443).
 Settled status: bash-1: failed — The tool call did not run (user denied it example.com:443).
 
@@ -174,7 +174,7 @@ Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did
 
 === denied ===
 Initial status: bash-1: waiting for user approval
-Prompt: Let this command reach example.com:443?
+Prompt: Allow example.com:443?
 After prompt: bash-1: failed — The tool call did not run (user denied it example.com:443).
 Settled status: bash-1: failed — The tool call did not run (user denied it example.com:443).
 
@@ -196,7 +196,7 @@ Task `bash-1` failed after 0.0s; waited 44s for user approval: The tool call did
 
 === expired ===
 Initial status: bash-1: waiting for user approval
-Prompt: Let this command reach example.com:443?
+Prompt: Allow example.com:443?
 After prompt: bash-1: failed — The tool call did not run (approval unanswered after 44s).
 Settled status: bash-1: failed — The tool call did not run (approval unanswered after 44s).
 

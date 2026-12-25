@@ -1,6 +1,6 @@
 === counting once the person is idle ===
 ─────────────────────────────────────────── denies in 4m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ some page
 
@@ -8,7 +8,7 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === paused while the person is active ===
 ────────────────────────────────────── denies in 5m (paused) ───────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ some page
 

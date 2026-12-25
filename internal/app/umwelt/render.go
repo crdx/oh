@@ -137,7 +137,7 @@ func renderTools(workspace *work.Space) []tool.Tool {
 			true,
 		),
 		lookup.New(func() bool { return true }, refuseRenderCall, nil),
-		fetch.New(func() bool { return true }, refuseRenderCall, nil),
+		fetch.New(func() bool { return true }, func(context.Context, string, string, string) error { return errRenderRunsNoTools }, nil),
 	)
 }
 

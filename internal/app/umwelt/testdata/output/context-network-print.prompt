@@ -40,6 +40,7 @@
 - By default, the host's loopback interface and external networks are unreachable
 - The lookup tool is refused; do not call it
 - The fetch tool is granted external network access
+- Fetch shares its allow list with network=proxy
 - The bash tool takes network=loopback (the default) or network=proxy
 - A network=proxy call stays on the private loopback, with http_proxy and https_proxy set to a proxy beyond it
 - Through the proxy it reaches the hosts the user allows: on the internet by name, and on the user's machine as host.oh.internal

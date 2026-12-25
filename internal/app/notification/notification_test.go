@@ -103,7 +103,7 @@ func TestQuestionNotificationNamesTheWorkspaceAndAsksTheQuestion(t *testing.T) {
 	capturePath := fakeNotifySend(t)
 
 	question := question.Confirmation{
-		Label:  "Let this command reach example.com:443?",
+		Label:  "Allow example.com:443?",
 		Detail: "curl example.com",
 	}.Question()
 
@@ -125,7 +125,7 @@ func TestQuestionNotificationNamesTheWorkspaceAndAsksTheQuestion(t *testing.T) {
 		"--print-id",
 		"--",
 		"oh — io",
-		"Let this command reach example.com:443?",
+		"Allow example.com:443?",
 		"curl example.com",
 	}
 	if !slices.Equal(got, want) {

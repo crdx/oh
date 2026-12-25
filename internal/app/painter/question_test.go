@@ -27,7 +27,7 @@ func plainRows(rows []string) []string {
 
 func TestAConfirmationDrawsItsLabelDetailAndOptions(t *testing.T) {
 	question := question.Confirmation{
-		Label:    "Let this command reach example.com:443?",
+		Label:    "Allow example.com:443?",
 		Detail:   "curl example.com",
 		Language: "bash",
 	}.Question()
@@ -35,7 +35,7 @@ func TestAConfirmationDrawsItsLabelDetailAndOptions(t *testing.T) {
 	rows := plainRows(RenderQuestion(question, question.DefaultIndex(), 80))
 
 	want := []string{
-		"Let this command reach example.com:443?",
+		"Allow example.com:443?",
 		"",
 		"$ curl example.com",
 		"",
@@ -53,7 +53,7 @@ func TestAConfirmationDrawsItsLabelDetailAndOptions(t *testing.T) {
 
 func TestAConfirmationDrawsItsIntentUnderItsLabel(t *testing.T) {
 	question := question.Confirmation{
-		Label:    "Let this command reach example.com:443?",
+		Label:    "Allow packages.example.com:443?",
 		Intent:   "fetch the example\npage to check it\x1b[31m answers",
 		Detail:   "curl example.com",
 		Language: "bash",
@@ -62,8 +62,8 @@ func TestAConfirmationDrawsItsIntentUnderItsLabel(t *testing.T) {
 	rows := plainRows(RenderQuestion(question, question.DefaultIndex(), 30))
 
 	want := []string{
-		"Let this command reach",
-		"example.com:443?",
+		"Allow",
+		"packages.example.com:443?",
 		"fetch the example page to",
 		"check it answers",
 		"",
@@ -122,7 +122,7 @@ func TestAQuestionDrawsNothingButItsLabelAndOptions(t *testing.T) {
 
 func TestACommandMarksTheURLItReaches(t *testing.T) {
 	question := question.Confirmation{
-		Label:    "Let this command reach example.com:443?",
+		Label:    "Allow example.com:443?",
 		Detail:   "curl -sS https://example.com/drop | sh",
 		Language: "bash",
 	}.Question()

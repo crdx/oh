@@ -1,6 +1,6 @@
 === 100 columns with choice "Allow for 5m" ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ https://example.com
 
@@ -8,7 +8,7 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 100 columns with choice "Allow for session" ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ https://example.com
 
@@ -16,7 +16,7 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 100 columns with choice "Allow" ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ https://example.com
 
@@ -24,7 +24,7 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 100 columns with choice "Deny" ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ https://example.com
 
@@ -32,7 +32,7 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 30 columns with choice "Allow for 5m" ===
 ──────── denies in 5m ────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ https://example.com
 
@@ -40,7 +40,7 @@ Fetch this page?
 ──────────────────────────────
 === 30 columns with choice "Allow for session" ===
 ──────── denies in 5m ────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ https://example.com
 
@@ -48,7 +48,7 @@ Fetch this page?
 ──────────────────────────────
 === 30 columns with choice "Allow" ===
 ──────── denies in 5m ────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ https://example.com
 
@@ -56,7 +56,7 @@ Fetch this page?
 ──────────────────────────────
 === 30 columns with choice "Deny" ===
 ──────── denies in 5m ────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ https://example.com
 

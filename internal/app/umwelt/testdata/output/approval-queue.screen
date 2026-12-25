@@ -4,7 +4,7 @@ Keep this draft until the last approval.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === after the first is answered ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ second page
 
@@ -12,7 +12,7 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === after the first is cancelled with ^C ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ second page
 
@@ -20,7 +20,7 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === after the first lapses ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ second page
 
@@ -40,7 +40,7 @@ Keep this draft until the last approval.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === in a batch, after the first is answered ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ second page
 
@@ -48,7 +48,7 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === in a batch, after the first is cancelled with ^C ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Fetch this page?
+Allow example.com:443?
 
 ❯ second page
 

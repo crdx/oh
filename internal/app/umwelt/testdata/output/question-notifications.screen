@@ -44,7 +44,7 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === next question arriving in focus ===
 ────────────────────────────────────── auto-denies in 4m 45s ───────────────────────────────────────
-Let this command reach example.com:443?
+Allow example.com:443?
 
 ❯ curl -sI https://example.com
 
@@ -52,7 +52,7 @@ Let this command reach example.com:443?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === next question arriving while away ===
 ────────────────────────────────────── auto-denies in 4m 45s ───────────────────────────────────────
-Let this command reach example.com:443?
+Allow example.com:443?
 
 ❯ curl -sI https://example.com
 

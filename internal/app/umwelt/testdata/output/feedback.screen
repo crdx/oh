@@ -18,7 +18,7 @@
 Checking what the status endpoint reports $ curl https://example.com/status ✦· 7s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Let this command reach example.com:443?
+Allow example.com:443?
 
 $ curl https://example.com/status
 
@@ -27,7 +27,7 @@ $ curl https://example.com/status
 === approval taller than the terminal ===
 the conversation this question stands over
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Let this command reach example.com:443?
+Allow example.com:443?
 
 ⋮ 24 more lines
 
@@ -41,7 +41,7 @@ Let this command reach example.com:443?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === chained command approval ===
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Let this command reach example.com:443?
+Allow example.com:443?
 
 $ cd /tmp &&
     curl -sS https://example.com/a/long/path | jq -r .name &&
@@ -100,7 +100,7 @@ $ /opt/toolbox/notes.py --action add --text 'the toolbox works' --tag oh --tag t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === heredoc approval ===
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-Let this command reach example.com:443?
+Allow example.com:443?
 
 $ cat << EOF > /tmp/note.txt
     keep every word
@@ -118,7 +118,7 @@ $ cat << EOF > /tmp/note.txt
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === network approval ===
 ──────────────────────────────────────── auto-denies in 1m ─────────────────────────────────────────
-Let this command reach example.com:443?
+Allow example.com:443?
 Checking what the status endpoint reports
 
 $ curl https://example.com/status

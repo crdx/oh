@@ -28,6 +28,11 @@ import (
 	"crdx.org/oh/pkg/ui/style"
 )
 
+var (
+	fetchApproval      = destinationApproval("", "example.com:443")
+	localFetchQuestion = fmt.Sprintf(tr.DestinationQuestion, "127.0.0.1:80")
+)
+
 func allowApprovalOnce(chat *App) {
 	chat.question.cursor = onceApprovalIndex
 	chat.answerQuestion(key.Key{Code: key.Enter})
@@ -98,7 +103,7 @@ func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 	}))
 	writeRigConfig(t, rig, "[tool.lookup]\npermission = \"ask\"\n")
 	session := rig.start("--yolo", "-m", "opencode-go/fake", "-c", "l", "fetch two pages, then look one up")
-	session.waitForDrawn(tr.FetchQuestion, 1)
+	session.waitForDrawn(localFetchQuestion, 1)
 	session.typeText("\t")
 	session.waitForShown("[" + tr.AllowForMinutesOption + "]")
 	session.typeText(pressEnter)
@@ -110,16 +115,16 @@ func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 	session.waitFor("The backgrounded lookup was denied.")
 	session.typeText("/grants" + pressEnter + pressEnd)
 	session.waitFor(tr.ApprovedHeading)
-	session.requireShown("tool:fetch")
+	session.requireShown("proxy:127.0.0.1:80")
 	session.typeAndSettle(pressEscape)
 	session.typeAndSettle("/revoke ")
-	session.requireShown("tool:fetch")
-	session.typeText("tool:fetch" + pressEnter)
-	session.waitFor("Revoked the approval for tool:fetch.")
+	session.requireShown("proxy:127.0.0.1:80")
+	session.typeText("proxy:127.0.0.1:80" + pressEnter)
+	session.waitFor("Revoked the approval for proxy:127.0.0.1:80.")
 	session.typeAndSettle(pressEscape)
-	questionCount := session.Count(tr.FetchQuestion)
+	questionCount := session.Count(localFetchQuestion)
 	session.typeText("check again" + pressEnter)
-	session.waitForDrawn(tr.FetchQuestion, questionCount+1)
+	session.waitForDrawn(localFetchQuestion, questionCount+1)
 	session.typeText("\t\t")
 	session.waitForShown("[" + tr.AllowForSessionOption + "]")
 	session.typeText(pressEnter)
@@ -127,17 +132,17 @@ func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 	session.typeText("/grants" + pressEnter + pressEnd)
 	session.waitFor("until you quit")
 	session.typeAndSettle(pressEscape)
-	forgetCount := session.Count("Revoked the approval for tool:fetch.")
-	session.typeText("/revoke tool:fetch" + pressEnter)
-	session.waitForCount("Revoked the approval for tool:fetch.", forgetCount+1)
+	forgetCount := session.Count("Revoked the approval for proxy:127.0.0.1:80.")
+	session.typeText("/revoke proxy:127.0.0.1:80" + pressEnter)
+	session.waitForCount("Revoked the approval for proxy:127.0.0.1:80.", forgetCount+1)
 	session.typeAndSettle(pressEscape)
-	questionCount = session.Count(tr.FetchQuestion)
+	questionCount = session.Count(localFetchQuestion)
 	session.typeText("check after revocation" + pressEnter)
-	session.waitForDrawn(tr.FetchQuestion, questionCount+1)
+	session.waitForDrawn(localFetchQuestion, questionCount+1)
 	session.waitForShown("[" + tr.AllowOnceOption + "]")
-	questionCount = session.Count(tr.FetchQuestion)
+	questionCount = session.Count(localFetchQuestion)
 	session.typeText(pressEnter)
-	session.waitForDrawn(tr.FetchQuestion, questionCount+1)
+	session.waitForDrawn(localFetchQuestion, questionCount+1)
 	session.waitForShown("Truro")
 	session.typeText(pressLeft)
 	session.waitForShown("[" + tr.DenyOption + "]")
@@ -248,10 +253,9 @@ func TestApprovalKindsUseConsistentRevocationKeys(t *testing.T) {
 		approval approval
 		key      string
 	}{
-		{approval: fetchApproval, key: "tool:fetch"},
 		{approval: lookupApproval, key: "tool:lookup"},
 		{approval: customToolApproval("commit"), key: "tool:commit"},
-		{approval: destinationApproval("example.com:443"), key: "proxy:example.com:443"},
+		{approval: fetchApproval, key: "proxy:example.com:443"},
 	} {
 		t.Run(test.key, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -437,7 +441,7 @@ func TestSwitchingSessionsKeepsRememberedApprovalsAndModelHistorySeparate(t *tes
 				},
 			}))
 			session := rig.start("--yolo", "-m", "opencode-go/fake", oldMessage)
-			prompt := tr.FetchQuestion
+			prompt := localFetchQuestion
 			session.waitForDrawn(prompt, 1)
 			session.typeText("\t\t")
 			session.waitForShown("[" + tr.AllowForSessionOption + "]")

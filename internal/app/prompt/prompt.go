@@ -695,6 +695,9 @@ func networkToolRules(data environmentContextTemplateData) []string {
 	if data.FetchOffered {
 		lines = append(lines, "- The fetch tool is "+lookupAccess(data.NetworkGranted)+
 			grantHint(data.NetworkGranted, data.Conditions.Interactive, caps.Network, "network access"))
+		if data.NetworkGranted {
+			lines = append(lines, "- Fetch shares its allow list with network=proxy")
+		}
 	}
 
 	return lines

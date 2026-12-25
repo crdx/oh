@@ -92,45 +92,7 @@ func (self *Proxy) passOf(request *http.Request) (Approve, bool) {
 	return approve, isAdmitted
 }
 
-func (self Approve) tunnel(writer http.ResponseWriter, request *http.Request) {
-	destination, err := self.dial(request.Context(), request.Host)
-	if err != nil {
-		http.Error(writer, err.Error(), http.StatusForbidden)
-		return
-	}
-	defer func() { _ = destination.Close() }()
-
-	client, clientBuffer, err := http.NewResponseController(writer).Hijack()
-	if err != nil {
-		return
-	}
-	defer func() { _ = client.Close() }()
-
-	if _, err := clientBuffer.WriteString("HTTP/1.1 200 Connection established\r\n\r\n"); err != nil {
-		return
-	}
-	if err := clientBuffer.Flush(); err != nil {
-		return
-	}
-
-	join(client, clientBuffer.Reader, destination)
-}
-
-func (self Approve) forward(writer http.ResponseWriter, request *http.Request) {
-	forwarder := &httputil.ReverseProxy{
-		Rewrite: func(*httputil.ProxyRequest) {},
-		Transport: &http.Transport{
-			DialContext:       func(ctx context.Context, _ string, address string) (net.Conn, error) { return self.dial(ctx, address) },
-			DisableKeepAlives: true,
-		},
-		ErrorHandler: func(writer http.ResponseWriter, _ *http.Request, err error) {
-			http.Error(writer, err.Error(), http.StatusForbidden)
-		},
-	}
-	forwarder.ServeHTTP(writer, request)
-}
-
-func (self Approve) dial(ctx context.Context, address string) (net.Conn, error) {
+func (self Approve) Dial(ctx context.Context, _ string, address string) (net.Conn, error) {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {
 		return nil, err
@@ -172,6 +134,44 @@ func (self Approve) dial(ctx context.Context, address string) (net.Conn, error) 
 		failures = append(failures, err)
 	}
 	return nil, errors.Join(failures...)
+}
+
+func (self Approve) tunnel(writer http.ResponseWriter, request *http.Request) {
+	destination, err := self.Dial(request.Context(), "tcp", request.Host)
+	if err != nil {
+		http.Error(writer, err.Error(), http.StatusForbidden)
+		return
+	}
+	defer func() { _ = destination.Close() }()
+
+	client, clientBuffer, err := http.NewResponseController(writer).Hijack()
+	if err != nil {
+		return
+	}
+	defer func() { _ = client.Close() }()
+
+	if _, err := clientBuffer.WriteString("HTTP/1.1 200 Connection established\r\n\r\n"); err != nil {
+		return
+	}
+	if err := clientBuffer.Flush(); err != nil {
+		return
+	}
+
+	join(client, clientBuffer.Reader, destination)
+}
+
+func (self Approve) forward(writer http.ResponseWriter, request *http.Request) {
+	forwarder := &httputil.ReverseProxy{
+		Rewrite: func(*httputil.ProxyRequest) {},
+		Transport: &http.Transport{
+			DialContext:       self.Dial,
+			DisableKeepAlives: true,
+		},
+		ErrorHandler: func(writer http.ResponseWriter, _ *http.Request, err error) {
+			http.Error(writer, err.Error(), http.StatusForbidden)
+		},
+	}
+	forwarder.ServeHTTP(writer, request)
 }
 
 func reachable(host string, addresses []netip.Addr) []netip.Addr {

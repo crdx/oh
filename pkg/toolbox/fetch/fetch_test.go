@@ -24,7 +24,7 @@ const testHTML = `<!DOCTYPE html>
 </body>
 </html>`
 
-func allowFetch(context.Context, string) error { return nil }
+func allowFetch(context.Context, string, string, string) error { return nil }
 
 func saveTestHTML([]byte) (string, error) {
 	return "/session/drops/fetch-test.html", nil
@@ -36,7 +36,7 @@ func TestACancelledFetchStopsBeforeTheRequest(t *testing.T) {
 		wasReached = true
 	}))
 	defer server.Close()
-	call, err := newTool(func() bool { return true }, allowFetch, saveTestHTML, server.Client()).
+	call, err := New(func() bool { return true }, allowFetch, saveTestHTML).
 		Parse(`{"url":"` + server.URL + `","type":"text"}`)
 	if err != nil {
 		t.Fatal(err)
@@ -121,14 +121,13 @@ func TestFetchSavesRawHTMLAndReturnsItsPathForEverySupportedFormat(t *testing.T)
 
 	for _, format := range []string{"raw", "clean_html", "text", "markdown"} {
 		var savedHTML []byte
-		call, err := newTool(
+		call, err := New(
 			func() bool { return true },
 			allowFetch,
 			func(contents []byte) (string, error) {
 				savedHTML = append(savedHTML[:0], contents...)
 				return "/session/drops/fetch-test.html", nil
 			},
-			server.Client(),
 		).Parse(`{"url":"` + server.URL + `","type":"` + format + `"}`)
 		if err != nil {
 			t.Fatal(err)
@@ -207,14 +206,13 @@ func TestFetchReportsHTTPFailures(t *testing.T) {
 	defer server.Close()
 
 	var savedHTML []byte
-	call, err := newTool(
+	call, err := New(
 		func() bool { return true },
 		allowFetch,
 		func(contents []byte) (string, error) {
 			savedHTML = append(savedHTML, contents...)
 			return "/session/drops/fetch-error.html", nil
 		},
-		server.Client(),
 	).Parse(`{"url":"` + server.URL + `","type":"text"}`)
 	if err != nil {
 		t.Fatal(err)
@@ -238,11 +236,10 @@ func TestFetchReportsWhenRawHTMLCannotBeSaved(t *testing.T) {
 	}))
 	defer server.Close()
 
-	call, err := newTool(
+	call, err := New(
 		func() bool { return true },
 		allowFetch,
 		func([]byte) (string, error) { return "", saveFailure },
-		server.Client(),
 	).Parse(`{"url":"` + server.URL + `","type":"markdown"}`)
 	if err != nil {
 		t.Fatal(err)
@@ -273,7 +270,7 @@ func TestFetchIsRefusedWithoutNetworkAccess(t *testing.T) {
 	}))
 	defer server.Close()
 
-	call, err := newTool(func() bool { return false }, allowFetch, saveTestHTML, server.Client()).
+	call, err := New(func() bool { return false }, allowFetch, saveTestHTML).
 		Parse(`{"url":"` + server.URL + `","type":"text"}`)
 	if err != nil {
 		t.Fatal(err)
@@ -291,7 +288,7 @@ func TestFetchReportsAPageWithNoContent(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	defer server.Close()
 
-	call, err := newTool(func() bool { return true }, allowFetch, saveTestHTML, server.Client()).
+	call, err := New(func() bool { return true }, allowFetch, saveTestHTML).
 		Parse(`{"url":"` + server.URL + `","type":"text"}`)
 	if err != nil {
 		t.Fatal(err)
@@ -314,14 +311,13 @@ func TestARefusedFetchReachesNothing(t *testing.T) {
 	defer server.Close()
 
 	asked := ""
-	call, err := newTool(
+	call, err := New(
 		func() bool { return true },
-		func(_ context.Context, address string) error {
+		func(_ context.Context, address string, _ string, _ string) error {
 			asked = address
 			return refusal
 		},
 		saveTestHTML,
-		server.Client(),
 	).Parse(`{"url":"` + server.URL + `","type":"text"}`)
 	if err != nil {
 		t.Fatal(err)

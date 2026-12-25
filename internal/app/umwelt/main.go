@@ -127,16 +127,10 @@ type approval struct {
 	denial   string
 }
 
-var (
-	lookupApproval = approval{
-		key:   "tool:lookup",
-		label: tr.LookupQuestion,
-	}
-	fetchApproval = approval{
-		key:   "tool:fetch",
-		label: tr.FetchQuestion,
-	}
-)
+var lookupApproval = approval{
+	key:   "tool:lookup",
+	label: tr.LookupQuestion,
+}
 
 func (self approval) ask(
 	ctx context.Context,
@@ -214,17 +208,27 @@ func approveDestination(
 	host string,
 	port string,
 ) error {
-	gate := destinationApproval(net.JoinHostPort(host, port))
-	prompt := gate.question(command)
+	return askDestination(ctx, broker, setting, destinationApproval("bash", net.JoinHostPort(host, port)), command, intent)
+}
+
+func askDestination(
+	ctx context.Context,
+	broker *question.Broker,
+	setting permission.Setting,
+	gate approval,
+	detail string,
+	intent string,
+) error {
+	prompt := gate.question(detail)
 	prompt.Intent = intent
 	return gate.askFor(ctx, broker, setting, prompt)
 }
 
-func destinationApproval(destination string) approval {
+func destinationApproval(language string, destination string) approval {
 	return approval{
 		key:      "proxy:" + destination,
-		label:    fmt.Sprintf(tr.ProxyQuestion, destination),
-		language: "bash",
+		label:    fmt.Sprintf(tr.DestinationQuestion, destination),
+		language: language,
 		denial:   "user denied it " + destination,
 	}
 }
@@ -1462,8 +1466,12 @@ func run(
 		),
 		fetch.New(
 			func() bool { return mode.Current().Has(caps.Network) },
-			func(ctx context.Context, address string) error {
-				return fetchApproval.ask(ctx, questionBroker, permissions.Fetch(), address)
+			func(ctx context.Context, address string, host string, port string) error {
+				if !mode.Current().Has(caps.Network) {
+					return fetch.ErrWithheld
+				}
+				gate := destinationApproval("", net.JoinHostPort(host, port))
+				return askDestination(ctx, questionBroker, permissions.Fetch(), gate, address, "")
 			},
 			dropKeeper.SaveHTML,
 		),

@@ -40,6 +40,7 @@
 - There is no network sandbox: everything runs on the host network
 - The lookup tool is refused; do not call it unless the user grants it with ctrl+x l
 - The fetch tool is granted external network access
+- Fetch shares its allow list with network=proxy
 
 # /tmp
 

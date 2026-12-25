@@ -1,52 +1,103 @@
 package fetch
 
 import (
+	"context"
+	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
-func TestARefusalNamesTheAddressAndWhatItIs(t *testing.T) {
-	err := refuseReservedAddress("tcp", "169.254.169.254:80", nil)
-	if err == nil {
-		t.Fatal("expected the metadata address to be refused")
-	}
-	for _, want := range []string{"169.254.169.254", "link-local"} {
-		if !strings.Contains(err.Error(), want) {
-			t.Errorf("expected the refusal to mention %q, got %v", want, err)
-		}
+func TestAFetchAsksAboutEveryDestinationItReaches(t *testing.T) {
+	landing := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+		_, _ = writer.Write([]byte(testHTML))
+	}))
+	defer landing.Close()
+	redirect := httptest.NewServer(http.RedirectHandler(landing.URL, http.StatusFound))
+	defer redirect.Close()
+
+	var mutex sync.Mutex
+	var asked []string
+	call, err := New(func() bool { return true }, func(_ context.Context, address string, host string, port string) error {
+		mutex.Lock()
+		defer mutex.Unlock()
+		asked = append(asked, address+" "+net.JoinHostPort(host, port))
+		return nil
+	}, saveTestHTML).Parse(`{"url":"` + redirect.URL + `","type":"text"}`)
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	if err := refuseReservedAddress("tcp", "93.184.216.34:443", nil); err != nil {
-		t.Errorf("expected a public address to be allowed, got %v", err)
+	if _, err := call.Exec(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{redirect.URL + " " + hostOf(t, redirect.URL), redirect.URL + " " + hostOf(t, landing.URL)}
+	if !slices.Equal(asked, want) {
+		t.Errorf("asked about %q, want %q", asked, want)
 	}
 }
 
-func TestFetchWillNotReachALoopbackService(t *testing.T) {
+func TestARefusedRedirectReachesNothingMore(t *testing.T) {
+	wasReached := false
+	landing := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		wasReached = true
+	}))
+	defer landing.Close()
+	redirect := httptest.NewServer(http.RedirectHandler(landing.URL, http.StatusFound))
+	defer redirect.Close()
+
+	refusal := errors.New("the user refused this destination")
+	call, err := New(func() bool { return true }, func(_ context.Context, _ string, host string, port string) error {
+		if net.JoinHostPort(host, port) == hostOf(t, landing.URL) {
+			return refusal
+		}
+		return nil
+	}, saveTestHTML).Parse(`{"url":"` + redirect.URL + `","type":"text"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := call.Exec(t.Context()); !errors.Is(err, refusal) {
+		t.Errorf("got %v, want the refusal", err)
+	}
+	if wasReached {
+		t.Error("the refused destination was reached")
+	}
+}
+
+func TestAFetchByNameNeverReachesTheHostsOwnNetwork(t *testing.T) {
 	service := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		_, _ = writer.Write([]byte("<html><body>an internal secret</body></html>"))
 	}))
 	defer service.Close()
+	_, port, _ := net.SplitHostPort(hostOf(t, service.URL))
 
-	output, err := fetchPage(t.Context(), defaultClient(), service.URL)
-	if err == nil {
-		t.Fatalf("expected the fetch to be refused, got %q", output.rawHTML)
+	call, err := New(func() bool { return true }, allowFetch, saveTestHTML).
+		Parse(`{"url":"http://localhost:` + port + `","type":"text"}`)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if !strings.Contains(err.Error(), "reaches only the public internet") {
-		t.Errorf("expected the refusal to say why, got %v", err)
+
+	output, err := call.Exec(t.Context())
+	if err == nil || !strings.Contains(err.Error(), "host.oh.internal") {
+		t.Errorf("got %v, want the fetch refused with the host's own name", err)
 	}
-	if strings.Contains(string(output.rawHTML), "an internal secret") {
-		t.Errorf("the loopback service was read: %q", output.rawHTML)
+	if strings.Contains(output.Output, "an internal secret") {
+		t.Errorf("the loopback service was read: %q", output.Output)
 	}
 }
 
-func TestEveryConnectionIsJudgedRatherThanTheFirstRequest(t *testing.T) {
-	transport := publicTransport()
-	if transport.DialContext == nil {
-		t.Fatal("the transport dials without the guard")
+func hostOf(t *testing.T, address string) string {
+	t.Helper()
+
+	parsed, err := url.Parse(address)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if transport.Proxy != nil {
-		t.Fatal("the transport can bypass the guard through a proxy")
-	}
+	return parsed.Host
 }

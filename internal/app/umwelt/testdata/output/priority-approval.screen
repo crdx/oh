@@ -1,7 +1,6 @@
 === 018 columns resolved=false ===
 ─── GPTA6 ─ 37% ──
-Let this command
-reach
+Allow
 example.com:443?
 Checking a fixed
 generic browser
@@ -19,8 +18,7 @@ $ curl -I
 ──────────────────
 === 019 columns resolved=false ===
  auto-denies in 1m
-Let this command
-reach
+Allow
 example.com:443?
 Checking a fixed
 generic browser
@@ -38,8 +36,7 @@ $ curl -I
 ───────────────────
 === 028 columns resolved=false ===
 ─ auto-denies in 1m ─ 37% ──
-Let this command reach
-example.com:443?
+Allow example.com:443?
 Checking a fixed generic
 browser header
 
@@ -54,7 +51,7 @@ $ curl -I
 ────────────────────────────
 === 048 columns resolved=false ===
  auto-denies in 1m ─ GPT Astra 6 ·▫▫▪·· ─ 37% ──
-Let this command reach example.com:443?
+Allow example.com:443?
 Checking a fixed generic browser header
 
 $ curl -I https://example.com
@@ -67,7 +64,7 @@ $ curl -I https://example.com
 ────────────────────────────────────────────────
 === 080 columns resolved=false ===
 ── ·✦· ─ rxw snlg c ── auto-denies in 1m ─ GPT Astra 6 ·▫▫▪·· ─ 37% 337K/922K ──
-Let this command reach example.com:443?
+Allow example.com:443?
 Checking a fixed generic browser header
 
 $ curl -I https://example.com
@@ -80,7 +77,7 @@ $ curl -I https://example.com
 ────────────────────────────────────────────────────────────────────────────────
 === 120 columns resolved=false ===
 ── ·✦· ─ rxw snlg c ─ fallback-1 ─ r[log] ──────── auto-denies in 1m ───────────── GPT Astra 6 ·▫▫▪·· ─ 37% 337K/922K ──
-Let this command reach example.com:443?
+Allow example.com:443?
 Checking a fixed generic browser header
 
 $ curl -I https://example.com

@@ -52,7 +52,7 @@ func newPasteQuestionRig(t *testing.T) *pasteQuestionRig {
 
 func (self *pasteQuestionRig) ask(ctx context.Context) {
 	go func() {
-		self.answer <- destinationApproval("example.com:443").ask(
+		self.answer <- destinationApproval("bash", "example.com:443").ask(
 			ctx, self.chat.question.broker, permission.Setting{Rule: permission.Ask}, "curl example.com",
 		)
 	}()
