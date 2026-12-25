@@ -103,7 +103,7 @@ func (self Approve) Dial(ctx context.Context, _ string, address string) (net.Con
 	}
 
 	if literal, err := netip.ParseAddr(host); err == nil && literal.Unmap().IsLinkLocalUnicast() {
-		return nil, fmt.Errorf("%s is a link-local address, which the proxy never reaches", host)
+		return nil, fmt.Errorf("%s is a link-local address, which the proxy never accesses", host)
 	}
 
 	if err := self(ctx, host, port); err != nil {
@@ -119,9 +119,9 @@ func (self Approve) Dial(ctx context.Context, _ string, address string) (net.Con
 		return nil, err
 	}
 
-	candidates := filterReachable(host, addresses)
+	candidates := filterAccessible(host, addresses)
 	if len(candidates) == 0 {
-		return nil, fmt.Errorf("%s is on the host's own network; reach the host as %s or by its address", host, HostName)
+		return nil, fmt.Errorf("%s is on the host's own network; access the host as %s or by its address", host, HostName)
 	}
 
 	var dialer net.Dialer
@@ -174,7 +174,7 @@ func (self Approve) forward(writer http.ResponseWriter, request *http.Request) {
 	forwarder.ServeHTTP(writer, request)
 }
 
-func filterReachable(host string, addresses []netip.Addr) []netip.Addr {
+func filterAccessible(host string, addresses []netip.Addr) []netip.Addr {
 	isLocal := host == HostName
 	if literal, err := netip.ParseAddr(host); err == nil {
 		isLocal = !isPublic(literal)

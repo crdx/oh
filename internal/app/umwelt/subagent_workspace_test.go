@@ -213,13 +213,13 @@ func TestAChildOfAnUnconfinedParentWorksInAnyHostDirectoryOutsideHostTmp(t *test
 	}
 }
 
-var childPromptSettings = config.Config{Grants: shell.Paths{
+var childPromptSettings = config.Config{Grants: config.Grants{Paths: shell.Paths{
 	Read: []string{"/srv/docs"},
 	Home: []string{"/users/person/.local/share/notes", "/etc/person"},
 	Exec: []string{"/opt"},
 	Path: []string{"/users/person/bin"},
 	Deny: []string{"/srv/docs/.env"},
-}}
+}}}
 
 func TestGoldenAChildIsToldWhatItCanDo(t *testing.T) {
 	configDirectory := t.TempDir()
@@ -303,7 +303,7 @@ func TestGoldenAChildIsToldWhatItCanDo(t *testing.T) {
 	farmReadable := childOptions{
 		userHome:      "/users/person",
 		scratchParent: "/state/farm/tame-impala",
-		settings:      config.Config{Grants: shell.Paths{Read: []string{"/state/farm"}}},
+		settings:      config.Config{Grants: config.Grants{Paths: shell.Paths{Read: []string{"/state/farm"}}}},
 	}
 	compareWithGolden(t, "subagent-prompt", ".txt", map[string]func() string{
 		"confined with a shell":                                    prompt(false, caps.Read|caps.Shell, childPromptTexts{}, plainBrief),

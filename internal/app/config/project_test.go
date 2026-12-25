@@ -152,6 +152,29 @@ func TestAnApprovedToolStopsRunningWhenItsScriptChanges(t *testing.T) {
 	}
 }
 
+func TestAProjectAsksForHosts(t *testing.T) {
+	project := newProject(t, "[grant]\nhost = [\"github.com\"]\n", "[grant]\nhost = [\"*.golang.org\"]\n")
+	settings := project.load()
+
+	if settings.Grants.Hosts.Allow("proxy.golang.org", "443") || !settings.Grants.Hosts.Allow("github.com", "443") {
+		t.Errorf("got hosts %q before approval", settings.Grants.Hosts)
+	}
+	approval := settings.WithApproval(settings.GetProjectRequest())
+	if !approval.Grants.Hosts.Allow("proxy.golang.org", "443") || !approval.Grants.Hosts.Allow("github.com", "443") {
+		t.Errorf("got hosts %q after approval", approval.Grants.Hosts)
+	}
+}
+
+func TestAHostGrantMustNameAHost(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	if err := writeConfigFile(path, "[grant]\nhost = [\"https://example.com/a\"]\n"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "grant.host") {
+		t.Errorf("got %v, want a refusal naming the setting", err)
+	}
+}
+
 func TestAProjectAsksForSkillsAndExcludesThemFreely(t *testing.T) {
 	project := newProject(t, "[skill]\ninclude = [\"mine\"]\nexclude = [\"old\"]\n",
 		"[skill]\ninclude = [\"skills\"]\nexclude = [\"unwanted\"]\n")

@@ -31,9 +31,9 @@ func saveTestHTML([]byte) (string, error) {
 }
 
 func TestACancelledFetchStopsBeforeTheRequest(t *testing.T) {
-	wasReached := false
+	wasAccessed := false
 	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
-		wasReached = true
+		wasAccessed = true
 	}))
 	defer server.Close()
 	call, err := New(func() bool { return true }, allowFetch, saveTestHTML).
@@ -51,8 +51,8 @@ func TestACancelledFetchStopsBeforeTheRequest(t *testing.T) {
 	if want := "The tool call did not run (user pressed escape)"; err.Error() != want {
 		t.Errorf("got %q, want %q", err, want)
 	}
-	if wasReached {
-		t.Error("the cancelled fetch reached the server")
+	if wasAccessed {
+		t.Error("the cancelled fetch accessed the server")
 	}
 }
 
@@ -262,10 +262,10 @@ func TestFetchIsAConcurrentTool(t *testing.T) {
 }
 
 func TestFetchIsRefusedWithoutNetworkAccess(t *testing.T) {
-	var wasReached bool
+	var wasAccessed bool
 
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
-		wasReached = true
+		wasAccessed = true
 		_, _ = writer.Write([]byte(testHTML))
 	}))
 	defer server.Close()
@@ -279,7 +279,7 @@ func TestFetchIsRefusedWithoutNetworkAccess(t *testing.T) {
 	if _, err := call.Exec(t.Context()); !errors.Is(err, ErrWithheld) {
 		t.Errorf("got %v, want %v", err, ErrWithheld)
 	}
-	if wasReached {
+	if wasAccessed {
 		t.Error("the page was fetched anyway")
 	}
 }
@@ -300,12 +300,12 @@ func TestFetchReportsAPageWithNoContent(t *testing.T) {
 	}
 }
 
-func TestARefusedFetchReachesNothing(t *testing.T) {
-	wasReached := false
+func TestARefusedFetchAccessesNothing(t *testing.T) {
+	wasAccessed := false
 	refusal := errors.New("the user refused this fetch")
 
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
-		wasReached = true
+		wasAccessed = true
 		_, _ = writer.Write([]byte(testHTML))
 	}))
 	defer server.Close()
@@ -326,7 +326,7 @@ func TestARefusedFetchReachesNothing(t *testing.T) {
 	if _, err := call.Exec(t.Context()); !errors.Is(err, refusal) {
 		t.Errorf("got %v, want the refusal", err)
 	}
-	if wasReached {
+	if wasAccessed {
 		t.Error("the page was fetched anyway")
 	}
 	if asked != server.URL {

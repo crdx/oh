@@ -688,7 +688,7 @@ const (
 
 // The approval prompt. The choices show from left to right in this order.
 const (
-	DestinationQuestion   = "Allow %s?"                // above a command or page that would reach a host, as in "Allow example.com:443?"
+	DestinationQuestion   = "Allow %s?"                // above a command or page that would access a host, as in "Allow example.com:443?"
 	LookupQuestion        = "Look this up on the web?" // above a web lookup
 	CustomToolQuestion    = "Run the %s tool?"         // above the arguments of a custom tool, as in "Run the commit tool?"
 	DenyOption            = "Deny"                     // the first choice

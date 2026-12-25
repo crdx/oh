@@ -25,6 +25,7 @@ type fixture struct {
 	storePath string
 	caps      string
 	skills    []string
+	hosts     []string
 	tools     []config.ProjectTool
 	screen    bytes.Buffer
 	warnings  bytes.Buffer
@@ -73,7 +74,7 @@ func (self *fixture) options(requested shell.Paths) Options {
 	return Options{
 		StorePath: self.storePath,
 		Workspace: work.At(self.workspace),
-		Request:   config.ProjectRequest{Grants: requested, Caps: self.caps, Skills: self.skills, Tools: self.tools},
+		Request:   config.ProjectRequest{Grants: requested, Caps: self.caps, Skills: self.skills, Hosts: self.hosts, Tools: self.tools},
 		Warnings:  &self.warnings,
 	}
 }
@@ -155,6 +156,7 @@ func TestGoldenTheApprovalQuestion(t *testing.T) {
 
 	self.caps = "wna"
 	self.skills = []string{self.path("skills")}
+	self.hosts = []string{"proxy.golang.org", "*.example.com:443"}
 	self.tools = []config.ProjectTool{{Name: "deploy", Command: "./scripts/deploy.sh --all", Digest: "1"}}
 	self.screen.WriteString("--- the first start, declined ---\n")
 	self.answer(requested, false)

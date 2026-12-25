@@ -33,6 +33,7 @@ func TestSettingKeysNameEveryTable(t *testing.T) {
 		"agent.model":           {Name: "agent.model"},
 		"agent.round_robin":     {Name: "agent.round_robin", IsAppendable: true},
 		"grant.read":            {Name: "grant.read", IsAppendable: true},
+		"grant.host":            {Name: "grant.host", IsAppendable: true},
 		"debug.stalls":          {Name: "debug.stalls", IsBoolean: true},
 		"default.caps":          {Name: "default.caps"},
 		"ui.theme.dark.accent":  {Name: "ui.theme.dark.accent"},
@@ -87,6 +88,8 @@ func TestEveryBooleanAndAppendableSettingKeyIsAccepted(t *testing.T) {
 		switch {
 		case key.IsBoolean:
 			setting = name + "=true"
+		case name == "grant.host":
+			setting = name + "+=extra.example"
 		case key.IsAppendable:
 			setting = name + "+=~/extra"
 		default:

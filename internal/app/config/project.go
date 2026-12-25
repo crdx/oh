@@ -24,6 +24,7 @@ type ProjectRequest struct {
 	Grants shell.Paths
 	Caps   string
 	Skills []string
+	Hosts  []string
 	Tools  []ProjectTool
 }
 
@@ -41,7 +42,8 @@ func (self Config) GetProjectRequest() ProjectRequest {
 }
 
 func (self Config) WithApproval(approval ProjectRequest) Config {
-	self.Grants = self.Grants.With(approval.Grants)
+	self.Grants.Paths = self.Grants.With(approval.Grants)
+	self.Grants.Hosts = deduplicate(slices.Concat(self.Grants.Hosts, approval.Hosts))
 	self.Defaults.Caps += DefaultCaps(approval.Caps)
 	self.Skills.Include = deduplicate(slices.Concat(self.Skills.Include, approval.Skills))
 	self.approvedTools = approval.Tools
@@ -64,12 +66,16 @@ func applyOverride(config *Config, source Source, displayPath string, data []byt
 
 	user := *config
 	user.Tools = maps.Clone(config.Tools)
-	config.Grants, config.Skills = grants{}, SkillPaths{}
+	config.Grants, config.Skills = Grants{}, SkillPaths{}
 	if err := applyDocument(config, source, displayPath, data); err != nil {
 		return err
 	}
 
-	request := ProjectRequest{Grants: config.Grants, Skills: config.Skills.Include}
+	request := ProjectRequest{
+		Grants: config.Grants.Paths,
+		Hosts:  deduplicate(config.Grants.Hosts),
+		Skills: config.Skills.Include,
+	}
 	config.Grants = user.Grants
 	config.Skills = SkillPaths{
 		Include: user.Skills.Include,

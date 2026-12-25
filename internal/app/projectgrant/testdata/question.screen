@@ -11,6 +11,8 @@
   exec   ~/tools
   path   ~/bin
   home   ~/.gitconfig
+  host   proxy.golang.org
+  host   *.example.com:443
 
 [38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m
 
@@ -27,6 +29,8 @@
   exec   ~/tools
   path   ~/bin
   home   ~/.gitconfig
+  host   proxy.golang.org
+  host   *.example.com:443
 
 [38;2;150;152;150m Deny [0m [38;2;192;128;80m[Allow][0m
 

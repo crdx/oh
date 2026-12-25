@@ -103,6 +103,18 @@ const (
 	sessionNameStaleAfter       = 5 * time.Second
 )
 
+func admitDestination(
+	mode *caps.Mode, hosts proxy.Hosts, host string, port string, withheld error, ask func() error,
+) error {
+	if !mode.GetCurrent().Has(caps.Network) {
+		return withheld
+	}
+	if hosts.Allow(host, port) {
+		return nil
+	}
+	return ask()
+}
+
 func openProxyAdmission(
 	ctx context.Context,
 	keeperProcess *keeper.Keeper,
@@ -950,7 +962,7 @@ func run(
 	}
 	activeToolGroups := frozenToolGroups.Only(selectedToolGroupNames)
 
-	settings.Grants = resolveSandboxPaths(settings.Grants, args.Yolo)
+	settings.Grants.Paths = resolveSandboxPaths(settings.Grants.Paths, args.Yolo)
 
 	if err := workspace.Validate(); err != nil {
 		return err
@@ -1013,7 +1025,7 @@ func run(
 
 	mode := caps.NewModeWithGroups(args.Caps, args.GroupFlags, frozenToolGroups, activeToolGroups)
 
-	settings.Grants, err = shell.PreparePathsForMode(settings.Grants, os.Stderr, args.Yolo)
+	settings.Grants.Paths, err = shell.PreparePathsForMode(settings.Grants.Paths, os.Stderr, args.Yolo)
 	if err != nil {
 		return err
 	}
@@ -1100,7 +1112,7 @@ func run(
 	state, err = buildAgentState(agentOptions{
 		workspace:        workspace,
 		mode:             mode,
-		paths:            settings.Grants,
+		paths:            settings.Grants.Paths,
 		isUnconfined:     args.Yolo,
 		roots:            roots,
 		releaseRoots:     func() { _ = roots.Close() },
@@ -1150,7 +1162,7 @@ func run(
 		wireLogPath = "debug/wire.http.zst"
 	}
 	currentEnvironment := environment.Capture(
-		settings.Grants,
+		settings.Grants.Paths,
 		availableSkills,
 		pathutil.Exists(filepath.Join(workspace.GetDir(), ".git")),
 		forwardsHostname,
@@ -1199,7 +1211,7 @@ func run(
 			TmpDir:                 tmpDir,
 			HomeDir:                homeDir,
 			CurrentCaps:            args.Caps,
-			ExtraPaths:             settings.Grants,
+			ExtraPaths:             settings.Grants.Paths,
 			DropsDirectory:         dropKeeper.GetDirectory(),
 			Skills:                 availableSkills,
 			OfferedTools:           args.Tools,
@@ -1302,10 +1314,9 @@ func run(
 	var admit shell.Admit
 	if keeperProcess != nil {
 		admit, err = openProxyAdmission(ctx, keeperProcess, func(ctx context.Context, command string, intent string, host string, port string) error {
-			if !mode.GetCurrent().Has(caps.Network) {
-				return shell.ErrNetworkWithheld
-			}
-			return approvals.Ask(ctx, permissions.GetNetwork(), approval.ForDestination(command, intent, host, port))
+			return admitDestination(mode, settings.Grants.Hosts, host, port, shell.ErrNetworkWithheld, func() error {
+				return approvals.Ask(ctx, permissions.GetNetwork(), approval.ForDestination(command, intent, host, port))
+			})
 		})
 		if err != nil {
 			return shell.WrapSandboxRefusal(err)
@@ -1341,10 +1352,9 @@ func run(
 		fetch.New(
 			func() bool { return mode.GetCurrent().Has(caps.Network) },
 			func(ctx context.Context, address string, host string, port string) error {
-				if !mode.GetCurrent().Has(caps.Network) {
-					return fetch.ErrWithheld
-				}
-				return approvals.Ask(ctx, permissions.Fetch(), approval.ForFetch(address, host, port))
+				return admitDestination(mode, settings.Grants.Hosts, host, port, fetch.ErrWithheld, func() error {
+					return approvals.Ask(ctx, permissions.Fetch(), approval.ForFetch(address, host, port))
+				})
 			},
 			dropKeeper.SaveHTML,
 		),
@@ -1514,7 +1524,7 @@ func run(
 			GetCurrent: pathGrants.GetCurrent,
 			GetPermanent: func() []shell.ScopedPathGrant {
 				grants := shell.ListPermanentGrants(
-					workspace.GetDir(), homeDir, settings.Grants, mode.GetCurrent(), args.Yolo,
+					workspace.GetDir(), homeDir, settings.Grants.Paths, mode.GetCurrent(), args.Yolo,
 				)
 				grants = append(grants, shell.ListSkillGrants(
 					skill.ListEnabledDirectories(availableSkills),

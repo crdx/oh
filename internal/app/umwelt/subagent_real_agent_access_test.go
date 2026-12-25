@@ -97,7 +97,7 @@ func newRealSubagentFixture(t *testing.T, responder sim.Responder, extraSkills [
 	parentState, err := buildAgentState(agentOptions{
 		workspace:        workspace,
 		mode:             mode,
-		paths:            settings.Grants,
+		paths:            settings.Grants.Paths,
 		isUnconfined:     true,
 		roots:            openTestRoots(t, homeDirectory, scratchDirectory),
 		refuseHomeWrite:  allowWrite,
@@ -129,7 +129,7 @@ func newRealSubagentFixture(t *testing.T, responder sim.Responder, extraSkills [
 		TmpDir:         scratchDirectory,
 		HomeDir:        homeDirectory,
 		CurrentCaps:    mode.GetCurrent(),
-		ExtraPaths:     settings.Grants,
+		ExtraPaths:     settings.Grants.Paths,
 		DropsDirectory: parentState.drops.GetDirectory(),
 		Skills:         availableSkills,
 		Yolo:           true,

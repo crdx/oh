@@ -1,12 +1,20 @@
 package umwelt
 
 import (
+	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 
+	"crdx.org/oh/internal/app/caps"
+	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/internal/proxy"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/sim"
 )
@@ -72,5 +80,109 @@ func TestAProjectReceivesTheGrantsApprovedForIt(t *testing.T) {
 	}
 	if !strings.Contains(approved, "approvals held") {
 		t.Errorf("a command could write the approvals:\n%s", approved)
+	}
+}
+
+func TestAGrantedHostIsAccessedWithoutAsking(t *testing.T) {
+	if err := sandbox.CheckAvailable(); err != nil {
+		t.Skip(err)
+	}
+
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { requests.Add(1) }))
+	t.Cleanup(server.Close)
+	_, port, _ := strings.Cut(strings.TrimPrefix(server.URL, "http://"), ":")
+	destination := proxy.HostName + ":" + port
+
+	for name, call := range map[string]sim.Call{
+		"bash":  {Name: "bash", Arguments: fmt.Sprintf(`{"intent":"Probe","command":"curl -sS http://%s/","network":"proxy"}`, destination)},
+		"fetch": {Name: "fetch", Arguments: fmt.Sprintf(`{"url":"http://%s/","type":"text"}`, destination)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			requests.Store(0)
+			rig, _ := newEndpointRig(t, sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{
+				{Calls: []sim.Call{call}},
+				{Say: "Probed."},
+			}}))
+			rig.stateDirectory = reachableWorkspaceDir(t)
+			rig.environment = append(rig.environment, "XDG_STATE_HOME="+rig.stateDirectory)
+
+			session := rig.start("--set", "grant.host+="+destination, "-crxn", "-m", "opencode-go/fake", "a question")
+			session.waitFor("Probed.")
+			session.quit()
+			if got := requests.Load(); got == 0 {
+				t.Error("the granted host was not accessed")
+			}
+		})
+	}
+}
+
+func TestAProxiedCommandAsksBeforeItAccessesAHost(t *testing.T) {
+	if err := sandbox.CheckAvailable(); err != nil {
+		t.Skip(err)
+	}
+
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { requests.Add(1) }))
+	t.Cleanup(server.Close)
+	_, port, _ := strings.Cut(strings.TrimPrefix(server.URL, "http://"), ":")
+	destination := proxy.HostName + ":" + port
+	call := sim.Call{Name: "bash", Arguments: fmt.Sprintf(`{"intent":"Probe","command":"curl -sS http://%s/","network":"proxy"}`, destination)}
+	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{
+		{Calls: []sim.Call{call}},
+		{Calls: []sim.Call{call}},
+		{Say: "Probed."},
+	}}))
+	rig.stateDirectory = reachableWorkspaceDir(t)
+	rig.environment = append(rig.environment, "XDG_STATE_HOME="+rig.stateDirectory)
+	question := fmt.Sprintf(tr.DestinationQuestion, destination)
+
+	session := rig.start("-crxn", "-m", "opencode-go/fake", "a question")
+	session.waitForDrawn(question, 1)
+	if got := requests.Load(); got != 0 {
+		t.Error("the host was accessed before the answer")
+	}
+	questionCount := session.Count(question)
+	session.typeText(pressEnter)
+	session.waitForDrawn(question, questionCount+1)
+	session.typeText(pressLeft)
+	session.waitForShown("[" + tr.DenyOption + "]")
+	session.typeText(pressEnter)
+	session.waitFor("Probed.")
+	session.quit()
+
+	if got := requests.Load(); got != 1 {
+		t.Errorf("the host was accessed %d times, want only the allowed one", got)
+	}
+	sent := endpoint.GetRequests()
+	if result := sent[len(sent)-1].Input; !slices.ContainsFunc(result, func(entry sim.Entry) bool {
+		return entry.Type == sim.CallOutput && strings.Contains(entry.Output, "user denied it "+destination)
+	}) {
+		t.Error("the model was never told that the user denied the host")
+	}
+}
+
+func TestADestinationNeedsTheNetworkThenAGrantOrTheUser(t *testing.T) {
+	withheld := errors.New("withheld")
+	refusal := errors.New("the user refused this destination")
+	for name, test := range map[string]struct {
+		caps caps.Set
+		host string
+		want error
+	}{
+		"a granted host without the network": {host: "example.com", want: withheld},
+		"a granted host":                     {caps: caps.Network, host: "example.com"},
+		"another host":                       {caps: caps.Network, host: "example.org", want: refusal},
+		"another host without the network":   {host: "example.org", want: withheld},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := admitDestination(
+				caps.NewMode(test.caps), proxy.Hosts{"example.com"}, test.host, "443", withheld,
+				func() error { return refusal },
+			)
+			if !errors.Is(got, test.want) {
+				t.Errorf("got %v, want %v", got, test.want)
+			}
+		})
 	}
 }

@@ -101,7 +101,7 @@ func echoServer(t *testing.T) (string, <-chan struct{}) {
 	return listener.Addr().String(), accepted
 }
 
-func TestAnAdmittedCommandReachesAnApprovedDestination(t *testing.T) {
+func TestAnAdmittedCommandAccessesAnApprovedDestination(t *testing.T) {
 	egress := serve(t)
 	destination, _ := echoServer(t)
 	var asked []string
@@ -173,7 +173,7 @@ func TestAPlainRequestIsForwardedWithoutItsPass(t *testing.T) {
 		if request.Header.Get("Proxy-Authorization") != "" {
 			writer.WriteHeader(http.StatusBadRequest)
 		}
-		_, _ = io.WriteString(writer, "reached")
+		_, _ = io.WriteString(writer, "accessed")
 	}))
 	t.Cleanup(upstream.Close)
 	address, revoke := egress.Admit(func(context.Context, string, string) error { return nil })
@@ -197,12 +197,12 @@ func TestAPlainRequestIsForwardedWithoutItsPass(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if response.StatusCode != http.StatusOK || string(body) != "reached" {
+	if response.StatusCode != http.StatusOK || string(body) != "accessed" {
 		t.Errorf("got %s %q, want the page without the pass", response.Status, body)
 	}
 }
 
-func TestANameReachesOnlyTheInternetAndTheHostOnlyByItsOwnName(t *testing.T) {
+func TestANameAccessesOnlyTheInternetAndTheHostOnlyByItsOwnName(t *testing.T) {
 	public := netip.MustParseAddr("93.184.215.14")
 	private := netip.MustParseAddr("192.168.1.5")
 	loopback := netip.MustParseAddr("127.0.0.1")
@@ -215,8 +215,8 @@ func TestANameReachesOnlyTheInternetAndTheHostOnlyByItsOwnName(t *testing.T) {
 		"127.0.0.1":     {private, loopback, netip.MustParseAddr("::1")},
 		"93.184.215.14": {public},
 	} {
-		if got := filterReachable(host, everything); !slices.Equal(got, want) {
-			t.Errorf("%s reaches %v, want %v", host, got, want)
+		if got := filterAccessible(host, everything); !slices.Equal(got, want) {
+			t.Errorf("%s accesses %v, want %v", host, got, want)
 		}
 	}
 }
@@ -290,7 +290,7 @@ func TestALinkLocalAddressIsRefusedWithoutAsking(t *testing.T) {
 	}
 }
 
-func TestOnlyPublicAddressesAreReachable(t *testing.T) {
+func TestOnlyPublicAddressesAreAccessible(t *testing.T) {
 	for address, want := range map[string]bool{
 		"93.184.216.34":     true,
 		"2606:2800:220:1::": true,
@@ -327,9 +327,9 @@ func TestOnlyPublicAddressesAreReachable(t *testing.T) {
 		"3fff::1":           false,
 		"5f00::1":           false,
 	} {
-		isReachable := NetworkOf(netip.MustParseAddr(address)) == ""
-		if isReachable != want {
-			t.Errorf("%s reachable = %t, want %t", address, isReachable, want)
+		isAccessible := NetworkOf(netip.MustParseAddr(address)) == ""
+		if isAccessible != want {
+			t.Errorf("%s accessible = %t, want %t", address, isAccessible, want)
 		}
 	}
 }

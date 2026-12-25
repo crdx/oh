@@ -734,7 +734,7 @@ func formatProxyRules(isNetworkGranted bool, isInteractive bool) []string {
 	lines = append(
 		lines,
 		"- A network=proxy call stays on the private loopback, with http_proxy and https_proxy set to a proxy beyond it",
-		"- Through the proxy it reaches the hosts the user allows: on the internet by name, and on the user's machine as "+proxy.HostName,
+		"- Through the proxy it can access the hosts the user allows: on the internet by name, and on the user's machine as "+proxy.HostName,
 		"- Only programs that honour those variables get through; nothing else leaves the sandbox",
 	)
 

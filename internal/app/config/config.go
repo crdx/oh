@@ -30,6 +30,7 @@ import (
 	"crdx.org/oh/pkg/ui/style"
 
 	"crdx.org/oh/internal/format"
+	"crdx.org/oh/internal/proxy"
 	"crdx.org/oh/internal/util/pathutil"
 	"crdx.org/oh/pkg/strutil"
 )
@@ -82,7 +83,7 @@ type Config struct {
 	Snippets map[string]snippets.Definition `toml:"snippet"`
 	Tools    map[string]ToolConfig          `toml:"tool"`
 	Skills   SkillPaths                     `toml:"skill"`
-	Grants   grants                         `toml:"grant"`
+	Grants   Grants                         `toml:"grant"`
 	Bar      Bar                            `toml:"bar"`
 	Ui       Ui                             `toml:"ui"`
 
@@ -277,7 +278,11 @@ type SkillPaths struct {
 	Exclude []string `toml:"exclude"`
 }
 
-type grants = shell.Paths
+type Grants struct {
+	shell.Paths
+
+	Hosts proxy.Hosts `toml:"host"`
+}
 
 type Bar struct {
 	Top    Rule `toml:"top"`
@@ -794,6 +799,9 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 		return err
 	}
 
+	if err := config.Grants.Hosts.Validate(); err != nil {
+		return fmt.Errorf("%s: grant.host: %w", displayPath, err)
+	}
 	for _, mappedPath := range config.Grants.Home {
 		if _, below := shell.ResolveHomeRelativePath(mappedPath); !below {
 			return fmt.Errorf(

@@ -269,7 +269,7 @@ func buildChildState(
 	return buildAgentState(agentOptions{
 		workspace: workspace,
 		mode:      caps.NewMode(child.Caps),
-		paths:     buildChildPaths(options.settings.Grants),
+		paths:     buildChildPaths(options.settings.Grants.Paths),
 		roots: shell.Roots{
 			HomeDirectory:    filepath.Join(child.Scratch, subagents.HomeName),
 			Home:             home,
@@ -314,7 +314,7 @@ func buildChildPrompt(
 	home string,
 	brief childBrief,
 ) string {
-	paths := buildChildPaths(options.settings.Grants)
+	paths := buildChildPaths(options.settings.Grants.Paths)
 	return prompt.FormatSubagentPrompt(prompt.SubagentConfig{
 		SessionName:        options.sessionName,
 		Name:               child.Name,

@@ -311,7 +311,7 @@ func matches(output string, wordings []string) bool {
 func formatNote(policy sandbox.Policy) string {
 	lines := []string{
 		"note: this command ran in a sandbox.",
-		"only a network=proxy call reaches other networks, and only through its proxy.",
+		"only a network=proxy call can access other networks, and only through its proxy.",
 		"writable: " + strings.Join(policy.Write, ", "),
 	}
 

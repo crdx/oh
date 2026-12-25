@@ -13,7 +13,7 @@ import (
 	"testing"
 )
 
-func TestAFetchAsksAboutEveryDestinationItReaches(t *testing.T) {
+func TestAFetchAsksAboutEveryDestinationItAccesses(t *testing.T) {
 	landing := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		_, _ = writer.Write([]byte(testHTML))
 	}))
@@ -42,10 +42,10 @@ func TestAFetchAsksAboutEveryDestinationItReaches(t *testing.T) {
 	}
 }
 
-func TestARefusedRedirectReachesNothingMore(t *testing.T) {
-	wasReached := false
+func TestARefusedRedirectAccessesNothingMore(t *testing.T) {
+	wasAccessed := false
 	landing := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
-		wasReached = true
+		wasAccessed = true
 	}))
 	defer landing.Close()
 	redirect := httptest.NewServer(http.RedirectHandler(landing.URL, http.StatusFound))
@@ -65,12 +65,12 @@ func TestARefusedRedirectReachesNothingMore(t *testing.T) {
 	if _, err := call.Exec(t.Context()); !errors.Is(err, refusal) {
 		t.Errorf("got %v, want the refusal", err)
 	}
-	if wasReached {
-		t.Error("the refused destination was reached")
+	if wasAccessed {
+		t.Error("the refused destination was accessed")
 	}
 }
 
-func TestAFetchByNameNeverReachesTheHostsOwnNetwork(t *testing.T) {
+func TestAFetchByNameNeverAccessesTheHostsOwnNetwork(t *testing.T) {
 	service := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		_, _ = writer.Write([]byte("<html><body>an internal secret</body></html>"))
 	}))

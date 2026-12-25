@@ -64,7 +64,7 @@ note: the shell reports that SIGKILL stopped a process.
 exit(1):
 cp: cannot create regular file '/etc/hosts': Permission denied
 note: this command ran in a sandbox.
-only a network=proxy call reaches other networks, and only through its proxy.
+only a network=proxy call can access other networks, and only through its proxy.
 writable: /workspace, /tmp
 readable: /etc/ssl/certs, /nix/store
 
@@ -76,7 +76,7 @@ cp: cannot create regular file '/etc/hosts': Read-only file system
 exit(1):
 cat: /etc/shadow: Permission denied
 note: this command ran in a sandbox.
-only a network=proxy call reaches other networks, and only through its proxy.
+only a network=proxy call can access other networks, and only through its proxy.
 writable: /workspace
 
 === a refusal that reads like a kill ===

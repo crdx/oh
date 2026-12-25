@@ -24,6 +24,7 @@ const (
 	capsKind  = "caps"
 	skillKind = "skill"
 	toolKind  = "tool"
+	hostKind  = "host"
 )
 
 type access map[string][]string
@@ -113,6 +114,9 @@ func listItems(request config.ProjectRequest) []item {
 			items = append(items, buildPathItem(list.Kind, path))
 		}
 	}
+	for _, host := range request.Hosts {
+		items = append(items, item{kind: hostKind, value: host, label: disambiguate(host)})
+	}
 	return items
 }
 
@@ -164,6 +168,9 @@ func (self access) limit(request config.ProjectRequest) config.ProjectRequest {
 	request.Caps = strings.Join(slices.DeleteFunc(strings.Split(request.Caps, ""), func(flag string) bool {
 		return !slices.Contains(self[capsKind], flag)
 	}), "")
+	request.Hosts = slices.DeleteFunc(slices.Clone(request.Hosts), func(host string) bool {
+		return !slices.Contains(self[hostKind], host)
+	})
 	request.Tools = slices.DeleteFunc(slices.Clone(request.Tools), func(tool config.ProjectTool) bool {
 		return !slices.Contains(self[toolKind], formatToolValue(tool))
 	})

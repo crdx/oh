@@ -32,7 +32,7 @@ func TestASandboxedCommandLeavesOnlyThroughItsProxyPass(t *testing.T) {
 	egress := proxy.Serve(t.Context(), listener)
 
 	upstream := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
-		_, _ = io.WriteString(writer, "reached the host")
+		_, _ = io.WriteString(writer, "accessed the host")
 	}))
 	t.Cleanup(upstream.Close)
 	target, err := url.Parse(upstream.URL)
@@ -64,8 +64,8 @@ func TestASandboxedCommandLeavesOnlyThroughItsProxyPass(t *testing.T) {
 		command string
 		want    string
 	}{
-		"with its pass":      {command: request(target.Host, passHeader), want: "reached the host"},
-		"by the host's name": {command: request(byName, passHeader), want: "reached the host"},
+		"with its pass":      {command: request(target.Host, passHeader), want: "accessed the host"},
+		"by the host's name": {command: request(byName, passHeader), want: "accessed the host"},
 		"without its pass":   {command: request(target.Host, ""), want: "407 Proxy Authentication Required"},
 		"around the proxy":   {command: "exec 3<>/dev/tcp/" + target.Hostname() + "/" + target.Port() + " && echo connected", want: "Connection refused"},
 	} {
