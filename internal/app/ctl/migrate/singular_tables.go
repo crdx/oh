@@ -11,12 +11,20 @@ import (
 )
 
 func migrateConfigFromVersionFifteen(data []byte) ([]byte, error) {
-	migratedData, err := singulariseTables(data)
+	migratedData, err := changeTables(data, tableRenames, entryMoves)
 	if err != nil {
 		return nil, err
 	}
 	migratedData = renameConfigSegment(migratedData, "jobs", "tasks")
 	return rewriteConfigVersion(migratedData, config.SingularConfigFormat), nil
+}
+
+func migrateConfigFromVersionNineteen(data []byte) ([]byte, error) {
+	migratedData, err := changeTables(data, []tableRename{{formerName: "grants", name: "grant"}}, nil)
+	if err != nil {
+		return nil, err
+	}
+	return rewriteConfigVersion(migratedData, config.GrantFormat), nil
 }
 
 type tableRename struct {
@@ -52,13 +60,13 @@ type movedBlock struct {
 	lines    []configLine
 }
 
-func singulariseTables(data []byte) ([]byte, error) {
+func changeTables(data []byte, renames []tableRename, moves []entryMove) ([]byte, error) {
 	_, document, err := readConfigDocument(data)
 	if err != nil {
 		return nil, err
 	}
 
-	expectedDocument, changes, err := expectSingularTables(document)
+	expectedDocument, changes, err := expectChangedTables(document, renames, moves)
 	if err != nil {
 		return nil, err
 	}
@@ -68,17 +76,17 @@ func singulariseTables(data []byte) ([]byte, error) {
 	refusal := fmt.Errorf("the config could not be changed safely; by hand, %s", strings.Join(changes, ", "))
 
 	migratedData := data
-	for _, rename := range tableRenames {
+	for _, rename := range renames {
 		if _, isDefined := document[rename.formerName]; isDefined {
 			migratedData = renameRootTable(migratedData, rename.formerName, rename.name)
 		}
 	}
-	for _, formerTable := range movedTables() {
+	for _, formerTable := range movedTables(moves) {
 		if _, isDefined := document[formerTable]; !isDefined {
 			continue
 		}
 		var isMoved bool
-		if migratedData, isMoved = moveEntries(migratedData, document, formerTable); !isMoved {
+		if migratedData, isMoved = moveEntries(migratedData, document, movesFrom(moves, formerTable)); !isMoved {
 			return nil, refusal
 		}
 	}
@@ -91,9 +99,9 @@ func singulariseTables(data []byte) ([]byte, error) {
 	return migratedData, nil
 }
 
-func movedTables() []string {
+func movedTables(moves []entryMove) []string {
 	var tables []string
-	for _, move := range entryMoves {
+	for _, move := range moves {
 		if !slices.Contains(tables, move.formerTable) {
 			tables = append(tables, move.formerTable)
 		}
@@ -101,17 +109,19 @@ func movedTables() []string {
 	return tables
 }
 
-func movesFrom(formerTable string) []entryMove {
-	return slices.DeleteFunc(slices.Clone(entryMoves), func(move entryMove) bool {
+func movesFrom(moves []entryMove, formerTable string) []entryMove {
+	return slices.DeleteFunc(slices.Clone(moves), func(move entryMove) bool {
 		return move.formerTable != formerTable
 	})
 }
 
-func expectSingularTables(document map[string]any) (map[string]any, []string, error) {
+func expectChangedTables(
+	document map[string]any, renames []tableRename, moves []entryMove,
+) (map[string]any, []string, error) {
 	expectedDocument := cloneDocument(document)
 	var changes []string
 
-	for _, rename := range tableRenames {
+	for _, rename := range renames {
 		value, isDefined := document[rename.formerName]
 		if !isDefined {
 			continue
@@ -127,7 +137,7 @@ func expectSingularTables(document map[string]any) (map[string]any, []string, er
 		changes = append(changes, fmt.Sprintf("rename %s to %s", rename.formerName, rename.name))
 	}
 
-	for _, formerTable := range movedTables() {
+	for _, formerTable := range movedTables(moves) {
 		formerValue, isDefined := expectedDocument[formerTable]
 		if !isDefined {
 			continue
@@ -136,7 +146,7 @@ func expectSingularTables(document map[string]any) (map[string]any, []string, er
 		if !isTable {
 			return nil, nil, fmt.Errorf("%s is not a table", formerTable)
 		}
-		for _, move := range movesFrom(formerTable) {
+		for _, move := range movesFrom(moves, formerTable) {
 			value, isDefined := formerEntries[move.formerKey]
 			if !isDefined {
 				continue
@@ -448,9 +458,9 @@ func blockTables(blocks []movedBlock) []string {
 	return tables
 }
 
-func moveEntries(data []byte, document map[string]any, formerTable string) ([]byte, bool) {
+func moveEntries(data []byte, document map[string]any, moves []entryMove) ([]byte, bool) {
 	lines := readConfigLines(data)
-	moves := movesFrom(formerTable)
+	formerTable := moves[0].formerTable
 	header := findTableHeader(lines, formerTable)
 	if header < 0 {
 		return renameDottedEntries(lines, document, moves)

@@ -89,6 +89,7 @@ var configSteps = map[int]configStep{
 	config.SingularConfigFormat:    migrateConfigFromVersionSixteen,
 	config.ThemeKeyFormat:          migrateConfigFromVersionSeventeen,
 	config.PlainCallFormat:         migrateConfigFromVersionEighteen,
+	config.ProxyFormat:             migrateConfigFromVersionNineteen,
 }
 
 func migrateConfigFromVersionThirteen(data []byte) ([]byte, error) {

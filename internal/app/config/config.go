@@ -57,7 +57,7 @@ const (
 	versionSetting      = "version"
 	snippetSetting      = "snippet"
 	defaultSetting      = "default"
-	grantsSetting       = "grants"
+	grantSetting        = "grant"
 	experimentalSetting = "experimental"
 	uiSetting           = "ui"
 	themeSetting        = "theme"
@@ -82,7 +82,7 @@ type Config struct {
 	Snippets map[string]snippets.Definition `toml:"snippet"`
 	Tools    map[string]ToolConfig          `toml:"tool"`
 	Skills   SkillPaths                     `toml:"skill"`
-	Grants   grants                         `toml:"grants"`
+	Grants   grants                         `toml:"grant"`
 	Bar      Bar                            `toml:"bar"`
 	Ui       Ui                             `toml:"ui"`
 
@@ -797,7 +797,7 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 	for _, mappedPath := range config.Grants.Home {
 		if _, below := shell.HomeRelativePath(mappedPath); !below {
 			return fmt.Errorf(
-				"%s: grants.home: %s",
+				"%s: grant.home: %s",
 				displayPath, fmt.Sprintf(tr.HomeGrantOutside, mappedPath),
 			)
 		}
@@ -993,7 +993,7 @@ var settingsAWorkspaceMayNotSet = []string{
 	"editor",
 	experimentalSetting,
 	"provider",
-	grantsSetting + ".deny",
+	grantSetting + ".deny",
 	forwardHostnameSetting,
 }
 
@@ -1116,11 +1116,11 @@ func resolveConfigPaths(config *Config, meta toml.MetaData, directory string, di
 	}{
 		{"skill.include", &config.Skills.Include},
 		{"skill.exclude", &config.Skills.Exclude},
-		{"grants.read", &config.Grants.Read},
-		{"grants.write", &config.Grants.Write},
-		{"grants.exec", &config.Grants.Exec},
-		{"grants.path", &config.Grants.Path},
-		{"grants.home", &config.Grants.Home},
+		{"grant.read", &config.Grants.Read},
+		{"grant.write", &config.Grants.Write},
+		{"grant.exec", &config.Grants.Exec},
+		{"grant.path", &config.Grants.Path},
+		{"grant.home", &config.Grants.Home},
 	}
 	for _, list := range lists {
 		if !meta.IsDefined(strings.Split(list.name, ".")...) {
@@ -1140,16 +1140,16 @@ func resolveConfigPaths(config *Config, meta toml.MetaData, directory string, di
 }
 
 func resolveDenyPaths(config *Config, meta toml.MetaData, directory string, displayPath string) error {
-	if !meta.IsDefined("grants", "deny") {
+	if !meta.IsDefined(grantSetting, "deny") {
 		return nil
 	}
 	for i, writtenPath := range config.Grants.Deny {
 		if writtenPath != "~" && !strings.HasPrefix(writtenPath, "~/") && !filepath.IsAbs(writtenPath) {
-			return fmt.Errorf("%s: grants.deny: %s", displayPath, fmt.Sprintf(tr.DenyEntryNotAPath, writtenPath))
+			return fmt.Errorf("%s: grant.deny: %s", displayPath, fmt.Sprintf(tr.DenyEntryNotAPath, writtenPath))
 		}
 		resolvedPath, err := resolveConfigPath(directory, writtenPath)
 		if err != nil {
-			return fmt.Errorf("%s: grants.deny: %w", displayPath, err)
+			return fmt.Errorf("%s: grant.deny: %w", displayPath, err)
 		}
 		config.Grants.Deny[i] = resolvedPath
 	}

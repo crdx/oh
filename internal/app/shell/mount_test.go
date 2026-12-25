@@ -306,10 +306,10 @@ func TestAReadPathAlreadyCoveredByAnotherListIsWarnedAbout(t *testing.T) {
 
 	reported := warnings.String()
 	for _, want := range []string{
-		"configured path " + pathutil.Shorten(written) + " is redundant in grants.read due to grants.write",
-		"configured path " + pathutil.Shorten(executed) + " is redundant in grants.read due to grants.exec",
-		"configured path " + pathutil.Shorten(both) + " is redundant in grants.read due to grants.write",
-		"configured path " + pathutil.Shorten(both) + " is redundant in grants.read due to grants.exec",
+		"configured path " + pathutil.Shorten(written) + " is redundant in grant.read due to grant.write",
+		"configured path " + pathutil.Shorten(executed) + " is redundant in grant.read due to grant.exec",
+		"configured path " + pathutil.Shorten(both) + " is redundant in grant.read due to grant.write",
+		"configured path " + pathutil.Shorten(both) + " is redundant in grant.read due to grant.exec",
 	} {
 		if !strings.Contains(reported, want) {
 			t.Errorf("warnings do not report %q: %q", want, reported)

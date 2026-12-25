@@ -20,6 +20,7 @@ const (
 	ThemeKeyFormat          = 17
 	PlainCallFormat         = 18
 	ProxyFormat             = 19
+	GrantFormat             = 20
 
-	Format = ProxyFormat
+	Format = GrantFormat
 )

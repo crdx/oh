@@ -1524,7 +1524,7 @@ host = "http://127.0.0.1:11434"
 [skill]
 include = ["~/agents"]
 
-[grants]
+[grant]
 read = [
     "~/reference",
 ]
@@ -1634,7 +1634,7 @@ prompt = "review it"
 
 	want := currentVersionLine() + `
 default.caps = "rx"
-"grants".read = ["/etc"]
+"grant".read = ["/etc"]
 tool.lookup.permission = "ask"
 agent.forward_hostname = "{session}.agent"
 
@@ -1683,7 +1683,7 @@ func TestTheSixteenthConfigFormatKeepsTheFormOfEachLine(t *testing.T) {
 		{
 			name:     "a literal string ending in a backslash",
 			original: "version = 15\n[snippets]\npath = '''C:\\'''\n[sandbox]\nread = []\n",
-			want:     "\n[snippet]\npath = '''C:\\'''\n[grants]\nread = []\n",
+			want:     "\n[snippet]\npath = '''C:\\'''\n[grant]\nread = []\n",
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -2291,5 +2291,32 @@ func TestTheNineteenthConfigFormatRefusesAHostNetworkItCannotRename(t *testing.T
 				t.Errorf("a refused migration rewrote the config:\n%s", body)
 			}
 		})
+	}
+}
+
+func TestTheTwentiethConfigFormatRenamesGrants(t *testing.T) {
+	for original, want := range map[string]string{
+		"version = 19\n\n[grants] # mine\nread = [\"~/a\"]\n\n[bar.top]\nleft = [{ segment = \"grants\" }]\n": currentVersionLine() +
+			"\n\n[grant] # mine\nread = [\"~/a\"]\n\n[bar.top]\nleft = [{ segment = \"grants\" }]\n",
+		"version = 19\ngrants.read = [\"~/a\"]\n":          currentVersionLine() + "\ngrant.read = [\"~/a\"]\n",
+		"version = 19\ngrants = { read = [\"~/a\"] }\n":    currentVersionLine() + "\ngrant = { read = [\"~/a\"] }\n",
+		"version = 19\n[snippet]\ngrants = \"[grants]\"\n": currentVersionLine() + "\n[snippet]\ngrants = \"[grants]\"\n",
+	} {
+		if written := migratedConfig(t, original); written != want {
+			t.Errorf("got:\n%s\nwant:\n%s", written, want)
+		}
+	}
+}
+
+func TestTheTwentiethConfigFormatRefusesBothNamesForGrants(t *testing.T) {
+	original := "version = 19\n[grants]\nread = []\n[grant]\nwrite = []\n"
+	path := configFile(t, original)
+
+	_, _, err := migrate.MigrateConfig(migrate.ConfigOptions{Path: path})
+	if err == nil || !strings.Contains(err.Error(), "by hand") {
+		t.Fatalf("got %v, want a refusal naming what to do", err)
+	}
+	if body, _ := os.ReadFile(path); string(body) != original { //nolint:gosec // the test's own path
+		t.Errorf("a refused migration rewrote the config:\n%s", body)
 	}
 }

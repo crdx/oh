@@ -48,9 +48,9 @@ func TestACommandLineSettingReplacesAConfiguredValue(t *testing.T) {
 }
 
 func TestACommandLineSettingClearsAndAppendsGrants(t *testing.T) {
-	global := "[grants]\nread = [\"shared\", \"notes\"]\nwrite = [\"scratch\"]\n"
+	global := "[grant]\nread = [\"shared\", \"notes\"]\nwrite = [\"scratch\"]\n"
 
-	settings, directory, err := loadWithSettings(t, global, "grants.write=[]", "grants.read+=~/extra", `grants.read+=["src", "/abs"]`)
+	settings, directory, err := loadWithSettings(t, global, "grant.write=[]", "grant.read+=~/extra", `grant.read+=["src", "/abs"]`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -294,7 +294,7 @@ func TestACommandLineSettingIsRefusedWhenMalformed(t *testing.T) {
 		{"=GBP", fmt.Sprintf(tr.SettingNameInvalid, "")},
 		{"ui currency=GBP", fmt.Sprintf(tr.SettingNameInvalid, "ui currency")},
 		{"ui.currency+=GBP", fmt.Sprintf(tr.AppendedNotList, "ui.currency")},
-		{"grants.read+=[1]", fmt.Sprintf(tr.AppendedNotText, "grants.read")},
+		{"grant.read+=[1]", fmt.Sprintf(tr.AppendedNotText, "grant.read")},
 		{"subagent.concurrency=0", fmt.Sprintf(tr.SettingMinimum, "subagent.concurrency", 1, 0)},
 	}
 

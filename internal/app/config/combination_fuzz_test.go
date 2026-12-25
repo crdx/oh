@@ -90,9 +90,9 @@ func soundSettings() []setting {
 			"grants",
 			[]string{
 				"",
-				"[grants]\nread = [\"/etc\"]\nwrite = [\"/tmp/w\"]\nexec = [\"/usr/bin\"]\n",
-				"[grants]\ndeny = [\"/secrets.yml\"]\n",
-				"[grants]\nread = [\"/etc\", \"/etc\"]\n",
+				"[grant]\nread = [\"/etc\"]\nwrite = [\"/tmp/w\"]\nexec = [\"/usr/bin\"]\n",
+				"[grant]\ndeny = [\"/secrets.yml\"]\n",
+				"[grant]\nread = [\"/etc\", \"/etc\"]\n",
 			},
 		},
 		{

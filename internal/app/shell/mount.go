@@ -339,9 +339,9 @@ func warnAboutCoveredPaths(paths Paths, warnings io.Writer) {
 		name  string
 		paths []string
 	}{
-		{"grants.write", paths.Write},
-		{"grants.exec", paths.Exec},
-		{"grants.path", paths.Path},
+		{"grant.write", paths.Write},
+		{"grant.exec", paths.Exec},
+		{"grant.path", paths.Path},
 	}
 
 	for _, path := range paths.Read {
@@ -352,7 +352,7 @@ func warnAboutCoveredPaths(paths Paths, warnings io.Writer) {
 
 			style.WriteWarningf(
 				warnings,
-				"configured path %s is redundant in grants.read due to %s",
+				"configured path %s is redundant in grant.read due to %s",
 				pathutil.Shorten(path),
 				coveringList.name,
 			)
@@ -371,9 +371,9 @@ type containment struct {
 
 func warnAboutContainedPaths(paths Paths, warnings io.Writer) {
 	for _, pair := range []containment{
-		{paths.Write, paths.Read, "is writable but holds the read-only", "grants.read"},
-		{paths.Exec, paths.Read, "is executable but holds the read-only", "grants.read"},
-		{paths.Path, paths.Read, "is executable but holds the read-only", "grants.read"},
+		{paths.Write, paths.Read, "is writable but holds the read-only", "grant.read"},
+		{paths.Exec, paths.Read, "is executable but holds the read-only", "grant.read"},
+		{paths.Path, paths.Read, "is executable but holds the read-only", "grant.read"},
 	} {
 		reportContainment(warnings, pair)
 	}

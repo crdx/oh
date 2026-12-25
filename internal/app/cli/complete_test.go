@@ -242,8 +242,8 @@ func TestToolCompletionsComeFromTheRuntime(t *testing.T) {
 func TestSettingCompletionsStopAtEachTable(t *testing.T) {
 	keys := []config.SettingKey{
 		{Name: "debug.stalls", IsBoolean: true},
-		{Name: "grants.read", IsAppendable: true},
-		{Name: "grants.write", IsAppendable: true},
+		{Name: "grant.read", IsAppendable: true},
+		{Name: "grant.write", IsAppendable: true},
 		{Name: "ui.currency"},
 		{Name: "ui.theme.appearance"},
 		{Name: "ui.theme.dark.accent"},
@@ -253,16 +253,16 @@ func TestSettingCompletionsStopAtEachTable(t *testing.T) {
 		word string
 		want []string
 	}{
-		{word: "", want: []string{"debug.", "grants.", "ui."}},
+		{word: "", want: []string{"debug.", "grant.", "ui."}},
 		{word: "ui", want: []string{"ui."}},
 		{word: "ui.", want: []string{"ui.currency=", "ui.theme."}},
 		{word: "ui.theme", want: []string{"ui.theme."}},
 		{word: "ui.theme.", want: []string{"ui.theme.appearance=", "ui.theme.dark."}},
-		{word: "grants.r", want: []string{"grants.read=", "grants.read+="}},
+		{word: "grant.r", want: []string{"grant.read=", "grant.read+="}},
 		{word: "debug.stalls=", want: []string{"debug.stalls=true", "debug.stalls=false"}},
 		{word: "debug.stalls=f", want: []string{"debug.stalls=false"}},
 		{word: "ui.currency=", want: nil},
-		{word: "grants.read+=", want: nil},
+		{word: "grant.read+=", want: nil},
 		{word: "nothing", want: nil},
 	} {
 		if got := settingCompletions(test.word, keys); !slices.Equal(got, test.want) {

@@ -169,7 +169,7 @@ func changeNotices(
 	var notices []string
 	notices = append(notices, setChangeNotices("Sandbox deny entries", knownEnvironment.Sandbox.DeniedPaths, current.Sandbox.DeniedPaths)...)
 	if len(difference(current.Sandbox.DeniedPaths, knownEnvironment.Sandbox.DeniedPaths)) > 0 {
-		notices = append(notices, "Paths denied by grants.deny appear empty and unreadable; treat them as sandbox artefacts.")
+		notices = append(notices, "Paths denied by grant.deny appear empty and unreadable; treat them as sandbox artefacts.")
 	}
 	notices = append(notices, setChangeNotices("Configured read-only paths", knownEnvironment.Sandbox.ReadPaths, current.Sandbox.ReadPaths)...)
 	notices = append(notices, setChangeNotices("Configured read-write paths", knownEnvironment.Sandbox.WritePaths, current.Sandbox.WritePaths)...)

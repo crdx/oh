@@ -2,7 +2,7 @@
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn
 ippets ⧸ ~1.6Kt context ⧸ --set: agent.f
-orward_hostname, grants.write.
+orward_hostname, grant.write.
 === command line settings / ordinary / one column ===
 A
 g
@@ -145,7 +145,6 @@ r
 a
 n
 t
-s
 .
 w
 r
@@ -165,19 +164,19 @@ ts ⧸ ~1.6Kt
 context ⧸ --
 set: agent.f
 orward_hostn
-ame, grants.
-write.
+ame, grant.w
+rite.
 === command line settings / ordinary / wide ===
 Agent tame-impala 🦌 ready in 2ms on Friday, 2 October 2026 with 4 skills ⧸ 2 snippets ⧸ ~1.6Kt cont
-ext ⧸ --set: agent.forward_hostname, grants.write.
+ext ⧸ --set: agent.forward_hostname, grant.write.
 === command line settings / sized / narrow ===
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn
 ippets ⧸ ~1.6Kt context ⧸ --set: agent.f
-orward_hostname, grants.write.
+orward_hostname, grant.write.
 === command line settings / sized / wide ===
  🦌    Agent tame-impala ready in 2ms on Friday, 2 October 2026
-       4 skills ⧸ 2 snippets ⧸ ~1.6Kt context ⧸ --set: agent.forward_hostname, grants.write
+       4 skills ⧸ 2 snippets ⧸ ~1.6Kt context ⧸ --set: agent.forward_hostname, grant.write
 === empty local config / ordinary / narrow ===
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn
@@ -333,8 +332,8 @@ y).
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn
 ippets ⧸ ~1.6Kt context ⧸ oh.toml: defau
-lt.caps, ui.currency ⧸ --set: grants.rea
-d, ui.currency.
+lt.caps, ui.currency ⧸ --set: grant.read
+, ui.currency.
 === local and command line settings / ordinary / one column ===
 A
 g
@@ -490,7 +489,6 @@ r
 a
 n
 t
-s
 .
 r
 e
@@ -523,22 +521,22 @@ context ⧸ oh
 .toml: defau
 lt.caps, ui.
 currency ⧸ -
--set: grants
-.read, ui.cu
-rrency.
+-set: grant.
+read, ui.cur
+rency.
 === local and command line settings / ordinary / wide ===
 Agent tame-impala 🦌 ready in 2ms on Friday, 2 October 2026 with 4 skills ⧸ 2 snippets ⧸ ~1.6Kt cont
-ext ⧸ oh.toml: default.caps, ui.currency ⧸ --set: grants.read, ui.currency.
+ext ⧸ oh.toml: default.caps, ui.currency ⧸ --set: grant.read, ui.currency.
 === local and command line settings / sized / narrow ===
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn
 ippets ⧸ ~1.6Kt context ⧸ oh.toml: defau
-lt.caps, ui.currency ⧸ --set: grants.rea
-d, ui.currency.
+lt.caps, ui.currency ⧸ --set: grant.read
+, ui.currency.
 === local and command line settings / sized / wide ===
  🦌    Agent tame-impala ready in 2ms on Friday, 2 October 2026
        4 skills ⧸ 2 snippets ⧸ ~1.6Kt context ⧸ oh.toml: default.caps, ui.currency ⧸ --set:
-       grants.read, ui.currency
+       grant.read, ui.currency
 === many local settings / ordinary / narrow ===
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn
@@ -546,10 +544,10 @@ ippets ⧸ ~1.6Kt context ⧸ oh.toml: agent
 .round_robin, bar.bottom.left, bar.top.c
 enter, default.caps, default.tool_output
 , editor.command, agent.resync, provider
-.ollama.host, grants.read, grants.write,
- skill.exclude, skill.include, snippet.r
-eview, ui.currency, ui.grouping, ui.reas
-oning, ui.streaming.
+.ollama.host, grant.read, grant.write, s
+kill.exclude, skill.include, snippet.rev
+iew, ui.currency, ui.grouping, ui.reason
+ing, ui.streaming.
 === many local settings / ordinary / one column ===
 A
 g
@@ -809,7 +807,6 @@ r
 a
 n
 t
-s
 .
 r
 e
@@ -822,7 +819,6 @@ r
 a
 n
 t
-s
 .
 w
 r
@@ -952,22 +948,22 @@ itor.command
 , agent.resy
 nc, provider
 .ollama.host
-, grants.rea
-d, grants.wr
-ite, skill.e
-xclude, skil
-l.include, s
-nippet.revie
-w, ui.curren
-cy, ui.group
-ing, ui.reas
-oning, ui.st
-reaming.
+, grant.read
+, grant.writ
+e, skill.exc
+lude, skill.
+include, sni
+ppet.review,
+ ui.currency
+, ui.groupin
+g, ui.reason
+ing, ui.stre
+aming.
 === many local settings / ordinary / wide ===
 Agent tame-impala 🦌 ready in 2ms on Friday, 2 October 2026 with 4 skills ⧸ 2 snippets ⧸ ~1.6Kt cont
 ext ⧸ oh.toml: agent.round_robin, bar.bottom.left, bar.top.center, default.caps, default.tool_output
-, editor.command, agent.resync, provider.ollama.host, grants.read, grants.write, skill.exclude, skil
-l.include, snippet.review, ui.currency, ui.grouping, ui.reasoning, ui.streaming.
+, editor.command, agent.resync, provider.ollama.host, grant.read, grant.write, skill.exclude, skill.
+include, snippet.review, ui.currency, ui.grouping, ui.reasoning, ui.streaming.
 === many local settings / sized / narrow ===
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn
@@ -975,21 +971,21 @@ ippets ⧸ ~1.6Kt context ⧸ oh.toml: agent
 .round_robin, bar.bottom.left, bar.top.c
 enter, default.caps, default.tool_output
 , editor.command, agent.resync, provider
-.ollama.host, grants.read, grants.write,
- skill.exclude, skill.include, snippet.r
-eview, ui.currency, ui.grouping, ui.reas
-oning, ui.streaming.
+.ollama.host, grant.read, grant.write, s
+kill.exclude, skill.include, snippet.rev
+iew, ui.currency, ui.grouping, ui.reason
+ing, ui.streaming.
 === many local settings / sized / wide ===
  🦌    Agent tame-impala ready in 2ms on Friday, 2 October 2026
        4 skills ⧸ 2 snippets ⧸ ~1.6Kt context ⧸ oh.toml: agent.round_robin, bar.bottom.left,
        bar.top.center, default.caps, default.tool_output, editor.command, agent.resync,
-       provider.ollama.host, grants.read, grants.write, skill.exclude, skill.include,
-       snippet.review, ui.currency, ui.grouping, ui.reasoning, ui.streaming
+       provider.ollama.host, grant.read, grant.write, skill.exclude, skill.include, snippet.review,
+       ui.currency, ui.grouping, ui.reasoning, ui.streaming
 === mixed global and local settings / ordinary / narrow ===
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn
 ippets ⧸ ~1.6Kt context ⧸ oh.toml: grant
-s.write, snippet.review, ui.currency.
+.write, snippet.review, ui.currency.
 === mixed global and local settings / ordinary / one column ===
 A
 g
@@ -1110,7 +1106,6 @@ r
 a
 n
 t
-s
 .
 w
 r
@@ -1158,21 +1153,20 @@ s ⧸ 2 snippe
 ts ⧸ ~1.6Kt
 context ⧸ oh
 .toml: grant
-s.write, sni
-ppet.review,
- ui.currency
-.
+.write, snip
+pet.review,
+ui.currency.
 === mixed global and local settings / ordinary / wide ===
 Agent tame-impala 🦌 ready in 2ms on Friday, 2 October 2026 with 4 skills ⧸ 2 snippets ⧸ ~1.6Kt cont
-ext ⧸ oh.toml: grants.write, snippet.review, ui.currency.
+ext ⧸ oh.toml: grant.write, snippet.review, ui.currency.
 === mixed global and local settings / sized / narrow ===
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn
 ippets ⧸ ~1.6Kt context ⧸ oh.toml: grant
-s.write, snippet.review, ui.currency.
+.write, snippet.review, ui.currency.
 === mixed global and local settings / sized / wide ===
  🦌    Agent tame-impala ready in 2ms on Friday, 2 October 2026
-       4 skills ⧸ 2 snippets ⧸ ~1.6Kt context ⧸ oh.toml: grants.write, snippet.review, ui.currency
+       4 skills ⧸ 2 snippets ⧸ ~1.6Kt context ⧸ oh.toml: grant.write, snippet.review, ui.currency
 === no local config / ordinary / narrow ===
 Agent tame-impala 🦌 ready in 2ms on Fri
 day, 2 October 2026 with 4 skills ⧸ 2 sn

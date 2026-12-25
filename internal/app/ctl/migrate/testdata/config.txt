@@ -1,5 +1,5 @@
 === screen ===
-[38;2;150;152;150mcopy kept in [0m/config/config.toml.pre-v19
-[38;2;150;152;150mmigrated[0m config [38;2;150;152;150m1 → 19[0m
+[38;2;150;152;150mcopy kept in [0m/config/config.toml.pre-v20
+[38;2;150;152;150mmigrated[0m config [38;2;150;152;150m1 → 20[0m
 [38;2;150;152;150mthere are no sessions in [0m/state/sessions
 === failure ===

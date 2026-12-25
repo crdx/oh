@@ -8275,11 +8275,11 @@ func TestTheCurrentDirectoryConfigOverridesTheGlobalConfig(t *testing.T) {
 	workspaceDir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", configRoot)
 
-	got := getConfigSources(workspaceDir, []string{"grants.read+=notes"})
+	got := getConfigSources(workspaceDir, []string{"grant.read+=notes"})
 	want := []config.Source{
 		{Path: filepath.Join(configRoot, "org.crdx", "oh", "config.toml")},
 		{Path: filepath.Join(workspaceDir, "oh.toml"), IsOverride: true},
-		config.CommandLineSetting(workspaceDir, "grants.read+=notes"),
+		config.CommandLineSetting(workspaceDir, "grant.read+=notes"),
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
@@ -10728,15 +10728,15 @@ func TestGoldenLocalConfigsDrawMegathoroughly(t *testing.T) {
 		"mixed global and local settings": {
 			LocalConfig: &startup.LocalConfig{
 				Name:     "oh.toml",
-				Settings: []string{"grants.write", "snippet.review", "ui.currency"},
+				Settings: []string{"grant.write", "snippet.review", "ui.currency"},
 			},
 		},
 		"command line settings": {
-			CommandLine: []string{"agent.forward_hostname", "grants.write"},
+			CommandLine: []string{"agent.forward_hostname", "grant.write"},
 		},
 		"local and command line settings": {
 			LocalConfig: &startup.LocalConfig{Name: "oh.toml", Settings: []string{"default.caps", "ui.currency"}},
-			CommandLine: []string{"grants.read", "ui.currency"},
+			CommandLine: []string{"grant.read", "ui.currency"},
 		},
 		"many local settings": {
 			LocalConfig: &startup.LocalConfig{
@@ -10750,8 +10750,8 @@ func TestGoldenLocalConfigsDrawMegathoroughly(t *testing.T) {
 					"editor.command",
 					"agent.resync",
 					"provider.ollama.host",
-					"grants.read",
-					"grants.write",
+					"grant.read",
+					"grant.write",
 					"skill.exclude",
 					"skill.include",
 					"snippet.review",
@@ -11572,19 +11572,19 @@ func TestTheReloadConfirmationNamesEveryFileAndWhatItChanged(t *testing.T) {
 		},
 		"a grant this run will never read": {
 			changes: []config.SourceChange{
-				{Path: "config.toml", Settings: []string{"grants.read", "grants.write"}},
+				{Path: "config.toml", Settings: []string{"grant.read", "grant.write"}},
 			},
 			want: tr.ReloadConfirmation + "\n" +
-				"config.toml: grants.read, grants.write\n" +
-				tr.NextRunReach + ": grants.read, grants.write",
+				"config.toml: grant.read, grant.write\n" +
+				tr.NextRunReach + ": grant.read, grant.write",
 		},
 		"a grant withdrawn is no more immediate": {
 			changes: []config.SourceChange{
-				{Path: "config.toml", Settings: []string{"grants.read"}, IsRemoved: true},
+				{Path: "config.toml", Settings: []string{"grant.read"}, IsRemoved: true},
 			},
 			want: tr.ReloadConfirmation + "\n" +
-				fmt.Sprintf(tr.RemovedSourceDropping, "config.toml", "grants.read") + "\n" +
-				tr.NextRunReach + ": grants.read",
+				fmt.Sprintf(tr.RemovedSourceDropping, "config.toml", "grant.read") + "\n" +
+				tr.NextRunReach + ": grant.read",
 		},
 		"both waits beside a setting that landed": {
 			changes: []config.SourceChange{
@@ -11593,14 +11593,14 @@ func TestTheReloadConfirmationNamesEveryFileAndWhatItChanged(t *testing.T) {
 					Settings: []string{
 						"agent.round_robin",
 						"default.caps",
-						"grants.exec",
+						"grant.exec",
 						"ui.streaming",
 					},
 				},
 			},
 			want: tr.ReloadConfirmation + "\n" +
-				"config.toml: agent.round_robin, default.caps, grants.exec, ui.streaming\n" +
-				tr.NextRunReach + ": grants.exec\n" +
+				"config.toml: agent.round_robin, default.caps, grant.exec, ui.streaming\n" +
+				tr.NextRunReach + ": grant.exec\n" +
 				tr.NextSessionReach + ": agent.round_robin, default.caps",
 		},
 		"an experiment read once at startup": {

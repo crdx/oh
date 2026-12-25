@@ -22,10 +22,10 @@ Four sources load in order, each overriding the last:
 
 Global and workspace files are watched and auto-reload. Most changes apply live. These wait:
 
-| Setting                                                                         | Applies             |
-|---------------------------------------------------------------------------------|---------------------|
-| `[grants]`, `[skill]`, `[provider]`, `[experimental]`, `agent.forward_hostname` | when oh next starts |
-| `[default]` except `tool_output`, model selection, `[tool]`, toolbox            | to new sessions     |
+| Setting                                                                        | Applies             |
+|--------------------------------------------------------------------------------|---------------------|
+| `[grant]`, `[skill]`, `[provider]`, `[experimental]`, `agent.forward_hostname` | when oh next starts |
+| `[default]` except `tool_output`, model selection, `[tool]`, toolbox           | to new sessions     |
 
 The first group belongs to the process, so a restart that resumes this very conversation picks it up. The second is frozen into the session when it is first created, and a resumed conversation restores what was frozen, so only a new session reads it afresh.
 
@@ -49,7 +49,7 @@ Where `~/.config/org.crdx/oh/` is a symlink into a dotfiles repository, edit the
 - `[ui]` — `streaming`, `grouping`, `reasoning`, `currency`, `[[ui.view]]`, `[ui.theme]`, `[ui.theme.<palette>]`
 - `[[ui.view]]` lists the views ctrl+, cycles through, in the order written. Each has a `name`, a `show` list of any of `user`, `answer`, `reasoning`, `tool`, `task`, `subagent`, `command` (a `/!` result), `notice`, and `failure` (a failed, interrupted, or silent turn), an optional `icon` that the `view` bar segment shows while that view is shown, and an optional `default = true` on at most one view, which oh starts in; without one, oh starts in the first. A view without `show` shows everything. oh ships two: `default` (🙈, everything but `reasoning`, and the default) and `full` (👀, everything). Writing any view replaces both, and `view = []` leaves a single `full` view. The startup banner always shows. A change to the shown view redraws it at once, and a reload that drops it returns to the default view
 - `[tool]` — custom tools, each `[tool.<name>]` naming a `command` to run. `[tool.lookup]` and `[tool.fetch]` `permission` and `[tool.bash]` `proxy` say what a granted capability buys: `ask` or `allow`, or `{ rule = "ask", timeout = "2m" }` to change how long its question waits. `[tool.draw]` `enabled` turns on the side panel's `draw` tool
-- `[grants]` — paths open in every workspace, to which each workspace asks to add its own
+- `[grant]` — paths open in every workspace, to which each workspace asks to add its own
 - `[skill]` — skill directories to include and exclude
 - `[bar.top]`, `[bar.bottom]` — status bar segments, each naming a `segment` and its options
 - `[input]` — `nudge`, defaulting to `"continue"`, is sent by double-enter on an empty input; `speed_dial`, defaulting to `["yes"]`, places messages there through successive tab presses until the input is edited
@@ -71,7 +71,7 @@ A table merges: a later source changes only the keys it sets. This holds for a n
 A workspace file comes with whatever repository you cloned, so it may not set what decides where the agent may reach or what runs on your machine. Setting one of these fails at startup, naming the file and the setting:
 
 - `[editor]`, whose `command` runs on your machine
-- `grants.deny`, which says what the agent may never reach
+- `grant.deny`, which says what the agent may never reach
 - `[provider]`, which says which endpoint the conversation goes to
 - `agent.forward_hostname`, which names the host shown for forwarded ports
 - `[tool.<name>]` for a built-in tool or one of the user's own, and `granted` for any tool
@@ -86,14 +86,14 @@ Text a workspace file supplies is refused wherever the terminal would obey it ra
 `-s` or `--set` sets one setting for one run of oh, over every file. Repeat it for more, and each applies in the order written:
 
 ```bash
-oh -s 'grants.read+=~/notes' 'summarise my notes'
-oh -s 'grants.read=[]' -s 'grants.write=[]' -s ui.currency=GBP
+oh -s 'grant.read+=~/notes' 'summarise my notes'
+oh -s 'grant.read=[]' -s 'grant.write=[]' -s ui.currency=GBP
 ```
 
 - `setting=value` replaces the value, as a file does, so `=[]` clears a list
 - `setting+=value` appends to a list of text; the value is one entry or a list of them
 - The value is read as TOML, and taken as plain text where it is not TOML, so `ui.currency=GBP` needs no quotes
-- The person typed it, so it may set anything, `[grants]` and `[tool]` included; relative paths resolve against the workspace
+- The person typed it, so it may set anything, `[grant]` and `[tool]` included; relative paths resolve against the workspace
 - A reload keeps it on top of the files, and `/new`, `/fork`, and a resume carry it into the next session
 - The startup banner names the settings it sets after `--set:`
 
@@ -472,7 +472,7 @@ Set `forward_port` beside `background = true` on a `bash` call to expose a serve
 
 ## Sandbox Paths
 
-`[grants]` decides which user paths exist; capabilities, starting from `default.caps`, decide what may be done with them. The six structured path tools (`read`, `ls`, `find`, `grep`, `write`, and `edit`) share one mounted filesystem root. Sandboxed `bash` tasks use the same prepared grants as foreground commands.
+`[grant]` decides which user paths exist; capabilities, starting from `default.caps`, decide what may be done with them. The six structured path tools (`read`, `ls`, `find`, `grep`, `write`, and `edit`) share one mounted filesystem root. Sandboxed `bash` tasks use the same prepared grants as foreground commands.
 
 - `deny` — absolute paths that path tools and confined shell commands cannot access, even inside a granted path; a denied directory denies its whole tree, and each path must exist when oh starts
 - `read` — read-only to path tools and shell commands
@@ -485,12 +485,12 @@ Access combines when the same path is named more than once: `write` adds writing
 
 Temporary `/grant` access takes `r` or `rw`; both let the shell execute files at or under the path whenever shell capability is enabled.
 
-Two implicit sets use the same source functions for both enforcement paths: the system paths needed to run commands (such as `/usr` and selected runtime configuration under `/etc`), and existing directories inherited through `PATH`. Path tools can read both sets; shell commands can also execute the executable directories. Beyond those sets and the exceptions below, a path absent from `[grants]` is unreachable however generous the caps.
+Two implicit sets use the same source functions for both enforcement paths: the system paths needed to run commands (such as `/usr` and selected runtime configuration under `/etc`), and existing directories inherited through `PATH`. Path tools can read both sets; shell commands can also execute the executable directories. Beyond those sets and the exceptions below, a path absent from `[grant]` is unreachable however generous the caps.
 
-A confined shell receives a few runtime grants that do not represent ordinary user paths: its namespaced `/proc`, pseudoterminals, synthetic resolver files, host language-package proxy cache, and writable runtime devices. Private `.cache` and `/tmp` are writable to both path tools and shell commands. Clipboard drops are mounted for path tools specifically and are identified that way in the prompt; they are not general shell grants. Each enabled global skill's directory is mounted for path tools and also given to a confined shell to read and execute, so a skill's bundled scripts run without a `[grants]` entry; a project skill gets nothing beyond the workspace's own grant. Under `--yolo`, only shell commands become unconfined—structured path tools retain their mounted-root restrictions. A background `bash` call uses the same filesystem policy as a foreground one. Only a call explicitly requesting `network=proxy` gets a proxy out of private loopback networking, and the proxy asks before reaching each new host: by name on the internet, or as `host.oh.internal` on the user's machine.
+A confined shell receives a few runtime grants that do not represent ordinary user paths: its namespaced `/proc`, pseudoterminals, synthetic resolver files, host language-package proxy cache, and writable runtime devices. Private `.cache` and `/tmp` are writable to both path tools and shell commands. Clipboard drops are mounted for path tools specifically and are identified that way in the prompt; they are not general shell grants. Each enabled global skill's directory is mounted for path tools and also given to a confined shell to read and execute, so a skill's bundled scripts run without a `[grant]` entry; a project skill gets nothing beyond the workspace's own grant. Under `--yolo`, only shell commands become unconfined—structured path tools retain their mounted-root restrictions. A background `bash` call uses the same filesystem policy as a foreground one. Only a call explicitly requesting `network=proxy` gets a proxy out of private loopback networking, and the proxy asks before reaching each new host: by name on the internet, or as `host.oh.internal` on the user's machine.
 
 ```toml
-[grants]
+[grant]
 deny = ["~/.ssh", "~/.gnupg"]
 read = ["~/src/reference"]
 write = ["~/.config/org.crdx/oh/skills"]
@@ -505,7 +505,7 @@ A workspace `oh.toml` may ask for `read`, `write`, `exec`, `path`, and `home`, w
 
 Path tools check denied paths directly, and confined shell commands see each one replaced by an empty, unreadable file or directory. A symlink cannot provide another route to a denied path. Under `--yolo`, deny rules do not apply to any tool.
 
-Every setting here is read once, when oh starts. Editing `[grants]` changes nothing about the session running now, in either direction, so tell the user the grant waits for oh's next run and that resuming this conversation in that run is enough to collect it.
+Every setting here is read once, when oh starts. Editing `[grant]` changes nothing about the session running now, in either direction, so tell the user the grant waits for oh's next run and that resuming this conversation in that run is enough to collect it.
 
 ## Skills
 

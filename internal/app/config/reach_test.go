@@ -11,8 +11,8 @@ func TestReachOfNamesWhenASettingLands(t *testing.T) {
 		"ui.theme.dim":                          ReachLive,
 		"editor.command":                        ReachLive,
 		"snippet.fix":                           ReachLive,
-		"grants.deny":                           ReachNextRun,
-		"grants.read":                           ReachNextRun,
+		"grant.deny":                            ReachNextRun,
+		"grant.read":                            ReachNextRun,
 		"skill.include":                         ReachNextRun,
 		"provider.ollama":                       ReachNextRun,
 		"agent.forward_hostname":                ReachNextRun,
@@ -36,7 +36,7 @@ func TestReachOfNamesWhenASettingLands(t *testing.T) {
 		"agent.model":                           ReachNextSession,
 		"agent.round_robin":                     ReachNextSession,
 		"default.effort":                        ReachNextSession,
-		"grants":                                ReachNextRun,
+		"grant":                                 ReachNextRun,
 		"":                                      ReachLive,
 	}
 

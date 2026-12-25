@@ -27,7 +27,7 @@ debug.
 default.
 editor.
 experimental.
-grants.
+grant.
 input.
 provider.
 skill.
@@ -62,9 +62,9 @@ $ oh --complete setting tool.weather.enabled=
 tool.weather.enabled=true
 tool.weather.enabled=false
 [exit 0]
-$ oh --complete setting grants.re
-grants.read=
-grants.read+=
+$ oh --complete setting grant.re
+grant.read=
+grant.read+=
 [exit 0]
 
 === settings before the request apply to it ===

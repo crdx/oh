@@ -372,7 +372,7 @@ const (
 
 // The feedback after oh reloads a changed config file. The confirmation comes above one row for
 // each file, as in "oh.toml: editor.command". A reach row names the settings that wait, as in
-// "applies when oh next starts: grants.read".
+// "applies when oh next starts: grant.read".
 const (
 	ReloadConfirmation    = "Reloaded the config:"              // heads the rows of changed files
 	RemovedSource         = "%s: gone"                          // a removed file that set nothing, as in "oh.toml: gone"
@@ -436,7 +436,7 @@ const (
 const (
 	SettingShape       = "write %s as setting=value or setting+=value"                       // as in "write --set as setting=value or setting+=value"
 	SettingNameInvalid = "%q does not name one setting"                                      // as in `"grants read" does not name one setting`
-	AppendedNotText    = "%s takes text or a list of text"                                   // after +=, as in "grants.read takes text or a list of text"
+	AppendedNotText    = "%s takes text or a list of text"                                   // after +=, as in "grant.read takes text or a list of text"
 	AppendedNotList    = "%s does not hold a list of text, so nothing can be appended to it" // after +=, as in "ui.currency does not hold a list of text, …"
 )
 
@@ -455,7 +455,7 @@ const (
 	SettingsInConflict   = "%s and %s cannot both be set"                                                                                  // as in "agent.model and agent.round_robin cannot both be set"
 	UnknownSettingNames  = "unknown: %s"                                                                                                   // lists the unknown keys of a table, as in "unknown: rules, timer"
 	UnknownToolSetting   = "unknown tool setting %s"                                                                                       // as in "unknown tool setting tool.bash.colour"
-	WorkspaceOverride    = "%s cannot be overridden in %s"                                                                                 // as in "grants.read cannot be overridden in oh.toml"
+	WorkspaceOverride    = "%s cannot be overridden in %s"                                                                                 // as in "grant.read cannot be overridden in oh.toml"
 	ControlCharacter     = "%s holds %q, which the terminal would read as an instruction rather than text"                                 // as in `ui.prompt holds '\x1b', which the terminal …`
 	BrokenDefaults       = "the built-in defaults are broken"                                                                              // before the reason that the defaults do not parse
 	ConfigNeedsMigration = "config format %d needs migrating: run %s"                                                                      // as in "config format 3 needs migrating: run oh --ctl migrate"

@@ -560,7 +560,7 @@ func TestGoldenExecutableCompletionReadsTheConfiguredTools(t *testing.T) {
 				run.run(t, "--complete", "setting", "tool.") +
 				run.run(t, "--complete", "setting", "tool.weather.") +
 				run.run(t, "--complete", "setting", "tool.weather.enabled=") +
-				run.run(t, "--complete", "setting", "grants.re")
+				run.run(t, "--complete", "setting", "grant.re")
 		},
 	})
 }

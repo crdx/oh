@@ -631,8 +631,8 @@ func TestForceIsInheritedAcrossSessionTransitions(t *testing.T) {
 }
 
 func TestSettingsAreBoundInOrder(t *testing.T) {
-	input := bind(t, "-s", "grants.read=[]", "--set", "grants.read+=~/notes", "--set=ui.currency=GBP", "hello")
-	want := []string{"grants.read=[]", "grants.read+=~/notes", "ui.currency=GBP"}
+	input := bind(t, "-s", "grant.read=[]", "--set", "grant.read+=~/notes", "--set=ui.currency=GBP", "hello")
+	want := []string{"grant.read=[]", "grant.read+=~/notes", "ui.currency=GBP"}
 	if !slices.Equal(input.Settings, want) || strings.Join(input.Message, " ") != "hello" {
 		t.Errorf("got settings %q and prompt %q", input.Settings, input.Message)
 	}
@@ -640,8 +640,8 @@ func TestSettingsAreBoundInOrder(t *testing.T) {
 
 func TestSettingsAreInheritedAcrossSessionTransitions(t *testing.T) {
 	transition := cycle.Transition{Kind: cycle.NewSession}
-	arguments := []string{"-r", "-s", "grants.read=[]", "--set", "ui.currency=GBP", "--set=input.nudge=go", "-sui.grouping=[]", "hello"}
-	want := []string{"grants.read=[]", "ui.currency=GBP", "input.nudge=go", "ui.grouping=[]"}
+	arguments := []string{"-r", "-s", "grant.read=[]", "--set", "ui.currency=GBP", "--set=input.nudge=go", "-sui.grouping=[]", "hello"}
+	want := []string{"grant.read=[]", "ui.currency=GBP", "input.nudge=go", "ui.grouping=[]"}
 	if next := bind(t, arguments...).ForTransition(transition); !slices.Equal(next.Settings, want) {
 		t.Errorf("inherited settings %q, want %q", next.Settings, want)
 	}

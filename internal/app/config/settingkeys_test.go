@@ -32,7 +32,7 @@ func TestSettingKeysNameEveryTable(t *testing.T) {
 	for name, want := range map[string]SettingKey{
 		"agent.model":           {Name: "agent.model"},
 		"agent.round_robin":     {Name: "agent.round_robin", IsAppendable: true},
-		"grants.read":           {Name: "grants.read", IsAppendable: true},
+		"grant.read":            {Name: "grant.read", IsAppendable: true},
 		"debug.stalls":          {Name: "debug.stalls", IsBoolean: true},
 		"default.caps":          {Name: "default.caps"},
 		"ui.theme.dark.accent":  {Name: "ui.theme.dark.accent"},

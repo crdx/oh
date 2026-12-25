@@ -24,7 +24,7 @@ func TestAStartupEventKeepsItsFactsForReplay(t *testing.T) {
 		ToolBytes:     3373,
 		LocalConfig: &LocalConfig{
 			Name:     "oh.toml",
-			Settings: []string{"ui.currency", "grants.write"},
+			Settings: []string{"ui.currency", "grant.write"},
 		},
 	}
 
@@ -32,14 +32,14 @@ func TestAStartupEventKeepsItsFactsForReplay(t *testing.T) {
 	facts := string(event.State)
 	for _, fact := range []string{
 		`"ready_at":"2026-10-02T09:00:00Z"`,
-		`"local_config":{"name":"oh.toml","settings":["ui.currency","grants.write"]}`,
+		`"local_config":{"name":"oh.toml","settings":["ui.currency","grant.write"]}`,
 	} {
 		if !strings.Contains(facts, fact) {
 			t.Errorf("startup facts %s did not contain %s", facts, fact)
 		}
 	}
 	got := style.Plain(RenderEvent(event, 80, false))
-	want := "Agent tame-impala 🦌 ready in 12ms on Friday, 2 October 2026 with 5 skills ⧸ 4 snippets ⧸ ~13Kt context ⧸ oh.toml: ui.currency, grants.write."
+	want := "Agent tame-impala 🦌 ready in 12ms on Friday, 2 October 2026 with 5 skills ⧸ 4 snippets ⧸ ~13Kt context ⧸ oh.toml: ui.currency, grant.write."
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -80,21 +80,21 @@ func TestAnEmptyLocalConfigShowsAsEmpty(t *testing.T) {
 func TestCommandLineSettingsFollowTheLocalConfig(t *testing.T) {
 	info := Info{
 		LocalConfig: &LocalConfig{Name: "oh.toml", Settings: []string{"ui.currency"}},
-		CommandLine: []string{"grants.read", "ui.currency"},
+		CommandLine: []string{"grant.read", "ui.currency"},
 	}
 
 	event := NewEvent(time.Millisecond, info)
-	if fact := `"command_line":["grants.read","ui.currency"]`; !strings.Contains(string(event.State), fact) {
+	if fact := `"command_line":["grant.read","ui.currency"]`; !strings.Contains(string(event.State), fact) {
 		t.Errorf("startup facts %s did not contain %s", event.State, fact)
 	}
 	got := style.Plain(RenderEvent(event, 80, false))
-	want := "Agent ready in 1ms with 0 skills ⧸ 0 snippets ⧸ 0t context ⧸ oh.toml: ui.currency ⧸ --set: grants.read, ui.currency."
+	want := "Agent ready in 1ms with 0 skills ⧸ 0 snippets ⧸ 0t context ⧸ oh.toml: ui.currency ⧸ --set: grant.read, ui.currency."
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 
-	alone := style.Plain(RenderBanner(time.Millisecond, false, Info{CommandLine: []string{"grants.read"}}, 80, false))
-	if want := "Agent ready in 1ms with 0 skills ⧸ 0 snippets ⧸ 0t context ⧸ --set: grants.read."; alone != want {
+	alone := style.Plain(RenderBanner(time.Millisecond, false, Info{CommandLine: []string{"grant.read"}}, 80, false))
+	if want := "Agent ready in 1ms with 0 skills ⧸ 0 snippets ⧸ 0t context ⧸ --set: grant.read."; alone != want {
 		t.Errorf("got %q, want %q", alone, want)
 	}
 }

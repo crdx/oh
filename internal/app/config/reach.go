@@ -11,7 +11,7 @@ const (
 )
 
 var reaches = map[string]Reach{
-	"grants":       ReachNextRun,
+	"grant":        ReachNextRun,
 	"skill":        ReachNextRun,
 	"provider":     ReachNextRun,
 	"debug":        ReachNextRun,

@@ -1,4 +1,4 @@
-version = 19
+version = 20
 
 [default]
 caps = "rx"
@@ -199,7 +199,7 @@ free = false
 include = []
 exclude = []
 
-[grants]
+[grant]
 deny = []
 read = []
 write = []

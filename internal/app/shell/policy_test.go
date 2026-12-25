@@ -1494,7 +1494,7 @@ func TestThePathIsLeftAloneWithoutAConfiguredPathDirectory(t *testing.T) {
 	}
 
 	if _, isOverridden := policy.SetEnv["PATH"]; isOverridden {
-		t.Errorf("PATH was overridden with no grants.path configured: %q", policy.SetEnv["PATH"])
+		t.Errorf("PATH was overridden with no grant.path configured: %q", policy.SetEnv["PATH"])
 	}
 	if !slices.Contains(policy.Env, "PATH") {
 		t.Errorf("expected PATH to pass through, got %v", policy.Env)

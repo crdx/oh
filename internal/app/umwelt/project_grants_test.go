@@ -32,7 +32,7 @@ func TestAProjectReceivesTheGrantsApprovedForIt(t *testing.T) {
 	}}))
 	rig.stateDirectory = stateDirectory
 	rig.environment = append(rig.environment, "XDG_STATE_HOME="+stateDirectory)
-	projectConfig := fmt.Sprintf("[default]\ncaps = \"rxw\"\n[tool.shout]\ndescription = \"Shout.\"\ncommand = \"./shout.sh\"\n[grants]\nread = [%q]\n", granted)
+	projectConfig := fmt.Sprintf("[default]\ncaps = \"rxw\"\n[tool.shout]\ndescription = \"Shout.\"\ncommand = \"./shout.sh\"\n[grant]\nread = [%q]\n", granted)
 	if err := os.WriteFile(filepath.Join(rig.workspace, "oh.toml"), []byte(projectConfig), 0o600); err != nil {
 		t.Fatal(err)
 	}
