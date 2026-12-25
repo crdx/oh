@@ -4,10 +4,10 @@ import (
 	"strconv"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/schedule"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/fit"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -20,7 +20,7 @@ const (
 var _ segment.Refresher = state{}
 
 type state struct {
-	getApprovals func() []question.RememberedAnswer
+	getApprovals func() []approval.Approval
 	now          func() time.Time
 }
 
@@ -29,7 +29,7 @@ type lifetime struct {
 	changesAt time.Time
 }
 
-func New(getApprovals func() []question.RememberedAnswer, now func() time.Time) segment.Factory {
+func New(getApprovals func() []approval.Approval, now func() time.Time) segment.Factory {
 	return func(options segment.Options) (segment.Segment, error) {
 		if err := options.Read(&struct{}{}); err != nil {
 			return nil, err
@@ -51,10 +51,10 @@ func (self state) Ladder(segment.Context) []string {
 	now := self.now()
 
 	var parts []string
-	for _, approval := range self.activeApprovals(now) {
-		part := style.Normal(approval.Key)
-		if !approval.ExpiresAt.IsZero() {
-			part += " " + style.Dim(lifetimeOf(approval.ExpiresAt, now).text)
+	for _, memory := range self.activeApprovals(now) {
+		part := style.Normal(memory.Key)
+		if !memory.ExpiresAt.IsZero() {
+			part += " " + style.Dim(lifetimeOf(memory.ExpiresAt, now).text)
 		}
 		parts = append(parts, part)
 	}
@@ -66,24 +66,24 @@ func (self state) NextRefresh(segment.Phase) time.Time {
 	now := self.now()
 
 	var due []time.Time
-	for _, approval := range self.activeApprovals(now) {
-		if !approval.ExpiresAt.IsZero() {
-			due = append(due, lifetimeOf(approval.ExpiresAt, now).changesAt)
+	for _, memory := range self.activeApprovals(now) {
+		if !memory.ExpiresAt.IsZero() {
+			due = append(due, lifetimeOf(memory.ExpiresAt, now).changesAt)
 		}
 	}
 
 	return schedule.Soonest(due...)
 }
 
-func (self state) activeApprovals(now time.Time) []question.RememberedAnswer {
+func (self state) activeApprovals(now time.Time) []approval.Approval {
 	if self.getApprovals == nil {
 		return nil
 	}
 
-	var approvals []question.RememberedAnswer
-	for _, approval := range self.getApprovals() {
-		if approval.ExpiresAt.IsZero() || now.Before(approval.ExpiresAt) {
-			approvals = append(approvals, approval)
+	var approvals []approval.Approval
+	for _, memory := range self.getApprovals() {
+		if memory.ExpiresAt.IsZero() || now.Before(memory.ExpiresAt) {
+			approvals = append(approvals, memory)
 		}
 	}
 

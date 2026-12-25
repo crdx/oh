@@ -3,10 +3,9 @@ package main
 import (
 	"go/ast"
 	"go/token"
-	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
-	"strings"
 
 	"crdx.org/oh/internal/lint/runner"
 )
@@ -26,19 +25,8 @@ func main() {
 	runner.Main("palette", analyse)
 }
 
-func isPaletteOwner(filename string) bool {
-	path := filepath.ToSlash(filename)
-	for _, owner := range paletteOwners {
-		if strings.HasPrefix(path, owner) || strings.Contains(path, "/"+owner) {
-			return true
-		}
-	}
-
-	return false
-}
-
 func analyse(file runner.File) []runner.Diagnostic {
-	if isPaletteOwner(file.Name) {
+	if slices.ContainsFunc(paletteOwners, file.IsUnder) {
 		return nil
 	}
 

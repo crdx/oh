@@ -403,11 +403,22 @@ Every message has a `type`. Both sides ignore a type or a key they do not know.
 | `hello`     | oh      | `arguments`, `width`, `height` | the parameters, and the side panel's size |
 | `frame`     | command | `title`, `text`                | a picture, its rows split by line breaks  |
 | `animation` | command | `title`, `frames`, `interval`  | a list of pictures to play in turn        |
+| `approval`  | command | `question`, `text`, `fields`   | ask the user, and wait for the answer     |
+| `approval`  | oh      | `values`                       | the user approved, with these values      |
 | `goodbye`   | command | `text`, or `error`             | `text` for the model, or `error` to fail  |
 
 `hello` is the first line, and `goodbye` is the last message. The parameters arrive as typed JSON.
 
 The call succeeds when the command sends `goodbye` without an `error` and exits 0, and the model reads the `goodbye` text. A command that exits without a `goodbye` fails with its standard error, and so does one that writes anything but a message to standard output. A timeout fails the same way. oh keeps the most recent 256 KiB of standard error and reports omitted bytes. oh stops a command by closing its standard input and sending `SIGTERM`, then `SIGKILL` 2 seconds later.
+
+A command that needs the user's word before it goes on sends an `approval` and reads the reply from its standard input. oh shows the question in the same prompt as its own approvals. Only `question` is required. `text` goes under it, and may have several lines. `fields` is a list of `{"name": "message", "value": "...", "editable": true}`, shown in order. The user can press tab to change the value of a field marked `editable` before approving, and can only read the others.
+
+```
+{"type":"approval","question":"Commit these files?","text":"main.go\ntool.go","fields":[{"name":"branch","value":"main"},{"name":"message","value":"Fix the build","editable":true}]}
+{"type":"approval","values":{"branch":"main","message":"Fix the build on arm64"}}
+```
+
+`values` holds every field, so use what it says and not what the command sent. oh tells the model which fields the user edited, so the command does not have to. oh replies only to a yes: if the user denies it or does not answer in time, oh stops the command. The time the user takes does not count towards `timeout`. A user who allows the tool for 5 minutes or for the session approves its later requests too, with the values they arrive with. Under `permission = "ask"` the arguments are shown as fields that cannot be edited.
 
 `width` and `height` give the side panel's room in columns and rows. The panel sits in the top right corner. oh decides its size, which can differ from call to call, so read it from every `hello` and never write it into a tool or its description. oh sends the same size whatever the size of the terminal. Each `frame` replaces the panel's picture and shows the panel again if the person hid it with ctrl+o. The `title` goes in the panel's top border, cut if it is too long, and the tool's name stands in for a missing one. oh draws the text as it is and never wraps it. One line break at the start or the end adds no row. The text may hold ANSI colour and style codes, `ESC [ … m`, which take no width. A colour left open carries on to the next row, and never reaches the border. A frame wider or taller than the panel, a title holding any control character, a row holding any other control character, or a frame sent with no panel fails the call. A size failure names the panel's size, so the model can try again within it. A terminal too small for the panel shows less of it, and marks what it cuts.
 
@@ -426,7 +437,7 @@ echo "looking up the weather" >&2
 echo '{"type":"goodbye","text":"sunny"}'
 ```
 
-The Go package `crdx.org/oh/tool` is the client. `tool.Run` serves one call: it decodes the arguments into the handler's `tool.Call[A]` as `call.Args`, runs the handler, sends its result as the `goodbye`, and cancels the handler's context when oh stops the call. `crdx.org/oh/tool/tooltest` runs a handler against oh's own side of the protocol, for tests.
+The Go package `crdx.org/oh/tool` is the client. `tool.Run` serves one call: it decodes the arguments into the handler's `tool.Call[A]` as `call.Args`, runs the handler, sends its result as the `goodbye`, and cancels the handler's context when oh stops the call. `call.Approve` asks for approval and returns the values that were approved. `crdx.org/oh/tool/tooltest` runs a handler against oh's own side of the protocol, for tests, and `tooltest.RunWith` takes the answers to give.
 
 ```go
 type Args struct {
@@ -438,6 +449,13 @@ func main() {
         return "sunny in " + call.Args.City, nil
     })
 }
+```
+
+```go
+values, err := call.Approve(tool.Approval{
+    Question: "Commit these files?",
+    Fields:   []tool.Field{{Name: "message", Value: message, IsEditable: true}},
+})
 ```
 
 `-t` selects the tools for a session, custom tools included. `-t weather` also offers `task` when weather permits background calls. New definitions reach new sessions; an incompatible change disables the tool in sessions that froze its previous contract.

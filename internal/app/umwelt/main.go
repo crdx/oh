@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -17,6 +16,7 @@ import (
 
 	"golang.org/x/term"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/idle"
 	"crdx.org/oh/internal/money"
@@ -34,6 +34,7 @@ import (
 	"crdx.org/oh/pkg/tool/command"
 	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/draw"
 	"crdx.org/oh/pkg/toolbox/fetch"
@@ -92,7 +93,6 @@ import (
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/internal/app/usage"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/layer"
 	"crdx.org/oh/pkg/ui/style"
@@ -100,138 +100,9 @@ import (
 )
 
 const (
-	approvalLimit               = permission.DefaultApprovalTimeout
 	notificationWithdrawalGrace = 2 * time.Second
 	sessionNameStaleAfter       = 5 * time.Second
 )
-
-const (
-	denyApprovalIndex = iota
-	onceApprovalIndex
-	timedApprovalIndex
-	sessionApprovalIndex
-)
-
-const approvalRememberFor = 5 * time.Minute
-
-const (
-	deniedApproval      = "user denied it"
-	lapsedApproval      = "approval unanswered after "
-	unavailableApproval = "no user to ask for approval"
-)
-
-type approval struct {
-	key      string
-	label    string
-	language string
-	denial   string
-}
-
-var lookupApproval = approval{
-	key:   "tool:lookup",
-	label: tr.LookupQuestion,
-}
-
-func (self approval) ask(
-	ctx context.Context,
-	broker *question.Broker,
-	setting permission.Setting,
-	subject string,
-) error {
-	return self.askFor(ctx, broker, setting, self.question(subject))
-}
-
-func (self approval) askFor(
-	ctx context.Context,
-	broker *question.Broker,
-	setting permission.Setting,
-	prompt question.Question,
-) error {
-	if setting.IsAllowed() {
-		return nil
-	}
-
-	return self.confirmWith(ctx, broker, prompt, setting.TimeoutOr(approvalLimit))
-}
-
-func (self approval) question(subject string) question.Question {
-	return question.Question{
-		Key:      self.key,
-		Label:    self.label,
-		Detail:   subject,
-		Language: self.language,
-		Lapse:    tr.ApprovalLapse,
-		Default:  onceApprovalIndex,
-		Options: []question.Option{
-			{Label: tr.DenyOption},
-			{Label: tr.AllowOnceOption},
-			{Label: tr.AllowForMinutesOption, RememberFor: approvalRememberFor},
-			{Label: tr.AllowForSessionOption, RememberForSession: true},
-		},
-	}
-}
-
-func (self approval) confirmWith(
-	ctx context.Context,
-	broker *question.Broker,
-	prompt question.Question,
-	timeout time.Duration,
-) error {
-	index, err := broker.AskWithTimeout(ctx, prompt, timeout)
-	return self.refusal(index, err, timeout)
-}
-
-func (self approval) refusal(index int, err error, timeout time.Duration) error {
-	isAllowed := index == onceApprovalIndex || index == timedApprovalIndex || index == sessionApprovalIndex
-
-	switch {
-	case errors.Is(err, question.ErrCancelled) || err == nil && !isAllowed:
-		if self.denial != "" {
-			return tool.Refused(self.denial)
-		}
-		return tool.Refused(deniedApproval)
-	case errors.Is(err, context.DeadlineExceeded):
-		return tool.Refused(lapsedApproval + util.CompactDuration(timeout))
-	case errors.Is(err, question.ErrUnavailable):
-		return tool.Refused(unavailableApproval)
-	}
-
-	return err
-}
-
-func approveDestination(
-	ctx context.Context,
-	broker *question.Broker,
-	setting permission.Setting,
-	command string,
-	intent string,
-	host string,
-	port string,
-) error {
-	return askDestination(ctx, broker, setting, destinationApproval("bash", net.JoinHostPort(host, port)), command, intent)
-}
-
-func askDestination(
-	ctx context.Context,
-	broker *question.Broker,
-	setting permission.Setting,
-	gate approval,
-	detail string,
-	intent string,
-) error {
-	prompt := gate.question(detail)
-	prompt.Intent = intent
-	return gate.askFor(ctx, broker, setting, prompt)
-}
-
-func destinationApproval(language string, destination string) approval {
-	return approval{
-		key:      "proxy:" + destination,
-		label:    fmt.Sprintf(tr.DestinationQuestion, destination),
-		language: language,
-		denial:   "user denied it " + destination,
-	}
-}
 
 func proxyAdmission(
 	ctx context.Context,
@@ -1415,10 +1286,11 @@ func run(
 		toolsBeforeShell = append(toolsBeforeShell, subagent.New(childManager, func() bool { return mode.Current().Has(caps.Subagents) }))
 	}
 	var activity *idle.Activity
-	questionBroker := question.NewBroker()
+	approvals := approval.NewBroker()
+	approvalNotifications := notification.NewApprovals(screen.WriteEscape, isTerminalFocused, workspace)
 	if canSuperviseTasks(args.IsPrinting, keyboard) {
 		activity = idle.NewActivity(time.Now)
-		questionBroker = question.NewBrokerWithPresence(activity)
+		approvals = approval.NewBrokerWithPresence(activity)
 	}
 	permissionSet, err := settings.BuildPermissions()
 	if err != nil {
@@ -1431,7 +1303,7 @@ func run(
 			if !mode.Current().Has(caps.Network) {
 				return shell.ErrNetworkWithheld
 			}
-			return approveDestination(ctx, questionBroker, permissions.Network(), command, intent, host, port)
+			return approvals.Ask(ctx, permissions.Network(), approval.ForDestination(command, intent, host, port))
 		})
 		if err != nil {
 			_, _ = fmt.Fprintln(notices, style.Change("the network proxy is unavailable: "+err.Error()))
@@ -1460,7 +1332,7 @@ func run(
 		lookup.New(
 			func() bool { return mode.Current().Has(caps.Lookup) },
 			func(ctx context.Context, query string) error {
-				return lookupApproval.ask(ctx, questionBroker, permissions.Lookup(), query)
+				return approvals.Ask(ctx, permissions.Lookup(), approval.ForLookup(query))
 			},
 			client.Search,
 		),
@@ -1470,8 +1342,7 @@ func run(
 				if !mode.Current().Has(caps.Network) {
 					return fetch.ErrWithheld
 				}
-				gate := destinationApproval("", net.JoinHostPort(host, port))
-				return askDestination(ctx, questionBroker, permissions.Fetch(), gate, address, "")
+				return approvals.Ask(ctx, permissions.Fetch(), approval.ForFetch(address, host, port))
 			},
 			dropKeeper.SaveHTML,
 		),
@@ -1488,8 +1359,9 @@ func run(
 		IsGroupAllowed: mode.Allows,
 		Caps:           func() string { return mode.Current().Flags() },
 		Canvas:         panel,
-		Approve: func(ctx context.Context, name string, label string, detail string, timeout time.Duration) error {
-			return customToolApproval(name).confirmCustomTool(ctx, questionBroker, label, detail, timeout)
+		Approve: func(ctx context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
+			setting := permission.Setting{Rule: permission.Ask, Timeout: timeout}
+			return approvals.AskForValues(ctx, setting, approval.ForTool(name, request))
 		},
 	})
 	if err != nil {
@@ -1608,8 +1480,8 @@ func run(
 	}
 	isTaskTool := taskToolNames(toolboxTools)
 	systemCommands, err := commands.New(commands.Options{
-		Questions:         questionBroker,
-		Revocations:       []revocation.Source{commands.AnswerRevocations{Broker: questionBroker}},
+		Approvals:         approvals,
+		Revocations:       []revocation.Source{commands.ApprovalRevocations{Broker: approvals}},
 		ConfigDir:         location.GetConfigDir(),
 		ConfigFile:        configPath,
 		GlobalContextFile: location.GetGlobalContextPath(),
@@ -1751,7 +1623,8 @@ func run(
 		tasksDoWake:      doesWake,
 		configObserver:   configObserver,
 		runMode:          runMode{isPrinting: args.IsPrinting, isYolo: args.Yolo, isSimulated: isSimulated},
-		question:         questionState{broker: questionBroker, activity: activity},
+		approvals:        approval.Control{Broker: approvals, Announce: approvalNotifications.Announce},
+		activity:         activity,
 		completer: trigger.New(
 			pathref.NewSource(pathref.NewIndex(workspace.GetDir(), files.DeniedPaths)),
 			slash.NewSource(func() slash.Registry { return app.commands }),
@@ -1788,8 +1661,6 @@ func run(
 			_ = notification.SendPendingWake(context.Background(), screen.WriteEscape, isTerminalFocused, workspace)
 		}()
 	}
-	questionNotifications := notification.NewQuestions(screen.WriteEscape, isTerminalFocused, workspace)
-	app.onQuestion = questionNotifications.Announce
 	app.savePastedImage = dropKeeper.SaveImage
 	if settings.Debug.ShouldRecordStalls {
 		stallWatchdog := diagnostics.Watch(sessionInfo.Directory)
@@ -1939,7 +1810,7 @@ func run(
 		_, _ = fmt.Fprintln(notices, style.Error(fmt.Errorf("the final task state could not be stored: %w", err)))
 	}
 	app.endChildren()
-	questionNotifications.WithdrawAll(notificationWithdrawalGrace)
+	approvalNotifications.WithdrawAll(notificationWithdrawalGrace)
 	*requestedTransition = transition
 
 	if isSessionLeftToResume(log.IsPersisted(), isSimulated, transition.Kind) {

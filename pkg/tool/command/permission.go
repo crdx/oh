@@ -2,51 +2,68 @@ package command
 
 import (
 	"context"
+	"fmt"
 	"strings"
-	"time"
 
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/tool/protocol"
 )
-
-const defaultApprovalTimeout = 5 * time.Minute
-
-func approvalTimeout(declaration Declaration) time.Duration {
-	if declaration.ApprovalTimeout <= 0 {
-		return defaultApprovalTimeout
-	}
-	return declaration.ApprovalTimeout
-}
 
 func askFirst(ctx context.Context, declaration Declaration, arguments tool.Arguments, options Options) (bool, error) {
 	if !declaration.MustAsk || options.Approve == nil {
 		return false, nil
 	}
-	detail := argumentLines(declaration.Subject, arguments)
-	if err := options.Approve(ctx, declaration.Name, "", detail, approvalTimeout(declaration)); err != nil {
+	request := protocol.Approval{Fields: argumentFields(declaration.Subject, arguments)}
+	if _, err := options.Approve(ctx, declaration.Name, request, declaration.ApprovalTimeout); err != nil {
 		return false, stop.NotRunFrom(ctx, err)
 	}
 	return true, nil
 }
 
-func argumentLines(subject string, arguments tool.Arguments) string {
+func argumentFields(subject string, arguments tool.Arguments) []protocol.Field {
 	schema := arguments.Schema()
-	var lines []string
+	var fields []protocol.Field
 	if parameter := schema.Find(subject); parameter != nil && arguments.IsPresent(subject) {
-		lines = append(lines, argumentLine(arguments, *parameter))
+		fields = append(fields, argumentField(arguments, *parameter))
 	}
 	for _, parameter := range schema {
 		if parameter.Name != subject && arguments.IsPresent(parameter.Name) {
-			lines = append(lines, argumentLine(arguments, parameter))
+			fields = append(fields, argumentField(arguments, parameter))
 		}
 	}
-	return strings.Join(lines, "\n")
+	return fields
 }
 
-func argumentLine(arguments tool.Arguments, parameter tool.Parameter) string {
+func argumentField(arguments tool.Arguments, parameter tool.Parameter) protocol.Field {
 	value := arguments.GetText(parameter.Name)
 	if parameter.Type == tool.TypeArray {
 		value = strings.Join(arguments.GetStrings(parameter.Name), ", ")
 	}
-	return parameter.Name + ": " + value
+	return protocol.Field{Name: parameter.Name, Value: value}
+}
+
+type approver struct {
+	ask   func(ctx context.Context, request protocol.Approval) (map[string]string, error)
+	edits []string
+}
+
+func (self *approver) approve(ctx context.Context, request protocol.Approval) (map[string]string, error) {
+	values, err := self.ask(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	for _, field := range request.Fields {
+		if value := values[field.Name]; value != field.Value {
+			self.edits = append(self.edits, fmt.Sprintf(editedNote, field.Name, value))
+		}
+	}
+	return values, nil
+}
+
+func (self *approver) report(output string) string {
+	if output != "" {
+		return strings.Join(append(self.edits, output), "\n\n")
+	}
+	return strings.Join(self.edits, "\n\n")
 }

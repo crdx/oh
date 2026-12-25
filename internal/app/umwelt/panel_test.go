@@ -1,15 +1,15 @@
 package umwelt
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/output"
-	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/layer"
@@ -232,23 +232,16 @@ func TestThePanelLeavesNothingBehind(t *testing.T) {
 func TestThePanelStepsAsideForAQuestion(t *testing.T) {
 	rig := newPanelRig(t, "")
 	rig.drawPanel("in the way")
-	broker := question.NewBroker()
-	closeBroker := broker.Open()
-	defer closeBroker()
-	rig.app.question.broker = broker
-	result := make(chan error, 1)
-	go func() { result <- question.Confirm(t.Context(), broker, question.Confirmation{Label: "Continue?"}) }()
-	<-broker.Changes()
-	rig.app.onQuestionChange()
+	result := standApproval(t, rig.app, approval.Prompt{Label: "Continue?"})
 	rig.app.show(rig.input)
 	rig.requirePanelScreen("Continue?", "in the way")
 	rig.press(controlO)
 	rig.requirePanelScreen("Continue?", "in the way")
 	rig.press(key.Key{Code: key.Escape})
-	if err := <-result; !errors.Is(err, question.ErrDenied) {
+	if err := <-result; tool.ReasonOf(err) != deniedApproval {
 		t.Fatalf("got %v", err)
 	}
-	rig.app.onQuestionChange()
+	rig.app.onApprovalChange()
 	rig.app.show(rig.input)
 	rig.requirePanelScreen("in the way", "Continue?")
 }

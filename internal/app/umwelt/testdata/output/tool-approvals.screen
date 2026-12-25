@@ -1,0 +1,372 @@
+=== a field being edited, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build on arm64
+trailer:
+
+ Deny   Allow   Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a field being edited, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build on arm64
+trailer:
+
+ Allow  ←/→
+────────────────────────────────────────
+=== a field taller than the screen, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+⋮ 30 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+trailer:
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a field taller than the screen, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+⋮ 30 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+trailer:
+
+[Allow] ←/→
+────────────────────────────────────────
+=== a long line being edited, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build and the next one and the next one and the next one and the next one and the
+         next one and the next one
+trailer:
+
+ Deny   Allow   Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a long line being edited, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build and the next one
+         and the next one and the next
+         one and the next one and the
+         next one and the next one
+trailer:
+
+ Allow  ←/→
+────────────────────────────────────────
+=== a new line being edited, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build
+         on arm64
+trailer:
+
+ Deny   Allow   Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a new line being edited, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build
+         on arm64
+trailer:
+
+ Allow  ←/→
+────────────────────────────────────────
+=== an empty field being edited, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build
+trailer:
+
+ Deny   Allow   Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== an empty field being edited, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build
+trailer:
+
+ Allow  ←/→
+────────────────────────────────────────
+=== arguments that cannot be edited, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Run the deploy tool?
+
+environment: live
+tag: release, stable
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== arguments that cannot be edited, 40 columns ===
+───────────── denies in 5m ─────────────
+Run the deploy tool?
+
+environment: live
+tag: release, stable
+
+[Allow] ←/→
+────────────────────────────────────────
+=== edits once they are finished, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build on arm64
+trailer:
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== edits once they are finished, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build on arm64
+trailer:
+
+[Allow] ←/→
+────────────────────────────────────────
+=== nothing being edited, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build
+trailer:
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== nothing being edited, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix the build
+trailer:
+
+[Allow] ←/→
+────────────────────────────────────────
+=== the end of a tall field, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+⋮ 30 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+trailer:
+
+ Deny   Allow   Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== the end of a tall field, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+⋮ 30 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+trailer:
+
+ Allow  ←/→
+────────────────────────────────────────
+=== the field below a tall one, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+⋮ 30 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+trailer:
+
+ Deny   Allow   Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== the field below a tall one, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+⋮ 30 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+trailer:
+
+ Allow  ←/→
+────────────────────────────────────────
+=== the middle of a tall field, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+⋮ 10 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+⋮ 21 more lines
+
+ Deny   Allow   Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== the middle of a tall field, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+⋮ 10 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+⋮ 21 more lines
+
+ Allow  ←/→
+────────────────────────────────────────

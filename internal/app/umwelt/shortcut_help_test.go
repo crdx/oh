@@ -1,20 +1,20 @@
 package umwelt
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/experimental"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
@@ -131,14 +131,7 @@ func TestShortcutHelpFollowsConfiguredBindings(t *testing.T) {
 
 func TestShortcutHelpDoesNotAnswerTheQuestionBeneathIt(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
-	broker := question.NewBroker()
-	closeBroker := broker.Open()
-	defer closeBroker()
-	result := make(chan error, 1)
-	go func() { result <- question.Confirm(t.Context(), broker, question.Confirmation{Label: "Continue?"}) }()
-	<-broker.Changes()
-	self.question.broker = broker
-	self.onQuestionChange()
+	result := standApproval(t, self, approval.Prompt{Label: "Continue?"})
 	self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
 	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
 	self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
@@ -148,7 +141,7 @@ func TestShortcutHelpDoesNotAnswerTheQuestionBeneathIt(t *testing.T) {
 	default:
 	}
 	self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
-	if err := <-result; !errors.Is(err, question.ErrDenied) {
+	if err := <-result; tool.ReasonOf(err) != deniedApproval {
 		t.Fatalf("the question was not available after closing help: %v", err)
 	}
 	self.finish()
@@ -169,8 +162,7 @@ func TestGoldenShortcutHelpFitsAndScrollsWithoutChangingTheDraft(t *testing.T) {
 		{name: "one step down", columns: 38, rows: 14, context: "down"},
 		{name: "history search", columns: 70, rows: 24, context: "search"},
 		{name: "mode prefix", columns: 70, rows: 24, context: "mode"},
-		{name: "approval", columns: 70, rows: 24, context: "question"},
-		{name: "gated approval", columns: 70, rows: 24, context: "gate"},
+		{name: "approval", columns: 70, rows: 24, context: "approval"},
 		{name: "external editor", columns: 70, rows: 24, context: "editor"},
 		{name: "running turn", columns: 70, rows: 24, context: "running"},
 	} {
@@ -188,10 +180,9 @@ func TestGoldenShortcutHelpFitsAndScrollsWithoutChangingTheDraft(t *testing.T) {
 				self.handleKeypressAndShowInput(inputLine, history, undoKey('r'))
 			case "mode":
 				self.handleKeypressAndShowInput(inputLine, history, undoKey('x'))
-			case "question":
-				self.question.request = &question.Request{Question: question.Confirmation{Label: "Continue?"}.Question()}
-			case "gate":
-				self.question.request = &question.Request{Question: fetchApproval.question("https://example.com")}
+			case "approval":
+				standApproval(t, self, fetchApproval("https://example.com"))
+				self.stopClock()
 			case "editor":
 				self.externalEdit.isAwaited = true
 			}

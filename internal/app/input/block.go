@@ -102,7 +102,7 @@ type Block struct {
 	QueueHint      string
 	IsQueueSending bool
 	Feedback       []string
-	Question       []string
+	Approval       []string
 	Dropdown       []string
 	Rule           style.Style
 }
@@ -192,7 +192,7 @@ func (self Block) tabTop(ruleWidth int, rule style.Style) string {
 }
 
 func (self Block) isAsking() bool {
-	return len(self.Question) > 0
+	return len(self.Approval) > 0
 }
 
 func (self Block) body() ([]string, int, int) {
@@ -200,7 +200,7 @@ func (self Block) body() ([]string, int, int) {
 		return self.Input.Rows, self.Input.Row, self.Input.Column
 	}
 
-	return self.Question, len(self.Question) - 1, 0
+	return self.Approval, len(self.Approval) - 1, 0
 }
 
 func (self Block) rule() style.Style {

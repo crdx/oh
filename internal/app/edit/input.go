@@ -147,9 +147,13 @@ type Frame struct {
 	HiddenLinesBelow int
 }
 
-func (self *Input) Frame(width int) Frame {
+func (self *Input) Layout(width int) ([]string, int, int) {
 	self.frameWidth = width
-	rows, cursorRow, cursorColumn := layout(self.buffer, width)
+	return layout(self.buffer, width)
+}
+
+func (self *Input) Frame(width int) Frame {
+	rows, cursorRow, cursorColumn := self.Layout(width)
 
 	framedRows := window(rows, cursorRow)
 	framedRows.Column = cursorColumn

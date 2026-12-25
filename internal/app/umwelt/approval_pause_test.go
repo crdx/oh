@@ -7,12 +7,13 @@ import (
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/internal/idle"
-	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/internal/waiting"
 	"crdx.org/oh/pkg/ui/key"
 )
 
@@ -45,16 +46,16 @@ func pausedApprovalStream(t *testing.T, isIdle bool) string {
 		inputLine := edit.NewInput(nil)
 
 		presence := &activePresence{activeUntil: time.Now().Add(approvalActive)}
-		broker := question.NewBrokerWithPresence(presence)
+		broker := approval.NewBrokerWithPresence(presence)
 		t.Cleanup(broker.Open())
-		self.question.broker = broker
+		self.approvals.Broker = broker
 
 		result := make(chan error, 1)
 		go func() {
-			result <- fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "some page")
+			result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, fetchApproval("some page"))
 		}()
 		<-broker.Changes()
-		self.onQuestionChange()
+		self.onApprovalChange()
 
 		time.Sleep(approvalActive)
 		if isIdle {
@@ -100,23 +101,23 @@ func pausedBatchStream(t *testing.T, isBatched bool) string {
 		inputLine.Insert(batchDraft)
 
 		presence := &activePresence{activeUntil: time.Now().Add(batchActive)}
-		broker := question.NewBrokerWithPresence(presence)
+		broker := approval.NewBrokerWithPresence(presence)
 		t.Cleanup(broker.Open())
-		self.question.broker = broker
+		self.approvals.Broker = broker
 		ctx := t.Context()
 		if isBatched {
-			ctx = question.WithBatch(ctx)
+			ctx = waiting.WithBatch(ctx)
 		}
 
 		firstResult := make(chan error, 1)
 		go func() {
-			firstResult <- fetchApproval.ask(ctx, broker, permission.Setting{Rule: permission.Ask}, "first page")
+			firstResult <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, fetchApproval("first page"))
 		}()
 		<-broker.Changes()
-		self.onQuestionChange()
+		self.onApprovalChange()
 		secondResult := make(chan error, 1)
 		go func() {
-			secondResult <- lookupApproval.ask(ctx, broker, permission.Setting{Rule: permission.Ask}, "second query")
+			secondResult <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.ForLookup("second query"))
 		}()
 		synctest.Wait()
 
@@ -128,13 +129,13 @@ func pausedBatchStream(t *testing.T, isBatched bool) string {
 		default:
 		}
 
-		time.Sleep(approvalIdleGrace + approvalLimit)
+		time.Sleep(approvalIdleGrace + permission.DefaultApprovalTimeout)
 		synctest.Wait()
 		if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "after 5m") {
 			t.Fatalf("the first approval did not lapse once the person was idle: %v", err)
 		}
 		synctest.Wait()
-		self.onQuestionChange()
+		self.onApprovalChange()
 		self.show(inputLine)
 		stream = screenOutput.String()
 
@@ -142,12 +143,12 @@ func pausedBatchStream(t *testing.T, isBatched bool) string {
 			if err := <-secondResult; err == nil || !strings.Contains(err.Error(), "after 5m") {
 				t.Fatalf("the second approval did not lapse with its batch: %v", err)
 			}
-			if !strings.Contains(stream, batchDraft) || self.isAwaitingAnswer() {
+			if !strings.Contains(stream, batchDraft) || self.approvals.IsStanding() {
 				t.Fatalf("the lapsed batch did not return to the draft: %q", stream)
 			}
 			return
 		}
-		if !self.isAwaitingAnswer() {
+		if !self.approvals.IsStanding() {
 			t.Fatal("the second approval was not shown")
 		}
 		allowApprovalOnce(self)
@@ -178,21 +179,21 @@ func TestKeypressesAndFocusChangesKeepAnApprovalFromLapsing(t *testing.T) {
 		history := edit.NewHistory("", historyLimit)
 
 		activity := idle.NewActivity(time.Now)
-		broker := question.NewBrokerWithPresence(activity)
+		broker := approval.NewBrokerWithPresence(activity)
 		t.Cleanup(broker.Open())
-		self.question.broker = broker
-		self.question.activity = activity
+		self.approvals.Broker = broker
+		self.activity = activity
 
 		result := make(chan error, 1)
 		go func() {
-			result <- fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "some page")
+			result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, fetchApproval("some page"))
 		}()
 		<-broker.Changes()
-		self.onQuestionChange()
+		self.onApprovalChange()
 
 		const gap = approvalIdleGrace - 10*time.Second
 		presses := []key.Key{{Code: key.Up}, {Code: key.FocusOut}, {Code: key.FocusIn}}
-		for elapsed := time.Duration(0); elapsed < 2*approvalLimit; elapsed += gap {
+		for elapsed := time.Duration(0); elapsed < 2*permission.DefaultApprovalTimeout; elapsed += gap {
 			time.Sleep(gap)
 			self.handleKeypressAndShowInput(inputLine, history, presses[int(elapsed/gap)%len(presses)])
 			synctest.Wait()
@@ -203,7 +204,7 @@ func TestKeypressesAndFocusChangesKeepAnApprovalFromLapsing(t *testing.T) {
 			}
 		}
 
-		time.Sleep(approvalIdleGrace + approvalLimit)
+		time.Sleep(approvalIdleGrace + permission.DefaultApprovalTimeout)
 		synctest.Wait()
 		if err := <-result; err == nil || !strings.Contains(err.Error(), "after 5m") {
 			t.Fatalf("the approval did not lapse once the keypresses stopped: %v", err)

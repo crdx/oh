@@ -13,17 +13,17 @@ func TestAnalyse(t *testing.T) {
 		expected []string
 	}{
 		"plain import": {
-			source: "package example\n\nimport \"crdx.org/oh/pkg/question\"\n",
+			source: "package example\n\nimport \"crdx.org/oh/pkg/tool\"\n",
 		},
 		"blank import": {
 			source: "package example\n\nimport _ \"embed\"\n",
 		},
 		"renamed import": {
-			source:   "package example\n\nimport questions \"crdx.org/oh/pkg/question\"\n",
+			source:   "package example\n\nimport tools \"crdx.org/oh/pkg/tool\"\n",
 			expected: []string{"example.go:3:8: imports must not be renamed"},
 		},
 		"redundant name": {
-			source:   "package example\n\nimport question \"crdx.org/oh/pkg/question\"\n",
+			source:   "package example\n\nimport tool \"crdx.org/oh/pkg/tool\"\n",
 			expected: []string{"example.go:3:8: imports must not be renamed"},
 		},
 		"dot import": {

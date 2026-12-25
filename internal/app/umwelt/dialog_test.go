@@ -1,14 +1,14 @@
 package umwelt
 
 import (
-	"errors"
 	"fmt"
 	"strings"
 	"testing"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/slash"
-	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/ui/ansi"
 	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/key"
@@ -68,23 +68,16 @@ func TestAnApprovalArrivingBehindADialogCannotBeAnsweredUntilItCloses(t *testing
 	rig := newEditingRig(t, nil, "")
 	rig.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.Text("Read first")}), "")
 	rig.app.show(rig.input)
-	broker := question.NewBroker()
-	closeBroker := broker.Open()
-	defer closeBroker()
-	rig.app.question.broker = broker
-	result := make(chan error, 1)
-	go func() { result <- question.Confirm(t.Context(), broker, question.Confirmation{Label: "Continue?"}) }()
-	<-broker.Changes()
-	rig.app.onQuestionChange()
+	result := standApproval(t, rig.app, approval.Prompt{Label: "Continue?"})
 	rig.press(key.Key{Code: key.Enter})
 	rig.requireScreenContains("Read first")
-	if rig.app.question.request == nil || !rig.app.layers.HandlesKeys() {
+	if !rig.app.approvals.IsStanding() || !rig.app.layers.HandlesKeys() {
 		t.Fatal("the dialog did not retain focus over the pending question")
 	}
 	rig.press(key.Key{Code: key.Escape})
 	rig.requireScreenContains("Continue?")
 	rig.press(key.Key{Code: key.Escape})
-	if err := <-result; !errors.Is(err, question.ErrDenied) {
+	if err := <-result; tool.ReasonOf(err) != deniedApproval {
 		t.Fatalf("the dialog passed a key to the approval: %v", err)
 	}
 }

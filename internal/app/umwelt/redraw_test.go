@@ -6,12 +6,12 @@ import (
 	"testing"
 	"testing/synctest"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/feedback"
 	"crdx.org/oh/internal/app/link"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/ansi"
 	"crdx.org/oh/pkg/ui/key"
 )
@@ -59,27 +59,27 @@ func askBeneathTwoCalls(t *testing.T, redraw func(*App)) string {
 		self := frameEdgeConversation(t, &screenOutput, replayLines)
 		requestTwoCalls(self)
 
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
-		self.question.broker = broker
+		self.approvals.Broker = broker
 
 		go func() {
-			_ = approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, tallQuestionCommand(), "", "example.com", "443")
+			_ = broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForDestination(tallQuestionCommand(), "", "example.com", "443"))
 		}()
 		<-broker.Changes()
-		self.onQuestionChange()
+		self.onApprovalChange()
 		self.show(self.inputLine)
 		redraw(self)
 		self.feedback.Dismiss()
 		self.show(self.inputLine)
 
-		if !self.isAwaitingAnswer() {
+		if !self.approvals.IsStanding() {
 			t.Fatal("expected the question to stand after the redraw")
 		}
 
 		drawn = screenOutput.String()
 
-		broker.Current().Cancel()
+		broker.Current().Choose(approval.Deny)
 		self.currentTurn.painter.Stop()
 	})
 

@@ -15,8 +15,14 @@ import (
 
 type Handler[A any] func(ctx context.Context, call Call[A]) (string, error)
 
+type (
+	Approval = protocol.Approval
+	Field    = protocol.Field
+)
+
 type Call[A any] struct {
-	Args A
+	Args    A
+	Approve func(request Approval) (map[string]string, error)
 }
 
 func Run[A any](handler Handler[A]) {
@@ -48,12 +54,15 @@ func Serve[A any](ctx context.Context, input io.Reader, output io.Writer, handle
 
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	host := &host{output: output, replies: make(chan protocol.Message)}
 	go func() {
-		_, _ = io.Copy(io.Discard, reader)
-		cancel()
+		defer cancel()
+		host.listen(ctx, reader)
 	}()
 
-	var call Call[A]
+	call := Call[A]{Approve: func(request Approval) (map[string]string, error) {
+		return host.approve(ctx, request)
+	}}
 	text, err := "", hello.Into(protocol.KeyArguments, &call.Args)
 	if err == nil {
 		text, err = handler(ctx, call)
@@ -62,10 +71,5 @@ func Serve[A any](ctx context.Context, input io.Reader, output io.Writer, handle
 	if err != nil {
 		fields[protocol.KeyError] = err.Error()
 	}
-	finish, err := protocol.Encode(fields)
-	if err != nil {
-		return err
-	}
-	_, err = output.Write(finish)
-	return err
+	return host.send(fields)
 }

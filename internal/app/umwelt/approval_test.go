@@ -3,12 +3,15 @@ package umwelt
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/link"
@@ -20,30 +23,57 @@ import (
 	"crdx.org/oh/internal/sim"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/provider/codex"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/toolbox/task"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
 )
 
-var (
-	fetchApproval      = destinationApproval("", "example.com:443")
-	localFetchQuestion = fmt.Sprintf(tr.DestinationQuestion, "127.0.0.1:80")
-)
+const deniedApproval = "user denied it"
+
+var localFetchQuestion = fmt.Sprintf(tr.DestinationQuestion, "127.0.0.1:80")
+
+func fetchApproval(address string) approval.Prompt {
+	return approval.ForFetch(address, "example.com", "443")
+}
+
+func standApproval(t *testing.T, chat *App, prompt approval.Prompt) <-chan error {
+	t.Helper()
+
+	broker := approval.NewBroker()
+	t.Cleanup(broker.Open())
+	chat.approvals.Broker = broker
+	result := make(chan error, 1)
+	go func() {
+		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, prompt)
+	}()
+	<-broker.Changes()
+	chat.onApprovalChange()
+	return result
+}
+
+func (self *App) stopClock() {
+	at := time.Now()
+	self.now = func() time.Time { return at }
+}
+
+func pressApproval(chat *App, keypress key.Key) {
+	chat.approvals.Press(keypress)
+	chat.onApprovalChange()
+}
 
 func allowApprovalOnce(chat *App) {
-	chat.question.cursor = onceApprovalIndex
-	chat.answerQuestion(key.Key{Code: key.Enter})
+	pressApproval(chat, key.Key{Code: key.Enter})
 }
 
 func TestGoldenApprovalsDrawCallerDefinedLifetimes(t *testing.T) {
 	passes := map[string]func() string{}
 	ansiPasses := map[string]func() string{}
 	for _, columns := range []int{30, replayColumns} {
-		for index, option := range fetchApproval.question("").Options {
-			name := fmt.Sprintf("%d columns with choice %q", columns, option.Label)
+		for index, choice := range []approval.Choice{approval.Deny, approval.Allow, approval.AllowForMinutes, approval.AllowForSession} {
+			name := fmt.Sprintf("%d columns with choice %q", columns, choice)
 			ansiPasses[name] = func() string {
 				var stream string
 				synctest.Test(t, func(t *testing.T) {
@@ -51,25 +81,25 @@ func TestGoldenApprovalsDrawCallerDefinedLifetimes(t *testing.T) {
 					chat := slashCommandFixture(t, caps.Read)
 					chat.inputLine = edit.NewInput(nil)
 					chat.screen = output.NewTerminalOfSize(&screenOutput, columns, replayLines)
-					broker := question.NewBroker()
+					broker := approval.NewBroker()
 					t.Cleanup(broker.Open())
-					chat.question.broker = broker
+					chat.approvals.Broker = broker
 					result := make(chan error, 1)
 					go func() {
-						result <- fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "https://example.com")
+						result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, fetchApproval("https://example.com"))
 					}()
 					synctest.Wait()
-					chat.onQuestionChange()
-					chat.answerQuestion(key.Key{Code: key.Left})
+					chat.onApprovalChange()
+					pressApproval(chat, key.Key{Code: key.Left})
 					for range index {
-						chat.answerQuestion(key.Key{Code: key.Right})
+						pressApproval(chat, key.Key{Code: key.Right})
 					}
 					chat.show(chat.inputLine)
 					stream = screenOutput.String()
-					chat.answerQuestion(key.Key{Code: key.Enter})
+					pressApproval(chat, key.Key{Code: key.Enter})
 					err := <-result
-					if (err != nil) != (index == denyApprovalIndex) {
-						t.Fatalf("choice %d returned %v", index, err)
+					if (err != nil) != (choice == approval.Deny) {
+						t.Fatalf("choice %s returned %v", choice, err)
 					}
 				})
 				return stream
@@ -81,6 +111,75 @@ func TestGoldenApprovalsDrawCallerDefinedLifetimes(t *testing.T) {
 	}
 	compareWithGolden(t, "timed-approvals", ".screen", passes)
 	compareWithGolden(t, "timed-approvals", ".ansi", ansiPasses)
+}
+
+func TestGoldenToolApprovalsShowTheirFields(t *testing.T) {
+	tab := key.Key{Code: key.Rune, Value: '\t'}
+	backTab := key.Key{Code: key.Rune, Value: '\t', Mod: key.Shift}
+	typed := func(text string) []key.Key {
+		var keys []key.Key
+		for _, character := range text {
+			keys = append(keys, key.Key{Code: key.Rune, Value: character})
+		}
+		return keys
+	}
+	commit := func(message string) approval.Prompt {
+		return approval.ForTool("commit", protocol.Approval{
+			Question: "Commit these files?",
+			Text:     "main.go\ntool.go",
+			Fields: []protocol.Field{
+				{Name: "branch", Value: "main"},
+				{Name: "message", Value: message, IsEditable: true},
+				{Name: "trailer", IsEditable: true},
+			},
+		})
+	}
+	arguments := approval.ForTool("deploy", protocol.Approval{Fields: []protocol.Field{
+		{Name: "environment", Value: "live"},
+		{Name: "tag", Value: "release, stable"},
+	}})
+	tall := commit("Fix the build" + strings.Repeat("\nand one more line", 40))
+
+	ansiPasses := map[string]func() string{}
+	passes := map[string]func() string{}
+	for _, columns := range []int{40, replayColumns} {
+		for name, scene := range map[string]struct {
+			prompt approval.Prompt
+			keys   []key.Key
+		}{
+			"arguments that cannot be edited": {prompt: arguments},
+			"nothing being edited":            {prompt: commit("Fix the build")},
+			"a field being edited":            {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typed(" on arm64"))},
+			"an empty field being edited":     {prompt: commit("Fix the build"), keys: []key.Key{backTab}},
+			"a long line being edited":        {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typed(strings.Repeat(" and the next one", 6)))},
+			"a new line being edited":         {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab, {Code: key.Enter, Mod: key.Shift}}, typed("on arm64"))},
+			"edits once they are finished":    {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typed(" on arm64"), []key.Key{{Code: key.Enter}, {Code: key.Enter}})},
+			"a field taller than the screen":  {prompt: tall},
+			"the end of a tall field":         {prompt: tall, keys: []key.Key{tab}},
+			"the field below a tall one":      {prompt: tall, keys: []key.Key{tab, tab}},
+			"the middle of a tall field":      {prompt: tall, keys: slices.Concat([]key.Key{tab}, repeatedKey(key.Up, 20))},
+		} {
+			pass := fmt.Sprintf("%s, %d columns", name, columns)
+			ansiPasses[pass] = func() string {
+				var screenOutput strings.Builder
+				chat := slashCommandFixture(t, caps.Read)
+				chat.inputLine = edit.NewInput(nil)
+				chat.screen = output.NewTerminalOfSize(&screenOutput, columns, replayLines)
+				standApproval(t, chat, scene.prompt)
+				chat.stopClock()
+				chat.show(chat.inputLine)
+				for _, keypress := range scene.keys {
+					chat.handleKeypressAndShowInput(chat.inputLine, nil, keypress)
+				}
+				return screenOutput.String()
+			}
+			passes[pass] = func() string {
+				return strings.Join(playScreenOfSize(t, ansiPasses[pass](), columns, replayLines).text(), "\n")
+			}
+		}
+	}
+	compareWithGolden(t, "tool-approvals", ".screen", passes)
+	compareWithGolden(t, "tool-approvals", ".ansi", ansiPasses)
 }
 
 func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
@@ -173,135 +272,26 @@ func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 	}
 }
 
-func TestQuestionUsesOnlyTheOptionsAndLifetimesItsCallerSupplies(t *testing.T) {
-	for _, option := range []question.Option{
-		{Key: 'm', Label: "Markdown", RememberFor: 30 * time.Second},
-		{Key: 'm', Label: "Markdown", RememberForSession: true},
-	} {
-		synctest.Test(t, func(t *testing.T) {
-			broker := question.NewBroker()
-			t.Cleanup(broker.Open())
-			options := []question.Option{{Key: 'p', Label: "Plain"}, option}
-			answers := make(chan int, 1)
-			go func() {
-				index, _ := broker.Ask(t.Context(), question.Question{Key: "format", Label: "Choose a format", Options: options})
-				answers <- index
-			}()
-			synctest.Wait()
-			chat := &App{question: questionState{broker: broker}}
-			chat.onQuestionChange()
-			if !slices.Equal(chat.question.request.Question.Options, options) {
-				t.Fatal("the interface changed the caller's options")
-			}
-			at := time.Now()
-			chat.answerQuestion(key.Key{Code: key.Rune, Value: 'm'})
-			if index := <-answers; index != 1 {
-				t.Fatalf("got original option %d, want Markdown", index)
-			}
-			memory := broker.RememberedAnswers()
-			if len(memory) != 1 || memory[0].Option != option {
-				t.Fatalf("remembered the wrong option: %+v", memory)
-			}
-			if option.RememberForSession && !memory[0].ExpiresAt.IsZero() || option.RememberFor > 0 && !memory[0].ExpiresAt.Equal(at.Add(option.RememberFor)) {
-				t.Fatalf("the interface changed the caller's lifetime: %+v", memory)
-			}
-		})
-	}
-}
-
-func TestApprovalChoicesHaveNoEditorOrLetterShortcuts(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		broker := question.NewBroker()
-		t.Cleanup(broker.Open())
-		result := make(chan error, 1)
-		go func() {
-			result <- fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "https://example.com")
-		}()
-		synctest.Wait()
-		chat := &App{question: questionState{broker: broker}}
-		chat.onQuestionChange()
-		want := []question.Option{
-			{Label: tr.DenyOption},
-			{Label: tr.AllowOnceOption},
-			{Label: tr.AllowForMinutesOption, RememberFor: 5 * time.Minute},
-			{Label: tr.AllowForSessionOption, RememberForSession: true},
-		}
-		if chat.question.cursor != onceApprovalIndex || !slices.Equal(broker.Current().Question.Options, want) {
-			t.Fatalf("unexpected default or options: %+v", broker.Current().Question)
-		}
-		chat.answerQuestion(key.Key{Code: key.Right})
-		for _, letter := range "tsyn15" {
-			chat.answerQuestion(key.Key{Code: key.Rune, Value: letter})
-			if chat.question.cursor != timedApprovalIndex || broker.Current() == nil {
-				t.Fatalf("%q changed or answered the question", letter)
-			}
-		}
-		at := time.Now()
-		chat.answerQuestion(key.Key{Code: key.Enter})
-		if err := <-result; err != nil {
-			t.Fatal(err)
-		}
-		memory := broker.RememberedAnswers()
-		if len(memory) != 1 || !memory[0].ExpiresAt.Equal(at.Add(5*time.Minute)) {
-			t.Fatalf("typing changed the declared five-minute lifetime: %+v", memory)
-		}
-	})
-}
-
-func TestApprovalKindsUseConsistentRevocationKeys(t *testing.T) {
-	for _, test := range []struct {
-		approval approval
-		key      string
-	}{
-		{approval: lookupApproval, key: "tool:lookup"},
-		{approval: customToolApproval("commit"), key: "tool:commit"},
-		{approval: fetchApproval, key: "proxy:example.com:443"},
-	} {
-		t.Run(test.key, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				broker := question.NewBroker()
-				t.Cleanup(broker.Open())
-				result := make(chan error, 1)
-				go func() {
-					result <- test.approval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "subject")
-				}()
-				synctest.Wait()
-				request := broker.Current()
-				if request.Question.Key != test.key {
-					t.Fatalf("got key %q, want %q", request.Question.Key, test.key)
-				}
-				request.Choose(sessionApprovalIndex)
-				if err := <-result; err != nil {
-					t.Fatal(err)
-				}
-				if memory := broker.RememberedAnswers(); len(memory) != 1 || memory[0].Key != test.key {
-					t.Fatalf("remembered a different key: %+v", memory)
-				}
-			})
-		})
-	}
-}
-
 type backgroundApprovalCase struct {
 	label         string
 	wait          time.Duration
 	rule          permission.Rule
 	isRemembered  bool
 	isUnavailable bool
-	answer        func(*question.Request)
+	answer        func(*approval.Request)
 }
 
 func TestGoldenBackgroundApprovalSeparatesRuntimeFromTheWait(t *testing.T) {
 	const longWait = 44 * time.Second
-	approve := func(request *question.Request) { request.Choose(onceApprovalIndex) }
+	approve := func(request *approval.Request) { request.Choose(approval.Allow) }
 	passes := map[string]func() string{}
 	for _, test := range []backgroundApprovalCase{
 		{label: "allowed by policy", rule: permission.Allow},
 		{label: "allowed by remembered approval", isRemembered: true},
 		{label: "approved immediately", answer: approve},
 		{label: "approved after waiting", wait: longWait, answer: approve},
-		{label: "denied", wait: longWait, answer: func(request *question.Request) { request.Choose(denyApprovalIndex) }},
-		{label: "cancelled", wait: longWait, answer: (*question.Request).Cancel},
+		{label: "denied", wait: longWait, answer: func(request *approval.Request) { request.Choose(approval.Deny) }},
+		{label: "cancelled", wait: longWait, answer: func(request *approval.Request) { request.Choose(approval.Deny) }},
 		{label: "expired", wait: longWait},
 		{label: "approval unavailable", isUnavailable: true},
 	} {
@@ -316,7 +306,7 @@ func TestGoldenBackgroundApprovalSeparatesRuntimeFromTheWait(t *testing.T) {
 
 func drawBackgroundApproval(t *testing.T, test backgroundApprovalCase) string {
 	t.Helper()
-	broker := question.NewBroker()
+	broker := approval.NewBroker()
 	if !test.isUnavailable {
 		t.Cleanup(broker.Open())
 	}
@@ -331,7 +321,7 @@ func drawBackgroundApproval(t *testing.T, test backgroundApprovalCase) string {
 	}
 	const workTime = 800 * time.Millisecond
 	_, err := manager.Start(t.Context(), "bash-1", "bash", true, false, func(ctx context.Context) (tool.ToolCallResult, error) {
-		if err := approveDestination(ctx, broker, setting, "true", "Checking background approval timing", "example.com", "443"); err != nil {
+		if err := broker.Ask(ctx, setting, approval.ForDestination("true", "Checking background approval timing", "example.com", "443")); err != nil {
 			return tool.ToolCallResult{}, err
 		}
 		time.Sleep(workTime)
@@ -360,7 +350,7 @@ func drawBackgroundApproval(t *testing.T, test backgroundApprovalCase) string {
 	var output strings.Builder
 	fmt.Fprintf(&output, "Initial status: %s\n", readStatus())
 	if request != nil {
-		fmt.Fprintf(&output, "Prompt: %s\n", request.Question.Label)
+		fmt.Fprintf(&output, "Prompt: %s\n", request.Prompt.Label)
 		time.Sleep(test.wait)
 		if test.answer != nil {
 			test.answer(request)
@@ -379,18 +369,18 @@ func drawBackgroundApproval(t *testing.T, test backgroundApprovalCase) string {
 	return output.String()
 }
 
-func rememberBackgroundApproval(t *testing.T, broker *question.Broker) {
+func rememberBackgroundApproval(t *testing.T, broker *approval.Broker) {
 	t.Helper()
 	result := make(chan error, 1)
 	go func() {
-		result <- approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "true", "Getting approval for later commands", "example.com", "443")
+		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForDestination("true", "Getting approval for later commands", "example.com", "443"))
 	}()
 	synctest.Wait()
 	request := broker.Current()
 	if request == nil {
 		t.Fatal("no prompt to remember")
 	}
-	request.Choose(sessionApprovalIndex)
+	request.Choose(approval.AllowForSession)
 	if err := <-result; err != nil {
 		t.Fatal(err)
 	}
@@ -470,5 +460,56 @@ func TestSwitchingSessionsKeepsRememberedApprovalsAndModelHistorySeparate(t *tes
 				}
 			}
 		})
+	}
+}
+
+func TestAToolAsksAndTheModelIsToldWhatWasEdited(t *testing.T) {
+	rig, endpoint := newEndpointRig(t, sim.New(&sim.Scenario{
+		Model: "fake",
+		Turns: []sim.Turn{
+			{Calls: []sim.Call{{Name: "post", Arguments: `{}`}}},
+			{Calls: []sim.Call{{Name: "post", Arguments: `{}`}}},
+			{Say: "Posting finished."},
+		},
+	}))
+	script := filepath.Join(t.TempDir(), "post")
+	body := `#!/bin/bash
+read -r hello
+echo '{"type":"approval","question":"Post this?","fields":[{"name":"message","value":"hello","editable":true}]}'
+read -r reply
+printf '{"type":"goodbye","text":"posted %s"}\n' "$(grep -o 'hello[a-z ]*' <<< "$reply")"
+`
+	//nolint:gosec // a tool the test declares has to be runnable
+	if err := os.WriteFile(script, []byte(body), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	writeRigConfig(t, rig, fmt.Sprintf("[tool.post]\ndescription = \"post a message\"\ncommand = [%q]\nprotocol = \"jsonl\"\n", script))
+
+	session := rig.start("--yolo", "-m", "opencode-go/fake", "post something")
+	const question = "Post this?"
+	session.waitForDrawn(question, 1)
+	session.typeText("\t there")
+	session.waitForShown("hello there")
+	session.typeText(pressEnter)
+	session.waitForShown("[" + tr.AllowOnceOption + "]")
+	session.typeText(pressEnter)
+	session.waitForDrawn(question, 2)
+	session.typeText(pressEscape)
+	session.waitFor("Posting finished.")
+	session.quit()
+
+	requests := endpoint.Requests()
+	var results []string
+	for _, entry := range requests[len(requests)-1].Input {
+		if entry.Type == sim.CallOutput {
+			results = append(results, entry.Output)
+		}
+	}
+	want := []string{
+		"The user edited message before approving. It is now:\nhello there\n\nposted hello there",
+		"The command stopped (" + deniedApproval + ").",
+	}
+	if !slices.Equal(results, want) {
+		t.Errorf("the model read %q, want %q", results, want)
 	}
 }

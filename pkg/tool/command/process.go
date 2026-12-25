@@ -17,6 +17,7 @@ import (
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/tool/protocol"
 )
 
 const (
@@ -33,6 +34,7 @@ type execution struct {
 	TimeLimit   time.Duration
 	IsArgv      bool
 	Sketch      *sketch
+	Approve     func(ctx context.Context, request protocol.Approval) (map[string]string, error)
 }
 
 type child struct {
@@ -45,7 +47,8 @@ type child struct {
 	logReader *os.File
 	logEnd    chan struct{}
 	timeLimit time.Duration
-	timer     *time.Timer
+	expiry    <-chan struct{}
+	release   func()
 }
 
 type conclusion struct {
@@ -96,10 +99,12 @@ func launch(ctx context.Context, call execution) (*child, error) {
 	if process.output == nil {
 		process.output = &tool.OutputBuffer{}
 	}
+	clock, release := ctx, func() {}
 	if !tasks.Managed(ctx) {
 		process.timeLimit = call.TimeLimit
-		process.timer = time.NewTimer(call.TimeLimit)
+		clock, release = tasks.ActiveTimeout(ctx, call.TimeLimit)
 	}
+	process.expiry, process.release = clock.Done(), release
 	go func() {
 		defer close(process.logEnd)
 		_, _ = io.Copy(process.output, logReader)
@@ -109,18 +114,16 @@ func launch(ctx context.Context, call execution) (*child, error) {
 }
 
 func (self *child) Wait(ctx context.Context, interrupt <-chan error) conclusion {
-	var expiry <-chan time.Time
-	if self.timer != nil {
-		defer self.timer.Stop()
-		expiry = self.timer.C
-	}
+	defer self.release()
 	var result conclusion
 	select {
 	case result.Exit = <-self.exits:
-	case <-ctx.Done():
-		result.Interruption = stop.Error(ctx, "the command")
-	case <-expiry:
-		result.Interruption = tool.CommandFailed(fmt.Sprintf(timeLimitNote, self.timeLimit.String()))
+	case <-self.expiry:
+		if ctx.Err() != nil {
+			result.Interruption = stop.Error(ctx, "the command")
+		} else {
+			result.Interruption = tool.CommandFailed(fmt.Sprintf(timeLimitNote, self.timeLimit.String()))
+		}
 	case result.Interruption = <-interrupt:
 	}
 	if result.Interruption != nil {

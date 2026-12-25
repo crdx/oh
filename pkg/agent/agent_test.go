@@ -13,10 +13,11 @@ import (
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
+	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/internal/waiting"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/tool"
 )
 
@@ -298,14 +299,14 @@ func TestTheCallsOfOneBatchLapseTogether(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		const lapse = time.Minute
 
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
+		setting := permission.Setting{Rule: permission.Ask, Timeout: lapse}
 		t.Cleanup(broker.Open())
 		askingTool := tool.Implement(
 			tool.Definition{Name: "noop", Description: "", Schema: tool.Schema{}},
 			func(struct{}) tool.CallRendering { return tool.CallRendering{Subject: "", Qualifier: ""} },
 		).IsEmbarrassinglyParallel().Plain(func(ctx context.Context, _ struct{}) (string, error) {
-			_, err := broker.AskWithTimeout(ctx, question.Confirmation{Label: "Allow?"}.Question(), lapse)
-			return "", err
+			return "", broker.Ask(ctx, setting, approval.Prompt{Label: "Allow?"})
 		})
 
 		startedAt := time.Now()

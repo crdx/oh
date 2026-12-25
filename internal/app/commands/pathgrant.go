@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/portgrant"
@@ -14,7 +15,6 @@ import (
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/question"
 )
 
 type PathGrants struct {
@@ -49,7 +49,7 @@ func (self PathGrants) getCurrentCaps() caps.Set {
 func pathGrantCommands(
 	grants PathGrants,
 	forwards Forwards,
-	broker *question.Broker,
+	broker *approval.Broker,
 ) []slash.Command {
 	return []slash.Command{
 		forwardCommand(forwards),
@@ -124,7 +124,7 @@ func isGrantAccess(argument string) bool {
 	return err == nil && pathgrant.IsTemporaryAccess(access)
 }
 
-func grantsCommand(grants PathGrants, forwards Forwards, broker *question.Broker) slash.Command {
+func grantsCommand(grants PathGrants, forwards Forwards, broker *approval.Broker) slash.Command {
 	return slash.Command{
 		Name:        "grants",
 		Description: tr.GrantsDescription,

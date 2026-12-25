@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/dropdown"
 	"crdx.org/oh/internal/app/edit"
@@ -18,7 +19,6 @@ import (
 	"crdx.org/oh/internal/app/pathref"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/trigger"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -813,7 +813,7 @@ func pathRefScenarios(t *testing.T) map[string]pathRefScenario {
 		"31 answering the question brings the dropdown back": at(60, 24, func(rig *pathRefRig) {
 			rig.typeAndList("look at @")
 			askPathRefQuestion(t, rig)
-			rig.press(key.Key{Code: key.Rune, Value: 'y'})
+			rig.press(key.Key{Code: key.Enter})
 		}),
 		"32 widening a query grows the dropdown": at(60, 24, func(rig *pathRefRig) {
 			rig.typeAndList("@umwe")
@@ -1133,17 +1133,8 @@ func longPathRefListing() []string {
 func askPathRefQuestion(t *testing.T, rig *pathRefRig) {
 	t.Helper()
 
-	broker := question.NewBroker()
-	closeBroker := broker.Open()
-	t.Cleanup(closeBroker)
-
-	go func() {
-		_ = question.Confirm(context.Background(), broker, question.Confirmation{Label: "Continue?"})
-	}()
-	<-broker.Changes()
-
-	rig.app.question.broker = broker
-	rig.app.onQuestionChange()
+	standApproval(t, rig.app, approval.Prompt{Label: "Continue?"})
+	rig.app.stopClock()
 	rig.show()
 }
 

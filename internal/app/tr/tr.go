@@ -675,25 +675,22 @@ const (
 	KeyChangeFailure = "Could not update the key: %s" // after a failed key replacement or removal, with the reason
 )
 
-// The approval question for a tool or a command. The lapse comes before the time that remains, as
-// in "denies in 1m". The options show from left to right in this order.
+// The approval prompt. The choices show from left to right in this order.
 const (
 	DestinationQuestion   = "Allow %s?"                // above a command or page that would reach a host, as in "Allow example.com:443?"
 	LookupQuestion        = "Look this up on the web?" // above a web lookup
 	CustomToolQuestion    = "Run the %s tool?"         // above the arguments of a custom tool, as in "Run the commit tool?"
-	ApprovalLapse         = "denies"                   // before the time left, as in "denies in 1m"
-	DenyOption            = "Deny"                     // the first option
-	AllowOnceOption       = "Allow"                    // the second option, and the default
-	AllowForMinutesOption = "Allow for 5m"             // the third option, which approves for 5 minutes
-	AllowForSessionOption = "Allow for session"        // the fourth option, which approves until oh quits
+	DenyOption            = "Deny"                     // the first choice
+	AllowOnceOption       = "Allow"                    // the second choice, and the default
+	AllowForMinutesOption = "Allow for 5m"             // the third choice, which approves for 5 minutes
+	AllowForSessionOption = "Allow for session"        // the fourth choice, which approves until oh quits
 )
 
-// The countdown above a question that lapses. The first %s is the lapse, such as "denies" or
-// "auto-cancels". The second %s is the time left, such as "1m" or "4m 30s". The countdown pauses
+// The countdown above an approval prompt, with the time left, such as "1m" or "4m 30s". It pauses
 // while the person uses the computer, and runs again once they have been idle for 30s.
 const (
-	Countdown       = "%s in %s"          // while it counts down, as in "denies in 1m"
-	PausedCountdown = "%s in %s (paused)" // while the person uses the computer, as in "denies in 1m (paused)"
+	Countdown       = "denies in %s"          // while it counts down, as in "denies in 1m"
+	PausedCountdown = "denies in %s (paused)" // while the person uses the computer, as in "denies in 1m (paused)"
 )
 
 // The external editor that ^G and ^. open. A lead comes before the name of the editor, as in

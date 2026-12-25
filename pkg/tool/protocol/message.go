@@ -14,6 +14,7 @@ const (
 	TypeGoodbye   = "goodbye"
 	TypeFrame     = "frame"
 	TypeAnimation = "animation"
+	TypeApproval  = "approval"
 )
 
 const (
@@ -26,6 +27,9 @@ const (
 	KeyError     = "error"
 	KeyWidth     = "width"
 	KeyHeight    = "height"
+	KeyQuestion  = "question"
+	KeyFields    = "fields"
+	KeyValues    = "values"
 )
 
 const (

@@ -152,7 +152,7 @@ func TestRunStopsAndRedraws(t *testing.T) {
 			t.Errorf("scheduled=%d drawn=%t", scheduled, wasDrawn)
 		}
 	})
-	t.Run("question", func(t *testing.T) {
+	t.Run("approval", func(t *testing.T) {
 		keys := make(chan key.Key)
 		changes := make(chan struct{}, 1)
 		changes <- struct{}{}
@@ -160,8 +160,8 @@ func TestRunStopsAndRedraws(t *testing.T) {
 		run(keys, make(chan os.Signal), make(chan time.Time), func() {}, nil, Handler{
 			GetTurnEvents:   func() <-chan turn.Event { return make(chan turn.Event) },
 			OnKey:           func(key.Key) bool { return false },
-			QuestionChanges: changes,
-			OnQuestionChange: func() {
+			ApprovalChanges: changes,
+			OnApprovalChange: func() {
 				wasHandled = true
 			},
 			OnDraw: func() { wasDrawn = true; close(keys) },
@@ -335,12 +335,12 @@ func TestRunHandsEachEventToItsHandlerAndRedraws(t *testing.T) {
 		changes := make(chan error)
 		subagentEvents := make(chan agent.Event)
 		forwardChanges := make(chan agent.Event)
-		questionChanges := make(chan struct{})
+		approvalChanges := make(chan struct{})
 		triggerChanges := make(chan struct{})
 		close(changes)
 		close(subagentEvents)
 		close(forwardChanges)
-		close(questionChanges)
+		close(approvalChanges)
 		close(triggerChanges)
 		schedules := 0
 		wasDrawn := false
@@ -354,7 +354,7 @@ func TestRunHandsEachEventToItsHandlerAndRedraws(t *testing.T) {
 			Changes:         changes,
 			SubagentEvents:  subagentEvents,
 			ForwardChanges:  forwardChanges,
-			QuestionChanges: questionChanges,
+			ApprovalChanges: approvalChanges,
 			TriggerChanges:  triggerChanges,
 			OnKey:           func(key.Key) bool { return false },
 			OnDraw:          func() { wasDrawn = true },

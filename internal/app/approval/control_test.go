@@ -1,0 +1,264 @@
+package approval
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/tool/protocol"
+	"crdx.org/oh/pkg/ui/key"
+)
+
+var (
+	enter     = key.Key{Code: key.Enter}
+	escape    = key.Key{Code: key.Escape}
+	left      = key.Key{Code: key.Left}
+	right     = key.Key{Code: key.Right}
+	tab       = key.Key{Code: key.Rune, Value: '\t'}
+	shiftTab  = key.Key{Code: key.Rune, Value: '\t', Mod: key.Shift}
+	backspace = key.Key{Code: key.Backspace}
+	clearLine = key.Key{Code: key.Rune, Value: 'u', Mod: key.Ctrl}
+)
+
+type answer struct {
+	values map[string]string
+	err    error
+}
+
+func postRequest() protocol.Approval {
+	return protocol.Approval{
+		Question: "Post this message?",
+		Fields: []protocol.Field{
+			{Name: "channel", Value: "general"},
+			{Name: "message", Value: "hello", IsEditable: true},
+			{Name: "note", Value: "", IsEditable: true},
+		},
+	}
+}
+
+func raise(t *testing.T, prompt Prompt) (*Control, <-chan answer) {
+	t.Helper()
+
+	control := &Control{Broker: NewBroker()}
+	t.Cleanup(control.Open())
+	return control, raiseOn(t, control, prompt)
+}
+
+func raiseOn(t *testing.T, control *Control, prompt Prompt) <-chan answer {
+	t.Helper()
+
+	answers := make(chan answer, 1)
+	go func() {
+		values, err := control.Broker.AskForValues(t.Context(), askingForMinute, prompt)
+		answers <- answer{values: values, err: err}
+	}()
+	<-control.Changes()
+	control.Refresh(true)
+	return answers
+}
+
+func typed(text string) []key.Key {
+	var keys []key.Key
+	for _, character := range text {
+		keys = append(keys, key.Key{Code: key.Rune, Value: character})
+	}
+	return keys
+}
+
+func press(control *Control, keys ...key.Key) {
+	for _, keypress := range keys {
+		control.Press(keypress)
+	}
+}
+
+func TestTheKeysPickAChoice(t *testing.T) {
+	for name, test := range map[string]struct {
+		keys       []key.Key
+		wantReason string
+		wantMemory []Choice
+	}{
+		"enter allows":                   {keys: []key.Key{enter}},
+		"escape denies":                  {keys: []key.Key{escape}, wantReason: denied},
+		"left rests on deny":             {keys: []key.Key{left, enter}, wantReason: denied},
+		"right rests on five minutes":    {keys: []key.Key{right, enter}, wantMemory: []Choice{AllowForMinutes}},
+		"tab goes the same way as right": {keys: []key.Key{tab, tab, enter}, wantMemory: []Choice{AllowForSession}},
+		"the choices go round":           {keys: []key.Key{left, left, enter}, wantMemory: []Choice{AllowForSession}},
+		"letters do nothing":             {keys: append(typed("yn"), enter)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			control, answers := raise(t, ForLookup("tides"))
+			press(control, test.keys...)
+			requireRefusal(t, (<-answers).err, test.wantReason)
+
+			var remembered []Choice
+			for _, approval := range control.Broker.Remembered() {
+				remembered = append(remembered, approval.Choice)
+			}
+			if !slices.Equal(remembered, test.wantMemory) {
+				t.Errorf("remembered %v, want %v", remembered, test.wantMemory)
+			}
+		})
+	}
+}
+
+func TestEditedFieldsComeBackWithTheApproval(t *testing.T) {
+	for name, test := range map[string]struct {
+		keys []key.Key
+		want map[string]string
+	}{
+		"untouched": {
+			want: map[string]string{"channel": "general", "message": "hello", "note": ""},
+		},
+		"edited": {
+			keys: slices.Concat([]key.Key{tab}, typed(" there"), []key.Key{enter}, typed("a note"), []key.Key{enter}),
+			want: map[string]string{"channel": "general", "message": "hello there", "note": "a note"},
+		},
+		"replaced": {
+			keys: slices.Concat([]key.Key{tab, clearLine}, typed("bye"), []key.Key{escape}),
+			want: map[string]string{"channel": "general", "message": "bye", "note": ""},
+		},
+		"on more than one line": {
+			keys: slices.Concat([]key.Key{tab, {Code: key.Enter, Mod: key.Shift}}, typed("there"), []key.Key{escape}),
+			want: map[string]string{"channel": "general", "message": "hello\nthere", "note": ""},
+		},
+		"reached backwards": {
+			keys: slices.Concat([]key.Key{shiftTab}, typed("x"), []key.Key{shiftTab, backspace, shiftTab}),
+			want: map[string]string{"channel": "general", "message": "hell", "note": "x"},
+		},
+		"pasted": {
+			keys: slices.Concat([]key.Key{tab, {Code: key.PasteStart}}, typed(" a\tb\nc"), []key.Key{{Code: key.PasteEnd}, escape}),
+			want: map[string]string{"channel": "general", "message": "hello a    b\nc", "note": ""},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			control, answers := raise(t, ForTool("post", postRequest()))
+			press(control, test.keys...)
+			if control.Editor() != nil {
+				t.Fatal("a field still takes the keys")
+			}
+			press(control, enter)
+			if got := <-answers; got.err != nil || !maps.Equal(got.values, test.want) {
+				t.Errorf("got %q, %v, want %q", got.values, got.err, test.want)
+			}
+		})
+	}
+}
+
+func TestEscapeLeavesAFieldBeforeItDenies(t *testing.T) {
+	control, answers := raise(t, ForTool("post", postRequest()))
+	press(control, tab)
+	if control.Editor() == nil {
+		t.Fatal("tab did not reach the field")
+	}
+	press(control, escape)
+	if control.Editor() != nil || control.Broker.Current() == nil {
+		t.Fatal("escape did more than leave the field")
+	}
+	press(control, escape)
+	requireRefusal(t, (<-answers).err, denied)
+}
+
+func TestEditsStayOutOfTheRequestThatWasRaised(t *testing.T) {
+	request := postRequest()
+	control, answers := raise(t, ForTool("post", request))
+	press(control, slices.Concat([]key.Key{tab}, typed("!"), []key.Key{escape, enter})...)
+	<-answers
+	if request.Fields[1].Value != "hello" {
+		t.Errorf("the caller's own field became %q", request.Fields[1].Value)
+	}
+}
+
+func TestARememberedApprovalDoesNotRememberEdits(t *testing.T) {
+	control, answers := raise(t, ForTool("post", postRequest()))
+	press(control, slices.Concat([]key.Key{tab}, typed("!"), []key.Key{escape, right, right, enter})...)
+	if got := <-answers; got.values["message"] != "hello!" {
+		t.Fatalf("got %q, %v", got.values, got.err)
+	}
+
+	next := postRequest()
+	next.Fields[1].Value = "goodbye"
+	values, err := control.Broker.AskForValues(t.Context(), askingForMinute, ForTool("post", next))
+	if err != nil || values["message"] != "goodbye" {
+		t.Errorf("got %q, %v, want the message this call proposed", values, err)
+	}
+}
+
+func TestTheNextPromptStartsAfresh(t *testing.T) {
+	control, first := raise(t, ForTool("post", postRequest()))
+	press(control, slices.Concat([]key.Key{tab}, typed("!"))...)
+	second := make(chan answer, 1)
+	go func() {
+		values, err := control.Broker.AskForValues(t.Context(), askingForMinute, ForTool("send", postRequest()))
+		second <- answer{values: values, err: err}
+	}()
+	<-control.Changes()
+	control.Broker.Current().Choose(Deny)
+	<-first
+	control.Refresh(true)
+	if control.Editor() != nil {
+		t.Fatal("the next prompt opened on a field")
+	}
+	press(control, enter)
+	if got := <-second; got.values["message"] != "hello" {
+		t.Errorf("got %q, want none of the edits to the prompt before", got.values)
+	}
+}
+
+func TestAnUnseenPromptIsAnnouncedOnceAndWithdrawn(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var announced []string
+		withdrawals := 0
+		control := &Control{Broker: NewBroker(), Announce: func(prompt Prompt) func() {
+			announced = append(announced, prompt.Label)
+			return func() { withdrawals++ }
+		}}
+		defer control.Open()()
+
+		answers := raiseOn(t, control, ForFetch("https://example.com", "example.com", "443"))
+		control.ObserveFocus(false, time.Now())
+		control.AnnounceUnseen(time.Now())
+		if len(announced) != 0 {
+			t.Fatal("announced before the grace was over")
+		}
+		control.ObserveFocus(true, time.Now())
+		time.Sleep(FocusLossGrace)
+		control.AnnounceUnseen(time.Now())
+		if len(announced) != 0 {
+			t.Fatal("announced to somebody who came back")
+		}
+		control.ObserveFocus(false, time.Now())
+		time.Sleep(FocusLossGrace)
+		control.AnnounceUnseen(time.Now())
+		control.AnnounceUnseen(time.Now())
+		if !slices.Equal(announced, []string{fmt.Sprintf(tr.DestinationQuestion, "example.com:443")}) {
+			t.Fatalf("announced %q, want the prompt once", announced)
+		}
+
+		press(control, enter)
+		<-answers
+		control.Refresh(false)
+		if withdrawals != 1 || control.IsStanding() {
+			t.Errorf("withdrew %d times, standing %t", withdrawals, control.IsStanding())
+		}
+	})
+}
+
+func TestAToolAsksItsOwnQuestionOrToRun(t *testing.T) {
+	for question, want := range map[string]string{
+		"":                           "Run the post tool?",
+		"Post this message?":         "Post this message?",
+		"Post\nthis\x1b[31m message": "Post this message",
+	} {
+		if got := ForTool("post", protocol.Approval{Question: question}).Label; got != want {
+			t.Errorf("got %q for %q, want %q", got, question, want)
+		}
+	}
+	if detail := ForTool("post", protocol.Approval{Text: "\none\x1b[31m\ntwo\n"}).Detail; strings.ContainsRune(detail, '\x1b') || !strings.HasPrefix(detail, "one") {
+		t.Errorf("got detail %q, want it printable", detail)
+	}
+}

@@ -46,7 +46,7 @@ func TestEveryHandlerIsWatchedUnderItsOwnName(t *testing.T) {
 		OnBeat:           func() {},
 		OnDraw:           func() {},
 		OnForwardChange:  func(agent.Event) {},
-		OnQuestionChange: func() {},
+		OnApprovalChange: func() {},
 		OnTriggerChange:  func() {},
 		OnChange:         func(error) bool { return true },
 		Watch: func(work string) func() {
@@ -62,13 +62,13 @@ func TestEveryHandlerIsWatchedUnderItsOwnName(t *testing.T) {
 	handler.OnBeat()
 	handler.OnDraw()
 	handler.OnForwardChange(agent.Event{})
-	handler.OnQuestionChange()
+	handler.OnApprovalChange()
 	handler.OnTriggerChange()
 	handler.OnChange(nil)
 
 	want := []string{
 		"keypress", "turn event", "turn finished", "resize", "beat", "draw",
-		"port change", "question change", "trigger change", "config change",
+		"port change", "approval change", "trigger change", "config change",
 	}
 	if !slices.Equal(watchedWork, want) {
 		t.Errorf("got %q, want %q", watchedWork, want)

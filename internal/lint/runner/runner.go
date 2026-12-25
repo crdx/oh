@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 type Diagnostic struct {
@@ -24,6 +25,11 @@ type File struct {
 
 func (self File) Report(node ast.Node, message string) Diagnostic {
 	return Diagnostic{Position: self.FileSet.Position(node.Pos()), Message: message}
+}
+
+func (self File) IsUnder(directory string) bool {
+	path := filepath.ToSlash(self.Name)
+	return strings.HasPrefix(path, directory) || strings.Contains(path, "/"+directory)
 }
 
 type Analyser func(file File) []Diagnostic

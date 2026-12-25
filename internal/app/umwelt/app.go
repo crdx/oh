@@ -1,6 +1,7 @@
 package umwelt
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"unicode"
 
 	"crdx.org/oh/internal/app/access"
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/bar"
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/caps"
@@ -61,7 +63,6 @@ import (
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
@@ -75,7 +76,6 @@ import (
 
 const (
 	configReloadConfirmationDuration = 10 * time.Second
-	focusLossGrace                   = 5 * time.Second
 	queuedNoticeDelay                = 100 * time.Millisecond
 )
 
@@ -175,18 +175,6 @@ type terminationState struct {
 	receivedSignal os.Signal
 }
 
-type questionState struct {
-	broker       *question.Broker
-	request      *question.Request
-	cursor       int
-	scroll       int
-	isHandingOff bool
-	isAnnounced  bool
-	announceAt   time.Time
-	withdraw     func()
-	activity     *idle.Activity
-}
-
 type App struct {
 	agent                *agent.Agent
 	recordedEvents       []agent.Event
@@ -224,7 +212,6 @@ type App struct {
 	onFailure            func(failure error)
 	onPendingWake        func()
 	hasAnnouncedWake     bool
-	onQuestion           func(question question.Question) func()
 	savePastedImage      func(mediaType string, data []byte) (string, error)
 	watchStalls          func(work string) func()
 	pasteExchange        paste.Exchange
@@ -237,7 +224,8 @@ type App struct {
 	runMode              runMode
 	commands             slash.Registry
 	completer            *trigger.Completer
-	question             questionState
+	approvals            approval.Control
+	activity             *idle.Activity
 	isDiscardingPaste    bool
 	transition           cycle.Transition
 	queuedTurn           turn.Queue
@@ -283,11 +271,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 
 	restoreTitle := self.terminal.Begin(self.mode.Current())
 	restoreCursor := self.screen.BeginEditing()
-	closeQuestions := func() {}
-	if self.question.broker != nil {
-		closeQuestions = self.question.broker.Open()
-	}
-	defer closeQuestions()
+	defer self.approvals.Open()()
 
 	restoreTerminal := func() {
 		if self.isTransitionRequested() {
@@ -347,8 +331,8 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		OnSubagentEvent:   self.subagentEvent,
 		ForwardChanges:    self.forwardChanges(),
 		OnForwardChange:   self.holdForwardChange,
-		QuestionChanges:   self.questionChanges(),
-		OnQuestionChange:  self.onQuestionChange,
+		ApprovalChanges:   self.approvals.Changes(),
+		OnApprovalChange:  self.onApprovalChange,
 		TriggerChanges:    self.triggerChanges(),
 		OnTriggerChange:   self.receiveTriggerChange,
 		HostCommands:      self.hostCommandOutcomes(),
@@ -390,7 +374,7 @@ func (self *App) takeBackTTY() {
 
 func (self *App) drawAfterEvent(inputLine *edit.Input) {
 	self.deliverChildCompletions()
-	self.announceUnseenQuestion(self.getNow())
+	self.approvals.AnnounceUnseen(self.getNow())
 	self.showStorageWarnings()
 	self.show(inputLine)
 }
@@ -420,12 +404,12 @@ func restoreTerminalState(screen *output.Screen, isPersisted bool, restorers ...
 }
 
 func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
-	if self.question.activity != nil {
-		self.question.activity.Observe()
+	if self.activity != nil {
+		self.activity.Observe()
 	}
 
 	if self.terminal.ObserveFocus(keypress.Code) {
-		self.observeQuestionFocus(self.getNow())
+		self.approvals.ObserveFocus(self.terminal.IsFocused(), self.getNow())
 		return true
 	}
 
@@ -433,7 +417,8 @@ func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit
 }
 
 func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
-	if isViewKey(keypress) && !inputLine.IsPasting() {
+	focusedInput := self.focusedInput(inputLine)
+	if isViewKey(keypress) && !focusedInput.IsPasting() {
 		self.cycleView()
 		return true
 	}
@@ -442,7 +427,7 @@ func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, 
 		return true
 	}
 
-	if self.handleOverlayShortcut(inputLine, keypress) {
+	if self.handleOverlayShortcut(focusedInput, keypress) {
 		self.screen.Sync(func() { self.show(inputLine) })
 		return true
 	}
@@ -459,15 +444,20 @@ func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, 
 		return true
 	}
 
-	if isRedrawKey(keypress) && !inputLine.IsPasting() {
+	if isRedrawKey(keypress) && !focusedInput.IsPasting() {
 		self.feedback.Dismiss()
 		self.redraw()
 		return true
 	}
 
-	if self.isAwaitingAnswer() && !inputLine.IsPasting() {
+	if self.approvals.IsStanding() && !inputLine.IsPasting() {
 		self.screen.Sync(func() {
-			self.answerQuestion(keypress)
+			if keypress.Code == key.Clipboard && focusedInput != inputLine {
+				self.receivePaste(focusedInput, keypress.Clipboard)
+			} else {
+				self.approvals.Press(keypress)
+				self.onApprovalChange()
+			}
 			self.show(inputLine)
 		})
 		return true
@@ -504,53 +494,13 @@ func (self *App) discardPastedKey(inputLine *edit.Input, keypress key.Key) bool 
 	case self.isDiscardingPaste:
 		self.isDiscardingPaste = keypress.Code != key.PasteEnd
 		return true
-	case keypress.Code == key.PasteStart && (self.layers.HandlesKeys() || self.isAwaitingAnswer()) && !inputLine.IsPasting():
+	case keypress.Code == key.PasteStart && !inputLine.IsPasting() &&
+		(self.layers.HandlesKeys() || self.approvals.IsStanding() && self.approvals.Editor() == nil):
 		self.isDiscardingPaste = true
 		return true
 	default:
 		return false
 	}
-}
-
-func (self *App) answerQuestion(keypress key.Key) {
-	if self.question.isHandingOff {
-		return
-	}
-
-	request := self.question.request
-	options := len(request.Question.Options)
-
-	switch {
-	case keypress.IsCancel():
-		request.Cancel()
-	case keypress.Code == key.Enter:
-		request.Choose(self.question.cursor)
-	case keypress.Code == key.Up:
-		self.question.scroll++
-		return
-	case keypress.Code == key.Down:
-		self.question.scroll = max(self.question.scroll-1, 0)
-		return
-	case keypress.Code == key.Left:
-		self.question.cursor = (self.question.cursor + options - 1) % max(options, 1)
-		return
-	case keypress.Code == key.Right:
-		self.question.cursor = (self.question.cursor + 1) % max(options, 1)
-		return
-	case keypress.Code == key.Rune && keypress.Value == '\t':
-		self.question.cursor = (self.question.cursor + 1) % max(options, 1)
-		return
-	case keypress.Code == key.Rune && !keypress.Mod.Has(key.Ctrl) && !keypress.Mod.Has(key.Alt):
-		index := request.Question.IndexForKey(unicode.ToLower(keypress.Value))
-		if index < 0 {
-			return
-		}
-		request.Choose(index)
-	default:
-		return
-	}
-
-	self.onQuestionChange()
 }
 
 func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
@@ -1241,14 +1191,18 @@ func (self *App) interruptTurn(cause interrupt.Cause) {
 	self.currentTurn.Interrupt(interrupt.Because(cause))
 }
 
+func (self *App) focusedInput(inputLine *edit.Input) *edit.Input {
+	return cmp.Or(self.approvals.Editor(), inputLine)
+}
+
 func (self *App) show(inputLine *edit.Input) {
-	if inputLine.IsPasting() {
+	if self.focusedInput(inputLine).IsPasting() {
 		return
 	}
 
 	now := self.getNow()
 	self.feedback.ClearExpired(now)
-	self.layers.ConcealPanel(self.isAwaitingAnswer())
+	self.layers.ConcealPanel(self.approvals.IsStanding())
 	self.layers.Draw(self.screen, now, func(draftColumns int) { self.showInput(inputLine, draftColumns) })
 }
 
@@ -1266,13 +1220,10 @@ func (self *App) showInput(inputLine *edit.Input, draftColumns int) {
 	}
 
 	var overrides segment.Layout
-	if self.isAwaitingAnswer() {
+	if self.approvals.IsStanding() {
 		overrides = segment.Layout{
 			segment.TopCenter: {segment.Instance{
-				Segment: segment.Text(painter.QuestionHead(
-					self.question.request.Question,
-					self.answerCountdown(self.getNow()),
-				)),
+				Segment:  segment.Text(self.approvals.Heading(self.getNow())),
 				Priority: segment.Important,
 			}},
 		}
@@ -1300,24 +1251,15 @@ func (self *App) showInput(inputLine *edit.Input, draftColumns int) {
 		QueueHint:      queue.Hint,
 		IsQueueSending: queue.IsSending,
 		Feedback:       self.feedback.Render(tabWidth, self.getNow()),
-		Question:       self.questionRows(columns),
+		Approval:       self.approvals.Rows(columns),
 		Rule:           self.ruleStyle(),
 	}
 	block.Dropdown = self.dropdownRows(block, columns)
 
 	rows, cursorRow, cursorColumn := block.Rows(columns)
 
-	if self.isAwaitingAnswer() {
-		firstQuestionRow := cursorRow - (len(block.Question) - 1)
-		question := self.question.request.Question
-		yieldingOffset, yieldingRows := painter.QuestionYieldingRows(question, columns)
-		pins := output.Pins{
-			Head:          firstQuestionRow + painter.QuestionPinnedRows(question, columns),
-			Tail:          len(rows) - cursorRow + 1,
-			YieldingStart: firstQuestionRow + yieldingOffset,
-			YieldingRows:  yieldingRows,
-		}
-		self.question.scroll = self.screen.InertFooter(rows, cursorRow, pins, self.question.scroll)
+	if self.approvals.IsStanding() {
+		self.approvals.Show(self.screen, rows, cursorRow)
 		return
 	}
 
@@ -1329,32 +1271,9 @@ func (self *App) showInput(inputLine *edit.Input, draftColumns int) {
 	self.screen.Footer(rows, cursorRow, cursorColumn)
 }
 
-func (self *App) isAwaitingAnswer() bool {
-	return self.question.request != nil
-}
-
-func (self *App) questionRows(columns int) []string {
-	request := self.question.request
-	if request == nil {
-		return nil
-	}
-
-	return painter.RenderQuestion(request.Question, self.question.cursor, columns)
-}
-
-func (self *App) answerCountdown(at time.Time) question.Countdown {
-	request := self.question.request
-	if request == nil {
-		return question.Countdown{}
-	}
-
-	countdown, _ := request.Countdown(at)
-	return countdown
-}
-
 func (self *App) ruleStyle() style.Style {
 	switch {
-	case self.isAwaitingAnswer():
+	case self.approvals.IsStanding():
 		return style.Change
 	case self.runMode.isYolo && !self.runMode.isSimulated:
 		return style.Hazard
@@ -1448,7 +1367,7 @@ func (self *App) getBarSources() bar.Sources {
 		GetGroupStatus:     self.mode.Groups,
 		GetPathGrants:      self.getPathGrants,
 		GetForwardedRoutes: self.getForwardsRoutes,
-		GetApprovals:       self.getApprovals,
+		GetApprovals:       self.approvals.Broker.Remembered,
 		IsPrefixPending:    self.isPrefixPending,
 		GetTurnTiming:      self.turnTiming,
 		GetTurnCount:       self.turnCount,
@@ -1464,89 +1383,19 @@ func (self *App) isSessionPersisted() bool {
 	return self.recorder != nil && self.recorder.IsPersisted()
 }
 
-func (self *App) questionChanges() <-chan struct{} {
-	if self.question.broker == nil {
-		return nil
-	}
-
-	return self.question.broker.Changes()
-}
-
-func (self *App) onQuestionChange() {
-	view := self.question.broker.View()
-	if view.State == question.Handoff {
-		if self.question.request != nil && !self.question.isHandingOff {
-			self.withdrawQuestionAnnouncement()
-			self.question.isHandingOff = true
-		}
+func (self *App) onApprovalChange() {
+	editor := self.approvals.Editor()
+	if !self.approvals.Refresh(self.terminal.IsFocused()) {
 		return
 	}
-
-	request := view.Request
-	if request == self.question.request {
+	self.isDiscardingPaste = self.isDiscardingPaste || editor != nil && editor.IsPasting()
+	if self.currentTurn.painter == nil {
 		return
 	}
-	self.withdrawQuestionAnnouncement()
-	self.question.isHandingOff = false
-	self.question.request = request
-	if request == nil {
-		if self.currentTurn.painter != nil {
-			self.currentTurn.painter.ResumeTiming()
-		}
-		return
-	}
-
-	self.question.cursor = request.Question.DefaultIndex()
-	self.question.scroll = 0
-
-	if self.currentTurn.painter != nil {
+	if self.approvals.IsStanding() {
 		self.currentTurn.painter.HoldTiming()
-	}
-
-	if !self.terminal.IsFocused() {
-		self.announceQuestion()
-	}
-}
-
-func (self *App) announceQuestion() {
-	self.question.isAnnounced = true
-	self.question.announceAt = time.Time{}
-
-	if self.onQuestion != nil {
-		self.question.withdraw = self.onQuestion(self.question.request.Question)
-	}
-}
-
-func (self *App) observeQuestionFocus(at time.Time) {
-	if self.question.request == nil || self.question.isHandingOff || self.question.isAnnounced {
-		return
-	}
-
-	if self.terminal.IsFocused() {
-		self.question.announceAt = time.Time{}
 	} else {
-		self.question.announceAt = at.Add(focusLossGrace)
-	}
-}
-
-func (self *App) announceUnseenQuestion(at time.Time) {
-	if self.question.request == nil || self.question.announceAt.IsZero() || at.Before(self.question.announceAt) {
-		return
-	}
-
-	self.announceQuestion()
-}
-
-func (self *App) nextQuestionAnnouncement() time.Time {
-	return self.question.announceAt
-}
-
-func (self *App) withdrawQuestionAnnouncement() {
-	self.question.isAnnounced = false
-	self.question.announceAt = time.Time{}
-	if self.question.withdraw != nil {
-		self.question.withdraw()
-		self.question.withdraw = nil
+		self.currentTurn.painter.ResumeTiming()
 	}
 }
 
@@ -1822,8 +1671,7 @@ func (self *App) nextRefresh(at time.Time) time.Time {
 		self.nextBarRefresh(at),
 		self.feedback.NextRefresh(at),
 		self.layers.NextRefresh(),
-		self.nextAnswerRefresh(at),
-		self.nextQuestionAnnouncement(),
+		self.approvals.NextRefresh(at),
 		self.nextHostCommandRefresh(at),
 		self.nextChildDelivery(at),
 		self.nextQueueReveal(at),
@@ -1836,14 +1684,6 @@ func (self *App) nextQueueReveal(at time.Time) time.Time {
 	}
 
 	return time.Time{}
-}
-
-func (self *App) nextAnswerRefresh(at time.Time) time.Time {
-	if self.answerCountdown(at).TimeLeft <= 0 {
-		return time.Time{}
-	}
-
-	return schedule.NextTick(at, time.Second)
 }
 
 func (self *App) reloadConfig(watchFailure error) bool {
@@ -2022,13 +1862,6 @@ func (self *App) getPathGrants() []pathgrant.Grant {
 		return nil
 	}
 	return self.pathGrants.GetCurrent()
-}
-
-func (self *App) getApprovals() []question.RememberedAnswer {
-	if self.question.broker == nil {
-		return nil
-	}
-	return self.question.broker.RememberedAnswers()
 }
 
 func (self *App) getForwardsRoutes() []portgrant.Route {

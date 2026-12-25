@@ -37,8 +37,8 @@ func watched(handler Handler) Handler {
 	if onPortChange := handler.OnForwardChange; onPortChange != nil {
 		handler.OnForwardChange = func(event agent.Event) { defer watch("port change")(); onPortChange(event) }
 	}
-	if onQuestionChange := handler.OnQuestionChange; onQuestionChange != nil {
-		handler.OnQuestionChange = func() { defer watch("question change")(); onQuestionChange() }
+	if onApprovalChange := handler.OnApprovalChange; onApprovalChange != nil {
+		handler.OnApprovalChange = func() { defer watch("approval change")(); onApprovalChange() }
 	}
 	if onTriggerChange := handler.OnTriggerChange; onTriggerChange != nil {
 		handler.OnTriggerChange = func() { defer watch("trigger change")(); onTriggerChange() }

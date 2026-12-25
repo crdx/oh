@@ -1,5 +1,5 @@
 === 018 columns resolved=false ===
-─── GPTA6 ─ 37% ──
+── denies in 1m ──
 Allow
 example.com:443?
 Checking a fixed
@@ -10,14 +10,14 @@ $ curl -I
       https://exam
       ple.com
 
-[Yes]  No
+ Deny  [Allow]
 ──────────────────
 === 018 columns resolved=true ===
 ─── GPTA6 ─ 37% ──
 
 ──────────────────
 === 019 columns resolved=false ===
- auto-denies in 1m
+── denies in 1m ───
 Allow
 example.com:443?
 Checking a fixed
@@ -28,14 +28,14 @@ $ curl -I
       https://examp
       le.com
 
-[Yes]  No
+ Deny  [Allow]
 ───────────────────
 === 019 columns resolved=true ===
 ──── GPTA6 ─ 37% ──
 
 ───────────────────
 === 028 columns resolved=false ===
-─ auto-denies in 1m ─ 37% ──
+────── denies in 1m ─ 37% ──
 Allow example.com:443?
 Checking a fixed generic
 browser header
@@ -43,46 +43,46 @@ browser header
 $ curl -I
       https://example.com
 
-[Yes]  No
+ Deny  [Allow]
 ────────────────────────────
 === 028 columns resolved=true ===
  GPT Astra 6 ·▫▫▪·· ─ 37% ──
 
 ────────────────────────────
 === 048 columns resolved=false ===
- auto-denies in 1m ─ GPT Astra 6 ·▫▫▪·· ─ 37% ──
+ denies in 1m ─ GPT Astra 6 ·▫▫▪·· ─ 37% 337K ──
 Allow example.com:443?
 Checking a fixed generic browser header
 
 $ curl -I https://example.com
 
-[Yes]  No
+ Deny  [Allow]
 ────────────────────────────────────────────────
 === 048 columns resolved=true ===
 ── ·✦· ─── GPT Astra 6 ·▫▫▪·· ─ 37% 337K/922K ──
 
 ────────────────────────────────────────────────
 === 080 columns resolved=false ===
-── ·✦· ─ rxw snlg c ── auto-denies in 1m ─ GPT Astra 6 ·▫▫▪·· ─ 37% 337K/922K ──
+── ·✦· ─ rxw snlg c ─────── denies in 1m ─ GPT Astra 6 ·▫▫▪·· ─ 37% 337K/922K ──
 Allow example.com:443?
 Checking a fixed generic browser header
 
 $ curl -I https://example.com
 
-[Yes]  No
+ Deny  [Allow]
 ────────────────────────────────────────────────────────────────────────────────
 === 080 columns resolved=true ===
 ── ·✦· ─ rxw snlg c ─ fallback-1 ───────── GPT Astra 6 ·▫▫▪·· ─ 37% 337K/922K ──
 
 ────────────────────────────────────────────────────────────────────────────────
 === 120 columns resolved=false ===
-── ·✦· ─ rxw snlg c ─ fallback-1 ─ r[log] ──────── auto-denies in 1m ───────────── GPT Astra 6 ·▫▫▪·· ─ 37% 337K/922K ──
+── ·✦· ─ rxw snlg c ─ fallback-1 ─ r[log] ─────────── denies in 1m ─────────────── GPT Astra 6 ·▫▫▪·· ─ 37% 337K/922K ──
 Allow example.com:443?
 Checking a fixed generic browser header
 
 $ curl -I https://example.com
 
-[Yes]  No
+ Deny  [Allow]
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 === 120 columns resolved=true ===
 ── ·✦· ─ rxw snlg c ─ fallback-1 ─ r[log] ───────── ordinary centre ────────────── GPT Astra 6 ·▫▫▪·· ─ 37% 337K/922K ──

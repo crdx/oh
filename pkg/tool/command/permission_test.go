@@ -5,11 +5,13 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
 	"crdx.org/oh/pkg/tool/command"
+	"crdx.org/oh/pkg/tool/protocol"
 )
 
 func TestAToolThatMustAskShowsItsArgumentsAndCanBeRefused(t *testing.T) {
@@ -19,12 +21,12 @@ func TestAToolThatMustAskShowsItsArgumentsAndCanBeRefused(t *testing.T) {
 	declaration.Command = []string{writeScript(t, `touch "$1"; read -r hello; goodbye deployed`), marker}
 	declaration.Subject = "retries"
 	declaration.MustAsk = true
-	var asked []string
+	var asked protocol.Approval
 
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(_ context.Context, name string, question string, detail string, timeout time.Duration) error {
-			asked = []string{name, question, detail, timeout.String()}
-			return refusal
+		Approve: func(_ context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
+			asked = request
+			return nil, refusal
 		},
 	})
 	if err != nil {
@@ -35,9 +37,14 @@ func TestAToolThatMustAskShowsItsArgumentsAndCanBeRefused(t *testing.T) {
 	if _, err := call(t, subject, arguments); !errors.Is(err, refusal) {
 		t.Fatalf("got %v", err)
 	}
-	want := []string{"deploy", "", "retries: 2\nenvironment: live\ndry_run: false\ntag: a b, release", "5m0s"}
-	if strings.Join(asked, "|") != strings.Join(want, "|") {
-		t.Errorf("asked %q, want %q", asked, want)
+	want := protocol.Approval{Fields: []protocol.Field{
+		{Name: "retries", Value: "2"},
+		{Name: "environment", Value: "live"},
+		{Name: "dry_run", Value: "false"},
+		{Name: "tag", Value: "a b, release"},
+	}}
+	if !reflect.DeepEqual(asked, want) {
+		t.Errorf("asked %+v, want %+v", asked, want)
 	}
 	if _, err := os.Stat(marker); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("the refused call reached the command: %v", err)
@@ -51,9 +58,9 @@ func TestAnApprovedToolRunsAndItsConfiguredTimeoutIsUsed(t *testing.T) {
 	var askedTimeout time.Duration
 
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(_ context.Context, _ string, _ string, _ string, timeout time.Duration) error {
+		Approve: func(_ context.Context, _ string, _ protocol.Approval, timeout time.Duration) (map[string]string, error) {
 			askedTimeout = timeout
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -69,9 +76,9 @@ func TestAnApprovedToolRunsAndItsConfiguredTimeoutIsUsed(t *testing.T) {
 
 func TestAToolThatNeedNotAskIsNeverAskedAbout(t *testing.T) {
 	subject, err := command.New(echoingDeclaration(t), command.Options{
-		Approve: func(context.Context, string, string, string, time.Duration) error {
+		Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
 			t.Error("the tool was asked about")
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -94,9 +101,9 @@ func TestACommandDoesNotStartIfItsGroupIsWithdrawnDuringApproval(t *testing.T) {
 	isAllowed := true
 	subject, err := command.New(declaration, command.Options{
 		IsGroupAllowed: func(string) bool { return isAllowed },
-		Approve: func(context.Context, string, string, string, time.Duration) error {
+		Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
 			isAllowed = false
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {

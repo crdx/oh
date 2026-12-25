@@ -12,7 +12,13 @@ type Outcome struct {
 	IsFinished bool
 	Text       string
 	Failure    string
+	Refusal    error
 	Violation  error
+}
+
+type Host struct {
+	Draw    func(picture Picture) error
+	Approve func(request Approval) (map[string]string, error)
 }
 
 type Hello struct {
@@ -44,7 +50,7 @@ type Picture struct {
 	Interval int
 }
 
-func Follow(output io.Reader, draw func(picture Picture) error) Outcome {
+func Follow(output io.Reader, input io.Writer, host Host) Outcome {
 	var outcome Outcome
 	reader := bufio.NewReaderSize(output, 64<<10)
 	for {
@@ -68,7 +74,16 @@ func Follow(output io.Reader, draw func(picture Picture) error) Outcome {
 				outcome.Failure = message.String(KeyError)
 			}
 		case TypeFrame, TypeAnimation:
-			if outcome.Violation = drawPicture(message, draw); outcome.Violation != nil {
+			if outcome.Violation = drawPicture(message, host.Draw); outcome.Violation != nil {
+				return outcome
+			}
+		case TypeApproval:
+			request, err := readApproval(message)
+			if err != nil {
+				outcome.Violation = fmt.Errorf("%s: %w", TypeApproval, err)
+				return outcome
+			}
+			if outcome.Refusal = answerApproval(input, request, host.Approve); outcome.Refusal != nil {
 				return outcome
 			}
 		}

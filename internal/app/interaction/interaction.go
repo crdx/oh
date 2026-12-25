@@ -38,8 +38,8 @@ type Handler struct {
 	OnSubagentEvent   func(agent.Event)
 	ForwardChanges    <-chan agent.Event
 	OnForwardChange   func(agent.Event)
-	QuestionChanges   <-chan struct{}
-	OnQuestionChange  func()
+	ApprovalChanges   <-chan struct{}
+	OnApprovalChange  func()
 	TriggerChanges    <-chan struct{}
 	OnTriggerChange   func()
 	HostCommands      <-chan hostcommand.Outcome
@@ -78,7 +78,7 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 	forwardChanges := handler.ForwardChanges
 	resizes := NewResizeBatch()
 	defer resizes.Stop()
-	questionChanges := handler.QuestionChanges
+	approvalChanges := handler.ApprovalChanges
 	triggerChanges := handler.TriggerChanges
 	frames := newFrameGate(turnFrame)
 	defer frames.stop()
@@ -131,12 +131,12 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 				continue
 			}
 			change = drawAfter(func() { handler.OnForwardChange(event) })
-		case _, isOpen := <-questionChanges:
+		case _, isOpen := <-approvalChanges:
 			if !isOpen {
-				questionChanges = nil
+				approvalChanges = nil
 				continue
 			}
-			change = drawAfter(handler.OnQuestionChange)
+			change = drawAfter(handler.OnApprovalChange)
 		case _, isOpen := <-triggerChanges:
 			if !isOpen {
 				triggerChanges = nil

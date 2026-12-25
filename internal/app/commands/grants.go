@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/pathgrant"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/explorer"
 	"crdx.org/oh/pkg/ui/overlay"
@@ -33,7 +33,7 @@ func (self pathGrantGroup) key() string {
 	return pathGroupKeyPrefix + self.access.Flags() + "\x00" + self.sources
 }
 
-func grantsDialog(grants PathGrants, forwards Forwards, broker *question.Broker) *explorer.View {
+func grantsDialog(grants PathGrants, forwards Forwards, broker *approval.Broker) *explorer.View {
 	return explorer.New(explorer.Options{
 		Title: tr.GrantsDialogTitle,
 		Empty: tr.NoGrants,
@@ -44,7 +44,7 @@ func grantsDialog(grants PathGrants, forwards Forwards, broker *question.Broker)
 	})
 }
 
-func grantItems(grants PathGrants, forwards Forwards, broker *question.Broker) []explorer.Item {
+func grantItems(grants PathGrants, forwards Forwards, broker *approval.Broker) []explorer.Item {
 	var items []explorer.Item
 
 	groups := groupPathGrants(effectivePathGrants(grants))
@@ -80,15 +80,15 @@ func grantItems(grants PathGrants, forwards Forwards, broker *question.Broker) [
 		}
 	}
 
-	for _, answer := range rememberedAnswers(broker) {
+	for _, memory := range broker.Remembered() {
 		var status string
-		if !answer.ExpiresAt.IsZero() {
-			status = style.Dim(util.CompactDuration(remainingTime(answer)))
+		if !memory.ExpiresAt.IsZero() {
+			status = style.Dim(util.CompactDuration(remainingTime(memory)))
 		}
 		items = append(items, explorer.Item{
-			Key:     approvalKeyPrefix + answer.Key,
+			Key:     approvalKeyPrefix + memory.Key,
 			Heading: tr.ApprovedHeading,
-			Label:   answer.Key,
+			Label:   memory.Key,
 			Status:  status,
 		})
 	}
@@ -96,7 +96,7 @@ func grantItems(grants PathGrants, forwards Forwards, broker *question.Broker) [
 	return items
 }
 
-func grantPane(grants PathGrants, forwards Forwards, broker *question.Broker, key string) document.Content {
+func grantPane(grants PathGrants, forwards Forwards, broker *approval.Broker, key string) document.Content {
 	switch {
 	case strings.HasPrefix(key, pathGroupKeyPrefix):
 		for _, group := range groupPathGrants(effectivePathGrants(grants)) {
@@ -112,29 +112,22 @@ func grantPane(grants PathGrants, forwards Forwards, broker *question.Broker, ke
 			return document.Content{Body: document.Text(forwards.GetURL(uint16(port)))}
 		}
 	case strings.HasPrefix(key, approvalKeyPrefix):
-		for _, answer := range rememberedAnswers(broker) {
-			if approvalKeyPrefix+answer.Key == key {
-				return document.Content{Body: document.Text(answer.Option.Label + "\n" + style.Subtle(approvalLifetime(answer)))}
+		for _, memory := range broker.Remembered() {
+			if approvalKeyPrefix+memory.Key == key {
+				return document.Content{Body: document.Text(memory.Choice.String() + "\n" + style.Subtle(approvalLifetime(memory)))}
 			}
 		}
 	}
 	return document.Content{}
 }
 
-func rememberedAnswers(broker *question.Broker) []question.RememberedAnswer {
-	if broker == nil {
-		return nil
-	}
-	return broker.RememberedAnswers()
+func remainingTime(memory approval.Approval) time.Duration {
+	return max(time.Until(memory.ExpiresAt), time.Second).Round(time.Second)
 }
 
-func remainingTime(answer question.RememberedAnswer) time.Duration {
-	return max(time.Until(answer.ExpiresAt), time.Second).Round(time.Second)
-}
-
-func approvalLifetime(answer question.RememberedAnswer) string {
-	if answer.ExpiresAt.IsZero() {
+func approvalLifetime(memory approval.Approval) string {
+	if memory.ExpiresAt.IsZero() {
 		return tr.UntilQuitLifetime
 	}
-	return fmt.Sprintf(tr.RemainingLifetime, util.CompactDuration(remainingTime(answer)))
+	return fmt.Sprintf(tr.RemainingLifetime, util.CompactDuration(remainingTime(memory)))
 }

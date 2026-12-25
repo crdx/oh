@@ -16,6 +16,7 @@ import (
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/drawing"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/toolbox/bash"
 )
 
@@ -74,7 +75,7 @@ type Options struct {
 	Workspace      string
 	Scratch        string
 	Session        string
-	Approve        func(ctx context.Context, name string, question string, detail string, timeout time.Duration) error
+	Approve        func(ctx context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error)
 	GroupForTool   func(name string) string
 	IsGroupAllowed func(group string) bool
 	Caps           func() string
@@ -353,6 +354,11 @@ func run(
 		Environment: environment(os.Environ(), declaration.Name, options),
 		TimeLimit:   timeLimit,
 		Sketch:      callSketch,
+	}
+	if options.Approve != nil {
+		call.Approve = func(ctx context.Context, request protocol.Approval) (map[string]string, error) {
+			return options.Approve(ctx, declaration.Name, request, declaration.ApprovalTimeout)
+		}
 	}
 	return execute(ctx, call)
 }

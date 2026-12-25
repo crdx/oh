@@ -40,6 +40,7 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/backend"
 	"crdx.org/oh/internal/app/bar"
 	"crdx.org/oh/internal/app/call"
@@ -136,7 +137,6 @@ import (
 	"crdx.org/oh/pkg/provider/codex"
 	"crdx.org/oh/pkg/provider/ollama"
 	"crdx.org/oh/pkg/provider/opencodego"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/session"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
@@ -594,85 +594,52 @@ func TestEscapeAtRestDoesNotPanic(t *testing.T) {
 	}
 }
 
-func TestAConfirmationAcceptsYesAndEnterAndDeniesNoEscapeOrControlC(t *testing.T) {
-	for name, test := range map[string]struct {
-		keypress key.Key
-		wantErr  error
-	}{
-		"yes":         {keypress: key.Key{Code: key.Rune, Value: 'y'}},
-		"capital yes": {keypress: key.Key{Code: key.Rune, Value: 'Y'}},
-		"no":          {keypress: key.Key{Code: key.Rune, Value: 'n'}, wantErr: question.ErrDenied},
-		"enter":       {keypress: key.Key{Code: key.Enter}},
-		"escape":      {keypress: key.Key{Code: key.Escape}, wantErr: question.ErrDenied},
-		"ctrl+c":      {keypress: key.Key{Code: key.Rune, Value: 'c', Mod: key.Ctrl}, wantErr: question.ErrDenied},
-	} {
-		t.Run(name, func(t *testing.T) {
-			broker := question.NewBroker()
-			closeBroker := broker.Open()
-			defer closeBroker()
-
-			result := make(chan error, 1)
-			go func() {
-				result <- question.Confirm(t.Context(), broker, question.Confirmation{Label: "Continue?"})
-			}()
-			<-broker.Changes()
-
-			self := &App{question: questionState{broker: broker}}
-			self.onQuestionChange()
-			self.answerQuestion(test.keypress)
-
-			if err := <-result; !errors.Is(err, test.wantErr) {
-				t.Errorf("got %v, want %v", err, test.wantErr)
-			}
-			if self.question.request != nil {
-				t.Error("the answered question remained visible")
-			}
-		})
-	}
-}
-
 func TestAQuestionIgnoresOtherKeys(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
-	broker := question.NewBroker()
+	broker := approval.NewBroker()
 	closeBroker := broker.Open()
 	defer closeBroker()
 
 	result := make(chan error, 1)
-	go func() { result <- question.Confirm(ctx, broker, question.Confirmation{Label: "Continue?"}) }()
+	go func() {
+		result <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Continue?"})
+	}()
 	<-broker.Changes()
 
-	self := &App{question: questionState{broker: broker}}
-	self.onQuestionChange()
-	self.answerQuestion(key.Key{Code: key.Rune, Value: 'x'})
-	self.answerQuestion(undoKey('d'))
+	self := &App{approvals: approval.Control{Broker: broker}}
+	self.onApprovalChange()
+	pressApproval(self, key.Key{Code: key.Rune, Value: 'x'})
+	pressApproval(self, undoKey('d'))
 
 	select {
 	case err := <-result:
 		t.Fatalf("an unrelated key answered the question with %v", err)
 	default:
 	}
-	if self.question.request == nil {
+	if !self.approvals.IsStanding() {
 		t.Error("an unrelated key cleared the question")
 	}
 }
 
 func TestFocusChangesAreTrackedWhileAQuestionStands(t *testing.T) {
-	broker := question.NewBroker()
+	broker := approval.NewBroker()
 	closeBroker := broker.Open()
 	defer closeBroker()
 
 	result := make(chan error, 1)
-	go func() { result <- question.Confirm(t.Context(), broker, question.Confirmation{Label: "Continue?"}) }()
+	go func() {
+		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Continue?"})
+	}()
 	<-broker.Changes()
 
 	trackedTerminal := terminal.New(io.Discard, work.At("/workspace"))
 	restoreTerminal := trackedTerminal.Begin(caps.Read)
 	defer restoreTerminal()
 
-	self := &App{question: questionState{broker: broker}, terminal: trackedTerminal}
-	self.onQuestionChange()
+	self := &App{approvals: approval.Control{Broker: broker}, terminal: trackedTerminal}
+	self.onApprovalChange()
 	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
 	if self.terminal.IsFocused() {
 		t.Error("focus out did not reach the terminal while a question stood")
@@ -682,44 +649,46 @@ func TestFocusChangesAreTrackedWhileAQuestionStands(t *testing.T) {
 		t.Error("focus in did not reach the terminal while a question stood")
 	}
 
-	self.answerQuestion(key.Key{Code: key.Rune, Value: 'y'})
+	pressApproval(self, key.Key{Code: key.Enter})
 	if err := <-result; err != nil {
 		t.Fatalf("the question was answered with %v", err)
 	}
 }
 
 func TestEveryQuestionSendsOneDesktopNotification(t *testing.T) {
-	broker := question.NewBroker()
+	broker := approval.NewBroker()
 	closeBroker := broker.Open()
 	defer closeBroker()
 
 	var notified []string
-	self := &App{question: questionState{broker: broker}}
-	self.onQuestion = func(question question.Question) func() {
-		notified = append(notified, question.Label)
+	self := &App{approvals: approval.Control{Broker: broker}}
+	self.approvals.Announce = func(prompt approval.Prompt) func() {
+		notified = append(notified, prompt.Label)
 		return nil
 	}
 
 	first := make(chan error, 1)
-	go func() { first <- question.Confirm(t.Context(), broker, question.Confirmation{Label: "Continue?"}) }()
+	go func() {
+		first <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Continue?"})
+	}()
 	<-broker.Changes()
-	self.onQuestionChange()
+	self.onApprovalChange()
 
 	second := make(chan error, 1)
 	go func() {
-		second <- question.Confirm(t.Context(), broker, question.Confirmation{Label: "Fetch this page?"})
+		second <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Fetch this page?"})
 	}()
 	<-broker.Changes()
-	self.onQuestionChange()
+	self.onApprovalChange()
 
-	self.answerQuestion(key.Key{Code: key.Rune, Value: 'y'})
+	pressApproval(self, key.Key{Code: key.Enter})
 	if err := <-first; err != nil {
 		t.Fatalf("the first question was answered with %v", err)
 	}
 
 	<-broker.Changes()
-	self.onQuestionChange()
-	self.answerQuestion(key.Key{Code: key.Rune, Value: 'y'})
+	self.onApprovalChange()
+	pressApproval(self, key.Key{Code: key.Enter})
 	if err := <-second; err != nil {
 		t.Fatalf("the second question was answered with %v", err)
 	}
@@ -733,29 +702,29 @@ func TestEveryQuestionSendsOneDesktopNotification(t *testing.T) {
 func standingQuestionWithFocus(t *testing.T, notified *[]string) *App {
 	t.Helper()
 
-	broker := question.NewBroker()
+	broker := approval.NewBroker()
 	t.Cleanup(broker.Open())
 
 	trackedTerminal := terminal.New(io.Discard, work.At("/workspace"))
 	t.Cleanup(trackedTerminal.Begin(caps.Read))
 
-	self := &App{question: questionState{broker: broker}, terminal: trackedTerminal}
-	self.onQuestion = func(question question.Question) func() {
-		*notified = append(*notified, question.Label)
+	self := &App{approvals: approval.Control{Broker: broker}, terminal: trackedTerminal}
+	self.approvals.Announce = func(prompt approval.Prompt) func() {
+		*notified = append(*notified, prompt.Label)
 		return nil
 	}
 
 	result := make(chan error, 1)
 	go func() {
-		result <- question.Confirm(t.Context(), broker, question.Confirmation{Label: "Fetch this page?"})
+		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Fetch this page?"})
 	}()
 	<-broker.Changes()
-	self.onQuestionChange()
+	self.onApprovalChange()
 	t.Cleanup(func() {
-		if self.question.request != nil {
-			self.answerQuestion(key.Key{Code: key.Rune, Value: 'n'})
+		if self.approvals.IsStanding() {
+			pressApproval(self, key.Key{Code: key.Escape})
 		}
-		if err := <-result; err != nil && !errors.Is(err, question.ErrDenied) && !errors.Is(err, context.Canceled) {
+		if err := <-result; err != nil && tool.ReasonOf(err) != deniedApproval && !errors.Is(err, context.Canceled) {
 			t.Errorf("question ended with %v", err)
 		}
 	})
@@ -774,22 +743,15 @@ func TestAQuestionArrivingInFocusIsAnnouncedOnceFocusStaysAway(t *testing.T) {
 	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
 	settledAt := time.Now()
 
-	if got := self.nextQuestionAnnouncement(); got.Before(leftAt.Add(focusLossGrace)) || got.After(settledAt.Add(focusLossGrace)) {
-		t.Errorf("got the announcement due at %s, want %s after focus left", got, focusLossGrace)
-	}
-
-	self.announceUnseenQuestion(leftAt.Add(focusLossGrace - time.Millisecond))
+	self.approvals.AnnounceUnseen(leftAt.Add(approval.FocusLossGrace - time.Millisecond))
 	if len(notified) != 0 {
 		t.Fatalf("got notifications %q within the grace, want none", notified)
 	}
 
-	self.announceUnseenQuestion(settledAt.Add(focusLossGrace))
-	self.announceUnseenQuestion(settledAt.Add(2 * focusLossGrace))
+	self.approvals.AnnounceUnseen(settledAt.Add(approval.FocusLossGrace))
+	self.approvals.AnnounceUnseen(settledAt.Add(2 * approval.FocusLossGrace))
 	if want := []string{"Fetch this page?"}; !slices.Equal(notified, want) {
 		t.Errorf("got notifications %q, want %q", notified, want)
-	}
-	if got := self.nextQuestionAnnouncement(); !got.IsZero() {
-		t.Errorf("got another announcement due at %s, want none", got)
 	}
 }
 
@@ -799,13 +761,10 @@ func TestAQuestionIsNotAnnouncedWhenFocusReturnsWithinTheGrace(t *testing.T) {
 
 	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
 	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusIn})
-	self.announceUnseenQuestion(time.Now().Add(2 * focusLossGrace))
+	self.approvals.AnnounceUnseen(time.Now().Add(2 * approval.FocusLossGrace))
 
 	if len(notified) != 0 {
 		t.Errorf("got notifications %q after focus returned, want none", notified)
-	}
-	if got := self.nextQuestionAnnouncement(); !got.IsZero() {
-		t.Errorf("got an announcement due at %s, want none", got)
 	}
 }
 
@@ -814,14 +773,11 @@ func TestAnAnsweredQuestionIsNotAnnouncedLate(t *testing.T) {
 	self := standingQuestionWithFocus(t, &notified)
 
 	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
-	self.answerQuestion(key.Key{Code: key.Rune, Value: 'y'})
-	self.announceUnseenQuestion(time.Now().Add(2 * focusLossGrace))
+	pressApproval(self, key.Key{Code: key.Enter})
+	self.approvals.AnnounceUnseen(time.Now().Add(2 * approval.FocusLossGrace))
 
 	if len(notified) != 0 {
 		t.Errorf("got notifications %q for an answered question, want none", notified)
-	}
-	if got := self.nextQuestionAnnouncement(); !got.IsZero() {
-		t.Errorf("got an announcement due at %s, want none", got)
 	}
 }
 
@@ -830,10 +786,10 @@ func TestAnAnnouncedQuestionIsNotAnnouncedAgainWhenFocusLeaves(t *testing.T) {
 	self := standingQuestionWithFocus(t, &notified)
 
 	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
-	self.announceUnseenQuestion(time.Now().Add(focusLossGrace))
+	self.approvals.AnnounceUnseen(time.Now().Add(approval.FocusLossGrace))
 	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusIn})
 	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
-	self.announceUnseenQuestion(time.Now().Add(2 * focusLossGrace))
+	self.approvals.AnnounceUnseen(time.Now().Add(2 * approval.FocusLossGrace))
 
 	if want := []string{"Fetch this page?"}; !slices.Equal(notified, want) {
 		t.Errorf("got notifications %q, want %q", notified, want)
@@ -896,7 +852,7 @@ type questionNotificationRig struct {
 	t            *testing.T
 	app          *App
 	inputLine    *edit.Input
-	broker       *question.Broker
+	broker       *approval.Broker
 	screenOutput *strings.Builder
 	startedAt    time.Time
 	current      time.Time
@@ -908,7 +864,7 @@ func newQuestionNotificationRig(t *testing.T) *questionNotificationRig {
 
 	fakeKitten(t)
 
-	rig := &questionNotificationRig{t: t, screenOutput: &strings.Builder{}, broker: question.NewBroker()}
+	rig := &questionNotificationRig{t: t, screenOutput: &strings.Builder{}, broker: approval.NewBroker()}
 	rig.startedAt = time.Now().Truncate(time.Second)
 	rig.current = rig.startedAt
 	closeBroker := rig.broker.Open()
@@ -921,10 +877,10 @@ func newQuestionNotificationRig(t *testing.T) *questionNotificationRig {
 	self.now = func() time.Time { return rig.current }
 	self.terminal = terminal.New(io.Discard, workspace)
 	t.Cleanup(self.terminal.Begin(caps.Read))
-	self.question.broker = rig.broker
-	self.onQuestion = func(question question.Question) func() {
-		notice, err := notification.SendQuestion(
-			t.Context(), self.screen.WriteEscape, self.terminal.IsFocused, workspace, question,
+	self.approvals.Broker = rig.broker
+	self.approvals.Announce = func(prompt approval.Prompt) func() {
+		notice, err := notification.SendApproval(
+			t.Context(), self.screen.WriteEscape, self.terminal.IsFocused, workspace, prompt,
 		)
 		if err != nil {
 			t.Errorf("the notification failed: %v", err)
@@ -984,19 +940,19 @@ func (self *questionNotificationRig) press(description string, code key.Code) {
 
 func (self *questionNotificationRig) answer() {
 	self.step("answered", func() {
-		self.app.handleKeypressAndShowInput(self.inputLine, nil, key.Key{Code: key.Rune, Value: 'y'})
+		self.app.handleKeypressAndShowInput(self.inputLine, nil, key.Key{Code: key.Enter})
 		<-self.broker.Changes()
-		self.app.onQuestionChange()
+		self.app.onApprovalChange()
 	})
 }
 
 func (self *questionNotificationRig) ask(label string, detail string) (func(), <-chan error) {
-	questionContext, cancel := context.WithDeadline(self.t.Context(), self.startedAt.Add(approvalLimit))
+	questionContext, cancel := context.WithDeadline(self.t.Context(), self.startedAt.Add(permission.DefaultApprovalTimeout))
 	self.t.Cleanup(cancel)
 
 	result := make(chan error, 1)
 	go func() {
-		result <- question.Confirm(questionContext, self.broker, question.Confirmation{Label: label, Detail: detail})
+		result <- self.broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: label, Detail: detail})
 	}()
 	<-self.broker.Changes()
 
@@ -1008,7 +964,7 @@ func (self *questionNotificationRig) arrive() (func(), <-chan error) {
 	var result <-chan error
 	self.step("question arrives: "+notifiedFetchLabel, func() {
 		cancel, result = self.ask(notifiedFetchLabel, notifiedFetchAddress)
-		self.app.onQuestionChange()
+		self.app.onApprovalChange()
 	})
 
 	return cancel, result
@@ -1017,7 +973,7 @@ func (self *questionNotificationRig) arrive() (func(), <-chan error) {
 func (self *questionNotificationRig) queue() {
 	self.step("question queued: "+notifiedCurlLabel, func() {
 		self.ask(notifiedCurlLabel, notifiedCurlCommand)
-		self.app.onQuestionChange()
+		self.app.onApprovalChange()
 	})
 }
 
@@ -1028,7 +984,7 @@ func (self *questionNotificationRig) lapse(cancel func(), result <-chan error) {
 			self.t.Errorf("lapsed question ended with %v", err)
 		}
 		<-self.broker.Changes()
-		self.app.onQuestionChange()
+		self.app.onApprovalChange()
 	})
 }
 
@@ -1042,59 +998,59 @@ func questionNotificationStream(t *testing.T, scenario questionNotificationScena
 		rig.press("focus leaves", key.FocusOut)
 		rig.wait(time.Second)
 		rig.arrive()
-		rig.wait(2 * focusLossGrace)
+		rig.wait(2 * approval.FocusLossGrace)
 	case questionArrivingFocusedThenLeft:
 		rig.arrive()
 		rig.wait(2 * time.Second)
 		rig.press("focus leaves", key.FocusOut)
-		rig.wait(focusLossGrace - time.Second)
+		rig.wait(approval.FocusLossGrace - time.Second)
 		rig.wait(time.Second)
-		rig.wait(2 * focusLossGrace)
+		rig.wait(2 * approval.FocusLossGrace)
 	case questionFocusReturningWithinTheGrace:
 		rig.arrive()
 		rig.press("focus leaves", key.FocusOut)
-		rig.wait(focusLossGrace - time.Second)
+		rig.wait(approval.FocusLossGrace - time.Second)
 		rig.press("focus returns", key.FocusIn)
-		rig.wait(2 * focusLossGrace)
+		rig.wait(2 * approval.FocusLossGrace)
 	case questionAnsweredWithinTheGrace:
 		rig.arrive()
 		rig.press("focus leaves", key.FocusOut)
-		rig.wait(focusLossGrace - time.Second)
+		rig.wait(approval.FocusLossGrace - time.Second)
 		rig.answer()
-		rig.wait(2 * focusLossGrace)
+		rig.wait(2 * approval.FocusLossGrace)
 	case questionLapsingWithinTheGrace:
 		cancel, result := rig.arrive()
 		rig.press("focus leaves", key.FocusOut)
-		rig.wait(focusLossGrace - time.Second)
+		rig.wait(approval.FocusLossGrace - time.Second)
 		rig.lapse(cancel, result)
-		rig.wait(2 * focusLossGrace)
+		rig.wait(2 * approval.FocusLossGrace)
 	case questionAnsweredOnceAnnounced:
 		rig.press("focus leaves", key.FocusOut)
 		rig.arrive()
 		rig.press("focus returns", key.FocusIn)
 		rig.answer()
-		rig.wait(2 * focusLossGrace)
+		rig.wait(2 * approval.FocusLossGrace)
 	case questionAnnouncedThenLeftAgain:
 		rig.arrive()
 		rig.press("focus leaves", key.FocusOut)
-		rig.wait(focusLossGrace)
+		rig.wait(approval.FocusLossGrace)
 		rig.press("focus returns", key.FocusIn)
 		rig.press("focus leaves", key.FocusOut)
-		rig.wait(2 * focusLossGrace)
+		rig.wait(2 * approval.FocusLossGrace)
 	case questionNextArrivingFocused:
 		rig.arrive()
 		rig.queue()
 		rig.answer()
-		rig.wait(2 * focusLossGrace)
+		rig.wait(2 * approval.FocusLossGrace)
 		rig.press("focus leaves", key.FocusOut)
-		rig.wait(focusLossGrace)
+		rig.wait(approval.FocusLossGrace)
 	case questionNextArrivingUnfocused:
 		cancel, result := rig.arrive()
 		rig.queue()
 		rig.press("focus leaves", key.FocusOut)
-		rig.wait(focusLossGrace)
+		rig.wait(approval.FocusLossGrace)
 		rig.lapse(cancel, result)
-		rig.wait(2 * focusLossGrace)
+		rig.wait(2 * approval.FocusLossGrace)
 	}
 
 	stream := notificationIdentifier.ReplaceAllString(
@@ -1133,7 +1089,7 @@ const (
 	firstApprovalRemembered
 )
 
-func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextApproval approval, isBatched bool) string {
+func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextPrompt func(subject string) approval.Prompt, isBatched bool) string {
 	t.Helper()
 
 	const draft = "Keep this draft until the last approval."
@@ -1148,25 +1104,25 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 		inputLine := edit.NewInput(nil)
 		inputLine.Insert(draft)
 
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
-		self.question.broker = broker
+		self.approvals.Broker = broker
 		ctx := t.Context()
 		if isBatched {
-			ctx = question.WithBatch(ctx)
+			ctx = waiting.WithBatch(ctx)
 		}
 
 		firstResult := make(chan error, 1)
 		go func() {
-			firstResult <- fetchApproval.ask(ctx, broker, permission.Setting{Rule: permission.Ask}, "first page")
+			firstResult <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, fetchApproval("first page"))
 		}()
 		<-broker.Changes()
-		self.onQuestionChange()
+		self.onApprovalChange()
 		self.show(inputLine)
 
 		secondResult := make(chan error, 1)
 		go func() {
-			secondResult <- nextApproval.ask(ctx, broker, permission.Setting{Rule: permission.Ask}, secondSubject)
+			secondResult <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, nextPrompt(secondSubject))
 		}()
 		synctest.Wait()
 
@@ -1177,11 +1133,11 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 				nil,
 				key.Key{Code: key.Rune, Value: 'c', Mod: key.Ctrl},
 			)
-			if err := <-firstResult; err == nil || err.Error() != tool.Refused(fetchApproval.denial).Error() {
+			if err := <-firstResult; err == nil || err.Error() != tool.Refused(fetchApproval("").Denial).Error() {
 				t.Fatalf("ctrl+c did not cancel the first approval: %v", err)
 			}
 		case firstApprovalLapse:
-			time.Sleep(approvalLimit)
+			time.Sleep(permission.DefaultApprovalTimeout)
 			synctest.Wait()
 			if err := <-firstResult; err == nil || !strings.Contains(err.Error(), "after 5m") {
 				t.Fatalf("the first approval did not lapse as expected: %v", err)
@@ -1190,7 +1146,8 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 			time.Sleep(45 * time.Second)
 			self.show(inputLine)
 			if firstOutcome == firstApprovalRemembered {
-				self.question.cursor = sessionApprovalIndex
+				self.approvals.Press(key.Key{Code: key.Right})
+				self.approvals.Press(key.Key{Code: key.Right})
 				self.show(inputLine)
 			}
 			self.handleKeypressAndShowInput(inputLine, nil, enter)
@@ -1200,7 +1157,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 		}
 
 		synctest.Wait()
-		self.onQuestionChange()
+		self.onApprovalChange()
 		self.show(inputLine)
 		stream = screenOutput.String()
 		isBatchLapse := isBatched && firstOutcome == firstApprovalLapse
@@ -1212,7 +1169,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 			if isBatchLapse && (err == nil || !strings.Contains(err.Error(), "after 5m")) {
 				t.Fatalf("the second approval did not lapse with the first: %v", err)
 			}
-			if !strings.Contains(stream, draft) || strings.Contains(stream, secondSubject) || self.isAwaitingAnswer() {
+			if !strings.Contains(stream, draft) || strings.Contains(stream, secondSubject) || self.approvals.IsStanding() {
 				t.Fatalf("the approval did not return straight to the draft: %q", stream)
 			}
 			return
@@ -1221,14 +1178,14 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextA
 		if strings.Contains(stream, draft) || strings.Contains(stream, ansi.ShowCursor) {
 			t.Fatalf("the draft or cursor appeared between approvals: %q", stream)
 		}
-		if !strings.Contains(stream, secondSubject) || !self.isAwaitingAnswer() {
+		if !strings.Contains(stream, secondSubject) || !self.approvals.IsStanding() {
 			t.Fatalf("the second approval was not shown: %q", stream)
 		}
 		self.handleKeypressAndShowInput(inputLine, nil, enter)
 		if err := <-secondResult; err != nil {
 			t.Fatalf("the second approval failed: %v", err)
 		}
-		if !strings.Contains(screenOutput.String()[len(stream):], draft) || self.isAwaitingAnswer() {
+		if !strings.Contains(screenOutput.String()[len(stream):], draft) || self.approvals.IsStanding() {
 			t.Fatal("the last approval did not return to the draft")
 		}
 	})
@@ -1241,7 +1198,7 @@ func TestGoldenQueuedApprovalsAdvanceAfterAnAnswerCancellationOrLapse(t *testing
 		"after the first is answered":          func() string { return queuedApprovalStream(t, firstApprovalAnswer, fetchApproval, false) },
 		"after the first is cancelled with ^C": func() string { return queuedApprovalStream(t, firstApprovalCancellation, fetchApproval, false) },
 		"after the first lapses":               func() string { return queuedApprovalStream(t, firstApprovalLapse, fetchApproval, false) },
-		"between different tools":              func() string { return queuedApprovalStream(t, firstApprovalAnswer, lookupApproval, false) },
+		"between different tools":              func() string { return queuedApprovalStream(t, firstApprovalAnswer, approval.ForLookup, false) },
 		"after a remembered answer":            func() string { return queuedApprovalStream(t, firstApprovalRemembered, fetchApproval, false) },
 		"in a batch, after the first is answered": func() string {
 			return queuedApprovalStream(t, firstApprovalAnswer, fetchApproval, true)
@@ -1253,7 +1210,7 @@ func TestGoldenQueuedApprovalsAdvanceAfterAnAnswerCancellationOrLapse(t *testing
 			return queuedApprovalStream(t, firstApprovalLapse, fetchApproval, true)
 		},
 		"in a batch, after the first lapses between different tools": func() string {
-			return queuedApprovalStream(t, firstApprovalLapse, lookupApproval, true)
+			return queuedApprovalStream(t, firstApprovalLapse, approval.ForLookup, true)
 		},
 		"in a batch, after a remembered answer": func() string {
 			return queuedApprovalStream(t, firstApprovalRemembered, fetchApproval, true)
@@ -1279,17 +1236,7 @@ func TestACallIsNotTimedWhileItsQuestionStands(t *testing.T) {
 			Text: `{"command":"curl example.com"}`,
 		})
 
-		broker := question.NewBroker()
-		t.Cleanup(broker.Open())
-
-		result := make(chan error, 1)
-		go func() {
-			result <- approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443")
-		}()
-		<-broker.Changes()
-
-		rig.chat.question.broker = broker
-		rig.chat.onQuestionChange()
+		result := standApproval(t, rig.chat, approval.ForDestination("curl example.com", "", "example.com", "443"))
 
 		time.Sleep(time.Minute)
 		synctest.Wait()
@@ -1401,16 +1348,7 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 			record(request)
 		}
 
-		broker := question.NewBroker()
-		t.Cleanup(broker.Open())
-		chat.question.broker = broker
-
-		result := make(chan error, 1)
-		go func() {
-			result <- approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, scene.command, scene.intent, "example.com", "443")
-		}()
-		<-broker.Changes()
-		chat.onQuestionChange()
+		result := standApproval(t, chat, approval.ForDestination(scene.command, scene.intent, "example.com", "443"))
 		chat.show(chat.inputLine)
 
 		if scene.isAskedFirst {
@@ -1429,7 +1367,7 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 		chat.show(chat.inputLine)
 		for _, keypress := range scene.keypresses {
 			chat.screen.Sync(func() {
-				chat.answerQuestion(keypress)
+				pressApproval(chat, keypress)
 				chat.show(chat.inputLine)
 			})
 		}
@@ -1948,19 +1886,19 @@ func drawQuestionOnATinyTerminal(t *testing.T, lines int, intent string) string 
 		self := frameEdgeConversation(t, &screenOutput, lines)
 		requestTwoCalls(self)
 
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
-		self.question.broker = broker
+		self.approvals.Broker = broker
 
 		go func() {
-			_ = approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, tallQuestionCommand(), intent, "example.com", "443")
+			_ = broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForDestination(tallQuestionCommand(), intent, "example.com", "443"))
 		}()
 		<-broker.Changes()
-		self.onQuestionChange()
+		self.onApprovalChange()
 		self.show(self.inputLine)
 		drawn = screenOutput.String()
 
-		broker.Current().Cancel()
+		broker.Current().Choose(approval.Deny)
 		self.currentTurn.painter.Stop()
 	})
 
@@ -2058,62 +1996,18 @@ func TestGoldenTheFrameAtItsEdgesDrawsEveryVisibleState(t *testing.T) {
 	compareWithGolden(t, "frame-edges", ".screen", passes)
 }
 
-func TestAQuestionMovesItsCursorAndAnswersWhereItRests(t *testing.T) {
-	for name, test := range map[string]struct {
-		keypresses []key.Key
-		wantErr    error
-	}{
-		"left from the approving option": {
-			keypresses: []key.Key{{Code: key.Left}, {Code: key.Enter}},
-			wantErr:    question.ErrDenied,
-		},
-		"tab from the approving option": {
-			keypresses: []key.Key{{Code: key.Rune, Value: '\t'}, {Code: key.Enter}},
-			wantErr:    question.ErrDenied,
-		},
-		"right and back again": {
-			keypresses: []key.Key{{Code: key.Right}, {Code: key.Left}, {Code: key.Enter}},
-		},
-		"up and down leave the option where it rests": {
-			keypresses: []key.Key{{Code: key.Up}, {Code: key.Down}, {Code: key.Down}, {Code: key.Enter}},
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			broker := question.NewBroker()
-			closeBroker := broker.Open()
-			defer closeBroker()
-
-			result := make(chan error, 1)
-			go func() {
-				result <- question.Confirm(t.Context(), broker, question.Confirmation{Label: "Continue?"})
-			}()
-			<-broker.Changes()
-
-			self := &App{question: questionState{broker: broker}}
-			self.onQuestionChange()
-			for _, keypress := range test.keypresses {
-				self.answerQuestion(keypress)
-			}
-
-			if err := <-result; !errors.Is(err, test.wantErr) {
-				t.Errorf("got %v, want %v", err, test.wantErr)
-			}
-		})
-	}
-}
-
 func TestARefusedDestinationSaysSoInWordsTheModelCanAct(t *testing.T) {
 	for name, test := range map[string]struct {
-		prepare func(t *testing.T, broker *question.Broker) context.Context
+		prepare func(t *testing.T, broker *approval.Broker) context.Context
 		want    string
 	}{
 		"denied": {
-			prepare: func(t *testing.T, broker *question.Broker) context.Context {
+			prepare: func(t *testing.T, broker *approval.Broker) context.Context {
 				t.Helper()
 				t.Cleanup(broker.Open())
 				go func() {
 					<-broker.Changes()
-					broker.Current().Cancel()
+					broker.Current().Choose(approval.Deny)
 				}()
 
 				return t.Context()
@@ -2121,7 +2015,7 @@ func TestARefusedDestinationSaysSoInWordsTheModelCanAct(t *testing.T) {
 			want: "user denied it example.com:443",
 		},
 		"unanswered": {
-			prepare: func(t *testing.T, broker *question.Broker) context.Context {
+			prepare: func(t *testing.T, broker *approval.Broker) context.Context {
 				t.Helper()
 				t.Cleanup(broker.Open())
 				ctx, cancel := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
@@ -2132,7 +2026,7 @@ func TestARefusedDestinationSaysSoInWordsTheModelCanAct(t *testing.T) {
 			want: "approval unanswered after 5m",
 		},
 		"nobody to ask": {
-			prepare: func(t *testing.T, _ *question.Broker) context.Context {
+			prepare: func(t *testing.T, _ *approval.Broker) context.Context {
 				t.Helper()
 
 				return t.Context()
@@ -2141,10 +2035,10 @@ func TestARefusedDestinationSaysSoInWordsTheModelCanAct(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			broker := question.NewBroker()
+			broker := approval.NewBroker()
 			ctx := test.prepare(t, broker)
 
-			err := approveDestination(ctx, broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443")
+			err := broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.ForDestination("curl example.com", "", "example.com", "443"))
 			if err == nil {
 				t.Fatal("a command nobody allowed was approved")
 			}
@@ -2158,45 +2052,11 @@ func TestARefusedDestinationSaysSoInWordsTheModelCanAct(t *testing.T) {
 	}
 }
 
-func TestAnApprovedDestinationLetsTheCommandThrough(t *testing.T) {
-	broker := question.NewBroker()
-	t.Cleanup(broker.Open())
-
-	go func() {
-		<-broker.Changes()
-		broker.Current().Choose(onceApprovalIndex)
-	}()
-
-	if err := approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443"); err != nil {
-		t.Errorf("got %v, want the approved command to run", err)
-	}
-}
-
-func TestADestinationQuestionCarriesTheCommandsIntent(t *testing.T) {
-	broker := question.NewBroker()
-	t.Cleanup(broker.Open())
-
-	asked := make(chan question.Question, 1)
-	go func() {
-		<-broker.Changes()
-		asked <- broker.Current().Question
-		broker.Current().Choose(onceApprovalIndex)
-	}()
-
-	if err := approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "fetch the page", "example.com", "443"); err != nil {
-		t.Fatalf("got %v, want the approved command to run", err)
-	}
-
-	if question := <-asked; question.Intent != "fetch the page" {
-		t.Errorf("got intent %q, want %q", question.Intent, "fetch the page")
-	}
-}
-
 func TestAnApprovalChargesTheTimeItStoodToTheCallThatAskedForIt(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		const deliberated = 30 * time.Second
 
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
 
 		ctx, waitedTime := waiting.Track(t.Context())
@@ -2204,10 +2064,10 @@ func TestAnApprovalChargesTheTimeItStoodToTheCallThatAskedForIt(t *testing.T) {
 		go func() {
 			<-broker.Changes()
 			time.Sleep(deliberated)
-			broker.Current().Choose(onceApprovalIndex)
+			broker.Current().Choose(approval.Allow)
 		}()
 
-		if err := approveDestination(ctx, broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443"); err != nil {
+		if err := broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.ForDestination("curl example.com", "", "example.com", "443")); err != nil {
 			t.Fatalf("got %v, want the approved command to run", err)
 		}
 
@@ -2215,38 +2075,6 @@ func TestAnApprovalChargesTheTimeItStoodToTheCallThatAskedForIt(t *testing.T) {
 			t.Errorf("got %s charged to the call, want the %s it stood", got, deliberated)
 		}
 	})
-}
-
-func TestAQuestionCountsDownToItsDeadline(t *testing.T) {
-	broker := question.NewBroker()
-	closeBroker := broker.Open()
-	defer closeBroker()
-
-	deadline := time.Now().Add(time.Hour)
-	askedAt := deadline.Add(-time.Minute)
-	ctx, cancel := context.WithDeadline(t.Context(), deadline)
-	defer cancel()
-
-	go func() { _ = question.Confirm(ctx, broker, question.Confirmation{Label: "Continue?"}) }()
-	<-broker.Changes()
-
-	self := &App{question: questionState{broker: broker}, now: func() time.Time { return askedAt }}
-	self.onQuestionChange()
-
-	if len(self.questionRows(80)) == 0 {
-		t.Fatal("a question awaiting an answer drew nothing")
-	}
-	head := painter.QuestionHead(self.question.request.Question, self.answerCountdown(askedAt))
-	if got := style.Plain(head); !strings.Contains(got, tr.ApprovalLapse+" in 1m") {
-		t.Errorf("got head %q, want a countdown", got)
-	}
-
-	if got := self.nextAnswerRefresh(askedAt); !got.Equal(askedAt.Truncate(time.Second).Add(time.Second)) {
-		t.Errorf("got next refresh %v, want the next second", got)
-	}
-	if got := self.nextAnswerRefresh(deadline.Add(time.Second)); !got.IsZero() {
-		t.Errorf("got next refresh %v after the deadline, want none", got)
-	}
 }
 
 func TestControlDStopsATurnBeforeItIsAWayOut(t *testing.T) {
@@ -6030,6 +5858,7 @@ func TestGoldenFixtureOutputsAreCompleteAndOwned(t *testing.T) {
 		"terminal-workspace":       {".txt"},
 		"theme-reload":             {".ansi", ".screen"},
 		"timed-approvals":          {".ansi", ".screen"},
+		"tool-approvals":           {".ansi", ".screen"},
 		"config-reload-recovery":   {".screen"},
 		"tool-availability":        {".ansi", ".screen"},
 		"tools-dialog":             {".screen"},
@@ -10468,22 +10297,11 @@ func replayAfterAQuestion(t *testing.T, entries []replayEntry) string {
 		time.Sleep(revealAndSomeFrames)
 		synctest.Wait()
 
-		broker := question.NewBroker()
-		closeBroker := broker.Open()
-		defer closeBroker()
-
-		result := make(chan error, 1)
-		go func() {
-			result <- question.Confirm(t.Context(), broker, question.Confirmation{
-				Label:    "Allow example.com:443?",
-				Detail:   "grep prompt *.go",
-				Language: "bash",
-			})
-		}()
-		<-broker.Changes()
-
-		rig.chat.question.broker = broker
-		rig.chat.onQuestionChange()
+		result := standApproval(t, rig.chat, approval.Prompt{
+			Label:    "Allow example.com:443?",
+			Detail:   "grep prompt *.go",
+			Language: "bash",
+		})
 		rig.chat.currentTurn.painter.DrawEvent(agent.Event{
 			Kind:    agent.ToolCallRequestEvent,
 			ID:      "call-during-question",
@@ -10494,7 +10312,7 @@ func replayAfterAQuestion(t *testing.T, entries []replayEntry) string {
 		time.Sleep(deliberation)
 		synctest.Wait()
 
-		rig.chat.answerQuestion(key.Key{Code: key.Rune, Value: 'y'})
+		pressApproval(rig.chat, key.Key{Code: key.Enter})
 		if err := <-result; err != nil {
 			t.Fatal(err)
 		}
@@ -12962,16 +12780,6 @@ func TestConfirmationFeedbackSchedulesItsOwnDismissal(t *testing.T) {
 	}
 }
 
-func TestAQuestionAnnouncementSchedulesARefresh(t *testing.T) {
-	base := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
-	announceAt := base.Add(focusLossGrace)
-	self := &App{question: questionState{announceAt: announceAt}}
-
-	if got := self.nextRefresh(base); !got.Equal(announceAt) {
-		t.Errorf("next refresh = %s, want the question announcement at %s", got, announceAt)
-	}
-}
-
 func TestCommandFeedbackHasNoAutomaticDismissal(t *testing.T) {
 	self := &App{mode: caps.NewMode(caps.All())}
 	self.showFeedback(feedback.Command, feedback.Message{Text: "done", Status: agent.SuccessStatus})
@@ -13280,32 +13088,25 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		currentTime = queuedAt.Add(queuedNoticeDelay)
 		self.show(inputLine)
 	case feedbackChainedApproval, feedbackHeredocApproval:
-		broker := question.NewBroker()
-		closeBroker := broker.Open()
-		defer closeBroker()
 		command := "cd /tmp && curl -sS https://example.com/a/long/path | jq -r .name && rm -rf build || echo failed"
 		if scenario == feedbackHeredocApproval {
 			command = "cat <<EOF > /tmp/note.txt\n  keep every word\nEOF"
 		}
-		go func() {
-			_ = question.Confirm(t.Context(), broker, question.Confirmation{
-				Label:    "Allow example.com:443?",
-				Detail:   command,
-				Language: "bash",
-			})
-		}()
-		<-broker.Changes()
-		self.question.broker = broker
-		self.onQuestionChange()
+		standApproval(t, self, approval.Prompt{
+			Label:    "Allow example.com:443?",
+			Detail:   command,
+			Language: "bash",
+		})
+		self.stopClock()
 		self.show(inputLine)
 	case feedbackNetworkApproval:
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		closeBroker := broker.Open()
 		defer closeBroker()
 		questionContext, cancelQuestion := context.WithDeadline(t.Context(), self.getNow().Add(time.Minute))
 		defer cancelQuestion()
 		go func() {
-			_ = question.Confirm(questionContext, broker, question.Confirmation{
+			_ = broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, approval.Prompt{
 				Label:    "Allow example.com:443?",
 				Intent:   "Checking what the status endpoint reports",
 				Detail:   "curl https://example.com/status",
@@ -13313,38 +13114,41 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 			})
 		}()
 		<-broker.Changes()
-		self.question.broker = broker
-		self.onQuestionChange()
+		self.approvals.Broker = broker
+		self.onApprovalChange()
+		self.stopClock()
 		self.show(inputLine)
 	case feedbackConcurrentApproval:
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		closeBroker := broker.Open()
 		defer closeBroker()
 
 		firstResult := make(chan error, 1)
 		go func() {
-			firstResult <- question.Confirm(t.Context(), broker, question.Confirmation{
+			firstResult <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{
 				Label:  "Approve the first operation?",
 				Detail: "first operation",
 			})
 		}()
 		<-broker.Changes()
 		go func() {
-			_ = question.Confirm(t.Context(), broker, question.Confirmation{
+			_ = broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{
 				Label:  "Approve the second operation?",
 				Detail: "second operation",
 			})
 		}()
 		<-broker.Changes()
 
-		self.question.broker = broker
-		self.onQuestionChange()
+		self.approvals.Broker = broker
+		self.onApprovalChange()
+		self.stopClock()
 		self.show(inputLine)
-		self.answerQuestion(key.Key{Code: key.Rune, Value: 'y'})
+		pressApproval(self, key.Key{Code: key.Enter})
 		if err := <-firstResult; err != nil {
 			t.Fatal(err)
 		}
-		self.onQuestionChange()
+		self.onApprovalChange()
+		self.stopClock()
 		self.show(inputLine)
 	case feedbackTallApproval:
 		return drawApprovalTallerThanTheTerminal(t, self, inputLine, &screenOutput)
@@ -13385,20 +13189,12 @@ func typedForFeedback(scenario feedbackScenario) string {
 func showDeclaredToolApproval(t *testing.T, self *App, inputLine *edit.Input) {
 	t.Helper()
 
-	broker := question.NewBroker()
-	closeBroker := broker.Open()
-	defer closeBroker()
-
-	go func() {
-		_ = question.Confirm(t.Context(), broker, question.Confirmation{
-			Label:    "Run the note tool?",
-			Detail:   "/opt/toolbox/notes.py --action add --text 'the toolbox works' --tag oh --tag test",
-			Language: "bash",
-		})
-	}()
-	<-broker.Changes()
-	self.question.broker = broker
-	self.onQuestionChange()
+	standApproval(t, self, approval.Prompt{
+		Label:    "Run the note tool?",
+		Detail:   "/opt/toolbox/notes.py --action add --text 'the toolbox works' --tag oh --tag test",
+		Language: "bash",
+	})
+	self.stopClock()
 	self.show(inputLine)
 }
 
@@ -13418,21 +13214,12 @@ func drawApprovalTallerThanTheTerminal(
 
 	self.screen.Line("the conversation this question stands over")
 
-	broker := question.NewBroker()
-	closeBroker := broker.Open()
-	defer closeBroker()
-
-	go func() {
-		_ = question.Confirm(t.Context(), broker, question.Confirmation{
-			Label:    "Allow example.com:443?",
-			Detail:   command,
-			Language: "bash",
-		})
-	}()
-	<-broker.Changes()
-
-	self.question.broker = broker
-	self.onQuestionChange()
+	standApproval(t, self, approval.Prompt{
+		Label:    "Allow example.com:443?",
+		Detail:   command,
+		Language: "bash",
+	})
+	self.stopClock()
 	self.show(inputLine)
 
 	return screenOutput.String()
@@ -13471,22 +13258,11 @@ func drawApprovalDuringACall(
 		time.Sleep(revealAndSomeFrames)
 		synctest.Wait()
 
-		broker := question.NewBroker()
-		closeBroker := broker.Open()
-		defer closeBroker()
-
-		result := make(chan error, 1)
-		go func() {
-			result <- question.Confirm(t.Context(), broker, question.Confirmation{
-				Label:    "Allow example.com:443?",
-				Detail:   "curl https://example.com/status",
-				Language: "bash",
-			})
-		}()
-		<-broker.Changes()
-
-		self.question.broker = broker
-		self.onQuestionChange()
+		result := standApproval(t, self, approval.Prompt{
+			Label:    "Allow example.com:443?",
+			Detail:   "curl https://example.com/status",
+			Language: "bash",
+		})
 		self.show(inputLine)
 
 		time.Sleep(deliberation)
@@ -13495,7 +13271,7 @@ func drawApprovalDuringACall(
 
 		drawn = screenOutput.String()
 
-		self.answerQuestion(key.Key{Code: key.Rune, Value: 'y'})
+		pressApproval(self, key.Key{Code: key.Enter})
 		if err := <-result; err != nil {
 			t.Fatal(err)
 		}
@@ -18331,7 +18107,7 @@ func newSessionGoldenTools(
 			tools = append(tools, lookup.New(
 				func() bool { return true },
 				func(ctx context.Context, query string) error {
-					return lookupApproval.ask(ctx, broker, permission.Setting{Rule: permission.Ask}, query)
+					return broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.ForLookup(query))
 				},
 				sessionGoldenSearcher{answer: specification.LookupAnswer},
 			))
@@ -18870,16 +18646,16 @@ func saveTestHTML([]byte) (string, error) {
 	return "/state/sessions/tame-impala/drops/fetch-test.html", nil
 }
 
-func newRefusingQuestionBroker(t *testing.T) *question.Broker {
+func newRefusingQuestionBroker(t *testing.T) *approval.Broker {
 	t.Helper()
 
-	broker := question.NewBroker()
+	broker := approval.NewBroker()
 	t.Cleanup(broker.Open())
 
 	go func() {
 		for range broker.Changes() {
 			if request := broker.Current(); request != nil {
-				request.Cancel()
+				request.Choose(approval.Deny)
 			}
 		}
 	}()
@@ -24079,7 +23855,7 @@ func TestGoldenAPictureIsDrawnUnderTheCallThatReadIt(t *testing.T) {
 }
 
 func TestAnAllowedPermissionAsksNobody(t *testing.T) {
-	broker := question.NewBroker()
+	broker := approval.NewBroker()
 	closeBroker := broker.Open()
 	defer closeBroker()
 
@@ -24090,13 +23866,13 @@ func TestAnAllowedPermissionAsksNobody(t *testing.T) {
 
 	for name, ask := range map[string]func() error{
 		"network": func() error {
-			return approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Allow}, "curl example.com", "", "example.com", "443")
+			return broker.Ask(t.Context(), permission.Setting{Rule: permission.Allow}, approval.ForDestination("curl example.com", "", "example.com", "443"))
 		},
 		"lookup": func() error {
-			return lookupApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Allow}, "weather")
+			return broker.Ask(t.Context(), permission.Setting{Rule: permission.Allow}, approval.ForLookup("weather"))
 		},
 		"fetch": func() error {
-			return fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Allow}, "https://example.com")
+			return broker.Ask(t.Context(), permission.Setting{Rule: permission.Allow}, fetchApproval("https://example.com"))
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -24109,36 +23885,36 @@ func TestAnAllowedPermissionAsksNobody(t *testing.T) {
 
 func TestEveryPermissionRefusalSaysTheUserDeniedIt(t *testing.T) {
 	for name, test := range map[string]struct {
-		ask  func(broker *question.Broker) error
+		ask  func(broker *approval.Broker) error
 		want string
 	}{
 		"network": {
-			ask: func(broker *question.Broker) error {
-				return approveDestination(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "curl example.com", "", "example.com", "443")
+			ask: func(broker *approval.Broker) error {
+				return broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForDestination("curl example.com", "", "example.com", "443"))
 			},
 			want: "The tool call did not run (user denied it example.com:443).",
 		},
 		"lookup": {
-			ask: func(broker *question.Broker) error {
-				return lookupApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "weather")
+			ask: func(broker *approval.Broker) error {
+				return broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForLookup("weather"))
 			},
 			want: deniedApproval,
 		},
 		"fetch": {
-			ask: func(broker *question.Broker) error {
-				return fetchApproval.ask(t.Context(), broker, permission.Setting{Rule: permission.Ask}, "https://example.com")
+			ask: func(broker *approval.Broker) error {
+				return broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, fetchApproval("https://example.com"))
 			},
 			want: deniedApproval,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			broker := question.NewBroker()
+			broker := approval.NewBroker()
 			closeBroker := broker.Open()
 			defer closeBroker()
 
 			go func() {
 				<-broker.Changes()
-				broker.Current().Choose(denyApprovalIndex)
+				broker.Current().Choose(approval.Deny)
 			}()
 
 			err := test.ask(broker)
@@ -24596,16 +24372,11 @@ func stringsWithin(value any) []string {
 
 func TestAGatedActionWaitsAsLongAsItsPermissionSays(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
 
 		started := time.Now()
-		err := fetchApproval.ask(
-			t.Context(),
-			broker,
-			permission.Setting{Rule: permission.Ask, Timeout: 90 * time.Second},
-			"https://example.com",
-		)
+		err := broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask, Timeout: 90 * time.Second}, fetchApproval("https://example.com"))
 		if err == nil || !strings.Contains(err.Error(), "after 1m 30s") {
 			t.Fatalf("got %v, want the configured timeout named", err)
 		}
@@ -24713,36 +24484,36 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 	inputLine := edit.NewInput(nil)
 	self.show(inputLine)
 
-	broker := question.NewBroker()
+	broker := approval.NewBroker()
 	closeBroker := broker.Open()
 	defer closeBroker()
 	questionContext, cancelQuestion := context.WithDeadline(t.Context(), self.getNow().Add(time.Minute))
 	defer cancelQuestion()
 	result := make(chan error, 1)
-	confirmation := question.Confirmation{
+	confirmation := approval.Prompt{
 		Label:    "Allow example.com:443?",
 		Intent:   "Checking a fixed generic browser header",
 		Detail:   "curl -I https://example.com",
 		Language: "bash",
 	}
 	go func() {
-		result <- question.Confirm(questionContext, broker, confirmation)
+		result <- broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, confirmation)
 	}()
 	<-broker.Changes()
-	self.question.broker = broker
-	self.onQuestionChange()
+	self.approvals.Broker = broker
+	self.onApprovalChange()
 	self.show(inputLine)
 	approvalStream := screenOutput.String()
-	approval := shown(t, approvalStream, columns)
-	countdown := confirmation.Question().Lapse + " in 1m"
-	if columns >= style.Width(countdown)+2 && !strings.Contains(approval, countdown) {
-		t.Errorf("%d columns lost the approval countdown:\n%s", columns, approval)
+	drawn := shown(t, approvalStream, columns)
+	countdown := fmt.Sprintf(tr.Countdown, "1m")
+	if columns >= style.Width(countdown)+2 && !strings.Contains(drawn, countdown) {
+		t.Errorf("%d columns lost the approval countdown:\n%s", columns, drawn)
 	}
-	self.answerQuestion(key.Key{Code: key.Rune, Value: 'n'})
-	if err := <-result; !errors.Is(err, question.ErrDenied) {
+	pressApproval(self, key.Key{Code: key.Escape})
+	if err := <-result; tool.ReasonOf(err) != deniedApproval {
 		t.Fatal(err)
 	}
-	self.onQuestionChange()
+	self.onApprovalChange()
 	self.show(inputLine)
 
 	if !isResolved {

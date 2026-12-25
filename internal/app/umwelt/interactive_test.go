@@ -801,13 +801,13 @@ center = [{ segment = "local-time", format = "ordinary-centre" }]
 right = [{ segment = "local-time", format = "ordinary-right-with-detail-that-can-yield" }]
 `)
 	session := rig.start("--yolo", "-m", "opencode-go/fake", "Ask for the weather.")
-	session.waitFor(tr.ApprovalLapse + " in")
-	session.requireShown(tr.ApprovalLapse + " in")
+	session.waitFor("denies in")
+	session.requireShown("denies in")
 	session.requireHidden("ordinary-left-with-detail-that-can-yield")
 	session.typeText(pressEnter)
 	session.waitFor("The approval has ended.")
 	session.requireShown("ordinary-left-with-detail-that-can-yield")
-	session.requireHidden(tr.ApprovalLapse + " in")
+	session.requireHidden("denies in")
 	session.quit()
 }
 

@@ -11,6 +11,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/cycle"
@@ -19,7 +20,6 @@ import (
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/tasks"
 )
 
@@ -171,9 +171,9 @@ func drawsOverSpan(instance segment.Segment, isRunning bool) (int, bool) {
 }
 
 func refreshRegistry(workspaceDir string, world refreshWorld) segment.Registry {
-	approvals := []question.RememberedAnswer{
-		{Key: "network:host", Option: question.Option{Label: "Allow for session", RememberForSession: true}},
-		{Key: "tool:fetch", Option: question.Option{Label: "Allow for 5 mins"}, ExpiresAt: time.Now().Add(refreshSpan / 2)},
+	approvals := []approval.Approval{
+		{Key: "network:host", Choice: approval.AllowForSession},
+		{Key: "tool:fetch", Choice: approval.AllowForMinutes, ExpiresAt: time.Now().Add(refreshSpan / 2)},
 	}
 
 	return NewRegistry(Options{
@@ -189,7 +189,7 @@ func refreshRegistry(workspaceDir string, world refreshWorld) segment.Registry {
 			GetGroupStatus:     func() caps.GroupStatus { return caps.GroupStatus{} },
 			GetPathGrants:      func() []pathgrant.Grant { return nil },
 			GetForwardedRoutes: func() []portgrant.Route { return nil },
-			GetApprovals:       func() []question.RememberedAnswer { return approvals },
+			GetApprovals:       func() []approval.Approval { return approvals },
 			IsPrefixPending:    func() bool { return false },
 			GetTurnTiming:      func() turn.Timing { return turn.Timing{UserTurn: time.Minute, ModelTurn: time.Second} },
 			GetTurnCount:       func() int { return 6 },

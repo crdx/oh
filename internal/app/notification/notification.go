@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/width"
 )
 
@@ -44,21 +44,21 @@ func SendPendingWake(
 	return err
 }
 
-func SendQuestion(
+func SendApproval(
 	ctx context.Context,
 	writeEscape EscapeWriter,
 	isTerminalFocused func() bool,
 	workspace *work.Space,
-	question question.Question,
+	prompt approval.Prompt,
 ) (Notification, error) {
 	return SendIfUnfocused(ctx, writeEscape, isTerminalFocused, Args{
 		Title:   title(workspace),
-		Message: questionMessage(question),
+		Message: approvalMessage(prompt),
 		Icon:    "question",
 	}, NeverExpires)
 }
 
-type Questions struct {
+type Approvals struct {
 	writeEscape         EscapeWriter
 	isTerminalFocused   func() bool
 	workspace           *work.Space
@@ -68,12 +68,12 @@ type Questions struct {
 	withdrawalsInFlight sync.WaitGroup
 }
 
-func NewQuestions(
+func NewApprovals(
 	writeEscape EscapeWriter,
 	isTerminalFocused func() bool,
 	workspace *work.Space,
-) *Questions {
-	return &Questions{
+) *Approvals {
+	return &Approvals{
 		writeEscape:         writeEscape,
 		isTerminalFocused:   isTerminalFocused,
 		workspace:           workspace,
@@ -81,10 +81,10 @@ func NewQuestions(
 	}
 }
 
-func (self *Questions) Announce(question question.Question) func() {
+func (self *Approvals) Announce(prompt approval.Prompt) func() {
 	sentNotification := make(chan Notification, 1)
 	go func() {
-		notice, _ := SendQuestion(context.Background(), self.writeEscape, self.isTerminalFocused, self.workspace, question)
+		notice, _ := SendApproval(context.Background(), self.writeEscape, self.isTerminalFocused, self.workspace, prompt)
 		sentNotification <- notice
 	}()
 
@@ -113,7 +113,7 @@ func (self *Questions) Announce(question question.Question) func() {
 	return withdraw
 }
 
-func (self *Questions) WithdrawAll(within time.Duration) {
+func (self *Approvals) WithdrawAll(within time.Duration) {
 	self.mutex.Lock()
 	withdrawalsLeft := slices.Collect(maps.Values(self.standingWithdrawals))
 	self.mutex.Unlock()
@@ -138,13 +138,13 @@ func title(workspace *work.Space) string {
 	return "oh — " + workspace.GetName()
 }
 
-func questionMessage(question question.Question) string {
-	detail := detailLine(question.Detail)
+func approvalMessage(prompt approval.Prompt) string {
+	detail := detailLine(prompt.Detail)
 	if detail == "" {
-		return question.Label
+		return prompt.Label
 	}
 
-	return question.Label + "\n" + detail
+	return prompt.Label + "\n" + detail
 }
 
 func detailLine(detail string) string {

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/cycle"
 	"crdx.org/oh/internal/app/input"
@@ -44,7 +45,6 @@ import (
 	"crdx.org/oh/internal/money"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/pkg/agent"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/style"
@@ -104,7 +104,7 @@ type Sources struct {
 	GetGroupStatus     func() caps.GroupStatus
 	GetPathGrants      func() []pathgrant.Grant
 	GetForwardedRoutes func() []portgrant.Route
-	GetApprovals       func() []question.RememberedAnswer
+	GetApprovals       func() []approval.Approval
 	IsPrefixPending    func() bool
 	GetTurnTiming      func() turn.Timing
 	GetTurnCount       func() int

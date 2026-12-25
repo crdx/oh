@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/cycle"
@@ -20,7 +21,6 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/style"
@@ -221,10 +221,10 @@ func TestInfoLeavesTheStylingOfEveryRealSegmentToTheSegment(t *testing.T) {
 	})
 	drawnAt := time.Date(2026, time.October, 8, 10, 8, 0, 0, time.Local)
 	registry[localTimeSegment] = localTime.New(func() time.Time { return drawnAt })
-	registry[approvalsSegment] = approvals.New(func() []question.RememberedAnswer {
-		return []question.RememberedAnswer{
-			{Key: "network:host", Option: question.Option{Label: "Allow for session", RememberForSession: true}},
-			{Key: "tool:fetch", Option: question.Option{Label: "Allow for 5 mins"}, ExpiresAt: drawnAt.Add(4 * time.Minute)},
+	registry[approvalsSegment] = approvals.New(func() []approval.Approval {
+		return []approval.Approval{
+			{Key: "network:host", Choice: approval.AllowForSession},
+			{Key: "tool:fetch", Choice: approval.AllowForMinutes, ExpiresAt: drawnAt.Add(4 * time.Minute)},
 		}
 	}, func() time.Time { return drawnAt })
 	configuration := NewConfiguration(registry, segment.Layout{})

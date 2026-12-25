@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/prompt"
@@ -20,7 +21,6 @@ import (
 	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/document"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -56,7 +56,7 @@ type Options struct {
 	ReplyInEditor     func(text string) error
 	Output            io.Writer
 	PathGrants        PathGrants
-	Questions         *question.Broker
+	Approvals         *approval.Broker
 	Revocations       []revocation.Source
 	Forwards          Forwards
 	Tasks             Tasks
@@ -104,7 +104,7 @@ type commandEnvironment struct {
 	copyText          func([]string) error
 	startHostCommand  func(directory string, command string) error
 	pathGrants        PathGrants
-	questionBroker    *question.Broker
+	approvals         *approval.Broker
 	revocations       []revocation.Source
 	forwards          Forwards
 	tasks             Tasks
@@ -155,7 +155,7 @@ func New(options Options) (slash.CommandSet, error) {
 		},
 		startHostCommand:  options.StartHostCommand,
 		pathGrants:        options.PathGrants,
-		questionBroker:    options.Questions,
+		approvals:         options.Approvals,
 		revocations:       options.Revocations,
 		forwards:          options.Forwards,
 		tasks:             options.Tasks,
@@ -236,7 +236,7 @@ func buildCommands(environment commandEnvironment) (slash.CommandSet, error) {
 		commands = append(commands, pathGrantCommands(
 			environment.pathGrants,
 			environment.forwards,
-			environment.questionBroker,
+			environment.approvals,
 		)...)
 	}
 	if environment.pathGrants.isConfigured() || environment.forwards.isConfigured() || len(environment.revocations) > 0 {

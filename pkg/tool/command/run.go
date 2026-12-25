@@ -1,6 +1,7 @@
 package command
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -8,11 +9,13 @@ import (
 	"strings"
 	"time"
 
+	"crdx.org/oh/internal/waiting"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/protocol"
 )
 
 func execute(ctx context.Context, call execution) (string, error) {
+	ctx = waiting.EnsureTracked(ctx)
 	process, err := launch(ctx, call)
 	if err != nil {
 		return "", err
@@ -20,17 +23,33 @@ func execute(ctx context.Context, call execution) (string, error) {
 
 	columns, lines := call.Sketch.size()
 	hello := protocol.Hello{Arguments: typedArguments(call.Arguments), Width: columns, Height: lines}
+	host := protocol.Host{Draw: call.Sketch.drawFor(call.Name)}
+	promptContext, withdrawPrompt := context.WithCancel(ctx)
+	defer withdrawPrompt()
+	approvals := &approver{ask: call.Approve}
+	if call.Approve != nil {
+		host.Approve = func(request protocol.Approval) (map[string]string, error) {
+			return approvals.approve(promptContext, request)
+		}
+	}
 	outcomes := make(chan protocol.Outcome, 1)
 	interrupt := make(chan error, 1)
 	go func() {
 		_ = protocol.SendHello(process.stdin, hello)
-		outcome := protocol.Follow(process.stdout, call.Sketch.drawFor(call.Name))
-		if outcome.Violation != nil {
+		outcome := protocol.Follow(process.stdout, process.stdin, host)
+		switch {
+		case outcome.Violation != nil:
 			interrupt <- tool.CommandFailed(outcome.Violation.Error())
+		case outcome.Refusal != nil:
+			interrupt <- &tool.ExplanationError{
+				Outcome: stoppedOutcome,
+				Cause:   cmp.Or(tool.ReasonOf(outcome.Refusal), outcome.Refusal.Error()),
+			}
 		}
 		outcomes <- outcome
 	}()
 	result := process.Wait(ctx, interrupt)
+	withdrawPrompt()
 	var outcome protocol.Outcome
 	select {
 	case outcome = <-outcomes:
@@ -40,6 +59,11 @@ func execute(ctx context.Context, call execution) (string, error) {
 	}
 	_ = process.stdout.Close()
 
+	text, err := conclude(ctx, result, outcome)
+	return approvals.report(text), err
+}
+
+func conclude(ctx context.Context, result conclusion, outcome protocol.Outcome) (string, error) {
 	switch {
 	case ctx.Err() != nil:
 		return result.Report()

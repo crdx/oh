@@ -11,6 +11,7 @@ import (
 
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/command"
+	"crdx.org/oh/pkg/tool/protocol"
 )
 
 func argvDeclaration(t *testing.T, body string) command.Declaration {
@@ -109,9 +110,9 @@ func TestAnArgvToolStopsAtItsTimeLimit(t *testing.T) {
 func TestAnArgvToolAsksWithItsRequestStatusAndRunsAgainOnceApproved(t *testing.T) {
 	var asked []string
 	subject, err := command.New(requestingDeclaration(t, requestingScript), command.Options{
-		Approve: func(_ context.Context, name string, question string, detail string, timeout time.Duration) error {
-			asked = append(asked, name, question, detail, timeout.String())
-			return nil
+		Approve: func(_ context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
+			asked = append(asked, name, request.Question, request.Text, timeout.String())
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -129,7 +130,7 @@ func TestAnArgvToolAsksWithItsRequestStatusAndRunsAgainOnceApproved(t *testing.T
 	if result.Output != "saved" || output.String() != "saved\n" {
 		t.Errorf("got result %q and live output %q, want only the approved run", result.Output, output.String())
 	}
-	if want := []string{"remember", "Add to global memory?", "\nNew fact", "5m0s"}; strings.Join(asked, "|") != strings.Join(want, "|") {
+	if want := []string{"remember", "Add to global memory?", "\nNew fact", "0s"}; strings.Join(asked, "|") != strings.Join(want, "|") {
 		t.Errorf("asked %q, want %q", asked, want)
 	}
 }
@@ -140,7 +141,9 @@ func TestARefusedRequestDoesNotRunTheArgvToolAgain(t *testing.T) {
 	subject, err := command.New(
 		requestingDeclaration(t, "echo run >> "+runs+"\n"+requestingScript),
 		command.Options{
-			Approve: func(context.Context, string, string, string, time.Duration) error { return refusal },
+			Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
+				return nil, refusal
+			},
 		},
 	)
 	if err != nil {
@@ -159,9 +162,9 @@ func TestAnArgvToolApprovedBeforeItRunsIsToldSoAndNeverAskedAgain(t *testing.T) 
 	declaration.MustAsk = true
 	asked := 0
 	subject, err := command.New(declaration, command.Options{
-		Approve: func(context.Context, string, string, string, time.Duration) error {
+		Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
 			asked++
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {
@@ -189,9 +192,9 @@ func TestARequestNobodyCanAnswerFailsWithItsStatus(t *testing.T) {
 func TestAnArgvToolThatAsksAgainAfterApprovalFails(t *testing.T) {
 	asked := 0
 	subject, err := command.New(requestingDeclaration(t, "echo again; exit 75"), command.Options{
-		Approve: func(context.Context, string, string, string, time.Duration) error {
+		Approve: func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
 			asked++
-			return nil
+			return map[string]string{}, nil
 		},
 	})
 	if err != nil {

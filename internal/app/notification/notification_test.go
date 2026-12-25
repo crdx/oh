@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/notification"
 	"crdx.org/oh/internal/app/work"
-	"crdx.org/oh/pkg/question"
 )
 
 func neverFocused() bool { return false }
@@ -99,20 +99,20 @@ func TestTurnErrorNotificationNamesTheWorkspaceAndShowsTheFailure(t *testing.T) 
 	}
 }
 
-func TestQuestionNotificationNamesTheWorkspaceAndAsksTheQuestion(t *testing.T) {
+func TestAnApprovalNotificationNamesTheWorkspaceAndShowsThePrompt(t *testing.T) {
 	capturePath := fakeNotifySend(t)
 
-	question := question.Confirmation{
+	prompt := approval.Prompt{
 		Label:  "Allow example.com:443?",
 		Detail: "curl example.com",
-	}.Question()
+	}
 
-	if _, err := notification.SendQuestion(
+	if _, err := notification.SendApproval(
 		t.Context(),
 		nil,
 		neverFocused,
 		work.At("/workspace/io"),
-		question,
+		prompt,
 	); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -133,7 +133,7 @@ func TestQuestionNotificationNamesTheWorkspaceAndAsksTheQuestion(t *testing.T) {
 	}
 }
 
-func TestQuestionNotificationShortensWhatItCannotShow(t *testing.T) {
+func TestAnApprovalNotificationShortensWhatItCannotShow(t *testing.T) {
 	for name, test := range map[string]struct {
 		detail string
 		want   string
@@ -147,13 +147,13 @@ func TestQuestionNotificationShortensWhatItCannotShow(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			capturePath := fakeNotifySend(t)
 
-			question := question.Confirmation{Label: "Continue?", Detail: test.detail}.Question()
-			if _, err := notification.SendQuestion(
+			prompt := approval.Prompt{Label: "Continue?", Detail: test.detail}
+			if _, err := notification.SendApproval(
 				t.Context(),
 				nil,
 				neverFocused,
 				work.At("/workspace/io"),
-				question,
+				prompt,
 			); err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
@@ -205,30 +205,30 @@ func closedNotifications(t *testing.T, closedPath string) []string {
 	return strings.Split(strings.TrimSuffix(string(closed), "\n"), "\n")
 }
 
-func standingQuestion() question.Question {
-	return question.Confirmation{Label: "Continue?"}.Question()
+func standingPrompt() approval.Prompt {
+	return approval.Prompt{Label: "Continue?"}
 }
 
-func TestEveryStandingQuestionIsWithdrawnAtTheEnd(t *testing.T) {
+func TestEveryStandingApprovalIsWithdrawnAtTheEnd(t *testing.T) {
 	closedPath := fakeSessionBus(t, recordClosed)
-	questions := notification.NewQuestions(nil, neverFocused, work.At("/workspace/io"))
+	approvals := notification.NewApprovals(nil, neverFocused, work.At("/workspace/io"))
 
-	questions.Announce(standingQuestion())
-	questions.WithdrawAll(time.Minute)
+	approvals.Announce(standingPrompt())
+	approvals.WithdrawAll(time.Minute)
 
 	if got := closedNotifications(t, closedPath); !slices.Equal(got, []string{"42"}) {
 		t.Errorf("got closed notifications %q, want the one standing", got)
 	}
 }
 
-func TestASettledQuestionIsWithdrawnOnlyOnce(t *testing.T) {
+func TestASettledApprovalIsWithdrawnOnlyOnce(t *testing.T) {
 	closedPath := fakeSessionBus(t, recordClosed)
-	questions := notification.NewQuestions(nil, neverFocused, work.At("/workspace/io"))
+	approvals := notification.NewApprovals(nil, neverFocused, work.At("/workspace/io"))
 
-	withdraw := questions.Announce(standingQuestion())
+	withdraw := approvals.Announce(standingPrompt())
 	withdraw()
 	withdraw()
-	questions.WithdrawAll(time.Minute)
+	approvals.WithdrawAll(time.Minute)
 
 	if got := closedNotifications(t, closedPath); !slices.Equal(got, []string{"42"}) {
 		t.Errorf("got closed notifications %q, want it closed once", got)
@@ -237,23 +237,23 @@ func TestASettledQuestionIsWithdrawnOnlyOnce(t *testing.T) {
 
 func TestWithdrawingAtTheEndGivesUpOnASulkingDaemon(t *testing.T) {
 	fakeSessionBus(t, "exec /bin/sleep 5\n")
-	questions := notification.NewQuestions(nil, neverFocused, work.At("/workspace/io"))
+	approvals := notification.NewApprovals(nil, neverFocused, work.At("/workspace/io"))
 
-	questions.Announce(standingQuestion())
+	approvals.Announce(standingPrompt())
 
 	startedAt := time.Now()
-	questions.WithdrawAll(100 * time.Millisecond)
+	approvals.WithdrawAll(100 * time.Millisecond)
 	if took := time.Since(startedAt); took > 2*time.Second {
 		t.Errorf("waited %s for the daemon, want the grace alone", took)
 	}
 }
 
-func TestAQuestionAskedInFocusHasNothingToWithdraw(t *testing.T) {
+func TestAnApprovalAskedInFocusHasNothingToWithdraw(t *testing.T) {
 	closedPath := fakeSessionBus(t, recordClosed)
-	questions := notification.NewQuestions(nil, func() bool { return true }, work.At("/workspace/io"))
+	approvals := notification.NewApprovals(nil, func() bool { return true }, work.At("/workspace/io"))
 
-	questions.Announce(standingQuestion())
-	questions.WithdrawAll(time.Minute)
+	approvals.Announce(standingPrompt())
+	approvals.WithdrawAll(time.Minute)
 
 	if got := closedNotifications(t, closedPath); len(got) != 0 {
 		t.Errorf("got closed notifications %q, want none", got)

@@ -6,11 +6,12 @@ import (
 	"testing"
 	"testing/synctest"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/caps"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/permission"
-	"crdx.org/oh/pkg/question"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/ui/key"
 )
 
@@ -29,6 +30,7 @@ func pastedKeys(text string) []key.Key {
 type pasteQuestionRig struct {
 	chat    *App
 	history *edit.History
+	prompt  approval.Prompt
 	answer  chan error
 }
 
@@ -39,25 +41,26 @@ func newPasteQuestionRig(t *testing.T) *pasteQuestionRig {
 	chat := slashCommandFixture(t, caps.Read)
 	chat.inputLine = edit.NewInput(nil)
 	chat.screen = output.NewTerminalOfSize(&screenOutput, 60, replayLines)
-	broker := question.NewBroker()
+	broker := approval.NewBroker()
 	t.Cleanup(broker.Open())
-	chat.question.broker = broker
+	chat.approvals.Broker = broker
 
 	return &pasteQuestionRig{
 		chat:    chat,
 		history: edit.NewHistory("", historyLimit),
+		prompt:  approval.ForDestination("curl example.com", "", "example.com", "443"),
 		answer:  make(chan error, 1),
 	}
 }
 
 func (self *pasteQuestionRig) ask(ctx context.Context) {
 	go func() {
-		self.answer <- destinationApproval("bash", "example.com:443").ask(
-			ctx, self.chat.question.broker, permission.Setting{Rule: permission.Ask}, "curl example.com",
+		self.answer <- self.chat.approvals.Broker.Ask(
+			ctx, permission.Setting{Rule: permission.Ask}, self.prompt,
 		)
 	}()
 	synctest.Wait()
-	self.chat.onQuestionChange()
+	self.chat.onApprovalChange()
 }
 
 func (self *pasteQuestionRig) press(keys ...key.Key) {
@@ -65,7 +68,7 @@ func (self *pasteQuestionRig) press(keys ...key.Key) {
 		self.chat.handleKeypressAndShowInput(self.chat.inputLine, self.history, keypress)
 	}
 	synctest.Wait()
-	self.chat.onQuestionChange()
+	self.chat.onApprovalChange()
 }
 
 func (self *pasteQuestionRig) requireUnanswered(t *testing.T) {
@@ -76,7 +79,7 @@ func (self *pasteQuestionRig) requireUnanswered(t *testing.T) {
 		t.Fatalf("a paste answered the question with %v", err)
 	default:
 	}
-	if !self.chat.isAwaitingAnswer() {
+	if !self.chat.approvals.IsStanding() {
 		t.Fatal("the question no longer stands")
 	}
 }
@@ -135,11 +138,79 @@ func TestAPasteOutlivingItsQuestionIsStillDiscarded(t *testing.T) {
 		}
 		rig.press(keys[3:]...)
 
-		if rig.chat.isAwaitingAnswer() {
+		if rig.chat.approvals.IsStanding() {
 			t.Error("the withdrawn question still stands")
 		}
 		if text := rig.chat.inputLine.Text(); text != "" {
 			t.Errorf("the rest of the paste reached the input as %q", text)
+		}
+	})
+}
+
+func newFieldPasteRig(t *testing.T) *pasteQuestionRig {
+	t.Helper()
+
+	rig := newPasteQuestionRig(t)
+	rig.prompt = approval.ForTool("post", protocol.Approval{
+		Question: "Post this?",
+		Fields:   []protocol.Field{{Name: "message", Value: "hello", IsEditable: true}},
+	})
+	return rig
+}
+
+func TestAPasteGoesIntoTheFieldBeingEdited(t *testing.T) {
+	for name, keys := range map[string][]key.Key{
+		"bracketed": pastedKeys(" one\rtwo"),
+		"from the clipboard": {
+			{Code: key.Clipboard, Clipboard: &key.ClipboardReport{Status: key.ClipboardOpened}},
+			{Code: key.Clipboard, Clipboard: &key.ClipboardReport{Status: key.ClipboardChunk, MediaType: key.MediaTypeList, Payload: []byte("text/plain")}},
+			{Code: key.Clipboard, Clipboard: &key.ClipboardReport{Status: key.ClipboardChunk, MediaType: "text/plain", Payload: []byte(" one\ntwo")}},
+			{Code: key.Clipboard, Clipboard: &key.ClipboardReport{Status: key.ClipboardClosed}},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				rig := newFieldPasteRig(t)
+				rig.ask(t.Context())
+				rig.press(key.Key{Code: key.Rune, Value: '\t'})
+				rig.press(keys...)
+				rig.requireUnanswered(t)
+				rig.press(key.Key{Code: key.Escape})
+
+				if message := rig.chat.approvals.Broker.Current().Prompt.Fields[0].Value; message != "hello one\ntwo" {
+					t.Errorf("got field %q, want the paste", message)
+				}
+				if text := rig.chat.inputLine.Text(); text != "" {
+					t.Errorf("the paste reached the input as %q", text)
+				}
+			})
+		})
+	}
+}
+
+func TestAPasteOutlivingTheFieldItWentIntoIsDiscarded(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		rig := newFieldPasteRig(t)
+		ctx, cancel := context.WithCancel(t.Context())
+		rig.ask(ctx)
+		keys := pastedKeys("one\rtwo\r")
+
+		rig.press(key.Key{Code: key.Rune, Value: '\t'})
+		rig.press(keys[:3]...)
+		cancel()
+		if err := <-rig.answer; err == nil {
+			t.Fatal("the withdrawn approval was allowed")
+		}
+		synctest.Wait()
+		rig.chat.onApprovalChange()
+		rig.press(keys[3:]...)
+		if text := rig.chat.inputLine.Text(); text != "" {
+			t.Errorf("the rest of the paste reached the input as %q", text)
+		}
+
+		rig.press(key.Key{Code: key.Rune, Value: 'x'})
+		if text := rig.chat.inputLine.Text(); text != "x" {
+			t.Errorf("got input %q, want typing to reach it again", text)
 		}
 	})
 }

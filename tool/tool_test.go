@@ -5,9 +5,11 @@ import (
 	"errors"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/tool"
 	"crdx.org/oh/tool/tooltest"
 )
@@ -81,5 +83,66 @@ func TestTheFirstMessageMustBeAHello(t *testing.T) {
 		if err == nil || err.Error() != want {
 			t.Errorf("Serve(%q) = %v, want %q", input, err, want)
 		}
+	}
+}
+
+func TestAnApprovalReturnsTheValuesTheUserApproved(t *testing.T) {
+	var asked []tool.Approval
+	request := tool.Approval{
+		Question: "Post it?",
+		Text:     "To everyone",
+		Fields:   []tool.Field{{Name: "message", Value: "hello", IsEditable: true}},
+	}
+	result := tooltest.RunWith(t.Context(), func(_ context.Context, call tool.Call[struct{}]) (string, error) {
+		values, err := call.Approve(request)
+		if err != nil {
+			return "", err
+		}
+		if _, err := call.Approve(tool.Approval{Question: "Sure?"}); err != nil {
+			return "", err
+		}
+		return "posted " + values["message"], nil
+	}, nil, protocol.Host{Approve: func(request protocol.Approval) (map[string]string, error) {
+		asked = append(asked, request)
+		return map[string]string{"message": "goodbye"}, nil
+	}})
+	if result.Failure != nil || result.Text != "posted goodbye" || result.Outcome.Failure != "" {
+		t.Errorf("got %+v", result)
+	}
+	if want := []tool.Approval{request, {Question: "Sure?"}}; !reflect.DeepEqual(asked, want) {
+		t.Errorf("asked %+v, want %+v", asked, want)
+	}
+}
+
+func TestARefusedApprovalCancelsTheCall(t *testing.T) {
+	refusal := errors.New("user denied it")
+	var failure error
+	result := tooltest.RunWith(t.Context(), func(ctx context.Context, call tool.Call[struct{}]) (string, error) {
+		_, failure = call.Approve(tool.Approval{Question: "Post it?"})
+		return "", ctx.Err()
+	}, nil, protocol.Host{Approve: func(protocol.Approval) (map[string]string, error) { return nil, refusal }})
+	if !errors.Is(failure, context.Canceled) || !errors.Is(result.Refusal, refusal) || result.IsFinished {
+		t.Errorf("got %+v after %v", result, failure)
+	}
+}
+
+func TestConcurrentApprovalsEachGetTheirOwnValues(t *testing.T) {
+	result := tooltest.RunWith(t.Context(), func(_ context.Context, call tool.Call[struct{}]) (string, error) {
+		var group sync.WaitGroup
+		for _, name := range []string{"a", "b", "c"} {
+			group.Go(func() {
+				values, err := call.Approve(tool.Approval{Question: name, Fields: []tool.Field{{Name: name, Value: name}}})
+				if err != nil || values[name] != name {
+					t.Errorf("got %v, %v for %s", values, err, name)
+				}
+			})
+		}
+		group.Wait()
+		return "", nil
+	}, nil, protocol.Host{Approve: func(request protocol.Approval) (map[string]string, error) {
+		return map[string]string{request.Fields[0].Name: request.Fields[0].Value}, nil
+	}})
+	if result.Failure != nil {
+		t.Error(result.Failure)
 	}
 }

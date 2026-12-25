@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -36,10 +36,10 @@ func (self *clock) now() time.Time {
 	return self.at
 }
 
-func buildSegment(t *testing.T, approvals *[]question.RememberedAnswer, now *clock) state {
+func buildSegment(t *testing.T, approvals *[]approval.Approval, now *clock) state {
 	t.Helper()
 
-	built, err := New(func() []question.RememberedAnswer { return *approvals }, now.now)(noOptions{})
+	built, err := New(func() []approval.Approval { return *approvals }, now.now)(noOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,23 +50,23 @@ func buildSegment(t *testing.T, approvals *[]question.RememberedAnswer, now *clo
 	return builtState
 }
 
-func timed(key string, lifetime time.Duration) question.RememberedAnswer {
-	return question.RememberedAnswer{
+func timed(key string, lifetime time.Duration) approval.Approval {
+	return approval.Approval{
 		Key:       key,
-		Option:    question.Option{Label: "Allow for a while", RememberFor: lifetime},
+		Choice:    approval.AllowForMinutes,
 		ExpiresAt: startedAt.Add(lifetime),
 	}
 }
 
-func forSession(key string) question.RememberedAnswer {
-	return question.RememberedAnswer{
+func forSession(key string) approval.Approval {
+	return approval.Approval{
 		Key:    key,
-		Option: question.Option{Label: "Allow for session", RememberForSession: true},
+		Choice: approval.AllowForSession,
 	}
 }
 
 func TestNoApprovalsDrawNothingAndNeverAskForARedraw(t *testing.T) {
-	approvals := []question.RememberedAnswer{}
+	approvals := []approval.Approval{}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
 	if got := built.Render(segment.Context{}); got != "" {
 		t.Errorf("got %q", got)
@@ -93,7 +93,7 @@ func TestTheSegmentTakesNoOptions(t *testing.T) {
 }
 
 func TestEachApprovalShowsItsKeyAndATimedOneItsTimeLeft(t *testing.T) {
-	approvals := []question.RememberedAnswer{forSession("network:host"), timed("tool:fetch", 5*time.Minute)}
+	approvals := []approval.Approval{forSession("network:host"), timed("tool:fetch", 5*time.Minute)}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
 
 	got := built.Render(segment.Context{})
@@ -120,7 +120,7 @@ func TestTheTimeLeftRoundsUpToTheUnitShown(t *testing.T) {
 		{lifetime: time.Hour + time.Second, want: "2h"},
 		{lifetime: 26 * time.Hour, want: "26h"},
 	} {
-		approvals := []question.RememberedAnswer{timed("tool:fetch", test.lifetime)}
+		approvals := []approval.Approval{timed("tool:fetch", test.lifetime)}
 		got := style.Plain(buildSegment(t, &approvals, &clock{at: startedAt}).Render(segment.Context{}))
 		if want := "tool:fetch " + test.want; got != want {
 			t.Errorf("a lifetime of %v drew %q, want %q", test.lifetime, got, want)
@@ -129,7 +129,7 @@ func TestTheTimeLeftRoundsUpToTheUnitShown(t *testing.T) {
 }
 
 func TestTheSegmentRedrawsWhenTheTimeLeftChangesAndWhenItEnds(t *testing.T) {
-	approvals := []question.RememberedAnswer{timed("tool:fetch", 5*time.Minute)}
+	approvals := []approval.Approval{timed("tool:fetch", 5*time.Minute)}
 	now := &clock{at: startedAt}
 	built := buildSegment(t, &approvals, now)
 
@@ -156,7 +156,7 @@ func TestTheSegmentRedrawsWhenTheTimeLeftChangesAndWhenItEnds(t *testing.T) {
 }
 
 func TestTheHourChangesToMinutesAtTheLastFullHour(t *testing.T) {
-	approvals := []question.RememberedAnswer{timed("tool:fetch", 2*time.Hour)}
+	approvals := []approval.Approval{timed("tool:fetch", 2*time.Hour)}
 	now := &clock{at: startedAt}
 	built := buildSegment(t, &approvals, now)
 
@@ -172,7 +172,7 @@ func TestTheHourChangesToMinutesAtTheLastFullHour(t *testing.T) {
 }
 
 func TestASessionApprovalNeverAsksForARedraw(t *testing.T) {
-	approvals := []question.RememberedAnswer{forSession("network:host")}
+	approvals := []approval.Approval{forSession("network:host")}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
 	if got := built.NextRefresh(segment.Phase{}); !got.IsZero() {
 		t.Errorf("got a redraw at %v", got)
@@ -180,7 +180,7 @@ func TestASessionApprovalNeverAsksForARedraw(t *testing.T) {
 }
 
 func TestTheSoonestChangeDecidesTheNextRedraw(t *testing.T) {
-	approvals := []question.RememberedAnswer{timed("tool:lookup", time.Hour+30*time.Minute), timed("tool:fetch", 90*time.Second)}
+	approvals := []approval.Approval{timed("tool:lookup", time.Hour+30*time.Minute), timed("tool:fetch", 90*time.Second)}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
 	if got, want := built.NextRefresh(segment.Phase{}), startedAt.Add(30*time.Second); !got.Equal(want) {
 		t.Errorf("got %v, want %v", got, want)
@@ -188,7 +188,7 @@ func TestTheSoonestChangeDecidesTheNextRedraw(t *testing.T) {
 }
 
 func TestTheSegmentReadsTheCurrentApprovalsEveryTime(t *testing.T) {
-	approvals := []question.RememberedAnswer{forSession("network:host")}
+	approvals := []approval.Approval{forSession("network:host")}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
 	if got := style.Plain(built.Render(segment.Context{})); got != "network:host" {
 		t.Errorf("got %q", got)
@@ -201,7 +201,7 @@ func TestTheSegmentReadsTheCurrentApprovalsEveryTime(t *testing.T) {
 }
 
 func TestApprovalsAreHiddenBehindTheirCountWhenSpaceRunsOut(t *testing.T) {
-	approvals := []question.RememberedAnswer{forSession("network:host"), forSession("tool:fetch")}
+	approvals := []approval.Approval{forSession("network:host"), forSession("tool:fetch")}
 	ladder := buildSegment(t, &approvals, &clock{at: startedAt}).Ladder(segment.Context{})
 
 	var got []string

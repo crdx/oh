@@ -8,12 +8,13 @@ import (
 	"testing/synctest"
 	"time"
 
+	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/pathgrant"
+	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/internal/app/revocation"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/golden"
-	"crdx.org/oh/pkg/question"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/overlay"
 )
@@ -26,39 +27,31 @@ func revocableSubjects(registry *revocation.Registry) []string {
 	return subjects
 }
 
-func rememberAnswerForTest(t *testing.T, broker *question.Broker, key string, isForSession bool) {
+func rememberApproval(t *testing.T, broker *approval.Broker, key string, choice approval.Choice) {
 	t.Helper()
-	option := question.Option{Label: "Allow for 5 mins", RememberFor: 5 * time.Minute}
-	if isForSession {
-		option = question.Option{Label: "Allow for session", RememberForSession: true}
-	}
+
 	result := make(chan error, 1)
 	go func() {
-		_, err := broker.AskWithTimeout(t.Context(), question.Question{
-			Key:     key,
-			Label:   "Continue?",
-			Options: []question.Option{option},
-		}, time.Minute)
-		result <- err
+		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Key: key, Label: "Continue?"})
 	}()
 	synctest.Wait()
-	broker.Current().Choose(0)
+	broker.Current().Choose(choice)
 	if err := <-result; err != nil {
 		t.Fatal(err)
 	}
 }
 
-func TestRevokeListsAndForgetsAnswersAlongsidePathsAndPorts(t *testing.T) {
+func TestRevokeListsAndForgetsApprovalsAlongsidePathsAndPorts(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
-		rememberAnswerForTest(t, broker, "tool:fetch", false)
-		rememberAnswerForTest(t, broker, "tool:weather", true)
+		rememberApproval(t, broker, "tool:fetch", approval.AllowForMinutes)
+		rememberApproval(t, broker, "tool:weather", approval.AllowForSession)
 		grants, paths := fixturePathGrants()
 		*paths = []pathgrant.Grant{{Path: "/tool:fetch", Access: pathgrant.ReadAccess}}
 		ports, forwarded := fixturePortGrants()
 		*forwarded = []uint16{8080}
-		registry := newRevocations(grants, ports, []revocation.Source{AnswerRevocations{Broker: broker}})
+		registry := newRevocations(grants, ports, []revocation.Source{ApprovalRevocations{Broker: broker}})
 		want := []string{"/tool:fetch", "8080", "tool:fetch", "tool:weather"}
 		if got := revocableSubjects(registry); !slices.Equal(got, want) {
 			t.Fatalf("got targets %v, want %v", got, want)
@@ -81,21 +74,21 @@ func TestRevokeListsAndForgetsAnswersAlongsidePathsAndPorts(t *testing.T) {
 		if err := revokeCommand(registry).Run(context, slash.Arguments{Text: "tool:weather"}); err != nil {
 			t.Fatal(err)
 		}
-		if len(broker.RememberedAnswers()) != 0 {
+		if len(broker.Remembered()) != 0 {
 			t.Fatal("the session answer remained")
 		}
 	})
 }
 
-func TestGoldenRememberedAnswersAppearInGrantsAndLeaveWhenExpired(t *testing.T) {
+func TestGoldenRememberedApprovalsAppearInGrantsAndLeaveWhenExpired(t *testing.T) {
 	var output strings.Builder
 	synctest.Test(t, func(t *testing.T) {
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
-		rememberAnswerForTest(t, broker, "tool:fetch", false)
-		rememberAnswerForTest(t, broker, "network:host", true)
+		rememberApproval(t, broker, "tool:fetch", approval.AllowForMinutes)
+		rememberApproval(t, broker, "network:host", approval.AllowForSession)
 		grants, _ := fixturePathGrants()
-		registry := newRevocations(grants, Forwards{}, []revocation.Source{AnswerRevocations{Broker: broker}})
+		registry := newRevocations(grants, Forwards{}, []revocation.Source{ApprovalRevocations{Broker: broker}})
 		context := newCommandTestContext(t)
 		for _, stage := range []string{"active", "expired", "forgotten"} {
 			switch stage {
@@ -110,7 +103,7 @@ func TestGoldenRememberedAnswersAppearInGrantsAndLeaveWhenExpired(t *testing.T) 
 			dialog := overlay.New(context.view)
 			fmt.Fprintf(&output, "=== %s ===\n", stage)
 			fmt.Fprintln(&output, styledDialogScreen(t, dialog, 100, 8))
-			if len(broker.RememberedAnswers()) > 1 {
+			if len(broker.Remembered()) > 1 {
 				dialog.Apply(key.Key{Code: key.Down})
 				fmt.Fprintf(&output, "=== %s, second approval ===\n", stage)
 				fmt.Fprintln(&output, styledDialogScreen(t, dialog, 100, 8))
@@ -122,18 +115,18 @@ func TestGoldenRememberedAnswersAppearInGrantsAndLeaveWhenExpired(t *testing.T) 
 			fmt.Fprintf(&output, "revoke: %s\n", targets)
 		}
 	})
-	golden.Assert(t, "remembered-answers.txt", output.String())
+	golden.Assert(t, "remembered-approvals.txt", output.String())
 }
 
-func TestAnswerRevocationsUseQuestionKeysWithoutAnExtraPrefix(t *testing.T) {
+func TestApprovalRevocationsUseTheirKeysWithoutAnExtraPrefix(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		broker := question.NewBroker()
+		broker := approval.NewBroker()
 		t.Cleanup(broker.Open())
 		keys := []string{"network:host", "tool:commit", "tool:fetch", "tool:lookup"}
 		for _, key := range keys {
-			rememberAnswerForTest(t, broker, key, true)
+			rememberApproval(t, broker, key, approval.AllowForSession)
 		}
-		registry := newRevocations(PathGrants{}, Forwards{}, []revocation.Source{AnswerRevocations{Broker: broker}})
+		registry := newRevocations(PathGrants{}, Forwards{}, []revocation.Source{ApprovalRevocations{Broker: broker}})
 		if targets := revocableSubjects(registry); !slices.Equal(targets, keys) {
 			t.Fatalf("got targets %v, want %v", targets, keys)
 		}
@@ -142,7 +135,7 @@ func TestAnswerRevocationsUseQuestionKeysWithoutAnExtraPrefix(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if len(broker.RememberedAnswers()) != 0 {
+		if len(broker.Remembered()) != 0 {
 			t.Fatal("revoking the targets did not forget their answers")
 		}
 	})

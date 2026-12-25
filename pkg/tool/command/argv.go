@@ -11,6 +11,7 @@ import (
 
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/tool/protocol"
 )
 
 const (
@@ -47,8 +48,9 @@ func runArgv(
 		return attempt.text, attempt.err
 	}
 
-	question, detail, _ := strings.Cut(attempt.request, "\n")
-	if err := options.Approve(ctx, declaration.Name, question, detail, approvalTimeout(declaration)); err != nil {
+	question, text, _ := strings.Cut(attempt.request, "\n")
+	request := protocol.Approval{Question: question, Text: text}
+	if _, err := options.Approve(ctx, declaration.Name, request, declaration.ApprovalTimeout); err != nil {
 		return "", stop.NotRunFrom(ctx, err)
 	}
 	if output := tool.LiveOutput(ctx); output != nil {
