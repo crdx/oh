@@ -155,6 +155,8 @@ func TestGoldenToolApprovalsShowTheirFields(t *testing.T) {
 			"a new line being edited":         {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab, {Code: key.Enter, Mod: key.Shift}}, typeKeys("on arm64"))},
 			"edits once they are finished":    {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typeKeys(" on arm64"), []key.Key{{Code: key.Enter}, {Code: key.Enter}})},
 			"a field taller than the screen":  {prompt: tall},
+			"a tall field scrolled up":        {prompt: tall, keys: slices.Concat(repeatKey(key.Up, 20), repeatKey(key.Down, 5))},
+			"control and wide characters":     {prompt: commit("\x1b[31mFix\tthe\x07 build\r\n日本語 👩‍👩‍👧 done")},
 			"the end of a tall field":         {prompt: tall, keys: []key.Key{tab}},
 			"the field below a tall one":      {prompt: tall, keys: []key.Key{tab, tab}},
 			"the middle of a tall field":      {prompt: tall, keys: slices.Concat([]key.Key{tab}, repeatKey(key.Up, 20))},

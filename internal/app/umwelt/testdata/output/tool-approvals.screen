@@ -130,6 +130,54 @@ trailer:
 
  Allow  ←/→
 ────────────────────────────────────────
+=== a tall field scrolled up, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+⋮ 15 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+⋮ 16 more lines
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== a tall field scrolled up, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+⋮ 15 more lines
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+         and one more line
+⋮ 16 more lines
+
+[Allow] ←/→
+────────────────────────────────────────
 === an empty field being edited, 100 columns ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
 Commit these files?
@@ -171,6 +219,34 @@ Run the deploy tool?
 
 environment: live
 tag: release, stable
+
+[Allow] ←/→
+────────────────────────────────────────
+=== control and wide characters, 100 columns ===
+─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix    the build
+         日本語 👩‍👩‍👧 done
+trailer:
+
+ Deny  [Allow]  Allow for 5m   Allow for session
+────────────────────────────────────────────────────────────────────────────────────────────────────
+=== control and wide characters, 40 columns ===
+───────────── denies in 5m ─────────────
+Commit these files?
+
+❯ main.go
+  tool.go
+
+branch: main
+message: Fix    the build
+         日本語 👩‍👩‍👧 done
+trailer:
 
 [Allow] ←/→
 ────────────────────────────────────────

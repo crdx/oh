@@ -149,6 +149,18 @@ func TestEditedFieldsComeBackWithTheApproval(t *testing.T) {
 	}
 }
 
+func TestAFieldThatWasOnlyVisitedKeepsItsValue(t *testing.T) {
+	const value = "build:\r\n\tgo build"
+	request := postRequest()
+	request.Fields[1].Value = value
+	control, answers := raise(t, ForTool("post", request))
+	press(control, tab, escape, enter)
+
+	if answer := <-answers; answer.err != nil || answer.values["message"] != value {
+		t.Errorf("got %q, %v, want %q", answer.values["message"], answer.err, value)
+	}
+}
+
 func TestEscapeLeavesAFieldBeforeItDenies(t *testing.T) {
 	control, answers := raise(t, ForTool("post", postRequest()))
 	press(control, tab)

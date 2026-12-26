@@ -12,16 +12,13 @@ import (
 
 const FocusLossGrace = 5 * time.Second
 
-const noField = -1
-
 type Control struct {
 	Broker   *Broker
 	Announce func(prompt Prompt) func()
 
 	request      *Request
 	cursor       Choice
-	field        int
-	editor       *edit.Input
+	editor       *fieldEditor
 	scroll       int
 	isHandingOff bool
 	isAnnounced  bool
@@ -52,7 +49,10 @@ func (self *Control) GetLabel() string {
 }
 
 func (self *Control) GetEditor() *edit.Input {
-	return self.editor
+	if self.editor == nil {
+		return nil
+	}
+	return self.editor.Input
 }
 
 func (self *Control) Refresh(isFocused bool) bool {
@@ -148,31 +148,35 @@ func (self *Control) edit(keypress key.Key) {
 }
 
 func (self *Control) moveField(keypress key.Key) {
-	stops := []int{noField}
-	for index, field := range self.request.Prompt.Fields {
-		if field.IsEditable {
-			stops = append(stops, index)
+	stops := []*protocol.Field{nil}
+	for index := range self.request.Prompt.Fields {
+		if field := &self.request.Prompt.Fields[index]; field.IsEditable {
+			stops = append(stops, field)
 		}
 	}
 	step := 1
 	if keypress.Mod.Has(key.Shift) {
 		step = len(stops) - 1
 	}
-	next := stops[(slices.Index(stops, self.field)+step)%len(stops)]
+	next := stops[(slices.Index(stops, self.getField())+step)%len(stops)]
 	self.leaveField()
-	if next != noField {
-		self.field = next
-		self.editor = edit.NewInput(nil)
-		self.editor.SetText(self.request.Prompt.Fields[next].Value)
+	if next != nil {
+		self.editor = openField(next)
 	}
+}
+
+func (self *Control) getField() *protocol.Field {
+	if self.editor == nil {
+		return nil
+	}
+	return self.editor.field
 }
 
 func (self *Control) leaveField() {
 	if self.editor != nil {
-		self.request.Prompt.Fields[self.field].Value = self.editor.GetText()
+		self.editor.save()
+		self.editor = nil
 	}
-	self.field = noField
-	self.editor = nil
 }
 
 func (self *Control) getCountdown(at time.Time) Countdown {

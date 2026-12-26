@@ -13,6 +13,7 @@ import (
 	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/notification"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/tool/protocol"
 )
 
 func neverFocused() bool { return false }
@@ -107,12 +108,12 @@ func TestAnApprovalNotificationNamesTheWorkspaceAndShowsThePrompt(t *testing.T) 
 		Detail: "curl example.com",
 	}
 
-	if _, err := notification.SendApproval(
+	if _, err := notification.SendIfUnfocused(
 		t.Context(),
 		nil,
 		neverFocused,
-		work.At("/workspace/io"),
-		prompt,
+		notification.BuildApproval(work.At("/workspace/io"), prompt),
+		notification.NeverExpires,
 	); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -136,24 +137,35 @@ func TestAnApprovalNotificationNamesTheWorkspaceAndShowsThePrompt(t *testing.T) 
 func TestAnApprovalNotificationShortensWhatItCannotShow(t *testing.T) {
 	for name, test := range map[string]struct {
 		detail string
+		fields []protocol.Field
 		want   string
 	}{
-		"nothing to show":  {detail: "", want: "Continue?"},
-		"blank detail":     {detail: "  \n ", want: "Continue?"},
-		"one step":         {detail: "make test", want: "Continue?\nmake test"},
-		"further steps":    {detail: "make test\nmake install", want: "Continue?\nmake test …"},
+		"nothing to show": {detail: "", want: "Continue?"},
+		"blank detail":    {detail: "  \n ", want: "Continue?"},
+		"one step":        {detail: "make test", want: "Continue?\nmake test"},
+		"further steps":   {detail: "make test\nmake install", want: "Continue?\nmake test …"},
+		"a field":         {fields: []protocol.Field{{Name: "tag", Value: "v1\x1b[31m"}}, want: "Continue?\ntag: v1"},
+		"further fields": {
+			fields: []protocol.Field{{Name: "tag", Value: "v1"}, {Name: "target", Value: "live"}},
+			want:   "Continue?\ntag: v1 …",
+		},
+		"a detail and a field": {
+			detail: "make test",
+			fields: []protocol.Field{{Name: "tag", Value: "v1"}},
+			want:   "Continue?\nmake test …",
+		},
 		"a very long step": {detail: strings.Repeat("ab", 60), want: "Continue?\n" + strings.Repeat("ab", 39) + "a…"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			capturePath := fakeNotifySend(t)
 
-			prompt := approval.Prompt{Label: "Continue?", Detail: test.detail}
-			if _, err := notification.SendApproval(
+			prompt := approval.Prompt{Label: "Continue?", Detail: test.detail, Fields: test.fields}
+			if _, err := notification.SendIfUnfocused(
 				t.Context(),
 				nil,
 				neverFocused,
-				work.At("/workspace/io"),
-				prompt,
+				notification.BuildApproval(work.At("/workspace/io"), prompt),
+				notification.NeverExpires,
 			); err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
@@ -218,6 +230,20 @@ func TestEveryStandingApprovalIsWithdrawnAtTheEnd(t *testing.T) {
 
 	if got := closedNotifications(t, closedPath); !slices.Equal(got, []string{"42"}) {
 		t.Errorf("got closed notifications %q, want the one standing", got)
+	}
+}
+
+func TestEditsStayOutOfTheAnnouncement(t *testing.T) {
+	capturePath := fakeNotifySend(t)
+	approvals := notification.NewApprovals(nil, neverFocused, work.At("/workspace/io"))
+	prompt := approval.Prompt{Label: "Continue?", Fields: []protocol.Field{{Name: "tag", Value: "v1"}}}
+
+	approvals.Announce(prompt)
+	prompt.Fields[0].Value = "v2"
+	approvals.WithdrawAll(time.Minute)
+
+	if got := capturedArguments(t, capturePath); got[len(got)-1] != "tag: v1" {
+		t.Errorf("got arguments %q, want the field as it was announced", got)
 	}
 }
 

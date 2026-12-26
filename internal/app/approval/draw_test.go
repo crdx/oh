@@ -12,7 +12,7 @@ import (
 )
 
 func standing(prompt Prompt) *Control {
-	return &Control{request: &Request{Prompt: prompt}, cursor: Allow, field: noField}
+	return &Control{request: &Request{Prompt: prompt}, cursor: Allow}
 }
 
 func plainRows(rows []string) []string {

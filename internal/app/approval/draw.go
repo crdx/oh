@@ -95,14 +95,15 @@ func (self *Control) draw(columns int) drawing {
 	if len(picture.body) > 0 && len(prompt.Fields) > 0 {
 		picture.body = append(picture.body, "")
 	}
-	for index, field := range prompt.Fields {
+	for index := range prompt.Fields {
+		field := &prompt.Fields[index]
 		label := style.Subtle
 		if field.IsEditable {
 			label = style.Subject
 		}
 		var editor *edit.Input
-		if index == self.field {
-			editor = self.editor
+		if field == self.getField() {
+			editor = self.GetEditor()
 			label = style.Caret
 		}
 		rows, caretRow := drawField(label, field.Name, field.Value, editor, columns)

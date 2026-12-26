@@ -879,8 +879,9 @@ func newQuestionNotificationRig(t *testing.T) *questionNotificationRig {
 	t.Cleanup(self.terminal.Begin(caps.Read))
 	self.approvals.Broker = rig.broker
 	self.approvals.Announce = func(prompt approval.Prompt) func() {
-		notice, err := notification.SendApproval(
-			t.Context(), self.screen.WriteEscape, self.terminal.IsFocused, workspace, prompt,
+		notice, err := notification.SendIfUnfocused(
+			t.Context(), self.screen.WriteEscape, self.terminal.IsFocused,
+			notification.BuildApproval(workspace, prompt), notification.NeverExpires,
 		)
 		if err != nil {
 			t.Errorf("the notification failed: %v", err)

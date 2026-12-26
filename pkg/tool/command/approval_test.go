@@ -148,6 +148,17 @@ func TestAPromptIsWithdrawnWhenItsToolEnds(t *testing.T) {
 	}
 }
 
+func TestAToolThatDoesNotReadItsAnswerStillFinishes(t *testing.T) {
+	subject := postingTool(t, `read -r hello; echo '`+postApproval+`'; exec 0<&-; goodbye posted`, 0,
+		func(_ context.Context, _ string, request protocol.Approval, _ time.Duration) (map[string]string, error) {
+			return answering(request, map[string]string{"message": strings.Repeat("goodbye", 1<<16)}), nil
+		},
+	)
+	if output, err := call(t, subject, `{}`); err != nil || !strings.HasSuffix(output, "\n\nposted") {
+		t.Errorf("got %.80q, %v", output, err)
+	}
+}
+
 func TestStoppingACallWithdrawsItsPrompt(t *testing.T) {
 	asked := make(chan struct{})
 	subject := postingTool(t, askToPost+`goodbye posted`, 0,

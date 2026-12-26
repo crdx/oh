@@ -10,6 +10,7 @@ import (
 
 	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/width"
 )
 
@@ -44,18 +45,12 @@ func SendPendingWake(
 	return err
 }
 
-func SendApproval(
-	ctx context.Context,
-	writeEscape EscapeWriter,
-	isTerminalFocused func() bool,
-	workspace *work.Space,
-	prompt approval.Prompt,
-) (Notification, error) {
-	return SendIfUnfocused(ctx, writeEscape, isTerminalFocused, Args{
+func BuildApproval(workspace *work.Space, prompt approval.Prompt) Args {
+	return Args{
 		Title:   formatTitle(workspace),
 		Message: formatApprovalMessage(prompt),
 		Icon:    "question",
-	}, NeverExpires)
+	}
 }
 
 type Approvals struct {
@@ -82,9 +77,10 @@ func NewApprovals(
 }
 
 func (self *Approvals) Announce(prompt approval.Prompt) func() {
+	args := BuildApproval(self.workspace, prompt)
 	sentNotification := make(chan Notification, 1)
 	go func() {
-		notice, _ := SendApproval(context.Background(), self.writeEscape, self.isTerminalFocused, self.workspace, prompt)
+		notice, _ := SendIfUnfocused(context.Background(), self.writeEscape, self.isTerminalFocused, args, NeverExpires)
 		sentNotification <- notice
 	}()
 
@@ -139,7 +135,11 @@ func formatTitle(workspace *work.Space) string {
 }
 
 func formatApprovalMessage(prompt approval.Prompt) string {
-	detail := formatDetailLine(prompt.Detail)
+	lines := []string{prompt.Detail}
+	for _, field := range prompt.Fields {
+		lines = append(lines, strutil.MakeLinesPrintable(field.Name+": "+field.Value))
+	}
+	detail := formatDetailLine(strings.Join(lines, "\n"))
 	if detail == "" {
 		return prompt.Label
 	}
