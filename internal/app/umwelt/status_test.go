@@ -68,6 +68,18 @@ func TestGoldenTheTerminalIsToldTheStatus(t *testing.T) {
 		"a custom tool approval with a long question": approveDuringATurn(approval.ForTool("commit", protocol.Approval{
 			Question: strings.Repeat("Commit these files? ", 200),
 		})),
+		"an approval nobody answers": func(t *testing.T, self *App) {
+			t.Helper()
+
+			self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
+			self.reportStatus()
+			result := standApproval(t, self, approval.ForLookup("the subject"))
+			if err := <-result; err == nil {
+				t.Fatal("an unanswered approval was granted")
+			}
+			<-self.approvals.GetChanges()
+			self.onApprovalChange()
+		},
 		"quitting": func(_ *testing.T, self *App) {
 			self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 			self.reportStatus()

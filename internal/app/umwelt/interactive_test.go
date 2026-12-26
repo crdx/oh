@@ -858,6 +858,24 @@ func TestSwitchingSessionsKeepsTheOldViewUntilTheNextFrame(t *testing.T) {
 	}
 }
 
+func TestLeavingThePickerOfANewSessionLeavesNoStatusBehind(t *testing.T) {
+	const reportStart = "\x1b]7501;"
+	rig := newInteractiveRig(t)
+
+	session := rig.start("--yolo", "-m", "opencode-go/fake")
+	session.waitFor(readyBanner)
+	session.typeText("/new" + pressEnter)
+	session.waitFor(ansi.EnterAltScreen)
+	session.typeText(pressEscape)
+	session.waitToExit()
+
+	stream := session.String()
+	last, _, _ := strings.Cut(stream[strings.LastIndex(stream, reportStart)+len(reportStart):], "\x1b\\")
+	if last != "state=clear" {
+		t.Errorf("oh left the terminal with the status %q, want it cleared", last)
+	}
+}
+
 func TestControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
 	rig, _ := newEndpointRig(t, sim.New(&sim.Scenario{
 		Model: "fake",

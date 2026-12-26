@@ -46,6 +46,12 @@
 \e]7501;state=working:app=oh\e\\
 \e]9;4;0\e\\
 \e]7501;state=done:app=oh\e\\
+=== an approval nobody answers ===
+\e]7501;state=idle:app=oh\e\\
+\e]9;4;3\e\\
+\e]7501;state=working:app=oh\e\\
+\e]7501;state=blocked:kind=permission:app=oh:msg=TG9vayB0aGlzIHVwIG9uIHRoZSB3ZWI/\e\\
+\e]7501;state=working:app=oh\e\\
 === an interrupted turn ===
 \e]7501;state=idle:app=oh\e\\
 \e]9;4;3\e\\

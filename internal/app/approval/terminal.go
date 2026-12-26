@@ -17,16 +17,22 @@ import (
 )
 
 func AskOnTerminal(ctx context.Context, terminal *os.File, writer io.Writer, prompt Prompt) (bool, error) {
-	restore, err := tty.EnterRaw(terminal, writer)
+	restoreMode, err := tty.EnterRaw(terminal, writer)
 	if err != nil {
 		return false, err
 	}
-	defer restore()
 
 	screen := output.New(writer)
 	screen.WriteEscape(key.Enable)
-	defer screen.WriteEscape(key.Disable)
-	defer screen.Release(false)
+
+	restoreTerminal := func() {
+		screen.Release(false)
+		screen.WriteEscape(key.Disable)
+		restoreMode()
+	}
+	defer restoreTerminal()
+	stopListening := tty.RestoreOnSignal(restoreTerminal)
+	defer stopListening()
 
 	keys, stopReading := interaction.ReadKeypresses(terminal)
 	defer stopReading()

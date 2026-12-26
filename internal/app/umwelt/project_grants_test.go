@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"testing"
 
 	"crdx.org/oh/internal/app/caps"
@@ -17,6 +18,7 @@ import (
 	"crdx.org/oh/internal/proxy"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/sim"
+	"crdx.org/oh/pkg/ui/key"
 )
 
 func TestAProjectReceivesTheGrantsApprovedForIt(t *testing.T) {
@@ -85,6 +87,29 @@ func TestAProjectReceivesTheGrantsApprovedForIt(t *testing.T) {
 	}
 	if !strings.Contains(approved, "approvals held") {
 		t.Errorf("a command could write the approvals:\n%s", approved)
+	}
+}
+
+func TestATerminationAtTheProjectApprovalGivesTheTerminalBack(t *testing.T) {
+	rig := newInteractiveRig(t)
+	if err := os.WriteFile(filepath.Join(rig.workspace, "oh.toml"), []byte("[grant]\nhost = [\"example.com\"]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	session := rig.start("--yolo", "-m", "opencode-go/fake")
+	before := session.modes()
+	session.waitFor("Always allow")
+	if err := session.command.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	session.waitForDrawn("\x1b]7501;state=clear\x1b\\", 1)
+	session.waitForDrawn(key.Disable, 1)
+	if err := <-session.exited; err == nil {
+		t.Error("oh left as if it had not been terminated")
+	}
+
+	if after := session.modes(); after.Lflag != before.Lflag || after.Iflag != before.Iflag || after.Oflag != before.Oflag {
+		t.Errorf("the terminal was left in another mode: got %+v, want %+v", after, before)
 	}
 }
 

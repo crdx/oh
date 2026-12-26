@@ -275,7 +275,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 
 	restoreTerminal := func() {
 		if self.isTransitionRequested() {
-			self.screen.ReportStatus(output.IdleStatus)
+			self.screen.ReportStatus(output.Status{})
 			restoreCursor()
 			restoreTitle()
 			self.takeBackTTY()
