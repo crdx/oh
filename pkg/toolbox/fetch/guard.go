@@ -1,6 +1,8 @@
 package fetch
 
 import (
+	"context"
+	"net"
 	"net/http"
 	"time"
 
@@ -12,11 +14,12 @@ const (
 	continueTimeout  = time.Second
 )
 
-func buildClient(approve proxy.Approve) *http.Client {
+func buildClient(ctx context.Context, approve proxy.Approve) *http.Client {
 	return &http.Client{
-		Timeout: fetchTimeout,
 		Transport: &http.Transport{
-			DialContext:           approve.Dial,
+			DialContext: func(_ context.Context, network string, address string) (net.Conn, error) {
+				return approve.Dial(ctx, network, address)
+			},
 			ForceAttemptHTTP2:     true,
 			DisableKeepAlives:     true,
 			TLSHandshakeTimeout:   handshakeTimeout,

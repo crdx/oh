@@ -1313,7 +1313,9 @@ func run(
 	permissions := permission.New(permissionSet)
 	var admit shell.Admit
 	if keeperProcess != nil {
-		admit, err = openProxyAdmission(ctx, keeperProcess, func(ctx context.Context, command string, intent string, host string, port string) error {
+		proxyContext, closeProxy := context.WithCancel(ctx)
+		defer closeProxy()
+		admit, err = openProxyAdmission(proxyContext, keeperProcess, func(ctx context.Context, command string, intent string, host string, port string) error {
 			return admitDestination(mode, settings.Grants.Hosts, host, port, shell.ErrNetworkWithheld, func() error {
 				return approvals.Ask(ctx, permissions.GetNetwork(), approval.ForDestination(command, intent, host, port))
 			})

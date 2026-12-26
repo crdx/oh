@@ -9,11 +9,13 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"golang.org/x/net/html"
 
 	"crdx.org/oh/internal/html2md"
+	"crdx.org/oh/internal/proxy"
 	"crdx.org/oh/internal/stop"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/tool"
@@ -37,6 +39,12 @@ type fetchedPage struct {
 	rawHTML    []byte
 	statusCode int
 }
+
+type refusedError struct {
+	refusal error
+}
+
+func (self refusedError) Error() string { return self.refusal.Error() }
 
 func New(
 	isAllowed func() bool,
@@ -63,14 +71,11 @@ func New(
 			if ctx.Err() != nil {
 				return "", tool.ToolCallMetrics{}, stop.NotRun(ctx)
 			}
-			var refusal error
-			client := buildClient(func(ctx context.Context, host string, port string) error {
-				refusal = approve(ctx, args.URL, host, port)
-				return refusal
+			page, err := fetchApproved(ctx, args.URL, func(ctx context.Context, host string, port string) error {
+				return approve(ctx, args.URL, host, port)
 			})
-			page, err := fetchPage(ctx, client, args.URL)
-			if refusal != nil {
-				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, refusal)
+			if refusal, isRefused := errors.AsType[refusedError](err); isRefused {
+				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, refusal.refusal)
 			}
 			if err != nil {
 				return "", tool.ToolCallMetrics{}, stop.BuildErrorFrom(ctx, "the fetch", err)
@@ -107,6 +112,32 @@ func New(
 
 			return output, tool.GetMetrics(output), nil
 		})
+}
+
+func fetchApproved(ctx context.Context, address string, approve proxy.Approve) (fetchedPage, error) {
+	ctx, stopFetch := context.WithCancelCause(ctx)
+	defer stopFetch(nil)
+	timer := time.AfterFunc(fetchTimeout, func() { stopFetch(context.DeadlineExceeded) })
+	defer timer.Stop()
+
+	var questionLock sync.Mutex
+	var refusal error
+	client := buildClient(ctx, func(ctx context.Context, host string, port string) error {
+		questionLock.Lock()
+		defer questionLock.Unlock()
+		timer.Stop()
+		defer timer.Reset(fetchTimeout)
+		refusal = approve(ctx, host, port)
+		return refusal
+	})
+	page, err := fetchPage(ctx, client, address)
+
+	questionLock.Lock()
+	defer questionLock.Unlock()
+	if refusal != nil {
+		return fetchedPage{}, refusedError{refusal: refusal}
+	}
+	return page, err
 }
 
 func fetchFailureAfterSave(

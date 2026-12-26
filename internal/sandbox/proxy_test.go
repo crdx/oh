@@ -46,7 +46,7 @@ func TestASandboxedCommandLeavesOnlyThroughItsProxyPass(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pass := base64.StdEncoding.EncodeToString([]byte(proxyURL.User.Username() + ":"))
+	pass := base64.StdEncoding.EncodeToString([]byte(proxyURL.User.String()))
 
 	request := func(host string, authorization string) string {
 		return fmt.Sprintf(

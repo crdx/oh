@@ -11,6 +11,10 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
+	"time"
+
+	"crdx.org/oh/internal/stop"
 )
 
 func TestAFetchAsksAboutEveryDestinationItAccesses(t *testing.T) {
@@ -68,6 +72,54 @@ func TestARefusedRedirectAccessesNothingMore(t *testing.T) {
 	if wasAccessed {
 		t.Error("the refused destination was accessed")
 	}
+}
+
+func TestTheWaitForAnAnswerIsNotCountedAgainstTheFetch(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		refusal := errors.New("the user refused this destination")
+		call, err := New(func() bool { return true }, func(ctx context.Context, _ string, _ string, _ string) error {
+			select {
+			case <-time.After(2 * fetchTimeout):
+				return refusal
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}, saveTestHTML).Parse(`{"url":"http://127.0.0.1/","type":"text"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if _, err := call.Exec(t.Context()); !errors.Is(err, refusal) {
+			t.Errorf("got %v, want the answer that came after the time limit", err)
+		}
+	})
+}
+
+func TestAFetchStoppedAtItsQuestionWithdrawsIt(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancelCause(t.Context())
+		wasWithdrawn := false
+		call, err := New(func() bool { return true }, func(ctx context.Context, _ string, _ string, _ string) error {
+			cancel(stop.Because("user pressed escape"))
+			select {
+			case <-ctx.Done():
+				wasWithdrawn = true
+			case <-time.After(time.Minute):
+			}
+			return ctx.Err()
+		}, saveTestHTML).Parse(`{"url":"http://127.0.0.1/","type":"text"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		_, err = call.Exec(ctx)
+		if want := "The tool call did not run (user pressed escape)"; err == nil || err.Error() != want {
+			t.Errorf("got %v, want %q", err, want)
+		}
+		if !wasWithdrawn {
+			t.Error("the question outlived its fetch")
+		}
+	})
 }
 
 func TestAFetchByNameNeverAccessesTheHostsOwnNetwork(t *testing.T) {

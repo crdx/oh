@@ -3,7 +3,6 @@ package proxy
 import (
 	"context"
 	"crypto/rand"
-	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -11,31 +10,42 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/netip"
+	"net/url"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 	"unicode"
 
 	"golang.org/x/net/netutil"
 )
 
-const HostName = "host.oh.internal"
+const (
+	HostName = "host.oh.internal"
+	userName = "oh"
+)
 
 type Approve func(ctx context.Context, host string, port string) error
 
 type Proxy struct {
 	listener net.Listener
 	mutex    sync.Mutex
-	passes   map[string]Approve
+	passes   map[string]pass
+}
+
+type pass struct {
+	approve    Approve
+	revocation chan struct{}
 }
 
 const (
+	dialTimeout     = 10 * time.Second
 	idleTimeout     = 30 * time.Second
 	connectionLimit = 128
 )
 
 func Serve(ctx context.Context, listener net.Listener) *Proxy {
-	self := &Proxy{listener: listener, passes: map[string]Approve{}}
+	self := &Proxy{listener: listener, passes: map[string]pass{}}
 	server := &http.Server{
 		Handler:           self,
 		ReadHeaderTimeout: idleTimeout,
@@ -53,43 +63,46 @@ func (self *Proxy) Admit(approve Approve) (string, func()) {
 	token := rand.Text()
 
 	self.mutex.Lock()
-	self.passes[token] = approve
+	revocation := make(chan struct{})
+	self.passes[token] = pass{approve: approve, revocation: revocation}
 	self.mutex.Unlock()
 
-	revoke := func() {
+	revoke := sync.OnceFunc(func() {
 		self.mutex.Lock()
 		delete(self.passes, token)
 		self.mutex.Unlock()
-	}
-	return "http://" + token + "@" + self.listener.Addr().String(), revoke
+		close(revocation)
+	})
+	address := url.URL{Scheme: "http", User: url.UserPassword(userName, token), Host: self.listener.Addr().String()}
+	return address.String(), revoke
 }
 
 func (self *Proxy) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
-	approve, isAdmitted := self.passOf(request)
+	pass, isAdmitted := self.passOf(request)
 	switch {
 	case !isAdmitted:
 		writer.Header().Set("Proxy-Authenticate", `Basic realm="oh"`)
 		http.Error(writer, "only a command run with network=proxy may use this proxy", http.StatusProxyAuthRequired)
 	case request.Method == http.MethodConnect:
-		approve.tunnel(writer, request)
+		pass.approve.tunnel(writer, request, pass.revocation)
 	case request.URL.IsAbs():
-		approve.forward(writer, request)
+		pass.approve.forward(writer, request)
 	default:
 		http.Error(writer, "this is a proxy; send it proxy requests", http.StatusBadRequest)
 	}
 }
 
-func (self *Proxy) passOf(request *http.Request) (Approve, bool) {
+func (self *Proxy) passOf(request *http.Request) (pass, bool) {
 	credentials := &http.Request{Header: http.Header{"Authorization": request.Header.Values("Proxy-Authorization")}}
-	token, _, hasCredentials := credentials.BasicAuth()
+	_, token, hasCredentials := credentials.BasicAuth()
 	if !hasCredentials {
-		return nil, false
+		return pass{}, false
 	}
 
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	approve, isAdmitted := self.passes[token]
-	return approve, isAdmitted
+	commandPass, isAdmitted := self.passes[token]
+	return commandPass, isAdmitted
 }
 
 func (self Approve) Dial(ctx context.Context, _ string, address string) (net.Conn, error) {
@@ -114,29 +127,23 @@ func (self Approve) Dial(ctx context.Context, _ string, address string) (net.Con
 	if host == HostName {
 		lookup = "localhost"
 	}
-	addresses, err := net.DefaultResolver.LookupNetIP(ctx, "ip", lookup)
-	if err != nil {
-		return nil, err
+	dialer := net.Dialer{
+		Timeout: dialTimeout,
+		Control: func(_ string, address string, _ syscall.RawConn) error {
+			candidate, err := netip.ParseAddrPort(address)
+			if err != nil {
+				return err
+			}
+			if !isAccessible(host, candidate.Addr()) {
+				return fmt.Errorf("%s is on the host's own network; access the host as %s or by its address", host, HostName)
+			}
+			return nil
+		},
 	}
-
-	candidates := filterAccessible(host, addresses)
-	if len(candidates) == 0 {
-		return nil, fmt.Errorf("%s is on the host's own network; access the host as %s or by its address", host, HostName)
-	}
-
-	var dialer net.Dialer
-	var failures []error
-	for _, candidate := range candidates {
-		connection, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(candidate.String(), port))
-		if err == nil {
-			return connection, nil
-		}
-		failures = append(failures, err)
-	}
-	return nil, errors.Join(failures...)
+	return dialer.DialContext(ctx, "tcp", net.JoinHostPort(lookup, port))
 }
 
-func (self Approve) tunnel(writer http.ResponseWriter, request *http.Request) {
+func (self Approve) tunnel(writer http.ResponseWriter, request *http.Request, revocation <-chan struct{}) {
 	destination, err := self.Dial(request.Context(), "tcp", request.Host)
 	if err != nil {
 		http.Error(writer, err.Error(), http.StatusForbidden)
@@ -157,15 +164,16 @@ func (self Approve) tunnel(writer http.ResponseWriter, request *http.Request) {
 		return
 	}
 
-	join(client, clientBuffer.Reader, destination)
+	join(client, clientBuffer.Reader, destination, revocation)
 }
 
 func (self Approve) forward(writer http.ResponseWriter, request *http.Request) {
 	forwarder := &httputil.ReverseProxy{
-		Rewrite: func(*httputil.ProxyRequest) {},
+		Rewrite: restoreRequest,
 		Transport: &http.Transport{
-			DialContext:       self.Dial,
-			DisableKeepAlives: true,
+			DialContext:        self.Dial,
+			DisableKeepAlives:  true,
+			DisableCompression: true,
 		},
 		ErrorHandler: func(writer http.ResponseWriter, _ *http.Request, err error) {
 			http.Error(writer, err.Error(), http.StatusForbidden)
@@ -174,40 +182,49 @@ func (self Approve) forward(writer http.ResponseWriter, request *http.Request) {
 	forwarder.ServeHTTP(writer, request)
 }
 
-func filterAccessible(host string, addresses []netip.Addr) []netip.Addr {
+func restoreRequest(request *httputil.ProxyRequest) {
+	request.Out.URL.RawQuery = request.In.URL.RawQuery
+	for _, name := range []string{"Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto"} {
+		if values, isPresent := request.In.Header[name]; isPresent {
+			request.Out.Header[name] = values
+		}
+	}
+}
+
+func isAccessible(host string, address netip.Addr) bool {
 	isLocal := host == HostName
 	if literal, err := netip.ParseAddr(host); err == nil {
 		isLocal = !isPublic(literal)
 	}
-
-	var candidates []netip.Addr
-	for _, address := range addresses {
-		if isPublic(address) != isLocal {
-			candidates = append(candidates, address.Unmap())
-		}
-	}
-	return candidates
+	return isPublic(address) != isLocal
 }
 
 func isPublic(address netip.Addr) bool {
 	return NetworkOf(address) == ""
 }
 
-func join(client net.Conn, fromClient io.Reader, destination net.Conn) {
+func join(client net.Conn, fromClient io.Reader, destination net.Conn, revocation <-chan struct{}) {
 	upload := make(chan struct{})
 	go func() {
 		defer close(upload)
 		_, _ = io.Copy(destination, fromClient)
-		closeWrite(destination)
+		if halfCloser, isHalfCloser := destination.(interface{ CloseWrite() error }); isHalfCloser {
+			_ = halfCloser.CloseWrite()
+		}
 	}()
 
-	_, _ = io.Copy(client, destination)
-	closeWrite(client)
-	<-upload
-}
+	download := make(chan struct{})
+	go func() {
+		defer close(download)
+		_, _ = io.Copy(client, destination)
+	}()
 
-func closeWrite(connection net.Conn) {
-	if halfCloser, isHalfCloser := connection.(interface{ CloseWrite() error }); isHalfCloser {
-		_ = halfCloser.CloseWrite()
+	select {
+	case <-download:
+	case <-revocation:
 	}
+	_ = client.Close()
+	_ = destination.Close()
+	<-download
+	<-upload
 }
