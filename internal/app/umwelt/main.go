@@ -1355,7 +1355,11 @@ func run(
 			func() bool { return mode.GetCurrent().Has(caps.Network) },
 			func(ctx context.Context, address string, host string, port string) error {
 				return admitDestination(mode, settings.Grants.Hosts, host, port, fetch.ErrWithheld, func() error {
-					return approvals.Ask(ctx, permissions.Fetch(), approval.ForFetch(address, host, port))
+					setting := permissions.Fetch()
+					if proxy.IsLocal(host) {
+						setting.Rule = permission.Ask
+					}
+					return approvals.Ask(ctx, setting, approval.ForFetch(address, host, port))
 				})
 			},
 			dropKeeper.SaveHTML,

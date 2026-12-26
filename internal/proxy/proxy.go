@@ -191,12 +191,13 @@ func restoreRequest(request *httputil.ProxyRequest) {
 	}
 }
 
+func IsLocal(host string) bool {
+	literal, err := netip.ParseAddr(host)
+	return host == HostName || err == nil && !isPublic(literal)
+}
+
 func isAccessible(host string, address netip.Addr) bool {
-	isLocal := host == HostName
-	if literal, err := netip.ParseAddr(host); err == nil {
-		isLocal = !isPublic(literal)
-	}
-	return isPublic(address) != isLocal
+	return isPublic(address) != IsLocal(host)
 }
 
 func isPublic(address netip.Addr) bool {

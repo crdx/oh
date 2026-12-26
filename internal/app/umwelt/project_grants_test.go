@@ -192,6 +192,28 @@ func TestAProxiedCommandAsksBeforeItAccessesAHost(t *testing.T) {
 	}
 }
 
+func TestAnAllowedFetchStillAsksAboutALocalAddress(t *testing.T) {
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { requests.Add(1) }))
+	t.Cleanup(server.Close)
+	rig, _ := newEndpointRig(t, sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{
+		{Calls: []sim.Call{{Name: "fetch", Arguments: fmt.Sprintf(`{"url":"%s/","type":"text"}`, server.URL)}}},
+		{Say: "Fetched."},
+	}}))
+
+	session := rig.start("--yolo", "--set", "tool.fetch.permission=allow", "-m", "opencode-go/fake", "a question")
+	session.waitForDrawn(fmt.Sprintf(tr.DestinationQuestion, strings.TrimPrefix(server.URL, "http://")), 1)
+	if got := requests.Load(); got != 0 {
+		t.Error("the local address was accessed before the answer")
+	}
+	session.typeText(pressEnter)
+	session.waitFor("Fetched.")
+	session.quit()
+	if got := requests.Load(); got != 1 {
+		t.Errorf("the local address was accessed %d times, want once", got)
+	}
+}
+
 func TestADestinationNeedsTheNetworkThenAGrantOrTheUser(t *testing.T) {
 	withheld := errors.New("withheld")
 	refusal := errors.New("the user refused this destination")

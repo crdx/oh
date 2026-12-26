@@ -511,3 +511,20 @@ func TestOnlyPublicAddressesAreAccessible(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyTheHostsNameAndItsAddressesAreLocal(t *testing.T) {
+	for host, want := range map[string]bool{
+		HostName:           true,
+		"127.0.0.1":        true,
+		"::1":              true,
+		"::ffff:127.0.0.1": true,
+		"192.168.1.5":      true,
+		"100.64.0.1":       true,
+		"93.184.215.14":    false,
+		"example.com":      false,
+	} {
+		if got := IsLocal(host); got != want {
+			t.Errorf("%s is local: %t, want %t", host, got, want)
+		}
+	}
+}
