@@ -55,6 +55,26 @@ func checkLiveDialogAfter(
 	golden.Assert(t, goldenName+".txt", output.String())
 }
 
+func TestGoldenLiveTools(t *testing.T) {
+	environment := fixtureEnvironment(t)
+	callOf := func(number int, name string, path string) ToolCall {
+		return ToolCall{Number: number, Request: agent.Event{Name: name, Arguments: fmt.Sprintf(`{"path":%q}`, path)}}
+	}
+	calls := []ToolCall{callOf(1, "read", "main.go"), callOf(3, "write", "notes.txt")}
+	environment.tasks.Calls = func() []ToolCall { return calls }
+	checkLiveDialog(t, environment, "/tools", "live-tools",
+		func() {
+			calls[1].Result = &agent.Event{Status: agent.SuccessStatus, Took: 2 * time.Second, Text: "wrote notes.txt"}
+		},
+		func() {
+			refused := callOf(2, "bash", "")
+			refused.Result = &agent.Event{Status: agent.ErrorStatus, Text: "command is required"}
+			calls = []ToolCall{calls[0], refused, calls[1], callOf(4, "ls", "src")}
+		},
+		func() { calls = calls[:1] },
+	)
+}
+
 func TestGoldenLiveTasks(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		environment := fixtureEnvironment(t)

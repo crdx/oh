@@ -232,3 +232,9 @@ func TestTheIntentOfALookupReachesItsCallRow(t *testing.T) {
 		t.Errorf("got rendering %#v, want the spoken intent ahead of the query", rendering)
 	}
 }
+
+func TestALookupStartsInTheBackground(t *testing.T) {
+	if !tool.StartsInBackground(New(func() bool { return true }, allowLookup, &searchStub{})) {
+		t.Error("a lookup holds the turn")
+	}
+}

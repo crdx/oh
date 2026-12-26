@@ -3,6 +3,7 @@ package commands
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -396,14 +397,17 @@ func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
 func fixtureToolCalls() []ToolCall {
 	return []ToolCall{
 		{
+			Number:  1,
 			Request: agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", Arguments: `{"path":"main.go"}`},
 			Result:  &agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-1", Status: agent.SuccessStatus, Took: 2 * time.Second, Text: "package main\n\nfunc main() {}\n"},
 		},
 		{
+			Number:  2,
 			Request: agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-2", Name: "edit", Arguments: `{"path":"main.go","old":"func main() {}","new":"func main() {\n\tprintln(\"<hi>\")\n}"}`},
 			Result:  &agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-2", Status: agent.ErrorStatus, Reason: "the old text is not in main.go", Text: "the old text is not in main.go"},
 		},
 		{
+			Number:  3,
 			Request: agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-3", Name: "write", Arguments: `{"path":"notes.txt","content":"one\ntwo\n"}`},
 		},
 	}
@@ -443,6 +447,42 @@ func TestGoldenToolsDialogListsCallsAndSwitchesToTasks(t *testing.T) {
 		}
 	}
 	golden.Assert(t, "tools-navigation.txt", result.String())
+}
+
+func TestGoldenToolsDialogShowsEachOutcome(t *testing.T) {
+	const columns, lines = 100, 14
+	calls := map[string]ToolCall{
+		"stopped before it ran": {
+			Request: agent.Event{Name: "read", Arguments: `{"path":"main.go"}`},
+			Result:  &agent.Event{Status: agent.CancelledStatus},
+		},
+		"arguments that are not JSON": {
+			Request: agent.Event{Name: "write", Arguments: `{"path":"notes.txt","content":"one`},
+			Result:  &agent.Event{Status: agent.ErrorStatus, Text: "could not parse the arguments"},
+		},
+		"escaped markup and backslashes": {
+			Request: agent.Event{Name: "edit", Arguments: `{"path":"a.html","old":"\\u003cb\\u003e \u003cb\u003e","new":"\u0026amp; C:\\dir"}`},
+			Result:  &agent.Event{Status: agent.SuccessStatus, Text: "edited a.html"},
+		},
+		"control characters in the output": {
+			Request: agent.Event{Name: "read", Arguments: `{"path":"log.txt"}`},
+			Result:  &agent.Event{Status: agent.SuccessStatus, Text: "one\r\n\ttwo \x1b[31mred\x1b[0m\x07\n\x1b]0;title\x07three\x00\n"},
+		},
+		"a tool that is gone": {
+			Request: agent.Event{Name: "weather", Arguments: ""},
+			Result:  &agent.Event{Status: agent.ErrorStatus, Text: "there is no tool called \"weather\""},
+		},
+	}
+	names := slices.Sorted(maps.Keys(calls))
+	var result strings.Builder
+	for _, name := range names {
+		managedTasks, _ := fixtureTasks()
+		managedTasks.Calls = func() []ToolCall { return []ToolCall{calls[name]} }
+		registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
+		dialog := overlay.New(dialogForCommand(t, registry, "/tools"))
+		fmt.Fprintf(&result, "=== %s ===\n%s\n", name, dialogScreen(t, dialog, columns, lines))
+	}
+	golden.Assert(t, "tools-outcomes.txt", result.String())
 }
 
 func TestGoldenToolsAndTasksDialogsStartOnTheirOwnList(t *testing.T) {

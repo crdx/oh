@@ -494,3 +494,11 @@ func TestTheToolMarksASuccessfulCommand(t *testing.T) {
 		t.Errorf("a command that exits cleanly has said something worth marking")
 	}
 }
+
+func TestTheToolIsRestartable(t *testing.T) {
+	root, _ := testRoot(t)
+
+	if !tool.IsRestartable(fixedShell(root, func() sandbox.Policy { return sandbox.Policy{} })) {
+		t.Error("a background command cannot be respawned")
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -12,6 +13,8 @@ import (
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/commands"
 	"crdx.org/oh/internal/app/edit"
+	"crdx.org/oh/internal/app/interrupt"
+	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/pkg/agent"
@@ -45,25 +48,121 @@ func TestTheTasksDialogListsForegroundCalls(t *testing.T) {
 	})
 }
 
+func startFinishedTask(t *testing.T, manager *tasks.Manager) string {
+	t.Helper()
+	snapshot, err := manager.Start(t.Context(), "", "bash", false, false, func(context.Context) (tool.ToolCallResult, error) {
+		return tool.ToolCallResult{Output: "ok"}, nil
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := manager.WaitOrDetach(t.Context(), snapshot.ID); err != nil {
+		t.Fatal(err)
+	}
+	return snapshot.ID
+}
+
+func listedCallIDs(calls []commands.ToolCall) []string {
+	var ids []string
+	for _, made := range calls {
+		ids = append(ids, made.Request.ID)
+	}
+	return ids
+}
+
+func isBash(name string) bool { return name == "bash" }
+
 func TestTheToolsDialogListsEveryCallThatIsNotATask(t *testing.T) {
 	self := testConversation(t, &bytes.Buffer{})
+	self.tasks = tasks.New(t.Context())
+	defer self.tasks.Close()
+	taskName := startFinishedTask(t, self.tasks)
 	self.recordedEvents = []agent.Event{
 		{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", Arguments: `{"path":"main.go"}`},
 		{Kind: agent.ToolCallRequestEvent, ID: "call-2", Name: "bash", Arguments: `{"command":"just check"}`},
 		{Kind: agent.ToolCallRequestEvent, ID: "call-3", Name: "edit", Subagent: "tame-adder"},
+		{Kind: agent.ToolCallRequestEvent, ID: "call-4", Name: "bash", Arguments: `{}`},
 		{Kind: agent.ToolCallResultEvent, ID: "call-1", Status: agent.SuccessStatus, Text: "package main"},
-		{Kind: agent.ToolCallResultEvent, ID: "call-2", Status: agent.SuccessStatus, Text: "ok"},
-		{Kind: agent.ToolCallRequestEvent, ID: "call-4", Name: "write", Arguments: `{"path":"notes.txt"}`},
+		{Kind: agent.ToolCallResultEvent, ID: "call-2", Status: agent.SuccessStatus, Text: "ok", Task: taskName},
+		{Kind: agent.ToolCallResultEvent, ID: "call-4", Status: agent.ErrorStatus, Text: "command is required"},
+		{Kind: agent.ToolCallRequestEvent, ID: "call-5", Name: "write", Arguments: `{"path":"notes.txt"}`},
 	}
-	calls := self.listToolCalls(func(name string) bool { return name == "bash" })
-	if len(calls) != 2 || calls[0].Request.Name != "read" || calls[1].Request.Name != "write" {
-		t.Fatalf("listed %+v, want the read and the write", calls)
+	calls := self.listToolCalls(isBash)
+	if ids := listedCallIDs(calls); !slices.Equal(ids, []string{"call-1", "call-4", "call-5"}) {
+		t.Fatalf("listed %v, want the read, the bash call that never became a task, and the write", ids)
 	}
 	if calls[0].Result == nil || calls[0].Result.Text != "package main" {
 		t.Errorf("the read has result %+v", calls[0].Result)
 	}
-	if calls[1].Result == nil || calls[1].Result.Status != agent.CancelledStatus {
-		t.Errorf("a call left without a result outside a turn has result %+v, want it stopped", calls[1].Result)
+	if calls[2].Result == nil || calls[2].Result.Status != agent.CancelledStatus {
+		t.Errorf("a call left without a result outside a turn has result %+v, want it stopped", calls[2].Result)
+	}
+}
+
+func TestTheToolsDialogListsForegroundTasksThatDidNotOutliveTheirSession(t *testing.T) {
+	self := testConversation(t, &bytes.Buffer{})
+	self.tasks = tasks.New(t.Context())
+	defer self.tasks.Close()
+	self.tasks.Restore([]tasks.Snapshot{{ID: "docs", ToolName: "bash", State: tasks.Done}})
+	taskName := startFinishedTask(t, self.tasks)
+	self.recordedEvents = []agent.Event{
+		{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "bash"},
+		{Kind: agent.ToolCallResultEvent, ID: "call-1", Status: agent.SuccessStatus, Text: "earlier", Task: taskName},
+		{Kind: agent.ToolCallRequestEvent, ID: "call-2", Name: "bash"},
+		{Kind: agent.ToolCallResultEvent, ID: "call-2", Status: agent.InfoStatus, Text: "backgrounded", Task: "docs"},
+	}
+	self.restoredEventCount = len(self.recordedEvents)
+	self.recordedEvents = append(
+		self.recordedEvents,
+		agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-3", Name: "bash"},
+		agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-3", Status: agent.SuccessStatus, Text: "ok", Task: taskName},
+	)
+	if ids := listedCallIDs(self.listToolCalls(isBash)); !slices.Equal(ids, []string{"call-1"}) {
+		t.Errorf("listed %v, want only the foreground call of the earlier run, which /tasks no longer has", ids)
+	}
+}
+
+func TestTheToolsDialogShowsOnlyThisTurnsUnansweredCallsAsRunning(t *testing.T) {
+	self := testConversation(t, &bytes.Buffer{})
+	self.recordedEvents = []agent.Event{
+		{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read"},
+		interrupt.BuildEvent(interrupt.ProcessExit),
+		{Kind: agent.UserMessageEvent, Text: "carry on"},
+		{Kind: agent.ToolCallRequestEvent, ID: "call-2", Name: "read"},
+		{Kind: agent.ToolCallRequestEvent, ID: "call-3", Name: "bash"},
+	}
+	self.currentTurn = Turn{Stream: turn.Adopt(nil, nil, turn.State{Running: true})}
+	calls := self.listToolCalls(isBash)
+	if ids := listedCallIDs(calls); !slices.Equal(ids, []string{"call-1", "call-2"}) {
+		t.Fatalf("listed %v, want the two reads and not the running task", ids)
+	}
+	if calls[0].Result == nil || calls[0].Result.Status != agent.CancelledStatus {
+		t.Errorf("the call the session closed on has result %+v, want it stopped", calls[0].Result)
+	}
+	if calls[1].Result != nil {
+		t.Errorf("the running call has result %+v", calls[1].Result)
+	}
+}
+
+func TestTheToolsDialogParsesACallOnlyOnce(t *testing.T) {
+	self := testConversation(t, &bytes.Buffer{})
+	parsed := 0
+	self.agent = agent.New("", quietProvider{}, []tool.Tool{
+		tool.Implement(tool.Definition{Name: "read"}, func(struct{}) tool.CallRendering { return tool.CallRendering{Subject: "main.go"} }).
+			Validate(func(struct{}) error {
+				parsed++
+				return nil
+			}).
+			RunPlain(func(context.Context, struct{}) (string, error) { return "", nil }),
+	})
+	request := agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", Arguments: `{}`}
+	for range 3 {
+		if label := self.describeCall(request); label.Subject != "main.go" {
+			t.Errorf("described the call as %+v", label)
+		}
+	}
+	if parsed != 1 {
+		t.Errorf("parsed the call %d times", parsed)
 	}
 }
 

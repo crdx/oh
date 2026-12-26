@@ -26,6 +26,7 @@ const switchViewKey = 't'
 var errToolCallGone = errors.New("the tool call is no longer listed")
 
 type ToolCall struct {
+	Number  int
 	Request agent.Event
 	Result  *agent.Event
 }
@@ -65,8 +66,8 @@ func buildToolsDialog(managedTasks Tasks) *explorer.View {
 
 func (self Tasks) buildToolItems() []explorer.Item {
 	var liveActivities, endedActivities []activity
-	for index, made := range self.Calls() {
-		subject := self.buildToolActivity(strconv.Itoa(index), made)
+	for _, made := range self.Calls() {
+		subject := self.buildToolActivity(made)
 		if subject.isLive {
 			liveActivities = append(liveActivities, subject)
 		} else {
@@ -77,10 +78,10 @@ func (self Tasks) buildToolItems() []explorer.Item {
 	return buildActivityItems(append(liveActivities, endedActivities...))
 }
 
-func (self Tasks) buildToolActivity(key string, made ToolCall) activity {
+func (self Tasks) buildToolActivity(made ToolCall) activity {
 	state := made.resolveState()
 	subject := activity{
-		key:     key,
+		key:     strconv.Itoa(made.Number),
 		label:   self.formatToolLabel(made.Request),
 		state:   state.FormatSpoken(),
 		outcome: resolveTaskRowState(state),
@@ -103,12 +104,12 @@ func (self Tasks) formatToolLabel(request agent.Event) string {
 
 func (self Tasks) buildToolDialog(key string) (document.Content, error) {
 	calls := self.Calls()
-	index, err := strconv.Atoi(key)
-	if err != nil || index < 0 || index >= len(calls) {
+	index := slices.IndexFunc(calls, func(made ToolCall) bool { return strconv.Itoa(made.Number) == key })
+	if index < 0 {
 		return document.Content{}, errToolCallGone
 	}
 	made := calls[index]
-	subject := self.buildToolActivity(key, made)
+	subject := self.buildToolActivity(made)
 	return document.Content{
 		Title:  strutil.Flatten(made.Request.Name),
 		Status: subject.formatFrameStatus(subject.formatStatus(), formatActivityDetail(strutil.Flatten(made.getFailure()))),

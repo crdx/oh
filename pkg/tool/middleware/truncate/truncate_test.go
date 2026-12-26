@@ -521,6 +521,20 @@ func TestTheCapMarksSuccessAsTheToolItWrapsDoes(t *testing.T) {
 	}
 }
 
+func TestTheCapRunsInTheBackgroundAsTheToolItWrapsDoes(t *testing.T) {
+	limit := truncate.NewLimit(1024)
+	plain := truncate.WrapTool(buildTool(newToolBuilder(t)), limit, nil)
+	restartable := truncate.WrapTool(buildTool(newToolBuilder(t).IsRestartable()), limit, nil)
+	backgroundStarter := truncate.WrapTool(buildTool(newToolBuilder(t).StartsInBackground()), limit, nil)
+
+	if !tool.IsRestartable(restartable) || tool.IsRestartable(plain) || tool.IsRestartable(backgroundStarter) {
+		t.Error("expected the cap to be restartable only when the tool it wraps is")
+	}
+	if !tool.StartsInBackground(backgroundStarter) || tool.StartsInBackground(plain) || tool.StartsInBackground(restartable) {
+		t.Error("expected the cap to start in the background only when the tool it wraps does")
+	}
+}
+
 func TestAFrozenSchemaReachesTheToolItWraps(t *testing.T) {
 	wrapped := truncate.WrapTool(buildTool(newToolBuilder(t)), truncate.NewLimit(limitBytes), temporarySaver(t))
 	frozen := tool.WithSnapshot(wrapped, tool.Snapshot{

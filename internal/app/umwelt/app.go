@@ -178,6 +178,7 @@ type terminationState struct {
 type App struct {
 	agent                *agent.Agent
 	recordedEvents       []agent.Event
+	restoredEventCount   int
 	introductions        *painter.Introductions
 	describer            *call.Describer
 	openingEvents        []agent.Event
@@ -1431,37 +1432,53 @@ func (self *App) drainForwardChanges() bool {
 }
 
 func (self *App) describeCall(request agent.Event) call.Label {
-	return call.BuildLabel(request, self.agent.FindTool, self.workspace)
+	return self.getDescriber().BuildLabel(request)
 }
 
-func (self *App) listToolCalls(isTask func(name string) bool) []commands.ToolCall {
+func (self *App) getDescriber() *call.Describer {
+	if self.describer == nil {
+		self.describer = call.NewDescriber(self.agent.FindTool, self.workspace)
+	}
+	return self.describer
+}
+
+func (self *App) listToolCalls(isTaskTool func(name string) bool) []commands.ToolCall {
 	var calls []commands.ToolCall
 	indexes := map[string]int{}
-	for _, event := range self.recordedEvents {
+	interruptedCount := 0
+	for number, event := range self.recordedEvents {
 		if event.Subagent != "" {
 			continue
 		}
 		switch event.Kind { //nolint:exhaustive // Only tool calls are listed.
 		case agent.ToolCallRequestEvent:
-			if isTask(event.Name) {
-				continue
-			}
 			indexes[event.ID] = len(calls)
-			calls = append(calls, commands.ToolCall{Request: event})
+			calls = append(calls, commands.ToolCall{Number: number, Request: event})
 		case agent.ToolCallResultEvent:
 			if index, isListed := indexes[event.ID]; isListed {
 				calls[index].Result = &event
 			}
+		case agent.InterruptionEvent:
+			interruptedCount = len(calls)
 		}
 	}
-	if !self.currentTurn.IsRunning() {
-		for index := range calls {
-			if calls[index].Result == nil {
-				calls[index].Result = &agent.Event{Status: agent.CancelledStatus}
-			}
+	for index := range calls {
+		if calls[index].Result == nil && (index < interruptedCount || !self.currentTurn.IsRunning()) {
+			calls[index].Result = &agent.Event{Status: agent.CancelledStatus}
 		}
 	}
-	return calls
+	return slices.DeleteFunc(calls, func(made commands.ToolCall) bool {
+		if made.Result == nil {
+			return isTaskTool(made.Request.Name)
+		}
+		return self.isListedAsTask(made)
+	})
+}
+
+func (self *App) isListedAsTask(made commands.ToolCall) bool {
+	wasBackgrounded := made.Result.Status == agent.InfoStatus
+	isFromThisRun := made.Number >= self.restoredEventCount
+	return (wasBackgrounded || isFromThisRun) && self.getTaskState(made.Result.Task) != ""
 }
 
 func (self *App) getRecentTasks(endedSince time.Time) []tasks.Snapshot {
@@ -1969,6 +1986,7 @@ func (self *App) restore(storedSession *store.Session) {
 		self.agent.AddNotes([]agent.Note{{Kind: agent.InterruptionNote, Text: interruptedSessionNote}})
 	}
 	self.recordedEvents = append(self.recordedEvents, storedSession.Events...)
+	self.restoredEventCount = len(self.recordedEvents)
 	if storedSession.TurnCompletions > 0 {
 		self.quietSince = storedSession.TouchedAt
 	}
@@ -1990,10 +2008,7 @@ func (self *App) newPainter(isRunning bool) *painter.Picasso {
 		self.introductions = painter.NewIntroductions()
 	}
 	picasso.RememberIntroductionsIn(self.introductions)
-	if self.describer == nil {
-		self.describer = call.NewDescriber(self.agent.FindTool, self.workspace)
-	}
-	picasso.DescribeCallsWith(self.describer)
+	picasso.DescribeCallsWith(self.getDescriber())
 	picasso.RenderReasoningAs(self.display.reasoningRendering)
 	if self.display.pictures.CellWidth > 0 {
 		picasso.DrawPicturesFrom(self.display.pictures)
