@@ -28,7 +28,7 @@ func TestANewTranscriptOpensWithItsHeaderAndNumbersFromOne(t *testing.T) {
 	recordExchange(recorder, 1)
 	closeRecorder(t, recorder)
 
-	transcript := decompressed(t, path)
+	transcript := decompressFile(t, path)
 	if !strings.HasPrefix(transcript, "# HTTP transcript\n# session: tame-impala\n") {
 		t.Errorf("expected the header first, got:\n%s", transcript)
 	}
@@ -47,13 +47,13 @@ func TestReopeningATranscriptContinuesItsNumbering(t *testing.T) {
 		if run == 0 {
 			continue
 		}
-		transcript := decompressed(t, path)
+		transcript := decompressFile(t, path)
 		if strings.Count(transcript, "# HTTP transcript") != 1 {
 			t.Errorf("expected one header, got:\n%s", transcript)
 		}
 	}
 
-	transcript := decompressed(t, path)
+	transcript := decompressFile(t, path)
 	for sequence := 1; sequence <= 6; sequence++ {
 		if strings.Count(transcript, fmt.Sprintf("# exchange %d start", sequence)) != 1 {
 			t.Errorf("expected exchange %d once, got:\n%s", sequence, transcript)
@@ -79,7 +79,7 @@ func TestATrailerNamesTheNextExchangeWithoutTheFrameBeingRead(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	transcript := decompressedBytes(t, written[len(stored):])
+	transcript := decompress(t, written[len(stored):])
 	if !strings.HasPrefix(transcript, "# exchange 41 start") {
 		t.Errorf("expected the trailer to be believed, got:\n%s", transcript)
 	}
@@ -89,21 +89,21 @@ func TestAnUnclosedFrameIsClosedAndReadForItsNumbering(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "wire.http.zst")
 	crashed := openRecorder(t, path)
 	recordExchange(crashed, 4)
-	exchange := crashed.Start(req.Request{
+	exchange := crashed.OnRequest(req.Request{
 		StartedAt: time.Unix(5, 0),
 		Method:    http.MethodPost,
 		Header:    http.Header{"Content-Type": {"text/plain"}},
 		Body:      []byte(strings.Repeat("x", 3<<20)),
 	})
-	exchange.Response(req.Response{ReceivedAt: time.Unix(6, 0), Protocol: "HTTP/1.1", Status: "200 OK", Code: 200, Header: http.Header{"Content-Type": {"text/event-stream"}}})
-	exchange.Body(time.Unix(6, 0), []byte("data: one\n"))
-	exchange.Finish(time.Unix(7, 0), nil, false)
+	exchange.OnResponse(req.Response{ReceivedAt: time.Unix(6, 0), Protocol: "HTTP/1.1", Status: "200 OK", Code: 200, Header: http.Header{"Content-Type": {"text/event-stream"}}})
+	exchange.OnBody(time.Unix(6, 0), []byte("data: one\n"))
+	exchange.OnFinish(time.Unix(7, 0), nil, false)
 
 	recorder := openRecorder(t, path)
 	recordExchange(recorder, 1)
 	closeRecorder(t, recorder)
 
-	transcript := decompressed(t, path)
+	transcript := decompressFile(t, path)
 	if !strings.Contains(transcript, "# exchange 6 start") {
 		t.Errorf("expected numbering to continue past the unclosed frame, got:\n%s", tail(transcript))
 	}
@@ -116,7 +116,7 @@ func TestATornBlockIsCutAwayAndWhatCameBeforeItSurvives(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "wire.http.zst")
 	crashed := openRecorder(t, path)
 	recordExchange(crashed, 2)
-	crashed.Start(req.Request{StartedAt: time.Unix(9, 0), Method: http.MethodPost, Body: []byte("torn away")})
+	crashed.OnRequest(req.Request{StartedAt: time.Unix(9, 0), Method: http.MethodPost, Body: []byte("torn away")})
 
 	info, err := os.Stat(path)
 	if err != nil {
@@ -130,7 +130,7 @@ func TestATornBlockIsCutAwayAndWhatCameBeforeItSurvives(t *testing.T) {
 	recordExchange(recorder, 1)
 	closeRecorder(t, recorder)
 
-	transcript := decompressed(t, path)
+	transcript := decompressFile(t, path)
 	if strings.Contains(transcript, "torn away") {
 		t.Errorf("expected the torn block to be cut away, got:\n%s", transcript)
 	}
@@ -157,8 +157,8 @@ func TestATornTrailerIsCutAwayAndTheFrameReadInstead(t *testing.T) {
 	recordExchange(recorder, 1)
 	closeRecorder(t, recorder)
 
-	if !strings.Contains(decompressed(t, path), "# exchange 3 start") {
-		t.Errorf("expected numbering to continue, got:\n%s", decompressed(t, path))
+	if !strings.Contains(decompressFile(t, path), "# exchange 3 start") {
+		t.Errorf("expected numbering to continue, got:\n%s", decompressFile(t, path))
 	}
 }
 
@@ -203,7 +203,7 @@ func closeRecorder(t *testing.T, recorder *wire.Recorder) {
 
 func recordExchange(recorder *wire.Recorder, count int) {
 	for range count {
-		exchange := recorder.Start(req.Request{
+		exchange := recorder.OnRequest(req.Request{
 			StartedAt: time.Unix(2, 0),
 			Method:    http.MethodPost,
 			URL:       "https://example.test/",
@@ -211,30 +211,30 @@ func recordExchange(recorder *wire.Recorder, count int) {
 			Header:    http.Header{"Content-Type": {"application/json"}},
 			Body:      []byte(`{"messages":[]}`),
 		})
-		exchange.Response(req.Response{
+		exchange.OnResponse(req.Response{
 			ReceivedAt: time.Unix(3, 0),
 			Protocol:   "HTTP/1.1",
 			Status:     "200 OK",
 			Code:       200,
 			Header:     http.Header{"Content-Type": {"text/event-stream"}},
 		})
-		exchange.Body(time.Unix(3, 0), []byte("data: one\n"))
-		exchange.Body(time.Unix(3, 0).Add(time.Second), []byte("data: two\n"))
-		exchange.Finish(time.Unix(4, 0), nil, false)
+		exchange.OnBody(time.Unix(3, 0), []byte("data: one\n"))
+		exchange.OnBody(time.Unix(3, 0).Add(time.Second), []byte("data: two\n"))
+		exchange.OnFinish(time.Unix(4, 0), nil, false)
 	}
 }
 
-func decompressed(t *testing.T, path string) string {
+func decompressFile(t *testing.T, path string) string {
 	t.Helper()
 
 	stored, err := os.ReadFile(path) //nolint:gosec // the test's own path
 	if err != nil {
 		t.Fatal(err)
 	}
-	return decompressedBytes(t, stored)
+	return decompress(t, stored)
 }
 
-func decompressedBytes(t *testing.T, stored []byte) string {
+func decompress(t *testing.T, stored []byte) string {
 	t.Helper()
 
 	decoder, err := zstd.NewReader(bytes.NewReader(stored), zstd.WithDecoderMaxWindow(128<<20))
@@ -263,7 +263,7 @@ func TestEachStreamingReadIsTimestampedSoBurstsAreVisible(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	exchange := recorder.Start(req.Request{
+	exchange := recorder.OnRequest(req.Request{
 		StartedAt: time.Unix(2, 0),
 		Method:    http.MethodPost,
 		URL:       "http://example.test/",
@@ -271,23 +271,23 @@ func TestEachStreamingReadIsTimestampedSoBurstsAreVisible(t *testing.T) {
 		Header:    http.Header{"Content-Type": {"application/json"}},
 		Body:      []byte(`{}`),
 	})
-	exchange.Response(req.Response{
+	exchange.OnResponse(req.Response{
 		ReceivedAt: time.Unix(3, 0),
 		Protocol:   "HTTP/1.1",
 		Status:     "200 OK",
 		Code:       200,
 		Header:     http.Header{"Content-Type": {"text/event-stream"}},
 	})
-	exchange.Body(time.Unix(3, 0), []byte("data: one\n"))
-	exchange.Body(time.Unix(3, 0).Add(250*time.Millisecond), []byte("data: two\ndata: three\n"))
-	exchange.Body(time.Unix(3, 0).Add(400*time.Millisecond), []byte("data: partial"))
-	exchange.Finish(time.Unix(4, 0), nil, false)
+	exchange.OnBody(time.Unix(3, 0), []byte("data: one\n"))
+	exchange.OnBody(time.Unix(3, 0).Add(250*time.Millisecond), []byte("data: two\ndata: three\n"))
+	exchange.OnBody(time.Unix(3, 0).Add(400*time.Millisecond), []byte("data: partial"))
+	exchange.OnFinish(time.Unix(4, 0), nil, false)
 
 	if err := recorder.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	stored := decompressed(t, path)
+	stored := decompressFile(t, path)
 	transcript := stored
 
 	for _, marker := range []string{
@@ -314,7 +314,7 @@ func TestRecorderCensorsHeadersJSONFormsSSEAndBearerText(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	exchange := recorder.Start(req.Request{
+	exchange := recorder.OnRequest(req.Request{
 		StartedAt: time.Unix(2, 0),
 		Method:    http.MethodPost,
 		URL:       "http://example.test/",
@@ -325,20 +325,20 @@ func TestRecorderCensorsHeadersJSONFormsSSEAndBearerText(t *testing.T) {
 		},
 		Body: []byte(`{"nested":{"access_token":"json-secret","innocent":"kept"}}`),
 	})
-	exchange.Response(req.Response{
+	exchange.OnResponse(req.Response{
 		ReceivedAt: time.Unix(3, 0),
 		Protocol:   "HTTP/1.1",
 		Status:     "200 OK",
 		Code:       200,
 		Header:     http.Header{"Content-Type": {"text/event-stream"}},
 	})
-	exchange.Body(time.Unix(3, 0), []byte("data: {\"refresh_token\":\"sse-secret\",\"ok\":true}\n\ndata: Bearer response-secret\n"))
-	exchange.Finish(time.Unix(4, 0), nil, false)
+	exchange.OnBody(time.Unix(3, 0), []byte("data: {\"refresh_token\":\"sse-secret\",\"ok\":true}\n\ndata: Bearer response-secret\n"))
+	exchange.OnFinish(time.Unix(4, 0), nil, false)
 	if err := recorder.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	stored := decompressed(t, path)
+	stored := decompressFile(t, path)
 	transcript := stored
 	for _, secret := range []string{"request-secret", "json-secret", "sse-secret", "response-secret"} {
 		if strings.Contains(transcript, secret) {
@@ -365,7 +365,7 @@ func TestRecorderCensorsIdentityMetadataWithoutCensoringProtocolIDs(t *testing.T
 		t.Fatal(err)
 	}
 
-	exchange := recorder.Start(req.Request{
+	exchange := recorder.OnRequest(req.Request{
 		StartedAt: time.Unix(2, 0),
 		Method:    http.MethodPost,
 		URL:       "https://example.test/",
@@ -380,7 +380,7 @@ func TestRecorderCensorsIdentityMetadataWithoutCensoringProtocolIDs(t *testing.T
 		},
 		Body: []byte(`{"account":{"email_address":"person@example.test","uuid":"account-secret"},"organization":{"name":"Private Organisation","uuid":"organisation-body-secret"},"token_uuid":"token-secret","request_id":"request-body-secret","safety_identifier":"safety-secret","id":"message-id","call_id":"call-id","innocent":"kept"}`),
 	})
-	exchange.Response(req.Response{
+	exchange.OnResponse(req.Response{
 		ReceivedAt: time.Unix(3, 0),
 		Protocol:   "HTTP/1.1",
 		Status:     "200 OK",
@@ -391,13 +391,13 @@ func TestRecorderCensorsIdentityMetadataWithoutCensoringProtocolIDs(t *testing.T
 			"X-Request-Id":              {"response-request-secret"},
 		},
 	})
-	exchange.Body(time.Unix(3, 0), []byte("data: {\"workspace_id\":\"response-workspace-secret\",\"uuid\":\"response-uuid-secret\",\"id\":\"response-id\",\"call_id\":\"response-call-id\",\"ok\":true}\n\n"))
-	exchange.Finish(time.Unix(4, 0), nil, false)
+	exchange.OnBody(time.Unix(3, 0), []byte("data: {\"workspace_id\":\"response-workspace-secret\",\"uuid\":\"response-uuid-secret\",\"id\":\"response-id\",\"call_id\":\"response-call-id\",\"ok\":true}\n\n"))
+	exchange.OnFinish(time.Unix(4, 0), nil, false)
 	if err := recorder.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	stored := decompressed(t, path)
+	stored := decompressFile(t, path)
 	transcript := stored
 	for _, secret := range []string{
 		"organisation-secret",
@@ -439,7 +439,7 @@ func recordBody(t *testing.T, body []byte, contentType string, events string) st
 		t.Fatal(err)
 	}
 
-	exchange := recorder.Start(req.Request{
+	exchange := recorder.OnRequest(req.Request{
 		StartedAt: time.Unix(2, 0),
 		Method:    http.MethodPost,
 		URL:       "https://example.test/",
@@ -447,7 +447,7 @@ func recordBody(t *testing.T, body []byte, contentType string, events string) st
 		Header:    http.Header{"Content-Type": {contentType}},
 		Body:      body,
 	})
-	exchange.Response(req.Response{
+	exchange.OnResponse(req.Response{
 		ReceivedAt: time.Unix(3, 0),
 		Protocol:   "HTTP/1.1",
 		Status:     "200 OK",
@@ -455,15 +455,15 @@ func recordBody(t *testing.T, body []byte, contentType string, events string) st
 		Header:     http.Header{"Content-Type": {"text/event-stream"}},
 	})
 	if events != "" {
-		exchange.Body(time.Unix(3, 0), []byte(events))
+		exchange.OnBody(time.Unix(3, 0), []byte(events))
 	}
-	exchange.Finish(time.Unix(4, 0), nil, false)
+	exchange.OnFinish(time.Unix(4, 0), nil, false)
 
 	if err := recorder.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	stored := decompressed(t, path)
+	stored := decompressFile(t, path)
 
 	return stored
 }
@@ -533,8 +533,8 @@ func TestATransparentlyDecompressedResponseSaysSo(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		exchange := recorder.Start(req.Request{StartedAt: time.Unix(2, 0), Method: http.MethodPost})
-		exchange.Response(req.Response{
+		exchange := recorder.OnRequest(req.Request{StartedAt: time.Unix(2, 0), Method: http.MethodPost})
+		exchange.OnResponse(req.Response{
 			ReceivedAt:   time.Unix(3, 0),
 			Protocol:     "HTTP/2.0",
 			Status:       "200 OK",
@@ -542,12 +542,12 @@ func TestATransparentlyDecompressedResponseSaysSo(t *testing.T) {
 			Header:       http.Header{"Content-Type": {"text/event-stream"}},
 			IsCompressed: isCompressed,
 		})
-		exchange.Finish(time.Unix(4, 0), nil, false)
+		exchange.OnFinish(time.Unix(4, 0), nil, false)
 		if err := recorder.Close(); err != nil {
 			t.Fatal(err)
 		}
 
-		stored := decompressed(t, path)
+		stored := decompressFile(t, path)
 		note := "# exchange 1 gzip decompressed by the transport"
 		if strings.Contains(stored, note) != isCompressed {
 			t.Errorf("%s response recorded wrongly:\n%s", name, stored)
@@ -598,7 +598,7 @@ func TestRecorderCensorsSensitiveQueryParametersInRequestURLs(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	exchange := recorder.Start(req.Request{
+	exchange := recorder.OnRequest(req.Request{
 		StartedAt: time.Unix(2, 0),
 		Method:    http.MethodPost,
 		URL:       "https://example.test/token?code=url-code&state=url-state&next=kept",
@@ -606,19 +606,19 @@ func TestRecorderCensorsSensitiveQueryParametersInRequestURLs(t *testing.T) {
 		Header:    http.Header{"Content-Type": {"application/json"}},
 		Body:      []byte(`{}`),
 	})
-	exchange.Response(req.Response{
+	exchange.OnResponse(req.Response{
 		ReceivedAt: time.Unix(3, 0),
 		Protocol:   "HTTP/1.1",
 		Status:     "200 OK",
 		Code:       200,
 		Header:     http.Header{"Content-Type": {"application/json"}},
 	})
-	exchange.Finish(time.Unix(4, 0), nil, false)
+	exchange.OnFinish(time.Unix(4, 0), nil, false)
 	if err := recorder.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	transcript := decompressed(t, path)
+	transcript := decompressFile(t, path)
 	for _, secret := range []string{"url-code", "url-state"} {
 		if strings.Contains(transcript, secret) {
 			t.Errorf("URL secret %q survived censorship:\n%s", secret, transcript)
@@ -642,7 +642,7 @@ func TestARecordedURLWithoutSecretsIsLeftExactlyAsWritten(t *testing.T) {
 	}
 
 	address := "https://example.test/token?grant_type=authorization_code&next=kept"
-	exchange := recorder.Start(req.Request{
+	exchange := recorder.OnRequest(req.Request{
 		StartedAt: time.Unix(2, 0),
 		Method:    http.MethodPost,
 		URL:       address,
@@ -650,19 +650,19 @@ func TestARecordedURLWithoutSecretsIsLeftExactlyAsWritten(t *testing.T) {
 		Header:    http.Header{"Content-Type": {"application/json"}},
 		Body:      []byte(`{}`),
 	})
-	exchange.Response(req.Response{
+	exchange.OnResponse(req.Response{
 		ReceivedAt: time.Unix(3, 0),
 		Protocol:   "HTTP/1.1",
 		Status:     "200 OK",
 		Code:       200,
 		Header:     http.Header{"Content-Type": {"application/json"}},
 	})
-	exchange.Finish(time.Unix(4, 0), nil, false)
+	exchange.OnFinish(time.Unix(4, 0), nil, false)
 	if err := recorder.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	transcript := decompressed(t, path)
+	transcript := decompressFile(t, path)
 	if !strings.Contains(transcript, "> POST "+address+" HTTP/1.1") {
 		t.Errorf("expected the address unchanged, got:\n%s", transcript)
 	}
@@ -729,7 +729,7 @@ func TestAStreamReadToItsOwnEndIsRecordedAsCompleted(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			transcript := decompressed(t, path)
+			transcript := decompressFile(t, path)
 			endAt := strings.Index(transcript, "# exchange 1 end ")
 			if endAt < 0 {
 				t.Fatalf("expected the exchange to end in:\n%s", transcript)

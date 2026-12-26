@@ -72,7 +72,7 @@ func (self *Profiler) run() {
 }
 
 func (self *Profiler) rotate() bool {
-	if self.placedDirectory() == "" {
+	if self.getPlacedDirectory() == "" {
 		return true
 	}
 
@@ -84,7 +84,7 @@ func (self *Profiler) rotate() bool {
 func (self *Profiler) finishSegment() {
 	pprof.StopCPUProfile()
 
-	sessionDirectory := self.placedDirectory()
+	sessionDirectory := self.getPlacedDirectory()
 	if sessionDirectory == "" {
 		return
 	}
@@ -92,7 +92,7 @@ func (self *Profiler) finishSegment() {
 	writeEntry(sessionDirectory, CPUDirectoryName, self.startedAt, ".pprof", self.buffer.Bytes())
 }
 
-func (self *Profiler) placedDirectory() string {
+func (self *Profiler) getPlacedDirectory() string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	return self.sessionDirectory

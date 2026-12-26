@@ -24,16 +24,16 @@ type _tool struct {
 	fallback           CallRendering
 }
 
-func (self _tool) Name() string        { return self.name }
-func (self _tool) Description() string { return self.description }
-func (self _tool) Schema() Schema      { return self.schema }
-func (self _tool) Revision() string    { return self.revision }
-func (self _tool) CompatibleWith(revision string) bool {
+func (self _tool) GetName() string        { return self.name }
+func (self _tool) GetDescription() string { return self.description }
+func (self _tool) GetSchema() Schema      { return self.schema }
+func (self _tool) GetRevision() string    { return self.revision }
+func (self _tool) IsCompatibleWith(revision string) bool {
 	_, isCompatible := self.compatibleRevisions[revision]
 	return isCompatible
 }
-func (self _tool) Concurrent() bool         { return self.parallel }
-func (self _tool) StateKey() string         { return self.stateName }
+func (self _tool) IsConcurrent() bool       { return self.parallel }
+func (self _tool) GetStateKey() string      { return self.stateName }
 func (self _tool) MarksSuccess() bool       { return self.isSuccessMarked }
 func (self _tool) IsRestartable() bool      { return self.isRestartable }
 func (self _tool) StartsInBackground() bool { return self.startsInBackground }
@@ -72,7 +72,7 @@ type _call struct {
 	exec      func(ctx context.Context) (ToolCallResult, error)
 }
 
-func (self _call) Rendering() CallRendering { return self.rendering }
-func (self _call) TimeLimit() time.Duration { return self.timeLimit }
+func (self _call) GetRendering() CallRendering { return self.rendering }
+func (self _call) GetTimeLimit() time.Duration { return self.timeLimit }
 
 func (self _call) Exec(ctx context.Context) (ToolCallResult, error) { return self.exec(ctx) }

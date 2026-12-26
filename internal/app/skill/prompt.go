@@ -16,7 +16,7 @@ type skill struct {
 	Location    string `xml:"location"`
 }
 
-func Context(skills []Skill) string {
+func FormatContext(skills []Skill) string {
 	if len(skills) == 0 {
 		return ""
 	}

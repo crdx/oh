@@ -45,7 +45,7 @@ func Capture(paths shell.Paths, availableSkills []skill.Skill, isRepository bool
 		}
 	}
 
-	return canonicalSnapshot(Snapshot{
+	return canonicaliseSnapshot(Snapshot{
 		Sandbox: Sandbox{
 			DeniedPaths:     paths.Deny,
 			ReadPaths:       paths.Read,
@@ -66,7 +66,7 @@ type State struct {
 }
 
 func NewRestored(current Snapshot, knownEnvironment Snapshot) *State {
-	return &State{state: access.NewRestored(current, knownEnvironment, definition())}
+	return &State{state: access.NewRestored(current, knownEnvironment, buildDefinition())}
 }
 
 func (self *State) Peek() string {
@@ -85,23 +85,23 @@ type Restoration struct {
 }
 
 func Restore(createdEnvironment *Snapshot, events []agent.Event, current Snapshot) (Restoration, error) {
-	current = canonicalSnapshot(current)
+	current = canonicaliseSnapshot(current)
 	knownEnvironment := current
 	isKnown := false
 	if createdEnvironment != nil {
-		knownEnvironment = canonicalSnapshot(*createdEnvironment)
+		knownEnvironment = canonicaliseSnapshot(*createdEnvironment)
 		isKnown = true
 	}
-	if recordedEnvironment, isFound := LastRecorded(events); isFound {
+	if recordedEnvironment, isFound := FindLastRecorded(events); isFound {
 		knownEnvironment = recordedEnvironment
 		isKnown = true
 	}
 
-	change, err := ChangeEvent(knownEnvironment, current)
+	change, err := BuildChangeEvent(knownEnvironment, current)
 	if err != nil {
 		return Restoration{}, err
 	}
-	_, isChanged := Notice(change)
+	_, isChanged := FormatNotices(change)
 
 	return Restoration{
 		State:         NewRestored(current, knownEnvironment),
@@ -111,21 +111,21 @@ func Restore(createdEnvironment *Snapshot, events []agent.Event, current Snapsho
 	}, nil
 }
 
-func definition() access.Definition[Snapshot] {
+func buildDefinition() access.Definition[Snapshot] {
 	return access.Definition[Snapshot]{
-		Clone:    canonicalSnapshot,
+		Clone:    canonicaliseSnapshot,
 		Describe: describeChanges,
 	}
 }
 
-func canonicalSnapshot(snapshot Snapshot) Snapshot {
+func canonicaliseSnapshot(snapshot Snapshot) Snapshot {
 	snapshot.Sandbox = Sandbox{
-		DeniedPaths:     canonicalSet(snapshot.Sandbox.DeniedPaths),
-		ReadPaths:       canonicalSet(snapshot.Sandbox.ReadPaths),
-		WritePaths:      canonicalSet(snapshot.Sandbox.WritePaths),
-		ExecutablePaths: canonicalSet(snapshot.Sandbox.ExecutablePaths),
+		DeniedPaths:     canonicaliseSet(snapshot.Sandbox.DeniedPaths),
+		ReadPaths:       canonicaliseSet(snapshot.Sandbox.ReadPaths),
+		WritePaths:      canonicaliseSet(snapshot.Sandbox.WritePaths),
+		ExecutablePaths: canonicaliseSet(snapshot.Sandbox.ExecutablePaths),
 		PathDirectories: compactOrdered(snapshot.Sandbox.PathDirectories),
-		HomePaths:       canonicalSet(snapshot.Sandbox.HomePaths),
+		HomePaths:       canonicaliseSet(snapshot.Sandbox.HomePaths),
 	}
 	snapshot.Skills = slices.Clone(snapshot.Skills)
 	slices.SortFunc(snapshot.Skills, func(left Skill, right Skill) int {
@@ -138,7 +138,7 @@ func canonicalSnapshot(snapshot Snapshot) Snapshot {
 	return snapshot
 }
 
-func canonicalSet(values []string) []string {
+func canonicaliseSet(values []string) []string {
 	values = slices.Clone(values)
 	slices.Sort(values)
 	return slices.Compact(values)
@@ -158,27 +158,27 @@ func compactOrdered(values []string) []string {
 }
 
 func describeChanges(knownEnvironment Snapshot, current Snapshot) string {
-	return strings.Join(changeNotices(knownEnvironment, current, modelSkillWording), " ")
+	return strings.Join(formatChangeNotices(knownEnvironment, current, modelSkillWording), " ")
 }
 
-func changeNotices(
+func formatChangeNotices(
 	knownEnvironment Snapshot,
 	current Snapshot,
 	wording skillWording,
 ) []string {
 	var notices []string
-	notices = append(notices, setChangeNotices("Sandbox deny entries", knownEnvironment.Sandbox.DeniedPaths, current.Sandbox.DeniedPaths)...)
-	if len(difference(current.Sandbox.DeniedPaths, knownEnvironment.Sandbox.DeniedPaths)) > 0 {
+	notices = append(notices, formatSetChangeNotices("Sandbox deny entries", knownEnvironment.Sandbox.DeniedPaths, current.Sandbox.DeniedPaths)...)
+	if len(subtract(current.Sandbox.DeniedPaths, knownEnvironment.Sandbox.DeniedPaths)) > 0 {
 		notices = append(notices, "Paths denied by grant.deny appear empty and unreadable; treat them as sandbox artefacts.")
 	}
-	notices = append(notices, setChangeNotices("Configured read-only paths", knownEnvironment.Sandbox.ReadPaths, current.Sandbox.ReadPaths)...)
-	notices = append(notices, setChangeNotices("Configured read-write paths", knownEnvironment.Sandbox.WritePaths, current.Sandbox.WritePaths)...)
-	notices = append(notices, setChangeNotices("Configured executable paths", knownEnvironment.Sandbox.ExecutablePaths, current.Sandbox.ExecutablePaths)...)
+	notices = append(notices, formatSetChangeNotices("Configured read-only paths", knownEnvironment.Sandbox.ReadPaths, current.Sandbox.ReadPaths)...)
+	notices = append(notices, formatSetChangeNotices("Configured read-write paths", knownEnvironment.Sandbox.WritePaths, current.Sandbox.WritePaths)...)
+	notices = append(notices, formatSetChangeNotices("Configured executable paths", knownEnvironment.Sandbox.ExecutablePaths, current.Sandbox.ExecutablePaths)...)
 	if !slices.Equal(knownEnvironment.Sandbox.PathDirectories, current.Sandbox.PathDirectories) {
-		notices = append(notices, "Configured PATH directories are now, in order: "+listedOrNone(current.Sandbox.PathDirectories)+".")
+		notices = append(notices, "Configured PATH directories are now, in order: "+joinCodeSpansOrNone(current.Sandbox.PathDirectories)+".")
 	}
-	notices = append(notices, setChangeNotices("Configured home paths", knownEnvironment.Sandbox.HomePaths, current.Sandbox.HomePaths)...)
-	notices = append(notices, skillChangeNotices(knownEnvironment.Skills, current.Skills, wording)...)
+	notices = append(notices, formatSetChangeNotices("Configured home paths", knownEnvironment.Sandbox.HomePaths, current.Sandbox.HomePaths)...)
+	notices = append(notices, formatSkillChangeNotices(knownEnvironment.Skills, current.Skills, wording)...)
 	if knownEnvironment.IsRepository != current.IsRepository {
 		if current.IsRepository {
 			notices = append(notices, "The workspace is now a Git repository.")
@@ -188,8 +188,8 @@ func changeNotices(
 	}
 	if knownEnvironment.PortHostname != current.PortHostname {
 		notices = append(notices,
-			"Host-facing URLs for forwarded sandbox ports now use "+markdown.CodeSpan(current.PortHostname)+
-				" instead of "+markdown.CodeSpan(knownEnvironment.PortHostname)+".",
+			"Host-facing URLs for forwarded sandbox ports now use "+markdown.FormatCodeSpan(current.PortHostname)+
+				" instead of "+markdown.FormatCodeSpan(knownEnvironment.PortHostname)+".",
 		)
 	}
 	if current.WireLogPath != "" && knownEnvironment.WireLogPath != current.WireLogPath {
@@ -197,28 +197,28 @@ func changeNotices(
 		if previousPath == "" {
 			previousPath = "wire.http.zst"
 		}
-		notices = append(notices, "The wire log moved from "+markdown.CodeSpan(previousPath)+" to "+markdown.CodeSpan(current.WireLogPath)+" in this session directory.")
+		notices = append(notices, "The wire log moved from "+markdown.FormatCodeSpan(previousPath)+" to "+markdown.FormatCodeSpan(current.WireLogPath)+" in this session directory.")
 	}
 	return notices
 }
 
-func setChangeNotices(subject string, knownValues []string, current []string) []string {
-	removedValues := difference(knownValues, current)
-	addedValues := difference(current, knownValues)
+func formatSetChangeNotices(subject string, knownValues []string, current []string) []string {
+	removedValues := subtract(knownValues, current)
+	addedValues := subtract(current, knownValues)
 	slices.Sort(removedValues)
 	slices.Sort(addedValues)
 
 	var notices []string
 	if len(addedValues) > 0 {
-		notices = append(notices, subject+" added: "+listed(addedValues)+".")
+		notices = append(notices, subject+" added: "+joinCodeSpans(addedValues)+".")
 	}
 	if len(removedValues) > 0 {
-		notices = append(notices, subject+" removed: "+listed(removedValues)+".")
+		notices = append(notices, subject+" removed: "+joinCodeSpans(removedValues)+".")
 	}
 	return notices
 }
 
-func difference(left []string, right []string) []string {
+func subtract(left []string, right []string) []string {
 	rightValues := make(map[string]struct{}, len(right))
 	for _, value := range right {
 		rightValues[value] = struct{}{}
@@ -233,22 +233,22 @@ func difference(left []string, right []string) []string {
 	return differentValues
 }
 
-func listed(values []string) string {
+func joinCodeSpans(values []string) string {
 	markedValues := make([]string, len(values))
 	for index, value := range values {
-		markedValues[index] = markdown.CodeSpan(value)
+		markedValues[index] = markdown.FormatCodeSpan(value)
 	}
 	return strings.Join(markedValues, ", ")
 }
 
-func listedOrNone(values []string) string {
+func joinCodeSpansOrNone(values []string) string {
 	if len(values) == 0 {
 		return "none"
 	}
-	return listed(values)
+	return joinCodeSpans(values)
 }
 
-func skillChangeNotices(
+func formatSkillChangeNotices(
 	knownSkills []Skill,
 	current []Skill,
 	wording skillWording,
@@ -302,7 +302,7 @@ var (
 )
 
 func identifySkill(foundSkill Skill) string {
-	return markdown.CodeSpan(foundSkill.Name) + " at " + markdown.CodeSpan(foundSkill.Location)
+	return markdown.FormatCodeSpan(foundSkill.Name) + " at " + markdown.FormatCodeSpan(foundSkill.Location)
 }
 
 func describeSkill(foundSkill Skill) string {
@@ -310,11 +310,11 @@ func describeSkill(foundSkill Skill) string {
 }
 
 func identifySkillChange(previous Skill, current Skill) string {
-	identity := markdown.CodeSpan(current.Name)
+	identity := markdown.FormatCodeSpan(current.Name)
 	if previous.Name != current.Name {
-		identity = markdown.CodeSpan(previous.Name) + " is now " + identity
+		identity = markdown.FormatCodeSpan(previous.Name) + " is now " + identity
 	}
-	return identity + " at " + markdown.CodeSpan(current.Location)
+	return identity + " at " + markdown.FormatCodeSpan(current.Location)
 }
 
 func describeSkillChange(previous Skill, current Skill) string {
@@ -332,10 +332,10 @@ type eventState struct {
 	Current          Snapshot `json:"current"`
 }
 
-func ChangeEvent(knownEnvironment Snapshot, current Snapshot) (agent.Event, error) {
+func BuildChangeEvent(knownEnvironment Snapshot, current Snapshot) (agent.Event, error) {
 	state, err := json.Marshal(eventState{
-		KnownEnvironment: canonicalSnapshot(knownEnvironment),
-		Current:          canonicalSnapshot(current),
+		KnownEnvironment: canonicaliseSnapshot(knownEnvironment),
+		Current:          canonicaliseSnapshot(current),
 	})
 	if err != nil {
 		return agent.Event{}, err
@@ -348,33 +348,33 @@ func decodeEvent(event agent.Event) (eventState, error) {
 	if err := json.Unmarshal(event.State, &state); err != nil {
 		return eventState{}, err
 	}
-	state.KnownEnvironment = canonicalSnapshot(state.KnownEnvironment)
-	state.Current = canonicalSnapshot(state.Current)
+	state.KnownEnvironment = canonicaliseSnapshot(state.KnownEnvironment)
+	state.Current = canonicaliseSnapshot(state.Current)
 	return state, nil
 }
 
-func LastRecorded(events []agent.Event) (Snapshot, bool) {
-	return access.LastRecorded(events, Change, func(event agent.Event) (Snapshot, error) {
+func FindLastRecorded(events []agent.Event) (Snapshot, bool) {
+	return access.FindLastRecorded(events, Change, func(event agent.Event) (Snapshot, error) {
 		state, err := decodeEvent(event)
 		return state.Current, err
 	})
 }
 
-func Notice(event agent.Event) ([]string, bool) {
-	return notices(event, userSkillWording)
+func FormatNotices(event agent.Event) ([]string, bool) {
+	return formatNotices(event, userSkillWording)
 }
 
 const modelIntroduction = "The session environment changed since this conversation last ran. This is what changed:"
 
-func ModelNotice(event agent.Event) ([]string, bool) {
-	modelNotices, isSaid := notices(event, modelSkillWording)
+func FormatModelNotices(event agent.Event) ([]string, bool) {
+	modelNotices, isSaid := formatNotices(event, modelSkillWording)
 	if !isSaid {
 		return nil, false
 	}
 	return append([]string{modelIntroduction}, modelNotices...), true
 }
 
-func notices(event agent.Event, wording skillWording) ([]string, bool) {
+func formatNotices(event agent.Event, wording skillWording) ([]string, bool) {
 	if event.Kind != Change {
 		return nil, false
 	}
@@ -382,11 +382,11 @@ func notices(event agent.Event, wording skillWording) ([]string, bool) {
 	if err != nil {
 		return nil, false
 	}
-	changeDescriptions := changeNotices(state.KnownEnvironment, state.Current, wording)
+	changeDescriptions := formatChangeNotices(state.KnownEnvironment, state.Current, wording)
 	return changeDescriptions, len(changeDescriptions) > 0
 }
 
-func sandboxEqual(left Sandbox, right Sandbox) bool {
+func areSandboxesEqual(left Sandbox, right Sandbox) bool {
 	return slices.Equal(left.DeniedPaths, right.DeniedPaths) &&
 		slices.Equal(left.ReadPaths, right.ReadPaths) &&
 		slices.Equal(left.WritePaths, right.WritePaths) &&
@@ -395,7 +395,7 @@ func sandboxEqual(left Sandbox, right Sandbox) bool {
 		slices.Equal(left.HomePaths, right.HomePaths)
 }
 
-func Summary(event agent.Event) (string, bool) {
+func Summarise(event agent.Event) (string, bool) {
 	if event.Kind != Change {
 		return "", false
 	}
@@ -405,7 +405,7 @@ func Summary(event agent.Event) (string, bool) {
 	}
 
 	var subjects []string
-	if !sandboxEqual(state.KnownEnvironment.Sandbox, state.Current.Sandbox) {
+	if !areSandboxesEqual(state.KnownEnvironment.Sandbox, state.Current.Sandbox) {
 		subjects = append(subjects, "sandbox")
 	}
 	if !slices.Equal(state.KnownEnvironment.Skills, state.Current.Skills) {

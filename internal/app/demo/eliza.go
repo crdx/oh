@@ -102,7 +102,7 @@ var loadScript = sync.OnceValues(func() (*script, error) {
 })
 
 func parseScript(source string) (*script, error) {
-	nodes, err := parseNodes(scriptTokens(source))
+	nodes, err := parseNodes(splitScriptTokens(source))
 	if err != nil {
 		return nil, err
 	}
@@ -147,7 +147,7 @@ func parseScript(source string) (*script, error) {
 	return self, nil
 }
 
-func scriptTokens(source string) []string {
+func splitScriptTokens(source string) []string {
 	var tokens []string
 
 	var current strings.Builder
@@ -258,7 +258,7 @@ func buildRule(list *node) (*rule, error) {
 			return nil, fmt.Errorf("%s names no tags", self.key)
 		}
 
-		self.tags = markedWords(list.children[at+1], tagMark)
+		self.tags = listMarkedWords(list.children[at+1], tagMark)
 		at += 2
 	}
 
@@ -268,7 +268,7 @@ func buildRule(list *node) (*rule, error) {
 			return nil, fmt.Errorf("%s carries something that is not a rule", self.key)
 		}
 
-		if key, isRedirect := redirectedKey(child); isRedirect {
+		if key, isRedirect := findRedirectedKey(child); isRedirect {
 			self.redirect = key
 			continue
 		}
@@ -308,9 +308,9 @@ func buildPattern(list *node) []patternPart {
 	for _, child := range list.children {
 		switch {
 		case child.isList && len(child.children) > 0 && strings.HasPrefix(child.children[0].atom, choiceMark):
-			parts = append(parts, patternPart{kind: choicePart, words: markedWords(child, choiceMark)})
+			parts = append(parts, patternPart{kind: choicePart, words: listMarkedWords(child, choiceMark)})
 		case child.isList:
-			parts = append(parts, patternPart{kind: tagPart, words: markedWords(child, tagMark)})
+			parts = append(parts, patternPart{kind: tagPart, words: listMarkedWords(child, tagMark)})
 		default:
 			count, err := strconv.Atoi(child.atom)
 			switch {
@@ -328,7 +328,7 @@ func buildPattern(list *node) []patternPart {
 }
 
 func buildReassembly(list *node) reassembly {
-	if key, isRedirect := redirectedKey(list); isRedirect {
+	if key, isRedirect := findRedirectedKey(list); isRedirect {
 		return reassembly{redirect: key}
 	}
 
@@ -337,13 +337,13 @@ func buildReassembly(list *node) reassembly {
 	}
 
 	if list.children[0].atom == rewriteWord && len(list.children) == 3 {
-		key, isRedirect := redirectedKey(list.children[2])
+		key, isRedirect := findRedirectedKey(list.children[2])
 		if isRedirect {
-			return reassembly{rewrite: atoms(list.children[1]), rewriteKey: key}
+			return reassembly{rewrite: listAtoms(list.children[1]), rewriteKey: key}
 		}
 	}
 
-	return reassembly{words: atoms(list)}
+	return reassembly{words: listAtoms(list)}
 }
 
 func buildMemories(list *node) (string, []transform, error) {
@@ -367,14 +367,14 @@ func buildMemories(list *node) (string, []transform, error) {
 
 		memories = append(memories, transform{
 			pattern:      buildPattern(&node{isList: true, children: child.children[:divide]}),
-			reassemblies: []reassembly{{words: atoms(&node{isList: true, children: child.children[divide+1:]})}},
+			reassemblies: []reassembly{{words: listAtoms(&node{isList: true, children: child.children[divide+1:]})}},
 		})
 	}
 
 	return list.children[1].atom, memories, nil
 }
 
-func redirectedKey(list *node) (string, bool) {
+func findRedirectedKey(list *node) (string, bool) {
 	if !list.isList || len(list.children) == 0 || list.children[0].isList {
 		return "", false
 	}
@@ -392,8 +392,8 @@ func redirectedKey(list *node) (string, bool) {
 	return "", false
 }
 
-func markedWords(list *node, mark string) []string {
-	words := atoms(list)
+func listMarkedWords(list *node, mark string) []string {
+	words := listAtoms(list)
 	if len(words) == 0 {
 		return nil
 	}
@@ -406,7 +406,7 @@ func markedWords(list *node, mark string) []string {
 	return words
 }
 
-func atoms(list *node) []string {
+func listAtoms(list *node) []string {
 	words := make([]string, 0, len(list.children))
 
 	for _, child := range list.children {
@@ -419,7 +419,7 @@ func atoms(list *node) []string {
 }
 
 func joinAtoms(nodes []*node) string {
-	return strings.Join(atoms(&node{isList: true, children: nodes}), " ")
+	return strings.Join(listAtoms(&node{isList: true, children: nodes}), " ")
 }
 
 type outcome int
@@ -460,7 +460,7 @@ func (self *doctor) Reply(sentence string) string {
 			return memory
 		}
 
-		return self.none(words)
+		return self.replyWithLastResort(words)
 	}
 
 	for range redirectLimit {
@@ -473,7 +473,7 @@ func (self *doctor) Reply(sentence string) string {
 
 		found, isKnown := self.script.rules[key]
 		if !isKnown {
-			return self.confusion()
+			return self.getConfusion()
 		}
 
 		self.remember(key, words)
@@ -485,7 +485,7 @@ func (self *doctor) Reply(sentence string) string {
 			return strings.Join(reply, " ")
 
 		case inapplicable:
-			return self.confusion()
+			return self.getConfusion()
 
 		case linkedKey:
 			words = reply
@@ -493,12 +493,12 @@ func (self *doctor) Reply(sentence string) string {
 
 		case nextKey:
 			if len(keystack) == 0 {
-				return self.none(words)
+				return self.replyWithLastResort(words)
 			}
 		}
 	}
 
-	return self.none(words)
+	return self.replyWithLastResort(words)
 }
 
 func (self *doctor) transform(found *rule, words []string) ([]string, string, outcome) {
@@ -530,9 +530,9 @@ func (self *doctor) transform(found *rule, words []string) ([]string, string, ou
 	return assemble(choice.words, groups), "", completed
 }
 
-func (self *doctor) none(words []string) string {
+func (self *doctor) replyWithLastResort(words []string) string {
 	if self.script.lastResort == nil {
-		return self.confusion()
+		return self.getConfusion()
 	}
 
 	reply, _, _ := self.transform(self.script.lastResort, words)
@@ -540,7 +540,7 @@ func (self *doctor) none(words []string) string {
 	return strings.Join(reply, " ")
 }
 
-func (self *doctor) confusion() string {
+func (self *doctor) getConfusion() string {
 	return confusions[self.count-1]
 }
 
@@ -552,7 +552,7 @@ func (self *doctor) remember(key string, words []string) {
 		return
 	}
 
-	entry := self.script.memories[hash(lastChunkAsBCD(words[len(words)-1]), memoryBits)]
+	entry := self.script.memories[hash(encodeLastChunkAsBCD(words[len(words)-1]), memoryBits)]
 
 	groups, hasMatch := self.script.matchPattern(entry.pattern, words)
 	if !hasMatch {
@@ -570,7 +570,7 @@ func stack(keystack []string, key string, rank int, topRank int) ([]string, int)
 	return append(keystack, key), topRank
 }
 
-func (self *rule) spelling(word string) string {
+func (self *rule) spell(word string) string {
 	if self.substitute == "" {
 		return word
 	}
@@ -609,7 +609,7 @@ func (self *script) scan(tokens []string) ([]string, []string) {
 			keystack, topRank = stack(keystack, token, found.rank, topRank)
 		}
 
-		words = append(words, found.spelling(token))
+		words = append(words, found.spell(token))
 	}
 
 	return words, keystack
@@ -861,7 +861,7 @@ func asksSomething(words []string) bool {
 		return false
 	}
 
-	openingWord := bareWord(words[0])
+	openingWord := stripWord(words[0])
 
 	if slices.Contains(questionOpenings, openingWord) {
 		return true
@@ -872,15 +872,15 @@ func asksSomething(words []string) bool {
 	}
 
 	if slices.Contains(questionPrepositions, openingWord) &&
-		slices.Contains(interrogatives, bareWord(words[1])) {
+		slices.Contains(interrogatives, stripWord(words[1])) {
 		return true
 	}
 
-	return slices.Contains(pronouns, bareWord(words[len(words)-1])) &&
-		slices.Contains(questionOpenings, bareWord(words[len(words)-2]))
+	return slices.Contains(pronouns, stripWord(words[len(words)-1])) &&
+		slices.Contains(questionOpenings, stripWord(words[len(words)-2]))
 }
 
-func bareWord(word string) string {
+func stripWord(word string) string {
 	return strings.ToLower(strings.Trim(word, ".,-"))
 }
 
@@ -919,7 +919,7 @@ var hollerithEncoding = func() [256]byte {
 	return table
 }()
 
-func lastChunkAsBCD(word string) uint64 {
+func encodeLastChunkAsBCD(word string) uint64 {
 	const (
 		cellWidth      = 6
 		characterWidth = 6

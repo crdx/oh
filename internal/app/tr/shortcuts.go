@@ -15,7 +15,7 @@ type ShortcutAction struct {
 	Text    string
 }
 
-func key(keys string, text string) Shortcut {
+func buildKey(keys string, text string) Shortcut {
 	return Shortcut{Keys: keys, Actions: []ShortcutAction{{Text: text}}}
 }
 
@@ -26,7 +26,7 @@ func when(keys string, context string, text string) Shortcut {
 	return Shortcut{Keys: keys, Actions: []ShortcutAction{{Context: context, Text: text}}}
 }
 
-func section(heading string, entries ...Shortcut) ShortcutSection {
+func buildSection(heading string, entries ...Shortcut) ShortcutSection {
 	result := ShortcutSection{Heading: heading}
 	positions := make(map[string]int)
 	for _, entry := range entries {

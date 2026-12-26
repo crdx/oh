@@ -20,7 +20,7 @@ func enableColor(t *testing.T) {
 func TestAnErrorIsMarkedCapitalisedAndIndented(t *testing.T) {
 	t.Cleanup(Init(&strings.Builder{}))
 
-	got := Error(errors.New("first failure\nsecond failure"))
+	got := FormatError(errors.New("first failure\nsecond failure"))
 	want := "✗ First failure\n  Second failure"
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
@@ -30,11 +30,11 @@ func TestAnErrorIsMarkedCapitalisedAndIndented(t *testing.T) {
 func TestAnErrorUsesTheFailureStyle(t *testing.T) {
 	enableColor(t)
 
-	got := Error(errors.New("failed"))
-	if Plain(got) != "✗ Failed" {
+	got := FormatError(errors.New("failed"))
+	if Strip(got) != "✗ Failed" {
 		t.Errorf("got %q", got)
 	}
-	if got == Plain(got) {
+	if got == Strip(got) {
 		t.Errorf("the error was not styled: %q", got)
 	}
 }
@@ -46,7 +46,7 @@ func TestAWarningIsPrefixedAndUsesTheWarningStyle(t *testing.T) {
 	WriteWarningf(&output, "%s is %d", "answer", 42)
 
 	got := output.String()
-	if Plain(got) != "warning: answer is 42\n" {
+	if Strip(got) != "warning: answer is 42\n" {
 		t.Errorf("got %q", got)
 	}
 	if got != Warning("warning: answer is 42")+"\n" {
@@ -57,7 +57,7 @@ func TestAWarningIsPrefixedAndUsesTheWarningStyle(t *testing.T) {
 func TestApplyingAThemeChangesExistingStyles(t *testing.T) {
 	enableColor(t)
 
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Dark.Accent = "#010203"
 	theme.Dark.UserBackground = "#040506"
 	theme.Dark.NoteBackground = "#070809"
@@ -189,7 +189,7 @@ func TestEveryStyleFollowsItsOwnPaletteRole(t *testing.T) {
 func TestAThemeCanUseTheTerminalDefault(t *testing.T) {
 	enableColor(t)
 
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Dark.Accent = ""
 	t.Cleanup(ApplyTheme(theme))
 
@@ -213,7 +213,7 @@ func TestDisabledCapabilitiesTakeTheMutedColour(t *testing.T) {
 }
 
 func TestAToolAppearanceCanConfigureItsNameAndPaints(t *testing.T) {
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Tool["skill"] = ToolEntry{Default: ToolAppearance{
 		Name:  "consult-chart",
 		Paint: "#010203 bold",
@@ -221,7 +221,7 @@ func TestAToolAppearanceCanConfigureItsNameAndPaints(t *testing.T) {
 	}}
 	t.Cleanup(ApplyTheme(theme))
 
-	name, nameStyle, focusStyle := ToolCallAppearance("skill", "read")
+	name, nameStyle, focusStyle := ResolveToolCallAppearance("skill", "read")
 	if name != "consult-chart" {
 		t.Errorf("got name %q", name)
 	}
@@ -236,7 +236,7 @@ func TestAToolAppearanceCanConfigureItsNameAndPaints(t *testing.T) {
 func TestAnUnknownToolAppearanceUsesItsCallDefaults(t *testing.T) {
 	enableColor(t)
 
-	name, nameStyle, focusStyle := ToolCallAppearance("custom", "inspect")
+	name, nameStyle, focusStyle := ResolveToolCallAppearance("custom", "inspect")
 	if name != "inspect" || nameStyle("call") != Call("call") {
 		t.Errorf("got %q and %q", name, nameStyle("call"))
 	}
@@ -265,7 +265,7 @@ func TestEveryActionOfAToolThatSetsNoPaintUsesNormalPaint(t *testing.T) {
 		"forward_remove",
 		"forward_list",
 	} {
-		_, nameStyle, _ := ToolCallAppearance(kind, "")
+		_, nameStyle, _ := ResolveToolCallAppearance(kind, "")
 		if got, want := nameStyle("call"), Normal("call"); got != want {
 			t.Errorf("%s used %q, want normal paint %q", kind, got, want)
 		}
@@ -289,7 +289,7 @@ func TestAUserMessageHasABackgroundThatSurvivesInnerStyles(t *testing.T) {
 		t.Errorf("expected the background to resume after the inner style, got %q", got)
 	}
 
-	if plain := Plain(got); plain != "before inside after" {
+	if plain := Strip(got); plain != "before inside after" {
 		t.Errorf("expected the message text unchanged, got %q", plain)
 	}
 }
@@ -297,7 +297,7 @@ func TestAUserMessageHasABackgroundThatSurvivesInnerStyles(t *testing.T) {
 func TestAStyleOverAnotherResumesWhereTheInnerOneReset(t *testing.T) {
 	enableColor(t)
 
-	opening := "\x1b[" + foregroundSequence(DefaultTheme().Dark.Accent) + "m"
+	opening := "\x1b[" + buildForegroundSequence(GetDefaultTheme().Dark.Accent) + "m"
 	got := ChosenRow.Over("row " + Qualifier("note") + " tail")
 
 	if count := strings.Count(got, opening); count != 2 {
@@ -308,7 +308,7 @@ func TestAStyleOverAnotherResumesWhereTheInnerOneReset(t *testing.T) {
 		t.Errorf("expected nothing opened at the very end, got %q", got)
 	}
 
-	if plain := Plain(got); plain != "row note tail" {
+	if plain := Strip(got); plain != "row note tail" {
 		t.Errorf("expected the row's text unchanged, got %q", plain)
 	}
 }
@@ -324,8 +324,8 @@ func TestAStyleOverAnotherPaintsNothingWhereNothingIsPainted(t *testing.T) {
 func TestAForcedStyleOverridesInnerColoursWithoutDroppingLinksOrDecorations(t *testing.T) {
 	enableColor(t)
 
-	opening, closing, _ := ChosenRow.sequences()
-	innerOpening, _, _ := LowPrice.sequences()
+	opening, closing, _ := ChosenRow.splitSequences()
+	innerOpening, _, _ := LowPrice.splitSequences()
 	const hyperlinkOpening = "\x1b]8;;https://example.test/model\x1b\\"
 	const hyperlinkClosing = "\x1b]8;;\x1b\\"
 	text := "\x1b[3mrow " + LowPrice(hyperlinkOpening+"cost"+hyperlinkClosing) + " tail"
@@ -340,7 +340,7 @@ func TestAForcedStyleOverridesInnerColoursWithoutDroppingLinksOrDecorations(t *t
 	if !strings.HasPrefix(got, opening) || !strings.HasSuffix(got, closing) {
 		t.Errorf("the forced style was not closed around the row: %q", got)
 	}
-	if got := Plain(got); got != "row cost tail" {
+	if got := Strip(got); got != "row cost tail" {
 		t.Errorf("the row's text changed: %q", got)
 	}
 }
@@ -349,7 +349,7 @@ func TestAForcedStylePreservesNonStyleEscapeSequences(t *testing.T) {
 	enableColor(t)
 
 	const text = "before\x1b[2C\x1b]66;s=2;big\x1b\\after"
-	opening, closing, _ := ChosenRow.sequences()
+	opening, closing, _ := ChosenRow.splitSequences()
 	if got, want := ChosenRow.ForceOver(text), opening+text+closing; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -377,7 +377,7 @@ func TestItalicTextStylesAreItalic(t *testing.T) {
 		if !strings.Contains(got, "\x1b[3m") {
 			t.Errorf("expected italic %s, got %q", name, got)
 		}
-		if plain := Plain(got); plain != "looking here" {
+		if plain := Strip(got); plain != "looking here" {
 			t.Errorf("expected the %s text unchanged, got %q", name, plain)
 		}
 	}
@@ -398,10 +398,10 @@ func TestPreviewHintsAreDim(t *testing.T) {
 
 func TestPlainKeepsTextCarriedByTheTextSizingProtocol(t *testing.T) {
 	sized := "\x1b]66;s=2:w=2;🐟\x1b\\"
-	if got := Plain("before " + sized + " after"); got != "before 🐟 after" {
+	if got := Strip("before " + sized + " after"); got != "before 🐟 after" {
 		t.Errorf("got %q, want the visible text", got)
 	}
-	if got := Width(sized); got != 4 {
+	if got := MeasureWidth(sized); got != 4 {
 		t.Errorf("width = %d, want 4", got)
 	}
 }
@@ -460,7 +460,7 @@ func TestJoinDropsEmptyPartsAndSpacesTheRest(t *testing.T) {
 func TestLinesPaintsEveryLineOnItsOwn(t *testing.T) {
 	enableColor(t)
 
-	if got, want := Failure.Lines("remote: one\nremote: two"), Failure("remote: one")+"\n"+Failure("remote: two"); got != want {
+	if got, want := Failure.RenderLines("remote: one\nremote: two"), Failure("remote: one")+"\n"+Failure("remote: two"); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -478,7 +478,7 @@ func TestAGradientPaintsEveryCharacterOnItsWayFromOneColourToTheOther(t *testing
 
 	painted := Simulation("Simulation")
 
-	if got := Plain(painted); got != "Simulation" {
+	if got := Strip(painted); got != "Simulation" {
 		t.Errorf("the gradient drew %q", got)
 	}
 	if !strings.Contains(painted, "\x1b["+italicCode+";") {
@@ -486,14 +486,14 @@ func TestAGradientPaintsEveryCharacterOnItsWayFromOneColourToTheOther(t *testing
 	}
 
 	gradient := simulationGradients[DarkBackground]
-	if !strings.Contains(painted, sequenceFor(gradient.from)) {
+	if !strings.Contains(painted, formatColourSequence(gradient.from)) {
 		t.Errorf("the gradient does not start at %v: %q", gradient.from, painted)
 	}
-	if !strings.Contains(painted, sequenceFor(gradient.to)) {
+	if !strings.Contains(painted, formatColourSequence(gradient.to)) {
 		t.Errorf("the gradient does not end at %v: %q", gradient.to, painted)
 	}
-	if Width(painted) != len("Simulation") {
-		t.Errorf("the gradient measures %d cells", Width(painted))
+	if MeasureWidth(painted) != len("Simulation") {
+		t.Errorf("the gradient measures %d cells", MeasureWidth(painted))
 	}
 }
 
@@ -512,7 +512,7 @@ func TestEveryForwardKindHasItsOwnDefaultName(t *testing.T) {
 		"forward_remove": "close",
 		"forward_list":   "list",
 	} {
-		if name, _, _ := ToolCallAppearance(kind, "recorded"); name != want {
+		if name, _, _ := ResolveToolCallAppearance(kind, "recorded"); name != want {
 			t.Errorf("%s is named %q, want %q", kind, name, want)
 		}
 	}
@@ -521,7 +521,7 @@ func TestEveryForwardKindHasItsOwnDefaultName(t *testing.T) {
 func TestAnActionInheritsItsToolsPaintsAndIsNamedAfterItself(t *testing.T) {
 	enableColor(t)
 
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Tool["tool"] = ToolEntry{
 		Default: ToolAppearance{Name: "whole", Paint: "danger", Focus: "info"},
 		Actions: map[string]ToolAppearance{
@@ -542,7 +542,7 @@ func TestAnActionInheritsItsToolsPaintsAndIsNamedAfterItself(t *testing.T) {
 		"tool_stop": {name: "halt", paint: Failure, focus: Info},
 		"tool_look": {name: "look", paint: Normal, focus: Info},
 	} {
-		name, nameStyle, focusStyle := ToolCallAppearance(kind, "recorded")
+		name, nameStyle, focusStyle := ResolveToolCallAppearance(kind, "recorded")
 		if name != want.name {
 			t.Errorf("%s is named %q, want %q", kind, name, want.name)
 		}
@@ -556,7 +556,7 @@ func TestAnActionInheritsItsToolsPaintsAndIsNamedAfterItself(t *testing.T) {
 }
 
 func TestNoBuiltInToolHasAnActionNamedLikeItsDefault(t *testing.T) {
-	for tool, entry := range DefaultTheme().Tool {
+	for tool, entry := range GetDefaultTheme().Tool {
 		for action := range entry.Actions {
 			switch action {
 			case toolDefaultKey, toolNameKey, toolPaintKey, toolFocusKey:
@@ -567,10 +567,10 @@ func TestNoBuiltInToolHasAnActionNamedLikeItsDefault(t *testing.T) {
 }
 
 func TestAThemeCannotBeChangedThroughAClone(t *testing.T) {
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Tool["task"].Actions["restart"] = ToolAppearance{Name: "launch"}
 
-	if got := DefaultTheme().Tool["task"].Actions["restart"].Name; got != "restart" {
+	if got := GetDefaultTheme().Tool["task"].Actions["restart"].Name; got != "restart" {
 		t.Errorf("a change to a copy reached the built-in theme: %q", got)
 	}
 }
@@ -600,8 +600,8 @@ func TestEveryBuiltInToolKindKeepsItsNameAndPaint(t *testing.T) {
 		"lookup":          {Name: "lookup", Paint: "info"},
 	}
 
-	theme := DefaultTheme()
-	resolved := theme.Tool.Resolved()
+	theme := GetDefaultTheme()
+	resolved := theme.Tool.Resolve()
 	for kind, appearance := range want {
 		if got := resolved[kind]; got != appearance {
 			t.Errorf("%s resolves to %+v, want %+v", kind, got, appearance)
@@ -610,8 +610,8 @@ func TestEveryBuiltInToolKindKeepsItsNameAndPaint(t *testing.T) {
 }
 
 func TestDefaultToolLabelsDoNotStartWithUppercaseLetters(t *testing.T) {
-	theme := DefaultTheme()
-	for kind, appearance := range theme.Tool.Resolved() {
+	theme := GetDefaultTheme()
+	for kind, appearance := range theme.Tool.Resolve() {
 		letter, _ := utf8.DecodeRuneInString(string(appearance.Name))
 		if unicode.IsUpper(letter) {
 			t.Errorf("%s starts with an uppercase label %q", kind, appearance.Name)

@@ -55,12 +55,12 @@ func TestInProcessBackgroundCustomToolCompletionWakesTheModel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	toolboxTools, err := backgroundTools(append(customTools, task.New(tasksManager)), backgroundOptions{
+	toolboxTools, err := buildBackgroundTools(append(customTools, task.New(tasksManager)), backgroundOptions{
 		settings: settings,
 		manager:  tasksManager,
 		isYolo:   true,
 		policyFor: func(name string) func(context.Context, string) (any, error) {
-			return taskPolicyFor(name, "a", "", shell.Roots{}, nil, nil, true)
+			return buildTaskPolicy(name, "a", "", shell.Roots{}, nil, nil, true)
 		},
 	})
 	if err != nil {
@@ -75,7 +75,7 @@ func TestInProcessBackgroundCustomToolCompletionWakesTheModel(t *testing.T) {
 	self.tasksDoWake = true
 
 	controller, terminal := ptytest.OpenSized(t, interactiveColumns, interactiveRows)
-	restoreTerminal, err := tty.Raw(terminal, terminal)
+	restoreTerminal, err := tty.EnterRaw(terminal, terminal)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,16 +96,16 @@ func TestInProcessBackgroundCustomToolCompletionWakesTheModel(t *testing.T) {
 		exited:     make(chan error, 1),
 	}
 	go func() {
-		interaction.Run(keyboard, self.nextRefresh, interaction.Handler{
-			GetTurnEvents: func() <-chan turn.Event { return self.currentTurn.Events() },
-			OnTurn:        self.takeTurn,
-			OnTurnFinished: func() bool {
-				self.finish()
+		interaction.Run(keyboard, self.getNextRefresh, interaction.Handler{
+			GetTurnEvents: func() <-chan turn.Event { return self.currentTurn.GetEvents() },
+			OnTurn:        self.onTurn,
+			OnTurnEnd: func() bool {
+				self.onTurnEnd()
 				return provider.turn.Load() < 3
 			},
-			TaskChanges:    self.taskChanges(),
-			OnTasksChanged: self.tasksChanged,
-			OnDraw:         func() { self.drawAfterEvent(inputLine) },
+			TaskChanges:  self.getTaskChanges(),
+			OnTaskChange: self.onTaskChange,
+			OnDraw:       func() { self.onDraw(inputLine) },
 		})
 		session.exited <- nil
 	}()

@@ -4,7 +4,7 @@ import "context"
 
 type managedKey struct{}
 
-func Managed(ctx context.Context) bool {
+func IsManaged(ctx context.Context) bool {
 	isManaged, _ := ctx.Value(managedKey{}).(bool)
 	return isManaged
 }

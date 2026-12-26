@@ -38,7 +38,7 @@ func TestAStartupEventKeepsItsFactsForReplay(t *testing.T) {
 			t.Errorf("startup facts %s did not contain %s", facts, fact)
 		}
 	}
-	got := style.Plain(RenderEvent(event, 80, false))
+	got := style.Strip(RenderEvent(event, 80, false))
 	want := "Agent tame-impala 🦌 ready in 12ms on Friday, 2 October 2026 with 5 skills ⧸ 4 snippets ⧸ ~13Kt context ⧸ oh.toml: ui.currency, grant.write."
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
@@ -68,7 +68,7 @@ func TestALocalConfigAddsAnAccentSeparatorAndMutableFileColour(t *testing.T) {
 }
 
 func TestAnEmptyLocalConfigShowsAsEmpty(t *testing.T) {
-	line := style.Plain(RenderBanner(time.Millisecond, false, Info{
+	line := style.Strip(RenderBanner(time.Millisecond, false, Info{
 		LocalConfig: &LocalConfig{Name: "oh.toml"},
 	}, 80, false))
 	want := "Agent ready in 1ms with 0 skills ⧸ 0 snippets ⧸ 0t context ⧸ oh.toml: (empty)."
@@ -87,13 +87,13 @@ func TestCommandLineSettingsFollowTheLocalConfig(t *testing.T) {
 	if fact := `"command_line":["grant.read","ui.currency"]`; !strings.Contains(string(event.State), fact) {
 		t.Errorf("startup facts %s did not contain %s", event.State, fact)
 	}
-	got := style.Plain(RenderEvent(event, 80, false))
+	got := style.Strip(RenderEvent(event, 80, false))
 	want := "Agent ready in 1ms with 0 skills ⧸ 0 snippets ⧸ 0t context ⧸ oh.toml: ui.currency ⧸ --set: grant.read, ui.currency."
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 
-	alone := style.Plain(RenderBanner(time.Millisecond, false, Info{CommandLine: []string{"grant.read"}}, 80, false))
+	alone := style.Strip(RenderBanner(time.Millisecond, false, Info{CommandLine: []string{"grant.read"}}, 80, false))
 	if want := "Agent ready in 1ms with 0 skills ⧸ 0 snippets ⧸ 0t context ⧸ --set: grant.read."; alone != want {
 		t.Errorf("got %q, want %q", alone, want)
 	}
@@ -112,7 +112,7 @@ func TestTookReportsTheScaleAStartupHappensOn(t *testing.T) {
 		12 * time.Millisecond:   "12ms",
 		1500 * time.Millisecond: "1.5s",
 	} {
-		if got := timeTaken(elapsed); got != want {
+		if got := formatTimeTaken(elapsed); got != want {
 			t.Errorf("took(%v) = %q, want %q", elapsed, got, want)
 		}
 	}
@@ -131,7 +131,7 @@ func TestStartupQuantitiesPutOnlyTheirNumbersInTheNormalForeground(t *testing.T)
 	} {
 		t.Run(name, func(t *testing.T) {
 			var line startupLine
-			line.quantity(test.quantity, test.unitNormal)
+			line.writeQuantity(test.quantity, test.unitNormal)
 			if got := line.String(); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
@@ -140,7 +140,7 @@ func TestStartupQuantitiesPutOnlyTheirNumbersInTheNormalForeground(t *testing.T)
 }
 
 func TestOneSkillAndOneSnippetAreCountedInTheSingular(t *testing.T) {
-	line := style.Plain(RenderBanner(
+	line := style.Strip(RenderBanner(
 		time.Millisecond,
 		false,
 		Info{GlobalSkills: 1, Snippets: 1},
@@ -155,7 +155,7 @@ func TestOneSkillAndOneSnippetAreCountedInTheSingular(t *testing.T) {
 }
 
 func TestAnEmptyStartupSaysTheSentenceAlone(t *testing.T) {
-	line := style.Plain(RenderBanner(time.Millisecond, false, Info{}, 80, false))
+	line := style.Strip(RenderBanner(time.Millisecond, false, Info{}, 80, false))
 	want := "Agent ready in 1ms with 0 skills ⧸ 0 snippets ⧸ 0t context."
 
 	if line != want {
@@ -178,14 +178,14 @@ func TestKittyGetsATwoRowStartupBannerWithASizedEmoji(t *testing.T) {
 		t.Errorf("expected a sized impala, got %q", line)
 	}
 	want := " 🦌  Agent tame-impala ready in 1ms on Friday, 2 October 2026\n  0 skills ⧸ 0 snippets ⧸ 0t context"
-	if got := style.Plain(line); got != want {
+	if got := style.Strip(line); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
 func TestAHeadingThatDoesNotFitBesideTheEmojiGetsTheOrdinaryStartupSentence(t *testing.T) {
 	info := Info{Session: "tame-impala", ReadyAt: startupDate}
-	headingWidth := style.Width(renderHeading(time.Millisecond, info, false))
+	headingWidth := style.MeasureWidth(renderHeading(time.Millisecond, info, false))
 	columns := bannerLeftPadding + sizedEmojiCells + bannerGap + headingWidth - 1
 	line := RenderBanner(time.Millisecond, false, info, columns, true)
 
@@ -199,12 +199,12 @@ func TestWaitingOnAPersonIsNotTimeTheUmweltTook(t *testing.T) {
 		timing := NewTiming()
 		time.Sleep(time.Second)
 		timing.Wait(func() { time.Sleep(time.Minute) })
-		if elapsed := timing.Elapsed(); elapsed != time.Second {
+		if elapsed := timing.MeasureElapsed(); elapsed != time.Second {
 			t.Errorf("expected the wait to be taken off the clock, got %s", elapsed)
 		}
 		next := NewTiming()
 		time.Sleep(time.Millisecond)
-		if elapsed := next.Elapsed(); elapsed != time.Millisecond {
+		if elapsed := next.MeasureElapsed(); elapsed != time.Millisecond {
 			t.Errorf("the next startup inherited the previous clock: %s", elapsed)
 		}
 	})

@@ -33,7 +33,7 @@ import (
 
 const goldenForkSourceName = "able-dolphin"
 
-func storedGoldenForkSource(
+func storeGoldenForkSource(
 	t *testing.T,
 	workspaceDir string,
 	meta store.Meta,
@@ -49,11 +49,11 @@ func storedGoldenForkSource(
 		t.Fatal(err)
 	}
 	for _, event := range append([]agent.Event{{Kind: agent.UserMessageEvent, Text: "begin"}}, events...) {
-		if err := log.Event(event); err != nil {
+		if err := log.RecordEvent(event); err != nil {
 			t.Fatal(err)
 		}
 	}
-	draftStash, err := stash.Open(session.Dir(directory, log.Name()), log.EnsurePersisted)
+	draftStash, err := stash.Open(session.BuildDir(directory, log.GetName()), log.EnsurePersisted)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,8 +66,8 @@ func storedGoldenForkSource(
 		t.Fatal(err)
 	}
 
-	renamed := session.Dir(directory, goldenForkSourceName)
-	if err := os.Rename(session.Dir(directory, log.Name()), renamed); err != nil {
+	renamed := session.BuildDir(directory, goldenForkSourceName)
+	if err := os.Rename(session.BuildDir(directory, log.GetName()), renamed); err != nil {
 		t.Fatal(err)
 	}
 	metaPath := filepath.Join(renamed, "meta.json")
@@ -116,7 +116,7 @@ type forkGoldenDrawing struct {
 }
 
 func forkGoldenTasks() agent.Event {
-	return taskrecord.ListingEvent([]tasks.Snapshot{
+	return taskrecord.BuildListingEvent([]tasks.Snapshot{
 		{ID: "task-1", ToolName: "bash", Run: 2, State: tasks.Running, IsRespawning: true, Output: "previous run"},
 		{ID: "task-2", ToolName: "bash", Run: 1, State: tasks.Queued},
 		{ID: "task-3", ToolName: "bash", Run: 1, State: tasks.Done, Output: "build complete"},
@@ -126,7 +126,7 @@ func forkGoldenTasks() agent.Event {
 func forkGoldenGrant(t *testing.T, path string, access pathgrant.Access) agent.Event {
 	t.Helper()
 
-	event, err := pathgrant.ChangeEvent(path, []pathgrant.Grant{{Path: path, Access: access}})
+	event, err := pathgrant.BuildChangeEvent(path, []pathgrant.Grant{{Path: path, Access: access}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +137,7 @@ func forkGoldenGrant(t *testing.T, path string, access pathgrant.Access) agent.E
 func forkGoldenForward(t *testing.T, routes ...portgrant.Route) agent.Event {
 	t.Helper()
 
-	event, err := portgrant.ForwardChangeEvent("127.1.2.3", routes[len(routes)-1].Port, routes)
+	event, err := portgrant.BuildForwardChangeEvent("127.1.2.3", routes[len(routes)-1].Port, routes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +168,7 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 		t.Fatal(err)
 	}
 	self.recorder = record.New(log)
-	self.draftStash, err = stash.Open(session.Dir(sessionsDir, log.Name()), log.EnsurePersisted)
+	self.draftStash, err = stash.Open(session.BuildDir(sessionsDir, log.GetName()), log.EnsurePersisted)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +193,7 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 	}
 	self.forwards = portgrant.NewForwards(forwarder, "127.9.9.9")
 
-	forkSource := storedGoldenForkSource(t, workspaceDir, store.Meta{}, source.drafts, source.events(paths)...)
+	forkSource := storeGoldenForkSource(t, workspaceDir, store.Meta{}, source.drafts, source.events(paths)...)
 	if source.hasCorruptStash {
 		if err := os.WriteFile(filepath.Join(filepath.Dir(forkSource.SourceChatPath), stash.FileName), []byte("{"), 0o600); err != nil {
 			t.Fatal(err)
@@ -203,8 +203,8 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 	self.carryOver(forkSource)
 	self.start(forkSource.GetInitialUserMessage(forkSource.DroppedChatName))
 	self.waitForCurrentTurn()
-	if sourceTasks, wasRecorded := taskrecord.LastRecorded(forkSource.GetEvents()); wasRecorded {
-		carried, _ := taskrecord.LastRecorded(self.recordedEvents)
+	if sourceTasks, wasRecorded := taskrecord.FindLastRecorded(forkSource.GetEvents()); wasRecorded {
+		carried, _ := taskrecord.FindLastRecorded(self.recordedEvents)
 		for _, snapshot := range carried {
 			if snapshot.State.IsLive() || snapshot.IsRespawning {
 				t.Errorf("fork kept a task live: %+v", snapshot)
@@ -237,7 +237,7 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 	}
 	self.show(inputLine)
 
-	sessionName := log.Name()
+	sessionName := log.GetName()
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -247,7 +247,7 @@ func drawForkGolden(t *testing.T, source forkGoldenSource) forkGoldenDrawing {
 	}
 
 	carriedTasks := "none"
-	if carried, _ := taskrecord.LastRecorded(self.recordedEvents); len(carried) > 0 {
+	if carried, _ := taskrecord.FindLastRecorded(self.recordedEvents); len(carried) > 0 {
 		var carriedLines []string
 		for _, snapshot := range carried {
 			carriedLines = append(carriedLines, snapshot.ID+" "+string(snapshot.State))
@@ -296,7 +296,7 @@ func TestGoldenAForkCarriesItsSourceOver(t *testing.T) {
 		},
 		"a grant revoked in the source": {
 			events: func(paths forkGoldenPaths) []agent.Event {
-				revoked, err := pathgrant.ChangeEvent(paths.reference, nil)
+				revoked, err := pathgrant.BuildChangeEvent(paths.reference, nil)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -323,8 +323,8 @@ func TestGoldenAForkCarriesItsSourceOver(t *testing.T) {
 			events: func(forkGoldenPaths) []agent.Event {
 				stopped := tasks.Snapshot{ID: "task-1", ToolName: "bash", Run: 1, State: tasks.Stopped, Failure: "the task supervisor is closed"}
 				return []agent.Event{
-					taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: stopped, IsFinal: true, IsSilent: true, IsSessionEnded: true}),
-					taskrecord.ListingEvent([]tasks.Snapshot{stopped}),
+					taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: stopped, IsFinal: true, IsSilent: true, IsSessionEnded: true}),
+					taskrecord.BuildListingEvent([]tasks.Snapshot{stopped}),
 				}
 			},
 		},
@@ -340,16 +340,16 @@ func TestGoldenAForkCarriesItsSourceOver(t *testing.T) {
 				finished := tasks.Snapshot{ID: "bash-7", ToolName: "bash", Run: 1, State: tasks.Done, Output: "build complete"}
 				failed := tasks.Snapshot{ID: "bash-8", ToolName: "bash", Run: 1, State: tasks.Failed, Failure: "exit status 1"}
 				return []agent.Event{
-					taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: finished, IsFinal: true}),
-					taskrecord.EndedEvent(tasks.Conclusion{Snapshot: finished, IsFinal: true}),
-					taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: stopped, IsFinal: true, IsSilent: true, IsSessionEnded: true}),
-					taskrecord.ListingEvent([]tasks.Snapshot{finished, failed, stopped}),
+					taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: finished, IsFinal: true}),
+					taskrecord.BuildEndedEvent(tasks.Conclusion{Snapshot: finished, IsFinal: true}),
+					taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: stopped, IsFinal: true, IsSilent: true, IsSessionEnded: true}),
+					taskrecord.BuildListingEvent([]tasks.Snapshot{finished, failed, stopped}),
 				}
 			},
 		},
 		"finished tasks left behind": {
 			events: func(forkGoldenPaths) []agent.Event {
-				return []agent.Event{taskrecord.ListingEvent([]tasks.Snapshot{
+				return []agent.Event{taskrecord.BuildListingEvent([]tasks.Snapshot{
 					{ID: "task-3", ToolName: "bash", Run: 1, State: tasks.Done, Output: "build complete"},
 				})}
 			},
@@ -359,10 +359,10 @@ func TestGoldenAForkCarriesItsSourceOver(t *testing.T) {
 				discarded := tasks.Snapshot{ID: "task-3", ToolName: "bash", Run: 1, State: tasks.Done, Output: "discarded completion must stay hidden"}
 				retained := tasks.Snapshot{ID: "task-4", ToolName: "bash", Run: 1, State: tasks.Done, Output: "retained completion is announced"}
 				return []agent.Event{
-					taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: discarded, IsFinal: true}),
-					taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: retained, IsFinal: true}),
-					taskrecord.ListingEvent([]tasks.Snapshot{discarded, retained}),
-					taskrecord.ListingEvent([]tasks.Snapshot{retained}),
+					taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: discarded, IsFinal: true}),
+					taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: retained, IsFinal: true}),
+					taskrecord.BuildListingEvent([]tasks.Snapshot{discarded, retained}),
+					taskrecord.BuildListingEvent([]tasks.Snapshot{retained}),
 				}
 			},
 		},
@@ -395,7 +395,7 @@ func TestGoldenAForkCarriesItsSourceOver(t *testing.T) {
 	}
 
 	compareWithGolden(t, "fork-carry-over", ".ansi", screens)
-	compareWithGolden(t, "fork-carry-over", ".screen", shownPasses(t, screens))
+	compareWithGolden(t, "fork-carry-over", ".screen", showPasses(t, screens))
 	compareWithGolden(t, "fork-carry-over", ".txt", told)
 }
 
@@ -403,11 +403,11 @@ func TestGoldenAForkDrawsItsSourcesModeAndConfinement(t *testing.T) {
 	modeOf := func(isChosen bool) func() string {
 		return func() string {
 			recordedCaps := caps.Read | caps.Shell | caps.Git
-			forkSource := storedGoldenForkSource(t, t.TempDir(), store.Meta{}, nil, caps.ModeEvent(recordedCaps))
-			forkedCaps, _ := sessions.ForkedCaps(caps.Read|caps.Shell|caps.Write, "", isChosen, "", forkSource)
+			forkSource := storeGoldenForkSource(t, t.TempDir(), store.Meta{}, nil, caps.BuildModeEvent(recordedCaps))
+			forkedCaps, _ := sessions.ResolveForkedCaps(caps.Read|caps.Shell|caps.Write, "", isChosen, "", forkSource)
 
 			forkedUmwelt := &App{mode: caps.NewMode(forkedCaps)}
-			modeSegment, err := modeToggle.New(forkedUmwelt.grantedCaps, forkedUmwelt.isPrefixPending)(nil)
+			modeSegment, err := modeToggle.New(forkedUmwelt.getGrantedCaps, forkedUmwelt.isPrefixPending)(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -417,10 +417,10 @@ func TestGoldenAForkDrawsItsSourcesModeAndConfinement(t *testing.T) {
 	}
 	rulesOf := func(isSourceYolo bool, isYoloChosen bool, drafts []string) func() string {
 		return func() string {
-			forkSource := storedGoldenForkSource(t, t.TempDir(), store.Meta{Yolo: isSourceYolo}, drafts)
-			forkedUmwelt := &App{runMode: runMode{isYolo: sessions.ForkedConfinement(isYoloChosen, forkSource)}}
+			forkSource := storeGoldenForkSource(t, t.TempDir(), store.Meta{Yolo: isSourceYolo}, drafts)
+			forkedUmwelt := &App{runMode: runMode{isYolo: sessions.ResolveForkedConfinement(isYoloChosen, forkSource)}}
 			forkedUmwelt.carryOver(forkSource)
-			stashSegment, err := stashCount.New(forkedUmwelt.stashCount)(nil)
+			stashSegment, err := stashCount.New(forkedUmwelt.countStash)(nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -428,9 +428,9 @@ func TestGoldenAForkDrawsItsSourcesModeAndConfinement(t *testing.T) {
 				Top:    input.Ruler{Left: "oh"},
 				Input:  edit.Frame{Rows: []string{"> carry on"}},
 				Bottom: input.Ruler{Left: stashSegment.Render(segment.Context{}), Right: "rxw ngl"},
-				Rule:   forkedUmwelt.ruleStyle(),
+				Rule:   forkedUmwelt.chooseRuleStyle(),
 			}
-			rows, _, _ := block.Rows(narrowColumns)
+			rows, _, _ := block.RenderRows(narrowColumns)
 
 			return strings.Join(rows, "\n")
 		}

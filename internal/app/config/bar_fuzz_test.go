@@ -78,6 +78,6 @@ func FuzzABarIsBuiltAndDrawnWithoutFallingOver(fuzzer *testing.F) {
 			}
 		}
 
-		_ = layout.NextRefresh(segment.Phase{At: time.Now(), IsRunning: true})
+		_ = layout.GetNextRefresh(segment.Phase{At: time.Now(), IsRunning: true})
 	})
 }

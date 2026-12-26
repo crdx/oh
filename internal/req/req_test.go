@@ -52,7 +52,7 @@ func TestANumericCodeStillYieldsTheEndpointsOwnMessage(t *testing.T) {
 		t.Fatal("expected the refusal to be reported")
 	}
 
-	failure := agent.FailureFrom(err)
+	failure := agent.BuildFailure(err)
 	if failure == nil ||
 		failure.Message != "request (264481 tokens) exceeds the available context size (262144 tokens)" ||
 		failure.Code != "exceed_context_size_error" || failure.Body != "" {
@@ -69,7 +69,7 @@ func TestAQuotedCodeIsPreferredOverTheType(t *testing.T) {
 		t.Fatal("expected the refusal to be reported")
 	}
 
-	failure := agent.FailureFrom(err)
+	failure := agent.BuildFailure(err)
 	if failure == nil || failure.Code != "rate_limit_exceeded" {
 		t.Errorf("expected the quoted code, got %+v", failure)
 	}
@@ -88,7 +88,7 @@ func TestFailureFallsBackToTheStatus(t *testing.T) {
 		t.Errorf("expected the status and the body, got %q", err)
 	}
 
-	failure := agent.FailureFrom(err)
+	failure := agent.BuildFailure(err)
 	if failure == nil || failure.HTTPStatus != 502 || failure.Body != "the gateway is unwell" {
 		t.Errorf("expected semantic details for the journal, got %+v", failure)
 	}
@@ -117,7 +117,7 @@ func TestAnHTMLFailureDoesNotDumpItsPage(t *testing.T) {
 		t.Errorf("expected the HTTP client to retain the response for provider logic, got %+v", refused)
 	}
 
-	failure := agent.FailureFrom(err)
+	failure := agent.BuildFailure(err)
 	if failure == nil || failure.HTTPStatus != 520 || failure.MediaType != "text/html" || failure.Body != "" {
 		t.Errorf("expected safe semantic details for the journal, got %+v", failure)
 	}
@@ -131,7 +131,7 @@ func TestAnUnknownHTMLStatusIsStillDescribedSafely(t *testing.T) {
 		t.Fatal("expected the refusal to be reported")
 	}
 
-	failure := agent.FailureFrom(err)
+	failure := agent.BuildFailure(err)
 	if failure == nil || failure.Kind != agent.HTTPStatusFailure ||
 		failure.HTTPStatus != 598 || failure.MediaType != "text/html" || failure.Body != "" {
 		t.Errorf("expected safe semantic details for the unknown status, got %+v", failure)
@@ -162,7 +162,7 @@ func TestFormPostsAndDecodes(t *testing.T) {
 
 	form := map[string][]string{"grant_type": {"refresh_token"}}
 
-	if err := req.New(time.Second).Form(t.Context(), server.URL, form, &response); err != nil {
+	if err := req.New(time.Second).PostForm(t.Context(), server.URL, form, &response); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -195,7 +195,7 @@ func TestARefusalKeepsWhatItWasAsWellAsWhatItSaid(t *testing.T) {
 		t.Errorf("expected what it said, got %q", refused.Message)
 	case refused.Body != body:
 		t.Errorf("expected the complete refusal body to be kept, got %q", refused.Body)
-	case !refused.Retriable():
+	case !refused.CanRetry():
 		t.Error("expected a rate limit to be worth asking again after")
 	}
 }
@@ -245,7 +245,7 @@ func TestCacheLifetimeReadsTheServersMaximumAge(t *testing.T) {
 		{header: "max-age=not-a-number"},
 	} {
 		header := http.Header{"Cache-Control": {test.header}}
-		if got := req.CacheLifetime(header); got != test.want {
+		if got := req.ParseCacheLifetime(header); got != test.want {
 			t.Errorf("header %q gave %s, want %s", test.header, got, test.want)
 		}
 	}
@@ -261,8 +261,8 @@ func TestAConnectionThatWasNeverMadeIsWorthAskingAgainAfter(t *testing.T) {
 		t.Fatal("expected the dial to fail")
 	}
 
-	var retriable interface{ Retriable() bool }
-	if !errors.As(err, &retriable) || !retriable.Retriable() {
+	var retriable interface{ CanRetry() bool }
+	if !errors.As(err, &retriable) || !retriable.CanRetry() {
 		t.Errorf("expected a connection that was never made to be worth another attempt, got %v", err)
 	}
 }
@@ -279,8 +279,8 @@ func TestACancelledRequestIsNotWorthAskingAgainAfter(t *testing.T) {
 		t.Fatalf("expected the cancellation to be kept, got %v", err)
 	}
 
-	var retriable interface{ Retriable() bool }
-	if errors.As(err, &retriable) && retriable.Retriable() {
+	var retriable interface{ CanRetry() bool }
+	if errors.As(err, &retriable) && retriable.CanRetry() {
 		t.Error("expected a cancelled request to be left alone")
 	}
 }
@@ -318,7 +318,7 @@ func TestARefusalSaysWhetherAskingAgainIsWorthIt(t *testing.T) {
 				t.Fatalf("expected a refusal the caller can read, got %v", err)
 			}
 
-			if refused.Retriable() != worthIt {
+			if refused.CanRetry() != worthIt {
 				t.Errorf("expected retriable %t for %d", worthIt, status)
 			}
 		})
@@ -360,7 +360,7 @@ func TestARefusalHonoursTheEndpointsRetryAdvice(t *testing.T) {
 				t.Fatalf("expected a refusal the caller can read, got %v", err)
 			}
 
-			if refused.Retriable() != test.worthIt {
+			if refused.CanRetry() != test.worthIt {
 				t.Errorf("expected retriable %t when told %q", test.worthIt, test.advice)
 			}
 		})

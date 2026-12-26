@@ -21,7 +21,7 @@ func Wrap(text string, cells int) []string {
 		return []string{text}
 	}
 
-	rows := Rows(text, cells)
+	rows := WrapRows(text, cells)
 	texts := make([]string, len(rows))
 
 	for i, row := range rows {
@@ -45,7 +45,7 @@ func WrapIndented(text string, cells int, continuationIndent int) []string {
 
 func wrapLineIndented(line string, cells int, continuationIndent int) []string {
 	atoms := split(line)
-	states := statesAt(atoms)
+	states := listStates(atoms)
 	indent := strings.Repeat(" ", continuationIndent)
 	var rows []string
 
@@ -56,13 +56,13 @@ func wrapLineIndented(line string, cells int, continuationIndent int) []string {
 			available = max(1, cells-continuationIndent)
 			prefix = indent
 		}
-		end, space := reach(atoms, begin, available)
+		end, space := measureReach(atoms, begin, available)
 		if end == len(atoms) {
 			rows = append(rows, prefix+join(atoms, begin, end, states))
 			break
 		}
 		if space > begin {
-			from, after := run(atoms, space)
+			from, after := findRun(atoms, space)
 			doesBreakLeaveOnlyIndent := len(rows) == 0 && Of(join(atoms, begin, from, states)) <= continuationIndent
 			if from == begin || doesBreakLeaveOnlyIndent {
 				from = end
@@ -81,7 +81,7 @@ func wrapLineIndented(line string, cells int, continuationIndent int) []string {
 	return rows
 }
 
-func Rows(text string, cells int) []Row {
+func WrapRows(text string, cells int) []Row {
 	var rows []Row
 
 	start := 0
@@ -105,7 +105,7 @@ type ScreenRow struct {
 	HasSoftBreak bool
 }
 
-func HardRows(texts []string) []ScreenRow {
+func BuildHardRows(texts []string) []ScreenRow {
 	rows := make([]ScreenRow, len(texts))
 
 	for i, text := range texts {
@@ -115,7 +115,7 @@ func HardRows(texts []string) []ScreenRow {
 	return rows
 }
 
-func Texts(rows []ScreenRow) []string {
+func ListTexts(rows []ScreenRow) []string {
 	texts := make([]string, len(rows))
 
 	for i, row := range rows {
@@ -141,12 +141,12 @@ func Fold(text string, cells int) []ScreenRow {
 
 func foldLine(line string, cells int) []ScreenRow {
 	atoms := split(line)
-	states := statesAt(atoms)
+	states := listStates(atoms)
 
 	var rows []ScreenRow
 
 	for begin := 0; ; {
-		end, _ := reach(atoms, begin, cells)
+		end, _ := measureReach(atoms, begin, cells)
 		if end >= len(atoms) {
 			return append(rows, ScreenRow{Text: join(atoms, begin, len(atoms), states)})
 		}
@@ -171,7 +171,7 @@ type presentationState struct {
 }
 
 func wrapLine(line string, cells int, base int) []Row {
-	if _, isPlain := plainWidth(line); isPlain {
+	if _, isPlain := measurePlainWidth(line); isPlain {
 		return wrapPlainLine(line, cells, base)
 	}
 
@@ -234,7 +234,7 @@ func wrapPlainLine(line string, cells int, base int) []Row {
 
 func wrapLineWithPresentation(line string, cells int, base int) []Row {
 	atoms := split(line)
-	states := statesAt(atoms)
+	states := listStates(atoms)
 	offsets := offsetsOf(atoms)
 
 	row := func(begin int, end int, next int) Row {
@@ -253,7 +253,7 @@ func wrapLineWithPresentation(line string, cells int, base int) []Row {
 	var rows []Row
 
 	for begin := 0; begin < len(atoms); {
-		end, space := reach(atoms, begin, cells)
+		end, space := measureReach(atoms, begin, cells)
 
 		if end == len(atoms) {
 			rows = append(rows, row(begin, end, end))
@@ -261,7 +261,7 @@ func wrapLineWithPresentation(line string, cells int, base int) []Row {
 		}
 
 		if space > begin {
-			from, after := run(atoms, space)
+			from, after := findRun(atoms, space)
 
 			if from == begin {
 				from = end
@@ -285,7 +285,7 @@ func wrapLineWithPresentation(line string, cells int, base int) []Row {
 	return rows
 }
 
-func run(atoms []atom, at int) (int, int) {
+func findRun(atoms []atom, at int) (int, int) {
 	from, after := at, at
 
 	for from > 0 && atoms[from-1].text == " " {
@@ -309,7 +309,7 @@ func offsetsOf(atoms []atom) []int {
 	return out
 }
 
-func reach(atoms []atom, begin int, cells int) (int, int) {
+func measureReach(atoms []atom, begin int, cells int) (int, int) {
 	takenCells := 0
 	space := -1
 	end := begin
@@ -379,7 +379,7 @@ func join(atoms []atom, begin int, end int, states []presentationState) string {
 	return out.String()
 }
 
-func statesAt(atoms []atom) []presentationState {
+func listStates(atoms []atom) []presentationState {
 	states := make([]presentationState, len(atoms)+1)
 
 	for i, one := range atoms {
@@ -426,7 +426,7 @@ func split(text string) []atom {
 			end++
 		}
 
-		for grapheme, cells := range Graphemes(text[at:end]) {
+		for grapheme, cells := range SplitGraphemes(text[at:end]) {
 			atoms = append(atoms, atom{text: grapheme, cells: cells})
 		}
 		at = end
@@ -452,7 +452,7 @@ func Elide(text string, cells int) string {
 
 	keptText, _ := Cut(text, cells-1)
 
-	return keptText + Ellipsis + closing(keptText)
+	return keptText + Ellipsis + buildClosing(keptText)
 }
 
 func ElideStart(text string, cells int) string {
@@ -466,7 +466,7 @@ func ElideStart(text string, cells int) string {
 
 	var tail []string
 	tailCells := 0
-	for one := range graphemes(text) {
+	for one := range splitGraphemes(text) {
 		tail = append(tail, one.text)
 		tailCells += one.cells
 		for tailCells > cells-1 {
@@ -478,7 +478,7 @@ func ElideStart(text string, cells int) string {
 	return Ellipsis + strings.Join(tail, "")
 }
 
-func closing(text string) string {
+func buildClosing(text string) string {
 	isStyleOpen := false
 	isHyperlinkOpen := false
 

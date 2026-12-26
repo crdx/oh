@@ -34,7 +34,7 @@ func awaitObservedConfig(t *testing.T, observer *Observer) (Config, error) {
 	defer timeout.Stop()
 	for {
 		select {
-		case failure, isOpen := <-observer.Changes():
+		case failure, isOpen := <-observer.GetChanges():
 			if !isOpen {
 				t.Fatal("config watch closed before reporting the change")
 			}
@@ -393,7 +393,7 @@ func TestAnUnrelatedDirectoryEventDoesNotChangeTheObservedConfig(t *testing.T) {
 	}
 
 	select {
-	case failure := <-observer.Changes():
+	case failure := <-observer.GetChanges():
 		if _, changes, err := observer.refresh(failure); err != nil || len(changes) > 0 {
 			t.Errorf("unrelated event changes=%v err=%v", changes, err)
 		}
@@ -523,7 +523,7 @@ func TestAConfigRemovedAndWrittenAgainReloadsOnceNamingOnlyWhatChanged(t *testin
 	_, observer := observeConfig(t, path)
 	reloads := make(chan ReloadResult, 1)
 	go func() {
-		for failure := range observer.Changes() {
+		for failure := range observer.GetChanges() {
 			if result := observer.Reload(failure, testSegments()); result.Status != ReloadUnchanged {
 				reloads <- result
 				return
@@ -577,7 +577,7 @@ func TestAConfigChangeIsReportedWhileItsDirectoryKeepsChanging(t *testing.T) {
 	defer timeout.Stop()
 	for {
 		select {
-		case failure := <-observer.Changes():
+		case failure := <-observer.GetChanges():
 			settings, _, err := observer.refresh(failure)
 			if err != nil {
 				t.Fatal(err)
@@ -838,7 +838,7 @@ func TestClosingAnObserverClosesItsChanges(t *testing.T) {
 	}
 	observer.Close()
 
-	if _, isOpen := <-observer.Changes(); isOpen {
+	if _, isOpen := <-observer.GetChanges(); isOpen {
 		t.Error("changes remained open")
 	}
 }
@@ -851,7 +851,7 @@ func TestAFileThatIsNotOrdinaryIsNamedForWhatItIs(t *testing.T) {
 		fs.ModeDevice | fs.ModeCharDevice: tr.DeviceKind,
 		fs.ModeSymlink:                    tr.OtherFileKind,
 	} {
-		if got := namedFileKind(mode); got != want {
+		if got := describeFileKind(mode); got != want {
 			t.Errorf("%s was named %q, want %q", mode, got, want)
 		}
 	}

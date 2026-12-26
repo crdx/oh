@@ -13,7 +13,7 @@ type fastModeState struct {
 	IsFast bool `json:"fast"`
 }
 
-func FastModeEvent(isFast bool) agent.Event {
+func BuildFastModeEvent(isFast bool) agent.Event {
 	state := json.RawMessage(`{"fast":false}`)
 	if isFast {
 		state = json.RawMessage(`{"fast":true}`)
@@ -22,7 +22,7 @@ func FastModeEvent(isFast bool) agent.Event {
 	return agent.Event{Kind: agent.StateChangeEvent, Name: FastModeStateKey, State: state}
 }
 
-func FastModeFromEvent(event agent.Event) (bool, bool) {
+func DecodeFastMode(event agent.Event) (bool, bool) {
 	if event.Kind != agent.StateChangeEvent || event.Name != FastModeStateKey {
 		return false, false
 	}
@@ -34,9 +34,9 @@ func FastModeFromEvent(event agent.Event) (bool, bool) {
 	return state.IsFast, true
 }
 
-func LastRecordedFastMode(events []agent.Event) (bool, bool) {
+func FindLastRecordedFastMode(events []agent.Event) (bool, bool) {
 	for _, event := range slices.Backward(events) {
-		if isFast, isFound := FastModeFromEvent(event); isFound {
+		if isFast, isFound := DecodeFastMode(event); isFound {
 			return isFast, true
 		}
 	}

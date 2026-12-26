@@ -45,7 +45,7 @@ func (self State) IsLive() bool {
 	return self == Queued || self == Running || self == Stopping
 }
 
-func (self State) Spoken() string {
+func (self State) FormatSpoken() string {
 	return strings.ReplaceAll(string(self), "_", " ")
 }
 
@@ -87,7 +87,7 @@ type Snapshot struct {
 	Failure               string        `json:"failure"`
 }
 
-func (self Snapshot) ActiveDuration(now time.Time) time.Duration {
+func (self Snapshot) MeasureActiveDuration(now time.Time) time.Duration {
 	if self.StartedAt.IsZero() {
 		return 0
 	}
@@ -98,7 +98,7 @@ func (self Snapshot) ActiveDuration(now time.Time) time.Duration {
 }
 
 func (self Snapshot) HasGeneratedToolName() bool {
-	if self.ToolName == "" || generatedName(self.ToolName) != self.ToolName {
+	if self.ToolName == "" || generateName(self.ToolName) != self.ToolName {
 		return false
 	}
 	suffix, hasPrefix := strings.CutPrefix(self.ID, self.ToolName+"-")
@@ -109,7 +109,7 @@ func (self Snapshot) HasGeneratedToolName() bool {
 	return err == nil && number > 0 && strconv.Itoa(number) == suffix
 }
 
-func RespawnLimitReason() string {
+func FormatRespawnLimitReason() string {
 	return fmt.Sprintf("respawning stopped after %d runs in a row each ended within %s", QuickRunsTolerated, QuickRunLimit)
 }
 
@@ -209,7 +209,7 @@ func (self *Manager) SetForegroundLimit(limit time.Duration) {
 	self.foregroundLimit = limit
 }
 
-func (self *Manager) ForegroundLimit() time.Duration {
+func (self *Manager) GetForegroundLimit() time.Duration {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	return self.foregroundLimit
@@ -221,8 +221,8 @@ func (self *Manager) SetDetachesOnStop(detaches func(cause error) bool) {
 	self.detachesOnStop = detaches
 }
 
-func (self *Manager) Changes() <-chan struct{}  { return self.changes }
-func (self *Manager) Activity() <-chan struct{} { return self.activity }
+func (self *Manager) GetChanges() <-chan struct{}  { return self.changes }
+func (self *Manager) GetActivity() <-chan struct{} { return self.activity }
 
 func (self *Manager) Start(
 	ctx context.Context,
@@ -266,7 +266,7 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 	self.mutex.Unlock()
 	if err := ctx.Err(); err != nil {
 		if isDetached {
-			_ = self.Stop(id, stopReason(ctx))
+			_ = self.Stop(id, getStopReason(ctx))
 			return Conclusion{}, false, err
 		}
 		return self.detachOrCancel(ctx, current)
@@ -279,7 +279,7 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 	select {
 	case <-startSignal:
 	case <-over:
-		return self.result(current)
+		return self.getResult(current)
 	case <-ctx.Done():
 		return self.detachOrCancel(ctx, current)
 	case <-queueTimer.C:
@@ -293,7 +293,7 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 		select {
 		case <-startSignal:
 		case <-over:
-			return self.result(current)
+			return self.getResult(current)
 		case <-ctx.Done():
 			return self.detachOrCancel(ctx, current)
 		}
@@ -301,16 +301,16 @@ func (self *Manager) WaitOrDetach(ctx context.Context, id string) (Conclusion, b
 	self.mutex.Lock()
 	clock := current.clock.withoutSlotWait()
 	self.mutex.Unlock()
-	if !activeTimeExpired(ctx, clock, foregroundLimit, over) {
+	if !hasActiveTimeExpired(ctx, clock, foregroundLimit, over) {
 		if err := ctx.Err(); err != nil {
 			return self.detachOrCancel(ctx, current)
 		}
-		return self.result(current)
+		return self.getResult(current)
 	}
 	self.mutex.Lock()
 	if current.snapshot.State == Done || current.snapshot.State == Failed || current.snapshot.State == TimedOut || current.snapshot.State == Stopped {
 		self.mutex.Unlock()
-		return self.result(current)
+		return self.getResult(current)
 	}
 	conclusion := self.detachLocked(current)
 	self.mutex.Unlock()
@@ -325,14 +325,14 @@ func (self *Manager) Drain() []Conclusion {
 	return conclusions
 }
 
-func (self *Manager) Status(id string) (Snapshot, error) {
+func (self *Manager) GetStatus(id string) (Snapshot, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	current := self.entries[id]
 	if current == nil {
 		return Snapshot{}, fmt.Errorf("there is no task named %s", id)
 	}
-	return snapshotWithWait(current, cloneSnapshot(current.snapshot)), nil
+	return addWaitToSnapshot(current, cloneSnapshot(current.snapshot)), nil
 }
 
 func (self *Manager) List() []Snapshot {
@@ -353,7 +353,7 @@ func (self *Manager) ListRecent(endedSince time.Time) []Snapshot {
 			continue
 		}
 		if current.snapshot.State.IsLive() || !current.snapshot.EndedAt.Before(endedSince) {
-			snapshots = append(snapshots, snapshotWithWait(current, cloneSnapshot(current.snapshot)))
+			snapshots = append(snapshots, addWaitToSnapshot(current, cloneSnapshot(current.snapshot)))
 		}
 	}
 	return snapshots
@@ -379,14 +379,14 @@ func (self *Manager) StateOf(id string) State {
 	return ""
 }
 
-func (self *Manager) Output(id string) (Snapshot, error) {
+func (self *Manager) GetOutput(id string) (Snapshot, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	current := self.entries[id]
 	if current == nil {
 		return Snapshot{}, fmt.Errorf("there is no task named %s", id)
 	}
-	return snapshotWithWait(current, outputSnapshot(current)), nil
+	return addWaitToSnapshot(current, buildOutputSnapshot(current)), nil
 }
 
 func (self *Manager) Checkpoint() []Snapshot {
@@ -395,7 +395,7 @@ func (self *Manager) Checkpoint() []Snapshot {
 	snapshots := make([]Snapshot, 0, len(self.order))
 	for _, id := range self.order {
 		if current := self.entries[id]; current.isDetached {
-			snapshots = append(snapshots, outputSnapshot(current))
+			snapshots = append(snapshots, buildOutputSnapshot(current))
 		}
 	}
 	return snapshots
@@ -512,7 +512,7 @@ func (self *Manager) list(isForegroundIncluded bool) []Snapshot {
 		if !isForegroundIncluded && !current.isDetached {
 			continue
 		}
-		snapshots = append(snapshots, snapshotWithWait(current, cloneSnapshot(current.snapshot)))
+		snapshots = append(snapshots, addWaitToSnapshot(current, cloneSnapshot(current.snapshot)))
 	}
 	return snapshots
 }
@@ -560,7 +560,7 @@ func (self *Manager) startLocked(
 	if options.replaces != nil && self.entries[id] != options.replaces {
 		return Snapshot{}, errors.New("the task changed while its restart was prepared")
 	}
-	if queueCount := self.queueSize(options.replaces); queueCount >= MaxQueued {
+	if queueCount := self.countQueued(options.replaces); queueCount >= MaxQueued {
 		return Snapshot{}, fmt.Errorf("%d tasks are queued already", MaxQueued)
 	}
 	if source, isSource := policy.(PolicySource); isSource {
@@ -590,28 +590,28 @@ func (self *Manager) startLocked(
 		publicationSignal: make(chan struct{}),
 		runLimit:          options.RunLimit,
 	}
-	current.output = self.outputFor(current)
+	current.output = self.buildOutput(current)
 	self.entries[id] = current
 	if options.replaces == nil {
 		self.order = append(self.order, id)
 	} else {
 		current.snapshot.Run = options.replaces.snapshot.Run + 1
-		current.snapshot.Previous = previousRuns(options.replaces.snapshot)
+		current.snapshot.Previous = listPreviousRuns(options.replaces.snapshot)
 	}
 	self.workers.Add(1)
 	go self.run(callContext, current, execute)
-	self.signalChange()
+	self.onChange()
 	return cloneSnapshot(current.snapshot), nil
 }
 
-func (self *Manager) signalChange() {
+func (self *Manager) onChange() {
 	select {
 	case self.changes <- struct{}{}:
 	default:
 	}
 }
 
-func (self *Manager) outputFor(current *entry) *tool.OutputBuffer {
+func (self *Manager) buildOutput(current *entry) *tool.OutputBuffer {
 	return tool.NewOutputBuffer(func() { self.markActivity(current) })
 }
 
@@ -649,7 +649,7 @@ func (self *Manager) run(ctx context.Context, current *entry, execute Execution)
 		current.clock = newRunClock(ctx, current.slotWait)
 		current.snapshot.StartedAt = self.now()
 		current.runClock = current.clock
-		self.signalChange()
+		self.onChange()
 	}
 	isRunning := current.snapshot.State == Running
 	self.mutex.Unlock()
@@ -664,8 +664,8 @@ func (self *Manager) run(ctx context.Context, current *entry, execute Execution)
 	runFinished := make(chan struct{})
 	if current.runLimit > 0 {
 		go func() {
-			if activeTimeExpired(runContext, current.clock, current.runLimit, runFinished) {
-				cancel(stop.BecauseOf(util.CompactDuration(current.runLimit)+" time limit reached", context.DeadlineExceeded))
+			if hasActiveTimeExpired(runContext, current.clock, current.runLimit, runFinished) {
+				cancel(stop.BecauseOf(util.FormatCompactDuration(current.runLimit)+" time limit reached", context.DeadlineExceeded))
 			}
 		}()
 	}
@@ -715,14 +715,14 @@ func (self *Manager) awaitSlot(ctx context.Context, current *entry) func() {
 	}
 	current.snapshot.State = Queued
 	current.slotWait.begin()
-	self.signalChange()
+	self.onChange()
 	return func() {
 		self.mutex.Lock()
 		defer self.mutex.Unlock()
 		current.slotWait.end()
 		if current.snapshot.State == Queued && ctx.Err() == nil && !self.isClosed {
 			current.snapshot.State = Running
-			self.signalChange()
+			self.onChange()
 		}
 	}
 }
@@ -750,8 +750,8 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 		current.snapshot.State = Stopped
 	}
 	observation := current.runClock.observeWait()
-	current.snapshot.QuestionWait = current.runClock.questionWait(observation)
-	if current.runClock.elapsed(observation) < QuickRunLimit {
+	current.snapshot.QuestionWait = current.runClock.measureQuestionWait(observation)
+	if current.runClock.measureElapsed(observation) < QuickRunLimit {
 		current.quickRuns++
 	} else {
 		current.quickRuns = 0
@@ -775,7 +775,7 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 		self.conclusions = append(self.conclusions, conclusion)
 	}
 	if isRespawning {
-		current.snapshot.Previous = previousRuns(current.snapshot)
+		current.snapshot.Previous = listPreviousRuns(current.snapshot)
 		current.snapshot.Run++
 		current.snapshot.State = Running
 		current.snapshot.StartedAt = self.now()
@@ -785,7 +785,7 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 		current.snapshot.Failure = ""
 		current.snapshot.ActivityAt = time.Time{}
 		current.runClock = newRunClock(ctx, current.slotWait)
-		current.output = self.outputFor(current)
+		current.output = self.buildOutput(current)
 	} else {
 		current.snapshot.IsRespawning = false
 		self.trimFinished()
@@ -794,7 +794,7 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 	if !isRespawning {
 		close(current.over)
 	}
-	self.signalChange()
+	self.onChange()
 	return isRespawning
 }
 
@@ -825,10 +825,10 @@ func (self *Manager) finish(current *entry, err error) {
 	self.trimFinished()
 	self.mutex.Unlock()
 	close(current.over)
-	self.signalChange()
+	self.onChange()
 }
 
-func (self *Manager) result(current *entry) (Conclusion, bool, error) {
+func (self *Manager) getResult(current *entry) (Conclusion, bool, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	return Conclusion{Snapshot: cloneSnapshot(current.snapshot), Result: current.result, Failure: current.failure}, false, nil
@@ -885,8 +885,8 @@ func (self *Manager) trimFinished() {
 	}
 }
 
-func stopReason(ctx context.Context) string {
-	if sentence := stop.Sentence(ctx); sentence != "" {
+func getStopReason(ctx context.Context) string {
+	if sentence := stop.GetSentence(ctx); sentence != "" {
 		return sentence
 	}
 	return "request stopped"

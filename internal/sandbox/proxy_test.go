@@ -58,7 +58,7 @@ func TestASandboxedCommandLeavesOnlyThroughItsProxyPass(t *testing.T) {
 	byName := net.JoinHostPort(proxy.HostName, target.Port())
 	directory := t.TempDir()
 	policy := sandbox.Policy{Write: []string{directory}, Env: []string{"PATH"}}
-	runner := sandbox.Wrapped(keeperProcess)
+	runner := sandbox.ViaKeeper(keeperProcess)
 
 	for name, test := range map[string]struct {
 		command string

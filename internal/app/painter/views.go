@@ -19,17 +19,17 @@ type viewCycle struct {
 	defaultAt int
 }
 
-func ShowingOnly(view output.View) *Views {
+func ShowOnly(view output.View) *Views {
 	views := &Views{}
 	views.cycle.Store(&viewCycle{views: output.Views{view}})
 	return views
 }
 
 func (self *Views) Replace(cycleViews output.Views) bool {
-	before, hadOne := self.Current()
+	before, hadOne := self.GetCurrent()
 	views := slices.Clone(cycleViews)
 	if len(views) == 0 {
-		views = output.Views{output.FullView(output.FullViewName)}
+		views = output.Views{output.BuildFullView(output.FullViewName)}
 	}
 	defaultAt := max(slices.IndexFunc(views, output.View.IsDefault), 0)
 	at := defaultAt
@@ -41,7 +41,7 @@ func (self *Views) Replace(cycleViews output.Views) bool {
 
 	self.cycle.Store(&viewCycle{views: views, current: at, defaultAt: defaultAt})
 
-	after, hasOne := self.Current()
+	after, hasOne := self.GetCurrent()
 	return hadOne != hasOne || !before.ShowsTheSameAs(after)
 }
 
@@ -57,7 +57,7 @@ func (self *Views) Cycle() bool {
 	return !cycle.views[cycle.current].ShowsTheSameAs(next.views[next.current])
 }
 
-func (self *Views) Current() (output.View, bool) {
+func (self *Views) GetCurrent() (output.View, bool) {
 	if self == nil {
 		return output.View{}, false
 	}
@@ -76,12 +76,12 @@ func (self *Views) IsDefault() bool {
 }
 
 func (self *Views) IsRestricted() bool {
-	view, hasOne := self.Current()
+	view, hasOne := self.GetCurrent()
 	return hasOne && !view.ShowsEverything()
 }
 
 func (self *Views) Shows(kind agent.Kind) bool {
-	view, hasOne := self.Current()
+	view, hasOne := self.GetCurrent()
 	if !hasOne {
 		return true
 	}

@@ -15,7 +15,7 @@ import (
 func getCredentialStore(t *testing.T, path string) *credentialStore {
 	t.Helper()
 
-	tokenSource := StoredCredentialsAt(path)
+	tokenSource := OpenStoredCredentialsAt(path)
 	source, isCredentialStore := tokenSource.(*credentialStore)
 	if !isCredentialStore {
 		t.Fatalf("stored credentials returned %T", tokenSource)
@@ -52,7 +52,7 @@ func TestAStaleProcessAdoptsCredentialsAnotherProcessRefreshed(t *testing.T) {
 		AccountID: "old-account",
 	}
 
-	token, err := source.Token()
+	token, err := source.GetToken()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -107,7 +107,7 @@ func TestARejectedRefreshAdoptsCredentialsWrittenByAnOlderProcess(t *testing.T) 
 	source := getCredentialStore(t, path)
 	source.credentials = oldCredentials
 
-	token, err := source.Token()
+	token, err := source.GetToken()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

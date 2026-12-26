@@ -28,7 +28,7 @@ func TestAReleasedKeyboardLetsSomebodyElseRead(t *testing.T) {
 	}
 
 	select {
-	case keypress, isOpen := <-keyboard.Keys():
+	case keypress, isOpen := <-keyboard.GetKeys():
 		if isOpen {
 			t.Errorf("a released keyboard handed on %+v", keypress)
 		} else {
@@ -43,7 +43,7 @@ func TestAResumedKeyboardHandsKeysOnThroughTheSameChannel(t *testing.T) {
 
 	keyboard := NewKeyboard(terminal)
 	t.Cleanup(keyboard.Release)
-	keys := keyboard.Keys()
+	keys := keyboard.GetKeys()
 
 	keyboard.Release()
 	keyboard.Resume()
@@ -71,7 +71,7 @@ func TestAKeyboardWhoseTerminalGoesAwayClosesItsKeys(t *testing.T) {
 	_ = controller.Close()
 
 	select {
-	case _, isOpen := <-keyboard.Keys():
+	case _, isOpen := <-keyboard.GetKeys():
 		if isOpen {
 			t.Error("a keypress arrived from a terminal that went away")
 		}

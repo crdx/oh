@@ -21,11 +21,11 @@ func NewSource(getRegistry func() Registry) *Source {
 	return &Source{getRegistry: getRegistry}
 }
 
-func (self *Source) Symbol() rune {
+func (self *Source) GetSymbol() rune {
 	return Symbol
 }
 
-func (self *Source) Elision() dropdown.Elision {
+func (self *Source) GetElision() dropdown.Elision {
 	return dropdown.ElideEnd
 }
 
@@ -49,8 +49,8 @@ func (self *Source) Find(runes []rune, cursor int) (trigger.Word, bool) {
 
 func (self *Source) Open(func()) {}
 
-func (self *Source) Results(word trigger.Word, limit int) trigger.Results {
-	completions := self.getRegistry().Completions(word.Query)
+func (self *Source) FindResults(word trigger.Word, limit int) trigger.Results {
+	completions := self.getRegistry().ListCompletions(word.Query)
 
 	items := make([]trigger.Result, 0, min(len(completions), limit))
 	for _, completion := range completions[:min(len(completions), limit)] {

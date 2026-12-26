@@ -42,7 +42,7 @@ type inputOpts struct {
 }
 
 func Run() error {
-	return run(duckopt.MustBind[inputOpts](Usage, "$0"), console.Standard())
+	return run(duckopt.MustBind[inputOpts](Usage, "$0"), console.BuildStandard())
 }
 
 func run(inputArgs *inputOpts, output console.Output) error {
@@ -53,12 +53,12 @@ func run(inputArgs *inputOpts, output console.Output) error {
 	}
 	if hasConfig && configFrom < config.Format {
 		if !inputArgs.DryRun {
-			_, _ = fmt.Fprintln(output.Screen, style.Subtle("copy kept in ")+configBackupPath(path))
+			_, _ = fmt.Fprintln(output.Screen, style.Subtle("copy kept in ")+buildConfigBackupPath(path))
 		}
 		_, _ = fmt.Fprintf(
 			output.Screen,
 			"%s config %s\n",
-			style.Subtle(verb(inputArgs.DryRun)),
+			style.Subtle(chooseVerb(inputArgs.DryRun)),
 			style.Subtle(fmt.Sprintf("%d → %d", configFrom, config.Format)),
 		)
 	}
@@ -80,8 +80,8 @@ func run(inputArgs *inputOpts, output console.Output) error {
 		_, _ = fmt.Fprintf(
 			output.Screen,
 			"%s %s into %s\n",
-			style.Subtle(verb(inputArgs.DryRun)),
-			util.Plural(migratedDataFiles, "state file"),
+			style.Subtle(chooseVerb(inputArgs.DryRun)),
+			util.Pluralise(migratedDataFiles, "state file"),
 			location.GetDataDir(),
 		)
 	}
@@ -92,7 +92,7 @@ func run(inputArgs *inputOpts, output console.Output) error {
 
 	directory := location.GetSessionsDir()
 
-	archiveCount, archiveError := unpackArchives(directory, backupDir(directory), inputArgs.DryRun, output)
+	archiveCount, archiveError := unpackArchives(directory, buildBackupDir(directory), inputArgs.DryRun, output)
 	hasPendingArchives := inputArgs.DryRun && archiveCount > 0
 
 	return errors.Join(archiveError, migrateSessions(directory, inputArgs, hasPendingArchives, output))
@@ -106,7 +106,7 @@ func migrateSessions(directory string, inputArgs *inputOpts, hasPendingArchives 
 	names := inputArgs.Sessions
 	if len(names) == 0 {
 		var err error
-		if names, err = session.Outdated(directory); err != nil {
+		if names, err = session.ListOutdated(directory); err != nil {
 			return err
 		}
 
@@ -120,7 +120,7 @@ func migrateSessions(directory string, inputArgs *inputOpts, hasPendingArchives 
 
 	options := Options{
 		Directory: directory,
-		BackupDir: backupDir(directory),
+		BackupDir: buildBackupDir(directory),
 		DryRun:    inputArgs.DryRun,
 	}
 
@@ -132,7 +132,7 @@ func migrateSessions(directory string, inputArgs *inputOpts, hasPendingArchives 
 	migratedCount := 0
 
 	for _, name := range names {
-		from, err := Session(options, name)
+		from, err := MigrateSession(options, name)
 		if errors.Is(err, session.ErrInUse) {
 			_, _ = fmt.Fprintf(output.Screen, "%s %s %s\n", style.Subtle("skipped"), name, style.Subtle("in use"))
 			continue
@@ -154,7 +154,7 @@ func migrateSessions(directory string, inputArgs *inputOpts, hasPendingArchives 
 		_, _ = fmt.Fprintf(
 			output.Screen,
 			"%s %s %s\n",
-			style.Subtle(verb(options.DryRun)),
+			style.Subtle(chooseVerb(options.DryRun)),
 			name,
 			style.Subtle(fmt.Sprintf("%d → %d", from, session.JournalFormat)),
 		)
@@ -164,14 +164,14 @@ func migrateSessions(directory string, inputArgs *inputOpts, hasPendingArchives 
 		return fmt.Errorf("%d of %d could not be migrated", failures, len(names))
 	}
 
-	_, _ = fmt.Fprintln(output.Screen, style.Subtle(fmt.Sprintf("%d of %d %s", migratedCount, len(names), summaryVerb(options.DryRun))))
+	_, _ = fmt.Fprintln(output.Screen, style.Subtle(fmt.Sprintf("%d of %d %s", migratedCount, len(names), chooseSummaryVerb(options.DryRun))))
 
 	return nil
 }
 
 func refuseDataMigrationWhileSessionsAreOpen() error {
 	directory := location.GetSessionsDir()
-	names, err := session.StoredNames(directory)
+	names, err := session.ListStoredNames(directory)
 	if err != nil {
 		return err
 	}
@@ -190,12 +190,12 @@ func refuseDataMigrationWhileSessionsAreOpen() error {
 
 func sweepListingMeta(directory string, isDryRun bool, output console.Output) error {
 	if isDryRun {
-		stale, err := store.StaleMeta(directory)
+		stale, err := store.ListStaleMeta(directory)
 		if err != nil {
 			return err
 		}
 		if len(stale) > 0 {
-			_, _ = fmt.Fprintf(output.Screen, "%s listing metadata of %s\n", style.Subtle("would rebuild"), util.Plural(len(stale), "session"))
+			_, _ = fmt.Fprintf(output.Screen, "%s listing metadata of %s\n", style.Subtle("would rebuild"), util.Pluralise(len(stale), "session"))
 		}
 		return nil
 	}
@@ -205,14 +205,14 @@ func sweepListingMeta(directory string, isDryRun bool, output console.Output) er
 		return err
 	}
 	if rebuilt > 0 {
-		_, _ = fmt.Fprintf(output.Screen, "%s listing metadata of %s\n", style.Subtle("rebuilt"), util.Plural(rebuilt, "session"))
+		_, _ = fmt.Fprintf(output.Screen, "%s listing metadata of %s\n", style.Subtle("rebuilt"), util.Pluralise(rebuilt, "session"))
 	}
 
 	return nil
 }
 
 func sayNothingToDo(directory string, output console.Output) error {
-	entries, err := session.Entries(directory)
+	entries, err := session.ListEntries(directory)
 	if err != nil {
 		return err
 	}
@@ -222,12 +222,12 @@ func sayNothingToDo(directory string, output console.Output) error {
 		return nil
 	}
 
-	_, _ = fmt.Fprintln(output.Screen, style.Subtle(fmt.Sprintf("%s at format %d", everySessionSubject(len(entries)), session.JournalFormat)))
+	_, _ = fmt.Fprintln(output.Screen, style.Subtle(fmt.Sprintf("%s at format %d", formatEverySessionSubject(len(entries)), session.JournalFormat)))
 
 	return nil
 }
 
-func everySessionSubject(count int) string {
+func formatEverySessionSubject(count int) string {
 	if count == 1 {
 		return "the one session is"
 	}
@@ -252,19 +252,19 @@ func migrateSeenModels(isDryRun bool, output console.Output) error {
 	}
 
 	if !isDryRun {
-		_, _ = fmt.Fprintln(output.Screen, style.Subtle("copy kept in ")+seenModelsBackupPath(path))
+		_, _ = fmt.Fprintln(output.Screen, style.Subtle("copy kept in ")+buildSeenModelsBackupPath(path))
 	}
 	_, _ = fmt.Fprintf(
 		output.Screen,
 		"%s seen models %s\n",
-		style.Subtle(verb(isDryRun)),
+		style.Subtle(chooseVerb(isDryRun)),
 		style.Subtle(fmt.Sprintf("%d → %d", seenFrom, model.SeenModelsFormat)),
 	)
 
 	return nil
 }
 
-func verb(isDryRun bool) string {
+func chooseVerb(isDryRun bool) string {
 	if isDryRun {
 		return "would migrate"
 	}
@@ -272,7 +272,7 @@ func verb(isDryRun bool) string {
 	return "migrated"
 }
 
-func summaryVerb(isDryRun bool) string {
+func chooseSummaryVerb(isDryRun bool) string {
 	if isDryRun {
 		return "would be migrated"
 	}
@@ -286,7 +286,7 @@ type Options struct {
 	DryRun    bool
 }
 
-func Session(options Options, name string) (int, error) {
+func MigrateSession(options Options, name string) (int, error) {
 	return migrateSession(options, name, func() error {
 		return keepCopy(filepath.Join(options.Directory, name), filepath.Join(options.BackupDir, name))
 	})
@@ -307,8 +307,8 @@ func migrateSession(options Options, name string, keep func() error) (int, error
 		return fromFormat, err
 	}
 
-	childrenDirectory := session.ChildrenDir(options.Directory, name)
-	childNames, err := session.StoredNames(childrenDirectory)
+	childrenDirectory := session.BuildChildrenDir(options.Directory, name)
+	childNames, err := session.ListStoredNames(childrenDirectory)
 	if err != nil {
 		return fromFormat, err
 	}
@@ -476,7 +476,7 @@ func copyFile(path string, copyPath string) error {
 	return errors.Join(copyError, copyFile.Close())
 }
 
-func backupDir(directory string) string {
+func buildBackupDir(directory string) string {
 	return fmt.Sprintf("%s_pre_v%d", directory, session.JournalFormat)
 }
 
@@ -552,7 +552,7 @@ func writeJournal(path string, lines []map[string]json.RawMessage) error {
 	writer := bufio.NewWriter(file)
 
 	for index, line := range lines {
-		encodedLine, err := canonical(line)
+		encodedLine, err := canonicalise(line)
 		if err != nil {
 			return fmt.Errorf("line %d: %w", index+1, err)
 		}
@@ -581,7 +581,7 @@ func writeJournal(path string, lines []map[string]json.RawMessage) error {
 	return os.Rename(temporaryPath, path)
 }
 
-func canonical(line map[string]json.RawMessage) ([]byte, error) {
+func canonicalise(line map[string]json.RawMessage) ([]byte, error) {
 	assembledLine, err := json.Marshal(line)
 	if err != nil {
 		return nil, err

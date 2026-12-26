@@ -194,35 +194,35 @@ func buildCommands(environment commandEnvironment) (slash.CommandSet, error) {
 		return environment.openEditor(paths)
 	}
 
-	targets := locationTargets(environment)
+	targets := buildLocationTargets(environment)
 	targetNames := slices.Sorted(maps.Keys(targets))
 
 	var set slash.CommandSet
 	var help slash.Command
-	help = helpCommand(func() document.Content {
-		return helpDialog(set.Usages(), systemCommandPrefix+help.Name, targetNames)
+	help = buildHelpCommand(func() document.Content {
+		return buildHelpDialog(set.ListUsages(), systemCommandPrefix+help.Name, targetNames)
 	})
 	commands := []slash.Command{
-		shellCommand(environment),
-		editorCommand(
+		buildShellCommand(environment),
+		buildEditorCommand(
 			"conf",
 			tr.ConfDescription,
-			configTarget(environment),
+			buildConfigTarget(environment),
 			openConfiguration,
 		),
-		targetCommand(
+		buildTargetCommand(
 			"copy",
 			tr.CopyDescription,
 			copyTargets(environment, targets),
 			targetNames,
 			environment.copyText,
-			copyConfirmation,
+			formatCopyConfirmation,
 		),
-		contextCommand(environment.getContextSources),
-		targetCommand("edit", tr.EditDescription, targets, targetNames, environment.openEditor, nil),
-		infoCommand(environment.getInfo),
-		targetCommand("open", tr.OpenDescription, targets, targetNames, environment.openTarget, nil),
-		sessionCommand(
+		buildContextCommand(environment.getContextSources),
+		buildTargetCommand("edit", tr.EditDescription, targets, targetNames, environment.openEditor, nil),
+		buildInfoCommand(environment.getInfo),
+		buildTargetCommand("open", tr.OpenDescription, targets, targetNames, environment.openTarget, nil),
+		buildSessionCommand(
 			"new",
 			tr.NewDescription,
 			environment,
@@ -230,10 +230,10 @@ func buildCommands(environment commandEnvironment) (slash.CommandSet, error) {
 		),
 	}
 	if environment.replyInEditor != nil {
-		commands = append(commands, replyCommand(environment.session.getLastMessage, environment.replyInEditor))
+		commands = append(commands, buildReplyCommand(environment.session.getLastMessage, environment.replyInEditor))
 	}
 	if environment.pathGrants.isConfigured() {
-		commands = append(commands, pathGrantCommands(
+		commands = append(commands, buildPathGrantCommands(
 			environment.pathGrants,
 			environment.forwards,
 			environment.approvals,
@@ -241,21 +241,21 @@ func buildCommands(environment commandEnvironment) (slash.CommandSet, error) {
 	}
 	if environment.pathGrants.isConfigured() || environment.forwards.isConfigured() || len(environment.revocations) > 0 {
 		registry := newRevocations(environment.pathGrants, environment.forwards, environment.revocations)
-		if _, err := registry.Targets(); err != nil {
+		if _, err := registry.ListTargets(); err != nil {
 			return slash.CommandSet{}, err
 		}
-		commands = append(commands, revokeCommand(registry))
+		commands = append(commands, buildRevokeCommand(registry))
 	}
 	if environment.tasks.isConfigured() {
-		commands = append(commands, taskCommands(environment.tasks)...)
+		commands = append(commands, buildTaskCommands(environment.tasks)...)
 	}
 	if environment.subagents.isConfigured() {
-		commands = append(commands, subagentCommands(environment.subagents)...)
+		commands = append(commands, buildSubagentCommands(environment.subagents)...)
 	}
 	commands = append(commands, help)
-	commands = append(commands, commandsRequiringPersistedSession(
+	commands = append(commands, requirePersistedSession(
 		environment.session.isPersisted,
-		sessionCommand(
+		buildSessionCommand(
 			"fork",
 			tr.ForkDescription,
 			environment,
@@ -293,18 +293,18 @@ func summariseTargets(argumentNames []string, targetNames []string) string {
 
 func copyTargets(environment commandEnvironment, targets map[string]commandTarget) map[string]commandTarget {
 	copiedTargets := maps.Clone(targets)
-	copiedTargets["last-message"] = lastMessageTarget(environment.session.getLastMessage)
-	copiedTargets["session-chat"] = textFileTarget(
+	copiedTargets["last-message"] = buildLastMessageTarget(environment.session.getLastMessage)
+	copiedTargets["session-chat"] = buildTextFileTarget(
 		tr.SessionChatLabel,
 		filepath.Join(environment.session.directory, sessionTranscriptName),
 	)
-	copiedTargets["session-name"] = staticTarget(environment.session.name)
-	copiedTargets["session-id"] = staticTarget(environment.session.id)
-	copiedTargets["system-prompt"] = systemPromptTarget(environment.getContextSources)
+	copiedTargets["session-name"] = buildStaticTarget(environment.session.name)
+	copiedTargets["session-id"] = buildStaticTarget(environment.session.id)
+	copiedTargets["system-prompt"] = buildSystemPromptTarget(environment.getContextSources)
 	return copiedTargets
 }
 
-func configTarget(environment commandEnvironment) commandTarget {
+func buildConfigTarget(environment commandEnvironment) commandTarget {
 	prepareDirectory := prepareConfigDir(environment)
 	return commandTarget{
 		resolveValues: func() ([]string, error) {
@@ -331,7 +331,7 @@ func prepareConfigDir(environment commandEnvironment) func() error {
 	}
 }
 
-func defaultConfigTarget() commandTarget {
+func buildDefaultConfigTarget() commandTarget {
 	return commandTarget{
 		resolveValues: func() ([]string, error) {
 			directory, err := os.MkdirTemp("", defaultConfigTempPrefix)
@@ -339,7 +339,7 @@ func defaultConfigTarget() commandTarget {
 				return nil, fmt.Errorf("could not create default config directory: %w", err)
 			}
 			path := filepath.Join(directory, defaultConfigName)
-			if err := os.WriteFile(path, []byte(config.DefaultContents()), 0o600); err != nil {
+			if err := os.WriteFile(path, []byte(config.GetDefaultContents()), 0o600); err != nil {
 				return nil, fmt.Errorf("could not write default config: %w", err)
 			}
 			return []string{path}, nil
@@ -347,25 +347,25 @@ func defaultConfigTarget() commandTarget {
 	}
 }
 
-func locationTargets(environment commandEnvironment) map[string]commandTarget {
+func buildLocationTargets(environment commandEnvironment) map[string]commandTarget {
 	prepareDirectory := prepareConfigDir(environment)
 
 	targets := map[string]commandTarget{
-		"agents-file":   existingTarget(tr.ProjectContextLabel, prompt.ProjectContextPaths(environment.workspace)...),
-		"config-dir":    preparedTarget(prepareDirectory, environment.configDir),
-		"config-file":   preparedTarget(prepareDirectory, environment.configPath),
-		"defaults-file": defaultConfigTarget(),
-		"system-file":   preparedTarget(prepareDirectory, environment.globalContextPath),
-		"skills-dir":    existingTarget(tr.SkillsDirLabel, environment.skillDirs...),
-		"workspace-dir": staticTarget(environment.workspace.GetDir()),
-		"scratch-dir":   staticTarget(environment.scratchDir),
-		"home-dir":      staticTarget(environment.homeDir),
-		"session-dir":   existingTarget(tr.SessionDirLabel, environment.session.directory),
-		"session-log-file": existingTarget(
+		"agents-file":   buildExistingTarget(tr.ProjectContextLabel, prompt.ListProjectContextPaths(environment.workspace)...),
+		"config-dir":    buildPreparedTarget(prepareDirectory, environment.configDir),
+		"config-file":   buildPreparedTarget(prepareDirectory, environment.configPath),
+		"defaults-file": buildDefaultConfigTarget(),
+		"system-file":   buildPreparedTarget(prepareDirectory, environment.globalContextPath),
+		"skills-dir":    buildExistingTarget(tr.SkillsDirLabel, environment.skillDirs...),
+		"workspace-dir": buildStaticTarget(environment.workspace.GetDir()),
+		"scratch-dir":   buildStaticTarget(environment.scratchDir),
+		"home-dir":      buildStaticTarget(environment.homeDir),
+		"session-dir":   buildExistingTarget(tr.SessionDirLabel, environment.session.directory),
+		"session-log-file": buildExistingTarget(
 			tr.SessionLogLabel,
 			filepath.Join(environment.session.directory, sessionJournalName),
 		),
-		"session-chat-file": existingTarget(
+		"session-chat-file": buildExistingTarget(
 			tr.SessionChatLabel,
 			filepath.Join(environment.session.directory, sessionTranscriptName),
 		),
@@ -373,44 +373,44 @@ func locationTargets(environment commandEnvironment) map[string]commandTarget {
 
 	snippetsDirectory := filepath.Join(environment.configDir, "snippets")
 	if info, err := os.Stat(snippetsDirectory); err == nil && info.IsDir() {
-		targets["snippets-dir"] = staticTarget(snippetsDirectory)
+		targets["snippets-dir"] = buildStaticTarget(snippetsDirectory)
 	}
 	return targets
 }
 
-func helpCommand(getHelp func() document.Content) slash.Command {
+func buildHelpCommand(getHelp func() document.Content) slash.Command {
 	return slash.Command{
 		Name:        "help",
 		Description: tr.HelpDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 0 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
-			context.Dialog(document.New(getHelp()))
+			context.OpenDialog(document.New(getHelp()))
 			return nil
 		},
 	}
 }
 
-func infoCommand(getInfo func() (document.Section, error)) slash.Command {
+func buildInfoCommand(getInfo func() (document.Section, error)) slash.Command {
 	return slash.Command{
 		Name:        "info",
 		Description: tr.InfoDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 0 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
-			return document.ShowLive(context.Dialog, func() (document.Content, error) {
+			return document.ShowLive(context.OpenDialog, func() (document.Content, error) {
 				info, err := getInfo()
-				return document.Content{Title: tr.InfoDialogTitle, Body: document.Sections(info)}, err
+				return document.Content{Title: tr.InfoDialogTitle, Body: document.BuildSections(info)}, err
 			})
 		},
 	}
 }
 
-func editorCommand(
+func buildEditorCommand(
 	name string,
 	description string,
 	target commandTarget,
@@ -421,7 +421,7 @@ func editorCommand(
 		Description: description,
 		Run: func(_ slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 0 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
 			values, err := target.resolveValues()
@@ -433,7 +433,7 @@ func editorCommand(
 	}
 }
 
-func commandsRequiringPersistedSession(isSessionPersisted func() bool, commands ...slash.Command) []slash.Command {
+func requirePersistedSession(isSessionPersisted func() bool, commands ...slash.Command) []slash.Command {
 	for i := range commands {
 		run := commands[i].Run
 		commands[i].Run = func(context slash.Context, arguments slash.Arguments) error {
@@ -446,7 +446,7 @@ func commandsRequiringPersistedSession(isSessionPersisted func() bool, commands 
 	return commands
 }
 
-func helpDialog(commandUsages []string, hiddenCommandUsage string, targetNames []string) document.Content {
+func buildHelpDialog(commandUsages []string, hiddenCommandUsage string, targetNames []string) document.Content {
 	commands := document.Section{Heading: tr.CommandsHeading}
 	usesTargets := false
 	for _, usage := range commandUsages {
@@ -469,16 +469,16 @@ func helpDialog(commandUsages []string, hiddenCommandUsage string, targetNames [
 		}
 		sections = append(sections, targets)
 	}
-	return document.Content{Title: tr.HelpDialogTitle, Body: document.Sections(sections...)}
+	return document.Content{Title: tr.HelpDialogTitle, Body: document.BuildSections(sections...)}
 }
 
-func staticTarget(values ...string) commandTarget {
+func buildStaticTarget(values ...string) commandTarget {
 	return commandTarget{
 		resolveValues: func() ([]string, error) { return values, nil },
 	}
 }
 
-func preparedTarget(prepare func() error, values ...string) commandTarget {
+func buildPreparedTarget(prepare func() error, values ...string) commandTarget {
 	return commandTarget{
 		resolveValues: func() ([]string, error) {
 			if err := prepare(); err != nil {
@@ -489,7 +489,7 @@ func preparedTarget(prepare func() error, values ...string) commandTarget {
 	}
 }
 
-func existingTarget(description string, paths ...string) commandTarget {
+func buildExistingTarget(description string, paths ...string) commandTarget {
 	return commandTarget{
 		resolveValues: func() ([]string, error) {
 			var present []string
@@ -511,7 +511,7 @@ func existingTarget(description string, paths ...string) commandTarget {
 	}
 }
 
-func textFileTarget(description string, path string) commandTarget {
+func buildTextFileTarget(description string, path string) commandTarget {
 	return commandTarget{
 		resolveValues: func() ([]string, error) {
 			contents, err := os.ReadFile(path) //nolint:gosec // the path is selected by the command
@@ -526,7 +526,7 @@ func textFileTarget(description string, path string) commandTarget {
 	}
 }
 
-func lastMessageTarget(getLastMessage func() (string, bool)) commandTarget {
+func buildLastMessageTarget(getLastMessage func() (string, bool)) commandTarget {
 	return commandTarget{
 		resolveValues: func() ([]string, error) {
 			if getLastMessage != nil {
@@ -539,7 +539,7 @@ func lastMessageTarget(getLastMessage func() (string, bool)) commandTarget {
 	}
 }
 
-func systemPromptTarget(getSources func() ContextSources) commandTarget {
+func buildSystemPromptTarget(getSources func() ContextSources) commandTarget {
 	return commandTarget{
 		resolveValues: func() ([]string, error) {
 			systemPrompt := getSources().SystemPrompt
@@ -551,7 +551,7 @@ func systemPromptTarget(getSources func() ContextSources) commandTarget {
 	}
 }
 
-func copyConfirmation(targetName string, values []string) string {
+func formatCopyConfirmation(targetName string, values []string) string {
 	description := strings.ReplaceAll(targetName, "-", " ")
 	switch targetName {
 	case "last-message", "session-chat", "system-prompt":
@@ -561,7 +561,7 @@ func copyConfirmation(targetName string, values []string) string {
 	}
 }
 
-func targetCommand(
+func buildTargetCommand(
 	name string,
 	description string,
 	targets map[string]commandTarget,
@@ -574,12 +574,12 @@ func targetCommand(
 		Description: description,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 1 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
 			target, isFound := targets[arguments.Fields[0]]
 			if !isFound {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
 			values, err := target.resolveValues()
@@ -591,7 +591,7 @@ func targetCommand(
 				return err
 			}
 			if confirm != nil {
-				context.Success(confirm(arguments.Fields[0], values))
+				context.ShowSuccess(confirm(arguments.Fields[0], values))
 			}
 			return nil
 		},
@@ -599,12 +599,12 @@ func targetCommand(
 
 	argumentNames := slices.Sorted(maps.Keys(targets))
 	return command.
-		WithFixedChoices(describedChoices(argumentNames, tr.TargetDescriptions)...).
+		WithFixedChoices(describeChoices(argumentNames, tr.TargetDescriptions)...).
 		WithArgumentUsage(summariseTargets(argumentNames, targetNames)).
 		WithCompletionUsage(targetPlaceholder)
 }
 
-func describedChoices(names []string, descriptions map[string]string) []slash.ArgumentChoice {
+func describeChoices(names []string, descriptions map[string]string) []slash.ArgumentChoice {
 	choices := make([]slash.ArgumentChoice, len(names))
 	for i, name := range names {
 		choices[i] = slash.ArgumentChoice{Text: name, Detail: descriptions[name]}

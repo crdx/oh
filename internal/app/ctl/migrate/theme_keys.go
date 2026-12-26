@@ -82,12 +82,12 @@ func renameThemeKeys(data []byte) []byte {
 	for _, line := range lines {
 		trimmedLine := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmedLine, "[") {
-			table = tableName(trimmedLine)
+			table = parseTableName(trimmedLine)
 			migratedLines = append(migratedLines, line)
 			continue
 		}
 
-		key, hasKey := configLineKey(line)
+		key, hasKey := parseConfigLineKey(line)
 		if !hasKey {
 			migratedLines = append(migratedLines, line)
 			continue

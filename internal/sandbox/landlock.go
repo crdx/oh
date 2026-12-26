@@ -71,7 +71,7 @@ type pathBeneathAttr struct {
 	_             [4]byte
 }
 
-func landlockVersion() (int, error) {
+func readLandlockVersion() (int, error) {
 	version, _, errno := unix.Syscall(sysCreateRuleset, 0, 0, 1)
 
 	if errno != 0 {
@@ -85,7 +85,7 @@ func landlockVersion() (int, error) {
 	return int(version), nil
 }
 
-func configuredRuleset(version int) rulesetAttr {
+func buildConfiguredRuleset(version int) rulesetAttr {
 	attr := rulesetAttr{handledAccessFS: handledRights}
 
 	if version >= unixSocketsABI {
@@ -96,7 +96,7 @@ func configuredRuleset(version int) rulesetAttr {
 	return attr
 }
 
-func rightsAtVersion(rights uint64, version int) uint64 {
+func filterRights(rights uint64, version int) uint64 {
 	if version < unixSocketsABI {
 		rights &^= accessResolveUnix
 	}
@@ -105,12 +105,12 @@ func rightsAtVersion(rights uint64, version int) uint64 {
 }
 
 func applyLandlock(policy Policy) (bool, error) {
-	version, err := landlockVersion()
+	version, err := readLandlockVersion()
 	if err != nil {
 		return false, err
 	}
 
-	attr := configuredRuleset(version)
+	attr := buildConfiguredRuleset(version)
 
 	fd, _, errno := unix.Syscall(
 		sysCreateRuleset,
@@ -126,13 +126,13 @@ func applyLandlock(policy Policy) (bool, error) {
 	ruleset := int(fd)
 	defer func() { _ = unix.Close(ruleset) }()
 
-	writableRoots := slices.Concat(policy.Write, policy.untrustedRoots())
-	for _, grant := range policy.grants() {
+	writableRoots := slices.Concat(policy.Write, policy.listUntrustedRoots())
+	for _, grant := range policy.listGrants() {
 		if grant.isOptional && !pathutil.Exists(grant.path) {
 			continue
 		}
 
-		rights := rightsAtVersion(grant.rights, version)
+		rights := filterRights(grant.rights, version)
 
 		if err := addRule(ruleset, grant.path, rights, writableRoots); err != nil {
 			if grant.isOptional && !pathutil.Exists(grant.path) {
@@ -192,18 +192,18 @@ func isDir(fd int) bool {
 	return stat.Mode&unix.S_IFMT == unix.S_IFDIR
 }
 
-func Available() error {
-	_, err := landlockVersion()
+func CheckAvailable() error {
+	_, err := readLandlockVersion()
 	return err
 }
 
 func AreUnixSocketsReachable() bool {
-	version, err := landlockVersion()
+	version, err := readLandlockVersion()
 	return err == nil && version >= unixSocketsABI
 }
 
-func Supported(ctx context.Context) error {
-	if err := Available(); err != nil {
+func CheckSupported(ctx context.Context) error {
+	if err := CheckAvailable(); err != nil {
 		return err
 	}
 

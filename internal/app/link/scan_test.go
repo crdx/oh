@@ -21,10 +21,10 @@ func FuzzPathMatchesAgreeWithTheWholeText(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, text string) {
 		want := pathPattern.FindAllStringSubmatchIndex(text, -1)
-		got := pathMatches(text)
+		got := findPathMatches(text)
 
 		if len(want) != len(got) || !slices.EqualFunc(want, got, slices.Equal[[]int]) {
-			t.Fatalf("pathMatches(%q) = %v, want %v", text, got, want)
+			t.Fatalf("findPathMatches(%q) = %v, want %v", text, got, want)
 		}
 	})
 }
@@ -34,7 +34,7 @@ func TestRememberingKeepsAnAnswerUntilItEnds(t *testing.T) {
 	path := filepath.Join(workspace, "later.go")
 	roots := Roots{Workspace: workspace}
 
-	Remembering(func() {
+	RememberDuring(func() {
 		if got := Render("see later.go", roots); got != "see later.go" {
 			t.Fatalf("expected no link before the file exists, got %q", got)
 		}
@@ -56,8 +56,8 @@ func TestRememberingNestsWithoutForgettingEarly(t *testing.T) {
 	path := filepath.Join(workspace, "nested.go")
 	roots := Roots{Workspace: workspace}
 
-	Remembering(func() {
-		Remembering(func() {
+	RememberDuring(func() {
+		RememberDuring(func() {
 			Render("see nested.go", roots)
 		})
 		if err := os.WriteFile(path, nil, 0o600); err != nil {
@@ -84,7 +84,7 @@ func BenchmarkRenderPathsInLongProseRemembering(benchmark *testing.B) {
 	roots := Roots{Workspace: benchmark.TempDir()}
 
 	benchmark.ReportAllocs()
-	Remembering(func() {
+	RememberDuring(func() {
 		for benchmark.Loop() {
 			Render(text, roots)
 		}

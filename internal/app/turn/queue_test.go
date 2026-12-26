@@ -23,7 +23,7 @@ func TestReplacementTakesPriorityAndConsumesTheQueue(t *testing.T) {
 	if kind != Replacement || message != "continue" {
 		t.Errorf("got %v %q", kind, message)
 	}
-	if !queue.Empty() {
+	if !queue.IsEmpty() {
 		t.Errorf("queue was not consumed: %+v", queue.Peek())
 	}
 }
@@ -46,7 +46,7 @@ func TestASilentTurnIsPokedWithTheMessageSayingWhy(t *testing.T) {
 	if kind != Continue || message != ContinueMessage {
 		t.Errorf("got %v %q", kind, message)
 	}
-	if !queue.Empty() {
+	if !queue.IsEmpty() {
 		t.Errorf("queue was not consumed: %+v", queue.Peek())
 	}
 }
@@ -80,7 +80,7 @@ func TestClearDropsEveryQueuedAction(t *testing.T) {
 	queue.Clear()
 
 	kind, message := queue.Take()
-	if kind != None || message != "" || !queue.Empty() {
+	if kind != None || message != "" || !queue.IsEmpty() {
 		t.Errorf("got %v %q %+v", kind, message, queue.Peek())
 	}
 }

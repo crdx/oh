@@ -112,7 +112,7 @@ func TestWords(t *testing.T) {
 
 	for name, expected := range tests {
 		t.Run(name, func(t *testing.T) {
-			if actual := words(name); !reflect.DeepEqual(actual, expected) {
+			if actual := splitWords(name); !reflect.DeepEqual(actual, expected) {
 				t.Errorf("got %v, want %v", actual, expected)
 			}
 		})

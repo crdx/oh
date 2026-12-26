@@ -34,11 +34,11 @@ func TestCaptureClonesAndCanonicalisesTheEnvironment(t *testing.T) {
 }
 
 func TestAnAddedDenyEntryIsAnnounced(t *testing.T) {
-	event, err := ChangeEvent(Snapshot{}, Snapshot{Sandbox: Sandbox{DeniedPaths: []string{"/home/example/auth.json"}}})
+	event, err := BuildChangeEvent(Snapshot{}, Snapshot{Sandbox: Sandbox{DeniedPaths: []string{"/home/example/auth.json"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	notices, areSaid := Notice(event)
+	notices, areSaid := FormatNotices(event)
 	if !areSaid {
 		t.Fatal("the denied path was not announced")
 	}
@@ -85,11 +85,11 @@ func TestEveryEnvironmentChangeIsDescribed(t *testing.T) {
 		PortHostname: "new.test",
 	}
 
-	event, err := ChangeEvent(known, current)
+	event, err := BuildChangeEvent(known, current)
 	if err != nil {
 		t.Fatal(err)
 	}
-	notices, areSaid := Notice(event)
+	notices, areSaid := FormatNotices(event)
 	if !areSaid {
 		t.Fatal("the changed environment said nothing")
 	}
@@ -97,7 +97,7 @@ func TestEveryEnvironmentChangeIsDescribed(t *testing.T) {
 	if strings.Contains(joined, "session environment changed") {
 		t.Errorf("the user-facing notice contains the model introduction:\n%s", joined)
 	}
-	modelNotices, isModelTold := ModelNotice(event)
+	modelNotices, isModelTold := FormatModelNotices(event)
 	if !isModelTold || !strings.HasPrefix(modelNotices[0], "The session environment changed since this conversation last ran") {
 		t.Errorf("got model notices %q and told %v", modelNotices, isModelTold)
 	}
@@ -125,7 +125,7 @@ func TestEveryEnvironmentChangeIsDescribed(t *testing.T) {
 		}
 	}
 
-	summary, isSummarised := Summary(event)
+	summary, isSummarised := Summarise(event)
 	if !isSummarised || summary != "sandbox, skills, repository, port hostname" {
 		t.Errorf("got summary %q and summarised %v", summary, isSummarised)
 	}
@@ -169,7 +169,7 @@ func TestARecoveredEnvironmentIsComparedWithTheLastRecordedChange(t *testing.T) 
 	if !recovered.IsChanged {
 		t.Fatal("the recovered environment was not reported")
 	}
-	notices, areSaid := Notice(recovered.Change)
+	notices, areSaid := FormatNotices(recovered.Change)
 	joined := strings.Join(notices, "\n")
 	for _, wanted := range []string{"no longer a Git repository", "now use `old.test` instead of `new.test`"} {
 		if !areSaid || !strings.Contains(joined, wanted) {
@@ -210,11 +210,11 @@ func TestManyEnvironmentChangesAreNotTruncated(t *testing.T) {
 		})
 	}
 
-	event, err := ChangeEvent(Snapshot{}, current)
+	event, err := BuildChangeEvent(Snapshot{}, current)
 	if err != nil {
 		t.Fatal(err)
 	}
-	notices, areSaid := Notice(event)
+	notices, areSaid := FormatNotices(event)
 	if !areSaid {
 		t.Fatal("the large environment change said nothing")
 	}
@@ -237,11 +237,11 @@ func TestMigratedWireLogLocationIsNotedOnceOnResume(t *testing.T) {
 	if !first.IsChanged {
 		t.Fatal("the first resume did not report the relocated wire log")
 	}
-	notices, isSaid := Notice(first.Change)
+	notices, isSaid := FormatNotices(first.Change)
 	if !isSaid || !strings.Contains(strings.Join(notices, "\n"), "`wire.http.zst` to `debug/wire.http.zst`") {
 		t.Errorf("the changed path was not reported: %q", notices)
 	}
-	modelNotices, isTold := ModelNotice(first.Change)
+	modelNotices, isTold := FormatModelNotices(first.Change)
 	if !isTold || !strings.Contains(strings.Join(modelNotices, "\n"), "`wire.http.zst` to `debug/wire.http.zst`") {
 		t.Errorf("the model was not told the new path: %q", modelNotices)
 	}

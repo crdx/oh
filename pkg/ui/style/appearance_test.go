@@ -91,38 +91,38 @@ func TestAnAutomaticAppearanceFollowsTheTerminalAndAChosenOneDoesNot(t *testing.
 
 func TestEveryBackgroundIsDrawnInItsOwnPalette(t *testing.T) {
 	enableColor(t)
-	t.Cleanup(ApplyTheme(DefaultTheme()))
+	t.Cleanup(ApplyTheme(GetDefaultTheme()))
 
 	for _, background := range everyBackground {
 		restore := ReportBackground(background)
-		palette := DefaultTheme().PaletteOn(background)
+		palette := GetDefaultTheme().ChoosePalette(background)
 
-		if got, want := Accent("x"), "\x1b["+foregroundSequence(palette.Accent)+"m"; !strings.HasPrefix(got, want) {
+		if got, want := Accent("x"), "\x1b["+buildForegroundSequence(palette.Accent)+"m"; !strings.HasPrefix(got, want) {
 			t.Errorf("a %s background drew the accent %q, want %q", background, got, want)
 		}
-		if got, want := User("x"), "\x1b["+backgroundSequence(palette.UserBackground)+"m"; !strings.HasPrefix(got, want) {
+		if got, want := User("x"), "\x1b["+buildBackgroundSequence(palette.UserBackground)+"m"; !strings.HasPrefix(got, want) {
 			t.Errorf("a %s background drew the user panel %q, want %q", background, got, want)
 		}
 		gradient := simulationGradients[background]
-		if got := Simulation("Simulation"); !strings.Contains(got, sequenceFor(gradient.from)) ||
-			!strings.Contains(got, sequenceFor(gradient.to)) {
+		if got := Simulation("Simulation"); !strings.Contains(got, formatColourSequence(gradient.from)) ||
+			!strings.Contains(got, formatColourSequence(gradient.to)) {
 			t.Errorf("a %s background drew the gradient %q", background, got)
 		}
 
 		restore()
 	}
 
-	if got, want := Accent("x"), "\x1b["+foregroundSequence(DefaultTheme().Dark.Accent)+"m"; !strings.HasPrefix(got, want) {
+	if got, want := Accent("x"), "\x1b["+buildForegroundSequence(GetDefaultTheme().Dark.Accent)+"m"; !strings.HasPrefix(got, want) {
 		t.Errorf("restoring the background drew %q, want the dark accent", got)
 	}
 }
 
 func TestEveryPaletteIsItsOwn(t *testing.T) {
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	seen := map[Paint]Background{}
 
 	for _, background := range everyBackground {
-		accent := theme.PaletteOn(background).Accent
+		accent := theme.ChoosePalette(background).Accent
 		if earlier, isSeen := seen[accent]; isSeen {
 			t.Errorf("the %s and %s palettes share the accent %s", earlier, background, accent)
 		}
@@ -134,7 +134,7 @@ func TestAThemeAppliedOnAReportedBackgroundStaysOnIt(t *testing.T) {
 	enableColor(t)
 	t.Cleanup(ReportBackground(GreyLightBackground))
 
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.GreyLight.UserBackground = "#010203"
 	t.Cleanup(ApplyTheme(theme))
 
@@ -147,11 +147,11 @@ func TestAChosenAppearanceOutranksTheReportedBackground(t *testing.T) {
 	enableColor(t)
 	t.Cleanup(ReportBackground(LightBackground))
 
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Appearance = GreyDarkAppearance
 	t.Cleanup(ApplyTheme(theme))
 
-	want := "\x1b[" + backgroundSequence(DefaultTheme().GreyDark.NoteBackground) + "m"
+	want := "\x1b[" + buildBackgroundSequence(GetDefaultTheme().GreyDark.NoteBackground) + "m"
 	if got := Note("x"); !strings.HasPrefix(got, want) {
 		t.Errorf("a grey-dark appearance on a light background drew %q, want the grey-dark panel", got)
 	}
@@ -161,14 +161,14 @@ func TestAGraphicColourFallsBackToTheDefaultOfItsOwnPalette(t *testing.T) {
 	for _, background := range everyBackground {
 		restoreBackground := ReportBackground(background)
 
-		theme := DefaultTheme()
+		theme := GetDefaultTheme()
 		theme.Dark.Dim = "italic"
 		theme.GreyDark.Dim = "italic"
 		theme.GreyLight.Dim = "italic"
 		theme.Light.Dim = "italic"
 		restoreTheme := ApplyTheme(theme)
 
-		if got, want := DimColour(), mustColour(string(DefaultTheme().PaletteOn(background).Dim)); got != want {
+		if got, want := GetDimColour(), mustColour(string(GetDefaultTheme().ChoosePalette(background).Dim)); got != want {
 			t.Errorf("a %s background got %v, want its default dim %v", background, got, want)
 		}
 
@@ -186,7 +186,7 @@ func TestEveryPanelSitsOnTheSideOfItsBackgroundThatItsTextNeeds(t *testing.T) {
 	}
 
 	for _, background := range everyBackground {
-		palette := DefaultTheme().PaletteOn(background)
+		palette := GetDefaultTheme().ChoosePalette(background)
 		for name, panel := range map[string]Paint{"user_bg": palette.UserBackground, "note_bg": palette.NoteBackground} {
 			reading := BackgroundOf(mustColour(string(panel)))
 			if isDark[reading] != isDark[background] {
@@ -223,7 +223,7 @@ func foregroundsOf(background Background) map[string]color.RGBA {
 		"simulation from": simulationGradients[background].from,
 		"simulation to":   simulationGradients[background].to,
 	}
-	for field, key := range reflect.ValueOf(DefaultTheme().PaletteOn(background)).Fields() {
+	for field, key := range reflect.ValueOf(GetDefaultTheme().ChoosePalette(background)).Fields() {
 		if key.String() == "" || field.Name == "UserBackground" || field.Name == "NoteBackground" {
 			continue
 		}

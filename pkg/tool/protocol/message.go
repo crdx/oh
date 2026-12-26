@@ -61,9 +61,9 @@ func Encode(fields map[string]any) ([]byte, error) {
 	return append(line, '\n'), nil
 }
 
-func (self Message) Type() string { return self.String(KeyType) }
+func (self Message) GetType() string { return self.GetString(KeyType) }
 
-func (self Message) String(key string) string {
+func (self Message) GetString(key string) string {
 	var text string
 	_ = json.Unmarshal(self[key], &text)
 	return text

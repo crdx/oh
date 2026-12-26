@@ -105,8 +105,8 @@ func TestGoldenTheRowsOfTheSessionPickerMatchTheGolden(t *testing.T) {
 			_, _ = fmt.Fprintln(&output)
 		}
 		_, _ = fmt.Fprintf(&output, "--- %d columns ---\n", room)
-		_, _ = fmt.Fprintln(&output, sessions.ColumnHeader(room))
-		for rowIndex, storedSession := range sessions.rows() {
+		_, _ = fmt.Fprintln(&output, sessions.RenderColumnHeader(room))
+		for rowIndex, storedSession := range sessions.listRows() {
 			_, _ = fmt.Fprintln(&output, row(storedSession, rowIndex == 1, room))
 		}
 	}
@@ -119,7 +119,7 @@ func TestGoldenEverySizeASessionCanOccupyIsDrawnWithinItsColumn(t *testing.T) {
 	sizes := []int64{0, 1, megabyte - 1, megabyte, 1_572_863, 1_572_864, 11_010_048, 1_073_217_535, 1_073_217_536, gigabyte, 1_610_612_735, 1_610_612_736, 1 << 40}
 
 	var output strings.Builder
-	_, _ = fmt.Fprintln(&output, sessionTable("Agent", false).Header(sizesRoom))
+	_, _ = fmt.Fprintln(&output, buildSessionTable("Agent", false).RenderHeader(sizesRoom))
 	for _, bytes := range sizes {
 		_, _ = fmt.Fprintln(&output, row(&Session{
 			Name:         "thick-poodle",
@@ -135,7 +135,7 @@ func TestGoldenEverySizeASessionCanOccupyIsDrawnWithinItsColumn(t *testing.T) {
 }
 
 func TestGoldenWhatTheSessionPickerPaintsMatchesTheGolden(t *testing.T) {
-	configuredTheme := style.DefaultTheme()
+	configuredTheme := style.GetDefaultTheme()
 	configuredTheme.Dark.Accent = "#010203"
 
 	frames := []struct {
@@ -226,7 +226,7 @@ func TestGoldenWhatTheSessionPickerPaintsMatchesTheGolden(t *testing.T) {
 		)
 		restoreTheme()
 
-		fmt.Fprintf(&output, "=== %s ===\n%s\n", frame.name, strutil.VisibleEscapes(drawn))
+		fmt.Fprintf(&output, "=== %s ===\n%s\n", frame.name, strutil.ShowEscapes(drawn))
 	}
 
 	golden.Assert(t, "painted.ansi", output.String())
@@ -256,7 +256,7 @@ func deletedFromEveryWorkspace(index int) *removal {
 func move(t *testing.T, sessions *sessionList, index int, keypress key.Key) {
 	t.Helper()
 
-	removal, isBound := sessions.Removal(index, keypress)
+	removal, isBound := sessions.BuildRemoval(index, keypress)
 	if !isBound {
 		t.Fatalf("expected row %d to be movable", index)
 	}
@@ -295,5 +295,5 @@ func unreadable() func(*Session, int) ([]string, error) {
 }
 
 func row(storedSession *Session, isChosen bool, room int) string {
-	return rowInView(storedSession, isChosen, room, false)
+	return renderRowInView(storedSession, isChosen, room, false)
 }

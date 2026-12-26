@@ -69,7 +69,7 @@ func nestToolThemeKinds(data []byte) []byte {
 		if !isInsideToolTable {
 			continue
 		}
-		if key, hasKey := configLineKey(line); hasKey {
+		if key, hasKey := parseConfigLineKey(line); hasKey {
 			kind, rest, hasRest := strings.Cut(key, ".")
 			slot := themeSlotOf(kind)
 			if hasRest {

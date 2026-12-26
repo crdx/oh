@@ -33,7 +33,7 @@ func TestADialogOverThePanelIsDrawnAfterIt(t *testing.T) {
 	stack.Open(&stubContent{}, "")
 	stack.Draw(surface, now, surface.drawBeneath)
 	surface.requireCalls(t, "begin", "beneath in 81", "overlay", "end")
-	if shown := style.Plain(surface.frame); strings.Index(shown, "notes") > strings.Index(shown, "body") {
+	if shown := style.Strip(surface.frame); strings.Index(shown, "notes") > strings.Index(shown, "body") {
 		t.Errorf("the panel was drawn over the dialog: %q", shown)
 	}
 	stack.Press(surface, key.Key{Code: key.Escape})
@@ -80,9 +80,9 @@ func TestShowingAPictureNeverWaitsAndReportsOneUpdate(t *testing.T) {
 	for range 3 {
 		panel.Show("panel", [][]string{{"notes"}}, 0)
 	}
-	<-stack.Updates()
+	<-stack.GetUpdates()
 	select {
-	case <-stack.Updates():
+	case <-stack.GetUpdates():
 		t.Error("pictures shown before the first redraw reported a second update")
 	default:
 	}
@@ -110,9 +110,9 @@ func TestThePanelIsCutToTheTerminalButToolsAreToldOneSize(t *testing.T) {
 		stack.Draw(surface, now, surface.drawBeneath)
 		surface.requireCalls(t, "begin", test.beneath, "overlay beside the cursor", "end")
 		if isCut := strings.ContainsAny(surface.frame, "…⋮"); isCut != test.isCut {
-			t.Errorf("%dx%d: cut %v, want %v: %q", test.columns, test.lines, isCut, test.isCut, style.Plain(surface.frame))
+			t.Errorf("%dx%d: cut %v, want %v: %q", test.columns, test.lines, isCut, test.isCut, style.Strip(surface.frame))
 		}
-		if columns, lines := panel.Size(); columns != 34 || lines != 15 {
+		if columns, lines := panel.GetSize(); columns != 34 || lines != 15 {
 			t.Errorf("tools were told %dx%d", columns, lines)
 		}
 	}
@@ -121,7 +121,7 @@ func TestThePanelIsCutToTheTerminalButToolsAreToldOneSize(t *testing.T) {
 func TestAnAnimationFollowsTheClockAndStopsOnItsLastFrame(t *testing.T) {
 	panel, stack, surface := panelOverScreen()
 	panel.Show("panel", [][]string{{"one"}, {"two"}, {"three"}}, time.Second)
-	if !stack.NextRefresh().IsZero() {
+	if !stack.GetNextRefresh().IsZero() {
 		t.Error("the animation started before it was drawn")
 	}
 	for _, test := range []struct {
@@ -138,7 +138,7 @@ func TestAnAnimationFollowsTheClockAndStopsOnItsLastFrame(t *testing.T) {
 		{-time.Second, "one", " 1 / 3 ", time.Second},
 	} {
 		stack.Draw(surface, now.Add(test.after), surface.drawBeneath)
-		shown := style.Plain(surface.frame)
+		shown := style.Strip(surface.frame)
 		if !strings.Contains(shown, "│ "+test.body+" ") || !strings.Contains(shown, test.count) {
 			t.Errorf("after %v: got %q", test.after, shown)
 		}
@@ -146,7 +146,7 @@ func TestAnAnimationFollowsTheClockAndStopsOnItsLastFrame(t *testing.T) {
 		if test.next > 0 {
 			want = now.Add(test.next)
 		}
-		if got := stack.NextRefresh(); !got.Equal(want) {
+		if got := stack.GetNextRefresh(); !got.Equal(want) {
 			t.Errorf("after %v: next at %v, want %v", test.after, got, want)
 		}
 	}
@@ -176,14 +176,14 @@ func TestALongAnimationShowsTheTimePlayedUntilItsLastFrame(t *testing.T) {
 		panel.Show("Film", slices.Repeat([][]string{{"frame"}}, test.frames), test.interval)
 		stack.Draw(surface, now, surface.drawBeneath)
 		stack.Draw(surface, now.Add(test.after), surface.drawBeneath)
-		if shown := style.Plain(surface.frame); !strings.Contains(shown, test.top) {
+		if shown := style.Strip(surface.frame); !strings.Contains(shown, test.top) {
 			t.Errorf("%d frames every %v after %v: got %q, want %q", test.frames, test.interval, test.after, shown, test.top)
 		}
 		var want time.Time
 		if test.next > 0 {
 			want = now.Add(test.next)
 		}
-		if got := stack.NextRefresh(); !got.Equal(want) {
+		if got := stack.GetNextRefresh(); !got.Equal(want) {
 			t.Errorf("%d frames every %v after %v: next at %v, want %v", test.frames, test.interval, test.after, got, want)
 		}
 	}
@@ -212,11 +212,11 @@ func TestALoopStartsAgainAfterItsLastFrame(t *testing.T) {
 		panel.Loop("Film", [][]string{{"one"}, {"two"}, {"three"}}, test.interval)
 		stack.Draw(surface, now, surface.drawBeneath)
 		stack.Draw(surface, now.Add(test.after), surface.drawBeneath)
-		shown := style.Plain(surface.frame)
+		shown := style.Strip(surface.frame)
 		if !strings.Contains(shown, "│ "+test.body+" ") || !strings.Contains(shown, test.progress) {
 			t.Errorf("every %v after %v: got %q, want %q under %q", test.interval, test.after, shown, test.body, test.progress)
 		}
-		if got, want := stack.NextRefresh(), now.Add(test.next); !got.Equal(want) {
+		if got, want := stack.GetNextRefresh(), now.Add(test.next); !got.Equal(want) {
 			t.Errorf("every %v after %v: next at %v, want %v", test.interval, test.after, got, want)
 		}
 	}
@@ -226,7 +226,7 @@ func TestALoopOfOneFrameIsAStill(t *testing.T) {
 	panel, stack, surface := panelOverScreen()
 	panel.Loop("Plan", [][]string{{"plan"}}, time.Second)
 	stack.Draw(surface, now, surface.drawBeneath)
-	if !stack.NextRefresh().IsZero() {
+	if !stack.GetNextRefresh().IsZero() {
 		t.Error("a single frame asked to be redrawn")
 	}
 }
@@ -242,7 +242,7 @@ func TestResettingThePanelStopsItOnTheLatestFrame(t *testing.T) {
 				t.Helper()
 
 				stack.Draw(surface, now.Add(time.Hour), surface.drawBeneath)
-				if shown := style.Plain(surface.frame); !strings.Contains(shown, "│ "+body+" ") || !strings.Contains(shown, border) {
+				if shown := style.Strip(surface.frame); !strings.Contains(shown, "│ "+body+" ") || !strings.Contains(shown, border) {
 					t.Errorf("got %q, want %q under %q", shown, body, border)
 				}
 			}
@@ -252,7 +252,7 @@ func TestResettingThePanelStopsItOnTheLatestFrame(t *testing.T) {
 			if !stack.ResetPanel() {
 				t.Error("the panel left the reset to the turn")
 			}
-			if !stack.NextRefresh().IsZero() {
+			if !stack.GetNextRefresh().IsZero() {
 				t.Error("a stopped animation asked to be redrawn")
 			}
 			requireFrame("three", "── Film ─────────────────── 3 / 3 ──╮")
@@ -263,7 +263,7 @@ func TestResettingThePanelStopsItOnTheLatestFrame(t *testing.T) {
 			requireFrame("three", "── Film ─────────────────── 3 / 3 ──╮")
 			play(panel, "Film", [][]string{{"four"}, {"five"}}, time.Second)
 			requireFrame("four", "── Film ─────────────────── 4 / 5 ──╮")
-			if stack.NextRefresh().IsZero() {
+			if stack.GetNextRefresh().IsZero() {
 				t.Error("the next animation did not play")
 			}
 		})
@@ -316,7 +316,7 @@ func TestAStepIsTakenButChangesNothingUntilTheAnimationEnds(t *testing.T) {
 			}
 		}
 		stack.Draw(surface, now.Add(test.after), surface.drawBeneath)
-		if shown := style.Plain(surface.frame); !strings.Contains(shown, test.want) {
+		if shown := style.Strip(surface.frame); !strings.Contains(shown, test.want) {
 			t.Errorf("after %v: got %q, want %q", test.after, shown, test.want)
 		}
 	}
@@ -327,13 +327,13 @@ func TestAnAnimationWaitsUntilItCanBeSeen(t *testing.T) {
 	stack.ConcealPanel(true)
 	panel.Show("panel", [][]string{{"one"}, {"two"}}, time.Second)
 	stack.Draw(surface, now, surface.drawBeneath)
-	if !stack.NextRefresh().IsZero() {
+	if !stack.GetNextRefresh().IsZero() {
 		t.Error("a concealed animation asked to be redrawn")
 	}
 	stack.ConcealPanel(false)
 	stack.Draw(surface, now.Add(time.Minute), surface.drawBeneath)
-	if shown := style.Plain(surface.frame); !strings.Contains(shown, "one") || !stack.NextRefresh().Equal(now.Add(time.Minute+time.Second)) {
-		t.Errorf("got %q, next at %v", shown, stack.NextRefresh())
+	if shown := style.Strip(surface.frame); !strings.Contains(shown, "one") || !stack.GetNextRefresh().Equal(now.Add(time.Minute+time.Second)) {
+		t.Errorf("got %q, next at %v", shown, stack.GetNextRefresh())
 	}
 }
 
@@ -357,7 +357,7 @@ func TestAnAnimationIsPausedWhileItIsOutOfView(t *testing.T) {
 					hide(&stack, true)
 					for _, wait := range []time.Duration{hiddenAfter, time.Minute, time.Hour} {
 						stack.Draw(surface, shownAt.Add(wait), surface.drawBeneath)
-						if !stack.NextRefresh().IsZero() {
+						if !stack.GetNextRefresh().IsZero() {
 							t.Errorf("round %d: asked to be redrawn while out of view", round)
 						}
 					}
@@ -365,11 +365,11 @@ func TestAnAnimationIsPausedWhileItIsOutOfView(t *testing.T) {
 					shownAt = shownAt.Add(2 * time.Hour)
 					stack.Draw(surface, shownAt, surface.drawBeneath)
 					want := []string{"two", "three"}[round]
-					if shown := style.Plain(surface.frame); !strings.Contains(shown, "│ "+want+" ") {
+					if shown := style.Strip(surface.frame); !strings.Contains(shown, "│ "+want+" ") {
 						t.Errorf("round %d: got %q, want %q", round, shown, want)
 					}
 					wantNext := []time.Duration{800 * time.Millisecond, 600 * time.Millisecond}[round]
-					if got := stack.NextRefresh().Sub(shownAt); got != wantNext {
+					if got := stack.GetNextRefresh().Sub(shownAt); got != wantNext {
 						t.Errorf("round %d: next in %v, want %v", round, got, wantNext)
 					}
 				}
@@ -386,8 +386,8 @@ func TestADrawingMadeWhileAnotherIsPausedStartsFromItsFirstFrame(t *testing.T) {
 	stack.Draw(surface, now.Add(time.Second), surface.drawBeneath)
 	panel.Show("panel", [][]string{{"four"}, {"five"}}, time.Second)
 	stack.Draw(surface, now.Add(time.Minute), surface.drawBeneath)
-	if shown := style.Plain(surface.frame); !strings.Contains(shown, "four") || !stack.NextRefresh().Equal(now.Add(time.Minute+time.Second)) {
-		t.Errorf("got %q, next at %v", shown, stack.NextRefresh())
+	if shown := style.Strip(surface.frame); !strings.Contains(shown, "four") || !stack.GetNextRefresh().Equal(now.Add(time.Minute+time.Second)) {
+		t.Errorf("got %q, next at %v", shown, stack.GetNextRefresh())
 	}
 }
 
@@ -397,8 +397,8 @@ func TestAPictureShownDuringAnAnimationReplacesIt(t *testing.T) {
 	stack.Draw(surface, now, surface.drawBeneath)
 	panel.Show("panel", [][]string{{"still"}}, 0)
 	stack.Draw(surface, now.Add(time.Second), surface.drawBeneath)
-	if shown := style.Plain(surface.frame); !strings.Contains(shown, "still") || !stack.NextRefresh().IsZero() {
-		t.Errorf("got %q, next at %v", shown, stack.NextRefresh())
+	if shown := style.Strip(surface.frame); !strings.Contains(shown, "still") || !stack.GetNextRefresh().IsZero() {
+		t.Errorf("got %q, next at %v", shown, stack.GetNextRefresh())
 	}
 }
 
@@ -408,7 +408,7 @@ func TestSteppingGoesThroughEveryFrameSoFarAndWrapsAtTheEnds(t *testing.T) {
 		t.Helper()
 
 		stack.Draw(surface, now, surface.drawBeneath)
-		if shown := style.Plain(surface.frame); !strings.Contains(shown, "│ "+body+" ") || !strings.Contains(shown, border) {
+		if shown := style.Strip(surface.frame); !strings.Contains(shown, "│ "+body+" ") || !strings.Contains(shown, border) {
 			t.Errorf("got %q, want %q under %q", shown, body, border)
 		}
 	}
@@ -441,7 +441,7 @@ func TestSteppingByDrawingStopsAtTheFirstFrameOfEachAndTheLastOfAll(t *testing.T
 		t.Helper()
 
 		stack.Draw(surface, now, surface.drawBeneath)
-		if shown := style.Plain(surface.frame); !strings.Contains(shown, "│ "+want+" ") {
+		if shown := style.Strip(surface.frame); !strings.Contains(shown, "│ "+want+" ") {
 			t.Errorf("got %q, want %q", shown, want)
 		}
 	}
@@ -530,7 +530,7 @@ func TestTheNextRefreshIsTheSoonerOfTheDialogAndThePanel(t *testing.T) {
 		stack.Open(&stubContent{isLive: true}, "")
 		panel.Show("panel", [][]string{{"one"}, {"two"}}, interval)
 		stack.Draw(surface, now, surface.drawBeneath)
-		if got := stack.NextRefresh().Sub(now); got != want {
+		if got := stack.GetNextRefresh().Sub(now); got != want {
 			t.Errorf("frames every %v: next in %v, want %v", interval, got, want)
 		}
 	}
@@ -546,7 +546,7 @@ func TestAStackWithoutAPanelHasNothingToShow(t *testing.T) {
 	if stack.StepPanelFrame(1) || stack.ResetPanel() {
 		t.Error("a missing panel took a key")
 	}
-	if stack.Updates() != nil {
+	if stack.GetUpdates() != nil {
 		t.Error("a missing panel reported something")
 	}
 }

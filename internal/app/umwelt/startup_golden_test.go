@@ -80,7 +80,7 @@ func newStartupRun(t *testing.T, configBody string, answers ...string) *startupR
 		stateDirectory: stateDirectory,
 		environment: append(
 			interactiveEnvironment(t, stateDirectory),
-			backend.EndpointVariable+"="+endpoint.Addresses(server.URL)[sim.Completions],
+			backend.EndpointVariable+"="+endpoint.ListAddresses(server.URL)[sim.Completions],
 			"TERM=xterm-256color",
 		),
 		graphicsReply: deviceReply,
@@ -327,7 +327,7 @@ func TestGoldenTheModelRotationWaitsForTheFirstSave(t *testing.T) {
 			run.requireRotationEffort(t, "")
 			drawing := rotationScreen(t, conversation, "Fake")
 			conversation.quit()
-			if len(run.rig.storedSessions()) != 0 || len(run.endpoint.Requests()) != 0 {
+			if len(run.rig.storedSessions()) != 0 || len(run.endpoint.GetRequests()) != 0 {
 				t.Fatal("leaving an empty session should not save a session or ask the model")
 			}
 			return drawing
@@ -370,7 +370,7 @@ func stashWithModelRotation(t *testing.T) string {
 	restoredDrawing := rotationScreen(t, resumed, "Fake")
 	resumed.typeAndSettle(clearInput)
 	resumed.quit()
-	if count := len(run.endpoint.Requests()); count != 2 {
+	if count := len(run.endpoint.GetRequests()); count != 2 {
 		t.Errorf("the two prompts made %d requests after stashing and restoring, want 2", count)
 	}
 	run.requireRotationEffort(t, "high")
@@ -386,7 +386,7 @@ func requireSavedRotationDraft(t *testing.T, run *startupRun, source string) str
 	}
 	var stashedName string
 	for _, conversation := range stored {
-		if conversation.Meta.Effort == "high" && conversation.Messages() == 0 {
+		if conversation.Meta.Effort == "high" && conversation.CountMessages() == 0 {
 			stashedName = conversation.Name
 			continue
 		}
@@ -608,7 +608,7 @@ func writeReadableJournal(t *testing.T, directory string, name string, message s
 		}
 		journal = append(append(journal, encoded...), '\n')
 	}
-	if err := os.WriteFile(filepath.Join(session.Dir(directory, name), "session.jsonl"), journal, 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(session.BuildDir(directory, name), "session.jsonl"), journal, 0o600); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -689,7 +689,7 @@ func (self *startupRun) sessionTools(t *testing.T) string {
 	var tools strings.Builder
 	for _, stored := range self.rig.storedSessions() {
 		fmt.Fprintf(&tools, "session tools: %s\n", strings.Join(stored.Meta.Tools, ", "))
-		if availability, isRecorded := toolset.LastRecordedAvailability(stored.Events); isRecorded {
+		if availability, isRecorded := toolset.FindLastRecordedAvailability(stored.Events); isRecorded {
 			for _, name := range slices.Sorted(maps.Keys(availability)) {
 				fmt.Fprintf(&tools, "  %s: %s\n", name, availability[name])
 			}

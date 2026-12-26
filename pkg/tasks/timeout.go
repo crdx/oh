@@ -5,12 +5,12 @@ import (
 	"time"
 )
 
-func ActiveTimeout(ctx context.Context, limit time.Duration) (context.Context, context.CancelFunc) {
+func StartActiveTimeout(ctx context.Context, limit time.Duration) (context.Context, context.CancelFunc) {
 	boundedContext, cancel := context.WithCancelCause(ctx)
 	workFinished := make(chan struct{})
 	clock := newActiveClock(boundedContext)
 	go func() {
-		if activeTimeExpired(boundedContext, clock, limit, workFinished) {
+		if hasActiveTimeExpired(boundedContext, clock, limit, workFinished) {
 			cancel(context.DeadlineExceeded)
 		}
 	}()

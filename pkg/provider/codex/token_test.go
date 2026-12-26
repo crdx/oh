@@ -79,7 +79,7 @@ func TestStoredRefreshesATokenNearExpiry(t *testing.T) {
 	tokenEndpoint(t, &grants)
 	path := writeCredentials(t, time.Minute)
 
-	token, err := codex.StoredCredentialsAt(path).Token()
+	token, err := codex.OpenStoredCredentialsAt(path).GetToken()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -125,7 +125,7 @@ func TestARefusedRefreshSaysToLogInAgain(t *testing.T) {
 
 	path := writeCredentials(t, -time.Minute)
 
-	_, err := codex.StoredCredentialsAt(path).Token()
+	_, err := codex.OpenStoredCredentialsAt(path).GetToken()
 	if err == nil {
 		t.Fatal("expected the refusal to be reported")
 	}
@@ -151,7 +151,7 @@ func TestAFailedRefreshIsNotMistakenForARefusal(t *testing.T) {
 
 	path := writeCredentials(t, -time.Minute)
 
-	_, err := codex.StoredCredentialsAt(path).Token()
+	_, err := codex.OpenStoredCredentialsAt(path).GetToken()
 	if err == nil {
 		t.Fatal("expected the failure to be reported")
 	}
@@ -176,7 +176,7 @@ func TestStoredKeepsTheRefreshTokenTheResponseOmits(t *testing.T) {
 
 	path := writeCredentials(t, time.Minute)
 
-	if _, err := codex.StoredCredentialsAt(path).Token(); err != nil {
+	if _, err := codex.OpenStoredCredentialsAt(path).GetToken(); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -206,7 +206,7 @@ func TestStoredKeepsTheAccountARefreshedTokenNoLongerNames(t *testing.T) {
 
 	path := writeCredentials(t, time.Minute)
 
-	token, err := codex.StoredCredentialsAt(path).Token()
+	token, err := codex.OpenStoredCredentialsAt(path).GetToken()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -231,7 +231,7 @@ func TestStoredLeavesAGoodTokenAlone(t *testing.T) {
 	tokenEndpoint(t, &grants)
 	path := writeCredentials(t, time.Hour)
 
-	token, err := codex.StoredCredentialsAt(path).Token()
+	token, err := codex.OpenStoredCredentialsAt(path).GetToken()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -246,9 +246,9 @@ func TestStoredLeavesAGoodTokenAlone(t *testing.T) {
 }
 
 func TestStoredReportsMissingCredentials(t *testing.T) {
-	source := codex.StoredCredentialsAt(filepath.Join(t.TempDir(), "absent.json"))
+	source := codex.OpenStoredCredentialsAt(filepath.Join(t.TempDir(), "absent.json"))
 
-	if _, err := source.Token(); err == nil {
+	if _, err := source.GetToken(); err == nil {
 		t.Error("expected an error when there are no credentials")
 	}
 }
@@ -257,20 +257,20 @@ type exchangeRecorder struct {
 	addresses *[]string
 }
 
-func (self exchangeRecorder) Start(request req.Request) req.ExchangeObserver {
+func (self exchangeRecorder) OnRequest(request req.Request) req.ExchangeObserver {
 	*self.addresses = append(*self.addresses, request.Method+" "+request.URL)
 	return self
 }
 
-func (exchangeRecorder) Response(req.Response)         {}
-func (exchangeRecorder) Body(time.Time, []byte)        {}
-func (exchangeRecorder) Finish(time.Time, error, bool) {}
+func (exchangeRecorder) OnResponse(req.Response)         {}
+func (exchangeRecorder) OnBody(time.Time, []byte)        {}
+func (exchangeRecorder) OnFinish(time.Time, error, bool) {}
 
 func TestARefreshIsSeenByWhoeverObservesTheTraffic(t *testing.T) {
 	var grants []string
 	tokenEndpoint(t, &grants)
 
-	source := codex.StoredCredentialsAt(writeCredentials(t, -time.Minute))
+	source := codex.OpenStoredCredentialsAt(writeCredentials(t, -time.Minute))
 	observable, isObservable := source.(interface{ ObserveHTTP(observer req.Observer) })
 	if !isObservable {
 		t.Fatal("stored credentials cannot be observed")
@@ -279,7 +279,7 @@ func TestARefreshIsSeenByWhoeverObservesTheTraffic(t *testing.T) {
 	var addresses []string
 	observable.ObserveHTTP(exchangeRecorder{addresses: &addresses})
 
-	if _, err := source.Token(); err != nil {
+	if _, err := source.GetToken(); err != nil {
 		t.Fatal(err)
 	}
 
@@ -298,7 +298,7 @@ func TestAConversationShowsItsObserverTheRefreshBeforeTheRequest(t *testing.T) {
 	}))
 	t.Cleanup(conversation.Close)
 
-	client, err := codex.New(codex.StoredCredentialsAt(writeCredentials(t, -time.Minute)), "gpt-5.6-sol", "high")
+	client, err := codex.New(codex.OpenStoredCredentialsAt(writeCredentials(t, -time.Minute)), "gpt-5.6-sol", "high")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -325,7 +325,7 @@ func TestARefreshKeepsTheScopesTheLoginWasGranted(t *testing.T) {
 	tokenEndpointRecording(t, &grants, &forms)
 	path := writeCredentials(t, time.Minute)
 
-	if _, err := codex.StoredCredentialsAt(path).Token(); err != nil {
+	if _, err := codex.OpenStoredCredentialsAt(path).GetToken(); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -363,7 +363,7 @@ func TestALoginGrantedOtherScopesIsRefused(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 
-		if _, err := codex.StoredCredentialsAt(path).Token(); !errors.Is(err, codex.ErrOutdatedLogin) {
+		if _, err := codex.OpenStoredCredentialsAt(path).GetToken(); !errors.Is(err, codex.ErrOutdatedLogin) {
 			t.Errorf("expected a login granted %q to be refused as outdated, got %v", scope, err)
 		}
 	}

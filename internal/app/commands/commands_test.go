@@ -39,7 +39,7 @@ func newCommandTestContext(t *testing.T) *commandTestContext {
 	context := &commandTestContext{}
 	t.Cleanup(func() {
 		for _, text := range context.paintedOver {
-			t.Errorf("a status notice would paint its colour over styled text %q", strutil.VisibleEscapes(text))
+			t.Errorf("a status notice would paint its colour over styled text %q", strutil.ShowEscapes(text))
 		}
 	})
 	return context
@@ -48,26 +48,26 @@ func newCommandTestContext(t *testing.T) *commandTestContext {
 func (self *commandTestContext) Emit(event agent.Event) { self.events = append(self.events, event) }
 func (self *commandTestContext) Send(string)            {}
 
-func (self *commandTestContext) Dialog(content overlay.Content) {
+func (self *commandTestContext) OpenDialog(content overlay.Content) {
 	self.view = content
 	self.hasOwnStyle = true
 	dialog, isDocument := content.(*document.View)
 	if !isDocument {
-		self.notice = drawnListing(content)
+		self.notice = drawListing(content)
 		return
 	}
-	data := dialog.Content()
+	data := dialog.GetContent()
 	self.dialog = &data
-	self.notice = strings.Join(data.Rows(0), "\n")
+	self.notice = strings.Join(data.RenderRows(0), "\n")
 	self.isListing = true
 }
 
 const listingColumns, listingLines = 40, 50
 
-func drawnListing(content overlay.Content) string {
+func drawListing(content overlay.Content) string {
 	var rows []string
 	for _, row := range content.Draw(listingColumns, listingLines) {
-		if strings.TrimSpace(style.Plain(row)) == "" {
+		if strings.TrimSpace(style.Strip(row)) == "" {
 			row = ""
 		}
 		rows = append(rows, row)
@@ -75,38 +75,38 @@ func drawnListing(content overlay.Content) string {
 	return strings.TrimRight(strings.Join(rows, "\n"), "\n")
 }
 
-func (self *commandTestContext) Notice(text string) {
+func (self *commandTestContext) ShowNotice(text string) {
 	self.showStatus(text)
 }
 
-func (self *commandTestContext) NoticeIndented(text string, continuationIndent int) {
+func (self *commandTestContext) ShowNoticeIndented(text string, continuationIndent int) {
 	self.showStatus(text)
 	self.continuationIndent = continuationIndent
 }
 
-func (self *commandTestContext) NoticeListing(text string) {
+func (self *commandTestContext) ShowNoticeListing(text string) {
 	self.showStatus(text)
 	self.isListing = true
 }
 
-func (self *commandTestContext) PlainNotice(text string) {
+func (self *commandTestContext) ShowPlainNotice(text string) {
 	self.notice = text
 	self.hasOwnStyle = true
 }
 
-func (self *commandTestContext) PlainNoticeIndented(text string, continuationIndent int) {
+func (self *commandTestContext) ShowPlainNoticeIndented(text string, continuationIndent int) {
 	self.notice = text
 	self.continuationIndent = continuationIndent
 	self.hasOwnStyle = true
 }
 
-func (self *commandTestContext) PlainNoticeListing(text string) {
+func (self *commandTestContext) ShowPlainNoticeListing(text string) {
 	self.notice = text
 	self.hasOwnStyle = true
 	self.isListing = true
 }
 
-func (self *commandTestContext) Success(text string) {
+func (self *commandTestContext) ShowSuccess(text string) {
 	self.recordPaintedOver(text)
 	self.success = text
 }
@@ -340,13 +340,13 @@ func TestCommandsRunWithoutStoppingTheUmwelt(t *testing.T) {
 
 func TestSnippetsDirectoryTargetRequiresAnExistingDirectory(t *testing.T) {
 	configDirectory := t.TempDir()
-	if _, exists := locationTargets(commandEnvironment{configDir: configDirectory})["snippets-dir"]; exists {
+	if _, exists := buildLocationTargets(commandEnvironment{configDir: configDirectory})["snippets-dir"]; exists {
 		t.Error("found snippets-dir before the directory existed")
 	}
 	if err := os.Mkdir(filepath.Join(configDirectory, "snippets"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if _, exists := locationTargets(commandEnvironment{configDir: configDirectory})["snippets-dir"]; !exists {
+	if _, exists := buildLocationTargets(commandEnvironment{configDir: configDirectory})["snippets-dir"]; !exists {
 		t.Error("snippets-dir was absent after the directory was created")
 	}
 }
@@ -565,9 +565,9 @@ func TestTargetCommandsExposeTheirArgumentsForCompletion(t *testing.T) {
 		"/open sy":        "/open system-file",
 		"/copy system-p":  "/copy system-prompt",
 	} {
-		completions := commands.Completions(prefix)
+		completions := commands.ListCompletions(prefix)
 		if len(completions) == 0 || completions[0].Text != want {
-			t.Errorf("Completions(%q) got %+v, want %q first", prefix, completions, want)
+			t.Errorf("ListCompletions(%q) got %+v, want %q first", prefix, completions, want)
 		}
 	}
 }
@@ -613,7 +613,7 @@ func TestCommandsReportTargetsThatDoNotExistYet(t *testing.T) {
 
 func TestHelpAndCompletionDescribeEveryTarget(t *testing.T) {
 	environment := fixtureEnvironment(t)
-	locations := locationTargets(environment)
+	locations := buildLocationTargets(environment)
 	all := copyTargets(environment, locations)
 	registry := newCommandRegistry(t, environment)
 	for _, command := range []string{"/copy ", "/edit ", "/open "} {
@@ -621,7 +621,7 @@ func TestHelpAndCompletionDescribeEveryTarget(t *testing.T) {
 		if command == "/copy " {
 			targets = all
 		}
-		completions := registry.Completions(command)
+		completions := registry.ListCompletions(command)
 		if len(completions) != len(targets) {
 			t.Fatalf("%q offered %d targets, want %d", command, len(completions), len(targets))
 		}
@@ -643,7 +643,7 @@ func TestHelpAndCompletionDescribeEveryTarget(t *testing.T) {
 }
 
 func TestHelpLeavesOutItsOwnUsage(t *testing.T) {
-	got := strings.Join(helpDialog([]string{"/edit", "/help"}, "/help", nil).Rows(0), "\n")
+	got := strings.Join(buildHelpDialog([]string{"/edit", "/help"}, "/help", nil).RenderRows(0), "\n")
 	if strings.Contains(got, "/help") {
 		t.Errorf("got help %q", got)
 	}
@@ -676,7 +676,7 @@ func TestAnInheritedWaiverIsNeitherOfferedAgainNorWidenedByCapabilities(t *testi
 	commands := newCommandRegistry(t, environment)
 
 	var options []string
-	for _, completion := range commands.Completions("/new -") {
+	for _, completion := range commands.ListCompletions("/new -") {
 		options = append(options, completion.Label)
 	}
 	if want := []string{"-m", "-c", "-t", "--from"}; !slices.Equal(options, want) {
@@ -684,7 +684,7 @@ func TestAnInheritedWaiverIsNeitherOfferedAgainNorWidenedByCapabilities(t *testi
 	}
 
 	var flags []string
-	for _, completion := range commands.Completions("/new -c ") {
+	for _, completion := range commands.ListCompletions("/new -c ") {
 		flags = append(flags, completion.Label)
 	}
 	if want := []string{"s", "sl", "sla"}; !slices.Equal(flags, want) {
@@ -697,7 +697,7 @@ func TestTheSourceOptionListsTheStoredSessions(t *testing.T) {
 	commands := newCommandRegistry(t, environment)
 
 	var names []string
-	for _, completion := range commands.Completions("/new --from a") {
+	for _, completion := range commands.ListCompletions("/new --from a") {
 		names = append(names, completion.Label)
 	}
 	if want := []string{"able-dolphin", "agile-turtle"}; !slices.Equal(names, want) {
@@ -706,7 +706,7 @@ func TestTheSourceOptionListsTheStoredSessions(t *testing.T) {
 
 	for _, prefix := range []string{"/new --from ", "/fork --from "} {
 		var labels []string
-		for _, completion := range commands.Completions(prefix) {
+		for _, completion := range commands.ListCompletions(prefix) {
 			labels = append(labels, completion.Label)
 		}
 		if want := []string{"able-dolphin", "agile-turtle", "tame-impala", "wise-otter"}; !slices.Equal(labels, want) {
@@ -716,7 +716,7 @@ func TestTheSourceOptionListsTheStoredSessions(t *testing.T) {
 
 	environment.getSessionChoices = nil
 	commands = newCommandRegistry(t, environment)
-	if completions := commands.Completions("/new --from "); len(completions) > 0 {
+	if completions := commands.ListCompletions("/new --from "); len(completions) > 0 {
 		t.Errorf("expected no session source to leave the name free-form, got %v", completions)
 	}
 }
@@ -728,7 +728,7 @@ func TestCompletingAToolLeavesTheListedToolsAlone(t *testing.T) {
 
 	for range 2 {
 		var labels []string
-		for _, completion := range commands.Completions("/new -t read -t ") {
+		for _, completion := range commands.ListCompletions("/new -t read -t ") {
 			labels = append(labels, completion.Label)
 		}
 		if want := []string{"bash", "grep"}; !slices.Equal(labels, want) {

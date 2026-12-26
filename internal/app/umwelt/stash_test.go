@@ -31,7 +31,7 @@ func TestStashingDuringATurnDoesNotQueueOrSendTheDraft(t *testing.T) {
 		t.Fatal("stashing ended the session")
 	}
 
-	if got := inputLine.Text(); got != "" {
+	if got := inputLine.GetText(); got != "" {
 		t.Errorf("stashing left input %q", got)
 	}
 	if self.draftStash.Count() != 1 {
@@ -43,7 +43,7 @@ func TestStashingDuringATurnDoesNotQueueOrSendTheDraft(t *testing.T) {
 
 	recalled := edit.NewInput(history)
 	recalled.Apply(key.Key{Code: key.Up}, true)
-	if got := recalled.Text(); got != "" {
+	if got := recalled.GetText(); got != "" {
 		t.Errorf("the stashed draft entered history as %q", got)
 	}
 }
@@ -60,13 +60,13 @@ func TestAStashWriteFailureKeepsTheDraft(t *testing.T) {
 	inputLine.SetText("do not lose this")
 
 	self.apply(inputLine, nil, stashKey)
-	if got := inputLine.Text(); got != "do not lose this" {
+	if got := inputLine.GetText(); got != "do not lose this" {
 		t.Errorf("failed stash changed the draft to %q", got)
 	}
 	if self.draftStash.Count() != 0 {
 		t.Errorf("failed stash left %d entries", self.draftStash.Count())
 	}
-	if got := self.feedback.Message().Text; !strings.Contains(got, failure.Error()) {
+	if got := self.feedback.GetMessage().Text; !strings.Contains(got, failure.Error()) {
 		t.Errorf("failure feedback was %q", got)
 	}
 }
@@ -82,7 +82,7 @@ func TestStashedDraftsPopNewestFirst(t *testing.T) {
 	}
 
 	self.apply(inputLine, nil, stashKey)
-	if got := inputLine.Text(); got != "second" {
+	if got := inputLine.GetText(); got != "second" {
 		t.Errorf("restored %q, want the newest draft", got)
 	}
 	if self.draftStash.Count() != 1 {
@@ -91,7 +91,7 @@ func TestStashedDraftsPopNewestFirst(t *testing.T) {
 
 	inputLine.Reset()
 	self.apply(inputLine, nil, stashKey)
-	if got := inputLine.Text(); got != "first" {
+	if got := inputLine.GetText(); got != "first" {
 		t.Errorf("restored %q, want the oldest draft", got)
 	}
 	if self.draftStash.Count() != 0 {
@@ -108,7 +108,7 @@ func TestControlShiftSOnEmptyInputPopsTheStash(t *testing.T) {
 	inputLine := edit.NewInput(nil)
 
 	self.apply(inputLine, nil, stashKey)
-	if got := inputLine.Text(); got != "come back to this" {
+	if got := inputLine.GetText(); got != "come back to this" {
 		t.Errorf("restored %q", got)
 	}
 	if self.draftStash.Count() != 0 {
@@ -122,7 +122,7 @@ func TestControlShiftSOnEmptyInputAndEmptyStashSaysNothing(t *testing.T) {
 	inputLine := edit.NewInput(nil)
 
 	self.apply(inputLine, nil, stashKey)
-	if got := self.feedback.Message().Text; got != "" {
+	if got := self.feedback.GetMessage().Text; got != "" {
 		t.Errorf("empty stash said %q", got)
 	}
 }
@@ -201,10 +201,10 @@ func stashGoldenStream(t *testing.T, drafts int, doesPop bool) string {
 	self.show(inputLine)
 	for index := range drafts {
 		inputLine.SetText(strings.Repeat("later ", index) + "future task")
-		self.handleKeypressAndShowInput(inputLine, nil, stashKey)
+		self.onKey(inputLine, nil, stashKey)
 	}
 	if doesPop {
-		self.handleKeypressAndShowInput(inputLine, nil, stashKey)
+		self.onKey(inputLine, nil, stashKey)
 	}
 
 	return screenOutput.String()
@@ -219,7 +219,7 @@ func TestGoldenTheDefaultBarShowsTheStashCount(t *testing.T) {
 	}
 
 	compareWithGolden(t, "stash", ".ansi", passes)
-	compareWithGolden(t, "stash", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "stash", ".screen", showPasses(t, passes))
 }
 
 func TestTheDefaultStashSegmentDrawsNothingWhenEmpty(t *testing.T) {
@@ -230,7 +230,7 @@ func TestTheDefaultStashSegmentDrawsNothingWhenEmpty(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	drawn := style.Plain(renderBar(layout, segment.BottomCenter))
+	drawn := style.Strip(renderBar(layout, segment.BottomCenter))
 	if strings.Contains(drawn, "🗃️") {
 		t.Errorf("empty stash drew %q", drawn)
 	}

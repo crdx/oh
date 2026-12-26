@@ -77,7 +77,7 @@ func newRespondingRig(t *testing.T, respond sim.Responder) (*interactiveRig, *si
 		stateDirectory: stateDirectory,
 		environment: append(
 			interactiveEnvironment(t, stateDirectory),
-			backend.EndpointVariable+"="+endpoint.Addresses(server.URL)[sim.Completions],
+			backend.EndpointVariable+"="+endpoint.ListAddresses(server.URL)[sim.Completions],
 			"TERM=xterm-256color",
 		),
 		graphicsReply: deviceReply,
@@ -86,7 +86,7 @@ func newRespondingRig(t *testing.T, respond sim.Responder) (*interactiveRig, *si
 	return rig, endpoint
 }
 
-func encodedArguments(arguments any) string {
+func encodeArguments(arguments any) string {
 	encoded, err := json.Marshal(arguments)
 	if err != nil {
 		panic(err)
@@ -114,7 +114,7 @@ func readmeReaderIn(request sim.Request) string {
 }
 
 func delegatingResponder(firstChildCall sim.Call) sim.Responder {
-	start := encodedArguments(subagent.Args{
+	start := encodeArguments(subagent.Args{
 		Action: subagent.Start,
 		Intent: "Sharing the work out",
 		Subagents: []subagent.Task{
@@ -146,7 +146,7 @@ func delegatingResponder(firstChildCall sim.Call) sim.Responder {
 		case mentions(request, "sent to "):
 			return sim.Turn{Say: askedAgainAnswer}
 		case mentions(request, firstChildAnswer):
-			send := encodedArguments(subagent.Args{Action: subagent.Send, Name: readmeReaderIn(request), Message: followUp})
+			send := encodeArguments(subagent.Args{Action: subagent.Send, Name: readmeReaderIn(request), Message: followUp})
 			return sim.Turn{Calls: []sim.Call{{Name: subagent.Name, Arguments: send}}}
 		case hasCallOutput(request):
 			return sim.Turn{Say: delegatedAnswer}
@@ -192,7 +192,7 @@ func onlyStoredFamily(t *testing.T, rig *interactiveRig) storedFamily {
 		t.Fatalf("got %d stored sessions, want one with its children beneath it", len(storedSessions))
 	}
 	family := storedFamily{parent: storedSessions[0], children: map[string]*store.Session{}}
-	childrenDirectory := session.ChildrenDir(filepath.Join(rig.stateDirectory, "org.crdx", "oh", "sessions"), family.parent.Name)
+	childrenDirectory := session.BuildChildrenDir(filepath.Join(rig.stateDirectory, "org.crdx", "oh", "sessions"), family.parent.Name)
 	for _, event := range family.parent.Events {
 		if event.Kind != subagentrecord.Started {
 			continue
@@ -240,7 +240,7 @@ func requireChildScratchKept(t *testing.T, child *store.Session) {
 }
 
 func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
-	readCall := encodedArguments(map[string]string{"path": "README.md"})
+	readCall := encodeArguments(map[string]string{"path": "README.md"})
 	rig, endpoint := newRespondingRig(t, delegatingResponder(sim.Call{Name: "read", Arguments: readCall}))
 	writeRigConfig(t, rig, listedSubagentModel+briefDebounceConfig)
 	writeSubagentWorkspace(t, rig)
@@ -290,7 +290,7 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	}
 	requireChildScratchKept(t, reader)
 
-	asked := len(endpoint.Requests())
+	asked := len(endpoint.GetRequests())
 	resumed := rig.start("-r", family.parent.Name)
 	resumed.waitFor(followedUpAnswer)
 	resumed.waitToSettle()
@@ -300,7 +300,7 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	const pressHome, pressDown = "\x1b[H", "\x1b[B"
 	resumed.typeText(pressHome)
 	resumed.waitToSettle()
-	readerLabel := commands.SubagentLabel(reader.Name, "")
+	readerLabel := commands.FormatSubagentLabel(reader.Name, "")
 	isReaderChosen := func() bool {
 		return slices.ContainsFunc(resumed.screen(), func(row string) bool {
 			return strings.Contains(row, "› ") && strings.Contains(row, readerLabel)
@@ -325,7 +325,7 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed.requireShown(followedUpAnswer)
 	resumed.requireHidden(followUp)
 	resumed.quit()
-	if got := len(endpoint.Requests()); got != asked {
+	if got := len(endpoint.GetRequests()); got != asked {
 		t.Errorf("resuming asked the model %d more times, want delivered completions left alone", got-asked)
 	}
 }
@@ -340,22 +340,22 @@ func TestANewSessionOffersSubagentsOnlyWithAnEligibleModelUnlessChosen(t *testin
 		{
 			name:   "defaulted on with a listed model",
 			config: "[default]\ncaps = \"rs\"\n\n" + listedSubagentModel,
-			want:   caps.Unconfined() | caps.Subagents,
+			want:   caps.GetUnconfined() | caps.Subagents,
 		},
 		{
 			name:   "defaulted on with a listed model and a concurrency limit",
 			config: "[default]\ncaps = \"rs\"\n\n[subagent]\nconcurrency = 2\n\n" + listedSubagentModel,
-			want:   caps.Unconfined() | caps.Subagents,
+			want:   caps.GetUnconfined() | caps.Subagents,
 		},
 		{
 			name:   "defaulted on with nothing listed",
 			config: "[default]\ncaps = \"rs\"\n",
-			want:   caps.Unconfined(),
+			want:   caps.GetUnconfined(),
 		},
 		{
 			name:      "chosen with nothing listed",
 			arguments: []string{"-c", "s"},
-			want:      caps.Unconfined() | caps.Subagents,
+			want:      caps.GetUnconfined() | caps.Subagents,
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -368,8 +368,8 @@ func TestANewSessionOffersSubagentsOnlyWithAnEligibleModelUnlessChosen(t *testin
 			if len(storedSessions) != 1 {
 				t.Fatalf("got %d stored sessions, want one", len(storedSessions))
 			}
-			if got, found := caps.LastRecordedMode(storedSessions[0].Events); !found || got != test.want {
-				t.Errorf("opened in %s (recorded: %t), want %s", got.Flags(), found, test.want.Flags())
+			if got, found := caps.FindLastRecordedMode(storedSessions[0].Events); !found || got != test.want {
+				t.Errorf("opened in %s (recorded: %t), want %s", got.FormatFlags(), found, test.want.FormatFlags())
 			}
 		})
 	}
@@ -388,15 +388,15 @@ const (
 var interjector = regexp.MustCompile(`Subagent (\S+) interjects:`)
 
 func messagingResponder() sim.Responder {
-	start := encodedArguments(subagent.Args{
+	start := encodeArguments(subagent.Args{
 		Action: subagent.Start,
 		Intent: "Sharing the work out",
 		Subagents: []subagent.Task{
 			{Model: "opencode-go/deepseek-v4.1-flash@low", Prompt: "Check the README", Intent: "Checking what the README says"},
 		},
 	})
-	ask := encodedArguments(map[string]string{"message": childQuestion})
-	read := encodedArguments(map[string]string{"path": "README.md"})
+	ask := encodeArguments(map[string]string{"message": childQuestion})
+	read := encodeArguments(map[string]string{"path": "README.md"})
 	replied := make(chan struct{})
 	var once sync.Once
 	return func(request sim.Request) sim.Turn {
@@ -423,7 +423,7 @@ func messagingResponder() sim.Responder {
 					name = found[1]
 				}
 			}
-			send := encodedArguments(subagent.Args{Action: subagent.Send, Name: name, Message: parentReply})
+			send := encodeArguments(subagent.Args{Action: subagent.Send, Name: name, Message: parentReply})
 			return sim.Turn{Calls: []sim.Call{{Name: subagent.Name, Arguments: send}}}
 		case hasCallOutput(request):
 			return sim.Turn{Say: parentStartedAnswer}

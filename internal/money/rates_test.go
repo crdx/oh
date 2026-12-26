@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func quotedRate(t *testing.T, rate float64) (string, *int) {
+func quoteRate(t *testing.T, rate float64) (string, *int) {
 	t.Helper()
 
 	requests := 0
@@ -33,7 +33,7 @@ func formatFloat(value float64) string {
 }
 
 func TestAFetchedRateIsCachedAndReused(t *testing.T) {
-	address, requests := quotedRate(t, 0.78)
+	address, requests := quoteRate(t, 0.78)
 	path := filepath.Join(t.TempDir(), "rates.json")
 
 	if _, err := Ensure(t.Context(), address, path, "GBP"); err != nil {
@@ -54,7 +54,7 @@ func TestAFetchedRateIsCachedAndReused(t *testing.T) {
 }
 
 func TestAStaleRateIsFetchedAgain(t *testing.T) {
-	address, requests := quotedRate(t, 0.78)
+	address, requests := quoteRate(t, 0.78)
 	path := filepath.Join(t.TempDir(), "rates.json")
 
 	if _, err := Ensure(t.Context(), address, path, "GBP"); err != nil {
@@ -111,7 +111,7 @@ func TestFetchingOneCurrencyRefreshesEveryCachedRate(t *testing.T) {
 }
 
 func TestDollarsAreNeverFetched(t *testing.T) {
-	address, requests := quotedRate(t, 0.78)
+	address, requests := quoteRate(t, 0.78)
 	path := filepath.Join(t.TempDir(), "rates.json")
 
 	for _, code := range []string{"", DollarCode} {
@@ -141,12 +141,12 @@ func TestAnUnquotedCurrencyIsRefused(t *testing.T) {
 		t.Fatal("expected an error when nothing was quoted")
 	}
 
-	if Load(path, "GBP") != Dollar() {
+	if Load(path, "GBP") != BuildDollar() {
 		t.Error("expected an unquoted currency to stay in dollars")
 	}
 }
 
-func ensuredCurrency(t *testing.T, address string, path string, code string) (Currency, error) {
+func ensureCurrency(t *testing.T, address string, path string, code string) (Currency, error) {
 	t.Helper()
 
 	currency, err := Ensure(t.Context(), address, path, code)
@@ -161,16 +161,16 @@ func TestTheCurrencyInUseFollowsWhatTheCacheHoldsAfterEnsuring(t *testing.T) {
 	const unreachable = "http://127.0.0.1:1"
 	path := filepath.Join(t.TempDir(), "rates.json")
 
-	if pounds, err := ensuredCurrency(t, unreachable, path, "GBP"); err == nil || pounds != Dollar() {
+	if pounds, err := ensureCurrency(t, unreachable, path, "GBP"); err == nil || pounds != BuildDollar() {
 		t.Errorf("with nothing cached and nothing reachable got %+v and %v, want dollars and an error", pounds, err)
 	}
 
-	address, _ := quotedRate(t, 0.78)
-	if pounds, err := ensuredCurrency(t, address, path, "GBP"); err != nil || pounds.Rate != 0.78 {
+	address, _ := quoteRate(t, 0.78)
+	if pounds, err := ensureCurrency(t, address, path, "GBP"); err != nil || pounds.Rate != 0.78 {
 		t.Errorf("after fetching got %+v and %v, want 0.78", pounds, err)
 	}
 
-	if pounds, err := ensuredCurrency(t, unreachable, path, "GBP"); err != nil || pounds.Rate != 0.78 {
+	if pounds, err := ensureCurrency(t, unreachable, path, "GBP"); err != nil || pounds.Rate != 0.78 {
 		t.Errorf("with a current cache got %+v and %v, want the cached 0.78 without asking", pounds, err)
 	}
 
@@ -179,17 +179,17 @@ func TestTheCurrencyInUseFollowsWhatTheCacheHoldsAfterEnsuring(t *testing.T) {
 	if err := saveRateCache(path, stale); err != nil {
 		t.Fatal(err)
 	}
-	if pounds, err := ensuredCurrency(t, unreachable, path, "GBP"); err == nil || pounds.Rate != 0.78 {
+	if pounds, err := ensureCurrency(t, unreachable, path, "GBP"); err == nil || pounds.Rate != 0.78 {
 		t.Errorf("with a stale cache and nothing reachable got %+v and %v, want the old 0.78 and an error", pounds, err)
 	}
 
-	refreshed, _ := quotedRate(t, 0.81)
-	if pounds, err := ensuredCurrency(t, refreshed, path, "GBP"); err != nil || pounds.Rate != 0.81 {
+	refreshed, _ := quoteRate(t, 0.81)
+	if pounds, err := ensureCurrency(t, refreshed, path, "GBP"); err != nil || pounds.Rate != 0.81 {
 		t.Errorf("after refreshing a stale cache got %+v and %v, want 0.81", pounds, err)
 	}
 
 	for _, code := range []string{"", DollarCode} {
-		if currency, err := ensuredCurrency(t, unreachable, path, code); err != nil || currency != Dollar() {
+		if currency, err := ensureCurrency(t, unreachable, path, code); err != nil || currency != BuildDollar() {
 			t.Errorf("for %q got %+v and %v, want dollars", code, currency, err)
 		}
 	}

@@ -22,26 +22,26 @@ type modeRecord struct {
 	IsUnconfined     bool       `json:"unconfined,omitempty"`
 }
 
-func ModeEvent(grantedCaps Set) agent.Event {
+func BuildModeEvent(grantedCaps Set) agent.Event {
 	return agent.Event{Kind: ModeChange, State: encodeFlags(grantedCaps)}
 }
 
-func ModeToggleEvent(swappedCaps Set, grantedCaps Set) agent.Event {
+func BuildModeToggleEvent(swappedCaps Set, grantedCaps Set) agent.Event {
 	return agent.Event{
 		Kind:  ModeChange,
-		Name:  swappedCaps.Flag(),
+		Name:  swappedCaps.GetFlag(),
 		State: encodeFlags(grantedCaps),
 	}
 }
 
-func (self *Mode) Event(swappedFlag string) agent.Event {
+func (self *Mode) BuildEvent(swappedFlag string) agent.Event {
 	current := self.state.GetCurrent()
-	status := self.groupStatus(current, self.toolGroups)
+	status := self.buildGroupStatus(current, self.toolGroups)
 	return agent.Event{
 		Kind: ModeChange,
 		Name: swappedFlag,
 		State: encodeMode(modeRecord{
-			Flags:            current.caps.Flags(),
+			Flags:            current.caps.FormatFlags(),
 			Groups:           status.GrantedFlags,
 			ToolGroups:       self.activeToolGroups,
 			FrozenToolGroups: self.toolGroups,
@@ -60,20 +60,20 @@ func decodeMode(event agent.Event) (modeRecord, error) {
 	if err := json.Unmarshal(event.State, &record); err != nil {
 		return modeRecord{}, err
 	}
-	if _, _, err := ParseWithGroups(record.Flags+record.Groups, record.frozenToolGroups().CustomFlags()); err != nil {
+	if _, _, err := ParseWithGroups(record.Flags+record.Groups, record.getFrozenToolGroups().ListCustomFlags()); err != nil {
 		return modeRecord{}, err
 	}
 	return record, nil
 }
 
-func (self modeRecord) frozenToolGroups() ToolGroups {
+func (self modeRecord) getFrozenToolGroups() ToolGroups {
 	if len(self.FrozenToolGroups) > 0 {
 		return self.FrozenToolGroups
 	}
 	return self.ToolGroups
 }
 
-func GrantedBy(event agent.Event) (Set, error) {
+func DecodeGrantedCaps(event agent.Event) (Set, error) {
 	record, err := decodeMode(event)
 	if err != nil {
 		return 0, err
@@ -82,7 +82,7 @@ func GrantedBy(event agent.Event) (Set, error) {
 	return Parse(record.Flags)
 }
 
-func FlagsBy(event agent.Event) (string, error) {
+func DecodeFlags(event agent.Event) (string, error) {
 	record, err := decodeMode(event)
 	if err != nil {
 		return "", err
@@ -91,10 +91,10 @@ func FlagsBy(event agent.Event) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return grantedCaps.Flags() + record.Groups, nil
+	return grantedCaps.FormatFlags() + record.Groups, nil
 }
 
-func ModeNotice(event agent.Event) ([]string, bool) {
+func FormatModeNotices(event agent.Event) ([]string, bool) {
 	record, err := decodeMode(event)
 	if err != nil || event.Name == "" {
 		return nil, false
@@ -106,32 +106,32 @@ func ModeNotice(event agent.Event) ([]string, bool) {
 	}
 
 	var notices []string
-	if swappedCaps, isBuiltIn := Named(event.Name); isBuiltIn {
-		notices = changeNotices(swappedCaps, grantedCaps, record.IsUnconfined)
+	if swappedCaps, isBuiltIn := FindByFlag(event.Name); isBuiltIn {
+		notices = formatChangeNotices(swappedCaps, grantedCaps, record.IsUnconfined)
 	}
 	if toolNames, isKnown := record.ToolGroups[event.Name]; isKnown {
 		isGranted := strings.Contains(record.Groups, event.Name)
-		if groupedCaps, isBuiltIn := Named(event.Name); isBuiltIn {
+		if groupedCaps, isBuiltIn := FindByFlag(event.Name); isBuiltIn {
 			isGranted = grantedCaps.Has(groupedCaps)
 		}
-		notices = append(notices, toolAccessNotices(toolNames, isGranted)...)
+		notices = append(notices, formatToolAccessNotices(toolNames, isGranted)...)
 	}
 
 	return notices, len(notices) > 0
 }
 
-func ModeWithoutFlag(event agent.Event, swappedFlag string) agent.Event {
+func RemoveModeFlag(event agent.Event, swappedFlag string) agent.Event {
 	record, err := decodeMode(event)
 	if err != nil {
 		return event
 	}
 
-	if swappedCaps, isBuiltIn := Named(swappedFlag); isBuiltIn {
+	if swappedCaps, isBuiltIn := FindByFlag(swappedFlag); isBuiltIn {
 		grantedCaps, parseErr := Parse(record.Flags)
 		if parseErr != nil {
 			return event
 		}
-		record.Flags = (grantedCaps ^ swappedCaps).Flags()
+		record.Flags = (grantedCaps ^ swappedCaps).FormatFlags()
 	} else {
 		record.Groups = toggleGroupFlag(record.Groups, swappedFlag)
 	}
@@ -153,17 +153,17 @@ func toggleGroupFlag(flags string, swappedFlag string) string {
 	return strings.Join(slices.Sorted(maps.Keys(set)), "")
 }
 
-func LastRecordedMode(events []agent.Event) (Set, bool) {
-	return access.LastRecorded(events, ModeChange, GrantedBy)
+func FindLastRecordedMode(events []agent.Event) (Set, bool) {
+	return access.FindLastRecorded(events, ModeChange, DecodeGrantedCaps)
 }
 
-func LastRecordedToolGroups(events []agent.Event) (string, ToolGroups, bool) {
-	record, found := access.LastRecorded(events, ModeChange, decodeMode)
-	return record.Groups, record.frozenToolGroups().Clone(), found
+func FindLastRecordedToolGroups(events []agent.Event) (string, ToolGroups, bool) {
+	record, found := access.FindLastRecorded(events, ModeChange, decodeMode)
+	return record.Groups, record.getFrozenToolGroups().Clone(), found
 }
 
 func encodeFlags(grantedCaps Set) json.RawMessage {
-	return encodeMode(modeRecord{Flags: grantedCaps.Flags()})
+	return encodeMode(modeRecord{Flags: grantedCaps.FormatFlags()})
 }
 
 func encodeMode(record modeRecord) json.RawMessage {
@@ -185,11 +185,11 @@ type taskStopReason struct {
 
 const TaskStop agent.Kind = "task_stop"
 
-func TaskStopEvent(taskID string, withdrawnCaps Set) agent.Event {
+func BuildTaskStopEvent(taskID string, withdrawnCaps Set) agent.Event {
 	return agent.Event{Kind: TaskStop, Name: taskID, State: encodeFlags(withdrawnCaps)}
 }
 
-func TaskStoppedForPathEvent(taskID string, path string) agent.Event {
+func BuildTaskStoppedForPathEvent(taskID string, path string) agent.Event {
 	encodedReason, err := json.Marshal(taskStopReason{Path: path})
 	if err != nil {
 		return agent.Event{}
@@ -198,7 +198,7 @@ func TaskStoppedForPathEvent(taskID string, path string) agent.Event {
 	return agent.Event{Kind: TaskStop, Name: taskID, State: encodedReason}
 }
 
-func TaskStoppedForGroupEvent(taskID string, group string) agent.Event {
+func BuildTaskStoppedForGroupEvent(taskID string, group string) agent.Event {
 	encodedReason, err := json.Marshal(struct {
 		Group string `json:"group"`
 	}{Group: group})
@@ -208,28 +208,28 @@ func TaskStoppedForGroupEvent(taskID string, group string) agent.Event {
 	return agent.Event{Kind: TaskStop, Name: taskID, State: encodedReason}
 }
 
-func TaskStoppedByUserEvent(taskID string) agent.Event {
+func BuildTaskStoppedByUserEvent(taskID string) agent.Event {
 	return agent.Event{Kind: TaskStop, Name: taskID}
 }
 
-func TaskStopNotice(event agent.Event) (string, bool) {
+func FormatTaskStopNotice(event agent.Event) (string, bool) {
 	if event.Name == "" {
 		return "", false
 	}
 
 	if len(event.State) == 0 {
-		return fmt.Sprintf("Task %s stopped from the keyboard.", markdown.CodeSpan(event.Name)), true
+		return fmt.Sprintf("Task %s stopped from the keyboard.", markdown.FormatCodeSpan(event.Name)), true
 	}
 
-	reason := TaskStopReason(event)
+	reason := FormatTaskStopReason(event)
 	if reason == "" {
 		return "", false
 	}
 
-	return fmt.Sprintf("Task %s stopped (%s).", markdown.CodeSpan(event.Name), reason), true
+	return fmt.Sprintf("Task %s stopped (%s).", markdown.FormatCodeSpan(event.Name), reason), true
 }
 
-func TaskStopReason(event agent.Event) string {
+func FormatTaskStopReason(event agent.Event) string {
 	if len(event.State) == 0 {
 		return "user stopped it"
 	}
@@ -245,10 +245,10 @@ func TaskStopReason(event agent.Event) string {
 		return "tool group " + groupReason.Group + " withdrawn"
 	}
 
-	withdrawnCaps, err := GrantedBy(event)
+	withdrawnCaps, err := DecodeGrantedCaps(event)
 	if err != nil {
 		return ""
 	}
 
-	return withdrawal(withdrawnCaps)
+	return formatWithdrawal(withdrawnCaps)
 }

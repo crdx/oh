@@ -17,7 +17,7 @@ func inputFromKeys(t *testing.T, text string) *Input {
 	decoder := key.NewDecoder(bufio.NewReader(strings.NewReader(text)))
 
 	for {
-		keypress, err := decoder.Next()
+		keypress, err := decoder.ReadNext()
 		if err != nil {
 			return self
 		}
@@ -46,7 +46,7 @@ func TestPastedTextArrivesWithoutWhatTheTerminalWouldObey(t *testing.T) {
 			input := NewInput(NewHistory("", 0))
 			input.InsertPasted(pasted.text)
 
-			if got := input.Text(); got != pasted.want {
+			if got := input.GetText(); got != pasted.want {
 				t.Errorf("got %q, want %q", got, pasted.want)
 			}
 		})
@@ -62,7 +62,7 @@ func TestABracketedPasteDropsTheControlRunesItCarries(t *testing.T) {
 	}
 	input.Apply(key.Key{Code: key.PasteEnd}, false)
 
-	if got, want := input.Text(), "ls[2J -la"; got != want {
+	if got, want := input.GetText(), "ls[2J -la"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -75,7 +75,7 @@ func TestAPasteKeepsItsLineBreaks(t *testing.T) {
 	} {
 		self := inputFromKeys(t, pasteStart+payload+pasteEnd)
 
-		if got := self.Text(); got != "one\ntwo\nthree" {
+		if got := self.GetText(); got != "one\ntwo\nthree" {
 			t.Errorf("%s: expected three lines, got %q", name, got)
 		}
 	}
@@ -103,7 +103,7 @@ func TestAPasteOfMoreThanFiveLinesBecomesAFencedCodeBlock(t *testing.T) {
 			self := NewInput(nil)
 			self.InsertPasted(pasted.text)
 
-			if got := self.Text(); got != pasted.want {
+			if got := self.GetText(); got != pasted.want {
 				t.Errorf("got %q, want %q", got, pasted.want)
 			}
 		})
@@ -114,7 +114,7 @@ func TestABracketedPasteOfMoreThanFiveLinesBecomesAFencedCodeBlock(t *testing.T)
 	self := inputFromKeys(t, pasteStart+"one\ntwo\nthree\nfour\nfive\nsix"+pasteEnd)
 
 	want := "```\none\ntwo\nthree\nfour\nfive\nsix\n```"
-	if got := self.Text(); got != want {
+	if got := self.GetText(); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -128,7 +128,7 @@ func TestAPasteOfFiveLinesIsNotFenced(t *testing.T) {
 			self := NewInput(nil)
 			self.InsertPasted(pasted)
 
-			if got := self.Text(); got != pasted {
+			if got := self.GetText(); got != pasted {
 				t.Errorf("got %q, want %q", got, pasted)
 			}
 		})
@@ -158,7 +158,7 @@ func TestAPasteThatMakesAHostCommandIsNotFenced(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			self := inputFromKeys(t, scenario.typed+pasteStart+scenario.pasted+pasteEnd)
 
-			if got := self.Text(); got != scenario.want {
+			if got := self.GetText(); got != scenario.want {
 				t.Errorf("got %q, want %q", got, scenario.want)
 			}
 		})
@@ -170,7 +170,7 @@ func TestAPasteMentioningAHostCommandLaterIsStillFenced(t *testing.T) {
 	self.InsertPasted("one\n/!two\nthree\nfour\nfive\nsix")
 
 	want := "```\none\n/!two\nthree\nfour\nfive\nsix\n```"
-	if got := self.Text(); got != want {
+	if got := self.GetText(); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -184,7 +184,7 @@ func TestAFencedPasteStartsAndEndsOnItsOwnLines(t *testing.T) {
 	self.InsertPasted("one\ntwo\nthree\nfour\nfive\nsix")
 
 	want := "before\n```\none\ntwo\nthree\nfour\nfive\nsix\n```\nafter"
-	if got := self.Text(); got != want {
+	if got := self.GetText(); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -281,7 +281,7 @@ func TestOnlyDistinctivePastesNameALanguage(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := pasteLanguage(pasted.text); got != pasted.want {
+			if got := detectPasteLanguage(pasted.text); got != pasted.want {
 				t.Errorf("got %q, want %q", got, pasted.want)
 			}
 		})
@@ -291,7 +291,7 @@ func TestOnlyDistinctivePastesNameALanguage(t *testing.T) {
 func TestAPastedTabBecomesSpaces(t *testing.T) {
 	self := inputFromKeys(t, pasteStart+"a\tb"+pasteEnd)
 
-	if got := self.Text(); got != "a"+strings.Repeat(" ", tabStop)+"b" {
+	if got := self.GetText(); got != "a"+strings.Repeat(" ", tabStop)+"b" {
 		t.Errorf("expected the tab to be spaces, got %q", got)
 	}
 }
@@ -299,7 +299,7 @@ func TestAPastedTabBecomesSpaces(t *testing.T) {
 func TestAPastePreservesRelativeIndentation(t *testing.T) {
 	self := inputFromKeys(t, pasteStart+"    one\n        two\n      three"+pasteEnd)
 
-	if got := self.Text(); got != "one\n    two\n  three" {
+	if got := self.GetText(); got != "one\n    two\n  three" {
 		t.Errorf("expected the paste left-aligned with relative indentation preserved, got %q", got)
 	}
 }
@@ -307,7 +307,7 @@ func TestAPastePreservesRelativeIndentation(t *testing.T) {
 func TestAnAlreadyLeftAlignedPasteKeepsItsIndentation(t *testing.T) {
 	self := inputFromKeys(t, pasteStart+"one\n    two"+pasteEnd)
 
-	if got := self.Text(); got != "one\n    two" {
+	if got := self.GetText(); got != "one\n    two" {
 		t.Errorf("expected the paste unchanged, got %q", got)
 	}
 }
@@ -319,7 +319,7 @@ func TestAPasteEndsWhereTheTerminalSaysItDoes(t *testing.T) {
 		t.Errorf("expected the line to be finished after the paste, got %v", got)
 	}
 
-	if got := self.Text(); got != "one" {
+	if got := self.GetText(); got != "one" {
 		t.Errorf("expected the pasted text, got %q", got)
 	}
 }
@@ -368,8 +368,8 @@ func TestReturnAcceptsInputDuringARunningTurn(t *testing.T) {
 		t.Errorf("expected return to accept the input, got %v", got)
 	}
 
-	if self.Text() != "hello" {
-		t.Errorf("expected what was typed to be left alone, got %q", self.Text())
+	if self.GetText() != "hello" {
+		t.Errorf("expected what was typed to be left alone, got %q", self.GetText())
 	}
 }
 
@@ -466,7 +466,7 @@ func TestNewlineKeysOpenALine(t *testing.T) {
 		self.Apply(keypress, true)
 		self.Apply(key.Key{Code: key.Rune, Value: 'b'}, true)
 
-		if got := self.Text(); got != "a\nb" {
+		if got := self.GetText(); got != "a\nb" {
 			t.Errorf("%s: expected two lines, got %q", name, got)
 		}
 	}
@@ -479,7 +479,7 @@ func TestWideCharactersWrapByTheCellsTheyTake(t *testing.T) {
 		self.Apply(key.Key{Code: key.Rune, Value: value}, false)
 	}
 
-	frame := self.Frame(5)
+	frame := self.BuildFrame(5)
 	rows, cursorRow, cursorColumn := frame.Rows, frame.Row, frame.Column
 
 	if len(rows) != 2 || rows[0] != "日本" || rows[1] != "語" {
@@ -492,7 +492,7 @@ func TestWideCharactersWrapByTheCellsTheyTake(t *testing.T) {
 }
 
 func TestInputWrapsBetweenWords(t *testing.T) {
-	frame := inputFromKeys(t, "one two three").Frame(7)
+	frame := inputFromKeys(t, "one two three").BuildFrame(7)
 	want := []string{"one two", "three"}
 
 	if !slices.Equal(frame.Rows, want) {
@@ -501,7 +501,7 @@ func TestInputWrapsBetweenWords(t *testing.T) {
 }
 
 func TestAWrappingSpaceDoesNotStartTheNextRow(t *testing.T) {
-	frame := inputFromKeys(t, "one two").Frame(4)
+	frame := inputFromKeys(t, "one two").BuildFrame(4)
 	want := []string{"one", "two"}
 
 	if !slices.Equal(frame.Rows, want) {
@@ -510,7 +510,7 @@ func TestAWrappingSpaceDoesNotStartTheNextRow(t *testing.T) {
 }
 
 func TestAWordWiderThanTheInputStillWraps(t *testing.T) {
-	frame := inputFromKeys(t, "abcdef").Frame(4)
+	frame := inputFromKeys(t, "abcdef").BuildFrame(4)
 	want := []string{"abcd", "ef"}
 
 	if !slices.Equal(frame.Rows, want) {
@@ -523,12 +523,12 @@ func TestVerticalMovementUsesWrappedRowsBeforeHistory(t *testing.T) {
 	history.Add("earlier message")
 	self := NewInput(history)
 	self.SetText("one two three")
-	self.Frame(7)
+	self.BuildFrame(7)
 
 	self.Apply(key.Key{Code: key.Up}, false)
-	frame := self.Frame(7)
+	frame := self.BuildFrame(7)
 
-	if got := self.Text(); got != "one two three" {
+	if got := self.GetText(); got != "one two three" {
 		t.Errorf("expected the draft to stay in place, got %q", got)
 	}
 	if frame.Row != 0 || frame.Column != 5 {
@@ -536,14 +536,14 @@ func TestVerticalMovementUsesWrappedRowsBeforeHistory(t *testing.T) {
 	}
 
 	self.Apply(key.Key{Code: key.Down}, false)
-	frame = self.Frame(7)
+	frame = self.BuildFrame(7)
 	if frame.Row != 1 || frame.Column != 5 {
 		t.Errorf("expected the cursor back at 1,5, got %d,%d", frame.Row, frame.Column)
 	}
 
 	self.Apply(key.Key{Code: key.Up}, false)
 	self.Apply(key.Key{Code: key.Up}, false)
-	if got := self.Text(); got != "earlier message" {
+	if got := self.GetText(); got != "earlier message" {
 		t.Errorf("expected history after moving past the first row, got %q", got)
 	}
 }
@@ -551,16 +551,16 @@ func TestVerticalMovementUsesWrappedRowsBeforeHistory(t *testing.T) {
 func TestVerticalMovementUsesDisplayColumnsForWideCharacters(t *testing.T) {
 	self := NewInput(nil)
 	self.SetText("日本ab")
-	self.Frame(4)
+	self.BuildFrame(4)
 
 	self.Apply(key.Key{Code: key.Up}, false)
-	frame := self.Frame(4)
+	frame := self.BuildFrame(4)
 	if frame.Row != 0 || frame.Column != 2 {
 		t.Errorf("expected the cursor after one wide character, got %d,%d", frame.Row, frame.Column)
 	}
 
 	self.Apply(key.Key{Code: key.Down}, false)
-	frame = self.Frame(4)
+	frame = self.BuildFrame(4)
 	if frame.Row != 1 || frame.Column != 2 {
 		t.Errorf("expected the cursor back at the end, got %d,%d", frame.Row, frame.Column)
 	}
@@ -569,23 +569,23 @@ func TestVerticalMovementUsesDisplayColumnsForWideCharacters(t *testing.T) {
 func TestVerticalMovementIncludesTheTrailingCursorRow(t *testing.T) {
 	self := NewInput(nil)
 	self.SetText("full")
-	self.Frame(4)
+	self.BuildFrame(4)
 
 	self.Apply(key.Key{Code: key.Up}, false)
-	frame := self.Frame(4)
+	frame := self.BuildFrame(4)
 	if frame.Row != 0 || frame.Column != 0 {
 		t.Errorf("expected the cursor at the start of the full row, got %d,%d", frame.Row, frame.Column)
 	}
 
 	self.Apply(key.Key{Code: key.Down}, false)
-	frame = self.Frame(4)
+	frame = self.BuildFrame(4)
 	if frame.Row != 1 || frame.Column != 0 {
 		t.Errorf("expected the cursor back on the trailing row, got %d,%d", frame.Row, frame.Column)
 	}
 }
 
 func TestLeadingWhitespaceKeepsItsRoom(t *testing.T) {
-	frame := (&Input{buffer: &Buffer{runes: []rune("    one")}}).Frame(3)
+	frame := (&Input{buffer: &Buffer{runes: []rune("    one")}}).BuildFrame(3)
 	want := []string{"   ", "one"}
 
 	if !slices.Equal(frame.Rows, want) {
@@ -594,7 +594,7 @@ func TestLeadingWhitespaceKeepsItsRoom(t *testing.T) {
 }
 
 func TestAnOverlongWordStartsItsOwnRow(t *testing.T) {
-	frame := (&Input{buffer: &Buffer{runes: []rune("one abcdef")}}).Frame(5)
+	frame := (&Input{buffer: &Buffer{runes: []rune("one abcdef")}}).BuildFrame(5)
 	want := []string{"one", "abcde", "f"}
 
 	if !slices.Equal(frame.Rows, want) {
@@ -604,7 +604,7 @@ func TestAnOverlongWordStartsItsOwnRow(t *testing.T) {
 
 func TestTheCursorCrossesAHiddenWrappingSpace(t *testing.T) {
 	for cursor := 3; cursor <= 4; cursor++ {
-		frame := (&Input{buffer: &Buffer{runes: []rune("one two"), cursor: cursor}}).Frame(4)
+		frame := (&Input{buffer: &Buffer{runes: []rune("one two"), cursor: cursor}}).BuildFrame(4)
 
 		if frame.Row != 1 || frame.Column != 0 {
 			t.Errorf("at %d expected the next row, got %d,%d", cursor, frame.Row, frame.Column)
@@ -633,7 +633,7 @@ func TestWhatIsOutOfSightIsCountedAtBothEdges(t *testing.T) {
 		self.Apply(key.Key{Code: key.Up}, false)
 	}
 
-	frame := self.Frame(80)
+	frame := self.BuildFrame(80)
 
 	if frame.HiddenLinesAbove == 0 || frame.HiddenLinesBelow == 0 {
 		t.Errorf("expected rows out of sight both ways, got %d above and %d below",
@@ -646,7 +646,7 @@ func TestWhatIsOutOfSightIsCountedAtBothEdges(t *testing.T) {
 }
 
 func TestNothingIsOutOfSightWhereTheLineFits(t *testing.T) {
-	frame := lines(maxRows).Frame(80)
+	frame := lines(maxRows).BuildFrame(80)
 
 	if frame.HiddenLinesAbove != 0 || frame.HiddenLinesBelow != 0 {
 		t.Errorf("expected nothing out of sight, got %d above and %d below",
@@ -655,7 +655,7 @@ func TestNothingIsOutOfSightWhereTheLineFits(t *testing.T) {
 }
 
 func TestAShortLineIsDrawnWhole(t *testing.T) {
-	rows := lines(maxRows).Frame(80).Rows
+	rows := lines(maxRows).BuildFrame(80).Rows
 
 	if len(rows) != maxRows {
 		t.Errorf("expected all %d rows, got %d", maxRows, len(rows))
@@ -663,7 +663,7 @@ func TestAShortLineIsDrawnWhole(t *testing.T) {
 }
 
 func TestATallLineIsCutToTheTallestTheInputMayDraw(t *testing.T) {
-	rows := lines(maxRows * 3).Frame(80).Rows
+	rows := lines(maxRows * 3).BuildFrame(80).Rows
 
 	if len(rows) != maxRows {
 		t.Errorf("expected %d rows, got %d", maxRows, len(rows))
@@ -674,7 +674,7 @@ func TestTheCursorStaysWithinTheRowsDrawn(t *testing.T) {
 	self := lines(maxRows * 3)
 
 	for moveCount := range maxRows * 3 {
-		frame := self.Frame(80)
+		frame := self.BuildFrame(80)
 		rows, cursorRow := frame.Rows, frame.Row
 
 		if cursorRow < 0 || cursorRow >= len(rows) {
@@ -686,7 +686,7 @@ func TestTheCursorStaysWithinTheRowsDrawn(t *testing.T) {
 }
 
 func TestTheEndOfATallLineIsWhatIsDrawn(t *testing.T) {
-	frame := lines(maxRows + 2).Frame(80)
+	frame := lines(maxRows + 2).BuildFrame(80)
 	rows, cursorRow := frame.Rows, frame.Row
 
 	if want := string(rune('a' + (maxRows+1)%26)); rows[len(rows)-1] != want {
@@ -705,7 +705,7 @@ func TestTheStartOfATallLineIsDrawnWhenTheCursorIsThere(t *testing.T) {
 		self.Apply(key.Key{Code: key.Up}, false)
 	}
 
-	frame := self.Frame(80)
+	frame := self.BuildFrame(80)
 	rows, cursorRow := frame.Rows, frame.Row
 
 	if rows[0] != "a" || cursorRow != 0 {
@@ -714,7 +714,7 @@ func TestTheStartOfATallLineIsDrawnWhenTheCursorIsThere(t *testing.T) {
 }
 
 func TestACharacterWiderThanTheLineStaysWhereItIs(t *testing.T) {
-	rows, cursorRow, cursorColumn := layout(&Buffer{runes: []rune("日"), cursor: 1}, 1)
+	rows, cursorRow, cursorColumn := layOut(&Buffer{runes: []rune("日"), cursor: 1}, 1)
 
 	if len(rows) != 2 || rows[0] != "日" {
 		t.Errorf("expected the character on the first row, got %q", rows)
@@ -771,27 +771,27 @@ func TestControlRSearchesHistoryIncrementallyAndRepeatsBackwards(t *testing.T) {
 	controlR := key.Key{Code: key.Rune, Value: 'r', Mod: key.Ctrl}
 
 	self.Apply(controlR, false)
-	if frame := self.Frame(80); !frame.IsSearching || frame.SearchQuery != "" {
+	if frame := self.BuildFrame(80); !frame.IsSearching || frame.SearchQuery != "" {
 		t.Fatalf("ctrl+r did not start an empty search: %+v", frame)
 	}
 
 	for _, value := range "git" {
 		self.Apply(key.Key{Code: key.Rune, Value: value}, false)
 	}
-	if got := self.Text(); got != "git diff" {
+	if got := self.GetText(); got != "git diff" {
 		t.Fatalf("got %q, want the newest match", got)
 	}
 
 	self.Apply(controlR, false)
-	if got := self.Text(); got != "git status" {
+	if got := self.GetText(); got != "git status" {
 		t.Errorf("got %q, want the previous match", got)
 	}
 
 	self.Apply(key.Key{Code: key.Escape}, false)
-	if frame := self.Frame(80); frame.IsSearching {
+	if frame := self.BuildFrame(80); frame.IsSearching {
 		t.Error("escape did not finish the search")
 	}
-	if got := self.Text(); got != "git status" {
+	if got := self.GetText(); got != "git status" {
 		t.Errorf("finishing the search changed the match to %q", got)
 	}
 }
@@ -801,8 +801,8 @@ func TestControlUAlwaysClearsTheInput(t *testing.T) {
 	self.Apply(key.Key{Code: key.Rune, Value: 'x', Mod: key.Ctrl}, false)
 	self.Apply(key.Key{Code: key.Rune, Value: 'u', Mod: key.Ctrl}, false)
 
-	if self.Text() != "" || self.IsPrefixPending() {
-		t.Errorf("ctrl+u left input %q with pending=%v", self.Text(), self.IsPrefixPending())
+	if self.GetText() != "" || self.IsPrefixPending() {
+		t.Errorf("ctrl+u left input %q with pending=%v", self.GetText(), self.IsPrefixPending())
 	}
 }
 
@@ -813,8 +813,8 @@ func TestOneControlCLeavesAWrittenLineAlone(t *testing.T) {
 		t.Errorf("expected the first ctrl+c to draw, got %v", got)
 	}
 
-	if self.Text() != "hello" {
-		t.Errorf("expected the first ctrl+c to keep the line, got %q", self.Text())
+	if self.GetText() != "hello" {
+		t.Errorf("expected the first ctrl+c to keep the line, got %q", self.GetText())
 	}
 }
 
@@ -822,13 +822,13 @@ func TestTwoControlCsClearTheInput(t *testing.T) {
 	self := inputFromKeys(t, "hello")
 	self.Apply(key.Key{Code: key.Rune, Value: 'x', Mod: key.Ctrl}, false)
 	self.Apply(controlC, false)
-	if self.IsPrefixPending() || self.Text() != "hello" {
+	if self.IsPrefixPending() || self.GetText() != "hello" {
 		t.Fatal("the first ctrl+c did not cancel just the mode prefix")
 	}
 	self.Apply(controlC, false)
 
-	if self.Text() != "" || self.IsPrefixPending() {
-		t.Errorf("ctrl+c twice left input %q with pending=%v", self.Text(), self.IsPrefixPending())
+	if self.GetText() != "" || self.IsPrefixPending() {
+		t.Errorf("ctrl+c twice left input %q with pending=%v", self.GetText(), self.IsPrefixPending())
 	}
 }
 
@@ -838,8 +838,8 @@ func TestAKeyBetweenTwoControlCsKeepsTheLine(t *testing.T) {
 	self.Apply(key.Key{Code: key.Rune, Value: '!'}, false)
 	self.Apply(controlC, false)
 
-	if self.Text() != "hello!" {
-		t.Errorf("expected the disarmed ctrl+c to keep the line, got %q", self.Text())
+	if self.GetText() != "hello!" {
+		t.Errorf("expected the disarmed ctrl+c to keep the line, got %q", self.GetText())
 	}
 }
 
@@ -877,7 +877,7 @@ func TestThePrefixAndALetterAskForOneSwap(t *testing.T) {
 			t.Errorf("ctrl+x %c: expected %v, got %v", letter, want, got)
 		}
 
-		if got := self.Text(); got != "a" {
+		if got := self.GetText(); got != "a" {
 			t.Errorf("ctrl+x %c: expected the line to be left alone, got %q", letter, got)
 		}
 	}
@@ -891,17 +891,17 @@ func TestACustomModeLetterIsReportedAndSwallowed(t *testing.T) {
 	if got := self.Apply(key.Key{Code: key.Rune, Value: 'q'}, false); got != ToggleToolGroup {
 		t.Errorf("expected a custom group toggle, got %v", got)
 	}
-	if got := self.ToolGroup(); got != "q" {
+	if got := self.GetToolGroup(); got != "q" {
 		t.Errorf("expected group q, got %q", got)
 	}
 
-	if got := self.Text(); got != "" {
+	if got := self.GetText(); got != "" {
 		t.Errorf("expected the letter to be swallowed, got %q", got)
 	}
 
 	self.Apply(key.Key{Code: key.Rune, Value: 'w'}, false)
 
-	if got := self.Text(); got != "w" {
+	if got := self.GetText(); got != "w" {
 		t.Errorf("expected the line to carry on as text, got %q", got)
 	}
 }
@@ -915,7 +915,7 @@ func TestAPastedTextIsInsertedAtTheCursorWithItsIndentationNormalised(t *testing
 	self.InsertPasted("    if isReady {\n        begin()\n    }")
 
 	want := "beforeif isReady {\n    begin()\n}after"
-	if got := self.Text(); got != want {
+	if got := self.GetText(); got != want {
 		t.Errorf("pasted text is %q, want %q", got, want)
 	}
 }
@@ -926,7 +926,7 @@ func TestAClipboardPasteTurnsTabsIntoSpacesBeforeNormalisingIndentation(t *testi
 	self.InsertPasted("\tif isReady {\n\t\tbegin()\n\t}")
 
 	want := "if isReady {\n" + strings.Repeat(" ", tabStop) + "begin()\n}"
-	if got := self.Text(); got != want {
+	if got := self.GetText(); got != want {
 		t.Errorf("pasted text is %q, want %q", got, want)
 	}
 }
@@ -937,10 +937,10 @@ func TestSetTextKeepsOnlyWhatTheInputCanDraw(t *testing.T) {
 	self.SetText("one\r\n\ttwo\rthree\x1b[31m\x00")
 
 	want := "one\n" + strings.Repeat(" ", tabStop) + "two\nthree"
-	if got := self.Text(); got != want {
+	if got := self.GetText(); got != want {
 		t.Errorf("text is %q, want %q", got, want)
 	}
-	if got := self.Cursor(); got != len([]rune(want)) {
+	if got := self.GetCursor(); got != len([]rune(want)) {
 		t.Errorf("cursor is %d, want %d", got, len([]rune(want)))
 	}
 }
@@ -953,7 +953,7 @@ func TestARecalledEntryHoldingATabIsDrawnWithSpaces(t *testing.T) {
 	self.Apply(key.Key{Code: key.Up}, false)
 
 	want := "func main() {\n" + strings.Repeat(" ", tabStop) + "return\n}"
-	if got := self.Text(); got != want {
+	if got := self.GetText(); got != want {
 		t.Errorf("recalled text is %q, want %q", got, want)
 	}
 }
@@ -968,8 +968,8 @@ func TestControlDStopsARunningTurnWhateverIsTyped(t *testing.T) {
 			t.Errorf("%s: expected the turn to be cancelled, got %v", name, got)
 		}
 
-		if self.Text() != inputText {
-			t.Errorf("%s: expected what was typed to be left alone, got %q", name, self.Text())
+		if self.GetText() != inputText {
+			t.Errorf("%s: expected what was typed to be left alone, got %q", name, self.GetText())
 		}
 	}
 }
@@ -981,8 +981,8 @@ func TestControlDotRepliesWithoutTouchingTheLine(t *testing.T) {
 		if got := self.Apply(key.Key{Code: key.Rune, Value: '.', Mod: key.Ctrl}, isRunning); got != ReplyToAnswer {
 			t.Errorf("got %v with a turn running %t, want a reply", got, isRunning)
 		}
-		if self.Text() != "a draft" {
-			t.Errorf("expected the line to be untouched, got %q", self.Text())
+		if self.GetText() != "a draft" {
+			t.Errorf("expected the line to be untouched, got %q", self.GetText())
 		}
 	}
 }
@@ -1001,8 +1001,8 @@ func TestControlDAtRestLeavesOnlyFromAnEmptyLine(t *testing.T) {
 		t.Errorf("expected a line with something on it to keep the umwelt, got %v", got)
 	}
 
-	if self.Text() != "hello" {
-		t.Errorf("expected the line to be untouched, got %q", self.Text())
+	if self.GetText() != "hello" {
+		t.Errorf("expected the line to be untouched, got %q", self.GetText())
 	}
 }
 
@@ -1012,7 +1012,7 @@ func TestTabInOrdinaryInputBecomesSpaces(t *testing.T) {
 	if got := self.Apply(key.Key{Code: key.Rune, Value: '\t'}, false); got != DrawInput {
 		t.Errorf("got action %v", got)
 	}
-	if got := self.Text(); got != "one"+strings.Repeat(" ", tabStop) {
+	if got := self.GetText(); got != "one"+strings.Repeat(" ", tabStop) {
 		t.Errorf("got text %q", got)
 	}
 }
@@ -1032,7 +1032,7 @@ func TestShiftControlSStashesWithoutChangingTheDraft(t *testing.T) {
 	if got := self.Apply(keypress, true); got != StashInput {
 		t.Errorf("got %v, want a stash action", got)
 	}
-	if got := self.Text(); got != "future task" {
+	if got := self.GetText(); got != "future task" {
 		t.Errorf("stash action changed the draft to %q", got)
 	}
 }
@@ -1043,12 +1043,12 @@ func TestControlSDoesNotStash(t *testing.T) {
 	if got := self.Apply(key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl}, true); got == StashInput {
 		t.Error("^S stashed the draft")
 	}
-	if got := self.Text(); got != "current task" {
+	if got := self.GetText(); got != "current task" {
 		t.Errorf("^S changed the draft to %q", got)
 	}
 }
 
-func dispatchedClear(between key.Key, isApplied bool) string {
+func dispatchClear(between key.Key, isApplied bool) string {
 	self := NewInput(nil)
 	self.SetText("draft")
 	apply := func(keypress key.Key) func() bool {
@@ -1066,18 +1066,18 @@ func dispatchedClear(between key.Key, isApplied bool) string {
 	}
 	self.Dispatch(controlC, apply(controlC))
 
-	return self.Text()
+	return self.GetText()
 }
 
 func TestAKeyTheInputNeverTakesBreaksTheDraftClearingSequence(t *testing.T) {
-	if got := dispatchedClear(key.Key{Code: key.Rune, Value: ',', Mod: key.Ctrl}, false); got != "draft" {
+	if got := dispatchClear(key.Key{Code: key.Rune, Value: ',', Mod: key.Ctrl}, false); got != "draft" {
 		t.Errorf("a key handled elsewhere left ctrl+c armed: %q", got)
 	}
-	if got := dispatchedClear(key.Key{Code: key.Left}, true); got != "draft" {
+	if got := dispatchClear(key.Key{Code: key.Left}, true); got != "draft" {
 		t.Errorf("a key the input took left ctrl+c armed: %q", got)
 	}
 	for _, focus := range []key.Code{key.FocusIn, key.FocusOut} {
-		if got := dispatchedClear(key.Key{Code: focus}, false); got != "" {
+		if got := dispatchClear(key.Key{Code: focus}, false); got != "" {
 			t.Errorf("a focus change broke the draft clearing sequence: %q", got)
 		}
 	}

@@ -60,7 +60,7 @@ func TestDecodeTakesOnlyAnObject(t *testing.T) {
 		}
 	}
 	message, err := protocol.Decode([]byte(`{"type":"goodbye","later":{"key":true}}`))
-	if err != nil || message.Type() != "goodbye" {
+	if err != nil || message.GetType() != "goodbye" {
 		t.Errorf("got %v, %v", message, err)
 	}
 }

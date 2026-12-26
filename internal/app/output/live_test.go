@@ -28,7 +28,7 @@ func TestTerminalNoticePathsAreLinkedAsHostPaths(t *testing.T) {
 
 	screen, screenOutput := region()
 	screen.LinkPathsUnder(link.Roots{Scratch: t.TempDir()})
-	screen.Line("notice names " + path)
+	screen.DrawLine("notice names " + path)
 
 	wantTarget := "file://" + filepath.ToSlash(path)
 	if !strings.Contains(screenOutput.String(), "\x1b]8;;"+wantTarget+"\x1b\\") {
@@ -44,7 +44,7 @@ func TestPathsStayPlainWhenScrollbackIsRedirected(t *testing.T) {
 
 	var screenOutput strings.Builder
 	screen := New(&screenOutput).LinkPathsUnder(link.Roots{Workspace: workspace})
-	screen.Line("one.go")
+	screen.DrawLine("one.go")
 
 	if got := screenOutput.String(); got != "one.go" {
 		t.Errorf("got %q, want plain redirected output", got)
@@ -54,10 +54,10 @@ func TestPathsStayPlainWhenScrollbackIsRedirected(t *testing.T) {
 func TestOnlyTheRowsThatChangedArePaintedAgain(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two", "three"}))
 	screenOutput.Reset()
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three!"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two", "three!"}))
 
 	got := screenOutput.String()
 
@@ -73,10 +73,10 @@ func TestOnlyTheRowsThatChangedArePaintedAgain(t *testing.T) {
 func TestARowAddedBelowTheRestOpensARowOfItsOwn(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two"}))
 	screenOutput.Reset()
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two", "three"}))
 
 	if want := "\r\nthree" + eraseRow; !strings.Contains(screenOutput.String(), want) {
 		t.Errorf("expected the new row on a row of its own, got %q", screenOutput.String())
@@ -86,14 +86,14 @@ func TestARowAddedBelowTheRestOpensARowOfItsOwn(t *testing.T) {
 func TestARowRewrittenHigherUpIsReachedByMovingBackToIt(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two", "three"}))
 	screenOutput.Reset()
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "TWO", "three"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "TWO", "three"}))
 
 	got := screenOutput.String()
 
-	if want := ansi.Up(1); !strings.Contains(got, want) {
+	if want := ansi.MoveUp(1); !strings.Contains(got, want) {
 		t.Errorf("expected the cursor to move back a row, got %q", got)
 	}
 
@@ -109,19 +109,19 @@ func TestADifferenceAboveTheScreenIsReportedRatherThanRepaired(t *testing.T) {
 
 	rows := []string{"one", "two", "three", "four", "five", "six"}
 
-	if !screen.DrawLinkedAnswer(width.HardRows(rows)) {
+	if !screen.DrawLinkedAnswer(width.BuildHardRows(rows)) {
 		t.Fatal("expected the first drawing to be made")
 	}
 
 	if len(screen.live.committedRows) != len(rows)-4 {
-		t.Fatalf("expected %d rows committed to scrollback, got %q", len(rows)-4, width.Texts(screen.live.committedRows))
+		t.Fatalf("expected %d rows committed to scrollback, got %q", len(rows)-4, width.ListTexts(screen.live.committedRows))
 	}
 
-	if screen.DrawLinkedAnswer(width.HardRows([]string{"ONE", "two", "three", "four", "five", "six"})) {
+	if screen.DrawLinkedAnswer(width.BuildHardRows([]string{"ONE", "two", "three", "four", "five", "six"})) {
 		t.Error("expected a difference above the screen to be reported")
 	}
 
-	if !screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three", "four", "five", "SIX"})) {
+	if !screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two", "three", "four", "five", "SIX"})) {
 		t.Error("expected a difference on the screen to be repaired")
 	}
 }
@@ -131,11 +131,11 @@ func TestAnUnsettledTailTallerThanTheScreenIsWindowedRatherThanCommitted(t *test
 	screen.lines = 4
 
 	rows := []string{"one", "two", "three", "four", "five", "six"}
-	if !screen.DrawArrivingAnswer(width.HardRows(rows), 1) {
+	if !screen.DrawArrivingAnswer(width.BuildHardRows(rows), 1) {
 		t.Fatal("expected the first drawing to be made")
 	}
 
-	if got := width.Texts(screen.live.committedRows); !slices.Equal(got, []string{"one"}) {
+	if got := width.ListTexts(screen.live.committedRows); !slices.Equal(got, []string{"one"}) {
 		t.Fatalf("expected only the settled row in scrollback, got %q", got)
 	}
 
@@ -144,15 +144,15 @@ func TestAnUnsettledTailTallerThanTheScreenIsWindowedRatherThanCommitted(t *test
 		t.Fatalf("expected the newest rows under a hidden-rows notice, got %q", shown)
 	}
 
-	if !screen.DrawArrivingAnswer(width.HardRows([]string{"one", "TWO", "three", "four", "five", "six", "seven"}), 1) {
+	if !screen.DrawArrivingAnswer(width.BuildHardRows([]string{"one", "TWO", "three", "four", "five", "six", "seven"}), 1) {
 		t.Error("expected a change to an unsettled row to be repaired in place")
 	}
 
-	if !screen.DrawArrivingAnswer(width.HardRows([]string{"one", "TWO", "three", "four", "five", "six", "seven"}), 7) {
+	if !screen.DrawArrivingAnswer(width.BuildHardRows([]string{"one", "TWO", "three", "four", "five", "six", "seven"}), 7) {
 		t.Fatal("expected settling the rows to be drawn")
 	}
 
-	if got := width.Texts(screen.live.committedRows); !slices.Equal(got, []string{"one", "TWO", "three"}) {
+	if got := width.ListTexts(screen.live.committedRows); !slices.Equal(got, []string{"one", "TWO", "three"}) {
 		t.Fatalf("expected the settled overflow in scrollback, got %q", got)
 	}
 }
@@ -161,11 +161,11 @@ func TestSettledRowsBeyondTheDrawingCountAsEveryRow(t *testing.T) {
 	screen, _ := region()
 	screen.lines = 4
 
-	if !screen.DrawArrivingAnswer(width.HardRows([]string{"one", "two", "three", "four", "five", "six"}), 99) {
+	if !screen.DrawArrivingAnswer(width.BuildHardRows([]string{"one", "two", "three", "four", "five", "six"}), 99) {
 		t.Fatal("expected the drawing to be made")
 	}
 
-	if got := width.Texts(screen.live.committedRows); !slices.Equal(got, []string{"one", "two"}) {
+	if got := width.ListTexts(screen.live.committedRows); !slices.Equal(got, []string{"one", "two"}) {
 		t.Fatalf("expected the overflow in scrollback, got %q", got)
 	}
 }
@@ -173,17 +173,17 @@ func TestSettledRowsBeyondTheDrawingCountAsEveryRow(t *testing.T) {
 func TestWritingOutsideTheRegionEndsIt(t *testing.T) {
 	screen, _ := region()
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"}))
-	screen.Line("a line")
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two"}))
+	screen.DrawLine("a line")
 
 	if screen.live.rows != nil {
-		t.Errorf("expected the region to be forgotten, got %q", width.Texts(screen.live.rows))
+		t.Errorf("expected the region to be forgotten, got %q", width.ListTexts(screen.live.rows))
 	}
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"three"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"three"}))
 
 	if len(screen.live.rows) != 1 {
-		t.Errorf("expected a region of its own, got %q", width.Texts(screen.live.rows))
+		t.Errorf("expected a region of its own, got %q", width.ListTexts(screen.live.rows))
 	}
 }
 
@@ -192,8 +192,8 @@ func TestWithoutATerminalTheAnswerIsWrittenOnceItIsWhole(t *testing.T) {
 
 	screen := New(screenOutput)
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one"}))
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two"}))
 
 	if got := screenOutput.String(); got != "" {
 		t.Errorf("expected the answer to be held back until it was whole, got %q", got)
@@ -209,10 +209,10 @@ func TestWithoutATerminalTheAnswerIsWrittenOnceItIsWhole(t *testing.T) {
 func TestAFrameThatShrinksKeepsItsPaintedHeightUntilItIsSealed(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two", "three"}))
 	screenOutput.Reset()
 
-	if !screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"})) {
+	if !screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two"})) {
 		t.Fatal("expected a shorter set of rows to be repaired")
 	}
 
@@ -236,16 +236,16 @@ func TestRowsThatScrolledOffDoNotReturnWhenTheRegionShrinks(t *testing.T) {
 	screen, _ := region()
 	screen.lines = 4
 
-	if !screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three", "four", "five", "six"})) {
+	if !screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two", "three", "four", "five", "six"})) {
 		t.Fatal("expected the first drawing to be made")
 	}
-	if !screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three", "four", "five"})) {
+	if !screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two", "three", "four", "five"})) {
 		t.Fatal("expected the visible end of the region to be shortened")
 	}
 	if len(screen.live.committedRows) != 2 {
-		t.Fatalf("expected the first two rows to remain committed, got %q", width.Texts(screen.live.committedRows))
+		t.Fatalf("expected the first two rows to remain committed, got %q", width.ListTexts(screen.live.committedRows))
 	}
-	if screen.DrawLinkedAnswer(width.HardRows([]string{"one", "TWO", "three", "four", "five"})) {
+	if screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "TWO", "three", "four", "five"})) {
 		t.Error("expected a change to a row that remains offscreen to require a replay")
 	}
 }
@@ -257,7 +257,7 @@ func TestAFrameWithNoRowsErasesWhatWasDrawn(t *testing.T) {
 		t.Error("expected nothing drawn against nothing to be no trouble")
 	}
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{"``"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"``"}))
 	screenOutput.Reset()
 
 	if !screen.DrawLinkedAnswer(nil) {
@@ -288,9 +288,9 @@ func TestDiscardingLiveReasoningLeavesNoScrollback(t *testing.T) {
 func TestDiscardingLiveReasoningLeavesTheDrawingWhereItWas(t *testing.T) {
 	screen, _ := region()
 
-	screen.PanelLine("what the person sent")
+	screen.DrawPanelLine("what the person sent")
 	screen.End()
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	before := screen.sealedState()
 	beforeFrame := screen.canvas.rows
@@ -304,19 +304,19 @@ func TestDiscardingLiveReasoningLeavesTheDrawingWhereItWas(t *testing.T) {
 		t.Errorf("discarded reasoning left the drawing at %+v, want %+v", after, before)
 	}
 	if !slices.Equal(screen.canvas.rows, beforeFrame) {
-		t.Errorf("discarded reasoning left %q painted, want %q", drawnTexts(screen), width.Texts(beforeFrame))
+		t.Errorf("discarded reasoning left %q painted, want %q", drawnTexts(screen), width.ListTexts(beforeFrame))
 	}
 }
 
 func TestAnAnswerTallerThanItsRoomCommitsItsTopOnce(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 6}
-	screen.Footer([]string{"─", "> ", "─"}, 1, 2)
+	screen.DrawFooter([]string{"─", "> ", "─"}, 1, 2)
 
 	var rows []string
 	for i := range 10 {
 		rows = append(rows, "row "+strconv.Itoa(i))
-		if !screen.DrawLinkedAnswer(width.HardRows(slices.Clone(rows))) {
+		if !screen.DrawLinkedAnswer(width.BuildHardRows(slices.Clone(rows))) {
 			t.Fatalf("an answer growing by row %d was refused", i)
 		}
 		if got := len(screen.canvas.rows); got > screen.lines {
@@ -324,7 +324,7 @@ func TestAnAnswerTallerThanItsRoomCommitsItsTopOnce(t *testing.T) {
 		}
 	}
 
-	if committedTexts := width.Texts(screen.live.committedRows); !slices.Contains(committedTexts, "row 0") {
+	if committedTexts := width.ListTexts(screen.live.committedRows); !slices.Contains(committedTexts, "row 0") {
 		t.Errorf("committed %q, want the top of the answer in scrollback", committedTexts)
 	}
 
@@ -340,14 +340,14 @@ func TestAnAnswerTallerThanItsRoomCommitsItsTopOnce(t *testing.T) {
 func TestTheFrameNeverOutgrowsTheTerminal(t *testing.T) {
 	for _, lines := range []int{1, 2, 3, 6, 12} {
 		screen := &Screen{writer: &strings.Builder{}, isTerminal: true, canRepaint: true, columns: 40, lines: lines}
-		screen.Line("said before")
+		screen.DrawLine("said before")
 
 		block := &rowsBlock{}
 		for i := range 20 {
 			block.rows = append(block.rows, "call "+strconv.Itoa(i))
 		}
 		screen.OpenTool(block)
-		screen.InertFooter(footerRows(30), 29, Pins{}, 0)
+		screen.DrawInertFooter(footerRows(30), 29, Pins{}, 0)
 
 		if got := len(screen.canvas.rows); got > lines {
 			t.Errorf("height %d painted %d rows", lines, got)
@@ -364,7 +364,7 @@ func TestAWindowedRegionEndsOnARowThatSaysSomething(t *testing.T) {
 	}
 	block.rows = append(block.rows, "", " notice", " last word", style.Reasoning.Over("   "), "")
 	screen.OpenTool(block)
-	screen.Footer([]string{"─", "> ", "─"}, 1, 2)
+	screen.DrawFooter([]string{"─", "> ", "─"}, 1, 2)
 
 	if got := drawnTexts(screen)[:2]; !strings.Contains(got[0], "more lines") || got[1] != " last word" {
 		t.Errorf("windowed to %q, want the hidden-rows notice over the last row with something in it", got)
@@ -372,7 +372,7 @@ func TestAWindowedRegionEndsOnARowThatSaysSomething(t *testing.T) {
 }
 
 func drawnTexts(screen *Screen) []string {
-	return width.Texts(screen.canvas.rows)
+	return width.ListTexts(screen.canvas.rows)
 }
 
 func TestACommitEndsOnARowThatHoldsSomething(t *testing.T) {
@@ -396,7 +396,7 @@ func TestACommitEndsOnARowThatHoldsSomething(t *testing.T) {
 		"nowhere when every row is empty":   {rows: rowsOf("", "", ""), count: 2, want: 0},
 		"the whole region when it is asked": {rows: rowsOf("a", "b"), count: 2, want: 2},
 	} {
-		if got := endingOnARow(testCase.rows, testCase.count); got != testCase.want {
+		if got := findRowEnding(testCase.rows, testCase.count); got != testCase.want {
 			t.Errorf("%s: got %d, want %d", name, got, testCase.want)
 		}
 	}

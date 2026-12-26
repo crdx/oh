@@ -61,7 +61,7 @@ func newClient(client *http.Client, idleTimeout time.Duration) *Client {
 	}
 }
 
-func (self *Client) IdleAfter(after time.Duration) {
+func (self *Client) SetIdleTimeout(after time.Duration) {
 	self.idle = after
 }
 
@@ -83,7 +83,7 @@ func (self *Client) Stream(
 	return self.postJSON(ctx, address, body, header)
 }
 
-func (self *Client) JSON(ctx context.Context, address string, body any, target any) error {
+func (self *Client) PostJSON(ctx context.Context, address string, body any, target any) error {
 	header := http.Header{}
 	header.Set("Accept", "application/json")
 
@@ -133,7 +133,7 @@ func (self *Client) GetWithHeaders(
 	return responseHeader, nil
 }
 
-func (self *Client) Form(ctx context.Context, address string, form url.Values, target any) error {
+func (self *Client) PostForm(ctx context.Context, address string, form url.Values, target any) error {
 	encodedBody := form.Encode()
 	request, err := http.NewRequestWithContext(
 		ctx, http.MethodPost, address, strings.NewReader(encodedBody),
@@ -182,14 +182,14 @@ func (self *Client) postJSON(
 	request.Header = requestHeader
 
 	responseBody, responseHeader, err := self.do(request, encodedBody)
-	if requestHeader.Get("Content-Encoding") == "" || !compressionWasRejected(err) ||
+	if requestHeader.Get("Content-Encoding") == "" || !wasCompressionRejected(err) ||
 		len(wireBody) == len(encodedBody) {
 		return responseBody, responseHeader, err
 	}
 
 	self.isCompressionRejected.Store(true)
 	if observer, isCounting := self.observer.(CompressionObserver); isCounting {
-		observer.CompressionRejected()
+		observer.OnCompressionRejection()
 	}
 	var refusal *StatusError
 	if errors.As(err, &refusal) && refusal.IsFinal || ctx.Err() != nil {
@@ -215,7 +215,7 @@ func (self *Client) do(request *http.Request, requestBody []byte) (io.ReadCloser
 
 	var exchange ExchangeObserver
 	if self.observer != nil {
-		exchange = self.observer.Start(Request{
+		exchange = self.observer.OnRequest(Request{
 			StartedAt: time.Now(),
 			Method:    request.Method,
 			URL:       request.URL.String(),
@@ -234,7 +234,7 @@ func (self *Client) do(request *http.Request, requestBody []byte) (io.ReadCloser
 
 		err = transient.Wrap(err)
 		if exchange != nil {
-			exchange.Finish(time.Now(), err, false)
+			exchange.OnFinish(time.Now(), err, false)
 		}
 
 		return nil, nil, err
@@ -245,7 +245,7 @@ func (self *Client) do(request *http.Request, requestBody []byte) (io.ReadCloser
 	}
 
 	if exchange != nil {
-		exchange.Response(Response{
+		exchange.OnResponse(Response{
 			ReceivedAt:   time.Now(),
 			Protocol:     response.Proto,
 			Status:       response.Status,
@@ -262,7 +262,7 @@ func (self *Client) do(request *http.Request, requestBody []byte) (io.ReadCloser
 	if response.StatusCode != http.StatusOK {
 		defer func() { _ = response.Body.Close() }()
 
-		return nil, response.Header, refusal(response)
+		return nil, response.Header, buildRefusal(response)
 	}
 
 	return response.Body, response.Header, nil
@@ -278,7 +278,7 @@ type observedBody struct {
 func (self *observedBody) Read(buffer []byte) (int, error) {
 	count, err := self.ReadCloser.Read(buffer)
 	if count > 0 && !self.isFinished {
-		self.observer.Body(time.Now(), bytes.Clone(buffer[:count]))
+		self.observer.OnBody(time.Now(), bytes.Clone(buffer[:count]))
 	}
 	if err != nil {
 		self.finish(err, false)
@@ -306,7 +306,7 @@ func (self *observedBody) finish(err error, isIncomplete bool) {
 	if errors.Is(err, io.EOF) {
 		err = nil
 	}
-	self.observer.Finish(time.Now(), err, isIncomplete)
+	self.observer.OnFinish(time.Now(), err, isIncomplete)
 }
 
 var terminalServerStatuses = map[int]bool{
@@ -332,7 +332,7 @@ type StatusError struct {
 }
 
 func (self *StatusError) Error() string {
-	return self.DescribeFailure().Text()
+	return self.DescribeFailure().FormatText()
 }
 
 func (self *StatusError) DescribeFailure() agent.Failure {
@@ -357,7 +357,7 @@ func IsRejected(err error) bool {
 	return errors.As(err, &refusedRequest) && refusedRequest.Status >= 400 && refusedRequest.Status < 500
 }
 
-func (self *StatusError) Retriable() bool {
+func (self *StatusError) CanRetry() bool {
 	if self.IsFinal {
 		return false
 	}
@@ -376,14 +376,14 @@ func (self *StatusError) RetryAfter() time.Duration {
 	return self.Wait
 }
 
-func refusal(response *http.Response) error {
+func buildRefusal(response *http.Response) error {
 	body, _ := io.ReadAll(io.LimitReader(response.Body, bodyLimit))
 
 	retryAdvice := strings.TrimSpace(response.Header.Get(shouldRetryHeader))
 	refusedRequest := &StatusError{
 		Status:      response.StatusCode,
 		Body:        string(body),
-		MediaType:   mediaType(response.Header.Get("Content-Type"), body),
+		MediaType:   detectMediaType(response.Header.Get("Content-Type"), body),
 		Wait:        retryAfter(response.Header.Get("Retry-After")),
 		IsFinal:     strings.EqualFold(retryAdvice, "false"),
 		IsRetriable: strings.EqualFold(retryAdvice, "true"),
@@ -401,7 +401,7 @@ func refusal(response *http.Response) error {
 
 	_ = json.Unmarshal(body, &payload)
 
-	refusedRequest.Code = util.JSONScalar(payload.Error.Code)
+	refusedRequest.Code = util.FormatJSONScalar(payload.Error.Code)
 	if payload.Error.Type != "" && (refusedRequest.Code == "" || refusedRequest.Code == strconv.Itoa(refusedRequest.Status)) {
 		refusedRequest.Code = payload.Error.Type
 	}
@@ -417,7 +417,7 @@ func refusal(response *http.Response) error {
 	return refusedRequest
 }
 
-func mediaType(header string, body []byte) string {
+func detectMediaType(header string, body []byte) string {
 	detectedMediaType, _, _ := mime.ParseMediaType(http.DetectContentType(body))
 	if isHTMLMediaType(detectedMediaType) {
 		return detectedMediaType
@@ -435,7 +435,7 @@ func isHTMLMediaType(mediaType string) bool {
 	return mediaType == "text/html" || mediaType == "application/xhtml+xml"
 }
 
-func CacheLifetime(header http.Header) time.Duration {
+func ParseCacheLifetime(header http.Header) time.Duration {
 	for directive := range strings.SplitSeq(header.Get("Cache-Control"), ",") {
 		value, found := strings.CutPrefix(strings.TrimSpace(directive), "max-age=")
 		if !found {

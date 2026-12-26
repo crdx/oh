@@ -17,10 +17,10 @@ const (
 )
 
 type Source struct {
-	index          *Index
-	ignoredIndex   *Index
-	matcher        Matcher
-	announceChange func()
+	index        *Index
+	ignoredIndex *Index
+	matcher      Matcher
+	onChange     func()
 }
 
 func NewSource(index *Index) *Source {
@@ -32,11 +32,11 @@ func NewSourceWithIgnored(index *Index, ignoredIndex *Index) *Source {
 	return &Source{index: index, ignoredIndex: ignoredIndex}
 }
 
-func (self *Source) Symbol() rune {
+func (self *Source) GetSymbol() rune {
 	return Symbol
 }
 
-func (self *Source) Elision() dropdown.Elision {
+func (self *Source) GetElision() dropdown.Elision {
 	return dropdown.ElideStart
 }
 
@@ -44,20 +44,20 @@ func (self *Source) Find(runes []rune, cursor int) (trigger.Word, bool) {
 	return trigger.FindWordWithMarker(runes, cursor, Symbol, '!')
 }
 
-func (self *Source) Open(announceChange func()) {
-	self.announceChange = announceChange
-	self.index.Refresh(announceChange)
+func (self *Source) Open(onChange func()) {
+	self.onChange = onChange
+	self.index.Refresh(onChange)
 }
 
-func (self *Source) NoMatchTab(word trigger.Word, text string) (string, bool) {
-	listing := self.index.Listing()
+func (self *Source) GetNoMatchTab(word trigger.Word, text string) (string, bool) {
+	listing := self.index.GetListing()
 	if listing == nil || listing.Err != nil || strings.HasPrefix(word.Query, "!") {
 		return "", false
 	}
 	return "@!" + strings.TrimPrefix(text, "@"), true
 }
 
-func (self *Source) Results(word trigger.Word, limit int) trigger.Results {
+func (self *Source) FindResults(word trigger.Word, limit int) trigger.Results {
 	index := self.index
 	query := word.Query
 	pendingText := listingText
@@ -69,10 +69,10 @@ func (self *Source) Results(word trigger.Word, limit int) trigger.Results {
 		pendingText = ignoredListingText
 		placeholder = noIgnoredText
 	}
-	if self.announceChange != nil {
-		index.Refresh(self.announceChange)
+	if self.onChange != nil {
+		index.Refresh(self.onChange)
 	}
-	listing := index.Listing()
+	listing := index.GetListing()
 	if listing == nil {
 		return trigger.Results{Placeholder: pendingText}
 	}
@@ -84,9 +84,9 @@ func (self *Source) Results(word trigger.Word, limit int) trigger.Results {
 	items := make([]trigger.Result, len(paths))
 	for i, path := range paths {
 		isOpenEnded := IsDirectory(path)
-		text := trigger.WordText(Symbol, path, word.IsQuoted, isOpenEnded)
+		text := trigger.FormatWord(Symbol, path, word.IsQuoted, isOpenEnded)
 		if isIgnoredQuery && isOpenEnded {
-			text = "@!" + trigger.QuotedText(path, word.IsQuoted, true)
+			text = "@!" + trigger.QuoteText(path, word.IsQuoted, true)
 		}
 		items[i] = trigger.Result{
 			Label:       path,

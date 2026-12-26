@@ -32,8 +32,8 @@ var processOverruns = []string{
 	"failed to create new OS thread",
 }
 
-func FailureReason(result Result) string {
-	if signal, isObserved := endingSignal(result); isObserved {
+func FormatFailureReason(result Result) string {
+	if signal, isObserved := findEndingSignal(result); isObserved {
 		if name := unix.SignalName(signal); name != "" {
 			return name + " stopped the command"
 		}
@@ -41,8 +41,8 @@ func FailureReason(result Result) string {
 	return fmt.Sprintf("the command exited with status %d", result.ExitCode)
 }
 
-func KillNotice(result Result, policy Policy) string {
-	signal, isObserved := endingSignal(result)
+func FormatKillNotice(result Result, policy Policy) string {
+	signal, isObserved := findEndingSignal(result)
 
 	name := unix.SignalName(signal)
 	if name == "" {
@@ -57,27 +57,27 @@ func KillNotice(result Result, policy Policy) string {
 	lines := []string{openingNote}
 
 	if signal == syscall.SIGKILL || signal == syscall.SIGXCPU {
-		lines = append(lines, processorLimit(result, policy)...)
+		lines = append(lines, describeProcessorLimit(result, policy)...)
 	}
 	if signal == syscall.SIGXFSZ {
-		lines = append(lines, fileSizeLimit(policy)...)
+		lines = append(lines, describeFileSizeLimit(policy)...)
 	}
 
 	return strings.Join(lines, "\n")
 }
 
-func OverrunNotice(result Result, policy Policy) string {
+func FormatOverrunNotice(result Result, policy Policy) string {
 	var lines []string
 
 	switch {
 	case matchesAny(result.Output, fileSizeOverruns):
-		lines = fileSizeLimit(policy)
+		lines = describeFileSizeLimit(policy)
 	case matchesAny(result.Output, processorOverruns):
-		lines = processorLimit(result, policy)
+		lines = describeProcessorLimit(result, policy)
 	case matchesAny(result.Output, openFileOverruns):
-		lines = openFileLimit(policy)
+		lines = describeOpenFileLimit(policy)
 	case matchesAny(result.Output, processOverruns):
-		lines = processLimit(policy)
+		lines = describeProcessLimit(policy)
 	default:
 		return ""
 	}
@@ -87,7 +87,7 @@ func OverrunNotice(result Result, policy Policy) string {
 	return strings.Join(append([]string{openingNote}, lines...), "\n")
 }
 
-func endingSignal(result Result) (syscall.Signal, bool) {
+func findEndingSignal(result Result) (syscall.Signal, bool) {
 	if result.Signal != 0 {
 		return result.Signal, true
 	}
@@ -99,7 +99,7 @@ func endingSignal(result Result) (syscall.Signal, bool) {
 	return 0, false
 }
 
-func processorLimit(result Result, policy Policy) []string {
+func describeProcessorLimit(result Result, policy Policy) []string {
 	if policy.MaxCPUTime <= 0 {
 		return nil
 	}
@@ -108,16 +108,16 @@ func processorLimit(result Result, policy Policy) []string {
 		fmt.Sprintf(
 			"the sandbox gives each process %s of processor time, counted across every thread it runs,"+
 				" and stops the whole command after %s of wall clock.",
-			util.CompactDuration(policy.MaxCPUTime), util.CompactDuration(policy.Timeout),
+			util.FormatCompactDuration(policy.MaxCPUTime), util.FormatCompactDuration(policy.Timeout),
 		),
 		fmt.Sprintf(
 			"every process this command started used %s of processor time between them.",
-			util.CompactDuration(result.CPUTime),
+			util.FormatCompactDuration(result.CPUTime),
 		),
 	}
 }
 
-func fileSizeLimit(policy Policy) []string {
+func describeFileSizeLimit(policy Policy) []string {
 	if policy.MaxFileSize <= 0 {
 		return nil
 	}
@@ -128,7 +128,7 @@ func fileSizeLimit(policy Policy) []string {
 	)}
 }
 
-func openFileLimit(policy Policy) []string {
+func describeOpenFileLimit(policy Policy) []string {
 	if policy.MaxOpenFiles <= 0 {
 		return nil
 	}
@@ -139,7 +139,7 @@ func openFileLimit(policy Policy) []string {
 	)}
 }
 
-func processLimit(policy Policy) []string {
+func describeProcessLimit(policy Policy) []string {
 	if policy.MaxProcesses <= 0 {
 		return nil
 	}

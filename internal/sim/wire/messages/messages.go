@@ -4,7 +4,7 @@ import (
 	"fmt"
 )
 
-func Start(model string, fresh int, cachedTokens int) string {
+func EncodeStart(model string, fresh int, cachedTokens int) string {
 	return fmt.Sprintf(
 		`{"type":"message_start","message":{"id":"msg_sim","type":"message","role":"assistant",`+
 			`"model":%q,"content":[],"stop_reason":null,`+
@@ -14,51 +14,51 @@ func Start(model string, fresh int, cachedTokens int) string {
 	)
 }
 
-func TextStart(index int) string {
+func EncodeTextStart(index int) string {
 	return fmt.Sprintf(
 		`{"type":"content_block_start","index":%d,"content_block":{"type":"text","text":""}}`, index,
 	)
 }
 
-func ThinkingStart(index int) string {
+func EncodeThinkingStart(index int) string {
 	return fmt.Sprintf(
 		`{"type":"content_block_start","index":%d,`+
 			`"content_block":{"type":"thinking","thinking":""}}`, index,
 	)
 }
 
-func ToolStart(index int, id string, name string) string {
+func EncodeToolStart(index int, id string, name string) string {
 	return fmt.Sprintf(
 		`{"type":"content_block_start","index":%d,`+
 			`"content_block":{"type":"tool_use","id":%q,"name":%q,"input":{}}}`, index, id, name,
 	)
 }
 
-func Answer(index int, text string) string {
-	return delta(index, fmt.Sprintf(`{"type":"text_delta","text":%q}`, text))
+func EncodeAnswer(index int, text string) string {
+	return encodeDelta(index, fmt.Sprintf(`{"type":"text_delta","text":%q}`, text))
 }
 
-func Thought(index int, text string) string {
-	return delta(index, fmt.Sprintf(`{"type":"thinking_delta","thinking":%q}`, text))
+func EncodeThought(index int, text string) string {
+	return encodeDelta(index, fmt.Sprintf(`{"type":"thinking_delta","thinking":%q}`, text))
 }
 
-func Signature(index int, seal string) string {
-	return delta(index, fmt.Sprintf(`{"type":"signature_delta","signature":%q}`, seal))
+func EncodeSignature(index int, seal string) string {
+	return encodeDelta(index, fmt.Sprintf(`{"type":"signature_delta","signature":%q}`, seal))
 }
 
-func Arguments(index int, fragment string) string {
-	return delta(index, fmt.Sprintf(`{"type":"input_json_delta","partial_json":%q}`, fragment))
+func EncodeArguments(index int, fragment string) string {
+	return encodeDelta(index, fmt.Sprintf(`{"type":"input_json_delta","partial_json":%q}`, fragment))
 }
 
-func delta(index int, body string) string {
+func encodeDelta(index int, body string) string {
 	return fmt.Sprintf(`{"type":"content_block_delta","index":%d,"delta":%s}`, index, body)
 }
 
-func BlockStop(index int) string {
+func EncodeBlockStop(index int) string {
 	return fmt.Sprintf(`{"type":"content_block_stop","index":%d}`, index)
 }
 
-func Stop(reason string, fresh int, cachedTokens int) string {
+func EncodeStop(reason string, fresh int, cachedTokens int) string {
 	return fmt.Sprintf(
 		`{"type":"message_delta","delta":{"stop_reason":%q,"stop_sequence":null},`+
 			`"usage":{"input_tokens":%d,"cache_read_input_tokens":%d,`+
@@ -75,7 +75,7 @@ const (
 	ToolUse   = "tool_use"
 )
 
-func Error(message string) string {
+func EncodeError(message string) string {
 	return fmt.Sprintf(
 		`{"type":"error","error":{"type":"api_error","message":%q}}`, message,
 	)

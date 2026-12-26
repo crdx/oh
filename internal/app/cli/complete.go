@@ -34,7 +34,7 @@ const (
 	settingTable      = "."
 )
 
-func completionRequest(args []string) (string, string, bool) {
+func parseCompletionRequest(args []string) (string, string, bool) {
 	if len(args) < 2 || args[0] != completeFlag {
 		return "", "", false
 	}
@@ -57,42 +57,42 @@ type Sources struct {
 }
 
 func WriteCompletions(out io.Writer, args []string, getSources func() Sources) bool {
-	kind, word, isWanted := completionRequest(args)
+	kind, word, isWanted := parseCompletionRequest(args)
 	if !isWanted {
 		return false
 	}
-	for _, completion := range completions(kind, word, getSources()) {
+	for _, completion := range listCompletions(kind, word, getSources()) {
 		_, _ = fmt.Fprintln(out, completion)
 	}
 	return true
 }
 
-func completions(kind string, word string, sources Sources) []string {
+func listCompletions(kind string, word string, sources Sources) []string {
 	switch kind {
 	case completeOption:
-		return optionCompletions(word, strutil.OptionNames(usage))
+		return listOptionCompletions(word, strutil.ListOptionNames(usage))
 	case completeModel:
-		return model.SelectionsMatching(word, model.SignedInChoices(sources.ModelCachePath, sources.IsLoggedIn))
+		return model.MatchSelections(word, model.ListSignedInChoices(sources.ModelCachePath, sources.IsLoggedIn))
 	case completeEffort:
-		return effortCompletions(word, model.SignedInChoices(sources.ModelCachePath, sources.IsLoggedIn))
+		return listEffortCompletions(word, model.ListSignedInChoices(sources.ModelCachePath, sources.IsLoggedIn))
 	case completeStoredSession:
-		return util.WithPrefix(word, storedSessionNames(sources.SessionsDir))
+		return util.WithPrefix(word, listStoredSessionNames(sources.SessionsDir))
 	case completeProvider:
-		return util.WithPrefix(word, model.LoginProviderNames())
+		return util.WithPrefix(word, model.ListLoginProviderNames())
 	case completeCaps:
-		return CapsCompletions(word, sources.CustomCapFlags, false)
+		return ListCapsCompletions(word, sources.CustomCapFlags, false)
 	case completeTool:
 		return util.WithPrefix(word, sources.ToolNames)
 	case completeSetting:
-		return settingCompletions(word, sources.SettingKeys)
+		return listSettingCompletions(word, sources.SettingKeys)
 	default:
 		return nil
 	}
 }
 
-func settingCompletions(word string, keys []config.SettingKey) []string {
+func listSettingCompletions(word string, keys []config.SettingKey) []string {
 	if name, _, isAssigned := strings.Cut(word, settingAssignment); isAssigned {
-		return settingValueCompletions(word, strings.TrimSuffix(name, "+"), keys)
+		return listSettingValueCompletions(word, strings.TrimSuffix(name, "+"), keys)
 	}
 
 	var completions []string
@@ -116,7 +116,7 @@ func settingCompletions(word string, keys []config.SettingKey) []string {
 	return completions
 }
 
-func settingValueCompletions(word string, name string, keys []config.SettingKey) []string {
+func listSettingValueCompletions(word string, name string, keys []config.SettingKey) []string {
 	index := slices.IndexFunc(keys, func(key config.SettingKey) bool { return key.Name == name })
 	if index == -1 || !keys[index].IsBoolean {
 		return nil
@@ -125,7 +125,7 @@ func settingValueCompletions(word string, name string, keys []config.SettingKey)
 	return util.WithPrefix(word, []string{name + settingAssignment + "true", name + settingAssignment + "false"})
 }
 
-func optionCompletions(word string, options []string) []string {
+func listOptionCompletions(word string, options []string) []string {
 	if word == "" {
 		return util.WithPrefix("--", options)
 	}
@@ -133,13 +133,13 @@ func optionCompletions(word string, options []string) []string {
 	return util.WithPrefix(word, options)
 }
 
-func effortCompletions(word string, choices []model.Choice) []string {
+func listEffortCompletions(word string, choices []model.Choice) []string {
 	modelQuery, effortQuery, _ := strings.Cut(word, "@")
 
 	var efforts []string
 
-	for _, choice := range model.RankedChoices(modelQuery, choices) {
-		for _, effort := range model.EffortsMatching(effortQuery, choice.EffortLevels) {
+	for _, choice := range model.RankChoices(modelQuery, choices) {
+		for _, effort := range model.MatchEfforts(effortQuery, choice.EffortLevels) {
 			if !slices.Contains(efforts, effort) {
 				efforts = append(efforts, effort)
 			}
@@ -149,13 +149,13 @@ func effortCompletions(word string, choices []model.Choice) []string {
 	return efforts
 }
 
-func storedSessionNames(directory string) []string {
-	workspace, err := work.Current()
+func listStoredSessionNames(directory string) []string {
+	workspace, err := work.ResolveCurrent()
 	if err != nil {
 		return nil
 	}
 
-	names, err := sessions.NamesInWorkspace(directory, workspace)
+	names, err := sessions.ListNamesInWorkspace(directory, workspace)
 	if err != nil {
 		return nil
 	}
@@ -163,16 +163,16 @@ func storedSessionNames(directory string) []string {
 	return names
 }
 
-func CapsCompletions(word string, customFlags string, isYolo bool) []string {
+func ListCapsCompletions(word string, customFlags string, isYolo bool) []string {
 	flags := caps.AllFlags
 	if isYolo {
-		flags = (caps.All() &^ caps.Unconfined()).Flags()
+		flags = (caps.GetAll() &^ caps.GetUnconfined()).FormatFlags()
 	}
 
-	return util.WithPrefix(word, capsCompletions(flags+customFlags))
+	return util.WithPrefix(word, listCapsCompletions(flags+customFlags))
 }
 
-func capsCompletions(flags string) []string {
+func listCapsCompletions(flags string) []string {
 	sets := make([]string, 0, len(flags))
 
 	for i := range flags {

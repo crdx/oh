@@ -86,7 +86,7 @@ func TestCodexSelectionsMayEnableFastMode(t *testing.T) {
 		"codex/gpt-5.6-sol@high+fast": "high",
 		"sol+fast":                    "max",
 	} {
-		selection, err := ParseSelection(Choices(modelCachePath()), writtenSelection, Defaults{})
+		selection, err := ParseSelection(ListChoices(modelCachePath()), writtenSelection, Defaults{})
 		if err != nil {
 			t.Errorf("%s: %v", writtenSelection, err)
 			continue
@@ -111,7 +111,7 @@ func TestTheConfiguredDefaultsApplyOnlyWhereNoEffortIsWritten(t *testing.T) {
 		"anthropic/claude-opus-5":     "anthropic/claude-opus-5@xhigh",
 		"opencode-go/deepseek-v4-pro": "opencode-go/deepseek-v4-pro@max",
 	} {
-		selection, err := ParseSelection(Choices(modelCachePath()), writtenSelection, defaults)
+		selection, err := ParseSelection(ListChoices(modelCachePath()), writtenSelection, defaults)
 		if err != nil {
 			t.Errorf("%s: %v", writtenSelection, err)
 			continue
@@ -138,7 +138,7 @@ func TestAnAutomaticEffortIsHighOrAbove(t *testing.T) {
 		{wantedEffort: "xhigh", available: []string{"high", "xhigh", "max"}, want: "xhigh"},
 		{wantedEffort: "xhigh", available: []string{"high", "max"}, want: "max"},
 	} {
-		got := Defaults{Effort: test.wantedEffort}.EffortFor(test.available)
+		got := Defaults{Effort: test.wantedEffort}.ChooseEffort(test.available)
 		if got != test.want {
 			t.Errorf("%q of %v: got %q, want %q", test.wantedEffort, test.available, got, test.want)
 		}
@@ -156,7 +156,7 @@ func TestAnAutomaticEffortFallsBackToWhatTheModelOffers(t *testing.T) {
 		{wantedEffort: "high", available: []string{"low", "medium"}, want: "medium"},
 		{wantedEffort: "max", available: []string{"none", "low", "medium"}, want: "medium"},
 	} {
-		got := Defaults{Effort: test.wantedEffort}.EffortFor(test.available)
+		got := Defaults{Effort: test.wantedEffort}.ChooseEffort(test.available)
 		if got != test.want {
 			t.Errorf("%q of %v: got %q, want %q", test.wantedEffort, test.available, got, test.want)
 		}
@@ -170,7 +170,7 @@ func TestFastModeIsRefusedWhereItCannotBeProvided(t *testing.T) {
 		"anthropic/claude-opus-5@high+fast",
 		"opencode-go/deepseek-v4-pro@high+fast",
 	} {
-		if _, err := ParseSelection(Choices(modelCachePath()), writtenSelection, Defaults{}); err == nil ||
+		if _, err := ParseSelection(ListChoices(modelCachePath()), writtenSelection, Defaults{}); err == nil ||
 			!strings.Contains(err.Error(), "does not support fast mode") {
 			t.Errorf("%s: got %v", writtenSelection, err)
 		}
@@ -181,7 +181,7 @@ func TestUnknownModelModesAreRefused(t *testing.T) {
 	useCachedModels(t)
 
 	for _, writtenSelection := range []string{"sol+", "sol+slow", "sol+fast+fast"} {
-		if _, err := ParseSelection(Choices(modelCachePath()), writtenSelection, Defaults{}); err == nil {
+		if _, err := ParseSelection(ListChoices(modelCachePath()), writtenSelection, Defaults{}); err == nil {
 			t.Errorf("expected %s to be refused", writtenSelection)
 		}
 	}
@@ -346,7 +346,7 @@ func TestAModelOffersOnlyTheEffortLevelsItTakes(t *testing.T) {
 		"claude-opus-5":   {"low", "medium", "high", "xhigh", "max"},
 	}
 
-	for _, choice := range Choices(modelCachePath()) {
+	for _, choice := range ListChoices(modelCachePath()) {
 		want, isKnown := wanted[choice.ID]
 		if !isKnown {
 			t.Errorf("no effort levels pinned for %s", choice.ID)
@@ -489,10 +489,10 @@ func TestEveryListedPriceIsReadFromTheCacheEvenWhenTheModelCannotBeChosen(t *tes
 		{Provider: AnthropicProvider, ID: "claude-sonnet-4-6", Prices: prices},
 		{Provider: AnthropicProvider, ID: "quoted-free"},
 	}
-	if got := ListedPrices(path); !reflect.DeepEqual(got, want) {
+	if got := ListPrices(path); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
-	if ListedPrices(filepath.Join(t.TempDir(), "absent.json")) != nil {
+	if ListPrices(filepath.Join(t.TempDir(), "absent.json")) != nil {
 		t.Error("an absent model cache should quote no prices")
 	}
 }
@@ -519,7 +519,7 @@ func TestAnEffortlessModelIsChosenWithoutAnEffort(t *testing.T) {
 
 	for _, writtenSelection := range []string{"opencode-go/minimax-m3", "minimax"} {
 		for _, defaults := range []Defaults{{}, {Effort: "max"}, {Effort: "low", IsFast: true}} {
-			selection, err := ParseSelection(Choices(modelCachePath()), writtenSelection, defaults)
+			selection, err := ParseSelection(ListChoices(modelCachePath()), writtenSelection, defaults)
 			if err != nil {
 				t.Fatalf("%s with %+v: %v", writtenSelection, defaults, err)
 			}
@@ -539,13 +539,13 @@ func TestAnEffortlessModelRefusesAnEffort(t *testing.T) {
 	useAnEffortlessModel(t)
 
 	for _, writtenSelection := range []string{"opencode-go/minimax-m3@high", "minimax@max"} {
-		_, err := ParseSelection(Choices(modelCachePath()), writtenSelection, Defaults{})
+		_, err := ParseSelection(ListChoices(modelCachePath()), writtenSelection, Defaults{})
 		if err == nil || !strings.Contains(err.Error(), "minimax-m3 takes no effort level") {
 			t.Errorf("%s: expected the effort to be refused, got %v", writtenSelection, err)
 		}
 	}
 
-	choices := Choices(modelCachePath())
+	choices := ListChoices(modelCachePath())
 	if _, err := ResolveQuery("minimax@high", choices, Defaults{}); err == nil ||
 		!strings.Contains(err.Error(), "takes no effort level") {
 		t.Errorf("expected a new session query to refuse the effort too, got %v", err)
@@ -555,7 +555,7 @@ func TestAnEffortlessModelRefusesAnEffort(t *testing.T) {
 func TestANewSessionQueryChoosesAnEffortlessModelWithoutAnEffort(t *testing.T) {
 	useAnEffortlessModel(t)
 
-	selection, err := ResolveQuery("minimax", Choices(modelCachePath()), Defaults{Effort: "high"})
+	selection, err := ResolveQuery("minimax", ListChoices(modelCachePath()), Defaults{Effort: "high"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -569,7 +569,7 @@ func TestOnlyAModelKnownToTakeNoEffortIsChosenWithoutOne(t *testing.T) {
 	useAnEffortlessModel(t)
 
 	for _, writtenSelection := range []string{"kimi", "claude-haiku-5", "anthropic/claude-haiku-5"} {
-		if _, err := ParseSelection(Choices(modelCachePath()), writtenSelection, Defaults{}); err == nil {
+		if _, err := ParseSelection(ListChoices(modelCachePath()), writtenSelection, Defaults{}); err == nil {
 			t.Errorf("%s: expected a model with unknown effort levels to be refused", writtenSelection)
 		}
 	}

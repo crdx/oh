@@ -21,8 +21,8 @@ func TestAppendFailureDisablesRecordingAndWarnsOnce(t *testing.T) {
 	}
 
 	request := req.Request{StartedAt: time.Now(), Method: "POST", URL: "https://example.com"}
-	recorder.Start(request)
-	recorder.Start(request)
+	recorder.OnRequest(request)
+	recorder.OnRequest(request)
 
 	if len(warnings) != 1 {
 		t.Fatalf("got %d warnings, want 1", len(warnings))

@@ -50,7 +50,7 @@ func FuzzRangedReadMatchesInMemorySelection(fuzzer *testing.F) {
 
 		root, name := fuzzRangeRoot(t, content)
 		if isBinary([]byte(content)) {
-			wantErr = binaryFailure(name)
+			wantErr = buildBinaryFailure(name)
 		}
 		got, err := loadRange(t.Context(), root, name, Args{Path: name, Offset: offset, Limit: limit})
 
@@ -82,7 +82,7 @@ func FuzzRangedReadMatchesInMemorySelection(fuzzer *testing.F) {
 }
 
 func referenceRangeSelect(content string, offset int, limit int) (string, int64, error) {
-	lines := strutil.Lines(content)
+	lines := strutil.SplitLines(content)
 	if len(lines) == 0 {
 		return "", 0, nil
 	}

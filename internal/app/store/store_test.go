@@ -56,12 +56,12 @@ func write(t *testing.T, directory string) string {
 	}
 
 	for _, event := range conversation {
-		if err := log.Event(event); err != nil {
+		if err := log.RecordEvent(event); err != nil {
 			t.Fatal(err)
 		}
 	}
 
-	if err := log.Item(json.RawMessage(`{"type":"reasoning"}`)); err != nil {
+	if err := log.RecordItem(json.RawMessage(`{"type":"reasoning"}`)); err != nil {
 		t.Fatal(err)
 	}
 
@@ -69,7 +69,7 @@ func write(t *testing.T, directory string) string {
 		t.Fatal(err)
 	}
 
-	return log.Name()
+	return log.GetName()
 }
 
 func appendRaw(t *testing.T, directory string, name string, text string) {
@@ -162,14 +162,14 @@ func TestTheConditionsAtCreationSurviveWithTheSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "store it"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "store it"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,14 +197,14 @@ func TestTheEnvironmentAtCreationSurvivesWithTheSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "store it"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "store it"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,14 +222,14 @@ func TestASessionStoredBeforeConditionsAndEnvironmentWereRecordedHasNeither(t *t
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "store it"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "store it"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,11 +248,11 @@ func TestTheMetaCanIncludeTheGeneratedSessionID(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	systemPrompt := "scratch=" + log.Name()
+	systemPrompt := "scratch=" + log.GetName()
 	if err := log.SetMeta(store.Meta{SystemPrompt: systemPrompt}); err != nil {
 		t.Fatal(err)
 	}
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "store it"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "store it"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := log.SetMeta(store.Meta{SystemPrompt: "too late"}); err == nil {
@@ -262,7 +262,7 @@ func TestTheMetaCanIncludeTheGeneratedSessionID(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -298,7 +298,7 @@ func TestASessionNothingWasSaidInIsNeverWritten(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if log.Name() == "" {
+	if log.GetName() == "" {
 		t.Error("expected the session to be named before it is written")
 	}
 
@@ -334,7 +334,7 @@ func TestASessionMayBePersistedBeforeItsFirstMessageForAFile(t *testing.T) {
 	if !log.IsPersisted() {
 		t.Error("explicitly persisted session is not persisted")
 	}
-	if _, err := os.Stat(filepath.Join(directory, log.Name(), "session.jsonl")); err != nil {
+	if _, err := os.Stat(filepath.Join(directory, log.GetName(), "session.jsonl")); err != nil {
 		t.Errorf("persisted session has no journal: %v", err)
 	}
 }
@@ -347,7 +347,7 @@ func TestWhatHappensBeforeTheFirstMessageDoesNotWriteTheSession(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := log.Event(agent.Event{Kind: agent.StartupEvent, Took: time.Millisecond}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.StartupEvent, Took: time.Millisecond}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -383,12 +383,12 @@ func TestWhatWasHeldBackIsWrittenInFrontOfTheFirstMessage(t *testing.T) {
 	}
 
 	for _, event := range held {
-		if err := log.Event(event); err != nil {
+		if err := log.RecordEvent(event); err != nil {
 			t.Fatal(err)
 		}
 	}
 
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -396,7 +396,7 @@ func TestWhatWasHeldBackIsWrittenInFrontOfTheFirstMessage(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -421,10 +421,10 @@ func TestAHostCommandCountsAsTheFirstThingSaid(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := log.Event(agent.Event{Kind: agent.StartupEvent, Took: time.Millisecond}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.StartupEvent, Took: time.Millisecond}); err != nil {
 		t.Fatal(err)
 	}
-	if err := log.Event(hostcommand.RanEvent(hostcommand.Result{Command: "ls", Output: "readme\n"})); err != nil {
+	if err := log.RecordEvent(hostcommand.BuildRanEvent(hostcommand.Result{Command: "ls", Output: "readme\n"})); err != nil {
 		t.Fatal(err)
 	}
 
@@ -436,7 +436,7 @@ func TestAHostCommandCountsAsTheFirstThingSaid(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -461,7 +461,7 @@ func TestTheFirstThingSaidTakesTheHeadWithIt(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -473,7 +473,7 @@ func TestTheFirstThingSaidTakesTheHeadWithIt(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -495,8 +495,8 @@ func TestMessagesCountsWhatWasSaidAndNotTheWorkingOut(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if want := 3; storedSession.Messages() != want {
-		t.Errorf("expected %d messages, got %d", want, storedSession.Messages())
+	if want := 3; storedSession.CountMessages() != want {
+		t.Errorf("expected %d messages, got %d", want, storedSession.CountMessages())
 	}
 }
 
@@ -509,7 +509,7 @@ func TestAnOpenedSessionKeepsWhatWasThereBefore(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "and tomorrow?"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "and tomorrow?"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -562,7 +562,7 @@ func TestHTTPObservationDoesNotCreateTheBundleBeforeTheFirstEvent(t *testing.T) 
 		Protocol:  "HTTP/1.1",
 	}
 
-	if exchange := log.Observer().Start(request); exchange != nil {
+	if exchange := log.GetObserver().OnRequest(request); exchange != nil {
 		t.Error("expected an exchange before the first event to go unrecorded")
 	}
 	if log.IsPersisted() {
@@ -572,16 +572,16 @@ func TestHTTPObservationDoesNotCreateTheBundleBeforeTheFirstEvent(t *testing.T) 
 		t.Fatalf("expected no recorder warnings, got %v", warnings)
 	}
 
-	bundle := filepath.Join(directory, log.Name())
+	bundle := filepath.Join(directory, log.GetName())
 	if _, err := os.Stat(bundle); !os.IsNotExist(err) {
 		t.Errorf("expected no bundle at %s: %v", bundle, err)
 	}
 
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 
-	if exchange := log.Observer().Start(request); exchange == nil {
+	if exchange := log.GetObserver().OnRequest(request); exchange == nil {
 		t.Error("expected an exchange after the first event to be recorded")
 	}
 	if warnings := log.TakeWarnings(); len(warnings) != 0 {
@@ -610,14 +610,14 @@ func TestTheFirstRecordCreatesACompleteBundle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := log.Item(json.RawMessage(`{"type":"first"}`)); err != nil {
+	if err := log.RecordItem(json.RawMessage(`{"type":"first"}`)); err != nil {
 		t.Fatal(err)
 	}
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	bundle := filepath.Join(directory, log.Name())
+	bundle := filepath.Join(directory, log.GetName())
 	for _, name := range []string{"session.jsonl", "meta.json", "chat.md", filepath.Join("debug", "wire.http.zst")} {
 		info, err := os.Stat(filepath.Join(bundle, name))
 		if err != nil {
@@ -643,7 +643,7 @@ func TestOpeningABundleAppendsToTheMarkdownTranscript(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "resumed text"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "resumed text"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := log.Close(); err != nil {
@@ -668,10 +668,10 @@ func TestARefusedRecoveryDoesNotCreateAMissingTranscript(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -799,7 +799,7 @@ func TestTheTranscriptCountsTimeFromWhenTheSessionStarted(t *testing.T) {
 
 	var started string
 	var events []string
-	err := session.Records(directory, name, func(line session.Line) error {
+	err := session.VisitRecords(directory, name, func(line session.Line) error {
 		switch line.Kind {
 		case session.Head:
 			started = line.Time.UTC().Format(time.RFC3339Nano)
@@ -895,7 +895,7 @@ func TestAStaleListingOverAnOlderJournalIsLeftForTheMigration(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	stale, err := store.StaleMeta(directory)
+	stale, err := store.ListStaleMeta(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -932,37 +932,37 @@ func TestASessionCreatedWithoutTheWireNeverRecordsIt(t *testing.T) {
 	}
 
 	request := req.Request{StartedAt: time.Now(), Method: "POST", URL: "https://example.com", Protocol: "HTTP/1.1"}
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
-	if exchange := log.Observer().Start(request); exchange != nil {
+	if exchange := log.GetObserver().OnRequest(request); exchange != nil {
 		t.Error("expected no exchange recorded")
 	}
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	resumed, err := store.Open(directory, log.Name())
+	resumed, err := store.Open(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
 	if resumed.RecordsWire() {
 		t.Error("expected a resumed session to keep the choice it was created with")
 	}
-	if err := resumed.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "again"}); err != nil {
+	if err := resumed.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "again"}); err != nil {
 		t.Fatal(err)
 	}
-	if exchange := resumed.Observer().Start(request); exchange != nil {
+	if exchange := resumed.GetObserver().OnRequest(request); exchange != nil {
 		t.Error("expected no exchange recorded after resuming")
 	}
 	if err := resumed.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	if _, err := os.Stat(filepath.Join(directory, log.Name(), "debug", "wire.http.zst")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(directory, log.GetName(), "debug", "wire.http.zst")); !os.IsNotExist(err) {
 		t.Errorf("expected no wire transcript: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(directory, log.Name(), "chat.md")); err != nil {
+	if _, err := os.Stat(filepath.Join(directory, log.GetName(), "chat.md")); err != nil {
 		t.Errorf("expected the readable transcript still kept: %v", err)
 	}
 }
@@ -995,7 +995,7 @@ func TestExplicitPersistenceFlushesEventsHeldBeforeTheFirstMessage(t *testing.T)
 		{Kind: caps.ModeChange, Name: "w", Text: "rxwgs"},
 	}
 	for _, event := range held {
-		if err := log.Event(event); err != nil {
+		if err := log.RecordEvent(event); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -1006,7 +1006,7 @@ func TestExplicitPersistenceFlushesEventsHeldBeforeTheFirstMessage(t *testing.T)
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}

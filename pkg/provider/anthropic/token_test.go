@@ -54,7 +54,7 @@ func TestStoredRefreshesATokenNearExpiry(t *testing.T) {
 
 	path := writeExpiredAnthropicCredentials(t)
 
-	token, err := anthropic.StoredCredentialsAt(path).Token()
+	token, err := anthropic.OpenStoredCredentialsAt(path).GetToken()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -80,7 +80,7 @@ func TestARefusedRefreshSaysToLogInAgain(t *testing.T) {
 
 	path := writeExpiredAnthropicCredentials(t)
 
-	_, err := anthropic.StoredCredentialsAt(path).Token()
+	_, err := anthropic.OpenStoredCredentialsAt(path).GetToken()
 	if err == nil {
 		t.Fatal("expected the refusal to be reported")
 	}
@@ -95,7 +95,7 @@ func TestAFailedRefreshIsNotMistakenForARefusal(t *testing.T) {
 
 	path := writeExpiredAnthropicCredentials(t)
 
-	_, err := anthropic.StoredCredentialsAt(path).Token()
+	_, err := anthropic.OpenStoredCredentialsAt(path).GetToken()
 	if err == nil {
 		t.Fatal("expected the failure to be reported")
 	}
@@ -109,19 +109,19 @@ type exchangeRecorder struct {
 	addresses *[]string
 }
 
-func (self exchangeRecorder) Start(request req.Request) req.ExchangeObserver {
+func (self exchangeRecorder) OnRequest(request req.Request) req.ExchangeObserver {
 	*self.addresses = append(*self.addresses, request.Method+" "+request.URL)
 	return self
 }
 
-func (exchangeRecorder) Response(req.Response)         {}
-func (exchangeRecorder) Body(time.Time, []byte)        {}
-func (exchangeRecorder) Finish(time.Time, error, bool) {}
+func (exchangeRecorder) OnResponse(req.Response)         {}
+func (exchangeRecorder) OnBody(time.Time, []byte)        {}
+func (exchangeRecorder) OnFinish(time.Time, error, bool) {}
 
 func TestARefreshIsSeenByWhoeverObservesTheTraffic(t *testing.T) {
 	anthropicTokenEndpoint(t, http.StatusOK, `{"access_token":"new","refresh_token":"next","expires_in":3600}`)
 
-	source := anthropic.StoredCredentialsAt(writeExpiredAnthropicCredentials(t))
+	source := anthropic.OpenStoredCredentialsAt(writeExpiredAnthropicCredentials(t))
 	observable, isObservable := source.(interface{ ObserveHTTP(observer req.Observer) })
 	if !isObservable {
 		t.Fatal("stored credentials cannot be observed")
@@ -130,7 +130,7 @@ func TestARefreshIsSeenByWhoeverObservesTheTraffic(t *testing.T) {
 	var addresses []string
 	observable.ObserveHTTP(exchangeRecorder{addresses: &addresses})
 
-	if _, err := source.Token(); err != nil {
+	if _, err := source.GetToken(); err != nil {
 		t.Fatal(err)
 	}
 

@@ -27,7 +27,7 @@ func TestARunningForegroundCallDetachesAfterTheSetForegroundLimit(t *testing.T) 
 				manager := tasks.New(t.Context())
 				defer manager.Close()
 				manager.SetForegroundLimit(test.limit)
-				if got := manager.ForegroundLimit(); got != test.want {
+				if got := manager.GetForegroundLimit(); got != test.want {
 					t.Errorf("the manager reports a foreground limit of %s, want %s", got, test.want)
 				}
 				snapshot, err := manager.Start(t.Context(), "", "lookup", false, false, holdUntilStopped, nil)
@@ -44,7 +44,7 @@ func TestARunningForegroundCallDetachesAfterTheSetForegroundLimit(t *testing.T) 
 					t.Errorf("the call detached after %s, want %s", waited, test.want)
 				}
 				select {
-				case <-manager.Changes():
+				case <-manager.GetChanges():
 				default:
 					t.Fatal("the detached lookup did not request a redraw")
 				}
@@ -77,7 +77,7 @@ func TestAQueuedForegroundCallDetachesAfterTheSetForegroundLimit(t *testing.T) {
 			t.Errorf("the call detached after %s, want 5s", waited)
 		}
 		select {
-		case <-manager.Changes():
+		case <-manager.GetChanges():
 		default:
 			t.Fatal("the detached queued call did not request a redraw")
 		}
@@ -148,7 +148,7 @@ func TestACallIsNamedWhenItStartsAndKeepsItsNameWhenItDetaches(t *testing.T) {
 			if err != nil || !isBackground || conclusion.Snapshot.ID != want {
 				t.Fatalf("detachment returned %+v, %t, %v; want %s", conclusion, isBackground, err, want)
 			}
-			if _, err := manager.Status(want); err != nil {
+			if _, err := manager.GetStatus(want); err != nil {
 				t.Errorf("cannot control detached task %s: %v", want, err)
 			}
 		}
@@ -279,7 +279,7 @@ func TestAStopWithADetachingCauseLeavesTheRunningCallInTheBackground(t *testing.
 					t.Fatalf("the stopped call returned background=%t, want %t (%v)", isBackground, test.isBackground, err)
 				}
 				synctest.Wait()
-				status, statusErr := manager.Status(snapshot.ID)
+				status, statusErr := manager.GetStatus(snapshot.ID)
 				if statusErr != nil {
 					t.Fatal(statusErr)
 				}

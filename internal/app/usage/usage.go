@@ -32,7 +32,7 @@ type Snapshotter interface {
 	GetSnapshot() ([]agent.UsageWindow, time.Time)
 }
 
-func Shared(
+func Share(
 	reporter agent.UsageReporter, path string, ttl time.Duration, now func() time.Time,
 ) agent.UsageReporter {
 	if reporter == nil || path == "" {
@@ -72,7 +72,7 @@ func (self *sharedReporter) GetSnapshot() ([]agent.UsageWindow, time.Time) {
 	return self.windows, self.fetchedAt
 }
 
-func (self *sharedReporter) UsageWindows(ctx context.Context) ([]agent.UsageWindow, error) {
+func (self *sharedReporter) ReportUsageWindows(ctx context.Context) ([]agent.UsageWindow, error) {
 	hasClaimed, err := self.store.tryUpdate(func(storedCache *cache) error {
 		if self.isFresh(*storedCache) {
 			self.keep(storedCache.Windows, storedCache.FetchedAt)
@@ -95,7 +95,7 @@ func (self *sharedReporter) UsageWindows(ctx context.Context) ([]agent.UsageWind
 		if isProbed {
 			storedCache.Probe = &probeState{
 				AttemptedAt: fetchedAt,
-				NextAt:      fetchedAt.Add(probeDelay(probeInterval(probe), self.store.path, fetchedAt)),
+				NextAt:      fetchedAt.Add(calculateProbeDelay(resolveProbeInterval(probe), self.store.path, fetchedAt)),
 				NextRetryAt: fetchedAt.Add(retryProbeInterval),
 			}
 		}
@@ -132,12 +132,12 @@ func (self *sharedReporter) fetch(
 		return probe, true, err
 	}
 
-	windows, err := self.reporter.UsageWindows(ctx)
+	windows, err := self.reporter.ReportUsageWindows(ctx)
 
 	return agent.UsageProbe{Windows: windows}, false, err
 }
 
-func probeInterval(probe agent.UsageProbe) time.Duration {
+func resolveProbeInterval(probe agent.UsageProbe) time.Duration {
 	if probe.RefreshAfter <= 0 {
 		return defaultProbeInterval
 	}
@@ -166,7 +166,7 @@ func mergeWindows(
 	}
 
 	for i, window := range windows {
-		windows[i].ResetsAt = resetWithFallback(storedWindows, window, now)
+		windows[i].ResetsAt = resolveReset(storedWindows, window, now)
 
 		if isSpokenFor {
 			continue
@@ -178,7 +178,7 @@ func mergeWindows(
 	return windows
 }
 
-func resetWithFallback(
+func resolveReset(
 	storedWindows []agent.UsageWindow, window agent.UsageWindow, now time.Time,
 ) time.Time {
 	if !window.ResetsAt.IsZero() {

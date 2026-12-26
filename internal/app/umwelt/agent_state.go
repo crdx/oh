@@ -71,7 +71,7 @@ func guardUsage(
 	cachePath string,
 ) usage.StatefulProvider {
 	return usage.Guard(ctx, provider, usage.GuardSettings{
-		ProviderName:        model.ProviderName(selection.Provider),
+		ProviderName:        model.GetProviderName(selection.Provider),
 		ModelName:           selection.Model,
 		CachePath:           cachePath,
 		Now:                 time.Now,
@@ -96,7 +96,7 @@ func buildAgentState(options agentOptions) (*agentState, error) {
 	state.closers = append(state.closers, access.Close)
 
 	err = shell.PrepareHomeMappings(
-		options.workspace.GetDir(), options.roots, options.paths, options.mode.Current(),
+		options.workspace.GetDir(), options.roots, options.paths, options.mode.GetCurrent(),
 	)
 	if err != nil {
 		state.Close()
@@ -109,11 +109,11 @@ func buildAgentState(options agentOptions) (*agentState, error) {
 		return nil, err
 	}
 	state.closers = append(state.closers, func() { _ = homeCache.Close() })
-	state.files.Mount(shell.HomeCacheDirectory(options.roots.HomeDirectory), file.New(homeCache, allowWrite))
+	state.files.Mount(shell.BuildHomeCacheDirectory(options.roots.HomeDirectory), file.New(homeCache, allowWrite))
 	scratch := file.New(options.roots.Scratch, allowWrite)
 	state.closeRoots(shell.MountScratch(state.files, options.roots.ScratchDirectory, scratch, options.isUnconfined)...)
 	state.closeRoots(skill.MountGlobalSkills(state.files, options.skills)...)
-	access.ShareSkills(skill.GlobalDirectories(options.skills))
+	access.ShareSkills(skill.ListGlobalDirectories(options.skills))
 
 	dropKeeper, err := drops.Open(state.files, options.sessionDirectory, options.ensurePersisted)
 	if err != nil {
@@ -133,7 +133,7 @@ func (self *agentState) Close() {
 	self.closers = nil
 }
 
-func (self *agentState) shell(
+func (self *agentState) buildShell(
 	admit shell.Admit,
 	runner sandbox.Runner,
 ) tool.Tool {
@@ -150,22 +150,22 @@ func (self *agentState) shell(
 	)
 }
 
-func (self *agentState) tools(shellTool tool.Tool, features agentFeatures) ([]tool.Tool, error) {
-	tools := toolbox.RummageWithRunner(self.files, file.NewSnapshots(), grepRunner(self.options.isUnconfined))
+func (self *agentState) buildTools(shellTool tool.Tool, features agentFeatures) ([]tool.Tool, error) {
+	tools := toolbox.RummageWithRunner(self.files, file.NewSnapshots(), buildGrepRunner(self.options.isUnconfined))
 	tools = append(tools, features.beforeShell...)
 	tools = append(tools, shellTool)
 	tools = append(tools, features.afterShell...)
 
-	return self.capped(tools, features.custom)
+	return self.capTools(tools, features.custom)
 }
 
-func (self *agentState) capped(tools []tool.Tool, custom []tool.Tool) ([]tool.Tool, error) {
+func (self *agentState) capTools(tools []tool.Tool, custom []tool.Tool) ([]tool.Tool, error) {
 	tools, err := toolset.Combine(tools, custom)
 	if err != nil {
 		return nil, err
 	}
 
-	return truncate.Tools(tools, self.options.outputLimit, self.drops.SaveOutput), nil
+	return truncate.WrapTools(tools, self.options.outputLimit, self.drops.SaveOutput), nil
 }
 
 func (self *agentState) closeRoots(roots ...*file.Root) {

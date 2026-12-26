@@ -41,12 +41,12 @@ func describeFixtureCall(request agent.Event) call.Label {
 			Path string `json:"path"`
 		}
 		_ = json.Unmarshal([]byte(request.Arguments), &arguments)
-		return call.LabelForRendering(tool.CallRendering{Kind: request.Name, Subject: arguments.Path})
+		return call.BuildLabelForRendering(tool.CallRendering{Kind: request.Name, Subject: arguments.Path})
 	}
 	var arguments bash.Args
 	_ = json.Unmarshal([]byte(request.Arguments), &arguments)
 	rendering := bash.Describe(arguments)
-	label := call.LabelForRendering(rendering)
+	label := call.BuildLabelForRendering(rendering)
 	label.ModelIntent = rendering.Intent
 	return label
 }
@@ -181,7 +181,7 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	notice := strings.Replace(style.Plain(context.notice), "› ", "  ", 1)
+	notice := strings.Replace(style.Strip(context.notice), "› ", "  ", 1)
 	groups := strings.Split(notice, "\n\n")
 	if len(groups) != 2 {
 		t.Fatalf("expected separate running and finished groups, got %q", notice)
@@ -209,7 +209,7 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 		}
 	}
 
-	if context.view == nil || !strings.HasPrefix(context.view.Title(), tr.TasksDialogTitle) {
+	if context.view == nil || !strings.HasPrefix(context.view.GetTitle(), tr.TasksDialogTitle) {
 		t.Error("expected a dialog title")
 	}
 }
@@ -224,7 +224,7 @@ func TestOnlyAFailedTaskCarriesAMark(t *testing.T) {
 		{state: tasks.Failed, mark: style.Failure("✗")},
 		{state: tasks.TimedOut, mark: style.Failure("✗")},
 	} {
-		item := taskActivity(tasks.Snapshot{State: test.state}).item("")
+		item := buildTaskActivity(tasks.Snapshot{State: test.state}).buildItem("")
 		if item.Status != "" {
 			t.Errorf("%s drew the time %q, want none for an untimed task", test.state, item.Status)
 		}
@@ -246,12 +246,12 @@ func TestTheTasksCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	listingText := style.Plain(context.notice)
+	listingText := style.Strip(context.notice)
 	if !strings.HasPrefix(listingText, tr.FinishedHeading+"\n") || strings.Contains(listingText, tr.RunningHeading) {
 		t.Errorf("expected only the finished group, got %q", listingText)
 	}
 	for _, task := range listing {
-		item := taskActivity(task).item(tr.FinishedHeading)
+		item := buildTaskActivity(task).buildItem(tr.FinishedHeading)
 		if !strings.Contains(listingText, task.ID) || !strings.Contains(context.notice, item.Mark) {
 			t.Errorf("missing finished task or its mark for %s", task.ID)
 		}
@@ -268,16 +268,16 @@ func pressOnTask(t *testing.T, managedTasks Tasks, name string, letter rune) *co
 	if !isSwitched {
 		t.Fatalf("got %T, want the tasks dialog", context.view)
 	}
-	view := switched.view()
+	view := switched.getView()
 	view.Apply(key.Key{Code: key.Home})
 	for range managedTasks.List() {
-		if view.ChosenKey() == name {
+		if view.GetChosenKey() == name {
 			break
 		}
 		view.Apply(key.Key{Code: key.Down})
 	}
-	if view.ChosenKey() != name {
-		t.Fatalf("could not choose %s, got %q", name, view.ChosenKey())
+	if view.GetChosenKey() != name {
+		t.Fatalf("could not choose %s, got %q", name, view.GetChosenKey())
 	}
 	if !view.Apply(key.Key{Code: key.Rune, Value: letter}) {
 		t.Fatalf("the dialog did not use %c", letter)
@@ -288,7 +288,7 @@ func pressOnTask(t *testing.T, managedTasks Tasks, name string, letter rune) *co
 func TestTheTaskPaneShowsItsCommandAndWhatATaskPrinted(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 
-	content, err := managedTasks.outputDialog("docs")
+	content, err := managedTasks.buildOutputDialog("docs")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -300,7 +300,7 @@ func TestTheTaskPaneShowsItsCommandAndWhatATaskPrinted(t *testing.T) {
 		t.Errorf("got %q in the frame, want the running time", content.Status)
 	}
 	want := "$ python3 -m http.server 8080\n" + strings.Repeat("─", 39) + "\nServing HTTP on localhost port 8080 ..."
-	if text := style.Plain(strings.Join(content.Rows(0), "\n")); text != want {
+	if text := style.Strip(strings.Join(content.RenderRows(0), "\n")); text != want {
 		t.Errorf("got %q, want the task's command and output", text)
 	}
 }
@@ -311,12 +311,12 @@ func TestATaskThatPrintedNothingHasAnEmptyPane(t *testing.T) {
 		return tasks.Snapshot{ID: "docs", State: tasks.Running, Output: "   \n"}, nil
 	}
 
-	content, err := managedTasks.outputDialog("docs")
+	content, err := managedTasks.buildOutputDialog("docs")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if content.Status != "" || len(content.Rows(0)) != 0 {
+	if content.Status != "" || len(content.RenderRows(0)) != 0 {
 		t.Fatalf("want an empty body and an empty frame before the task starts, got %+v", content)
 	}
 }
@@ -332,7 +332,7 @@ func TestStoppingATaskFromTheKeyboardTellsTheModel(t *testing.T) {
 	if len(context.events) != 1 || context.events[0].Kind != caps.TaskStop {
 		t.Fatalf("got events %#v, want the stop recorded", context.events)
 	}
-	notice, isShown := caps.TaskStopNotice(context.events[0])
+	notice, isShown := caps.FormatTaskStopNotice(context.events[0])
 	if !isShown || !strings.Contains(notice, "docs") || !strings.Contains(notice, "keyboard") {
 		t.Errorf("got %q, want the recorded stop to name the task and the keyboard", notice)
 	}
@@ -399,7 +399,7 @@ func TestAFailedTaskActionIsShownAsAnError(t *testing.T) {
 
 	context := pressOnTask(t, managedTasks, "build", restartTaskKey)
 
-	if context.notice != style.Error(errNoSuchTask) || context.success != "" {
+	if context.notice != style.FormatError(errNoSuchTask) || context.success != "" {
 		t.Errorf("got notice %q and success %q, want the failure alone", context.notice, context.success)
 	}
 }
@@ -415,12 +415,12 @@ func TestTheTasksCommandIsAbsentWithoutAManager(t *testing.T) {
 func TestTheShortcutReferenceListsEveryTaskKey(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	listed := map[string]bool{}
-	for _, section := range tr.KeyboardShortcuts(false, "") {
+	for _, section := range tr.ListKeyboardShortcuts(false, "") {
 		for _, shortcut := range section.Shortcuts {
 			listed[section.Heading+" "+shortcut.Keys] = true
 		}
 	}
-	for _, action := range managedTasks.actions(newCommandTestContext(t)) {
+	for _, action := range managedTasks.listActions(newCommandTestContext(t)) {
 		if !listed["Tasks "+string(action.Letter)] {
 			t.Errorf("the shortcut reference leaves out %c", action.Letter)
 		}
@@ -445,10 +445,10 @@ func TestTaskTimesExcludeApprovalAndQuietlyNameTheExitCode(t *testing.T) {
 		{"exit status 99999", style.Dim("exit status 99999")},
 	} {
 		task.Failure = test.failure
-		if got := taskActivity(task).status(); got != style.Dim("10s") {
+		if got := buildTaskActivity(task).formatStatus(); got != style.Dim("10s") {
 			t.Errorf("failure %q: expected only a dim time, got %q", task.Failure, got)
 		}
-		if got := taskFailureDetail(task.Failure); got != test.want {
+		if got := formatTaskFailureDetail(task.Failure); got != test.want {
 			t.Errorf("failure %q: got detail %q, want %q", task.Failure, got, test.want)
 		}
 		if !strings.Contains(describeTask(task), task.Failure) {
@@ -456,7 +456,7 @@ func TestTaskTimesExcludeApprovalAndQuietlyNameTheExitCode(t *testing.T) {
 		}
 	}
 	task.State, task.Failure = tasks.Done, ""
-	if got := taskActivity(task).status(); got != style.Dim("10s") {
+	if got := buildTaskActivity(task).formatStatus(); got != style.Dim("10s") {
 		t.Errorf("expected a dim duration, got %q", got)
 	}
 }
@@ -473,7 +473,7 @@ func TestTaskOutputRemovesOnlyTheMatchingToolStatus(t *testing.T) {
 		{"progress\nnote: genuine.", "stopped", "progress\nnote: genuine."},
 		{"stopped", "stopped", ""},
 	} {
-		if got := taskOutput(test.output, test.failure); got != test.want {
+		if got := formatTaskOutput(test.output, test.failure); got != test.want {
 			t.Errorf("output %q, failure %q: got %q, want %q", test.output, test.failure, got, test.want)
 		}
 	}
@@ -482,15 +482,15 @@ func TestTaskOutputRemovesOnlyTheMatchingToolStatus(t *testing.T) {
 func TestALiveTaskWithoutATimeShowsNoDash(t *testing.T) {
 	for _, state := range []tasks.State{tasks.Queued, tasks.Running, tasks.Stopping} {
 		snapshot := tasks.Snapshot{ID: "docs", State: state, Run: 2}
-		if item := taskActivity(snapshot).item(""); item.Status != "" || item.Mark != "" {
+		if item := buildTaskActivity(snapshot).buildItem(""); item.Status != "" || item.Mark != "" {
 			t.Errorf("%s drew %q and %q, want nothing beside its name", state, item.Mark, item.Status)
 		}
-		if got, want := taskFrameStatus(snapshot), style.Dim(fmt.Sprintf(tr.TaskRun, 2)); got != want {
+		if got, want := formatTaskFrameStatus(snapshot), style.Dim(fmt.Sprintf(tr.TaskRun, 2)); got != want {
 			t.Errorf("%s framed %q, want only its run", state, got)
 		}
 	}
 	started := tasks.Snapshot{ID: "docs", State: tasks.Running, StartedAt: time.Now()}
-	if got := taskActivity(started).status(); got != style.Normal("0s") {
+	if got := buildTaskActivity(started).formatStatus(); got != style.Normal("0s") {
 		t.Errorf("a started task drew %q, want its time", got)
 	}
 }

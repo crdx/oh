@@ -29,7 +29,7 @@ func play(t *testing.T, stream string, lines int) *vt.Screen {
 func TestACursorPositionMovesToTheRowAndColumnGiven(t *testing.T) {
 	drawn := play(t, "abc\r\ndef\x1b[1;2Hz\x1b[2;3Hy", 0)
 
-	if got, want := drawn.Text(), []string{"azc", "dey"}; !slices.Equal(got, want) {
+	if got, want := drawn.RenderText(), []string{"azc", "dey"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -37,7 +37,7 @@ func TestACursorPositionMovesToTheRowAndColumnGiven(t *testing.T) {
 func TestACursorPositionWithoutArgumentsGoesHome(t *testing.T) {
 	drawn := play(t, "abc\x1b[Hz", 0)
 
-	if got, want := drawn.Text(), []string{"zbc"}; !slices.Equal(got, want) {
+	if got, want := drawn.RenderText(), []string{"zbc"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -59,7 +59,7 @@ func TestQueriesAndModesThatDrawNothingAreAccepted(t *testing.T) {
 	} {
 		drawn := play(t, "x"+sequence+"y", 0)
 
-		if got, want := drawn.Text(), []string{"xy"}; !slices.Equal(got, want) {
+		if got, want := drawn.RenderText(), []string{"xy"}; !slices.Equal(got, want) {
 			t.Errorf("%q drew %q, want %q", sequence, got, want)
 		}
 	}
@@ -72,7 +72,7 @@ func TestAnUnknownSequenceStopsThePlayWithAnError(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "ESC [ 5z") {
 		t.Fatalf("got %v, want an error naming the sequence", err)
 	}
-	if got, want := screen.Text(), []string{"a"}; !slices.Equal(got, want) {
+	if got, want := screen.RenderText(), []string{"a"}; !slices.Equal(got, want) {
 		t.Errorf("drew %q past the error, want %q", got, want)
 	}
 }
@@ -80,7 +80,7 @@ func TestAnUnknownSequenceStopsThePlayWithAnError(t *testing.T) {
 func TestStyledOnScreenKeepsOnlyTheRowsAScreenShows(t *testing.T) {
 	drawn := play(t, "one\r\ntwo\r\nthree\r\nfour", 2)
 
-	if got, want := drawn.StyledOnScreen(), []string{"three", "four"}; !slices.Equal(got, want) {
+	if got, want := drawn.RenderStyledOnScreen(), []string{"three", "four"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -94,8 +94,8 @@ func TestEachRegionIsMarkedWhereItBeginsAndEnds(t *testing.T) {
 		func(owner int) string { return names[owner] },
 	)
 
-	want := vt.RegionStart("user") + "question\n\nmore" + vt.RegionEnd + "\n" +
-		vt.RegionStart("answer") + "reply" + vt.RegionEnd + "\n"
+	want := vt.FormatRegionStart("user") + "question\n\nmore" + vt.RegionEnd + "\n" +
+		vt.FormatRegionStart("answer") + "reply" + vt.RegionEnd + "\n"
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -104,7 +104,7 @@ func TestEachRegionIsMarkedWhereItBeginsAndEnds(t *testing.T) {
 func TestRegionMarksDrawNothing(t *testing.T) {
 	drawing := vt.WithRegions([]string{"a", "b"}, []int{1, 1}, func(int) string { return "user" })
 
-	if got, want := play(t, strings.ReplaceAll(drawing, "\n", "\r\n"), 0).Text(), []string{"a", "b"}; !slices.Equal(got, want) {
+	if got, want := play(t, strings.ReplaceAll(drawing, "\n", "\r\n"), 0).RenderText(), []string{"a", "b"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -114,15 +114,15 @@ func TestASizedCharacterIsStyledAsTheSequenceThatDrewIt(t *testing.T) {
 	drawn := play(t, stream, 0)
 
 	want := []string{"\x1b]66;s=2:w=2;🦌\x1b\\ab", "cd"}
-	if got := drawn.Styled(); !slices.Equal(got, want) {
+	if got := drawn.RenderStyled(); !slices.Equal(got, want) {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 
 	replayed := play(t, strings.Join(want, "\r\n"), 0)
-	if got, want := replayed.Text(), drawn.Text(); !slices.Equal(got, want) {
+	if got, want := replayed.RenderText(), drawn.RenderText(); !slices.Equal(got, want) {
 		t.Errorf("the styled rows played as %q, want %q", got, want)
 	}
-	if got := replayed.Styled(); !slices.Equal(got, want) {
+	if got := replayed.RenderStyled(); !slices.Equal(got, want) {
 		t.Errorf("the styled rows styled again as %q, want %q", got, want)
 	}
 }
@@ -130,7 +130,7 @@ func TestASizedCharacterIsStyledAsTheSequenceThatDrewIt(t *testing.T) {
 func TestASizedCharacterAboveTheScreenLeavesItsLowerHalfBlank(t *testing.T) {
 	drawn := play(t, "\x1b]66;s=2:w=2;🦌\x1b\\ab\r\n\x1b[4Ccd", 1)
 
-	if got, want := drawn.StyledOnScreen(), []string{"    cd"}; !slices.Equal(got, want) {
+	if got, want := drawn.RenderStyledOnScreen(), []string{"    cd"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -151,7 +151,7 @@ func TestAKeptPictureIsStyledAsAPNGOverItsCells(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	styled := screen.Styled()
+	styled := screen.RenderStyled()
 	if len(styled) != 1 {
 		t.Fatalf("got %q, want one row", styled)
 	}
@@ -177,7 +177,7 @@ func TestAKeptPictureIsStyledAsAPNGOverItsCells(t *testing.T) {
 func TestAPictureIsOnlyKeptWhenAsked(t *testing.T) {
 	placement, _ := graphics.Place(image.NewRGBA(image.Rect(0, 0, 10, 10)), 1)
 
-	if got := play(t, placement, 0).Styled(); len(got) != 1 || !strings.Contains(got[0], graphics.Placeholder) {
+	if got := play(t, placement, 0).RenderStyled(); len(got) != 1 || !strings.Contains(got[0], graphics.Placeholder) {
 		t.Errorf("got %q, want the placeholder", got)
 	}
 }
@@ -194,10 +194,10 @@ func TestAPlaceholderBeforeItsPictureStopsThePlay(t *testing.T) {
 
 func TestSaveAndRestoreCursorKeepPositionAndStyle(t *testing.T) {
 	drawn := play(t, "one\r\ntwo\r\n\x1b[1mred\x1b7\x1b[22m\r\x1b[Anew\x1b8!", 3)
-	if got := drawn.Text(); !slices.Equal(got, []string{"one", "new", "red!"}) {
+	if got := drawn.RenderText(); !slices.Equal(got, []string{"one", "new", "red!"}) {
 		t.Fatalf("unexpected cursor position: %q", got)
 	}
-	if drawn.Rows()[2][0].Styles == "" || drawn.Rows()[2][0].Styles != drawn.Rows()[2][3].Styles {
+	if drawn.GetRows()[2][0].Styles == "" || drawn.GetRows()[2][0].Styles != drawn.GetRows()[2][3].Styles {
 		t.Error("restoring the cursor lost the active style")
 	}
 }

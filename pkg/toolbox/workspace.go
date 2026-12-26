@@ -29,7 +29,7 @@ func (self *Workspace) Rummage() []tool.Tool {
 	return Rummage(self.files, self.snapshots)
 }
 
-func (self *Workspace) Bash(
+func (self *Workspace) BuildBash(
 	buildPolicy func(context.Context) (sandbox.Policy, error),
 	openProxy func(ctx context.Context, command string, intent string) (string, func(), error),
 	runner sandbox.Runner,

@@ -46,7 +46,7 @@ func (self Options) draw(events []agent.Event, workspace *work.Space, room int) 
 	picasso := painter.New(screen, self.IsRunning, nil, workspace, output.StreamingModeASAP)
 	picasso.RenderReasoningAs(self.Reasoning)
 	if self.View != (output.View{}) {
-		picasso.ShowViewsFrom(painter.ShowingOnly(self.View))
+		picasso.ShowViewsFrom(painter.ShowOnly(self.View))
 	}
 
 	for _, event := range events {
@@ -62,10 +62,10 @@ func (self Options) draw(events []agent.Event, workspace *work.Space, room int) 
 	}
 	screen.End()
 
-	return rows(conversation.String())
+	return splitRows(conversation.String())
 }
 
-func rows(conversation string) []string {
+func splitRows(conversation string) []string {
 	conversation = strings.ReplaceAll(conversation, "\r\n", "\n")
 	conversation = strings.TrimSuffix(conversation, "\n")
 	if conversation == "" {

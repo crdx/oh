@@ -150,7 +150,7 @@ func (self *Permission) unmarshalTable(configuredTable map[string]any) error {
 	return nil
 }
 
-func (self *Permission) setting() (permission.Setting, error) {
+func (self *Permission) resolveSetting() (permission.Setting, error) {
 	rule := permission.Ask
 	if strings.TrimSpace(self.Rule) != "" {
 		var err error
@@ -165,12 +165,12 @@ func (self *Permission) setting() (permission.Setting, error) {
 	return permission.Setting{Rule: rule, Timeout: self.Timeout}, nil
 }
 
-func (self ToolConfig) offered() bool { return self.IsOffered == nil || *self.IsOffered }
+func (self ToolConfig) isOffered() bool { return self.IsOffered == nil || *self.IsOffered }
 
 func (self Config) BuildCustomTools(options command.Options) ([]tool.Tool, error) {
 	tools := make([]tool.Tool, 0, len(self.Tools))
 
-	for _, name := range self.CustomToolNames() {
+	for _, name := range self.ListCustomToolNames() {
 		customTool, err := self.buildCustomTool(name, options)
 		if err != nil {
 			return nil, self.complain(name, err)
@@ -182,14 +182,14 @@ func (self Config) BuildCustomTools(options command.Options) ([]tool.Tool, error
 	return tools, nil
 }
 
-func (self Config) CustomToolNames() []string {
+func (self Config) ListCustomToolNames() []string {
 	names := slices.Sorted(maps.Keys(self.Tools))
 	return slices.DeleteFunc(names, func(name string) bool {
 		return toolset.IsBuiltin(name) || !self.offers(name)
 	})
 }
 
-func (self Config) EnabledOptInNames() []string {
+func (self Config) ListEnabledOptInNames() []string {
 	return slices.DeleteFunc(slices.Clone(toolset.OptInNames), func(name string) bool {
 		isOffered := self.Tools[name].IsOffered
 		return isOffered == nil || !*isOffered
@@ -204,12 +204,12 @@ func (self Config) IsToolBackgroundable(name string) bool {
 	return setting.IsBackgroundable != nil && *setting.IsBackgroundable
 }
 
-func (self Config) ToolGroupNames() []string {
+func (self Config) ListToolGroupNames() []string {
 	names := slices.Sorted(maps.Keys(self.Tools))
 	return slices.DeleteFunc(names, func(name string) bool { return !self.offers(name) })
 }
 
-func (self Config) ToolGroups() (caps.ToolGroups, error) {
+func (self Config) BuildToolGroups() (caps.ToolGroups, error) {
 	groups := make(caps.ToolGroups)
 	for _, name := range slices.Sorted(maps.Keys(self.Tools)) {
 		setting := self.Tools[name]
@@ -228,14 +228,14 @@ func (self Config) ToolGroups() (caps.ToolGroups, error) {
 	return groups, nil
 }
 
-func (self Config) DefaultToolGroupFlags(selectedToolNames []string) string {
+func (self Config) FormatDefaultToolGroupFlags(selectedToolNames []string) string {
 	flags := make(map[string]struct{})
-	for _, name := range self.ToolGroupNames() {
+	for _, name := range self.ListToolGroupNames() {
 		setting := self.Tools[name]
 		if !setting.IsGranted || setting.Group == "" {
 			continue
 		}
-		if _, isBuiltIn := caps.Named(setting.Group); isBuiltIn {
+		if _, isBuiltIn := caps.FindByFlag(setting.Group); isBuiltIn {
 			continue
 		}
 		if len(selectedToolNames) > 0 && !slices.Contains(selectedToolNames, name) {
@@ -282,7 +282,7 @@ func (self Config) declare(name string) (command.Declaration, error) {
 	var approval permission.Setting
 	if self.getSourcePath(toolsSetting, name, permissionSetting) != "" {
 		var err error
-		if approval, err = setting.Permission.setting(); err != nil {
+		if approval, err = setting.Permission.resolveSetting(); err != nil {
 			return command.Declaration{}, fmt.Errorf("%s: %w", permissionSetting, err)
 		}
 	}
@@ -407,10 +407,10 @@ func (self Config) validateBuiltinSettings(name string, setting ToolConfig) erro
 			return self.complain(name, fmt.Errorf(tr.BuiltinToolSetting, field))
 		}
 	}
-	if _, err := setting.Permission.setting(); err != nil {
+	if _, err := setting.Permission.resolveSetting(); err != nil {
 		return self.complain(name, fmt.Errorf("%s: %w", permissionSetting, err))
 	}
-	if _, err := setting.Proxy.setting(); err != nil {
+	if _, err := setting.Proxy.resolveSetting(); err != nil {
 		return self.complain(name, fmt.Errorf("%s: %w", proxySetting, err))
 	}
 	return nil

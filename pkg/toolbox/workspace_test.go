@@ -30,7 +30,7 @@ func workspaceTool(t *testing.T, tools []tool.Tool, name string) tool.Tool {
 	t.Helper()
 
 	for _, candidate := range tools {
-		if candidate.Name() == name {
+		if candidate.GetName() == name {
 			return candidate
 		}
 	}
@@ -59,7 +59,7 @@ func TestPublicWorkspaceSharesReadStateBetweenFileTools(t *testing.T) {
 	tools := workspace.Rummage()
 	var names []string
 	for _, selected := range tools {
-		names = append(names, selected.Name())
+		names = append(names, selected.GetName())
 	}
 	for _, name := range []string{"read", "ls", "find", "grep", "write", "edit"} {
 		if !slices.Contains(names, name) {
@@ -142,7 +142,7 @@ func TestPublicWorkspaceSharesItsRootWithBash(t *testing.T) {
 		return sandbox.Policy{Write: []string{directory}, TmpDir: directory}, nil
 	}
 	proxy := func(context.Context, string, string) (string, func(), error) { return "", func() {}, nil }
-	bash := workspace.Bash(buildPolicy, proxy, runner, false)
+	bash := workspace.BuildBash(buildPolicy, proxy, runner, false)
 
 	if err := callWorkspaceTool(t, bash, `{"command":"pwd","intent":"Checking the workspace directory"}`); err != nil {
 		t.Fatal(err)
@@ -156,7 +156,7 @@ func TestPublicWorkspaceRunsNothingOnAProxyItIsRefused(t *testing.T) {
 	workspace, _ := testWorkspace(t, func(string) error { return nil })
 	runner := &recordingRunner{}
 	denied := errors.New("proxy refused")
-	bash := workspace.Bash(
+	bash := workspace.BuildBash(
 		func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
 		func(context.Context, string, string) (string, func(), error) { return "", nil, denied },
 		runner,
@@ -199,7 +199,7 @@ func TestPublicWorkspaceRejectsANetworkChoiceWithoutAProxy(t *testing.T) {
 			t.Error("a network choice without a proxy was accepted")
 		}
 	}()
-	workspace.Bash(
+	workspace.BuildBash(
 		func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
 		nil,
 		&recordingRunner{},

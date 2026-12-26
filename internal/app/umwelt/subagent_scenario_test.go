@@ -251,8 +251,8 @@ func (self *sessionGoldenChildren) manager(
 		}
 		scenarioTools := childTools()
 		for index, scenarioTool := range scenarioTools {
-			if scenarioTool.Name() == shellToolName && !child.Caps.Has(caps.Shell) {
-				scenarioTools[index] = state.shell(nil, sandbox.Direct())
+			if scenarioTool.GetName() == shellToolName && !child.Caps.Has(caps.Shell) {
+				scenarioTools[index] = state.buildShell(nil, sandbox.Direct())
 			}
 		}
 		tools := sessionGoldenCapped(self.t, state, append(scenarioTools, messageparent.New(child.MessageParent)))
@@ -301,7 +301,7 @@ func (self *sessionGoldenChildren) manager(
 			return nil
 		},
 		Caps:        func() caps.Set { return parentCaps() & (caps.Read | caps.Shell) },
-		ScratchNote: childScratchNote(childOptions{scratchParent: "/state/farm/tame-impala"}),
+		ScratchNote: buildChildScratchNote(childOptions{scratchParent: "/state/farm/tame-impala"}),
 		Now:         func() time.Time { return sessionGoldenChildClock },
 		JournalPath: func(name string) string {
 			return "/state/sessions/" + goldenSessionName + "/subagents/" + name + "/session.jsonl"
@@ -360,7 +360,7 @@ func (self *sessionGoldenChildren) settle(testUmwelt *App) {
 
 	self.settleOnce.Do(func() { close(self.firstSettle) })
 	deadline := time.Now().Add(sessionGoldenSubagentSettle)
-	events := testUmwelt.children.manager.Events()
+	events := testUmwelt.children.manager.GetEvents()
 	manager := testUmwelt.children.manager
 	for _, specification := range self.scenario.Subagents {
 		if !isStarted(manager, specification.Name) {
@@ -421,7 +421,7 @@ func (self *sessionGoldenChildren) apply(testUmwelt *App) {
 		self.t.Fatalf("a subagent event belongs to no scenario subagent: %+v", pending)
 	}
 	for _, event := range ordered {
-		testUmwelt.subagentEvent(event)
+		testUmwelt.onSubagentEvent(event)
 	}
 }
 
@@ -549,7 +549,7 @@ func requireDrawnWithoutChildren(
 ) {
 	t.Helper()
 
-	if running := subagents.Endings(childrenDirectory, storedSession.Events); len(running) > 0 {
+	if running := subagents.BuildEndings(childrenDirectory, storedSession.Events); len(running) > 0 {
 		t.Fatalf("the scenario ended with subagents still running: %+v", running)
 	}
 	restore := func() (*App, string) {
@@ -574,8 +574,8 @@ func requireDrawnWithoutChildren(
 	withoutChildren, drawnWithoutChildren := restore()
 
 	requireSameVisibleScreen(t, "the session draws differently once its subagents are gone", drawn, drawnWithoutChildren)
-	spentWith, isPricedWith := withChildren.childSpend()
-	spentWithout, isPricedWithout := withoutChildren.childSpend()
+	spentWith, isPricedWith := withChildren.calculateChildSpend()
+	spentWithout, isPricedWithout := withoutChildren.calculateChildSpend()
 	if spentWith != spentWithout || isPricedWith != isPricedWithout ||
 		!slices.EqualFunc(withChildren.children.reportsDue, withoutChildren.children.reportsDue, isSameReport) {
 		t.Errorf("the session counts its subagents differently once they are gone: %v %t, then %v %t",

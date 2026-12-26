@@ -13,20 +13,20 @@ type paceLook struct {
 }
 
 var paceLooks = map[Pace]paceLook{
-	PaceEven:     {style: style.Info, colour: style.InformationColour, severity: SeverityNormal},
-	PaceAhead:    {style: style.Change, colour: style.ChangeColour, severity: SeverityWarning},
-	PaceCritical: {style: style.Failure, colour: style.FailureColour, severity: SeverityError},
+	PaceEven:     {style: style.Info, colour: style.GetInformationColour, severity: SeverityNormal},
+	PaceAhead:    {style: style.Change, colour: style.GetChangeColour, severity: SeverityWarning},
+	PaceCritical: {style: style.Failure, colour: style.GetFailureColour, severity: SeverityError},
 }
 
-func PaceStyle(pace Pace) style.Style {
+func GetPaceStyle(pace Pace) style.Style {
 	return lookOf(pace).style
 }
 
-func paceColour(pace Pace) color.RGBA {
+func getPaceColour(pace Pace) color.RGBA {
 	return lookOf(pace).colour()
 }
 
-func severity(pace Pace) string {
+func getSeverity(pace Pace) string {
 	return lookOf(pace).severity
 }
 

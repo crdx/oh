@@ -100,7 +100,7 @@ func TestAFullQueueRefusesRestartBeforeStoppingTheWorkingTask(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "queued") {
 			t.Errorf("full queue did not refuse restart before stopping: %v", err)
 		}
-		current, err := manager.Status("active-0")
+		current, err := manager.GetStatus("active-0")
 		if err != nil || current.Run != 1 || current.State != tasks.Running {
 			t.Errorf("full queue damaged the working task: %+v, %v", current, err)
 		}
@@ -123,7 +123,7 @@ func TestDiscardRefusesAHeldTaskBeforeStoppingIt(t *testing.T) {
 		if _, err := manager.Discard(t.Context(), "held"); err == nil {
 			t.Error("discard accepted a task already in use")
 		}
-		current, err := manager.Status("held")
+		current, err := manager.GetStatus("held")
 		if err != nil || current.State != tasks.Running {
 			t.Errorf("failed discard stopped its target: %+v, %v", current, err)
 		}
@@ -240,7 +240,7 @@ func TestCheckpointsAndShutdownRetainLiveOutput(t *testing.T) {
 		defer manager.Close()
 		_, err := manager.Start(t.Context(), "logs", "bash", true, false,
 			func(ctx context.Context) (tool.ToolCallResult, error) {
-				_, _ = tool.LiveOutput(ctx).Write([]byte("partial progress"))
+				_, _ = tool.GetLiveOutput(ctx).Write([]byte("partial progress"))
 				<-ctx.Done()
 				return tool.ToolCallResult{}, ctx.Err()
 			}, nil)
@@ -329,7 +329,7 @@ func TestARefusedRestartLeavesTheRunningTaskAlone(t *testing.T) {
 		if _, err := manager.Restart(t.Context(), "server"); !errors.Is(err, withheld) {
 			t.Errorf("restart returned %v, want the access refusal", err)
 		}
-		if snapshot, err := manager.Status("server"); err != nil || snapshot.State != tasks.Running {
+		if snapshot, err := manager.GetStatus("server"); err != nil || snapshot.State != tasks.Running {
 			t.Errorf("a refused restart stopped the running task: %+v, %v", snapshot, err)
 		}
 	})
@@ -348,7 +348,7 @@ func TestAPortRevokedDuringARestartIsNotPublishedAgain(t *testing.T) {
 			return "published", nil
 		}
 		execute := func(ctx context.Context) (tool.ToolCallResult, error) {
-			if err := tool.Launched(ctx); err != nil {
+			if err := tool.Launch(ctx); err != nil {
 				return tool.ToolCallResult{}, err
 			}
 			return holdUntilStopped(ctx)
@@ -383,7 +383,7 @@ func TestAPortRevokedDuringARestartIsNotPublishedAgain(t *testing.T) {
 		if publications != 1 || state != tasks.PublicationWithdrawn || publication != "" {
 			t.Errorf("the restart published %d times, state %d, %q", publications, state, publication)
 		}
-		if got := tasks.PublicationReceipt(publication, state, 8000); !strings.Contains(got, "not forwarded (forward removed)") {
+		if got := tasks.FormatPublicationReceipt(publication, state, 8000); !strings.Contains(got, "not forwarded (forward removed)") {
 			t.Errorf("receipt %q", got)
 		}
 	})

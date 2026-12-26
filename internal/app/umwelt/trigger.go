@@ -15,12 +15,12 @@ func (self *App) triggerChanges() <-chan struct{} {
 		return nil
 	}
 
-	return self.completer.Changes()
+	return self.completer.GetChanges()
 }
 
-func (self *App) receiveTriggerChange() {
+func (self *App) onTriggerChange() {
 	if self.completer != nil {
-		self.completer.Receive()
+		self.completer.OnSourceChange()
 	}
 }
 
@@ -39,7 +39,7 @@ func (self *App) applyToCompleter(inputLine *edit.Input, keypress key.Key) bool 
 		if self.completer.Open(inputLine) {
 			return true
 		}
-		_, isCommand := self.commands.CommandName(inputLine.Text())
+		_, isCommand := self.commands.FindCommandName(inputLine.GetText())
 		return isCommand
 	}
 
@@ -47,12 +47,12 @@ func (self *App) applyToCompleter(inputLine *edit.Input, keypress key.Key) bool 
 }
 
 func (self *App) expandSnippetInline(inputLine *edit.Input, keypress key.Key) bool {
-	runes := inputLine.Runes()
-	if keypress != tabKey || inputLine.Cursor() != len(runes) || len(runes) < 2 || runes[0] != '/' || runes[1] != '/' {
+	runes := inputLine.GetRunes()
+	if keypress != tabKey || inputLine.GetCursor() != len(runes) || len(runes) < 2 || runes[0] != '/' || runes[1] != '/' {
 		return false
 	}
 
-	invocation, isFound := self.commands.Find(inputLine.Text())
+	invocation, isFound := self.commands.Find(inputLine.GetText())
 	if !isFound {
 		return false
 	}
@@ -75,7 +75,7 @@ func (self *App) expandSnippetInline(inputLine *edit.Input, keypress key.Key) bo
 
 func (self *App) completeTyped(inputLine *edit.Input, keypress key.Key) {
 	if self.completer != nil && !inputLine.IsPasting() {
-		self.completer.Typed(inputLine, keypress)
+		self.completer.OpenOnSymbol(inputLine, keypress)
 	}
 }
 
@@ -87,17 +87,17 @@ func (self *App) syncCompleter(inputLine *edit.Input) {
 	}
 }
 
-func (self *App) dropdownRows(block input.Block, columns int) []string {
+func (self *App) renderDropdownRows(block input.Block, columns int) []string {
 	if self.completer == nil || !self.completer.IsOpen() {
 		return nil
 	}
 
-	room, isBounded := self.screen.FooterRoom()
+	room, isBounded := self.screen.MeasureFooterRoom()
 	if !isBounded {
-		return self.completer.Rows(columns, dropdown.MaxRows)
+		return self.completer.RenderRows(columns, dropdown.MaxRows)
 	}
 
-	rows, _, _ := block.Rows(columns)
+	rows, _, _ := block.RenderRows(columns)
 
-	return self.completer.Rows(columns, room-len(rows))
+	return self.completer.RenderRows(columns, room-len(rows))
 }

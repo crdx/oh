@@ -20,7 +20,7 @@ type recordingCanvas struct {
 	isLooping bool
 }
 
-func (*recordingCanvas) Size() (int, int) { return 34, 15 }
+func (*recordingCanvas) GetSize() (int, int) { return 34, 15 }
 
 func (self *recordingCanvas) Show(title string, frames [][]string, interval time.Duration) {
 	self.title, self.frames, self.interval = title, frames, interval
@@ -42,7 +42,7 @@ func call(ctx context.Context, t *testing.T, subject tool.Tool, arguments string
 }
 
 func TestTheDescriptionShowsThePanelAtItsFullSize(t *testing.T) {
-	description := draw.New(nil, &recordingCanvas{}).Description()
+	description := draw.New(nil, &recordingCanvas{}).GetDescription()
 	for _, want := range []string{
 		"up to 34 columns by 15 rows",
 		`such as \e[32m and \e[0m`,

@@ -57,7 +57,7 @@ func LoginWithRedirect(
 		return err
 	}
 
-	return saveCredentials(CredentialsPath(), credentials)
+	return saveCredentials(GetCredentialsPath(), credentials)
 }
 
 var callbackListener = listenOnCallbackHost
@@ -65,12 +65,12 @@ var callbackListener = listenOnCallbackHost
 func listenOnCallbackHost(ctx context.Context) (net.Listener, error) {
 	var config net.ListenConfig
 
-	return config.Listen(ctx, "tcp", callbackAddress())
+	return config.Listen(ctx, "tcp", buildCallbackAddress())
 }
 
 var CallbackHost string
 
-func callbackAddress() string {
+func buildCallbackAddress() string {
 	if CallbackHost != "" {
 		return CallbackHost
 	}
@@ -109,7 +109,7 @@ func exchange(ctx context.Context, code string, verifier string) (*Credentials, 
 		return nil, fmt.Errorf("exchange the code: %w", err)
 	}
 
-	credentials.AccountID, err = accountID(credentials.Access)
+	credentials.AccountID, err = parseAccountID(credentials.Access)
 	if err != nil {
 		return nil, fmt.Errorf("exchange the code: %w", err)
 	}
@@ -129,7 +129,7 @@ func refreshToken(requests *req.Client, refresh string) (*Credentials, error) {
 		return nil, err
 	}
 
-	credentials.AccountID, _ = accountID(credentials.Access)
+	credentials.AccountID, _ = parseAccountID(credentials.Access)
 
 	return credentials, nil
 }
@@ -145,7 +145,7 @@ func postForm(ctx context.Context, requests *req.Client, form url.Values) (*Cred
 		ExpiresIn int64  `json:"expires_in"`
 	}
 
-	if err := requests.Form(ctx, tokenEndpoint(), form, &payload); err != nil {
+	if err := requests.PostForm(ctx, resolveTokenEndpoint(), form, &payload); err != nil {
 		return nil, err
 	}
 
@@ -162,7 +162,7 @@ func postForm(ctx context.Context, requests *req.Client, form url.Values) (*Cred
 
 var TokenURL string
 
-func tokenEndpoint() string {
+func resolveTokenEndpoint() string {
 	if TokenURL != "" {
 		return TokenURL
 	}
@@ -170,7 +170,7 @@ func tokenEndpoint() string {
 	return tokenURL
 }
 
-func accountID(access string) (string, error) {
+func parseAccountID(access string) (string, error) {
 	parts := strings.Split(access, ".")
 	if len(parts) < 2 {
 		return "", errors.New("the access token is not a JWT")

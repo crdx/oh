@@ -21,7 +21,7 @@ var (
 func newUsageClient(t *testing.T, url string) *codex.Client {
 	t.Helper()
 
-	client, err := codex.New(codex.Static("token", "account"), "gpt-5.6-sol", "high")
+	client, err := codex.New(codex.BuildStatic("token", "account"), "gpt-5.6-sol", "high")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func reportedWindows(t *testing.T, header map[string]string) []agent.UsageWindow
 		t.Fatal(err)
 	}
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -398,7 +398,7 @@ func TestAnExplicitUsageLimitIsReportedWithTheActiveWindow(t *testing.T) {
 	if !errors.As(err, &limit) {
 		t.Fatalf("expected a usage limit, got %v", err)
 	}
-	if limit.Retriable() {
+	if limit.CanRetry() {
 		t.Error("expected an exhausted allowance not to be retried")
 	}
 	if len(limit.Windows) != 3 || !limit.Windows[0].IsLimited {
@@ -456,7 +456,7 @@ func TestAResponseWithoutUsageHeadersLeavesTheLastSnapshotStanding(t *testing.T)
 		t.Fatal(err)
 	}
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -473,7 +473,7 @@ func TestThereAreNoUsageWindowsWhereNoAccountUsageAddressExists(t *testing.T) {
 		t.Fatal("expected usage reporting to be unavailable without an account usage address")
 	}
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil || windows != nil {
 		t.Errorf("expected no windows and no error, got %v and %v", windows, err)
 	}
@@ -499,7 +499,7 @@ func TestTheAccountUsageIsReadBeforeTheFirstTurn(t *testing.T) {
 		t.Fatal("expected usage reporting to be available before any turn")
 	}
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -535,7 +535,7 @@ func TestWindowsReportedByATurnAreKeptOverAFreshProbe(t *testing.T) {
 
 	client.URL = usageServer.URL + "/backend-api/codex/responses"
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}

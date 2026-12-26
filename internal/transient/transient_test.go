@@ -28,8 +28,8 @@ func TestOnlyWhatTheCallerDidNotDoIsWorthAnotherAttempt(t *testing.T) {
 				t.Fatalf("expected what went wrong to be kept, got %v", wrapped)
 			}
 
-			var retriable interface{ Retriable() bool }
-			isRetriable := errors.As(wrapped, &retriable) && retriable.Retriable()
+			var retriable interface{ CanRetry() bool }
+			isRetriable := errors.As(wrapped, &retriable) && retriable.CanRetry()
 
 			if isRetriable != test.wantIsRetriable {
 				t.Errorf("expected retriable %t, got %t", test.wantIsRetriable, isRetriable)

@@ -16,7 +16,7 @@ func TestLiveDialogRecoversAfterALoadFailure(t *testing.T) {
 	var view *View
 	open := func() error {
 		return showLiveInto(&view, func() (Content, error) {
-			return Content{Title: "Example", Body: Text("the listing")}, failure
+			return Content{Title: "Example", Body: BuildText("the listing")}, failure
 		})
 	}
 	if err := open(); !errors.Is(err, failure) || view != nil {
@@ -31,7 +31,7 @@ func TestLiveDialogRecoversAfterALoadFailure(t *testing.T) {
 	view.Frame(50, 6)
 	failure = errors.New("no longer present")
 	view.Refresh(time.Time{})
-	if !strings.Contains(view.Frame(50, 6), style.Error(failure)) {
+	if !strings.Contains(view.Frame(50, 6), style.FormatError(failure)) {
 		t.Fatal("the old listing hid the failure")
 	}
 	failure = nil
@@ -43,7 +43,7 @@ func TestLiveDialogRecoversAfterALoadFailure(t *testing.T) {
 
 func TestChangingRowsUseAnUnambiguousAnchor(t *testing.T) {
 	rows := []string{"old", "repeated", "repeated", "keep", "last", "more"}
-	view := Live(func() (Content, error) {
+	view := LoadLive(func() (Content, error) {
 		current := rows
 		return Content{Body: func(int) []string { return current }}, nil
 	})
@@ -67,7 +67,7 @@ func TestStartAtBottomFollowsUntilTheReaderScrollsAway(t *testing.T) {
 	text := "one\ntwo\nthree\nfour\nfive\nsix\nseven"
 	var view *View
 	if err := showLiveInto(&view, func() (Content, error) {
-		return Content{Body: Text(text), StartAtBottom: true}, nil
+		return Content{Body: BuildText(text), StartAtBottom: true}, nil
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +104,7 @@ func TestRefreshFailurePreservesBothReadingAndFollowing(t *testing.T) {
 		var failure error
 		text := "one\ntwo\nthree\nfour\nfive\nsix\nseven"
 		err := showLiveInto(&view, func() (Content, error) {
-			return Content{Body: Text(text), StartAtBottom: true}, failure
+			return Content{Body: BuildText(text), StartAtBottom: true}, failure
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -118,7 +118,7 @@ func TestRefreshFailurePreservesBothReadingAndFollowing(t *testing.T) {
 		failure = errors.New("try again")
 		for range 2 {
 			view.Refresh(time.Time{})
-			if !strings.Contains(view.Frame(40, 6), style.Error(failure)) {
+			if !strings.Contains(view.Frame(40, 6), style.FormatError(failure)) {
 				t.Fatal("the failure was hidden")
 			}
 			view.Apply(key.Key{Code: key.Home})
@@ -136,7 +136,7 @@ func TestRefreshFailurePreservesBothReadingAndFollowing(t *testing.T) {
 func TestALiveStatusStaysWithItsText(t *testing.T) {
 	var view *View
 	var failure error
-	content := Content{Title: "Task", Status: "run 1", Body: Text("one\ntwo\nthree\nfour\nfive"), StartAtBottom: true}
+	content := Content{Title: "Task", Status: "run 1", Body: BuildText("one\ntwo\nthree\nfour\nfive"), StartAtBottom: true}
 	if err := showLiveInto(&view, func() (Content, error) {
 		return content, failure
 	}); err != nil {
@@ -145,7 +145,7 @@ func TestALiveStatusStaysWithItsText(t *testing.T) {
 	check := func(status string, body string) {
 		t.Helper()
 		view.Refresh(time.Time{})
-		frame := strings.Split(style.Plain(view.Frame(50, 5)), "\r\n")
+		frame := strings.Split(style.Strip(view.Frame(50, 5)), "\r\n")
 		last := len(frame) - 1
 		if !strings.HasSuffix(frame[last], " "+status+" ──╯") || strings.Contains(strings.Join(frame[:last], ""), status) {
 			t.Fatalf("want %q only at the bottom right: %q", status, frame)
@@ -159,14 +159,14 @@ func TestALiveStatusStaysWithItsText(t *testing.T) {
 	view.Apply(key.Key{Code: key.Up})
 	content.Status = "stopping"
 	check("stopping", "two")
-	content.Status, content.Body = "run 2", Text("second")
+	content.Status, content.Body = "run 2", BuildText("second")
 	check("run 2", "second")
-	content.Status, content.Body = "run 3", Text("")
+	content.Status, content.Body = "run 3", BuildText("")
 	check("run 3", "")
 	if len(view.rows) != 0 {
 		t.Fatalf("a silent run inherited %q", view.rows)
 	}
-	content.Status, content.Body = "run 4", Text("fourth")
+	content.Status, content.Body = "run 4", BuildText("fourth")
 	check("run 4", "fourth")
 	failure = errors.New("could not load")
 	check(failure.Error(), "")

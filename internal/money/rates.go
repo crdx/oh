@@ -73,7 +73,7 @@ type Refresh struct {
 
 func Load(path string, code string) Currency {
 	if code == "" || code == DollarCode {
-		return Dollar()
+		return BuildDollar()
 	}
 
 	return In(code, loadRateCache(path).Rates[code])
@@ -81,7 +81,7 @@ func Load(path string, code string) Currency {
 
 func Ensure(ctx context.Context, address string, path string, code string) (Currency, error) {
 	if code == "" || code == DollarCode {
-		return Dollar(), nil
+		return BuildDollar(), nil
 	}
 
 	cache := loadRateCache(path)

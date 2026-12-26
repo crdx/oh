@@ -32,7 +32,7 @@ func (self *title) Begin(text string) func() {
 	}
 
 	self.mutex.Lock()
-	self.write(pushTitle + titleSequence(text))
+	self.write(pushTitle + encodeTitle(text))
 	self.mutex.Unlock()
 
 	return func() {
@@ -51,10 +51,10 @@ func (self *title) Set(text string) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	self.write(titleSequence(text))
+	self.write(encodeTitle(text))
 }
 
-func titleSequence(text string) string {
+func encodeTitle(text string) string {
 	text = strings.Map(func(character rune) rune {
 		if unicode.IsControl(character) {
 			return -1

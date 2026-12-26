@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-func CodeFromRedirect(writtenRedirect string, expectedState string) (string, error) {
+func ParseCodeFromRedirect(writtenRedirect string, expectedState string) (string, error) {
 	redirect, err := url.Parse(strings.TrimSpace(writtenRedirect))
 	if err != nil || !redirect.IsAbs() || redirect.Host == "" {
 		return "", errors.New("the pasted redirect is not a complete URL")

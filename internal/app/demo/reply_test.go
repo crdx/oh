@@ -65,7 +65,7 @@ func TestTheSimulationNeverReachesForAToolItIsNotOffered(t *testing.T) {
 
 	for _, message := range said {
 		for _, call := range answer(userTurn(message)).Calls {
-			if !slices.Contains(Tools(), call.Name) {
+			if !slices.Contains(ListTools(), call.Name) {
 				t.Errorf("%q reached for the %s tool, which the simulation is not offered", message, call.Name)
 			}
 		}

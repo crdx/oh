@@ -20,12 +20,12 @@ import (
 func TestDialogCapturesInputWhileTheConversationContinues(t *testing.T) {
 	rig := newEditingRig(t, nil, "held draft")
 	before := len(rig.app.recordedEvents)
-	rig.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.Text("Only in the dialog")}), "")
+	rig.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.BuildText("Only in the dialog")}), "")
 	rig.app.show(rig.input)
 	rig.requireScreenContains("Only in the dialog")
 	rig.requireScreenContains("held draft")
 	opened := rig.app.layers
-	rig.app.screen.Line("Arrived during the dialog")
+	rig.app.screen.DrawLine("Arrived during the dialog")
 	rig.requireScreenContains("Arrived during the dialog")
 	rig.requireScreenContains("Only in the dialog")
 	openLength := rig.drawn.Len()
@@ -66,7 +66,7 @@ func TestDialogCapturesInputWhileTheConversationContinues(t *testing.T) {
 
 func TestAnApprovalArrivingBehindADialogCannotBeAnsweredUntilItCloses(t *testing.T) {
 	rig := newEditingRig(t, nil, "")
-	rig.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.Text("Read first")}), "")
+	rig.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.BuildText("Read first")}), "")
 	rig.app.show(rig.input)
 	result := standApproval(t, rig.app, approval.Prompt{Label: "Continue?"})
 	rig.press(key.Key{Code: key.Enter})
@@ -94,7 +94,7 @@ func TestGoldenDialogFrameAndScrollbar(t *testing.T) {
 	rig.app.commands = fixtureCommandRegistry(t, slash.Command{
 		Name: "example",
 		Run: func(context slash.Context, _ slash.Arguments) error {
-			context.Dialog(document.New(document.Content{Title: "Example", Body: document.Text(strings.Join(body, "\n"))}))
+			context.OpenDialog(document.New(document.Content{Title: "Example", Body: document.BuildText(strings.Join(body, "\n"))}))
 			return nil
 		},
 	})
@@ -114,7 +114,7 @@ func TestGoldenDialogFrameAndScrollbar(t *testing.T) {
 	} {
 		rig.press(key.Key{Code: step.code})
 		frame := playScreenOfSize(t, rig.drawn.String(), columns, lines)
-		passes[step.name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+		passes[step.name] = func() string { return strings.Join(trimScreenRows(frame.onScreen()), "\n") }
 	}
 	compareWithGolden(t, "dialog", ".screen", passes)
 }
@@ -149,8 +149,8 @@ func TestGoldenDialogBordersAndLayout(t *testing.T) {
 		{"long word and indentation", 34, 8, "Code", "    012345678901234567890123456789\n\n    next"},
 	} {
 		name := fmt.Sprintf("%s / %dx%d", view.name, view.columns, view.lines)
-		dialog := overlay.New(document.New(document.Content{Title: view.title, Body: document.Text(view.body)}))
-		frame := dialog.Frame(view.columns, view.lines)
+		dialog := overlay.New(document.New(document.Content{Title: view.title, Body: document.BuildText(view.body)}))
+		frame := dialog.RenderFrame(view.columns, view.lines)
 		screens[name] = func() string {
 			return strings.Join(playScreenOfSize(t, frame, view.columns, view.lines).onScreen(), "\n")
 		}
@@ -175,20 +175,20 @@ func TestGoldenDialogOverConversation(t *testing.T) {
 		passes[name] = func() string { return strings.Join(frame.onScreen(), "\n") }
 	}
 	for _, screen := range []*output.Screen{plain, layered} {
-		screen.Footer([]string{"a draft"}, 0, 4)
+		screen.DrawFooter([]string{"a draft"}, 0, 4)
 		for i := range 20 {
-			screen.MarkedPanelLine(style.Info(fmt.Sprintf("%02d %s %02d", i, strings.Repeat(".", columns-6), i)))
+			screen.DrawMarkedPanelLine(style.Info(fmt.Sprintf("%02d %s %02d", i, strings.Repeat(".", columns-6), i)))
 		}
 	}
 	capture("1. conversation")
-	dialog := overlay.New(document.New(document.Content{Title: "Details", Body: document.Text(strings.Repeat("A line of text\n", 15) + "End of document")}))
-	layered.ShowOverlay(dialog.Overlay(columns, lines))
+	dialog := overlay.New(document.New(document.Content{Title: "Details", Body: document.BuildText(strings.Repeat("A line of text\n", 15) + "End of document")}))
+	layered.ShowOverlay(dialog.BuildOverlay(columns, lines))
 	capture("2. over the conversation")
 	dialog.Apply(key.Key{Code: key.End})
-	layered.ShowOverlay(dialog.Overlay(columns, lines))
+	layered.ShowOverlay(dialog.BuildOverlay(columns, lines))
 	capture("3. scrolled to the end")
 	for _, screen := range []*output.Screen{plain, layered} {
-		screen.Line("New message during the dialog")
+		screen.DrawLine("New message during the dialog")
 		screen.DrawLinkedAnswer(width.Fold(strings.Repeat("Long answer. ", 24), columns))
 	}
 	capture("4. new output behind the dialog")
@@ -197,7 +197,7 @@ func TestGoldenDialogOverConversation(t *testing.T) {
 	requireSameVisibleScreenOfSize(t, "closing a dialog", columns, lines, normal.String(), covered.String())
 	want := playScreenOfSize(t, normal.String(), columns, lines)
 	got := playScreenOfSize(t, covered.String(), columns, lines)
-	if want.CursorRow() != got.CursorRow() || want.CursorColumn() != got.CursorColumn() {
+	if want.GetCursorRow() != got.GetCursorRow() || want.GetCursorColumn() != got.GetCursorColumn() {
 		t.Error("closing the dialog moved the cursor")
 	}
 	compareWithGolden(t, "dialog-overlay", ".screen", passes)

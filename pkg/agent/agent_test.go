@@ -59,7 +59,7 @@ func noop() tool.Tool {
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).IsEmbarrassinglyParallel().Plain(func(context.Context, struct{}) (string, error) {
+	).IsEmbarrassinglyParallel().RunPlain(func(context.Context, struct{}) (string, error) {
 		return "done", nil
 	})
 }
@@ -187,7 +187,7 @@ func TestStreamRunsEveryCallOfAReplyAtOnce(t *testing.T) {
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).IsEmbarrassinglyParallel().Plain(func(context.Context, struct{}) (string, error) {
+	).IsEmbarrassinglyParallel().RunPlain(func(context.Context, struct{}) (string, error) {
 		arrivalBarrier.Done()
 
 		select {
@@ -257,7 +257,7 @@ func TestStreamCapsConcurrentCalls(t *testing.T) {
 			func(struct{}) tool.CallRendering {
 				return tool.CallRendering{Subject: "", Qualifier: ""}
 			},
-		).IsEmbarrassinglyParallel().Plain(func(context.Context, struct{}) (string, error) {
+		).IsEmbarrassinglyParallel().RunPlain(func(context.Context, struct{}) (string, error) {
 			started <- struct{}{}
 			<-release
 			return "done", nil
@@ -305,7 +305,7 @@ func TestTheCallsOfOneBatchLapseTogether(t *testing.T) {
 		askingTool := tool.Implement(
 			tool.Definition{Name: "noop", Description: "", Schema: tool.Schema{}},
 			func(struct{}) tool.CallRendering { return tool.CallRendering{Subject: "", Qualifier: ""} },
-		).IsEmbarrassinglyParallel().Plain(func(ctx context.Context, _ struct{}) (string, error) {
+		).IsEmbarrassinglyParallel().RunPlain(func(ctx context.Context, _ struct{}) (string, error) {
 			return "", broker.Ask(ctx, setting, approval.Prompt{Label: "Allow?"})
 		})
 
@@ -334,7 +334,7 @@ func TestStreamLeavesACallThatIsNotConcurrentOnItsOwn(t *testing.T) {
 			func(struct{}) tool.CallRendering {
 				return tool.CallRendering{Subject: "", Qualifier: ""}
 			},
-		).Plain(func(context.Context, struct{}) (string, error) {
+		).RunPlain(func(context.Context, struct{}) (string, error) {
 			mutex.Lock()
 			runningCalls++
 			maxRunningCalls = max(maxRunningCalls, runningCalls)
@@ -378,7 +378,7 @@ func TestAResultSaysHowLongItsCallTook(t *testing.T) {
 			func(struct{}) tool.CallRendering {
 				return tool.CallRendering{Subject: "", Qualifier: ""}
 			},
-		).IsEmbarrassinglyParallel().Plain(func(context.Context, struct{}) (string, error) {
+		).IsEmbarrassinglyParallel().RunPlain(func(context.Context, struct{}) (string, error) {
 			time.Sleep(slept)
 			return "done", nil
 		})
@@ -425,7 +425,7 @@ func TestAResultLeavesOutTheTimeItSpentWaitingOnThePerson(t *testing.T) {
 			func(struct{}) tool.CallRendering {
 				return tool.CallRendering{Subject: "", Qualifier: ""}
 			},
-		).IsEmbarrassinglyParallel().Plain(func(ctx context.Context, _ struct{}) (string, error) {
+		).IsEmbarrassinglyParallel().RunPlain(func(ctx context.Context, _ struct{}) (string, error) {
 			finishWaiting := waiting.Begin(ctx)
 			time.Sleep(asked)
 			finishWaiting()
@@ -509,14 +509,14 @@ func (self *oneCallProvider) Send(_ context.Context, _ agent.Yield) (agent.Reply
 func TestOnlyEnabledToolsAreOfferedAndCallable(t *testing.T) {
 	enabledTool := noop()
 	disabledTool := failingTool()
-	provider := &oneCallProvider{call: agent.ToolCall{ID: "a", Name: disabledTool.Name(), Arguments: `{}`}}
+	provider := &oneCallProvider{call: agent.ToolCall{ID: "a", Name: disabledTool.GetName(), Arguments: `{}`}}
 	assistant := agent.NewWithEnabledTools("", provider, []tool.Tool{enabledTool, disabledTool}, []tool.Tool{enabledTool})
 
-	if len(provider.definitions) != 1 || provider.definitions[0].Name != enabledTool.Name() {
-		t.Fatalf("expected only %s to be offered, got %v", enabledTool.Name(), provider.definitions)
+	if len(provider.definitions) != 1 || provider.definitions[0].Name != enabledTool.GetName() {
+		t.Fatalf("expected only %s to be offered, got %v", enabledTool.GetName(), provider.definitions)
 	}
-	if _, isKnown := assistant.Tool(disabledTool.Name()); !isKnown {
-		t.Fatalf("expected %s to remain known", disabledTool.Name())
+	if _, isKnown := assistant.FindTool(disabledTool.GetName()); !isKnown {
+		t.Fatalf("expected %s to remain known", disabledTool.GetName())
 	}
 
 	for _, err := range assistant.Stream(t.Context(), "go", nil) {
@@ -532,7 +532,7 @@ func TestOnlyEnabledToolsAreOfferedAndCallable(t *testing.T) {
 func singleResult(t *testing.T, calledTool tool.Tool) agent.Event {
 	t.Helper()
 
-	provider := &oneCallProvider{call: agent.ToolCall{ID: "a", Name: calledTool.Name(), Arguments: `{}`}}
+	provider := &oneCallProvider{call: agent.ToolCall{ID: "a", Name: calledTool.GetName(), Arguments: `{}`}}
 	assistant := agent.New("", provider, []tool.Tool{calledTool})
 
 	var results []agent.Event
@@ -565,7 +565,7 @@ func failingTool() tool.Tool {
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).Plain(func(context.Context, struct{}) (string, error) {
+	).RunPlain(func(context.Context, struct{}) (string, error) {
 		return "permission denied\nexit status 1", errors.New("the command failed")
 	})
 }
@@ -583,7 +583,7 @@ func TestACallThatFailedWithSomethingToSaySaysItAndIsMarkedFailed(t *testing.T) 
 }
 
 func TestAnExplainedFailureRecordsItsReasonBesideWhatTheModelReads(t *testing.T) {
-	denial := tool.Refused("user denied it")
+	denial := tool.BuildRefusal("user denied it")
 	result := singleResult(t, plainOutputTool("", denial))
 	if result.Text != denial.Error() || result.Reason != "user denied it" {
 		t.Errorf("got text %q and reason %q", result.Text, result.Reason)
@@ -606,7 +606,7 @@ func TestAFailedCallIsHandedBackToTheModelAsAFailure(t *testing.T) {
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
 			provider := &oneCallProvider{
-				call: agent.ToolCall{ID: "a", Name: test.calledTool.Name(), Arguments: `{}`},
+				call: agent.ToolCall{ID: "a", Name: test.calledTool.GetName(), Arguments: `{}`},
 			}
 			assistant := agent.New("", provider, []tool.Tool{test.calledTool})
 
@@ -642,8 +642,8 @@ func TestACompleteSemanticRenderingIsStoredWithTheCall(t *testing.T) {
 				ShowOutput:   true,
 			}
 		},
-	).Plain(func(context.Context, struct{}) (string, error) { return "done", nil })
-	provider := &oneCallProvider{call: agent.ToolCall{ID: "a", Name: calledTool.Name(), Arguments: `{}`}}
+	).RunPlain(func(context.Context, struct{}) (string, error) { return "done", nil })
+	provider := &oneCallProvider{call: agent.ToolCall{ID: "a", Name: calledTool.GetName(), Arguments: `{}`}}
 	assistant := agent.New("", provider, []tool.Tool{calledTool})
 
 	for update, err := range assistant.Stream(t.Context(), "go", nil) {
@@ -680,7 +680,7 @@ func plainOutputTool(output string, executionError error) tool.Tool {
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).Plain(func(context.Context, struct{}) (string, error) {
+	).RunPlain(func(context.Context, struct{}) (string, error) {
 		return output, executionError
 	})
 }
@@ -729,7 +729,7 @@ func TestACallTheUserStoppedIsMarkedApartFromOneThatFailed(t *testing.T) {
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).Plain(func(callContext context.Context, _ struct{}) (string, error) {
+	).RunPlain(func(callContext context.Context, _ struct{}) (string, error) {
 		cancel(stop.Because("user pressed escape"))
 		return "half done", callContext.Err()
 	})
@@ -871,8 +871,8 @@ func refusingTool() tool.Tool {
 			Name:        "shout",
 			Description: "",
 			Schema: tool.Schema{
-				tool.String("message", "what to shout"),
-				tool.String("target", "who to shout at"),
+				tool.DeclareString("message", "what to shout"),
+				tool.DeclareString("target", "who to shout at"),
 			},
 		},
 		func(shoutArgs) tool.CallRendering {
@@ -880,7 +880,7 @@ func refusingTool() tool.Tool {
 		},
 	).Validate(func(shoutArgs) error {
 		return errors.New("not in the mood")
-	}).Plain(func(context.Context, shoutArgs) (string, error) { return "", nil })
+	}).RunPlain(func(context.Context, shoutArgs) (string, error) { return "", nil })
 }
 
 func TestACallTooMalformedToParseIsStillShownAsItArrived(t *testing.T) {
@@ -1198,11 +1198,11 @@ func TestACallWhoseToolMarksSuccessStoresIt(t *testing.T) {
 	calledTool := tool.Implement(
 		tool.Definition{Name: "run", Description: "", Schema: tool.Schema{}},
 		func(struct{}) tool.CallRendering { return tool.CallRendering{Subject: "target"} },
-	).MarksSuccess().Plain(func(context.Context, struct{}) (string, error) {
+	).MarksSuccess().RunPlain(func(context.Context, struct{}) (string, error) {
 		return "done", nil
 	})
 	provider := &oneCallProvider{
-		call: agent.ToolCall{ID: "a", Name: calledTool.Name(), Arguments: `{}`},
+		call: agent.ToolCall{ID: "a", Name: calledTool.GetName(), Arguments: `{}`},
 	}
 	assistant := agent.New("", provider, []tool.Tool{calledTool})
 

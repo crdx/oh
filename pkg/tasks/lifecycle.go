@@ -34,12 +34,12 @@ type StartOptions struct {
 	replaces   *entry
 }
 
-func NamePattern() string {
-	return pattern(NameLengthLimit)
+func GetNamePattern() string {
+	return formatPattern(NameLengthLimit)
 }
 
-func IDPattern() string {
-	return pattern(IDLengthLimit)
+func GetIDPattern() string {
+	return formatPattern(IDLengthLimit)
 }
 
 func ValidateName(name string) error {
@@ -52,17 +52,17 @@ func ValidateID(id string) error {
 
 func validate(noun string, text string, limit int) error {
 	if len(text) == 0 || len(text) > limit {
-		return fmt.Errorf("%s must match %s", noun, pattern(limit))
+		return fmt.Errorf("%s must match %s", noun, formatPattern(limit))
 	}
 	for _, character := range text {
 		if (character < 'a' || character > 'z') && (character < '0' || character > '9') && character != '-' {
-			return fmt.Errorf("%s must match %s", noun, pattern(limit))
+			return fmt.Errorf("%s must match %s", noun, formatPattern(limit))
 		}
 	}
 	return nil
 }
 
-func pattern(limit int) string {
+func formatPattern(limit int) string {
 	return fmt.Sprintf("[a-z0-9-]{1,%d}", limit)
 }
 
@@ -74,11 +74,11 @@ func (self *Manager) claimName(name string, isDetached bool) (string, *entry, er
 	if isDetached && isReplaceable(current) {
 		return name, current, nil
 	}
-	numberedID, err := self.numberedName(name)
+	numberedID, err := self.numberName(name)
 	return numberedID, nil, err
 }
 
-func (self *Manager) numberedName(name string) (string, error) {
+func (self *Manager) numberName(name string) (string, error) {
 	for number := 1; ; number++ {
 		candidate := fmt.Sprintf("%s-%d", name, number)
 		if len(candidate) > IDLengthLimit {
@@ -120,7 +120,7 @@ func (self *Manager) Restart(ctx context.Context, id string) (Snapshot, error) {
 		self.mutex.Unlock()
 		return Snapshot{}, fmt.Errorf("task %s has no compatible remembered invocation", id)
 	}
-	if self.queueSize(current) >= MaxQueued {
+	if self.countQueued(current) >= MaxQueued {
 		self.mutex.Unlock()
 		return Snapshot{}, fmt.Errorf("%d tasks are queued already", MaxQueued)
 	}
@@ -146,7 +146,7 @@ func (self *Manager) Restart(ctx context.Context, id string) (Snapshot, error) {
 			current.snapshot.State = Stopping
 			current.snapshot.IsRespawning = false
 			current.cancel(stop.Because("task restarted"))
-			self.signalChange()
+			self.onChange()
 		}
 		over := current.over
 		self.mutex.Unlock()
@@ -196,7 +196,7 @@ func (self *Manager) Discard(ctx context.Context, id string) (Snapshot, error) {
 		current.snapshot.State = Stopping
 		current.snapshot.IsRespawning = false
 		current.cancel(stop.Because("task discarded"))
-		self.signalChange()
+		self.onChange()
 	}
 	over := current.over
 	self.mutex.Unlock()
@@ -224,7 +224,7 @@ func (self *Manager) Discard(ctx context.Context, id string) (Snapshot, error) {
 			self.conclusions[index].IsSilent = true
 		}
 	}
-	self.signalChange()
+	self.onChange()
 	return snapshot, nil
 }
 
@@ -296,7 +296,7 @@ func (self *Manager) AwaitPublication(ctx context.Context, id string, limit time
 	return "", PublicationPending
 }
 
-func PublicationReceipt(publication string, state PublicationState, port uint16) string {
+func FormatPublicationReceipt(publication string, state PublicationState, port uint16) string {
 	switch state {
 	case PublicationDone:
 		return publication
@@ -321,7 +321,7 @@ func (self *Manager) ForgetPort(id string, port uint16) bool {
 	current.snapshot.Invocation.ForwardPort = 0
 	current.publication = ""
 	signalPublication(current)
-	self.signalChange()
+	self.onChange()
 	return true
 }
 
@@ -361,7 +361,7 @@ func cloneSnapshot(snapshot Snapshot) Snapshot {
 	return snapshot
 }
 
-func previousRuns(snapshot Snapshot) []RunOutcome {
+func listPreviousRuns(snapshot Snapshot) []RunOutcome {
 	previous := append(slices.Clone(snapshot.Previous), RunOutcome{
 		Run:        snapshot.Run,
 		State:      snapshot.State,
@@ -383,7 +383,7 @@ func (self *Manager) TakeTimeFrom(now func() time.Time) {
 	self.now = now
 }
 
-func (self *Manager) queueSize(replacement *entry) int {
+func (self *Manager) countQueued(replacement *entry) int {
 	count := 0
 	for _, current := range self.entries {
 		if current != replacement && (current.snapshot.State == Queued || current.isRestarting) {
@@ -401,12 +401,12 @@ func (self *Manager) detach(current *entry) Conclusion {
 
 func (self *Manager) detachLocked(current *entry) Conclusion {
 	current.isDetached = true
-	self.signalChange()
+	self.onChange()
 	return Conclusion{Snapshot: cloneSnapshot(current.snapshot)}
 }
 
 func (self *Manager) allocateID(toolName string) string {
-	name := generatedName(toolName)
+	name := generateName(toolName)
 	if self.nextIDs == nil {
 		self.nextIDs = make(map[string]int)
 	}
@@ -419,7 +419,7 @@ func (self *Manager) allocateID(toolName string) string {
 	}
 }
 
-func generatedName(toolName string) string {
+func generateName(toolName string) string {
 	if ValidateName(toolName) != nil {
 		return "task"
 	}
@@ -444,21 +444,21 @@ func (self *Manager) stopLocked(current *entry, cause error) bool {
 		hasStopped = true
 	}
 	if hasStopped {
-		self.signalChange()
+		self.onChange()
 	}
 	return hasStopped
 }
 
-func snapshotWithWait(current *entry, snapshot Snapshot) Snapshot {
+func addWaitToSnapshot(current *entry, snapshot Snapshot) Snapshot {
 	if snapshot.EndedAt.IsZero() && current.runClock.observeWait != nil {
 		observation := current.runClock.observeWait()
-		snapshot.QuestionWait = current.runClock.questionWait(observation)
+		snapshot.QuestionWait = current.runClock.measureQuestionWait(observation)
 		snapshot.IsWaitingForUser = snapshot.State == Running && observation.IsWaiting
 	}
 	return snapshot
 }
 
-func outputSnapshot(current *entry) Snapshot {
+func buildOutputSnapshot(current *entry) Snapshot {
 	snapshot := cloneSnapshot(current.snapshot)
 	if current.output != nil && isLive(snapshot.State) {
 		snapshot.Output = current.output.Report()

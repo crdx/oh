@@ -87,9 +87,9 @@ func endHeldEditor(t *testing.T, self *App, inputLine *edit.Input) {
 	t.Helper()
 
 	select {
-	case outcome := <-self.editorOutcomes():
-		self.editorEnded(outcome)
-		self.drawAfterEvent(inputLine)
+	case outcome := <-self.getEditorOutcomes():
+		self.onEditorEnd(outcome)
+		self.onDraw(inputLine)
 	case <-time.After(editorTimeout):
 		t.Fatal("the editor never ended")
 	}
@@ -133,7 +133,7 @@ func newEditingRigOfWidth(t *testing.T, command editor.Command, draft string, co
 func (self *editingRig) press(keypress key.Key) {
 	self.t.Helper()
 
-	if !self.app.handleKeypressAndShowInput(self.input, self.history, keypress) {
+	if !self.app.onKey(self.input, self.history, keypress) {
 		self.t.Fatalf("%+v ended the session", keypress)
 	}
 }
@@ -207,7 +207,7 @@ func TestATerminalEditorTakesTheDraftAndGivesTheTerminalBack(t *testing.T) {
 	rig.writeDraft(start, "a better thought\nover two lines\n")
 	rig.finish(nil)
 
-	if got := rig.input.Text(); got != "a better thought\nover two lines" {
+	if got := rig.input.GetText(); got != "a better thought\nover two lines" {
 		t.Errorf("got the input %q, want what the editor saved", got)
 	}
 	if rig.handover.claims != 1 {
@@ -297,7 +297,7 @@ func TestAFailedTerminalEditorKeepsTheDraft(t *testing.T) {
 	rig.writeDraft(start, "thrown away")
 	rig.finish(errEditorExitedBad)
 
-	if got := rig.input.Text(); got != "keep me" {
+	if got := rig.input.GetText(); got != "keep me" {
 		t.Errorf("got the input %q, want the draft kept", got)
 	}
 	if rig.handover.claims != 1 {
@@ -317,14 +317,14 @@ func TestAGraphicalEditorIsAwaitedWithoutTakingTheTerminal(t *testing.T) {
 	}
 	rig.typeText("x")
 	rig.press(ctrlG)
-	if got := rig.input.Text(); got != "draft" {
+	if got := rig.input.GetText(); got != "draft" {
 		t.Errorf("typing reached the input as %q while the draft was out being edited", got)
 	}
 
 	rig.writeDraft(start, "edited elsewhere")
 	rig.finish(nil)
 
-	if got := rig.input.Text(); got != "edited elsewhere" {
+	if got := rig.input.GetText(); got != "edited elsewhere" {
 		t.Errorf("got the input %q, want what subl saved", got)
 	}
 	rig.requireDraftGone(start)
@@ -355,7 +355,7 @@ func TestACancelKeyAbandonsAGraphicalEdit(t *testing.T) {
 			rig.press(keypress)
 			endHeldEditor(t, rig.app, rig.input)
 
-			if got := rig.input.Text(); got != "as it was" {
+			if got := rig.input.GetText(); got != "as it was" {
 				t.Errorf("got the input %q, want the draft as it was", got)
 			}
 			if !rig.app.feedback.IsEmpty() {
@@ -384,7 +384,7 @@ func TestAConfigEditorFailureIsShownRatherThanWrittenOverTheScreen(t *testing.T)
 
 	rig.finish(errors.New("subl: Timeout waiting for detached instance to start"))
 
-	if shown := style.Plain(strings.Join(rig.app.feedback.Render(replayColumns, rig.app.getNow()), "\n")); !strings.Contains(shown, "The editor failed: subl: Timeout waiting") {
+	if shown := style.Strip(strings.Join(rig.app.feedback.Render(replayColumns, rig.app.getNow()), "\n")); !strings.Contains(shown, "The editor failed: subl: Timeout waiting") {
 		t.Errorf("got status %q, want the failure", shown)
 	}
 }
@@ -523,11 +523,11 @@ func TestGoldenEditingTheDraft(t *testing.T) {
 	}
 
 	compareWithGolden(t, "editing-draft", ".ansi", passes)
-	compareWithGolden(t, "editing-draft", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "editing-draft", ".screen", showPasses(t, passes))
 }
 
 func TestGoldenEditingTheConfig(t *testing.T) {
-	opened := func(command editor.Command, failure error) func() string {
+	openConfig := func(command editor.Command, failure error) func() string {
 		return func() string {
 			rig := newEditingRig(t, command, "")
 			configDirectory := t.TempDir()
@@ -544,17 +544,17 @@ func TestGoldenEditingTheConfig(t *testing.T) {
 	}
 
 	passes := map[string]func() string{
-		"in a terminal editor":         opened(terminalEditor, nil),
-		"in a terminal editor failing": opened(terminalEditor, errors.New("vim: exit status 1")),
-		"in a graphical editor":        opened(graphicalEditor, nil),
-		"in a graphical editor failing": opened(
+		"in a terminal editor":         openConfig(terminalEditor, nil),
+		"in a terminal editor failing": openConfig(terminalEditor, errors.New("vim: exit status 1")),
+		"in a graphical editor":        openConfig(graphicalEditor, nil),
+		"in a graphical editor failing": openConfig(
 			graphicalEditor,
 			errors.New("subl: Timeout waiting for detached instance to start: No such file or directory"),
 		),
 	}
 
 	compareWithGolden(t, "editing-config", ".ansi", passes)
-	compareWithGolden(t, "editing-config", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "editing-config", ".screen", showPasses(t, passes))
 }
 
 type answeringProvider struct {

@@ -15,7 +15,7 @@ func TestGoldenALiveSessionToldOfThePassageOfTimeBetweenTurns(t *testing.T) {
 		"a gap past the threshold":   func() string { return livePassageGoldenStream(t, 3*time.Hour) },
 	}
 	compareWithGolden(t, "live-passage", ".ansi", passes)
-	compareWithGolden(t, "live-passage", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "live-passage", ".screen", showPasses(t, passes))
 }
 
 func livePassageGoldenStream(t *testing.T, gap time.Duration) string {

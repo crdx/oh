@@ -15,19 +15,19 @@ type settledLabel struct {
 	call.Label
 }
 
-func (self settledLabel) LeadWidth() int { return 0 }
+func (self settledLabel) MeasureLeadWidth() int { return 0 }
 
-func (self settledLabel) Lean() dynamic.Label { return self }
+func (self settledLabel) MakeLean() dynamic.Label { return self }
 
-func (self settledLabel) Width() int {
+func (self settledLabel) MeasureWidth() int {
 	identity := self.Label
 	identity.ModelIntent = ""
 
-	return identity.Width()
+	return identity.MeasureWidth()
 }
 
 func (self settledLabel) Elide(room int) dynamic.Label {
-	intentRoom := room - self.Width() - 1
+	intentRoom := room - self.MeasureWidth() - 1
 	switch {
 	case intentRoom >= width.Of(self.ModelIntent):
 	case intentRoom < shortestRowIntent:

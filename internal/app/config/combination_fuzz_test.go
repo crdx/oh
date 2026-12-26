@@ -212,7 +212,7 @@ func testRegistry() segment.Registry {
 			GetContextUsage:    func() (int, int) { return 1, 2 },
 			GetCacheUsage:      func() (int, int) { return 1, 2 },
 			GetSessionSpend:    func() (float64, bool) { return 0, false },
-			GetGrantedCaps:     caps.All,
+			GetGrantedCaps:     caps.GetAll,
 			GetPathGrants:      func() []pathgrant.Grant { return nil },
 			GetForwardedRoutes: func() []portgrant.Route { return nil },
 			IsPrefixPending:    func() bool { return false },
@@ -242,8 +242,8 @@ func exercise(t *testing.T, settings config.Config) {
 		}
 	}
 
-	_ = live.SegmentLayout.NextRefresh(segment.Phase{At: time.Now(), IsRunning: true})
-	_ = settings.UnknownSettings()
+	_ = live.SegmentLayout.GetNextRefresh(segment.Phase{At: time.Now(), IsRunning: true})
+	_ = settings.ListUnknownSettings()
 }
 
 func FuzzEverySoundCombinationStarts(fuzzer *testing.F) {

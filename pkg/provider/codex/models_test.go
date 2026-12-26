@@ -22,13 +22,13 @@ func listModels(t *testing.T, document string) ([]agent.Model, string) {
 	}))
 	t.Cleanup(server.Close)
 
-	client, err := New(Static("token", "account"), "first", "high")
+	client, err := New(BuildStatic("token", "account"), "first", "high")
 	if err != nil {
 		t.Fatal(err)
 	}
 	client.URL = server.URL + "/backend-api/codex/responses"
 
-	models, err := client.Models(t.Context())
+	models, err := client.ListModels(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}

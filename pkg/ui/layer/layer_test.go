@@ -20,9 +20,9 @@ type stubContent struct {
 	usesKeys  bool
 }
 
-func (*stubContent) Title() string { return "Stub" }
+func (*stubContent) GetTitle() string { return "Stub" }
 
-func (*stubContent) Status() string { return "" }
+func (*stubContent) GetStatus() string { return "" }
 
 func (*stubContent) Draw(int, int) []string { return []string{"body"} }
 
@@ -42,7 +42,7 @@ type recordingSurface struct {
 	frame   string
 }
 
-func (self *recordingSurface) Columns() int { return self.columns }
+func (self *recordingSurface) GetColumns() int { return self.columns }
 
 func (self *recordingSurface) Sync(draw func()) {
 	self.calls = append(self.calls, "begin")
@@ -50,7 +50,7 @@ func (self *recordingSurface) Sync(draw func()) {
 	self.calls = append(self.calls, "end")
 }
 
-func (self *recordingSurface) OverlaySize() (int, int) { return self.columns, self.lines }
+func (self *recordingSurface) GetOverlaySize() (int, int) { return self.columns, self.lines }
 
 func (self *recordingSurface) ShowOverlay(frame overlay.Frame) {
 	call := "overlay"
@@ -85,7 +85,7 @@ func TestAnEmptyStackDrawsOnlyWhatIsBeneath(t *testing.T) {
 	stack.Close(surface)
 	stack.RefreshNow(now)
 	surface.requireCalls(t)
-	if stack.HandlesKeys() || stack.IsFrom("") || !stack.NextRefresh().IsZero() {
+	if stack.HandlesKeys() || stack.IsFrom("") || !stack.GetNextRefresh().IsZero() {
 		t.Error("an empty stack acted as if a dialog were open")
 	}
 }
@@ -121,7 +121,7 @@ func TestLiveContentSaysWhenItIsNextRefreshed(t *testing.T) {
 	content := &stubContent{isLive: true}
 	stack.Open(content, "")
 	stack.RefreshNow(now)
-	if content.refreshes != 1 || !stack.NextRefresh().Equal(now.Add(time.Second)) {
-		t.Errorf("refreshed %d times, next at %v", content.refreshes, stack.NextRefresh())
+	if content.refreshes != 1 || !stack.GetNextRefresh().Equal(now.Add(time.Second)) {
+		t.Errorf("refreshed %d times, next at %v", content.refreshes, stack.GetNextRefresh())
 	}
 }

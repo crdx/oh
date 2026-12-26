@@ -80,7 +80,7 @@ func settle(t *testing.T, instance *state) string {
 
 	deadline := time.Now().Add(settleLimit)
 	for time.Now().Before(deadline) {
-		if drawn := style.Plain(instance.Render(segment.Context{})); drawn != "" {
+		if drawn := style.Strip(instance.Render(segment.Context{})); drawn != "" {
 			return drawn
 		}
 		time.Sleep(readingInterval)
@@ -136,7 +136,7 @@ func TestParsingReadsTheDivergence(t *testing.T) {
 }
 
 func TestDrawingNamesTheOperationOverAConflict(t *testing.T) {
-	got := style.Plain(tree{isConflicted: true, operation: "merging", ahead: 1}.draw())
+	got := style.Strip(tree{isConflicted: true, operation: "merging", ahead: 1}.draw())
 
 	if got != "● merging ↑1" {
 		t.Errorf("expected the operation and the divergence, got %q", got)
@@ -144,7 +144,7 @@ func TestDrawingNamesTheOperationOverAConflict(t *testing.T) {
 }
 
 func TestDrawingSaysAConflictWithNoOperationIsConflicted(t *testing.T) {
-	got := style.Plain(tree{isConflicted: true, isDirty: true}.draw())
+	got := style.Strip(tree{isConflicted: true, isDirty: true}.draw())
 
 	if got != "● conflicted" {
 		t.Errorf("expected a bare conflict to be named, got %q", got)
@@ -152,7 +152,7 @@ func TestDrawingSaysAConflictWithNoOperationIsConflicted(t *testing.T) {
 }
 
 func TestDrawingShowsOnlyTheMarkForAQuietTree(t *testing.T) {
-	if got := style.Plain(tree{isDirty: true}.draw()); got != "●" {
+	if got := style.Strip(tree{isDirty: true}.draw()); got != "●" {
 		t.Errorf("expected only the mark, got %q", got)
 	}
 }
@@ -196,12 +196,12 @@ func TestEveryOperationIsFoundByItsMarker(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if got := operationIn(gitDir); got != want {
+		if got := detectOperation(gitDir); got != want {
 			t.Errorf("%s: expected %q, got %q", marker, want, got)
 		}
 	}
 
-	if got := operationIn(t.TempDir()); got != "" {
+	if got := detectOperation(t.TempDir()); got != "" {
 		t.Errorf("expected no operation in an idle repository, got %q", got)
 	}
 }
@@ -222,13 +222,13 @@ func TestTheSegmentOutsideARepositoryLooksAgainOnlyAtItsRate(t *testing.T) {
 	instance := build(t, t.TempDir(), "rate = \"1h\"\n")
 	at := time.Now()
 
-	if got := instance.NextRefresh(segment.Phase{At: at}); !got.Equal(at) {
+	if got := instance.GetNextRefresh(segment.Phase{At: at}); !got.Equal(at) {
 		t.Errorf("expected a segment never drawn to be drawn at once, got %s", got.Sub(at))
 	}
 
 	instance.Render(segment.Context{})
 
-	if got := instance.NextRefresh(segment.Phase{At: at}); got.Sub(at) < 59*time.Minute {
+	if got := instance.GetNextRefresh(segment.Phase{At: at}); got.Sub(at) < 59*time.Minute {
 		t.Errorf("expected the rate to pace the next look outside a repository, got %s", got.Sub(at))
 	}
 }
@@ -316,7 +316,7 @@ func TestTheDefaultRefreshWaitsTenSecondsAfterReadingGit(testContext *testing.T)
 	isolateGit(testContext)
 
 	instance := build(testContext, repository(testContext, "git init -q -b main\n"), "")
-	instance.read(gitrepo.Dir(instance.workspaceDir))
+	instance.read(gitrepo.ResolveDir(instance.workspaceDir))
 	if !instance.isRead || instance.isFailed {
 		testContext.Fatal("expected the default segment to read the Git repository")
 	}
@@ -324,7 +324,7 @@ func TestTheDefaultRefreshWaitsTenSecondsAfterReadingGit(testContext *testing.T)
 
 	for _, isRunning := range []bool{false, true} {
 		phase := segment.Phase{At: instance.readAt, IsRunning: isRunning}
-		if delay := instance.NextRefresh(phase).Sub(instance.readAt); delay != 10*time.Second {
+		if delay := instance.GetNextRefresh(phase).Sub(instance.readAt); delay != 10*time.Second {
 			testContext.Errorf("expected a ten-second refresh interval, got %s", delay)
 		}
 	}
@@ -336,7 +336,7 @@ func TestTheSegmentAsksForARedrawOnceItHasRead(t *testing.T) {
 	instance := build(t, repository(t, "git init -q -b main\n"), "rate = \"1h\"\n")
 	at := time.Now()
 
-	if got := instance.NextRefresh(segment.Phase{At: at}); !got.Equal(at) {
+	if got := instance.GetNextRefresh(segment.Phase{At: at}); !got.Equal(at) {
 		t.Errorf("expected a status never read to be read at once, got %s", got.Sub(at))
 	}
 
@@ -344,19 +344,19 @@ func TestTheSegmentAsksForARedrawOnceItHasRead(t *testing.T) {
 	instance.isReading = true
 	instance.mutex.Unlock()
 
-	if got := instance.NextRefresh(segment.Phase{At: at}); !got.Equal(at.Add(readingInterval)) {
+	if got := instance.GetNextRefresh(segment.Phase{At: at}); !got.Equal(at.Add(readingInterval)) {
 		t.Errorf("expected a reading in flight to be looked in on shortly, got %s", got.Sub(at))
 	}
 
-	instance.read(gitrepo.Dir(instance.workspaceDir))
+	instance.read(gitrepo.ResolveDir(instance.workspaceDir))
 
-	if got := instance.NextRefresh(segment.Phase{At: at}); !got.Equal(at) {
+	if got := instance.GetNextRefresh(segment.Phase{At: at}); !got.Equal(at) {
 		t.Errorf("expected a fresh reading to be drawn at once, got %s", got.Sub(at))
 	}
 
 	instance.Render(segment.Context{})
 
-	if got := instance.NextRefresh(segment.Phase{At: at}); got.Sub(at) < 59*time.Minute {
+	if got := instance.GetNextRefresh(segment.Phase{At: at}); got.Sub(at) < 59*time.Minute {
 		t.Errorf("expected the rate to pace the next reading, got %s", got.Sub(at))
 	}
 }
@@ -398,7 +398,7 @@ func TestGitRunsUnderAReadOnlyPolicy(t *testing.T) {
 
 	workspaceDir := repository(t, "git init -q -b main\n")
 	runner := &observedRunner{inner: testexec.New()}
-	if _, err := readTree(runner, workspaceDir, gitrepo.Dir(workspaceDir)); err != nil {
+	if _, err := readTree(runner, workspaceDir, gitrepo.ResolveDir(workspaceDir)); err != nil {
 		t.Fatal(err)
 	}
 
@@ -425,7 +425,7 @@ func TestAWorktreeCanReadItsCommonMetadata(t *testing.T) {
 		t.Fatalf("failed to add a worktree: %s\n%s", err, output)
 	}
 
-	paths := readablePaths(worktreeDir, gitrepo.Dir(worktreeDir))
+	paths := listReadablePaths(worktreeDir, gitrepo.ResolveDir(worktreeDir))
 	if !slices.Contains(paths, filepath.Join(mainDir, ".git")) {
 		t.Errorf("expected the common metadata to be readable, got %v", paths)
 	}

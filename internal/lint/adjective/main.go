@@ -124,12 +124,12 @@ func main() {
 
 func analyse(file runner.File) []runner.Diagnostic {
 	var diagnostics []runner.Diagnostic
-	for _, name := range declaredNames(file.Syntax) {
-		parts := words(name.Name)
+	for _, name := range listDeclaredNames(file.Syntax) {
+		parts := splitWords(name.Name)
 		if len(parts) != 1 {
 			continue
 		}
-		tense, isParticiple := participleTense(parts[0])
+		tense, isParticiple := detectParticipleTense(parts[0])
 		if !isParticiple {
 			continue
 		}
@@ -140,7 +140,7 @@ func analyse(file runner.File) []runner.Diagnostic {
 	return diagnostics
 }
 
-func participleTense(word string) (string, bool) {
+func detectParticipleTense(word string) (string, bool) {
 	if slices.Contains(irregularParticiples, word) {
 		return pastTense, true
 	}
@@ -153,7 +153,7 @@ func participleTense(word string) (string, bool) {
 	return "", false
 }
 
-func declaredNames(file *ast.File) []*ast.Ident {
+func listDeclaredNames(file *ast.File) []*ast.Ident {
 	var names []*ast.Ident
 	add := func(candidates ...*ast.Ident) {
 		for _, name := range candidates {
@@ -205,7 +205,7 @@ func isBooleanType(expression ast.Expr) bool {
 	return isIdentifier && identifier.Name == "bool"
 }
 
-func words(name string) []string {
+func splitWords(name string) []string {
 	var found []string
 	var current []rune
 

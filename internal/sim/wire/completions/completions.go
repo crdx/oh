@@ -6,27 +6,27 @@ import (
 
 const Done = "[DONE]"
 
-func chunk(delta string) string {
+func encodeChunk(delta string) string {
 	return `{"object":"chat.completion.chunk","choices":[{"index":0,"delta":` + delta + `}]}`
 }
 
-func Answer(text string) string {
-	return chunk(fmt.Sprintf(`{"role":"assistant","content":%q}`, text))
+func EncodeAnswer(text string) string {
+	return encodeChunk(fmt.Sprintf(`{"role":"assistant","content":%q}`, text))
 }
 
-func Thought(text string) string {
-	return chunk(fmt.Sprintf(`{"role":"assistant","reasoning_content":%q}`, text))
+func EncodeThought(text string) string {
+	return encodeChunk(fmt.Sprintf(`{"role":"assistant","reasoning_content":%q}`, text))
 }
 
-func Call(index int, id string, name string, arguments string) string {
-	return chunk(fmt.Sprintf(
+func EncodeCall(index int, id string, name string, arguments string) string {
+	return encodeChunk(fmt.Sprintf(
 		`{"tool_calls":[{"index":%d,"id":%q,"type":"function",`+
 			`"function":{"name":%q,"arguments":%q}}]}`,
 		index, id, name, arguments,
 	))
 }
 
-func Usage(promptTokens int, cachedTokens int) string {
+func EncodeUsage(promptTokens int, cachedTokens int) string {
 	return fmt.Sprintf(
 		`{"object":"chat.completion.chunk","choices":[],"usage":{"prompt_tokens":%d,`+
 			`"completion_tokens":42,`+
@@ -49,6 +49,6 @@ const (
 	AskedTools = "tool_calls"
 )
 
-func Error(message string) string {
+func EncodeError(message string) string {
 	return fmt.Sprintf(`{"error":{"message":%q}}`, message)
 }

@@ -128,12 +128,12 @@ func weather() tool.Tool {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up")},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
 		},
 		func(arguments weatherArguments) tool.CallRendering {
 			return tool.CallRendering{Subject: arguments.City}
 		},
-	).Plain(func(context.Context, weatherArguments) (string, error) { return "raining", nil })
+	).RunPlain(func(context.Context, weatherArguments) (string, error) { return "raining", nil })
 }
 
 const stoppedMessage = "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"usage\":" +
@@ -261,21 +261,21 @@ func TestToolsAreMeasuredInTheWireFormatTheModelIsAskedThrough(t *testing.T) {
 	tools := []tool.Tool{weather()}
 
 	for wire, want := range map[agent.Wire]string{
-		agent.CompletionsWire: chatcompletions.ToolsText(tools),
-		agent.ResponsesWire:   responses.ToolsText(tools),
-		agent.MessagesWire:    messages.ToolsText(tools),
+		agent.CompletionsWire: chatcompletions.FormatTools(tools),
+		agent.ResponsesWire:   responses.FormatTools(tools),
+		agent.MessagesWire:    messages.FormatTools(tools),
 	} {
 		client, err := opencodego.New("http://somewhere/v1/chat/completions", "secret", "model", wire, "high", 64_000)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		if got := client.ToolsText(tools); got != want {
+		if got := client.FormatTools(tools); got != want {
 			t.Errorf("%s: got %s, want %s", wire, got, want)
 		}
 	}
 
-	if chatcompletions.ToolsText(tools) == responses.ToolsText(tools) {
+	if chatcompletions.FormatTools(tools) == responses.FormatTools(tools) {
 		t.Error("expected the two wire formats to measure a tool differently")
 	}
 }

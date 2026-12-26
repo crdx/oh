@@ -20,16 +20,16 @@ func isShortcutHelpKey(keypress key.Key) bool {
 func (self *App) openShortcutHelp() {
 	self.layers.Open(document.New(document.Content{
 		Title: tr.ShortcutHelpTitle,
-		Body:  document.Sections(self.keyboardShortcuts()...),
+		Body:  document.BuildSections(self.buildKeyboardShortcuts()...),
 	}), shortcutHelpOrigin)
 }
 
-func (self *App) keyboardShortcuts() []document.Section {
+func (self *App) buildKeyboardShortcuts() []document.Section {
 	var customKeys string
 	if self.mode != nil {
-		customKeys = strings.Join(strings.Split(self.mode.Groups().Flags, ""), ", ")
+		customKeys = strings.Join(strings.Split(self.mode.GetGroups().Flags, ""), ", ")
 	}
-	reference := tr.KeyboardShortcuts(self.experimental.IsEnabled(experimental.EnterInterrupts), customKeys)
+	reference := tr.ListKeyboardShortcuts(self.experimental.IsEnabled(experimental.EnterInterrupts), customKeys)
 	sections := make([]document.Section, len(reference))
 	for i, group := range reference {
 		section := &sections[i]

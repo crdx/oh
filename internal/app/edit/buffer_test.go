@@ -56,8 +56,8 @@ func TestTheLengthCountsCharactersRatherThanBytes(t *testing.T) {
 		t.Errorf("Len() = %d, want 8", got)
 	}
 
-	if got := len(self.Runes()); got != 8 {
-		t.Errorf("len(Runes()) = %d, want 8", got)
+	if got := len(self.GetRunes()); got != 8 {
+		t.Errorf("len(GetRunes()) = %d, want 8", got)
 	}
 
 	if got := self.String(); got != "héllo 日本" {

@@ -14,10 +14,10 @@ func TestSectionsWrapValuesWithoutLosingTheirColumns(t *testing.T) {
 	commands := Section{Heading: "Commands"}
 	commands.AddLabelledRow("//run <path>", "Read the file and report every difference.")
 	commands.AddLabelledRow("//試", "List the directory.")
-	content := Content{Body: Sections(commands, Section{Heading: "Hidden"}, Section{Heading: "Targets", Rows: [][]string{{"first"}, {"last"}}})}
-	rows := content.Rows(36)
+	content := Content{Body: BuildSections(commands, Section{Heading: "Hidden"}, Section{Heading: "Targets", Rows: [][]string{{"first"}, {"last"}}})}
+	rows := content.RenderRows(36)
 	want := "Commands\n  //run <path>  Read the file and\n                report every\n                difference.\n  //試          List the directory.\n\nTargets\n  first\n  last"
-	if got := style.Plain(strings.Join(rows, "\n")); got != want {
+	if got := style.Strip(strings.Join(rows, "\n")); got != want {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
 	if !strings.Contains(rows[0], style.Info("Commands")) || !strings.Contains(rows[1], style.Normal("//run <path>")) ||
@@ -31,12 +31,12 @@ func TestOneLabelGroupsSeveralDetailsAtAnyWidth(t *testing.T) {
 	section.AddLabelledRow("Tab", "Complete a word")
 	section.Add("", style.Subtle("Choose a suggestion"))
 	section.AddLabelledRow("Escape", "Close")
-	content := Content{Body: Sections(section)}
+	content := Content{Body: BuildSections(section)}
 	for columns, want := range map[int]string{
 		30: "Actions\n  Tab     Complete a word\n          Choose a suggestion\n  Escape  Close",
 		29: "Actions\n  Tab\n    Complete a word\n    Choose a suggestion\n  Escape\n    Close",
 	} {
-		if got := style.Plain(strings.Join(content.Rows(columns), "\n")); got != want {
+		if got := style.Strip(strings.Join(content.RenderRows(columns), "\n")); got != want {
 			t.Errorf("at %d columns got %q, want %q", columns, got, want)
 		}
 	}
@@ -46,11 +46,11 @@ func TestNarrowSectionsStackInsteadOfEliding(t *testing.T) {
 	paths := Section{Heading: "Paths"}
 	paths.Add("rx", "config + temporary", "/reference/一二三/other")
 	paths.Add("r", "system", "/short")
-	content := Content{Body: Sections(paths)}
-	compact := func(body string) string { return strings.Join(strings.Fields(style.Plain(body)), "") }
-	want := compact(strings.Join(content.Rows(0), ""))
+	content := Content{Body: BuildSections(paths)}
+	compact := func(body string) string { return strings.Join(strings.Fields(style.Strip(body)), "") }
+	want := compact(strings.Join(content.RenderRows(0), ""))
 	for columns := 2; columns <= 84; columns++ {
-		rows := content.Rows(columns)
+		rows := content.RenderRows(columns)
 		if compact(strings.Join(rows, "")) != want {
 			t.Fatalf("at %d columns, lost content: %q", columns, rows)
 		}
@@ -69,7 +69,7 @@ func TestLiveSectionsRefreshAndRealign(t *testing.T) {
 		section := Section{FirstColumn: table.Right}
 		section.Add("ab", "one")
 		section.Add(label, "two")
-		return Content{Body: Sections(section)}, nil
+		return Content{Body: BuildSections(section)}, nil
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -91,10 +91,10 @@ func TestLabelledRowsStayNeutralWithoutBlankDetails(t *testing.T) {
 	for _, label := range []string{"/help", "//note", "^X"} {
 		section.AddLabelledRow(label, "")
 	}
-	content := Content{Body: Sections(section)}
+	content := Content{Body: BuildSections(section)}
 	want := strings.Join([]string{style.Normal("/help"), style.Normal("//note"), style.Normal("^X")}, "\n")
 	for _, columns := range []int{10, 80} {
-		if got := strings.Join(content.Rows(columns), "\n"); got != want {
+		if got := strings.Join(content.RenderRows(columns), "\n"); got != want {
 			t.Errorf("at %d columns got %q, want %q", columns, got, want)
 		}
 	}
@@ -103,9 +103,9 @@ func TestLabelledRowsStayNeutralWithoutBlankDetails(t *testing.T) {
 func TestSectionTextKeepsLiteralIndentationAndBlankLines(t *testing.T) {
 	const text = "# Title\n\n    **literal**\ncode: `x`"
 	section := Section{Heading: "Prompt", Document: text}
-	content := Listing("Context", "None", section)
+	content := BuildListing("Context", "None", section)
 	want := "Prompt\n\n" + text
-	if got := style.Plain(strings.Join(content.Rows(20), "\n")); got != want {
+	if got := style.Strip(strings.Join(content.RenderRows(20), "\n")); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -114,9 +114,9 @@ func TestSummaryRowsAndDocumentsUseDistinctSpacing(t *testing.T) {
 	summary := Section{Heading: "System"}
 	summary.Add("instructions")
 	prompt := Section{Heading: "Prompt", Document: "12345678901234\n  indented"}
-	content := Listing("Context", "None", summary, Section{Heading: "Empty"}, prompt)
+	content := BuildListing("Context", "None", summary, Section{Heading: "Empty"}, prompt)
 	want := "System\n  instructions\n\nPrompt\n\n12345678901234\n  indented"
-	if got := style.Plain(strings.Join(content.Rows(14), "\n")); got != want {
+	if got := style.Strip(strings.Join(content.RenderRows(14), "\n")); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

@@ -22,8 +22,8 @@ func presentPreparationNotices(screen *output.Screen, notices string) {
 		return
 	}
 
-	screen.Line(strings.TrimRight(notices, "\r\n"))
+	screen.DrawLine(strings.TrimRight(notices, "\r\n"))
 	if strings.HasSuffix(notices, "\n\n") {
-		screen.Blank()
+		screen.RequestBlank()
 	}
 }

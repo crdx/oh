@@ -75,7 +75,7 @@ type ChildModel struct {
 	Members      []ChildModel
 }
 
-func (self ChildModel) title() string {
+func (self ChildModel) formatTitle() string {
 	if self.Label != "" {
 		return self.Label
 	}
@@ -185,7 +185,7 @@ func New(options Options) (*Manager, error) {
 		options.Now = time.Now
 	}
 	if options.JournalPath == nil {
-		options.JournalPath = func(name string) string { return session.JournalPath(options.Directory, name) }
+		options.JournalPath = func(name string) string { return session.BuildJournalPath(options.Directory, name) }
 	}
 	return &Manager{
 		catalogue:   withDefaultConcurrency(Catalogue{Models: options.Models, Concurrency: options.Concurrency}),
@@ -197,11 +197,11 @@ func New(options Options) (*Manager, error) {
 	}, nil
 }
 
-func (self *Manager) Events() <-chan agent.Event { return self.events }
+func (self *Manager) GetEvents() <-chan agent.Event { return self.events }
 
-func (self *Manager) Activity() <-chan struct{} { return self.activity }
+func (self *Manager) GetActivity() <-chan struct{} { return self.activity }
 
-func (self *Manager) Directory() string { return self.options.Directory }
+func (self *Manager) GetDirectory() string { return self.options.Directory }
 
 func (self *Manager) Restore(events []agent.Event) []agent.Event {
 	self.mutex.Lock()
@@ -218,7 +218,7 @@ func (self *Manager) Restore(events []agent.Event) []agent.Event {
 			current.restoreFact(event)
 		}
 	}
-	finishes := Endings(self.options.Directory, events)
+	finishes := BuildEndings(self.options.Directory, events)
 	for _, finish := range finishes {
 		if current := self.children[finish.Subagent]; current != nil {
 			current.State = subagentrecord.Ended
@@ -248,7 +248,7 @@ func (self *child) restoreFact(event agent.Event) {
 
 var childLifeKinds = []agent.Kind{subagentrecord.Started, subagentrecord.Sent, subagentrecord.Finished}
 
-func Endings(directory string, events []agent.Event) []agent.Event {
+func BuildEndings(directory string, events []agent.Event) []agent.Event {
 	isLive := map[string]bool{}
 	openingMessages := map[string]string{}
 	var order []string
@@ -269,9 +269,9 @@ func Endings(directory string, events []agent.Event) []agent.Event {
 		if !isLive[name] {
 			continue
 		}
-		answer, usage := unfinishedRun(directory, name, openingMessages[name])
-		finishes = append(finishes, subagentrecord.FinishedEvent(
-			name, subagentrecord.Ended, answer, subagentrecord.Failure(unfinishedReason), subagentrecord.Outcome{Usage: usage},
+		answer, usage := readUnfinishedRun(directory, name, openingMessages[name])
+		finishes = append(finishes, subagentrecord.BuildFinishedEvent(
+			name, subagentrecord.Ended, answer, subagentrecord.BuildFailure(unfinishedReason), subagentrecord.Outcome{Usage: usage},
 		))
 	}
 	return finishes
@@ -279,7 +279,7 @@ func Endings(directory string, events []agent.Event) []agent.Event {
 
 const unfinishedReason = "parent process ended before the subagent completed"
 
-func unfinishedRun(directory string, name string, openingMessage string) (string, *agent.Usage) {
+func readUnfinishedRun(directory string, name string, openingMessage string) (string, *agent.Usage) {
 	storedSession, err := store.Read(directory, name)
 	if err != nil {
 		return "", nil
@@ -303,7 +303,7 @@ func unfinishedRun(directory string, name string, openingMessage string) (string
 			subagentrecord.AddUsage(&usage, *event.Usage)
 		}
 	}
-	return runAnswer(storedSession.Events[start:]), &usage
+	return findRunAnswer(storedSession.Events[start:]), &usage
 }
 
 const answerSeparator = "\n\n"
@@ -315,7 +315,7 @@ var answerBoundaryKinds = []agent.Kind{
 	agent.ToolCallResultEvent,
 }
 
-func runAnswer(events []agent.Event) string {
+func findRunAnswer(events []agent.Event) string {
 	var answers []string
 	lastAnswer := ""
 	lastKind := agent.Kind("")
@@ -338,7 +338,7 @@ func runAnswer(events []agent.Event) string {
 	return strings.Join(answers, answerSeparator)
 }
 
-func closedOver() chan struct{} {
+func buildClosedChannel() chan struct{} {
 	over := make(chan struct{})
 	close(over)
 	return over
@@ -351,7 +351,7 @@ func (self *Manager) Start(ctx context.Context, sharedPrompt string, tasks []sub
 	self.launchMutex.Lock()
 	defer self.launchMutex.Unlock()
 	self.mutex.Lock()
-	isClosed, liveCount, siblings, concurrency := self.closed, self.liveCount(), self.takenNames(), self.catalogue.Concurrency
+	isClosed, liveCount, siblings, concurrency := self.closed, self.countLive(), self.listTakenNames(), self.catalogue.Concurrency
 	self.mutex.Unlock()
 	if isClosed {
 		return "", errors.New("subagent manager is closed")
@@ -404,7 +404,7 @@ func (self *Manager) Start(ctx context.Context, sharedPrompt string, tasks []sub
 		}
 		childModel := selectedModels[index]
 		siblings = append(siblings, name)
-		writer, err := store.CreateNamed(self.options.Directory, name, self.childMeta(workspace, childModel))
+		writer, err := store.CreateNamed(self.options.Directory, name, self.buildChildMeta(workspace, childModel))
 		if err != nil {
 			discard()
 			return "", err
@@ -419,7 +419,7 @@ func (self *Manager) Start(ctx context.Context, sharedPrompt string, tasks []sub
 			Task:        task.Prompt,
 			Intent:      task.Intent,
 			Workspace:   workspace,
-			SessionID:   writer.ID(),
+			SessionID:   writer.GetID(),
 			State:       subagentrecord.Running,
 			StartedAt:   self.options.Now(),
 		}
@@ -437,12 +437,12 @@ func (self *Manager) Start(ctx context.Context, sharedPrompt string, tasks []sub
 	for _, place := range reservations {
 		self.children[place.current.Name] = place.current
 		self.order = append(self.order, place.current.Name)
-		names = append(names, place.current.title())
+		names = append(names, place.current.formatTitle())
 	}
 	self.mutex.Unlock()
 	for _, place := range reservations {
 		current := place.current
-		self.events <- subagentrecord.StartedEvent(current.Name, current.SessionID, current.Task, subagentrecord.Origin{
+		self.events <- subagentrecord.BuildStartedEvent(current.Name, current.SessionID, current.Task, subagentrecord.Origin{
 			Choice:    current.choice,
 			Label:     current.label,
 			Workspace: current.Workspace,
@@ -451,7 +451,7 @@ func (self *Manager) Start(ctx context.Context, sharedPrompt string, tasks []sub
 		})
 		place.start()
 	}
-	return "started " + strings.Join(names, ", ") + "; " + self.runningAgainstLimit(), nil
+	return "started " + strings.Join(names, ", ") + "; " + self.formatRunningAgainstLimit(), nil
 }
 
 func (self *Manager) Send(ctx context.Context, name string, message string) (string, error) {
@@ -505,7 +505,7 @@ func (self *Manager) Send(ctx context.Context, name string, message string) (str
 	}
 	self.mutex.Lock()
 	current.choice = *storedSession.Meta.ModelChoice
-	current.selection = recordedSelection(storedSession.Meta)
+	current.selection = buildRecordedSelection(storedSession.Meta)
 	current.State = subagentrecord.Running
 	current.Answer = ""
 	current.Failure = ""
@@ -517,7 +517,7 @@ func (self *Manager) Send(ctx context.Context, name string, message string) (str
 	current.EndedAt = time.Time{}
 	childContext := self.prepare(ctx, current)
 	self.mutex.Unlock()
-	self.events <- subagentrecord.SentEvent(name, message)
+	self.events <- subagentrecord.BuildSentEvent(name, message)
 	self.launch(childContext, current, writer, storedSession, "", message)
 	return "sent to " + name, nil
 }
@@ -548,7 +548,7 @@ func (self *Manager) Broadcast(ctx context.Context, message string) ([]string, e
 	return queuedNames, nil
 }
 
-func (self *Manager) Progress() []Progress {
+func (self *Manager) ListProgress() []Progress {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	progress := make([]Progress, 0, len(self.order))
@@ -596,18 +596,18 @@ func (self *Manager) ReadConversation(name string, refresh func() error) (agent.
 }
 
 func (self *Manager) ListSnapshots() []Snapshot {
-	snapshots, _ := self.snapshots(nil)
+	snapshots, _ := self.collectSnapshots(nil)
 	return snapshots
 }
 
-func (self *Manager) ScratchNote(name string) string {
+func (self *Manager) FormatScratchNote(name string) string {
 	if self == nil || self.options.ScratchNote == nil {
 		return ""
 	}
 	return " (" + self.options.ScratchNote(name) + ")"
 }
 
-func (self *Manager) Alias(name string) string {
+func (self *Manager) GetAlias(name string) string {
 	if self == nil {
 		return ""
 	}
@@ -619,7 +619,7 @@ func (self *Manager) Alias(name string) string {
 	return ""
 }
 
-func (self *Manager) Concurrency() int {
+func (self *Manager) GetConcurrency() int {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	return self.catalogue.Concurrency
@@ -631,20 +631,20 @@ func (self *Manager) Reconfigure(catalogue Catalogue) {
 	self.catalogue = withDefaultConcurrency(catalogue)
 }
 
-func (self *Manager) Models() string {
+func (self *Manager) DescribeModels() string {
 	self.mutex.Lock()
 	models := self.catalogue.Models
 	self.mutex.Unlock()
 	if len(models) == 0 {
 		return noEligibleModels
 	}
-	return modelSelectionGuide + "\n\n" + listedSelections(models)
+	return modelSelectionGuide + "\n\n" + describeSelections(models)
 }
 
-func listedSelections(models []ChildModel) string {
+func describeSelections(models []ChildModel) string {
 	lines := make([]string, 0, len(models))
 	for _, candidate := range models {
-		line := "- " + candidate.title()
+		line := "- " + candidate.formatTitle()
 		if candidate.Description != "" {
 			line += ": " + candidate.Description
 		}
@@ -653,7 +653,7 @@ func listedSelections(models []ChildModel) string {
 	return strings.Join(lines, "\n")
 }
 
-func (self *Manager) LiveSpend() (float64, bool) {
+func (self *Manager) CalculateLiveSpend() (float64, bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	spend, isPriced := 0.0, true
@@ -671,12 +671,12 @@ func (self *Manager) LiveSpend() (float64, bool) {
 	return spend, isPriced
 }
 
-func (self Snapshot) title() string {
-	return subagentrecord.Title(self.Name, self.Alias)
+func (self Snapshot) formatTitle() string {
+	return subagentrecord.FormatTitle(self.Name, self.Alias)
 }
 
 func describe(snapshot Snapshot) string {
-	result := snapshot.title() + ": " + string(snapshot.State)
+	result := snapshot.formatTitle() + ": " + string(snapshot.State)
 	if snapshot.Failure != "" {
 		result += " — " + snapshot.Failure
 	}
@@ -696,7 +696,7 @@ func describeAll(snapshots []Snapshot) string {
 
 func (self *Manager) List() string { return describeAll(self.ListSnapshots()) }
 
-func (self *Manager) Status(names []string) (string, error) {
+func (self *Manager) DescribeStatus(names []string) (string, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	names = self.resolveAll(names)
@@ -715,7 +715,7 @@ func (self *Manager) Status(names []string) (string, error) {
 	return strings.Join(lines, "\n"), nil
 }
 
-func (self *child) modelName() string {
+func (self *child) getModelName() string {
 	if self.selection.Model != "" {
 		return self.selection.String()
 	}
@@ -725,16 +725,16 @@ func (self *child) modelName() string {
 	return ""
 }
 
-func (self *Manager) Output(names []string) (string, error) {
-	snapshots, err := self.snapshots(names)
+func (self *Manager) CollectOutput(names []string) (string, error) {
+	snapshots, err := self.collectSnapshots(names)
 	if err != nil {
 		return "", err
 	}
 	var lines []string
 	for _, snapshot := range snapshots {
-		heading := describe(snapshot) + self.ScratchNote(snapshot.Name)
+		heading := describe(snapshot) + self.FormatScratchNote(snapshot.Name)
 		if !snapshot.State.IsLive() {
-			if attestation := self.attestation(snapshot.Name); attestation != "" {
+			if attestation := self.formatAttestation(snapshot.Name); attestation != "" {
 				heading += "\n" + attestation
 			}
 			heading += "\njournal: " + self.options.JournalPath(snapshot.Name)
@@ -764,7 +764,7 @@ func (self *Manager) Stop(names []string) (string, error) {
 func (self *Manager) StopLosing(withdrawnCaps caps.Set) []string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	reason := subagentrecord.Withdrawal(withdrawnCaps)
+	reason := subagentrecord.FormatWithdrawal(withdrawnCaps)
 	if reason == "" {
 		return nil
 	}
@@ -808,10 +808,10 @@ func (self *Manager) selectModels(tasks []subagent.Task) ([]ChildModel, error) {
 	selectedModels := make([]ChildModel, len(tasks))
 	for index, task := range tasks {
 		candidate := slices.IndexFunc(models, func(candidate ChildModel) bool {
-			return candidate.title() == task.Model
+			return candidate.formatTitle() == task.Model
 		})
 		if candidate < 0 {
-			return nil, fmt.Errorf("subagents[%d].model %q is not listed; copy one of these selections exactly:\n\n%s", index, task.Model, listedSelections(models))
+			return nil, fmt.Errorf("subagents[%d].model %q is not listed; copy one of these selections exactly:\n\n%s", index, task.Model, describeSelections(models))
 		}
 		selectedModels[index] = models[candidate]
 	}
@@ -858,7 +858,7 @@ func (self *Manager) restoreStart(event agent.Event) {
 	self.children[event.Subagent] = &child{
 		choice:    origin.Choice,
 		label:     origin.Label,
-		selection: self.storedSelection(event.Subagent, event.ID),
+		selection: self.readStoredSelection(event.Subagent, event.ID),
 		Name:      event.Subagent,
 		Alias:     origin.Alias,
 		Task:      event.Text,
@@ -866,20 +866,20 @@ func (self *Manager) restoreStart(event agent.Event) {
 		Workspace: origin.Workspace,
 		SessionID: event.ID,
 		State:     subagentrecord.Running,
-		over:      closedOver(),
+		over:      buildClosedChannel(),
 	}
 	self.order = append(self.order, event.Subagent)
 }
 
-func (self *Manager) storedSelection(name string, sessionID string) model.Selection {
+func (self *Manager) readStoredSelection(name string, sessionID string) model.Selection {
 	head, err := store.ReadHead(self.options.Directory, name)
 	if err != nil || head.ID != sessionID {
 		return model.Selection{}
 	}
-	return recordedSelection(head.Meta)
+	return buildRecordedSelection(head.Meta)
 }
 
-func (self *Manager) childMeta(workspace string, childModel ChildModel) store.Meta {
+func (self *Manager) buildChildMeta(workspace string, childModel ChildModel) store.Meta {
 	meta := self.options.Meta
 	meta.WorkspaceDir = workspace
 	meta.Provider = childModel.Selection.Provider
@@ -893,7 +893,7 @@ func (self *Manager) childMeta(workspace string, childModel ChildModel) store.Me
 	return meta
 }
 
-func (self *Manager) liveCount() int {
+func (self *Manager) countLive() int {
 	count := 0
 	for _, current := range self.children {
 		if current.State.IsLive() {
@@ -924,7 +924,7 @@ func (self *Manager) run(ctx context.Context, current *child, writer *store.Writ
 	defer self.workers.Done()
 	defer current.cancel()
 	answer, err := self.converse(ctx, current, writer, storedSession, sharedPrompt, message)
-	state, failure := self.outcome(ctx, current, err)
+	state, failure := self.resolveOutcome(ctx, current, err)
 	self.recordOutcome(writer, current, state, failure)
 	_ = writer.Close()
 
@@ -935,7 +935,7 @@ func (self *Manager) run(ctx context.Context, current *child, writer *store.Writ
 	endedAt := self.options.Now()
 	timeTaken := endedAt.Sub(current.StartedAt)
 	self.mutex.Unlock()
-	self.events <- subagentrecord.FinishedEvent(current.Name, state, answer, failure, subagentrecord.Outcome{Usage: &usage, TimeTaken: timeTaken})
+	self.events <- subagentrecord.BuildFinishedEvent(current.Name, state, answer, failure, subagentrecord.Outcome{Usage: &usage, TimeTaken: timeTaken})
 	self.eventMutex.Unlock()
 
 	self.mutex.Lock()
@@ -949,7 +949,7 @@ func (self *Manager) run(ctx context.Context, current *child, writer *store.Writ
 }
 
 func (self *Manager) converse(ctx context.Context, current *child, writer *store.Writer, storedSession *store.Session, sharedPrompt string, message string) (string, error) {
-	scratchRoot, err := self.childScratch(current.Name)
+	scratchRoot, err := self.openChildScratch(current.Name)
 	if err != nil {
 		return "", err
 	}
@@ -970,13 +970,13 @@ func (self *Manager) converse(ctx context.Context, current *child, writer *store
 		Selection:       current.selection,
 		Workspace:       current.Workspace,
 		Caps:            current.caps,
-		Directory:       session.Dir(self.options.Directory, current.Name),
+		Directory:       session.BuildDir(self.options.Directory, current.Name),
 		Scratch:         filepath.Join(self.options.Scratch, ScratchName, current.Name),
 		ScratchRoot:     scratchRoot,
 		SharedPrompt:    sharedPrompt,
 		ModelPrompt:     current.modelPrompt,
 		SystemPrompt:    systemPrompt,
-		Observer:        writer.Observer(),
+		Observer:        writer.GetObserver(),
 		EnsurePersisted: writer.EnsurePersisted,
 		MessageParent: func(_ context.Context, message string) error {
 			return self.messageParent(current, message)
@@ -1015,7 +1015,7 @@ func (self *Manager) converse(ctx context.Context, current *child, writer *store
 			}
 			runEvents = append(runEvents, *update.Event)
 			if err := self.recordUpdate(current, update, recorder); err != nil {
-				return runAnswer(runEvents), err
+				return findRunAnswer(runEvents), err
 			}
 		}
 		if streamError != nil || ctx.Err() != nil {
@@ -1031,14 +1031,14 @@ func (self *Manager) converse(ctx context.Context, current *child, writer *store
 		message = queuedMessage
 	}
 	if ctx.Err() != nil {
-		worker.Agent.AddNotes([]agent.Note{{Kind: agent.InterruptionNote, Text: self.interruptionNote(ctx, current)}})
+		worker.Agent.AddNotes([]agent.Note{{Kind: agent.InterruptionNote, Text: self.formatInterruptionNote(ctx, current)}})
 	}
 	if items, err := worker.Agent.Dump(); err == nil {
 		if err := recorder.StoreItems(items); err == nil {
 			_ = recorder.CompleteTurn(session.TurnSummary{Took: time.Since(startedAt)})
 		}
 	}
-	return runAnswer(runEvents), streamError
+	return findRunAnswer(runEvents), streamError
 }
 
 const (
@@ -1054,7 +1054,7 @@ func (self *Manager) recordUpdate(current *child, update agent.Update, recorder 
 	defer current.conversationMutex.Unlock()
 	self.markActivity(current, update)
 	self.count(current, *update.Event)
-	return recorder.Event(*update.Event)
+	return recorder.RecordEvent(*update.Event)
 }
 
 func (self *Manager) resetLiveActivity(current *child) {
@@ -1101,7 +1101,7 @@ func captureLiveActivity(current *child, update agent.Update) {
 		return
 	}
 	current.prose.Reset()
-	if text := liveEventText(*update.Event); text != "" {
+	if text := formatLiveEvent(*update.Event); text != "" {
 		appendLiveActivity(current, update.Event.Kind, text, true)
 	}
 }
@@ -1120,7 +1120,7 @@ func appendLiveActivity(current *child, kind agent.Kind, text string, isNewBlock
 	current.liveActivity = appendByteTail(current.liveActivity, text, liveActivityBytes)
 }
 
-func liveEventText(event agent.Event) string {
+func formatLiveEvent(event agent.Event) string {
 	switch event.Kind { //nolint:exhaustive // Every other kind has no live activity.
 	case agent.ToolCallRequestEvent:
 		detail := event.Intent
@@ -1130,49 +1130,49 @@ func liveEventText(event agent.Event) string {
 		if detail == "" {
 			detail = event.Arguments
 		}
-		return activityLine("calling "+activityToolName(event.Name), detail)
+		return formatActivityLine("calling "+formatActivityToolName(event.Name), detail)
 	case agent.ToolCallResultEvent:
-		return liveToolResultText(event)
+		return formatLiveToolResult(event)
 	case agent.RetryingEvent:
 		return agent.FailurePartsOf(event).After("retry")
 	case agent.FailureEvent:
 		return agent.FailurePartsOf(event).After("error")
 	case agent.InterruptionEvent:
-		return activityLine("interrupted", event.Text)
+		return formatActivityLine("interrupted", event.Text)
 	default:
 		return ""
 	}
 }
 
-func liveToolResultText(event agent.Event) string {
-	name := activityToolName(event.Name)
+func formatLiveToolResult(event agent.Event) string {
+	name := formatActivityToolName(event.Name)
 	if event.Failure != nil {
-		return activityLine("error from "+name, agent.FailureText(event))
+		return formatActivityLine("error from "+name, agent.FormatFailure(event))
 	}
 	switch event.Status {
 	case agent.SuccessStatus:
 		return name + " completed"
 	case agent.ErrorStatus:
-		return activityLine("error from "+name, event.Text)
+		return formatActivityLine("error from "+name, event.Text)
 	case agent.CancelledStatus:
-		return activityLine(name+" cancelled", event.Text)
+		return formatActivityLine(name+" cancelled", event.Text)
 	case agent.WarningStatus:
-		return activityLine("warning from "+name, event.Text)
+		return formatActivityLine("warning from "+name, event.Text)
 	case agent.InfoStatus:
-		return activityLine("update from "+name, event.Text)
+		return formatActivityLine("update from "+name, event.Text)
 	default:
-		return activityLine("result from "+name, event.Text)
+		return formatActivityLine("result from "+name, event.Text)
 	}
 }
 
-func activityToolName(name string) string {
+func formatActivityToolName(name string) string {
 	if name == "" {
 		return "tool"
 	}
 	return name
 }
 
-func activityLine(label string, detail string) string {
+func formatActivityLine(label string, detail string) string {
 	if detail == "" {
 		return label
 	}
@@ -1205,27 +1205,27 @@ func (self *Manager) count(current *child, event agent.Event) {
 	}
 }
 
-func (self *Manager) childScratch(name string) (*os.Root, error) {
+func (self *Manager) openChildScratch(name string) (*os.Root, error) {
 	if err := self.scratchRoot.Mkdir(name, 0o700); err != nil && !errors.Is(err, os.ErrExist) {
 		return nil, err
 	}
 	return self.scratchRoot.OpenRoot(name)
 }
 
-func (self *Manager) outcome(ctx context.Context, current *child, err error) (subagentrecord.State, *agent.Failure) {
+func (self *Manager) resolveOutcome(ctx context.Context, current *child, err error) (subagentrecord.State, *agent.Failure) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	switch {
 	case errors.Is(ctx.Err(), context.DeadlineExceeded):
-		return subagentrecord.Failed, subagentrecord.Failure("ran longer than " + maxChildLife.String())
+		return subagentrecord.Failed, subagentrecord.BuildFailure("ran longer than " + maxChildLife.String())
 	case ctx.Err() != nil && current.State == subagentrecord.Stopping:
 		return subagentrecord.Stopped, nil
 	case ctx.Err() != nil && self.closed:
-		return subagentrecord.Ended, subagentrecord.Failure("parent session closed")
+		return subagentrecord.Ended, subagentrecord.BuildFailure("parent session closed")
 	case ctx.Err() != nil:
 		return subagentrecord.Stopped, nil
 	case err != nil:
-		return subagentrecord.Failed, agent.FailureFrom(err)
+		return subagentrecord.Failed, agent.BuildFailure(err)
 	}
 	return subagentrecord.Done, nil
 }
@@ -1233,14 +1233,14 @@ func (self *Manager) outcome(ctx context.Context, current *child, err error) (su
 func (self *Manager) recordOutcome(writer *store.Writer, current *child, state subagentrecord.State, failure *agent.Failure) {
 	switch state {
 	case subagentrecord.Failed:
-		_ = writer.Event(agent.Event{Kind: agent.FailureEvent, Failure: failure})
+		_ = writer.RecordEvent(agent.Event{Kind: agent.FailureEvent, Failure: failure})
 	case subagentrecord.Stopped:
 		self.mutex.Lock()
 		reason := current.stopReason
 		self.mutex.Unlock()
-		_ = writer.Event(agent.Event{Kind: agent.InterruptionEvent, Text: reason})
+		_ = writer.RecordEvent(agent.Event{Kind: agent.InterruptionEvent, Text: reason})
 	case subagentrecord.Ended:
-		_ = writer.Event(interrupt.Event(interrupt.SessionClose))
+		_ = writer.RecordEvent(interrupt.BuildEvent(interrupt.SessionClose))
 	case subagentrecord.Running, subagentrecord.Stopping, subagentrecord.Done:
 	}
 }
@@ -1268,7 +1268,7 @@ func (self *Manager) resolveAll(names []string) []string {
 	return childNames
 }
 
-func (self *Manager) takenNames() []string {
+func (self *Manager) listTakenNames() []string {
 	names := slices.Clone(self.order)
 	for _, childName := range self.order {
 		if alias := self.children[childName].Alias; alias != "" {
@@ -1281,7 +1281,7 @@ func (self *Manager) takenNames() []string {
 func (self *Manager) refuseTakenAliases(tasks []subagent.Task) error {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	storedNames, _ := session.StoredNames(self.options.Directory)
+	storedNames, _ := session.ListStoredNames(self.options.Directory)
 	seen := make(map[string]int, len(tasks))
 	for index, task := range tasks {
 		if task.Alias == "" {
@@ -1307,7 +1307,7 @@ func (self *Manager) requireKnown(names []string) error {
 	return nil
 }
 
-func (self *Manager) snapshots(names []string) ([]Snapshot, error) {
+func (self *Manager) collectSnapshots(names []string) ([]Snapshot, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	names = self.resolveAll(names)
@@ -1325,31 +1325,31 @@ func (self *Manager) snapshots(names []string) ([]Snapshot, error) {
 }
 
 func tellModeChange(worker *agent.Agent, recorder *record.Recorder, events []agent.Event, currentCaps caps.Set) error {
-	lastCaps, isRecorded := caps.LastRecordedMode(events)
+	lastCaps, isRecorded := caps.FindLastRecordedMode(events)
 	if isRecorded && lastCaps == currentCaps {
 		return nil
 	}
-	event := caps.ModeToggleEvent(lastCaps^currentCaps, currentCaps)
+	event := caps.BuildModeToggleEvent(lastCaps^currentCaps, currentCaps)
 	if !isRecorded {
-		event = caps.ModeEvent(currentCaps)
+		event = caps.BuildModeEvent(currentCaps)
 	}
-	if notices, isSaid := caps.ModeNotice(event); isSaid {
+	if notices, isSaid := caps.FormatModeNotices(event); isSaid {
 		worker.AddNotes([]agent.Note{{Kind: agent.EnvironmentNote, Text: strings.Join(notices, "\n")}})
 	}
-	return recorder.Event(event)
+	return recorder.RecordEvent(event)
 }
 
 func (self *Manager) begin(worker Worker, writer *store.Writer, recorder *record.Recorder, current *child, _ *store.Session) error {
-	meta := self.childMeta(current.Workspace, ChildModel{Choice: current.choice, Selection: current.selection})
+	meta := self.buildChildMeta(current.Workspace, ChildModel{Choice: current.choice, Selection: current.selection})
 	meta.SystemPrompt = worker.SystemPrompt
 	meta.ToolDefinitions = store.FreezeTools(worker.Tools)
 	for _, offeredTool := range worker.Tools {
-		meta.Tools = append(meta.Tools, offeredTool.Name())
+		meta.Tools = append(meta.Tools, offeredTool.GetName())
 	}
 	if err := writer.SetMeta(meta); err != nil {
 		return err
 	}
-	return recorder.Event(caps.ModeEvent(current.caps))
+	return recorder.RecordEvent(caps.BuildModeEvent(current.caps))
 }
 
 func resume(worker Worker, _ *store.Writer, recorder *record.Recorder, current *child, storedSession *store.Session) error {
@@ -1361,10 +1361,10 @@ func resume(worker Worker, _ *store.Writer, recorder *record.Recorder, current *
 	}
 	recorder.Resume(len(storedSession.Items))
 	for _, change := range worker.Changes {
-		if notices, isSaid := toolset.AvailabilityNotice(change); isSaid {
+		if notices, isSaid := toolset.FormatAvailabilityNotices(change); isSaid {
 			worker.Agent.AddNotes([]agent.Note{{Kind: agent.EnvironmentNote, Text: strings.Join(notices, "\n")}})
 		}
-		if err := recorder.Event(change); err != nil {
+		if err := recorder.RecordEvent(change); err != nil {
 			return err
 		}
 	}
@@ -1381,7 +1381,7 @@ func (self *Manager) refuseSend(name string, current *child) error {
 		return fmt.Errorf("%s is stopping, so it cannot take a message", name)
 	case current.State.IsLive():
 		return fmt.Errorf("%s is still running; wait for it before sending it anything", name)
-	case self.liveCount()+1 > self.catalogue.Concurrency:
+	case self.countLive()+1 > self.catalogue.Concurrency:
 		return fmt.Errorf("at most %d subagents may run at once", self.catalogue.Concurrency)
 	}
 	return nil
@@ -1420,14 +1420,14 @@ func (self *Manager) launch(
 
 func (self *Manager) pickName(siblings []string) (string, error) {
 	siblings = slices.Clone(siblings)
-	if storedNames, err := session.StoredNames(self.options.Directory); err == nil {
+	if storedNames, err := session.ListStoredNames(self.options.Directory); err == nil {
 		siblings = append(siblings, storedNames...)
 	}
-	return session.ChildName(self.options.Parent, siblings, self.options.PickName)
+	return session.PickChildName(self.options.Parent, siblings, self.options.PickName)
 }
 
-func (self *Manager) interruptionNote(ctx context.Context, current *child) string {
-	state, _ := self.outcome(ctx, current, nil)
+func (self *Manager) formatInterruptionNote(ctx context.Context, current *child) string {
+	state, _ := self.resolveOutcome(ctx, current, nil)
 	self.mutex.Lock()
 	reason := current.stopReason
 	self.mutex.Unlock()
@@ -1435,7 +1435,7 @@ func (self *Manager) interruptionNote(ctx context.Context, current *child) strin
 	case subagentrecord.Ended:
 		reason = "parent session closed"
 	case subagentrecord.Failed:
-		reason = "ran longer than " + util.CompactDuration(maxChildLife)
+		reason = "ran longer than " + util.FormatCompactDuration(maxChildLife)
 	case subagentrecord.Running, subagentrecord.Stopping, subagentrecord.Stopped, subagentrecord.Done:
 	}
 	if reason == "" {
@@ -1444,7 +1444,7 @@ func (self *Manager) interruptionNote(ctx context.Context, current *child) strin
 	return "Turn stopped (" + reason + ")."
 }
 
-func recordedSelection(meta store.Meta) model.Selection {
+func buildRecordedSelection(meta store.Meta) model.Selection {
 	return model.Selection{Provider: meta.Provider, Model: meta.Model, Effort: meta.Effort, IsFast: meta.IsFast}
 }
 
@@ -1463,7 +1463,7 @@ func (self *Manager) queue(name string, message string) (bool, <-chan struct{}) 
 	}
 	current.inbox.Add(message)
 	self.mutex.Unlock()
-	self.events <- subagentrecord.SentEvent(name, message)
+	self.events <- subagentrecord.BuildSentEvent(name, message)
 	return true, nil
 }
 
@@ -1476,7 +1476,7 @@ func (self *Manager) messageParent(current *child, message string) error {
 	if !isRunning {
 		return errors.New("you are being stopped, so your parent cannot take a message")
 	}
-	self.events <- subagentrecord.ReceivedEvent(current.Name, message)
+	self.events <- subagentrecord.BuildReceivedEvent(current.Name, message)
 	return nil
 }
 
@@ -1501,11 +1501,11 @@ func (self *Manager) statusOf(current *child) string {
 	}
 	if current.label != "" {
 		parts = append(parts, "as "+current.label)
-	} else if modelName := current.modelName(); modelName != "" {
+	} else if modelName := current.getModelName(); modelName != "" {
 		parts = append(parts, "on "+modelName)
 	}
 	if !current.StartedAt.IsZero() {
-		parts = append(parts, util.Plural(current.toolCalls, "tool call"))
+		parts = append(parts, util.Pluralise(current.toolCalls, "tool call"))
 	}
 	if usage := self.usageOf(current); usage != "" {
 		parts = append(parts, usage)
@@ -1518,12 +1518,12 @@ func (self *Manager) statusOf(current *child) string {
 		status += " (" + strings.Join(parts, "; ") + ")"
 	}
 	if current.State.IsLive() {
-		status += liveActivityStatus(current.liveActivity)
+		status += formatLiveActivityStatus(current.liveActivity)
 	}
 	return status
 }
 
-func liveActivityStatus(activity string) string {
+func formatLiveActivityStatus(activity string) string {
 	activity = strings.Trim(activity, "\n")
 	if strings.TrimSpace(activity) == "" {
 		return ""
@@ -1548,7 +1548,7 @@ func (self *Manager) usageOf(current *child) string {
 	return input + ", " + util.FormatTokens(usage.OutputTokens) + " out"
 }
 
-func (self *Manager) attestation(name string) string {
+func (self *Manager) formatAttestation(name string) string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	current := self.children[name]
@@ -1561,8 +1561,8 @@ func (self *Manager) attestation(name string) string {
 	return "confinement: oh let it write nothing and kept it off the network"
 }
 
-func (self *Manager) runningAgainstLimit() string {
+func (self *Manager) formatRunningAgainstLimit() string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	return fmt.Sprintf("%d/%d subagents running", self.liveCount(), self.catalogue.Concurrency)
+	return fmt.Sprintf("%d/%d subagents running", self.countLive(), self.catalogue.Concurrency)
 }

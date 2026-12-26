@@ -11,7 +11,7 @@ import (
 
 func RefuseHomeWrite(mode *caps.Mode) func(name string) error {
 	return func(name string) error {
-		if !mode.Current().Has(caps.Write) {
+		if !mode.GetCurrent().Has(caps.Write) {
 			return file.ErrReadOnly
 		}
 		return caps.RefuseWrite(mode)(name)
@@ -20,7 +20,7 @@ func RefuseHomeWrite(mode *caps.Mode) func(name string) error {
 
 const homeCacheName = ".cache"
 
-func HomeCacheDirectory(homeDirectory string) string {
+func BuildHomeCacheDirectory(homeDirectory string) string {
 	return filepath.Join(homeDirectory, homeCacheName)
 }
 

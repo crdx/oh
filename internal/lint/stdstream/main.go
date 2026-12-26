@@ -35,7 +35,7 @@ func analyse(file runner.File) []runner.Diagnostic {
 		return nil
 	}
 
-	packageName, isImported := importedName(file.Syntax)
+	packageName, isImported := findImportedName(file.Syntax)
 	if !isImported {
 		return nil
 	}
@@ -56,7 +56,7 @@ func analyse(file runner.File) []runner.Diagnostic {
 	return diagnostics
 }
 
-func importedName(file *ast.File) (string, bool) {
+func findImportedName(file *ast.File) (string, bool) {
 	for _, specification := range file.Imports {
 		path, err := strconv.Unquote(specification.Path.Value)
 		if err != nil || path != "os" {

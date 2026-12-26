@@ -12,9 +12,9 @@ type ApprovalRevocations struct {
 	Broker *approval.Broker
 }
 
-func (self ApprovalRevocations) Targets() []revocation.Target {
+func (self ApprovalRevocations) ListTargets() []revocation.Target {
 	var targets []revocation.Target
-	for _, memory := range self.Broker.Remembered() {
+	for _, memory := range self.Broker.ListRemembered() {
 		targets = append(targets, revocation.Target{Key: memory.Key, Description: tr.ApprovalTarget})
 	}
 	return targets

@@ -35,7 +35,7 @@ type ScopedPathGrant struct {
 	Kind   GrantKind
 }
 
-func PermanentGrants(
+func ListPermanentGrants(
 	workspaceDirectory string,
 	homeDirectory string,
 	paths Paths,
@@ -43,7 +43,7 @@ func PermanentGrants(
 	isYolo bool,
 ) []ScopedPathGrant {
 	isShellGranted := currentCaps.Has(caps.Shell)
-	grants := configuredScopedGrants(paths, isShellGranted)
+	grants := listConfiguredScopedGrants(paths, isShellGranted)
 
 	workspaceAccess := ReadAccess
 	homeAccess := ReadAccess
@@ -60,12 +60,12 @@ func PermanentGrants(
 		ScopedPathGrant{Path: homeDirectory, Access: homeAccess, Kind: PrivateHomeGrant},
 		ScopedPathGrant{
 			Path:   filepath.Join(homeDirectory, ".cache"),
-			Access: ReadAccess | WriteAccess | executableAccess(isShellGranted),
+			Access: ReadAccess | WriteAccess | getExecutableAccess(isShellGranted),
 			Kind:   PrivateCacheGrant,
 		},
 		ScopedPathGrant{
 			Path:   sandbox.TmpDir,
-			Access: ReadAccess | WriteAccess | executableAccess(isShellGranted),
+			Access: ReadAccess | WriteAccess | getExecutableAccess(isShellGranted),
 			Kind:   TemporaryDirectoryGrant,
 		},
 	)
@@ -87,27 +87,27 @@ func PermanentGrants(
 		})
 	}
 
-	for _, path := range sandbox.BaselineReadablePaths() {
+	for _, path := range sandbox.ListBaselineReadablePaths() {
 		if !pathutil.Exists(path) {
 			continue
 		}
 		access := ReadAccess
-		if isShellGranted && slices.Contains(sandbox.BaselineWritablePaths(), path) {
+		if isShellGranted && slices.Contains(sandbox.ListBaselineWritablePaths(), path) {
 			access |= WriteAccess
 		}
-		if isShellGranted && slices.Contains(sandbox.BaselineExecutablePaths(), path) {
+		if isShellGranted && slices.Contains(sandbox.ListBaselineExecutablePaths(), path) {
 			access |= ExecAccess
 		}
 		grants = append(grants, ScopedPathGrant{Path: path, Access: access, Kind: SystemGrant})
 	}
 
-	for _, path := range execPaths(workspaceDirectory, paths.Write...) {
+	for _, path := range listExecPaths(workspaceDirectory, paths.Write...) {
 		if path == workspaceDirectory {
 			continue
 		}
 		grants = append(grants, ScopedPathGrant{
 			Path:   path,
-			Access: ReadAccess | executableAccess(isShellGranted),
+			Access: ReadAccess | getExecutableAccess(isShellGranted),
 			Kind:   ExecutableSearchGrant,
 		})
 	}
@@ -121,10 +121,10 @@ func PermanentGrants(
 	}
 
 	if isShellGranted && !isYolo {
-		for _, path := range sandbox.RuntimeReadablePaths() {
+		for _, path := range sandbox.ListRuntimeReadablePaths() {
 			grants = append(grants, ScopedPathGrant{Path: path, Access: ReadAccess, Kind: RuntimeGrant})
 		}
-		for _, path := range sandbox.RuntimeWritablePaths() {
+		for _, path := range sandbox.ListRuntimeWritablePaths() {
 			grants = append(grants, ScopedPathGrant{
 				Path:   path,
 				Access: ReadAccess | WriteAccess,
@@ -143,8 +143,8 @@ func PermanentGrants(
 	return grants
 }
 
-func configuredScopedGrants(paths Paths, isShellGranted bool) []ScopedPathGrant {
-	configuredGrants := paths.ConfiguredGrants()
+func listConfiguredScopedGrants(paths Paths, isShellGranted bool) []ScopedPathGrant {
+	configuredGrants := paths.ListConfiguredGrants()
 	grants := make([]ScopedPathGrant, 0, len(configuredGrants))
 	for _, grant := range configuredGrants {
 		if !isShellGranted {
@@ -159,20 +159,20 @@ func configuredScopedGrants(paths Paths, isShellGranted bool) []ScopedPathGrant 
 	return grants
 }
 
-func SkillGrants(enabledDirectories []string, sharedDirectories []string, currentCaps caps.Set) []ScopedPathGrant {
+func ListSkillGrants(enabledDirectories []string, sharedDirectories []string, currentCaps caps.Set) []ScopedPathGrant {
 	grants := make([]ScopedPathGrant, 0, len(enabledDirectories))
 	for _, directory := range enabledDirectories {
 		access := ReadAccess
 		if slices.Contains(sharedDirectories, directory) {
 			directory = pathutil.Canonicalise(directory)
-			access |= executableAccess(currentCaps.Has(caps.Shell))
+			access |= getExecutableAccess(currentCaps.Has(caps.Shell))
 		}
 		grants = append(grants, ScopedPathGrant{Path: directory, Access: access, Kind: GlobalSkillGrant})
 	}
 	return grants
 }
 
-func executableAccess(isShellGranted bool) Access {
+func getExecutableAccess(isShellGranted bool) Access {
 	if isShellGranted {
 		return ExecAccess
 	}

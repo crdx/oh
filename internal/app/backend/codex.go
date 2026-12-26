@@ -9,7 +9,7 @@ import (
 const webSearchModel = "gpt-5.6-terra"
 
 func connectCodex(choice model.Choice, selection model.Selection, endpoint string) (*Connection, error) {
-	tokens, address := codexCredentials(endpoint)
+	tokens, address := resolveCodexCredentials(endpoint)
 
 	client, err := codex.New(tokens, choice.ID, selection.Effort)
 	if err != nil {
@@ -23,15 +23,15 @@ func connectCodex(choice model.Choice, selection model.Selection, endpoint strin
 		return nil, err
 	}
 
-	return &Connection{Client: client, ToolsText: codex.ToolsText, Search: search}, nil
+	return &Connection{Client: client, ToolsText: codex.FormatTools, Search: search}, nil
 }
 
-func codexCredentials(endpoint string) (codex.TokenSource, string) {
+func resolveCodexCredentials(endpoint string) (codex.TokenSource, string) {
 	if endpoint != "" {
-		return codex.Static(standInToken, standInToken), endpoint
+		return codex.BuildStatic(standInToken, standInToken), endpoint
 	}
 
-	return codex.StoredCredentials(), codex.Endpoint
+	return codex.OpenStoredCredentials(), codex.Endpoint
 }
 
 func newSearchClient(tokens codex.TokenSource, address string) (*codex.SearchClient, error) {

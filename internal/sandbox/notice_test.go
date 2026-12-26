@@ -14,7 +14,7 @@ func TestAFailureNamesTheExitStatusOrTheSignalThatEndedIt(t *testing.T) {
 		{result: Result{ExitCode: 137}, want: "the command exited with status 137"},
 		{result: Result{ExitCode: 137, Signal: syscall.SIGKILL}, want: "SIGKILL stopped the command"},
 	} {
-		if got := FailureReason(test.result); got != test.want {
+		if got := FormatFailureReason(test.result); got != test.want {
 			t.Errorf("got %q, want %q", got, test.want)
 		}
 	}

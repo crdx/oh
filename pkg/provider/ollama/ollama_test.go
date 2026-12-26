@@ -90,7 +90,7 @@ func TestModelsOffersInstalledToolModelsWithTheirCapabilities(t *testing.T) {
 	}
 	observer := &countingObserver{}
 	client.ObserveHTTP(observer)
-	models, err := client.Models(t.Context())
+	models, err := client.ListModels(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestModelsReportsARefusedListing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = client.Models(t.Context())
+	_, err = client.ListModels(t.Context())
 
 	refused, ok := errors.AsType[*req.StatusError](err)
 	if !ok || refused.Status != http.StatusForbidden {
@@ -131,7 +131,7 @@ func TestModelsReportsARefusedListing(t *testing.T) {
 }
 
 func TestToolsTextDelegatesToChatCompletions(t *testing.T) {
-	if text := ollama.ToolsText(nil); text != "[]" {
+	if text := ollama.FormatTools(nil); text != "[]" {
 		t.Errorf("got empty tools %s", text)
 	}
 }
@@ -170,7 +170,7 @@ type countingObserver struct {
 	requests int
 }
 
-func (self *countingObserver) Start(req.Request) req.ExchangeObserver {
+func (self *countingObserver) OnRequest(req.Request) req.ExchangeObserver {
 	self.requests++
 
 	return nil
@@ -201,7 +201,7 @@ func TestContextWindowUsesOnlyTheSelectedRunner(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got, err := client.ContextWindow(t.Context()); err != nil || got != test.want {
+			if got, err := client.FetchContextWindow(t.Context()); err != nil || got != test.want {
 				t.Fatalf("got %d, %v; want %d", got, err, test.want)
 			}
 		})

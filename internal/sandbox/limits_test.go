@@ -19,7 +19,7 @@ func TestALimitThatIsNotALimitIsRefused(t *testing.T) {
 		{name: "a negative process count", policy: Policy{MaxProcesses: -1}, want: "is not a count"},
 		{name: "a sub-second cpu limit", policy: Policy{MaxCPUTime: time.Millisecond}, want: "no time at all"},
 	} {
-		err := test.policy.sane()
+		err := test.policy.checkSane()
 		if err == nil || !strings.Contains(err.Error(), test.want) {
 			t.Errorf("%s: got %v, want a complaint mentioning %q", test.name, err, test.want)
 		}
@@ -29,24 +29,24 @@ func TestALimitThatIsNotALimitIsRefused(t *testing.T) {
 func TestALimitThatCanBeMetIsAccepted(t *testing.T) {
 	policy := Policy{MaxFileSize: 1024, MaxOpenFiles: 64, MaxProcesses: 64, MaxCPUTime: time.Second}
 
-	if err := policy.sane(); err != nil {
+	if err := policy.checkSane(); err != nil {
 		t.Errorf("got %v, want a policy that can be met", err)
 	}
 }
 
 func TestAScratchCoveringAGrantIsRefusedAndTheScratchItselfIsNot(t *testing.T) {
 	covered := Policy{TmpDir: "/scratch", Read: []string{TmpDir + "/elsewhere"}}
-	if err := covered.reachable(); err == nil || !strings.Contains(err.Error(), "granted but unreachable") {
+	if err := covered.checkReachable(); err == nil || !strings.Contains(err.Error(), "granted but unreachable") {
 		t.Errorf("got %v, want the covered grant to be named", err)
 	}
 
 	itself := Policy{TmpDir: "/scratch", Write: []string{TmpDir}}
-	if err := itself.reachable(); err != nil {
+	if err := itself.checkReachable(); err != nil {
 		t.Errorf("got %v, want the scratch itself to be granted", err)
 	}
 
 	elsewhere := Policy{Read: []string{TmpDir + "/elsewhere"}}
-	if err := elsewhere.reachable(); err != nil {
+	if err := elsewhere.checkReachable(); err != nil {
 		t.Errorf("got %v, want a policy without a scratch to grant what it likes", err)
 	}
 }

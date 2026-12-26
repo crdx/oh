@@ -90,7 +90,7 @@ func TestGoldenEveryLiveChildHasAWindow(t *testing.T) {
 		"light":      style.LightBackground,
 	} {
 		ansiPasses["panel elision on "+paletteName] = func() string {
-			restoreTheme := style.ApplyTheme(style.DefaultTheme())
+			restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 			defer restoreTheme()
 			restoreBackground := style.ReportBackground(background)
 			defer restoreBackground()
@@ -133,9 +133,9 @@ func drawChildWindowCase(t *testing.T, scene childWindowCase, columns int, lines
 			paint.DrawEvent(tallReport("report", scene.reports))
 		}
 		if scene.extraNotice {
-			screen.Line("a separate bot message")
+			screen.DrawLine("a separate bot message")
 		}
-		screen.Footer([]string{"> "}, 0, 2)
+		screen.DrawFooter([]string{"> "}, 0, 2)
 		live = drawn.String()
 
 		for index := range scene.calls {
@@ -163,7 +163,7 @@ func drawChildWindowCase(t *testing.T, scene childWindowCase, columns int, lines
 func tallPanel(t *testing.T, name string, lines int) agent.Event {
 	t.Helper()
 	if lines == 1 {
-		event, err := portgrant.ForwardChangeEvent(portgrant.LocalHost, 3000, []portgrant.Route{{Port: 3000}})
+		event, err := portgrant.BuildForwardChangeEvent(portgrant.LocalHost, 3000, []portgrant.Route{{Port: 3000}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -173,7 +173,7 @@ func tallPanel(t *testing.T, name string, lines int) agent.Event {
 	for index := range output {
 		output[index] = fmt.Sprintf("%s line %d", name, index)
 	}
-	return hostcommand.RanEvent(hostcommand.Result{Command: "just " + name, Output: strings.Join(output, "\n") + "\n"})
+	return hostcommand.BuildRanEvent(hostcommand.Result{Command: "just " + name, Output: strings.Join(output, "\n") + "\n"})
 }
 
 func tallReport(name string, rows int) agent.Event {
@@ -183,5 +183,5 @@ func tallReport(name string, rows int) agent.Event {
 		names[index] = fmt.Sprintf("%s-%d", name, index)
 		reports[index] = subagentrecord.Report{Name: names[index], State: subagentrecord.Done}
 	}
-	return subagentrecord.DeliveryEvent(names, "report", reports)
+	return subagentrecord.BuildDeliveryEvent(names, "report", reports)
 }

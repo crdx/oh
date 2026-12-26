@@ -268,7 +268,7 @@ func TestACommandCompletingItsOwnArgumentsIsToldWhatWasWritten(t *testing.T) {
 	}
 
 	wantCommand := []slash.Completion{{Text: "/task", Label: "/task", TakesArguments: true}}
-	if got := registry.Completions("/ta"); !slices.Equal(got, wantCommand) {
+	if got := registry.ListCompletions("/ta"); !slices.Equal(got, wantCommand) {
 		t.Errorf("got %+v, want %+v", got, wantCommand)
 	}
 }
@@ -325,12 +325,12 @@ func TestACompletionNamesWhatItCompletes(t *testing.T) {
 		{Text: "/conf", Label: "/conf", Description: "Edit the config.", IsFinal: true},
 		{Text: "/copy", Label: "/copy", TakesArguments: true},
 	}
-	if got := registry.Completions("/co"); !slices.Equal(got, want) {
+	if got := registry.ListCompletions("/co"); !slices.Equal(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 
 	wantArguments := []slash.Completion{{Text: "/copy session-name", Label: "session-name"}}
-	if got := registry.Completions("/copy s"); !slices.Equal(got, wantArguments) {
+	if got := registry.ListCompletions("/copy s"); !slices.Equal(got, wantArguments) {
 		t.Errorf("got %+v, want %+v", got, wantArguments)
 	}
 }
@@ -351,12 +351,12 @@ func TestExplicitArgumentUsageAppearsInACompletion(t *testing.T) {
 		{Text: "//required", Label: "//required <args>", TakesArguments: true},
 		{Text: "//targets", Label: "//targets <target>", TakesArguments: true},
 	}
-	if got := registry.Completions("//"); !slices.Equal(got, want) {
+	if got := registry.ListCompletions("//"); !slices.Equal(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 
 	wantUsages := []string{"//optional [<args>]", "//required <args>", "//targets {one|two}"}
-	if got := set.Usages(); !slices.Equal(got, wantUsages) {
+	if got := set.ListUsages(); !slices.Equal(got, wantUsages) {
 		t.Errorf("got usages %v, want %v", got, wantUsages)
 	}
 }
@@ -369,11 +369,11 @@ func assertCompletions(t *testing.T, registry slash.Registry, prefix string, wan
 	}
 
 	var got []string
-	for _, completion := range registry.Completions(prefix) {
+	for _, completion := range registry.ListCompletions(prefix) {
 		got = append(got, completion.Text)
 	}
 	if !slices.Equal(got, wants) {
-		t.Errorf("Completions(%q) got %q, want %q", prefix, got, wants)
+		t.Errorf("ListCompletions(%q) got %q, want %q", prefix, got, wants)
 	}
 }
 
@@ -389,15 +389,15 @@ func TestCommandNameRecognisesRegisteredPrefixes(t *testing.T) {
 		"//unknown":       "//unknown",
 		" //unknown arg ": "//unknown",
 	} {
-		name, found := registry.CommandName(input)
+		name, found := registry.FindCommandName(input)
 		if !found || name != want {
-			t.Errorf("CommandName(%q) got %q and %t", input, name, found)
+			t.Errorf("FindCommandName(%q) got %q and %t", input, name, found)
 		}
 	}
 
 	for _, input := range []string{"", "hello", "not/a/command"} {
-		if name, found := registry.CommandName(input); found {
-			t.Errorf("CommandName(%q) unexpectedly got %q", input, name)
+		if name, found := registry.FindCommandName(input); found {
+			t.Errorf("FindCommandName(%q) unexpectedly got %q", input, name)
 		}
 	}
 }
@@ -409,7 +409,7 @@ func TestUsagesComeFromSetMetadata(t *testing.T) {
 		slash.Command{Name: "test", Run: commandHandler}.WithArguments("quick", "all"),
 	)
 	want := []string{"//add <args>", "//review", "//test {all|quick}"}
-	if got := set.Usages(); !slices.Equal(got, want) {
+	if got := set.ListUsages(); !slices.Equal(got, want) {
 		t.Errorf("got usages %v, want %v", got, want)
 	}
 	wantHelp := []slash.HelpEntry{
@@ -430,7 +430,7 @@ func TestArgumentUsageSummarisesArgumentsThatStillComplete(t *testing.T) {
 	registry := mustRegistry(t, set)
 
 	want := []string{"/open <target>"}
-	if got := set.Usages(); !slices.Equal(got, want) {
+	if got := set.ListUsages(); !slices.Equal(got, want) {
 		t.Errorf("got usages %v, want %v", got, want)
 	}
 
@@ -465,7 +465,7 @@ func TestAnInvocationExpandsOnlyWhenItsCommandCan(t *testing.T) {
 }
 
 func TestUsageErrorIsRecognised(t *testing.T) {
-	err := slash.Usage()
+	err := slash.BuildUsageError()
 	if !slash.IsUsageError(err) {
 		t.Errorf("got %T %q", err, err)
 	}
@@ -473,7 +473,7 @@ func TestUsageErrorIsRecognised(t *testing.T) {
 
 func TestCommandErrorsAreFormattedForFeedback(t *testing.T) {
 	invocation := slash.Invocation{Name: "/copy", Usage: "/copy {session-dir|session-id|session-name}"}
-	if got := slash.FormatError(invocation, slash.Usage()); got != "Usage: /copy {session-dir|session-id|session-name}" {
+	if got := slash.FormatError(invocation, slash.BuildUsageError()); got != "Usage: /copy {session-dir|session-id|session-name}" {
 		t.Errorf("got usage error %q", got)
 	}
 	invocation = slash.Invocation{Name: "/conf", Usage: "/conf"}
@@ -503,7 +503,7 @@ func mustRegistry(t *testing.T, sets ...slash.CommandSet) slash.Registry {
 }
 
 func TestUsageErrorsCanBeWrapped(t *testing.T) {
-	if !slash.IsUsageError(errors.Join(errors.New("wrapper"), slash.Usage())) {
+	if !slash.IsUsageError(errors.Join(errors.New("wrapper"), slash.BuildUsageError())) {
 		t.Error("expected wrapped usage error to be recognised")
 	}
 }
@@ -527,7 +527,7 @@ func TestNothingCompletesWhereNoArgumentMatches(t *testing.T) {
 		}
 	}
 
-	for _, completion := range registry.Completions("/") {
+	for _, completion := range registry.ListCompletions("/") {
 		if completion.Text == "/revoke" && completion.TakesArguments {
 			t.Error("a command listing no arguments claimed to take them")
 		}
@@ -549,7 +549,7 @@ func TestListedChoicesKeepTheirDetailsAndFilterOnlyOnText(t *testing.T) {
 		t.Fatalf("unexpected usage %q", invocation.Usage)
 	}
 	want := []slash.Completion{{Text: "/pick first", Label: "first", Description: "a description"}}
-	if got := registry.Completions("/pick f"); !slices.Equal(got, want) {
+	if got := registry.ListCompletions("/pick f"); !slices.Equal(got, want) {
 		t.Fatalf("filtering matched a description or lost one: %+v", got)
 	}
 	values[0].Detail = "changed"
@@ -557,7 +557,7 @@ func TestListedChoicesKeepTheirDetailsAndFilterOnlyOnText(t *testing.T) {
 		{Text: "/pick first second", Label: "second", Description: "changed"},
 		{Text: "/pick first third", Label: "third"},
 	}
-	if got := registry.Completions("/pick first "); !slices.Equal(got, want) {
+	if got := registry.ListCompletions("/pick first "); !slices.Equal(got, want) {
 		t.Fatalf("got %+v, want %+v", got, want)
 	}
 	if values[0].Text != "second" || len(values) != 3 {

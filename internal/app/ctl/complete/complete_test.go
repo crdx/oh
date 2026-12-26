@@ -32,29 +32,29 @@ func TestOnlyACompletionRequestIsAnsweredAtAll(t *testing.T) {
 }
 
 func TestEveryCommandIsOffered(t *testing.T) {
-	if got := completions(kindCommand, "mod", ""); !slices.Equal(got, []string{"models"}) {
+	if got := listCompletions(kindCommand, "mod", ""); !slices.Equal(got, []string{"models"}) {
 		t.Errorf("got the commands %v", got)
 	}
-	if got := completions(kindCommand, "s", ""); !slices.Equal(got, []string{"sessions"}) {
+	if got := listCompletions(kindCommand, "s", ""); !slices.Equal(got, []string{"sessions"}) {
 		t.Errorf("got the commands %v", got)
 	}
-	if got := completions("nonsense", "", ""); got != nil {
+	if got := listCompletions("nonsense", "", ""); got != nil {
 		t.Errorf("expected nothing for an unknown kind, got %v", got)
 	}
 }
 
 func TestEveryCommandOffersItsOwnOptions(t *testing.T) {
-	got := completions(kindOption, "-", "sessions")
+	got := listCompletions(kindOption, "-", "sessions")
 	if !slices.Contains(got, "-d") || !slices.Contains(got, "--delete") {
 		t.Errorf("expected the sessions flags, got %v", got)
 	}
-	if got := completions(kindOption, "--del", "sessions"); !slices.Equal(got, []string{"--delete"}) {
+	if got := listCompletions(kindOption, "--del", "sessions"); !slices.Equal(got, []string{"--delete"}) {
 		t.Errorf("expected the --delete flag, got %v", got)
 	}
-	if got := completions(kindOption, "-", "check"); !slices.Equal(got, []string{"--dry-run", "--fix", "--help", "-f", "-h", "-n"}) {
+	if got := listCompletions(kindOption, "-", "check"); !slices.Equal(got, []string{"--dry-run", "--fix", "--help", "-f", "-h", "-n"}) {
 		t.Errorf("expected the check flags, got %v", got)
 	}
-	if got := completions(kindOption, "-", "nonsense"); got != nil {
+	if got := listCompletions(kindOption, "-", "nonsense"); got != nil {
 		t.Errorf("expected nothing for an unknown command, got %v", got)
 	}
 }
@@ -115,15 +115,15 @@ func TestAStoredSessionCompletesUntilItIsDeleted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	name := writer.Name()
-	if got := completions(kindSession, "", ""); !slices.Contains(got, name) {
+	name := writer.GetName()
+	if got := listCompletions(kindSession, "", ""); !slices.Contains(got, name) {
 		t.Errorf("expected the stored session to be offered, got %v", got)
 	}
 
@@ -131,7 +131,7 @@ func TestAStoredSessionCompletesUntilItIsDeleted(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := completions(kindSession, "", ""); slices.Contains(got, name) {
+	if got := listCompletions(kindSession, "", ""); slices.Contains(got, name) {
 		t.Errorf("expected the deleted session to be gone, got %v", got)
 	}
 }

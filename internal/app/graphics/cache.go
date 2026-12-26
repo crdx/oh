@@ -66,7 +66,7 @@ func (self *Cache) PlaceFile(path string, size Size, box Box) ([]string, bool) {
 
 	info, err := os.Stat(path)
 	if err != nil {
-		return place(nextImageID(), false, formatPNG, mediumFile, payload, box)
+		return place(allocateImageID(), false, formatPNG, mediumFile, payload, box)
 	}
 
 	key := cacheKey{
@@ -96,7 +96,7 @@ func (self *Cache) Observe(text string) string {
 		}
 		rest = rest[start+len(transmissionStart):]
 
-		imageID := transmittedID(rest)
+		imageID := parseTransmittedID(rest)
 		picture, isKnown := self.pictures[imageID]
 		if !isKnown {
 			continue
@@ -126,7 +126,7 @@ func (self *Cache) ForRedraw(row string) string {
 		if !found {
 			return result.String()
 		}
-		picture := self.pictures[transmittedID(command)]
+		picture := self.pictures[parseTransmittedID(command)]
 		if picture == nil || !picture.isHeld {
 			result.WriteString(transmissionStart)
 			row = command
@@ -154,7 +154,7 @@ func (self *Cache) place(key cacheKey, size Size, format string, medium string, 
 
 func (self *Cache) take(key cacheKey, size Size) (int, bool) {
 	if self == nil {
-		return nextImageID(), false
+		return allocateImageID(), false
 	}
 
 	self.mutex.Lock()
@@ -162,7 +162,7 @@ func (self *Cache) take(key cacheKey, size Size) (int, bool) {
 
 	imageID, isKnown := self.imageIDs[key]
 	if !isKnown {
-		imageID = nextImageID()
+		imageID = allocateImageID()
 		self.imageIDs[key] = imageID
 		self.pictures[imageID] = &terminalPicture{bytes: max(size.Width*size.Height*bytesPerPixel, 0)}
 	}
@@ -178,7 +178,7 @@ func (self *Cache) release(transmissions map[int]bool) string {
 	var deletions strings.Builder
 
 	for self.heldBytes > cacheBudget {
-		imageID, isFound := self.leastRecentlyUsed(transmissions)
+		imageID, isFound := self.findLeastRecentlyUsed(transmissions)
 		if !isFound {
 			break
 		}
@@ -186,13 +186,13 @@ func (self *Cache) release(transmissions map[int]bool) string {
 		picture := self.pictures[imageID]
 		picture.isHeld = false
 		self.heldBytes -= picture.bytes
-		deletions.WriteString(deletion(imageID))
+		deletions.WriteString(encodeDeletion(imageID))
 	}
 
 	return deletions.String()
 }
 
-func (self *Cache) leastRecentlyUsed(transmissions map[int]bool) (int, bool) {
+func (self *Cache) findLeastRecentlyUsed(transmissions map[int]bool) (int, bool) {
 	oldestID := 0
 	oldestUse := 0
 	isFound := false
@@ -209,7 +209,7 @@ func (self *Cache) leastRecentlyUsed(transmissions map[int]bool) (int, bool) {
 	return oldestID, isFound
 }
 
-func transmittedID(command string) int {
+func parseTransmittedID(command string) int {
 	end := strings.IndexAny(command, ";\x1b")
 	if end < 0 {
 		end = len(command)
@@ -227,6 +227,6 @@ func transmittedID(command string) int {
 	return 0
 }
 
-func deletion(imageID int) string {
+func encodeDeletion(imageID int) string {
 	return openCommand + "a=d,d=I,q=2,i=" + strconv.Itoa(imageID) + closeCommand
 }

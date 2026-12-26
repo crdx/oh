@@ -161,7 +161,7 @@ func TestConfiguredPathsAreDisclosedInTheEnvironmentContext(t *testing.T) {
 		Write: []string{"/output"},
 		Exec:  []string{"/commands"},
 	}
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -188,7 +188,7 @@ func TestConfiguredPathsAreDisclosedInTheEnvironmentContext(t *testing.T) {
 }
 
 func TestASessionWithNoDenyPatternIsNeverToldWhatADeniedPathLooksLike(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -207,7 +207,7 @@ var pathGrantWording = []string{
 }
 
 func TestTheEnvironmentDisclosesThatAPathOutOfReachCanBeGranted(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -225,7 +225,7 @@ func TestTheEnvironmentDisclosesThatAPathOutOfReachCanBeGranted(t *testing.T) {
 }
 
 func TestAPathCanBeAskedForEvenWhenNobodyIsListening(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -243,7 +243,7 @@ func TestAPathCanBeAskedForEvenWhenNobodyIsListening(t *testing.T) {
 
 func TestClipboardDropsAreDisclosedInTheEnvironmentContext(t *testing.T) {
 	dropsDirectory := "/state/sessions/tame-impala/drops"
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:      work.At("/workspace"),
 		SessionName:    "tame-impala",
 		TmpDir:         "/state/farm/session",
@@ -279,8 +279,8 @@ func TestSystemPromptPartsKeepDuplicateTextAndHeadingsWithTheirSources(t *testin
 		t.Fatal(err)
 	}
 	want := strings.Join([]string{
-		environmentContext(settings),
-		GuidanceSection(repeated),
+		formatEnvironmentContext(settings),
+		FormatGuidanceSection(repeated),
 		repeated,
 		"# Project Context\n\n## AGENTS.md\n\n" + repeated,
 	}, "\n\n")
@@ -288,21 +288,21 @@ func TestSystemPromptPartsKeepDuplicateTextAndHeadingsWithTheirSources(t *testin
 		t.Errorf("prompt = %q, want %q", got, want)
 	}
 	wantTexts := map[string]string{
-		string(contextsource.EnvironmentInstructions): environmentContext(settings),
-		string(contextsource.ModelGuidance):           GuidanceSection(repeated),
+		string(contextsource.EnvironmentInstructions): formatEnvironmentContext(settings),
+		string(contextsource.ModelGuidance):           FormatGuidanceSection(repeated),
 		globalPath:                                    repeated,
 		projectPath:                                   repeated,
 	}
-	if texts := sources.Parts.Texts(); !maps.Equal(texts, wantTexts) {
+	if texts := sources.Parts.CollectTexts(); !maps.Equal(texts, wantTexts) {
 		t.Errorf("source texts = %q, want %q", texts, wantTexts)
 	}
-	if sources.Parts.Text() != got {
+	if sources.Parts.JoinText() != got {
 		t.Fatal("saved parts do not produce the model prompt")
 	}
 }
 
 func TestTheEnvironmentDisclosesTheSessionName(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "tame-impala",
 		TmpDir:      "/tmp/x",
@@ -317,7 +317,7 @@ func TestTheEnvironmentDisclosesTheSessionName(t *testing.T) {
 }
 
 func TestTheEnvironmentGivesTheSessionItsAnimalPersonality(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "tame-impala",
 		TmpDir:      "/tmp/x",
@@ -332,7 +332,7 @@ func TestTheEnvironmentGivesTheSessionItsAnimalPersonality(t *testing.T) {
 }
 
 func TestTheEnvironmentDisclosesCustomToolGroupAccess(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -378,7 +378,7 @@ func TestTheEnvironmentDisclosesLookupAndFetchAccess(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:      work.At("/workspace"),
 				SessionName:    "session-id",
 				TmpDir:         "/tmp/x",
@@ -397,7 +397,7 @@ func TestTheEnvironmentDisclosesLookupAndFetchAccess(t *testing.T) {
 }
 
 func TestTheEnvironmentDisclosesPrivateLoopbackNetworking(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -420,7 +420,7 @@ func TestTheEnvironmentDisclosesPrivateLoopbackNetworking(t *testing.T) {
 }
 
 func TestTheEnvironmentDisclosesWhatThisMachineCannotDo(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -446,7 +446,7 @@ func TestTheEnvironmentDisclosesWhatThisMachineCannotDo(t *testing.T) {
 }
 
 func TestTheEnvironmentSaysWhenHomeCanBeWrittenTo(t *testing.T) {
-	confined := environmentContext(Config{
+	confined := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -460,7 +460,7 @@ func TestTheEnvironmentSaysWhenHomeCanBeWrittenTo(t *testing.T) {
 		t.Errorf("environment context does not contain %q: %q", want, confined)
 	}
 
-	waived := environmentContext(Config{
+	waived := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -476,7 +476,7 @@ func TestTheEnvironmentSaysWhenHomeCanBeWrittenTo(t *testing.T) {
 }
 
 func TestTheEnvironmentDisclosesTheProxyACallCanAskFor(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:      work.At("/workspace"),
 		SessionName:    "session-id",
 		TmpDir:         "/tmp/x",
@@ -505,7 +505,7 @@ func TestTheEnvironmentDisclosesTheProxyACallCanAskFor(t *testing.T) {
 }
 
 func TestTheEnvironmentDoesNotOfferTheProxyWhenItIsNotGranted(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -537,7 +537,7 @@ func TestTheScratchMappingIsWrittenInFull(t *testing.T) {
 	t.Setenv("HOME", "/home/alice")
 
 	scratch := "/home/alice/.local/state/org.crdx/oh/farm/0d3f"
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      scratch,
@@ -557,7 +557,7 @@ func TestTheScratchMappingIsWrittenInFull(t *testing.T) {
 }
 
 func TestTheEnvironmentDisclosesTheShellHome(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/tmp/x",
@@ -581,7 +581,7 @@ func TestTheEnvironmentNeverAbbreviatesAPathToATilde(t *testing.T) {
 	home := "/home/alice"
 	t.Setenv("HOME", home)
 
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At(filepath.Join(home, "workspace")),
 		SessionName: "session-id",
 		TmpDir:      filepath.Join(home, ".local", "state", "org.crdx", "oh", "farm", "0d3f"),
@@ -617,7 +617,7 @@ func TestTheSkillCatalogueIsAppendedToTheContext(t *testing.T) {
 }
 
 func TestPromptSeparatesTheWorkspaceFromTmp(t *testing.T) {
-	system := environmentContext(Config{
+	system := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -626,7 +626,7 @@ func TestPromptSeparatesTheWorkspaceFromTmp(t *testing.T) {
 		ExtraPaths:  shell.Paths{},
 	})
 
-	if want := "The workspace (/workspace) is " + filesystem(false); !strings.Contains(system, want) {
+	if want := "The workspace (/workspace) is " + formatFilesystem(false); !strings.Contains(system, want) {
 		t.Errorf("expected the workspace to be reported as %q, got %q", want, system)
 	}
 
@@ -660,7 +660,7 @@ func TestPromptStatesWhetherTheShellCanRun(t *testing.T) {
 		"refused": {caps.Read, false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:   work.At("/workspace"),
 				SessionName: "session-id",
 				TmpDir:      "/state/farm/session",
@@ -669,11 +669,11 @@ func TestPromptStatesWhetherTheShellCanRun(t *testing.T) {
 				ExtraPaths:  shell.Paths{},
 			})
 
-			if want := "The bash tool is " + shellAccess(test.granted); !strings.Contains(got, want) {
+			if want := "The bash tool is " + formatShellAccess(test.granted); !strings.Contains(got, want) {
 				t.Errorf("expected %q in %q", want, got)
 			}
 
-			if unwanted := "The bash tool is " + shellAccess(!test.granted); strings.Contains(got, unwanted) {
+			if unwanted := "The bash tool is " + formatShellAccess(!test.granted); strings.Contains(got, unwanted) {
 				t.Errorf("expected no %q in %q", unwanted, got)
 			}
 		})
@@ -681,7 +681,7 @@ func TestPromptStatesWhetherTheShellCanRun(t *testing.T) {
 }
 
 func TestAWaivedSandboxIsDisclosedRatherThanImplied(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -715,7 +715,7 @@ func TestAWaivedSandboxIsDisclosedRatherThanImplied(t *testing.T) {
 }
 
 func TestASandboxedSessionIsNeverToldThereIsNoSandbox(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -731,7 +731,7 @@ func TestASandboxedSessionIsNeverToldThereIsNoSandbox(t *testing.T) {
 }
 
 func TestAToolThatIsNotOfferedIsNeverMentioned(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:              work.At("/workspace"),
 		SessionName:            "session-id",
 		TmpDir:                 "/tmp/x",
@@ -758,7 +758,7 @@ func TestAToolThatIsNotOfferedIsNeverMentioned(t *testing.T) {
 }
 
 func TestASessionWithNoShellIsNeverToldWhatItsShellCouldDo(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/tmp/x",
@@ -776,7 +776,7 @@ func TestASessionWithNoShellIsNeverToldWhatItsShellCouldDo(t *testing.T) {
 }
 
 func TestAnOfferedToolIsStillMentioned(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:              work.At("/workspace"),
 		SessionName:            "session-id",
 		TmpDir:                 "/tmp/x",
@@ -812,7 +812,7 @@ func TestARepositoryWorkspaceReportsItsGitDirectory(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   workspace,
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -830,7 +830,7 @@ func TestARepositoryWorkspaceReportsItsGitDirectory(t *testing.T) {
 }
 
 func TestAWorkspaceWithNoRepositorySaysSoInsteadOfNamingAGitDirectory(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   systemWorkspace(t),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -848,7 +848,7 @@ func TestAWorkspaceWithNoRepositorySaysSoInsteadOfNamingAGitDirectory(t *testing
 }
 
 func TestAReadOnlyPathHoldingTheScratchReportsTheScratchAsWritable(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "tame-impala",
 		TmpDir:      "/state/farm/tame-impala",
@@ -869,7 +869,7 @@ func TestAReadOnlyPathHoldingTheScratchReportsTheScratchAsWritable(t *testing.T)
 }
 
 func TestTheShellReportsWhereItMayExecuteFiles(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -886,7 +886,7 @@ func TestTheShellReportsWhereItMayExecuteFiles(t *testing.T) {
 }
 
 func TestTheShellAndPathToolsReportSystemReadAccess(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -907,7 +907,7 @@ func TestTheShellAndPathToolsReportSystemReadAccess(t *testing.T) {
 }
 
 func TestAnUnconfinedShellDoesNotReportWhereItMayRead(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -926,7 +926,7 @@ func TestAnUnconfinedShellDoesNotReportWhereItMayRead(t *testing.T) {
 }
 
 func TestYoloDoesNotReportDeniedPaths(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -946,7 +946,7 @@ func TestYoloDoesNotReportDeniedPaths(t *testing.T) {
 
 func TestAnUnconfinedShellSaysWhatItLeavesBehindAndHowWorkOutlivesACall(t *testing.T) {
 	for _, isBackgroundShellGranted := range []bool{false, true} {
-		got := environmentContext(Config{
+		got := formatEnvironmentContext(Config{
 			Workspace:              work.At("/workspace"),
 			SessionName:            "session-id",
 			TmpDir:                 "/state/farm/session",
@@ -969,7 +969,7 @@ func TestAnUnconfinedShellSaysWhatItLeavesBehindAndHowWorkOutlivesACall(t *testi
 }
 
 func TestAnUnconfinedShellReportsNoExecutableDirectories(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -986,7 +986,7 @@ func TestAnUnconfinedShellReportsNoExecutableDirectories(t *testing.T) {
 }
 
 func TestTheEnvironmentDisclosesThatABashCallTakesItsProcessesWithIt(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:              work.At("/workspace"),
 		SessionName:            "session-id",
 		TmpDir:                 "/state/farm/session",
@@ -1009,7 +1009,7 @@ func TestTheReadOnlyWorkspaceWorkflowHasItsOwnSection(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:              workspace,
 		SessionName:            "session-id",
 		TmpDir:                 "/state/farm/session",
@@ -1073,7 +1073,7 @@ func TestWaitingForTheUserFollowsWatcherAvailability(t *testing.T) {
 		"no inotifywait":      {isBackgroundShellGranted: true, hasInotifywait: false, expected: false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:              work.At("/workspace"),
 				SessionName:            "session-id",
 				TmpDir:                 "/state/farm/session",
@@ -1107,7 +1107,7 @@ func TestWaitingForTheUserFollowsWatcherAvailability(t *testing.T) {
 }
 
 func TestTheEnvironmentOffersNoBackgroundCallWithoutTasks(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -1130,7 +1130,7 @@ func TestEveryConfiguredPathKindHasItsFileToolAccessDocumented(t *testing.T) {
 	t.Setenv("HOME", userHome)
 	homePath := filepath.Join(userHome, ".config", "git", "ignore")
 	outsideHomePath := filepath.Join(t.TempDir(), "git", "ignore")
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:   work.At("/workspace"),
 		SessionName: "session-id",
 		TmpDir:      "/state/farm/session",
@@ -1156,7 +1156,7 @@ func TestEveryConfiguredPathKindHasItsFileToolAccessDocumented(t *testing.T) {
 }
 
 func TestABackgroundServiceIsReachableOnLoopbackInTheSandbox(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:              work.At("/workspace"),
 		SessionName:            "session-id",
 		TmpDir:                 "/state/farm/session",
@@ -1188,7 +1188,7 @@ func TestTitlesFollowTheirTool(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:    work.At("/workspace"),
 				SessionName:  "session-id",
 				CurrentCaps:  caps.Read,
@@ -1219,7 +1219,7 @@ func TestCommandsForTheUserAreOfferedAsBangBlocksOnlyWhenSomebodyCanTypeThem(t *
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:    work.At("/workspace"),
 				SessionName:  "session-id",
 				TmpDir:       "/state/farm/session",
@@ -1249,7 +1249,7 @@ func TestCommandsForTheUserAreOfferedAsBangBlocksOnlyWhenSomebodyCanTypeThem(t *
 }
 
 func TestAWorkspaceWithNoRepositoryIsCopiedAndMadeOneBeforeTheWork(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    systemWorkspace(t),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -1289,7 +1289,7 @@ func TestConfiguredPathsSayTheyAreShownWithSymlinksResolved(t *testing.T) {
 		"none":      {expected: false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:   work.At("/workspace"),
 				SessionName: "session-id",
 				TmpDir:      "/state/farm/session",
@@ -1308,7 +1308,7 @@ func TestConfiguredPathsSayTheyAreShownWithSymlinksResolved(t *testing.T) {
 func TestTheStateSaysWhetherTheSessionIsInteractive(t *testing.T) {
 	for name, isInteractive := range map[string]bool{"interactive": true, "non-interactive": false} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:   work.At("/workspace"),
 				SessionName: "session-id",
 				TmpDir:      "/state/farm/session",
@@ -1317,7 +1317,7 @@ func TestTheStateSaysWhetherTheSessionIsInteractive(t *testing.T) {
 				Conditions:  conditions.Conditions{Interactive: isInteractive},
 			})
 
-			want := "- " + conditions.InteractionNotice(isInteractive)
+			want := "- " + conditions.FormatInteractionNotice(isInteractive)
 			state := strings.Index(got, "# State")
 			if state == -1 || !strings.Contains(got[state:], want) {
 				t.Errorf("state does not contain %q: %q", want, got)
@@ -1357,7 +1357,7 @@ func TestARefusedNetworkToolSaysHowItIsGranted(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:      work.At("/workspace"),
 				SessionName:    "session-id",
 				TmpDir:         "/state/farm/session",
@@ -1408,7 +1408,7 @@ func TestTheSubagentToolSaysWhetherItIsGrantedAndHow(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:    work.At("/workspace"),
 				SessionName:  "session-id",
 				TmpDir:       "/state/farm/session",
@@ -1460,7 +1460,7 @@ func TestTheShellIsToldItCanReadAndRunASharedSkill(t *testing.T) {
 		"unconfined shell": {skills: globalSkills, offeredTools: []string{"bash"}, isYolo: true, expected: false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:    work.At("/workspace"),
 				SessionName:  "session-id",
 				TmpDir:       "/state/farm/session",
@@ -1491,7 +1491,7 @@ func TestAWorkspaceInsideARepositoryIsKeptFromIt(t *testing.T) {
 
 	for name, isInteractive := range map[string]bool{"interactive": true, "non-interactive": false} {
 		t.Run(name, func(t *testing.T) {
-			got := environmentContext(Config{
+			got := formatEnvironmentContext(Config{
 				Workspace:    work.At(workspaceDirectory),
 				SessionName:  "session-id",
 				TmpDir:       "/state/farm/session",
@@ -1525,7 +1525,7 @@ func TestARepositoryWorkspaceAppliesWithoutACeiling(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    workspace,
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -1544,7 +1544,7 @@ func TestARepositoryWorkspaceAppliesWithoutACeiling(t *testing.T) {
 }
 
 func TestATaskEnabledPromptDescribesTheSupervisedCall(t *testing.T) {
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    work.At("/workspace"),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",

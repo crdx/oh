@@ -26,7 +26,7 @@ func TestHiddenPictureTransmissions(t *testing.T) {
 		{name: "picture beginning in the visible window", hiddenRows: []string{"read"}, visibleRows: first},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
-			got := HiddenPictureTransmissions(testCase.hiddenRows, testCase.visibleRows)
+			got := CollectHiddenPictureTransmissions(testCase.hiddenRows, testCase.visibleRows)
 			var want strings.Builder
 			for _, row := range testCase.wantRows {
 				beforeColour, _, _ := strings.Cut(row, "\x1b[38;2;")

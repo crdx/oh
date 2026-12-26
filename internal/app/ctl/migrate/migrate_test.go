@@ -33,7 +33,7 @@ import (
 	"crdx.org/oh/pkg/session"
 )
 
-func storedJournal(t *testing.T, lines ...string) (string, string) {
+func storeJournal(t *testing.T, lines ...string) (string, string) {
 	t.Helper()
 
 	directory := t.TempDir()
@@ -85,7 +85,7 @@ func journalLines(t *testing.T, directory string, name string) []map[string]json
 }
 
 func TestAJournalWithoutAVersionIsMigratedFromTheFirstFormat(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala","meta":{"workspaceDir":"/workspace"}}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call_request","name":"read","highlight":{"kind":"focus","value":"draw.go"}}}`,
@@ -93,7 +93,7 @@ func TestAJournalWithoutAVersionIsMigratedFromTheFirstFormat(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:03Z","event":{"kind":"model_message","text":"first answer"}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -129,13 +129,13 @@ func TestAJournalWithoutAVersionIsMigratedFromTheFirstFormat(t *testing.T) {
 }
 
 func TestFormatTwentyTwoMigrationChangesOnlyTheVersion(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":22,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"user_message","text":"unfinished"}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +153,7 @@ func TestFormatTwentyTwoMigrationChangesOnlyTheVersion(t *testing.T) {
 }
 
 func TestFormatTwentyTwoMigrationDropsATornTailAfterKeepingItInTheCopy(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":22,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"user_message","text":"unfinished"}}`,
@@ -175,7 +175,7 @@ func TestFormatTwentyTwoMigrationDropsATornTailAfterKeepingItInTheCopy(t *testin
 	}
 
 	held := options(directory)
-	from, err := migrate.Session(held, name)
+	from, err := migrate.MigrateSession(held, name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -199,7 +199,7 @@ func TestFormatTwentyTwoMigrationDropsATornTailAfterKeepingItInTheCopy(t *testin
 }
 
 func TestDryRunLeavesAFormatTwentyTwoTornTailUntouched(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":22,"id":"one","name":"tame-impala"}`,
 	)
@@ -219,7 +219,7 @@ func TestDryRunLeavesAFormatTwentyTwoTornTailUntouched(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := migrate.Session(dryRun(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(dryRun(directory), name); err != nil {
 		t.Fatal(err)
 	}
 	after, err := os.ReadFile(journalPath) //nolint:gosec // the test's own journal
@@ -233,7 +233,7 @@ func TestDryRunLeavesAFormatTwentyTwoTornTailUntouched(t *testing.T) {
 
 func TestACurrentJournalWithATornTailIsNotTreatedAsAMigration(t *testing.T) {
 	head := fmt.Sprintf(`{"kind":"head","time":"2026-08-01T00:00:00Z","version":%d,"id":"one","name":"tame-impala"}`, session.JournalFormat)
-	directory, name := storedJournal(t, head)
+	directory, name := storeJournal(t, head)
 	journalPath := filepath.Join(directory, name, "session.jsonl")
 	journal, err := os.OpenFile(journalPath, os.O_APPEND|os.O_WRONLY, 0o600) //nolint:gosec // the test's own journal
 	if err != nil {
@@ -250,7 +250,7 @@ func TestACurrentJournalWithATornTailIsNotTreatedAsAMigration(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := migrate.Session(options(directory), name); err == nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err == nil {
 		t.Fatal("current torn journal was accepted as a migration")
 	}
 	after, err := os.ReadFile(journalPath) //nolint:gosec // the test's own journal
@@ -273,7 +273,7 @@ func TestFormatTwentyTwoMigrationRejectsMalformedRecordsWithoutWriting(t *testin
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			directory, name := storedJournal(
+			directory, name := storeJournal(
 				t,
 				`{"kind":"head","time":"2026-08-01T00:00:00Z","version":22,"id":"one","name":"tame-impala"}`,
 			)
@@ -293,7 +293,7 @@ func TestFormatTwentyTwoMigrationRejectsMalformedRecordsWithoutWriting(t *testin
 				t.Fatal(err)
 			}
 
-			if _, err := migrate.Session(options(directory), name); err == nil {
+			if _, err := migrate.MigrateSession(options(directory), name); err == nil {
 				t.Fatal("malformed journal was migrated")
 			}
 			after, err := os.ReadFile(journalPath) //nolint:gosec // the test's own journal
@@ -311,7 +311,7 @@ func TestFormatTwentyTwoMigrationRejectsMalformedRecordsWithoutWriting(t *testin
 }
 
 func TestFormatTwentyTwoMigrationPreservesACompleteFinalRecordWithoutANewline(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":22,"id":"one","name":"tame-impala"}`,
 	)
@@ -327,7 +327,7 @@ func TestFormatTwentyTwoMigrationPreservesACompleteFinalRecordWithoutANewline(t 
 		t.Fatal(err)
 	}
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 	lines := journalLines(t, directory, name)
@@ -349,7 +349,7 @@ func TestAnIncompleteJournalHeadIsRefusedWithoutWriting(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := migrate.Session(options(directory), name); err == nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err == nil {
 		t.Fatal("incomplete head was migrated")
 	}
 	after, err := os.ReadFile(journalPath) //nolint:gosec // the test's own journal
@@ -362,7 +362,7 @@ func TestAnIncompleteJournalHeadIsRefusedWithoutWriting(t *testing.T) {
 }
 
 func TestANewerTornJournalIsRefusedWithoutWriting(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":99,"id":"one","name":"tame-impala"}`,
 	)
@@ -382,7 +382,7 @@ func TestANewerTornJournalIsRefusedWithoutWriting(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, migrateError := migrate.Session(options(directory), name)
+	_, migrateError := migrate.MigrateSession(options(directory), name)
 	if migrateError == nil || !strings.Contains(migrateError.Error(), "upgrade oh") {
 		t.Fatalf("got %v, want the newer torn journal refused", migrateError)
 	}
@@ -397,9 +397,9 @@ func TestANewerTornJournalIsRefusedWithoutWriting(t *testing.T) {
 
 func TestAJournalAlreadyCurrentIsLeftAlone(t *testing.T) {
 	head := fmt.Sprintf(`{"kind":"head","time":"2026-08-01T00:00:00Z","version":%d,"id":"one","name":"tame-impala"}`, session.JournalFormat)
-	directory, name := storedJournal(t, head)
+	directory, name := storeJournal(t, head)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -414,7 +414,7 @@ func TestAJournalAlreadyCurrentIsLeftAlone(t *testing.T) {
 }
 
 func TestFormatThreeMigrationMarksOnlyTurnsWithDurableProviderState(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":3,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"user_message","text":"complete"}}`,
@@ -424,7 +424,7 @@ func TestFormatThreeMigrationMarksOnlyTurnsWithDurableProviderState(t *testing.T
 		`{"kind":"event","time":"2026-08-01T00:00:05Z","event":{"kind":"model_message","text":"looks done but was not flushed"}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -456,7 +456,7 @@ func TestFormatThreeMigrationMarksOnlyTurnsWithDurableProviderState(t *testing.T
 }
 
 func TestFormatThreeMigrationDoesNotCompleteAPartialProviderStateWrite(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":3,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"user_message","text":"crashed"}}`,
@@ -464,7 +464,7 @@ func TestFormatThreeMigrationDoesNotCompleteAPartialProviderStateWrite(t *testin
 		`{"kind":"event","time":"2026-08-01T00:00:03Z","event":{"kind":"harness_message","text":"the conversation state could not be stored: disk full","failed":true}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 	storedSession, err := store.Read(directory, name)
@@ -477,7 +477,7 @@ func TestFormatThreeMigrationDoesNotCompleteAPartialProviderStateWrite(t *testin
 }
 
 func TestFormatFourMigrationRecoversTheLastKnownMode(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":4,"id":"one","name":"tame-impala","meta":{"system_prompt":"# State\n\n- The workspace (/workspace) is read-only\n- The .git directory within it (/workspace/.git) is read-only\n- Background processes are killed when their shell command ends\n- The bash tool is granted"}}`,
 		`{"kind":"item","time":"2026-08-01T00:00:01Z","payload":{"role":"user","content":"The workspace is now read-write."}}`,
@@ -485,7 +485,7 @@ func TestFormatFourMigrationRecoversTheLastKnownMode(t *testing.T) {
 		`{"kind":"item","time":"2026-08-01T00:00:03Z","payload":{"role":"user","content":[{"type":"text","text":"The workspace is now read-only."}]}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -507,39 +507,39 @@ func TestFormatFourMigrationRecoversTheLastKnownMode(t *testing.T) {
 	if modeEvents != 1 {
 		t.Errorf("kept %d mode events, want one authoritative event", modeEvents)
 	}
-	if currentCaps, recorded := caps.LastRecordedMode(storedSession.Events); !recorded || currentCaps != caps.Read|caps.Shell {
-		t.Errorf("recovered %s and %t, want rx", currentCaps.Flags(), recorded)
+	if currentCaps, recorded := caps.FindLastRecordedMode(storedSession.Events); !recorded || currentCaps != caps.Read|caps.Shell {
+		t.Errorf("recovered %s and %t, want rx", currentCaps.FormatFlags(), recorded)
 	}
 }
 
 func TestFormatFourMigrationPreservesARealModeChange(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":4,"id":"one","name":"tame-impala","meta":{"system_prompt":"# State\n\n- The workspace (/workspace) is read-only\n- The .git directory within it (/workspace/.git) is read-only\n- Background processes are killed when their shell command ends\n- The bash tool is granted"}}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"mode_change","text":"rxw"}}`,
 		`{"kind":"event","time":"2026-08-01T00:00:02Z","event":{"kind":"mode_change","name":"g","text":"rxg"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 	storedSession, err := store.Read(directory, name)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if currentCaps, recorded := caps.LastRecordedMode(storedSession.Events); !recorded || currentCaps != caps.Read|caps.Shell|caps.Git {
-		t.Errorf("recovered %s and %t, want rxg", currentCaps.Flags(), recorded)
+	if currentCaps, recorded := caps.FindLastRecordedMode(storedSession.Events); !recorded || currentCaps != caps.Read|caps.Shell|caps.Git {
+		t.Errorf("recovered %s and %t, want rxg", currentCaps.FormatFlags(), recorded)
 	}
 }
 
 func TestADryRunWritesNothing(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call_request","highlight":{"kind":"focus"}}}`,
 	)
 
-	if _, err := migrate.Session(dryRun(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(dryRun(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -556,7 +556,7 @@ func TestADryRunWritesNothing(t *testing.T) {
 }
 
 func TestAnInUseJournalIsNotMigrated(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala"}`,
 	)
@@ -567,7 +567,7 @@ func TestAnInUseJournalIsNotMigrated(t *testing.T) {
 	}
 	defer func() { _ = heldLock.Release() }()
 
-	if _, err := migrate.Session(options(directory), name); !errors.Is(err, session.ErrInUse) {
+	if _, err := migrate.MigrateSession(options(directory), name); !errors.Is(err, session.ErrInUse) {
 		t.Fatalf("expected an in-use session to be refused, got %v", err)
 	}
 
@@ -581,12 +581,12 @@ func TestAnInUseJournalIsNotMigrated(t *testing.T) {
 }
 
 func TestAJournalFromANewerBuildIsRefused(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":99,"id":"one","name":"tame-impala"}`,
 	)
 
-	_, err := migrate.Session(options(directory), name)
+	_, err := migrate.MigrateSession(options(directory), name)
 	if err == nil {
 		t.Fatal("expected a journal from the future to be refused")
 	}
@@ -607,13 +607,13 @@ func TestAnEmptyJournalIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := migrate.Session(options(directory), name); err == nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err == nil {
 		t.Fatal("expected an empty journal to be refused")
 	}
 }
 
 func TestACopyOfTheBundleIsKeptBeforeItIsWritten(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call_request","highlight":{"kind":"focus"}}}`,
@@ -621,7 +621,7 @@ func TestACopyOfTheBundleIsKeptBeforeItIsWritten(t *testing.T) {
 
 	held := options(directory)
 
-	if _, err := migrate.Session(held, name); err != nil {
+	if _, err := migrate.MigrateSession(held, name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -636,7 +636,7 @@ func TestACopyOfTheBundleIsKeptBeforeItIsWritten(t *testing.T) {
 }
 
 func TestACopyIsNotWrittenOver(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala"}`,
 	)
@@ -646,7 +646,7 @@ func TestACopyIsNotWrittenOver(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, err := migrate.Session(held, name)
+	_, err := migrate.MigrateSession(held, name)
 	if err == nil {
 		t.Fatal("expected a copy already kept to stop the migration")
 	}
@@ -657,13 +657,13 @@ func TestACopyIsNotWrittenOver(t *testing.T) {
 }
 
 func TestADryRunKeepsNoCopy(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala"}`,
 	)
 
 	held := dryRun(directory)
-	if _, err := migrate.Session(held, name); err != nil {
+	if _, err := migrate.MigrateSession(held, name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -673,7 +673,7 @@ func TestADryRunKeepsNoCopy(t *testing.T) {
 }
 
 func TestTheTranscriptIsWrittenAgainFromTheCarriedJournal(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call_request","name":"read","render":"draw.go","highlight":{"kind":"focus","value":"draw.go"}}}`,
@@ -686,7 +686,7 @@ func TestTheTranscriptIsWrittenAgainFromTheCarriedJournal(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := migrate.Session(held, name); err != nil {
+	if _, err := migrate.MigrateSession(held, name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -705,7 +705,7 @@ func TestTheTranscriptIsWrittenAgainFromTheCarriedJournal(t *testing.T) {
 }
 
 func TestFormatFiveMigrationAddsEventStatuses(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":5,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"harness_message","text":"stopped"}}`,
@@ -714,7 +714,7 @@ func TestFormatFiveMigrationAddsEventStatuses(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:04Z","event":{"kind":"tool_call_result","text":"done"}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -747,7 +747,7 @@ func TestFormatFiveMigrationAddsEventStatuses(t *testing.T) {
 
 func TestFormatSevenMigrationCountsTheWholeSystemPrompt(t *testing.T) {
 	systemPrompt := strings.Repeat("x", 3000)
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		fmt.Sprintf(
 			`{"kind":"head","time":"2026-08-01T00:00:00Z","version":7,"id":"one","name":"tame-impala","meta":{"system_prompt":%q}}`,
@@ -756,7 +756,7 @@ func TestFormatSevenMigrationCountsTheWholeSystemPrompt(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"startup","state":{"session":"tame-impala","context":[{"name":"SYSTEM.md","bytes":740}],"tools":614}}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -777,13 +777,13 @@ func TestFormatSevenMigrationCountsTheWholeSystemPrompt(t *testing.T) {
 }
 
 func TestFormatSevenMigrationFallsBackToTheContextFilesItHas(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":7,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"startup","state":{"context":[{"name":"SYSTEM.md","bytes":740},{"name":"AGENTS.md","bytes":260}]}}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -793,13 +793,13 @@ func TestFormatSevenMigrationFallsBackToTheContextFilesItHas(t *testing.T) {
 }
 
 func TestAnOlderJournalNamingTheBackgroundCapabilityMigratesAllTheWay(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":4,"id":"one","name":"tame-impala","meta":{"system_prompt":"# State\n\n- Background processes are allowed to outlive shell commands\n- The bash tool is granted"}}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"mode_change","name":"b","text":"rxb"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -807,13 +807,13 @@ func TestAnOlderJournalNamingTheBackgroundCapabilityMigratesAllTheWay(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	if currentCaps, recorded := caps.LastRecordedMode(storedSession.Events); !recorded || currentCaps != caps.Read|caps.Shell {
-		t.Errorf("recovered %s and %t, want rx", currentCaps.Flags(), recorded)
+	if currentCaps, recorded := caps.FindLastRecordedMode(storedSession.Events); !recorded || currentCaps != caps.Read|caps.Shell {
+		t.Errorf("recovered %s and %t, want rx", currentCaps.FormatFlags(), recorded)
 	}
 }
 
 func TestFormatEightMigrationForgetsTheBackgroundCapability(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":8,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"mode_change","text":"rxwb"}}`,
@@ -821,7 +821,7 @@ func TestFormatEightMigrationForgetsTheBackgroundCapability(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:03Z","event":{"kind":"mode_change","name":"g","text":"rxwbg"}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -844,14 +844,14 @@ func TestFormatEightMigrationForgetsTheBackgroundCapability(t *testing.T) {
 		t.Errorf("kept %d mode events, want the two that still say something", modeEvents)
 	}
 
-	currentCaps, recorded := caps.LastRecordedMode(storedSession.Events)
+	currentCaps, recorded := caps.FindLastRecordedMode(storedSession.Events)
 	if !recorded || currentCaps != caps.Read|caps.Shell|caps.Write|caps.Git {
-		t.Errorf("recovered %s and %t, want rxwg", currentCaps.Flags(), recorded)
+		t.Errorf("recovered %s and %t, want rxwg", currentCaps.FormatFlags(), recorded)
 	}
 }
 
 func TestFormatNineMigrationForgetsTheModeASessionWasClosedOn(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":9,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"mode_change","text":"rxwgs"}}`,
@@ -862,7 +862,7 @@ func TestFormatNineMigrationForgetsTheModeASessionWasClosedOn(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:06Z","event":{"kind":"user_message","text":"The workspace is now read-only."}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -876,14 +876,14 @@ func TestFormatNineMigrationForgetsTheModeASessionWasClosedOn(t *testing.T) {
 	if got := len(storedSession.Events); got != 2 {
 		t.Errorf("kept %d events, want the two the completed turn holds", got)
 	}
-	currentCaps, recorded := caps.LastRecordedMode(storedSession.Events)
+	currentCaps, recorded := caps.FindLastRecordedMode(storedSession.Events)
 	if !recorded || currentCaps != caps.Read|caps.Shell|caps.Write|caps.Git|caps.Lookup {
-		t.Errorf("recovered %s and %t, want the mode the turn ran in", currentCaps.Flags(), recorded)
+		t.Errorf("recovered %s and %t, want the mode the turn ran in", currentCaps.FormatFlags(), recorded)
 	}
 }
 
 func TestFormatNineMigrationKeepsAMessageTheModeChangeDoesNotAnnounce(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":9,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"mode_change","text":"rxwgs"}}`,
@@ -894,7 +894,7 @@ func TestFormatNineMigrationKeepsAMessageTheModeChangeDoesNotAnnounce(t *testing
 		`{"kind":"event","time":"2026-08-01T00:00:06Z","event":{"kind":"user_message","text":"The .git directory is now read-only."}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -908,7 +908,7 @@ func TestFormatNineMigrationKeepsAMessageTheModeChangeDoesNotAnnounce(t *testing
 }
 
 func TestFormatNineMigrationKeepsTheMessagesOfACrashedTurn(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":9,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"mode_change","text":"rxwgs"}}`,
@@ -920,7 +920,7 @@ func TestFormatNineMigrationKeepsTheMessagesOfACrashedTurn(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:07Z","event":{"kind":"user_message","text":"carry on"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -937,7 +937,7 @@ func TestFormatNineMigrationKeepsTheMessagesOfACrashedTurn(t *testing.T) {
 }
 
 func TestFormatTenMigrationSpellsPathGrantsWithFlags(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":10,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"mode_change","text":"rxwgs"}}`,
@@ -949,7 +949,7 @@ func TestFormatTenMigrationSpellsPathGrantsWithFlags(t *testing.T) {
 		`{"kind":"turn_completion","time":"2026-08-01T00:00:05Z"}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -958,7 +958,7 @@ func TestFormatTenMigrationSpellsPathGrantsWithFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	restored, found := pathgrant.LastRecorded(storedSession.Events)
+	restored, found := pathgrant.FindLastRecorded(storedSession.Events)
 	want := []pathgrant.Grant{
 		{Path: "/one", Access: pathgrant.ReadAccess},
 		{Path: "/three", Access: pathgrant.ReadAccess},
@@ -970,7 +970,7 @@ func TestFormatTenMigrationSpellsPathGrantsWithFlags(t *testing.T) {
 }
 
 func TestFormatSixteenMigrationMakesExecutionImplicitInTemporaryPathGrants(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":16,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"path_grant_change","state":`+
@@ -978,7 +978,7 @@ func TestFormatSixteenMigrationMakesExecutionImplicitInTemporaryPathGrants(t *te
 			`{"path":"/three","access":"rw"},{"path":"/four","access":"rxw"}]}}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -987,7 +987,7 @@ func TestFormatSixteenMigrationMakesExecutionImplicitInTemporaryPathGrants(t *te
 		t.Fatal(err)
 	}
 
-	restored, found := pathgrant.LastRecorded(storedSession.Events)
+	restored, found := pathgrant.FindLastRecorded(storedSession.Events)
 	want := []pathgrant.Grant{
 		{Path: "/four", Access: pathgrant.ReadAccess | pathgrant.WriteAccess},
 		{Path: "/one", Access: pathgrant.ReadAccess},
@@ -1000,7 +1000,7 @@ func TestFormatSixteenMigrationMakesExecutionImplicitInTemporaryPathGrants(t *te
 }
 
 func TestFormatSeventeenMigrationStoresContextSourceKindsRatherThanTheirNames(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":17,"id":"one","name":"tame-impala","meta":{`+
 			`"system_context_files":[{"path":"/config/SYSTEM.md","estimated_tokens":700}],`+
@@ -1011,7 +1011,7 @@ func TestFormatSeventeenMigrationStoresContextSourceKindsRatherThanTheirNames(t 
 			`{"name":"harness instructions","estimated_tokens":10}]}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1040,13 +1040,13 @@ func TestFormatSeventeenMigrationStoresContextSourceKindsRatherThanTheirNames(t 
 }
 
 func TestFormatSeventeenMigrationRefusesAContextSourceItDoesNotKnow(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":17,"id":"one","name":"tame-impala","meta":{`+
 			`"system_context_sources":[{"name":"something else","estimated_tokens":10}]}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err == nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err == nil {
 		t.Error("an unknown context source was migrated")
 	}
 }
@@ -1068,7 +1068,7 @@ func startupState(t *testing.T, line map[string]json.RawMessage) map[string]json
 }
 
 func TestFormatElevenMigrationKeepsTheFactAndDropsTheProse(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":11,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"startup","took":1000000}}`,
@@ -1085,7 +1085,7 @@ func TestFormatElevenMigrationKeepsTheFactAndDropsTheProse(t *testing.T) {
 		`{"kind":"turn_completion","time":"2026-08-01T00:00:12Z"}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1112,11 +1112,11 @@ func TestFormatElevenMigrationKeepsTheFactAndDropsTheProse(t *testing.T) {
 	}
 
 	for _, event := range storedSession.Events {
-		if event.Kind == agent.InterruptionEvent && interrupt.Reason(event) != interrupt.Sentence(interrupt.Escape) {
+		if event.Kind == agent.InterruptionEvent && interrupt.ReadReason(event) != interrupt.GetSentence(interrupt.Escape) {
 			t.Errorf("the interruption lost its cause: %+v", event)
 		}
 		if event.Kind == caps.ModeChange && event.Name == "w" {
-			notice, isSaid := caps.ModeNotice(event)
+			notice, isSaid := caps.FormatModeNotices(event)
 			if !isSaid || !slices.Equal(notice, []string{"The workspace is now read-only."}) {
 				t.Errorf("the mode change cannot say itself: %q %t", notice, isSaid)
 			}
@@ -1131,7 +1131,7 @@ func TestFormatElevenMigrationKeepsTheFactAndDropsTheProse(t *testing.T) {
 }
 
 func TestFormatTwelveMigrationRenamesTheWebFlagToLookup(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":12,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"session_startup","took":1000000}}`,
@@ -1144,7 +1144,7 @@ func TestFormatTwelveMigrationRenamesTheWebFlagToLookup(t *testing.T) {
 		`{"kind":"turn_completion","time":"2026-08-01T00:00:09Z"}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1153,9 +1153,9 @@ func TestFormatTwelveMigrationRenamesTheWebFlagToLookup(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	grantedCaps, recorded := caps.LastRecordedMode(storedSession.Events)
+	grantedCaps, recorded := caps.FindLastRecordedMode(storedSession.Events)
 	if !recorded || grantedCaps != caps.Read|caps.Shell|caps.Write {
-		t.Errorf("recovered %s and %t, want the mode the session was left in", grantedCaps.Flags(), recorded)
+		t.Errorf("recovered %s and %t, want the mode the session was left in", grantedCaps.FormatFlags(), recorded)
 	}
 
 	var hasToggle bool
@@ -1171,10 +1171,10 @@ func TestFormatTwelveMigrationRenamesTheWebFlagToLookup(t *testing.T) {
 			continue
 		}
 		hasToggle = true
-		if event.Name != caps.Lookup.Flag() {
+		if event.Name != caps.Lookup.GetFlag() {
 			t.Errorf("the toggled capability is still named %q", event.Name)
 		}
-		if notice, isSaid := caps.ModeNotice(event); !isSaid {
+		if notice, isSaid := caps.FormatModeNotices(event); !isSaid {
 			t.Errorf("the mode change cannot say itself: %q", notice)
 		}
 	}
@@ -1185,7 +1185,7 @@ func TestFormatTwelveMigrationRenamesTheWebFlagToLookup(t *testing.T) {
 }
 
 func TestFormatFifteenMigrationCompletesToolCallRenderings(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":14,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call_request","id":"bash","name":"bash","arguments":"{\"command\":\"echo hi\"}","render":"echo hi"}}`,
@@ -1212,7 +1212,7 @@ func TestFormatFifteenMigrationCompletesToolCallRenderings(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:14Z","event":{"kind":"tool_call_request","id":"notify","name":"notify","arguments":"{\"title\":\"Done\",\"message\":\"All green\"}","render":"Done","detail":"All green"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 	storedSession, err := store.Read(directory, name)
@@ -1286,7 +1286,7 @@ func firstFormatJournal() []string {
 }
 
 func TestFormatFifteenMigrationSaysForwardWhereItSaidExpose(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":15,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call_request","id":"add","name":"expose","arguments":"{\"action\":\"add\",\"port\":3000}","rendering_kind":"expose_add","render":"3000"}}`,
@@ -1296,7 +1296,7 @@ func TestFormatFifteenMigrationSaysForwardWhereItSaidExpose(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:05Z","event":{"kind":"tool_call_request","id":"bash","name":"bash","arguments":"{\"command\":\"ls\"}","rendering_kind":"bash","render":"ls"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 	storedSession, err := store.Read(directory, name)
@@ -1325,7 +1325,7 @@ func TestFormatFifteenMigrationSaysForwardWhereItSaidExpose(t *testing.T) {
 }
 
 func TestFormatFifteenMigrationForgetsHostLoopbackPorts(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":15,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"sandbox_to_host_change","name":"3000","state":{"ports":[3000]}}}`,
@@ -1334,7 +1334,7 @@ func TestFormatFifteenMigrationForgetsHostLoopbackPorts(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:03Z","event":{"kind":"sandbox_to_host_change","name":"3000","state":{"ports":[]}}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1368,8 +1368,8 @@ func TestFormatFifteenMigrationForgetsHostLoopbackPorts(t *testing.T) {
 }
 
 func TestAFirstFormatJournalMigratesThroughTheWholeChain(t *testing.T) {
-	storedDir, name := storedJournal(t, firstFormatJournal()...)
-	if _, err := migrate.Session(options(storedDir), name); err != nil {
+	storedDir, name := storeJournal(t, firstFormatJournal()...)
+	if _, err := migrate.MigrateSession(options(storedDir), name); err != nil {
 		t.Fatalf("the stored session did not migrate: %v", err)
 	}
 	storedResult, err := os.ReadFile(filepath.Join(storedDir, name, "session.jsonl")) //nolint:gosec // the test's own path
@@ -1389,7 +1389,7 @@ func TestAFirstFormatJournalMigratesThroughTheWholeChain(t *testing.T) {
 		}
 	}
 
-	entries, err := session.Entries(storedDir)
+	entries, err := session.ListEntries(storedDir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1412,10 +1412,10 @@ func plainWireTranscript() string {
 		"# exchange 7 end 2026-08-01T00:00:05Z elapsed=2s completed\n\n"
 }
 
-func storedWithPlainWire(t *testing.T) (string, string) {
+func storeWithPlainWire(t *testing.T) (string, string) {
 	t.Helper()
 
-	directory, name := storedJournal(t, formatBeforeCompressedWire())
+	directory, name := storeJournal(t, formatBeforeCompressedWire())
 	if err := os.WriteFile(filepath.Join(directory, name, "wire.http"), []byte(plainWireTranscript()), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -1423,7 +1423,7 @@ func storedWithPlainWire(t *testing.T) (string, string) {
 	return directory, name
 }
 
-func decompressedWire(t *testing.T, path string) string {
+func decompressWire(t *testing.T, path string) string {
 	t.Helper()
 
 	file, err := os.Open(path) //nolint:gosec // the test's own path
@@ -1447,9 +1447,9 @@ func decompressedWire(t *testing.T, path string) string {
 }
 
 func TestAPlainWireTranscriptIsCompressedWithoutLosingAByte(t *testing.T) {
-	directory, name := storedWithPlainWire(t)
+	directory, name := storeWithPlainWire(t)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1458,7 +1458,7 @@ func TestAPlainWireTranscriptIsCompressedWithoutLosingAByte(t *testing.T) {
 	}
 
 	compressedPath := filepath.Join(directory, name, "debug", "wire.http.zst")
-	if decompressedWire(t, compressedPath) != plainWireTranscript() {
+	if decompressWire(t, compressedPath) != plainWireTranscript() {
 		t.Error("expected the compressed transcript to hold every byte of the plain one")
 	}
 
@@ -1483,9 +1483,9 @@ func TestAPlainWireTranscriptIsCompressedWithoutLosingAByte(t *testing.T) {
 }
 
 func TestRecordingCarriesOnFromAMigratedWireTranscript(t *testing.T) {
-	directory, name := storedWithPlainWire(t)
+	directory, name := storeWithPlainWire(t)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1496,12 +1496,12 @@ func TestRecordingCarriesOnFromAMigratedWireTranscript(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	recorder.Start(req.Request{StartedAt: time.Unix(9, 0), Method: http.MethodPost}).Finish(time.Unix(10, 0), nil, false)
+	recorder.OnRequest(req.Request{StartedAt: time.Unix(9, 0), Method: http.MethodPost}).OnFinish(time.Unix(10, 0), nil, false)
 	if err := recorder.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	transcript := decompressedWire(t, path)
+	transcript := decompressWire(t, path)
 	if !strings.HasPrefix(transcript, plainWireTranscript()) {
 		t.Error("expected the migrated transcript to stand unchanged ahead of the new exchange")
 	}
@@ -1511,9 +1511,9 @@ func TestRecordingCarriesOnFromAMigratedWireTranscript(t *testing.T) {
 }
 
 func TestASessionWithoutAWireTranscriptMigratesWithoutOne(t *testing.T) {
-	directory, name := storedJournal(t, formatBeforeCompressedWire())
+	directory, name := storeJournal(t, formatBeforeCompressedWire())
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1525,7 +1525,7 @@ func TestASessionWithoutAWireTranscriptMigratesWithoutOne(t *testing.T) {
 }
 
 func TestTheCopyOfABundleSharesItsFilesRatherThanDuplicatingThem(t *testing.T) {
-	directory, name := storedJournal(t, `{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala"}`)
+	directory, name := storeJournal(t, `{"kind":"head","time":"2026-08-01T00:00:00Z","id":"one","name":"tame-impala"}`)
 	dropPath := filepath.Join(directory, name, "drops", "picture.png")
 	if err := os.MkdirAll(filepath.Dir(dropPath), 0o700); err != nil {
 		t.Fatal(err)
@@ -1534,7 +1534,7 @@ func TestTheCopyOfABundleSharesItsFilesRatherThanDuplicatingThem(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1552,14 +1552,14 @@ func TestTheCopyOfABundleSharesItsFilesRatherThanDuplicatingThem(t *testing.T) {
 }
 
 func TestFormatElevenMigrationForgetsATotalThatSaysNothingMore(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":11,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call","stats":{"bytes":10,"total_bytes":10}}}`,
 		`{"kind":"event","time":"2026-08-01T00:00:02Z","event":{"kind":"tool_call","stats":{"bytes":10,"total_bytes":20}}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1598,13 +1598,13 @@ func TestEveryFormatThatReadsEventsRefusesOneItCannotRead(t *testing.T) {
 		{version: 15, event: `"not an event"`},
 	} {
 		t.Run(fmt.Sprintf("%d %s", testCase.version, testCase.event), func(t *testing.T) {
-			directory, name := storedJournal(
+			directory, name := storeJournal(
 				t,
 				fmt.Sprintf(`{"kind":"head","time":"2026-08-01T00:00:00Z","version":%d,"id":"one","name":"tame-impala"}`, testCase.version),
 				`{"kind":"event","time":"2026-08-01T00:00:01Z","event":`+testCase.event+`}`,
 			)
 
-			if _, err := migrate.Session(options(directory), name); err == nil {
+			if _, err := migrate.MigrateSession(options(directory), name); err == nil {
 				t.Error("an unreadable event was migrated")
 			}
 		})
@@ -1612,7 +1612,7 @@ func TestEveryFormatThatReadsEventsRefusesOneItCannotRead(t *testing.T) {
 }
 
 func TestFormatEighteenMigrationStoresTheIntentInTheRendering(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":18,"id":"one","name":"tame-impala","meta":{}}`,
 		`{"kind":"event","event":{"kind":"tool_call_request","id":"1","name":"bash",`+
@@ -1630,7 +1630,7 @@ func TestFormatEighteenMigrationStoresTheIntentInTheRendering(t *testing.T) {
 			`"arguments":"{\"path\":\"README.md\",\"intent\":\"read it\"}"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1676,13 +1676,13 @@ func TestFormatNineteenMigrationRecordsTheWireAnOpenCodeGoSessionWasSpokenOver(t
 		{`{"provider":"opencode-go","id":"qwen3.8-max","wire":"completions"}`, agent.CompletionsWire},
 		{`{"provider":"anthropic","id":"claude-opus-5"}`, ""},
 	} {
-		directory, name := storedJournal(
+		directory, name := storeJournal(
 			t,
 			`{"kind":"head","time":"2026-08-01T00:00:00Z","version":19,"id":"one","name":"tame-impala",`+
 				`"meta":{"provider":"opencode-go","model":"m","model_choice":`+test.choice+`}}`,
 		)
 
-		if _, err := migrate.Session(options(directory), name); err != nil {
+		if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 			t.Fatal(err)
 		}
 
@@ -1698,13 +1698,13 @@ func TestFormatNineteenMigrationRecordsTheWireAnOpenCodeGoSessionWasSpokenOver(t
 }
 
 func TestFormatNineteenMigrationLeavesASessionHoldingNoModelChoiceAlone(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":19,"id":"one","name":"tame-impala",`+
 			`"meta":{"provider":"opencode-go","model":"deepseek-v4-pro"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1719,7 +1719,7 @@ func TestFormatNineteenMigrationLeavesASessionHoldingNoModelChoiceAlone(t *testi
 }
 
 func TestFormatTwentyMigrationGrantsSubagentsToASessionThatOfferedThem(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":20,"id":"one","name":"tame-impala",`+
 			`"meta":{"tools":["read","subagent"]}}`,
@@ -1729,7 +1729,7 @@ func TestFormatTwentyMigrationGrantsSubagentsToASessionThatOfferedThem(t *testin
 		`{"kind":"event","event":{"kind":"subagent_access_stop","name":"tame-adder"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1741,14 +1741,14 @@ func TestFormatTwentyMigrationGrantsSubagentsToASessionThatOfferedThem(t *testin
 	var modes []caps.Set
 	for _, event := range storedSession.Events {
 		if event.Kind == caps.ModeChange {
-			granted, err := caps.GrantedBy(event)
+			granted, err := caps.DecodeGrantedCaps(event)
 			if err != nil {
 				t.Fatal(err)
 			}
 			modes = append(modes, granted)
 		}
 		if event.Kind == subagentrecord.AccessWithdrawnStop {
-			notice, isNoticed := subagentrecord.AccessWithdrawnStopNotice(event)
+			notice, isNoticed := subagentrecord.FormatAccessWithdrawnStopNotice(event)
 			if want := "Subagent tame-adder stopped (shell execution withdrawn)."; !isNoticed || notice != want {
 				t.Errorf("the stop reads %q, want %q", notice, want)
 			}
@@ -1762,20 +1762,20 @@ func TestFormatTwentyMigrationGrantsSubagentsToASessionThatOfferedThem(t *testin
 	if !slices.Equal(modes, want) {
 		t.Errorf("got modes %v, want %v", modes, want)
 	}
-	if groups, _, _ := caps.LastRecordedToolGroups(storedSession.Events); groups != "a" {
+	if groups, _, _ := caps.FindLastRecordedToolGroups(storedSession.Events); groups != "a" {
 		t.Errorf("the custom group grant became %q", groups)
 	}
 }
 
 func TestFormatTwentyMigrationLeavesSubagentsRefusedWhereTheyWereNeverOffered(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":20,"id":"one","name":"tame-impala",`+
 			`"meta":{"tools":["read","bash"]}}`,
 		`{"kind":"event","event":{"kind":"mode_change","state":"rxw"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1784,16 +1784,16 @@ func TestFormatTwentyMigrationLeavesSubagentsRefusedWhereTheyWereNeverOffered(t 
 		t.Fatal(err)
 	}
 
-	granted, found := caps.LastRecordedMode(storedSession.Events)
+	granted, found := caps.FindLastRecordedMode(storedSession.Events)
 	if !found || granted.Has(caps.Subagents) {
-		t.Errorf("got mode %q, want subagents left refused", granted.Flags())
+		t.Errorf("got mode %q, want subagents left refused", granted.FormatFlags())
 	}
 }
 
-func storedChild(t *testing.T, directory string, parent string, child string, lines ...string) string {
+func storeChild(t *testing.T, directory string, parent string, child string, lines ...string) string {
 	t.Helper()
 
-	childrenDirectory := session.ChildrenDir(directory, parent)
+	childrenDirectory := session.BuildChildrenDir(directory, parent)
 	if err := os.MkdirAll(filepath.Join(childrenDirectory, child), 0o750); err != nil {
 		t.Fatal(err)
 	}
@@ -1808,11 +1808,11 @@ func storedChild(t *testing.T, directory string, parent string, child string, li
 func TestEverySubagentJournalIsMigratedBesideItsParent(t *testing.T) {
 	legacyHead := `{"kind":"head","time":"2026-08-01T00:00:00Z","id":"%s","name":"%s","meta":{"workspaceDir":"/workspace"}}`
 	legacyEvent := `{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call_request","name":"read","highlight":{"kind":"focus","value":"draw.go"}}}`
-	directory, name := storedJournal(t, fmt.Sprintf(legacyHead, "one", "tame-impala"), legacyEvent)
-	childrenDirectory := storedChild(t, directory, name, "tame-otter", fmt.Sprintf(legacyHead, "two", "tame-otter"), legacyEvent)
-	storedChild(t, directory, name, "tame-heron", fmt.Sprintf(legacyHead, "three", "tame-heron"), legacyEvent)
+	directory, name := storeJournal(t, fmt.Sprintf(legacyHead, "one", "tame-impala"), legacyEvent)
+	childrenDirectory := storeChild(t, directory, name, "tame-otter", fmt.Sprintf(legacyHead, "two", "tame-otter"), legacyEvent)
+	storeChild(t, directory, name, "tame-heron", fmt.Sprintf(legacyHead, "three", "tame-heron"), legacyEvent)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1837,13 +1837,13 @@ func TestEverySubagentJournalIsMigratedBesideItsParent(t *testing.T) {
 
 func TestAStaleSubagentBeneathACurrentParentIsStillMigrated(t *testing.T) {
 	head := fmt.Sprintf(`{"kind":"head","time":"2026-08-01T00:00:00Z","version":%d,"id":"one","name":"tame-impala"}`, session.JournalFormat)
-	directory, name := storedJournal(t, head)
-	childrenDirectory := storedChild(
+	directory, name := storeJournal(t, head)
+	childrenDirectory := storeChild(
 		t, directory, name, "tame-otter",
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","id":"two","name":"tame-otter","meta":{"workspaceDir":"/workspace"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1854,15 +1854,15 @@ func TestAStaleSubagentBeneathACurrentParentIsStillMigrated(t *testing.T) {
 
 func TestAStaleSubagentMakesItsParentOutdated(t *testing.T) {
 	head := fmt.Sprintf(`{"kind":"head","time":"2026-08-01T00:00:00Z","version":%d,"id":"one","name":"tame-impala"}`, session.JournalFormat)
-	directory, name := storedJournal(t, head)
-	if outdated, err := session.Outdated(directory); err != nil || len(outdated) != 0 {
+	directory, name := storeJournal(t, head)
+	if outdated, err := session.ListOutdated(directory); err != nil || len(outdated) != 0 {
 		t.Fatalf("a current family was outdated: %v, %v", outdated, err)
 	}
-	storedChild(
+	storeChild(
 		t, directory, name, "tame-otter",
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","id":"two","name":"tame-otter","meta":{"workspaceDir":"/workspace"}}`,
 	)
-	if outdated, err := session.Outdated(directory); err != nil || !slices.Equal(outdated, []string{name}) {
+	if outdated, err := session.ListOutdated(directory); err != nil || !slices.Equal(outdated, []string{name}) {
 		t.Errorf("a stale child left its parent current: %v, %v", outdated, err)
 	}
 }
@@ -1872,8 +1872,8 @@ func TestFormatTwentyOneMovesTheWireOfParentsAndSubagents(t *testing.T) {
 - "wire.http.zst": raw traffic between the harness and the model endpoint; read it with zstdcat or zstdgrep
 - User settings: /config/config.toml`
 	head := fmt.Sprintf(`{"kind":"head","time":"2026-08-01T00:00:00Z","version":21,"id":"one","name":"tame-impala","meta":{"workspaceDir":"/workspace","system_prompt":%q}}`, oldPrompt)
-	directory, name := storedJournal(t, head)
-	childrenDirectory := storedChild(t, directory, name, "tame-otter", strings.ReplaceAll(head, "tame-impala", "tame-otter"))
+	directory, name := storeJournal(t, head)
+	childrenDirectory := storeChild(t, directory, name, "tame-otter", strings.ReplaceAll(head, "tame-impala", "tame-otter"))
 
 	for _, bundle := range []string{filepath.Join(directory, name), filepath.Join(childrenDirectory, "tame-otter")} {
 		path := filepath.Join(bundle, "wire.http.zst")
@@ -1881,20 +1881,20 @@ func TestFormatTwentyOneMovesTheWireOfParentsAndSubagents(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		recorder.Start(req.Request{StartedAt: time.Unix(9, 0), Method: http.MethodPost}).Finish(time.Unix(10, 0), nil, false)
+		recorder.OnRequest(req.Request{StartedAt: time.Unix(9, 0), Method: http.MethodPost}).OnFinish(time.Unix(10, 0), nil, false)
 		if err := recorder.Close(); err != nil {
 			t.Fatal(err)
 		}
 	}
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
 	for _, entry := range []struct{ directory, name string }{{directory, name}, {childrenDirectory, "tame-otter"}} {
 		bundle := filepath.Join(entry.directory, entry.name)
 		path := filepath.Join(bundle, "debug", "wire.http.zst")
-		if text := decompressedWire(t, path); !strings.Contains(text, "# exchange 1 start") {
+		if text := decompressWire(t, path); !strings.Contains(text, "# exchange 1 start") {
 			t.Errorf("the migrated wire transcript in %s lost its exchange", bundle)
 		}
 		if _, err := os.Lstat(filepath.Join(bundle, "wire.http.zst")); !os.IsNotExist(err) {
@@ -1917,7 +1917,7 @@ func TestFormatTwentyOneMovesTheWireOfParentsAndSubagents(t *testing.T) {
 }
 
 func TestFormatTwentyOneRefusesToOverwriteAWireAlreadyInDebug(t *testing.T) {
-	directory, name := storedJournal(t, `{"kind":"head","time":"2026-08-01T00:00:00Z","version":21,"id":"one","name":"tame-impala"}`)
+	directory, name := storeJournal(t, `{"kind":"head","time":"2026-08-01T00:00:00Z","version":21,"id":"one","name":"tame-impala"}`)
 	bundle := filepath.Join(directory, name)
 	if err := os.MkdirAll(filepath.Join(bundle, "debug"), 0o700); err != nil {
 		t.Fatal(err)
@@ -1927,7 +1927,7 @@ func TestFormatTwentyOneRefusesToOverwriteAWireAlreadyInDebug(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := migrate.Session(options(directory), name); err == nil || !strings.Contains(err.Error(), "both wire.http.zst and debug/wire.http.zst") {
+	if _, err := migrate.MigrateSession(options(directory), name); err == nil || !strings.Contains(err.Error(), "both wire.http.zst and debug/wire.http.zst") {
 		t.Errorf("expected a collision to be reported, got %v", err)
 	}
 	if got := string(journalLines(t, directory, name)[0]["version"]); got != "21" {
@@ -1941,7 +1941,7 @@ func TestFormatTwentyOneRefusesToOverwriteAWireAlreadyInDebug(t *testing.T) {
 }
 
 func TestFormatTwentyOneRetriesAfterTheWireWasMovedButTheJournalWasNot(t *testing.T) {
-	directory, name := storedJournal(t, `{"kind":"head","time":"2026-08-01T00:00:00Z","version":21,"id":"one","name":"tame-impala"}`)
+	directory, name := storeJournal(t, `{"kind":"head","time":"2026-08-01T00:00:00Z","version":21,"id":"one","name":"tame-impala"}`)
 	path := filepath.Join(directory, name, "debug", "wire.http.zst")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatal(err)
@@ -1949,7 +1949,7 @@ func TestFormatTwentyOneRetriesAfterTheWireWasMovedButTheJournalWasNot(t *testin
 	if err := os.WriteFile(path, []byte("already moved"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(path) //nolint:gosec // the test's own path
@@ -1959,7 +1959,7 @@ func TestFormatTwentyOneRetriesAfterTheWireWasMovedButTheJournalWasNot(t *testin
 }
 
 func TestFormatTwentyThreeMigrationTurnsJobFactsIntoTaskFacts(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":23,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"job_listing","state":[{"name":"docs","command":"just docs","state":"running","started_at":"2026-08-01T00:00:00Z"}]}}`,
@@ -1970,7 +1970,7 @@ func TestFormatTwentyThreeMigrationTurnsJobFactsIntoTaskFacts(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:06Z","event":{"kind":"user_message","text":"carry on"}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1998,25 +1998,25 @@ func TestFormatTwentyThreeMigrationTurnsJobFactsIntoTaskFacts(t *testing.T) {
 	if err := json.Unmarshal(lines[1]["event"], &ended); err != nil {
 		t.Fatal(err)
 	}
-	if notice, isSaid := taskrecord.EndedNotice(ended); !isSaid || !strings.HasPrefix(notice, "Task `build` (`job`) failed after 2s: exited 2") {
+	if notice, isSaid := taskrecord.FormatEndedNotice(ended); !isSaid || !strings.HasPrefix(notice, "Task `build` (`job`) failed after 2s: exited 2") {
 		t.Errorf("the migrated notice reads %q (%t), want the task notice", notice, isSaid)
 	}
 }
 
 func TestFormatTwentyThreeMigrationRefusesAnUnreadableJobConclusion(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":23,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"job_ended","name":"build","state":"not a conclusion"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err == nil || !strings.Contains(err.Error(), "job conclusion") {
+	if _, err := migrate.MigrateSession(options(directory), name); err == nil || !strings.Contains(err.Error(), "job conclusion") {
 		t.Errorf("got %v, want the unreadable conclusion refused", err)
 	}
 }
 
 func TestFormatTwentyFourMigrationForgetsCacheRebuilds(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":24,"id":"one","name":"tame-impala"}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"user_message","text":"carry on"}}`,
@@ -2029,7 +2029,7 @@ func TestFormatTwentyFourMigrationForgetsCacheRebuilds(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2075,9 +2075,9 @@ func TestFormatTwentyFourMigrationKeepsAJournalWithoutCacheRebuildsWhole(t *test
 		`{"kind":"turn_completion","time":"2026-08-01T00:00:04Z","turn":{"took":3000000000,"input_tokens":9000}}`,
 	}
 	head := `{"kind":"head","time":"2026-08-01T00:00:00Z","version":24,"id":"one","name":"tame-impala"}`
-	directory, name := storedJournal(t, append([]string{head}, events...)...)
+	directory, name := storeJournal(t, append([]string{head}, events...)...)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -2100,7 +2100,7 @@ func TestFormatTwentyFourMigrationKeepsAJournalWithoutCacheRebuildsWhole(t *test
 }
 
 func TestFormatTwentyFiveMigrationRenamesStoredKinds(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":25,"id":"one","name":"tame-impala","meta":{"model":"m","workspaceDir":"/w","provider":"p",`+
 			`"system_prompt_parts":[{"source":"harness_instructions","text":"rules"},{"source":"/w/AGENTS.md","text":"notes"}],`+
@@ -2110,7 +2110,7 @@ func TestFormatTwentyFiveMigrationRenamesStoredKinds(t *testing.T) {
 		`{"kind":"event","time":"2026-08-01T00:00:02Z","event":{"kind":"user_message","text":"harness_poke"}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2215,9 +2215,9 @@ func TestFormatTwentySixMigrationNamesTheTaskEachCallRanAs(t *testing.T) {
 		)
 	}
 	journal = append(journal, `{"kind":"event","event":{"kind":"tool_call_result","id":"unpaired","name":"bash","status":"info","text":"scheduled as lost"}}`)
-	directory, name := storedJournal(t, journal...)
+	directory, name := storeJournal(t, journal...)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2263,7 +2263,7 @@ func TestFormatTwentySixMigrationNamesTheTaskEachCallRanAs(t *testing.T) {
 }
 
 func TestFormatTwentySixMigrationNamesNoForegroundTaskWithoutFrozenDefinitions(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":26,"id":"one","name":"tame-impala","meta":{}}`,
 		`{"kind":"event","event":{"kind":"tool_call_request","id":"1","name":"bash","arguments":"{\"task_name\":\"build\"}"}}`,
@@ -2272,7 +2272,7 @@ func TestFormatTwentySixMigrationNamesNoForegroundTaskWithoutFrozenDefinitions(t
 		`{"kind":"event","event":{"kind":"tool_call_result","id":"2","name":"bash","status":"info","text":"scheduled as check"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -2289,18 +2289,18 @@ func TestFormatTwentySixMigrationNamesNoForegroundTaskWithoutFrozenDefinitions(t
 }
 
 func TestFormatTwentySixMigrationRefusesUnreadableSessionMetadata(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":26,"id":"one","name":"tame-impala","meta":{"tool_definitions":"bash"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err == nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err == nil {
 		t.Error("unreadable tool definitions were migrated")
 	}
 }
 
 func TestFormatTwentySevenMigrationForgetsTheIntentsAStartJoined(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":27,"id":"one","name":"tame-impala","meta":{}}`,
 		`{"kind":"event","event":{"kind":"tool_call_request","id":"1","name":"subagent","rendering_kind":"subagent_start",`+
@@ -2316,7 +2316,7 @@ func TestFormatTwentySevenMigrationForgetsTheIntentsAStartJoined(t *testing.T) {
 			`"arguments":"{\"command\":\"go test ./...\",\"intent\":\"Running every test\"}"}}`,
 	)
 
-	if _, err := migrate.Session(options(directory), name); err != nil {
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
 		t.Fatal(err)
 	}
 
@@ -2340,14 +2340,14 @@ func TestFormatTwentySevenMigrationForgetsTheIntentsAStartJoined(t *testing.T) {
 }
 
 func TestFormatTwentyEightMigrationRendersHostNetworkCallsAsProxyCalls(t *testing.T) {
-	directory, name := storedJournal(
+	directory, name := storeJournal(
 		t,
 		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":28,"id":"one","name":"tame-impala","meta":{"model":"m","workspaceDir":"/w","provider":"p"}}`,
 		`{"kind":"event","time":"2026-08-01T00:00:01Z","event":{"kind":"tool_call_request","rendering_kind":"bash_host_network","render":"curl example.com"}}`,
 		`{"kind":"event","time":"2026-08-01T00:00:02Z","event":{"kind":"tool_call_request","rendering_kind":"bash","render":"bash_host_network"}}`,
 	)
 
-	from, err := migrate.Session(options(directory), name)
+	from, err := migrate.MigrateSession(options(directory), name)
 	if err != nil {
 		t.Fatal(err)
 	}

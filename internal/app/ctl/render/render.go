@@ -60,11 +60,11 @@ type DrawJournal func(events []agent.Event, columns int) (string, error)
 func Run(drawJournal DrawJournal) error {
 	options := duckopt.MustBind[inputOpts](Usage, "$0")
 
-	columns, err := positive(options.Width, "--width", defaultColumns)
+	columns, err := parsePositive(options.Width, "--width", defaultColumns)
 	if err != nil {
 		return err
 	}
-	rows, err := positive(options.Height, "--height", defaultRows)
+	rows, err := parsePositive(options.Height, "--height", defaultRows)
 	if err != nil {
 		return err
 	}
@@ -109,7 +109,7 @@ func draw(
 	}
 }
 
-func positive(value string, name string, fallback int) (int, error) {
+func parsePositive(value string, name string, fallback int) (int, error) {
 	if value == "" {
 		return fallback, nil
 	}
@@ -177,7 +177,7 @@ func Settle(path string, pass string, columns int) (string, error) {
 		return "", fmt.Errorf("%s: %w", path, err)
 	}
 
-	return strings.Join(screen.Styled(), "\n") + "\n", nil
+	return strings.Join(screen.RenderStyled(), "\n") + "\n", nil
 }
 
 func choosePass(contents string, pass string) (string, error) {

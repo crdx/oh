@@ -46,7 +46,7 @@ type locatedRelocation struct {
 }
 
 func standardiseDefaults(data []byte, document map[string]any) ([]byte, error) {
-	relocations := requestedRelocations(document)
+	relocations := listRequestedRelocations(document)
 	if len(relocations) == 0 {
 		return data, nil
 	}
@@ -71,7 +71,7 @@ func standardiseDefaults(data []byte, document map[string]any) ([]byte, error) {
 		})
 	}
 
-	migratedText := strings.Join(relocateLines(lines, settings, emptyHeaders(document, settings)), "\n")
+	migratedText := strings.Join(relocateLines(lines, settings, findEmptyHeaders(document, settings)), "\n")
 	if hasFinalNewline {
 		migratedText += "\n"
 	}
@@ -83,15 +83,15 @@ func standardiseDefaults(data []byte, document map[string]any) ([]byte, error) {
 	return []byte(migratedText), nil
 }
 
-func requestedRelocations(document map[string]any) []relocation {
+func listRequestedRelocations(document map[string]any) []relocation {
 	var relocations []relocation
 	for _, candidate := range formatThirteenDefaults {
-		if _, isSet := settingValue(document, candidate.from); isSet {
+		if _, isSet := findSettingValue(document, candidate.from); isSet {
 			relocations = append(relocations, candidate)
 		}
 	}
 	for _, sentinel := range formatThirteenSentinels {
-		if value, isSet := settingValue(document, sentinel); isSet && isEmptySentinel(value) {
+		if value, isSet := findSettingValue(document, sentinel); isSet && isEmptySentinel(value) {
 			relocations = append(relocations, relocation{from: sentinel})
 		}
 	}
@@ -99,7 +99,7 @@ func requestedRelocations(document map[string]any) []relocation {
 	return relocations
 }
 
-func settingValue(document map[string]any, setting formatThirteenSetting) (any, bool) {
+func findSettingValue(document map[string]any, setting formatThirteenSetting) (any, bool) {
 	table, _ := document[setting.table].(map[string]any)
 	value, isSet := table[setting.key]
 
@@ -117,7 +117,7 @@ func isEmptySentinel(value any) bool {
 	}
 }
 
-func emptyHeaders(document map[string]any, settings []locatedRelocation) map[int]bool {
+func findEmptyHeaders(document map[string]any, settings []locatedRelocation) map[int]bool {
 	removedKeys := map[string][]string{}
 	headers := map[string]int{}
 	for _, setting := range settings {
@@ -159,7 +159,7 @@ func relocateLines(lines []string, settings []locatedRelocation, headersToRemove
 		isTouched[setting.end] = true
 	}
 
-	insertAt, block := defaultsBlock(settings)
+	insertAt, block := buildDefaultsBlock(settings)
 	if len(block) > 0 && block[len(block)-1] == "" && !isHeaderNext(lines, isRemoved, insertAt) {
 		block = block[:len(block)-1]
 	}
@@ -201,7 +201,7 @@ func isHeaderNext(lines []string, isRemoved []bool, from int) bool {
 	return false
 }
 
-func defaultsBlock(settings []locatedRelocation) (int, []string) {
+func buildDefaultsBlock(settings []locatedRelocation) (int, []string) {
 	var relocations []locatedRelocation
 	isDotted := false
 	for _, setting := range settings {
@@ -235,7 +235,7 @@ func defaultsBlock(settings []locatedRelocation) (int, []string) {
 	}
 
 	for _, setting := range relocations {
-		block = append(block, rekeyedLines(setting.writtenLines, prefix+setting.to)...)
+		block = append(block, rekeyLines(setting.writtenLines, prefix+setting.to)...)
 	}
 	if !isDotted {
 		block = append(block, "")
@@ -244,7 +244,7 @@ func defaultsBlock(settings []locatedRelocation) (int, []string) {
 	return insertAt, block
 }
 
-func rekeyedLines(writtenLines []string, key string) []string {
+func rekeyLines(writtenLines []string, key string) []string {
 	first := strings.TrimLeft(writtenLines[0], " \t")
 
 	return append([]string{rewriteLineKey(first, key)}, writtenLines[1:]...)

@@ -203,7 +203,7 @@ func TestReadingGoesThroughWhileTheTreeIsReadOnly(t *testing.T) {
 
 	_ = openRoot.Close()
 
-	if data, err := fs.ReadFile(root.FS(), "there.txt"); err != nil || string(data) != "content" {
+	if data, err := fs.ReadFile(root.GetFS(), "there.txt"); err != nil || string(data) != "content" {
 		t.Errorf("got %q and %v", data, err)
 	}
 }
@@ -222,8 +222,8 @@ func TestTheTreeSaysWhetherItMayBeChanged(t *testing.T) {
 		t.Errorf("expected a read-only tree to say so, got %v", err)
 	}
 
-	if root.Name() != directory {
-		t.Errorf("got %q, want %q", root.Name(), directory)
+	if root.GetName() != directory {
+		t.Errorf("got %q, want %q", root.GetName(), directory)
 	}
 }
 
@@ -440,8 +440,8 @@ func TestAnExactFileRootReadsOnlyItsFile(t *testing.T) {
 	}
 
 	root := file.NewExactFile(exactPath, func(string) error { return file.ErrReadOnly })
-	if root.Name() != directory {
-		t.Errorf("got root name %q, want %q", root.Name(), directory)
+	if root.GetName() != directory {
+		t.Errorf("got root name %q, want %q", root.GetName(), directory)
 	}
 	if data, err := root.ReadFile("exact"); err != nil || string(data) != "exact" {
 		t.Errorf("read got %q and %v", data, err)
@@ -454,12 +454,12 @@ func TestAnExactFileRootReadsOnlyItsFile(t *testing.T) {
 	if info, err := root.Stat("exact"); err != nil || info.Name() != "exact" {
 		t.Errorf("stat got %v and %v", info, err)
 	}
-	openedFS, err := root.FS().Open("exact")
+	openedFS, err := root.GetFS().Open("exact")
 	if err != nil {
 		t.Fatal(err)
 	}
 	_ = openedFS.Close()
-	if data, err := fs.ReadFile(root.FS(), "exact"); err != nil || string(data) != "exact" {
+	if data, err := fs.ReadFile(root.GetFS(), "exact"); err != nil || string(data) != "exact" {
 		t.Errorf("filesystem read got %q and %v", data, err)
 	}
 
@@ -467,7 +467,7 @@ func TestAnExactFileRootReadsOnlyItsFile(t *testing.T) {
 		"open":       func() error { _, err := root.Open("sibling"); return err },
 		"read":       func() error { _, err := root.ReadFile("sibling"); return err },
 		"stat":       func() error { _, err := root.Stat("sibling"); return err },
-		"filesystem": func() error { _, err := root.FS().Open("sibling"); return err },
+		"filesystem": func() error { _, err := root.GetFS().Open("sibling"); return err },
 	} {
 		if err := run(); !errors.Is(err, file.ErrOutsideRoot) {
 			t.Errorf("%s sibling got %v, want outside-root refusal", operation, err)
@@ -549,8 +549,8 @@ func TestALazyRootOpensItsDirectoryOnlyWhenFirstUsed(t *testing.T) {
 
 	root := file.NewLazy(directory, func(string) error { return nil })
 	t.Cleanup(func() { _ = root.Close() })
-	if root.Name() != directory {
-		t.Errorf("got root name %q, want %q", root.Name(), directory)
+	if root.GetName() != directory {
+		t.Errorf("got root name %q, want %q", root.GetName(), directory)
 	}
 
 	if err := os.Mkdir(directory, 0o700); err != nil {
@@ -691,7 +691,7 @@ func TestAFIFOIsRefusedWithoutWaitingForAWriter(t *testing.T) {
 	for operation, run := range map[string]func() error{
 		"open":       func() error { _, err := root.Open("pipe"); return err },
 		"read":       func() error { _, err := root.ReadFile("pipe"); return err },
-		"filesystem": func() error { _, err := fs.ReadFile(root.FS(), "pipe"); return err },
+		"filesystem": func() error { _, err := fs.ReadFile(root.GetFS(), "pipe"); return err },
 		"exact open": func() error { _, err := exactRoot.Open("pipe"); return err },
 		"exact read": func() error { _, err := exactRoot.ReadFile("pipe"); return err },
 	} {

@@ -23,7 +23,7 @@ var dataFileNames = [...]string{
 }
 
 func RequireCurrentDataLayout() error {
-	return state.Locked(GetDataDir(dataLayoutLockName), func() error {
+	return state.WithLock(GetDataDir(dataLayoutLockName), func() error {
 		isNeeded, err := IsDataLayoutMigrationNeeded()
 		if err != nil {
 			return err
@@ -42,7 +42,7 @@ func MigrateDataLayout(isDryRun bool) (int, error) {
 	}
 
 	movedFileCount := 0
-	err := state.Locked(GetDataDir(dataLayoutLockName), func() error {
+	err := state.WithLock(GetDataDir(dataLayoutLockName), func() error {
 		var err error
 		movedFileCount, err = migrateDataLayout(false)
 		return err
@@ -51,7 +51,7 @@ func MigrateDataLayout(isDryRun bool) (int, error) {
 }
 
 func migrateDataLayout(isDryRun bool) (int, error) {
-	files, err := legacyDataFiles()
+	files, err := listLegacyDataFiles()
 	if err != nil || len(files) == 0 {
 		return 0, err
 	}
@@ -86,11 +86,11 @@ func migrateDataLayout(isDryRun bool) (int, error) {
 }
 
 func IsDataLayoutMigrationNeeded() (bool, error) {
-	files, err := legacyDataFiles()
+	files, err := listLegacyDataFiles()
 	return len(files) > 0, err
 }
 
-func legacyDataFiles() ([]string, error) {
+func listLegacyDataFiles() ([]string, error) {
 	var files []string
 	for _, name := range dataFileNames {
 		for _, candidate := range []string{name, name + ".lock"} {

@@ -11,12 +11,12 @@ import (
 const grantedVariable = "IO_SANDBOX_GRANTED"
 
 func TestUnixSocketsAreIsolatedWhereLandlockCanEnforceIt(t *testing.T) {
-	old := configuredRuleset(unixSocketsABI - 1)
+	old := buildConfiguredRuleset(unixSocketsABI - 1)
 	if old.handledAccessFS&accessResolveUnix != 0 || old.scopedRestrictions&scopeAbstractUnix != 0 {
 		t.Error("an older ABI was configured with unsupported Unix socket isolation")
 	}
 
-	current := configuredRuleset(unixSocketsABI)
+	current := buildConfiguredRuleset(unixSocketsABI)
 	if current.handledAccessFS&accessResolveUnix == 0 {
 		t.Error("pathname Unix sockets were not isolated")
 	}
@@ -24,10 +24,10 @@ func TestUnixSocketsAreIsolatedWhereLandlockCanEnforceIt(t *testing.T) {
 		t.Error("abstract Unix sockets were not isolated")
 	}
 
-	if rightsAtVersion(rightsWrite|accessResolveUnix, unixSocketsABI-1)&accessResolveUnix != 0 {
+	if filterRights(rightsWrite|accessResolveUnix, unixSocketsABI-1)&accessResolveUnix != 0 {
 		t.Error("an older ABI was handed a right it would refuse the rule for")
 	}
-	if rightsAtVersion(rightsWrite|accessResolveUnix, unixSocketsABI)&accessResolveUnix == 0 {
+	if filterRights(rightsWrite|accessResolveUnix, unixSocketsABI)&accessResolveUnix == 0 {
 		t.Error("a kernel that knows the right was not given it")
 	}
 }
@@ -43,7 +43,7 @@ func TestDeviceNodesAreHandledEverywhereAndGrantedNowhere(t *testing.T) {
 		}
 	}
 
-	if configuredRuleset(minABI).handledAccessFS&rightsDevice != rightsDevice {
+	if buildConfiguredRuleset(minABI).handledAccessFS&rightsDevice != rightsDevice {
 		t.Error("the ruleset left the making of device nodes unhandled, which allows it everywhere")
 	}
 }
@@ -65,7 +65,7 @@ func TestAFileGrantReachesNothingAroundIt(t *testing.T) {
 	exact := os.Getenv(grantedVariable)
 	directory := filepath.Dir(exact)
 
-	if err := Available(); err != nil {
+	if err := CheckAvailable(); err != nil {
 		t.Skipf("landlock cannot be asked here: %v", err)
 	}
 
@@ -97,7 +97,7 @@ func TestAnOptionalPathTheMachineLacksDoesNotStopTheSandbox(t *testing.T) {
 		return
 	}
 
-	if err := Available(); err != nil {
+	if err := CheckAvailable(); err != nil {
 		t.Skipf("landlock cannot be asked here: %v", err)
 	}
 
@@ -114,7 +114,7 @@ func TestAPathThatIsNotThereIsNamedWhenItIsGranted(t *testing.T) {
 
 	absent := os.Getenv(grantedVariable)
 
-	if err := Available(); err != nil {
+	if err := CheckAvailable(); err != nil {
 		t.Skipf("landlock cannot be asked here: %v", err)
 	}
 
@@ -143,7 +143,7 @@ func TestAGrantThroughAModelSymlinkIsRefused(t *testing.T) {
 	writeRoot := os.Getenv(grantedVariable)
 	planted := filepath.Join(writeRoot, ".cache")
 
-	if err := Available(); err != nil {
+	if err := CheckAvailable(); err != nil {
 		t.Skipf("landlock cannot be asked here: %v", err)
 	}
 
@@ -182,7 +182,7 @@ func TestAGrantThroughAnAdminSymlinkIsFollowed(t *testing.T) {
 	linked := os.Getenv(grantedVariable)
 	root := filepath.Dir(linked)
 
-	if err := Available(); err != nil {
+	if err := CheckAvailable(); err != nil {
 		t.Skipf("landlock cannot be asked here: %v", err)
 	}
 
@@ -206,7 +206,7 @@ func TestAConfinedProcessCannotWriteThroughItsOwnProc(t *testing.T) {
 		return
 	}
 
-	if err := Available(); err != nil {
+	if err := CheckAvailable(); err != nil {
 		t.Skipf("landlock cannot be asked here: %v", err)
 	}
 
@@ -234,7 +234,7 @@ func TestAGrantedBinaryCanBeExecutedWithinTheSandbox(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := Available(); err != nil {
+	if err := CheckAvailable(); err != nil {
 		t.Skipf("landlock cannot be asked here: %v", err)
 	}
 

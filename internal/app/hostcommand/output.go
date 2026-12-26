@@ -26,7 +26,7 @@ func (self *Output) String() string {
 	return self.text.String()
 }
 
-func (self *Output) LatestLine() string {
+func (self *Output) FindLatestLine() string {
 	text := self.String()
 
 	for text != "" {
@@ -44,7 +44,7 @@ func (self *Output) LatestLine() string {
 	return ""
 }
 
-func (self *Output) Settled() string {
+func (self *Output) FormatSettled() string {
 	lines := strings.Split(self.String(), "\n")
 	for i, line := range lines {
 		line = strings.TrimRight(line, "\r")

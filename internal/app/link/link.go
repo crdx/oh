@@ -36,14 +36,14 @@ type Bounds struct {
 	End   int
 }
 
-func Addresses(text string) []Bounds {
+func FindAddresses(text string) []Bounds {
 	if !strings.Contains(text, "://") {
 		return nil
 	}
 
 	var found []Bounds
 	for _, place := range addressPattern.FindAllStringIndex(text, -1) {
-		found = append(found, Bounds{Begin: place[0], End: addressEnd(text[place[0]:place[1]]) + place[0]})
+		found = append(found, Bounds{Begin: place[0], End: findAddressEnd(text[place[0]:place[1]]) + place[0]})
 	}
 
 	return found
@@ -54,7 +54,7 @@ func RenderURL(text string, address string) string {
 }
 
 func RenderWebURL(text string, address string) string {
-	target, isSupported := webURL(address)
+	target, isSupported := resolveWebURL(address)
 	if !isSupported {
 		return text
 	}
@@ -62,7 +62,7 @@ func RenderWebURL(text string, address string) string {
 	return RenderURL(text, target)
 }
 
-func webURL(address string) (string, bool) {
+func resolveWebURL(address string) (string, bool) {
 	target, err := url.Parse(address)
 	if err != nil {
 		return "", false
@@ -104,7 +104,7 @@ func (self Roots) underScratch(path string) (string, bool) {
 		return "", false
 	}
 
-	beneath, isBeneath := pathutil.RelativeTo(sandbox.TmpDir, path)
+	beneath, isBeneath := pathutil.ResolveRelativeTo(sandbox.TmpDir, path)
 	if !isBeneath {
 		return "", false
 	}
@@ -128,7 +128,7 @@ func (self Roots) underScratchAlias(path string) (string, bool) {
 func Render(text string, roots Roots) string {
 	visible := visibleTextOf(text)
 
-	return renderLocations(text, visible, locations(visible.text, roots))
+	return renderLocations(text, visible, findLocations(visible.text, roots))
 }
 
 type Source struct {
@@ -139,7 +139,7 @@ type Source struct {
 func Locate(text string, roots Roots) Source {
 	sourceText := visibleTextOf(text).text
 
-	return Source{text: sourceText, locations: locations(sourceText, roots)}
+	return Source{text: sourceText, locations: findLocations(sourceText, roots)}
 }
 
 func (self Source) IsZero() bool {
@@ -148,7 +148,7 @@ func (self Source) IsZero() bool {
 
 func RenderFromSource(text string, source Source, roots Roots) string {
 	visible := visibleTextOf(text)
-	prefixEnd := commonPrefixEnd(visible.text, source.text)
+	prefixEnd := measureCommonPrefix(visible.text, source.text)
 	if prefixEnd == len(source.text) {
 		if len(visible.text) == len(source.text) {
 			return renderLocations(text, visible, source.locations)
@@ -171,7 +171,7 @@ func RenderFromSource(text string, source Source, roots Roots) string {
 	return renderLocations(text, visible, shownLocations)
 }
 
-func commonPrefixEnd(first string, second string) int {
+func measureCommonPrefix(first string, second string) int {
 	end := 0
 	for end < len(first) && end < len(second) && first[end] == second[end] {
 		end++
@@ -180,9 +180,9 @@ func commonPrefixEnd(first string, second string) int {
 	return end
 }
 
-func locations(text string, roots Roots) []location {
-	addresses := webAddresses(text)
-	matches := pathMatches(text)
+func findLocations(text string, roots Roots) []location {
+	addresses := findWebAddresses(text)
+	matches := findPathMatches(text)
 	foundLocations := make([]location, 0, len(matches)+len(addresses))
 	var candidateLocations map[string]candidateLocation
 	if len(matches) > 1 {
@@ -219,7 +219,7 @@ func locations(text string, roots Roots) []location {
 	return foundLocations
 }
 
-func addressEnd(address string) int {
+func findAddressEnd(address string) int {
 	end := len(address)
 	for end > 0 {
 		switch last := address[end-1]; {
@@ -235,10 +235,10 @@ func addressEnd(address string) int {
 	return end
 }
 
-func webAddresses(text string) []location {
+func findWebAddresses(text string) []location {
 	var found []location
-	for _, bounds := range Addresses(text) {
-		target, isSupported := webURL(text[bounds.Begin:bounds.End])
+	for _, bounds := range FindAddresses(text) {
+		target, isSupported := resolveWebURL(text[bounds.Begin:bounds.End])
 		if !isSupported {
 			continue
 		}
@@ -268,15 +268,15 @@ func renderLocations(text string, visible visibleText, foundLocations []location
 			continue
 		}
 
-		begin := visible.sourceStart(found.begin)
-		end := visible.sourceEnd(found.end)
+		begin := visible.resolveSourceStart(found.begin)
+		end := visible.resolveSourceEnd(found.end)
 		if begin < sourceAt {
 			continue
 		}
 
 		output.WriteString(text[sourceAt:begin])
 		output.WriteString(openPrefix)
-		output.WriteString(found.url())
+		output.WriteString(found.formatURL())
 		output.WriteString(terminator)
 		output.WriteString(text[begin:end])
 		output.WriteString(closeLink)
@@ -291,12 +291,12 @@ func renderLocations(text string, visible visibleText, foundLocations []location
 	return output.String()
 }
 
-func PathURL(path string) string {
-	return linkURL(path, "", "")
+func FormatPathURL(path string) string {
+	return formatLinkURL(path, "", "")
 }
 
 func RenderPath(text string, path string) string {
-	return RenderURL(text, PathURL(path))
+	return RenderURL(text, FormatPathURL(path))
 }
 
 func RenderPathAtLine(text string, path string, roots Roots, line string) string {
@@ -305,7 +305,7 @@ func RenderPathAtLine(text string, path string, roots Roots, line string) string
 		return text
 	}
 
-	return RenderURL(text, linkURL(target, line, ""))
+	return RenderURL(text, formatLinkURL(target, line, ""))
 }
 
 type visibleText struct {
@@ -340,7 +340,7 @@ func (self visibleText) hasLink(begin int, end int) bool {
 	return false
 }
 
-func (self visibleText) sourceStart(at int) int {
+func (self visibleText) resolveSourceStart(at int) int {
 	if self.isPlain {
 		return at
 	}
@@ -356,7 +356,7 @@ func (self visibleText) sourceStart(at int) int {
 	return span.sourceBegin + at - span.visibleBegin
 }
 
-func (self visibleText) sourceEnd(at int) int {
+func (self visibleText) resolveSourceEnd(at int) int {
 	if self.isPlain {
 		return at
 	}
@@ -383,7 +383,7 @@ func visibleTextOf(text string) visibleText {
 
 	for sourceAt := 0; sourceAt < len(text); {
 		if text[sourceAt] == '\x1b' {
-			end := escapeEnd(text, sourceAt)
+			end := findEscapeEnd(text, sourceAt)
 			sequence := text[sourceAt:end]
 			if strings.HasPrefix(sequence, openPrefix) {
 				isLinkActive = sequence != closeLink
@@ -413,7 +413,7 @@ func visibleTextOf(text string) visibleText {
 	return visibleText{text: plain.String(), spans: spans, sourceLength: len(text)}
 }
 
-func escapeEnd(text string, start int) int {
+func findEscapeEnd(text string, start int) int {
 	if start+1 >= len(text) {
 		return len(text)
 	}
@@ -450,12 +450,12 @@ type location struct {
 	address string
 }
 
-func (self location) url() string {
+func (self location) formatURL() string {
 	if self.address != "" {
 		return self.address
 	}
 
-	return linkURL(self.target, self.line, self.column)
+	return formatLinkURL(self.target, self.line, self.column)
 }
 
 type candidateLocation struct {
@@ -470,7 +470,7 @@ func locateAround(
 	roots Roots,
 	candidateLocations map[string]candidateLocation,
 ) (location, bool) {
-	starts, ends := candidateBounds(text, begin, end)
+	starts, ends := listCandidateBounds(text, begin, end)
 	best := location{}
 	wasFound := false
 
@@ -517,7 +517,7 @@ func locateCandidate(
 
 const candidateSpaces = 3
 
-func candidateBounds(text string, begin int, end int) ([]int, []int) {
+func listCandidateBounds(text string, begin int, end int) ([]int, []int) {
 	segmentBegin := begin
 	for segmentBegin > 0 && !isPathBoundary(text[segmentBegin-1]) {
 		segmentBegin--
@@ -529,7 +529,7 @@ func candidateBounds(text string, begin int, end int) ([]int, []int) {
 
 	starts := []int{begin}
 	lastSpace := strings.LastIndexByte(text[segmentBegin:begin], ' ') + segmentBegin
-	for at := spannedStart(text, segmentBegin, begin); at < lastSpace; at++ {
+	for at := findSpannedStart(text, segmentBegin, begin); at < lastSpace; at++ {
 		isWordStart := text[at] != ' ' && (at == segmentBegin || text[at-1] == ' ')
 		if isWordStart {
 			starts = append(starts, at)
@@ -559,7 +559,7 @@ func candidateBounds(text string, begin int, end int) ([]int, []int) {
 	return starts, ends
 }
 
-func spannedStart(text string, segmentBegin int, begin int) int {
+func findSpannedStart(text string, segmentBegin int, begin int) int {
 	spaces := 0
 	for at := begin - 1; at >= segmentBegin; at-- {
 		if text[at] != ' ' {
@@ -592,7 +592,7 @@ func isPathBoundary(character byte) bool {
 }
 
 func locate(candidate string, roots Roots) (location, bool) {
-	for _, end := range endings(candidate) {
+	for _, end := range listEndings(candidate) {
 		path := candidate[:end]
 		if found, exists := locatePath(path, roots); exists {
 			found.end = end
@@ -662,7 +662,7 @@ func locatePath(path string, roots Roots) (location, bool) {
 	return location{}, false
 }
 
-func endings(candidate string) []int {
+func listEndings(candidate string) []int {
 	ends := []int{len(candidate)}
 
 	end := len(candidate)
@@ -718,7 +718,7 @@ func resolve(path string, roots Roots) (string, bool) {
 	return resolvedPath, true
 }
 
-func linkURL(path string, line string, column string) string {
+func formatLinkURL(path string, line string, column string) string {
 	address := &url.URL{Scheme: "file", Path: filepath.ToSlash(path)}
 	if line != "" {
 		address.Fragment = line

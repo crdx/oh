@@ -49,7 +49,7 @@ func New(workspaceDir string) segment.Factory {
 	}
 }
 
-func (self *state) NextRefresh(phase segment.Phase) time.Time {
+func (self *state) GetNextRefresh(phase segment.Phase) time.Time {
 	if self.readAt.IsZero() {
 		return phase.At
 	}
@@ -67,7 +67,7 @@ func (self *state) Render(segment.Context) string {
 }
 
 func branchOf(workspaceDir string) string {
-	gitDir := gitrepo.Dir(workspaceDir)
+	gitDir := gitrepo.ResolveDir(workspaceDir)
 	if gitDir == "" {
 		return ""
 	}

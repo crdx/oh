@@ -13,7 +13,7 @@ import (
 	"crdx.org/oh/pkg/ui/width"
 )
 
-func elided(t *testing.T, label Label, room int) Label {
+func elide(t *testing.T, label Label, room int) Label {
 	t.Helper()
 
 	elidedLabel, isLabel := label.Elide(room).(Label)
@@ -24,8 +24,8 @@ func elided(t *testing.T, label Label, room int) Label {
 	return elidedLabel
 }
 
-func measured(metrics *tool.ToolCallMetrics) string {
-	text := Measurements(metrics)
+func measure(metrics *tool.ToolCallMetrics) string {
+	text := FormatMeasurements(metrics)
 	if text == "" {
 		return "✓"
 	}
@@ -128,7 +128,7 @@ func TestMetricsAreShownAfterCalls(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := style.Plain(measured(&test.metrics))
+			got := style.Strip(measure(&test.metrics))
 			for _, want := range test.want {
 				if !strings.Contains(got, want) {
 					t.Errorf("got %q, want %q", got, want)
@@ -139,27 +139,27 @@ func TestMetricsAreShownAfterCalls(t *testing.T) {
 }
 
 func TestMetricsUseTheirExpectedStyles(t *testing.T) {
-	output := measured(&tool.ToolCallMetrics{Kind: tool.MetricOutput, Lines: 4, Bytes: 951})
+	output := measure(&tool.ToolCallMetrics{Kind: tool.MetricOutput, Lines: 4, Bytes: 951})
 	if want := style.Subtle("4L ~300t"); !strings.Contains(output, want) {
 		t.Errorf("output metrics got %q, want styled %q", output, want)
 	}
 
-	emptyOutput := measured(&tool.ToolCallMetrics{Kind: tool.MetricOutput})
+	emptyOutput := measure(&tool.ToolCallMetrics{Kind: tool.MetricOutput})
 	if want := style.Subtle("no output"); !strings.Contains(emptyOutput, want) {
 		t.Errorf("empty output metrics got %q, want styled %q", emptyOutput, want)
 	}
 
-	read := measured(&tool.ToolCallMetrics{Kind: tool.MetricRead, Lines: 45, Bytes: 951})
+	read := measure(&tool.ToolCallMetrics{Kind: tool.MetricRead, Lines: 45, Bytes: 951})
 	if want := style.Subtle("45L ~300t"); !strings.Contains(read, want) {
 		t.Errorf("read metrics got %q, want styled %q", read, want)
 	}
 
-	write := measured(&tool.ToolCallMetrics{Kind: tool.MetricWrite, Lines: 12, Bytes: 1200})
+	write := measure(&tool.ToolCallMetrics{Kind: tool.MetricWrite, Lines: 12, Bytes: 1200})
 	if want := style.Subtle("12L ~400t"); !strings.Contains(write, want) {
 		t.Errorf("write metrics got %q, want styled %q", write, want)
 	}
 
-	search := measured(&tool.ToolCallMetrics{
+	search := measure(&tool.ToolCallMetrics{
 		Kind:        tool.MetricSearch,
 		Lines:       23,
 		Bytes:       1200,
@@ -170,7 +170,7 @@ func TestMetricsUseTheirExpectedStyles(t *testing.T) {
 		t.Errorf("search metrics got %q, want styled %q", search, want)
 	}
 
-	exec := measured(&tool.ToolCallMetrics{
+	exec := measure(&tool.ToolCallMetrics{
 		Kind:       tool.MetricResources,
 		PeakMemory: 26 << 20,
 	})
@@ -179,7 +179,7 @@ func TestMetricsUseTheirExpectedStyles(t *testing.T) {
 		t.Errorf("exec metrics got %q, want styled %q", exec, wantExec)
 	}
 
-	edit := measured(&tool.ToolCallMetrics{Kind: tool.MetricDiff, AddedLines: 2, RemovedLines: 1})
+	edit := measure(&tool.ToolCallMetrics{Kind: tool.MetricDiff, AddedLines: 2, RemovedLines: 1})
 	wantEdit := style.Success("+2") + style.Subtle(" ") + style.Failure("−1")
 	if !strings.Contains(edit, wantEdit) {
 		t.Errorf("edit metrics got %q, want styled %q", edit, wantEdit)
@@ -314,15 +314,15 @@ func TestElidedBashKeepsItsEmphasisFromTheCompleteCommand(t *testing.T) {
 			Subject:  source,
 			Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
 		}
-		got := elided(t, label, len("bash ")+test.argumentRoom).renderSubject()
+		got := elide(t, label, len("bash ")+test.argumentRoom).renderSubject()
 
 		if got != test.want {
 			t.Errorf("%s: got %q, want %q", name, got, test.want)
 		}
-		if plain := style.Plain(got); plain != test.plain {
+		if plain := style.Strip(got); plain != test.plain {
 			t.Errorf("%s: got plain text %q, want %q", name, plain, test.plain)
 		}
-		if cells := style.Width(got); cells > test.argumentRoom {
+		if cells := style.MeasureWidth(got); cells > test.argumentRoom {
 			t.Errorf("%s: used %d cells, want at most %d", name, cells, test.argumentRoom)
 		}
 	}
@@ -335,16 +335,16 @@ func TestElidedBashCountsWideUnicodeInTerminalCells(t *testing.T) {
 		Subject:  "echo 日本語 later",
 		Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
 	}
-	got := elided(t, label, len("bash ")+argumentRoom).renderSubject()
+	got := elide(t, label, len("bash ")+argumentRoom).renderSubject()
 	want := style.Function("echo") + style.Block(" ") + style.Function("日") + style.Function(width.Ellipsis)
 
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	if plain := style.Plain(got); plain != "echo 日…" {
+	if plain := style.Strip(got); plain != "echo 日…" {
 		t.Errorf("got plain text %q, want %q", plain, "echo 日…")
 	}
-	if cells := style.Width(got); cells > argumentRoom {
+	if cells := style.MeasureWidth(got); cells > argumentRoom {
 		t.Errorf("used %d cells, want at most %d", cells, argumentRoom)
 	}
 }
@@ -352,13 +352,13 @@ func TestElidedBashCountsWideUnicodeInTerminalCells(t *testing.T) {
 func TestAShellIntentLeadsTheRowLikeReasoning(t *testing.T) {
 	label := Label{Name: "$", Subject: "go test ./...", Qualifier: "2L", ModelIntent: "Running every test"}
 
-	if got := style.Plain(label.Render()); got != "Running every test $ go test ./... 2L" {
+	if got := style.Strip(label.Render()); got != "Running every test $ go test ./... 2L" {
 		t.Errorf("got %q", got)
 	}
 	if got := label.Render(); !strings.HasPrefix(got, style.Reasoning("Running every test")+" ") {
 		t.Errorf("got %q, want the intent drawn as reasoning first", got)
 	}
-	if got, want := label.Width(), width.Of("Running every test $ go test ./... 2L"); got != want {
+	if got, want := label.MeasureWidth(), width.Of("Running every test $ go test ./... 2L"); got != want {
 		t.Errorf("got width %d, want %d", got, want)
 	}
 }
@@ -378,12 +378,12 @@ func TestAnIntentIsCutLast(t *testing.T) {
 		31: "Regenerating every golden start",
 		10: "Regenerat…",
 	} {
-		got := elided(t, label, room)
-		if plain := style.Plain(got.Render()); plain != want {
+		got := elide(t, label, room)
+		if plain := style.Strip(got.Render()); plain != want {
 			t.Errorf("in %d columns got %q, want %q", room, plain, want)
 		}
-		if got.Width() > room {
-			t.Errorf("in %d columns used %d", room, got.Width())
+		if got.MeasureWidth() > room {
+			t.Errorf("in %d columns used %d", room, got.MeasureWidth())
 		}
 	}
 }
@@ -391,7 +391,7 @@ func TestAnIntentIsCutLast(t *testing.T) {
 func TestANarrowRowIsFilledByTheIntentFirst(t *testing.T) {
 	label := Label{Name: "start", ModelIntent: "Regenerating every golden"}
 
-	if got := style.Plain(elided(t, label, 20).Render()); got != "Regenerating every …" {
+	if got := style.Strip(elide(t, label, 20).Render()); got != "Regenerating every …" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -450,11 +450,11 @@ func TestAStatusOrFailedResultDrawsNoLineCount(t *testing.T) {
 		{"a failed command", agent.ErrorStatus, resources, false, "3L"},
 	} {
 		event := agent.Event{Status: test.status, Metrics: &test.metrics}
-		if got := style.Plain(ResultMeasurements(event, test.doesReportStatus)); got != test.want {
+		if got := style.Strip(FormatResultMeasurements(event, test.doesReportStatus)); got != test.want {
 			t.Errorf("%s measured %q, want %q", test.name, got, test.want)
 		}
 	}
-	if got := ResultMeasurements(agent.Event{Status: agent.SuccessStatus}, false); got != "" {
+	if got := FormatResultMeasurements(agent.Event{Status: agent.SuccessStatus}, false); got != "" {
 		t.Errorf("a result without metrics measured %q, want nothing", got)
 	}
 }
@@ -490,18 +490,18 @@ func TestACallWithNoIntentLeadsWithTheStockIntentOfItsTool(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			label := LabelFor(test.event, nil, nil)
+			label := BuildLabel(test.event, nil, nil)
 
-			if got := style.Plain(label.Render()); got != test.want {
+			if got := style.Strip(label.Render()); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 			if got := label.Render(); !strings.HasPrefix(got, style.Reasoning(label.StockIntent)+" ") {
 				t.Errorf("got %q, want the stock intent drawn as reasoning first", got)
 			}
-			if got, want := label.Width(), width.Of(test.want); got != want {
+			if got, want := label.MeasureWidth(), width.Of(test.want); got != want {
 				t.Errorf("got width %d, want %d", got, want)
 			}
-			if got, want := label.LeadWidth(), width.Of(label.StockIntent)+1; got != want {
+			if got, want := label.MeasureLeadWidth(), width.Of(label.StockIntent)+1; got != want {
 				t.Errorf("got lead width %d, want %d", got, want)
 			}
 		})
@@ -520,61 +520,61 @@ func TestTheStockIntentOfAReadFollowsTheExtensionOfItsPath(t *testing.T) {
 		"png":                   stockIntentRead,
 		"archive.png/notes.txt": stockIntentRead,
 	} {
-		label := LabelFor(agent.Event{Name: "read", RenderingKind: "read", Subject: subject}, nil, nil)
+		label := BuildLabel(agent.Event{Name: "read", RenderingKind: "read", Subject: subject}, nil, nil)
 		if got := label.StockIntent; got != want {
 			t.Errorf("a read of %s leads with %q, want %q", subject, got, want)
 		}
 	}
 
-	skill := LabelFor(agent.Event{Name: "read", RenderingKind: "skill", Subject: "/skills/render/shot.png"}, nil, nil)
+	skill := BuildLabel(agent.Event{Name: "read", RenderingKind: "skill", Subject: "/skills/render/shot.png"}, nil, nil)
 	if got := skill.StockIntent; got != stockIntentSkill {
 		t.Errorf("a skill read leads with %q, want %q", got, stockIntentSkill)
 	}
-	search := LabelFor(agent.Event{Name: "grep", Subject: "shot.png"}, nil, nil)
+	search := BuildLabel(agent.Event{Name: "grep", Subject: "shot.png"}, nil, nil)
 	if got := search.StockIntent; got != stockIntentGrep {
 		t.Errorf("a search leads with %q, want %q", got, stockIntentGrep)
 	}
 }
 
 func TestEveryBuiltInCallKindHasAStockIntentOfItsOwn(t *testing.T) {
-	theme := style.DefaultTheme()
-	for kind := range theme.Tool.Resolved() {
-		if got := stockIntent(kind, "", ""); got == stockIntentOther {
+	theme := style.GetDefaultTheme()
+	for kind := range theme.Tool.Resolve() {
+		if got := findStockIntent(kind, "", ""); got == stockIntentOther {
 			t.Errorf("the %s kind has no stock intent of its own", kind)
 		}
 	}
 }
 
 func TestTheIntentOfTheModelLeadsInPlaceOfTheStockIntent(t *testing.T) {
-	label := LabelFor(agent.Event{
+	label := BuildLabel(agent.Event{
 		Name:          "bash",
 		RenderingKind: "bash",
 		Subject:       "go test ./...",
 		Intent:        "Running every test",
 	}, nil, nil)
 
-	if got := style.Plain(label.Render()); got != "Running every test $ go test ./..." {
+	if got := style.Strip(label.Render()); got != "Running every test $ go test ./..." {
 		t.Errorf("got %q", got)
 	}
-	if got := style.Plain(elided(t, label, 12).Render()); got != "Running eve…" {
+	if got := style.Strip(elide(t, label, 12).Render()); got != "Running eve…" {
 		t.Errorf("got %q, want the intent cut with no stock intent in its place", got)
 	}
 }
 
 func TestASubagentStartLeadsWithItsIntent(t *testing.T) {
-	label := LabelFor(agent.Event{
+	label := BuildLabel(agent.Event{
 		Name:          "subagent",
 		RenderingKind: "subagent_start",
 		Subject:       "2 subagents",
 		Intent:        "Reviewing the release for regressions",
 	}, nil, nil)
 
-	if got := style.Plain(label.Render()); got != "Reviewing the release for regressions spawn 2 subagents" {
+	if got := style.Strip(label.Render()); got != "Reviewing the release for regressions spawn 2 subagents" {
 		t.Errorf("got %q", got)
 	}
 
-	silent := LabelFor(agent.Event{Name: "subagent", RenderingKind: "subagent_start", Subject: "0 subagents"}, nil, nil)
-	if got, want := style.Plain(silent.Render()), stockIntentSubagentStart+" spawn 0 subagents"; got != want {
+	silent := BuildLabel(agent.Event{Name: "subagent", RenderingKind: "subagent_start", Subject: "0 subagents"}, nil, nil)
+	if got, want := style.Strip(silent.Render()), stockIntentSubagentStart+" spawn 0 subagents"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -585,11 +585,11 @@ func TestTheIntentOfAnyKindOfCallLeads(t *testing.T) {
 		{Name: "read", RenderingKind: "read", Subject: "notes.txt", Intent: "Reviewing the parser"},
 		{Name: "retired", RenderingKind: "retired_action", Subject: "docs", Intent: "Reviewing the parser"},
 	} {
-		label := LabelFor(event, nil, nil)
-		if got := style.Plain(label.Render()); !strings.HasPrefix(got, "Reviewing the parser ") {
+		label := BuildLabel(event, nil, nil)
+		if got := style.Strip(label.Render()); !strings.HasPrefix(got, "Reviewing the parser ") {
 			t.Errorf("a %s call drew %q, want its intent ahead of the call", event.RenderingKind, got)
 		}
-		if got, want := label.LeadWidth(), width.Of("Reviewing the parser")+1; got != want {
+		if got, want := label.MeasureLeadWidth(), width.Of("Reviewing the parser")+1; got != want {
 			t.Errorf("a %s call reserved %d columns for its lead, want %d", event.RenderingKind, got, want)
 		}
 	}
@@ -605,24 +605,24 @@ func TestAStockIntentIsCutLast(t *testing.T) {
 		width.Elide(stockIntentRead, width.Of(stockIntentRead)-2),
 	} {
 		room := width.Of(want)
-		got := elided(t, label, room)
-		if plain := style.Plain(got.Render()); plain != want {
+		got := elide(t, label, room)
+		if plain := style.Strip(got.Render()); plain != want {
 			t.Errorf("in %d columns got %q, want %q", room, plain, want)
 		}
-		if got.Width() > room {
-			t.Errorf("in %d columns used %d", room, got.Width())
+		if got.MeasureWidth() > room {
+			t.Errorf("in %d columns used %d", room, got.MeasureWidth())
 		}
 	}
 }
 
 func TestALeanLabelHoldsNoStockIntent(t *testing.T) {
 	label := Label{Name: "read", Subject: "notes.txt", StockIntent: stockIntentRead}
-	if got := style.Plain(label.Lean().Render()); got != "read notes.txt" {
+	if got := style.Strip(label.MakeLean().Render()); got != "read notes.txt" {
 		t.Errorf("got %q, want the call alone", got)
 	}
 
 	spoken := Label{Name: "$", Subject: "ls", ModelIntent: "Listing the files", StockIntent: stockIntentBash}
-	if got := style.Plain(spoken.Lean().Render()); got != "Listing the files $ ls" {
+	if got := style.Strip(spoken.MakeLean().Render()); got != "Listing the files $ ls" {
 		t.Errorf("got %q, want a lean label to keep the intent of the model", got)
 	}
 }
@@ -630,8 +630,8 @@ func TestALeanLabelHoldsNoStockIntent(t *testing.T) {
 func TestTheRowsOfACallHoldNoStockIntent(t *testing.T) {
 	label := Label{Name: "find", Subject: "**/*.go", StockIntent: stockIntentFind}
 
-	rows := label.Rows(80)
-	if len(rows) != 1 || style.Plain(rows[0]) != "find **/*.go" {
+	rows := label.RenderRows(80)
+	if len(rows) != 1 || style.Strip(rows[0]) != "find **/*.go" {
 		t.Errorf("got %q, want the call alone", rows)
 	}
 }

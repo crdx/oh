@@ -16,7 +16,7 @@ func TestStoredKeyReadsOpenCodeGoCredentials(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	key, err := opencodego.StoredKeyAt(path)
+	key, err := opencodego.ReadStoredKeyAt(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +31,7 @@ func TestStoredKeyReportsMissingOpenCodeGoCredentials(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, err := opencodego.StoredKeyAt(path)
+	_, err := opencodego.ReadStoredKeyAt(path)
 	if err == nil || !strings.Contains(err.Error(), "not logged in to OpenCode Go; log in first") {
 		t.Fatalf("got error %v", err)
 	}
@@ -40,7 +40,7 @@ func TestStoredKeyReportsMissingOpenCodeGoCredentials(t *testing.T) {
 func TestStoredKeyReportsAMissingCredentialFileAsLoggedOut(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "missing.json")
 
-	_, err := opencodego.StoredKeyAt(path)
+	_, err := opencodego.ReadStoredKeyAt(path)
 	if err == nil || !strings.Contains(err.Error(), "not logged in to OpenCode Go; log in first") {
 		t.Fatalf("got error %v", err)
 	}
@@ -52,7 +52,7 @@ func TestStoredKeyPreservesCredentialFileFailures(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, err := opencodego.StoredKeyAt(path)
+	_, err := opencodego.ReadStoredKeyAt(path)
 	if err == nil || !strings.Contains(err.Error(), "parse credentials") {
 		t.Fatalf("got error %v", err)
 	}
@@ -65,7 +65,7 @@ func TestDefaultKeyHelpersUseTheSharedCredentialStore(t *testing.T) {
 	stateDirectory := t.TempDir()
 	t.Setenv("XDG_STATE_HOME", stateDirectory)
 
-	path := opencodego.CredentialsPath()
+	path := opencodego.GetCredentialsPath()
 	wantPath := filepath.Join(stateDirectory, "org.crdx", "io", "auth.json")
 	if path != wantPath {
 		t.Fatalf("got credentials path %q, want %q", path, wantPath)
@@ -80,7 +80,7 @@ func TestDefaultKeyHelpersUseTheSharedCredentialStore(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	key, err := opencodego.StoredKey()
+	key, err := opencodego.ReadStoredKey()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +103,7 @@ func TestSaveKeyAtWritesAStoreThatStoredKeyAtReads(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	key, err := opencodego.StoredKeyAt(path)
+	key, err := opencodego.ReadStoredKeyAt(path)
 	if err != nil {
 		t.Fatal(err)
 	}

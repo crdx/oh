@@ -31,14 +31,14 @@ func New(tokens TokenSource, model string, effort string, maxOutputTokens int) (
 	return &Client{Client: conversation}, nil
 }
 
-func Auth(model string, effort string, maxOutputTokens int) (*Client, error) {
-	return New(StoredCredentials(), model, effort, maxOutputTokens)
+func Authenticate(model string, effort string, maxOutputTokens int) (*Client, error) {
+	return New(OpenStoredCredentials(), model, effort, maxOutputTokens)
 }
 
 func SupportsAdaptiveThinking(id string) bool {
 	return messages.SupportsAdaptiveThinking(id)
 }
 
-func ToolsText(tools []tool.Tool) string {
-	return messages.ToolsText(tools)
+func FormatTools(tools []tool.Tool) string {
+	return messages.FormatTools(tools)
 }

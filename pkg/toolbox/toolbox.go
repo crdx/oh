@@ -13,7 +13,7 @@ import (
 )
 
 func Rummage(root *file.Root, snapshots *file.Snapshots) []tool.Tool {
-	return RummageWithRunner(root, snapshots, sandbox.DirectArgv())
+	return RummageWithRunner(root, snapshots, sandbox.BuildDirectArgv())
 }
 
 func RummageWithRunner(root *file.Root, snapshots *file.Snapshots, runner sandbox.ArgvRunner) []tool.Tool {

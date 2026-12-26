@@ -40,14 +40,14 @@ func checkLiveDialogAfter(
 	for frame, change := range append([]func(){nil}, changes...) {
 		if change != nil {
 			change()
-			now = dialog.NextRefresh()
+			now = dialog.GetNextRefresh()
 			if now.IsZero() {
 				t.Fatalf("%s is not live", command)
 			}
 		}
 		dialog.Refresh(now)
 		screen := vt.New(columns, lines)
-		if err := screen.Play(dialog.Frame(columns, lines)); err != nil {
+		if err := screen.Play(dialog.RenderFrame(columns, lines)); err != nil {
 			t.Fatal(err)
 		}
 		fmt.Fprintf(&output, "=== %s / %d ===\n%s\n", command, frame+1, strings.Join(screen.OnScreen(), "\n"))
@@ -165,7 +165,7 @@ func TestGoldenTaskStatusStaysInTheBorder(t *testing.T) {
 		var frames strings.Builder
 		capture := func(label string, columns int) {
 			dialog.Refresh(time.Now())
-			fmt.Fprintf(&frames, "=== %s ===\n%s\n", label, strutil.VisibleEscapes(dialog.Frame(columns, 4)))
+			fmt.Fprintf(&frames, "=== %s ===\n%s\n", label, strutil.ShowEscapes(dialog.RenderFrame(columns, 4)))
 			time.Sleep(time.Second)
 		}
 		capture("running without output", 60)
@@ -211,14 +211,14 @@ func TestGoldenLongFailuresStayReadableAcrossRuns(t *testing.T) {
 		Previous:  []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "starting", Failure: failure}},
 	}
 	contents := []document.Content{
-		taskOutputDialog(snapshot, describeNoCall),
-		runOutputDialog(snapshot, snapshot.Previous[0], describeNoCall),
+		buildTaskOutputDialog(snapshot, describeNoCall),
+		buildRunOutputDialog(snapshot, snapshot.Previous[0], describeNoCall),
 	}
 	var frames strings.Builder
 	for _, columns := range []int{52, 120} {
 		for _, content := range contents {
 			screen := vt.New(columns, 6)
-			if err := screen.Play(overlay.New(document.New(content)).Frame(columns, 6)); err != nil {
+			if err := screen.Play(overlay.New(document.New(content)).RenderFrame(columns, 6)); err != nil {
 				t.Fatal(err)
 			}
 			frame := strings.Join(screen.OnScreen(), "\n")
@@ -250,7 +250,7 @@ func TestGoldenColourlessActivityStates(t *testing.T) {
 				task.Failure = "exit status 1"
 			}
 			listing = append(listing, task)
-			fmt.Fprintln(&output, taskOutputDialog(task, describeNoCall).Status)
+			fmt.Fprintln(&output, buildTaskOutputDialog(task, describeNoCall).Status)
 		}
 		environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot { return listing })
 		environment.subagents.Progress = func() []SubagentProgress {
@@ -263,7 +263,7 @@ func TestGoldenColourlessActivityStates(t *testing.T) {
 		}
 		for _, command := range []string{"/tasks", "/subs"} {
 			content := openDialog(t, environment, newCommandRegistry(t, environment), command)
-			fmt.Fprintln(&output, drawnListing(content))
+			fmt.Fprintln(&output, drawListing(content))
 		}
 		golden.Assert(t, "activity-no-colour.txt", output.String())
 	})
@@ -311,10 +311,10 @@ func TestGoldenIdenticalTaskOutputRewrapsWhenHistoryChanges(t *testing.T) {
 		capture := func(label string) {
 			t.Helper()
 			dialog.Refresh(time.Now())
-			frame := dialog.Frame(columns, lines)
-			reopened := overlay.New(document.New(taskOutputDialog(task, describeNoCall))).Frame(columns, lines)
+			frame := dialog.RenderFrame(columns, lines)
+			reopened := overlay.New(document.New(buildTaskOutputDialog(task, describeNoCall))).RenderFrame(columns, lines)
 			if frame != reopened {
-				t.Errorf("%s: live output differs from reopening the task:\n%s\nwant:\n%s", label, style.Plain(frame), style.Plain(reopened))
+				t.Errorf("%s: live output differs from reopening the task:\n%s\nwant:\n%s", label, style.Strip(frame), style.Strip(reopened))
 			}
 			screen := vt.New(columns, lines)
 			if err := screen.Play(frame); err != nil {

@@ -11,7 +11,7 @@ import (
 
 type Credentials = auth.AnthropicCredentials
 
-func stale(credentials *Credentials) bool {
+func isStale(credentials *Credentials) bool {
 	return time.Now().Add(refreshWindow).UnixMilli() >= credentials.ExpiresAt
 }
 
@@ -21,12 +21,12 @@ func inherit(childCredentials *Credentials, parentCredentials *Credentials) {
 	}
 }
 
-func CredentialsPath() string {
-	return auth.Path()
+func GetCredentialsPath() string {
+	return auth.GetPath()
 }
 
 func LoadStoredCredentials() (*Credentials, error) {
-	return loadCredentials(CredentialsPath())
+	return loadCredentials(GetCredentialsPath())
 }
 
 func loadCredentials(path string) (*Credentials, error) {

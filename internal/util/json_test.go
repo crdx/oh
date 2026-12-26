@@ -27,7 +27,7 @@ func TestJSONScalar(t *testing.T) {
 		{name: "malformed", raw: "{", want: ""},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			if got := util.JSONScalar(json.RawMessage(test.raw)); got != test.want {
+			if got := util.FormatJSONScalar(json.RawMessage(test.raw)); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})

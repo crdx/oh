@@ -83,7 +83,7 @@ func newInProcessOpenCodeServer(t *testing.T, scenario *sim.Scenario, keyHeader 
 	return &inProcessOpenCodeServer{
 		endpoint: endpoint,
 		server:   server,
-		address:  endpoint.Addresses(server.URL)[sim.Completions],
+		address:  endpoint.ListAddresses(server.URL)[sim.Completions],
 		requests: requests,
 	}
 }
@@ -135,12 +135,12 @@ func inProcessSystemPrompt(t *testing.T, writer *store.Writer, sessionDirectory 
 	config := prompt.Config{
 		GlobalPath:  globalContext,
 		Workspace:   workspace,
-		SessionName: writer.Name(),
+		SessionName: writer.GetName(),
 		SessionsDir: filepath.Dir(sessionDirectory),
 		SessionDir:  sessionDirectory,
 		TmpDir:      t.TempDir(),
 		HomeDir:     t.TempDir(),
-		CurrentCaps: caps.Unconfined(),
+		CurrentCaps: caps.GetUnconfined(),
 		Yolo:        true,
 		Notes:       agent.NoteFormatOf(nil),
 	}
@@ -176,7 +176,7 @@ func runInProcessOpenCodeTurn(
 	if err != nil {
 		t.Fatal(err)
 	}
-	sessionDirectory := filepath.Join(sessionsDirectory, writer.Name())
+	sessionDirectory := filepath.Join(sessionsDirectory, writer.GetName())
 	system := inProcessSystemPrompt(t, writer, sessionDirectory)
 	meta.SystemPrompt = system
 	if storedSession == nil {
@@ -198,14 +198,14 @@ func runInProcessOpenCodeTurn(
 		_ = writer.Close()
 		t.Fatal(err)
 	}
-	connection.UseSession(writer.ID())
+	connection.UseSession(writer.GetID())
 	if storedSession != nil {
 		connection.Load(storedSession.Items)
 	}
 	connection.Configure(system, nil)
-	connection.ObserveHTTP(writer.Observer())
+	connection.ObserveHTTP(writer.GetObserver())
 	connection.AddUserMessage(message)
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: message}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: message}); err != nil {
 		_ = writer.Close()
 		t.Fatal(err)
 	}
@@ -223,12 +223,12 @@ func runInProcessOpenCodeTurn(
 	}
 	state := connection.Dump()
 	for _, item := range state {
-		if err := writer.Item(item); err != nil {
+		if err := writer.RecordItem(item); err != nil {
 			_ = writer.Close()
 			t.Fatal(err)
 		}
 	}
-	if err := writer.Event(agent.Event{Kind: agent.ModelMessageEvent, Text: answer.String()}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: answer.String()}); err != nil {
 		_ = writer.Close()
 		t.Fatal(err)
 	}
@@ -236,7 +236,7 @@ func runInProcessOpenCodeTurn(
 		_ = writer.Close()
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	wireSize := fileSizeOrZero(t, filepath.Join(sessionDirectory, "debug", "wire.http.zst"))
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
@@ -284,11 +284,11 @@ func TestInProcessASessionResumesWithItsStoredModelAfterTheListForgetsIt(t *test
 	if frozenChoice == nil || frozenChoice.Provider != model.OpencodeGoProvider || frozenChoice.ID != "fake" {
 		t.Fatalf("expected the session to hold the model it was created with, got %+v", frozenChoice)
 	}
-	resumedChoice, err := sessions.ModelChoice(stored, []model.Choice{inProcessOpenCodeChoice("fake-2", sim.Completions, false)}, filepath.Join(t.TempDir(), "seen_models.json"), sessions.ModelSelection(stored))
+	resumedChoice, err := sessions.ResolveModelChoice(stored, []model.Choice{inProcessOpenCodeChoice("fake-2", sim.Completions, false)}, filepath.Join(t.TempDir(), "seen_models.json"), sessions.ReadModelSelection(stored))
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, resumedChoice, sessions.ModelSelection(stored), "second question", false)
+	_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, resumedChoice, sessions.ReadModelSelection(stored), "second question", false)
 	if !strings.Contains(second, "Second answer.") {
 		t.Errorf("expected the session to resume on its own model, got %q", second)
 	}
@@ -306,11 +306,11 @@ func TestInProcessASessionResumesOverItsStoredWireAfterTheListMovesIt(t *testing
 	if frozenChoice := stored.Meta.ModelChoice; frozenChoice == nil || frozenChoice.Wire != agent.MessagesWire {
 		t.Fatalf("expected the session to hold the wire it was created over, got %+v", frozenChoice)
 	}
-	resumedChoice, err := sessions.ModelChoice(stored, []model.Choice{inProcessOpenCodeChoice("fake", sim.Completions, false)}, filepath.Join(t.TempDir(), "seen_models.json"), sessions.ModelSelection(stored))
+	resumedChoice, err := sessions.ResolveModelChoice(stored, []model.Choice{inProcessOpenCodeChoice("fake", sim.Completions, false)}, filepath.Join(t.TempDir(), "seen_models.json"), sessions.ReadModelSelection(stored))
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, resumedChoice, sessions.ModelSelection(stored), "second question", false)
+	_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, resumedChoice, sessions.ReadModelSelection(stored), "second question", false)
 	if !strings.Contains(second, "Second answer.") {
 		t.Errorf("expected the session to resume, got %q", second)
 	}
@@ -334,7 +334,7 @@ func TestInProcessALegacySessionChoiceMigratesOntoItsSpokenWire(t *testing.T) {
 		filepath.Join(sessionsDirectory, stored.Name, "session.jsonl"),
 		withoutTheWire,
 	)
-	if _, err := migrate.Session(migrate.Options{Directory: sessionsDirectory, BackupDir: t.TempDir()}, stored.Name); err != nil {
+	if _, err := migrate.MigrateSession(migrate.Options{Directory: sessionsDirectory, BackupDir: t.TempDir()}, stored.Name); err != nil {
 		t.Fatal(err)
 	}
 	migrated, err := store.Read(sessionsDirectory, stored.Name)
@@ -344,7 +344,7 @@ func TestInProcessALegacySessionChoiceMigratesOntoItsSpokenWire(t *testing.T) {
 	if frozenChoice := migrated.Meta.ModelChoice; frozenChoice == nil || frozenChoice.Wire != agent.MessagesWire {
 		t.Fatalf("expected the migration to record the messages wire, got %+v", frozenChoice)
 	}
-	_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, migrated, *migrated.Meta.ModelChoice, sessions.ModelSelection(migrated), "second question", false)
+	_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, migrated, *migrated.Meta.ModelChoice, sessions.ReadModelSelection(migrated), "second question", false)
 	if !strings.Contains(second, "Second answer.") {
 		t.Errorf("expected the session to resume, got %q", second)
 	}
@@ -398,10 +398,10 @@ func TestInProcessASessionWithoutAChoiceUsesItsMigratedSeenModelWire(t *testing.
 	if _, hasSeen, err := migrate.MigrateSeenModels(migrate.SeenModelsOptions{Path: seenPath}); err != nil || !hasSeen {
 		t.Fatalf("migrate seen models: hasSeen=%t err=%v", hasSeen, err)
 	}
-	if _, err := migrate.Session(migrate.Options{Directory: sessionsDirectory, BackupDir: t.TempDir()}, stored.Name); err != nil {
+	if _, err := migrate.MigrateSession(migrate.Options{Directory: sessionsDirectory, BackupDir: t.TempDir()}, stored.Name); err != nil {
 		t.Fatal(err)
 	}
-	currentChoices := model.Choices(filepath.Join(stateRoot, "data", "models.json"))
+	currentChoices := model.ListChoices(filepath.Join(stateRoot, "data", "models.json"))
 	migrated, err := store.Read(sessionsDirectory, stored.Name)
 	if err != nil {
 		t.Fatal(err)
@@ -409,14 +409,14 @@ func TestInProcessASessionWithoutAChoiceUsesItsMigratedSeenModelWire(t *testing.
 	if migrated.Meta.ModelChoice != nil {
 		t.Fatalf("expected the session to still hold no model choice, got %+v", migrated.Meta.ModelChoice)
 	}
-	resumedChoice, err := sessions.ModelChoice(migrated, currentChoices, seenPath, sessions.ModelSelection(migrated))
+	resumedChoice, err := sessions.ResolveModelChoice(migrated, currentChoices, seenPath, sessions.ReadModelSelection(migrated))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if resumedChoice.Wire != agent.MessagesWire {
 		t.Fatalf("expected the seen model to migrate onto messages, got %+v", resumedChoice)
 	}
-	_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, migrated, resumedChoice, sessions.ModelSelection(migrated), "second question", false)
+	_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, migrated, resumedChoice, sessions.ReadModelSelection(migrated), "second question", false)
 	if !strings.Contains(second, "Second answer.") {
 		t.Errorf("expected the session to resume, got %q", second)
 	}
@@ -454,7 +454,7 @@ func TestInProcessAnEffortlessOpenCodeModelResumesWithoutAnEffort(t *testing.T) 
 			if effort := stored.Meta.Effort; effort != "" {
 				t.Errorf("expected the session to hold no effort, got %q", effort)
 			}
-			_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, *stored.Meta.ModelChoice, sessions.ModelSelection(stored), "second question", false)
+			_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, *stored.Meta.ModelChoice, sessions.ReadModelSelection(stored), "second question", false)
 			if !strings.Contains(second, "Second answer.") {
 				t.Errorf("expected the session to resume, got %q", second)
 			}
@@ -489,7 +489,7 @@ func TestInProcessOpenCodeRequestsCarryTheKeyAndStoredSessionIdentifier(t *testi
 			if !strings.Contains(first, "First answer.") {
 				t.Errorf("expected the first answer, got %q", first)
 			}
-			_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, *stored.Meta.ModelChoice, sessions.ModelSelection(stored), "second question", false)
+			_, second, _ := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, *stored.Meta.ModelChoice, sessions.ReadModelSelection(stored), "second question", false)
 			if !strings.Contains(second, "Second answer.") {
 				t.Errorf("expected the session to resume, got %q", second)
 			}
@@ -542,7 +542,7 @@ func TestInProcessASessionKeepsItsWireRecordingChoice(t *testing.T) {
 			if stored.Meta.Environment == nil || stored.Meta.Environment.WireLogPath != map[bool]string{true: "debug/wire.http.zst", false: ""}[test.isWireOn] {
 				t.Fatalf("stored environment has wire path %+v, recording is %t", stored.Meta.Environment, test.isWireOn)
 			}
-			resumed, _, secondSize := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, *stored.Meta.ModelChoice, sessions.ModelSelection(stored), "say it again", !test.isWireOnLater)
+			resumed, _, secondSize := runInProcessOpenCodeTurn(t, endpoint, sessionsDirectory, stored, *stored.Meta.ModelChoice, sessions.ReadModelSelection(stored), "say it again", !test.isWireOnLater)
 			if resumed.Meta.Environment == nil || resumed.Meta.Environment.WireLogPath != stored.Meta.Environment.WireLogPath {
 				t.Errorf("resumed environment changed wire path from %+v to %+v", stored.Meta.Environment, resumed.Meta.Environment)
 			}

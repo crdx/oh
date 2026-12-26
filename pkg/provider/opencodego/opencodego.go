@@ -29,10 +29,10 @@ const (
 type conversation interface {
 	agent.Provider
 	agent.State
-	SystemPrompt() string
-	Models(ctx context.Context) ([]agent.Model, error)
+	GetSystemPrompt() string
+	ListModels(ctx context.Context) ([]agent.Model, error)
 	ObserveHTTP(observer req.Observer)
-	IdleAfter(after time.Duration)
+	SetIdleTimeout(after time.Duration)
 	TakeStreamTimeouts(timeouts req.StreamTimeouts)
 	SetRequestHeader(name string, value string)
 }
@@ -95,18 +95,18 @@ func Speaks(wire agent.Wire) bool {
 }
 
 func newCompletionsClient(url string, token string, model string, effort string, maxOutputTokens int) (*Client, error) {
-	conversation, err := chatcompletions.New(url, requestHeaders(token), model, effort, maxOutputTokens)
+	conversation, err := chatcompletions.New(url, buildRequestHeaders(token), model, effort, maxOutputTokens)
 	if err != nil {
 		return nil, err
 	}
 
-	return &Client{conversation: conversation, Token: token, toolsText: chatcompletions.ToolsText}, nil
+	return &Client{conversation: conversation, Token: token, toolsText: chatcompletions.FormatTools}, nil
 }
 
 func newResponsesClient(url string, token string, model string, effort string, maxOutputTokens int) (*Client, error) {
 	conversation, err := responses.NewAt(
 		besideCompletions(url, responsesSuffix),
-		requestHeaders(token),
+		buildRequestHeaders(token),
 		model,
 		effort,
 		maxOutputTokens,
@@ -119,14 +119,14 @@ func newResponsesClient(url string, token string, model string, effort string, m
 		conversation: conversation,
 		Token:        token,
 		responses:    conversation,
-		toolsText:    responses.ToolsText,
+		toolsText:    responses.FormatTools,
 	}, nil
 }
 
 func newMessagesClient(url string, token string, model string, effort string, maxOutputTokens int) (*Client, error) {
 	conversation, err := messages.NewAt(
 		besideCompletions(url, messagesSuffix),
-		messagesHeaders(token),
+		buildMessagesHeaders(token),
 		model,
 		effort,
 		maxOutputTokens,
@@ -135,7 +135,7 @@ func newMessagesClient(url string, token string, model string, effort string, ma
 		return nil, err
 	}
 
-	return &Client{conversation: conversation, Token: token, toolsText: messages.ToolsText}, nil
+	return &Client{conversation: conversation, Token: token, toolsText: messages.FormatTools}, nil
 }
 
 func besideCompletions(completionsAddress string, suffix string) string {
@@ -154,27 +154,27 @@ func (self *Client) ObserveHTTP(observer req.Observer) {
 	self.conversation.ObserveHTTP(observer)
 }
 
-func (self *Client) ToolsText(tools []tool.Tool) string {
+func (self *Client) FormatTools(tools []tool.Tool) string {
 	return self.toolsText(tools)
 }
 
-func (self *Client) observedRequests() *req.Client {
+func (self *Client) buildObservedRequests() *req.Client {
 	return req.NewObserved(asideTimeout, self.observer)
 }
 
-func (self *Client) headers() http.Header {
-	return requestHeaders(self.Token)
+func (self *Client) buildHeaders() http.Header {
+	return buildRequestHeaders(self.Token)
 }
 
-func requestHeaders(token string) http.Header {
-	return identifiedHeaders("Authorization", "Bearer "+token)
+func buildRequestHeaders(token string) http.Header {
+	return buildIdentifiedHeaders("Authorization", "Bearer "+token)
 }
 
-func messagesHeaders(token string) http.Header {
-	return identifiedHeaders("X-Api-Key", token)
+func buildMessagesHeaders(token string) http.Header {
+	return buildIdentifiedHeaders("X-Api-Key", token)
 }
 
-func identifiedHeaders(keyName string, keyValue string) http.Header {
+func buildIdentifiedHeaders(keyName string, keyValue string) http.Header {
 	header := http.Header{}
 	header.Set(keyName, keyValue)
 	header.Set("User-Agent", useragent.Get())

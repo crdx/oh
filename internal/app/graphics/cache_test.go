@@ -154,7 +154,7 @@ func TestPicturesBeyondTheBudgetAreDeletedLeastRecentlyUsedFirst(t *testing.T) {
 	newest, _ := cache.PlacePNG([]byte("\x89PNG three"), huge, smallBox)
 	deletions := writeRows(cache, newest)
 
-	if want := deletion(placedID(t, middle)); deletions != want {
+	if want := encodeDeletion(placedID(t, middle)); deletions != want {
 		t.Errorf("deleted %q, want %q", deletions, want)
 	}
 	if cache.heldBytes > cacheBudget {
@@ -186,7 +186,7 @@ func TestATransmissionIsReadWhereverItsIdentifierStands(t *testing.T) {
 		"bare":   "i=42",
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := transmittedID(command); got != 42 {
+			if got := parseTransmittedID(command); got != 42 {
 				t.Errorf("read %d, want 42", got)
 			}
 		})

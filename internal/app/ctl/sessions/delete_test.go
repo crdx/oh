@@ -38,8 +38,8 @@ func TestDeleteOptionParsesBothSpellings(t *testing.T) {
 func TestDeletingASessionByExactLabel(t *testing.T) {
 	t.Setenv(location.StateDirVariable, t.TempDir())
 	directory := location.GetSessionsDir()
-	storedSessionNamed(t, directory, "tame-impala")
-	storedSessionNamed(t, directory, "tame-otter")
+	storeSessionNamed(t, directory, "tame-impala")
+	storeSessionNamed(t, directory, "tame-otter")
 
 	var screen, failure strings.Builder
 	if err := run(&inputOpts{Delete: true, Label: "tame-impala"}, console.Output{Screen: &screen, Failure: &failure}); err != nil {
@@ -68,14 +68,14 @@ func TestDeletingARunningSessionRefusesIt(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = writer.Close() }()
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := run(&inputOpts{Delete: true, Label: writer.Name()}, console.Output{Screen: &strings.Builder{}}); !errors.Is(err, session.ErrInUse) {
+	if err := run(&inputOpts{Delete: true, Label: writer.GetName()}, console.Output{Screen: &strings.Builder{}}); !errors.Is(err, session.ErrInUse) {
 		t.Errorf("expected the running session to be protected, got %v", err)
 	}
-	if !session.Exists(directory, writer.Name()) {
+	if !session.Exists(directory, writer.GetName()) {
 		t.Error("running session was removed")
 	}
 }

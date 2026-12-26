@@ -28,7 +28,7 @@ func TestLoadingSessionsIdentifiesThoseThatAreRunning(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -81,13 +81,13 @@ func TestAListingWrittenBeforeItHeldFastModeRecoversItFromTheJournal(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(model.FastModeEvent(true)); err != nil {
+	if err := writer.RecordEvent(model.BuildFastModeEvent(true)); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -119,7 +119,7 @@ func TestLoadingOnlyTheNewestSessionsDoesNotInspectOlderOnes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := older.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "older"}); err != nil {
+	if err := older.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "older"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := older.Close(); err != nil {
@@ -131,7 +131,7 @@ func TestLoadingOnlyTheNewestSessionsDoesNotInspectOlderOnes(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = root.Close() }()
-	journal, err := root.OpenFile(filepath.Join(older.Name(), "session.jsonl"), os.O_WRONLY|os.O_APPEND, 0o600)
+	journal, err := root.OpenFile(filepath.Join(older.GetName(), "session.jsonl"), os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,7 +147,7 @@ func TestLoadingOnlyTheNewestSessionsDoesNotInspectOlderOnes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := newer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "newer"}); err != nil {
+	if err := newer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "newer"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := newer.Close(); err != nil {
@@ -161,8 +161,8 @@ func TestLoadingOnlyTheNewestSessionsDoesNotInspectOlderOnes(t *testing.T) {
 	if total != 2 {
 		t.Errorf("loaded %d sessions in total, want 2", total)
 	}
-	if len(loadedSessions) != 1 || loadedSessions[0].Name != newer.Name() {
-		t.Errorf("loaded %+v, want only %s", loadedSessions, newer.Name())
+	if len(loadedSessions) != 1 || loadedSessions[0].Name != newer.GetName() {
+		t.Errorf("loaded %+v, want only %s", loadedSessions, newer.GetName())
 	}
 }
 
@@ -176,14 +176,14 @@ func TestTheSessionAddedToLastIsOfferedFirstByThePicker(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+		if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 			t.Fatal(err)
 		}
 		if err := writer.Close(); err != nil {
 			t.Fatal(err)
 		}
 
-		names = append(names, writer.Name())
+		names = append(names, writer.GetName())
 		time.Sleep(2 * time.Millisecond)
 	}
 
@@ -216,7 +216,7 @@ func TestCompletableNamesComeFromTheListingRatherThanTheJournal(t *testing.T) {
 
 	emptyJournal(t, directory, names[0])
 
-	got, err := NamesInWorkspace(directory, work.At(workspaceDir))
+	got, err := ListNamesInWorkspace(directory, work.At(workspaceDir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,7 +237,7 @@ func TestASessionWithAnOlderListingDoesNotStopTheOthersCompleting(t *testing.T) 
 
 	putListingBehind(t, directory, behind)
 
-	got, err := NamesInWorkspace(directory, work.At(workspaceDir))
+	got, err := ListNamesInWorkspace(directory, work.At(workspaceDir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -253,14 +253,14 @@ func writeIdleSession(t *testing.T, directory string, meta store.Meta) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	return writer.Name()
+	return writer.GetName()
 }
 
 func emptyJournal(t *testing.T, directory string, name string) {
@@ -283,7 +283,7 @@ func TestASessionRecordedThroughALinkBelongsToTheWorkspaceItNames(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
@@ -343,10 +343,10 @@ func TestAListingInAnOlderFormatIsWrittenAgainRatherThanRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -392,10 +392,10 @@ func TestGoldenAnOlderRunningSessionDoesNotKeepTriggeringListingRebuilds(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	putListingBehind(t, directory, name)
 
 	var runningOutput strings.Builder
@@ -527,7 +527,7 @@ func putListingBehind(t *testing.T, directory string, name string) {
 func TestASessionIsMeasuredByWhatItsFilesOccupy(t *testing.T) {
 	directory := t.TempDir()
 	name := writeIdleSession(t, directory, store.Meta{})
-	drops := filepath.Join(session.Dir(directory, name), "drops")
+	drops := filepath.Join(session.BuildDir(directory, name), "drops")
 	if err := os.MkdirAll(drops, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -540,7 +540,7 @@ func TestASessionIsMeasuredByWhatItsFilesOccupy(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := Occupied(session.Dir(directory, loadedSessions[0].Name)); got < 1<<20 {
+	if got := MeasureOccupied(session.BuildDir(directory, loadedSessions[0].Name)); got < 1<<20 {
 		t.Errorf("expected a session holding a 1MB drop to measure at least that, got %d bytes", got)
 	}
 }

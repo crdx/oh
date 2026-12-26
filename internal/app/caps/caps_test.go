@@ -11,18 +11,18 @@ import (
 )
 
 var (
-	nowReadOnly       = workspaceNotice(false)
-	nowReadWrite      = workspaceNotice(true)
-	gitReadOnly       = repositoryNotice(false)
-	gitWritable       = repositoryNotice(true)
-	shellGranted      = shellNotice(true)
-	shellWithheld     = shellNotice(false)
-	lookupGranted     = lookupNotice(true)
-	lookupWithheld    = lookupNotice(false)
-	subagentsGranted  = subagentsNotice(true)
-	subagentsWithheld = subagentsNotice(false)
-	networkGranted    = proxyNotice(true) + " " + fetchNotice(true)
-	networkWithheld   = proxyNotice(false) + " " + fetchNotice(false)
+	nowReadOnly       = formatWorkspaceNotice(false)
+	nowReadWrite      = formatWorkspaceNotice(true)
+	gitReadOnly       = formatRepositoryNotice(false)
+	gitWritable       = formatRepositoryNotice(true)
+	shellGranted      = formatShellNotice(true)
+	shellWithheld     = formatShellNotice(false)
+	lookupGranted     = formatLookupNotice(true)
+	lookupWithheld    = formatLookupNotice(false)
+	subagentsGranted  = formatSubagentsNotice(true)
+	subagentsWithheld = formatSubagentsNotice(false)
+	networkGranted    = formatProxyNotice(true) + " " + formatFetchNotice(true)
+	networkWithheld   = formatProxyNotice(false) + " " + formatFetchNotice(false)
 )
 
 func TestEveryClauseSaysSomethingAndSaysItBothWays(t *testing.T) {
@@ -102,7 +102,7 @@ func TestASwapBackIsStillAnnouncedAfterTheSwapBeforeIt(t *testing.T) {
 }
 
 func TestSubagentsAreOutsideTheUnconfinedSetAndToggleUnderIt(t *testing.T) {
-	if Unconfined().Has(Subagents) {
+	if GetUnconfined().Has(Subagents) {
 		t.Fatal("expected --yolo to leave subagents to the person")
 	}
 
@@ -205,12 +205,12 @@ func TestSwitchingNetworkAccessIsAnnounced(t *testing.T) {
 }
 
 func TestEachToolAffectedByAChangeSaysSoOnItsOwn(t *testing.T) {
-	notices, areSaid := ModeNotice(ModeToggleEvent(Network, Read|Network))
+	notices, areSaid := FormatModeNotices(BuildModeToggleEvent(Network, Read|Network))
 	if !areSaid {
 		t.Fatal("expected the network capability to say something")
 	}
 
-	want := []string{proxyNotice(true), fetchNotice(true)}
+	want := []string{formatProxyNotice(true), formatFetchNotice(true)}
 	if !slices.Equal(notices, want) {
 		t.Errorf("expected %q, got %q", want, notices)
 	}
@@ -223,9 +223,9 @@ func TestEachToolAffectedByAChangeSaysSoOnItsOwn(t *testing.T) {
 }
 
 func TestSeveralCapabilitiesChangedAtOnceSayOneNoticeEach(t *testing.T) {
-	notices := changeNotices(Write|Git, Read, false)
+	notices := formatChangeNotices(Write|Git, Read, false)
 
-	want := []string{workspaceNotice(false), repositoryNotice(false)}
+	want := []string{formatWorkspaceNotice(false), formatRepositoryNotice(false)}
 	if !slices.Equal(notices, want) {
 		t.Errorf("expected %q, got %q", want, notices)
 	}
@@ -233,17 +233,17 @@ func TestSeveralCapabilitiesChangedAtOnceSayOneNoticeEach(t *testing.T) {
 
 func TestAFlagNamesOneCapabilityWhileParsingItReadsAWholeMode(t *testing.T) {
 	for flag := range strings.SplitSeq(AllFlags, "") {
-		namedCaps, known := Named(flag)
+		namedCaps, known := FindByFlag(flag)
 		if !known {
 			t.Fatalf("%s: expected the flag to name a capability", flag)
 		}
 
-		if got := namedCaps.Flag(); got != flag {
+		if got := namedCaps.GetFlag(); got != flag {
 			t.Errorf("%s: expected the capability to name the flag back, got %q", flag, got)
 		}
 
 		if namedCaps != Read && namedCaps.Has(Read) {
-			t.Errorf("%s: expected the flag to name one capability alone, got %q", flag, namedCaps.Flags())
+			t.Errorf("%s: expected the flag to name one capability alone, got %q", flag, namedCaps.FormatFlags())
 		}
 
 		parsedCaps, err := Parse(flag)
@@ -252,11 +252,11 @@ func TestAFlagNamesOneCapabilityWhileParsingItReadsAWholeMode(t *testing.T) {
 		}
 
 		if !parsedCaps.Has(Read) {
-			t.Errorf("%s: expected a parsed mode to allow reading, got %q", flag, parsedCaps.Flags())
+			t.Errorf("%s: expected a parsed mode to allow reading, got %q", flag, parsedCaps.FormatFlags())
 		}
 	}
 
-	if _, known := Named("z"); known {
+	if _, known := FindByFlag("z"); known {
 		t.Error("expected an unknown flag to name nothing")
 	}
 }
@@ -277,7 +277,7 @@ func TestTheHistoryCountsAsChangingFilesJustAsWritingDoes(t *testing.T) {
 		}
 
 		if got := parsedCaps.CanChangeFiles(); got != want {
-			t.Errorf("%q reported %t, want %t", parsedCaps.Flags(), got, want)
+			t.Errorf("%q reported %t, want %t", parsedCaps.FormatFlags(), got, want)
 		}
 	}
 }
@@ -285,14 +285,14 @@ func TestTheHistoryCountsAsChangingFilesJustAsWritingDoes(t *testing.T) {
 func TestTheModeSaysWhatTheWorkspaceAllows(t *testing.T) {
 	self := NewMode(writable())
 
-	if currentCaps := self.Current(); !currentCaps.Has(Write) || currentCaps.Has(Git) {
+	if currentCaps := self.GetCurrent(); !currentCaps.Has(Write) || currentCaps.Has(Git) {
 		t.Error("expected a mode opened writable to say so")
 	}
 
 	self.Toggle(Write)
 	self.Toggle(Git)
 
-	if currentCaps := self.Current(); currentCaps.Has(Write) || !currentCaps.Has(Git) {
+	if currentCaps := self.GetCurrent(); currentCaps.Has(Write) || !currentCaps.Has(Git) {
 		t.Error("expected a commit-only mode to say so")
 	}
 }
@@ -343,13 +343,13 @@ func TestTheModeIsSafeToSwapWhileItIsBeingRead(t *testing.T) {
 		go func() {
 			defer waiting.Done()
 
-			_ = self.Current()
+			_ = self.GetCurrent()
 		}()
 	}
 
 	waiting.Wait()
 
-	if currentCaps := self.Current(); !currentCaps.Has(Write) || currentCaps.Has(Git) {
+	if currentCaps := self.GetCurrent(); !currentCaps.Has(Write) || currentCaps.Has(Git) {
 		t.Error("expected an even number of swaps to leave the mode where it started")
 	}
 }
@@ -358,18 +358,18 @@ func TestAnUnconfinedModeKeepsWhatItLeavesOpen(t *testing.T) {
 	mode := NewMode(Read | Shell)
 
 	if granted := mode.Unconfine(); granted != Write|Network|Git {
-		t.Errorf("unconfining granted %s, want wng", granted.Flags())
+		t.Errorf("unconfining granted %s, want wng", granted.FormatFlags())
 	}
 	if granted := mode.Unconfine(); granted != 0 {
-		t.Errorf("unconfining again granted %s, want nothing", granted.Flags())
+		t.Errorf("unconfining again granted %s, want nothing", granted.FormatFlags())
 	}
 
 	mode.Toggle(Write | Lookup)
-	if got, want := mode.Current(), Unconfined()|Lookup; got != want {
-		t.Errorf("got %s, want %s", got.Flags(), want.Flags())
+	if got, want := mode.GetCurrent(), GetUnconfined()|Lookup; got != want {
+		t.Errorf("got %s, want %s", got.FormatFlags(), want.FormatFlags())
 	}
 
-	notices, _ := ModeNotice(mode.Event(Network.Flag()))
+	notices, _ := FormatModeNotices(mode.BuildEvent(Network.GetFlag()))
 	if joined := strings.Join(notices, " "); strings.Contains(joined, "proxy") || !strings.Contains(joined, "Fetch") {
 		t.Errorf("an unconfined mode said %q", joined)
 	}

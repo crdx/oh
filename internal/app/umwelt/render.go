@@ -29,23 +29,23 @@ const renderLines = 24
 func RenderJournal(events []agent.Event, columns int) (string, error) {
 	defer style.ForceColour()()
 
-	final, err := settledReplay(events, columns)
+	final, err := settleReplay(events, columns)
 	if err != nil {
 		return "", err
 	}
 
-	owners, err := rowOwners(events, columns, final)
+	owners, err := findRowOwners(events, columns, final)
 	if err != nil {
 		return "", err
 	}
 
-	return vt.WithRegions(final.Styled(), owners, func(owner int) string {
-		return RegionName(events[owner-1])
+	return vt.WithRegions(final.RenderStyled(), owners, func(owner int) string {
+		return GetRegionName(events[owner-1])
 	}), nil
 }
 
-func rowOwners(events []agent.Event, columns int, final *vt.Screen) ([]int, error) {
-	finalRows := final.Text()
+func findRowOwners(events []agent.Event, columns int, final *vt.Screen) ([]int, error) {
+	finalRows := final.RenderText()
 	owners := make([]int, len(finalRows))
 	settledFrom := make([]int, len(finalRows))
 	for row := range settledFrom {
@@ -53,11 +53,11 @@ func rowOwners(events []agent.Event, columns int, final *vt.Screen) ([]int, erro
 	}
 
 	for count := len(events) - 1; count >= 1; count-- {
-		earlier, err := settledReplay(events[:count], columns)
+		earlier, err := settleReplay(events[:count], columns)
 		if err != nil {
 			return nil, err
 		}
-		earlierRows := earlier.Text()
+		earlierRows := earlier.RenderText()
 		for row := range finalRows {
 			if settledFrom[row] == count+1 && row < len(earlierRows) && earlierRows[row] == finalRows[row] {
 				settledFrom[row] = count
@@ -75,7 +75,7 @@ func rowOwners(events []agent.Event, columns int, final *vt.Screen) ([]int, erro
 	return owners, nil
 }
 
-func RegionName(event agent.Event) string {
+func GetRegionName(event agent.Event) string {
 	if event.Kind == agent.ToolCallRequestEvent || event.Kind == agent.ToolCallResultEvent {
 		return "tool:" + event.Name
 	}
@@ -83,7 +83,7 @@ func RegionName(event agent.Event) string {
 	return eventkind.Of(event.Kind).Region
 }
 
-func settledReplay(events []agent.Event, columns int) (*vt.Screen, error) {
+func settleReplay(events []agent.Event, columns int) (*vt.Screen, error) {
 	stream, err := replayStream(events, columns)
 	if err != nil {
 		return nil, err
@@ -123,7 +123,7 @@ func replayStream(events []agent.Event, columns int) (string, error) {
 }
 
 func renderTools(workspace *work.Space) []tool.Tool {
-	files := file.New(workspace.GetRoot(), caps.RefuseWrite(caps.NewMode(caps.All())))
+	files := file.New(workspace.GetRoot(), caps.RefuseWrite(caps.NewMode(caps.GetAll())))
 
 	tools := toolbox.Rummage(files, file.NewSnapshots())
 

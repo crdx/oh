@@ -98,7 +98,7 @@ func (self *Screen) Play(stream string) error {
 	return self.err
 }
 
-func (self *Screen) TopRow() int {
+func (self *Screen) GetTopRow() int {
 	if self.height == 0 {
 		return 0
 	}
@@ -107,10 +107,10 @@ func (self *Screen) TopRow() int {
 }
 
 func (self *Screen) OnScreen() []string {
-	text := self.Text()
+	text := self.RenderText()
 	rows := make([]string, self.height)
 	for i := range rows {
-		if at := self.TopRow() + i; at < len(text) {
+		if at := self.GetTopRow() + i; at < len(text) {
 			rows[i] = text[at]
 		}
 	}
@@ -118,8 +118,8 @@ func (self *Screen) OnScreen() []string {
 	return rows
 }
 
-func (self *Screen) Text() []string {
-	return self.lines(func(_ int, row []Cell) string {
+func (self *Screen) RenderText() []string {
+	return self.renderLines(func(_ int, row []Cell) string {
 		var line strings.Builder
 		for _, one := range row {
 			line.WriteString(one.Grapheme)
@@ -129,19 +129,19 @@ func (self *Screen) Text() []string {
 	})
 }
 
-func (self *Screen) Styled() []string {
-	return self.styled(0)
+func (self *Screen) RenderStyled() []string {
+	return self.renderStyled(0)
 }
 
-func (self *Screen) Marked() []int {
+func (self *Screen) ListMarked() []int {
 	return slices.Sorted(maps.Keys(self.marks))
 }
 
-func (self *Screen) SoftWrapped() []int {
+func (self *Screen) ListSoftWrapped() []int {
 	return slices.Sorted(maps.Keys(self.wraps))
 }
 
-func (self *Screen) Copied() []string {
+func (self *Screen) RenderCopied() []string {
 	var lines []string
 
 	for at, row := range self.rows {
@@ -166,7 +166,7 @@ func (self *Screen) Copied() []string {
 	return lines
 }
 
-func (self *Screen) BackgroundAt(row int) string {
+func (self *Screen) GetBackground(row int) string {
 	if row >= len(self.rows) || len(self.rows[row]) == 0 {
 		return ""
 	}
@@ -174,7 +174,7 @@ func (self *Screen) BackgroundAt(row int) string {
 	return self.rows[row][0].Styles
 }
 
-func (self *Screen) Rows() [][]Cell {
+func (self *Screen) GetRows() [][]Cell {
 	return self.rows
 }
 
@@ -186,17 +186,17 @@ func (self *Screen) WasScreenErasedWhole() bool {
 	return self.wasScreenErasedWhole
 }
 
-func (self *Screen) CursorRow() int {
+func (self *Screen) GetCursorRow() int {
 	return self.row
 }
 
-func (self *Screen) CursorColumn() int {
+func (self *Screen) GetCursorColumn() int {
 	return self.column
 }
 
-func (self *Screen) StyledOnScreen() []string {
-	top := self.TopRow()
-	rows := self.styled(top)
+func (self *Screen) RenderStyledOnScreen() []string {
+	top := self.GetTopRow()
+	rows := self.renderStyled(top)
 	if top >= len(rows) {
 		return nil
 	}
@@ -204,8 +204,8 @@ func (self *Screen) StyledOnScreen() []string {
 	return rows[top:]
 }
 
-func (self *Screen) styled(top int) []string {
-	return self.lines(func(rowIndex int, row []Cell) string {
+func (self *Screen) renderStyled(top int) []string {
+	return self.renderLines(func(rowIndex int, row []Cell) string {
 		var line strings.Builder
 		styles := ""
 		restyle := func(next string) {
@@ -218,17 +218,17 @@ func (self *Screen) styled(top int) []string {
 			}
 		}
 		for column := 0; column < len(row); {
-			character, isSized := self.sizedAt(rowIndex, column)
+			character, isSized := self.findSizedCharacter(rowIndex, column)
 			switch {
 			case isSized && character.row == rowIndex:
 				restyle(row[column].Styles)
-				line.WriteString(character.sequence(row[column].Grapheme))
+				line.WriteString(character.encode(row[column].Grapheme))
 				column = character.column + character.cells
 			case isSized && character.row >= top:
 				column = character.column + character.cells
 			case row[column].picture != nil:
 				restyle("")
-				drawing, cells := self.pictureRun(row, column)
+				drawing, cells := self.findPictureRun(row, column)
 				line.WriteString(drawing)
 				column += cells
 			default:
@@ -243,7 +243,7 @@ func (self *Screen) styled(top int) []string {
 	})
 }
 
-func (self *Screen) sizedAt(row int, column int) (sizedCharacter, bool) {
+func (self *Screen) findSizedCharacter(row int, column int) (sizedCharacter, bool) {
 	for _, one := range self.sizedCharacters {
 		if one.covers(row, row, column, column) {
 			return one, true
@@ -310,7 +310,7 @@ func (self *Screen) play(stream string) {
 				end++
 			}
 
-			for grapheme, cells := range width.Graphemes(stream[at:end]) {
+			for grapheme, cells := range width.SplitGraphemes(stream[at:end]) {
 				self.put(grapheme, cells)
 			}
 			at = end
@@ -325,37 +325,37 @@ func (self *Screen) escape(stream string, at int) int {
 
 	switch stream[at+1] {
 	case '7':
-		self.savedCursor = cursorState{row: self.row - self.TopRow(), column: self.column, style: self.style, isWrapping: self.isWrapping}
+		self.savedCursor = cursorState{row: self.row - self.GetTopRow(), column: self.column, style: self.style, isWrapping: self.isWrapping}
 		self.savedCursor.style.decorations = slices.Clone(self.style.decorations)
 		return at + 2
 	case '8':
-		self.row, self.column = self.TopRow()+self.savedCursor.row, self.savedCursor.column
+		self.row, self.column = self.GetTopRow()+self.savedCursor.row, self.savedCursor.column
 		self.style, self.isWrapping = self.savedCursor.style, self.savedCursor.isWrapping
 		return at + 2
 	case '[':
-		return self.control(stream, at)
+		return self.applyControl(stream, at)
 	case ']':
-		return self.operatingSystemCommand(stream, at)
+		return self.applyOperatingSystemCommand(stream, at)
 	case '_':
-		return self.applicationCommand(stream, at)
+		return self.applyApplicationCommand(stream, at)
 	default:
 		self.failf("the screen was sent an escape it does not know: %q", stream[at:min(at+8, len(stream))])
 		return len(stream)
 	}
 }
 
-func (self *Screen) applicationCommand(stream string, at int) int {
+func (self *Screen) applyApplicationCommand(stream string, at int) int {
 	end := skipUntilStringTerminator(stream, at)
 	if !self.keepsPictures || end-at < 5 || stream[at+2] != 'G' || stream[end-2:end] != "\x1b\\" {
 		return end
 	}
 
-	self.graphicsCommand(stream[at+3 : end-2])
+	self.applyGraphicsCommand(stream[at+3 : end-2])
 
 	return end
 }
 
-func (self *Screen) operatingSystemCommand(stream string, at int) int {
+func (self *Screen) applyOperatingSystemCommand(stream string, at int) int {
 	end := skipUntilStringTerminator(stream, at)
 	terminatorWidth := 1
 	if end >= 2 && stream[end-2:end] == "\x1b\\" {
@@ -363,7 +363,7 @@ func (self *Screen) operatingSystemCommand(stream string, at int) int {
 	}
 	payload := stream[at+2 : end-terminatorWidth]
 	if strings.HasPrefix(payload, "133;") {
-		self.semanticPrompt(payload)
+		self.applySemanticPrompt(payload)
 		return end
 	}
 
@@ -379,8 +379,8 @@ func (self *Screen) operatingSystemCommand(stream string, at int) int {
 	scale := 1
 	declaredWidth := width.Of(parts[2])
 	for option := range strings.SplitSeq(parts[1], ":") {
-		scale = prefixedNumber(option, "s=", scale)
-		declaredWidth = prefixedNumber(option, "w=", declaredWidth)
+		scale = parsePrefixedNumber(option, "s=", scale)
+		declaredWidth = parsePrefixedNumber(option, "w=", declaredWidth)
 	}
 
 	self.putSized(parts[2], scale*declaredWidth, scale)
@@ -388,7 +388,7 @@ func (self *Screen) operatingSystemCommand(stream string, at int) int {
 	return end
 }
 
-func (self *Screen) semanticPrompt(payload string) {
+func (self *Screen) applySemanticPrompt(payload string) {
 	if payload != messageMarkPayload {
 		self.failf("the screen was sent a semantic prompt it does not know: OSC %s", payload)
 		return
@@ -415,10 +415,10 @@ func (self *Screen) putSized(grapheme string, cells int, rows int) {
 	}
 }
 
-func (self *Screen) pastLowerHalves(column int) int {
+func (self *Screen) skipLowerHalves(column int) int {
 	for _, one := range self.sizedCharacters {
 		if one.row < self.row && self.row < one.row+one.rows && one.covers(self.row, self.row, column, column) {
-			return self.pastLowerHalves(one.column + one.cells)
+			return self.skipLowerHalves(one.column + one.cells)
 		}
 	}
 
@@ -442,7 +442,7 @@ func (self *Screen) destroySized(firstRow int, lastRow int, firstColumn int, las
 	})
 }
 
-func (self *Screen) control(stream string, at int) int {
+func (self *Screen) applyControl(stream string, at int) int {
 	end := at + 2
 	for end < len(stream) && (stream[end] < 0x40 || stream[end] > 0x7e) {
 		end++
@@ -460,24 +460,24 @@ func (self *Screen) control(stream string, at int) int {
 
 func (self *Screen) apply(command byte, parameters string) {
 	if strings.HasPrefix(parameters, "?") {
-		self.privateMode(command, parameters)
+		self.applyPrivateMode(command, parameters)
 		return
 	}
 
-	count := max(1, numberOr(parameters, 1))
+	count := max(1, parseNumberOr(parameters, 1))
 
 	switch command {
 	case 'm':
 		self.restyle(parameters)
 	case 'A':
-		if self.row-count < self.TopRow() {
+		if self.row-count < self.GetTopRow() {
 			self.wasDrawnAboveTheScreen = true
 		}
-		self.row = max(self.TopRow(), self.row-count)
+		self.row = max(self.GetTopRow(), self.row-count)
 	case 'B':
 		self.row += count
 		if self.height > 0 {
-			self.row = min(self.row, self.TopRow()+self.height-1)
+			self.row = min(self.row, self.GetTopRow()+self.height-1)
 		}
 	case 'C':
 		self.column += count
@@ -485,20 +485,20 @@ func (self *Screen) apply(command byte, parameters string) {
 		self.column = max(0, self.column-count)
 	case 'H':
 		row, column, _ := strings.Cut(parameters, ";")
-		self.row = self.TopRow() + max(1, numberOr(row, 1)) - 1
-		self.column = max(1, numberOr(column, 1)) - 1
+		self.row = self.GetTopRow() + max(1, parseNumberOr(row, 1)) - 1
+		self.column = max(1, parseNumberOr(column, 1)) - 1
 		self.lowestRow = max(self.lowestRow, self.row)
 	case 'c', 'n', 'q', 't', 'u':
 	case 'K':
-		self.eraseInRow(numberOr(parameters, 0))
+		self.eraseInRow(parseNumberOr(parameters, 0))
 	case 'J':
-		self.erase(numberOr(parameters, 0))
+		self.erase(parseNumberOr(parameters, 0))
 	default:
 		self.failf("the screen was sent a control it does not know: ESC [ %s%c", parameters, command)
 	}
 }
 
-func (self *Screen) privateMode(command byte, parameters string) {
+func (self *Screen) applyPrivateMode(command byte, parameters string) {
 	if command == 'u' || command == 'n' || command == 'c' {
 		return
 	}
@@ -558,7 +558,7 @@ func (self *Screen) eraseInRow(mode int) {
 func (self *Screen) erase(mode int) {
 	switch mode {
 	case 0:
-		if self.height > 0 && self.row == self.TopRow() && self.column == 0 {
+		if self.height > 0 && self.row == self.GetTopRow() && self.column == 0 {
 			self.wasScreenErasedWhole = true
 		}
 
@@ -587,7 +587,7 @@ func (self *Screen) erase(mode int) {
 }
 
 func (self *Screen) eraseScreenOrScrollback(mode int) {
-	top := self.TopRow()
+	top := self.GetTopRow()
 
 	if mode == 2 {
 		for at := top; at < len(self.rows); at++ {
@@ -601,8 +601,8 @@ func (self *Screen) eraseScreenOrScrollback(mode int) {
 	}
 
 	self.rows = self.rows[min(top, len(self.rows)):]
-	self.marks = rowsFrom(self.marks, top)
-	self.wraps = rowsFrom(self.wraps, top)
+	self.marks = shiftRows(self.marks, top)
+	self.wraps = shiftRows(self.wraps, top)
 	self.sizedCharacters = slices.DeleteFunc(self.sizedCharacters, func(one sizedCharacter) bool { return one.row < top })
 	for at := range self.sizedCharacters {
 		self.sizedCharacters[at].row -= top
@@ -640,7 +640,7 @@ func (self *Screen) put(grapheme string, cells int) {
 		self.rows = append(self.rows, nil)
 	}
 
-	self.column = self.pastLowerHalves(self.column)
+	self.column = self.skipLowerHalves(self.column)
 	drawnCells := min(cells, max(0, self.columns-self.column))
 	if drawnCells == 0 {
 		return
@@ -729,7 +729,7 @@ func (self *Screen) readColour(tokens []string, at int) (string, int) {
 	return strings.Join(tokens[at:at+tokenCount+1], ";"), at + tokenCount
 }
 
-func (self *Screen) lines(draw func(rowIndex int, row []Cell) string) []string {
+func (self *Screen) renderLines(draw func(rowIndex int, row []Cell) string) []string {
 	lines := make([]string, 0, len(self.rows))
 
 	for rowIndex, row := range self.rows {
@@ -743,7 +743,7 @@ func (self *Screen) lines(draw func(rowIndex int, row []Cell) string) []string {
 	return lines
 }
 
-func (self sizedCharacter) sequence(grapheme string) string {
+func (self sizedCharacter) encode(grapheme string) string {
 	return "\x1b]66;s=" + strconv.Itoa(self.rows) + ":w=" + strconv.Itoa(self.cells/self.rows) + ";" + grapheme + "\x1b\\"
 }
 
@@ -769,7 +769,7 @@ func (self graphicStyle) String() string {
 	return "\x1b[" + strings.Join(parts, ";") + "m"
 }
 
-func rowsFrom(rows map[int]bool, top int) map[int]bool {
+func shiftRows(rows map[int]bool, top int) map[int]bool {
 	shiftedRows := map[int]bool{}
 	for row := range rows {
 		if row >= top {
@@ -800,7 +800,7 @@ func skipUntilStringTerminator(stream string, at int) int {
 	return len(stream)
 }
 
-func prefixedNumber(parameter string, prefix string, fallback int) int {
+func parsePrefixedNumber(parameter string, prefix string, fallback int) int {
 	value, err := strconv.Atoi(strings.TrimPrefix(parameter, prefix))
 	if err != nil || !strings.HasPrefix(parameter, prefix) {
 		return fallback
@@ -809,7 +809,7 @@ func prefixedNumber(parameter string, prefix string, fallback int) int {
 	return value
 }
 
-func numberOr(parameters string, fallback int) int {
+func parseNumberOr(parameters string, fallback int) int {
 	if parameters == "" {
 		return fallback
 	}
@@ -822,7 +822,7 @@ func numberOr(parameters string, fallback int) int {
 	return value
 }
 
-func RegionStart(name string) string {
+func FormatRegionStart(name string) string {
 	return "\x1b]" + regionCommand + ";region=" + name + "\a"
 }
 
@@ -849,7 +849,7 @@ func WithRegions(rows []string, owners []int, name func(int) string) string {
 			if open != 0 {
 				drawing.WriteString(RegionEnd)
 			}
-			drawing.WriteString(RegionStart(name(owner)))
+			drawing.WriteString(FormatRegionStart(name(owner)))
 			open = owner
 		}
 		drawing.WriteString(text)

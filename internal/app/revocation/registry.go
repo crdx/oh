@@ -21,7 +21,7 @@ type Result struct {
 }
 
 type Source interface {
-	Targets() []Target
+	ListTargets() []Target
 	Revoke(key string) (Result, error)
 }
 
@@ -51,7 +51,7 @@ func (self *Registry) Register(source Source) {
 	self.sources = append(self.sources, source)
 }
 
-func (self *Registry) Targets() ([]Target, error) {
+func (self *Registry) ListTargets() ([]Target, error) {
 	state, err := self.snapshot()
 	return state.targets, err
 }
@@ -100,7 +100,7 @@ func (self *Registry) snapshot() (snapshot, error) {
 		if isNilSource(source) {
 			return snapshot{}, errors.New("revocation source is nil")
 		}
-		for _, target := range source.Targets() {
+		for _, target := range source.ListTargets() {
 			if target.Key == "" {
 				return snapshot{}, errors.New("revocation target has no key")
 			}

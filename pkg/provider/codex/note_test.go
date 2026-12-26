@@ -8,7 +8,7 @@ import (
 )
 
 func TestEachKindOfNoteTakesTheTagCodexGivesIt(t *testing.T) {
-	client, err := codex.New(codex.Static("access", "refresh"), "gpt-5.5", "high")
+	client, err := codex.New(codex.BuildStatic("access", "refresh"), "gpt-5.5", "high")
 	if err != nil {
 		t.Fatal(err)
 	}

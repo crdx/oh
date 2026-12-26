@@ -38,15 +38,15 @@ func (self providerReport) hasRecorded() bool {
 
 func updateTable() *table.Table {
 	return table.New(
-		table.Column{Title: tr.ProviderColumn, Width: titled(tr.ProviderColumn, providerColumn)},
-		table.Column{Title: tr.ModelsColumn, Width: titled(tr.ModelsColumn, listedColumn), Align: table.Right},
-		table.Column{Title: tr.SelectableColumn, Width: titled(tr.SelectableColumn, selectableColumn), Align: table.Right},
-		table.Column{Title: tr.IgnoredColumn, Width: titled(tr.IgnoredColumn, ignoredColumn), Align: table.Right},
+		table.Column{Title: tr.ProviderColumn, Width: fitTitle(tr.ProviderColumn, providerColumn)},
+		table.Column{Title: tr.ModelsColumn, Width: fitTitle(tr.ModelsColumn, listedColumn), Align: table.Right},
+		table.Column{Title: tr.SelectableColumn, Width: fitTitle(tr.SelectableColumn, selectableColumn), Align: table.Right},
+		table.Column{Title: tr.IgnoredColumn, Width: fitTitle(tr.IgnoredColumn, ignoredColumn), Align: table.Right},
 		table.Column{Title: tr.SourceColumn},
 	)
 }
 
-func ignoredTable(rows [][]string) *table.Table {
+func buildIgnoredTable(rows [][]string) *table.Table {
 	return table.New(
 		table.Column{Title: tr.ProviderColumn},
 		table.Column{Title: tr.ModelColumn},
@@ -54,7 +54,7 @@ func ignoredTable(rows [][]string) *table.Table {
 	).Fit(rows)
 }
 
-func changeTable(rows [][]string) *table.Table {
+func buildChangeTable(rows [][]string) *table.Table {
 	return table.New(
 		table.Column{Title: tr.ProviderColumn},
 		table.Column{Title: tr.ModelColumn},
@@ -67,19 +67,19 @@ func writeLine(output io.Writer, line string) {
 }
 
 func writeHeadings(output io.Writer) {
-	writeLine(output, style.Column(updateTable().Header(0)))
+	writeLine(output, style.Column(updateTable().RenderHeader(0)))
 }
 
 func writeProviderReport(output io.Writer, report providerReport) {
-	writeLine(output, updateTable().Row(providerCells(report), 0))
+	writeLine(output, updateTable().RenderRow(renderProviderCells(report), 0))
 }
 
-func ignoredRows(reports []providerReport) [][]string {
+func buildIgnoredRows(reports []providerReport) [][]string {
 	var rows [][]string
 
 	for _, report := range reports {
 		for _, model := range report.IgnoredModels {
-			rows = append(rows, []string{ProviderName(report.Provider), model.Name, model.Reason})
+			rows = append(rows, []string{GetProviderName(report.Provider), model.Name, model.Reason})
 		}
 	}
 
@@ -87,30 +87,30 @@ func ignoredRows(reports []providerReport) [][]string {
 }
 
 func writeIgnoredModels(output io.Writer, reports []providerReport) {
-	rows := ignoredRows(reports)
+	rows := buildIgnoredRows(reports)
 	if len(rows) == 0 {
 		return
 	}
 
-	ignoredModelsTable := ignoredTable(rows)
+	ignoredModelsTable := buildIgnoredTable(rows)
 
 	_, _ = fmt.Fprintln(output)
-	writeLine(output, style.Column(ignoredModelsTable.Header(0)))
+	writeLine(output, style.Column(ignoredModelsTable.RenderHeader(0)))
 
 	for _, row := range rows {
-		writeLine(output, ignoredModelsTable.Row(row, 0))
+		writeLine(output, ignoredModelsTable.RenderRow(row, 0))
 	}
 }
 
-func changeRows(reports []providerReport) [][]string {
+func buildChangeRows(reports []providerReport) [][]string {
 	var rows [][]string
 
 	for _, report := range reports {
 		for _, change := range report.ChangedModels {
 			rows = append(rows, []string{
-				ProviderName(report.Provider),
+				GetProviderName(report.Provider),
 				change.Name,
-				changeCell(change),
+				renderChangeCell(change),
 			})
 		}
 	}
@@ -118,7 +118,7 @@ func changeRows(reports []providerReport) [][]string {
 	return rows
 }
 
-func changeCell(change modelChange) string {
+func renderChangeCell(change modelChange) string {
 	if change.Change == removedChange {
 		return style.DeletedText(change.Change)
 	}
@@ -132,27 +132,27 @@ func changeCell(change modelChange) string {
 }
 
 func writeChangedModels(output io.Writer, reports []providerReport) bool {
-	rows := changeRows(reports)
+	rows := buildChangeRows(reports)
 	if len(rows) == 0 {
 		return false
 	}
 
-	changedModelsTable := changeTable(rows)
+	changedModelsTable := buildChangeTable(rows)
 
 	_, _ = fmt.Fprintln(output)
-	writeLine(output, style.Column(changedModelsTable.Header(0)))
+	writeLine(output, style.Column(changedModelsTable.RenderHeader(0)))
 
 	for _, row := range rows {
-		writeLine(output, changedModelsTable.Row(row, 0))
+		writeLine(output, changedModelsTable.RenderRow(row, 0))
 	}
 
 	return true
 }
 
-func providerCells(report providerReport) []string {
+func renderProviderCells(report providerReport) []string {
 	if !report.hasRecorded() {
 		return []string{
-			ProviderName(report.Provider),
+			GetProviderName(report.Provider),
 			style.Subtle(nothingRecordedMark),
 			"",
 			"",
@@ -161,15 +161,15 @@ func providerCells(report providerReport) []string {
 	}
 
 	return []string{
-		ProviderName(report.Provider),
+		GetProviderName(report.Provider),
 		strconv.Itoa(report.ListedCount),
-		selectableCount(report.SelectableCount),
-		ignoredCount(len(report.IgnoredModels)),
-		sourceCell(report),
+		formatSelectableCount(report.SelectableCount),
+		formatIgnoredCount(len(report.IgnoredModels)),
+		renderSourceCell(report),
 	}
 }
 
-func sourceCell(report providerReport) string {
+func renderSourceCell(report providerReport) string {
 	source := style.Info(report.Source)
 	if report.Why == "" {
 		return source
@@ -178,7 +178,7 @@ func sourceCell(report providerReport) string {
 	return source + " " + style.Subtle("("+report.Why+")")
 }
 
-func selectableCount(count int) string {
+func formatSelectableCount(count int) string {
 	if count == 0 {
 		return style.Subtle(count)
 	}
@@ -186,7 +186,7 @@ func selectableCount(count int) string {
 	return style.Success(count)
 }
 
-func ignoredCount(count int) string {
+func formatIgnoredCount(count int) string {
 	if count == 0 {
 		return ""
 	}
@@ -208,10 +208,10 @@ func writeIgnoredHint(output io.Writer, reports []providerReport) {
 
 	_, _ = fmt.Fprintln(output, style.Subtle(tr.IgnoredHintLead)+
 		style.Accent(ignoredHintCommand)+
-		style.Subtle(ignoredHintEnd(count)))
+		style.Subtle(formatIgnoredHintEnd(count)))
 }
 
-func ignoredHintEnd(count int) string {
+func formatIgnoredHintEnd(count int) string {
 	if count == 1 {
 		return tr.IgnoredHintEnd
 	}
@@ -219,6 +219,6 @@ func ignoredHintEnd(count int) string {
 	return fmt.Sprintf(tr.IgnoredHintEndCount, count)
 }
 
-func titled(title string, minimum int) int {
+func fitTitle(title string, minimum int) int {
 	return max(minimum, width.Of(title))
 }

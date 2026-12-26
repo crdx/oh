@@ -43,7 +43,7 @@ func (self *Queue) Drop() {
 	self.pendingEntry = PendingEntry{AccessNotice: self.pendingEntry.AccessChange || self.pendingEntry.AccessNotice}
 }
 
-func (self *Queue) Empty() bool {
+func (self *Queue) IsEmpty() bool {
 	return !self.pendingEntry.Replacement && !self.pendingEntry.AccessChange &&
 		!self.pendingEntry.AccessNotice && !self.pendingEntry.Continue
 }

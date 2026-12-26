@@ -31,7 +31,7 @@ var sentences = map[Cause]string{
 	ProcessExit:     "previous oh process ended unexpectedly",
 }
 
-func Sentence(cause Cause) string {
+func GetSentence(cause Cause) string {
 	return sentences[cause]
 }
 
@@ -44,7 +44,7 @@ func (self interruption) Error() string { return self.err.Error() }
 func (self interruption) Unwrap() error { return self.err }
 
 func Because(cause Cause) error {
-	return interruption{cause: cause, err: stop.Because(Sentence(cause))}
+	return interruption{cause: cause, err: stop.Because(GetSentence(cause))}
 }
 
 func CauseOf(err error) (Cause, bool) {
@@ -55,12 +55,12 @@ func CauseOf(err error) (Cause, bool) {
 	return "", false
 }
 
-func Event(cause Cause) agent.Event {
+func BuildEvent(cause Cause) agent.Event {
 	return agent.Event{Kind: agent.InterruptionEvent, Name: string(cause)}
 }
 
-func Reason(event agent.Event) string {
-	if sentence := Sentence(Cause(event.Name)); sentence != "" {
+func ReadReason(event agent.Event) string {
+	if sentence := GetSentence(Cause(event.Name)); sentence != "" {
 		return sentence
 	}
 
@@ -78,11 +78,11 @@ func IsAnnounced(event agent.Event) bool {
 	return true
 }
 
-func Notice(event agent.Event) string {
+func FormatNotice(event agent.Event) string {
 	if Cause(event.Name) == ProcessExit {
 		return "The previous oh process ended unexpectedly."
 	}
-	if reason := Reason(event); reason != "" {
+	if reason := ReadReason(event); reason != "" {
 		return "Turn stopped (" + reason + ")."
 	}
 

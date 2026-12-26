@@ -178,7 +178,7 @@ func TestLockedWorkOnAPlainFileLosesNoConcurrentWrite(t *testing.T) {
 	var wait sync.WaitGroup
 	for range writers {
 		wait.Go(func() {
-			if err := Locked(path, func() error {
+			if err := WithLock(path, func() error {
 				data, err := os.ReadFile(path) //nolint:gosec // the path is the test's own
 				if err != nil && !errors.Is(err, os.ErrNotExist) {
 					return err

@@ -11,8 +11,8 @@ const completionsSuffix = "/chat/completions"
 
 const modelsSuffix = "/models"
 
-func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
-	address, listable := modelsAddress(self.URL)
+func (self *Client) ListModels(ctx context.Context) ([]agent.Model, error) {
+	address, listable := resolveModelsAddress(self.URL)
 	if !listable {
 		return nil, nil
 	}
@@ -23,7 +23,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 		} `json:"data"`
 	}
 
-	if err := self.observedRequests().Get(ctx, address, self.headers("application/json"), &payload); err != nil {
+	if err := self.buildObservedRequests().Get(ctx, address, self.buildHeaders("application/json"), &payload); err != nil {
 		return nil, err
 	}
 
@@ -38,7 +38,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 	return models, nil
 }
 
-func modelsAddress(turnAddress string) (string, bool) {
+func resolveModelsAddress(turnAddress string) (string, bool) {
 	prefix, found := strings.CutSuffix(turnAddress, completionsSuffix)
 	if !found {
 		return "", false

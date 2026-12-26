@@ -42,16 +42,16 @@ func (self *overlayPair) check(t *testing.T, step string, dialog *overlay.Dialog
 	want := playScreenOfSize(t, normal, self.columns, self.lines)
 	got := playScreenOfSize(t, covered, self.columns, self.lines)
 	if dialog != nil {
-		normal += dialog.Frame(self.columns, self.lines)
+		normal += dialog.RenderFrame(self.columns, self.lines)
 	}
 	requireSameVisibleScreenOfSize(t, step, self.columns, self.lines, normal, covered)
-	if got.WasDrawnAboveTheScreen() || got.WasScreenErasedWhole() || got.TopRow() != want.TopRow() {
+	if got.WasDrawnAboveTheScreen() || got.WasScreenErasedWhole() || got.GetTopRow() != want.GetTopRow() {
 		t.Fatalf("%s: the dialog disturbed the viewport", step)
 	}
-	if want.CursorRow() != got.CursorRow() || want.CursorColumn() != got.CursorColumn() {
-		t.Fatalf("%s: cursor at %d,%d, want %d,%d", step, got.CursorRow(), got.CursorColumn(), want.CursorRow(), want.CursorColumn())
+	if want.GetCursorRow() != got.GetCursorRow() || want.GetCursorColumn() != got.GetCursorColumn() {
+		t.Fatalf("%s: cursor at %d,%d, want %d,%d", step, got.GetCursorRow(), got.GetCursorColumn(), want.GetCursorRow(), want.GetCursorColumn())
 	}
-	if dialog == nil && !slices.Equal(trimmedScreenRows(got.copied()), trimmedScreenRows(want.copied())) {
+	if dialog == nil && !slices.Equal(trimScreenRows(got.copied()), trimScreenRows(want.copied())) {
 		t.Fatalf("%s: the dialog changed the text copied from the terminal", step)
 	}
 	if t.Failed() {
@@ -64,20 +64,20 @@ func TestDialogSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
 		for _, lines := range []int{3, 6, 9, 10, 11, 20, 31, 40} {
 			t.Run(fmt.Sprintf("%dx%d", columns, lines), func(t *testing.T) {
 				pair := newOverlayPair(columns, lines)
-				pair.plain.Line("early")
-				pair.layered.Line("early")
+				pair.plain.DrawLine("early")
+				pair.layered.DrawLine("early")
 				pair.draw(func(screen *output.Screen) {
-					screen.MarkedPanelLine(style.User("hello"))
-					screen.Footer([]string{"draft"}, 0, 3)
+					screen.DrawMarkedPanelLine(style.User("hello"))
+					screen.DrawFooter([]string{"draft"}, 0, 3)
 					screen.DrawArrivingReasoning([]string{"first"}, 0)
 				})
-				dialog := overlay.New(document.New(document.Content{Title: "View", Body: document.Text(strings.Repeat("More\n", lines) + "Last")}))
-				pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
+				dialog := overlay.New(document.New(document.Content{Title: "View", Body: document.BuildText(strings.Repeat("More\n", lines) + "Last")}))
+				pair.layered.ShowOverlay(dialog.BuildOverlay(columns, lines))
 				pair.check(t, "open", dialog)
 				pair.draw(func(screen *output.Screen) {
 					screen.DrawArrivingReasoning([]string{"first", "second"}, 2)
 					screen.Seal()
-					screen.Footer([]string{"draft", "more"}, 1, 2)
+					screen.DrawFooter([]string{"draft", "more"}, 1, 2)
 				})
 				pair.check(t, "thought sealed", dialog)
 				for _, length := range []int{1, lines - 1, lines, lines + 1, 3 * lines} {
@@ -93,11 +93,11 @@ func TestDialogSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
 				pair.layered.CloseOverlay()
 				pair.check(t, "closed mid-answer", nil)
 				dialog.Apply(key.Key{Code: key.End})
-				pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
+				pair.layered.ShowOverlay(dialog.BuildOverlay(columns, lines))
 				pair.draw(func(screen *output.Screen) {
 					screen.Seal()
-					screen.Line("finished")
-					screen.Footer([]string{"draft"}, 0, 1)
+					screen.DrawLine("finished")
+					screen.DrawFooter([]string{"draft"}, 0, 1)
 				})
 				pair.check(t, "sealed", dialog)
 				pair.layered.CloseOverlay()
@@ -113,18 +113,18 @@ func TestDialogSurvivesStreamingAndRepeatedScrollback(t *testing.T) {
 func TestGoldenDialogRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
 	const columns, lines = 48, 12
 	pair := newOverlayPair(columns, lines)
-	picture, ok := pair.layered.PictureCache().PlacePNG(drawnPNGFor(t, 180, 80), graphics.Size{Width: 180, Height: 80}, graphics.Box{Cells: 18, Rows: 4})
+	picture, ok := pair.layered.GetPictureCache().PlacePNG(drawPNGFor(t, 180, 80), graphics.Size{Width: 180, Height: 80}, graphics.Box{Cells: 18, Rows: 4})
 	if !ok {
 		t.Fatal("could not place the picture")
 	}
 	pair.draw(func(screen *output.Screen) {
-		screen.Footer([]string{"draft"}, 0, 0)
-		screen.DrawLinkedAnswer(width.HardRows(append([]string{"here it is:"}, picture...)))
+		screen.DrawFooter([]string{"draft"}, 0, 0)
+		screen.DrawLinkedAnswer(width.BuildHardRows(append([]string{"here it is:"}, picture...)))
 		screen.Seal()
 	})
-	dialog := overlay.New(document.New(document.Content{Title: "Picture", Body: document.Text("Details")}))
+	dialog := overlay.New(document.New(document.Content{Title: "Picture", Body: document.BuildText("Details")}))
 	before := pair.covered.Len()
-	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
+	pair.layered.ShowOverlay(dialog.BuildOverlay(columns, lines))
 	pair.check(t, "over picture", dialog)
 	opened := pair.covered.Len()
 	pair.layered.CloseOverlay()
@@ -143,42 +143,42 @@ func TestGoldenDialogRestoresPicturesWithoutSendingThemTwice(t *testing.T) {
 func TestGoldenDialogRestoration(t *testing.T) {
 	const columns, lines = 42, 12
 	pair := newOverlayPair(columns, lines)
-	dialog := overlay.New(document.New(document.Content{Title: "Review", Body: document.Text("Reviewing a change\n\nKeep the current draft.")}))
+	dialog := overlay.New(document.New(document.Content{Title: "Review", Body: document.BuildText("Reviewing a change\n\nKeep the current draft.")}))
 	passes := map[string]func() string{}
 	capture := func(name string, active *overlay.Dialog) {
 		t.Helper()
 		pair.check(t, name, active)
 		frame := playScreenOfSize(t, pair.covered.String(), columns, lines)
-		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+		passes[name] = func() string { return strings.Join(trimScreenRows(frame.onScreen()), "\n") }
 	}
 	pair.draw(func(screen *output.Screen) {
-		screen.TopPad()
-		screen.MarkedPanelLine(style.User("the original question"))
-		screen.Footer([]string{"a draft"}, 0, 3)
+		screen.PadTop()
+		screen.DrawMarkedPanelLine(style.User("the original question"))
+		screen.DrawFooter([]string{"a draft"}, 0, 3)
 		screen.DrawArrivingAnswer(width.Fold("A partial answer", columns), 0)
 	})
-	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
+	pair.layered.ShowOverlay(dialog.BuildOverlay(columns, lines))
 	capture("1. over a partial answer", dialog)
 	pair.draw(func(screen *output.Screen) {
 		screen.DrawLinkedAnswer(width.Fold(strings.Repeat("A partial answer continued. ", 16), columns))
-		screen.Footer([]string{"a draft", "on two lines"}, 1, 5)
+		screen.DrawFooter([]string{"a draft", "on two lines"}, 1, 5)
 	})
 	capture("2. flowing across both borders", dialog)
 	pair.layered.CloseOverlay()
 	capture("3. soft wraps restored", nil)
-	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
+	pair.layered.ShowOverlay(dialog.BuildOverlay(columns, lines))
 	pair.draw(func(screen *output.Screen) {
 		screen.Reset()
-		screen.MarkedPanelLine(style.User("the replayed question"))
-		screen.Line("The new answer after redraw.")
-		screen.Footer([]string{"a draft"}, 0, 2)
+		screen.DrawMarkedPanelLine(style.User("the replayed question"))
+		screen.DrawLine("The new answer after redraw.")
+		screen.DrawFooter([]string{"a draft"}, 0, 2)
 	})
 	capture("4. still open after redraw", dialog)
 	pair.layered.CloseOverlay()
 	capture("5. only the new frame returns", nil)
-	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
+	pair.layered.ShowOverlay(dialog.BuildOverlay(columns, lines))
 	pair.draw(func(screen *output.Screen) {
-		screen.InertFooter([]string{"Continue?", "", "[Yes]  No"}, 2, output.Pins{}, 0)
+		screen.DrawInertFooter([]string{"Continue?", "", "[Yes]  No"}, 2, output.Pins{}, 0)
 	})
 	capture("6. question behind the dialog", dialog)
 	pair.layered.CloseOverlay()
@@ -198,25 +198,25 @@ func TestEveryDialogCloseKeyReturnsToTheUnchangedDraft(t *testing.T) {
 		conversation.show(input)
 		before := drawn.String()
 		for range 2 {
-			conversation.handleKeypressAndShowInput(input, history, shortcutHelpKey())
-			conversation.handleKeypressAndShowInput(input, history, key.Key{Code: key.End})
+			conversation.onKey(input, history, shortcutHelpKey())
+			conversation.onKey(input, history, key.Key{Code: key.End})
 			if !conversation.layers.HandlesKeys() {
 				t.Fatal("shortcut help never opened")
 			}
 			for _, ignored := range []key.Key{{Code: key.Rune, Value: 'Q'}, {Code: key.Rune, Value: 'q', Mod: key.Alt}, undoKey('q'), undoKey('d')} {
-				if !conversation.handleKeypressAndShowInput(input, history, ignored) || !conversation.layers.HandlesKeys() || conversation.currentTurn.Cancelled() {
+				if !conversation.onKey(input, history, ignored) || !conversation.layers.HandlesKeys() || conversation.currentTurn.IsCancelled() {
 					t.Fatalf("%+v closed the dialog or stopped work", ignored)
 				}
 			}
-			if !conversation.handleKeypressAndShowInput(input, history, press) || conversation.layers.HandlesKeys() || conversation.currentTurn.Cancelled() {
+			if !conversation.onKey(input, history, press) || conversation.layers.HandlesKeys() || conversation.currentTurn.IsCancelled() {
 				t.Fatalf("%+v did not close just the dialog", press)
 			}
-			if input.Text() != "keep this draft" {
-				t.Fatalf("%+v changed the draft to %q", press, input.Text())
+			if input.GetText() != "keep this draft" {
+				t.Fatalf("%+v changed the draft to %q", press, input.GetText())
 			}
 			requireSameVisibleScreenOfSize(t, "shortcut dismissal", replayColumns, replayLines, before, drawn.String())
 		}
-		conversation.finish()
+		conversation.onTurnEnd()
 	}
 }
 
@@ -239,22 +239,22 @@ func TestGoldenDialogPreservesTheShellAboveTheConversation(t *testing.T) {
 			pair.covered.WriteString(line)
 		}
 		pair.draw(func(screen *output.Screen) {
-			screen.Line("ready")
-			screen.Footer([]string{"ruler", "draft", "end"}, 1, 3)
+			screen.DrawLine("ready")
+			screen.DrawFooter([]string{"ruler", "draft", "end"}, 1, 3)
 		})
 		initial := playScreenOfSize(t, pair.covered.String(), columns, lines)
 		row := 0
 		if test.hasReport {
-			row = initial.CursorRow() - initial.TopRow() + 1
+			row = initial.GetCursorRow() - initial.GetTopRow() + 1
 		}
 		pair.layered.ObserveCursorRow(row)
-		dialog := overlay.New(document.New(document.Content{Title: "View", Body: document.Text("first\nsecond\nthird\nfourth\nfifth\nlast")}))
+		dialog := overlay.New(document.New(document.Content{Title: "View", Body: document.BuildText("first\nsecond\nthird\nfourth\nfifth\nlast")}))
 		capture := func(stage string) {
 			t.Helper()
 			opened := playScreenOfSize(t, pair.covered.String(), columns, lines)
-			passes[test.name+" / "+stage] = func() string { return strings.Join(trimmedScreenRows(opened.onScreen()), "\n") }
+			passes[test.name+" / "+stage] = func() string { return strings.Join(trimScreenRows(opened.onScreen()), "\n") }
 			plain := playScreenOfSize(t, pair.normal.String(), columns, lines)
-			if opened.TopRow() != plain.TopRow() || opened.CursorRow() != plain.CursorRow() || opened.CursorColumn() != plain.CursorColumn() {
+			if opened.GetTopRow() != plain.GetTopRow() || opened.GetCursorRow() != plain.GetCursorRow() || opened.GetCursorColumn() != plain.GetCursorColumn() {
 				t.Fatalf("%s / %s: the dialog moved the viewport or cursor", test.name, stage)
 			}
 			for index, line := range plain.onScreen() {
@@ -264,17 +264,17 @@ func TestGoldenDialogPreservesTheShellAboveTheConversation(t *testing.T) {
 			}
 		}
 		capture("1. before")
-		pair.layered.ShowOverlay(dialog.Overlay(pair.layered.OverlaySize()))
+		pair.layered.ShowOverlay(dialog.BuildOverlay(pair.layered.GetOverlaySize()))
 		capture("2. open")
 		pair.layered.CloseOverlay()
 		pair.check(t, test.name+" closed", nil)
 		capture("3. restored")
-		pair.layered.ShowOverlay(dialog.Overlay(pair.layered.OverlaySize()))
+		pair.layered.ShowOverlay(dialog.BuildOverlay(pair.layered.GetOverlaySize()))
 		for _, count := range []int{2, 5, 13} {
 			pair.draw(func(screen *output.Screen) {
-				screen.Line(strings.Repeat("more text\n", count) + "next")
+				screen.DrawLine(strings.Repeat("more text\n", count) + "next")
 			})
-			pair.layered.ShowOverlay(dialog.Overlay(pair.layered.OverlaySize()))
+			pair.layered.ShowOverlay(dialog.BuildOverlay(pair.layered.GetOverlaySize()))
 			capture(fmt.Sprintf("4. grew by %02d", count))
 		}
 		pair.layered.CloseOverlay()
@@ -287,14 +287,14 @@ func TestChangingOnlyTheBottomBarDoesNotSendTheDialogAgain(t *testing.T) {
 	const columns, lines = 100, 24
 	pair := newOverlayPair(columns, lines)
 	pair.draw(func(screen *output.Screen) {
-		screen.Line(strings.Repeat("earlier\n", lines))
-		screen.Footer([]string{"ruler", "draft", "tick one"}, 1, 3)
+		screen.DrawLine(strings.Repeat("earlier\n", lines))
+		screen.DrawFooter([]string{"ruler", "draft", "tick one"}, 1, 3)
 	})
-	dialog := overlay.New(document.New(document.Content{Title: "Details", Body: document.Text("unchanged content")}))
-	pair.layered.ShowOverlay(dialog.Overlay(columns, lines))
+	dialog := overlay.New(document.New(document.Content{Title: "Details", Body: document.BuildText("unchanged content")}))
+	pair.layered.ShowOverlay(dialog.BuildOverlay(columns, lines))
 	opened := pair.covered.Len()
 	pair.draw(func(screen *output.Screen) {
-		screen.Footer([]string{"ruler", "draft", "tick two"}, 1, 3)
+		screen.DrawFooter([]string{"ruler", "draft", "tick two"}, 1, 3)
 	})
 	if strings.Contains(pair.covered.String()[opened:], "unchanged content") {
 		t.Fatal("a change below the dialog repainted the entire dialog")

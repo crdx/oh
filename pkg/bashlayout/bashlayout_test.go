@@ -58,7 +58,7 @@ func TestALayoutPutsEachStepOnItsOwnLine(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := bashlayout.Lines(test.command, 0); !slices.Equal(got, test.want) {
+			if got := bashlayout.LayOutLines(test.command, 0); !slices.Equal(got, test.want) {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -104,7 +104,7 @@ func TestALongPipelineBreaksAfterEachPipe(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := bashlayout.Lines(test.command, test.columns); !slices.Equal(got, test.want) {
+			if got := bashlayout.LayOutLines(test.command, test.columns); !slices.Equal(got, test.want) {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})

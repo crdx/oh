@@ -18,7 +18,7 @@ type Approval struct {
 	Fields   []Field
 }
 
-func (self Approval) Message() map[string]any {
+func (self Approval) BuildMessage() map[string]any {
 	return map[string]any{
 		KeyType:     TypeApproval,
 		KeyQuestion: self.Question,
@@ -28,7 +28,7 @@ func (self Approval) Message() map[string]any {
 }
 
 func readApproval(message Message) (Approval, error) {
-	request := Approval{Text: message.String(KeyText)}
+	request := Approval{Text: message.GetString(KeyText)}
 	if err := message.Into(KeyQuestion, &request.Question); err != nil {
 		return request, err
 	}

@@ -25,20 +25,20 @@ func TestStaticContextSourcesAccountForEveryPromptContribution(t *testing.T) {
 		},
 	}
 	got := identifyStaticContextSources(sources, 2)
-	if want := []contextsource.Source{contextsource.FileFromBytes(systemPath, len("system"))}; !slices.Equal(got.systemFiles, want) {
+	if want := []contextsource.Source{contextsource.BuildFileFromBytes(systemPath, len("system"))}; !slices.Equal(got.systemFiles, want) {
 		t.Errorf("system files = %v, want %v", got.systemFiles, want)
 	}
-	if want := []contextsource.Source{contextsource.FileFromBytes(projectPath, len("project"))}; !slices.Equal(got.projectFiles, want) {
+	if want := []contextsource.Source{contextsource.BuildFileFromBytes(projectPath, len("project"))}; !slices.Equal(got.projectFiles, want) {
 		t.Errorf("project files = %v, want %v", got.projectFiles, want)
 	}
 	wantSystemSources := []contextsource.Source{
-		contextsource.KindFromBytes(contextsource.EnvironmentInstructions, len("umwelt")),
-		contextsource.KindFromBytes(contextsource.ModelGuidance, len("guidance")),
+		contextsource.BuildKindFromBytes(contextsource.EnvironmentInstructions, len("umwelt")),
+		contextsource.BuildKindFromBytes(contextsource.ModelGuidance, len("guidance")),
 	}
 	if !slices.Equal(got.systemSources, wantSystemSources) {
 		t.Errorf("system sources = %v, want %v", got.systemSources, wantSystemSources)
 	}
-	if want := []contextsource.Source{contextsource.CountedFromBytes(contextsource.SkillDefinitions, 2, len("skills"))}; !slices.Equal(got.sessionSources, want) {
+	if want := []contextsource.Source{contextsource.BuildCountedFromBytes(contextsource.SkillDefinitions, 2, len("skills"))}; !slices.Equal(got.sessionSources, want) {
 		t.Errorf("session sources = %v, want %v", got.sessionSources, want)
 	}
 }
@@ -68,7 +68,7 @@ func TestCurrentContextSourcesCombineEveryKindWithoutChangingTheFixedSources(t *
 	}
 
 	staticSources.texts = map[string]string{string(contextsource.EnvironmentInstructions): "umwelt"}
-	got := currentContextSources(staticSources, &toolSource, events)
+	got := buildCurrentContextSources(staticSources, &toolSource, events)
 	want := commands.ContextSources{
 		SystemSources: []contextsource.Source{
 			{Kind: contextsource.EnvironmentInstructions, EstimatedTokens: 2_000},

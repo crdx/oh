@@ -9,15 +9,15 @@ import (
 )
 
 func connectOllama(choice model.Choice, effort string, endpoints EndpointSettings) (*Connection, error) {
-	client, err := ollama.New(ollamaEndpointURL(endpoints), choice.ID, effort, choice.MaxOutputTokens)
+	client, err := ollama.New(resolveOllamaEndpointURL(endpoints), choice.ID, effort, choice.MaxOutputTokens)
 	if err != nil {
 		return nil, err
 	}
 
-	return &Connection{Client: client, ToolsText: ollama.ToolsText}, nil
+	return &Connection{Client: client, ToolsText: ollama.FormatTools}, nil
 }
 
-func ollamaEndpointURL(endpoints EndpointSettings) string {
+func resolveOllamaEndpointURL(endpoints EndpointSettings) string {
 	if endpoints.OverrideURL != "" {
 		return endpoints.OverrideURL
 	}

@@ -8,7 +8,7 @@ import (
 	"strconv"
 )
 
-func JSONScalar(raw json.RawMessage) string {
+func FormatJSONScalar(raw json.RawMessage) string {
 	if len(raw) == 0 {
 		return ""
 	}

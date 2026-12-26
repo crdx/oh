@@ -33,13 +33,13 @@ func TestATerminalWithoutGraphicsGetsBlockGauges(t *testing.T) {
 	terminal := answeringTerminal(t, deviceAnswer)
 	expected := 40
 
-	gauges := TerminalGauges(terminal, terminal)
+	gauges := BuildTerminalGauges(terminal, terminal)
 
 	if gauges.measure != nil {
 		t.Fatal("a terminal that ignored the graphics probe was measured for pictures")
 	}
 	drawn := gauges.Draw(62, &expected, PaceAhead, 12)
-	if want := blockGauge(62, &expected, PaceAhead, 12); drawn != want {
+	if want := renderBlockGauge(62, &expected, PaceAhead, 12); drawn != want {
 		t.Errorf("got %q, want the block gauge %q", drawn, want)
 	}
 }
@@ -48,7 +48,7 @@ func TestATerminalWithGraphicsGetsPictureGaugesSizedFromItsCells(t *testing.T) {
 	terminal := answeringTerminal(t, graphicsAnswer)
 	expected := 40
 
-	gauges := TerminalGauges(terminal, terminal)
+	gauges := BuildTerminalGauges(terminal, terminal)
 
 	drawing, hasGraphics := gauges.measure()
 	if !hasGraphics {
@@ -59,7 +59,7 @@ func TestATerminalWithGraphicsGetsPictureGaugesSizedFromItsCells(t *testing.T) {
 			drawing.CellWidth, drawing.CellHeight)
 	}
 	drawn := gauges.Draw(62, &expected, PaceAhead, 12)
-	if drawn == blockGauge(62, &expected, PaceAhead, 12) {
+	if drawn == renderBlockGauge(62, &expected, PaceAhead, 12) {
 		t.Error("a terminal with graphics was drawn a block gauge")
 	}
 
@@ -78,8 +78,8 @@ func TestGaugesForAnAnswerAlreadyGivenMatchTheTerminalsOwn(t *testing.T) {
 	expected := 40
 	for _, reply := range []string{graphicsAnswer, deviceAnswer} {
 		terminal := answeringTerminal(t, reply)
-		asked := TerminalGauges(terminal, terminal)
-		given := GaugesFor(terminal, 10, 20, reply == graphicsAnswer)
+		asked := BuildTerminalGauges(terminal, terminal)
+		given := BuildGauges(terminal, 10, 20, reply == graphicsAnswer)
 
 		if (asked.measure == nil) != (given.measure == nil) {
 			t.Fatalf("for %q the terminal's gauges and the given gauges disagree on graphics", reply)
@@ -91,7 +91,7 @@ func TestGaugesForAnAnswerAlreadyGivenMatchTheTerminalsOwn(t *testing.T) {
 				t.Errorf("for %q got %v from the terminal and %v from the answer", reply, askedDrawing, givenDrawing)
 			}
 		}
-		block := blockGauge(62, &expected, PaceAhead, 12)
+		block := renderBlockGauge(62, &expected, PaceAhead, 12)
 		isAskedInBlocks := asked.Draw(62, &expected, PaceAhead, 12) == block
 		isGivenInBlocks := given.Draw(62, &expected, PaceAhead, 12) == block
 		if isAskedInBlocks != isGivenInBlocks {

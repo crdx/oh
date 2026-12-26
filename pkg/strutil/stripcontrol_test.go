@@ -45,8 +45,8 @@ func TestControlFreeLengthStopsWhereStrippingWouldChangeSomething(t *testing.T) 
 		{text: "cut \xf0\x9f\x90\x9e", from: 4, want: 8},
 		{text: "resumed after", from: 7, want: 13},
 	} {
-		if got := strutil.ControlFreeLength(testCase.text, testCase.from); got != testCase.want {
-			t.Errorf("ControlFreeLength(%q, %d) = %d, want %d", testCase.text, testCase.from, got, testCase.want)
+		if got := strutil.MeasureControlFree(testCase.text, testCase.from); got != testCase.want {
+			t.Errorf("MeasureControlFree(%q, %d) = %d, want %d", testCase.text, testCase.from, got, testCase.want)
 		}
 	}
 }
@@ -57,7 +57,7 @@ func FuzzControlFreeLengthIsLeftAloneByStripControl(fuzzer *testing.F) {
 	}
 
 	fuzzer.Fuzz(func(t *testing.T, text string) {
-		clean := text[:strutil.ControlFreeLength(text, 0)]
+		clean := text[:strutil.MeasureControlFree(text, 0)]
 		if got := strutil.StripControl(clean); got != clean {
 			t.Fatalf("StripControl(%q) = %q, but it was counted clean", clean, got)
 		}

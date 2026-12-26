@@ -17,16 +17,16 @@ func TestControlCOnlyClearsTheDraftWithoutStoppingOrRecalling(t *testing.T) {
 		self.currentTurn.Interject("queued message")
 		inputLine.SetText(draft)
 		for range 5 {
-			self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
+			self.onKey(inputLine, history, undoKey('c'))
 		}
-		if self.currentTurn.Cancelled() || !self.currentTurn.Running() || inputLine.Text() != "" || self.undo.isPending {
+		if self.currentTurn.IsCancelled() || !self.currentTurn.IsRunning() || inputLine.GetText() != "" || self.undo.isPending {
 			t.Fatal("ctrl+c did more than clear the draft")
 		}
 		queued, _ := self.currentTurn.TakeInterjections()
 		if queued != "queued message" {
 			t.Fatalf("ctrl+c changed the queued message: %q", queued)
 		}
-		self.finish()
+		self.onTurnEnd()
 	}
 }
 
@@ -55,16 +55,16 @@ func TestEscapeClosesHelpBeforeStoppingTheTurn(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
 	self.currentTurn.Interject("queued message")
 	inputLine.SetText("unfinished draft")
-	self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
-	if self.layers.HandlesKeys() || self.currentTurn.Cancelled() || inputLine.Text() != "unfinished draft" {
+	self.onKey(inputLine, history, shortcutHelpKey())
+	self.onKey(inputLine, history, key.Key{Code: key.Escape})
+	if self.layers.HandlesKeys() || self.currentTurn.IsCancelled() || inputLine.GetText() != "unfinished draft" {
 		t.Fatal("the first escape did more than close help")
 	}
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
-	if !self.currentTurn.Cancelled() || inputLine.Text() != "unfinished draft" {
-		t.Fatalf("the second escape did not stop the turn alone: %q", inputLine.Text())
+	self.onKey(inputLine, history, key.Key{Code: key.Escape})
+	if !self.currentTurn.IsCancelled() || inputLine.GetText() != "unfinished draft" {
+		t.Fatalf("the second escape did not stop the turn alone: %q", inputLine.GetText())
 	}
-	self.finish()
+	self.onTurnEnd()
 }
 
 func TestAltEscapeStopsThePanelAndNeverTheTurn(t *testing.T) {
@@ -73,20 +73,20 @@ func TestAltEscapeStopsThePanelAndNeverTheTurn(t *testing.T) {
 	self.layers = layer.NewStack(panel)
 	panel.Loop("Film", [][]string{{"one"}, {"two"}}, time.Second)
 	self.show(inputLine)
-	if self.layers.NextRefresh().IsZero() {
+	if self.layers.GetNextRefresh().IsZero() {
 		t.Fatal("the loop never started")
 	}
 	for range 2 {
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape, Mod: key.Alt})
-		if !self.layers.NextRefresh().IsZero() || self.currentTurn.Cancelled() {
-			t.Fatalf("next frame at %v, turn stopped: %v", self.layers.NextRefresh(), self.currentTurn.Cancelled())
+		self.onKey(inputLine, history, key.Key{Code: key.Escape, Mod: key.Alt})
+		if !self.layers.GetNextRefresh().IsZero() || self.currentTurn.IsCancelled() {
+			t.Fatalf("next frame at %v, turn stopped: %v", self.layers.GetNextRefresh(), self.currentTurn.IsCancelled())
 		}
 	}
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
-	if !self.currentTurn.Cancelled() {
+	self.onKey(inputLine, history, key.Key{Code: key.Escape})
+	if !self.currentTurn.IsCancelled() {
 		t.Fatal("a plain escape did not stop the turn")
 	}
-	self.finish()
+	self.onTurnEnd()
 }
 
 func TestAStopKeyStopsTheTurnAndHoldsTheQueue(t *testing.T) {
@@ -98,12 +98,12 @@ func TestAStopKeyStopsTheTurnAndHoldsTheQueue(t *testing.T) {
 			self, provider, inputLine, history, _ := undoFixture(t)
 			self.currentTurn.Interject("queued message")
 			inputLine.SetText("unfinished draft")
-			self.handleKeypressAndShowInput(inputLine, history, stopKey)
-			if !self.currentTurn.Cancelled() || inputLine.Text() != "unfinished draft" {
-				t.Fatalf("the key took the queue back rather than stop the turn: %q", inputLine.Text())
+			self.onKey(inputLine, history, stopKey)
+			if !self.currentTurn.IsCancelled() || inputLine.GetText() != "unfinished draft" {
+				t.Fatalf("the key took the queue back rather than stop the turn: %q", inputLine.GetText())
 			}
-			self.finish()
-			if self.currentTurn.Running() {
+			self.onTurnEnd()
+			if self.currentTurn.IsRunning() {
 				t.Fatal("the stop started another turn")
 			}
 			for _, item := range provider.items {
@@ -125,14 +125,14 @@ func TestEscapeStopsTheForegroundCommandBeforeTheTurn(t *testing.T) {
 		t.Fatal(err)
 	}
 	<-held.started
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
-	if self.currentTurn.Cancelled() || !self.hostCommand.isStopping {
+	self.onKey(inputLine, history, key.Key{Code: key.Escape})
+	if self.currentTurn.IsCancelled() || !self.hostCommand.isStopping {
 		t.Fatal("the first escape did not stop only the host command")
 	}
 	endHeldHostCommand(t, self)
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
-	if !self.currentTurn.Cancelled() {
+	self.onKey(inputLine, history, key.Key{Code: key.Escape})
+	if !self.currentTurn.IsCancelled() {
 		t.Fatal("the second escape did not stop the turn")
 	}
-	self.finish()
+	self.onTurnEnd()
 }

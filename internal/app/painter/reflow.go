@@ -29,7 +29,7 @@ func (self *paragraphReflow) Reset() {
 	self.stableTail = wrappedStableTail{}
 }
 
-func (self *paragraphReflow) StableRows() int {
+func (self *paragraphReflow) GetStableRows() int {
 	return self.stableRows
 }
 
@@ -40,12 +40,12 @@ func (self *paragraphReflow) Wrap(text string, settledLength int, stableLength i
 	}
 
 	tail := text[len(self.settledText):]
-	wrappedRows := width.Rows(style.Reasoning(tail), columns)
-	rows := rowTexts(wrappedRows)
+	wrappedRows := width.WrapRows(style.Reasoning(tail), columns)
+	rows := listRowTexts(wrappedRows)
 
 	if len(rows) > 1 {
-		advanceRunes := wrappedRows[len(wrappedRows)-2].Next - reasoningPrefixRunes()
-		advance := runeOffset(tail, advanceRunes)
+		advanceRunes := wrappedRows[len(wrappedRows)-2].Next - countReasoningPrefixRunes()
+		advance := findRuneOffset(tail, advanceRunes)
 		if advance > 0 && len(self.settledText)+advance <= settledLength {
 			self.settledRows = append(self.settledRows, rows[:len(rows)-1]...)
 			self.settledText = text[:len(self.settledText)+advance]
@@ -60,7 +60,7 @@ func (self *paragraphReflow) Wrap(text string, settledLength int, stableLength i
 
 	stableRows := len(rows)
 	if stableLength < len(text) {
-		stableRows = self.stableTailRows(text, stableLength, columns)
+		stableRows = self.countStableTailRows(text, stableLength, columns)
 	}
 	self.stableRows = len(self.settledRows) + max(0, stableRows-unsettledRowsBeforeABoundary)
 
@@ -69,20 +69,20 @@ func (self *paragraphReflow) Wrap(text string, settledLength int, stableLength i
 
 const unsettledRowsBeforeABoundary = 2
 
-func (self *paragraphReflow) stableTailRows(text string, stableLength int, columns int) int {
+func (self *paragraphReflow) countStableTailRows(text string, stableLength int, columns int) int {
 	previous := self.stableTail
 	if previous.settledBytes == len(self.settledText) && previous.stableLength == stableLength && previous.rows > 0 {
 		return previous.rows
 	}
 
 	stableTail := text[len(self.settledText):max(stableLength, len(self.settledText))]
-	rows := len(width.Rows(style.Reasoning(stableTail), columns))
+	rows := len(width.WrapRows(style.Reasoning(stableTail), columns))
 	self.stableTail = wrappedStableTail{settledBytes: len(self.settledText), stableLength: stableLength, rows: rows}
 
 	return rows
 }
 
-func rowTexts(wrappedRows []width.Row) []string {
+func listRowTexts(wrappedRows []width.Row) []string {
 	rows := make([]string, len(wrappedRows))
 	for index, row := range wrappedRows {
 		rows[index] = row.Text
@@ -91,14 +91,14 @@ func rowTexts(wrappedRows []width.Row) []string {
 	return rows
 }
 
-func reasoningPrefixRunes() int {
+func countReasoningPrefixRunes() int {
 	const marker = '\x00'
 
 	markedText := style.Reasoning(string(marker))
 	return utf8.RuneCountInString(markedText[:strings.IndexByte(markedText, marker)])
 }
 
-func runeOffset(text string, runes int) int {
+func findRuneOffset(text string, runes int) int {
 	count := 0
 	for at := range text {
 		if count == runes {

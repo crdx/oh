@@ -19,13 +19,13 @@ type wireDiedError struct {
 }
 
 func (wireDiedError) Error() string                  { return "the stream ended before the response did" }
-func (wireDiedError) Retriable() bool                { return true }
+func (wireDiedError) CanRetry() bool                 { return true }
 func (self wireDiedError) RetryAfter() time.Duration { return self.wait }
 
 type flatRefusalError struct{}
 
 func (flatRefusalError) Error() string             { return "that request was no good" }
-func (flatRefusalError) Retriable() bool           { return false }
+func (flatRefusalError) CanRetry() bool            { return false }
 func (flatRefusalError) RetryAfter() time.Duration { return 0 }
 
 type failingProvider struct {
@@ -137,7 +137,7 @@ func TestAFailedRequestSaysSoBeforeItIsMadeAgain(t *testing.T) {
 		t.Errorf("expected the failed attempt to be numbered, got %d", notices[0].Attempt)
 	case notices[0].Took <= 0:
 		t.Errorf("expected the wait to be reported, got %s", notices[0].Took)
-	case agent.FailureText(notices[0]) != "the stream ended before the response did":
+	case agent.FormatFailure(notices[0]) != "the stream ended before the response did":
 		t.Errorf("expected what stopped it as the provider put it, got %+v", notices[0].Failure)
 	}
 }
@@ -265,9 +265,9 @@ func TestNothingIsRepeatedOnceTheCallerHasStoppedListening(t *testing.T) {
 type resumedError struct{}
 
 func (resumedError) Error() string             { return "the tool call was malformed" }
-func (resumedError) Retriable() bool           { return true }
+func (resumedError) CanRetry() bool            { return true }
 func (resumedError) RetryAfter() time.Duration { return 0 }
-func (resumedError) Resumable() bool           { return true }
+func (resumedError) IsResumable() bool         { return true }
 
 type failingStateProvider struct {
 	failures int
@@ -304,7 +304,7 @@ func (self *failingStateProvider) Send(_ context.Context, yield agent.Yield) (ag
 	return agent.Reply{}, nil
 }
 
-func held(provider *failingStateProvider) string {
+func joinItems(provider *failingStateProvider) string {
 	var all strings.Builder
 	for _, item := range provider.items {
 		all.Write(item)
@@ -321,8 +321,8 @@ func TestAnAbandonedAttemptLeavesNothingBehindForTheOneThatReplacesIt(t *testing
 		t.Fatalf("expected the turn to recover, got %v", err)
 	}
 
-	if want := `"asked: go""answered"`; held(provider) != want {
-		t.Errorf("expected the conversation to hold %s, got %s", want, held(provider))
+	if want := `"asked: go""answered"`; joinItems(provider) != want {
+		t.Errorf("expected the conversation to hold %s, got %s", want, joinItems(provider))
 	}
 }
 
@@ -334,8 +334,8 @@ func TestAFailureTheNextAttemptCarriesOnFromIsNotRewound(t *testing.T) {
 		t.Fatalf("expected the turn to recover, got %v", err)
 	}
 
-	if want := `"asked: go""abandoned attempt ""answered"`; held(provider) != want {
-		t.Errorf("expected the conversation to hold %s, got %s", want, held(provider))
+	if want := `"asked: go""abandoned attempt ""answered"`; joinItems(provider) != want {
+		t.Errorf("expected the conversation to hold %s, got %s", want, joinItems(provider))
 	}
 }
 
@@ -347,8 +347,8 @@ func TestTheLastAttemptOfATurnThatKeepsFailingKeepsWhatItSaid(t *testing.T) {
 		t.Fatal("expected the turn to fail")
 	}
 
-	if want := `"asked: go""abandoned attempt "`; held(provider) != want {
-		t.Errorf("expected the conversation to hold %s, got %s", want, held(provider))
+	if want := `"asked: go""abandoned attempt "`; joinItems(provider) != want {
+		t.Errorf("expected the conversation to hold %s, got %s", want, joinItems(provider))
 	}
 }
 

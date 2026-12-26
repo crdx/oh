@@ -5,7 +5,7 @@ import (
 	"crdx.org/oh/internal/req"
 )
 
-func streamTimeoutsFrom(toggles *experimental.Toggles) req.StreamTimeouts {
+func readStreamTimeouts(toggles *experimental.Toggles) req.StreamTimeouts {
 	return req.StreamTimeouts{
 		Response: toggles.GetDuration(experimental.ResponseTimeout, req.DefaultStreamTimeout),
 		Idle:     toggles.GetDuration(experimental.StreamIdleTimeout, req.DefaultStreamTimeout),

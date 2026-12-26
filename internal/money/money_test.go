@@ -19,7 +19,7 @@ func TestAnAmountIsDrawnAsMoney(t *testing.T) {
 		"a large one":             {dollars: 600, money: "$600.00"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := Dollar().Format(test.dollars); got != test.money {
+			if got := BuildDollar().Format(test.dollars); got != test.money {
 				t.Errorf("as money got %q, want %q", got, test.money)
 			}
 		})
@@ -38,7 +38,7 @@ func TestAPriceIsShownToTheNearestPenny(t *testing.T) {
 		1.25:     "$1.25",
 		600:      "$600.00",
 	} {
-		if got := Dollar().FormatPrice(dollars); got != want {
+		if got := BuildDollar().FormatPrice(dollars); got != want {
 			t.Errorf("FormatPrice(%v) = %q, want %q", dollars, got, want)
 		}
 	}

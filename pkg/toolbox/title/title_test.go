@@ -64,10 +64,10 @@ func TestACancelledTitleChangeRecordsNothing(t *testing.T) {
 func TestTitlingASessionRecordsDurableState(t *testing.T) {
 	titleTool := title.New()
 
-	if key := titleTool.StateKey(); key != agent.TitleStateKey {
+	if key := titleTool.GetStateKey(); key != agent.TitleStateKey {
 		t.Errorf("the tool owns %q, want %q", key, agent.TitleStateKey)
 	}
-	if !titleTool.Concurrent() {
+	if !titleTool.IsConcurrent() {
 		t.Error("expected titling to run beside other calls")
 	}
 
@@ -92,7 +92,7 @@ func TestTitlingNormalisesWhatItIsGiven(t *testing.T) {
 	if err != nil {
 		t.Fatalf("could not parse: %v", err)
 	}
-	if subject := parsedCall.Rendering().Subject; subject != "fix the picker clipping" {
+	if subject := parsedCall.GetRendering().Subject; subject != "fix the picker clipping" {
 		t.Errorf("drew %q", subject)
 	}
 }

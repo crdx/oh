@@ -26,22 +26,22 @@ func (self *snippetContext) Send(prompt string) {
 	self.sent = prompt
 }
 
-func (self *snippetContext) Dialog(content overlay.Content) {
+func (self *snippetContext) OpenDialog(content overlay.Content) {
 	if dialog, isDocument := content.(*document.View); isDocument {
-		self.dialog = dialog.Content()
+		self.dialog = dialog.GetContent()
 	}
 }
 
-func (self *snippetContext) Notice(text string) {
+func (self *snippetContext) ShowNotice(text string) {
 	self.notice = text
 }
 
-func (self *snippetContext) NoticeIndented(string, int)      {}
-func (self *snippetContext) NoticeListing(string)            {}
-func (self *snippetContext) PlainNotice(string)              {}
-func (self *snippetContext) PlainNoticeIndented(string, int) {}
-func (self *snippetContext) PlainNoticeListing(string)       {}
-func (self *snippetContext) Success(string)                  {}
+func (self *snippetContext) ShowNoticeIndented(string, int)      {}
+func (self *snippetContext) ShowNoticeListing(string)            {}
+func (self *snippetContext) ShowPlainNotice(string)              {}
+func (self *snippetContext) ShowPlainNoticeIndented(string, int) {}
+func (self *snippetContext) ShowPlainNoticeListing(string)       {}
+func (self *snippetContext) ShowSuccess(string)                  {}
 
 func TestSnippetExpandsItsConfiguredPrompt(t *testing.T) {
 	invocation := getInvocation(t, map[string]snippets.Definition{
@@ -244,7 +244,7 @@ func TestSnippetUsagesAreDeterministic(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{"//optional [<args>]", "//review <args>", "//test", "//help"}
-	if got := set.Usages(); !slices.Equal(got, want) {
+	if got := set.ListUsages(); !slices.Equal(got, want) {
 		t.Errorf("got usages %v, want %v", got, want)
 	}
 }
@@ -272,7 +272,7 @@ func TestExplicitArgumentPoliciesControlUsageAndValidation(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantUsages := []string{"//none", "//optional [<args>]", "//required <args>", "//help"}
-	if got := set.Usages(); !slices.Equal(got, wantUsages) {
+	if got := set.ListUsages(); !slices.Equal(got, wantUsages) {
 		t.Errorf("got usages %v, want %v", got, wantUsages)
 	}
 	entries := set.GetHelpEntries()
@@ -320,7 +320,7 @@ func TestAnUnsetArgumentPolicyIsReadFromTheTemplate(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := set.Usages(); !slices.Equal(got, []string{want, "//help"}) {
+			if got := set.ListUsages(); !slices.Equal(got, []string{want, "//help"}) {
 				t.Errorf("got usages %v, want [%s //help]", got, want)
 			}
 		})
@@ -347,7 +347,7 @@ func TestAFieldNamesTheArgumentInTheUsage(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := set.Usages(); !slices.Equal(got, []string{want, "//help"}) {
+			if got := set.ListUsages(); !slices.Equal(got, []string{want, "//help"}) {
 				t.Errorf("got usages %v, want [%s //help]", got, want)
 			}
 		})
@@ -361,7 +361,7 @@ func TestAnExplicitPolicyWithoutAFieldStillShowsArgs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := set.Usages(); !slices.Equal(got, []string{"//fix <args>", "//help"}) {
+	if got := set.ListUsages(); !slices.Equal(got, []string{"//fix <args>", "//help"}) {
 		t.Errorf("got usages %v", got)
 	}
 }
@@ -430,7 +430,7 @@ func TestSnippetCompletionShowsTheTemplateOnOneLine(t *testing.T) {
 	}
 	source := slash.NewSource(func() slash.Registry { return registry })
 
-	got := source.Results(trigger.Word{Query: "//re"}, 1).Items
+	got := source.FindResults(trigger.Word{Query: "//re"}, 1).Items
 	want := []trigger.Result{{
 		Label:       "//review <question>",
 		Detail:      "Review café {{ .Question }}. Keep it brief. Then check tests.",
@@ -457,7 +457,7 @@ func TestHelpListsTheConfiguredSnippets(t *testing.T) {
 		"//note",
 		"//review <args>  Review the named scope.",
 	}, "\n")
-	if context.dialog.Title != tr.SnippetsDialogTitle || style.Plain(strings.Join(context.dialog.Rows(80), "\n")) != want {
+	if context.dialog.Title != tr.SnippetsDialogTitle || style.Strip(strings.Join(context.dialog.RenderRows(80), "\n")) != want {
 		t.Errorf("expected only the snippets inside the dialog, got %+v", context.dialog)
 	}
 }
@@ -482,14 +482,14 @@ func TestAnEmptySnippetSetStillOwnsItsPrefix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := set.Usages(); !slices.Equal(got, []string{"//help"}) {
+	if got := set.ListUsages(); !slices.Equal(got, []string{"//help"}) {
 		t.Errorf("got usages %v", got)
 	}
 	registry, err := slash.NewRegistry(set)
 	if err != nil {
 		t.Fatal(err)
 	}
-	name, found := registry.CommandName("//missing")
+	name, found := registry.FindCommandName("//missing")
 	if !found || name != "//missing" {
 		t.Errorf("got command name %q and %t", name, found)
 	}

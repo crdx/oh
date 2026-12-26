@@ -232,7 +232,7 @@ func requireBoundedImage(t *testing.T, body string, marker string) {
 
 	data := sentImage(t, body, marker)
 
-	width, height, isMeasured := imageutil.Dimensions(data)
+	width, height, isMeasured := imageutil.ReadDimensions(data)
 	if !isMeasured || width > imageutil.MaxEdge || height > imageutil.MaxEdge {
 		t.Errorf("expected an image within %d pixels, got %dx%d", imageutil.MaxEdge, width, height)
 	}
@@ -359,7 +359,7 @@ func TestATopLevelErrorEnvelopeIsReported(t *testing.T) {
 	}
 
 	want := agent.Failure{Kind: agent.StreamFailure, Message: "model overloaded"}
-	if failure := agent.FailureFrom(err); failure == nil || *failure != want {
+	if failure := agent.BuildFailure(err); failure == nil || *failure != want {
 		t.Errorf("got %+v, want %+v", failure, want)
 	}
 }

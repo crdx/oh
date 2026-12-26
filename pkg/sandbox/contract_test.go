@@ -52,12 +52,12 @@ func TestPolicyCloneSeparatesMutableFields(t *testing.T) {
 }
 
 func TestDirectArgvRefusesAnUnconfinedPolicy(t *testing.T) {
-	runner := sandbox.DirectArgv()
+	runner := sandbox.BuildDirectArgv()
 	policy := sandbox.Policy{Yolo: true}
 	if _, err := runner.RunArgv(t.Context(), t.TempDir(), []string{"/usr/bin/true"}, policy); err == nil {
-		t.Fatal("DirectArgv ran unconfined")
+		t.Fatal("BuildDirectArgv ran unconfined")
 	}
 	if _, err := runner.StartArgv(t.Context(), t.TempDir(), []string{"/usr/bin/true"}, policy, &bytes.Buffer{}); err == nil {
-		t.Fatal("DirectArgv started unconfined")
+		t.Fatal("BuildDirectArgv started unconfined")
 	}
 }

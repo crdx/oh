@@ -30,7 +30,7 @@ type ToolCall struct {
 	Result  *agent.Event
 }
 
-func (self ToolCall) state() tasks.State {
+func (self ToolCall) resolveState() tasks.State {
 	if self.Result == nil {
 		return tasks.Running
 	}
@@ -44,29 +44,29 @@ func (self ToolCall) state() tasks.State {
 	return tasks.Done
 }
 
-func (self ToolCall) failure() string {
+func (self ToolCall) getFailure() string {
 	if self.Result == nil || self.Result.Status == agent.SuccessStatus {
 		return ""
 	}
 	return self.Result.Reason
 }
 
-func toolsDialog(managedTasks Tasks) *explorer.View {
+func buildToolsDialog(managedTasks Tasks) *explorer.View {
 	return explorer.New(explorer.Options{
 		Title:       tr.ToolsDialogTitle,
 		Empty:       tr.NoToolCalls,
-		InitialItem: initialActivityItem(managedTasks.toolItems()),
-		Items:       managedTasks.toolItems,
+		InitialItem: chooseInitialActivityItem(managedTasks.buildToolItems()),
+		Items:       managedTasks.buildToolItems,
 		Open: func(key string) overlay.Content {
-			return document.Live(func() (document.Content, error) { return managedTasks.toolDialog(key) })
+			return document.LoadLive(func() (document.Content, error) { return managedTasks.buildToolDialog(key) })
 		},
 	})
 }
 
-func (self Tasks) toolItems() []explorer.Item {
+func (self Tasks) buildToolItems() []explorer.Item {
 	var liveActivities, endedActivities []activity
 	for index, made := range self.Calls() {
-		subject := self.toolActivity(strconv.Itoa(index), made)
+		subject := self.buildToolActivity(strconv.Itoa(index), made)
 		if subject.isLive {
 			liveActivities = append(liveActivities, subject)
 		} else {
@@ -74,16 +74,16 @@ func (self Tasks) toolItems() []explorer.Item {
 		}
 	}
 	slices.Reverse(endedActivities)
-	return activityItems(append(liveActivities, endedActivities...))
+	return buildActivityItems(append(liveActivities, endedActivities...))
 }
 
-func (self Tasks) toolActivity(key string, made ToolCall) activity {
-	state := made.state()
+func (self Tasks) buildToolActivity(key string, made ToolCall) activity {
+	state := made.resolveState()
 	subject := activity{
 		key:     key,
-		label:   self.toolLabel(made.Request),
-		state:   state.Spoken(),
-		outcome: taskRowState(state),
+		label:   self.formatToolLabel(made.Request),
+		state:   state.FormatSpoken(),
+		outcome: resolveTaskRowState(state),
 		isLive:  state.IsLive(),
 	}
 	if made.Result != nil {
@@ -93,7 +93,7 @@ func (self Tasks) toolActivity(key string, made ToolCall) activity {
 	return subject
 }
 
-func (self Tasks) toolLabel(request agent.Event) string {
+func (self Tasks) formatToolLabel(request agent.Event) string {
 	label := self.DescribeCall(request)
 	if text := strutil.Flatten(strutil.JoinNonEmpty(label.Name, label.Subject)); text != "" {
 		return text
@@ -101,23 +101,23 @@ func (self Tasks) toolLabel(request agent.Event) string {
 	return strutil.Flatten(request.Name)
 }
 
-func (self Tasks) toolDialog(key string) (document.Content, error) {
+func (self Tasks) buildToolDialog(key string) (document.Content, error) {
 	calls := self.Calls()
 	index, err := strconv.Atoi(key)
 	if err != nil || index < 0 || index >= len(calls) {
 		return document.Content{}, errToolCallGone
 	}
 	made := calls[index]
-	subject := self.toolActivity(key, made)
+	subject := self.buildToolActivity(key, made)
 	return document.Content{
 		Title:  strutil.Flatten(made.Request.Name),
-		Status: subject.frameStatus(subject.status(), activityDetail(strutil.Flatten(made.failure()))),
-		Head:   self.DescribeCall(made.Request).Rows,
-		Body:   document.Text(toolText(made)),
+		Status: subject.formatFrameStatus(subject.formatStatus(), formatActivityDetail(strutil.Flatten(made.getFailure()))),
+		Head:   self.DescribeCall(made.Request).RenderRows,
+		Body:   document.BuildText(formatToolText(made)),
 	}, nil
 }
 
-func toolText(made ToolCall) string {
+func formatToolText(made ToolCall) string {
 	var parts []string
 	var arguments bytes.Buffer
 	if err := json.Indent(&arguments, []byte(made.Request.Arguments), "", "    "); err != nil {
@@ -127,7 +127,7 @@ func toolText(made ToolCall) string {
 		parts = append(parts, markdown.HighlightText(strutil.StripControl(unescapeMarkup(arguments.String())), "json"))
 	}
 	if made.Result != nil {
-		if output := strings.TrimRight(edit.Drawable(made.Result.Text), "\n"); strings.TrimSpace(output) != "" {
+		if output := strings.TrimRight(edit.MakeDrawable(made.Result.Text), "\n"); strings.TrimSpace(output) != "" {
 			parts = append(parts, output)
 		}
 	}
@@ -163,42 +163,42 @@ type switchedView struct {
 	index int
 }
 
-func (self *switchedView) Title() string {
-	return self.view().Title()
+func (self *switchedView) GetTitle() string {
+	return self.getView().GetTitle()
 }
 
-func (self *switchedView) Status() string {
-	return self.view().Status()
+func (self *switchedView) GetStatus() string {
+	return self.getView().GetStatus()
 }
 
 func (self *switchedView) Draw(columns int, lines int) []string {
-	return self.view().Draw(columns, lines)
+	return self.getView().Draw(columns, lines)
 }
 
-func (self *switchedView) Joints() overlay.Joints {
-	return self.view().Joints()
+func (self *switchedView) GetJoints() overlay.Joints {
+	return self.getView().GetJoints()
 }
 
 func (self *switchedView) Apply(keypress key.Key) bool {
-	if self.view().Apply(keypress) {
+	if self.getView().Apply(keypress) {
 		return true
 	}
 	if keypress.Code != key.Rune || keypress.Value != switchViewKey || keypress.Mod != 0 {
 		return false
 	}
 	self.index = 1 - self.index
-	self.view().Refresh(time.Now())
+	self.getView().Refresh(time.Now())
 	return true
 }
 
 func (self *switchedView) Refresh(now time.Time) {
-	self.view().Refresh(now)
+	self.getView().Refresh(now)
 }
 
 func (self *switchedView) IsLive() bool {
 	return true
 }
 
-func (self *switchedView) view() *explorer.View {
+func (self *switchedView) getView() *explorer.View {
 	return self.views[self.index]
 }

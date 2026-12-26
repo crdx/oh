@@ -51,21 +51,21 @@ func (self *Table) Fit(rows [][]string) *Table {
 	return self
 }
 
-func (self *Table) Header(room int) string {
+func (self *Table) RenderHeader(room int) string {
 	titles := make([]string, len(self.columns))
 	for index, column := range self.columns {
 		titles[index] = column.Title
 	}
 
-	return self.line(titles, room, false)
+	return self.renderLine(titles, room, false)
 }
 
-func (self *Table) Row(cells []string, room int) string {
-	return self.line(cells, room, true)
+func (self *Table) RenderRow(cells []string, room int) string {
+	return self.renderLine(cells, room, true)
 }
 
-func (self *Table) line(cells []string, room int, isPainted bool) string {
-	shownIndexes := self.shownColumns(room)
+func (self *Table) renderLine(cells []string, room int, isPainted bool) string {
+	shownIndexes := self.listShownColumns(room)
 
 	flexAt := -1
 	for at, index := range shownIndexes {
@@ -92,7 +92,7 @@ func (self *Table) line(cells []string, room int, isPainted bool) string {
 	return strings.TrimRight(leadingText+strings.Repeat(" ", padding)+trailingText, " ")
 }
 
-func (self *Table) shownColumns(room int) []int {
+func (self *Table) listShownColumns(room int) []int {
 	shownIndexes := make([]int, 0, len(self.columns))
 	for index, column := range self.columns {
 		if room <= 0 || column.MinRoom <= room {
@@ -107,13 +107,13 @@ func (self *Table) join(shownIndexes []int, cells []string, isPainted bool, _ in
 	parts := make([]string, 0, len(shownIndexes))
 	for at, index := range shownIndexes {
 		isLast := at == len(shownIndexes)-1
-		parts = append(parts, self.cell(index, cellAt(cells, index), isPainted, isLast))
+		parts = append(parts, self.renderCell(index, getCell(cells, index), isPainted, isLast))
 	}
 
 	return strings.Join(parts, strings.Repeat(" ", Gap))
 }
 
-func (self *Table) cell(index int, text string, isPainted bool, isLast bool) string {
+func (self *Table) renderCell(index int, text string, isPainted bool, isLast bool) string {
 	column := self.columns[index]
 
 	if column.Width > 0 {
@@ -142,7 +142,7 @@ func clip(text string, room int) string {
 	return width.Elide(text, room)
 }
 
-func cellAt(cells []string, index int) string {
+func getCell(cells []string, index int) string {
 	if index < len(cells) {
 		return cells[index]
 	}

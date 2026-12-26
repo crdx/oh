@@ -33,7 +33,7 @@ func (self *scriptedReporter) IsAvailable() bool {
 	return self.isAvailable
 }
 
-func (self *scriptedReporter) UsageWindows(context.Context) ([]agent.UsageWindow, error) {
+func (self *scriptedReporter) ReportUsageWindows(context.Context) ([]agent.UsageWindow, error) {
 	self.asked.Add(1)
 
 	return self.windows, self.err
@@ -79,12 +79,12 @@ func TestAFreshSnapshotIsServedWithoutAskingTheProvider(t *testing.T) {
 	clock := &testClock{now: testNow}
 
 	first := &scriptedReporter{windows: windows(40), isAvailable: true}
-	if _, err := usage.Shared(first, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(first, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
 	second := &scriptedReporter{windows: windows(99), isAvailable: true}
-	got, err := usage.Shared(second, path, rate, clock.read).UsageWindows(t.Context())
+	got, err := usage.Share(second, path, rate, clock.read).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,14 +103,14 @@ func TestAStaleSnapshotIsRefreshed(t *testing.T) {
 	clock := &testClock{now: testNow}
 
 	first := &scriptedReporter{windows: windows(40), isAvailable: true}
-	if _, err := usage.Shared(first, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(first, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
 	clock.set(testNow.Add(rate))
 
 	second := &scriptedReporter{windows: windows(99), isAvailable: true}
-	got, err := usage.Shared(second, path, rate, clock.read).UsageWindows(t.Context())
+	got, err := usage.Share(second, path, rate, clock.read).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -129,18 +129,18 @@ func TestASessionWithNothingToSayStartsFromTheSharedSnapshot(t *testing.T) {
 	clock := &testClock{now: testNow}
 
 	first := &scriptedReporter{windows: windows(40), isAvailable: true}
-	if _, err := usage.Shared(first, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(first, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
 	beforeItsFirstTurn := &scriptedReporter{isAvailable: false}
-	shared := usage.Shared(beforeItsFirstTurn, path, rate, clock.read)
+	shared := usage.Share(beforeItsFirstTurn, path, rate, clock.read)
 
 	if !shared.IsAvailable() {
 		t.Fatal("expected the shared snapshot to stand in until the first turn lands")
 	}
 
-	got, err := shared.UsageWindows(t.Context())
+	got, err := shared.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -155,14 +155,14 @@ func TestAnEmptyAnswerLeavesTheSharedSnapshotStanding(t *testing.T) {
 	clock := &testClock{now: testNow}
 
 	first := &scriptedReporter{windows: windows(40), isAvailable: true}
-	if _, err := usage.Shared(first, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(first, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
 	clock.set(testNow.Add(rate))
 
 	silent := &scriptedReporter{isAvailable: true}
-	got, err := usage.Shared(silent, path, rate, clock.read).UsageWindows(t.Context())
+	got, err := usage.Share(silent, path, rate, clock.read).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -188,7 +188,7 @@ func TestTheOrdinaryRefreshDoesNotPollWhileARecoveryProbeOwnsALimit(t *testing.T
 
 	clock.set(testNow.Add(rate))
 	reporter := &scriptedReporter{windows: windows(0), isAvailable: true}
-	got, err := usage.Shared(reporter, path, rate, clock.read).UsageWindows(t.Context())
+	got, err := usage.Share(reporter, path, rate, clock.read).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -208,7 +208,7 @@ func weeklyWindowResettingAt(resetsAt time.Time, percent float64) []agent.UsageW
 	}}
 }
 
-func refreshedWindow(t *testing.T, storedResetsAt time.Time, freshResetsAt time.Time) agent.UsageWindow {
+func refreshWindow(t *testing.T, storedResetsAt time.Time, freshResetsAt time.Time) agent.UsageWindow {
 	t.Helper()
 
 	path := cachePath(t)
@@ -218,7 +218,7 @@ func refreshedWindow(t *testing.T, storedResetsAt time.Time, freshResetsAt time.
 		windows:     weeklyWindowResettingAt(storedResetsAt, 12),
 		isAvailable: true,
 	}
-	if _, err := usage.Shared(stored, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(stored, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
@@ -229,7 +229,7 @@ func refreshedWindow(t *testing.T, storedResetsAt time.Time, freshResetsAt time.
 		isAvailable: true,
 	}
 
-	got, err := usage.Shared(fresh, path, rate, clock.read).UsageWindows(t.Context())
+	got, err := usage.Share(fresh, path, rate, clock.read).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -249,7 +249,7 @@ func TestAStandingWindowTakesTheFreshReset(t *testing.T) {
 	storedResetsAt := testNow.Add(7 * 24 * time.Hour).Add(-time.Minute)
 	want := testNow.Add(rate).Add(7 * 24 * time.Hour)
 
-	got := refreshedWindow(t, storedResetsAt, want)
+	got := refreshWindow(t, storedResetsAt, want)
 	if !got.ResetsAt.Equal(want) {
 		t.Errorf("the reset reads %s, want %s", got.ResetsAt, want)
 	}
@@ -258,7 +258,7 @@ func TestAStandingWindowTakesTheFreshReset(t *testing.T) {
 func TestAWindowWithNoResetTakesTheOneAlreadyKnown(t *testing.T) {
 	want := testNow.Add(7 * 24 * time.Hour)
 
-	got := refreshedWindow(t, want, time.Time{})
+	got := refreshWindow(t, want, time.Time{})
 	if !got.ResetsAt.Equal(want) {
 		t.Errorf("the reset reads %s, want %s", got.ResetsAt, want)
 	}
@@ -267,7 +267,7 @@ func TestAWindowWithNoResetTakesTheOneAlreadyKnown(t *testing.T) {
 func TestAWindowThatHasResetTakesTheResetThatFollowsIt(t *testing.T) {
 	want := testNow.Add(7 * 24 * time.Hour)
 
-	got := refreshedWindow(t, testNow.Add(time.Minute), want)
+	got := refreshWindow(t, testNow.Add(time.Minute), want)
 	if !got.ResetsAt.Equal(want) {
 		t.Errorf("the reset reads %s, want %s", got.ResetsAt, want)
 	}
@@ -276,7 +276,7 @@ func TestAWindowThatHasResetTakesTheResetThatFollowsIt(t *testing.T) {
 func TestAnEarlierResetIsTakenWhereItArrives(t *testing.T) {
 	want := testNow.Add(6 * 24 * time.Hour)
 
-	got := refreshedWindow(t, testNow.Add(7*24*time.Hour), want)
+	got := refreshWindow(t, testNow.Add(7*24*time.Hour), want)
 	if !got.ResetsAt.Equal(want) {
 		t.Errorf("the reset reads %s, want %s", got.ResetsAt, want)
 	}
@@ -318,7 +318,7 @@ func TestAStandingLimitIsAskedAboutOnceItsProbeFallsDue(t *testing.T) {
 		},
 	}
 
-	got, err := usage.Shared(reporter, path, rate, clock.read).UsageWindows(t.Context())
+	got, err := usage.Share(reporter, path, rate, clock.read).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -358,7 +358,7 @@ func TestALimitStandsWhereARefreshCannotSpeakToIt(t *testing.T) {
 		},
 	}
 
-	got, err := usage.Shared(reporter, path, rate, clock.read).UsageWindows(t.Context())
+	got, err := usage.Share(reporter, path, rate, clock.read).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -383,7 +383,7 @@ func TestALimitDoesNotOutliveTheWindowItStoodIn(t *testing.T) {
 
 	reporter := &scriptedReporter{windows: windows(4), isAvailable: true}
 
-	got, err := usage.Shared(reporter, path, rate, clock.read).UsageWindows(t.Context())
+	got, err := usage.Share(reporter, path, rate, clock.read).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -403,7 +403,7 @@ func TestARefusedRefreshIsReportedRatherThanSwallowed(t *testing.T) {
 
 	refused := &scriptedReporter{err: errors.New("the endpoint is sulking"), isAvailable: true}
 
-	if _, err := usage.Shared(refused, path, rate, clock.read).UsageWindows(t.Context()); err == nil {
+	if _, err := usage.Share(refused, path, rate, clock.read).ReportUsageWindows(t.Context()); err == nil {
 		t.Error("expected the refusal reported")
 	}
 }
@@ -411,11 +411,11 @@ func TestARefusedRefreshIsReportedRatherThanSwallowed(t *testing.T) {
 func TestNowhereToShareLeavesTheReporterAlone(t *testing.T) {
 	reporter := &scriptedReporter{windows: windows(40), isAvailable: true}
 
-	if shared := usage.Shared(reporter, "", rate, testClockRead); shared != reporter {
+	if shared := usage.Share(reporter, "", rate, testClockRead); shared != reporter {
 		t.Errorf("expected the reporter handed back untouched, got %T", shared)
 	}
 
-	if shared := usage.Shared(nil, "somewhere", rate, testClockRead); shared != nil {
+	if shared := usage.Share(nil, "somewhere", rate, testClockRead); shared != nil {
 		t.Errorf("expected nothing to wrap, got %T", shared)
 	}
 }
@@ -425,7 +425,7 @@ func TestASessionAlreadyRefreshingIsNotQueuedBehind(t *testing.T) {
 	clock := &testClock{now: testNow}
 
 	first := &scriptedReporter{windows: windows(40), isAvailable: true}
-	if _, err := usage.Shared(first, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(first, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
@@ -434,7 +434,7 @@ func TestASessionAlreadyRefreshingIsNotQueuedBehind(t *testing.T) {
 	defer release()
 
 	second := &scriptedReporter{windows: windows(99), isAvailable: true}
-	got, err := usage.Shared(second, path, rate, clock.read).UsageWindows(t.Context())
+	got, err := usage.Share(second, path, rate, clock.read).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -479,14 +479,14 @@ func TestOnlyOneOfManySessionsRefreshesAtATime(t *testing.T) {
 
 	for at := range reporters {
 		reporters[at] = &scriptedReporter{windows: windows(float64(at)), isAvailable: true}
-		shared[at] = usage.Shared(reporters[at], path, rate, clock.read)
+		shared[at] = usage.Share(reporters[at], path, rate, clock.read)
 	}
 
 	var waiting sync.WaitGroup
 
 	for _, reporter := range shared {
 		waiting.Go(func() {
-			if _, err := reporter.UsageWindows(t.Context()); err != nil {
+			if _, err := reporter.ReportUsageWindows(t.Context()); err != nil {
 				t.Error(err)
 			}
 		})
@@ -517,9 +517,9 @@ func TestASnapshotFromANewerOhIsRefused(t *testing.T) {
 	}
 
 	reporter := &scriptedReporter{windows: windows(40), isAvailable: true}
-	shared := usage.Shared(reporter, path, rate, testClockRead)
+	shared := usage.Share(reporter, path, rate, testClockRead)
 
-	if _, err := shared.UsageWindows(t.Context()); err == nil {
+	if _, err := shared.ReportUsageWindows(t.Context()); err == nil {
 		t.Error("expected a snapshot from a newer build to be named rather than read")
 	}
 }
@@ -536,13 +536,13 @@ func TestAnUnreadableSnapshotIsRefreshedRatherThanFatal(t *testing.T) {
 	}
 
 	reporter := &scriptedReporter{windows: windows(40), isAvailable: true}
-	shared := usage.Shared(reporter, path, rate, testClockRead)
+	shared := usage.Share(reporter, path, rate, testClockRead)
 
 	if shared.IsAvailable() != true {
 		t.Error("expected the reporter's own availability to stand")
 	}
 
-	if _, err := shared.UsageWindows(t.Context()); err == nil {
+	if _, err := shared.ReportUsageWindows(t.Context()); err == nil {
 		t.Error("expected the unreadable snapshot named")
 	}
 }
@@ -552,7 +552,7 @@ func TestASnapshotIsFreshUpToTheMomentItIsNot(t *testing.T) {
 	clock := &testClock{now: testNow}
 
 	first := &scriptedReporter{windows: windows(40), isAvailable: true}
-	if _, err := usage.Shared(first, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(first, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
@@ -568,7 +568,7 @@ func TestASnapshotIsFreshUpToTheMomentItIsNot(t *testing.T) {
 			clock.set(test.at)
 
 			second := &scriptedReporter{windows: windows(99), isAvailable: true}
-			if _, err := usage.Shared(second, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+			if _, err := usage.Share(second, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 				t.Fatal(err)
 			}
 
@@ -594,13 +594,13 @@ func TestTheSnapshotOutlivesTheSessionThatTookIt(t *testing.T) {
 		isAvailable: true,
 	}
 
-	if _, err := usage.Shared(first, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(first, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
-	windows, err := usage.Shared(
+	windows, err := usage.Share(
 		&scriptedReporter{isAvailable: false}, path, rate, clock.read,
-	).UsageWindows(t.Context())
+	).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -629,13 +629,13 @@ func TestASnapshotIsHandedBackWithoutAskingTheProvider(t *testing.T) {
 	clock := &testClock{now: testNow}
 
 	first := &scriptedReporter{windows: windows(40), isAvailable: true}
-	if _, err := usage.Shared(first, path, rate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(first, path, rate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
 	second := &scriptedReporter{isAvailable: true}
 
-	snapshotter, ok := usage.Shared(second, path, rate, clock.read).(usage.Snapshotter)
+	snapshotter, ok := usage.Share(second, path, rate, clock.read).(usage.Snapshotter)
 	if !ok {
 		t.Fatal("expected a shared reporter to hand back its snapshot")
 	}
@@ -659,8 +659,8 @@ func TestAWindowTrackerConvergesAfterLosingTheRefreshRace(t *testing.T) {
 	clock := &testClock{now: testNow}
 
 	first := &scriptedReporter{windows: windows(40), isAvailable: true}
-	firstShared := usage.Shared(first, path, rate, clock.read)
-	if _, err := firstShared.UsageWindows(t.Context()); err != nil {
+	firstShared := usage.Share(first, path, rate, clock.read)
+	if _, err := firstShared.ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
@@ -686,7 +686,7 @@ func TestAWindowTrackerConvergesAfterLosingTheRefreshRace(t *testing.T) {
 	}
 
 	first.windows = windows(60)
-	if _, err := firstShared.UsageWindows(t.Context()); err != nil {
+	if _, err := firstShared.ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 

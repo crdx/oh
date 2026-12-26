@@ -17,7 +17,7 @@ import (
 )
 
 func AskOnTerminal(ctx context.Context, terminal *os.File, writer io.Writer, prompt Prompt) (bool, error) {
-	restore, err := tty.Raw(terminal, writer)
+	restore, err := tty.EnterRaw(terminal, writer)
 	if err != nil {
 		return false, err
 	}
@@ -28,9 +28,9 @@ func AskOnTerminal(ctx context.Context, terminal *os.File, writer io.Writer, pro
 	defer screen.WriteEscape(key.Disable)
 	defer screen.Release(false)
 
-	keys, stopReading := interaction.Keypresses(terminal)
+	keys, stopReading := interaction.ReadKeypresses(terminal)
 	defer stopReading()
-	resizes := interaction.Resizes()
+	resizes := interaction.WatchResizes()
 	defer signal.Stop(resizes)
 
 	err = answerFrom(ctx, keys, resizes, screen, prompt)
@@ -62,13 +62,13 @@ func answerFrom(ctx context.Context, keys <-chan key.Key, resizes <-chan os.Sign
 			if control.IsStanding() {
 				control.Press(keypress)
 			}
-		case <-control.Changes():
+		case <-control.GetChanges():
 			control.Refresh(true)
 		case <-resizes:
 		case <-ticker.C:
 		}
 		if control.IsStanding() {
-			rows := append([]string{control.Heading(time.Now())}, control.Rows(screen.Columns())...)
+			rows := append([]string{control.FormatHeading(time.Now())}, control.RenderRows(screen.GetColumns())...)
 			control.Show(screen, rows, len(rows)-1)
 		}
 	}

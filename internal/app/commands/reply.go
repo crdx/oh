@@ -9,14 +9,14 @@ import (
 
 const quoteMark = ">"
 
-func replyCommand(getLastMessage func() (string, bool), replyInEditor func(string) error) slash.Command {
-	lastMessage := lastMessageTarget(getLastMessage)
+func buildReplyCommand(getLastMessage func() (string, bool), replyInEditor func(string) error) slash.Command {
+	lastMessage := buildLastMessageTarget(getLastMessage)
 	return slash.Command{
 		Name:        "reply",
 		Description: tr.ReplyDescription,
 		Run: func(_ slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 0 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
 			values, err := lastMessage.resolveValues()

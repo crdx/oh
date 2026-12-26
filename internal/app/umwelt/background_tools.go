@@ -50,7 +50,7 @@ func isOffered(resumedSession *store.Session, requestedNames []string, name stri
 }
 
 func isUsable(toolboxTools []tool.Tool, frozenDefinitions []store.ToolDefinition, name string) bool {
-	index := slices.IndexFunc(toolboxTools, func(subject tool.Tool) bool { return subject.Name() == name })
+	index := slices.IndexFunc(toolboxTools, func(subject tool.Tool) bool { return subject.GetName() == name })
 	if index < 0 {
 		return false
 	}
@@ -70,13 +70,13 @@ func hasFrozenBackground(definitions []store.ToolDefinition, name string) bool {
 	})
 }
 
-func backgroundTools(toolboxTools []tool.Tool, options backgroundOptions) ([]tool.Tool, error) {
+func buildBackgroundTools(toolboxTools []tool.Tool, options backgroundOptions) ([]tool.Tool, error) {
 	var frozenDefinitions []store.ToolDefinition
 	if options.resumedSession != nil {
 		frozenDefinitions = options.resumedSession.Meta.ToolDefinitions
 		if len(frozenDefinitions) == 0 {
 			return slices.DeleteFunc(slices.Clone(toolboxTools), func(subject tool.Tool) bool {
-				return subject.Name() == task.Name
+				return subject.GetName() == task.Name
 			}), nil
 		}
 	}
@@ -95,50 +95,50 @@ func backgroundTools(toolboxTools []tool.Tool, options backgroundOptions) ([]too
 	}
 	var forwardTool tool.Tool
 	if options.isForwardOffered && isUsable(toolboxTools, frozenDefinitions, forward.Name) {
-		if index := slices.IndexFunc(toolboxTools, func(subject tool.Tool) bool { return subject.Name() == forward.Name }); index >= 0 {
+		if index := slices.IndexFunc(toolboxTools, func(subject tool.Tool) bool { return subject.GetName() == forward.Name }); index >= 0 {
 			forwardTool = toolboxTools[index]
 		}
 	}
 	wrappedTools := slices.Clone(toolboxTools)
 	for index, subject := range wrappedTools {
-		isBackgroundable := options.settings.IsToolBackgroundable(subject.Name())
-		if !isBackgroundable && !hasFrozenBackground(frozenDefinitions, subject.Name()) {
+		isBackgroundable := options.settings.IsToolBackgroundable(subject.GetName())
+		if !isBackgroundable && !hasFrozenBackground(frozenDefinitions, subject.GetName()) {
 			continue
 		}
 		if hasReservedParameter(subject) {
 			if !isBackgroundable {
 				continue
 			}
-			return nil, fmt.Errorf("%s has an argument reserved for background execution", subject.Name())
+			return nil, fmt.Errorf("%s has an argument reserved for background execution", subject.GetName())
 		}
 		toolUnavailable := unavailable
 		if !isBackgroundable {
-			toolUnavailable = "background calls are disabled for the " + subject.Name() + " tool"
+			toolUnavailable = "background calls are disabled for the " + subject.GetName() + " tool"
 		}
 		var publishPort func(context.Context, uint16, string) (string, error)
-		if subject.Name() == bash.Name {
-			publishPort = portPublisher(forwardTool, options.isYolo)
+		if subject.GetName() == bash.Name {
+			publishPort = buildPortPublisher(forwardTool, options.isYolo)
 		}
-		wrappedTools[index] = async.Tool(subject, controller, async.Options{
+		wrappedTools[index] = async.WrapTool(subject, controller, async.Options{
 			PublishPort:           publishPort,
 			BackgroundUnavailable: toolUnavailable,
-			TaskPolicy:            options.policyFor(subject.Name()),
-			RunLimit:              options.settings.Tools[subject.Name()].Timeout,
+			TaskPolicy:            options.policyFor(subject.GetName()),
+			RunLimit:              options.settings.Tools[subject.GetName()].Timeout,
 		})
 	}
 	return wrappedTools, nil
 }
 
 func hasReservedParameter(subject tool.Tool) bool {
-	return slices.ContainsFunc(subject.Schema(), func(parameter tool.Parameter) bool {
+	return slices.ContainsFunc(subject.GetSchema(), func(parameter tool.Parameter) bool {
 		return async.IsReserved(parameter.Name)
 	})
 }
 
-func portPublisher(forwardTool tool.Tool, isYolo bool) func(context.Context, uint16, string) (string, error) {
+func buildPortPublisher(forwardTool tool.Tool, isYolo bool) func(context.Context, uint16, string) (string, error) {
 	if isYolo {
 		return func(_ context.Context, port uint16, _ string) (string, error) {
-			return "Use " + portgrant.URL(portgrant.LocalHost, port) + " on the host network.", nil
+			return "Use " + portgrant.FormatURL(portgrant.LocalHost, port) + " on the host network.", nil
 		}
 	}
 	if forwardTool == nil {

@@ -53,7 +53,7 @@ func NewView(name string, partNames []string) (View, error) {
 	for _, partName := range partNames {
 		part, isKnown := viewParts[partName]
 		if !isKnown {
-			return View{}, fmt.Errorf(tr.ViewPartUnknown, name, partName, namedViewParts())
+			return View{}, fmt.Errorf(tr.ViewPartUnknown, name, partName, describeViewParts())
 		}
 		if view.parts&part != 0 {
 			return View{}, fmt.Errorf(tr.ViewPartRepeat, name, partName)
@@ -65,7 +65,7 @@ func NewView(name string, partNames []string) (View, error) {
 	return view, nil
 }
 
-func FullView(name string) View {
+func BuildFullView(name string) View {
 	return View{Name: name, parts: everyPart}
 }
 
@@ -85,14 +85,14 @@ func (self View) IsDefault() bool {
 	return self.isDefault
 }
 
-func (self View) Icon() string {
+func (self View) GetIcon() string {
 	return self.icon
 }
 
 type Views []View
 
 func (self *Views) UnmarshalTOML(value any) error {
-	entries, err := viewEntries(value)
+	entries, err := parseViewEntries(value)
 	if err != nil {
 		return err
 	}
@@ -117,7 +117,7 @@ func (self *Views) UnmarshalTOML(value any) error {
 	return nil
 }
 
-func viewEntries(value any) ([]map[string]any, error) {
+func parseViewEntries(value any) ([]map[string]any, error) {
 	switch entries := value.(type) {
 	case []map[string]any:
 		return entries, nil
@@ -175,19 +175,19 @@ func parseView(entry map[string]any) (View, error) {
 func parseShownParts(name string, entry map[string]any) (View, error) {
 	showList, isShowing := entry["show"]
 	if !isShowing {
-		return FullView(name), nil
+		return BuildFullView(name), nil
 	}
 
 	list, isList := showList.([]any)
 	if !isList {
-		return View{}, fmt.Errorf(tr.ViewShowNotList, name, namedViewParts())
+		return View{}, fmt.Errorf(tr.ViewShowNotList, name, describeViewParts())
 	}
 
 	partNames := make([]string, 0, len(list))
 	for _, item := range list {
 		partName, isText := item.(string)
 		if !isText {
-			return View{}, fmt.Errorf(tr.ViewShowNotList, name, namedViewParts())
+			return View{}, fmt.Errorf(tr.ViewShowNotList, name, describeViewParts())
 		}
 
 		partNames = append(partNames, partName)
@@ -196,6 +196,6 @@ func parseShownParts(name string, entry map[string]any) (View, error) {
 	return NewView(name, partNames)
 }
 
-func namedViewParts() string {
+func describeViewParts() string {
 	return fmt.Sprintf(tr.ViewPartNames, strings.Join(slices.Sorted(maps.Keys(viewParts)), ", "))
 }

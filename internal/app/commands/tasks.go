@@ -52,23 +52,23 @@ func (self Tasks) isConfigured() bool {
 		self.Restart != nil && self.Discard != nil && self.Calls != nil && self.DescribeCall != nil
 }
 
-func taskCommands(managedTasks Tasks) []slash.Command {
+func buildTaskCommands(managedTasks Tasks) []slash.Command {
 	return []slash.Command{
-		activityCommand(ToolsCommandName, tr.ToolsDescription, managedTasks, 0),
-		activityCommand(TasksCommandName, tr.TasksDescription, managedTasks, 1),
+		buildActivityCommand(ToolsCommandName, tr.ToolsDescription, managedTasks, 0),
+		buildActivityCommand(TasksCommandName, tr.TasksDescription, managedTasks, 1),
 	}
 }
 
-func activityCommand(name string, description string, managedTasks Tasks, index int) slash.Command {
+func buildActivityCommand(name string, description string, managedTasks Tasks, index int) slash.Command {
 	return slash.Command{
 		Name:        name,
 		Description: description,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if arguments.Text != "" {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
-			context.Dialog(&switchedView{
-				views: [2]*explorer.View{toolsDialog(managedTasks), tasksDialog(context, managedTasks)},
+			context.OpenDialog(&switchedView{
+				views: [2]*explorer.View{buildToolsDialog(managedTasks), buildTasksDialog(context, managedTasks)},
 				index: index,
 			})
 			return nil
@@ -76,37 +76,37 @@ func activityCommand(name string, description string, managedTasks Tasks, index 
 	}
 }
 
-func tasksDialog(context slash.Context, managedTasks Tasks) *explorer.View {
+func buildTasksDialog(context slash.Context, managedTasks Tasks) *explorer.View {
 	return explorer.New(explorer.Options{
 		Title:       tr.TasksDialogTitle,
 		Empty:       tr.NoTasks,
-		InitialItem: initialActivityItem(managedTasks.items()),
-		Items:       managedTasks.items,
+		InitialItem: chooseInitialActivityItem(managedTasks.buildItems()),
+		Items:       managedTasks.buildItems,
 		Open: func(key string) overlay.Content {
-			return document.Live(func() (document.Content, error) { return managedTasks.outputDialog(key) })
+			return document.LoadLive(func() (document.Content, error) { return managedTasks.buildOutputDialog(key) })
 		},
-		Actions: managedTasks.actions(context),
+		Actions: managedTasks.listActions(context),
 	})
 }
 
-func (self Tasks) outputDialog(key string) (document.Content, error) {
+func (self Tasks) buildOutputDialog(key string) (document.Content, error) {
 	name, run, isEarlierRun := parseRunKey(key)
 	snapshot, err := self.Output(name)
 	if err != nil {
 		return document.Content{}, err
 	}
 	if !isEarlierRun {
-		return taskOutputDialog(snapshot, self.DescribeCall), nil
+		return buildTaskOutputDialog(snapshot, self.DescribeCall), nil
 	}
 	for _, previous := range snapshot.Previous {
 		if previous.Run == run {
-			return runOutputDialog(snapshot, previous, self.DescribeCall), nil
+			return buildRunOutputDialog(snapshot, previous, self.DescribeCall), nil
 		}
 	}
 	return document.Content{}, fmt.Errorf(tr.TaskRunGone, run, snapshot.ID)
 }
 
-func runKey(name string, run int) string {
+func formatRunKey(name string, run int) string {
 	return name + runKeySeparator + strconv.Itoa(run)
 }
 
@@ -119,14 +119,14 @@ func parseRunKey(key string) (string, int, bool) {
 	return name, run, err == nil
 }
 
-func (self Tasks) actions(context slash.Context) []explorer.Action {
+func (self Tasks) listActions(context slash.Context) []explorer.Action {
 	report := func(run func(slash.Context, Tasks, string) error) func(string) {
 		return func(name string) {
 			if _, _, isEarlierRun := parseRunKey(name); isEarlierRun {
 				return
 			}
 			if err := run(context, self, name); err != nil {
-				context.PlainNotice(style.Error(err))
+				context.ShowPlainNotice(style.FormatError(err))
 			}
 		}
 	}
@@ -137,52 +137,52 @@ func (self Tasks) actions(context slash.Context) []explorer.Action {
 	}
 }
 
-func (self Tasks) items() []explorer.Item {
+func (self Tasks) buildItems() []explorer.Item {
 	var activities []activity
 	for _, task := range self.List() {
-		activities = append(activities, taskActivity(task))
+		activities = append(activities, buildTaskActivity(task))
 		for _, previous := range task.Previous {
-			activities = append(activities, runActivity(task.ID, previous))
+			activities = append(activities, buildRunActivity(task.ID, previous))
 		}
 	}
-	return activityItems(activities)
+	return buildActivityItems(activities)
 }
 
-func taskActivity(snapshot tasks.Snapshot) activity {
+func buildTaskActivity(snapshot tasks.Snapshot) activity {
 	return activity{
 		key:      snapshot.ID,
-		label:    runLabel(snapshot.ID, snapshot.Run),
-		state:    snapshot.State.Spoken(),
-		outcome:  taskRowState(snapshot.State),
+		label:    formatRunLabel(snapshot.ID, snapshot.Run),
+		state:    snapshot.State.FormatSpoken(),
+		outcome:  resolveTaskRowState(snapshot.State),
 		isLive:   snapshot.State.IsLive(),
 		isHeld:   snapshot.State == tasks.Queued || snapshot.State == tasks.Stopping,
 		isTimed:  !snapshot.StartedAt.IsZero() && (snapshot.State.IsLive() || !snapshot.EndedAt.IsZero()),
-		duration: snapshot.ActiveDuration(time.Now()),
+		duration: snapshot.MeasureActiveDuration(time.Now()),
 		endedAt:  snapshot.EndedAt,
 	}
 }
 
-func runActivity(name string, previous tasks.RunOutcome) activity {
+func buildRunActivity(name string, previous tasks.RunOutcome) activity {
 	isTimed := !previous.StartedAt.IsZero() && !previous.EndedAt.IsZero()
 	return activity{
-		key:      runKey(name, previous.Run),
-		label:    runLabel(name, previous.Run),
-		state:    previous.State.Spoken(),
-		outcome:  taskRowState(previous.State),
+		key:      formatRunKey(name, previous.Run),
+		label:    formatRunLabel(name, previous.Run),
+		state:    previous.State.FormatSpoken(),
+		outcome:  resolveTaskRowState(previous.State),
 		isTimed:  isTimed,
 		duration: previous.EndedAt.Sub(previous.StartedAt),
 		endedAt:  previous.EndedAt,
 	}
 }
 
-func runLabel(name string, run int) string {
+func formatRunLabel(name string, run int) string {
 	if run <= 1 {
 		return strutil.Flatten(name)
 	}
 	return fmt.Sprintf(tr.TaskRunItem, strutil.Flatten(name), run)
 }
 
-func taskRowState(state tasks.State) dynamic.RowState {
+func resolveTaskRowState(state tasks.State) dynamic.RowState {
 	switch state {
 	case tasks.Done:
 		return dynamic.Succeeded
@@ -201,13 +201,13 @@ func stopTask(context slash.Context, managedTasks Tasks, name string) error {
 		return err
 	}
 	if !snapshot.State.IsLive() {
-		context.Notice(describeTask(snapshot))
+		context.ShowNotice(describeTask(snapshot))
 		return nil
 	}
-	if err := managedTasks.Stop(name, caps.TaskStopReason(caps.TaskStoppedByUserEvent(name))); err != nil {
+	if err := managedTasks.Stop(name, caps.FormatTaskStopReason(caps.BuildTaskStoppedByUserEvent(name))); err != nil {
 		return err
 	}
-	context.Emit(caps.TaskStoppedByUserEvent(name))
+	context.Emit(caps.BuildTaskStoppedByUserEvent(name))
 	return nil
 }
 
@@ -216,7 +216,7 @@ func restartTask(context slash.Context, managedTasks Tasks, name string) error {
 	if err != nil {
 		return err
 	}
-	context.Success(fmt.Sprintf(tr.TaskRestarted, snapshot.ID, snapshot.Run))
+	context.ShowSuccess(fmt.Sprintf(tr.TaskRestarted, snapshot.ID, snapshot.Run))
 	return nil
 }
 
@@ -230,26 +230,26 @@ func discardTask(context slash.Context, managedTasks Tasks, name string) error {
 		return err
 	}
 	if snapshot.State.IsLive() {
-		context.Emit(caps.TaskStoppedByUserEvent(name))
+		context.Emit(caps.BuildTaskStoppedByUserEvent(name))
 	}
-	context.Success(fmt.Sprintf(tr.TaskDiscarded, describeTask(discardedTask)))
+	context.ShowSuccess(fmt.Sprintf(tr.TaskDiscarded, describeTask(discardedTask)))
 	return nil
 }
 
 func describeTask(snapshot tasks.Snapshot) string {
-	return snapshot.ID + ": " + taskOutcome(snapshot)
+	return snapshot.ID + ": " + formatTaskOutcome(snapshot)
 }
 
-func taskOutcome(snapshot tasks.Snapshot) string {
-	stateWithDuration := snapshot.State.Spoken()
+func formatTaskOutcome(snapshot tasks.Snapshot) string {
+	stateWithDuration := snapshot.State.FormatSpoken()
 	switch {
 	case snapshot.IsWaitingForUser:
 		stateWithDuration = tr.TaskWaitingForApproval
 	case snapshot.StartedAt.IsZero():
 	case snapshot.State.IsLive():
-		stateWithDuration = fmt.Sprintf(tr.StateForDuration, stateWithDuration, util.CompactDuration(snapshot.ActiveDuration(time.Now()).Round(time.Second)))
+		stateWithDuration = fmt.Sprintf(tr.StateForDuration, stateWithDuration, util.FormatCompactDuration(snapshot.MeasureActiveDuration(time.Now()).Round(time.Second)))
 	case !snapshot.EndedAt.IsZero():
-		duration := util.CompactDuration(snapshot.ActiveDuration(snapshot.EndedAt).Round(time.Second))
+		duration := util.FormatCompactDuration(snapshot.MeasureActiveDuration(snapshot.EndedAt).Round(time.Second))
 		if snapshot.State == tasks.Done {
 			stateWithDuration = fmt.Sprintf(tr.TaskDoneIn, duration)
 		} else {
@@ -265,7 +265,7 @@ func taskOutcome(snapshot tasks.Snapshot) string {
 		parts = append(parts, tr.TaskRespawns)
 	}
 	if snapshot.IsRespawnLimitReached {
-		parts = append(parts, tasks.RespawnLimitReason())
+		parts = append(parts, tasks.FormatRespawnLimitReason())
 	}
 	if snapshot.Failure != "" {
 		parts = append(parts, snapshot.Failure)
@@ -274,59 +274,59 @@ func taskOutcome(snapshot tasks.Snapshot) string {
 	return strings.Join(parts, ", ")
 }
 
-func taskFrameStatus(snapshot tasks.Snapshot) string {
-	subject := taskActivity(snapshot)
+func formatTaskFrameStatus(snapshot tasks.Snapshot) string {
+	subject := buildTaskActivity(snapshot)
 	runMarker := ""
 	if snapshot.Run > 1 {
-		runMarker = activityDetail(fmt.Sprintf(tr.TaskRun, snapshot.Run))
+		runMarker = formatActivityDetail(fmt.Sprintf(tr.TaskRun, snapshot.Run))
 	}
 	if snapshot.IsWaitingForUser {
-		return subject.frameStatus(subject.status(), runMarker, style.Warning(tr.TaskWaitingForApproval))
+		return subject.formatFrameStatus(subject.formatStatus(), runMarker, style.Warning(tr.TaskWaitingForApproval))
 	}
-	return subject.frameStatus(subject.status(), runMarker, taskFailureDetail(snapshot.Failure))
+	return subject.formatFrameStatus(subject.formatStatus(), runMarker, formatTaskFailureDetail(snapshot.Failure))
 }
 
-func previousRunStatus(previous tasks.RunOutcome) string {
-	subject := activity{state: previous.State.Spoken(), outcome: taskRowState(previous.State)}
-	return subject.frameStatus(subject.styleLabel(fmt.Sprintf(tr.TaskRun, previous.Run)), taskFailureDetail(previous.Failure))
+func formatPreviousRunStatus(previous tasks.RunOutcome) string {
+	subject := activity{state: previous.State.FormatSpoken(), outcome: resolveTaskRowState(previous.State)}
+	return subject.formatFrameStatus(subject.styleLabel(fmt.Sprintf(tr.TaskRun, previous.Run)), formatTaskFailureDetail(previous.Failure))
 }
 
-func taskFailureDetail(failure string) string {
-	if status, isExit := taskrecord.ExitStatus(failure); isExit {
-		return activityDetail(fmt.Sprintf(tr.TaskExitStatus, status))
+func formatTaskFailureDetail(failure string) string {
+	if status, isExit := taskrecord.ParseExitStatus(failure); isExit {
+		return formatActivityDetail(fmt.Sprintf(tr.TaskExitStatus, status))
 	}
-	return activityDetail(strutil.Flatten(failure))
+	return formatActivityDetail(strutil.Flatten(failure))
 }
 
-func taskOutputDialog(snapshot tasks.Snapshot, describeCall func(agent.Event) call.Label) document.Content {
+func buildTaskOutputDialog(snapshot tasks.Snapshot, describeCall func(agent.Event) call.Label) document.Content {
 	return document.Content{
 		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
-		Status:        taskFrameStatus(snapshot),
+		Status:        formatTaskFrameStatus(snapshot),
 		StartAtBottom: true,
-		Head:          taskCommand(snapshot.ToolName, snapshot.Invocation, describeCall),
-		Body:          document.Text(taskOutput(snapshot.Output, snapshot.Failure)),
+		Head:          renderTaskCommand(snapshot.ToolName, snapshot.Invocation, describeCall),
+		Body:          document.BuildText(formatTaskOutput(snapshot.Output, snapshot.Failure)),
 	}
 }
 
-func runOutputDialog(snapshot tasks.Snapshot, previous tasks.RunOutcome, describeCall func(agent.Event) call.Label) document.Content {
+func buildRunOutputDialog(snapshot tasks.Snapshot, previous tasks.RunOutcome, describeCall func(agent.Event) call.Label) document.Content {
 	return document.Content{
 		Title:         fmt.Sprintf(tr.TaskOutputTitle, strutil.Flatten(snapshot.ID)),
-		Status:        previousRunStatus(previous),
+		Status:        formatPreviousRunStatus(previous),
 		StartAtBottom: true,
-		Head:          taskCommand(snapshot.ToolName, previous.Invocation, describeCall),
-		Body:          document.Text(taskOutput(previous.Output, previous.Failure)),
+		Head:          renderTaskCommand(snapshot.ToolName, previous.Invocation, describeCall),
+		Body:          document.BuildText(formatTaskOutput(previous.Output, previous.Failure)),
 	}
 }
 
-func taskCommand(toolName string, invocation *tasks.Invocation, describeCall func(agent.Event) call.Label) document.Body {
+func renderTaskCommand(toolName string, invocation *tasks.Invocation, describeCall func(agent.Event) call.Label) document.Body {
 	if invocation == nil {
 		return nil
 	}
-	return describeCall(agent.Event{Name: toolName, Arguments: invocation.Arguments}).Rows
+	return describeCall(agent.Event{Name: toolName, Arguments: invocation.Arguments}).RenderRows
 }
 
-func taskOutput(text string, failure string) string {
-	if status, isExit := taskrecord.ExitStatus(failure); isExit {
+func formatTaskOutput(text string, failure string) string {
+	if status, isExit := taskrecord.ParseExitStatus(failure); isExit {
 		header := "exit(" + status + ")"
 		if text == header {
 			return ""
@@ -338,7 +338,7 @@ func taskOutput(text string, failure string) string {
 		}
 		text = strings.TrimSuffix(text, "\nnote: "+strings.TrimSuffix(failure, ".")+".")
 	}
-	text = strings.TrimRight(edit.Drawable(text), "\n")
+	text = strings.TrimRight(edit.MakeDrawable(text), "\n")
 	if strings.TrimSpace(text) == "" {
 		return ""
 	}

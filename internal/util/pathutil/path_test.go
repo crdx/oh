@@ -80,7 +80,7 @@ func TestRelativeToNamesAPathInsideTheRoot(t *testing.T) {
 	root := t.TempDir()
 	path := filepath.Join(root, "somewhere", "file.go")
 
-	got, ok := pathutil.RelativeTo(root, path)
+	got, ok := pathutil.ResolveRelativeTo(root, path)
 	if !ok {
 		t.Fatal("expected the path to be inside the root")
 	}
@@ -93,7 +93,7 @@ func TestRelativeToRejectsAPathOutsideTheRoot(t *testing.T) {
 	root := t.TempDir()
 	outside := filepath.Join(filepath.Dir(root), "outside")
 
-	if name, ok := pathutil.RelativeTo(root, outside); ok {
+	if name, ok := pathutil.ResolveRelativeTo(root, outside); ok {
 		t.Errorf("expected an outside path to be rejected, got %q", name)
 	}
 }

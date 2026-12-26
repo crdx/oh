@@ -7,11 +7,11 @@ import (
 )
 
 func connectAnthropic(choice model.Choice, effort string, endpoint string) (*Connection, error) {
-	tokens := anthropic.StoredCredentials()
+	tokens := anthropic.OpenStoredCredentials()
 	address := anthropic.Endpoint
 
 	if endpoint != "" {
-		tokens = anthropic.Static(standInToken)
+		tokens = anthropic.BuildStatic(standInToken)
 		address = endpoint
 	}
 
@@ -21,5 +21,5 @@ func connectAnthropic(choice model.Choice, effort string, endpoint string) (*Con
 	}
 	client.URL = address
 
-	return &Connection{Client: client, ToolsText: anthropic.ToolsText}, nil
+	return &Connection{Client: client, ToolsText: anthropic.FormatTools}, nil
 }

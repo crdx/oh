@@ -8,7 +8,7 @@ import (
 )
 
 type Block interface {
-	Rows(columns int) []string
+	RenderRows(columns int) []string
 }
 
 type BlockHandle byte
@@ -35,12 +35,12 @@ func (self *framedBlock) KeepsBottomPadding() bool {
 	return true
 }
 
-func (self *framedBlock) SettledRows(rowCount int) int {
+func (self *framedBlock) CountSettledRows(rowCount int) int {
 	return max(rowCount-1, 0)
 }
 
 type rowSettler interface {
-	SettledRows(rowCount int) int
+	CountSettledRows(rowCount int) int
 }
 
 type bottomPaddingKeeper interface {
@@ -73,10 +73,10 @@ func isLooseBlock(block Block) bool {
 	return canBeLoose && loose.IsLoose()
 }
 
-func (self *framedBlock) Rows(columns int) []string {
+func (self *framedBlock) RenderRows(columns int) []string {
 	parts := make([]StackPart, 0, len(self.blocks))
 	for _, block := range self.blocks {
-		parts = append(parts, StackPart{Rows: block.Rows(columns), IsLoose: isLooseBlock(block)})
+		parts = append(parts, StackPart{Rows: block.RenderRows(columns), IsLoose: isLooseBlock(block)})
 	}
 
 	return self.frame(Stack(parts), columns)
@@ -103,7 +103,7 @@ func Stack(parts []StackPart) []string {
 	return rows
 }
 
-func (self *Screen) Panel(block Block, frame Frame) {
+func (self *Screen) DrawPanel(block Block, frame Frame) {
 	if self.addToOpenPanel(block) {
 		return
 	}
@@ -124,7 +124,7 @@ func (self *Screen) SealOpenPanel() bool {
 	}
 
 	self.seal()
-	self.changed()
+	self.requestPaint()
 
 	return true
 }
@@ -143,7 +143,7 @@ func (self *Screen) addToOpenPanel(block Block) bool {
 	}
 
 	panel.blocks = append(panel.blocks, block)
-	self.changed()
+	self.requestPaint()
 
 	return true
 }
@@ -166,7 +166,7 @@ func (self *Screen) open(block Block, group Group, handle *BlockHandle) {
 	}
 
 	self.blocks = append(self.blocks, groupedBlock{Block: block, group: group, handle: handle})
-	self.changed()
+	self.requestPaint()
 }
 
 func (self *Screen) indexOfBlock(handle *BlockHandle) int {
@@ -188,7 +188,7 @@ func (self *Screen) RefreshBlock(handle *BlockHandle) bool {
 	}
 
 	self.live.height = 0
-	self.changed()
+	self.requestPaint()
 
 	return true
 }
@@ -208,7 +208,7 @@ func (self *Screen) DiscardBlock(handle *BlockHandle) bool {
 
 	self.blocks = slices.Delete(self.blocks, at, at+1)
 	self.live.height = 0
-	self.changed()
+	self.requestPaint()
 
 	return true
 }
@@ -218,7 +218,7 @@ func (self *Screen) Seal() {
 	defer self.mutex.Unlock()
 
 	self.seal()
-	self.changed()
+	self.requestPaint()
 }
 
 func (self *Screen) Refresh() {
@@ -226,12 +226,12 @@ func (self *Screen) Refresh() {
 	defer self.mutex.Unlock()
 
 	if len(self.blocks) > 0 {
-		self.changed()
+		self.requestPaint()
 	}
 }
 
 type priorityRows interface {
-	RowsWithPriority(columns int) ([]string, []int)
+	RenderRowsWithPriority(columns int) ([]string, []int)
 }
 
 type blockSpan struct {
@@ -264,9 +264,9 @@ func renderGroupedBlocksWithSpans(blocks []groupedBlock, columns int, grouping G
 		var content []string
 		var priority []int
 		if important, ok := block.Block.(priorityRows); ok {
-			content, priority = important.RowsWithPriority(columns)
+			content, priority = important.RenderRowsWithPriority(columns)
 		} else {
-			content = block.Rows(columns)
+			content = block.RenderRows(columns)
 		}
 		rows = append(rows, content...)
 		span := blockSpan{start: start, end: len(rows), gap: gap, group: block.group, priority: priority}
@@ -275,7 +275,7 @@ func renderGroupedBlocksWithSpans(blocks []groupedBlock, columns int, grouping G
 			span.keepsBottomPadding = keeper.KeepsBottomPadding()
 		}
 		if settler, ok := block.Block.(rowSettler); ok && i == 0 {
-			span.settledRows = settler.SettledRows(len(content))
+			span.settledRows = settler.CountSettledRows(len(content))
 		}
 		spans = append(spans, span)
 	}
@@ -287,7 +287,7 @@ type textBlock struct {
 	text string
 }
 
-func (self textBlock) Rows(columns int) []string {
+func (self textBlock) RenderRows(columns int) []string {
 	var rows []string
 
 	for line := range strings.SplitSeq(self.text, "\n") {

@@ -10,11 +10,11 @@ import (
 
 type responsesDialect struct{}
 
-func (self responsesDialect) Name() string {
+func (self responsesDialect) GetName() string {
 	return Responses
 }
 
-func (self responsesDialect) Path() string {
+func (self responsesDialect) GetPath() string {
 	return "/codex/responses"
 }
 
@@ -42,13 +42,13 @@ func (self responsesDialect) Read(request *http.Request, raw []byte) (Request, b
 	}
 
 	askedRequest := Request{
-		API:          self.Name(),
+		API:          self.GetName(),
 		Session:      key,
 		Model:        sentBody.Model,
 		Instructions: sentBody.Instructions,
 		Streaming:    sentBody.Stream,
 		IsStored:     sentBody.Store,
-		Input:        responsesEntries(sentBody.Input),
+		Input:        decodeResponsesEntries(sentBody.Input),
 	}
 
 	if len(askedRequest.Input) > 0 && askedRequest.Input[0].Role == "developer" {
@@ -63,7 +63,7 @@ func (self responsesDialect) Read(request *http.Request, raw []byte) (Request, b
 	return askedRequest, true
 }
 
-func responsesEntries(items []json.RawMessage) []Entry {
+func decodeResponsesEntries(items []json.RawMessage) []Entry {
 	read := make([]Entry, 0, len(items))
 
 	for _, item := range items {
@@ -110,7 +110,7 @@ func (self responsesDialect) Check(scenario *Scenario, askedRequest Request) str
 		return fmt.Sprintf("the model %q is not available", askedRequest.Model)
 	}
 
-	if hangingCall := unansweredCall(askedRequest.Input); hangingCall != "" {
+	if hangingCall := findUnansweredCall(askedRequest.Input); hangingCall != "" {
 		return "No tool output found for function call " + hangingCall + "."
 	}
 
@@ -119,19 +119,19 @@ func (self responsesDialect) Check(scenario *Scenario, askedRequest Request) str
 
 func (self responsesDialect) Play(stream *Stream, _ *Scenario, turn Turn) {
 	for _, thought := range turn.Think {
-		stream.Type(responses.Thought, thought)
-		stream.Send(responses.ThinkingPart(thought))
-		stream.Send(responses.ReasoningItem(stream.ID("rs"), thought))
+		stream.Type(responses.EncodeThought, thought)
+		stream.Send(responses.EncodeThinkingPart(thought))
+		stream.Send(responses.EncodeReasoningItem(stream.AllocateID("rs"), thought))
 	}
 
 	if turn.Say != "" {
-		stream.Type(responses.Answer, turn.Say)
+		stream.Type(responses.EncodeAnswer, turn.Say)
 
 		if turn.Truncate {
 			return
 		}
 
-		stream.Send(responses.Message(turn.Say))
+		stream.Send(responses.EncodeMessage(turn.Say))
 	}
 
 	if turn.Truncate {
@@ -139,26 +139,26 @@ func (self responsesDialect) Play(stream *Stream, _ *Scenario, turn Turn) {
 	}
 
 	for _, call := range turn.Calls {
-		stream.Send(responses.Call(stream.ID("call"), call.Name, call.Arguments))
+		stream.Send(responses.EncodeCall(stream.AllocateID("call"), call.Name, call.Arguments))
 	}
 
 	switch {
 	case turn.ErrorEvent != "":
 		stream.Send(turn.ErrorEvent)
 	case turn.Fail != "":
-		stream.Send(responses.FailedResponse(turn.Fail))
+		stream.Send(responses.EncodeFailedResponse(turn.Fail))
 	case turn.Incomplete:
 		stream.Send(responses.IncompleteResponse)
 	default:
-		stream.Send(responses.CompletedResponse(freshTokens+cachedTokens, cachedTokens))
+		stream.Send(responses.EncodeCompletedResponse(freshTokens+cachedTokens, cachedTokens))
 	}
 
 	stream.Send(responses.Done)
 }
 
-func (self responsesDialect) Exhausted(stream *Stream, message string) {
-	stream.Send(responses.Answer(message))
-	stream.Send(responses.Message(message))
-	stream.Send(responses.CompletedResponse(freshTokens+cachedTokens, cachedTokens))
+func (self responsesDialect) SendExhausted(stream *Stream, message string) {
+	stream.Send(responses.EncodeAnswer(message))
+	stream.Send(responses.EncodeMessage(message))
+	stream.Send(responses.EncodeCompletedResponse(freshTokens+cachedTokens, cachedTokens))
 	stream.Send(responses.Done)
 }

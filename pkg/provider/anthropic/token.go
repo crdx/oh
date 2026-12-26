@@ -14,7 +14,7 @@ const refreshWindow = 5 * time.Minute
 
 type TokenSource = messages.TokenSource
 
-func Static(access string) TokenSource {
+func BuildStatic(access string) TokenSource {
 	return static{token: access}
 }
 
@@ -22,15 +22,15 @@ type static struct {
 	token string
 }
 
-func (self static) Token() (string, error) {
+func (self static) GetToken() (string, error) {
 	return self.token, nil
 }
 
-func StoredCredentials() TokenSource {
-	return &credentialStore{path: CredentialsPath(), requests: req.New(authTimeout)}
+func OpenStoredCredentials() TokenSource {
+	return &credentialStore{path: GetCredentialsPath(), requests: req.New(authTimeout)}
 }
 
-func StoredCredentialsAt(path string) TokenSource {
+func OpenStoredCredentialsAt(path string) TokenSource {
 	return &credentialStore{path: path, requests: req.New(authTimeout)}
 }
 
@@ -41,7 +41,7 @@ type credentialStore struct {
 	credentials *Credentials
 }
 
-func (self *credentialStore) Token() (string, error) {
+func (self *credentialStore) GetToken() (string, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -54,7 +54,7 @@ func (self *credentialStore) Token() (string, error) {
 		self.credentials = credentials
 	}
 
-	if stale(self.credentials) {
+	if isStale(self.credentials) {
 		if err := self.refresh(); err != nil {
 			return "", err
 		}
@@ -80,7 +80,7 @@ func (self *credentialStore) refresh() error {
 var credentialSlot = oauth.Slot[Credentials]{
 	Provider:     "Anthropic",
 	Field:        func(everyCredential *auth.Credentials) **Credentials { return &everyCredential.Anthropic },
-	IsStale:      stale,
+	IsStale:      isStale,
 	RefreshToken: func(credentials *Credentials) string { return credentials.Refresh },
 	Refresh:      refreshToken,
 	Inherit:      inherit,

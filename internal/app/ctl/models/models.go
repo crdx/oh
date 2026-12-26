@@ -32,7 +32,7 @@ func Run() error {
 	var ignoredChoices []model.Choice
 	if options.IsShowingIgnored {
 		var err error
-		ignoredChoices, err = model.IgnoredChoices(location.GetModelCachePath(), location.GetSeenModelsPath())
+		ignoredChoices, err = model.ListIgnoredChoices(location.GetModelCachePath(), location.GetSeenModelsPath())
 		if err != nil {
 			return err
 		}

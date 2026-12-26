@@ -96,7 +96,7 @@ func respawningStart() agent.Event {
 func respawnedRun() agent.Event {
 	startedAt := time.Date(2026, time.August, 23, 14, 32, 9, 0, time.UTC)
 
-	return taskrecord.EndedEvent(tasks.Conclusion{
+	return taskrecord.BuildEndedEvent(tasks.Conclusion{
 		Snapshot: tasks.Snapshot{
 			Invocation: &tasks.Invocation{Arguments: `{"command":"just watch","intent":"Rebuilding whenever it changes"}`},
 			ID:         "watch",
@@ -118,7 +118,7 @@ func forwardedPorts(t *testing.T) []agent.Event {
 
 	for _, port := range []uint16{8001, 8002, 8003} {
 		routes = append(routes, portgrant.Route{Port: port})
-		event, err := portgrant.ForwardChangeEvent("127.9.9.9", port, routes)
+		event, err := portgrant.BuildForwardChangeEvent("127.9.9.9", port, routes)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -170,7 +170,7 @@ func TestGoldenWhatAConversationLooksLikeBeforeItIsOpenedMatchesTheGolden(t *tes
 		}
 	}
 
-	golden.Assert(t, "conversation.ansi", strutil.VisibleEscapes(drawn.String()))
+	golden.Assert(t, "conversation.ansi", strutil.ShowEscapes(drawn.String()))
 }
 
 func TestGoldenAConversationOnEveryOtherBackgroundMatchesTheGolden(t *testing.T) {
@@ -193,10 +193,10 @@ func TestGoldenAConversationOnEveryOtherBackgroundMatchesTheGolden(t *testing.T)
 		restore()
 	}
 
-	golden.Assert(t, "conversation-backgrounds.ansi", strutil.VisibleEscapes(drawn.String()))
+	golden.Assert(t, "conversation-backgrounds.ansi", strutil.ShowEscapes(drawn.String()))
 }
 
-func storedConversation(t *testing.T, directory string) string {
+func storeConversation(t *testing.T, directory string) string {
 	t.Helper()
 
 	log, err := store.Create(directory, store.Meta{})
@@ -204,7 +204,7 @@ func storedConversation(t *testing.T, directory string) string {
 		t.Fatal(err)
 	}
 	for _, event := range conversation() {
-		if err := log.Event(event); err != nil {
+		if err := log.RecordEvent(event); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -212,12 +212,12 @@ func storedConversation(t *testing.T, directory string) string {
 		t.Fatal(err)
 	}
 
-	return log.Name()
+	return log.GetName()
 }
 
 func TestAStoredConversationIsReadFromItsJournal(t *testing.T) {
 	directory := t.TempDir()
-	name := storedConversation(t, directory)
+	name := storeConversation(t, directory)
 
 	rows, err := Read(directory, name, 100)
 	if err != nil {

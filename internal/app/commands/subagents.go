@@ -36,74 +36,74 @@ func (self Subagents) isConfigured() bool {
 	return self.Progress != nil && self.Conversation != nil
 }
 
-func subagentCommands(subagents Subagents) []slash.Command {
-	return []slash.Command{subagentsCommand(subagents)}
+func buildSubagentCommands(subagents Subagents) []slash.Command {
+	return []slash.Command{buildSubagentsCommand(subagents)}
 }
 
 const SubagentsCommandName = "subs"
 
-func subagentsCommand(subagents Subagents) slash.Command {
+func buildSubagentsCommand(subagents Subagents) slash.Command {
 	return slash.Command{
 		Name:        SubagentsCommandName,
 		Description: tr.SubagentsDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 0 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
-			context.Dialog(subagentsDialog(subagents))
+			context.OpenDialog(buildSubagentsDialog(subagents))
 			return nil
 		},
 	}
 }
 
-func subagentsDialog(subagents Subagents) *explorer.View {
+func buildSubagentsDialog(subagents Subagents) *explorer.View {
 	return explorer.New(explorer.Options{
 		Title:       tr.SubagentsDialogTitle,
 		Empty:       tr.NoSubagents,
-		InitialItem: initialActivityItem(subagentItems(subagents)),
-		Items:       func() []explorer.Item { return subagentItems(subagents) },
+		InitialItem: chooseInitialActivityItem(buildSubagentItems(subagents)),
+		Items:       func() []explorer.Item { return buildSubagentItems(subagents) },
 		Open: func(name string) overlay.Content {
-			return document.Live(func() (document.Content, error) { return subagents.Conversation(name) })
+			return document.LoadLive(func() (document.Content, error) { return subagents.Conversation(name) })
 		},
 	})
 }
 
-func subagentItems(subagents Subagents) []explorer.Item {
+func buildSubagentItems(subagents Subagents) []explorer.Item {
 	var activities []activity
 	for _, child := range subagents.Progress() {
-		activities = append(activities, child.activity())
+		activities = append(activities, child.buildActivity())
 	}
-	return activityItems(activities)
+	return buildActivityItems(activities)
 }
 
-func SubagentLabel(name string, alias string) string {
-	animal, _ := session.Animal(name)
-	return strutil.Flatten(subagentrecord.Title(withEmoji(name, animal), alias))
+func FormatSubagentLabel(name string, alias string) string {
+	animal, _ := session.ParseAnimal(name)
+	return strutil.Flatten(subagentrecord.FormatTitle(withEmoji(name, animal), alias))
 }
 
 func withEmoji(name string, displayName string) string {
-	if emoji := session.Emoji(name); emoji != "" {
+	if emoji := session.GetEmoji(name); emoji != "" {
 		return displayName + " " + emoji
 	}
 	return displayName
 }
 
-func (self SubagentProgress) Summary() document.Body {
-	subject := self.activity()
-	return subject.frameRows(
+func (self SubagentProgress) BuildSummary() document.Body {
+	subject := self.buildActivity()
+	return subject.renderFrameRows(
 		strutil.Flatten(self.Intent),
-		subject.status(),
+		subject.formatStatus(),
 		self.Model,
-		activityDetail(strutil.Flatten(self.Failure)),
+		formatActivityDetail(strutil.Flatten(self.Failure)),
 	)
 }
 
-func (self SubagentProgress) activity() activity {
+func (self SubagentProgress) buildActivity() activity {
 	return activity{
 		key:      self.Name,
-		label:    SubagentLabel(self.Name, self.Alias),
+		label:    FormatSubagentLabel(self.Name, self.Alias),
 		state:    self.State,
-		outcome:  subagentRowState(subagentrecord.State(self.State)),
+		outcome:  resolveSubagentRowState(subagentrecord.State(self.State)),
 		isLive:   self.IsLive,
 		isHeld:   self.State == string(subagentrecord.Stopping),
 		isTimed:  self.IsTimed,
@@ -112,7 +112,7 @@ func (self SubagentProgress) activity() activity {
 	}
 }
 
-func subagentRowState(state subagentrecord.State) dynamic.RowState {
+func resolveSubagentRowState(state subagentrecord.State) dynamic.RowState {
 	switch state {
 	case subagentrecord.Done:
 		return dynamic.Succeeded

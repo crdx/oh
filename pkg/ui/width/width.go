@@ -15,9 +15,9 @@ const (
 	keycapCells       = 2
 )
 
-func Graphemes(text string) iter.Seq2[string, int] {
+func SplitGraphemes(text string) iter.Seq2[string, int] {
 	return func(yield func(string, int) bool) {
-		for one := range graphemes(text) {
+		for one := range splitGraphemes(text) {
 			if !yield(one.text, one.cells) {
 				return
 			}
@@ -31,7 +31,7 @@ type grapheme struct {
 	cells int
 }
 
-func graphemes(text string) iter.Seq[grapheme] {
+func splitGraphemes(text string) iter.Seq[grapheme] {
 	return func(yield func(grapheme) bool) {
 		state := -1
 
@@ -48,7 +48,7 @@ func graphemes(text string) iter.Seq[grapheme] {
 			}
 
 			cluster, rest, measuredWidth, newState := uniseg.FirstGraphemeClusterInString(text[at:], state)
-			if !yield(grapheme{at: at, text: cluster, cells: graphemeWidth(cluster, measuredWidth)}) {
+			if !yield(grapheme{at: at, text: cluster, cells: measureGraphemeWidth(cluster, measuredWidth)}) {
 				return
 			}
 
@@ -67,7 +67,7 @@ func isLoneASCII(text string, at int) bool {
 }
 
 func Of(text string) int {
-	if plain, isPlain := plainWidth(text); isPlain {
+	if plain, isPlain := measurePlainWidth(text); isPlain {
 		return plain
 	}
 
@@ -86,10 +86,10 @@ func Of(text string) int {
 			end++
 		}
 
-		if plain, isPlain := plainWidth(text[at:end]); isPlain {
+		if plain, isPlain := measurePlainWidth(text[at:end]); isPlain {
 			cells += plain
 		} else {
-			for _, graphemeCells := range Graphemes(text[at:end]) {
+			for _, graphemeCells := range SplitGraphemes(text[at:end]) {
 				cells += graphemeCells
 			}
 		}
@@ -101,7 +101,7 @@ func Of(text string) int {
 }
 
 func Cut(text string, cells int) (string, int) {
-	if plain, isPlain := plainWidth(text); isPlain && plain <= cells {
+	if plain, isPlain := measurePlainWidth(text); isPlain && plain <= cells {
 		return text, plain
 	}
 
@@ -125,7 +125,7 @@ func Cut(text string, cells int) (string, int) {
 			end++
 		}
 
-		for one := range graphemes(text[at:end]) {
+		for one := range splitGraphemes(text[at:end]) {
 			if takenCells+one.cells > cells {
 				return keptText.String(), takenCells
 			}
@@ -138,10 +138,10 @@ func Cut(text string, cells int) (string, int) {
 	return keptText.String(), takenCells
 }
 
-func Cells(text string) []string {
+func SplitCells(text string) []string {
 	var cells []string
 
-	for one := range graphemes(text) {
+	for one := range splitGraphemes(text) {
 		if one.cells == 0 {
 			continue
 		}
@@ -154,7 +154,7 @@ func Cells(text string) []string {
 	return cells
 }
 
-func plainWidth(text string) (int, bool) {
+func measurePlainWidth(text string) (int, bool) {
 	for at := range len(text) {
 		if text[at] < ' ' || text[at] > '~' {
 			return 0, false
@@ -164,7 +164,7 @@ func plainWidth(text string) (int, bool) {
 	return len(text), true
 }
 
-func graphemeWidth(grapheme string, measuredWidth int) int {
+func measureGraphemeWidth(grapheme string, measuredWidth int) int {
 	first, firstSize := utf8.DecodeRuneInString(grapheme)
 	if firstSize == len(grapheme) {
 		return measuredWidth

@@ -26,10 +26,10 @@ func TestInProcessAnalysisWritesItsCacheOnlyUnderTheOverriddenStateDirectory(t *
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "A question."}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "A question."}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.ModelMessageEvent, Text: "Stored answer.", Usage: &agent.Usage{InputTokens: 10, OutputTokens: 2}}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: "Stored answer.", Usage: &agent.Usage{InputTokens: 10, OutputTokens: 2}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
@@ -42,7 +42,7 @@ func TestInProcessAnalysisWritesItsCacheOnlyUnderTheOverriddenStateDirectory(t *
 		SessionsDir:    sessionsDirectory,
 		CachePath:      cachePath,
 		ModelCachePath: location.GetModelCachePath(),
-		Currency:       money.Dollar(),
+		Currency:       money.BuildDollar(),
 	}, console.Output{Screen: &output, Failure: &output}); err != nil {
 		t.Fatal(err)
 	}

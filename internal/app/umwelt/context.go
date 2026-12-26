@@ -20,10 +20,10 @@ type staticContextSources struct {
 }
 
 func identifyStaticContextSources(sources prompt.Sources, skillCount int) staticContextSources {
-	texts := sources.Parts.Texts()
+	texts := sources.Parts.CollectTexts()
 	context := staticContextSources{texts: texts}
 	for _, file := range sources.Files {
-		fileSource := contextsource.FileFromBytes(file.Path, len(texts[file.Path]))
+		fileSource := contextsource.BuildFileFromBytes(file.Path, len(texts[file.Path]))
 		if file.IsSystem {
 			context.systemFiles = append(context.systemFiles, fileSource)
 		} else {
@@ -31,18 +31,18 @@ func identifyStaticContextSources(sources prompt.Sources, skillCount int) static
 		}
 	}
 	context.systemSources = []contextsource.Source{
-		contextsource.KindFromBytes(contextsource.EnvironmentInstructions, len(texts[string(contextsource.EnvironmentInstructions)])),
+		contextsource.BuildKindFromBytes(contextsource.EnvironmentInstructions, len(texts[string(contextsource.EnvironmentInstructions)])),
 	}
 	if guidance := texts[string(contextsource.ModelGuidance)]; guidance != "" {
-		context.systemSources = append(context.systemSources, contextsource.KindFromBytes(contextsource.ModelGuidance, len(guidance)))
+		context.systemSources = append(context.systemSources, contextsource.BuildKindFromBytes(contextsource.ModelGuidance, len(guidance)))
 	}
 	if catalogue := texts[string(contextsource.SkillDefinitions)]; catalogue != "" {
-		context.sessionSources = append(context.sessionSources, contextsource.CountedFromBytes(contextsource.SkillDefinitions, skillCount, len(catalogue)))
+		context.sessionSources = append(context.sessionSources, contextsource.BuildCountedFromBytes(contextsource.SkillDefinitions, skillCount, len(catalogue)))
 	}
 	return context
 }
 
-func currentContextSources(
+func buildCurrentContextSources(
 	staticSources staticContextSources,
 	toolSource *contextsource.Source,
 	events []agent.Event,
@@ -55,9 +55,9 @@ func currentContextSources(
 		systemSources = append(systemSources, *toolSource)
 	}
 	sessionSources := slices.Clone(staticSources.sessionSources)
-	for _, loadedSkill := range skill.LoadedSkills(events) {
+	for _, loadedSkill := range skill.ListLoadedSkills(events) {
 		sessionSources = append(sessionSources, loadedSkill.Source)
-		texts[loadedSkill.Source.Key()] = loadedSkill.Text
+		texts[loadedSkill.Source.GetKey()] = loadedSkill.Text
 	}
 	return commands.ContextSources{
 		SystemSources:  systemSources,

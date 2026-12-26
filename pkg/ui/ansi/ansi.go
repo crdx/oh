@@ -47,14 +47,14 @@ func Frame(body string) string {
 	return BeginFrame + body + EndFrame
 }
 
-func Up(rows int) string {
+func MoveUp(rows int) string {
 	return "\x1b[" + strconv.Itoa(rows) + "A"
 }
 
-func Down(rows int) string {
+func MoveDown(rows int) string {
 	return "\x1b[" + strconv.Itoa(rows) + "B"
 }
 
-func Right(cells int) string {
+func MoveRight(cells int) string {
 	return "\x1b[" + strconv.Itoa(cells) + "C"
 }

@@ -158,11 +158,11 @@ func TestStashingBeforeTheFirstMessagePreservesTheStartupEvent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := log.Event(agent.Event{Kind: agent.StartupEvent}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.StartupEvent}); err != nil {
 		t.Fatal(err)
 	}
 
-	self, err := stash.Open(session.Dir(directory, log.Name()), log.EnsurePersisted)
+	self, err := stash.Open(session.BuildDir(directory, log.GetName()), log.EnsurePersisted)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -173,7 +173,7 @@ func TestStashingBeforeTheFirstMessagePreservesTheStartupEvent(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}

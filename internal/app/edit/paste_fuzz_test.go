@@ -31,19 +31,19 @@ func FuzzPastedTextCarriesNoInstructionForTheTerminal(fuzzer *testing.F) {
 			t.Skip("longer than a paste is ever read here")
 		}
 
-		requireDrawableInput(t, pastedThroughClipboard(pasted))
-		requireDrawableInput(t, pastedThroughTheTerminal(pasted))
+		requireDrawableInput(t, pasteThroughClipboard(pasted))
+		requireDrawableInput(t, pasteThroughTheTerminal(pasted))
 	})
 }
 
-func pastedThroughClipboard(pasted string) string {
+func pasteThroughClipboard(pasted string) string {
 	input := NewInput(NewHistory("", 0))
 	input.InsertPasted(pasted)
 
-	return input.Text()
+	return input.GetText()
 }
 
-func pastedThroughTheTerminal(pasted string) string {
+func pasteThroughTheTerminal(pasted string) string {
 	input := NewInput(NewHistory("", 0))
 
 	input.Apply(key.Key{Code: key.PasteStart}, false)
@@ -56,7 +56,7 @@ func pastedThroughTheTerminal(pasted string) string {
 	}
 	input.Apply(key.Key{Code: key.PasteEnd}, false)
 
-	return input.Text()
+	return input.GetText()
 }
 
 func requireDrawableInput(t *testing.T, text string) {

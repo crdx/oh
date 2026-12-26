@@ -189,7 +189,7 @@ func TestFoldingKeepsEveryCharacterSoTheRowsJoinBackIntoTheLine(t *testing.T) {
 	for cells := 1; cells <= len(line)+1; cells++ {
 		rows := Fold(line, cells)
 
-		if joined := strings.Join(Texts(rows), ""); plain(joined) != line {
+		if joined := strings.Join(ListTexts(rows), ""); plain(joined) != line {
 			t.Errorf("Fold(_, %d) joined back into %q", cells, plain(joined))
 		}
 		for i, row := range rows {
@@ -204,7 +204,7 @@ func TestFoldingKeepsEveryCharacterSoTheRowsJoinBackIntoTheLine(t *testing.T) {
 }
 
 func TestFoldingClosesAStyleAtTheBreakAndOpensItAgainAfter(t *testing.T) {
-	got := Texts(Fold("\x1b[31mredder\x1b[0m", 3))
+	got := ListTexts(Fold("\x1b[31mredder\x1b[0m", 3))
 	want := []string{"\x1b[31mred" + reset, "\x1b[31mder\x1b[0m"}
 
 	if !slices.Equal(got, want) {
@@ -215,12 +215,12 @@ func TestFoldingClosesAStyleAtTheBreakAndOpensItAgainAfter(t *testing.T) {
 func TestRowsKeepTheirTextInEitherDirection(t *testing.T) {
 	texts := []string{"one", "", "three"}
 
-	if got := Texts(HardRows(texts)); !slices.Equal(got, texts) {
-		t.Errorf("Texts(HardRows(%q)) = %q", texts, got)
+	if got := ListTexts(BuildHardRows(texts)); !slices.Equal(got, texts) {
+		t.Errorf("ListTexts(BuildHardRows(%q)) = %q", texts, got)
 	}
-	for _, row := range HardRows(texts) {
+	for _, row := range BuildHardRows(texts) {
 		if row.HasSoftBreak {
-			t.Errorf("HardRows broke %q softly", row.Text)
+			t.Errorf("BuildHardRows broke %q softly", row.Text)
 		}
 	}
 }

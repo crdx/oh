@@ -56,7 +56,7 @@ func New(workspace *work.Space, pathAccess *shell.PathAccess) *Grants {
 	return &Grants{
 		workspace:  workspace,
 		pathAccess: pathAccess,
-		state:      access.New([]Grant(nil), definition()),
+		state:      access.New([]Grant(nil), buildDefinition()),
 	}
 }
 
@@ -67,7 +67,7 @@ func NewRestored(
 ) (*Grants, RestoreResult) {
 	current := make([]Grant, 0, len(recordedGrants))
 	result := RestoreResult{}
-	for _, grant := range canonicalGrants(recordedGrants) {
+	for _, grant := range canonicaliseGrants(recordedGrants) {
 		err := refuseRecordedGrant(grant, pathAccess)
 		if err == nil {
 			_, err = pathAccess.Grant(grant.Path, grant.Access)
@@ -82,7 +82,7 @@ func NewRestored(
 	return &Grants{
 		workspace:  workspace,
 		pathAccess: pathAccess,
-		state:      access.NewRestored(current, canonicalGrants(recordedGrants), definition()),
+		state:      access.NewRestored(current, canonicaliseGrants(recordedGrants), buildDefinition()),
 	}, result
 }
 
@@ -91,7 +91,7 @@ func refuseRecordedGrant(grant Grant, pathAccess *shell.PathAccess) error {
 		return fmt.Errorf("invalid recorded path %q", grant.Path)
 	}
 	if !IsTemporaryAccess(grant.Access) {
-		return fmt.Errorf("invalid recorded access %q", grant.Access.Flags())
+		return fmt.Errorf("invalid recorded access %q", grant.Access.FormatFlags())
 	}
 	if !pathAccess.IsUnconfined() {
 		if err := shell.RefuseHostTmpPath(grant.Path); err != nil {
@@ -133,10 +133,10 @@ func (self *Grants) Grant(path string, access Access) (agent.Event, error) {
 
 	if !IsTemporaryAccess(access) {
 		return agent.Event{}, fmt.Errorf(
-			"access is %q, want some of %q", access.Flags(), temporaryAccessFlags,
+			"access is %q, want some of %q", access.FormatFlags(), temporaryAccessFlags,
 		)
 	}
-	canonicalPath, err := self.canonicalPath(path, true)
+	canonicalPath, err := self.canonicalisePath(path, true)
 	if err != nil {
 		return agent.Event{}, err
 	}
@@ -153,7 +153,7 @@ func (self *Grants) Grant(path string, access Access) (agent.Event, error) {
 
 	current = replaceGrant(current, Grant{Path: canonicalPath, Access: access})
 	self.state.Replace(current)
-	return ChangeEvent(canonicalPath, current)
+	return BuildChangeEvent(canonicalPath, current)
 }
 
 func (self *Grants) GrantRecorded(grant Grant) (agent.Event, error) {
@@ -167,7 +167,7 @@ func (self *Grants) Revoke(path string) (agent.Event, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	grant, err := self.revocableGrant(path)
+	grant, err := self.resolveRevocableGrant(path)
 	if err != nil {
 		return agent.Event{}, err
 	}
@@ -178,14 +178,14 @@ func (self *Grants) ResolveRevocation(path string) (string, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	grant, err := self.revocableGrant(path)
+	grant, err := self.resolveRevocableGrant(path)
 	if err != nil {
 		return "", err
 	}
 	return grant.Path, nil
 }
 
-func (self *Grants) revocableGrant(path string) (Grant, error) {
+func (self *Grants) resolveRevocableGrant(path string) (Grant, error) {
 	writtenPath := strings.TrimSpace(path)
 	if writtenPath == "" {
 		return Grant{}, errors.New("path is empty")
@@ -204,7 +204,7 @@ func (self *Grants) revocableGrant(path string) (Grant, error) {
 		return matchedGrant, nil
 	}
 
-	canonicalPath, err := self.canonicalPath(path, false)
+	canonicalPath, err := self.canonicalisePath(path, false)
 	if err != nil {
 		return Grant{}, err
 	}
@@ -222,10 +222,10 @@ func (self *Grants) revoke(current []Grant, matchedGrant Grant) (agent.Event, er
 
 	current = slices.DeleteFunc(current, func(grant Grant) bool { return grant.Path == matchedGrant.Path })
 	self.state.Replace(current)
-	return ChangeEvent(matchedGrant.Path, current)
+	return BuildChangeEvent(matchedGrant.Path, current)
 }
 
-func (self *Grants) canonicalPath(path string, mustExist bool) (string, error) {
+func (self *Grants) canonicalisePath(path string, mustExist bool) (string, error) {
 	writtenPath := strings.TrimSpace(path)
 	if writtenPath == "" {
 		return "", errors.New("path is empty")
@@ -268,7 +268,7 @@ func replaceGrant(grants []Grant, replacement Grant) []Grant {
 	if !isReplaced {
 		updatedGrants = append(updatedGrants, replacement)
 	}
-	return canonicalGrants(updatedGrants)
+	return canonicaliseGrants(updatedGrants)
 }
 
 func findGrant(grants []Grant, path string) (Grant, bool) {
@@ -280,7 +280,7 @@ func findGrant(grants []Grant, path string) (Grant, bool) {
 	return Grant{}, false
 }
 
-func canonicalGrants(grants []Grant) []Grant {
+func canonicaliseGrants(grants []Grant) []Grant {
 	grantsByPath := make(map[string]Grant, len(grants))
 	for _, grant := range grants {
 		grantsByPath[grant.Path] = grant
@@ -294,9 +294,9 @@ func canonicalGrants(grants []Grant) []Grant {
 	return grantList
 }
 
-func definition() access.Definition[[]Grant] {
+func buildDefinition() access.Definition[[]Grant] {
 	return access.Definition[[]Grant]{
-		Clone:    canonicalGrants,
+		Clone:    canonicaliseGrants,
 		Describe: describeChanges,
 	}
 }
@@ -308,11 +308,11 @@ func describeChanges(knownGrants []Grant, currentGrants []Grant) string {
 		if found && previous.Access == grant.Access {
 			continue
 		}
-		clauses = append(clauses, grantNotice(grant))
+		clauses = append(clauses, formatGrantNotice(grant))
 	}
 	for _, grant := range knownGrants {
 		if _, found := findGrant(currentGrants, grant.Path); !found {
-			clauses = append(clauses, revocationNotice(grant.Path))
+			clauses = append(clauses, formatRevocationNotice(grant.Path))
 		}
 	}
 	return strings.Join(clauses, " ")
@@ -329,15 +329,15 @@ type writtenGrant struct {
 	Access string `json:"access"`
 }
 
-func ChangeEvent(path string, grants []Grant) (agent.Event, error) {
+func BuildChangeEvent(path string, grants []Grant) (agent.Event, error) {
 	writtenGrants := make([]writtenGrant, 0, len(grants))
-	for _, grant := range canonicalGrants(grants) {
+	for _, grant := range canonicaliseGrants(grants) {
 		if !IsTemporaryAccess(grant.Access) {
-			return agent.Event{}, fmt.Errorf("invalid path grant access %q", grant.Access.Flags())
+			return agent.Event{}, fmt.Errorf("invalid path grant access %q", grant.Access.FormatFlags())
 		}
 		writtenGrants = append(writtenGrants, writtenGrant{
 			Path:   grant.Path,
-			Access: grant.Access.Flags(),
+			Access: grant.Access.FormatFlags(),
 		})
 	}
 
@@ -359,7 +359,7 @@ func WithGrantOf(event agent.Event, path string, grants []Grant) agent.Event {
 		state = append(state, grant)
 	}
 
-	restatedEvent, err := ChangeEvent(event.Name, state)
+	restatedEvent, err := BuildChangeEvent(event.Name, state)
 	if err != nil {
 		return event
 	}
@@ -383,14 +383,14 @@ func decodeEvent(event agent.Event) ([]Grant, error) {
 		grants = append(grants, Grant{Path: entry.Path, Access: grantedAccess})
 	}
 
-	return canonicalGrants(grants), nil
+	return canonicaliseGrants(grants), nil
 }
 
-func LastRecorded(events []agent.Event) ([]Grant, bool) {
-	return access.LastRecorded(events, Change, decodeEvent)
+func FindLastRecorded(events []agent.Event) ([]Grant, bool) {
+	return access.FindLastRecorded(events, Change, decodeEvent)
 }
 
-func Summary(event agent.Event) (string, bool) {
+func Summarise(event agent.Event) (string, bool) {
 	if event.Kind != Change {
 		return "", false
 	}
@@ -407,7 +407,7 @@ func Summary(event agent.Event) (string, bool) {
 	return fmt.Sprintf("%d paths", len(grants)), true
 }
 
-func Notice(event agent.Event) (string, bool) {
+func FormatNotice(event agent.Event) (string, bool) {
 	if event.Kind != Change || event.Name == "" {
 		return "", false
 	}
@@ -416,15 +416,15 @@ func Notice(event agent.Event) (string, bool) {
 		return "", false
 	}
 	if grant, found := findGrant(grants, event.Name); found {
-		return grantNotice(grant), true
+		return formatGrantNotice(grant), true
 	}
-	return revocationNotice(event.Name), true
+	return formatRevocationNotice(event.Name), true
 }
 
-func revocationNotice(path string) string {
+func formatRevocationNotice(path string) string {
 	return "Revoked temporary access to " + path + "."
 }
 
-func grantNotice(grant Grant) string {
+func formatGrantNotice(grant Grant) string {
 	return "Granted temporary " + grant.Access.Describe() + " access to " + grant.Path + "."
 }

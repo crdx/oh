@@ -71,7 +71,7 @@ func (self *configDirectoryRun) report(t *testing.T, output string, relocatedDir
 	var report strings.Builder
 	report.WriteString(output)
 	report.WriteString(self.sessionModels(t))
-	for _, request := range self.endpoint.Requests() {
+	for _, request := range self.endpoint.GetRequests() {
 		for _, marker := range []string{xdgConfigMarker, relocatedConfigMarker, "xdg-skill", "relocated-skill"} {
 			if strings.Contains(request.Instructions, marker) {
 				fmt.Fprintf(&report, "instructions carry: %s\n", marker)

@@ -31,7 +31,7 @@ func (self *host) listen(ctx context.Context, reader *bufio.Reader) {
 			return
 		}
 		message, err := protocol.Decode(line)
-		if err != nil || message.Type() != protocol.TypeApproval {
+		if err != nil || message.GetType() != protocol.TypeApproval {
 			continue
 		}
 		select {
@@ -46,7 +46,7 @@ func (self *host) approve(ctx context.Context, request Approval) (map[string]str
 	self.turn.Lock()
 	defer self.turn.Unlock()
 
-	if err := self.send(request.Message()); err != nil {
+	if err := self.send(request.BuildMessage()); err != nil {
 		return nil, err
 	}
 	select {

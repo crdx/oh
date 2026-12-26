@@ -86,12 +86,12 @@ func mergeAppearance(current ToolAppearance, path string, data map[string]any) (
 	return current, nil
 }
 
-func (self *ToolTheme) Resolved() map[string]ToolAppearance {
+func (self *ToolTheme) Resolve() map[string]ToolAppearance {
 	kinds := make(map[string]ToolAppearance, len(*self))
 	for tool, entry := range *self {
 		kinds[tool] = entry.Default
 		for action, appearance := range entry.Actions {
-			kinds[toolKind(tool, action)] = entry.resolve(action, appearance)
+			kinds[formatToolKind(tool, action)] = entry.resolve(action, appearance)
 		}
 	}
 
@@ -155,6 +155,6 @@ func (self ToolEntry) resolve(action string, appearance ToolAppearance) ToolAppe
 	return appearance
 }
 
-func toolKind(tool string, action string) string {
+func formatToolKind(tool string, action string) string {
 	return strings.Join([]string{tool, action}, "_")
 }

@@ -29,7 +29,7 @@ type ClipboardReport struct {
 	Payload   []byte
 }
 
-func clipboardReport(command string) (Key, bool) {
+func parseClipboardReport(command string) (Key, bool) {
 	code, remainder, hasRemainder := strings.Cut(command, ";")
 	if code != ClipboardCode || !hasRemainder {
 		return Key{}, false
@@ -47,7 +47,7 @@ func clipboardReport(command string) (Key, bool) {
 		case "type":
 			isRead = value == "read"
 		case "status":
-			report.Status, report.Failure = clipboardStatus(value)
+			report.Status, report.Failure = parseClipboardStatus(value)
 		case "mime":
 			report.MediaType = decodeText(value)
 		case "pw":
@@ -66,7 +66,7 @@ func clipboardReport(command string) (Key, bool) {
 	return Key{Code: Clipboard, Clipboard: &report}, true
 }
 
-func clipboardStatus(value string) (ClipboardStatus, string) {
+func parseClipboardStatus(value string) (ClipboardStatus, string) {
 	switch value {
 	case "":
 		return ClipboardUnknown, ""

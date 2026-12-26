@@ -38,7 +38,7 @@ func DescribeSearch(pattern string, path string, globPattern string) (string, st
 	return pattern, qualifier
 }
 
-func SearchPath(rendering tool.CallRendering) string {
+func FindSearchPath(rendering tool.CallRendering) string {
 	qualifier := strings.TrimSpace(rendering.Qualifier)
 	if qualifier == "" {
 		return ""

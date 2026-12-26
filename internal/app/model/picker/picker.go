@@ -95,11 +95,11 @@ func Choose(
 
 func Print(output io.Writer, models []*Model, currency money.Currency, columns int) error {
 	rows := modelList{models: models, currency: currency}
-	if _, err := fmt.Fprintln(output, style.Column(rows.ColumnHeader(columns))); err != nil {
+	if _, err := fmt.Fprintln(output, style.Column(rows.RenderColumnHeader(columns))); err != nil {
 		return err
 	}
 	for index := range models {
-		if _, err := fmt.Fprintln(output, rows.Row(index, false, columns)); err != nil {
+		if _, err := fmt.Fprintln(output, rows.RenderRow(index, false, columns)); err != nil {
 			return err
 		}
 	}
@@ -148,7 +148,7 @@ func (self *modelList) Sort(indexes []int) {
 			return 0
 		}
 
-		comparison := cmp.Compare(first.EstimatedRequestCost(), second.EstimatedRequestCost())
+		comparison := cmp.Compare(first.EstimateRequestCost(), second.EstimateRequestCost())
 		if self.order == dearestFirst {
 			return -comparison
 		}
@@ -161,10 +161,10 @@ func (self *modelList) Len() int { return len(self.models) }
 
 func (self *modelList) IsChoosable(int) bool { return true }
 
-func (self *modelList) KeyboardHelp(room int) []menu.Shortcut {
+func (self *modelList) ListKeyboardHelp(room int) []menu.Shortcut {
 	if room < sortHelpRoom {
 		return []menu.Shortcut{
-			{Key: "s", Description: fmt.Sprintf(tr.ModelSortAction, self.sortLabel())},
+			{Key: "s", Description: fmt.Sprintf(tr.ModelSortAction, self.formatSortLabel())},
 			{Key: "enter", Description: tr.MenuChooseAction},
 			{Key: "q", Description: tr.MenuQuitAction},
 		}
@@ -173,13 +173,13 @@ func (self *modelList) KeyboardHelp(room int) []menu.Shortcut {
 	return []menu.Shortcut{
 		{Key: "↑↓", Description: tr.MenuMoveAction},
 		{Key: "← →", Description: tr.ModelEffortAction},
-		{Key: "s", Description: fmt.Sprintf(tr.ModelSortAction, self.sortLabel())},
+		{Key: "s", Description: fmt.Sprintf(tr.ModelSortAction, self.formatSortLabel())},
 		{Key: "enter", Description: tr.MenuChooseAction},
 		{Key: "q", Description: tr.MenuQuitAction},
 	}
 }
 
-func (self *modelList) Text(index int) string {
+func (self *modelList) GetText(index int) string {
 	model := self.models[index]
 
 	return strings.Join([]string{model.Provider, model.ProviderID, model.Name, model.ID}, " ")
@@ -198,20 +198,20 @@ func (self *modelList) Adjust(index int, direction int) {
 	}
 }
 
-func (self *modelList) ColumnHeader(room int) string {
-	return modelTable(self.order).Header(room)
+func (self *modelList) RenderColumnHeader(room int) string {
+	return buildModelTable(self.order).RenderHeader(room)
 }
 
-func (self *modelList) Row(index int, isChosen bool, room int) string {
+func (self *modelList) RenderRow(index int, isChosen bool, room int) string {
 	model := self.models[index]
 	if model.IsIgnored {
-		return style.Subtle.Over(modelRow(model, self.currency, isChosen, room))
+		return style.Subtle.Over(renderModelRow(model, self.currency, isChosen, room))
 	}
 
-	return style.Answer.Over(modelRow(model, self.currency, isChosen, room))
+	return style.Answer.Over(renderModelRow(model, self.currency, isChosen, room))
 }
 
-func (self *modelList) sortLabel() string {
+func (self *modelList) formatSortLabel() string {
 	switch self.order {
 	case cheapestFirst:
 		return tr.CheapestFirstOrder
@@ -223,7 +223,7 @@ func (self *modelList) sortLabel() string {
 	return tr.ProviderOrder
 }
 
-func modelTable(order sortOrder) *table.Table {
+func buildModelTable(order sortOrder) *table.Table {
 	title := tr.CostColumn
 	switch order {
 	case cheapestFirst:
@@ -234,37 +234,37 @@ func modelTable(order sortOrder) *table.Table {
 	}
 
 	return table.New(
-		table.Column{Title: providerTitle, Width: titled(providerTitle, markWidth+providerColumn)},
-		table.Column{Title: tr.ModelColumn, Width: titled(tr.ModelColumn, nameColumn)},
-		table.Column{Title: tr.EffortColumn, Width: titled(tr.EffortColumn, effortColumn)},
-		table.Column{Title: tr.ContextColumn, Width: titled(tr.ContextColumn, contextColumn), Align: table.Right},
-		table.Column{Title: title, Width: titled(title, costColumn), Align: table.Right, MinRoom: costRoom},
-		table.Column{Title: tr.InputColumn, Width: titled(tr.InputColumn, inputColumn), Align: table.Right, MinRoom: rateRoom},
-		table.Column{Title: tr.OutputColumn, Width: titled(tr.OutputColumn, outputColumn), Align: table.Right, MinRoom: rateRoom},
-		table.Column{Title: tr.IdentifierColumn, Width: titled(tr.IdentifierColumn, identifierColumn), Style: style.Subtle},
+		table.Column{Title: providerTitle, Width: fitTitle(providerTitle, markWidth+providerColumn)},
+		table.Column{Title: tr.ModelColumn, Width: fitTitle(tr.ModelColumn, nameColumn)},
+		table.Column{Title: tr.EffortColumn, Width: fitTitle(tr.EffortColumn, effortColumn)},
+		table.Column{Title: tr.ContextColumn, Width: fitTitle(tr.ContextColumn, contextColumn), Align: table.Right},
+		table.Column{Title: title, Width: fitTitle(title, costColumn), Align: table.Right, MinRoom: costRoom},
+		table.Column{Title: tr.InputColumn, Width: fitTitle(tr.InputColumn, inputColumn), Align: table.Right, MinRoom: rateRoom},
+		table.Column{Title: tr.OutputColumn, Width: fitTitle(tr.OutputColumn, outputColumn), Align: table.Right, MinRoom: rateRoom},
+		table.Column{Title: tr.IdentifierColumn, Width: fitTitle(tr.IdentifierColumn, identifierColumn), Style: style.Subtle},
 	)
 }
 
-func titled(title string, minimum int) int {
+func fitTitle(title string, minimum int) int {
 	return max(minimum, width.Of(title))
 }
 
-func modelRow(model *Model, currency money.Currency, isChosen bool, room int) string {
-	return modelTable(providerOrder).Row([]string{
-		menu.Mark(isChosen) + " " + model.Provider,
+func renderModelRow(model *Model, currency money.Currency, isChosen bool, room int) string {
+	return buildModelTable(providerOrder).RenderRow([]string{
+		menu.RenderMark(isChosen) + " " + model.Provider,
 		model.Name,
 		strutil.OrDash(model.Effort.String()),
-		contextWindow(model.ContextWindowTokens),
-		estimatedCost(model.Prices, currency),
-		price(model.Prices, currency, inputRate),
-		price(model.Prices, currency, outputRate),
+		formatContextWindow(model.ContextWindowTokens),
+		formatEstimatedCost(model.Prices, currency),
+		formatPrice(model.Prices, currency, getInputRate),
+		formatPrice(model.Prices, currency, getOutputRate),
 		model.ID,
 	}, room)
 }
 
 const unknownQuantity = "—"
 
-func contextWindow(tokens int) string {
+func formatContextWindow(tokens int) string {
 	if tokens <= 0 {
 		return unknownQuantity
 	}
@@ -272,20 +272,20 @@ func contextWindow(tokens int) string {
 	return util.FormatWholeThousands(tokens)
 }
 
-func estimatedCost(prices *agent.TokenPrices, currency money.Currency) string {
+func formatEstimatedCost(prices *agent.TokenPrices, currency money.Currency) string {
 	if prices == nil {
 		return style.Subtle(unknownQuantity)
 	}
 
-	dollars := prices.EstimatedRequestCost() * costRequestCount
+	dollars := prices.EstimateRequestCost() * costRequestCount
 	if dollars == 0 {
 		return style.LowPrice(unknownQuantity)
 	}
 
-	return costStyle(dollars)(currency.FormatPrice(dollars))
+	return chooseCostStyle(dollars)(currency.FormatPrice(dollars))
 }
 
-func costStyle(dollars float64) style.Style {
+func chooseCostStyle(dollars float64) style.Style {
 	switch {
 	case dollars >= extremeCostFrom:
 		return style.WtfPrice
@@ -298,15 +298,15 @@ func costStyle(dollars float64) style.Style {
 	}
 }
 
-func inputRate(prices agent.TokenPrices) float64 {
+func getInputRate(prices agent.TokenPrices) float64 {
 	return prices.Input
 }
 
-func outputRate(prices agent.TokenPrices) float64 {
+func getOutputRate(prices agent.TokenPrices) float64 {
 	return prices.Output
 }
 
-func price(prices *agent.TokenPrices, currency money.Currency, rate func(agent.TokenPrices) float64) string {
+func formatPrice(prices *agent.TokenPrices, currency money.Currency, rate func(agent.TokenPrices) float64) string {
 	if prices == nil {
 		return unknownQuantity
 	}

@@ -40,7 +40,7 @@ func TestCompressedRequestsKeepReadableCensoredTranscripts(t *testing.T) {
 			_ = body.Close()
 			closeRecorder(t, recorder)
 
-			transcript := decompressed(t, path)
+			transcript := decompressFile(t, path)
 			for _, want := range []string{
 				"> Content-Encoding: " + string(compression),
 				"# exchange 1 request body recorded before " + string(compression) + " compression",
@@ -91,7 +91,7 @@ func TestCompressionFallbackRecordsEveryAttemptAndTheDisabledState(t *testing.T)
 				_ = body.Close()
 			}
 			closeRecorder(t, recorder)
-			transcript := decompressed(t, path)
+			transcript := decompressFile(t, path)
 			for _, want := range []string{
 				"# exchange 1 start",
 				"# exchange 1 end",

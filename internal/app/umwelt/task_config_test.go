@@ -22,12 +22,12 @@ func TestReloadingTheBackgroundDelayLeavesTheExistingManager(t *testing.T) {
 	self.tasks = tasks.New(t.Context())
 	t.Cleanup(self.tasks.Close)
 	configureTaskManager(self.tasks, self.experimental)
-	if got := self.tasks.ForegroundLimit(); got != 2*time.Second {
+	if got := self.tasks.GetForegroundLimit(); got != 2*time.Second {
 		t.Fatalf("initial delay is %s", got)
 	}
 	writeLiveConfig(t, path, "[experimental]\nbackground_after_seconds = 7\n")
 	settleLiveConfig(t, self)
-	if got := self.tasks.ForegroundLimit(); got != 2*time.Second {
+	if got := self.tasks.GetForegroundLimit(); got != 2*time.Second {
 		t.Errorf("reloaded delay is %s", got)
 	}
 }
@@ -80,7 +80,7 @@ func TestOnlyASentMessageSendsARunningForegroundTaskToTheBackground(t *testing.T
 			if isBackground != test.isBackground {
 				t.Fatalf("the interrupted task returned background=%t, %v", isBackground, err)
 			}
-			status, statusErr := self.tasks.Status(snapshot.ID)
+			status, statusErr := self.tasks.GetStatus(snapshot.ID)
 			if statusErr != nil {
 				t.Fatal(statusErr)
 			}
@@ -100,11 +100,11 @@ func TestEveryBackgroundableBuiltinMakesTasksAvailable(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range toolset.BackgroundableNames {
-		if !taskStartsAvailable(settings, []string{"read", name}) {
+		if !areTaskStartsAvailable(settings, []string{"read", name}) {
 			t.Errorf("a session offering %s cannot start a task", name)
 		}
 	}
-	if taskStartsAvailable(settings, []string{"read", "edit"}) {
+	if areTaskStartsAvailable(settings, []string{"read", "edit"}) {
 		t.Error("a session with no backgroundable tool can start a task")
 	}
 }

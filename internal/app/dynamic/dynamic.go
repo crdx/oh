@@ -22,37 +22,37 @@ const (
 type Label interface {
 	Elide(room int) Label
 	Render() string
-	Width() int
+	MeasureWidth() int
 }
 
 type LeadingLabel interface {
 	Label
 
-	LeadWidth() int
+	MeasureLeadWidth() int
 }
 
 type LeanLabel interface {
 	Label
 
-	Lean() Label
+	MakeLean() Label
 }
 
-func leanLabel(label Label) (Label, bool) {
+func makeLabelLean(label Label) (Label, bool) {
 	fullLabel, isLean := label.(LeanLabel)
 	if !isLean {
 		return label, false
 	}
 
-	return fullLabel.Lean(), true
+	return fullLabel.MakeLean(), true
 }
 
-func leadWidth(label Label) int {
+func measureLeadWidth(label Label) int {
 	leadingLabel, isLeading := label.(LeadingLabel)
 	if !isLeading {
 		return 0
 	}
 
-	return leadingLabel.LeadWidth()
+	return leadingLabel.MeasureLeadWidth()
 }
 
 type RowState int
@@ -104,14 +104,14 @@ func (self *Block) Add(label Label, timeLimit time.Duration) int {
 	index := 0
 
 	self.change(func() {
-		self.rows = append(self.rows, row{label: label, startedAt: self.startedNow(), timeLimit: timeLimit})
+		self.rows = append(self.rows, row{label: label, startedAt: self.getStartTime(), timeLimit: timeLimit})
 		index = len(self.rows) - 1
 	})
 
 	return index
 }
 
-func RunningLine(label Label, elapsedTime time.Duration, timeLimit time.Duration, columns int) string {
+func RenderRunningLine(label Label, elapsedTime time.Duration, timeLimit time.Duration, columns int) string {
 	startedAt := time.Unix(0, 0)
 	block := Block{
 		isSlow:       elapsedTime >= reveal,
@@ -119,7 +119,7 @@ func RunningLine(label Label, elapsedTime time.Duration, timeLimit time.Duration
 		heldAt:       startedAt.Add(elapsedTime),
 	}
 
-	return block.line(row{label: label, startedAt: startedAt, timeLimit: timeLimit}, columns)
+	return block.renderLine(row{label: label, startedAt: startedAt, timeLimit: timeLimit}, columns)
 }
 
 type FinishedRow struct {
@@ -129,10 +129,10 @@ type FinishedRow struct {
 	Summary   string
 }
 
-func (self FinishedRow) Rows(columns int) []string {
+func (self FinishedRow) RenderRows(columns int) []string {
 	finishedRow := row{label: self.Label, state: self.State, timeTaken: self.TimeTaken, summary: summarise(self.Summary)}
 
-	return []string{(&Block{}).line(finishedRow, columns)}
+	return []string{(&Block{}).renderLine(finishedRow, columns)}
 }
 
 func (self *Block) HoldTiming() {
@@ -160,13 +160,13 @@ func (self *Block) ResumeTiming() {
 	})
 }
 
-func (self *Block) Rows(columns int) []string {
-	rows, _ := self.RowsWithPriority(columns)
+func (self *Block) RenderRows(columns int) []string {
+	rows, _ := self.RenderRowsWithPriority(columns)
 
 	return rows
 }
 
-func (self *Block) RowsWithPriority(columns int) ([]string, []int) {
+func (self *Block) RenderRowsWithPriority(columns int) ([]string, []int) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -175,7 +175,7 @@ func (self *Block) RowsWithPriority(columns int) ([]string, []int) {
 
 	for _, item := range self.rows {
 		priority = append(priority, len(rows))
-		rows = append(rows, self.line(item, columns))
+		rows = append(rows, self.renderLine(item, columns))
 	}
 
 	return rows, priority
@@ -214,7 +214,7 @@ func (self *Block) Close(state RowState) {
 		for i := range self.rows {
 			if self.rows[i].state == Running {
 				self.rows[i].state = state
-				self.rows[i].timeTaken = self.elapsedTime(self.rows[i])
+				self.rows[i].timeTaken = self.measureElapsedTime(self.rows[i])
 			}
 		}
 
@@ -298,27 +298,27 @@ func (self *Block) isHeld() bool {
 
 const failureShare = 2
 
-func (self *Block) line(row row, columns int) string {
+func (self *Block) renderLine(row row, columns int) string {
 	label := row.label
-	if lean, isLean := leanLabel(label); isLean && columns > 0 && columns < narrowestFullRow {
+	if lean, isLean := makeLabelLean(label); isLean && columns > 0 && columns < narrowestFullRow {
 		label = lean
 	}
 	summary := row.summary
 	markRoom := 0
 	if mark := self.getProgressIndicator(row); mark != "" {
-		markRoom = style.Width(mark) + 1
+		markRoom = style.MeasureWidth(mark) + 1
 	}
-	lead := min(leadWidth(label), max(columns-markRoom, 0))
+	lead := min(measureLeadWidth(label), max(columns-markRoom, 0))
 
 	result := ""
 	if columns <= 0 || columns > lead {
-		result = self.fitResult(row, columns-lead, label.Width()-lead)
+		result = self.fitResult(row, columns-lead, label.MeasureWidth()-lead)
 	}
 
 	if columns > 0 {
-		room := columns - style.Width(result) - resultSpacing(result)
+		room := columns - style.MeasureWidth(result) - measureResultSpacing(result)
 
-		summary = width.Elide(summary, summaryRoom(row.state, room-lead, label.Width()-lead))
+		summary = width.Elide(summary, measureSummaryRoom(row.state, room-lead, label.MeasureWidth()-lead))
 
 		if summary != "" {
 			room -= width.Of(summary) + 1
@@ -327,10 +327,10 @@ func (self *Block) line(row row, columns int) string {
 		label = label.Elide(room)
 	}
 
-	return strutil.JoinNonEmpty(label.Render(), result, summaryText(row.state, summary))
+	return strutil.JoinNonEmpty(label.Render(), result, formatSummary(row.state, summary))
 }
 
-func summaryRoom(state RowState, room int, labelWidth int) int {
+func measureSummaryRoom(state RowState, room int, labelWidth int) int {
 	spare := room - labelWidth - 1
 
 	if state == Failed || state == Cancelled {
@@ -340,7 +340,7 @@ func summaryRoom(state RowState, room int, labelWidth int) int {
 	return spare
 }
 
-func summaryText(state RowState, summary string) string {
+func formatSummary(state RowState, summary string) string {
 	if summary == "" {
 		return ""
 	}
@@ -352,7 +352,7 @@ func summaryText(state RowState, summary string) string {
 	return style.Subtle(summary)
 }
 
-func resultSpacing(result string) int {
+func measureResultSpacing(result string) int {
 	if result == "" {
 		return 0
 	}
@@ -363,26 +363,26 @@ func resultSpacing(result string) int {
 func (self *Block) fitResult(row row, columns int, labelWidth int) string {
 	result := self.getResult(row)
 
-	if columns <= 0 || style.Width(result)+labelGuard(result, labelWidth) <= columns {
+	if columns <= 0 || style.MeasureWidth(result)+measureLabelGuard(result, labelWidth) <= columns {
 		return result
 	}
 
-	if mark := self.getProgressIndicator(row); style.Width(mark) <= columns {
+	if mark := self.getProgressIndicator(row); style.MeasureWidth(mark) <= columns {
 		return mark
 	}
 
 	return ""
 }
 
-func labelGuard(result string, labelWidth int) int {
+func measureLabelGuard(result string, labelWidth int) int {
 	if labelWidth == 0 {
 		return 0
 	}
 
-	return resultSpacing(result) + 1
+	return measureResultSpacing(result) + 1
 }
 
-func (self *Block) startedNow() time.Time {
+func (self *Block) getStartTime() time.Time {
 	if self.heldAt.IsZero() {
 		return time.Now()
 	}
@@ -390,7 +390,7 @@ func (self *Block) startedNow() time.Time {
 	return self.heldAt
 }
 
-func (self *Block) elapsedTime(item row) time.Duration {
+func (self *Block) measureElapsedTime(item row) time.Duration {
 	if self.heldAt.IsZero() {
 		return time.Since(item.startedAt)
 	}
@@ -402,7 +402,7 @@ func (self *Block) getResult(row row) string {
 	if row.state == Running {
 		return getResultText(
 			self.getProgressIndicator(row),
-			self.elapsedTime(row).Truncate(time.Second),
+			self.measureElapsedTime(row).Truncate(time.Second),
 			row.timeLimit,
 			"",
 		)
@@ -413,29 +413,29 @@ func (self *Block) getResult(row row) string {
 
 func (self *Block) getProgressIndicator(row row) string {
 	if row.state != Running {
-		return Glyph(row.state)
+		return GetGlyph(row.state)
 	}
 
 	if !self.isSlow {
 		return ""
 	}
 
-	return style.Spinner(spinner.Activity.Frame(self.spinnerFrame))
+	return style.Spinner(spinner.Activity.GetFrame(self.spinnerFrame))
 }
 
 func getResultText(mark string, took time.Duration, timeLimit time.Duration, measuredText string) string {
 	waitedText := ""
 	if took >= patience {
-		waitedText = style.Spinner(util.CompactDuration(took))
+		waitedText = style.Spinner(util.FormatCompactDuration(took))
 		if timeLimit > 0 {
-			waitedText += style.Subtle("/" + util.CompactDuration(timeLimit))
+			waitedText += style.Subtle("/" + util.FormatCompactDuration(timeLimit))
 		}
 	}
 
 	return strutil.JoinNonEmpty(mark, waitedText, measuredText)
 }
 
-func Glyph(state RowState) string {
+func GetGlyph(state RowState) string {
 	switch state {
 	case Failed:
 		return style.Failure("✗")

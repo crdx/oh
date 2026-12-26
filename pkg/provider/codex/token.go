@@ -16,7 +16,7 @@ type Token = responses.Token
 
 type TokenSource = responses.TokenSource
 
-func Static(access string, accountID string) TokenSource {
+func BuildStatic(access string, accountID string) TokenSource {
 	return static{token: Token{Access: access, AccountID: accountID}}
 }
 
@@ -24,15 +24,15 @@ type static struct {
 	token Token
 }
 
-func (self static) Token() (Token, error) {
+func (self static) GetToken() (Token, error) {
 	return self.token, nil
 }
 
-func StoredCredentials() TokenSource {
-	return &credentialStore{path: CredentialsPath(), requests: req.New(authTimeout)}
+func OpenStoredCredentials() TokenSource {
+	return &credentialStore{path: GetCredentialsPath(), requests: req.New(authTimeout)}
 }
 
-func StoredCredentialsAt(path string) TokenSource {
+func OpenStoredCredentialsAt(path string) TokenSource {
 	return &credentialStore{path: path, requests: req.New(authTimeout)}
 }
 
@@ -43,7 +43,7 @@ type credentialStore struct {
 	credentials *Credentials
 }
 
-func (self *credentialStore) Token() (Token, error) {
+func (self *credentialStore) GetToken() (Token, error) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -56,7 +56,7 @@ func (self *credentialStore) Token() (Token, error) {
 		self.credentials = credentials
 	}
 
-	if stale(self.credentials) {
+	if isStale(self.credentials) {
 		if err := self.refresh(); err != nil {
 			return Token{}, err
 		}
@@ -85,7 +85,7 @@ func (self *credentialStore) refresh() error {
 var credentialSlot = oauth.Slot[Credentials]{
 	Provider:     "ChatGPT",
 	Field:        func(everyCredential *auth.Credentials) **Credentials { return &everyCredential.Codex },
-	IsStale:      stale,
+	IsStale:      isStale,
 	RefreshToken: func(credentials *Credentials) string { return credentials.Refresh },
 	Refresh:      refreshToken,
 	Inherit:      inherit,

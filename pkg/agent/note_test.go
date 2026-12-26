@@ -30,7 +30,7 @@ type formattedProvider struct {
 	notedProvider
 }
 
-func (self *formattedProvider) NoteFormat() agent.NoteFormat {
+func (self *formattedProvider) GetNoteFormat() agent.NoteFormat {
 	return self.format
 }
 
@@ -40,7 +40,7 @@ func (taggedNotes) Wrap(note agent.Note) string {
 	return agent.WrapNote(`context source="`+string(note.Kind)+`"`, note.Text)
 }
 
-func (taggedNotes) Rule() string {
+func (taggedNotes) GetRule() string {
 	return ""
 }
 

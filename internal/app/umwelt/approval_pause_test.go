@@ -28,7 +28,7 @@ type activePresence struct {
 	activeUntil time.Time
 }
 
-func (self *activePresence) IdleTime() (time.Duration, bool) {
+func (self *activePresence) GetIdleTime() (time.Duration, bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -54,7 +54,7 @@ func pausedApprovalStream(t *testing.T, isIdle bool) string {
 		go func() {
 			result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, fetchApproval("some page"))
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		self.onApprovalChange()
 
 		time.Sleep(approvalActive)
@@ -81,7 +81,7 @@ func TestGoldenAnApprovalCountsDownOnlyWhileThePersonIsIdle(t *testing.T) {
 	}
 
 	compareWithGolden(t, "approval-pause", ".ansi", passes)
-	compareWithGolden(t, "approval-pause", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "approval-pause", ".screen", showPasses(t, passes))
 }
 
 const (
@@ -113,7 +113,7 @@ func pausedBatchStream(t *testing.T, isBatched bool) string {
 		go func() {
 			firstResult <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, fetchApproval("first page"))
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		self.onApprovalChange()
 		secondResult := make(chan error, 1)
 		go func() {
@@ -167,7 +167,7 @@ func TestGoldenABatchLapsesOnlyOnceThePersonIsIdle(t *testing.T) {
 	}
 
 	compareWithGolden(t, "approval-pause-batch", ".ansi", passes)
-	compareWithGolden(t, "approval-pause-batch", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "approval-pause-batch", ".screen", showPasses(t, passes))
 }
 
 func TestKeypressesAndFocusChangesKeepAnApprovalFromLapsing(t *testing.T) {
@@ -188,14 +188,14 @@ func TestKeypressesAndFocusChangesKeepAnApprovalFromLapsing(t *testing.T) {
 		go func() {
 			result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, fetchApproval("some page"))
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		self.onApprovalChange()
 
 		const gap = approvalIdleGrace - 10*time.Second
 		presses := []key.Key{{Code: key.Up}, {Code: key.FocusOut}, {Code: key.FocusIn}}
 		for elapsed := time.Duration(0); elapsed < 2*permission.DefaultApprovalTimeout; elapsed += gap {
 			time.Sleep(gap)
-			self.handleKeypressAndShowInput(inputLine, history, presses[int(elapsed/gap)%len(presses)])
+			self.onKey(inputLine, history, presses[int(elapsed/gap)%len(presses)])
 			synctest.Wait()
 			select {
 			case err := <-result:

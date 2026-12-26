@@ -24,7 +24,7 @@ func loadWithSettings(t *testing.T, global string, settings ...string) (Config, 
 
 	sources := []Source{{Path: globalPath}, {Path: filepath.Join(workspaceDir, "oh.toml"), IsOverride: true}}
 	for _, setting := range settings {
-		sources = append(sources, CommandLineSetting(workspaceDir, setting))
+		sources = append(sources, BuildCommandLineSetting(workspaceDir, setting))
 	}
 	config, err := LoadSources(sources...)
 	return config, directory, err
@@ -42,7 +42,7 @@ func TestACommandLineSettingReplacesAConfiguredValue(t *testing.T) {
 	if got := string(settings.Defaults.Caps); got != "rwg" {
 		t.Errorf("got default capabilities %q", got)
 	}
-	if got := settings.CommandLineSettings(); !slices.Equal(got, []string{"ui.currency", "default.caps"}) {
+	if got := settings.ListCommandLineSettings(); !slices.Equal(got, []string{"ui.currency", "default.caps"}) {
 		t.Errorf("got command line settings %q", got)
 	}
 }
@@ -112,13 +112,13 @@ func TestACommandLineSettingKeepsTheRestOfACustomTool(t *testing.T) {
 	if notify.Concurrency != 2 {
 		t.Errorf("got concurrency %d", notify.Concurrency)
 	}
-	if notify.offered() {
+	if notify.isOffered() {
 		t.Error("still offered")
 	}
-	if _, err := settings.ToolGroups(); err != nil {
+	if _, err := settings.BuildToolGroups(); err != nil {
 		t.Errorf("got tool groups error %v", err)
 	}
-	if names := settings.CustomToolNames(); slices.Contains(names, "notify") {
+	if names := settings.ListCustomToolNames(); slices.Contains(names, "notify") {
 		t.Errorf("got custom tools %q", names)
 	}
 }
@@ -144,7 +144,7 @@ func loadSnippetLayers(t *testing.T, global string, workspace string, settings .
 
 	sources := []Source{{Path: globalPath}, {Path: workspacePath, IsOverride: true}}
 	for _, setting := range settings {
-		sources = append(sources, CommandLineSetting(workspaceDir, setting))
+		sources = append(sources, BuildCommandLineSetting(workspaceDir, setting))
 	}
 	config, err := LoadSources(sources...)
 	return config, directory, err
@@ -313,7 +313,7 @@ func TestACommandLineSettingNamesAnUnknownSetting(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	reports := settings.UnknownSettings()
+	reports := settings.ListUnknownSettings()
 	want := settingFlag + " ui.colour=red: " + fmt.Sprintf(tr.UnknownSettingNames, "ui.colour")
 	if !slices.Contains(reports, want) {
 		t.Errorf("got reports %q, want %q", reports, want)
@@ -329,7 +329,7 @@ func TestACommandLineSettingCannotChangeTheVersion(t *testing.T) {
 	if settings.Version != Format {
 		t.Errorf("got version %d, want %d", settings.Version, Format)
 	}
-	if got := settings.CommandLineSettings(); len(got) != 0 {
+	if got := settings.ListCommandLineSettings(); len(got) != 0 {
 		t.Errorf("got command line settings %q", got)
 	}
 }
@@ -341,7 +341,7 @@ func TestACommandLineSettingSurvivesAReload(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	settings, observer, err := observeSources(Source{Path: globalPath}, CommandLineSetting(directory, "ui.currency=GBP"))
+	settings, observer, err := observeSources(Source{Path: globalPath}, BuildCommandLineSetting(directory, "ui.currency=GBP"))
 	if err != nil {
 		t.Fatal(err)
 	}

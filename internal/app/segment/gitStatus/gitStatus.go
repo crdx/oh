@@ -92,7 +92,7 @@ func New(workspaceDir string, runner sandbox.ArgvRunner) segment.Factory {
 	}
 }
 
-func (self *state) NextRefresh(phase segment.Phase) time.Time {
+func (self *state) GetNextRefresh(phase segment.Phase) time.Time {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -107,11 +107,11 @@ func (self *state) NextRefresh(phase segment.Phase) time.Time {
 }
 
 func (self *state) Render(context segment.Context) string {
-	return self.Ladder(context)[0]
+	return self.BuildLadder(context)[0]
 }
 
-func (self *state) Ladder(segment.Context) []string {
-	gitDir := gitrepo.Dir(self.workspaceDir)
+func (self *state) BuildLadder(segment.Context) []string {
+	gitDir := gitrepo.ResolveDir(self.workspaceDir)
 	if gitDir == "" {
 		self.mutex.Lock()
 		self.tree, self.isFailed, self.isRead = tree{}, false, false
@@ -136,11 +136,11 @@ func (self *state) Ladder(segment.Context) []string {
 
 	switch {
 	case isFailed:
-		return fit.Ladder(style.Dim(tr.GitStatusFailure), "")
+		return fit.BuildLadder(style.Dim(tr.GitStatusFailure), "")
 	case !isRead:
 		return []string{""}
 	default:
-		return fit.Ladder(current.draw(), current.drawMark(), "")
+		return fit.BuildLadder(current.draw(), current.drawMark(), "")
 	}
 }
 
@@ -172,7 +172,7 @@ func readTree(runner sandbox.ArgvRunner, workspaceDir string, gitDir string) (tr
 	}
 
 	policy := sandbox.Policy{
-		Read:    append(readablePaths(workspaceDir, gitDir), userConfigPaths()...),
+		Read:    append(listReadablePaths(workspaceDir, gitDir), listUserConfigPaths()...),
 		Exec:    []string{binary},
 		Env:     []string{"LANG", "HOME", "XDG_CONFIG_HOME", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM"},
 		Timeout: readingTimeout,
@@ -188,20 +188,20 @@ func readTree(runner sandbox.ArgvRunner, workspaceDir string, gitDir string) (tr
 	}
 
 	current := parseStatus([]byte(result.Output))
-	current.operation = operationIn(gitDir)
+	current.operation = detectOperation(gitDir)
 
 	return current, nil
 }
 
-func readablePaths(workspaceDir string, gitDir string) []string {
+func listReadablePaths(workspaceDir string, gitDir string) []string {
 	paths := []string{filepath.Clean(workspaceDir)}
-	for _, path := range []string{gitDir, commonDir(gitDir)} {
+	for _, path := range []string{gitDir, resolveCommonDir(gitDir)} {
 		if path == "" || !filepath.IsAbs(path) {
 			continue
 		}
 		path = filepath.Clean(path)
 		if _, err := os.Stat(path); err != nil || slices.ContainsFunc(paths, func(root string) bool {
-			_, isBeneath := pathutil.RelativeTo(root, path)
+			_, isBeneath := pathutil.ResolveRelativeTo(root, path)
 			return isBeneath
 		}) {
 			continue
@@ -211,7 +211,7 @@ func readablePaths(workspaceDir string, gitDir string) []string {
 	return paths
 }
 
-func userConfigPaths() []string {
+func listUserConfigPaths() []string {
 	var candidates []string
 	configHome := os.Getenv("XDG_CONFIG_HOME")
 	if home, err := os.UserHomeDir(); err == nil {
@@ -244,7 +244,7 @@ func userConfigPaths() []string {
 	return paths
 }
 
-func commonDir(gitDir string) string {
+func resolveCommonDir(gitDir string) string {
 	pointer, err := os.ReadFile(filepath.Join(gitDir, "commondir")) //nolint:gosec // the repository's own metadata
 	if err != nil {
 		return ""
@@ -293,7 +293,7 @@ func parseDivergence(counts string) (int, int) {
 	return ahead, behind
 }
 
-func operationIn(gitDir string) string {
+func detectOperation(gitDir string) string {
 	for _, operation := range operations {
 		if _, err := os.Stat(filepath.Join(gitDir, operation.marker)); err == nil {
 			return operation.label

@@ -73,11 +73,11 @@ func (self *guardedProvider) Configure(systemPrompt string, tools []tool.Definit
 	self.provider.Configure(systemPrompt, tools)
 }
 
-func (self *guardedProvider) NoteFormat() agent.NoteFormat {
+func (self *guardedProvider) GetNoteFormat() agent.NoteFormat {
 	return agent.NoteFormatOf(self.provider)
 }
 
-func (self *guardedProvider) Guidance() string {
+func (self *guardedProvider) GetGuidance() string {
 	return agent.GuidanceOf(self.provider)
 }
 
@@ -101,8 +101,8 @@ func (self *guardedProvider) Send(ctx context.Context, yield agent.Yield) (agent
 	storedCache := self.refreshIfDue(ctx)
 	if !self.settings.CanRetryLimitedSend && !self.settings.IsQuotaExempt {
 		storedCache = self.refreshForRetry(ctx, storedCache)
-		if windows := activeLimitedWindows(storedCache.Windows, self.settings.ModelName, self.settings.Now()); len(windows) > 0 {
-			return agent.Reply{}, limitedError(self.settings.ProviderName, windows, self.settings.Now())
+		if windows := filterActiveLimitedWindows(storedCache.Windows, self.settings.ModelName, self.settings.Now()); len(windows) > 0 {
+			return agent.Reply{}, buildLimitedError(self.settings.ProviderName, windows, self.settings.Now())
 		}
 	}
 
@@ -113,7 +113,7 @@ func (self *guardedProvider) Send(ctx context.Context, yield agent.Yield) (agent
 			return reply, learnedLimit
 		}
 		if err == nil && self.settings.CanRetryLimitedSend && !self.settings.IsQuotaExempt &&
-			len(activeLimitedWindows(storedCache.Windows, self.settings.ModelName, self.settings.Now())) > 0 {
+			len(filterActiveLimitedWindows(storedCache.Windows, self.settings.ModelName, self.settings.Now())) > 0 {
 			if storeErr := self.clearLimit(); storeErr != nil {
 				return reply, fmt.Errorf("share provider usage: %w", storeErr)
 			}
@@ -155,12 +155,12 @@ func (self *guardedProvider) limitAfterRefusal(ctx context.Context, err error) e
 	})
 
 	storedCache := self.store.read()
-	windows := activeLimitedWindows(storedCache.Windows, self.settings.ModelName, self.settings.Now())
+	windows := filterActiveLimitedWindows(storedCache.Windows, self.settings.ModelName, self.settings.Now())
 	if len(windows) == 0 {
 		return nil
 	}
 
-	return limitedError(self.settings.ProviderName, windows, self.settings.Now())
+	return buildLimitedError(self.settings.ProviderName, windows, self.settings.Now())
 }
 
 func (self *guardedProvider) clearLimit() error {
@@ -189,7 +189,7 @@ func (self *guardedProvider) recordLimit(windows []agent.UsageWindow) error {
 		storedCache.Windows = slices.Clone(windows)
 		storedCache.Probe = &probeState{
 			AttemptedAt: now,
-			NextAt:      now.Add(probeDelay(defaultProbeInterval, self.settings.CachePath, now)),
+			NextAt:      now.Add(calculateProbeDelay(defaultProbeInterval, self.settings.CachePath, now)),
 		}
 
 		return nil
@@ -198,13 +198,13 @@ func (self *guardedProvider) recordLimit(windows []agent.UsageWindow) error {
 
 func (self *guardedProvider) refreshIfDue(ctx context.Context) cache {
 	storedCache := self.store.read()
-	if ctx.Err() != nil || self.prober == nil || !probeIsDue(storedCache, self.settings.ModelName, self.settings.Now()) {
+	if ctx.Err() != nil || self.prober == nil || !isProbeDue(storedCache, self.settings.ModelName, self.settings.Now()) {
 		return storedCache
 	}
 
 	_, _ = self.store.tryUpdate(func(currentCache *cache) error {
 		now := self.settings.Now()
-		if !probeIsDue(*currentCache, self.settings.ModelName, now) {
+		if !isProbeDue(*currentCache, self.settings.ModelName, now) {
 			return nil
 		}
 
@@ -246,10 +246,10 @@ func (self *guardedProvider) updateFromProbe(ctx context.Context, storedCache *c
 		if storedCache.Probe != nil {
 			failures = storedCache.Probe.Failures + 1
 		}
-		wait := failedProbeDelay(err, failures)
+		wait := calculateFailedProbeDelay(err, failures)
 		storedCache.Probe = &probeState{
 			AttemptedAt: now,
-			NextAt:      now.Add(probeDelay(wait, self.settings.CachePath, now)),
+			NextAt:      now.Add(calculateProbeDelay(wait, self.settings.CachePath, now)),
 			NextRetryAt: now.Add(retryProbeDelay(err)),
 			Failures:    failures,
 			Failure:     err.Error(),
@@ -260,7 +260,7 @@ func (self *guardedProvider) updateFromProbe(ctx context.Context, storedCache *c
 
 	storedCache.Probe = &probeState{
 		AttemptedAt: now,
-		NextAt:      now.Add(probeDelay(probeInterval(probe), self.settings.CachePath, now)),
+		NextAt:      now.Add(calculateProbeDelay(resolveProbeInterval(probe), self.settings.CachePath, now)),
 		NextRetryAt: now.Add(retryProbeInterval),
 	}
 	applyProbe(storedCache, probe, now)
@@ -303,8 +303,8 @@ func applyProbe(storedCache *cache, probe agent.UsageProbe, now time.Time) {
 	storedCache.FetchedAt = now
 }
 
-func probeIsDue(storedCache cache, modelName string, now time.Time) bool {
-	if len(activeLimitedWindows(storedCache.Windows, modelName, now)) == 0 {
+func isProbeDue(storedCache cache, modelName string, now time.Time) bool {
+	if len(filterActiveLimitedWindows(storedCache.Windows, modelName, now)) == 0 {
 		return false
 	}
 
@@ -312,7 +312,7 @@ func probeIsDue(storedCache cache, modelName string, now time.Time) bool {
 }
 
 func retryProbeIsDue(storedCache cache, modelName string, now time.Time) bool {
-	if len(activeLimitedWindows(storedCache.Windows, modelName, now)) == 0 {
+	if len(filterActiveLimitedWindows(storedCache.Windows, modelName, now)) == 0 {
 		return false
 	}
 
@@ -328,7 +328,7 @@ func retryProbeDelay(err error) time.Duration {
 	return wait
 }
 
-func failedProbeDelay(err error, failures int) time.Duration {
+func calculateFailedProbeDelay(err error, failures int) time.Duration {
 	wait := defaultProbeInterval
 	for range min(failures-1, 2) {
 		wait *= 2
@@ -342,7 +342,7 @@ func failedProbeDelay(err error, failures int) time.Duration {
 	return wait
 }
 
-func probeDelay(wait time.Duration, path string, at time.Time) time.Duration {
+func calculateProbeDelay(wait time.Duration, path string, at time.Time) time.Duration {
 	spread := wait / probeJitterDivisor
 	if spread <= 0 {
 		return wait
@@ -373,10 +373,10 @@ func IsSelectionAvailable(path string, modelName string, now time.Time) bool {
 		return true
 	}
 
-	return len(activeLimitedWindows(newCacheStore(path).read().Windows, modelName, now)) == 0
+	return len(filterActiveLimitedWindows(newCacheStore(path).read().Windows, modelName, now)) == 0
 }
 
-func activeLimitedWindows(
+func filterActiveLimitedWindows(
 	windows []agent.UsageWindow, modelName string, now time.Time,
 ) []agent.UsageWindow {
 	modelName = strings.ToLower(modelName)
@@ -393,7 +393,7 @@ func activeLimitedWindows(
 	return limitedWindows
 }
 
-func limitedError(providerName string, windows []agent.UsageWindow, now time.Time) error {
+func buildLimitedError(providerName string, windows []agent.UsageWindow, now time.Time) error {
 	message := providerName + " usage is limited"
 	var latestReset time.Time
 	for _, window := range windows {

@@ -32,7 +32,7 @@ type drawing struct {
 	choices  string
 }
 
-func (self drawing) rows() []string {
+func (self drawing) joinRows() []string {
 	rows := slices.Concat(self.label, self.intent)
 	if len(self.body) > 0 {
 		rows = append(rows, "")
@@ -41,7 +41,7 @@ func (self drawing) rows() []string {
 	return append(rows, "", self.choices)
 }
 
-func (self drawing) pinnedRows() int {
+func (self drawing) countPinnedRows() int {
 	rows := len(self.label) + len(self.intent)
 	if len(self.body) > 0 {
 		rows++
@@ -49,8 +49,8 @@ func (self drawing) pinnedRows() int {
 	return rows
 }
 
-func (self *Control) Heading(at time.Time) string {
-	countdown := self.countdown(at)
+func (self *Control) FormatHeading(at time.Time) string {
+	countdown := self.getCountdown(at)
 	if countdown.TimeLeft <= 0 {
 		return ""
 	}
@@ -59,25 +59,25 @@ func (self *Control) Heading(at time.Time) string {
 	if countdown.IsPaused {
 		text = tr.PausedCountdown
 	}
-	timeLeft := util.CompactDuration((countdown.TimeLeft + time.Second - 1).Truncate(time.Second))
+	timeLeft := util.FormatCompactDuration((countdown.TimeLeft + time.Second - 1).Truncate(time.Second))
 	return style.Subtle(fmt.Sprintf(text, timeLeft))
 }
 
-func (self *Control) Rows(columns int) []string {
+func (self *Control) RenderRows(columns int) []string {
 	if self.request == nil {
 		return nil
 	}
-	return self.draw(columns).rows()
+	return self.draw(columns).joinRows()
 }
 
 func (self *Control) Show(screen *output.Screen, rows []string, lastRow int) {
-	picture := self.draw(screen.Columns())
-	firstRow := lastRow - (len(picture.rows()) - 1)
+	picture := self.draw(screen.GetColumns())
+	firstRow := lastRow - (len(picture.joinRows()) - 1)
 	if self.editor != nil {
 		self.scroll = max(len(picture.body)-2-picture.caretRow, 0)
 	}
-	self.scroll = screen.InertFooter(rows, lastRow, output.Pins{
-		Head:          firstRow + picture.pinnedRows(),
+	self.scroll = screen.DrawInertFooter(rows, lastRow, output.Pins{
+		Head:          firstRow + picture.countPinnedRows(),
 		Tail:          len(rows) - lastRow + 1,
 		YieldingStart: firstRow + len(picture.label),
 		YieldingRows:  len(picture.intent),
@@ -134,30 +134,30 @@ func drawDetail(detail string, language string, columns int) []string {
 		return nil
 	}
 
-	mark, markStyle := call.ToolMark(language)
+	mark, markStyle := call.GetToolMark(language)
 	if mark == "" {
 		mark, markStyle = detailGutter, style.Subject
 	}
 	if language == shellLanguage {
-		detail = markdown.HighlightURLs(strings.Join(bashlayout.Lines(detail, columns-style.Width(mark)-1), "\n"))
+		detail = markdown.HighlightURLs(strings.Join(bashlayout.LayOutLines(detail, columns-style.MeasureWidth(mark)-1), "\n"))
 	}
-	return call.GutterRows(markStyle(mark), strings.Split(detail, "\n"), max(columns, 1))
+	return call.RenderGutterRows(markStyle(mark), strings.Split(detail, "\n"), max(columns, 1))
 }
 
 func drawField(labelStyle style.Style, name string, value string, editor *edit.Input, columns int) ([]string, int) {
 	label := width.Elide(strutil.Flatten(name), max(columns/2, 1)) + ":"
-	indent := style.Width(label) + 1
+	indent := style.MeasureWidth(label) + 1
 	room := max(columns-indent, 1)
 
 	var lines []string
 	caretRow := 0
 	if editor == nil {
-		for line := range strings.SplitSeq(edit.Drawable(value), "\n") {
+		for line := range strings.SplitSeq(edit.MakeDrawable(value), "\n") {
 			lines = append(lines, width.Wrap(line, room)...)
 		}
 	} else {
 		var caretColumn int
-		lines, caretRow, caretColumn = editor.Layout(room)
+		lines, caretRow, caretColumn = editor.LayOut(room)
 		lines[caretRow] = withCaret(lines[caretRow], caretColumn)
 	}
 
@@ -184,7 +184,7 @@ func withCaret(row string, column int) string {
 
 func (self *Control) drawChoices(columns int) string {
 	var labels []string
-	for _, choice := range self.request.Prompt.choices() {
+	for _, choice := range self.request.Prompt.listChoices() {
 		if choice == self.cursor && self.editor == nil {
 			labels = append(labels, style.ChosenRow("["+choice.String()+"]"))
 		} else {
@@ -193,9 +193,9 @@ func (self *Control) drawChoices(columns int) string {
 	}
 
 	choices := strings.Join(labels, choiceGap)
-	if style.Width(choices) <= columns {
+	if style.MeasureWidth(choices) <= columns {
 		return choices
 	}
-	return width.Elide(labels[self.cursor], max(columns-style.Width(choiceNavigationHint), 1)) +
+	return width.Elide(labels[self.cursor], max(columns-style.MeasureWidth(choiceNavigationHint), 1)) +
 		width.Elide(style.Subtle(choiceNavigationHint), max(columns-1, 0))
 }

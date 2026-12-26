@@ -14,7 +14,7 @@ type extraRevocations struct {
 	keys    []string
 }
 
-func (self *extraRevocations) Targets() []revocation.Target { return slices.Clone(self.targets) }
+func (self *extraRevocations) ListTargets() []revocation.Target { return slices.Clone(self.targets) }
 
 func (self *extraRevocations) Revoke(key string) (revocation.Result, error) {
 	self.keys = append(self.keys, key)
@@ -25,7 +25,7 @@ func (self *extraRevocations) Revoke(key string) (revocation.Result, error) {
 func TestRevokeAcceptsRegisteredSourcesWithoutPathsOrPorts(t *testing.T) {
 	source := &extraRevocations{targets: []revocation.Target{{Key: "sample", Description: "another kind"}}}
 	registry := newCommandRegistry(t, commandEnvironment{revocations: []revocation.Source{source}})
-	choices := registry.Completions("/revoke ")
+	choices := registry.ListCompletions("/revoke ")
 	if len(choices) != 1 || choices[0].Text != "/revoke sample" || choices[0].Description != source.targets[0].Description {
 		t.Fatalf("lost the source description: %+v", choices)
 	}
@@ -40,7 +40,7 @@ func TestRevokeAcceptsRegisteredSourcesWithoutPathsOrPorts(t *testing.T) {
 	if !slices.Equal(source.keys, []string{"sample"}) || len(context.events) != 1 || context.success != "Removed." {
 		t.Fatalf("source result was lost: %v, %+v", source.keys, context)
 	}
-	if choices := registry.Completions("/revoke "); len(choices) != 0 {
+	if choices := registry.ListCompletions("/revoke "); len(choices) != 0 {
 		t.Errorf("offered stale choices: %+v", choices)
 	}
 	if err := invocation.Command.Run(context, invocation.Arguments); err == nil || len(source.keys) != 1 {

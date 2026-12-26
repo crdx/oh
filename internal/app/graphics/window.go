@@ -2,7 +2,7 @@ package graphics
 
 import "strings"
 
-func HiddenPictureTransmissions(hiddenRows []string, visibleRows []string) string {
+func CollectHiddenPictureTransmissions(hiddenRows []string, visibleRows []string) string {
 	var transmissions strings.Builder
 	var visibleText string
 

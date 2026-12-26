@@ -42,8 +42,8 @@ func New(now func() time.Time) segment.Factory {
 	}
 }
 
-func (self state) NextRefresh(phase segment.Phase) time.Time {
-	return schedule.NextTick(phase.At, self.granularity)
+func (self state) GetNextRefresh(phase segment.Phase) time.Time {
+	return schedule.CalculateNextTick(phase.At, self.granularity)
 }
 
 func (self state) Render(segment.Context) string {

@@ -66,12 +66,12 @@ func awaitPathRefListing(t *testing.T, self *App, inputLine *edit.Input) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("the listing never arrived")
 	}
-	self.receiveTriggerChange()
+	self.onTriggerChange()
 	self.syncCompleter(inputLine)
 }
 
 func selectedPathRef(self *App) string {
-	selected, _ := self.completer.Selected()
+	selected, _ := self.completer.GetSelected()
 	return selected.Label
 }
 
@@ -82,7 +82,7 @@ func TestTypingTheSigilListsTheWorkspace(t *testing.T) {
 	if !self.completer.IsOpen() {
 		t.Fatal("the dropdown did not open")
 	}
-	if rows := self.completer.Rows(80, dropdown.MaxRows); len(rows) != 1 || style.Plain(rows[0]) != "  listing files…" {
+	if rows := self.completer.RenderRows(80, dropdown.MaxRows); len(rows) != 1 || style.Strip(rows[0]) != "  listing files…" {
 		t.Errorf("drew %q before the listing arrived", rows)
 	}
 
@@ -103,7 +103,7 @@ func TestChoosingAFileCompletesItAndClosesTheDropdown(t *testing.T) {
 	}
 
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "look at @internal/app/umwelt/app.go " {
+	if got := inputLine.GetText(); got != "look at @internal/app/umwelt/app.go " {
 		t.Errorf("completed to %q", got)
 	}
 	if self.completer.IsOpen() {
@@ -116,10 +116,10 @@ func TestTabWithNoOrdinaryMatchesSearchesIgnoredFiles(t *testing.T) {
 	typeIntoPathRef(t, self, inputLine, "look at @localenv")
 	awaitPathRefListing(t, self, inputLine)
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "look at @!localenv" {
+	if got := inputLine.GetText(); got != "look at @!localenv" {
 		t.Fatalf("tab changed the input to %q", got)
 	}
-	if rows := self.completer.Rows(80, dropdown.MaxRows); style.Plain(rows[0]) != "  listing ignored files…" {
+	if rows := self.completer.RenderRows(80, dropdown.MaxRows); style.Strip(rows[0]) != "  listing ignored files…" {
 		t.Errorf("drew %q while searching", rows)
 	}
 	awaitPathRefListing(t, self, inputLine)
@@ -127,7 +127,7 @@ func TestTabWithNoOrdinaryMatchesSearchesIgnoredFiles(t *testing.T) {
 		t.Fatalf("selected %q", got)
 	}
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "look at @config/local.env " {
+	if got := inputLine.GetText(); got != "look at @config/local.env " {
 		t.Errorf("completed to %q", got)
 	}
 }
@@ -145,13 +145,13 @@ func TestTabWaitsForTheOrdinaryListingBeforeSwitchingScopes(t *testing.T) {
 	self.completer = trigger.New(pathref.NewSourceWithIgnored(ordinary, ignored))
 	typeIntoPathRef(t, self, inputLine, "@localenv")
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "@localenv" {
+	if got := inputLine.GetText(); got != "@localenv" {
 		t.Errorf("tab changed the input before listing: %q", got)
 	}
 	close(listingArrives)
 	awaitPathRefListing(t, self, inputLine)
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "@!localenv" {
+	if got := inputLine.GetText(); got != "@!localenv" {
 		t.Errorf("tab changed the input after listing to %q", got)
 	}
 }
@@ -168,7 +168,7 @@ func TestTabDoesNotSwitchScopesAfterTheOrdinaryListingFails(t *testing.T) {
 	typeIntoPathRef(t, self, inputLine, "@localenv")
 	awaitPathRefListing(t, self, inputLine)
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "@localenv" {
+	if got := inputLine.GetText(); got != "@localenv" {
 		t.Errorf("tab changed the input after a listing failure to %q", got)
 	}
 }
@@ -187,7 +187,7 @@ func TestAnIgnoredQueryListsOnlyIgnoredFilesAndInsertsAnOrdinaryReference(t *tes
 	typeIntoPathRef(t, self, inputLine, "look at @")
 	awaitPathRefListing(t, self, inputLine)
 	typeIntoPathRef(t, self, inputLine, "!localenv")
-	if rows := self.completer.Rows(80, dropdown.MaxRows); len(rows) == 0 || style.Plain(rows[0]) != "  listing ignored files…" {
+	if rows := self.completer.RenderRows(80, dropdown.MaxRows); len(rows) == 0 || style.Strip(rows[0]) != "  listing ignored files…" {
 		t.Errorf("drew %q before the ignored listing arrived", rows)
 	}
 	close(listingArrives)
@@ -196,7 +196,7 @@ func TestAnIgnoredQueryListsOnlyIgnoredFilesAndInsertsAnOrdinaryReference(t *tes
 		t.Fatalf("selected %q", got)
 	}
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "look at @config/local.env " {
+	if got := inputLine.GetText(); got != "look at @config/local.env " {
 		t.Errorf("completed to %q", got)
 	}
 	if self.completer.IsOpen() {
@@ -210,7 +210,7 @@ func TestAnIgnoredQueryCannotChooseAnOrdinaryPath(t *testing.T) {
 	awaitPathRefListing(t, self, inputLine)
 	typeIntoPathRef(t, self, inputLine, "!README")
 	awaitPathRefListing(t, self, inputLine)
-	if rows := self.completer.Rows(80, dropdown.MaxRows); style.Plain(rows[0]) != "  no matching ignored paths" {
+	if rows := self.completer.RenderRows(80, dropdown.MaxRows); style.Strip(rows[0]) != "  no matching ignored paths" {
 		t.Errorf("drew %q for an ordinary path", rows)
 	}
 }
@@ -222,7 +222,7 @@ func TestTabOnAnIgnoredQueryWithNoMatchesDoesNotCycleBack(t *testing.T) {
 	typeIntoPathRef(t, self, inputLine, "!README")
 	awaitPathRefListing(t, self, inputLine)
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "@!README" {
+	if got := inputLine.GetText(); got != "@!README" {
 		t.Errorf("tab changed an unmatched ignored query to %q", got)
 	}
 }
@@ -232,7 +232,7 @@ func TestNoMatchTabPreservesAnExistingQuote(t *testing.T) {
 	typeIntoPathRef(t, self, inputLine, `@"private caches`)
 	awaitPathRefListing(t, self, inputLine)
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != `@!"private caches` {
+	if got := inputLine.GetText(); got != `@!"private caches` {
 		t.Fatalf("tab changed quoted input to %q", got)
 	}
 	awaitPathRefListing(t, self, inputLine)
@@ -251,14 +251,14 @@ func TestChoosingAnIgnoredDirectoryKeepsItsScopeAcrossQuotes(t *testing.T) {
 		t.Fatalf("selected %q", got)
 	}
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != `@!"private caches/` {
+	if got := inputLine.GetText(); got != `@!"private caches/` {
 		t.Fatalf("completed to %q", got)
 	}
 	if got := selectedPathRef(self); got != "private caches/local data.txt" {
 		t.Fatalf("selected %q inside the ignored directory", got)
 	}
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != `@"private caches/local data.txt" ` {
+	if got := inputLine.GetText(); got != `@"private caches/local data.txt" ` {
 		t.Errorf("completed to %q", got)
 	}
 }
@@ -286,7 +286,7 @@ func TestChoosingAFileBeforeASpaceAddsNoSpace(t *testing.T) {
 
 	typeIntoPathRef(t, self, inputLine, "READ")
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "@README.md then" {
+	if got := inputLine.GetText(); got != "@README.md then" {
 		t.Errorf("completed to %q", got)
 	}
 	if self.completer.IsOpen() {
@@ -304,7 +304,7 @@ func TestRecallingAPathReferenceOpensNothingUntilTab(t *testing.T) {
 
 	self.apply(inputLine, history, key.Key{Code: key.Up})
 	self.syncCompleter(inputLine)
-	if got := inputLine.Text(); got != "look at @READ" {
+	if got := inputLine.GetText(); got != "look at @READ" {
 		t.Fatalf("recalled %q", got)
 	}
 	if self.completer.IsOpen() {
@@ -313,7 +313,7 @@ func TestRecallingAPathReferenceOpensNothingUntilTab(t *testing.T) {
 
 	self.apply(inputLine, history, tabKey)
 	awaitPathRefListing(t, self, inputLine)
-	if got := inputLine.Text(); got != "look at @READ" {
+	if got := inputLine.GetText(); got != "look at @READ" {
 		t.Errorf("tab changed the input to %q", got)
 	}
 	if got := selectedPathRef(self); got != "README.md" {
@@ -329,7 +329,7 @@ func TestTabAwayFromAPathReferenceIsLeftToTheInput(t *testing.T) {
 	if self.completer.IsOpen() {
 		t.Error("tab away from a path reference opened the dropdown")
 	}
-	if got := inputLine.Text(); got != "@go plain    " {
+	if got := inputLine.GetText(); got != "@go plain    " {
 		t.Errorf("tab changed the input to %q", got)
 	}
 }
@@ -345,7 +345,7 @@ func TestChoosingADirectoryKeepsListingItsContents(t *testing.T) {
 	}
 
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "@internal/app/umwelt/" {
+	if got := inputLine.GetText(); got != "@internal/app/umwelt/" {
 		t.Errorf("completed to %q", got)
 	}
 	if !self.completer.IsOpen() {
@@ -365,7 +365,7 @@ func TestTabChoosesTheSelectedPath(t *testing.T) {
 
 	chosen := selectedPathRef(self)
 	pressForPathRef(self, inputLine, tabKey)
-	if got := inputLine.Text(); got != "@"+chosen+" " {
+	if got := inputLine.GetText(); got != "@"+chosen+" " {
 		t.Errorf("tab completed %q to %q", chosen, got)
 	}
 	if self.completer.IsOpen() {
@@ -422,8 +422,8 @@ func TestTheDropdownDrawsOnlyTheMatchingPaths(t *testing.T) {
 	typeIntoPathRef(t, self, inputLine, "@READ")
 	awaitPathRefListing(t, self, inputLine)
 
-	rows := self.completer.Rows(80, dropdown.MaxRows)
-	if len(rows) != 1 || style.Plain(rows[0]) != "› README.md" {
+	rows := self.completer.RenderRows(80, dropdown.MaxRows)
+	if len(rows) != 1 || style.Strip(rows[0]) != "› README.md" {
 		t.Errorf("drew %q", rows)
 	}
 }
@@ -553,7 +553,7 @@ func (self *pathRefRig) revealQueue() {
 
 func (self *pathRefRig) press(keypresses ...key.Key) {
 	for _, keypress := range keypresses {
-		self.app.handleKeypressAndShowInput(self.input, self.history, keypress)
+		self.app.onKey(self.input, self.history, keypress)
 	}
 }
 
@@ -616,7 +616,7 @@ func (self *pathRefRig) nextListingArrives() {
 	case <-time.After(5 * time.Second):
 		self.t.Fatal("the listing never arrived")
 	}
-	self.app.receiveTriggerChange()
+	self.app.onTriggerChange()
 	self.show()
 }
 
@@ -766,7 +766,7 @@ func pathRefScenarios(t *testing.T) map[string]pathRefScenario {
 			}
 		}),
 		"24 a short terminal beneath the conversation": at(60, 8, func(rig *pathRefRig) {
-			rig.app.screen.Line("said before")
+			rig.app.screen.DrawLine("said before")
 			rig.typeAndList("@")
 		}),
 		"25 a short terminal beneath a queued message": {
@@ -1145,7 +1145,7 @@ func TestGoldenPathRefsDrawWhatTheyDrewBefore(t *testing.T) {
 	shownAt := map[string]func() string{}
 	for name, scenario := range scenarios {
 		shownAt[name] = func() string {
-			return shown(t, passes[name](), scenario.columns)
+			return show(t, passes[name](), scenario.columns)
 		}
 	}
 
@@ -1256,7 +1256,7 @@ func TestChoosingAfterAFallbackLeavesTheScreenAsAFreshDrawWould(t *testing.T) {
 
 	fresh := newPathRefRig(t, pathRefScenario{columns: replayColumns, lines: replayLines})
 	fresh.app.completer = nil
-	fresh.input.SetText(rig.input.Text())
+	fresh.input.SetText(rig.input.GetText())
 	fresh.show()
 
 	requireSameVisibleScreenInColumns(
@@ -1279,7 +1279,7 @@ func requireAClosedDropdownLeavesNothing(
 
 	fresh := newPathRefRig(t, pathRefScenario{columns: replayColumns, lines: replayLines})
 	fresh.app.completer = nil
-	fresh.input.SetText(rig.input.Text())
+	fresh.input.SetText(rig.input.GetText())
 	fresh.show()
 
 	requireSameVisibleScreenInColumns(

@@ -28,12 +28,12 @@ func weather(callCount *int) tool.Tool {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up")},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
 		},
 		func(args params) tool.CallRendering {
 			return tool.CallRendering{Subject: args.City, Qualifier: ""}
 		},
-	).Plain(func(_ context.Context, args params) (string, error) {
+	).RunPlain(func(_ context.Context, args params) (string, error) {
 		*callCount++
 		return "raining in " + args.City, nil
 	})
@@ -56,7 +56,7 @@ func providers() []speaker {
 			connect: func(t *testing.T, address string) agent.Provider {
 				t.Helper()
 
-				client, err := codex.New(codex.Static("token", "account"), "fake", "high")
+				client, err := codex.New(codex.BuildStatic("token", "account"), "fake", "high")
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -86,7 +86,7 @@ func providers() []speaker {
 			connect: func(t *testing.T, address string) agent.Provider {
 				t.Helper()
 
-				client, err := anthropic.New(anthropic.Static("token"), "fake", "high", 128_000)
+				client, err := anthropic.New(anthropic.BuildStatic("token"), "fake", "high", 128_000)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -121,7 +121,7 @@ func standUp(t *testing.T, scenario *sim.Scenario, provider speaker) (*sim.Endpo
 
 	t.Cleanup(server.Close)
 
-	return endpoint, endpoint.Addresses(server.URL)[provider.format]
+	return endpoint, endpoint.ListAddresses(server.URL)[provider.format]
 }
 
 func newAgent(t *testing.T, provider speaker, address string, tools []tool.Tool) *agent.Agent {
@@ -177,7 +177,7 @@ func TestTheScenarioIsPlayedOneTurnPerRequest(t *testing.T) {
 				t.Errorf("expected the tool to run once, ran %d times", callCount)
 			}
 
-			askedRequests := endpoint.Requests()
+			askedRequests := endpoint.GetRequests()
 			if len(askedRequests) != 2 {
 				t.Fatalf("expected two requests, got %d", len(askedRequests))
 			}
@@ -306,7 +306,7 @@ func TestAFailedTurnIsReported(t *testing.T) {
 				t.Fatal("expected the failure to be reported")
 			}
 
-			if failure := agent.FailureFrom(err); failure.Message != "the model is overloaded" {
+			if failure := agent.BuildFailure(err); failure.Message != "the model is overloaded" {
 				t.Errorf("expected the endpoint's own words, got %+v", *failure)
 			}
 		})
@@ -367,7 +367,7 @@ func TestATruncatedStreamIsAskedAgainAndFinishes(t *testing.T) {
 				t.Errorf("expected the answer to carry on where it stopped, got %q", answer)
 			}
 
-			if asked := len(endpoint.Requests()); asked != 2 {
+			if asked := len(endpoint.GetRequests()); asked != 2 {
 				t.Errorf("expected the request to be made twice, got %d", asked)
 			}
 		})
@@ -437,7 +437,7 @@ func TestAModelListingAnswersEveryProvider(t *testing.T) {
 				t.Fatal("expected the provider to list its models")
 			}
 
-			models, err := lister.Models(t.Context())
+			models, err := lister.ListModels(t.Context())
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
@@ -544,7 +544,7 @@ func TestARawErrorEventIsReportedAsJSON(t *testing.T) {
 		}},
 	}
 
-	client, err := codex.New(codex.Static("token", "account"), "fake", "high")
+	client, err := codex.New(codex.BuildStatic("token", "account"), "fake", "high")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -594,7 +594,7 @@ func TestEachApiIsAnsweredWhereverItsPathStands(t *testing.T) {
 			t.Cleanup(server.Close)
 
 			client, err := opencodego.New(
-				endpoint.Addresses(server.URL)[sim.Completions],
+				endpoint.ListAddresses(server.URL)[sim.Completions],
 				"token",
 				scenario.Model,
 				agent.Wire(scenario.Wire),
@@ -614,7 +614,7 @@ func TestEachApiIsAnsweredWhereverItsPathStands(t *testing.T) {
 				t.Errorf("expected the scenario's answer, got %q", answer)
 			}
 
-			if askedRequests := endpoint.Requests(); len(askedRequests) != 1 || askedRequests[0].API != wire {
+			if askedRequests := endpoint.GetRequests(); len(askedRequests) != 1 || askedRequests[0].API != wire {
 				t.Errorf("expected one request through %s, got %+v", wire, askedRequests)
 			}
 		})
@@ -634,7 +634,7 @@ func carries(input []sim.Entry, kind string) bool {
 func TestAStrictEndpointRefusesARequestNoRealOneWouldTake(t *testing.T) {
 	server := httptest.NewServer(sim.New(conversation))
 	t.Cleanup(server.Close)
-	addresses := sim.New(conversation).Addresses(server.URL)
+	addresses := sim.New(conversation).ListAddresses(server.URL)
 
 	system := `[{"role":"system","content":"You are a helpful assistant"}]`
 	for name, testCase := range map[string]struct {

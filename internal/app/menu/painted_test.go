@@ -54,7 +54,7 @@ func TestGoldenWhatAMenuPaintsMatchesTheGolden(t *testing.T) {
 	var output strings.Builder
 
 	for _, frame := range frames {
-		fmt.Fprintf(&output, "=== %s ===\n%s\n", frame.name, strutil.VisibleEscapes(
+		fmt.Fprintf(&output, "=== %s ===\n%s\n", frame.name, strutil.ShowEscapes(
 			Paint(paintedRows(), frame.room, frame.height, frame.cursor, frame.query),
 		))
 	}
@@ -85,7 +85,7 @@ func TestGoldenTheCompleteMenuLifecycleMatchesTheGolden(t *testing.T) {
 		t.Errorf("chose row %d, want 2", chosen)
 	}
 
-	golden.Assert(t, "lifecycle.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "lifecycle.ansi", strutil.ShowEscapes(output.String()))
 }
 
 func TestGoldenAMenuOpeningPastRowsThatCannotBeChosenMatchesTheGolden(t *testing.T) {
@@ -110,7 +110,7 @@ func TestGoldenAMenuOpeningPastRowsThatCannotBeChosenMatchesTheGolden(t *testing
 		t.Errorf("chose row %d, want 2", chosen)
 	}
 
-	golden.Assert(t, "reached.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "reached.ansi", strutil.ShowEscapes(output.String()))
 }
 
 func TestGoldenTheCompleteRemovalLifecycleMatchesTheGolden(t *testing.T) {
@@ -155,7 +155,7 @@ func TestGoldenTheCompleteRemovalLifecycleMatchesTheGolden(t *testing.T) {
 		t.Errorf("got the rows removed as %v", rows.removed)
 	}
 
-	golden.Assert(t, "removal.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "removal.ansi", strutil.ShowEscapes(output.String()))
 }
 
 func TestGoldenTheCompletePreviewLifecycleMatchesTheGolden(t *testing.T) {
@@ -214,7 +214,7 @@ func TestGoldenTheCompletePreviewLifecycleMatchesTheGolden(t *testing.T) {
 		t.Errorf("chose row %d, want 1", chosen)
 	}
 
-	golden.Assert(t, "previewed.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "previewed.ansi", strutil.ShowEscapes(output.String()))
 }
 
 func TestGoldenRemovingFromAPreviewMatchesTheGolden(t *testing.T) {
@@ -260,7 +260,7 @@ func TestGoldenRemovingFromAPreviewMatchesTheGolden(t *testing.T) {
 		t.Errorf("got the rows removed as %v", rows.removed)
 	}
 
-	golden.Assert(t, "previewremoval.ansi", strutil.VisibleEscapes(output.String()))
+	golden.Assert(t, "previewremoval.ansi", strutil.ShowEscapes(output.String()))
 }
 
 type capturedMenuFrames chan string
@@ -308,7 +308,7 @@ func TestGoldenResizeBatchDrawsThePickerBeforeAndAfterTheBurst(t *testing.T) {
 		keys <- key.Key{Code: key.Escape}
 		<-finished
 
-		drawn = fmt.Sprintf("=== initial at 46 columns ===\n%s\n=== first resize at 36 columns ===\n%s\n=== final resize at 20 columns ===\n%s", strutil.VisibleEscapes(initial), strutil.VisibleEscapes(first), strutil.VisibleEscapes(last))
+		drawn = fmt.Sprintf("=== initial at 46 columns ===\n%s\n=== first resize at 36 columns ===\n%s\n=== final resize at 20 columns ===\n%s", strutil.ShowEscapes(initial), strutil.ShowEscapes(first), strutil.ShowEscapes(last))
 	})
 	golden.Assert(t, "resized.ansi", drawn)
 }

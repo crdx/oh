@@ -9,8 +9,8 @@ import (
 
 func TestActivityIsTwoCellsWide(t *testing.T) {
 	for frame := range 4 {
-		value := spinner.Activity.Frame(frame)
-		if width := style.Width(value); width != 2 {
+		value := spinner.Activity.GetFrame(frame)
+		if width := style.MeasureWidth(value); width != 2 {
 			t.Errorf("frame %d is %d cells wide: %q", frame, width, value)
 		}
 	}

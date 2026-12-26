@@ -17,7 +17,7 @@ func TestEveryCapabilitySetKeepsTheSameLetters(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if got := style.Plain(render(t, grantedCaps, false)); got != "rxw snlg" {
+		if got := style.Strip(render(t, grantedCaps, false)); got != "rxw snlg" {
 			t.Errorf("caps %q drew %q, want the letters to stand whatever is granted", flags, got)
 		}
 	}
@@ -35,7 +35,7 @@ func TestOnlyTheStylingSaysWhatIsGranted(t *testing.T) {
 	if pending == refused {
 		t.Errorf("a pending prefix drew nothing new: %q", pending)
 	}
-	if got := style.Plain(pending); got != "rxw snlg" {
+	if got := style.Strip(pending); got != "rxw snlg" {
 		t.Errorf("a pending prefix drew %q, want the same letters", got)
 	}
 }
@@ -50,7 +50,7 @@ func TestCustomToolGroupsFormTheirOwnSection(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "rxw snlg abc" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "rxw snlg abc" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -61,10 +61,10 @@ func TestAnUnconfinedSessionDrawsOnlyWhatItCanStillToggle(t *testing.T) {
 		subagentsPaint style.Style
 		lookupPaint    style.Style
 	}{
-		{caps.All() &^ caps.Lookup &^ caps.Subagents, style.Dim, style.Dim},
-		{caps.All() &^ caps.Lookup, style.Subagents, style.Dim},
-		{caps.All() &^ caps.Subagents, style.Dim, style.Lookup},
-		{caps.All(), style.Subagents, style.Lookup},
+		{caps.GetAll() &^ caps.Lookup &^ caps.Subagents, style.Dim, style.Dim},
+		{caps.GetAll() &^ caps.Lookup, style.Subagents, style.Dim},
+		{caps.GetAll() &^ caps.Subagents, style.Dim, style.Lookup},
+		{caps.GetAll(), style.Subagents, style.Lookup},
 	} {
 		built, err := modeToggle.NewUnconfined(
 			func() caps.Set { return test.grantedCaps },
@@ -77,8 +77,8 @@ func TestAnUnconfinedSessionDrawsOnlyWhatItCanStillToggle(t *testing.T) {
 
 		got := built.Render(segment.Context{})
 		lead := test.subagentsPaint("s") + test.lookupPaint("l")
-		if style.Plain(got) != "sl ab" || !strings.HasPrefix(got, lead) {
-			t.Errorf("caps %q drew %q, want %q led by %q", test.grantedCaps.Flags(), got, "sl ab", lead)
+		if style.Strip(got) != "sl ab" || !strings.HasPrefix(got, lead) {
+			t.Errorf("caps %q drew %q, want %q led by %q", test.grantedCaps.FormatFlags(), got, "sl ab", lead)
 		}
 	}
 }

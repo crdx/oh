@@ -27,7 +27,7 @@ type loginExchange struct {
 
 func TestALoginExchangesTheRedirectedCodeAndKeepsTheStoredRefreshToken(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
-	storedPath := anthropic.CredentialsPath()
+	storedPath := anthropic.GetCredentialsPath()
 	if err := os.MkdirAll(filepath.Dir(storedPath), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestALoginRefusesARedirectForAnotherState(t *testing.T) {
 		t.Fatalf("got %v, want a redirect carrying another state refused", err)
 	}
 
-	if _, err := os.Stat(anthropic.CredentialsPath()); !os.IsNotExist(err) {
+	if _, err := os.Stat(anthropic.GetCredentialsPath()); !os.IsNotExist(err) {
 		t.Errorf("credentials were stored after a refused login: %v", err)
 	}
 }
@@ -117,7 +117,7 @@ func TestALoginWithoutAnAccessTokenStoresNothing(t *testing.T) {
 		t.Fatalf("got %v, want a token response without an access token refused", err)
 	}
 
-	if _, err := os.Stat(anthropic.CredentialsPath()); !os.IsNotExist(err) {
+	if _, err := os.Stat(anthropic.GetCredentialsPath()); !os.IsNotExist(err) {
 		t.Errorf("credentials were stored after a failed exchange: %v", err)
 	}
 }

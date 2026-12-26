@@ -10,29 +10,29 @@ import (
 
 func TestARecordedModeIsReadBackAsItWasWritten(t *testing.T) {
 	for _, grantedCaps := range []Set{Read, Read | Write, Read | Shell | Write | Git | Lookup | Network} {
-		event := ModeEvent(grantedCaps)
+		event := BuildModeEvent(grantedCaps)
 
 		if event.Kind != ModeChange {
 			t.Errorf("expected a mode change, got %q", event.Kind)
 		}
 
-		readBack, recorded := LastRecordedMode([]agent.Event{event})
+		readBack, recorded := FindLastRecordedMode([]agent.Event{event})
 		if !recorded || readBack != grantedCaps {
-			t.Errorf("expected %s, got %s and %t", grantedCaps.Flags(), readBack.Flags(), recorded)
+			t.Errorf("expected %s, got %s and %t", grantedCaps.FormatFlags(), readBack.FormatFlags(), recorded)
 		}
 	}
 }
 
 func TestTheLastRecordedModeIsTheOneThatCounts(t *testing.T) {
 	events := []agent.Event{
-		ModeEvent(Read | Write),
+		BuildModeEvent(Read | Write),
 		{Kind: agent.UserMessageEvent, Text: "hello"},
-		ModeEvent(Read | Shell),
+		BuildModeEvent(Read | Shell),
 		{Kind: agent.ModelMessageEvent, Text: "hi"},
 	}
 
-	if readBack, recorded := LastRecordedMode(events); !recorded || readBack != Read|Shell {
-		t.Errorf("expected rx, got %s and %t", readBack.Flags(), recorded)
+	if readBack, recorded := FindLastRecordedMode(events); !recorded || readBack != Read|Shell {
+		t.Errorf("expected rx, got %s and %t", readBack.FormatFlags(), recorded)
 	}
 }
 
@@ -42,23 +42,23 @@ func TestAConversationThatNeverSaidItsModeSaysSo(t *testing.T) {
 		{Kind: ModeChange, Text: "z"},
 	}
 
-	if readBack, recorded := LastRecordedMode(events); recorded || readBack != 0 {
-		t.Errorf("expected nothing to be found, got %s and %t", readBack.Flags(), recorded)
+	if readBack, recorded := FindLastRecordedMode(events); recorded || readBack != 0 {
+		t.Errorf("expected nothing to be found, got %s and %t", readBack.FormatFlags(), recorded)
 	}
 }
 
 func TestAModeChangeSaysWhatItSwapped(t *testing.T) {
-	notice, said := ModeNotice(ModeToggleEvent(Git, Read|Write|Git))
-	if !said || !slices.Equal(notice, []string{repositoryNotice(true)}) {
-		t.Errorf("expected %q, got %q and %t", repositoryNotice(true), notice, said)
+	notice, said := FormatModeNotices(BuildModeToggleEvent(Git, Read|Write|Git))
+	if !said || !slices.Equal(notice, []string{formatRepositoryNotice(true)}) {
+		t.Errorf("expected %q, got %q and %t", formatRepositoryNotice(true), notice, said)
 	}
 
-	notice, said = ModeNotice(ModeToggleEvent(Write, Read))
-	if !said || !slices.Equal(notice, []string{workspaceNotice(false)}) {
-		t.Errorf("expected %q, got %q and %t", workspaceNotice(false), notice, said)
+	notice, said = FormatModeNotices(BuildModeToggleEvent(Write, Read))
+	if !said || !slices.Equal(notice, []string{formatWorkspaceNotice(false)}) {
+		t.Errorf("expected %q, got %q and %t", formatWorkspaceNotice(false), notice, said)
 	}
 
-	if notice, said := ModeNotice(ModeEvent(Read | Write)); said {
+	if notice, said := FormatModeNotices(BuildModeEvent(Read | Write)); said {
 		t.Errorf("expected the opening mode to say nothing, got %q", notice)
 	}
 }
@@ -66,20 +66,20 @@ func TestAModeChangeSaysWhatItSwapped(t *testing.T) {
 func TestACustomGroupModeCanBeRestoredAndRendered(t *testing.T) {
 	mode := NewModeWithGroups(Read, "", ToolGroups{"a": {"weather"}})
 	mode.ToggleGroup("a")
-	event := mode.Event("a")
+	event := mode.BuildEvent("a")
 
-	grantedGroups, toolGroups, found := LastRecordedToolGroups([]agent.Event{event})
+	grantedGroups, toolGroups, found := FindLastRecordedToolGroups([]agent.Event{event})
 	if !found || grantedGroups != "a" || !slices.Equal(toolGroups["a"], []string{"weather"}) {
 		t.Errorf("got groups %q, %#v and found %v", grantedGroups, toolGroups, found)
 	}
-	if notices, isShown := ModeNotice(event); !isShown || !slices.Equal(notices, []string{
+	if notices, isShown := FormatModeNotices(event); !isShown || !slices.Equal(notices, []string{
 		"The weather tool is now available.",
 	}) {
 		t.Errorf("got notices %q and shown %v", notices, isShown)
 	}
 
-	takenBack := ModeWithoutFlag(event, "a")
-	if notices, isShown := ModeNotice(takenBack); !isShown || !slices.Equal(notices, []string{
+	takenBack := RemoveModeFlag(event, "a")
+	if notices, isShown := FormatModeNotices(takenBack); !isShown || !slices.Equal(notices, []string{
 		"The weather tool is now refused.",
 	}) {
 		t.Errorf("got taken-back notices %q and shown %v", notices, isShown)
@@ -87,22 +87,22 @@ func TestACustomGroupModeCanBeRestoredAndRendered(t *testing.T) {
 }
 
 func TestAChangeTakenBackLeavesTheOnesAfterItSayingWhatTheySaid(t *testing.T) {
-	event := ModeToggleEvent(Write, Read|Git)
-	said, _ := ModeNotice(event)
+	event := BuildModeToggleEvent(Write, Read|Git)
+	said, _ := FormatModeNotices(event)
 
-	event = ModeWithoutFlag(event, Git.Flag())
+	event = RemoveModeFlag(event, Git.GetFlag())
 
-	if again, _ := ModeNotice(event); !slices.Equal(again, said) {
+	if again, _ := FormatModeNotices(event); !slices.Equal(again, said) {
 		t.Errorf("expected %q, got %q", said, again)
 	}
 
-	if grantedCaps, _ := LastRecordedMode([]agent.Event{event}); grantedCaps != Read {
-		t.Errorf("expected r, got %s", grantedCaps.Flags())
+	if grantedCaps, _ := FindLastRecordedMode([]agent.Event{event}); grantedCaps != Read {
+		t.Errorf("expected r, got %s", grantedCaps.FormatFlags())
 	}
 }
 
 func TestATaskStoppedForARevokedPathNamesThePath(t *testing.T) {
-	notice, isShown := TaskStopNotice(TaskStoppedForPathEvent("docs", "/reference"))
+	notice, isShown := FormatTaskStopNotice(BuildTaskStoppedForPathEvent("docs", "/reference"))
 	if !isShown {
 		t.Fatal("a task stopped for a revoked path said nothing")
 	}
@@ -112,14 +112,14 @@ func TestATaskStoppedForARevokedPathNamesThePath(t *testing.T) {
 }
 
 func TestATaskStoppedForACapabilityStillNamesTheCapability(t *testing.T) {
-	notice, isShown := TaskStopNotice(TaskStopEvent("docs", Write))
+	notice, isShown := FormatTaskStopNotice(BuildTaskStopEvent("docs", Write))
 	if !isShown || !strings.Contains(notice, "Task `docs`") || !strings.Contains(notice, "read-only") {
 		t.Errorf("got %q (shown %v), want the coded task name and capability reason preserved", notice, isShown)
 	}
 }
 
 func TestATaskStoppedOnGitWithdrawalDoesNotClaimItWroteGit(t *testing.T) {
-	notice, isShown := TaskStopNotice(TaskStopEvent("docs", Git))
+	notice, isShown := FormatTaskStopNotice(BuildTaskStopEvent("docs", Git))
 	want := "Task `docs` stopped (g withdrawn while it had write access)."
 	if !isShown || notice != want {
 		t.Errorf("got %q (shown %t), want %q", notice, isShown, want)
@@ -132,7 +132,7 @@ func TestEveryWithdrawalThatStopsATaskSaysWhy(t *testing.T) {
 		Lookup:  "Task `docs` stopped (lookup refused).",
 		Read:    "Task `docs` stopped (read access withdrawn).",
 	} {
-		if notice, isShown := TaskStopNotice(TaskStopEvent("docs", withdrawnCaps)); !isShown || notice != want {
+		if notice, isShown := FormatTaskStopNotice(BuildTaskStopEvent("docs", withdrawnCaps)); !isShown || notice != want {
 			t.Errorf("got %q (shown %t), want %q", notice, isShown, want)
 		}
 	}

@@ -24,12 +24,12 @@ import (
 
 func TestAResumedSessionRestoresFastModeFromItsJournal(t *testing.T) {
 	meta := store.Meta{Provider: model.CodexProvider, Model: "gpt-5.6-sol", Effort: "high"}
-	fastSelection := ModelSelection(&store.Session{Meta: meta, Events: []agent.Event{model.FastModeEvent(true)}})
+	fastSelection := ReadModelSelection(&store.Session{Meta: meta, Events: []agent.Event{model.BuildFastModeEvent(true)}})
 	if !fastSelection.IsFast || fastSelection.String() != "codex/gpt-5.6-sol@high+fast" {
 		t.Errorf("got %s", fastSelection)
 	}
 
-	standardSelection := ModelSelection(&store.Session{Meta: meta})
+	standardSelection := ReadModelSelection(&store.Session{Meta: meta})
 	if standardSelection.IsFast || standardSelection.String() != "codex/gpt-5.6-sol@high" {
 		t.Errorf("got %s", standardSelection)
 	}
@@ -51,7 +51,7 @@ func TestAResumedSessionTakesTheModelItHoldsWithoutAskingTheModelList(t *testing
 	absentCachePath := filepath.Join(t.TempDir(), "models.json")
 	absentSeenModelsPath := filepath.Join(t.TempDir(), "seen_models.json")
 
-	got, err := ModelChoice(resumedSession, model.Choices(absentCachePath), absentSeenModelsPath, ModelSelection(resumedSession))
+	got, err := ResolveModelChoice(resumedSession, model.ListChoices(absentCachePath), absentSeenModelsPath, ReadModelSelection(resumedSession))
 	if err != nil || got.MaxOutputTokens != heldChoice.MaxOutputTokens {
 		t.Errorf("expected the held model, got %+v and %v", got, err)
 	}
@@ -71,7 +71,7 @@ func TestASessionHoldingNoModelResumesOnAModelOnlySeen(t *testing.T) {
 		Effort:   "high",
 	}}
 
-	got, err := ModelChoice(resumedSession, model.Choices(absentCachePath), seenModelsPath, ModelSelection(resumedSession))
+	got, err := ResolveModelChoice(resumedSession, model.ListChoices(absentCachePath), seenModelsPath, ReadModelSelection(resumedSession))
 	if err != nil || got.MaxOutputTokens != 128_000 {
 		t.Errorf("expected the model that was seen, got %+v and %v", got, err)
 	}
@@ -86,7 +86,7 @@ func TestASessionHoldingNoModelAsksTheModelList(t *testing.T) {
 		"a new session":             nil,
 		"a session holding nothing": {Meta: store.Meta{Provider: selection.Provider, Model: selection.Model}},
 	} {
-		if _, err := ModelChoice(resumedSession, model.Choices(absentCachePath), absentSeenModelsPath, selection); err == nil || !strings.Contains(err.Error(), "-u") {
+		if _, err := ResolveModelChoice(resumedSession, model.ListChoices(absentCachePath), absentSeenModelsPath, selection); err == nil || !strings.Contains(err.Error(), "-u") {
 			t.Errorf("%s: expected the model list to be asked and to know nothing, got %v", name, err)
 		}
 	}
@@ -94,12 +94,12 @@ func TestASessionHoldingNoModelAsksTheModelList(t *testing.T) {
 
 func TestAForkUsesTheSourcesFrozenModelUnlessAnotherIsRequested(t *testing.T) {
 	held := model.Choice{Provider: model.CodexProvider, ID: "gpt-5.6-sol", MaxOutputTokens: 128_000}
-	source := storedForkSource(t, store.Meta{
+	source := storeForkSource(t, store.Meta{
 		Provider:    held.Provider,
 		Model:       held.ID,
 		Effort:      "low",
 		ModelChoice: &held,
-	}, model.FastModeEvent(false), model.FastModeEvent(true))
+	}, model.BuildFastModeEvent(false), model.BuildFastModeEvent(true))
 	offered := model.Choice{Provider: model.CodexProvider, ID: "gpt-5.6-luna", MaxOutputTokens: 64_000}
 	choices := []model.Choice{offered}
 	seenPath := filepath.Join(t.TempDir(), "seen_models.json")
@@ -119,67 +119,67 @@ func TestAForkUsesTheSourcesFrozenModelUnlessAnotherIsRequested(t *testing.T) {
 func TestAResumedConversationOpensInTheModeItWasLeftIn(t *testing.T) {
 	leftCaps := caps.Read | caps.Git
 	assumedCaps := caps.Read | caps.Write
-	resumedSession := &store.Session{Events: []agent.Event{caps.ModeEvent(leftCaps)}}
+	resumedSession := &store.Session{Events: []agent.Event{caps.BuildModeEvent(leftCaps)}}
 
-	got, err := OpeningCaps(assumedCaps, false, resumedSession, false)
+	got, err := ResolveOpeningCaps(assumedCaps, false, resumedSession, false)
 	if err != nil || got != leftCaps {
-		t.Errorf("expected %s, got %s and %v", leftCaps.Flags(), got.Flags(), err)
+		t.Errorf("expected %s, got %s and %v", leftCaps.FormatFlags(), got.FormatFlags(), err)
 	}
 
-	got, err = OpeningCaps(assumedCaps, false, &store.Session{}, false)
+	got, err = ResolveOpeningCaps(assumedCaps, false, &store.Session{}, false)
 	if err != nil || got != assumedCaps {
-		t.Errorf("expected a silent session to leave %s alone, got %s and %v", assumedCaps.Flags(), got.Flags(), err)
+		t.Errorf("expected a silent session to leave %s alone, got %s and %v", assumedCaps.FormatFlags(), got.FormatFlags(), err)
 	}
 
-	got, err = OpeningCaps(assumedCaps, false, nil, false)
+	got, err = ResolveOpeningCaps(assumedCaps, false, nil, false)
 	if err != nil || got != assumedCaps {
-		t.Errorf("expected a fresh conversation to keep %s, got %s and %v", assumedCaps.Flags(), got.Flags(), err)
+		t.Errorf("expected a fresh conversation to keep %s, got %s and %v", assumedCaps.FormatFlags(), got.FormatFlags(), err)
 	}
 }
 
 func TestAYoloConversationAlwaysOpensUnconfined(t *testing.T) {
-	got, err := OpeningCaps(caps.Read|caps.Shell, false, nil, true)
-	if err != nil || got != caps.Unconfined() {
-		t.Errorf("a new conversation: got %s and %v, want %s", got.Flags(), err, caps.Unconfined().Flags())
+	got, err := ResolveOpeningCaps(caps.Read|caps.Shell, false, nil, true)
+	if err != nil || got != caps.GetUnconfined() {
+		t.Errorf("a new conversation: got %s and %v, want %s", got.FormatFlags(), err, caps.GetUnconfined().FormatFlags())
 	}
 
-	leftBeforeItWasForced := &store.Session{Events: []agent.Event{caps.ModeEvent(caps.Read | caps.Shell | caps.Lookup)}}
-	got, err = OpeningCaps(caps.Read|caps.Lookup, true, leftBeforeItWasForced, true)
+	leftBeforeItWasForced := &store.Session{Events: []agent.Event{caps.BuildModeEvent(caps.Read | caps.Shell | caps.Lookup)}}
+	got, err = ResolveOpeningCaps(caps.Read|caps.Lookup, true, leftBeforeItWasForced, true)
 	if want := caps.Read | caps.Shell | caps.Lookup; err != nil || got != want {
-		t.Errorf("a resumed conversation: got %s and %v, want the mode it was left in, %s", got.Flags(), err, want.Flags())
+		t.Errorf("a resumed conversation: got %s and %v, want the mode it was left in, %s", got.FormatFlags(), err, want.FormatFlags())
 	}
 
-	if _, err := OpeningCaps(caps.Read, true, leftBeforeItWasForced, true); err == nil {
+	if _, err := ResolveOpeningCaps(caps.Read, true, leftBeforeItWasForced, true); err == nil {
 		t.Error("a resumed conversation was opened without the lookup it was left with")
 	}
 }
 
 func TestAResumedConversationRestoresItsCustomToolGroups(t *testing.T) {
 	mode := caps.NewModeWithGroups(caps.Read, "a", caps.ToolGroups{"a": {"weather"}})
-	resumedSession := &store.Session{Events: []agent.Event{mode.Event("")}}
+	resumedSession := &store.Session{Events: []agent.Event{mode.BuildEvent("")}}
 
-	if got, err := OpeningToolGroups("", false, resumedSession); err != nil || got != "a" {
+	if got, err := ResolveOpeningToolGroups("", false, resumedSession); err != nil || got != "a" {
 		t.Errorf("got groups %q and %v", got, err)
 	}
-	if _, err := OpeningToolGroups("", true, resumedSession); err == nil {
+	if _, err := ResolveOpeningToolGroups("", true, resumedSession); err == nil {
 		t.Error("expected another custom-tool mode to be refused")
 	}
-	if got, err := OpeningToolGroups("a", true, resumedSession); err != nil || got != "a" {
+	if got, err := ResolveOpeningToolGroups("a", true, resumedSession); err != nil || got != "a" {
 		t.Errorf("got groups %q and %v", got, err)
 	}
 }
 
 func TestAResumedConversationCannotBeAskedForAnotherMode(t *testing.T) {
 	leftCaps := caps.Read | caps.Git
-	resumedSession := &store.Session{Events: []agent.Event{caps.ModeEvent(leftCaps)}}
+	resumedSession := &store.Session{Events: []agent.Event{caps.BuildModeEvent(leftCaps)}}
 
-	if _, err := OpeningCaps(caps.Read|caps.Shell, true, resumedSession, false); err == nil {
+	if _, err := ResolveOpeningCaps(caps.Read|caps.Shell, true, resumedSession, false); err == nil {
 		t.Error("expected another mode to be refused")
 	}
 
-	got, err := OpeningCaps(leftCaps, true, resumedSession, false)
+	got, err := ResolveOpeningCaps(leftCaps, true, resumedSession, false)
 	if err != nil || got != leftCaps {
-		t.Errorf("expected the mode it was left in to be allowed, got %s and %v", got.Flags(), err)
+		t.Errorf("expected the mode it was left in to be allowed, got %s and %v", got.FormatFlags(), err)
 	}
 }
 
@@ -190,16 +190,16 @@ func TestLoadingASessionThatCrashedMidWriteKeepsItsJournalReadable(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "completed"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "completed"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -233,16 +233,16 @@ func TestLoadingACrashedSessionRebuildsAMissingTranscriptBeforeRecovery(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "completed message"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "completed message"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished message"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished message"}); err != nil {
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -272,25 +272,25 @@ func TestLoadingACrashedSessionAbandonsOnlyItsUncommittedProviderState(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "completed"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "completed"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"turn":"completed"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"turn":"completed"}`)); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.ModelMessageEvent, Text: "partial answer"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: "partial answer"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"turn":"unfinished"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"turn":"unfinished"}`)); err != nil {
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -309,7 +309,7 @@ func TestLoadingACrashedSessionAbandonsOnlyItsUncommittedProviderState(t *testin
 		t.Fatalf("got recovered events %+v", recovered.Events)
 	}
 	lastEvent := recovered.Events[len(recovered.Events)-1]
-	if lastEvent.Kind != agent.InterruptionEvent || interrupt.Reason(lastEvent) != "previous oh process ended unexpectedly" {
+	if lastEvent.Kind != agent.InterruptionEvent || interrupt.ReadReason(lastEvent) != "previous oh process ended unexpectedly" {
 		t.Errorf("got recovery event %+v", lastEvent)
 	}
 
@@ -331,19 +331,19 @@ func TestGettingAForkSourcePreparesTheNewConversation(t *testing.T) {
 	}
 	defer func() { _ = writer.Close() }()
 
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 
-	forkSource, err := GetForkSource(directory, work.At(workspaceDirectory), writer.Name(), "focus on tests")
+	forkSource, err := GetForkSource(directory, work.At(workspaceDirectory), writer.GetName(), "focus on tests")
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantSourceChatPath := filepath.Join(directory, writer.Name(), "chat.md")
+	wantSourceChatPath := filepath.Join(directory, writer.GetName(), "chat.md")
 	if forkSource.SourceChatPath != wantSourceChatPath {
 		t.Errorf("got initial file %q, want %q", forkSource.SourceChatPath, wantSourceChatPath)
 	}
-	wantDroppedChatName := writer.Name() + ".chat.md"
+	wantDroppedChatName := writer.GetName() + ".chat.md"
 	if forkSource.DroppedChatName != wantDroppedChatName {
 		t.Errorf("got initial file name %q, want %q", forkSource.DroppedChatName, wantDroppedChatName)
 	}
@@ -382,7 +382,7 @@ func TestGettingAForkSourcePreparesTheNewConversation(t *testing.T) {
 	if !strings.Contains(string(copiedChat), "begin") {
 		t.Errorf("copied chat does not contain the source conversation: %q", copiedChat)
 	}
-	wantMessage := forkSourcePrompt(writer.Name(), destinationPath) + "\n\nfocus on tests"
+	wantMessage := formatForkSourcePrompt(writer.GetName(), destinationPath) + "\n\nfocus on tests"
 	initialUserMessage := forkSource.GetInitialUserMessage(forkSource.DroppedChatName)
 	addedFilesMessage := "added files\n\n- /tmp/" + forkSource.DroppedChatName
 	initialUserMessage = addedFilesMessage + "\n\n" + initialUserMessage + "\n\npiped prompt"
@@ -392,11 +392,11 @@ func TestGettingAForkSourcePreparesTheNewConversation(t *testing.T) {
 		t.Errorf("got message %q, want %q", gotMessage, wantMessage)
 	}
 
-	forkSource, err = GetForkSource(directory, work.At(workspaceDirectory), writer.Name(), "")
+	forkSource, err = GetForkSource(directory, work.At(workspaceDirectory), writer.GetName(), "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantMessage = forkSourcePrompt(writer.Name(), destinationPath)
+	wantMessage = formatForkSourcePrompt(writer.GetName(), destinationPath)
 	if got := forkSource.GetInitialUserMessage(destinationPath); got != wantMessage {
 		t.Errorf("got default message %q, want %q", got, wantMessage)
 	}
@@ -411,11 +411,11 @@ func TestLoadingARunningSessionReportsThatItIsRunning(t *testing.T) {
 	}
 	defer func() { _ = writer.Close() }()
 
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name()); err == nil || err.Error() != fmt.Sprintf(tr.SessionRunning, writer.Name()) {
+	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.GetName()); err == nil || err.Error() != fmt.Sprintf(tr.SessionRunning, writer.GetName()) {
 		t.Fatalf("expected the running session to be identified, got %v", err)
 	}
 }
@@ -427,10 +427,10 @@ func TestLoadingACompletedSessionSucceeds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"role":"user"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"role":"user"}`)); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
@@ -440,12 +440,12 @@ func TestLoadingACompletedSessionSucceeds(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name()); err != nil {
+	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.GetName()); err != nil {
 		t.Fatalf("expected the completed session to load: %v", err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(t.TempDir()), writer.Name()); err == nil ||
-		err.Error() != fmt.Sprintf(tr.SessionElsewhere, writer.Name(), workspaceDir) {
+	if _, err := LoadForResume(directory, work.At(t.TempDir()), writer.GetName()); err == nil ||
+		err.Error() != fmt.Sprintf(tr.SessionElsewhere, writer.GetName(), workspaceDir) {
 		t.Fatalf("expected a session of another workspace to be refused, got %v", err)
 	}
 }
@@ -462,10 +462,10 @@ func TestASessionRecordedThroughALinkResumesInTheWorkspaceItNames(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"role":"user"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"role":"user"}`)); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
@@ -475,11 +475,11 @@ func TestASessionRecordedThroughALinkResumesInTheWorkspaceItNames(t *testing.T) 
 		t.Fatal(err)
 	}
 
-	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name()); err != nil {
+	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.GetName()); err != nil {
 		t.Errorf("unexpected error: %v", err)
 	}
 
-	if _, err := GetForkSource(directory, work.At(workspaceDir), writer.Name(), ""); err != nil {
+	if _, err := GetForkSource(directory, work.At(workspaceDir), writer.GetName(), ""); err != nil {
 		t.Errorf("unexpected error: %v", err)
 	}
 }
@@ -493,12 +493,12 @@ func TestAForkSourceOfAnotherWorkspaceIsRefused(t *testing.T) {
 	}
 	defer func() { _ = writer.Close() }()
 
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 
-	if _, err := GetForkSource(directory, work.At(t.TempDir()), writer.Name(), ""); err == nil ||
-		err.Error() != fmt.Sprintf(tr.SessionElsewhere, writer.Name(), workspaceDir) {
+	if _, err := GetForkSource(directory, work.At(t.TempDir()), writer.GetName(), ""); err == nil ||
+		err.Error() != fmt.Sprintf(tr.SessionElsewhere, writer.GetName(), workspaceDir) {
 		t.Fatalf("expected a session of another workspace to be refused, got %v", err)
 	}
 }
@@ -516,15 +516,15 @@ func TestARunningSessionIsRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"role":"user"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"role":"user"}`)); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
 		t.Fatal(err)
 	}
 
-	resumedSession := &store.Session{Name: writer.Name()}
-	if _, err := OpenWriter(directory, resumedSession, store.Meta{}); err == nil || err.Error() != fmt.Sprintf(tr.SessionRunning, writer.Name()) {
+	resumedSession := &store.Session{Name: writer.GetName()}
+	if _, err := OpenWriter(directory, resumedSession, store.Meta{}); err == nil || err.Error() != fmt.Sprintf(tr.SessionRunning, writer.GetName()) {
 		t.Fatalf("expected the running session to be refused, got %v", err)
 	}
 
@@ -534,7 +534,7 @@ func TestARunningSessionIsRefused(t *testing.T) {
 }
 
 func TestResumeCommandNamesTheBinaryAndSession(t *testing.T) {
-	if got := ResumeCommand("/usr/local/bin/oh", "able-dolphin"); got != "oh -r able-dolphin" {
+	if got := FormatResumeCommand("/usr/local/bin/oh", "able-dolphin"); got != "oh -r able-dolphin" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -543,33 +543,33 @@ func TestAResumedConversationOpensInTheConfinementItWasLeftIn(t *testing.T) {
 	confined := &store.Session{Meta: store.Meta{}}
 	yolo := &store.Session{Meta: store.Meta{Yolo: true}}
 
-	got, err := OpeningConfinement(false, yolo)
+	got, err := ResolveOpeningConfinement(false, yolo)
 	if err != nil || !got {
 		t.Errorf("expected a yolo conversation to reopen without being asked again, got %v and %v", got, err)
 	}
 
-	got, err = OpeningConfinement(true, yolo)
+	got, err = ResolveOpeningConfinement(true, yolo)
 	if err != nil || !got {
 		t.Errorf("expected a yolo conversation to reopen when asked for again, got %v and %v", got, err)
 	}
 
-	got, err = OpeningConfinement(false, confined)
+	got, err = ResolveOpeningConfinement(false, confined)
 	if err != nil || got {
 		t.Errorf("expected a sandboxed conversation to reopen sandboxed, got %v and %v", got, err)
 	}
 
-	if _, err := OpeningConfinement(true, confined); err == nil {
+	if _, err := ResolveOpeningConfinement(true, confined); err == nil {
 		t.Error("expected a sandboxed conversation to refuse being reopened without its sandbox")
 	}
 
-	got, err = OpeningConfinement(true, nil)
+	got, err = ResolveOpeningConfinement(true, nil)
 	if err != nil || !got {
 		t.Errorf("expected a fresh conversation to open as asked, got %v and %v", got, err)
 	}
 }
 
 func TestGoldenTheRefusalOfAConfinementChangeMatchesTheGolden(t *testing.T) {
-	_, err := OpeningConfinement(true, &store.Session{Meta: store.Meta{}})
+	_, err := ResolveOpeningConfinement(true, &store.Session{Meta: store.Meta{}})
 	if err == nil {
 		t.Fatal("expected a sandboxed conversation to refuse being reopened without its sandbox")
 	}
@@ -577,7 +577,7 @@ func TestGoldenTheRefusalOfAConfinementChangeMatchesTheGolden(t *testing.T) {
 	golden.Assert(t, "confinement-refusal.txt", err.Error()+"\n")
 }
 
-func storedForkSource(t *testing.T, meta store.Meta, events ...agent.Event) *ForkSource {
+func storeForkSource(t *testing.T, meta store.Meta, events ...agent.Event) *ForkSource {
 	t.Helper()
 
 	directory := t.TempDir()
@@ -587,7 +587,7 @@ func storedForkSource(t *testing.T, meta store.Meta, events ...agent.Event) *For
 		t.Fatal(err)
 	}
 	for _, event := range append(events, agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}) {
-		if err := writer.Event(event); err != nil {
+		if err := writer.RecordEvent(event); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -595,7 +595,7 @@ func storedForkSource(t *testing.T, meta store.Meta, events ...agent.Event) *For
 		t.Fatal(err)
 	}
 
-	forkSource, err := GetForkSource(directory, work.At(meta.WorkspaceDir), writer.Name(), "")
+	forkSource, err := GetForkSource(directory, work.At(meta.WorkspaceDir), writer.GetName(), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -604,41 +604,41 @@ func storedForkSource(t *testing.T, meta store.Meta, events ...agent.Event) *For
 }
 
 func TestAForkOpensInTheConfinementOfItsSource(t *testing.T) {
-	waived := storedForkSource(t, store.Meta{Yolo: true})
-	confined := storedForkSource(t, store.Meta{})
+	waived := storeForkSource(t, store.Meta{Yolo: true})
+	confined := storeForkSource(t, store.Meta{})
 
-	if !ForkedConfinement(false, waived) {
+	if !ResolveForkedConfinement(false, waived) {
 		t.Error("a fork of a session outside the sandbox was confined")
 	}
-	if ForkedConfinement(false, confined) {
+	if ResolveForkedConfinement(false, confined) {
 		t.Error("a fork of a confined session left the sandbox")
 	}
-	if !ForkedConfinement(true, confined) {
+	if !ResolveForkedConfinement(true, confined) {
 		t.Error("a fork asked to leave the sandbox stayed confined")
 	}
-	if ForkedConfinement(false, nil) || !ForkedConfinement(true, nil) {
+	if ResolveForkedConfinement(false, nil) || !ResolveForkedConfinement(true, nil) {
 		t.Error("a session that forks nothing did not keep what it was asked for")
 	}
 }
 
 func TestAForkOpensInTheModeItsSourceWasLeftIn(t *testing.T) {
 	mode := caps.NewModeWithGroups(caps.Read|caps.Git, "a", caps.ToolGroups{"a": {"weather"}, "b": {"tides"}})
-	forkSource := storedForkSource(t, store.Meta{}, mode.Event(""))
+	forkSource := storeForkSource(t, store.Meta{}, mode.BuildEvent(""))
 	requestedCaps := caps.Read | caps.Write
 
-	gotCaps, gotGroups := ForkedCaps(requestedCaps, "bc", false, "abc", forkSource)
+	gotCaps, gotGroups := ResolveForkedCaps(requestedCaps, "bc", false, "abc", forkSource)
 	if gotCaps != caps.Read|caps.Git || gotGroups != "ac" {
-		t.Errorf("got %s and groups %q, want rg and groups %q", gotCaps.Flags(), gotGroups, "ac")
+		t.Errorf("got %s and groups %q, want rg and groups %q", gotCaps.FormatFlags(), gotGroups, "ac")
 	}
 
-	gotCaps, gotGroups = ForkedCaps(requestedCaps, "b", true, "abc", forkSource)
+	gotCaps, gotGroups = ResolveForkedCaps(requestedCaps, "b", true, "abc", forkSource)
 	if gotCaps != requestedCaps || gotGroups != "b" {
-		t.Errorf("a chosen mode gave way to the source's, got %s and groups %q", gotCaps.Flags(), gotGroups)
+		t.Errorf("a chosen mode gave way to the source's, got %s and groups %q", gotCaps.FormatFlags(), gotGroups)
 	}
 
-	silentSource := storedForkSource(t, store.Meta{})
-	gotCaps, gotGroups = ForkedCaps(requestedCaps, "b", false, "abc", silentSource)
+	silentSource := storeForkSource(t, store.Meta{})
+	gotCaps, gotGroups = ResolveForkedCaps(requestedCaps, "b", false, "abc", silentSource)
 	if gotCaps != requestedCaps || gotGroups != "b" {
-		t.Errorf("a source with no recorded mode changed the request, got %s and groups %q", gotCaps.Flags(), gotGroups)
+		t.Errorf("a source with no recorded mode changed the request, got %s and groups %q", gotCaps.FormatFlags(), gotGroups)
 	}
 }

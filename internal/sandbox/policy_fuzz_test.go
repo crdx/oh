@@ -85,7 +85,7 @@ func FuzzAPolicyMeansTheSameThingOnBothSidesOfTheProcessBoundary(fuzzer *testing
 			TmpDir:        scratch,
 		}
 
-		if validated.sane() != nil {
+		if validated.checkSane() != nil {
 			t.Skip("a policy the parent refuses never reaches the child")
 		}
 

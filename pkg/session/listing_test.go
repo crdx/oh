@@ -30,7 +30,7 @@ func listingFixture(t *testing.T) string {
 func TestOnlySessionDirectoriesAreListed(t *testing.T) {
 	directory := listingFixture(t)
 
-	stored, err := session.StoredNames(directory)
+	stored, err := session.ListStoredNames(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,12 +42,12 @@ func TestOnlySessionDirectoriesAreListed(t *testing.T) {
 func TestAMissingSessionsDirectoryListsNothing(t *testing.T) {
 	directory := filepath.Join(t.TempDir(), "absent")
 
-	names, err := session.StoredNames(directory)
+	names, err := session.ListStoredNames(directory)
 	if err != nil || len(names) != 0 {
 		t.Errorf("got %v and %v, want nothing", names, err)
 	}
 
-	entries, err := session.Entries(directory)
+	entries, err := session.ListEntries(directory)
 	if err != nil || len(entries) != 0 {
 		t.Errorf("entries: got %v and %v, want nothing", entries, err)
 	}
@@ -59,10 +59,10 @@ func TestASessionsPathThatIsAFileIsAnError(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := session.StoredNames(path); err == nil {
+	if _, err := session.ListStoredNames(path); err == nil {
 		t.Error("expected an error listing a file")
 	}
-	if _, err := session.Entries(path); err == nil {
+	if _, err := session.ListEntries(path); err == nil {
 		t.Error("entries: expected an error listing a file")
 	}
 }

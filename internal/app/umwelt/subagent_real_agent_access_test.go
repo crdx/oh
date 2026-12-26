@@ -60,11 +60,11 @@ func newRealSubagentFixture(t *testing.T, responder sim.Responder, extraSkills [
 	endpoint := sim.NewResponder(&sim.Scenario{Model: realSubagentChoice.ID}, responder)
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
-	endpointURL := endpoint.Addresses(server.URL)[sim.Completions]
+	endpointURL := endpoint.ListAddresses(server.URL)[sim.Completions]
 
 	workspace := openSessionGoldenWorkspace(t)
 	sessionsDirectory := t.TempDir()
-	parentDirectory := session.Dir(sessionsDirectory, realSubagentParentName)
+	parentDirectory := session.BuildDir(sessionsDirectory, realSubagentParentName)
 	writer, err := store.CreateNamed(sessionsDirectory, realSubagentParentName, store.Meta{
 		Model:        realSubagentChoice.ID,
 		Provider:     realSubagentChoice.Provider,
@@ -91,7 +91,7 @@ func newRealSubagentFixture(t *testing.T, responder sim.Responder, extraSkills [
 	}
 
 	homeDirectory, scratchDirectory := t.TempDir(), t.TempDir()
-	modeCaps := caps.Unconfined() | caps.Subagents
+	modeCaps := caps.GetUnconfined() | caps.Subagents
 	mode := caps.NewMode(modeCaps)
 	outputLimit := truncate.NewLimit(settings.Defaults.ToolOutput.Bytes)
 	parentState, err := buildAgentState(agentOptions{
@@ -128,12 +128,12 @@ func newRealSubagentFixture(t *testing.T, responder sim.Responder, extraSkills [
 		SessionDir:     parentDirectory,
 		TmpDir:         scratchDirectory,
 		HomeDir:        homeDirectory,
-		CurrentCaps:    mode.Current(),
+		CurrentCaps:    mode.GetCurrent(),
 		ExtraPaths:     settings.Grants,
 		DropsDirectory: parentState.drops.GetDirectory(),
 		Skills:         availableSkills,
 		Yolo:           true,
-		NetworkGranted: mode.Current().Has(caps.Network),
+		NetworkGranted: mode.GetCurrent().Has(caps.Network),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -151,7 +151,7 @@ func newRealSubagentFixture(t *testing.T, responder sim.Responder, extraSkills [
 		ensurePersisted:    writer.EnsurePersisted,
 		isParentUnconfined: true,
 		parentFiles:        parentState.files,
-		parentCaps:         mode.Current,
+		parentCaps:         mode.GetCurrent,
 		userHome:           t.TempDir(),
 		toolOutputLimit:    outputLimit,
 		skillDirectories:   globalSkillDirectories,
@@ -185,8 +185,8 @@ func newRealSubagentFixture(t *testing.T, responder sim.Responder, extraSkills [
 
 func (self *realSubagentFixture) parentTools() []tool.Tool {
 	self.t.Helper()
-	tools, err := self.parent.tools(self.parent.shell(nil, sandbox.Direct()), agentFeatures{
-		beforeShell: []tool.Tool{subagent.New(self.manager, func() bool { return self.mode.Current().Has(caps.Subagents) })},
+	tools, err := self.parent.buildTools(self.parent.buildShell(nil, sandbox.Direct()), agentFeatures{
+		beforeShell: []tool.Tool{subagent.New(self.manager, func() bool { return self.mode.GetCurrent().Has(caps.Subagents) })},
 	})
 	if err != nil {
 		self.t.Fatal(err)
@@ -204,7 +204,7 @@ func (self *realSubagentFixture) runParent(promptText string) *store.Session {
 			self.t.Fatalf("parent stream: %v", streamError)
 		}
 		if update.Event != nil {
-			if err := self.parentLog.Event(*update.Event); err != nil {
+			if err := self.parentLog.RecordEvent(*update.Event); err != nil {
 				self.t.Fatal(err)
 			}
 		}
@@ -215,8 +215,8 @@ func (self *realSubagentFixture) runParent(promptText string) *store.Session {
 	finished := make(map[string]struct{}, expected)
 	for len(finished) < expected {
 		select {
-		case event := <-self.manager.Events():
-			if err := self.parentLog.Event(event); err != nil {
+		case event := <-self.manager.GetEvents():
+			if err := self.parentLog.RecordEvent(event); err != nil {
 				self.t.Fatal(err)
 			}
 			if event.Kind == subagentrecord.Finished {
@@ -245,16 +245,16 @@ func (self *realSubagentFixture) awaitChild(t *testing.T, name string) *store.Se
 		if slices.ContainsFunc(self.manager.ListSnapshots(), func(snapshot subagents.Snapshot) bool {
 			return snapshot.Name == name && !snapshot.State.IsLive()
 		}) {
-			child, err := store.Read(session.ChildrenDir(self.sessions, self.parentName), name)
+			child, err := store.Read(session.BuildChildrenDir(self.sessions, self.parentName), name)
 			if err != nil {
 				t.Fatal(err)
 			}
 			return child
 		}
 		select {
-		case event := <-self.manager.Events():
+		case event := <-self.manager.GetEvents():
 			if event.Kind == subagentrecord.Finished && event.Subagent == name {
-				child, err := store.Read(session.ChildrenDir(self.sessions, self.parentName), name)
+				child, err := store.Read(session.BuildChildrenDir(self.sessions, self.parentName), name)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -316,7 +316,7 @@ func TestInProcessAChildOfAnUnconfinedParentCannotReadHostTmpWithRealAgentStates
 		if hasCallOutput(request) {
 			return sim.Turn{Say: "Delegated."}
 		}
-		start := encodedArguments(subagent.Args{
+		start := encodeArguments(subagent.Args{
 			Action: subagent.Start,
 			Intent: "Sharing the work out",
 			Subagents: []subagent.Task{{
@@ -345,7 +345,7 @@ func TestInProcessAChildOfAnUnconfinedParentCannotReadHostTmpWithRealAgentStates
 }
 
 func TestInProcessTheParentChoosesEachSubagentsEffortWithRealAgentStates(t *testing.T) {
-	start := encodedArguments(subagent.Args{
+	start := encodeArguments(subagent.Args{
 		Action: subagent.Start,
 		Intent: "Sharing the work out",
 		Subagents: []subagent.Task{
@@ -368,7 +368,7 @@ func TestInProcessTheParentChoosesEachSubagentsEffortWithRealAgentStates(t *test
 		if event.Kind != subagentrecord.Started {
 			continue
 		}
-		child, err := store.Read(session.ChildrenDir(fixture.sessions, fixture.parentName), event.Subagent)
+		child, err := store.Read(session.BuildChildrenDir(fixture.sessions, fixture.parentName), event.Subagent)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -382,7 +382,7 @@ func TestInProcessTheParentChoosesEachSubagentsEffortWithRealAgentStates(t *test
 		t.Errorf("children ran at efforts %q, want %q", efforts, want)
 	}
 	held := &App{children: childState{manager: fixture.manager, spend: spendLedger{spend: 2.5}}}
-	if spend, isPriced := held.childSpend(); spend != 2.5 || !isPriced {
+	if spend, isPriced := held.calculateChildSpend(); spend != 2.5 || !isPriced {
 		t.Errorf("finished children changed their recorded spend: %v, priced %t", spend, isPriced)
 	}
 }
@@ -410,7 +410,7 @@ func TestInProcessASubagentIsToldOfAndReadsGlobalSkillsAndCappedOutputAsItsParen
 	if big.Status != agent.SuccessStatus || !strings.Contains(big.Text, "[truncated at line") || len(big.Text) > 13*1024 {
 		t.Errorf("%s read %d bytes of the big file, want them capped: %q", child.Name, len(big.Text), big.Text[max(len(big.Text)-200, 0):])
 	}
-	dropsDirectory := drops.GetDirectory(session.Dir(session.ChildrenDir(fixture.sessions, fixture.parentName), child.Name))
+	dropsDirectory := drops.GetDirectory(session.BuildDir(session.BuildChildrenDir(fixture.sessions, fixture.parentName), child.Name))
 	listing := results[listingArguments]
 	found := savedOutput.FindStringSubmatch(listing.Text)
 	if found == nil || filepath.Dir(found[1]) != dropsDirectory {

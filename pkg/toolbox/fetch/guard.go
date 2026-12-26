@@ -12,7 +12,7 @@ const (
 	continueTimeout  = time.Second
 )
 
-func clientThrough(approve proxy.Approve) *http.Client {
+func buildClient(approve proxy.Approve) *http.Client {
 	return &http.Client{
 		Timeout: fetchTimeout,
 		Transport: &http.Transport{

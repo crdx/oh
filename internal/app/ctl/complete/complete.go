@@ -29,14 +29,14 @@ const (
 var commands = []string{"analyse", "check", "gc", "migrate", "models", "regenerate", "render", "sessions"}
 
 var optionsByCommand = map[string][]string{
-	"analyse":    strutil.OptionNames(analyse.Usage),
-	"check":      strutil.OptionNames(check.Usage),
-	"gc":         strutil.OptionNames(gc.Usage),
-	"migrate":    strutil.OptionNames(migrate.Usage),
-	"models":     strutil.OptionNames(models.Usage),
-	"regenerate": strutil.OptionNames(regenerate.Usage),
-	"render":     strutil.OptionNames(render.Usage),
-	"sessions":   strutil.OptionNames(sessions.Usage),
+	"analyse":    strutil.ListOptionNames(analyse.Usage),
+	"check":      strutil.ListOptionNames(check.Usage),
+	"gc":         strutil.ListOptionNames(gc.Usage),
+	"migrate":    strutil.ListOptionNames(migrate.Usage),
+	"models":     strutil.ListOptionNames(models.Usage),
+	"regenerate": strutil.ListOptionNames(regenerate.Usage),
+	"render":     strutil.ListOptionNames(render.Usage),
+	"sessions":   strutil.ListOptionNames(sessions.Usage),
 }
 
 func Write(out io.Writer, args []string) bool {
@@ -45,7 +45,7 @@ func Write(out io.Writer, args []string) bool {
 		return false
 	}
 
-	for _, completion := range completions(kind, word, command) {
+	for _, completion := range listCompletions(kind, word, command) {
 		_, _ = fmt.Fprintln(out, completion)
 	}
 
@@ -70,21 +70,21 @@ func request(args []string) (string, string, string, bool) {
 	return args[1], word, command, true
 }
 
-func completions(kind string, word string, command string) []string {
+func listCompletions(kind string, word string, command string) []string {
 	switch kind {
 	case kindCommand:
 		return util.WithPrefix(word, commands)
 	case kindOption:
 		return util.WithPrefix(word, optionsByCommand[command])
 	case kindSession:
-		return util.WithPrefix(word, storedNames())
+		return util.WithPrefix(word, listStoredNames())
 	default:
 		return nil
 	}
 }
 
-func storedNames() []string {
-	names, err := session.StoredNames(location.GetSessionsDir())
+func listStoredNames() []string {
+	names, err := session.ListStoredNames(location.GetSessionsDir())
 	if err != nil {
 		return nil
 	}

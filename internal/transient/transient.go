@@ -12,7 +12,7 @@ func (self failure) Error() string { return self.cause.Error() }
 
 func (self failure) Unwrap() error { return self.cause }
 
-func (failure) Retriable() bool { return true }
+func (failure) CanRetry() bool { return true }
 
 func (failure) RetryAfter() time.Duration { return 0 }
 

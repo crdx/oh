@@ -247,7 +247,7 @@ func drawEachCase(t *testing.T, isPlain bool, page string) string {
 				failure:   test.failure,
 			}) {
 				if isPlain {
-					rung = style.Plain(rung)
+					rung = style.Strip(rung)
 				}
 
 				drawn.WriteString(withoutPayload(rung))
@@ -296,7 +296,7 @@ func TestOnlyAWindowLabelIsLinked(t *testing.T) {
 			continue
 		}
 
-		if linkedWidth, plainWidth := style.Width(rung), style.Width(style.Plain(rung)); linkedWidth != plainWidth {
+		if linkedWidth, plainWidth := style.MeasureWidth(rung), style.MeasureWidth(style.Strip(rung)); linkedWidth != plainWidth {
 			t.Errorf("a link costs cells: %d against %d in %q", linkedWidth, plainWidth, rung)
 		}
 
@@ -308,7 +308,7 @@ func TestOnlyAWindowLabelIsLinked(t *testing.T) {
 				continue
 			}
 
-			if label := style.Plain(text); !labels[label] {
+			if label := style.Strip(text); !labels[label] {
 				t.Errorf("linked %q, which is not a window label, in %q", label, rung)
 			}
 		}

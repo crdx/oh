@@ -57,7 +57,7 @@ func MigrateConfig(options ConfigOptions) (int, bool, error) {
 		return fromFormat, true, nil
 	}
 
-	backupPath := configBackupPath(options.Path)
+	backupPath := buildConfigBackupPath(options.Path)
 	if err := keepFileCopy(backupPath, data); err != nil {
 		return fromFormat, true, err
 	}
@@ -176,7 +176,7 @@ func renameTableKey(data []byte, table string, oldKey string, newKey string) []b
 		if !isInsideTable {
 			continue
 		}
-		if found, hasKey := configLineKey(line); hasKey && found == oldKey {
+		if found, hasKey := parseConfigLineKey(line); hasKey && found == oldKey {
 			lines[i] = rewriteLineKey(line, newKey)
 			break
 		}
@@ -266,7 +266,7 @@ func moveRootKeyIntoTable(data []byte, name string, table string, key string) []
 		}
 
 		if movedAt < 0 {
-			if found, hasKey := configLineKey(line); hasKey && found == name {
+			if found, hasKey := parseConfigLineKey(line); hasKey && found == name {
 				movedAt = i
 			}
 		}
@@ -363,18 +363,18 @@ func migrateConfigFromVersionOne(data []byte) ([]byte, error) {
 		return nil, err
 	}
 
-	providerName, hasProvider, err := configString(document, "provider")
+	providerName, hasProvider, err := readConfigString(document, "provider")
 	if err != nil {
 		return nil, err
 	}
-	model, hasLegacyModel, err := configString(document, "model")
+	model, hasLegacyModel, err := readConfigString(document, "model")
 	if err != nil {
 		if _, hasModelTable := document["model"].(map[string]any); !hasModelTable {
 			return nil, err
 		}
 		hasLegacyModel = false
 	}
-	effort, hasEffort, err := configString(document, "effort")
+	effort, hasEffort, err := readConfigString(document, "effort")
 	if err != nil {
 		return nil, err
 	}
@@ -385,7 +385,7 @@ func migrateConfigFromVersionOne(data []byte) ([]byte, error) {
 			providerName = "codex"
 		}
 		if !hasEffort {
-			effort = defaultConfigEffort(providerName)
+			effort = getDefaultConfigEffort(providerName)
 		}
 		if providerName == "" || effort == "" {
 			return nil, errors.New("the legacy model needs both a provider and an effort")
@@ -403,7 +403,7 @@ func migrateConfigFromVersionOne(data []byte) ([]byte, error) {
 	return rewriteVersionOneConfig(data, removedKeys, selection), nil
 }
 
-func configString(document map[string]any, name string) (string, bool, error) {
+func readConfigString(document map[string]any, name string) (string, bool, error) {
 	value, isFound := document[name]
 	if !isFound {
 		return "", false, nil
@@ -417,7 +417,7 @@ func configString(document map[string]any, name string) (string, bool, error) {
 	return writtenValue, true, nil
 }
 
-func defaultConfigEffort(providerName string) string {
+func getDefaultConfigEffort(providerName string) string {
 	switch providerName {
 	case "codex", "anthropic":
 		return "high"
@@ -438,7 +438,7 @@ func rewriteVersionOneConfig(data []byte, removedKeys map[string]bool, selection
 
 	root := make([]string, 0, tableStart+1)
 	for _, line := range lines[:tableStart] {
-		key, hasKey := configLineKey(line)
+		key, hasKey := parseConfigLineKey(line)
 		if hasKey && removedKeys[key] {
 			continue
 		}
@@ -479,7 +479,7 @@ func rewriteConfigVersion(data []byte, version int) []byte {
 			break
 		}
 
-		key, hasKey := configLineKey(line)
+		key, hasKey := parseConfigLineKey(line)
 		if !hasKey || key != "version" {
 			continue
 		}
@@ -506,7 +506,7 @@ func rewriteConfigVersion(data []byte, version int) []byte {
 	return []byte(migratedText)
 }
 
-func configLineKey(line string) (string, bool) {
+func parseConfigLineKey(line string) (string, bool) {
 	trimmedLine := strings.TrimSpace(line)
 	if trimmedLine == "" || strings.HasPrefix(trimmedLine, "#") {
 		return "", false
@@ -528,7 +528,7 @@ func appendWithoutTrailingBlank(lines []string, addedLines ...string) []string {
 	return append(lines, addedLines...)
 }
 
-func configBackupPath(path string) string {
+func buildConfigBackupPath(path string) string {
 	return fmt.Sprintf("%s.pre-v%d", path, config.Format)
 }
 

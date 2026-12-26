@@ -54,12 +54,12 @@ type Segment interface {
 }
 
 type Fitter interface {
-	Ladder(context Context) []string
+	BuildLadder(context Context) []string
 }
 
 func LadderOf(instance Segment, context Context) []string {
 	if fitter, isFitter := instance.(Fitter); isFitter {
-		if ladder := fitter.Ladder(context); len(ladder) > 0 {
+		if ladder := fitter.BuildLadder(context); len(ladder) > 0 {
 			return ladder
 		}
 	}
@@ -107,7 +107,7 @@ func (self Registry) Build(name string, position Position, options Options) (Seg
 			tr.UnknownSegment,
 			position,
 			name,
-			strings.Join(self.Available(), ", "),
+			strings.Join(self.ListAvailable(), ", "),
 		)
 	}
 
@@ -119,7 +119,7 @@ func (self Registry) Build(name string, position Position, options Options) (Seg
 	return segment, nil
 }
 
-func (self Registry) Available() []string {
+func (self Registry) ListAvailable() []string {
 	return slices.Sorted(maps.Keys(self))
 }
 
@@ -129,10 +129,10 @@ type Phase struct {
 }
 
 type Refresher interface {
-	NextRefresh(phase Phase) time.Time
+	GetNextRefresh(phase Phase) time.Time
 }
 
-func (self Layout) NextRefresh(phase Phase) time.Time {
+func (self Layout) GetNextRefresh(phase Phase) time.Time {
 	var due []time.Time
 
 	for _, instances := range self {
@@ -141,10 +141,10 @@ func (self Layout) NextRefresh(phase Phase) time.Time {
 				instance = namedInstance.Segment
 			}
 			if refresher, ok := instance.(Refresher); ok {
-				due = append(due, refresher.NextRefresh(phase))
+				due = append(due, refresher.GetNextRefresh(phase))
 			}
 		}
 	}
 
-	return schedule.Soonest(due...)
+	return schedule.FindSoonest(due...)
 }

@@ -24,14 +24,14 @@ func NewWithEnabledTools(systemPrompt string, provider Provider, tools []tool.To
 	enabledNames := make(map[string]struct{}, len(enabledTools))
 	for i, enabledTool := range enabledTools {
 		definitions[i] = tool.Describe(enabledTool)
-		enabledNames[enabledTool.Name()] = struct{}{}
+		enabledNames[enabledTool.GetName()] = struct{}{}
 	}
 
 	availableTools := make(map[string]tool.Tool, len(tools))
 	stateOwners := map[string]tool.Tool{}
 	for _, availableTool := range tools {
-		availableTools[availableTool.Name()] = availableTool
-		if stateKey := availableTool.StateKey(); stateKey != "" {
+		availableTools[availableTool.GetName()] = availableTool
+		if stateKey := availableTool.GetStateKey(); stateKey != "" {
 			stateOwners[stateKey] = availableTool
 		}
 	}
@@ -153,7 +153,7 @@ func (self *proseStream) add(output Output) []Update {
 
 func (self *proseStream) finish(usage Usage) []Update {
 	if self.pendingEvent != nil {
-		if remainder, isLeft := self.unreported(usage); isLeft {
+		if remainder, isLeft := self.takeUnreported(usage); isLeft {
 			self.pendingEvent.Usage = &remainder
 		}
 	}
@@ -161,7 +161,7 @@ func (self *proseStream) finish(usage Usage) []Update {
 	return self.takePending()
 }
 
-func (self *proseStream) unreported(usage Usage) (Usage, bool) {
+func (self *proseStream) takeUnreported(usage Usage) (Usage, bool) {
 	switch {
 	case usage.InputTokens > 0 && !self.hasReportedUsage:
 		self.hasReportedUsage = true
@@ -175,7 +175,7 @@ func (self *proseStream) unreported(usage Usage) (Usage, bool) {
 	}
 }
 
-func (self *proseStream) interrupted() []Update {
+func (self *proseStream) interrupt() []Update {
 	updates := self.takePending()
 	if self.kind == ModelMessageEvent && self.text.Len() > 0 {
 		event := Event{Kind: self.kind, Text: self.text.String()}
@@ -245,10 +245,10 @@ func (self *Agent) Stream(ctx context.Context, message string, interjections *In
 
 			switch {
 			case !isListening:
-				self.answer(cancelledResults(ctx, reply.Calls))
+				self.answer(buildCancelledResults(ctx, reply.Calls))
 				return
 			case err != nil:
-				if !yieldUpdates(prose.interrupted()) {
+				if !yieldUpdates(prose.interrupt()) {
 					return
 				}
 				yield(Update{}, err)
@@ -272,18 +272,18 @@ func (self *Agent) Stream(ctx context.Context, message string, interjections *In
 			}
 
 			if !yieldUpdates(prose.finish(Usage{})) {
-				self.answer(cancelledResults(ctx, reply.Calls))
+				self.answer(buildCancelledResults(ctx, reply.Calls))
 				return
 			}
 
 			if reply.PrefixRewrite != "" {
 				if !yieldEvent(Event{Kind: PrefixRewriteEvent, Text: reply.PrefixRewrite}, nil) {
-					self.answer(cancelledResults(ctx, reply.Calls))
+					self.answer(buildCancelledResults(ctx, reply.Calls))
 					return
 				}
 			}
 
-			usage, isLeft := prose.unreported(reply.Usage)
+			usage, isLeft := prose.takeUnreported(reply.Usage)
 			if !isLeft {
 				usage = Usage{}
 			}
@@ -368,18 +368,18 @@ func (self *Agent) send(
 			askedRewind.restore()
 		}
 
-		if !yieldUpdates(prose.interrupted()) {
+		if !yieldUpdates(prose.interrupt()) {
 			return reply, false, err
 		}
 
 		notice := Event{
 			Kind:    RetryingEvent,
-			Failure: FailureFrom(err),
+			Failure: BuildFailure(err),
 			Attempt: attempt,
 			Took:    wait,
 		}
 
-		if call, faultedCall := faultedCall(err); faultedCall {
+		if call, faultedCall := findFaultedCall(err); faultedCall {
 			notice.ID, notice.Name, notice.Arguments = call.ID, call.Name, call.Arguments
 		}
 
@@ -413,7 +413,7 @@ func (self *Agent) Send(ctx context.Context, message string) (string, error) {
 
 const CancelledOutput = "The tool call did not run"
 
-func resultStatus(ctx context.Context, ok bool) Status {
+func resolveResultStatus(ctx context.Context, ok bool) Status {
 	switch {
 	case ok:
 		return SuccessStatus
@@ -424,9 +424,9 @@ func resultStatus(ctx context.Context, ok bool) Status {
 	}
 }
 
-func cancelledResults(ctx context.Context, calls []ToolCall) []ToolCallResult {
+func buildCancelledResults(ctx context.Context, calls []ToolCall) []ToolCallResult {
 	results := make([]ToolCallResult, len(calls))
-	output := CancelledOutput + stop.Phrase(ctx)
+	output := CancelledOutput + stop.FormatPhrase(ctx)
 
 	for i, call := range calls {
 		results[i] = ToolCallResult{ID: call.ID, Output: output, IsError: true}
@@ -454,7 +454,7 @@ func (self *Agent) runCalls(
 	usage Usage,
 	yield func(Event, error) bool,
 ) bool {
-	results := cancelledResults(ctx, calls)
+	results := buildCancelledResults(ctx, calls)
 
 	defer func() { self.answer(results) }()
 
@@ -475,7 +475,7 @@ func (self *Agent) runCalls(
 			Name:         rawCall.Name,
 			MarksSuccess: self.marksSuccess(rawCall),
 		}
-		fallbackRendering, argumentsWereDecoded := self.fallbackRendering(rawCall)
+		fallbackRendering, argumentsWereDecoded := self.renderFallback(rawCall)
 		event.SetRendering(fallbackRendering)
 		if i == len(calls)-1 && (usage.InputTokens > 0 || usage.OutputTokens > 0) {
 			event.Usage = &usage
@@ -498,7 +498,7 @@ func (self *Agent) runCalls(
 	isListening := true
 
 	for start := 0; start < len(queuedCalls) && isListening; {
-		end := self.batchEnd(queuedCalls, start)
+		end := self.findBatchEnd(queuedCalls, start)
 		isListening = self.runBatch(waiting.WithBatch(ctx), queuedCalls[start:end], results[start:end], yield)
 		start = end
 	}
@@ -506,26 +506,26 @@ func (self *Agent) runCalls(
 	return isListening
 }
 
-func (self *Agent) batchEnd(queuedCalls []pendingCall, start int) int {
-	if !self.concurrent(queuedCalls[start].rawToolCall) {
+func (self *Agent) findBatchEnd(queuedCalls []pendingCall, start int) int {
+	if !self.isConcurrent(queuedCalls[start].rawToolCall) {
 		return start + 1
 	}
 
 	end := start + 1
-	for end < len(queuedCalls) && self.concurrent(queuedCalls[end].rawToolCall) {
+	for end < len(queuedCalls) && self.isConcurrent(queuedCalls[end].rawToolCall) {
 		end++
 	}
 
 	return end
 }
 
-func (self *Agent) concurrent(call ToolCall) bool {
+func (self *Agent) isConcurrent(call ToolCall) bool {
 	calledTool, isFound := self.registeredTools[call.Name]
 
-	return isFound && calledTool.Concurrent()
+	return isFound && calledTool.IsConcurrent()
 }
 
-func (self *Agent) fallbackRendering(call ToolCall) (tool.CallRendering, bool) {
+func (self *Agent) renderFallback(call ToolCall) (tool.CallRendering, bool) {
 	calledTool, isFound := self.registeredTools[call.Name]
 	if !isFound {
 		return tool.CallRendering{}, false
@@ -537,7 +537,7 @@ func (self *Agent) fallbackRendering(call ToolCall) (tool.CallRendering, bool) {
 func (self *Agent) describeUnparsedToolCall(call ToolCall) string {
 	calledTool, isFound := self.registeredTools[call.Name]
 	if !isFound {
-		return strutil.FirstLine(call.Arguments)
+		return strutil.GetFirstLine(call.Arguments)
 	}
 
 	return tool.DescribeUnparsedArguments(calledTool, call.Arguments)
@@ -598,7 +598,7 @@ func (self *Agent) runBatch(
 				metrics = &executionResult.Metrics
 			}
 
-			status := resultStatus(ctx, ok)
+			status := resolveResultStatus(ctx, ok)
 			if ok && executionResult.IsPending {
 				status = InfoStatus
 			}
@@ -618,7 +618,7 @@ func (self *Agent) runBatch(
 				completion.state = Event{
 					Kind:  StateChangeEvent,
 					ID:    item.rawToolCall.ID,
-					Name:  self.registeredTools[item.rawToolCall.Name].StateKey(),
+					Name:  self.registeredTools[item.rawToolCall.Name].GetStateKey(),
 					State: executionResult.State,
 				}
 			}
@@ -676,7 +676,7 @@ func (self *Agent) restoreState(event Event) error {
 	return nil
 }
 
-func (self *Agent) Tool(name string) (tool.Tool, bool) {
+func (self *Agent) FindTool(name string) (tool.Tool, bool) {
 	found, isKnown := self.registeredTools[name]
 	return found, isKnown && !tool.IsUnavailable(found)
 }

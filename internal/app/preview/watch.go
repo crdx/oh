@@ -28,11 +28,11 @@ func (self *Watch) Refresh() error {
 	if !session.Exists(self.Directory, self.Name) {
 		return ErrConversationGone
 	}
-	journal, err := os.Stat(session.JournalPath(self.Directory, self.Name))
+	journal, err := os.Stat(session.BuildJournalPath(self.Directory, self.Name))
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	if self.storedSession != nil && sameJournal(self.journal, journal) {
+	if self.storedSession != nil && isSameJournal(self.journal, journal) {
 		return nil
 	}
 	storedSession, err := store.Read(self.Directory, self.Name)
@@ -46,14 +46,14 @@ func (self *Watch) Refresh() error {
 	return nil
 }
 
-func sameJournal(previous os.FileInfo, current os.FileInfo) bool {
+func isSameJournal(previous os.FileInfo, current os.FileInfo) bool {
 	if previous == nil || current == nil {
 		return previous == current
 	}
 	return os.SameFile(previous, current) && previous.Size() == current.Size() && previous.ModTime().Equal(current.ModTime())
 }
 
-func (self *Watch) Rows(columns int, options Options) []string {
+func (self *Watch) RenderRows(columns int, options Options) []string {
 	if self.rows == nil || columns != self.columns || options != self.options {
 		self.rows = fitRows(DrawSession(self.storedSession, self.workspace, columns, options), columns)
 		self.columns = columns
@@ -70,7 +70,7 @@ func fitRows(rows []string, columns int) []string {
 			continue
 		}
 		result = append(result, rows[start:index]...)
-		result = append(result, width.Texts(width.Fold(row, columns))...)
+		result = append(result, width.ListTexts(width.Fold(row, columns))...)
 		start = index + 1
 	}
 	if start == 0 {

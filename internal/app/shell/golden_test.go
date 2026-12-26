@@ -61,7 +61,7 @@ func workspacePathAliasesGolden(t *testing.T) string {
 	}
 	t.Setenv("PATH", strings.Join([]string{versionDirectory, alias, filepath.Join("tools", "latest")}, string(os.PathListSeparator)))
 
-	return renderPaths(workspace, execPaths(workspace))
+	return renderPaths(workspace, listExecPaths(workspace))
 }
 
 func outsidePathAliasGolden(t *testing.T) string {
@@ -75,7 +75,7 @@ func outsidePathAliasGolden(t *testing.T) string {
 	}
 	t.Setenv("PATH", alias)
 
-	return renderPaths(workspace, execPaths(workspace))
+	return renderPaths(workspace, listExecPaths(workspace))
 }
 
 func unreadableSubtreeGolden(t *testing.T, mode os.FileMode, isAdditional bool) string {
@@ -100,7 +100,7 @@ func unreadableSubtreeGolden(t *testing.T, mode os.FileMode, isAdditional bool) 
 	}
 	makeUnreadable(t, unreadable, mode)
 
-	policy, err := protectedPolicyWithOptionalRoots(sandbox.Policy{Write: []string{root}}, []string{root}, nil)
+	policy, err := protectPolicyWithOptionalRoots(sandbox.Policy{Write: []string{root}}, []string{root}, nil)
 	if err != nil {
 		return "error: " + err.Error()
 	}
@@ -214,7 +214,7 @@ func missingProtectionRootGolden(t *testing.T) string {
 
 	parent := t.TempDir()
 	missing := filepath.Join(parent, "missing")
-	_, err := protectedPolicyWithOptionalRoots(sandbox.Policy{}, []string{missing}, nil)
+	_, err := protectPolicyWithOptionalRoots(sandbox.Policy{}, []string{missing}, nil)
 	if err == nil {
 		return "error: none"
 	}
@@ -252,7 +252,7 @@ func symlinkedWorkspaceGolden(t *testing.T) string {
 	if err := os.Symlink(workspace, alias); err != nil {
 		t.Fatal(err)
 	}
-	policy, err := protectedPolicyWithOptionalRoots(sandbox.Policy{Write: []string{alias}}, []string{alias}, nil)
+	policy, err := protectPolicyWithOptionalRoots(sandbox.Policy{Write: []string{alias}}, []string{alias}, nil)
 	if err != nil {
 		return "error: " + err.Error()
 	}
@@ -399,7 +399,7 @@ func changedMountedPathGolden(t *testing.T) string {
 
 func gitWithdrawalGolden() string {
 	home := "/session-home"
-	stops, _ := StoppedBy(caps.Git, "/workspace")
+	stops, _ := MatchStoppedBy(caps.Git, "/workspace")
 	metadata := sandbox.Policy{Write: []string{"/workspace/.git"}, SetEnv: map[string]string{"HOME": home}}
 	configured := sandbox.Policy{Write: []string{"/reference"}, SetEnv: map[string]string{"HOME": home}}
 	caches := sandbox.Policy{Write: []string{filepath.Join(home, ".cache"), sandbox.TmpDir}, SetEnv: map[string]string{"HOME": home}}
@@ -456,7 +456,7 @@ func nestedWriteGrantGolden(t *testing.T) string {
 	t.Cleanup(access.Close)
 	readRefusal := files.RefuseWrite("read-only/note")
 	writeRefusal := files.RefuseWrite("read-only/writable/note")
-	policy, err := createTestPolicy(t, workspace, t.TempDir(), t.TempDir(), paths, mode.Current())
+	policy, err := createTestPolicy(t, workspace, t.TempDir(), t.TempDir(), paths, mode.GetCurrent())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -485,7 +485,7 @@ func workspaceWriteGrantGolden(t *testing.T) string {
 	}
 	paths, optional := access.getPaths()
 	policy, err := createPolicyWithSupportProbe(context.Background(), workspace, testPlaces(t, t.TempDir(), t.TempDir()), paths, optional,
-		mode.Current(), func(context.Context) error { return nil })
+		mode.GetCurrent(), func(context.Context) error { return nil })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -587,7 +587,7 @@ func gitOnlyGolden(t *testing.T) string {
 	present := files.WriteFile(".git/config", []byte("ok"), 0o600)
 	ordinary := files.WriteFile("ordinary", []byte("no"), 0o600)
 	home := t.TempDir()
-	policy, err := createTestPolicy(t, workspace, home, t.TempDir(), Paths{}, mode.Current())
+	policy, err := createTestPolicy(t, workspace, home, t.TempDir(), Paths{}, mode.GetCurrent())
 	if err != nil {
 		t.Fatal(err)
 	}

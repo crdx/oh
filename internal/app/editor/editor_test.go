@@ -167,7 +167,7 @@ func TestThePositionCountsLinesAndColumnsFromOne(t *testing.T) {
 
 	for name, test := range cases {
 		t.Run(name, func(t *testing.T) {
-			if got := PositionIn([]rune(test.text), test.cursor); got != test.want {
+			if got := FindPosition([]rune(test.text), test.cursor); got != test.want {
 				t.Errorf("got %+v, want %+v", got, test.want)
 			}
 		})
@@ -201,7 +201,7 @@ func TestEachEditorIsToldWhereTheCursorStands(t *testing.T) {
 	for name, test := range cases {
 		t.Run(name, func(t *testing.T) {
 			launch := Launch{Command: test.command, IsTerminal: true, Position: position}
-			if got := launch.Arguments([]string{"draft.md"}); !slices.Equal(got, test.want) {
+			if got := launch.BuildArguments([]string{"draft.md"}); !slices.Equal(got, test.want) {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -210,12 +210,12 @@ func TestEachEditorIsToldWhereTheCursorStands(t *testing.T) {
 
 func TestOnlyALoneFileIsOpenedAtThePosition(t *testing.T) {
 	launch := Launch{Command: Command{"subl"}, Position: Position{Line: 2, Column: 1, ByteColumn: 1}}
-	if got, want := launch.Arguments([]string{"a.md", "b.md"}), []string{"a.md", "b.md"}; !slices.Equal(got, want) {
+	if got, want := launch.BuildArguments([]string{"a.md", "b.md"}), []string{"a.md", "b.md"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 
 	unplaced := Launch{Command: Command{"vim"}}
-	if got, want := unplaced.Arguments([]string{"a.md"}), []string{"a.md"}; !slices.Equal(got, want) {
+	if got, want := unplaced.BuildArguments([]string{"a.md"}), []string{"a.md"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q without a position", got, want)
 	}
 }
@@ -225,7 +225,7 @@ func TestEveryPathIsPassedToAGraphicalEditor(t *testing.T) {
 	file := filepath.Join(directory, "config.toml")
 
 	launch := Launch{Command: Command{"/usr/bin/subl", "--wait", "--background"}}
-	got := launch.Arguments([]string{directory, file})
+	got := launch.BuildArguments([]string{directory, file})
 	if want := []string{"--wait", "--background", directory, file}; !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
@@ -239,10 +239,10 @@ func TestATerminalEditorIsGivenOnlyFilesBesideDirectories(t *testing.T) {
 	}
 
 	launch := Launch{Command: Command{"vim", "-p"}, IsTerminal: true}
-	if got, want := launch.Arguments([]string{directory, file}), []string{"-p", file}; !slices.Equal(got, want) {
+	if got, want := launch.BuildArguments([]string{directory, file}), []string{"-p", file}; !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
-	if got, want := launch.Arguments([]string{directory}), []string{"-p", directory}; !slices.Equal(got, want) {
+	if got, want := launch.BuildArguments([]string{directory}), []string{"-p", directory}; !slices.Equal(got, want) {
 		t.Errorf("got %v, want the directory, since nothing else was asked for", got)
 	}
 }
@@ -301,7 +301,7 @@ func TestTheFailureTailKeepsOnlyTheEnd(t *testing.T) {
 	failure := &tail{limit: 8}
 	_, _ = failure.Write([]byte("a long first line\nlast\n"))
 
-	if got := failure.lastLine(); got != "last" {
+	if got := failure.getLastLine(); got != "last" {
 		t.Errorf("got %q", got)
 	}
 }

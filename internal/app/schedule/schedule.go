@@ -2,7 +2,7 @@ package schedule
 
 import "time"
 
-func Soonest(due ...time.Time) time.Time {
+func FindSoonest(due ...time.Time) time.Time {
 	var soonest time.Time
 
 	for _, at := range due {
@@ -18,6 +18,6 @@ func Soonest(due ...time.Time) time.Time {
 	return soonest
 }
 
-func NextTick(at time.Time, granularity time.Duration) time.Time {
+func CalculateNextTick(at time.Time, granularity time.Duration) time.Time {
 	return at.Truncate(granularity).Add(granularity)
 }

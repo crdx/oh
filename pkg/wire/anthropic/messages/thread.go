@@ -2,7 +2,7 @@ package messages
 
 import "crdx.org/oh/pkg/wire/anthropic/thread"
 
-func (self request) conversation() thread.Conversation {
+func (self request) buildConversation() thread.Conversation {
 	return thread.Conversation{
 		Fingerprint: string(encodeItem(struct {
 			Model    string         `json:"model"`
@@ -16,7 +16,7 @@ func (self request) conversation() thread.Conversation {
 	}
 }
 
-func (self request) attempting(attempt thread.Attempt) request {
+func (self request) applyAttempt(attempt thread.Attempt) request {
 	self.Messages = attempt.Messages
 	self.Thread = attempt.Parameter
 	if attempt.IsContinuation() {

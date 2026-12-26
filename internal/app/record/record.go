@@ -12,9 +12,9 @@ import (
 
 type Session interface {
 	IsPersisted() bool
-	Name() string
-	Event(event agent.Event) error
-	Item(item json.RawMessage) error
+	GetName() string
+	RecordEvent(event agent.Event) error
+	RecordItem(item json.RawMessage) error
 	CompleteTurn(summary session.TurnSummary) error
 	TakeWarnings() []error
 }
@@ -32,16 +32,16 @@ func (self *Recorder) IsPersisted() bool {
 	return self.session.IsPersisted()
 }
 
-func (self *Recorder) Name() string {
-	return self.session.Name()
+func (self *Recorder) GetName() string {
+	return self.session.GetName()
 }
 
 func (self *Recorder) Resume(storedItems int) {
 	self.flushBoundary = storedItems
 }
 
-func (self *Recorder) Event(event agent.Event) error {
-	return self.session.Event(event)
+func (self *Recorder) RecordEvent(event agent.Event) error {
+	return self.session.RecordEvent(event)
 }
 
 func (self *Recorder) StoreItems(items []json.RawMessage) error {
@@ -50,7 +50,7 @@ func (self *Recorder) StoreItems(items []json.RawMessage) error {
 	}
 
 	for _, item := range items[self.flushBoundary:] {
-		if err := self.session.Item(item); err != nil {
+		if err := self.session.RecordItem(item); err != nil {
 			return fmt.Errorf("the conversation state could not be stored: %w", err)
 		}
 		self.flushBoundary++

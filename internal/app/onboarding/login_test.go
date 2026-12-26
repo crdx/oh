@@ -18,7 +18,7 @@ import (
 
 func TestRemovingCredentialsPreservesTheOtherProviders(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
-	path := auth.Path()
+	path := auth.GetPath()
 	if err := auth.Save(path, &auth.Credentials{
 		Codex:      &auth.CodexCredentials{Access: "codex"},
 		Anthropic:  &auth.AnthropicCredentials{Access: "anthropic"},
@@ -27,7 +27,7 @@ func TestRemovingCredentialsPreservesTheOtherProviders(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	chosen, found := providerNamed(model.OpencodeGoProvider)
+	chosen, found := findProvider(model.OpencodeGoProvider)
 	if !found {
 		t.Fatal("OpenCode Go provider is missing")
 	}
@@ -54,10 +54,10 @@ func TestTheKeyPromptLeavesTheEchoToTheTerminal(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := style.Plain(output.String()); got != openCodeGoPrompt {
+	if got := style.Strip(output.String()); got != openCodeGoPrompt {
 		t.Errorf("got prompt %q, and anything beyond it is an echo of the key", got)
 	}
-	key, err := opencodego.StoredKeyAt(path)
+	key, err := opencodego.ReadStoredKeyAt(path)
 	if err != nil {
 		t.Fatal(err)
 	}

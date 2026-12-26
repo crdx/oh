@@ -22,11 +22,11 @@ func TestAPassageOfTimeIsToldInItsLargestUnit(t *testing.T) {
 		9*24*time.Hour + 13*time.Hour:   "About 10 days passed",
 		400*24*time.Hour + 3*time.Hour:  "About 400 days passed",
 	} {
-		event, isRecorded := PassageEvent(elapsedTime)
+		event, isRecorded := BuildPassageEvent(elapsedTime)
 		if !isRecorded {
 			t.Fatalf("%s was not recorded", elapsedTime)
 		}
-		notice, isSaid := PassageNotice(event)
+		notice, isSaid := FormatPassageNotice(event)
 		if !isSaid || !strings.HasPrefix(notice, want+" since the previous turn ended. ") {
 			t.Errorf("%s was told as %q, want it to open %q", elapsedTime, notice, want)
 		}
@@ -37,10 +37,10 @@ func TestAPassageOfTimeIsToldInItsLargestUnit(t *testing.T) {
 }
 
 func TestOnlyAPassageOfTimeIsToldAsOne(t *testing.T) {
-	if notice, isSaid := PassageNotice(ContinueRequestEvent()); isSaid {
+	if notice, isSaid := FormatPassageNotice(BuildContinueRequestEvent()); isSaid {
 		t.Errorf("a continue request was told as %q", notice)
 	}
-	if notice, isSaid := PassageNotice(agent.Event{Kind: TimePassage, State: []byte("{")}); isSaid {
+	if notice, isSaid := FormatPassageNotice(agent.Event{Kind: TimePassage, State: []byte("{")}); isSaid {
 		t.Errorf("an unreadable passage was told as %q", notice)
 	}
 }

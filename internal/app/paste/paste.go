@@ -67,7 +67,7 @@ func (self *Exchange) Receive(report *key.ClipboardReport) Result {
 
 	case key.ClipboardFailed:
 		self.discard()
-		return Result{Kind: Failed, Message: failureMessage(report.Failure)}
+		return Result{Kind: Failed, Message: formatFailureMessage(report.Failure)}
 
 	case key.ClipboardUnknown:
 	}
@@ -151,7 +151,7 @@ func encode(text string) string {
 	return base64.StdEncoding.EncodeToString([]byte(text))
 }
 
-func failureMessage(failure string) string {
+func formatFailureMessage(failure string) string {
 	switch failure {
 	case "EPERM":
 		return tr.ClipboardRefused

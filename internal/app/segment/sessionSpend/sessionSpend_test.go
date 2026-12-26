@@ -18,12 +18,12 @@ func render(t *testing.T, dollars float64, isKnown bool) string {
 
 	built, err := sessionSpend.New(func() (float64, bool) {
 		return dollars, isKnown
-	}, money.Dollar)(noOptions{})
+	}, money.BuildDollar)(noOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	return style.Plain(built.Render(segment.Context{}))
+	return style.Strip(built.Render(segment.Context{}))
 }
 
 func TestAnUnpricedModelDrawsNothing(t *testing.T) {
@@ -59,7 +59,7 @@ func TestSpendIsDrawnInTheChosenCurrency(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "£3.00" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "£3.00" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -68,13 +68,13 @@ func TestSpendIsDerivedWhenRendered(t *testing.T) {
 	dollars := 1.0
 	built, err := sessionSpend.New(func() (float64, bool) {
 		return dollars, true
-	}, money.Dollar)(noOptions{})
+	}, money.BuildDollar)(noOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	dollars = 2.0
-	if got := style.Plain(built.Render(segment.Context{})); got != "$2.00" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "$2.00" {
 		t.Errorf("got %q", got)
 	}
 }

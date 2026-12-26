@@ -153,7 +153,7 @@ func TestAListOverATerminalAcceptsABracketedFilterPaste(t *testing.T) {
 func TestAListIsMeasuredFromItsTerminal(t *testing.T) {
 	_, terminal := ptytest.OpenSized(t, 72, 18)
 
-	columns, rows := measuring(terminal)()
+	columns, rows := buildMeasurer(terminal)()
 	if columns != 72 || rows != 18 {
 		t.Errorf("measured %dx%d, want 72x18", columns, rows)
 	}
@@ -164,7 +164,7 @@ func TestAListIsMeasuredFromItsTerminal(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = file.Close() })
 
-	columns, rows = measuring(file)()
+	columns, rows = buildMeasurer(file)()
 	if columns != defaultColumns || rows != defaultRows {
 		t.Errorf("measured %dx%d from a file, want the defaults", columns, rows)
 	}

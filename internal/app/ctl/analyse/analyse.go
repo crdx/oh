@@ -122,18 +122,18 @@ func Run() error {
 		Names:          options.Sessions,
 		IsByModel:      options.Expand,
 		IsJSON:         options.JSON,
-	}, console.Standard())
+	}, console.BuildStandard())
 }
 
 func readCurrency() money.Currency {
 	settings, err := config.Load(location.GetConfigFile())
 	if err != nil {
-		return money.Dollar()
+		return money.BuildDollar()
 	}
 
 	code := strings.ToUpper(strings.TrimSpace(settings.Ui.Currency))
 	if code == "" || code == money.DollarCode {
-		return money.Dollar()
+		return money.BuildDollar()
 	}
 
 	return money.Load(location.GetExchangeRateCachePath(), code)
@@ -165,7 +165,7 @@ func run(settings Settings, output console.Output) error {
 }
 
 func selectNames(directory string, requestedNames []string) ([]string, error) {
-	storedNames, err := session.StoredNames(directory)
+	storedNames, err := session.ListStoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -178,7 +178,7 @@ func selectNames(directory string, requestedNames []string) ([]string, error) {
 		if !slices.Contains(storedNames, name) {
 			return nil, fmt.Errorf(tr.NoStoredSessionNamed, name)
 		}
-		if _, err := session.HeadSummary(directory, name); err != nil {
+		if _, err := session.ReadHeadSummary(directory, name); err != nil {
 			return nil, fmt.Errorf(tr.NoStoredSessionNamed, name)
 		}
 	}
@@ -288,7 +288,7 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 			gather(cacheByProvider, statistics.Provider, statistics.Cache, func(into *CacheStatistics) {
 				into.Provider = statistics.Provider
 			})
-			gather(cacheByModel, priceKey(statistics.Provider, statistics.Model), statistics.Cache,
+			gather(cacheByModel, formatPriceKey(statistics.Provider, statistics.Model), statistics.Cache,
 				func(into *CacheStatistics) {
 					into.Provider = statistics.Provider
 					into.Model = statistics.Model
@@ -298,7 +298,7 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 			gather(activityByProvider, statistics.Provider, statistics.Activity, func(into *ActivityStatistics) {
 				into.Provider = statistics.Provider
 			})
-			gather(activityByModel, priceKey(statistics.Provider, statistics.Model), statistics.Activity,
+			gather(activityByModel, formatPriceKey(statistics.Provider, statistics.Model), statistics.Activity,
 				func(into *ActivityStatistics) {
 					into.Provider = statistics.Provider
 					into.Model = statistics.Model
@@ -308,18 +308,18 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 			gather(faultsByProvider, statistics.Provider, statistics.Faults, func(into *FaultStatistics) {
 				into.Provider = statistics.Provider
 			})
-			gather(faultsByModel, priceKey(statistics.Provider, statistics.Model), statistics.Faults,
+			gather(faultsByModel, formatPriceKey(statistics.Provider, statistics.Model), statistics.Faults,
 				func(into *FaultStatistics) {
 					into.Provider = statistics.Provider
 					into.Model = statistics.Model
 				})
 		}
 
-		modelStatistics := modelledSession(*statistics)
+		modelStatistics := buildModelStatistics(*statistics)
 		gather(spendByProvider, statistics.Provider, modelStatistics, func(into *ModelStatistics) {
 			into.Provider = modelStatistics.Provider
 		})
-		gather(modelsByName, priceKey(statistics.Provider, statistics.Model), modelStatistics,
+		gather(modelsByName, formatPriceKey(statistics.Provider, statistics.Model), modelStatistics,
 			func(into *ModelStatistics) {
 				into.Provider = modelStatistics.Provider
 				into.Model = modelStatistics.Model
@@ -345,7 +345,7 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 		return strings.Compare(first.Provider, second.Provider)
 	})
 	analysis.PromptCache.Models = collect(cacheByModel, func(first CacheStatistics, second CacheStatistics) int {
-		return strings.Compare(priceKey(first.Provider, first.Model), priceKey(second.Provider, second.Model))
+		return strings.Compare(formatPriceKey(first.Provider, first.Model), formatPriceKey(second.Provider, second.Model))
 	})
 	analysis.Activity.Providers = collect(
 		activityByProvider,
@@ -356,20 +356,20 @@ func aggregate(sessions []SessionStatistics, prices pricebook) Analysis {
 	analysis.Activity.Models = collect(
 		activityByModel,
 		func(first ActivityStatistics, second ActivityStatistics) int {
-			return strings.Compare(priceKey(first.Provider, first.Model), priceKey(second.Provider, second.Model))
+			return strings.Compare(formatPriceKey(first.Provider, first.Model), formatPriceKey(second.Provider, second.Model))
 		},
 	)
 	analysis.Faults.Providers = collect(faultsByProvider, func(first FaultStatistics, second FaultStatistics) int {
 		return strings.Compare(first.Provider, second.Provider)
 	})
 	analysis.Faults.Models = collect(faultsByModel, func(first FaultStatistics, second FaultStatistics) int {
-		return strings.Compare(priceKey(first.Provider, first.Model), priceKey(second.Provider, second.Model))
+		return strings.Compare(formatPriceKey(first.Provider, first.Model), formatPriceKey(second.Provider, second.Model))
 	})
 	analysis.Models.Providers = collect(spendByProvider, func(first ModelStatistics, second ModelStatistics) int {
 		return strings.Compare(first.Provider, second.Provider)
 	})
 	analysis.Models.Models = collect(modelsByName, func(first ModelStatistics, second ModelStatistics) int {
-		return strings.Compare(priceKey(first.Provider, first.Model), priceKey(second.Provider, second.Model))
+		return strings.Compare(formatPriceKey(first.Provider, first.Model), formatPriceKey(second.Provider, second.Model))
 	})
 	analysis.Tools.Tools = collect(toolsByName, func(first ToolStatistics, second ToolStatistics) int {
 		if first.Calls != second.Calls {
@@ -434,7 +434,7 @@ func collect[Statistics any](
 	return collection
 }
 
-func modelledSession(statistics SessionStatistics) ModelStatistics {
+func buildModelStatistics(statistics SessionStatistics) ModelStatistics {
 	return ModelStatistics{
 		Provider:      statistics.Provider,
 		Model:         statistics.Model,
@@ -451,7 +451,7 @@ func modelledSession(statistics SessionStatistics) ModelStatistics {
 
 type pricebook map[string]agent.TokenPrices
 
-func priceKey(providerName string, modelName string) string {
+func formatPriceKey(providerName string, modelName string) string {
 	return providerName + "/" + modelName
 }
 
@@ -461,15 +461,15 @@ func readPricebook(path string) pricebook {
 		return prices
 	}
 
-	for _, pricedModel := range model.ListedPrices(path) {
-		prices[priceKey(pricedModel.Provider, pricedModel.ID)] = pricedModel.Prices
+	for _, pricedModel := range model.ListPrices(path) {
+		prices[formatPriceKey(pricedModel.Provider, pricedModel.ID)] = pricedModel.Prices
 	}
 
 	return prices
 }
 
 func (self pricebook) charge(statistics SessionStatistics) (float64, bool) {
-	prices, isPriced := self[priceKey(statistics.Provider, statistics.Model)]
+	prices, isPriced := self[formatPriceKey(statistics.Provider, statistics.Model)]
 	if !isPriced {
 		return 0, false
 	}
@@ -491,7 +491,7 @@ type sessionFiles struct {
 }
 
 func openSession(directory string, name string) (sessionFiles, error) {
-	sessionRoot, err := os.OpenRoot(session.Dir(directory, name))
+	sessionRoot, err := os.OpenRoot(session.BuildDir(directory, name))
 	if err != nil {
 		return sessionFiles{}, err
 	}
@@ -505,11 +505,11 @@ func openSession(directory string, name string) (sessionFiles, error) {
 	return sessionFiles{
 		journalSize:       journalInfo.Size(),
 		journalModifiedAt: journalInfo.ModTime().UnixNano(),
-		subagents:         subagentFingerprint(sessionRoot),
+		subagents:         fingerprintSubagents(sessionRoot),
 	}, nil
 }
 
-func subagentFingerprint(sessionRoot *os.Root) string {
+func fingerprintSubagents(sessionRoot *os.Root) string {
 	entries, err := fs.ReadDir(sessionRoot.FS(), session.ChildrenDirectoryName)
 	if err != nil {
 		return ""
@@ -533,7 +533,7 @@ func analyseSessionWithCache(
 ) sessionAnalysis {
 	files, err := openSession(directory, name)
 	if err != nil {
-		if _, headError := session.HeadSummary(directory, name); headError != nil {
+		if _, headError := session.ReadHeadSummary(directory, name); headError != nil {
 			return sessionAnalysis{ignore: true}
 		}
 		return sessionAnalysis{err: fmt.Errorf("%s: %w", fmt.Sprintf(tr.FileReadFailure, name), err)}
@@ -542,7 +542,7 @@ func analyseSessionWithCache(
 	if hasCached && cachedStatistics.matches(files) {
 		return sessionAnalysis{statistics: cachedStatistics.Statistics, isWhole: cachedStatistics.IsWhole}
 	}
-	if _, err := session.HeadSummary(directory, name); err != nil {
+	if _, err := session.ReadHeadSummary(directory, name); err != nil {
 		return sessionAnalysis{ignore: true}
 	}
 
@@ -551,7 +551,7 @@ func analyseSessionWithCache(
 		return sessionAnalysis{err: err}
 	}
 
-	return cachedAnalysis(statistics, isWhole, files)
+	return buildCachedAnalysis(statistics, isWhole, files)
 }
 
 func (self cachedSession) matches(files sessionFiles) bool {
@@ -560,7 +560,7 @@ func (self cachedSession) matches(files sessionFiles) bool {
 		self.Subagents == files.subagents
 }
 
-func cachedAnalysis(statistics SessionStatistics, isWhole bool, files sessionFiles) sessionAnalysis {
+func buildCachedAnalysis(statistics SessionStatistics, isWhole bool, files sessionFiles) sessionAnalysis {
 	return sessionAnalysis{
 		statistics: statistics,
 		isWhole:    isWhole,

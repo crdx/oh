@@ -60,11 +60,11 @@ type boundless struct {
 }
 
 func (self boundless) Render(context segment.Context) string {
-	return self.Ladder(context)[0]
+	return self.BuildLadder(context)[0]
 }
 
-func (self boundless) Ladder(segment.Context) []string {
-	return fit.Ladder(
+func (self boundless) BuildLadder(segment.Context) []string {
+	return fit.BuildLadder(
 		style.Simulation(boundlessMark)+" "+self.gauges.Draw(0, nil, usage.PaceEven, barCells),
 		style.Simulation(boundlessMark),
 		"",
@@ -147,7 +147,7 @@ func New(settings Settings) segment.Factory {
 	}
 }
 
-func (self *state) NextRefresh(phase segment.Phase) time.Time {
+func (self *state) GetNextRefresh(phase segment.Phase) time.Time {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -165,10 +165,10 @@ func (self *state) NextRefresh(phase segment.Phase) time.Time {
 }
 
 func (self *state) Render(context segment.Context) string {
-	return self.Ladder(context)[0]
+	return self.BuildLadder(context)[0]
 }
 
-func (self *state) Ladder(segment.Context) []string {
+func (self *state) BuildLadder(segment.Context) []string {
 	if !self.windowTracker.IsAvailable() {
 		return []string{style.Dim("usage n/a")}
 	}
@@ -239,7 +239,7 @@ func (self *state) fetch() {
 
 	if err != nil {
 		self.status = usageRetrying
-		self.failure = failureReason(err)
+		self.failure = formatFailureReason(err)
 		self.waitLonger(firstFailureWait)
 
 		return
@@ -275,7 +275,7 @@ func (self *state) waitLonger(first time.Duration) {
 }
 
 func (self *state) draw(current snapshot) []string {
-	rows := self.windowRows(current)
+	rows := self.buildWindowRows(current)
 	age, mark := self.drawFreshness(current.fetchedAt)
 	status := self.drawStatus(current)
 
@@ -289,11 +289,11 @@ func (self *state) draw(current snapshot) []string {
 
 	rungs := make([]string, 0, len(rows)+6)
 
-	for _, step := range steps(len(rows)) {
+	for _, step := range buildSteps(len(rows)) {
 		rungs = append(rungs, assemble(rows, step, age, mark, status))
 	}
 
-	return fit.Ladder(append(rungs, "")...)
+	return fit.BuildLadder(append(rungs, "")...)
 }
 
 type shape struct {
@@ -304,7 +304,7 @@ type shape struct {
 	hasTrailingLabels bool
 }
 
-func steps(rowCount int) []shape {
+func buildSteps(rowCount int) []shape {
 	whole := shape{
 		shownRows:         rowCount,
 		hasAge:            true,
@@ -342,7 +342,7 @@ func steps(rowCount int) []shape {
 }
 
 func assemble(rows []windowRow, step shape, age string, mark string, status string) string {
-	keptWindows := keptRows(rows, step.shownRows)
+	keptWindows := keepRows(rows, step.shownRows)
 	drawnRows := make([]string, 0, len(keptWindows)+1)
 	isScopeMarked := false
 
@@ -377,7 +377,7 @@ func assemble(rows []windowRow, step shape, age string, mark string, status stri
 	return appendUsageStatus(windows, "usage", status)
 }
 
-func keptRows(rows []windowRow, rowCount int) []windowRow {
+func keepRows(rows []windowRow, rowCount int) []windowRow {
 	if rowCount >= len(rows) {
 		return rows
 	}
@@ -388,7 +388,7 @@ func keptRows(rows []windowRow, rowCount int) []windowRow {
 	}
 
 	slices.SortStableFunc(order, func(left int, right int) int {
-		if worth := rows[left].worth() - rows[right].worth(); worth != 0 {
+		if worth := rows[left].calculateWorth() - rows[right].calculateWorth(); worth != 0 {
 			return worth
 		}
 
@@ -416,7 +416,7 @@ type windowRow struct {
 	isStale   bool
 }
 
-func (self windowRow) worth() int {
+func (self windowRow) calculateWorth() int {
 	switch {
 	case self.isLimited:
 		return limitedWorth
@@ -441,7 +441,7 @@ func (self windowRow) draw(isLeading bool, step shape) string {
 	}
 
 	if isLeading {
-		visible = self.leading(step.leadingLosses)
+		visible = self.chooseLeadingParts(step.leadingLosses)
 	}
 
 	parts := make([]string, 0, 4)
@@ -463,7 +463,7 @@ func (self windowRow) draw(isLeading bool, step shape) string {
 	return strings.Join(parts, " ")
 }
 
-func (self windowRow) leading(losses int) shownParts {
+func (self windowRow) chooseLeadingParts(losses int) shownParts {
 	if self.gauge == "" {
 		return shownParts{hasLabel: losses < 1, hasPercent: losses < 2}
 	}
@@ -471,7 +471,7 @@ func (self windowRow) leading(losses int) shownParts {
 	return shownParts{hasLabel: losses < 2, hasPercent: losses < 1, hasGauge: true}
 }
 
-func (self *state) windowRows(current snapshot) []windowRow {
+func (self *state) buildWindowRows(current snapshot) []windowRow {
 	var rows, scopedRows []windowRow
 
 	for _, window := range current.windows {
@@ -494,7 +494,7 @@ func (self *state) windowRows(current snapshot) []windowRow {
 func (self *state) drawStatus(current snapshot) string {
 	switch current.status {
 	case usageFetching:
-		return style.Spinner(self.spinnerFrame())
+		return style.Spinner(self.getSpinnerFrame())
 	case usagePending:
 		return style.Subtle("pending")
 	case usageRetrying:
@@ -512,26 +512,26 @@ func (self *state) drawFreshness(fetchedAt time.Time) (string, string) {
 
 	age := max(0, self.now().Sub(fetchedAt))
 
-	mark, appearance, isAgeWorthSaying := usage.FreshnessMark(usage.FreshnessWithin(
-		age, usage.FreshWithin(self.rate), usage.StaleAfter(self.rate), self.isSelfRefreshing,
+	mark, appearance, isAgeWorthSaying := usage.GetFreshnessMark(usage.ClassifyFreshness(
+		age, usage.CalculateFreshWindow(self.rate), usage.CalculateStaleWindow(self.rate), self.isSelfRefreshing,
 	))
 
 	if !isAgeWorthSaying {
 		return "", appearance(mark)
 	}
 
-	return style.Normal(util.CoarseDuration(age)), appearance(mark)
+	return style.Normal(util.FormatCoarseDuration(age)), appearance(mark)
 }
 
 func (self *state) governsThisSession(window agent.UsageWindow) bool {
 	return window.Scope == "" || strings.Contains(self.modelName, window.Scope)
 }
 
-func (self *state) spinnerFrame() string {
+func (self *state) getSpinnerFrame() string {
 	interval := spinner.Activity.RefreshInterval()
 	frameIndex := int(self.now().UnixNano() / interval.Nanoseconds())
 
-	return spinner.Activity.Frame(frameIndex)
+	return spinner.Activity.GetFrame(frameIndex)
 }
 
 func appendUsageStatus(usage string, emptyLabel string, status string) string {
@@ -545,13 +545,13 @@ func appendUsageStatus(usage string, emptyLabel string, status string) string {
 func (self *state) readWindow(
 	window agent.UsageWindow, fetchedAt time.Time, now time.Time,
 ) windowRow {
-	label := usage.ShortWindowLabel(window.Duration)
+	label := usage.FormatShortWindowLabel(window.Duration)
 	usedPercent := int(window.Percent + 0.5)
 	row := windowRow{isScoped: window.Scope != ""}
 
 	if !window.ResetsAt.IsZero() && !window.ResetsAt.After(now) {
 		row.isStale = true
-		row.label = self.linked(style.Dim(label))
+		row.label = self.linkLabel(style.Dim(label))
 		row.percent = style.Dim(staleLabel)
 
 		return row
@@ -559,7 +559,7 @@ func (self *state) readWindow(
 
 	if window.IsLimited {
 		row.isLimited = true
-		row.label = self.linked(style.Failure(label))
+		row.label = self.linkLabel(style.Failure(label))
 		row.percent = style.Failure(fmt.Sprintf("%d%%", usedPercent))
 		row.gauge = self.gauges.Draw(usedPercent, nil, usage.PaceCritical, barCells)
 		row.mark = style.Failure(limitedMark)
@@ -572,19 +572,19 @@ func (self *state) readWindow(
 	pace := usage.PaceEven
 
 	if !window.ResetsAt.IsZero() {
-		pacePercent := usage.ExpectedPercent(window, fetchedAt)
+		pacePercent := usage.CalculateExpectedPercent(window, fetchedAt)
 		expectedPercent = &pacePercent
 		pace = usage.ClassifyPace(usedPercent, pacePercent)
 	}
 
-	row.label = self.linked(style.Dim(label))
-	row.percent = usage.PaceStyle(pace)(fmt.Sprintf("%d%%", usedPercent))
+	row.label = self.linkLabel(style.Dim(label))
+	row.percent = usage.GetPaceStyle(pace)(fmt.Sprintf("%d%%", usedPercent))
 	row.gauge = self.gauges.Draw(usedPercent, expectedPercent, pace, barCells)
 
 	return row
 }
 
-func (self *state) linked(label string) string {
+func (self *state) linkLabel(label string) string {
 	if self.page == "" {
 		return label
 	}
@@ -592,8 +592,8 @@ func (self *state) linked(label string) string {
 	return link.RenderURL(label, self.page)
 }
 
-func failureReason(err error) string {
-	if status, isRefusal := usage.FailureStatus(err); isRefusal {
+func formatFailureReason(err error) string {
+	if status, isRefusal := usage.FindFailureStatus(err); isRefusal {
 		return strconv.Itoa(status)
 	}
 

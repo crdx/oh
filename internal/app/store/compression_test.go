@@ -25,19 +25,19 @@ func TestCompressionRejectionsPersistBeforeTheTurnFinishesWithOrWithoutWireRecor
 			if err != nil {
 				t.Fatal(err)
 			}
-			observer, isCounting := log.Observer().(req.CompressionObserver)
+			observer, isCounting := log.GetObserver().(req.CompressionObserver)
 			if !isCounting {
 				t.Fatal("the session observer does not record compression rejections")
 			}
-			observer.CompressionRejected()
+			observer.OnCompressionRejection()
 			if log.IsPersisted() {
 				t.Fatal("a background diagnostic created an empty session")
 			}
-			if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+			if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 				t.Fatal(err)
 			}
-			observer.CompressionRejected()
-			stored, err := store.Read(directory, log.Name())
+			observer.OnCompressionRejection()
+			stored, err := store.Read(directory, log.GetName())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -48,7 +48,7 @@ func TestCompressionRejectionsPersistBeforeTheTurnFinishesWithOrWithoutWireRecor
 				t.Fatal(err)
 			}
 
-			root, err := os.OpenRoot(filepath.Join(directory, log.Name()))
+			root, err := os.OpenRoot(filepath.Join(directory, log.GetName()))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -64,7 +64,7 @@ func TestCompressionRejectionsPersistBeforeTheTurnFinishesWithOrWithoutWireRecor
 				t.Errorf("wire recording state differs from %t: %v", isWireOn, err)
 			}
 
-			writer, err := session.Open(directory, log.Name())
+			writer, err := session.Open(directory, log.GetName())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -74,7 +74,7 @@ func TestCompressionRejectionsPersistBeforeTheTurnFinishesWithOrWithoutWireRecor
 			if err := writer.Close(); err != nil {
 				t.Fatal(err)
 			}
-			stored, err = store.Read(directory, log.Name())
+			stored, err = store.Read(directory, log.GetName())
 			if err != nil {
 				t.Fatal(err)
 			}

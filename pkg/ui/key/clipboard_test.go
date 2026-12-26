@@ -13,7 +13,7 @@ import (
 func decodeOne(t *testing.T, input string) key.Key {
 	t.Helper()
 
-	keypress, err := key.NewDecoder(bufio.NewReader(strings.NewReader(input))).Next()
+	keypress, err := key.NewDecoder(bufio.NewReader(strings.NewReader(input))).ReadNext()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +54,7 @@ func TestThePasteEventOfARealTerminalIsDecoded(t *testing.T) {
 
 	wantStatuses := []key.ClipboardStatus{key.ClipboardOpened, key.ClipboardChunk, key.ClipboardClosed}
 	for i, wantStatus := range wantStatuses {
-		keypress, err := decoder.Next()
+		keypress, err := decoder.ReadNext()
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -126,7 +126,7 @@ func TestEachChunkIsPaddedOnItsOwnAndStillJoinsUpWholeAgain(t *testing.T) {
 
 	var joined []byte
 	for range 2 {
-		keypress, err := decoder.Next()
+		keypress, err := decoder.ReadNext()
 		if err != nil {
 			t.Fatal(err)
 		}

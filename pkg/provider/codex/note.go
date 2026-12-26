@@ -21,10 +21,10 @@ func (notes) Wrap(note agent.Note) string {
 	return agent.WrapNote(`codex_internal_context source="oh"`, note.Text)
 }
 
-func (notes) Rule() string {
+func (notes) GetRule() string {
 	return "User messages may include <turn_aborted>, <user_shell_command>, <environment_context>, and <codex_internal_context> tags. They are added automatically by the environment, and are not written by the user."
 }
 
-func (self *Client) NoteFormat() agent.NoteFormat {
+func (self *Client) GetNoteFormat() agent.NoteFormat {
 	return Notes
 }

@@ -8,17 +8,17 @@ import (
 	"crdx.org/oh/pkg/tool"
 )
 
-func Headless(tools []tool.Tool) []tool.Tool {
+func FilterHeadless(tools []tool.Tool) []tool.Tool {
 	return slices.DeleteFunc(slices.Clone(tools), func(candidate tool.Tool) bool {
-		return !slices.Contains(HeadlessTools, candidate.Name())
+		return !slices.Contains(HeadlessTools, candidate.GetName())
 	})
 }
 
-func WithheldFromHeadless(tools []tool.Tool) []string {
+func ListWithheldFromHeadless(tools []tool.Tool) []string {
 	var names []string
 	for _, candidate := range tools {
-		if !slices.Contains(HeadlessTools, candidate.Name()) {
-			names = append(names, candidate.Name())
+		if !slices.Contains(HeadlessTools, candidate.GetName()) {
+			names = append(names, candidate.GetName())
 		}
 	}
 	return names
@@ -46,10 +46,10 @@ func Offers(enabledToolNames []string, name string) bool {
 	return len(enabledToolNames) == 0 || slices.Contains(enabledToolNames, name)
 }
 
-func Names(tools []tool.Tool) []string {
+func ListNames(tools []tool.Tool) []string {
 	names := make([]string, len(tools))
 	for at, availableTool := range tools {
-		names[at] = availableTool.Name()
+		names[at] = availableTool.GetName()
 	}
 
 	return names
@@ -59,11 +59,11 @@ func Combine(availableTools []tool.Tool, addedTools []tool.Tool) ([]tool.Tool, e
 	availableNames := indexByName(availableTools)
 
 	for _, addedTool := range addedTools {
-		if _, isTaken := availableNames[addedTool.Name()]; isTaken {
-			return nil, fmt.Errorf("%s is already a tool, so a custom tool cannot take its name", addedTool.Name())
+		if _, isTaken := availableNames[addedTool.GetName()]; isTaken {
+			return nil, fmt.Errorf("%s is already a tool, so a custom tool cannot take its name", addedTool.GetName())
 		}
 
-		availableNames[addedTool.Name()] = addedTool
+		availableNames[addedTool.GetName()] = addedTool
 		availableTools = append(availableTools, addedTool)
 	}
 
@@ -110,7 +110,7 @@ func Reduce(availableTools []tool.Tool, enabledToolNames []string) ([]tool.Tool,
 
 	tools := make([]tool.Tool, 0, len(enabledNames))
 	for _, availableTool := range availableTools {
-		if _, isEnabled := enabledNames[availableTool.Name()]; isEnabled {
+		if _, isEnabled := enabledNames[availableTool.GetName()]; isEnabled {
 			tools = append(tools, availableTool)
 		}
 	}
@@ -138,25 +138,25 @@ func Restore(availableTools []tool.Tool, snapshots []tool.Snapshot, withheldName
 	for _, snapshot := range snapshots {
 		currentTool, isInstalled := availableByName[snapshot.Definition.Name]
 		status := ToolMissing
-		offeredTool := tool.Unavailable(snapshot, missingToolReason(snapshot.Definition.Name))
+		offeredTool := tool.BuildUnavailable(snapshot, formatMissingToolReason(snapshot.Definition.Name))
 		if slices.Contains(withheldNames, snapshot.Definition.Name) {
 			status = ToolWithheld
-			offeredTool = tool.Unavailable(snapshot, withheldToolReason(snapshot.Definition.Name))
+			offeredTool = tool.BuildUnavailable(snapshot, formatWithheldToolReason(snapshot.Definition.Name))
 		}
 		if isInstalled {
 			status = ToolChanged
-			offeredTool = tool.Unavailable(
+			offeredTool = tool.BuildUnavailable(
 				snapshot,
-				changedToolReason(snapshot.Definition.Name, snapshot.Revision, currentTool.Revision()),
+				formatChangedToolReason(snapshot.Definition.Name, snapshot.Revision, currentTool.GetRevision()),
 			)
 			if tool.IsCompatible(currentTool, snapshot) {
 				status = ToolAvailable
 				offeredTool = tool.WithSnapshot(currentTool, snapshot)
-				result.CompatibleNames = append(result.CompatibleNames, currentTool.Name())
+				result.CompatibleNames = append(result.CompatibleNames, currentTool.GetName())
 			} else {
-				result.VersionChanges[currentTool.Name()] = VersionChange{
+				result.VersionChanges[currentTool.GetName()] = VersionChange{
 					From: snapshot.Revision,
-					To:   currentTool.Revision(),
+					To:   currentTool.GetRevision(),
 				}
 			}
 		}
@@ -172,7 +172,7 @@ func Restore(availableTools []tool.Tool, snapshots []tool.Snapshot, withheldName
 func indexByName(tools []tool.Tool) map[string]tool.Tool {
 	indexedTools := make(map[string]tool.Tool, len(tools))
 	for _, availableTool := range tools {
-		indexedTools[availableTool.Name()] = availableTool
+		indexedTools[availableTool.GetName()] = availableTool
 	}
 
 	return indexedTools

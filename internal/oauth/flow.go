@@ -41,7 +41,7 @@ func Refresh[C comparable](path string, requests *req.Client, slot Slot[C]) (*C,
 		attemptedCredentials := *currentCredentials
 		refreshedCredentials, err := slot.Refresh(requests, slot.RefreshToken(currentCredentials))
 		if err != nil && req.IsRejected(err) {
-			latestStoredCredentials, latestCredentials := refreshedElsewhere(path, slot, attemptedCredentials)
+			latestStoredCredentials, latestCredentials := loadRefreshed(path, slot, attemptedCredentials)
 			if latestCredentials == nil {
 				return fmt.Errorf("%s: %w", auth.LoginRefused, err)
 			}
@@ -66,7 +66,7 @@ func Refresh[C comparable](path string, requests *req.Client, slot Slot[C]) (*C,
 	return currentCredentials, nil
 }
 
-func refreshedElsewhere[C comparable](path string, slot Slot[C], attemptedCredentials C) (*auth.Credentials, *C) {
+func loadRefreshed[C comparable](path string, slot Slot[C], attemptedCredentials C) (*auth.Credentials, *C) {
 	latestStoredCredentials, err := auth.Load(path)
 	if err != nil {
 		return nil, nil
@@ -144,7 +144,7 @@ func WaitForCode(
 	case transmission := <-radio:
 		return transmission.code, transmission.err
 	case redirect := <-redirects:
-		return CodeFromRedirect(redirect, state)
+		return ParseCodeFromRedirect(redirect, state)
 	case <-ctx.Done():
 		return "", ctx.Err()
 	case <-time.After(chill):

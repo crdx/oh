@@ -40,7 +40,7 @@ var providers = []provider{
 		registryName:         "opencode-go",
 		registryFallbackName: "opencode",
 		usagePage:            opencodego.UsagePage,
-		loadCredentials:      func() error { _, err := opencodego.StoredKey(); return err },
+		loadCredentials:      func() error { _, err := opencodego.ReadStoredKey(); return err },
 	},
 	{
 		name:            AnthropicProvider,
@@ -56,38 +56,38 @@ var providers = []provider{
 	},
 }
 
-func ProviderNames() []string {
-	return providerNames(func(provider) bool { return true })
+func ListProviderNames() []string {
+	return listProviderNames(func(provider) bool { return true })
 }
 
-func LoginProviderNames() []string {
-	return providerNames(func(candidate provider) bool { return candidate.loadCredentials != nil })
+func ListLoginProviderNames() []string {
+	return listProviderNames(func(candidate provider) bool { return candidate.loadCredentials != nil })
 }
 
-func ProviderUsagePage(name string) string {
-	return providerNamed(name).usagePage
+func GetProviderUsagePage(name string) string {
+	return findProvider(name).usagePage
 }
 
 func LoadProviderCredentials(name string) error {
-	if load := providerNamed(name).loadCredentials; load != nil {
+	if load := findProvider(name).loadCredentials; load != nil {
 		return load()
 	}
 	return nil
 }
 
 func isDrivable(providerName string, id string) bool {
-	if isDrivable := providerNamed(providerName).isDrivable; isDrivable != nil {
+	if isDrivable := findProvider(providerName).isDrivable; isDrivable != nil {
 		return isDrivable(id)
 	}
 	return true
 }
 
 func registryNamesOf(providerName string) (string, string) {
-	found := providerNamed(providerName)
+	found := findProvider(providerName)
 	return found.registryName, found.registryFallbackName
 }
 
-func registryNames() []string {
+func listRegistryNames() []string {
 	var names []string
 	for _, candidate := range providers {
 		for _, name := range []string{candidate.registryName, candidate.registryFallbackName} {
@@ -99,7 +99,7 @@ func registryNames() []string {
 	return names
 }
 
-func providerNames(isIncluded func(provider) bool) []string {
+func listProviderNames(isIncluded func(provider) bool) []string {
 	var names []string
 	for _, candidate := range providers {
 		if isIncluded(candidate) {
@@ -109,7 +109,7 @@ func providerNames(isIncluded func(provider) bool) []string {
 	return names
 }
 
-func providerNamed(name string) provider {
+func findProvider(name string) provider {
 	if index := slices.IndexFunc(providers, func(candidate provider) bool { return candidate.name == name }); index >= 0 {
 		return providers[index]
 	}

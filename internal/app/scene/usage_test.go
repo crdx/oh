@@ -32,7 +32,7 @@ func TestUsageWindowsResetRelativeToEachFetch(t *testing.T) {
 		t.Fatal("the scene's usage is not available")
 	}
 
-	got, err := reporter.UsageWindows(context.Background())
+	got, err := reporter.ReportUsageWindows(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -22,7 +22,7 @@ type WindowTracker struct {
 func NewWindowTracker(
 	reporter agent.UsageReporter, path string, ttl time.Duration, now func() time.Time,
 ) *WindowTracker {
-	trackedReporter := Shared(reporter, path, ttl, now)
+	trackedReporter := Share(reporter, path, ttl, now)
 	snapshotter, _ := trackedReporter.(Snapshotter)
 	sharedReporter, _ := trackedReporter.(*sharedReporter)
 
@@ -55,7 +55,7 @@ func (self *WindowTracker) ReadSnapshot() WindowSnapshot {
 }
 
 func (self *WindowTracker) Fetch(ctx context.Context) (WindowSnapshot, error) {
-	windows, err := self.reporter.UsageWindows(ctx)
+	windows, err := self.reporter.ReportUsageWindows(ctx)
 	snapshot := WindowSnapshot{Windows: windows, FetchedAt: self.now()}
 
 	if self.sharedReporter != nil {

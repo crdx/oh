@@ -83,7 +83,7 @@ func Read(path string) (*Scenario, error) {
 	return &self, nil
 }
 
-func (self *Scenario) turn(index int) (Turn, bool) {
+func (self *Scenario) findTurn(index int) (Turn, bool) {
 	if index < len(self.Turns) {
 		return self.Turns[index], true
 	}
@@ -95,7 +95,7 @@ func (self *Scenario) turn(index int) (Turn, bool) {
 	return Turn{}, false
 }
 
-func (self *Scenario) pace(turn Turn) time.Duration {
+func (self *Scenario) resolvePace(turn Turn) time.Duration {
 	if turn.Pace.Duration > 0 {
 		return turn.Pace.Duration
 	}
@@ -103,7 +103,7 @@ func (self *Scenario) pace(turn Turn) time.Duration {
 	return self.Pace.Duration
 }
 
-func (self *Scenario) delay(turn Turn) time.Duration {
+func (self *Scenario) resolveDelay(turn Turn) time.Duration {
 	if turn.Delay.Duration > 0 {
 		return turn.Delay.Duration
 	}

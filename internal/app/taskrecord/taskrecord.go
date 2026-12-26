@@ -31,7 +31,7 @@ type Completion struct {
 	IsSessionEnded bool           `json:"ended_with_session,omitempty"`
 }
 
-func EndedEvent(conclusion tasks.Conclusion) agent.Event {
+func BuildEndedEvent(conclusion tasks.Conclusion) agent.Event {
 	fact := Completion{
 		Snapshot:       conclusion.Snapshot,
 		IsFinal:        conclusion.IsFinal,
@@ -45,8 +45,8 @@ func EndedEvent(conclusion tasks.Conclusion) agent.Event {
 	return agent.Event{Kind: RunEnded, Name: conclusion.Snapshot.ID, State: payload}
 }
 
-func FinishedEvent(conclusion tasks.Conclusion) agent.Event {
-	event := EndedEvent(conclusion)
+func BuildFinishedEvent(conclusion tasks.Conclusion) agent.Event {
+	event := BuildEndedEvent(conclusion)
 	event.Kind = Finished
 	return event
 }
@@ -56,7 +56,7 @@ type runReference struct {
 	run  int
 }
 
-func PendingNotices(events []agent.Event) []agent.Event {
+func ListPendingNotices(events []agent.Event) []agent.Event {
 	pendingCompletions := make(map[runReference]Completion)
 	var order []runReference
 	for _, event := range events {
@@ -88,7 +88,7 @@ func PendingNotices(events []agent.Event) []agent.Event {
 			}
 		}
 	}
-	listing, isListingRecorded := LastRecorded(events)
+	listing, isListingRecorded := FindLastRecorded(events)
 	var notices []agent.Event
 	var stoppedNames []string
 	for _, reference := range order {
@@ -110,7 +110,7 @@ func PendingNotices(events []agent.Event) []agent.Event {
 		}
 	}
 	if len(stoppedNames) > 0 {
-		notices = append(notices, EndedWithSessionEvent(stoppedNames))
+		notices = append(notices, BuildEndedWithSessionEvent(stoppedNames))
 	}
 	return notices
 }
@@ -123,23 +123,23 @@ func CompletionOf(event agent.Event) (Completion, bool) {
 	return fact, true
 }
 
-func EndedNotice(event agent.Event) (string, bool) {
-	return endedNotice(event, false)
+func FormatEndedNotice(event agent.Event) (string, bool) {
+	return formatEndedNotice(event, false)
 }
 
-func EndedModelNotice(event agent.Event) (string, bool) {
-	return endedNotice(event, true)
+func FormatEndedModelNotice(event agent.Event) (string, bool) {
+	return formatEndedNotice(event, true)
 }
 
-func endedNotice(event agent.Event, includesApprovalWait bool) (string, bool) {
+func formatEndedNotice(event agent.Event, includesApprovalWait bool) (string, bool) {
 	fact, isEnded := CompletionOf(event)
 	if !isEnded {
 		return "", false
 	}
-	return fact.notice(strings.TrimRight(fact.Snapshot.Output, "\n"), includesApprovalWait), true
+	return fact.formatNotice(strings.TrimRight(fact.Snapshot.Output, "\n"), includesApprovalWait), true
 }
 
-func (self Completion) Intent() string {
+func (self Completion) GetIntent() string {
 	if self.Snapshot.Invocation == nil {
 		return ""
 	}
@@ -152,76 +152,76 @@ func (self Completion) Intent() string {
 	return strutil.Flatten(arguments.Intent)
 }
 
-func (self Completion) Took() (time.Duration, bool) {
+func (self Completion) GetTimeTaken() (time.Duration, bool) {
 	snapshot := self.Snapshot
 	if snapshot.StartedAt.IsZero() || snapshot.EndedAt.IsZero() || snapshot.EndedAt.Before(snapshot.StartedAt) {
 		return 0, false
 	}
-	return snapshot.ActiveDuration(snapshot.EndedAt), true
+	return snapshot.MeasureActiveDuration(snapshot.EndedAt), true
 }
 
-func (self Completion) Outcome() []string {
+func (self Completion) DescribeOutcome() []string {
 	var outcome []string
 	if self.Snapshot.Failure != "" {
-		outcome = append(outcome, noticeFailure(self.Snapshot.Failure))
+		outcome = append(outcome, formatNoticeFailure(self.Snapshot.Failure))
 	}
-	return append(outcome, self.asides()...)
+	return append(outcome, self.listAsides()...)
 }
 
-func (self Completion) asides() []string {
+func (self Completion) listAsides() []string {
 	var asides []string
 	if !self.IsFinal {
 		asides = append(asides, "respawning")
 	}
 	if self.Snapshot.IsRespawnLimitReached {
-		asides = append(asides, tasks.RespawnLimitReason())
+		asides = append(asides, tasks.FormatRespawnLimitReason())
 	}
 	return asides
 }
 
-func (self Completion) notice(output string, includesApprovalWait bool) string {
+func (self Completion) formatNotice(output string, includesApprovalWait bool) string {
 	snapshot := self.Snapshot
-	status := "Task " + markdown.CodeSpan(snapshot.ID)
+	status := "Task " + markdown.FormatCodeSpan(snapshot.ID)
 	if snapshot.ToolName != "" && !snapshot.HasGeneratedToolName() {
-		status += " (" + markdown.CodeSpan(snapshot.ToolName) + ")"
+		status += " (" + markdown.FormatCodeSpan(snapshot.ToolName) + ")"
 	}
 	if snapshot.Run > 1 {
 		status += fmt.Sprintf(" run %d", snapshot.Run)
 	}
-	status += " " + noticeState(snapshot.State)
-	if took, isTimed := self.Took(); isTimed {
+	status += " " + formatNoticeState(snapshot.State)
+	if took, isTimed := self.GetTimeTaken(); isTimed {
 		status += " after " + util.FormatDuration(took)
 	}
 	if includesApprovalWait && snapshot.QuestionWait >= 100*time.Millisecond {
 		status = fmt.Sprintf(tr.TaskApprovalWait, status, util.FormatDuration(snapshot.QuestionWait))
 	}
-	if asides := self.asides(); len(asides) > 0 {
+	if asides := self.listAsides(); len(asides) > 0 {
 		status += "; " + strings.Join(asides, "; ")
 	}
 	if snapshot.Failure != "" {
-		status += ": " + noticeFailure(snapshot.Failure)
+		status += ": " + formatNoticeFailure(snapshot.Failure)
 	}
 	if output != "" {
-		status += "\n\n" + markdown.CodeBlock("", output)
+		status += "\n\n" + markdown.FormatCodeBlock("", output)
 	}
 	return status
 }
 
-func noticeState(state tasks.State) string {
+func formatNoticeState(state tasks.State) string {
 	if state == tasks.Done {
 		return "finished"
 	}
-	return state.Spoken()
+	return state.FormatSpoken()
 }
 
-func noticeFailure(failure string) string {
-	if status, isExit := ExitStatus(failure); isExit {
+func formatNoticeFailure(failure string) string {
+	if status, isExit := ParseExitStatus(failure); isExit {
 		return "exited " + status
 	}
 	return failure
 }
 
-func ExitStatus(failure string) (string, bool) {
+func ParseExitStatus(failure string) (string, bool) {
 	for _, prefix := range []string{"the command exited with status ", "exit status "} {
 		if status, isExit := strings.CutPrefix(failure, prefix); isExit {
 			code, err := strconv.ParseUint(status, 10, 8)
@@ -233,7 +233,7 @@ func ExitStatus(failure string) (string, bool) {
 	return "", false
 }
 
-func ListingEvent(snapshots []tasks.Snapshot) agent.Event {
+func BuildListingEvent(snapshots []tasks.Snapshot) agent.Event {
 	payload, err := json.Marshal(snapshots)
 	if err != nil {
 		return agent.Event{}
@@ -241,15 +241,15 @@ func ListingEvent(snapshots []tasks.Snapshot) agent.Event {
 	return agent.Event{Kind: Listing, State: payload}
 }
 
-func LastRecorded(events []agent.Event) ([]tasks.Snapshot, bool) {
-	return access.LastRecorded(events, Listing, func(event agent.Event) ([]tasks.Snapshot, error) {
+func FindLastRecorded(events []agent.Event) ([]tasks.Snapshot, bool) {
+	return access.FindLastRecorded(events, Listing, func(event agent.Event) ([]tasks.Snapshot, error) {
 		var decodedSnapshots []tasks.Snapshot
 		err := json.Unmarshal(event.State, &decodedSnapshots)
 		return decodedSnapshots, err
 	})
 }
 
-func EndedWithSessionEvent(names []string) agent.Event {
+func BuildEndedWithSessionEvent(names []string) agent.Event {
 	payload, err := json.Marshal(names)
 	if err != nil {
 		return agent.Event{}
@@ -257,14 +257,14 @@ func EndedWithSessionEvent(names []string) agent.Event {
 	return agent.Event{Kind: EndedWithSession, State: payload}
 }
 
-func EndedWithSessionNotice(event agent.Event) (string, bool) {
+func FormatEndedWithSessionNotice(event agent.Event) (string, bool) {
 	var names []string
 	if event.Kind != EndedWithSession || json.Unmarshal(event.State, &names) != nil || len(names) == 0 {
 		return "", false
 	}
 	formattedNames := make([]string, 0, len(names))
 	for _, name := range names {
-		formattedNames = append(formattedNames, markdown.CodeSpan(name))
+		formattedNames = append(formattedNames, markdown.FormatCodeSpan(name))
 	}
 	subject, pronoun, wasRunning := "Task "+formattedNames[0], "it", " was running"
 	if len(formattedNames) > 1 {
@@ -273,7 +273,7 @@ func EndedWithSessionNotice(event agent.Event) (string, bool) {
 	}
 	restart := "Restart " + pronoun + " if still needed."
 	if event.Name != "" {
-		return subject + wasRunning + " in session " + markdown.CodeSpan(event.Name) +
+		return subject + wasRunning + " in session " + markdown.FormatCodeSpan(event.Name) +
 			" when this session was forked from it. " + restart, true
 	}
 	return "The session was closed and reopened after the last turn. " + subject + " stopped when it closed. " + restart, true

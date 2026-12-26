@@ -39,7 +39,7 @@ func TestEndpointCompressionRequiresKnownRequestDecoding(t *testing.T) {
 				endpoint.ServeHTTP(writer, request)
 			}))
 			t.Cleanup(server.Close)
-			address := endpoint.Addresses(server.URL)[test.dialect]
+			address := endpoint.ListAddresses(server.URL)[test.dialect]
 			var client agent.Provider
 			switch test.dialect {
 			case sim.Responses:

@@ -41,7 +41,7 @@ type submittedMessage struct {
 	row  output.Block
 }
 
-func (self submittedMessage) marker() string {
+func (self submittedMessage) getMarker() string {
 	switch self.kind {
 	case pendingBotSubmission:
 		return unsentMark + " "
@@ -57,7 +57,7 @@ func (self submittedMessage) marker() string {
 	return ""
 }
 
-func (self submittedMessage) background() style.Style {
+func (self submittedMessage) getBackground() style.Style {
 	if self.kind == userSubmission {
 		return style.User
 	}
@@ -102,7 +102,7 @@ func RenderQueue(
 }
 
 func summariseQueuedMessage(message string, shouldRenderHyperlinks bool, roots link.Roots) string {
-	firstLine := strutil.FirstLine(message)
+	firstLine := strutil.GetFirstLine(message)
 
 	var renderedLines []string
 	if shouldRenderHyperlinks {
@@ -160,7 +160,7 @@ func (self *PendingMessages) KeepsBottomPadding() bool {
 	return true
 }
 
-func (self *PendingMessages) Rows(columns int) []string {
+func (self *PendingMessages) RenderRows(columns int) []string {
 	if len(self.messages) == 0 {
 		return nil
 	}
@@ -168,7 +168,7 @@ func (self *PendingMessages) Rows(columns int) []string {
 	parts := make([]output.StackPart, 0, len(self.messages))
 	for _, message := range self.messages {
 		parts = append(parts, output.StackPart{
-			Rows: submittedContentRows(
+			Rows: renderSubmittedContentRows(
 				submittedMessage{text: message.Text, kind: self.kind, mark: message.Mark, row: message.Row},
 				columns,
 				self.shouldRenderHyperlinks,
@@ -180,10 +180,10 @@ func (self *PendingMessages) Rows(columns int) []string {
 
 	content := output.Stack(parts)
 
-	return frameSubmitted(content, self.sendHintRow(columns), columns, style.Note)
+	return frameSubmitted(content, self.renderSendHintRow(columns), columns, style.Note)
 }
 
-func (self *PendingMessages) sendHintRow(columns int) string {
+func (self *PendingMessages) renderSendHintRow(columns int) string {
 	if self.kind != pendingBotSubmission {
 		return ""
 	}
@@ -201,24 +201,24 @@ type NoticeDrawing struct {
 	Introductions *Introductions
 }
 
-func DrawnNotices(event agent.Event, drawing NoticeDrawing) ([]Notice, bool) {
+func DrawNotices(event agent.Event, drawing NoticeDrawing) ([]Notice, bool) {
 	if reports, isReported := subagentrecord.ReportsOf(event); isReported {
 		notices := make([]Notice, len(reports))
 		for index, report := range reports {
-			notices[index] = Notice{Row: subagentRow(report, drawing.Introductions)}
+			notices[index] = Notice{Row: buildSubagentRow(report, drawing.Introductions)}
 		}
 		return notices, true
 	}
 	if event.Kind == subagentrecord.AccessWithdrawnStop {
-		if notice, isSaid := subagentrecord.AccessWithdrawnStopNoticeTitled(event, drawing.Introductions.SubagentTitle); isSaid {
+		if notice, isSaid := subagentrecord.FormatAccessWithdrawnStopNoticeTitled(event, drawing.Introductions.GetSubagentTitle); isSaid {
 			return []Notice{{Text: notice}}, true
 		}
 		return nil, false
 	}
 	if completion, isEnded := taskrecord.CompletionOf(event); isEnded {
-		return []Notice{{Row: taskRow(completion)}}, true
+		return []Notice{{Row: buildTaskRow(completion)}}, true
 	}
-	texts, areSaid := eventkind.Notices(event)
+	texts, areSaid := eventkind.FormatNotices(event)
 	notices := make([]Notice, len(texts))
 	for index, text := range texts {
 		notices[index] = Notice{Text: text}

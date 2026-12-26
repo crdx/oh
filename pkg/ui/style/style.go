@@ -20,9 +20,9 @@ type Style func(format any, args ...any) string
 const reset = "\x1b[0m"
 
 var (
-	Accent Style = accent()
-	Normal Style = text()
-	Dim    Style = dim()
+	Accent Style = buildAccentStyle()
+	Normal Style = buildTextStyle()
+	Dim    Style = buildDimStyle()
 
 	Answer     Style = Normal
 	Call       Style = Normal
@@ -37,30 +37,30 @@ var (
 	Greeting              Style = col.Italic
 	PendingPrefix         Style = col.Underline
 
-	Success Style = success()
-	Read    Style = success()
+	Success Style = buildSuccessStyle()
+	Read    Style = buildSuccessStyle()
 
-	Change      Style = warning()
-	Warning     Style = warning()
-	Write       Style = warning()
-	StoppedTurn Style = warning()
+	Change      Style = buildWarningStyle()
+	Warning     Style = buildWarningStyle()
+	Write       Style = buildWarningStyle()
+	StoppedTurn Style = buildWarningStyle()
 
-	Info          Style = information()
-	Shell         Style = information()
-	Network       Style = information()
-	Subagents     Style = information()
+	Info          Style = buildInformationStyle()
+	Shell         Style = buildInformationStyle()
+	Network       Style = buildInformationStyle()
+	Subagents     Style = buildInformationStyle()
 	QuietSubagent Style = col.Dim
-	Lookup        Style = information()
-	Git           Style = information()
+	Lookup        Style = buildInformationStyle()
+	Git           Style = buildInformationStyle()
 	ScratchAlias  Style = decorate(col.Italic, Info)
 
-	Failure Style = danger()
-	Hazard  Style = danger()
+	Failure Style = buildDangerStyle()
+	Hazard  Style = buildDangerStyle()
 
-	LowPrice    Style = success()
-	HighPrice   Style = warning()
-	MediumPrice Style = information()
-	WtfPrice    Style = danger()
+	LowPrice    Style = buildSuccessStyle()
+	HighPrice   Style = buildWarningStyle()
+	MediumPrice Style = buildInformationStyle()
+	WtfPrice    Style = buildDangerStyle()
 
 	CancelledCall Style = Dim
 	Qualifier     Style = Dim
@@ -69,49 +69,49 @@ var (
 	Subtle        Style = Dim
 	ScrolledInput Style = Dim
 
-	Note Style = noteBackground()
-	User Style = userBackground()
+	Note Style = buildNoteBackgroundStyle()
+	User Style = buildUserBackgroundStyle()
 
-	Skill Style = skill()
+	Skill Style = buildSkillStyle()
 
-	Subject Style = accent()
-	Spinner Style = accent()
-	Prompt  Style = accent()
+	Subject Style = buildAccentStyle()
+	Spinner Style = buildAccentStyle()
+	Prompt  Style = buildAccentStyle()
 
-	ChosenRow Style = accent()
+	ChosenRow Style = buildAccentStyle()
 	Caret     Style = col.Reverse
 
-	Simulation Style = simulationGradientStyle()
+	Simulation Style = buildSimulationGradientStyle()
 
-	Heading         Style = heading()
+	Heading         Style = buildHeadingStyle()
 	MarkdownHeading Style = decorate(col.Bold, Heading)
 
-	Link    Style = link()
+	Link    Style = buildLinkStyle()
 	Address Style = Dim
-	Code    Style = inlineCode()
+	Code    Style = buildInlineCodeStyle()
 	Block   Style = Dim
 	Quote   Style = Dim
-	Bullet  Style = accent()
+	Bullet  Style = buildAccentStyle()
 	Border  Style = Dim
 
-	Comment     Style = codeComment()
-	Keyword     Style = codeKeyword()
-	Function    Style = codeFunction()
-	Literal     Style = codeLiteral()
-	Number      Style = codeNumber()
-	Type        Style = codeType()
-	Operator    Style = codeOperator()
-	Variable    Style = text()
-	Punctuation Style = text()
+	Comment     Style = buildCodeCommentStyle()
+	Keyword     Style = buildCodeKeywordStyle()
+	Function    Style = buildCodeFunctionStyle()
+	Literal     Style = buildCodeLiteralStyle()
+	Number      Style = buildCodeNumberStyle()
+	Type        Style = buildCodeTypeStyle()
+	Operator    Style = buildCodeOperatorStyle()
+	Variable    Style = buildTextStyle()
+	Punctuation Style = buildTextStyle()
 
-	InsertedText Style = diffAdded()
-	DeletedText  Style = diffRemoved()
-	Hunk         Style = information()
+	InsertedText Style = buildDiffAddedStyle()
+	DeletedText  Style = buildDiffRemovedStyle()
+	Hunk         Style = buildInformationStyle()
 
-	CleanTree    Style = success()
-	DirtyTree    Style = warning()
-	TroubledTree Style = danger()
-	Divergence   Style = information()
+	CleanTree    Style = buildSuccessStyle()
+	DirtyTree    Style = buildWarningStyle()
+	TroubledTree Style = buildDangerStyle()
+	Divergence   Style = buildInformationStyle()
 )
 
 func ExecWhenWritable(isWritable bool) Style {
@@ -159,7 +159,7 @@ func apply(isEnabled bool) {
 }
 
 func (self Style) Over(text string) string {
-	openingSequence, closingSequence, found := self.sequences()
+	openingSequence, closingSequence, found := self.splitSequences()
 	if !found || openingSequence == "" {
 		return text
 	}
@@ -173,7 +173,7 @@ func (self Style) Over(text string) string {
 }
 
 func (self Style) ForceOver(text string) string {
-	openingSequence, closingSequence, found := self.sequences()
+	openingSequence, closingSequence, found := self.splitSequences()
 	if !found || openingSequence == "" {
 		return text
 	}
@@ -201,7 +201,7 @@ func (self Style) ForceOver(text string) string {
 	return output.String()
 }
 
-func (self Style) Lines(text string) string {
+func (self Style) RenderLines(text string) string {
 	lines := strings.Split(text, "\n")
 	for i, line := range lines {
 		lines[i] = self(line)
@@ -219,17 +219,17 @@ func (self Style) Join(parts ...string) string {
 	return self(joinedText)
 }
 
-func (self Style) sequences() (string, string, bool) {
+func (self Style) splitSequences() (string, string, bool) {
 	const marker = "\x00"
 
 	return strings.Cut(self(marker), marker)
 }
 
-func Width(text string) int {
+func MeasureWidth(text string) int {
 	return width.Of(text)
 }
 
-func Error(err error) string {
+func FormatError(err error) string {
 	lines := strings.Split(err.Error(), "\n")
 	for i, line := range lines {
 		lines[i] = strutil.CapitaliseSentence(line)
@@ -241,7 +241,7 @@ func Error(err error) string {
 	return Failure("✗ " + strings.Join(lines, "\n"))
 }
 
-func Plain(text string) string {
+func Strip(text string) string {
 	var out strings.Builder
 
 	for at := 0; at < len(text); {
@@ -263,7 +263,7 @@ func Plain(text string) string {
 	return out.String()
 }
 
-func Quantity(text string) string {
+func FormatQuantity(text string) string {
 	var out strings.Builder
 
 	for start := 0; start < len(text); {
@@ -295,7 +295,7 @@ func decorate(decoration Style, inner Style) Style {
 	}
 }
 
-func simulationGradientStyle() Style {
+func buildSimulationGradientStyle() Style {
 	return func(format any, args ...any) string {
 		text := fmt.Sprint(format)
 
@@ -316,7 +316,7 @@ func simulationGradientStyle() Style {
 			paint.WriteString("\x1b[")
 			paint.WriteString(italicCode)
 			paint.WriteString(";")
-			paint.WriteString(sequenceFor(blend(gradient.from, gradient.to, i, len(runes))))
+			paint.WriteString(formatColourSequence(blend(gradient.from, gradient.to, i, len(runes))))
 			paint.WriteString("m")
 			paint.WriteRune(character)
 			paint.WriteString(reset)
@@ -334,106 +334,106 @@ func blend(from color.RGBA, to color.RGBA, step int, steps int) color.RGBA {
 	along := float64(step) / float64(steps-1)
 
 	return color.RGBA{
-		R: channelAlong(from.R, to.R, along),
-		G: channelAlong(from.G, to.G, along),
-		B: channelAlong(from.B, to.B, along),
+		R: blendChannel(from.R, to.R, along),
+		G: blendChannel(from.G, to.G, along),
+		B: blendChannel(from.B, to.B, along),
 		A: 0xff,
 	}
 }
 
-func channelAlong(from uint8, to uint8, along float64) uint8 {
+func blendChannel(from uint8, to uint8, along float64) uint8 {
 	return uint8(float64(from) + (float64(to)-float64(from))*along)
 }
 
-func text() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.text })
+func buildTextStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.text })
 }
 
-func dim() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.dim })
+func buildDimStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.dim })
 }
 
-func accent() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.accent })
+func buildAccentStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.accent })
 }
 
-func success() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.success })
+func buildSuccessStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.success })
 }
 
-func information() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.info })
+func buildInformationStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.info })
 }
 
-func warning() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.warning })
+func buildWarningStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.warning })
 }
 
-func danger() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.danger })
+func buildDangerStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.danger })
 }
 
-func heading() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.heading })
+func buildHeadingStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.heading })
 }
 
-func link() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.link })
+func buildLinkStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.link })
 }
 
-func inlineCode() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.inlineCode })
+func buildInlineCodeStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.inlineCode })
 }
 
-func codeType() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.codeType })
+func buildCodeTypeStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.codeType })
 }
 
-func codeLiteral() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.codeLiteral })
+func buildCodeLiteralStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.codeLiteral })
 }
 
-func codeOperator() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.codeOperator })
+func buildCodeOperatorStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.codeOperator })
 }
 
-func codeKeyword() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.codeKeyword })
+func buildCodeKeywordStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.codeKeyword })
 }
 
-func codeFunction() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.codeFunction })
+func buildCodeFunctionStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.codeFunction })
 }
 
-func codeNumber() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.codeNumber })
+func buildCodeNumberStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.codeNumber })
 }
 
-func codeComment() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.codeComment })
+func buildCodeCommentStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.codeComment })
 }
 
-func diffAdded() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.diffAdded })
+func buildDiffAddedStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.diffAdded })
 }
 
-func diffRemoved() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.diffRemoved })
+func buildDiffRemovedStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.diffRemoved })
 }
 
-func skill() Style {
-	return themedForeground(func(theme *compiledTheme) string { return theme.skill })
+func buildSkillStyle() Style {
+	return buildThemedForeground(func(theme *compiledTheme) string { return theme.skill })
 }
 
-func userBackground() Style {
-	return themedBackground(func(theme *compiledTheme) string { return theme.userBackground })
+func buildUserBackgroundStyle() Style {
+	return buildThemedBackground(func(theme *compiledTheme) string { return theme.userBackground })
 }
 
-func noteBackground() Style {
-	return themedBackground(func(theme *compiledTheme) string { return theme.noteBackground })
+func buildNoteBackgroundStyle() Style {
+	return buildThemedBackground(func(theme *compiledTheme) string { return theme.noteBackground })
 }
 
-func themedForeground(selectCode func(*compiledTheme) string) Style {
+func buildThemedForeground(selectCode func(*compiledTheme) string) Style {
 	return func(format any, args ...any) string {
 		text := fmt.Sprint(format)
 
@@ -450,7 +450,7 @@ func themedForeground(selectCode func(*compiledTheme) string) Style {
 	}
 }
 
-func themedBackground(selectCode func(*compiledTheme) string) Style {
+func buildThemedBackground(selectCode func(*compiledTheme) string) Style {
 	return func(format any, args ...any) string {
 		text := fmt.Sprint(format)
 
@@ -470,15 +470,15 @@ func themedBackground(selectCode func(*compiledTheme) string) Style {
 	}
 }
 
-func sequenceFor(value color.RGBA) string {
-	return foregroundLayer + ";2;" + channels(value)
+func formatColourSequence(value color.RGBA) string {
+	return foregroundLayer + ";2;" + formatChannels(value)
 }
 
-func channels(value color.RGBA) string {
+func formatChannels(value color.RGBA) string {
 	return fmt.Sprintf("%d;%d;%d", value.R, value.G, value.B)
 }
 
-func colour(value string) (color.RGBA, bool) {
+func parseColour(value string) (color.RGBA, bool) {
 	if len(value) != len("#rrggbb") || value[0] != '#' {
 		return color.RGBA{}, false
 	}

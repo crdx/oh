@@ -45,7 +45,7 @@ func TestOnlyTheCachedListingDescribesAProvider(t *testing.T) {
 		},
 	}
 
-	available := availableModelChoices(cache)
+	available := listAvailableModelChoices(cache)
 
 	var models []string
 	for _, choice := range available {
@@ -73,7 +73,7 @@ func TestAModelTheClientCannotTalkToIsNeverOffered(t *testing.T) {
 	}
 
 	var models []string
-	for _, choice := range availableModelChoices(cache) {
+	for _, choice := range listAvailableModelChoices(cache) {
 		models = append(models, choice.ID)
 	}
 
@@ -83,7 +83,7 @@ func TestAModelTheClientCannotTalkToIsNeverOffered(t *testing.T) {
 }
 
 func TestAnEmptyCacheOffersNothingToSelect(t *testing.T) {
-	available := availableModelChoices(modelCache{Version: cacheVersion, Providers: map[string]cachedModels{}})
+	available := listAvailableModelChoices(modelCache{Version: cacheVersion, Providers: map[string]cachedModels{}})
 
 	if len(available) != 0 {
 		t.Fatalf("expected nothing before an update, got %v", available)
@@ -98,7 +98,7 @@ func TestListingModelsPrintsTheSameOffersAsThePicker(t *testing.T) {
 	useCachedModels(t)
 
 	var output bytes.Buffer
-	if err := List(&output, modelCachePath(), nil, money.Dollar(), func(string) bool { return true }, Defaults{Effort: "high", IsFast: true}, 0); err != nil {
+	if err := List(&output, modelCachePath(), nil, money.BuildDollar(), func(string) bool { return true }, Defaults{Effort: "high", IsFast: true}, 0); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -124,7 +124,7 @@ func TestListingModelsPrintsTheSameOffersAsThePicker(t *testing.T) {
 		"high",
 		"claude-opus-5",
 	}
-	rendered := style.Plain(output.String())
+	rendered := style.Strip(output.String())
 	for _, field := range want {
 		if !strings.Contains(rendered, field) {
 			t.Errorf("missing %q from listing:\n%s", field, rendered)
@@ -179,7 +179,7 @@ func (failingWriter) Write([]byte) (int, error) {
 func TestListingModelsReturnsWriterFailures(t *testing.T) {
 	useCachedModels(t)
 
-	err := List(failingWriter{}, modelCachePath(), nil, money.Dollar(), func(string) bool { return true }, Defaults{}, 0)
+	err := List(failingWriter{}, modelCachePath(), nil, money.BuildDollar(), func(string) bool { return true }, Defaults{}, 0)
 	if err == nil || !strings.Contains(err.Error(), "writer failed") {
 		t.Errorf("got %v", err)
 	}
@@ -189,7 +189,7 @@ func TestListingModelsOmitsProvidersThatAreNotAvailable(t *testing.T) {
 	useCachedModels(t)
 
 	var output bytes.Buffer
-	err := List(&output, modelCachePath(), nil, money.Dollar(), func(providerName string) bool {
+	err := List(&output, modelCachePath(), nil, money.BuildDollar(), func(providerName string) bool {
 		return providerName != OpencodeGoProvider
 	}, Defaults{}, 0)
 	if err != nil {
@@ -206,7 +206,7 @@ func TestListingModelsOmitsProvidersThatAreNotAvailable(t *testing.T) {
 func TestListingModelsRefusesWhenNoKnownProviderIsAvailable(t *testing.T) {
 	useCachedModels(t)
 
-	err := List(&bytes.Buffer{}, modelCachePath(), nil, money.Dollar(), func(string) bool { return false }, Defaults{}, 0)
+	err := List(&bytes.Buffer{}, modelCachePath(), nil, money.BuildDollar(), func(string) bool { return false }, Defaults{}, 0)
 	if !errors.Is(err, ErrNotLoggedIn) {
 		t.Errorf("expected the listing to advise signing in, got %v", err)
 	}
@@ -215,13 +215,13 @@ func TestListingModelsRefusesWhenNoKnownProviderIsAvailable(t *testing.T) {
 func TestListingModelsWithoutACacheSaysHowToFetchThem(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 
-	if err := List(&bytes.Buffer{}, modelCachePath(), nil, money.Dollar(), func(string) bool { return true }, Defaults{}, 0); err == nil || !strings.Contains(err.Error(), "-u") {
+	if err := List(&bytes.Buffer{}, modelCachePath(), nil, money.BuildDollar(), func(string) bool { return true }, Defaults{}, 0); err == nil || !strings.Contains(err.Error(), "-u") {
 		t.Errorf("expected the empty listing to say how to fetch models, got %v", err)
 	}
 }
 
 func TestAModelTakingNoEffortLevelCannotBeSelected(t *testing.T) {
-	choices := choicesFor(codexProvider, []agent.Model{
+	choices := buildChoices(codexProvider, []agent.Model{
 		{ID: "gpt-5.6-sol", EffortLevels: []string{"high"}, MaxOutputTokens: 128_000},
 		{ID: "gpt-realtime-2.1", EffortLevels: []string{"high"}, MaxOutputTokens: 16_000},
 		{ID: "chatgpt-image-latest"},
@@ -244,7 +244,7 @@ func TestOpenCodeGoOffersOnlyTheModelsWhoseWireIsKnown(t *testing.T) {
 	}
 
 	offered := map[string]agent.Wire{}
-	for _, choice := range choicesFor(opencodeGoProvider, models) {
+	for _, choice := range buildChoices(opencodeGoProvider, models) {
 		offered[choice.ID] = choice.Wire
 	}
 
@@ -258,7 +258,7 @@ func TestOpenCodeGoOffersOnlyTheModelsWhoseWireIsKnown(t *testing.T) {
 	}
 
 	for _, model := range models[3:] {
-		if got := unselectableReason(opencodeGoProvider, model); got != "unknown wire protocol" {
+		if got := findUnselectableReason(opencodeGoProvider, model); got != "unknown wire protocol" {
 			t.Errorf("%s: got reason %q, want an unknown wire protocol", model.ID, got)
 		}
 	}
@@ -268,7 +268,7 @@ func TestOnlyOpenCodeGoNeedsToKnowAModelsWire(t *testing.T) {
 	model := agent.Model{ID: "model", EffortLevels: []string{"high"}, MaxOutputTokens: 128_000}
 
 	for _, providerName := range []string{codexProvider, anthropicProvider, ollamaProvider} {
-		if got := unselectableReason(providerName, model); got != "" {
+		if got := findUnselectableReason(providerName, model); got != "" {
 			t.Errorf("%s: got reason %q for a model without a wire", providerName, got)
 		}
 	}
@@ -311,22 +311,22 @@ func TestAnEffortlessModelIsOfferedOnlyWhereItsProviderCanDriveIt(t *testing.T) 
 		{codexProvider, effortless, "unknown effort level"},
 		{ollamaProvider, effortless, "unknown effort level"},
 	} {
-		if got := unselectableReason(test.providerName, test.model); got != test.want {
+		if got := findUnselectableReason(test.providerName, test.model); got != test.want {
 			t.Errorf("%s/%s: got reason %q, want %q", test.providerName, test.model.ID, got, test.want)
 		}
 
-		isOffered := len(choicesFor(test.providerName, []agent.Model{test.model})) == 1
+		isOffered := len(buildChoices(test.providerName, []agent.Model{test.model})) == 1
 		if isOffered != (test.want == "") {
 			t.Errorf("%s/%s: offered is %t", test.providerName, test.model.ID, isOffered)
 		}
-		if pickable(test.providerName, []agent.Model{test.model}) != len(choicesFor(test.providerName, []agent.Model{test.model})) {
+		if countPickable(test.providerName, []agent.Model{test.model}) != len(buildChoices(test.providerName, []agent.Model{test.model})) {
 			t.Errorf("%s/%s: counted and offered disagree", test.providerName, test.model.ID)
 		}
 	}
 }
 
 func TestOllamaModelsAreSelectableWithoutARegistryEntry(t *testing.T) {
-	choices := choicesFor(ollamaProvider, []agent.Model{{
+	choices := buildChoices(ollamaProvider, []agent.Model{{
 		ID:                  "qwen3.8:27b",
 		EffortLevels:        []string{"none", "high"},
 		ContextWindowTokens: 262_144,
@@ -502,12 +502,12 @@ func TestOnlyTheLatestIterationOfEachCurrentModelIsRetained(t *testing.T) {
 				models[i].ID = modelID
 			}
 
-			latest := latestModelIterations(models)
+			latest := findLatestModelIterations(models)
 
 			var got []string
 
 			for _, model := range models {
-				if _, isSuperseded := supersededBy(latest, model.ID); !isSuperseded {
+				if _, isSuperseded := findSupersedingModel(latest, model.ID); !isSuperseded {
 					got = append(got, model.ID)
 				}
 			}
@@ -563,7 +563,7 @@ func TestOnlyAModelThatCanBeUsedSupersedesAnother(t *testing.T) {
 		},
 	} {
 		t.Run(test.providerName, func(t *testing.T) {
-			recordable, ignoredModels := recordableModels(test.providerName, test.models)
+			recordable, ignoredModels := splitRecordableModels(test.providerName, test.models)
 
 			var recorded []string
 			for _, model := range recordable {
@@ -612,7 +612,7 @@ func TestTheOutputCeilingComesFromTheChosenModel(t *testing.T) {
 	})
 
 	for model, want := range map[string]int{"claude-opus-5": 128_000, "claude-sonnet-4-6": 64_000} {
-		choice, err := chosenAnthropicModel(model)
+		choice, err := findAnthropicModel(model)
 		if err != nil {
 			t.Fatalf("%s: %v", model, err)
 		}
@@ -626,7 +626,7 @@ func TestTheOutputCeilingComesFromTheChosenModel(t *testing.T) {
 func TestAModelNothingIsKnownAboutIsRefusedWithSomethingToDoAboutIt(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 
-	_, err := chosenAnthropicModel("claude-from-the-future")
+	_, err := findAnthropicModel("claude-from-the-future")
 	if err == nil || !strings.Contains(err.Error(), "-u") {
 		t.Errorf("expected the refusal to say what to do, got %v", err)
 	}
@@ -635,7 +635,7 @@ func TestAModelNothingIsKnownAboutIsRefusedWithSomethingToDoAboutIt(t *testing.T
 func TestAModelTheClientCannotTalkToIsRefusedWithTheReasonRatherThanAnUpdate(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 
-	_, err := chosenAnthropicModel("claude-opus-4-5")
+	_, err := findAnthropicModel("claude-opus-4-5")
 	if err == nil || !strings.Contains(err.Error(), undrivableReason) {
 		t.Errorf("expected the refusal to say the model cannot be spoken to, got %v", err)
 	}
@@ -771,21 +771,21 @@ func TestUpdatingWithNothingReachableSaysSo(t *testing.T) {
 }
 
 func TestTheRegistryIsReadFromAStandInEndpointWhenOneIsNamed(t *testing.T) {
-	if got := registryAddress(""); got != "" {
+	if got := resolveRegistryAddress(""); got != "" {
 		t.Errorf("expected the real registry when no endpoint is named, got %q", got)
 	}
 
 	want := "http://localhost:8080" + simulatedRegistryPath +
 		"?providers=anthropic%2Copenai%2Copencode%2Copencode-go"
 
-	if got := registryAddress("http://localhost:8080/v1/messages"); got != want {
+	if got := resolveRegistryAddress("http://localhost:8080/v1/messages"); got != want {
 		t.Errorf("expected %q, got %q", want, got)
 	}
 }
 
 func TestTheRealRegistryIsNeverAskedAboutOurProviderNames(t *testing.T) {
 	for _, endpoint := range []string{"", "not a url at all", "://broken"} {
-		if got := registryAddress(endpoint); got != "" {
+		if got := resolveRegistryAddress(endpoint); got != "" {
 			t.Errorf("expected nothing for %q, got %q", endpoint, got)
 		}
 	}
@@ -956,11 +956,11 @@ func TestAProviderThatListsNothingIsDescribedByTheRegistryAlone(t *testing.T) {
 	}
 
 	wantRow := "Codex              3           1        2  models.dev (the endpoint lists no models)\n"
-	if !strings.Contains(style.Plain(output.String()), wantRow) {
+	if !strings.Contains(style.Strip(output.String()), wantRow) {
 		t.Errorf("expected the row to name why the endpoint described nothing, got %q", output.String())
 	}
 
-	choices := choicesFor(codexProvider, cached.Models)
+	choices := buildChoices(codexProvider, cached.Models)
 	if len(choices) != 1 || choices[0].ID != "gpt-5.6-sol" {
 		t.Fatalf("expected only the one that reasons to be selectable, got %v", choices)
 	}
@@ -1071,7 +1071,7 @@ func TestACacheCheckedYesterdayIsRefreshed(t *testing.T) {
 		t.Fatalf("unexpected error: %v, output %q", err, output.String())
 	}
 
-	drawn := style.Plain(output.String())
+	drawn := style.Strip(output.String())
 	if !strings.HasPrefix(drawn, refreshMessage+"\n") {
 		t.Errorf("expected the refresh to say so, got %q", output.String())
 	}
@@ -1118,7 +1118,7 @@ func TestARefreshThatFindsTheSameModelsSaysOnlyThatItRefreshed(t *testing.T) {
 		t.Fatalf("unexpected error: %v, output %q", err, output.String())
 	}
 
-	if style.Plain(output.String()) != refreshMessage+"\n" {
+	if style.Strip(output.String()) != refreshMessage+"\n" {
 		t.Errorf("expected a refresh finding the same models to say so and nothing more, got %q", output.String())
 	}
 }
@@ -1132,7 +1132,7 @@ func TestNothingCachedIsFetchedRatherThanAskedFor(t *testing.T) {
 		t.Fatalf("unexpected error: %v, output %q", err, output.String())
 	}
 
-	choices := availableModelChoices(loadModelCache(modelCachePath()))
+	choices := listAvailableModelChoices(loadModelCache(modelCachePath()))
 	if len(choices) != 1 || choices[0].ID != "gpt-5.6-sol" {
 		t.Errorf("expected an empty cache to be filled, got %v", choices)
 	}
@@ -1147,7 +1147,7 @@ func TestAPriceSurvivesTheCacheAndReachesTheChoice(t *testing.T) {
 		t.Fatalf("unexpected error: %v, output %q", err, output.String())
 	}
 
-	choices := availableModelChoices(loadModelCache(modelCachePath()))
+	choices := listAvailableModelChoices(loadModelCache(modelCachePath()))
 	if len(choices) != 1 {
 		t.Fatalf("expected one choice, got %v", choices)
 	}
@@ -1174,8 +1174,8 @@ func TestARefreshThatFailsKeepsWhatIsCachedAndWaitsBeforeAskingAgain(t *testing.
 		t.Errorf("expected the failure to be reported, got %q", output.String())
 	}
 
-	for _, providerName := range ProviderNames() {
-		if !strings.Contains(output.String(), ProviderName(providerName)) {
+	for _, providerName := range ListProviderNames() {
+		if !strings.Contains(output.String(), GetProviderName(providerName)) {
 			t.Errorf("expected a failure to show what %s said, got %q", providerName, output.String())
 		}
 	}
@@ -1236,7 +1236,7 @@ func TestAProviderNobodyCouldListKeepsItsModelsAndNamesNoRemoval(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if strings.Contains(style.Plain(output.String()), removedChange) {
+	if strings.Contains(style.Strip(output.String()), removedChange) {
 		t.Errorf("expected the models nobody could list to stand, got %q", output.String())
 	}
 
@@ -1368,7 +1368,7 @@ func TestEnsuringTheModelListHandsBackWhatTheCacheNowHolds(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", step.name, err)
 		}
-		if want := Choices(modelCachePath()); len(want) == 0 || !reflect.DeepEqual(lineup.Choices, want) {
+		if want := ListChoices(modelCachePath()); len(want) == 0 || !reflect.DeepEqual(lineup.Choices, want) {
 			t.Errorf("%s: got %d choices, want the %d the cache holds", step.name, len(lineup.Choices), len(want))
 		}
 	}

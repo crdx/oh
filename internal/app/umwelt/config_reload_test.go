@@ -27,12 +27,12 @@ func TestGoldenRestoringTheOriginalConfigClearsOnlyItsReloadError(t *testing.T) 
 
 			writeLiveConfig(t, path, "<<<<<<< HEAD\n")
 			settleLiveConfig(t, self)
-			if self.feedback.Message().Status != agent.ErrorStatus {
+			if self.feedback.GetMessage().Status != agent.ErrorStatus {
 				t.Fatal("invalid config did not show an error")
 			}
 			if stage == "still invalid" {
-				before := self.feedback.Message()
-				if self.reloadConfig(nil) || self.feedback.Message() != before {
+				before := self.feedback.GetMessage()
+				if self.onConfigChange(nil) || self.feedback.GetMessage() != before {
 					t.Fatal("an unchanged invalid config changed its feedback")
 				}
 			}
@@ -43,26 +43,26 @@ func TestGoldenRestoringTheOriginalConfigClearsOnlyItsReloadError(t *testing.T) 
 				writeLiveConfig(t, path, original)
 				settleLiveConfig(t, self)
 				if stage == "restored" && !self.feedback.IsEmpty() {
-					t.Fatalf("restored config left feedback: %+v", self.feedback.Message())
+					t.Fatalf("restored config left feedback: %+v", self.feedback.GetMessage())
 				}
-				if stage == "other error" && self.feedback.Message().Text != "Command not found: /unknown" {
+				if stage == "other error" && self.feedback.GetMessage().Text != "Command not found: /unknown" {
 					t.Fatal("restoring config dismissed another error")
 				}
 				if self.display.reasoningRendering != output.ReasoningPlain {
 					t.Fatal("restoring config changed the live settings")
 				}
-				if self.reloadConfig(nil) {
+				if self.onConfigChange(nil) {
 					t.Fatal("unchanged valid config requested another repaint")
 				}
 			}
 
 			var drawn strings.Builder
 			self.screen = output.NewTerminalOfSize(&drawn, replayColumns, replayLines)
-			message := self.feedback.Message()
+			message := self.feedback.GetMessage()
 			message.Text = strings.ReplaceAll(message.Text, path, "oh.toml")
 			self.feedback.Show(feedback.Config, message, self.getNow())
 			self.show(edit.NewInput(nil))
-			return shown(t, drawn.String(), replayColumns)
+			return show(t, drawn.String(), replayColumns)
 		}
 	}
 	compareWithGolden(t, "config-reload-recovery", ".screen", passes)
@@ -73,11 +73,11 @@ func TestRestoringConfigAfterAWatchFailureClearsItsError(t *testing.T) {
 	writeLiveConfig(t, path, "")
 	self := testConversation(t, &bytes.Buffer{})
 	prepareLiveConfig(t, self, path)
-	self.reloadConfig(errors.New("watch stopped"))
+	self.onConfigChange(errors.New("watch stopped"))
 	if self.feedback.IsEmpty() {
 		t.Fatal("watch failure did not show an error")
 	}
-	if !self.reloadConfig(nil) || !self.feedback.IsEmpty() {
+	if !self.onConfigChange(nil) || !self.feedback.IsEmpty() {
 		t.Fatal("valid unchanged config did not clear the watch error")
 	}
 }

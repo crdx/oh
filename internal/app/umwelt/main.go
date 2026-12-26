@@ -104,7 +104,7 @@ const (
 	sessionNameStaleAfter       = 5 * time.Second
 )
 
-func proxyAdmission(
+func openProxyAdmission(
 	ctx context.Context,
 	keeperProcess *keeper.Keeper,
 	approve func(ctx context.Context, command string, intent string, host string, port string) error,
@@ -128,7 +128,7 @@ func proxyAdmission(
 	}, nil
 }
 
-func completionSources(commandLineSettings []string) cli.Sources {
+func buildCompletionSources(commandLineSettings []string) cli.Sources {
 	sources := cli.Sources{
 		ModelCachePath: location.GetModelCachePath(),
 		SessionsDir:    location.GetSessionsDir(),
@@ -140,26 +140,26 @@ func completionSources(commandLineSettings []string) cli.Sources {
 		},
 	}
 
-	workspace, err := work.Current()
+	workspace, err := work.ResolveCurrent()
 	if err != nil {
 		return sources
 	}
 	configSources := []config.Source{{Path: location.GetConfigFile()}}
 	for _, setting := range commandLineSettings {
-		configSources = append(configSources, config.CommandLineSetting(workspace.GetDir(), setting))
+		configSources = append(configSources, config.BuildCommandLineSetting(workspace.GetDir(), setting))
 	}
 	settings, err := config.LoadSources(configSources...)
-	sources.SettingKeys = settings.SettingKeys()
+	sources.SettingKeys = settings.ListSettingKeys()
 	if err != nil {
 		return sources
 	}
-	for _, name := range slices.Concat(settings.EnabledOptInNames(), settings.CustomToolNames()) {
+	for _, name := range slices.Concat(settings.ListEnabledOptInNames(), settings.ListCustomToolNames()) {
 		if !slices.Contains(sources.ToolNames, name) {
 			sources.ToolNames = append(sources.ToolNames, name)
 		}
 	}
-	if toolGroups, err := settings.ToolGroups(); err == nil {
-		sources.CustomCapFlags = toolGroups.CustomFlags()
+	if toolGroups, err := settings.BuildToolGroups(); err == nil {
+		sources.CustomCapFlags = toolGroups.ListCustomFlags()
 	}
 
 	return sources
@@ -174,7 +174,7 @@ func (self terminationSignalError) Error() string {
 }
 
 func Inhabit() {
-	commandLineSettings, arguments := cli.LeadingSettings(os.Args[1:])
+	commandLineSettings, arguments := cli.SplitLeadingSettings(os.Args[1:])
 	if len(arguments) > 0 && arguments[0] == ctl.Flag {
 		os.Exit(ctl.Run(arguments[1:], RenderJournal))
 	}
@@ -182,7 +182,7 @@ func Inhabit() {
 	sandbox.Init()
 
 	if cli.WriteCompletions(os.Stdout, arguments, func() cli.Sources {
-		return completionSources(commandLineSettings)
+		return buildCompletionSources(commandLineSettings)
 	}) {
 		return
 	}
@@ -190,7 +190,7 @@ func Inhabit() {
 	style.Init(os.Stdout)
 	if !isHelpOrVersion(os.Args[1:]) {
 		if err := location.RequireCurrentDataLayout(); err != nil {
-			fmt.Fprintln(os.Stderr, style.Error(err))
+			fmt.Fprintln(os.Stderr, style.FormatError(err))
 			os.Exit(1)
 		}
 	}
@@ -204,7 +204,7 @@ func Inhabit() {
 				tty.Reraise(interruption.signal)
 				return
 			}
-			fmt.Fprintln(os.Stderr, style.Error(err))
+			fmt.Fprintln(os.Stderr, style.FormatError(err))
 			os.Exit(1)
 		}
 		if transition.Kind == cycle.Quit {
@@ -227,7 +227,7 @@ func isTerminalLocal() bool {
 	return os.Getenv("SSH_CLIENT") == "" && os.Getenv("SSH_TTY") == "" && os.Getenv("SSH_CONNECTION") == ""
 }
 
-func shadowedScratch(tmpDir string, isYolo bool) string {
+func resolveShadowedScratch(tmpDir string, isYolo bool) string {
 	if isYolo {
 		return ""
 	}
@@ -241,7 +241,7 @@ func getConfigSources(workspaceDir string, settings []string) []config.Source {
 		{Path: filepath.Join(workspaceDir, "oh.toml"), IsOverride: true},
 	}
 	for _, setting := range settings {
-		sources = append(sources, config.CommandLineSetting(workspaceDir, setting))
+		sources = append(sources, config.BuildCommandLineSetting(workspaceDir, setting))
 	}
 	return sources
 }
@@ -252,7 +252,7 @@ type initialConfig struct {
 }
 
 func readConfig(settings []string) initialConfig {
-	workspace, err := work.Current()
+	workspace, err := work.ResolveCurrent()
 	if err != nil {
 		return initialConfig{err: err}
 	}
@@ -264,16 +264,16 @@ func readConfig(settings []string) initialConfig {
 	return initialConfig{observable: observable, err: err}
 }
 
-func currentCustomCapFlags(sources []config.Source) string {
+func readCurrentCustomCapFlags(sources []config.Source) string {
 	settings, err := config.LoadSources(sources...)
 	if err != nil {
 		return ""
 	}
-	toolGroups, err := settings.ToolGroups()
+	toolGroups, err := settings.BuildToolGroups()
 	if err != nil {
 		return ""
 	}
-	return toolGroups.CustomFlags()
+	return toolGroups.ListCustomFlags()
 }
 
 type sessionStarter struct {
@@ -284,7 +284,7 @@ type sessionStarter struct {
 	defaults          model.Defaults
 }
 
-func (self sessionStarter) transition(start commands.SessionStart) (cycle.Transition, error) {
+func (self sessionStarter) buildTransition(start commands.SessionStart) (cycle.Transition, error) {
 	err := checkSessionStart(start, self.toolboxTools, self.getCustomCapFlags(), self.isYoloInherited)
 	if err != nil {
 		return cycle.Transition{}, err
@@ -297,7 +297,7 @@ func (self sessionStarter) transition(start commands.SessionStart) (cycle.Transi
 		IsYolo:    start.IsYolo,
 	}
 	if start.SourceSessionName != "" {
-		return cycle.ForkedSessionTransition(options, self.getModelChoices(), self.defaults, start.SourceSessionName)
+		return cycle.BuildForkedSessionTransition(options, self.getModelChoices(), self.defaults, start.SourceSessionName)
 	}
 	return cycle.NewSessionTransition(options, self.getModelChoices(), self.defaults)
 }
@@ -323,7 +323,7 @@ func checkSessionStart(
 	return err
 }
 
-func sessionDefaults(selection model.Selection) model.Defaults {
+func buildSessionDefaults(selection model.Selection) model.Defaults {
 	return model.Defaults{Effort: model.Effort(selection.Effort), IsFast: selection.IsFast}
 }
 
@@ -347,7 +347,7 @@ func chooseSessionModel(request sessionModelRequest) (model.OpeningSelection, mo
 	openingModel := model.OpeningSelection{Selection: request.requestedSelection}
 	switch {
 	case request.resumedSession != nil:
-		openingModel.Selection = sessions.ModelSelection(request.resumedSession)
+		openingModel.Selection = sessions.ReadModelSelection(request.resumedSession)
 	case openingModel.Selection.Model == "":
 		var err error
 		openingModel, err = request.previewRotation()
@@ -356,7 +356,7 @@ func chooseSessionModel(request sessionModelRequest) (model.OpeningSelection, mo
 		}
 	}
 
-	choice, err := sessions.ModelChoice(request.resumedSession, request.modelChoices, request.seenModelsPath, openingModel.Selection)
+	choice, err := sessions.ResolveModelChoice(request.resumedSession, request.modelChoices, request.seenModelsPath, openingModel.Selection)
 	return openingModel, choice, err
 }
 
@@ -391,11 +391,11 @@ func (self sessionModelRequest) previewAvailableRotation(selectionTime time.Time
 	configuredModels, err := model.ParseRoundRobin(
 		self.modelChoices,
 		self.seenModelsPath,
-		settings.Agent.Rotation(),
+		settings.Agent.GetRotation(),
 		settings.Defaults.ForSelections(),
 	)
 	if err != nil {
-		return model.OpeningSelection{}, fmt.Errorf("%s: %w", settings.Agent.Setting(), err)
+		return model.OpeningSelection{}, fmt.Errorf("%s: %w", settings.Agent.FormatSetting(), err)
 	}
 
 	return model.PreviewAvailableRoundRobin(
@@ -418,12 +418,12 @@ func (self sessionModelRequest) isAvailable(candidate model.Selection, selection
 	)
 }
 
-func listedIgnoredChoices(isShowingIgnored bool, modelCachePath string, seenModelsPath string) ([]model.Choice, error) {
+func listShownIgnoredChoices(isShowingIgnored bool, modelCachePath string, seenModelsPath string) ([]model.Choice, error) {
 	if !isShowingIgnored {
 		return nil, nil
 	}
 
-	return model.IgnoredChoices(modelCachePath, seenModelsPath)
+	return model.ListIgnoredChoices(modelCachePath, seenModelsPath)
 }
 
 func applyDefaultCaps(options *cli.Options, settings config.Config) error {
@@ -431,7 +431,7 @@ func applyDefaultCaps(options *cli.Options, settings config.Config) error {
 		return nil
 	}
 
-	defaultFlags := string(settings.Defaults.Caps) + settings.DefaultToolGroupFlags(options.Tools)
+	defaultFlags := string(settings.Defaults.Caps) + settings.FormatDefaultToolGroupFlags(options.Tools)
 	grantedCaps, grantedGroups, err := settings.ParseCaps(defaultFlags)
 	if err != nil {
 		return err
@@ -489,9 +489,9 @@ func prepareLegacyTools(
 		}
 	}
 	if resumedSession == nil && len(enabledNames) > 0 && slices.ContainsFunc(toolboxTools, func(subject tool.Tool) bool {
-		return subject.Name() == task.Name
+		return subject.GetName() == task.Name
 	}) && slices.ContainsFunc(toolboxTools, func(subject tool.Tool) bool {
-		return slices.Contains(enabledNames, subject.Name()) && async.StartsTasks(subject)
+		return slices.Contains(enabledNames, subject.GetName()) && async.StartsTasks(subject)
 	}) {
 		enabledNames = append(slices.Clone(enabledNames), task.Name)
 	}
@@ -510,14 +510,14 @@ func applyObservedTheme(current config.Config, latest config.Config) {
 	style.ApplyTheme(latest.Ui.Theme)
 }
 
-func currencyCode(code string) string {
+func normaliseCurrencyCode(code string) string {
 	return strings.ToUpper(strings.TrimSpace(code))
 }
 
 func ensureCurrency(ctx context.Context, output io.Writer, code string, isSimulated bool) money.Currency {
-	code = currencyCode(code)
+	code = normaliseCurrencyCode(code)
 	if code == "" || code == money.DollarCode || isSimulated {
-		return money.Dollar()
+		return money.BuildDollar()
 	}
 
 	currency, err := money.Ensure(ctx, "", location.GetExchangeRateCachePath(), code)
@@ -528,14 +528,14 @@ func ensureCurrency(ctx context.Context, output io.Writer, code string, isSimula
 	return currency
 }
 
-func sandboxPathsForMode(paths shell.Paths, isYolo bool) shell.Paths {
+func resolveSandboxPaths(paths shell.Paths, isYolo bool) shell.Paths {
 	if isYolo {
 		paths.Deny = nil
 	}
 	return paths
 }
 
-func selectedGroupToolNames(configuredNames []string, offeredNames []string, groups caps.ToolGroups, isResumed bool) []string {
+func selectGroupToolNames(configuredNames []string, offeredNames []string, groups caps.ToolGroups, isResumed bool) []string {
 	selectedNames := slices.DeleteFunc(slices.Clone(configuredNames), func(name string) bool {
 		return !toolset.Offers(offeredNames, name)
 	})
@@ -551,8 +551,8 @@ func selectedGroupToolNames(configuredNames []string, offeredNames []string, gro
 	return selectedNames
 }
 
-func taskStartsAvailable(settings config.Config, selectedTools []string) bool {
-	names := append(slices.Clone(toolset.BackgroundableNames), settings.CustomToolNames()...)
+func areTaskStartsAvailable(settings config.Config, selectedTools []string) bool {
+	names := append(slices.Clone(toolset.BackgroundableNames), settings.ListCustomToolNames()...)
 	return slices.ContainsFunc(names, func(name string) bool {
 		return toolset.Offers(selectedTools, name) && settings.IsToolBackgroundable(name)
 	})
@@ -566,7 +566,7 @@ type taskAccess struct {
 	IsProxied  bool
 }
 
-func taskPolicyFor(
+func buildTaskPolicy(
 	toolName string,
 	group string,
 	workspaceDir string,
@@ -577,7 +577,7 @@ func taskPolicyFor(
 ) func(context.Context, string) (any, error) {
 	var shellPolicy func(context.Context) (sandbox.Policy, error)
 	if toolName == "bash" {
-		shellPolicy = shell.TaskPolicy(workspaceDir, roots, pathAccess, mode, isYolo)
+		shellPolicy = shell.BuildTaskPolicy(workspaceDir, roots, pathAccess, mode, isYolo)
 	}
 	return func(ctx context.Context, arguments string) (any, error) {
 		access := taskAccess{ToolName: toolName, Group: group}
@@ -621,7 +621,7 @@ func (self taskAccess) ForExecution(ctx context.Context) context.Context {
 
 func applySimulationOptions(options *cli.Options) {
 	options.Yolo = true
-	options.Tools = demo.Tools()
+	options.Tools = demo.ListTools()
 }
 
 //nolint:gocyclo // lol no
@@ -640,7 +640,7 @@ func run(
 		return err
 	}
 
-	keyboard, releaseKeyboard := tty.Keyboard(os.Stdin)
+	keyboard, releaseKeyboard := tty.OpenKeyboard(os.Stdin)
 	defer releaseKeyboard()
 
 	alternateScreen := menu.NewAlternateScreen(os.Stdout)
@@ -666,7 +666,7 @@ func run(
 	sessionsDir := location.GetSessionsDir()
 
 	if inputArgs.Version {
-		fmt.Println(cli.Version())
+		fmt.Println(cli.GetVersion())
 		return nil
 	}
 
@@ -704,19 +704,19 @@ func run(
 			columns, _, _ = term.GetSize(int(os.Stdout.Fd()))
 		}
 		endpoints := backend.EndpointSettings{OverrideURL: endpointURL, OllamaHost: settings.Provider.Ollama.Host}
-		ignoredChoices, err := listedIgnoredChoices(inputArgs.IsShowingIgnored, modelCachePath, seenModelsPath)
+		ignoredChoices, err := listShownIgnoredChoices(inputArgs.IsShowingIgnored, modelCachePath, seenModelsPath)
 		if err != nil {
 			return err
 		}
 		return model.List(
 			os.Stdout, modelCachePath, ignoredChoices,
-			money.Load(location.GetExchangeRateCachePath(), currencyCode(settings.Ui.Currency)),
+			money.Load(location.GetExchangeRateCachePath(), normaliseCurrencyCode(settings.Ui.Currency)),
 			func(providerName string) bool { return backend.IsAvailable(providerName, endpoints) },
 			settings.Defaults.ForSelections(), columns,
 		)
 	}
 
-	workspace, err := work.Current()
+	workspace, err := work.ResolveCurrent()
 	if err != nil {
 		return err
 	}
@@ -805,7 +805,7 @@ func run(
 	endpoints := backend.EndpointSettings{
 		OverrideURL:    endpointURL,
 		OllamaHost:     settings.Provider.Ollama.Host,
-		StreamTimeouts: streamTimeoutsFrom(experimentalToggles),
+		StreamTimeouts: readStreamTimeouts(experimentalToggles),
 	}
 	listProviderModels := func(ctx context.Context, providerName string) ([]agent.Model, error) {
 		return backend.ListModels(ctx, providerName, endpoints)
@@ -873,7 +873,7 @@ func run(
 		return err
 	}
 
-	configuredToolGroups, err := settings.ToolGroups()
+	configuredToolGroups, err := settings.BuildToolGroups()
 	if err != nil {
 		return err
 	}
@@ -881,7 +881,7 @@ func run(
 		modelChoices,
 		seenModelsPath,
 		settings.Defaults.ForSelections(),
-		configuredToolGroups.CustomFlags(),
+		configuredToolGroups.ListCustomFlags(),
 	)
 	if err != nil {
 		return err
@@ -905,9 +905,9 @@ func run(
 	if forkSource != nil {
 		args.Message = forkSource.GetInitialUserMessage(forkSource.DroppedChatName)
 	}
-	args.Yolo = sessions.ForkedConfinement(args.Yolo, forkSource)
-	args.Caps, args.GroupFlags = sessions.ForkedCaps(
-		args.Caps, args.GroupFlags, args.WereCapsChosen, configuredToolGroups.CustomFlags(), forkSource,
+	args.Yolo = sessions.ResolveForkedConfinement(args.Yolo, forkSource)
+	args.Caps, args.GroupFlags = sessions.ResolveForkedCaps(
+		args.Caps, args.GroupFlags, args.WereCapsChosen, configuredToolGroups.ListCustomFlags(), forkSource,
 	)
 
 	resumedSession, err := sessions.LoadForResume(sessionsDir, workspace, args.Session)
@@ -915,41 +915,41 @@ func run(
 		return err
 	}
 
-	args.Yolo, err = sessions.OpeningConfinement(args.Yolo, resumedSession)
+	args.Yolo, err = sessions.ResolveOpeningConfinement(args.Yolo, resumedSession)
 	if err != nil {
 		return err
 	}
 
-	args.Caps, err = sessions.OpeningCaps(args.Caps, args.WereCapsChosen, resumedSession, args.Yolo)
+	args.Caps, err = sessions.ResolveOpeningCaps(args.Caps, args.WereCapsChosen, resumedSession, args.Yolo)
 	if err != nil {
 		return err
 	}
 
-	args.GroupFlags, err = sessions.OpeningToolGroups(args.GroupFlags, args.WereCapsChosen, resumedSession)
+	args.GroupFlags, err = sessions.ResolveOpeningToolGroups(args.GroupFlags, args.WereCapsChosen, resumedSession)
 	if err != nil {
 		return err
 	}
 	frozenToolGroups := configuredToolGroups
 	if resumedSession != nil {
-		_, recordedToolGroups, _ := caps.LastRecordedToolGroups(resumedSession.Events)
+		_, recordedToolGroups, _ := caps.FindLastRecordedToolGroups(resumedSession.Events)
 		frozenToolGroups = recordedToolGroups
 	}
 	enabledToolNamesForGroups := args.Tools
 	if resumedSession != nil && len(resumedSession.Meta.Tools) > 0 {
 		enabledToolNamesForGroups = resumedSession.Meta.Tools
 	}
-	if resumedSession == nil && len(enabledToolNamesForGroups) > 0 && taskStartsAvailable(settings, enabledToolNamesForGroups) {
+	if resumedSession == nil && len(enabledToolNamesForGroups) > 0 && areTaskStartsAvailable(settings, enabledToolNamesForGroups) {
 		enabledToolNamesForGroups = append(slices.Clone(enabledToolNamesForGroups), task.Name)
 	}
-	selectedToolGroupNames := selectedGroupToolNames(
-		settings.ToolGroupNames(), enabledToolNamesForGroups, frozenToolGroups, resumedSession != nil,
+	selectedToolGroupNames := selectGroupToolNames(
+		settings.ListToolGroupNames(), enabledToolNamesForGroups, frozenToolGroups, resumedSession != nil,
 	)
 	if resumedSession == nil {
 		frozenToolGroups = frozenToolGroups.Only(selectedToolGroupNames)
 	}
 	activeToolGroups := frozenToolGroups.Only(selectedToolGroupNames)
 
-	settings.Grants = sandboxPathsForMode(settings.Grants, args.Yolo)
+	settings.Grants = resolveSandboxPaths(settings.Grants, args.Yolo)
 
 	if err := workspace.Validate(); err != nil {
 		return err
@@ -1055,12 +1055,12 @@ func run(
 	if openingModel.AdvanceRotation != nil {
 		log.OnPersist(openingModel.AdvanceRotation)
 	}
-	client.UseSession(log.ID())
+	client.UseSession(log.GetID())
 
 	sessionInfo := cycle.Session{
-		Name:         log.Name(),
-		ID:           log.ID(),
-		Directory:    filepath.Join(sessionsDir, log.Name()),
+		Name:         log.GetName(),
+		ID:           log.GetID(),
+		Directory:    filepath.Join(sessionsDir, log.GetName()),
 		WorkspaceDir: workspaceDir,
 		Provider:     selection.Provider,
 		Model:        selection.Model,
@@ -1073,9 +1073,9 @@ func run(
 	if settings.Debug.ShouldProfileHeap {
 		defer diagnostics.ProfileHeap(sessionInfo.Directory).Close()
 	}
-	client.ObserveHTTP(log.Observer())
+	client.ObserveHTTP(log.GetObserver())
 
-	tmpDir, err := sessions.PrepareTemporaryDirectory(log.Name())
+	tmpDir, err := sessions.PrepareTemporaryDirectory(log.GetName())
 	if err != nil {
 		return err
 	}
@@ -1148,8 +1148,8 @@ func run(
 		return err
 	}
 
-	forwardsAddress := portgrant.AddressFor(log.Name())
-	forwardsHostname := settings.GetHostname(log.Name(), forwardsAddress)
+	forwardsAddress := portgrant.DeriveAddress(log.GetName())
+	forwardsHostname := settings.GetHostname(log.GetName(), forwardsAddress)
 	wireLogPath := ""
 	if log.RecordsWire() {
 		wireLogPath = "debug/wire.http.zst"
@@ -1170,7 +1170,7 @@ func run(
 		return err
 	}
 	if resumedSession != nil {
-		restoredEnvironment, err = restoreLegacyWireLocation(restoredEnvironment, currentEnvironment, session.Dir(sessionsDir, log.Name()))
+		restoredEnvironment, err = restoreLegacyWireLocation(restoredEnvironment, currentEnvironment, session.BuildDir(sessionsDir, log.GetName()))
 		if err != nil {
 			return err
 		}
@@ -1184,23 +1184,23 @@ func run(
 		contextParts = resumedSession.Meta.SystemPromptParts
 		systemPrompt = resumedSession.Meta.SystemPrompt
 		if len(contextParts) != 0 {
-			systemPrompt = contextParts.Text()
+			systemPrompt = contextParts.JoinText()
 		}
 		fixedContextSources = staticContextSources{
 			systemFiles:    slices.Clone(resumedSession.Meta.SystemContextFiles),
 			projectFiles:   slices.Clone(resumedSession.Meta.ProjectContextFiles),
 			systemSources:  slices.Clone(resumedSession.Meta.SystemContextSources),
 			sessionSources: slices.Clone(resumedSession.Meta.SessionContextSources),
-			texts:          contextParts.Texts(),
+			texts:          contextParts.CollectTexts(),
 		}
 	} else {
 		var sources prompt.Sources
 		systemPrompt, sources, err = prompt.Load(prompt.Config{
 			GlobalPath:             location.GetGlobalContextPath(),
 			Workspace:              workspace,
-			SessionName:            log.Name(),
+			SessionName:            log.GetName(),
 			SessionsDir:            sessionsDir,
-			SessionDir:             filepath.Join(sessionsDir, log.Name()),
+			SessionDir:             filepath.Join(sessionsDir, log.GetName()),
 			TmpDir:                 tmpDir,
 			HomeDir:                homeDir,
 			CurrentCaps:            args.Caps,
@@ -1209,12 +1209,12 @@ func run(
 			Skills:                 availableSkills,
 			OfferedTools:           args.Tools,
 			Conditions:             currentConditions,
-			TasksGranted:           canSuperviseTasks(args.IsPrinting, keyboard) && taskStartsAvailable(settings, args.Tools),
+			TasksGranted:           canSuperviseTasks(args.IsPrinting, keyboard) && areTaskStartsAvailable(settings, args.Tools),
 			BackgroundShellGranted: canSuperviseTasks(args.IsPrinting, keyboard),
 			HasInotifywait:         hasInotifywait(),
 			NetworkGranted:         args.Caps.Has(caps.Network),
 			ToolGroups:             activeToolGroups,
-			GroupStatus:            mode.Groups(),
+			GroupStatus:            mode.GetGroups(),
 			Yolo:                   args.Yolo,
 			Notes:                  agent.NoteFormatOf(client.Client),
 			Guidance:               guidance,
@@ -1229,7 +1229,7 @@ func run(
 	pathGrants := pathgrant.New(workspace, pathAccess)
 	var pathGrantRestoreResult pathgrant.RestoreResult
 	if resumedSession != nil {
-		if recordedGrants, found := pathgrant.LastRecorded(resumedSession.Events); found {
+		if recordedGrants, found := pathgrant.FindLastRecorded(resumedSession.Events); found {
 			pathGrants, pathGrantRestoreResult = pathgrant.NewRestored(workspace, pathAccess, recordedGrants)
 		}
 	}
@@ -1238,7 +1238,7 @@ func run(
 	forwards := portgrant.NewForwards(forwarder, forwardsHostname)
 	var forwardsRestoreResult portgrant.ForwardsRestoreResult
 	if resumedSession != nil {
-		if recordedPorts, found := portgrant.LastRecordedForwards(resumedSession.Events); found {
+		if recordedPorts, found := portgrant.FindLastRecordedForwards(resumedSession.Events); found {
 			forwards, forwardsRestoreResult = portgrant.NewRestoredForwards(
 				forwarder, forwardsHostname, recordedPorts,
 			)
@@ -1247,7 +1247,7 @@ func run(
 
 	screen := output.New(os.Stdout).LinkPathsUnder(link.Roots{
 		Workspace: workspace.GetDir(),
-		Scratch:   shadowedScratch(tmpDir, args.Yolo),
+		Scratch:   resolveShadowedScratch(tmpDir, args.Yolo),
 	})
 	if args.IsPrinting {
 		screen.AppendOnly()
@@ -1263,7 +1263,7 @@ func run(
 		endpoints:          endpoints,
 		workspace:          workspace,
 		settings:           settings,
-		sessionName:        log.Name(),
+		sessionName:        log.GetName(),
 		sessionsDir:        sessionsDir,
 		scratchParent:      tmpDir,
 		runner:             sandboxRunner,
@@ -1271,8 +1271,8 @@ func run(
 		recordsWire:        log.RecordsWire(),
 		ensurePersisted:    log.EnsurePersisted,
 		parentFiles:        files,
-		parentCaps:         mode.Current,
-		userHome:           pathutil.Home(),
+		parentCaps:         mode.GetCurrent,
+		userHome:           pathutil.GetHome(),
 		toolOutputLimit:    toolOutputLimit,
 		skillDirectories:   globalSkillDirs,
 		rotationDirectory:  location.GetSubagentRoundRobinDir(),
@@ -1290,7 +1290,7 @@ func run(
 
 	var toolsBeforeShell []tool.Tool
 	if childManager != nil {
-		toolsBeforeShell = append(toolsBeforeShell, subagent.New(childManager, func() bool { return mode.Current().Has(caps.Subagents) }))
+		toolsBeforeShell = append(toolsBeforeShell, subagent.New(childManager, func() bool { return mode.GetCurrent().Has(caps.Subagents) }))
 	}
 	var activity *idle.Activity
 	approvals := approval.NewBroker()
@@ -1306,17 +1306,17 @@ func run(
 	permissions := permission.New(permissionSet)
 	var admit shell.Admit
 	if keeperProcess != nil {
-		admit, err = proxyAdmission(ctx, keeperProcess, func(ctx context.Context, command string, intent string, host string, port string) error {
-			if !mode.Current().Has(caps.Network) {
+		admit, err = openProxyAdmission(ctx, keeperProcess, func(ctx context.Context, command string, intent string, host string, port string) error {
+			if !mode.GetCurrent().Has(caps.Network) {
 				return shell.ErrNetworkWithheld
 			}
-			return approvals.Ask(ctx, permissions.Network(), approval.ForDestination(command, intent, host, port))
+			return approvals.Ask(ctx, permissions.GetNetwork(), approval.ForDestination(command, intent, host, port))
 		})
 		if err != nil {
 			_, _ = fmt.Fprintln(notices, style.Change("the network proxy is unavailable: "+err.Error()))
 		}
 	}
-	shellTool := state.shell(admit, sandboxRunner)
+	shellTool := state.buildShell(admit, sandboxRunner)
 
 	doesWake := !args.IsPrinting
 	var taskManager *tasks.Manager
@@ -1337,16 +1337,16 @@ func run(
 	toolsAfterShell = append(
 		toolsAfterShell,
 		lookup.New(
-			func() bool { return mode.Current().Has(caps.Lookup) },
+			func() bool { return mode.GetCurrent().Has(caps.Lookup) },
 			func(ctx context.Context, query string) error {
-				return approvals.Ask(ctx, permissions.Lookup(), approval.ForLookup(query))
+				return approvals.Ask(ctx, permissions.GetLookup(), approval.ForLookup(query))
 			},
 			client.Search,
 		),
 		fetch.New(
-			func() bool { return mode.Current().Has(caps.Network) },
+			func() bool { return mode.GetCurrent().Has(caps.Network) },
 			func(ctx context.Context, address string, host string, port string) error {
-				if !mode.Current().Has(caps.Network) {
+				if !mode.GetCurrent().Has(caps.Network) {
 					return fetch.ErrWithheld
 				}
 				return approvals.Ask(ctx, permissions.Fetch(), approval.ForFetch(address, host, port))
@@ -1355,16 +1355,16 @@ func run(
 		),
 	)
 	panel := layer.NewPanel()
-	if slices.Contains(settings.EnabledOptInNames(), draw.Name) {
+	if slices.Contains(settings.ListEnabledOptInNames(), draw.Name) {
 		toolsAfterShell = append(toolsAfterShell, draw.New(files, panel))
 	}
 	customTools, err := settings.BuildCustomTools(command.Options{
 		Workspace:      workspace.GetDir(),
 		Scratch:        tmpDir,
-		Session:        log.Name(),
+		Session:        log.GetName(),
 		GroupForTool:   frozenToolGroups.GroupOf,
 		IsGroupAllowed: mode.Allows,
-		Caps:           func() string { return mode.Current().Flags() },
+		Caps:           func() string { return mode.GetCurrent().FormatFlags() },
 		Canvas:         panel,
 		Approve: func(ctx context.Context, name string, request protocol.Approval, timeout time.Duration) (map[string]string, error) {
 			setting := permission.Setting{Rule: permission.Ask, Timeout: timeout}
@@ -1374,7 +1374,7 @@ func run(
 	if err != nil {
 		return err
 	}
-	toolboxTools, err := state.tools(shellTool, agentFeatures{
+	toolboxTools, err := state.buildTools(shellTool, agentFeatures{
 		beforeShell: toolsBeforeShell,
 		afterShell:  toolsAfterShell,
 		custom:      customTools,
@@ -1382,7 +1382,7 @@ func run(
 	if err != nil {
 		return err
 	}
-	toolboxTools, err = backgroundTools(toolboxTools, backgroundOptions{
+	toolboxTools, err = buildBackgroundTools(toolboxTools, backgroundOptions{
 		settings:         settings,
 		manager:          taskManager,
 		resumedSession:   resumedSession,
@@ -1390,7 +1390,7 @@ func run(
 		isYolo:           args.Yolo,
 		isForwardOffered: keeperProcess != nil && isOffered(resumedSession, args.Tools, forward.Name),
 		policyFor: func(name string) func(context.Context, string) (any, error) {
-			return taskPolicyFor(name, frozenToolGroups.GroupOf(name), workspace.GetDir(), roots, pathAccess, mode, args.Yolo)
+			return buildTaskPolicy(name, frozenToolGroups.GroupOf(name), workspace.GetDir(), roots, pathAccess, mode, args.Yolo)
 		},
 	})
 	if err != nil {
@@ -1398,8 +1398,8 @@ func run(
 	}
 	var withheldTools []string
 	if args.IsPrinting {
-		withheldTools = append(toolset.WithheldFromHeadless(toolboxTools), subagent.Name, task.Name)
-		toolboxTools = toolset.Headless(toolboxTools)
+		withheldTools = append(toolset.ListWithheldFromHeadless(toolboxTools), subagent.Name, task.Name)
+		toolboxTools = toolset.FilterHeadless(toolboxTools)
 	}
 
 	var preparedToolbox preparedTools
@@ -1422,8 +1422,8 @@ func run(
 	availabilityRestoration := preparedToolbox.availabilityRestoration
 	for _, offeredTool := range offeredTools {
 		for _, current := range toolboxTools {
-			if current.Name() == offeredTool.Name() && tool.IsCompatible(current, tool.TakeSnapshot(offeredTool)) {
-				async.Bind(current, offeredTool.Schema())
+			if current.GetName() == offeredTool.GetName() && tool.IsCompatible(current, tool.TakeSnapshot(offeredTool)) {
+				async.Bind(current, offeredTool.GetSchema())
 			}
 		}
 	}
@@ -1435,7 +1435,7 @@ func run(
 		meta.ProjectContextFiles = slices.Clone(fixedContextSources.projectFiles)
 		meta.SystemContextSources = slices.Clone(fixedContextSources.systemSources)
 		meta.SessionContextSources = slices.Clone(fixedContextSources.sessionSources)
-		meta.Tools = toolset.Names(offeredTools)
+		meta.Tools = toolset.ListNames(offeredTools)
 		meta.ToolDefinitions = store.FreezeTools(offeredTools)
 		meta.Conditions = &currentConditions
 		meta.Environment = &currentEnvironment
@@ -1447,13 +1447,13 @@ func run(
 	toolContextText := client.ToolsText(offeredTools)
 	var toolContextSource *contextsource.Source
 	if toolContextText != "" {
-		source := contextsource.CountedFromBytes(
+		source := contextsource.BuildCountedFromBytes(
 			contextsource.ToolDefinitions,
 			len(offeredTools),
 			len(toolContextText),
 		)
 		toolContextSource = &source
-		fixedContextSources.texts[source.Key()] = toolContextText
+		fixedContextSources.texts[source.GetKey()] = toolContextText
 	}
 
 	if forkSource != nil {
@@ -1467,16 +1467,16 @@ func run(
 	isYoloInherited := inputArgs.Yolo
 	starter := sessionStarter{
 		toolboxTools:      toolboxTools,
-		getCustomCapFlags: func() string { return currentCustomCapFlags(getConfigSources(workspaceDir, inputArgs.Settings)) },
+		getCustomCapFlags: func() string { return readCurrentCustomCapFlags(getConfigSources(workspaceDir, inputArgs.Settings)) },
 		isYoloInherited:   isYoloInherited,
-		getModelChoices:   func() []model.Choice { return model.Choices(modelCachePath) },
-		defaults:          sessionDefaults(selection),
+		getModelChoices:   func() []model.Choice { return model.ListChoices(modelCachePath) },
+		defaults:          buildSessionDefaults(selection),
 	}
 	var sessionChoices []slash.ArgumentChoice
 	var sessionsListedAt time.Time
 	getSessionChoices := func() []slash.ArgumentChoice {
 		if sessionChoices == nil || time.Since(sessionsListedAt) > sessionNameStaleAfter {
-			choices, err := workspaceSessionChoices(sessionsDir, workspace)
+			choices, err := listWorkspaceSessionChoices(sessionsDir, workspace)
 			if err != nil {
 				return sessionChoices
 			}
@@ -1485,7 +1485,7 @@ func run(
 		}
 		return sessionChoices
 	}
-	isTaskTool := taskToolNames(toolboxTools)
+	isTaskTool := matchTaskToolNames(toolboxTools)
 	systemCommands, err := commands.New(commands.Options{
 		Approvals:         approvals,
 		Revocations:       []revocation.Source{commands.ApprovalRevocations{Broker: approvals}},
@@ -1518,13 +1518,13 @@ func run(
 			},
 			GetCurrent: pathGrants.GetCurrent,
 			GetPermanent: func() []shell.ScopedPathGrant {
-				grants := shell.PermanentGrants(
-					workspace.GetDir(), homeDir, settings.Grants, mode.Current(), args.Yolo,
+				grants := shell.ListPermanentGrants(
+					workspace.GetDir(), homeDir, settings.Grants, mode.GetCurrent(), args.Yolo,
 				)
-				grants = append(grants, shell.SkillGrants(
-					skill.EnabledDirectories(availableSkills),
-					skill.GlobalDirectories(availableSkills),
-					mode.Current(),
+				grants = append(grants, shell.ListSkillGrants(
+					skill.ListEnabledDirectories(availableSkills),
+					skill.ListGlobalDirectories(availableSkills),
+					mode.GetCurrent(),
 				)...)
 				if dropKeeper.IsMounted() {
 					grants = append(grants, shell.ScopedPathGrant{
@@ -1535,50 +1535,50 @@ func run(
 				}
 				return grants
 			},
-			GetCurrentCaps: mode.Current,
+			GetCurrentCaps: mode.GetCurrent,
 		},
 		Forwards: commands.Forwards{
 			Forward:    forwards.Forward,
 			Revoke:     forwards.Revoke,
 			GetCurrent: forwards.GetCurrent,
-			GetURL:     forwards.URL,
+			GetURL:     forwards.FormatURL,
 		},
-		Tasks: managedTasks(ctx, taskManager, func(request agent.Event) call.Label { return app.describeCall(request) }, func() []commands.ToolCall {
-			return app.toolCalls(isTaskTool)
+		Tasks: buildManagedTasks(ctx, taskManager, func(request agent.Event) call.Label { return app.describeCall(request) }, func() []commands.ToolCall {
+			return app.listToolCalls(isTaskTool)
 		}),
 		Subagents: commands.Subagents{
-			Progress:     func() []commands.SubagentProgress { return app.subagentProgress() },
-			Conversation: func(name string) (document.Content, error) { return app.subagentConversation(name) },
+			Progress:     func() []commands.SubagentProgress { return app.listSubagentProgress() },
+			Conversation: func(name string) (document.Content, error) { return app.buildSubagentConversation(name) },
 		},
 		StartHostCommand: func(directory string, command string) error {
 			return app.startHostCommand(directory, command)
 		},
 		GetInfo: func() (document.Section, error) {
-			return app.display.bar.Info(segment.Context{})
+			return app.display.bar.BuildInfo(segment.Context{})
 		},
 		GetContextSources: func() commands.ContextSources {
 			var events []agent.Event
 			if app != nil {
 				events = app.recordedEvents
 			}
-			sources := currentContextSources(fixedContextSources, toolContextSource, events)
-			sources.SystemPrompt = client.SystemPrompt()
+			sources := buildCurrentContextSources(fixedContextSources, toolContextSource, events)
+			sources.SystemPrompt = client.GetSystemPrompt()
 			return sources
 		},
 		Session: commands.Session{
-			Name:           log.Name(),
-			ID:             log.ID(),
-			Directory:      filepath.Join(sessionsDir, log.Name()),
+			Name:           log.GetName(),
+			ID:             log.GetID(),
+			Directory:      filepath.Join(sessionsDir, log.GetName()),
 			IsPersisted:    log.IsPersisted,
 			GetLastMessage: func() (string, bool) { return app.getLastMessage() },
 		},
-		GetModelChoices:   func() []model.Choice { return model.SignedInChoices(modelCachePath, isProviderAvailable) },
+		GetModelChoices:   func() []model.Choice { return model.ListSignedInChoices(modelCachePath, isProviderAvailable) },
 		GetSessionChoices: getSessionChoices,
-		ToolChoices:       toolChoices(toolboxTools),
+		ToolChoices:       listToolChoices(toolboxTools),
 		GetCustomCapFlags: starter.getCustomCapFlags,
 		IsYoloInherited:   isYoloInherited,
 		StartSession: func(start commands.SessionStart) error {
-			transition, err := starter.transition(start)
+			transition, err := starter.buildTransition(start)
 			if err != nil {
 				return err
 			}
@@ -1611,7 +1611,7 @@ func run(
 		children: childState{
 			manager:     childManager,
 			catalogueOf: preparedChildren.catalogueOf,
-			directory:   session.ChildrenDir(sessionsDir, log.Name()),
+			directory:   session.BuildChildrenDir(sessionsDir, log.GetName()),
 		},
 		editorConfig:     editorConfiguration,
 		draftStash:       draftStash,
@@ -1633,15 +1633,15 @@ func run(
 		approvals:        approval.Control{Broker: approvals, Announce: approvalNotifications.Announce},
 		activity:         activity,
 		completer: trigger.New(
-			pathref.NewSource(pathref.NewIndex(workspace.GetDir(), files.DeniedPaths)),
+			pathref.NewSource(pathref.NewIndex(workspace.GetDir(), files.GetDeniedPaths)),
 			slash.NewSource(func() slash.Registry { return app.commands }),
 			slash.NewPathSource(workspace.GetDir(), func() slash.Registry { return app.commands }),
 		),
-		startedAt: util.WallClock(time.Now()),
+		startedAt: util.StripMonotonic(time.Now()),
 		keyboard:  keyboard,
 	}
 	if resumedSession == nil && model.SupportsFastMode(selection.Provider) {
-		app.openingEvents = append(app.openingEvents, model.FastModeEvent(selection.IsFast))
+		app.openingEvents = append(app.openingEvents, model.BuildFastModeEvent(selection.IsFast))
 	}
 	if resumedSession != nil && restoredConditions.NeedsBaseline {
 		app.openingEvents = append(app.openingEvents, restoredConditions.Change)
@@ -1678,7 +1678,7 @@ func run(
 	cellWidth, cellHeight, hasGraphics := graphics.Detect(keyboard, os.Stdout)
 	if hasGraphics {
 		app.display.pictures = pictures.Display{
-			ScratchDirectory: shadowedScratch(tmpDir, args.Yolo),
+			ScratchDirectory: resolveShadowedScratch(tmpDir, args.Yolo),
 			CellWidth:        cellWidth,
 			CellHeight:       cellHeight,
 			IsLocal:          isTerminalLocal(),
@@ -1706,9 +1706,9 @@ func run(
 		IsUnconfined:          args.Yolo,
 		UsageReporter:         usageReporter,
 		UsageCachePath:        usageCachePath,
-		UsagePage:             backend.UsagePage(selection.Provider, endpointURL),
+		UsagePage:             backend.ResolveUsagePage(selection.Provider, endpointURL),
 		UsageIsSelfRefreshing: usageReporter != nil,
-		UsageGauges:           usage.GaugesFor(os.Stdout, cellWidth, cellHeight, hasGraphics),
+		UsageGauges:           usage.BuildGauges(os.Stdout, cellWidth, cellHeight, hasGraphics),
 		GetCurrency: func() money.Currency {
 			if app == nil {
 				return currency
@@ -1754,7 +1754,7 @@ func run(
 		app.carryOver(forkSource)
 	}
 	for _, failure := range forwardsRestoreResult.Failures {
-		correction, err := portgrant.ForwardChangeEvent(
+		correction, err := portgrant.BuildForwardChangeEvent(
 			forwardsAddress,
 			failure.Port,
 			forwards.GetRoutes(),
@@ -1768,7 +1768,7 @@ func run(
 		))
 	}
 	for _, failure := range pathGrantRestoreResult.Failures {
-		correction, err := pathgrant.ChangeEvent(failure.Grant.Path, pathGrants.GetCurrent())
+		correction, err := pathgrant.BuildChangeEvent(failure.Grant.Path, pathGrants.GetCurrent())
 		if err != nil {
 			return err
 		}
@@ -1780,8 +1780,8 @@ func run(
 		))
 	}
 
-	projectSkills, globalSkills := skill.Counts(availableSkills)
-	startupElapsed := timing.Elapsed()
+	projectSkills, globalSkills := skill.CountSkills(availableSkills)
+	startupElapsed := timing.MeasureElapsed()
 	configOverride, hasLocalConfig := settings.GetOverride()
 	var localConfig *startup.LocalConfig
 	if hasLocalConfig {
@@ -1791,7 +1791,7 @@ func run(
 		}
 	}
 	startupInfo := startup.Info{
-		Session:       log.Name(),
+		Session:       log.GetName(),
 		ReadyAt:       app.getNow(),
 		PromptBytes:   len(systemPrompt),
 		ProjectSkills: projectSkills,
@@ -1799,7 +1799,7 @@ func run(
 		Snippets:      len(settings.Snippets),
 		ToolBytes:     len(toolContextText),
 		LocalConfig:   localConfig,
-		CommandLine:   settings.CommandLineSettings(),
+		CommandLine:   settings.ListCommandLineSettings(),
 	}
 	if resumedSession == nil {
 		app.notify(startup.NewEvent(startupElapsed, startupInfo))
@@ -1814,14 +1814,14 @@ func run(
 		preparationNotices.Reset()
 	})
 	if err := app.endTasks(); err != nil {
-		_, _ = fmt.Fprintln(notices, style.Error(fmt.Errorf("the final task state could not be stored: %w", err)))
+		_, _ = fmt.Fprintln(notices, style.FormatError(fmt.Errorf("the final task state could not be stored: %w", err)))
 	}
 	app.endChildren()
 	approvalNotifications.WithdrawAll(notificationWithdrawalGrace)
 	*requestedTransition = transition
 
 	if isSessionLeftToResume(log.IsPersisted(), isSimulated, transition.Kind) {
-		_, _ = fmt.Fprintf(notices, "\n%s\n", style.Subtle(sessions.ResumeCommand(os.Args[0], log.Name())))
+		_, _ = fmt.Fprintf(notices, "\n%s\n", style.Subtle(sessions.FormatResumeCommand(os.Args[0], log.GetName())))
 	}
 	if app.termination.receivedSignal != nil {
 		return terminationSignalError{signal: app.termination.receivedSignal}
@@ -1841,7 +1841,7 @@ func restoreLegacyWireLocation(restoration environment.Restoration, current envi
 	}
 	previous := current
 	previous.WireLogPath = ""
-	change, err := environment.ChangeEvent(previous, current)
+	change, err := environment.BuildChangeEvent(previous, current)
 	if err != nil {
 		return restoration, err
 	}
@@ -1870,7 +1870,7 @@ func openRunner(
 		return sandbox.Direct(), nil, func() {}, err
 	}
 
-	runner := sandbox.Wrapped(keeperProcess)
+	runner := sandbox.ViaKeeper(keeperProcess)
 
 	return runner, keeperProcess, func() { _ = keeperProcess.Close() }, nil
 }
@@ -1900,38 +1900,38 @@ func newForwarder(
 	}
 }
 
-func workspaceSessionChoices(directory string, workspace *work.Space) ([]slash.ArgumentChoice, error) {
-	listings, err := sessions.ListingsInWorkspace(directory, workspace)
+func listWorkspaceSessionChoices(directory string, workspace *work.Space) ([]slash.ArgumentChoice, error) {
+	listings, err := sessions.ListSessionsInWorkspace(directory, workspace)
 	if err != nil {
 		return nil, err
 	}
 	choices := make([]slash.ArgumentChoice, len(listings))
 	for i, listing := range listings {
-		choices[i] = slash.ArgumentChoice{Text: listing.Name, Detail: strutil.Flatten(strutil.FirstLine(listing.Title))}
+		choices[i] = slash.ArgumentChoice{Text: listing.Name, Detail: strutil.Flatten(strutil.GetFirstLine(listing.Title))}
 	}
 	return choices, nil
 }
 
-func toolChoices(tools []tool.Tool) []slash.ArgumentChoice {
+func listToolChoices(tools []tool.Tool) []slash.ArgumentChoice {
 	choices := make([]slash.ArgumentChoice, len(tools))
 	for i, subject := range tools {
-		description, _, _ := strings.Cut(strutil.FirstLine(subject.Description()), ". ")
-		choices[i] = slash.ArgumentChoice{Text: subject.Name(), Detail: strutil.Flatten(description)}
+		description, _, _ := strings.Cut(strutil.GetFirstLine(subject.GetDescription()), ". ")
+		choices[i] = slash.ArgumentChoice{Text: subject.GetName(), Detail: strutil.Flatten(description)}
 	}
 	return choices
 }
 
-func taskToolNames(toolboxTools []tool.Tool) func(name string) bool {
+func matchTaskToolNames(toolboxTools []tool.Tool) func(name string) bool {
 	names := map[string]bool{}
 	for _, subject := range toolboxTools {
 		if async.StartsTasks(subject) {
-			names[subject.Name()] = true
+			names[subject.GetName()] = true
 		}
 	}
 	return func(name string) bool { return names[name] }
 }
 
-func managedTasks(
+func buildManagedTasks(
 	ctx context.Context,
 	manager *tasks.Manager,
 	describeCall func(agent.Event) call.Label,
@@ -1943,8 +1943,8 @@ func managedTasks(
 
 	return commands.Tasks{
 		List:   manager.ListAll,
-		Status: manager.Status,
-		Output: manager.Output,
+		Status: manager.GetStatus,
+		Output: manager.GetOutput,
 		Stop:   manager.Stop,
 		Restart: func(name string) (tasks.Snapshot, error) {
 			return manager.Restart(ctx, name)

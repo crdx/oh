@@ -14,7 +14,7 @@ import (
 
 const widest = 30
 
-func (self *renderer) table(node *ast.Table) []string {
+func (self *renderer) renderTable(node *ast.Table) []string {
 	var head []string
 	var body [][]string
 
@@ -37,27 +37,27 @@ func (self *renderer) table(node *ast.Table) []string {
 
 	availableColumns := self.columns - (3*columns + 1)
 	if availableColumns < columns {
-		return self.plainTableRows(head, body)
+		return self.renderPlainTableRows(head, body)
 	}
 
-	widths := layout(head, body, availableColumns)
+	widths := layOutColumns(head, body, availableColumns)
 
-	rows := []string{border(widths, "┌", "┬", "┐")}
-	rows = append(rows, tableRows(head, node.Alignments, widths, true)...)
-	rows = append(rows, border(widths, "├", "┼", "┤"))
+	rows := []string{renderBorder(widths, "┌", "┬", "┐")}
+	rows = append(rows, renderTableRows(head, node.Alignments, widths, true)...)
+	rows = append(rows, renderBorder(widths, "├", "┼", "┤"))
 
 	for i, one := range body {
 		if i > 0 {
-			rows = append(rows, border(widths, "├", "┼", "┤"))
+			rows = append(rows, renderBorder(widths, "├", "┼", "┤"))
 		}
 
-		rows = append(rows, tableRows(one, node.Alignments, widths, false)...)
+		rows = append(rows, renderTableRows(one, node.Alignments, widths, false)...)
 	}
 
-	return append(rows, border(widths, "└", "┴", "┘"))
+	return append(rows, renderBorder(widths, "└", "┴", "┘"))
 }
 
-func (self *renderer) plainTableRows(head []string, body [][]string) []string {
+func (self *renderer) renderPlainTableRows(head []string, body [][]string) []string {
 	var rows []string
 
 	for _, one := range append([][]string{head}, body...) {
@@ -67,34 +67,34 @@ func (self *renderer) plainTableRows(head []string, body [][]string) []string {
 	return rows
 }
 
-func layout(head []string, body [][]string, availableColumns int) []int {
+func layOutColumns(head []string, body [][]string, availableColumns int) []int {
 	columns := len(head)
 
 	natural := make([]int, columns)
 	minimum := make([]int, columns)
 
 	for at := range columns {
-		natural[at] = style.Width(head[at])
-		minimum[at] = longest(head[at])
+		natural[at] = style.MeasureWidth(head[at])
+		minimum[at] = measureLongestWord(head[at])
 
 		for _, row := range body {
 			if at >= len(row) {
 				continue
 			}
 
-			natural[at] = max(natural[at], style.Width(row[at]))
-			minimum[at] = max(minimum[at], longest(row[at]))
+			natural[at] = max(natural[at], style.MeasureWidth(row[at]))
+			minimum[at] = max(minimum[at], measureLongestWord(row[at]))
 		}
 
 		minimum[at] = min(max(minimum[at], 1), widest)
 		natural[at] = max(natural[at], minimum[at])
 	}
 
-	if total(natural) <= availableColumns {
+	if sum(natural) <= availableColumns {
 		return natural
 	}
 
-	if total(minimum) > availableColumns {
+	if sum(minimum) > availableColumns {
 		return share(slices.Repeat([]int{1}, columns), minimum, availableColumns)
 	}
 
@@ -104,8 +104,8 @@ func layout(head []string, body [][]string, availableColumns int) []int {
 func share(base []int, want []int, availableColumns int) []int {
 	widths := slices.Clone(base)
 
-	growth := total(want) - total(base)
-	spare := availableColumns - total(base)
+	growth := sum(want) - sum(base)
+	spare := availableColumns - sum(base)
 
 	if growth > 0 && spare > 0 {
 		for at := range widths {
@@ -113,14 +113,14 @@ func share(base []int, want []int, availableColumns int) []int {
 		}
 	}
 
-	for at := range availableColumns - total(widths) {
+	for at := range availableColumns - sum(widths) {
 		widths[at%len(widths)]++
 	}
 
 	return widths
 }
 
-func border(widths []int, left string, between string, right string) string {
+func renderBorder(widths []int, left string, between string, right string) string {
 	parts := make([]string, len(widths))
 
 	for at, cells := range widths {
@@ -130,7 +130,7 @@ func border(widths []int, left string, between string, right string) string {
 	return style.Border(left + strings.Join(parts, between) + right)
 }
 
-func tableRows(cells []string, aligns []ast.Alignment, widths []int, isHeading bool) []string {
+func renderTableRows(cells []string, aligns []ast.Alignment, widths []int, isHeading bool) []string {
 	wrappedCells := make([][]string, len(widths))
 	height := 1
 
@@ -163,7 +163,7 @@ func tableRows(cells []string, aligns []ast.Alignment, widths []int, isHeading b
 			}
 
 			out.WriteString(" ")
-			out.WriteString(pad(text, widths[at], alignment(aligns, at)))
+			out.WriteString(pad(text, widths[at], getAlignment(aligns, at)))
 			out.WriteString(" ")
 			out.WriteString(bar)
 		}
@@ -174,7 +174,7 @@ func tableRows(cells []string, aligns []ast.Alignment, widths []int, isHeading b
 	return rows
 }
 
-func alignment(aligns []ast.Alignment, at int) ast.Alignment {
+func getAlignment(aligns []ast.Alignment, at int) ast.Alignment {
 	if at < len(aligns) {
 		return aligns[at]
 	}
@@ -183,7 +183,7 @@ func alignment(aligns []ast.Alignment, at int) ast.Alignment {
 }
 
 func pad(text string, cells int, align ast.Alignment) string {
-	spare := cells - style.Width(text)
+	spare := cells - style.MeasureWidth(text)
 	if spare <= 0 {
 		return text
 	}
@@ -199,17 +199,17 @@ func pad(text string, cells int, align ast.Alignment) string {
 	return text + strings.Repeat(" ", spare)
 }
 
-func longest(cell string) int {
+func measureLongestWord(cell string) int {
 	most := 0
 
-	for word := range strings.FieldsSeq(style.Plain(cell)) {
+	for word := range strings.FieldsSeq(style.Strip(cell)) {
 		most = max(most, width.Of(word))
 	}
 
 	return most
 }
 
-func total(values []int) int {
+func sum(values []int) int {
 	sum := 0
 
 	for _, one := range values {

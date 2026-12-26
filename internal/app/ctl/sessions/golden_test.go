@@ -28,7 +28,7 @@ func TestGoldenUsageMatchesTheGolden(t *testing.T) {
 
 func TestGoldenDeletingASessionMatchesTheGolden(t *testing.T) {
 	t.Setenv(location.StateDirVariable, t.TempDir())
-	storedSessionNamed(t, location.GetSessionsDir(), "tame-impala")
+	storeSessionNamed(t, location.GetSessionsDir(), "tame-impala")
 
 	var screen strings.Builder
 	if err := run(&inputOpts{Delete: true, Label: "tame-impala"}, console.Output{Screen: &screen}); err != nil {
@@ -95,8 +95,8 @@ func TestGoldenTheListingMeasuresEachSession(t *testing.T) {
 	t.Setenv(location.StateDirVariable, t.TempDir())
 	directory := location.GetSessionsDir()
 
-	storedSessionNamed(t, directory, "thick-poodle")
-	storedSessionNamed(t, directory, "wiry-turtle")
+	storeSessionNamed(t, directory, "thick-poodle")
+	storeSessionNamed(t, directory, "wiry-turtle")
 
 	var screen, failure strings.Builder
 	output := console.Output{Screen: &screen, Failure: &failure}
@@ -112,21 +112,21 @@ func TestGoldenTheListingMeasuresEachSession(t *testing.T) {
 	}, ""))
 }
 
-func storedSessionNamed(t *testing.T, directory string, name string) {
+func storeSessionNamed(t *testing.T, directory string, name string) {
 	t.Helper()
 
 	writer, err := store.Create(directory, store.Meta{WorkspaceDir: goldenWorkspace, Model: "gpt-5.6-sol"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	created := session.Dir(directory, writer.Name())
+	created := session.BuildDir(directory, writer.GetName())
 	drops := filepath.Join(created, "drops")
 	if err := os.MkdirAll(drops, 0o700); err != nil {
 		t.Fatal(err)
@@ -135,7 +135,7 @@ func storedSessionNamed(t *testing.T, directory string, name string) {
 		t.Fatal(err)
 	}
 
-	renamed := session.Dir(directory, name)
+	renamed := session.BuildDir(directory, name)
 	if err := os.Rename(created, renamed); err != nil {
 		t.Fatal(err)
 	}

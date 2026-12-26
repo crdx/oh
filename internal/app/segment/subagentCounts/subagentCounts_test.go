@@ -26,7 +26,7 @@ func TestFinishedChildrenNeitherRenderNorScheduleRefresh(t *testing.T) {
 			if drawn := instance.Render(segment.Context{}); drawn != "" {
 				t.Fatalf("finished child still renders %q", drawn)
 			}
-			if due := refresher.NextRefresh(segment.Phase{At: at}); !due.IsZero() {
+			if due := refresher.GetNextRefresh(segment.Phase{At: at}); !due.IsZero() {
 				t.Fatalf("hidden child still asks to refresh at %s", due)
 			}
 		})
@@ -49,14 +49,14 @@ func TestFailureWarningExpires(t *testing.T) {
 	if drawn := instance.Render(segment.Context{}); drawn == "" {
 		t.Fatal("failure warning is hidden")
 	}
-	if due := refresher.NextRefresh(segment.Phase{At: now}); !due.Equal(at.Add(ghostLife)) {
+	if due := refresher.GetNextRefresh(segment.Phase{At: now}); !due.Equal(at.Add(ghostLife)) {
 		t.Fatalf("failure warning expires at %s, want %s", due, at.Add(ghostLife))
 	}
 	now = at.Add(ghostLife)
 	if drawn := instance.Render(segment.Context{}); drawn != "" {
 		t.Fatalf("expired failure warning still renders %q", drawn)
 	}
-	if due := refresher.NextRefresh(segment.Phase{At: now}); !due.IsZero() {
+	if due := refresher.GetNextRefresh(segment.Phase{At: now}); !due.IsZero() {
 		t.Fatalf("expired failure warning still asks to refresh at %s", due)
 	}
 }
@@ -75,7 +75,7 @@ func TestFlashExpiresWithoutHidingTheSubagent(t *testing.T) {
 	if !isRefresher {
 		t.Fatal("subagent segment has no expiry refresh")
 	}
-	if due := refresher.NextRefresh(segment.Phase{At: now}); !due.Equal(at.Add(subagents.ActivityFlash)) {
+	if due := refresher.GetNextRefresh(segment.Phase{At: now}); !due.Equal(at.Add(subagents.ActivityFlash)) {
 		t.Fatalf("flash expires at %s, want %s", due, at.Add(subagents.ActivityFlash))
 	}
 	before := instance.Render(segment.Context{})
@@ -84,7 +84,7 @@ func TestFlashExpiresWithoutHidingTheSubagent(t *testing.T) {
 	if before == after || after == "" {
 		t.Fatalf("flash did not return to an ordinary emoji: %q then %q", before, after)
 	}
-	if due := refresher.NextRefresh(segment.Phase{At: now}); !due.IsZero() {
+	if due := refresher.GetNextRefresh(segment.Phase{At: now}); !due.IsZero() {
 		t.Fatalf("expired flash still asks to refresh at %s", due)
 	}
 }

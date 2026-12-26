@@ -31,10 +31,10 @@ func (self *speedDial) Apply(inputLine *edit.Input, keypress key.Key) bool {
 		return false
 	}
 
-	if self.isCycling && inputLine.Text() != self.selectedText {
+	if self.isCycling && inputLine.GetText() != self.selectedText {
 		self.stop()
 	}
-	if !self.isCycling && inputLine.Text() != "" {
+	if !self.isCycling && inputLine.GetText() != "" {
 		return false
 	}
 

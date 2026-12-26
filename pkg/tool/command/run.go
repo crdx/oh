@@ -21,8 +21,8 @@ func execute(ctx context.Context, call execution) (string, error) {
 		return "", err
 	}
 
-	columns, lines := call.Sketch.size()
-	hello := protocol.Hello{Arguments: typedArguments(call.Arguments), Width: columns, Height: lines}
+	columns, lines := call.Sketch.getSize()
+	hello := protocol.Hello{Arguments: convertArguments(call.Arguments), Width: columns, Height: lines}
 	host := protocol.Host{Draw: call.Sketch.drawFor(call.Name)}
 	promptContext, withdrawPrompt := context.WithCancel(ctx)
 	defer withdrawPrompt()
@@ -39,7 +39,7 @@ func execute(ctx context.Context, call execution) (string, error) {
 		outcome := protocol.Follow(process.stdout, process.stdin, host)
 		switch {
 		case outcome.Violation != nil:
-			interrupt <- tool.CommandFailed(outcome.Violation.Error())
+			interrupt <- tool.BuildCommandFailure(outcome.Violation.Error())
 		case outcome.Refusal != nil:
 			interrupt <- &tool.ExplanationError{
 				Outcome: stoppedOutcome,
@@ -68,30 +68,30 @@ func conclude(ctx context.Context, result conclusion, outcome protocol.Outcome) 
 	case ctx.Err() != nil:
 		return result.Report()
 	case outcome.Violation != nil:
-		return status(result.Output, outcome.Violation.Error()), tool.CommandFailed(outcome.Violation.Error())
+		return formatStatus(result.Output, outcome.Violation.Error()), tool.BuildCommandFailure(outcome.Violation.Error())
 	case result.Interruption != nil:
 		return result.Report()
 	case outcome.IsFinished && outcome.Failure != "":
-		return status(strings.TrimRight(outcome.Text, "\n"), outcome.Failure), tool.CommandFailed(outcome.Failure)
+		return formatStatus(strings.TrimRight(outcome.Text, "\n"), outcome.Failure), tool.BuildCommandFailure(outcome.Failure)
 	case outcome.IsFinished:
 		if exit, isExit := errors.AsType[*exec.ExitError](result.Exit); isExit {
 			if _, wasSignalled := describeExit(exit); wasSignalled {
 				return result.Report()
 			}
 			note := fmt.Sprintf(exitedLate, exit.ExitCode())
-			return status(result.Output, note), tool.CommandFailed(note)
+			return formatStatus(result.Output, note), tool.BuildCommandFailure(note)
 		}
 		return strings.TrimRight(outcome.Text, "\n"), nil
 	case result.Exit != nil:
 		return result.Report()
 	default:
-		return status(result.Output, noFinish), tool.CommandFailed(noFinish)
+		return formatStatus(result.Output, noFinish), tool.BuildCommandFailure(noFinish)
 	}
 }
 
-func typedArguments(arguments tool.Arguments) map[string]any {
+func convertArguments(arguments tool.Arguments) map[string]any {
 	values := map[string]any{}
-	for _, parameter := range arguments.Schema() {
+	for _, parameter := range arguments.GetSchema() {
 		if !arguments.IsPresent(parameter.Name) {
 			continue
 		}

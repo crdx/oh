@@ -12,7 +12,7 @@ import (
 func contextUsageAt(events []agent.Event, contextWindowTokens int) (int, int) {
 	tracker := New(Settings{ContextWindowTokens: contextWindowTokens})
 	tracker.Restore(events, nil)
-	return tracker.ContextUsage()
+	return tracker.GetContextUsage()
 }
 
 func TestContextUsageComesFromTheLatestReportInTheViewedHistory(t *testing.T) {
@@ -46,7 +46,7 @@ func TestTrackerCountsEveryStartedTurn(t *testing.T) {
 		tracker.BeginTurn()
 	}
 
-	if got := tracker.TurnCount(); got != 3 {
+	if got := tracker.GetTurnCount(); got != 3 {
 		t.Errorf("expected three turns, got %d", got)
 	}
 }
@@ -58,7 +58,7 @@ func TestTrackerRestoresCompletedTurnsIndependentlyOfMessages(t *testing.T) {
 		[]session.TurnSummary{{}},
 	)
 
-	if got := tracker.TurnCount(); got != 1 {
+	if got := tracker.GetTurnCount(); got != 1 {
 		t.Errorf("expected one turn, got %d", got)
 	}
 }
@@ -70,7 +70,7 @@ func TestTrackerPrefersTheContextTheLastTurnEndedOn(t *testing.T) {
 		[]session.TurnSummary{{InputTokens: 12_000}},
 	)
 
-	if got, _ := tracker.ContextUsage(); got != 12_000 {
+	if got, _ := tracker.GetContextUsage(); got != 12_000 {
 		t.Errorf("expected the context the turn ended on, got %d", got)
 	}
 }
@@ -134,7 +134,7 @@ func TestCacheUsageIsRestoredFromTheWholeHistory(t *testing.T) {
 		{Kind: agent.ModelMessageEvent, Usage: &agent.Usage{InputTokens: 2_000, Cache: &agent.CacheUsage{ReadTokens: 1_900}}},
 	}, nil)
 
-	if read, asked := tracker.CacheUsage(); read != 2_700 || asked != 3_000 {
+	if read, asked := tracker.GetCacheUsage(); read != 2_700 || asked != 3_000 {
 		t.Errorf("got %d read of %d asked, want 2700 of 3000 from the stored requests", read, asked)
 	}
 }
@@ -144,7 +144,7 @@ type windowProbe struct {
 	err    error
 }
 
-func (self *windowProbe) ContextWindow(context.Context) (int, error) {
+func (self *windowProbe) FetchContextWindow(context.Context) (int, error) {
 	return self.tokens, self.err
 }
 
@@ -155,7 +155,7 @@ func TestTheMeterNeverSubstitutesTheCatalogueForALiveAllocation(t *testing.T) {
 	tracker.Restore(nil, []session.TurnSummary{{InputTokens: 31_725}})
 	check := func(want int) {
 		t.Helper()
-		if used, total := tracker.ContextUsage(); used != 31_725 || total != want {
+		if used, total := tracker.GetContextUsage(); used != 31_725 || total != want {
 			t.Fatalf("got %d/%d, want 31725/%d", used, total, want)
 		}
 	}

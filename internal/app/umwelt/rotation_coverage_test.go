@@ -77,10 +77,10 @@ func assertForkModelSelections(t *testing.T, run *startupRun, sourceName string)
 	var selections []model.Selection
 	for _, conversation := range stored {
 		if strings.HasPrefix(firstUserMessage(conversation), "This session was forked from ") {
-			selections = append(selections, sessions.ModelSelection(conversation))
+			selections = append(selections, sessions.ReadModelSelection(conversation))
 		}
 		if strings.HasPrefix(firstUserMessage(conversation), "This session was forked from "+sourceName+".") &&
-			sessions.ModelSelection(conversation) != inheritedSelection {
+			sessions.ReadModelSelection(conversation) != inheritedSelection {
 			t.Error("the named source supplied context but not its model")
 		}
 	}
@@ -111,7 +111,7 @@ round_robin = ["opencode-go/fake@low", "opencode-go/fake@low", "opencode-go/fake
 		drawings = append(drawings, rotationScreen(t, conversation, "Fake"))
 	}
 	conversation.quit()
-	if len(run.rig.storedSessions()) != 3 || len(run.endpoint.Requests()) != 0 {
+	if len(run.rig.storedSessions()) != 3 || len(run.endpoint.GetRequests()) != 0 {
 		t.Fatal("only the three stashed drafts should save sessions without asking the model")
 	}
 	return strings.Join(drawings, "\n\n")
@@ -167,7 +167,7 @@ func stashWithBrokenRotationState(t *testing.T) string {
 	restoredDrawing := rotationScreen(t, resumed, "Fake")
 	resumed.typeAndSettle(clearInput)
 	resumed.quit()
-	if len(run.endpoint.Requests()) != 0 {
+	if len(run.endpoint.GetRequests()) != 0 {
 		t.Error("stashing and restoring a draft should not ask the model")
 	}
 	return warningDrawing + "\n\n" + restoredDrawing
@@ -200,7 +200,7 @@ func pasteImageOnFirstSave(t *testing.T, doesBreakRotation bool) string {
 		writeRotationData(t, run, "model-round-robin.json", []byte("not json\n"))
 	}
 
-	image := drawnPNGFor(t, 2, 2)
+	image := drawPNGFor(t, 2, 2)
 	pastePNGThroughTerminal(conversation, image)
 	path := requireFirstSavedImage(t, run, image)
 	var rows []string
@@ -209,7 +209,7 @@ func pasteImageOnFirstSave(t *testing.T, doesBreakRotation bool) string {
 	} else {
 		conversation.requireHidden(rotationWarningPrefix())
 		run.requireRotationEffort(t, "low")
-		rows = trimmedScreenRows(conversation.screen())
+		rows = trimScreenRows(conversation.screen())
 	}
 	drawing := imagePasteWarningScreen(t, rows, path, doesBreakRotation)
 	conversation.typeAndSettle(clearInput)
@@ -233,7 +233,7 @@ func requireFirstSavedImage(t *testing.T, run *startupRun, image []byte) string 
 	t.Helper()
 
 	stored := run.rig.storedSessions()
-	if len(stored) != 1 || stored[0].Messages() != 0 || len(run.endpoint.Requests()) != 0 {
+	if len(stored) != 1 || stored[0].CountMessages() != 0 || len(run.endpoint.GetRequests()) != 0 {
 		t.Fatal("the paste should save one session without asking the model")
 	}
 	directory := run.statePath("sessions", stored[0].Name, "drops")
@@ -288,10 +288,10 @@ func rotationWarningRows(t *testing.T, conversation *interactiveSession) []strin
 	if at < 0 {
 		t.Fatalf("the rotation save failure was not shown:\n%s", strings.Join(rows, "\n"))
 	}
-	return trimmedScreenRows(rows[at:])
+	return trimScreenRows(rows[at:])
 }
 
-func trimmedScreenRows(rows []string) []string {
+func trimScreenRows(rows []string) []string {
 	for len(rows) > 0 && rows[len(rows)-1] == "" {
 		rows = rows[:len(rows)-1]
 	}

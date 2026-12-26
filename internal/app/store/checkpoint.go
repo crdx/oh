@@ -41,10 +41,10 @@ func (self *Writer) restoreCheckpoint(writer *session.Writer, checkpoint session
 		_ = self.transcriptRecorder.Close()
 		self.transcriptRecorder = nil
 	}
-	if err := RebuildMeta(self.directory, self.Name()); err != nil {
+	if err := RebuildMeta(self.directory, self.GetName()); err != nil {
 		self.warnings = append(self.warnings, fmt.Errorf("rebuild listing after undo: %w", err))
 	}
-	if err := Rebuild(self.directory, self.Name()); err != nil {
+	if err := Rebuild(self.directory, self.GetName()); err != nil {
 		self.transcriptLoggingEnabled = false
 		self.warnings = append(self.warnings, fmt.Errorf("rebuild transcript after undo: %w", err))
 	}

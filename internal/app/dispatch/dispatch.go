@@ -38,12 +38,12 @@ type Actions struct {
 	ShowPlainListingFeedback  func(string)
 }
 
-func LiteralSlash(message string) bool {
+func IsLiteralSlash(message string) bool {
 	return strings.HasPrefix(message, " ") && strings.HasPrefix(strings.TrimLeft(message, " "), "/")
 }
 
 func Handle(registry slash.Registry, actions Actions, message string) (Result, string) {
-	if LiteralSlash(message) {
+	if IsLiteralSlash(message) {
 		return Proceed, ""
 	}
 
@@ -70,8 +70,8 @@ func Handle(registry slash.Registry, actions Actions, message string) (Result, s
 	return Proceed, ""
 }
 
-func Prompt(registry slash.Registry, message string) (string, string) {
-	if LiteralSlash(message) {
+func ExpandPrompt(registry slash.Registry, message string) (string, string) {
+	if IsLiteralSlash(message) {
 		return strings.TrimSpace(message), ""
 	}
 
@@ -94,7 +94,7 @@ func Prompt(registry slash.Registry, message string) (string, string) {
 }
 
 func notFound(registry slash.Registry, message string) string {
-	name, isCommand := registry.CommandName(message)
+	name, isCommand := registry.FindCommandName(message)
 	if !isCommand {
 		return ""
 	}
@@ -114,34 +114,34 @@ func (self Actions) Send(message string) {
 	self.SendPrompt(message)
 }
 
-func (self Actions) Dialog(content overlay.Content) {
+func (self Actions) OpenDialog(content overlay.Content) {
 	self.ShowDialog(content)
 }
 
-func (self Actions) Notice(message string) {
+func (self Actions) ShowNotice(message string) {
 	self.ShowFeedback(message, agent.InfoStatus)
 }
 
-func (self Actions) NoticeIndented(message string, continuationIndent int) {
+func (self Actions) ShowNoticeIndented(message string, continuationIndent int) {
 	self.ShowIndentedFeedback(message, agent.InfoStatus, continuationIndent)
 }
 
-func (self Actions) NoticeListing(message string) {
+func (self Actions) ShowNoticeListing(message string) {
 	self.ShowListingFeedback(message, agent.InfoStatus)
 }
 
-func (self Actions) PlainNotice(message string) {
+func (self Actions) ShowPlainNotice(message string) {
 	self.ShowPlainFeedback(message)
 }
 
-func (self Actions) PlainNoticeIndented(message string, continuationIndent int) {
+func (self Actions) ShowPlainNoticeIndented(message string, continuationIndent int) {
 	self.ShowPlainIndentedFeedback(message, continuationIndent)
 }
 
-func (self Actions) PlainNoticeListing(message string) {
+func (self Actions) ShowPlainNoticeListing(message string) {
 	self.ShowPlainListingFeedback(message)
 }
 
-func (self Actions) Success(message string) {
+func (self Actions) ShowSuccess(message string) {
 	self.ShowFeedback(message, agent.SuccessStatus)
 }

@@ -21,7 +21,7 @@ func TestGoldenUsageMatchesTheGolden(t *testing.T) {
 
 func TestGoldenWhatIsWrittenAgainMatchesTheGolden(t *testing.T) {
 	directory := t.TempDir()
-	name := storedSession(t, directory)
+	name := storeSession(t, directory)
 
 	var screen, failure strings.Builder
 	if err := run(directory, nil, console.Output{Screen: &screen, Failure: &failure}); err != nil {
@@ -33,7 +33,7 @@ func TestGoldenWhatIsWrittenAgainMatchesTheGolden(t *testing.T) {
 
 func TestGoldenWhatCannotBeWrittenAgainMatchesTheGolden(t *testing.T) {
 	directory := t.TempDir()
-	name := storedSession(t, directory)
+	name := storeSession(t, directory)
 
 	var screen, failure strings.Builder
 	err := run(directory, []string{name, "tame-impala"}, console.Output{Screen: &screen, Failure: &failure})
@@ -70,21 +70,21 @@ func helpText(usage string) string {
 	return strings.ReplaceAll(usage, "$0", "oh")
 }
 
-func storedSession(t *testing.T, directory string) string {
+func storeSession(t *testing.T, directory string) string {
 	t.Helper()
 
 	writer, err := store.Create(directory, store.Meta{WorkspaceDir: t.TempDir(), Model: "gpt-5.6-sol"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "first question"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "first question"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	return writer.Name()
+	return writer.GetName()
 }
 
 func report(screen string, failure string, named string) string {

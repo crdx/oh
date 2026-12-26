@@ -36,18 +36,18 @@ func NewGauges(measure Measure) *Gauges {
 	return &Gauges{measure: measure, placements: map[string]string{}}
 }
 
-func TerminalGauges(input *os.File, output *os.File) *Gauges {
+func BuildTerminalGauges(input *os.File, output *os.File) *Gauges {
 	cellWidth, cellHeight, hasGraphics := graphics.Detect(input, output)
-	return GaugesFor(output, cellWidth, cellHeight, hasGraphics)
+	return BuildGauges(output, cellWidth, cellHeight, hasGraphics)
 }
 
-func GaugesFor(output *os.File, cellWidth int, cellHeight int, hasGraphics bool) *Gauges {
+func BuildGauges(output *os.File, cellWidth int, cellHeight int, hasGraphics bool) *Gauges {
 	if !hasGraphics {
 		return NewGauges(nil)
 	}
 
 	return NewGauges(func() (Graphics, bool) {
-		if width, height := graphics.CellSize(output); width > 0 && height > 0 {
+		if width, height := graphics.ReadCellSize(output); width > 0 && height > 0 {
 			return Graphics{CellWidth: width, CellHeight: height}, true
 		}
 
@@ -64,13 +64,13 @@ func (self *Gauges) Draw(usedPercent int, expectedPercent *int, pace Pace, cells
 		}
 	}
 
-	return blockGauge(usedPercent, expectedPercent, pace, cells)
+	return renderBlockGauge(usedPercent, expectedPercent, pace, cells)
 }
 
 func (self *Gauges) place(
 	usedPercent int, expectedPercent *int, pace Pace, cells int, drawing Graphics,
 ) (string, bool) {
-	key := gaugeKey(usedPercent, expectedPercent, pace, cells, drawing)
+	key := formatGaugeKey(usedPercent, expectedPercent, pace, cells, drawing)
 
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
@@ -80,7 +80,7 @@ func (self *Gauges) place(
 	}
 
 	placement, isPlaced := graphics.Place(
-		gaugeImage(usedPercent, expectedPercent, pace, cells, drawing), cells,
+		drawGaugeImage(usedPercent, expectedPercent, pace, cells, drawing), cells,
 	)
 	if !isPlaced {
 		return "", false
@@ -95,13 +95,13 @@ func (self *Gauges) place(
 	return placement, true
 }
 
-func gaugeKey(usedPercent int, expectedPercent *int, pace Pace, cells int, drawing Graphics) string {
+func formatGaugeKey(usedPercent int, expectedPercent *int, pace Pace, cells int, drawing Graphics) string {
 	pacePercent := -1
 	if expectedPercent != nil {
 		pacePercent = *expectedPercent
 	}
 
-	fill, dim := paceColour(pace), style.DimColour()
+	fill, dim := getPaceColour(pace), style.GetDimColour()
 	track := style.Recede(dim)
 
 	return fmt.Sprintf(
@@ -111,7 +111,7 @@ func gaugeKey(usedPercent int, expectedPercent *int, pace Pace, cells int, drawi
 	)
 }
 
-func gaugeImage(usedPercent int, expectedPercent *int, pace Pace, cells int, drawing Graphics) *image.RGBA {
+func drawGaugeImage(usedPercent int, expectedPercent *int, pace Pace, cells int, drawing Graphics) *image.RGBA {
 	pixelWidth := cells * drawing.CellWidth
 	pixelHeight := drawing.CellHeight
 
@@ -127,8 +127,8 @@ func gaugeImage(usedPercent int, expectedPercent *int, pace Pace, cells int, dra
 		tickColumn = *expectedPercent * pixelWidth / percentCeiling
 	}
 
-	fill := paceColour(pace)
-	track := style.Recede(style.DimColour())
+	fill := getPaceColour(pace)
+	track := style.Recede(style.GetDimColour())
 
 	for y := padding; y < pixelHeight-padding; y++ {
 		for x := range pixelWidth {
@@ -139,8 +139,8 @@ func gaugeImage(usedPercent int, expectedPercent *int, pace Pace, cells int, dra
 				pixel = fill
 			}
 
-			if tickColumn >= 0 && absolute(x-tickColumn) <= tickHalf {
-				pixel = style.DimColour()
+			if tickColumn >= 0 && calculateAbsolute(x-tickColumn) <= tickHalf {
+				pixel = style.GetDimColour()
 				if isFilled {
 					pixel = scale(fill, tickDivisor)
 				}
@@ -162,7 +162,7 @@ func scale(value color.RGBA, divisor uint8) color.RGBA {
 	}
 }
 
-func absolute(value int) int {
+func calculateAbsolute(value int) int {
 	if value < 0 {
 		return -value
 	}

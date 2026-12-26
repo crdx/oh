@@ -161,7 +161,7 @@ func turns(t *testing.T, scripted ...string) (*httptest.Server, *[]string) {
 func newClient(t *testing.T, url string) *anthropic.Client {
 	t.Helper()
 
-	client, err := anthropic.New(anthropic.Static("sk-ant-oat-fake"), "claude-opus-5", "high", 128_000)
+	client, err := anthropic.New(anthropic.BuildStatic("sk-ant-oat-fake"), "claude-opus-5", "high", 128_000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +201,7 @@ func TestEveryTurnCarriesTheSubscriptionHeaders(t *testing.T) {
 }
 
 func TestNewHandsBackAClientHoldingWhatItWasAsked(t *testing.T) {
-	client, err := anthropic.New(anthropic.Static("sk-ant-oat-fake"), "claude-haiku-4-5", "low", 64_000)
+	client, err := anthropic.New(anthropic.BuildStatic("sk-ant-oat-fake"), "claude-haiku-4-5", "low", 64_000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -215,7 +215,7 @@ func TestNewHandsBackAClientHoldingWhatItWasAsked(t *testing.T) {
 func TestAuthRefusesWhateverNewWould(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 
-	client, err := anthropic.Auth("", "high", 128_000)
+	client, err := anthropic.Authenticate("", "high", 128_000)
 	if err == nil || !strings.Contains(err.Error(), "anthropic: Model is empty") {
 		t.Fatalf("expected the missing model to be refused, got %v", err)
 	}
@@ -242,7 +242,7 @@ func TestASettingLeftOutIsRefusedRatherThanSubstituted(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			client, err := anthropic.New(
-				anthropic.Static("sk-ant-oat-fake"), test.model, test.effort, test.maxOutputTokens,
+				anthropic.BuildStatic("sk-ant-oat-fake"), test.model, test.effort, test.maxOutputTokens,
 			)
 
 			if err == nil || !strings.Contains(err.Error(), test.want) {
@@ -257,7 +257,7 @@ func TestASettingLeftOutIsRefusedRatherThanSubstituted(t *testing.T) {
 }
 
 func TestDumpAndLoadOwnTheirHistorySlices(t *testing.T) {
-	client, err := anthropic.New(anthropic.Static("token"), "claude-opus-5", "high", 128_000)
+	client, err := anthropic.New(anthropic.BuildStatic("token"), "claude-opus-5", "high", 128_000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -284,7 +284,7 @@ func TestPartialImagesAreNotSent(t *testing.T) {
 
 	for name, image := range tests {
 		t.Run(name, func(t *testing.T) {
-			client, err := anthropic.New(anthropic.Static("token"), "claude-opus-5", "high", 128_000)
+			client, err := anthropic.New(anthropic.BuildStatic("token"), "claude-opus-5", "high", 128_000)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -350,7 +350,7 @@ func requireBoundedImage(t *testing.T, body string, marker string) {
 
 	data := sentImage(t, body, marker)
 
-	width, height, isMeasured := imageutil.Dimensions(data)
+	width, height, isMeasured := imageutil.ReadDimensions(data)
 	if !isMeasured || width > imageutil.MaxEdge || height > imageutil.MaxEdge {
 		t.Errorf("expected an image within %d pixels, got %dx%d", imageutil.MaxEdge, width, height)
 	}
@@ -404,7 +404,7 @@ func TestTheModelListingFollowsTheEndpointItWasGiven(t *testing.T) {
 
 	client := newClient(t, server.URL+"/v1/messages")
 
-	models, err := client.Models(t.Context())
+	models, err := client.ListModels(t.Context())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -456,7 +456,7 @@ func TestWhichModelsAreTakenToThinkAdaptively(t *testing.T) {
 func TestAModelListingIsNotAttemptedAgainstAnUnrecognisedEndpoint(t *testing.T) {
 	client := newClient(t, "http://127.0.0.1:1/somewhere/else")
 
-	models, err := client.Models(t.Context())
+	models, err := client.ListModels(t.Context())
 	if err != nil || models != nil {
 		t.Errorf("expected no listing to be attempted, got %v and %v", models, err)
 	}
@@ -532,12 +532,12 @@ func weatherTool(t *testing.T, callCount *int) tool.Tool {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up")},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
 		},
 		func(args WeatherParams) tool.CallRendering {
 			return tool.CallRendering{Subject: args.City, Qualifier: ""}
 		},
-	).Plain(func(_ context.Context, args WeatherParams) (string, error) {
+	).RunPlain(func(_ context.Context, args WeatherParams) (string, error) {
 		*callCount++
 
 		return "raining in " + args.City, nil
@@ -552,7 +552,7 @@ func emptyTool(name string) tool.Tool {
 		func(nothing) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).Plain(func(context.Context, nothing) (string, error) { return "done", nil })
+	).RunPlain(func(context.Context, nothing) (string, error) { return "done", nil })
 }
 
 func TestARequestCarriesWhatTheMessagesAPIExpects(t *testing.T) {
@@ -759,7 +759,7 @@ func TestAFailedCallIsMarkedAsOneOnTheWire(t *testing.T) {
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).Plain(func(context.Context, struct{}) (string, error) {
+	).RunPlain(func(context.Context, struct{}) (string, error) {
 		return "the city is not known", errors.New("lookup failed")
 	})
 
@@ -866,7 +866,7 @@ func TestARetriedRequestEndsWithAUserMessage(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if held := heldConversation(state); !strings.Contains(held, "did not contain a JSON object") {
+	if held := joinConversation(state); !strings.Contains(held, "did not contain a JSON object") {
 		t.Errorf("expected the correction to stay in the conversation, got %s", held)
 	}
 }
@@ -1538,10 +1538,10 @@ func conversationText(t *testing.T, assistant *agent.Agent) string {
 		t.Fatal(err)
 	}
 
-	return heldConversation(conversation)
+	return joinConversation(conversation)
 }
 
-func heldConversation(conversation []json.RawMessage) string {
+func joinConversation(conversation []json.RawMessage) string {
 	var held strings.Builder
 	for _, item := range conversation {
 		held.Write(item)
@@ -1563,7 +1563,7 @@ func TestATurnThatFailedKeepsWhatItSaidAndNotWhatItAskedFor(t *testing.T) {
 		t.Fatalf("expected a truncated stream to be refused, got %v", err)
 	}
 
-	held := heldConversation(client.Dump())
+	held := joinConversation(client.Dump())
 
 	if !strings.Contains(held, "Looking it up.") {
 		t.Errorf("expected the conversation to hold what the model said, got %s", held)

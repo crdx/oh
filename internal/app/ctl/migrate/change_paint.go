@@ -57,12 +57,12 @@ func removeChangePaint(data []byte) []byte {
 	for _, line := range lines {
 		trimmedLine := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmedLine, "[") {
-			table = tableName(trimmedLine)
+			table = parseTableName(trimmedLine)
 			migratedLines = append(migratedLines, line)
 			continue
 		}
 
-		key, hasKey := configLineKey(line)
+		key, hasKey := parseConfigLineKey(line)
 		if !hasKey {
 			migratedLines = append(migratedLines, line)
 			continue
@@ -115,7 +115,7 @@ func isChangePaintRemoved(document map[string]any, migratedData []byte) bool {
 		}
 	}
 	if tools, hasTools := theme["tool"].(map[string]any); hasTools {
-		plainChangeToolPaints(tools)
+		makeChangeToolPaintsPlain(tools)
 	}
 	dropEmptyPalettes(want)
 	dropEmptyPalettes(migratedDocument)
@@ -143,11 +143,11 @@ func dropEmptyPalettes(document map[string]any) {
 	}
 }
 
-func plainChangeToolPaints(table map[string]any) {
+func makeChangeToolPaintsPlain(table map[string]any) {
 	for key, value := range table {
 		switch entry := value.(type) {
 		case map[string]any:
-			plainChangeToolPaints(entry)
+			makeChangeToolPaintsPlain(entry)
 		case string:
 			isPaint := key == "paint" || key == "focus"
 			if isPaint && strings.ToLower(strings.TrimSpace(entry)) == changeToolPaint {

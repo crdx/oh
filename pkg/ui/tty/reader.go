@@ -41,7 +41,7 @@ func (self *Reader) Stop() {
 	})
 }
 
-func (self *Reader) Stopping() <-chan struct{} {
+func (self *Reader) GetStopSignal() <-chan struct{} {
 	return self.stopSignal
 }
 

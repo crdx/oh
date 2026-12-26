@@ -60,7 +60,7 @@ func TestNoTasksDrawNothing(t *testing.T) {
 }
 
 func TestEveryRunningTaskIsNamed(t *testing.T) {
-	drawn := style.Plain(build(t,
+	drawn := style.Strip(build(t,
 		tasks.Snapshot{ID: "docs", State: tasks.Running},
 		tasks.Snapshot{ID: "watch", State: tasks.Running},
 	).Render(segment.Context{}))
@@ -84,10 +84,10 @@ func TestEachRungNamesAtMostThreeTasksAndUsesStateMarksForTheRest(t *testing.T) 
 		t.Fatal("task names segment does not fit itself to available room")
 	}
 
-	ladder := fitter.Ladder(segment.Context{})
+	ladder := fitter.BuildLadder(segment.Context{})
 	got := make([]string, 0, len(ladder))
 	for _, rung := range ladder {
-		got = append(got, style.Plain(rung))
+		got = append(got, style.Strip(rung))
 	}
 
 	want := []string{
@@ -103,7 +103,7 @@ func TestEachRungNamesAtMostThreeTasksAndUsesStateMarksForTheRest(t *testing.T) 
 }
 
 func TestATaskWithAForwardedPortIsLeftForThePortSegmentToName(t *testing.T) {
-	drawn := style.Plain(buildWithRoutes(t, []portgrant.Route{{Port: 8000, TaskName: "docs"}},
+	drawn := style.Strip(buildWithRoutes(t, []portgrant.Route{{Port: 8000, TaskName: "docs"}},
 		tasks.Snapshot{ID: "docs", State: tasks.Running},
 		tasks.Snapshot{ID: "watch", State: tasks.Running},
 	).Render(segment.Context{}))
@@ -114,7 +114,7 @@ func TestATaskWithAForwardedPortIsLeftForThePortSegmentToName(t *testing.T) {
 }
 
 func TestTasksAreSortedByStatusWithRunningFirst(t *testing.T) {
-	drawn := style.Plain(build(t,
+	drawn := style.Strip(build(t,
 		tasks.Snapshot{ID: "failed", State: tasks.Failed, EndedAt: endedAgo(time.Second)},
 		tasks.Snapshot{ID: "queued", State: tasks.Queued},
 		tasks.Snapshot{ID: "done", State: tasks.Done, EndedAt: endedAgo(time.Second)},
@@ -169,12 +169,12 @@ func TestTaskActivityFlashExpiresOnTime(t *testing.T) {
 	if before != wantActive {
 		t.Errorf("active task drew %q, want the accent mark in %q", before, wantActive)
 	}
-	if due := refresherOf(t, built).NextRefresh(segment.Phase{At: now}); !due.Equal(noon.Add(tasks.ActivityFlash)) {
+	if due := refresherOf(t, built).GetNextRefresh(segment.Phase{At: now}); !due.Equal(noon.Add(tasks.ActivityFlash)) {
 		t.Fatalf("flash expires at %s, want %s", due, noon.Add(tasks.ActivityFlash))
 	}
 	now = noon.Add(tasks.ActivityFlash)
 	after := built.Render(segment.Context{})
-	if before == after || style.Plain(before) != style.Plain(after) {
+	if before == after || style.Strip(before) != style.Strip(after) {
 		t.Fatalf("flash did not return to the same quiet task mark: %q then %q", before, after)
 	}
 }
@@ -187,12 +187,12 @@ func TestACompletedTaskMarkStaysEmptyUntilExpiry(t *testing.T) {
 				State:   state,
 				EndedAt: endedAgo(age),
 			})
-			if drawn := style.Plain(built.Render(segment.Context{})); drawn != "\u25cb docs" {
+			if drawn := style.Strip(built.Render(segment.Context{})); drawn != "\u25cb docs" {
 				t.Errorf("a %s task ended %s ago drew %q, want an empty mark", state, age, drawn)
 			}
 
 			wantRefresh := noon.Add(10*time.Second - age)
-			if at := refresherOf(t, built).NextRefresh(segment.Phase{At: noon}); !at.Equal(wantRefresh) {
+			if at := refresherOf(t, built).GetNextRefresh(segment.Phase{At: noon}); !at.Equal(wantRefresh) {
 				t.Errorf("a %s task ended %s ago refreshes at %s, want %s", state, age, at, wantRefresh)
 			}
 		}
@@ -215,12 +215,12 @@ func TestAFailedTaskKeepsItsMarkUntilExpiry(t *testing.T) {
 			State:   state,
 			EndedAt: endedAgo(5 * time.Second),
 		})
-		if drawn := style.Plain(built.Render(segment.Context{})); drawn != "\u2717 docs" {
+		if drawn := style.Strip(built.Render(segment.Context{})); drawn != "\u2717 docs" {
 			t.Errorf("a %s task drew %q before expiry, want its failure mark", state, drawn)
 		}
 
 		refresher := refresherOf(t, built)
-		if at := refresher.NextRefresh(segment.Phase{At: noon}); !at.Equal(noon.Add(5 * time.Second)) {
+		if at := refresher.GetNextRefresh(segment.Phase{At: noon}); !at.Equal(noon.Add(5 * time.Second)) {
 			t.Errorf("a %s task refreshes at %s, want its expiry at %s", state, at, noon.Add(5*time.Second))
 		}
 
@@ -232,7 +232,7 @@ func TestAFailedTaskKeepsItsMarkUntilExpiry(t *testing.T) {
 		if drawn := expired.Render(segment.Context{}); drawn != "" {
 			t.Errorf("an expired %s task drew %q, want nothing", state, drawn)
 		}
-		if at := refresherOf(t, expired).NextRefresh(segment.Phase{At: noon}); !at.IsZero() {
+		if at := refresherOf(t, expired).GetNextRefresh(segment.Phase{At: noon}); !at.IsZero() {
 			t.Errorf("an expired %s task asks for another refresh at %s", state, at)
 		}
 	}
@@ -245,7 +245,7 @@ func TestAGhostIsGoneOnceItHasBeenSeen(t *testing.T) {
 		tasks.Snapshot{ID: "docs", State: tasks.Running},
 	).Render(segment.Context{})
 
-	if plain := style.Plain(drawn); plain != "\u25cf docs" {
+	if plain := style.Strip(drawn); plain != "\u25cf docs" {
 		t.Errorf("got %q, want only what is still running", plain)
 	}
 }
@@ -262,7 +262,7 @@ func TestALiveTaskAsksForARedraw(t *testing.T) {
 		t.Fatal("the segment does not ask for a redraw")
 	}
 
-	if at := refresher.NextRefresh(segment.Phase{At: noon}); at.IsZero() {
+	if at := refresher.GetNextRefresh(segment.Phase{At: noon}); at.IsZero() {
 		t.Error("a running task did not ask for a redraw")
 	}
 }
@@ -273,7 +273,7 @@ func TestNothingLeftToDrawAsksForNoRedraw(t *testing.T) {
 		t.Fatal("the segment does not ask for a redraw")
 	}
 
-	if at := refresher.NextRefresh(segment.Phase{At: noon}); !at.IsZero() {
+	if at := refresher.GetNextRefresh(segment.Phase{At: noon}); !at.IsZero() {
 		t.Errorf("got %v, want a segment with nothing to draw to ask for no redraw", at)
 	}
 }

@@ -42,7 +42,7 @@ func Direct() Runner {
 	return runner{spawn: spawnAlone}
 }
 
-func Wrapped(keeperProcess *keeper.Keeper) Runner {
+func ViaKeeper(keeperProcess *keeper.Keeper) Runner {
 	return runner{spawn: spawn(keeperProcess)}
 }
 
@@ -98,7 +98,7 @@ func (self runner) Start(
 		return nil, fmt.Errorf("could not write the policy: %w", err)
 	}
 
-	environment := commandEnvironment(policy, string(encodedPolicy), envCommand, command)
+	environment := buildCommandEnvironment(policy, string(encodedPolicy), envCommand, command)
 	return self.start(ctx, directory, environment, policy, output)
 }
 
@@ -140,7 +140,7 @@ func ensureSane(directory string, command string) error {
 	return nil
 }
 
-func commandEnvironment(policy Policy, encodedPolicy string, invocationKey string, invocation string) []string {
+func buildCommandEnvironment(policy Policy, encodedPolicy string, invocationKey string, invocation string) []string {
 	environment := getEnvironment(policy.Env)
 	environment = append(environment, envPolicy+"="+encodedPolicy, invocationKey+"="+invocation)
 
@@ -162,7 +162,7 @@ func (self runner) begin(
 		defer cancel()
 
 		if ctx.Err() != nil {
-			_, refusal := stoppedResult(ctx, policy, Result{}, startedAt)
+			_, refusal := buildStoppedResult(ctx, policy, Result{}, startedAt)
 			return nil, refusal
 		}
 
@@ -202,7 +202,7 @@ func (self *startedCommand) Wait() (Result, error) {
 	}
 
 	if self.ctx.Err() != nil {
-		return stoppedResult(self.ctx, self.policy, result, self.startedAt)
+		return buildStoppedResult(self.ctx, self.policy, result, self.startedAt)
 	}
 
 	if err != nil {
@@ -229,7 +229,7 @@ func spawnAlone(
 	environment []string,
 	output Output,
 ) (process, error) {
-	return spawnStub(ctx, directory, environment, output, namespaceAttributes())
+	return spawnStub(ctx, directory, environment, output, buildNamespaceAttributes())
 }
 
 func spawnStub(

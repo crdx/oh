@@ -81,15 +81,15 @@ func (self *State) ClearExpired(at time.Time) {
 	}
 }
 
-func (self *State) NextRefresh(at time.Time) time.Time {
+func (self *State) GetNextRefresh(at time.Time) time.Time {
 	if self.expiresAt.IsZero() || !at.Before(self.expiresAt) {
 		return time.Time{}
 	}
 
-	return self.expiresAt.Add(-time.Duration(self.secondsLeft(at)-1) * time.Second)
+	return self.expiresAt.Add(-time.Duration(self.countSecondsLeft(at)-1) * time.Second)
 }
 
-func (self *State) Message() Message {
+func (self *State) GetMessage() Message {
 	return self.message
 }
 
@@ -103,7 +103,7 @@ func (self *State) Render(columns int, now time.Time) []string {
 	}
 
 	text := self.message.Text
-	if countdown := self.countdown(now); countdown != "" {
+	if countdown := self.formatCountdown(now); countdown != "" {
 		text += " " + countdown
 	}
 
@@ -111,7 +111,7 @@ func (self *State) Render(columns int, now time.Time) []string {
 		lines := strings.Split(text, "\n")
 		for i, line := range lines {
 			if !self.message.HasOwnStyle {
-				line = painter.NoticeStyle(self.message.Status).Over(line)
+				line = painter.ChooseNoticeStyle(self.message.Status).Over(line)
 			}
 			if columns > 0 {
 				line = width.Elide(line, columns)
@@ -123,12 +123,12 @@ func (self *State) Render(columns int, now time.Time) []string {
 	}
 
 	if !self.message.HasOwnStyle {
-		text = painter.NoticeStyle(self.message.Status).Over(text)
+		text = painter.ChooseNoticeStyle(self.message.Status).Over(text)
 	}
 	return width.WrapIndented(text, columns, self.message.ContinuationIndent)
 }
 
-func (self *State) countdown(now time.Time) string {
+func (self *State) formatCountdown(now time.Time) string {
 	if self.expiresAt.IsZero() {
 		return ""
 	}
@@ -137,9 +137,9 @@ func (self *State) countdown(now time.Time) string {
 		return ""
 	}
 
-	return style.Subtle(fmt.Sprintf(tr.DismissCountdown, self.secondsLeft(now)))
+	return style.Subtle(fmt.Sprintf(tr.DismissCountdown, self.countSecondsLeft(now)))
 }
 
-func (self *State) secondsLeft(at time.Time) int {
+func (self *State) countSecondsLeft(at time.Time) int {
 	return int((self.expiresAt.Sub(at) + time.Second - 1) / time.Second)
 }

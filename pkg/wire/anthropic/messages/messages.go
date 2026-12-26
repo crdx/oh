@@ -39,7 +39,7 @@ const (
 )
 
 type TokenSource interface {
-	Token() (string, error)
+	GetToken() (string, error)
 }
 
 type observedTokenSource interface {
@@ -83,10 +83,10 @@ func New(tokens TokenSource, model string, effort string, maxOutputTokens int) (
 		requests:         req.NewStreaming(req.DefaultStreamTimeout, req.DefaultStreamTimeout),
 		thread:           thread.New(Endpoint),
 	}
-	client.headerSource = client.subscriptionHeaders
+	client.headerSource = client.buildSubscriptionHeaders
 	client.requests.CompressWith(req.Gzip)
 
-	if err := client.settled(); err != nil {
+	if err := client.checkSettings(); err != nil {
 		return nil, err
 	}
 
@@ -121,16 +121,16 @@ func NewAt(
 		},
 	}
 
-	client.requests.CompressWith(supportedRequestCompression(url))
+	client.requests.CompressWith(chooseRequestCompression(url))
 
-	if err := client.settled(); err != nil {
+	if err := client.checkSettings(); err != nil {
 		return nil, err
 	}
 
 	return client, nil
 }
 
-func supportedRequestCompression(address string) req.Compression {
+func chooseRequestCompression(address string) req.Compression {
 	switch address {
 	case Endpoint:
 		return req.Gzip
@@ -141,7 +141,7 @@ func supportedRequestCompression(address string) req.Compression {
 
 type noTokens struct{}
 
-func (self noTokens) Token() (string, error) {
+func (self noTokens) GetToken() (string, error) {
 	return "", nil
 }
 
@@ -157,8 +157,8 @@ func (self *Client) TakeStreamTimeouts(timeouts req.StreamTimeouts) {
 	self.requests.TakeStreamTimeouts(timeouts)
 }
 
-func (self *Client) IdleAfter(after time.Duration) {
-	self.requests.IdleAfter(after)
+func (self *Client) SetIdleTimeout(after time.Duration) {
+	self.requests.SetIdleTimeout(after)
 }
 
 func (self *Client) ObserveHTTP(observer req.Observer) {
@@ -179,9 +179,9 @@ func (self *Client) Configure(instructions string, tools []tool.Definition) {
 	}
 }
 
-func (self *Client) SystemPrompt() string {
+func (self *Client) GetSystemPrompt() string {
 	var parts []string
-	for _, block := range self.system() {
+	for _, block := range self.buildSystem() {
 		parts = append(parts, block.Text)
 	}
 	return strings.Join(parts, "\n\n")
@@ -234,11 +234,11 @@ func (self invalidToolInputError) Error() string {
 	return fmt.Sprintf(callNotJSONObject, self.toolName)
 }
 
-func (self invalidToolInputError) FaultedCall() agent.ToolCall {
+func (self invalidToolInputError) GetFaultedCall() agent.ToolCall {
 	return agent.ToolCall{ID: self.toolID, Name: self.toolName, Arguments: self.arguments}
 }
 
-func (invalidToolInputError) Retriable() bool {
+func (invalidToolInputError) CanRetry() bool {
 	return true
 }
 
@@ -246,7 +246,7 @@ func (invalidToolInputError) RetryAfter() time.Duration {
 	return 0
 }
 
-func (invalidToolInputError) Resumable() bool {
+func (invalidToolInputError) IsResumable() bool {
 	return true
 }
 
@@ -262,7 +262,7 @@ func (self *Client) Send(ctx context.Context, yield agent.Yield) (agent.Reply, e
 		err = reply.validateToolInputs()
 	}
 	if err != nil {
-		if prose := reply.prose(); prose != nil {
+		if prose := reply.buildProse(); prose != nil {
 			self.history = append(self.history, prose)
 		}
 		if invalidInput, ok := errors.AsType[invalidToolInputError](err); ok {
@@ -272,22 +272,22 @@ func (self *Client) Send(ctx context.Context, yield agent.Yield) (agent.Reply, e
 		return agent.Reply{}, err
 	}
 
-	if answer := reply.message(); answer != nil {
+	if answer := reply.buildMessage(); answer != nil {
 		self.history = append(self.history, answer)
 	}
 
 	return agent.Reply{
-		Calls:         reply.calls(self.toolNames),
+		Calls:         reply.listCalls(self.toolNames),
 		Usage:         reply.usage,
 		PrefixRewrite: self.rewrite,
 	}, nil
 }
 
-func (self *Client) observedRequests() *req.Client {
+func (self *Client) buildObservedRequests() *req.Client {
 	return req.NewObserved(asideTimeout, self.observer)
 }
 
-func (self *Client) settled() error {
+func (self *Client) checkSettings() error {
 	for _, setting := range []struct {
 		name  string
 		value string
@@ -319,18 +319,18 @@ func (self *Client) settled() error {
 }
 
 func (self *Client) post(ctx context.Context, yield agent.Yield) (reply, error) {
-	token, err := self.tokens.Token()
+	token, err := self.tokens.GetToken()
 	if err != nil {
 		return reply{}, err
 	}
 
-	full := self.requestBody()
+	full := self.buildRequestBody()
 
-	return thread.Send(&self.thread, self.URL, full.conversation(), func(attempt thread.Attempt) (reply, thread.Reply, error) {
-		header := self.headers(token)
+	return thread.Send(&self.thread, self.URL, full.buildConversation(), func(attempt thread.Attempt) (reply, thread.Reply, error) {
+		header := self.buildHeaders(token)
 		attempt.Mark(header)
 
-		answer, err := self.exchange(ctx, full.attempting(attempt), header, yield)
+		answer, err := self.exchange(ctx, full.applyAttempt(attempt), header, yield)
 		if err == nil {
 			err = answer.validateToolInputs()
 		}
@@ -338,7 +338,7 @@ func (self *Client) post(ctx context.Context, yield agent.Yield) (reply, error) 
 			return answer, thread.Reply{}, err
 		}
 
-		return answer, thread.Reply{ID: answer.id, Answer: answer.message()}, nil
+		return answer, thread.Reply{ID: answer.id, Answer: answer.buildMessage()}, nil
 	})
 }
 
@@ -346,7 +346,7 @@ func (self *Client) exchange(ctx context.Context, body request, header http.Head
 	stream, responseHeader, err := self.requests.Stream(ctx, self.URL, body, header)
 	if err != nil {
 		if isUsageLimited(responseHeader) {
-			return reply{}, &agent.UsageLimitError{Cause: err, Windows: responseUsageWindows(responseHeader)}
+			return reply{}, &agent.UsageLimitError{Cause: err, Windows: parseResponseUsageWindows(responseHeader)}
 		}
 
 		return reply{}, err
@@ -369,28 +369,28 @@ func (self *Client) resumeInterruptedTurn() {
 	}
 }
 
-func (self *Client) requestBody() request {
-	body := self.body()
+func (self *Client) buildRequestBody() request {
+	body := self.buildBody()
 	self.rewrite = self.prefix.Look(body.Tools, body.System, body.Messages)
 
 	return body
 }
 
-func (self *Client) body() request {
+func (self *Client) buildBody() request {
 	return request{
 		Model:           self.Model,
 		MaxOutputTokens: self.MaxOutputTokens,
 		Stream:          true,
-		Cache:           ephemeral(),
-		System:          self.system(),
+		Cache:           buildEphemeral(),
+		System:          self.buildSystem(),
 		Tools:           self.tools,
-		Thinking:        self.requestedThinking(),
-		Output:          self.outputConfig(),
-		Messages:        encodeMessages(merged(self.requestHistory.Prepare(self.history))),
+		Thinking:        self.chooseThinking(),
+		Output:          self.buildOutputConfig(),
+		Messages:        encodeMessages(mergeMessages(self.requestHistory.Prepare(self.history))),
 	}
 }
 
-func (self *Client) requestedThinking() *thinking {
+func (self *Client) chooseThinking() *thinking {
 	if self.thinking == nil && self.Effort == "" {
 		return &thinking{Type: "enabled"}
 	}
@@ -398,7 +398,7 @@ func (self *Client) requestedThinking() *thinking {
 	return self.thinking
 }
 
-func (self *Client) outputConfig() *outputConfig {
+func (self *Client) buildOutputConfig() *outputConfig {
 	if self.Effort == "" {
 		return nil
 	}
@@ -406,20 +406,20 @@ func (self *Client) outputConfig() *outputConfig {
 	return &outputConfig{Effort: self.Effort}
 }
 
-func (self *Client) system() []textBlock {
+func (self *Client) buildSystem() []textBlock {
 	var blocks []textBlock
 	if self.identity != "" {
-		blocks = append(blocks, textBlock{Type: "text", Text: self.identity, Cache: ephemeral()})
+		blocks = append(blocks, textBlock{Type: "text", Text: self.identity, Cache: buildEphemeral()})
 	}
 
 	if self.instructions != "" {
-		blocks = append(blocks, textBlock{Type: "text", Text: self.instructions, Cache: ephemeral()})
+		blocks = append(blocks, textBlock{Type: "text", Text: self.instructions, Cache: buildEphemeral()})
 	}
 
 	return blocks
 }
 
-func (self *Client) headers(token string) http.Header {
+func (self *Client) buildHeaders(token string) http.Header {
 	header := self.headerSource(token)
 	for name, values := range self.extraHeader {
 		header[name] = slices.Clone(values)
@@ -428,7 +428,7 @@ func (self *Client) headers(token string) http.Header {
 	return header
 }
 
-func (self *Client) subscriptionHeaders(token string) http.Header {
+func (self *Client) buildSubscriptionHeaders(token string) http.Header {
 	header := http.Header{}
 
 	header.Set("Authorization", "Bearer "+token)

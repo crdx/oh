@@ -35,11 +35,11 @@ func (self *frameGate) shouldWait(at time.Time) bool {
 	return true
 }
 
-func (self *frameGate) due() <-chan time.Time {
+func (self *frameGate) getDue() <-chan time.Time {
 	return self.timer.C
 }
 
-func (self *frameGate) drawn(at time.Time) {
+func (self *frameGate) markDrawn(at time.Time) {
 	self.drawnAt = at
 
 	if self.isDrawOwed {

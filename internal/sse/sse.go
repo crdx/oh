@@ -16,7 +16,7 @@ type truncation struct{}
 
 func (truncation) Error() string { return streamEndedEarly }
 
-func (truncation) Retriable() bool { return true }
+func (truncation) CanRetry() bool { return true }
 
 func (truncation) RetryAfter() time.Duration { return 0 }
 

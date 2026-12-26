@@ -4,6 +4,6 @@ package umwelt
 
 import "crdx.org/oh/internal/sandbox"
 
-func grepRunner(isUnconfined bool) sandbox.ArgvRunner {
-	return sandbox.ArgvFor(isUnconfined)
+func buildGrepRunner(isUnconfined bool) sandbox.ArgvRunner {
+	return sandbox.ChooseArgv(isUnconfined)
 }

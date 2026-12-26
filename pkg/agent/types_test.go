@@ -31,7 +31,7 @@ func TestAnEstimatedRequestCostsTheSameWorkloadAtEveryModelPrice(t *testing.T) {
 		"nothing quoted": {want: 0},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := test.prices.EstimatedRequestCost(); math.Abs(got-test.want) > 1e-12 {
+			if got := test.prices.EstimateRequestCost(); math.Abs(got-test.want) > 1e-12 {
 				t.Errorf("got %v, want %v", got, test.want)
 			}
 		})
@@ -41,13 +41,13 @@ func TestAnEstimatedRequestCostsTheSameWorkloadAtEveryModelPrice(t *testing.T) {
 func TestCachePricingCanReverseTheOrderOfTwoModels(t *testing.T) {
 	cheapInput := agent.TokenPrices{Input: 1, Output: 10, CacheRead: 0.5}
 	cheapCache := agent.TokenPrices{Input: 2, Output: 10, CacheRead: 0.1}
-	if cheapCache.EstimatedRequestCost() >= cheapInput.EstimatedRequestCost() {
+	if cheapCache.EstimateRequestCost() >= cheapInput.EstimateRequestCost() {
 		t.Error("the model with dearer fresh input should be cheaper for the cache-heavy workload")
 	}
 
 	dearWrites := cheapCache
 	dearWrites.CacheWrite = 100
-	if dearWrites.EstimatedRequestCost() <= cheapInput.EstimatedRequestCost() {
+	if dearWrites.EstimateRequestCost() <= cheapInput.EstimateRequestCost() {
 		t.Error("dearer cache writes should count against the estimate")
 	}
 }

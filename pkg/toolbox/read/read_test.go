@@ -54,7 +54,7 @@ func exec(t *testing.T, root *file.Root, arguments string) (string, error) {
 	return result.Output, err
 }
 
-func encodedPNG(t *testing.T, width int, height int) string {
+func encodePNG(t *testing.T, width int, height int) string {
 	t.Helper()
 
 	var encoded bytes.Buffer
@@ -66,7 +66,7 @@ func encodedPNG(t *testing.T, width int, height int) string {
 }
 
 func TestAnImageIsAttachedForTheModel(t *testing.T) {
-	content := encodedPNG(t, 2, 2)
+	content := encodePNG(t, 2, 2)
 	root := testRoot(t, "picture.png", content)
 	call, err := read.New(root, file.NewSnapshots()).Parse(`{"path":"picture.png"}`)
 	if err != nil {
@@ -87,7 +87,7 @@ func TestAnImageIsAttachedForTheModel(t *testing.T) {
 }
 
 func TestATruncatedImageIsRefused(t *testing.T) {
-	content := encodedPNG(t, 64, 64)
+	content := encodePNG(t, 64, 64)
 	root := testRoot(t, "picture.png", content[:len(content)/2])
 
 	_, err := exec(t, root, `{"path":"picture.png"}`)
@@ -97,7 +97,7 @@ func TestATruncatedImageIsRefused(t *testing.T) {
 }
 
 func TestAnImageReportsAnEstimateFromItsDimensions(t *testing.T) {
-	root := testRoot(t, "picture.png", encodedPNG(t, 64, 33))
+	root := testRoot(t, "picture.png", encodePNG(t, 64, 33))
 	call, err := read.New(root, file.NewSnapshots()).Parse(`{"path":"picture.png"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -113,7 +113,7 @@ func TestAnImageReportsAnEstimateFromItsDimensions(t *testing.T) {
 }
 
 func TestAnOversizedImageIsEstimatedAtTheSizeThatWillBeSent(t *testing.T) {
-	root := testRoot(t, "picture.png", encodedPNG(t, 3200, 320))
+	root := testRoot(t, "picture.png", encodePNG(t, 3200, 320))
 	call, err := read.New(root, file.NewSnapshots()).Parse(`{"path":"picture.png"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -170,7 +170,7 @@ func TestAReadCutShortContinuesFromTheOffsetItNames(t *testing.T) {
 		fmt.Fprintf(&whole, "line %d\n", number)
 	}
 	root := testRoot(t, "long.txt", whole.String())
-	subject := truncate.Tool(read.New(root, file.NewSnapshots()), truncate.NewLimit(12*1024), nil)
+	subject := truncate.WrapTool(read.New(root, file.NewSnapshots()), truncate.NewLimit(12*1024), nil)
 
 	var pieces []string
 	arguments := `{"path":"long.txt"}`
@@ -587,7 +587,7 @@ func TestAReadFocusesTheFileName(t *testing.T) {
 	}
 
 	want := tool.Emphasis{Kind: tool.EmphasisFocus, Value: "notes.txt"}
-	if call.Rendering().Emphasis != want {
+	if call.GetRendering().Emphasis != want {
 		t.Errorf("expected the file name to be focused, got %T", call)
 	}
 }
@@ -623,7 +623,7 @@ func TestASkillReadOwnsItsCompleteRendering(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			rendering := call.Rendering()
+			rendering := call.GetRendering()
 			if shape.isSkill {
 				if rendering.Kind != "skill" || rendering.Subject != shape.path || rendering.Emphasis.Value != shape.skillName {
 					t.Errorf("got %#v, want the complete skill rendering", rendering)
@@ -675,7 +675,7 @@ func allowAll(string) error { return nil }
 
 func TestAFIFOIsRefusedByName(t *testing.T) {
 	root := testRoot(t, "notes.txt", "one\n")
-	if err := syscall.Mkfifo(filepath.Join(root.Name(), "pipe"), 0o600); err != nil {
+	if err := syscall.Mkfifo(filepath.Join(root.GetName(), "pipe"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 

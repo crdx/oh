@@ -48,8 +48,8 @@ func Serve[A any](ctx context.Context, input io.Reader, output io.Writer, handle
 	if err != nil {
 		return fmt.Errorf(protocol.Unreadable, protocol.Excerpt(line))
 	}
-	if hello.Type() != protocol.TypeHello {
-		return fmt.Errorf(notAHello, hello.Type())
+	if hello.GetType() != protocol.TypeHello {
+		return fmt.Errorf(notAHello, hello.GetType())
 	}
 
 	ctx, cancel := context.WithCancel(ctx)

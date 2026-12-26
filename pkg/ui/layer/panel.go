@@ -46,7 +46,7 @@ func NewPanel() *Panel {
 	return &Panel{updates: make(chan struct{}, 1)}
 }
 
-func (*Panel) Size() (int, int) {
+func (*Panel) GetSize() (int, int) {
 	return panelColumns, panelLines
 }
 
@@ -149,7 +149,7 @@ func (self *Panel) conceal(isConcealed bool) {
 	self.isConcealed = isConcealed
 }
 
-func (self *Panel) shownFrame(now time.Time) (canvas.Content, bool) {
+func (self *Panel) advanceFrame(now time.Time) (canvas.Content, bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -165,8 +165,8 @@ func (self *Panel) shownFrame(now time.Time) (canvas.Content, bool) {
 	}
 	frame := self.frames[self.position]
 	if self.isPlaying() && self.isTimed() {
-		playTime, wholeTime := self.playTime(now), self.wholeTime()
-		progress := style.Dim(fmt.Sprintf(playProgress, clockTime(playTime), clockTime(wholeTime)))
+		playTime, wholeTime := self.measurePlayTime(now), self.measureWholeTime()
+		progress := style.Dim(fmt.Sprintf(playProgress, formatClockTime(playTime), formatClockTime(wholeTime)))
 		return frame.WithProgress(progress), true
 	}
 	paint := style.Accent
@@ -178,7 +178,7 @@ func (self *Panel) shownFrame(now time.Time) (canvas.Content, bool) {
 
 func (self *Panel) pause(now time.Time) {
 	if !self.startedAt.IsZero() {
-		self.pausedAfter = self.elapsed(now)
+		self.pausedAfter = self.measureElapsed(now)
 	}
 	self.startedAt = time.Time{}
 	self.refreshAt = time.Time{}
@@ -189,7 +189,7 @@ func (self *Panel) play(now time.Time) {
 		self.startedAt = now.Add(-self.pausedAfter)
 	}
 	last := len(self.frames) - 1
-	playTime := self.playTime(now)
+	playTime := self.measurePlayTime(now)
 	turns := int(playTime / self.interval)
 	self.position = min(self.first+turns, last)
 	self.refreshAt = time.Time{}
@@ -200,25 +200,25 @@ func (self *Panel) play(now time.Time) {
 	if self.isTimed() {
 		refreshAfter = min(refreshAfter, playTime.Truncate(clockUnit)+clockUnit)
 	}
-	self.refreshAt = self.startedAt.Add(self.elapsed(now) - playTime + refreshAfter)
+	self.refreshAt = self.startedAt.Add(self.measureElapsed(now) - playTime + refreshAfter)
 }
 
 func (self *Panel) isPlaying() bool {
 	return self.interval > 0 && (self.isLooping || self.position < len(self.frames)-1)
 }
 
-func (self *Panel) playTime(now time.Time) time.Duration {
+func (self *Panel) measurePlayTime(now time.Time) time.Duration {
 	if self.isLooping {
-		return self.elapsed(now) % self.wholeTime()
+		return self.measureElapsed(now) % self.measureWholeTime()
 	}
-	return self.elapsed(now)
+	return self.measureElapsed(now)
 }
 
-func (self *Panel) elapsed(now time.Time) time.Duration {
+func (self *Panel) measureElapsed(now time.Time) time.Duration {
 	return max(0, now.Sub(self.startedAt))
 }
 
-func (self *Panel) wholeTime() time.Duration {
+func (self *Panel) measureWholeTime() time.Duration {
 	turns := len(self.frames) - 1 - self.first
 	if self.isLooping {
 		turns++
@@ -227,10 +227,10 @@ func (self *Panel) wholeTime() time.Duration {
 }
 
 func (self *Panel) isTimed() bool {
-	return self.wholeTime() >= minimumTimedDuration
+	return self.measureWholeTime() >= minimumTimedDuration
 }
 
-func clockTime(duration time.Duration) string {
+func formatClockTime(duration time.Duration) string {
 	hours, minutes, seconds := int(duration.Hours()), int(duration.Minutes())%60, int(duration.Seconds())%60
 	if hours > 0 {
 		return fmt.Sprintf("%d:%02d:%02d", hours, minutes, seconds)
@@ -238,7 +238,7 @@ func clockTime(duration time.Duration) string {
 	return fmt.Sprintf("%d:%02d", minutes, seconds)
 }
 
-func (self *Panel) nextRefresh() time.Time {
+func (self *Panel) getNextRefresh() time.Time {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -249,23 +249,23 @@ func (self *Panel) isShown() bool {
 	return self.isOpen && !self.isConcealed
 }
 
-func drawnPanel(frame canvas.Content, columns int, lines int) (string, int) {
-	boxColumns, boxLines := panelBox(columns, lines)
+func drawPanel(frame canvas.Content, columns int, lines int) (string, int) {
+	boxColumns, boxLines := measurePanelBox(columns, lines)
 	inset := ""
 	if columns > boxColumns {
-		inset = ansi.Right(columns - boxColumns)
+		inset = ansi.MoveRight(columns - boxColumns)
 	}
-	rows := overlay.New(frame).Box(boxColumns, boxLines)
+	rows := overlay.New(frame).RenderBox(boxColumns, boxLines)
 	return inset + strings.Join(rows, ansi.NextRow+inset), boxLines
 }
 
-func panelBox(columns int, lines int) (int, int) {
+func measurePanelBox(columns int, lines int) (int, int) {
 	boxColumns, boxLines := overlay.Around(panelColumns+canvas.RightPadding, panelLines)
 	room := max(minimumBoxColumns, columns/2, columns-panelGap-minimumDraftColumns)
 	return min(boxColumns, room, columns), min(boxLines, lines)
 }
 
-func draftColumnsBeside(columns int, lines int) int {
-	boxColumns, _ := panelBox(columns, lines)
+func countDraftColumnsBeside(columns int, lines int) int {
+	boxColumns, _ := measurePanelBox(columns, lines)
 	return max(1, columns-boxColumns-panelGap)
 }

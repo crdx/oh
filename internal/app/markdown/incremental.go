@@ -20,7 +20,7 @@ type IncrementalRenderer struct {
 }
 
 func (self *IncrementalRenderer) Render(markdown string, columns int) []string {
-	return width.Texts(self.RenderWith(markdown, Options{Columns: columns}))
+	return width.ListTexts(self.RenderWith(markdown, Options{Columns: columns}))
 }
 
 func (self *IncrementalRenderer) EndsWithTable(markdown string) bool {
@@ -31,7 +31,7 @@ func (self *IncrementalRenderer) EndsWithTable(markdown string) bool {
 	return EndsWithTable(markdown[len(self.stableSource):])
 }
 
-func (self *IncrementalRenderer) SettledRows() int {
+func (self *IncrementalRenderer) CountSettledRows() int {
 	return self.settledRows
 }
 

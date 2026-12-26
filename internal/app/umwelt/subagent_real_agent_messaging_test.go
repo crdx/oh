@@ -31,7 +31,7 @@ func TestInProcessASubagentMessagesItsParentMidRunWithRealAgentStates(t *testing
 	}
 
 	controller, terminal := ptytest.OpenSized(t, interactiveColumns, interactiveRows)
-	restoreTTY, err := tty.Raw(terminal, terminal)
+	restoreTTY, err := tty.EnterRaw(terminal, terminal)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,13 +48,13 @@ func TestInProcessASubagentMessagesItsParentMidRunWithRealAgentStates(t *testing
 		screen:           screen,
 		recorder:         record.New(fixture.parentLog),
 		workspace:        fixture.workspace,
-		sessionDirectory: session.Dir(fixture.sessions, fixture.parentName),
+		sessionDirectory: session.BuildDir(fixture.sessions, fixture.parentName),
 		display:          fixtureDisplay(),
 		experimental:     experimental.New(map[string]any{string(experimental.SubagentDebounce): briefDebounce}),
 		mode:             fixture.mode,
 		children: childState{
 			manager:   fixture.manager,
-			directory: session.ChildrenDir(fixture.sessions, fixture.parentName),
+			directory: session.BuildChildrenDir(fixture.sessions, fixture.parentName),
 		},
 		now: time.Now,
 	}
@@ -62,18 +62,18 @@ func TestInProcessASubagentMessagesItsParentMidRunWithRealAgentStates(t *testing
 	keyboard := interaction.NewKeyboard(terminal)
 	loopDone := make(chan struct{})
 	go func() {
-		interaction.Run(keyboard, app.nextRefresh, interaction.Handler{
-			GetTurnEvents: func() <-chan TurnEvent { return app.currentTurn.Events() },
+		interaction.Run(keyboard, app.getNextRefresh, interaction.Handler{
+			GetTurnEvents: func() <-chan TurnEvent { return app.currentTurn.GetEvents() },
 			OnKey:         func(key.Key) bool { return false },
-			OnTurn:        app.takeTurn,
-			OnTurnFinished: func() bool {
-				app.finish()
+			OnTurn:        app.onTurn,
+			OnTurnEnd: func() bool {
+				app.onTurnEnd()
 				return true
 			},
-			SubagentEvents:   app.subagentEvents(),
-			SubagentActivity: app.subagentActivity(),
-			OnSubagentEvent:  app.subagentEvent,
-			OnDraw:           func() { app.drawAfterEvent(inputLine) },
+			SubagentEvents:   app.getSubagentEvents(),
+			SubagentActivity: app.getSubagentActivity(),
+			OnSubagentEvent:  app.onSubagentEvent,
+			OnDraw:           func() { app.onDraw(inputLine) },
 		})
 		close(loopDone)
 	}()
@@ -122,7 +122,7 @@ func TestInProcessASubagentMessagesItsParentMidRunWithRealAgentStates(t *testing
 	if len(deliveries) != 2 || !strings.Contains(deliveries[0].Text, childQuestion) || !strings.Contains(deliveries[1].Text, childQuotedAnswer) {
 		t.Errorf("delivered %+v, want the question and then the answer", deliveries)
 	}
-	for _, request := range fixture.endpoint.Requests() {
+	for _, request := range fixture.endpoint.GetRequests() {
 		isChild := strings.Contains(request.Instructions, childIdentity)
 		if isChild != slices.Contains(request.Tools, messageparent.Name) {
 			t.Errorf("a request offered %v, want %s for the child alone", request.Tools, messageparent.Name)
@@ -137,7 +137,7 @@ func fixtureDisplay() displayState {
 func onlyRealSubagentFamily(t *testing.T, fixture *realSubagentFixture) *store.Session {
 	t.Helper()
 	for _, snapshot := range fixture.manager.ListSnapshots() {
-		child, err := store.Read(session.ChildrenDir(fixture.sessions, fixture.parentName), snapshot.Name)
+		child, err := store.Read(session.BuildChildrenDir(fixture.sessions, fixture.parentName), snapshot.Name)
 		if err == nil {
 			return child
 		}

@@ -162,7 +162,7 @@ func TestGrantsCommandListsEffectivePermanentAndTemporaryAccess(t *testing.T) {
 		"rx   config + temporary": "/read",
 		"rxw  temporary":          "/tools",
 	}
-	items := grantItems(grants, Forwards{}, nil)
+	items := buildGrantItems(grants, Forwards{}, nil)
 	if len(items) != len(want) {
 		t.Fatalf("got items %#v", items)
 	}
@@ -172,7 +172,7 @@ func TestGrantsCommandListsEffectivePermanentAndTemporaryAccess(t *testing.T) {
 			t.Errorf("unexpected item %q", item.Label)
 			continue
 		}
-		pane := strings.Join(grantPane(grants, Forwards{}, nil, item.Key).Rows(80), "\n")
+		pane := strings.Join(buildGrantPane(grants, Forwards{}, nil, item.Key).RenderRows(80), "\n")
 		if pane != path {
 			t.Errorf("%s: got pane %q, want %q", item.Label, pane, path)
 		}
@@ -195,11 +195,11 @@ func TestGrantsPaneListsOnePathPerLine(t *testing.T) {
 		{Path: "/skills/two", Access: pathgrant.ReadAccess, Kind: shell.GlobalSkillGrant},
 		{Path: "/skills/one", Access: pathgrant.ReadAccess, Kind: shell.GlobalSkillGrant},
 	}
-	items := grantItems(grants, Forwards{}, nil)
+	items := buildGrantItems(grants, Forwards{}, nil)
 	if len(items) != 1 || items[0].Label != "r  skills" || items[0].Heading != tr.PathsHeading {
 		t.Fatalf("got items %#v", items)
 	}
-	rows := grantPane(grants, Forwards{}, nil, items[0].Key).Rows(80)
+	rows := buildGrantPane(grants, Forwards{}, nil, items[0].Key).RenderRows(80)
 	if want := []string{"/skills/one", "/skills/two"}; !slices.Equal(rows, want) {
 		t.Errorf("got %q, want %q", rows, want)
 	}

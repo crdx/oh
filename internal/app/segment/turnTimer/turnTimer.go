@@ -24,7 +24,7 @@ func New(getTiming func() turn.Timing, isTurnRunning func() bool) segment.Factor
 	}
 }
 
-func (self state) NextRefresh(phase segment.Phase) time.Time {
+func (self state) GetNextRefresh(phase segment.Phase) time.Time {
 	timing := self.getTiming()
 	active := timing.UserTurn
 	if phase.IsRunning {

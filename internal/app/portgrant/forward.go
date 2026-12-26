@@ -49,7 +49,7 @@ type Route struct {
 }
 
 type TaskOwners interface {
-	Status(id string) (tasks.Snapshot, error)
+	GetStatus(id string) (tasks.Snapshot, error)
 	ForgetPort(id string, port uint16) bool
 }
 
@@ -66,7 +66,7 @@ func NewForwards(forwarder Forwarder, host string) *Forwards {
 	return &Forwards{
 		forwarder: forwarder,
 		host:      host,
-		state:     access.New([]Route(nil), forwardsDefinition(host)),
+		state:     access.New([]Route(nil), buildForwardsDefinition(host)),
 		changes:   make(chan agent.Event, maxForwardedPorts),
 	}
 }
@@ -80,7 +80,7 @@ func NewRestoredForwards(
 	result := ForwardsRestoreResult{}
 	current := make([]Route, 0, len(recordedRoutes))
 
-	for _, route := range canonicalRoutes(recordedRoutes) {
+	for _, route := range canonicaliseRoutes(recordedRoutes) {
 		if err := ports.open(route.Port); err != nil {
 			result.Failures = append(result.Failures, ForwardsRestoreFailure{Port: route.Port, Err: err})
 			continue
@@ -88,24 +88,24 @@ func NewRestoredForwards(
 		current = append(current, route)
 	}
 
-	ports.state = access.NewRestored(current, canonicalRoutes(recordedRoutes), forwardsDefinition(host))
+	ports.state = access.NewRestored(current, canonicaliseRoutes(recordedRoutes), buildForwardsDefinition(host))
 
 	return ports, result
 }
 
 func (self *Forwards) GetCurrent() []uint16 {
-	return routePorts(self.state.GetCurrent())
+	return listRoutePorts(self.state.GetCurrent())
 }
 
 func (self *Forwards) GetRoutes() []Route {
 	return self.state.GetCurrent()
 }
 
-func (self *Forwards) URL(port uint16) string {
-	return URL(self.host, port)
+func (self *Forwards) FormatURL(port uint16) string {
+	return FormatURL(self.host, port)
 }
 
-func (self *Forwards) Changes() <-chan agent.Event {
+func (self *Forwards) GetChanges() <-chan agent.Event {
 	return self.changes
 }
 
@@ -152,14 +152,14 @@ func (self *Forwards) Revoke(port uint16) (agent.Event, error) {
 	current = slices.Delete(current, index, index+1)
 	self.state.Replace(current)
 
-	return ForwardChangeEvent(self.host, port, current)
+	return BuildForwardChangeEvent(self.host, port, current)
 }
 
-func URL(host string, port uint16) string {
+func FormatURL(host string, port uint16) string {
 	return "http://" + net.JoinHostPort(host, strconv.Itoa(int(port)))
 }
 
-func AddressFor(sessionName string) string {
+func DeriveAddress(sessionName string) string {
 	digest := sha256.Sum256([]byte(sessionName))
 	address := netip.AddrFrom4([4]byte{127, digest[0], digest[1], digest[2]})
 	if address.As4()[3] == 0 || address.As4()[3] == 255 || address.String() == LocalHost {
@@ -176,15 +176,15 @@ type forwardEventState struct {
 	IsAdoption bool              `json:"adoption,omitempty"`
 }
 
-func ForwardChangeEvent(host string, port uint16, routes []Route) (agent.Event, error) {
-	return forwardChangeEvent(host, port, routes, false)
+func BuildForwardChangeEvent(host string, port uint16, routes []Route) (agent.Event, error) {
+	return buildForwardChangeEvent(host, port, routes, false)
 }
 
-func forwardChangeEvent(host string, port uint16, routes []Route, isAdoption bool) (agent.Event, error) {
-	routes = canonicalRoutes(routes)
+func buildForwardChangeEvent(host string, port uint16, routes []Route, isAdoption bool) (agent.Event, error) {
+	routes = canonicaliseRoutes(routes)
 	state := forwardEventState{
 		Host:       host,
-		Ports:      routePorts(routes),
+		Ports:      listRoutePorts(routes),
 		TaskNames:  make(map[uint16]string),
 		IsAdoption: isAdoption,
 	}
@@ -213,7 +213,7 @@ func decodeForwardEvent(event agent.Event) ([]Route, error) {
 		routes = append(routes, Route{Port: port, TaskName: state.TaskNames[port]})
 	}
 
-	return canonicalRoutes(routes), nil
+	return canonicaliseRoutes(routes), nil
 }
 
 func decodeState(event agent.Event) (forwardEventState, error) {
@@ -231,8 +231,8 @@ func decodeState(event agent.Event) (forwardEventState, error) {
 	return state, nil
 }
 
-func LastRecordedForwards(events []agent.Event) ([]Route, bool) {
-	return access.LastRecorded(events, ForwardChange, decodeForwardEvent)
+func FindLastRecordedForwards(events []agent.Event) ([]Route, bool) {
+	return access.FindLastRecorded(events, ForwardChange, decodeForwardEvent)
 }
 
 func ForwardSummary(event agent.Event) (string, bool) {
@@ -253,7 +253,7 @@ func ForwardSummary(event agent.Event) (string, bool) {
 	return fmt.Sprintf("%d forwarded ports", len(routes)), true
 }
 
-func ForwardNotice(event agent.Event) (string, bool) {
+func FormatForwardNotice(event agent.Event) (string, bool) {
 	if event.Kind != ForwardChange || event.Name == "" {
 		return "", false
 	}
@@ -269,7 +269,7 @@ func ForwardNotice(event agent.Event) (string, bool) {
 		return "Port " + event.Name + " now belongs to task " + taskName + ".", true
 	}
 	if slices.Contains(state.Ports, port) {
-		return "Port " + event.Name + " is now forwarded to " + URL(state.Host, port) + ".", true
+		return "Port " + event.Name + " is now forwarded to " + FormatURL(state.Host, port) + ".", true
 	}
 
 	return "Port " + event.Name + " is no longer forwarded.", true
@@ -284,7 +284,7 @@ func ParsePort(writtenPort string) (uint16, error) {
 	return uint16(port), nil
 }
 
-func canonicalRoutes(routes []Route) []Route {
+func canonicaliseRoutes(routes []Route) []Route {
 	sortedRoutes := slices.Clone(routes)
 	slices.SortFunc(sortedRoutes, func(left Route, right Route) int {
 		return int(left.Port) - int(right.Port)
@@ -295,18 +295,18 @@ func canonicalRoutes(routes []Route) []Route {
 	})
 }
 
-func routePorts(routes []Route) []uint16 {
+func listRoutePorts(routes []Route) []uint16 {
 	ports := make([]uint16, 0, len(routes))
-	for _, route := range canonicalRoutes(routes) {
+	for _, route := range canonicaliseRoutes(routes) {
 		ports = append(ports, route.Port)
 	}
 
 	return ports
 }
 
-func forwardsDefinition(host string) access.Definition[[]Route] {
+func buildForwardsDefinition(host string) access.Definition[[]Route] {
 	return access.Definition[[]Route]{
-		Clone: canonicalRoutes,
+		Clone: canonicaliseRoutes,
 		Describe: func(knownRoutes []Route, currentRoutes []Route) string {
 			return describeForwardChanges(host, knownRoutes, currentRoutes)
 		},
@@ -321,7 +321,7 @@ func describeForwardChanges(host string, knownRoutes []Route, currentRoutes []Ro
 		}
 		clauses = append(clauses,
 			"The user can now reach TCP port "+strconv.Itoa(int(route.Port))+
-				" on this sandbox's loopback, at "+URL(host, route.Port)+" on their own machine.",
+				" on this sandbox's loopback, at "+FormatURL(host, route.Port)+" on their own machine.",
 		)
 	}
 	for _, route := range knownRoutes {
@@ -357,16 +357,16 @@ func (self *Forwards) forward(route Route) (agent.Event, error) {
 		current[index] = route
 		self.state.Replace(current)
 
-		return forwardChangeEvent(self.host, route.Port, current, true)
+		return buildForwardChangeEvent(self.host, route.Port, current, true)
 	}
 	if err := self.open(route.Port); err != nil {
 		return agent.Event{}, err
 	}
 
-	current = canonicalRoutes(append(current, route))
+	current = canonicaliseRoutes(append(current, route))
 	self.state.Replace(current)
 
-	return ForwardChangeEvent(self.host, route.Port, current)
+	return BuildForwardChangeEvent(self.host, route.Port, current)
 }
 
 func (self *Forwards) isHeld(route Route) bool {
@@ -376,7 +376,7 @@ func (self *Forwards) isHeld(route Route) bool {
 	if self.owners == nil {
 		return true
 	}
-	snapshot, err := self.owners.Status(route.TaskName)
+	snapshot, err := self.owners.GetStatus(route.TaskName)
 	if err != nil {
 		return true
 	}
@@ -396,14 +396,14 @@ func (self *Forwards) release(route Route) {
 func (self ForwardsModelAccess) Forward(port uint16, taskName string) (string, error) {
 	route := Route{Port: port, TaskName: taskName}
 	if self.ports.isRouted(route) {
-		return self.ports.URL(port), nil
+		return self.ports.FormatURL(port), nil
 	}
 	event, err := self.ports.forward(route)
 	if err != nil {
 		return "", err
 	}
 	self.ports.announce(event)
-	return self.ports.URL(port), nil
+	return self.ports.FormatURL(port), nil
 }
 
 func (self ForwardsModelAccess) Revoke(port uint16) error {
@@ -423,7 +423,7 @@ func (self ForwardsModelAccess) List() []forward.Publication {
 		publications = append(publications, forward.Publication{
 			Port:     route.Port,
 			TaskName: route.TaskName,
-			URL:      self.ports.URL(route.Port),
+			URL:      self.ports.FormatURL(route.Port),
 		})
 	}
 

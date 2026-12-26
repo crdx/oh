@@ -36,14 +36,14 @@ func (self pathDenials) Refuse(path string) error {
 	}
 	path = filepath.Clean(path)
 	for _, entry := range self.paths {
-		if _, isDenied := pathutil.RelativeTo(entry, path); isDenied {
+		if _, isDenied := pathutil.ResolveRelativeTo(entry, path); isDenied {
 			return fmt.Errorf("%s: %w", path, ErrDenied)
 		}
 	}
 
 	resolvedPath := pathutil.Canonicalise(path)
 	for _, entry := range self.paths {
-		if _, isDenied := pathutil.RelativeTo(pathutil.Canonicalise(entry), resolvedPath); isDenied {
+		if _, isDenied := pathutil.ResolveRelativeTo(pathutil.Canonicalise(entry), resolvedPath); isDenied {
 			return fmt.Errorf("%s: %w", path, ErrDenied)
 		}
 	}

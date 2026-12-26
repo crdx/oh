@@ -18,7 +18,7 @@ import (
 
 func TestALoginExchangesTheRedirectedCodeAndNamesTheAccount(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
-	storedPath := codex.CredentialsPath()
+	storedPath := codex.GetCredentialsPath()
 	if err := os.MkdirAll(filepath.Dir(storedPath), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestALoginRefusesATokenNamingNoAccount(t *testing.T) {
 		t.Fatalf("got %v, want a token naming no account refused", err)
 	}
 
-	if _, err := os.Stat(codex.CredentialsPath()); !os.IsNotExist(err) {
+	if _, err := os.Stat(codex.GetCredentialsPath()); !os.IsNotExist(err) {
 		t.Errorf("credentials were stored after a refused login: %v", err)
 	}
 }

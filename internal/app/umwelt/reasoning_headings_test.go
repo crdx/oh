@@ -20,21 +20,21 @@ func TestGoldenReasoningHeadingsKeepOnlyTheirConversationalBody(t *testing.T) {
 		for widthName, columns := range everyThinkingWidth() {
 			name := renderingName + " " + widthName
 			screenPasses[name] = func() string {
-				return shown(t, replayInto(newThinkingRig(t, rendering, false, columns), entries), columns)
+				return show(t, replayInto(newThinkingRig(t, rendering, false, columns), entries), columns)
 			}
 		}
 		printed := replayInto(newThinkingRig(t, rendering, true, replayColumns), entries)
 		replayed := replayInto(newThinkingRig(t, rendering, false, replayColumns), entries)
 		requireNothingWasDrawnOver(t, printed)
 		requireSameVisibleScreen(t, "printed reasoning headings differ from replay", replayed, printed)
-		screenPasses[renderingName+" printed"] = func() string { return shown(t, printed, replayColumns) }
+		screenPasses[renderingName+" printed"] = func() string { return show(t, printed, replayColumns) }
 		ansiPasses[renderingName+" printed"] = func() string { return printed }
 		ansiPasses[renderingName+" replayed"] = func() string { return replayed }
 
 		for streamingName, streamingMode := range everyStreamingMode() {
 			for stage, drawn := range arrivingReasoningHeading(t, rendering, streamingMode) {
 				name := renderingName + " " + streamingName + " " + stage
-				screenPasses[name] = func() string { return shownInLines(t, drawn, shortLines) }
+				screenPasses[name] = func() string { return showInLines(t, drawn, shortLines) }
 			}
 			for _, lines := range scrollingTerminalLines {
 				rig := newRig(t, func(written *strings.Builder, workspaceDir string) *output.Screen {
@@ -51,7 +51,7 @@ func TestGoldenReasoningHeadingsKeepOnlyTheirConversationalBody(t *testing.T) {
 				requireSameVisibleScreen(t, "streamed reasoning headings differ from replay", replayed, drawn)
 				if lines == shortLines {
 					name := renderingName + " streamed " + streamingName
-					screenPasses[name] = func() string { return shown(t, drawn, replayColumns) }
+					screenPasses[name] = func() string { return show(t, drawn, replayColumns) }
 					ansiPasses[name] = func() string { return drawn }
 				}
 			}

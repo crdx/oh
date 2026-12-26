@@ -17,7 +17,7 @@ func settingKeysByName(t *testing.T, global string) map[string]SettingKey {
 		t.Fatal(err)
 	}
 	keys := make(map[string]SettingKey)
-	for _, key := range settings.SettingKeys() {
+	for _, key := range settings.ListSettingKeys() {
 		if _, isRepeated := keys[key.Name]; isRepeated {
 			t.Errorf("%s is listed twice", key.Name)
 		}
@@ -60,7 +60,7 @@ func TestSettingKeysAreSortedAndReachFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys := settings.SettingKeys()
+	keys := settings.ListSettingKeys()
 	if !slices.IsSortedFunc(keys, func(first SettingKey, second SettingKey) int { return strings.Compare(first.Name, second.Name) }) {
 		t.Error("the setting keys are not sorted")
 	}
@@ -71,7 +71,7 @@ func TestSettingKeysAreSortedAndReachFields(t *testing.T) {
 		}
 		value := reflect.ValueOf(settings)
 		for name := range strings.SplitSeq(key.Name, ".") {
-			next, isFound := settingField(value, name)
+			next, isFound := findSettingField(value, name)
 			if !isFound {
 				t.Errorf("%s does not reach a field at %q", key.Name, name)
 				break
@@ -103,7 +103,7 @@ func TestSettingKeysSurviveABrokenConfig(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected a negative timeout to be refused")
 	}
-	if !slices.ContainsFunc(settings.SettingKeys(), func(key SettingKey) bool { return key.Name == "ui.currency" }) {
+	if !slices.ContainsFunc(settings.ListSettingKeys(), func(key SettingKey) bool { return key.Name == "ui.currency" }) {
 		t.Error("a refused config lists no setting keys")
 	}
 }

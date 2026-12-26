@@ -33,8 +33,8 @@ func screenWithInput() (*Screen, *strings.Builder) {
 	screenOutput := &strings.Builder{}
 
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true}
-	screen.Line("said")
-	screen.Footer([]string{"> hi"}, 0, 3)
+	screen.DrawLine("said")
+	screen.DrawFooter([]string{"> hi"}, 0, 3)
 	screenOutput.Reset()
 
 	return screen, screenOutput
@@ -45,9 +45,9 @@ func TestSynchronisingHoldsNestedFramesBackUntilDrawingFinishes(t *testing.T) {
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true}
 
 	screen.Sync(func() {
-		screen.Footer([]string{"> hi"}, 0, 3)
+		screen.DrawFooter([]string{"> hi"}, 0, 3)
 		screen.Sync(func() {
-			screen.Line("thinking")
+			screen.DrawLine("thinking")
 		})
 
 		if screenOutput.Len() != 0 {
@@ -68,7 +68,7 @@ func TestSynchronisingHoldsNestedFramesBackUntilDrawingFinishes(t *testing.T) {
 func TestAnUnchangedInputIsNotDrawnAgain(t *testing.T) {
 	screen, screenOutput := screenWithInput()
 
-	screen.Footer([]string{"> hi"}, 0, 3)
+	screen.DrawFooter([]string{"> hi"}, 0, 3)
 
 	if got := screenOutput.String(); got != "" {
 		t.Errorf("expected an unchanged input to be left alone, got %q", got)
@@ -219,8 +219,8 @@ func TestReleasingAnUnusedConversationErasesEveryWrappedRow(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 4}
 
-	screen.Line("banner")
-	screen.Footer([]string{">"}, 0, 0)
+	screen.DrawLine("banner")
+	screen.DrawFooter([]string{">"}, 0, 0)
 	screenOutput.Reset()
 	screen.Release(false)
 
@@ -234,7 +234,7 @@ func TestTheInputTakesNoRowOfItsOwnUntilSomethingHasBeenSaid(t *testing.T) {
 
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true}
 
-	screen.Footer([]string{"> hi"}, 0, 3)
+	screen.DrawFooter([]string{"> hi"}, 0, 3)
 
 	if got := screenOutput.String(); strings.Contains(got, "\r\n") {
 		t.Errorf("expected the input to be drawn where the cursor was, got %q", got)
@@ -242,7 +242,7 @@ func TestTheInputTakesNoRowOfItsOwnUntilSomethingHasBeenSaid(t *testing.T) {
 
 	screenOutput.Reset()
 
-	screen.Line("thinking")
+	screen.DrawLine("thinking")
 
 	got := screenOutput.String()
 
@@ -258,8 +258,8 @@ func TestTheInputTakesNoRowOfItsOwnUntilSomethingHasBeenSaid(t *testing.T) {
 func TestFinishingTheConversationKeepsTheFooterInPlace(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true}
-	screen.Footer([]string{"> hi"}, 0, 3)
-	screen.Line("thinking")
+	screen.DrawFooter([]string{"> hi"}, 0, 3)
+	screen.DrawLine("thinking")
 	screenOutput.Reset()
 
 	screen.End()
@@ -272,9 +272,9 @@ func TestFinishingTheConversationKeepsTheFooterInPlace(t *testing.T) {
 func TestWritingToTheConversationPutsTheInputBackWithTheCursorInIt(t *testing.T) {
 	screen, screenOutput := screenWithInput()
 
-	screen.Line("thinking")
+	screen.DrawLine("thinking")
 
-	want := "> hi" + eraseRow + "\r" + ansi.Right(3) + showCursor + endFrame
+	want := "> hi" + eraseRow + "\r" + ansi.MoveRight(3) + showCursor + endFrame
 
 	if got := screenOutput.String(); !strings.HasSuffix(got, want) {
 		t.Errorf("expected the input to be put back under it, got %q", got)
@@ -284,9 +284,9 @@ func TestWritingToTheConversationPutsTheInputBackWithTheCursorInIt(t *testing.T)
 func TestTheInputIsTakenOffTheScreenBeforeTheConversationIsWrittenTo(t *testing.T) {
 	screen, screenOutput := screenWithInput()
 
-	screen.Line("thinking")
+	screen.DrawLine("thinking")
 
-	want := ansi.Up(1) + "\rthinking" + eraseRow + ansi.Down(1) + "\r" + eraseRow
+	want := ansi.MoveUp(1) + "\rthinking" + eraseRow + ansi.MoveDown(1) + "\r" + eraseRow
 
 	got := screenOutput.String()
 
@@ -303,8 +303,8 @@ func TestTheInputIsTakenOffTheScreenBeforeTheConversationIsWrittenTo(t *testing.
 func TestNothingIsDrawnAtAPlaceTheScreenCanScrollAwayFrom(t *testing.T) {
 	screen, screenOutput := screenWithInput()
 
-	screen.Line("thinking")
-	screen.Footer([]string{"> hi there"}, 0, 9)
+	screen.DrawLine("thinking")
+	screen.DrawFooter([]string{"> hi there"}, 0, 9)
 
 	absolute := regexp.MustCompile(`\x1b\[[0-9;]*[Hfr]|\x1b7|\x1b8`)
 
@@ -316,18 +316,18 @@ func TestNothingIsDrawnAtAPlaceTheScreenCanScrollAwayFrom(t *testing.T) {
 func TestAnInputOfSeveralRowsIsTakenOffAndPutBackWhole(t *testing.T) {
 	screen, screenOutput := screenWithInput()
 
-	screen.Footer([]string{"> one", "two", "three"}, 1, 2)
+	screen.DrawFooter([]string{"> one", "two", "three"}, 1, 2)
 	screenOutput.Reset()
 
-	screen.Line("thinking")
+	screen.DrawLine("thinking")
 
 	got := screenOutput.String()
 
-	if want := ansi.Up(2) + "\rthinking" + eraseRow; !strings.Contains(got, want) {
+	if want := ansi.MoveUp(2) + "\rthinking" + eraseRow; !strings.Contains(got, want) {
 		t.Errorf("expected the erase to start above the top row of the input, got %q", got)
 	}
 
-	if want := "three" + eraseRow + ansi.Up(1); !strings.Contains(got, want) || !strings.Contains(got, "> one"+eraseRow) || !strings.Contains(got, "two"+eraseRow) {
+	if want := "three" + eraseRow + ansi.MoveUp(1); !strings.Contains(got, want) || !strings.Contains(got, "> one"+eraseRow) || !strings.Contains(got, "two"+eraseRow) {
 		t.Errorf("expected every row back, cursor on the second, got %q", got)
 	}
 }
@@ -362,7 +362,7 @@ func TestWritingWithNoInputShownIsLeftAlone(t *testing.T) {
 	screen.input = footer{}
 	screen.canvas = canvas{}
 
-	screen.Line("thinking")
+	screen.DrawLine("thinking")
 
 	if got := screenOutput.String(); got != "thinking" {
 		t.Errorf("expected the text and nothing else, got %q", got)
@@ -373,7 +373,7 @@ func TestAnInertFooterLeavesTheCursorHidden(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true}
 
-	screen.InertFooter([]string{"> hi"}, 0, Pins{}, 0)
+	screen.DrawInertFooter([]string{"> hi"}, 0, Pins{}, 0)
 
 	got := screenOutput.String()
 	if strings.Contains(got, showCursor) {
@@ -388,10 +388,10 @@ func TestTheCursorComesBackWhenTheInputIsTakenAgain(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true}
 
-	screen.InertFooter([]string{"> hi"}, 0, Pins{}, 0)
+	screen.DrawInertFooter([]string{"> hi"}, 0, Pins{}, 0)
 	screenOutput.Reset()
 
-	screen.Footer([]string{"> hi"}, 0, 3)
+	screen.DrawFooter([]string{"> hi"}, 0, 3)
 
 	if got := screenOutput.String(); !strings.HasSuffix(got, showCursor+endFrame) {
 		t.Errorf("expected the cursor back once the input is taken again, got %q", got)
@@ -401,10 +401,10 @@ func TestTheCursorComesBackWhenTheInputIsTakenAgain(t *testing.T) {
 func TestAHiddenRowsNoticeNeitherWrapsNorMovesTheDrawing(t *testing.T) {
 	screen, _ := region()
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{strings.Repeat("x", screen.columns)}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{strings.Repeat("x", screen.columns)}))
 	before := screen.sealedState()
 
-	notice := screen.hiddenRowsNotice(3)
+	notice := screen.formatHiddenRowsNotice(3)
 
 	if strings.Contains(notice, "\n") {
 		t.Errorf("a hidden-rows notice wrapped where the answer left the cursor: %q", notice)

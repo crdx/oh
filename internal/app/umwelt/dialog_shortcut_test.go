@@ -49,7 +49,7 @@ func TestControlSAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 	inputLine.SetText("keep this draft")
 	before := len(self.recordedEvents)
 	press := func(letter rune) {
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: letter, Mod: key.Ctrl})
+		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: letter, Mod: key.Ctrl})
 	}
 
 	press('s')
@@ -89,16 +89,16 @@ func TestControlSAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 		t.Fatal("a second ^/ left the shortcut reference open")
 	}
 	self.handleCommand("/subs")
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.PasteStart})
+	self.onKey(inputLine, history, key.Key{Code: key.PasteStart})
 	for _, letter := range "qx" {
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: letter})
+		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: letter})
 	}
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.PasteEnd})
+	self.onKey(inputLine, history, key.Key{Code: key.Escape})
+	self.onKey(inputLine, history, key.Key{Code: key.PasteEnd})
 	if !self.layers.HandlesKeys() {
 		t.Fatal("a paste closed the open dialog")
 	}
-	if inputLine.Text() != "keep this draft" || len(self.recordedEvents) != before {
+	if inputLine.GetText() != "keep this draft" || len(self.recordedEvents) != before {
 		t.Fatal("a dialog shortcut changed the draft or the conversation")
 	}
 }
@@ -106,8 +106,8 @@ func TestControlSAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 func TestDialogShortcutsDoNotOpenInsideAPaste(t *testing.T) {
 	self := dialogShortcutFixture(t)
 	history := edit.NewHistory("", historyLimit)
-	self.handleKeypressAndShowInput(self.inputLine, history, key.Key{Code: key.PasteStart})
-	self.handleKeypressAndShowInput(self.inputLine, history, key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl})
+	self.onKey(self.inputLine, history, key.Key{Code: key.PasteStart})
+	self.onKey(self.inputLine, history, key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl})
 	if self.layers.HandlesKeys() || !self.inputLine.IsPasting() {
 		t.Fatal("^S took over a paste")
 	}

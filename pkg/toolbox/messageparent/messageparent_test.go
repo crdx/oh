@@ -43,7 +43,7 @@ func TestAMessageReachesTheParentTrimmed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rendering := call.Rendering(); rendering.Subject != "halfway there" {
+	if rendering := call.GetRendering(); rendering.Subject != "halfway there" {
 		t.Errorf("drew %q", rendering.Subject)
 	}
 	result, err := call.Exec(t.Context())

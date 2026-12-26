@@ -23,13 +23,13 @@ type frameSurface struct {
 
 func (*frameSurface) Sync(draw func()) { draw() }
 
-func (self *frameSurface) OverlaySize() (int, int) { return self.columns, self.lines }
+func (self *frameSurface) GetOverlaySize() (int, int) { return self.columns, self.lines }
 
 func (self *frameSurface) ShowOverlay(frame overlay.Frame) { self.frame = ansi.Home + frame.Text }
 
 func (*frameSurface) CloseOverlay() {}
 
-func (self *frameSurface) Columns() int { return self.columns }
+func (self *frameSurface) GetColumns() int { return self.columns }
 
 func frameOf(app *App, columns int, lines int) string {
 	surface := &frameSurface{columns: columns, lines: lines}
@@ -82,7 +82,7 @@ func TestGoldenControlLRestoresAnOpenDialog(t *testing.T) {
 		for _, step := range []string{"first scroll", "second scroll"} {
 			before := rig.drawn.String()
 			frame := playScreenOfSize(t, before, columns, lines)
-			cursor := frame.CursorRow() - frame.TopRow()
+			cursor := frame.GetCursorRow() - frame.GetTopRow()
 			shifted := strings.Join(frame.onScreen()[cursor:], "\r\n") + ansi.Home
 			rig.press(controlL)
 			redraw := rig.drawn.String()[len(before):]
@@ -98,7 +98,7 @@ func TestGoldenControlLRestoresAnOpenDialog(t *testing.T) {
 			want := original + frameOf(rig.app, columns, lines)
 			requireSameVisibleScreenOfSize(t, scenario.name+" after down", columns, lines, want, actual)
 			passes[scenario.name+" / "+step] = func() string {
-				return strings.Join(trimmedScreenRows(playScreenOfSize(t, actual, columns, lines).onScreen()), "\n")
+				return strings.Join(trimScreenRows(playScreenOfSize(t, actual, columns, lines).onScreen()), "\n")
 			}
 		}
 		rig.press(key.Key{Code: key.Escape})
@@ -109,12 +109,12 @@ func TestGoldenControlLRestoresAnOpenDialog(t *testing.T) {
 
 func TestControlLRestoresKeyboardShortcutsOverAStreamingAnswer(t *testing.T) {
 	pressed := streamHalfAnAnswer(t, func(conversation *App) {
-		conversation.handleKeypressAndShowInput(conversation.inputLine, nil, shortcutHelpKey())
+		conversation.onKey(conversation.inputLine, nil, shortcutHelpKey())
 		pressControlL(conversation)
 		if !conversation.layers.HandlesKeys() {
 			t.Fatal("ctrl+l closed the keyboard shortcuts")
 		}
-		conversation.handleKeypressAndShowInput(conversation.inputLine, nil, shortcutHelpKey())
+		conversation.onKey(conversation.inputLine, nil, shortcutHelpKey())
 	})
 	requireSameVisibleScreenOfSize(t, "ctrl+l under keyboard shortcuts", replayColumns, replayLines, streamHalfAnAnswer(t, pressControlL), pressed)
 }

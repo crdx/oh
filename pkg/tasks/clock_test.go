@@ -18,7 +18,7 @@ func TestAnActiveClockExcludesApprovalTimeBeforeItsTimerStarts(t *testing.T) {
 				finishWaiting := waiting.Begin(ctx)
 				time.Sleep(limit)
 				expired := make(chan bool, 1)
-				go func() { expired <- activeTimeExpired(ctx, clock, limit, make(chan struct{})) }()
+				go func() { expired <- hasActiveTimeExpired(ctx, clock, limit, make(chan struct{})) }()
 				synctest.Wait()
 				select {
 				case <-expired:

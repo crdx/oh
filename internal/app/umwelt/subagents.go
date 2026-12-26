@@ -73,7 +73,7 @@ func prepareChildManager(options childOptions, choices []model.Choice, isPrintin
 	}
 	catalogue := catalogueOf(options.settings.Subagent, options.settings.Defaults.ForSelections())
 	manager, err := subagents.New(subagents.Options{
-		Directory:   session.ChildrenDir(options.sessionsDir, options.sessionName),
+		Directory:   session.BuildChildrenDir(options.sessionsDir, options.sessionName),
 		Scratch:     options.scratchParent,
 		Parent:      options.sessionName,
 		Models:      catalogue.Models,
@@ -85,9 +85,9 @@ func prepareChildManager(options childOptions, choices []model.Choice, isPrintin
 		Factory:             newChildFactory(options),
 		PickName:            rand.IntN,
 		EnsureParent:        options.ensurePersisted,
-		Workspace:           childWorkspace(options),
+		Workspace:           buildChildWorkspaceResolver(options),
 		RevalidateWorkspace: revalidateChildWorkspace(options),
-		ScratchNote:         childScratchNote(options),
+		ScratchNote:         buildChildScratchNote(options),
 		Caps: func() caps.Set {
 			return options.parentCaps() & (caps.Read | caps.Shell)
 		},
@@ -167,7 +167,7 @@ func childMembersOf(
 		return !model.CanDelegateTo(parentChoice, choice, isAvailableToAll)
 	})
 	var members []subagents.ChildModel
-	for _, writtenSelection := range entry.Rotation() {
+	for _, writtenSelection := range entry.GetRotation() {
 		selection, err := model.ParseSelection(delegable, writtenSelection, defaults)
 		if err != nil {
 			continue
@@ -216,7 +216,7 @@ func newChildFactory(options childOptions) subagents.Factory {
 			_ = workspace.Close()
 		}
 
-		tools, err := state.childTools(child, options.runner)
+		tools, err := state.buildChildTools(child, options.runner)
 		if err != nil {
 			closeChild()
 			return subagents.Worker{}, err
@@ -228,7 +228,7 @@ func newChildFactory(options childOptions) subagents.Factory {
 		}
 		systemPrompt := child.SystemPrompt
 		if systemPrompt == "" {
-			systemPrompt = childPrompt(options, workspace, child, state.options.roots.HomeDirectory, childBrief{
+			systemPrompt = buildChildPrompt(options, workspace, child, state.options.roots.HomeDirectory, childBrief{
 				skills:         skills,
 				dropsDirectory: state.drops.GetDirectory(),
 				notes:          agent.NoteFormatOf(connection.Client),
@@ -244,7 +244,7 @@ func newChildFactory(options childOptions) subagents.Factory {
 			child.Selection,
 			location.GetUsageCachePath(child.Selection.Provider, options.endpoints.OverrideURL != ""),
 		)
-		worker, changes, err := childAgent(systemPrompt, provider, tools, child)
+		worker, changes, err := buildChildAgent(systemPrompt, provider, tools, child)
 		if err != nil {
 			closeChild()
 			return subagents.Worker{}, err
@@ -269,7 +269,7 @@ func buildChildState(
 	return buildAgentState(agentOptions{
 		workspace: workspace,
 		mode:      caps.NewMode(child.Caps),
-		paths:     childPaths(options.settings.Grants),
+		paths:     buildChildPaths(options.settings.Grants),
 		roots: shell.Roots{
 			HomeDirectory:    filepath.Join(child.Scratch, subagents.HomeName),
 			Home:             home,
@@ -286,13 +286,13 @@ func buildChildState(
 	})
 }
 
-func (self *agentState) childTools(child subagents.Child, runner sandbox.Runner) ([]tool.Tool, error) {
-	return self.tools(self.shell(nil, runner), agentFeatures{
+func (self *agentState) buildChildTools(child subagents.Child, runner sandbox.Runner) ([]tool.Tool, error) {
+	return self.buildTools(self.buildShell(nil, runner), agentFeatures{
 		afterShell: []tool.Tool{messageparent.New(child.MessageParent)},
 	})
 }
 
-func childAgent(prompt string, provider agent.Provider, tools []tool.Tool, child subagents.Child) (*agent.Agent, []agent.Event, error) {
+func buildChildAgent(prompt string, provider agent.Provider, tools []tool.Tool, child subagents.Child) (*agent.Agent, []agent.Event, error) {
 	if len(child.FrozenTools) == 0 {
 		return agent.New(prompt, provider, tools), nil, nil
 	}
@@ -307,21 +307,21 @@ func childAgent(prompt string, provider agent.Provider, tools []tool.Tool, child
 	return agent.NewWithEnabledTools(prompt, provider, frozenToolbox.registeredTools, frozenToolbox.offeredTools), changes, nil
 }
 
-func childPrompt(
+func buildChildPrompt(
 	options childOptions,
 	workspace *work.Space,
 	child subagents.Child,
 	home string,
 	brief childBrief,
 ) string {
-	paths := childPaths(options.settings.Grants)
-	return prompt.Subagent(prompt.SubagentConfig{
+	paths := buildChildPaths(options.settings.Grants)
+	return prompt.FormatSubagentPrompt(prompt.SubagentConfig{
 		SessionName:        options.sessionName,
 		Name:               child.Name,
 		WorkspaceDir:       workspace.GetDir(),
 		HomeDir:            home,
 		ScratchDir:         child.Scratch,
-		ParentScratchDir:   parentScratchPath(options, child.Name),
+		ParentScratchDir:   buildParentScratchPath(options, child.Name),
 		ParentScratchHost:  options.scratchParent,
 		SiblingScratchHost: filepath.Join(options.scratchParent, subagents.ScratchName),
 		IsParentUnconfined: options.isParentUnconfined,
@@ -338,7 +338,7 @@ func childPrompt(
 	})
 }
 
-func childPaths(parentPaths shell.Paths) shell.Paths {
+func buildChildPaths(parentPaths shell.Paths) shell.Paths {
 	return shell.Paths{
 		Deny: parentPaths.Deny,
 		Read: outsideHostTmp(parentPaths.Read),
@@ -361,7 +361,7 @@ func isReadableThrough(paths shell.Paths, directory string) bool {
 	candidates := []string{filepath.Clean(directory), pathutil.Canonicalise(directory)}
 	for _, root := range slices.Concat(paths.Read, paths.Exec, paths.Path, paths.Home) {
 		for _, candidate := range candidates {
-			if _, isBelow := pathutil.RelativeTo(root, candidate); isBelow {
+			if _, isBelow := pathutil.ResolveRelativeTo(root, candidate); isBelow {
 				return true
 			}
 		}
@@ -369,7 +369,7 @@ func isReadableThrough(paths shell.Paths, directory string) bool {
 	return false
 }
 
-func parentScratchPath(options childOptions, name string) string {
+func buildParentScratchPath(options childOptions, name string) string {
 	if options.isParentUnconfined {
 		return filepath.Join(options.scratchParent, subagents.ScratchName, name)
 	}
@@ -378,17 +378,17 @@ func parentScratchPath(options childOptions, name string) string {
 
 const unverifiedNote = "unverified: check what matters before relying on it; "
 
-func childScratchNote(options childOptions) func(string) string {
+func buildChildScratchNote(options childOptions) func(string) string {
 	return func(name string) string {
 		owner := "your "
 		if options.isParentUnconfined {
 			owner = ""
 		}
-		return unverifiedNote + "its /tmp is " + owner + parentScratchPath(options, name) + ", so read any /tmp path it reports as beneath that"
+		return unverifiedNote + "its /tmp is " + owner + buildParentScratchPath(options, name) + ", so read any /tmp path it reports as beneath that"
 	}
 }
 
-func childWorkspace(options childOptions) func(string) (string, error) {
+func buildChildWorkspaceResolver(options childOptions) func(string) (string, error) {
 	parentWorkspace := options.workspace.GetDir()
 	return func(directory string) (string, error) {
 		if directory == "" {
@@ -406,7 +406,7 @@ func childWorkspace(options childOptions) func(string) (string, error) {
 		}
 		if options.scratchParent != "" {
 			scratchRoot := filepath.Clean(options.scratchParent)
-			if _, isBelow := pathutil.RelativeTo(scratchRoot, resolvedPath); isBelow {
+			if _, isBelow := pathutil.ResolveRelativeTo(scratchRoot, resolvedPath); isBelow {
 				return "", fmt.Errorf("%s lies inside the parent's scratch space, which the parent can change while a subagent works in it; give a directory outside it", directory)
 			}
 		}
@@ -416,9 +416,9 @@ func childWorkspace(options childOptions) func(string) (string, error) {
 
 func resolveChildWorkspace(options childOptions, directory string) (string, error) {
 	if options.isParentUnconfined {
-		return hostDirectory(directory)
+		return resolveHostDirectory(directory)
 	}
-	hostPath, err := readableDirectory(options.parentFiles, directory)
+	hostPath, err := resolveReadableDirectory(options.parentFiles, directory)
 	if err != nil {
 		return "", err
 	}
@@ -427,7 +427,7 @@ func resolveChildWorkspace(options childOptions, directory string) (string, erro
 		return "", fmt.Errorf("%s cannot be resolved: %w", directory, err)
 	}
 	if resolvedPath != hostPath {
-		if _, err := readableDirectory(options.parentFiles, resolvedPath); err != nil {
+		if _, err := resolveReadableDirectory(options.parentFiles, resolvedPath); err != nil {
 			return "", err
 		}
 	}
@@ -439,12 +439,12 @@ func revalidateChildWorkspace(options childOptions) func(string) error {
 		return nil
 	}
 	return func(directory string) error {
-		_, err := readableDirectory(options.parentFiles, directory)
+		_, err := resolveReadableDirectory(options.parentFiles, directory)
 		return err
 	}
 }
 
-func hostDirectory(directory string) (string, error) {
+func resolveHostDirectory(directory string) (string, error) {
 	resolvedPath, err := filepath.EvalSymlinks(directory)
 	if err != nil {
 		return "", fmt.Errorf("%s cannot be resolved: %w", directory, err)
@@ -462,7 +462,7 @@ func hostDirectory(directory string) (string, error) {
 	return resolvedPath, nil
 }
 
-func readableDirectory(files *file.Root, directory string) (string, error) {
+func resolveReadableDirectory(files *file.Root, directory string) (string, error) {
 	root, name, err := files.Resolve(directory)
 	if err != nil {
 		return "", fmt.Errorf("%s is not a directory you can read", directory)
@@ -474,5 +474,5 @@ func readableDirectory(files *file.Root, directory string) (string, error) {
 	if !info.IsDir() {
 		return "", fmt.Errorf("%s is not a directory", directory)
 	}
-	return filepath.Join(root.Name(), name), nil
+	return filepath.Join(root.GetName(), name), nil
 }

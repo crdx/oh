@@ -34,12 +34,12 @@ func New(manager *tasks.Manager) tool.Tool {
 			Name:        Name,
 			Description: "manage background tool invocations and read their live output. Restart reuses the saved tool arguments. Discard stops the task and removes its record. A completion reports its result and wakes the conversation, so end your turn to wait for a task.",
 			Schema: tool.Schema{
-				tool.Enum("action", "what to do", actions...),
-				tool.String("name", "the task name or id, except for list").Optional(),
+				tool.DeclareEnum("action", "what to do", actions...),
+				tool.DeclareString("name", "the task name or id, except for list").MakeOptional(),
 			},
 		},
 		Describe,
-	).Validate(validate).Plain(func(ctx context.Context, args Args) (string, error) {
+	).Validate(validate).RunPlain(func(ctx context.Context, args Args) (string, error) {
 		return act(ctx, manager, args)
 	})
 }
@@ -81,13 +81,13 @@ func validate(args Args) error {
 func act(ctx context.Context, manager *tasks.Manager, args Args) (string, error) {
 	switch args.Action {
 	case ActionStatus:
-		snapshot, err := manager.Status(args.Name)
+		snapshot, err := manager.GetStatus(args.Name)
 		if err != nil {
 			return "", err
 		}
 		return describe(snapshot), nil
 	case ActionOutput:
-		snapshot, err := manager.Output(args.Name)
+		snapshot, err := manager.GetOutput(args.Name)
 		if err != nil {
 			return "", err
 		}
@@ -96,7 +96,7 @@ func act(ctx context.Context, manager *tasks.Manager, args Args) (string, error)
 		if err := manager.Stop(args.Name, "agent stopped it"); err != nil {
 			return "", err
 		}
-		snapshot, err := manager.Status(args.Name)
+		snapshot, err := manager.GetStatus(args.Name)
 		if err != nil {
 			return "", err
 		}
@@ -110,7 +110,7 @@ func act(ctx context.Context, manager *tasks.Manager, args Args) (string, error)
 		if snapshot.Invocation != nil && snapshot.Invocation.ForwardPort != 0 {
 			port := snapshot.Invocation.ForwardPort
 			publication, state := manager.AwaitPublication(ctx, snapshot.ID, tasks.PublicationLimit)
-			output += "\n" + tasks.PublicationReceipt(publication, state, port)
+			output += "\n" + tasks.FormatPublicationReceipt(publication, state, port)
 		}
 		return output, nil
 	case ActionDiscard:
@@ -137,7 +137,7 @@ func act(ctx context.Context, manager *tasks.Manager, args Args) (string, error)
 func describeOutput(snapshot tasks.Snapshot) string {
 	lines := []string{describe(snapshot)}
 	for _, previous := range snapshot.Previous {
-		line := runLabel(previous, snapshot.Invocation) + ": " + string(previous.State)
+		line := formatRunLabel(previous, snapshot.Invocation) + ": " + string(previous.State)
 		if previous.Failure != "" {
 			line += " — " + previous.Failure
 		}
@@ -158,7 +158,7 @@ func describeOutput(snapshot tasks.Snapshot) string {
 	return strings.Join(lines, "\n")
 }
 
-func runLabel(previous tasks.RunOutcome, current *tasks.Invocation) string {
+func formatRunLabel(previous tasks.RunOutcome, current *tasks.Invocation) string {
 	label := fmt.Sprintf("run %d", previous.Run)
 	if previous.Invocation != nil && (current == nil || previous.Invocation.Arguments != current.Arguments) {
 		label += ", with arguments " + previous.Invocation.Arguments
@@ -167,7 +167,7 @@ func runLabel(previous tasks.RunOutcome, current *tasks.Invocation) string {
 }
 
 func describe(snapshot tasks.Snapshot) string {
-	state := snapshot.State.Spoken()
+	state := snapshot.State.FormatSpoken()
 	if snapshot.IsWaitingForUser {
 		state = "waiting for user approval"
 	}
@@ -179,7 +179,7 @@ func describe(snapshot tasks.Snapshot) string {
 		status += ", respawns on exit"
 	}
 	if snapshot.IsRespawnLimitReached {
-		status += ", " + tasks.RespawnLimitReason()
+		status += ", " + tasks.FormatRespawnLimitReason()
 	}
 	if snapshot.Failure != "" {
 		status += " — " + snapshot.Failure

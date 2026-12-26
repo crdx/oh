@@ -7,10 +7,10 @@ func TestMovesNameTheirDistance(t *testing.T) {
 		got  string
 		want string
 	}{
-		{Up(1), "\x1b[1A"},
-		{Up(12), "\x1b[12A"},
-		{Down(3), "\x1b[3B"},
-		{Right(40), "\x1b[40C"},
+		{MoveUp(1), "\x1b[1A"},
+		{MoveUp(12), "\x1b[12A"},
+		{MoveDown(3), "\x1b[3B"},
+		{MoveRight(40), "\x1b[40C"},
 	} {
 		if test.got != test.want {
 			t.Errorf("got %q, want %q", test.got, test.want)

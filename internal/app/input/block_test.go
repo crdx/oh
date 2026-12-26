@@ -13,7 +13,7 @@ func TestTheRuleIsExactlyAsWideAsTheScreen(t *testing.T) {
 	for _, width := range []int{0, 1, 40, 100} {
 		for _, label := range []string{"", "gpt ⠶ 6 tools ⠶ io", strings.Repeat("wide", 40)} {
 			rule := Ruler{Right: label}
-			if got := style.Width(rule.render(width, style.Rule)); got != width {
+			if got := style.MeasureWidth(rule.render(width, style.Rule)); got != width {
 				t.Errorf("expected a rule of %d columns, got %d", width, got)
 			}
 		}
@@ -32,20 +32,20 @@ func TestTheLabelSitsAtTheRightHandEndOfTheRule(t *testing.T) {
 func TestARuleWithBothLabelsIsExactlyAsWideAsTheScreen(t *testing.T) {
 	for _, width := range []int{0, 1, 20, 40, 100} {
 		rule := Ruler{Left: "↑ 12", Right: "gpt ⠶ io"}
-		if got := style.Width(rule.render(width, style.Rule)); got != width {
+		if got := style.MeasureWidth(rule.render(width, style.Rule)); got != width {
 			t.Errorf("expected a rule of %d columns, got %d", width, got)
 		}
 	}
 }
 
 func TestLeftContentRoomKeepsAFittingRightLabel(t *testing.T) {
-	if got := LeftContentWidth(20, "right"); got != 6 {
+	if got := MeasureLeftContentWidth(20, "right"); got != 6 {
 		t.Errorf("got %d cells, want 6", got)
 	}
-	if got := LeftContentWidth(20, ""); got != 16 {
+	if got := MeasureLeftContentWidth(20, ""); got != 16 {
 		t.Errorf("got %d cells without a right label, want 16", got)
 	}
-	if got := LeftContentWidth(5, "far too long"); got != 1 {
+	if got := MeasureLeftContentWidth(5, "far too long"); got != 1 {
 		t.Errorf("got %d cells beside an unfit right label, want 1", got)
 	}
 }
@@ -94,7 +94,7 @@ func TestWhateverTheCentreRoomAllowsIsDrawn(t *testing.T) {
 			if !strings.Contains(drawn, center) {
 				t.Errorf("%d columns beside %q dropped a centre of %d cells: %q", width, side, cells, drawn)
 			}
-			if got := style.Width(drawn); got != width {
+			if got := style.MeasureWidth(drawn); got != width {
 				t.Errorf("expected a rule of %d columns, got %d", width, got)
 			}
 
@@ -130,7 +130,7 @@ func TestALabelTooWideForTheScreenIsDropped(t *testing.T) {
 func TestTheBottomRuleCarriesALabelAtEitherEnd(t *testing.T) {
 	block := Block{Bottom: Ruler{Left: "⠶ ─ io ─ gpt", Right: "↓ 2"}}
 
-	got := style.Plain(bottomRuleOf(block, 40))
+	got := style.Strip(bottomRuleOf(block, 40))
 	if !strings.HasPrefix(got, "── ⠶ ─ io ─ gpt ") {
 		t.Errorf("expected the label at the left, got %q", got)
 	}
@@ -142,7 +142,7 @@ func TestTheBottomRuleCarriesALabelAtEitherEnd(t *testing.T) {
 func TestTheBottomRuleDropsItsRightLabelToKeepItsLeftOne(t *testing.T) {
 	block := Block{Bottom: Ruler{Left: "⠶ ─ io ─ gpt", Right: "↓ 200"}}
 
-	got := style.Plain(bottomRuleOf(block, 20))
+	got := style.Strip(bottomRuleOf(block, 20))
 	if !strings.Contains(got, "⠶ ─ io ─ gpt") {
 		t.Errorf("expected the left label to survive, got %q", got)
 	}
@@ -152,7 +152,7 @@ func TestTheBottomRuleDropsItsRightLabelToKeepItsLeftOne(t *testing.T) {
 }
 
 func bottomRuleOf(block Block, width int) string {
-	rows, _, _ := block.Rows(width)
+	rows, _, _ := block.RenderRows(width)
 
 	return rows[len(block.QueuedMessages)+len(block.Feedback)+len(block.Input.Rows)+1]
 }
@@ -173,7 +173,7 @@ func TestTheBlockFramesTheInputBetweenItsRules(t *testing.T) {
 		Bottom: Ruler{Left: "⠶ ─ io"},
 	}
 
-	rows, cursorRow, cursorColumn := block.Rows(40)
+	rows, cursorRow, cursorColumn := block.RenderRows(40)
 
 	if len(rows) != 4 {
 		t.Fatalf("expected a rule either side of two input rows, got %d rows", len(rows))
@@ -195,17 +195,17 @@ func TestAHistorySearchLabelsTheLeftOfTheTopRule(t *testing.T) {
 		Input: edit.Frame{Rows: []string{"git diff"}, IsSearching: true, SearchQuery: "git"},
 	}
 
-	rows, _, _ := block.Rows(40)
-	if got := style.Plain(rows[0]); !strings.HasPrefix(got, "── reverse-i-search: git ") {
+	rows, _, _ := block.RenderRows(40)
+	if got := style.Strip(rows[0]); !strings.HasPrefix(got, "── reverse-i-search: git ") {
 		t.Errorf("expected the search query at the left of the top rule, got %q", got)
 	}
 }
 
 func plainRowsOf(block Block, width int) ([]string, int) {
-	rows, cursorRow, _ := block.Rows(width)
+	rows, cursorRow, _ := block.RenderRows(width)
 	plainRows := make([]string, len(rows))
 	for i, row := range rows {
-		plainRows[i] = style.Plain(row)
+		plainRows[i] = style.Strip(row)
 	}
 
 	return plainRows, cursorRow
@@ -244,7 +244,7 @@ func TestOnlyTheSendingQueueHintTakesTheWarningColour(t *testing.T) {
 		IsQueueSending: true,
 	}
 
-	rows, _, _ := block.Rows(25)
+	rows, _, _ := block.RenderRows(25)
 	if !strings.Contains(rows[0], style.Change("sending…")) {
 		t.Errorf("sending hint is not in the warning colour: %q", rows[0])
 	}
@@ -290,12 +290,12 @@ func TestDropdownRowsSitBetweenTheInputAndTheBottomRule(t *testing.T) {
 		Dropdown: []string{"› internal/", "  input/"},
 	}
 
-	rows, cursorRow, cursorColumn := block.Rows(20)
+	rows, cursorRow, cursorColumn := block.RenderRows(20)
 
 	want := []string{"────────────────────", "@in", "› internal/", "  input/", "────────────────────"}
 	plainRows := make([]string, len(rows))
 	for i, row := range rows {
-		plainRows[i] = style.Plain(row)
+		plainRows[i] = style.Strip(row)
 	}
 	if !slices.Equal(plainRows, want) {
 		t.Errorf("got rows %q, want %q", plainRows, want)
@@ -312,10 +312,10 @@ func TestAnApprovalHidesTheDropdown(t *testing.T) {
 		Approval: []string{"Allow this?"},
 	}
 
-	rows, _, _ := block.Rows(20)
+	rows, _, _ := block.RenderRows(20)
 
 	for _, row := range rows {
-		if strings.Contains(style.Plain(row), "internal/") {
+		if strings.Contains(style.Strip(row), "internal/") {
 			t.Errorf("drew the dropdown beneath an approval: %q", rows)
 		}
 	}
@@ -328,12 +328,12 @@ func TestFeedbackRowsFormABoxAttachedToTheTopRule(t *testing.T) {
 		Feedback: []string{"first", "second"},
 	}
 
-	rows, cursorRow, cursorColumn := block.Rows(columns)
+	rows, cursorRow, cursorColumn := block.RenderRows(columns)
 	plainRows := make([]string, len(rows))
 	for i, row := range rows {
-		plainRows[i] = style.Plain(row)
+		plainRows[i] = style.Strip(row)
 		if i == 3 || i == 5 {
-			if got := style.Width(row); got != columns {
+			if got := style.MeasureWidth(row); got != columns {
 				t.Errorf("row %d is %d columns wide, want %d: %q", i, got, columns, plainRows[i])
 			}
 		}
@@ -365,9 +365,9 @@ func TestTheFeedbackFrameStandsInsideTheEndsOfTheRule(t *testing.T) {
 		Feedback: []string{"note"},
 	}
 
-	rows, _, _ := block.Rows(columns)
-	box := []rune(style.Plain(rows[0]))
-	join := []rune(style.Plain(rows[2]))
+	rows, _, _ := block.RenderRows(columns)
+	box := []rune(style.Strip(rows[0]))
+	join := []rune(style.Strip(rows[2]))
 
 	if len(join) != columns {
 		t.Fatalf("the joined rule is %d columns wide, want %d", len(join), columns)
@@ -434,14 +434,14 @@ func TestFeedbackFrameIsDroppedWhenItCannotHoldContent(t *testing.T) {
 			Feedback: []string{"x"},
 		}
 
-		rows, _, _ := block.Rows(columns)
-		if strings.ContainsAny(style.Plain(strings.Join(rows, "")), "╭╮│┴") {
+		rows, _, _ := block.RenderRows(columns)
+		if strings.ContainsAny(style.Strip(strings.Join(rows, "")), "╭╮│┴") {
 			t.Errorf("feedback was framed in %d columns: %q", columns, rows)
 		}
-		if got := FeedbackContentWidth(columns); got != columns {
+		if got := MeasureFeedbackContentWidth(columns); got != columns {
 			t.Errorf("content width in %d columns is %d", columns, got)
 		}
-		if got := FeedbackRuleWidth(columns); got != columns {
+		if got := MeasureFeedbackRuleWidth(columns); got != columns {
 			t.Errorf("rule width in %d columns is %d", columns, got)
 		}
 	}
@@ -450,7 +450,7 @@ func TestFeedbackFrameIsDroppedWhenItCannotHoldContent(t *testing.T) {
 func TestACentredLabelSitsInTheMiddleOfTheDashes(t *testing.T) {
 	rule := Ruler{Center: "io"}
 
-	got := style.Plain(rule.render(40, style.Rule))
+	got := style.Strip(rule.render(40, style.Rule))
 	if want := strings.Repeat("─", 18) + " io " + strings.Repeat("─", 18); got != want {
 		t.Errorf("expected %q, got %q", want, got)
 	}
@@ -459,9 +459,9 @@ func TestACentredLabelSitsInTheMiddleOfTheDashes(t *testing.T) {
 func TestACentredLabelIsPositionedRelativeToTheRuleEdges(t *testing.T) {
 	rule := Ruler{Left: "L", Center: "io", Right: "right side"}
 
-	got := style.Plain(rule.render(40, style.Rule))
+	got := style.Strip(rule.render(40, style.Rule))
 	beforeCenter, _, _ := strings.Cut(got, " io ")
-	if want := (40 - len(" io ")) / 2; style.Width(beforeCenter) != want {
+	if want := (40 - len(" io ")) / 2; style.MeasureWidth(beforeCenter) != want {
 		t.Errorf("expected the centred label to start at column %d, got %q", want, got)
 	}
 }
@@ -469,10 +469,10 @@ func TestACentredLabelIsPositionedRelativeToTheRuleEdges(t *testing.T) {
 func TestACentredLabelSqueezedBetweenTheSidesKeepsADividerEachSide(t *testing.T) {
 	rule := Ruler{Left: "left", Center: "mid", Right: "right"}
 
-	if want, got := "── left ─ mid ─ right ──", style.Plain(rule.render(24, style.Rule)); got != want {
+	if want, got := "── left ─ mid ─ right ──", style.Strip(rule.render(24, style.Rule)); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	if got := style.Plain(rule.render(23, style.Rule)); strings.Contains(got, "mid") {
+	if got := style.Strip(rule.render(23, style.Rule)); strings.Contains(got, "mid") {
 		t.Errorf("expected the centred label to give way, got %q", got)
 	}
 }
@@ -480,10 +480,10 @@ func TestACentredLabelSqueezedBetweenTheSidesKeepsADividerEachSide(t *testing.T)
 func TestTheSidesKeepADividerBetweenThem(t *testing.T) {
 	rule := Ruler{Left: "left", Right: "right"}
 
-	if want, got := "── left ─ right ──", style.Plain(rule.render(18, style.Rule)); got != want {
+	if want, got := "── left ─ right ──", style.Strip(rule.render(18, style.Rule)); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	if got := style.Plain(rule.render(17, style.Rule)); strings.Contains(got, "left") {
+	if got := style.Strip(rule.render(17, style.Rule)); strings.Contains(got, "left") {
 		t.Errorf("expected the left label to give way, got %q", got)
 	}
 }
@@ -494,9 +494,9 @@ func TestEveryPairOfLabelsHasADividerBetweenThem(t *testing.T) {
 		for _, left := range labels {
 			for _, center := range labels {
 				for _, right := range labels {
-					got := style.Plain(Ruler{Left: left, Center: center, Right: right}.render(width, style.Rule))
-					if style.Width(got) != width {
-						t.Errorf("%d columns drew %d: %q", width, style.Width(got), got)
+					got := style.Strip(Ruler{Left: left, Center: center, Right: right}.render(width, style.Rule))
+					if style.MeasureWidth(got) != width {
+						t.Errorf("%d columns drew %d: %q", width, style.MeasureWidth(got), got)
 					}
 					if strings.Contains(got, "  ") {
 						t.Errorf("%d columns drew two spaces in a row: %q", width, got)
@@ -518,12 +518,12 @@ func TestACentredLabelIsNeverSetOffByAnUnevenGap(t *testing.T) {
 	for width := range 121 {
 		rule := Ruler{Left: "left", Center: "mid", Right: "right"}
 
-		got := style.Plain(rule.render(width, style.Rule))
+		got := style.Strip(rule.render(width, style.Rule))
 		if strings.Contains(got, "  mid") || strings.Contains(got, "mid  ") {
 			t.Errorf("at %d columns the centred label has an uneven gap: %q", width, got)
 		}
-		if style.Width(got) != width {
-			t.Errorf("at %d columns the rule is %d columns wide: %q", width, style.Width(got), got)
+		if style.MeasureWidth(got) != width {
+			t.Errorf("at %d columns the rule is %d columns wide: %q", width, style.MeasureWidth(got), got)
 		}
 	}
 }
@@ -531,7 +531,7 @@ func TestACentredLabelIsNeverSetOffByAnUnevenGap(t *testing.T) {
 func TestARuleWithALabelAtEveryPlaceIsExactlyAsWideAsTheScreen(t *testing.T) {
 	for _, width := range []int{0, 1, 5, 20, 21, 40, 100} {
 		rule := Ruler{Left: "↑ 12", Center: "io", Right: "gpt ⠶ io"}
-		if got := style.Width(rule.render(width, style.Rule)); got != width {
+		if got := style.MeasureWidth(rule.render(width, style.Rule)); got != width {
 			t.Errorf("expected a rule of %d columns, got %d", width, got)
 		}
 	}
@@ -540,7 +540,7 @@ func TestARuleWithALabelAtEveryPlaceIsExactlyAsWideAsTheScreen(t *testing.T) {
 func TestTheCentredLabelIsTheFirstToGiveWay(t *testing.T) {
 	rule := Ruler{Left: "↑ 12", Center: "workspace", Right: "gpt ⠶ io"}
 
-	got := style.Plain(rule.render(25, style.Rule))
+	got := style.Strip(rule.render(25, style.Rule))
 	if strings.Contains(got, "workspace") {
 		t.Errorf("expected the centred label to give way, got %q", got)
 	}
@@ -552,7 +552,7 @@ func TestTheCentredLabelIsTheFirstToGiveWay(t *testing.T) {
 func TestACentredLabelIsKeptWhenThereIsRoomForItBetweenTheEnds(t *testing.T) {
 	rule := Ruler{Left: "↑ 12", Center: "io", Right: "gpt"}
 
-	got := style.Plain(rule.render(40, style.Rule))
+	got := style.Strip(rule.render(40, style.Rule))
 	for _, want := range []string{"↑ 12", "io", "gpt"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("expected %q to survive, got %q", want, got)
@@ -563,7 +563,7 @@ func TestACentredLabelIsKeptWhenThereIsRoomForItBetweenTheEnds(t *testing.T) {
 func TestACentredLabelGivesWayWhenNoGapHoldsIt(t *testing.T) {
 	rule := Ruler{Left: "↑ 12", Center: "workspace", Right: "gpt ⠶ io"}
 
-	got := style.Plain(rule.render(28, style.Rule))
+	got := style.Strip(rule.render(28, style.Rule))
 	if strings.Contains(got, "workspace") {
 		t.Errorf("expected the centred label to give way, got %q", got)
 	}
@@ -572,7 +572,7 @@ func TestACentredLabelGivesWayWhenNoGapHoldsIt(t *testing.T) {
 func TestACentredLabelSlidesIntoTheRoomBesideAWideSide(t *testing.T) {
 	rule := Ruler{Left: "a much wider left side", Center: "mid", Right: "r"}
 
-	if want, got := "── a much wider left side ─ mid ─── r ──", style.Plain(rule.render(40, style.Rule)); got != want {
+	if want, got := "── a much wider left side ─ mid ─── r ──", style.Strip(rule.render(40, style.Rule)); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -580,7 +580,7 @@ func TestACentredLabelSlidesIntoTheRoomBesideAWideSide(t *testing.T) {
 func TestACentredLabelSlidesIntoTheRoomBesideAWideRightSide(t *testing.T) {
 	rule := Ruler{Left: "l", Center: "mid", Right: "a much wider right side"}
 
-	if want, got := "── l ─── mid ─ a much wider right side ──", style.Plain(rule.render(41, style.Rule)); got != want {
+	if want, got := "── l ─── mid ─ a much wider right side ──", style.Strip(rule.render(41, style.Rule)); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -588,8 +588,8 @@ func TestACentredLabelSlidesIntoTheRoomBesideAWideRightSide(t *testing.T) {
 func TestACentredLabelStaysInTheMiddleWheneverItFitsThere(t *testing.T) {
 	rule := Ruler{Left: "a much wider left side", Center: "mid", Right: "r"}
 
-	got := style.Plain(rule.render(80, style.Rule))
-	if before, _, _ := strings.Cut(got, "mid"); style.Width(before) != (80-3)/2 {
+	got := style.Strip(rule.render(80, style.Rule))
+	if before, _, _ := strings.Cut(got, "mid"); style.MeasureWidth(before) != (80-3)/2 {
 		t.Errorf("expected the label in the middle, got %q", got)
 	}
 }
@@ -603,7 +603,7 @@ func TestABlockDrawsItsRulesInTheStyleItWasGiven(t *testing.T) {
 			Rule:   rule,
 		}
 
-		rows, _, _ := block.Rows(40)
+		rows, _, _ := block.RenderRows(40)
 		return rows
 	}
 
@@ -611,8 +611,8 @@ func TestABlockDrawsItsRulesInTheStyleItWasGiven(t *testing.T) {
 	byDefault := build(nil)
 
 	for i, row := range given {
-		if style.Plain(row) != style.Plain(byDefault[i]) {
-			t.Errorf("row %d reads %q with a style and %q without one", i, style.Plain(row), style.Plain(byDefault[i]))
+		if style.Strip(row) != style.Strip(byDefault[i]) {
+			t.Errorf("row %d reads %q with a style and %q without one", i, style.Strip(row), style.Strip(byDefault[i]))
 		}
 	}
 
@@ -631,7 +631,7 @@ func TestAnApprovalTakesTheRoomTheInputWouldHave(t *testing.T) {
 		Approval: []string{"Continue?", "[y] yes"},
 	}
 
-	rows, cursorRow, cursorColumn := block.Rows(40)
+	rows, cursorRow, cursorColumn := block.RenderRows(40)
 
 	if len(rows) != 4 {
 		t.Fatalf("got %d rows, want a rule, two approval rows and a rule", len(rows))
@@ -653,10 +653,10 @@ func TestAnApprovalKeepsTheSearchPromptAway(t *testing.T) {
 		Approval: []string{"Continue?"},
 	}
 
-	rows, _, _ := block.Rows(40)
+	rows, _, _ := block.RenderRows(40)
 
-	if strings.Contains(style.Plain(rows[0]), "reverse-i-search") {
-		t.Errorf("an approval was headed by the search prompt: %q", style.Plain(rows[0]))
+	if strings.Contains(style.Strip(rows[0]), "reverse-i-search") {
+		t.Errorf("an approval was headed by the search prompt: %q", style.Strip(rows[0]))
 	}
 }
 
@@ -669,13 +669,13 @@ func TestAFittingRulerDrawsEveryLabel(t *testing.T) {
 					if !ruler.Fits(width) {
 						continue
 					}
-					drawn := style.Plain(ruler.render(width, style.Rule))
+					drawn := style.Strip(ruler.render(width, style.Rule))
 					for _, label := range []string{left, center, right} {
 						if !strings.Contains(drawn, label) {
 							t.Errorf("%d columns lost %q: %q", width, label, drawn)
 						}
 					}
-					if style.Width(drawn) != width {
+					if style.MeasureWidth(drawn) != width {
 						t.Errorf("%d columns drew %q", width, drawn)
 					}
 				}

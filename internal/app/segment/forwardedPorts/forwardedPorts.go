@@ -32,7 +32,7 @@ func New(routes Routes) segment.Factory {
 }
 
 func (self state) Render(context segment.Context) string {
-	ladder := self.Ladder(context)
+	ladder := self.BuildLadder(context)
 	if len(ladder) == 0 {
 		return ""
 	}
@@ -40,8 +40,8 @@ func (self state) Render(context segment.Context) string {
 	return ladder[0]
 }
 
-func (self state) Ladder(segment.Context) []string {
-	return fit.Parts(self.getParts())
+func (self state) BuildLadder(segment.Context) []string {
+	return fit.ShowParts(self.getParts())
 }
 
 func (self state) getParts() []string {
@@ -51,15 +51,15 @@ func (self state) getParts() []string {
 		portName := strconv.Itoa(int(port))
 		text := style.Normal(portName)
 		if route.TaskName != "" {
-			text = taskNames.RenderState(self.taskState(route.TaskName), route.TaskName) + style.Dim(":"+portName)
+			text = taskNames.RenderState(self.findTaskState(route.TaskName), route.TaskName) + style.Dim(":"+portName)
 		}
-		parts = append(parts, link.RenderURL(text, portgrant.URL(self.routes.Hostname, port)))
+		parts = append(parts, link.RenderURL(text, portgrant.FormatURL(self.routes.Hostname, port)))
 	}
 
 	return parts
 }
 
-func (self state) taskState(name string) tasks.State {
+func (self state) findTaskState(name string) tasks.State {
 	if self.routes.GetTaskState == nil {
 		return ""
 	}

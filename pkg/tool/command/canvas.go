@@ -16,7 +16,7 @@ type sketch struct {
 	state json.RawMessage
 }
 
-func (self *sketch) size() (int, int) {
+func (self *sketch) getSize() (int, int) {
 	if self.pen == nil {
 		return 0, 0
 	}

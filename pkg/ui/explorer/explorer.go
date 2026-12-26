@@ -60,8 +60,8 @@ func New(options Options) *View {
 	return view
 }
 
-func (self *View) Title() string {
-	index := self.chosenIndex()
+func (self *View) GetTitle() string {
+	index := self.findChosenIndex()
 	if index < 0 || self.isListInView() {
 		return self.options.Title
 	}
@@ -72,15 +72,15 @@ func (self *View) Title() string {
 	return self.options.Title + titleSeparator + item.Label
 }
 
-func (self *View) ChosenKey() string {
+func (self *View) GetChosenKey() string {
 	return self.chosenKey
 }
 
-func (self *View) Status() string {
+func (self *View) GetStatus() string {
 	if self.pane == nil {
 		return ""
 	}
-	return self.pane.Status()
+	return self.pane.GetStatus()
 }
 
 func (self *View) Refresh(now time.Time) {
@@ -111,9 +111,9 @@ func (self *View) Apply(keypress key.Key) bool {
 	}
 	switch {
 	case keypress.Code == key.Up:
-		self.choose(self.chosenIndex() - 1)
+		self.choose(self.findChosenIndex() - 1)
 	case keypress.Code == key.Down:
-		self.choose(self.chosenIndex() + 1)
+		self.choose(self.findChosenIndex() + 1)
 	case keypress.Code == key.Home:
 		self.choose(0)
 	case keypress.Code == key.End:
@@ -128,15 +128,15 @@ func (self *View) Apply(keypress key.Key) bool {
 	return true
 }
 
-func paneColumns(columns int) int {
+func countPaneColumns(columns int) int {
 	return columns - listColumns - dividerColumns
 }
 
 func isSideBySide(columns int) bool {
-	return paneColumns(columns) > minimumPaneColumns
+	return countPaneColumns(columns) > minimumPaneColumns
 }
 
-func (self *View) Joints() overlay.Joints {
+func (self *View) GetJoints() overlay.Joints {
 	return self.joints
 }
 
@@ -152,10 +152,10 @@ func (self *View) Draw(columns int, lines int) []string {
 			self.joints = overlay.JointsOf(self.pane)
 			return rows
 		}
-		return self.visibleList(max(1, columns-1), lines)
+		return self.renderVisibleList(max(1, columns-1), lines)
 	}
-	list := self.visibleList(listColumns, lines)
-	pane := self.pane.Draw(paneColumns(columns), lines)
+	list := self.renderVisibleList(listColumns, lines)
+	pane := self.pane.Draw(countPaneColumns(columns), lines)
 	paneJoints := overlay.JointsOf(self.pane)
 	const paneStart = listColumns + dividerColumns
 	const dividerColumn = listColumns + 1
@@ -212,7 +212,7 @@ func (self *View) settleItem() bool {
 		self.pane = nil
 		return false
 	}
-	if index := self.chosenIndex(); index >= 0 {
+	if index := self.findChosenIndex(); index >= 0 {
 		self.lastIndex = index
 		if self.pane != nil {
 			return true
@@ -226,7 +226,7 @@ func (self *View) settleItem() bool {
 	return false
 }
 
-func (self *View) chosenIndex() int {
+func (self *View) findChosenIndex() int {
 	for index, item := range self.items {
 		if item.Key == self.chosenKey {
 			return index
@@ -249,11 +249,11 @@ func (self *View) choose(index int) {
 	self.openPane()
 }
 
-func (self *View) visibleList(columns int, lines int) []string {
-	rows, first, end := self.listRows(columns, self.chosenKey)
+func (self *View) renderVisibleList(columns int, lines int) []string {
+	rows, first, end := self.renderListRows(columns, self.chosenKey)
 	hasBar := len(rows) > lines && columns > scrollbarColumns
 	if hasBar {
-		rows, first, end = self.listRows(columns-scrollbarColumns, self.chosenKey)
+		rows, first, end = self.renderListRows(columns-scrollbarColumns, self.chosenKey)
 	}
 	if first < self.listOffset {
 		self.listOffset = first
@@ -266,15 +266,15 @@ func (self *View) visibleList(columns int, lines int) []string {
 	if !hasBar {
 		return visible
 	}
-	start, size := scrollbar.Thumb(lines, lines, self.listOffset, len(rows)-lines)
+	start, size := scrollbar.MeasureThumb(lines, lines, self.listOffset, len(rows)-lines)
 	for index, row := range visible {
 		padding := strings.Repeat(" ", max(0, columns-1-width.Of(row)))
-		visible[index] = row + padding + scrollbar.Cell(index >= start && index < start+size)
+		visible[index] = row + padding + scrollbar.RenderCell(index >= start && index < start+size)
 	}
 	return visible
 }
 
-func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
+func (self *View) renderListRows(columns int, chosenKey string) ([]string, int, int) {
 	var rows []string
 	first, end := 0, 0
 	groupStart := 0
@@ -293,7 +293,7 @@ func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
 		if isFirstOfGroup {
 			start = groupStart
 		}
-		rows = append(rows, self.itemRow(item, item.Key == chosenKey, columns))
+		rows = append(rows, self.renderItemRow(item, item.Key == chosenKey, columns))
 		if item.Key == chosenKey {
 			first, end = start, len(rows)
 		}
@@ -301,7 +301,7 @@ func (self *View) listRows(columns int, chosenKey string) ([]string, int, int) {
 	return rows, first, end
 }
 
-func (self *View) itemRow(item Item, isChosen bool, columns int) string {
+func (self *View) renderItemRow(item Item, isChosen bool, columns int) string {
 	marker := unchosenMarker
 	if isChosen {
 		marker = chosenMarker

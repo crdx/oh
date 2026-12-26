@@ -70,8 +70,8 @@ func TestGoldenNoticesArrivingMidProseKeepTheirOrderInEveryMode(t *testing.T) {
 		},
 	} {
 		arriving, landed := drawNoticesMidProse(t, name, scene)
-		passes[name+", arriving"] = func() string { return shownInLines(t, arriving, arrivingProseLines) }
-		passes[name+", landed"] = func() string { return shown(t, landed, replayColumns) }
+		passes[name+", arriving"] = func() string { return showInLines(t, arriving, arrivingProseLines) }
+		passes[name+", landed"] = func() string { return show(t, landed, replayColumns) }
 	}
 
 	compareWithGolden(t, "notice-mid-prose-modes", ".screen", passes)

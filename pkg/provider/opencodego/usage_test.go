@@ -43,7 +43,7 @@ func TestAClientWithNoUsageAddressReportsNothing(t *testing.T) {
 		t.Fatal("expected usage reporting to be unavailable without a usage address")
 	}
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil || windows != nil {
 		t.Errorf("expected no windows and no error, got %v and %v", windows, err)
 	}
@@ -101,7 +101,7 @@ func TestTheThreeGoWindowsAreReportedInOrder(t *testing.T) {
 		t.Fatal("expected usage reporting once a usage address is held")
 	}
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,7 +166,7 @@ func TestAWindowTheEndpointLeftOutIsNotReported(t *testing.T) {
 	client := newClient(t, "http://127.0.0.1:1/v1/chat/completions")
 	client.UsageURL = server.URL
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,7 +182,7 @@ func TestARefusedUsageRequestCarriesItsStatusCode(t *testing.T) {
 	client := newClient(t, "http://127.0.0.1:1/v1/chat/completions")
 	client.UsageURL = server.URL
 
-	_, err := client.UsageWindows(t.Context())
+	_, err := client.ReportUsageWindows(t.Context())
 
 	var refused *req.StatusError
 	if !errors.As(err, &refused) {
@@ -243,7 +243,7 @@ func TestEveryShapeOfUsagePayloadIsReadTheSameWay(t *testing.T) {
 			client := newClient(t, "http://127.0.0.1:1/v1/chat/completions")
 			client.UsageURL = server.URL
 
-			got, err := client.UsageWindows(t.Context())
+			got, err := client.ReportUsageWindows(t.Context())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -261,7 +261,7 @@ func TestAnUnreadableUsagePayloadIsReportedRatherThanGuessedAt(t *testing.T) {
 	client := newClient(t, "http://127.0.0.1:1/v1/chat/completions")
 	client.UsageURL = server.URL
 
-	if _, err := client.UsageWindows(t.Context()); err == nil {
+	if _, err := client.ReportUsageWindows(t.Context()); err == nil {
 		t.Error("expected the truncated payload reported")
 	}
 }
@@ -272,7 +272,7 @@ func TestASubscriptionTheKeyDoesNotHoldIsReported(t *testing.T) {
 	client := newClient(t, "http://127.0.0.1:1/v1/chat/completions")
 	client.UsageURL = server.URL
 
-	_, err := client.UsageWindows(t.Context())
+	_, err := client.ReportUsageWindows(t.Context())
 
 	refused, ok := errors.AsType[*req.StatusError](err)
 	if !ok {
@@ -306,7 +306,7 @@ func TestTheUsageRequestIsAuthorisedAndRecorded(t *testing.T) {
 	observer := &countingObserver{}
 	client.ObserveHTTP(observer)
 
-	if _, err := client.UsageWindows(t.Context()); err != nil {
+	if _, err := client.ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
@@ -327,7 +327,7 @@ type countingObserver struct {
 	requests int
 }
 
-func (self *countingObserver) Start(req.Request) req.ExchangeObserver {
+func (self *countingObserver) OnRequest(req.Request) req.ExchangeObserver {
 	self.requests++
 
 	return nil

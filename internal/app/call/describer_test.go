@@ -16,17 +16,17 @@ type echoArgs struct {
 
 func countingEcho(renderings *int) tool.Tool {
 	return tool.Implement(
-		tool.Definition{Name: "echo", Description: "echo", Schema: tool.Schema{tool.String("text", "what to say")}},
+		tool.Definition{Name: "echo", Description: "echo", Schema: tool.Schema{tool.DeclareString("text", "what to say")}},
 		func(args echoArgs) tool.CallRendering {
 			*renderings++
 			return tool.CallRendering{Subject: args.Text, Mentions: []string{"subagent:" + args.Text}}
 		},
-	).Plain(func(context.Context, echoArgs) (string, error) { return "", nil })
+	).RunPlain(func(context.Context, echoArgs) (string, error) { return "", nil })
 }
 
 func lookupOnly(known tool.Tool) call.ToolLookup {
 	return func(name string) (tool.Tool, bool) {
-		if name == known.Name() {
+		if name == known.GetName() {
 			return known, true
 		}
 		return nil, false
@@ -41,14 +41,14 @@ func TestADescriberDescribesEachDistinctCallOnce(t *testing.T) {
 	other := agent.Event{ID: "third", Name: "echo", Arguments: `{"text":"goodbye"}`}
 
 	for range 3 {
-		describer.LabelFor(hello)
+		describer.BuildLabel(hello)
 	}
-	describer.LabelFor(again)
+	describer.BuildLabel(again)
 	if renderings != 1 {
 		t.Errorf("got %d renderings, want one for a call drawn four times", renderings)
 	}
 
-	describer.LabelFor(other)
+	describer.BuildLabel(other)
 	if renderings != 2 {
 		t.Errorf("got %d renderings, want a second for different arguments", renderings)
 	}
@@ -69,9 +69,9 @@ func TestADescribedCallDrawsAsItsUncachedLabel(t *testing.T) {
 			FallbackRendering: agent.FallbackRendering{Subject: "/home/someone/project/notes.md"},
 		},
 	} {
-		want := call.LabelFor(event, getTool, workspace)
+		want := call.BuildLabel(event, getTool, workspace)
 		for draw := range 2 {
-			got := describer.LabelFor(event)
+			got := describer.BuildLabel(event)
 			if got.Render() != want.Render() {
 				t.Errorf("%s draw %d: got %q, want %q", name, draw, got.Render(), want.Render())
 			}
@@ -87,10 +87,10 @@ func TestChangingADescribedLabelLeavesTheNextDrawAlone(t *testing.T) {
 	describer := call.NewDescriber(lookupOnly(countingEcho(&renderings)), nil)
 	event := agent.Event{Name: "echo", Arguments: `{"text":"hello"}`}
 
-	first := describer.LabelFor(event)
+	first := describer.BuildLabel(event)
 	first.Mentions[0] = "changed"
 
-	if got := describer.LabelFor(event).Mentions; len(got) != 1 || got[0] != "subagent:hello" {
+	if got := describer.BuildLabel(event).Mentions; len(got) != 1 || got[0] != "subagent:hello" {
 		t.Errorf("got mentions %q, want the described call untouched", got)
 	}
 }

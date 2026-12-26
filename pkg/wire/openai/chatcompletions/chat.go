@@ -50,7 +50,7 @@ func New(
 		requests:        req.NewStreaming(req.DefaultStreamTimeout, req.DefaultStreamTimeout),
 	}
 
-	if err := client.settled(); err != nil {
+	if err := client.checkSettings(); err != nil {
 		return nil, err
 	}
 
@@ -78,8 +78,8 @@ func (self *Client) TakeStreamTimeouts(timeouts req.StreamTimeouts) {
 	self.requests.TakeStreamTimeouts(timeouts)
 }
 
-func (self *Client) IdleAfter(after time.Duration) {
-	self.requests.IdleAfter(after)
+func (self *Client) SetIdleTimeout(after time.Duration) {
+	self.requests.SetIdleTimeout(after)
 }
 
 func (self *Client) ObserveHTTP(observer req.Observer) {
@@ -87,7 +87,7 @@ func (self *Client) ObserveHTTP(observer req.Observer) {
 	self.requests.Observe(observer)
 }
 
-func (self *Client) SystemPrompt() string {
+func (self *Client) GetSystemPrompt() string {
 	return self.instructions
 }
 
@@ -102,10 +102,10 @@ func (self *Client) AddToolResults(results []agent.ToolCallResult) {
 		self.history = append(self.history, encode(message{
 			Role:       "tool",
 			ToolCallID: result.ID,
-			Content:    toolResultText(result),
+			Content:    getToolResultText(result),
 		}))
 
-		if part, isCarried := imagePart(result); isCarried {
+		if part, isCarried := buildImagePart(result); isCarried {
 			images = append(images, part)
 		}
 	}
@@ -126,7 +126,7 @@ func (self *Client) Load(messages []json.RawMessage) {
 }
 
 func (self *Client) Send(ctx context.Context, yield agent.Yield) (agent.Reply, error) {
-	stream, _, err := self.requests.Stream(ctx, self.URL, self.requestBody(), self.headers("text/event-stream"))
+	stream, _, err := self.requests.Stream(ctx, self.URL, self.buildRequestBody(), self.buildHeaders("text/event-stream"))
 	if err != nil {
 		return agent.Reply{}, err
 	}
@@ -135,24 +135,24 @@ func (self *Client) Send(ctx context.Context, yield agent.Yield) (agent.Reply, e
 	reply, err := readReply(stream, yield)
 	if err != nil {
 		if reply.hasSpoken() {
-			self.history = append(self.history, encode(reply.prose()))
+			self.history = append(self.history, encode(reply.buildProse()))
 		}
 
 		return agent.Reply{}, err
 	}
 
 	if !reply.isEmpty() {
-		self.history = append(self.history, encode(reply.message()))
+		self.history = append(self.history, encode(reply.buildMessage()))
 	}
 
-	return agent.Reply{Calls: reply.calls(), Usage: reply.usage}, nil
+	return agent.Reply{Calls: reply.listCalls(), Usage: reply.usage}, nil
 }
 
-func (self *Client) observedRequests() *req.Client {
+func (self *Client) buildObservedRequests() *req.Client {
 	return req.NewObserved(asideTimeout, self.observer)
 }
 
-func (self *Client) settled() error {
+func (self *Client) checkSettings() error {
 	for _, setting := range []struct {
 		name  string
 		value string
@@ -172,7 +172,7 @@ func (self *Client) settled() error {
 	return nil
 }
 
-func (self *Client) requestBody() request {
+func (self *Client) buildRequestBody() request {
 	messages := make([]json.RawMessage, 0, len(self.history)+1)
 	if self.instructions != "" {
 		messages = append(messages, encode(message{Role: "system", Content: self.instructions}))
@@ -198,7 +198,7 @@ func (self *Client) requestBody() request {
 	return body
 }
 
-func (self *Client) headers(accept string) http.Header {
+func (self *Client) buildHeaders(accept string) http.Header {
 	header := self.requestHeader.Clone()
 	header.Set("Accept", accept)
 	return header
@@ -275,7 +275,7 @@ func describe(tools []tool.Definition) []functionTool {
 	return describedTools
 }
 
-func ToolsText(tools []tool.Tool) string {
+func FormatTools(tools []tool.Tool) string {
 	definitions := make([]tool.Definition, len(tools))
 	for i, offeredTool := range tools {
 		definitions[i] = tool.Describe(offeredTool)
@@ -289,7 +289,7 @@ const attachmentNotice = "Image attached."
 
 const emptyOutputNotice = "No output."
 
-func toolResultText(result agent.ToolCallResult) string {
+func getToolResultText(result agent.ToolCallResult) string {
 	if result.Output != "" {
 		return result.Output
 	}
@@ -297,7 +297,7 @@ func toolResultText(result agent.ToolCallResult) string {
 	return emptyOutputNotice
 }
 
-func imagePart(result agent.ToolCallResult) (contentPart, bool) {
+func buildImagePart(result agent.ToolCallResult) (contentPart, bool) {
 	if result.Image.MediaType == "" || len(result.Image.Data) == 0 {
 		return contentPart{}, false
 	}

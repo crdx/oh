@@ -55,7 +55,7 @@ func New(getGrants func() []pathgrant.Grant) segment.Factory {
 }
 
 func (self state) Render(context segment.Context) string {
-	ladder := self.Ladder(context)
+	ladder := self.BuildLadder(context)
 	if len(ladder) == 0 {
 		return ""
 	}
@@ -63,11 +63,11 @@ func (self state) Render(context segment.Context) string {
 	return ladder[0]
 }
 
-func (self state) Ladder(segment.Context) []string {
+func (self state) BuildLadder(segment.Context) []string {
 	grants := self.getGrants()
 	paths := self.renderPaths(grants)
 
-	return fit.Shown(len(grants), func(shownCount int) []string {
+	return fit.Show(len(grants), func(shownCount int) []string {
 		return renderGroups(grants[:shownCount], paths)
 	})
 }
@@ -134,7 +134,7 @@ func renderAccess(access pathgrant.Access) string {
 		{pathgrant.WriteAccess, style.Write},
 	} {
 		if access.Has(right.access) {
-			flags.WriteString(right.render(right.access.Flags()))
+			flags.WriteString(right.render(right.access.FormatFlags()))
 		}
 	}
 

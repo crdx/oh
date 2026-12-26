@@ -65,7 +65,7 @@ func (self *pasteQuestionRig) ask(ctx context.Context) {
 
 func (self *pasteQuestionRig) press(keys ...key.Key) {
 	for _, keypress := range keys {
-		self.chat.handleKeypressAndShowInput(self.chat.inputLine, self.history, keypress)
+		self.chat.onKey(self.chat.inputLine, self.history, keypress)
 	}
 	synctest.Wait()
 	self.chat.onApprovalChange()
@@ -92,7 +92,7 @@ func TestAPasteNeverAnswersAStandingQuestion(t *testing.T) {
 		rig.press(pastedKeys("y1\rtwo\rthree")...)
 
 		rig.requireUnanswered(t)
-		if text := rig.chat.inputLine.Text(); text != "" {
+		if text := rig.chat.inputLine.GetText(); text != "" {
 			t.Errorf("the paste reached the input as %q", text)
 		}
 
@@ -113,7 +113,7 @@ func TestAPasteBegunBeforeAQuestionStillReachesTheInput(t *testing.T) {
 		rig.press(keys[3:]...)
 
 		rig.requireUnanswered(t)
-		if text := rig.chat.inputLine.Text(); text != "one\ntwo" {
+		if text := rig.chat.inputLine.GetText(); text != "one\ntwo" {
 			t.Errorf("got input %q, want the whole paste", text)
 		}
 
@@ -141,7 +141,7 @@ func TestAPasteOutlivingItsQuestionIsStillDiscarded(t *testing.T) {
 		if rig.chat.approvals.IsStanding() {
 			t.Error("the withdrawn question still stands")
 		}
-		if text := rig.chat.inputLine.Text(); text != "" {
+		if text := rig.chat.inputLine.GetText(); text != "" {
 			t.Errorf("the rest of the paste reached the input as %q", text)
 		}
 	})
@@ -177,10 +177,10 @@ func TestAPasteGoesIntoTheFieldBeingEdited(t *testing.T) {
 				rig.requireUnanswered(t)
 				rig.press(key.Key{Code: key.Escape})
 
-				if message := rig.chat.approvals.Broker.Current().Prompt.Fields[0].Value; message != "hello one\ntwo" {
+				if message := rig.chat.approvals.Broker.GetCurrent().Prompt.Fields[0].Value; message != "hello one\ntwo" {
 					t.Errorf("got field %q, want the paste", message)
 				}
-				if text := rig.chat.inputLine.Text(); text != "" {
+				if text := rig.chat.inputLine.GetText(); text != "" {
 					t.Errorf("the paste reached the input as %q", text)
 				}
 			})
@@ -204,12 +204,12 @@ func TestAPasteOutlivingTheFieldItWentIntoIsDiscarded(t *testing.T) {
 		synctest.Wait()
 		rig.chat.onApprovalChange()
 		rig.press(keys[3:]...)
-		if text := rig.chat.inputLine.Text(); text != "" {
+		if text := rig.chat.inputLine.GetText(); text != "" {
 			t.Errorf("the rest of the paste reached the input as %q", text)
 		}
 
 		rig.press(key.Key{Code: key.Rune, Value: 'x'})
-		if text := rig.chat.inputLine.Text(); text != "x" {
+		if text := rig.chat.inputLine.GetText(); text != "x" {
 			t.Errorf("got input %q, want typing to reach it again", text)
 		}
 	})

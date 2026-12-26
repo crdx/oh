@@ -24,8 +24,8 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 			Name:        "write",
 			Description: "write a file, creating it or overwriting it (read it first)",
 			Schema: tool.Schema{
-				tool.String("path", "file"),
-				tool.String("content", "full contents"),
+				tool.DeclareString("path", "file"),
+				tool.DeclareString("content", "full contents"),
 			},
 		},
 		Describe,
@@ -35,7 +35,7 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 		}
 		output, metrics, err := exec(ctx, root, snapshots, args)
 		if err != nil {
-			return output, metrics, stop.ErrorFrom(ctx, "the write", err)
+			return output, metrics, stop.BuildErrorFrom(ctx, "the write", err)
 		}
 		return output, metrics, nil
 	})
@@ -67,7 +67,7 @@ func exec(ctx context.Context, root *file.Root, snapshots *file.Snapshots, args 
 	}
 
 	if ctx.Err() != nil {
-		return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the write")
+		return "", tool.ToolCallMetrics{}, stop.BuildError(ctx, "the write")
 	}
 	if directory := filepath.Dir(name); directory != "." {
 		if err := root.MkdirAll(directory, 0o755); err != nil {
@@ -75,7 +75,7 @@ func exec(ctx context.Context, root *file.Root, snapshots *file.Snapshots, args 
 		}
 	}
 	if ctx.Err() != nil {
-		return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the write")
+		return "", tool.ToolCallMetrics{}, stop.BuildError(ctx, "the write")
 	}
 
 	writtenContent := []byte(args.Content)

@@ -12,7 +12,7 @@ import (
 
 const Name = "lookup"
 
-var ErrWithheld = tool.Refused("lookup access not granted").Guide("The user can grant it with ctrl+x l.")
+var ErrWithheld = tool.BuildRefusal("lookup access not granted").Guide("The user can grant it with ctrl+x l.")
 
 type Args struct {
 	Query  string `json:"query"`
@@ -33,8 +33,8 @@ func New(
 			Name:        Name,
 			Description: "search the web using OpenAI and return a cited answer",
 			Schema: tool.Schema{
-				tool.String("query", "web lookup query"),
-				tool.Intent("what you are finding out", "Finding the newest Go release notes"),
+				tool.DeclareString("query", "web lookup query"),
+				tool.DeclareIntent("what you are finding out", "Finding the newest Go release notes"),
 			},
 		},
 		Describe,
@@ -54,7 +54,7 @@ func New(
 
 			output, err := searcher.Search(ctx, args.Query)
 			if err != nil {
-				err = stop.ErrorFrom(ctx, "the search", err)
+				err = stop.BuildErrorFrom(ctx, "the search", err)
 				if output == "" {
 					return "", tool.ToolCallMetrics{}, err
 				}
@@ -63,7 +63,7 @@ func New(
 				return output, tool.GetMetrics(output), err
 			}
 			if ctx.Err() != nil {
-				failure := stop.Error(ctx, "the search")
+				failure := stop.BuildError(ctx, "the search")
 				if output == "" {
 					return "", tool.ToolCallMetrics{}, failure
 				}
@@ -82,7 +82,7 @@ func New(
 }
 
 func Describe(args Args) tool.CallRendering {
-	return tool.CallRendering{Kind: Name, Subject: args.Query, Intent: tool.SpokenIntent(args.Intent)}
+	return tool.CallRendering{Kind: Name, Subject: args.Query, Intent: tool.FormatSpokenIntent(args.Intent)}
 }
 
 func validate(args Args) error {

@@ -40,7 +40,7 @@ func TestFindRunsInTheForegroundOrBackground(t *testing.T) {
 					Tool:  searched.tool(t, sessionGoldenTool{Name: findToolName}),
 					delay: test.delay,
 				}
-				tools, err := backgroundTools([]tool.Tool{finder, task.New(manager)}, backgroundOptions{
+				tools, err := buildBackgroundTools([]tool.Tool{finder, task.New(manager)}, backgroundOptions{
 					settings: settings,
 					manager:  manager,
 					policyFor: func(string) func(context.Context, string) (any, error) {

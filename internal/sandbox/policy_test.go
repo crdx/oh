@@ -18,19 +18,19 @@ func rightsFor(grants []grant, path string) (uint64, bool) {
 }
 
 func TestAPolicyIsWritableOnlyBeyondItsScratch(t *testing.T) {
-	if (Policy{}).Writable() {
+	if (Policy{}).IsWritable() {
 		t.Error("a policy granting nothing was called writable")
 	}
-	if (Policy{Write: []string{TmpDir}}).Writable() {
+	if (Policy{Write: []string{TmpDir}}).IsWritable() {
 		t.Error("a policy granting only its scratch was called writable")
 	}
-	if !(Policy{Write: []string{TmpDir, "/elsewhere"}}).Writable() {
+	if !(Policy{Write: []string{TmpDir, "/elsewhere"}}).IsWritable() {
 		t.Error("a policy granting a path of its own was not called writable")
 	}
 }
 
 func TestEveryPolicyGrantsWhatACommandNeedsToStart(t *testing.T) {
-	grants := Policy{}.grants()
+	grants := Policy{}.listGrants()
 
 	for _, path := range []string{"/usr", "/lib", "/etc/passwd", "/dev/null"} {
 		rights, granted := rightsFor(grants, path)
@@ -58,7 +58,7 @@ func TestEveryPolicyGrantsWhatACommandNeedsToStart(t *testing.T) {
 }
 
 func TestEveryPolicyCanReadSystemFontConfiguration(t *testing.T) {
-	rights, granted := rightsFor(Policy{}.grants(), "/etc/fonts")
+	rights, granted := rightsFor(Policy{}.listGrants(), "/etc/fonts")
 	if !granted {
 		t.Fatal("system font configuration was not granted")
 	}
@@ -72,7 +72,7 @@ func TestOnlyTheNamedWritablePathsResolveUnixSockets(t *testing.T) {
 		Read:    []string{"/read"},
 		Write:   []string{TmpDir, "/workspace"},
 		Sockets: []string{TmpDir},
-	}.grants()
+	}.listGrants()
 
 	if rights, _ := rightsFor(grants, TmpDir); rights&accessResolveUnix == 0 {
 		t.Error("the scratch cannot resolve a socket a command of its own made")
@@ -86,12 +86,12 @@ func TestOnlyTheNamedWritablePathsResolveUnixSockets(t *testing.T) {
 }
 
 func TestASocketPathThatIsNotWritableIsRefused(t *testing.T) {
-	err := (Policy{Write: []string{TmpDir}, Sockets: []string{"/elsewhere"}}).sane()
+	err := (Policy{Write: []string{TmpDir}, Sockets: []string{"/elsewhere"}}).checkSane()
 	if err == nil || !strings.Contains(err.Error(), "not writable") {
 		t.Errorf("got %v, want a socket path outside the writable ones refused", err)
 	}
 
-	if err := (Policy{Write: []string{TmpDir}, Sockets: []string{TmpDir}}).sane(); err != nil {
+	if err := (Policy{Write: []string{TmpDir}, Sockets: []string{TmpDir}}).checkSane(); err != nil {
 		t.Errorf("got %v, want a writable socket path accepted", err)
 	}
 }
@@ -101,7 +101,7 @@ func TestWhatAPolicyNamesIsGrantedWithTheRightsItAsked(t *testing.T) {
 		Read:  []string{"/named-read"},
 		Exec:  []string{"/named-exec"},
 		Write: []string{"/named-write"},
-	}.grants()
+	}.listGrants()
 
 	for path, want := range map[string]uint64{
 		"/named-read":  rightsRead,
@@ -120,7 +120,7 @@ func TestWhatAPolicyNamesIsGrantedWithTheRightsItAsked(t *testing.T) {
 }
 
 func TestEveryPolicyGrantsTheProcessInformationOfItsOwnNamespace(t *testing.T) {
-	rights, granted := rightsFor(Policy{}.grants(), processFilesystemPath)
+	rights, granted := rightsFor(Policy{}.listGrants(), processFilesystemPath)
 	if !granted {
 		t.Fatal("a private process filesystem was not granted")
 	}
@@ -130,7 +130,7 @@ func TestEveryPolicyGrantsTheProcessInformationOfItsOwnNamespace(t *testing.T) {
 }
 
 func TestEveryPolicyGrantsPseudoterminals(t *testing.T) {
-	grants := Policy{}.grants()
+	grants := Policy{}.listGrants()
 	for _, path := range []string{"/dev/ptmx", "/dev/pts"} {
 		rights, granted := rightsFor(grants, path)
 		if !granted {
@@ -144,14 +144,14 @@ func TestEveryPolicyGrantsPseudoterminals(t *testing.T) {
 }
 
 func TestEveryPolicyGrantsItsPrivateSharedMemory(t *testing.T) {
-	rights, granted := rightsFor(Policy{}.grants(), SharedMemoryPath)
+	rights, granted := rightsFor(Policy{}.listGrants(), SharedMemoryPath)
 	if !granted {
 		t.Fatal("private shared memory was not granted")
 	}
 	if rights != rightsWrite {
 		t.Errorf("private shared memory got rights %#x, want it writable", rights)
 	}
-	if !slices.Contains(RuntimeWritablePaths(), SharedMemoryPath) {
+	if !slices.Contains(ListRuntimeWritablePaths(), SharedMemoryPath) {
 		t.Error("private shared memory is granted but not listed among the runtime grants")
 	}
 }
@@ -167,7 +167,7 @@ func TestOnlyExplicitlyOptionalPolicyPathsMayBeMissing(t *testing.T) {
 		Read:          []string{"/required-read", "/optional-read"},
 		OptionalPaths: []string{"/optional-read"},
 	}
-	for _, granted := range policy.grants() {
+	for _, granted := range policy.listGrants() {
 		switch granted.path {
 		case "/required-read":
 			if granted.isOptional {
@@ -199,7 +199,7 @@ func TestMountAccessFollowsNestedPolicyRefinements(t *testing.T) {
 		{path: "/work/held/open", isReadOnly: false},
 		{path: "/work/held/open/closed", isReadOnly: true},
 	}
-	if got := policy.mountRefinements(); !slices.Equal(got, want) {
+	if got := policy.listMountRefinements(); !slices.Equal(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 }
@@ -207,7 +207,7 @@ func TestMountAccessFollowsNestedPolicyRefinements(t *testing.T) {
 func TestAnExactWriteGrantWinsOverAReadGrant(t *testing.T) {
 	policy := Policy{Read: []string{"/work/held"}, Write: []string{"/work", "/work/held"}}
 	want := []mountRefinement{{path: "/work", isReadOnly: false}}
-	if got := policy.mountRefinements(); !slices.Equal(got, want) {
+	if got := policy.listMountRefinements(); !slices.Equal(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 }
@@ -221,7 +221,7 @@ func TestOnlyAWriteGrantOpensAMountForWriting(t *testing.T) {
 		{path: "/work", isReadOnly: false},
 		{path: "/scratch", isReadOnly: false},
 	}
-	if got := policy.mountRefinements(); !slices.Equal(got, want) {
+	if got := policy.listMountRefinements(); !slices.Equal(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 }
@@ -271,7 +271,7 @@ func TestTheScratchStaysWritableAtItsOwnPathWhereThatIsReachable(t *testing.T) {
 			want:   []string{"/work"},
 		},
 	} {
-		if got := test.policy.writableMountPaths(); !slices.Equal(got, test.want) {
+		if got := test.policy.listWritableMountPaths(); !slices.Equal(got, test.want) {
 			t.Errorf("%s: got %q, want %q", test.name, got, test.want)
 		}
 	}
@@ -287,7 +287,7 @@ func TestAReadGrantInsideTheScratchStaysWritableWithIt(t *testing.T) {
 		{path: TmpDir, isReadOnly: false},
 		{path: "/state/farm/session", isReadOnly: false},
 	}
-	if got := policy.mountRefinements(); !slices.Equal(got, want) {
+	if got := policy.listMountRefinements(); !slices.Equal(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 }
@@ -300,7 +300,7 @@ func TestAWriteGrantIsCoveredByTheNearestGrantAboveIt(t *testing.T) {
 		"/home/user/disk/project": "/home/user",
 		"/home/username":          rootPath,
 	} {
-		got, isCovered := coveringPath(paths, path)
+		got, isCovered := findCoveringPath(paths, path)
 		if got != want || isCovered != (want != "") {
 			t.Errorf("got %q and %t for %q, want %q", got, isCovered, path, want)
 		}
@@ -309,12 +309,12 @@ func TestAWriteGrantIsCoveredByTheNearestGrantAboveIt(t *testing.T) {
 
 func TestEveryWriteGrantIsReopenedThoughAnotherCoversIt(t *testing.T) {
 	policy := Policy{Write: []string{rootPath, TmpDir, "/home/user", "/home/user/disk"}}
-	if got := policy.writableMountPaths(); !slices.Equal(got, policy.Write) {
+	if got := policy.listWritableMountPaths(); !slices.Equal(got, policy.Write) {
 		t.Errorf("got %q, want every write grant reopened", got)
 	}
 
 	want := []mountRefinement{{path: rootPath, isReadOnly: false}}
-	if got := policy.mountRefinements(); !slices.Equal(got, want) {
+	if got := policy.listMountRefinements(); !slices.Equal(got, want) {
 		t.Errorf("got %#v, want only / bound", got)
 	}
 }
@@ -323,23 +323,23 @@ func TestAPathTheMachineLacksIsNamedOnceAndOnlyWhenItIsRequired(t *testing.T) {
 	directory := t.TempDir()
 	absent := filepath.Join(directory, "nowhere")
 
-	missing := Policy{Read: []string{absent, directory}}.missingPaths()
+	missing := Policy{Read: []string{absent, directory}}.listMissingPaths()
 	if !slices.Equal(missing, []string{absent}) {
 		t.Errorf("got %v, want only the path that is not there", missing)
 	}
 
 	optional := Policy{Read: []string{absent}, OptionalPaths: []string{absent}}
-	if missing := optional.missingPaths(); len(missing) != 0 {
+	if missing := optional.listMissingPaths(); len(missing) != 0 {
 		t.Errorf("got %v, want the optional missing path accepted", missing)
 	}
 
-	if missing := (Policy{Read: []string{directory}}).missingPaths(); len(missing) != 0 {
+	if missing := (Policy{Read: []string{directory}}).listMissingPaths(); len(missing) != 0 {
 		t.Errorf("got %v, want a policy naming what exists to be accepted", missing)
 	}
 }
 
 func TestAnOptionalPathMustAlsoBeGranted(t *testing.T) {
-	err := (Policy{OptionalPaths: []string{"/not-granted"}}).sane()
+	err := (Policy{OptionalPaths: []string{"/not-granted"}}).checkSane()
 	if err == nil || !strings.Contains(err.Error(), "is optional but is not granted") {
 		t.Errorf("got %v, want an ungranted optional path refused", err)
 	}

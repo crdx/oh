@@ -104,14 +104,14 @@ func TestABackgroundCallRunsUntilItIsStopped(t *testing.T) {
 		}
 		time.Sleep(time.Hour)
 		synctest.Wait()
-		if snapshot, err := manager.Status("one"); err != nil || snapshot.State != tasks.Running {
+		if snapshot, err := manager.GetStatus("one"); err != nil || snapshot.State != tasks.Running {
 			t.Fatalf("the task was %s after an hour, failure %v", snapshot.State, err)
 		}
 		if err := manager.Stop("one", "user stopped it"); err != nil {
 			t.Fatal(err)
 		}
 		synctest.Wait()
-		if snapshot, err := manager.Status("one"); err != nil || snapshot.State != tasks.Stopped {
+		if snapshot, err := manager.GetStatus("one"); err != nil || snapshot.State != tasks.Stopped {
 			t.Errorf("the stopped task was %s, failure %v", snapshot.State, err)
 		}
 	})
@@ -135,7 +135,7 @@ func TestCancellingTheTurnBeforeHandoffStopsTheTask(t *testing.T) {
 			t.Errorf("cancel returned background %t, failure %v", isBackground, err)
 		}
 		synctest.Wait()
-		if snapshot, err := manager.Status("one"); err != nil || snapshot.State != tasks.Stopped {
+		if snapshot, err := manager.GetStatus("one"); err != nil || snapshot.State != tasks.Stopped {
 			t.Errorf("cancel left %+v, %v, want the stopped task", snapshot, err)
 		}
 		if conclusions := manager.Drain(); len(conclusions) != 0 {
@@ -180,7 +180,7 @@ func TestApprovalTimeDoesNotConsumeForegroundOrBackgroundAllowance(t *testing.T)
 		}
 		time.Sleep(time.Hour)
 		synctest.Wait()
-		if snapshot, err := manager.Status("one"); err != nil || snapshot.State != tasks.Running {
+		if snapshot, err := manager.GetStatus("one"); err != nil || snapshot.State != tasks.Running {
 			t.Fatalf("the task was %s after an hour, failure %v", snapshot.State, err)
 		}
 		if err := manager.Stop("one", "user stopped it"); err != nil {
@@ -253,11 +253,11 @@ func TestAWaitedOnTaskOutlastsTheFinishedTaskLimitUntilReleased(t *testing.T) {
 			}
 		}
 		synctest.Wait()
-		if _, err := manager.Status("one"); err != nil {
+		if _, err := manager.GetStatus("one"); err != nil {
 			t.Errorf("the limit removed a held task: %v", err)
 		}
 		release()
-		if _, err := manager.Status("one"); err == nil {
+		if _, err := manager.GetStatus("one"); err == nil {
 			t.Error("the limit kept a released task beyond its count")
 		}
 	})
@@ -286,7 +286,7 @@ func TestStopWhereStopsOnlyTasksWhosePolicyMatches(t *testing.T) {
 		if len(names) != 1 || names[0] != "a" {
 			t.Fatalf("stopped %v, want [a]", names)
 		}
-		snapshot, err := manager.Status("a")
+		snapshot, err := manager.GetStatus("a")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -295,14 +295,14 @@ func TestStopWhereStopsOnlyTasksWhosePolicyMatches(t *testing.T) {
 		}
 		close(release)
 		synctest.Wait()
-		snapshot, err = manager.Status("a")
+		snapshot, err = manager.GetStatus("a")
 		if err != nil {
 			t.Fatal(err)
 		}
 		if snapshot.State != tasks.Stopped {
 			t.Errorf("stopped task is %s, want %s", snapshot.State, tasks.Stopped)
 		}
-		if snapshotB, err := manager.Status("b"); err != nil || snapshotB.State != tasks.Done {
+		if snapshotB, err := manager.GetStatus("b"); err != nil || snapshotB.State != tasks.Done {
 			t.Errorf("unmatched task is %s (%v), want %s", snapshotB.State, err, tasks.Done)
 		}
 	})
@@ -393,12 +393,12 @@ func TestRestoringTasksStopsOutstandingWorkAndRetainsCompletedRuns(t *testing.T)
 		t.Errorf("interrupted %v", interrupted)
 	}
 	for _, id := range interrupted {
-		snapshot, err := manager.Status(id)
+		snapshot, err := manager.GetStatus(id)
 		if err != nil || snapshot.State != tasks.Stopped || snapshot.IsRespawning {
 			t.Errorf("%s restored as %+v, %v", id, snapshot, err)
 		}
 	}
-	if snapshot, err := manager.Status("bash-12"); err != nil || snapshot.State != tasks.Done || snapshot.Output != "saved" {
+	if snapshot, err := manager.GetStatus("bash-12"); err != nil || snapshot.State != tasks.Done || snapshot.Output != "saved" {
 		t.Errorf("finished task changed on restore: %+v, %v", snapshot, err)
 	}
 	snapshot, err := manager.Start(t.Context(), "", "bash", true, false, func(context.Context) (tool.ToolCallResult, error) {
@@ -443,7 +443,7 @@ func TestARespawnPreservesThePreviousRunOutcome(t *testing.T) {
 			t.Fatal(err)
 		}
 		<-secondStarted
-		snapshot, err := manager.Status("one")
+		snapshot, err := manager.GetStatus("one")
 		if err != nil || len(snapshot.Previous) == 0 || snapshot.Previous[0].Output != "first output" {
 			t.Errorf("previous output missing: %+v, %v", snapshot, err)
 		}
@@ -465,7 +465,7 @@ func TestABackgroundTaskSignalsItsStartBeforeTheTurnEnds(t *testing.T) {
 			t.Fatal(err)
 		}
 		select {
-		case <-manager.Changes():
+		case <-manager.GetChanges():
 		default:
 			t.Fatal("the background task start was not reported")
 		}
@@ -485,7 +485,7 @@ func TestABackgroundTaskReportsACompleteOutputLineAsActivity(t *testing.T) {
 		secondLine := make(chan struct{})
 		secondLineWritten := make(chan struct{})
 		_, err := manager.Start(t.Context(), "one", "bash", true, false, func(ctx context.Context) (tool.ToolCallResult, error) {
-			output := tool.LiveOutput(ctx)
+			output := tool.GetLiveOutput(ctx)
 			_, _ = output.Write([]byte("partial"))
 			close(partialWritten)
 			<-completeLine
@@ -501,36 +501,36 @@ func TestABackgroundTaskReportsACompleteOutputLineAsActivity(t *testing.T) {
 			t.Fatal(err)
 		}
 		<-partialWritten
-		<-manager.Changes()
-		if snapshot, err := manager.Status("one"); err != nil || !snapshot.ActivityAt.IsZero() {
+		<-manager.GetChanges()
+		if snapshot, err := manager.GetStatus("one"); err != nil || !snapshot.ActivityAt.IsZero() {
 			t.Fatalf("partial output recorded activity: %+v, %v", snapshot, err)
 		}
 
 		close(completeLine)
 		<-lineWritten
-		snapshot, err := manager.Status("one")
+		snapshot, err := manager.GetStatus("one")
 		if err != nil || snapshot.ActivityAt.IsZero() {
 			t.Fatalf("a complete output line did not record activity: %+v, %v", snapshot, err)
 		}
 		select {
-		case <-manager.Activity():
+		case <-manager.GetActivity():
 		default:
 			t.Fatal("task activity did not request a redraw")
 		}
 		select {
-		case <-manager.Changes():
+		case <-manager.GetChanges():
 			t.Fatal("task activity reported a state change")
 		default:
 		}
 
 		close(secondLine)
 		<-secondLineWritten
-		afterSecondLine, err := manager.Status("one")
+		afterSecondLine, err := manager.GetStatus("one")
 		if err != nil || !afterSecondLine.ActivityAt.Equal(snapshot.ActivityAt) {
 			t.Fatalf("activity inside the same burst flashed again: %+v, %v", afterSecondLine, err)
 		}
 		select {
-		case <-manager.Activity():
+		case <-manager.GetActivity():
 			t.Fatal("activity inside the same burst requested another redraw")
 		default:
 		}
@@ -575,7 +575,7 @@ func TestCancellationBeforeTheBackgroundReceiptStopsTheTask(t *testing.T) {
 			t.Errorf("a cancelled call received a background receipt: %v, %t", err, isBackground)
 		}
 		synctest.Wait()
-		if snapshot, err := manager.Status("one"); err != nil || snapshot.State != tasks.Stopped {
+		if snapshot, err := manager.GetStatus("one"); err != nil || snapshot.State != tasks.Stopped {
 			t.Errorf("the cancelled background task did not stop: %+v, %v", snapshot, err)
 		}
 	})
@@ -699,7 +699,7 @@ func TestEveryStateIsSpokenWithoutUnderscores(t *testing.T) {
 		tasks.TimedOut: "timed out",
 		tasks.Stopped:  "stopped",
 	} {
-		if got := state.Spoken(); got != want {
+		if got := state.FormatSpoken(); got != want {
 			t.Errorf("%s is spoken as %q, want %q", state, got, want)
 		}
 	}

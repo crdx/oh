@@ -10,7 +10,7 @@ import (
 )
 
 func TestTheSocketFilterAllowsOnlyNamespacedNetworking(t *testing.T) {
-	target, err := architecture()
+	target, err := resolveArchitecture()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +57,7 @@ func TestTheSocketFilterAllowsOnlyNamespacedNetworking(t *testing.T) {
 }
 
 func TestTheSyscallFilterAllowsProcessSessions(t *testing.T) {
-	target, err := architecture()
+	target, err := resolveArchitecture()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +164,7 @@ func evaluate(filter []unix.SockFilter, arch uint32, number uint32, arguments ..
 }
 
 func TestTheFilterMakesIOUringUnavailable(t *testing.T) {
-	target, err := architecture()
+	target, err := resolveArchitecture()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -251,7 +251,7 @@ func requireNoOuterSocketFilter(t *testing.T, families ...int) {
 }
 
 func TestTheFilterRefusesOnlyMountNamespacesThatCanLeaveAMountBehind(t *testing.T) {
-	target, err := architecture()
+	target, err := resolveArchitecture()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -286,7 +286,7 @@ func TestTheFilterRefusesOnlyMountNamespacesThatCanLeaveAMountBehind(t *testing.
 }
 
 func TestTheFilterRefusesFlagsItHasNotReviewed(t *testing.T) {
-	target, err := architecture()
+	target, err := resolveArchitecture()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -319,7 +319,7 @@ func TestTheFilterRefusesFlagsItHasNotReviewed(t *testing.T) {
 }
 
 func TestTheFilterRefusesSyscallsNewerThanItHasReviewed(t *testing.T) {
-	target, err := architecture()
+	target, err := resolveArchitecture()
 	if err != nil {
 		t.Fatal(err)
 	}

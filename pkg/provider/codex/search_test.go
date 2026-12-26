@@ -27,7 +27,7 @@ func TestSearchUsesTheCodexBackendAndAuthHeaders(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client, err := codex.NewSearch(codex.Static("token", "account"), "gpt-5.4-mini")
+	client, err := codex.NewSearch(codex.BuildStatic("token", "account"), "gpt-5.4-mini")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,7 @@ func TestSearchReportsStreamFailures(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client, err := codex.NewSearch(codex.Static("token", "account"), "gpt-5.4-mini")
+	client, err := codex.NewSearch(codex.BuildStatic("token", "account"), "gpt-5.4-mini")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,12 +132,12 @@ func TestSearchOutlastsASlowButTalkativeAnswer(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client, err := codex.NewSearch(codex.Static("token", "account"), "gpt-5.4-mini")
+	client, err := codex.NewSearch(codex.BuildStatic("token", "account"), "gpt-5.4-mini")
 	if err != nil {
 		t.Fatal(err)
 	}
 	client.URL = server.URL
-	client.IdleAfter(idleAfter)
+	client.SetIdleTimeout(idleAfter)
 
 	output, err := client.Search(t.Context(), "weather")
 	if err != nil {
@@ -163,12 +163,12 @@ func TestSearchEndsAnAnswerThatGoesQuiet(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client, err := codex.NewSearch(codex.Static("token", "account"), "gpt-5.4-mini")
+	client, err := codex.NewSearch(codex.BuildStatic("token", "account"), "gpt-5.4-mini")
 	if err != nil {
 		t.Fatal(err)
 	}
 	client.URL = server.URL
-	client.IdleAfter(idleAfter)
+	client.SetIdleTimeout(idleAfter)
 
 	_, err = client.Search(t.Context(), "weather")
 
@@ -182,7 +182,7 @@ func TestSearchEndsAnAnswerThatGoesQuiet(t *testing.T) {
 }
 
 func TestSearchRequiresAModel(t *testing.T) {
-	if client, err := codex.NewSearch(codex.Static("token", "account"), ""); err == nil || client != nil {
+	if client, err := codex.NewSearch(codex.BuildStatic("token", "account"), ""); err == nil || client != nil {
 		t.Errorf("got client %#v and error %v", client, err)
 	}
 }

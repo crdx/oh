@@ -5,11 +5,11 @@ import (
 	"path/filepath"
 )
 
-func StatePath(parts ...string) string {
+func BuildStatePath(parts ...string) string {
 	return resolve("XDG_STATE_HOME", filepath.Join(".local", "state"), parts)
 }
 
-func ConfigPath(parts ...string) string {
+func BuildConfigPath(parts ...string) string {
 	return resolve("XDG_CONFIG_HOME", ".config", parts)
 }
 

@@ -47,7 +47,7 @@ func applyLimits(policy Policy) error {
 	return nil
 }
 
-func namedPathSane(path string) error {
+func checkNamedPath(path string) error {
 	if !filepath.IsAbs(path) {
 		return fmt.Errorf("%q is not an absolute path, so it names nothing to grant", path)
 	}
@@ -63,7 +63,7 @@ func namedPathSane(path string) error {
 	return nil
 }
 
-func (self Policy) namedPathsSane() error {
+func (self Policy) checkNamedPaths() error {
 	paths := slices.Concat(self.DenyPaths, self.Read, self.Write, self.Exec, self.Sockets, self.ParentWritable)
 
 	if self.TmpDir != "" {
@@ -74,7 +74,7 @@ func (self Policy) namedPathsSane() error {
 	}
 
 	for _, path := range paths {
-		if err := namedPathSane(path); err != nil {
+		if err := checkNamedPath(path); err != nil {
 			return err
 		}
 	}
@@ -82,12 +82,12 @@ func (self Policy) namedPathsSane() error {
 	return nil
 }
 
-func (self Policy) sane() error {
-	if err := self.namedPathsSane(); err != nil {
+func (self Policy) checkSane() error {
+	if err := self.checkNamedPaths(); err != nil {
 		return err
 	}
 	if self.ScratchParent != "" {
-		if name, ok := pathutil.RelativeTo(self.ScratchParent, self.TmpDir); !ok || name == "." {
+		if name, ok := pathutil.ResolveRelativeTo(self.ScratchParent, self.TmpDir); !ok || name == "." {
 			return fmt.Errorf("scratch %s must be beneath its parent %s", self.TmpDir, self.ScratchParent)
 		}
 	}
@@ -96,7 +96,7 @@ func (self Policy) sane() error {
 			return fmt.Errorf("invalid deny entry %q: %w", entry, err)
 		}
 		if filepath.IsAbs(entry) {
-			if err := namedPathSane(entry); err != nil {
+			if err := checkNamedPath(entry); err != nil {
 				return err
 			}
 		}
@@ -131,10 +131,10 @@ func (self Policy) sane() error {
 		}
 	}
 
-	return self.reachable()
+	return self.checkReachable()
 }
 
-func (self Policy) reachable() error {
+func (self Policy) checkReachable() error {
 	if self.TmpDir == "" {
 		return nil
 	}
@@ -144,7 +144,7 @@ func (self Policy) reachable() error {
 			continue
 		}
 
-		if _, isCovered := pathutil.RelativeTo(TmpDir, path); isCovered {
+		if _, isCovered := pathutil.ResolveRelativeTo(TmpDir, path); isCovered {
 			return fmt.Errorf("a scratch at %s covers %s, which is granted but unreachable", TmpDir, path)
 		}
 	}

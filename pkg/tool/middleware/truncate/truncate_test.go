@@ -67,7 +67,7 @@ func newToolBuilder(t *testing.T) tool.Builder[Args] {
 		tool.Definition{
 			Name:        "generate",
 			Description: "generate output",
-			Schema:      tool.Schema{tool.Integer("size", "how many lines to generate")},
+			Schema:      tool.Schema{tool.DeclareInteger("size", "how many lines to generate")},
 		},
 		func(args Args) tool.CallRendering {
 			return tool.CallRendering{Subject: "generate", Qualifier: ""}
@@ -76,7 +76,7 @@ func newToolBuilder(t *testing.T) tool.Builder[Args] {
 }
 
 func buildTool(builder tool.Builder[Args]) tool.Tool {
-	return builder.Plain(func(_ context.Context, args Args) (string, error) {
+	return builder.RunPlain(func(_ context.Context, args Args) (string, error) {
 		return strings.Repeat("a line of text\n", args.Size), nil
 	})
 }
@@ -111,7 +111,7 @@ func TestStatisticsPassThroughTheOutputCap(t *testing.T) {
 		return "done", tool.ToolCallMetrics{Kind: tool.MetricRead, Lines: 3, Bytes: 12}, nil
 	})
 
-	call, err := truncate.Tool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{}`)
+	call, err := truncate.WrapTool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestTruncatedStatisticsReportReturnedAndTotalOutput(t *testing.T) {
 		return whole, tool.ToolCallMetrics{Kind: tool.MetricResources}, nil
 	})
 
-	call, err := truncate.Tool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{}`)
+	call, err := truncate.WrapTool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,7 +172,7 @@ func TestAnAttachedImagePassesThroughTheOutputCap(t *testing.T) {
 		}, nil
 	})
 
-	call, err := truncate.Tool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{}`)
+	call, err := truncate.WrapTool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +187,7 @@ func TestAnAttachedImagePassesThroughTheOutputCap(t *testing.T) {
 }
 
 func TestOutputThatFitsIsLeftAlone(t *testing.T) {
-	output := truncate.Output("hello\n", truncate.NewLimit(limitBytes), temporarySaver(t))
+	output := truncate.TruncateOutput("hello\n", truncate.NewLimit(limitBytes), temporarySaver(t))
 
 	if output != "hello\n" {
 		t.Errorf("expected the output untouched, got %q", output)
@@ -197,7 +197,7 @@ func TestOutputThatFitsIsLeftAlone(t *testing.T) {
 func TestTheLimitItIsGivenIsTheOneItCutsAt(t *testing.T) {
 	whole := strings.Repeat("a line of text\n", 4000)
 
-	output := truncate.Output(whole, truncate.NewLimit(2*1024), temporarySaver(t))
+	output := truncate.TruncateOutput(whole, truncate.NewLimit(2*1024), temporarySaver(t))
 
 	if !strings.Contains(output, "[truncated: kept the first 509B and the last 1.01K of 58.6K;") {
 		t.Errorf("expected the cut at the limit it was given, got %q", output)
@@ -211,7 +211,7 @@ func TestOutputTooBigIsCutAndSaved(t *testing.T) {
 
 	whole := strings.Repeat("a line of text\n", 4000)
 
-	output := truncate.Output(whole, limit, save)
+	output := truncate.TruncateOutput(whole, limit, save)
 
 	if len(output) > limitBytes+300 {
 		t.Errorf("expected the output to be capped, got %d bytes", len(output))
@@ -250,7 +250,7 @@ func TestOutputTooBigNamesTheOmittedLines(t *testing.T) {
 		fmt.Fprintf(&whole, "line %d\n", number)
 	}
 
-	output := truncate.Output(whole.String(), truncate.NewLimit(limitBytes), newSaver(t, directory))
+	output := truncate.TruncateOutput(whole.String(), truncate.NewLimit(limitBytes), newSaver(t, directory))
 
 	shown, rest, isCut := strings.Cut(output, "\n\n[")
 	if !isCut {
@@ -280,7 +280,7 @@ func TestOutputTooBigNamesTheOmittedLines(t *testing.T) {
 }
 
 func TestOutputCutWithinALineNamesNoLines(t *testing.T) {
-	output := truncate.Output(strings.Repeat("x", 3*limitBytes), truncate.NewLimit(limitBytes), temporarySaver(t))
+	output := truncate.TruncateOutput(strings.Repeat("x", 3*limitBytes), truncate.NewLimit(limitBytes), temporarySaver(t))
 
 	if !strings.Contains(output, "; full output in ") || strings.Contains(output, "omitted") {
 		t.Errorf("expected the notice to name the file and no lines, got %q", output[limitBytes/4:limitBytes/4+400])
@@ -290,7 +290,7 @@ func TestOutputCutWithinALineNamesNoLines(t *testing.T) {
 func TestOutputTooBigNamesNoFileWhenNothingSavesIt(t *testing.T) {
 	whole := strings.Repeat("a line of text\n", 4000)
 
-	output := truncate.Output(whole, truncate.NewLimit(limitBytes), nil)
+	output := truncate.TruncateOutput(whole, truncate.NewLimit(limitBytes), nil)
 
 	if !strings.Contains(output, "[truncated: kept the first 3.9K and the last 7.79K of 58.6K]") {
 		t.Errorf("expected the notice to name no file, got %q", output)
@@ -302,7 +302,7 @@ func TestOutputTooBigSaysSoWhenItCouldNotBeSaved(t *testing.T) {
 		return "", errors.New("the drops directory disappeared")
 	}
 
-	output := truncate.Output(strings.Repeat("a line of text\n", 4000), truncate.NewLimit(limitBytes), failingSave)
+	output := truncate.TruncateOutput(strings.Repeat("a line of text\n", 4000), truncate.NewLimit(limitBytes), failingSave)
 
 	if !strings.Contains(output, "the rest could not be saved: the drops directory disappeared]") {
 		t.Errorf("expected the notice to name the failure, got %q", output)
@@ -331,7 +331,7 @@ func TestLinesOfAFileCutShortNameTheOffsetToContinueWith(t *testing.T) {
 	for number := 101; number <= 2000; number++ {
 		fmt.Fprintf(&whole, "line %d\n", number)
 	}
-	subject := truncate.Tool(fileLinesTool(whole.String(), tool.FileLines{First: 101, Total: 2000}), limit, save)
+	subject := truncate.WrapTool(fileLinesTool(whole.String(), tool.FileLines{First: 101, Total: 2000}), limit, save)
 
 	output := exec(t, subject, `{}`)
 
@@ -362,7 +362,7 @@ func TestALineOfAFileTooLongToShowIsSaved(t *testing.T) {
 	save := newSaver(t, directory)
 
 	whole := strings.Repeat("x", 2*limitBytes) + "\nshort\n"
-	subject := truncate.Tool(fileLinesTool(whole, tool.FileLines{First: 1, Total: 2}), limit, save)
+	subject := truncate.WrapTool(fileLinesTool(whole, tool.FileLines{First: 1, Total: 2}), limit, save)
 
 	output := exec(t, subject, `{}`)
 
@@ -376,36 +376,36 @@ func TestALineOfAFileTooLongToShowIsSaved(t *testing.T) {
 }
 
 func TestAWrappedToolKeepsItsSyntaxHighlighting(t *testing.T) {
-	subject := buildTool(newToolBuilder(t).Syntax("bash"))
-	call, err := truncate.Tool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{"size":2}`)
+	subject := buildTool(newToolBuilder(t).DeclareSyntax("bash"))
+	call, err := truncate.WrapTool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{"size":2}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
 	want := tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"}
-	if call.Rendering().Emphasis != want {
+	if call.GetRendering().Emphasis != want {
 		t.Errorf("expected the emphasis to survive, got %T", call)
 	}
 }
 
 func TestAWrappedToolKeepsItsFocusedRendering(t *testing.T) {
 	subject := buildTool(newToolBuilder(t).Focuses(func(tool.CallRendering) string { return "generate" }))
-	call, err := truncate.Tool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{"size":2}`)
+	call, err := truncate.WrapTool(subject, truncate.NewLimit(limitBytes), temporarySaver(t)).Parse(`{"size":2}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
 	want := tool.Emphasis{Kind: tool.EmphasisFocus, Value: "generate"}
-	if call.Rendering().Emphasis != want {
+	if call.GetRendering().Emphasis != want {
 		t.Errorf("expected the focus to survive, got %T", call)
 	}
 }
 
 func TestAWrappedToolIsCapped(t *testing.T) {
-	subject := truncate.Tool(buildTool(newToolBuilder(t)), truncate.NewLimit(limitBytes), temporarySaver(t))
+	subject := truncate.WrapTool(buildTool(newToolBuilder(t)), truncate.NewLimit(limitBytes), temporarySaver(t))
 
-	if subject.Name() != "generate" {
-		t.Errorf("expected the name to survive, got %q", subject.Name())
+	if subject.GetName() != "generate" {
+		t.Errorf("expected the name to survive, got %q", subject.GetName())
 	}
 
 	small := exec(t, subject, `{"size":2}`)
@@ -420,7 +420,7 @@ func TestAWrappedToolIsCapped(t *testing.T) {
 }
 
 func TestToolsWrapsEveryTool(t *testing.T) {
-	wrappedTools := truncate.Tools([]tool.Tool{
+	wrappedTools := truncate.WrapTools([]tool.Tool{
 		buildTool(newToolBuilder(t)),
 		buildTool(newToolBuilder(t)),
 	}, truncate.NewLimit(limitBytes), temporarySaver(t))
@@ -438,7 +438,7 @@ func TestToolsWrapsEveryTool(t *testing.T) {
 
 func TestEachCallKeepsTheOutputLimitItStartedWith(t *testing.T) {
 	limit := truncate.NewLimit(1024)
-	subject := truncate.Tools([]tool.Tool{buildTool(newToolBuilder(t))}, limit, temporarySaver(t))[0]
+	subject := truncate.WrapTools([]tool.Tool{buildTool(newToolBuilder(t))}, limit, temporarySaver(t))[0]
 
 	started, err := subject.Parse(`{"size":400}`)
 	if err != nil {
@@ -463,8 +463,8 @@ const sharedLimitBytes = 1024
 func TestToolsSharingALimitFollowItsSizeButSaveWhereEachIsTold(t *testing.T) {
 	parentDirectory, childDirectory := t.TempDir(), t.TempDir()
 	limit := truncate.NewLimit(sharedLimitBytes)
-	truncate.Tool(buildTool(newToolBuilder(t)), limit, newSaver(t, parentDirectory))
-	child := truncate.Tool(buildTool(newToolBuilder(t)), limit, newSaver(t, childDirectory))
+	truncate.WrapTool(buildTool(newToolBuilder(t)), limit, newSaver(t, parentDirectory))
+	child := truncate.WrapTool(buildTool(newToolBuilder(t)), limit, newSaver(t, childDirectory))
 
 	if output := exec(t, child, `{"size":400}`); !strings.Contains(output, "full output in "+childDirectory) {
 		t.Errorf("the child saved its overflow elsewhere: %q", output)
@@ -480,8 +480,8 @@ func TestToolsSharingALimitFollowItsSizeButSaveWhereEachIsTold(t *testing.T) {
 
 func TestAWrappedToolKeepsOwningItsDurableState(t *testing.T) {
 	restored := ""
-	subject := truncate.Tool(newToolBuilder(t).
-		State("generated", func(state json.RawMessage) error {
+	subject := truncate.WrapTool(newToolBuilder(t).
+		DeclareState("generated", func(state json.RawMessage) error {
 			restored = string(state)
 			return nil
 		}).
@@ -489,7 +489,7 @@ func TestAWrappedToolKeepsOwningItsDurableState(t *testing.T) {
 			return tool.ToolCallResult{Output: "done", State: json.RawMessage(`{"lines":2}`)}, nil
 		}), truncate.NewLimit(limitBytes), temporarySaver(t))
 
-	if key := subject.StateKey(); key != "generated" {
+	if key := subject.GetStateKey(); key != "generated" {
 		t.Errorf("the wrapped tool owns %q", key)
 	}
 
@@ -513,22 +513,22 @@ func TestAWrappedToolKeepsOwningItsDurableState(t *testing.T) {
 func TestTheCapMarksSuccessAsTheToolItWrapsDoes(t *testing.T) {
 	limit := truncate.NewLimit(1024)
 
-	if !tool.MarksSuccess(truncate.Tool(buildTool(newToolBuilder(t).MarksSuccess()), limit, nil)) {
+	if !tool.MarksSuccess(truncate.WrapTool(buildTool(newToolBuilder(t).MarksSuccess()), limit, nil)) {
 		t.Error("expected the cap to mark success when the tool it wraps does")
 	}
-	if tool.MarksSuccess(truncate.Tool(buildTool(newToolBuilder(t)), limit, nil)) {
+	if tool.MarksSuccess(truncate.WrapTool(buildTool(newToolBuilder(t)), limit, nil)) {
 		t.Error("expected the cap to leave success unmarked when the tool it wraps does")
 	}
 }
 
 func TestAFrozenSchemaReachesTheToolItWraps(t *testing.T) {
-	wrapped := truncate.Tool(buildTool(newToolBuilder(t)), truncate.NewLimit(limitBytes), temporarySaver(t))
+	wrapped := truncate.WrapTool(buildTool(newToolBuilder(t)), truncate.NewLimit(limitBytes), temporarySaver(t))
 	frozen := tool.WithSnapshot(wrapped, tool.Snapshot{
 		Definition: tool.Definition{
 			Name:   "generate",
-			Schema: tool.Schema{tool.Integer("size", "how many lines to generate").Optional()},
+			Schema: tool.Schema{tool.DeclareInteger("size", "how many lines to generate").MakeOptional()},
 		},
-		Revision: wrapped.Revision(),
+		Revision: wrapped.GetRevision(),
 	})
 
 	if _, err := wrapped.Parse(`{}`); err == nil {
@@ -552,7 +552,7 @@ func TestAnOutputTooBigKeepsBothEnds(t *testing.T) {
 	}
 	whole := "exit(1):\n" + buffer.Report() + "note: the command failed."
 
-	output := truncate.Output(whole, truncate.NewLimit(limitBytes), save)
+	output := truncate.TruncateOutput(whole, truncate.NewLimit(limitBytes), save)
 
 	if len(output) > limitBytes {
 		t.Errorf("got %d bytes, want at most %d", len(output), limitBytes)
@@ -577,8 +577,8 @@ func TestOutputCutOnceIsNotCutAgain(t *testing.T) {
 	save := newSaver(t, directory)
 	whole := strings.Repeat("a line of text\n", 4000)
 
-	once := truncate.Output(whole, limit, save)
-	twice := truncate.Output("docs: done\n"+once, limit, save)
+	once := truncate.TruncateOutput(whole, limit, save)
+	twice := truncate.TruncateOutput("docs: done\n"+once, limit, save)
 
 	if twice != "docs: done\n"+once {
 		t.Errorf("got %q, want the cut output left alone", twice[len(twice)-200:])

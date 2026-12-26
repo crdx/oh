@@ -28,7 +28,7 @@ type State struct {
 }
 
 func NewRestored(current Conditions, knownConditions Conditions) *State {
-	return &State{state: access.NewRestored(current, knownConditions, definition())}
+	return &State{state: access.NewRestored(current, knownConditions, buildDefinition())}
 }
 
 type Restoration struct {
@@ -49,17 +49,17 @@ func Restore(
 		knownConditions = *createdConditions
 		isKnown = true
 	}
-	if recordedConditions, found := LastRecorded(events); found {
+	if recordedConditions, found := FindLastRecorded(events); found {
 		knownConditions = recordedConditions
 		isKnown = true
 	}
 
-	change, err := ChangeEvent(knownConditions, current)
+	change, err := BuildChangeEvent(knownConditions, current)
 	if err != nil {
 		return Restoration{}, err
 	}
 
-	_, isChanged := Notice(change)
+	_, isChanged := FormatNotices(change)
 
 	return Restoration{
 		State:         NewRestored(current, knownConditions),
@@ -77,7 +77,7 @@ func (self *State) Inject() string {
 	return self.state.Inject()
 }
 
-func definition() access.Definition[Conditions] {
+func buildDefinition() access.Definition[Conditions] {
 	return access.Definition[Conditions]{
 		Clone:    func(current Conditions) Conditions { return current },
 		Describe: describeChanges,
@@ -85,28 +85,28 @@ func definition() access.Definition[Conditions] {
 }
 
 func describeChanges(knownConditions Conditions, current Conditions) string {
-	return strings.Join(changeNotices(knownConditions, current), " ")
+	return strings.Join(formatChangeNotices(knownConditions, current), " ")
 }
 
-func changeNotices(knownConditions Conditions, current Conditions) []string {
+func formatChangeNotices(knownConditions Conditions, current Conditions) []string {
 	var notices []string
 
 	if knownConditions.UnixSockets != current.UnixSockets {
-		notices = append(notices, unixSocketNotice(current.UnixSockets))
+		notices = append(notices, formatUnixSocketNotice(current.UnixSockets))
 	}
 
 	if knownConditions.IPv6 != current.IPv6 {
-		notices = append(notices, addressNotice(current.IPv6))
+		notices = append(notices, formatAddressNotice(current.IPv6))
 	}
 
 	if knownConditions.Interactive != current.Interactive {
-		notices = append(notices, InteractionNotice(current.Interactive))
+		notices = append(notices, FormatInteractionNotice(current.Interactive))
 	}
 
 	return notices
 }
 
-func unixSocketNotice(areTheyReachable bool) string {
+func formatUnixSocketNotice(areTheyReachable bool) string {
 	if areTheyReachable {
 		return "Unix sockets now work under /tmp, not the workspace."
 	}
@@ -114,7 +114,7 @@ func unixSocketNotice(areTheyReachable bool) string {
 	return "Unix sockets no longer work."
 }
 
-func addressNotice(isIPv6Reachable bool) string {
+func formatAddressNotice(isIPv6Reachable bool) string {
 	if isIPv6Reachable {
 		return "IPv6 available; ::1 reaches the sandbox loopback."
 	}
@@ -122,7 +122,7 @@ func addressNotice(isIPv6Reachable bool) string {
 	return "IPv6 unavailable; use 127.0.0.1."
 }
 
-func InteractionNotice(isInteractive bool) string {
+func FormatInteractionNotice(isInteractive bool) string {
 	if isInteractive {
 		return "The session is interactive: questions, approvals, and /! commands for the user are available. A background task wakes the conversation when it ends."
 	}
@@ -137,7 +137,7 @@ type eventState struct {
 	Current         Conditions `json:"current"`
 }
 
-func ChangeEvent(knownConditions Conditions, current Conditions) (agent.Event, error) {
+func BuildChangeEvent(knownConditions Conditions, current Conditions) (agent.Event, error) {
 	state, err := json.Marshal(eventState{KnownConditions: knownConditions, Current: current})
 	if err != nil {
 		return agent.Event{}, err
@@ -155,11 +155,11 @@ func decodeEvent(event agent.Event) (Conditions, error) {
 	return state.Current, nil
 }
 
-func LastRecorded(events []agent.Event) (Conditions, bool) {
-	return access.LastRecorded(events, Change, decodeEvent)
+func FindLastRecorded(events []agent.Event) (Conditions, bool) {
+	return access.FindLastRecorded(events, Change, decodeEvent)
 }
 
-func Summary(event agent.Event) (string, bool) {
+func Summarise(event agent.Event) (string, bool) {
 	if event.Kind != Change {
 		return "", false
 	}
@@ -187,7 +187,7 @@ func Summary(event agent.Event) (string, bool) {
 	return strings.Join(facilities, ", "), true
 }
 
-func Notice(event agent.Event) ([]string, bool) {
+func FormatNotices(event agent.Event) ([]string, bool) {
 	if event.Kind != Change {
 		return nil, false
 	}
@@ -197,7 +197,7 @@ func Notice(event agent.Event) ([]string, bool) {
 		return nil, false
 	}
 
-	notices := changeNotices(state.KnownConditions, state.Current)
+	notices := formatChangeNotices(state.KnownConditions, state.Current)
 
 	return notices, len(notices) > 0
 }

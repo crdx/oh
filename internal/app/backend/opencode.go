@@ -13,7 +13,7 @@ func connectOpencodeGo(choice model.Choice, effort string, endpoint string) (*Co
 		endpoint = opencodego.EndpointURL
 
 		var err error
-		if token, err = opencodego.StoredKey(); err != nil {
+		if token, err = opencodego.ReadStoredKey(); err != nil {
 			return nil, err
 		}
 	}
@@ -27,5 +27,5 @@ func connectOpencodeGo(choice model.Choice, effort string, endpoint string) (*Co
 		client.UsageURL = opencodego.UsageEndpointURL
 	}
 
-	return &Connection{Client: client, ToolsText: client.ToolsText}, nil
+	return &Connection{Client: client, ToolsText: client.FormatTools}, nil
 }

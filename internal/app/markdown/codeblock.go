@@ -6,9 +6,9 @@ import (
 	"crdx.org/oh/pkg/strutil"
 )
 
-func CodeBlock(language string, body string) string {
+func FormatCodeBlock(language string, body string) string {
 	longestRun := 0
-	for _, line := range strutil.Lines(body) {
+	for _, line := range strutil.SplitLines(body) {
 		run := 0
 		for run < len(line) && line[run] == '`' {
 			run++

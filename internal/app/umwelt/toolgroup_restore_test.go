@@ -9,7 +9,7 @@ import (
 
 func TestAResumedBuiltinKeepsItsGroupWhenTheConfigRemovesIt(t *testing.T) {
 	groups := caps.ToolGroups{"a": {"read"}}
-	selected := selectedGroupToolNames(nil, []string{"read", "ls"}, groups, true)
+	selected := selectGroupToolNames(nil, []string{"read", "ls"}, groups, true)
 	if !slices.Equal(selected, []string{"read"}) {
 		t.Fatalf("resumed group lost read: %v", selected)
 	}
@@ -23,7 +23,7 @@ func TestAResumedBuiltinKeepsItsGroupWhenTheConfigRemovesIt(t *testing.T) {
 }
 
 func TestANewSessionDoesNotOfferAGroupAbsentFromItsConfig(t *testing.T) {
-	selected := selectedGroupToolNames(nil, []string{"read"}, caps.ToolGroups{"a": {"read"}}, false)
+	selected := selectGroupToolNames(nil, []string{"read"}, caps.ToolGroups{"a": {"read"}}, false)
 	if len(selected) != 0 {
 		t.Errorf("new session retained a removed group: %v", selected)
 	}

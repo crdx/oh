@@ -38,13 +38,13 @@ func TestSubagentModelsTakeAModelOrALabelledRotation(t *testing.T) {
 		t.Fatalf("got %d subagent models, want 2", len(got))
 	}
 	if got[0].Label != "explorer" || got[0].Description != "reading code" || got[0].SystemPrompt != "You explore." ||
-		got[0].Availability != AvailableToAll || !slices.Equal(got[0].Rotation(), []string{"anthropic/haiku@high", "codex/luna@medium"}) {
+		got[0].Availability != AvailableToAll || !slices.Equal(got[0].GetRotation(), []string{"anthropic/haiku@high", "codex/luna@medium"}) {
 		t.Errorf("the labelled rotation decoded as %+v", got[0])
 	}
-	if got[1].Label != "" || got[1].Availability != AvailableToSameProvider || !slices.Equal(got[1].Rotation(), []string{"anthropic/fable@high"}) {
+	if got[1].Label != "" || got[1].Availability != AvailableToSameProvider || !slices.Equal(got[1].GetRotation(), []string{"anthropic/fable@high"}) {
 		t.Errorf("the single model decoded as %+v", got[1])
 	}
-	if unknown := settings.UnknownSettings(); len(unknown) != 0 {
+	if unknown := settings.ListUnknownSettings(); len(unknown) != 0 {
 		t.Errorf("subagent models were reported as unknown: %q", unknown)
 	}
 }
@@ -62,10 +62,10 @@ func TestASubagentRotationCanBeReadFromAFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := settings.Subagent.Models[0].Rotation(); !slices.Equal(got, []string{"anthropic/haiku@high", "codex/luna@medium"}) {
+	if got := settings.Subagent.Models[0].GetRotation(); !slices.Equal(got, []string{"anthropic/haiku@high", "codex/luna@medium"}) {
 		t.Errorf("the rotation file gave %q", got)
 	}
-	snapshots, watched := settings.rotationFiles()
+	snapshots, watched := settings.collectRotationFiles()
 	resolved := filepath.Join(directory, "explorers.txt")
 	if _, isWatched := snapshots[resolved]; !isWatched || !slices.Equal(watched[resolved], []string{"subagent.model"}) {
 		t.Errorf("the rotation file is not watched: %v", watched)
@@ -78,7 +78,7 @@ func TestAnUnknownSubagentModelSettingIsReported(t *testing.T) {
 		model = "anthropic/haiku"
 		colour = "blue"
 	`)
-	if unknown := strings.Join(settings.UnknownSettings(), "\n"); !strings.Contains(unknown, "colour") {
+	if unknown := strings.Join(settings.ListUnknownSettings(), "\n"); !strings.Contains(unknown, "colour") {
 		t.Errorf("a misspelt subagent model setting was not reported: %q", unknown)
 	}
 }

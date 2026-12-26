@@ -14,16 +14,16 @@ type SessionOptions struct {
 }
 
 func NewSessionTransition(options SessionOptions, choices []model.Choice, defaults model.Defaults) (Transition, error) {
-	return selectedOptionsTransition(options, choices, defaults)
+	return buildSelectedOptionsTransition(options, choices, defaults)
 }
 
-func ForkedSessionTransition(
+func BuildForkedSessionTransition(
 	options SessionOptions,
 	choices []model.Choice,
 	defaults model.Defaults,
 	sourceSessionName string,
 ) (Transition, error) {
-	transition, err := selectedOptionsTransition(options, choices, defaults)
+	transition, err := buildSelectedOptionsTransition(options, choices, defaults)
 	if err != nil {
 		return Transition{}, err
 	}
@@ -32,7 +32,7 @@ func ForkedSessionTransition(
 	return transition, nil
 }
 
-func selectedOptionsTransition(options SessionOptions, choices []model.Choice, defaults model.Defaults) (Transition, error) {
+func buildSelectedOptionsTransition(options SessionOptions, choices []model.Choice, defaults model.Defaults) (Transition, error) {
 	transition := Transition{
 		Kind:     NewSession,
 		CapFlags: options.CapFlags,

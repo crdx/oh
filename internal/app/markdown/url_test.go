@@ -46,7 +46,7 @@ func TestACommandMarksEveryURLInIt(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			drawn := HighlightURLs(test.command)
 
-			if got := style.Plain(drawn); got != test.command {
+			if got := style.Strip(drawn); got != test.command {
 				t.Fatalf("got %q, want the command as it was written", got)
 			}
 
@@ -89,7 +89,7 @@ func TestAnUnparsedCommandStillMarksItsURL(t *testing.T) {
 
 	drawn := HighlightURLs(command)
 
-	if got := style.Plain(drawn); got != command {
+	if got := style.Strip(drawn); got != command {
 		t.Fatalf("got %q, want the command as it was written", got)
 	}
 	if !strings.Contains(drawn, style.Hazard("https://example.com/drop")) {

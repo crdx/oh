@@ -82,7 +82,7 @@ func (self *Snapshots) Check(root *Root, name string, content []byte) error {
 	self.mutex.RLock()
 	defer self.mutex.RUnlock()
 
-	hash, ok := self.hashes[snapshotKey(root, name)]
+	hash, ok := self.hashes[buildSnapshotKey(root, name)]
 	if !ok {
 		return ErrNotRead
 	}
@@ -109,7 +109,7 @@ func (self *Snapshots) CheckFile(ctx context.Context, root *Root, name string) e
 	}
 
 	self.mutex.RLock()
-	recordedHash, isRecorded := self.hashes[snapshotKey(root, name)]
+	recordedHash, isRecorded := self.hashes[buildSnapshotKey(root, name)]
 	self.mutex.RUnlock()
 	if !isRecorded {
 		return ErrNotRead
@@ -140,11 +140,11 @@ func (self *Snapshots) recordHash(root *Root, name string, hash string) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	self.hashes[snapshotKey(root, name)] = hash
+	self.hashes[buildSnapshotKey(root, name)] = hash
 }
 
-func snapshotKey(root *Root, name string) string {
-	return filepath.Join(root.Name(), filepath.Clean(name))
+func buildSnapshotKey(root *Root, name string) string {
+	return filepath.Join(root.GetName(), filepath.Clean(name))
 }
 
 func Hash(content []byte) string {

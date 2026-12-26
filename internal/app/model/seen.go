@@ -47,14 +47,14 @@ func withSeenAgain(seenBefore []agent.Model, listedModels []agent.Model) []agent
 		if index < 0 {
 			seenBefore = append(seenBefore, model)
 		} else {
-			seenBefore[index] = filledFrom(model, seenBefore[index])
+			seenBefore[index] = fillFrom(model, seenBefore[index])
 		}
 	}
 
 	return seenBefore
 }
 
-func seenChoices(path string) ([]Choice, error) {
+func listSeenChoices(path string) ([]Choice, error) {
 	var record seenModels
 	if err := state.Read(path, SeenModelsFormat, &record); err != nil {
 		return nil, err
@@ -65,8 +65,8 @@ func seenChoices(path string) ([]Choice, error) {
 
 	var choices []Choice
 
-	for _, providerName := range ProviderNames() {
-		choices = append(choices, choicesFor(providerName, plainModels(record.Providers[providerName]))...)
+	for _, providerName := range ListProviderNames() {
+		choices = append(choices, buildChoices(providerName, makeModelsPlain(record.Providers[providerName]))...)
 	}
 
 	return choices, nil

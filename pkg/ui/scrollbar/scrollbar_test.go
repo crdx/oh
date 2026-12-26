@@ -19,7 +19,7 @@ func TestTheThumbSpansTheShownShareAndTravelsTheWholeTrack(t *testing.T) {
 		{span: 4, visible: 4, offset: 0, last: 0, start: 0, size: 4},
 	}
 	for _, test := range cases {
-		start, size := Thumb(test.span, test.visible, test.offset, test.last)
+		start, size := MeasureThumb(test.span, test.visible, test.offset, test.last)
 		if start != test.start || size != test.size {
 			t.Errorf("%+v: got start %d size %d", test, start, size)
 		}
@@ -27,7 +27,7 @@ func TestTheThumbSpansTheShownShareAndTravelsTheWholeTrack(t *testing.T) {
 }
 
 func TestTheCellsDifferOnlyInStyleAndGlyph(t *testing.T) {
-	if Cell(true) != style.Accent(thumbCell) || Cell(false) != style.Subtle(trackCell) {
-		t.Fatalf("got %q and %q", Cell(true), Cell(false))
+	if RenderCell(true) != style.Accent(thumbCell) || RenderCell(false) != style.Subtle(trackCell) {
+		t.Fatalf("got %q and %q", RenderCell(true), RenderCell(false))
 	}
 }

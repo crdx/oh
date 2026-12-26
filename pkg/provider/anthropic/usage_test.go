@@ -19,7 +19,7 @@ type countingObserver struct {
 	requests int
 }
 
-func (self *countingObserver) Start(req.Request) req.ExchangeObserver {
+func (self *countingObserver) OnRequest(req.Request) req.ExchangeObserver {
 	self.requests++
 	return nil
 }
@@ -52,7 +52,7 @@ func TestTheUsageReportFollowsTheEndpointItWasGiven(t *testing.T) {
 	observer := &countingObserver{}
 	client.ObserveHTTP(observer)
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -185,7 +185,7 @@ func TestAMalformedUsageLimitIsDroppedRatherThanGuessedAt(t *testing.T) {
 
 	client := newClient(t, server.URL+"/v1/messages")
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -209,7 +209,7 @@ func TestAUsageLimitWithNoResetIsKeptAsNotYetStarted(t *testing.T) {
 
 	client := newClient(t, server.URL+"/v1/messages")
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -240,7 +240,7 @@ func TestAUsageReportWithNoSessionLimitReportsNone(t *testing.T) {
 
 	client := newClient(t, server.URL+"/v1/messages")
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -270,7 +270,7 @@ func TestAUsageReportIsNotAttemptedAgainstAnUnrecognisedEndpoint(t *testing.T) {
 		t.Fatal("expected the unrecognised endpoint not to support usage reporting")
 	}
 
-	windows, err := client.UsageWindows(t.Context())
+	windows, err := client.ReportUsageWindows(t.Context())
 	if err != nil || windows != nil {
 		t.Errorf("expected no report to be attempted, got %v and %v", windows, err)
 	}

@@ -22,23 +22,23 @@ func (self Policy) DiscoverDenyPaths() ([]string, error) {
 			return nil, fmt.Errorf("cannot protect denied path %s: %w", entry, err)
 		}
 		for _, root := range roots {
-			if _, isReachable := pathutil.RelativeTo(root, resolvedPath); isReachable {
+			if _, isReachable := pathutil.ResolveRelativeTo(root, resolvedPath); isReachable {
 				matches = append(matches, resolvedPath)
 				break
 			}
 		}
 		if self.TmpDir != "" {
-			if relative, isScratch := pathutil.RelativeTo(self.TmpDir, resolvedPath); isScratch {
+			if relative, isScratch := pathutil.ResolveRelativeTo(self.TmpDir, resolvedPath); isScratch {
 				matches = append(matches, filepath.Join(TmpDir, relative))
 			}
 		}
 	}
-	return outermostPaths(matches), nil
+	return keepOutermostPaths(matches), nil
 }
 
 func (self Policy) denyRoots() []string {
 	var roots []string
-	for _, grant := range self.grants() {
+	for _, grant := range self.listGrants() {
 		if grant.isOptional && !pathutil.Exists(grant.path) {
 			continue
 		}
@@ -54,10 +54,10 @@ func (self Policy) denyRoots() []string {
 			roots = append(roots, filepath.Clean(resolvedPath))
 		}
 	}
-	return outermostPaths(roots)
+	return keepOutermostPaths(roots)
 }
 
-func outermostPaths(paths []string) []string {
+func keepOutermostPaths(paths []string) []string {
 	slices.SortFunc(paths, func(left string, right string) int {
 		if difference := len(left) - len(right); difference != 0 {
 			return difference

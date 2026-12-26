@@ -29,18 +29,18 @@ var builtins = []builtin{
 }
 
 var (
-	HeadlessTools       = builtinNames(func(tool builtin) bool { return tool.isHeadless })
-	CompletableNames    = builtinNames(func(tool builtin) bool { return tool.isCompletable })
-	BackgroundableNames = builtinNames(func(tool builtin) bool { return tool.isBackgroundable })
-	GatedNames          = builtinNames(func(tool builtin) bool { return tool.isGated })
-	OptInNames          = builtinNames(func(tool builtin) bool { return tool.isOptIn })
+	HeadlessTools       = listBuiltinNames(func(tool builtin) bool { return tool.isHeadless })
+	CompletableNames    = listBuiltinNames(func(tool builtin) bool { return tool.isCompletable })
+	BackgroundableNames = listBuiltinNames(func(tool builtin) bool { return tool.isBackgroundable })
+	GatedNames          = listBuiltinNames(func(tool builtin) bool { return tool.isGated })
+	OptInNames          = listBuiltinNames(func(tool builtin) bool { return tool.isOptIn })
 )
 
 func IsBuiltin(name string) bool {
 	return slices.ContainsFunc(builtins, func(tool builtin) bool { return tool.name == name })
 }
 
-func builtinNames(isIncluded func(builtin) bool) []string {
+func listBuiltinNames(isIncluded func(builtin) bool) []string {
 	var names []string
 	for _, tool := range builtins {
 		if isIncluded(tool) {

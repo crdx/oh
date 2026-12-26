@@ -21,7 +21,7 @@ var dialogShortcuts = []dialogShortcut{
 	{letter: 't', command: "/" + commands.ToolsCommandName},
 }
 
-func (self *App) dialogShortcut(keypress key.Key) (string, func()) {
+func (self *App) findDialogShortcut(keypress key.Key) (string, func()) {
 	if isShortcutHelpKey(keypress) {
 		return shortcutHelpOrigin, self.openShortcutHelp
 	}
@@ -60,7 +60,7 @@ func (self *App) handleOverlayShortcut(inputLine *edit.Input, keypress key.Key) 
 	if !inputLine.IsPasting() && self.controlPanel(keypress) {
 		return true
 	}
-	origin, open := self.dialogShortcut(keypress)
+	origin, open := self.findDialogShortcut(keypress)
 	if open == nil || inputLine.IsPasting() {
 		return false
 	}

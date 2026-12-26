@@ -121,14 +121,14 @@ const (
 	Disable = "\x1b[?5522l\x1b[?1004l\x1b[?2004l\x1b[<u"
 )
 
-func (self *Decoder) Next() (Key, error) {
+func (self *Decoder) ReadNext() (Key, error) {
 	first, _, err := self.reader.ReadRune()
 	if err != nil {
 		return Key{}, err
 	}
 
 	if first == escapeByte {
-		return self.escape()
+		return self.readEscape()
 	}
 
 	if first == '\r' {
@@ -137,7 +137,7 @@ func (self *Decoder) Next() (Key, error) {
 		return Key{Code: Enter}, nil
 	}
 
-	return plain(first), nil
+	return decodePlain(first), nil
 }
 
 func (self *Decoder) swallow(value rune) {
@@ -150,7 +150,7 @@ func (self *Decoder) swallow(value rune) {
 	}
 }
 
-func plain(value rune) Key {
+func decodePlain(value rune) Key {
 	switch {
 	case value == '\t':
 		return Key{Code: Rune, Value: '\t'}
@@ -167,8 +167,8 @@ func plain(value rune) Key {
 	return Key{Code: Rune, Value: value}
 }
 
-func (self *Decoder) escape() (Key, error) {
-	if !self.escapeContinues() {
+func (self *Decoder) readEscape() (Key, error) {
+	if !self.doesEscapeContinue() {
 		return Key{Code: Escape}, nil
 	}
 
@@ -179,19 +179,19 @@ func (self *Decoder) escape() (Key, error) {
 
 	switch next {
 	case '[':
-		return self.parameters()
+		return self.readParameters()
 	case 'O':
-		return self.applicationCursor()
+		return self.readApplicationCursor()
 	case ']':
-		return self.osCommand()
+		return self.readOSCommand()
 	}
 
-	return self.alt(next), nil
+	return self.decodeAlt(next), nil
 }
 
 const maxCommandBytes = 1 << 16
 
-func (self *Decoder) osCommand() (Key, error) {
+func (self *Decoder) readOSCommand() (Key, error) {
 	var command strings.Builder
 	isOverlong := false
 
@@ -228,25 +228,25 @@ func (self *Decoder) osCommand() (Key, error) {
 		return Key{Code: Unknown}, nil
 	}
 
-	if keypress, isClipboard := clipboardReport(command.String()); isClipboard {
+	if keypress, isClipboard := parseClipboardReport(command.String()); isClipboard {
 		return keypress, nil
 	}
 
 	return Key{Code: Unknown}, nil
 }
 
-func (self *Decoder) escapeContinues() bool {
+func (self *Decoder) doesEscapeContinue() bool {
 	return self.reader.Buffered() > 0 ||
 		self.hasEscapeContinuation != nil && self.hasEscapeContinuation()
 }
 
-func (self *Decoder) alt(value rune) Key {
+func (self *Decoder) decodeAlt(value rune) Key {
 	if value == '\r' {
 		self.swallow('\n')
 		return Key{Code: Enter, Mod: Alt}
 	}
 
-	keypress := plain(value)
+	keypress := decodePlain(value)
 	if keypress.Code != Unknown {
 		keypress.Mod |= Alt
 	}
@@ -254,7 +254,7 @@ func (self *Decoder) alt(value rune) Key {
 	return keypress
 }
 
-func (self *Decoder) applicationCursor() (Key, error) {
+func (self *Decoder) readApplicationCursor() (Key, error) {
 	final, _, err := self.reader.ReadRune()
 	if err != nil {
 		return Key{}, err
@@ -272,7 +272,7 @@ func (self *Decoder) applicationCursor() (Key, error) {
 	return Key{Code: code}, nil
 }
 
-func (self *Decoder) parameters() (Key, error) {
+func (self *Decoder) readParameters() (Key, error) {
 	var parameters strings.Builder
 
 	for {
@@ -286,16 +286,16 @@ func (self *Decoder) parameters() (Key, error) {
 			continue
 		}
 
-		return csi(parameters.String(), next), nil
+		return decodeCSI(parameters.String(), next), nil
 	}
 }
 
-func csi(parameters string, final rune) Key {
+func decodeCSI(parameters string, final rune) Key {
 	switch final {
 	case 'u':
-		return unicodeKey(parameters)
+		return decodeUnicodeKey(parameters)
 	case '~':
-		return tilde(parameters)
+		return decodeTilde(parameters)
 	case 'I':
 		return Key{Code: FocusIn}
 	case 'O':
@@ -309,7 +309,7 @@ func csi(parameters string, final rune) Key {
 		return Key{Code: Unknown}
 	}
 
-	return Key{Code: code, Mod: modifiers(parameters)}
+	return Key{Code: code, Mod: parseModifiers(parameters)}
 }
 
 var letters = map[rune]Code{
@@ -364,13 +364,13 @@ var keypadText = map[int]rune{
 	57416: ',',
 }
 
-func unicodeKey(parameters string) Key {
-	number, found := field(parameters, 0)
+func decodeUnicodeKey(parameters string) Key {
+	number, found := parseField(parameters, 0)
 	if !found {
 		return Key{Code: Unknown}
 	}
 
-	modifier := modifiers(parameters)
+	modifier := parseModifiers(parameters)
 
 	if code, isFound := codepoints[number]; isFound {
 		return Key{Code: code, Mod: modifier}
@@ -388,24 +388,24 @@ func unicodeKey(parameters string) Key {
 	return Key{Code: Rune, Value: rune(number), Mod: modifier}
 }
 
-func tilde(parameters string) Key {
-	number, _ := field(parameters, 0)
+func decodeTilde(parameters string) Key {
+	number, _ := parseField(parameters, 0)
 
 	switch number {
 	case 1:
-		return Key{Code: Home, Mod: modifiers(parameters)}
+		return Key{Code: Home, Mod: parseModifiers(parameters)}
 	case 3:
-		return Key{Code: Delete, Mod: modifiers(parameters)}
+		return Key{Code: Delete, Mod: parseModifiers(parameters)}
 	case 4:
-		return Key{Code: End, Mod: modifiers(parameters)}
+		return Key{Code: End, Mod: parseModifiers(parameters)}
 	case 5:
-		return Key{Code: PageUp, Mod: modifiers(parameters)}
+		return Key{Code: PageUp, Mod: parseModifiers(parameters)}
 	case 6:
-		return Key{Code: PageDown, Mod: modifiers(parameters)}
+		return Key{Code: PageDown, Mod: parseModifiers(parameters)}
 	case 7:
-		return Key{Code: Home, Mod: modifiers(parameters)}
+		return Key{Code: Home, Mod: parseModifiers(parameters)}
 	case 8:
-		return Key{Code: End, Mod: modifiers(parameters)}
+		return Key{Code: End, Mod: parseModifiers(parameters)}
 	case 200:
 		return Key{Code: PasteStart}
 	case 201:
@@ -415,8 +415,8 @@ func tilde(parameters string) Key {
 	return Key{Code: Unknown}
 }
 
-func modifiers(parameters string) Modifier {
-	encodedModifier, found := field(parameters, 1)
+func parseModifiers(parameters string) Modifier {
+	encodedModifier, found := parseField(parameters, 1)
 	if !found || encodedModifier < 1 {
 		return 0
 	}
@@ -424,7 +424,7 @@ func modifiers(parameters string) Modifier {
 	return Modifier(encodedModifier-1) &^ lockModifiers
 }
 
-func field(parameters string, index int) (int, bool) {
+func parseField(parameters string, index int) (int, bool) {
 	fields := strings.Split(parameters, ";")
 	if index >= len(fields) {
 		return 0, false

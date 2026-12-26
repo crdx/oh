@@ -217,20 +217,20 @@ func TestAnIndexListsOnceUntilItGoesStale(t *testing.T) {
 	}, func() time.Time { return now })
 
 	changes := make(chan struct{}, 2)
-	changed := func() { changes <- struct{}{} }
+	onChange := func() { changes <- struct{}{} }
 
-	index.Refresh(changed)
+	index.Refresh(onChange)
 	<-changes
-	index.Refresh(changed)
+	index.Refresh(onChange)
 	if lists != 1 {
 		t.Errorf("listed %d times before going stale", lists)
 	}
-	if got := index.Listing().Paths; !reflect.DeepEqual(got, []string{"a.go"}) {
+	if got := index.GetListing().Paths; !reflect.DeepEqual(got, []string{"a.go"}) {
 		t.Errorf("got %q", got)
 	}
 
 	now = now.Add(time.Minute)
-	index.Refresh(changed)
+	index.Refresh(onChange)
 	<-changes
 	if lists != 2 {
 		t.Errorf("listed %d times after going stale", lists)
@@ -246,7 +246,7 @@ func TestASourceSaysItIsListingUntilTheListingArrives(t *testing.T) {
 
 	changes := make(chan struct{}, 1)
 	source.Open(func() { changes <- struct{}{} })
-	if got := source.Results(trigger.Word{}, 10); got.Placeholder != "listing files…" || len(got.Items) != 0 {
+	if got := source.FindResults(trigger.Word{}, 10); got.Placeholder != "listing files…" || len(got.Items) != 0 {
 		t.Errorf("got %+v before the listing arrived", got)
 	}
 
@@ -260,11 +260,11 @@ func TestASourceSaysItIsListingUntilTheListingArrives(t *testing.T) {
 		Total:       2,
 		Placeholder: "tab to search ignored",
 	}
-	if got := source.Results(trigger.Word{}, 10); !reflect.DeepEqual(got, want) {
+	if got := source.FindResults(trigger.Word{}, 10); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
-	if source.Symbol() != '@' || source.Elision() != dropdown.ElideStart {
-		t.Errorf("the source answers to %q and elides with %v", source.Symbol(), source.Elision())
+	if source.GetSymbol() != '@' || source.GetElision() != dropdown.ElideStart {
+		t.Errorf("the source answers to %q and elides with %v", source.GetSymbol(), source.GetElision())
 	}
 }
 
@@ -277,7 +277,7 @@ func TestASourceNamesAFailedListing(t *testing.T) {
 	source.Open(func() { changes <- struct{}{} })
 	<-changes
 
-	if got := source.Results(trigger.Word{Query: "x"}, 10).Placeholder; got != "could not list files: rg: not found" {
+	if got := source.FindResults(trigger.Word{Query: "x"}, 10).Placeholder; got != "could not list files: rg: not found" {
 		t.Errorf("got placeholder %q", got)
 	}
 }
@@ -322,7 +322,7 @@ func TestASourceQuotesAPathWithASpace(t *testing.T) {
 		{Label: "my notes/", Text: `@"my notes/`, IsOpenEnded: true},
 		{Label: "my notes/a b.md", Text: `@"my notes/a b.md"`},
 	}
-	if got := source.Results(trigger.Word{Query: "my"}, 10).Items; !reflect.DeepEqual(got, want) {
+	if got := source.FindResults(trigger.Word{Query: "my"}, 10).Items; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }

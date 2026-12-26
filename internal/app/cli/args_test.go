@@ -73,7 +73,7 @@ func TestLoginProviderIsOptional(t *testing.T) {
 func parseOptions(t *testing.T, arguments ...string) Options {
 	t.Helper()
 
-	settledOptions, err := bind(t, arguments...).Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{})
+	settledOptions, err := bind(t, arguments...).Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -110,7 +110,7 @@ func TestEveryOptionIsRead(t *testing.T) {
 	)
 
 	if parsedOptions.Caps != caps.Read {
-		t.Errorf("expected reading alone, got %s", parsedOptions.Caps.Flags())
+		t.Errorf("expected reading alone, got %s", parsedOptions.Caps.FormatFlags())
 	}
 
 	wantSelection := model.Selection{Provider: model.OpencodeGoProvider, Model: "deepseek-v4-pro", Effort: "high"}
@@ -127,7 +127,7 @@ func TestEveryOptionIsRead(t *testing.T) {
 
 	id := "0347juX1xcrL9W0QKJe0cs"
 
-	if parsedOptions := parseOptions(t, "-r", id); parsedOptions.Session != id || !parsedOptions.Resuming() {
+	if parsedOptions := parseOptions(t, "-r", id); parsedOptions.Session != id || !parsedOptions.IsResuming() {
 		t.Errorf("expected the session, got %q", parsedOptions.Session)
 	}
 }
@@ -159,7 +159,7 @@ func TestModelSelectionNamesASupersededModelExactly(t *testing.T) {
 	}
 
 	for _, writtenSelection := range []string{"deepseek-v3", "deepseek-v3-pro@low"} {
-		if _, err := bind(t, "-m", writtenSelection).Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{}); err == nil {
+		if _, err := bind(t, "-m", writtenSelection).Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{}); err == nil {
 			t.Errorf("expected %q to be refused", writtenSelection)
 		}
 	}
@@ -167,7 +167,7 @@ func TestModelSelectionNamesASupersededModelExactly(t *testing.T) {
 
 func TestModelSelectionRequiresModelAndEffort(t *testing.T) {
 	for _, selection := range []string{"model", "model@", "@high", "model@high@extra"} {
-		if _, err := (Input{Model: selection}).Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{}); err == nil {
+		if _, err := (Input{Model: selection}).Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{}); err == nil {
 			t.Errorf("expected %q to be rejected", selection)
 		}
 	}
@@ -176,10 +176,10 @@ func TestModelSelectionRequiresModelAndEffort(t *testing.T) {
 func TestANewConversationMayStartFromASession(t *testing.T) {
 	parsedOptions := parseOptions(t, "--from", "chosen-lobster", "carry", "on")
 
-	if !parsedOptions.StartingFromSession() || parsedOptions.SourceSession != "chosen-lobster" {
+	if !parsedOptions.IsStartingFromSession() || parsedOptions.SourceSession != "chosen-lobster" {
 		t.Errorf("expected --from to name the source session, got %q", parsedOptions.SourceSession)
 	}
-	if parsedOptions.Resuming() {
+	if parsedOptions.IsResuming() {
 		t.Error("expected starting from a session not to count as resuming")
 	}
 	if parsedOptions.Message != "carry on" {
@@ -209,7 +209,7 @@ func TestASessionMayBeResumedWithAPromptBesideIt(t *testing.T) {
 	for _, argument := range []string{"-r", "--resume"} {
 		parsedOptions := parseOptions(t, argument, "0347juX1xcrL9W0QKJe0cs", "carry", "on")
 
-		if !parsedOptions.Resuming() {
+		if !parsedOptions.IsResuming() {
 			t.Errorf("expected %s to resume the session", argument)
 		}
 
@@ -312,7 +312,7 @@ func TestTheOptionTerminatorIsNotPartOfThePrompt(t *testing.T) {
 func TestOptionsAfterTheOptionTerminatorArePromptWords(t *testing.T) {
 	parsedOptions := parseOptions(t, "--", "-r", "--from", "earlier-session")
 
-	if parsedOptions.Resuming() || parsedOptions.StartingFromSession() {
+	if parsedOptions.IsResuming() || parsedOptions.IsStartingFromSession() {
 		t.Error("expected option-like prompt words not to select a session")
 	}
 	if parsedOptions.Message != "-r --from earlier-session" {
@@ -396,7 +396,7 @@ func TestASettingInAShortFlagGroupIsKept(t *testing.T) {
 }
 
 func TestLeadingSettingsAreSplitFromTheRest(t *testing.T) {
-	settings, rest := LeadingSettings([]string{
+	settings, rest := SplitLeadingSettings([]string{
 		"-s", "a=1", "--set", "b=2", "--set=c=3", "-sd=4", "--ctl", "sessions", "-s", "e=5",
 	})
 	if !slices.Equal(settings, []string{"a=1", "b=2", "c=3", "d=4"}) {
@@ -406,7 +406,7 @@ func TestLeadingSettingsAreSplitFromTheRest(t *testing.T) {
 		t.Errorf("got rest %q", rest)
 	}
 
-	settings, rest = LeadingSettings([]string{"-s"})
+	settings, rest = SplitLeadingSettings([]string{"-s"})
 	if len(settings) != 0 || !slices.Equal(rest, []string{"-s"}) {
 		t.Errorf("a bare -s: got %q and %q", settings, rest)
 	}
@@ -423,7 +423,7 @@ func TestWhateverIsLeftOverIsTheFirstThingSaid(t *testing.T) {
 func TestTheDefaultCapabilitiesAreReadingAndTheShell(t *testing.T) {
 	parsedOptions := parseOptions(t)
 
-	if got := parsedOptions.Caps.Flags(); got != "rx" {
+	if got := parsedOptions.Caps.FormatFlags(); got != "rx" {
 		t.Errorf("expected rx, got %q", got)
 	}
 	if parsedOptions.WereCapsChosen {
@@ -446,7 +446,7 @@ func TestCapabilitiesAreReadAsTheLettersTheyAreSpelledWith(t *testing.T) {
 			t.Fatalf("%s: unexpected error: %v", capString, err)
 		}
 
-		if got := currentCaps.Flags(); got != caps.AllFlags {
+		if got := currentCaps.FormatFlags(); got != caps.AllFlags {
 			t.Errorf("%s: expected it written back as %s, got %q", capString, caps.AllFlags, got)
 		}
 	}
@@ -458,12 +458,12 @@ func TestCapabilitiesAreReadAsTheLettersTheyAreSpelledWith(t *testing.T) {
 
 func TestConfiguredCustomGroupsAreReadAsCapabilities(t *testing.T) {
 	input := Input{Caps: "rxa"}
-	options, err := input.Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{}, "ab")
+	options, err := input.Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{}, "ab")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if options.Caps.Flags() != "rx" || options.GroupFlags != "a" {
-		t.Errorf("got capabilities %q and groups %q", options.Caps.Flags(), options.GroupFlags)
+	if options.Caps.FormatFlags() != "rx" || options.GroupFlags != "a" {
+		t.Errorf("got capabilities %q and groups %q", options.Caps.FormatFlags(), options.GroupFlags)
 	}
 }
 
@@ -473,21 +473,21 @@ func TestReadingIsAlwaysGranted(t *testing.T) {
 		t.Errorf("unexpected error: %v", err)
 	}
 
-	if got := grantedCaps.Flags(); got != "r" {
+	if got := grantedCaps.FormatFlags(); got != "r" {
 		t.Errorf("expected r, got %q", got)
 	}
 }
 
 func TestASessionCannotBeResumedAndUsedAsTheSourceTogether(t *testing.T) {
 	input := Input{Session: "one", SourceSession: "another"}
-	if _, err := input.Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{}); err == nil {
+	if _, err := input.Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{}); err == nil {
 		t.Error("expected an error")
 	}
 }
 
 func TestAModeNamedOnTheCommandLineCountsAsChosen(t *testing.T) {
 	opts := Input{Session: "one", Caps: "rx"}
-	settledOptions, err := opts.Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{})
+	settledOptions, err := opts.Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{})
 	if err != nil {
 		t.Errorf("unexpected error: %v", err)
 	}
@@ -501,7 +501,7 @@ func TestAModeNamedOnTheCommandLineCountsAsChosen(t *testing.T) {
 }
 
 func TestTheYoloFlagWaivesTheSandbox(t *testing.T) {
-	settledOptions, err := Input{Yolo: true}.Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{})
+	settledOptions, err := Input{Yolo: true}.Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{})
 	if err != nil {
 		t.Errorf("unexpected error: %v", err)
 	}
@@ -509,7 +509,7 @@ func TestTheYoloFlagWaivesTheSandbox(t *testing.T) {
 		t.Error("expected --yolo to waive the sandbox")
 	}
 
-	settledOptions, err = Input{}.Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{})
+	settledOptions, err = Input{}.Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{})
 	if err != nil {
 		t.Errorf("unexpected error: %v", err)
 	}
@@ -521,20 +521,20 @@ func TestTheYoloFlagWaivesTheSandbox(t *testing.T) {
 func TestTheYoloFlagTakesOnlyTheCapsItLeavesOpen(t *testing.T) {
 	for _, flags := range []string{"", "l", "s", "slc"} {
 		input := Input{Yolo: true, Caps: flags}
-		if _, err := input.Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{}, "c"); err != nil {
+		if _, err := input.Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{}, "c"); err != nil {
 			t.Errorf("--yolo -c %q: unexpected error: %v", flags, err)
 		}
 	}
 
 	for _, flags := range []string{"r", "x", "w", "n", "g", "rxl"} {
 		input := Input{Yolo: true, Caps: flags}
-		_, err := input.Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{}, "c")
+		_, err := input.Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{}, "c")
 		if err == nil || !strings.Contains(err.Error(), "--caps takes only sl and custom tool groups") {
 			t.Errorf("--yolo -c %q: got %v, want the confined caps refused", flags, err)
 		}
 	}
 
-	if _, err := (Input{Caps: "rxw"}).Parse(model.Choices(modelCachePath()), seenModelsPath(), model.Defaults{}); err != nil {
+	if _, err := (Input{Caps: "rxw"}).Parse(model.ListChoices(modelCachePath()), seenModelsPath(), model.Defaults{}); err != nil {
 		t.Errorf("a sandboxed session refused its caps: %v", err)
 	}
 }
@@ -562,7 +562,7 @@ func TestAnOptionIsDescribedAsTheHelpDescribesIt(t *testing.T) {
 		"-t":        "Replace current toolbox",
 		"--missing": "",
 	} {
-		if got := OptionDescription(name); got != want {
+		if got := FindOptionDescription(name); got != want {
 			t.Errorf("%s: got %q, want %q", name, got, want)
 		}
 	}
@@ -607,8 +607,8 @@ func TestAShortFlagGroupResumesWhicheverOrderItsFlagsTake(t *testing.T) {
 
 func TestAShortFlagGroupWithAValueIsLeftWhole(t *testing.T) {
 	parsedOptions := parseOptions(t, "-crx", "hello")
-	if parsedOptions.Caps.Flags() != "rx" || parsedOptions.Message != "hello" {
-		t.Errorf("caps %q and prompt %q", parsedOptions.Caps.Flags(), parsedOptions.Message)
+	if parsedOptions.Caps.FormatFlags() != "rx" || parsedOptions.Message != "hello" {
+		t.Errorf("caps %q and prompt %q", parsedOptions.Caps.FormatFlags(), parsedOptions.Message)
 	}
 
 	if got := splitShortFlagGroups([]string{"oh", "-rm", "--", "-fr"}); !slices.Equal(got, []string{"oh", "-rm", "--", "-fr"}) {

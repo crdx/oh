@@ -24,7 +24,7 @@ func (self *scriptedReporter) IsAvailable() bool {
 	return true
 }
 
-func (self *scriptedReporter) UsageWindows(context.Context) ([]agent.UsageWindow, error) {
+func (self *scriptedReporter) ReportUsageWindows(context.Context) ([]agent.UsageWindow, error) {
 	self.asked.Add(1)
 
 	return self.windows, self.err

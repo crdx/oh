@@ -55,7 +55,7 @@ func requirePlainThoughtKeepsItsSettledRows(t *testing.T, thought string, column
 
 		rows := drawPlainThought(&plain, &reflow, thought[:at], columns, false)
 		requireKept(rows, fmt.Sprintf("byte %d", at))
-		if stable := min(reflow.StableRows(), len(rows)); stable > len(settled) {
+		if stable := min(reflow.GetStableRows(), len(rows)); stable > len(settled) {
 			settled = slices.Clone(rows[:stable])
 		}
 	}
@@ -90,7 +90,7 @@ func FuzzAPlainThoughtNeverChangesARowItSettled(fuzzer *testing.F) {
 	}
 
 	fuzzer.Fuzz(func(t *testing.T, thought string, columnsChoice uint8) {
-		isDrawable := strutil.ControlFreeLength(thought, 0) == len(thought)
+		isDrawable := strutil.MeasureControlFree(thought, 0) == len(thought)
 		if len(thought) > maximumFuzzedThoughtBytes || !utf8.ValidString(thought) || !isDrawable {
 			t.Skip()
 		}

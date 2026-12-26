@@ -20,7 +20,7 @@ func Convert(root *html.Node) string {
 
 func renderMarkdownNode(output *textwriter.Writer, node *html.Node, isInline bool) {
 	if node.Type == html.TextNode {
-		output.Text(node.Data)
+		output.WriteText(node.Data)
 		return
 	}
 	if node.Type != html.ElementNode && node.Type != html.DocumentNode {
@@ -30,48 +30,48 @@ func renderMarkdownNode(output *textwriter.Writer, node *html.Node, isInline boo
 	switch node.Data {
 	case "h1", "h2", "h3", "h4", "h5", "h6":
 		level := int(node.Data[1] - '0')
-		output.Newlines(2)
-		output.Raw(strings.Repeat("#", level) + " ")
+		output.WriteNewlines(2)
+		output.WriteRaw(strings.Repeat("#", level) + " ")
 		renderMarkdownChildren(output, node, true)
-		output.Newlines(2)
+		output.WriteNewlines(2)
 	case "p":
 		if !isInline {
-			output.Newlines(2)
+			output.WriteNewlines(2)
 		}
 		renderMarkdownChildren(output, node, true)
 		if !isInline {
-			output.Newlines(2)
+			output.WriteNewlines(2)
 		}
 	case "div", "section", "article", "header", "footer", "main", "figure", "figcaption", "details", "summary":
 		if !isInline {
-			output.Newlines(1)
+			output.WriteNewlines(1)
 		}
 		renderMarkdownChildren(output, node, isInline)
 		if !isInline {
-			output.Newlines(1)
+			output.WriteNewlines(1)
 		}
 	case "br":
-		output.Newlines(1)
+		output.WriteNewlines(1)
 	case "hr":
-		output.Newlines(2)
-		output.Raw("---")
-		output.Newlines(2)
+		output.WriteNewlines(2)
+		output.WriteRaw("---")
+		output.WriteNewlines(2)
 	case "strong", "b":
-		output.Raw("**")
+		output.WriteRaw("**")
 		renderMarkdownChildren(output, node, true)
-		output.Raw("**")
+		output.WriteRaw("**")
 	case "em", "i":
-		output.Raw("*")
+		output.WriteRaw("*")
 		renderMarkdownChildren(output, node, true)
-		output.Raw("*")
+		output.WriteRaw("*")
 	case "code":
-		output.Raw("`")
+		output.WriteRaw("`")
 		renderMarkdownChildren(output, node, true)
-		output.Raw("`")
+		output.WriteRaw("`")
 	case "pre":
-		output.Newlines(2)
-		output.Raw("```\n" + strings.TrimSpace(nodeText(node)) + "\n```")
-		output.Newlines(2)
+		output.WriteNewlines(2)
+		output.WriteRaw("```\n" + strings.TrimSpace(collectText(node)) + "\n```")
+		output.WriteNewlines(2)
 	case "a":
 		renderLink(output, node)
 	case "img":
@@ -96,22 +96,22 @@ func renderMarkdownChildren(output *textwriter.Writer, parent *html.Node, isInli
 }
 
 func renderLink(output *textwriter.Writer, node *html.Node) {
-	href := attribute(node, "href")
+	href := findAttribute(node, "href")
 	if href == "" {
 		renderMarkdownChildren(output, node, true)
 		return
 	}
-	output.Raw("[")
+	output.WriteRaw("[")
 	renderMarkdownChildren(output, node, true)
-	output.Raw("](" + href + ")")
+	output.WriteRaw("](" + href + ")")
 }
 
 func renderImage(output *textwriter.Writer, node *html.Node) {
-	source := attribute(node, "src")
+	source := findAttribute(node, "src")
 	if source == "" {
 		return
 	}
-	output.Raw("![" + attribute(node, "alt") + "](" + source + ")")
+	output.WriteRaw("![" + findAttribute(node, "alt") + "](" + source + ")")
 }
 
 func renderBlockquote(output *textwriter.Writer, node *html.Node) {
@@ -122,18 +122,18 @@ func renderBlockquote(output *textwriter.Writer, node *html.Node) {
 		return
 	}
 
-	output.Newlines(2)
+	output.WriteNewlines(2)
 	for line := range strings.SplitSeq(text, "\n") {
-		output.Raw("> " + line)
-		output.Newlines(1)
+		output.WriteRaw("> " + line)
+		output.WriteNewlines(1)
 	}
-	output.Newlines(1)
+	output.WriteNewlines(1)
 }
 
 func renderList(output *textwriter.Writer, node *html.Node, isOrdered bool, depth int) {
-	output.Newlines(1)
+	output.WriteNewlines(1)
 	index := 1
-	if start, err := strconv.Atoi(strings.TrimSpace(attribute(node, "start"))); err == nil {
+	if start, err := strconv.Atoi(strings.TrimSpace(findAttribute(node, "start"))); err == nil {
 		index = start
 	}
 	for item := node.FirstChild; item != nil; item = item.NextSibling {
@@ -141,12 +141,12 @@ func renderList(output *textwriter.Writer, node *html.Node, isOrdered bool, dept
 			continue
 		}
 
-		output.Raw(strings.Repeat("    ", depth))
+		output.WriteRaw(strings.Repeat("    ", depth))
 		if isOrdered {
-			output.Raw(fmt.Sprintf("%d. ", index))
+			output.WriteRaw(fmt.Sprintf("%d. ", index))
 			index++
 		} else {
-			output.Raw("- ")
+			output.WriteRaw("- ")
 		}
 
 		for child := item.FirstChild; child != nil; child = child.NextSibling {
@@ -156,12 +156,12 @@ func renderList(output *textwriter.Writer, node *html.Node, isOrdered bool, dept
 			}
 			renderMarkdownNode(output, child, true)
 		}
-		output.Newlines(1)
+		output.WriteNewlines(1)
 	}
-	output.Newlines(1)
+	output.WriteNewlines(1)
 }
 
-func nodeText(node *html.Node) string {
+func collectText(node *html.Node) string {
 	var output strings.Builder
 	var walk func(*html.Node)
 	walk = func(current *html.Node) {
@@ -179,7 +179,7 @@ func nodeText(node *html.Node) string {
 	return output.String()
 }
 
-func attribute(node *html.Node, name string) string {
+func findAttribute(node *html.Node, name string) string {
 	for _, attribute := range node.Attr {
 		if attribute.Key == name {
 			return attribute.Val

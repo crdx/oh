@@ -71,7 +71,7 @@ func TestEveryModelIsWrittenForAPerson(t *testing.T) {
 	}
 
 	for id, want := range cases {
-		if got := strings.Join(DisplayName(id), " "); got != want {
+		if got := strings.Join(BuildDisplayName(id), " "); got != want {
 			t.Errorf("%s is written %q, want %q", id, got, want)
 		}
 	}
@@ -97,15 +97,15 @@ func TestAModelTooWideToSpellOutKeepsItsCapitalsAndItsIteration(t *testing.T) {
 		"🇬🇧-5":                 "🇬🇧5",
 		"\u0e01\u0e33-1":       "\u0e01\u0e331",
 	} {
-		if got := strings.Join(ShortName(id), ""); got != want {
+		if got := strings.Join(BuildShortName(id), ""); got != want {
 			t.Errorf("%s is shortened to %q, want %q", id, got, want)
 		}
 	}
 }
 
 func TestShorteningAModelLeavesTheNameItWasGiven(t *testing.T) {
-	name := DisplayName("claude-opus-5")
-	if got := strings.Join(ShortName("claude-opus-5"), ""); got != "O5" {
+	name := BuildDisplayName("claude-opus-5")
+	if got := strings.Join(BuildShortName("claude-opus-5"), ""); got != "O5" {
 		t.Errorf("got %q", got)
 	}
 
@@ -122,21 +122,21 @@ func TestAModelKnownByItsOwnNameLosesTheFamilyInFrontOfIt(t *testing.T) {
 		"gpt-5.7-luna":    "GPT Luna 5.7",
 		"glm-6-flash":     "GLM Flash 6",
 	} {
-		if got := strings.Join(DisplayName(id), " "); got != want {
+		if got := strings.Join(BuildDisplayName(id), " "); got != want {
 			t.Errorf("%s is written %q, want %q", id, got, want)
 		}
 	}
 }
 
 func TestTheProviderInFrontOfAModelIsNotPartOfItsName(t *testing.T) {
-	if got := strings.Join(DisplayName("ollama/qwen3:32b"), " "); got != "Qwen 3 32B" {
+	if got := strings.Join(BuildDisplayName("ollama/qwen3:32b"), " "); got != "Qwen 3 32B" {
 		t.Errorf("expected the provider to be left out, got %q", got)
 	}
 }
 
 func TestANameNothingCanBeReadOutOfIsLeftAsItIs(t *testing.T) {
 	for _, id := range []string{"7", "1.5", "v2"} {
-		if got := strings.Join(DisplayName(id), " "); got != id {
+		if got := strings.Join(BuildDisplayName(id), " "); got != id {
 			t.Errorf("%q is written %q, want it left alone", id, got)
 		}
 	}
@@ -159,7 +159,7 @@ func FuzzDisplayNameReadsAnyIdentifier(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, id string) {
-		name := DisplayName(id)
+		name := BuildDisplayName(id)
 
 		if len(name) == 0 || len(name) > 2 {
 			t.Fatalf("%q is written in %d parts, want one or two", id, len(name))
@@ -185,7 +185,7 @@ func FuzzDisplayNameReadsAnyIdentifier(f *testing.F) {
 			t.Errorf("%q is written with an empty second part", id)
 		}
 
-		if plainly(id) != "" && name[0] == "" {
+		if stripControl(id) != "" && name[0] == "" {
 			t.Errorf("%q is written with no name at all", id)
 		}
 	})
@@ -201,15 +201,15 @@ func TestEveryProviderIsWrittenForAPerson(t *testing.T) {
 	}
 
 	for id, want := range cases {
-		if got := ProviderName(id); got != want {
+		if got := GetProviderName(id); got != want {
 			t.Errorf("%s is written %q, want %q", id, got, want)
 		}
 	}
 }
 
 func TestEveryProviderThereIsHasAName(t *testing.T) {
-	for _, id := range ProviderNames() {
-		if providerNamed(id).label == "" {
+	for _, id := range ListProviderNames() {
+		if findProvider(id).label == "" {
 			t.Errorf("%s is not written for a person anywhere", id)
 		}
 	}
@@ -237,8 +237,8 @@ func FuzzShortNameNeverOutgrowsTheNameItShortens(fuzzer *testing.F) {
 	}
 
 	fuzzer.Fuzz(func(t *testing.T, id string) {
-		name := DisplayName(id)
-		short := ShortName(id)
+		name := BuildDisplayName(id)
+		short := BuildShortName(id)
 
 		if len(short) != len(name) {
 			t.Fatalf("%q is written in %d parts and shortened into %d", id, len(name), len(short))

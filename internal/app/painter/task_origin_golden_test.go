@@ -28,7 +28,7 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 		{name: "bash-2", toolName: "bash", questionWait: 44 * time.Second},
 	} {
 		toolName := test.toolName
-		event := taskrecord.EndedEvent(tasks.Conclusion{
+		event := taskrecord.BuildEndedEvent(tasks.Conclusion{
 			Snapshot: tasks.Snapshot{
 				ID:           test.name,
 				ToolName:     toolName,
@@ -43,9 +43,9 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 		})
 		completion, _ := taskrecord.CompletionOf(event)
 		for _, columns := range []int{120, 60, 30, 16} {
-			row := taskRow(completion).Rows(columns)[0]
-			if style.Width(row) > columns {
-				t.Errorf("tool %q has a row wider than %d columns: %q", toolName, columns, style.Plain(row))
+			row := buildTaskRow(completion).RenderRows(columns)[0]
+			if style.MeasureWidth(row) > columns {
+				t.Errorf("tool %q has a row wider than %d columns: %q", toolName, columns, style.Strip(row))
 			}
 			title := toolName
 			if test.name != "check-1" {
@@ -56,5 +56,5 @@ func TestGoldenTaskCompletionsShowTheirOriginatingTool(t *testing.T) {
 	}
 	drawn := strings.Join(sections, "\n")
 	golden.Assert(t, "task-origin.ansi", drawn)
-	golden.Assert(t, "task-origin.txt", style.Plain(drawn))
+	golden.Assert(t, "task-origin.txt", style.Strip(drawn))
 }

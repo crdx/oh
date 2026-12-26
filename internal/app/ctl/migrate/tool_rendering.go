@@ -14,17 +14,17 @@ func completeToolCallRendering(line map[string]json.RawMessage) error {
 			return nil
 		}
 
-		name, isNamed := historicalString(event["name"])
+		name, isNamed := parseHistoricalString(event["name"])
 		if !isNamed {
 			return nil
 		}
-		arguments := historicalArguments(event["arguments"])
+		arguments := parseHistoricalArguments(event["arguments"])
 
 		switch name {
 		case "bash":
 			event["show_output"] = json.RawMessage("true")
 		case "fetch":
-			if format, isPresent := historicalArgument(arguments, "type"); isPresent {
+			if format, isPresent := readHistoricalArgument(arguments, "type"); isPresent {
 				setHistoricalString(event, "detail", "as "+format)
 			}
 		case "read":
@@ -36,7 +36,7 @@ func completeToolCallRendering(line map[string]json.RawMessage) error {
 		case "expose":
 			completeHistoricalExposeRendering(event, arguments)
 		case "notify":
-			if detail, isPresent := historicalString(event["detail"]); isPresent {
+			if detail, isPresent := parseHistoricalString(event["detail"]); isPresent {
 				setHistoricalString(event, "detail", "— "+detail)
 			}
 		}
@@ -46,12 +46,12 @@ func completeToolCallRendering(line map[string]json.RawMessage) error {
 }
 
 func completeHistoricalReadRendering(event map[string]json.RawMessage) error {
-	detail, hasDetail := historicalString(event["detail"])
+	detail, hasDetail := parseHistoricalString(event["detail"])
 	if hasDetail && isHistoricalLineRange(detail) {
 		setHistoricalString(event, "path_line", detail)
 	}
 
-	subject, hasSubject := historicalString(event["render"])
+	subject, hasSubject := parseHistoricalString(event["render"])
 	if !hasSubject || filepath.Base(subject) != "SKILL.md" {
 		return nil
 	}
@@ -71,9 +71,9 @@ func completeHistoricalReadRendering(event map[string]json.RawMessage) error {
 }
 
 func completeHistoricalJobRendering(event map[string]json.RawMessage, arguments map[string]json.RawMessage) {
-	action, _ := historicalArgument(arguments, "action")
-	name, _ := historicalArgument(arguments, "name")
-	command, hasCommand := historicalArgument(arguments, "command")
+	action, _ := readHistoricalArgument(arguments, "action")
+	name, _ := readHistoricalArgument(arguments, "name")
+	command, hasCommand := readHistoricalArgument(arguments, "command")
 
 	switch action {
 	case "start":
@@ -86,7 +86,7 @@ func completeHistoricalJobRendering(event map[string]json.RawMessage, arguments 
 		setHistoricalString(event, "render", name)
 		delete(event, "detail")
 	case "wait":
-		waitFor, _ := historicalArgument(arguments, "wait_for")
+		waitFor, _ := readHistoricalArgument(arguments, "wait_for")
 		if waitFor == "" {
 			waitFor = "any"
 		}
@@ -95,12 +95,12 @@ func completeHistoricalJobRendering(event map[string]json.RawMessage, arguments 
 			separator = " && "
 		}
 		setHistoricalString(event, "rendering_kind", "job_wait_"+waitFor)
-		setHistoricalString(event, "render", strings.Join(historicalJobNames(arguments), separator))
+		setHistoricalString(event, "render", strings.Join(listHistoricalJobNames(arguments), separator))
 		emphasis, err := json.Marshal(map[string]string{"kind": "syntax", "value": "bash"})
 		if err == nil {
 			event["emphasis"] = emphasis
 		}
-		if seconds, isPresent := historicalIntegerArgument(arguments, "wait_seconds"); isPresent && seconds > 0 {
+		if seconds, isPresent := readHistoricalIntegerArgument(arguments, "wait_seconds"); isPresent && seconds > 0 {
 			setHistoricalString(event, "detail", fmt.Sprintf("up to %ds", seconds))
 		} else {
 			delete(event, "detail")
@@ -138,13 +138,13 @@ func completeHistoricalShellContinuations(event map[string]json.RawMessage) {
 }
 
 func completeHistoricalExposeRendering(event map[string]json.RawMessage, arguments map[string]json.RawMessage) {
-	action, _ := historicalArgument(arguments, "action")
-	port, _ := historicalIntegerArgument(arguments, "port")
+	action, _ := readHistoricalArgument(arguments, "action")
+	port, _ := readHistoricalIntegerArgument(arguments, "port")
 	switch action {
 	case "add":
 		setHistoricalString(event, "rendering_kind", "expose_add")
 		subject := strconv.Itoa(port)
-		if jobName, isPresent := historicalArgument(arguments, "job_name"); isPresent && jobName != "" {
+		if jobName, isPresent := readHistoricalArgument(arguments, "job_name"); isPresent && jobName != "" {
 			subject = jobName + ":" + subject
 		}
 		setHistoricalString(event, "render", subject)
@@ -160,7 +160,7 @@ func completeHistoricalExposeRendering(event map[string]json.RawMessage, argumen
 	}
 }
 
-func historicalArguments(raw json.RawMessage) map[string]json.RawMessage {
+func parseHistoricalArguments(raw json.RawMessage) map[string]json.RawMessage {
 	var encodedArguments string
 	if json.Unmarshal(raw, &encodedArguments) != nil {
 		return nil
@@ -171,22 +171,22 @@ func historicalArguments(raw json.RawMessage) map[string]json.RawMessage {
 	return arguments
 }
 
-func historicalArgument(arguments map[string]json.RawMessage, name string) (string, bool) {
-	return historicalString(arguments[name])
+func readHistoricalArgument(arguments map[string]json.RawMessage, name string) (string, bool) {
+	return parseHistoricalString(arguments[name])
 }
 
-func historicalJobNames(arguments map[string]json.RawMessage) []string {
+func listHistoricalJobNames(arguments map[string]json.RawMessage) []string {
 	var names []string
 	if json.Unmarshal(arguments["names"], &names) == nil && len(names) > 0 {
 		return names
 	}
-	if name, isPresent := historicalArgument(arguments, "name"); isPresent {
+	if name, isPresent := readHistoricalArgument(arguments, "name"); isPresent {
 		return []string{name}
 	}
 	return nil
 }
 
-func historicalIntegerArgument(arguments map[string]json.RawMessage, name string) (int, bool) {
+func readHistoricalIntegerArgument(arguments map[string]json.RawMessage, name string) (int, bool) {
 	var value int
 	if json.Unmarshal(arguments[name], &value) != nil {
 		return 0, false
@@ -194,7 +194,7 @@ func historicalIntegerArgument(arguments map[string]json.RawMessage, name string
 	return value, true
 }
 
-func historicalString(raw json.RawMessage) (string, bool) {
+func parseHistoricalString(raw json.RawMessage) (string, bool) {
 	var value string
 	if json.Unmarshal(raw, &value) != nil {
 		return "", false

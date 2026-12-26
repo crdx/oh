@@ -56,7 +56,7 @@ func New(workspace *work.Space) segment.Factory {
 
 		address := ""
 		if directory := workspace.GetDir(); directory != "" {
-			address = link.PathURL(directory)
+			address = link.FormatPathURL(directory)
 		}
 
 		return state{value: value, address: address}, nil

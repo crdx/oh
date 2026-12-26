@@ -60,23 +60,23 @@ var jobStatesAsTaskStates = map[string]string{
 	"ended with the session": "stopped",
 }
 
-func jobFactsBecomeTaskFacts(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
+func convertJobFactsToTaskFacts(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
 	migratedLines := make([]map[string]json.RawMessage, 0, len(lines))
 	for index, line := range lines {
 		isKept := true
 		err := with(line, func(event map[string]json.RawMessage) error {
-			kind, _ := historicalString(event["kind"])
+			kind, _ := parseHistoricalString(event["kind"])
 			switch kind {
 			case historicalJobListing:
 				isKept = false
 			case historicalJobEnded:
-				return jobEndedBecomesTaskRunEnded(event)
+				return convertJobEndedToTaskRunEnded(event)
 			case historicalJobsEndedWithSession:
 				setHistoricalString(event, "kind", tasksEndedWithSessionKind)
 			case historicalJobStop:
 				setHistoricalString(event, "kind", taskStopKind)
 			case historicalPortGrantChange:
-				return jobPortsBecomeTaskPorts(event)
+				return convertJobPortsToTaskPorts(event)
 			}
 			return nil
 		})
@@ -90,7 +90,7 @@ func jobFactsBecomeTaskFacts(lines []map[string]json.RawMessage) ([]map[string]j
 	return migratedLines, nil
 }
 
-func jobEndedBecomesTaskRunEnded(event map[string]json.RawMessage) error {
+func convertJobEndedToTaskRunEnded(event map[string]json.RawMessage) error {
 	var conclusion historicalJobConclusion
 	if err := json.Unmarshal(event["state"], &conclusion); err != nil {
 		return fmt.Errorf("the job conclusion could not be read: %w", err)
@@ -127,7 +127,7 @@ func jobEndedBecomesTaskRunEnded(event map[string]json.RawMessage) error {
 	return nil
 }
 
-func jobPortsBecomeTaskPorts(event map[string]json.RawMessage) error {
+func convertJobPortsToTaskPorts(event map[string]json.RawMessage) error {
 	var state map[string]json.RawMessage
 	if err := json.Unmarshal(event["state"], &state); err != nil {
 		return fmt.Errorf("the port grant could not be read: %w", err)

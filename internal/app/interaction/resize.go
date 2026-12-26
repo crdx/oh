@@ -19,7 +19,7 @@ func NewResizeBatch() *ResizeBatch {
 	return &ResizeBatch{timer: timer}
 }
 
-func (self *ResizeBatch) Ready() <-chan time.Time {
+func (self *ResizeBatch) GetReadySignal() <-chan time.Time {
 	return self.timer.C
 }
 

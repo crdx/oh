@@ -8,7 +8,7 @@ import (
 
 func TestFastModeStateRoundTrips(t *testing.T) {
 	for _, isFast := range []bool{false, true} {
-		readBack, isFound := LastRecordedFastMode([]agent.Event{FastModeEvent(isFast)})
+		readBack, isFound := FindLastRecordedFastMode([]agent.Event{BuildFastModeEvent(isFast)})
 		if !isFound || readBack != isFast {
 			t.Errorf("got fast=%t found=%t, want fast=%t", readBack, isFound, isFast)
 		}
@@ -17,20 +17,20 @@ func TestFastModeStateRoundTrips(t *testing.T) {
 
 func TestTheLastDecodableFastModeStateWins(t *testing.T) {
 	events := []agent.Event{
-		FastModeEvent(false),
+		BuildFastModeEvent(false),
 		{Kind: agent.StateChangeEvent, Name: "another-state", State: []byte(`true`)},
-		FastModeEvent(true),
+		BuildFastModeEvent(true),
 		{Kind: agent.StateChangeEvent, Name: FastModeStateKey, State: []byte(`broken`)},
 	}
 
-	isFast, isFound := LastRecordedFastMode(events)
+	isFast, isFound := FindLastRecordedFastMode(events)
 	if !isFound || !isFast {
 		t.Errorf("got fast=%t found=%t", isFast, isFound)
 	}
 }
 
 func TestAnUnrecordedFastModeIsStandard(t *testing.T) {
-	isFast, isFound := LastRecordedFastMode(nil)
+	isFast, isFound := FindLastRecordedFastMode(nil)
 	if isFound || isFast {
 		t.Errorf("got fast=%t found=%t", isFast, isFound)
 	}

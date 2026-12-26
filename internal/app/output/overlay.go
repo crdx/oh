@@ -32,7 +32,7 @@ func (self *Screen) ObserveCursorRow(row int) {
 	self.surface.prefixRows = min(available, max(0, row-1-len(self.surface.history)-self.canvas.cursorRow))
 }
 
-func (self *Screen) OverlaySize() (int, int) {
+func (self *Screen) GetOverlaySize() (int, int) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -47,7 +47,7 @@ func (self *Screen) ShowOverlay(frame overlay.Frame) {
 		return
 	}
 	self.overlay = frame
-	self.changed()
+	self.requestPaint()
 }
 
 func (self *Screen) CloseOverlay() {

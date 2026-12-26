@@ -11,8 +11,8 @@ import (
 
 type Surface interface {
 	Sync(draw func())
-	Columns() int
-	OverlaySize() (columns int, lines int)
+	GetColumns() int
+	GetOverlaySize() (columns int, lines int)
 	ShowOverlay(frame overlay.Frame)
 	CloseOverlay()
 }
@@ -55,7 +55,7 @@ func (self *Stack) Press(surface Surface, keypress key.Key) {
 	}
 }
 
-func (self *Stack) Updates() <-chan struct{} {
+func (self *Stack) GetUpdates() <-chan struct{} {
 	if self.panel == nil {
 		return nil
 	}
@@ -87,8 +87,8 @@ func (self *Stack) ConcealPanel(isConcealed bool) {
 }
 
 func (self *Stack) Draw(surface Surface, now time.Time, drawBeneath func(draftColumns int)) {
-	columns := surface.Columns()
-	frame, isPanelShown := self.panelFrame(now)
+	columns := surface.GetColumns()
+	frame, isPanelShown := self.getPanelFrame(now)
 	if self.dialog == nil && !isPanelShown {
 		surface.CloseOverlay()
 		drawBeneath(columns)
@@ -100,10 +100,10 @@ func (self *Stack) Draw(surface Surface, now time.Time, drawBeneath func(draftCo
 	surface.Sync(func() {
 		if !isPanelShown {
 			drawBeneath(columns)
-			surface.ShowOverlay(self.dialog.Overlay(surface.OverlaySize()))
+			surface.ShowOverlay(self.dialog.BuildOverlay(surface.GetOverlaySize()))
 			return
 		}
-		drawBeneath(draftColumnsBeside(surface.OverlaySize()))
+		drawBeneath(countDraftColumnsBeside(surface.GetOverlaySize()))
 		self.drawPanel(surface, frame)
 	})
 }
@@ -114,13 +114,13 @@ func (self *Stack) RefreshNow(now time.Time) {
 	}
 }
 
-func (self *Stack) NextRefresh() time.Time {
+func (self *Stack) GetNextRefresh() time.Time {
 	var dialogAt, panelAt time.Time
 	if self.dialog != nil {
-		dialogAt = self.dialog.NextRefresh()
+		dialogAt = self.dialog.GetNextRefresh()
 	}
 	if self.panel != nil {
-		panelAt = self.panel.nextRefresh()
+		panelAt = self.panel.getNextRefresh()
 	}
 	if dialogAt.IsZero() || !panelAt.IsZero() && panelAt.Before(dialogAt) {
 		return panelAt
@@ -128,20 +128,20 @@ func (self *Stack) NextRefresh() time.Time {
 	return dialogAt
 }
 
-func (self *Stack) panelFrame(now time.Time) (canvas.Content, bool) {
+func (self *Stack) getPanelFrame(now time.Time) (canvas.Content, bool) {
 	if self.panel == nil {
 		return canvas.Content{}, false
 	}
-	return self.panel.shownFrame(now)
+	return self.panel.advanceFrame(now)
 }
 
 func (self *Stack) drawPanel(surface Surface, frame canvas.Content) {
-	columns, lines := surface.OverlaySize()
-	panel, boxLines := drawnPanel(frame, columns, lines)
+	columns, lines := surface.GetOverlaySize()
+	panel, boxLines := drawPanel(frame, columns, lines)
 	if self.dialog == nil {
 		surface.ShowOverlay(overlay.Frame{Text: panel, Lines: lines, KeepsCursor: true})
 		return
 	}
-	dialog := self.dialog.Overlay(columns, lines)
-	surface.ShowOverlay(overlay.Frame{Text: panel + "\r" + ansi.Up(max(1, boxLines-1)) + dialog.Text, Lines: lines})
+	dialog := self.dialog.BuildOverlay(columns, lines)
+	surface.ShowOverlay(overlay.Frame{Text: panel + "\r" + ansi.MoveUp(max(1, boxLines-1)) + dialog.Text, Lines: lines})
 }

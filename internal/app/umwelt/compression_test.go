@@ -86,7 +86,7 @@ func TestGoldenProviderRequestCompressionRunsThroughTheBinary(t *testing.T) {
 			}))
 			t.Cleanup(server.Close)
 
-			address := endpoint.Addresses(server.URL)[test.dialect]
+			address := endpoint.ListAddresses(server.URL)[test.dialect]
 			stateDirectory := t.TempDir()
 			configDirectory := t.TempDir()
 			if err := os.WriteFile(filepath.Join(configDirectory, "config.toml"), fmt.Appendf(nil, "version = %d\n[debug]\nwire = false\n", config.Format), 0o600); err != nil {
@@ -137,8 +137,8 @@ func TestGoldenProviderRequestCompressionRunsThroughTheBinary(t *testing.T) {
 			if test.shouldReject && len(bodies) == 2 && !bytes.Equal(bodies[0], bodies[1]) {
 				t.Error("fallback rewrote the conversation")
 			}
-			if len(endpoint.Requests()) != 1 {
-				t.Errorf("the endpoint processed %d turns, want one", len(endpoint.Requests()))
+			if len(endpoint.GetRequests()) != 1 {
+				t.Errorf("the endpoint processed %d turns, want one", len(endpoint.GetRequests()))
 			}
 			analysisJSON := runTestBinary(t, binary, workspace, environment, "--ctl", "analyse", "--json")
 			var analysis analyse.Analysis
@@ -160,7 +160,7 @@ func TestGoldenProviderRequestCompressionRunsThroughTheBinary(t *testing.T) {
 			if _, err := os.Stat(wirePath); !os.IsNotExist(err) {
 				t.Fatalf("expected wire recording to be off: %v", err)
 			}
-			fmt.Fprintf(&report, "processed turns: %d\n", len(endpoint.Requests()))
+			fmt.Fprintf(&report, "processed turns: %d\n", len(endpoint.GetRequests()))
 			fmt.Fprintf(&report, "compression rejections in analyse: %d\nwire recording: disabled\n", analysis.Faults.Total.CompressionRejections)
 			fmt.Fprintf(&report, "assistant: %s\n", scrubStartup(strings.TrimSpace("Compression works."+answerTail)))
 			passes[test.name] = report.String

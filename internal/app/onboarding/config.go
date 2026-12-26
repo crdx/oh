@@ -27,7 +27,7 @@ func setInitialModel(path string, selection string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if len(settings.Agent.Rotation()) > 0 {
+	if len(settings.Agent.GetRotation()) > 0 {
 		return false, nil
 	}
 

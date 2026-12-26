@@ -37,7 +37,7 @@ import (
 //go:embed defaults.toml
 var defaultsTOML string
 
-func DefaultContents() string {
+func GetDefaultContents() string {
 	return defaultsTOML
 }
 
@@ -128,11 +128,11 @@ func (self *DefaultCaps) UnmarshalText(text []byte) error {
 }
 
 func (self Config) ParseCaps(flags string) (caps.Set, string, error) {
-	toolGroups, err := self.ToolGroups()
+	toolGroups, err := self.BuildToolGroups()
 	if err != nil {
 		return 0, "", err
 	}
-	return caps.ParseWithGroups(flags, toolGroups.CustomFlags())
+	return caps.ParseWithGroups(flags, toolGroups.ListCustomFlags())
 }
 
 type Editor struct {
@@ -157,8 +157,8 @@ type Agent struct {
 	ForwardHostname string          `toml:"forward_hostname"`
 }
 
-func (self Agent) Setting() string {
-	return self.settingIn(agentSetting)
+func (self Agent) FormatSetting() string {
+	return self.formatSetting(agentSetting)
 }
 
 type ModelChoice struct {
@@ -168,14 +168,14 @@ type ModelChoice struct {
 	rotationFile map[string]snapshot
 }
 
-func (self ModelChoice) Rotation() []string {
+func (self ModelChoice) GetRotation() []string {
 	if self.Model != "" {
 		return []string{self.Model}
 	}
 	return self.RoundRobin
 }
 
-func (self ModelChoice) settingIn(table string) string {
+func (self ModelChoice) formatSetting(table string) string {
 	if self.Model != "" {
 		return table + "." + modelSetting
 	}
@@ -192,7 +192,7 @@ func (self *RoundRobin) UnmarshalTOML(value any) error {
 		*self = RoundRobin{roundRobinFileMarker + configuredValue}
 		return nil
 	case []any:
-		selections, nonTextPosition := strutil.TextItems(configuredValue)
+		selections, nonTextPosition := strutil.ParseTextItems(configuredValue)
 		if nonTextPosition > 0 {
 			return fmt.Errorf(tr.SelectionNotText, nonTextPosition)
 		}
@@ -203,7 +203,7 @@ func (self *RoundRobin) UnmarshalTOML(value any) error {
 	}
 }
 
-func (self *RoundRobin) filePath() (string, bool) {
+func (self *RoundRobin) getFilePath() (string, bool) {
 	if len(*self) != 1 {
 		return "", false
 	}
@@ -263,7 +263,7 @@ func (self Config) BuildPermissions() (permission.Set, error) {
 		if path == "" {
 			continue
 		}
-		permissionSetting, err := entry.value.setting()
+		permissionSetting, err := entry.value.resolveSetting()
 		if err != nil {
 			return set, fmt.Errorf("%s: %s: %w", path, strings.Join(entry.setting, "."), err)
 		}
@@ -344,11 +344,11 @@ func (self Config) BuildLive(registry segment.Registry) (LiveConfig, error) {
 		Subagent:           self.Subagent,
 		SelectionDefaults:  self.Defaults.ForSelections(),
 		Currency:           self.Ui.Currency,
-		UnknownSettings:    self.UnknownSettings(),
+		UnknownSettings:    self.ListUnknownSettings(),
 	}, nil
 }
 
-func (self Bar) entries() map[segment.Position][]toml.Primitive {
+func (self Bar) collectEntries() map[segment.Position][]toml.Primitive {
 	return map[segment.Position][]toml.Primitive{
 		segment.TopLeft:      self.Top.Left,
 		segment.TopCenter:    self.Top.Center,
@@ -362,8 +362,8 @@ func (self Bar) entries() map[segment.Position][]toml.Primitive {
 func (self Config) BuildLayout(registry segment.Registry) (segment.Layout, error) {
 	layout := segment.Layout{}
 
-	for position, entries := range self.Bar.entries() {
-		meta := self.metaFor(position)
+	for position, entries := range self.Bar.collectEntries() {
+		meta := self.findMeta(position)
 
 		for _, entry := range entries {
 			var namedFields struct {
@@ -474,12 +474,12 @@ func (self Config) GetOverride() (Override, bool) {
 			continue
 		}
 
-		return Override{Path: source.source.Path, Settings: slices.Sorted(slices.Values(definedSettings(source.meta)))}, true
+		return Override{Path: source.source.Path, Settings: slices.Sorted(slices.Values(listDefinedSettings(source.meta)))}, true
 	}
 	return Override{}, false
 }
 
-func (self Config) UnknownSettings() []string {
+func (self Config) ListUnknownSettings() []string {
 	var reports []string
 
 	for sourceIndex, source := range self.sources {
@@ -515,10 +515,10 @@ func (self Config) UnknownSettings() []string {
 		reports = append(reports, source.path+": "+fmt.Sprintf(tr.UnknownSettingNames, strings.Join(unique, ", ")))
 	}
 
-	return append(reports, self.experimentalReports()...)
+	return append(reports, self.listExperimentalReports()...)
 }
 
-func (self Config) experimentalReports() []string {
+func (self Config) listExperimentalReports() []string {
 	var reports []string
 
 	for _, complaint := range experimental.Check(self.Experimental) {
@@ -550,7 +550,7 @@ func (self Config) isShadowed(sourceIndex int, key toml.Key) bool {
 	return false
 }
 
-func (self Config) metaFor(position segment.Position) *toml.MetaData {
+func (self Config) findMeta(position segment.Position) *toml.MetaData {
 	side, end, _ := strings.Cut(position.String(), ".")
 
 	for _, source := range slices.Backward(self.sources) {
@@ -583,7 +583,7 @@ func (self Config) getSourceType(keys ...string) string {
 func (self Config) getSourceDirectory(keys ...string) string {
 	for _, source := range slices.Backward(self.sources) {
 		if source.meta.IsDefined(keys...) {
-			return source.source.directory()
+			return source.source.getDirectory()
 		}
 	}
 	return ""
@@ -607,7 +607,7 @@ type Source struct {
 	Setting    string
 }
 
-func (self Source) directory() string {
+func (self Source) getDirectory() string {
 	if self.isSetting() {
 		return self.Path
 	}
@@ -661,11 +661,11 @@ func loadSnapshots(sources []sourceSnapshot) (Config, error) {
 		return config, err
 	}
 
-	toolGroups, err := config.ToolGroups()
+	toolGroups, err := config.BuildToolGroups()
 	if err != nil {
 		return config, err
 	}
-	if _, _, err := caps.ParseWithGroups(string(config.Defaults.Caps)+config.projectRequest.Caps, toolGroups.CustomFlags()); err != nil {
+	if _, _, err := caps.ParseWithGroups(string(config.Defaults.Caps)+config.projectRequest.Caps, toolGroups.ListCustomFlags()); err != nil {
 		return config, fmt.Errorf("%s.caps: %w", defaultSetting, err)
 	}
 
@@ -677,7 +677,7 @@ func applySnapshot(config *Config, source sourceSnapshot) error {
 		return applySetting(config, source.source)
 	}
 
-	displayPath := source.source.displayPath()
+	displayPath := source.source.formatDisplayPath()
 
 	if source.snapshot.failure != nil {
 		return fmt.Errorf("%s: %w", displayPath, source.snapshot.failure)
@@ -705,7 +705,7 @@ func applySnapshot(config *Config, source sourceSnapshot) error {
 func applyDocument(config *Config, source Source, displayPath string, data []byte) error {
 	previousVersion := config.Version
 	previousSnippets := maps.Clone(config.Snippets)
-	previousEntries := namedEntries(config).clone()
+	previousEntries := collectNamedEntries(config).clone()
 	meta, err := toml.Decode(string(data), config)
 	if err != nil {
 		return fmt.Errorf("%s: %w", displayPath, err)
@@ -723,7 +723,7 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 
 	config.sources = append(config.sources, sourceMetadata{source: source, path: displayPath, meta: &meta})
 
-	if err := applyModelChoice(&config.Agent.ModelChoice, agentSetting, meta, source.directory()); err != nil {
+	if err := applyModelChoice(&config.Agent.ModelChoice, agentSetting, meta, source.getDirectory()); err != nil {
 		return fmt.Errorf("%s: %w", displayPath, err)
 	}
 	if err := normaliseHosts(config, meta); err != nil {
@@ -738,7 +738,7 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 	if meta.IsDefined("subagent", "concurrency") && config.Subagent.Concurrency < 1 {
 		return fmt.Errorf("%s: %s", displayPath, fmt.Sprintf(tr.SettingMinimum, "subagent.concurrency", 1, config.Subagent.Concurrency))
 	}
-	if err := applySubagentModels(&config.Subagent, meta, data, source.directory()); err != nil {
+	if err := applySubagentModels(&config.Subagent, meta, data, source.getDirectory()); err != nil {
 		return fmt.Errorf("%s: %w", displayPath, err)
 	}
 	if err := validateExperimentalMinimums(config, meta); err != nil {
@@ -762,7 +762,7 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 			return fmt.Errorf("%s: snippet.%s: %w", displayPath, name, err)
 		}
 		if definition.File != "" {
-			resolvedPath, err := resolveConfigPath(source.directory(), definition.File)
+			resolvedPath, err := resolveConfigPath(source.getDirectory(), definition.File)
 			if err != nil {
 				return fmt.Errorf("%s: snippet.%s.file: %w", displayPath, name, err)
 			}
@@ -790,12 +790,12 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 		config.Snippets[name] = definition
 	}
 
-	if err := resolveConfigPaths(config, meta, source.directory(), displayPath); err != nil {
+	if err := resolveConfigPaths(config, meta, source.getDirectory(), displayPath); err != nil {
 		return err
 	}
 
 	for _, mappedPath := range config.Grants.Home {
-		if _, below := shell.HomeRelativePath(mappedPath); !below {
+		if _, below := shell.ResolveHomeRelativePath(mappedPath); !below {
 			return fmt.Errorf(
 				"%s: grant.home: %s",
 				displayPath, fmt.Sprintf(tr.HomeGrantOutside, mappedPath),
@@ -819,7 +819,7 @@ func discoverSnippets(config *Config, configPath string) error {
 	}
 
 	for _, entry := range entries {
-		name, isSnippet := snippetFileName(entry)
+		name, isSnippet := resolveSnippetFileName(entry)
 		if !isSnippet {
 			continue
 		}
@@ -856,7 +856,7 @@ func discoverSnippets(config *Config, configPath string) error {
 	return nil
 }
 
-func snippetFileName(entry fs.DirEntry) (string, bool) {
+func resolveSnippetFileName(entry fs.DirEntry) (string, bool) {
 	name, isSnippet := strings.CutSuffix(entry.Name(), snippetExtension)
 	if !isSnippet || name == "" || strings.HasPrefix(name, ".") || entry.IsDir() {
 		return "", false
@@ -865,7 +865,7 @@ func snippetFileName(entry fs.DirEntry) (string, bool) {
 	return name, true
 }
 
-func snippetPattern(directory string) string {
+func formatSnippetPattern(directory string) string {
 	return filepath.Join(directory, "*"+snippetExtension)
 }
 
@@ -893,7 +893,7 @@ func applyModelChoice(choice *ModelChoice, table string, meta toml.MetaData, dir
 }
 
 func applyRoundRobin(choice *ModelChoice, directory string, name string) error {
-	if writtenPath, isFile := choice.RoundRobin.filePath(); isFile {
+	if writtenPath, isFile := choice.RoundRobin.getFilePath(); isFile {
 		if err := loadRoundRobinFile(choice, directory, writtenPath); err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
@@ -926,7 +926,7 @@ func loadRoundRobinFile(choice *ModelChoice, directory string, writtenPath strin
 	return nil
 }
 
-func (self Config) rotationFiles() (map[string]snapshot, map[string][]string) {
+func (self Config) collectRotationFiles() (map[string]snapshot, map[string][]string) {
 	snapshots := map[string]snapshot{}
 	settings := map[string][]string{}
 	for path, current := range self.Agent.rotationFile {

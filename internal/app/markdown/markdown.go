@@ -34,11 +34,11 @@ type Options struct {
 }
 
 func Render(markdown string, columns int) []string {
-	return width.Texts(render(markdown, Options{Columns: columns}, nil))
+	return width.ListTexts(render(markdown, Options{Columns: columns}, nil))
 }
 
 func RenderWithHyperlinksUnder(markdown string, columns int, linkRoot link.Roots) []string {
-	return width.Texts(render(markdown, Options{
+	return width.ListTexts(render(markdown, Options{
 		Columns:                columns,
 		ShouldRenderHyperlinks: true,
 		LinkRoot:               linkRoot,
@@ -66,7 +66,7 @@ type StreamRenderer struct {
 }
 
 func (self *StreamRenderer) Render(markdown string, columns int) []string {
-	return width.Texts(self.render(markdown, Options{Columns: columns}))
+	return width.ListTexts(self.render(markdown, Options{Columns: columns}))
 }
 
 func (self *StreamRenderer) Reset() {
@@ -99,7 +99,7 @@ func render(markdown string, options Options, stream *StreamRenderer) []width.Sc
 		if lastBlock := document.LastChild(); lastBlock != nil {
 			settledBefore = lastBlock.PreviousSibling()
 			if candidate := settledBefore; candidate != nil && candidate.Pos() >= 0 {
-				contentStart := originalOffset(markdown, candidate.Pos())
+				contentStart := findOriginalOffset(markdown, candidate.Pos())
 				stream.stableCandidateStart = strings.LastIndexByte(markdown[:contentStart], '\n') + 1
 				stream.hasStableCandidateStart = true
 			}
@@ -117,12 +117,12 @@ func render(markdown string, options Options, stream *StreamRenderer) []width.Sc
 		pictures:               options.Pictures,
 		shouldSoftWrapCode:     options.ShouldSoftWrapCode,
 	}
-	renderer.blocks(document)
+	renderer.renderBlocks(document)
 
 	return renderer.rows
 }
 
-func originalOffset(markdown string, expandedOffset int) int {
+func findOriginalOffset(markdown string, expandedOffset int) int {
 	expandedAt := 0
 	for originalAt := range len(markdown) {
 		if expandedAt >= expandedOffset {
@@ -151,7 +151,7 @@ type renderer struct {
 	shouldSoftWrapCode     bool
 }
 
-func (self *renderer) blocks(parent ast.Node) {
+func (self *renderer) renderBlocks(parent ast.Node) {
 	for node := parent.FirstChild(); node != nil; node = node.NextSibling() {
 		unseparatedRowCount := len(self.rows)
 		if parent == self.document && node == self.settledBefore {
@@ -162,7 +162,7 @@ func (self *renderer) blocks(parent ast.Node) {
 		}
 
 		separatedRowCount := len(self.rows)
-		self.block(node)
+		self.renderBlock(node)
 		if len(self.rows) == separatedRowCount {
 			self.rows = self.rows[:unseparatedRowCount]
 		}
@@ -173,11 +173,11 @@ func (self *renderer) blocks(parent ast.Node) {
 	}
 }
 
-func (self *renderer) block(node ast.Node) {
+func (self *renderer) renderBlock(node ast.Node) {
 	switch node := node.(type) {
 	case *ast.Heading:
-		heading := self.inline(node)
-		if strings.TrimSpace(style.Plain(heading)) == "" {
+		heading := self.renderInline(node)
+		if strings.TrimSpace(style.Strip(heading)) == "" {
 			return
 		}
 
@@ -185,39 +185,39 @@ func (self *renderer) block(node ast.Node) {
 
 	case *ast.FencedCodeBlock:
 		language := string(node.Language(self.source))
-		lines := self.lines(node)
-		self.code(self.emphasise(lines, language))
+		lines := self.renderLines(node)
+		self.renderCode(self.emphasise(lines, language))
 
 	case *ast.CodeBlock:
-		self.code(emphasise(self.lines(node), ""))
+		self.renderCode(emphasise(self.renderLines(node), ""))
 
 	case *ast.HTMLBlock:
-		self.code(emphasise(self.lines(node), ""))
+		self.renderCode(emphasise(self.renderLines(node), ""))
 
 	case *ast.ThematicBreak:
 		self.add(style.Border(strings.Repeat("─", max(self.columns, 0))))
 
 	case *ast.Blockquote:
-		self.quote(node)
+		self.renderQuote(node)
 
 	case *ast.List:
-		self.list(node)
+		self.renderList(node)
 
 	case *ast.LinkReferenceDefinition:
 
 	case *ast.Paragraph, *ast.TextBlock:
-		if self.picture(node) {
+		if self.renderPicture(node) {
 			return
 		}
 
-		self.appendWrapped(self.inline(node))
+		self.appendWrapped(self.renderInline(node))
 
 	default:
-		if self.extensionBlock(node) {
+		if self.renderExtensionBlock(node) {
 			return
 		}
 
-		self.appendWrapped(self.inline(node))
+		self.appendWrapped(self.renderInline(node))
 	}
 }
 
@@ -226,7 +226,7 @@ func (self *renderer) appendWrapped(styledText string) {
 }
 
 func (self *renderer) add(texts ...string) {
-	self.rows = append(self.rows, width.HardRows(texts)...)
+	self.rows = append(self.rows, width.BuildHardRows(texts)...)
 }
 
 func (self *renderer) linkPaths(text string) string {
@@ -264,9 +264,9 @@ func (self *renderer) emphasise(lines []string, language string) []string {
 	return rows
 }
 
-func (self *renderer) code(lines []string) {
+func (self *renderer) renderCode(lines []string) {
 	for _, line := range lines {
-		if strings.TrimSpace(style.Plain(line)) == "" {
+		if strings.TrimSpace(style.Strip(line)) == "" {
 			self.add("")
 			continue
 		}
@@ -280,8 +280,8 @@ func (self *renderer) code(lines []string) {
 	}
 }
 
-func (self *renderer) quote(node ast.Node) {
-	lead, room := margin(self.columns, "│ ")
+func (self *renderer) renderQuote(node ast.Node) {
+	lead, room := fitMargin(self.columns, "│ ")
 
 	inner := &renderer{
 		source:                 self.source,
@@ -291,14 +291,14 @@ func (self *renderer) quote(node ast.Node) {
 		linkRoot:               self.linkRoot,
 		pictures:               self.pictures,
 	}
-	inner.blocks(node)
+	inner.renderBlocks(node)
 
 	for _, row := range inner.rows {
 		self.add(style.Border(lead) + over(style.Quote, row.Text))
 	}
 }
 
-func (self *renderer) list(node *ast.List) {
+func (self *renderer) renderList(node *ast.List) {
 	number := node.Start
 	firstRowCount := len(self.rows)
 
@@ -316,21 +316,21 @@ func (self *renderer) list(node *ast.List) {
 		}
 
 		separatedRowCount := len(self.rows)
-		self.item(marker, item)
+		self.renderItem(marker, item)
 		if len(self.rows) == separatedRowCount {
 			self.rows = self.rows[:unseparatedRowCount]
 		}
 	}
 }
 
-func (self *renderer) item(marker string, node ast.Node) {
+func (self *renderer) renderItem(marker string, node ast.Node) {
 	room := self.columns - width.Of(marker)
 	if room < 1 {
 		if self.drawsNothing(node) {
 			return
 		}
 
-		self.appendWrapped(style.Bullet(marker) + self.inline(node))
+		self.appendWrapped(style.Bullet(marker) + self.renderInline(node))
 		return
 	}
 
@@ -343,7 +343,7 @@ func (self *renderer) item(marker string, node ast.Node) {
 		linkRoot:               self.linkRoot,
 		pictures:               self.pictures,
 	}
-	inner.blocks(node)
+	inner.renderBlocks(node)
 
 	hangingIndent := strings.Repeat(" ", width.Of(marker))
 
@@ -371,12 +371,12 @@ func (self *renderer) drawsNothing(node ast.Node) bool {
 		linkRoot:               self.linkRoot,
 		shouldSoftWrapCode:     self.shouldSoftWrapCode,
 	}
-	contents.blocks(node)
+	contents.renderBlocks(node)
 
 	return len(contents.rows) == 0
 }
 
-func (self *renderer) lines(node ast.Node) []string {
+func (self *renderer) renderLines(node ast.Node) []string {
 	segments := node.Lines()
 	lines := make([]string, 0, segments.Len())
 
@@ -388,7 +388,7 @@ func (self *renderer) lines(node ast.Node) []string {
 	return lines
 }
 
-func margin(cells int, prefix string) (string, int) {
+func fitMargin(cells int, prefix string) (string, int) {
 	if prefixWidth := width.Of(prefix); cells > prefixWidth {
 		return prefix, cells - prefixWidth
 	}

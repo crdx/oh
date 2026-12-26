@@ -27,7 +27,7 @@ type currencyState struct {
 
 func newCurrencyState(configuredCode string, current money.Currency, isSimulated bool) currencyState {
 	return currencyState{
-		code:        currencyCode(configuredCode),
+		code:        normaliseCurrencyCode(configuredCode),
 		current:     current,
 		isSimulated: isSimulated,
 		refreshes:   make(chan money.Refresh, currencyRefreshBacklog),
@@ -35,7 +35,7 @@ func newCurrencyState(configuredCode string, current money.Currency, isSimulated
 	}
 }
 
-func (self *App) currencyRefreshes() <-chan money.Refresh {
+func (self *App) getCurrencyRefreshes() <-chan money.Refresh {
 	return self.currency.refreshes
 }
 
@@ -44,7 +44,7 @@ func (self *App) getCurrency() money.Currency {
 }
 
 func (self *App) followCurrency(configuredCode string) {
-	code := currencyCode(configuredCode)
+	code := normaliseCurrencyCode(configuredCode)
 	if code == self.currency.code || self.currency.refreshes == nil {
 		return
 	}
@@ -60,7 +60,7 @@ func (self *App) followCurrency(configuredCode string) {
 
 func refreshCurrency(code string, isSimulated bool) money.Refresh {
 	if code == "" || code == money.DollarCode || isSimulated {
-		return money.Refresh{Code: code, Currency: money.Dollar()}
+		return money.Refresh{Code: code, Currency: money.BuildDollar()}
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), currencyRefreshLimit)
 	defer cancel()
@@ -68,7 +68,7 @@ func refreshCurrency(code string, isSimulated bool) money.Refresh {
 	return money.Refresh{Code: code, Currency: currency, Failure: err}
 }
 
-func (self *App) currencyRefreshed(refresh money.Refresh) {
+func (self *App) onCurrencyRefresh(refresh money.Refresh) {
 	if refresh.Code != self.currency.code {
 		return
 	}

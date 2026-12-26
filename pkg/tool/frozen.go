@@ -11,13 +11,13 @@ func WithSnapshot(current Tool, snapshot Snapshot) Tool {
 	return frozenTool{current: current, snapshot: snapshot}
 }
 
-func (self frozenTool) Name() string        { return self.snapshot.Definition.Name }
-func (self frozenTool) Description() string { return self.snapshot.Definition.Description }
-func (self frozenTool) Schema() Schema      { return self.snapshot.Definition.Schema }
-func (self frozenTool) Revision() string    { return self.snapshot.Revision }
-func (self frozenTool) Concurrent() bool    { return self.current.Concurrent() }
-func (self frozenTool) StateKey() string    { return self.current.StateKey() }
-func (self frozenTool) MarksSuccess() bool  { return MarksSuccess(self.current) }
+func (self frozenTool) GetName() string        { return self.snapshot.Definition.Name }
+func (self frozenTool) GetDescription() string { return self.snapshot.Definition.Description }
+func (self frozenTool) GetSchema() Schema      { return self.snapshot.Definition.Schema }
+func (self frozenTool) GetRevision() string    { return self.snapshot.Revision }
+func (self frozenTool) IsConcurrent() bool     { return self.current.IsConcurrent() }
+func (self frozenTool) GetStateKey() string    { return self.current.GetStateKey() }
+func (self frozenTool) MarksSuccess() bool     { return MarksSuccess(self.current) }
 
 func (self frozenTool) Render(arguments string) (CallRendering, bool) {
 	return RenderUnder(self.current, self.snapshot.Definition.Schema, arguments)

@@ -16,7 +16,7 @@ func TestAppendFailureIsReturned(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	err = recorder.Event(time.Now(), agent.Event{Kind: agent.ModelMessageEvent, Text: "answer"})
+	err = recorder.RecordEvent(time.Now(), agent.Event{Kind: agent.ModelMessageEvent, Text: "answer"})
 	if err == nil {
 		t.Fatal("expected append failure")
 	}

@@ -108,7 +108,7 @@ func Run() error {
 			{Path: filepath.Join(workingDirectory, "oh.toml"), IsOverride: true},
 		},
 		sessionsDir: location.GetSessionsDir(),
-	}, arguments.Sessions, options{isFixing: arguments.Fix, isDryRun: arguments.DryRun}, console.Standard())
+	}, arguments.Sessions, options{isFixing: arguments.Fix, isDryRun: arguments.DryRun}, console.BuildStandard())
 }
 
 func run(checkPaths paths, requestedNames []string, settings options, output console.Output) error {
@@ -120,7 +120,7 @@ func run(checkPaths paths, requestedNames []string, settings options, output con
 		_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckPassed)+" "+tr.ConfigTarget)
 	}
 
-	candidates, err := sessionCandidates(checkPaths.sessionsDir, requestedNames)
+	candidates, err := listSessionCandidates(checkPaths.sessionsDir, requestedNames)
 	if err != nil {
 		failureCount++
 		writeFailure(output.Failure, tr.StoreTarget, err)
@@ -129,7 +129,7 @@ func run(checkPaths paths, requestedNames []string, settings options, output con
 	}
 
 	if failureCount > 0 {
-		return fmt.Errorf(tr.ChecksFailed, util.Plural(failureCount, tr.HealthCheckNoun))
+		return fmt.Errorf(tr.ChecksFailed, util.Pluralise(failureCount, tr.HealthCheckNoun))
 	}
 	return nil
 }
@@ -157,15 +157,15 @@ func checkStore(directory string, candidates []candidate, settings options, outp
 	case sessionCount == 0:
 		_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckPassed)+" "+tr.EmptyStore)
 	case fixedCount > 0 && failureCount == 0:
-		_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckFixed)+" "+fmt.Sprintf(tr.FixedCount, fixedCount, util.Plural(sessionCount, tr.SessionNoun)))
+		_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckFixed)+" "+fmt.Sprintf(tr.FixedCount, fixedCount, util.Pluralise(sessionCount, tr.SessionNoun)))
 	case failureCount == 0:
-		_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckPassed)+" "+util.Plural(sessionCount, tr.SessionNoun))
+		_, _ = fmt.Fprintln(output.Screen, style.Success(tr.CheckPassed)+" "+util.Pluralise(sessionCount, tr.SessionNoun))
 	default:
-		_, _ = fmt.Fprintln(output.Screen, style.Subtle(fmt.Sprintf(tr.CheckedCount, util.Plural(sessionCount, tr.SessionNoun))))
+		_, _ = fmt.Fprintln(output.Screen, style.Subtle(fmt.Sprintf(tr.CheckedCount, util.Pluralise(sessionCount, tr.SessionNoun))))
 	}
 	if fixableCount > 0 {
 		_, _ = fmt.Fprintln(output.Screen, style.Subtle(tr.FixHintLead)+style.Accent(fixHintCommand)+
-			style.Subtle(fmt.Sprintf(tr.FixHintEnd, util.Plural(fixableCount, tr.SessionNoun))))
+			style.Subtle(fmt.Sprintf(tr.FixHintEnd, util.Pluralise(fixableCount, tr.SessionNoun))))
 	}
 	return failureCount
 }
@@ -204,7 +204,7 @@ func handleResult(directory string, settings options, output console.Output, ses
 	return false, true
 }
 
-func sessionCandidates(directory string, requestedNames []string) ([]candidate, error) {
+func listSessionCandidates(directory string, requestedNames []string) ([]candidate, error) {
 	if len(requestedNames) > 0 {
 		candidates := make([]candidate, 0, len(requestedNames))
 		seen := make(map[string]struct{}, len(requestedNames))
@@ -330,7 +330,7 @@ func fixSession(directory string, sessionResult result) error {
 		return err
 	}
 	copyError := copyTree(
-		session.Dir(directory, sessionResult.candidate.name),
+		session.BuildDir(directory, sessionResult.candidate.name),
 		filepath.Join(backupRoot, sessionResult.candidate.name),
 	)
 	originalStamp, stampError := journalStampOf(directory, sessionResult.candidate.name)
@@ -363,7 +363,7 @@ func fixSession(directory string, sessionResult result) error {
 		if result.state == running {
 			return errors.New(tr.OpenedDuringRepair)
 		}
-		return fmt.Errorf(tr.RepairLeft, repairsText(result.repairs))
+		return fmt.Errorf(tr.RepairLeft, formatRepairs(result.repairs))
 	}
 	return nil
 }
@@ -392,7 +392,7 @@ func repairStoredSession(directory string, sessionResult result, expectedStamp j
 }
 
 func journalStampOf(directory string, name string) (journalStamp, error) {
-	info, err := os.Stat(filepath.Join(session.Dir(directory, name), "session.jsonl"))
+	info, err := os.Stat(filepath.Join(session.BuildDir(directory, name), "session.jsonl"))
 	if err != nil {
 		return journalStamp{}, err
 	}
@@ -454,7 +454,7 @@ func copyFile(source string, destination string) error {
 	return errors.Join(copyError, output.Close())
 }
 
-func repairsText(repairs []repair) string {
+func formatRepairs(repairs []repair) string {
 	parts := make([]string, len(repairs))
 	for index, one := range repairs {
 		parts[index] = string(one)
@@ -467,18 +467,18 @@ func writeWarning(writer io.Writer, target string, message string) {
 }
 
 func writeRepairable(writer io.Writer, sessionResult *result) {
-	_, _ = fmt.Fprintln(writer, style.Warning(tr.CheckRepairable)+" "+sessionResult.candidate.target+": "+repairsText(sessionResult.repairs))
+	_, _ = fmt.Fprintln(writer, style.Warning(tr.CheckRepairable)+" "+sessionResult.candidate.target+": "+formatRepairs(sessionResult.repairs))
 }
 
 func writePlanned(writer io.Writer, sessionResult *result) {
-	_, _ = fmt.Fprintln(writer, style.Subtle(tr.CheckPlanned)+" "+sessionResult.candidate.target+": "+repairsText(sessionResult.repairs))
+	_, _ = fmt.Fprintln(writer, style.Subtle(tr.CheckPlanned)+" "+sessionResult.candidate.target+": "+formatRepairs(sessionResult.repairs))
 }
 
 func writeFixed(writer io.Writer, directory string, sessionResult *result) {
 	backupPath := filepath.Join(directory+"_pre_check", sessionResult.candidate.name)
 	_, _ = fmt.Fprintln(
 		writer,
-		style.Success(tr.CheckFixed)+" "+sessionResult.candidate.target+": "+repairsText(sessionResult.repairs)+
+		style.Success(tr.CheckFixed)+" "+sessionResult.candidate.target+": "+formatRepairs(sessionResult.repairs)+
 			style.Subtle(fmt.Sprintf(tr.CopyKept, backupPath)),
 	)
 }

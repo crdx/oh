@@ -33,10 +33,10 @@ func TestGoldenASessionInAnOlderFormatIsRefusedWhereverItIsRead(t *testing.T) {
 		}
 	}
 
-	_, _ = fmt.Fprintf(&drawn, "=== stored: resume ===\n%s", said(resumeError))
-	_, _ = fmt.Fprintf(&drawn, "=== stored: fork ===\n%s", said(forkError))
-	_, _ = fmt.Fprintf(&drawn, "=== stored: listing ===\n%s%s", listed.String(), said(listingError))
-	_, _ = fmt.Fprintf(&drawn, "=== stored: picker ===\n%s", said(pickerError))
+	_, _ = fmt.Fprintf(&drawn, "=== stored: resume ===\n%s", sayError(resumeError))
+	_, _ = fmt.Fprintf(&drawn, "=== stored: fork ===\n%s", sayError(forkError))
+	_, _ = fmt.Fprintf(&drawn, "=== stored: listing ===\n%s%s", listed.String(), sayError(listingError))
+	_, _ = fmt.Fprintf(&drawn, "=== stored: picker ===\n%s", sayError(pickerError))
 
 	directory = t.TempDir()
 	writeJournalInFormat(t, directory, "able-dolphin", session.JournalFormat+1)
@@ -44,7 +44,7 @@ func TestGoldenASessionInAnOlderFormatIsRefusedWhereverItIsRead(t *testing.T) {
 	if aheadError == nil {
 		t.Fatal("expected a session in a newer format to be refused")
 	}
-	_, _ = fmt.Fprintf(&drawn, "=== newer: resume ===\n%s", said(aheadError))
+	_, _ = fmt.Fprintf(&drawn, "=== newer: resume ===\n%s", sayError(aheadError))
 
 	golden.Assert(t, "format-refusal.txt", drawn.String())
 }
@@ -58,7 +58,7 @@ func TestASessionInAnOlderFormatLeavesEveryOtherSessionAlone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
@@ -68,18 +68,18 @@ func TestASessionInAnOlderFormatLeavesEveryOtherSessionAlone(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := RefreshListing(directory, io.Discard, writer.Name()); err != nil {
+	if err := RefreshListing(directory, io.Discard, writer.GetName()); err != nil {
 		t.Errorf("expected the current session's listing to refresh, got %v", err)
 	}
-	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.Name()); err != nil {
+	if _, err := LoadForResume(directory, work.At(workspaceDir), writer.GetName()); err != nil {
 		t.Errorf("expected the current session to resume, got %v", err)
 	}
-	if _, err := GetForkSource(directory, work.At(workspaceDir), writer.Name(), ""); err != nil {
+	if _, err := GetForkSource(directory, work.At(workspaceDir), writer.GetName(), ""); err != nil {
 		t.Errorf("expected the current session to be forked, got %v", err)
 	}
 }
 
-func said(err error) string {
+func sayError(err error) string {
 	if err == nil {
 		return ""
 	}

@@ -35,7 +35,7 @@ func newPanelRig(t *testing.T, draft string) *panelRig {
 	rig.drawn.Reset()
 	rig.app.screen = output.NewTerminalOfSize(rig.drawn, panelRigColumns, panelRigLines)
 	for i := range 40 {
-		rig.app.screen.Line(fmt.Sprintf("%02d %s %02d", i, strings.Repeat(".", panelRigColumns-6), i))
+		rig.app.screen.DrawLine(fmt.Sprintf("%02d %s %02d", i, strings.Repeat(".", panelRigColumns-6), i))
 	}
 	panel := layer.NewPanel()
 	rig.app.layers = layer.NewStack(panel)
@@ -54,18 +54,18 @@ func TestGoldenTheSidePanelOverTheConversation(t *testing.T) {
 	capture := func(name string) {
 		t.Helper()
 		frame := playScreenOfSize(t, rig.drawn.String(), panelRigColumns, panelRigLines)
-		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+		passes[name] = func() string { return strings.Join(trimScreenRows(frame.onScreen()), "\n") }
 	}
 	capture("1. before")
 	rig.drawPanel("plan", "", "  [x] read the code", "  [ ] write the panel")
 	capture("2. drawn")
-	rig.app.screen.Line("New message " + strings.Repeat("beside the panel ", 7))
+	rig.app.screen.DrawLine("New message " + strings.Repeat("beside the panel ", 7))
 	capture("3. the conversation moves on")
 	rig.press(controlO)
 	capture("4. hidden")
 	rig.drawPanel("plan", "", "  [x] read the code", "  [x] write the panel")
 	capture("5. changed, so shown again")
-	rig.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.Text("A dialog goes on top")}), "")
+	rig.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.BuildText("A dialog goes on top")}), "")
 	rig.app.show(rig.input)
 	capture("6. under a dialog")
 	rig.press(key.Key{Code: key.Escape})
@@ -76,10 +76,10 @@ func TestGoldenTheSidePanelOverTheConversation(t *testing.T) {
 	const narrowColumns, narrowLines = 50, 9
 	rig.app.screen = output.NewTerminalOfSize(rig.drawn, narrowColumns, narrowLines)
 	rig.drawn.Reset()
-	rig.app.screen.Line("A smaller terminal")
+	rig.app.screen.DrawLine("A smaller terminal")
 	rig.drawPanel(append([]string{strings.Repeat("=", 34)}, slices.Repeat([]string{"  another row"}, 9)...)...)
 	narrow := playScreenOfSize(t, rig.drawn.String(), narrowColumns, narrowLines)
-	passes["9. cut to fit a smaller terminal"] = func() string { return strings.Join(trimmedScreenRows(narrow.onScreen()), "\n") }
+	passes["9. cut to fit a smaller terminal"] = func() string { return strings.Join(trimScreenRows(narrow.onScreen()), "\n") }
 	compareWithGolden(t, "panel", ".screen", passes)
 }
 
@@ -92,14 +92,14 @@ func TestGoldenAnAnimationPlaysOnceInTheSidePanel(t *testing.T) {
 		t.Helper()
 		rig.app.show(rig.input)
 		frame := playScreenOfSize(t, rig.drawn.String(), panelRigColumns, panelRigLines)
-		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+		passes[name] = func() string { return strings.Join(trimScreenRows(frame.onScreen()), "\n") }
 		if index := slices.IndexFunc(frame.onScreen(), func(row string) bool { return strings.Contains(row, "╭") }); index >= 0 {
-			borders[name] = func() string { return frame.StyledOnScreen()[index] }
+			borders[name] = func() string { return frame.RenderStyledOnScreen()[index] }
 		}
 	}
 	advance := func(want time.Duration) {
 		t.Helper()
-		due := rig.app.layers.NextRefresh()
+		due := rig.app.layers.GetNextRefresh()
 		if due.Sub(now) != want {
 			t.Fatalf("the next frame is due in %v, want %v", due.Sub(now), want)
 		}
@@ -111,7 +111,7 @@ func TestGoldenAnAnimationPlaysOnceInTheSidePanel(t *testing.T) {
 	advance(interval)
 	capture("2. the second frame, with nothing left of the first")
 	rig.press(controlO)
-	if !rig.app.layers.NextRefresh().IsZero() {
+	if !rig.app.layers.GetNextRefresh().IsZero() {
 		t.Error("a hidden panel asked to be redrawn")
 	}
 	capture("3. hidden")
@@ -119,14 +119,14 @@ func TestGoldenAnAnimationPlaysOnceInTheSidePanel(t *testing.T) {
 	rig.press(controlO)
 	advance(interval)
 	capture("4. the last frame, shown again")
-	if !rig.app.layers.NextRefresh().IsZero() {
+	if !rig.app.layers.GetNextRefresh().IsZero() {
 		t.Error("the panel asked to be redrawn after the last frame")
 	}
 	rig.panel.Show("Flipbook", [][]string{{"first"}, {"second"}}, interval)
 	capture("5. another animation starts")
 	rig.panel.Show("Plan", [][]string{{"a still"}}, 0)
 	capture("6. a still picture interrupts it")
-	if !rig.app.layers.NextRefresh().IsZero() {
+	if !rig.app.layers.GetNextRefresh().IsZero() {
 		t.Error("the interrupted animation asked to be redrawn")
 	}
 	stepBack := key.Key{Code: key.Left, Mod: key.Alt}
@@ -155,13 +155,13 @@ func TestGoldenALongAnimationShowsTheTimePlayed(t *testing.T) {
 		t.Helper()
 		rig.app.show(rig.input)
 		frame := playScreenOfSize(t, rig.drawn.String(), panelRigColumns, panelRigLines)
-		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+		passes[name] = func() string { return strings.Join(trimScreenRows(frame.onScreen()), "\n") }
 	}
 	slides := [][]string{{"first"}, {"second"}, {"third"}, {"last"}}
 	const interval = 2500 * time.Millisecond
 	rig.panel.Show("Slides", slides, interval)
 	capture("1. the first frame, before any time has passed")
-	now = rig.app.layers.NextRefresh()
+	now = rig.app.layers.GetNextRefresh()
 	capture("2. a second later, on the same frame")
 	now = now.Add(interval)
 	capture("3. the second frame, part way through")
@@ -184,7 +184,7 @@ func TestGoldenALoopPlaysUntilItIsStopped(t *testing.T) {
 		t.Helper()
 		rig.app.show(rig.input)
 		frame := playScreenOfSize(t, rig.drawn.String(), panelRigColumns, panelRigLines)
-		passes[name] = func() string { return strings.Join(trimmedScreenRows(frame.onScreen()), "\n") }
+		passes[name] = func() string { return strings.Join(trimScreenRows(frame.onScreen()), "\n") }
 	}
 	const interval = 2500 * time.Millisecond
 	rig.panel.Loop("Flipbook", [][]string{{"(o.o)", "/|"}, {"(-.-)"}, {"(o.o)", " |\\"}}, interval)
@@ -208,11 +208,11 @@ func TestThePanelLeavesNothingBehind(t *testing.T) {
 	panelled.drawPanel("first")
 	for i := range 30 {
 		for _, rig := range []*panelRig{plain, panelled} {
-			rig.app.screen.Line(fmt.Sprintf("line %02d %s", i, strings.Repeat("-", 100)))
+			rig.app.screen.DrawLine(fmt.Sprintf("line %02d %s", i, strings.Repeat("-", 100)))
 		}
 		switch i % 10 {
 		case 3:
-			panelled.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.Text("on top")}), "")
+			panelled.app.layers.Open(document.New(document.Content{Title: "Example", Body: document.BuildText("on top")}), "")
 			panelled.app.show(panelled.input)
 		case 6:
 			panelled.press(key.Key{Code: key.Escape})

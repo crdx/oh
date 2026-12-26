@@ -13,9 +13,9 @@ const (
 )
 
 type Dialect interface {
-	Name() string
+	GetName() string
 
-	Path() string
+	GetPath() string
 
 	Read(request *http.Request, raw []byte) (Request, bool)
 
@@ -23,10 +23,10 @@ type Dialect interface {
 
 	Play(stream *Stream, scenario *Scenario, turn Turn)
 
-	Exhausted(stream *Stream, message string)
+	SendExhausted(stream *Stream, message string)
 }
 
-func Dialects() []Dialect {
+func ListDialects() []Dialect {
 	return []Dialect{responsesDialect{}, completionsDialect{}, messagesDialect{}}
 }
 
@@ -55,7 +55,7 @@ func (self *Stream) Type(as func(string) string, text string) {
 	}
 }
 
-func (self *Stream) ID(prefix string) string {
+func (self *Stream) AllocateID(prefix string) string {
 	return self.nextID(prefix)
 }
 
@@ -73,7 +73,7 @@ func (self *Stream) wait(duration time.Duration) bool {
 	}
 }
 
-func unansweredCall(input []Entry) string {
+func findUnansweredCall(input []Entry) string {
 	answeredCalls := map[string]bool{}
 
 	for _, entry := range input {

@@ -10,6 +10,6 @@ type Output struct {
 	Failure io.Writer
 }
 
-func Standard() Output {
+func BuildStandard() Output {
 	return Output{Screen: os.Stdout, Failure: os.Stderr}
 }

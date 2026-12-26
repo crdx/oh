@@ -145,7 +145,7 @@ func TestAStyledFailureBreakingOnItsLastSpaceLeavesNoLeadingSpace(t *testing.T) 
 	screen := &Screen{writer: &strings.Builder{}, isTerminal: true, canRepaint: true, columns: columns}
 
 	for row := range strings.SplitSeq(screen.fit(failure), "\r\n") {
-		if strings.HasPrefix(style.Plain(row), " ") {
+		if strings.HasPrefix(style.Strip(row), " ") {
 			t.Errorf("expected no row to begin with a space, got %q", row)
 		}
 	}

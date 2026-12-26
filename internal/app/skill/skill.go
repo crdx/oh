@@ -41,7 +41,7 @@ type metadata struct {
 	Description string `yaml:"description"`
 }
 
-func Counts(skills []Skill) (int, int) {
+func CountSkills(skills []Skill) (int, int) {
 	var project int
 	var global int
 
@@ -56,7 +56,7 @@ func Counts(skills []Skill) (int, int) {
 	return project, global
 }
 
-func EnabledDirectories(skills []Skill) []string {
+func ListEnabledDirectories(skills []Skill) []string {
 	var directories []string
 	for _, foundSkill := range skills {
 		if !slices.Contains(directories, foundSkill.directory) {
@@ -67,10 +67,10 @@ func EnabledDirectories(skills []Skill) []string {
 }
 
 func HasGlobal(skills []Skill) bool {
-	return len(GlobalDirectories(skills)) > 0
+	return len(ListGlobalDirectories(skills)) > 0
 }
 
-func GlobalDirectories(skills []Skill) []string {
+func ListGlobalDirectories(skills []Skill) []string {
 	var directories []string
 	for _, foundSkill := range skills {
 		if foundSkill.isGlobal && !slices.Contains(directories, foundSkill.directory) {
@@ -98,7 +98,7 @@ func ExcludeGlobal(skills []Skill, directories []string) []Skill {
 	return filteredSkills
 }
 
-func NameFromPath(path string) (string, bool) {
+func ParseNameFromPath(path string) (string, bool) {
 	if filepath.Base(path) != filename {
 		return "", false
 	}
@@ -116,14 +116,14 @@ type LoadedSkill struct {
 	Text   string
 }
 
-func LoadedSkills(events []agent.Event) []LoadedSkill {
+func ListLoadedSkills(events []agent.Event) []LoadedSkill {
 	requestedPaths := make(map[string]string)
 	seenPaths := make(map[string]struct{})
 	var loadedSkills []LoadedSkill
 
 	for _, event := range events {
 		if event.Kind == agent.ToolCallRequestEvent && event.Name == readToolName {
-			if _, isSkill := NameFromPath(event.Subject); isSkill {
+			if _, isSkill := ParseNameFromPath(event.Subject); isSkill {
 				requestedPaths[event.ID] = event.Subject
 			}
 			continue
@@ -140,7 +140,7 @@ func LoadedSkills(events []agent.Event) []LoadedSkill {
 		_, wasSeen := seenPaths[path]
 		if event.Status == agent.SuccessStatus && !wasSeen {
 			loadedSkills = append(loadedSkills, LoadedSkill{
-				Source: contextsource.FileFromBytes(path, len(event.Text)),
+				Source: contextsource.BuildFileFromBytes(path, len(event.Text)),
 				Text:   event.Text,
 			})
 			seenPaths[path] = struct{}{}

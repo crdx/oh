@@ -12,20 +12,20 @@ import (
 )
 
 type fakeSource struct {
-	symbol         rune
-	items          []trigger.Result
-	textSuffix     string
-	opens          int
-	announceChange func()
-	queries        []string
-	limits         []int
+	symbol     rune
+	items      []trigger.Result
+	textSuffix string
+	opens      int
+	onChange   func()
+	queries    []string
+	limits     []int
 }
 
-func (self *fakeSource) Symbol() rune {
+func (self *fakeSource) GetSymbol() rune {
 	return self.symbol
 }
 
-func (self *fakeSource) Elision() dropdown.Elision {
+func (self *fakeSource) GetElision() dropdown.Elision {
 	return dropdown.ElideEnd
 }
 
@@ -33,12 +33,12 @@ func (self *fakeSource) Find(runes []rune, cursor int) (trigger.Word, bool) {
 	return trigger.FindWordWithMarker(runes, cursor, self.symbol, 0)
 }
 
-func (self *fakeSource) Open(announceChange func()) {
+func (self *fakeSource) Open(onChange func()) {
 	self.opens++
-	self.announceChange = announceChange
+	self.onChange = onChange
 }
 
-func (self *fakeSource) Results(word trigger.Word, limit int) trigger.Results {
+func (self *fakeSource) FindResults(word trigger.Word, limit int) trigger.Results {
 	self.queries = append(self.queries, word.Query)
 	self.limits = append(self.limits, limit)
 
@@ -52,7 +52,7 @@ func (self *fakeSource) Results(word trigger.Word, limit int) trigger.Results {
 		if len(items) < limit {
 			items = append(items, trigger.Result{
 				Label:       item.Text,
-				Text:        trigger.WordText(self.symbol, item.Text, word.IsQuoted, item.IsOpenEnded) + self.textSuffix,
+				Text:        trigger.FormatWord(self.symbol, item.Text, word.IsQuoted, item.IsOpenEnded) + self.textSuffix,
 				IsOpenEnded: item.IsOpenEnded,
 			})
 		}
@@ -67,11 +67,11 @@ type fakeEditor struct {
 	isSearching bool
 }
 
-func (self *fakeEditor) Runes() []rune {
+func (self *fakeEditor) GetRunes() []rune {
 	return self.runes
 }
 
-func (self *fakeEditor) Cursor() int {
+func (self *fakeEditor) GetCursor() int {
 	return self.cursor
 }
 
@@ -91,7 +91,7 @@ func (self *fakeEditor) typeText(text string) {
 func typeInto(completer *trigger.Completer, editor *fakeEditor, text string) {
 	for _, value := range text {
 		editor.typeText(string(value))
-		completer.Typed(editor, key.Key{Code: key.Rune, Value: value})
+		completer.OpenOnSymbol(editor, key.Key{Code: key.Rune, Value: value})
 		completer.Sync(editor)
 	}
 }
@@ -112,9 +112,9 @@ func tags() *fakeSource {
 }
 
 func plainRows(completer *trigger.Completer) []string {
-	rows := completer.Rows(40, dropdown.MaxRows)
+	rows := completer.RenderRows(40, dropdown.MaxRows)
 	for i, row := range rows {
-		rows[i] = style.Plain(row)
+		rows[i] = style.Strip(row)
 	}
 	return rows
 }
@@ -159,19 +159,19 @@ func TestReplacementLeavesAnOpenEndedResultOpenAndClosesTheRest(t *testing.T) {
 	word := trigger.Word{Start: 0, End: 4, Query: "int"}
 	runes := []rune("@int")
 
-	if got := trigger.Replacement(word, trigger.Result{Text: "@internal/", IsOpenEnded: true}, runes); got != "@internal/" {
+	if got := trigger.BuildReplacement(word, trigger.Result{Text: "@internal/", IsOpenEnded: true}, runes); got != "@internal/" {
 		t.Errorf("open-ended replacement is %q", got)
 	}
-	if got := trigger.Replacement(word, trigger.Result{Text: "@main.go"}, runes); got != "@main.go " {
+	if got := trigger.BuildReplacement(word, trigger.Result{Text: "@main.go"}, runes); got != "@main.go " {
 		t.Errorf("closed replacement is %q", got)
 	}
 
-	if got := trigger.Replacement(word, trigger.Result{Text: "@main.go", IsFinal: true}, runes); got != "@main.go" {
+	if got := trigger.BuildReplacement(word, trigger.Result{Text: "@main.go", IsFinal: true}, runes); got != "@main.go" {
 		t.Errorf("final replacement is %q", got)
 	}
 
 	beforeSpace := trigger.Word{Start: 0, End: 3, Query: "ma"}
-	if got := trigger.Replacement(beforeSpace, trigger.Result{Text: "#main"}, []rune("#ma rest")); got != "#main" {
+	if got := trigger.BuildReplacement(beforeSpace, trigger.Result{Text: "#main"}, []rune("#ma rest")); got != "#main" {
 		t.Errorf("closed replacement before a space is %q", got)
 	}
 }
@@ -191,7 +191,7 @@ func TestWordTextQuotesOnlyWhatNeedsIt(t *testing.T) {
 		"already quoted open-ended": {text: "cmd/", isQuoted: true, isOpenEnded: true, want: `@"cmd/`},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := trigger.WordText('@', test.text, test.isQuoted, test.isOpenEnded); got != test.want {
+			if got := trigger.FormatWord('@', test.text, test.isQuoted, test.isOpenEnded); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -242,13 +242,13 @@ func TestAChangeAnnouncedBySourceIsMatchedAgain(t *testing.T) {
 	}
 
 	source.items = append(source.items, trigger.Result{Text: "zebra"})
-	source.announceChange()
+	source.onChange()
 	select {
-	case <-completer.Changes():
+	case <-completer.GetChanges():
 	default:
 		t.Fatal("the change was not announced")
 	}
-	completer.Receive()
+	completer.OnSourceChange()
 
 	if got := plainRows(completer); got[0] != "› zebra" {
 		t.Errorf("drew %q after the change", got)
@@ -267,7 +267,7 @@ func TestChoosingAnOpenEndedResultKeepsCompleting(t *testing.T) {
 	if got := string(editor.runes); got != "@cmd/" {
 		t.Errorf("completed to %q", got)
 	}
-	if selected, _ := completer.Selected(); selected.Label != "cmd/" || !completer.IsOpen() {
+	if selected, _ := completer.GetSelected(); selected.Label != "cmd/" || !completer.IsOpen() {
 		t.Errorf("selected %+v with the dropdown open %v", selected, completer.IsOpen())
 	}
 }
@@ -438,7 +438,7 @@ func TestOnlyAPlainOrShiftedSymbolOpens(t *testing.T) {
 			editor := &fakeEditor{}
 			editor.typeText("@")
 
-			completer.Typed(editor, key.Key{Code: key.Rune, Value: '@', Mod: test.modifier})
+			completer.OpenOnSymbol(editor, key.Key{Code: key.Rune, Value: '@', Mod: test.modifier})
 			if completer.IsOpen() != test.wantIsOpen {
 				t.Errorf("open %v, want %v", completer.IsOpen(), test.wantIsOpen)
 			}
@@ -484,7 +484,7 @@ func TestSearchingOpensNothing(t *testing.T) {
 	editor := &fakeEditor{isSearching: true}
 	editor.typeText("@")
 
-	if completer.Open(editor) || completer.Typed(editor, key.Key{Code: key.Rune, Value: '@'}) {
+	if completer.Open(editor) || completer.OpenOnSymbol(editor, key.Key{Code: key.Rune, Value: '@'}) {
 		t.Error("opened during a search")
 	}
 }
@@ -537,12 +537,12 @@ func TestMovingOntoTheLastHeldResultFetchesMore(t *testing.T) {
 	if got := fmt.Sprint(source.limits); got != "[200 400]" {
 		t.Errorf("asked for %s", got)
 	}
-	if selected, _ := completer.Selected(); selected.Label != "file199" {
+	if selected, _ := completer.GetSelected(); selected.Label != "file199" {
 		t.Errorf("selected %q after fetching more", selected.Label)
 	}
 
 	completer.Apply(editor, down)
-	if selected, _ := completer.Selected(); selected.Label != "file200" {
+	if selected, _ := completer.GetSelected(); selected.Label != "file200" {
 		t.Errorf("selected %q past the first page", selected.Label)
 	}
 
@@ -558,7 +558,7 @@ func TestUpAtTheTopOfAnIncompleteListStaysPut(t *testing.T) {
 	typeInto(completer, editor, "@")
 
 	completer.Apply(editor, key.Key{Code: key.Up})
-	if selected, _ := completer.Selected(); selected.Label != "file000" {
+	if selected, _ := completer.GetSelected(); selected.Label != "file000" {
 		t.Errorf("up at the top selected %q", selected.Label)
 	}
 	if rows := plainRows(completer); rows[len(rows)-1] != "  ⋮ 443 more" {
@@ -619,7 +619,7 @@ func TestAQuotedDirectoryKeepsCompletingInsideItsQuotes(t *testing.T) {
 	if !completer.IsOpen() {
 		t.Fatal("the dropdown closed inside a quoted directory")
 	}
-	if selected, _ := completer.Selected(); selected.Label != "my docs/" {
+	if selected, _ := completer.GetSelected(); selected.Label != "my docs/" {
 		t.Errorf("selected %q inside the quoted directory", selected.Label)
 	}
 

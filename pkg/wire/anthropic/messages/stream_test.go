@@ -31,7 +31,7 @@ func TestASealedThoughtWithoutABlockStopIsNativeStateButNotCompletedPortableReas
 		t.Errorf("unexpected portable outputs: %+v", outputs)
 	}
 
-	nativeState := string(reply.prose())
+	nativeState := string(reply.buildProse())
 	if !strings.Contains(nativeState, `"thinking":"Signed but not stopped."`) ||
 		!strings.Contains(nativeState, `"signature":"seal-1"`) {
 		t.Errorf("sealed native state is incomplete: %s", nativeState)
@@ -63,7 +63,7 @@ func TestAnUnsignedStoppedThoughtIsCompletedPortableReasoningButNotNativeState(t
 		t.Errorf("unexpected portable outputs: %+v", outputs)
 	}
 
-	if nativeState := string(reply.prose()); strings.Contains(nativeState, "Stopped but not signed.") {
+	if nativeState := string(reply.buildProse()); strings.Contains(nativeState, "Stopped but not signed.") {
 		t.Errorf("unsigned thought reached native state: %s", nativeState)
 	}
 }

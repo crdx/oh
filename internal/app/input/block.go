@@ -17,7 +17,7 @@ const (
 	MinimumFramedFeedbackWidth = feedbackFrameWidth + 1
 )
 
-func FeedbackContentWidth(width int) int {
+func MeasureFeedbackContentWidth(width int) int {
 	if width < MinimumFramedFeedbackWidth {
 		return width
 	}
@@ -25,7 +25,7 @@ func FeedbackContentWidth(width int) int {
 	return width - feedbackFrameWidth
 }
 
-func FeedbackRuleWidth(width int) int {
+func MeasureFeedbackRuleWidth(width int) int {
 	if width < MinimumFramedFeedbackWidth {
 		return width
 	}
@@ -40,29 +40,29 @@ type Ruler struct {
 }
 
 func (self Ruler) Fits(width int) bool {
-	leftWidth, rightWidth := keptSides(width, self.Left, self.Right)
+	leftWidth, rightWidth := keepSides(width, self.Left, self.Right)
 	if leftWidth != getSideWidth(self.Left) || rightWidth != getSideWidth(self.Right) {
 		return false
 	}
-	if leftWidth > 0 && style.Width(self.Left) > LeftContentWidth(width, self.Right) {
+	if leftWidth > 0 && style.MeasureWidth(self.Left) > MeasureLeftContentWidth(width, self.Right) {
 		return false
 	}
-	return style.Width(self.Center) <= CenterContentWidth(width, self.Left, self.Right)
+	return style.MeasureWidth(self.Center) <= CenterContentWidth(width, self.Left, self.Right)
 }
 
-func LeftContentWidth(width int, right string) int {
-	_, rightWidth := keptSides(width, "", right)
+func MeasureLeftContentWidth(width int, right string) int {
+	_, rightWidth := keepSides(width, "", right)
 
 	return max(width-rightWidth-getGap(rightWidth > 0)-(edgePad+1), 0)
 }
 
 func CenterContentWidth(width int, left string, right string) int {
-	leftWidth, rightWidth := keptSides(width, left, right)
+	leftWidth, rightWidth := keepSides(width, left, right)
 
 	return max(width-leftWidth-rightWidth-getGap(leftWidth > 0)-getGap(rightWidth > 0), 0)
 }
 
-func keptSides(width int, left string, right string) (int, int) {
+func keepSides(width int, left string, right string) (int, int) {
 	rightWidth := getSideWidth(right)
 	if rightWidth+getGap(false) > width {
 		rightWidth = 0
@@ -85,7 +85,7 @@ func getGap(isBetweenLabels bool) int {
 }
 
 func getSideWidth(text string) int {
-	cells := style.Width(text)
+	cells := style.MeasureWidth(text)
 	if cells == 0 {
 		return 0
 	}
@@ -107,7 +107,7 @@ type Block struct {
 	Rule           style.Style
 }
 
-func (self Block) Rows(width int) ([]string, int, int) {
+func (self Block) RenderRows(width int) ([]string, int, int) {
 	rows := make([]string, 0, len(self.Activity)+len(self.QueuedMessages)+len(self.Feedback)+len(self.Input.Rows)+len(self.Dropdown)+4)
 
 	top := self.Top
@@ -120,8 +120,8 @@ func (self Block) Rows(width int) ([]string, int, int) {
 		bottom.Right = ""
 	}
 
-	body, bodyRow, bodyColumn := self.body()
-	rule := self.rule()
+	body, bodyRow, bodyColumn := self.getBody()
+	rule := self.chooseRule()
 	tabRows, topWidth := self.renderTab(width, rule)
 
 	rows = append(rows, self.Activity...)
@@ -149,16 +149,16 @@ func (self Block) renderTab(width int, rule style.Style) ([]string, int) {
 		return append(append([]string{}, self.QueuedMessages...), self.Feedback...), width
 	}
 
-	ruleWidth := FeedbackRuleWidth(width)
-	contentWidth := FeedbackContentWidth(width)
+	ruleWidth := MeasureFeedbackRuleWidth(width)
+	contentWidth := MeasureFeedbackContentWidth(width)
 	inset := strings.Repeat(" ", feedbackInset)
 	frame := func(content string) string {
-		padding := strings.Repeat(" ", max(contentWidth-style.Width(content), 0))
+		padding := strings.Repeat(" ", max(contentWidth-style.MeasureWidth(content), 0))
 		return inset + rule("│") + " " + content + padding + " " + rule("│")
 	}
 
 	rows := make([]string, 0, len(self.QueuedMessages)+len(self.Feedback)+2)
-	rows = append(rows, inset+self.tabTop(ruleWidth, rule))
+	rows = append(rows, inset+self.renderTabTop(ruleWidth, rule))
 	for _, message := range self.QueuedMessages {
 		rows = append(rows, frame(message))
 	}
@@ -172,13 +172,13 @@ func (self Block) renderTab(width int, rule style.Style) ([]string, int) {
 	return rows, ruleWidth
 }
 
-func (self Block) tabTop(ruleWidth int, rule style.Style) string {
+func (self Block) renderTabTop(ruleWidth int, rule style.Style) string {
 	if len(self.QueuedMessages) == 0 || self.QueueHint == "" {
 		return rule("╭" + strings.Repeat("─", ruleWidth) + "╮")
 	}
 
 	label := " " + self.QueueHint + " "
-	tail := ruleWidth - style.Width(label) - edgePad
+	tail := ruleWidth - style.MeasureWidth(label) - edgePad
 	if tail < edgePad {
 		return rule("╭" + strings.Repeat("─", ruleWidth) + "╮")
 	}
@@ -195,7 +195,7 @@ func (self Block) isAsking() bool {
 	return len(self.Approval) > 0
 }
 
-func (self Block) body() ([]string, int, int) {
+func (self Block) getBody() ([]string, int, int) {
 	if !self.isAsking() {
 		return self.Input.Rows, self.Input.Row, self.Input.Column
 	}
@@ -203,7 +203,7 @@ func (self Block) body() ([]string, int, int) {
 	return self.Approval, len(self.Approval) - 1, 0
 }
 
-func (self Block) rule() style.Style {
+func (self Block) chooseRule() style.Style {
 	if self.Rule == nil {
 		return style.Rule
 	}
@@ -212,7 +212,7 @@ func (self Block) rule() style.Style {
 }
 
 func (self Ruler) render(width int, rule style.Style) string {
-	leftWidth, rightWidth := keptSides(width, self.Left, self.Right)
+	leftWidth, rightWidth := keepSides(width, self.Left, self.Right)
 	hasLeft, hasRight := leftWidth > 0, rightWidth > 0
 	middleWidth := width - leftWidth - rightWidth
 
@@ -226,7 +226,7 @@ func (self Ruler) render(width int, rule style.Style) string {
 		tail = self.Right + " " + rule(strings.Repeat("─", edgePad))
 	}
 
-	centerWidth := style.Width(self.Center)
+	centerWidth := style.MeasureWidth(self.Center)
 	earliestBefore := getGap(hasLeft)
 	latestBefore := middleWidth - centerWidth - getGap(hasRight)
 	if centerWidth == 0 || latestBefore < earliestBefore {

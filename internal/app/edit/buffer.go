@@ -12,7 +12,7 @@ const tabStop = 4
 
 var tabExpander = strings.NewReplacer("\t", strings.Repeat(" ", tabStop))
 
-func Drawable(text string) string {
+func MakeDrawable(text string) string {
 	if !strings.ContainsFunc(text, isUndrawable) {
 		return text
 	}
@@ -36,11 +36,11 @@ func (self *Buffer) String() string {
 	return string(self.runes)
 }
 
-func (self *Buffer) Runes() []rune {
+func (self *Buffer) GetRunes() []rune {
 	return self.runes
 }
 
-func (self *Buffer) Cursor() int {
+func (self *Buffer) GetCursor() int {
 	return self.cursor
 }
 
@@ -49,13 +49,13 @@ func (self *Buffer) Len() int {
 }
 
 func (self *Buffer) Set(text string) {
-	self.runes = []rune(Drawable(text))
+	self.runes = []rune(MakeDrawable(text))
 	self.cursor = len(self.runes)
 }
 
 func (self *Buffer) Insert(text []rune) {
 	if slices.ContainsFunc(text, isUndrawable) {
-		text = []rune(Drawable(string(text)))
+		text = []rune(MakeDrawable(string(text)))
 	}
 	rest := append(append([]rune(nil), text...), self.runes[self.cursor:]...)
 	self.runes = append(self.runes[:self.cursor], rest...)
@@ -75,19 +75,19 @@ func (self *Buffer) MoveRight() {
 }
 
 func (self *Buffer) MoveHome() {
-	self.cursor = self.lineStart()
+	self.cursor = self.findLineStart()
 }
 
 func (self *Buffer) MoveEnd() {
-	self.cursor = self.lineEnd()
+	self.cursor = self.findLineEnd()
 }
 
 func (self *Buffer) MoveWordLeft() {
-	self.cursor = self.wordStart()
+	self.cursor = self.findWordStart()
 }
 
 func (self *Buffer) MoveWordRight() {
-	self.cursor = self.wordEnd()
+	self.cursor = self.findWordEnd()
 }
 
 func (self *Buffer) DeleteBackward() {
@@ -103,11 +103,11 @@ func (self *Buffer) DeleteForward() {
 }
 
 func (self *Buffer) DeleteWordBackward() {
-	self.remove(self.wordStart(), self.cursor)
+	self.remove(self.findWordStart(), self.cursor)
 }
 
 func (self *Buffer) DeleteWordForward() {
-	end := self.wordEnd()
+	end := self.findWordEnd()
 	if self.cursor < len(self.runes) && isWord(self.runes[self.cursor]) {
 		for end < len(self.runes) && unicode.IsSpace(self.runes[end]) {
 			end++
@@ -128,7 +128,7 @@ func (self *Buffer) DeleteWhitespaceWordBackward() {
 }
 
 func (self *Buffer) DeleteToEnd() {
-	self.remove(self.cursor, self.lineEnd())
+	self.remove(self.cursor, self.findLineEnd())
 }
 
 func (self *Buffer) remove(start int, end int) {
@@ -140,11 +140,11 @@ func (self *Buffer) remove(start int, end int) {
 	self.cursor = start
 }
 
-func (self *Buffer) lineStart() int {
-	return self.lineStartAt(self.cursor)
+func (self *Buffer) findLineStart() int {
+	return self.findLineStartAt(self.cursor)
 }
 
-func (self *Buffer) lineStartAt(position int) int {
+func (self *Buffer) findLineStartAt(position int) int {
 	for i := position - 1; i >= 0; i-- {
 		if self.runes[i] == '\n' {
 			return i + 1
@@ -154,11 +154,11 @@ func (self *Buffer) lineStartAt(position int) int {
 	return 0
 }
 
-func (self *Buffer) lineEnd() int {
-	return self.lineEndAt(self.cursor)
+func (self *Buffer) findLineEnd() int {
+	return self.findLineEndAt(self.cursor)
 }
 
-func (self *Buffer) lineEndAt(position int) int {
+func (self *Buffer) findLineEndAt(position int) int {
 	for i := position; i < len(self.runes); i++ {
 		if self.runes[i] == '\n' {
 			return i
@@ -168,7 +168,7 @@ func (self *Buffer) lineEndAt(position int) int {
 	return len(self.runes)
 }
 
-func (self *Buffer) wordStart() int {
+func (self *Buffer) findWordStart() int {
 	position := self.cursor
 
 	for position > 0 && !isWord(self.runes[position-1]) {
@@ -182,7 +182,7 @@ func (self *Buffer) wordStart() int {
 	return position
 }
 
-func (self *Buffer) wordEnd() int {
+func (self *Buffer) findWordEnd() int {
 	position := self.cursor
 
 	for position < len(self.runes) && !isWord(self.runes[position]) {

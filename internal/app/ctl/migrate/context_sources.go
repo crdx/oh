@@ -21,7 +21,7 @@ const legacySkillDefinitionsKind = "skill_definitions"
 
 var legacyContextSourceKeys = []string{"system_context_sources", "session_context_sources"}
 
-func contextKindsReplaceNames(line map[string]json.RawMessage) error {
+func replaceContextNamesWithKinds(line map[string]json.RawMessage) error {
 	if string(line["kind"]) != `"head"` {
 		return nil
 	}
@@ -86,7 +86,7 @@ func restateContextSource(source map[string]json.RawMessage) error {
 		return fmt.Errorf("the context source name could not be read: %w", err)
 	}
 
-	kind, count, err := legacyContextSourceKind(name)
+	kind, count, err := parseLegacyContextSourceKind(name)
 	if err != nil {
 		return err
 	}
@@ -100,7 +100,7 @@ func restateContextSource(source map[string]json.RawMessage) error {
 	return nil
 }
 
-func legacyContextSourceKind(name string) (string, int, error) {
+func parseLegacyContextSourceKind(name string) (string, int, error) {
 	if kind, isKnown := legacyContextSourceKinds[name]; isKnown {
 		return kind, 0, nil
 	}

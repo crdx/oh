@@ -119,7 +119,7 @@ func (self Approve) Dial(ctx context.Context, _ string, address string) (net.Con
 		return nil, err
 	}
 
-	candidates := reachable(host, addresses)
+	candidates := filterReachable(host, addresses)
 	if len(candidates) == 0 {
 		return nil, fmt.Errorf("%s is on the host's own network; reach the host as %s or by its address", host, HostName)
 	}
@@ -174,7 +174,7 @@ func (self Approve) forward(writer http.ResponseWriter, request *http.Request) {
 	forwarder.ServeHTTP(writer, request)
 }
 
-func reachable(host string, addresses []netip.Addr) []netip.Addr {
+func filterReachable(host string, addresses []netip.Addr) []netip.Addr {
 	isLocal := host == HostName
 	if literal, err := netip.ParseAddr(host); err == nil {
 		isLocal = !isPublic(literal)

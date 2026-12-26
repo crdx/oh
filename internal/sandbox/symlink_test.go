@@ -67,7 +67,7 @@ func requireGrantRefused(t *testing.T, path string, roots []string, wanted strin
 		t.Errorf("granting %s opened %s, want %s", path, opened, wanted)
 	}
 
-	if _, redirects := FirstSymlinkBeneath(path, roots); !redirects {
+	if _, redirects := FindFirstSymlinkBeneath(path, roots); !redirects {
 		t.Errorf("a policy granting %s was accepted, want %s", path, wanted)
 	}
 }
@@ -119,7 +119,7 @@ func TestAGrantMayPassThroughASymlinkNoCommandCanReach(t *testing.T) {
 		t.Errorf("got %s, want %s", opened, target)
 	}
 
-	if link, redirects := FirstSymlinkBeneath(alias, nil); redirects {
+	if link, redirects := FindFirstSymlinkBeneath(alias, nil); redirects {
 		t.Errorf("got %s named, want a link no command can plant left alone", link)
 	}
 }
@@ -162,7 +162,7 @@ func TestAGrantThatLoopsThroughItsOwnLinksIsRefused(t *testing.T) {
 		t.Errorf("got %s opened, want a loop refused", opened)
 	}
 
-	if _, redirects := FirstSymlinkBeneath(first, nil); redirects {
+	if _, redirects := FindFirstSymlinkBeneath(first, nil); redirects {
 		t.Error("a loop through no writable path was named as one a command planted")
 	}
 }
@@ -194,7 +194,7 @@ func TestAPathThatNamesNoOnePlaceIsRefusedBeforeTheChildIsAskedToEnforceIt(t *te
 			want:   "valid UTF-8",
 		},
 	} {
-		err := test.policy.sane()
+		err := test.policy.checkSane()
 		if err == nil || !strings.Contains(err.Error(), test.want) {
 			t.Errorf("%s: got %v, want a complaint mentioning %q", test.name, err, test.want)
 		}
@@ -205,13 +205,13 @@ func TestAGrantBeneathAPathAnotherSessionCanWriteNeverFollowsALinkPlantedThere(t
 	tree := plantALinkInAWritablePath(t)
 	policy := Policy{Read: []string{tree.planted}, ParentWritable: []string{tree.writable}}
 
-	if err := policy.grantPathsSafe(); err == nil || !strings.Contains(err.Error(), "symbolic link") {
+	if err := policy.checkGrantPaths(); err == nil || !strings.Contains(err.Error(), "symbolic link") {
 		t.Errorf("got %v, want a link the parent planted refused", err)
 	}
-	if err := (Policy{Read: []string{tree.planted}}).grantPathsSafe(); err != nil {
+	if err := (Policy{Read: []string{tree.planted}}).checkGrantPaths(); err != nil {
 		t.Errorf("got %v, want a link nobody else can write left alone", err)
 	}
-	if roots := (Policy{ParentWritable: []string{tree.writable}, ScratchParent: tree.base}).untrustedRoots(); !slices.Equal(roots, []string{tree.writable, tree.base}) {
+	if roots := (Policy{ParentWritable: []string{tree.writable}, ScratchParent: tree.base}).listUntrustedRoots(); !slices.Equal(roots, []string{tree.writable, tree.base}) {
 		t.Errorf("got untrusted roots %v", roots)
 	}
 	if err := attachProtected(tree.planted, tree.planted, nil, []string{tree.writable}); err == nil || !strings.Contains(err.Error(), "symbolic link") {

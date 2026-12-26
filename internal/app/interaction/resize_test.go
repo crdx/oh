@@ -28,7 +28,7 @@ func TestResizeBatchDrawsTheFirstSignalWithoutWaiting(t *testing.T) {
 		if elapsedTime := time.Since(startedAt); elapsedTime != 0 {
 			t.Errorf("the first resize waited %s", elapsedTime)
 		}
-		<-batch.Ready()
+		<-batch.GetReadySignal()
 		if batch.Finish(resizes) {
 			t.Error("signals already in the initial batch caused a second draw")
 		}
@@ -57,11 +57,11 @@ func TestResizeBatchDrawsAgainAfterTheLastFollowUp(t *testing.T) {
 		}
 		time.Sleep(resizeQuiet - time.Millisecond)
 		select {
-		case <-batch.Ready():
+		case <-batch.GetReadySignal():
 			t.Error("batch ended before the last signal settled")
 		default:
 		}
-		<-batch.Ready()
+		<-batch.GetReadySignal()
 		if !batch.Finish(resizes) {
 			t.Error("the last size was never drawn")
 		}
@@ -79,11 +79,11 @@ func TestResizeBatchKeepsASignalArrivingAtTheQuietBoundary(t *testing.T) {
 		batch.Signal(resizes)
 		time.Sleep(resizeQuiet)
 		resizes <- syscall.SIGWINCH
-		<-batch.Ready()
+		<-batch.GetReadySignal()
 		if batch.Finish(resizes) {
 			t.Error("a queued resize was declared settled")
 		}
-		<-batch.Ready()
+		<-batch.GetReadySignal()
 		if !batch.Finish(resizes) {
 			t.Error("the last queued resize was lost")
 		}

@@ -11,7 +11,7 @@ type state struct {
 
 func New(name string) segment.Factory {
 	return func(segment.Options) (segment.Segment, error) {
-		return state{emoji: session.Emoji(name)}, nil
+		return state{emoji: session.GetEmoji(name)}, nil
 	}
 }
 

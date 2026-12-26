@@ -58,8 +58,8 @@ func TestACustomToolAsksForAnIntentByKind(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want := tool.Intent("what this forecast is for", "Checking tomorrow for the walk").Description
-	if declared := tools[0].Schema().Find(tool.IntentName); declared == nil || declared.Description != want {
+	want := tool.DeclareIntent("what this forecast is for", "Checking tomorrow for the walk").Description
+	if declared := tools[0].GetSchema().Find(tool.IntentName); declared == nil || declared.Description != want {
 		t.Errorf("got the parameter %#v, want one described as %q", declared, want)
 	}
 }
@@ -84,16 +84,16 @@ func TestACustomToolBecomesAToolTheModelIsOffered(t *testing.T) {
 	if len(tools) != 1 {
 		t.Fatalf("got %d tools", len(tools))
 	}
-	if tools[0].Name() != "weather" {
-		t.Errorf("got name %q", tools[0].Name())
+	if tools[0].GetName() != "weather" {
+		t.Errorf("got name %q", tools[0].GetName())
 	}
-	if tools[0].Description() != "report the weather for a city" {
-		t.Errorf("got description %q", tools[0].Description())
+	if tools[0].GetDescription() != "report the weather for a city" {
+		t.Errorf("got description %q", tools[0].GetDescription())
 	}
-	if tools[0].Revision() != "3" {
-		t.Errorf("got version %q", tools[0].Revision())
+	if tools[0].GetRevision() != "3" {
+		t.Errorf("got version %q", tools[0].GetRevision())
 	}
-	if !tools[0].Concurrent() {
+	if !tools[0].IsConcurrent() {
 		t.Error("configured concurrency did not make the tool concurrent")
 	}
 }
@@ -109,7 +109,7 @@ func TestNotifyCanBeACustomTool(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(tools) != 1 || tools[0].Name() != "notify" {
+	if len(tools) != 1 || tools[0].GetName() != "notify" {
 		t.Fatalf("got tools %v, want notify", tools)
 	}
 }
@@ -223,7 +223,7 @@ func TestCustomToolsCanShareAModeGroup(t *testing.T) {
 		group = "a"
 	`)
 
-	groups, err := config.ToolGroups()
+	groups, err := config.BuildToolGroups()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -268,18 +268,18 @@ func TestGrantedToolsOnlyEnableCustomGroupsByDefault(t *testing.T) {
 		granted = true
 	`)
 
-	defaultFlags := string(config.Defaults.Caps) + config.DefaultToolGroupFlags(nil)
+	defaultFlags := string(config.Defaults.Caps) + config.FormatDefaultToolGroupFlags(nil)
 	grantedCaps, grantedGroups, err := config.ParseCaps(defaultFlags)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if grantedCaps.Flags() != "rxs" || grantedGroups != "cd" {
-		t.Errorf("got default caps %q and groups %q, want rxs and cd", grantedCaps.Flags(), grantedGroups)
+	if grantedCaps.FormatFlags() != "rxs" || grantedGroups != "cd" {
+		t.Errorf("got default caps %q and groups %q, want rxs and cd", grantedCaps.FormatFlags(), grantedGroups)
 	}
-	if got := config.DefaultToolGroupFlags([]string{"weather"}); got != "c" {
+	if got := config.FormatDefaultToolGroupFlags([]string{"weather"}); got != "c" {
 		t.Errorf("got selected default groups %q", got)
 	}
-	if got := config.DefaultToolGroupFlags([]string{"read"}); got != "" {
+	if got := config.FormatDefaultToolGroupFlags([]string{"read"}); got != "" {
 		t.Errorf("got unselected default groups %q", got)
 	}
 }
@@ -307,7 +307,7 @@ func TestAnUngroupedCustomToolWithoutEnabledStillLoads(t *testing.T) {
 		description = "report the weather"
 		command = ["true"]
 	`)
-	if got := config.CustomToolNames(); len(got) != 1 || got[0] != "weather" {
+	if got := config.ListCustomToolNames(); len(got) != 1 || got[0] != "weather" {
 		t.Errorf("got tools %v", got)
 	}
 }
@@ -320,7 +320,7 @@ func TestAGroupedCustomToolExplicitlyDisabledByDefaultStillLoads(t *testing.T) {
 		group = "z"
 		granted = false
 	`)
-	if got := config.DefaultToolGroupFlags(nil); got != "" {
+	if got := config.FormatDefaultToolGroupFlags(nil); got != "" {
 		t.Errorf("got default groups %q", got)
 	}
 }
@@ -654,10 +654,10 @@ func TestDrawIsOffUntilTheConfigEnablesIt(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: %v", body, err)
 		}
-		if got := slices.Contains(settings.EnabledOptInNames(), "draw"); got != isEnabled {
+		if got := slices.Contains(settings.ListEnabledOptInNames(), "draw"); got != isEnabled {
 			t.Errorf("%q: enabled %v, want %v", body, got, isEnabled)
 		}
-		if names := settings.CustomToolNames(); len(names) != 0 {
+		if names := settings.ListCustomToolNames(); len(names) != 0 {
 			t.Errorf("%q declared %q as custom tools", body, names)
 		}
 	}
@@ -736,8 +736,8 @@ func TestDisablingAToolLeavesItsConfiguredGroupFlagParseable(t *testing.T) {
 	if _, _, err := settings.ParseCaps("rxz"); err != nil {
 		t.Fatal(err)
 	}
-	if len(settings.CustomToolNames()) != 0 || len(settings.ToolGroupNames()) != 0 {
-		t.Errorf("disabled tool was selected: %v", settings.ToolGroupNames())
+	if len(settings.ListCustomToolNames()) != 0 || len(settings.ListToolGroupNames()) != 0 {
+		t.Errorf("disabled tool was selected: %v", settings.ListToolGroupNames())
 	}
 }
 
@@ -789,7 +789,7 @@ func TestBackgroundableCustomToolsKeepTheirForegroundLimit(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := call.TimeLimit(); got != test.want {
+			if got := call.GetTimeLimit(); got != test.want {
 				t.Errorf("tool limit %s, want %s", got, test.want)
 			}
 		})

@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	client, err := codex.Auth("gpt-5.6-sol", "high")
+	client, err := codex.Authenticate("gpt-5.6-sol", "high")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

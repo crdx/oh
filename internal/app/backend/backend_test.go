@@ -58,7 +58,7 @@ func TestUpdatingAgainstAStandInEndpointDescribesEveryProvider(t *testing.T) {
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
 
-	address := endpoint.Addresses(server.URL)[sim.Messages]
+	address := endpoint.ListAddresses(server.URL)[sim.Messages]
 	if address == "" {
 		t.Fatal("expected the Messages API to be served")
 	}
@@ -80,8 +80,8 @@ func TestUpdatingAgainstAStandInEndpointDescribesEveryProvider(t *testing.T) {
 		t.Fatalf("unexpected error: %v, output %q", err, output.String())
 	}
 
-	choices := model.Choices(location.GetModelCachePath())
-	for _, providerName := range model.ProviderNames() {
+	choices := model.ListChoices(location.GetModelCachePath())
+	for _, providerName := range model.ListProviderNames() {
 		var matches []model.Choice
 		for _, choice := range choices {
 			if choice.Provider == providerName {
@@ -108,7 +108,7 @@ func TestEveryProviderListsModelsWithoutAConversationModel(t *testing.T) {
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
 
-	addresses := endpoint.Addresses(server.URL)
+	addresses := endpoint.ListAddresses(server.URL)
 	tests := []struct {
 		providerName string
 		format       string
@@ -257,7 +257,7 @@ func TestOnlyAnOutdatedCodexLoginIsRefused(t *testing.T) {
 		t.Errorf("expected a current login to be left alone, got %v", err)
 	}
 
-	err := auth.Update(auth.Path(), func(credentials *auth.Credentials) error {
+	err := auth.Update(auth.GetPath(), func(credentials *auth.Credentials) error {
 		credentials.Codex.Scope = ""
 		return nil
 	})
@@ -278,7 +278,7 @@ func TestAnOverrideEndpointMakesProvidersAvailableWithoutCredentials(t *testing.
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	endpoints := EndpointSettings{OverrideURL: "http://somewhere"}
 
-	for _, providerName := range model.ProviderNames() {
+	for _, providerName := range model.ListProviderNames() {
 		if !IsAvailable(providerName, endpoints) {
 			t.Errorf("%s was unavailable through the override endpoint", providerName)
 		}
@@ -348,7 +348,7 @@ func TestOllamaEndpointPrecedence(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Setenv(ollama.HostVariable, test.host)
-			if got := ollamaEndpointURL(test.endpoints); got != test.want {
+			if got := resolveOllamaEndpointURL(test.endpoints); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -381,7 +381,7 @@ func TestEveryConnectionCarriesAWebSearchClient(t *testing.T) {
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
 
-	address := endpoint.Addresses(server.URL)[sim.Messages]
+	address := endpoint.ListAddresses(server.URL)[sim.Messages]
 
 	for _, providerName := range []string{codexProvider, opencodeGoProvider, anthropicProvider, ollamaProvider} {
 		client, err := Connect(
@@ -427,7 +427,7 @@ func TestEveryConnectionReportsItsSystemPrompt(t *testing.T) {
 			t.Fatal(err)
 		}
 		connection.Configure(prompt, nil)
-		if got := connection.SystemPrompt(); got != test.want {
+		if got := connection.GetSystemPrompt(); got != test.want {
 			t.Errorf("%s over %s: got %q, want %q", test.provider, test.wire, got, test.want)
 		}
 	}
@@ -439,9 +439,9 @@ func TestAnOpenCodeConnectionMeasuresToolsInItsModelsWireFormat(t *testing.T) {
 	offered := []tool.Tool{title.New()}
 
 	for wire, want := range map[agent.Wire]string{
-		agent.CompletionsWire: chatcompletions.ToolsText(offered),
-		agent.ResponsesWire:   responses.ToolsText(offered),
-		agent.MessagesWire:    messages.ToolsText(offered),
+		agent.CompletionsWire: chatcompletions.FormatTools(offered),
+		agent.ResponsesWire:   responses.FormatTools(offered),
+		agent.MessagesWire:    messages.FormatTools(offered),
 	} {
 		connection, err := Connect(
 			model.Choice{Provider: opencodeGoProvider, ID: "fake", MaxOutputTokens: 128_000, Wire: wire},
@@ -547,7 +547,7 @@ func TestOnlyAMeteredProviderOnItsOwnEndpointHasAUsagePage(t *testing.T) {
 		{provider: model.CodexProvider, overrideURL: "http://127.0.0.1:1"},
 		{provider: model.OpencodeGoProvider, overrideURL: "http://127.0.0.1:1"},
 	} {
-		if got := UsagePage(test.provider, test.overrideURL); got != test.want {
+		if got := ResolveUsagePage(test.provider, test.overrideURL); got != test.want {
 			t.Errorf("%s at %q: got %q, want %q", test.provider, test.overrideURL, got, test.want)
 		}
 	}

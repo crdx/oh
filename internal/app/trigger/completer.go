@@ -8,14 +8,14 @@ import (
 const resultPage = 200
 
 type Editor interface {
-	Runes() []rune
-	Cursor() int
+	GetRunes() []rune
+	GetCursor() int
 	Replace(start int, end int, text string)
 	IsSearching() bool
 }
 
 type emptyTabHandler interface {
-	NoMatchTab(word Word, text string) (string, bool)
+	GetNoMatchTab(word Word, text string) (string, bool)
 }
 
 type Completer struct {
@@ -36,7 +36,7 @@ func New(sources ...Source) *Completer {
 	}
 }
 
-func (self *Completer) Changes() <-chan struct{} {
+func (self *Completer) GetChanges() <-chan struct{} {
 	return self.changes
 }
 
@@ -48,8 +48,8 @@ func (self *Completer) Close() {
 	self.close()
 }
 
-func (self *Completer) Selected() (Result, bool) {
-	index, isSelected := self.dropdown.Selected()
+func (self *Completer) GetSelected() (Result, bool) {
+	index, isSelected := self.dropdown.GetSelected()
 	if !isSelected {
 		return Result{}, false
 	}
@@ -57,8 +57,8 @@ func (self *Completer) Selected() (Result, bool) {
 	return self.results[index], true
 }
 
-func (self *Completer) Rows(columns int, budget int) []string {
-	return self.dropdown.Rows(columns, budget)
+func (self *Completer) RenderRows(columns int, budget int) []string {
+	return self.dropdown.RenderRows(columns, budget)
 }
 
 func (self *Completer) Apply(editor Editor, keypress key.Key) bool {
@@ -76,9 +76,9 @@ func (self *Completer) Apply(editor Editor, keypress key.Key) bool {
 		return true
 
 	case dropdown.Chosen:
-		result, _ := self.Selected()
+		result, _ := self.GetSelected()
 		word := self.current
-		editor.Replace(word.Start, word.End, Replacement(word, result, editor.Runes()))
+		editor.Replace(word.Start, word.End, BuildReplacement(word, result, editor.GetRunes()))
 		if result.IsOpenEnded {
 			self.Sync(editor)
 		} else {
@@ -100,7 +100,7 @@ func (self *Completer) Open(editor Editor) bool {
 	for _, source := range self.sources {
 		if word, isFound := self.find(source, editor); isFound {
 			self.openWith(source, word)
-			if self.offersOnly(string(editor.Runes()[word.Start:word.End])) {
+			if self.offersOnly(string(editor.GetRunes()[word.Start:word.End])) {
 				self.close()
 				return false
 			}
@@ -111,16 +111,16 @@ func (self *Completer) Open(editor Editor) bool {
 	return false
 }
 
-func (self *Completer) Typed(editor Editor, keypress key.Key) bool {
+func (self *Completer) OpenOnSymbol(editor Editor, keypress key.Key) bool {
 	if keypress.Code != key.Rune || keypress.Mod&^key.Shift != 0 {
 		return false
 	}
 
 	for _, source := range self.sources {
-		if source.Symbol() != keypress.Value {
+		if source.GetSymbol() != keypress.Value {
 			continue
 		}
-		if word, isFound := self.find(source, editor); isFound && word.Start == editor.Cursor()-1 {
+		if word, isFound := self.find(source, editor); isFound && word.Start == editor.GetCursor()-1 {
 			self.openWith(source, word)
 			return true
 		}
@@ -147,12 +147,12 @@ func (self *Completer) Sync(editor Editor) {
 	}
 
 	self.match()
-	if self.offersOnly(string(editor.Runes()[word.Start:word.End])) {
+	if self.offersOnly(string(editor.GetRunes()[word.Start:word.End])) {
 		self.close()
 	}
 }
 
-func (self *Completer) Receive() {
+func (self *Completer) OnSourceChange() {
 	if self.dropdown.IsOpen() {
 		self.match()
 	}
@@ -167,8 +167,8 @@ func (self *Completer) retryEmptyTab(editor Editor, keypress key.Key) {
 		return
 	}
 	word := self.current
-	text := string(editor.Runes()[word.Start:word.End])
-	if replacement, isAvailable := fallback.NoMatchTab(word, text); isAvailable {
+	text := string(editor.GetRunes()[word.Start:word.End])
+	if replacement, isAvailable := fallback.GetNoMatchTab(word, text); isAvailable {
 		editor.Replace(word.Start, word.End, replacement)
 		self.Sync(editor)
 	}
@@ -186,9 +186,9 @@ func (self *Completer) openWith(source Source, word Word) {
 	self.close()
 	self.source = source
 	self.current = word
-	self.dropdown.SetElision(source.Elision())
+	self.dropdown.SetElision(source.GetElision())
 	self.dropdown.Open()
-	source.Open(self.announceChange)
+	source.Open(self.onChange)
 	self.match()
 }
 
@@ -197,10 +197,10 @@ func (self *Completer) find(source Source, editor Editor) (Word, bool) {
 		return Word{}, false
 	}
 
-	return source.Find(editor.Runes(), editor.Cursor())
+	return source.Find(editor.GetRunes(), editor.GetCursor())
 }
 
-func (self *Completer) announceChange() {
+func (self *Completer) onChange() {
 	select {
 	case self.changes <- struct{}{}:
 	default:
@@ -214,7 +214,7 @@ func (self *Completer) match() {
 }
 
 func (self *Completer) fetch() []dropdown.Option {
-	results := self.source.Results(self.current, self.limit)
+	results := self.source.FindResults(self.current, self.limit)
 
 	options := make([]dropdown.Option, len(results.Items))
 	for i, result := range results.Items {

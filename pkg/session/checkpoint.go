@@ -28,13 +28,13 @@ func (self *Writer) RestoreCheckpoint(checkpoint Checkpoint) error {
 	if checkpoint.file == nil || checkpoint.file != self.file || self.lock == nil {
 		return errors.New("the conversation checkpoint is no longer available")
 	}
-	reader, err := os.Open(journalPath(self.directory, self.name))
+	reader, err := os.Open(buildJournalPath(self.directory, self.name))
 	if err != nil {
 		return err
 	}
 	defer func() { _ = reader.Close() }()
 
-	replacement, err := os.CreateTemp(Dir(self.directory, self.name), ".undo-*")
+	replacement, err := os.CreateTemp(BuildDir(self.directory, self.name), ".undo-*")
 	if err != nil {
 		return err
 	}
@@ -43,7 +43,7 @@ func (self *Writer) RestoreCheckpoint(checkpoint Checkpoint) error {
 		_ = replacement.Close()
 		return err
 	}
-	if err := os.Rename(replacement.Name(), filepath.Join(Dir(self.directory, self.name), journalName)); err != nil {
+	if err := os.Rename(replacement.Name(), filepath.Join(BuildDir(self.directory, self.name), journalName)); err != nil {
 		_ = replacement.Close()
 		return err
 	}

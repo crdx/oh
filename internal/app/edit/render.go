@@ -8,7 +8,7 @@ import (
 
 const maxRows = 10
 
-func window(rows []string, cursorRow int) Frame {
+func buildWindow(rows []string, cursorRow int) Frame {
 	visibleRows := width.WindowRows(rows, maxRows, cursorRow)
 
 	return Frame{
@@ -19,16 +19,16 @@ func window(rows []string, cursorRow int) Frame {
 	}
 }
 
-func layout(buffer *Buffer, room int) ([]string, int, int) {
-	runes := buffer.Runes()
-	laid := withCursorRow(width.Rows(string(runes), room), buffer.Cursor(), room)
+func layOut(buffer *Buffer, room int) ([]string, int, int) {
+	runes := buffer.GetRunes()
+	laid := withCursorRow(width.WrapRows(string(runes), room), buffer.GetCursor(), room)
 
 	rows := make([]string, 0, len(laid))
 	for _, row := range laid {
 		rows = append(rows, row.Text)
 	}
 
-	cursorRow, cursorColumn := locate(laid, runes, buffer.Cursor(), room)
+	cursorRow, cursorColumn := locate(laid, runes, buffer.GetCursor(), room)
 
 	return rows, cursorRow, cursorColumn
 }
@@ -56,21 +56,21 @@ func isContinued(rows []width.Row, i int) bool {
 }
 
 func moveCursorVertically(buffer *Buffer, room int, direction int) bool {
-	runes := buffer.Runes()
-	rows := width.Rows(string(runes), room)
-	rows = withCursorRow(withCursorRow(rows, len(runes), room), buffer.Cursor(), room)
-	cursorRow, cursorColumn := locate(rows, runes, buffer.Cursor(), room)
+	runes := buffer.GetRunes()
+	rows := width.WrapRows(string(runes), room)
+	rows = withCursorRow(withCursorRow(rows, len(runes), room), buffer.GetCursor(), room)
+	cursorRow, cursorColumn := locate(rows, runes, buffer.GetCursor(), room)
 
 	targetRow := cursorRow + direction
 	if targetRow < 0 || targetRow >= len(rows) {
 		return false
 	}
 
-	buffer.cursor = positionAtColumn(rows[targetRow], runes, cursorColumn)
+	buffer.cursor = findPositionAtColumn(rows[targetRow], runes, cursorColumn)
 	return true
 }
 
-func positionAtColumn(row width.Row, runes []rune, column int) int {
+func findPositionAtColumn(row width.Row, runes []rune, column int) int {
 	position := row.Begin
 	for position < row.End && width.Of(string(runes[row.Begin:position+1])) <= column {
 		position++

@@ -65,12 +65,12 @@ func (self *App) getSubagents() []subagents.Snapshot {
 	return self.children.manager.ListSnapshots()
 }
 
-func (self *App) childSpend() (float64, bool) {
+func (self *App) calculateChildSpend() (float64, bool) {
 	spend, isPriced := self.children.spend.spend, !self.children.spend.isUnpriced
 	if self.children.manager == nil {
 		return spend, isPriced
 	}
-	liveSpend, isLivePriced := self.children.manager.LiveSpend()
+	liveSpend, isLivePriced := self.children.manager.CalculateLiveSpend()
 	return spend + liveSpend, isPriced && isLivePriced
 }
 
@@ -82,43 +82,43 @@ func (self *App) stopChildrenLosing(withdrawnCaps caps.Set) {
 	if len(names) == 0 {
 		return
 	}
-	self.pendingNotices.add(subagentrecord.AccessWithdrawnStopEvent(names, withdrawnCaps))
-	if !self.currentTurn.Running() {
+	self.pendingNotices.add(subagentrecord.BuildAccessWithdrawnStopEvent(names, withdrawnCaps))
+	if !self.currentTurn.IsRunning() {
 		self.refreshPendingMessages()
 	}
 }
 
-func (self *App) subagentEvents() <-chan agent.Event {
+func (self *App) getSubagentEvents() <-chan agent.Event {
 	if self.children.manager == nil {
 		return nil
 	}
-	return self.children.manager.Events()
+	return self.children.manager.GetEvents()
 }
 
-func (self *App) subagentActivity() <-chan struct{} {
+func (self *App) getSubagentActivity() <-chan struct{} {
 	if self.children.manager == nil {
 		return nil
 	}
-	return self.children.manager.Activity()
+	return self.children.manager.GetActivity()
 }
 
-func (self *App) subagentEvent(event agent.Event) {
+func (self *App) onSubagentEvent(event agent.Event) {
 	self.recordChildFact(event)
 	if isReported(event) {
 		if len(self.children.reportsDue) == 0 {
-			self.children.deliveryAt = self.getNow().Add(self.childDebounce())
+			self.children.deliveryAt = self.getNow().Add(self.getChildDebounce())
 		}
 		self.children.reportsDue = append(self.children.reportsDue, event)
 	}
 	self.reportProgress()
 }
 
-func (self *App) childDebounce() time.Duration {
+func (self *App) getChildDebounce() time.Duration {
 	return self.experimental.GetDuration(experimental.SubagentDebounce, defaultChildDebounce)
 }
 
 func (self *App) reportProgress() {
-	self.screen.ReportProgress(self.currentTurn.Running() || self.children.isBusy())
+	self.screen.ReportProgress(self.currentTurn.IsRunning() || self.children.isBusy())
 }
 
 func (self *childState) isBusy() bool {
@@ -146,13 +146,13 @@ func (self *App) recordChildFact(event agent.Event) {
 	self.children.spend.record(event)
 	self.trackRunningChild(event)
 	self.recordedEvents = append(self.recordedEvents, event)
-	if self.currentTurn.Running() && self.currentTurn.painter != nil {
+	if self.currentTurn.IsRunning() && self.currentTurn.painter != nil {
 		self.currentTurn.painter.CountUndrawnEvent()
 	}
 	self.storeEvent(event)
 }
 
-func (self *App) nextChildDelivery(time.Time) time.Time {
+func (self *App) getNextChildDelivery(time.Time) time.Time {
 	if len(self.children.reportsDue) == 0 {
 		return time.Time{}
 	}
@@ -173,26 +173,26 @@ func (self *App) queueReadyChildCompletions() bool {
 	due := self.children.reportsDue
 	self.children.reportsDue = nil
 	self.children.deliveryAt = time.Time{}
-	return self.holdNotice(self.childDelivery(due), true)
+	return self.holdNotice(self.buildChildDelivery(due), true)
 }
 
-func (self *App) childDelivery(due []agent.Event) agent.Event {
+func (self *App) buildChildDelivery(due []agent.Event) agent.Event {
 	var names []string
 	for _, event := range due {
 		if !slices.Contains(names, event.Subagent) {
 			names = append(names, event.Subagent)
 		}
 	}
-	message := completionMessage(due, self.children.manager.ScratchNote, self.children.manager.Alias)
-	return subagentrecord.DeliveryEvent(names, message, completionReports(due))
+	message := formatCompletionMessage(due, self.children.manager.FormatScratchNote, self.children.manager.GetAlias)
+	return subagentrecord.BuildDeliveryEvent(names, message, buildCompletionReports(due))
 }
 
-func completionMessage(due []agent.Event, scratchNote func(string) string, aliasOf func(string) string) string {
+func formatCompletionMessage(due []agent.Event, scratchNote func(string) string, aliasOf func(string) string) string {
 	var sections, finishedTitles, results []string
 	for _, event := range due {
-		title := subagentrecord.Title(event.Subagent, aliasOf(event.Subagent))
+		title := subagentrecord.FormatTitle(event.Subagent, aliasOf(event.Subagent))
 		if event.Kind == subagentrecord.Received {
-			sections = append(sections, subagentrecord.MessageHeading(title)+"\n\n"+event.Text)
+			sections = append(sections, subagentrecord.FormatMessageHeading(title)+"\n\n"+event.Text)
 			continue
 		}
 		finishedTitles = append(finishedTitles, title)
@@ -201,12 +201,12 @@ func completionMessage(due []agent.Event, scratchNote func(string) string, alias
 		))
 	}
 	if len(finishedTitles) > 0 {
-		sections = append(sections, subagentrecord.CompletionHeading(finishedTitles)+"\n\n"+strings.Join(results, "\n\n"))
+		sections = append(sections, subagentrecord.FormatCompletionHeading(finishedTitles)+"\n\n"+strings.Join(results, "\n\n"))
 	}
 	return strings.Join(sections, "\n\n")
 }
 
-func completionReports(due []agent.Event) []subagentrecord.Report {
+func buildCompletionReports(due []agent.Event) []subagentrecord.Report {
 	reports := make([]subagentrecord.Report, len(due))
 	for index, event := range due {
 		if event.Kind == subagentrecord.Received {
@@ -241,7 +241,7 @@ func (self *App) endChildren() {
 		return
 	}
 	go self.children.manager.Close()
-	for event := range self.children.manager.Events() {
+	for event := range self.children.manager.GetEvents() {
 		self.recordChildFact(event)
 	}
 }
@@ -250,7 +250,7 @@ func (self *App) restoreChildren(events []agent.Event) {
 	for _, event := range events {
 		self.children.spend.record(event)
 	}
-	finishes := subagents.Endings(self.children.directory, events)
+	finishes := subagents.BuildEndings(self.children.directory, events)
 	if self.children.manager != nil {
 		finishes = self.children.manager.Restore(events)
 	}
@@ -259,7 +259,7 @@ func (self *App) restoreChildren(events []agent.Event) {
 	}
 	self.queueUndeliveredReports(self.recordedEvents)
 	if len(self.children.reportsDue) > 0 {
-		self.pendingNotices.add(self.childDelivery(self.children.reportsDue))
+		self.pendingNotices.add(self.buildChildDelivery(self.children.reportsDue))
 		self.children.reportsDue = nil
 	}
 }

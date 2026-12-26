@@ -58,11 +58,11 @@ func TestAPassThatIsNotThereIsRefused(t *testing.T) {
 
 func TestASizeMustBeAWholeNumberAboveZero(t *testing.T) {
 	for _, value := range []string{"0", "-3", "wide", "1.5"} {
-		if _, err := positive(value, "--width", defaultColumns); err == nil {
+		if _, err := parsePositive(value, "--width", defaultColumns); err == nil {
 			t.Errorf("%q was accepted", value)
 		}
 	}
-	if got, err := positive("", "--width", defaultColumns); err != nil || got != defaultColumns {
+	if got, err := parsePositive("", "--width", defaultColumns); err != nil || got != defaultColumns {
 		t.Errorf("an absent width gave %d, %v", got, err)
 	}
 }

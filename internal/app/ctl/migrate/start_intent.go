@@ -7,10 +7,10 @@ func startsForgetTheIntentsOfTheirSubagents(line map[string]json.RawMessage) err
 		if string(event["kind"]) != `"tool_call_request"` {
 			return nil
 		}
-		if name, _ := historicalString(event["name"]); name != "subagent" {
+		if name, _ := parseHistoricalString(event["name"]); name != "subagent" {
 			return nil
 		}
-		if action, _ := historicalArgument(historicalArguments(event["arguments"]), "action"); action != "start" {
+		if action, _ := readHistoricalArgument(parseHistoricalArguments(event["arguments"]), "action"); action != "start" {
 			return nil
 		}
 

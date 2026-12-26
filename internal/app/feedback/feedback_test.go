@@ -61,7 +61,7 @@ func TestAMessageWithNoDismissAfterNeverSchedulesARefresh(t *testing.T) {
 
 	self.Show(System, Message{Text: "done", Status: agent.SuccessStatus}, time.Now())
 
-	if got := self.NextRefresh(time.Now()); !got.IsZero() {
+	if got := self.GetNextRefresh(time.Now()); !got.IsZero() {
 		t.Errorf("next refresh = %s, want none scheduled", got)
 	}
 }
@@ -71,7 +71,7 @@ func TestAMessageWithItsOwnStyleIsNotOverpainted(t *testing.T) {
 	text := "\x1b[31mred\x1b[0m plain"
 	self.Show(Command, Message{Text: text, Status: agent.InfoStatus, HasOwnStyle: true}, time.Now())
 
-	got := strutil.VisibleEscapes(renderedText(self.Render(80, time.Now()))) + "\n"
+	got := strutil.ShowEscapes(renderedText(self.Render(80, time.Now()))) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "own-style.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -106,7 +106,7 @@ func TestAListingElidesEachItemToOneRow(t *testing.T) {
 		"  build: failed after 2s with exit(1)  " + style.Shell("$") + " " + style.Subject("just") + " build"
 	self.Show(Command, Message{Text: text, Status: agent.InfoStatus, IsListing: true}, time.Now())
 
-	got := strutil.VisibleEscapes(renderedText(self.Render(60, time.Now()))) + "\n"
+	got := strutil.ShowEscapes(renderedText(self.Render(60, time.Now()))) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "listing.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -153,11 +153,11 @@ func TestAMessageTicksOnceASecondUntilItDismisses(t *testing.T) {
 
 	dismissingAt := base.Add(testDismissAfter)
 
-	if got, want := self.NextRefresh(base), base.Add(time.Second); !got.Equal(want) {
+	if got, want := self.GetNextRefresh(base), base.Add(time.Second); !got.Equal(want) {
 		t.Errorf("next refresh = %s, want the next countdown tick %s", got, want)
 	}
 
-	if got := self.NextRefresh(dismissingAt.Add(-500 * time.Millisecond)); !got.Equal(dismissingAt) {
+	if got := self.GetNextRefresh(dismissingAt.Add(-500 * time.Millisecond)); !got.Equal(dismissingAt) {
 		t.Errorf("next refresh = %s, want the dismissal time once within the last second", got)
 	}
 }
@@ -207,7 +207,7 @@ func TestCountdownFollowsItsOwnStartRatherThanTheWallClock(t *testing.T) {
 		} else if !strings.Contains(got, test.wantCount) {
 			t.Errorf("after %s, rendered %q, want %q", test.after, got, test.wantCount)
 		}
-		if got := self.NextRefresh(at); !got.Equal(test.wantRefresh) {
+		if got := self.GetNextRefresh(at); !got.Equal(test.wantRefresh) {
 			t.Errorf("after %s, next refresh = %s, want %s", test.after, got, test.wantRefresh)
 		}
 	}

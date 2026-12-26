@@ -23,7 +23,7 @@ func SendTurnError(
 	failure error,
 ) error {
 	_, err := SendIfUnfocused(ctx, writeEscape, isTerminalFocused, Args{
-		Title:   title(workspace),
+		Title:   formatTitle(workspace),
 		Message: failure.Error(),
 		Icon:    "error",
 	}, ExpiresAsUsual)
@@ -37,7 +37,7 @@ func SendPendingWake(
 	workspace *work.Space,
 ) error {
 	_, err := SendIfUnfocused(ctx, writeEscape, isTerminalFocused, Args{
-		Title:   title(workspace),
+		Title:   formatTitle(workspace),
 		Message: "Background results are waiting. The turn remains cancelled. Send a message or double-enter to resume.",
 		Icon:    "info",
 	}, ExpiresAsUsual)
@@ -52,8 +52,8 @@ func SendApproval(
 	prompt approval.Prompt,
 ) (Notification, error) {
 	return SendIfUnfocused(ctx, writeEscape, isTerminalFocused, Args{
-		Title:   title(workspace),
-		Message: approvalMessage(prompt),
+		Title:   formatTitle(workspace),
+		Message: formatApprovalMessage(prompt),
 		Icon:    "question",
 	}, NeverExpires)
 }
@@ -134,12 +134,12 @@ func (self *Approvals) WithdrawAll(within time.Duration) {
 	}
 }
 
-func title(workspace *work.Space) string {
+func formatTitle(workspace *work.Space) string {
 	return "oh — " + workspace.GetName()
 }
 
-func approvalMessage(prompt approval.Prompt) string {
-	detail := detailLine(prompt.Detail)
+func formatApprovalMessage(prompt approval.Prompt) string {
+	detail := formatDetailLine(prompt.Detail)
 	if detail == "" {
 		return prompt.Label
 	}
@@ -147,7 +147,7 @@ func approvalMessage(prompt approval.Prompt) string {
 	return prompt.Label + "\n" + detail
 }
 
-func detailLine(detail string) string {
+func formatDetailLine(detail string) string {
 	line, rest, _ := strings.Cut(strings.TrimSpace(detail), "\n")
 	if strings.TrimSpace(rest) != "" {
 		line += " " + width.Ellipsis

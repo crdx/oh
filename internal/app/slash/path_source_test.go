@@ -124,7 +124,7 @@ func TestThePathSourceListsRelativePathsAndContinuesThroughDirectories(t *testin
 	source.Open(func() { changes <- struct{}{} })
 
 	word := trigger.Word{Query: "a"}
-	if got := source.Results(word, 10); got.Placeholder != "listing paths…" {
+	if got := source.FindResults(word, 10); got.Placeholder != "listing paths…" {
 		t.Fatalf("got initial results %+v", got)
 	}
 	awaitPathSourceChange(t, changes)
@@ -137,18 +137,18 @@ func TestThePathSourceListsRelativePathsAndContinuesThroughDirectories(t *testin
 		Total:       2,
 		Placeholder: "no matching paths",
 	}
-	if got := source.Results(word, 10); !reflect.DeepEqual(got, want) {
+	if got := source.FindResults(word, 10); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 
 	fuzzyWord := trigger.Word{Query: "adir"}
 	wantFuzzy := []trigger.Result{{Label: "alpha dir/", Text: `"alpha dir/`, IsOpenEnded: true}}
-	if got := source.Results(fuzzyWord, 10).Items; !reflect.DeepEqual(got, wantFuzzy) {
+	if got := source.FindResults(fuzzyWord, 10).Items; !reflect.DeepEqual(got, wantFuzzy) {
 		t.Errorf("fuzzy match got %+v, want %+v", got, wantFuzzy)
 	}
 
 	word = trigger.Word{Query: "alpha dir/", IsQuoted: true}
-	if got := source.Results(word, 10); got.Placeholder != "listing paths…" {
+	if got := source.FindResults(word, 10); got.Placeholder != "listing paths…" {
 		t.Fatalf("got initial directory results %+v", got)
 	}
 	awaitPathSourceChange(t, changes)
@@ -158,7 +158,7 @@ func TestThePathSourceListsRelativePathsAndContinuesThroughDirectories(t *testin
 		Total:       1,
 		Placeholder: "no matching paths",
 	}
-	if got := source.Results(word, 10); !reflect.DeepEqual(got, want) {
+	if got := source.FindResults(word, 10); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
@@ -174,12 +174,12 @@ func TestThePathSourceCompletesAnAbsolutePath(t *testing.T) {
 	changes := make(chan struct{}, 1)
 	source.Open(func() { changes <- struct{}{} })
 	word := trigger.Word{Query: filepath.Join(parent, "ref")}
-	source.Results(word, 10)
+	source.FindResults(word, 10)
 	awaitPathSourceChange(t, changes)
 
 	path := directory + string(os.PathSeparator)
 	want := []trigger.Result{{Label: path, Text: path, IsOpenEnded: true}}
-	if got := source.Results(word, 10).Items; !reflect.DeepEqual(got, want) {
+	if got := source.FindResults(word, 10).Items; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
@@ -195,11 +195,11 @@ func TestThePathSourceCompletesAPathUnderTheUserHome(t *testing.T) {
 	changes := make(chan struct{}, 1)
 	source.Open(func() { changes <- struct{}{} })
 	word := trigger.Word{Query: "~/Do"}
-	source.Results(word, 10)
+	source.FindResults(word, 10)
 	awaitPathSourceChange(t, changes)
 
 	want := []trigger.Result{{Label: "~/Documents/", Text: "~/Documents/", IsOpenEnded: true}}
-	if got := source.Results(word, 10).Items; !reflect.DeepEqual(got, want) {
+	if got := source.FindResults(word, 10).Items; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
@@ -215,10 +215,10 @@ func TestThePathSourceLimitsItsPageButCountsEveryMatch(t *testing.T) {
 	source := pathSourceFixture(t, directory)
 	changes := make(chan struct{}, 1)
 	source.Open(func() { changes <- struct{}{} })
-	source.Results(trigger.Word{}, 2)
+	source.FindResults(trigger.Word{}, 2)
 	awaitPathSourceChange(t, changes)
 
-	got := source.Results(trigger.Word{}, 2)
+	got := source.FindResults(trigger.Word{}, 2)
 	if len(got.Items) != 2 || got.Total != 3 {
 		t.Errorf("held %d of %d paths", len(got.Items), got.Total)
 	}

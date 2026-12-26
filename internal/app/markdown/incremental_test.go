@@ -51,13 +51,13 @@ func requireSettledRowsNeverChange(t *testing.T, source string, columns int) {
 	settled := make([]int, len(source)+1)
 	for at := 1; at <= len(source); at++ {
 		streamed[at] = incremental.Render(source[:at], columns)
-		settled[at] = incremental.SettledRows()
+		settled[at] = incremental.CountSettledRows()
 		if settled[at] > len(streamed[at]) {
 			t.Fatalf("byte %d settled %d rows of %d", at, settled[at], len(streamed[at]))
 		}
 	}
 
-	final := width.Texts(render(source, Options{Columns: columns}, nil))
+	final := width.ListTexts(render(source, Options{Columns: columns}, nil))
 	for at := 1; at <= len(source); at++ {
 		for later := at + 1; later <= len(source); later++ {
 			if !slices.Equal(streamed[at][:settled[at]], streamed[later][:settled[at]]) {
@@ -106,7 +106,7 @@ func TestIncrementalRendererSettlesEveryBlockButTheLastTwo(t *testing.T) {
 
 			rows := renderer.Render(source, 100)
 			want := slices.Index(rows, "third") - 1
-			if got := renderer.SettledRows(); got != want {
+			if got := renderer.CountSettledRows(); got != want {
 				t.Errorf("want %d settled rows of %q, got %d", want, rows, got)
 			}
 		})
@@ -187,10 +187,10 @@ func FuzzIncrementalRenderer(fuzzer *testing.F) {
 			if !slices.Equal(got, want) {
 				t.Fatalf("byte %d produced different rows\nwant: %q\ngot:  %q", at, want, got)
 			}
-			if settled := incremental.SettledRows(); settled > len(got) {
+			if settled := incremental.CountSettledRows(); settled > len(got) {
 				t.Fatalf("byte %d settled %d rows of %d", at, settled, len(got))
 			}
-			fresh := width.Texts(render(source[:at], Options{Columns: columns}, nil))
+			fresh := width.ListTexts(render(source[:at], Options{Columns: columns}, nil))
 			if !slices.Equal(want, fresh) {
 				t.Fatalf("byte %d streamed different rows from a fresh render\nfresh:    %q\nstreamed: %q", at, fresh, want)
 			}

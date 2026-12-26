@@ -55,7 +55,7 @@ func readWrittenFile(path string) ([]byte, error) {
 		return nil, err
 	}
 	if !info.Mode().IsRegular() {
-		return nil, fmt.Errorf(tr.NotNormalFile, namedFileKind(info.Mode()))
+		return nil, fmt.Errorf(tr.NotNormalFile, describeFileKind(info.Mode()))
 	}
 
 	data, err := io.ReadAll(io.LimitReader(file, readableBytes+1))
@@ -72,7 +72,7 @@ func readWrittenFile(path string) ([]byte, error) {
 	return data, nil
 }
 
-func namedFileKind(mode fs.FileMode) string {
+func describeFileKind(mode fs.FileMode) string {
 	switch {
 	case mode.IsDir():
 		return tr.DirectoryKind
@@ -87,13 +87,13 @@ func namedFileKind(mode fs.FileMode) string {
 	}
 }
 
-func (self snapshot) equal(other snapshot) bool {
+func (self snapshot) equals(other snapshot) bool {
 	return self.isMissing == other.isMissing &&
 		bytes.Equal(self.data, other.data) &&
-		errorText(self.failure) == errorText(other.failure)
+		formatError(self.failure) == formatError(other.failure)
 }
 
-func errorText(err error) string {
+func formatError(err error) string {
 	if err == nil {
 		return ""
 	}
@@ -109,7 +109,7 @@ type revision struct {
 	snippetDirectories      []string
 }
 
-func (self revision) equal(other revision) bool {
+func (self revision) equals(other revision) bool {
 	if len(self.sourceSnapshots) != len(other.sourceSnapshots) ||
 		len(self.roundRobinFileSnapshots) != len(other.roundRobinFileSnapshots) ||
 		len(self.snippetFileSnapshots) != len(other.snippetFileSnapshots) {
@@ -117,26 +117,26 @@ func (self revision) equal(other revision) bool {
 	}
 	for i, source := range self.sourceSnapshots {
 		otherSource := other.sourceSnapshots[i]
-		if source.source != otherSource.source || !source.snapshot.equal(otherSource.snapshot) {
+		if source.source != otherSource.source || !source.snapshot.equals(otherSource.snapshot) {
 			return false
 		}
 	}
 	for path, current := range self.roundRobinFileSnapshots {
 		previous, exists := other.roundRobinFileSnapshots[path]
-		if !exists || !current.equal(previous) {
+		if !exists || !current.equals(previous) {
 			return false
 		}
 	}
 	for path, current := range self.snippetFileSnapshots {
 		previous, exists := other.snippetFileSnapshots[path]
-		if !exists || !current.equal(previous) {
+		if !exists || !current.equals(previous) {
 			return false
 		}
 	}
 	return true
 }
 
-func (self revision) changesSince(previous revision) []SourceChange {
+func (self revision) listChangesSince(previous revision) []SourceChange {
 	changes := make([]SourceChange, 0, len(self.sourceSnapshots))
 	isNamed := map[string]bool{}
 
@@ -144,11 +144,11 @@ func (self revision) changesSince(previous revision) []SourceChange {
 		var was snapshot
 		if i < len(previous.sourceSnapshots) {
 			was = previous.sourceSnapshots[i].snapshot
-			if source.snapshot.equal(was) {
+			if source.snapshot.equals(was) {
 				continue
 			}
 		}
-		settings := changedSettings(was, source.snapshot)
+		settings := listChangedSettings(was, source.snapshot)
 		for _, setting := range settings {
 			isNamed[setting] = true
 		}
@@ -161,7 +161,7 @@ func (self revision) changesSince(previous revision) []SourceChange {
 
 	for _, path := range slices.Sorted(maps.Keys(self.roundRobinFileSnapshots)) {
 		current := self.roundRobinFileSnapshots[path]
-		if was, isKnown := previous.roundRobinFileSnapshots[path]; isKnown && current.equal(was) {
+		if was, isKnown := previous.roundRobinFileSnapshots[path]; isKnown && current.equals(was) {
 			continue
 		}
 		settings := self.roundRobinFileSettings[path]
@@ -177,7 +177,7 @@ func (self revision) changesSince(previous revision) []SourceChange {
 
 	for _, path := range slices.Sorted(maps.Keys(self.snippetFileSnapshots)) {
 		current := self.snippetFileSnapshots[path]
-		if was, isKnown := previous.snippetFileSnapshots[path]; isKnown && current.equal(was) {
+		if was, isKnown := previous.snippetFileSnapshots[path]; isKnown && current.equals(was) {
 			continue
 		}
 		settings := self.snippetSettings[path]
@@ -221,7 +221,7 @@ func isEverySettingNamed(settings []string, isNamed map[string]bool) bool {
 	return true
 }
 
-func changedSettings(previous snapshot, current snapshot) []string {
+func listChangedSettings(previous snapshot, current snapshot) []string {
 	was, isPreviousRead := flattenSettings(previous)
 	now, isCurrentRead := flattenSettings(current)
 	if !isPreviousRead || !isCurrentRead {
@@ -306,20 +306,20 @@ func (self revision) getPaths() []string {
 	paths = append(paths, slices.Sorted(maps.Keys(self.roundRobinFileSnapshots))...)
 	paths = append(paths, slices.Sorted(maps.Keys(self.snippetFileSnapshots))...)
 	for _, directory := range self.snippetDirectories {
-		paths = append(paths, snippetPattern(directory))
+		paths = append(paths, formatSnippetPattern(directory))
 	}
 	return paths
 }
 
 func (self revision) isStillOnDisk(settings Config) bool {
 	for _, source := range self.sourceSnapshots {
-		if !readSource(source.source).equal(source.snapshot) {
+		if !readSource(source.source).equals(source.snapshot) {
 			return false
 		}
 	}
 	for _, snapshots := range []map[string]snapshot{self.roundRobinFileSnapshots, self.snippetFileSnapshots} {
 		for path, read := range snapshots {
-			if !readSnapshot(path).equal(read) {
+			if !readSnapshot(path).equals(read) {
 				return false
 			}
 		}
@@ -331,7 +331,7 @@ func (self revision) isStillOnDisk(settings Config) bool {
 			return false
 		}
 		for _, entry := range entries {
-			name, isSnippet := snippetFileName(entry)
+			name, isSnippet := resolveSnippetFileName(entry)
 			if !isSnippet {
 				continue
 			}
@@ -353,18 +353,18 @@ func readRevision(sources []Source) (Config, revision, error) {
 		snapshots = append(snapshots, sourceSnapshot{source: source, snapshot: readSource(source)})
 	}
 	settings, err := loadSnapshots(snapshots)
-	rotationSnapshots, rotationSettings := settings.rotationFiles()
+	rotationSnapshots, rotationSettings := settings.collectRotationFiles()
 	return settings, revision{
 		sourceSnapshots:         snapshots,
 		roundRobinFileSnapshots: rotationSnapshots,
 		roundRobinFileSettings:  rotationSettings,
 		snippetFileSnapshots:    settings.snippetFileSnapshots,
-		snippetSettings:         snippetSettings(settings),
+		snippetSettings:         collectSnippetSettings(settings),
 		snippetDirectories:      settings.snippetDirectories,
 	}, err
 }
 
-func snippetSettings(settings Config) map[string][]string {
+func collectSnippetSettings(settings Config) map[string][]string {
 	names := make(map[string][]string, len(settings.snippetFileSnapshots))
 	for _, name := range slices.Sorted(maps.Keys(settings.Snippets)) {
 		if path := settings.Snippets[name].File; path != "" {
@@ -413,7 +413,7 @@ func (self Observable) Observe() (Config, *Observer, error) {
 		watcher.close()
 		return Config{}, nil, err
 	}
-	if !latest.equal(current) {
+	if !latest.equals(current) {
 		settings = latestSettings
 		current = latest
 	}
@@ -443,7 +443,7 @@ type ReloadResult struct {
 	Failure    error
 }
 
-func (self *Observer) Changes() <-chan error {
+func (self *Observer) GetChanges() <-chan error {
 	if self == nil {
 		return nil
 	}
@@ -501,17 +501,17 @@ func (self *Observer) refresh(watchFailure error) (Config, []SourceChange, error
 	if watchErr := self.watcher.addPaths(latest.getPaths()...); watchErr != nil {
 		return Config{}, nil, fmt.Errorf("%s: %w", tr.WatchFailure, watchErr)
 	}
-	if !latest.equal(current) {
+	if !latest.equals(current) {
 		settings = latestSettings
 		current = latest
 		err = latestErr
 	}
 
-	if current.equal(self.handledRevision) {
+	if current.equals(self.handledRevision) {
 		self.failedRevision = nil
 		return Config{}, nil, nil
 	}
-	if self.failedRevision != nil && current.equal(*self.failedRevision) {
+	if self.failedRevision != nil && current.equals(*self.failedRevision) {
 		return Config{}, nil, nil
 	}
 	if err != nil {
@@ -522,7 +522,7 @@ func (self *Observer) refresh(watchFailure error) (Config, []SourceChange, error
 	previous := self.handledRevision
 	self.handledRevision = current
 	self.failedRevision = nil
-	return settings, current.changesSince(previous), nil
+	return settings, current.listChangesSince(previous), nil
 }
 
 const (
@@ -602,7 +602,7 @@ func (self *fileWatcher) arm() error {
 func (self *fileWatcher) armLocked() error {
 	directories := make(map[string]struct{}, len(self.targetPaths))
 	for path := range self.targetPaths {
-		directory, err := deepestExistingDirectory(filepath.Dir(path))
+		directory, err := findDeepestExistingDirectory(filepath.Dir(path))
 		if err != nil {
 			return err
 		}
@@ -618,7 +618,7 @@ func (self *fileWatcher) armLocked() error {
 	return nil
 }
 
-func deepestExistingDirectory(path string) (string, error) {
+func findDeepestExistingDirectory(path string) (string, error) {
 	for {
 		info, err := os.Stat(path)
 		if err == nil {
@@ -659,19 +659,19 @@ func (self *fileWatcher) run() {
 			continue
 		}
 		if err != nil {
-			self.publishFailure(err)
+			self.onFailure(err)
 			return
 		}
 		if count == 0 {
 			timeout, pendingSince = -1, time.Time{}
-			self.publishChange()
+			self.onChange()
 			continue
 		}
 		if pollDescriptors[1].Revents&unix.POLLIN != 0 {
 			return
 		}
 		if pollDescriptors[0].Revents&(unix.POLLERR|unix.POLLHUP|unix.POLLNVAL) != 0 {
-			self.publishFailure(errors.New(tr.WatchStopped))
+			self.onFailure(errors.New(tr.WatchStopped))
 			return
 		}
 		if pollDescriptors[0].Revents&unix.POLLIN == 0 {
@@ -679,11 +679,11 @@ func (self *fileWatcher) run() {
 		}
 
 		if _, err := unix.Read(self.inotifyDescriptor, buffer); err != nil && !errors.Is(err, unix.EAGAIN) {
-			self.publishFailure(err)
+			self.onFailure(err)
 			return
 		}
 		if err := self.arm(); err != nil {
-			self.publishFailure(err)
+			self.onFailure(err)
 			return
 		}
 		if pendingSince.IsZero() {
@@ -691,21 +691,21 @@ func (self *fileWatcher) run() {
 		}
 		if time.Since(pendingSince) >= settleLimit {
 			timeout, pendingSince = -1, time.Time{}
-			self.publishChange()
+			self.onChange()
 			continue
 		}
 		timeout = int(settleDuration.Milliseconds())
 	}
 }
 
-func (self *fileWatcher) publishChange() {
+func (self *fileWatcher) onChange() {
 	select {
 	case self.events <- nil:
 	default:
 	}
 }
 
-func (self *fileWatcher) publishFailure(err error) {
+func (self *fileWatcher) onFailure(err error) {
 	select {
 	case previousFailure := <-self.events:
 		err = errors.Join(previousFailure, err)

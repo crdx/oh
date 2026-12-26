@@ -15,8 +15,8 @@ import (
 )
 
 func TestNamedTasksAreNumberedWithoutLosingTheirName(t *testing.T) {
-	if tasks.NamePattern() != "[a-z0-9-]{1,10}" || tasks.IDPattern() != "[a-z0-9-]{1,32}" {
-		t.Fatalf("unexpected task patterns %q and %q", tasks.NamePattern(), tasks.IDPattern())
+	if tasks.GetNamePattern() != "[a-z0-9-]{1,10}" || tasks.GetIDPattern() != "[a-z0-9-]{1,32}" {
+		t.Fatalf("unexpected task patterns %q and %q", tasks.GetNamePattern(), tasks.GetIDPattern())
 	}
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())
@@ -103,7 +103,7 @@ func TestABackgroundTaskNamedLikeAFinishedTaskIsItsNextRun(t *testing.T) {
 		if !slices.Equal(listed, want) {
 			t.Errorf("listed %v, want %v", listed, want)
 		}
-		snapshot, err := manager.Output("dev")
+		snapshot, err := manager.GetOutput("dev")
 		if err != nil || len(snapshot.Previous) != 1 {
 			t.Fatalf("dev has %+v, %v; want its first run kept", snapshot, err)
 		}
@@ -143,7 +143,7 @@ func TestLiveOutputIsReadableBeforeTheTaskEnds(t *testing.T) {
 		release := make(chan struct{})
 		_, err := manager.Start(t.Context(), "build", "bash", true, false,
 			func(ctx context.Context) (tool.ToolCallResult, error) {
-				_, _ = tool.LiveOutput(ctx).Write([]byte("first phase\n"))
+				_, _ = tool.GetLiveOutput(ctx).Write([]byte("first phase\n"))
 				<-release
 				return tool.ToolCallResult{Output: "first phase\nfinished"}, nil
 			}, nil)
@@ -151,13 +151,13 @@ func TestLiveOutputIsReadableBeforeTheTaskEnds(t *testing.T) {
 			t.Fatal(err)
 		}
 		synctest.Wait()
-		live, err := manager.Output("build")
+		live, err := manager.GetOutput("build")
 		if err != nil || live.State != tasks.Running || live.Output != "first phase\n" {
 			t.Errorf("running output is %+v, %v", live, err)
 		}
 		close(release)
 		synctest.Wait()
-		finished, err := manager.Output("build")
+		finished, err := manager.GetOutput("build")
 		if err != nil || finished.State != tasks.Done || !strings.Contains(finished.Output, "finished") {
 			t.Errorf("finished output is %+v, %v", finished, err)
 		}
@@ -203,7 +203,7 @@ func TestRememberedInvocationsRestartByNameAfterRestoration(t *testing.T) {
 			t.Fatalf("restart returned %+v, %v", started, err)
 		}
 		synctest.Wait()
-		finished, err := restored.Output("build")
+		finished, err := restored.GetOutput("build")
 		if err != nil || calls != 1 || finished.Output != "restarted" || len(finished.Previous) != 1 || finished.Previous[0].Output != "first" {
 			t.Errorf("restart lost history: %+v, %v, %d calls", finished, err, calls)
 		}
@@ -227,7 +227,7 @@ func TestRestartRechecksAccessWithoutLosingThePreviousResult(t *testing.T) {
 	if _, err := manager.Restart(t.Context(), "build"); !errors.Is(err, withheld) {
 		t.Errorf("restart returned %v, want access refusal", err)
 	}
-	if snapshot, err := manager.Output("build"); err != nil || snapshot.Output != "old output" {
+	if snapshot, err := manager.GetOutput("build"); err != nil || snapshot.Output != "old output" {
 		t.Errorf("refused restart lost the prior result: %+v, %v", snapshot, err)
 	}
 }
@@ -250,7 +250,7 @@ func TestDiscardStopsAndRemovesOnlyTheNamedTask(t *testing.T) {
 		if err != nil || removed.State != tasks.Stopped {
 			t.Errorf("discard returned %+v, %v", removed, err)
 		}
-		if _, err := manager.Status("discard"); err == nil {
+		if _, err := manager.GetStatus("discard"); err == nil {
 			t.Error("discarded task is still addressable")
 		}
 		if listing := manager.List(); len(listing) != 1 || listing[0].ID != "keep" {
@@ -290,7 +290,7 @@ func TestRestartStopsTheCurrentRunBeforeStartingTheNext(t *testing.T) {
 			t.Fatal(err)
 		}
 		synctest.Wait()
-		finished, err := manager.Output("server")
+		finished, err := manager.GetOutput("server")
 		if err != nil || finished.Run != 2 || finished.Output != "new run" || len(finished.Previous) != 1 || finished.Previous[0].Output != "old run" {
 			t.Errorf("active restart lost either run: %+v, %v", finished, err)
 		}

@@ -88,7 +88,7 @@ func (self *Dropdown) SetPlaceholder(placeholder string) {
 	self.placeholder = placeholder
 }
 
-func (self *Dropdown) Selected() (int, bool) {
+func (self *Dropdown) GetSelected() (int, bool) {
 	if !self.isOpen || len(self.options) == 0 {
 		return 0, false
 	}
@@ -122,7 +122,7 @@ func (self *Dropdown) Apply(keypress key.Key) Outcome {
 	}
 }
 
-func (self *Dropdown) Rows(columns int, budget int) []string {
+func (self *Dropdown) RenderRows(columns int, budget int) []string {
 	if !self.isOpen {
 		return nil
 	}
@@ -133,16 +133,16 @@ func (self *Dropdown) Rows(columns int, budget int) []string {
 		rows = append(rows, style.Dim.Over(width.Elide(markerIndent+self.placeholder, columns)))
 	}
 
-	visibleRows := self.visibleOptionRows(height)
+	visibleRows := self.countVisibleOptionRows(height)
 	offset := min(self.offset, self.selection)
 	offset = max(offset, self.selection-visibleRows+1)
 	end := min(offset+visibleRows, len(self.options))
-	labelWidth := self.labelWidth()
+	labelWidth := self.measureLabelWidth()
 	for i := offset; i < end; i++ {
-		rows = append(rows, self.row(self.options[i], i == self.selection, labelWidth, columns))
+		rows = append(rows, self.renderRow(self.options[i], i == self.selection, labelWidth, columns))
 	}
 
-	if note := self.hiddenNote(offset, end); note != "" && len(rows) < height {
+	if note := self.formatHiddenNote(offset, end); note != "" && len(rows) < height {
 		rows = append(rows, style.Dim.Over(width.Elide(markerIndent+note, columns)))
 	}
 
@@ -153,7 +153,7 @@ func (self *Dropdown) Rows(columns int, budget int) []string {
 	return rows
 }
 
-func (self *Dropdown) row(option Option, isSelected bool, labelWidth int, columns int) string {
+func (self *Dropdown) renderRow(option Option, isSelected bool, labelWidth int, columns int) string {
 	label := self.elide(option.Label, columns-width.Of(marker))
 	row := style.Normal(markerIndent + label)
 	if isSelected {
@@ -167,7 +167,7 @@ func (self *Dropdown) row(option Option, isSelected bool, labelWidth int, column
 	return width.Elide(row, columns)
 }
 
-func (self *Dropdown) labelWidth() int {
+func (self *Dropdown) measureLabelWidth() int {
 	labelWidth := 0
 	for _, option := range self.options {
 		labelWidth = max(labelWidth, width.Of(option.Label))
@@ -187,7 +187,7 @@ func (self *Dropdown) move(distance int) {
 		self.selection = min(max(self.selection+distance, 0), len(self.options)-1)
 	}
 
-	visibleRows := self.visibleOptionRows(self.height)
+	visibleRows := self.countVisibleOptionRows(self.height)
 	switch {
 	case self.selection < self.offset:
 		self.offset = self.selection
@@ -200,7 +200,7 @@ func (self *Dropdown) isWhollyShown() bool {
 	return self.total <= self.height
 }
 
-func (self *Dropdown) visibleOptionRows(height int) int {
+func (self *Dropdown) countVisibleOptionRows(height int) int {
 	if self.total > height {
 		return max(height-1, 1)
 	}
@@ -216,7 +216,7 @@ func (self *Dropdown) elide(option string, cells int) string {
 	return width.Elide(option, cells)
 }
 
-func (self *Dropdown) hiddenNote(offset int, end int) string {
+func (self *Dropdown) formatHiddenNote(offset int, end int) string {
 	hiddenAbove := offset
 	hiddenBelow := self.total - end
 

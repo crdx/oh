@@ -32,13 +32,13 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 	commands := make([]slash.Command, 0, len(configuredDefinitions))
 	for _, name := range slices.Sorted(maps.Keys(configuredDefinitions)) {
 		definition := configuredDefinitions[name]
-		subject := definition.subject(name)
+		subject := definition.formatSubject(name)
 		prompt := strings.TrimSpace(definition.Prompt)
 		if prompt == "" {
 			return slash.CommandSet{}, fmt.Errorf("%s: prompt is empty", subject)
 		}
 		promptTemplate, err := template.New(name).
-			Funcs(template.FuncMap{defaultFunctionName: defaultValue}).
+			Funcs(template.FuncMap{defaultFunctionName: applyDefault}).
 			Option("missingkey=error").
 			Parse(prompt)
 		if err != nil {
@@ -60,11 +60,11 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 			switch argumentPolicy {
 			case ArgumentsRequired:
 				if len(arguments.Fields) == 0 {
-					return "", slash.Usage()
+					return "", slash.BuildUsageError()
 				}
 			case ArgumentsNone:
 				if len(arguments.Fields) != 0 {
-					return "", slash.Usage()
+					return "", slash.BuildUsageError()
 				}
 			case ArgumentsOptional:
 			}
@@ -97,7 +97,7 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 				return nil
 			},
 		}.WithExpansion(expand).
-			WithCompletionDetail(strings.Join(strings.Fields(strutil.Printable(prompt)), " "))
+			WithCompletionDetail(strings.Join(strings.Fields(strutil.MakePrintable(prompt)), " "))
 		placeholder := getPlaceholder(argumentName)
 		switch argumentPolicy {
 		case ArgumentsRequired:
@@ -116,10 +116,10 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 		Description: tr.SnippetsDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 0 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
-			context.Dialog(document.New(helpDialog(set.GetHelpEntries(), snippetPrefix+help.Name)))
+			context.OpenDialog(document.New(buildHelpDialog(set.GetHelpEntries(), snippetPrefix+help.Name)))
 			return nil
 		},
 	}
@@ -130,7 +130,7 @@ func New(configuredDefinitions map[string]Definition) (slash.CommandSet, error) 
 	return set, err
 }
 
-func helpDialog(entries []slash.HelpEntry, hiddenUsage string) document.Content {
+func buildHelpDialog(entries []slash.HelpEntry, hiddenUsage string) document.Content {
 	var snippets document.Section
 	for _, entry := range entries {
 		if entry.Usage != hiddenUsage {
@@ -138,11 +138,11 @@ func helpDialog(entries []slash.HelpEntry, hiddenUsage string) document.Content 
 		}
 	}
 	if len(snippets.Rows) == 0 {
-		return document.Empty(tr.SnippetsDialogTitle, tr.NoSnippets)
+		return document.BuildEmpty(tr.SnippetsDialogTitle, tr.NoSnippets)
 	}
 	return document.Content{
 		Title: tr.SnippetsDialogTitle,
-		Body:  document.Sections(snippets),
+		Body:  document.BuildSections(snippets),
 	}
 }
 
@@ -262,7 +262,7 @@ func walkBranch(branch parse.BranchNode, isRootDot bool, isBodyRootDot bool, vis
 	walkTemplate(branch.ElseList, isRootDot, visit)
 }
 
-func defaultValue(fallback any, value any) any {
+func applyDefault(fallback any, value any) any {
 	if isEmpty(value) {
 		return fallback
 	}

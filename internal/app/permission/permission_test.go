@@ -46,7 +46,7 @@ func TestAReplacedSetIsTheOneEveryReaderSees(t *testing.T) {
 		Fetch:   permission.Setting{Rule: permission.Allow},
 	})
 
-	if live.Network().Rule != permission.Ask || live.Lookup().Rule != permission.Allow {
+	if live.GetNetwork().Rule != permission.Ask || live.GetLookup().Rule != permission.Allow {
 		t.Fatalf("got %+v, want the set it was given", live.Get())
 	}
 
@@ -56,10 +56,10 @@ func TestAReplacedSetIsTheOneEveryReaderSees(t *testing.T) {
 		Fetch:   permission.Setting{Rule: permission.Ask},
 	})
 
-	if live.Network().Rule != permission.Allow {
-		t.Errorf("got network %q, want the replacement", live.Network())
+	if live.GetNetwork().Rule != permission.Allow {
+		t.Errorf("got network %q, want the replacement", live.GetNetwork())
 	}
-	if live.Lookup().Rule != permission.Ask || live.Fetch().Rule != permission.Ask {
+	if live.GetLookup().Rule != permission.Ask || live.Fetch().Rule != permission.Ask {
 		t.Errorf("got %+v, want the replacement", live.Get())
 	}
 }

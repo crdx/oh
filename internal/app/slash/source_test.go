@@ -84,7 +84,7 @@ func TestTheSourceDescribesEachCommand(t *testing.T) {
 		Total:       4,
 		Placeholder: "no matching commands",
 	}
-	if got := source.Results(trigger.Word{Query: "/"}, 10); !reflect.DeepEqual(got, want) {
+	if got := source.FindResults(trigger.Word{Query: "/"}, 10); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
@@ -98,7 +98,7 @@ func TestTheSourceShowsFreeFormArgumentUsageWithoutInsertingIt(t *testing.T) {
 		Text:        "//review ",
 		IsOpenEnded: true,
 	}}
-	if got := source.Results(trigger.Word{Query: "//"}, 10).Items; !reflect.DeepEqual(got, want) {
+	if got := source.FindResults(trigger.Word{Query: "//"}, 10).Items; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
@@ -110,7 +110,7 @@ func TestTheSourceCompletesArgumentsWhole(t *testing.T) {
 		{Label: "session-id", Text: "/copy session-id"},
 		{Label: "session-name", Text: "/copy session-name"},
 	}
-	if got := source.Results(trigger.Word{Query: "/copy "}, 10).Items; !reflect.DeepEqual(got, want) {
+	if got := source.FindResults(trigger.Word{Query: "/copy "}, 10).Items; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
@@ -118,7 +118,7 @@ func TestTheSourceCompletesArgumentsWhole(t *testing.T) {
 func TestTheSourceHoldsNoMoreThanItIsAskedFor(t *testing.T) {
 	source := sourceFixture(t)
 
-	got := source.Results(trigger.Word{Query: "/"}, 2)
+	got := source.FindResults(trigger.Word{Query: "/"}, 2)
 	if len(got.Items) != 2 || got.Total != 4 {
 		t.Errorf("held %d of %d", len(got.Items), got.Total)
 	}
@@ -127,8 +127,8 @@ func TestTheSourceHoldsNoMoreThanItIsAskedFor(t *testing.T) {
 func TestTheSourceAnswersToASlash(t *testing.T) {
 	source := sourceFixture(t)
 
-	if source.Symbol() != '/' || source.Elision() != dropdown.ElideEnd {
-		t.Errorf("the source answers to %q and elides with %v", source.Symbol(), source.Elision())
+	if source.GetSymbol() != '/' || source.GetElision() != dropdown.ElideEnd {
+		t.Errorf("the source answers to %q and elides with %v", source.GetSymbol(), source.GetElision())
 	}
 }
 
@@ -144,7 +144,7 @@ func TestAnArgumentTakingAValueKeepsCompletingIntoIt(t *testing.T) {
 	))
 	source := slash.NewSource(func() slash.Registry { return registry })
 
-	got := source.Results(trigger.Word{End: 5, Query: "/new "}, 10).Items
+	got := source.FindResults(trigger.Word{End: 5, Query: "/new "}, 10).Items
 	want := []trigger.Result{
 		{Label: "-m", Detail: "pick a model", Text: "/new -m ", IsOpenEnded: true},
 		{Label: "--yolo", Detail: "run outside the sandbox", Text: "/new --yolo"},

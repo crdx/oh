@@ -64,7 +64,7 @@ func TestNoBaseGrantIsNamedTwiceOrRelatively(t *testing.T) {
 }
 
 func TestBaselineReadablePathsMatchTheCommandsImplicitReadAccess(t *testing.T) {
-	readable := BaselineReadablePaths()
+	readable := ListBaselineReadablePaths()
 	for _, granted := range systemPathGrants {
 		isBaselineReadable := granted.rights&rightsRead == rightsRead
 		if gotReadable := slices.Contains(readable, granted.path); gotReadable != isBaselineReadable {

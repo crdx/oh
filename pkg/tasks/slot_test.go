@@ -23,7 +23,7 @@ func waitForSlot(slots chan struct{}, work time.Duration) tasks.Execution {
 
 func stateOf(t *testing.T, manager *tasks.Manager, id string) tasks.State {
 	t.Helper()
-	snapshot, err := manager.Status(id)
+	snapshot, err := manager.GetStatus(id)
 	if err != nil {
 		t.Fatal(err)
 	}

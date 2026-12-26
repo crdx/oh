@@ -31,7 +31,7 @@ func TestOnlyTheNamedEnvironmentIsPassedOn(t *testing.T) {
 func TestASetVariableReplacesTheOneItNames(t *testing.T) {
 	t.Setenv("IO_SANDBOX_PRESENT", "parent")
 
-	environment := configuredEnvironment(
+	environment := buildConfiguredEnvironment(
 		[]string{"IO_SANDBOX_PRESENT"},
 		map[string]string{"IO_SANDBOX_PRESENT": "chosen"},
 	)
@@ -44,8 +44,8 @@ func TestASetVariableReplacesTheOneItNames(t *testing.T) {
 func TestSetVariablesAreWrittenInAFixedOrder(t *testing.T) {
 	set := map[string]string{"THIRD": "3", "FIRST": "1", "SECOND": "2"}
 
-	first := configuredEnvironment(nil, set)
-	second := configuredEnvironment(nil, set)
+	first := buildConfiguredEnvironment(nil, set)
+	second := buildConfiguredEnvironment(nil, set)
 
 	if !slices.Equal(first, []string{"FIRST=1", "SECOND=2", "THIRD=3"}) {
 		t.Errorf("got %v, want the names in order", first)
@@ -140,7 +140,7 @@ func TestACommandStoppedByItsTimeoutSaysSo(t *testing.T) {
 	defer cancel()
 	<-ctx.Done()
 
-	result, err := stoppedResult(ctx, Policy{Timeout: time.Minute + 2*time.Second}, Result{Output: "partial"}, time.Now())
+	result, err := buildStoppedResult(ctx, Policy{Timeout: time.Minute + 2*time.Second}, Result{Output: "partial"}, time.Now())
 
 	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf(reachedTimeLimit, "1m 2s")) {
 		t.Errorf("got %v, want a complaint about the timeout", err)
@@ -154,7 +154,7 @@ func TestACommandStoppedByItsCallerDoesNotBlameTheTimeout(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 
-	_, err := stoppedResult(ctx, Policy{Timeout: time.Hour}, Result{}, time.Now())
+	_, err := buildStoppedResult(ctx, Policy{Timeout: time.Hour}, Result{}, time.Now())
 
 	if err == nil || !strings.HasPrefix(err.Error(), commandStopped+". "+fmt.Sprintf(ranFor, "")) {
 		t.Errorf("got %v, want a plain stop", err)
@@ -168,7 +168,7 @@ func TestACommandStoppedForAReasonRepeatsIt(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	cancel(stop.Because("user pressed escape"))
 
-	result, err := stoppedResult(ctx, Policy{}, Result{Output: "partial"}, time.Now().Add(-12*time.Second))
+	result, err := buildStoppedResult(ctx, Policy{}, Result{Output: "partial"}, time.Now().Add(-12*time.Second))
 
 	want := commandStopped + " (user pressed escape). " + fmt.Sprintf(ranFor, "12s")
 	if err == nil || err.Error() != want {

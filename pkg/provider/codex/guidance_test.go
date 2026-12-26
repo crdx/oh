@@ -25,13 +25,13 @@ var namesNothingOhOffers = []string{
 }
 
 func TestTheGuidanceOpensWithASection(t *testing.T) {
-	if guidance := codex.Guidance(); !strings.HasPrefix(guidance, "## ") {
+	if guidance := codex.GetGuidance(); !strings.HasPrefix(guidance, "## ") {
 		t.Errorf("the guidance does not open with a section heading: %q", guidance[:min(len(guidance), 40)])
 	}
 }
 
 func TestTheGuidanceNamesNothingOhLacks(t *testing.T) {
-	guidance := codex.Guidance()
+	guidance := codex.GetGuidance()
 	for _, name := range namesNothingOhOffers {
 		if strings.Contains(guidance, name) {
 			t.Errorf("the guidance names %q", name)
@@ -41,12 +41,12 @@ func TestTheGuidanceNamesNothingOhLacks(t *testing.T) {
 
 func TestEveryCodexModelGetsTheGuidance(t *testing.T) {
 	for _, model := range []string{"gpt-5.5", "gpt-6.2-sol", "gpt-9-unreleased"} {
-		client, err := codex.New(codex.Static("access", "account"), model, "high")
+		client, err := codex.New(codex.BuildStatic("access", "account"), model, "high")
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		if got := agent.GuidanceOf(client); got != codex.Guidance() {
+		if got := agent.GuidanceOf(client); got != codex.GetGuidance() {
 			t.Errorf("%s got %q", model, got)
 		}
 	}

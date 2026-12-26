@@ -63,7 +63,7 @@ func Run(stopContext context.Context, directory string, command string, timeLimi
 	shell.Stderr = output
 
 	err := runBesideTerminal(runContext, shell, output)
-	result := Result{Command: command, Output: output.Settled()}
+	result := Result{Command: command, Output: output.FormatSettled()}
 
 	switch {
 	case stopContext.Err() != nil:
@@ -117,7 +117,7 @@ func runBesideTerminal(runContext context.Context, shell *exec.Cmd, output *Outp
 	if err := shell.Start(); err != nil {
 		return err
 	}
-	commandTerminal.started()
+	commandTerminal.releaseDevice()
 
 	return await(runContext, shell)
 }
@@ -140,7 +140,7 @@ func await(runContext context.Context, shell *exec.Cmd) error {
 	}
 }
 
-func RanEvent(result Result) agent.Event {
+func BuildRanEvent(result Result) agent.Event {
 	encodedResult, err := json.Marshal(result)
 	if err != nil {
 		return agent.Event{}
@@ -164,7 +164,7 @@ func read(event agent.Event) (Result, bool) {
 	return result, true
 }
 
-func Notice(event agent.Event) (string, bool) {
+func FormatNotice(event agent.Event) (string, bool) {
 	result, isRead := read(event)
 	if !isRead {
 		return "", false
@@ -172,16 +172,16 @@ func Notice(event agent.Event) (string, bool) {
 
 	output := strings.TrimRight(result.Output, "\n")
 	hasOutput := strings.TrimSpace(output) != ""
-	paragraphs := []string{lede(result, hasOutput), markdown.CodeBlock(shellLanguage, prompted(result.Command))}
+	paragraphs := []string{formatLede(result, hasOutput), markdown.FormatCodeBlock(shellLanguage, addPrompts(result.Command))}
 
 	if hasOutput {
-		paragraphs = append(paragraphs, outputHeading(result), markdown.CodeBlock("", output))
+		paragraphs = append(paragraphs, formatOutputHeading(result), markdown.FormatCodeBlock("", output))
 	}
 
-	return strings.Join(append(paragraphs, statusNote(result)), "\n\n"), true
+	return strings.Join(append(paragraphs, formatStatusNote(result)), "\n\n"), true
 }
 
-func lede(result Result, hasOutput bool) string {
+func formatLede(result Result, hasOutput bool) string {
 	switch {
 	case result.IsStoppedByUser && hasOutput:
 		return "The user started the following command on the host, then interrupted it before it finished:"
@@ -198,7 +198,7 @@ func lede(result Result, hasOutput bool) string {
 	return "The user ran the following command on the host, producing no output:"
 }
 
-func outputHeading(result Result) string {
+func formatOutputHeading(result Result) string {
 	if result.StoppedAfter > 0 || result.IsStoppedByUser {
 		return "Output up to the point it was killed, which may be incomplete:"
 	}
@@ -206,8 +206,8 @@ func outputHeading(result Result) string {
 	return "Output:"
 }
 
-func prompted(command string) string {
-	lines := strutil.Lines(strings.TrimRight(command, "\n"))
+func addPrompts(command string) string {
+	lines := strutil.SplitLines(strings.TrimRight(command, "\n"))
 	for i := range lines {
 		if i == 0 {
 			lines[i] = commandPrompt + lines[i]
@@ -219,13 +219,13 @@ func prompted(command string) string {
 	return strings.Join(lines, "\n")
 }
 
-func statusNote(result Result) string {
+func formatStatusNote(result Result) string {
 	if result.IsStoppedByUser {
-		return "Interrupted by the user after " + util.CompactDuration(result.StoppedAfter)
+		return "Interrupted by the user after " + util.FormatCompactDuration(result.StoppedAfter)
 	}
 
 	if result.StoppedAfter > 0 {
-		return "Killed at its time limit of " + util.CompactDuration(result.StoppedAfter)
+		return "Killed at its time limit of " + util.FormatCompactDuration(result.StoppedAfter)
 	}
 
 	return "Exit code: " + strconv.Itoa(result.ExitCode)

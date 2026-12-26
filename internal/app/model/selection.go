@@ -29,21 +29,21 @@ func (self Choice) IsGoQuotaExempt() bool {
 }
 
 func IsGoQuotaExempt(choices []Choice, selection Selection) bool {
-	choice, found := chosenAmong(choices, selection.Provider, selection.Model)
+	choice, found := findAmong(choices, selection.Provider, selection.Model)
 
 	return found && choice.IsGoQuotaExempt()
 }
 
-func Chosen(choices []Choice, seenPath string, providerName string, model string) (Choice, error) {
-	if choice, isFound := chosenAmong(choices, providerName, model); isFound {
+func FindChoice(choices []Choice, seenPath string, providerName string, model string) (Choice, error) {
+	if choice, isFound := findAmong(choices, providerName, model); isFound {
 		return choice, nil
 	}
 
-	seen, err := seenChoices(seenPath)
+	seen, err := listSeenChoices(seenPath)
 	if err != nil && format.IsOlder(err) {
 		return Choice{}, fmt.Errorf("looking for %s/%s among the models seen before: %w", providerName, model, err)
 	}
-	if choice, isFound := chosenAmong(seen, providerName, model); isFound {
+	if choice, isFound := findAmong(seen, providerName, model); isFound {
 		return choice, nil
 	}
 
@@ -56,7 +56,7 @@ func Chosen(choices []Choice, seenPath string, providerName string, model string
 	)
 }
 
-func chosenAmong(choices []Choice, providerName string, model string) (Choice, bool) {
+func findAmong(choices []Choice, providerName string, model string) (Choice, bool) {
 	index := slices.IndexFunc(choices, func(choice Choice) bool {
 		return choice.Provider == providerName && choice.ID == model
 	})
@@ -67,12 +67,12 @@ func chosenAmong(choices []Choice, providerName string, model string) (Choice, b
 	return choices[index], true
 }
 
-func Choices(path string) []Choice {
-	return availableModelChoices(loadModelCache(path))
+func ListChoices(path string) []Choice {
+	return listAvailableModelChoices(loadModelCache(path))
 }
 
-func SignedInChoices(path string, isLoggedIn func(providerName string) bool) []Choice {
-	return signedInto(Choices(path), isLoggedIn)
+func ListSignedInChoices(path string, isLoggedIn func(providerName string) bool) []Choice {
+	return filterSignedIn(ListChoices(path), isLoggedIn)
 }
 
 type PricedModel struct {
@@ -81,12 +81,12 @@ type PricedModel struct {
 	Prices   agent.TokenPrices
 }
 
-func ListedPrices(path string) []PricedModel {
+func ListPrices(path string) []PricedModel {
 	cache := loadModelCache(path)
 
 	var pricedModels []PricedModel
 
-	for _, providerName := range ProviderNames() {
+	for _, providerName := range ListProviderNames() {
 		listing, isFound := cache.Providers[providerName]
 		if !isFound {
 			continue
@@ -129,7 +129,7 @@ func ParseSelection(choices []Choice, writtenSelection string, defaults Defaults
 		return Selection{}, fmt.Errorf("%s does not support fast mode", choice.Provider)
 	}
 
-	effort, err := chosenEffort(choice, effortQuery, hasEffort, defaults)
+	effort, err := chooseEffort(choice, effortQuery, hasEffort, defaults)
 	if err != nil {
 		return Selection{}, err
 	}
@@ -146,23 +146,23 @@ func ParseWrittenSelection(
 	writtenSelection string,
 	defaults Defaults,
 ) (Selection, error) {
-	modelQuery := writtenModelQuery(writtenSelection)
-	if len(matchingModels(modelQuery, choices, isExactly)) > 0 {
+	modelQuery := parseModelQuery(writtenSelection)
+	if len(matchModels(modelQuery, choices, isExactly)) > 0 {
 		return ParseSelection(choices, writtenSelection, defaults)
 	}
 
-	seen, err := seenChoices(seenPath)
+	seen, err := listSeenChoices(seenPath)
 	if err != nil && format.IsOlder(err) {
 		return Selection{}, fmt.Errorf("looking for %s among the models seen before: %w", modelQuery, err)
 	}
-	if seenMatches := matchingModels(modelQuery, seen, isExactly); len(seenMatches) == 1 {
+	if seenMatches := matchModels(modelQuery, seen, isExactly); len(seenMatches) == 1 {
 		return ParseSelection(seenMatches, writtenSelection, defaults)
 	}
 
 	return ParseSelection(choices, writtenSelection, defaults)
 }
 
-func writtenModelQuery(writtenSelection string) string {
+func parseModelQuery(writtenSelection string) string {
 	selectionQuery, _, _ := strings.Cut(writtenSelection, "+")
 	modelQuery, _, _ := strings.Cut(selectionQuery, "@")
 
@@ -180,7 +180,7 @@ func ResolveQuery(query string, choices []Choice, defaults Defaults) (Selection,
 		return Selection{}, fmt.Errorf("model must be written as model or model@effort[+fast], got %q", query)
 	}
 
-	choice, err := onlyMatch(modelQuery, RankedChoices(modelQuery, choices))
+	choice, err := onlyMatch(modelQuery, RankChoices(modelQuery, choices))
 	if err != nil {
 		return Selection{}, err
 	}
@@ -188,7 +188,7 @@ func ResolveQuery(query string, choices []Choice, defaults Defaults) (Selection,
 		return Selection{}, fmt.Errorf("%s does not support fast mode", choice.Provider)
 	}
 
-	effort, err := chosenEffort(choice, effortQuery, hasEffort, defaults)
+	effort, err := chooseEffort(choice, effortQuery, hasEffort, defaults)
 	if err != nil {
 		return Selection{}, err
 	}
@@ -199,7 +199,7 @@ func ResolveQuery(query string, choices []Choice, defaults Defaults) (Selection,
 	return Selection{Provider: choice.Provider, Model: choice.ID, Effort: effort, IsFast: isFast}, nil
 }
 
-func chosenEffort(choice Choice, effortQuery string, hasEffort bool, defaults Defaults) (string, error) {
+func chooseEffort(choice Choice, effortQuery string, hasEffort bool, defaults Defaults) (string, error) {
 	switch {
 	case choice.IsEffortless():
 		if hasEffort {
@@ -211,7 +211,7 @@ func chosenEffort(choice Choice, effortQuery string, hasEffort bool, defaults De
 		return matchEffort(effortQuery, choice)
 	}
 
-	effort := defaults.EffortFor(choice.EffortLevels)
+	effort := defaults.ChooseEffort(choice.EffortLevels)
 	if effort == "" {
 		return "", fmt.Errorf("model %s has no recognised effort levels", choice.ID)
 	}
@@ -263,13 +263,13 @@ type Defaults struct {
 	IsFast bool
 }
 
-func (self Defaults) EffortFor(available []string) string {
+func (self Defaults) ChooseEffort(available []string) string {
 	wantedEffort := string(self.Effort)
 	if wantedEffort == "" {
 		wantedEffort = highestEffort
 	}
 
-	if allowedEfforts := effortsAtOrAbove(effortFloor, available); len(allowedEfforts) > 0 {
+	if allowedEfforts := listEffortsAtOrAbove(effortFloor, available); len(allowedEfforts) > 0 {
 		if slices.Index(EffortOrder, wantedEffort) < slices.Index(EffortOrder, effortFloor) {
 			wantedEffort = effortFloor
 		}
@@ -277,10 +277,10 @@ func (self Defaults) EffortFor(available []string) string {
 		available = allowedEfforts
 	}
 
-	return NearestEffort(wantedEffort, available)
+	return FindNearestEffort(wantedEffort, available)
 }
 
-func effortsAtOrAbove(level string, available []string) []string {
+func listEffortsAtOrAbove(level string, available []string) []string {
 	var levels []string
 
 	for _, candidate := range available {
@@ -296,7 +296,7 @@ func (self Defaults) IsFastFor(providerName string) bool {
 	return self.IsFast && SupportsFastMode(providerName)
 }
 
-func NearestEffort(current string, available []string) string {
+func FindNearestEffort(current string, available []string) string {
 	currentIndex := slices.Index(EffortOrder, current)
 
 	for distance := range EffortOrder {
@@ -315,7 +315,7 @@ func NearestEffort(current string, available []string) string {
 }
 
 func matchEffort(query string, choice Choice) (string, error) {
-	levels := EffortsMatching(query, choice.EffortLevels)
+	levels := MatchEfforts(query, choice.EffortLevels)
 
 	switch len(levels) {
 	case 0:
@@ -334,7 +334,7 @@ var effortAliases = []struct {
 	{name: "off", level: "none"},
 }
 
-func EffortsMatching(query string, efforts []string) []string {
+func MatchEfforts(query string, efforts []string) []string {
 	names := slices.Clone(efforts)
 
 	for _, alias := range effortAliases {
@@ -354,7 +354,7 @@ func EffortsMatching(query string, efforts []string) []string {
 	return levels
 }
 
-func SelectionsMatching(word string, choices []Choice) []string {
+func MatchSelections(word string, choices []Choice) []string {
 	var selections []string
 	VisitMatchingSelections(word, choices, func(selection string, _ Choice) {
 		selections = append(selections, selection)
@@ -366,7 +366,7 @@ func VisitMatchingSelections(word string, choices []Choice, visit func(string, C
 	selectionQuery, modeQuery, hasMode := strings.Cut(word, "+")
 	modelQuery, effortQuery, isQualified := strings.Cut(selectionQuery, "@")
 
-	for _, choice := range choicesForSelection(modelQuery, choices) {
+	for _, choice := range listChoicesForSelection(modelQuery, choices) {
 		if choice.IsEffortless() {
 			if !isQualified && !hasMode {
 				visit(choice.Provider+"/"+choice.ID, choice)
@@ -376,7 +376,7 @@ func VisitMatchingSelections(word string, choices []Choice, visit func(string, C
 
 		efforts := choice.EffortLevels
 		if isQualified {
-			efforts = EffortsMatching(effortQuery, choice.EffortLevels)
+			efforts = MatchEfforts(effortQuery, choice.EffortLevels)
 		}
 
 		for _, effort := range efforts {
@@ -392,8 +392,8 @@ func VisitMatchingSelections(word string, choices []Choice, visit func(string, C
 	}
 }
 
-func choicesForSelection(query string, choices []Choice) []Choice {
-	if rankedChoices := RankedChoices(query, choices); len(rankedChoices) > 0 || strings.Contains(query, "/") {
+func listChoicesForSelection(query string, choices []Choice) []Choice {
+	if rankedChoices := RankChoices(query, choices); len(rankedChoices) > 0 || strings.Contains(query, "/") {
 		return rankedChoices
 	}
 
@@ -440,7 +440,7 @@ func matchModel(query string, choices []Choice) (Choice, error) {
 		return Choice{}, errors.New("no models are known: run with -u to fetch the model list")
 	}
 
-	return onlyMatch(query, RankedChoices(query, choices))
+	return onlyMatch(query, RankChoices(query, choices))
 }
 
 func onlyMatch(query string, matches []Choice) (Choice, error) {
@@ -458,13 +458,13 @@ func onlyMatch(query string, matches []Choice) (Choice, error) {
 	}
 }
 
-func RankedChoices(query string, choices []Choice) []Choice {
-	return rankedChoices(query, choices, matchTiers)
+func RankChoices(query string, choices []Choice) []Choice {
+	return rankChoices(query, choices, matchTiers)
 }
 
-func rankedChoices(query string, choices []Choice, tiers []matcher) []Choice {
+func rankChoices(query string, choices []Choice, tiers []matcher) []Choice {
 	for _, matchTier := range tiers {
-		if matches := matchingModels(query, choices, matchTier); len(matches) > 0 {
+		if matches := matchModels(query, choices, matchTier); len(matches) > 0 {
 			return matches
 		}
 	}
@@ -472,7 +472,7 @@ func rankedChoices(query string, choices []Choice, tiers []matcher) []Choice {
 	return nil
 }
 
-func matchingModels(query string, choices []Choice, matchTier matcher) []Choice {
+func matchModels(query string, choices []Choice, matchTier matcher) []Choice {
 	query = strings.ToLower(query)
 	namesProvider := strings.Contains(query, "/")
 

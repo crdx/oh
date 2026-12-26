@@ -10,13 +10,13 @@ const (
 	shellCommandUsage = "<command>"
 )
 
-func shellCommand(environment commandEnvironment) slash.Command {
+func buildShellCommand(environment commandEnvironment) slash.Command {
 	return slash.Command{
 		Name:        shellCommandName,
 		Description: tr.HostCommandDescription,
 		Run: func(_ slash.Context, arguments slash.Arguments) error {
 			if arguments.Text == "" {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
 			return environment.startHostCommand(environment.workspace.GetDir(), arguments.Text)

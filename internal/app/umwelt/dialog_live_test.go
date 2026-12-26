@@ -26,7 +26,7 @@ func TestGoldenLiveDialogKeepsThePageUntilTheReaderReturnsToTheEnd(t *testing.T)
 	reads := 0
 	err := document.ShowLive(func(content overlay.Content) { rig.app.layers.Open(content, "") }, func() (document.Content, error) {
 		reads++
-		return document.Content{Title: "Output", Body: document.Text(text)}, failure
+		return document.Content{Title: "Output", Body: document.BuildText(text)}, failure
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -47,7 +47,7 @@ func TestGoldenLiveDialogKeepsThePageUntilTheReaderReturnsToTheEnd(t *testing.T)
 	}
 	advance := func() {
 		t.Helper()
-		due := rig.app.nextRefresh(now)
+		due := rig.app.getNextRefresh(now)
 		if !due.After(now) || due.After(now.Add(time.Second)) {
 			t.Fatalf("unexpected refresh time: %s", due)
 		}
@@ -80,7 +80,7 @@ func TestGoldenLiveDialogKeepsThePageUntilTheReaderReturnsToTheEnd(t *testing.T)
 	capture("8. shorter output")
 	rig.press(key.Key{Code: key.Escape})
 	rig.requireInput("draft")
-	if reads != 8 || !rig.app.layers.NextRefresh().IsZero() {
+	if reads != 8 || !rig.app.layers.GetNextRefresh().IsZero() {
 		t.Fatalf("unexpected refresh after dismissal, %d reads", reads)
 	}
 	requireSameVisibleScreenOfSize(t, "live dialog closed", columns, lines, original, rig.drawn.String())

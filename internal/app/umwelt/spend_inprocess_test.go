@@ -61,7 +61,7 @@ func inProcessSpendScreen(t *testing.T, configuration string, rates string) stri
 	endpoint := sim.New(&sim.Scenario{Model: "fake", Turns: []sim.Turn{{Say: "Priced answer."}}})
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
-	endpoints := backend.EndpointSettings{OverrideURL: endpoint.Addresses(server.URL)[sim.Completions]}
+	endpoints := backend.EndpointSettings{OverrideURL: endpoint.ListAddresses(server.URL)[sim.Completions]}
 	var drawn bytes.Buffer
 	lineup, err := model.Ensure(&drawn, endpoints.OverrideURL, location.GetModelCachePath(), location.GetSeenModelsPath(),
 		func(ctx context.Context, providerName string) ([]agent.Model, error) {
@@ -72,7 +72,7 @@ func inProcessSpendScreen(t *testing.T, configuration string, rates string) stri
 	if err != nil {
 		t.Fatal(err)
 	}
-	choice, err := model.Chosen(lineup.Choices, location.GetSeenModelsPath(), model.OpencodeGoProvider, "fake")
+	choice, err := model.FindChoice(lineup.Choices, location.GetSeenModelsPath(), model.OpencodeGoProvider, "fake")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +84,7 @@ func inProcessSpendScreen(t *testing.T, configuration string, rates string) stri
 	self := testConversation(t, &drawn)
 	self.workspace = work.At(t.TempDir())
 	self.screen = output.NewTerminalOfSize(&drawn, interactiveColumns, interactiveRows)
-	self.mode = caps.NewMode(caps.Unconfined())
+	self.mode = caps.NewMode(caps.GetUnconfined())
 	self.agent = agent.New("Reply briefly.", connection.Client, nil)
 	self.metrics = metrics.New(metrics.Settings{ContextWindowTokens: choice.ContextWindowTokens, Prices: choice.Prices})
 	currency := ensureCurrency(t.Context(), &drawn, settings.Ui.Currency, false)
@@ -104,19 +104,19 @@ func inProcessSpendScreen(t *testing.T, configuration string, rates string) stri
 	self.display.reasoningRendering = live.ReasoningRendering
 	self.display.theme = live.Theme
 	self.inputLine = edit.NewInput(edit.NewHistory("", historyLimit))
-	self.screen.Line(startup.RenderBanner(time.Millisecond, false, startup.Info{Session: "tame-impala", ReadyAt: time.Now()}, interactiveColumns, false))
+	self.screen.DrawLine(startup.RenderBanner(time.Millisecond, false, startup.Info{Session: "tame-impala", ReadyAt: time.Now()}, interactiveColumns, false))
 	self.show(self.inputLine)
 	self.start("a question")
-	for event := range self.currentTurn.Events() {
-		self.takeTurn(event)
+	for event := range self.currentTurn.GetEvents() {
+		self.onTurn(event)
 	}
-	self.finish()
+	self.onTurnEnd()
 	self.show(self.inputLine)
 
-	if requests := endpoint.Requests(); len(requests) != 1 {
+	if requests := endpoint.GetRequests(); len(requests) != 1 {
 		t.Fatalf("got %d provider requests, want one real priced turn", len(requests))
 	}
-	spend, isKnown := self.sessionSpend()
+	spend, isKnown := self.calculateSessionSpend()
 	if !isKnown || spend <= 0 {
 		t.Fatalf("the provider turn recorded no known spend: %v, known %t", spend, isKnown)
 	}

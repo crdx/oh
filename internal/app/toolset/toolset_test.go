@@ -18,12 +18,12 @@ func namedTool(name string) tool.Tool {
 		tool.Definition{
 			Name:        name,
 			Description: "",
-			Schema:      tool.Schema{tool.String("path", "file")},
+			Schema:      tool.Schema{tool.DeclareString("path", "file")},
 		},
 		func(args fakeArgs) tool.CallRendering {
 			return tool.CallRendering{Subject: args.Path, Qualifier: ""}
 		},
-	).Plain(func(context.Context, fakeArgs) (string, error) {
+	).RunPlain(func(context.Context, fakeArgs) (string, error) {
 		return "", nil
 	})
 }
@@ -31,7 +31,7 @@ func namedTool(name string) tool.Tool {
 func namesOf(tools []tool.Tool) []string {
 	names := make([]string, 0, len(tools))
 	for _, enabledTool := range tools {
-		names = append(names, enabledTool.Name())
+		names = append(names, enabledTool.GetName())
 	}
 
 	return names
@@ -71,7 +71,7 @@ func TestEveryUnavailableToolIsNamedAtOnce(t *testing.T) {
 func TestTheToolsOfAConversationCanBeNamedAndReducedBackToThemselves(t *testing.T) {
 	offered := []tool.Tool{namedTool("Read"), namedTool("Bash"), namedTool("task")}
 
-	names := Names(offered)
+	names := ListNames(offered)
 	if !slices.Equal(names, []string{"Read", "Bash", "task"}) {
 		t.Fatalf("got %v", names)
 	}
@@ -81,13 +81,13 @@ func TestTheToolsOfAConversationCanBeNamedAndReducedBackToThemselves(t *testing.
 		t.Fatal(err)
 	}
 
-	if !slices.Equal(Names(restored), names) {
-		t.Errorf("got %v, want %v", Names(restored), names)
+	if !slices.Equal(ListNames(restored), names) {
+		t.Errorf("got %v, want %v", ListNames(restored), names)
 	}
 }
 
 func TestAConversationOpensWithoutTheToolsThatHaveGoneAway(t *testing.T) {
-	held := Names([]tool.Tool{namedTool("Read"), namedTool("task"), namedTool("Bash")})
+	held := ListNames([]tool.Tool{namedTool("Read"), namedTool("task"), namedTool("Bash")})
 
 	present, absent := Partition([]tool.Tool{namedTool("Read"), namedTool("Bash")}, held)
 	if !slices.Equal(present, []string{"Read", "Bash"}) {
@@ -113,13 +113,13 @@ func TestFrozenToolsKeepTheirOrderAndBindCompatibleImplementations(t *testing.T)
 		tool.TakeSnapshot(changedTool),
 	}
 	readTool = tool.Implement(
-		tool.Definition{Name: "read", Description: "changed", Schema: readTool.Schema()},
+		tool.Definition{Name: "read", Description: "changed", Schema: readTool.GetSchema()},
 		func(fakeArgs) tool.CallRendering { return tool.CallRendering{} },
-	).Plain(func(context.Context, fakeArgs) (string, error) { return "current", nil })
+	).RunPlain(func(context.Context, fakeArgs) (string, error) { return "current", nil })
 	changedTool = tool.Implement(
 		tool.Describe(changedTool),
 		func(fakeArgs) tool.CallRendering { return tool.CallRendering{} },
-	).Revision("2").Plain(func(context.Context, fakeArgs) (string, error) { return "", nil })
+	).DeclareRevision("2").RunPlain(func(context.Context, fakeArgs) (string, error) { return "", nil })
 
 	restored := Restore([]tool.Tool{readTool, bashTool, changedTool}, snapshots, nil)
 	if got := namesOf(restored.OfferedTools); !slices.Equal(got, []string{"bash", "gone", "read", "changed"}) {
@@ -134,8 +134,8 @@ func TestFrozenToolsKeepTheirOrderAndBindCompatibleImplementations(t *testing.T)
 		restored.Availability["changed"] != ToolChanged {
 		t.Errorf("got availability %#v", restored.Availability)
 	}
-	if restored.OfferedTools[2].Description() != "" {
-		t.Errorf("the frozen description changed to %q", restored.OfferedTools[2].Description())
+	if restored.OfferedTools[2].GetDescription() != "" {
+		t.Errorf("the frozen description changed to %q", restored.OfferedTools[2].GetDescription())
 	}
 	if got := restored.VersionChanges["changed"]; got.From != "1" || got.To != "2" {
 		t.Errorf("got version change %#v", got)
@@ -155,13 +155,13 @@ func TestFrozenToolsKeepTheirOrderAndBindCompatibleImplementations(t *testing.T)
 			t.Fatal(err)
 		}
 		if _, err := call.Exec(t.Context()); err == nil || !strings.Contains(err.Error(), "disabled") {
-			t.Errorf("%s got %v", restoredTool.Name(), err)
+			t.Errorf("%s got %v", restoredTool.GetName(), err)
 		}
 	}
 }
 
 func TestEveryToolStillThereIsKeptInTheOrderItWasHeld(t *testing.T) {
-	held := Names([]tool.Tool{namedTool("Read"), namedTool("Bash")})
+	held := ListNames([]tool.Tool{namedTool("Read"), namedTool("Bash")})
 
 	present, absent := Partition([]tool.Tool{namedTool("Bash"), namedTool("Read")}, held)
 	if !slices.Equal(present, held) || absent != nil {
@@ -187,11 +187,11 @@ func TestAToolRetiredUnderItsOldNameStaysOnTheWireAndIsRefused(t *testing.T) {
 		t.Error("the retired tool can still be run")
 	}
 
-	event, err := AvailabilityChangeEvent(Availability{"expose": ToolAvailable}, restored.Availability)
+	event, err := BuildAvailabilityChangeEvent(Availability{"expose": ToolAvailable}, restored.Availability)
 	if err != nil {
 		t.Fatal(err)
 	}
-	notices, isSaid := AvailabilityNotice(event)
+	notices, isSaid := FormatAvailabilityNotices(event)
 	if !isSaid || !strings.Contains(strings.Join(notices, " "), "expose") {
 		t.Errorf("got notices %q and %t, want the model told the tool is gone", notices, isSaid)
 	}
@@ -203,7 +203,7 @@ func TestAHeadlessSessionKeepsOnlyTheToolsThatWorkAlone(t *testing.T) {
 		tools = append(tools, namedTool(name))
 	}
 
-	if got := Names(Headless(tools)); !slices.Equal(got, []string{"read", "bash", "edit"}) {
+	if got := ListNames(FilterHeadless(tools)); !slices.Equal(got, []string{"read", "bash", "edit"}) {
 		t.Errorf("a headless session kept %v", got)
 	}
 }
@@ -237,28 +237,28 @@ func TestAToolWithheldFromAHeadlessSessionIsToldAsWithheldAndComesBackLater(t *t
 		ToolAvailable: "The `task` tool needs somebody there, so it is disabled while this session is headless.",
 		ToolWithheld:  "",
 	} {
-		event, err := AvailabilityChangeEvent(Availability{"read": ToolAvailable, "task": known}, restored.Availability)
+		event, err := BuildAvailabilityChangeEvent(Availability{"read": ToolAvailable, "task": known}, restored.Availability)
 		if err != nil {
 			t.Fatal(err)
 		}
-		notices, _ := AvailabilityNotice(event)
+		notices, _ := FormatAvailabilityNotices(event)
 		if got := strings.Join(notices, " "); got != want {
 			t.Errorf("from %s the model was told %q, want %q", known, got, want)
 		}
 	}
 
-	event, err := AvailabilityChangeEvent(restored.Availability, Availability{"read": ToolAvailable, "task": ToolAvailable})
+	event, err := BuildAvailabilityChangeEvent(restored.Availability, Availability{"read": ToolAvailable, "task": ToolAvailable})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if notices, _ := AvailabilityNotice(event); !slices.Equal(notices, []string{"The `task` tool is available again."}) {
+	if notices, _ := FormatAvailabilityNotices(event); !slices.Equal(notices, []string{"The `task` tool is available again."}) {
 		t.Errorf("an interactive resume told the model %q", notices)
 	}
 }
 
 func TestOnlyToolsOutsideAHeadlessSessionAreWithheld(t *testing.T) {
 	tools := []tool.Tool{namedTool("read"), namedTool("task"), namedTool("bash"), namedTool("title")}
-	if got := WithheldFromHeadless(tools); !slices.Equal(got, []string{"task", "title"}) {
+	if got := ListWithheldFromHeadless(tools); !slices.Equal(got, []string{"task", "title"}) {
 		t.Errorf("got %v", got)
 	}
 }

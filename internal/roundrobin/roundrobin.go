@@ -1,13 +1,13 @@
 package roundrobin
 
-func NextIndex[Entry comparable](entries []Entry, last Entry, lastIndex int) int {
-	return NextIndexWhere(entries, last, lastIndex, func(Entry) bool { return true })
+func FindNextIndex[Entry comparable](entries []Entry, last Entry, lastIndex int) int {
+	return FindNextIndexWhere(entries, last, lastIndex, func(Entry) bool { return true })
 }
 
-func NextIndexWhere[Entry comparable](
+func FindNextIndexWhere[Entry comparable](
 	entries []Entry, last Entry, lastIndex int, isEligible func(Entry) bool,
 ) int {
-	firstIndex := nextIndex(entries, last, lastIndex)
+	firstIndex := findNextIndex(entries, last, lastIndex)
 	if firstIndex < 0 {
 		return -1
 	}
@@ -22,7 +22,7 @@ func NextIndexWhere[Entry comparable](
 	return -1
 }
 
-func nextIndex[Entry comparable](entries []Entry, last Entry, lastIndex int) int {
+func findNextIndex[Entry comparable](entries []Entry, last Entry, lastIndex int) int {
 	if len(entries) == 0 {
 		return -1
 	}

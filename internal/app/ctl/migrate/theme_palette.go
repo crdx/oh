@@ -43,7 +43,7 @@ func moveThemeColoursToDarkPalette(data []byte, document map[string]any) ([]byte
 	hasFinalNewline := strings.HasSuffix(text, "\n")
 	lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
 
-	if header, isWholeTable := themeTableOfColoursAlone(lines); isWholeTable {
+	if header, isWholeTable := findThemeTableOfColours(lines); isWholeTable {
 		lines[header] = strings.Replace(lines[header], themeTable, darkPaletteTable, 1)
 	} else {
 		lines = prefixThemeColourKeys(lines)
@@ -61,14 +61,14 @@ func moveThemeColoursToDarkPalette(data []byte, document map[string]any) ([]byte
 	return []byte(migratedText), nil
 }
 
-func themeTableOfColoursAlone(lines []string) (int, bool) {
+func findThemeTableOfColours(lines []string) (int, bool) {
 	header := -1
 	isInsideTheme := false
 
 	for i, line := range lines {
 		trimmedLine := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmedLine, "[") {
-			isInsideTheme = tableName(trimmedLine) == themeTable
+			isInsideTheme = parseTableName(trimmedLine) == themeTable
 			if isInsideTheme {
 				header = i
 			}
@@ -77,7 +77,7 @@ func themeTableOfColoursAlone(lines []string) (int, bool) {
 		if !isInsideTheme {
 			continue
 		}
-		if key, hasKey := configLineKey(line); hasKey && !formatTwelvePaletteKeys[key] {
+		if key, hasKey := parseConfigLineKey(line); hasKey && !formatTwelvePaletteKeys[key] {
 			return 0, false
 		}
 	}
@@ -91,11 +91,11 @@ func prefixThemeColourKeys(lines []string) []string {
 	for i, line := range lines {
 		trimmedLine := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmedLine, "[") {
-			table = tableName(trimmedLine)
+			table = parseTableName(trimmedLine)
 			continue
 		}
 
-		key, hasKey := configLineKey(line)
+		key, hasKey := parseConfigLineKey(line)
 		if !hasKey {
 			continue
 		}
@@ -124,7 +124,7 @@ func prefixThemeColourKeys(lines []string) []string {
 	return lines
 }
 
-func tableName(header string) string {
+func parseTableName(header string) string {
 	name, _, _ := strings.Cut(header, "#")
 
 	return strings.Join(strings.Fields(strings.Trim(strings.TrimSpace(name), "[]")), "")

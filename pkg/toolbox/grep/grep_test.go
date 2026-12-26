@@ -176,7 +176,7 @@ func TestASearchThatFindsNothingSaysSo(t *testing.T) {
 
 func TestAReplacedWorkspaceRefusesTheSearch(t *testing.T) {
 	root := testRoot(t, map[string]string{"main.go": "hello\n"})
-	directory := root.Name()
+	directory := root.GetName()
 	moved := directory + "-moved"
 	if err := os.Rename(directory, moved); err != nil {
 		t.Fatal(err)
@@ -319,7 +319,7 @@ func TestCallHighlightsItsPatternAsRegexpSyntax(t *testing.T) {
 	}
 
 	want := tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "regexp"}
-	if call.Rendering().Emphasis != want {
+	if call.GetRendering().Emphasis != want {
 		t.Errorf("expected regexp emphasis, got %T", call)
 	}
 }
@@ -384,7 +384,7 @@ func TestASymbolicLinkOutOfTheRootIsNotSearched(t *testing.T) {
 func TestASymbolicLinkInsideTheRootIsStillSearched(t *testing.T) {
 	root := testRoot(t, map[string]string{"inner/main.go": "hello\n"})
 
-	if err := os.Symlink("inner", filepath.Join(root.Name(), "linked")); err != nil {
+	if err := os.Symlink("inner", filepath.Join(root.GetName(), "linked")); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -405,7 +405,7 @@ func TestAnAbsoluteDeniedFileIsNotReadBySearches(t *testing.T) {
 		"auth.json":  "private-token\n",
 		"other.json": "public-token\n",
 	})
-	root.SetDeniedPaths([]string{filepath.Join(root.Name(), "auth.json")})
+	root.SetDeniedPaths([]string{filepath.Join(root.GetName(), "auth.json")})
 
 	output, err := runGrep(t, root, `{"pattern":"private-token"}`)
 	if err != nil {

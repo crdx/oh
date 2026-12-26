@@ -42,7 +42,7 @@ func Inspect(directory string, name string) (*Inspection, error) {
 		return nil, err
 	}
 
-	storedInfo, storedError := os.Lstat(Dir(directory, name))
+	storedInfo, storedError := os.Lstat(BuildDir(directory, name))
 	isStored := storedError == nil
 	if storedError != nil && !errors.Is(storedError, fs.ErrNotExist) {
 		return nil, storedError
@@ -50,7 +50,7 @@ func Inspect(directory string, name string) (*Inspection, error) {
 
 	switch {
 	case !isStored:
-		return nil, missing(name)
+		return nil, buildMissingError(name)
 	case !storedInfo.IsDir():
 		return nil, errors.New("the stored session is not a directory")
 	}
@@ -75,7 +75,7 @@ func inspectStored(directory string, name string) (*Inspection, error) {
 		return nil, err
 	}
 
-	journal, err := os.Open(journalPath(directory, name))
+	journal, err := os.Open(buildJournalPath(directory, name))
 	if err != nil {
 		return nil, err
 	}
@@ -85,8 +85,8 @@ func inspectStored(directory string, name string) (*Inspection, error) {
 		return nil, err
 	}
 
-	meta, metaError := readMetaPath(metaPath(directory, name), name)
-	transcriptInfo, transcriptError := os.Lstat(filepath.Join(Dir(directory, name), "chat.md"))
+	meta, metaError := readMetaPath(buildMetaPath(directory, name), name)
+	transcriptInfo, transcriptError := os.Lstat(filepath.Join(BuildDir(directory, name), "chat.md"))
 	hasTranscript := transcriptError == nil && transcriptInfo.Mode().IsRegular()
 	if transcriptError != nil && !errors.Is(transcriptError, fs.ErrNotExist) {
 		return nil, transcriptError
@@ -156,7 +156,7 @@ func readMetaPath(metaPath string, name string) (*Meta, error) {
 }
 
 func checkStoredFiles(directory string, name string) error {
-	info, err := os.Lstat(journalPath(directory, name))
+	info, err := os.Lstat(buildJournalPath(directory, name))
 	if err != nil {
 		return fmt.Errorf("%s: %w", journalName, err)
 	}
@@ -164,7 +164,7 @@ func checkStoredFiles(directory string, name string) error {
 		return fmt.Errorf("%s is not a regular file", journalName)
 	}
 
-	info, err = os.Lstat(metaPath(directory, name))
+	info, err = os.Lstat(buildMetaPath(directory, name))
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return fmt.Errorf("%s: %w", metaName, err)
 	}

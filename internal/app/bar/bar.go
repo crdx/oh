@@ -121,7 +121,7 @@ func NewRegistry(options Options) segment.Registry {
 		cacheUsageSegment:      cacheUsage.New(options.Sources.GetCacheUsage),
 		contextUsageSegment:    contextUsage.New(options.Sources.GetContextUsage),
 		sessionSpendSegment:    sessionSpend.New(options.Sources.GetSessionSpend, options.GetCurrency),
-		modeToggleSegment:      modeToggleFor(options),
+		modeToggleSegment:      buildModeToggle(options),
 		grantsSegment:          pathGrants.New(options.Sources.GetPathGrants),
 		forwardsSegment: forwardedPorts.New(forwardedPorts.Routes{
 			GetRoutes:    options.Sources.GetForwardedRoutes,
@@ -149,7 +149,7 @@ func NewRegistry(options Options) segment.Registry {
 		turnTimerSegment:      turnTimer.New(options.Sources.GetTurnTiming, options.Sources.IsTurnRunning),
 		turnCountSegment:      turnCount.New(options.Sources.GetTurnCount),
 		gitBranchSegment:      gitBranch.New(options.Workspace.GetDir()),
-		gitStatusSegment:      gitStatus.New(options.Workspace.GetDir(), sandbox.ArgvFor(options.IsUnconfined)),
+		gitStatusSegment:      gitStatus.New(options.Workspace.GetDir(), sandbox.ChooseArgv(options.IsUnconfined)),
 		taskNamesSegment:      taskNames.New(options.Sources.GetRecentTasks, options.Sources.GetForwardedRoutes, time.Now),
 		subagentCountsSegment: subagentCounts.New(options.Sources.GetSubagents, time.Now),
 		stashCountSegment:     stashCount.New(options.Sources.GetStashCount),
@@ -167,7 +167,7 @@ func NewRegistry(options Options) segment.Registry {
 	}
 }
 
-func segmentSeparator() string {
+func getSegmentSeparator() string {
 	return " " + style.Subtle(tr.SegmentSeparator) + " "
 }
 
@@ -184,7 +184,7 @@ func newFittingPosition(instances []segment.Segment, context segment.Context) fi
 		priorities: make([]segment.Priority, len(instances)),
 	}
 	for at, instance := range instances {
-		position.ladders[at] = segment.LadderOf(underlying(instance), context)
+		position.ladders[at] = segment.LadderOf(unwrap(instance), context)
 		if namedInstance, ok := instance.(segment.Instance); ok {
 			position.priorities[at] = namedInstance.Priority
 		}
@@ -194,7 +194,7 @@ func newFittingPosition(instances []segment.Segment, context segment.Context) fi
 
 func (self fittingPosition) stepDown(priority segment.Priority) bool {
 	for at := range slices.Backward(self.rungs) {
-		if self.priorities[at] == priority && self.rungs[at] < lastDrawnRung(self.ladders[at]) {
+		if self.priorities[at] == priority && self.rungs[at] < findLastDrawnRung(self.ladders[at]) {
 			self.rungs[at]++
 			return true
 		}
@@ -215,24 +215,24 @@ func (self fittingPosition) stepDown(priority segment.Priority) bool {
 	return false
 }
 
-func lastDrawnRung(ladder []string) int {
+func findLastDrawnRung(ladder []string) int {
 	if last := len(ladder) - 1; last > 0 && ladder[last] == "" {
 		return last - 1
 	}
 	return len(ladder) - 1
 }
 
-func (self fittingPosition) text() string {
+func (self fittingPosition) joinText() string {
 	texts := make([]string, 0, len(self.ladders))
 	for at, ladder := range self.ladders {
 		if self.rungs[at] >= len(ladder) {
 			continue
 		}
-		if text := ladder[self.rungs[at]]; style.Width(text) > 0 {
+		if text := ladder[self.rungs[at]]; style.MeasureWidth(text) > 0 {
 			texts = append(texts, text)
 		}
 	}
-	return strings.Join(texts, segmentSeparator())
+	return strings.Join(texts, getSegmentSeparator())
 }
 
 func RenderRuler(layout segment.Layout, positions [3]segment.Position, context segment.Context, cells int) input.Ruler {
@@ -240,7 +240,7 @@ func RenderRuler(layout segment.Layout, positions [3]segment.Position, context s
 	center := newFittingPosition(layout[positions[1]], context)
 	right := newFittingPosition(layout[positions[2]], context)
 	ruler := func() input.Ruler {
-		return input.Ruler{Left: left.text(), Center: center.text(), Right: right.text()}
+		return input.Ruler{Left: left.joinText(), Center: center.joinText(), Right: right.joinText()}
 	}
 	for _, position := range []fittingPosition{left, center, right} {
 		for at, ladder := range position.ladders {
@@ -261,7 +261,7 @@ func RenderRuler(layout segment.Layout, positions [3]segment.Position, context s
 	return ruler()
 }
 
-func underlying(instance segment.Segment) segment.Segment {
+func unwrap(instance segment.Segment) segment.Segment {
 	if namedInstance, isNamed := instance.(segment.Instance); isNamed {
 		return namedInstance.Segment
 	}
@@ -287,10 +287,10 @@ func (self *Config) ReplaceLayout(layout segment.Layout) {
 	clear(self.infoSegments)
 }
 
-func (self *Config) Info(context segment.Context) (document.Section, error) {
+func (self *Config) BuildInfo(context segment.Context) (document.Section, error) {
 	var fields document.Section
 	var emptyNames []string
-	for _, name := range self.registry.Available() {
+	for _, name := range self.registry.ListAvailable() {
 		if name == scrollOverflowSegment {
 			continue
 		}
@@ -323,8 +323,8 @@ func (self *Config) RenderRuler(positions [3]segment.Position, context segment.C
 	return RenderRuler(layout, positions, context, cells)
 }
 
-func (self *Config) NextRefresh(phase segment.Phase) time.Time {
-	return self.layout.NextRefresh(phase)
+func (self *Config) GetNextRefresh(phase segment.Phase) time.Time {
+	return self.layout.GetNextRefresh(phase)
 }
 
 func (self *Config) getInfoSegment(name string) (segment.Segment, error) {
@@ -354,7 +354,7 @@ func (infoOptions) Read(any) error {
 	return nil
 }
 
-func modeToggleFor(options Options) segment.Factory {
+func buildModeToggle(options Options) segment.Factory {
 	if options.IsUnconfined {
 		return modeToggle.NewUnconfined(
 			options.Sources.GetGrantedCaps,

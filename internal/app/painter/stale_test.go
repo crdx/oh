@@ -23,12 +23,12 @@ func TestARedrawLeavesThePainterFresh(t *testing.T) {
 	for _, fragment := range strings.SplitAfter(lateReference+strings.Repeat("And then some prose. ", 40), " ") {
 		paint.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: fragment})
 
-		if paint.Stale() {
+		if paint.IsStale() {
 			redraws++
 			screen.Reset()
 			paint.Redraw(nil)
 
-			if paint.Stale() {
+			if paint.IsStale() {
 				t.Fatal("the painter is still stale after redrawing")
 			}
 		}

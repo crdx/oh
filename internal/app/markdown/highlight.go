@@ -24,7 +24,7 @@ var lexerCache = struct {
 	entries map[string]chroma.Lexer
 }{entries: map[string]chroma.Lexer{}}
 
-func lexerFor(language string) chroma.Lexer {
+func findLexer(language string) chroma.Lexer {
 	lexerCache.Lock()
 	defer lexerCache.Unlock()
 
@@ -38,20 +38,20 @@ func lexerFor(language string) chroma.Lexer {
 }
 
 func emphasise(lines []string, language string) []string {
-	lexer := lexerFor(language)
+	lexer := findLexer(language)
 	if language == "" || lexer == nil {
-		return plainly(lines)
+		return renderPlainly(lines)
 	}
 
 	iterator, err := lexer.Tokenise(nil, strings.Join(lines, "\n"))
 	if err != nil {
-		return plainly(lines)
+		return renderPlainly(lines)
 	}
 
 	rows := []string{""}
 
 	for _, token := range iterator.Tokens() {
-		style := tokenStyle(token.Type)
+		style := chooseTokenStyle(token.Type)
 
 		for i, piece := range strings.Split(token.Value, "\n") {
 			if i > 0 {
@@ -92,7 +92,7 @@ type sourceSpan struct {
 }
 
 func highlightBash(source string, target string, wasElided bool) string {
-	spans, err := bashCommandSpans(source)
+	spans, err := findBashCommandSpans(source)
 	if err != nil {
 		if wasElided {
 			target += "…"
@@ -104,7 +104,7 @@ func highlightBash(source string, target string, wasElided bool) string {
 }
 
 func HighlightBashLines(lines []string) []string {
-	spans, err := bashCommandSpans(strings.Join(lines, "\n"))
+	spans, err := findBashCommandSpans(strings.Join(lines, "\n"))
 	rows := make([]string, len(lines))
 	start := 0
 	for index, line := range lines {
@@ -165,7 +165,7 @@ func paintSpans(target string, spans []sourceSpan, wasElided bool) string {
 	return output.String()
 }
 
-func bashCommandSpans(source string) ([]sourceSpan, error) {
+func findBashCommandSpans(source string) ([]sourceSpan, error) {
 	parsedScript, err := syntax.NewParser(syntax.Variant(syntax.LangBash)).Parse(strings.NewReader(source), "")
 	if err != nil {
 		return nil, err
@@ -183,54 +183,54 @@ func bashCommandSpans(source string) ([]sourceSpan, error) {
 				})
 			}
 		case *syntax.Assign:
-			spans = append(spans, bashAssignmentSpans(node)...)
+			spans = append(spans, buildBashAssignmentSpans(node)...)
 		case *syntax.Redirect:
-			spans = append(spans, bashSourceSpan(node.OpPos, node.Op.String(), style.Operator))
+			spans = append(spans, buildBashSourceSpan(node.OpPos, node.Op.String(), style.Operator))
 		case *syntax.BinaryCmd:
-			spans = append(spans, bashSourceSpan(node.OpPos, node.Op.String(), style.Operator))
+			spans = append(spans, buildBashSourceSpan(node.OpPos, node.Op.String(), style.Operator))
 		case *syntax.Stmt:
 			if node.Semicolon.IsValid() {
-				spans = append(spans, bashSourceSpan(node.Semicolon, ";", style.Operator))
+				spans = append(spans, buildBashSourceSpan(node.Semicolon, ";", style.Operator))
 			}
 		case *syntax.ForClause:
 			keyword := "for"
 			if node.Select {
 				keyword = "select"
 			}
-			spans = append(spans, bashSourceSpan(node.ForPos, keyword, style.Keyword))
-			spans = append(spans, bashLoopBodySpans(node.DoPos, node.DonePos)...)
+			spans = append(spans, buildBashSourceSpan(node.ForPos, keyword, style.Keyword))
+			spans = append(spans, buildBashLoopBodySpans(node.DoPos, node.DonePos)...)
 		case *syntax.WhileClause:
 			keyword := "while"
 			if node.Until {
 				keyword = "until"
 			}
-			spans = append(spans, bashSourceSpan(node.WhilePos, keyword, style.Keyword))
-			spans = append(spans, bashLoopBodySpans(node.DoPos, node.DonePos)...)
+			spans = append(spans, buildBashSourceSpan(node.WhilePos, keyword, style.Keyword))
+			spans = append(spans, buildBashLoopBodySpans(node.DoPos, node.DonePos)...)
 		case *syntax.IfClause:
 			if node.Position.IsValid() {
-				spans = append(spans, bashKeywordSpan(source, node.Position))
+				spans = append(spans, buildBashKeywordSpan(source, node.Position))
 			}
 			if node.ThenPos.IsValid() {
-				spans = append(spans, bashSourceSpan(node.ThenPos, "then", style.Keyword))
+				spans = append(spans, buildBashSourceSpan(node.ThenPos, "then", style.Keyword))
 			}
 			if node.FiPos.IsValid() {
-				spans = append(spans, bashSourceSpan(node.FiPos, "fi", style.Keyword))
+				spans = append(spans, buildBashSourceSpan(node.FiPos, "fi", style.Keyword))
 			}
 		case *syntax.CaseClause:
-			spans = append(spans, bashSourceSpan(node.Case, "case", style.Keyword))
+			spans = append(spans, buildBashSourceSpan(node.Case, "case", style.Keyword))
 			if node.In.IsValid() {
-				spans = append(spans, bashSourceSpan(node.In, "in", style.Keyword))
+				spans = append(spans, buildBashSourceSpan(node.In, "in", style.Keyword))
 			}
 			if node.Esac.IsValid() {
-				spans = append(spans, bashSourceSpan(node.Esac, "esac", style.Keyword))
+				spans = append(spans, buildBashSourceSpan(node.Esac, "esac", style.Keyword))
 			}
 		case *syntax.CaseItem:
 			if node.OpPos.IsValid() {
-				spans = append(spans, bashSourceSpan(node.OpPos, node.Op.String(), style.Operator))
+				spans = append(spans, buildBashSourceSpan(node.OpPos, node.Op.String(), style.Operator))
 			}
 		case *syntax.WordIter:
 			if node.InPos.IsValid() {
-				spans = append(spans, bashSourceSpan(node.InPos, "in", style.Keyword))
+				spans = append(spans, buildBashSourceSpan(node.InPos, "in", style.Keyword))
 			}
 		}
 		return true
@@ -249,12 +249,12 @@ func bySourcePosition(first sourceSpan, second sourceSpan) int {
 	return cmp.Compare(first.start, second.start)
 }
 
-func bashSourceSpan(position syntax.Pos, text string, style style.Style) sourceSpan {
+func buildBashSourceSpan(position syntax.Pos, text string, style style.Style) sourceSpan {
 	start := int(position.Offset())
 	return sourceSpan{start: start, end: start + len(text), style: style}
 }
 
-func bashKeywordSpan(source string, position syntax.Pos) sourceSpan {
+func buildBashKeywordSpan(source string, position syntax.Pos) sourceSpan {
 	start := int(position.Offset())
 
 	end := start
@@ -265,21 +265,21 @@ func bashKeywordSpan(source string, position syntax.Pos) sourceSpan {
 	return sourceSpan{start: start, end: end, style: style.Keyword}
 }
 
-func bashLoopBodySpans(doPosition syntax.Pos, donePosition syntax.Pos) []sourceSpan {
+func buildBashLoopBodySpans(doPosition syntax.Pos, donePosition syntax.Pos) []sourceSpan {
 	var spans []sourceSpan
 
 	if doPosition.IsValid() {
-		spans = append(spans, bashSourceSpan(doPosition, "do", style.Keyword))
+		spans = append(spans, buildBashSourceSpan(doPosition, "do", style.Keyword))
 	}
 
 	if donePosition.IsValid() {
-		spans = append(spans, bashSourceSpan(donePosition, "done", style.Keyword))
+		spans = append(spans, buildBashSourceSpan(donePosition, "done", style.Keyword))
 	}
 
 	return spans
 }
 
-func bashAssignmentSpans(assignment *syntax.Assign) []sourceSpan {
+func buildBashAssignmentSpans(assignment *syntax.Assign) []sourceSpan {
 	if assignment.Name == nil {
 		return nil
 	}
@@ -337,7 +337,7 @@ func (self regexpStyle) paint() style.Style {
 }
 
 func highlightRegExp(source string, retainedPrefix string, isElided bool) string {
-	spans := regexpSpans(source)
+	spans := findRegexpSpans(source)
 	boundary := len(retainedPrefix)
 	var output strings.Builder
 
@@ -363,7 +363,7 @@ func highlightRegExp(source string, retainedPrefix string, isElided bool) string
 	return output.String()
 }
 
-func regexpSpans(source string) []styledSpan {
+func findRegexpSpans(source string) []styledSpan {
 	spans := make([]styledSpan, 0, len(source))
 	isInCharacterClass := false
 
@@ -373,7 +373,7 @@ func regexpSpans(source string) []styledSpan {
 
 		switch source[start] {
 		case '\\':
-			end = regexpEscapeEnd(source, start)
+			end = findRegexpEscapeEnd(source, start)
 			style = regexpKeyword
 		case '[':
 			isInCharacterClass = true
@@ -397,7 +397,7 @@ func regexpSpans(source string) []styledSpan {
 			}
 		case '{':
 			if !isInCharacterClass {
-				end = regexpRepetitionEnd(source, start)
+				end = findRegexpRepetitionEnd(source, start)
 				style = regexpOperator
 			}
 		default:
@@ -416,7 +416,7 @@ func regexpSpans(source string) []styledSpan {
 	return spans
 }
 
-func regexpEscapeEnd(source string, start int) int {
+func findRegexpEscapeEnd(source string, start int) int {
 	if start+1 >= len(source) {
 		return start + 1
 	}
@@ -432,7 +432,7 @@ func regexpEscapeEnd(source string, start int) int {
 	return end
 }
 
-func regexpRepetitionEnd(source string, start int) int {
+func findRegexpRepetitionEnd(source string, start int) int {
 	if closeAt := strings.IndexByte(source[start+1:], '}'); closeAt >= 0 {
 		return start + closeAt + 2
 	}
@@ -440,7 +440,7 @@ func regexpRepetitionEnd(source string, start int) int {
 	return start + 1
 }
 
-func plainly(lines []string) []string {
+func renderPlainly(lines []string) []string {
 	highlightedLines := make([]string, len(lines))
 
 	for i, line := range lines {
@@ -450,22 +450,22 @@ func plainly(lines []string) []string {
 	return highlightedLines
 }
 
-func tokenStyle(token chroma.TokenType) style.Style {
+func chooseTokenStyle(token chroma.TokenType) style.Style {
 	switch token.Category() { //nolint:exhaustive // Category collapses tokens into top-level groups.
 	case chroma.Comment:
 		return style.Comment
 	case chroma.Keyword:
-		return keyword(token)
+		return chooseKeywordStyle(token)
 	case chroma.Literal:
-		return literal(token)
+		return chooseLiteralStyle(token)
 	case chroma.Name:
-		return name(token)
+		return chooseNameStyle(token)
 	case chroma.Operator:
 		return style.Operator
 	case chroma.Punctuation:
 		return style.Punctuation
 	case chroma.Generic:
-		return generic(token)
+		return chooseGenericStyle(token)
 	case chroma.Text, chroma.Error, chroma.Other:
 		return style.Block
 	}
@@ -473,7 +473,7 @@ func tokenStyle(token chroma.TokenType) style.Style {
 	return style.Block
 }
 
-func generic(token chroma.TokenType) style.Style {
+func chooseGenericStyle(token chroma.TokenType) style.Style {
 	switch token { //nolint:exhaustive // Unlisted generic tokens deliberately use the plain style.
 	case chroma.GenericInserted:
 		return style.InsertedText
@@ -486,7 +486,7 @@ func generic(token chroma.TokenType) style.Style {
 	return style.Block
 }
 
-func keyword(token chroma.TokenType) style.Style {
+func chooseKeywordStyle(token chroma.TokenType) style.Style {
 	if token == chroma.KeywordType {
 		return style.Type
 	}
@@ -494,7 +494,7 @@ func keyword(token chroma.TokenType) style.Style {
 	return style.Keyword
 }
 
-func literal(token chroma.TokenType) style.Style {
+func chooseLiteralStyle(token chroma.TokenType) style.Style {
 	if token.SubCategory() == chroma.LiteralNumber {
 		return style.Number
 	}
@@ -502,7 +502,7 @@ func literal(token chroma.TokenType) style.Style {
 	return style.Literal
 }
 
-func name(token chroma.TokenType) style.Style {
+func chooseNameStyle(token chroma.TokenType) style.Style {
 	switch token { //nolint:exhaustive // Unlisted name tokens deliberately use the variable style.
 	case chroma.NameFunction, chroma.NameFunctionMagic:
 		return style.Function

@@ -63,17 +63,17 @@ func Adopt(events chan Event, cancel context.CancelCauseFunc, state State) *Stre
 	}
 }
 
-func (self *Stream) Events() <-chan Event {
+func (self *Stream) GetEvents() <-chan Event {
 	if self == nil {
 		return nil
 	}
 	return self.events
 }
 
-func (self *Stream) Running() bool   { return self != nil && self.state.Running }
-func (self *Stream) Cancelled() bool { return self != nil && self.state.IsCancelled }
+func (self *Stream) IsRunning() bool   { return self != nil && self.state.Running }
+func (self *Stream) IsCancelled() bool { return self != nil && self.state.IsCancelled }
 
-func (self *Stream) Interjections() *agent.Interjections {
+func (self *Stream) GetInterjectionQueue() *agent.Interjections {
 	if self == nil {
 		return nil
 	}
@@ -81,7 +81,7 @@ func (self *Stream) Interjections() *agent.Interjections {
 }
 
 func (self *Stream) Interject(text string) bool {
-	if !self.Running() {
+	if !self.IsRunning() {
 		return false
 	}
 
@@ -89,7 +89,7 @@ func (self *Stream) Interject(text string) bool {
 }
 
 func (self *Stream) Note(note agent.Note) bool {
-	if !self.Running() {
+	if !self.IsRunning() {
 		return false
 	}
 
@@ -97,29 +97,29 @@ func (self *Stream) Note(note agent.Note) bool {
 }
 
 func (self *Stream) TakeNotes() ([]agent.Note, bool) {
-	return self.Interjections().TakeNotes()
+	return self.GetInterjectionQueue().TakeNotes()
 }
 
 func (self *Stream) HasInterjections() bool {
-	return self.Interjections().HasMessages()
+	return self.GetInterjectionQueue().HasMessages()
 }
 
 func (self *Stream) GetInterjections() []string {
-	return self.Interjections().Peek()
+	return self.GetInterjectionQueue().Peek()
 }
 
 func (self *Stream) TakeInterjections() (string, bool) {
-	return self.Interjections().Take()
+	return self.GetInterjectionQueue().Take()
 }
 
-func (self *Stream) Error() error {
+func (self *Stream) GetError() error {
 	if self == nil {
 		return nil
 	}
 	return self.state.Err
 }
 
-func (self *Stream) Timing() (Timing, bool) {
+func (self *Stream) GetTiming() (Timing, bool) {
 	if self == nil || self.state.StartedAt.IsZero() {
 		return Timing{}, false
 	}
@@ -134,7 +134,7 @@ func (self *Stream) Timing() (Timing, bool) {
 }
 
 func (self *Stream) Interrupt(reason error) bool {
-	if !self.Running() {
+	if !self.IsRunning() {
 		return false
 	}
 	self.state.IsCancelled = true
@@ -143,7 +143,7 @@ func (self *Stream) Interrupt(reason error) bool {
 	return true
 }
 
-func (self *Stream) Reason() error {
+func (self *Stream) GetReason() error {
 	if self == nil {
 		return nil
 	}

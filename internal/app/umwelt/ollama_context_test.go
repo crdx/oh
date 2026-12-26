@@ -26,7 +26,7 @@ func TestGoldenOllamaContextFollowsTheLoadedModel(t *testing.T) {
 		endpoint.ServeHTTP(writer, request)
 	}))
 	t.Cleanup(server.Close)
-	rig := newInteractiveRigAt(t, endpoint.Addresses(server.URL)[sim.Completions])
+	rig := newInteractiveRigAt(t, endpoint.ListAddresses(server.URL)[sim.Completions])
 	meter := regexp.MustCompile(`[0-9?]+% [0-9.K]+/[0-9.KM?]+`)
 	readMeter := func(session *interactiveSession, suffix string) string {
 		t.Helper()

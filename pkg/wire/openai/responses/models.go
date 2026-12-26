@@ -45,7 +45,7 @@ func (self listedModel) isPickable() bool {
 	return self.Slug != "" && (self.Visibility == "" || self.Visibility == listedVisibility)
 }
 
-func (self listedModel) efforts() []string {
+func (self listedModel) listEfforts() []string {
 	if len(self.Levels) == 0 {
 		return nil
 	}
@@ -65,13 +65,13 @@ func (self listedModel) efforts() []string {
 	return efforts
 }
 
-func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
-	address, listable := modelsAddress(self.URL)
+func (self *Client) ListModels(ctx context.Context) ([]agent.Model, error) {
+	address, listable := resolveModelsAddress(self.URL)
 	if !listable {
 		return nil, nil
 	}
 
-	token, err := self.tokens.Token()
+	token, err := self.tokens.GetToken()
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 	}
 
 	address += "?client_version=" + ClientVersion
-	if err := self.observedRequests().Get(ctx, address, self.headers(token), &payload); err != nil {
+	if err := self.buildObservedRequests().Get(ctx, address, self.buildHeaders(token), &payload); err != nil {
 		return nil, err
 	}
 
@@ -96,7 +96,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 			models = append(models, agent.Model{
 				ID:                  model.Slug,
 				Name:                model.DisplayName,
-				EffortLevels:        model.efforts(),
+				EffortLevels:        model.listEfforts(),
 				ContextWindowTokens: model.ContextWindow,
 			})
 		}
@@ -111,7 +111,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 	return models, nil
 }
 
-func modelsAddress(turnAddress string) (string, bool) {
+func resolveModelsAddress(turnAddress string) (string, bool) {
 	prefix, found := strings.CutSuffix(turnAddress, responsesSuffix)
 	if !found {
 		return "", false

@@ -63,12 +63,12 @@ func renameKeys(data []byte, renames map[string]string) []byte {
 		case line.isHeader:
 			table = line.headerName
 			var renamedTable string
-			if renamedTable, isTableRenamed = renamedPath(table, renames); isTableRenamed {
-				lines[index].text = strings.Replace(line.text, tableName(strings.TrimSpace(line.text)), renamedTable, 1)
+			if renamedTable, isTableRenamed = renamePath(table, renames); isTableRenamed {
+				lines[index].text = strings.Replace(line.text, parseTableName(strings.TrimSpace(line.text)), renamedTable, 1)
 			}
 		case line.key != "" && !isTableRenamed:
 			path := strings.TrimPrefix(table+"."+line.key, ".")
-			if renamedKey, isRenamed := renamedPath(path, renames); isRenamed {
+			if renamedKey, isRenamed := renamePath(path, renames); isRenamed {
 				key := strings.TrimPrefix(renamedKey, strings.TrimPrefix(table+".", "."))
 				lines[index].text = rewriteIndentedKey(line.text, key)
 			}
@@ -77,7 +77,7 @@ func renameKeys(data []byte, renames map[string]string) []byte {
 	return joinConfigLines(lines)
 }
 
-func renamedPath(path string, renames map[string]string) (string, bool) {
+func renamePath(path string, renames map[string]string) (string, bool) {
 	for former, name := range renames {
 		if rest, isUnder := strings.CutPrefix(path, former); isUnder && (rest == "" || strings.HasPrefix(rest, ".")) {
 			parent, _, _ := strings.CutLast(former, ".")

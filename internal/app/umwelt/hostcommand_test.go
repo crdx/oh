@@ -54,8 +54,8 @@ func endHeldHostCommand(t *testing.T, self *App) {
 	t.Helper()
 
 	select {
-	case outcome := <-self.hostCommandOutcomes():
-		self.hostCommandEnded(outcome)
+	case outcome := <-self.getHostCommandOutcomes():
+		self.onHostCommandEnd(outcome)
 	case <-time.After(5 * time.Second):
 		t.Fatal("the command never ended")
 	}
@@ -74,8 +74,8 @@ func TestAHostCommandRunsWithoutHoldingTheInterface(t *testing.T) {
 		t.Errorf("got command %q", command)
 	}
 
-	rows := self.hostCommandRows(replayColumns)
-	if len(rows) != 1 || !strings.Contains(style.Plain(rows[0]), "git push") || !strings.Contains(style.Plain(rows[0]), fmt.Sprintf(tr.StopHint, "esc")) {
+	rows := self.renderHostCommandRows(replayColumns)
+	if len(rows) != 1 || !strings.Contains(style.Strip(rows[0]), "git push") || !strings.Contains(style.Strip(rows[0]), fmt.Sprintf(tr.StopHint, "esc")) {
 		t.Errorf("got rows %q, want the running command and how to stop it", rows)
 	}
 	if err := self.startHostCommand(t.TempDir(), "ls"); !errors.Is(err, errHostCommandUnderway) {
@@ -85,10 +85,10 @@ func TestAHostCommandRunsWithoutHoldingTheInterface(t *testing.T) {
 	held.finishes <- hostcommand.Result{Command: "git push", Output: "Everything up-to-date\n"}
 	endHeldHostCommand(t, self)
 
-	if self.isHostCommandUnderway() || len(self.hostCommandRows(replayColumns)) != 0 {
+	if self.isHostCommandUnderway() || len(self.renderHostCommandRows(replayColumns)) != 0 {
 		t.Error("the command still stands after it ended")
 	}
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Fatal("the command started a turn, want it left for the next message")
 	}
 	if len(self.pendingNotices.items) != 1 || len(self.settledNotes) != 0 {
@@ -129,7 +129,7 @@ func TestGoldenCompletedHostCommandsStayVisibleWhileProseStreams(t *testing.T) {
 		inputLine := edit.NewInput(nil)
 		rig.chat.show(inputLine)
 		running := rig.drawn()
-		passes[name+", running"] = func() string { return shownInLines(t, running, arrivingProseLines) }
+		passes[name+", running"] = func() string { return showInLines(t, running, arrivingProseLines) }
 
 		held.finishes <- scene.result
 		endHeldHostCommand(t, rig.chat)
@@ -138,13 +138,13 @@ func TestGoldenCompletedHostCommandsStayVisibleWhileProseStreams(t *testing.T) {
 		}
 		rig.chat.show(inputLine)
 		queued := rig.drawn()
-		passes[name+", queued"] = func() string { return shownInLines(t, queued, arrivingProseLines) }
+		passes[name+", queued"] = func() string { return showInLines(t, queued, arrivingProseLines) }
 
 		streamArriving(rig, scene.kind, prose[len(prose)/2:])
 		rig.chat.recordEvent(agent.Event{Kind: scene.kind, Text: prose})
 		rig.chat.show(inputLine)
 		landed := rig.drawn()
-		passes[name+", landed"] = func() string { return shownInLines(t, landed, arrivingProseLines) }
+		passes[name+", landed"] = func() string { return showInLines(t, landed, arrivingProseLines) }
 		if len(rig.chat.currentTurn.heldNotices) != 0 {
 			t.Error("the host command stayed queued after the prose landed")
 		}
@@ -167,7 +167,7 @@ func TestALongHostCommandDoesNotLeaveItsPendingWindowInScrollback(t *testing.T) 
 	self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, terminalLines)
 	self.settleAccess()
 	for i := range 100 {
-		self.screen.Line(fmt.Sprintf("earlier conversation %03d", i))
+		self.screen.DrawLine(fmt.Sprintf("earlier conversation %03d", i))
 	}
 	self.screen.End()
 
@@ -232,7 +232,7 @@ func TestAStopKeyStopsAHostCommandWithoutWakingTheConversation(t *testing.T) {
 			}
 			endHeldHostCommand(t, self)
 
-			if self.currentTurn.Running() {
+			if self.currentTurn.IsRunning() {
 				t.Error("the stopped command woke the conversation, want it left for the next message")
 			}
 			if notice := strings.Join(self.pendingNotices.notices(), "\n"); !strings.Contains(notice, "Interrupted by the user after 4s") {
@@ -288,10 +288,10 @@ func TestPrintModeRefusesAHostCommand(t *testing.T) {
 
 	self.acceptPrintedMessage(edit.NewHistory("", historyLimit), "/!ls")
 
-	if wasRun || self.isHostCommandUnderway() || self.currentTurn.Running() || len(self.recordedEvents) != 0 {
+	if wasRun || self.isHostCommandUnderway() || self.currentTurn.IsRunning() || len(self.recordedEvents) != 0 {
 		t.Error("print mode ran the host command, want it refused")
 	}
-	if got := style.Plain(screenOutput.String()); !strings.Contains(got, "/! (prepend a space to send)") {
+	if got := style.Strip(screenOutput.String()); !strings.Contains(got, "/! (prepend a space to send)") {
 		t.Errorf("got %q, want the refusal printed", got)
 	}
 }
@@ -359,7 +359,7 @@ func TestGoldenARunningHostCommandStandsAboveTheInput(t *testing.T) {
 	}
 
 	compareWithGolden(t, "host-command-running", ".ansi", passes)
-	compareWithGolden(t, "host-command-running", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "host-command-running", ".screen", showPasses(t, passes))
 }
 
 func TestReloadingTheHostCommandTimeoutLeavesLaterCommands(t *testing.T) {
@@ -376,11 +376,11 @@ func TestReloadingTheHostCommandTimeoutLeavesLaterCommands(t *testing.T) {
 		t.Fatalf("got limit %s after a reload", got)
 	}
 	select {
-	case outcome := <-self.hostCommandOutcomes():
+	case outcome := <-self.getHostCommandOutcomes():
 		if outcome.Failure != nil || outcome.Result.IsStoppedByUser || outcome.Result.StoppedAfter != 100*time.Millisecond || outcome.Result.Output != "begun\n" {
 			t.Fatalf("got outcome %+v", outcome)
 		}
-		self.hostCommandEnded(outcome)
+		self.onHostCommandEnd(outcome)
 	case <-time.After(5 * time.Second):
 		t.Fatal("the command did not time out")
 	}

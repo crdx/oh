@@ -19,7 +19,7 @@ type cacheControl struct {
 	Type string `json:"type"`
 }
 
-func ephemeral() *cacheControl {
+func buildEphemeral() *cacheControl {
 	return &cacheControl{Type: "ephemeral"}
 }
 
@@ -73,13 +73,13 @@ func describe(tools []tool.Definition) []functionTool {
 	}
 
 	if len(offeredTools) > 0 {
-		offeredTools[len(offeredTools)-1].Cache = ephemeral()
+		offeredTools[len(offeredTools)-1].Cache = buildEphemeral()
 	}
 
 	return offeredTools
 }
 
-func ToolsText(tools []tool.Tool) string {
+func FormatTools(tools []tool.Tool) string {
 	definitions := make([]tool.Definition, len(tools))
 	for i, offeredTool := range tools {
 		definitions[i] = tool.Describe(offeredTool)

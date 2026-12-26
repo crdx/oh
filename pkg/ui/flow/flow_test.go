@@ -45,7 +45,7 @@ func TestRowsBreakWhereAPartWontFit(t *testing.T) {
 		},
 	}
 	for _, test := range cases {
-		if got := Rows(parts, " ─ ", test.columns); !slices.Equal(got, test.want) {
+		if got := WrapRows(parts, " ─ ", test.columns); !slices.Equal(got, test.want) {
 			t.Errorf("%s: got %q, want %q", test.name, got, test.want)
 		}
 	}
@@ -53,7 +53,7 @@ func TestRowsBreakWhereAPartWontFit(t *testing.T) {
 
 func TestRowsOfNothingAreNone(t *testing.T) {
 	for _, columns := range []int{0, 10} {
-		if got := Rows([]string{"", ""}, " ─ ", columns); got != nil {
+		if got := WrapRows([]string{"", ""}, " ─ ", columns); got != nil {
 			t.Errorf("columns %d: got %q", columns, got)
 		}
 	}

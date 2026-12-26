@@ -22,11 +22,11 @@ type Source struct {
 	EstimatedTokens int64  `json:"estimated_tokens,omitempty"`
 }
 
-func KindFromBytes(kind Kind, bytes int) Source {
-	return CountedFromBytes(kind, 0, bytes)
+func BuildKindFromBytes(kind Kind, bytes int) Source {
+	return BuildCountedFromBytes(kind, 0, bytes)
 }
 
-func CountedFromBytes(kind Kind, count int, bytes int) Source {
+func BuildCountedFromBytes(kind Kind, count int, bytes int) Source {
 	return Source{
 		Kind:            kind,
 		Count:           count,
@@ -34,14 +34,14 @@ func CountedFromBytes(kind Kind, count int, bytes int) Source {
 	}
 }
 
-func FileFromBytes(path string, bytes int) Source {
+func BuildFileFromBytes(path string, bytes int) Source {
 	return Source{
 		Path:            path,
 		EstimatedTokens: util.EstimateTokenCount(bytes),
 	}
 }
 
-func (self Source) Key() string {
+func (self Source) GetKey() string {
 	if self.Path != "" {
 		return self.Path
 	}
@@ -55,7 +55,7 @@ type PromptPart struct {
 
 type PromptParts []PromptPart
 
-func (self PromptParts) Text() string {
+func (self PromptParts) JoinText() string {
 	parts := make([]string, 0, len(self))
 	for _, part := range self {
 		parts = append(parts, part.Text)
@@ -63,7 +63,7 @@ func (self PromptParts) Text() string {
 	return strings.Join(parts, "\n\n")
 }
 
-func (self PromptParts) Texts() map[string]string {
+func (self PromptParts) CollectTexts() map[string]string {
 	sourceParts := make(map[string][]string)
 	for _, part := range self {
 		if part.Source != "" {

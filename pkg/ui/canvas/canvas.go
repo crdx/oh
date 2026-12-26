@@ -25,11 +25,11 @@ func (self Content) WithProgress(progress string) Content {
 	return self
 }
 
-func (self Content) Title() string { return self.title }
+func (self Content) GetTitle() string { return self.title }
 
-func (self Content) Progress() string { return self.progress }
+func (self Content) GetProgress() string { return self.progress }
 
-func (Content) Status() string { return "" }
+func (Content) GetStatus() string { return "" }
 
 func (self Content) Draw(columns int, lines int) []string {
 	rows := slices.Clone(self.rows)

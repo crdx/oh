@@ -121,7 +121,7 @@ func newTestFamily(t *testing.T) testFamily {
 	t.Helper()
 	root := t.TempDir()
 	family := testFamily{
-		directory: session.ChildrenDir(filepath.Join(root, "sessions"), parentName),
+		directory: session.BuildChildrenDir(filepath.Join(root, "sessions"), parentName),
 		scratch:   filepath.Join(root, "farm", parentName),
 		workspace: filepath.Join(root, "workspace"),
 		caps:      new(caps.Set),
@@ -200,7 +200,7 @@ func untilFinished(t *testing.T, manager *Manager, count int) []agent.Event {
 	var events []agent.Event
 	for finished := 0; finished < count; {
 		select {
-		case event := <-manager.Events():
+		case event := <-manager.GetEvents():
 			events = append(events, event)
 			if event.Kind == subagentrecord.Finished {
 				finished++
@@ -219,8 +219,8 @@ func TestTheConcurrencySettingCapsHowManyChildrenRunAtOnce(t *testing.T) {
 	tasks := func(count int) []subagent.Task {
 		return slices.Repeat([]subagent.Task{{Model: "anthropic/claude-opus-5", Prompt: "wait"}}, count)
 	}
-	if manager.Concurrency() != 2 {
-		t.Errorf("got concurrency %d, want 2", manager.Concurrency())
+	if manager.GetConcurrency() != 2 {
+		t.Errorf("got concurrency %d, want 2", manager.GetConcurrency())
 	}
 	if _, err := manager.Start(t.Context(), "", tasks(3)); err == nil || !strings.Contains(err.Error(), "at most 2") {
 		t.Fatalf("three children were started under a limit of two: %v", err)
@@ -260,15 +260,15 @@ func TestChildrenShareTheParentsAdjectiveAndNotItsEmoji(t *testing.T) {
 	if _, err := manager.Start(t.Context(), "", slices.Repeat([]subagent.Task{{Model: "anthropic/claude-opus-5", Prompt: "wait"}}, 3)); err != nil {
 		t.Fatal(err)
 	}
-	emojis := []string{session.Emoji(parentName)}
+	emojis := []string{session.GetEmoji(parentName)}
 	for _, snapshot := range manager.ListSnapshots() {
 		if !strings.HasPrefix(snapshot.Name, "frugal-") {
 			t.Errorf("%s does not share its parent's adjective", snapshot.Name)
 		}
-		if slices.Contains(emojis, session.Emoji(snapshot.Name)) {
+		if slices.Contains(emojis, session.GetEmoji(snapshot.Name)) {
 			t.Errorf("%s repeats an emoji already in its family", snapshot.Name)
 		}
-		emojis = append(emojis, session.Emoji(snapshot.Name))
+		emojis = append(emojis, session.GetEmoji(snapshot.Name))
 	}
 }
 
@@ -292,7 +292,7 @@ func TestRevokingShellStopsOnlyLiveChildren(t *testing.T) {
 			t.Errorf("%s remains %s", snapshot.Name, snapshot.State)
 		}
 	}
-	notice, isNoticed := subagentrecord.AccessWithdrawnStopNotice(subagentrecord.AccessWithdrawnStopEvent(names, caps.Shell))
+	notice, isNoticed := subagentrecord.FormatAccessWithdrawnStopNotice(subagentrecord.BuildAccessWithdrawnStopEvent(names, caps.Shell))
 	if !isNoticed || !strings.Contains(notice, strings.Join(names, ", ")) {
 		t.Errorf("missing access withdrawal notice %q", notice)
 	}
@@ -303,7 +303,7 @@ func TestAChildRecordsItsConversationInItsOwnJournal(t *testing.T) {
 	probe := tool.Implement(
 		tool.Definition{Name: "probe", Description: "probe", Schema: tool.Schema{}},
 		func(struct{}) tool.CallRendering { return tool.CallRendering{Subject: "probe"} },
-	).Plain(func(context.Context, struct{}) (string, error) { return "verified", nil })
+	).RunPlain(func(context.Context, struct{}) (string, error) { return "verified", nil })
 	manager := family.manager(t, func(context.Context, Child) (Worker, error) {
 		return Worker{
 			Agent:        agent.New("child system", &toolUsingProvider{}, []tool.Tool{probe}),
@@ -418,7 +418,7 @@ func TestSendResumesAFinishedChildInItsOwnSession(t *testing.T) {
 		t.Fatalf("the follow-up was recorded as %+v", events[0])
 	}
 	if failure := events[len(events)-1].Failure; failure != nil {
-		t.Fatalf("the follow-up failed: %s", failure.Text())
+		t.Fatalf("the follow-up failed: %s", failure.FormatText())
 	}
 	if answer := events[len(events)-1].Text; answer != "first then second" {
 		t.Errorf("the resumed child answered %q without its earlier turn", answer)
@@ -456,7 +456,7 @@ func TestAFollowUpIsRefusedUntilTheParentCanReadItsWorkspaceAgain(t *testing.T) 
 		t.Fatalf("the follow-up said %q, %v; want %q", sent, err, want)
 	}
 	select {
-	case event := <-manager.Events():
+	case event := <-manager.GetEvents():
 		t.Fatalf("a refused follow-up recorded %+v", event)
 	default:
 	}
@@ -491,7 +491,7 @@ func TestAQueuedFollowUpIsRefusedOnceTheParentCannotReadItsWorkspace(t *testing.
 	events := untilFinished(t, manager, 1)
 	finish := events[len(events)-1]
 	want := name + " cannot take a follow-up: " + family.workspace + " is not a directory you can read"
-	if finish.Failure == nil || finish.Failure.Text() != want {
+	if finish.Failure == nil || finish.Failure.FormatText() != want {
 		t.Fatalf("the queued follow-up failed with %v, want %q", finish.Failure, want)
 	}
 	if finish.Text != "first" {
@@ -536,13 +536,13 @@ func TestSendRefusesAChildThatIsStoppingGoneOrReplaced(t *testing.T) {
 	for _, name := range names {
 		untilSettled(t, manager, name)
 	}
-	if err := os.RemoveAll(session.Dir(finished.directory, names[0])); err != nil {
+	if err := os.RemoveAll(session.BuildDir(finished.directory, names[0])); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := manager.Send(t.Context(), names[0], "again"); err == nil || !strings.Contains(err.Error(), "is gone") {
 		t.Errorf("a follow-up reached a child whose session is gone: %v", err)
 	}
-	if err := os.Rename(session.Dir(finished.directory, names[1]), session.Dir(finished.directory, names[0])); err != nil {
+	if err := os.Rename(session.BuildDir(finished.directory, names[1]), session.BuildDir(finished.directory, names[0])); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := manager.Send(t.Context(), names[0], "again"); err == nil || !strings.Contains(err.Error(), "not the one") {
@@ -563,10 +563,10 @@ func TestAChildLeftRunningEndsWithWhatItsJournalHolds(t *testing.T) {
 			started = append(started, event)
 		}
 	}
-	if err := os.RemoveAll(session.Dir(family.directory, started[1].Subagent)); err != nil {
+	if err := os.RemoveAll(session.BuildDir(family.directory, started[1].Subagent)); err != nil {
 		t.Fatal(err)
 	}
-	endings := Endings(family.directory, started)
+	endings := BuildEndings(family.directory, started)
 	if len(endings) != 2 {
 		t.Fatalf("got %d endings for two unfinished children", len(endings))
 	}
@@ -616,7 +616,7 @@ func TestWithdrawingSubagentsStopsEveryRunningChild(t *testing.T) {
 	if len(stopped) != 2 {
 		t.Fatalf("withdrawing subagents stopped %v, want both children", stopped)
 	}
-	notice, isNoticed := subagentrecord.AccessWithdrawnStopNotice(subagentrecord.AccessWithdrawnStopEvent(stopped, caps.Subagents))
+	notice, isNoticed := subagentrecord.FormatAccessWithdrawnStopNotice(subagentrecord.BuildAccessWithdrawnStopEvent(stopped, caps.Subagents))
 	if !isNoticed || notice != "Subagents "+strings.Join(stopped, ", ")+" stopped (subagents withdrawn)." {
 		t.Errorf("got notice %q", notice)
 	}
@@ -635,7 +635,7 @@ func TestAChildStoppedJustBeforeItsParentClosesIsRecordedAsStopped(t *testing.T)
 	}
 	go manager.Close()
 	var finishes []agent.Event
-	for event := range manager.Events() {
+	for event := range manager.GetEvents() {
 		if event.Kind == subagentrecord.Finished {
 			finishes = append(finishes, event)
 		}
@@ -733,7 +733,7 @@ func TestAFollowUpRunsOnTheModelTheChildStartedOn(t *testing.T) {
 		openedMutex.Unlock()
 		return answering(func() agent.Provider { return &answeringProvider{} })(ctx, child)
 	}
-	configured := func(id string, effort string) *Manager {
+	configure := func(id string, effort string) *Manager {
 		choice := model.Choice{Provider: "anthropic", ID: id, EffortLevels: []string{effort}}
 		manager, err := New(Options{
 			Directory: family.directory,
@@ -751,7 +751,7 @@ func TestAFollowUpRunsOnTheModelTheChildStartedOn(t *testing.T) {
 		t.Cleanup(manager.Close)
 		return manager
 	}
-	first := configured("claude-opus-5", "high")
+	first := configure("claude-opus-5", "high")
 	if _, err := first.Start(t.Context(), "", []subagent.Task{{Model: "anthropic/claude-opus-5@high", Prompt: "first"}}); err != nil {
 		t.Fatal(err)
 	}
@@ -760,9 +760,9 @@ func TestAFollowUpRunsOnTheModelTheChildStartedOn(t *testing.T) {
 	untilSettled(t, first, name)
 	first.Close()
 
-	second := configured("claude-sonnet-5", "low")
+	second := configure("claude-sonnet-5", "low")
 	second.Restore(events)
-	if progress := second.Progress(); len(progress) != 1 || progress[0].Model.Selection != (model.Selection{Provider: "anthropic", Model: "claude-opus-5", Effort: "high"}) {
+	if progress := second.ListProgress(); len(progress) != 1 || progress[0].Model.Selection != (model.Selection{Provider: "anthropic", Model: "claude-opus-5", Effort: "high"}) {
 		t.Errorf("a restored child reads %+v, want the selection its own session records", progress)
 	}
 	if _, err := second.Send(t.Context(), name, "again"); err != nil {
@@ -794,18 +794,18 @@ func TestAFollowUpRunsOnTheModelTheChildStartedOn(t *testing.T) {
 			replaced[index].ID = "another-session"
 		}
 	}
-	third := configured("claude-sonnet-5", "low")
+	third := configure("claude-sonnet-5", "low")
 	third.Restore(replaced)
-	if progress := third.Progress(); len(progress) != 1 || progress[0].Model.Selection != (model.Selection{}) {
+	if progress := third.ListProgress(); len(progress) != 1 || progress[0].Model.Selection != (model.Selection{}) {
 		t.Errorf("a child whose session was replaced reads %+v, want no selection", progress)
 	}
 
-	if err := os.RemoveAll(session.Dir(family.directory, name)); err != nil {
+	if err := os.RemoveAll(session.BuildDir(family.directory, name)); err != nil {
 		t.Fatal(err)
 	}
-	fourth := configured("claude-sonnet-5", "low")
+	fourth := configure("claude-sonnet-5", "low")
 	fourth.Restore(events)
-	if progress := fourth.Progress(); len(progress) != 1 || progress[0].Model.Selection != (model.Selection{}) || progress[0].Model.Choice.ID != "claude-opus-5" {
+	if progress := fourth.ListProgress(); len(progress) != 1 || progress[0].Model.Selection != (model.Selection{}) || progress[0].Model.Choice.ID != "claude-opus-5" {
 		t.Errorf("a child whose session is gone reads %+v, want its recorded choice and no selection", progress)
 	}
 }
@@ -829,7 +829,7 @@ func TestLiveSpendPricesEachChildAtItsOwnModel(t *testing.T) {
 		choice: model.Choice{Prices: &agent.TokenPrices{Input: 15}},
 	}
 	manager.mutex.Unlock()
-	if spend, isPriced := manager.LiveSpend(); !isPriced || spend != 18 {
+	if spend, isPriced := manager.CalculateLiveSpend(); !isPriced || spend != 18 {
 		t.Errorf("live spend came to %v, priced %t, want 18 from each child's own prices", spend, isPriced)
 	}
 	manager.mutex.Lock()
@@ -840,14 +840,14 @@ func TestLiveSpendPricesEachChildAtItsOwnModel(t *testing.T) {
 		cancel: func() {},
 	}
 	manager.mutex.Unlock()
-	if _, isPriced := manager.LiveSpend(); isPriced {
+	if _, isPriced := manager.CalculateLiveSpend(); isPriced {
 		t.Error("a running child with no known prices was charged as free")
 	}
 }
 
 func TestAFollowUpIsToldWhichOfItsToolsChanged(t *testing.T) {
 	family := newTestFamily(t)
-	change, err := toolset.AvailabilityChangeEvent(
+	change, err := toolset.BuildAvailabilityChangeEvent(
 		toolset.Availability{"expose": toolset.ToolAvailable},
 		toolset.Availability{"expose": toolset.ToolMissing},
 	)
@@ -931,13 +931,13 @@ func TestAReportNamesWhereItsChildWrites(t *testing.T) {
 	}
 	name := untilFinished(t, manager, 1)[0].Subagent
 	untilSettled(t, manager, name)
-	report, err := manager.Output(nil)
+	report, err := manager.CollectOutput(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := name + ": done (its /tmp is your /tmp/subagents/" + name + ")\n" +
 		"confinement: oh let it write nothing and kept it off the network\n" +
-		"journal: " + session.JournalPath(family.directory, name) + "\nhello"
+		"journal: " + session.BuildJournalPath(family.directory, name) + "\nhello"
 	if report != want {
 		t.Errorf("the report read %q, want %q", report, want)
 	}
@@ -997,7 +997,7 @@ func TestAMessageSentToARunningChildIsReadBeforeItFinishes(t *testing.T) {
 		t.Errorf("the child journal holds %d turns, want the message read within one", stored.TurnCompletions)
 	}
 
-	endings := Endings(family.directory, events[:2])
+	endings := BuildEndings(family.directory, events[:2])
 	if len(endings) != 1 || endings[0].Text != "first\n\nfirst then again" {
 		t.Fatalf("a run left unfinished ended as %+v", endings)
 	}
@@ -1048,7 +1048,7 @@ func TestAStatusSaysHowFarEachChildHasGot(t *testing.T) {
 	}
 	manager.order = append(manager.order, "frugal-otter", "frugal-heron")
 	manager.mutex.Unlock()
-	status, err := manager.Status(nil)
+	status, err := manager.DescribeStatus(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1072,7 +1072,7 @@ func TestAReportSaysWhatTheUmweltHeldItsChildTo(t *testing.T) {
 		manager.mutex.Lock()
 		manager.children["frugal-otter"] = &child{Name: "frugal-otter", State: subagentrecord.Done, caps: test.caps}
 		manager.mutex.Unlock()
-		if got := manager.attestation("frugal-otter"); !strings.Contains(got, test.want) {
+		if got := manager.formatAttestation("frugal-otter"); !strings.Contains(got, test.want) {
 			t.Errorf("a child holding %v was attested as %q, want %q", test.caps, got, test.want)
 		}
 	}
@@ -1080,7 +1080,7 @@ func TestAReportSaysWhatTheUmweltHeldItsChildTo(t *testing.T) {
 	manager.mutex.Lock()
 	manager.children["frugal-otter"] = &child{Name: "frugal-otter", State: subagentrecord.Done}
 	manager.mutex.Unlock()
-	if got := manager.attestation("frugal-otter"); got != "" {
+	if got := manager.formatAttestation("frugal-otter"); got != "" {
 		t.Errorf("a restored child whose run nobody saw was attested as %q", got)
 	}
 }
@@ -1110,7 +1110,7 @@ func TestARunReportsEveryAnswerItGaveButNotItsNarration(t *testing.T) {
 		},
 		{"an answer cut off before it began", []agent.Event{user("task"), request, result}, ""},
 	} {
-		if got := runAnswer(test.events); got != test.want {
+		if got := findRunAnswer(test.events); got != test.want {
 			t.Errorf("%s: reported %q, want %q", test.name, got, test.want)
 		}
 	}
@@ -1269,7 +1269,7 @@ func TestProgressSaysHowLongEachChildRanAndWhatItLastDid(t *testing.T) {
 	}
 	manager.order = append(manager.order, "frugal-otter", "frugal-heron", "frugal-wren")
 	manager.mutex.Unlock()
-	progress := manager.Progress()
+	progress := manager.ListProgress()
 	if len(progress) != 3 {
 		t.Fatalf("got %d children, want 3", len(progress))
 	}
@@ -1301,7 +1301,7 @@ func TestModelActivityFlashesOncePerBurst(t *testing.T) {
 		t.Fatalf("model text flashed at %s, want %s", current.ActivityAt, at)
 	}
 	select {
-	case <-manager.Activity():
+	case <-manager.GetActivity():
 	default:
 		t.Fatal("new model activity did not wake the screen")
 	}
@@ -1311,7 +1311,7 @@ func TestModelActivityFlashesOncePerBurst(t *testing.T) {
 		t.Fatal("activity extended the flash instead of letting it go dark")
 	}
 	select {
-	case <-manager.Activity():
+	case <-manager.GetActivity():
 		t.Fatal("continuous activity woke the screen during the pause")
 	default:
 	}
@@ -1321,7 +1321,7 @@ func TestModelActivityFlashesOncePerBurst(t *testing.T) {
 		t.Fatal("a later tool call did not start another flash")
 	}
 	select {
-	case <-manager.Activity():
+	case <-manager.GetActivity():
 	default:
 		t.Fatal("the later flash did not wake the screen")
 	}
@@ -1398,7 +1398,7 @@ func TestLiveToolResultsShowOutcomesWithoutSuccessfulPayloads(t *testing.T) {
 		{event: agent.Event{Name: "bash", Status: agent.InfoStatus, Text: "scheduled"}, want: "update from bash: scheduled"},
 		{event: agent.Event{Text: "unknown status"}, want: "result from tool: unknown status"},
 	} {
-		if got := liveToolResultText(test.event); got != test.want {
+		if got := formatLiveToolResult(test.event); got != test.want {
 			t.Errorf("%s result became %q, want %q", test.event.Status, got, test.want)
 		}
 	}
@@ -1418,7 +1418,7 @@ func TestInvalidSelectionsRefuseTheWholeBatchBeforePersisting(t *testing.T) {
 			if len(manager.ListSnapshots()) != 0 {
 				t.Fatal("a refused batch started a child")
 			}
-			if names, err := session.StoredNames(family.directory); err == nil && len(names) != 0 {
+			if names, err := session.ListStoredNames(family.directory); err == nil && len(names) != 0 {
 				t.Errorf("a refused batch persisted child sessions: %v", names)
 			}
 		})
@@ -1439,7 +1439,7 @@ func TestTheCatalogueListsEachSelectionWithItsDescription(t *testing.T) {
 		"- anthropic/claude-haiku-5.5@low: exploration work\n" +
 		"- opencode-go/step-5-preview-free\n" +
 		"- ollama/future-local-model@high"
-	if got := manager.Models(); got != want {
+	if got := manager.DescribeModels(); got != want {
 		t.Errorf("models returned %q, want %q", got, want)
 	}
 	selected, err := manager.selectModels([]subagent.Task{{Model: "anthropic/claude-haiku-5.5@low"}, {Model: "opencode-go/step-5-preview-free"}})
@@ -1447,7 +1447,7 @@ func TestTheCatalogueListsEachSelectionWithItsDescription(t *testing.T) {
 		t.Errorf("catalogue selections resolved to %+v, %v", selected, err)
 	}
 	manager.Reconfigure(Catalogue{})
-	if got := manager.Models(); got != noEligibleModels {
+	if got := manager.DescribeModels(); got != noEligibleModels {
 		t.Errorf("an empty catalogue returned %q", got)
 	}
 	if _, err := manager.selectModels([]subagent.Task{{Model: "anthropic/claude-haiku-5.5@low"}}); err == nil || err.Error() != noEligibleModelsError {
@@ -1591,11 +1591,11 @@ func TestAChildAnswersToTheAliasItsTaskGaveIt(t *testing.T) {
 			t.Errorf("the alias %q was given twice: %v", task.Alias, err)
 		}
 	}
-	status, err := manager.Status([]string{"core"})
+	status, err := manager.DescribeStatus([]string{"core"})
 	if err != nil || !strings.HasPrefix(status, names[0]+" (core): done") {
 		t.Errorf("the status by alias said %q, %v", status, err)
 	}
-	output, err := manager.Output([]string{"core"})
+	output, err := manager.CollectOutput([]string{"core"})
 	if err != nil || !strings.Contains(output, "\nfirst") {
 		t.Errorf("the output by alias said %q, %v", output, err)
 	}
@@ -1609,7 +1609,7 @@ func TestAChildAnswersToTheAliasItsTaskGaveIt(t *testing.T) {
 
 	restored := family.manager(t, waiting())
 	restored.Restore(events)
-	if status, err := restored.Status([]string{"core"}); err != nil || !strings.HasPrefix(status, names[0]+" (core)") {
+	if status, err := restored.DescribeStatus([]string{"core"}); err != nil || !strings.HasPrefix(status, names[0]+" (core)") {
 		t.Errorf("a restored child no longer answered to its alias: %q, %v", status, err)
 	}
 	if _, err := restored.Start(t.Context(), "", []subagent.Task{{Model: "anthropic/claude-opus-5", Prompt: "wait", Alias: "slow"}}); err != nil {
@@ -1671,7 +1671,7 @@ func TestALabelledStartTakesAReservedMemberAndCarriesItsIdentity(t *testing.T) {
 	}
 	t.Cleanup(manager.Close)
 
-	if got := manager.Models(); got != modelSelectionGuide+"\n\n- explorer: reading code" {
+	if got := manager.DescribeModels(); got != modelSelectionGuide+"\n\n- explorer: reading code" {
 		t.Errorf("the catalogue reads %q", got)
 	}
 	if _, err := manager.Start(t.Context(), "", []subagent.Task{
@@ -1685,7 +1685,7 @@ func TestALabelledStartTakesAReservedMemberAndCarriesItsIdentity(t *testing.T) {
 	}
 	var started []agent.Event
 	for len(started) < 2 {
-		if event := <-manager.Events(); event.Kind == subagentrecord.Started {
+		if event := <-manager.GetEvents(); event.Kind == subagentrecord.Started {
 			started = append(started, event)
 		}
 	}
@@ -1722,12 +1722,12 @@ func TestALabelledStartTakesAReservedMemberAndCarriesItsIdentity(t *testing.T) {
 		t.Errorf("the explorers opened on %v", models)
 	}
 
-	status, err := manager.Status(nil)
+	status, err := manager.DescribeStatus(nil)
 	if err != nil || !strings.Contains(status, "as explorer") || strings.Contains(status, "haiku") || strings.Contains(status, "luna") {
 		t.Errorf("the status shown to the parent reads %q, %v", status, err)
 	}
 	var shownModels []string
-	for _, progress := range manager.Progress() {
+	for _, progress := range manager.ListProgress() {
 		shownModels = append(shownModels, progress.Model.Label+" "+progress.Model.Selection.String())
 	}
 	slices.Sort(shownModels)

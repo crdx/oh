@@ -71,7 +71,7 @@ func (self Notification) Withdraw(ctx context.Context, writeEscape EscapeWriter)
 	return nil
 }
 
-func command(
+func buildCommand(
 	ctx context.Context,
 	title string,
 	message string,
@@ -137,7 +137,7 @@ func Send(ctx context.Context, writeEscape EscapeWriter, args Args, expiry Expir
 		identifier = rand.Text()
 	}
 
-	command, printsEscapeCode := command(ctx, args.Title, args.Message, desktopIconNames[args.Icon], expiry, identifier)
+	command, printsEscapeCode := buildCommand(ctx, args.Title, args.Message, desktopIconNames[args.Icon], expiry, identifier)
 
 	var output strings.Builder
 	command.Stdout = &output
@@ -147,7 +147,7 @@ func Send(ctx context.Context, writeEscape EscapeWriter, args Args, expiry Expir
 
 	if err := command.Run(); err != nil {
 		if ctx.Err() != nil {
-			return Notification{}, stop.Error(ctx, "the notification")
+			return Notification{}, stop.BuildError(ctx, "the notification")
 		}
 
 		return Notification{}, fmt.Errorf("notification failed: %w", err)
@@ -165,10 +165,10 @@ func Send(ctx context.Context, writeEscape EscapeWriter, args Args, expiry Expir
 		return Notification{isSent: true}, nil
 	}
 
-	return Notification{identifier: printedIdentifier(output.String()), isSent: true}, nil
+	return Notification{identifier: parseIdentifier(output.String()), isSent: true}, nil
 }
 
-func printedIdentifier(output string) string {
+func parseIdentifier(output string) string {
 	identifier := strings.TrimSpace(output)
 	if _, err := strconv.ParseUint(identifier, 10, 32); err != nil {
 		return ""

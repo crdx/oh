@@ -87,5 +87,5 @@ func requireASoundConfig(t *testing.T, config Config, err error) {
 	_, _ = config.BuildLayout(testSegments())
 	_, _ = config.BuildPermissions()
 	_, _ = config.BuildLive(testSegments())
-	_ = config.UnknownSettings()
+	_ = config.ListUnknownSettings()
 }

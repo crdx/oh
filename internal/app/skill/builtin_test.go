@@ -34,7 +34,7 @@ func TestMaterialiseWritesTheBuiltinSkillWhereDiscoveryFindsIt(t *testing.T) {
 	if discoveredSkills[0].Name != BuiltinName || discoveredSkills[0].Description == "" {
 		t.Errorf("got %#v", discoveredSkills[0])
 	}
-	if _, globalCount := Counts(discoveredSkills); globalCount != 1 {
+	if _, globalCount := CountSkills(discoveredSkills); globalCount != 1 {
 		t.Errorf("the built-in skill is not global: %#v", discoveredSkills[0])
 	}
 }

@@ -25,14 +25,14 @@ type Handler struct {
 	GetTurnEvents     func() <-chan turn.Event
 	OnKey             func(key.Key) bool
 	OnTurn            func(turn.Event) bool
-	OnTurnFinished    func() bool
+	OnTurnEnd         func() bool
 	OnResize          func()
 	OnBeat            func()
 	Changes           <-chan error
 	OnChange          func(error) bool
 	TaskChanges       <-chan struct{}
 	TaskActivity      <-chan struct{}
-	OnTasksChanged    func()
+	OnTaskChange      func()
 	SubagentEvents    <-chan agent.Event
 	SubagentActivity  <-chan struct{}
 	OnSubagentEvent   func(agent.Event)
@@ -43,9 +43,9 @@ type Handler struct {
 	TriggerChanges    <-chan struct{}
 	OnTriggerChange   func()
 	HostCommands      <-chan hostcommand.Outcome
-	OnHostCommand     func(hostcommand.Outcome)
+	OnHostCommandEnd  func(hostcommand.Outcome)
 	EditorOutcomes    <-chan editor.Outcome
-	OnEditorEnded     func(editor.Outcome)
+	OnEditorEnd       func(editor.Outcome)
 	ContextWindows    <-chan int
 	OnContextWindow   func(int)
 	CurrencyRefreshes <-chan money.Refresh
@@ -57,10 +57,10 @@ type Handler struct {
 }
 
 func Run(keyboard *Keyboard, getNextRefresh func(time.Time) time.Time, handler Handler) {
-	resizeSignals := Resizes()
+	resizeSignals := WatchResizes()
 	defer signal.Stop(resizeSignals)
 
-	refresh := newRefreshTimer(watchedSchedule(getNextRefresh, handler.Watch))
+	refresh := newRefreshTimer(watchSchedule(getNextRefresh, handler.Watch))
 	defer refresh.stop()
 
 	beater := time.NewTicker(heartRate)
@@ -68,7 +68,7 @@ func Run(keyboard *Keyboard, getNextRefresh func(time.Time) time.Time, handler H
 
 	defer keyboard.Release()
 
-	run(keyboard.Keys(), resizeSignals, refresh.timer.C, refresh.schedule, beater.C, watched(handler))
+	run(keyboard.GetKeys(), resizeSignals, refresh.timer.C, refresh.schedule, beater.C, watchHandler(handler))
 }
 
 func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan time.Time, schedule func(), beats <-chan time.Time, handler Handler) {
@@ -91,7 +91,7 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 			if !isOpen {
 				return
 			}
-			change = keyStep(handler, keypress)
+			change = buildKeyStep(handler, keypress)
 		case event, isRunning := <-handler.GetTurnEvents():
 			change = func() loopStep { return takeTurnEvent(handler, frames, event, isRunning) }
 		case <-resizeSignals:
@@ -99,7 +99,7 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 				continue
 			}
 			change = drawAfter(handler.OnResize)
-		case <-resizes.Ready():
+		case <-resizes.GetReadySignal():
 			if !resizes.Finish(resizeSignals) {
 				continue
 			}
@@ -107,14 +107,14 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 		case <-beats:
 			change = func() loopStep {
 				handler.OnBeat()
-				return beatStep(refreshes)
+				return chooseBeatStep(refreshes)
 			}
 		case <-refreshes:
 			change = drawNow
-		case <-frames.due():
+		case <-frames.getDue():
 			change = drawNow
 		case <-handler.TaskChanges:
-			change = drawAfter(handler.OnTasksChanged)
+			change = drawAfter(handler.OnTaskChange)
 		case <-handler.TaskActivity:
 			change = drawNow
 		case <-handler.SubagentActivity:
@@ -144,9 +144,9 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 			}
 			change = drawAfter(handler.OnTriggerChange)
 		case outcome := <-handler.HostCommands:
-			change = drawAfter(func() { handler.OnHostCommand(outcome) })
+			change = drawAfter(func() { handler.OnHostCommandEnd(outcome) })
 		case outcome := <-handler.EditorOutcomes:
-			change = drawAfter(func() { handler.OnEditorEnded(outcome) })
+			change = drawAfter(func() { handler.OnEditorEnd(outcome) })
 		case tokens := <-handler.ContextWindows:
 			change = drawAfter(func() { handler.OnContextWindow(tokens) })
 		case refresh := <-handler.CurrencyRefreshes:
@@ -158,7 +158,7 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 				changes = nil
 				continue
 			}
-			change = changeStep(handler, failure)
+			change = buildChangeStep(handler, failure)
 		}
 
 		if !presentEvent(handler, change, frames) {
@@ -167,7 +167,7 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 	}
 }
 
-func keyStep(handler Handler, keypress key.Key) func() loopStep {
+func buildKeyStep(handler Handler, keypress key.Key) func() loopStep {
 	return func() loopStep {
 		if !handler.OnKey(keypress) {
 			return stopLoop
@@ -176,7 +176,7 @@ func keyStep(handler Handler, keypress key.Key) func() loopStep {
 	}
 }
 
-func changeStep(handler Handler, failure error) func() loopStep {
+func buildChangeStep(handler Handler, failure error) func() loopStep {
 	return func() loopStep {
 		if !handler.OnChange(failure) {
 			return skipDraw
@@ -194,7 +194,7 @@ func presentEvent(handler Handler, change func() loopStep, frames *frameGate) bo
 		}
 	})
 	if step == drawFrame {
-		frames.drawn(time.Now())
+		frames.markDrawn(time.Now())
 	}
 	return step != stopLoop
 }
@@ -222,7 +222,7 @@ const (
 
 func takeTurnEvent(handler Handler, frames *frameGate, event turn.Event, isRunning bool) loopStep {
 	if !isRunning {
-		if handler.OnTurnFinished() {
+		if handler.OnTurnEnd() {
 			return drawFrame
 		}
 		return stopLoop
@@ -236,7 +236,7 @@ func takeTurnEvent(handler Handler, frames *frameGate, event turn.Event, isRunni
 	return drawFrame
 }
 
-func beatStep(refreshes <-chan time.Time) loopStep {
+func chooseBeatStep(refreshes <-chan time.Time) loopStep {
 	select {
 	case <-refreshes:
 		return drawFrame
@@ -282,12 +282,12 @@ func (self *refreshTimer) schedule() {
 		self.firedAt = self.firesAt
 	}
 
-	delay := max(latest(dueAt, self.firedAt.Add(refreshFloor)).Sub(at), soonest)
+	delay := max(chooseLatest(dueAt, self.firedAt.Add(refreshFloor)).Sub(at), soonest)
 	self.firesAt = at.Add(delay)
 	self.timer.Reset(delay)
 }
 
-func latest(first time.Time, second time.Time) time.Time {
+func chooseLatest(first time.Time, second time.Time) time.Time {
 	if first.After(second) {
 		return first
 	}
@@ -300,7 +300,7 @@ func (self *refreshTimer) stop() {
 	self.timer.Stop()
 }
 
-func Keypresses(terminal *os.File) (<-chan key.Key, func()) {
+func ReadKeypresses(terminal *os.File) (<-chan key.Key, func()) {
 	reader := tty.NewReader(terminal)
 	keys := make(chan key.Key)
 	finishedChannel := make(chan struct{})
@@ -311,14 +311,14 @@ func Keypresses(terminal *os.File) (<-chan key.Key, func()) {
 
 		decoder := key.NewTerminalDecoder(bufio.NewReader(reader), terminal)
 		for {
-			keypress, err := decoder.Next()
+			keypress, err := decoder.ReadNext()
 			if err != nil {
 				return
 			}
 
 			select {
 			case keys <- keypress:
-			case <-reader.Stopping():
+			case <-reader.GetStopSignal():
 				return
 			}
 		}
@@ -331,7 +331,7 @@ func Keypresses(terminal *os.File) (<-chan key.Key, func()) {
 	}
 }
 
-func Resizes() chan os.Signal {
+func WatchResizes() chan os.Signal {
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, syscall.SIGWINCH)
 	return signals

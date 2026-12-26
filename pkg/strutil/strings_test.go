@@ -52,7 +52,7 @@ func TestCapitaliseSentenceLeavesANameAsItWasWritten(t *testing.T) {
 }
 
 func TestLinesDoesNotAddALineAfterATrailingNewline(t *testing.T) {
-	got := strutil.Lines("one\ntwo\n")
+	got := strutil.SplitLines("one\ntwo\n")
 	want := []string{"one", "two"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
@@ -60,7 +60,7 @@ func TestLinesDoesNotAddALineAfterATrailingNewline(t *testing.T) {
 }
 
 func TestLinesKeepsEmptyLines(t *testing.T) {
-	got := strutil.Lines("one\n\ntwo")
+	got := strutil.SplitLines("one\n\ntwo")
 	want := []string{"one", "", "two"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
@@ -112,7 +112,7 @@ func TestPrintableRemovesWhatATerminalWouldActOn(t *testing.T) {
 		"a multibyte separator": {text: "one\u2028two", want: "one two"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got := strutil.Printable(test.text)
+			got := strutil.MakePrintable(test.text)
 
 			if got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
@@ -139,7 +139,7 @@ func FuzzPrintable(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, text string) {
-		printable := strutil.Printable(text)
+		printable := strutil.MakePrintable(text)
 
 		for _, character := range printable {
 			if unicode.IsControl(character) {
@@ -205,7 +205,7 @@ func FuzzFlatten(f *testing.F) {
 }
 
 func TestNoTextHasNoLines(t *testing.T) {
-	if got := strutil.Lines(""); got != nil {
+	if got := strutil.SplitLines(""); got != nil {
 		t.Errorf("got %#v, want nil", got)
 	}
 }
@@ -238,7 +238,7 @@ func TestRestoreEscapesUndoesVisibleEscapes(t *testing.T) {
 		"\ttab and \x01 control and \x7f delete",
 		"\x1b]8;;https://example.test\x1b\\link\x1b]8;;\x1b\\",
 	} {
-		if got := strutil.RestoreEscapes(strutil.VisibleEscapes(stream)); got != stream {
+		if got := strutil.RestoreEscapes(strutil.ShowEscapes(stream)); got != stream {
 			t.Errorf("restored %q, want %q", got, stream)
 		}
 	}
@@ -261,7 +261,7 @@ func TestTextItemsNamesTheFirstItemThatIsNotText(t *testing.T) {
 		{[]any{"high", 3, true}, nil, 2},
 		{[]any{int64(1)}, nil, 1},
 	} {
-		texts, position := strutil.TextItems(test.values)
+		texts, position := strutil.ParseTextItems(test.values)
 		if !reflect.DeepEqual(texts, test.texts) || position != test.position {
 			t.Errorf("%v gave %q at %d, want %q at %d", test.values, texts, position, test.texts, test.position)
 		}

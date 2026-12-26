@@ -14,9 +14,9 @@ func TestGoldenAPickerHandsOverOnlyToTheCompleteOpeningFrame(t *testing.T) {
 		var written strings.Builder
 		screen := output.NewTerminalOfSize(&written, 42, 12)
 		present := stageOpening(screen, key.Disable+ansi.LeaveAltScreen+ansi.HideCursor, replacesConversation)
-		screen.Line("The conversation is ready.")
+		screen.DrawLine("The conversation is ready.")
 		screen.WriteEscape(key.Enable)
-		screen.Footer([]string{"A draft"}, 0, 7)
+		screen.DrawFooter([]string{"A draft"}, 0, 7)
 		if written.Len() != 0 {
 			t.Fatalf("wrote into the picker during preparation: %q", written.String())
 		}
@@ -47,7 +47,7 @@ func TestPreparationNoticesKeepTheirClosingBlankLine(t *testing.T) {
 			var written strings.Builder
 			screen := output.New(&written)
 			presentPreparationNotices(screen, test.notices)
-			screen.Line("banner")
+			screen.DrawLine("banner")
 			if got := written.String(); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}

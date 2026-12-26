@@ -48,7 +48,7 @@ type Token struct {
 }
 
 type TokenSource interface {
-	Token() (Token, error)
+	GetToken() (Token, error)
 }
 
 type observedTokenSource interface {
@@ -89,12 +89,12 @@ func New(tokens TokenSource, model string, effort string) (*Client, error) {
 		session:  util.NewToken(),
 		requests: req.NewStreaming(req.DefaultStreamTimeout, req.DefaultStreamTimeout),
 	}
-	client.headerSource = client.codexHeaders
+	client.headerSource = client.buildCodexHeaders
 	client.isEffortRequired = true
 	client.isPromptInInput = true
 	client.requests.CompressWith(req.Zstd)
 
-	if err := client.settled(); err != nil {
+	if err := client.checkSettings(); err != nil {
 		return nil, err
 	}
 
@@ -133,16 +133,16 @@ func NewAt(
 		},
 	}
 
-	client.requests.CompressWith(supportedRequestCompression(url))
+	client.requests.CompressWith(chooseRequestCompression(url))
 
-	if err := client.settled(); err != nil {
+	if err := client.checkSettings(); err != nil {
 		return nil, err
 	}
 
 	return client, nil
 }
 
-func supportedRequestCompression(address string) req.Compression {
+func chooseRequestCompression(address string) req.Compression {
 	switch address {
 	case Endpoint, publicEndpoint:
 		return req.Zstd
@@ -153,7 +153,7 @@ func supportedRequestCompression(address string) req.Compression {
 
 type noTokens struct{}
 
-func (self noTokens) Token() (Token, error) {
+func (self noTokens) GetToken() (Token, error) {
 	return Token{}, nil
 }
 
@@ -166,7 +166,7 @@ func (self *Client) SetRequestHeader(name string, value string) {
 }
 
 func (self *Client) UseSession(id string) {
-	self.session = sessionToken(id)
+	self.session = deriveSessionToken(id)
 }
 
 func (self *Client) Configure(instructions string, tools []tool.Definition) {
@@ -178,8 +178,8 @@ func (self *Client) TakeStreamTimeouts(timeouts req.StreamTimeouts) {
 	self.requests.TakeStreamTimeouts(timeouts)
 }
 
-func (self *Client) IdleAfter(after time.Duration) {
-	self.requests.IdleAfter(after)
+func (self *Client) SetIdleTimeout(after time.Duration) {
+	self.requests.SetIdleTimeout(after)
 }
 
 func (self *Client) ObserveHTTP(observer req.Observer) {
@@ -190,7 +190,7 @@ func (self *Client) ObserveHTTP(observer req.Observer) {
 	}
 }
 
-func (self *Client) SystemPrompt() string {
+func (self *Client) GetSystemPrompt() string {
 	return self.instructions
 }
 
@@ -226,28 +226,28 @@ func encodeItem(item any) json.RawMessage {
 func (self *Client) Send(ctx context.Context, yield agent.Yield) (agent.Reply, error) {
 	reply, err := self.post(ctx, yield)
 	if err != nil {
-		self.history = append(self.history, reply.prose(isFinalFailure(err))...)
+		self.history = append(self.history, reply.buildProse(isFinalFailure(err))...)
 
 		return agent.Reply{}, err
 	}
 
 	self.history = append(self.history, reply.items...)
 
-	return agent.Reply{Calls: reply.calls(), Usage: reply.usage}, nil
+	return agent.Reply{Calls: reply.listCalls(), Usage: reply.usage}, nil
 }
 
-func (self *Client) observedRequests() *req.Client {
+func (self *Client) buildObservedRequests() *req.Client {
 	return req.NewObserved(asideTimeout, self.observer)
 }
 
 func (self *Client) post(ctx context.Context, yield agent.Yield) (reply, error) {
-	token, err := self.tokens.Token()
+	token, err := self.tokens.GetToken()
 	if err != nil {
 		return reply{}, err
 	}
 
-	stream, responseHeader, err := self.requests.Stream(ctx, self.URL, self.requestBody(), self.headers(token))
-	isUsageLimited := usageLimitReached(err)
+	stream, responseHeader, err := self.requests.Stream(ctx, self.URL, self.buildRequestBody(), self.buildHeaders(token))
+	isUsageLimited := isUsageLimitReached(err)
 	windows := self.recordUsageWindows(responseHeader, time.Now(), isUsageLimited)
 	if err != nil {
 		if isUsageLimited {
@@ -261,13 +261,13 @@ func (self *Client) post(ctx context.Context, yield agent.Yield) (reply, error) 
 	return readReply(stream, yield)
 }
 
-func usageLimitReached(err error) bool {
+func isUsageLimitReached(err error) bool {
 	refusal, isRefusal := errors.AsType[*req.StatusError](err)
 
 	return isRefusal && refusal.Code == "usage_limit_reached"
 }
 
-func (self *Client) settled() error {
+func (self *Client) checkSettings() error {
 	for _, setting := range []struct {
 		name  string
 		value string
@@ -287,7 +287,7 @@ func (self *Client) settled() error {
 	return nil
 }
 
-func (self *Client) serviceTier() string {
+func (self *Client) getServiceTier() string {
 	if self.IsFast {
 		return fastServiceTier
 	}
@@ -295,18 +295,18 @@ func (self *Client) serviceTier() string {
 	return ""
 }
 
-func (self *Client) requestBody() request {
+func (self *Client) buildRequestBody() request {
 	if self.isPromptInInput {
-		return self.requestFields("", self.promptedInput())
+		return self.buildRequestFields("", self.buildPromptedInput())
 	}
 
-	return self.requestFields(self.instructions, self.requestHistory.Prepare(self.history))
+	return self.buildRequestFields(self.instructions, self.requestHistory.Prepare(self.history))
 }
 
-func (self *Client) requestFields(instructions string, input []json.RawMessage) request {
+func (self *Client) buildRequestFields(instructions string, input []json.RawMessage) request {
 	return request{
 		Model:             self.Model,
-		ServiceTier:       self.serviceTier(),
+		ServiceTier:       self.getServiceTier(),
 		MaxOutputTokens:   self.MaxOutputTokens,
 		Store:             false,
 		Stream:            true,
@@ -321,7 +321,7 @@ func (self *Client) requestFields(instructions string, input []json.RawMessage) 
 	}
 }
 
-func (self *Client) promptedInput() []json.RawMessage {
+func (self *Client) buildPromptedInput() []json.RawMessage {
 	input := self.requestHistory.Prepare(self.history)
 	if self.instructions == "" {
 		return input
@@ -336,7 +336,7 @@ func (self *Client) promptedInput() []json.RawMessage {
 	return append([]json.RawMessage{prompt}, input...)
 }
 
-func (self *Client) headers(token Token) http.Header {
+func (self *Client) buildHeaders(token Token) http.Header {
 	header := self.headerSource(token)
 	for name, values := range self.extraHeader {
 		header[name] = slices.Clone(values)
@@ -345,8 +345,8 @@ func (self *Client) headers(token Token) http.Header {
 	return header
 }
 
-func (self *Client) codexHeaders(token Token) http.Header {
-	header := requestHeaders(token, self.session, routingHint(self.Model, self.serviceTier()))
+func (self *Client) buildCodexHeaders(token Token) http.Header {
+	header := buildRequestHeaders(token, self.session, formatRoutingHint(self.Model, self.getServiceTier()))
 	header.Set(excludeHeader, excludedFields)
 	header.Set(excludeStreamFieldsHeader, excludedStreamFields)
 
@@ -436,7 +436,7 @@ func encodeToolOutput(result agent.ToolCallResult) any {
 	return content
 }
 
-func sessionToken(id string) string {
+func deriveSessionToken(id string) string {
 	sum := sha256.Sum256([]byte(id))
 
 	return hex.EncodeToString(sum[:])

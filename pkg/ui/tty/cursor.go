@@ -11,7 +11,7 @@ const CursorQuery = "\x1b[6n"
 
 var cursorReport = regexp.MustCompile(`\x1b\[([0-9]+);[0-9]+R`)
 
-func CursorRow(input *os.File, output *os.File) int {
+func QueryCursorRow(input *os.File, output *os.File) int {
 	if !Is(input) || !Is(output) {
 		return 0
 	}

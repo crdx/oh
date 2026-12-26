@@ -51,7 +51,7 @@ func TestALoginPresentsWhereToAuthoriseAndTakesTheCallback(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	stored, err := auth.Load(CredentialsPath())
+	stored, err := auth.Load(GetCredentialsPath())
 	if err != nil {
 		t.Fatal(err)
 	}

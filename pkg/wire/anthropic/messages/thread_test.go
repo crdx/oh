@@ -132,7 +132,7 @@ func threadedClient(t *testing.T, server *httptest.Server) *Client {
 
 type staticToken struct{}
 
-func (staticToken) Token() (string, error) {
+func (staticToken) GetToken() (string, error) {
 	return "sk-ant-oat-fake", nil
 }
 

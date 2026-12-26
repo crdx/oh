@@ -47,7 +47,7 @@ func taskFlowShellTool(t *testing.T, manager *tasks.Manager) tool.Tool {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = workspace.Close() })
-	mode := caps.NewMode(caps.Unconfined())
+	mode := caps.NewMode(caps.GetUnconfined())
 	roots, err := shell.OpenRoots(t.TempDir(), t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -66,14 +66,14 @@ func taskFlowShellTool(t *testing.T, manager *tasks.Manager) tool.Tool {
 		t.Fatal(err)
 	}
 	t.Cleanup(state.Close)
-	shellTool := state.shell(nil, sandbox.Direct())
+	shellTool := state.buildShell(nil, sandbox.Direct())
 	isBackgroundable := true
-	tools, err := backgroundTools([]tool.Tool{shellTool, task.New(manager)}, backgroundOptions{
+	tools, err := buildBackgroundTools([]tool.Tool{shellTool, task.New(manager)}, backgroundOptions{
 		settings: config.Config{Tools: map[string]config.ToolConfig{"bash": {IsBackgroundable: &isBackgroundable}}},
 		manager:  manager,
 		isYolo:   true,
 		policyFor: func(name string) func(context.Context, string) (any, error) {
-			return taskPolicyFor(name, "", workspace.GetDir(), roots, state.access, mode, true)
+			return buildTaskPolicy(name, "", workspace.GetDir(), roots, state.access, mode, true)
 		},
 	})
 	if err != nil {
@@ -230,7 +230,7 @@ type taskFlowEventLoop struct {
 func taskFlowStartEventLoop(t *testing.T, app *App) *taskFlowEventLoop {
 	t.Helper()
 	controller, terminal := ptytest.OpenSized(t, interactiveColumns, interactiveRows)
-	restore, err := tty.Raw(terminal, terminal)
+	restore, err := tty.EnterRaw(terminal, terminal)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -255,26 +255,26 @@ func taskFlowStartEventLoop(t *testing.T, app *App) *taskFlowEventLoop {
 	})
 	go func() {
 		defer close(loop.exited)
-		interaction.Run(keyboard, app.nextRefresh, interaction.Handler{
-			GetTurnEvents: func() <-chan turn.Event { return app.currentTurn.Events() },
+		interaction.Run(keyboard, app.getNextRefresh, interaction.Handler{
+			GetTurnEvents: func() <-chan turn.Event { return app.currentTurn.GetEvents() },
 			OnKey: func(keypress key.Key) bool {
 				if keypress.Code == key.Rune && keypress.Value == 4 {
 					return false
 				}
-				return app.handleKeypressAndShowInput(app.inputLine, history, keypress)
+				return app.onKey(app.inputLine, history, keypress)
 			},
-			OnTurn: app.takeTurn,
-			OnTurnFinished: func() bool {
-				app.finish()
+			OnTurn: app.onTurn,
+			OnTurnEnd: func() bool {
+				app.onTurnEnd()
 				loop.finished <- struct{}{}
 				return true
 			},
-			TaskChanges: app.taskChanges(),
-			OnTasksChanged: func() {
-				app.tasksChanged()
+			TaskChanges: app.getTaskChanges(),
+			OnTaskChange: func() {
+				app.onTaskChange()
 				loop.taskListings <- app.tasks.List()
 			},
-			TaskActivity: app.taskActivity(),
+			TaskActivity: app.getTaskActivity(),
 			OnDraw:       func() {},
 		})
 	}()
@@ -354,8 +354,8 @@ func taskFlowNewApp(t *testing.T, manager *tasks.Manager, bash tool.Tool, turns 
 	}
 	stored := &taskFlowStoredSession{
 		directory: directory,
-		name:      writer.Name(),
-		path:      session.Dir(directory, writer.Name()),
+		name:      writer.GetName(),
+		path:      session.BuildDir(directory, writer.GetName()),
 		writer:    writer,
 		screen:    &screenOutput,
 	}
@@ -394,13 +394,13 @@ func taskFlowWaitForTaskOutput(t *testing.T, manager *tasks.Manager, id string, 
 	t.Helper()
 	deadline := time.Now().Add(10 * time.Second)
 	for time.Now().Before(deadline) {
-		snapshot, err := manager.Output(id)
+		snapshot, err := manager.GetOutput(id)
 		if err == nil && snapshot.Run == run && strings.Contains(snapshot.Output, contains) {
 			return
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	snapshot, err := manager.Output(id)
+	snapshot, err := manager.GetOutput(id)
 	t.Fatalf("task %s run %d did not produce %q: %+v, %v", id, run, contains, snapshot, err)
 }
 
@@ -471,7 +471,7 @@ func TestInProcessBackgroundAndForegroundShellCallsKeepTheirResultsAcrossResume(
 	}
 	loop.close()
 	stored := firstSession.read(t)
-	listing, wasRecorded := taskrecord.LastRecorded(stored.Events)
+	listing, wasRecorded := taskrecord.FindLastRecorded(stored.Events)
 	if !wasRecorded || len(listing) != 1 || listing[0].State != tasks.Done || listing[0].Output != "background-done" {
 		t.Fatalf("background result was not persisted: %+v", listing)
 	}
@@ -529,7 +529,7 @@ func TestInProcessANamedShellTaskStreamsRestartsAfterResumeAndCanBeDiscarded(t *
 	}
 	loop.close()
 	stored := firstSession.read(t)
-	listing, recorded := taskrecord.LastRecorded(stored.Events)
+	listing, recorded := taskrecord.FindLastRecorded(stored.Events)
 	if !recorded || len(listing) != 1 || listing[0].State != tasks.Done || listing[0].Invocation == nil || listing[0].Invocation.Arguments == "" {
 		t.Fatalf("completed task invocation was not persisted: %+v", listing)
 	}
@@ -542,7 +542,7 @@ func TestInProcessANamedShellTaskStreamsRestartsAfterResumeAndCanBeDiscarded(t *
 	resumedManager := tasks.New(t.Context())
 	defer resumedManager.Close()
 	resumedBash := taskFlowShellTool(t, resumedManager)
-	async.Bind(resumedBash, resumedBash.Schema())
+	async.Bind(resumedBash, resumedBash.GetSchema())
 	resumedApp, resumedProvider, _ := taskFlowNewApp(t, resumedManager, resumedBash, []taskFlowProviderTurn{
 		{calls: []agent.ToolCall{taskFlowCall("task", `{"action":"restart","name":"build"}`)}},
 		{say: "Restart requested."},

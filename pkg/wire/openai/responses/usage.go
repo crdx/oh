@@ -57,12 +57,12 @@ type additionalAccountUsage struct {
 }
 
 func (self *Client) ProbeUsage(ctx context.Context) (agent.UsageProbe, error) {
-	address, isAvailable := accountUsageAddress(self.URL)
+	address, isAvailable := resolveAccountUsageAddress(self.URL)
 	if !isAvailable {
 		return agent.UsageProbe{}, nil
 	}
 
-	token, err := self.tokens.Token()
+	token, err := self.tokens.GetToken()
 	if err != nil {
 		return agent.UsageProbe{}, err
 	}
@@ -72,33 +72,33 @@ func (self *Client) ProbeUsage(ctx context.Context) (agent.UsageProbe, error) {
 		AdditionalRateLimits []additionalAccountUsage `json:"additional_rate_limits"`
 	}
 
-	requestHeader := self.headers(token)
+	requestHeader := self.buildHeaders(token)
 	requestHeader.Del("Openai-Beta")
 	requestHeader.Del("Session-Id")
 	requestHeader.Del(excludeHeader)
 	requestHeader.Del(excludeStreamFieldsHeader)
-	header, err := self.observedRequests().GetWithHeaders(ctx, address, requestHeader, &payload)
+	header, err := self.buildObservedRequests().GetWithHeaders(ctx, address, requestHeader, &payload)
 	if err != nil {
 		return agent.UsageProbe{}, err
 	}
 
-	windows := accountUsageWindows(payload.RateLimit, "")
+	windows := buildAccountUsageWindows(payload.RateLimit, "")
 	for _, additionalLimit := range payload.AdditionalRateLimits {
 		scope := additionalLimit.NormalModelSlug
 		if scope == "" {
 			scope = additionalLimit.LimitName
 		}
-		windows = append(windows, accountUsageWindows(additionalLimit.RateLimit, strings.ToLower(scope))...)
+		windows = append(windows, buildAccountUsageWindows(additionalLimit.RateLimit, strings.ToLower(scope))...)
 	}
 
 	return agent.UsageProbe{
 		Windows:      windows,
-		Availability: usageAvailability(payload.RateLimit.IsAllowed),
-		RefreshAfter: req.CacheLifetime(header),
+		Availability: resolveUsageAvailability(payload.RateLimit.IsAllowed),
+		RefreshAfter: req.ParseCacheLifetime(header),
 	}, nil
 }
 
-func accountUsageWindows(limit accountUsageLimit, scope string) []agent.UsageWindow {
+func buildAccountUsageWindows(limit accountUsageLimit, scope string) []agent.UsageWindow {
 	var windows []agent.UsageWindow
 	for _, reportedWindow := range []*accountUsageWindow{limit.PrimaryWindow, limit.SecondaryWindow} {
 		if reportedWindow == nil || reportedWindow.WindowSeconds <= 0 {
@@ -124,7 +124,7 @@ func accountUsageWindows(limit accountUsageLimit, scope string) []agent.UsageWin
 	return windows
 }
 
-func usageAvailability(isAllowed *bool) agent.UsageAvailability {
+func resolveUsageAvailability(isAllowed *bool) agent.UsageAvailability {
 	switch {
 	case isAllowed == nil:
 		return agent.UsageAvailabilityUnknown
@@ -135,7 +135,7 @@ func usageAvailability(isAllowed *bool) agent.UsageAvailability {
 	}
 }
 
-func accountUsageAddress(turnAddress string) (string, bool) {
+func resolveAccountUsageAddress(turnAddress string) (string, bool) {
 	prefix, found := strings.CutSuffix(turnAddress, turnUsageSuffix)
 	if !found {
 		return "", false
@@ -145,7 +145,7 @@ func accountUsageAddress(turnAddress string) (string, bool) {
 }
 
 func (self *Client) IsAvailable() bool {
-	if _, isAvailable := accountUsageAddress(self.URL); isAvailable {
+	if _, isAvailable := resolveAccountUsageAddress(self.URL); isAvailable {
 		return true
 	}
 
@@ -155,8 +155,8 @@ func (self *Client) IsAvailable() bool {
 	return self.usageWindows != nil
 }
 
-func (self *Client) UsageWindows(ctx context.Context) ([]agent.UsageWindow, error) {
-	if windows := self.reportedUsageWindows(); windows != nil {
+func (self *Client) ReportUsageWindows(ctx context.Context) ([]agent.UsageWindow, error) {
+	if windows := self.getReportedUsageWindows(); windows != nil {
 		return windows, nil
 	}
 
@@ -165,7 +165,7 @@ func (self *Client) UsageWindows(ctx context.Context) ([]agent.UsageWindow, erro
 	return probe.Windows, err
 }
 
-func (self *Client) reportedUsageWindows() []agent.UsageWindow {
+func (self *Client) getReportedUsageWindows() []agent.UsageWindow {
 	self.usageMutex.Lock()
 	defer self.usageMutex.Unlock()
 
@@ -175,7 +175,7 @@ func (self *Client) reportedUsageWindows() []agent.UsageWindow {
 func (self *Client) recordUsageWindows(
 	header http.Header, now time.Time, isLimited bool,
 ) []agent.UsageWindow {
-	windows := usageWindows(header, now, isLimited)
+	windows := parseUsageWindows(header, now, isLimited)
 	if windows == nil {
 		return nil
 	}
@@ -188,12 +188,12 @@ func (self *Client) recordUsageWindows(
 	return slices.Clone(windows)
 }
 
-func usageWindows(header http.Header, now time.Time, isLimited bool) []agent.UsageWindow {
+func parseUsageWindows(header http.Header, now time.Time, isLimited bool) []agent.UsageWindow {
 	var windows []agent.UsageWindow
 
-	for _, bucket := range limitBuckets(header) {
+	for _, bucket := range listLimitBuckets(header) {
 		for _, part := range []string{primaryPart, secondaryPart} {
-			if window, ok := usageWindow(header, bucket, part, now); ok {
+			if window, ok := parseUsageWindow(header, bucket, part, now); ok {
 				window.IsLimited = isLimited && bucket.isActive
 				windows = append(windows, window)
 			}
@@ -203,8 +203,8 @@ func usageWindows(header http.Header, now time.Time, isLimited bool) []agent.Usa
 	return windows
 }
 
-func limitBuckets(header http.Header) []limitBucket {
-	activeLimit := activeLimitName(header)
+func listLimitBuckets(header http.Header) []limitBucket {
+	activeLimit := parseActiveLimitName(header)
 	var namedBuckets []string
 
 	for name := range header {
@@ -218,38 +218,38 @@ func limitBuckets(header http.Header) []limitBucket {
 
 	var buckets []limitBucket
 
-	if !activeLimitNamesBucket(activeLimit, namedBuckets) {
+	if !doesActiveLimitNameBucket(activeLimit, namedBuckets) {
 		buckets = append(buckets, limitBucket{prefix: headerPrefix, isActive: true})
 	}
 
 	for _, prefix := range namedBuckets {
 		buckets = append(buckets, limitBucket{
 			prefix:   prefix,
-			scope:    scopeName(header, prefix),
-			isActive: strings.EqualFold(activeLimit, bucketName(prefix)),
+			scope:    resolveScopeName(header, prefix),
+			isActive: strings.EqualFold(activeLimit, getBucketName(prefix)),
 		})
 	}
 
 	return buckets
 }
 
-func activeLimitName(header http.Header) string {
+func parseActiveLimitName(header http.Header) string {
 	activeLimit := strings.ToLower(strings.TrimSpace(header.Get(activeLimitHeader)))
 
 	return strings.TrimPrefix(activeLimit, activeLimitNamespace)
 }
 
-func activeLimitNamesBucket(activeLimit string, prefixes []string) bool {
+func doesActiveLimitNameBucket(activeLimit string, prefixes []string) bool {
 	return slices.ContainsFunc(prefixes, func(prefix string) bool {
-		return strings.EqualFold(activeLimit, bucketName(prefix))
+		return strings.EqualFold(activeLimit, getBucketName(prefix))
 	})
 }
 
-func bucketName(prefix string) string {
+func getBucketName(prefix string) string {
 	return strings.TrimPrefix(prefix, headerPrefix+"-")
 }
 
-func scopeName(header http.Header, prefix string) string {
+func resolveScopeName(header http.Header, prefix string) string {
 	if name := strings.TrimSpace(header.Get(prefix + limitNameSuffix)); name != "" {
 		return strings.ToLower(name)
 	}
@@ -257,7 +257,7 @@ func scopeName(header http.Header, prefix string) string {
 	return strings.ToLower(strings.TrimPrefix(prefix, headerPrefix+"-"))
 }
 
-func usageWindow(
+func parseUsageWindow(
 	header http.Header, bucket limitBucket, part string, now time.Time,
 ) (agent.UsageWindow, bool) {
 	usedPercentage, err := strconv.ParseFloat(header.Get(bucket.prefix+part+usedSuffix), 64)
@@ -273,12 +273,12 @@ func usageWindow(
 	return agent.UsageWindow{
 		Duration: time.Duration(minutes) * time.Minute,
 		Percent:  usedPercentage,
-		ResetsAt: resetTime(header, bucket.prefix+part, now),
+		ResetsAt: parseResetTime(header, bucket.prefix+part, now),
 		Scope:    bucket.scope,
 	}, true
 }
 
-func resetTime(header http.Header, prefix string, now time.Time) time.Time {
+func parseResetTime(header http.Header, prefix string, now time.Time) time.Time {
 	if at, err := strconv.ParseInt(header.Get(prefix+resetAtSuffix), 10, 64); err == nil && at > 0 {
 		return time.Unix(at, 0).UTC()
 	}

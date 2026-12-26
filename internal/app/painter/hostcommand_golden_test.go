@@ -18,10 +18,10 @@ func TestGoldenHostCommandCountdownUsesItsOwnTimeLimit(t *testing.T) {
 			fmt.Fprintf(&drawn, "limit %s, width %d\n", timeLimit, columns)
 			rows := RenderHostCommand("sleep 60", "begun", 12*time.Second, timeLimit, columns)
 			for _, row := range rows {
-				if got := style.Width(row); got > columns {
+				if got := style.MeasureWidth(row); got > columns {
 					t.Errorf("row width %d exceeds %d", got, columns)
 				}
-				drawn.WriteString(style.Plain(row))
+				drawn.WriteString(style.Strip(row))
 				drawn.WriteByte('\n')
 			}
 			drawn.WriteString("\n")

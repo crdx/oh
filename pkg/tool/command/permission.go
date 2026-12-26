@@ -14,28 +14,28 @@ func askFirst(ctx context.Context, declaration Declaration, arguments tool.Argum
 	if !declaration.MustAsk || options.Approve == nil {
 		return false, nil
 	}
-	request := protocol.Approval{Fields: argumentFields(declaration.Subject, arguments)}
+	request := protocol.Approval{Fields: listArgumentFields(declaration.Subject, arguments)}
 	if _, err := options.Approve(ctx, declaration.Name, request, declaration.ApprovalTimeout); err != nil {
 		return false, stop.NotRunFrom(ctx, err)
 	}
 	return true, nil
 }
 
-func argumentFields(subject string, arguments tool.Arguments) []protocol.Field {
-	schema := arguments.Schema()
+func listArgumentFields(subject string, arguments tool.Arguments) []protocol.Field {
+	schema := arguments.GetSchema()
 	var fields []protocol.Field
 	if parameter := schema.Find(subject); parameter != nil && arguments.IsPresent(subject) {
-		fields = append(fields, argumentField(arguments, *parameter))
+		fields = append(fields, buildArgumentField(arguments, *parameter))
 	}
 	for _, parameter := range schema {
 		if parameter.Name != subject && arguments.IsPresent(parameter.Name) {
-			fields = append(fields, argumentField(arguments, parameter))
+			fields = append(fields, buildArgumentField(arguments, parameter))
 		}
 	}
 	return fields
 }
 
-func argumentField(arguments tool.Arguments, parameter tool.Parameter) protocol.Field {
+func buildArgumentField(arguments tool.Arguments, parameter tool.Parameter) protocol.Field {
 	value := arguments.GetText(parameter.Name)
 	if parameter.Type == tool.TypeArray {
 		value = strings.Join(arguments.GetStrings(parameter.Name), ", ")

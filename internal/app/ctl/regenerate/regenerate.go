@@ -28,14 +28,14 @@ type inputOpts struct {
 
 func Run() error {
 	options := duckopt.MustBind[inputOpts](Usage, "$0")
-	return run(location.GetSessionsDir(), options.Sessions, console.Standard())
+	return run(location.GetSessionsDir(), options.Sessions, console.BuildStandard())
 }
 
 func run(directory string, sessions []string, output console.Output) error {
 	names := sessions
 	if len(names) == 0 {
 		var err error
-		if names, err = storedNames(directory); err != nil {
+		if names, err = listStoredNames(directory); err != nil {
 			return err
 		}
 	}
@@ -57,12 +57,12 @@ func run(directory string, sessions []string, output console.Output) error {
 		return fmt.Errorf("%d of %d could not be written", failures, len(names))
 	}
 
-	_, _ = fmt.Fprintln(output.Screen, style.Subtle(util.Plural(len(names), "transcript")+" written"))
+	_, _ = fmt.Fprintln(output.Screen, style.Subtle(util.Pluralise(len(names), "transcript")+" written"))
 	return nil
 }
 
-func storedNames(directory string) ([]string, error) {
-	entries, err := session.Entries(directory)
+func listStoredNames(directory string) ([]string, error) {
+	entries, err := session.ListEntries(directory)
 	if err != nil {
 		return nil, err
 	}

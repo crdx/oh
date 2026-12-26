@@ -83,7 +83,7 @@ func resume(file *os.File) (int, bool, error) {
 
 	next := max(found.next, 1)
 	if found.lastFrameStart >= 0 {
-		last, err := lastExchangeNumber(io.NewSectionReader(file, found.lastFrameStart, end-found.lastFrameStart))
+		last, err := findLastExchangeNumber(io.NewSectionReader(file, found.lastFrameStart, end-found.lastFrameStart))
 		if err != nil {
 			return 0, false, err
 		}
@@ -239,13 +239,13 @@ func discardWhole(reader *bufio.Reader, count int64) (bool, error) {
 	return true, nil
 }
 
-func trailer(next int) []byte {
+func encodeTrailer(next int) []byte {
 	frameBytes := binary.LittleEndian.AppendUint32(nil, trailerMagic)
 	frameBytes = binary.LittleEndian.AppendUint32(frameBytes, trailerPayloadBytes)
 	return binary.LittleEndian.AppendUint64(frameBytes, uint64(next)) //nolint:gosec // an exchange count
 }
 
-func lastExchangeNumber(source io.Reader) (int, error) {
+func findLastExchangeNumber(source io.Reader) (int, error) {
 	decoder, err := zstd.NewReader(
 		source,
 		zstd.WithDecoderConcurrency(1),

@@ -16,11 +16,11 @@ const (
 )
 
 func GetStateDir(parts ...string) string {
-	return resolve(StateDirVariable, xdg.StatePath, parts)
+	return resolve(StateDirVariable, xdg.BuildStatePath, parts)
 }
 
 func GetConfigDir(parts ...string) string {
-	return resolve(ConfigDirVariable, xdg.ConfigPath, parts)
+	return resolve(ConfigDirVariable, xdg.BuildConfigPath, parts)
 }
 
 func resolve(variable string, fallback func(...string) string, parts []string) string {

@@ -48,12 +48,12 @@ type historicalTaskCall struct {
 	askedName      string
 }
 
-func tasksNameTheCallsThatRanThem(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
+func addCallsToTasks(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
 	if len(lines) == 0 {
 		return lines, nil
 	}
 
-	capableTools, err := historicalTaskCapableTools(lines[0])
+	capableTools, err := listHistoricalTaskCapableTools(lines[0])
 	if err != nil {
 		return nil, err
 	}
@@ -61,12 +61,12 @@ func tasksNameTheCallsThatRanThem(lines []map[string]json.RawMessage) ([]map[str
 	calls := map[string]historicalTaskCall{}
 	for _, line := range lines[1:] {
 		err := with(line, func(event map[string]json.RawMessage) error {
-			id, hasID := historicalString(event["id"])
+			id, hasID := parseHistoricalString(event["id"])
 			if !hasID {
 				return nil
 			}
 
-			switch kind, _ := historicalString(event["kind"]); kind {
+			switch kind, _ := parseHistoricalString(event["kind"]); kind {
 			case historicalRequestKind:
 				calls[id] = historicalTaskCallOf(event)
 				delete(event, historicalIntroducesKey)
@@ -92,16 +92,16 @@ func tasksNameTheCallsThatRanThem(lines []map[string]json.RawMessage) ([]map[str
 
 func historicalTaskCallOf(request map[string]json.RawMessage) historicalTaskCall {
 	call := historicalTaskCall{}
-	call.toolName, _ = historicalString(request["name"])
-	call.introducedName, _ = historicalString(request[historicalIntroducesKey])
-	call.askedName, _ = historicalArgument(historicalArguments(request["arguments"]), historicalTaskNameArgument)
+	call.toolName, _ = parseHistoricalString(request["name"])
+	call.introducedName, _ = parseHistoricalString(request[historicalIntroducesKey])
+	call.askedName, _ = readHistoricalArgument(parseHistoricalArguments(request["arguments"]), historicalTaskNameArgument)
 
 	return call
 }
 
 func historicalTaskOf(call historicalTaskCall, result map[string]json.RawMessage, capableTools []string) string {
-	status, _ := historicalString(result["status"])
-	text, _ := historicalString(result["text"])
+	status, _ := parseHistoricalString(result["status"])
+	text, _ := parseHistoricalString(result["text"])
 	firstLine, _, _ := strings.Cut(text, "\n")
 
 	switch {
@@ -130,7 +130,7 @@ func historicalTaskOf(call historicalTaskCall, result map[string]json.RawMessage
 	return call.askedName
 }
 
-func historicalTaskCapableTools(head map[string]json.RawMessage) ([]string, error) {
+func listHistoricalTaskCapableTools(head map[string]json.RawMessage) ([]string, error) {
 	rawMeta, hasMeta := head["meta"]
 	if !hasMeta {
 		return nil, nil

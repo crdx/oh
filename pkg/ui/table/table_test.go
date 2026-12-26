@@ -18,7 +18,7 @@ func fixedTable() *Table {
 }
 
 func TestAFlexColumnTakesWhatTheOthersLeave(t *testing.T) {
-	got := fixedTable().Row([]string{"otter", "a title", "codex", "12"}, 40)
+	got := fixedTable().RenderRow([]string{"otter", "a title", "codex", "12"}, 40)
 	want := "otter       a title       codex       12"
 
 	if got != want {
@@ -30,7 +30,7 @@ func TestAFlexColumnTakesWhatTheOthersLeave(t *testing.T) {
 }
 
 func TestAColumnIsLeftOutOfANarrowTerminal(t *testing.T) {
-	got := fixedTable().Row([]string{"otter", "a title", "codex", "12"}, 39)
+	got := fixedTable().RenderRow([]string{"otter", "a title", "codex", "12"}, 39)
 
 	if strings.Contains(got, "codex") {
 		t.Errorf("expected the model to be left out, got %q", got)
@@ -41,7 +41,7 @@ func TestAColumnIsLeftOutOfANarrowTerminal(t *testing.T) {
 }
 
 func TestTheLeadingColumnsAreClippedRatherThanTheTrailingOnes(t *testing.T) {
-	got := fixedTable().Row([]string{"otter", "a very long title indeed", "codex", "12"}, 24)
+	got := fixedTable().RenderRow([]string{"otter", "a very long title indeed", "codex", "12"}, 24)
 
 	if !strings.HasSuffix(got, "  12") {
 		t.Errorf("expected the trailing column to survive, got %q", got)
@@ -49,14 +49,14 @@ func TestTheLeadingColumnsAreClippedRatherThanTheTrailingOnes(t *testing.T) {
 	if !strings.Contains(got, width.Ellipsis) {
 		t.Errorf("expected the leading columns to be elided, got %q", got)
 	}
-	if style.Width(got) > 24 {
-		t.Errorf("got %d cells, want no more than 24", style.Width(got))
+	if style.MeasureWidth(got) > 24 {
+		t.Errorf("got %d cells, want no more than 24", style.MeasureWidth(got))
 	}
 }
 
 func TestARowIsNeverPaddedPastItsLastColumn(t *testing.T) {
 	got := New(Column{Title: "Agent", Width: 10}, Column{Title: "Title", Width: 20}).
-		Row([]string{"otter", "a title"}, 0)
+		RenderRow([]string{"otter", "a title"}, 0)
 
 	if strings.HasSuffix(got, " ") {
 		t.Errorf("expected no trailing padding, got %q", got)
@@ -74,13 +74,13 @@ func TestColumnsWithoutAWidthAreSizedToTheirContent(t *testing.T) {
 
 	sized := New(Column{Title: "Status"}, Column{Title: "Agent"}).Fit(rows)
 
-	if got := sized.Header(0); got != "Status   Agent" {
+	if got := sized.RenderHeader(0); got != "Status   Agent" {
 		t.Errorf("got header %q", got)
 	}
-	if got := sized.Row(rows[0], 0); got != "running  otter" {
+	if got := sized.RenderRow(rows[0], 0); got != "running  otter" {
 		t.Errorf("got %q", got)
 	}
-	if got := sized.Row(rows[1], 0); got != "ended    a-much-longer-name" {
+	if got := sized.RenderRow(rows[1], 0); got != "ended    a-much-longer-name" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -91,7 +91,7 @@ func TestAColumnStyleIsAppliedToItsCellAlone(t *testing.T) {
 		Column{Title: "Identifier", Width: 12, Style: style.Subtle},
 	)
 
-	got := styled.Row([]string{"otter", "gpt-5.3"}, 0)
+	got := styled.RenderRow([]string{"otter", "gpt-5.3"}, 0)
 	if !strings.Contains(got, style.Subtle("gpt-5.3")) {
 		t.Errorf("expected the identifier to carry its style, got %q", got)
 	}
@@ -99,7 +99,7 @@ func TestAColumnStyleIsAppliedToItsCellAlone(t *testing.T) {
 		t.Errorf("expected the unstyled column to stay unstyled, got %q", got)
 	}
 
-	if got := styled.Header(0); strings.Contains(got, "\x1b") {
+	if got := styled.RenderHeader(0); strings.Contains(got, "\x1b") {
 		t.Errorf("expected the header to be unstyled, got %q", got)
 	}
 }
@@ -107,8 +107,8 @@ func TestAColumnStyleIsAppliedToItsCellAlone(t *testing.T) {
 func TestAnElidedStyledCellClosesItsStyle(t *testing.T) {
 	styled := New(Column{Title: "Identifier", Width: 20, Style: style.Subtle})
 
-	got := styled.Row([]string{"a-very-long-identifier"}, 8)
-	if !strings.HasSuffix(style.Plain(got), width.Ellipsis) {
+	got := styled.RenderRow([]string{"a-very-long-identifier"}, 8)
+	if !strings.HasSuffix(style.Strip(got), width.Ellipsis) {
 		t.Errorf("expected the cell to be elided, got %q", got)
 	}
 	if !strings.HasSuffix(got, "\x1b[0m") {

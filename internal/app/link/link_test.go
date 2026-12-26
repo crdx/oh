@@ -19,8 +19,8 @@ func TestURLLinkKeepsTheCompleteAddressVisible(t *testing.T) {
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	if style.Plain(got) != address {
-		t.Errorf("visible address is %q", style.Plain(got))
+	if style.Strip(got) != address {
+		t.Errorf("visible address is %q", style.Strip(got))
 	}
 }
 
@@ -43,8 +43,8 @@ func TestWebURLsAreLinkedOnlyForSupportedSchemes(t *testing.T) {
 		if wasRendered != test.shouldRender {
 			t.Errorf("%s: rendered=%t: %q", name, wasRendered, got)
 		}
-		if style.Plain(got) != "label" {
-			t.Errorf("%s: visible label = %q", name, style.Plain(got))
+		if style.Strip(got) != "label" {
+			t.Errorf("%s: visible label = %q", name, style.Strip(got))
 		}
 	}
 }
@@ -106,8 +106,8 @@ func TestAShortenedPathUsesItsCompleteSourceAsTheTarget(t *testing.T) {
 	if address := linkAddress(t, got); address.Path != filepath.ToSlash(path) {
 		t.Errorf("got address %q, want complete path %q", address, path)
 	}
-	if style.Plain(got) != shown {
-		t.Errorf("visible path is %q, want %q", style.Plain(got), shown)
+	if style.Strip(got) != shown {
+		t.Errorf("visible path is %q, want %q", style.Strip(got), shown)
 	}
 }
 
@@ -184,8 +184,8 @@ func TestPathsWithSpacesBecomeLinks(t *testing.T) {
 	if addresses[1].Path != filepath.ToSlash(absolutePath) || addresses[1].Fragment != "12:3" {
 		t.Errorf("second address is %q", addresses[1])
 	}
-	if style.Plain(got) != text {
-		t.Errorf("visible text is %q, want %q", style.Plain(got), text)
+	if style.Strip(got) != text {
+		t.Errorf("visible text is %q, want %q", style.Strip(got), text)
 	}
 }
 
@@ -206,8 +206,8 @@ func TestAPathSpanningThreeSpacesLinksButOneSpanningFourDoesNot(t *testing.T) {
 			t.Errorf("a path spanning four spaces was linked in %q", spanned)
 		}
 	}
-	if style.Plain(spanned) != "read notes/one two three four five.md now" {
-		t.Errorf("visible text is %q", style.Plain(spanned))
+	if style.Strip(spanned) != "read notes/one two three four five.md now" {
+		t.Errorf("visible text is %q", style.Strip(spanned))
 	}
 }
 
@@ -226,7 +226,7 @@ func TestAParagraphProbesEachPathLikeWordAFixedNumberOfTimes(t *testing.T) {
 	}
 
 	probes := 0
-	Remembering(func() {
+	RememberDuring(func() {
 		Render(strings.Join(parts, " "), Roots{Workspace: workspace})
 		probes = len(existenceMemory.existences)
 	})
@@ -256,8 +256,8 @@ func TestAWebAddressClosingASentenceLinksToTheAddressAlone(t *testing.T) {
 	if len(addresses) != 1 || addresses[0].String() != address {
 		t.Errorf("got addresses %q, want only %q", addresses, address)
 	}
-	if style.Plain(got) != text {
-		t.Errorf("visible text is %q, want %q", style.Plain(got), text)
+	if style.Strip(got) != text {
+		t.Errorf("visible text is %q, want %q", style.Strip(got), text)
 	}
 	if want := "Trellis is at " + RenderURL(address, address) + "."; got != want {
 		t.Errorf("got %q, want %q", got, want)
@@ -329,7 +329,7 @@ func TestAddressesLeaveOutTheirClosingPunctuation(t *testing.T) {
 		{text: "$(curl -s https://example.test/a)", address: "https://example.test/a"},
 		{text: "at `https://example.test/a`", address: "https://example.test/a"},
 	} {
-		found := Addresses(test.text)
+		found := FindAddresses(test.text)
 		if len(found) != 1 || test.text[found[0].Begin:found[0].End] != test.address {
 			t.Errorf("%q: got %v, want %q", test.text, found, test.address)
 		}
@@ -548,7 +548,7 @@ func stripEscapes(text string) string {
 
 	for i := 0; i < len(text); {
 		if text[i] == '\x1b' {
-			i = escapeEnd(text, i)
+			i = findEscapeEnd(text, i)
 			continue
 		}
 		plain.WriteByte(text[i])
@@ -569,8 +569,8 @@ func TestTheScratchAliasLinksToTheHostScratchAlias(t *testing.T) {
 	if address.Path != filepath.ToSlash(path) {
 		t.Errorf("linked %q, want %q", address.Path, path)
 	}
-	if style.Plain(got) != "read "+text {
-		t.Errorf("visible text is %q, want the compact scratch path", style.Plain(got))
+	if style.Strip(got) != "read "+text {
+		t.Errorf("visible text is %q, want the compact scratch path", style.Strip(got))
 	}
 }
 
@@ -584,8 +584,8 @@ func TestAPathUnderTheModelsOwnTmpLinksToTheScratchItMapsTo(t *testing.T) {
 	if address.Path != filepath.ToSlash(path) {
 		t.Errorf("linked %q, want %q", address.Path, path)
 	}
-	if style.Plain(got) != "see /tmp/zoom-on.png for it" {
-		t.Errorf("visible text is %q, want the path as the model wrote it", style.Plain(got))
+	if style.Strip(got) != "see /tmp/zoom-on.png for it" {
+		t.Errorf("visible text is %q, want the path as the model wrote it", style.Strip(got))
 	}
 }
 
@@ -604,7 +604,7 @@ func TestAPathUnderTmpIsTakenAsTheHostsOwnWhereNoScratchStandsForIt(t *testing.T
 
 	got := Render("read "+path, Roots{})
 
-	if !strings.Contains(got, openPrefix) || style.Plain(got) != "read "+path {
+	if !strings.Contains(got, openPrefix) || style.Strip(got) != "read "+path {
 		t.Errorf("got %q, want the host's own path linked", got)
 	}
 }
@@ -615,7 +615,7 @@ func TestAPathOutsideTmpIsStillFoundUnderTheWorkspace(t *testing.T) {
 
 	got := Render("read notes.md", Roots{Workspace: workspace, Scratch: t.TempDir()})
 
-	if style.Plain(got) != "read notes.md" || !strings.Contains(got, openPrefix) {
+	if style.Strip(got) != "read notes.md" || !strings.Contains(got, openPrefix) {
 		t.Errorf("got %q, want the workspace path linked", got)
 	}
 }

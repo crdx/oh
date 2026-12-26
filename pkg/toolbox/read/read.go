@@ -63,15 +63,15 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 			Name:        "read",
 			Description: "read a text or image file",
 			Schema: tool.Schema{
-				tool.String("path", "file"),
-				tool.Integer("offset", "first line, 1-indexed").Optional(),
-				tool.Integer("limit", "max lines").Optional(),
+				tool.DeclareString("path", "file"),
+				tool.DeclareInteger("offset", "first line, 1-indexed").MakeOptional(),
+				tool.DeclareInteger("limit", "max lines").MakeOptional(),
 			},
 		},
 		Describe,
 	).
-		State(file.FileReadState, restoreReadState).
-		Focuses(focus).
+		DeclareState(file.FileReadState, restoreReadState).
+		Focuses(chooseFocus).
 		IsEmbarrassinglyParallel().
 		Run(func(ctx context.Context, args Args) (tool.ToolCallResult, error) {
 			if ctx.Err() != nil {
@@ -79,10 +79,10 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 			}
 			result, err := exec(ctx, root, args)
 			if err != nil {
-				return result, stop.ErrorFrom(ctx, "the read", err)
+				return result, stop.BuildErrorFrom(ctx, "the read", err)
 			}
 			if ctx.Err() != nil {
-				failure := stop.Error(ctx, "the read")
+				failure := stop.BuildError(ctx, "the read")
 				result.Output = stop.Report(result.Output, failure)
 				return result, failure
 			}
@@ -91,30 +91,30 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 }
 
 func Describe(args Args) tool.CallRendering {
-	lineRange := span(args.Offset, args.Limit)
+	lineRange := formatSpan(args.Offset, args.Limit)
 	rendering := tool.CallRendering{
 		Kind:      "read",
 		Subject:   args.Path,
 		Qualifier: lineRange,
 		PathLine:  lineRange,
 	}
-	if _, isSkill := skillNameFromPath(args.Path); isSkill {
+	if _, isSkill := parseSkillName(args.Path); isSkill {
 		rendering.Kind = "skill"
 	}
 
 	return rendering
 }
 
-func focus(rendering tool.CallRendering) string {
+func chooseFocus(rendering tool.CallRendering) string {
 	if rendering.Kind == "skill" {
-		name, _ := skillNameFromPath(rendering.Subject)
+		name, _ := parseSkillName(rendering.Subject)
 		return name
 	}
 
 	return filepath.Base(rendering.Subject)
 }
 
-func skillNameFromPath(path string) (string, bool) {
+func parseSkillName(path string) (string, bool) {
 	if filepath.Base(path) != "SKILL.md" {
 		return "", false
 	}
@@ -127,7 +127,7 @@ func skillNameFromPath(path string) (string, bool) {
 	return filepath.Base(directory), true
 }
 
-func span(offset int, limit int) string {
+func formatSpan(offset int, limit int) string {
 	switch {
 	case offset > 0 && limit > 0:
 		end := offset + limit - 1
@@ -157,7 +157,7 @@ func exec(ctx context.Context, root *file.Root, args Args) (tool.ToolCallResult,
 	loadedFile, err := load(root, name)
 	metrics := tool.ToolCallMetrics{Kind: tool.MetricRead, Bytes: loadedFile.size}
 	if errors.Is(err, errFileTooLarge) {
-		return oversizedResult(ctx, root, name, args, loadedFile.mediaType, metrics)
+		return buildOversizedResult(ctx, root, name, args, loadedFile.mediaType, metrics)
 	}
 	if err != nil {
 		return tool.ToolCallResult{}, readFailure(args.Path, err)
@@ -174,11 +174,11 @@ func exec(ctx context.Context, root *file.Root, args Args) (tool.ToolCallResult,
 		}
 
 		metrics.Kind = tool.MetricImage
-		if width, height, ok := imageutil.Dimensions(data); ok {
+		if width, height, ok := imageutil.ReadDimensions(data); ok {
 			metrics.EstimatedTokens = util.EstimateImageTokenCount(imageutil.Fit(width, height))
 		}
 
-		return successfulResult(
+		return buildSuccessfulResult(
 			args.Path,
 			data,
 			fmt.Sprintf("%s, %s", mediaType, util.FormatBytes(len(data), bytePrecision)),
@@ -188,14 +188,14 @@ func exec(ctx context.Context, root *file.Root, args Args) (tool.ToolCallResult,
 	}
 
 	if isBinary(data) {
-		return tool.ToolCallResult{}, binaryFailure(args.Path)
+		return tool.ToolCallResult{}, buildBinaryFailure(args.Path)
 	}
 
-	lines := strutil.Lines(string(data))
+	lines := strutil.SplitLines(string(data))
 	metrics.Lines = int64(len(lines))
 
 	if args.Offset <= 0 && args.Limit <= 0 {
-		result := successfulResult(args.Path, data, string(data), tool.Image{}, metrics)
+		result := buildSuccessfulResult(args.Path, data, string(data), tool.Image{}, metrics)
 		result.FileLines = tool.FileLines{First: 1, Total: len(lines)}
 		return result, nil
 	}
@@ -205,7 +205,7 @@ func exec(ctx context.Context, root *file.Root, args Args) (tool.ToolCallResult,
 		start = args.Offset - 1
 	}
 	if len(lines) == 0 {
-		return successfulResult(args.Path, data, "", tool.Image{}, metrics), nil
+		return buildSuccessfulResult(args.Path, data, "", tool.Image{}, metrics), nil
 	}
 	if start >= len(lines) {
 		return tool.ToolCallResult{Metrics: metrics}, fmt.Errorf(
@@ -221,12 +221,12 @@ func exec(ctx context.Context, root *file.Root, args Args) (tool.ToolCallResult,
 	output := strings.Join(lines[start:end], "\n")
 	metrics.Lines = int64(end - start)
 	metrics.Bytes = int64(len(output))
-	result := successfulResult(args.Path, data, output, tool.Image{}, metrics)
+	result := buildSuccessfulResult(args.Path, data, output, tool.Image{}, metrics)
 	result.FileLines = tool.FileLines{First: start + 1, Total: len(lines)}
 	return result, nil
 }
 
-func oversizedResult(
+func buildOversizedResult(
 	ctx context.Context,
 	root *file.Root,
 	name string,
@@ -258,7 +258,7 @@ func oversizedResult(
 	metrics.Lines = loadedRange.selectedLines
 	metrics.Bytes = int64(len(loadedRange.output))
 	snapshot := file.ReadSnapshot{Path: args.Path, Hash: loadedRange.contentHash}
-	result := successfulSnapshotResult(snapshot, loadedRange.output, tool.Image{}, metrics)
+	result := buildSuccessfulSnapshotResult(snapshot, loadedRange.output, tool.Image{}, metrics)
 	result.FileLines = tool.FileLines{First: max(args.Offset, 1), Total: int(loadedRange.totalLines)}
 	return result, nil
 }
@@ -298,7 +298,7 @@ func loadRange(ctx context.Context, root *file.Root, name string, args Args) (lo
 		}
 		if probedBytes < binaryProbeBytes {
 			if isBinary(fragment[:min(len(fragment), binaryProbeBytes-probedBytes)]) {
-				return loadedRange{}, binaryFailure(args.Path)
+				return loadedRange{}, buildBinaryFailure(args.Path)
 			}
 			probedBytes += len(fragment)
 		}
@@ -352,7 +352,7 @@ func loadRange(ctx context.Context, root *file.Root, name string, args Args) (lo
 	return result, nil
 }
 
-func binaryFailure(path string) error {
+func buildBinaryFailure(path string) error {
 	return fmt.Errorf("%s: %w", path, errBinaryFile)
 }
 
@@ -397,17 +397,17 @@ func load(root *file.Root, name string) (loadedFile, error) {
 	return loadedFile{data: data, mediaType: mediaType, size: int64(len(data))}, nil
 }
 
-func successfulResult(
+func buildSuccessfulResult(
 	path string,
 	data []byte,
 	output string,
 	image tool.Image,
 	metrics tool.ToolCallMetrics,
 ) tool.ToolCallResult {
-	return successfulSnapshotResult(file.NewReadSnapshot(path, data), output, image, metrics)
+	return buildSuccessfulSnapshotResult(file.NewReadSnapshot(path, data), output, image, metrics)
 }
 
-func successfulSnapshotResult(
+func buildSuccessfulSnapshotResult(
 	snapshot file.ReadSnapshot,
 	output string,
 	image tool.Image,

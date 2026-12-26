@@ -16,8 +16,8 @@ func TestArgvRejectsCommandsThatWouldNeedAShell(t *testing.T) {
 		{"/usr/bin/printf", "bad\x00argument"},
 	} {
 		for name, runner := range map[string]sandbox.ArgvRunner{
-			"DirectArgv":     sandbox.DirectArgv(),
-			"UnconfinedArgv": sandbox.UnconfinedArgv(),
+			"BuildDirectArgv":     sandbox.BuildDirectArgv(),
+			"BuildUnconfinedArgv": sandbox.BuildUnconfinedArgv(),
 		} {
 			if _, err := runner.RunArgv(t.Context(), t.TempDir(), arguments, sandbox.Policy{}); err == nil {
 				t.Errorf("%s accepted arguments %q", name, arguments)
@@ -27,7 +27,7 @@ func TestArgvRejectsCommandsThatWouldNeedAShell(t *testing.T) {
 }
 
 func TestArgvRefusesUnconfinedExecution(t *testing.T) {
-	_, err := sandbox.DirectArgv().RunArgv(
+	_, err := sandbox.BuildDirectArgv().RunArgv(
 		t.Context(), t.TempDir(), []string{"/usr/bin/true"}, sandbox.Policy{Yolo: true},
 	)
 	if err == nil || !strings.Contains(err.Error(), "unconfined") {
@@ -45,7 +45,7 @@ func TestUnconfinedArgvRunsInTheUmweltUserNamespace(t *testing.T) {
 		t.Skipf("readlink is unavailable: %v", err)
 	}
 
-	result, err := sandbox.UnconfinedArgv().RunArgv(
+	result, err := sandbox.BuildUnconfinedArgv().RunArgv(
 		t.Context(), t.TempDir(), []string{readlink, "/proc/self/ns/user", "`x`; $HOME"}, sandbox.Policy{},
 	)
 	if err != nil {

@@ -6,9 +6,9 @@ import (
 )
 
 func TestSectionGroupsEntriesInFirstAppearanceOrder(t *testing.T) {
-	group := section("Actions",
+	group := buildSection("Actions",
 		when("Tab", "Draft", "Complete"),
-		key("Escape", "Close"),
+		buildKey("Escape", "Close"),
 		when("Tab", "List", "Select"),
 		when("^X", "", "Unavailable"),
 	)

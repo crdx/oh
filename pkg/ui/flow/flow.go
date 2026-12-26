@@ -7,11 +7,11 @@ import (
 )
 
 func Join(parts []string, separator string) string {
-	return strings.Join(nonEmpty(parts), separator)
+	return strings.Join(dropEmpty(parts), separator)
 }
 
-func Rows(parts []string, separator string, columns int) []string {
-	parts = nonEmpty(parts)
+func WrapRows(parts []string, separator string, columns int) []string {
+	parts = dropEmpty(parts)
 	if columns <= 0 {
 		if len(parts) == 0 {
 			return nil
@@ -42,7 +42,7 @@ func Rows(parts []string, separator string, columns int) []string {
 	return rows
 }
 
-func nonEmpty(parts []string) []string {
+func dropEmpty(parts []string) []string {
 	var result []string
 	for _, part := range parts {
 		if part != "" {

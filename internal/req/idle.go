@@ -17,10 +17,10 @@ type IdleError struct {
 }
 
 func (self *IdleError) Error() string {
-	return fmt.Sprintf(streamIdle, util.CompactDuration(self.After))
+	return fmt.Sprintf(streamIdle, util.FormatCompactDuration(self.After))
 }
 
-func (*IdleError) Retriable() bool { return true }
+func (*IdleError) CanRetry() bool { return true }
 
 func (*IdleError) RetryAfter() time.Duration { return 0 }
 
@@ -44,7 +44,7 @@ func newIdleWatchdog(
 		every:      every,
 		now:        now,
 		cancel:     cancel,
-		quietSince: util.WallClock(now()),
+		quietSince: util.StripMonotonic(now()),
 	}
 
 	watchdog.arm()
@@ -63,7 +63,7 @@ func (self *idleWatchdog) check() {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	silence := util.WallClock(self.now()).Sub(self.quietSince)
+	silence := util.StripMonotonic(self.now()).Sub(self.quietSince)
 	if silence < self.after {
 		self.timer.Reset(min(self.after-silence, self.every))
 
@@ -83,7 +83,7 @@ func (self *idleWatchdog) extend() {
 	defer self.mutex.Unlock()
 
 	if !self.hasExpired {
-		self.quietSince = util.WallClock(self.now())
+		self.quietSince = util.StripMonotonic(self.now())
 	}
 }
 

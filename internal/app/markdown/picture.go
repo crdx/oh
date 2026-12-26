@@ -6,12 +6,12 @@ import (
 	"github.com/yuin/goldmark/ast"
 )
 
-func (self *renderer) picture(node ast.Node) bool {
+func (self *renderer) renderPicture(node ast.Node) bool {
 	if self.pictures == nil {
 		return false
 	}
 
-	picture, isSolePicture := self.solePicture(node)
+	picture, isSolePicture := self.findSolePicture(node)
 	if !isSolePicture {
 		return false
 	}
@@ -26,7 +26,7 @@ func (self *renderer) picture(node ast.Node) bool {
 	return true
 }
 
-func (self *renderer) solePicture(node ast.Node) (*ast.Image, bool) {
+func (self *renderer) findSolePicture(node ast.Node) (*ast.Image, bool) {
 	var picture *ast.Image
 
 	for child := node.FirstChild(); child != nil; child = child.NextSibling() {
@@ -39,7 +39,7 @@ func (self *renderer) solePicture(node ast.Node) (*ast.Image, bool) {
 			picture = child
 
 		case *ast.Text:
-			if strings.TrimSpace(self.text(child)) != "" {
+			if strings.TrimSpace(self.resolveText(child)) != "" {
 				return nil, false
 			}
 

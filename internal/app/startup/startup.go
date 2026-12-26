@@ -21,7 +21,7 @@ func NewTiming() *Timing {
 	return &Timing{startedAt: time.Now()}
 }
 
-func (self *Timing) Elapsed() time.Duration {
+func (self *Timing) MeasureElapsed() time.Duration {
 	return time.Since(self.startedAt)
 }
 
@@ -88,10 +88,10 @@ func RenderBanner(elapsedTime time.Duration, wasResumed bool, info Info, columns
 		return ""
 	}
 
-	emoji := session.Emoji(info.Session)
+	emoji := session.GetEmoji(info.Session)
 	heading := renderHeading(elapsedTime, info, false)
 	bannerRoom := columns - bannerLeftPadding - sizedEmojiCells - bannerGap
-	if emoji == "" || !isTextSizingSupported || style.Width(heading) > bannerRoom {
+	if emoji == "" || !isTextSizingSupported || style.MeasureWidth(heading) > bannerRoom {
 		return renderSentence(elapsedTime, info)
 	}
 
@@ -99,7 +99,7 @@ func RenderBanner(elapsedTime time.Duration, wasResumed bool, info Info, columns
 	indent := "\x1b[" + strconv.Itoa(bannerLeftPadding+sizedEmojiCells) + "C" + strings.Repeat(" ", bannerGap)
 	details := width.Wrap(renderDetails(info, "", ""), bannerRoom)
 
-	return leftPadding + sizedEmoji(emoji) + style.Subtle(strings.Repeat(" ", bannerGap)) + heading +
+	return leftPadding + sizeEmoji(emoji) + style.Subtle(strings.Repeat(" ", bannerGap)) + heading +
 		"\n" + indent + strings.Join(details, "\n"+indent)
 }
 
@@ -113,11 +113,11 @@ func renderHeading(elapsedTime time.Duration, info Info, shouldIncludeEmoji bool
 	_, _ = line.WriteString(style.Subtle("Agent"))
 	if info.Session != "" {
 		_, _ = line.WriteString(style.Subtle(" ") + style.Normal(info.Session))
-		if emoji := session.Emoji(info.Session); shouldIncludeEmoji && emoji != "" {
+		if emoji := session.GetEmoji(info.Session); shouldIncludeEmoji && emoji != "" {
 			_, _ = line.WriteString(style.Subtle(" ") + style.Normal(emoji))
 		}
 	}
-	_, _ = line.WriteString(style.Subtle(" ready in ") + startupDuration(elapsedTime))
+	_, _ = line.WriteString(style.Subtle(" ready in ") + formatStartupDuration(elapsedTime))
 	if !info.ReadyAt.IsZero() {
 		_, _ = line.WriteString(style.Subtle(" on ") + style.Normal(info.ReadyAt.Format(longDateLayout)))
 	}
@@ -132,11 +132,11 @@ func renderDetails(info Info, introduction string, conclusion string) string {
 	}
 	skillCount := info.ProjectSkills + info.GlobalSkills
 	_, _ = line.WriteString(style.Normal(strconv.Itoa(skillCount)))
-	_, _ = line.WriteString(style.Subtle(" "+util.PluralNoun(skillCount, "skill")+" ") + style.Accent(startupDetailsSeparator) + style.Subtle(" "))
+	_, _ = line.WriteString(style.Subtle(" "+util.PluraliseNoun(skillCount, "skill")+" ") + style.Accent(startupDetailsSeparator) + style.Subtle(" "))
 	_, _ = line.WriteString(style.Normal(strconv.Itoa(info.Snippets)))
-	_, _ = line.WriteString(style.Subtle(" "+util.PluralNoun(info.Snippets, "snippet")+" ") + style.Accent(startupDetailsSeparator) + style.Subtle(" "))
-	_, _ = line.WriteString(startupContextTokens(info))
-	sources := configSources(info)
+	_, _ = line.WriteString(style.Subtle(" "+util.PluraliseNoun(info.Snippets, "snippet")+" ") + style.Accent(startupDetailsSeparator) + style.Subtle(" "))
+	_, _ = line.WriteString(formatStartupContextTokens(info))
+	sources := listConfigSources(info)
 	if len(sources) == 0 {
 		_, _ = line.WriteString(style.Subtle(" context" + conclusion))
 		return line.String()
@@ -157,7 +157,7 @@ func renderDetails(info Info, introduction string, conclusion string) string {
 	return line.String()
 }
 
-func configSources(info Info) []LocalConfig {
+func listConfigSources(info Info) []LocalConfig {
 	var sources []LocalConfig
 	if info.LocalConfig != nil && info.LocalConfig.Name != "" {
 		sources = append(sources, *info.LocalConfig)
@@ -168,21 +168,21 @@ func configSources(info Info) []LocalConfig {
 	return sources
 }
 
-func sizedEmoji(emoji string) string {
+func sizeEmoji(emoji string) string {
 	return textSizingPrefix + textSizingMetadata + ";" + emoji + "\x1b\\"
 }
 
-func startupDuration(elapsedTime time.Duration) string {
+func formatStartupDuration(elapsedTime time.Duration) string {
 	var field startupLine
-	field.quantity(timeTaken(elapsedTime), false)
+	field.writeQuantity(formatTimeTaken(elapsedTime), false)
 	return field.String()
 }
 
-func startupContextTokens(info Info) string {
+func formatStartupContextTokens(info Info) string {
 	bytes := info.PromptBytes + info.ToolBytes
 
 	var field startupLine
-	field.quantity(util.FormatEstimatedTokens(util.EstimateTokenCount(bytes)), false)
+	field.writeQuantity(util.FormatEstimatedTokens(util.EstimateTokenCount(bytes)), false)
 	return field.String()
 }
 
@@ -190,18 +190,18 @@ type startupLine struct {
 	strings.Builder
 }
 
-func (self *startupLine) dim(text string) {
+func (self *startupLine) writeDim(text string) {
 	_, _ = self.WriteString(style.Subtle(text))
 }
 
-func (self *startupLine) normal(text string) {
+func (self *startupLine) writeNormal(text string) {
 	_, _ = self.WriteString(style.Normal(text))
 }
 
-func (self *startupLine) quantity(text string, isUnitNormal bool) {
+func (self *startupLine) writeQuantity(text string, isUnitNormal bool) {
 	numberStart := 0
 	if strings.HasPrefix(text, "~") {
-		self.dim("~")
+		self.writeDim("~")
 		numberStart++
 	}
 
@@ -211,19 +211,19 @@ func (self *startupLine) quantity(text string, isUnitNormal bool) {
 	}
 
 	if at == numberStart {
-		self.dim(text[numberStart:])
+		self.writeDim(text[numberStart:])
 		return
 	}
 	if isUnitNormal {
-		self.normal(text[numberStart:])
+		self.writeNormal(text[numberStart:])
 		return
 	}
 
-	self.normal(text[numberStart:at])
-	self.dim(text[at:])
+	self.writeNormal(text[numberStart:at])
+	self.writeDim(text[at:])
 }
 
-func timeTaken(elapsedTime time.Duration) string {
+func formatTimeTaken(elapsedTime time.Duration) string {
 	if elapsedTime < time.Millisecond {
 		return elapsedTime.Round(time.Microsecond).String()
 	}

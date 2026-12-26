@@ -90,14 +90,14 @@ func NewIndexWith(directory string, getDeniedPaths func() []string, list Lister,
 	}
 }
 
-func (self *Index) Listing() *Listing {
+func (self *Index) GetListing() *Listing {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
 	return self.listing
 }
 
-func (self *Index) Refresh(announceChange func()) {
+func (self *Index) Refresh(onChange func()) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -111,10 +111,10 @@ func (self *Index) Refresh(announceChange func()) {
 		deniedPaths = self.getDeniedPaths()
 	}
 
-	go self.refresh(deniedPaths, announceChange)
+	go self.refresh(deniedPaths, onChange)
 }
 
-func (self *Index) refresh(deniedPaths []string, announceChange func()) {
+func (self *Index) refresh(deniedPaths []string, onChange func()) {
 	ctx, cancel := context.WithTimeout(context.Background(), listingTimeout)
 	defer cancel()
 
@@ -129,7 +129,7 @@ func (self *Index) refresh(deniedPaths []string, announceChange func()) {
 	self.isListing = false
 	self.mutex.Unlock()
 
-	announceChange()
+	onChange()
 }
 
 func ListFiles(ctx context.Context, directory string, deniedPaths []string) ([]string, bool, error) {
@@ -177,7 +177,7 @@ func listFiles(ctx context.Context, directory string, deniedPaths []string, isIn
 	}
 	var deniedRelativePaths []string
 	for _, entry := range deniedPaths {
-		if relative, isInside := pathutil.RelativeTo(pathutil.Canonicalise(directory), pathutil.Canonicalise(entry)); isInside {
+		if relative, isInside := pathutil.ResolveRelativeTo(pathutil.Canonicalise(directory), pathutil.Canonicalise(entry)); isInside {
 			deniedRelativePaths = append(deniedRelativePaths, filepath.ToSlash(relative))
 		}
 	}

@@ -9,12 +9,12 @@ import (
 )
 
 type Tool interface {
-	Name() string
-	Description() string
-	Schema() Schema
-	Revision() string
-	Concurrent() bool
-	StateKey() string
+	GetName() string
+	GetDescription() string
+	GetSchema() Schema
+	GetRevision() string
+	IsConcurrent() bool
+	GetStateKey() string
 	Render(arguments string) (CallRendering, bool)
 	Parse(arguments string) (ToolCall, error)
 	Restore(state json.RawMessage) error
@@ -69,8 +69,8 @@ func StartsInBackground(subject Tool) bool {
 }
 
 type ToolCall interface {
-	Rendering() CallRendering
-	TimeLimit() time.Duration
+	GetRendering() CallRendering
+	GetTimeLimit() time.Duration
 	Exec(ctx context.Context) (ToolCallResult, error)
 }
 
@@ -135,7 +135,7 @@ func GetMetrics(output string) ToolCallMetrics {
 
 	return ToolCallMetrics{
 		Kind:  MetricOutput,
-		Lines: int64(len(strutil.Lines(output))),
+		Lines: int64(len(strutil.SplitLines(output))),
 		Bytes: bytes,
 	}
 }

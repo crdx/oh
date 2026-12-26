@@ -24,8 +24,8 @@ func TestCompactDurationDropsAnEmptySmallerUnit(t *testing.T) {
 	}
 
 	for took, want := range cases {
-		if got := util.CompactDuration(took); got != want {
-			t.Errorf("CompactDuration(%s) = %q, want %q", took, got, want)
+		if got := util.FormatCompactDuration(took); got != want {
+			t.Errorf("FormatCompactDuration(%s) = %q, want %q", took, got, want)
 		}
 	}
 }
@@ -40,8 +40,8 @@ func TestCoarseDurationUsesCompactUnits(t *testing.T) {
 	}
 
 	for elapsed, want := range cases {
-		if got := util.CoarseDuration(elapsed); got != want {
-			t.Errorf("CoarseDuration(%s) = %q, want %q", elapsed, got, want)
+		if got := util.FormatCoarseDuration(elapsed); got != want {
+			t.Errorf("FormatCoarseDuration(%s) = %q, want %q", elapsed, got, want)
 		}
 	}
 }
@@ -57,8 +57,8 @@ func TestAgoNamesTheMostRecentMomentAsNow(t *testing.T) {
 	}
 
 	for elapsed, want := range cases {
-		if got := util.Ago(time.Now().Add(-elapsed)); got != want {
-			t.Errorf("Ago(%s ago) = %q, want %q", elapsed, got, want)
+		if got := util.FormatAgo(time.Now().Add(-elapsed)); got != want {
+			t.Errorf("FormatAgo(%s ago) = %q, want %q", elapsed, got, want)
 		}
 	}
 }

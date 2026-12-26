@@ -24,9 +24,9 @@ var namedKeys = map[string]string{
 	"ctrl+left":    "\x1b[1;5D",
 	"home":         "\x1b[H",
 	"end":          "\x1b[F",
-	"ctrl+.":       kittyKey('.', controlModifier),
-	"ctrl+,":       kittyKey(',', controlModifier),
-	"ctrl+shift+s": kittyKey('s', controlModifier+shiftModifier),
+	"ctrl+.":       encodeKittyKey('.', controlModifier),
+	"ctrl+,":       encodeKittyKey(',', controlModifier),
+	"ctrl+shift+s": encodeKittyKey('s', controlModifier+shiftModifier),
 }
 
 const (
@@ -34,7 +34,7 @@ const (
 	controlModifier = 4
 )
 
-func kittyKey(key rune, modifiers int) string {
+func encodeKittyKey(key rune, modifiers int) string {
 	return fmt.Sprintf("\x1b[%d;%du", key, 1+modifiers)
 }
 
@@ -60,13 +60,13 @@ func encodeKeys(keys []string) ([]string, error) {
 			}
 		}
 
-		return nil, fmt.Errorf("%w %s: name one of %s, or ctrl+ and a letter", errUnknownKey, key, keyNames())
+		return nil, fmt.Errorf("%w %s: name one of %s, or ctrl+ and a letter", errUnknownKey, key, formatKeyNames())
 	}
 
 	return sequences, nil
 }
 
-func keyNames() string {
+func formatKeyNames() string {
 	names := make([]string, 0, len(namedKeys))
 	for name := range namedKeys {
 		names = append(names, "<"+name+">")

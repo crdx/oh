@@ -33,5 +33,5 @@ func JoinPipedPrompt(prompt string, pipedPrompt string) string {
 		return JoinPrompt(prompt, pipedPrompt)
 	}
 
-	return JoinPrompt(prompt, edit.FencedCodeBlock(pipedPrompt))
+	return JoinPrompt(prompt, edit.FenceCodeBlock(pipedPrompt))
 }

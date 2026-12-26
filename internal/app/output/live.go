@@ -34,7 +34,7 @@ func (self *Screen) DrawArrivingAnswer(rows []width.ScreenRow, settledRows int) 
 }
 
 func (self *Screen) DrawArrivingReasoning(rows []string, settledRows int) bool {
-	return self.draw(width.HardRows(rows), settledRows, ReasoningGroup)
+	return self.draw(width.BuildHardRows(rows), settledRows, ReasoningGroup)
 }
 
 func (self *Screen) DiscardLive() bool {
@@ -48,7 +48,7 @@ func (self *Screen) DiscardLive() bool {
 	}
 
 	self.live = liveRegion{}
-	self.changed()
+	self.requestPaint()
 
 	return true
 }
@@ -68,7 +68,7 @@ func (self *Screen) draw(rows []width.ScreenRow, settledRows int, group Group) b
 
 		if !self.live.isStarted {
 			self.live = liveRegion{}
-			self.changed()
+			self.requestPaint()
 			return true
 		}
 
@@ -87,7 +87,7 @@ func (self *Screen) draw(rows []width.ScreenRow, settledRows int, group Group) b
 	self.live.rows = rows
 	self.live.settledRows = min(max(settledRows, 0), len(rows))
 	self.live.lastGroup = group
-	self.changed()
+	self.requestPaint()
 
 	return true
 }
@@ -96,10 +96,10 @@ func (self *Screen) hasLiveRegion() bool {
 	return len(self.blocks) > 0 || len(self.live.rows) > 0
 }
 
-func (self *Screen) liveContent() ([]width.ScreenRow, Group, Group, []blockSpan) {
+func (self *Screen) renderLiveContent() ([]width.ScreenRow, Group, Group, []blockSpan) {
 	if len(self.blocks) > 0 {
 		rows, firstGroup, lastGroup, spans := renderGroupedBlocksWithSpans(self.blocks, self.columns, self.grouping)
-		return width.HardRows(rows), firstGroup, lastGroup, spans
+		return width.BuildHardRows(rows), firstGroup, lastGroup, spans
 	}
 
 	return self.live.rows, self.live.firstGroup, self.live.lastGroup, nil
@@ -112,14 +112,14 @@ func (self *Screen) seal() {
 		return
 	}
 
-	rows, firstGroup, lastGroup, _ := self.liveContent()
+	rows, firstGroup, lastGroup, _ := self.renderLiveContent()
 	rest := rows[min(len(self.live.committedRows), len(rows)):]
 
 	switch {
 	case !self.live.isStarted:
 		self.begin(firstGroup)
 	case len(self.live.committedRows) > 0 && len(rest) > 0:
-		self.newline()
+		self.breakLine()
 	}
 
 	self.writeRows(rest)
@@ -140,7 +140,7 @@ func (self *Screen) commit(rows []width.ScreenRow, firstGroup Group) {
 	}
 
 	if len(self.live.committedRows) > 0 {
-		self.newline()
+		self.breakLine()
 	}
 
 	self.writeRows(rows)
@@ -151,13 +151,13 @@ func (self *Screen) begin(next Group) {
 	self.makeRoomFor(next)
 
 	if self.isMidLine {
-		self.newline()
+		self.breakLine()
 	}
 
 	self.openPendingLine()
 }
 
-func (self *Screen) blankRowsBefore(isBlankOwed bool) int {
+func (self *Screen) countBlankRowsBefore(isBlankOwed bool) int {
 	if !isBlankOwed || !self.hasPrinted {
 		return 0
 	}
@@ -170,16 +170,16 @@ func (self *Screen) blankRowsBefore(isBlankOwed bool) int {
 	return max(0, apart-newlines)
 }
 
-func (self *Screen) liveGap(firstGroup Group) int {
-	return self.blankRowsBefore(self.isBlankOwed || !self.grouping.runsOn(self.lastGroup, firstGroup))
+func (self *Screen) countLiveGap(firstGroup Group) int {
+	return self.countBlankRowsBefore(self.isBlankOwed || !self.grouping.runsOn(self.lastGroup, firstGroup))
 }
 
-func (self *Screen) liveFrameRows(room int) []width.ScreenRow {
+func (self *Screen) renderLiveFrameRows(room int) []width.ScreenRow {
 	if !self.hasLiveRegion() {
 		return nil
 	}
 
-	rows, firstGroup, _, spans := self.liveContent()
+	rows, firstGroup, _, spans := self.renderLiveContent()
 
 	if padding := self.live.height - len(rows); padding > 0 {
 		rows = append(slices.Clone(rows), make([]width.ScreenRow, padding)...)
@@ -190,13 +190,13 @@ func (self *Screen) liveFrameRows(room int) []width.ScreenRow {
 	visible := rows[committedCount:]
 	gap := 0
 	if !self.live.isStarted {
-		gap = self.liveGap(firstGroup)
+		gap = self.countLiveGap(firstGroup)
 	}
 
 	if room >= 0 && gap+len(visible) > room {
-		visibleSettledRows := visible[:max(0, self.settledLiveRows(spans)-committedCount)]
+		visibleSettledRows := visible[:max(0, self.countSettledLiveRows(spans)-committedCount)]
 		owedRows := max(0, len(visible)-room)
-		overflow := endingOnARow(visibleSettledRows, min(len(visibleSettledRows), owedRows))
+		overflow := findRowEnding(visibleSettledRows, min(len(visibleSettledRows), owedRows))
 		if overflow > 0 || (len(self.blocks) == 0 && owedRows <= len(visibleSettledRows)) {
 			self.commit(visible[:overflow], firstGroup)
 			committedCount += overflow
@@ -206,11 +206,11 @@ func (self *Screen) liveFrameRows(room int) []width.ScreenRow {
 	}
 
 	if len(self.blocks) > 0 {
-		return self.windowedBlocks(visible, spansAfter(spans, committedCount), gap, room)
+		return self.windowBlocks(visible, dropCommittedSpans(spans, committedCount), gap, room)
 	}
 
 	if room >= 0 && gap+len(visible) > room {
-		visible = self.windowed(visible, gap, room, false)
+		visible = self.windowRows(visible, gap, room, false)
 		gap = 0
 	}
 
@@ -225,7 +225,7 @@ func (self *Screen) liveFrameRows(room int) []width.ScreenRow {
 	return frameRows
 }
 
-func (self *Screen) settledLiveRows(spans []blockSpan) int {
+func (self *Screen) countSettledLiveRows(spans []blockSpan) int {
 	if len(self.blocks) == 0 {
 		return self.live.settledRows
 	}
@@ -233,7 +233,7 @@ func (self *Screen) settledLiveRows(spans []blockSpan) int {
 	return spans[0].settledRows
 }
 
-func spansAfter(spans []blockSpan, committedCount int) []blockSpan {
+func dropCommittedSpans(spans []blockSpan, committedCount int) []blockSpan {
 	if committedCount == 0 {
 		return spans
 	}
@@ -258,7 +258,7 @@ func spansAfter(spans []blockSpan, committedCount int) []blockSpan {
 	return remainingSpans
 }
 
-func endingOnARow(rows []width.ScreenRow, count int) int {
+func findRowEnding(rows []width.ScreenRow, count int) int {
 	for at := count; at <= len(rows); at++ {
 		if at == 0 || rows[at-1].Text != "" {
 			return at
@@ -274,7 +274,7 @@ func endingOnARow(rows []width.ScreenRow, count int) int {
 	return 0
 }
 
-func (self *Screen) windowedBlocks(rows []width.ScreenRow, spans []blockSpan, gap int, room int) []width.ScreenRow {
+func (self *Screen) windowBlocks(rows []width.ScreenRow, spans []blockSpan, gap int, room int) []width.ScreenRow {
 	if room < 0 || gap+len(rows) <= room {
 		return append(make([]width.ScreenRow, gap), rows...)
 	}
@@ -287,7 +287,7 @@ func (self *Screen) windowedBlocks(rows []width.ScreenRow, spans []blockSpan, ga
 	}
 	if len(active) < 2 {
 		shouldKeepBottomPadding := len(active) == 1 && spans[active[0]].keepsBottomPadding
-		return self.windowed(rows, gap, room, shouldKeepBottomPadding)
+		return self.windowRows(rows, gap, room, shouldKeepBottomPadding)
 	}
 	if room <= len(active) {
 		return self.summariseCrowdedBlocks(rows, spans, active, room)
@@ -407,20 +407,20 @@ func (self *Screen) summariseCrowdedBlocks(rows []width.ScreenRow, spans []block
 			hiddenRows += len(blockRows) + span.gap
 			continue
 		}
-		shownRows := self.crowdedBlock(blockRows, budgets[index], span)
+		shownRows := self.crowdBlock(blockRows, budgets[index], span)
 		visible = append(visible, shownRows...)
 		if span.group == ToolGroup {
 			hiddenRows += len(blockRows) - len(shownRows)
 		}
 	}
 	if hiddenBlocks > 0 && len(visible) < room {
-		visible = append(visible, width.ScreenRow{Text: self.hiddenBlocksNotice(hiddenBlocks, hiddenRows)})
+		visible = append(visible, width.ScreenRow{Text: self.formatHiddenBlocksNotice(hiddenBlocks, hiddenRows)})
 	}
 
 	return visible
 }
 
-func (self *Screen) crowdedBlock(rows []width.ScreenRow, room int, span blockSpan) []width.ScreenRow {
+func (self *Screen) crowdBlock(rows []width.ScreenRow, room int, span blockSpan) []width.ScreenRow {
 	if room == 1 {
 		return self.windowBlock(rows, room, span)
 	}
@@ -433,8 +433,8 @@ func (self *Screen) crowdedBlock(rows []width.ScreenRow, room int, span blockSpa
 	return shownRows
 }
 
-func (self *Screen) childHiddenRowsNotice(hiddenRows int, span blockSpan) string {
-	notice := self.hiddenRowsNotice(hiddenRows)
+func (self *Screen) formatChildHiddenRowsNotice(hiddenRows int, span blockSpan) string {
+	notice := self.formatHiddenRowsNotice(hiddenRows)
 	if span.framer != nil {
 		return span.framer.FrameHiddenNotice(notice, self.columns)
 	}
@@ -462,7 +462,7 @@ func (self *Screen) windowBlock(rows []width.ScreenRow, room int, span blockSpan
 		if span.group == ToolGroup {
 			return rows[:1]
 		}
-		return []width.ScreenRow{{Text: self.childHiddenRowsNotice(len(rows), span)}}
+		return []width.ScreenRow{{Text: self.formatChildHiddenRowsNotice(len(rows), span)}}
 	}
 
 	head := min(2, max(0, room-2))
@@ -472,7 +472,7 @@ func (self *Screen) windowBlock(rows []width.ScreenRow, room int, span blockSpan
 	tail := room - head - 1
 	shownTail := withVisiblePictureTransmissions(rows[head:], rows[len(rows)-tail:])
 	visible := append([]width.ScreenRow{}, rows[:head]...)
-	visible = append(visible, width.ScreenRow{Text: self.childHiddenRowsNotice(len(rows)-head-tail, span)})
+	visible = append(visible, width.ScreenRow{Text: self.formatChildHiddenRowsNotice(len(rows)-head-tail, span)})
 
 	return append(visible, shownTail...)
 }
@@ -501,7 +501,7 @@ func (self *Screen) windowPriorityRows(rows []width.ScreenRow, room int, priorit
 	for index := 0; index < len(rows); {
 		if !isSelected[index] {
 			if !hasNotice {
-				visible = append(visible, width.ScreenRow{Text: self.hiddenRowsNotice(hiddenRows)})
+				visible = append(visible, width.ScreenRow{Text: self.formatHiddenRowsNotice(hiddenRows)})
 				hasNotice = true
 			}
 			index++
@@ -518,7 +518,7 @@ func (self *Screen) windowPriorityRows(rows []width.ScreenRow, room int, priorit
 	return visible
 }
 
-func (self *Screen) windowed(rows []width.ScreenRow, gap int, room int, shouldKeepBottomPadding bool) []width.ScreenRow {
+func (self *Screen) windowRows(rows []width.ScreenRow, gap int, room int, shouldKeepBottomPadding bool) []width.ScreenRow {
 	withGap := func(visible []width.ScreenRow) []width.ScreenRow {
 		return append(make([]width.ScreenRow, gap), visible...)
 	}
@@ -548,7 +548,7 @@ func (self *Screen) windowed(rows []width.ScreenRow, gap int, room int, shouldKe
 
 	hiddenRows := rows[:len(rows)-room+1]
 	shownRows := withVisiblePictureTransmissions(rows, rows[len(hiddenRows):])
-	visible := append([]width.ScreenRow{{Text: self.hiddenRowsNotice(len(hiddenRows))}}, shownRows...)
+	visible := append([]width.ScreenRow{{Text: self.formatHiddenRowsNotice(len(hiddenRows))}}, shownRows...)
 
 	return withGap(visible)
 }
@@ -558,7 +558,7 @@ func withVisiblePictureTransmissions(rows []width.ScreenRow, shownRows []width.S
 		return shownRows
 	}
 
-	prefix := graphics.HiddenPictureTransmissions(width.Texts(rows[:len(rows)-len(shownRows)]), width.Texts(shownRows))
+	prefix := graphics.CollectHiddenPictureTransmissions(width.ListTexts(rows[:len(rows)-len(shownRows)]), width.ListTexts(shownRows))
 	if prefix == "" {
 		return shownRows
 	}
@@ -571,7 +571,7 @@ func withVisiblePictureTransmissions(rows []width.ScreenRow, shownRows []width.S
 
 func withoutTrailingBlankRows(rows []width.ScreenRow) []width.ScreenRow {
 	end := len(rows)
-	for end > 0 && strings.TrimSpace(style.Plain(rows[end-1].Text)) == "" {
+	for end > 0 && strings.TrimSpace(style.Strip(rows[end-1].Text)) == "" {
 		end--
 	}
 
@@ -595,7 +595,7 @@ type frameLayout struct {
 	cursorColumn int
 }
 
-func (self *Screen) changed() {
+func (self *Screen) requestPaint() {
 	if !self.canRepaint {
 		return
 	}
@@ -617,14 +617,14 @@ func (self *Screen) compose() frameLayout {
 		if self.hasLiveRegion() {
 			gap = apart - 1
 		} else {
-			gap = self.blankRowsBefore(true)
+			gap = self.countBlankRowsBefore(true)
 		}
 	}
 
 	liveRoom := -1
 	if self.lines > 0 {
 		if len(footerRows) > 0 {
-			room := self.footerRoom()
+			room := self.measureFooterRoom()
 			if len(footerRows)+gap > room {
 				gap = 0
 			}
@@ -634,9 +634,9 @@ func (self *Screen) compose() frameLayout {
 		liveRoom = max(0, self.lines-len(footerRows)-gap)
 	}
 
-	liveRows := self.liveFrameRows(liveRoom)
+	liveRows := self.renderLiveFrameRows(liveRoom)
 	if len(liveRows) == 0 && self.hasLiveRegion() {
-		gap = min(gap, self.blankRowsBefore(true))
+		gap = min(gap, self.countBlankRowsBefore(true))
 	}
 
 	rows := make([]width.ScreenRow, 0, len(liveRows)+gap+len(footerRows))
@@ -649,12 +649,12 @@ func (self *Screen) compose() frameLayout {
 
 		last := len(rows) - 1
 
-		return frameLayout{rows: rows, cursorRow: last, cursorColumn: style.Width(rows[last].Text)}
+		return frameLayout{rows: rows, cursorRow: last, cursorColumn: style.MeasureWidth(rows[last].Text)}
 	}
 
 	rows = append(rows, make([]width.ScreenRow, gap)...)
 	cursorRow := len(rows) + footerCursorRow
-	rows = append(rows, width.HardRows(footerRows)...)
+	rows = append(rows, width.BuildHardRows(footerRows)...)
 
 	return frameLayout{rows: rows, cursorRow: cursorRow, cursorColumn: self.input.cursorColumn}
 }
@@ -673,7 +673,7 @@ func (self *Screen) paint() {
 	self.owedSoftBreaks = nil
 
 	if len(self.canvas.rows) == 0 && len(layout.rows) == 0 {
-		self.append(owedRows(sealedText, softBreaks, !self.canvas.isMidRow && isFromMidLine))
+		self.append(buildOwedRows(sealedText, softBreaks, !self.canvas.isMidRow && isFromMidLine))
 		return
 	}
 
@@ -696,7 +696,7 @@ func (self *Screen) paint() {
 		isFromMidLine = true
 	}
 
-	committedRows, hasTrailingNewline := owedRows(sealedText, softBreaks, isFromMidLine)
+	committedRows, hasTrailingNewline := buildOwedRows(sealedText, softBreaks, isFromMidLine)
 	rows := withSoftBreaksThatRunOn(slices.Concat(committedRows, layout.rows))
 	committedRows = rows[:len(committedRows)]
 	layout.rows = rows[len(committedRows):]
@@ -747,7 +747,7 @@ func (self *Screen) paint() {
 		}
 
 		out.WriteString(rows[at].Text)
-		if self.columns <= 0 || style.Width(rows[at].Text) < self.columns {
+		if self.columns <= 0 || style.MeasureWidth(rows[at].Text) < self.columns {
 			out.WriteString(eraseRow)
 		}
 
@@ -772,7 +772,7 @@ func (self *Screen) paint() {
 		self.drawOverlay(&out)
 	}
 	out.WriteString(self.closeFrame())
-	self.raw(out.String())
+	self.emitRaw(out.String())
 }
 
 func withSoftBreaksThatRunOn(rows []width.ScreenRow) []width.ScreenRow {
@@ -784,10 +784,10 @@ func withSoftBreaksThatRunOn(rows []width.ScreenRow) []width.ScreenRow {
 }
 
 func runsOn(previous width.ScreenRow, row width.ScreenRow) bool {
-	return previous.HasSoftBreak && style.Width(row.Text) > 0
+	return previous.HasSoftBreak && style.MeasureWidth(row.Text) > 0
 }
 
-func owedRows(sealedText string, softBreaks []int, isFromMidLine bool) ([]width.ScreenRow, bool) {
+func buildOwedRows(sealedText string, softBreaks []int, isFromMidLine bool) ([]width.ScreenRow, bool) {
 	shift := 0
 	if isFromMidLine && strings.HasPrefix(sealedText, "\n") {
 		sealedText = sealedText[1:]
@@ -795,7 +795,7 @@ func owedRows(sealedText string, softBreaks []int, isFromMidLine bool) ([]width.
 	}
 
 	texts, hasTrailingNewline := rowsOf(sealedText)
-	rows := width.HardRows(texts)
+	rows := width.BuildHardRows(texts)
 
 	for _, at := range softBreaks {
 		if at -= shift; at >= 0 && at < len(rows) {
@@ -825,7 +825,7 @@ func (self *Screen) landAfter(committedRows []width.ScreenRow, row int, rowsOnSc
 		last := len(committedRows) - 1
 		out.WriteString(moveBetween(row, last))
 		out.WriteString("\r")
-		out.WriteString(moveRight(style.Width(committedRows[last].Text)))
+		out.WriteString(moveRight(style.MeasureWidth(committedRows[last].Text)))
 		self.canvas = canvas{isMidRow: true}
 	}
 
@@ -862,7 +862,7 @@ func (self *Screen) append(rows []width.ScreenRow, hasTrailingNewline bool) {
 	}
 
 	self.rememberAppend(rows, hasTrailingNewline)
-	self.raw(out.String())
+	self.emitRaw(out.String())
 	self.canvas = canvas{isMidRow: !hasTrailingNewline}
 }
 
@@ -884,7 +884,7 @@ func moveBetween(from int, to int) string {
 	case to < from:
 		return moveUp(from - to)
 	case to > from:
-		return ansi.Down(to - from)
+		return ansi.MoveDown(to - from)
 	default:
 		return ""
 	}

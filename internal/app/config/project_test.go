@@ -47,7 +47,7 @@ func (self projectFixture) load(settings ...string) Config {
 		{Path: filepath.Join(workspace, "oh.toml"), IsOverride: true},
 	}
 	for _, setting := range settings {
-		sources = append(sources, CommandLineSetting(workspace, setting))
+		sources = append(sources, BuildCommandLineSetting(workspace, setting))
 	}
 	config, err := LoadSources(sources...)
 	if err != nil {
@@ -62,7 +62,7 @@ func TestAProjectToolIsWithheldUntilItIsApproved(t *testing.T) {
 	project := newProject(t, "[tool.mine]\ndescription = \"x\"\ncommand = \"true\"\n", deployTool)
 	settings := project.load()
 
-	if got := settings.CustomToolNames(); !slices.Equal(got, []string{"mine"}) {
+	if got := settings.ListCustomToolNames(); !slices.Equal(got, []string{"mine"}) {
 		t.Errorf("got tools %q before approval", got)
 	}
 	if _, _, err := settings.ParseCaps("rxa"); err != nil {
@@ -72,10 +72,10 @@ func TestAProjectToolIsWithheldUntilItIsApproved(t *testing.T) {
 	if len(request.Tools) != 1 || request.Tools[0].Name != "deploy" || request.Tools[0].Command != "./scripts/deploy.sh" {
 		t.Fatalf("got request %+v", request.Tools)
 	}
-	if got := settings.WithApproval(request).CustomToolNames(); !slices.Equal(got, []string{"deploy", "mine"}) {
+	if got := settings.WithApproval(request).ListCustomToolNames(); !slices.Equal(got, []string{"deploy", "mine"}) {
 		t.Errorf("got tools %q after approval", got)
 	}
-	if got := project.load("tool.deploy.enabled=false"); len(got.WithApproval(request).CustomToolNames()) != 1 {
+	if got := project.load("tool.deploy.enabled=false"); len(got.WithApproval(request).ListCustomToolNames()) != 1 {
 		t.Error("the command line could not turn off a project tool")
 	}
 }

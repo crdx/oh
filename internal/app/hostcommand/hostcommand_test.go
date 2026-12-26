@@ -163,7 +163,7 @@ func TestAnInterruptedCommandTellsTheModelWhatItPrintedBeforeItWasStopped(t *tes
 	}
 	result.StoppedAfter = 4 * time.Second
 
-	notice, isSaid := hostcommand.Notice(hostcommand.RanEvent(result))
+	notice, isSaid := hostcommand.FormatNotice(hostcommand.BuildRanEvent(result))
 	if !isSaid {
 		t.Fatal("expected the notice to be said")
 	}
@@ -213,7 +213,7 @@ func TestANoticeOpensBySayingWhetherTheCommandFinished(t *testing.T) {
 
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			notice, isSaid := hostcommand.Notice(hostcommand.RanEvent(test.result))
+			notice, isSaid := hostcommand.FormatNotice(hostcommand.BuildRanEvent(test.result))
 			if !isSaid {
 				t.Fatal("expected the notice to be said")
 			}
@@ -225,7 +225,7 @@ func TestANoticeOpensBySayingWhetherTheCommandFinished(t *testing.T) {
 }
 
 func TestANoticeQuotesTheCommandAndWhatItPrinted(t *testing.T) {
-	notice, isSaid := hostcommand.Notice(hostcommand.RanEvent(hostcommand.Result{
+	notice, isSaid := hostcommand.FormatNotice(hostcommand.BuildRanEvent(hostcommand.Result{
 		Command: "git status --short",
 		Output:  " M README.md\n",
 	}))
@@ -254,7 +254,7 @@ func TestANoticeQuotesTheCommandAndWhatItPrinted(t *testing.T) {
 }
 
 func TestANoticeSaysSoWhenACommandPrintedNothing(t *testing.T) {
-	notice, isSaid := hostcommand.Notice(hostcommand.RanEvent(hostcommand.Result{Command: "touch notes.txt"}))
+	notice, isSaid := hostcommand.FormatNotice(hostcommand.BuildRanEvent(hostcommand.Result{Command: "touch notes.txt"}))
 	if !isSaid {
 		t.Fatal("expected the notice to be said")
 	}
@@ -274,7 +274,7 @@ func TestANoticeSaysSoWhenACommandPrintedNothing(t *testing.T) {
 }
 
 func TestANoticeLengthensAFenceTheOutputWouldClose(t *testing.T) {
-	notice, isSaid := hostcommand.Notice(hostcommand.RanEvent(hostcommand.Result{
+	notice, isSaid := hostcommand.FormatNotice(hostcommand.BuildRanEvent(hostcommand.Result{
 		Command: "cat README.md",
 		Output:  "```go\nfmt.Println()\n```\n",
 	}))
@@ -295,7 +295,7 @@ func TestANoticeLengthensAFenceTheOutputWouldClose(t *testing.T) {
 }
 
 func TestANoticeGivesAMultiLineCommandAContinuationPrompt(t *testing.T) {
-	notice, isSaid := hostcommand.Notice(hostcommand.RanEvent(hostcommand.Result{
+	notice, isSaid := hostcommand.FormatNotice(hostcommand.BuildRanEvent(hostcommand.Result{
 		Command: "cat <<EOF\nhello\nEOF\n",
 		Output:  "hello\n",
 	}))
@@ -340,7 +340,7 @@ func TestANoticeNamesHowACommandEnded(t *testing.T) {
 
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			notice, isSaid := hostcommand.Notice(hostcommand.RanEvent(test.result))
+			notice, isSaid := hostcommand.FormatNotice(hostcommand.BuildRanEvent(test.result))
 			if !isSaid {
 				t.Fatal("expected the notice to be said")
 			}
@@ -353,11 +353,11 @@ func TestANoticeNamesHowACommandEnded(t *testing.T) {
 
 func TestAnEventWithoutACommandSaysNothing(t *testing.T) {
 	for name, event := range map[string]agent.Event{
-		"no command": hostcommand.RanEvent(hostcommand.Result{Output: "orphaned"}),
+		"no command": hostcommand.BuildRanEvent(hostcommand.Result{Output: "orphaned"}),
 		"no state":   {Kind: hostcommand.Ran},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if notice, isSaid := hostcommand.Notice(event); isSaid {
+			if notice, isSaid := hostcommand.FormatNotice(event); isSaid {
 				t.Errorf("got notice %q", notice)
 			}
 		})
@@ -370,11 +370,11 @@ func TestOnlyACommandTheUserStoppedIsStoppedByTheUser(t *testing.T) {
 		want  bool
 	}{
 		"stopped by the user": {
-			event: hostcommand.RanEvent(hostcommand.Result{Command: "git push", IsStoppedByUser: true}),
+			event: hostcommand.BuildRanEvent(hostcommand.Result{Command: "git push", IsStoppedByUser: true}),
 			want:  true,
 		},
 		"stopped at its limit": {
-			event: hostcommand.RanEvent(hostcommand.Result{Command: "sleep 600", StoppedAfter: hostcommand.DefaultTimeLimit}),
+			event: hostcommand.BuildRanEvent(hostcommand.Result{Command: "sleep 600", StoppedAfter: hostcommand.DefaultTimeLimit}),
 		},
 		"no state": {event: agent.Event{Kind: hostcommand.Ran}},
 	} {
@@ -387,7 +387,7 @@ func TestOnlyACommandTheUserStoppedIsStoppedByTheUser(t *testing.T) {
 }
 
 func TestAnEventCarriesTheCommandAsItsName(t *testing.T) {
-	event := hostcommand.RanEvent(hostcommand.Result{Command: "ls", Output: "readme\n"})
+	event := hostcommand.BuildRanEvent(hostcommand.Result{Command: "ls", Output: "readme\n"})
 	if event.Kind != hostcommand.Ran || event.Name != "ls" {
 		t.Errorf("got event %+v", event)
 	}
@@ -401,7 +401,7 @@ func TestWhatACommandPrintsCanBeReadWhileItRuns(t *testing.T) {
 
 	go func() {
 		for {
-			if line := output.LatestLine(); line != "" {
+			if line := output.FindLatestLine(); line != "" {
 				seen <- line
 				stop()
 				return
@@ -439,7 +439,7 @@ func TestTheLatestLineIsTheLastOneThatSaysSomething(t *testing.T) {
 			if _, err := output.Write([]byte(test.written)); err != nil {
 				t.Fatal(err)
 			}
-			if line := output.LatestLine(); line != test.want {
+			if line := output.FindLatestLine(); line != test.want {
 				t.Errorf("got %q, want %q", line, test.want)
 			}
 		})
@@ -465,7 +465,7 @@ func TestSettledOutputKeepsOnlyWhatEachLineWasLastOverwrittenWith(t *testing.T) 
 			if _, err := output.Write([]byte(test.written)); err != nil {
 				t.Fatal(err)
 			}
-			if settled := output.Settled(); settled != test.want {
+			if settled := output.FormatSettled(); settled != test.want {
 				t.Errorf("got %q, want %q", settled, test.want)
 			}
 		})
@@ -491,7 +491,7 @@ func TestACommandIsKilledAtItsConfiguredTimeLimit(t *testing.T) {
 	if result.IsStoppedByUser || result.StoppedAfter != timeLimit || result.Output != "begun\n" {
 		t.Fatalf("got result %+v, want the configured timeout and partial output", result)
 	}
-	notice, isSaid := hostcommand.Notice(hostcommand.RanEvent(result))
+	notice, isSaid := hostcommand.FormatNotice(hostcommand.BuildRanEvent(result))
 	if !isSaid || !strings.Contains(notice, "Killed at its time limit of 0.1s") {
 		t.Errorf("got notice %q", notice)
 	}

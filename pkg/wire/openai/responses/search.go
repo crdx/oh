@@ -51,8 +51,8 @@ func NewSearch(tokens TokenSource, model string) (*SearchClient, error) {
 	return client, nil
 }
 
-func (self *SearchClient) IdleAfter(after time.Duration) {
-	self.requests.IdleAfter(after)
+func (self *SearchClient) SetIdleTimeout(after time.Duration) {
+	self.requests.SetIdleTimeout(after)
 }
 
 func (self *SearchClient) ObserveHTTP(observer req.Observer) {
@@ -63,7 +63,7 @@ func (self *SearchClient) ObserveHTTP(observer req.Observer) {
 }
 
 func (self *SearchClient) Search(ctx context.Context, query string) (string, error) {
-	token, err := self.tokens.Token()
+	token, err := self.tokens.GetToken()
 	if err != nil {
 		return "", err
 	}
@@ -79,7 +79,7 @@ func (self *SearchClient) Search(ctx context.Context, query string) (string, err
 			Type:              "web_search",
 			SearchContextSize: "high",
 		}},
-	}, requestHeaders(token, self.session, routingHint(self.Model, "")))
+	}, buildRequestHeaders(token, self.session, formatRoutingHint(self.Model, "")))
 	if err != nil {
 		return "", fmt.Errorf("web search failed: %w", err)
 	}
@@ -151,7 +151,7 @@ func readSearchReply(reader io.Reader) (string, error) {
 	return output.String(), nil
 }
 
-func routingHint(model string, serviceTier string) string {
+func formatRoutingHint(model string, serviceTier string) string {
 	if serviceTier == "" {
 		return "model=" + model
 	}
@@ -159,7 +159,7 @@ func routingHint(model string, serviceTier string) string {
 	return "model=" + model + ";tier=" + serviceTier
 }
 
-func requestHeaders(token Token, session string, hint string) http.Header {
+func buildRequestHeaders(token Token, session string, hint string) http.Header {
 	header := http.Header{}
 
 	header.Set("Authorization", "Bearer "+token.Access)

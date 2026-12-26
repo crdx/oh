@@ -71,7 +71,7 @@ type externalEditState struct {
 	lines         int
 }
 
-func (self *App) editorOutcomes() chan editor.Outcome {
+func (self *App) getEditorOutcomes() chan editor.Outcome {
 	if self.externalEdit.outcomes == nil {
 		self.externalEdit.outcomes = make(chan editor.Outcome, editingOutcomes)
 	}
@@ -125,8 +125,8 @@ func (self *App) editDraft() {
 }
 
 func (self *App) startDraft() error {
-	text := self.inputLine.Text()
-	position := editor.PositionIn(self.inputLine.Runes(), self.inputLine.Cursor())
+	text := self.inputLine.GetText()
+	position := editor.FindPosition(self.inputLine.GetRunes(), self.inputLine.GetCursor())
 	return self.openDraft(text, position, painter.EditingTheDraft)
 }
 
@@ -155,18 +155,18 @@ func (self *App) startReplyToLastAnswer() error {
 	}
 
 	quote := commands.QuoteReply(message)
-	return self.replyInEditorAt(quote+self.inputLine.Text(), len([]rune(quote))+self.inputLine.Cursor())
+	return self.replyInEditorAt(quote+self.inputLine.GetText(), len([]rune(quote))+self.inputLine.GetCursor())
 }
 
 func (self *App) replyInEditorAt(text string, cursor int) error {
-	if self.inputLine == nil || !self.terminalHandover().IsHeld() {
+	if self.inputLine == nil || !self.getTerminalHandover().IsHeld() {
 		return fmt.Errorf("replying %w", errNoTerminal)
 	}
 	if self.isEditorAwaited() {
 		return errEditorUnderway
 	}
 
-	return self.openDraft(text, editor.PositionIn([]rune(text), cursor), painter.WritingAReply)
+	return self.openDraft(text, editor.FindPosition([]rune(text), cursor), painter.WritingAReply)
 }
 
 func (self *App) openDraft(text string, position editor.Position, purpose painter.DraftPurpose) error {
@@ -229,7 +229,7 @@ func (self *App) runEditor(ctx context.Context, outcome editor.Outcome, terminal
 		}
 	}
 
-	outcomes := self.editorOutcomes()
+	outcomes := self.getEditorOutcomes()
 	go func() {
 		outcome.Failure = run(ctx, outcome.Launch, outcome.Paths, terminal)
 		select {
@@ -240,16 +240,16 @@ func (self *App) runEditor(ctx context.Context, outcome editor.Outcome, terminal
 }
 
 func (self *App) handOverTerminal(launch editor.Launch, paths []string, draftPath string) error {
-	if !self.terminalHandover().IsHeld() {
-		return fmt.Errorf("%s %w", launch.Name(), errNoTerminal)
+	if !self.getTerminalHandover().IsHeld() {
+		return fmt.Errorf("%s %w", launch.GetName(), errNoTerminal)
 	}
 	if self.isEditorAwaited() {
 		return errEditorUnderway
 	}
 
-	columns, lines := self.screen.Size()
+	columns, lines := self.screen.GetSize()
 	release := self.screen.Hold()
-	self.terminalHandover().Release()
+	self.getTerminalHandover().Release()
 
 	self.externalEdit.launch = launch
 	self.externalEdit.draftPath = draftPath
@@ -268,7 +268,7 @@ func (self *App) handOverTerminal(launch editor.Launch, paths []string, draftPat
 	return nil
 }
 
-func (self *App) terminalHandover() terminalHandover {
+func (self *App) getTerminalHandover() terminalHandover {
 	if self.externalEdit.terminal == nil {
 		return heldTerminal{app: self}
 	}
@@ -277,18 +277,18 @@ func (self *App) terminalHandover() terminalHandover {
 }
 
 func (self *App) takeTerminalBack() error {
-	if err := self.terminalHandover().Claim(); err != nil {
+	if err := self.getTerminalHandover().Claim(); err != nil {
 		return err
 	}
 
-	if columns, lines := self.screen.Size(); columns != self.externalEdit.columns || lines != self.externalEdit.lines {
+	if columns, lines := self.screen.GetSize(); columns != self.externalEdit.columns || lines != self.externalEdit.lines {
 		self.redraw()
 	}
 
 	return nil
 }
 
-func (self *App) editorEnded(outcome editor.Outcome) {
+func (self *App) onEditorEnd(outcome editor.Outcome) {
 	if !outcome.IsAwaited {
 		if outcome.Failure != nil {
 			self.showEditorFailure(fmt.Sprintf(tr.EditorFailure, outcome.Failure.Error()))
@@ -315,7 +315,7 @@ func (self *App) editorEnded(outcome editor.Outcome) {
 	case outcome.Failure != nil:
 		_ = os.Remove(draftPath)
 		if !errors.Is(outcome.Failure, context.Canceled) {
-			self.showEditorFailure(draftPurpose.FailureMessage(outcome.Failure.Error()))
+			self.showEditorFailure(draftPurpose.FormatFailureMessage(outcome.Failure.Error()))
 		}
 	default:
 		self.takeDraft(draftPath, draftOriginal, draftPurpose)
@@ -334,7 +334,7 @@ func (self *App) takeDraft(draftPath string, draftOriginal string, draftPurpose 
 
 	content, err := os.ReadFile(draftPath) //nolint:gosec // the draft this session wrote
 	if err != nil {
-		self.showEditorFailure(draftPurpose.FailureMessage(err.Error()))
+		self.showEditorFailure(draftPurpose.FormatFailureMessage(err.Error()))
 		return
 	}
 
@@ -371,12 +371,12 @@ func (self *App) isDraftEditedElsewhere() bool {
 	return self.isEditorAwaited() && !self.isTerminalHandedOver() && self.externalEdit.draftPath != ""
 }
 
-func (self *App) editingRows(columns int) []string {
+func (self *App) renderEditingRows(columns int) []string {
 	if !self.isDraftEditedElsewhere() {
 		return nil
 	}
 
-	return painter.RenderDraftEditing(self.externalEdit.launch.Name(), self.externalEdit.draftPurpose, columns)
+	return painter.RenderDraftEditing(self.externalEdit.launch.GetName(), self.externalEdit.draftPurpose, columns)
 }
 
 func (self *App) applyWhileEditing(keypress key.Key) {

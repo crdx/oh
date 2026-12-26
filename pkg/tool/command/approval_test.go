@@ -99,7 +99,7 @@ func TestADenialStopsTheToolThatAsked(t *testing.T) {
 	marker := filepath.Join(t.TempDir(), "posted")
 	subject := postingTool(t, askToPost+`touch `+marker+`; goodbye posted`, 0,
 		func(context.Context, string, protocol.Approval, time.Duration) (map[string]string, error) {
-			return nil, tool.Refused("user denied it")
+			return nil, tool.BuildRefusal("user denied it")
 		},
 	)
 	output, err := call(t, subject, `{}`)

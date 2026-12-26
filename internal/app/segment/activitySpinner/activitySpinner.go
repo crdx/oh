@@ -40,7 +40,7 @@ func New(isRunning func() bool, now func() time.Time) segment.Factory {
 			return nil, err
 		}
 
-		frames, idle, err := chosenFrames(args.Frames, args.Idle)
+		frames, idle, err := chooseFrames(args.Frames, args.Idle)
 		if err != nil {
 			return nil, err
 		}
@@ -53,12 +53,12 @@ func New(isRunning func() bool, now func() time.Time) segment.Factory {
 			return nil, fmt.Errorf(tr.RateNotPositive, rate)
 		}
 
-		width := style.Width(idle)
+		width := style.MeasureWidth(idle)
 		for _, frame := range frames {
-			if style.Width(frame) != width {
+			if style.MeasureWidth(frame) != width {
 				return nil, fmt.Errorf(
 					tr.SpinnerFrameMismatch,
-					frame, style.Width(frame), idle, width,
+					frame, style.MeasureWidth(frame), idle, width,
 				)
 			}
 		}
@@ -72,7 +72,7 @@ func New(isRunning func() bool, now func() time.Time) segment.Factory {
 	}
 }
 
-func chosenFrames(writtenFrames *[]string, writtenIdle *string) ([]string, string, error) {
+func chooseFrames(writtenFrames *[]string, writtenIdle *string) ([]string, string, error) {
 	if writtenFrames == nil {
 		if writtenIdle == nil {
 			return defaultFrames, defaultIdle, nil
@@ -83,12 +83,12 @@ func chosenFrames(writtenFrames *[]string, writtenIdle *string) ([]string, strin
 		return nil, "", errors.New(tr.SpinnerFramesEmpty)
 	}
 	if writtenIdle == nil {
-		return *writtenFrames, strings.Repeat(" ", style.Width((*writtenFrames)[0])), nil
+		return *writtenFrames, strings.Repeat(" ", style.MeasureWidth((*writtenFrames)[0])), nil
 	}
 	return *writtenFrames, *writtenIdle, nil
 }
 
-func (self state) NextRefresh(phase segment.Phase) time.Time {
+func (self state) GetNextRefresh(phase segment.Phase) time.Time {
 	if !phase.IsRunning {
 		return time.Time{}
 	}
@@ -103,10 +103,10 @@ func (self state) Render(segment.Context) string {
 		return style.Dim(self.idle)
 	}
 
-	return style.Spinner(self.animation.Frame(self.frameIndex()))
+	return style.Spinner(self.animation.GetFrame(self.calculateFrameIndex()))
 }
 
-func (self state) frameIndex() int {
+func (self state) calculateFrameIndex() int {
 	interval := self.animation.RefreshInterval()
 
 	return int(self.now().UnixNano() / interval.Nanoseconds())

@@ -1,7 +1,7 @@
 package session
 
-func Emoji(name string) string {
-	animal, found := Animal(name)
+func GetEmoji(name string) string {
+	animal, found := ParseAnimal(name)
 	if !found {
 		return ""
 	}
@@ -9,7 +9,7 @@ func Emoji(name string) string {
 	return animalEmojis[animal]
 }
 
-func Animal(name string) (string, bool) {
+func ParseAnimal(name string) (string, bool) {
 	_, animal, found := splitName(name)
 	if !found {
 		return name, false

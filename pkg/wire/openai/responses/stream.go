@@ -28,7 +28,7 @@ type reply struct {
 	isMessageStarted bool
 }
 
-func (self *reply) calls() []agent.ToolCall {
+func (self *reply) listCalls() []agent.ToolCall {
 	var calls []agent.ToolCall
 
 	for _, raw := range self.items {
@@ -47,10 +47,10 @@ func (self *reply) calls() []agent.ToolCall {
 func isFinalFailure(err error) bool {
 	var retriable agent.Retriable
 
-	return !errors.As(err, &retriable) || !retriable.Retriable()
+	return !errors.As(err, &retriable) || !retriable.CanRetry()
 }
 
-func (self *reply) prose(isFinal bool) []json.RawMessage {
+func (self *reply) buildProse(isFinal bool) []json.RawMessage {
 	keptItems := make([]json.RawMessage, 0, len(self.items))
 
 	for _, raw := range self.items {
@@ -60,7 +60,7 @@ func (self *reply) prose(isFinal bool) []json.RawMessage {
 	}
 
 	if answer := self.message.String(); isFinal && answer != "" {
-		keptItems = append(keptItems, partialMessage(answer))
+		keptItems = append(keptItems, buildPartialMessage(answer))
 	}
 
 	for len(keptItems) > 0 && decodeItem(keptItems[len(keptItems)-1]).Type == "reasoning" {
@@ -70,7 +70,7 @@ func (self *reply) prose(isFinal bool) []json.RawMessage {
 	return keptItems
 }
 
-func partialMessage(text string) json.RawMessage {
+func buildPartialMessage(text string) json.RawMessage {
 	return encodeItem(map[string]any{
 		"type": "message",
 		"role": "assistant",
@@ -124,7 +124,7 @@ type responseCacheDetails struct {
 	WriteTokens int `json:"cache_write_tokens"`
 }
 
-func (self responseUsage) normalised() agent.Usage {
+func (self responseUsage) normalise() agent.Usage {
 	usage := agent.Usage{InputTokens: self.InputTokens, OutputTokens: self.OutputTokens}
 	if self.Details != nil {
 		usage.Cache = &agent.CacheUsage{
@@ -154,7 +154,7 @@ func newStreamError(code string, message string) *StreamError {
 	return &StreamError{Code: code, Message: message}
 }
 
-func (self *StreamError) Retriable() bool {
+func (self *StreamError) CanRetry() bool {
 	return retriableFailures[self.Code]
 }
 
@@ -162,7 +162,7 @@ func (*StreamError) RetryAfter() time.Duration {
 	return 0
 }
 
-func (self *event) failure(payload string) error {
+func (self *event) buildFailure(payload string) error {
 	if self.Response != nil && self.Response.Error != nil && self.Response.Error.Message != "" {
 		return newStreamError(self.Response.Error.Code, self.Response.Error.Message)
 	}
@@ -175,10 +175,10 @@ func (self *event) failure(payload string) error {
 		return newStreamError("", self.Message)
 	}
 
-	return newStreamError("", prettyJSON(payload))
+	return newStreamError("", formatJSON(payload))
 }
 
-func prettyJSON(payload string) string {
+func formatJSON(payload string) string {
 	var formattedJSON bytes.Buffer
 	if err := json.Indent(&formattedJSON, []byte(payload), "", "  "); err != nil {
 		return payload
@@ -281,7 +281,7 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 
 	case "response.completed", "response.done":
 		if event.Response != nil {
-			self.usage = event.Response.Usage.normalised()
+			self.usage = event.Response.Usage.normalise()
 		}
 		self.completeOpenOutput(yield)
 		return true, nil
@@ -290,7 +290,7 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 		return true, ErrIncomplete
 
 	case "response.failed", "error":
-		return true, event.failure(payload)
+		return true, event.buildFailure(payload)
 	}
 
 	return false, nil

@@ -92,7 +92,7 @@ func TestATaskAtItsLimitTellsTheCallWhy(t *testing.T) {
 		defer manager.Close()
 		reportStop := func(ctx context.Context) (tool.ToolCallResult, error) {
 			<-ctx.Done()
-			return tool.ToolCallResult{}, stop.Error(ctx, "the command")
+			return tool.ToolCallResult{}, stop.BuildError(ctx, "the command")
 		}
 		if _, err := manager.Start(t.Context(), "build", "offload", true, false, reportStop, nil,
 			tasks.StartOptions{RunLimit: 3 * time.Second}); err != nil {

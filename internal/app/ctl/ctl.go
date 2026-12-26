@@ -73,7 +73,7 @@ func Run(arguments []string, drawJournal render.DrawJournal) int {
 	}
 	if arguments[0] != "migrate" && arguments[0] != "render" && arguments[0] != "sessions" {
 		if err := location.RequireCurrentDataLayout(); err != nil {
-			fmt.Fprintln(os.Stderr, style.Error(err))
+			fmt.Fprintln(os.Stderr, style.FormatError(err))
 			return 1
 		}
 	}
@@ -102,7 +102,7 @@ func Run(arguments []string, drawJournal render.DrawJournal) int {
 	}
 
 	if err != nil {
-		fmt.Fprintln(os.Stderr, style.Error(err))
+		fmt.Fprintln(os.Stderr, style.FormatError(err))
 		return 1
 	}
 

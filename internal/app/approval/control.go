@@ -36,23 +36,23 @@ func (self *Control) Open() func() {
 	return self.Broker.Open()
 }
 
-func (self *Control) Changes() <-chan struct{} {
+func (self *Control) GetChanges() <-chan struct{} {
 	if self.Broker == nil {
 		return nil
 	}
-	return self.Broker.Changes()
+	return self.Broker.GetChanges()
 }
 
 func (self *Control) IsStanding() bool {
 	return self.request != nil
 }
 
-func (self *Control) Editor() *edit.Input {
+func (self *Control) GetEditor() *edit.Input {
 	return self.editor
 }
 
 func (self *Control) Refresh(isFocused bool) bool {
-	view := self.Broker.view()
+	view := self.Broker.buildPresentation()
 	if view.state == handingOff {
 		if self.request != nil && !self.isHandingOff {
 			self.withdrawAnnouncement()
@@ -98,11 +98,11 @@ func (self *Control) Press(keypress key.Key) {
 	}
 }
 
-func (self *Control) NextRefresh(at time.Time) time.Time {
-	if self.countdown(at).TimeLeft <= 0 {
+func (self *Control) GetNextRefresh(at time.Time) time.Time {
+	if self.getCountdown(at).TimeLeft <= 0 {
 		return self.announceAt
 	}
-	return schedule.Soonest(schedule.NextTick(at, time.Second), self.announceAt)
+	return schedule.FindSoonest(schedule.CalculateNextTick(at, time.Second), self.announceAt)
 }
 
 func (self *Control) ObserveFocus(isFocused bool, at time.Time) {
@@ -123,7 +123,7 @@ func (self *Control) AnnounceUnseen(at time.Time) {
 }
 
 func (self *Control) moveCursor(step int) {
-	count := len(self.request.Prompt.choices())
+	count := len(self.request.Prompt.listChoices())
 	self.cursor = Choice((int(self.cursor) + step + count) % count)
 }
 
@@ -165,17 +165,17 @@ func (self *Control) moveField(keypress key.Key) {
 
 func (self *Control) leaveField() {
 	if self.editor != nil {
-		self.request.Prompt.Fields[self.field].Value = self.editor.Text()
+		self.request.Prompt.Fields[self.field].Value = self.editor.GetText()
 	}
 	self.field = noField
 	self.editor = nil
 }
 
-func (self *Control) countdown(at time.Time) Countdown {
+func (self *Control) getCountdown(at time.Time) Countdown {
 	if self.request == nil {
 		return Countdown{}
 	}
-	countdown, _ := self.request.Countdown(at)
+	countdown, _ := self.request.GetCountdown(at)
 	return countdown
 }
 

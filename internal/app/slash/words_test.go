@@ -19,7 +19,7 @@ func TestQuotedFieldsSplitAtSpacesOutsideQuotes(t *testing.T) {
 		`"/closed"/next`:      {"/closed", "/next"},
 		`"/tab	and  spaces"`:  {"/tab\tand  spaces"},
 	} {
-		got, isWellFormed := slash.QuotedFields(text)
+		got, isWellFormed := slash.SplitQuotedFields(text)
 		if !isWellFormed || !slices.Equal(got, want) {
 			t.Errorf("%q gave %q, %t, want %q", text, got, isWellFormed, want)
 		}
@@ -28,7 +28,7 @@ func TestQuotedFieldsSplitAtSpacesOutsideQuotes(t *testing.T) {
 
 func TestQuotedFieldsRefuseAnUnclosedQuote(t *testing.T) {
 	for _, text := range []string{`"`, `/one "/two`, `"/one" "`} {
-		if got, isWellFormed := slash.QuotedFields(text); isWellFormed {
+		if got, isWellFormed := slash.SplitQuotedFields(text); isWellFormed {
 			t.Errorf("%q gave %q", text, got)
 		}
 	}

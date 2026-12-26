@@ -29,18 +29,18 @@ func New(parent Parent) tool.Tool {
 				"your final answer reaches your parent on its own when you finish, so never send it here; " +
 				"if your parent replies, its reply reaches you after a later round of tool calls",
 			Schema: tool.Schema{
-				tool.String("message", "the message, as plain text"),
+				tool.DeclareString("message", "the message, as plain text"),
 			},
 		},
 		Describe,
 	).
 		Validate(validate).
-		Plain(func(ctx context.Context, args Args) (string, error) {
+		RunPlain(func(ctx context.Context, args Args) (string, error) {
 			if ctx.Err() != nil {
 				return "", stop.NotRun(ctx)
 			}
 			if err := parent(ctx, strings.TrimSpace(args.Message)); err != nil {
-				return "", stop.ErrorFrom(ctx, "the message", err)
+				return "", stop.BuildErrorFrom(ctx, "the message", err)
 			}
 			return Result, nil
 		})

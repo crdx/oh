@@ -37,7 +37,7 @@ func TestARenderedJournalShowsWhatItsReplayShows(t *testing.T) {
 				playScreen(t, replayAtWidth(t, entries, replayColumns), replayColumns).text(),
 				func(row string) bool { return strings.Contains(row, picturePlaceholder) },
 			)
-			if got := rendered.Text(); !slices.Equal(got, want) {
+			if got := rendered.RenderText(); !slices.Equal(got, want) {
 				t.Errorf("the rendering showed\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 			}
 		})

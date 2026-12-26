@@ -15,16 +15,16 @@ func TestLiveOutputKeepsABoundedTailAndReportsDroppedBytes(t *testing.T) {
 	if err != nil || count != len(data) {
 		t.Fatalf("write accepted %d bytes, %v", count, err)
 	}
-	if len(output.String()) != 256<<10 || !strings.HasSuffix(output.String(), "tail") || output.DroppedBytes() != len(data)-(256<<10) {
-		t.Errorf("unexpected output tail: %d bytes, %d dropped", len(output.String()), output.DroppedBytes())
+	if len(output.String()) != 256<<10 || !strings.HasSuffix(output.String(), "tail") || output.CountDroppedBytes() != len(data)-(256<<10) {
+		t.Errorf("unexpected output tail: %d bytes, %d dropped", len(output.String()), output.CountDroppedBytes())
 	}
 	if !strings.Contains(output.Report(), "earlier output bytes") {
 		t.Error("bounded output did not report omitted bytes")
 	}
-	if tool.LiveOutput(tool.WithOutput(t.Context(), &output)) != &output {
+	if tool.GetLiveOutput(tool.WithOutput(t.Context(), &output)) != &output {
 		t.Error("the execution context lost its output buffer")
 	}
-	if tool.LiveOutput(t.Context()) != nil {
+	if tool.GetLiveOutput(t.Context()) != nil {
 		t.Error("an ordinary context offered a live output buffer")
 	}
 }
@@ -57,8 +57,8 @@ func TestTruncatedTextStartsAtACompleteUTF8Character(t *testing.T) {
 	if !utf8.ValidString(output.String()) || !utf8.ValidString(output.Report()) {
 		t.Error("truncation introduced invalid UTF-8 into a valid stream")
 	}
-	if output.DroppedBytes() != len("€") || strings.Contains(output.String(), "€") || strings.Contains(output.String(), "�") {
-		t.Errorf("truncation did not omit the whole character: %d dropped bytes", output.DroppedBytes())
+	if output.CountDroppedBytes() != len("€") || strings.Contains(output.String(), "€") || strings.Contains(output.String(), "�") {
+		t.Errorf("truncation did not omit the whole character: %d dropped bytes", output.CountDroppedBytes())
 	}
 }
 
@@ -67,8 +67,8 @@ func TestResettingOutputForgetsEverythingAndTellsTheObserver(t *testing.T) {
 	output := tool.NewOutputBuffer(func() { observed++ })
 	_, _ = output.Write([]byte(strings.Repeat("x", 300<<10) + "\n"))
 	output.Reset()
-	if output.String() != "" || output.DroppedBytes() != 0 || output.Report() != "" {
-		t.Errorf("got %d bytes and %d dropped after a reset", len(output.String()), output.DroppedBytes())
+	if output.String() != "" || output.CountDroppedBytes() != 0 || output.Report() != "" {
+		t.Errorf("got %d bytes and %d dropped after a reset", len(output.String()), output.CountDroppedBytes())
 	}
 	if observed != 2 {
 		t.Errorf("the observer heard %d changes, want 2", observed)

@@ -52,7 +52,7 @@ func TestAnOversizedImageIsScaledToTheLongestEdge(t *testing.T) {
 
 	bounded := imageutil.Bound(subject)
 
-	width, height, ok := imageutil.Dimensions(bounded.Data)
+	width, height, ok := imageutil.ReadDimensions(bounded.Data)
 	if !ok {
 		t.Fatal("expected the bounded image to be readable")
 	}
@@ -71,7 +71,7 @@ func TestATallImageIsScaledByItsHeight(t *testing.T) {
 
 	bounded := imageutil.Bound(subject)
 
-	width, height, _ := imageutil.Dimensions(bounded.Data)
+	width, height, _ := imageutil.ReadDimensions(bounded.Data)
 	if width != imageutil.MaxEdge/4 || height != imageutil.MaxEdge {
 		t.Errorf("expected %dx%d, got %dx%d", imageutil.MaxEdge/4, imageutil.MaxEdge, width, height)
 	}
@@ -140,7 +140,7 @@ func TestAnOversizedJPEGStaysAJPEG(t *testing.T) {
 		t.Errorf("expected a JPEG, got %q", bounded.MediaType)
 	}
 
-	width, height, ok := imageutil.Dimensions(bounded.Data)
+	width, height, ok := imageutil.ReadDimensions(bounded.Data)
 	if !ok || width != imageutil.MaxEdge || height != imageutil.MaxEdge/2 {
 		t.Errorf("expected %dx%d, got %dx%d", imageutil.MaxEdge, imageutil.MaxEdge/2, width, height)
 	}
@@ -158,7 +158,7 @@ func TestAnOversizedGIFBecomesAPNG(t *testing.T) {
 		t.Errorf("expected a PNG, got %q", bounded.MediaType)
 	}
 
-	width, _, ok := imageutil.Dimensions(bounded.Data)
+	width, _, ok := imageutil.ReadDimensions(bounded.Data)
 	if !ok || width != imageutil.MaxEdge {
 		t.Errorf("expected a %d-pixel edge, got %d", imageutil.MaxEdge, width)
 	}
@@ -174,7 +174,7 @@ func TestASmallGIFCanBeCarriedAsAPNG(t *testing.T) {
 	if converted.MediaType != "image/png" {
 		t.Errorf("expected a PNG, got %q", converted.MediaType)
 	}
-	if width, height, ok := imageutil.Dimensions(converted.Data); !ok || width != 12 || height != 7 {
+	if width, height, ok := imageutil.ReadDimensions(converted.Data); !ok || width != 12 || height != 7 {
 		t.Errorf("expected the same 12x7 picture, got %dx%d", width, height)
 	}
 }
@@ -242,7 +242,7 @@ func TestDimensionsReadsEachFormatItSupports(t *testing.T) {
 
 	for name, subject := range tests {
 		t.Run(name, func(t *testing.T) {
-			width, height, ok := imageutil.Dimensions(subject.Data)
+			width, height, ok := imageutil.ReadDimensions(subject.Data)
 			if !ok || width != 64 || height != 33 {
 				t.Errorf("expected 64x33, got %dx%d (%t)", width, height, ok)
 			}
@@ -251,11 +251,11 @@ func TestDimensionsReadsEachFormatItSupports(t *testing.T) {
 }
 
 func TestDimensionsRefusesWhatItCannotRead(t *testing.T) {
-	if _, _, ok := imageutil.Dimensions([]byte("not an image")); ok {
+	if _, _, ok := imageutil.ReadDimensions([]byte("not an image")); ok {
 		t.Error("expected something that is not an image to be refused")
 	}
 
-	if _, _, ok := imageutil.Dimensions(nil); ok {
+	if _, _, ok := imageutil.ReadDimensions(nil); ok {
 		t.Error("expected nothing at all to be refused")
 	}
 }
@@ -314,7 +314,7 @@ func TestAnOversizedWebPIsScaledIntoAPNG(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if width, height, ok := imageutil.Dimensions(data); !ok || width != 1600 || height != 800 {
+	if width, height, ok := imageutil.ReadDimensions(data); !ok || width != 1600 || height != 800 {
 		t.Fatalf("expected a 1600x800 fixture, got %dx%d (%t)", width, height, ok)
 	}
 
@@ -323,7 +323,7 @@ func TestAnOversizedWebPIsScaledIntoAPNG(t *testing.T) {
 		t.Errorf("expected a PNG, got %q", bounded.MediaType)
 	}
 
-	width, height, ok := imageutil.Dimensions(bounded.Data)
+	width, height, ok := imageutil.ReadDimensions(bounded.Data)
 	if !ok || width != imageutil.MaxEdge || height != imageutil.MaxEdge/2 {
 		t.Errorf("expected %dx%d, got %dx%d", imageutil.MaxEdge, imageutil.MaxEdge/2, width, height)
 	}

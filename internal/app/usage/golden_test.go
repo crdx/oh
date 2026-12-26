@@ -189,7 +189,7 @@ func drawEachCase(t *testing.T, isPlain bool) string {
 
 		text := Render(report, test.at, nil)
 		if isPlain {
-			text = style.Plain(text)
+			text = style.Strip(text)
 		}
 
 		drawn.WriteString("=== ")
@@ -209,7 +209,7 @@ func TestGoldenEveryStyledViewMatchesTheGolden(t *testing.T) {
 	golden.Assert(t, "views.ansi", drawEachCase(t, false))
 }
 
-func seededCache(t *testing.T, nextProbeAt time.Time) string {
+func seedCache(t *testing.T, nextProbeAt time.Time) string {
 	t.Helper()
 
 	path := filepath.Join(t.TempDir(), "usage", "codex.json")
@@ -316,13 +316,13 @@ func drawEachStandingLimit(t *testing.T, isPlain bool) string {
 			Provider:         "codex",
 			Label:            "OpenAI",
 			Reporter:         test.reporter,
-			CachePath:        seededCache(t, test.nextProbeAt),
+			CachePath:        seedCache(t, test.nextProbeAt),
 			IsSelfRefreshing: true,
 		}}, nowAt(collectedAt))
 
 		text := Render(report, collectedAt, nil)
 		if isPlain {
-			text = style.Plain(text)
+			text = style.Strip(text)
 		}
 
 		drawn.WriteString("=== ")
@@ -348,13 +348,13 @@ func TestGoldenProviderLimitFailuresMatchTheGolden(t *testing.T) {
 		{Duration: 7 * 24 * time.Hour, ResetsAt: collectedAt.Add(2 * time.Hour), IsLimited: true},
 	}
 
-	text := limitedError("Codex", windows, collectedAt).Error() + "\n"
-	text += limitedError("Anthropic", []agent.UsageWindow{{IsLimited: true}}, collectedAt).Error() + "\n"
+	text := buildLimitedError("Codex", windows, collectedAt).Error() + "\n"
+	text += buildLimitedError("Anthropic", []agent.UsageWindow{{IsLimited: true}}, collectedAt).Error() + "\n"
 	golden.Assert(t, "limits.txt", text)
 }
 
 func TestGoldenEveryDrawnGaugeMatchesTheGolden(t *testing.T) {
-	golden.Assert(t, "gauges.txt", drawnGauges(t))
+	golden.Assert(t, "gauges.txt", drawGauges(t))
 }
 
 func TestGoldenEveryDrawnGaugeOnEveryOtherBackgroundMatchesTheGolden(t *testing.T) {
@@ -367,14 +367,14 @@ func TestGoldenEveryDrawnGaugeOnEveryOtherBackgroundMatchesTheGolden(t *testing.
 	} {
 		restore := style.ReportBackground(background)
 		fmt.Fprintf(&drawn, "##### %s #####\n", background)
-		drawn.WriteString(drawnGauges(t))
+		drawn.WriteString(drawGauges(t))
 		restore()
 	}
 
 	golden.Assert(t, "gauges-backgrounds.txt", drawn.String())
 }
 
-func drawnGauges(t *testing.T) string {
+func drawGauges(t *testing.T) string {
 	t.Helper()
 
 	drawing := Graphics{CellWidth: 9, CellHeight: 18}
@@ -436,7 +436,7 @@ func drawnGauges(t *testing.T) string {
 			drawn.WriteString("\n")
 		}
 
-		drawn.WriteString(describePicture(gaugeImage(
+		drawn.WriteString(describePicture(drawGaugeImage(
 			test.limit.UsedPercent, test.limit.ExpectedPercent, test.pace, test.cells, drawing,
 		)))
 	}

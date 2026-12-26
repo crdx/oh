@@ -17,7 +17,7 @@ import (
 )
 
 func TestTheNamespaceProbeCannotRunTestsIfInitIsMissing(t *testing.T) {
-	probe := namespaceProbeCommand(t.Context())
+	probe := buildNamespaceProbeCommand(t.Context())
 
 	if !slices.Contains(probe.Args, "-test.run=^$") {
 		t.Errorf("the namespace probe could recursively run tests: %v", probe.Args)
@@ -54,7 +54,7 @@ func TestTheProbeIsBelievedWhereItsChildSaysMoreThanTheNotice(t *testing.T) {
 }
 
 func TestEveryCommandGetsAMountNamespace(t *testing.T) {
-	if namespaceAttributes().Cloneflags&syscall.CLONE_NEWNS == 0 {
+	if buildNamespaceAttributes().Cloneflags&syscall.CLONE_NEWNS == 0 {
 		t.Error("expected every command to be given a mount namespace of its own")
 	}
 }
@@ -83,7 +83,7 @@ func TestTheVirtualResolverFilesAreDistinctAbsolutePathsWithContents(t *testing.
 
 func TestEveryPolicyGrantsTheResolverFiles(t *testing.T) {
 	var granted []string
-	for _, grant := range (Policy{}).grants() {
+	for _, grant := range (Policy{}).listGrants() {
 		if !grant.isOptional {
 			granted = append(granted, grant.path)
 		}
@@ -97,7 +97,7 @@ func TestEveryPolicyGrantsTheResolverFiles(t *testing.T) {
 }
 
 func TestEveryCommandGetsAPIDNamespace(t *testing.T) {
-	attributes := namespaceAttributes()
+	attributes := buildNamespaceAttributes()
 	if attributes.Cloneflags&syscall.CLONE_NEWPID == 0 {
 		t.Error("expected a PID namespace")
 	}
@@ -107,13 +107,13 @@ func TestEveryCommandGetsAPIDNamespace(t *testing.T) {
 }
 
 func TestEveryCommandOwnsItsProcessGroup(t *testing.T) {
-	if !namespaceAttributes().Setpgid {
+	if !buildNamespaceAttributes().Setpgid {
 		t.Error("expected a command to own its process group")
 	}
 }
 
 func TestEveryCommandDiesWithItsOwner(t *testing.T) {
-	if namespaceAttributes().Pdeathsig != syscall.SIGKILL {
+	if buildNamespaceAttributes().Pdeathsig != syscall.SIGKILL {
 		t.Error("expected the command to be killed when its owner dies")
 	}
 }
@@ -121,13 +121,13 @@ func TestEveryCommandDiesWithItsOwner(t *testing.T) {
 func TestAScratchThatIsNotThereIsRefused(t *testing.T) {
 	absent := Policy{TmpDir: "/scratch"}
 
-	if missingPaths := absent.missingPaths(); len(missingPaths) != 1 || missingPaths[0] != "/scratch" {
+	if missingPaths := absent.listMissingPaths(); len(missingPaths) != 1 || missingPaths[0] != "/scratch" {
 		t.Errorf("expected the scratch to be reported missing, got %v", missingPaths)
 	}
 }
 
 func TestEveryCommandGetsTheIsolatedNamespaces(t *testing.T) {
-	attributes := namespaceAttributes()
+	attributes := buildNamespaceAttributes()
 
 	for name, flag := range map[string]uintptr{
 		"user":    syscall.CLONE_NEWUSER,
@@ -143,7 +143,7 @@ func TestEveryCommandGetsTheIsolatedNamespaces(t *testing.T) {
 }
 
 func TestEveryCommandMapsTheCallerToRoot(t *testing.T) {
-	attributes := namespaceAttributes()
+	attributes := buildNamespaceAttributes()
 
 	if len(attributes.UidMappings) != 1 || attributes.UidMappings[0].HostID != os.Getuid() {
 		t.Errorf("got %v, want the caller mapped to root of the namespace", attributes.UidMappings)

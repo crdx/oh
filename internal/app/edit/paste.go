@@ -21,15 +21,15 @@ var (
 )
 
 func preparePastedText(text string, precedingText string, isAtLineEnd bool) string {
-	text = normaliseIndentation(Drawable(text))
+	text = normaliseIndentation(MakeDrawable(text))
 
-	if pastedLineCount(text) < minimumCodeBlockPasteLines || isHostCommand(precedingText+text) {
+	if countPastedLines(text) < minimumCodeBlockPasteLines || isHostCommand(precedingText+text) {
 		return text
 	}
 
 	isAtLineStart := precedingText == "" || strings.HasSuffix(precedingText, "\n")
 
-	codeBlock := FencedCodeBlock(text)
+	codeBlock := FenceCodeBlock(text)
 
 	if !isAtLineStart {
 		codeBlock = "\n" + codeBlock
@@ -45,9 +45,9 @@ func isHostCommand(text string) bool {
 	return strings.HasPrefix(strings.TrimLeftFunc(text, unicode.IsSpace), hostCommandPrefix)
 }
 
-func FencedCodeBlock(text string) string {
-	fence := strings.Repeat("`", max(3, longestBacktickRun(text)+1))
-	openingFence := fence + pasteLanguage(text)
+func FenceCodeBlock(text string) string {
+	fence := strings.Repeat("`", max(3, measureLongestBacktickRun(text)+1))
+	openingFence := fence + detectPasteLanguage(text)
 	codeBlock := openingFence + "\n" + text
 	if !strings.HasSuffix(codeBlock, "\n") {
 		codeBlock += "\n"
@@ -56,12 +56,12 @@ func FencedCodeBlock(text string) string {
 	return codeBlock + fence
 }
 
-func pastedLineCount(text string) int {
+func countPastedLines(text string) int {
 	text = strings.TrimSuffix(text, "\n")
 	return strings.Count(text, "\n") + 1
 }
 
-func longestBacktickRun(text string) int {
+func measureLongestBacktickRun(text string) int {
 	longest := 0
 	current := 0
 	for _, character := range text {
@@ -75,9 +75,9 @@ func longestBacktickRun(text string) int {
 	return longest
 }
 
-func pasteLanguage(text string) string {
+func detectPasteLanguage(text string) string {
 	trimmedText := strings.TrimSpace(text)
-	if language := pasteShebangLanguage(trimmedText); language != "" {
+	if language := detectPasteShebangLanguage(trimmedText); language != "" {
 		return language
 	}
 
@@ -103,7 +103,7 @@ func pasteLanguage(text string) string {
 	}
 }
 
-func pasteShebangLanguage(text string) string {
+func detectPasteShebangLanguage(text string) string {
 	firstLine, _, _ := strings.Cut(text, "\n")
 	if !strings.HasPrefix(firstLine, "#!") {
 		return ""

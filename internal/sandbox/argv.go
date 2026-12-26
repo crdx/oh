@@ -19,19 +19,19 @@ type ArgvRunner interface {
 	) (Command, error)
 }
 
-func DirectArgv() ArgvRunner {
+func BuildDirectArgv() ArgvRunner {
 	return runner{spawn: spawnAlone}
 }
 
-func UnconfinedArgv() ArgvRunner {
+func BuildUnconfinedArgv() ArgvRunner {
 	return runner{isUnconfined: true}
 }
 
-func ArgvFor(isUnconfined bool) ArgvRunner {
+func ChooseArgv(isUnconfined bool) ArgvRunner {
 	if isUnconfined {
-		return UnconfinedArgv()
+		return BuildUnconfinedArgv()
 	}
-	return DirectArgv()
+	return BuildDirectArgv()
 }
 
 func (self runner) RunArgv(
@@ -88,7 +88,7 @@ func (self runner) StartArgv(
 	if err != nil {
 		return nil, fmt.Errorf("could not write the command arguments: %w", err)
 	}
-	environment := commandEnvironment(policy, string(encodedPolicy), envArguments, string(encodedArguments))
+	environment := buildCommandEnvironment(policy, string(encodedPolicy), envArguments, string(encodedArguments))
 	return self.start(ctx, directory, environment, policy, output)
 }
 

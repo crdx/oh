@@ -89,11 +89,11 @@ type usageReport struct {
 	outputTokens  int64
 }
 
-func (self *CacheStatistics) FreshTokens() int64 {
+func (self *CacheStatistics) CountFreshTokens() int64 {
 	return max(self.InputTokens-self.CachedTokens-self.WrittenTokens, 0)
 }
 
-func (self *CacheStatistics) AverageInputTokens() int64 {
+func (self *CacheStatistics) CalculateAverageInputTokens() int64 {
 	if self.Requests <= 0 {
 		return 0
 	}
@@ -135,7 +135,7 @@ func (self *CacheStatistics) add(statisticsToAdd CacheStatistics) {
 	self.PeakInputTokens = max(self.PeakInputTokens, statisticsToAdd.PeakInputTokens)
 }
 
-func (self *ActivityStatistics) AverageTurn() time.Duration {
+func (self *ActivityStatistics) CalculateAverageTurn() time.Duration {
 	if self.Turns <= 0 {
 		return 0
 	}
@@ -174,7 +174,7 @@ func (self *FaultStatistics) add(statisticsToAdd FaultStatistics) {
 	self.PrefixRewrites += statisticsToAdd.PrefixRewrites
 }
 
-func (self *ToolStatistics) AverageCall() time.Duration {
+func (self *ToolStatistics) CalculateAverageCall() time.Duration {
 	if self.Calls <= 0 {
 		return 0
 	}
@@ -189,7 +189,7 @@ func (self *ToolStatistics) add(statisticsToAdd ToolStatistics) {
 	self.Took += statisticsToAdd.Took
 }
 
-func (self *ModelStatistics) FreshTokens() int64 {
+func (self *ModelStatistics) CountFreshTokens() int64 {
 	return max(self.InputTokens-self.CachedTokens-self.WrittenTokens, 0)
 }
 
@@ -204,7 +204,7 @@ func (self *ModelStatistics) add(statisticsToAdd ModelStatistics) {
 	self.IsPriced = self.IsPriced || statisticsToAdd.IsPriced
 }
 
-func (self *SessionStatistics) Duration() time.Duration {
+func (self *SessionStatistics) MeasureDuration() time.Duration {
 	if self.EndedAt.Before(self.StartedAt) {
 		return 0
 	}
@@ -220,7 +220,7 @@ func asSubagent(statistics SessionStatistics) SessionStatistics {
 	return statistics
 }
 
-func family(statistics SessionStatistics) SessionStatistics {
+func includeSubagents(statistics SessionStatistics) SessionStatistics {
 	for _, child := range statistics.Subagents {
 		statistics.Activity.Turns += child.Activity.Turns
 		statistics.Activity.ToolCalls += child.Activity.ToolCalls

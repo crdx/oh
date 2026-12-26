@@ -78,7 +78,7 @@ type effortCapability struct {
 	Max         effortSupport `json:"max"`
 }
 
-func (self effortCapability) levels() []string {
+func (self effortCapability) listLevels() []string {
 	if !self.IsSupported {
 		return nil
 	}
@@ -113,13 +113,13 @@ type listedModel struct {
 	} `json:"capabilities"`
 }
 
-func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
-	address, listable := modelsAddress(self.URL)
+func (self *Client) ListModels(ctx context.Context) ([]agent.Model, error) {
+	address, listable := resolveModelsAddress(self.URL)
 	if !listable {
 		return nil, nil
 	}
 
-	token, err := self.tokens.Token()
+	token, err := self.tokens.GetToken()
 	if err != nil {
 		return nil, err
 	}
@@ -129,7 +129,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 	}
 
 	address += "?limit=" + modelsPageSize
-	if err := self.observedRequests().Get(ctx, address, self.headers(token), &payload); err != nil {
+	if err := self.buildObservedRequests().Get(ctx, address, self.buildHeaders(token), &payload); err != nil {
 		return nil, err
 	}
 
@@ -143,7 +143,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 		models = append(models, agent.Model{
 			ID:                  listedModel.ID,
 			Name:                listedModel.DisplayName,
-			EffortLevels:        listedModel.Capabilities.Effort.levels(),
+			EffortLevels:        listedModel.Capabilities.Effort.listLevels(),
 			ContextWindowTokens: listedModel.MaxInputTokens,
 			MaxOutputTokens:     listedModel.MaxTokens,
 		})
@@ -152,7 +152,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 	return models, nil
 }
 
-func modelsAddress(turnAddress string) (string, bool) {
+func resolveModelsAddress(turnAddress string) (string, bool) {
 	prefix, found := strings.CutSuffix(turnAddress, messagesSuffix)
 	if !found {
 		return "", false

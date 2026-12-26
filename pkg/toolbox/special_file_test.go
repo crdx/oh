@@ -14,7 +14,7 @@ const fifoDeadline = 10 * time.Second
 
 func TestFileToolsRefuseAFIFOWithoutWaitingForAWriter(t *testing.T) {
 	root := testRoot(t, true)
-	if err := syscall.Mkfifo(filepath.Join(root.Name(), "pipe"), 0o600); err != nil {
+	if err := syscall.Mkfifo(filepath.Join(root.GetName(), "pipe"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	tools := Rummage(root, file.NewSnapshots())

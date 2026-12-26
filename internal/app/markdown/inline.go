@@ -14,7 +14,7 @@ import (
 
 const reset = "\x1b[0m"
 
-func (self *renderer) inline(parent ast.Node) string {
+func (self *renderer) renderInline(parent ast.Node) string {
 	var out strings.Builder
 
 	for node := parent.FirstChild(); node != nil; node = node.NextSibling() {
@@ -27,31 +27,31 @@ func (self *renderer) inline(parent ast.Node) string {
 func (self *renderer) renderInlineNode(node ast.Node) string {
 	switch node := node.(type) {
 	case *ast.Text:
-		return style.Answer(self.text(node)) + lineBreak(node)
+		return style.Answer(self.resolveText(node)) + renderLineBreak(node)
 
 	case *ast.String:
 		return style.Answer(string(node.Value))
 
 	case *ast.CodeSpan:
-		return style.Code(self.words(node))
+		return style.Code(self.collectWords(node))
 
 	case *ast.Emphasis:
 		if node.Level >= 2 {
-			return over(col.Bold, self.inline(node))
+			return over(col.Bold, self.renderInline(node))
 		}
 
-		return over(col.Italic, self.inline(node))
+		return over(col.Italic, self.renderInline(node))
 
 	case *ast.Link:
 		address := string(node.Destination)
-		label := self.hyperlink(style.Link(self.inline(node)), address)
+		label := self.renderHyperlink(style.Link(self.renderInline(node)), address)
 		return label + style.Address(" ("+address+")")
 
 	case *ast.Image:
 		address := style.Address("(" + string(node.Destination) + ")")
 
-		words := self.inline(node)
-		if style.Plain(words) == "" {
+		words := self.renderInline(node)
+		if style.Strip(words) == "" {
 			return address
 		}
 
@@ -62,30 +62,30 @@ func (self *renderer) renderInlineNode(node ast.Node) string {
 		if node.AutoLinkType == ast.AutoLinkEmail {
 			address = "mailto:" + address
 		}
-		return self.hyperlink(style.Link(string(node.URL(self.source))), address)
+		return self.renderHyperlink(style.Link(string(node.URL(self.source))), address)
 
 	case *ast.RawHTML:
-		return style.Subtle(self.raw(node))
+		return style.Subtle(self.collectRaw(node))
 	}
 
-	if styledText, isExtension := self.extensionInline(node); isExtension {
+	if styledText, isExtension := self.renderExtensionInline(node); isExtension {
 		return styledText
 	}
 
-	return self.inline(node)
+	return self.renderInline(node)
 }
 
 func (self *renderer) cellsOf(row ast.Node) []string {
 	var cells []string
 
 	for cell := row.FirstChild(); cell != nil; cell = cell.NextSibling() {
-		cells = append(cells, self.linkPaths(self.inline(cell)))
+		cells = append(cells, self.linkPaths(self.renderInline(cell)))
 	}
 
 	return cells
 }
 
-func (self *renderer) hyperlink(text string, address string) string {
+func (self *renderer) renderHyperlink(text string, address string) string {
 	if !self.shouldRenderHyperlinks {
 		return text
 	}
@@ -93,7 +93,7 @@ func (self *renderer) hyperlink(text string, address string) string {
 	return link.RenderWebURL(text, address)
 }
 
-func (self *renderer) text(node *ast.Text) string {
+func (self *renderer) resolveText(node *ast.Text) string {
 	value := node.Segment.Value(self.source)
 
 	if node.IsRaw() {
@@ -105,7 +105,7 @@ func (self *renderer) text(node *ast.Text) string {
 	)))
 }
 
-func lineBreak(node *ast.Text) string {
+func renderLineBreak(node *ast.Text) string {
 	if node.SoftLineBreak() || node.HardLineBreak() {
 		return "\n"
 	}
@@ -113,7 +113,7 @@ func lineBreak(node *ast.Text) string {
 	return ""
 }
 
-func (self *renderer) words(parent ast.Node) string {
+func (self *renderer) collectWords(parent ast.Node) string {
 	var out strings.Builder
 
 	for node := parent.FirstChild(); node != nil; node = node.NextSibling() {
@@ -125,7 +125,7 @@ func (self *renderer) words(parent ast.Node) string {
 	return out.String()
 }
 
-func (self *renderer) raw(node *ast.RawHTML) string {
+func (self *renderer) collectRaw(node *ast.RawHTML) string {
 	var out strings.Builder
 
 	for i := range node.Segments.Len() {

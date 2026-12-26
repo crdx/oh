@@ -10,11 +10,11 @@ import (
 
 type completionsDialect struct{}
 
-func (self completionsDialect) Name() string {
+func (self completionsDialect) GetName() string {
 	return Completions
 }
 
-func (self completionsDialect) Path() string {
+func (self completionsDialect) GetPath() string {
 	return "/chat/completions"
 }
 
@@ -51,7 +51,7 @@ func (self completionsDialect) Read(_ *http.Request, raw []byte) (Request, bool)
 	}
 
 	askedRequest := Request{
-		API:          self.Name(),
+		API:          self.GetName(),
 		Model:        sentBody.Model,
 		Streaming:    sentBody.Stream,
 		IncludeUsage: sentBody.StreamOptions.IncludeUsage,
@@ -111,7 +111,7 @@ func (self completionsDialect) Check(scenario *Scenario, askedRequest Request) s
 		return fmt.Sprintf("the model %q is not available", askedRequest.Model)
 	}
 
-	if hangingCall := unansweredCall(askedRequest.Input); hangingCall != "" {
+	if hangingCall := findUnansweredCall(askedRequest.Input); hangingCall != "" {
 		return "No tool output found for function call " + hangingCall + "."
 	}
 
@@ -120,11 +120,11 @@ func (self completionsDialect) Check(scenario *Scenario, askedRequest Request) s
 
 func (self completionsDialect) Play(stream *Stream, _ *Scenario, turn Turn) {
 	for _, thought := range turn.Think {
-		stream.Type(completions.Thought, thought)
+		stream.Type(completions.EncodeThought, thought)
 	}
 
 	if turn.Say != "" {
-		stream.Type(completions.Answer, turn.Say)
+		stream.Type(completions.EncodeAnswer, turn.Say)
 	}
 
 	if turn.Truncate {
@@ -132,23 +132,23 @@ func (self completionsDialect) Play(stream *Stream, _ *Scenario, turn Turn) {
 	}
 
 	for i, call := range turn.Calls {
-		stream.Send(completions.Call(i, stream.ID("call"), call.Name, call.Arguments))
+		stream.Send(completions.EncodeCall(i, stream.AllocateID("call"), call.Name, call.Arguments))
 	}
 
 	switch {
 	case turn.ErrorEvent != "":
 		stream.Send(turn.ErrorEvent)
 	case turn.Fail != "":
-		stream.Send(completions.Error(turn.Fail))
+		stream.Send(completions.EncodeError(turn.Fail))
 	default:
-		stream.Send(completions.Finish(finishReason(turn)))
-		stream.Send(completions.Usage(freshTokens+cachedTokens, cachedTokens))
+		stream.Send(completions.Finish(getFinishReason(turn)))
+		stream.Send(completions.EncodeUsage(freshTokens+cachedTokens, cachedTokens))
 	}
 
 	stream.Send(completions.Done)
 }
 
-func finishReason(turn Turn) string {
+func getFinishReason(turn Turn) string {
 	switch {
 	case turn.Incomplete:
 		return completions.OutOfRoom
@@ -159,9 +159,9 @@ func finishReason(turn Turn) string {
 	}
 }
 
-func (self completionsDialect) Exhausted(stream *Stream, message string) {
-	stream.Send(completions.Answer(message))
+func (self completionsDialect) SendExhausted(stream *Stream, message string) {
+	stream.Send(completions.EncodeAnswer(message))
 	stream.Send(completions.Finish(completions.Stopped))
-	stream.Send(completions.Usage(freshTokens+cachedTokens, cachedTokens))
+	stream.Send(completions.EncodeUsage(freshTokens+cachedTokens, cachedTokens))
 	stream.Send(completions.Done)
 }

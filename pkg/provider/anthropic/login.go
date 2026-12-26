@@ -56,7 +56,7 @@ func LoginWithRedirect(
 		return err
 	}
 
-	return saveCredentials(CredentialsPath(), credentials)
+	return saveCredentials(GetCredentialsPath(), credentials)
 }
 
 var callbackListener = listenOnCallbackHost
@@ -64,12 +64,12 @@ var callbackListener = listenOnCallbackHost
 func listenOnCallbackHost(ctx context.Context) (net.Listener, error) {
 	var config net.ListenConfig
 
-	return config.Listen(ctx, "tcp", callbackAddress())
+	return config.Listen(ctx, "tcp", buildCallbackAddress())
 }
 
 var CallbackHost string
 
-func callbackAddress() string {
+func buildCallbackAddress() string {
 	if CallbackHost != "" {
 		return CallbackHost
 	}
@@ -139,7 +139,7 @@ func postToken(ctx context.Context, requests *req.Client, body tokenRequest) (*C
 		ExpiresIn int64  `json:"expires_in"`
 	}
 
-	if err := requests.JSON(ctx, tokenEndpoint(), body, &payload); err != nil {
+	if err := requests.PostJSON(ctx, resolveTokenEndpoint(), body, &payload); err != nil {
 		return nil, err
 	}
 
@@ -156,7 +156,7 @@ func postToken(ctx context.Context, requests *req.Client, body tokenRequest) (*C
 
 var TokenURL string
 
-func tokenEndpoint() string {
+func resolveTokenEndpoint() string {
 	if TokenURL != "" {
 		return TokenURL
 	}

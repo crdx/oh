@@ -70,12 +70,12 @@ func completedWithUsage(inputTokens int, cacheReadTokens int, cacheWriteTokens i
 func turns(t *testing.T, scripted ...string) (*httptest.Server, *[]string) {
 	t.Helper()
 
-	server, bodies, _ := recordedTurns(t, scripted...)
+	server, bodies, _ := recordTurns(t, scripted...)
 
 	return server, bodies
 }
 
-func recordedTurns(t *testing.T, scripted ...string) (*httptest.Server, *[]string, *[]http.Header) {
+func recordTurns(t *testing.T, scripted ...string) (*httptest.Server, *[]string, *[]http.Header) {
 	t.Helper()
 
 	var bodies []string
@@ -118,7 +118,7 @@ func newAgent(t *testing.T, url string, tools []tool.Tool) *agent.Agent {
 func newClient(t *testing.T, url string) *codex.Client {
 	t.Helper()
 
-	client, err := codex.New(codex.Static("token", "account"), "gpt-5.6-sol", "high")
+	client, err := codex.New(codex.BuildStatic("token", "account"), "gpt-5.6-sol", "high")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,12 +152,12 @@ func weatherTool(t *testing.T, callCount *int) tool.Tool {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up")},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
 		},
 		func(args WeatherParams) tool.CallRendering {
 			return tool.CallRendering{Subject: args.City, Qualifier: ""}
 		},
-	).Plain(func(_ context.Context, args WeatherParams) (string, error) {
+	).RunPlain(func(_ context.Context, args WeatherParams) (string, error) {
 		*callCount++
 
 		if args.City != "London" {
@@ -169,7 +169,7 @@ func weatherTool(t *testing.T, callCount *int) tool.Tool {
 }
 
 func TestNewHandsBackAClientHoldingWhatItWasAsked(t *testing.T) {
-	client, err := codex.New(codex.Static("token", "account"), "gpt-5.6-sol", "low")
+	client, err := codex.New(codex.BuildStatic("token", "account"), "gpt-5.6-sol", "low")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +180,7 @@ func TestNewHandsBackAClientHoldingWhatItWasAsked(t *testing.T) {
 }
 
 func TestEveryTurnCarriesTheCodexHeaders(t *testing.T) {
-	server, _, headers := recordedTurns(t, events(answer("Hello."), completed))
+	server, _, headers := recordTurns(t, events(answer("Hello."), completed))
 	client := newClient(t, server.URL)
 	client.UseSession("0123456789ABCDEFGHIJKL")
 
@@ -208,7 +208,7 @@ func TestEveryTurnCarriesTheCodexHeaders(t *testing.T) {
 }
 
 func TestFastModeUsesThePriorityServiceTier(t *testing.T) {
-	server, bodies, headers := recordedTurns(t, events(answer("Fast."), completed), events(answer("Standard."), completed))
+	server, bodies, headers := recordTurns(t, events(answer("Fast."), completed), events(answer("Standard."), completed))
 	client := newClient(t, server.URL)
 
 	client.IsFast = true
@@ -256,7 +256,7 @@ func TestASettingLeftOutIsRefusedRatherThanSubstituted(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			client, err := codex.New(codex.Static("token", "account"), test.model, test.effort)
+			client, err := codex.New(codex.BuildStatic("token", "account"), test.model, test.effort)
 
 			if err == nil || !strings.Contains(err.Error(), test.want) {
 				t.Fatalf("expected %q, got %v", test.want, err)
@@ -272,7 +272,7 @@ func TestASettingLeftOutIsRefusedRatherThanSubstituted(t *testing.T) {
 func TestAuthRefusesWhateverNewWould(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 
-	client, err := codex.Auth("", "high")
+	client, err := codex.Authenticate("", "high")
 	if err == nil || !strings.Contains(err.Error(), "codex: Model is empty") {
 		t.Fatalf("expected the missing model to be refused, got %v", err)
 	}
@@ -283,7 +283,7 @@ func TestAuthRefusesWhateverNewWould(t *testing.T) {
 }
 
 func TestDumpAndLoadOwnTheirHistorySlices(t *testing.T) {
-	client, err := codex.New(codex.Static("token", "account"), "gpt-5.6-sol", "high")
+	client, err := codex.New(codex.BuildStatic("token", "account"), "gpt-5.6-sol", "high")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -310,7 +310,7 @@ func TestPartialImagesAreNotSent(t *testing.T) {
 
 	for name, image := range tests {
 		t.Run(name, func(t *testing.T) {
-			client, err := codex.New(codex.Static("token", "account"), "gpt-5.6-sol", "high")
+			client, err := codex.New(codex.BuildStatic("token", "account"), "gpt-5.6-sol", "high")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -376,7 +376,7 @@ func requireBoundedImage(t *testing.T, body string, marker string) {
 
 	data := sentImage(t, body, marker)
 
-	width, height, isMeasured := imageutil.Dimensions(data)
+	width, height, isMeasured := imageutil.ReadDimensions(data)
 	if !isMeasured || width > imageutil.MaxEdge || height > imageutil.MaxEdge {
 		t.Errorf("expected an image within %d pixels, got %dx%d", imageutil.MaxEdge, width, height)
 	}
@@ -612,7 +612,7 @@ func TestAToolWithNoArgumentsIsStillGivenASchema(t *testing.T) {
 		func(nothing) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).Plain(func(context.Context, nothing) (string, error) { return "", nil })
+	).RunPlain(func(context.Context, nothing) (string, error) { return "", nil })
 
 	assistant := newAgent(t, server.URL, []tool.Tool{waitingTool})
 

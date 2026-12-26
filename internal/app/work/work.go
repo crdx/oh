@@ -21,7 +21,7 @@ type Space struct {
 	root         *os.Root
 }
 
-func Current() (*Space, error) {
+func ResolveCurrent() (*Space, error) {
 	dir, err := filepath.Abs(".")
 	if err != nil {
 		return nil, fmt.Errorf("could not resolve the workspace path: %w", err)
@@ -139,6 +139,6 @@ func (self *Space) GetRoot() *os.Root {
 }
 
 func IsShadowed(dir string) bool {
-	_, isShadowed := pathutil.RelativeTo(sandbox.TmpDir, dir)
+	_, isShadowed := pathutil.ResolveRelativeTo(sandbox.TmpDir, dir)
 	return isShadowed
 }

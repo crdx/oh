@@ -7,9 +7,9 @@ import (
 	"crdx.org/oh/internal/sandbox/testexec"
 )
 
-func grepRunner(isUnconfined bool) sandbox.ArgvRunner {
+func buildGrepRunner(isUnconfined bool) sandbox.ArgvRunner {
 	if isUnconfined {
-		return sandbox.UnconfinedArgv()
+		return sandbox.BuildUnconfinedArgv()
 	}
 	return testexec.New()
 }

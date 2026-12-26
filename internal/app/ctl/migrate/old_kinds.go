@@ -20,20 +20,20 @@ var oldSourceKeys = []string{
 	"project_context_files",
 }
 
-func currentKindsReplaceOldKinds(line map[string]json.RawMessage) error {
+func replaceOldKinds(line map[string]json.RawMessage) error {
 	if string(line["kind"]) == `"head"` {
-		return currentSourcesReplaceOldSources(line)
+		return replaceOldSources(line)
 	}
 
 	return with(line, func(event map[string]json.RawMessage) error {
-		if kind, _ := historicalString(event["kind"]); kind == historicalPokeKind {
+		if kind, _ := parseHistoricalString(event["kind"]); kind == historicalPokeKind {
 			setHistoricalString(event, "kind", continueRequestKind)
 		}
 		return nil
 	})
 }
 
-func currentSourcesReplaceOldSources(head map[string]json.RawMessage) error {
+func replaceOldSources(head map[string]json.RawMessage) error {
 	rawMeta, hasMeta := head["meta"]
 	if !hasMeta {
 		return nil
@@ -85,7 +85,7 @@ func restateOldInstructions(meta map[string]json.RawMessage, key string, field s
 
 	isChanged := false
 	for _, entry := range entries {
-		if value, _ := historicalString(entry[field]); value == historicalInstructionsKind {
+		if value, _ := parseHistoricalString(entry[field]); value == historicalInstructionsKind {
 			setHistoricalString(entry, field, renamedInstructionsKind)
 			isChanged = true
 		}

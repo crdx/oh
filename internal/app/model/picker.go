@@ -27,13 +27,13 @@ func List(
 	defaults Defaults,
 	columns int,
 ) error {
-	choices, err := selectableChoices(path, isLoggedIn)
+	choices, err := listSelectableChoices(path, isLoggedIn)
 	if err != nil {
 		return err
 	}
 
-	models := offered(choices, defaults)
-	for _, model := range offered(signedInto(ignoredChoices, isLoggedIn), defaults) {
+	models := offerModels(choices, defaults)
+	for _, model := range offerModels(filterSignedIn(ignoredChoices, isLoggedIn), defaults) {
 		model.IsIgnored = true
 		models = append(models, model)
 	}
@@ -47,12 +47,12 @@ func ListNames(
 	ignoredChoices []Choice,
 	isLoggedIn func(providerName string) bool,
 ) error {
-	choices, err := selectableChoices(path, isLoggedIn)
+	choices, err := listSelectableChoices(path, isLoggedIn)
 	if err != nil {
 		return err
 	}
 
-	for _, choice := range append(choices, signedInto(ignoredChoices, isLoggedIn)...) {
+	for _, choice := range append(choices, filterSignedIn(ignoredChoices, isLoggedIn)...) {
 		if _, err := fmt.Fprintf(output, "%s/%s\n", choice.Provider, choice.ID); err != nil {
 			return err
 		}
@@ -60,27 +60,27 @@ func ListNames(
 	return nil
 }
 
-func IgnoredChoices(path string, seenPath string) ([]Choice, error) {
-	seen, err := seenChoices(seenPath)
+func ListIgnoredChoices(path string, seenPath string) ([]Choice, error) {
+	seen, err := listSeenChoices(seenPath)
 	if err != nil {
 		return nil, fmt.Errorf("read the models seen before: %w", err)
 	}
 
-	choices := Choices(path)
+	choices := ListChoices(path)
 
 	return slices.DeleteFunc(seen, func(seenChoice Choice) bool {
-		_, isListed := chosenAmong(choices, seenChoice.Provider, seenChoice.ID)
+		_, isListed := findAmong(choices, seenChoice.Provider, seenChoice.ID)
 		return isListed
 	}), nil
 }
 
-func selectableChoices(path string, isLoggedIn func(providerName string) bool) ([]Choice, error) {
-	choices := Choices(path)
+func listSelectableChoices(path string, isLoggedIn func(providerName string) bool) ([]Choice, error) {
+	choices := ListChoices(path)
 	if len(choices) == 0 {
 		return nil, errors.New("no models are known: run with -u to fetch the model list")
 	}
 
-	if choices = signedInto(choices, isLoggedIn); len(choices) == 0 {
+	if choices = filterSignedIn(choices, isLoggedIn); len(choices) == 0 {
 		return nil, ErrNotLoggedIn
 	}
 
@@ -95,12 +95,12 @@ func Choose(
 	defaults Defaults,
 	alternateScreen *menu.AlternateScreen,
 ) (Selection, error) {
-	choices, err := selectableChoices(path, isLoggedIn)
+	choices, err := listSelectableChoices(path, isLoggedIn)
 	if err != nil {
 		return Selection{}, err
 	}
 
-	chosenModel, err := picker.Choose(offered(choices, defaults), currency, terminal, alternateScreen)
+	chosenModel, err := picker.Choose(offerModels(choices, defaults), currency, terminal, alternateScreen)
 	if err != nil {
 		return Selection{}, err
 	}
@@ -126,7 +126,7 @@ func ChooseWhenNoneSelected(
 	return choose()
 }
 
-func signedInto(choices []Choice, isLoggedIn func(providerName string) bool) []Choice {
+func filterSignedIn(choices []Choice, isLoggedIn func(providerName string) bool) []Choice {
 	available := make([]Choice, 0, len(choices))
 
 	for _, choice := range choices {
@@ -138,12 +138,12 @@ func signedInto(choices []Choice, isLoggedIn func(providerName string) bool) []C
 	return available
 }
 
-func offered(choices []Choice, defaults Defaults) []*picker.Model {
+func offerModels(choices []Choice, defaults Defaults) []*picker.Model {
 	models := make([]*picker.Model, 0, len(choices))
 
 	for _, choice := range choices {
-		efforts := orderedEfforts(choice.EffortLevels)
-		effort := defaults.EffortFor(efforts)
+		efforts := orderEfforts(choice.EffortLevels)
+		effort := defaults.ChooseEffort(efforts)
 		if effort == "" && len(efforts) > 0 {
 			effort = efforts[0]
 		}
@@ -154,11 +154,11 @@ func offered(choices []Choice, defaults Defaults) []*picker.Model {
 		}
 
 		models = append(models, &picker.Model{
-			Provider:            ProviderName(choice.Provider),
+			Provider:            GetProviderName(choice.Provider),
 			ProviderID:          choice.Provider,
-			Name:                strings.Join(DisplayName(choice.ID), " "),
+			Name:                strings.Join(BuildDisplayName(choice.ID), " "),
 			ID:                  choice.ID,
-			EffortLevels:        effortLadder(efforts, SupportsFastMode(choice.Provider)),
+			EffortLevels:        buildEffortLadder(efforts, SupportsFastMode(choice.Provider)),
 			Effort:              picker.Effort{Level: effort, IsFast: defaults.IsFastFor(choice.Provider)},
 			ContextWindowTokens: choice.ContextWindowTokens,
 			Prices:              prices,
@@ -168,7 +168,7 @@ func offered(choices []Choice, defaults Defaults) []*picker.Model {
 	return models
 }
 
-func effortLadder(efforts []string, isFastOffered bool) []picker.Effort {
+func buildEffortLadder(efforts []string, isFastOffered bool) []picker.Effort {
 	ladder := make([]picker.Effort, 0, len(efforts)*2)
 
 	for _, effort := range efforts {
@@ -182,7 +182,7 @@ func effortLadder(efforts []string, isFastOffered bool) []picker.Effort {
 	return ladder
 }
 
-func orderedEfforts(efforts []string) []string {
+func orderEfforts(efforts []string) []string {
 	orderedEfforts := slices.Clone(efforts)
 
 	slices.SortStableFunc(orderedEfforts, func(first string, second string) int {

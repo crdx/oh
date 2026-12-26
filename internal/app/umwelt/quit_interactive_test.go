@@ -24,7 +24,7 @@ func TestControlDStopsThenQuitsWithoutSendingQueuedMessages(t *testing.T) {
 	session.waitToExit()
 	release()
 
-	requests := endpoint.Requests()
+	requests := endpoint.GetRequests()
 	if len(requests) != 1 {
 		t.Fatalf("got %d provider requests, want only the initial turn", len(requests))
 	}

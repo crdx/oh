@@ -48,13 +48,13 @@ type Currency struct {
 	Rate   float64
 }
 
-func Dollar() Currency {
+func BuildDollar() Currency {
 	return Currency{Code: DollarCode, Symbol: dollarSymbol, Rate: 1}
 }
 
 func In(code string, rate float64) Currency {
 	if code == "" || code == DollarCode || rate <= 0 {
-		return Dollar()
+		return BuildDollar()
 	}
 
 	symbol, isNamed := symbols[code]
@@ -91,10 +91,10 @@ func (self Currency) FormatPrice(dollars float64) string {
 }
 
 func formatPlaces(amount float64, places int) string {
-	return fmt.Sprintf("%.*f", places, roundedTo(amount, places))
+	return fmt.Sprintf("%.*f", places, roundTo(amount, places))
 }
 
-func roundedTo(amount float64, places int) float64 {
+func roundTo(amount float64, places int) float64 {
 	scale := math.Pow(10, float64(places))
 
 	return math.Floor(amount*scale+0.5) / scale

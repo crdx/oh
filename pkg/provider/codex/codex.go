@@ -36,8 +36,8 @@ func New(tokens TokenSource, model string, effort string) (*Client, error) {
 	return &Client{Client: conversation}, nil
 }
 
-func Auth(model string, effort string) (*Client, error) {
-	return New(StoredCredentials(), model, effort)
+func Authenticate(model string, effort string) (*Client, error) {
+	return New(OpenStoredCredentials(), model, effort)
 }
 
 func NewSearch(tokens TokenSource, model string) (*SearchClient, error) {
@@ -48,6 +48,6 @@ func SupportsResponses(id string) bool {
 	return responses.SupportsResponses(id)
 }
 
-func ToolsText(tools []tool.Tool) string {
-	return responses.ToolsText(tools)
+func FormatTools(tools []tool.Tool) string {
+	return responses.FormatTools(tools)
 }

@@ -103,7 +103,7 @@ func (self entry) getWire(providerPackage string) agent.Wire {
 	return wireOf(providerPackage)
 }
 
-func (self entry) model(name string, providerPackage string) agent.Model {
+func (self entry) buildModel(name string, providerPackage string) agent.Model {
 	id := self.ID
 	if id == "" {
 		id = name
@@ -156,7 +156,7 @@ func Fetch(ctx context.Context, address string, observer req.Observer) (Registry
 	for providerName, describedProvider := range payload {
 		models := make(map[string]agent.Model, len(describedProvider.Models))
 		for modelName, describedModel := range describedProvider.Models {
-			model := describedModel.model(modelName, describedProvider.Package)
+			model := describedModel.buildModel(modelName, describedProvider.Package)
 			if hasDatedVersionSuffix(model.ID) {
 				continue
 			}
@@ -170,6 +170,6 @@ func Fetch(ctx context.Context, address string, observer req.Observer) (Registry
 	return registry, nil
 }
 
-func (self Registry) Provider(name string) map[string]agent.Model {
+func (self Registry) GetProvider(name string) map[string]agent.Model {
 	return self[name]
 }

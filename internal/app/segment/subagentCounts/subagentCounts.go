@@ -33,7 +33,7 @@ func (self state) Render(segment.Context) string {
 	failureCount := 0
 	for _, snapshot := range self.get() {
 		if snapshot.State.IsLive() {
-			labels = append(labels, childMark(snapshot, self.now()))
+			labels = append(labels, renderChildMark(snapshot, self.now()))
 			continue
 		}
 		if snapshot.EndedAt.IsZero() || self.now().Sub(snapshot.EndedAt) >= ghostLife {
@@ -49,8 +49,8 @@ func (self state) Render(segment.Context) string {
 	return strings.Join(labels, " ")
 }
 
-func childMark(snapshot subagents.Snapshot, now time.Time) string {
-	mark := session.Emoji(snapshot.Name)
+func renderChildMark(snapshot subagents.Snapshot, now time.Time) string {
+	mark := session.GetEmoji(snapshot.Name)
 	if mark == "" {
 		mark = style.Info("●")
 	}
@@ -63,7 +63,7 @@ func childMark(snapshot subagents.Snapshot, now time.Time) string {
 	return mark
 }
 
-func (self state) NextRefresh(segment.Phase) time.Time {
+func (self state) GetNextRefresh(segment.Phase) time.Time {
 	var due time.Time
 	for _, snapshot := range self.get() {
 		if snapshot.State.IsLive() && !snapshot.ActivityAt.IsZero() {

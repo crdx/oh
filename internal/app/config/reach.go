@@ -32,7 +32,7 @@ var settingReaches = map[string]Reach{
 }
 
 func ReachOf(setting string) Reach {
-	for candidate := setting; candidate != ""; candidate = parentSetting(candidate) {
+	for candidate := setting; candidate != ""; candidate = getParentSetting(candidate) {
 		if reach, isListed := settingReaches[candidate]; isListed {
 			return reach
 		}
@@ -41,7 +41,7 @@ func ReachOf(setting string) Reach {
 	return reaches[table]
 }
 
-func parentSetting(setting string) string {
+func getParentSetting(setting string) string {
 	before, _, ok := strings.CutLast(setting, ".")
 	if !ok {
 		return ""

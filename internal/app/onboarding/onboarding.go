@@ -98,7 +98,7 @@ var apiKey = credential{
 	changeFailure: tr.KeyChangeFailure,
 }
 
-func (self credential) actions() []string {
+func (self credential) listActions() []string {
 	return []string{self.renewal, self.removal, tr.DoNothing}
 }
 
@@ -131,7 +131,7 @@ type Options struct {
 func PrepareConfig(options Options) (bool, error) {
 	configPath := location.GetConfigFile()
 	settings := options.Settings
-	if !isRequired(options, settings.Agent.Rotation()) {
+	if !isRequired(options, settings.Agent.GetRotation()) {
 		return false, nil
 	}
 
@@ -141,7 +141,7 @@ func PrepareConfig(options Options) (bool, error) {
 
 	modelCachePath := location.GetModelCachePath()
 	seenModelsPath := location.GetSeenModelsPath()
-	pause, stopPausing, err := typingPause(options.Input, options.Output)
+	pause, stopPausing, err := prepareTypingPause(options.Input, options.Output)
 	if err != nil {
 		return false, err
 	}
@@ -168,7 +168,7 @@ func PrepareConfig(options Options) (bool, error) {
 					return backend.ListModels(ctx, providerName, endpoints)
 				}, false)
 		},
-		getModels: func() []model.Choice { return model.Choices(modelCachePath) },
+		getModels: func() []model.Choice { return model.ListChoices(modelCachePath) },
 		setInitialModel: func(selection string) error {
 			_, err := setInitialModel(configPath, selection)
 			return err
@@ -243,18 +243,18 @@ func (self *wizard) castSpell() error {
 		return fmt.Errorf("find models: %w", err)
 	}
 
-	choices := choicesForProvider(self.getModels(), chosenProvider.identifier)
+	choices := filterChoicesForProvider(self.getModels(), chosenProvider.identifier)
 	if len(choices) == 0 {
 		return fmt.Errorf(tr.NoModelsAvailable, chosenProvider.name)
 	}
 
-	chosenIndex, err := self.choose(tr.ModelPrompt, modelLabels(choices))
+	chosenIndex, err := self.choose(tr.ModelPrompt, listModelLabels(choices))
 	if err != nil {
 		return err
 	}
 
 	choice := choices[chosenIndex]
-	effort := self.defaults.EffortFor(choice.EffortLevels)
+	effort := self.defaults.ChooseEffort(choice.EffortLevels)
 	if effort == "" && !choice.IsEffortless() {
 		return fmt.Errorf("model %s has no recognised effort levels", choice.ID)
 	}
@@ -282,7 +282,7 @@ func (self *wizard) openScreen() error {
 		defer self.stopPausing()
 	}
 
-	width := max(style.Width(spoken(tr.Greeting, tr.GreetingAside)), style.Width(spoken(tr.Introduction, "")))
+	width := max(style.MeasureWidth(joinAside(tr.Greeting, tr.GreetingAside)), style.MeasureWidth(joinAside(tr.Introduction, "")))
 
 	if err := self.speakOut(tr.Greeting, tr.GreetingAside); err != nil {
 		return err
@@ -302,7 +302,7 @@ func (self *wizard) openScreen() error {
 	return err
 }
 
-func spoken(text string, aside string) string {
+func joinAside(text string, aside string) string {
 	return strutil.JoinNonEmpty(text, aside)
 }
 
@@ -324,7 +324,7 @@ func (self *wizard) speakOut(text string, aside string) error {
 	return err
 }
 
-func restAfter(character rune) time.Duration {
+func chooseRest(character rune) time.Duration {
 	switch character {
 	case ',', ';', ':':
 		return clauseRest
@@ -364,7 +364,7 @@ func (self *wizard) typeOut(text string, interval time.Duration) error {
 		}
 		if hasCharacter {
 			character, _ := utf8.DecodeLastRuneInString(text[:end])
-			self.rest(interval + restAfter(character))
+			self.rest(interval + chooseRest(character))
 		}
 		if self.isOpeningSkipped {
 			_, err := io.WriteString(self.output, text[end:])
@@ -377,7 +377,7 @@ func (self *wizard) typeOut(text string, interval time.Duration) error {
 	return nil
 }
 
-func typingPause(input *os.File, output io.Writer) (func(time.Duration) bool, func(), error) {
+func prepareTypingPause(input *os.File, output io.Writer) (func(time.Duration) bool, func(), error) {
 	if !tty.Is(input) || !tty.Is(output) {
 		return nil, func() {}, nil
 	}
@@ -435,7 +435,7 @@ func enterPause(input *os.File) (func(time.Duration) bool, func()) {
 	return pause, stop
 }
 
-func modelLabels(choices []model.Choice) []string {
+func listModelLabels(choices []model.Choice) []string {
 	labels := make([]string, len(choices))
 	notes := make([]string, len(choices))
 
@@ -448,14 +448,14 @@ func modelLabels(choices []model.Choice) []string {
 		}
 	}
 
-	return alignedLabels(labels, notes)
+	return alignLabels(labels, notes)
 }
 
-func alignedLabels(labels []string, notes []string) []string {
+func alignLabels(labels []string, notes []string) []string {
 	column := 0
 	for i, label := range labels {
 		if notes[i] != "" {
-			column = max(column, style.Width(label))
+			column = max(column, style.MeasureWidth(label))
 		}
 	}
 
@@ -463,7 +463,7 @@ func alignedLabels(labels []string, notes []string) []string {
 	for i, label := range labels {
 		alignedLabels[i] = label
 		if notes[i] != "" {
-			padding := strings.Repeat(" ", column-style.Width(label))
+			padding := strings.Repeat(" ", column-style.MeasureWidth(label))
 			alignedLabels[i] = label + padding + noteGap + style.Qualifier(notes[i])
 		}
 	}
@@ -473,19 +473,19 @@ func alignedLabels(labels []string, notes []string) []string {
 
 func (self *wizard) chooseProvider(providerName string) (provider, error) {
 	if providerName != "" {
-		chosenProvider, found := providerNamed(providerName)
+		chosenProvider, found := findProvider(providerName)
 		if !found {
 			return provider{}, fmt.Errorf(
 				tr.UnknownProviderName,
 				providerName,
-				strings.Join(model.LoginProviderNames(), ", "),
+				strings.Join(model.ListLoginProviderNames(), ", "),
 			)
 		}
 		return chosenProvider, self.useProvider(chosenProvider, false)
 	}
 
-	candidates := self.candidateProviders()
-	labels := providerLabels(candidates)
+	candidates := self.listCandidateProviders()
+	labels := listProviderLabels(candidates)
 
 	for {
 		chosenIndex, err := self.choose(tr.ProviderPrompt, labels)
@@ -507,14 +507,14 @@ func (self *wizard) chooseProvider(providerName string) (provider, error) {
 		} else if _, writeErr := fmt.Fprintf(
 			self.output,
 			"%s\n\n",
-			style.Failure(failureMark+" "+self.providerFailure(chosenProvider), err),
+			style.Failure(failureMark+" "+self.formatProviderFailure(chosenProvider), err),
 		); writeErr != nil {
 			return provider{}, writeErr
 		}
 	}
 }
 
-func (self *wizard) providerFailure(chosenProvider provider) string {
+func (self *wizard) formatProviderFailure(chosenProvider provider) string {
 	if self.isManagingCredentials {
 		return chosenProvider.credential.changeFailure
 	}
@@ -522,12 +522,12 @@ func (self *wizard) providerFailure(chosenProvider provider) string {
 	return chosenProvider.credential.failure
 }
 
-func (self *wizard) candidateProviders() []provider {
+func (self *wizard) listCandidateProviders() []provider {
 	candidates := append([]provider(nil), providers...)
 
 	if self.isManagingCredentials {
 		for i := range candidates {
-			if self.providerIsLoggedIn(candidates[i]) {
+			if self.isProviderLoggedIn(candidates[i]) {
 				candidates[i].note += " · " + candidates[i].credential.presence
 			}
 		}
@@ -540,7 +540,7 @@ func (self *wizard) candidateProviders() []provider {
 	return append(candidates, simulation)
 }
 
-func providerLabels(candidates []provider) []string {
+func listProviderLabels(candidates []provider) []string {
 	labels := make([]string, len(candidates))
 	notes := make([]string, len(candidates))
 
@@ -552,10 +552,10 @@ func providerLabels(candidates []provider) []string {
 		notes[i] = candidate.note
 	}
 
-	return alignedLabels(labels, notes)
+	return alignLabels(labels, notes)
 }
 
-func providerNamed(identifier string) (provider, bool) {
+func findProvider(identifier string) (provider, bool) {
 	for _, candidate := range providers {
 		if candidate.identifier == identifier {
 			return candidate, true
@@ -564,12 +564,12 @@ func providerNamed(identifier string) (provider, bool) {
 	return provider{}, false
 }
 
-func (self *wizard) providerIsLoggedIn(chosenProvider provider) bool {
+func (self *wizard) isProviderLoggedIn(chosenProvider provider) bool {
 	return self.isLoggedIn != nil && self.isLoggedIn(chosenProvider.identifier)
 }
 
 func (self *wizard) useProvider(chosenProvider provider, shouldSeparate bool) error {
-	if self.isManagingCredentials && self.providerIsLoggedIn(chosenProvider) {
+	if self.isManagingCredentials && self.isProviderLoggedIn(chosenProvider) {
 		return self.manageProvider(chosenProvider, shouldSeparate)
 	}
 
@@ -583,7 +583,7 @@ func (self *wizard) manageProvider(chosenProvider provider, shouldSeparate bool)
 		}
 	}
 
-	actions := chosenProvider.credential.actions()
+	actions := chosenProvider.credential.listActions()
 	chosenAction, err := self.choose(fmt.Sprintf(tr.ProviderActionPrompt, chosenProvider.name), actions)
 	if err != nil {
 		return err
@@ -648,7 +648,7 @@ func (self *wizard) authenticate(chosenProvider provider, shouldSeparate bool) e
 	return err
 }
 
-func choicesForProvider(choices []model.Choice, providerName string) []model.Choice {
+func filterChoicesForProvider(choices []model.Choice, providerName string) []model.Choice {
 	matchingChoices := make([]model.Choice, 0, len(choices))
 	for _, choice := range choices {
 		if choice.Provider == providerName {
@@ -659,7 +659,7 @@ func choicesForProvider(choices []model.Choice, providerName string) []model.Cho
 }
 
 func removeCredentials(chosenProvider provider) error {
-	return auth.Update(auth.Path(), func(credentials *auth.Credentials) error {
+	return auth.Update(auth.GetPath(), func(credentials *auth.Credentials) error {
 		switch chosenProvider.identifier {
 		case model.CodexProvider:
 			credentials.Codex = nil
@@ -713,7 +713,7 @@ func loginWithRedirect(
 }
 
 func loginOpenCodeGo(terminal *os.File, output io.Writer) error {
-	return storeOpenCodeGoKey(terminal, output, opencodego.CredentialsPath(), validateOpenCodeGoKey)
+	return storeOpenCodeGoKey(terminal, output, opencodego.GetCredentialsPath(), validateOpenCodeGoKey)
 }
 
 func storeOpenCodeGoKey(
@@ -744,7 +744,7 @@ func validateOpenCodeGoKeyAt(key string, usageURL string) error {
 		return err
 	}
 	client.UsageURL = usageURL
-	_, err = client.UsageWindows(context.Background())
+	_, err = client.ReportUsageWindows(context.Background())
 	return err
 }
 

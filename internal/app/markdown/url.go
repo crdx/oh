@@ -8,18 +8,18 @@ import (
 )
 
 func HighlightURLs(command string) string {
-	spans, err := bashCommandSpans(command)
+	spans, err := findBashCommandSpans(command)
 	if err != nil {
 		spans = nil
 	}
 
-	return paintSpans(command, withURLs(spans, urlSpans(command)), false)
+	return paintSpans(command, withURLs(spans, findURLSpans(command)), false)
 }
 
-func urlSpans(command string) []sourceSpan {
+func findURLSpans(command string) []sourceSpan {
 	var spans []sourceSpan
 
-	for _, bounds := range link.Addresses(command) {
+	for _, bounds := range link.FindAddresses(command) {
 		spans = append(spans, sourceSpan{start: bounds.Begin, end: bounds.End, style: style.Hazard})
 	}
 

@@ -26,7 +26,7 @@ func (self Choice) String() string {
 	}[self]
 }
 
-func (self Choice) expiry(at time.Time) (time.Time, bool) {
+func (self Choice) calculateExpiry(at time.Time) (time.Time, bool) {
 	switch self {
 	case AllowForMinutes:
 		return at.Add(rememberFor), true

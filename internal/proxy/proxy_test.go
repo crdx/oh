@@ -215,7 +215,7 @@ func TestANameReachesOnlyTheInternetAndTheHostOnlyByItsOwnName(t *testing.T) {
 		"127.0.0.1":     {private, loopback, netip.MustParseAddr("::1")},
 		"93.184.215.14": {public},
 	} {
-		if got := reachable(host, everything); !slices.Equal(got, want) {
+		if got := filterReachable(host, everything); !slices.Equal(got, want) {
 			t.Errorf("%s reaches %v, want %v", host, got, want)
 		}
 	}

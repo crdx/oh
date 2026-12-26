@@ -25,13 +25,13 @@ const (
 )
 
 func unpackArchives(directory string, backupDirectory string, isDryRun bool, output console.Output) (int, error) {
-	names, err := archivedNames(directory)
+	names, err := listArchivedNames(directory)
 	if err != nil || len(names) == 0 {
 		return 0, err
 	}
 
 	if isDryRun {
-		_, _ = fmt.Fprintf(output.Screen, "%s %s\n", style.Subtle("would unpack"), util.Plural(len(names), "archived session"))
+		_, _ = fmt.Fprintf(output.Screen, "%s %s\n", style.Subtle("would unpack"), util.Pluralise(len(names), "archived session"))
 		return len(names), nil
 	}
 
@@ -46,7 +46,7 @@ func unpackArchives(directory string, backupDirectory string, isDryRun bool, out
 	}
 
 	if unpackedCount := len(names) - failures; unpackedCount > 0 {
-		_, _ = fmt.Fprintf(output.Screen, "%s %s\n", style.Subtle("unpacked"), util.Plural(unpackedCount, "archived session"))
+		_, _ = fmt.Fprintf(output.Screen, "%s %s\n", style.Subtle("unpacked"), util.Pluralise(unpackedCount, "archived session"))
 	}
 	if failures > 0 {
 		return len(names), fmt.Errorf("%d of %d archived sessions could not be unpacked", failures, len(names))
@@ -55,7 +55,7 @@ func unpackArchives(directory string, backupDirectory string, isDryRun bool, out
 	return len(names), nil
 }
 
-func archivedNames(directory string) ([]string, error) {
+func listArchivedNames(directory string) ([]string, error) {
 	entries, err := os.ReadDir(directory)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -77,7 +77,7 @@ func archivedNames(directory string) ([]string, error) {
 
 func unpackArchivedSession(directory string, backupDirectory string, name string) error {
 	archivePath := filepath.Join(directory, name+archiveSuffix)
-	sessionDir := session.Dir(directory, name)
+	sessionDir := session.BuildDir(directory, name)
 	if _, err := os.Lstat(sessionDir); err == nil {
 		return fmt.Errorf("%s is in the way of its archive: move one aside first", sessionDir)
 	}
@@ -110,7 +110,7 @@ func unpackInto(archivePath string, directory string, name string) error {
 	if err := unpackArchive(archivePath, unpackedDir, name); err != nil {
 		return errors.Join(err, os.RemoveAll(unpackedDir))
 	}
-	if err := os.Rename(unpackedDir, session.Dir(directory, name)); err != nil {
+	if err := os.Rename(unpackedDir, session.BuildDir(directory, name)); err != nil {
 		return errors.Join(err, os.RemoveAll(unpackedDir))
 	}
 
@@ -140,7 +140,7 @@ func unpackArchive(archivePath string, unpackedDir string, name string) error {
 			return err
 		}
 
-		unpackedPath, err := unpackedName(header.Name, unpackedDir, name)
+		unpackedPath, err := resolveUnpackedName(header.Name, unpackedDir, name)
 		if err != nil {
 			return err
 		}
@@ -150,7 +150,7 @@ func unpackArchive(archivePath string, unpackedDir string, name string) error {
 	}
 }
 
-func unpackedName(storedName string, unpackedDir string, name string) (string, error) {
+func resolveUnpackedName(storedName string, unpackedDir string, name string) (string, error) {
 	relativePath, isBelow := strings.CutPrefix(path.Clean(storedName), name+"/")
 	if !isBelow || relativePath == "" {
 		return "", fmt.Errorf("the archive holds %q, which is not part of the session", storedName)

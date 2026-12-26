@@ -221,7 +221,7 @@ func TestAddingASnippetFileReloadsIt(t *testing.T) {
 	writeSnippetFile(t, directory, "review.md", "---\ndescription: review the changes\n---\nReview it.")
 
 	applied := awaitReload(t, observer)
-	if got := applied.LiveConfig.SnippetCommandSet.Usages(); !slices.Contains(got, "//review") {
+	if got := applied.LiveConfig.SnippetCommandSet.ListUsages(); !slices.Contains(got, "//review") {
 		t.Errorf("got %v, want the new snippet", got)
 	}
 	if len(applied.Changes) != 1 || applied.Changes[0].Path != "review.md" ||
@@ -244,7 +244,7 @@ func TestRemovingASnippetFileReloadsWithoutIt(t *testing.T) {
 	}
 
 	applied := awaitReload(t, observer)
-	if got := applied.LiveConfig.SnippetCommandSet.Usages(); slices.Contains(got, "//review") {
+	if got := applied.LiveConfig.SnippetCommandSet.ListUsages(); slices.Contains(got, "//review") {
 		t.Errorf("got %v, want the snippet gone", got)
 	}
 	if len(applied.Changes) != 1 || !applied.Changes[0].IsRemoved ||
@@ -260,7 +260,7 @@ func awaitReload(t *testing.T, observer *Observer) ReloadResult {
 	defer timeout.Stop()
 	for {
 		select {
-		case failure, isOpen := <-observer.Changes():
+		case failure, isOpen := <-observer.GetChanges():
 			if !isOpen {
 				t.Fatal("config watch closed before reporting the change")
 			}

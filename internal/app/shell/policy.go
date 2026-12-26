@@ -31,7 +31,7 @@ const (
 	goFlags          = "-trimpath"
 )
 
-func execPaths(workspaceDir string, writableRoots ...string) []string {
+func listExecPaths(workspaceDir string, writableRoots ...string) []string {
 	paths := []string{workspaceDir}
 	unsafeRoots := append([]string{workspaceDir}, writableRoots...)
 
@@ -63,10 +63,10 @@ func isBeneathAnyPath(path string, roots []string) bool {
 	canonicalPath := pathutil.Canonicalise(path)
 	for _, root := range roots {
 		cleanRoot := filepath.Clean(root)
-		if _, isBelow := pathutil.RelativeTo(cleanRoot, cleanPath); isBelow {
+		if _, isBelow := pathutil.ResolveRelativeTo(cleanRoot, cleanPath); isBelow {
 			return true
 		}
-		if _, isBelow := pathutil.RelativeTo(pathutil.Canonicalise(root), canonicalPath); isBelow {
+		if _, isBelow := pathutil.ResolveRelativeTo(pathutil.Canonicalise(root), canonicalPath); isBelow {
 			return true
 		}
 	}
@@ -77,14 +77,14 @@ func furnish(roots Roots, sources []string, writableRoots []string) ([]string, e
 	grantedPaths := make([]string, 0, len(sources))
 
 	for _, source := range sources {
-		relative, below := HomeRelativePath(source)
+		relative, below := ResolveHomeRelativePath(source)
 		if !below {
 			continue
 		}
 
 		target := filepath.Join(roots.HomeDirectory, relative)
 		homeSafetyRoots := append(slices.Clone(writableRoots), roots.HomeDirectory)
-		if link, redirects := sandbox.FirstSymlinkBeneath(filepath.Dir(target), homeSafetyRoots); redirects {
+		if link, redirects := sandbox.FindFirstSymlinkBeneath(filepath.Dir(target), homeSafetyRoots); redirects {
 			return nil, fmt.Errorf("the shell home at %s passes through the symbolic link %s", target, link)
 		}
 
@@ -112,10 +112,10 @@ func PrepareHomeMappings(
 	paths Paths,
 	currentCaps caps.Set,
 ) error {
-	cacheDir := HomeCacheDirectory(roots.HomeDirectory)
-	writablePaths := allWritablePaths(workspaceDir, roots.HomeDirectory, paths.Write, currentCaps)
+	cacheDir := BuildHomeCacheDirectory(roots.HomeDirectory)
+	writablePaths := listAllWritablePaths(workspaceDir, roots.HomeDirectory, paths.Write, currentCaps)
 	writableRoots := slices.Concat(writablePaths, []string{cacheDir, roots.ScratchDirectory})
-	if link, redirects := sandbox.FirstSymlinkBeneath(cacheDir, append(slices.Clone(writableRoots), roots.HomeDirectory)); redirects {
+	if link, redirects := sandbox.FindFirstSymlinkBeneath(cacheDir, append(slices.Clone(writableRoots), roots.HomeDirectory)); redirects {
 		return fmt.Errorf("the shell cache at %s passes through the symbolic link %s", cacheDir, link)
 	}
 	if err := roots.Home.MkdirAll(homeCacheName, 0o700); err != nil {
@@ -131,7 +131,7 @@ type supportProbe func(context.Context) error
 
 func prepareSessionCache(roots Roots, relativePath string, description string, writableRoots []string) error {
 	hostPath := filepath.Join(roots.ScratchDirectory, relativePath)
-	if link, redirects := sandbox.FirstSymlinkBeneath(hostPath, writableRoots); redirects {
+	if link, redirects := sandbox.FindFirstSymlinkBeneath(hostPath, writableRoots); redirects {
 		return fmt.Errorf("the shell %s cache at %s passes through the symbolic link %s", description, hostPath, link)
 	}
 	if err := roots.Scratch.MkdirAll(relativePath, 0o700); err != nil {
@@ -176,7 +176,7 @@ func createPolicyWithOptionalPaths(
 		extraPaths,
 		optionalPaths,
 		currentCaps,
-		sandbox.Supported,
+		sandbox.CheckSupported,
 	)
 }
 
@@ -191,11 +191,11 @@ func createPolicyWithSupportProbe(
 ) (sandbox.Policy, error) {
 	homeDir, tmpDir := roots.HomeDirectory, roots.ScratchDirectory
 	extraPaths, optionalPaths = omitUnavailableOptionalPaths(extraPaths, optionalPaths)
-	cacheDir := HomeCacheDirectory(homeDir)
-	writablePaths := allWritablePaths(workspaceDir, homeDir, extraPaths.Write, currentCaps)
+	cacheDir := BuildHomeCacheDirectory(homeDir)
+	writablePaths := listAllWritablePaths(workspaceDir, homeDir, extraPaths.Write, currentCaps)
 	writableRoots := slices.Concat(writablePaths, []string{cacheDir, tmpDir})
 
-	if link, redirects := sandbox.FirstSymlinkBeneath(cacheDir, append(slices.Clone(writableRoots), homeDir)); redirects {
+	if link, redirects := sandbox.FindFirstSymlinkBeneath(cacheDir, append(slices.Clone(writableRoots), homeDir)); redirects {
 		return sandbox.Policy{}, fmt.Errorf("the shell cache at %s passes through the symbolic link %s", cacheDir, link)
 	}
 	if err := roots.Home.MkdirAll(homeCacheName, 0o700); err != nil {
@@ -220,7 +220,7 @@ func createPolicyWithSupportProbe(
 	readablePaths := slices.Concat(extraPaths.Read, extraPaths.Write, mappedPaths)
 
 	executablePaths := slices.Concat(
-		execPaths(workspaceDir, extraPaths.Write...),
+		listExecPaths(workspaceDir, extraPaths.Write...),
 		extraPaths.Exec,
 		extraPaths.Path,
 		[]string{homeDir, sandbox.TmpDir},
@@ -259,7 +259,7 @@ func createPolicyWithSupportProbe(
 	}
 
 	if len(extraPaths.Path) > 0 {
-		policy = policy.WithSetEnv("PATH", ShellPath(extraPaths.Path))
+		policy = policy.WithSetEnv("PATH", BuildShellPath(extraPaths.Path))
 	}
 
 	policy = policy.WithSetEnv("GOPROXY", "off").WithSetEnv("GOSUMDB", "off")
@@ -292,7 +292,7 @@ func createPolicyWithSupportProbe(
 			protectRoots = append([]string{workspaceDir}, protectRoots...)
 		}
 		var err error
-		writablePolicy, err = protectedPolicyWithOptionalRoots(
+		writablePolicy, err = protectPolicyWithOptionalRoots(
 			writablePolicy,
 			protectRoots,
 			optionalPaths,
@@ -326,7 +326,7 @@ func readOnlySandboxPolicy(
 	return policy, supportedProbe(ctx)
 }
 
-func protectedPolicyWithOptionalRoots(
+func protectPolicyWithOptionalRoots(
 	policy sandbox.Policy,
 	roots []string,
 	optionalRoots []string,
@@ -385,21 +385,21 @@ func protectedPolicyWithOptionalRoots(
 		}
 	}
 
-	return bash.ProtectedPolicy(policy.WithRead(readOnlyPaths...)), nil
+	return bash.ProtectPolicy(policy.WithRead(readOnlyPaths...)), nil
 }
 
 var (
-	ErrWithheld                = tool.Refused("shell access not granted").Guide("The user can grant it with ctrl+x x.")
-	ErrNetworkWithheld         = tool.Refused("network not granted").Guide("The user can grant it with ctrl+x n.")
-	ErrSubagentWithheld        = tool.Refused("subagent has no shell access")
-	ErrSubagentNetworkWithheld = tool.Refused("subagent has no network")
+	ErrWithheld                = tool.BuildRefusal("shell access not granted").Guide("The user can grant it with ctrl+x x.")
+	ErrNetworkWithheld         = tool.BuildRefusal("network not granted").Guide("The user can grant it with ctrl+x n.")
+	ErrSubagentWithheld        = tool.BuildRefusal("subagent has no shell access")
+	ErrSubagentNetworkWithheld = tool.BuildRefusal("subagent has no network")
 )
 
 func RequireSandbox(ctx context.Context) error {
-	return sandboxRefusal(sandbox.Supported(ctx))
+	return wrapSandboxRefusal(sandbox.CheckSupported(ctx))
 }
 
-func sandboxRefusal(err error) error {
+func wrapSandboxRefusal(err error) error {
 	if err == nil {
 		return nil
 	}
@@ -412,7 +412,7 @@ func sandboxRefusal(err error) error {
 	)
 }
 
-func YoloPolicy(homeDir string, tmpDir string) sandbox.Policy {
+func BuildYoloPolicy(homeDir string, tmpDir string) sandbox.Policy {
 	return sandbox.Policy{
 		Yolo: true,
 
@@ -439,7 +439,7 @@ type Parent struct {
 	Writable func() []string
 }
 
-func (self *Parent) withheld(err error) error {
+func (self *Parent) explainWithheld(err error) error {
 	if self == nil {
 		return err
 	}
@@ -477,7 +477,7 @@ func New(
 	runner sandbox.Runner,
 ) tool.Tool {
 	fresh := func(ctx context.Context) (sandbox.Policy, error) {
-		policy, err := freshPolicy(ctx, workspaceDir, roots, pathAccess, mode, isYolo)
+		policy, err := buildFreshPolicy(ctx, workspaceDir, roots, pathAccess, mode, isYolo)
 		if err == nil && !isYolo {
 			policy = parent.confine(policy)
 		}
@@ -486,11 +486,11 @@ func New(
 				policy = restrictTaskPolicy(policy, bound)
 			}
 		}
-		return policy, parent.withheld(err)
+		return policy, parent.explainWithheld(err)
 	}
 	openProxy := func(ctx context.Context, command string, intent string) (string, func(), error) {
-		if !mode.Current().Has(caps.Network) || admit == nil {
-			return "", nil, parent.withheld(ErrNetworkWithheld)
+		if !mode.GetCurrent().Has(caps.Network) || admit == nil {
+			return "", nil, parent.explainWithheld(ErrNetworkWithheld)
 		}
 
 		address, revoke := admit(ctx, command, intent)
@@ -500,7 +500,7 @@ func New(
 	return bash.New(files, fresh, openProxy, runner, !isYolo)
 }
 
-func StoppedBy(withdrawnCaps caps.Set, workspaceDir string) (func(sandbox.Policy) bool, bool) {
+func MatchStoppedBy(withdrawnCaps caps.Set, workspaceDir string) (func(sandbox.Policy) bool, bool) {
 	if withdrawnCaps.Has(caps.Shell) {
 		return func(sandbox.Policy) bool { return true }, true
 	}
@@ -509,7 +509,7 @@ func StoppedBy(withdrawnCaps caps.Set, workspaceDir string) (func(sandbox.Policy
 		return holdsWritesBeyondCaches, true
 	}
 	if withdrawnCaps.Has(caps.Write) {
-		holdsWorkspace := StoppedByWritablePath(workspaceDir)
+		holdsWorkspace := MatchStoppedByWritablePath(workspaceDir)
 		return func(policy sandbox.Policy) bool {
 			home := policy.SetEnv["HOME"]
 			return holdsWorkspace(policy) || home != "" && slices.Contains(policy.Write, home)
@@ -522,11 +522,11 @@ func StoppedBy(withdrawnCaps caps.Set, workspaceDir string) (func(sandbox.Policy
 func holdsWritesBeyondCaches(policy sandbox.Policy) bool {
 	home := policy.SetEnv["HOME"]
 	return slices.ContainsFunc(policy.Write, func(path string) bool {
-		if _, isScratch := pathutil.RelativeTo(sandbox.TmpDir, path); isScratch {
+		if _, isScratch := pathutil.ResolveRelativeTo(sandbox.TmpDir, path); isScratch {
 			return false
 		}
 		if home != "" {
-			if _, isCache := pathutil.RelativeTo(filepath.Join(home, ".cache"), path); isCache {
+			if _, isCache := pathutil.ResolveRelativeTo(filepath.Join(home, ".cache"), path); isCache {
 				return false
 			}
 		}
@@ -534,13 +534,13 @@ func holdsWritesBeyondCaches(policy sandbox.Policy) bool {
 	})
 }
 
-func StoppedByWritablePath(path string) func(sandbox.Policy) bool {
+func MatchStoppedByWritablePath(path string) func(sandbox.Policy) bool {
 	return func(policy sandbox.Policy) bool {
 		return slices.Contains(policy.Write, path)
 	}
 }
 
-func StoppedByPath(path string) func(sandbox.Policy) bool {
+func MatchStoppedByPath(path string) func(sandbox.Policy) bool {
 	return func(policy sandbox.Policy) bool {
 		return slices.Contains(policy.Read, path) ||
 			slices.Contains(policy.Write, path) ||
@@ -571,7 +571,7 @@ func restrictTaskPolicy(current sandbox.Policy, initial sandbox.Policy) sandbox.
 	return current
 }
 
-func TaskPolicy(
+func BuildTaskPolicy(
 	workspaceDir string,
 	roots Roots,
 	pathAccess *PathAccess,
@@ -579,11 +579,11 @@ func TaskPolicy(
 	isYolo bool,
 ) func(context.Context) (sandbox.Policy, error) {
 	return func(ctx context.Context) (sandbox.Policy, error) {
-		return freshPolicy(ctx, workspaceDir, roots, pathAccess, mode, isYolo)
+		return buildFreshPolicy(ctx, workspaceDir, roots, pathAccess, mode, isYolo)
 	}
 }
 
-func freshPolicy(
+func buildFreshPolicy(
 	ctx context.Context,
 	workspaceDir string,
 	roots Roots,
@@ -591,14 +591,14 @@ func freshPolicy(
 	mode *caps.Mode,
 	isYolo bool,
 ) (sandbox.Policy, error) {
-	currentCaps := mode.Current()
+	currentCaps := mode.GetCurrent()
 
 	if !currentCaps.Has(caps.Shell) {
 		return sandbox.Policy{}, ErrWithheld
 	}
 
 	if isYolo {
-		return YoloPolicy(roots.HomeDirectory, roots.ScratchDirectory), nil
+		return BuildYoloPolicy(roots.HomeDirectory, roots.ScratchDirectory), nil
 	}
 
 	extraPaths, optionalPaths := pathAccess.getPaths()
@@ -625,11 +625,11 @@ func freshPolicy(
 	return policy, nil
 }
 
-func allWritablePaths(workspaceDir string, homeDir string, extraPaths []string, currentCaps caps.Set) []string {
-	return slices.Concat(writablePaths(workspaceDir, homeDir, currentCaps), extraPaths)
+func listAllWritablePaths(workspaceDir string, homeDir string, extraPaths []string, currentCaps caps.Set) []string {
+	return slices.Concat(listWritablePaths(workspaceDir, homeDir, currentCaps), extraPaths)
 }
 
-func writablePaths(workspaceDir string, homeDir string, currentCaps caps.Set) []string {
+func listWritablePaths(workspaceDir string, homeDir string, currentCaps caps.Set) []string {
 	switch {
 	case currentCaps.Has(caps.Write):
 		return []string{workspaceDir, homeDir}

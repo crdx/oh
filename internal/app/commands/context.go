@@ -30,7 +30,7 @@ type contextGroup struct {
 	sources []contextsource.Source
 }
 
-func (self ContextSources) groups() []contextGroup {
+func (self ContextSources) listGroups() []contextGroup {
 	return []contextGroup{
 		{heading: tr.SystemContextHeading, sources: self.SystemSources},
 		{heading: tr.ProjectContextHeading, sources: self.ProjectSources},
@@ -39,9 +39,9 @@ func (self ContextSources) groups() []contextGroup {
 }
 
 func (self ContextSources) find(key string) (contextsource.Source, bool) {
-	for _, group := range self.groups() {
+	for _, group := range self.listGroups() {
 		for _, source := range group.sources {
-			if source.Key() == key {
+			if source.GetKey() == key {
 				return source, true
 			}
 		}
@@ -49,41 +49,41 @@ func (self ContextSources) find(key string) (contextsource.Source, bool) {
 	return contextsource.Source{}, false
 }
 
-func contextCommand(getSources func() ContextSources) slash.Command {
+func buildContextCommand(getSources func() ContextSources) slash.Command {
 	return slash.Command{
 		Name:        "ctx",
 		Description: tr.ContextDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 0 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
-			context.Dialog(contextDialog(getSources))
+			context.OpenDialog(buildContextDialog(getSources))
 			return nil
 		},
 	}
 }
 
-func contextDialog(getSources func() ContextSources) *explorer.View {
+func buildContextDialog(getSources func() ContextSources) *explorer.View {
 	return explorer.New(explorer.Options{
 		Title: tr.ContextDialogTitle,
 		Empty: tr.NoContextSources,
-		Items: func() []explorer.Item { return contextItems(getSources()) },
+		Items: func() []explorer.Item { return buildContextItems(getSources()) },
 		Open: func(key string) overlay.Content {
-			return document.Live(func() (document.Content, error) { return contextPane(getSources(), key), nil })
+			return document.LoadLive(func() (document.Content, error) { return buildContextPane(getSources(), key), nil })
 		},
 	})
 }
 
-func contextItems(sources ContextSources) []explorer.Item {
+func buildContextItems(sources ContextSources) []explorer.Item {
 	var items []explorer.Item
-	for _, group := range sources.groups() {
+	for _, group := range sources.listGroups() {
 		for _, source := range group.sources {
 			items = append(items, explorer.Item{
-				Key:     source.Key(),
+				Key:     source.GetKey(),
 				Heading: group.heading,
-				Label:   contextLabel(source),
-				Status:  estimatedTokens(source.EstimatedTokens),
+				Label:   formatContextLabel(source),
+				Status:  formatEstimatedTokens(source.EstimatedTokens),
 			})
 		}
 	}
@@ -92,19 +92,19 @@ func contextItems(sources ContextSources) []explorer.Item {
 			Key:     systemPromptKey,
 			Heading: tr.PromptHeading,
 			Label:   tr.SystemPromptItem,
-			Status:  estimatedTokens(util.EstimateTokenCount(len(sources.SystemPrompt))),
+			Status:  formatEstimatedTokens(util.EstimateTokenCount(len(sources.SystemPrompt))),
 		})
 	}
 	return items
 }
 
-func estimatedTokens(tokens int64) string {
+func formatEstimatedTokens(tokens int64) string {
 	return style.Dim(util.FormatEstimatedTokens(tokens))
 }
 
-func contextLabel(source contextsource.Source) string {
+func formatContextLabel(source contextsource.Source) string {
 	if source.Path != "" {
-		if name, isSkill := skill.NameFromPath(source.Path); isSkill {
+		if name, isSkill := skill.ParseNameFromPath(source.Path); isSkill {
 			return style.Skill(name)
 		}
 		return filepath.Base(source.Path)
@@ -116,16 +116,16 @@ func contextLabel(source contextsource.Source) string {
 	case contextsource.ModelGuidance:
 		return tr.GuidanceContextLabel
 	case contextsource.SkillDefinitions:
-		return util.Plural(source.Count, tr.SkillContextNoun)
+		return util.Pluralise(source.Count, tr.SkillContextNoun)
 	case contextsource.ToolDefinitions:
-		return util.Plural(source.Count, tr.ToolContextNoun)
+		return util.Pluralise(source.Count, tr.ToolContextNoun)
 	}
 	return string(source.Kind)
 }
 
-func contextPane(sources ContextSources, key string) document.Content {
+func buildContextPane(sources ContextSources, key string) document.Content {
 	if key == systemPromptKey {
-		return document.Content{Body: document.Text(edit.Drawable(sources.SystemPrompt))}
+		return document.Content{Body: document.BuildText(edit.MakeDrawable(sources.SystemPrompt))}
 	}
 
 	var status string
@@ -134,7 +134,7 @@ func contextPane(sources ContextSources, key string) document.Content {
 	}
 	text, isKnown := sources.Texts[key]
 	if !isKnown {
-		return document.Content{Status: status, Body: document.Text(style.Subtle(tr.UnknownContextText))}
+		return document.Content{Status: status, Body: document.BuildText(style.Subtle(tr.UnknownContextText))}
 	}
-	return document.Content{Status: status, Body: document.Text(edit.Drawable(text))}
+	return document.Content{Status: status, Body: document.BuildText(edit.MakeDrawable(text))}
 }

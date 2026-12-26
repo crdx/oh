@@ -13,5 +13,5 @@ func Delete(directory string, name string) error {
 	}
 	defer func() { _ = heldLock.Release() }()
 
-	return os.RemoveAll(Dir(directory, name))
+	return os.RemoveAll(BuildDir(directory, name))
 }

@@ -22,14 +22,14 @@ var reasoningRenderings = map[string]ReasoningRendering{
 func (self *ReasoningRendering) UnmarshalTOML(value any) error {
 	name, isText := value.(string)
 	if !isText {
-		return fmt.Errorf("reasoning is not one of %s", strings.Join(reasoningRenderingNames(), ", "))
+		return fmt.Errorf("reasoning is not one of %s", strings.Join(listReasoningRenderingNames(), ", "))
 	}
 
 	rendering, isKnown := reasoningRenderings[strings.TrimSpace(name)]
 	if !isKnown {
 		return fmt.Errorf(
 			"reasoning must be one of %s (got %q)",
-			strings.Join(reasoningRenderingNames(), ", "), name,
+			strings.Join(listReasoningRenderingNames(), ", "), name,
 		)
 	}
 
@@ -38,7 +38,7 @@ func (self *ReasoningRendering) UnmarshalTOML(value any) error {
 	return nil
 }
 
-func reasoningRenderingNames() []string {
+func listReasoningRenderingNames() []string {
 	names := make([]string, 0, len(reasoningRenderings))
 	for name := range reasoningRenderings {
 		names = append(names, name)

@@ -31,9 +31,9 @@ func TestTheWordListsAreSortedLowercaseAndFreeOfDuplicates(t *testing.T) {
 func TestANewSessionIsNamedAfterAnAdjectiveAndAnAnimal(t *testing.T) {
 	writer := storeSession(t, t.TempDir())
 
-	adjective, animal, found := strings.Cut(writer.Name(), "-")
+	adjective, animal, found := strings.Cut(writer.GetName(), "-")
 	if !found {
-		t.Fatalf("the name %q is not two words", writer.Name())
+		t.Fatalf("the name %q is not two words", writer.GetName())
 	}
 	if _, ok := slices.BinarySearch(adjectives, adjective); !ok {
 		t.Errorf("%q is not one of the adjectives", adjective)
@@ -47,16 +47,16 @@ func TestTheNameIsTheBundleDirectory(t *testing.T) {
 	directory := t.TempDir()
 	writer := storeSession(t, directory)
 
-	if _, err := os.Stat(journalPath(directory, writer.Name())); err != nil {
-		t.Fatalf("no journal under the name %q: %v", writer.Name(), err)
+	if _, err := os.Stat(buildJournalPath(directory, writer.GetName())); err != nil {
+		t.Fatalf("no journal under the name %q: %v", writer.GetName(), err)
 	}
 
-	storedSession, err := Read(directory, writer.Name())
+	storedSession, err := Read(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if storedSession.Name != writer.Name() {
-		t.Errorf("read back the name %q, want %q", storedSession.Name, writer.Name())
+	if storedSession.Name != writer.GetName() {
+		t.Errorf("read back the name %q, want %q", storedSession.Name, writer.GetName())
 	}
 	if len(storedSession.Events) != 1 {
 		t.Errorf("read back %d events, want 1", len(storedSession.Events))
@@ -67,19 +67,19 @@ func TestTheIdentifierIsKeptButNamesNothing(t *testing.T) {
 	directory := t.TempDir()
 	writer := storeSession(t, directory)
 
-	if len(writer.ID()) != idLength {
-		t.Errorf("the identifier %q is %d characters, want %d", writer.ID(), len(writer.ID()), idLength)
+	if len(writer.GetID()) != idLength {
+		t.Errorf("the identifier %q is %d characters, want %d", writer.GetID(), len(writer.GetID()), idLength)
 	}
-	if _, err := os.Stat(Dir(directory, writer.ID())); err == nil {
+	if _, err := os.Stat(BuildDir(directory, writer.GetID())); err == nil {
 		t.Error("the identifier names a directory, and should name nothing")
 	}
 
-	storedSession, err := Read(directory, writer.Name())
+	storedSession, err := Read(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if storedSession.ID != writer.ID() {
-		t.Errorf("read back the identifier %q, want %q", storedSession.ID, writer.ID())
+	if storedSession.ID != writer.GetID() {
+		t.Errorf("read back the identifier %q, want %q", storedSession.ID, writer.GetID())
 	}
 }
 
@@ -93,7 +93,7 @@ func TestATakenNameIsPassedOverForTheNextFreeOne(t *testing.T) {
 	first := storeSession(t, directory)
 	second := storeSession(t, directory)
 
-	names := []string{first.Name(), second.Name()}
+	names := []string{first.GetName(), second.GetName()}
 	slices.Sort(names)
 	if want := []string{"brave-otter", "brisk-otter"}; !slices.Equal(names, want) {
 		t.Fatalf("the two sessions are named %v, want %v", names, want)
@@ -111,7 +111,7 @@ func TestADirectoryIsTakenEvenWhenItsJournalCannotBeRead(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := storeSession(t, directory).Name(); got != "brisk-otter" {
+	if got := storeSession(t, directory).GetName(); got != "brisk-otter" {
 		t.Errorf("the session is named %q, want %q", got, "brisk-otter")
 	}
 }
@@ -151,17 +151,17 @@ func TestASessionKeepsItsNameAcrossReadAndOpen(t *testing.T) {
 	directory := t.TempDir()
 	writer := storeSession(t, directory)
 
-	reopened, err := Open(directory, writer.Name())
+	reopened, err := Open(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = reopened.Close() }()
 
-	if reopened.Name() != writer.Name() {
-		t.Errorf("reopened with the name %q, want %q", reopened.Name(), writer.Name())
+	if reopened.GetName() != writer.GetName() {
+		t.Errorf("reopened with the name %q, want %q", reopened.GetName(), writer.GetName())
 	}
-	if reopened.ID() != writer.ID() {
-		t.Errorf("reopened with the identifier %q, want %q", reopened.ID(), writer.ID())
+	if reopened.GetID() != writer.GetID() {
+		t.Errorf("reopened with the identifier %q, want %q", reopened.GetID(), writer.GetID())
 	}
 }
 
@@ -177,7 +177,7 @@ func TestEntriesIdentifyEverySessionWithoutLoadingIt(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	entries, err := Entries(directory)
+	entries, err := ListEntries(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +185,7 @@ func TestEntriesIdentifyEverySessionWithoutLoadingIt(t *testing.T) {
 		t.Fatalf("found %d sessions, want 2", len(entries))
 	}
 
-	wanted := map[string]string{first.Name(): first.ID(), second.Name(): second.ID()}
+	wanted := map[string]string{first.GetName(): first.GetID(), second.GetName(): second.GetID()}
 	for _, entry := range entries {
 		if entry.ID != wanted[entry.Name] {
 			t.Errorf("%q carries the identifier %q, want %q", entry.Name, entry.ID, wanted[entry.Name])
@@ -200,10 +200,10 @@ func TestEntriesAreOldestFirst(t *testing.T) {
 	directory := t.TempDir()
 	var stored []string
 	for range 4 {
-		stored = append(stored, storeSession(t, directory).Name())
+		stored = append(stored, storeSession(t, directory).GetName())
 	}
 
-	entries, err := Entries(directory)
+	entries, err := ListEntries(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,7 +218,7 @@ func TestEntriesAreOldestFirst(t *testing.T) {
 }
 
 func TestAnAbsentDirectoryHoldsNoSessions(t *testing.T) {
-	entries, err := Entries(filepath.Join(t.TempDir(), "not-here"))
+	entries, err := ListEntries(filepath.Join(t.TempDir(), "not-here"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -234,7 +234,7 @@ func storeSession(t *testing.T, directory string) *Writer {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {

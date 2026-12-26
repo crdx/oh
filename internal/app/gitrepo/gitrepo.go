@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func Dir(workspaceDir string) string {
+func ResolveDir(workspaceDir string) string {
 	gitPath := filepath.Join(workspaceDir, ".git")
 
 	info, err := os.Stat(gitPath)

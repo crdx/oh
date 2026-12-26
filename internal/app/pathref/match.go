@@ -40,7 +40,7 @@ func (self *Matcher) Match(listing *Listing, query string, limit int) ([]string,
 		texts = listing.Paths
 	}
 
-	pool := self.pool(listing, query)
+	pool := self.choosePool(listing, query)
 	candidates := make([]candidate, 0, min(len(pool), 1024))
 	matchingIndices := make([]int, 0, min(len(pool), 1024))
 	for _, index := range pool {
@@ -68,7 +68,7 @@ func (self *Matcher) Match(listing *Listing, query string, limit int) ([]string,
 	return paths, len(candidates)
 }
 
-func (self *Matcher) pool(listing *Listing, query string) []int {
+func (self *Matcher) choosePool(listing *Listing, query string) []int {
 	if self.listing == listing && self.matchingIndices != nil && strings.HasPrefix(query, self.query) &&
 		isFoldingStable(self.query, query) {
 		return self.matchingIndices
@@ -131,7 +131,7 @@ func score(text string, original string, query string) (int, bool) {
 		return 0, false
 	}
 
-	start := backwardStart(text, query, end)
+	start := findBackwardStart(text, query, end)
 	basenameStart := strings.LastIndexByte(strings.TrimSuffix(text, "/"), '/') + 1
 
 	total := 0
@@ -142,7 +142,7 @@ func score(text string, original string, query string) (int, bool) {
 			position++
 		}
 
-		total += matchScore + boundaryBonusAt(original, position)
+		total += matchScore + scoreBoundary(original, position)
 		if position >= basenameStart {
 			total += basenameBonus
 		}
@@ -176,7 +176,7 @@ func forwardEnd(text string, query string) int {
 	return -1
 }
 
-func backwardStart(text string, query string, end int) int {
+func findBackwardStart(text string, query string, end int) int {
 	queryIndex := len(query) - 1
 	for position := end; position >= 0; position-- {
 		if text[position] != query[queryIndex] {
@@ -191,7 +191,7 @@ func backwardStart(text string, query string, end int) int {
 	return 0
 }
 
-func boundaryBonusAt(text string, position int) int {
+func scoreBoundary(text string, position int) int {
 	if position == 0 {
 		return separatorBonus
 	}

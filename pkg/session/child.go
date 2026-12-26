@@ -12,11 +12,11 @@ const ChildrenDirectoryName = "subagents"
 
 var ErrNoChildName = errors.New("every subagent name is taken")
 
-func ChildrenDir(directory string, name string) string {
-	return filepath.Join(Dir(directory, name), ChildrenDirectoryName)
+func BuildChildrenDir(directory string, name string) string {
+	return filepath.Join(BuildDir(directory, name), ChildrenDirectoryName)
 }
 
-func ChildName(parent string, siblings []string, pick func(int) int) (string, error) {
+func PickChildName(parent string, siblings []string, pick func(int) int) (string, error) {
 	adjective, parentAnimal, isNamed := splitName(parent)
 	if !isNamed {
 		return "", errors.New("the parent session has no adjective to share")
@@ -24,7 +24,7 @@ func ChildName(parent string, siblings []string, pick func(int) int) (string, er
 
 	takenEmojis := []string{animalEmojis[parentAnimal]}
 	for _, sibling := range siblings {
-		takenEmojis = append(takenEmojis, Emoji(sibling))
+		takenEmojis = append(takenEmojis, GetEmoji(sibling))
 	}
 
 	var distinct, available []string

@@ -53,7 +53,7 @@ func (self *Broker) askWithMemory(ctx context.Context, request *Request) (Choice
 	self.mutex.Unlock()
 	switch {
 	case !isInteractive:
-		return Deny, tool.Refused(unavailable)
+		return Deny, tool.BuildRefusal(unavailable)
 	case isApproved:
 		return Allow, nil
 	}
@@ -65,7 +65,7 @@ func (self *Broker) askWithMemory(ctx context.Context, request *Request) (Choice
 	if err := ctx.Err(); err != nil {
 		return Deny, err
 	}
-	if expiresAt, isRemembered := choice.expiry(time.Now()); isRemembered {
+	if expiresAt, isRemembered := choice.calculateExpiry(time.Now()); isRemembered {
 		self.mutex.Lock()
 		if gate.generation == generation {
 			gate.approval = &Approval{Key: request.Prompt.Key, Choice: choice, ExpiresAt: expiresAt}
@@ -79,7 +79,7 @@ func (self *memoryGate) isActive(at time.Time) bool {
 	return self.approval != nil && (self.approval.ExpiresAt.IsZero() || at.Before(self.approval.ExpiresAt))
 }
 
-func (self *Broker) Remembered() []Approval {
+func (self *Broker) ListRemembered() []Approval {
 	if self == nil {
 		return nil
 	}

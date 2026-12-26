@@ -19,7 +19,7 @@ func (usageError) Error() string {
 	return "invalid command usage"
 }
 
-func Usage() error {
+func BuildUsageError() error {
 	return usageError{}
 }
 
@@ -39,14 +39,14 @@ func FormatError(invocation Invocation, err error) string {
 type Context interface {
 	Emit(event agent.Event)
 	Send(message string)
-	Dialog(content overlay.Content)
-	Notice(message string)
-	NoticeIndented(message string, continuationIndent int)
-	NoticeListing(message string)
-	PlainNotice(message string)
-	PlainNoticeIndented(message string, continuationIndent int)
-	PlainNoticeListing(message string)
-	Success(message string)
+	OpenDialog(content overlay.Content)
+	ShowNotice(message string)
+	ShowNoticeIndented(message string, continuationIndent int)
+	ShowNoticeListing(message string)
+	ShowPlainNotice(message string)
+	ShowPlainNoticeIndented(message string, continuationIndent int)
+	ShowPlainNoticeListing(message string)
+	ShowSuccess(message string)
 }
 
 type Arguments struct {
@@ -81,11 +81,11 @@ func (self Command) WithExpansion(expand func(Arguments) (string, error)) Comman
 }
 
 func (self Command) WithArguments(arguments ...string) Command {
-	return self.WithFixedChoices(plainChoices(arguments)...)
+	return self.WithFixedChoices(buildPlainChoices(arguments)...)
 }
 
 func (self Command) WithListedArguments(list func() []string) Command {
-	return self.WithListedChoices(func() []ArgumentChoice { return plainChoices(list()) })
+	return self.WithListedChoices(func() []ArgumentChoice { return buildPlainChoices(list()) })
 }
 
 func (self Command) WithFixedChoices(choices ...ArgumentChoice) Command {
@@ -100,7 +100,7 @@ func (self Command) WithListedChoices(list func() []ArgumentChoice) Command {
 
 func (self Command) WithArgumentCompletion(complete func(writtenArguments []string, partial string) []string) Command {
 	return self.WithArgumentChoices(func(writtenArguments []string, partial string) []ArgumentChoice {
-		return plainChoices(complete(writtenArguments, partial))
+		return buildPlainChoices(complete(writtenArguments, partial))
 	})
 }
 
@@ -115,7 +115,7 @@ type ArgumentChoice struct {
 	TakesValue bool
 }
 
-func plainChoices(arguments []string) []ArgumentChoice {
+func buildPlainChoices(arguments []string) []ArgumentChoice {
 	choices := make([]ArgumentChoice, len(arguments))
 	for i, argument := range arguments {
 		choices[i] = ArgumentChoice{Text: argument}
@@ -159,7 +159,7 @@ func (self Command) getArguments() []ArgumentChoice {
 	return self.listArguments()
 }
 
-func (self Command) usage(prefix string) string {
+func (self Command) formatUsage(prefix string) string {
 	name := prefix + self.Name
 	if self.argumentUsage != "" {
 		return name + " " + self.argumentUsage
@@ -227,10 +227,10 @@ func NewCommandSet(prefix string, commands ...Command) (CommandSet, error) {
 	return set, nil
 }
 
-func (self CommandSet) Usages() []string {
+func (self CommandSet) ListUsages() []string {
 	usages := make([]string, 0, len(self.order))
 	for _, name := range self.order {
-		usages = append(usages, self.commands[name].usage(self.prefix))
+		usages = append(usages, self.commands[name].formatUsage(self.prefix))
 	}
 	return usages
 }
@@ -245,7 +245,7 @@ func (self CommandSet) GetHelpEntries() []HelpEntry {
 	for _, name := range self.order {
 		command := self.commands[name]
 		entries = append(entries, HelpEntry{
-			Usage:       command.usage(self.prefix),
+			Usage:       command.formatUsage(self.prefix),
 			Description: command.Description,
 		})
 	}
@@ -310,7 +310,7 @@ func (self Registry) Find(message string) (Invocation, bool) {
 	bareName := strings.TrimPrefix(fields[0], set.prefix)
 	command, isFound := set.commands[bareName]
 	if !isFound {
-		if command, isFound = set.attachedCommand(bareName); !isFound {
+		if command, isFound = set.findAttachedCommand(bareName); !isFound {
 			return Invocation{}, false
 		}
 	}
@@ -319,13 +319,13 @@ func (self Registry) Find(message string) (Invocation, bool) {
 
 	return Invocation{
 		Name:      name,
-		Usage:     command.usage(set.prefix),
+		Usage:     command.formatUsage(set.prefix),
 		Command:   command,
-		Arguments: argumentsAfter(text, name),
+		Arguments: parseArguments(text, name),
 	}, true
 }
 
-func (self CommandSet) attachedCommand(bareName string) (*Command, bool) {
+func (self CommandSet) findAttachedCommand(bareName string) (*Command, bool) {
 	var longest *Command
 	for _, name := range self.order {
 		command := self.commands[name]
@@ -340,13 +340,13 @@ func (self CommandSet) attachedCommand(bareName string) (*Command, bool) {
 	return longest, longest != nil
 }
 
-func argumentsAfter(text string, name string) Arguments {
+func parseArguments(text string, name string) Arguments {
 	argument := strings.TrimSpace(strings.TrimPrefix(text, name))
 
 	return Arguments{Fields: strings.Fields(argument), Text: argument}
 }
 
-func (self Registry) CommandName(message string) (string, bool) {
+func (self Registry) FindCommandName(message string) (string, bool) {
 	fields := strings.Fields(message)
 	if len(fields) == 0 {
 		return "", false
@@ -376,34 +376,34 @@ type completionTarget struct {
 	writtenArguments []string
 }
 
-func (self completionTarget) arguments() []ArgumentChoice {
+func (self completionTarget) listArguments() []ArgumentChoice {
 	if self.command.completeArgument != nil {
 		return self.command.completeArgument(self.writtenArguments, self.partial)
 	}
 
-	choices := MatchingChoices(self.partial, self.command.getArguments())
+	choices := MatchChoices(self.partial, self.command.getArguments())
 	return slices.DeleteFunc(choices, func(choice ArgumentChoice) bool {
 		return slices.Contains(self.writtenArguments, choice.Text)
 	})
 }
 
 func (self Registry) Completes(prefix string) bool {
-	target, isCompletable := self.completionTarget(prefix)
+	target, isCompletable := self.findCompletionTarget(prefix)
 	if !isCompletable {
 		return false
 	}
 
-	return target.command == nil || len(target.arguments()) > 0
+	return target.command == nil || len(target.listArguments()) > 0
 }
 
-func (self Registry) Completions(prefix string) []Completion {
-	target, isCompletable := self.completionTarget(prefix)
+func (self Registry) ListCompletions(prefix string) []Completion {
+	target, isCompletable := self.findCompletionTarget(prefix)
 	if !isCompletable {
 		return nil
 	}
 
 	if target.command == nil {
-		names := MatchingPrefixes(target.partial, target.set.commandNames())
+		names := MatchPrefixes(target.partial, target.set.listCommandNames())
 		completions := make([]Completion, len(names))
 		for i, name := range names {
 			command := target.set.commands[name]
@@ -412,7 +412,7 @@ func (self Registry) Completions(prefix string) []Completion {
 			if command.completionUsage != "" {
 				label += " " + command.completionUsage
 			} else if command.argumentUsage != "" {
-				label = command.usage(target.set.prefix)
+				label = command.formatUsage(target.set.prefix)
 			}
 			completions[i] = Completion{
 				Text:           text,
@@ -425,7 +425,7 @@ func (self Registry) Completions(prefix string) []Completion {
 		return completions
 	}
 
-	arguments := target.arguments()
+	arguments := target.listArguments()
 	completions := make([]Completion, len(arguments))
 	for i, argument := range arguments {
 		completions[i] = Completion{
@@ -438,7 +438,7 @@ func (self Registry) Completions(prefix string) []Completion {
 	return completions
 }
 
-func (self Registry) completionTarget(prefix string) (completionTarget, bool) {
+func (self Registry) findCompletionTarget(prefix string) (completionTarget, bool) {
 	if strings.ContainsAny(prefix, "\t\r\n") {
 		return completionTarget{}, false
 	}
@@ -486,11 +486,11 @@ func (self Registry) getSet(name string) (CommandSet, bool) {
 }
 
 func (self CommandSet) isOnlyAttached(bareName string) bool {
-	_, isAttached := self.attachedCommand(bareName)
-	return isAttached && len(MatchingPrefixes(bareName, self.commandNames())) == 0
+	_, isAttached := self.findAttachedCommand(bareName)
+	return isAttached && len(MatchPrefixes(bareName, self.listCommandNames())) == 0
 }
 
-func (self CommandSet) commandNames() []string {
+func (self CommandSet) listCommandNames() []string {
 	names := make([]string, 0, len(self.commands))
 	for name, command := range self.commands {
 		if command.takesAttachedArgument {
@@ -501,7 +501,7 @@ func (self CommandSet) commandNames() []string {
 	return names
 }
 
-func MatchingPrefixes(prefix string, candidates []string) []string {
+func MatchPrefixes(prefix string, candidates []string) []string {
 	var matches []string
 	for _, candidate := range candidates {
 		if strings.HasPrefix(candidate, prefix) {
@@ -512,7 +512,7 @@ func MatchingPrefixes(prefix string, candidates []string) []string {
 	return matches
 }
 
-func MatchingChoices(prefix string, candidates []ArgumentChoice) []ArgumentChoice {
+func MatchChoices(prefix string, candidates []ArgumentChoice) []ArgumentChoice {
 	var matches []ArgumentChoice
 	for _, candidate := range candidates {
 		if strings.HasPrefix(candidate.Text, prefix) {

@@ -17,7 +17,7 @@ func toolNamed(t *testing.T, tools []tool.Tool, name string) tool.Tool {
 	t.Helper()
 
 	for _, candidateTool := range tools {
-		if candidateTool.Name() == name {
+		if candidateTool.GetName() == name {
 			return candidateTool
 		}
 	}
@@ -45,7 +45,7 @@ func runTool(t *testing.T, builtTool tool.Tool, arguments string) error {
 func writeTestFile(t *testing.T, root *file.Root, content string) {
 	t.Helper()
 
-	path := filepath.Join(root.Name(), "a.txt")
+	path := filepath.Join(root.GetName(), "a.txt")
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -103,7 +103,7 @@ func TestGrepRecordsAFileWhoseMatchHoldsALineNumberLikeSequence(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			root := testRoot(t, true)
-			if err := os.WriteFile(filepath.Join(root.Name(), path), []byte("ERROR 10:30:00 disk full\n"), 0o600); err != nil {
+			if err := os.WriteFile(filepath.Join(root.GetName(), path), []byte("ERROR 10:30:00 disk full\n"), 0o600); err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
 			tools := RummageWithRunner(root, file.NewSnapshots(), testexec.New())
@@ -198,7 +198,7 @@ func TestAWriteUpdatesTheReadSnapshot(t *testing.T) {
 
 const largeFileBytes = 32 << 20
 
-func allocatedWhile(run func()) uint64 {
+func measureAllocations(run func()) uint64 {
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
 	run()
@@ -208,7 +208,7 @@ func allocatedWhile(run func()) uint64 {
 
 func TestAnUnreadLargeFileIsRefusedBeforeItIsLoaded(t *testing.T) {
 	root := testRoot(t, true)
-	path := filepath.Join(root.Name(), "large.log")
+	path := filepath.Join(root.GetName(), "large.log")
 	if err := os.WriteFile(path, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -222,7 +222,7 @@ func TestAnUnreadLargeFileIsRefusedBeforeItIsLoaded(t *testing.T) {
 		"edit":  `{"path":"large.log","old_text":"old","new_text":"new"}`,
 	} {
 		var err error
-		allocated := allocatedWhile(func() { err = runTool(t, toolNamed(t, tools, name), arguments) })
+		allocated := measureAllocations(func() { err = runTool(t, toolNamed(t, tools, name), arguments) })
 		if !errors.Is(err, file.ErrNotRead) {
 			t.Errorf("%s got %v, want the unread file refused", name, err)
 		}
@@ -234,7 +234,7 @@ func TestAnUnreadLargeFileIsRefusedBeforeItIsLoaded(t *testing.T) {
 
 func TestOverwritingALargeFileReadByRangeNeverLoadsItWhole(t *testing.T) {
 	root := testRoot(t, true)
-	path := filepath.Join(root.Name(), "large.log")
+	path := filepath.Join(root.GetName(), "large.log")
 	if err := os.WriteFile(path, []byte(strings.Repeat("a line\n", largeFileBytes/7)), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -244,7 +244,7 @@ func TestOverwritingALargeFileReadByRangeNeverLoadsItWhole(t *testing.T) {
 	}
 
 	var err error
-	allocated := allocatedWhile(func() {
+	allocated := measureAllocations(func() {
 		err = runTool(t, toolNamed(t, tools, "write"), `{"path":"large.log","content":"text"}`)
 	})
 	if err != nil {

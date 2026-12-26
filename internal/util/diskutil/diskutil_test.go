@@ -15,11 +15,11 @@ func TestTheDirectoriesHoldingAFileAreNotCountedAgainstIt(t *testing.T) {
 	nested := t.TempDir()
 	write(t, filepath.Join(nested, "first", "second", "third", "one"))
 
-	flatBytes, err := Occupied(flat)
+	flatBytes, err := MeasureOccupied(flat)
 	if err != nil {
 		t.Fatal(err)
 	}
-	nestedBytes, err := Occupied(nested)
+	nestedBytes, err := MeasureOccupied(nested)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ func TestALoneFileIsMeasuredByItself(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "one")
 	write(t, path)
 
-	occupied, err := Occupied(path)
+	occupied, err := MeasureOccupied(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func TestALoneFileIsMeasuredByItself(t *testing.T) {
 }
 
 func TestSomethingThatIsNotThereOccupiesNothing(t *testing.T) {
-	occupied, err := Occupied(filepath.Join(t.TempDir(), "absent"))
+	occupied, err := MeasureOccupied(filepath.Join(t.TempDir(), "absent"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -80,7 +80,7 @@ func (self *terminal) copyTo(output io.Writer) {
 	}()
 }
 
-func (self *terminal) started() {
+func (self *terminal) releaseDevice() {
 	_ = self.device.Close()
 }
 

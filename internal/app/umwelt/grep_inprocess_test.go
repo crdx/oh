@@ -61,7 +61,7 @@ func TestInProcessAYoloSessionSearchesOnTheHostWithNoStandIn(t *testing.T) {
 	settings := builtInConfig(t)
 	state, err := buildAgentState(agentOptions{
 		workspace:        workspace,
-		mode:             caps.NewMode(caps.Unconfined()),
+		mode:             caps.NewMode(caps.GetUnconfined()),
 		isUnconfined:     true,
 		roots:            openTestRoots(t, t.TempDir(), t.TempDir()),
 		refuseHomeWrite:  allowWrite,
@@ -73,7 +73,7 @@ func TestInProcessAYoloSessionSearchesOnTheHostWithNoStandIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(state.Close)
-	tools, err := state.tools(state.shell(nil, sandbox.Direct()), agentFeatures{})
+	tools, err := state.buildTools(state.buildShell(nil, sandbox.Direct()), agentFeatures{})
 	if err != nil {
 		t.Fatal(err)
 	}

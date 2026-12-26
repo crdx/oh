@@ -25,7 +25,7 @@ func TestTheIdleTimeCountsFromTheStart(t *testing.T) {
 
 	timer.advance(time.Minute)
 
-	idleTime, isKnown := activity.IdleTime()
+	idleTime, isKnown := activity.GetIdleTime()
 	if !isKnown || idleTime != time.Minute {
 		t.Fatalf("got %s (known %t), want 1m0s known", idleTime, isKnown)
 	}
@@ -39,7 +39,7 @@ func TestActivityStartsTheIdleTimeAgain(t *testing.T) {
 	activity.Observe()
 	timer.advance(5 * time.Second)
 
-	idleTime, _ := activity.IdleTime()
+	idleTime, _ := activity.GetIdleTime()
 	if idleTime != 5*time.Second {
 		t.Fatalf("got %s, want 5s", idleTime)
 	}
@@ -51,7 +51,7 @@ func TestAClockThatStepsBackLeavesNoNegativeIdleTime(t *testing.T) {
 
 	timer.advance(-time.Minute)
 
-	idleTime, _ := activity.IdleTime()
+	idleTime, _ := activity.GetIdleTime()
 	if idleTime != 0 {
 		t.Fatalf("got %s, want 0s", idleTime)
 	}

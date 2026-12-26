@@ -17,14 +17,14 @@ func TestEveryPieceOfWorkIsWatchedFromItsStartToItsEnd(t *testing.T) {
 		return func() { watchedWork = append(watchedWork, "end "+work) }
 	}
 
-	handler := watched(Handler{
+	handler := watchHandler(Handler{
 		OnKey:  func(key.Key) bool { watchedWork = append(watchedWork, "handle keypress"); return true },
 		OnDraw: func() { watchedWork = append(watchedWork, "handle draw") },
 		Watch:  watch,
 	})
 	handler.OnKey(key.Key{Code: key.Enter})
 	handler.OnDraw()
-	watchedSchedule(func(at time.Time) time.Time { return at }, watch)(time.Time{})
+	watchSchedule(func(at time.Time) time.Time { return at }, watch)(time.Time{})
 
 	want := []string{
 		"begin keypress", "handle keypress", "end keypress",
@@ -38,10 +38,10 @@ func TestEveryPieceOfWorkIsWatchedFromItsStartToItsEnd(t *testing.T) {
 
 func TestEveryHandlerIsWatchedUnderItsOwnName(t *testing.T) {
 	var watchedWork []string
-	handler := watched(Handler{
+	handler := watchHandler(Handler{
 		OnKey:            func(key.Key) bool { return true },
 		OnTurn:           func(turn.Event) bool { return true },
-		OnTurnFinished:   func() bool { return true },
+		OnTurnEnd:        func() bool { return true },
 		OnResize:         func() {},
 		OnBeat:           func() {},
 		OnDraw:           func() {},
@@ -57,7 +57,7 @@ func TestEveryHandlerIsWatchedUnderItsOwnName(t *testing.T) {
 
 	handler.OnKey(key.Key{})
 	handler.OnTurn(turn.Event{})
-	handler.OnTurnFinished()
+	handler.OnTurnEnd()
 	handler.OnResize()
 	handler.OnBeat()
 	handler.OnDraw()
@@ -77,7 +77,7 @@ func TestEveryHandlerIsWatchedUnderItsOwnName(t *testing.T) {
 
 func TestNothingIsWatchedWithoutAWatcher(t *testing.T) {
 	onDraw := func() {}
-	handler := watched(Handler{OnDraw: onDraw})
+	handler := watchHandler(Handler{OnDraw: onDraw})
 
 	if handler.OnKey != nil || handler.OnBeat != nil {
 		t.Error("expected missing work to stay missing")

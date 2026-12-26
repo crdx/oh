@@ -84,7 +84,7 @@ func TestAnInteractiveSessionAnswersWhatIsTypedAndGivesTheTerminalBack(t *testin
 	session.requireShown("› read")
 	session.typeAndSettle(pressEscape + clearInput)
 	session.quit()
-	for _, request := range endpoint.Requests() {
+	for _, request := range endpoint.GetRequests() {
 		if strings.Contains(request.Instructions, "wire.http.zst") {
 			t.Error("startup exposed its internal wire transcript in the model prompt")
 		}
@@ -373,7 +373,7 @@ func newEndpointRigOn(t *testing.T, endpoint *sim.Endpoint, dialect string) (*in
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
 
-	return newInteractiveRigAt(t, endpoint.Addresses(server.URL)[dialect]), endpoint
+	return newInteractiveRigAt(t, endpoint.ListAddresses(server.URL)[dialect]), endpoint
 }
 
 func newInteractiveRigAt(t *testing.T, address string) *interactiveRig {

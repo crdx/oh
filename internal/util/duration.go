@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-func CompactDuration(elapsedTime time.Duration) string {
+func FormatCompactDuration(elapsedTime time.Duration) string {
 	if elapsedTime > -time.Second && elapsedTime < time.Second {
 		tenths := elapsedTime.Round(100 * time.Millisecond).Seconds()
 		if tenths == 0 {
@@ -26,7 +26,7 @@ func CompactDuration(elapsedTime time.Duration) string {
 	return FormatDuration(elapsedTime)
 }
 
-func CoarseDuration(elapsedTime time.Duration) string {
+func FormatCoarseDuration(elapsedTime time.Duration) string {
 	switch {
 	case elapsedTime < time.Minute:
 		return "<1m"
@@ -39,13 +39,13 @@ func CoarseDuration(elapsedTime time.Duration) string {
 	return fmt.Sprintf("%dd", int(elapsedTime.Hours()/24))
 }
 
-func Ago(when time.Time) string {
+func FormatAgo(when time.Time) string {
 	elapsedTime := time.Since(when)
 	if elapsedTime < time.Minute {
 		return "just now"
 	}
 
-	return CoarseDuration(elapsedTime) + " ago"
+	return FormatCoarseDuration(elapsedTime) + " ago"
 }
 
 func FormatDuration(elapsedTime time.Duration) string {

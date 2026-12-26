@@ -57,7 +57,7 @@ type Session struct {
 	IsOtherWorkspace bool
 }
 
-func (self *Session) Messages() int { return self.MessageCount }
+func (self *Session) CountMessages() int { return self.MessageCount }
 
 type Store struct {
 	Sessions []*Session
@@ -74,7 +74,7 @@ func Choose(store Store, terminal *os.File, alternateScreen *menu.AlternateScree
 	if err != nil {
 		return nil, err
 	}
-	return rows.chosen(chosenIndex)
+	return rows.choose(chosenIndex)
 }
 
 type sessionList struct {
@@ -85,7 +85,7 @@ type sessionList struct {
 	isAllWorkspacesView  bool
 }
 
-func (self *sessionList) Len() int { return len(self.rows()) }
+func (self *sessionList) Len() int { return len(self.listRows()) }
 
 func (self *sessionList) IsChoosable(index int) bool {
 	storedSession := self.at(index)
@@ -103,7 +103,7 @@ func (self *sessionList) SwitchScope() bool {
 	return true
 }
 
-func (self *sessionList) KeyboardHelp(int) []menu.Shortcut {
+func (self *sessionList) ListKeyboardHelp(int) []menu.Shortcut {
 	return []menu.Shortcut{
 		{Key: "tab", Description: tr.PickerScopeAction},
 		{Key: "enter", Description: tr.PickerPreviewAction},
@@ -112,7 +112,7 @@ func (self *sessionList) KeyboardHelp(int) []menu.Shortcut {
 	}
 }
 
-func (self *sessionList) Removal(index int, keypress key.Key) (menu.Removal, bool) {
+func (self *sessionList) BuildRemoval(index int, keypress key.Key) (menu.Removal, bool) {
 	movedSession := self.at(index)
 	if movedSession.IsRunning {
 		return menu.Removal{}, false
@@ -122,10 +122,10 @@ func (self *sessionList) Removal(index int, keypress key.Key) (menu.Removal, boo
 		return menu.Removal{}, false
 	}
 
-	return self.deletion(index, movedSession)
+	return self.buildDeletion(index, movedSession)
 }
 
-func (self *sessionList) Preview(index int, keypress key.Key) (menu.Preview, bool) {
+func (self *sessionList) BuildPreview(index int, keypress key.Key) (menu.Preview, bool) {
 	if keypress.Code != key.Enter || !self.canRead() {
 		return menu.Preview{}, false
 	}
@@ -133,7 +133,7 @@ func (self *sessionList) Preview(index int, keypress key.Key) (menu.Preview, boo
 	readSession := self.at(index)
 
 	preview := menu.Preview{
-		Title: previewTitle(readSession),
+		Title: formatPreviewTitle(readSession),
 		Read:  func(room int) ([]string, error) { return self.store.Read(readSession, room) },
 	}
 	if readSession.IsOtherWorkspace {
@@ -144,19 +144,19 @@ func (self *sessionList) Preview(index int, keypress key.Key) (menu.Preview, boo
 	return preview, true
 }
 
-func previewTitle(readSession *Session) string {
-	return sessionAnimal(readSession) + "  " + sessionTitle(readSession)
+func formatPreviewTitle(readSession *Session) string {
+	return formatSessionAnimal(readSession) + "  " + formatSessionTitle(readSession)
 }
 
 func isDeleteKey(keypress key.Key) bool {
 	return keypress.Code == key.Delete
 }
 
-func (self *sessionList) Text(index int) string {
-	return self.at(index).Text()
+func (self *sessionList) GetText(index int) string {
+	return self.at(index).JoinText()
 }
 
-func (self *Session) Text() string {
+func (self *Session) JoinText() string {
 	mode := ""
 	if self.IsFast {
 		mode = "fast"
@@ -173,14 +173,14 @@ func (self *Session) Text() string {
 	}, " ")
 }
 
-func (self *sessionList) ColumnHeader(room int) string {
-	return sessionTable(self.agentColumn(), self.isAllWorkspacesView).Header(room)
+func (self *sessionList) RenderColumnHeader(room int) string {
+	return buildSessionTable(self.chooseAgentColumn(), self.isAllWorkspacesView).RenderHeader(room)
 }
 
-func (self *sessionList) Row(index int, isChosen bool, room int) string {
+func (self *sessionList) RenderRow(index int, isChosen bool, room int) string {
 	storedSession := self.at(index)
 	self.measure(storedSession, room)
-	line := rowInView(storedSession, isChosen, room, self.isAllWorkspacesView)
+	line := renderRowInView(storedSession, isChosen, room, self.isAllWorkspacesView)
 
 	switch {
 	case storedSession.IsOtherWorkspace:
@@ -211,7 +211,7 @@ func (self *sessionList) canRead() bool {
 	return self.store.Read != nil
 }
 
-func (self *sessionList) deletion(index int, movedSession *Session) (menu.Removal, bool) {
+func (self *sessionList) buildDeletion(index int, movedSession *Session) (menu.Removal, bool) {
 	if self.store.Delete == nil {
 		return menu.Removal{}, false
 	}
@@ -238,7 +238,7 @@ func deleteSession(sessions []*Session, deletedSession *Session) []*Session {
 	return slices.Delete(sessions, index, index+1)
 }
 
-func (self *sessionList) rows() []*Session {
+func (self *sessionList) listRows() []*Session {
 	if self.isAllWorkspacesView {
 		return self.store.Sessions
 	}
@@ -258,9 +258,9 @@ func (self *sessionList) openFirstPopulatedView() {
 	self.isAllWorkspacesView = self.Len() == 0
 }
 
-func (self *sessionList) at(index int) *Session { return self.rows()[index] }
+func (self *sessionList) at(index int) *Session { return self.listRows()[index] }
 
-func (self *sessionList) agentColumn() string {
+func (self *sessionList) chooseAgentColumn() string {
 	if !self.isAllWorkspacesView {
 		return tr.AgentColumn
 	}
@@ -268,7 +268,7 @@ func (self *sessionList) agentColumn() string {
 	return fmt.Sprintf(tr.AgentColumnQualified, tr.AllWorkspacesQualifier)
 }
 
-func (self *sessionList) chosen(index int) (*Session, error) {
+func (self *sessionList) choose(index int) (*Session, error) {
 	chosenSession := self.at(index)
 	if chosenSession.IsOtherWorkspace {
 		return nil, fmt.Errorf(tr.OtherWorkspaceError, chosenSession.Name)
@@ -277,7 +277,7 @@ func (self *sessionList) chosen(index int) (*Session, error) {
 	return chosenSession, nil
 }
 
-func sessionTable(agentTitle string, isWorkspaceShown bool) *table.Table {
+func buildSessionTable(agentTitle string, isWorkspaceShown bool) *table.Table {
 	columns := []table.Column{
 		{Title: strings.Repeat(" ", markWidth) + agentTitle, Width: markWidth + animalColumn},
 	}
@@ -287,39 +287,39 @@ func sessionTable(agentTitle string, isWorkspaceShown bool) *table.Table {
 	columns = append(columns,
 		table.Column{Title: tr.TitleColumn, IsFlex: true},
 		table.Column{Title: tr.ModelColumn, Width: modelColumn, MinRoom: roomForModel},
-		table.Column{Title: tr.EffortColumn, Width: titled(tr.EffortColumn, menu.EffortColumn), Align: table.Right, MinRoom: roomForModel},
-		table.Column{Title: tr.MessagesColumn, Width: titled(tr.MessagesColumn, messageColumn), Align: table.Right},
-		table.Column{Title: tr.SizeColumn, Width: titled(tr.SizeColumn, sizeColumn), Align: table.Right, MinRoom: roomForSize},
-		table.Column{Title: tr.LengthColumn, Width: titled(tr.LengthColumn, lengthColumn), Align: table.Right},
-		table.Column{Title: tr.LastMessageColumn, Width: titled(tr.LastMessageColumn, lastMessageColumn), Align: table.Right},
+		table.Column{Title: tr.EffortColumn, Width: fitTitle(tr.EffortColumn, menu.EffortColumn), Align: table.Right, MinRoom: roomForModel},
+		table.Column{Title: tr.MessagesColumn, Width: fitTitle(tr.MessagesColumn, messageColumn), Align: table.Right},
+		table.Column{Title: tr.SizeColumn, Width: fitTitle(tr.SizeColumn, sizeColumn), Align: table.Right, MinRoom: roomForSize},
+		table.Column{Title: tr.LengthColumn, Width: fitTitle(tr.LengthColumn, lengthColumn), Align: table.Right},
+		table.Column{Title: tr.LastMessageColumn, Width: fitTitle(tr.LastMessageColumn, lastMessageColumn), Align: table.Right},
 	)
 
 	return table.New(columns...)
 }
 
-func titled(title string, minimum int) int {
+func fitTitle(title string, minimum int) int {
 	return max(minimum, width.Of(title))
 }
 
-func rowInView(storedSession *Session, isChosen bool, room int, isWorkspaceShown bool) string {
-	cells := []string{menu.Mark(isChosen) + " " + sessionAnimal(storedSession)}
+func renderRowInView(storedSession *Session, isChosen bool, room int, isWorkspaceShown bool) string {
+	cells := []string{menu.RenderMark(isChosen) + " " + formatSessionAnimal(storedSession)}
 	if isWorkspaceShown {
 		cells = append(cells, filepath.Base(storedSession.WorkspaceDir))
 	}
 	cells = append(cells,
-		sessionTitle(storedSession),
-		sessionModel(storedSession),
+		formatSessionTitle(storedSession),
+		formatSessionModel(storedSession),
 		strutil.OrDash(storedSession.Effort),
-		strconv.Itoa(storedSession.Messages()),
+		strconv.Itoa(storedSession.CountMessages()),
 		FormatSize(storedSession.Bytes),
-		util.CoarseDuration(storedSession.TouchedAt.Sub(storedSession.StartedAt)),
-		util.Ago(storedSession.TouchedAt),
+		util.FormatCoarseDuration(storedSession.TouchedAt.Sub(storedSession.StartedAt)),
+		util.FormatAgo(storedSession.TouchedAt),
 	)
 
-	return sessionTable(tr.AgentColumn, isWorkspaceShown).Row(cells, room)
+	return buildSessionTable(tr.AgentColumn, isWorkspaceShown).RenderRow(cells, room)
 }
 
-func sessionModel(storedSession *Session) string {
+func formatSessionModel(storedSession *Session) string {
 	name := strutil.OrDash(storedSession.Model)
 	if storedSession.IsFast {
 		return fastMode.GetMark(true) + " " + name
@@ -336,20 +336,20 @@ func FormatSize(bytes int64) string {
 		return belowMegabyte
 	}
 
-	megabytes := nearest(bytes, megabyte)
+	megabytes := roundToNearest(bytes, megabyte)
 	if megabytes < gigabyte/megabyte {
 		return strconv.FormatInt(megabytes, 10) + "M"
 	}
 
-	return strconv.FormatInt(nearest(bytes, gigabyte), 10) + "G"
+	return strconv.FormatInt(roundToNearest(bytes, gigabyte), 10) + "G"
 }
 
-func nearest(bytes int64, unit int64) int64 {
+func roundToNearest(bytes int64, unit int64) int64 {
 	return (bytes + unit/2) / unit
 }
 
-func sessionAnimal(storedSession *Session) string {
-	emoji := session.Emoji(storedSession.Name)
+func formatSessionAnimal(storedSession *Session) string {
+	emoji := session.GetEmoji(storedSession.Name)
 	if emoji == "" {
 		return storedSession.Name
 	}
@@ -357,7 +357,7 @@ func sessionAnimal(storedSession *Session) string {
 	return emoji + " " + storedSession.Name
 }
 
-func sessionTitle(storedSession *Session) string {
+func formatSessionTitle(storedSession *Session) string {
 	if storedSession.Title == "" {
 		return tr.UntitledSession
 	}

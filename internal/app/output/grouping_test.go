@@ -195,10 +195,10 @@ func TestAGroupingEqualsAnotherThatResolvesTheSame(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if zero := (Grouping{}); !zero.Equal(written) || !written.Equal(reordered) {
+	if zero := (Grouping{}); !zero.Equals(written) || !written.Equals(reordered) {
 		t.Error("the default grouping written out, in any order, should equal the zero grouping")
 	}
-	if written.Equal(apart) {
+	if written.Equals(apart) {
 		t.Error("a grouping that sets reasoning apart from tools should differ from the default")
 	}
 }

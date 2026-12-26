@@ -29,7 +29,7 @@ func (self *History) Add(line string) {
 		return
 	}
 
-	_ = state.Locked(self.path, func() error {
+	_ = state.WithLock(self.path, func() error {
 		everyEntry, isAdded := withEntry(readHistory(self.path, self.limit), line, self.limit)
 		lines = everyEntry
 
@@ -63,10 +63,10 @@ func withEntry(lines []string, line string, limit int) ([]string, bool) {
 		return lines, false
 	}
 
-	return trimmed(append(lines, line), limit), true
+	return trim(append(lines, line), limit), true
 }
 
-func trimmed(lines []string, limit int) []string {
+func trim(lines []string, limit int) []string {
 	if limit > 0 && len(lines) > limit {
 		return lines[len(lines)-limit:]
 	}
@@ -91,7 +91,7 @@ func readHistory(path string, limit int) []string {
 		}
 	}
 
-	return trimmed(lines, limit)
+	return trim(lines, limit)
 }
 
 func encodeHistory(lines []string) string {
@@ -187,15 +187,15 @@ type searchState struct {
 }
 
 func (self *historySearch) getQuery() string {
-	return self.current().query
+	return self.getCurrent().query
 }
 
 func (self *historySearch) getText() string {
-	return self.current().text
+	return self.getCurrent().text
 }
 
 func (self *historySearch) add(value rune) {
-	previous := self.current()
+	previous := self.getCurrent()
 	query := previous.query + string(value)
 	start := previous.index
 
@@ -216,8 +216,8 @@ func (self *historySearch) deleteBackward() {
 	}
 }
 
-func (self *historySearch) previous() {
-	current := self.current()
+func (self *historySearch) findPrevious() {
+	current := self.getCurrent()
 	start := current.index - 1
 	if !current.hasMatched {
 		if current.query == "" {
@@ -242,14 +242,14 @@ func (self *historySearch) find(query string, start int, fallback searchState) s
 	return fallback
 }
 
-func (self *historySearch) current() searchState {
+func (self *historySearch) getCurrent() searchState {
 	return self.states[len(self.states)-1]
 }
 
 func (self *historySearch) recall() *Recall {
 	return &Recall{
 		lines:        self.lines,
-		index:        self.current().index,
+		index:        self.getCurrent().index,
 		pendingInput: self.original,
 	}
 }

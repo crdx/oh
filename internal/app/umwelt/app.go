@@ -106,7 +106,7 @@ func (self *pendingNotices) hasStoppedWorkAfter(index int, whichCaps caps.Set) b
 			continue
 		}
 
-		if withdrawnCaps, err := caps.GrantedBy(item.state); err == nil && withdrawnCaps.Has(whichCaps) {
+		if withdrawnCaps, err := caps.DecodeGrantedCaps(item.state); err == nil && withdrawnCaps.Has(whichCaps) {
 			return true
 		}
 	}
@@ -114,23 +114,23 @@ func (self *pendingNotices) hasStoppedWorkAfter(index int, whichCaps caps.Set) b
 	return false
 }
 
-func (self *pendingNotices) drawnNotices(drawing painter.NoticeDrawing, shows func(agent.Kind) bool) []painter.Notice {
+func (self *pendingNotices) drawNotices(drawing painter.NoticeDrawing, shows func(agent.Kind) bool) []painter.Notice {
 	var notices []painter.Notice
 	for _, item := range self.items {
 		if !shows(item.state.Kind) {
 			continue
 		}
-		if itemNotices, areSaid := painter.DrawnNotices(item.state, drawing); areSaid {
+		if itemNotices, areSaid := painter.DrawNotices(item.state, drawing); areSaid {
 			notices = append(notices, itemNotices...)
 		}
 	}
 	return notices
 }
 
-func (self *pendingNotices) modelNotes() []agent.Note {
+func (self *pendingNotices) listModelNotes() []agent.Note {
 	var notes []agent.Note
 	for _, item := range self.items {
-		if itemNotices, areSaid := eventkind.ModelNotices(item.state); areSaid {
+		if itemNotices, areSaid := eventkind.FormatModelNotices(item.state); areSaid {
 			notes = append(notes, agent.Note{
 				Kind: eventkind.Of(item.state.Kind).NoteKind,
 				Text: strings.Join(itemNotices, noticeSeparator),
@@ -140,14 +140,14 @@ func (self *pendingNotices) modelNotes() []agent.Note {
 	return notes
 }
 
-func (self *pendingNotices) accessNotices() []string {
+func (self *pendingNotices) listAccessNotices() []string {
 	var notices []string
 	for _, item := range self.items {
 		if !eventkind.Of(item.state.Kind).IsAccessChange {
 			continue
 		}
 
-		if itemNotices, areSaid := eventkind.Notices(item.state); areSaid {
+		if itemNotices, areSaid := eventkind.FormatNotices(item.state); areSaid {
 			notices = append(notices, itemNotices...)
 		}
 	}
@@ -269,7 +269,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		return self.transition
 	}
 
-	restoreTitle := self.terminal.Begin(self.mode.Current())
+	restoreTitle := self.terminal.Begin(self.mode.GetCurrent())
 	restoreCursor := self.screen.BeginEditing()
 	defer self.approvals.Open()()
 
@@ -300,7 +300,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		self.refreshPendingMessages()
 	}
 	presentOpening()
-	self.screen.ObserveCursorRow(tty.CursorRow(self.getKeyboard(), os.Stdout))
+	self.screen.ObserveCursorRow(tty.QueryCursorRow(self.getKeyboard(), os.Stdout))
 
 	self.keypresses = interaction.NewKeyboard(self.getKeyboard())
 	defer func() { self.keypresses = nil }()
@@ -311,40 +311,40 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		return self.transition
 	}
 
-	interaction.Run(self.keypresses, self.nextRefresh, interaction.Handler{
-		GetTurnEvents: func() <-chan turn.Event { return self.currentTurn.Events() },
-		OnKey:         func(keypress key.Key) bool { return self.handleKeypressAndShowInput(inputLine, history, keypress) },
-		OnTurn:        self.takeTurn,
-		OnTurnFinished: func() bool {
-			self.finish()
+	interaction.Run(self.keypresses, self.getNextRefresh, interaction.Handler{
+		GetTurnEvents: func() <-chan turn.Event { return self.currentTurn.GetEvents() },
+		OnKey:         func(keypress key.Key) bool { return self.onKey(inputLine, history, keypress) },
+		OnTurn:        self.onTurn,
+		OnTurnEnd: func() bool {
+			self.onTurnEnd()
 			return !self.isTransitionRequested()
 		},
 		OnResize:          self.redraw,
 		OnBeat:            self.screen.RefreshProgress,
-		Changes:           self.configObserver.Changes(),
-		OnChange:          self.reloadConfig,
-		TaskChanges:       self.taskChanges(),
-		TaskActivity:      self.taskActivity(),
-		OnTasksChanged:    self.tasksChanged,
-		SubagentEvents:    self.subagentEvents(),
-		SubagentActivity:  self.subagentActivity(),
-		OnSubagentEvent:   self.subagentEvent,
+		Changes:           self.configObserver.GetChanges(),
+		OnChange:          self.onConfigChange,
+		TaskChanges:       self.getTaskChanges(),
+		TaskActivity:      self.getTaskActivity(),
+		OnTaskChange:      self.onTaskChange,
+		SubagentEvents:    self.getSubagentEvents(),
+		SubagentActivity:  self.getSubagentActivity(),
+		OnSubagentEvent:   self.onSubagentEvent,
 		ForwardChanges:    self.forwardChanges(),
-		OnForwardChange:   self.holdForwardChange,
-		ApprovalChanges:   self.approvals.Changes(),
+		OnForwardChange:   self.onForwardChange,
+		ApprovalChanges:   self.approvals.GetChanges(),
 		OnApprovalChange:  self.onApprovalChange,
 		TriggerChanges:    self.triggerChanges(),
-		OnTriggerChange:   self.receiveTriggerChange,
-		HostCommands:      self.hostCommandOutcomes(),
-		OnHostCommand:     self.hostCommandEnded,
-		EditorOutcomes:    self.editorOutcomes(),
-		OnEditorEnded:     self.editorEnded,
+		OnTriggerChange:   self.onTriggerChange,
+		HostCommands:      self.getHostCommandOutcomes(),
+		OnHostCommandEnd:  self.onHostCommandEnd,
+		EditorOutcomes:    self.getEditorOutcomes(),
+		OnEditorEnd:       self.onEditorEnd,
 		ContextWindows:    self.metrics.ContextWindows,
 		OnContextWindow:   self.metrics.SetContextWindow,
-		CurrencyRefreshes: self.currencyRefreshes(),
-		OnCurrencyRefresh: self.currencyRefreshed,
-		OverlayUpdates:    self.layers.Updates(),
-		OnDraw:            func() { self.drawAfterEvent(inputLine) },
+		CurrencyRefreshes: self.getCurrencyRefreshes(),
+		OnCurrencyRefresh: self.onCurrencyRefresh,
+		OverlayUpdates:    self.layers.GetUpdates(),
+		OnDraw:            func() { self.onDraw(inputLine) },
 		Present:           self.screen.Sync,
 		Watch:             self.watchStalls,
 	})
@@ -355,7 +355,7 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 }
 
 func (self *App) claimTTY() error {
-	restore, err := tty.Raw(self.getKeyboard(), os.Stdout)
+	restore, err := tty.EnterRaw(self.getKeyboard(), os.Stdout)
 	if err != nil {
 		return err
 	}
@@ -372,7 +372,7 @@ func (self *App) takeBackTTY() {
 	}
 }
 
-func (self *App) drawAfterEvent(inputLine *edit.Input) {
+func (self *App) onDraw(inputLine *edit.Input) {
 	self.deliverChildCompletions()
 	self.approvals.AnnounceUnseen(self.getNow())
 	self.showStorageWarnings()
@@ -386,7 +386,7 @@ func (self *App) acceptInitialInput(inputLine *edit.Input, history *edit.History
 
 	history.Add(message)
 	if self.handleCommand(message) == dispatch.Proceed {
-		if dispatch.LiteralSlash(message) {
+		if dispatch.IsLiteralSlash(message) {
 			message = strings.TrimSpace(message)
 		}
 		self.start(message)
@@ -403,7 +403,7 @@ func restoreTerminalState(screen *output.Screen, isPersisted bool, restorers ...
 	}
 }
 
-func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
+func (self *App) onKey(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
 	if self.activity != nil {
 		self.activity.Observe()
 	}
@@ -417,7 +417,7 @@ func (self *App) handleKeypressAndShowInput(inputLine *edit.Input, history *edit
 }
 
 func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
-	focusedInput := self.focusedInput(inputLine)
+	focusedInput := self.chooseFocusedInput(inputLine)
 	if isViewKey(keypress) && !focusedInput.IsPasting() {
 		self.cycleView()
 		return true
@@ -453,7 +453,7 @@ func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, 
 	if self.approvals.IsStanding() && !inputLine.IsPasting() {
 		self.screen.Sync(func() {
 			if keypress.Code == key.Clipboard && focusedInput != inputLine {
-				self.receivePaste(focusedInput, keypress.Clipboard)
+				self.onPaste(focusedInput, keypress.Clipboard)
 			} else {
 				self.approvals.Press(keypress)
 				self.onApprovalChange()
@@ -472,7 +472,7 @@ func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, 
 	}
 
 	if keypress.Code == key.Clipboard {
-		if self.receivePaste(inputLine, keypress.Clipboard) {
+		if self.onPaste(inputLine, keypress.Clipboard) {
 			self.screen.Sync(func() { self.show(inputLine) })
 		}
 
@@ -495,7 +495,7 @@ func (self *App) discardPastedKey(inputLine *edit.Input, keypress key.Key) bool 
 		self.isDiscardingPaste = keypress.Code != key.PasteEnd
 		return true
 	case keypress.Code == key.PasteStart && !inputLine.IsPasting() &&
-		(self.layers.HandlesKeys() || self.approvals.IsStanding() && self.approvals.Editor() == nil):
+		(self.layers.HandlesKeys() || self.approvals.IsStanding() && self.approvals.GetEditor() == nil):
 		self.isDiscardingPaste = true
 		return true
 	default:
@@ -516,16 +516,16 @@ func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress ke
 		return true
 	}
 
-	previousText := inputLine.Text()
+	previousText := inputLine.GetText()
 	if self.speedDial.Apply(inputLine, keypress) || self.applyToCompleter(inputLine, keypress) {
-		if inputLine.Text() != previousText {
+		if inputLine.GetText() != previousText {
 			self.feedback.Dismiss()
 		}
 		return true
 	}
 
-	action := inputLine.Apply(keypress, self.currentTurn.Running() || self.isHostCommandUnderway())
-	if inputLine.Text() != previousText {
+	action := inputLine.Apply(keypress, self.currentTurn.IsRunning() || self.isHostCommandUnderway())
+	if inputLine.GetText() != previousText {
 		self.speedDial.stop()
 		self.feedback.Dismiss()
 		self.completeTyped(inputLine, keypress)
@@ -541,7 +541,7 @@ func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress ke
 		if self.stopHostCommand() {
 			break
 		}
-		self.cancelTurn(stopKeyCause(keypress))
+		self.cancelTurn(resolveStopKeyCause(keypress))
 
 	case edit.QuitSession:
 		return false
@@ -565,7 +565,7 @@ func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress ke
 		self.toggleCap(caps.Lookup)
 
 	case edit.ToggleToolGroup:
-		self.toggleToolGroup(inputLine.ToolGroup())
+		self.toggleToolGroup(inputLine.GetToolGroup())
 
 	case edit.EditDraft:
 		self.editDraft()
@@ -579,16 +579,16 @@ func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress ke
 	case edit.DrawInput:
 	}
 
-	return !self.isTransitionRequested() || self.currentTurn.Running()
+	return !self.isTransitionRequested() || self.currentTurn.IsRunning()
 }
 
 func (self *App) stashDraft(inputLine *edit.Input) {
-	if inputLine.Text() == "" {
+	if inputLine.GetText() == "" {
 		self.popStash(inputLine)
 		return
 	}
 
-	if _, err := self.getDraftStash().Push(inputLine.Text()); err != nil {
+	if _, err := self.getDraftStash().Push(inputLine.GetText()); err != nil {
 		self.showFeedback(feedback.Command, feedback.Message{
 			Text:   fmt.Sprintf(tr.StashFailure, err.Error()),
 			Status: agent.ErrorStatus,
@@ -601,7 +601,7 @@ func (self *App) stashDraft(inputLine *edit.Input) {
 }
 
 func (self *App) popStash(inputLine *edit.Input) {
-	restoredDraft, _, isFound, err := self.getDraftStash().Exchange(inputLine.Text())
+	restoredDraft, _, isFound, err := self.getDraftStash().Exchange(inputLine.GetText())
 	if err != nil {
 		self.showFeedback(feedback.Command, feedback.Message{
 			Text:   fmt.Sprintf(tr.StashRestoreFailure, err.Error()),
@@ -632,14 +632,14 @@ func (self *App) getDraftStash() *stash.Store {
 	return self.draftStash
 }
 
-func (self *App) stashCount() int {
+func (self *App) countStash() int {
 	if self.draftStash == nil {
 		return 0
 	}
 	return self.draftStash.Count()
 }
 
-func (self *App) receivePaste(inputLine *edit.Input, report *key.ClipboardReport) bool {
+func (self *App) onPaste(inputLine *edit.Input, report *key.ClipboardReport) bool {
 	result := self.pasteExchange.Receive(report)
 
 	switch result.Kind {
@@ -688,8 +688,8 @@ func (self *App) pasteImage(inputLine *edit.Input, result paste.Result) bool {
 }
 
 func isWhitespaceAtCursor(inputLine *edit.Input) bool {
-	runes := inputLine.Runes()
-	cursor := inputLine.Cursor()
+	runes := inputLine.GetRunes()
+	cursor := inputLine.GetCursor()
 
 	return cursor < len(runes) && unicode.IsSpace(runes[cursor])
 }
@@ -707,7 +707,7 @@ func (self *App) isTransitionRequested() bool {
 
 func (self *App) requestTransition(transition cycle.Transition) error {
 	self.transition = transition
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		self.interruptTurn(interrupt.SessionClose)
 	}
 	return nil
@@ -771,7 +771,7 @@ func (self *App) queueAccessChange(event agent.Event) {
 }
 
 func (self *App) finishAccessChange() {
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		self.queuedTurn.MarkAccessChange()
 		self.interruptTurn(interrupt.AccessChange)
 		return
@@ -780,7 +780,7 @@ func (self *App) finishAccessChange() {
 }
 
 func (self *App) holdNotice(event agent.Event, doesWake bool) bool {
-	notices, areSaid := eventkind.Notices(event)
+	notices, areSaid := eventkind.FormatNotices(event)
 	if !areSaid {
 		return false
 	}
@@ -791,7 +791,7 @@ func (self *App) holdNotice(event agent.Event, doesWake bool) bool {
 	}
 
 	self.pendingNotices.items = append(self.pendingNotices.items, pendingMessage{state: event, doesWake: doesWake})
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		self.refreshPendingMessages()
 	}
 
@@ -799,10 +799,10 @@ func (self *App) holdNotice(event agent.Event, doesWake bool) bool {
 }
 
 func (self *App) wake() {
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		return
 	}
-	if self.currentTurn.Cancelled() {
+	if self.currentTurn.IsCancelled() {
 		if !self.hasAnnouncedWake && !self.terminal.IsFocused() && self.onPendingWake != nil {
 			self.hasAnnouncedWake = true
 			self.onPendingWake()
@@ -813,7 +813,7 @@ func (self *App) wake() {
 }
 
 func (self *App) queuePathGrantChange(event agent.Event) {
-	if index, isPending := self.pendingPathGrantChange(event.Name); isPending {
+	if index, isPending := self.findPendingPathGrantChange(event.Name); isPending {
 		self.takeBackPathGrantChange(index, event.Name)
 
 		if self.pathGrants.IsTold(event.Name) {
@@ -821,13 +821,13 @@ func (self *App) queuePathGrantChange(event agent.Event) {
 		}
 	}
 
-	if _, isShown := pathgrant.Notice(event); !isShown {
+	if _, isShown := pathgrant.FormatNotice(event); !isShown {
 		return
 	}
 	self.pendingNotices.add(event)
 }
 
-func (self *App) pendingPathGrantChange(path string) (int, bool) {
+func (self *App) findPendingPathGrantChange(path string) (int, bool) {
 	for index, item := range self.pendingNotices.items {
 		if item.state.Kind == pathgrant.Change && item.state.Name == path {
 			return index, true
@@ -856,7 +856,7 @@ func (self *App) sendCommandPrompt(message string) {
 
 func (self *App) submitMessage(message string) {
 	if self.currentTurn.Interject(message) {
-		if self.currentTurn.Cancelled() {
+		if self.currentTurn.IsCancelled() {
 			self.queuedTurn.Replace("")
 		}
 		return
@@ -871,9 +871,9 @@ func (self *App) submitMessage(message string) {
 }
 
 func (self *App) acceptKeypress(inputLine *edit.Input, history *edit.History, action edit.Action) {
-	wasRunning := self.currentTurn.Running()
+	wasRunning := self.currentTurn.IsRunning()
 	wasSubmitted := self.acceptInput(inputLine, history)
-	if !wasRunning || !wasSubmitted || self.currentTurn.Cancelled() {
+	if !wasRunning || !wasSubmitted || self.currentTurn.IsCancelled() {
 		return
 	}
 
@@ -887,7 +887,7 @@ func (self *App) acceptKeypress(inputLine *edit.Input, history *edit.History, ac
 }
 
 func (self *App) acceptInput(inputLine *edit.Input, history *edit.History) bool {
-	rawMessage := inputLine.Text()
+	rawMessage := inputLine.GetText()
 	message := strings.TrimSpace(rawMessage)
 	switch self.handleCommand(rawMessage) {
 	case dispatch.Handled:
@@ -907,7 +907,7 @@ func (self *App) acceptInput(inputLine *edit.Input, history *edit.History) bool 
 }
 
 func (self *App) submitInput(inputLine *edit.Input, history *edit.History, message string) {
-	if rawMessage := inputLine.Text(); dispatch.LiteralSlash(rawMessage) {
+	if rawMessage := inputLine.GetText(); dispatch.IsLiteralSlash(rawMessage) {
 		history.Add(rawMessage)
 	} else {
 		history.Add(message)
@@ -934,7 +934,7 @@ func (self *App) sendInput(inputLine *edit.Input, history *edit.History, message
 
 func (self *App) continueOrFlush(inputLine *edit.Input, history *edit.History) {
 	if self.currentTurn.HasInterjections() {
-		if self.currentTurn.Running() {
+		if self.currentTurn.IsRunning() {
 			self.interruptTurn(interrupt.Replacement)
 		} else if message, hasQueued := self.currentTurn.TakeInterjections(); hasQueued {
 			self.start(message)
@@ -942,7 +942,7 @@ func (self *App) continueOrFlush(inputLine *edit.Input, history *edit.History) {
 		return
 	}
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		return
 	}
 
@@ -959,15 +959,15 @@ func (self *App) hasUntoldPendingNotices() bool {
 }
 
 func (self *App) toggleCap(whichCaps caps.Set) {
-	if self.mode.IsUnconfined() && caps.Unconfined().Has(whichCaps) {
+	if self.mode.IsUnconfined() && caps.GetUnconfined().Has(whichCaps) {
 		return
 	}
 
 	self.mode.Toggle(whichCaps)
-	self.terminal.SetMode(self.mode.Current())
+	self.terminal.SetMode(self.mode.GetCurrent())
 
-	isWithdrawn := !self.mode.Current().Has(whichCaps)
-	self.queueModeChange(whichCaps.Flag(), whichCaps)
+	isWithdrawn := !self.mode.GetCurrent().Has(whichCaps)
+	self.queueModeChange(whichCaps.GetFlag(), whichCaps)
 
 	if isWithdrawn {
 		self.stopTasksLosingAccess(whichCaps)
@@ -979,7 +979,7 @@ func (self *App) toggleCap(whichCaps caps.Set) {
 
 func (self *App) unconfine() {
 	grantedCaps := self.mode.Unconfine()
-	for _, flag := range grantedCaps.Flags() {
+	for _, flag := range grantedCaps.FormatFlags() {
 		self.queueModeChange(string(flag), 0)
 	}
 }
@@ -997,21 +997,21 @@ func (self *App) toggleToolGroup(flag string) {
 }
 
 func (self *App) interruptForAccessChange() {
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		self.queuedTurn.MarkAccessChange()
 		self.interruptTurn(interrupt.AccessChange)
 	}
 }
 
 func (self *App) queueModeChange(flag string, stoppedWorkCaps caps.Set) {
-	if i, isPending := self.pendingModeChange(flag, stoppedWorkCaps); isPending {
+	if i, isPending := self.findPendingModeChange(flag, stoppedWorkCaps); isPending {
 		self.takeBackModeChange(i, flag)
 	} else {
 		self.showModeChange(flag)
 	}
 }
 
-func (self *App) pendingModeChange(flag string, stoppedWorkCaps caps.Set) (int, bool) {
+func (self *App) findPendingModeChange(flag string, stoppedWorkCaps caps.Set) (int, bool) {
 	for index, item := range slices.Backward(self.pendingNotices.items) {
 		if item.state.Kind != caps.ModeChange || item.state.Name != flag {
 			continue
@@ -1026,9 +1026,9 @@ func (self *App) pendingModeChange(flag string, stoppedWorkCaps caps.Set) (int, 
 }
 
 func (self *App) showModeChange(flag string) {
-	self.pendingNotices.add(self.mode.Event(flag))
+	self.pendingNotices.add(self.mode.BuildEvent(flag))
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		self.refreshPendingMessages()
 	}
 }
@@ -1041,10 +1041,10 @@ func (self *App) takeBackModeChange(index int, flag string) {
 		if item.state.Kind != caps.ModeChange {
 			continue
 		}
-		item.state = caps.ModeWithoutFlag(item.state, flag)
+		item.state = caps.RemoveModeFlag(item.state, flag)
 	}
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		self.redraw()
 		return
 	}
@@ -1053,7 +1053,7 @@ func (self *App) takeBackModeChange(index int, flag string) {
 }
 
 func (self *App) refreshPendingMessages() {
-	messages := self.pendingNotices.drawnNotices(self.noticeDrawing(), self.views.Shows)
+	messages := self.pendingNotices.drawNotices(self.buildNoticeDrawing(), self.views.Shows)
 	if len(messages) == 0 && (len(self.pendingNotices.items) == 0 || self.views.IsRestricted()) {
 		handle := self.pendingNotices.block
 		self.pendingNotices.renderer = nil
@@ -1069,7 +1069,7 @@ func (self *App) refreshPendingMessages() {
 		self.pendingNotices.renderer = painter.NewPendingMessages(
 			messages,
 			self.screen.IsTerminal(),
-			self.screen.LinkRoots().WithoutScratch(),
+			self.screen.GetLinkRoots().WithoutScratch(),
 		)
 		self.pendingNotices.block = self.screen.OpenPanel(self.pendingNotices.renderer)
 		return
@@ -1087,8 +1087,8 @@ func (self *App) initialiseAccess() {
 	if self.settledCaps != 0 {
 		return
 	}
-	self.settledCaps = self.mode.Current()
-	self.recordModeEvent(self.mode.Event(""))
+	self.settledCaps = self.mode.GetCurrent()
+	self.recordModeEvent(self.mode.BuildEvent(""))
 	for _, event := range self.openingEvents {
 		self.storeEvent(event)
 	}
@@ -1101,11 +1101,11 @@ func (self *App) settleAccess() {
 	}
 
 	self.settlePendingInput()
-	self.settledCaps = self.mode.Current()
+	self.settledCaps = self.mode.GetCurrent()
 }
 
 func (self *App) settlePendingInput() {
-	self.settledNotes = append(self.settledNotes, self.pendingNotices.modelNotes()...)
+	self.settledNotes = append(self.settledNotes, self.pendingNotices.listModelNotes()...)
 	self.markAccessTold()
 
 	wasShown := self.pendingNotices.block != nil && !self.screen.DiscardBlock(self.pendingNotices.block)
@@ -1117,7 +1117,7 @@ func (self *App) settlePendingInput() {
 		self.recordedEvents = append(self.recordedEvents, item.state)
 		self.storeEvent(item.state)
 		if !wasShown {
-			self.noticePainter().DrawEvent(item.state)
+			self.chooseNoticePainter().DrawEvent(item.state)
 		}
 	}
 
@@ -1153,15 +1153,15 @@ func (self *App) cycleView() {
 }
 
 func (self *App) getViewIcon() (string, bool) {
-	view, _ := self.views.Current()
-	return view.Icon(), !self.views.IsDefault()
+	view, _ := self.views.GetCurrent()
+	return view.GetIcon(), !self.views.IsDefault()
 }
 
 func isRedrawKey(keypress key.Key) bool {
 	return keypress.Code == key.Rune && keypress.Value == 'l' && keypress.Mod == key.Ctrl
 }
 
-func stopKeyCause(keypress key.Key) interrupt.Cause {
+func resolveStopKeyCause(keypress key.Key) interrupt.Cause {
 	if keypress.Code == key.Escape {
 		return interrupt.Escape
 	}
@@ -1170,17 +1170,17 @@ func stopKeyCause(keypress key.Key) interrupt.Cause {
 }
 
 func (self *App) holdsStoppedQueue() bool {
-	return self.currentTurn.Cancelled() && self.interruptionCause() == interrupt.ControlZ && !self.queuedTurn.Peek().Replacement
+	return self.currentTurn.IsCancelled() && self.getInterruptionCause() == interrupt.ControlZ && !self.queuedTurn.Peek().Replacement
 }
 
 func (self *App) keepsStoppedQueue() bool {
-	cause := self.interruptionCause()
+	cause := self.getInterruptionCause()
 
-	return self.holdsStoppedQueue() || self.currentTurn.Cancelled() && (cause == interrupt.Escape || cause == interrupt.ControlD)
+	return self.holdsStoppedQueue() || self.currentTurn.IsCancelled() && (cause == interrupt.Escape || cause == interrupt.ControlD)
 }
 
 func (self *App) cancelTurn(cause interrupt.Cause) {
-	if self.currentTurn.Cancelled() {
+	if self.currentTurn.IsCancelled() {
 		self.queuedTurn.Drop()
 	}
 
@@ -1191,12 +1191,12 @@ func (self *App) interruptTurn(cause interrupt.Cause) {
 	self.currentTurn.Interrupt(interrupt.Because(cause))
 }
 
-func (self *App) focusedInput(inputLine *edit.Input) *edit.Input {
-	return cmp.Or(self.approvals.Editor(), inputLine)
+func (self *App) chooseFocusedInput(inputLine *edit.Input) *edit.Input {
+	return cmp.Or(self.approvals.GetEditor(), inputLine)
 }
 
 func (self *App) show(inputLine *edit.Input) {
-	if self.focusedInput(inputLine).IsPasting() {
+	if self.chooseFocusedInput(inputLine).IsPasting() {
 		return
 	}
 
@@ -1209,25 +1209,25 @@ func (self *App) show(inputLine *edit.Input) {
 func (self *App) showInput(inputLine *edit.Input, draftColumns int) {
 	self.syncCompleter(inputLine)
 
-	columns := self.screen.Columns()
-	frame := inputLine.Frame(draftColumns)
-	tabWidth := input.FeedbackContentWidth(columns)
+	columns := self.screen.GetColumns()
+	frame := inputLine.BuildFrame(draftColumns)
+	tabWidth := input.MeasureFeedbackContentWidth(columns)
 	self.updateQueueReveal()
-	queue := self.queue(tabWidth)
+	queue := self.buildQueue(tabWidth)
 	topWidth := columns
 	if !self.feedback.IsEmpty() || len(queue.Rows) > 0 {
-		topWidth = input.FeedbackRuleWidth(columns)
+		topWidth = input.MeasureFeedbackRuleWidth(columns)
 	}
 
 	var overrides segment.Layout
 	if self.approvals.IsStanding() {
 		overrides = segment.Layout{
 			segment.TopCenter: {segment.Instance{
-				Segment:  segment.Text(self.approvals.Heading(self.getNow())),
+				Segment:  segment.Text(self.approvals.FormatHeading(self.getNow())),
 				Priority: segment.Important,
 			}},
 		}
-	} else if hint := self.undoHint(columns); hint != "" {
+	} else if hint := self.formatUndoHint(columns); hint != "" {
 		overrides = segment.Layout{
 			segment.TopCenter: {segment.Instance{
 				Segment:  segment.Text(style.Change(hint)),
@@ -1246,17 +1246,17 @@ func (self *App) showInput(inputLine *edit.Input, draftColumns int) {
 			frame, columns,
 			segment.BottomLeft, segment.BottomCenter, segment.BottomRight, nil,
 		),
-		Activity:       append(self.hostCommandRows(columns), self.editingRows(columns)...),
+		Activity:       append(self.renderHostCommandRows(columns), self.renderEditingRows(columns)...),
 		QueuedMessages: queue.Rows,
 		QueueHint:      queue.Hint,
 		IsQueueSending: queue.IsSending,
 		Feedback:       self.feedback.Render(tabWidth, self.getNow()),
-		Approval:       self.approvals.Rows(columns),
-		Rule:           self.ruleStyle(),
+		Approval:       self.approvals.RenderRows(columns),
+		Rule:           self.chooseRuleStyle(),
 	}
-	block.Dropdown = self.dropdownRows(block, columns)
+	block.Dropdown = self.renderDropdownRows(block, columns)
 
-	rows, cursorRow, cursorColumn := block.Rows(columns)
+	rows, cursorRow, cursorColumn := block.RenderRows(columns)
 
 	if self.approvals.IsStanding() {
 		self.approvals.Show(self.screen, rows, cursorRow)
@@ -1264,14 +1264,14 @@ func (self *App) showInput(inputLine *edit.Input, draftColumns int) {
 	}
 
 	if self.isDraftEditedElsewhere() {
-		self.screen.InertFooter(rows, cursorRow, output.Pins{}, 0)
+		self.screen.DrawInertFooter(rows, cursorRow, output.Pins{}, 0)
 		return
 	}
 
-	self.screen.Footer(rows, cursorRow, cursorColumn)
+	self.screen.DrawFooter(rows, cursorRow, cursorColumn)
 }
 
-func (self *App) ruleStyle() style.Style {
+func (self *App) chooseRuleStyle() style.Style {
 	switch {
 	case self.approvals.IsStanding():
 		return style.Change
@@ -1302,13 +1302,13 @@ func (self *App) updateQueueReveal() {
 }
 
 func (self *App) isSendingQueue() bool {
-	return self.currentTurn.Running() && self.currentTurn.Cancelled() && !self.keepsStoppedQueue()
+	return self.currentTurn.IsRunning() && self.currentTurn.IsCancelled() && !self.keepsStoppedQueue()
 }
 
-func (self *App) queue(columns int) painter.Queue {
+func (self *App) buildQueue(columns int) painter.Queue {
 	var notices []string
-	if self.currentTurn.Running() {
-		notices = self.pendingNotices.accessNotices()
+	if self.currentTurn.IsRunning() {
+		notices = self.pendingNotices.listAccessNotices()
 	}
 
 	messages := self.currentTurn.GetInterjections()
@@ -1323,13 +1323,13 @@ func (self *App) queue(columns int) painter.Queue {
 		!isSending,
 		columns,
 		self.screen.IsTerminal(),
-		self.screen.LinkRoots().WithoutScratch(),
+		self.screen.GetLinkRoots().WithoutScratch(),
 	)
 }
 
 func (self *App) showFeedback(source feedback.Source, message feedback.Message) {
 	if self.runMode.isPlain {
-		self.screen.Line(painter.NoticeStyle(message.Status)(message.Text))
+		self.screen.DrawLine(painter.ChooseNoticeStyle(message.Status)(message.Text))
 		return
 	}
 
@@ -1360,21 +1360,21 @@ func (self *App) getBarSources() bar.Sources {
 	return bar.Sources{
 		IsTurnRunning:      self.isTurnRunning,
 		IsSessionPersisted: self.isSessionPersisted,
-		GetContextUsage:    self.contextUsage,
-		GetCacheUsage:      self.cacheUsage,
-		GetSessionSpend:    self.sessionSpend,
-		GetGrantedCaps:     self.grantedCaps,
-		GetGroupStatus:     self.mode.Groups,
+		GetContextUsage:    self.getContextUsage,
+		GetCacheUsage:      self.getCacheUsage,
+		GetSessionSpend:    self.calculateSessionSpend,
+		GetGrantedCaps:     self.getGrantedCaps,
+		GetGroupStatus:     self.mode.GetGroups,
 		GetPathGrants:      self.getPathGrants,
 		GetForwardedRoutes: self.getForwardsRoutes,
-		GetApprovals:       self.approvals.Broker.Remembered,
+		GetApprovals:       self.approvals.Broker.ListRemembered,
 		IsPrefixPending:    self.isPrefixPending,
-		GetTurnTiming:      self.turnTiming,
-		GetTurnCount:       self.turnCount,
+		GetTurnTiming:      self.getTurnTiming,
+		GetTurnCount:       self.countTurns,
 		GetRecentTasks:     self.getRecentTasks,
 		GetTaskState:       self.getTaskState,
 		GetSubagents:       self.getSubagents,
-		GetStashCount:      self.stashCount,
+		GetStashCount:      self.countStash,
 		GetViewIcon:        self.getViewIcon,
 	}
 }
@@ -1384,7 +1384,7 @@ func (self *App) isSessionPersisted() bool {
 }
 
 func (self *App) onApprovalChange() {
-	editor := self.approvals.Editor()
+	editor := self.approvals.GetEditor()
 	if !self.approvals.Refresh(self.terminal.IsFocused()) {
 		return
 	}
@@ -1404,10 +1404,10 @@ func (self *App) forwardChanges() <-chan agent.Event {
 		return nil
 	}
 
-	return self.forwards.Changes()
+	return self.forwards.GetChanges()
 }
 
-func (self *App) holdForwardChange(event agent.Event) {
+func (self *App) onForwardChange(event agent.Event) {
 	self.holdNotice(event, false)
 }
 
@@ -1419,7 +1419,7 @@ func (self *App) drainForwardChanges() bool {
 	isDrained := false
 	for {
 		select {
-		case event := <-self.forwards.Changes():
+		case event := <-self.forwards.GetChanges():
 			self.holdNotice(event, false)
 			isDrained = true
 		default:
@@ -1429,10 +1429,10 @@ func (self *App) drainForwardChanges() bool {
 }
 
 func (self *App) describeCall(request agent.Event) call.Label {
-	return call.LabelFor(request, self.agent.Tool, self.workspace)
+	return call.BuildLabel(request, self.agent.FindTool, self.workspace)
 }
 
-func (self *App) toolCalls(isTask func(name string) bool) []commands.ToolCall {
+func (self *App) listToolCalls(isTask func(name string) bool) []commands.ToolCall {
 	var calls []commands.ToolCall
 	indexes := map[string]int{}
 	for _, event := range self.recordedEvents {
@@ -1452,7 +1452,7 @@ func (self *App) toolCalls(isTask func(name string) bool) []commands.ToolCall {
 			}
 		}
 	}
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		for index := range calls {
 			if calls[index].Result == nil {
 				calls[index].Result = &agent.Event{Status: agent.CancelledStatus}
@@ -1480,26 +1480,26 @@ func (self *App) hasLiveTasks() bool {
 	return self.tasks != nil && self.tasks.HasLive()
 }
 
-func (self *App) taskChanges() <-chan struct{} {
+func (self *App) getTaskChanges() <-chan struct{} {
 	if self.tasks == nil {
 		return nil
 	}
-	return self.tasks.Changes()
+	return self.tasks.GetChanges()
 }
 
-func (self *App) taskActivity() <-chan struct{} {
+func (self *App) getTaskActivity() <-chan struct{} {
 	if self.tasks == nil {
 		return nil
 	}
-	return self.tasks.Activity()
+	return self.tasks.GetActivity()
 }
 
-func (self *App) tasksChanged() {
+func (self *App) onTaskChange() {
 	if self.tasks == nil {
 		return
 	}
 	for _, conclusion := range self.tasks.Drain() {
-		self.taskEnded(conclusion)
+		self.onTaskEnd(conclusion)
 	}
 	self.recordTaskListing()
 	self.forgetRemovedTaskNotices()
@@ -1511,7 +1511,7 @@ func (self *App) forgetRemovedTaskNotices() {
 		if item.state.Kind != taskrecord.RunEnded {
 			return false
 		}
-		_, err := self.tasks.Status(item.state.Name)
+		_, err := self.tasks.GetStatus(item.state.Name)
 		return err != nil
 	})
 	if len(self.pendingNotices.items) != pendingCount {
@@ -1519,15 +1519,15 @@ func (self *App) forgetRemovedTaskNotices() {
 	}
 }
 
-func (self *App) taskEnded(conclusion tasks.Conclusion) {
-	conclusion.Snapshot = self.boundedSnapshot(conclusion.Snapshot)
+func (self *App) onTaskEnd(conclusion tasks.Conclusion) {
+	conclusion.Snapshot = self.boundSnapshot(conclusion.Snapshot)
 	if err := self.recordTaskFact(conclusion); err != nil {
 		self.notifyFailure(err.Error())
 	}
 	if conclusion.IsSilent {
 		return
 	}
-	if self.holdNotice(taskrecord.EndedEvent(conclusion), self.tasksDoWake) && self.tasksDoWake {
+	if self.holdNotice(taskrecord.BuildEndedEvent(conclusion), self.tasksDoWake) && self.tasksDoWake {
 		self.wake()
 	}
 }
@@ -1535,10 +1535,10 @@ func (self *App) taskEnded(conclusion tasks.Conclusion) {
 func (self *App) recordTaskFact(conclusion tasks.Conclusion) error {
 	var failures []error
 	if len(conclusion.Result.State) > 0 {
-		if subject, isKnown := self.agent.Tool(conclusion.Snapshot.ToolName); isKnown && subject.StateKey() != "" {
+		if subject, isKnown := self.agent.FindTool(conclusion.Snapshot.ToolName); isKnown && subject.GetStateKey() != "" {
 			stateChange := agent.Event{
 				Kind:  agent.StateChangeEvent,
-				Name:  subject.StateKey(),
+				Name:  subject.GetStateKey(),
 				ID:    conclusion.Snapshot.ID,
 				State: conclusion.Result.State,
 			}
@@ -1549,16 +1549,16 @@ func (self *App) recordTaskFact(conclusion tasks.Conclusion) error {
 			}
 		}
 	}
-	failures = append(failures, self.recordUndrawnFact(taskrecord.FinishedEvent(conclusion)))
+	failures = append(failures, self.recordUndrawnFact(taskrecord.BuildFinishedEvent(conclusion)))
 	return errors.Join(failures...)
 }
 
 func (self *App) recordUndrawnFact(event agent.Event) error {
 	self.recordedEvents = append(self.recordedEvents, event)
-	if self.currentTurn.Running() && self.currentTurn.painter != nil {
+	if self.currentTurn.IsRunning() && self.currentTurn.painter != nil {
 		self.currentTurn.painter.CountUndrawnEvent()
 	}
-	return self.recorder.Event(event)
+	return self.recorder.RecordEvent(event)
 }
 
 func (self *App) endTasks() error {
@@ -1568,7 +1568,7 @@ func (self *App) endTasks() error {
 	self.tasks.Close()
 	var failures []error
 	for _, conclusion := range self.tasks.Drain() {
-		conclusion.Snapshot = self.boundedSnapshot(conclusion.Snapshot)
+		conclusion.Snapshot = self.boundSnapshot(conclusion.Snapshot)
 		failures = append(failures, self.recordTaskFact(conclusion))
 	}
 	snapshots := self.tasks.Checkpoint()
@@ -1581,7 +1581,7 @@ func (self *App) withinToolOutputLimit(output string) string {
 		return output
 	}
 
-	return truncate.Output(output, self.toolOutputLimit, self.saveOverflow)
+	return truncate.TruncateOutput(output, self.toolOutputLimit, self.saveOverflow)
 }
 
 func (self *App) stopTasksHoldingPath(path string) {
@@ -1589,17 +1589,17 @@ func (self *App) stopTasksHoldingPath(path string) {
 		return
 	}
 
-	holds := shell.StoppedByPath(path)
+	holds := shell.MatchStoppedByPath(path)
 	for _, id := range self.tasks.StopWhere(func(_ string, policy any) bool {
 		access, isTask := policy.(taskAccess)
-		return isTask && (access.ToolName == "grep" && taskSearchAffected(access.SearchPath, path) ||
+		return isTask && (access.ToolName == "grep" && isTaskSearchAffected(access.SearchPath, path) ||
 			access.ToolName == "bash" && holds(access.Policy))
-	}, caps.TaskStopReason(caps.TaskStoppedForPathEvent("", path))) {
-		self.showStoppedWork(caps.TaskStoppedForPathEvent(id, path))
+	}, caps.FormatTaskStopReason(caps.BuildTaskStoppedForPathEvent("", path))) {
+		self.showStoppedWork(caps.BuildTaskStoppedForPathEvent(id, path))
 	}
 }
 
-func taskSearchAffected(searchPath string, revokedPath string) bool {
+func isTaskSearchAffected(searchPath string, revokedPath string) bool {
 	if searchPath == "" {
 		return true
 	}
@@ -1617,16 +1617,16 @@ func (self *App) stopTasksLosingAccess(withdrawnCaps caps.Set) {
 		return
 	}
 
-	holds, doesStop := shell.StoppedBy(withdrawnCaps, self.workspace.GetDir())
+	holds, doesStop := shell.MatchStoppedBy(withdrawnCaps, self.workspace.GetDir())
 	for _, id := range self.tasks.StopWhere(func(_ string, policy any) bool {
 		access, isTask := policy.(taskAccess)
-		return isTask && taskAccessLost(access, withdrawnCaps, holds, doesStop)
-	}, caps.TaskStopReason(caps.TaskStopEvent("", withdrawnCaps))) {
-		self.showStoppedWork(caps.TaskStopEvent(id, withdrawnCaps))
+		return isTask && isTaskAccessLost(access, withdrawnCaps, holds, doesStop)
+	}, caps.FormatTaskStopReason(caps.BuildTaskStopEvent("", withdrawnCaps))) {
+		self.showStoppedWork(caps.BuildTaskStopEvent(id, withdrawnCaps))
 	}
 }
 
-func taskAccessLost(access taskAccess, withdrawnCaps caps.Set, holds func(sandbox.Policy) bool, doesStop bool) bool {
+func isTaskAccessLost(access taskAccess, withdrawnCaps caps.Set, holds func(sandbox.Policy) bool, doesStop bool) bool {
 	switch access.ToolName {
 	case "bash":
 		return doesStop && holds(access.Policy) || withdrawnCaps.Has(caps.Network) && access.IsProxied
@@ -1645,48 +1645,48 @@ func (self *App) stopTasksInGroup(group string) {
 	for _, id := range self.tasks.StopWhere(func(_ string, policy any) bool {
 		access, isTask := policy.(taskAccess)
 		return isTask && access.Group == group
-	}, caps.TaskStopReason(caps.TaskStoppedForGroupEvent("", group))) {
-		self.showStoppedWork(caps.TaskStoppedForGroupEvent(id, group))
+	}, caps.FormatTaskStopReason(caps.BuildTaskStoppedForGroupEvent("", group))) {
+		self.showStoppedWork(caps.BuildTaskStoppedForGroupEvent(id, group))
 	}
 }
 
 func (self *App) showStoppedWork(event agent.Event) {
 	self.pendingNotices.add(event)
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		self.refreshPendingMessages()
 	}
 }
 
 func (self *App) isTurnRunning() bool {
-	return self.currentTurn.Running()
+	return self.currentTurn.IsRunning()
 }
 
-func (self *App) nextBarRefresh(at time.Time) time.Time {
-	return self.display.bar.NextRefresh(segment.Phase{At: at, IsRunning: self.isTurnRunning()})
+func (self *App) getNextBarRefresh(at time.Time) time.Time {
+	return self.display.bar.GetNextRefresh(segment.Phase{At: at, IsRunning: self.isTurnRunning()})
 }
 
-func (self *App) nextRefresh(at time.Time) time.Time {
-	return schedule.Soonest(
-		self.nextBarRefresh(at),
-		self.feedback.NextRefresh(at),
-		self.layers.NextRefresh(),
-		self.approvals.NextRefresh(at),
-		self.nextHostCommandRefresh(at),
-		self.nextChildDelivery(at),
-		self.nextQueueReveal(at),
+func (self *App) getNextRefresh(at time.Time) time.Time {
+	return schedule.FindSoonest(
+		self.getNextBarRefresh(at),
+		self.feedback.GetNextRefresh(at),
+		self.layers.GetNextRefresh(),
+		self.approvals.GetNextRefresh(at),
+		self.getNextHostCommandRefresh(at),
+		self.getNextChildDelivery(at),
+		self.getNextQueueReveal(at),
 	)
 }
 
-func (self *App) nextQueueReveal(at time.Time) time.Time {
-	if self.currentTurn.Cancelled() && at.Before(self.queueRevealAt) && self.currentTurn.HasInterjections() {
+func (self *App) getNextQueueReveal(at time.Time) time.Time {
+	if self.currentTurn.IsCancelled() && at.Before(self.queueRevealAt) && self.currentTurn.HasInterjections() {
 		return self.queueRevealAt
 	}
 
 	return time.Time{}
 }
 
-func (self *App) reloadConfig(watchFailure error) bool {
+func (self *App) onConfigChange(watchFailure error) bool {
 	result := self.configObserver.Reload(watchFailure, self.display.bar.GetRegistry())
 	switch result.Status {
 	case config.ReloadUnchanged:
@@ -1708,7 +1708,7 @@ func (self *App) reloadConfig(watchFailure error) bool {
 			})
 			return true
 		}
-		isThemeChanged := !self.display.theme.Equal(result.LiveConfig.Theme)
+		isThemeChanged := !self.display.theme.Equals(result.LiveConfig.Theme)
 		if isThemeChanged {
 			style.ApplyTheme(result.LiveConfig.Theme)
 			self.display.theme = result.LiveConfig.Theme
@@ -1741,7 +1741,7 @@ func (self *App) reloadConfig(watchFailure error) bool {
 			self.notifyUnknownSettings(result.LiveConfig.UnknownSettings)
 			return true
 		}
-		if self.feedback.Message().Status != agent.ErrorStatus {
+		if self.feedback.GetMessage().Status != agent.ErrorStatus {
 			self.showFeedback(feedback.Confirmation, feedback.Message{
 				Text:         reloadConfirmation(result.Changes, self.children.reachOf),
 				Status:       agent.SuccessStatus,
@@ -1769,7 +1769,7 @@ func reloadConfirmation(changes []config.SourceChange, reachOf func(string) conf
 		}
 	}
 
-	return strings.Join(append(rows, reachRows(changes, reachOf)...), "\n")
+	return strings.Join(append(rows, formatReachRows(changes, reachOf)...), "\n")
 }
 
 var reachDescriptions = map[config.Reach]string{
@@ -1777,7 +1777,7 @@ var reachDescriptions = map[config.Reach]string{
 	config.ReachNextSession: tr.NextSessionReach,
 }
 
-func reachRows(changes []config.SourceChange, reachOf func(string) config.Reach) []string {
+func formatReachRows(changes []config.SourceChange, reachOf func(string) config.Reach) []string {
 	settingsByReach := map[config.Reach][]string{}
 	isRecorded := map[string]bool{}
 
@@ -1817,15 +1817,15 @@ func (self *App) notifyUnknownSettings(reports []string) {
 	})
 }
 
-func (self *App) turnSummary() session.TurnSummary {
-	inputTokens, _ := self.metrics.ContextUsage()
-	timing, _ := self.currentTurn.Timing()
+func (self *App) buildTurnSummary() session.TurnSummary {
+	inputTokens, _ := self.metrics.GetContextUsage()
+	timing, _ := self.currentTurn.GetTiming()
 
 	return session.TurnSummary{Took: timing.ModelTurn, InputTokens: inputTokens}
 }
 
-func (self *App) turnTiming() turn.Timing {
-	if timing, isKnown := self.currentTurn.Timing(); isKnown {
+func (self *App) getTurnTiming() turn.Timing {
+	if timing, isKnown := self.currentTurn.GetTiming(); isKnown {
 		return timing
 	}
 
@@ -1835,26 +1835,26 @@ func (self *App) turnTiming() turn.Timing {
 	return turn.Timing{UserTurn: time.Since(self.startedAt)}
 }
 
-func (self *App) turnCount() int {
-	return self.metrics.TurnCount()
+func (self *App) countTurns() int {
+	return self.metrics.GetTurnCount()
 }
 
-func (self *App) cacheUsage() (int, int) {
-	return self.metrics.CacheUsage()
+func (self *App) getCacheUsage() (int, int) {
+	return self.metrics.GetCacheUsage()
 }
 
-func (self *App) contextUsage() (int, int) {
-	return self.metrics.ContextUsage()
+func (self *App) getContextUsage() (int, int) {
+	return self.metrics.GetContextUsage()
 }
 
-func (self *App) sessionSpend() (float64, bool) {
+func (self *App) calculateSessionSpend() (float64, bool) {
 	parentSpend, isPriced := self.metrics.Spend()
-	childSpend, isChildPriced := self.childSpend()
+	childSpend, isChildPriced := self.calculateChildSpend()
 	return parentSpend + childSpend, isPriced && isChildPriced
 }
 
-func (self *App) grantedCaps() caps.Set {
-	return self.mode.Current()
+func (self *App) getGrantedCaps() caps.Set {
+	return self.mode.GetCurrent()
 }
 
 func (self *App) getPathGrants() []pathgrant.Grant {
@@ -1911,7 +1911,7 @@ func (self *App) acceptPrintedMessage(history *edit.History, message string) {
 	if message == "" {
 		return
 	}
-	prompt, failure := dispatch.Prompt(self.commands, message)
+	prompt, failure := dispatch.ExpandPrompt(self.commands, message)
 	if failure != "" {
 		self.showFeedback(feedback.Command, feedback.Message{Text: failure, Status: agent.ErrorStatus})
 		return
@@ -1922,22 +1922,22 @@ func (self *App) acceptPrintedMessage(history *edit.History, message string) {
 }
 
 func (self *App) waitForCurrentTurn() {
-	for self.currentTurn.Running() {
-		turnEvents := self.currentTurn.Events()
+	for self.currentTurn.IsRunning() {
+		turnEvents := self.currentTurn.GetEvents()
 		isTurnEventsOpen := true
 		for isTurnEventsOpen {
 			select {
 			case event, isOpen := <-turnEvents:
 				isTurnEventsOpen = isOpen
 				if isOpen {
-					self.takeTurn(event)
+					self.onTurn(event)
 				}
 			case receivedSignal := <-self.termination.signals:
 				self.termination.receivedSignal = receivedSignal
 				self.interruptTurn(interrupt.SignalInterrupt)
 			}
 		}
-		self.finish()
+		self.onTurnEnd()
 	}
 }
 
@@ -1951,7 +1951,7 @@ func (self *App) getLastMessage() (string, bool) {
 }
 
 func (self *App) restore(storedSession *store.Session) {
-	self.settledCaps, _ = caps.LastRecordedMode(storedSession.Events)
+	self.settledCaps, _ = caps.FindLastRecordedMode(storedSession.Events)
 
 	if err := self.agent.RestoreState(storedSession.Events); err != nil {
 		self.notifyFailure(fmt.Sprintf(tr.StateRestoreFailure, err.Error()))
@@ -1983,13 +1983,13 @@ func (self *App) restore(storedSession *store.Session) {
 }
 
 func (self *App) newPainter(isRunning bool) *painter.Picasso {
-	picasso := painter.New(self.screen, isRunning, self.agent.Tool, self.workspace, self.display.streamingMode)
+	picasso := painter.New(self.screen, isRunning, self.agent.FindTool, self.workspace, self.display.streamingMode)
 	if self.introductions == nil {
 		self.introductions = painter.NewIntroductions()
 	}
 	picasso.RememberIntroductionsIn(self.introductions)
 	if self.describer == nil {
-		self.describer = call.NewDescriber(self.agent.Tool, self.workspace)
+		self.describer = call.NewDescriber(self.agent.FindTool, self.workspace)
 	}
 	picasso.DescribeCallsWith(self.describer)
 	picasso.RenderReasoningAs(self.display.reasoningRendering)
@@ -2001,7 +2001,7 @@ func (self *App) newPainter(isRunning bool) *painter.Picasso {
 	return picasso
 }
 
-func (self *App) noticeDrawing() painter.NoticeDrawing {
+func (self *App) buildNoticeDrawing() painter.NoticeDrawing {
 	return painter.NoticeDrawing{
 		Introductions: self.introductions,
 	}
@@ -2012,7 +2012,7 @@ func (self *App) replay() {
 }
 
 func (self *App) replayHistory(count int) {
-	link.Remembering(func() { self.drawHistory(count) })
+	link.RememberDuring(func() { self.drawHistory(count) })
 }
 
 func (self *App) drawHistory(count int) {
@@ -2020,13 +2020,13 @@ func (self *App) drawHistory(count int) {
 		if self.introductions != nil {
 			self.introductions.Forget()
 		}
-		picasso := self.newPainter(self.currentTurn.Running())
+		picasso := self.newPainter(self.currentTurn.IsRunning())
 
 		for _, event := range self.recordedEvents[:count] {
 			picasso.DrawEvent(event)
 		}
 
-		if self.currentTurn.Running() {
+		if self.currentTurn.IsRunning() {
 			if self.currentTurn.painter == nil {
 				self.currentTurn.painter = picasso
 			}
@@ -2043,15 +2043,15 @@ func (self *App) drawHistory(count int) {
 func (self *App) redraw() {
 	var livePainter *painter.Picasso
 	liveEvents := 0
-	if self.currentTurn.Running() && self.currentTurn.painter != nil {
+	if self.currentTurn.IsRunning() && self.currentTurn.painter != nil {
 		livePainter = self.currentTurn.painter
-		liveEvents = livePainter.LiveEventCount()
+		liveEvents = livePainter.CountLiveEvents()
 	}
 
 	history := len(self.recordedEvents) - liveEvents
 
 	self.layers.RefreshNow(self.getNow())
-	link.Remembering(func() { self.redrawWith(livePainter, history) })
+	link.RememberDuring(func() { self.redrawWith(livePainter, history) })
 }
 
 func (self *App) redrawWith(livePainter *painter.Picasso, history int) {
@@ -2082,14 +2082,14 @@ func (self *App) start(message string) {
 	self.clearUndoFailure()
 	self.hasAnnouncedWake = false
 	self.queueReadyChildCompletions()
-	userTurnElapsed := self.turnTiming().UserTurn
+	userTurnElapsed := self.getTurnTiming().UserTurn
 	wereNoticesPending := self.hasUntoldPendingNotices()
 	self.notePassage()
 	self.settleAccess()
 	self.checkpointTurn(message, wereNoticesPending)
 	self.metrics.BeginTurn()
 
-	self.agent.AddNotes(self.prelude())
+	self.agent.AddNotes(self.buildPrelude())
 
 	turnPainter := self.newPainter(true)
 	turnPainter.ContinueAfter(self.recordedEvents)
@@ -2097,7 +2097,7 @@ func (self *App) start(message string) {
 		painter: turnPainter,
 		Stream: turn.Start(self.agent, message, turn.Timing{
 			UserTurn: userTurnElapsed,
-		}, self.titleReminder()),
+		}, self.buildTitleReminder()),
 	}
 
 	self.screen.ReportProgress(true)
@@ -2108,12 +2108,12 @@ func (self *App) notePassage() {
 		return
 	}
 
-	elapsedTime := util.WallClock(self.getNow()).Sub(self.quietSince)
+	elapsedTime := util.StripMonotonic(self.getNow()).Sub(self.quietSince)
 	if elapsedTime < self.resyncThreshold {
 		return
 	}
 
-	if event, isRecorded := turn.PassageEvent(elapsedTime); isRecorded {
+	if event, isRecorded := turn.BuildPassageEvent(elapsedTime); isRecorded {
 		self.pendingNotices.add(event)
 		if self.pendingNotices.block != nil {
 			self.refreshPendingMessages()
@@ -2122,19 +2122,19 @@ func (self *App) notePassage() {
 }
 
 func (self *App) takeSessionTitle(event agent.Event) {
-	if sessionTitle, isTitle := agent.TitleFromEvent(event); isTitle {
+	if sessionTitle, isTitle := agent.ParseTitle(event); isTitle {
 		self.terminal.SetSessionTitle(sessionTitle)
 	}
 }
 
-func (self *App) prelude() []agent.Note {
-	notes := append(self.takeSettledNotes(), self.missingTitleNote())
+func (self *App) buildPrelude() []agent.Note {
+	notes := append(self.takeSettledNotes(), self.buildMissingTitleNote())
 
 	return slices.DeleteFunc(notes, func(note agent.Note) bool { return note.Text == "" })
 }
 
-func (self *App) untoldNotes() []agent.Note {
-	notes := []agent.Note{{Kind: agent.InterruptionNote, Text: self.interruptionNote()}}
+func (self *App) takeUntoldNotes() []agent.Note {
+	notes := []agent.Note{{Kind: agent.InterruptionNote, Text: self.formatInterruptionNote()}}
 	if untold, isNoted := self.currentTurn.TakeNotes(); isNoted {
 		notes = append(notes, untold...)
 	}
@@ -2142,7 +2142,7 @@ func (self *App) untoldNotes() []agent.Note {
 	return slices.DeleteFunc(notes, func(note agent.Note) bool { return note.Text == "" })
 }
 
-func (self *App) accessTellers() access.Group {
+func (self *App) listAccessTellers() access.Group {
 	tellers := []access.Teller{self.mode}
 	if self.conditions != nil {
 		tellers = append(tellers, self.conditions)
@@ -2160,10 +2160,10 @@ func (self *App) accessTellers() access.Group {
 }
 
 func (self *App) markAccessTold() {
-	self.accessTellers().Inject()
+	self.listAccessTellers().Inject()
 }
 
-func (self *App) missingTitleNote() agent.Note {
+func (self *App) buildMissingTitleNote() agent.Note {
 	if !self.isUntitled() || !self.hasAnswered() {
 		return agent.Note{}
 	}
@@ -2171,7 +2171,7 @@ func (self *App) missingTitleNote() agent.Note {
 	return agent.Note{Kind: agent.TitleNote, Text: untitledSessionNote}
 }
 
-func (self *App) titleReminder() agent.Reminder {
+func (self *App) buildTitleReminder() agent.Reminder {
 	if !self.isUntitled() || self.hasAnswered() {
 		return agent.Reminder{}
 	}
@@ -2197,7 +2197,7 @@ func (self *App) isUntitled() bool {
 	}
 
 	return !slices.ContainsFunc(self.recordedEvents, func(event agent.Event) bool {
-		_, isTitled := agent.TitleFromEvent(event)
+		_, isTitled := agent.ParseTitle(event)
 		return isTitled
 	})
 }
@@ -2226,11 +2226,11 @@ func (self *App) recordTaskListing() {
 	}
 }
 
-func (self *App) boundedSnapshot(snapshot tasks.Snapshot) tasks.Snapshot {
+func (self *App) boundSnapshot(snapshot tasks.Snapshot) tasks.Snapshot {
 	snapshot.Output = self.withinToolOutputLimit(snapshot.Output)
 	if self.toolOutputLimit != nil {
 		for index := range snapshot.Previous {
-			snapshot.Previous[index].Output = truncate.Output(snapshot.Previous[index].Output, self.toolOutputLimit, nil)
+			snapshot.Previous[index].Output = truncate.TruncateOutput(snapshot.Previous[index].Output, self.toolOutputLimit, nil)
 		}
 	}
 	return snapshot
@@ -2242,13 +2242,13 @@ func (self *App) recordTaskSnapshots(listing []tasks.Snapshot) error {
 	}
 	if self.toolOutputLimit != nil {
 		for index := range listing {
-			listing[index].Output = truncate.Output(listing[index].Output, self.toolOutputLimit, nil)
+			listing[index].Output = truncate.TruncateOutput(listing[index].Output, self.toolOutputLimit, nil)
 			for previous := range listing[index].Previous {
-				listing[index].Previous[previous].Output = truncate.Output(listing[index].Previous[previous].Output, self.toolOutputLimit, nil)
+				listing[index].Previous[previous].Output = truncate.TruncateOutput(listing[index].Previous[previous].Output, self.toolOutputLimit, nil)
 			}
 		}
 	}
-	event := taskrecord.ListingEvent(listing)
+	event := taskrecord.BuildListingEvent(listing)
 	if string(event.State) == self.tasksRecordedListing {
 		return nil
 	}
@@ -2258,25 +2258,25 @@ func (self *App) recordTaskSnapshots(listing []tasks.Snapshot) error {
 }
 
 func (self *App) restoreTasks(events []agent.Event) {
-	snapshots, wasRecorded := taskrecord.LastRecorded(events)
+	snapshots, wasRecorded := taskrecord.FindLastRecorded(events)
 	if !wasRecorded {
-		for _, notice := range taskrecord.PendingNotices(events) {
+		for _, notice := range taskrecord.ListPendingNotices(events) {
 			self.pendingNotices.add(notice)
 		}
 		return
 	}
 	self.tasksHasRecorded = true
-	self.tasksRecordedListing = string(taskrecord.ListingEvent(snapshots).State)
+	self.tasksRecordedListing = string(taskrecord.BuildListingEvent(snapshots).State)
 	if taskNames := self.rememberTasks(events); len(taskNames) > 0 {
-		self.pendingNotices.add(taskrecord.EndedWithSessionEvent(taskNames))
+		self.pendingNotices.add(taskrecord.BuildEndedWithSessionEvent(taskNames))
 	}
-	for _, notice := range taskrecord.PendingNotices(events) {
+	for _, notice := range taskrecord.ListPendingNotices(events) {
 		self.pendingNotices.add(notice)
 	}
 }
 
 func (self *App) rememberTasks(events []agent.Event) []string {
-	snapshots, wasRecorded := taskrecord.LastRecorded(events)
+	snapshots, wasRecorded := taskrecord.FindLastRecorded(events)
 	if !wasRecorded {
 		return nil
 	}
@@ -2284,7 +2284,7 @@ func (self *App) rememberTasks(events []agent.Event) []string {
 }
 
 func (self *App) rememberCarriedTasks(events []agent.Event, stoppedNames []string) []string {
-	snapshots, wasRecorded := taskrecord.LastRecorded(events)
+	snapshots, wasRecorded := taskrecord.FindLastRecorded(events)
 	if !wasRecorded {
 		return nil
 	}
@@ -2298,7 +2298,7 @@ func (self *App) rememberSnapshots(snapshots []tasks.Snapshot, events []agent.Ev
 	var taskNames []string
 	if self.tasks != nil {
 		taskNames = self.tasks.Restore(snapshots)
-		self.tasks.Reserve(taskrecord.RecordedIDs(events))
+		self.tasks.Reserve(taskrecord.ListRecordedIDs(events))
 		snapshots = self.tasks.List()
 	} else {
 		for index := range snapshots {
@@ -2319,7 +2319,7 @@ func (self *App) rememberSnapshots(snapshots []tasks.Snapshot, events []agent.Ev
 func (self *App) carryOver(forkSource *sessions.ForkSource) {
 	events := forkSource.GetEvents()
 
-	recordedGrants, _ := pathgrant.LastRecorded(events)
+	recordedGrants, _ := pathgrant.FindLastRecorded(events)
 	for _, grant := range recordedGrants {
 		event, err := self.pathGrants.GrantRecorded(grant)
 		if pathError, isPathError := errors.AsType[*fs.PathError](err); isPathError {
@@ -2332,7 +2332,7 @@ func (self *App) carryOver(forkSource *sessions.ForkSource) {
 		self.queuePathGrantChange(event)
 	}
 
-	recordedRoutes, _ := portgrant.LastRecordedForwards(events)
+	recordedRoutes, _ := portgrant.FindLastRecordedForwards(events)
 	for _, route := range recordedRoutes {
 		event, err := self.forwards.ForwardRoute(route)
 		if err != nil {
@@ -2351,7 +2351,7 @@ func (self *App) carryOver(forkSource *sessions.ForkSource) {
 func (self *App) carryTasks(events []agent.Event, sourceName string) {
 	var stoppedNames []string
 	var notices []agent.Event
-	for _, notice := range taskrecord.PendingNotices(events) {
+	for _, notice := range taskrecord.ListPendingNotices(events) {
 		var names []string
 		if notice.Kind == taskrecord.EndedWithSession && json.Unmarshal(notice.State, &names) == nil {
 			stoppedNames = append(stoppedNames, names...)
@@ -2366,40 +2366,40 @@ func (self *App) carryTasks(events []agent.Event, sourceName string) {
 	}
 	if len(taskNames) > 0 {
 		slices.Sort(taskNames)
-		event := taskrecord.EndedWithSessionEvent(slices.Compact(taskNames))
+		event := taskrecord.BuildEndedWithSessionEvent(slices.Compact(taskNames))
 		event.Name = sourceName
 		self.pendingNotices.add(event)
 	}
 }
 
-func (self *App) interruptionNote() string {
-	if !self.currentTurn.Cancelled() {
+func (self *App) formatInterruptionNote() string {
+	if !self.currentTurn.IsCancelled() {
 		return ""
 	}
 
 	note := "Turn stopped"
-	if reason := self.interruptionReason(); reason != "" {
+	if reason := self.getInterruptionReason(); reason != "" {
 		note += " (" + reason + ")"
 	}
 
 	return note + "."
 }
 
-func (self *App) interruptionReason() string {
-	if reason := self.currentTurn.Reason(); reason != nil {
+func (self *App) getInterruptionReason() string {
+	if reason := self.currentTurn.GetReason(); reason != nil {
 		return reason.Error()
 	}
 
 	return ""
 }
 
-func (self *App) interruptionCause() interrupt.Cause {
-	cause, _ := interrupt.CauseOf(self.currentTurn.Reason())
+func (self *App) getInterruptionCause() interrupt.Cause {
+	cause, _ := interrupt.CauseOf(self.currentTurn.GetReason())
 
 	return cause
 }
 
-func (self *App) takeTurn(turnEvent TurnEvent) bool {
+func (self *App) onTurn(turnEvent TurnEvent) bool {
 	isDrained := self.drainForwardChanges()
 
 	if !self.currentTurn.Observe(turnEvent) {
@@ -2408,7 +2408,7 @@ func (self *App) takeTurn(turnEvent TurnEvent) bool {
 
 	if turnEvent.Update.Delta != nil {
 		isDrawn := self.currentTurn.painter.DrawDelta(*turnEvent.Update.Delta)
-		if self.currentTurn.painter.Stale() {
+		if self.currentTurn.painter.IsStale() {
 			self.redraw()
 			return true
 		}
@@ -2433,7 +2433,7 @@ func (self *App) recordEvent(event agent.Event) {
 	self.recordedEvents = append(self.recordedEvents, event)
 	self.currentTurn.painter.DrawEvent(event)
 
-	if self.currentTurn.painter.Stale() {
+	if self.currentTurn.painter.IsStale() {
 		self.redraw()
 	}
 
@@ -2445,7 +2445,7 @@ func (self *App) recordEvent(event agent.Event) {
 }
 
 func (self *App) storeEvent(event agent.Event) {
-	if err := self.recorder.Event(event); err != nil {
+	if err := self.recorder.RecordEvent(event); err != nil {
 		self.notifyFailure(fmt.Sprintf(tr.ConversationStoreFailure, err.Error()))
 	}
 	self.showStorageWarnings()
@@ -2456,7 +2456,7 @@ func (self *App) notifyFailure(text string) {
 }
 
 func (self *App) notify(event agent.Event) {
-	if self.currentTurn.Running() && self.currentTurn.painter.IsProseArriving() {
+	if self.currentTurn.IsRunning() && self.currentTurn.painter.IsProseArriving() {
 		self.currentTurn.heldNotices = append(self.currentTurn.heldNotices, event)
 		return
 	}
@@ -2476,17 +2476,17 @@ func (self *App) releaseHeldNotices() {
 func (self *App) recordNotice(event agent.Event) {
 	self.recordedEvents = append(self.recordedEvents, event)
 
-	picasso := self.noticePainter()
+	picasso := self.chooseNoticePainter()
 	picasso.DrawEvent(event)
-	if picasso.Stale() {
+	if picasso.IsStale() {
 		self.redraw()
 	}
 
-	_ = self.recorder.Event(event)
+	_ = self.recorder.RecordEvent(event)
 }
 
-func (self *App) noticePainter() *painter.Picasso {
-	if self.currentTurn.Running() {
+func (self *App) chooseNoticePainter() *painter.Picasso {
+	if self.currentTurn.IsRunning() {
 		return self.currentTurn.painter
 	}
 
@@ -2515,7 +2515,7 @@ func (self *App) wasAskedToContinue() bool {
 	return false
 }
 
-func (self *App) finish() {
+func (self *App) onTurnEnd() {
 	if self.undo.isPending {
 		release := self.screen.Hold()
 		defer release()
@@ -2523,29 +2523,29 @@ func (self *App) finish() {
 
 	self.drainForwardChanges()
 	self.currentTurn.MarkFinished(time.Now())
-	self.quietSince = util.WallClock(self.getNow())
+	self.quietSince = util.StripMonotonic(self.getNow())
 	self.screen.ReportProgress(self.children.isBusy())
 
 	var turnError error
-	if self.currentTurn.Cancelled() {
-		self.recordEvent(interrupt.Event(self.interruptionCause()))
-	} else if turnError = self.currentTurn.Error(); turnError != nil {
-		self.recordEvent(agent.Event{Kind: agent.FailureEvent, Failure: agent.FailureFrom(turnError)})
+	if self.currentTurn.IsCancelled() {
+		self.recordEvent(interrupt.BuildEvent(self.getInterruptionCause()))
+	} else if turnError = self.currentTurn.GetError(); turnError != nil {
+		self.recordEvent(agent.Event{Kind: agent.FailureEvent, Failure: agent.BuildFailure(turnError)})
 	}
 	self.releaseHeldNotices()
 
-	self.agent.AddNotes(self.untoldNotes())
+	self.agent.AddNotes(self.takeUntoldNotes())
 
 	self.recordTaskListing()
 
 	if self.storeProviderState() {
-		if err := self.recorder.CompleteTurn(self.turnSummary()); err != nil {
+		if err := self.recorder.CompleteTurn(self.buildTurnSummary()); err != nil {
 			self.notifyFailure(fmt.Sprintf(tr.TurnStoreFailure, err.Error()))
 		}
 	}
 	self.showStorageWarnings()
 	self.currentTurn.painter.Close(dynamic.Cancelled)
-	if self.currentTurn.painter.Stale() {
+	if self.currentTurn.painter.IsStale() {
 		self.redraw()
 	}
 	self.screen.End()
@@ -2592,7 +2592,7 @@ func (self *App) finish() {
 		self.refreshPendingMessages()
 	case turn.Continue:
 		self.refreshPendingMessages()
-		self.notify(turn.ContinueRequestEvent())
+		self.notify(turn.BuildContinueRequestEvent())
 		self.agent.AddNotes([]agent.Note{{Kind: agent.ContinueNote, Text: message}})
 		self.startTurn()
 	case turn.None:
@@ -2601,7 +2601,7 @@ func (self *App) finish() {
 	if slices.ContainsFunc(self.pendingNotices.items, func(item pendingMessage) bool { return item.doesWake }) {
 		self.wake()
 	}
-	if !self.currentTurn.Running() && len(self.pendingNotices.items) > 0 {
+	if !self.currentTurn.IsRunning() && len(self.pendingNotices.items) > 0 {
 		self.refreshPendingMessages()
 	}
 }

@@ -30,7 +30,7 @@ type hostCommandState struct {
 	outcomes   chan hostcommand.Outcome
 }
 
-func (self *App) hostCommandOutcomes() chan hostcommand.Outcome {
+func (self *App) getHostCommandOutcomes() chan hostcommand.Outcome {
 	if self.hostCommand.outcomes == nil {
 		self.hostCommand.outcomes = make(chan hostcommand.Outcome, 1)
 	}
@@ -62,7 +62,7 @@ func (self *App) startHostCommand(directory string, command string) error {
 	self.hostCommand.stop = stop
 	self.hostCommand.isStopping = false
 
-	outcomes := self.hostCommandOutcomes()
+	outcomes := self.getHostCommandOutcomes()
 	go func() {
 		result, err := run(stopContext, directory, command, timeLimit, output)
 		outcomes <- hostcommand.Outcome{Result: result, Failure: err}
@@ -82,7 +82,7 @@ func (self *App) stopHostCommand() bool {
 	return true
 }
 
-func (self *App) hostCommandEnded(outcome hostcommand.Outcome) {
+func (self *App) onHostCommandEnd(outcome hostcommand.Outcome) {
 	if self.hostCommand.stop != nil {
 		self.hostCommand.stop()
 	}
@@ -98,10 +98,10 @@ func (self *App) hostCommandEnded(outcome hostcommand.Outcome) {
 
 	result := outcome.Result
 	result.Output = self.withinToolOutputLimit(result.Output)
-	self.hostCommandRan(hostcommand.RanEvent(result))
+	self.reportHostCommand(hostcommand.BuildRanEvent(result))
 }
 
-func (self *App) hostCommandRan(event agent.Event) {
+func (self *App) reportHostCommand(event agent.Event) {
 	doesWake := !hostcommand.IsStoppedByUser(event) && self.experimental.IsEnabled(experimental.CommandStartsTurn)
 	if self.holdNotice(event, doesWake) && doesWake {
 		self.wake()
@@ -115,17 +115,17 @@ func (self *App) endHostCommand() {
 
 	self.stopHostCommand()
 	select {
-	case <-self.hostCommandOutcomes():
+	case <-self.getHostCommandOutcomes():
 	case <-time.After(hostCommandEndGrace):
 	}
 	self.hostCommand = hostCommandState{run: self.hostCommand.run, outcomes: self.hostCommand.outcomes}
 }
 
-func (self *App) hostCommandRows(columns int) []string {
+func (self *App) renderHostCommandRows(columns int) []string {
 	var rows []string
 	if self.isHostCommandUnderway() {
 		elapsedTime := self.getNow().Sub(self.hostCommand.startedAt)
-		rows = painter.RenderHostCommand(self.hostCommand.command, self.hostCommand.output.LatestLine(), elapsedTime, self.hostCommand.timeLimit, columns)
+		rows = painter.RenderHostCommand(self.hostCommand.command, self.hostCommand.output.FindLatestLine(), elapsedTime, self.hostCommand.timeLimit, columns)
 	}
 
 	for _, event := range self.currentTurn.heldNotices {
@@ -137,7 +137,7 @@ func (self *App) hostCommandRows(columns int) []string {
 	return rows
 }
 
-func (self *App) nextHostCommandRefresh(at time.Time) time.Time {
+func (self *App) getNextHostCommandRefresh(at time.Time) time.Time {
 	if !self.isHostCommandUnderway() {
 		return time.Time{}
 	}

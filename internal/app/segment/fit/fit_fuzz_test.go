@@ -18,7 +18,7 @@ func narrowing(rungs []string) []string {
 	kept := make([]string, 0, len(rungs))
 
 	for _, rung := range rungs {
-		if len(kept) > 0 && rung != "" && style.Width(rung) >= style.Width(kept[len(kept)-1]) {
+		if len(kept) > 0 && rung != "" && style.MeasureWidth(rung) >= style.MeasureWidth(kept[len(kept)-1]) {
 			continue
 		}
 
@@ -56,7 +56,7 @@ func FuzzEveryRungHidesOneMorePartThanTheOneAboveIt(fuzzer *testing.F) {
 		}
 
 		parts := strings.Split(written, fuzzedPartSeparator)
-		ladder := Parts(parts)
+		ladder := ShowParts(parts)
 
 		candidates := []string{strings.Join(parts, style.Subtle(separator))}
 
@@ -78,7 +78,7 @@ func FuzzEveryRungHidesOneMorePartThanTheOneAboveIt(fuzzer *testing.F) {
 			}
 		}
 
-		if again := Parts(parts); !slices.Equal(again, ladder) {
+		if again := ShowParts(parts); !slices.Equal(again, ladder) {
 			t.Fatalf("%q made two different ladders", parts)
 		}
 	})
@@ -103,14 +103,14 @@ func FuzzALadderStopsAtTheRungThatDrawsNothing(fuzzer *testing.F) {
 		}
 
 		rungs := strings.Split(written, fuzzedPartSeparator)
-		ladder := Ladder(rungs...)
+		ladder := BuildLadder(rungs...)
 
 		if len(ladder) > len(rungs) {
 			t.Fatalf("%q made the longer ladder %q", rungs, ladder)
 		}
 
 		for at, rung := range ladder {
-			if at > 0 && rung != "" && style.Width(rung) >= style.Width(ladder[at-1]) {
+			if at > 0 && rung != "" && style.MeasureWidth(rung) >= style.MeasureWidth(ladder[at-1]) {
 				t.Fatalf("%q kept %q, which is no narrower than the rung above it", rungs, rung)
 			}
 
@@ -123,7 +123,7 @@ func FuzzALadderStopsAtTheRungThatDrawsNothing(fuzzer *testing.F) {
 			}
 		}
 
-		if again := Ladder(ladder...); !slices.Equal(again, ladder) {
+		if again := BuildLadder(ladder...); !slices.Equal(again, ladder) {
 			t.Fatalf("%q did not settle: %q became %q", rungs, ladder, again)
 		}
 	})

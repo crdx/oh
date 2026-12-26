@@ -8,8 +8,8 @@ import (
 
 type ArgvRunner = sandbox.ArgvRunner
 
-func DirectArgv() ArgvRunner {
-	return directArgvRunner{inner: sandbox.DirectArgv()}
+func BuildDirectArgv() ArgvRunner {
+	return directArgvRunner{inner: sandbox.BuildDirectArgv()}
 }
 
 type directArgvRunner struct {

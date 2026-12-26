@@ -40,7 +40,7 @@ func TestAViewNamingNoPartsShowsNothing(t *testing.T) {
 }
 
 func TestAFullViewShowsEverything(t *testing.T) {
-	view := FullView("full")
+	view := BuildFullView("full")
 	for part := UserPart; part <= FailurePart; part <<= 1 {
 		if !view.Shows(part) {
 			t.Errorf("part %b is hidden by a full view", part)

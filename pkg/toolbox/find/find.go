@@ -24,16 +24,16 @@ func New(root *file.Root) tool.Tool {
 			Name:        "find",
 			Description: "find files",
 			Schema: tool.Schema{
-				tool.String("pattern", "glob"),
-				tool.String(
+				tool.DeclareString("pattern", "glob"),
+				tool.DeclareString(
 					"path",
 					"directory (default: cwd)",
-				).Optional(),
+				).MakeOptional(),
 			},
 		},
 		Describe,
 	).
-		Focuses(util.SearchPath).
+		Focuses(util.FindSearchPath).
 		IsEmbarrassinglyParallel().
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
 			return exec(ctx, root, args)
@@ -60,7 +60,7 @@ func exec(ctx context.Context, root *file.Root, args Args) (string, tool.ToolCal
 	returnedBytes := int64(0)
 	isTruncated := false
 
-	err = util.Walk(ctx, root.FS(), name, func(path string, entry fs.DirEntry) error {
+	err = util.Walk(ctx, root.GetFS(), name, func(path string, entry fs.DirEntry) error {
 		if entry.IsDir() {
 			return nil
 		}
@@ -82,7 +82,7 @@ func exec(ctx context.Context, root *file.Root, args Args) (string, tool.ToolCal
 		return nil
 	})
 	if ctx.Err() != nil {
-		return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the search")
+		return "", tool.ToolCallMetrics{}, stop.BuildError(ctx, "the search")
 	}
 	if err != nil {
 		return "", tool.ToolCallMetrics{}, err

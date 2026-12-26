@@ -34,12 +34,12 @@ func New() tool.Tool {
 			Description: "title the conversation, summing up all of it so far, never only the latest request; " +
 				"set a title as soon as the task is clear, keep it while it fits, and widen it when a new request does not",
 			Schema: tool.Schema{
-				tool.String("title", `a 3-word slug that sums up the whole conversation, like "fix-picker-clipping"`),
+				tool.DeclareString("title", `a 3-word slug that sums up the whole conversation, like "fix-picker-clipping"`),
 			},
 		},
 		Describe,
 	).
-		State(agent.TitleStateKey, givenTitles.restore).
+		DeclareState(agent.TitleStateKey, givenTitles.restore).
 		IsEmbarrassinglyParallel().
 		Validate(validate).
 		Run(givenTitles.exec)
@@ -82,7 +82,7 @@ func (self *titles) exec(ctx context.Context, args Args) (tool.ToolCallResult, e
 
 	if isUnchanged {
 		if ctx.Err() != nil {
-			return tool.ToolCallResult{}, stop.Error(ctx, "the title change")
+			return tool.ToolCallResult{}, stop.BuildError(ctx, "the title change")
 		}
 		return tool.ToolCallResult{Output: "title unchanged: " + strconv.Quote(title)}, nil
 	}
@@ -92,7 +92,7 @@ func (self *titles) exec(ctx context.Context, args Args) (tool.ToolCallResult, e
 		return tool.ToolCallResult{}, err
 	}
 	if ctx.Err() != nil {
-		return tool.ToolCallResult{}, stop.Error(ctx, "the title change")
+		return tool.ToolCallResult{}, stop.BuildError(ctx, "the title change")
 	}
 
 	return tool.ToolCallResult{

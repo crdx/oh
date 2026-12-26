@@ -122,7 +122,7 @@ func TestAModelOnlySeenIsChosenButNeverOffered(t *testing.T) {
 		{ID: "claude-opus-5-1", EffortLevels: []string{"high"}, MaxOutputTokens: 256_000},
 	}})
 
-	choice, err := chosenAnthropicModel("claude-opus-5")
+	choice, err := findAnthropicModel("claude-opus-5")
 	if err != nil {
 		t.Fatalf("expected a superseded model to be chosen from what was seen, got %v", err)
 	}
@@ -130,7 +130,7 @@ func TestAModelOnlySeenIsChosenButNeverOffered(t *testing.T) {
 		t.Errorf("expected the seen description, got %+v", choice)
 	}
 
-	for _, offered := range Choices(modelCachePath()) {
+	for _, offered := range ListChoices(modelCachePath()) {
 		if offered.ID == "claude-opus-5" {
 			t.Errorf("expected a superseded model to be offered to nobody, got %+v", offered)
 		}
@@ -153,7 +153,7 @@ func TestTheModelListOutranksWhatWasSeen(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	choice, err := chosenAnthropicModel("claude-opus-5")
+	choice, err := findAnthropicModel("claude-opus-5")
 	if err != nil || choice.MaxOutputTokens != 128_000 {
 		t.Errorf("expected the model list's description, got %+v and %v", choice, err)
 	}
@@ -192,13 +192,13 @@ func TestAModelKnownOnlyFromSeenModelsBeforeWiresAsksForAMigration(t *testing.T)
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	writeSeenModels(t, seenModelsBeforeWires)
 
-	_, err := Chosen(nil, seenModelsPath(), opencodeGoProvider, "qwen3.8-max")
+	_, err := FindChoice(nil, seenModelsPath(), opencodeGoProvider, "qwen3.8-max")
 	if err == nil || !strings.Contains(err.Error(), "run oh --ctl migrate") {
 		t.Errorf("expected a migration to be asked for, got %v", err)
 	}
 
 	listed := []Choice{{Provider: opencodeGoProvider, ID: "qwen3.8-max", Wire: agent.MessagesWire}}
-	if choice, err := Chosen(listed, seenModelsPath(), opencodeGoProvider, "qwen3.8-max"); err != nil || choice.Wire != agent.MessagesWire {
+	if choice, err := FindChoice(listed, seenModelsPath(), opencodeGoProvider, "qwen3.8-max"); err != nil || choice.Wire != agent.MessagesWire {
 		t.Errorf("expected a listed model to be chosen whatever the seen models hold, got %+v and %v", choice, err)
 	}
 }
@@ -207,7 +207,7 @@ func TestAModelKnownOnlyFromSeenModelsIsChosenOnItsSeenWire(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	writeSeenModels(t, `{"version":2,"providers":{"opencode-go":[{"id":"qwen3.8-max","efforts":["high"],"output":64000,"wire":"messages"}]}}`)
 
-	choice, err := Chosen(nil, seenModelsPath(), opencodeGoProvider, "qwen3.8-max")
+	choice, err := FindChoice(nil, seenModelsPath(), opencodeGoProvider, "qwen3.8-max")
 	if err != nil || choice.Wire != agent.MessagesWire {
 		t.Errorf("expected the seen model on its seen wire, got %+v and %v", choice, err)
 	}

@@ -71,7 +71,7 @@ func requireBareParameters(t *testing.T, value Paint) {
 	t.Helper()
 
 	for _, layer := range []string{foregroundLayer, backgroundLayer} {
-		sequence := paintSequence(value, layer)
+		sequence := buildPaintSequence(value, layer)
 
 		if strings.Trim(sequence, "0123456789;:") != "" {
 			t.Fatalf("%q drew %q, which is not a parameter list", value, sequence)
@@ -90,7 +90,7 @@ func requireTheTextIsLeftAlone(t *testing.T, value Paint) {
 
 	enableColor(t)
 
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Dark.Text = value
 	theme.Dark.UserBackground = value
 	defer ApplyTheme(theme)()
@@ -98,7 +98,7 @@ func requireTheTextIsLeftAlone(t *testing.T, value Paint) {
 	const text = "the quick brown fox"
 
 	for name, paint := range map[string]Style{"normal": Normal, "user": User} {
-		if got := Plain(paint(text)); got != text {
+		if got := Strip(paint(text)); got != text {
 			t.Fatalf("%q painted the %s text as %q", value, name, got)
 		}
 	}

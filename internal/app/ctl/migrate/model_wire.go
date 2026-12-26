@@ -14,7 +14,7 @@ const (
 	historicalMessagesWire    = "messages"
 )
 
-func wiresJoinModelChoices(line map[string]json.RawMessage) error {
+func addWiresToModelChoices(line map[string]json.RawMessage) error {
 	if string(line["kind"]) != `"head"` {
 		return nil
 	}
@@ -39,13 +39,13 @@ func wiresJoinModelChoices(line map[string]json.RawMessage) error {
 		return fmt.Errorf("the model choice could not be read: %w", err)
 	}
 
-	provider, _ := historicalString(choice["provider"])
-	modelID, _ := historicalString(choice["id"])
+	provider, _ := parseHistoricalString(choice["provider"])
+	modelID, _ := parseHistoricalString(choice["id"])
 	if _, hasWire := choice["wire"]; hasWire || provider != historicalOpencodeGoProvider || modelID == "" {
 		return nil
 	}
 
-	setHistoricalString(choice, "wire", historicalWireFor(modelID))
+	setHistoricalString(choice, "wire", getHistoricalWire(modelID))
 
 	restatedChoice, err := json.Marshal(choice)
 	if err != nil {
@@ -62,7 +62,7 @@ func wiresJoinModelChoices(line map[string]json.RawMessage) error {
 	return nil
 }
 
-func historicalWireFor(modelID string) string {
+func getHistoricalWire(modelID string) string {
 	switch {
 	case strings.HasPrefix(modelID, "grok-"),
 		strings.HasSuffix(modelID, "-contributor"),

@@ -72,8 +72,8 @@ func TestGoldenANoticeArrivingMidProseWaitsForItToLand(t *testing.T) {
 				notices: []string{noticeName},
 			})
 
-			passes[name+", arriving"] = func() string { return shownInLines(t, arriving, arrivingProseLines) }
-			passes[name+", landed"] = func() string { return shown(t, landed, replayColumns) }
+			passes[name+", arriving"] = func() string { return showInLines(t, arriving, arrivingProseLines) }
+			passes[name+", landed"] = func() string { return show(t, landed, replayColumns) }
 		}
 	}
 
@@ -98,7 +98,7 @@ func TestGoldenAnAnswerThatEndsDrawingNothingLeavesNoRow(t *testing.T) {
 	requireSameVisibleScreen(t, "an answer that ends drawing nothing differs from its replay", replayOfArrivingProse(t, rig, replayColumns), landed)
 
 	compareWithGolden(t, "answer-drawing-nothing", ".screen", map[string]func() string{
-		"streamed": func() string { return shown(t, landed, replayColumns) },
+		"streamed": func() string { return show(t, landed, replayColumns) },
 	})
 }
 

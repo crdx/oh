@@ -84,17 +84,17 @@ type canonicalWriter interface {
 }
 
 type canonicalAppender interface {
-	Event(event agent.Event) (time.Time, error)
-	Item(item json.RawMessage) error
+	RecordEvent(event agent.Event) (time.Time, error)
+	RecordItem(item json.RawMessage) error
 	CompleteTurn(summary session.TurnSummary) error
 	AbandonTurn() error
 }
 
 type canonicalSession interface {
-	Name() string
-	ID() string
-	JournalMeta() json.RawMessage
-	Started() time.Time
+	GetName() string
+	GetID() string
+	GetJournalMeta() json.RawMessage
+	GetStartTime() time.Time
 	IsPersisted() bool
 	EnsurePersisted() error
 	SetMeta(journalMeta json.RawMessage, listingData json.RawMessage) error
@@ -197,7 +197,7 @@ func AbandonIncompleteTurn(directory string, name string, check func() error) (*
 		storedSession.Events[len(storedSession.Events)-1].Kind == agent.InterruptionEvent &&
 		storedSession.Events[len(storedSession.Events)-1].Name == string(interrupt.ProcessExit)
 	if !isLastEventRecovery {
-		if err := log.Event(interrupt.Event(interrupt.ProcessExit)); err != nil {
+		if err := log.RecordEvent(interrupt.BuildEvent(interrupt.ProcessExit)); err != nil {
 			_ = log.Close()
 			return nil, fmt.Errorf("record interrupted session recovery: %w", err)
 		}
@@ -231,7 +231,7 @@ func open(directory string, name string, shouldStartRecorders bool) (*Writer, er
 	}
 
 	var meta Meta
-	if encodedMeta := innerWriter.JournalMeta(); len(encodedMeta) > 0 {
+	if encodedMeta := innerWriter.GetJournalMeta(); len(encodedMeta) > 0 {
 		if err := json.Unmarshal(encodedMeta, &meta); err != nil {
 			_ = innerWriter.Close()
 			return nil, err
@@ -251,7 +251,7 @@ func open(directory string, name string, shouldStartRecorders bool) (*Writer, er
 	return writer, nil
 }
 
-func (self *Writer) Event(event agent.Event) error {
+func (self *Writer) RecordEvent(event agent.Event) error {
 	self.eventMutex.Lock()
 	defer self.eventMutex.Unlock()
 
@@ -264,9 +264,9 @@ func (self *Writer) Event(event agent.Event) error {
 	return nil
 }
 
-func (self *Writer) Item(item json.RawMessage) error {
+func (self *Writer) RecordItem(item json.RawMessage) error {
 	self.writerMutex.Lock()
-	err := self.innerWriter.Item(item)
+	err := self.innerWriter.RecordItem(item)
 	self.writerMutex.Unlock()
 	if err != nil {
 		return err
@@ -287,9 +287,9 @@ func (self *Writer) AbandonTurn() error {
 	return self.innerWriter.AbandonTurn()
 }
 
-func (self *Writer) Name() string { return self.innerWriter.Name() }
+func (self *Writer) GetName() string { return self.innerWriter.GetName() }
 
-func (self *Writer) ID() string { return self.innerWriter.ID() }
+func (self *Writer) GetID() string { return self.innerWriter.GetID() }
 
 func (self *Writer) RecordsWire() bool {
 	self.writerMutex.Lock()
@@ -354,7 +354,7 @@ func (self *Writer) EnsurePersisted() error {
 	return nil
 }
 
-func (self *Writer) Observer() req.Observer { return writerObserver{writer: self} }
+func (self *Writer) GetObserver() req.Observer { return writerObserver{writer: self} }
 
 func (self *Writer) TakeWarnings() []error {
 	self.recorderMutex.Lock()
@@ -405,7 +405,7 @@ func (self *Writer) release(event agent.Event) []agent.Event {
 
 func (self *Writer) appendEvent(event agent.Event) error {
 	self.writerMutex.Lock()
-	at, err := self.innerWriter.Event(event)
+	at, err := self.innerWriter.RecordEvent(event)
 	self.writerMutex.Unlock()
 	if err != nil {
 		return err
@@ -415,7 +415,7 @@ func (self *Writer) appendEvent(event agent.Event) error {
 	self.recorderMutex.Lock()
 	defer self.recorderMutex.Unlock()
 	if self.transcriptRecorder != nil {
-		if err := self.transcriptRecorder.Event(at, event); err != nil {
+		if err := self.transcriptRecorder.RecordEvent(at, event); err != nil {
 			_ = self.transcriptRecorder.Close()
 			self.transcriptRecorder = nil
 			self.transcriptLoggingEnabled = false
@@ -428,7 +428,7 @@ func (self *Writer) appendEvent(event agent.Event) error {
 func (self *Writer) startRecorders() {
 	self.writerMutex.Lock()
 	err := self.innerWriter.EnsurePersisted()
-	startedAt := self.innerWriter.Started()
+	startedAt := self.innerWriter.GetStartTime()
 	self.writerMutex.Unlock()
 	if err != nil {
 		return
@@ -436,10 +436,10 @@ func (self *Writer) startRecorders() {
 
 	self.recorderMutex.Lock()
 	defer self.recorderMutex.Unlock()
-	bundleDirectory := filepath.Join(self.directory, self.Name())
+	bundleDirectory := filepath.Join(self.directory, self.GetName())
 	if self.transcriptRecorder == nil && self.transcriptLoggingEnabled {
 		recorder, err := transcript.Open(filepath.Join(bundleDirectory, transcriptName), transcript.Meta{
-			Name:      self.Name(),
+			Name:      self.GetName(),
 			StartedAt: startedAt,
 			Model:     self.meta.Model,
 			Effort:    self.meta.Effort,
@@ -460,7 +460,7 @@ func (self *Writer) startRecorders() {
 			return
 		}
 		recorder, err := wire.Open(filepath.Join(bundleDirectory, diagnostics.DirectoryName, wireName), wire.Meta{
-			Name:      self.Name(),
+			Name:      self.GetName(),
 			StartedAt: startedAt,
 			Model:     self.meta.Model,
 			Effort:    self.meta.Effort,
@@ -484,7 +484,7 @@ func (self *Writer) queueWarning(err error) {
 
 type writerObserver struct{ writer *Writer }
 
-func (self writerObserver) Start(request req.Request) req.ExchangeObserver {
+func (self writerObserver) OnRequest(request req.Request) req.ExchangeObserver {
 	if !self.writer.IsPersisted() {
 		return nil
 	}
@@ -496,14 +496,14 @@ func (self writerObserver) Start(request req.Request) req.ExchangeObserver {
 	if recorder == nil {
 		return nil
 	}
-	return recorder.Start(request)
+	return recorder.OnRequest(request)
 }
 
-func (self writerObserver) CompressionRejected() {
+func (self writerObserver) OnCompressionRejection() {
 	if !self.writer.IsPersisted() {
 		return
 	}
-	if err := self.writer.Event(agent.Event{Kind: metrics.RequestCompressionRejected}); err != nil {
+	if err := self.writer.RecordEvent(agent.Event{Kind: metrics.RequestCompressionRejected}); err != nil {
 		self.writer.queueWarning(fmt.Errorf("request statistics could not be stored: %w", err))
 	}
 }
@@ -572,7 +572,7 @@ func decode(storedSession *session.Session) (*Session, error) {
 	}, nil
 }
 
-func (self *Session) Messages() int {
+func (self *Session) CountMessages() int {
 	count := 0
 	for _, event := range self.Events {
 		if event.Kind == agent.UserMessageEvent || event.Kind == agent.ModelMessageEvent {
@@ -588,7 +588,7 @@ func (self *Session) CanResume() bool {
 
 func listingDataOf(storedSession *Session) (json.RawMessage, error) {
 	meta := storedSession.Meta
-	if isFast, isFound := model.LastRecordedFastMode(storedSession.Events); isFound {
+	if isFast, isFound := model.FindLastRecordedFastMode(storedSession.Events); isFound {
 		meta.IsFast = isFast
 	}
 
@@ -613,7 +613,7 @@ func ListingMetaOf(storedSession *session.Session) (*session.Meta, error) {
 	if err != nil {
 		return nil, err
 	}
-	return session.MetaFromSession(storedSession, data), nil
+	return session.BuildMeta(storedSession, data), nil
 }
 
 func RebuildMeta(directory string, name string) error {
@@ -650,12 +650,12 @@ func RebuildMetaIfIdle(directory string, name string) (bool, error) {
 	return true, nil
 }
 
-func StaleMeta(directory string) ([]string, error) {
-	names, err := session.StoredNames(directory)
+func ListStaleMeta(directory string) ([]string, error) {
+	names, err := session.ListStoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
-	outdatedNames, err := session.Outdated(directory)
+	outdatedNames, err := session.ListOutdated(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -676,7 +676,7 @@ func StaleMetaOf(directory string, names []string) []string {
 }
 
 func RebuildStaleMeta(directory string) (int, error) {
-	stale, err := StaleMeta(directory)
+	stale, err := ListStaleMeta(directory)
 	if err != nil {
 		return 0, err
 	}
@@ -713,11 +713,11 @@ func Rebuild(directory string, name string) error {
 		return err
 	}
 
-	writeError := session.Records(directory, name, func(line session.Line) error {
+	writeError := session.VisitRecords(directory, name, func(line session.Line) error {
 		if line.Kind != session.Event || line.Event == nil {
 			return nil
 		}
-		return recorder.Event(line.Time, *line.Event)
+		return recorder.RecordEvent(line.Time, *line.Event)
 	})
 
 	if closeError := recorder.Close(); writeError == nil {

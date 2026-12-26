@@ -65,7 +65,7 @@ func StoreSimulated(path string, providerName string, models []agent.Model) erro
 	})
 }
 
-func registryAddress(endpoint string) string {
+func resolveRegistryAddress(endpoint string) string {
 	if endpoint == "" {
 		return ""
 	}
@@ -75,7 +75,7 @@ func registryAddress(endpoint string) string {
 		return ""
 	}
 
-	wantedNames := registryNames()
+	wantedNames := listRegistryNames()
 	slices.Sort(wantedNames)
 
 	query := url.Values{simulatedRegistryQuery: {strings.Join(wantedNames, ",")}}
@@ -106,17 +106,17 @@ func loadModelCache(path string) modelCache {
 	}
 
 	for providerName, listing := range cache.Providers {
-		listing.Models = plainModels(listing.Models)
+		listing.Models = makeModelsPlain(listing.Models)
 		cache.Providers[providerName] = listing
 	}
 
 	return cache
 }
 
-func plainModels(models []agent.Model) []agent.Model {
+func makeModelsPlain(models []agent.Model) []agent.Model {
 	for i := range models {
-		models[i].ID = plainly(models[i].ID)
-		models[i].Name = plainly(models[i].Name)
+		models[i].ID = stripControl(models[i].ID)
+		models[i].Name = stripControl(models[i].Name)
 	}
 
 	return models
@@ -146,7 +146,7 @@ func supplement(
 
 	for _, model := range listedModels {
 		if knownModel, isFound := registeredModels[model.ID]; isFound {
-			model = supplemented(providerName, model, knownModel)
+			model = supplementModel(providerName, model, knownModel)
 		}
 
 		supplementedModels = append(supplementedModels, model)
@@ -155,15 +155,15 @@ func supplement(
 	return supplementedModels
 }
 
-func supplemented(providerName string, model agent.Model, knownModel agent.Model) agent.Model {
+func supplementModel(providerName string, model agent.Model, knownModel agent.Model) agent.Model {
 	if providerName == CodexProvider && knownModel.ContextWindowTokens > 0 {
 		model.ContextWindowTokens = knownModel.ContextWindowTokens
 	}
 
-	return filledFrom(model, knownModel)
+	return fillFrom(model, knownModel)
 }
 
-func filledFrom(model agent.Model, knownModel agent.Model) agent.Model {
+func fillFrom(model agent.Model, knownModel agent.Model) agent.Model {
 	if model.Name == "" {
 		model.Name = knownModel.Name
 	}
@@ -265,7 +265,7 @@ type latestIteration struct {
 	Iteration modelIteration
 }
 
-func latestModelIterations(models []agent.Model) map[modelFamily]latestIteration {
+func findLatestModelIterations(models []agent.Model) map[modelFamily]latestIteration {
 	latest := make(map[modelFamily]latestIteration)
 
 	for _, model := range models {
@@ -283,7 +283,7 @@ func latestModelIterations(models []agent.Model) map[modelFamily]latestIteration
 	return latest
 }
 
-func supersededBy(latest map[modelFamily]latestIteration, id string) (string, bool) {
+func findSupersedingModel(latest map[modelFamily]latestIteration, id string) (string, bool) {
 	family, iteration, hasIteration := getModelIteration(id)
 	if !hasIteration {
 		return "", false
@@ -304,11 +304,11 @@ type ignoredModel struct {
 	Reason string
 }
 
-func usableModels(providerName string, models []agent.Model) []agent.Model {
+func listUsableModels(providerName string, models []agent.Model) []agent.Model {
 	usable := make([]agent.Model, 0, len(models))
 
 	for _, model := range models {
-		if isDrivable(providerName, model.ID) && unselectableReason(providerName, model) == "" {
+		if isDrivable(providerName, model.ID) && findUnselectableReason(providerName, model) == "" {
 			usable = append(usable, model)
 		}
 	}
@@ -316,21 +316,21 @@ func usableModels(providerName string, models []agent.Model) []agent.Model {
 	return usable
 }
 
-func recordableModels(providerName string, models []agent.Model) ([]agent.Model, []ignoredModel) {
-	latest := latestModelIterations(usableModels(providerName, models))
+func splitRecordableModels(providerName string, models []agent.Model) ([]agent.Model, []ignoredModel) {
+	latest := findLatestModelIterations(listUsableModels(providerName, models))
 
 	recordable := make([]agent.Model, 0, len(models))
 
 	var ignoredModels []ignoredModel
 
 	for _, model := range models {
-		supersedingID, isSuperseded := supersededBy(latest, model.ID)
+		supersedingID, isSuperseded := findSupersedingModel(latest, model.ID)
 
 		switch {
 		case isSuperseded:
-			ignoredModels = append(ignoredModels, ignoredFor(model, "superseded by "+supersedingID))
+			ignoredModels = append(ignoredModels, buildIgnoredModel(model, "superseded by "+supersedingID))
 		case !isDrivable(providerName, model.ID):
-			ignoredModels = append(ignoredModels, ignoredFor(model, undrivableReason))
+			ignoredModels = append(ignoredModels, buildIgnoredModel(model, undrivableReason))
 		default:
 			recordable = append(recordable, model)
 		}
@@ -339,7 +339,7 @@ func recordableModels(providerName string, models []agent.Model) ([]agent.Model,
 	return recordable, ignoredModels
 }
 
-func unselectableReason(providerName string, model agent.Model) string {
+func findUnselectableReason(providerName string, model agent.Model) string {
 	switch {
 	case model.ID == "":
 		return "unknown id"
@@ -360,7 +360,7 @@ func isWireKnown(providerName string, model agent.Model) bool {
 
 const unnamedModelName = "(unnamed)"
 
-func modelName(model agent.Model) string {
+func getModelName(model agent.Model) string {
 	switch {
 	case model.ID != "":
 		return model.ID
@@ -371,8 +371,8 @@ func modelName(model agent.Model) string {
 	}
 }
 
-func ignoredFor(model agent.Model, reason string) ignoredModel {
-	return ignoredModel{Name: modelName(model), Reason: reason}
+func buildIgnoredModel(model agent.Model, reason string) ignoredModel {
+	return ignoredModel{Name: getModelName(model), Reason: reason}
 }
 
 const (
@@ -390,22 +390,22 @@ func isEffortlessDrivable(providerName string, model agent.Model) bool {
 	return model.IsEffortless && providerName == OpencodeGoProvider
 }
 
-func modelChanges(providerName string, storedModels []agent.Model, models []agent.Model) []modelChange {
+func listModelChanges(providerName string, storedModels []agent.Model, models []agent.Model) []modelChange {
 	var changes []modelChange
 
 	for _, model := range models {
 		if !holdsModel(storedModels, model.ID) {
 			changes = append(changes, modelChange{
-				Name:   modelName(model),
+				Name:   getModelName(model),
 				Change: addedChange,
-				Reason: unselectableReason(providerName, model),
+				Reason: findUnselectableReason(providerName, model),
 			})
 		}
 	}
 
 	for _, model := range storedModels {
 		if !holdsModel(models, model.ID) {
-			changes = append(changes, modelChange{Name: modelName(model), Change: removedChange})
+			changes = append(changes, modelChange{Name: getModelName(model), Change: removedChange})
 		}
 	}
 
@@ -418,23 +418,23 @@ func holdsModel(models []agent.Model, id string) bool {
 	})
 }
 
-func unselectableModels(providerName string, models []agent.Model) []ignoredModel {
+func listUnselectableModels(providerName string, models []agent.Model) []ignoredModel {
 	var ignoredModels []ignoredModel
 
 	for _, model := range models {
-		if reason := unselectableReason(providerName, model); reason != "" {
-			ignoredModels = append(ignoredModels, ignoredFor(model, reason))
+		if reason := findUnselectableReason(providerName, model); reason != "" {
+			ignoredModels = append(ignoredModels, buildIgnoredModel(model, reason))
 		}
 	}
 
 	return ignoredModels
 }
 
-func choicesFor(providerName string, models []agent.Model) []Choice {
+func buildChoices(providerName string, models []agent.Model) []Choice {
 	choices := make([]Choice, 0, len(models))
 
 	for _, model := range models {
-		if unselectableReason(providerName, model) != "" || !isDrivable(providerName, model.ID) {
+		if findUnselectableReason(providerName, model) != "" || !isDrivable(providerName, model.ID) {
 			continue
 		}
 
@@ -453,12 +453,12 @@ func choicesFor(providerName string, models []agent.Model) []Choice {
 	return choices
 }
 
-func availableModelChoices(cache modelCache) []Choice {
+func listAvailableModelChoices(cache modelCache) []Choice {
 	var available []Choice
 
-	for _, providerName := range ProviderNames() {
+	for _, providerName := range ListProviderNames() {
 		if listing, isFound := cache.Providers[providerName]; isFound {
-			available = append(available, choicesFor(providerName, listing.Models)...)
+			available = append(available, buildChoices(providerName, listing.Models)...)
 		}
 	}
 
@@ -494,7 +494,7 @@ func Ensure(
 ) (Lineup, error) {
 	cache := loadModelCache(path)
 	if isCacheCurrent(cache, time.Now()) && !hasLoggedInSince(cache, isLoggedIn) {
-		return Lineup{Choices: availableModelChoices(cache)}, nil
+		return Lineup{Choices: listAvailableModelChoices(cache)}, nil
 	}
 
 	_, _ = fmt.Fprintln(output, style.Subtle(refreshMessage))
@@ -508,7 +508,7 @@ func Ensure(
 	if err == nil {
 		hasChangedModels := writeChangedModels(output, reports)
 
-		return Lineup{Choices: Choices(path), HasChangedModels: hasChangedModels}, nil
+		return Lineup{Choices: ListChoices(path), HasChangedModels: hasChangedModels}, nil
 	}
 
 	_, _ = io.Copy(output, &reportedText)
@@ -521,7 +521,7 @@ func Ensure(
 
 	cache.CheckedAt = time.Now()
 
-	return Lineup{Choices: availableModelChoices(cache)}, saveModelCache(path, cache)
+	return Lineup{Choices: listAvailableModelChoices(cache)}, saveModelCache(path, cache)
 }
 
 func hasLoggedInSince(cache modelCache, isLoggedIn func(providerName string) bool) bool {
@@ -563,7 +563,7 @@ func updateModels(
 	listProviderModels ProviderLister,
 	isShowingIgnored bool,
 ) ([]providerReport, error) {
-	registry, err := modelsdev.Fetch(ctx, registryAddress(endpoint), nil)
+	registry, err := modelsdev.Fetch(ctx, resolveRegistryAddress(endpoint), nil)
 	if err != nil {
 		_, _ = fmt.Fprintln(output, style.Failure("models.dev: %s", err))
 		registry = modelsdev.Registry{}
@@ -576,13 +576,13 @@ func updateModels(
 
 	var describedCount int
 
-	reports := make([]providerReport, 0, len(ProviderNames()))
-	listedByProvider := make(map[string][]agent.Model, len(ProviderNames()))
+	reports := make([]providerReport, 0, len(ListProviderNames()))
+	listedByProvider := make(map[string][]agent.Model, len(ListProviderNames()))
 
-	for _, providerName := range ProviderNames() {
+	for _, providerName := range ListProviderNames() {
 		registryName, registryFallbackName := registryNamesOf(providerName)
-		registeredModels := registry.Provider(registryName)
-		fallbackModels := registry.Provider(registryFallbackName)
+		registeredModels := registry.GetProvider(registryName)
+		fallbackModels := registry.GetProvider(registryFallbackName)
 		storedListing, isStored := cache.Providers[providerName]
 
 		listedModels, source, why, listingError := describeProviderModels(
@@ -596,27 +596,27 @@ func updateModels(
 			cache.ProvidersWithoutLogin = append(cache.ProvidersWithoutLogin, providerName)
 			delete(cache.Providers, providerName)
 		}
-		listedModels = plainModels(listedModels)
+		listedModels = makeModelsPlain(listedModels)
 		listedByProvider[providerName] = listedModels
 
-		models, ignoredModels := recordableModels(providerName, listedModels)
-		ignoredModels = append(ignoredModels, unselectableModels(providerName, models)...)
+		models, ignoredModels := splitRecordableModels(providerName, listedModels)
+		ignoredModels = append(ignoredModels, listUnselectableModels(providerName, models)...)
 
 		report := providerReport{
 			Provider:        providerName,
 			Source:          source,
 			ListedCount:     len(listedModels),
-			SelectableCount: pickable(providerName, models),
+			SelectableCount: countPickable(providerName, models),
 			IgnoredModels:   ignoredModels,
 		}
 
 		if len(models) == 0 {
-			report.Why = nothingRecordedReason(why, ignoredModels)
+			report.Why = formatNothingRecordedReason(why, ignoredModels)
 		} else {
 			report.IsRecorded = true
 			report.Why = why
 			if isStored {
-				report.ChangedModels = modelChanges(providerName, storedListing.Models, models)
+				report.ChangedModels = listModelChanges(providerName, storedListing.Models, models)
 			}
 			cache.Providers[providerName] = cachedModels{
 				FetchedAt: time.Now(),
@@ -660,10 +660,10 @@ func updateModels(
 	return reports, nil
 }
 
-func pickable(providerName string, models []agent.Model) int {
+func countPickable(providerName string, models []agent.Model) int {
 	var count int
 	for _, model := range models {
-		if unselectableReason(providerName, model) == "" {
+		if findUnselectableReason(providerName, model) == "" {
 			count++
 		}
 	}
@@ -671,7 +671,7 @@ func pickable(providerName string, models []agent.Model) int {
 	return count
 }
 
-func nothingRecordedReason(why string, ignoredModels []ignoredModel) string {
+func formatNothingRecordedReason(why string, ignoredModels []ignoredModel) string {
 	if why != "" {
 		return why
 	}

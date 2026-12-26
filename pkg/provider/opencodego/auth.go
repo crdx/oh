@@ -8,23 +8,23 @@ import (
 	"crdx.org/oh/internal/auth"
 )
 
-func CredentialsPath() string {
-	return auth.Path()
+func GetCredentialsPath() string {
+	return auth.GetPath()
 }
 
 func SaveKey(key string) error {
-	return SaveKeyAt(CredentialsPath(), key)
+	return SaveKeyAt(GetCredentialsPath(), key)
 }
 
 func SaveKeyAt(path string, key string) error {
 	return auth.SaveOpenCodeGoKey(path, key)
 }
 
-func StoredKey() (string, error) {
-	return StoredKeyAt(CredentialsPath())
+func ReadStoredKey() (string, error) {
+	return ReadStoredKeyAt(GetCredentialsPath())
 }
 
-func StoredKeyAt(path string) (string, error) {
+func ReadStoredKeyAt(path string) (string, error) {
 	credentials, err := auth.Load(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return "", fmt.Errorf(auth.NotLoggedIn, "OpenCode Go")

@@ -132,7 +132,7 @@ func TestUnconfinedConfiguredPathsCanReachHostTmp(t *testing.T) {
 	if !slices.Contains(prepared.Read, hostTemporary) || !slices.Contains(prepared.Home, alias) {
 		t.Errorf("prepared paths did not preserve target and spelling: %+v", prepared)
 	}
-	mode := caps.NewMode(caps.All())
+	mode := caps.NewMode(caps.GetAll())
 	files := configuredPathTestRoot(t, mode)
 	access, err := NewPathAccessForMode(files, mode, prepared, true)
 	if err != nil {
@@ -352,7 +352,7 @@ func TestConfiguredGrantsCombineAccessForEachPath(t *testing.T) {
 		{Path: "/read", Access: ReadAccess},
 		{Path: "/write", Access: ReadAccess | WriteAccess},
 	}
-	if got := paths.ConfiguredGrants(); !slices.Equal(got, want) {
+	if got := paths.ListConfiguredGrants(); !slices.Equal(got, want) {
 		t.Errorf("got grants %#v, want %#v", got, want)
 	}
 }
@@ -701,7 +701,7 @@ func TestAConfiguredFileSymlinkCannotDisguiseRepositoryMetadata(t *testing.T) {
 	}
 }
 
-func spelledThroughASymlink(t *testing.T) (string, string) {
+func spellThroughASymlink(t *testing.T) (string, string) {
 	t.Helper()
 
 	system, err := filepath.EvalSymlinks(outsideTmpTestDirectory(t))
@@ -721,7 +721,7 @@ func spelledThroughASymlink(t *testing.T) (string, string) {
 }
 
 func TestAGrantIsHeldByItsRealPathWhileAHomeMappingKeepsItsSpelling(t *testing.T) {
-	system, spelled := spelledThroughASymlink(t)
+	system, spelled := spellThroughASymlink(t)
 	homeMapping := filepath.Join(spelled, "oh", "skills")
 
 	prepared, err := PreparePathsForMode(Paths{
@@ -825,7 +825,7 @@ func TestAWriteGrantIsReachedThroughTheSpellingTheConfigurationUsed(t *testing.T
 	}
 	defer func() { _ = workspaceRoot.Close() }()
 
-	_, spelled := spelledThroughASymlink(t)
+	_, spelled := spellThroughASymlink(t)
 	mode := caps.NewMode(caps.Read | caps.Write)
 	files := file.New(workspaceRoot, caps.RefuseWrite(mode))
 
@@ -910,7 +910,7 @@ func TestBaselineSystemPathsAreMountedReadOnlyForFileTools(t *testing.T) {
 		}
 	}
 
-	for _, path := range sandbox.BaselineReadablePaths() {
+	for _, path := range sandbox.ListBaselineReadablePaths() {
 		if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
 			continue
 		} else if err != nil {
@@ -1002,7 +1002,7 @@ func TestInheritedPathDirectoriesAreReadableByFileToolsAndExecutableByShells(t *
 		t.Errorf("PATH file write got %v, want read-only", err)
 	}
 
-	policy, err := createTestPolicy(t, workspace, t.TempDir(), t.TempDir(), Paths{}, mode.Current())
+	policy, err := createTestPolicy(t, workspace, t.TempDir(), t.TempDir(), Paths{}, mode.GetCurrent())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1044,7 +1044,7 @@ func TestHomeMappingsAreReadableByFileToolsBeforeAShellRuns(t *testing.T) {
 			tmp := t.TempDir()
 			paths := Paths{Home: []string{source}}
 			mode := caps.NewMode(caps.Read)
-			if err := PrepareHomeMappings(workspace, testPlaces(t, privateHome, tmp), paths, mode.Current()); err != nil {
+			if err := PrepareHomeMappings(workspace, testPlaces(t, privateHome, tmp), paths, mode.GetCurrent()); err != nil {
 				t.Fatal(err)
 			}
 
@@ -1740,7 +1740,7 @@ func TestAHomeMappedExactFileCannotBeRedirectedToASiblingByASymlinkSwap(t *testi
 
 	privateHome := t.TempDir()
 	paths := Paths{Home: []string{source}}
-	if err := PrepareHomeMappings(workspace, testPlaces(t, privateHome, t.TempDir()), paths, mode.Current()); err != nil {
+	if err := PrepareHomeMappings(workspace, testPlaces(t, privateHome, t.TempDir()), paths, mode.GetCurrent()); err != nil {
 		t.Fatal(err)
 	}
 

@@ -27,7 +27,7 @@ const exhausted = "The scenario has nothing more to say."
 type Responder func(Request) Turn
 
 func New(scenario *Scenario) *Endpoint {
-	return &Endpoint{scenario: scenario, dialects: Dialects(), sessions: map[string]int{}}
+	return &Endpoint{scenario: scenario, dialects: ListDialects(), sessions: map[string]int{}}
 }
 
 func NewResponder(scenario *Scenario, respond Responder) *Endpoint {
@@ -67,18 +67,18 @@ type Entry struct {
 	Raw       json.RawMessage
 }
 
-func (self *Endpoint) Requests() []Request {
+func (self *Endpoint) GetRequests() []Request {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
 	return append([]Request(nil), self.requests...)
 }
 
-func (self *Endpoint) Addresses(base string) map[string]string {
+func (self *Endpoint) ListAddresses(base string) map[string]string {
 	addresses := make(map[string]string, len(self.dialects))
 
 	for _, dialect := range self.dialects {
-		addresses[dialect.Name()] = strings.TrimSuffix(base, "/") + versionPrefix + dialect.Path()
+		addresses[dialect.GetName()] = strings.TrimSuffix(base, "/") + versionPrefix + dialect.GetPath()
 	}
 
 	return addresses
@@ -117,7 +117,7 @@ func (self *Endpoint) ServeHTTP(writer http.ResponseWriter, request *http.Reques
 		return
 	}
 
-	dialect, isSpoken := self.dialectFor(path)
+	dialect, isSpoken := self.findDialect(path)
 	if !isSpoken {
 		refuse(writer, http.StatusNotFound, "nothing here speaks for "+path)
 
@@ -127,9 +127,9 @@ func (self *Endpoint) ServeHTTP(writer http.ResponseWriter, request *http.Reques
 	self.answer(writer, request, dialect)
 }
 
-func (self *Endpoint) dialectFor(requestPath string) (Dialect, bool) {
+func (self *Endpoint) findDialect(requestPath string) (Dialect, bool) {
 	for _, dialect := range self.dialects {
-		if strings.HasSuffix(path.Base(requestPath), path.Base(dialect.Path())) {
+		if strings.HasSuffix(path.Base(requestPath), path.Base(dialect.GetPath())) {
 			return dialect, true
 		}
 	}
@@ -164,7 +164,7 @@ func (self *Endpoint) answer(writer http.ResponseWriter, request *http.Request, 
 		}
 	}
 
-	turn, found := self.scenario.turn(askedRequest.Turn)
+	turn, found := self.scenario.findTurn(askedRequest.Turn)
 	if self.respond != nil {
 		turn, found = self.respond(askedRequest), true
 	}
@@ -183,12 +183,12 @@ func (self *Endpoint) answer(writer http.ResponseWriter, request *http.Request, 
 	stream.gone = request.Context().Done()
 
 	if !found {
-		dialect.Exhausted(stream, exhausted)
+		dialect.SendExhausted(stream, exhausted)
 
 		return
 	}
 
-	if !stream.wait(self.scenario.delay(turn)) {
+	if !stream.wait(self.scenario.resolveDelay(turn)) {
 		return
 	}
 
@@ -206,12 +206,12 @@ func (self *Endpoint) open(writer http.ResponseWriter, turn Turn) *Stream {
 			_, _ = io.WriteString(writer, "data: "+event+"\n\n")
 			_ = flush.Flush()
 		},
-		pace:   self.scenario.pace(turn),
-		nextID: self.identifier,
+		pace:   self.scenario.resolvePace(turn),
+		nextID: self.allocateIdentifier,
 	}
 }
 
-func (self *Endpoint) identifier(prefix string) string {
+func (self *Endpoint) allocateIdentifier(prefix string) string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 

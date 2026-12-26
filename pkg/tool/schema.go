@@ -31,7 +31,7 @@ type Parameter struct {
 	isOptional bool
 }
 
-func (self Parameter) Optional() Parameter {
+func (self Parameter) MakeOptional() Parameter {
 	self.isOptional = true
 	return self
 }
@@ -40,27 +40,27 @@ func (self Parameter) IsOptional() bool {
 	return self.isOptional
 }
 
-func String(name string, description string) Parameter {
+func DeclareString(name string, description string) Parameter {
 	return Parameter{Name: name, Type: TypeString, Description: description}
 }
 
-func StringArray(name string, description string) Parameter {
+func DeclareStringArray(name string, description string) Parameter {
 	return Parameter{Name: name, Type: TypeArray, ItemType: TypeString, Description: description}
 }
 
-func ObjectArray(name string, description string, fields Schema) Parameter {
+func DeclareObjectArray(name string, description string, fields Schema) Parameter {
 	return Parameter{Name: name, Type: TypeArray, ItemType: TypeObject, ItemSchema: fields, Description: description}
 }
 
-func Integer(name string, description string) Parameter {
+func DeclareInteger(name string, description string) Parameter {
 	return Parameter{Name: name, Type: TypeInteger, Description: description}
 }
 
-func Boolean(name string, description string) Parameter {
+func DeclareBoolean(name string, description string) Parameter {
 	return Parameter{Name: name, Type: TypeBoolean, Description: description}
 }
 
-func Enum(name string, description string, values ...string) Parameter {
+func DeclareEnum(name string, description string, values ...string) Parameter {
 	return Parameter{Name: name, Type: TypeString, Description: description, Values: values}
 }
 
@@ -135,27 +135,27 @@ type Snapshot struct {
 
 func Describe(subject Tool) Definition {
 	return cloneDefinition(Definition{
-		Name:        subject.Name(),
-		Description: subject.Description(),
-		Schema:      subject.Schema(),
+		Name:        subject.GetName(),
+		Description: subject.GetDescription(),
+		Schema:      subject.GetSchema(),
 	})
 }
 
 func TakeSnapshot(subject Tool) Snapshot {
-	return Snapshot{Definition: Describe(subject), Revision: subject.Revision()}
+	return Snapshot{Definition: Describe(subject), Revision: subject.GetRevision()}
 }
 
 type compatibilityReporter interface {
-	CompatibleWith(revision string) bool
+	IsCompatibleWith(revision string) bool
 }
 
 func AcceptsRevision(subject Tool, revision string) bool {
 	reporter, isReported := subject.(compatibilityReporter)
-	return isReported && reporter.CompatibleWith(revision)
+	return isReported && reporter.IsCompatibleWith(revision)
 }
 
 func IsCompatible(subject Tool, snapshot Snapshot) bool {
-	return subject.Revision() == snapshot.Revision || AcceptsRevision(subject, snapshot.Revision)
+	return subject.GetRevision() == snapshot.Revision || AcceptsRevision(subject, snapshot.Revision)
 }
 
 func cloneDefinition(definition Definition) Definition {
@@ -172,13 +172,13 @@ func cloneDefinition(definition Definition) Definition {
 func DescribeUnparsedArguments(subject Tool, arguments string) string {
 	var decodedFields map[string]json.RawMessage
 	if json.Unmarshal([]byte(arguments), &decodedFields) != nil {
-		return strutil.FirstLine(arguments)
+		return strutil.GetFirstLine(arguments)
 	}
 
 	var values []string
 	knownParameterCount := 0
 
-	for _, parameter := range subject.Schema() {
+	for _, parameter := range subject.GetSchema() {
 		raw, isPresent := decodedFields[parameter.Name]
 		if !isPresent {
 			continue
@@ -196,11 +196,11 @@ func DescribeUnparsedArguments(subject Tool, arguments string) string {
 	}
 
 	if len(values) > 0 {
-		return strutil.FirstLine(strings.Join(values, " "))
+		return strutil.GetFirstLine(strings.Join(values, " "))
 	}
 	if decodedFields != nil && knownParameterCount == len(decodedFields) {
 		return ""
 	}
 
-	return strutil.FirstLine(arguments)
+	return strutil.GetFirstLine(arguments)
 }

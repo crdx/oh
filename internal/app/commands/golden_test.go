@@ -109,7 +109,7 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 		"//h",
 	} {
 		fmt.Fprintf(&output, "%q\n", prefix)
-		for _, completion := range commands.Completions(prefix) {
+		for _, completion := range commands.ListCompletions(prefix) {
 			fmt.Fprintf(&output, "  %s → %s", completion.Label, completion.Text)
 			if completion.TakesArguments {
 				output.WriteString(" …")
@@ -134,10 +134,10 @@ func fixtureConversation(progress []SubagentProgress) func(name string) (documen
 		for line := range 24 {
 			fmt.Fprintf(&text, "\nline %d", line+1)
 		}
-		content := document.Content{Title: SubagentLabel(name, ""), Head: document.Text(style.Dim("Claude Haiku@med")), Body: document.Text(text.String()), StartAtBottom: true}
+		content := document.Content{Title: FormatSubagentLabel(name, ""), Head: document.BuildText(style.Dim("Claude Haiku@med")), Body: document.BuildText(text.String()), StartAtBottom: true}
 		for _, child := range progress {
 			if child.Name == name {
-				content.Head = child.Summary()
+				content.Head = child.BuildSummary()
 			}
 		}
 		return content, nil
@@ -465,7 +465,7 @@ func TestGoldenToolsAndTasksDialogsStartOnTheirOwnList(t *testing.T) {
 func dialogScreen(t *testing.T, dialog *overlay.Dialog, columns int, lines int) string {
 	t.Helper()
 	screen := vt.New(columns, lines)
-	if err := screen.Play(dialog.Frame(columns, lines)); err != nil {
+	if err := screen.Play(dialog.RenderFrame(columns, lines)); err != nil {
 		t.Fatal(err)
 	}
 	return strings.Join(screen.OnScreen(), "\n")
@@ -474,10 +474,10 @@ func dialogScreen(t *testing.T, dialog *overlay.Dialog, columns int, lines int) 
 func styledDialogScreen(t *testing.T, dialog *overlay.Dialog, columns int, lines int) string {
 	t.Helper()
 	screen := vt.New(columns, lines)
-	if err := screen.Play(dialog.Frame(columns, lines)); err != nil {
+	if err := screen.Play(dialog.RenderFrame(columns, lines)); err != nil {
 		t.Fatal(err)
 	}
-	return strings.Join(screen.StyledOnScreen(), "\n")
+	return strings.Join(screen.RenderStyledOnScreen(), "\n")
 }
 
 func TestGoldenCommandDialogs(t *testing.T) {
@@ -508,7 +508,7 @@ func TestGoldenCommandDialogs(t *testing.T) {
 	} {
 		content := dialogForCommand(t, registry, command)
 		screen := vt.New(columns, lines)
-		if err := screen.Play(overlay.New(content).Frame(columns, lines)); err != nil {
+		if err := screen.Play(overlay.New(content).RenderFrame(columns, lines)); err != nil {
 			t.Fatal(err)
 		}
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", command, strings.Join(screen.OnScreen(), "\n"))
@@ -603,7 +603,7 @@ func TestEveryCommandIsDescribedInOneLowercaseSentence(t *testing.T) {
 
 	descriptions := map[string]string{}
 	for _, prefix := range []string{"/", "//"} {
-		for _, completion := range commands.Completions(prefix) {
+		for _, completion := range commands.ListCompletions(prefix) {
 			descriptions[completion.Label] = completion.Description
 		}
 	}
@@ -623,7 +623,7 @@ func TestEveryCommandIsDescribedInOneLowercaseSentence(t *testing.T) {
 
 func renderCommandFeedback(context *commandTestContext, columns int) string {
 	if context.dialog != nil {
-		return strings.Join(context.dialog.Rows(columns), "\n")
+		return strings.Join(context.dialog.RenderRows(columns), "\n")
 	}
 	var shown feedback.State
 	shown.Show(feedback.Command, feedback.Message{
@@ -751,7 +751,7 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 				{Path: "/tmp", Access: shell.ReadAccess | shell.ExecAccess | shell.WriteAccess, Kind: shell.TemporaryDirectoryGrant},
 				{Path: "/tmp", Access: shell.ReadAccess | shell.WriteAccess, Kind: shell.UnixSocketGrant},
 			},
-			currentCaps: caps.All(),
+			currentCaps: caps.GetAll(),
 		},
 		{
 			label: "built-in paths",
@@ -770,7 +770,7 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 		},
 		{
 			label: "shared and project skills with the shell",
-			permanent: shell.SkillGrants(
+			permanent: shell.ListSkillGrants(
 				[]string{"/workspace/.agents/skills/review", "/skills/one", "/skills/two"},
 				[]string{"/skills/one", "/skills/two"},
 				caps.Read|caps.Shell,
@@ -779,7 +779,7 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 		},
 		{
 			label: "shared skills without the shell",
-			permanent: shell.SkillGrants(
+			permanent: shell.ListSkillGrants(
 				[]string{"/skills/one", "/skills/two"},
 				[]string{"/skills/one", "/skills/two"},
 				caps.Read,
@@ -847,7 +847,7 @@ func TestGoldenGrantListingMatchesGolden(t *testing.T) {
 		}
 	}
 	golden.Assert(t, "grants.txt", output.String())
-	golden.Assert(t, "grants.ansi", strutil.VisibleEscapes(styled.String()))
+	golden.Assert(t, "grants.ansi", strutil.ShowEscapes(styled.String()))
 }
 
 func TestGoldenSnippetHelpMatchesGolden(t *testing.T) {
@@ -1106,14 +1106,14 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 	} {
 		managedTasks, _ := fixtureTasks()
 		managedTasks.Output = func(string) (tasks.Snapshot, error) { return test.snapshot, nil }
-		content, err := managedTasks.outputDialog("build")
+		content, err := managedTasks.buildOutputDialog("build")
 		if err != nil {
 			t.Fatal(err)
 		}
 		dialog := overlay.New(document.New(content))
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", test.label, dialogScreen(t, dialog, taskOutputColumns, taskOutputLines))
 		for _, previous := range test.snapshot.Previous {
-			content, err := managedTasks.outputDialog(runKey("build", previous.Run))
+			content, err := managedTasks.buildOutputDialog(formatRunKey("build", previous.Run))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1128,7 +1128,7 @@ func TestGoldenTaskOutputMatchesGolden(t *testing.T) {
 func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 	const lines = 12
 	describeFind := func(agent.Event) call.Label {
-		return call.LabelForRendering(tool.CallRendering{Kind: "find", Subject: "**/*.go", Qualifier: "in pkg/toolbox"})
+		return call.BuildLabelForRendering(tool.CallRendering{Kind: "find", Subject: "**/*.go", Qualifier: "in pkg/toolbox"})
 	}
 	var output strings.Builder
 	for _, test := range []struct {
@@ -1217,14 +1217,14 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 			managedTasks.DescribeCall = test.describe
 		}
 		for _, columns := range []int{60, 32} {
-			content, err := managedTasks.outputDialog(test.snapshot.ID)
+			content, err := managedTasks.buildOutputDialog(test.snapshot.ID)
 			if err != nil {
 				t.Fatal(err)
 			}
 			dialog := overlay.New(document.New(content))
 			fmt.Fprintf(&output, "=== %s (%d columns) ===\n%s\n", test.label, columns, dialogScreen(t, dialog, columns, lines))
 			for _, previous := range test.snapshot.Previous {
-				content, err := managedTasks.outputDialog(runKey(test.snapshot.ID, previous.Run))
+				content, err := managedTasks.buildOutputDialog(formatRunKey(test.snapshot.ID, previous.Run))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -1237,7 +1237,7 @@ func TestGoldenTaskOutputBeginsWithItsCommand(t *testing.T) {
 	managedTasks.Output = func(string) (tasks.Snapshot, error) {
 		return tasks.Snapshot{ID: "build", State: tasks.Done, Output: "built\n", Invocation: bashInvocation("cd docs && just build")}, nil
 	}
-	content, err := managedTasks.outputDialog("build")
+	content, err := managedTasks.buildOutputDialog("build")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1253,37 +1253,37 @@ type helpContext struct {
 
 func (self *helpContext) Emit(agent.Event) {}
 func (self *helpContext) Send(string)      {}
-func (self *helpContext) Dialog(content overlay.Content) {
+func (self *helpContext) OpenDialog(content overlay.Content) {
 	if dialog, isDocument := content.(*document.View); isDocument {
-		self.notice = strings.Join(dialog.Content().Rows(0), "\n")
+		self.notice = strings.Join(dialog.GetContent().RenderRows(0), "\n")
 	}
 }
 
-func (self *helpContext) Notice(text string) {
+func (self *helpContext) ShowNotice(text string) {
 	self.notice = text
 }
 
-func (self *helpContext) NoticeIndented(text string, _ int) {
+func (self *helpContext) ShowNoticeIndented(text string, _ int) {
 	self.notice = text
 }
 
-func (self *helpContext) NoticeListing(text string) {
+func (self *helpContext) ShowNoticeListing(text string) {
 	self.notice = text
 }
 
-func (self *helpContext) PlainNotice(text string) {
+func (self *helpContext) ShowPlainNotice(text string) {
 	self.notice = text
 }
 
-func (self *helpContext) PlainNoticeIndented(text string, _ int) {
+func (self *helpContext) ShowPlainNoticeIndented(text string, _ int) {
 	self.notice = text
 }
 
-func (self *helpContext) PlainNoticeListing(text string) {
+func (self *helpContext) ShowPlainNoticeListing(text string) {
 	self.notice = text
 }
 
-func (self *helpContext) Success(string) {}
+func (self *helpContext) ShowSuccess(string) {}
 
 type promptContext struct {
 	sent string
@@ -1293,14 +1293,14 @@ func (self *promptContext) Emit(agent.Event) {}
 func (self *promptContext) Send(prompt string) {
 	self.sent = prompt
 }
-func (self *promptContext) Dialog(overlay.Content)          {}
-func (self *promptContext) Notice(string)                   {}
-func (self *promptContext) NoticeIndented(string, int)      {}
-func (self *promptContext) NoticeListing(string)            {}
-func (self *promptContext) PlainNotice(string)              {}
-func (self *promptContext) PlainNoticeIndented(string, int) {}
-func (self *promptContext) PlainNoticeListing(string)       {}
-func (self *promptContext) Success(string)                  {}
+func (self *promptContext) OpenDialog(overlay.Content)          {}
+func (self *promptContext) ShowNotice(string)                   {}
+func (self *promptContext) ShowNoticeIndented(string, int)      {}
+func (self *promptContext) ShowNoticeListing(string)            {}
+func (self *promptContext) ShowPlainNotice(string)              {}
+func (self *promptContext) ShowPlainNoticeIndented(string, int) {}
+func (self *promptContext) ShowPlainNoticeListing(string)       {}
+func (self *promptContext) ShowSuccess(string)                  {}
 
 func TestGoldenInfoMatchesGolden(t *testing.T) {
 	commands := newCommandRegistry(t, fixtureEnvironment(t))
@@ -1333,6 +1333,6 @@ func TestGoldenHelpMatchesGolden(t *testing.T) {
 	if err := invocation.Command.Run(context, invocation.Arguments); err != nil {
 		t.Fatal(err)
 	}
-	golden.Assert(t, "help.txt", style.Plain(context.notice)+"\n")
-	golden.Assert(t, "help.ansi", strutil.VisibleEscapes(context.notice)+"\n")
+	golden.Assert(t, "help.txt", style.Strip(context.notice)+"\n")
+	golden.Assert(t, "help.ansi", strutil.ShowEscapes(context.notice)+"\n")
 }

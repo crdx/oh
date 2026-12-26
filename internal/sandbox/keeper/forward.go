@@ -27,7 +27,7 @@ func (self *Keeper) OpenForward(ctx context.Context, host string, port uint16) e
 	}
 
 	var listenConfig net.ListenConfig
-	listener, err := listenConfig.Listen(ctx, "tcp", net.JoinHostPort(host, portText(port)))
+	listener, err := listenConfig.Listen(ctx, "tcp", net.JoinHostPort(host, formatPort(port)))
 	if err != nil {
 		return fmt.Errorf("could not listen on %s port %d: %w", host, port, err)
 	}
@@ -105,13 +105,13 @@ func (self *Keeper) fetch(ctx context.Context, instruction request) (*os.File, e
 
 	select {
 	case packet, isOpen := <-answers:
-		return handoverFrom(packet, isOpen)
+		return readHandover(packet, isOpen)
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
 }
 
-func handoverFrom(packet arrival, isOpen bool) (*os.File, error) {
+func readHandover(packet arrival, isOpen bool) (*os.File, error) {
 	if !isOpen {
 		return nil, ErrClosed
 	}
@@ -126,7 +126,7 @@ func handoverFrom(packet arrival, isOpen bool) (*os.File, error) {
 }
 
 func (self *service) listen(instruction request) {
-	if err := self.loopbackUp(); err != nil {
+	if err := self.raiseLoopback(); err != nil {
 		self.refuse(instruction, err)
 		return
 	}
@@ -148,13 +148,13 @@ func (self *service) listen(instruction request) {
 	self.handOver(instruction, tcp)
 }
 
-func (self *service) loopbackUp() error {
-	self.loopbackOnce.Do(func() { self.loopbackErr = loopback.Up() })
+func (self *service) raiseLoopback() error {
+	self.loopbackOnce.Do(func() { self.loopbackErr = loopback.MoveUp() })
 	return self.loopbackErr
 }
 
 func (self *service) dialForward(instruction request) {
-	if err := self.loopbackUp(); err != nil {
+	if err := self.raiseLoopback(); err != nil {
 		self.refuse(instruction, err)
 		return
 	}
@@ -190,7 +190,7 @@ func (self *service) refuse(instruction request, err error) {
 	_ = self.send(reply{Kind: replyRefused, Token: instruction.Token, Failure: err.Error()})
 }
 
-func portText(port uint16) string {
+func formatPort(port uint16) string {
 	return strconv.Itoa(int(port))
 }
 

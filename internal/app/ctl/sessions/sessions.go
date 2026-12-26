@@ -81,7 +81,7 @@ type Listing struct {
 }
 
 func Run() error {
-	return run(duckopt.MustBind[inputOpts](Usage, "$0"), console.Standard())
+	return run(duckopt.MustBind[inputOpts](Usage, "$0"), console.BuildStandard())
 }
 
 func run(options *inputOpts, output console.Output) error {
@@ -116,12 +116,12 @@ func run(options *inputOpts, output console.Output) error {
 		storedSessions = sessions.InWorkspace(storedSessions, work.At(workspaceDir))
 	}
 
-	storedSessions = matching(storedSessions, options.Filter)
+	storedSessions = matchSessions(storedSessions, options.Filter)
 
 	listings := describe(directory, storedSessions, options.Running)
 	listingTotal := len(listings) + unlistedCount
 	if len(listings) == 0 {
-		_, _ = fmt.Fprintln(output.Failure, style.Subtle(nothingToList(options)))
+		_, _ = fmt.Fprintln(output.Failure, style.Subtle(describeNothingToList(options)))
 	}
 
 	listings = withinLimit(listings, listingTotal, options.Filter, output.Failure)
@@ -134,7 +134,7 @@ func run(options *inputOpts, output console.Output) error {
 	return writeTable(listings, output.Screen)
 }
 
-func nothingToList(options *inputOpts) string {
+func describeNothingToList(options *inputOpts) string {
 	if options.Filter != "" {
 		return fmt.Sprintf(tr.NoStoredSessionMatches, options.Filter)
 	}
@@ -171,14 +171,14 @@ func canLoadNewest(options *inputOpts) bool {
 	return !options.Running && options.Workspace == "" && options.Filter == ""
 }
 
-func matching(storedSessions []*picker.Session, filter string) []*picker.Session {
+func matchSessions(storedSessions []*picker.Session, filter string) []*picker.Session {
 	if filter == "" {
 		return storedSessions
 	}
 
 	matches := make([]*picker.Session, 0, len(storedSessions))
 	for _, storedSession := range storedSessions {
-		if strutil.MatchesQuery(storedSession.Text(), filter) {
+		if strutil.MatchesQuery(storedSession.JoinText(), filter) {
 			matches = append(matches, storedSession)
 		}
 	}
@@ -198,7 +198,7 @@ func withinLimit(listings []Listing, total int, filter string, failure io.Writer
 
 func measure(listings []Listing) {
 	for index := range listings {
-		listings[index].Bytes = sessions.Occupied(listings[index].SessionDir)
+		listings[index].Bytes = sessions.MeasureOccupied(listings[index].SessionDir)
 	}
 }
 
@@ -211,13 +211,13 @@ func describe(directory string, storedSessions []*picker.Session, isRunningOnly 
 
 		listings = append(listings, Listing{
 			Name:         storedSession.Name,
-			Status:       status(storedSession),
+			Status:       formatStatus(storedSession),
 			IsRunning:    storedSession.IsRunning,
 			IsFast:       storedSession.IsFast,
-			Title:        oneLine(storedSession.Title),
+			Title:        joinLines(storedSession.Title),
 			WorkspaceDir: storedSession.WorkspaceDir,
 			ScratchDir:   location.GetTmpDir(storedSession.Name),
-			SessionDir:   session.Dir(directory, storedSession.Name),
+			SessionDir:   session.BuildDir(directory, storedSession.Name),
 			Model:        storedSession.ModelID,
 			Effort:       storedSession.Effort,
 			Messages:     storedSession.MessageCount,
@@ -229,7 +229,7 @@ func describe(directory string, storedSessions []*picker.Session, isRunningOnly 
 	return listings
 }
 
-func status(storedSession *picker.Session) string {
+func formatStatus(storedSession *picker.Session) string {
 	if storedSession.IsRunning {
 		return runningStatus
 	}
@@ -256,9 +256,9 @@ func writeTable(listings []Listing, writer io.Writer) error {
 			width.Elide(strutil.OrDash(listing.Title), titleColumn),
 			strconv.Itoa(listing.Messages),
 			picker.FormatSize(listing.Bytes),
-			util.CoarseDuration(listing.TouchedAt.Sub(listing.StartedAt)),
-			util.Ago(listing.TouchedAt),
-			modelName(listing),
+			util.FormatCoarseDuration(listing.TouchedAt.Sub(listing.StartedAt)),
+			util.FormatAgo(listing.TouchedAt),
+			formatModelName(listing),
 			strutil.OrDash(listing.Effort),
 			listing.WorkspaceDir,
 		})
@@ -277,12 +277,12 @@ func writeTable(listings []Listing, writer io.Writer) error {
 		table.Column{Title: tr.WorkspaceColumn},
 	).Fit(rows)
 
-	if _, err := fmt.Fprintln(writer, style.Subtle(listingTable.Header(0))); err != nil {
+	if _, err := fmt.Fprintln(writer, style.Subtle(listingTable.RenderHeader(0))); err != nil {
 		return err
 	}
 
 	for index, listing := range listings {
-		line := listingTable.Row(rows[index], 0)
+		line := listingTable.RenderRow(rows[index], 0)
 		if listing.IsRunning {
 			line = style.RunningSession(line)
 		}
@@ -295,7 +295,7 @@ func writeTable(listings []Listing, writer io.Writer) error {
 	return nil
 }
 
-func modelName(listing Listing) string {
+func formatModelName(listing Listing) string {
 	name := strutil.OrDash(listing.Model)
 	if listing.IsFast {
 		return fastMode.GetMark(true) + " " + name
@@ -304,6 +304,6 @@ func modelName(listing Listing) string {
 	return name
 }
 
-func oneLine(text string) string {
+func joinLines(text string) string {
 	return strings.ReplaceAll(text, "\n", " ")
 }

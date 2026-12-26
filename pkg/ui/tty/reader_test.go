@@ -108,7 +108,7 @@ func TestStoppingIsAnnouncedOnceHoweverOftenItIsAskedFor(t *testing.T) {
 	t.Cleanup(reader.Close)
 
 	select {
-	case <-reader.Stopping():
+	case <-reader.GetStopSignal():
 		t.Fatal("a reader announced stopping before it was stopped")
 	default:
 	}
@@ -121,7 +121,7 @@ func TestStoppingIsAnnouncedOnceHoweverOftenItIsAskedFor(t *testing.T) {
 	stoppers.Wait()
 
 	select {
-	case <-reader.Stopping():
+	case <-reader.GetStopSignal():
 	case <-time.After(time.Second):
 		t.Fatal("stopping was never announced")
 	}

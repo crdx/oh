@@ -37,13 +37,13 @@ var capsMap = []struct {
 	{Git, "g"},
 }
 
-var AllFlags = All().Flags()
+var AllFlags = GetAll().FormatFlags()
 
-func Unconfined() Set {
+func GetUnconfined() Set {
 	return Read | Shell | Write | Network | Git
 }
 
-func All() Set {
+func GetAll() Set {
 	var allCaps Set
 
 	for _, capability := range capsMap {
@@ -53,7 +53,7 @@ func All() Set {
 	return allCaps
 }
 
-func (self Set) Flags() string {
+func (self Set) FormatFlags() string {
 	var out strings.Builder
 
 	for _, capability := range capsMap {
@@ -69,7 +69,7 @@ func (self Set) Has(want Set) bool { return self&want == want }
 
 func (self Set) CanChangeFiles() bool { return self.Has(Write) || self.Has(Git) }
 
-func (self Set) Flag() string {
+func (self Set) GetFlag() string {
 	for _, capability := range capsMap {
 		if capability.flags == self {
 			return capability.label
@@ -79,7 +79,7 @@ func (self Set) Flag() string {
 	return ""
 }
 
-func Named(flag string) (Set, bool) {
+func FindByFlag(flag string) (Set, bool) {
 	for _, knownCap := range capsMap {
 		if knownCap.label == flag {
 			return knownCap.flags, true
@@ -108,7 +108,7 @@ func ParseWithGroups(flags string, groupFlags string) (Set, string, error) {
 
 	for _, flag := range flags {
 		label := string(flag)
-		if knownCap, found := Named(label); found {
+		if knownCap, found := FindByFlag(label); found {
 			grantedCaps |= knownCap
 			continue
 		}
@@ -141,7 +141,7 @@ func RefuseWrite(mode *Mode) func(name string) error {
 			}
 		}
 
-		if mode.Current().Has(Write) {
+		if mode.GetCurrent().Has(Write) {
 			return nil
 		}
 
@@ -151,7 +151,7 @@ func RefuseWrite(mode *Mode) func(name string) error {
 
 func RefuseGitWrite(mode *Mode) func(name string) error {
 	return func(name string) error {
-		if file.InGitDir(name) && !mode.Current().Has(Git) {
+		if file.InGitDir(name) && !mode.GetCurrent().Has(Git) {
 			return file.ErrGitDir
 		}
 
@@ -169,10 +169,10 @@ func (self ToolGroups) Clone() ToolGroups {
 	return clonedGroups
 }
 
-func (self ToolGroups) CustomFlags() string {
+func (self ToolGroups) ListCustomFlags() string {
 	var flags []string
 	for flag := range self {
-		if _, isBuiltIn := Named(flag); !isBuiltIn {
+		if _, isBuiltIn := FindByFlag(flag); !isBuiltIn {
 			flags = append(flags, flag)
 		}
 	}
@@ -231,27 +231,27 @@ type Mode struct {
 	activeToolGroups ToolGroups
 }
 
-func modeDefinition(toolGroups func() ToolGroups) access.Definition[modeValue] {
+func buildModeDefinition(toolGroups func() ToolGroups) access.Definition[modeValue] {
 	return access.Definition[modeValue]{
 		Clone: modeValue.clone,
 		Describe: func(knownValue modeValue, current modeValue) string {
 			groups := toolGroups()
-			notices := changeNotices(current.caps^knownValue.caps, current.caps, current.isUnconfined)
+			notices := formatChangeNotices(current.caps^knownValue.caps, current.caps, current.isUnconfined)
 			for _, flag := range slices.Sorted(maps.Keys(groups)) {
-				wasGranted := modeValueAllows(knownValue, flag)
-				isGranted := modeValueAllows(current, flag)
+				wasGranted := doesModeValueAllow(knownValue, flag)
+				isGranted := doesModeValueAllow(current, flag)
 				if wasGranted == isGranted {
 					continue
 				}
-				notices = append(notices, toolAccessNotices(groups[flag], isGranted)...)
+				notices = append(notices, formatToolAccessNotices(groups[flag], isGranted)...)
 			}
 			return strings.Join(notices, " ")
 		},
 	}
 }
 
-func modeValueAllows(value modeValue, flag string) bool {
-	if namedCaps, isBuiltIn := Named(flag); isBuiltIn {
+func doesModeValueAllow(value modeValue, flag string) bool {
+	if namedCaps, isBuiltIn := FindByFlag(flag); isBuiltIn {
 		return value.caps.Has(namedCaps)
 	}
 	return value.grantedGroups[flag]
@@ -284,18 +284,18 @@ func NewModeWithGroups(
 		toolGroups:       clonedGroups,
 		activeToolGroups: clonedActiveGroups,
 	}
-	mode.state = access.New(value, modeDefinition(func() ToolGroups { return mode.activeToolGroups }))
+	mode.state = access.New(value, buildModeDefinition(func() ToolGroups { return mode.activeToolGroups }))
 	return mode
 }
 
-func (self *Mode) Current() Set {
+func (self *Mode) GetCurrent() Set {
 	return self.state.GetCurrent().caps
 }
 
 func (self *Mode) Toggle(whichCaps Set) {
 	self.state.Change(func(current modeValue) modeValue {
 		if current.isUnconfined {
-			whichCaps &^= Unconfined()
+			whichCaps &^= GetUnconfined()
 		}
 		current.caps ^= whichCaps
 		return current
@@ -305,8 +305,8 @@ func (self *Mode) Toggle(whichCaps Set) {
 func (self *Mode) Unconfine() Set {
 	var newlyGrantedCaps Set
 	self.state.Change(func(current modeValue) modeValue {
-		newlyGrantedCaps = Unconfined() &^ current.caps
-		current.caps |= Unconfined()
+		newlyGrantedCaps = GetUnconfined() &^ current.caps
+		current.caps |= GetUnconfined()
 		current.isUnconfined = true
 		return current
 	})
@@ -318,7 +318,7 @@ func (self *Mode) IsUnconfined() bool {
 }
 
 func (self *Mode) ToggleGroup(flag string) bool {
-	if _, isBuiltIn := Named(flag); isBuiltIn {
+	if _, isBuiltIn := FindByFlag(flag); isBuiltIn {
 		return false
 	}
 	if _, isKnown := self.activeToolGroups[flag]; !isKnown {
@@ -333,15 +333,15 @@ func (self *Mode) ToggleGroup(flag string) bool {
 }
 
 func (self *Mode) Allows(flag string) bool {
-	return modeValueAllows(self.state.GetCurrent(), flag)
+	return doesModeValueAllow(self.state.GetCurrent(), flag)
 }
 
 func (self *Mode) RestrictTools(toolNames []string) {
 	self.activeToolGroups = self.toolGroups.Only(toolNames)
 }
 
-func (self *Mode) Groups() GroupStatus {
-	return self.groupStatus(self.state.GetCurrent(), self.activeToolGroups)
+func (self *Mode) GetGroups() GroupStatus {
+	return self.buildGroupStatus(self.state.GetCurrent(), self.activeToolGroups)
 }
 
 func (self *Mode) Peek() string {
@@ -352,18 +352,18 @@ func (self *Mode) Inject() string {
 	return self.state.Inject()
 }
 
-func (self *Mode) groupStatus(current modeValue, toolGroups ToolGroups) GroupStatus {
-	flags := toolGroups.CustomFlags()
+func (self *Mode) buildGroupStatus(current modeValue, toolGroups ToolGroups) GroupStatus {
+	flags := toolGroups.ListCustomFlags()
 	var grantedFlags strings.Builder
 	for _, flag := range flags {
-		if modeValueAllows(current, string(flag)) {
+		if doesModeValueAllow(current, string(flag)) {
 			grantedFlags.WriteRune(flag)
 		}
 	}
 	return GroupStatus{Flags: flags, GrantedFlags: grantedFlags.String()}
 }
 
-func toolAccessNotices(toolNames []string, isGranted bool) []string {
+func formatToolAccessNotices(toolNames []string, isGranted bool) []string {
 	notices := make([]string, 0, len(toolNames))
 	for _, name := range toolNames {
 		state := "refused"
@@ -375,35 +375,35 @@ func toolAccessNotices(toolNames []string, isGranted bool) []string {
 	return notices
 }
 
-func changeNotices(changedCaps Set, currentCaps Set, isUnconfined bool) []string {
+func formatChangeNotices(changedCaps Set, currentCaps Set, isUnconfined bool) []string {
 	var notices []string
 
 	if changedCaps.Has(Write) {
-		notices = append(notices, workspaceNotice(currentCaps.Has(Write)))
+		notices = append(notices, formatWorkspaceNotice(currentCaps.Has(Write)))
 	}
 	if changedCaps.Has(Shell) {
-		notices = append(notices, shellNotice(currentCaps.Has(Shell)))
+		notices = append(notices, formatShellNotice(currentCaps.Has(Shell)))
 	}
 	if changedCaps.Has(Network) {
 		if !isUnconfined {
-			notices = append(notices, proxyNotice(currentCaps.Has(Network)))
+			notices = append(notices, formatProxyNotice(currentCaps.Has(Network)))
 		}
-		notices = append(notices, fetchNotice(currentCaps.Has(Network)))
+		notices = append(notices, formatFetchNotice(currentCaps.Has(Network)))
 	}
 	if changedCaps.Has(Git) {
-		notices = append(notices, repositoryNotice(currentCaps.Has(Git)))
+		notices = append(notices, formatRepositoryNotice(currentCaps.Has(Git)))
 	}
 	if changedCaps.Has(Lookup) {
-		notices = append(notices, lookupNotice(currentCaps.Has(Lookup)))
+		notices = append(notices, formatLookupNotice(currentCaps.Has(Lookup)))
 	}
 	if changedCaps.Has(Subagents) {
-		notices = append(notices, subagentsNotice(currentCaps.Has(Subagents)))
+		notices = append(notices, formatSubagentsNotice(currentCaps.Has(Subagents)))
 	}
 
 	return notices
 }
 
-func withdrawal(withdrawnCaps Set) string {
+func formatWithdrawal(withdrawnCaps Set) string {
 	switch {
 	case withdrawnCaps.Has(Shell):
 		return "bash tool refused"
@@ -422,7 +422,7 @@ func withdrawal(withdrawnCaps Set) string {
 	}
 }
 
-func workspaceNotice(isWritable bool) string {
+func formatWorkspaceNotice(isWritable bool) string {
 	if isWritable {
 		return "The workspace is now read-write."
 	}
@@ -430,7 +430,7 @@ func workspaceNotice(isWritable bool) string {
 	return "The workspace is now read-only."
 }
 
-func shellNotice(isGranted bool) string {
+func formatShellNotice(isGranted bool) string {
 	if isGranted {
 		return "Bash is now available."
 	}
@@ -438,7 +438,7 @@ func shellNotice(isGranted bool) string {
 	return "Bash is now refused."
 }
 
-func repositoryNotice(isWritable bool) string {
+func formatRepositoryNotice(isWritable bool) string {
 	if isWritable {
 		return ".git is now read-write."
 	}
@@ -446,7 +446,7 @@ func repositoryNotice(isWritable bool) string {
 	return ".git is now read-only."
 }
 
-func lookupNotice(isGranted bool) string {
+func formatLookupNotice(isGranted bool) string {
 	if isGranted {
 		return "Lookup can now access the internet."
 	}
@@ -454,7 +454,7 @@ func lookupNotice(isGranted bool) string {
 	return "Lookup is now refused."
 }
 
-func subagentsNotice(isGranted bool) string {
+func formatSubagentsNotice(isGranted bool) string {
 	if isGranted {
 		return "The subagent tool is now available."
 	}
@@ -462,7 +462,7 @@ func subagentsNotice(isGranted bool) string {
 	return "The subagent tool is now refused."
 }
 
-func proxyNotice(isGranted bool) string {
+func formatProxyNotice(isGranted bool) string {
 	if isGranted {
 		return "Bash may now use the network proxy."
 	}
@@ -470,7 +470,7 @@ func proxyNotice(isGranted bool) string {
 	return "Bash may no longer use the network proxy."
 }
 
-func fetchNotice(isGranted bool) string {
+func formatFetchNotice(isGranted bool) string {
 	if isGranted {
 		return "Fetch can now access the internet."
 	}

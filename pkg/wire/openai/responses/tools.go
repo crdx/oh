@@ -31,7 +31,7 @@ func describe(tools []tool.Definition) []functionTool {
 	return offeredTools
 }
 
-func ToolsText(tools []tool.Tool) string {
+func FormatTools(tools []tool.Tool) string {
 	definitions := make([]tool.Definition, len(tools))
 	for i, offeredTool := range tools {
 		definitions[i] = tool.Describe(offeredTool)

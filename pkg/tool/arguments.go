@@ -110,10 +110,10 @@ func (self Parameter) decode(raw json.RawMessage) (value, error) {
 }
 
 func (self Parameter) refuse(shape string, raw json.RawMessage) error {
-	return fmt.Errorf("%s must be %s, not %s", self.Name, shape, strutil.FirstLine(string(raw)))
+	return fmt.Errorf("%s must be %s, not %s", self.Name, shape, strutil.GetFirstLine(string(raw)))
 }
 
-func (self Arguments) Schema() Schema {
+func (self Arguments) GetSchema() Schema {
 	return self.schema
 }
 

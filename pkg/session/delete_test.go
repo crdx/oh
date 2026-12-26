@@ -8,12 +8,12 @@ import (
 	"crdx.org/oh/pkg/session"
 )
 
-func closedSession(t *testing.T) (string, string) {
+func storeClosedSession(t *testing.T) (string, string) {
 	t.Helper()
 
 	directory := t.TempDir()
-	writer := storedSession(t, directory)
-	name := writer.Name()
+	writer := storeSession(t, directory)
+	name := writer.GetName()
 
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
 		t.Fatal(err)
@@ -26,12 +26,12 @@ func closedSession(t *testing.T) (string, string) {
 }
 
 func TestDeletingASessionTakesTheWholeDirectory(t *testing.T) {
-	directory, name := closedSession(t)
+	directory, name := storeClosedSession(t)
 
 	if err := session.Delete(directory, name); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(session.Dir(directory, name)); !os.IsNotExist(err) {
+	if _, err := os.Stat(session.BuildDir(directory, name)); !os.IsNotExist(err) {
 		t.Errorf("expected the session directory to be gone, got %v", err)
 	}
 	if _, err := session.Read(directory, name); !errors.Is(err, session.ErrNotFound) {
@@ -41,13 +41,13 @@ func TestDeletingASessionTakesTheWholeDirectory(t *testing.T) {
 
 func TestARunningSessionCannotBeDeleted(t *testing.T) {
 	directory := t.TempDir()
-	writer := storedSession(t, directory)
+	writer := storeSession(t, directory)
 	defer func() { _ = writer.Close() }()
 
-	if err := session.Delete(directory, writer.Name()); !errors.Is(err, session.ErrInUse) {
+	if err := session.Delete(directory, writer.GetName()); !errors.Is(err, session.ErrInUse) {
 		t.Errorf("expected the open session to be refused, got %v", err)
 	}
-	if _, err := os.Stat(session.Dir(directory, writer.Name())); err != nil {
+	if _, err := os.Stat(session.BuildDir(directory, writer.GetName())); err != nil {
 		t.Errorf("expected the session to still be there, got %v", err)
 	}
 }

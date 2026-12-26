@@ -87,7 +87,7 @@ func TestPublicGrantRejectsHostTmpPathsAfterCanonicalisingAliases(t *testing.T) 
 
 func TestAnUnconfinedGrantCanNameHostTmp(t *testing.T) {
 	workspace := openTestWorkspace(t)
-	mode := caps.NewMode(caps.All())
+	mode := caps.NewMode(caps.GetAll())
 	files := file.New(workspace.GetRoot(), caps.RefuseWrite(mode))
 	access, err := shell.NewPathAccessForMode(files, mode, shell.Paths{}, true)
 	if err != nil {
@@ -135,7 +135,7 @@ func TestReadAndWriteGrantsReachTheFileTools(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if notice, found := Notice(event); !found || notice != "Granted temporary read-only access to "+directory+"." {
+	if notice, found := FormatNotice(event); !found || notice != "Granted temporary read-only access to "+directory+"." {
 		t.Errorf("got notice %q and %t", notice, found)
 	}
 	mountedRoot, name, err := files.Resolve(proof)
@@ -184,7 +184,7 @@ func TestRevokingAGrantRemovesItFromTheFileTools(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if notice, found := Notice(event); !found || notice != "Revoked temporary access to "+directory+"." {
+	if notice, found := FormatNotice(event); !found || notice != "Revoked temporary access to "+directory+"." {
 		t.Errorf("got notice %q and %t", notice, found)
 	}
 	if _, _, err := files.Resolve(directory); !errors.Is(err, file.ErrOutsideRoot) {
@@ -296,11 +296,11 @@ func TestTemporaryGrantsAcceptOnlyReadAndReadWriteAccess(t *testing.T) {
 	for _, access := range []Access{WriteAccess, ReadAccess | shell.ExecAccess} {
 		if _, err := grants.Grant(t.TempDir(), access); err == nil ||
 			!strings.Contains(err.Error(), `want some of "rw"`) {
-			t.Errorf("access %q got %v", access.Flags(), err)
+			t.Errorf("access %q got %v", access.FormatFlags(), err)
 		}
 	}
 
-	if _, err := ChangeEvent("/reference", []Grant{{
+	if _, err := BuildChangeEvent("/reference", []Grant{{
 		Path:   "/reference",
 		Access: ReadAccess | shell.ExecAccess,
 	}}); err == nil {
@@ -327,16 +327,16 @@ func TestGrantChangesAreInjectedOnce(t *testing.T) {
 func TestTheLatestCompleteEventRestoresTheGrantCollection(t *testing.T) {
 	firstPath := t.TempDir()
 	secondPath := t.TempDir()
-	first, err := ChangeEvent(firstPath, []Grant{{Path: firstPath, Access: ReadAccess}})
+	first, err := BuildChangeEvent(firstPath, []Grant{{Path: firstPath, Access: ReadAccess}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, err := ChangeEvent(secondPath, []Grant{{Path: secondPath, Access: ReadAccess | WriteAccess}})
+	second, err := BuildChangeEvent(secondPath, []Grant{{Path: secondPath, Access: ReadAccess | WriteAccess}})
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	restored, found := LastRecorded([]agent.Event{first, {Kind: Change, State: []byte("broken")}, second})
+	restored, found := FindLastRecorded([]agent.Event{first, {Kind: Change, State: []byte("broken")}, second})
 	want := []Grant{{Path: secondPath, Access: ReadAccess | WriteAccess}}
 	if !found || !reflect.DeepEqual(restored, want) {
 		t.Errorf("got %#v and %t", restored, found)

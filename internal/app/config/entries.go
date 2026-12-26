@@ -9,7 +9,7 @@ import (
 
 type entryTables map[string]reflect.Value
 
-func namedEntries(config *Config) entryTables {
+func collectNamedEntries(config *Config) entryTables {
 	tables := entryTables{}
 	value := reflect.ValueOf(config).Elem()
 	for index := range value.NumField() {
@@ -48,7 +48,7 @@ func mergeNamedEntries(config *Config, previousEntries entryTables, data []byte)
 		return err
 	}
 
-	tables := namedEntries(config)
+	tables := collectNamedEntries(config)
 	for name, primitive := range document {
 		previousTable, isNamedEntries := previousEntries[name]
 		if !isNamedEntries || previousTable.IsNil() {

@@ -14,9 +14,9 @@ import (
 )
 
 func (self Label) WithHostPathAliases(roots link.Roots) Label {
-	self.Subject = hostPathPrefix(self.Subject, roots)
-	self.Qualifier = hostPathPrefix(self.Qualifier, roots)
-	self.Emphasis.Source = hostPathPrefix(self.Emphasis.Source, roots)
+	self.Subject = resolveHostPathPrefix(self.Subject, roots)
+	self.Qualifier = resolveHostPathPrefix(self.Qualifier, roots)
+	self.Emphasis.Source = resolveHostPathPrefix(self.Emphasis.Source, roots)
 	self.Continuation = slices.Clone(self.Continuation)
 	for i := range self.Continuation {
 		self.Continuation[i] = self.Continuation[i].WithHostPathAliases(roots)
@@ -25,7 +25,7 @@ func (self Label) WithHostPathAliases(roots link.Roots) Label {
 	return self
 }
 
-func hostPathPrefix(value string, roots link.Roots) string {
+func resolveHostPathPrefix(value string, roots link.Roots) string {
 	if roots.Scratch == "" {
 		return value
 	}

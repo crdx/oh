@@ -24,7 +24,7 @@ type Prompt struct {
 }
 
 func ForLookup(query string) Prompt {
-	return Prompt{Key: toolKey("lookup"), Label: tr.LookupQuestion, Detail: query}
+	return Prompt{Key: formatToolKey("lookup"), Label: tr.LookupQuestion, Detail: query}
 }
 
 func ForFetch(address string, host string, port string) Prompt {
@@ -52,23 +52,23 @@ func forDestination(host string, port string) Prompt {
 
 func ForTool(name string, request protocol.Approval) Prompt {
 	return Prompt{
-		Key:    toolKey(name),
+		Key:    formatToolKey(name),
 		Label:  cmp.Or(strutil.Flatten(request.Question), fmt.Sprintf(tr.CustomToolQuestion, name)),
-		Detail: strings.Trim(strutil.PrintableLines(request.Text), " \n"),
+		Detail: strings.Trim(strutil.MakeLinesPrintable(request.Text), " \n"),
 		Fields: request.Fields,
 	}
 }
 
-func toolKey(name string) string { return "tool:" + name }
+func formatToolKey(name string) string { return "tool:" + name }
 
-func (self Prompt) choices() []Choice {
+func (self Prompt) listChoices() []Choice {
 	if self.Key == "" {
 		return []Choice{Deny, Allow}
 	}
 	return []Choice{Deny, Allow, AllowForMinutes, AllowForSession}
 }
 
-func (self Prompt) values() map[string]string {
+func (self Prompt) collectValues() map[string]string {
 	values := make(map[string]string, len(self.Fields))
 	for _, field := range self.Fields {
 		values[field.Name] = field.Value

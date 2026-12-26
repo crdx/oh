@@ -66,12 +66,12 @@ func Follow(output io.Reader, input io.Writer, host Host) Outcome {
 			outcome.Violation = fmt.Errorf(NotAMessage, Excerpt(line))
 			return outcome
 		}
-		switch message.Type() {
+		switch message.GetType() {
 		case TypeGoodbye:
 			if !outcome.IsFinished {
 				outcome.IsFinished = true
-				outcome.Text = message.String(KeyText)
-				outcome.Failure = message.String(KeyError)
+				outcome.Text = message.GetString(KeyText)
+				outcome.Failure = message.GetString(KeyError)
 			}
 		case TypeFrame, TypeAnimation:
 			if outcome.Violation = drawPicture(message, host.Draw); outcome.Violation != nil {
@@ -95,14 +95,14 @@ func drawPicture(message Message, draw func(picture Picture) error) error {
 		return errors.New(NoRoomForFrames)
 	}
 	readPicture := readStill
-	if message.Type() == TypeAnimation {
+	if message.GetType() == TypeAnimation {
 		readPicture = readAnimation
 	}
 	picture, err := readPicture(message)
 	if err != nil {
-		return fmt.Errorf("%s: %w", message.Type(), err)
+		return fmt.Errorf("%s: %w", message.GetType(), err)
 	}
-	picture.Title = message.String(KeyTitle)
+	picture.Title = message.GetString(KeyTitle)
 	return draw(picture)
 }
 

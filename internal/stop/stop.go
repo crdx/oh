@@ -22,8 +22,8 @@ type stopError struct {
 
 func (self stopError) Error() string { return self.sentence }
 
-func (self stopError) Reason() string { return self.reason }
-func (self stopError) Unwrap() error  { return self.cause }
+func (self stopError) GetReason() string { return self.reason }
+func (self stopError) Unwrap() error     { return self.cause }
 
 func Because(sentence string) error {
 	return stopError{sentence: sentence, cause: context.Canceled}
@@ -33,7 +33,7 @@ func BecauseOf(sentence string, cause error) error {
 	return stopError{sentence: sentence, cause: cause}
 }
 
-func Sentence(ctx context.Context) string {
+func GetSentence(ctx context.Context) string {
 	if why, ok := errors.AsType[stopError](context.Cause(ctx)); ok {
 		return why.sentence
 	}
@@ -41,15 +41,15 @@ func Sentence(ctx context.Context) string {
 	return ""
 }
 
-func Phrase(ctx context.Context) string {
-	if sentence := Sentence(ctx); sentence != "" {
+func FormatPhrase(ctx context.Context) string {
+	if sentence := GetSentence(ctx); sentence != "" {
 		return " (" + sentence + ")"
 	}
 
 	return ""
 }
 
-func Error(ctx context.Context, subject string) error {
+func BuildError(ctx context.Context, subject string) error {
 	subject = strutil.Capitalise(subject)
 	if subject == "" {
 		subject = "The tool call"
@@ -59,12 +59,12 @@ func Error(ctx context.Context, subject string) error {
 		return stopError{sentence: subject + " stopped (" + limitReachedReason + ")", reason: limitReachedReason, cause: context.DeadlineExceeded}
 	}
 
-	return stopError{sentence: subject + " stopped" + Phrase(ctx), reason: Sentence(ctx), cause: context.Canceled}
+	return stopError{sentence: subject + " stopped" + FormatPhrase(ctx), reason: GetSentence(ctx), cause: context.Canceled}
 }
 
-func ErrorFrom(ctx context.Context, subject string, err error) error {
+func BuildErrorFrom(ctx context.Context, subject string, err error) error {
 	if err != nil && ctx.Err() != nil {
-		return Error(ctx, subject)
+		return BuildError(ctx, subject)
 	}
 
 	return err
@@ -75,7 +75,7 @@ func NotRun(ctx context.Context) error {
 		return stopError{sentence: notRunSentence + " (" + limitElapsedReason + ")", reason: limitElapsedReason, cause: context.DeadlineExceeded}
 	}
 
-	return stopError{sentence: notRunSentence + Phrase(ctx), reason: Sentence(ctx), cause: context.Canceled}
+	return stopError{sentence: notRunSentence + FormatPhrase(ctx), reason: GetSentence(ctx), cause: context.Canceled}
 }
 
 func NotRunFrom(ctx context.Context, err error) error {

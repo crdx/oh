@@ -31,19 +31,19 @@ func TestStreamLifecycle(t *testing.T) {
 	}}
 	stream := Start(agent.New("", provider, nil), "begin", Timing{}, agent.Reminder{})
 	var events []Event
-	for event := range stream.Events() {
+	for event := range stream.GetEvents() {
 		events = append(events, event)
 	}
-	if len(events) == 0 || !stream.Running() {
+	if len(events) == 0 || !stream.IsRunning() {
 		t.Fatal("stream did not deliver while running")
 	}
 	finishedAt := time.Now()
 	stream.MarkFinished(finishedAt)
-	if _, known := stream.Timing(); !known {
+	if _, known := stream.GetTiming(); !known {
 		t.Error("timing was lost when the turn finished")
 	}
 	stream.Finish()
-	if stream.Running() || stream.Events() != nil {
+	if stream.IsRunning() || stream.GetEvents() != nil {
 		t.Error("stream remained active")
 	}
 }
@@ -56,16 +56,16 @@ func TestInterruptReachesProvider(t *testing.T) {
 		}}
 		stream := Start(agent.New("", provider, nil), "begin", Timing{}, agent.Reminder{})
 		synctest.Wait()
-		if !stream.Interrupt(stop.Because("user pressed escape")) || !stream.Cancelled() {
+		if !stream.Interrupt(stop.Because("user pressed escape")) || !stream.IsCancelled() {
 			t.Fatal("stream was not interrupted")
 		}
-		if stream.Reason() == nil || stream.Reason().Error() != "user pressed escape" {
-			t.Errorf("got reason %v, want the one it was interrupted with", stream.Reason())
+		if stream.GetReason() == nil || stream.GetReason().Error() != "user pressed escape" {
+			t.Errorf("got reason %v, want the one it was interrupted with", stream.GetReason())
 		}
-		for event := range stream.Events() {
+		for event := range stream.GetEvents() {
 			stream.Observe(event)
 		}
-		if stream.Error() == nil {
+		if stream.GetError() == nil {
 			t.Error("terminal cancellation error was lost")
 		}
 	})
@@ -75,7 +75,7 @@ func TestObserveAndExternalState(t *testing.T) {
 	terminalError := errors.New("failed")
 	startedAt := time.Now().Add(-time.Second)
 	stream := Adopt(nil, func(error) {}, State{Running: true, StartedAt: startedAt})
-	if stream.Observe(Event{Err: terminalError}) || !errors.Is(stream.Error(), terminalError) {
+	if stream.Observe(Event{Err: terminalError}) || !errors.Is(stream.GetError(), terminalError) {
 		t.Error("error was not retained")
 	}
 	if !stream.Observe(Event{Update: agent.Update{}}) {
@@ -93,7 +93,7 @@ func TestTimingRetainsTheInactiveTurnAndCountsUpTheActiveTurn(t *testing.T) {
 		})
 
 		time.Sleep(30 * time.Second)
-		if timing, known := stream.Timing(); !known || timing != (Timing{UserTurn: 12 * time.Minute, ModelTurn: 30 * time.Second}) {
+		if timing, known := stream.GetTiming(); !known || timing != (Timing{UserTurn: 12 * time.Minute, ModelTurn: 30 * time.Second}) {
 			t.Errorf("got timing %+v, known=%v while model turn was active", timing, known)
 		}
 
@@ -101,7 +101,7 @@ func TestTimingRetainsTheInactiveTurnAndCountsUpTheActiveTurn(t *testing.T) {
 		stream.Finish()
 
 		time.Sleep(5 * time.Second)
-		if timing, known := stream.Timing(); !known || timing != (Timing{UserTurn: 5 * time.Second, ModelTurn: 30 * time.Second}) {
+		if timing, known := stream.GetTiming(); !known || timing != (Timing{UserTurn: 5 * time.Second, ModelTurn: 30 * time.Second}) {
 			t.Errorf("got timing %+v, known=%v while user turn was active", timing, known)
 		}
 	})
@@ -109,10 +109,10 @@ func TestTimingRetainsTheInactiveTurnAndCountsUpTheActiveTurn(t *testing.T) {
 
 func TestAbsentStreamIsIdle(t *testing.T) {
 	var stream *Stream
-	if stream.Running() || stream.Cancelled() || stream.Error() != nil || stream.Events() != nil {
+	if stream.IsRunning() || stream.IsCancelled() || stream.GetError() != nil || stream.GetEvents() != nil {
 		t.Error("absent stream is active")
 	}
-	if _, known := stream.Timing(); known {
+	if _, known := stream.GetTiming(); known {
 		t.Error("absent stream has timing")
 	}
 }

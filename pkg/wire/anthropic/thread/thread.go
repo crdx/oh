@@ -162,7 +162,7 @@ func (self *Thread) create(conversation Conversation) Attempt {
 }
 
 func (self *Thread) recover(attempt Attempt, conversation Conversation, err error) (Attempt, bool) {
-	switch errorCode(err) {
+	switch extractErrorCode(err) {
 	case Unsupported:
 		self.turnOff()
 
@@ -205,14 +205,14 @@ func (self *Thread) advance(attempt Attempt, conversation Conversation, reply Re
 		self.earlyLosses = 0
 	}
 
-	self.answeredAt = util.WallClock(self.now())
+	self.answeredAt = util.StripMonotonic(self.now())
 	self.previousID = reply.ID
 	self.fingerprint = conversation.Fingerprint
 	self.conversation = append(slices.Clone(conversation.Messages), reply.Answer)
 }
 
 func (self *Thread) hasExpired() bool {
-	return util.WallClock(self.now()).Sub(self.answeredAt) >= Lifetime
+	return util.StripMonotonic(self.now()).Sub(self.answeredAt) >= Lifetime
 }
 
 func (self *Thread) turnOff() {
@@ -246,7 +246,7 @@ func isRejected(err error) bool {
 	return errors.As(err, &refusedRequest) && refusedRequest.Status == http.StatusBadRequest
 }
 
-func errorCode(err error) string {
+func extractErrorCode(err error) string {
 	var refusedRequest *req.StatusError
 	if !errors.As(err, &refusedRequest) {
 		return ""

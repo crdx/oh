@@ -59,16 +59,16 @@ func shellRowTool() tool.Tool {
 }
 
 func withOptionalIntent(subject tool.Tool) tool.Tool {
-	schema := append(tool.Schema{}, subject.Schema()...)
+	schema := append(tool.Schema{}, subject.GetSchema()...)
 	for index, parameter := range schema {
 		if parameter.Name == "intent" {
-			schema[index] = parameter.Optional()
+			schema[index] = parameter.MakeOptional()
 		}
 	}
 
 	return tool.WithSnapshot(subject, tool.Snapshot{
-		Definition: tool.Definition{Name: subject.Name(), Description: subject.Description(), Schema: schema},
-		Revision:   subject.Revision(),
+		Definition: tool.Definition{Name: subject.GetName(), Description: subject.GetDescription(), Schema: schema},
+		Revision:   subject.GetRevision(),
 	})
 }
 
@@ -81,7 +81,7 @@ func callRowTools(t *testing.T, isFrozen bool, isBackgroundable bool) func(strin
 	manager := tasks.New(context.Background())
 	t.Cleanup(manager.Close)
 	if isBackgroundable {
-		shellTool = async.Tool(shellTool, manager, async.Options{
+		shellTool = async.WrapTool(shellTool, manager, async.Options{
 			PublishPort: func(context.Context, uint16, string) (string, error) {
 				return "forwarded", nil
 			},
@@ -322,7 +322,7 @@ func drawCallRows(t *testing.T, item callRowCase, columns int, isStored bool) st
 
 func drawRunningCallRow(t *testing.T, made callRowCall, columns int) string {
 	t.Helper()
-	label := call.LabelFor(
+	label := call.BuildLabel(
 		agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: made.name, Arguments: made.arguments},
 		callRowTools(t, false, false),
 		nil,
@@ -330,7 +330,7 @@ func drawRunningCallRow(t *testing.T, made callRowCall, columns int) string {
 	block := dynamic.NewBlock(func() {})
 	block.Add(label, label.TimeLimit)
 
-	return strings.Join(block.Rows(columns), "\n")
+	return strings.Join(block.RenderRows(columns), "\n")
 }
 
 func runningCallRows() []callRowCase {
@@ -362,9 +362,9 @@ func TestGoldenEveryShellAndJobRowIsDrawnAsBefore(t *testing.T) {
 	}, runningCallRows())
 
 	golden.Assert(t, "call-rows.ansi", settled)
-	golden.Assert(t, "call-rows.txt", style.Plain(settled))
+	golden.Assert(t, "call-rows.txt", style.Strip(settled))
 	golden.Assert(t, "running-call-rows.ansi", running)
-	golden.Assert(t, "running-call-rows.txt", style.Plain(running))
+	golden.Assert(t, "running-call-rows.txt", style.Strip(running))
 }
 
 func TestGoldenAStoredCallIsDrawnAsItWasLive(t *testing.T) {
@@ -373,7 +373,7 @@ func TestGoldenAStoredCallIsDrawnAsItWasLive(t *testing.T) {
 			live := drawCallRows(t, item, columns, false)
 			stored := drawCallRows(t, item, columns, true)
 			if live != stored {
-				t.Errorf("%s at %d columns:\n--- live ---\n%s\n--- stored ---\n%s", item.title, columns, style.Plain(live), style.Plain(stored))
+				t.Errorf("%s at %d columns:\n--- live ---\n%s\n--- stored ---\n%s", item.title, columns, style.Strip(live), style.Strip(stored))
 			}
 		}
 	}

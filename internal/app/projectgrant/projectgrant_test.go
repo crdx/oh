@@ -95,9 +95,9 @@ func (self *fixture) draw(prompt approval.Prompt) {
 	defer control.Open()()
 
 	go func() { _ = control.Broker.Ask(self.t.Context(), permission.Setting{}, prompt) }()
-	<-control.Changes()
+	<-control.GetChanges()
 	control.Refresh(true)
-	for _, row := range append(control.Rows(72), "") {
+	for _, row := range append(control.RenderRows(72), "") {
 		self.screen.WriteString(row)
 		self.screen.WriteString("\n")
 	}
@@ -135,8 +135,8 @@ func (self *fixture) review(options Options) shell.Paths {
 func requirePaths(t *testing.T, got shell.Paths, want shell.Paths) {
 	t.Helper()
 
-	for i, list := range shell.GrantLists(&got) {
-		wantPaths := *shell.GrantLists(&want)[i].Paths
+	for i, list := range shell.GetGrantLists(&got) {
+		wantPaths := *shell.GetGrantLists(&want)[i].Paths
 		if len(*list.Paths)+len(wantPaths) > 0 && !reflect.DeepEqual(*list.Paths, wantPaths) {
 			t.Errorf("got %s %v, want %v", list.Kind, *list.Paths, wantPaths)
 		}
@@ -168,7 +168,7 @@ func TestGoldenTheApprovalQuestion(t *testing.T) {
 	self.answer(requested, false)
 	self.screen.WriteString("--- with nobody to ask ---\n")
 	self.startUnattended(requested)
-	self.screen.WriteString(style.Plain(self.warnings.String()))
+	self.screen.WriteString(style.Strip(self.warnings.String()))
 
 	golden.Assert(t, "question.screen", self.screen.String())
 }

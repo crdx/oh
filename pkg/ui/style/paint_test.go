@@ -109,7 +109,7 @@ func TestASequenceCarriesNothingButItsOwnParameters(t *testing.T) {
 		}
 
 		for _, layer := range []string{foregroundLayer, backgroundLayer} {
-			sequence := paintSequence(value, layer)
+			sequence := buildPaintSequence(value, layer)
 			if strings.Trim(sequence, "0123456789;:") != "" {
 				t.Errorf("%q drew %q, which is not a parameter list", written, sequence)
 			}
@@ -128,7 +128,7 @@ func TestEveryDecorationIsDrawnOnTopOfEveryOther(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got, want := foregroundSequence(value), "1;2;3;4;5;7;8;9;53;38;2;1;2;3"; got != want {
+	if got, want := buildForegroundSequence(value), "1;2;3;4;5;7;8;9;53;38;2;1;2;3"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -166,7 +166,7 @@ func TestEveryThemeKeyIsCompiledWithItsDecorations(t *testing.T) {
 }
 
 func TestEveryThemeKeyCanBeWrittenInAConfig(t *testing.T) {
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 
 	for name, palette := range map[string]*Palette{
 		"dark":       &theme.Dark,
@@ -189,34 +189,34 @@ func TestEveryThemeKeyCanBeWrittenInAConfig(t *testing.T) {
 }
 
 func TestAKeySetInCodeIsReadWithoutBeingNormalisedFirst(t *testing.T) {
-	if got, want := foregroundSequence("default italic"), italicCode; got != want {
+	if got, want := buildForegroundSequence("default italic"), italicCode; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
 func TestAKeyNobodyCouldReadPaintsNothingRatherThanRubbish(t *testing.T) {
-	if got := foregroundSequence("chartreuse"); got != "" {
+	if got := buildForegroundSequence("chartreuse"); got != "" {
 		t.Errorf("got %q, want nothing painted", got)
 	}
 }
 
 func TestAKeyWithoutAColourStillReportsTheGraphicColourItFallsBackTo(t *testing.T) {
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Dark.Dim = "italic"
 	t.Cleanup(ApplyTheme(theme))
 
-	fallback, _ := colour(string(DefaultTheme().Dark.Dim))
-	if got := DimColour(); got != fallback {
+	fallback, _ := parseColour(string(GetDefaultTheme().Dark.Dim))
+	if got := GetDimColour(); got != fallback {
 		t.Errorf("got %v, want the default dim %v", got, fallback)
 	}
 }
 
 func TestAKeyNamingAColourReportsThatColourWhateverItsDecorations(t *testing.T) {
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Dark.Danger = "underline:curly #010203 blink"
 	t.Cleanup(ApplyTheme(theme))
 
-	if got, want := FailureColour(), (color.RGBA{R: 1, G: 2, B: 3, A: 0xff}); got != want {
+	if got, want := GetFailureColour(), (color.RGBA{R: 1, G: 2, B: 3, A: 0xff}); got != want {
 		t.Errorf("got %v, want %v", got, want)
 	}
 }
@@ -242,7 +242,7 @@ func TestAThemeKeyCarriesItsDecorationsBesideItsColour(t *testing.T) {
 
 	enableColor(t)
 
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Dark.Accent = value
 	t.Cleanup(ApplyTheme(theme))
 
@@ -262,7 +262,7 @@ func TestAThemeKeyCanBeDecoratedWithoutNamingAColour(t *testing.T) {
 
 	enableColor(t)
 
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Dark.Text = value
 	t.Cleanup(ApplyTheme(theme))
 
@@ -274,7 +274,7 @@ func TestAThemeKeyCanBeDecoratedWithoutNamingAColour(t *testing.T) {
 func TestABackgroundKeyCarriesItsDecorationsToo(t *testing.T) {
 	enableColor(t)
 
-	theme := DefaultTheme()
+	theme := GetDefaultTheme()
 	theme.Dark.UserBackground = "#040506 italic"
 	t.Cleanup(ApplyTheme(theme))
 
@@ -299,7 +299,7 @@ func TestEveryDecorationHasItsOwnCode(t *testing.T) {
 		if err := value.UnmarshalText([]byte(word)); err != nil {
 			t.Fatalf("%s: %v", word, err)
 		}
-		if got := foregroundSequence(value); got != want {
+		if got := buildForegroundSequence(value); got != want {
 			t.Errorf("%s drew %q, want %q", word, got, want)
 		}
 	}
@@ -319,7 +319,7 @@ func TestAnUnderlineTakesAShapeAndAColourOfItsOwn(t *testing.T) {
 		if err := value.UnmarshalText([]byte(written)); err != nil {
 			t.Fatalf("%s: %v", written, err)
 		}
-		if got := foregroundSequence(value); got != want {
+		if got := buildForegroundSequence(value); got != want {
 			t.Errorf("%s drew %q, want %q", written, got, want)
 		}
 	}
@@ -331,10 +331,10 @@ func TestDecorationsAreDrawnInTheOrderTheTerminalReadsThem(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got, want := foregroundSequence(value), "1;4:3;53;38;2;1;2;3"; got != want {
+	if got, want := buildForegroundSequence(value), "1;4:3;53;38;2;1;2;3"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	if got, want := backgroundSequence(value), "1;4:3;53;48;2;1;2;3"; got != want {
+	if got, want := buildBackgroundSequence(value), "1;4:3;53;48;2;1;2;3"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

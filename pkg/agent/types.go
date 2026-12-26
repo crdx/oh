@@ -65,7 +65,7 @@ const (
 	representativeOutputTokens = 467
 )
 
-func (self TokenPrices) EstimatedRequestCost() float64 {
+func (self TokenPrices) EstimateRequestCost() float64 {
 	readPrice := self.CacheRead
 	if readPrice <= 0 {
 		readPrice = self.Input
@@ -82,7 +82,7 @@ func (self TokenPrices) EstimatedRequestCost() float64 {
 }
 
 type Lister interface {
-	Models(context context.Context) ([]Model, error)
+	ListModels(context context.Context) ([]Model, error)
 }
 
 type UsageWindow struct {
@@ -94,12 +94,12 @@ type UsageWindow struct {
 }
 
 type ContextWindowReporter interface {
-	ContextWindow(ctx context.Context) (int, error)
+	FetchContextWindow(ctx context.Context) (int, error)
 }
 
 type UsageReporter interface {
 	IsAvailable() bool
-	UsageWindows(context context.Context) ([]UsageWindow, error)
+	ReportUsageWindows(context context.Context) ([]UsageWindow, error)
 }
 
 type UsageAvailability int
@@ -133,7 +133,7 @@ func (self *UsageLimitError) Unwrap() error {
 	return self.Cause
 }
 
-func (*UsageLimitError) Retriable() bool {
+func (*UsageLimitError) CanRetry() bool {
 	return false
 }
 
@@ -214,7 +214,7 @@ type TitleState struct {
 	Title string `json:"title"`
 }
 
-func TitleFromEvent(event Event) (string, bool) {
+func ParseTitle(event Event) (string, bool) {
 	if event.Kind != StateChangeEvent || event.Name != TitleStateKey {
 		return "", false
 	}
@@ -230,20 +230,20 @@ func TitleFromEvent(event Event) (string, bool) {
 type Retriable interface {
 	error
 
-	Retriable() bool
+	CanRetry() bool
 	RetryAfter() time.Duration
 }
 
 type Resumable interface {
 	error
 
-	Resumable() bool
+	IsResumable() bool
 }
 
 type CallFaulted interface {
 	error
 
-	FaultedCall() ToolCall
+	GetFaultedCall() ToolCall
 }
 
 type FallbackRendering struct {
@@ -261,7 +261,7 @@ type FallbackRendering struct {
 }
 
 func (self *FallbackRendering) Describe(toolCall tool.ToolCall) {
-	self.SetRendering(toolCall.Rendering())
+	self.SetRendering(toolCall.GetRendering())
 }
 
 func (self *FallbackRendering) SetRendering(rendering tool.CallRendering) {

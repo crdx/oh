@@ -48,7 +48,7 @@ func (self fittingSegment) Render(segment.Context) string {
 	return self[0]
 }
 
-func (self fittingSegment) Ladder(segment.Context) []string {
+func (self fittingSegment) BuildLadder(segment.Context) []string {
 	return self
 }
 
@@ -60,7 +60,7 @@ func TestTheFastModeSegmentIsRegisteredWithTheCurrentSelection(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		got := style.Plain(builtSegment.Render(segment.Context{}))
+		got := style.Strip(builtSegment.Render(segment.Context{}))
 		if isFast && got != "⚡" || !isFast && got != "·" {
 			t.Errorf("fast=%t drew %q", isFast, got)
 		}
@@ -83,11 +83,11 @@ func TestInfoDrawsEveryAvailableNonemptySegmentAndSummarisesTheEmptyOnes(t *test
 		},
 	})
 
-	info, err := configuration.Info(segment.Context{})
+	info, err := configuration.BuildInfo(segment.Context{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := strutil.VisibleEscapes(strings.Join(document.Content{Body: document.Sections(info)}.Rows(0), "\n")) + "\n"
+	got := strutil.ShowEscapes(strings.Join(document.Content{Body: document.BuildSections(info)}.RenderRows(0), "\n")) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "info.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -122,12 +122,12 @@ func TestDetailIsShedFromTheRightBeforeAnySegmentIsDroppedFromTheLeft(t *testing
 		{cells: 1, want: ""},
 	} {
 		got := drawBarWithin(layout, test.cells)
-		if style.Plain(got) != test.want || style.Width(got) > test.cells {
+		if style.Strip(got) != test.want || style.MeasureWidth(got) > test.cells {
 			t.Errorf(
 				"%d cells drew %q at width %d, want %q",
 				test.cells,
-				style.Plain(got),
-				style.Width(got),
+				style.Strip(got),
+				style.MeasureWidth(got),
 				test.want,
 			)
 		}
@@ -142,13 +142,13 @@ func TestAnUnboundedPositionDrawsTheRichestRungOfEverySegment(t *testing.T) {
 		},
 	}
 
-	if got := style.Plain(newFittingPosition(layout[segment.TopLeft], segment.Context{}).text()); got != "alpha ─ bravo" {
+	if got := style.Strip(newFittingPosition(layout[segment.TopLeft], segment.Context{}).joinText()); got != "alpha ─ bravo" {
 		t.Errorf("got %q", got)
 	}
 }
 
 func TestTheSegmentSeparatorFollowsTheActiveTheme(t *testing.T) {
-	theme := style.DefaultTheme()
+	theme := style.GetDefaultTheme()
 	theme.Dark.Dim = "#010203"
 	restoreTheme := style.ApplyTheme(theme)
 	defer restoreTheme()
@@ -160,7 +160,7 @@ func TestTheSegmentSeparatorFollowsTheActiveTheme(t *testing.T) {
 		},
 	}
 
-	got := newFittingPosition(layout[segment.TopLeft], segment.Context{}).text()
+	got := newFittingPosition(layout[segment.TopLeft], segment.Context{}).joinText()
 	if want := " " + style.Dim("─") + " "; !strings.Contains(got, want) {
 		t.Errorf("got %q, want the separator drawn as %q", got, want)
 	}
@@ -229,11 +229,11 @@ func TestInfoLeavesTheStylingOfEveryRealSegmentToTheSegment(t *testing.T) {
 	}, func() time.Time { return drawnAt })
 	configuration := NewConfiguration(registry, segment.Layout{})
 
-	info, err := configuration.Info(segment.Context{})
+	info, err := configuration.BuildInfo(segment.Context{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := strutil.VisibleEscapes(strings.Join(document.Content{Body: document.Sections(info)}.Rows(0), "\n")) + "\n"
+	got := strutil.ShowEscapes(strings.Join(document.Content{Body: document.BuildSections(info)}.RenderRows(0), "\n")) + "\n"
 	want, err := os.ReadFile(filepath.Join("testdata", "info-segments.ansi"))
 	if err != nil {
 		t.Fatal(err)
@@ -263,7 +263,7 @@ func TestImportantSegmentsKeepTheirDetailUntilOrdinarySegmentsDisappear(t *testi
 			{cells: 8, want: "imp"},
 			{cells: 2, want: ""},
 		} {
-			if got := style.Plain(drawBarWithin(layout, test.cells)); got != test.want {
+			if got := style.Strip(drawBarWithin(layout, test.cells)); got != test.want {
 				t.Errorf("important at %d in %d cells: got %q, want %q", importantAt, test.cells, got, test.want)
 			}
 		}
@@ -362,11 +362,11 @@ func TestInfoReusesSegmentsOutsideTheBarAndRefreshesTheirValues(t *testing.T) {
 	}, nil)
 	check := func(want string, count int) {
 		t.Helper()
-		fields, err := configuration.Info(segment.Context{})
+		fields, err := configuration.BuildInfo(segment.Context{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := style.Plain(strings.Join(document.Content{Body: document.Sections(fields)}.Rows(0), "\n"))
+		got := style.Strip(strings.Join(document.Content{Body: document.BuildSections(fields)}.RenderRows(0), "\n"))
 		if !strings.Contains(got, want) || instances != count {
 			t.Fatalf("got %q after %d creations, want %q after %d", got, instances, want, count)
 		}
@@ -393,11 +393,11 @@ func TestInfoFollowsTheSpinnerWithOrWithoutABarEntry(t *testing.T) {
 	configuration := NewConfiguration(registry, nil)
 	check := func(want string) {
 		t.Helper()
-		fields, err := configuration.Info(segment.Context{})
+		fields, err := configuration.BuildInfo(segment.Context{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := strings.Join((document.Content{Body: document.Sections(fields)}).Rows(0), "\n"); got != style.Info(activitySpinnerSegment)+"  "+want {
+		if got := strings.Join((document.Content{Body: document.BuildSections(fields)}).RenderRows(0), "\n"); got != style.Info(activitySpinnerSegment)+"  "+want {
 			t.Fatalf("got %q, want the spinner with value %q", got, want)
 		}
 	}

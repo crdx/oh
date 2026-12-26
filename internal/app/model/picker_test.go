@@ -15,7 +15,7 @@ import (
 )
 
 func TestTheEffortsOfferedRunFromLeastToMost(t *testing.T) {
-	got := orderedEfforts([]string{"high", "none", "medium", "low"})
+	got := orderEfforts([]string{"high", "none", "medium", "low"})
 	want := []string{"none", "low", "medium", "high"}
 
 	if !slices.Equal(got, want) {
@@ -24,7 +24,7 @@ func TestTheEffortsOfferedRunFromLeastToMost(t *testing.T) {
 }
 
 func TestAModelIsOfferedAtTheEffortNearestTheOneWanted(t *testing.T) {
-	offers := offered([]Choice{
+	offers := offerModels([]Choice{
 		{Provider: "codex", ID: "gpt-5.3-codex", EffortLevels: []string{"xhigh", "low", "medium"}},
 		{Provider: "ollama", ID: "qwen3-coder:30b", EffortLevels: []string{"none"}},
 		{Provider: "ollama", ID: "unlevelled", EffortLevels: []string{"whatever"}},
@@ -74,7 +74,7 @@ func TestFreeGoModelsCarryZeroPricesWithoutMakingUnquotedModelsFree(t *testing.T
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			prices := offered([]Choice{test.choice}, Defaults{})[0].Prices
+			prices := offerModels([]Choice{test.choice}, Defaults{})[0].Prices
 			if test.want == nil {
 				if prices != nil {
 					t.Errorf("an unknown price became %+v", *prices)
@@ -117,7 +117,7 @@ func TestListingPricesOnlyANamedFreeGoModelAtNothing(t *testing.T) {
 
 func TestAModelTakingNoEffortIsOfferedWithoutOne(t *testing.T) {
 	for _, defaults := range []Defaults{{}, {Effort: "high"}, {Effort: "max", IsFast: true}} {
-		offers := offered([]Choice{{Provider: OpencodeGoProvider, ID: "minimax-m3"}}, defaults)
+		offers := offerModels([]Choice{{Provider: OpencodeGoProvider, ID: "minimax-m3"}}, defaults)
 
 		if offers[0].Effort != (picker.Effort{}) || len(offers[0].EffortLevels) != 0 {
 			t.Errorf("with %+v: expected no effort at all, got %q of %v", defaults, offers[0].Effort, offers[0].EffortLevels)
@@ -126,7 +126,7 @@ func TestAModelTakingNoEffortIsOfferedWithoutOne(t *testing.T) {
 }
 
 func TestOnlyAProviderWithFastModeOffersItBesideEachEffort(t *testing.T) {
-	offers := offered([]Choice{
+	offers := offerModels([]Choice{
 		{Provider: CodexProvider, ID: "gpt-5.6-sol", EffortLevels: []string{"low", "high"}},
 		{Provider: AnthropicProvider, ID: "claude-opus-5", EffortLevels: []string{"low", "high"}},
 	}, Defaults{Effort: "high"})
@@ -165,7 +165,7 @@ func TestOnlyAnUnselectedModelOpensThePicker(t *testing.T) {
 }
 
 func TestNothingCanBeChosenWhenNoModelsAreKnown(t *testing.T) {
-	if _, err := Choose(t.TempDir()+"/models.json", money.Dollar(), everyoneSignedIn, nil, Defaults{}, nil); err == nil {
+	if _, err := Choose(t.TempDir()+"/models.json", money.BuildDollar(), everyoneSignedIn, nil, Defaults{}, nil); err == nil {
 		t.Error("expected the empty model list to be refused")
 	}
 }
@@ -173,14 +173,14 @@ func TestNothingCanBeChosenWhenNoModelsAreKnown(t *testing.T) {
 func TestThePickerRefusesToOpenWhereNoProviderIsSignedIntoAtAll(t *testing.T) {
 	path := writeChoosableModels(t)
 
-	_, err := Choose(path, money.Dollar(), func(string) bool { return false }, nil, Defaults{}, nil)
+	_, err := Choose(path, money.BuildDollar(), func(string) bool { return false }, nil, Defaults{}, nil)
 	if !errors.Is(err, ErrNotLoggedIn) {
 		t.Errorf("expected the picker to advise signing in, got %v", err)
 	}
 }
 
 func TestOnlyTheModelsOfASignedIntoProviderAreOffered(t *testing.T) {
-	choices := signedInto([]Choice{
+	choices := filterSignedIn([]Choice{
 		{Provider: CodexProvider, ID: "gpt-5.6-sol"},
 		{Provider: AnthropicProvider, ID: "claude-opus-5"},
 		{Provider: OllamaProvider, ID: "qwen3.8:27b"},

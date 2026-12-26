@@ -13,20 +13,20 @@ func isTable(node any) bool {
 	return is
 }
 
-func (self *renderer) extensionBlock(node any) bool {
+func (self *renderer) renderExtensionBlock(node any) bool {
 	table, is := node.(*ast.Table)
 	if !is {
 		return false
 	}
 
-	self.add(self.table(table)...)
+	self.add(self.renderTable(table)...)
 	return true
 }
 
-func (self *renderer) extensionInline(node any) (string, bool) {
+func (self *renderer) renderExtensionInline(node any) (string, bool) {
 	switch node := node.(type) {
 	case *ast.Strikethrough:
-		return over(col.Strikethrough, self.inline(node)), true
+		return over(col.Strikethrough, self.renderInline(node)), true
 
 	case *ast.TaskCheckBox:
 		if node.IsChecked {

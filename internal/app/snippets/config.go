@@ -143,7 +143,7 @@ func (self *Definition) validate() error {
 	}
 }
 
-func (self *Definition) subject(name string) string {
+func (self *Definition) formatSubject(name string) string {
 	if self.File == "" {
 		return name
 	}

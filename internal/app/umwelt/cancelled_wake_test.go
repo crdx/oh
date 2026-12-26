@@ -27,15 +27,15 @@ func wakingNotices() map[string]func(*App) {
 	return map[string]func(*App){
 		"task": func(self *App) {
 			self.tasksDoWake = true
-			self.taskEnded(endedTaskConclusion())
+			self.onTaskEnd(endedTaskConclusion())
 		},
 		"subagent completion": func(self *App) {
-			self.subagentEvent(finished("tame-adder", "The tests passed."))
+			self.onSubagentEvent(finished("tame-adder", "The tests passed."))
 			self.children.deliveryAt = self.getNow()
 			self.deliverChildCompletions()
 		},
 		"subagent message": func(self *App) {
-			self.subagentEvent(subagentrecord.ReceivedEvent("tame-adder", "The tests are running."))
+			self.onSubagentEvent(subagentrecord.BuildReceivedEvent("tame-adder", "The tests are running."))
 			self.children.deliveryAt = self.getNow()
 			self.deliverChildCompletions()
 		},
@@ -43,7 +43,7 @@ func wakingNotices() map[string]func(*App) {
 			self.experimental = experimental.New(map[string]any{
 				string(experimental.CommandStartsTurn): true,
 			})
-			self.hostCommandRan(hostCommandRun())
+			self.reportHostCommand(hostCommandRun())
 		},
 	}
 }
@@ -62,19 +62,19 @@ func TestCancellationKeepsWakingNoticesPendingUntilTheUserStartsATurn(t *testing
 					provider := &messageCaptureProvider{}
 					self.agent = agent.New("", provider, nil)
 					self.start("watch the background work")
-					for report := range self.currentTurn.Events() {
-						self.takeTurn(report)
+					for report := range self.currentTurn.GetEvents() {
+						self.onTurn(report)
 					}
 					self.cancelTurn(cause)
 					if arrivesBeforeFinish {
 						deliver(self)
 					}
-					self.finish()
+					self.onTurnEnd()
 					messagesBefore := len(provider.messages)
 					if !arrivesBeforeFinish {
 						deliver(self)
 					}
-					if self.currentTurn.Running() {
+					if self.currentTurn.IsRunning() {
 						t.Fatal("a background notice restarted the cancelled turn")
 					}
 					if len(self.pendingNotices.items) != 1 || self.pendingNotices.block == nil {
@@ -86,22 +86,22 @@ func TestCancellationKeepsWakingNoticesPendingUntilTheUserStartsATurn(t *testing
 
 					history := edit.NewHistory("", historyLimit)
 					self.continueOrFlush(edit.NewInput(history), history)
-					if !self.currentTurn.Running() || self.currentTurn.Cancelled() || len(self.pendingNotices.items) != 0 {
+					if !self.currentTurn.IsRunning() || self.currentTurn.IsCancelled() || len(self.pendingNotices.items) != 0 {
 						t.Fatal("double-enter did not submit the pending notice in a fresh turn")
 					}
-					for report := range self.currentTurn.Events() {
-						self.takeTurn(report)
+					for report := range self.currentTurn.GetEvents() {
+						self.onTurn(report)
 					}
-					self.finish()
+					self.onTurnEnd()
 
 					deliver(self)
-					if !self.currentTurn.Running() {
+					if !self.currentTurn.IsRunning() {
 						t.Fatal("a user-started turn did not restore automatic wake-ups")
 					}
-					for report := range self.currentTurn.Events() {
-						self.takeTurn(report)
+					for report := range self.currentTurn.GetEvents() {
+						self.onTurn(report)
 					}
-					self.finish()
+					self.onTurnEnd()
 				})
 			}
 		}
@@ -117,8 +117,8 @@ func TestCancelledWakeNotifiesOnceWhileUnfocusedAndResetsOnAUserTurn(t *testing.
 	self.onPendingWake = func() { announcements++ }
 	self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 	self.cancelTurn(interrupt.Escape)
-	self.currentTurn.Interjections().Finish()
-	self.finish()
+	self.currentTurn.GetInterjectionQueue().Finish()
+	self.onTurnEnd()
 	wakingNotices()["task"](self)
 	if announcements != 0 {
 		t.Fatal("a pending result notified the focused terminal")
@@ -131,15 +131,15 @@ func TestCancelledWakeNotifiesOnceWhileUnfocusedAndResetsOnAUserTurn(t *testing.
 		t.Fatalf("got %d notifications, want one for all pending results", announcements)
 	}
 	self.start("resume the work")
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
 	self.cancelTurn(interrupt.ControlD)
 	wakingNotices()["task"](self)
 	if announcements != 1 {
 		t.Fatal("notified before the cancelled turn finished")
 	}
-	self.finish()
+	self.onTurnEnd()
 	if announcements != 2 {
 		t.Fatalf("got %d notifications, want another after a fresh cancellation", announcements)
 	}
@@ -152,7 +152,7 @@ func TestACancelledTurnKeepsATaskPendingAndNotifiesThroughTheBinary(t *testing.T
 		Turns: []sim.Turn{
 			{Calls: []sim.Call{{
 				Name: "bash",
-				Arguments: encodedArguments(map[string]any{
+				Arguments: encodeArguments(map[string]any{
 					"command":    "while ! test -e release-task; do sleep 0.01; done; printf 'background work finished\\n'",
 					"background": true,
 					"task_name":  "build",
@@ -179,13 +179,13 @@ func TestACancelledTurnKeepsATaskPendingAndNotifiesThroughTheBinary(t *testing.T
 	session.waitFor("Background results are waiting. The turn remains cancelled.")
 	session.requireShown(fmt.Sprintf(tr.SendHint, "double-enter"))
 	session.requireShown("my unfinished message")
-	if got := len(endpoint.Requests()); got != 2 {
+	if got := len(endpoint.GetRequests()); got != 2 {
 		t.Fatalf("got %d provider requests before resuming, want two", got)
 	}
 	session.typeText("\x1b[I" + clearInput + "resume now" + pressEnter)
 	session.waitFor("Resumed only when asked.")
 	session.quit()
-	requests := endpoint.Requests()
+	requests := endpoint.GetRequests()
 	if len(requests) != 3 {
 		t.Fatalf("got %d provider requests, want three after the user's message", len(requests))
 	}
@@ -208,10 +208,10 @@ func TestGoldenBackgroundNoticesStayPendingAfterCancellation(t *testing.T) {
 			self.settleAccess()
 			self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 			self.cancelTurn(interrupt.Escape)
-			self.currentTurn.Interjections().Finish()
+			self.currentTurn.GetInterjectionQueue().Finish()
 			deliver(self)
-			self.finish()
-			if self.currentTurn.Running() {
+			self.onTurnEnd()
+			if self.currentTurn.IsRunning() {
 				t.Fatal("a background notice restarted the cancelled turn")
 			}
 			history := edit.NewHistory("", historyLimit)
@@ -224,5 +224,5 @@ func TestGoldenBackgroundNoticesStayPendingAfterCancellation(t *testing.T) {
 		}
 	}
 	compareWithGolden(t, "cancelled-wake", ".ansi", passes)
-	compareWithGolden(t, "cancelled-wake", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "cancelled-wake", ".screen", showPasses(t, passes))
 }

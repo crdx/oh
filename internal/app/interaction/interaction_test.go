@@ -133,7 +133,7 @@ func TestRunStopsAndRedraws(t *testing.T) {
 		hasFinished := false
 		run(make(chan key.Key), make(chan os.Signal), make(chan time.Time), func() {}, nil, Handler{
 			GetTurnEvents: func() <-chan turn.Event { return turnEvents },
-			OnTurnFinished: func() bool {
+			OnTurnEnd: func() bool {
 				hasFinished = true
 				return false
 			},
@@ -271,9 +271,9 @@ func TestRunHandsEachEventToItsHandlerAndRedraws(t *testing.T) {
 				}
 				return make(chan turn.Event)
 			},
-			OnTurnFinished: func() bool { finishedTimes++; return true },
-			OnKey:          func(key.Key) bool { return false },
-			OnDraw:         func() { close(keys) },
+			OnTurnEnd: func() bool { finishedTimes++; return true },
+			OnKey:     func(key.Key) bool { return false },
+			OnDraw:    func() { close(keys) },
 		})
 		if finishedTimes != 1 {
 			t.Errorf("finished %d times, want once", finishedTimes)
@@ -374,8 +374,8 @@ func TestRunEndsWhenTheLastTurnAsksToLeave(t *testing.T) {
 	var scheduledWork []string
 	hasFinished := false
 	Run(NewKeyboard(terminal), func(time.Time) time.Time { return time.Time{} }, Handler{
-		GetTurnEvents:  func() <-chan turn.Event { return turnEvents },
-		OnTurnFinished: func() bool { hasFinished = true; return false },
+		GetTurnEvents: func() <-chan turn.Event { return turnEvents },
+		OnTurnEnd:     func() bool { hasFinished = true; return false },
 		Watch: func(work string) func() {
 			scheduledWork = append(scheduledWork, work)
 			return func() {}
@@ -395,7 +395,7 @@ var errTurn = errors.New("turn failed")
 func TestKeypressesGiveTheTerminalBackWhenTheyAreStopped(t *testing.T) {
 	terminal := openTerminal(t)
 
-	keys, stopReading := Keypresses(terminal)
+	keys, stopReading := ReadKeypresses(terminal)
 	stopReading()
 
 	select {
@@ -423,7 +423,7 @@ func TestKeypressesGiveTheTerminalBackWhenTheyAreStopped(t *testing.T) {
 func TestKeypressesAreHandedOnUntilTheyAreStopped(t *testing.T) {
 	terminal := openTerminal(t)
 
-	keys, stopReading := Keypresses(terminal)
+	keys, stopReading := ReadKeypresses(terminal)
 	t.Cleanup(stopReading)
 
 	if _, err := io.WriteString(terminal, "a"); err != nil {
@@ -445,7 +445,7 @@ const decodingPause = 50 * time.Millisecond
 func TestStoppingLetsGoOfAKeypressNobodyIsWaitingFor(t *testing.T) {
 	terminal := openTerminal(t)
 
-	keys, stopReading := Keypresses(terminal)
+	keys, stopReading := ReadKeypresses(terminal)
 
 	if _, err := io.WriteString(terminal, "a"); err != nil {
 		t.Fatal(err)

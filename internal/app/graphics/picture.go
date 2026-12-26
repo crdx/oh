@@ -74,20 +74,20 @@ func place(imageID int, isHeld bool, format string, medium string, payload strin
 	rows := make([]string, box.Rows)
 
 	for row := range box.Rows {
-		rows[row] = placementRow(imageID, box.Cells, row)
+		rows[row] = encodePlacementRow(imageID, box.Cells, row)
 	}
 
 	if !isHeld {
-		rows[0] = transmission(imageID, format, medium, payload, box) + rows[0]
+		rows[0] = encodeTransmission(imageID, format, medium, payload, box) + rows[0]
 	}
 
 	return rows, true
 }
 
-func transmission(imageID int, format string, medium string, payload string, box Box) string {
+func encodeTransmission(imageID int, format string, medium string, payload string, box Box) string {
 	var command strings.Builder
 
-	for chunk, isLast := range chunks(payload) {
+	for chunk, isLast := range splitChunks(payload) {
 		command.WriteString(openCommand)
 
 		if chunk.isFirst {
@@ -105,7 +105,7 @@ func transmission(imageID int, format string, medium string, payload string, box
 		}
 
 		command.WriteString("m=")
-		command.WriteString(boolDigit(!isLast))
+		command.WriteString(formatBool(!isLast))
 		command.WriteString(";")
 		command.WriteString(chunk.text)
 		command.WriteString(closeCommand)
@@ -114,10 +114,10 @@ func transmission(imageID int, format string, medium string, payload string, box
 	return command.String()
 }
 
-func placementRow(imageID int, cells int, row int) string {
+func encodePlacementRow(imageID int, cells int, row int) string {
 	var placement strings.Builder
 
-	placement.WriteString(identifyingColour(imageID))
+	placement.WriteString(encodeIdentifyingColour(imageID))
 	placement.WriteString(placeholder)
 	placement.WriteRune(rowMarks[row])
 	placement.WriteRune(rowMarks[0])
@@ -127,7 +127,7 @@ func placementRow(imageID int, cells int, row int) string {
 	return placement.String()
 }
 
-func MarkIndex(mark rune) (int, bool) {
+func FindMarkIndex(mark rune) (int, bool) {
 	index := slices.Index(rowMarks[:], mark)
 
 	return index, index >= 0

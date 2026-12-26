@@ -14,7 +14,7 @@ import (
 func TestActiveTimeoutPausesAcrossAnApproval(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		tracked, _ := waiting.Track(t.Context())
-		bounded, cancel := tasks.ActiveTimeout(tracked, 5*time.Minute)
+		bounded, cancel := tasks.StartActiveTimeout(tracked, 5*time.Minute)
 		defer cancel()
 		time.Sleep(time.Minute)
 		finishWaiting := waiting.Begin(bounded)
@@ -36,7 +36,7 @@ func TestAnActiveTimeoutDoesNotCountAnEarlierApproval(t *testing.T) {
 		finishWaiting := waiting.Begin(tracked)
 		time.Sleep(time.Hour)
 		finishWaiting()
-		bounded, cancel := tasks.ActiveTimeout(tracked, time.Minute)
+		bounded, cancel := tasks.StartActiveTimeout(tracked, time.Minute)
 		defer cancel()
 		time.Sleep(time.Minute - time.Second)
 		if bounded.Err() != nil {

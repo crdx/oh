@@ -9,7 +9,7 @@ func TestCodeSpanUsesAFenceLongerThanItsText(t *testing.T) {
 		"build``now": "``` build``now ```",
 	} {
 		t.Run(text, func(t *testing.T) {
-			if got := CodeSpan(text); got != want {
+			if got := FormatCodeSpan(text); got != want {
 				t.Errorf("got %q, want %q", got, want)
 			}
 		})

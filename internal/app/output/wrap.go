@@ -68,7 +68,7 @@ func (self *Screen) fitFrom(text string, isRunningOn bool) string {
 				end++
 			}
 
-			for grapheme, cells := range width.Graphemes(text[at:end]) {
+			for grapheme, cells := range width.SplitGraphemes(text[at:end]) {
 				isSoftBreak := false
 
 				if self.column+cells > self.columns && self.column > 0 {
@@ -92,7 +92,7 @@ func (self *Screen) fitFrom(text string, isRunningOn bool) string {
 
 				self.column = min(self.column+cells, self.columns)
 				out.WriteString(grapheme)
-				last = lastRune(grapheme)
+				last = decodeLastRune(grapheme)
 
 				if isSoftBreak && self.isWrapping {
 					out.WriteString(noAutoWrap)
@@ -105,7 +105,7 @@ func (self *Screen) fitFrom(text string, isRunningOn bool) string {
 	return out.String()
 }
 
-func lastRune(grapheme string) rune {
+func decodeLastRune(grapheme string) rune {
 	value, _ := utf8.DecodeLastRuneInString(grapheme)
 	return value
 }

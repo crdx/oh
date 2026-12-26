@@ -7,29 +7,29 @@ import (
 	"unicode"
 )
 
-func intentsJoinRenderings(line map[string]json.RawMessage) error {
+func addIntentsToRenderings(line map[string]json.RawMessage) error {
 	return with(line, func(event map[string]json.RawMessage) error {
 		if string(event["kind"]) != `"tool_call_request"` {
 			return nil
 		}
 
-		name, isNamed := historicalString(event["name"])
+		name, isNamed := parseHistoricalString(event["name"])
 		if !isNamed {
 			return nil
 		}
-		arguments := historicalArguments(event["arguments"])
-		action, _ := historicalArgument(arguments, "action")
+		arguments := parseHistoricalArguments(event["arguments"])
+		action, _ := readHistoricalArgument(arguments, "action")
 
 		switch {
 		case name == "bash":
 			storeHistoricalIntent(event, arguments)
 		case name == "job" && action == "start":
 			storeHistoricalIntent(event, arguments)
-			if jobName, isPresent := historicalArgument(arguments, "name"); isPresent && jobName != "" {
+			if jobName, isPresent := readHistoricalArgument(arguments, "name"); isPresent && jobName != "" {
 				setHistoricalString(event, "introduces", jobName)
 			}
 		case name == "job" && slices.Contains(historicalMentioningActions, action):
-			if names := historicalJobNames(arguments); len(names) > 0 {
+			if names := listHistoricalJobNames(arguments); len(names) > 0 {
 				mentions, err := json.Marshal(names)
 				if err != nil {
 					return err
@@ -49,13 +49,13 @@ func storeHistoricalIntent(event map[string]json.RawMessage, arguments map[strin
 		return
 	}
 
-	intent, isPresent := historicalArgument(arguments, "intent")
-	if intent = historicalSpokenIntent(intent); isPresent && intent != "" {
+	intent, isPresent := readHistoricalArgument(arguments, "intent")
+	if intent = formatHistoricalSpokenIntent(intent); isPresent && intent != "" {
 		setHistoricalString(event, "intent", intent)
 	}
 }
 
-func historicalSpokenIntent(intent string) string {
+func formatHistoricalSpokenIntent(intent string) string {
 	runes := []rune(strings.Join(strings.Fields(intent), " "))
 	if len(runes) == 0 {
 		return ""

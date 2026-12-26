@@ -19,7 +19,7 @@ func Is(stream any) bool {
 
 var controllingTerminal = "/dev/tty"
 
-func Keyboard(input *os.File) (*os.File, func()) {
+func OpenKeyboard(input *os.File) (*os.File, func()) {
 	if Is(input) {
 		return input, func() {}
 	}
@@ -51,7 +51,7 @@ func SuppressEcho(terminal *os.File) (func(), error) {
 	return func() { _ = unix.IoctlSetTermios(int(terminal.Fd()), unix.TCSETS, state) }, nil
 }
 
-func Raw(terminal *os.File, screen io.Writer) (func(), error) {
+func EnterRaw(terminal *os.File, screen io.Writer) (func(), error) {
 	if !Is(terminal) || !Is(screen) {
 		return nil, ErrNotTerminal
 	}

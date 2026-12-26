@@ -44,9 +44,9 @@ type compressionCounter struct {
 	rejections atomic.Int32
 }
 
-func (self *compressionCounter) Start(req.Request) req.ExchangeObserver { return nil }
+func (self *compressionCounter) OnRequest(req.Request) req.ExchangeObserver { return nil }
 
-func (self *compressionCounter) CompressionRejected() { self.rejections.Add(1) }
+func (self *compressionCounter) OnCompressionRejection() { self.rejections.Add(1) }
 
 func compressionGoldenBody(length int) json.RawMessage {
 	var text strings.Builder
@@ -328,11 +328,11 @@ func TestGoldenCodexSearchCompression(t *testing.T) {
 			endpoint.ServeHTTP(writer, request)
 		}))
 		defer server.Close()
-		client, err := codex.NewSearch(codex.Static("test-token", "test-account"), "fake")
+		client, err := codex.NewSearch(codex.BuildStatic("test-token", "test-account"), "fake")
 		if err != nil {
 			t.Fatal(err)
 		}
-		client.URL = endpoint.Addresses(server.URL)[sim.Responses]
+		client.URL = endpoint.ListAddresses(server.URL)[sim.Responses]
 		answer, err := client.Search(t.Context(), query)
 		if err != nil {
 			t.Fatal(err)

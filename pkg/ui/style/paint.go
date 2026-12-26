@@ -112,11 +112,11 @@ func parsePaint(value string) (paintPlan, error) {
 			continue
 		}
 
-		parsedColour, isColour := colour(word)
+		parsedColour, isColour := parseColour(word)
 		if !isColour {
 			return paintPlan{}, fmt.Errorf(
 				"%q is not a colour or a decoration; write #rrggbb, %q, %s, or a shaped or coloured underline such as %q",
-				word, defaultColour, strings.Join(decorationNames(), ", "), underlinePrefix+"curly",
+				word, defaultColour, strings.Join(listDecorationNames(), ", "), underlinePrefix+"curly",
 			)
 		}
 		if plan.hasColour {
@@ -137,11 +137,11 @@ func (self *paintPlan) takeUnderline(shape string) error {
 		return nil
 	}
 
-	parsedColour, isColour := colour(shape)
+	parsedColour, isColour := parseColour(shape)
 	if !isColour {
 		return fmt.Errorf(
 			"%q is not an underline; write %s#rrggbb or one of %s",
-			underlinePrefix+shape, underlinePrefix, strings.Join(underlineShapeNames(), ", "),
+			underlinePrefix+shape, underlinePrefix, strings.Join(listUnderlineShapeNames(), ", "),
 		)
 	}
 
@@ -150,7 +150,7 @@ func (self *paintPlan) takeUnderline(shape string) error {
 	return nil
 }
 
-func (self *paintPlan) sequence(layer string) string {
+func (self *paintPlan) buildSequence(layer string) string {
 	var codes []string
 
 	for _, entry := range decorations {
@@ -167,10 +167,10 @@ func (self *paintPlan) sequence(layer string) string {
 	}
 
 	if self.hasUnderlineColour {
-		codes = append(codes, underlineLayer+";2;"+channels(self.underlineColour))
+		codes = append(codes, underlineLayer+";2;"+formatChannels(self.underlineColour))
 	}
 	if self.hasColour {
-		codes = append(codes, layer+";2;"+channels(self.colour))
+		codes = append(codes, layer+";2;"+formatChannels(self.colour))
 	}
 
 	return strings.Join(codes, ";")
@@ -186,7 +186,7 @@ func isDecoration(word string) bool {
 	return false
 }
 
-func decorationNames() []string {
+func listDecorationNames() []string {
 	names := make([]string, 0, len(decorations))
 	for _, entry := range decorations {
 		names = append(names, strconv.Quote(entry.name))
@@ -195,7 +195,7 @@ func decorationNames() []string {
 	return names
 }
 
-func underlineShapeNames() []string {
+func listUnderlineShapeNames() []string {
 	names := make([]string, 0, len(underlineShapes))
 	for shape := range underlineShapes {
 		names = append(names, strconv.Quote(shape))
@@ -205,19 +205,19 @@ func underlineShapeNames() []string {
 	return names
 }
 
-func foregroundSequence(value Paint) string {
-	return paintSequence(value, foregroundLayer)
+func buildForegroundSequence(value Paint) string {
+	return buildPaintSequence(value, foregroundLayer)
 }
 
-func backgroundSequence(value Paint) string {
-	return paintSequence(value, backgroundLayer)
+func buildBackgroundSequence(value Paint) string {
+	return buildPaintSequence(value, backgroundLayer)
 }
 
-func paintSequence(value Paint, layer string) string {
+func buildPaintSequence(value Paint, layer string) string {
 	plan, err := parsePaint(string(value))
 	if err != nil {
 		return ""
 	}
 
-	return plan.sequence(layer)
+	return plan.buildSequence(layer)
 }

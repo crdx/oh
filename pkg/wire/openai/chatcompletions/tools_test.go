@@ -20,12 +20,12 @@ func weather() tool.Tool {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up")},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
 		},
 		func(arguments weatherArguments) tool.CallRendering {
 			return tool.CallRendering{Subject: arguments.City, Qualifier: ""}
 		},
-	).Plain(func(context.Context, weatherArguments) (string, error) { return "raining", nil })
+	).RunPlain(func(context.Context, weatherArguments) (string, error) { return "raining", nil })
 }
 
 func TestToolsTextIsWhatIsSentOnTheWire(t *testing.T) {
@@ -50,8 +50,8 @@ func TestToolsTextIsWhatIsSentOnTheWire(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got, want := chatcompletions.ToolsText(offered), string(request.Tools); got != want || got == "" {
-		t.Errorf("ToolsText = %s, encoded tools = %s", got, want)
+	if got, want := chatcompletions.FormatTools(offered), string(request.Tools); got != want || got == "" {
+		t.Errorf("FormatTools = %s, encoded tools = %s", got, want)
 	}
 }
 

@@ -12,13 +12,13 @@ import (
 func TestGoldenTheRefusalOfAMachineThatCannotSandboxMatchesTheGolden(t *testing.T) {
 	t.Cleanup(style.Init(&strings.Builder{}))
 
-	drawn := style.Error(sandboxRefusal(errors.New("landlock is not available on this kernel"))) + "\n"
+	drawn := style.FormatError(wrapSandboxRefusal(errors.New("landlock is not available on this kernel"))) + "\n"
 
 	golden.Assert(t, "refusal.txt", drawn)
 }
 
 func TestAWaivedSandboxIsNeverRefused(t *testing.T) {
-	if err := sandboxRefusal(nil); err != nil {
+	if err := wrapSandboxRefusal(nil); err != nil {
 		t.Errorf("got %v, want a machine that can sandbox to be let through", err)
 	}
 }

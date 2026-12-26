@@ -45,16 +45,16 @@ func New(
 	hasNetworkChoice bool,
 ) tool.Tool {
 	schema := tool.Schema{
-		tool.String("command", "the command line"),
-		tool.Intent("what you are doing", "Regenerating every golden in the scratch copy"),
+		tool.DeclareString("command", "the command line"),
+		tool.DeclareIntent("what you are doing", "Regenerating every golden in the scratch copy"),
 	}
 	if hasNetworkChoice {
-		schema = append(schema, tool.Enum(
+		schema = append(schema, tool.DeclareEnum(
 			"network",
 			"the network to run on: loopback (default, the sandbox's own) or proxy (loopback plus a proxy out to the allowed hosts)",
 			string(LoopbackNetwork),
 			string(ProxyNetwork),
-		).Optional())
+		).MakeOptional())
 	}
 
 	return tool.Implement(
@@ -65,9 +65,9 @@ func New(
 		},
 		Describe,
 	).
-		DefaultsTo(defaultRendering()).
+		DefaultsTo(buildDefaultRendering()).
 		Validate(func(args Args) error { return validate(args, hasNetworkChoice) }).
-		SyntaxFrom("bash", emphasisSource).
+		DeclareSyntaxFrom("bash", findEmphasisSource).
 		MarksSuccess().
 		IsRestartable().
 		Exec(func(ctx context.Context, args Args) (string, tool.ToolCallMetrics, error) {
@@ -76,7 +76,7 @@ func New(
 				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 			}
 			if hasNetworkChoice && args.Network == ProxyNetwork {
-				address, closeProxy, err := openProxy(ctx, args.Command, tool.SpokenIntent(args.Intent))
+				address, closeProxy, err := openProxy(ctx, args.Command, tool.FormatSpokenIntent(args.Intent))
 				if err != nil {
 					return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, err)
 				}
@@ -97,7 +97,7 @@ func throughProxy(policy sandbox.Policy, address string) sandbox.Policy {
 	return policy
 }
 
-func ProtectedPolicy(policy sandbox.Policy) sandbox.Policy {
+func ProtectPolicy(policy sandbox.Policy) sandbox.Policy {
 	var readOnlyPaths []string
 	for _, path := range policy.Write {
 		gitDir := filepath.Join(path, ".git")
@@ -112,7 +112,7 @@ func ProtectedPolicy(policy sandbox.Policy) sandbox.Policy {
 
 func Describe(args Args) tool.CallRendering {
 	rendering := DescribeCommand(args.Command)
-	rendering.Intent = tool.SpokenIntent(args.Intent)
+	rendering.Intent = tool.FormatSpokenIntent(args.Intent)
 	if args.Network == ProxyNetwork {
 		rendering.Kind = proxyRenderingKind
 	}
@@ -120,27 +120,27 @@ func Describe(args Args) tool.CallRendering {
 }
 
 func DescribeCommand(command string) tool.CallRendering {
-	subject := bashlayout.Line(command)
+	subject := bashlayout.LayOutLine(command)
 
-	rendering := defaultRendering()
+	rendering := buildDefaultRendering()
 	rendering.Subject = subject
-	rendering.Qualifier = spread(command)
+	rendering.Qualifier = formatSpread(command)
 	rendering.Emphasis = tool.Emphasis{
 		Kind:   tool.EmphasisSyntax,
 		Value:  "bash",
-		Source: emphasisSource(Args{Command: command}, subject),
+		Source: findEmphasisSource(Args{Command: command}, subject),
 	}
 	return rendering
 }
 
-func defaultRendering() tool.CallRendering {
+func buildDefaultRendering() tool.CallRendering {
 	return tool.CallRendering{
 		Kind:       bashRenderingKind,
 		ShowOutput: true,
 	}
 }
 
-func emphasisSource(args Args, subject string) string {
+func findEmphasisSource(args Args, subject string) string {
 	source := strings.TrimSpace(args.Command)
 	if strings.ContainsAny(source, "\r\n") && strings.HasPrefix(source, subject) {
 		return source
@@ -178,7 +178,7 @@ func parse(command string) (*syntax.File, error) {
 	return syntax.NewParser(syntax.Variant(syntax.LangBash)).Parse(strings.NewReader(command), "")
 }
 
-func spread(command string) string {
+func formatSpread(command string) string {
 	if lines := strings.Count(strings.TrimRight(command, "\n"), "\n") + 1; lines > 1 {
 		return fmt.Sprintf("%dL", lines)
 	}
@@ -198,10 +198,10 @@ func exec(
 	}
 	var result sandbox.Result
 	var err error
-	if output := tool.LiveOutput(ctx); output != nil {
+	if output := tool.GetLiveOutput(ctx); output != nil {
 		result, err = runLive(ctx, runner, root, policy, args, output)
 	} else {
-		result, err = runner.Run(ctx, root.Name(), args.Command, policy)
+		result, err = runner.Run(ctx, root.GetName(), args.Command, policy)
 	}
 	metrics := tool.ToolCallMetrics{
 		Kind:       tool.MetricResources,
@@ -209,13 +209,13 @@ func exec(
 		PeakMemory: result.PeakMemory,
 	}
 	if err != nil {
-		return measured(unfinished(result.Output, err), &metrics), metrics, err
+		return measure(noteUnfinished(result.Output, err), &metrics), metrics, err
 	}
 
-	reportText := measured(report(result, policy), &metrics)
+	reportText := measure(report(result, policy), &metrics)
 
 	if result.ExitCode != 0 {
-		return reportText, metrics, tool.CommandFailed(sandbox.FailureReason(result))
+		return reportText, metrics, tool.BuildCommandFailure(sandbox.FormatFailureReason(result))
 	}
 
 	return reportText, metrics, nil
@@ -229,12 +229,12 @@ func runLive(
 	args Args,
 	output *tool.OutputBuffer,
 ) (sandbox.Result, error) {
-	process, err := runner.Start(ctx, root.Name(), args.Command, policy, output)
+	process, err := runner.Start(ctx, root.GetName(), args.Command, policy, output)
 	if err != nil {
 		return sandbox.Result{}, err
 	}
 	var result sandbox.Result
-	if err = tool.Launched(ctx); err != nil {
+	if err = tool.Launch(ctx); err != nil {
 		process.Stop()
 		result, _ = process.Wait()
 	} else {
@@ -244,15 +244,15 @@ func runLive(
 	return result, err
 }
 
-func measured(reportText string, metrics *tool.ToolCallMetrics) string {
-	metrics.Lines = int64(len(strutil.Lines(reportText)))
+func measure(reportText string, metrics *tool.ToolCallMetrics) string {
+	metrics.Lines = int64(len(strutil.SplitLines(reportText)))
 	metrics.Bytes = int64(len(reportText))
 	metrics.TotalBytes = metrics.Bytes
 
 	return reportText
 }
 
-func unfinished(output string, err error) string {
+func noteUnfinished(output string, err error) string {
 	if strings.TrimSpace(output) == "" {
 		return ""
 	}
@@ -277,14 +277,14 @@ func report(result sandbox.Result, policy sandbox.Policy) string {
 		parts = append(parts, output)
 	}
 
-	overrunNote := sandbox.OverrunNotice(result, policy)
+	overrunNote := sandbox.FormatOverrunNotice(result, policy)
 
-	switch killedNote := sandbox.KillNotice(result, policy); {
+	switch killedNote := sandbox.FormatKillNotice(result, policy); {
 	case killedNote != "":
 		parts = append(parts, killedNote)
 	case policy.Yolo:
 	case matches(output, denials):
-		parts = append(parts, note(policy))
+		parts = append(parts, formatNote(policy))
 	case overrunNote != "":
 		parts = append(parts, overrunNote)
 	}
@@ -308,7 +308,7 @@ func matches(output string, wordings []string) bool {
 	return false
 }
 
-func note(policy sandbox.Policy) string {
+func formatNote(policy sandbox.Policy) string {
 	lines := []string{
 		"note: this command ran in a sandbox.",
 		"only a network=proxy call reaches other networks, and only through its proxy.",

@@ -29,49 +29,49 @@ func (self *Section) AddLabelledRow(label string, detail string) {
 	self.Add(style.Normal(label), style.Subtle.Join(detail))
 }
 
-func Sections(sections ...Section) Body {
+func BuildSections(sections ...Section) Body {
 	return func(columns int) []string {
-		return sectionRows(sections, columns)
+		return renderSectionRows(sections, columns)
 	}
 }
 
-func Empty(title string, message string) Content {
-	return Content{Title: title, Body: Text(style.Subtle(message))}
+func BuildEmpty(title string, message string) Content {
+	return Content{Title: title, Body: BuildText(style.Subtle(message))}
 }
 
-func Listing(title string, empty string, sections ...Section) Content {
+func BuildListing(title string, empty string, sections ...Section) Content {
 	if !slices.ContainsFunc(sections, hasRows) {
-		return Empty(title, empty)
+		return BuildEmpty(title, empty)
 	}
-	return Content{Title: title, Body: Sections(sections...)}
+	return Content{Title: title, Body: BuildSections(sections...)}
 }
 
 func hasRows(section Section) bool {
 	return section.Document != "" || len(section.Rows) > 0
 }
 
-func (self *Section) indent() int {
+func (self *Section) measureIndent() int {
 	if self.Heading != "" {
 		return indentCells
 	}
 	return 0
 }
 
-func valueColumn(sections []Section) int {
+func findValueColumn(sections []Section) int {
 	start := 0
 	for _, section := range sections {
 		for _, cells := range section.Rows {
 			if len(cells) != 2 {
 				return 0
 			}
-			start = max(start, section.indent()+width.Of(cells[0])+table.Gap)
+			start = max(start, section.measureIndent()+width.Of(cells[0])+table.Gap)
 		}
 	}
 	return start
 }
 
-func sectionRows(sections []Section, columns int) []string {
-	start := valueColumn(sections)
+func renderSectionRows(sections []Section, columns int) []string {
+	start := findValueColumn(sections)
 	var rows []string
 	for _, section := range sections {
 		if !hasRows(section) {
@@ -95,12 +95,12 @@ func (self *Section) render(columns int, start int) []string {
 	if self.Document != "" {
 		return width.Wrap(self.Document, columns)
 	}
-	indent := self.indent()
+	indent := self.measureIndent()
 	if columns > 0 {
 		indent = min(indent, max(0, columns-2))
 	}
 	var rows []string
-	labels, labelWidth := self.labels(max(0, start-indent-table.Gap))
+	labels, labelWidth := self.buildLabels(max(0, start-indent-table.Gap))
 	start = max(start, indent+labelWidth+table.Gap)
 	for index, cells := range self.Rows {
 		if len(cells) == 0 {
@@ -108,16 +108,16 @@ func (self *Section) render(columns int, start int) []string {
 		}
 		value := cells[len(cells)-1]
 		if len(cells) == 1 {
-			rows = append(rows, indented(value, columns, indent)...)
+			rows = append(rows, indentRows(value, columns, indent)...)
 			continue
 		}
 		label := labels[index]
 		if value == "" || columns > 0 && columns-start < minimumValueCells {
 			if label != "" {
-				rows = append(rows, indented(label, columns, indent)...)
+				rows = append(rows, indentRows(label, columns, indent)...)
 			}
 			if value != "" {
-				rows = append(rows, indented(value, columns, indent+indentCells)...)
+				rows = append(rows, indentRows(value, columns, indent+indentCells)...)
 			}
 			continue
 		}
@@ -128,7 +128,7 @@ func (self *Section) render(columns int, start int) []string {
 	return rows
 }
 
-func (self *Section) labels(firstWidth int) ([]string, int) {
+func (self *Section) buildLabels(firstWidth int) ([]string, int) {
 	count := 0
 	for _, cells := range self.Rows {
 		count = max(count, len(cells)-1)
@@ -143,14 +143,14 @@ func (self *Section) labels(firstWidth int) ([]string, int) {
 	widest := 0
 	for index, cells := range self.Rows {
 		if len(cells) > 1 {
-			labels[index] = strings.TrimRight(layout.Row(cells[:len(cells)-1], 0), " ")
+			labels[index] = strings.TrimRight(layout.RenderRow(cells[:len(cells)-1], 0), " ")
 			widest = max(widest, width.Of(labels[index]))
 		}
 	}
 	return labels, widest
 }
 
-func indented(text string, columns int, indent int) []string {
+func indentRows(text string, columns int, indent int) []string {
 	if columns > 0 {
 		indent = min(indent, max(0, columns-2))
 	}

@@ -35,7 +35,7 @@ func (self Setting) IsAllowed() bool {
 	return self.Rule == Allow
 }
 
-func (self Setting) TimeoutOr(fallback time.Duration) time.Duration {
+func (self Setting) GetTimeoutOr(fallback time.Duration) time.Duration {
 	if self.Timeout > 0 {
 		return self.Timeout
 	}
@@ -71,11 +71,11 @@ func (self *Live) Get() Set {
 	return self.set
 }
 
-func (self *Live) Network() Setting {
+func (self *Live) GetNetwork() Setting {
 	return self.Get().Network
 }
 
-func (self *Live) Lookup() Setting {
+func (self *Live) GetLookup() Setting {
 	return self.Get().Lookup
 }
 

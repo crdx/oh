@@ -41,7 +41,7 @@ func IsSupported(mediaType string) bool {
 }
 
 func Bound(img tool.Image) tool.Image {
-	width, height, isMeasured := Dimensions(img.Data)
+	width, height, isMeasured := ReadDimensions(img.Data)
 	if !isMeasured {
 		return img
 	}
@@ -201,7 +201,7 @@ func Verify(data []byte) error {
 	return err
 }
 
-func Dimensions(data []byte) (int, int, bool) {
+func ReadDimensions(data []byte) (int, int, bool) {
 	config, _, err := image.DecodeConfig(bytes.NewReader(data))
 	return config.Width, config.Height, err == nil
 }

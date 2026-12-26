@@ -21,15 +21,17 @@ type observedExchange struct {
 
 type observer struct{ exchange *observedExchange }
 
-func (self observer) Start(request req.Request) req.ExchangeObserver {
+func (self observer) OnRequest(request req.Request) req.ExchangeObserver {
 	self.exchange.request = request
 	return self.exchange
 }
 
-func (self *observedExchange) Response(response req.Response) { self.response = response }
-func (self *observedExchange) Body(_ time.Time, body []byte)  { self.body = append(self.body, body...) }
+func (self *observedExchange) OnResponse(response req.Response) { self.response = response }
+func (self *observedExchange) OnBody(_ time.Time, body []byte) {
+	self.body = append(self.body, body...)
+}
 
-func (self *observedExchange) Finish(_ time.Time, err error, isIncomplete bool) {
+func (self *observedExchange) OnFinish(_ time.Time, err error, isIncomplete bool) {
 	self.isFinished, self.err, self.incomplete = true, err, isIncomplete
 }
 

@@ -117,7 +117,7 @@ func (self *Drawer) open(path string) (source, bool) {
 		return source{}, false
 	}
 
-	width, height, isMeasured := imageutil.Dimensions(data)
+	width, height, isMeasured := imageutil.ReadDimensions(data)
 	if !isMeasured {
 		return source{}, false
 	}
@@ -145,7 +145,7 @@ func (self *Drawer) underScratch(names []string) []string {
 	var scratchPaths []string
 
 	for _, name := range names {
-		if beneath, isBeneath := pathutil.RelativeTo(sandbox.TmpDir, name); isBeneath {
+		if beneath, isBeneath := pathutil.ResolveRelativeTo(sandbox.TmpDir, name); isBeneath {
 			scratchPaths = append(scratchPaths, filepath.Join(self.scratch, beneath))
 		}
 	}
@@ -154,7 +154,7 @@ func (self *Drawer) underScratch(names []string) []string {
 }
 
 func (self *Drawer) locate(path string) (string, int64, int64, bool) {
-	for _, candidate := range self.candidates(path) {
+	for _, candidate := range self.listCandidates(path) {
 		info, err := os.Stat(candidate)
 		if err != nil || !info.Mode().IsRegular() || info.Size() > MaxStoredBytes {
 			continue
@@ -166,7 +166,7 @@ func (self *Drawer) locate(path string) (string, int64, int64, bool) {
 	return "", 0, 0, false
 }
 
-func (self *Drawer) candidates(path string) []string {
+func (self *Drawer) listCandidates(path string) []string {
 	if path == "" || strings.Contains(path, "://") {
 		return nil
 	}

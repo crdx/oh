@@ -6,7 +6,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 )
 
-func LastRecorded[Value any](
+func FindLastRecorded[Value any](
 	events []agent.Event,
 	kind agent.Kind,
 	decode func(agent.Event) (Value, error),

@@ -42,7 +42,7 @@ func TestGoldenPrintModeRunsOnlySnippetsThatSendAPrompt(t *testing.T) {
 		"no message without a terminal": func() string {
 			run := newStartupRun(t, printModeSnippet)
 			output := run.run(t, "--yolo", "-m", "opencode-go/fake")
-			return output + fmt.Sprintf("model requests: %d\n", len(run.endpoint.Requests()))
+			return output + fmt.Sprintf("model requests: %d\n", len(run.endpoint.GetRequests()))
 		},
 		"a terminal keyboard with piped output answers once": func() string {
 			return pipedOutputTranscript(t)
@@ -60,10 +60,10 @@ func printModeTranscript(t *testing.T, flags ...string) string {
 	run := newStartupRun(t, printModeSnippet, answers...)
 	var transcript strings.Builder
 	for _, message := range printModeMessages {
-		before := len(run.endpoint.Requests())
+		before := len(run.endpoint.GetRequests())
 		arguments := append(append([]string{}, flags...), "--yolo", "-m", "opencode-go/fake", message)
 		transcript.WriteString(run.run(t, arguments...))
-		transcript.WriteString(modelReceived(run.endpoint.Requests()[before:]))
+		transcript.WriteString(modelReceived(run.endpoint.GetRequests()[before:]))
 	}
 	return transcript.String()
 }
@@ -122,5 +122,5 @@ func pipedOutputTranscript(t *testing.T) string {
 	}
 
 	transcript := fmt.Sprintf("$ oh --yolo -m opencode-go/fake an ordinary question > pipe\n%s[%s]\n", output.String(), status)
-	return scrubStartup(transcript) + modelReceived(run.endpoint.Requests())
+	return scrubStartup(transcript) + modelReceived(run.endpoint.GetRequests())
 }

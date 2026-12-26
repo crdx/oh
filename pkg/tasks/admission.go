@@ -40,10 +40,10 @@ func (self *Manager) releaseSlot() {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	self.runningCount--
-	self.notifySlotChange()
+	self.onSlotChange()
 }
 
-func (self *Manager) notifySlotChange() {
+func (self *Manager) onSlotChange() {
 	close(self.slotChanges)
 	self.slotChanges = make(chan struct{})
 }

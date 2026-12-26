@@ -33,17 +33,17 @@ func TestTheCanvasKeepsItsOwnCopyOfTheRows(t *testing.T) {
 }
 
 func TestTheCanvasIsTitledByWhoeverDrewIt(t *testing.T) {
-	if title := canvas.New("draw", nil).Title(); title != "draw" {
+	if title := canvas.New("draw", nil).GetTitle(); title != "draw" {
 		t.Errorf("got %q", title)
 	}
 }
 
 func TestTheCanvasReportsTheProgressItIsGiven(t *testing.T) {
 	still := canvas.New("draw", nil)
-	if progress := still.WithProgress("1/5").Progress(); progress != "1/5" {
+	if progress := still.WithProgress("1/5").GetProgress(); progress != "1/5" {
 		t.Errorf("got %q", progress)
 	}
-	if progress := still.Progress(); progress != "" {
+	if progress := still.GetProgress(); progress != "" {
 		t.Errorf("a still picture reported %q", progress)
 	}
 }

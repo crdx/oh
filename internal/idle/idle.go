@@ -22,7 +22,7 @@ func (self *Activity) Observe() {
 	self.lastSeen = self.now()
 }
 
-func (self *Activity) IdleTime() (time.Duration, bool) {
+func (self *Activity) GetIdleTime() (time.Duration, bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 

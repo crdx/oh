@@ -16,7 +16,7 @@ func decode(t *testing.T, input string) []Key {
 	var keypresses []Key
 
 	for {
-		next, err := decoder.Next()
+		next, err := decoder.ReadNext()
 		if err != nil {
 			return keypresses
 		}
@@ -33,7 +33,7 @@ type decodedKey struct {
 func decodeNext(decoder *Decoder) <-chan decodedKey {
 	decoded := make(chan decodedKey, 1)
 	go func() {
-		keypress, err := decoder.Next()
+		keypress, err := decoder.ReadNext()
 		decoded <- decodedKey{keypress: keypress, err: err}
 	}()
 
@@ -424,16 +424,16 @@ func TestLegacyTildeKeysKeepTheirModifiers(t *testing.T) {
 }
 
 func TestOnlyTheLetterControlsCarryALetter(t *testing.T) {
-	if got := plain(0); got.Code != Unknown {
-		t.Errorf("plain(0) = %+v, want unknown", got)
+	if got := decodePlain(0); got.Code != Unknown {
+		t.Errorf("decodePlain(0) = %+v, want unknown", got)
 	}
 
-	if got := plain(1); got.Code != Rune || got.Value != 'a' || !got.Mod.Has(Ctrl) {
-		t.Errorf("plain(1) = %+v, want ctrl+a", got)
+	if got := decodePlain(1); got.Code != Rune || got.Value != 'a' || !got.Mod.Has(Ctrl) {
+		t.Errorf("decodePlain(1) = %+v, want ctrl+a", got)
 	}
 
-	if got := plain(26); got.Code != Rune || got.Value != 'z' || !got.Mod.Has(Ctrl) {
-		t.Errorf("plain(26) = %+v, want ctrl+z", got)
+	if got := decodePlain(26); got.Code != Rune || got.Value != 'z' || !got.Mod.Has(Ctrl) {
+		t.Errorf("decodePlain(26) = %+v, want ctrl+z", got)
 	}
 }
 

@@ -40,13 +40,13 @@ func TestGoldenScratchToolsUseBothPathsWithoutWorkspaceWrite(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(state.Close)
-	tools, err := state.tools(loudTool("bash"), agentFeatures{})
+	tools, err := state.buildTools(loudTool("bash"), agentFeatures{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	byName := make(map[string]tool.Tool)
 	for _, subject := range tools {
-		byName[subject.Name()] = subject
+		byName[subject.GetName()] = subject
 	}
 	metadata := filepath.Join(workspace.GetDir(), ".git")
 	if err := os.MkdirAll(metadata, 0o700); err != nil {

@@ -36,7 +36,7 @@ func Render(report Report, now time.Time, gauges *Gauges) string {
 	labelWidth := 0
 	for _, provider := range report.Providers {
 		for _, limit := range provider.Limits {
-			labelWidth = max(labelWidth, style.Width(limit.Label))
+			labelWidth = max(labelWidth, style.MeasureWidth(limit.Label))
 		}
 	}
 
@@ -63,21 +63,21 @@ func renderProvider(provider Snapshot, now time.Time, labelWidth int, gauges *Ga
 
 		parts := []string{
 			style.Normal(pad(limit.Label, labelWidth)),
-			PaceStyle(pace)(fmt.Sprintf("%3d%%", limit.UsedPercent)),
+			GetPaceStyle(pace)(fmt.Sprintf("%3d%%", limit.UsedPercent)),
 			gauges.Draw(limit.UsedPercent, limit.ExpectedPercent, pace, gaugeWidth),
 		}
 
-		state := limit.StateAt(now)
+		state := limit.ResolveState(now)
 		reset := renderReset(limit, now)
 
 		switch {
 		case state == StateStale:
 			parts = append(parts, pad("", paceWidth), reset)
 		case reset != "":
-			parts = append(parts, PaceStyle(pace)(pad(paceMark(limit, state), paceWidth)), reset)
+			parts = append(parts, GetPaceStyle(pace)(pad(getPaceMark(limit, state), paceWidth)), reset)
 		default:
-			if mark := paceMark(limit, state); mark != "" {
-				parts = append(parts, PaceStyle(pace)(mark))
+			if mark := getPaceMark(limit, state); mark != "" {
+				parts = append(parts, GetPaceStyle(pace)(mark))
 			}
 		}
 
@@ -103,16 +103,16 @@ func renderHeader(provider Snapshot, now time.Time) string {
 		return style.Dim(freshMark) + " " + name
 	}
 
-	mark, appearance, isAgeWorthSaying := freshness(age, provider)
+	mark, appearance, isAgeWorthSaying := describeFreshness(age, provider)
 	if !isAgeWorthSaying {
 		return appearance(mark) + " " + name
 	}
 
-	return appearance(mark) + " " + name + " " + style.Normal(util.CoarseDuration(age))
+	return appearance(mark) + " " + name + " " + style.Normal(util.FormatCoarseDuration(age))
 }
 
 func ageOf(provider Snapshot, now time.Time) (time.Duration, bool) {
-	measuredAt, isMeasured := provider.MeasuredTime()
+	measuredAt, isMeasured := provider.ParseMeasuredTime()
 	if !isMeasured {
 		return 0, false
 	}
@@ -120,11 +120,11 @@ func ageOf(provider Snapshot, now time.Time) (time.Duration, bool) {
 	return max(0, now.Sub(measuredAt)), true
 }
 
-func freshness(age time.Duration, provider Snapshot) (string, style.Style, bool) {
-	return FreshnessMark(provider.FreshnessAt(age))
+func describeFreshness(age time.Duration, provider Snapshot) (string, style.Style, bool) {
+	return GetFreshnessMark(provider.ResolveFreshness(age))
 }
 
-func FreshnessMark(freshness string) (string, style.Style, bool) {
+func GetFreshnessMark(freshness string) (string, style.Style, bool) {
 	switch freshness {
 	case FreshnessDue:
 		return freshMark, style.Change, true
@@ -137,7 +137,7 @@ func FreshnessMark(freshness string) (string, style.Style, bool) {
 	}
 }
 
-func blockGauge(usedPercent int, expectedPercent *int, pace Pace, cells int) string {
+func renderBlockGauge(usedPercent int, expectedPercent *int, pace Pace, cells int) string {
 	fillCells := usedPercent * cells / percentCeiling
 
 	tickColumn := -1
@@ -157,10 +157,10 @@ func blockGauge(usedPercent int, expectedPercent *int, pace Pace, cells int) str
 		case column == tickColumn:
 			mark = tickMark
 		case column < fillCells:
-			mark, cellStyle = fillMark, PaceStyle(pace)
+			mark, cellStyle = fillMark, GetPaceStyle(pace)
 		}
 
-		if run.Len() > 0 && !sameStyle(cellStyle, runStyle) {
+		if run.Len() > 0 && !isSameStyle(cellStyle, runStyle) {
 			gauge.WriteString(runStyle(run.String()))
 			run.Reset()
 		}
@@ -175,10 +175,10 @@ func blockGauge(usedPercent int, expectedPercent *int, pace Pace, cells int) str
 }
 
 func renderReset(limit Limit, now time.Time) string {
-	switch limit.StateAt(now) {
+	switch limit.ResolveState(now) {
 	case StateLimited:
-		if resetsAt, hasReset := limit.ResetTime(); hasReset {
-			return countdown(resetsAt.Sub(now))
+		if resetsAt, hasReset := limit.ParseResetTime(); hasReset {
+			return formatCountdown(resetsAt.Sub(now))
 		}
 
 		return style.Failure(limitedLabel)
@@ -190,33 +190,33 @@ func renderReset(limit Limit, now time.Time) string {
 		return ""
 	}
 
-	resetsAt, hasReset := limit.ResetTime()
+	resetsAt, hasReset := limit.ParseResetTime()
 	if !hasReset {
 		return ""
 	}
 
-	return countdown(resetsAt.Sub(now))
+	return formatCountdown(resetsAt.Sub(now))
 }
 
-func countdown(remainingTime time.Duration) string {
+func formatCountdown(remainingTime time.Duration) string {
 	switch {
 	case remainingTime >= dayLength:
-		return spans(remainingTime/dayLength, "d", int(remainingTime.Hours())%24, "h")
+		return formatSpans(remainingTime/dayLength, "d", int(remainingTime.Hours())%24, "h")
 	case remainingTime >= time.Hour:
-		return spans(time.Duration(remainingTime.Hours()), "h", int(remainingTime.Minutes())%60, "m")
+		return formatSpans(time.Duration(remainingTime.Hours()), "h", int(remainingTime.Minutes())%60, "m")
 	case remainingTime >= time.Minute:
-		return spans(time.Duration(remainingTime.Minutes()), "m", int(remainingTime.Seconds())%60, "s")
+		return formatSpans(time.Duration(remainingTime.Minutes()), "m", int(remainingTime.Seconds())%60, "s")
 	default:
 		return style.Normal(fmt.Sprintf("%ds", int(remainingTime.Seconds())))
 	}
 }
 
-func spans(major time.Duration, majorUnit string, minor int, minorUnit string) string {
+func formatSpans(major time.Duration, majorUnit string, minor int, minorUnit string) string {
 	return style.Normal(fmt.Sprintf("%d%s", major, majorUnit)) + " " +
 		style.Dim(fmt.Sprintf("%d%s", minor, minorUnit))
 }
 
-func paceMark(limit Limit, state string) string {
+func getPaceMark(limit Limit, state string) string {
 	if state == StateLimited {
 		return limitedMark
 	}
@@ -237,14 +237,14 @@ func paceMark(limit Limit, state string) string {
 	}
 }
 
-func sameStyle(left style.Style, right style.Style) bool {
+func isSameStyle(left style.Style, right style.Style) bool {
 	const marker = "\x00"
 
 	return left(marker) == right(marker)
 }
 
 func pad(text string, cells int) string {
-	if gap := cells - style.Width(text); gap > 0 {
+	if gap := cells - style.MeasureWidth(text); gap > 0 {
 		return text + strings.Repeat(" ", gap)
 	}
 

@@ -34,11 +34,11 @@ type ForkSource struct {
 	choice          *model.Choice
 }
 
-func forkedTranscriptName(sourceName string) string {
+func formatForkedTranscriptName(sourceName string) string {
 	return sourceName + "." + sessionTranscriptName
 }
 
-func forkSourcePrompt(sourceName string, transcriptPath string) string {
+func formatForkSourcePrompt(sourceName string, transcriptPath string) string {
 	return fmt.Sprintf(
 		"This session was forked from %s.\n"+
 			"Check %s's size first, then read its head and tail before continuing.\n"+
@@ -49,7 +49,7 @@ func forkSourcePrompt(sourceName string, transcriptPath string) string {
 }
 
 func (self *ForkSource) GetInitialUserMessage(transcriptPath string) string {
-	initialUserMessage := forkSourcePrompt(self.sourceName, transcriptPath)
+	initialUserMessage := formatForkSourcePrompt(self.sourceName, transcriptPath)
 	if self.userMessage != "" {
 		initialUserMessage += "\n\n" + self.userMessage
 	}
@@ -57,8 +57,8 @@ func (self *ForkSource) GetInitialUserMessage(transcriptPath string) string {
 }
 
 func (self *ForkSource) GetMessageWithChatAt(message string, transcriptPath string) string {
-	placeholderPrompt := forkSourcePrompt(self.sourceName, self.DroppedChatName)
-	resolvedPrompt := forkSourcePrompt(self.sourceName, transcriptPath)
+	placeholderPrompt := formatForkSourcePrompt(self.sourceName, self.DroppedChatName)
+	resolvedPrompt := formatForkSourcePrompt(self.sourceName, transcriptPath)
 	return strings.Replace(message, placeholderPrompt, resolvedPrompt, 1)
 }
 
@@ -85,12 +85,12 @@ func GetForkSource(directory string, workspace *work.Space, name string, userMes
 
 	return &ForkSource{
 		SourceChatPath:  filepath.Join(directory, storedSession.Name, sessionTranscriptName),
-		DroppedChatName: forkedTranscriptName(storedSession.Name),
+		DroppedChatName: formatForkedTranscriptName(storedSession.Name),
 		sourceName:      storedSession.Name,
 		userMessage:     userMessage,
 		events:          storedSession.Events,
 		isYolo:          storedSession.Meta.Yolo,
-		selection:       ModelSelection(storedSession),
+		selection:       ReadModelSelection(storedSession),
 		choice:          storedSession.Meta.ModelChoice,
 	}, nil
 }
@@ -119,11 +119,11 @@ func (self *ForkSource) ChooseModel(
 		frozenChoice = self.choice
 	}
 
-	choice, err := modelChoice(frozenChoice, choices, seenModelsPath, selection)
+	choice, err := resolveModelChoice(frozenChoice, choices, seenModelsPath, selection)
 	return selection, choice, err
 }
 
-func ForkedConfinement(wasYoloChosen bool, forkSource *ForkSource) bool {
+func ResolveForkedConfinement(wasYoloChosen bool, forkSource *ForkSource) bool {
 	if forkSource == nil {
 		return wasYoloChosen
 	}
@@ -131,7 +131,7 @@ func ForkedConfinement(wasYoloChosen bool, forkSource *ForkSource) bool {
 	return wasYoloChosen || forkSource.isYolo
 }
 
-func ForkedCaps(
+func ResolveForkedCaps(
 	requestedCaps caps.Set,
 	requestedGroups string,
 	wereCapsChosen bool,
@@ -142,12 +142,12 @@ func ForkedCaps(
 		return requestedCaps, requestedGroups
 	}
 
-	lastCaps, found := caps.LastRecordedMode(forkSource.events)
+	lastCaps, found := caps.FindLastRecordedMode(forkSource.events)
 	if !found {
 		return requestedCaps, requestedGroups
 	}
 
-	lastGroups, sourceToolGroups, _ := caps.LastRecordedToolGroups(forkSource.events)
+	lastGroups, sourceToolGroups, _ := caps.FindLastRecordedToolGroups(forkSource.events)
 	var groups strings.Builder
 	for _, flag := range customFlags {
 		label := string(flag)
@@ -223,12 +223,12 @@ func OpenWriter(directory string, resumedSession *store.Session, meta store.Meta
 	return log, err
 }
 
-func ModelSelection(resumedSession *store.Session) model.Selection {
+func ReadModelSelection(resumedSession *store.Session) model.Selection {
 	if resumedSession == nil {
 		return model.Selection{}
 	}
 
-	isFast, _ := model.LastRecordedFastMode(resumedSession.Events)
+	isFast, _ := model.FindLastRecordedFastMode(resumedSession.Events)
 
 	return model.Selection{
 		Provider: resumedSession.Meta.Provider,
@@ -238,7 +238,7 @@ func ModelSelection(resumedSession *store.Session) model.Selection {
 	}
 }
 
-func ModelChoice(
+func ResolveModelChoice(
 	resumedSession *store.Session,
 	choices []model.Choice,
 	seenModelsPath string,
@@ -248,10 +248,10 @@ func ModelChoice(
 	if resumedSession != nil {
 		frozenChoice = resumedSession.Meta.ModelChoice
 	}
-	return modelChoice(frozenChoice, choices, seenModelsPath, selection)
+	return resolveModelChoice(frozenChoice, choices, seenModelsPath, selection)
 }
 
-func modelChoice(
+func resolveModelChoice(
 	frozenChoice *model.Choice,
 	choices []model.Choice,
 	seenModelsPath string,
@@ -261,10 +261,10 @@ func modelChoice(
 		return *frozenChoice, nil
 	}
 
-	return model.Chosen(choices, seenModelsPath, selection.Provider, selection.Model)
+	return model.FindChoice(choices, seenModelsPath, selection.Provider, selection.Model)
 }
 
-func OpeningCaps(
+func ResolveOpeningCaps(
 	requestedCaps caps.Set,
 	wereCapsChosen bool,
 	resumedSession *store.Session,
@@ -272,14 +272,14 @@ func OpeningCaps(
 ) (caps.Set, error) {
 	alwaysOn := caps.Set(0)
 	if isYolo {
-		alwaysOn = caps.Unconfined()
+		alwaysOn = caps.GetUnconfined()
 	}
 	requestedCaps |= alwaysOn
 	if resumedSession == nil {
 		return requestedCaps, nil
 	}
 
-	lastCaps, found := caps.LastRecordedMode(resumedSession.Events)
+	lastCaps, found := caps.FindLastRecordedMode(resumedSession.Events)
 	if !found {
 		return requestedCaps, nil
 	}
@@ -287,20 +287,20 @@ func OpeningCaps(
 	if wereCapsChosen && requestedCaps&^alwaysOn != lastCaps&^alwaysOn {
 		return 0, fmt.Errorf(
 			tr.ResumedModeMismatch,
-			lastCaps.Flags(),
-			requestedCaps.Flags(),
+			lastCaps.FormatFlags(),
+			requestedCaps.FormatFlags(),
 		)
 	}
 
 	return lastCaps, nil
 }
 
-func OpeningToolGroups(requestedGroups string, wereCapsChosen bool, resumedSession *store.Session) (string, error) {
+func ResolveOpeningToolGroups(requestedGroups string, wereCapsChosen bool, resumedSession *store.Session) (string, error) {
 	if resumedSession == nil {
 		return requestedGroups, nil
 	}
 
-	lastGroups, _, found := caps.LastRecordedToolGroups(resumedSession.Events)
+	lastGroups, _, found := caps.FindLastRecordedToolGroups(resumedSession.Events)
 	if !found {
 		return requestedGroups, nil
 	}
@@ -314,7 +314,7 @@ func OpeningToolGroups(requestedGroups string, wereCapsChosen bool, resumedSessi
 	return lastGroups, nil
 }
 
-func OpeningConfinement(wasYoloChosen bool, resumedSession *store.Session) (bool, error) {
+func ResolveOpeningConfinement(wasYoloChosen bool, resumedSession *store.Session) (bool, error) {
 	if resumedSession == nil {
 		return wasYoloChosen, nil
 	}
@@ -326,6 +326,6 @@ func OpeningConfinement(wasYoloChosen bool, resumedSession *store.Session) (bool
 	return resumedSession.Meta.Yolo, nil
 }
 
-func ResumeCommand(programPath string, name string) string {
+func FormatResumeCommand(programPath string, name string) string {
 	return fmt.Sprintf("%s -r %s", filepath.Base(programPath), name)
 }

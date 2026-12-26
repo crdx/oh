@@ -79,7 +79,7 @@ func TestAThoughtLosesOnlyTheMarkdownThatWouldHaveBeenDrawn(t *testing.T) {
 		paint.DrawEvent(agent.Event{Kind: agent.ModelReasoningEvent, Text: testCase.thought})
 		paint.End()
 
-		if got := strings.TrimSuffix(strings.ReplaceAll(style.Plain(screenOutput.String()), "\r\n", "\n"), "\n"); got != testCase.want {
+		if got := strings.TrimSuffix(strings.ReplaceAll(style.Strip(screenOutput.String()), "\r\n", "\n"), "\n"); got != testCase.want {
 			t.Errorf("thought %q drew %q, want %q", testCase.thought, got, testCase.want)
 		}
 	}
@@ -109,7 +109,7 @@ func TestAnArrivingThoughtHoldsBackMarkdownThatMayYetClose(t *testing.T) {
 		{"~/proj", "/proj"},
 	} {
 		var plain plainThought
-		settled, tail := plain.Text(testCase.thought, false)
+		settled, tail := plain.StripText(testCase.thought, false)
 
 		if settled != "" {
 			t.Errorf("thought %q settled %q before its line ended", testCase.thought, settled)

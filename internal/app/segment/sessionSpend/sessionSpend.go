@@ -27,9 +27,9 @@ func (self state) Render(segment.Context) string {
 		return ""
 	}
 
-	currency := money.Dollar()
+	currency := money.BuildDollar()
 	if self.getCurrency != nil {
 		currency = self.getCurrency()
 	}
-	return style.Quantity(currency.Format(dollars))
+	return style.FormatQuantity(currency.Format(dollars))
 }

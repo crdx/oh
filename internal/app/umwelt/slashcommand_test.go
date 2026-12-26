@@ -95,7 +95,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"08 enter submits rather than chooses": commanding(func(rig *pathRefRig) {
 			typing("/qu")(rig)
 			rig.press(pathRefEnter)
-			if got := rig.input.Text(); got != "/qu" {
+			if got := rig.input.GetText(); got != "/qu" {
 				rig.t.Errorf("enter changed the input to %q", got)
 			}
 		}),
@@ -105,7 +105,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"12 tab after a complete command is swallowed": commanding(func(rig *pathRefRig) {
 			typing("/conf ")(rig)
 			rig.press(tabKey)
-			if got := rig.input.Text(); got != "/conf " {
+			if got := rig.input.GetText(); got != "/conf " {
 				rig.t.Errorf("tab changed the input to %q", got)
 			}
 		}),
@@ -179,7 +179,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"27 enter sends a whole command that takes arguments": commanding(func(rig *pathRefRig) {
 			typing("/copy")(rig)
 			rig.press(pathRefEnter)
-			if got := rig.input.Text(); got != "" {
+			if got := rig.input.GetText(); got != "" {
 				rig.t.Errorf("enter left %q in the input rather than sending it", got)
 			}
 		}),
@@ -211,14 +211,14 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"32 tab again after a command that takes nothing changes nothing": commanding(func(rig *pathRefRig) {
 			typing("/con")(rig)
 			rig.press(tabKey, tabKey)
-			if got := rig.input.Text(); got != "/conf" {
+			if got := rig.input.GetText(); got != "/conf" {
 				rig.t.Errorf("tab changed the input to %q", got)
 			}
 		}),
 		"33 tab within a command with nothing to complete is swallowed": commanding(func(rig *pathRefRig) {
 			typing("/copy anything")(rig)
 			rig.press(tabKey)
-			if got := rig.input.Text(); got != "/copy anything" {
+			if got := rig.input.GetText(); got != "/copy anything" {
 				rig.t.Errorf("tab changed the input to %q", got)
 			}
 		}),
@@ -234,7 +234,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			rig.press(tabKey)
 			rig.pathListingArrives()
 			rig.press(tabKey)
-			if got, want := rig.input.Text(), `/grant r notes.txt "~/documents/meeting notes.txt" `; got != want {
+			if got, want := rig.input.GetText(), `/grant r notes.txt "~/documents/meeting notes.txt" `; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
 			}
 		}),
@@ -244,7 +244,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			rig.press(tabKey)
 			rig.pathListingArrives()
 			rig.press(tabKey)
-			if got, want := rig.input.Text(), `/grant r notes.txt "~/documents/meeting notes.txt" `; got != want {
+			if got, want := rig.input.GetText(), `/grant r notes.txt "~/documents/meeting notes.txt" `; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
 			}
 		}),
@@ -257,7 +257,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			rig.press(tabKey)
 			rig.pathListingArrives()
 			rig.press(tabKey)
-			if got, want := rig.input.Text(), "/grant r ~/notes.txt ~/documents/"; got != want {
+			if got, want := rig.input.GetText(), "/grant r ~/notes.txt ~/documents/"; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
 			}
 		}),
@@ -268,18 +268,18 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			rig.pathListingArrives()
 			rig.press(tabKey)
 			rig.pathListingArrives()
-			if got, want := rig.input.Text(), `/grant r notes.txt "~/documents/old drafts/`; got != want {
+			if got, want := rig.input.GetText(), `/grant r notes.txt "~/documents/old drafts/`; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
 			}
 			rig.press(tabKey)
-			if got, want := rig.input.Text(), `/grant r notes.txt "~/documents/old drafts/plan.txt" `; got != want {
+			if got, want := rig.input.GetText(), `/grant r notes.txt "~/documents/old drafts/plan.txt" `; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
 			}
 		}),
 		"34 tab expands a snippet inline": commanding(func(rig *pathRefRig) {
 			typing("//test")(rig)
 			rig.press(tabKey)
-			if got, want := rig.input.Text(), "Run the tests."; got != want {
+			if got, want := rig.input.GetText(), "Run the tests."; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
 			}
 		}),
@@ -305,7 +305,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			steps: func(rig *pathRefRig) {
 				typing("/task stop ")(rig)
 				rig.press(tabKey, pathRefDown, tabKey)
-				if got := rig.input.Text(); got != "/task stop docs " {
+				if got := rig.input.GetText(); got != "/task stop docs " {
 					rig.t.Errorf("tab left %q in the input", got)
 				}
 			},
@@ -331,7 +331,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			steps: func(rig *pathRefRig) {
 				typing("/new ")(rig)
 				rig.press(tabKey, tabKey)
-				if got := rig.input.Text(); got != "/new anthropic/claude-sonnet-5@medium " {
+				if got := rig.input.GetText(); got != "/new anthropic/claude-sonnet-5@medium " {
 					rig.t.Errorf("tab left %q in the input", got)
 				}
 			},
@@ -343,7 +343,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			steps: func(rig *pathRefRig) {
 				typing("/task pr")(rig)
 				rig.press(tabKey)
-				if got := rig.input.Text(); got != "/task prune " {
+				if got := rig.input.GetText(); got != "/task prune " {
 					rig.t.Errorf("tab left %q in the input", got)
 				}
 			},
@@ -389,14 +389,14 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"54 choosing an option that takes a value goes on to its values": sessionCommanding(false, func(rig *pathRefRig) {
 			typing("/new -")(rig)
 			rig.press(tabKey)
-			if got := rig.input.Text(); got != "/new -m " {
+			if got := rig.input.GetText(); got != "/new -m " {
 				rig.t.Errorf("tab left %q in the input", got)
 			}
 		}),
 		"55 choosing an option that takes nothing closes the dropdown": sessionCommanding(false, func(rig *pathRefRig) {
 			typing("/new --y")(rig)
 			rig.press(tabKey)
-			if got := rig.input.Text(); got != "/new --yolo " {
+			if got := rig.input.GetText(); got != "/new --yolo " {
 				rig.t.Errorf("tab left %q in the input", got)
 			}
 		}),
@@ -444,7 +444,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"74 enter on a bare model sends it": sessionCommanding(false, func(rig *pathRefRig) {
 			typing("/new sonnet")(rig)
 			rig.press(pathRefEnter)
-			if got := rig.input.Text(); got != "" {
+			if got := rig.input.GetText(); got != "" {
 				rig.t.Errorf("enter left %q in the input rather than sending it", got)
 			}
 		}),
@@ -467,14 +467,14 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"72 enter on options the new session accepts sends them": sessionCommanding(false, func(rig *pathRefRig) {
 			typing("/fork -m opus -c la -t read -t bash --yolo")(rig)
 			rig.press(pathRefEnter)
-			if got := rig.input.Text(); got != "" {
+			if got := rig.input.GetText(); got != "" {
 				rig.t.Errorf("enter left %q in the input rather than sending it", got)
 			}
 		}),
 		"79 choosing the source option goes on to its sessions": sessionCommanding(false, func(rig *pathRefRig) {
 			typing("/new --f")(rig)
 			rig.press(tabKey)
-			if got := rig.input.Text(); got != "/new --from " {
+			if got := rig.input.GetText(); got != "/new --from " {
 				rig.t.Errorf("tab left %q in the input", got)
 			}
 			if !rig.app.completer.IsOpen() {
@@ -484,14 +484,14 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"80 enter on a fork naming another session sends it": sessionCommanding(false, func(rig *pathRefRig) {
 			typing("/fork --from able-dolphin")(rig)
 			rig.press(pathRefEnter)
-			if got := rig.input.Text(); got != "" {
+			if got := rig.input.GetText(); got != "" {
 				rig.t.Errorf("enter left %q in the input rather than sending it", got)
 			}
 		}),
 		"81 choosing a source session completes it": sessionCommanding(false, func(rig *pathRefRig) {
 			typing("/fork --from a")(rig)
 			rig.press(tabKey)
-			if got := rig.input.Text(); got != "/fork --from able-dolphin " {
+			if got := rig.input.GetText(); got != "/fork --from able-dolphin " {
 				rig.t.Errorf("tab left %q in the input", got)
 			}
 			if rig.app.completer.IsOpen() {
@@ -501,14 +501,14 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 		"82 tab expands a snippet with arguments": commanding(func(rig *pathRefRig) {
 			typing("//review this package")(rig)
 			rig.press(tabKey)
-			if got, want := rig.input.Text(), "Review this package."; got != want {
+			if got, want := rig.input.GetText(), "Review this package."; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
 			}
 		}),
 		"83 tab keeps a snippet missing required arguments": commanding(func(rig *pathRefRig) {
 			typing("//review")(rig)
 			rig.press(tabKey)
-			if got, want := rig.input.Text(), "//review"; got != want {
+			if got, want := rig.input.GetText(), "//review"; got != want {
 				rig.t.Errorf("got input %q, want %q", got, want)
 			}
 		}),
@@ -522,7 +522,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 			func(rig *pathRefRig) {
 				typing("//broken")(rig)
 				rig.press(tabKey)
-				if got, want := rig.input.Text(), "//broken"; got != want {
+				if got, want := rig.input.GetText(), "//broken"; got != want {
 					rig.t.Errorf("got input %q, want %q", got, want)
 				}
 			},
@@ -538,7 +538,7 @@ func slashCommandScenarios(t *testing.T) map[string]pathRefScenario {
 				typing("//check")(rig)
 				rig.press(tabKey)
 				want := "Check all of these:\n\n- tests\n- documentation"
-				if got := rig.input.Text(); got != want {
+				if got := rig.input.GetText(); got != want {
 					rig.t.Errorf("got input %q, want %q", got, want)
 				}
 			},
@@ -565,7 +565,7 @@ func chooseDescribedTarget(rig *pathRefRig) {
 	rig.show()
 	rig.typeText("/copy sy")
 	rig.press(pathRefDown, tabKey)
-	if got := rig.input.Text(); got != "/copy system-prompt " || rig.app.completer.IsOpen() {
+	if got := rig.input.GetText(); got != "/copy system-prompt " || rig.app.completer.IsOpen() {
 		rig.t.Errorf("tab left %q in the input, dropdown open: %t", got, rig.app.completer.IsOpen())
 	}
 }
@@ -608,9 +608,9 @@ func completedArgumentsGoldenRegistry(t *testing.T) slash.Registry {
 			WithArgumentCompletion(func(writtenArguments []string, partial string) []string {
 				switch {
 				case len(writtenArguments) == 0:
-					return slash.MatchingPrefixes(partial, []string{"status", "stop", "prune"})
+					return slash.MatchPrefixes(partial, []string{"status", "stop", "prune"})
 				case len(writtenArguments) == 1 && writtenArguments[0] != "prune":
-					return slash.MatchingPrefixes(partial, []string{"docs", "build"})
+					return slash.MatchPrefixes(partial, []string{"docs", "build"})
 				default:
 					return nil
 				}
@@ -621,7 +621,7 @@ func completedArgumentsGoldenRegistry(t *testing.T) slash.Registry {
 				if len(writtenArguments) > 0 {
 					return nil
 				}
-				return model.SelectionsMatching(partial, slashGoldenModels)
+				return model.MatchSelections(partial, slashGoldenModels)
 			}),
 	)
 	if err != nil {
@@ -661,11 +661,11 @@ func sessionCommandsGoldenRegistry(isYoloInherited bool) func(t *testing.T) slas
 					{Text: "wise-otter"},
 				}
 			},
-			ToolChoices:       toolChoices(tools),
+			ToolChoices:       listToolChoices(tools),
 			GetCustomCapFlags: starter.getCustomCapFlags,
 			IsYoloInherited:   isYoloInherited,
 			StartSession: func(start commands.SessionStart) error {
-				_, err := starter.transition(start)
+				_, err := starter.buildTransition(start)
 				return err
 			},
 		})
@@ -700,7 +700,7 @@ func TestGoldenSlashCommandsDrawWhatTheyDrewBefore(t *testing.T) {
 	shownAt := map[string]func() string{}
 	for name, scenario := range scenarios {
 		shownAt[name] = func() string {
-			return shown(t, passes[name](), scenario.columns)
+			return show(t, passes[name](), scenario.columns)
 		}
 	}
 

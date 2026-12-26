@@ -13,7 +13,7 @@ import (
 )
 
 func Show(ctx context.Context, output io.Writer, options Options) error {
-	report := Collect(ctx, StoredSources(), time.Now)
+	report := Collect(ctx, ListStoredSources(), time.Now)
 
 	if options.JSON {
 		document, err := json.Marshal(report)
@@ -27,14 +27,14 @@ func Show(ctx context.Context, output io.Writer, options Options) error {
 	}
 
 	_, err := io.WriteString(
-		output, Render(report, time.Now(), TerminalGauges(os.Stdin, os.Stdout)),
+		output, Render(report, time.Now(), BuildTerminalGauges(os.Stdin, os.Stdout)),
 	)
 
 	return err
 }
 
-func StoredSources() []Source {
-	usageSources := backend.UsageSources()
+func ListStoredSources() []Source {
+	usageSources := backend.ListUsageSources()
 	sources := make([]Source, 0, len(usageSources))
 
 	for _, source := range usageSources {

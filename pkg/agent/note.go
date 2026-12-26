@@ -21,11 +21,11 @@ type Note struct {
 
 type NoteFormat interface {
 	Wrap(note Note) string
-	Rule() string
+	GetRule() string
 }
 
 type NoteFormatter interface {
-	NoteFormat() NoteFormat
+	GetNoteFormat() NoteFormat
 }
 
 const noteSeparator = "\n\n"
@@ -38,22 +38,22 @@ func (systemReminders) Wrap(note Note) string {
 	return WrapNote("system-reminder", note.Text)
 }
 
-func (systemReminders) Rule() string {
+func (systemReminders) GetRule() string {
 	return "User messages may include <system-reminder> tags. They are added automatically by the environment, and are not written by the user."
 }
 
 func WrapNote(tag string, text string) string {
-	return "<" + tag + ">\n" + text + "\n</" + closingTag(tag) + ">"
+	return "<" + tag + ">\n" + text + "\n</" + getClosingTag(tag) + ">"
 }
 
-func closingTag(tag string) string {
+func getClosingTag(tag string) string {
 	name, _, _ := strings.Cut(tag, " ")
 	return name
 }
 
 func NoteFormatOf(provider Provider) NoteFormat {
 	if formatter, isFormatted := provider.(NoteFormatter); isFormatted {
-		if format := formatter.NoteFormat(); format != nil {
+		if format := formatter.GetNoteFormat(); format != nil {
 			return format
 		}
 	}

@@ -39,12 +39,12 @@ func (self *fakeManager) Broadcast(_ context.Context, message string) ([]string,
 	return []string{"frugal-otter", "frugal-heron"}, nil
 }
 
-func (self *fakeManager) Status(names []string) (string, error) {
+func (self *fakeManager) DescribeStatus(names []string) (string, error) {
 	self.names = names
 	return "running", nil
 }
 
-func (self *fakeManager) Output(names []string) (string, error) {
+func (self *fakeManager) CollectOutput(names []string) (string, error) {
 	self.names = names
 	return "result", nil
 }
@@ -56,7 +56,7 @@ func (self *fakeManager) Stop(names []string) (string, error) {
 
 func (self *fakeManager) List() string { return "frugal-otter" }
 
-func (self *fakeManager) Models() string { return "- anthropic/claude-haiku-5@high" }
+func (self *fakeManager) DescribeModels() string { return "- anthropic/claude-haiku-5@high" }
 
 func isGranted() bool { return true }
 
@@ -108,7 +108,7 @@ func TestEveryActionIsRefusedWithoutSubagentAccess(t *testing.T) {
 func TestStartTakesIndependentObjectPrompts(t *testing.T) {
 	manager := &fakeManager{}
 	built := New(manager, isGranted)
-	schema, err := json.Marshal(built.Schema())
+	schema, err := json.Marshal(built.GetSchema())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +193,7 @@ func TestSendWithoutANameReachesEveryRunningAgent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rendering := parsed.Rendering(); rendering.Subject != "all" || rendering.Mentions != nil {
+	if rendering := parsed.GetRendering(); rendering.Subject != "all" || rendering.Mentions != nil {
 		t.Errorf("a broadcast was drawn as %+v", rendering)
 	}
 	result, err := parsed.Exec(context.Background())
@@ -226,7 +226,7 @@ func TestABroadcastNamesItsRecipientsAsProse(t *testing.T) {
 }
 
 func TestTheDescriptionLeavesTheLimitToStartSinceItCanChange(t *testing.T) {
-	description := New(&fakeManager{}, isGranted).Description()
+	description := New(&fakeManager{}, isGranted).GetDescription()
 	if regexp.MustCompile(`\d`).MatchString(description) || !strings.Contains(description, "start says how many are running against the limit") {
 		t.Errorf("the description freezes a limit that can change, or hides where to find it: %q", description)
 	}
@@ -255,7 +255,7 @@ func TestInvalidChildArgumentsAreRefused(t *testing.T) {
 			t.Errorf("accepted %s", input)
 		}
 	}
-	if _, err := tool.ParseUnder(built, built.Schema(), `{"action":"list"}`); err != nil {
+	if _, err := tool.ParseUnder(built, built.GetSchema(), `{"action":"list"}`); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -273,7 +273,7 @@ func TestEveryCallNamingSubagentsMentionsThem(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := parsed.Rendering().Mentions; !slices.Equal(got, want) {
+		if got := parsed.GetRendering().Mentions; !slices.Equal(got, want) {
 			t.Errorf("%s mentioned %v, want %v", input, got, want)
 		}
 	}
@@ -281,14 +281,14 @@ func TestEveryCallNamingSubagentsMentionsThem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if intent := single.Rendering().Intent; intent != "Sharing the work out" {
+	if intent := single.GetRendering().Intent; intent != "Sharing the work out" {
 		t.Errorf("a single spawn intended %q, want the intent of the start", intent)
 	}
 	several, err := built.Parse(`{"action":"start","intent":"Sharing the work out","subagents":[{"model":"anthropic/claude-opus-5","prompt":"x","intent":"Reading"},{"model":"anthropic/claude-opus-5","prompt":"y","intent":"Writing"}]}`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if intent := several.Rendering().Intent; intent != "Sharing the work out" {
+	if intent := several.GetRendering().Intent; intent != "Sharing the work out" {
 		t.Errorf("a spawn of several intended %q, want the intent of the start", intent)
 	}
 }
@@ -309,7 +309,7 @@ func TestAStartRowShowsSelectionsApartFromItsIntent(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		rendering := parsed.Rendering()
+		rendering := parsed.GetRendering()
 		if rendering.Subject != test.subject || rendering.Intent != "Sharing the work out" || rendering.Qualifier != "" {
 			t.Errorf("a start drew %q, intent %q, qualified %q", rendering.Subject, rendering.Intent, rendering.Qualifier)
 		}
@@ -354,13 +354,13 @@ func TestModelsListsValidSelectionsWithoutNamingAChild(t *testing.T) {
 	if err != nil || result.Output != "- anthropic/claude-haiku-5@high" {
 		t.Fatalf("models returned %+v, %v", result, err)
 	}
-	if rendering := parsed.Rendering(); rendering.Subject != "models" || rendering.ReportsStatus || len(rendering.Mentions) != 0 {
+	if rendering := parsed.GetRendering(); rendering.Subject != "models" || rendering.ReportsStatus || len(rendering.Mentions) != 0 {
 		t.Errorf("models rendered as %+v", rendering)
 	}
 }
 
 func TestTheDescriptionAsksForAListedSelectionRatherThanProviderExceptions(t *testing.T) {
-	description := New(&fakeManager{}, isGranted).Description()
+	description := New(&fakeManager{}, isGranted).GetDescription()
 	if !strings.Contains(description, "exactly as listed") || strings.Contains(description, "+fast") || strings.Contains(description, "ollama") {
 		t.Errorf("the description does not explain just the valid selection format: %s", description)
 	}

@@ -78,7 +78,7 @@ func (self *Screen) closeUpdate() {
 		self.synchronisedBytes.Reset()
 
 		if text != "" {
-			self.writeRaw(ansi.Frame(hideCursor + text + self.cursorVisibility()))
+			self.writeRaw(ansi.Frame(hideCursor + text + self.formatCursorVisibility()))
 		}
 	}
 }
@@ -96,10 +96,10 @@ func (self *Screen) closeFrame() string {
 		return ""
 	}
 
-	return self.cursorVisibility() + endFrame
+	return self.formatCursorVisibility() + endFrame
 }
 
-func (self *Screen) cursorVisibility() string {
+func (self *Screen) formatCursorVisibility() string {
 	if self.input.isCursorHidden || self.overlay.Text != "" && !self.overlay.KeepsCursor {
 		return ""
 	}
@@ -125,11 +125,11 @@ type Pins struct {
 	YieldingRows  int
 }
 
-func (self *Screen) Footer(rows []string, cursorRow int, cursorColumn int) {
+func (self *Screen) DrawFooter(rows []string, cursorRow int, cursorColumn int) {
 	self.showFooter(footer{rows: rows, cursorRow: cursorRow, cursorColumn: cursorColumn})
 }
 
-func (self *Screen) InertFooter(rows []string, focusRow int, pins Pins, scroll int) int {
+func (self *Screen) DrawInertFooter(rows []string, focusRow int, pins Pins, scroll int) int {
 	return self.showFooter(footer{
 		rows:           rows,
 		cursorRow:      focusRow,
@@ -151,7 +151,7 @@ func (self *Screen) showFooter(input footer) int {
 	defer self.mutex.Unlock()
 
 	if self.lines > 0 {
-		if window, isScrolled := self.scrollFooter(input, self.footerRoom()); isScrolled {
+		if window, isScrolled := self.scrollFooter(input, self.measureFooterRoom()); isScrolled {
 			input.scroll = window.scroll
 		} else {
 			input.scroll = 0
@@ -171,7 +171,7 @@ func (self *Screen) showFooter(input footer) int {
 	}
 
 	self.input = input
-	self.changed()
+	self.requestPaint()
 
 	return input.scroll
 }
@@ -181,7 +181,7 @@ const (
 	windowWithNoticesRows = 3
 )
 
-func (self *Screen) FooterRoom() (int, bool) {
+func (self *Screen) MeasureFooterRoom() (int, bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -189,10 +189,10 @@ func (self *Screen) FooterRoom() (int, bool) {
 		return 0, false
 	}
 
-	return self.footerRoom(), true
+	return self.measureFooterRoom(), true
 }
 
-func (self *Screen) footerRoom() int {
+func (self *Screen) measureFooterRoom() int {
 	return max(1, self.lines-1)
 }
 
@@ -207,12 +207,12 @@ func (self *Screen) fitInertFooter(input footer, room int) ([]string, int) {
 		return window.rows, window.cursorRow
 	}
 
-	input = input.yielded(room)
+	input = input.yield(room)
 
 	return self.fitFooter(input.rows, input.cursorRow, input.pinnedRows, room)
 }
 
-func (self footer) yielded(room int) footer {
+func (self footer) yield(room int) footer {
 	start := self.yieldingStart
 	end := start + self.yieldingRows
 	if self.yieldingRows <= 0 || start < 0 || end > self.pinnedRows || end > self.cursorRow ||
@@ -237,7 +237,7 @@ func (self footer) canScroll(room int) bool {
 }
 
 func (self *Screen) scrollFooter(input footer, room int) (scrolledFooter, bool) {
-	input = input.yielded(room)
+	input = input.yield(room)
 	if !input.canScroll(room) {
 		return scrolledFooter{}, false
 	}
@@ -256,14 +256,14 @@ func (self *Screen) scrollFooter(input footer, room int) (scrolledFooter, bool) 
 
 	window := make([]string, 0, detailRoom)
 	if start > 0 {
-		window = append(window, self.hiddenRowsNotice(start))
+		window = append(window, self.formatHiddenRowsNotice(start))
 	}
 	if visibleRows := detailRoom - len(window); len(detail)-start <= visibleRows {
 		window = append(window, detail[start:]...)
 	} else {
 		end := start + visibleRows - 1
 		window = append(window, detail[start:end]...)
-		window = append(window, self.hiddenRowsNotice(len(detail)-end))
+		window = append(window, self.formatHiddenRowsNotice(len(detail)-end))
 	}
 
 	footerRows := slices.Concat(rows[:input.pinnedRows], window, rows[tailStart:])
@@ -296,11 +296,11 @@ func (self *Screen) fitFooter(rows []string, cursorRow int, pinnedRows int, room
 
 func (self *Screen) windowFooter(rows []string, cursorRow int, room int) ([]string, int) {
 	visibleRows := width.WindowRows(rows, room, cursorRow)
-	notices := noticesFor(visibleRows)
+	notices := countNotices(visibleRows)
 
 	for notices > 0 && notices < room {
 		shrunkRows := width.WindowRows(rows, room-notices, cursorRow)
-		if cutEnds := noticesFor(shrunkRows); cutEnds > notices {
+		if cutEnds := countNotices(shrunkRows); cutEnds > notices {
 			notices = cutEnds
 			continue
 		}
@@ -310,7 +310,7 @@ func (self *Screen) windowFooter(rows []string, cursorRow int, room int) ([]stri
 
 	if room > 1 && visibleRows.HiddenLinesAbove > 0 {
 		windowRows := width.WindowRows(rows, room-1, cursorRow)
-		return slices.Concat([]string{self.hiddenRowsNotice(windowRows.HiddenLinesAbove)}, windowRows.Rows), windowRows.Focus + 1
+		return slices.Concat([]string{self.formatHiddenRowsNotice(windowRows.HiddenLinesAbove)}, windowRows.Rows), windowRows.Focus + 1
 	}
 
 	return visibleRows.Rows, visibleRows.Focus
@@ -321,20 +321,20 @@ func (self *Screen) withHiddenRowNotices(visibleRows width.Window) ([]string, in
 	focus := visibleRows.Focus
 
 	if visibleRows.HiddenLinesAbove > 0 {
-		footerRows = append(footerRows, self.hiddenRowsNotice(visibleRows.HiddenLinesAbove))
+		footerRows = append(footerRows, self.formatHiddenRowsNotice(visibleRows.HiddenLinesAbove))
 		focus++
 	}
 
 	footerRows = append(footerRows, visibleRows.Rows...)
 
 	if visibleRows.HiddenLinesBelow > 0 {
-		footerRows = append(footerRows, self.hiddenRowsNotice(visibleRows.HiddenLinesBelow))
+		footerRows = append(footerRows, self.formatHiddenRowsNotice(visibleRows.HiddenLinesBelow))
 	}
 
 	return footerRows, focus
 }
 
-func noticesFor(visibleRows width.Window) int {
+func countNotices(visibleRows width.Window) int {
 	notices := 0
 	if visibleRows.HiddenLinesAbove > 0 {
 		notices++
@@ -346,8 +346,8 @@ func noticesFor(visibleRows width.Window) int {
 	return notices
 }
 
-func (self *Screen) hiddenRowsNotice(hiddenLines int) string {
-	notice := fmt.Sprintf("%s %d more %s", width.VerticalEllipsis, hiddenLines, plural(hiddenLines))
+func (self *Screen) formatHiddenRowsNotice(hiddenLines int) string {
+	notice := fmt.Sprintf("%s %d more %s", width.VerticalEllipsis, hiddenLines, chooseLineNoun(hiddenLines))
 	if self.columns > 0 {
 		notice = width.Elide(notice, self.columns)
 	}
@@ -355,16 +355,16 @@ func (self *Screen) hiddenRowsNotice(hiddenLines int) string {
 	return style.Rule(notice)
 }
 
-func (self *Screen) hiddenBlocksNotice(blocks int, lines int) string {
+func (self *Screen) formatHiddenBlocksNotice(blocks int, lines int) string {
 	if blocks == lines {
-		return self.hiddenRowsNotice(lines)
+		return self.formatHiddenRowsNotice(lines)
 	}
 
 	noun := "blocks"
 	if blocks == 1 {
 		noun = "block"
 	}
-	notice := fmt.Sprintf("%s %d more %s · %d %s", width.VerticalEllipsis, blocks, noun, lines, plural(lines))
+	notice := fmt.Sprintf("%s %d more %s · %d %s", width.VerticalEllipsis, blocks, noun, lines, chooseLineNoun(lines))
 	if self.columns > 0 {
 		notice = width.Elide(notice, self.columns)
 	}
@@ -372,7 +372,7 @@ func (self *Screen) hiddenBlocksNotice(blocks int, lines int) string {
 	return style.Rule(notice)
 }
 
-func plural(count int) string {
+func chooseLineNoun(count int) string {
 	if count == 1 {
 		return "line"
 	}
@@ -388,7 +388,7 @@ func (self *Screen) WriteEscape(escape string) bool {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	self.raw(escape)
+	self.emitRaw(escape)
 
 	return true
 }
@@ -413,7 +413,7 @@ func (self *Screen) RefreshProgress() {
 	defer self.mutex.Unlock()
 
 	if self.isProgressReported {
-		self.raw(progressIndeterminate)
+		self.emitRaw(progressIndeterminate)
 	}
 }
 
@@ -427,7 +427,7 @@ func (self *Screen) setProgress(isRunning bool) {
 		sequence = progressIndeterminate
 	}
 
-	self.raw(sequence)
+	self.emitRaw(sequence)
 	self.isProgressReported = isRunning
 }
 
@@ -473,7 +473,7 @@ func (self *Screen) Release(shouldKeep bool) {
 	}
 
 	out.WriteString(autoWrap + showCursor)
-	self.raw(out.String())
+	self.emitRaw(out.String())
 
 	self.canvas = canvas{}
 	self.surface = surface{}
@@ -514,7 +514,7 @@ func (self *Screen) Reset() {
 
 	self.measureTerminal()
 
-	self.raw(clearScreen + clearScrollback + restoration)
+	self.emitRaw(clearScreen + clearScrollback + restoration)
 }
 
 func eraseRowsAbove(rows int) string {
@@ -537,7 +537,7 @@ func moveUp(rows int) string {
 		return ""
 	}
 
-	return ansi.Up(rows)
+	return ansi.MoveUp(rows)
 }
 
 func moveRight(columns int) string {
@@ -545,10 +545,10 @@ func moveRight(columns int) string {
 		return ""
 	}
 
-	return ansi.Right(columns)
+	return ansi.MoveRight(columns)
 }
 
-func (self *Screen) Size() (int, int) {
+func (self *Screen) GetSize() (int, int) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -557,7 +557,7 @@ func (self *Screen) Size() (int, int) {
 	return self.columns, self.lines
 }
 
-func (self *Screen) Columns() int {
+func (self *Screen) GetColumns() int {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 

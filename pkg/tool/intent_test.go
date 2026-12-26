@@ -16,14 +16,14 @@ func TestTheIntentOpensWithACapitalLikeReasoning(t *testing.T) {
 		"API checks only":     "API checks only",
 		"":                    "",
 	} {
-		if got := tool.SpokenIntent(intent); got != want {
+		if got := tool.FormatSpokenIntent(intent); got != want {
 			t.Errorf("%q: got %q, want %q", intent, got, want)
 		}
 	}
 }
 
 func TestAnIntentParameterAsksForAShortPhraseWithAnExample(t *testing.T) {
-	parameter := tool.Intent("what you are doing", "Regenerating every golden in the scratch copy")
+	parameter := tool.DeclareIntent("what you are doing", "Regenerating every golden in the scratch copy")
 
 	if parameter.Name != tool.IntentName || parameter.Type != tool.TypeString {
 		t.Errorf("got the parameter %q of type %q, want a string called %q", parameter.Name, parameter.Type, tool.IntentName)
@@ -39,8 +39,8 @@ func TestAnIntentParameterAsksForAShortPhraseWithAnExample(t *testing.T) {
 }
 
 func TestAnIntentParameterFillsInWhatItIsNotGiven(t *testing.T) {
-	bare := tool.Intent("", "  ")
-	if bare.Description == tool.Intent("what this deploy is for", "").Description {
+	bare := tool.DeclareIntent("", "  ")
+	if bare.Description == tool.DeclareIntent("what this deploy is for", "").Description {
 		t.Error("a question of its own made no difference to the description")
 	}
 	for _, part := range []string{"what you are doing, as a 5 to 7 word phrase", `such as "`} {

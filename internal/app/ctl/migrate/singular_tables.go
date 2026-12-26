@@ -81,7 +81,7 @@ func changeTables(data []byte, renames []tableRename, moves []entryMove) ([]byte
 			migratedData = renameRootTable(migratedData, rename.formerName, rename.name)
 		}
 	}
-	for _, formerTable := range movedTables(moves) {
+	for _, formerTable := range listMovedTables(moves) {
 		if _, isDefined := document[formerTable]; !isDefined {
 			continue
 		}
@@ -99,7 +99,7 @@ func changeTables(data []byte, renames []tableRename, moves []entryMove) ([]byte
 	return migratedData, nil
 }
 
-func movedTables(moves []entryMove) []string {
+func listMovedTables(moves []entryMove) []string {
 	var tables []string
 	for _, move := range moves {
 		if !slices.Contains(tables, move.formerTable) {
@@ -137,7 +137,7 @@ func expectChangedTables(
 		changes = append(changes, fmt.Sprintf("rename %s to %s", rename.formerName, rename.name))
 	}
 
-	for _, formerTable := range movedTables(moves) {
+	for _, formerTable := range listMovedTables(moves) {
 		formerValue, isDefined := expectedDocument[formerTable]
 		if !isDefined {
 			continue
@@ -209,8 +209,8 @@ func isPathDefined(document map[string]any, name string) bool {
 
 func renameRootTable(data []byte, formerName string, name string) []byte {
 	lines := readConfigLines(data)
-	header := tableHeaderPattern(formerName)
-	rootKey := rootKeyPattern(formerName)
+	header := compileTableHeaderPattern(formerName)
+	rootKey := compileRootKeyPattern(formerName)
 	currentTable := ""
 	for index, line := range lines {
 		switch {
@@ -225,15 +225,15 @@ func renameRootTable(data []byte, formerName string, name string) []byte {
 	return joinConfigLines(lines)
 }
 
-func tableHeaderPattern(name string) *regexp.Regexp {
-	return regexp.MustCompile(`^([\t ]*\[\[?[\t ]*)` + tokenPattern(name) + `([\t ]*(?:\]|\.))`)
+func compileTableHeaderPattern(name string) *regexp.Regexp {
+	return regexp.MustCompile(`^([\t ]*\[\[?[\t ]*)` + buildTokenPattern(name) + `([\t ]*(?:\]|\.))`)
 }
 
-func rootKeyPattern(name string) *regexp.Regexp {
-	return regexp.MustCompile(`^([\t ]*)` + tokenPattern(name) + `([\t ]*(?:\.|=))`)
+func compileRootKeyPattern(name string) *regexp.Regexp {
+	return regexp.MustCompile(`^([\t ]*)` + buildTokenPattern(name) + `([\t ]*(?:\.|=))`)
 }
 
-func tokenPattern(name string) string {
+func buildTokenPattern(name string) string {
 	quotedName := regexp.QuoteMeta(name)
 	return `(` + quotedName + `|"` + quotedName + `"|'` + quotedName + `')`
 }
@@ -271,21 +271,21 @@ func readConfigLines(data []byte) []configLine {
 			line.isContent = true
 		case strings.HasPrefix(trimmedText, "["):
 			line.isHeader = true
-			line.headerName = unquotedName(tableName(trimmedText))
+			line.headerName = unquoteName(parseTableName(trimmedText))
 		default:
 			line.isContent = trimmedText != "" && !strings.HasPrefix(trimmedText, "#")
-			if key, hasKey := configLineKey(text); hasKey {
-				line.key = unquotedName(key)
+			if key, hasKey := parseConfigLineKey(text); hasKey {
+				line.key = unquoteName(key)
 			}
 		}
-		multilineQuote = endingMultilineQuote(text, multilineQuote)
+		multilineQuote = findEndingMultilineQuote(text, multilineQuote)
 		lines[index] = line
 	}
 
 	return lines
 }
 
-func unquotedName(name string) string {
+func unquoteName(name string) string {
 	return strings.NewReplacer(`"`, "", "'", "", " ", "", "\t", "").Replace(name)
 }
 
@@ -298,7 +298,7 @@ func joinConfigLines(lines []configLine) []byte {
 	return []byte(builder.String())
 }
 
-func configTexts(lines []configLine) []string {
+func listConfigTexts(lines []configLine) []string {
 	texts := make([]string, len(lines))
 	for index, line := range lines {
 		texts[index] = strings.TrimRight(line.text, "\r\n")
@@ -306,7 +306,7 @@ func configTexts(lines []configLine) []string {
 	return texts
 }
 
-func lineEnding(lines []configLine) string {
+func detectLineEnding(lines []configLine) string {
 	for _, line := range lines {
 		if strings.HasSuffix(line.text, "\r\n") {
 			return "\r\n"
@@ -330,7 +330,7 @@ func findTableHeader(lines []configLine, name string) int {
 	})
 }
 
-func sectionEnd(lines []configLine, header int) int {
+func findSectionEnd(lines []configLine, header int) int {
 	for index := header + 1; index < len(lines); index++ {
 		if lines[index].isHeader {
 			return index
@@ -339,9 +339,9 @@ func sectionEnd(lines []configLine, header int) int {
 	return len(lines)
 }
 
-func lastTableContent(lines []configLine, header int) int {
+func findLastTableContent(lines []configLine, header int) int {
 	last := header
-	for index := header + 1; index < sectionEnd(lines, header); index++ {
+	for index := header + 1; index < findSectionEnd(lines, header); index++ {
 		if lines[index].isContent {
 			last = index
 		}
@@ -363,7 +363,7 @@ func rewriteIndentedKey(line string, key string) string {
 	return indentation + rewriteLineKey(strings.TrimLeft(line, " \t"), key)
 }
 
-func headerComment(header string) string {
+func extractHeaderComment(header string) string {
 	_, after, ok := strings.CutLast(header, "]")
 	if !ok {
 		return ""
@@ -420,7 +420,7 @@ func renameDottedEntries(lines []configLine, document map[string]any, moves []en
 
 func cutMovedBlocks(lines []configLine, header int, moves []entryMove) ([]movedBlock, []bool, bool) {
 	isRemoved := make([]bool, len(lines))
-	end := sectionEnd(lines, header)
+	end := findSectionEnd(lines, header)
 	var blocks []movedBlock
 	for _, move := range moves {
 		start := slices.IndexFunc(lines[header+1:end], func(line configLine) bool {
@@ -430,7 +430,7 @@ func cutMovedBlocks(lines []configLine, header int, moves []entryMove) ([]movedB
 			continue
 		}
 		start += header + 1
-		settingStop, isComplete := settingEnd(configTexts(lines), start)
+		settingStop, isComplete := findSettingEnd(listConfigTexts(lines), start)
 		if !isComplete || settingStop > end {
 			return nil, nil, false
 		}
@@ -448,7 +448,7 @@ func cutMovedBlocks(lines []configLine, header int, moves []entryMove) ([]movedB
 	return blocks, isRemoved, true
 }
 
-func blockTables(blocks []movedBlock) []string {
+func listBlockTables(blocks []movedBlock) []string {
 	var tables []string
 	for _, block := range blocks {
 		if !slices.Contains(tables, block.table) {
@@ -470,7 +470,7 @@ func moveEntries(data []byte, document map[string]any, moves []entryMove) ([]byt
 	if !isCut {
 		return nil, false
 	}
-	end := sectionEnd(lines, header)
+	end := findSectionEnd(lines, header)
 	isEmptied := true
 	for index := header + 1; index < end; index++ {
 		if lines[index].isContent && !isRemoved[index] {
@@ -478,7 +478,7 @@ func moveEntries(data []byte, document map[string]any, moves []entryMove) ([]byt
 			break
 		}
 	}
-	tables := blockTables(blocks)
+	tables := listBlockTables(blocks)
 	for _, table := range tables {
 		if findTableHeader(lines, table) < 0 && !canAddTableHeader(lines, document, table) {
 			return nil, false
@@ -489,16 +489,16 @@ func moveEntries(data []byte, document map[string]any, moves []entryMove) ([]byt
 		for _, block := range blocks {
 			lines[block.keyIndex].text = rewriteIndentedKey(lines[block.keyIndex].text, block.key)
 		}
-		lines[header].text = replaceMatchedToken(lines[header].text, tableHeaderPattern(formerTable), formerTable, tables[0])
+		lines[header].text = replaceMatchedToken(lines[header].text, compileTableHeaderPattern(formerTable), formerTable, tables[0])
 		return joinConfigLines(lines), true
 	}
 
-	newline := lineEnding(lines)
+	newline := detectLineEnding(lines)
 	anchor := header
 	var headerLines []configLine
 	if isEmptied {
 		isRemoved[header] = true
-		if comment := headerComment(lines[header].text); comment != "" {
+		if comment := extractHeaderComment(lines[header].text); comment != "" {
 			headerLines = append(headerLines, configLine{text: comment + newline})
 		}
 		if len(tables) == 1 {
@@ -534,7 +534,7 @@ func moveEntries(data []byte, document map[string]any, moves []entryMove) ([]byt
 			}
 		}
 		tableHeader := findTableHeader(keptLines, table)
-		insertAt := lastTableContent(keptLines, tableHeader) + 1
+		insertAt := findLastTableContent(keptLines, tableHeader) + 1
 		endLines(keptLines[insertAt-1:insertAt], newline)
 		keptLines = slices.Insert(keptLines, insertAt, endLines(movedLines, newline)...)
 	}

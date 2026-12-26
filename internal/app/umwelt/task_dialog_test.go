@@ -38,7 +38,7 @@ func TestTheTasksDialogListsForegroundCalls(t *testing.T) {
 		}
 		synctest.Wait()
 
-		managed := managedTasks(t.Context(), manager, func(agent.Event) call.Label { return call.Label{} }, func() []commands.ToolCall { return nil })
+		managed := buildManagedTasks(t.Context(), manager, func(agent.Event) call.Label { return call.Label{} }, func() []commands.ToolCall { return nil })
 		if listed := managed.List(); len(listed) != 1 || listed[0].ID != snapshot.ID {
 			t.Errorf("the tasks dialog listed %+v, want the foreground call", listed)
 		}
@@ -55,7 +55,7 @@ func TestTheToolsDialogListsEveryCallThatIsNotATask(t *testing.T) {
 		{Kind: agent.ToolCallResultEvent, ID: "call-2", Status: agent.SuccessStatus, Text: "ok"},
 		{Kind: agent.ToolCallRequestEvent, ID: "call-4", Name: "write", Arguments: `{"path":"notes.txt"}`},
 	}
-	calls := self.toolCalls(func(name string) bool { return name == "bash" })
+	calls := self.listToolCalls(func(name string) bool { return name == "bash" })
 	if len(calls) != 2 || calls[0].Request.Name != "read" || calls[1].Request.Name != "write" {
 		t.Fatalf("listed %+v, want the read and the write", calls)
 	}
@@ -71,11 +71,11 @@ func TestOnlyACallThatCanRunInTheBackgroundIsATask(t *testing.T) {
 	manager := tasks.New(t.Context())
 	defer manager.Close()
 	named := func(name string) tool.Tool {
-		return tool.Unavailable(tool.Snapshot{Definition: tool.Definition{Name: name}}, "")
+		return tool.BuildUnavailable(tool.Snapshot{Definition: tool.Definition{Name: name}}, "")
 	}
-	isTask := taskToolNames([]tool.Tool{
-		async.Tool(named("bash"), manager, async.Options{}),
-		async.Tool(named("grep"), manager, async.Options{BackgroundUnavailable: "disabled"}),
+	isTask := matchTaskToolNames([]tool.Tool{
+		async.WrapTool(named("bash"), manager, async.Options{}),
+		async.WrapTool(named("grep"), manager, async.Options{BackgroundUnavailable: "disabled"}),
 		named("read"),
 	})
 	for name, want := range map[string]bool{"bash": true, "grep": false, "read": false} {
@@ -98,8 +98,8 @@ func TestGoldenControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
 	self.agent = agent.New("", quietProvider{}, []tool.Tool{read.New(root, snapshots), write.New(root, snapshots)})
 	set, err := commands.New(commands.Options{
 		Workspace: work.At(t.TempDir()),
-		Tasks: managedTasks(t.Context(), tasks.New(t.Context()), self.describeCall, func() []commands.ToolCall {
-			return self.toolCalls(func(string) bool { return false })
+		Tasks: buildManagedTasks(t.Context(), tasks.New(t.Context()), self.describeCall, func() []commands.ToolCall {
+			return self.listToolCalls(func(string) bool { return false })
 		}),
 	})
 	if err != nil {
@@ -119,11 +119,11 @@ func TestGoldenControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
 		return strings.Join(frame.onScreen(), "\n")
 	}
 	var steps []string
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: 't', Mod: key.Ctrl})
+	self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: 't', Mod: key.Ctrl})
 	steps = append(steps, capture())
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Down})
+	self.onKey(inputLine, history, key.Key{Code: key.Down})
 	steps = append(steps, capture())
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: 't'})
+	self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: 't'})
 	steps = append(steps, capture())
 	compareWithGolden(t, "tools-dialog", ".screen", map[string]func() string{
 		"1 ctrl+t opens on the newest call": func() string { return steps[0] },

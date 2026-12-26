@@ -111,77 +111,77 @@ var specs = map[agent.Kind]Spec{
 	caps.ModeChange: {
 		Title:          "Mode",
 		Part:           output.NoticePart,
-		Notices:        caps.ModeNotice,
+		Notices:        caps.FormatModeNotices,
 		NoteKind:       agent.EnvironmentNote,
-		Summary:        modeSummary,
+		Summary:        summariseMode,
 		IsAccessChange: true,
 	},
 	caps.TaskStop: {
 		Title:          "Task stopped",
 		Part:           output.TaskPart,
-		Notices:        one(caps.TaskStopNotice),
+		Notices:        wrapNotice(caps.FormatTaskStopNotice),
 		NoteKind:       agent.TaskNote,
 		IsAccessChange: true,
 	},
 	conditions.Change: {
 		Title:                     "Conditions",
 		Part:                      output.NoticePart,
-		Notices:                   conditions.Notice,
+		Notices:                   conditions.FormatNotices,
 		NoteKind:                  agent.EnvironmentNote,
-		Summary:                   summary(conditions.Summary),
+		Summary:                   wrapSummary(conditions.Summarise),
 		IsUntranscribedUnlessSaid: true,
 	},
 	environment.Change: {
 		Title:                     "Environment",
 		Part:                      output.NoticePart,
-		Notices:                   environment.Notice,
-		ModelNotices:              environment.ModelNotice,
+		Notices:                   environment.FormatNotices,
+		ModelNotices:              environment.FormatModelNotices,
 		NoteKind:                  agent.EnvironmentNote,
-		Summary:                   summary(environment.Summary),
+		Summary:                   wrapSummary(environment.Summarise),
 		IsAccessChange:            true,
 		IsUntranscribedUnlessSaid: true,
 	},
 	toolset.AvailabilityChange: {
 		Title:          "Tool availability",
 		Part:           output.NoticePart,
-		Notices:        toolset.AvailabilityNotice,
+		Notices:        toolset.FormatAvailabilityNotices,
 		NoteKind:       agent.EnvironmentNote,
-		Summary:        summary(toolset.AvailabilitySummary),
+		Summary:        wrapSummary(toolset.SummariseAvailability),
 		IsAccessChange: true,
 	},
 	pathgrant.Change: {
 		Title:          "Path grant",
 		Part:           output.NoticePart,
-		Notices:        one(pathgrant.Notice),
+		Notices:        wrapNotice(pathgrant.FormatNotice),
 		NoteKind:       agent.EnvironmentNote,
-		Summary:        changeSummary(pathgrant.Summary, "changed "),
+		Summary:        wrapChangeSummary(pathgrant.Summarise, "changed "),
 		IsAccessChange: true,
 	},
 	portgrant.ForwardChange: {
 		Title:                  "Port forward",
 		Part:                   output.NoticePart,
-		Notices:                one(portgrant.ForwardNotice),
+		Notices:                wrapNotice(portgrant.FormatForwardNotice),
 		NoteKind:               agent.EnvironmentNote,
-		Summary:                changeSummary(portgrant.ForwardSummary, "changed port "),
+		Summary:                wrapChangeSummary(portgrant.ForwardSummary, "changed port "),
 		IsDrawnBesideOpenCalls: true,
 		IsAccessChange:         true,
 	},
 	turn.ContinueRequest: {
 		Title:    "Continue request",
 		Part:     output.NoticePart,
-		Notices:  one(turn.ContinueNotice),
+		Notices:  wrapNotice(turn.FormatContinueNotice),
 		NoteKind: agent.ContinueNote,
 	},
 	turn.TimePassage: {
 		Title:    "Time passage",
 		Part:     output.NoticePart,
-		Notices:  one(turn.PassageNotice),
+		Notices:  wrapNotice(turn.FormatPassageNotice),
 		NoteKind: agent.EnvironmentNote,
 	},
 	hostcommand.Ran: {
 		Title:                  "Host command",
 		Part:                   output.CommandPart,
-		Notices:                one(hostcommand.Notice),
+		Notices:                wrapNotice(hostcommand.FormatNotice),
 		NoteKind:               agent.HostCommandNote,
 		IsDrawnBesideOpenCalls: true,
 		IsSaidByThePerson:      true,
@@ -189,8 +189,8 @@ var specs = map[agent.Kind]Spec{
 	taskrecord.RunEnded: {
 		Title:                  "Task run ended",
 		Part:                   output.TaskPart,
-		Notices:                one(taskrecord.EndedModelNotice),
-		RecordedNotice:         taskrecord.EndedNotice,
+		Notices:                wrapNotice(taskrecord.FormatEndedModelNotice),
+		RecordedNotice:         taskrecord.FormatEndedNotice,
 		NoteKind:               agent.TaskNote,
 		IsDrawnBesideOpenCalls: true,
 	},
@@ -207,44 +207,44 @@ var specs = map[agent.Kind]Spec{
 	taskrecord.EndedWithSession: {
 		Title:    "Tasks ended with the session",
 		Part:     output.TaskPart,
-		Notices:  one(taskrecord.EndedWithSessionNotice),
+		Notices:  wrapNotice(taskrecord.FormatEndedWithSessionNotice),
 		NoteKind: agent.TaskNote,
 	},
 	subagentrecord.Started: {
 		Title:          "Subagent started",
 		Part:           output.NoticePart,
-		Summary:        startedSummary,
+		Summary:        summariseStarted,
 		IsSubagentFact: true,
 	},
 	subagentrecord.Sent: {
 		Title:          "Subagent message",
 		Part:           output.NoticePart,
-		Summary:        subagentSummary,
+		Summary:        summariseSubagent,
 		IsSubagentFact: true,
 	},
 	subagentrecord.Received: {
 		Title:          "Message from subagent",
 		Part:           output.NoticePart,
-		Summary:        subagentSummary,
+		Summary:        summariseSubagent,
 		IsSubagentFact: true,
 	},
 	subagentrecord.Finished: {
 		Title:          "Subagent finished",
 		Part:           output.NoticePart,
-		Summary:        finishedSummary,
+		Summary:        summariseFinished,
 		IsSubagentFact: true,
 	},
 	subagentrecord.ReportsDelivered: {
 		Title:                  "Subagent reports",
 		Part:                   output.SubagentPart,
-		Notices:                reportNotices,
+		Notices:                formatReportNotices,
 		NoteKind:               agent.SubagentNote,
 		IsDrawnBesideOpenCalls: true,
 	},
 	subagentrecord.AccessWithdrawnStop: {
 		Title:    "Subagents stopped",
 		Part:     output.SubagentPart,
-		Notices:  one(subagentrecord.AccessWithdrawnStopNotice),
+		Notices:  wrapNotice(subagentrecord.FormatAccessWithdrawnStopNotice),
 		NoteKind: agent.SubagentNote,
 	},
 	metrics.RequestCompressionRejected: {
@@ -268,7 +268,7 @@ func Of(kind agent.Kind) Spec {
 	return spec
 }
 
-func Notices(event agent.Event) ([]string, bool) {
+func FormatNotices(event agent.Event) ([]string, bool) {
 	spec := Of(event.Kind)
 	if !spec.IsNotice() {
 		return nil, false
@@ -277,20 +277,20 @@ func Notices(event agent.Event) ([]string, bool) {
 	return spec.Notices(event)
 }
 
-func ModelNotices(event agent.Event) ([]string, bool) {
+func FormatModelNotices(event agent.Event) ([]string, bool) {
 	if spec := Of(event.Kind); spec.ModelNotices != nil {
 		return spec.ModelNotices(event)
 	}
 
-	return Notices(event)
+	return FormatNotices(event)
 }
 
-func RecordedNotice(event agent.Event) (string, bool) {
+func FormatRecordedNotice(event agent.Event) (string, bool) {
 	if spec := Of(event.Kind); spec.RecordedNotice != nil {
 		return spec.RecordedNotice(event)
 	}
 
-	notices, areSaid := Notices(event)
+	notices, areSaid := FormatNotices(event)
 	if !areSaid {
 		return "", false
 	}
@@ -298,7 +298,7 @@ func RecordedNotice(event agent.Event) (string, bool) {
 	return strings.Join(notices, "\n"), true
 }
 
-func Summary(event agent.Event) []string {
+func Summarise(event agent.Event) []string {
 	if spec := Of(event.Kind); spec.Summary != nil {
 		return spec.Summary(event)
 	}
@@ -306,7 +306,7 @@ func Summary(event agent.Event) []string {
 	return nil
 }
 
-func one(notice func(agent.Event) (string, bool)) func(agent.Event) ([]string, bool) {
+func wrapNotice(notice func(agent.Event) (string, bool)) func(agent.Event) ([]string, bool) {
 	return func(event agent.Event) ([]string, bool) {
 		text, isSaid := notice(event)
 		if !isSaid {
@@ -317,51 +317,51 @@ func one(notice func(agent.Event) (string, bool)) func(agent.Event) ([]string, b
 	}
 }
 
-func reportNotices(event agent.Event) ([]string, bool) {
+func formatReportNotices(event agent.Event) ([]string, bool) {
 	return []string{event.Text}, true
 }
 
-func summary(summarise func(agent.Event) (string, bool)) func(agent.Event) []string {
+func wrapSummary(summarise func(agent.Event) (string, bool)) func(agent.Event) []string {
 	return func(event agent.Event) []string {
 		text, _ := summarise(event)
 		return []string{text}
 	}
 }
 
-func changeSummary(summarise func(agent.Event) (string, bool), prefix string) func(agent.Event) []string {
+func wrapChangeSummary(summarise func(agent.Event) (string, bool), prefix string) func(agent.Event) []string {
 	return func(event agent.Event) []string {
 		text, _ := summarise(event)
-		return []string{text, prefixed(prefix, event.Name)}
+		return []string{text, addPrefix(prefix, event.Name)}
 	}
 }
 
-func modeSummary(event agent.Event) []string {
-	flags, err := caps.FlagsBy(event)
+func summariseMode(event agent.Event) []string {
+	flags, err := caps.DecodeFlags(event)
 	if err != nil {
 		flags = ""
 	}
 
-	return []string{flags, prefixed("toggled ", event.Name)}
+	return []string{flags, addPrefix("toggled ", event.Name)}
 }
 
-func startedSummary(event agent.Event) []string {
+func summariseStarted(event agent.Event) []string {
 	origin, _ := subagentrecord.DecodeOrigin(event)
-	return []string{subagentrecord.Title(event.Subagent, origin.Alias)}
+	return []string{subagentrecord.FormatTitle(event.Subagent, origin.Alias)}
 }
 
-func subagentSummary(event agent.Event) []string {
+func summariseSubagent(event agent.Event) []string {
 	return []string{event.Subagent}
 }
 
-func finishedSummary(event agent.Event) []string {
+func summariseFinished(event agent.Event) []string {
 	return []string{event.Subagent, event.Name}
 }
 
 func retrySummary(event agent.Event) []string {
-	return []string{"attempt " + strconv.Itoa(event.Attempt), prefixed("waited ", util.CompactDuration(event.Took))}
+	return []string{"attempt " + strconv.Itoa(event.Attempt), addPrefix("waited ", util.FormatCompactDuration(event.Took))}
 }
 
-func prefixed(prefix string, value string) string {
+func addPrefix(prefix string, value string) string {
 	if value == "" {
 		return ""
 	}

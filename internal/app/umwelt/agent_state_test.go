@@ -25,7 +25,7 @@ func loudTool(name string) tool.Tool {
 	return tool.Implement(
 		tool.Definition{Name: name, Description: name, Schema: tool.Schema{}},
 		func(struct{}) tool.CallRendering { return tool.CallRendering{} },
-	).Plain(func(context.Context, struct{}) (string, error) {
+	).RunPlain(func(context.Context, struct{}) (string, error) {
 		return strings.Repeat("a line of output\n", agentStateOutputLimit), nil
 	})
 }
@@ -80,7 +80,7 @@ func newTestAgentState(t *testing.T) *agentState {
 
 func TestEveryAgentToolIsCappedSavedToItsDropsAndKeepsItsRoot(t *testing.T) {
 	state := newTestAgentState(t)
-	tools, err := state.tools(loudTool("bash"), agentFeatures{
+	tools, err := state.buildTools(loudTool("bash"), agentFeatures{
 		beforeShell: []tool.Tool{loudTool("before")},
 		afterShell:  []tool.Tool{loudTool("after")},
 		custom:      []tool.Tool{loudTool("custom")},
@@ -91,7 +91,7 @@ func TestEveryAgentToolIsCappedSavedToItsDropsAndKeepsItsRoot(t *testing.T) {
 
 	var names []string
 	for _, subject := range tools {
-		names = append(names, subject.Name())
+		names = append(names, subject.GetName())
 	}
 	want := []string{"read", "ls", "find", "grep", "write", "edit", "before", "bash", "after", "custom"}
 	if !slices.Equal(names, want) {
@@ -108,7 +108,7 @@ func TestEveryAgentToolIsCappedSavedToItsDropsAndKeepsItsRoot(t *testing.T) {
 		"custom": `{}`,
 	}
 	for _, subject := range tools {
-		argument, isLoud := arguments[subject.Name()]
+		argument, isLoud := arguments[subject.GetName()]
 		if !isLoud {
 			continue
 		}
@@ -121,17 +121,17 @@ func TestEveryAgentToolIsCappedSavedToItsDropsAndKeepsItsRoot(t *testing.T) {
 			t.Fatal(err)
 		}
 		if len(result.Output) > 2*agentStateOutputLimit || !strings.Contains(result.Output, "[truncated") {
-			t.Errorf("%s came back uncapped: %d bytes", subject.Name(), len(result.Output))
+			t.Errorf("%s came back uncapped: %d bytes", subject.GetName(), len(result.Output))
 		}
-		if subject.Name() != "read" && !strings.Contains(result.Output, "full output in "+drops.GetDirectory(state.options.sessionDirectory)) {
-			t.Errorf("%s saved its overflow outside its session's drops: %q", subject.Name(), result.Output[len(result.Output)-160:])
+		if subject.GetName() != "read" && !strings.Contains(result.Output, "full output in "+drops.GetDirectory(state.options.sessionDirectory)) {
+			t.Errorf("%s saved its overflow outside its session's drops: %q", subject.GetName(), result.Output[len(result.Output)-160:])
 		}
 	}
 }
 
 func TestACustomToolCannotTakeAnAgentToolsName(t *testing.T) {
 	state := newTestAgentState(t)
-	_, err := state.tools(loudTool("bash"), agentFeatures{custom: []tool.Tool{loudTool("read")}})
+	_, err := state.buildTools(loudTool("bash"), agentFeatures{custom: []tool.Tool{loudTool("read")}})
 	if err == nil || !strings.Contains(err.Error(), "read is already a tool") {
 		t.Errorf("got %v, want the clash refused", err)
 	}

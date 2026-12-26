@@ -65,14 +65,14 @@ func analyse(file runner.File) []runner.Diagnostic {
 			return
 		}
 		diagnostics = append(diagnostics, file.Report(name, fmt.Sprintf(
-			"%s: name a boolean as a predicate, such as %q", name.Name, predicateForm(name.Name),
+			"%s: name a boolean as a predicate, such as %q", name.Name, formatPredicate(name.Name),
 		)))
 	}
 
 	ast.Inspect(file.Syntax, func(node ast.Node) bool {
 		switch typedNode := node.(type) {
 		case *ast.FuncDecl:
-			for _, field := range parameters(typedNode.Type) {
+			for _, field := range listParameters(typedNode.Type) {
 				if isBooleanType(field.Type) {
 					for _, name := range field.Names {
 						if !isCopularBooleanParameter(typedNode, field) {
@@ -124,7 +124,7 @@ func reportDefinitions(statement *ast.AssignStmt, report func(name *ast.Ident)) 
 	}
 }
 
-func parameters(signature *ast.FuncType) []*ast.Field {
+func listParameters(signature *ast.FuncType) []*ast.Field {
 	var fields []*ast.Field
 	if signature.Params != nil {
 		fields = append(fields, signature.Params.List...)
@@ -185,6 +185,6 @@ func isPredicate(name string) bool {
 	return false
 }
 
-func predicateForm(name string) string {
+func formatPredicate(name string) string {
 	return "is" + strings.ToUpper(name[:1]) + name[1:]
 }

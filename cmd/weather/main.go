@@ -19,16 +19,16 @@ func main() {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up")},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
 		},
 		func(args WeatherParams) tool.CallRendering {
 			return tool.CallRendering{Subject: args.City, Qualifier: ""}
 		},
-	).Plain(func(_ context.Context, _ WeatherParams) (string, error) {
+	).RunPlain(func(_ context.Context, _ WeatherParams) (string, error) {
 		return "Cloudy with a chance of meatballs.", nil
 	})
 
-	client, err := codex.Auth("gpt-5.6-sol", "high")
+	client, err := codex.Authenticate("gpt-5.6-sol", "high")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

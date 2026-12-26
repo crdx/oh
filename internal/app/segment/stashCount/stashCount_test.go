@@ -19,7 +19,7 @@ func render(t *testing.T, count int) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return style.Plain(instance.Render(segment.Context{}))
+	return style.Strip(instance.Render(segment.Context{}))
 }
 
 func TestAnEmptyStashDrawsNothing(t *testing.T) {

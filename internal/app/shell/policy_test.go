@@ -140,8 +140,8 @@ func TestAWithheldShellIsStillOfferedAndTurnsCommandsAway(t *testing.T) {
 	pathAccess := newTestPathAccess(t, files, mode)
 	shell := New(t.TempDir(), testPlaces(t, t.TempDir(), t.TempDir()), nil, pathAccess, mode, files, false, testAdmit, sandbox.Direct())
 
-	if shell.Name() != "bash" {
-		t.Errorf("expected the shell to be offered as bash, got %q", shell.Name())
+	if shell.GetName() != "bash" {
+		t.Errorf("expected the shell to be offered as bash, got %q", shell.GetName())
 	}
 
 	call, err := shell.Parse(`{"intent":"try it","command":"echo one"}`)
@@ -178,7 +178,7 @@ func TestASubagentsShellRefusesWithoutPointingAtKeysItCannotPress(t *testing.T) 
 			t.Fatal(err)
 		}
 		if _, err := call.Exec(t.Context()); !errors.Is(err, test.want) || strings.Contains(err.Error(), "ctrl+x") {
-			t.Errorf("%s under %q gave %v, want %v", test.arguments, test.granted.Flags(), err, test.want)
+			t.Errorf("%s under %q gave %v, want %v", test.arguments, test.granted.FormatFlags(), err, test.want)
 		}
 	}
 }
@@ -272,7 +272,7 @@ func TestFreshPoliciesFollowTemporaryPathAccess(t *testing.T) {
 		t.TempDir(),
 		extraPaths,
 		optionalPaths,
-		mode.Current(),
+		mode.GetCurrent(),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -296,7 +296,7 @@ func TestFreshPoliciesFollowTemporaryPathAccess(t *testing.T) {
 		t.TempDir(),
 		extraPaths,
 		optionalPaths,
-		mode.Current(),
+		mode.GetCurrent(),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -344,7 +344,7 @@ func TestASharedSkillRemovedMidSessionDropsOutOfAFreshPolicy(t *testing.T) {
 		t.TempDir(),
 		extraPaths,
 		optionalPaths,
-		mode.Current(),
+		mode.GetCurrent(),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -389,7 +389,7 @@ func TestTheShellMayUseItsWorkspaceAndHome(t *testing.T) {
 		t.Fatalf("the sandbox cannot enforce a writable policy here: %v", err)
 	}
 
-	if !policy.Writable() {
+	if !policy.IsWritable() {
 		t.Fatal("the policy unexpectedly fell back to read-only")
 	}
 
@@ -495,7 +495,7 @@ func TestTmpIsAlwaysWritable(t *testing.T) {
 	if err != nil {
 		t.Fatalf("the sandbox cannot enforce a writable policy here: %v", err)
 	}
-	if !readWrite.Writable() {
+	if !readWrite.IsWritable() {
 		t.Fatal("the policy unexpectedly fell back to read-only")
 	}
 	if !slices.Contains(readWrite.Write, sandbox.TmpDir) {
@@ -548,7 +548,7 @@ func TestConfiguredPathsReachTheShellPolicy(t *testing.T) {
 	if err != nil {
 		t.Fatalf("the sandbox cannot enforce the configured writable policy here: %v", err)
 	}
-	if !readWrite.Writable() {
+	if !readWrite.IsWritable() {
 		t.Fatal("the policy unexpectedly fell back to read-only")
 	}
 	if !slices.Contains(readWrite.Write, writeDirectory) {
@@ -564,7 +564,7 @@ func TestCommandsOnThePathMayBeExecuted(t *testing.T) {
 	installDir := t.TempDir()
 	t.Setenv("PATH", installDir)
 
-	if paths := execPaths(workspace); !slices.Contains(paths, installDir) {
+	if paths := listExecPaths(workspace); !slices.Contains(paths, installDir) {
 		t.Errorf("got %v, want it to include %s", paths, installDir)
 	}
 }
@@ -584,7 +584,7 @@ func TestPathEntriesAlreadyExecutableInTheWorkspaceNeedNoGrant(t *testing.T) {
 	for _, entry := range []string{"", ".", workspace, versionDir, alias, filepath.Join(".local", "share", "toolchains", "installs", "codex", "latest")} {
 		t.Run(entry, func(t *testing.T) {
 			t.Setenv("PATH", entry)
-			if paths := execPaths(workspace); !slices.Equal(paths, []string{workspace}) {
+			if paths := listExecPaths(workspace); !slices.Equal(paths, []string{workspace}) {
 				t.Errorf("got %v, want only the workspace grant", paths)
 			}
 		})
@@ -605,7 +605,7 @@ func TestAPathSymlinkInsideTheWorkspaceNeverGrantsItsOutsideTarget(t *testing.T)
 	}
 	t.Setenv("PATH", alias)
 
-	if paths := execPaths(workspace); !slices.Equal(paths, []string{workspace}) {
+	if paths := listExecPaths(workspace); !slices.Equal(paths, []string{workspace}) {
 		t.Errorf("got %v, want no grant through the workspace symlink", paths)
 	}
 }
@@ -744,7 +744,7 @@ func TestWithdrawingACapabilityStopsOnlyTheTasksThatRelyOnIt(t *testing.T) {
 		"network": {withdrawn: caps.Network},
 	} {
 		t.Run(name, func(t *testing.T) {
-			isStopped, isStopping := StoppedBy(testCase.withdrawn, workspace)
+			isStopped, isStopping := MatchStoppedBy(testCase.withdrawn, workspace)
 			if isStopping != testCase.isStopping {
 				t.Fatalf("stopping=%t, want %t", isStopping, testCase.isStopping)
 			}
@@ -765,7 +765,7 @@ func TestGitWithdrawalStopsEveryTaskWithWritesBeyondItsPrivateCaches(t *testing.
 	workspace := "/workspace"
 	home := "/session-home"
 	cache := filepath.Join(home, ".cache")
-	stops, doesStop := StoppedBy(caps.Git, workspace)
+	stops, doesStop := MatchStoppedBy(caps.Git, workspace)
 	if !doesStop {
 		t.Fatal("withdrawing g did not stop any tasks")
 	}
@@ -789,7 +789,7 @@ func TestGitWithdrawalStopsEveryTaskWithWritesBeyondItsPrivateCaches(t *testing.
 
 func TestWriteWithdrawalStopsHomeWritersButKeepsConfiguredWrites(t *testing.T) {
 	home := "/session-home"
-	stops, doesStop := StoppedBy(caps.Write, "/workspace")
+	stops, doesStop := MatchStoppedBy(caps.Write, "/workspace")
 	if !doesStop {
 		t.Fatal("withdrawing w did not stop any tasks")
 	}
@@ -811,22 +811,22 @@ func TestNoPolicyGrantsMoreThanItsCapsAskFor(t *testing.T) {
 	}
 
 	for _, currentCaps := range everyCap {
-		granted := writablePaths(workspace, home, currentCaps)
+		granted := listWritablePaths(workspace, home, currentCaps)
 
 		if !currentCaps.Has(caps.Write) && slices.Contains(granted, workspace) {
-			t.Errorf("%s: the tree is writable without w, got %v", currentCaps.Flags(), granted)
+			t.Errorf("%s: the tree is writable without w, got %v", currentCaps.FormatFlags(), granted)
 		}
 
 		if !currentCaps.Has(caps.Write) && !currentCaps.Has(caps.Git) && len(granted) > 0 {
-			t.Errorf("%s: something is writable without w or g, got %v", currentCaps.Flags(), granted)
+			t.Errorf("%s: something is writable without w or g, got %v", currentCaps.FormatFlags(), granted)
 		}
 
 		if !currentCaps.Has(caps.Git) && slices.Contains(granted, metadata) {
-			t.Errorf("%s: the metadata is writable without g, got %v", currentCaps.Flags(), granted)
+			t.Errorf("%s: the metadata is writable without g, got %v", currentCaps.FormatFlags(), granted)
 		}
 
 		if currentCaps.Has(caps.Write) && !slices.Contains(granted, workspace) {
-			t.Errorf("%s: the tree is not writable with w, got %v", currentCaps.Flags(), granted)
+			t.Errorf("%s: the tree is not writable with w, got %v", currentCaps.FormatFlags(), granted)
 		}
 	}
 }
@@ -849,8 +849,8 @@ func TestNoPolicyReachesTheProjectApprovals(t *testing.T) {
 			if path == sandbox.TmpDir {
 				continue
 			}
-			if _, isReached := pathutil.RelativeTo(path, location.GetProjectGrantsPath()); isReached {
-				t.Errorf("with %s, %s reaches the approvals", currentCaps.Flags(), path)
+			if _, isReached := pathutil.ResolveRelativeTo(path, location.GetProjectGrantsPath()); isReached {
+				t.Errorf("with %s, %s reaches the approvals", currentCaps.FormatFlags(), path)
 			}
 		}
 	}
@@ -942,7 +942,7 @@ func TestAnExactMetadataWritePathIsProtectedFromTheShell(t *testing.T) {
 	}
 
 	for _, path := range []string{target, alias} {
-		policy, err := protectedPolicyWithOptionalRoots(sandbox.Policy{Write: []string{path}}, []string{path}, nil)
+		policy, err := protectPolicyWithOptionalRoots(sandbox.Policy{Write: []string{path}}, []string{path}, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1069,14 +1069,14 @@ func TestAnUnreadableProtectionRootIsStillRefused(t *testing.T) {
 	root := t.TempDir()
 	makeUnreadable(t, root, 0)
 
-	if _, err := protectedPolicyWithOptionalRoots(sandbox.Policy{}, []string{root}, nil); !errors.Is(err, os.ErrPermission) {
+	if _, err := protectPolicyWithOptionalRoots(sandbox.Policy{}, []string{root}, nil); !errors.Is(err, os.ErrPermission) {
 		t.Errorf("got %v, want the unreadable root to be refused", err)
 	}
 }
 
 func TestAMissingProtectionRootIsStillRefused(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "missing")
-	if _, err := protectedPolicyWithOptionalRoots(sandbox.Policy{}, []string{root}, nil); !errors.Is(err, os.ErrNotExist) {
+	if _, err := protectPolicyWithOptionalRoots(sandbox.Policy{}, []string{root}, nil); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("got %v, want the missing root to be refused", err)
 	}
 }
@@ -1401,7 +1401,7 @@ func TestAWaivedSandboxRunsACommandWhereTheSandboxCouldNot(t *testing.T) {
 }
 
 func TestAWaivedSandboxHasNoResourceBounds(t *testing.T) {
-	policy := YoloPolicy(t.TempDir(), t.TempDir())
+	policy := BuildYoloPolicy(t.TempDir(), t.TempDir())
 
 	if !policy.Yolo {
 		t.Error("expected the policy to say the sandbox has been waived")
@@ -1449,7 +1449,7 @@ func TestTheProcessLimitClearsAConcurrentBuild(t *testing.T) {
 }
 
 func TestWithdrawingWriteLeavesAReadOnlyTaskAlone(t *testing.T) {
-	holds, doesStop := StoppedBy(caps.Write, "/workspace")
+	holds, doesStop := MatchStoppedBy(caps.Write, "/workspace")
 	if !doesStop {
 		t.Fatal("withdrawing write stopped nothing at all")
 	}
@@ -1532,7 +1532,7 @@ func TestPathEntriesInsideConfiguredWritableRootsNeedAnExplicitExecGrant(t *test
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Setenv("PATH", path)
-			if paths := execPaths(workspace, writableRoot); !slices.Equal(paths, []string{workspace}) {
+			if paths := listExecPaths(workspace, writableRoot); !slices.Equal(paths, []string{workspace}) {
 				t.Errorf("got %v, want no implicit executable grant inside %s", paths, writableRoot)
 			}
 		})
@@ -1566,15 +1566,15 @@ func TestEveryShellBuildsGoWithoutNamingItsWorkspace(t *testing.T) {
 	for _, currentCaps := range everyCap {
 		policy, err := createTestPolicy(t, t.TempDir(), t.TempDir(), t.TempDir(), Paths{}, currentCaps)
 		if err != nil {
-			t.Fatalf("%s: the sandbox cannot enforce the policy here: %v", currentCaps.Flags(), err)
+			t.Fatalf("%s: the sandbox cannot enforce the policy here: %v", currentCaps.FormatFlags(), err)
 		}
 		if got := policy.SetEnv["GOFLAGS"]; got != "-trimpath" {
-			t.Errorf("%s: got GOFLAGS %q, want -trimpath", currentCaps.Flags(), got)
+			t.Errorf("%s: got GOFLAGS %q, want -trimpath", currentCaps.FormatFlags(), got)
 		}
 	}
 
 	temporaryDirectory := t.TempDir()
-	waivedPolicy := YoloPolicy(t.TempDir(), temporaryDirectory)
+	waivedPolicy := BuildYoloPolicy(t.TempDir(), temporaryDirectory)
 	if got := waivedPolicy.SetEnv["GOFLAGS"]; got != "-trimpath" {
 		t.Errorf("a waived sandbox got GOFLAGS %q, want -trimpath", got)
 	}
@@ -1602,7 +1602,7 @@ func TestCleaningOneSessionGoBuildCacheLeavesAnotherAlone(t *testing.T) {
 	build := func(temporaryDirectory string) string {
 		t.Helper()
 
-		policy := YoloPolicy(home, temporaryDirectory)
+		policy := BuildYoloPolicy(home, temporaryDirectory)
 		cache := policy.SetEnv["GOCACHE"]
 		command := exec.CommandContext(t.Context(), "go", "build", "./...")
 		command.Dir = workspace
@@ -1688,7 +1688,7 @@ func TestASymlinkedWorkspaceStillProtectsNestedMetadata(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	policy, err := protectedPolicyWithOptionalRoots(sandbox.Policy{Write: []string{alias}}, []string{alias}, nil)
+	policy, err := protectPolicyWithOptionalRoots(sandbox.Policy{Write: []string{alias}}, []string{alias}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

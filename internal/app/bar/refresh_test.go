@@ -159,7 +159,7 @@ func drawsOverSpan(instance segment.Segment, isRunning bool) (int, bool) {
 		segment.LadderOf(instance, segment.Context{})
 		draws++
 
-		dueAt := refresher.NextRefresh(segment.Phase{At: time.Now(), IsRunning: isRunning})
+		dueAt := refresher.GetNextRefresh(segment.Phase{At: time.Now(), IsRunning: isRunning})
 		if dueAt.IsZero() {
 			break
 		}

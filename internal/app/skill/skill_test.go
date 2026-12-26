@@ -51,11 +51,11 @@ func TestDiscoverReadsProjectAndGlobalDirectories(t *testing.T) {
 	if discoveredSkills[1].Location != globalPath {
 		t.Errorf("got global location %q, want %q", discoveredSkills[1].Location, globalPath)
 	}
-	projectCount, globalCount := Counts(discoveredSkills)
+	projectCount, globalCount := CountSkills(discoveredSkills)
 	if projectCount != 1 || globalCount != 2 {
 		t.Errorf("got %d project and %d global skills, want 1 and 2", projectCount, globalCount)
 	}
-	enabledDirectories := EnabledDirectories(discoveredSkills)
+	enabledDirectories := ListEnabledDirectories(discoveredSkills)
 	for _, directory := range []string{
 		filepath.Dir(projectPath),
 		filepath.Dir(globalPath),
@@ -65,7 +65,7 @@ func TestDiscoverReadsProjectAndGlobalDirectories(t *testing.T) {
 			t.Errorf("enabled directories %v do not contain %s", enabledDirectories, directory)
 		}
 	}
-	globalDirectories := GlobalDirectories(discoveredSkills)
+	globalDirectories := ListGlobalDirectories(discoveredSkills)
 	wantGlobal := []string{filepath.Join(globalDirectory, "review"), filepath.Dir(globalPath)}
 	slices.Sort(globalDirectories)
 	slices.Sort(wantGlobal)
@@ -90,11 +90,11 @@ func TestDiscoverReadsLocalProjectSkillsAfterTrackedOnes(t *testing.T) {
 	if want := []string{trackedPath, localPath}; !slices.Equal(locations, want) {
 		t.Errorf("got locations %v, want %v", locations, want)
 	}
-	projectCount, globalCount := Counts(discoveredSkills)
+	projectCount, globalCount := CountSkills(discoveredSkills)
 	if projectCount != 2 || globalCount != 0 {
 		t.Errorf("got %d project and %d global skills, want 2 and 0", projectCount, globalCount)
 	}
-	if name, isSkill := NameFromPath(localPath); name != "add-cmd" || !isSkill {
+	if name, isSkill := ParseNameFromPath(localPath); name != "add-cmd" || !isSkill {
 		t.Errorf("got name %q and %v for the local skill path", name, isSkill)
 	}
 }
@@ -189,7 +189,7 @@ func TestASkillIsRecognisedByThePathItLivesAt(t *testing.T) {
 
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			skillName, isSkill := NameFromPath(test.path)
+			skillName, isSkill := ParseNameFromPath(test.path)
 			if skillName != test.name || isSkill != test.want {
 				t.Errorf(
 					"got name %q and %v, want name %q and %v",
@@ -220,13 +220,13 @@ func TestLoadedSkillsIncludeOnlySuccessfulSkillReads(t *testing.T) {
 		{Source: contextsource.Source{Path: one, EstimatedTokens: 1_001}, Text: strings.Repeat("a", 2_800)},
 		{Source: contextsource.Source{Path: ".agents/skills/two/SKILL.md", EstimatedTokens: 501}, Text: strings.Repeat("b", 1_400)},
 	}
-	if got := LoadedSkills(events); !slices.Equal(got, want) {
+	if got := ListLoadedSkills(events); !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
 }
 
 func TestPromptDisclosesOnlyTheCatalogueAndEscapesXML(t *testing.T) {
-	got := Context([]Skill{{
+	got := FormatContext([]Skill{{
 		Name:        "one&two",
 		Description: "Use <carefully>.",
 		Location:    "/skills/one/SKILL.md",
@@ -253,7 +253,7 @@ func TestPromptDisclosesOnlyTheCatalogueAndEscapesXML(t *testing.T) {
 	if opening < 0 || entry < opening || closing < entry {
 		t.Errorf("skills are not nested inside the catalogue: %q", got)
 	}
-	if empty := Context(nil); empty != "" {
+	if empty := FormatContext(nil); empty != "" {
 		t.Errorf("empty catalogue got %q", empty)
 	}
 }

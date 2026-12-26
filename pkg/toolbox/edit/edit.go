@@ -23,9 +23,9 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 			Name:        "edit",
 			Description: "replace an exact string in a file, which must be read first and appear exactly once",
 			Schema: tool.Schema{
-				tool.String("path", "file"),
-				tool.String("old_text", "exact text to replace, including whitespace"),
-				tool.String("new_text", "replacement text"),
+				tool.DeclareString("path", "file"),
+				tool.DeclareString("old_text", "exact text to replace, including whitespace"),
+				tool.DeclareString("new_text", "replacement text"),
 			},
 		},
 		Describe,
@@ -35,7 +35,7 @@ func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
 		}
 		output, metrics, err := exec(ctx, root, snapshots, args)
 		if err != nil {
-			return output, metrics, stop.ErrorFrom(ctx, "the edit", err)
+			return output, metrics, stop.BuildErrorFrom(ctx, "the edit", err)
 		}
 		return output, metrics, nil
 	})
@@ -93,7 +93,7 @@ func exec(ctx context.Context, root *file.Root, snapshots *file.Snapshots, args 
 	updatedContent := strings.Replace(content, args.OldText, args.NewText, 1)
 
 	if ctx.Err() != nil {
-		return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the edit")
+		return "", tool.ToolCallMetrics{}, stop.BuildError(ctx, "the edit")
 	}
 	updatedData := []byte(updatedContent)
 	if err := root.WriteFile(name, updatedData, info.Mode()); err != nil {
@@ -101,14 +101,14 @@ func exec(ctx context.Context, root *file.Root, snapshots *file.Snapshots, args 
 	}
 	snapshots.Record(root, name, updatedData)
 
-	addedLines, removedLines := changedLines(args.OldText, args.NewText)
+	addedLines, removedLines := countChangedLines(args.OldText, args.NewText)
 	metrics := tool.ToolCallMetrics{Kind: tool.MetricDiff, AddedLines: addedLines, RemovedLines: removedLines}
 	return "edited", metrics, nil
 }
 
-func changedLines(before string, after string) (int64, int64) {
-	oldLines := strutil.Lines(before)
-	newLines := strutil.Lines(after)
+func countChangedLines(before string, after string) (int64, int64) {
+	oldLines := strutil.SplitLines(before)
+	newLines := strutil.SplitLines(after)
 
 	for len(oldLines) > 0 && len(newLines) > 0 && oldLines[0] == newLines[0] {
 		oldLines, newLines = oldLines[1:], newLines[1:]

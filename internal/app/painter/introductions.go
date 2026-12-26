@@ -26,22 +26,22 @@ func (self *Introductions) Introduce(name string, intent string) {
 	}
 }
 
-func (self *Introductions) SubagentAlias(name string) string {
+func (self *Introductions) GetSubagentAlias(name string) string {
 	if self == nil {
 		return ""
 	}
-	return self.aliases[subagent.Mention(name)]
+	return self.aliases[subagent.FormatMention(name)]
 }
 
-func (self *Introductions) SubagentIntent(name string) string {
+func (self *Introductions) GetSubagentIntent(name string) string {
 	if self == nil {
 		return ""
 	}
-	return strutil.Flatten(self.intents[subagent.Mention(name)])
+	return strutil.Flatten(self.intents[subagent.FormatMention(name)])
 }
 
-func (self *Introductions) SubagentTitle(name string) string {
-	return subagentrecord.ShortTitle(name, self.SubagentAlias(name))
+func (self *Introductions) GetSubagentTitle(name string) string {
+	return subagentrecord.FormatShortTitle(name, self.GetSubagentAlias(name))
 }
 
 func (self *Introductions) introduceAlias(name string, alias string) {

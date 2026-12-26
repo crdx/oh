@@ -63,10 +63,10 @@ func parse(reply string) (color.RGBA, bool) {
 		return color.RGBA{}, false
 	}
 
-	return color.RGBA{R: channel(match[1]), G: channel(match[2]), B: channel(match[3]), A: 0xff}, true
+	return color.RGBA{R: scaleChannel(match[1]), G: scaleChannel(match[2]), B: scaleChannel(match[3]), A: 0xff}, true
 }
 
-func channel(digits string) uint8 {
+func scaleChannel(digits string) uint8 {
 	value, _ := strconv.ParseUint(digits, 16, 16)
 	maximum := uint64(1)<<(4*len(digits)) - 1
 

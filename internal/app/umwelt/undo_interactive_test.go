@@ -43,7 +43,7 @@ func TestTakingBackAStreamingTurnThroughTheBinaryRemovesItFromTheNextRequest(t *
 	}
 	conversation.requireHidden("Message taken back")
 	conversation.requireHidden("Totals reset")
-	if got := len(endpoint.Requests()); got != 1 {
+	if got := len(endpoint.GetRequests()); got != 1 {
 		t.Fatalf("undo submitted the restored draft: %d requests", got)
 	}
 	storedAfter := rig.storedSessions()
@@ -57,7 +57,7 @@ func TestTakingBackAStreamingTurnThroughTheBinaryRemovesItFromTheNextRequest(t *
 	}
 	conversation.typeText(clearInput + "the corrected message" + pressEnter)
 	conversation.waitFor("The corrected answer.")
-	requests := endpoint.Requests()
+	requests := endpoint.GetRequests()
 	if len(requests) != 2 {
 		t.Fatalf("expected the corrected request, got %d", len(requests))
 	}
@@ -102,7 +102,7 @@ func TestTakingBackAQueuedMessageThroughTheBinaryDoesNotStopTheTurn(t *testing.T
 	conversation.waitFor("Still running after recall.")
 	conversation.requireShown("queued correction")
 	conversation.requireHidden("Turn stopped")
-	if len(endpoint.Requests()) != 1 {
+	if len(endpoint.GetRequests()) != 1 {
 		t.Fatal("queued recall started another request")
 	}
 	conversation.typeText(clearInput)

@@ -117,7 +117,7 @@ func statefulTool(restored *json.RawMessage) tool.Tool {
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).State("test_state", func(state json.RawMessage) error {
+	).DeclareState("test_state", func(state json.RawMessage) error {
 		*restored = append((*restored)[:0], state...)
 		return nil
 	}).Run(func(context.Context, struct{}) (tool.ToolCallResult, error) {

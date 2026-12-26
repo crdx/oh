@@ -52,7 +52,7 @@ func moveRotationToAgent(data []byte, document map[string]any) ([]byte, error) {
 		return nil, errRotationNotMoved
 	}
 
-	agentLines, agentKey, agentValue := agentSettingLines(lines[setting.start:setting.end], rotation, setting.isDotted)
+	agentLines, agentKey, agentValue := buildAgentSettingLines(lines[setting.start:setting.end], rotation, setting.isDotted)
 
 	var migratedLines []string
 	if setting.isDotted {
@@ -82,18 +82,18 @@ func locateSetting(lines []string, wantedTable string, wantedKey string) (settin
 	for i := 0; i < len(lines); i++ {
 		trimmedLine := strings.TrimSpace(lines[i])
 		if strings.HasPrefix(trimmedLine, "[") {
-			table = tableName(trimmedLine)
+			table = parseTableName(trimmedLine)
 			tableHeader = i
 			continue
 		}
 
-		key, hasKey := configLineKey(lines[i])
+		key, hasKey := parseConfigLineKey(lines[i])
 		if !hasKey {
 			continue
 		}
 		key = strings.Join(strings.Fields(key), "")
 
-		end, isComplete := settingEnd(lines, i)
+		end, isComplete := findSettingEnd(lines, i)
 		isDotted := table == "" && key == wantedTable+"."+wantedKey
 		isInTable := table == wantedTable && key == wantedKey
 		if isDotted || isInTable {
@@ -110,7 +110,7 @@ func locateSetting(lines []string, wantedTable string, wantedKey string) (settin
 	return settingLocation{}, false
 }
 
-func settingEnd(lines []string, start int) (int, bool) {
+func findSettingEnd(lines []string, start int) (int, bool) {
 	for end := start + 1; end <= len(lines); end++ {
 		var value map[string]any
 		if _, err := toml.Decode(strings.Join(lines[start:end], "\n"), &value); err == nil {
@@ -121,14 +121,14 @@ func settingEnd(lines []string, start int) (int, bool) {
 	return 0, false
 }
 
-func agentSettingLines(setting []string, rotation any, isDotted bool) ([]string, string, any) {
+func buildAgentSettingLines(setting []string, rotation any, isDotted bool) ([]string, string, any) {
 	prefix := ""
 	if isDotted {
 		prefix = agentTable + "."
 	}
 
-	if selection, isSingle := singleSelection(rotation); isSingle {
-		return singleSelectionLines(setting, prefix+agentModelKey, selection), agentModelKey, selection
+	if selection, isSingle := parseSingleSelection(rotation); isSingle {
+		return buildSingleSelectionLines(setting, prefix+agentModelKey, selection), agentModelKey, selection
 	}
 
 	first := setting[0]
@@ -138,7 +138,7 @@ func agentSettingLines(setting []string, rotation any, isDotted bool) ([]string,
 	return agentLines, formatThirteenRotation, rotation
 }
 
-func singleSelection(rotation any) (string, bool) {
+func parseSingleSelection(rotation any) (string, bool) {
 	selections, isList := rotation.([]any)
 	if !isList || len(selections) != 1 {
 		return "", false
@@ -148,7 +148,7 @@ func singleSelection(rotation any) (string, bool) {
 	return selection, isText
 }
 
-func singleSelectionLines(setting []string, key string, selection string) []string {
+func buildSingleSelectionLines(setting []string, key string, selection string) []string {
 	if len(setting) == 1 {
 		if match := singleSelectionPattern.FindStringSubmatch(setting[0]); match != nil {
 			return []string{match[1] + key + match[2] + "=" + match[3] + match[4] + match[5]}

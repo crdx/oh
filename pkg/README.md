@@ -21,14 +21,14 @@ weather := tool.Implement(
     tool.Definition{
         Name:        "weather",
         Description: "report weather in a city",
-        Schema:      tool.Schema{tool.String("city", "the city to look up")},
+        Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
     },
     func(args WeatherParams) (string, string) { return args.City, "" },
-).Plain(func(_ context.Context, _ WeatherParams) (string, error) {
+).RunPlain(func(_ context.Context, _ WeatherParams) (string, error) {
     return "Take a guess.", nil
 })
 
-client, _ := codex.Auth("gpt-5.6-sol", "high")
+client, _ := codex.Authenticate("gpt-5.6-sol", "high")
 
 assistant := agent.New("You are a helpful weatherperson", client, []tool.Tool{weather})
 

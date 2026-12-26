@@ -27,8 +27,8 @@ func TestCompressionDiagnosticsDoNotDrawOrSettleAStreamingAnswer(t *testing.T) {
 				t.Error("an analysis-only fact changed the live conversation")
 			}
 			paint.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "second"})
-			if paint.answer.Text() != "first second" {
-				t.Errorf("the fact settled or changed the answer: %q", paint.answer.Text())
+			if paint.answer.GetText() != "first second" {
+				t.Errorf("the fact settled or changed the answer: %q", paint.answer.GetText())
 			}
 		})
 	}

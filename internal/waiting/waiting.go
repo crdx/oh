@@ -48,7 +48,7 @@ func Begin(ctx context.Context) func() {
 	wait.mutex.Lock()
 	if wait.holds == 0 {
 		wait.beganAt = time.Now()
-		wait.changed()
+		wait.onChange()
 	}
 	wait.holds++
 	wait.mutex.Unlock()
@@ -59,12 +59,12 @@ func Begin(ctx context.Context) func() {
 		if wait.holds == 0 {
 			wait.total += time.Since(wait.beganAt)
 			wait.beganAt = time.Time{}
-			wait.changed()
+			wait.onChange()
 		}
 	}
 }
 
-func (self *personWait) changed() {
+func (self *personWait) onChange() {
 	close(self.changes)
 	self.changes = make(chan struct{})
 }
@@ -75,7 +75,7 @@ type Observation struct {
 	Changes   <-chan struct{}
 }
 
-func Observer(ctx context.Context) func() Observation {
+func BuildObserver(ctx context.Context) func() Observation {
 	wait, _ := ctx.Value(key{}).(*personWait)
 	return wait.observe
 }

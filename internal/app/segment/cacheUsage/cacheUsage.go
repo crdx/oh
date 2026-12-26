@@ -32,7 +32,7 @@ func (self state) Render(segment.Context) string {
 		return ""
 	}
 
-	return style.Quantity(strconv.Itoa(share) + "%")
+	return style.FormatQuantity(strconv.Itoa(share) + "%")
 }
 
 func readShare(readTokens int, askedTokens int) (int, bool) {

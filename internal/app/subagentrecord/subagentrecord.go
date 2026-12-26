@@ -35,7 +35,7 @@ func (self State) IsLive() bool {
 	return self == Running || self == Stopping
 }
 
-func (self State) Status() agent.Status {
+func (self State) GetStatus() agent.Status {
 	switch self {
 	case Done:
 		return agent.SuccessStatus
@@ -55,7 +55,7 @@ type Origin struct {
 	Alias     string       `json:"alias,omitempty"`
 }
 
-func StartedEvent(name string, sessionID string, task string, origin Origin) agent.Event {
+func BuildStartedEvent(name string, sessionID string, task string, origin Origin) agent.Event {
 	encodedOrigin, err := json.Marshal(origin)
 	if err != nil {
 		return agent.Event{}
@@ -71,27 +71,27 @@ func DecodeOrigin(event agent.Event) (Origin, bool) {
 	return origin, true
 }
 
-func SentEvent(name string, message string) agent.Event {
+func BuildSentEvent(name string, message string) agent.Event {
 	return agent.Event{Kind: Sent, Subagent: name, Text: message}
 }
 
-func ReceivedEvent(name string, message string) agent.Event {
+func BuildReceivedEvent(name string, message string) agent.Event {
 	return agent.Event{Kind: Received, Subagent: name, Text: message}
 }
 
-func Title(name string, alias string) string {
+func FormatTitle(name string, alias string) string {
 	if alias == "" {
 		return name
 	}
 	return name + " (" + alias + ")"
 }
 
-func ShortTitle(name string, alias string) string {
-	animal, _ := session.Animal(name)
-	return Title(animal, alias)
+func FormatShortTitle(name string, alias string) string {
+	animal, _ := session.ParseAnimal(name)
+	return FormatTitle(animal, alias)
 }
 
-func MessageHeading(title string) string {
+func FormatMessageHeading(title string) string {
 	return "Subagent " + title + " interjects:"
 }
 
@@ -100,12 +100,12 @@ type Outcome struct {
 	TimeTaken time.Duration `json:"time_taken,omitempty"`
 }
 
-func FinishedEvent(name string, state State, answer string, failure *agent.Failure, outcome Outcome) agent.Event {
+func BuildFinishedEvent(name string, state State, answer string, failure *agent.Failure, outcome Outcome) agent.Event {
 	encodedOutcome, err := json.Marshal(outcome)
 	if err != nil {
 		return agent.Event{}
 	}
-	return agent.Event{Kind: Finished, Subagent: name, Name: string(state), Text: answer, Failure: failure, Status: state.Status(), State: encodedOutcome}
+	return agent.Event{Kind: Finished, Subagent: name, Name: string(state), Text: answer, Failure: failure, Status: state.GetStatus(), State: encodedOutcome}
 }
 
 func UsageOf(event agent.Event) *agent.Usage {
@@ -124,7 +124,7 @@ func outcomeOf(event agent.Event) Outcome {
 	return outcome
 }
 
-func Failure(message string) *agent.Failure {
+func BuildFailure(message string) *agent.Failure {
 	return &agent.Failure{Kind: agent.GenericFailure, Message: message}
 }
 
@@ -132,7 +132,7 @@ func FailureOf(event agent.Event) string {
 	if event.Failure == nil {
 		return ""
 	}
-	return event.Failure.Text()
+	return event.Failure.FormatText()
 }
 
 func AddUsage(total *agent.Usage, usage agent.Usage) {
@@ -152,19 +152,19 @@ func IsCounted(event agent.Event) bool {
 	return event.Usage != nil
 }
 
-func AccessWithdrawnStopEvent(names []string, withdrawnCaps caps.Set) agent.Event {
-	encodedFlag, err := json.Marshal(withdrawnCaps.Flag())
+func BuildAccessWithdrawnStopEvent(names []string, withdrawnCaps caps.Set) agent.Event {
+	encodedFlag, err := json.Marshal(withdrawnCaps.GetFlag())
 	if err != nil {
 		return agent.Event{}
 	}
 	return agent.Event{Kind: AccessWithdrawnStop, Name: strings.Join(names, ","), State: encodedFlag}
 }
 
-func AccessWithdrawnStopNotice(event agent.Event) (string, bool) {
-	return AccessWithdrawnStopNoticeTitled(event, func(name string) string { return name })
+func FormatAccessWithdrawnStopNotice(event agent.Event) (string, bool) {
+	return FormatAccessWithdrawnStopNoticeTitled(event, func(name string) string { return name })
 }
 
-func AccessWithdrawnStopNoticeTitled(event agent.Event, titleOf func(string) string) (string, bool) {
+func FormatAccessWithdrawnStopNoticeTitled(event agent.Event, titleOf func(string) string) (string, bool) {
 	if event.Kind != AccessWithdrawnStop || event.Name == "" {
 		return "", false
 	}
@@ -172,8 +172,8 @@ func AccessWithdrawnStopNoticeTitled(event agent.Event, titleOf func(string) str
 	if err := json.Unmarshal(event.State, &flag); err != nil {
 		return "", false
 	}
-	withdrawnCaps, isKnown := caps.Named(flag)
-	reason := Withdrawal(withdrawnCaps)
+	withdrawnCaps, isKnown := caps.FindByFlag(flag)
+	reason := FormatWithdrawal(withdrawnCaps)
 	if !isKnown || reason == "" {
 		return "", false
 	}
@@ -181,10 +181,10 @@ func AccessWithdrawnStopNoticeTitled(event agent.Event, titleOf func(string) str
 	for name := range strings.SplitSeq(event.Name, ",") {
 		titles = append(titles, titleOf(name))
 	}
-	return namedSubagents(titles) + " stopped (" + reason + ").", true
+	return formatNamedSubagents(titles) + " stopped (" + reason + ").", true
 }
 
-func Withdrawal(withdrawnCaps caps.Set) string {
+func FormatWithdrawal(withdrawnCaps caps.Set) string {
 	switch {
 	case withdrawnCaps.Has(caps.Subagents):
 		return "subagents withdrawn"
@@ -195,11 +195,11 @@ func Withdrawal(withdrawnCaps caps.Set) string {
 	}
 }
 
-func CompletionHeading(titles []string) string {
-	return namedSubagents(titles) + " finished:"
+func FormatCompletionHeading(titles []string) string {
+	return formatNamedSubagents(titles) + " finished:"
 }
 
-func namedSubagents(titles []string) string {
+func formatNamedSubagents(titles []string) string {
 	if len(titles) > 1 {
 		return "Subagents " + strings.Join(titles, ", ")
 	}
@@ -219,7 +219,7 @@ type delivery struct {
 	Reports []Report `json:"reports"`
 }
 
-func DeliveryEvent(names []string, text string, reports []Report) agent.Event {
+func BuildDeliveryEvent(names []string, text string, reports []Report) agent.Event {
 	encodedDelivery, err := json.Marshal(delivery{Reports: reports})
 	if err != nil {
 		return agent.Event{}

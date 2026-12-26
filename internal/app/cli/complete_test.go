@@ -40,27 +40,27 @@ func writeStoredSession(t *testing.T, directory string, workspaceDir string, nam
 }
 
 func TestCompletionRequestReadsTheKindAndWord(t *testing.T) {
-	kind, word, wanted := completionRequest([]string{"--complete", "model", "gpt"})
+	kind, word, wanted := parseCompletionRequest([]string{"--complete", "model", "gpt"})
 	if !wanted || kind != "model" || word != "gpt" {
 		t.Errorf("got %q %q %v", kind, word, wanted)
 	}
 
-	kind, word, wanted = completionRequest([]string{"--complete", "option"})
+	kind, word, wanted = parseCompletionRequest([]string{"--complete", "option"})
 	if !wanted || kind != "option" || word != "" {
 		t.Errorf("got %q %q %v", kind, word, wanted)
 	}
 
-	if _, _, wanted := completionRequest([]string{"--complete"}); wanted {
+	if _, _, wanted := parseCompletionRequest([]string{"--complete"}); wanted {
 		t.Error("expected a bare --complete to ask for nothing")
 	}
 
-	if _, _, wanted := completionRequest([]string{"-r", "perky-jaguar"}); wanted {
+	if _, _, wanted := parseCompletionRequest([]string{"-r", "perky-jaguar"}); wanted {
 		t.Error("expected ordinary arguments to ask for nothing")
 	}
 }
 
 func TestOptionCompletionsComeFromTheUsage(t *testing.T) {
-	options := strutil.OptionNames(usage)
+	options := strutil.ListOptionNames(usage)
 
 	for _, wanted := range []string{"-L", "--login", "-r", "--resume", "-f", "--force", "--from", "-m", "--model", "-t", "--tool", "-l", "--list", "-h", "--help", "-U", "--usage", "-J", "--json"} {
 		if !slices.Contains(options, wanted) {
@@ -76,8 +76,8 @@ func TestOptionCompletionsComeFromTheUsage(t *testing.T) {
 }
 
 func TestEveryOptionDescriptionIsTwentyThreeCharacters(t *testing.T) {
-	for _, option := range strutil.OptionNames(usage) {
-		description := OptionDescription(option)
+	for _, option := range strutil.ListOptionNames(usage) {
+		description := FindOptionDescription(option)
 		if len(description) != 23 {
 			t.Errorf("expected %s to be described in 23 characters, got %d %q", option, len(description), description)
 		}
@@ -85,7 +85,7 @@ func TestEveryOptionDescriptionIsTwentyThreeCharacters(t *testing.T) {
 }
 
 func TestProviderCompletionsUseTheLoginNames(t *testing.T) {
-	got := completions(completeProvider, "op", Sources{})
+	got := listCompletions(completeProvider, "op", Sources{})
 	if !slices.Equal(got, []string{model.OpencodeGoProvider}) {
 		t.Errorf("got %v", got)
 	}
@@ -94,15 +94,15 @@ func TestProviderCompletionsUseTheLoginNames(t *testing.T) {
 func TestNothingTypedOffersTheLongOptions(t *testing.T) {
 	options := []string{"--caps", "--help", "-c", "-h"}
 
-	if got := optionCompletions("", options); !slices.Equal(got, []string{"--caps", "--help"}) {
+	if got := listOptionCompletions("", options); !slices.Equal(got, []string{"--caps", "--help"}) {
 		t.Errorf("got %v", got)
 	}
 
-	if got := optionCompletions("-", options); !slices.Equal(got, options) {
+	if got := listOptionCompletions("-", options); !slices.Equal(got, options) {
 		t.Errorf("got %v", got)
 	}
 
-	if got := optionCompletions("-c", options); !slices.Equal(got, []string{"-c"}) {
+	if got := listOptionCompletions("-c", options); !slices.Equal(got, []string{"-c"}) {
 		t.Errorf("got %v", got)
 	}
 }
@@ -113,17 +113,17 @@ func TestModelCompletionsAreWholeSelections(t *testing.T) {
 		{Provider: "anthropic", ID: "claude-sonnet-5", EffortLevels: []string{"none", "high"}},
 	}
 
-	selections := model.SelectionsMatching("sonnet", choices)
+	selections := model.MatchSelections("sonnet", choices)
 	if len(selections) != 2 || selections[0] != "anthropic/claude-sonnet-5@none" {
 		t.Errorf("got %v", selections)
 	}
 
-	selections = model.SelectionsMatching("gpt-5@h", choices)
+	selections = model.MatchSelections("gpt-5@h", choices)
 	if len(selections) != 1 || selections[0] != "openai/gpt-5@high" {
 		t.Errorf("got %v", selections)
 	}
 
-	if selections := model.SelectionsMatching("", choices); len(selections) != 4 {
+	if selections := model.MatchSelections("", choices); len(selections) != 4 {
 		t.Errorf("expected every selection, got %v", selections)
 	}
 }
@@ -136,20 +136,20 @@ func TestAProviderNameBeingTypedCompletesItsModels(t *testing.T) {
 	}
 
 	for _, word := range []string{"opencode", "OpenCode-", "opencode-go/"} {
-		if selections := model.SelectionsMatching(word, choices); !slices.Equal(
+		if selections := model.MatchSelections(word, choices); !slices.Equal(
 			selections,
 			[]string{"opencode-go/minimax-m3", "opencode-go/kimi-k3@high"},
 		) {
 			t.Errorf("%s: got %v", word, selections)
 		}
 	}
-	if selections := model.SelectionsMatching("min", choices); !slices.Equal(selections, []string{"opencode-go/minimax-m3"}) {
+	if selections := model.MatchSelections("min", choices); !slices.Equal(selections, []string{"opencode-go/minimax-m3"}) {
 		t.Errorf("a model name should outrank a provider name, got %v", selections)
 	}
-	if selections := model.SelectionsMatching("opencode@h", choices); !slices.Equal(selections, []string{"opencode-go/kimi-k3@high"}) {
+	if selections := model.MatchSelections("opencode@h", choices); !slices.Equal(selections, []string{"opencode-go/kimi-k3@high"}) {
 		t.Errorf("an effort should narrow a provider's models, got %v", selections)
 	}
-	if selections := model.SelectionsMatching("zz", choices); len(selections) != 0 {
+	if selections := model.MatchSelections("zz", choices); len(selections) != 0 {
 		t.Errorf("got %v", selections)
 	}
 }
@@ -160,18 +160,18 @@ func TestAModelTakingNoEffortCompletesWithoutOne(t *testing.T) {
 		{Provider: model.OpencodeGoProvider, ID: "minimax-m2", EffortLevels: []string{"high"}},
 	}
 
-	if selections := model.SelectionsMatching("minimax", choices); !slices.Equal(
+	if selections := model.MatchSelections("minimax", choices); !slices.Equal(
 		selections,
 		[]string{"opencode-go/minimax-m3", "opencode-go/minimax-m2@high"},
 	) {
 		t.Errorf("got %v", selections)
 	}
 	for _, word := range []string{"minimax-m3@", "minimax-m3@h", "minimax-m3+f"} {
-		if selections := model.SelectionsMatching(word, choices[:1]); len(selections) != 0 {
+		if selections := model.MatchSelections(word, choices[:1]); len(selections) != 0 {
 			t.Errorf("%s: expected nothing to complete, got %v", word, selections)
 		}
 	}
-	if efforts := effortCompletions("minimax-m3@", choices[:1]); len(efforts) != 0 {
+	if efforts := listEffortCompletions("minimax-m3@", choices[:1]); len(efforts) != 0 {
 		t.Errorf("expected no effort to complete, got %v", efforts)
 	}
 }
@@ -182,13 +182,13 @@ func TestFastModeCompletionsReachOnlyCodex(t *testing.T) {
 		{Provider: model.AnthropicProvider, ID: "claude-opus-5", EffortLevels: []string{"high"}},
 	}
 
-	if selections := model.SelectionsMatching("sol@high+f", choices); !slices.Equal(
+	if selections := model.MatchSelections("sol@high+f", choices); !slices.Equal(
 		selections,
 		[]string{"codex/gpt-5.6-sol@high+fast"},
 	) {
 		t.Errorf("got %v", selections)
 	}
-	if selections := model.SelectionsMatching("opus@high+f", choices); len(selections) != 0 {
+	if selections := model.MatchSelections("opus@high+f", choices); len(selections) != 0 {
 		t.Errorf("got %v", selections)
 	}
 }
@@ -199,32 +199,32 @@ func TestEffortCompletionsAreBareLevels(t *testing.T) {
 		{Provider: "anthropic", ID: "claude-sonnet-5", EffortLevels: []string{"none", "high"}},
 	}
 
-	if efforts := effortCompletions("sonnet@", choices); !slices.Equal(efforts, []string{"none", "high"}) {
+	if efforts := listEffortCompletions("sonnet@", choices); !slices.Equal(efforts, []string{"none", "high"}) {
 		t.Errorf("got %v", efforts)
 	}
 
-	if efforts := effortCompletions("sonnet@h", choices); !slices.Equal(efforts, []string{"high"}) {
+	if efforts := listEffortCompletions("sonnet@h", choices); !slices.Equal(efforts, []string{"high"}) {
 		t.Errorf("got %v", efforts)
 	}
 
-	if efforts := effortCompletions("sonnet@of", choices); !slices.Equal(efforts, []string{"none"}) {
+	if efforts := listEffortCompletions("sonnet@of", choices); !slices.Equal(efforts, []string{"none"}) {
 		t.Errorf("got %v", efforts)
 	}
 
-	if efforts := effortCompletions("zzz@", choices); len(efforts) != 0 {
+	if efforts := listEffortCompletions("zzz@", choices); len(efforts) != 0 {
 		t.Errorf("expected no efforts for an unmatched model, got %v", efforts)
 	}
 }
 
 func TestCapabilityCompletionsGrowOneAtATime(t *testing.T) {
-	sets := CapsCompletions("", "ab", false)
+	sets := ListCapsCompletions("", "ab", false)
 	if sets[0] != "r" || sets[len(sets)-1] != "rxwsnlgab" {
 		t.Errorf("got %v", sets)
 	}
 }
 
 func TestAWaivedSandboxCompletesOnlyTheCapabilitiesItCanTake(t *testing.T) {
-	if sets := CapsCompletions("", "ab", true); !slices.Equal(sets, []string{"s", "sl", "sla", "slab"}) {
+	if sets := ListCapsCompletions("", "ab", true); !slices.Equal(sets, []string{"s", "sl", "sla", "slab"}) {
 		t.Errorf("got %v", sets)
 	}
 }
@@ -265,7 +265,7 @@ func TestSettingCompletionsStopAtEachTable(t *testing.T) {
 		{word: "grant.read+=", want: nil},
 		{word: "nothing", want: nil},
 	} {
-		if got := settingCompletions(test.word, keys); !slices.Equal(got, test.want) {
+		if got := listSettingCompletions(test.word, keys); !slices.Equal(got, test.want) {
 			t.Errorf("%q: got %q, want %q", test.word, got, test.want)
 		}
 	}
@@ -294,7 +294,7 @@ func TestSessionCompletionsNameTheWorkspaceNewestFirst(t *testing.T) {
 	writeStoredSession(t, directory, workspaceDir, "newer-jaguar", "2025-01-01T00:00:00Z")
 	writeStoredSession(t, directory, t.TempDir(), "elsewhere-otter", "2027-01-01T00:00:00Z")
 
-	names := storedSessionNames(directory)
+	names := listStoredSessionNames(directory)
 	if !slices.Equal(names, []string{"newer-jaguar", "older-badger"}) {
 		t.Errorf("got stored names %v", names)
 	}
@@ -312,7 +312,7 @@ func TestSessionCompletionsNameTheWorkspaceNewestFirst(t *testing.T) {
 	}
 
 	missingDirectory := filepath.Join(directory, "missing")
-	if names := storedSessionNames(missingDirectory); len(names) > 0 {
+	if names := listStoredSessionNames(missingDirectory); len(names) > 0 {
 		t.Errorf("expected no names for a missing directory, got %v", names)
 	}
 }

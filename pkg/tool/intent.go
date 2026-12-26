@@ -15,14 +15,14 @@ const (
 	defaultIntentExample  = "Checking the result before carrying on"
 )
 
-func Intent(question string, example string) Parameter {
+func DeclareIntent(question string, example string) Parameter {
 	question = cmp.Or(strings.TrimSpace(question), defaultIntentQuestion)
 	example = cmp.Or(strings.TrimSpace(example), defaultIntentExample)
 
-	return String(IntentName, fmt.Sprintf(intentDescription, question, example))
+	return DeclareString(IntentName, fmt.Sprintf(intentDescription, question, example))
 }
 
-func SpokenIntent(intent string) string {
+func FormatSpokenIntent(intent string) string {
 	runes := []rune(strings.TrimSpace(intent))
 	if len(runes) == 0 {
 		return ""

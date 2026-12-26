@@ -25,38 +25,38 @@ type step struct {
 }
 
 var steps = map[int]step{
-	1:  {migrateLine: emphasisReplacesHighlight},
+	1:  {migrateLine: replaceHighlightWithEmphasis},
 	2:  {finalise: store.RebuildMeta},
 	3:  {migrateJournal: addTurnCompletions},
 	4:  {migrateJournal: addLastMode},
 	5:  {migrateLine: addEventStatus},
 	6:  {},
-	7:  {migrateJournal: promptBytesReplaceContextFiles},
+	7:  {migrateJournal: replaceContextFilesWithPromptBytes},
 	8:  {migrateJournal: dropBackgroundCapability},
 	9:  {migrateJournal: dropUnrunModeChange},
-	10: {migrateLine: pathGrantFlagsReplaceWords},
+	10: {migrateLine: replacePathGrantWordsWithFlags},
 	11: {
-		migrateLine:    namedKindsReplaceBareNouns,
-		migrateJournal: botMessagesReplaceSubmittedProse,
+		migrateLine:    replaceBareNounsWithNamedKinds,
+		migrateJournal: replaceSubmittedProseWithBotMessages,
 		finalise:       store.RebuildMeta,
 	},
 	12: {migrateLine: lookupFlagReplacesWebFlag},
 	13: {beforeWrite: compressWireTranscript},
 	14: {migrateLine: completeToolCallRendering},
 	15: {migrateLine: forwardKindsReplaceExposeKinds, migrateJournal: dropEventsOf(legacyHostLoopbackPortChange)},
-	16: {migrateLine: temporaryPathGrantsImplyExecution},
-	17: {migrateLine: contextKindsReplaceNames},
-	18: {migrateLine: intentsJoinRenderings},
-	19: {migrateLine: wiresJoinModelChoices},
-	20: {migrateJournal: subagentsBecomeACapability},
+	16: {migrateLine: addExecutionToTemporaryPathGrants},
+	17: {migrateLine: replaceContextNamesWithKinds},
+	18: {migrateLine: addIntentsToRenderings},
+	19: {migrateLine: addWiresToModelChoices},
+	20: {migrateJournal: convertSubagentsToCapability},
 	21: {beforeWrite: moveWireTranscript},
 	22: {},
-	23: {migrateJournal: jobFactsBecomeTaskFacts},
+	23: {migrateJournal: convertJobFactsToTaskFacts},
 	24: {migrateJournal: dropEventsOf(legacyCacheRebuild)},
-	25: {migrateLine: currentKindsReplaceOldKinds},
-	26: {migrateJournal: tasksNameTheCallsThatRanThem},
+	25: {migrateLine: replaceOldKinds},
+	26: {migrateJournal: addCallsToTasks},
 	27: {migrateLine: startsForgetTheIntentsOfTheirSubagents},
-	28: {migrateLine: proxyKindReplacesHostNetworkKind},
+	28: {migrateLine: replaceHostNetworkKindWithProxy},
 }
 
 var legacyGrantAccess = map[string]string{
@@ -65,7 +65,7 @@ var legacyGrantAccess = map[string]string{
 	"exec":  "rx",
 }
 
-func pathGrantFlagsReplaceWords(line map[string]json.RawMessage) error {
+func replacePathGrantWordsWithFlags(line map[string]json.RawMessage) error {
 	return with(line, func(event map[string]json.RawMessage) error {
 		if string(event["kind"]) != `"`+string(pathgrant.Change)+`"` {
 			return nil
@@ -104,7 +104,7 @@ func pathGrantFlagsReplaceWords(line map[string]json.RawMessage) error {
 	})
 }
 
-func temporaryPathGrantsImplyExecution(line map[string]json.RawMessage) error {
+func addExecutionToTemporaryPathGrants(line map[string]json.RawMessage) error {
 	return with(line, func(event map[string]json.RawMessage) error {
 		if string(event["kind"]) != `"path_grant_change"` {
 			return nil
@@ -175,17 +175,17 @@ func isTurnCompletion(line map[string]json.RawMessage) bool {
 }
 
 func announces(mode string, text string) bool {
-	grantedCaps, err := recordedCaps(mode)
+	grantedCaps, err := parseRecordedCaps(mode)
 	if err != nil {
 		return false
 	}
 
 	for flag := range strings.SplitSeq(caps.AllFlags, "") {
-		swappedCaps, isNamed := caps.Named(flag)
+		swappedCaps, isNamed := caps.FindByFlag(flag)
 		if !isNamed {
 			continue
 		}
-		if notice, isSaid := recordedNotice(swappedCaps, grantedCaps); isSaid && notice == text {
+		if notice, isSaid := formatRecordedNotice(swappedCaps, grantedCaps); isSaid && notice == text {
 			return true
 		}
 	}
@@ -218,14 +218,14 @@ func forwardKindsReplaceExposeKinds(line map[string]json.RawMessage) error {
 			return nil
 		}
 
-		kind, isNamed := historicalString(event["rendering_kind"])
+		kind, isNamed := parseHistoricalString(event["rendering_kind"])
 		renamedKind, isRenamed := renamedExposeKinds[kind]
 		if !isNamed || !isRenamed {
 			return nil
 		}
 
 		setHistoricalString(event, "rendering_kind", renamedKind)
-		if subject, hasSubject := historicalString(event["render"]); hasSubject && subject == legacyExposeListSubject {
+		if subject, hasSubject := parseHistoricalString(event["render"]); hasSubject && subject == legacyExposeListSubject {
 			setHistoricalString(event, "render", forwardListSubject)
 		}
 
@@ -233,9 +233,9 @@ func forwardKindsReplaceExposeKinds(line map[string]json.RawMessage) error {
 	})
 }
 
-func proxyKindReplacesHostNetworkKind(line map[string]json.RawMessage) error {
+func replaceHostNetworkKindWithProxy(line map[string]json.RawMessage) error {
 	return with(line, func(event map[string]json.RawMessage) error {
-		if kind, _ := historicalString(event["rendering_kind"]); kind == "bash_host_network" {
+		if kind, _ := parseHistoricalString(event["rendering_kind"]); kind == "bash_host_network" {
 			setHistoricalString(event, "rendering_kind", "bash_proxy")
 		}
 		return nil
@@ -309,7 +309,7 @@ func flagsOf(raw json.RawMessage) (string, bool) {
 	return flags, true
 }
 
-func recordedCaps(flags string) (caps.Set, error) {
+func parseRecordedCaps(flags string) (caps.Set, error) {
 	return caps.Parse(strings.ReplaceAll(flags, legacyLookupFlag, currentLookupFlag))
 }
 
@@ -342,8 +342,8 @@ func renameLookupFlag(event map[string]json.RawMessage) error {
 	return nil
 }
 
-func promptBytesReplaceContextFiles(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
-	promptBytes, err := systemPromptBytes(lines[0])
+func replaceContextFilesWithPromptBytes(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
+	promptBytes, err := countSystemPromptBytes(lines[0])
 	if err != nil {
 		return nil, err
 	}
@@ -376,7 +376,7 @@ func restateStartupContext(event map[string]json.RawMessage, promptBytes int) er
 	}
 
 	if promptBytes == 0 {
-		recordedContext, err := contextFileBytes(state)
+		recordedContext, err := countContextFileBytes(state)
 		if err != nil {
 			return err
 		}
@@ -397,7 +397,7 @@ func restateStartupContext(event map[string]json.RawMessage, promptBytes int) er
 	return nil
 }
 
-func contextFileBytes(state map[string]json.RawMessage) (int, error) {
+func countContextFileBytes(state map[string]json.RawMessage) (int, error) {
 	raw, ok := state["context"]
 	if !ok {
 		return 0, nil
@@ -418,7 +418,7 @@ func contextFileBytes(state map[string]json.RawMessage) (int, error) {
 	return total, nil
 }
 
-func systemPromptBytes(head map[string]json.RawMessage) (int, error) {
+func countSystemPromptBytes(head map[string]json.RawMessage) (int, error) {
 	raw, ok := head["meta"]
 	if !ok {
 		return 0, nil
@@ -459,7 +459,7 @@ func addEventStatus(line map[string]json.RawMessage) error {
 }
 
 func addLastMode(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
-	currentCaps, err := initialMode(lines[0])
+	currentCaps, err := readInitialMode(lines[0])
 	if err != nil {
 		return nil, err
 	}
@@ -481,24 +481,24 @@ func addLastMode(lines []map[string]json.RawMessage) ([]map[string]json.RawMessa
 				continue
 			}
 
-			currentCaps, err = recordedCaps(withoutBackgroundFlag(event.Text))
+			currentCaps, err = parseRecordedCaps(withoutBackgroundFlag(event.Text))
 			if err != nil {
 				return nil, fmt.Errorf("line %d: the mode could not be read: %w", index+1, err)
 			}
 		}
 
-		texts, err := providerUserTexts(line)
+		texts, err := readProviderUserTexts(line)
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %w", index+1, err)
 		}
 		for _, text := range texts {
-			currentCaps = modeAfterNotice(currentCaps, text)
+			currentCaps = updateModeFromNotice(currentCaps, text)
 		}
 
 		migratedLines = append(migratedLines, line)
 	}
 
-	encodedEvent, err := json.Marshal(agent.Event{Kind: caps.ModeChange, Text: currentCaps.Flags()})
+	encodedEvent, err := json.Marshal(agent.Event{Kind: caps.ModeChange, Text: currentCaps.FormatFlags()})
 	if err != nil {
 		return nil, err
 	}
@@ -511,7 +511,7 @@ func addLastMode(lines []map[string]json.RawMessage) ([]map[string]json.RawMessa
 	return migratedLines, nil
 }
 
-func initialMode(head map[string]json.RawMessage) (caps.Set, error) {
+func readInitialMode(head map[string]json.RawMessage) (caps.Set, error) {
 	var meta store.Meta
 	if raw, ok := head["meta"]; ok {
 		if err := json.Unmarshal(raw, &meta); err != nil {
@@ -535,7 +535,7 @@ func initialMode(head map[string]json.RawMessage) (caps.Set, error) {
 	return currentCaps, nil
 }
 
-func providerUserTexts(line map[string]json.RawMessage) ([]string, error) {
+func readProviderUserTexts(line map[string]json.RawMessage) ([]string, error) {
 	if string(line["kind"]) != `"item"` {
 		return nil, nil
 	}
@@ -573,7 +573,7 @@ func providerUserTexts(line map[string]json.RawMessage) ([]string, error) {
 	return texts, nil
 }
 
-func modeAfterNotice(currentCaps caps.Set, text string) caps.Set {
+func updateModeFromNotice(currentCaps caps.Set, text string) caps.Set {
 	if strings.Contains(text, "The workspace is now read-write.") {
 		currentCaps |= caps.Write
 	}
@@ -595,7 +595,7 @@ func modeAfterNotice(currentCaps caps.Set, text string) caps.Set {
 	return currentCaps
 }
 
-func emphasisReplacesHighlight(line map[string]json.RawMessage) error {
+func replaceHighlightWithEmphasis(line map[string]json.RawMessage) error {
 	return with(line, func(event map[string]json.RawMessage) error {
 		highlight, ok := event["highlight"]
 		if !ok {
@@ -657,7 +657,7 @@ func markMigratedTurnCompletion(lines []map[string]json.RawMessage, start int, e
 		}
 
 		event, hasEvent, err := eventOf(lines[index])
-		if err == nil && hasEvent && event.Kind == legacyMessageKind && legacyEventFailed(lines[index]) &&
+		if err == nil && hasEvent && event.Kind == legacyMessageKind && hasLegacyEventFailed(lines[index]) &&
 			strings.Contains(event.Text, "conversation state could not be stored") {
 			hasProviderStateFailure = true
 		}
@@ -668,7 +668,7 @@ func markMigratedTurnCompletion(lines []map[string]json.RawMessage, start int, e
 	}
 }
 
-func legacyEventFailed(line map[string]json.RawMessage) bool {
+func hasLegacyEventFailed(line map[string]json.RawMessage) bool {
 	var event map[string]json.RawMessage
 	if json.Unmarshal(line["event"], &event) != nil {
 		return false
@@ -721,7 +721,7 @@ func with(line map[string]json.RawMessage, visit func(map[string]json.RawMessage
 	return nil
 }
 
-func botMessagesReplaceSubmittedProse(
+func replaceSubmittedProseWithBotMessages(
 	lines []map[string]json.RawMessage,
 ) ([]map[string]json.RawMessage, error) {
 	migratedLines := make([]map[string]json.RawMessage, 0, len(lines))
@@ -734,7 +734,7 @@ func botMessagesReplaceSubmittedProse(
 		}
 
 		if hasEvent && event.Kind == pathgrant.Change {
-			for _, path := range grantedPaths(event) {
+			for _, path := range listGrantedPaths(event) {
 				knownPaths[path] = true
 			}
 		}
@@ -779,10 +779,10 @@ func announcesItself(kind agent.Kind) bool {
 }
 
 func nameBotMessage(event agent.Event, notice string, knownPaths map[string]bool) (agent.Event, bool) {
-	for _, name := range noticeNames(event, knownPaths) {
+	for _, name := range listNoticeNames(event, knownPaths) {
 		candidate := event
 		candidate.Name = name
-		if candidateNotice, isSaid := botMessage(candidate); isSaid && candidateNotice == notice {
+		if candidateNotice, isSaid := parseBotMessage(candidate); isSaid && candidateNotice == notice {
 			return candidate, true
 		}
 	}
@@ -790,7 +790,7 @@ func nameBotMessage(event agent.Event, notice string, knownPaths map[string]bool
 	return event, false
 }
 
-func noticeNames(event agent.Event, knownPaths map[string]bool) []string {
+func listNoticeNames(event agent.Event, knownPaths map[string]bool) []string {
 	if event.Kind == caps.ModeChange {
 		return strings.Split(caps.AllFlags, "")
 	}
@@ -798,16 +798,16 @@ func noticeNames(event agent.Event, knownPaths map[string]bool) []string {
 	return slices.Sorted(maps.Keys(knownPaths))
 }
 
-func botMessage(event agent.Event) (string, bool) {
+func parseBotMessage(event agent.Event) (string, bool) {
 	if event.Kind == caps.ModeChange {
-		return recordedModeNotice(event)
+		return formatRecordedModeNotice(event)
 	}
 
-	return pathgrant.Notice(event)
+	return pathgrant.FormatNotice(event)
 }
 
-func recordedModeNotice(event agent.Event) (string, bool) {
-	swappedCaps, isKnown := caps.Named(event.Name)
+func formatRecordedModeNotice(event agent.Event) (string, bool) {
+	swappedCaps, isKnown := caps.FindByFlag(event.Name)
 	if !isKnown {
 		return "", false
 	}
@@ -817,15 +817,15 @@ func recordedModeNotice(event agent.Event) (string, bool) {
 		return "", false
 	}
 
-	grantedCaps, err := recordedCaps(flags)
+	grantedCaps, err := parseRecordedCaps(flags)
 	if err != nil {
 		return "", false
 	}
 
-	return recordedNotice(swappedCaps, grantedCaps)
+	return formatRecordedNotice(swappedCaps, grantedCaps)
 }
 
-func recordedNotice(swappedCaps caps.Set, grantedCaps caps.Set) (string, bool) {
+func formatRecordedNotice(swappedCaps caps.Set, grantedCaps caps.Set) (string, bool) {
 	isGranted := grantedCaps.Has(swappedCaps)
 
 	switch swappedCaps {
@@ -861,7 +861,7 @@ func recordedNotice(swappedCaps caps.Set, grantedCaps caps.Set) (string, bool) {
 	return "", false
 }
 
-func grantedPaths(event agent.Event) []string {
+func listGrantedPaths(event agent.Event) []string {
 	var state struct {
 		Grants []struct {
 			Path string `json:"path"`
@@ -888,7 +888,7 @@ var renamedKinds = map[string]agent.Kind{
 	"failure":      agent.FailureEvent,
 }
 
-func namedKindsReplaceBareNouns(line map[string]json.RawMessage) error {
+func replaceBareNounsWithNamedKinds(line map[string]json.RawMessage) error {
 	return with(line, func(event map[string]json.RawMessage) error {
 		var kind string
 		if err := json.Unmarshal(event["kind"], &kind); err != nil {

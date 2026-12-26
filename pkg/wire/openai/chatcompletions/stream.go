@@ -32,12 +32,12 @@ func (self *reply) isEmpty() bool {
 	return self.content.Len() == 0 && self.reasoning.Len() == 0 && len(self.tools) == 0
 }
 
-func (self *reply) message() message {
+func (self *reply) buildMessage() message {
 	return message{
 		Role:             "assistant",
 		Content:          self.content.String(),
 		ReasoningContent: self.reasoning.String(),
-		ToolCalls:        self.orderedToolCalls(),
+		ToolCalls:        self.listOrderedToolCalls(),
 	}
 }
 
@@ -45,15 +45,15 @@ func (self *reply) hasSpoken() bool {
 	return self.content.Len() > 0 || self.reasoning.Len() > 0
 }
 
-func (self *reply) prose() message {
-	proseMessage := self.message()
+func (self *reply) buildProse() message {
+	proseMessage := self.buildMessage()
 	proseMessage.ToolCalls = nil
 
 	return proseMessage
 }
 
-func (self *reply) calls() []agent.ToolCall {
-	toolCalls := self.orderedToolCalls()
+func (self *reply) listCalls() []agent.ToolCall {
+	toolCalls := self.listOrderedToolCalls()
 	calls := make([]agent.ToolCall, len(toolCalls))
 	for i, call := range toolCalls {
 		calls[i] = agent.ToolCall{
@@ -65,7 +65,7 @@ func (self *reply) calls() []agent.ToolCall {
 	return calls
 }
 
-func (self *reply) orderedToolCalls() []toolCall {
+func (self *reply) listOrderedToolCalls() []toolCall {
 	indexes := make([]int, 0, len(self.tools))
 	for i := range self.tools {
 		indexes = append(indexes, i)
@@ -74,7 +74,7 @@ func (self *reply) orderedToolCalls() []toolCall {
 
 	calls := make([]toolCall, 0, len(indexes))
 	for _, index := range indexes {
-		calls = append(calls, self.tools[index].toolCall())
+		calls = append(calls, self.tools[index].buildToolCall())
 	}
 	return calls
 }
@@ -96,7 +96,7 @@ type promptCacheDetails struct {
 	WriteTokens int `json:"cache_write_tokens"`
 }
 
-func (self usage) normalised() agent.Usage {
+func (self usage) normalise() agent.Usage {
 	normalisedUsage := agent.Usage{InputTokens: self.PromptTokens, OutputTokens: self.CompletionTokens}
 	if self.Details != nil {
 		normalisedUsage.Cache = &agent.CacheUsage{
@@ -141,7 +141,7 @@ type arrivingCall struct {
 	arguments strings.Builder
 }
 
-func (self *arrivingCall) toolCall() toolCall {
+func (self *arrivingCall) buildToolCall() toolCall {
 	return toolCall{
 		ID:   self.id,
 		Type: self.kind,
@@ -207,7 +207,7 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 		return true, &agent.StreamError{Message: chunk.Error.Message}
 	}
 	if chunk.Usage != nil && chunk.Usage.PromptTokens > 0 {
-		self.usage = chunk.Usage.normalised()
+		self.usage = chunk.Usage.normalise()
 	}
 	if len(chunk.Choices) == 0 {
 		return false, nil
@@ -274,7 +274,7 @@ func (self *reply) completeReasoning(yield agent.Yield) bool {
 	}
 
 	self.isReasoningOpen = false
-	return !yield(agent.Output{Kind: agent.ModelReasoningEvent, Done: true, Usage: self.reportedUsage()})
+	return !yield(agent.Output{Kind: agent.ModelReasoningEvent, Done: true, Usage: self.getReportedUsage()})
 }
 
 func (self *reply) completeContent(yield agent.Yield) bool {
@@ -283,10 +283,10 @@ func (self *reply) completeContent(yield agent.Yield) bool {
 	}
 
 	self.isContentOpen = false
-	return !yield(agent.Output{Kind: agent.ModelMessageEvent, Done: true, Usage: self.reportedUsage()})
+	return !yield(agent.Output{Kind: agent.ModelMessageEvent, Done: true, Usage: self.getReportedUsage()})
 }
 
-func (self *reply) reportedUsage() *agent.Usage {
+func (self *reply) getReportedUsage() *agent.Usage {
 	if self.usage.InputTokens <= 0 {
 		return nil
 	}

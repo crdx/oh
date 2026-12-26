@@ -30,12 +30,12 @@ func TestGoldenStoppedCallNoticesUseTheirTaskNames(t *testing.T) {
 				}
 			}
 			for _, name := range manager.StopWhere(func(string, any) bool { return true }, "write access was withdrawn") {
-				self.notify(caps.TaskStopEvent(name, caps.Write))
+				self.notify(caps.BuildTaskStopEvent(name, caps.Write))
 			}
 			self.screen.End()
 			return screenOutput.String()
 		},
 	}
 	compareWithGolden(t, "stopped-call-names", ".ansi", passes)
-	compareWithGolden(t, "stopped-call-names", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "stopped-call-names", ".screen", showPasses(t, passes))
 }

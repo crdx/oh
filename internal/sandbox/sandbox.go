@@ -58,19 +58,19 @@ var privateDeviceGrants = []grant{
 	{path: SharedMemoryPath, rights: rightsWrite, isOptional: true},
 }
 
-func BaselineReadablePaths() []string {
-	return baselinePathsWith(rightsRead)
+func ListBaselineReadablePaths() []string {
+	return listBaselinePaths(rightsRead)
 }
 
-func BaselineWritablePaths() []string {
-	return baselinePathsWith(accessWriteFile)
+func ListBaselineWritablePaths() []string {
+	return listBaselinePaths(accessWriteFile)
 }
 
-func BaselineExecutablePaths() []string {
-	return baselinePathsWith(accessExecute)
+func ListBaselineExecutablePaths() []string {
+	return listBaselinePaths(accessExecute)
 }
 
-func baselinePathsWith(rights uint64) []string {
+func listBaselinePaths(rights uint64) []string {
 	paths := make([]string, 0, len(systemPathGrants))
 	for _, systemGrant := range systemPathGrants {
 		if systemGrant.rights&rights == rights {
@@ -80,7 +80,7 @@ func baselinePathsWith(rights uint64) []string {
 	return paths
 }
 
-func RuntimeReadablePaths() []string {
+func ListRuntimeReadablePaths() []string {
 	paths := []string{processFilesystemPath}
 	for _, file := range resolverFiles {
 		paths = append(paths, file.path)
@@ -88,7 +88,7 @@ func RuntimeReadablePaths() []string {
 	return paths
 }
 
-func RuntimeWritablePaths() []string {
+func ListRuntimeWritablePaths() []string {
 	paths := make([]string, 0, len(privateDeviceGrants))
 	for _, grant := range privateDeviceGrants {
 		paths = append(paths, grant.path)
@@ -162,7 +162,7 @@ func (self Policy) WithSetEnv(name string, value string) Policy {
 	return self
 }
 
-func (self Policy) Writable() bool {
+func (self Policy) IsWritable() bool {
 	for _, path := range self.Write {
 		if path != TmpDir {
 			return true
@@ -172,7 +172,7 @@ func (self Policy) Writable() bool {
 	return false
 }
 
-func (self Policy) untrustedRoots() []string {
+func (self Policy) listUntrustedRoots() []string {
 	roots := slices.Clone(self.ParentWritable)
 	if self.ScratchParent != "" {
 		roots = append(roots, self.ScratchParent)
@@ -186,7 +186,7 @@ type grant struct {
 	isOptional bool
 }
 
-func (self Policy) grants() []grant {
+func (self Policy) listGrants() []grant {
 	grants := make([]grant, 0, len(systemPathGrants)+len(self.Read)+len(self.Write)+len(self.Exec)+2)
 	grants = append(grants, systemPathGrants...)
 	grants = append(grants, privateDeviceGrants...)
@@ -228,14 +228,14 @@ func (self Policy) grants() []grant {
 	return grants
 }
 
-func (self Policy) missingPaths() []string {
+func (self Policy) listMissingPaths() []string {
 	var absent []string
 
 	if self.TmpDir != "" && !pathutil.Exists(self.TmpDir) {
 		absent = append(absent, self.TmpDir)
 	}
 
-	for _, grant := range self.grants() {
+	for _, grant := range self.listGrants() {
 		if !grant.isOptional && !pathutil.Exists(grant.path) {
 			absent = append(absent, grant.path)
 		}

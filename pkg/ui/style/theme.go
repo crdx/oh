@@ -44,7 +44,7 @@ type Palette struct {
 	DiffRemoved    Paint `toml:"diff_del"`
 }
 
-func (self Theme) PaletteOn(background Background) Palette {
+func (self Theme) ChoosePalette(background Background) Palette {
 	switch self.Appearance.On(background) {
 	case GreyDarkBackground:
 		return self.GreyDark
@@ -259,7 +259,7 @@ var defaultTheme = Theme{
 	},
 }
 
-func DefaultTheme() Theme {
+func GetDefaultTheme() Theme {
 	return cloneTheme(defaultTheme)
 }
 
@@ -268,7 +268,7 @@ func cloneTheme(theme Theme) Theme {
 	return theme
 }
 
-func (self Theme) Equal(other Theme) bool {
+func (self Theme) Equals(other Theme) bool {
 	return reflect.DeepEqual(self, other)
 }
 
@@ -366,37 +366,37 @@ func swapTheme(theme Theme, background Background) func() {
 
 func compileTheme(theme Theme, background Background) *compiledTheme {
 	chosenBackground := theme.Appearance.On(background)
-	palette := theme.PaletteOn(background)
-	fallback := defaultTheme.PaletteOn(chosenBackground)
+	palette := theme.ChoosePalette(background)
+	fallback := defaultTheme.ChoosePalette(chosenBackground)
 
-	dimColour := graphicColour(palette.Dim, fallback.Dim)
-	warningColour := graphicColour(palette.Warning, fallback.Warning)
-	infoColour := graphicColour(palette.Info, fallback.Info)
-	dangerColour := graphicColour(palette.Danger, fallback.Danger)
+	dimColour := resolveGraphicColour(palette.Dim, fallback.Dim)
+	warningColour := resolveGraphicColour(palette.Warning, fallback.Warning)
+	infoColour := resolveGraphicColour(palette.Info, fallback.Info)
+	dangerColour := resolveGraphicColour(palette.Danger, fallback.Danger)
 
 	compiledThemeValue := &compiledTheme{
-		text:           foregroundSequence(palette.Text),
-		dim:            foregroundSequence(palette.Dim),
-		accent:         foregroundSequence(palette.Accent),
-		userBackground: backgroundSequence(palette.UserBackground),
-		noteBackground: backgroundSequence(palette.NoteBackground),
-		success:        foregroundSequence(palette.Success),
-		info:           foregroundSequence(palette.Info),
-		warning:        foregroundSequence(palette.Warning),
-		danger:         foregroundSequence(palette.Danger),
-		heading:        foregroundSequence(palette.Heading),
-		link:           foregroundSequence(palette.Link),
-		skill:          foregroundSequence(palette.Skill),
-		inlineCode:     foregroundSequence(palette.InlineCode),
-		codeType:       foregroundSequence(palette.CodeType),
-		codeLiteral:    foregroundSequence(palette.CodeLiteral),
-		codeOperator:   foregroundSequence(palette.CodeOperator),
-		codeKeyword:    foregroundSequence(palette.CodeKeyword),
-		codeFunction:   foregroundSequence(palette.CodeFunction),
-		codeNumber:     foregroundSequence(palette.CodeNumber),
-		codeComment:    foregroundSequence(palette.CodeComment),
-		diffAdded:      foregroundSequence(palette.DiffAdded),
-		diffRemoved:    foregroundSequence(palette.DiffRemoved),
+		text:           buildForegroundSequence(palette.Text),
+		dim:            buildForegroundSequence(palette.Dim),
+		accent:         buildForegroundSequence(palette.Accent),
+		userBackground: buildBackgroundSequence(palette.UserBackground),
+		noteBackground: buildBackgroundSequence(palette.NoteBackground),
+		success:        buildForegroundSequence(palette.Success),
+		info:           buildForegroundSequence(palette.Info),
+		warning:        buildForegroundSequence(palette.Warning),
+		danger:         buildForegroundSequence(palette.Danger),
+		heading:        buildForegroundSequence(palette.Heading),
+		link:           buildForegroundSequence(palette.Link),
+		skill:          buildForegroundSequence(palette.Skill),
+		inlineCode:     buildForegroundSequence(palette.InlineCode),
+		codeType:       buildForegroundSequence(palette.CodeType),
+		codeLiteral:    buildForegroundSequence(palette.CodeLiteral),
+		codeOperator:   buildForegroundSequence(palette.CodeOperator),
+		codeKeyword:    buildForegroundSequence(palette.CodeKeyword),
+		codeFunction:   buildForegroundSequence(palette.CodeFunction),
+		codeNumber:     buildForegroundSequence(palette.CodeNumber),
+		codeComment:    buildForegroundSequence(palette.CodeComment),
+		diffAdded:      buildForegroundSequence(palette.DiffAdded),
+		diffRemoved:    buildForegroundSequence(palette.DiffRemoved),
 		dimColour:      dimColour,
 		warningColour:  warningColour,
 		infoColour:     infoColour,
@@ -405,7 +405,7 @@ func compileTheme(theme Theme, background Background) *compiledTheme {
 		recession:      recessions[chosenBackground],
 		tool:           make(map[string]compiledToolAppearance),
 	}
-	for kind, configuredAppearance := range theme.Tool.Resolved() {
+	for kind, configuredAppearance := range theme.Tool.Resolve() {
 		appearance := compiledToolAppearance{name: string(configuredAppearance.Name)}
 		if configuredAppearance.Paint != "" {
 			appearance.paint = resolveToolPaint(compiledThemeValue, configuredAppearance.Paint)
@@ -439,23 +439,23 @@ func resolveToolPaint(theme *compiledTheme, paint ToolPaint) string {
 	case "skill":
 		return theme.skill
 	default:
-		return foregroundSequence(Paint(paint))
+		return buildForegroundSequence(Paint(paint))
 	}
 }
 
-func ToolCallAppearance(kind string, fallbackName string) (string, Style, Style) {
+func ResolveToolCallAppearance(kind string, fallbackName string) (string, Style, Style) {
 	appearance := activeTheme.Load().tool[kind]
 	name := appearance.name
 	if name == "" {
 		name = fallbackName
 	}
-	nameStyle := themedForeground(func(theme *compiledTheme) string {
+	nameStyle := buildThemedForeground(func(theme *compiledTheme) string {
 		if configuredAppearance, isKnown := theme.tool[kind]; isKnown && configuredAppearance.hasPaint {
 			return configuredAppearance.paint
 		}
 		return theme.text
 	})
-	focusStyle := themedForeground(func(theme *compiledTheme) string {
+	focusStyle := buildThemedForeground(func(theme *compiledTheme) string {
 		if configuredAppearance, isKnown := theme.tool[kind]; isKnown && configuredAppearance.hasFocus {
 			return configuredAppearance.focusPaint
 		}
@@ -464,7 +464,7 @@ func ToolCallAppearance(kind string, fallbackName string) (string, Style, Style)
 	return name, nameStyle, focusStyle
 }
 
-func graphicColour(value Paint, fallback Paint) color.RGBA {
+func resolveGraphicColour(value Paint, fallback Paint) color.RGBA {
 	if plan, err := parsePaint(string(value)); err == nil && plan.hasColour {
 		return plan.colour
 	}
@@ -474,18 +474,18 @@ func graphicColour(value Paint, fallback Paint) color.RGBA {
 	return fallbackPlan.colour
 }
 
-func DimColour() color.RGBA {
+func GetDimColour() color.RGBA {
 	return activeTheme.Load().dimColour
 }
 
-func ChangeColour() color.RGBA {
+func GetChangeColour() color.RGBA {
 	return activeTheme.Load().warningColour
 }
 
-func InformationColour() color.RGBA {
+func GetInformationColour() color.RGBA {
 	return activeTheme.Load().infoColour
 }
 
-func FailureColour() color.RGBA {
+func GetFailureColour() color.RGBA {
 	return activeTheme.Load().dangerColour
 }

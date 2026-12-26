@@ -3,37 +3,37 @@ package tr
 
 const ShortcutHelpTitle = "Keyboard"
 
-// KeyboardShortcuts builds the Ctrl+/ reference. Move a line to reorder an action. The first use of
-// a key sets its position in the section. Later uses appear under it. The session supplies the
-// custom keys, such as "a, b". An empty list hides that row. These labels do not change the
+// ListKeyboardShortcuts builds the Ctrl+/ reference. Move a line to reorder an action. The first
+// use of a key sets its position in the section. Later uses appear under it. The session supplies
+// the custom keys, such as "a, b". An empty list hides that row. These labels do not change the
 // bindings.
-func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSection {
+func ListKeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSection {
 	sendNow, queue := "Enter", "Alt+Enter"
 	if !doesEnterInterrupt {
 		sendNow, queue = queue, sendNow
 	}
 
 	return []ShortcutSection{
-		section("General",
-			key("^/ or ^?", "Toggle this reference"),
-			key("^L", "Repaint the conversation"),
-			key("^,", "Cycle the view"),
-			key("^S", "Toggle the subagents dialog"),
-			key("^T", "Toggle the tools dialog"),
-			key("^O", "Toggle the side panel"),
+		buildSection("General",
+			buildKey("^/ or ^?", "Toggle this reference"),
+			buildKey("^L", "Repaint the conversation"),
+			buildKey("^,", "Cycle the view"),
+			buildKey("^S", "Toggle the subagents dialog"),
+			buildKey("^T", "Toggle the tools dialog"),
+			buildKey("^O", "Toggle the side panel"),
 			when("Alt+Left or Right", "Panel", "Navigate frames"),
 			when("Alt+Up or Down", "Panel", "Navigate animations"),
 			when("Alt+Esc", "Panel", "Go to the latest frame"),
-			key("^D", "Quit when idle with an empty draft"),
+			buildKey("^D", "Quit when idle with an empty draft"),
 			when(sendNow, "Draft", "Send now, stopping any running turn"),
 			when(queue, "Draft", "Send when idle, queue during a turn"),
 			when("Enter twice", "Empty Draft", "Send queued messages"),
 			when("Enter twice", "No Queue", "Send notices or continue when idle"),
 			when("^Z", "Queue", "Take back the newest message"),
 			when("^Z", "No Queue", "Undo the last turn if it used no tools"),
-			key("^C", "Cancel a pending undo"),
+			buildKey("^C", "Cancel a pending undo"),
 		),
-		section("Cancellation",
+		buildSection("Cancellation",
 			when("Esc or ^C", "Question", "Cancel"),
 			when("Esc or ^C", "Mode Prefix", "Cancel"),
 			when("Esc or ^C", "Editor", "Cancel external editing"),
@@ -42,7 +42,7 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			when("Esc or ^D", "Feedback", "Dismiss first"),
 			when("Esc or ^D", "Running", "Stop the command, then the turn"),
 		),
-		section("Choosing",
+		buildSection("Choosing",
 			when("Tab", "Word", "Show suggestions or accept the selection"),
 			when("Tab", "Snippet", "Expand it at the end of the draft"),
 			when("Tab", "Empty Draft", "Cycle speed dial"),
@@ -51,21 +51,21 @@ func KeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []ShortcutSec
 			when("Right or Enter", "List", "Read the chosen item"),
 			when("Left or Esc", "Pane", "Return to the list"),
 		),
-		section("Tasks",
+		buildSection("Tasks",
 			when("t", "Tools or Tasks", "Switch between tools and tasks"),
 			when("s", "List", "Stop the chosen task"),
 			when("r", "List", "Restart the chosen task"),
 			when("d", "List", "Stop and remove the chosen task"),
 		),
-		section("Editing",
-			key("^R", "Search input history; repeat for the previous match"),
-			key("Shift+Enter or ^J", "Insert a newline"),
-			key("^C twice or ^U", "Clear the draft and any search without stopping work"),
-			key("^Shift+S", "Stash the draft or restore the latest stash if empty"),
-			key("^G", "Edit the draft externally"),
-			key("^.", "Reply to the last answer in the editor"),
+		buildSection("Editing",
+			buildKey("^R", "Search input history; repeat for the previous match"),
+			buildKey("Shift+Enter or ^J", "Insert a newline"),
+			buildKey("^C twice or ^U", "Clear the draft and any search without stopping work"),
+			buildKey("^Shift+S", "Stash the draft or restore the latest stash if empty"),
+			buildKey("^G", "Edit the draft externally"),
+			buildKey("^.", "Reply to the last answer in the editor"),
 		),
-		section("Modes",
+		buildSection("Modes",
 			when("^X", "w", "Write"),
 			when("^X", "x", "Shell"),
 			when("^X", "g", "Git"),

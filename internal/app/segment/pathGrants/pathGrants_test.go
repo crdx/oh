@@ -49,17 +49,17 @@ func TestAnEmptyGrantListDrawsNothing(t *testing.T) {
 func TestTheSegmentReadsTheCurrentGrantListEveryTime(t *testing.T) {
 	grants := []pathgrant.Grant{{Path: "/reference", Access: pathgrant.ReadAccess}}
 	built := buildSegment(t, &grants, "")
-	if got := style.Plain(built.Render(segment.Context{})); got != "r[reference]" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "r[reference]" {
 		t.Errorf("got %q", got)
 	}
 
 	grants = []pathgrant.Grant{{Path: "/output", Access: pathgrant.ReadAccess | pathgrant.WriteAccess}}
-	if got := style.Plain(built.Render(segment.Context{})); got != "rw[output]" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "rw[output]" {
 		t.Errorf("got %q", got)
 	}
 
 	grants = []pathgrant.Grant{{Path: "/tools", Access: pathgrant.ReadAccess | pathgrant.ExecAccess}}
-	if got := style.Plain(built.Render(segment.Context{})); got != "rx[tools]" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "rx[tools]" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -77,7 +77,7 @@ func TestTheShellLetterFollowsWhatEachGrantMayChange(t *testing.T) {
 		if !strings.Contains(got, test.paint("x")) {
 			t.Errorf(
 				"access %q drew %q, want the shell letter painted %q",
-				test.access.Flags(),
+				test.access.FormatFlags(),
 				got,
 				test.paint("x"),
 			)
@@ -98,7 +98,7 @@ func TestDuplicateBasenamesExpandToDistinguishingPaths(t *testing.T) {
 		{Path: "/one/reference", Access: pathgrant.ReadAccess},
 		{Path: "/two/reference", Access: pathgrant.ReadAccess | pathgrant.WriteAccess},
 	}
-	got := style.Plain(buildSegment(t, &grants, "").Render(segment.Context{}))
+	got := style.Strip(buildSegment(t, &grants, "").Render(segment.Context{}))
 	for _, want := range []string{"r[/one/reference]", "rw[/two/reference]"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("got %q, want %q", got, want)
@@ -113,7 +113,7 @@ func TestTheConfiguredPathTypeIsApplied(t *testing.T) {
 		"short": "r[/one/reference]",
 		"full":  "r[/one/reference]",
 	} {
-		if got := style.Plain(buildSegment(t, &grants, pathType).Render(segment.Context{})); got != want {
+		if got := style.Strip(buildSegment(t, &grants, pathType).Render(segment.Context{})); got != want {
 			t.Errorf("%s got %q, want %q", pathType, got, want)
 		}
 	}
@@ -142,10 +142,10 @@ func TestEachRungHidesOneMoreGrantBehindTheirCount(t *testing.T) {
 		"+",
 	}
 
-	ladder := fitter.Ladder(segment.Context{})
+	ladder := fitter.BuildLadder(segment.Context{})
 	got := make([]string, 0, len(ladder))
 	for _, rung := range ladder {
-		got = append(got, style.Plain(rung))
+		got = append(got, style.Strip(rung))
 	}
 
 	if !slices.Equal(got, want) {
@@ -181,10 +181,10 @@ func TestGrantsSharingAnAccessAreDrawnTogether(t *testing.T) {
 		"+",
 	}
 
-	ladder := fitter.Ladder(segment.Context{})
+	ladder := fitter.BuildLadder(segment.Context{})
 	got := make([]string, 0, len(ladder))
 	for _, rung := range ladder {
-		got = append(got, style.Plain(rung))
+		got = append(got, style.Strip(rung))
 	}
 
 	if !slices.Equal(got, want) {

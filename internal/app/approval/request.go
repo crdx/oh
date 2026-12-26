@@ -15,7 +15,7 @@ const (
 )
 
 type Presence interface {
-	IdleTime() (time.Duration, bool)
+	GetIdleTime() (time.Duration, bool)
 }
 
 type Countdown struct {
@@ -56,14 +56,14 @@ func newRequest(ctx context.Context, prompt Prompt, timeout time.Duration, prese
 	}
 }
 
-func (self *Request) Countdown(at time.Time) (Countdown, bool) {
+func (self *Request) GetCountdown(at time.Time) (Countdown, bool) {
 	self.lapseMutex.Lock()
 	defer self.lapseMutex.Unlock()
 
 	var countdown Countdown
 	hasCountdown := !self.countedAt.IsZero()
 	if hasCountdown {
-		countdown = Countdown{TimeLeft: self.lapseLeftAt(at), IsPaused: self.isPaused}
+		countdown = Countdown{TimeLeft: self.measureLapseLeft(at), IsPaused: self.isPaused}
 	}
 	if !self.deadline.IsZero() {
 		untilDeadline := self.deadline.Sub(at)
@@ -77,7 +77,7 @@ func (self *Request) Countdown(at time.Time) (Countdown, bool) {
 }
 
 func (self *Request) Choose(choice Choice) {
-	if !slices.Contains(self.Prompt.choices(), choice) {
+	if !slices.Contains(self.Prompt.listChoices(), choice) {
 		return
 	}
 
@@ -88,7 +88,7 @@ func (self *Request) Choose(choice Choice) {
 				return
 			default:
 			}
-			if countdown, hasCountdown := self.Countdown(time.Now()); hasCountdown && countdown.TimeLeft <= 0 {
+			if countdown, hasCountdown := self.GetCountdown(time.Now()); hasCountdown && countdown.TimeLeft <= 0 {
 				return
 			}
 		}
@@ -97,7 +97,7 @@ func (self *Request) Choose(choice Choice) {
 	})
 }
 
-func (self *Request) lapseLeftAt(at time.Time) time.Duration {
+func (self *Request) measureLapseLeft(at time.Time) time.Duration {
 	if self.isPaused {
 		return self.lapseLeft
 	}
@@ -108,7 +108,7 @@ func (self *Request) lapseLeftAt(at time.Time) time.Duration {
 func (self *Request) observe(at time.Time) time.Duration {
 	idleTime, isIdleTimeKnown := time.Duration(0), false
 	if self.presence != nil {
-		idleTime, isIdleTimeKnown = self.presence.IdleTime()
+		idleTime, isIdleTimeKnown = self.presence.GetIdleTime()
 	}
 
 	self.lapseMutex.Lock()

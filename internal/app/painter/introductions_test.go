@@ -12,7 +12,7 @@ import (
 	"crdx.org/oh/pkg/ui/style"
 )
 
-func drawnTaskCalls(t *testing.T, introductions *Introductions, events ...agent.Event) string {
+func drawTaskCalls(t *testing.T, introductions *Introductions, events ...agent.Event) string {
 	t.Helper()
 
 	var screenOutput bytes.Buffer
@@ -53,7 +53,7 @@ func taskCall(id string, kind string, name string) agent.Event {
 }
 
 func stockIntentOf(event agent.Event) string {
-	return call.LabelFor(event, nil, nil).StockIntent
+	return call.BuildLabel(event, nil, nil).StockIntent
 }
 
 func settledCall(id string) agent.Event {
@@ -65,12 +65,12 @@ func ranAsTask(id string, taskName string) agent.Event {
 }
 
 func TestACallNamingATaskLeadsWithItsIntent(t *testing.T) {
-	painted := drawnTaskCalls(t, nil,
+	painted := drawTaskCalls(t, nil,
 		taskStart("1", "Serving the documentation locally"), ranAsTask("1", "docs"),
 		taskCall("2", "task_status", "docs"), settledCall("2"),
 		taskCall("3", "task_status", "other"), settledCall("3"),
 	)
-	drawn := style.Plain(painted)
+	drawn := style.Strip(painted)
 
 	if !strings.Contains(painted, style.Reasoning("Serving the documentation locally")+" ") {
 		t.Errorf("painted %q, want the intent drawn like reasoning ahead of the call", painted)
@@ -84,7 +84,7 @@ func TestACallNamingATaskLeadsWithItsIntent(t *testing.T) {
 }
 
 func TestACallIsIntroducedUnderTheNameItsTaskWasGiven(t *testing.T) {
-	drawn := style.Plain(drawnTaskCalls(t, nil,
+	drawn := style.Strip(drawTaskCalls(t, nil,
 		taskStart("1", "Serving the documentation locally"), ranAsTask("1", "docs"),
 		taskStart("2", "Building every package"), ranAsTask("2", "bash-7"),
 		taskStart("3", "Serving the docs on a new port"), ranAsTask("3", "docs-1"),
@@ -105,7 +105,7 @@ func TestACallIsIntroducedUnderTheNameItsTaskWasGiven(t *testing.T) {
 }
 
 func TestACallThatRanAsNoTaskIntroducesNothing(t *testing.T) {
-	drawn := style.Plain(drawnTaskCalls(t, nil,
+	drawn := style.Strip(drawTaskCalls(t, nil,
 		taskStart("1", "Serving the documentation locally"), settledCall("1"),
 		taskCall("2", "task_status", "docs"), settledCall("2"),
 	))
@@ -116,7 +116,7 @@ func TestACallThatRanAsNoTaskIntroducesNothing(t *testing.T) {
 }
 
 func TestALeadingIntentComesFromTheRunBeforeIt(t *testing.T) {
-	drawn := style.Plain(drawnTaskCalls(t, nil,
+	drawn := style.Strip(drawTaskCalls(t, nil,
 		taskStart("1", "Serving the documentation locally"), ranAsTask("1", "docs"),
 		taskCall("2", "task_status", "docs"), settledCall("2"),
 		taskStart("3", "Serving the docs on a new port"), ranAsTask("3", "docs"),
@@ -135,15 +135,15 @@ func TestALeadingIntentComesFromTheRunBeforeIt(t *testing.T) {
 
 func TestATaskStartedInAnEarlierTurnIsStillRemembered(t *testing.T) {
 	introductions := NewIntroductions()
-	drawnTaskCalls(t, introductions, taskStart("1", "Serving the documentation locally"), ranAsTask("1", "docs"))
+	drawTaskCalls(t, introductions, taskStart("1", "Serving the documentation locally"), ranAsTask("1", "docs"))
 
-	drawn := style.Plain(drawnTaskCalls(t, introductions, taskCall("2", "task_status", "docs"), settledCall("2")))
+	drawn := style.Strip(drawTaskCalls(t, introductions, taskCall("2", "task_status", "docs"), settledCall("2")))
 	if !strings.Contains(drawn, "Serving the documentation locally status docs") {
 		t.Errorf("drew %q, want the earlier turn's intent", drawn)
 	}
 
 	introductions.Forget()
-	if drawn := style.Plain(drawnTaskCalls(t, introductions, taskCall("3", "task_status", "docs"), settledCall("3"))); strings.Contains(drawn, "Serving") {
+	if drawn := style.Strip(drawTaskCalls(t, introductions, taskCall("3", "task_status", "docs"), settledCall("3"))); strings.Contains(drawn, "Serving") {
 		t.Errorf("drew %q after forgetting, want no intent", drawn)
 	}
 }
@@ -158,7 +158,7 @@ func TestACallNamingATaskStartedInItsOwnRoundLeadsWithItsIntent(t *testing.T) {
 				[]agent.Event{taskStart("1", "Serving the documentation locally"), taskCall("2", "task_status", "docs")},
 				results...,
 			)
-			drawn := style.Plain(drawnTaskCalls(t, nil, events...))
+			drawn := style.Strip(drawTaskCalls(t, nil, events...))
 
 			if !strings.Contains(drawn, "Serving the documentation locally status docs") {
 				t.Errorf("drew %q, want the intent of the task started beside the call", drawn)
@@ -168,7 +168,7 @@ func TestACallNamingATaskStartedInItsOwnRoundLeadsWithItsIntent(t *testing.T) {
 }
 
 func TestACallNamingATaskStartedAgainInItsOwnRoundLeadsWithTheNewIntent(t *testing.T) {
-	drawn := style.Plain(drawnTaskCalls(t, nil,
+	drawn := style.Strip(drawTaskCalls(t, nil,
 		taskStart("1", "Serving the documentation locally"), ranAsTask("1", "docs"),
 		taskStart("2", "Serving the docs on a new port"), taskCall("3", "task_status", "docs"),
 		ranAsTask("2", "docs"), settledCall("3"),
@@ -183,7 +183,7 @@ func TestACallNamingATaskStartedAgainInItsOwnRoundLeadsWithTheNewIntent(t *testi
 }
 
 func TestACallNamingATaskStartedBesideItThatNeverRanKeepsTheEarlierIntent(t *testing.T) {
-	drawn := style.Plain(drawnTaskCalls(t, nil,
+	drawn := style.Strip(drawTaskCalls(t, nil,
 		taskStart("1", "Serving the documentation locally"), ranAsTask("1", "docs"),
 		taskStart("2", "Serving the docs on a new port"), taskCall("3", "task_status", "docs"),
 		settledCall("2"), settledCall("3"),
@@ -207,7 +207,7 @@ func TestACallNamingATaskBeforeItIsStartedAgainKeepsTheEarlierIntent(t *testing.
 				},
 				results...,
 			)
-			drawn := style.Plain(drawnTaskCalls(t, nil, events...))
+			drawn := style.Strip(drawTaskCalls(t, nil, events...))
 
 			if !strings.Contains(drawn, "Serving the documentation locally stop docs") {
 				t.Errorf("drew %q, want the intent of the run the call stopped", drawn)

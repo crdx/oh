@@ -2,7 +2,7 @@ package cli
 
 import "runtime/debug"
 
-func Version() string {
+func GetVersion() string {
 	return buildVersion(debug.ReadBuildInfo())
 }
 

@@ -46,9 +46,9 @@ var ErrCancelled = errors.New("cancelled")
 type List interface {
 	Len() int
 	IsChoosable(index int) bool
-	Text(index int) string
-	ColumnHeader(room int) string
-	Row(index int, isChosen bool, room int) string
+	GetText(index int) string
+	RenderColumnHeader(room int) string
+	RenderRow(index int, isChosen bool, room int) string
 	Adjust(index int, direction int)
 }
 
@@ -62,7 +62,7 @@ type Sortable interface {
 }
 
 type KeyboardHelp interface {
-	KeyboardHelp(room int) []Shortcut
+	ListKeyboardHelp(room int) []Shortcut
 }
 
 type Shortcut struct {
@@ -75,7 +75,7 @@ type Reachable interface {
 }
 
 type Removable interface {
-	Removal(index int, keypress key.Key) (Removal, bool)
+	BuildRemoval(index int, keypress key.Key) (Removal, bool)
 }
 
 type Removal struct {
@@ -86,7 +86,7 @@ type Removal struct {
 }
 
 type Previewable interface {
-	Preview(index int, keypress key.Key) (Preview, bool)
+	BuildPreview(index int, keypress key.Key) (Preview, bool)
 }
 
 type Preview struct {
@@ -119,7 +119,7 @@ func newState(rows List) *state {
 	return self
 }
 
-func measuring(terminal *os.File) func() (int, int) {
+func buildMeasurer(terminal *os.File) func() (int, int) {
 	return func() (int, int) {
 		room, height, err := term.GetSize(int(terminal.Fd()))
 		if err != nil {
@@ -164,7 +164,7 @@ type removalState struct {
 }
 
 func (self *state) run() (int, error) {
-	resizeSignals := interaction.Resizes()
+	resizeSignals := interaction.WatchResizes()
 	defer signal.Stop(resizeSignals)
 
 	return self.pick(resizeSignals)
@@ -179,7 +179,7 @@ func (self *state) pick(resizeSignals <-chan os.Signal) (int, error) {
 		select {
 		case err := <-self.removalState.done:
 			self.finishRemoval(err)
-		case <-self.spinnerTicks():
+		case <-self.awaitSpinnerTick():
 			self.removalState.spinnerAt++
 		case keypress, isOpen := <-self.keys:
 			if !isOpen {
@@ -188,7 +188,7 @@ func (self *state) pick(resizeSignals <-chan os.Signal) (int, error) {
 
 			switch self.apply(keypress) {
 			case rowChosen:
-				return self.chosen(), nil
+				return self.getChosen(), nil
 			case choiceCancelled:
 				return 0, ErrCancelled
 			case continuePicking:
@@ -197,7 +197,7 @@ func (self *state) pick(resizeSignals <-chan os.Signal) (int, error) {
 			if !resizes.Signal(resizeSignals) {
 				continue
 			}
-		case <-resizes.Ready():
+		case <-resizes.GetReadySignal():
 			if !resizes.Finish(resizeSignals) {
 				continue
 			}
@@ -263,11 +263,11 @@ func (self *state) apply(keypress key.Key) action {
 	case key.PageDown:
 		self.page(1)
 	case key.Home:
-		self.cursor = self.firstSelectable()
+		self.cursor = self.findFirstSelectable()
 	case key.End:
-		self.cursor = self.lastSelectable()
+		self.cursor = self.findLastSelectable()
 	case key.Enter:
-		if self.cursor >= 0 && self.list.IsChoosable(self.chosen()) {
+		if self.cursor >= 0 && self.list.IsChoosable(self.getChosen()) {
 			return rowChosen
 		}
 	case key.Escape:
@@ -369,7 +369,7 @@ func (self *state) applyClipboard(report *key.ClipboardReport) {
 }
 
 func (self *state) appendPastedText(text string) {
-	self.narrow(self.query + strutil.Printable(text))
+	self.narrow(self.query + strutil.MakePrintable(text))
 }
 
 func isQuitKey(keypress key.Key) bool {
@@ -381,7 +381,7 @@ func IsShortcut(keypress key.Key, value rune) bool {
 		(keypress.Mod == 0 || keypress.Mod == key.Ctrl)
 }
 
-func (self *state) spinnerTicks() <-chan time.Time {
+func (self *state) awaitSpinnerTick() <-chan time.Time {
 	if !self.removalState.isWorking {
 		return nil
 	}
@@ -398,19 +398,19 @@ func (self *state) start(work func()) {
 	go work()
 }
 
-func (self *state) removableList() (Removable, bool) {
+func (self *state) getRemovableList() (Removable, bool) {
 	rows, isRemovable := self.list.(Removable)
 	return rows, isRemovable
 }
 
 func (self *state) askToRemove(keypress key.Key) bool {
-	rows, isRemovable := self.removableList()
+	rows, isRemovable := self.getRemovableList()
 	if !isRemovable || self.cursor < 0 {
 		return false
 	}
 
-	index := self.chosen()
-	work, isBound := rows.Removal(index, keypress)
+	index := self.getChosen()
+	work, isBound := rows.BuildRemoval(index, keypress)
 	if !isBound {
 		return false
 	}
@@ -458,11 +458,11 @@ func (self *state) finishRemoval(err error) {
 	self.preview = previewState{}
 	at, offset := self.cursor, self.offset
 	self.refilter()
-	self.cursor = self.selectableFrom(at)
+	self.cursor = self.findSelectableFrom(at)
 	self.offset = min(offset, max(len(self.matches)-self.window, 0))
 }
 
-func (self *state) selectableFrom(at int) int {
+func (self *state) findSelectableFrom(at int) int {
 	for index := max(at, 0); index < len(self.matches); index++ {
 		if self.isReachable(self.matches[index]) {
 			return index
@@ -493,7 +493,7 @@ func trimLastRune(text string) string {
 	return text[:len(text)-size]
 }
 
-func (self *state) chosen() int {
+func (self *state) getChosen() int {
 	return self.matches[self.cursor]
 }
 
@@ -504,7 +504,7 @@ func (self *state) narrow(query string) {
 
 	wantedIndex := -1
 	if self.cursor >= 0 {
-		wantedIndex = self.chosen()
+		wantedIndex = self.getChosen()
 	}
 
 	self.query = query
@@ -519,7 +519,7 @@ func (self *state) refilter() {
 	self.matches = self.matches[:0]
 
 	for index := range self.list.Len() {
-		if strutil.MatchesQuery(self.list.Text(index), self.query) {
+		if strutil.MatchesQuery(self.list.GetText(index), self.query) {
 			self.matches = append(self.matches, index)
 		}
 	}
@@ -528,7 +528,7 @@ func (self *state) refilter() {
 		rows.Sort(self.matches)
 	}
 
-	self.cursor = self.firstChoosable()
+	self.cursor = self.findFirstChoosable()
 	self.offset = 0
 }
 
@@ -540,7 +540,7 @@ func (self *state) cycleSort() {
 
 	wantedIndex := -1
 	if self.cursor >= 0 {
-		wantedIndex = self.chosen()
+		wantedIndex = self.getChosen()
 	}
 
 	rows.CycleSort()
@@ -580,21 +580,21 @@ func (self *state) switchScope() {
 
 func (self *state) adjust(direction int) {
 	if self.cursor >= 0 {
-		self.list.Adjust(self.chosen(), direction)
+		self.list.Adjust(self.getChosen(), direction)
 	}
 }
 
-func (self *state) firstChoosable() int {
+func (self *state) findFirstChoosable() int {
 	for at, index := range self.matches {
 		if self.list.IsChoosable(index) {
 			return at
 		}
 	}
 
-	return self.firstSelectable()
+	return self.findFirstSelectable()
 }
 
-func (self *state) firstSelectable() int {
+func (self *state) findFirstSelectable() int {
 	for at, index := range self.matches {
 		if self.isReachable(index) {
 			return at
@@ -604,7 +604,7 @@ func (self *state) firstSelectable() int {
 	return -1
 }
 
-func (self *state) lastSelectable() int {
+func (self *state) findLastSelectable() int {
 	for at, index := range slices.Backward(self.matches) {
 		if self.isReachable(index) {
 			return at
@@ -658,7 +658,7 @@ func (self *state) draw() {
 }
 
 func (self *state) render() string {
-	room, height := self.size()
+	room, height := self.measureSize()
 
 	if self.preview.isOpen {
 		return self.drawPreview(room, height)
@@ -672,15 +672,15 @@ func (self *state) render() string {
 	var output strings.Builder
 
 	output.WriteString(homeCursor)
-	output.WriteString(self.promptLine(room))
+	output.WriteString(self.renderPromptLine(room))
 	output.WriteString(eraseLine + "\r\n")
-	output.WriteString(style.Column(Clip(self.list.ColumnHeader(room), room)))
+	output.WriteString(style.Column(Clip(self.list.RenderColumnHeader(room), room)))
 	output.WriteString(eraseLine + "\r\n")
 
 	for at := self.offset; at < self.offset+rows; at++ {
 		if at < len(self.matches) {
 			isChosen := at == self.cursor
-			line := self.list.Row(self.matches[at], isChosen, room)
+			line := self.list.RenderRow(self.matches[at], isChosen, room)
 			if isChosen {
 				line = style.ChosenRow.ForceOver(line)
 			}
@@ -710,22 +710,22 @@ func (self *state) scroll(rows int) {
 	}
 }
 
-func (self *state) promptLine(room int) string {
-	if line, isRemoving := self.removalLine(room); isRemoving {
+func (self *state) renderPromptLine(room int) string {
+	if line, isRemoving := self.renderRemovalLine(room); isRemoving {
 		return line
 	}
 
 	if self.isFiltering {
-		return self.filterLine(room)
+		return self.renderFilterLine(room)
 	}
 
-	return self.shortcutLine(room)
+	return self.renderShortcutLine(room)
 }
 
-func (self *state) removalLine(room int) (string, bool) {
+func (self *state) renderRemovalLine(room int) (string, bool) {
 	switch {
 	case self.removalState.isWorking:
-		frame := spinner.Activity.Frame(self.removalState.spinnerAt)
+		frame := spinner.Activity.GetFrame(self.removalState.spinnerAt)
 		return style.Change(Clip(frame+" "+self.removalState.work.Progress, room)), true
 	case self.removalState.index >= 0:
 		return style.Change(Clip(self.removalState.work.Prompt, room)), true
@@ -736,11 +736,11 @@ func (self *state) removalLine(room int) (string, bool) {
 	return "", false
 }
 
-func (self *state) filterLine(room int) string {
+func (self *state) renderFilterLine(room int) string {
 	return style.Subtle(Clip(tr.MenuFilterPrompt, room)) + style.Answer(Clip(self.query, max(room-width.Of(tr.MenuFilterPrompt), 0)))
 }
 
-func (self *state) shortcutLine(room int) string {
+func (self *state) renderShortcutLine(room int) string {
 	filter := renderKeyboardHelp([]Shortcut{{Key: "/", Description: tr.MenuFilterAction}})
 	shortcuts := []Shortcut{
 		{Key: "↑↓", Description: tr.MenuMoveAction},
@@ -748,7 +748,7 @@ func (self *state) shortcutLine(room int) string {
 		{Key: "q", Description: tr.MenuQuitAction},
 	}
 	if rows, hasKeyboardHelp := self.list.(KeyboardHelp); hasKeyboardHelp {
-		shortcuts = rows.KeyboardHelp(room)
+		shortcuts = rows.ListKeyboardHelp(room)
 	}
 	help := renderKeyboardHelp(shortcuts)
 
@@ -769,7 +769,7 @@ func renderKeyboardHelp(shortcuts []Shortcut) string {
 	return strings.Join(parts, style.Subtle(" · "))
 }
 
-func Mark(isChosen bool) string {
+func RenderMark(isChosen bool) string {
 	if isChosen {
 		return "›"
 	}
@@ -781,7 +781,7 @@ func Clip(text string, room int) string {
 	return width.Elide(text, room)
 }
 
-func (self *state) size() (int, int) {
+func (self *state) measureSize() (int, int) {
 	if self.measure == nil {
 		return defaultColumns, defaultRows
 	}

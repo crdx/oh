@@ -19,7 +19,7 @@ func TestStoredAnthropicImageIsBounded(t *testing.T) {
 	var history imagehistory.Cache[imagehistory.Anthropic]
 	bounded := history.Prepare([]json.RawMessage{stored})[0]
 	mediaType, data := getImageSource(t, bounded)
-	width, height, isMeasured := imageutil.Dimensions(data)
+	width, height, isMeasured := imageutil.ReadDimensions(data)
 	if mediaType != "image/png" || !isMeasured || width != imageutil.MaxEdge || height != imageutil.MaxEdge/2 {
 		t.Errorf("got %s at %dx%d (%t), want image/png at %dx%d", mediaType, width, height, isMeasured, imageutil.MaxEdge, imageutil.MaxEdge/2)
 	}
@@ -36,7 +36,7 @@ func TestStoredAnthropicGIFCarriesItsBoundedMediaType(t *testing.T) {
 	var history imagehistory.Cache[imagehistory.Anthropic]
 	bounded := history.Prepare([]json.RawMessage{stored})[0]
 	mediaType, data := getImageSource(t, bounded)
-	width, _, isMeasured := imageutil.Dimensions(data)
+	width, _, isMeasured := imageutil.ReadDimensions(data)
 	if mediaType != "image/png" || !isMeasured || width != imageutil.MaxEdge {
 		t.Errorf("got %s at %d pixels (%t), want image/png at %d pixels", mediaType, width, isMeasured, imageutil.MaxEdge)
 	}

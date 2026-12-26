@@ -33,7 +33,7 @@ func (self *scriptedReporter) IsAvailable() bool {
 	return true
 }
 
-func (self *scriptedReporter) UsageWindows(context.Context) ([]agent.UsageWindow, error) {
+func (self *scriptedReporter) ReportUsageWindows(context.Context) ([]agent.UsageWindow, error) {
 	self.asked.Add(1)
 
 	return self.windows, self.err
@@ -47,7 +47,7 @@ func (self *unavailableReporter) IsAvailable() bool {
 	return false
 }
 
-func (self *unavailableReporter) UsageWindows(context.Context) ([]agent.UsageWindow, error) {
+func (self *unavailableReporter) ReportUsageWindows(context.Context) ([]agent.UsageWindow, error) {
 	self.asked.Add(1)
 
 	return nil, nil
@@ -113,7 +113,7 @@ func renderSettled(t *testing.T, built segment.Segment) string {
 	deadline := time.Now().Add(2 * time.Second)
 
 	for {
-		text := style.Plain(built.Render(segment.Context{}))
+		text := style.Strip(built.Render(segment.Context{}))
 		if text == tr.UsageUnavailable || !strings.HasPrefix(text, "usage ") {
 			return text
 		}
@@ -136,7 +136,7 @@ func TestASharedSnapshotIsDrawnOnTheFirstPaint(t *testing.T) {
 		ResetsAt: testNow.Add(150 * time.Minute),
 	}}}
 
-	if _, err := usage.Shared(first, path, defaultRate, clock.read).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(first, path, defaultRate, clock.read).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
@@ -152,7 +152,7 @@ func TestASharedSnapshotIsDrawnOnTheFirstPaint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "● 5h 40% ███░┃░░░" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "● 5h 40% ███░┃░░░" {
 		t.Errorf("first paint = %q", got)
 	}
 
@@ -164,7 +164,7 @@ func TestASharedSnapshotIsDrawnOnTheFirstPaint(t *testing.T) {
 func TestANilReporterSaysUsageIsNotApplicable(t *testing.T) {
 	built := build(t, nil)
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "usage n/a" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "usage n/a" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -173,7 +173,7 @@ func TestAnUnavailableReporterIsNotAskedForUsage(t *testing.T) {
 	reporter := &unavailableReporter{}
 	built := build(t, reporter)
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "usage n/a" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "usage n/a" {
 		t.Errorf("got %q", got)
 	}
 
@@ -307,16 +307,16 @@ func TestRefreshingASnapshotKeepsTheSettledDisplayStable(t *testing.T) {
 	}
 
 	want := "● 5h 40% ███░┃░░░"
-	if got := style.Plain(built.Render(segment.Context{})); got != want {
+	if got := style.Strip(built.Render(segment.Context{})); got != want {
 		t.Errorf("refresh start = %q, want %q", got, want)
 	}
 
 	clock.set(clock.read().Add(spinnerDelay))
-	if got := style.Plain(built.Render(segment.Context{})); got != want {
+	if got := style.Strip(built.Render(segment.Context{})); got != want {
 		t.Errorf("long refresh = %q, want %q", got, want)
 	}
 
-	if got := built.NextRefresh(phaseAt(clock.read())); !got.Equal(testNow.Add(defaultRate + redrawInterval)) {
+	if got := built.GetNextRefresh(phaseAt(clock.read())); !got.Equal(testNow.Add(defaultRate + redrawInterval)) {
 		t.Errorf("background refresh = %s", got.Sub(clock.read()))
 	}
 }
@@ -356,18 +356,18 @@ func TestAnActiveFetchOnlyShowsASpinnerAfterTheDelay(t *testing.T) {
 	}
 
 	clock.set(testNow.Add(spinnerDelay - time.Nanosecond))
-	if got := style.Plain(built.Render(segment.Context{})); got != "usage pending" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "usage pending" {
 		t.Errorf("short fetch = %q", got)
 	}
 
 	clock.set(testNow.Add(spinnerDelay))
-	want := "usage " + built.spinnerFrame()
-	if got := style.Plain(built.Render(segment.Context{})); got != want {
+	want := "usage " + built.getSpinnerFrame()
+	if got := style.Strip(built.Render(segment.Context{})); got != want {
 		t.Errorf("long fetch = %q, want %q", got, want)
 	}
 
 	spinnerRate := 125 * time.Millisecond
-	if got := built.NextRefresh(phaseAt(clock.read())); !got.Equal(clock.read().Add(spinnerRate)) {
+	if got := built.GetNextRefresh(phaseAt(clock.read())); !got.Equal(clock.read().Add(spinnerRate)) {
 		t.Errorf("active refresh = %s", got.Sub(clock.read()))
 	}
 }
@@ -378,15 +378,15 @@ func TestAnEmptyReportShowsPendingStatus(t *testing.T) {
 
 	fetchNow(t, built)
 
-	if got := built.NextRefresh(phaseAt(testNow)); !got.Equal(testNow) {
+	if got := built.GetNextRefresh(phaseAt(testNow)); !got.Equal(testNow) {
 		t.Errorf("expected a landed fetch to be drawn at once, got it in %s", got.Sub(testNow))
 	}
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "usage pending" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "usage pending" {
 		t.Errorf("got %q", got)
 	}
 
-	if got := built.NextRefresh(phaseAt(testNow)); !got.Equal(testNow.Add(redrawInterval)) {
+	if got := built.GetNextRefresh(phaseAt(testNow)); !got.Equal(testNow.Add(redrawInterval)) {
 		t.Errorf("pending refresh = %s", got.Sub(testNow))
 	}
 }
@@ -401,12 +401,12 @@ func TestAFastPendingRetryNeverShowsTheSpinner(t *testing.T) {
 		t.Fatal("retry did not start")
 	}
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "usage pending" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "usage pending" {
 		t.Errorf("retry start = %q", got)
 	}
 
 	built.fetch()
-	if got := style.Plain(built.Render(segment.Context{})); got != "usage pending" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "usage pending" {
 		t.Errorf("retry completion = %q", got)
 	}
 }
@@ -523,7 +523,7 @@ func TestAFailedFetchShowsThatItFailed(t *testing.T) {
 
 	fetchNow(t, built)
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "usage failed" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "usage failed" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -542,7 +542,7 @@ func TestAFailedRefreshKeepsTheLastSnapshot(t *testing.T) {
 	clock.set(testNow.Add(defaultRate))
 	fetchNow(t, built)
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "● 5h 40% ███░┃░░░ failed" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "● 5h 40% ███░┃░░░ failed" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -554,7 +554,7 @@ func TestARefusedFetchShowsTheStatusCode(t *testing.T) {
 
 	fetchNow(t, built)
 
-	if got := style.Plain(built.Render(segment.Context{})); got != "usage 401" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "usage 401" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -580,34 +580,34 @@ func TestAWindowIsColouredByHowItsBurnComparesWithItsPace(t *testing.T) {
 		duration  time.Duration
 		wantStyle style.Style
 	}{
-		{name: "barely started", percent: 9, elapsed: 0, duration: 5 * time.Hour, wantStyle: usage.PaceStyle(usage.PaceEven)},
+		{name: "barely started", percent: 9, elapsed: 0, duration: 5 * time.Hour, wantStyle: usage.GetPaceStyle(usage.PaceEven)},
 		{
 			name:      "spent in step with the window",
 			percent:   50,
 			elapsed:   150 * time.Minute,
 			duration:  5 * time.Hour,
-			wantStyle: usage.PaceStyle(usage.PaceEven),
+			wantStyle: usage.GetPaceStyle(usage.PaceEven),
 		},
 		{
 			name:      "a shade ahead",
 			percent:   28,
 			elapsed:   time.Hour,
 			duration:  5 * time.Hour,
-			wantStyle: usage.PaceStyle(usage.PaceAhead),
+			wantStyle: usage.GetPaceStyle(usage.PaceAhead),
 		},
 		{
 			name:      "half as much again as the pace",
 			percent:   30,
 			elapsed:   time.Hour,
 			duration:  5 * time.Hour,
-			wantStyle: usage.PaceStyle(usage.PaceCritical),
+			wantStyle: usage.GetPaceStyle(usage.PaceCritical),
 		},
 		{
 			name:      "near the limit however it got there",
 			percent:   90,
 			elapsed:   4 * time.Hour,
 			duration:  5 * time.Hour,
-			wantStyle: usage.PaceStyle(usage.PaceCritical),
+			wantStyle: usage.GetPaceStyle(usage.PaceCritical),
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -682,7 +682,7 @@ func TestTheSegmentPollsOnWhetherATurnIsRunningOrNot(t *testing.T) {
 	for _, isRunning := range []bool{false, true} {
 		phase := segment.Phase{At: testNow, IsRunning: isRunning}
 
-		if got := refresher.NextRefresh(phase); !got.Equal(testNow.Add(redrawInterval)) {
+		if got := refresher.GetNextRefresh(phase); !got.Equal(testNow.Add(redrawInterval)) {
 			t.Errorf("refresh while running=%t = %s", isRunning, got.Sub(testNow))
 		}
 	}
@@ -745,7 +745,7 @@ func TestASimulationHasNoLimitToReport(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got, want := style.Plain(built.Render(segment.Context{})), "∞ ░░░░░░░░"; got != want {
+	if got, want := style.Strip(built.Render(segment.Context{})), "∞ ░░░░░░░░"; got != want {
 		t.Errorf("a simulation drew %q, want %q", got, want)
 	}
 }
@@ -797,11 +797,11 @@ func TestEveryRungBelowTheFirstIsNarrowerThanIt(t *testing.T) {
 			failure:   test.failure,
 		})
 
-		whole := style.Plain(ladder[0])
+		whole := style.Strip(ladder[0])
 		narrowest := width.Of(whole)
 
 		for _, rung := range ladder[1:] {
-			drawn := style.Plain(rung)
+			drawn := style.Strip(rung)
 
 			if width.Of(drawn) >= width.Of(whole) {
 				t.Errorf("%s: rung %q is no narrower than the whole %q", test.name, drawn, whole)
@@ -810,7 +810,7 @@ func TestEveryRungBelowTheFirstIsNarrowerThanIt(t *testing.T) {
 			narrowest = min(narrowest, width.Of(drawn))
 		}
 
-		if last := width.Of(style.Plain(ladder[len(ladder)-1])); last != narrowest {
+		if last := width.Of(style.Strip(ladder[len(ladder)-1])); last != narrowest {
 			t.Errorf("%s: the ladder ends %d cells wide, narrower than %d", test.name, last, narrowest)
 		}
 	}
@@ -903,7 +903,7 @@ func FuzzEveryLadderOfWindowsNarrowsToNothing(fuzzer *testing.F) {
 				t.Fatalf("%v drew %q twice over", windows, rung)
 			}
 
-			if at > 0 && width.Of(style.Plain(rung)) > width.Of(style.Plain(ladder[0])) {
+			if at > 0 && width.Of(style.Strip(rung)) > width.Of(style.Strip(ladder[0])) {
 				t.Fatalf("%v widened from %q to %q", windows, ladder[0], rung)
 			}
 

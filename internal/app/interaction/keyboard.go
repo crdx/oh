@@ -23,7 +23,7 @@ func NewKeyboard(terminal *os.File) *Keyboard {
 	return self
 }
 
-func (self *Keyboard) Keys() <-chan key.Key {
+func (self *Keyboard) GetKeys() <-chan key.Key {
 	return self.keys
 }
 
@@ -46,7 +46,7 @@ func (self *Keyboard) Resume() {
 		return
 	}
 
-	keys, stopReading := Keypresses(self.terminal)
+	keys, stopReading := ReadKeypresses(self.terminal)
 	releaseSignal := make(chan struct{})
 	forwarderDone := make(chan struct{})
 

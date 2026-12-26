@@ -43,29 +43,29 @@ func (self PathGrants) getCurrentCaps() caps.Set {
 	if self.GetCurrentCaps != nil {
 		return self.GetCurrentCaps()
 	}
-	return caps.All()
+	return caps.GetAll()
 }
 
-func pathGrantCommands(
+func buildPathGrantCommands(
 	grants PathGrants,
 	forwards Forwards,
 	broker *approval.Broker,
 ) []slash.Command {
 	return []slash.Command{
-		forwardCommand(forwards),
-		grantCommand(grants),
-		grantsCommand(grants, forwards, broker),
+		buildForwardCommand(forwards),
+		buildGrantCommand(grants),
+		buildGrantsCommand(grants, forwards, broker),
 	}
 }
 
-func forwardCommand(forwards Forwards) slash.Command {
+func buildForwardCommand(forwards Forwards) slash.Command {
 	return slash.Command{
 		Name:        "forward",
 		Description: tr.ForwardDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			port, err := portgrant.ParsePort(arguments.Text)
 			if err != nil {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 			if !forwards.isConfigured() {
 				return errors.New("a forwarded port needs the sandbox's own network, which this session does not have")
@@ -80,23 +80,23 @@ func forwardCommand(forwards Forwards) slash.Command {
 	}.WithArgumentUsage("<port>")
 }
 
-func grantCommand(grants PathGrants) slash.Command {
+func buildGrantCommand(grants PathGrants) slash.Command {
 	return slash.Command{
 		Name:        "grant",
 		Description: tr.GrantDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			accessText, pathText, _ := strings.Cut(arguments.Text, " ")
-			paths, isWellFormed := slash.QuotedFields(pathText)
+			paths, isWellFormed := slash.SplitQuotedFields(pathText)
 			if !isWellFormed || len(paths) == 0 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 
 			access, err := shell.ParseAccess(strings.TrimSpace(accessText))
 			if err != nil || !pathgrant.IsTemporaryAccess(access) {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 			var failures []string
-			for _, path := range distinct(paths) {
+			for _, path := range deduplicate(paths) {
 				event, err := grants.Grant(path, access)
 				if err != nil {
 					failures = append(failures, err.Error())
@@ -111,8 +111,8 @@ func grantCommand(grants PathGrants) slash.Command {
 		},
 	}.
 		WithFixedChoices(
-			slash.ArgumentChoice{Text: pathgrant.ReadAccess.Flags(), Detail: tr.GrantReadAccess},
-			slash.ArgumentChoice{Text: (pathgrant.ReadAccess | pathgrant.WriteAccess).Flags(), Detail: tr.GrantWriteAccess},
+			slash.ArgumentChoice{Text: pathgrant.ReadAccess.FormatFlags(), Detail: tr.GrantReadAccess},
+			slash.ArgumentChoice{Text: (pathgrant.ReadAccess | pathgrant.WriteAccess).FormatFlags(), Detail: tr.GrantWriteAccess},
 		).
 		WithPathArgumentAfterMatching(isGrantAccess).
 		WithArgumentUsage(pathgrant.GrantUsage).
@@ -124,35 +124,35 @@ func isGrantAccess(argument string) bool {
 	return err == nil && pathgrant.IsTemporaryAccess(access)
 }
 
-func grantsCommand(grants PathGrants, forwards Forwards, broker *approval.Broker) slash.Command {
+func buildGrantsCommand(grants PathGrants, forwards Forwards, broker *approval.Broker) slash.Command {
 	return slash.Command{
 		Name:        "grants",
 		Description: tr.GrantsDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if len(arguments.Fields) != 0 {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
-			context.Dialog(grantsDialog(grants, forwards, broker))
+			context.OpenDialog(buildGrantsDialog(grants, forwards, broker))
 			return nil
 		},
 	}
 }
 
-func revokeCommand(registry *revocation.Registry) slash.Command {
+func buildRevokeCommand(registry *revocation.Registry) slash.Command {
 	return slash.Command{
 		Name:        "revoke",
 		Description: tr.RevokeDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if arguments.Text == "" {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
-			targets, err := registry.Targets()
+			targets, err := registry.ListTargets()
 			if err != nil {
 				return err
 			}
-			subjects, isWellFormed := revokedSubjects(targets, arguments)
+			subjects, isWellFormed := resolveRevokedSubjects(targets, arguments)
 			if !isWellFormed {
-				return slash.Usage()
+				return slash.BuildUsageError()
 			}
 			var failures []string
 			for _, subject := range subjects {
@@ -165,7 +165,7 @@ func revokeCommand(registry *revocation.Registry) slash.Command {
 					context.Emit(event)
 				}
 				if result.Message != "" {
-					context.Success(result.Message)
+					context.ShowSuccess(result.Message)
 				}
 			}
 			if len(failures) > 0 {
@@ -174,12 +174,12 @@ func revokeCommand(registry *revocation.Registry) slash.Command {
 			return nil
 		},
 	}.
-		WithListedChoices(func() []slash.ArgumentChoice { return revocableChoices(registry) }).
+		WithListedChoices(func() []slash.ArgumentChoice { return listRevocableChoices(registry) }).
 		WithManyArguments().
 		WithArgumentUsage("<target>...")
 }
 
-func revokedSubjects(
+func resolveRevokedSubjects(
 	targets []revocation.Target,
 	arguments slash.Arguments,
 ) ([]string, bool) {
@@ -187,11 +187,11 @@ func revokedSubjects(
 		return []string{arguments.Text}, true
 	}
 
-	fields, isWellFormed := slash.QuotedFields(arguments.Text)
-	return distinct(fields), isWellFormed
+	fields, isWellFormed := slash.SplitQuotedFields(arguments.Text)
+	return deduplicate(fields), isWellFormed
 }
 
-func distinct(values []string) []string {
+func deduplicate(values []string) []string {
 	distinctValues := make([]string, 0, len(values))
 	for _, value := range values {
 		if !slices.Contains(distinctValues, value) {
@@ -201,8 +201,8 @@ func distinct(values []string) []string {
 	return distinctValues
 }
 
-func revocableChoices(registry *revocation.Registry) []slash.ArgumentChoice {
-	targets, err := registry.Targets()
+func listRevocableChoices(registry *revocation.Registry) []slash.ArgumentChoice {
+	targets, err := registry.ListTargets()
 	if err != nil {
 		return nil
 	}
@@ -219,7 +219,7 @@ type effectivePathGrant struct {
 	sources []shell.GrantKind
 }
 
-func effectivePathGrants(grants PathGrants) []effectivePathGrant {
+func listEffectivePathGrants(grants PathGrants) []effectivePathGrant {
 	permanent := grants.getPermanent()
 	temporary := grants.GetCurrent()
 	allGrants := slices.Clone(permanent)
@@ -262,7 +262,7 @@ func groupPathGrants(grants []effectivePathGrant) []pathGrantGroup {
 			sources = append(sources, string(source))
 		}
 		sourceText := strings.Join(sources, " + ")
-		key := sourceText + "\x00" + grant.access.Flags()
+		key := sourceText + "\x00" + grant.access.FormatFlags()
 		group := groupsByKey[key]
 		group.access = grant.access
 		group.sources = sourceText

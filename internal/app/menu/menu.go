@@ -28,7 +28,7 @@ func ChooseIndex(terminal *os.File, output io.Writer, prompt string, labels []st
 		return 0, errors.New("menu needs an interactive terminal")
 	}
 
-	restore, err := tty.Raw(terminal, output)
+	restore, err := tty.EnterRaw(terminal, output)
 	if err != nil {
 		return 0, err
 	}
@@ -51,7 +51,7 @@ func ChooseIndex(terminal *os.File, output io.Writer, prompt string, labels []st
 
 	decoder := key.NewTerminalDecoder(bufio.NewReader(terminal), terminal)
 	for {
-		keypress, err := decoder.Next()
+		keypress, err := decoder.ReadNext()
 		if err != nil {
 			return 0, err
 		}
@@ -83,7 +83,7 @@ func ChooseIndex(terminal *os.File, output io.Writer, prompt string, labels []st
 			continue
 		}
 
-		if _, err := io.WriteString(output, ansi.Frame(ansi.Up(menu.rows)+menu.render(true))); err != nil {
+		if _, err := io.WriteString(output, ansi.Frame(ansi.MoveUp(menu.rows)+menu.render(true))); err != nil {
 			return 0, err
 		}
 	}

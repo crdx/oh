@@ -29,9 +29,9 @@ func (self *liveText) String() string {
 	return self.arrivedText.String()
 }
 
-func (self *liveText) Text() string {
+func (self *liveText) GetText() string {
 	text := self.arrivedText.String()
-	self.cleanBytes = strutil.ControlFreeLength(text, self.cleanBytes)
+	self.cleanBytes = strutil.MeasureControlFree(text, self.cleanBytes)
 	if self.cleanBytes == len(text) {
 		return text
 	}
@@ -55,7 +55,7 @@ func (self *liveText) MarkDrawn() {
 	self.drawnBytes = self.arrivedText.Len()
 }
 
-func (self *liveText) RowCountWithoutLast(rowCount int) int {
+func (self *liveText) CountRowsWithoutLast(rowCount int) int {
 	return min(max(rowCount-1, self.drawnRowCount), rowCount)
 }
 
@@ -70,13 +70,13 @@ func (self *liveText) IsDue() bool {
 		return self.Len() > self.drawnBytes
 	}
 
-	return self.Len()-self.drawnBytes >= self.step()
+	return self.Len()-self.drawnBytes >= self.measureStep()
 }
 
 func (self *liveText) IsOwed() bool {
 	return self.drawnBytes < self.Len() || self.isTailHidden
 }
 
-func (self *liveText) step() int {
+func (self *liveText) measureStep() int {
 	return min(max(self.Len()/liveTextFraction, 1), liveTextStepCap)
 }

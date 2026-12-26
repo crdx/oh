@@ -15,7 +15,7 @@ func (self *Writer) String() string {
 	return self.builder.String()
 }
 
-func (self *Writer) Text(value string) {
+func (self *Writer) WriteText(value string) {
 	words := strings.Fields(value)
 	if len(words) == 0 {
 		self.isSpaceHeld = self.isSpaceHeld || value != ""
@@ -34,7 +34,7 @@ func (self *Writer) Text(value string) {
 	self.isSpaceHeld = unicode.IsSpace(last)
 }
 
-func (self *Writer) Raw(value string) {
+func (self *Writer) WriteRaw(value string) {
 	if value == "" {
 		return
 	}
@@ -47,7 +47,7 @@ func (self *Writer) Raw(value string) {
 	_, _ = self.builder.WriteString(value)
 }
 
-func (self *Writer) Newlines(count int) {
+func (self *Writer) WriteNewlines(count int) {
 	self.isSpaceHeld = false
 	contents := self.String()
 

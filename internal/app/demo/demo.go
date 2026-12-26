@@ -40,7 +40,7 @@ type Session struct {
 }
 
 func Start() (*Session, error) {
-	return start(scenario())
+	return start(buildScenario())
 }
 
 func start(script *sim.Scenario) (*Session, error) {
@@ -75,7 +75,7 @@ func start(script *sim.Scenario) (*Session, error) {
 	server := &http.Server{Handler: endpoint, ReadHeaderTimeout: headerTimeout}
 
 	self.server = server
-	self.EndpointURL = endpoint.Addresses("http://" + listener.Addr().String())[sim.Messages]
+	self.EndpointURL = endpoint.ListAddresses("http://" + listener.Addr().String())[sim.Messages]
 
 	go func() { _ = server.Serve(listener) }()
 
@@ -108,7 +108,7 @@ func (self *Session) rememberOfferedModel() error {
 	return model.StoreSimulated(
 		location.GetModelCachePath(),
 		model.AnthropicProvider,
-		[]agent.Model{sim.OfferedModel(simulatedModel)},
+		[]agent.Model{sim.BuildOfferedModel(simulatedModel)},
 	)
 }
 
@@ -130,7 +130,7 @@ func (self *Session) forgetState() {
 	}
 }
 
-func scenario() *sim.Scenario {
+func buildScenario() *sim.Scenario {
 	return &sim.Scenario{
 		Model: simulatedModel,
 		Pace:  sim.Duration{Duration: typingPace},

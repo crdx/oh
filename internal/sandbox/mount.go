@@ -25,12 +25,12 @@ type mountRefinement struct {
 	isReadOnly bool
 }
 
-func (self Policy) mountRefinements() []mountRefinement {
+func (self Policy) listMountRefinements() []mountRefinement {
 	isWritable := make(map[string]bool, len(self.Read)+len(self.Write))
 	for _, path := range self.Read {
 		isWritable[filepath.Clean(path)] = false
 	}
-	for _, path := range self.writableMountPaths() {
+	for _, path := range self.listWritableMountPaths() {
 		isWritable[path] = true
 	}
 
@@ -38,18 +38,18 @@ func (self Policy) mountRefinements() []mountRefinement {
 	for path := range isWritable {
 		paths = append(paths, path)
 	}
-	slices.SortFunc(paths, shortestFirst)
+	slices.SortFunc(paths, compareLength)
 
 	var refinements []mountRefinement
 	for _, path := range paths {
 		isReadOnlyWanted := !isWritable[path]
-		if isReadOnlyWanted && !self.writeCovers(path) {
+		if isReadOnlyWanted && !self.doesWriteCover(path) {
 			continue
 		}
 
 		isCurrentlyReadOnly := true
 		for _, refinement := range refinements {
-			if _, isBelow := pathutil.RelativeTo(refinement.path, path); isBelow {
+			if _, isBelow := pathutil.ResolveRelativeTo(refinement.path, path); isBelow {
 				isCurrentlyReadOnly = refinement.isReadOnly
 			}
 		}
@@ -62,23 +62,23 @@ func (self Policy) mountRefinements() []mountRefinement {
 	return refinements
 }
 
-func shortestFirst(left string, right string) int {
+func compareLength(left string, right string) int {
 	if difference := len(left) - len(right); difference != 0 {
 		return difference
 	}
 	return strings.Compare(left, right)
 }
 
-func (self Policy) writeCovers(path string) bool {
+func (self Policy) doesWriteCover(path string) bool {
 	for _, write := range self.Write {
-		if _, isBelow := pathutil.RelativeTo(write, path); isBelow {
+		if _, isBelow := pathutil.ResolveRelativeTo(write, path); isBelow {
 			return true
 		}
 	}
 	return false
 }
 
-func (self Policy) writableMountPaths() []string {
+func (self Policy) listWritableMountPaths() []string {
 	paths := make([]string, 0, len(self.Write)+1)
 	for _, path := range self.Write {
 		paths = append(paths, filepath.Clean(path))
@@ -160,7 +160,7 @@ func probeNamespaces(ctx context.Context) error {
 	probeContext, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	probe := namespaceProbeCommand(probeContext)
+	probe := buildNamespaceProbeCommand(probeContext)
 	output, err := probe.CombinedOutput()
 	message := strings.TrimSpace(strings.TrimPrefix(string(output), notice))
 	if err != nil {
@@ -186,11 +186,11 @@ func saysProbeSucceeded(output []byte) bool {
 	return false
 }
 
-func namespaceProbeCommand(ctx context.Context) *exec.Cmd {
+func buildNamespaceProbeCommand(ctx context.Context) *exec.Cmd {
 	probe := exec.CommandContext(ctx, executable, "-test.run=^$")
 	probe.Args = []string{probeName, "-test.run=^$"}
 	probe.Env = []string{envProbe + "=1"}
-	probe.SysProcAttr = namespaceAttributes()
+	probe.SysProcAttr = buildNamespaceAttributes()
 	return probe
 }
 
@@ -219,7 +219,7 @@ func applyMounts(policy Policy) error {
 	}
 
 	if policy.TmpDir != "" {
-		if err := attachProtected(policy.TmpDir, TmpDir, nil, policy.untrustedRoots()); err != nil {
+		if err := attachProtected(policy.TmpDir, TmpDir, nil, policy.listUntrustedRoots()); err != nil {
 			return err
 		}
 	}
@@ -274,13 +274,13 @@ type heldMount struct {
 }
 
 func applyRefinements(policy Policy) error {
-	for _, refinement := range policy.mountRefinements() {
+	for _, refinement := range policy.listMountRefinements() {
 		isOptional := slices.Contains(policy.OptionalPaths, refinement.path)
 		if isOptional && !pathutil.Exists(refinement.path) {
 			continue
 		}
 
-		if err := mountWithAccess(refinement, policy.untrustedRoots()); err != nil {
+		if err := mountWithAccess(refinement, policy.listUntrustedRoots()); err != nil {
 			if isOptional && !pathutil.Exists(refinement.path) {
 				continue
 			}
@@ -292,19 +292,19 @@ func applyRefinements(policy Policy) error {
 }
 
 func bindNestedWriteGrants(policy Policy) error {
-	paths := policy.writableMountPaths()
-	slices.SortFunc(paths, shortestFirst)
+	paths := policy.listWritableMountPaths()
+	slices.SortFunc(paths, compareLength)
 
 	for _, path := range paths {
-		cover, isCovered := coveringPath(paths, path)
+		cover, isCovered := findCoveringPath(paths, path)
 		isOptional := slices.Contains(policy.OptionalPaths, path)
 		if !isCovered || isOptional && !pathutil.Exists(path) {
 			continue
 		}
 
-		isNested, err := isOnNestedMount(path, cover, policy.untrustedRoots())
+		isNested, err := isOnNestedMount(path, cover, policy.listUntrustedRoots())
 		if err == nil && isNested {
-			err = mountWithAccess(mountRefinement{path: path}, policy.untrustedRoots())
+			err = mountWithAccess(mountRefinement{path: path}, policy.listUntrustedRoots())
 		}
 		if err != nil {
 			if isOptional && !pathutil.Exists(path) {
@@ -317,13 +317,13 @@ func bindNestedWriteGrants(policy Policy) error {
 	return nil
 }
 
-func coveringPath(paths []string, path string) (string, bool) {
+func findCoveringPath(paths []string, path string) (string, bool) {
 	cover := ""
 	for _, candidate := range paths {
 		if candidate == path || len(candidate) <= len(cover) {
 			continue
 		}
-		if _, isBeneath := pathutil.RelativeTo(candidate, path); isBeneath {
+		if _, isBeneath := pathutil.ResolveRelativeTo(candidate, path); isBeneath {
 			cover = candidate
 		}
 	}
@@ -367,13 +367,13 @@ func mountPlaceOf(path string, untrustedRoots []string) (mountPlace, error) {
 
 func openWritableMounts(policy Policy) ([]heldMount, error) {
 	var mounts []heldMount
-	for _, path := range policy.writableMountPaths() {
+	for _, path := range policy.listWritableMountPaths() {
 		isOptional := slices.Contains(policy.OptionalPaths, path)
 		if isOptional && !pathutil.Exists(path) {
 			continue
 		}
 
-		fd, err := openProtected(path, policy.untrustedRoots())
+		fd, err := openProtected(path, policy.listUntrustedRoots())
 		if err != nil {
 			if isOptional && !pathutil.Exists(path) {
 				continue
@@ -447,7 +447,7 @@ func clearReadOnly(mount heldMount) error {
 }
 
 func (self Policy) isScratchShadowed() bool {
-	_, isShadowed := pathutil.RelativeTo(TmpDir, self.TmpDir)
+	_, isShadowed := pathutil.ResolveRelativeTo(TmpDir, self.TmpDir)
 	return isShadowed
 }
 
@@ -456,7 +456,7 @@ func (self Policy) sandboxPathOf(path string) string {
 		return path
 	}
 
-	relative, isScratch := pathutil.RelativeTo(self.TmpDir, path)
+	relative, isScratch := pathutil.ResolveRelativeTo(self.TmpDir, path)
 	if !isScratch {
 		return path
 	}
@@ -676,7 +676,7 @@ func cloneProtected(source string, untrustedRoots []string) (int, error) {
 
 func openProtected(path string, untrustedRoots []string) (int, error) {
 	if !slices.ContainsFunc(untrustedRoots, func(root string) bool {
-		_, isBeneath := pathutil.RelativeTo(root, path)
+		_, isBeneath := pathutil.ResolveRelativeTo(root, path)
 		return isBeneath
 	}) {
 		fd, err := unix.Open(path, unix.O_PATH|unix.O_CLOEXEC, 0)
@@ -732,7 +732,7 @@ func dropCapabilities() error {
 	return nil
 }
 
-func namespaceAttributes() *syscall.SysProcAttr {
+func buildNamespaceAttributes() *syscall.SysProcAttr {
 	return &syscall.SysProcAttr{
 		Setpgid:     true,
 		Pdeathsig:   syscall.SIGKILL,

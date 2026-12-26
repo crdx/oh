@@ -31,19 +31,19 @@ func NewDescriber(getTool ToolLookup, workspace *work.Space) *Describer {
 	}
 }
 
-func (self *Describer) LabelFor(event agent.Event) Label {
+func (self *Describer) BuildLabel(event agent.Event) Label {
 	calledTool, isKnown := findTool(self.getTool, event.Name)
 	if !isKnown {
-		return LabelFor(event, nil, self.workspace)
+		return BuildLabel(event, nil, self.workspace)
 	}
 
 	key := callKey{name: event.Name, arguments: event.Arguments}
 	description, isDescribed := self.descriptions[key]
 	if !isDescribed {
 		rendering, timeLimit := describeKnownTool(event, event.FallbackRendering, calledTool)
-		description = callDescription{rendering: plain(shortenPaths(rendering, self.workspace)), timeLimit: timeLimit}
+		description = callDescription{rendering: makePlain(shortenPaths(rendering, self.workspace)), timeLimit: timeLimit}
 		self.descriptions[key] = description
 	}
 
-	return labelFrom(event.Name, description.rendering, description.timeLimit)
+	return assembleLabel(event.Name, description.rendering, description.timeLimit)
 }

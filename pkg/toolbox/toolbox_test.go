@@ -35,7 +35,7 @@ func names(t *testing.T, isWritable bool) []string {
 	var built []string
 
 	for _, one := range Rummage(testRoot(t, isWritable), file.NewSnapshots()) {
-		built = append(built, one.Name())
+		built = append(built, one.GetName())
 	}
 
 	return built
@@ -54,20 +54,20 @@ func TestEveryPathShowingToolFocusesItsLastComponent(t *testing.T) {
 	}
 
 	for _, subject := range Rummage(testRoot(t, true), file.NewSnapshots()) {
-		test, ok := want[subject.Name()]
+		test, ok := want[subject.GetName()]
 		if !ok {
 			continue
 		}
 
 		call, err := subject.Parse(test.arguments)
 		if err != nil {
-			t.Errorf("%s: unexpected error: %v", subject.Name(), err)
+			t.Errorf("%s: unexpected error: %v", subject.GetName(), err)
 			continue
 		}
 
 		want := tool.Emphasis{Kind: tool.EmphasisFocus, Value: test.focus}
-		if call.Rendering().Emphasis != want {
-			t.Errorf("%s: expected %q to be focused, got %T", subject.Name(), test.focus, call)
+		if call.GetRendering().Emphasis != want {
+			t.Errorf("%s: expected %q to be focused, got %T", subject.GetName(), test.focus, call)
 		}
 	}
 }

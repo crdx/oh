@@ -48,7 +48,7 @@ func TestGoldenATruncatedReadNamesWhereToContinue(t *testing.T) {
 			return "/state/sessions/tame-impala/drops/output.txt", nil
 		}
 
-		subject := truncate.Tool(read.New(root, file.NewSnapshots()), limit, save)
+		subject := truncate.WrapTool(read.New(root, file.NewSnapshots()), limit, save)
 		call, err := subject.Parse(test.arguments)
 		if err != nil {
 			t.Fatal(err)

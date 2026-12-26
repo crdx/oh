@@ -41,7 +41,7 @@ func (self *App) checkpointTurn(message string, wereNoticesPending bool) {
 		self.undo.blocker = tr.NoticesBlocker
 		return
 	}
-	if blocker := self.undoWorkBlocker(); blocker != "" {
+	if blocker := self.findUndoWorkBlocker(); blocker != "" {
 		self.undo.blocker = blocker
 		return
 	}
@@ -63,7 +63,7 @@ func (self *App) checkpointTurn(message string, wereNoticesPending bool) {
 	self.undo.previousTurn = self.currentTurn
 }
 
-func (self *App) undoWorkBlocker() string {
+func (self *App) findUndoWorkBlocker() string {
 	if self.children.isBusy() || self.isHostCommandUnderway() {
 		return tr.BackgroundBlocker
 	}
@@ -76,14 +76,14 @@ func (self *App) undoWorkBlocker() string {
 	return ""
 }
 
-func (self *App) undoBlocker() string {
+func (self *App) findUndoBlocker() string {
 	if self.undo.blocker != "" {
 		return self.undo.blocker
 	}
 	if self.undo.restoreJournal == nil {
 		return tr.UndoUnavailable
 	}
-	if blocker := self.undoWorkBlocker(); blocker != "" {
+	if blocker := self.findUndoWorkBlocker(); blocker != "" {
 		return blocker
 	}
 	messages := 0
@@ -132,12 +132,12 @@ func (self *App) applyUndo(inputLine *edit.Input, keypress key.Key) bool {
 	if self.takeBackQueuedMessage(inputLine) {
 		return true
 	}
-	if blocker := self.undoBlocker(); blocker != "" {
+	if blocker := self.findUndoBlocker(); blocker != "" {
 		self.refuseUndo(blocker)
 		return true
 	}
 	self.undo.isPending = true
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		self.cancelTurn(interrupt.ControlZ)
 	} else {
 		self.takeBackTurn(inputLine)
@@ -149,7 +149,7 @@ func (self *App) takeBackQueuedMessage(inputLine *edit.Input) bool {
 	if inputLine == nil {
 		return false
 	}
-	message, isQueued := self.currentTurn.Interjections().TakeLast()
+	message, isQueued := self.currentTurn.GetInterjectionQueue().TakeLast()
 	if isQueued {
 		restoreRecalledDraft(inputLine, message)
 	}
@@ -157,7 +157,7 @@ func (self *App) takeBackQueuedMessage(inputLine *edit.Input) bool {
 }
 
 func restoreRecalledDraft(inputLine *edit.Input, message string) {
-	if typedText := inputLine.Text(); typedText != "" {
+	if typedText := inputLine.GetText(); typedText != "" {
 		message += agent.InterjectionSeparator + typedText
 	}
 	inputLine.Reset()
@@ -172,7 +172,7 @@ func (self *App) refuseUndo(blocker string) {
 	self.undo.refusal = fmt.Sprintf(tr.UndoRefusal, blocker)
 }
 
-func (self *App) undoHint(columns int) string {
+func (self *App) formatUndoHint(columns int) string {
 	if self.undo.refusal != "" {
 		return width.Elide(self.undo.refusal, max(columns-undoHintPadding, 0))
 	}
@@ -183,14 +183,14 @@ func (self *App) undoHint(columns int) string {
 }
 
 func (self *App) clearUndoFailure() {
-	if isUndoFailure(self.feedback.Message().Text) {
+	if isUndoFailure(self.feedback.GetMessage().Text) {
 		self.feedback.Clear(feedback.System)
 	}
 }
 
 func (self *App) failUndo(reason string) {
 	self.queuedTurn.Drop()
-	if self.currentTurn.Cancelled() {
+	if self.currentTurn.IsCancelled() {
 		self.notifyFailure(fmt.Sprintf(tr.UndoFailureStopped, reason))
 		return
 	}
@@ -204,7 +204,7 @@ func isUndoFailure(text string) bool {
 
 func (self *App) takeBackTurn(inputLine *edit.Input) bool {
 	self.undo.isPending = false
-	if blocker := self.undoBlocker(); blocker != "" {
+	if blocker := self.findUndoBlocker(); blocker != "" {
 		self.failUndo(blocker)
 		return false
 	}

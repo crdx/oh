@@ -56,22 +56,22 @@ func New(root *file.Root, canvas drawing.Canvas) tool.Tool {
 	return tool.Implement(
 		tool.Definition{
 			Name:        Name,
-			Description: fmt.Sprintf(description, columns, lines, examplePanel(columns, lines)),
+			Description: fmt.Sprintf(description, columns, lines, renderExamplePanel(columns, lines)),
 			Schema: tool.Schema{
-				tool.Intent("what you are showing", "Showing the plan so far"),
-				tool.String("title", "the title of the panel, in a word or two of Title Case, such as Final Plan"),
-				tool.StringArray("frames", "the frames, each raw text with line breaks").Optional(),
-				tool.String("path", "a text file of frames to draw instead, with a line of only % between each frame").Optional(),
-				tool.Integer("interval", fmt.Sprintf(
+				tool.DeclareIntent("what you are showing", "Showing the plan so far"),
+				tool.DeclareString("title", "the title of the panel, in a word or two of Title Case, such as Final Plan"),
+				tool.DeclareStringArray("frames", "the frames, each raw text with line breaks").MakeOptional(),
+				tool.DeclareString("path", "a text file of frames to draw instead, with a line of only % between each frame").MakeOptional(),
+				tool.DeclareInteger("interval", fmt.Sprintf(
 					"number of milliseconds each frame is shown for, from %d to %d; %d when absent",
 					drawing.MinimumInterval, drawing.MaximumInterval, defaultInterval,
-				)).Optional(),
-				tool.Boolean("loop", "whether to loop the sequence of frames").Optional(),
+				)).MakeOptional(),
+				tool.DeclareBoolean("loop", "whether to loop the sequence of frames").MakeOptional(),
 			},
 		},
 		Describe,
 	).
-		State(Name, pen.Restore).
+		DeclareState(Name, pen.Restore).
 		Validate(validate).
 		Run(func(ctx context.Context, args Args) (tool.ToolCallResult, error) {
 			if ctx.Err() != nil {
@@ -94,7 +94,7 @@ func New(root *file.Root, canvas drawing.Canvas) tool.Tool {
 }
 
 func Describe(args Args) tool.CallRendering {
-	return tool.CallRendering{Kind: Name, Subject: strings.TrimSpace(args.Title), Intent: tool.SpokenIntent(args.Intent)}
+	return tool.CallRendering{Kind: Name, Subject: strings.TrimSpace(args.Title), Intent: tool.FormatSpokenIntent(args.Intent)}
 }
 
 func validate(args Args) error {
@@ -130,12 +130,12 @@ func outputOf(picture drawing.Picture) string {
 	playTime := time.Duration((len(picture.Frames)-1)*picture.Interval) * time.Millisecond
 	return fmt.Sprintf(
 		"playing in the background for the next %s; drawing again before then would cut it short",
-		util.CompactDuration(playTime),
+		util.FormatCompactDuration(playTime),
 	)
 }
 
-func examplePanel(columns int, lines int) string {
-	filledRow := "│ " + ruler(columns) + " │"
+func renderExamplePanel(columns int, lines int) string {
+	filledRow := "│ " + renderRuler(columns) + " │"
 	blankRow := "│ " + strings.Repeat(" ", columns) + " │"
 	return strings.Join([]string{
 		"╭" + panelHeading + strings.Repeat("─", max(0, columns+2-width.Of(panelHeading))) + "╮",
@@ -146,7 +146,7 @@ func examplePanel(columns int, lines int) string {
 	}, "\n")
 }
 
-func ruler(columns int) string {
+func renderRuler(columns int) string {
 	row := ""
 	for mark := markSpacing; mark < columns-minimumMarkGap; mark += markSpacing {
 		row = withMark(row, mark)

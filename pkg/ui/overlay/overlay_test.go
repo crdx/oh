@@ -22,8 +22,8 @@ type stubContent struct {
 	drawn     [2]int
 }
 
-func (self *stubContent) Title() string  { return self.title }
-func (self *stubContent) Status() string { return self.status }
+func (self *stubContent) GetTitle() string  { return self.title }
+func (self *stubContent) GetStatus() string { return self.status }
 
 func (self *stubContent) Draw(columns int, lines int) []string {
 	self.drawn = [2]int{columns, lines}
@@ -40,7 +40,7 @@ func (self *stubContent) IsLive() bool          { return self.isLive }
 func screen(t *testing.T, dialog *Dialog, columns int, lines int) []string {
 	t.Helper()
 	terminal := vt.New(columns, lines)
-	if err := terminal.Play(dialog.Frame(columns, lines)); err != nil {
+	if err := terminal.Play(dialog.RenderFrame(columns, lines)); err != nil {
 		t.Fatal(err)
 	}
 	return terminal.OnScreen()
@@ -75,7 +75,7 @@ type progressContent struct {
 	progress string
 }
 
-func (self *progressContent) Progress() string { return self.progress }
+func (self *progressContent) GetProgress() string { return self.progress }
 
 func TestTheTopBorderEndsWithTheProgress(t *testing.T) {
 	for _, test := range []struct {
@@ -90,7 +90,7 @@ func TestTheTopBorderEndsWithTheProgress(t *testing.T) {
 		{"Flipbook", "1/5", 15, "╭── Flipbo… ──╮"},
 	} {
 		content := &progressContent{title: test.title, progress: test.progress}
-		if got := style.Plain(New(content).Box(test.columns, 4)[0]); got != test.want {
+		if got := style.Strip(New(content).RenderBox(test.columns, 4)[0]); got != test.want {
 			t.Errorf("got %q, want %q", got, test.want)
 		}
 	}
@@ -141,12 +141,12 @@ func TestTheHostRefreshesLiveContentOncePerInterval(t *testing.T) {
 		dialog.Refresh(start.Add(at))
 	}
 	want := []time.Time{start.Add(time.Second), start.Add(2 * time.Second)}
-	if !slices.Equal(content.refreshes, want) || !dialog.NextRefresh().Equal(start.Add(3*time.Second)) {
-		t.Fatalf("refreshed at %v, next at %v", content.refreshes, dialog.NextRefresh())
+	if !slices.Equal(content.refreshes, want) || !dialog.GetNextRefresh().Equal(start.Add(3*time.Second)) {
+		t.Fatalf("refreshed at %v, next at %v", content.refreshes, dialog.GetNextRefresh())
 	}
 	still := &stubContent{}
 	New(still).Refresh(start)
-	if len(still.refreshes) != 0 || !New(still).NextRefresh().IsZero() {
+	if len(still.refreshes) != 0 || !New(still).GetNextRefresh().IsZero() {
 		t.Fatal("the host refreshed content that is not live")
 	}
 }
@@ -157,7 +157,7 @@ type jointContent struct {
 	joints Joints
 }
 
-func (self *jointContent) Joints() Joints { return self.joints }
+func (self *jointContent) GetJoints() Joints { return self.joints }
 
 func TestLinesInsideTheFrameJoinItsBorders(t *testing.T) {
 	const interior = 29
@@ -177,7 +177,7 @@ func TestLinesInsideTheFrameJoinItsBorders(t *testing.T) {
 }
 
 func TestTheBoxAroundASizeHasThatInterior(t *testing.T) {
-	if columns, lines := Interior(Around(40, 20)); columns != 40 || lines != 20 {
+	if columns, lines := MeasureInterior(Around(40, 20)); columns != 40 || lines != 20 {
 		t.Errorf("got %dx%d", columns, lines)
 	}
 }
@@ -185,10 +185,10 @@ func TestTheBoxAroundASizeHasThatInterior(t *testing.T) {
 func TestTheInteriorIsTheSizeTheContentIsDrawnAt(t *testing.T) {
 	for _, size := range [][2]int{{120, 40}, {80, 24}, {20, 6}, {6, 3}, {1, 1}} {
 		content := &stubContent{}
-		if rows := New(content).Box(size[0], size[1]); len(rows) != max(1, size[1]) {
+		if rows := New(content).RenderBox(size[0], size[1]); len(rows) != max(1, size[1]) {
 			t.Errorf("%dx%d: drew %d rows", size[0], size[1], len(rows))
 		}
-		if columns, lines := Interior(size[0], size[1]); [2]int{columns, lines} != content.drawn {
+		if columns, lines := MeasureInterior(size[0], size[1]); [2]int{columns, lines} != content.drawn {
 			t.Errorf("%dx%d: interior %dx%d, content drawn at %dx%d", size[0], size[1], columns, lines, content.drawn[0], content.drawn[1])
 		}
 	}

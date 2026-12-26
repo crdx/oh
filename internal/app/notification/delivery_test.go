@@ -67,7 +67,7 @@ func TestNotificationTextCannotBecomeAnOption(t *testing.T) {
 	for name, kittyWindow := range map[string]string{"kitty": "1", "notify-send": ""} {
 		t.Run(name, func(t *testing.T) {
 			t.Setenv("KITTY_WINDOW_ID", kittyWindow)
-			process, _ := command(
+			process, _ := buildCommand(
 				t.Context(),
 				"--wait <io>",
 				"--urgency=critical & finish",

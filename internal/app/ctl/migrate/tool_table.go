@@ -81,12 +81,12 @@ func renameToolSyntax(data []byte) []byte {
 	var multilineQuote byte
 	for index, line := range lines {
 		if multilineQuote != 0 {
-			multilineQuote = endingMultilineQuote(line, multilineQuote)
+			multilineQuote = findEndingMultilineQuote(line, multilineQuote)
 			continue
 		}
 		line, currentTable = rewriteToolLine(line, currentTable)
 		lines[index] = line
-		multilineQuote = endingMultilineQuote(line, 0)
+		multilineQuote = findEndingMultilineQuote(line, 0)
 	}
 	return []byte(strings.Join(lines, ""))
 }
@@ -96,9 +96,9 @@ func rewriteToolLine(line string, currentTable string) (string, string) {
 		if match := oldToolHeader.FindStringSubmatchIndex(line); match != nil {
 			line = replaceRootToken(line, match[4], match[5])
 		}
-		return line, tableName(strings.TrimSpace(line))
+		return line, parseTableName(strings.TrimSpace(line))
 	}
-	key, hasKey := configLineKey(line)
+	key, hasKey := parseConfigLineKey(line)
 	if !hasKey {
 		return line, currentTable
 	}
@@ -117,7 +117,7 @@ func rewriteToolLine(line string, currentTable string) (string, string) {
 func rewriteRootToolLine(line string, key string) string {
 	if match := oldToolKey.FindStringSubmatchIndex(line); match != nil {
 		line = replaceRootToken(line, match[4], match[5])
-		key, _ = configLineKey(line)
+		key, _ = parseConfigLineKey(line)
 	}
 	switch {
 	case isToolRootKey(key):
@@ -152,7 +152,7 @@ func renameLeadingAccess(line string) string {
 }
 
 func renameDottedAccess(line string) string {
-	key, isSet := configLineKey(line)
+	key, isSet := parseConfigLineKey(line)
 	if !isSet {
 		return line
 	}
@@ -166,7 +166,7 @@ func renameDottedAccess(line string) string {
 }
 
 func renameInlineAccess(line string, wantedDepth int) string {
-	key, isSet := configLineKey(line)
+	key, isSet := parseConfigLineKey(line)
 	if !isSet {
 		return line
 	}
@@ -218,7 +218,7 @@ func renameInlineAccess(line string, wantedDepth int) string {
 	return line
 }
 
-func endingMultilineQuote(line string, initial byte) byte {
+func findEndingMultilineQuote(line string, initial byte) byte {
 	quote := initial
 	for index := 0; index < len(line); index++ {
 		character := line[index]

@@ -120,27 +120,27 @@ type Lock struct {
 }
 
 func openSessionDir(directory string, name string) (*os.File, error) {
-	sessionDir, err := os.Open(Dir(directory, name))
+	sessionDir, err := os.Open(BuildDir(directory, name))
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, missing(name)
+		return nil, buildMissingError(name)
 	}
 	return sessionDir, err
 }
 
-func missing(name string) error {
+func buildMissingError(name string) error {
 	return fmt.Errorf("%w %q", ErrNotFound, name)
 }
 
 func openJournal(directory string, name string, flag int) (*os.File, error) {
-	file, err := os.OpenFile(journalPath(directory, name), flag, 0o600)
+	file, err := os.OpenFile(buildJournalPath(directory, name), flag, 0o600)
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, missing(name)
+		return nil, buildMissingError(name)
 	}
 	return file, err
 }
 
 func openStoredFile(directory string, name string, fileName string) (io.ReadCloser, error) {
-	file, err := os.Open(filepath.Join(Dir(directory, name), fileName)) //nolint:gosec // a path built from a validated session name
+	file, err := os.Open(filepath.Join(BuildDir(directory, name), fileName)) //nolint:gosec // a path built from a validated session name
 	if err == nil {
 		return file, nil
 	}
@@ -148,7 +148,7 @@ func openStoredFile(directory string, name string, fileName string) (io.ReadClos
 		return nil, err
 	}
 
-	return nil, missing(name)
+	return nil, buildMissingError(name)
 }
 
 func OpenJournal(directory string, name string) (io.ReadCloser, error) {
@@ -227,7 +227,7 @@ func Open(directory string, name string) (*Writer, error) {
 		_ = heldLock.Release()
 		return nil, err
 	}
-	if _, err := endJournalCleanly(journalPath(directory, name), heldLock.journalFile); err != nil {
+	if _, err := endJournalCleanly(buildJournalPath(directory, name), heldLock.journalFile); err != nil {
 		_ = heldLock.Release()
 		return nil, fmt.Errorf("session %s: %w", name, err)
 	}
@@ -266,7 +266,7 @@ func (self *Writer) SetMeta(journalMeta json.RawMessage, listingData json.RawMes
 	return nil
 }
 
-func (self *Writer) Event(event agent.Event) (time.Time, error) {
+func (self *Writer) RecordEvent(event agent.Event) (time.Time, error) {
 	writtenAt, err := self.write(Line{Kind: Event, Event: &event})
 	if err != nil {
 		return writtenAt, err
@@ -276,7 +276,7 @@ func (self *Writer) Event(event agent.Event) (time.Time, error) {
 	return writtenAt, writeMeta(self.directory, self.listingMeta)
 }
 
-func (self *Writer) Item(payload json.RawMessage) error {
+func (self *Writer) RecordItem(payload json.RawMessage) error {
 	writtenAt, err := self.write(Line{Kind: Item, Payload: payload})
 	if err != nil {
 		return err
@@ -307,12 +307,12 @@ func (self *Writer) AbandonTurn() error {
 	return self.commitTurn(writtenAt)
 }
 
-func (self *Writer) Name() string                 { return self.name }
-func (self *Writer) ID() string                   { return self.id }
-func (self *Writer) JournalMeta() json.RawMessage { return slices.Clone(self.journalMeta) }
-func (self *Writer) Started() time.Time           { return self.startedAt }
-func (self *Writer) IsPersisted() bool            { return self.file != nil }
-func (self *Writer) EnsurePersisted() error       { return self.ensureOpen() }
+func (self *Writer) GetName() string                 { return self.name }
+func (self *Writer) GetID() string                   { return self.id }
+func (self *Writer) GetJournalMeta() json.RawMessage { return slices.Clone(self.journalMeta) }
+func (self *Writer) GetStartTime() time.Time         { return self.startedAt }
+func (self *Writer) IsPersisted() bool               { return self.file != nil }
+func (self *Writer) EnsurePersisted() error          { return self.ensureOpen() }
 
 func (self *Writer) Close() error {
 	if self.file == nil {
@@ -346,7 +346,7 @@ func (self *Writer) ensureOpen() error {
 		return nil
 	}
 
-	directory := Dir(self.directory, self.name)
+	directory := BuildDir(self.directory, self.name)
 	if err := os.Mkdir(directory, 0o700); err != nil {
 		return err
 	}
@@ -362,7 +362,7 @@ func (self *Writer) ensureOpen() error {
 		return err
 	}
 
-	file, err := os.OpenFile(journalPath(self.directory, self.name), os.O_WRONLY|os.O_CREATE|os.O_EXCL|os.O_APPEND, 0o600)
+	file, err := os.OpenFile(buildJournalPath(self.directory, self.name), os.O_WRONLY|os.O_CREATE|os.O_EXCL|os.O_APPEND, 0o600)
 	if err != nil {
 		_ = sessionDir.Close()
 		_ = os.Remove(directory)
@@ -444,7 +444,7 @@ type Session struct {
 
 func Read(directory string, name string) (*Session, error) {
 	storedSession := &Session{Name: name}
-	if err := Records(directory, name, func(line Line) error {
+	if err := VisitRecords(directory, name, func(line Line) error {
 		storedSession.take(line)
 		return nil
 	}); err != nil {
@@ -453,11 +453,11 @@ func Read(directory string, name string) (*Session, error) {
 	return storedSession, nil
 }
 
-func Records(directory string, name string, visit func(Line) error) error {
-	return records(directory, name, true, visit)
+func VisitRecords(directory string, name string, visit func(Line) error) error {
+	return visitRecords(directory, name, true, visit)
 }
 
-func records(directory string, name string, allowsIncompleteTail bool, visit func(Line) error) error {
+func visitRecords(directory string, name string, allowsIncompleteTail bool, visit func(Line) error) error {
 	if err := validateName(name); err != nil {
 		return err
 	}
@@ -595,7 +595,7 @@ func (self *Meta) takeEvent(event agent.Event, writtenAt time.Time) {
 	self.TouchedAt = writtenAt
 
 	if event.Kind == agent.StateChangeEvent {
-		if title, isTitle := agent.TitleFromEvent(event); isTitle {
+		if title, isTitle := agent.ParseTitle(event); isTitle {
 			self.Title = title
 		}
 		return
@@ -616,7 +616,7 @@ func ReadMeta(directory string, name string) (*Meta, error) {
 		return nil, err
 	}
 
-	file, err := os.Open(metaPath(directory, name))
+	file, err := os.Open(buildMetaPath(directory, name))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, fmt.Errorf("%w %q", ErrNotFound, name)
 	}
@@ -653,7 +653,7 @@ func decodeMeta(encodedMeta []byte, name string) (*Meta, error) {
 }
 
 func ListMeta(directory string) ([]*Meta, error) {
-	names, err := StoredNames(directory)
+	names, err := ListStoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -676,7 +676,7 @@ func ListMeta(directory string) ([]*Meta, error) {
 	return metadata, nil
 }
 
-func MetaFromSession(storedSession *Session, listingData json.RawMessage) *Meta {
+func BuildMeta(storedSession *Session, listingData json.RawMessage) *Meta {
 	meta := Meta{
 		Version:   MetaFormat,
 		Name:      storedSession.Name,
@@ -700,7 +700,7 @@ func RebuildMeta(directory string, name string, listingData json.RawMessage) err
 }
 
 func RebuildMetaFromSession(directory string, storedSession *Session, listingData json.RawMessage) error {
-	return writeMeta(directory, *MetaFromSession(storedSession, listingData))
+	return writeMeta(directory, *BuildMeta(storedSession, listingData))
 }
 
 func writeMeta(directory string, meta Meta) error {
@@ -711,7 +711,7 @@ func writeMeta(directory string, meta Meta) error {
 		return err
 	}
 
-	sessionDir := Dir(directory, meta.Name)
+	sessionDir := BuildDir(directory, meta.Name)
 	file, err := os.CreateTemp(sessionDir, "meta-*.json")
 	if err != nil {
 		return err
@@ -731,7 +731,7 @@ func writeMeta(directory string, meta Meta) error {
 	if err := os.Chmod(temporaryPath, 0o600); err != nil {
 		return err
 	}
-	return os.Rename(temporaryPath, metaPath(directory, meta.Name))
+	return os.Rename(temporaryPath, buildMetaPath(directory, meta.Name))
 }
 
 type Entry struct {
@@ -741,16 +741,16 @@ type Entry struct {
 	Format    int
 }
 
-func Entries(directory string) ([]Entry, error) {
-	storedNames, err := StoredNames(directory)
+func ListEntries(directory string) ([]Entry, error) {
+	storedNames, err := ListStoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
 
-	return sortedEntries(appendEntries(make([]Entry, 0, len(storedNames)), directory, storedNames)), nil
+	return sortEntries(appendEntries(make([]Entry, 0, len(storedNames)), directory, storedNames)), nil
 }
 
-func sortedEntries(entries []Entry) []Entry {
+func sortEntries(entries []Entry) []Entry {
 	slices.SortFunc(entries, func(first, second Entry) int {
 		if order := first.StartedAt.Compare(second.StartedAt); order != 0 {
 			return order
@@ -763,7 +763,7 @@ func sortedEntries(entries []Entry) []Entry {
 
 func appendEntries(entries []Entry, directory string, names []string) []Entry {
 	for _, name := range names {
-		head, err := HeadSummary(directory, name)
+		head, err := ReadHeadSummary(directory, name)
 		if err != nil {
 			continue
 		}
@@ -786,16 +786,16 @@ func formatOf(head Line) int {
 	return head.Version
 }
 
-func Outdated(directory string) ([]string, error) {
-	return namesInFormat(directory, func(storedFormat int) bool { return storedFormat < JournalFormat })
+func ListOutdated(directory string) ([]string, error) {
+	return listNamesInFormat(directory, func(storedFormat int) bool { return storedFormat < JournalFormat })
 }
 
-func Ahead(directory string) ([]string, error) {
-	return namesInFormat(directory, func(storedFormat int) bool { return storedFormat > JournalFormat })
+func ListAhead(directory string) ([]string, error) {
+	return listNamesInFormat(directory, func(storedFormat int) bool { return storedFormat > JournalFormat })
 }
 
-func namesInFormat(directory string, isWanted func(storedFormat int) bool) ([]string, error) {
-	entries, err := Entries(directory)
+func listNamesInFormat(directory string, isWanted func(storedFormat int) bool) ([]string, error) {
+	entries, err := ListEntries(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -811,14 +811,14 @@ func namesInFormat(directory string, isWanted func(storedFormat int) bool) ([]st
 }
 
 func hasChildInFormat(directory string, name string, isWanted func(storedFormat int) bool) bool {
-	children, err := Entries(ChildrenDir(directory, name))
+	children, err := ListEntries(BuildChildrenDir(directory, name))
 	if err != nil {
 		return false
 	}
 	return slices.ContainsFunc(children, func(child Entry) bool { return isWanted(child.Format) })
 }
 
-func StoredNames(directory string) ([]string, error) {
+func ListStoredNames(directory string) ([]string, error) {
 	found, err := os.ReadDir(directory)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -837,12 +837,12 @@ func StoredNames(directory string) ([]string, error) {
 	return storedNames, nil
 }
 
-func HeadSummary(directory string, name string) (Line, error) {
+func ReadHeadSummary(directory string, name string) (Line, error) {
 	if err := validateName(name); err != nil {
 		return Line{}, err
 	}
 
-	file, err := os.Open(journalPath(directory, name))
+	file, err := os.Open(buildJournalPath(directory, name))
 	if errors.Is(err, fs.ErrNotExist) {
 		return Line{}, fmt.Errorf("%w %q", ErrNotFound, name)
 	}
@@ -929,7 +929,7 @@ func readHead(directory string, name string) (Line, error) {
 }
 
 func List(directory string) ([]*Session, error) {
-	entries, err := Entries(directory)
+	entries, err := ListEntries(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -956,7 +956,7 @@ const (
 	maxHeadLine = 64 << 20
 )
 
-func Dir(directory string, name string) string {
+func BuildDir(directory string, name string) string {
 	return filepath.Join(directory, name)
 }
 
@@ -965,21 +965,21 @@ func Exists(directory string, name string) bool {
 		return false
 	}
 
-	journal, err := os.Stat(journalPath(directory, name))
+	journal, err := os.Stat(buildJournalPath(directory, name))
 
 	return err == nil && journal.Mode().IsRegular()
 }
 
-func JournalPath(directory string, name string) string {
-	return journalPath(directory, name)
+func BuildJournalPath(directory string, name string) string {
+	return buildJournalPath(directory, name)
 }
 
-func journalPath(directory string, name string) string {
-	return filepath.Join(Dir(directory, name), journalName)
+func buildJournalPath(directory string, name string) string {
+	return filepath.Join(BuildDir(directory, name), journalName)
 }
 
-func metaPath(directory string, name string) string {
-	return filepath.Join(Dir(directory, name), metaName)
+func buildMetaPath(directory string, name string) string {
+	return filepath.Join(BuildDir(directory, name), metaName)
 }
 
 func IsName(name string) bool {
@@ -1034,7 +1034,7 @@ func RepairJournalTail(directory string, name string) (bool, error) {
 		return false, err
 	}
 
-	path := journalPath(directory, name)
+	path := buildJournalPath(directory, name)
 	file, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0o600) //nolint:gosec // a path built from a validated session name
 	if err != nil {
 		return false, err
@@ -1044,7 +1044,7 @@ func RepairJournalTail(directory string, name string) (bool, error) {
 }
 
 func endJournalCleanly(path string, journalFile *os.File) (bool, error) {
-	tail, tailStart, err := journalTail(path)
+	tail, tailStart, err := readJournalTail(path)
 	if err != nil || tail == nil {
 		return false, err
 	}
@@ -1063,7 +1063,7 @@ func endJournalCleanly(path string, journalFile *os.File) (bool, error) {
 	return err == nil, err
 }
 
-func journalTail(path string) ([]byte, int64, error) {
+func readJournalTail(path string) ([]byte, int64, error) {
 	file, err := os.Open(path) //nolint:gosec // a path built from a validated session name
 	if err != nil {
 		return nil, 0, err

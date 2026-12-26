@@ -13,7 +13,7 @@ type recordedID struct {
 	ID string `json:"id"`
 }
 
-func RecordedIDs(events []agent.Event) []string {
+func ListRecordedIDs(events []agent.Event) []string {
 	seen := map[string]bool{}
 	var ids []string
 	add := func(id string) {

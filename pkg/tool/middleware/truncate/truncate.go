@@ -31,17 +31,17 @@ func (self *Limit) Replace(bytes int) {
 	self.bytes.Store(int64(bytes))
 }
 
-func Tools(subjects []tool.Tool, limit *Limit, save Saver) []tool.Tool {
+func WrapTools(subjects []tool.Tool, limit *Limit, save Saver) []tool.Tool {
 	wrappedTools := make([]tool.Tool, len(subjects))
 
 	for i, subject := range subjects {
-		wrappedTools[i] = Tool(subject, limit, save)
+		wrappedTools[i] = WrapTool(subject, limit, save)
 	}
 
 	return wrappedTools
 }
 
-func Tool(inner tool.Tool, limit *Limit, save Saver) tool.Tool {
+func WrapTool(inner tool.Tool, limit *Limit, save Saver) tool.Tool {
 	return truncatedTool{Tool: inner, limit: limit, save: save}
 }
 
@@ -52,7 +52,7 @@ type truncatedTool struct {
 	save  Saver
 }
 
-func (self truncatedTool) CompatibleWith(revision string) bool {
+func (self truncatedTool) IsCompatibleWith(revision string) bool {
 	return tool.AcceptsRevision(self.Tool, revision)
 }
 
@@ -69,18 +69,18 @@ func (self truncatedTool) StartsInBackground() bool {
 }
 
 func (self truncatedTool) Parse(arguments string) (tool.ToolCall, error) {
-	return self.truncated(self.Tool.Parse(arguments))
+	return self.truncateCall(self.Tool.Parse(arguments))
 }
 
 func (self truncatedTool) ParseUnder(schema tool.Schema, arguments string) (tool.ToolCall, error) {
-	return self.truncated(tool.ParseUnder(self.Tool, schema, arguments))
+	return self.truncateCall(tool.ParseUnder(self.Tool, schema, arguments))
 }
 
 func (self truncatedTool) RenderUnder(schema tool.Schema, arguments string) (tool.CallRendering, bool) {
 	return tool.RenderUnder(self.Tool, schema, arguments)
 }
 
-func (self truncatedTool) truncated(call tool.ToolCall, err error) (tool.ToolCall, error) {
+func (self truncatedTool) truncateCall(call tool.ToolCall, err error) (tool.ToolCall, error) {
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +97,7 @@ type truncatedToolCall struct {
 
 func (self truncatedToolCall) Exec(ctx context.Context) (tool.ToolCallResult, error) {
 	result, err := self.ToolCall.Exec(ctx)
-	cappedOutput, returnedBytes, totalBytes := outputWithSizes(result.Output, self.limit, self.save, result.FileLines)
+	cappedOutput, returnedBytes, totalBytes := truncateOutputWithSizes(result.Output, self.limit, self.save, result.FileLines)
 	result.Output = cappedOutput
 
 	if result.Metrics.Kind == tool.MetricResources || returnedBytes < totalBytes {
@@ -109,8 +109,8 @@ func (self truncatedToolCall) Exec(ctx context.Context) (tool.ToolCallResult, er
 	return result, err
 }
 
-func Output(output string, limit *Limit, save Saver) string {
-	cappedOutput, _, _ := outputWithSizes(output, limit.GetBytes(), save, tool.FileLines{})
+func TruncateOutput(output string, limit *Limit, save Saver) string {
+	cappedOutput, _, _ := truncateOutputWithSizes(output, limit.GetBytes(), save, tool.FileLines{})
 	return cappedOutput
 }
 
@@ -119,7 +119,7 @@ const (
 	headShare = 3
 )
 
-func outputWithSizes(output string, limit int, save Saver, lines tool.FileLines) (string, int, int) {
+func truncateOutputWithSizes(output string, limit int, save Saver, lines tool.FileLines) (string, int, int) {
 	if len(output) <= limit {
 		return output, len(output), len(output)
 	}

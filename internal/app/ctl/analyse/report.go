@@ -52,15 +52,15 @@ func writeText(analysis Analysis, report presentation, writer io.Writer) error {
 
 func drawText(analysis Analysis, report presentation, writer io.Writer) error {
 	sections := []section{
-		cacheSection(analysis.PromptCache, report.isByModel),
-		contextSection(analysis.PromptCache, report.isByModel),
-		spendSection(analysis.Models, report.currency, report.isByModel),
-		activitySection(analysis.Activity, report.isByModel),
-		faultSection(analysis.Faults, report.isByModel),
-		toolSection(analysis.Tools),
+		buildCacheSection(analysis.PromptCache, report.isByModel),
+		buildContextSection(analysis.PromptCache, report.isByModel),
+		buildSpendSection(analysis.Models, report.currency, report.isByModel),
+		buildActivitySection(analysis.Activity, report.isByModel),
+		buildFaultSection(analysis.Faults, report.isByModel),
+		buildToolSection(analysis.Tools),
 	}
 	if report.isPerSession {
-		sections = append(sections, sessionSection(analysis.Sessions, report.currency))
+		sections = append(sections, buildSessionSection(analysis.Sessions, report.currency))
 	}
 
 	if err := writeSections(writer, sections, analysis.SkippedSessions, len(analysis.Sessions)+analysis.SkippedSessions); err != nil {
@@ -139,7 +139,7 @@ func writeSkipped(writer io.Writer, skippedCount int, sessionCount int, isReport
 	return err
 }
 
-func groupHeader(isByModel bool, columns ...string) []string {
+func buildGroupHeader(isByModel bool, columns ...string) []string {
 	if isByModel {
 		return append([]string{tr.ProviderColumn, tr.ModelColumn}, columns...)
 	}
@@ -147,7 +147,7 @@ func groupHeader(isByModel bool, columns ...string) []string {
 	return append([]string{tr.ProviderColumn}, columns...)
 }
 
-func groupTextColumns(isByModel bool) int {
+func countGroupTextColumns(isByModel bool) int {
 	if isByModel {
 		return 2
 	}
@@ -155,15 +155,15 @@ func groupTextColumns(isByModel bool) int {
 	return 1
 }
 
-func groupNames(isByModel bool, providerName string, modelName string) []string {
+func listGroupNames(isByModel bool, providerName string, modelName string) []string {
 	if isByModel {
-		return []string{model.ProviderName(providerName), modelName}
+		return []string{model.GetProviderName(providerName), modelName}
 	}
 
-	return []string{model.ProviderName(providerName)}
+	return []string{model.GetProviderName(providerName)}
 }
 
-func totalNames(isByModel bool) []string {
+func listTotalNames(isByModel bool) []string {
 	if isByModel {
 		return []string{tr.TotalRow, ""}
 	}
@@ -171,7 +171,7 @@ func totalNames(isByModel bool) []string {
 	return []string{tr.TotalRow}
 }
 
-func groups[Statistics any](isByModel bool, providers []Statistics, models []Statistics) []Statistics {
+func chooseGroups[Statistics any](isByModel bool, providers []Statistics, models []Statistics) []Statistics {
 	if isByModel {
 		return models
 	}
@@ -179,20 +179,20 @@ func groups[Statistics any](isByModel bool, providers []Statistics, models []Sta
 	return providers
 }
 
-func cacheSection(analysis PromptCacheAnalysis, isByModel bool) section {
-	entries := groups(isByModel, analysis.Providers, analysis.Models)
+func buildCacheSection(analysis PromptCacheAnalysis, isByModel bool) section {
+	entries := chooseGroups(isByModel, analysis.Providers, analysis.Models)
 	rows := make([]reportRow, 0, len(entries)+1)
 	for _, statistics := range entries {
-		rows = append(rows, cacheRow(groupNames(isByModel, statistics.Provider, statistics.Model), statistics, style.Answer))
+		rows = append(rows, buildCacheRow(listGroupNames(isByModel, statistics.Provider, statistics.Model), statistics, style.Answer))
 	}
 	if len(entries) > 1 {
-		rows = append(rows, cacheRow(totalNames(isByModel), analysis.Total, style.Info))
+		rows = append(rows, buildCacheRow(listTotalNames(isByModel), analysis.Total, style.Info))
 	}
 
 	return section{
 		title:       tr.CacheSection,
-		textColumns: groupTextColumns(isByModel),
-		header: groupHeader(
+		textColumns: countGroupTextColumns(isByModel),
+		header: buildGroupHeader(
 			isByModel,
 			tr.SessionsColumn,
 			tr.RequestsColumn,
@@ -206,7 +206,7 @@ func cacheSection(analysis PromptCacheAnalysis, isByModel bool) section {
 	}
 }
 
-func cacheRow(names []string, statistics CacheStatistics, appearance style.Style) reportRow {
+func buildCacheRow(names []string, statistics CacheStatistics, appearance style.Style) reportRow {
 	return reportRow{
 		appearance: appearance,
 		cells: append(names,
@@ -214,27 +214,27 @@ func cacheRow(names []string, statistics CacheStatistics, appearance style.Style
 			util.FormatCount(statistics.Requests),
 			util.FormatCount(statistics.Hits),
 			util.FormatCount(statistics.Misses),
-			percentage(statistics.Hits, statistics.Requests),
-			percentage(statistics.CachedTokens, statistics.InputTokens),
+			formatPercentage(statistics.Hits, statistics.Requests),
+			formatPercentage(statistics.CachedTokens, statistics.InputTokens),
 			util.FormatTokens(statistics.CachedTokens),
 		),
 	}
 }
 
-func contextSection(analysis PromptCacheAnalysis, isByModel bool) section {
-	entries := groups(isByModel, analysis.Providers, analysis.Models)
+func buildContextSection(analysis PromptCacheAnalysis, isByModel bool) section {
+	entries := chooseGroups(isByModel, analysis.Providers, analysis.Models)
 	rows := make([]reportRow, 0, len(entries)+1)
 	for _, statistics := range entries {
-		rows = append(rows, contextRow(groupNames(isByModel, statistics.Provider, statistics.Model), statistics, style.Answer))
+		rows = append(rows, buildContextRow(listGroupNames(isByModel, statistics.Provider, statistics.Model), statistics, style.Answer))
 	}
 	if len(entries) > 1 {
-		rows = append(rows, contextRow(totalNames(isByModel), analysis.Total, style.Info))
+		rows = append(rows, buildContextRow(listTotalNames(isByModel), analysis.Total, style.Info))
 	}
 
 	return section{
 		title:       tr.TokensSection,
-		textColumns: groupTextColumns(isByModel),
-		header: groupHeader(
+		textColumns: countGroupTextColumns(isByModel),
+		header: buildGroupHeader(
 			isByModel,
 			tr.AverageInputColumn,
 			tr.PeakInputColumn,
@@ -248,35 +248,35 @@ func contextSection(analysis PromptCacheAnalysis, isByModel bool) section {
 	}
 }
 
-func contextRow(names []string, statistics CacheStatistics, appearance style.Style) reportRow {
+func buildContextRow(names []string, statistics CacheStatistics, appearance style.Style) reportRow {
 	return reportRow{
 		appearance: appearance,
 		cells: append(names,
-			util.FormatTokens(statistics.AverageInputTokens()),
+			util.FormatTokens(statistics.CalculateAverageInputTokens()),
 			util.FormatTokens(statistics.PeakInputTokens),
 			util.FormatTokens(statistics.InputTokens),
 			util.FormatTokens(statistics.CachedTokens),
 			util.FormatTokens(statistics.WrittenTokens),
-			util.FormatTokens(statistics.FreshTokens()),
+			util.FormatTokens(statistics.CountFreshTokens()),
 			util.FormatTokens(statistics.OutputTokens),
 		),
 	}
 }
 
-func spendSection(analysis ModelAnalysis, currency money.Currency, isByModel bool) section {
-	entries := groups(isByModel, analysis.Providers, analysis.Models)
+func buildSpendSection(analysis ModelAnalysis, currency money.Currency, isByModel bool) section {
+	entries := chooseGroups(isByModel, analysis.Providers, analysis.Models)
 	rows := make([]reportRow, 0, len(entries)+1)
 	for _, statistics := range entries {
-		rows = append(rows, spendRow(groupNames(isByModel, statistics.Provider, statistics.Model), statistics, currency, style.Answer))
+		rows = append(rows, buildSpendRow(listGroupNames(isByModel, statistics.Provider, statistics.Model), statistics, currency, style.Answer))
 	}
 	if len(entries) > 1 {
-		rows = append(rows, spendRow(totalNames(isByModel), analysis.Total, currency, style.Info))
+		rows = append(rows, buildSpendRow(listTotalNames(isByModel), analysis.Total, currency, style.Info))
 	}
 
 	spend := section{
 		title:       tr.SpendSection,
-		textColumns: groupTextColumns(isByModel),
-		header: groupHeader(
+		textColumns: countGroupTextColumns(isByModel),
+		header: buildGroupHeader(
 			isByModel,
 			tr.SessionsColumn,
 			tr.RequestsColumn,
@@ -298,13 +298,13 @@ func spendSection(analysis ModelAnalysis, currency money.Currency, isByModel boo
 	return spend
 }
 
-func spendRow(names []string, statistics ModelStatistics, currency money.Currency, appearance style.Style) reportRow {
+func buildSpendRow(names []string, statistics ModelStatistics, currency money.Currency, appearance style.Style) reportRow {
 	return reportRow{
 		appearance: appearance,
 		cells: append(names,
 			util.FormatCount(statistics.Sessions),
 			util.FormatCount(statistics.Requests),
-			util.FormatTokens(statistics.FreshTokens()),
+			util.FormatTokens(statistics.CountFreshTokens()),
 			util.FormatTokens(statistics.CachedTokens),
 			util.FormatTokens(statistics.WrittenTokens),
 			util.FormatTokens(statistics.OutputTokens),
@@ -313,20 +313,20 @@ func spendRow(names []string, statistics ModelStatistics, currency money.Currenc
 	}
 }
 
-func activitySection(analysis ActivityAnalysis, isByModel bool) section {
-	entries := groups(isByModel, analysis.Providers, analysis.Models)
+func buildActivitySection(analysis ActivityAnalysis, isByModel bool) section {
+	entries := chooseGroups(isByModel, analysis.Providers, analysis.Models)
 	rows := make([]reportRow, 0, len(entries)+1)
 	for _, statistics := range entries {
-		rows = append(rows, activityRow(groupNames(isByModel, statistics.Provider, statistics.Model), statistics, style.Answer))
+		rows = append(rows, buildActivityRow(listGroupNames(isByModel, statistics.Provider, statistics.Model), statistics, style.Answer))
 	}
 	if len(entries) > 1 {
-		rows = append(rows, activityRow(totalNames(isByModel), analysis.Total, style.Info))
+		rows = append(rows, buildActivityRow(listTotalNames(isByModel), analysis.Total, style.Info))
 	}
 
 	return section{
 		title:       tr.ConversationSection,
-		textColumns: groupTextColumns(isByModel),
-		header: groupHeader(
+		textColumns: countGroupTextColumns(isByModel),
+		header: buildGroupHeader(
 			isByModel,
 			tr.SessionsColumn,
 			tr.TurnsColumn,
@@ -342,7 +342,7 @@ func activitySection(analysis ActivityAnalysis, isByModel bool) section {
 	}
 }
 
-func activityRow(names []string, statistics ActivityStatistics, appearance style.Style) reportRow {
+func buildActivityRow(names []string, statistics ActivityStatistics, appearance style.Style) reportRow {
 	return reportRow{
 		appearance: appearance,
 		cells: append(names,
@@ -352,34 +352,34 @@ func activityRow(names []string, statistics ActivityStatistics, appearance style
 			util.FormatCount(statistics.Replies),
 			util.FormatCount(statistics.ReasoningBlocks),
 			util.FormatCount(statistics.ToolCalls),
-			formatTurn(statistics.AverageTurn(), statistics.Turns > 0),
+			formatTurn(statistics.CalculateAverageTurn(), statistics.Turns > 0),
 			formatTurn(statistics.LongestTurn, statistics.Turns > 0),
 			formatDuration(statistics.SessionTime),
 		),
 	}
 }
 
-func faultSection(analysis FaultAnalysis, isByModel bool) section {
+func buildFaultSection(analysis FaultAnalysis, isByModel bool) section {
 	if analysis.Total.IsQuiet() {
 		return section{}
 	}
 
-	entries := groups(isByModel, analysis.Providers, analysis.Models)
+	entries := chooseGroups(isByModel, analysis.Providers, analysis.Models)
 	rows := make([]reportRow, 0, len(entries)+1)
 	for _, statistics := range entries {
 		if statistics.IsQuiet() {
 			continue
 		}
-		rows = append(rows, faultRow(groupNames(isByModel, statistics.Provider, statistics.Model), statistics, style.Answer))
+		rows = append(rows, buildFaultRow(listGroupNames(isByModel, statistics.Provider, statistics.Model), statistics, style.Answer))
 	}
 	if len(rows) > 1 {
-		rows = append(rows, faultRow(totalNames(isByModel), analysis.Total, style.Info))
+		rows = append(rows, buildFaultRow(listTotalNames(isByModel), analysis.Total, style.Info))
 	}
 
 	return section{
 		title:       tr.FaultsSection,
-		textColumns: groupTextColumns(isByModel),
-		header: groupHeader(
+		textColumns: countGroupTextColumns(isByModel),
+		header: buildGroupHeader(
 			isByModel,
 			tr.RetriesColumn,
 			tr.InterruptionsColumn,
@@ -392,7 +392,7 @@ func faultSection(analysis FaultAnalysis, isByModel bool) section {
 	}
 }
 
-func faultRow(names []string, statistics FaultStatistics, appearance style.Style) reportRow {
+func buildFaultRow(names []string, statistics FaultStatistics, appearance style.Style) reportRow {
 	return reportRow{
 		appearance: appearance,
 		cells: append(names,
@@ -406,13 +406,13 @@ func faultRow(names []string, statistics FaultStatistics, appearance style.Style
 	}
 }
 
-func toolSection(analysis ToolAnalysis) section {
+func buildToolSection(analysis ToolAnalysis) section {
 	rows := make([]reportRow, 0, len(analysis.Tools)+1)
 	for _, statistics := range analysis.Tools {
-		rows = append(rows, toolRow(statistics.Name, statistics, style.Answer))
+		rows = append(rows, buildToolRow(statistics.Name, statistics, style.Answer))
 	}
 	if len(analysis.Tools) > 1 {
-		rows = append(rows, toolRow(tr.TotalRow, analysis.Total, style.Info))
+		rows = append(rows, buildToolRow(tr.TotalRow, analysis.Total, style.Info))
 	}
 
 	return section{
@@ -422,7 +422,7 @@ func toolSection(analysis ToolAnalysis) section {
 	}
 }
 
-func toolRow(name string, statistics ToolStatistics, appearance style.Style) reportRow {
+func buildToolRow(name string, statistics ToolStatistics, appearance style.Style) reportRow {
 	return reportRow{
 		appearance: appearance,
 		cells: []string{
@@ -430,17 +430,17 @@ func toolRow(name string, statistics ToolStatistics, appearance style.Style) rep
 			util.FormatCount(statistics.Calls),
 			util.FormatCount(statistics.Failures),
 			util.FormatCount(statistics.Cancellations),
-			percentage(statistics.Failures, statistics.Calls),
+			formatPercentage(statistics.Failures, statistics.Calls),
 			formatDuration(statistics.Took),
-			formatDuration(statistics.AverageCall()),
+			formatDuration(statistics.CalculateAverageCall()),
 		},
 	}
 }
 
-func sessionSection(sessions []SessionStatistics, currency money.Currency) section {
+func buildSessionSection(sessions []SessionStatistics, currency money.Currency) section {
 	rows := make([]reportRow, 0, len(sessions))
 	for _, statistics := range sessions {
-		rows = append(rows, sessionRow(family(statistics), currency))
+		rows = append(rows, buildSessionRow(includeSubagents(statistics), currency))
 	}
 
 	return section{
@@ -462,7 +462,7 @@ func sessionSection(sessions []SessionStatistics, currency money.Currency) secti
 	}
 }
 
-func sessionRow(statistics SessionStatistics, currency money.Currency) reportRow {
+func buildSessionRow(statistics SessionStatistics, currency money.Currency) reportRow {
 	modelName := statistics.Model
 	if modelName == "" {
 		modelName = unknownCell
@@ -475,17 +475,17 @@ func sessionRow(statistics SessionStatistics, currency money.Currency) reportRow
 			modelName,
 			util.FormatCount(statistics.Activity.Turns),
 			util.FormatCount(statistics.Cache.Requests),
-			percentage(statistics.Cache.Hits, statistics.Cache.Requests),
+			formatPercentage(statistics.Cache.Hits, statistics.Cache.Requests),
 			util.FormatTokens(statistics.Cache.InputTokens),
 			util.FormatTokens(statistics.Cache.OutputTokens),
 			util.FormatCount(statistics.Activity.ToolCalls),
-			formatDuration(statistics.Duration()),
+			formatDuration(statistics.MeasureDuration()),
 			formatSpend(statistics.Spend, statistics.IsPriced, currency),
 		},
 	}
 }
 
-func reportTable(part section, rows []reportRow) *table.Table {
+func buildReportTable(part section, rows []reportRow) *table.Table {
 	columns := make([]table.Column, len(part.header))
 	for index, title := range part.header {
 		columns[index] = table.Column{Title: title}
@@ -503,14 +503,14 @@ func reportTable(part section, rows []reportRow) *table.Table {
 }
 
 func writeReportTable(writer io.Writer, part section, rows []reportRow) error {
-	reportedTable := reportTable(part, rows)
+	reportedTable := buildReportTable(part, rows)
 
-	if _, err := fmt.Fprintln(writer, style.Column(reportedTable.Header(0))); err != nil {
+	if _, err := fmt.Fprintln(writer, style.Column(reportedTable.RenderHeader(0))); err != nil {
 		return err
 	}
 
 	for _, row := range rows {
-		if _, err := fmt.Fprintln(writer, row.appearance(reportedTable.Row(row.cells, 0))); err != nil {
+		if _, err := fmt.Fprintln(writer, row.appearance(reportedTable.RenderRow(row.cells, 0))); err != nil {
 			return err
 		}
 	}
@@ -523,7 +523,7 @@ func formatDuration(took time.Duration) string {
 		return "0s"
 	}
 
-	return util.CompactDuration(took)
+	return util.FormatCompactDuration(took)
 }
 
 func formatTurn(took time.Duration, isTimed bool) string {
@@ -550,7 +550,7 @@ func pluralise(count int, singular string, plural string) string {
 	return plural
 }
 
-func percentage[Count ~int | ~int64](part Count, whole Count) string {
+func formatPercentage[Count ~int | ~int64](part Count, whole Count) string {
 	if whole <= 0 {
 		return "0.0%"
 	}

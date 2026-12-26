@@ -26,31 +26,31 @@ var shortWindowNames = map[time.Duration]string{
 	monthlyLength: "mo",
 }
 
-func WindowLabel(window agent.UsageWindow) string {
+func FormatWindowLabel(window agent.UsageWindow) string {
 	if window.Scope != "" {
-		return ScopeLabel(window.Scope) + " " + windowName(window.Duration)
+		return FormatScopeLabel(window.Scope) + " " + formatWindowName(window.Duration)
 	}
 
-	return windowName(window.Duration)
+	return formatWindowName(window.Duration)
 }
 
-func ShortWindowLabel(duration time.Duration) string {
+func FormatShortWindowLabel(duration time.Duration) string {
 	if name, isNamed := shortWindowNames[duration]; isNamed {
 		return name
 	}
 
-	return DurationLabel(duration)
+	return FormatDurationLabel(duration)
 }
 
-func windowName(duration time.Duration) string {
+func formatWindowName(duration time.Duration) string {
 	if name, isNamed := windowNames[duration]; isNamed {
 		return name
 	}
 
-	return DurationLabel(duration)
+	return FormatDurationLabel(duration)
 }
 
-func ScopeLabel(scope string) string {
+func FormatScopeLabel(scope string) string {
 	name := strings.ToLower(strings.TrimSpace(scope))
 
 	if _, suffix, found := strings.Cut(name, "-codex-"); found {
@@ -63,5 +63,5 @@ func ScopeLabel(scope string) string {
 		return scope
 	}
 
-	return strings.Join(model.DisplayName(name), " ")
+	return strings.Join(model.BuildDisplayName(name), " ")
 }

@@ -27,7 +27,7 @@ func TestModelsLeavesUnlistedCapabilitiesUnknown(t *testing.T) {
 	observer := &countingObserver{}
 	client.ObserveHTTP(observer)
 
-	models, err := client.Models(t.Context())
+	models, err := client.ListModels(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestModelsLeavesUnlistedCapabilitiesUnknown(t *testing.T) {
 func TestModelsReturnsNothingWhenTheConversationURLCannotNameAListing(t *testing.T) {
 	client := newClient(t, "http://127.0.0.1:1/not-chat-completions")
 
-	models, err := client.Models(t.Context())
+	models, err := client.ListModels(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +67,7 @@ func TestModelsReportsARefusedListing(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := newClient(t, server.URL+"/v1/chat/completions")
-	_, err := client.Models(t.Context())
+	_, err := client.ListModels(t.Context())
 
 	refused, ok := errors.AsType[*req.StatusError](err)
 	if !ok || refused.Status != http.StatusForbidden {

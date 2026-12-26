@@ -55,8 +55,8 @@ func TestGoldenAnInvalidConfigurationMatchesTheGolden(t *testing.T) {
 
 func TestGoldenSessionProblemsMatchTheGolden(t *testing.T) {
 	directory := t.TempDir()
-	healthyName := storedSession(t, directory)
-	brokenName := storedSession(t, directory)
+	healthyName := storeSession(t, directory)
+	brokenName := storeSession(t, directory)
 	journalPath := filepath.Join(directory, brokenName, "session.jsonl")
 	journal, err := os.OpenFile(journalPath, os.O_APPEND|os.O_WRONLY, 0o600) //nolint:gosec // the test's own path
 	if err != nil {
@@ -89,8 +89,8 @@ func TestGoldenSessionProblemsMatchTheGolden(t *testing.T) {
 
 func TestOnlyTheNamedSessionsAreChecked(t *testing.T) {
 	directory := t.TempDir()
-	healthyName := storedSession(t, directory)
-	brokenName := storedSession(t, directory)
+	healthyName := storeSession(t, directory)
+	brokenName := storeSession(t, directory)
 	if err := os.WriteFile(filepath.Join(directory, brokenName, "meta.json"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -109,8 +109,8 @@ func TestOnlyTheNamedSessionsAreChecked(t *testing.T) {
 
 func TestGoldenNamedSessionsAreDeduplicatedBeforeFixingMatchesTheGolden(t *testing.T) {
 	directory := t.TempDir()
-	name := unfinishedSession(t, directory)
-	candidates, err := sessionCandidates(directory, []string{name, name})
+	name := storeUnfinishedSession(t, directory)
+	candidates, err := listSessionCandidates(directory, []string{name, name})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ func TestGoldenNamedSessionsAreDeduplicatedBeforeFixingMatchesTheGolden(t *testi
 
 func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 	directory := t.TempDir()
-	warningName := unfinishedSession(t, directory)
+	warningName := storeUnfinishedSession(t, directory)
 
 	var warningScreen, warningFailure strings.Builder
 	warningError := run(paths{sessionsDir: directory}, []string{warningName}, options{}, console.Output{
@@ -145,8 +145,8 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 	warning := strings.ReplaceAll(report(warningScreen.String(), warningFailure.String(), warningError), warningName, "recoverable-otter")
 	golden.Assert(t, "recoverable.txt", warning)
 
-	fixName := unfinishedSession(t, directory)
-	bundle := session.Dir(directory, fixName)
+	fixName := storeUnfinishedSession(t, directory)
+	bundle := session.BuildDir(directory, fixName)
 	if err := os.WriteFile(filepath.Join(bundle, "meta.json"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -189,7 +189,7 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 
 func TestFixRecoversAnUnfinishedTurnAndKeepsACopy(t *testing.T) {
 	directory := t.TempDir()
-	name := unfinishedSession(t, directory)
+	name := storeUnfinishedSession(t, directory)
 
 	var screen, failure strings.Builder
 	err := run(paths{sessionsDir: directory}, []string{name}, options{isFixing: true}, console.Output{Screen: &screen, Failure: &failure})
@@ -213,7 +213,7 @@ func TestFixRecoversAnUnfinishedTurnAndKeepsACopy(t *testing.T) {
 
 func TestDryRunReportsButDoesNotRepair(t *testing.T) {
 	directory := t.TempDir()
-	name := unfinishedSession(t, directory)
+	name := storeUnfinishedSession(t, directory)
 
 	var screen, failure strings.Builder
 	err := run(paths{sessionsDir: directory}, []string{name}, options{isFixing: true, isDryRun: true}, console.Output{Screen: &screen, Failure: &failure})
@@ -237,8 +237,8 @@ func TestDryRunReportsButDoesNotRepair(t *testing.T) {
 
 func TestFixRepairsDerivedFilesAndAnIncompleteTail(t *testing.T) {
 	directory := t.TempDir()
-	name := storedSession(t, directory)
-	bundle := session.Dir(directory, name)
+	name := storeSession(t, directory)
+	bundle := session.BuildDir(directory, name)
 	if err := os.WriteFile(filepath.Join(bundle, "meta.json"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -275,7 +275,7 @@ func TestFixRepairsDerivedFilesAndAnIncompleteTail(t *testing.T) {
 
 func TestFixSkipsASessionThatIsInUse(t *testing.T) {
 	directory := t.TempDir()
-	name := unfinishedSession(t, directory)
+	name := storeUnfinishedSession(t, directory)
 	writer, err := store.Open(directory, name)
 	if err != nil {
 		t.Fatal(err)
@@ -296,7 +296,7 @@ func TestFixSkipsASessionThatIsInUse(t *testing.T) {
 
 func TestFixRefusesToReplaceAnEarlierBackup(t *testing.T) {
 	directory := t.TempDir()
-	name := unfinishedSession(t, directory)
+	name := storeUnfinishedSession(t, directory)
 	backup := filepath.Join(directory+"_pre_check", name)
 	if err := os.MkdirAll(backup, 0o700); err != nil {
 		t.Fatal(err)
@@ -321,7 +321,7 @@ func TestFixRefusesToReplaceAnEarlierBackup(t *testing.T) {
 
 func TestFixRecoversAnUnfinishedTurnWhoseFinalRecordLostItsNewline(t *testing.T) {
 	directory := t.TempDir()
-	name := unfinishedSession(t, directory)
+	name := storeUnfinishedSession(t, directory)
 	journalPath := filepath.Join(directory, name, "session.jsonl")
 	journal, err := os.ReadFile(journalPath) //nolint:gosec // the test's own session
 	if err != nil {
@@ -347,7 +347,7 @@ func TestFixRecoversAnUnfinishedTurnWhoseFinalRecordLostItsNewline(t *testing.T)
 
 func TestANewerListingIsRefusedRatherThanRebuilt(t *testing.T) {
 	directory := t.TempDir()
-	name := storedSession(t, directory)
+	name := storeSession(t, directory)
 	metaPath := filepath.Join(directory, name, "meta.json")
 	newerMeta := []byte(`{"version":99,"name":"` + name + `"}`)
 	if err := os.WriteFile(metaPath, newerMeta, 0o600); err != nil {
@@ -368,29 +368,29 @@ func TestANewerListingIsRefusedRatherThanRebuilt(t *testing.T) {
 	}
 }
 
-func unfinishedSession(t *testing.T, directory string) string {
+func storeUnfinishedSession(t *testing.T, directory string) string {
 	t.Helper()
 	writer, err := store.Create(directory, store.Meta{WorkspaceDir: "/workspace", Model: "gpt-5.6-sol"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
-	return writer.Name()
+	return writer.GetName()
 }
 
-func storedSession(t *testing.T, directory string) string {
+func storeSession(t *testing.T, directory string) string {
 	t.Helper()
 
 	writer, err := store.Create(directory, store.Meta{WorkspaceDir: "/workspace", Model: "gpt-5.6-sol"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
@@ -399,7 +399,7 @@ func storedSession(t *testing.T, directory string) string {
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
-	return writer.Name()
+	return writer.GetName()
 }
 
 func report(screen string, failure string, err error) string {

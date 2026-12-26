@@ -128,7 +128,7 @@ func Run() error {
 	return run(directories, options{
 		isDryRun:     bound.DryRun,
 		isAggressive: bound.Aggressive,
-	}, console.Standard())
+	}, console.BuildStandard())
 }
 
 func run(directories Directories, choice options, output console.Output) error {
@@ -150,7 +150,7 @@ func run(directories Directories, choice options, output console.Output) error {
 
 	count := len(total.removals)
 	_, _ = fmt.Fprintln(output.Screen, style.Subtle(
-		summary(len(listedRemovals), count-len(listedRemovals), reclaimedBytes(total.removals), runningCount, choice.isDryRun),
+		formatSummary(len(listedRemovals), count-len(listedRemovals), sumReclaimedBytes(total.removals), runningCount, choice.isDryRun),
 	))
 
 	if failureCount := len(total.failures); failureCount > 0 {
@@ -172,7 +172,7 @@ func isEmpty(one removal) bool {
 	return one.bytes == 0
 }
 
-func reclaimedBytes(removals []removal) int64 {
+func sumReclaimedBytes(removals []removal) int64 {
 	var totalBytes int64
 	for _, one := range removals {
 		totalBytes += one.bytes
@@ -197,9 +197,9 @@ func writeRemovals(removals []removal, writer io.Writer) {
 		table.Column{Title: tr.PathColumn},
 	).Fit(rows)
 
-	_, _ = fmt.Fprintln(writer, style.Column(removalTable.Header(0)))
+	_, _ = fmt.Fprintln(writer, style.Column(removalTable.RenderHeader(0)))
 	for _, cells := range rows {
-		_, _ = fmt.Fprintln(writer, removalTable.Row(cells, 0))
+		_, _ = fmt.Fprintln(writer, removalTable.RenderRow(cells, 0))
 	}
 	_, _ = fmt.Fprintln(writer)
 }
@@ -227,10 +227,10 @@ func collect(directories Directories) ([]root, int, error) {
 		parent := root{
 			path:  filepath.Join(directories.Farm, entry.Name()),
 			label: filepath.Join(farmLabel, entry.Name()),
-			kind:  wholeKind(directories.Sessions, entry.Name()),
+			kind:  classifyWhole(directories.Sessions, entry.Name()),
 		}
 		if parent.kind == "" {
-			children := childRoots(parent)
+			children := listChildRoots(parent)
 			if len(children) > 0 {
 				parent.ownedElsewhere = []string{session.ChildrenDirectoryName}
 			}
@@ -246,7 +246,7 @@ func collect(directories Directories) ([]root, int, error) {
 	return roots, runningCount, nil
 }
 
-func childRoots(parent root) []root {
+func listChildRoots(parent root) []root {
 	entries, err := os.ReadDir(filepath.Join(parent.path, session.ChildrenDirectoryName))
 	if err != nil {
 		return nil
@@ -267,7 +267,7 @@ func childRoots(parent root) []root {
 	return roots
 }
 
-func wholeKind(sessions string, name string) string {
+func classifyWhole(sessions string, name string) string {
 	if session.IsName(name) && !session.Exists(sessions, name) {
 		return abandonedKind
 	}
@@ -318,7 +318,7 @@ func take(next root, choice options) result {
 	}
 
 	for _, found := range caches {
-		removedBytes, err := diskutil.Occupied(found.path)
+		removedBytes, err := diskutil.MeasureOccupied(found.path)
 		if err == nil && !choice.isDryRun {
 			err = diskutil.RemoveAll(found.path)
 		}
@@ -394,7 +394,7 @@ func (self *search) gather(path string, entries []os.DirEntry) error {
 			continue
 		}
 
-		if kind := cacheKind(child, entry.Name(), childEntries); kind != "" {
+		if kind := classifyCache(child, entry.Name(), childEntries); kind != "" {
 			if err := self.keep(child, kind); err != nil {
 				return err
 			}
@@ -436,26 +436,26 @@ func (self *search) isRebuildable(path string, entry os.DirEntry) bool {
 		return false
 	}
 
-	module := self.moduleAbove(filepath.Dir(path))
+	module := self.findModuleAbove(filepath.Dir(path))
 
 	return module != "" && module == information.Main.Path
 }
 
-func (self *search) moduleAbove(directory string) string {
+func (self *search) findModuleAbove(directory string) string {
 	if module, isKnown := self.modules[directory]; isKnown {
 		return module
 	}
 
-	module := declaredModule(filepath.Join(directory, moduleFileName))
+	module := readDeclaredModule(filepath.Join(directory, moduleFileName))
 	if module == "" && directory != self.root.path && strings.HasPrefix(directory, self.root.path) {
-		module = self.moduleAbove(filepath.Dir(directory))
+		module = self.findModuleAbove(filepath.Dir(directory))
 	}
 	self.modules[directory] = module
 
 	return module
 }
 
-func declaredModule(path string) string {
+func readDeclaredModule(path string) string {
 	data, err := os.ReadFile(path) //nolint:gosec // a path beneath a root the sweep already reached
 	if err != nil {
 		return ""
@@ -470,7 +470,7 @@ func declaredModule(path string) string {
 	return ""
 }
 
-func cacheKind(path string, name string, entries []os.DirEntry) string {
+func classifyCache(path string, name string, entries []os.DirEntry) string {
 	if name == cacheName {
 		return namedCacheKind
 	}
@@ -539,11 +539,11 @@ func isMarker(contents map[string]bool, name string) bool {
 	return isPresent && !isDirectory
 }
 
-func takenNoun(count int) string {
-	return util.PluralNoun(count, tr.PathNoun)
+func chooseTakenNoun(count int) string {
+	return util.PluraliseNoun(count, tr.PathNoun)
 }
 
-func emptyDirectories(count int) string {
+func formatEmptyDirectories(count int) string {
 	if count == 1 {
 		return fmt.Sprintf(tr.EmptyDirectory, count)
 	}
@@ -551,19 +551,19 @@ func emptyDirectories(count int) string {
 	return fmt.Sprintf(tr.EmptyDirectories, count)
 }
 
-func summary(count int, emptyCount int, reclaimedBytes int64, runningCount int, isDryRun bool) string {
+func formatSummary(count int, emptyCount int, reclaimedBytes int64, runningCount int, isDryRun bool) string {
 	pattern := tr.ReclaimedSummary
 	if isDryRun {
 		pattern = tr.ReclaimableSummary
 	}
-	parts := []string{fmt.Sprintf(pattern, strconv.Itoa(count)+" "+takenNoun(count), util.FormatBytes(reclaimedBytes, bytePrecision))}
+	parts := []string{fmt.Sprintf(pattern, strconv.Itoa(count)+" "+chooseTakenNoun(count), util.FormatBytes(reclaimedBytes, bytePrecision))}
 
 	if runningCount > 0 {
-		parts = append(parts, fmt.Sprintf(tr.LeftAlone, util.Plural(runningCount, tr.RunningSessionNoun)))
+		parts = append(parts, fmt.Sprintf(tr.LeftAlone, util.Pluralise(runningCount, tr.RunningSessionNoun)))
 	}
 
 	if emptyCount > 0 {
-		parts = append(parts, emptyDirectories(emptyCount))
+		parts = append(parts, formatEmptyDirectories(emptyCount))
 	}
 
 	return strings.Join(parts, ", ")

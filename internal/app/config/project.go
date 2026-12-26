@@ -49,7 +49,7 @@ func (self Config) WithApproval(approval ProjectRequest) Config {
 }
 
 func (self Config) offers(name string) bool {
-	return self.Tools[name].offered() &&
+	return self.Tools[name].isOffered() &&
 		(!hasTool(self.projectRequest.Tools, name) || hasTool(self.approvedTools, name))
 }
 
@@ -81,11 +81,11 @@ func applyOverride(config *Config, source Source, displayPath string, data []byt
 			definition := config.Tools[name]
 			request.Tools = append(request.Tools, ProjectTool{
 				Name:    name,
-				Command: writtenCommand(definition.Command),
-				Digest:  definition.digest(source.directory()),
+				Command: formatCommand(definition.Command),
+				Digest:  definition.calculateDigest(source.getDirectory()),
 
 				definition: definition,
-				directory:  source.directory(),
+				directory:  source.getDirectory(),
 			})
 		}
 	}
@@ -114,14 +114,14 @@ func isProjectToolRefused(key []string, userTools map[string]ToolConfig) bool {
 	return isUsers || toolset.IsBuiltin(key[1]) || len(key) == 3 && key[2] == "granted"
 }
 
-func writtenCommand(command ToolCommand) string {
+func formatCommand(command ToolCommand) string {
 	if at := len(command) - 1; at > 0 && command[at] == scriptName {
 		return strings.TrimSpace(command[at-1])
 	}
 	return strings.Join(command, " ")
 }
 
-func (self ToolConfig) digest(directory string) string {
+func (self ToolConfig) calculateDigest(directory string) string {
 	digest := sha256.New()
 	definition, err := toml.Marshal(self)
 	_, _ = fmt.Fprintf(digest, "%s %v\n", definition, err)
@@ -156,8 +156,8 @@ func writeFileDigest(output io.Writer, directory string, name string) {
 }
 
 func (self ProjectTool) check() error {
-	if self.definition.digest(self.directory) != self.Digest {
-		return tool.Refused(fmt.Sprintf(tr.ProjectToolChanged, self.Name)).Guide(tr.ProjectToolApproval)
+	if self.definition.calculateDigest(self.directory) != self.Digest {
+		return tool.BuildRefusal(fmt.Sprintf(tr.ProjectToolChanged, self.Name)).Guide(tr.ProjectToolApproval)
 	}
 	return nil
 }

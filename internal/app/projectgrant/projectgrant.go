@@ -56,9 +56,9 @@ func Review(options Options) (config.ProjectRequest, error) {
 
 	project := options.Workspace.GetResolvedDir()
 	current := approvals.Projects[project]
-	request := itemsIn(options.Request)
-	additions := current.lacking(request)
-	source := unambiguous(pathutil.Shorten(options.Workspace.GetDir()) + "/oh.toml")
+	request := listItems(options.Request)
+	additions := current.findLacking(request)
+	source := disambiguate(pathutil.Shorten(options.Workspace.GetDir()) + "/oh.toml")
 
 	switch {
 	case len(additions) == 0:
@@ -75,7 +75,7 @@ func Review(options Options) (config.ProjectRequest, error) {
 		if !isApproved {
 			break
 		}
-		current = accessTo(request)
+		current = buildAccess(request)
 		if err := approve(options.StorePath, project, current); err != nil {
 			return config.ProjectRequest{}, err
 		}
@@ -95,37 +95,37 @@ func approve(path string, project string, approval access) error {
 	})
 }
 
-func itemsIn(request config.ProjectRequest) []item {
+func listItems(request config.ProjectRequest) []item {
 	var items []item
 	for _, flag := range request.Caps {
 		items = append(items, item{kind: capsKind, value: string(flag), label: caps.DescribeFlag(string(flag))})
 	}
 	for _, tool := range request.Tools {
 		items = append(items, item{
-			kind: toolKind, value: toolValue(tool), label: tool.Name + ": " + unambiguous(tool.Command),
+			kind: toolKind, value: formatToolValue(tool), label: tool.Name + ": " + disambiguate(tool.Command),
 		})
 	}
 	for _, path := range request.Skills {
-		items = append(items, pathItem(skillKind, path))
+		items = append(items, buildPathItem(skillKind, path))
 	}
-	for _, list := range shell.GrantLists(&request.Grants) {
+	for _, list := range shell.GetGrantLists(&request.Grants) {
 		for _, path := range *list.Paths {
-			items = append(items, pathItem(list.Kind, path))
+			items = append(items, buildPathItem(list.Kind, path))
 		}
 	}
 	return items
 }
 
-func pathItem(kind string, path string) item {
+func buildPathItem(kind string, path string) item {
 	value := pathutil.Canonicalise(path)
-	return item{kind: kind, value: value, label: unambiguous(pathutil.Shorten(value))}
+	return item{kind: kind, value: value, label: disambiguate(pathutil.Shorten(value))}
 }
 
-func toolValue(tool config.ProjectTool) string {
+func formatToolValue(tool config.ProjectTool) string {
 	return tool.Name + " " + tool.Digest
 }
 
-func accessTo(items []item) access {
+func buildAccess(items []item) access {
 	approval := access{}
 	for _, item := range items {
 		approval[item.kind] = append(approval[item.kind], item.value)
@@ -133,7 +133,7 @@ func accessTo(items []item) access {
 	return approval
 }
 
-func (self access) lacking(items []item) []item {
+func (self access) findLacking(items []item) []item {
 	var additions []item
 	for _, item := range items {
 		if !slices.Contains(self[item.kind], item.value) {
@@ -157,7 +157,7 @@ func (self access) limit(request config.ProjectRequest) config.ProjectRequest {
 	isPathWithheld := func(kind string) func(string) bool {
 		return func(path string) bool { return !slices.Contains(self[kind], pathutil.Canonicalise(path)) }
 	}
-	for _, list := range shell.GrantLists(&request.Grants) {
+	for _, list := range shell.GetGrantLists(&request.Grants) {
 		*list.Paths = slices.DeleteFunc(slices.Clone(*list.Paths), isPathWithheld(list.Kind))
 	}
 	request.Skills = slices.DeleteFunc(slices.Clone(request.Skills), isPathWithheld(skillKind))
@@ -165,7 +165,7 @@ func (self access) limit(request config.ProjectRequest) config.ProjectRequest {
 		return !slices.Contains(self[capsKind], flag)
 	}), "")
 	request.Tools = slices.DeleteFunc(slices.Clone(request.Tools), func(tool config.ProjectTool) bool {
-		return !slices.Contains(self[toolKind], toolValue(tool))
+		return !slices.Contains(self[toolKind], formatToolValue(tool))
 	})
 	return request
 }
@@ -178,7 +178,7 @@ func describe(format string, items []item) []string {
 	return rows
 }
 
-func unambiguous(path string) string {
+func disambiguate(path string) string {
 	if quotation := strconv.Quote(path); quotation != `"`+path+`"` {
 		return quotation
 	}

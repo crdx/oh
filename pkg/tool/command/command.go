@@ -141,7 +141,7 @@ func New(declaration Declaration, options Options) (tool.Tool, error) {
 		},
 	).
 		Decode(schema.Decode).
-		Revision(strconv.Itoa(version)).
+		DeclareRevision(strconv.Itoa(version)).
 		MarksSuccess().
 		TakesAtMost(func(tool.Arguments) time.Duration { return timeLimit })
 
@@ -154,14 +154,14 @@ func New(declaration Declaration, options Options) (tool.Tool, error) {
 			func() bool {
 				return options.IsGroupAllowed != nil && options.IsGroupAllowed(declaration.Group)
 			},
-			groupWithheld(declaration),
+			buildGroupWithheldError(declaration),
 		)
 	}
 
 	var pen *drawing.Pen
 	if options.Canvas != nil {
 		pen = drawing.NewPen(options.Canvas)
-		builder = builder.State(pictureStatePrefix+declaration.Name, pen.Restore)
+		builder = builder.DeclareState(pictureStatePrefix+declaration.Name, pen.Restore)
 	}
 
 	slots := make(chan struct{}, concurrency)
@@ -228,27 +228,27 @@ func (self Parameter) build() (tool.Parameter, error) {
 
 	switch self.Kind {
 	case KindString:
-		parameter = tool.String(self.Name, self.Description)
+		parameter = tool.DeclareString(self.Name, self.Description)
 	case KindInteger:
-		parameter = tool.Integer(self.Name, self.Description)
+		parameter = tool.DeclareInteger(self.Name, self.Description)
 	case KindBoolean:
-		parameter = tool.Boolean(self.Name, self.Description)
+		parameter = tool.DeclareBoolean(self.Name, self.Description)
 	case KindStrings:
-		parameter = tool.StringArray(self.Name, self.Description)
+		parameter = tool.DeclareStringArray(self.Name, self.Description)
 	case KindEnum:
 		if len(self.Values) == 0 {
 			return tool.Parameter{}, fmt.Errorf("%s is an enum, so it needs values", self.Name)
 		}
-		parameter = tool.Enum(self.Name, self.Description, self.Values...)
+		parameter = tool.DeclareEnum(self.Name, self.Description, self.Values...)
 	case KindIntent:
 		if self.Name != tool.IntentName {
 			return tool.Parameter{}, fmt.Errorf("%s is an intent, so it must be called %s", self.Name, tool.IntentName)
 		}
-		parameter = tool.Intent(self.Description, self.Example)
+		parameter = tool.DeclareIntent(self.Description, self.Example)
 	}
 
 	if self.IsOptional {
-		parameter = parameter.Optional()
+		parameter = parameter.MakeOptional()
 	}
 
 	return parameter, nil
@@ -267,7 +267,7 @@ func describe(arguments tool.Arguments, subject string) tool.CallRendering {
 	rendering := tool.CallRendering{}
 	var values []string
 
-	for _, parameter := range arguments.Schema() {
+	for _, parameter := range arguments.GetSchema() {
 		isIntent := parameter.Name == tool.IntentName && parameter.Type == tool.TypeString
 		isCommand := parameter.Name == "command" && parameter.Type == tool.TypeString
 		if isIntent || isCommand {
@@ -279,7 +279,7 @@ func describe(arguments tool.Arguments, subject string) tool.CallRendering {
 			}
 			text := arguments.GetString(parameter.Name)
 			if isIntent {
-				rendering.Intent = tool.SpokenIntent(text)
+				rendering.Intent = tool.FormatSpokenIntent(text)
 			} else {
 				rendering.Continuation = []tool.CallRendering{bash.DescribeCommand(text)}
 			}
@@ -303,10 +303,10 @@ func describe(arguments tool.Arguments, subject string) tool.CallRendering {
 	}
 
 	if subject == "" {
-		rendering.Subject = strutil.FirstLine(strings.Join(values, " "))
+		rendering.Subject = strutil.GetFirstLine(strings.Join(values, " "))
 	} else {
-		rendering.Subject = strutil.FirstLine(arguments.GetText(subject))
-		rendering.Qualifier = strutil.FirstLine(strings.Join(values, " "))
+		rendering.Subject = strutil.GetFirstLine(arguments.GetText(subject))
+		rendering.Qualifier = strutil.GetFirstLine(strings.Join(values, " "))
 	}
 	if len(rendering.Continuation) > 0 {
 		for _, text := range []string{rendering.Subject, rendering.Qualifier} {
@@ -352,7 +352,7 @@ func run(
 		Line:        append([]string{executable}, declaration.Command[1:]...),
 		Arguments:   arguments,
 		Directory:   options.Workspace,
-		Environment: environment(os.Environ(), declaration.Name, options),
+		Environment: buildEnvironment(os.Environ(), declaration.Name, options),
 		TimeLimit:   timeLimit,
 		Sketch:      callSketch,
 	}
@@ -366,7 +366,7 @@ func run(
 
 func refuse(declaration Declaration, options Options) error {
 	if declaration.Group != "" && (options.IsGroupAllowed == nil || !options.IsGroupAllowed(declaration.Group)) {
-		return groupWithheld(declaration)
+		return buildGroupWithheldError(declaration)
 	}
 	if declaration.Check != nil {
 		return declaration.Check()
@@ -374,12 +374,12 @@ func refuse(declaration Declaration, options Options) error {
 	return nil
 }
 
-func groupWithheld(declaration Declaration) error {
-	return tool.Refused(declaration.Name + " tool not granted").
+func buildGroupWithheldError(declaration Declaration) error {
+	return tool.BuildRefusal(declaration.Name + " tool not granted").
 		Guide("The user can grant it with ctrl+x " + declaration.Group + ".")
 }
 
-func environment(inheritedEnvironment []string, name string, options Options) []string {
+func buildEnvironment(inheritedEnvironment []string, name string, options Options) []string {
 	result := slices.DeleteFunc(slices.Clone(inheritedEnvironment), func(entry string) bool {
 		return strings.HasPrefix(entry, scratchVariable+"=") ||
 			strings.HasPrefix(entry, sessionVariable+"=") ||

@@ -137,14 +137,14 @@ func Bind() *Input {
 	parsedFlags.IsSessionPicker = isSessionPicker
 	parsedFlags.IsModelPicker = isModelPicker
 	hasLeadingStdinMarker := len(parsedFlags.Message) > 0 && parsedFlags.Message[0] == stdinMarker
-	parsedFlags.Message = promptWithoutOptionTerminator(parsedFlags.Message)
+	parsedFlags.Message = stripOptionTerminator(parsedFlags.Message)
 	return &Input{inputFlags: *parsedFlags, hasLeadingStdinMarker: hasLeadingStdinMarker}
 }
 
 var shortOption = regexp.MustCompile(`(?m)^\s+-([A-Za-z]), --[a-z-]+( \[?<)?`)
 
 func splitShortFlagGroups(arguments []string) []string {
-	withoutValue, withOptionalValue := shortFlagsByValue()
+	withoutValue, withOptionalValue := groupShortFlagsByValue()
 	split := []string{arguments[0]}
 	for index, argument := range arguments[1:] {
 		if argument == optionTerminator {
@@ -184,7 +184,7 @@ func splitShortFlagGroups(arguments []string) []string {
 	return split
 }
 
-func shortFlagsByValue() (string, string) {
+func groupShortFlagsByValue() (string, string) {
 	var withoutValue, withOptionalValue strings.Builder
 	for _, match := range shortOption.FindAllStringSubmatch(usage, -1) {
 		switch match[2] {
@@ -198,7 +198,7 @@ func shortFlagsByValue() (string, string) {
 	return withoutValue.String(), withOptionalValue.String()
 }
 
-func promptWithoutOptionTerminator(words []string) []string {
+func stripOptionTerminator(words []string) []string {
 	index := slices.Index(words, optionTerminator)
 	if index == -1 {
 		return words
@@ -207,11 +207,11 @@ func promptWithoutOptionTerminator(words []string) []string {
 	return slices.Delete(words, index, index+1)
 }
 
-func (self Options) Resuming() bool {
+func (self Options) IsResuming() bool {
 	return self.Session != ""
 }
 
-func (self Options) StartingFromSession() bool {
+func (self Options) IsStartingFromSession() bool {
 	return self.SourceSession != ""
 }
 
@@ -255,7 +255,7 @@ func (self Input) Parse(
 	if len(customGroupFlags) > 0 {
 		allowedGroups = customGroupFlags[0]
 	}
-	if options.Resuming() {
+	if options.IsResuming() {
 		allowedGroups = "abcdefghijklmnopqrstuvwxyz"
 	}
 	grantedCaps, grantedGroups, err := caps.ParseWithGroups(capFlags, allowedGroups)
@@ -266,7 +266,7 @@ func (self Input) Parse(
 	options.GroupFlags = grantedGroups
 	options.WereCapsChosen = self.Caps != ""
 
-	if options.Resuming() && options.StartingFromSession() {
+	if options.IsResuming() && options.IsStartingFromSession() {
 		return options, errors.New("a conversation cannot be resumed while another session supplies its context")
 	}
 
@@ -275,11 +275,11 @@ func (self Input) Parse(
 
 func RefuseConfinedCaps(flags string) error {
 	for _, flag := range flags {
-		if knownCap, isBuiltIn := caps.Named(string(flag)); isBuiltIn && caps.Unconfined().Has(knownCap) {
+		if knownCap, isBuiltIn := caps.FindByFlag(string(flag)); isBuiltIn && caps.GetUnconfined().Has(knownCap) {
 			return fmt.Errorf(
 				"--yolo leaves %s always on, so --caps takes only %s and custom tool groups (got %q)",
-				caps.Unconfined().Flags(),
-				(caps.All() &^ caps.Unconfined()).Flags(),
+				caps.GetUnconfined().FormatFlags(),
+				(caps.GetAll() &^ caps.GetUnconfined()).FormatFlags(),
 				flags,
 			)
 		}
@@ -366,7 +366,7 @@ func takeSettings(arguments []string) ([]string, []string) {
 		if argument == optionTerminator {
 			return settings, append(rest, arguments[index:]...)
 		}
-		if setting, width := settingAt(arguments[index:]); width > 0 {
+		if setting, width := parseSetting(arguments[index:]); width > 0 {
 			settings = append(settings, setting)
 			index += width - 1
 			continue
@@ -384,10 +384,10 @@ func takeSettings(arguments []string) ([]string, []string) {
 	return settings, rest
 }
 
-func LeadingSettings(arguments []string) ([]string, []string) {
+func SplitLeadingSettings(arguments []string) ([]string, []string) {
 	var settings []string
 	for {
-		setting, width := settingAt(arguments)
+		setting, width := parseSetting(arguments)
 		if width == 0 {
 			return settings, arguments
 		}
@@ -396,7 +396,7 @@ func LeadingSettings(arguments []string) ([]string, []string) {
 	}
 }
 
-func settingAt(arguments []string) (string, int) {
+func parseSetting(arguments []string) (string, int) {
 	if len(arguments) == 0 {
 		return "", 0
 	}
@@ -422,7 +422,7 @@ var (
 	optionalValuedOptions = []string{"-m", "--model", "-r", "--resume"}
 )
 
-func OptionDescription(name string) string {
+func FindOptionDescription(name string) string {
 	for line := range strings.SplitSeq(usage, "\n") {
 		names, description, hasDescription := strings.Cut(strings.TrimSpace(line), "  ")
 		if !hasDescription {

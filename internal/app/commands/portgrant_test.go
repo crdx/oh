@@ -24,7 +24,7 @@ func fixturePortGrants() (Forwards, *[]uint16) {
 			return agent.Event{Kind: portgrant.ForwardChange, Name: "revoked"}, nil
 		},
 		GetCurrent: func() []uint16 { return slices.Clone(current) },
-		GetURL:     func(port uint16) string { return portgrant.URL("127.9.9.9", port) },
+		GetURL:     func(port uint16) string { return portgrant.FormatURL("127.9.9.9", port) },
 	}
 	return ports, &current
 }

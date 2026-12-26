@@ -30,7 +30,7 @@ func newDrawer() *recordingDrawer {
 }
 
 func renderWithDrawer(markdown string, drawer PictureDrawer) []string {
-	return width.Texts(RenderWith(markdown, Options{Columns: 40, Pictures: drawer}))
+	return width.ListTexts(RenderWith(markdown, Options{Columns: 40, Pictures: drawer}))
 }
 
 func TestAPictureOfItsOwnIsDrawnWhereItIsNamed(t *testing.T) {
@@ -54,15 +54,15 @@ func TestAPictureThatCannotBeDrawnKeepsItsWrittenForm(t *testing.T) {
 	rows := renderWithDrawer("![a chart](/pictures/chart.png)", drawer)
 
 	joined := strings.Join(rows, "\n")
-	if !strings.Contains(style.Plain(joined), "/pictures/chart.png") {
+	if !strings.Contains(style.Strip(joined), "/pictures/chart.png") {
 		t.Errorf("drew %q, want the path written out", joined)
 	}
 }
 
 func TestAPictureIsLeftAloneWhereNoDrawerIsGiven(t *testing.T) {
-	rows := width.Texts(RenderWith("![a chart](/pictures/chart.png)", Options{Columns: 40}))
+	rows := width.ListTexts(RenderWith("![a chart](/pictures/chart.png)", Options{Columns: 40}))
 
-	if !strings.Contains(style.Plain(strings.Join(rows, "\n")), "/pictures/chart.png") {
+	if !strings.Contains(style.Strip(strings.Join(rows, "\n")), "/pictures/chart.png") {
 		t.Errorf("drew %q, want the path written out", rows)
 	}
 }
@@ -120,7 +120,7 @@ func TestAnIncrementalAnswerDrawsAPictureOnlyOnceItIsWhole(t *testing.T) {
 
 	var rows []string
 	for at := 1; at <= len(source); at++ {
-		rows = width.Texts(renderer.RenderWith(source[:at], options))
+		rows = width.ListTexts(renderer.RenderWith(source[:at], options))
 		if slices.Contains(rows, "<picture row 1>") && at < strings.Index(source, ")")+1 {
 			t.Fatalf("byte %d drew a picture before its address was whole", at)
 		}
@@ -129,7 +129,7 @@ func TestAnIncrementalAnswerDrawsAPictureOnlyOnceItIsWhole(t *testing.T) {
 	if !slices.Contains(rows, "<picture row 1>") {
 		t.Errorf("drew %q, want the picture", rows)
 	}
-	if want := width.Texts(RenderWith(source, options)); !slices.Equal(rows, want) {
+	if want := width.ListTexts(RenderWith(source, options)); !slices.Equal(rows, want) {
 		t.Errorf("streamed %q, want the same as %q", rows, want)
 	}
 }

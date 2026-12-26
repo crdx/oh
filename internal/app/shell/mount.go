@@ -54,9 +54,9 @@ func NewPathAccessForMode(files *file.Root, mode *caps.Mode, paths Paths, isYolo
 	}
 	files.SetAccessRefusal(denials.Refuse)
 	files.SetDeniedPaths(paths.Deny)
-	files.SetGitWriteAllowed(func() bool { return mode.Current().Has(caps.Git) })
+	files.SetGitWriteAllowed(func() bool { return mode.GetCurrent().Has(caps.Git) })
 	files.SetGitOnly(func() bool {
-		current := mode.Current()
+		current := mode.GetCurrent()
 		return current.Has(caps.Git) && !current.Has(caps.Write)
 	})
 
@@ -71,9 +71,9 @@ func NewPathAccessForMode(files *file.Root, mode *caps.Mode, paths Paths, isYolo
 		temporaryAccess:  make(map[string]Access),
 		denials:          denials,
 	}
-	files.SetWriteGrant(access.workspaceWriteGrantAllows)
+	files.SetWriteGrant(access.doesWorkspaceWriteGrantAllow)
 
-	for _, path := range implicitReadablePaths(files.Name(), paths.Write) {
+	for _, path := range listImplicitReadablePaths(files.GetName(), paths.Write) {
 		baselineMount, err := access.openBaselineMountedPath(path)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
@@ -87,7 +87,7 @@ func NewPathAccessForMode(files *file.Root, mode *caps.Mode, paths Paths, isYolo
 		access.install(path, baselineMount)
 	}
 
-	for _, grant := range paths.ConfiguredGrants() {
+	for _, grant := range paths.ListConfiguredGrants() {
 		configuredPathMount, err := access.openMountedPath(grant.Path, grant.Access)
 		if err != nil {
 			access.Close()
@@ -114,7 +114,7 @@ func (self *PathAccess) MountHomeMappings(homeDirectory string) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	for _, source := range self.configuredPaths.Home {
-		relative, isBelow := HomeRelativePath(source)
+		relative, isBelow := ResolveHomeRelativePath(source)
 		if !isBelow {
 			continue
 		}
@@ -151,7 +151,7 @@ func (self *PathAccess) Grant(path string, access Access) (bool, error) {
 	}
 
 	mountAccess := access
-	for _, configuredGrant := range self.configuredPaths.ConfiguredGrants() {
+	for _, configuredGrant := range self.configuredPaths.ListConfiguredGrants() {
 		if configuredGrant.Path == path {
 			mountAccess |= configuredGrant.Access
 		}
@@ -191,16 +191,16 @@ func (self *PathAccess) Close() {
 	self.roots = nil
 }
 
-func (self *PathAccess) workspaceWriteGrantAllows(name string) bool {
+func (self *PathAccess) doesWorkspaceWriteGrantAllow(name string) bool {
 	if !filepath.IsLocal(name) {
 		return false
 	}
-	requestedPath := pathutil.Canonicalise(filepath.Join(self.files.Name(), name))
+	requestedPath := pathutil.Canonicalise(filepath.Join(self.files.GetName(), name))
 
 	self.mutex.RLock()
 	defer self.mutex.RUnlock()
 	for _, path := range self.configuredPaths.Write {
-		if _, isCovered := pathutil.RelativeTo(pathutil.Canonicalise(path), requestedPath); isCovered {
+		if _, isCovered := pathutil.ResolveRelativeTo(pathutil.Canonicalise(path), requestedPath); isCovered {
 			return true
 		}
 	}
@@ -208,7 +208,7 @@ func (self *PathAccess) workspaceWriteGrantAllows(name string) bool {
 		if !access.Has(WriteAccess) {
 			continue
 		}
-		if _, isCovered := pathutil.RelativeTo(pathutil.Canonicalise(path), requestedPath); isCovered {
+		if _, isCovered := pathutil.ResolveRelativeTo(pathutil.Canonicalise(path), requestedPath); isCovered {
 			return true
 		}
 	}
@@ -232,7 +232,7 @@ func (self *PathAccess) getPaths() (Paths, []string) {
 		if !slices.Contains(paths.Exec, directory) {
 			paths.Exec = append(paths.Exec, directory)
 		}
-		if !pathsContain(self.configuredPaths, directory) {
+		if !doPathsContain(self.configuredPaths, directory) {
 			optionalPaths = append(optionalPaths, directory)
 		}
 	}
@@ -245,7 +245,7 @@ func (self *PathAccess) getPaths() (Paths, []string) {
 			paths.Read = append(paths.Read, path)
 		}
 		paths.Exec = append(paths.Exec, path)
-		if !pathsContain(self.configuredPaths, path) && !slices.Contains(optionalPaths, path) {
+		if !doPathsContain(self.configuredPaths, path) && !slices.Contains(optionalPaths, path) {
 			optionalPaths = append(optionalPaths, path)
 		}
 	}
@@ -326,7 +326,7 @@ func clonePaths(paths Paths) Paths {
 	}
 }
 
-func pathsContain(paths Paths, path string) bool {
+func doPathsContain(paths Paths, path string) bool {
 	return slices.Contains(paths.Read, path) ||
 		slices.Contains(paths.Write, path) ||
 		slices.Contains(paths.Exec, path) ||
@@ -385,7 +385,7 @@ func reportContainment(warnings io.Writer, pair containment) {
 			if above == below {
 				continue
 			}
-			if _, isBelow := pathutil.RelativeTo(above, below); !isBelow {
+			if _, isBelow := pathutil.ResolveRelativeTo(above, below); !isBelow {
 				continue
 			}
 
@@ -457,14 +457,14 @@ func PreparePathsForMode(paths Paths, warnings io.Writer, isYolo bool) (Paths, e
 	return filteredPaths, nil
 }
 
-func implicitReadablePaths(workspaceDir string, writableRoots []string) []string {
+func listImplicitReadablePaths(workspaceDir string, writableRoots []string) []string {
 	workspaceRoot := pathutil.Canonicalise(workspaceDir)
 	seen := make(map[string]struct{})
 	var paths []string
 
-	for _, path := range slices.Concat(sandbox.BaselineReadablePaths(), execPaths(workspaceDir, writableRoots...)) {
+	for _, path := range slices.Concat(sandbox.ListBaselineReadablePaths(), listExecPaths(workspaceDir, writableRoots...)) {
 		canonicalPath := pathutil.Canonicalise(path)
-		if _, isWorkspacePath := pathutil.RelativeTo(workspaceRoot, canonicalPath); isWorkspacePath {
+		if _, isWorkspacePath := pathutil.ResolveRelativeTo(workspaceRoot, canonicalPath); isWorkspacePath {
 			continue
 		}
 		if _, wasSeen := seen[canonicalPath]; wasSeen {
@@ -477,7 +477,7 @@ func implicitReadablePaths(workspaceDir string, writableRoots []string) []string
 	return paths
 }
 
-func (self Paths) ConfiguredGrants() []PathGrant {
+func (self Paths) ListConfiguredGrants() []PathGrant {
 	accessByPath := make(map[string]Access, len(self.Read)+len(self.Write)+len(self.Exec))
 	for _, list := range []struct {
 		paths  []string
@@ -518,8 +518,8 @@ func newMountedRoot(mode *caps.Mode, mount configuredMount, access Access) *file
 
 func RefuseHostTmpPath(path string) error {
 	resolvedPath := pathutil.Canonicalise(path)
-	_, isSpellingInTmp := pathutil.RelativeTo(sandbox.TmpDir, path)
-	_, isTargetInTmp := pathutil.RelativeTo(sandbox.TmpDir, resolvedPath)
+	_, isSpellingInTmp := pathutil.ResolveRelativeTo(sandbox.TmpDir, path)
+	_, isTargetInTmp := pathutil.ResolveRelativeTo(sandbox.TmpDir, resolvedPath)
 	if !isSpellingInTmp && !isTargetInTmp {
 		return nil
 	}

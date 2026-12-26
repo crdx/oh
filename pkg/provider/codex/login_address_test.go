@@ -53,7 +53,7 @@ func TestALoginPresentsWhereToAuthoriseAndTakesTheCallback(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	stored, err := auth.Load(CredentialsPath())
+	stored, err := auth.Load(GetCredentialsPath())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +95,7 @@ func TestALoginDeniedAtTheCallbackSaysSoAndStoresNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := os.Stat(CredentialsPath()); !os.IsNotExist(err) {
+	if _, err := os.Stat(GetCredentialsPath()); !os.IsNotExist(err) {
 		t.Errorf("credentials were stored after a denied login: %v", err)
 	}
 }

@@ -44,17 +44,17 @@ func TestLeadingSpacesStayLiteralAtStartupAndInPlainMode(t *testing.T) {
 					self.acceptPrintedMessage(history, message)
 				} else {
 					self.acceptInitialInput(inputLine, history, message)
-					for report := range self.currentTurn.Events() {
-						self.takeTurn(report)
+					for report := range self.currentTurn.GetEvents() {
+						self.onTurn(report)
 					}
-					self.finish()
+					self.onTurnEnd()
 				}
 				if wasCommandRun || !hasUserMessage(self.recordedEvents, message[1:]) {
 					t.Errorf("%q was dispatched or changed instead of sent literally", message)
 				}
 				recalled := edit.NewInput(history)
 				recalled.Apply(key.Key{Code: key.Up}, false)
-				if got := recalled.Text(); got != message {
+				if got := recalled.GetText(); got != message {
 					t.Errorf("history recalled %q, want %q", got, message)
 				}
 			})
@@ -72,13 +72,13 @@ func TestAltEnterRejectsAnUnknownSlashCommandInsteadOfSendingIt(t *testing.T) {
 	inputLine.SetText("/unknown")
 
 	self.apply(inputLine, history, key.Key{Code: key.Enter, Mod: key.Alt})
-	if self.currentTurn.Cancelled() || self.currentTurn.HasInterjections() {
+	if self.currentTurn.IsCancelled() || self.currentTurn.HasInterjections() {
 		t.Error("the unknown slash command interrupted or entered the model queue")
 	}
-	if got := inputLine.Text(); got != "/unknown" {
+	if got := inputLine.GetText(); got != "/unknown" {
 		t.Errorf("the rejected command left input %q", got)
 	}
-	if got := self.feedback.Message().Text; got != "Command not found: /unknown (prepend a space to send)" {
+	if got := self.feedback.GetMessage().Text; got != "Command not found: /unknown (prepend a space to send)" {
 		t.Errorf("got feedback %q", got)
 	}
 }
@@ -140,16 +140,16 @@ func TestAltEnterRunsAHostCommandWithoutInterruptingTheTurn(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("alt+enter did not run the host command")
 	}
-	if self.currentTurn.Cancelled() {
+	if self.currentTurn.IsCancelled() {
 		t.Error("alt+enter interrupted the running turn")
 	}
-	if got := inputLine.Text(); got != "" {
+	if got := inputLine.GetText(); got != "" {
 		t.Errorf("input still holds %q", got)
 	}
 
 	held.finishes <- hostcommand.Result{Command: "echo hello", Output: "hello\n"}
 	endHeldHostCommand(t, self)
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Error("the command ended the model turn")
 	}
 }

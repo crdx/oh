@@ -82,7 +82,7 @@ func TestAReplyOpensTheQuotedAnswerWithTheCursorBeneathIt(t *testing.T) {
 			if want := (editor.Position{Line: 5, Column: 1, ByteColumn: 1}); start.launch.Position != want {
 				t.Errorf("got %+v, want the empty line beneath the quote", start.launch.Position)
 			}
-			if got := rig.input.Text(); got != "" {
+			if got := rig.input.GetText(); got != "" {
 				t.Errorf("got the input %q while the reply was out being edited", got)
 			}
 
@@ -90,7 +90,7 @@ func TestAReplyOpensTheQuotedAnswerWithTheCursorBeneathIt(t *testing.T) {
 			rig.writeDraft(start, reply)
 			rig.finish(nil)
 
-			if got := rig.input.Text(); got != strings.TrimRight(reply, "\n") {
+			if got := rig.input.GetText(); got != strings.TrimRight(reply, "\n") {
 				t.Errorf("got the input %q, want the reply", got)
 			}
 			rig.requireDraftGone(start)
@@ -106,7 +106,7 @@ func TestAReplyLeftUntouchedLeavesTheInputEmpty(t *testing.T) {
 	rig.writeDraft(start, strings.TrimRight(quotedAnswer, "\n")+"\n")
 	rig.finish(nil)
 
-	if got := rig.input.Text(); got != "" {
+	if got := rig.input.GetText(); got != "" {
 		t.Errorf("got the input %q, want nothing for a reply nobody wrote", got)
 	}
 	rig.requireDraftGone(start)
@@ -120,7 +120,7 @@ func TestAReplyAbandonedInATerminalEditorLeavesTheInputEmpty(t *testing.T) {
 	rig.writeDraft(start, "half a reply")
 	rig.finish(errEditorExitedBad)
 
-	if got := rig.input.Text(); got != "" {
+	if got := rig.input.GetText(); got != "" {
 		t.Errorf("got the input %q, want nothing from an editor that failed", got)
 	}
 	rig.requireDraftGone(start)
@@ -157,11 +157,11 @@ func TestAReplyIsRefusedWhenNoAnswerHasArrived(t *testing.T) {
 	rig.typeText("/reply")
 	rig.press(key.Key{Code: key.Enter})
 
-	shown := style.Plain(strings.Join(rig.app.feedback.Render(replayColumns, rig.app.getNow()), "\n"))
+	shown := style.Strip(strings.Join(rig.app.feedback.Render(replayColumns, rig.app.getNow()), "\n"))
 	if !strings.Contains(shown, "/reply: No model message has been received yet") {
 		t.Errorf("got status %q, want the missing answer named", shown)
 	}
-	if got := rig.input.Text(); got != "/reply" {
+	if got := rig.input.GetText(); got != "/reply" {
 		t.Errorf("got the input %q, want the command kept", got)
 	}
 }
@@ -173,7 +173,7 @@ const goldenAnswer = "Two options stand out.\n\n" +
 	"Which do you prefer?"
 
 func TestGoldenReplyingToTheLastAnswer(t *testing.T) {
-	replied := func(command editor.Command, columns int, write func(*editingRig, editorStart), failure error) func() string {
+	reply := func(command editor.Command, columns int, write func(*editingRig, editorStart), failure error) func() string {
 		return func() string {
 			rig := newEditingRigOfWidth(t, command, "", columns)
 			rig.withReplyCommands()
@@ -189,11 +189,11 @@ func TestGoldenReplyingToTheLastAnswer(t *testing.T) {
 			return rig.drawn.String()
 		}
 	}
-	answered := func(rig *editingRig, start editorStart) {
+	writeAnswer := func(rig *editingRig, start editorStart) {
 		rig.writeDraft(start, strings.Replace(quoteOf(t, start), "> - Drop it.\n", "> - Drop it.\n\nDrop it, the memory matters more.\n\n", 1)+"Thanks.\n")
 	}
-	untouched := func(*editingRig, editorStart) {}
-	pressed := func(draft string) func() string {
+	leaveUntouched := func(*editingRig, editorStart) {}
+	pressReply := func(draft string) func() string {
 		return func() string {
 			rig := newEditingRig(t, terminalEditor, draft)
 			rig.withReplyCommands()
@@ -206,7 +206,7 @@ func TestGoldenReplyingToTheLastAnswer(t *testing.T) {
 			return rig.drawn.String()
 		}
 	}
-	awaited := func(columns int) func() string {
+	awaitReply := func(columns int) func() string {
 		return func() string {
 			rig := newEditingRigOfWidth(t, graphicalEditor, "", columns)
 			rig.withReplyCommands()
@@ -221,14 +221,14 @@ func TestGoldenReplyingToTheLastAnswer(t *testing.T) {
 	}
 
 	passes := map[string]func() string{
-		"a terminal editor takes the reply":                    replied(terminalEditor, replayColumns, answered, nil),
-		"a terminal editor takes the reply on a narrow screen": replied(terminalEditor, narrowColumns, answered, nil),
-		"a terminal editor leaves the reply untouched":         replied(terminalEditor, replayColumns, untouched, nil),
-		"a terminal editor that fails drops the reply":         replied(terminalEditor, replayColumns, answered, errors.New("vim: exit status 1")),
-		"a graphical editor takes the reply":                   replied(graphicalEditor, replayColumns, answered, nil),
-		"a graphical editor leaves the reply untouched":        replied(graphicalEditor, replayColumns, untouched, nil),
-		"a graphical editor is awaited":                        awaited(replayColumns),
-		"a graphical editor is awaited on a narrow screen":     awaited(narrowColumns),
+		"a terminal editor takes the reply":                    reply(terminalEditor, replayColumns, writeAnswer, nil),
+		"a terminal editor takes the reply on a narrow screen": reply(terminalEditor, narrowColumns, writeAnswer, nil),
+		"a terminal editor leaves the reply untouched":         reply(terminalEditor, replayColumns, leaveUntouched, nil),
+		"a terminal editor that fails drops the reply":         reply(terminalEditor, replayColumns, writeAnswer, errors.New("vim: exit status 1")),
+		"a graphical editor takes the reply":                   reply(graphicalEditor, replayColumns, writeAnswer, nil),
+		"a graphical editor leaves the reply untouched":        reply(graphicalEditor, replayColumns, leaveUntouched, nil),
+		"a graphical editor is awaited":                        awaitReply(replayColumns),
+		"a graphical editor is awaited on a narrow screen":     awaitReply(narrowColumns),
 		"a graphical editor is abandoned": func() string {
 			rig := newEditingRig(t, graphicalEditor, "")
 			rig.withReplyCommands()
@@ -270,8 +270,8 @@ func TestGoldenReplyingToTheLastAnswer(t *testing.T) {
 			rig.press(key.Key{Code: key.Enter})
 			return rig.drawn.String()
 		},
-		"ctrl+. takes the reply":                     pressed(""),
-		"ctrl+. carries the draft beneath the quote": pressed("my own draft"),
+		"ctrl+. takes the reply":                     pressReply(""),
+		"ctrl+. carries the draft beneath the quote": pressReply("my own draft"),
 		"ctrl+. with nothing answered yet": func() string {
 			rig := newEditingRig(t, terminalEditor, "my own draft")
 			rig.withReplyCommands()
@@ -281,7 +281,7 @@ func TestGoldenReplyingToTheLastAnswer(t *testing.T) {
 	}
 
 	compareWithGolden(t, "editing-reply", ".ansi", passes)
-	compareWithGolden(t, "editing-reply", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "editing-reply", ".screen", showPasses(t, passes))
 }
 
 func quoteOf(t *testing.T, start editorStart) string {
@@ -310,7 +310,7 @@ func TestControlDotRepliesAsTheCommandDoes(t *testing.T) {
 	rig.writeDraft(start, quotedAnswer+"Agreed.\n")
 	rig.finish(nil)
 
-	if got := rig.input.Text(); got != quotedAnswer+"Agreed." {
+	if got := rig.input.GetText(); got != quotedAnswer+"Agreed." {
 		t.Errorf("got the input %q, want the reply", got)
 	}
 	rig.requireDraftGone(start)
@@ -333,11 +333,11 @@ func TestControlDotCarriesTheDraftBeneathTheQuoteWithItsCursor(t *testing.T) {
 	}
 	rig.finish(nil)
 
-	if got := rig.input.Text(); got != "half a thought" {
+	if got := rig.input.GetText(); got != "half a thought" {
 		t.Errorf("got the input %q, want the draft kept for a reply nobody wrote", got)
 	}
 	rig.typeText("X")
-	if got := rig.input.Text(); got != "half a thougXht" {
+	if got := rig.input.GetText(); got != "half a thougXht" {
 		t.Errorf("got the input %q, want the cursor where it stood", got)
 	}
 	rig.requireDraftGone(start)
@@ -364,11 +364,11 @@ func TestControlDotSaysWhyItCannotReply(t *testing.T) {
 
 			rig.press(ctrlDot)
 
-			shown := style.Plain(strings.Join(rig.app.feedback.Render(replayColumns, rig.app.getNow()), "\n"))
+			shown := style.Strip(strings.Join(rig.app.feedback.Render(replayColumns, rig.app.getNow()), "\n"))
 			if !strings.Contains(strings.Join(strings.Fields(shown), " "), test.want) {
 				t.Errorf("got status %q, want %q", shown, test.want)
 			}
-			if got := rig.input.Text(); got != "draft" {
+			if got := rig.input.GetText(); got != "draft" {
 				t.Errorf("got the input %q, want the draft kept", got)
 			}
 		})

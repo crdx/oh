@@ -26,7 +26,7 @@ func TestSessionListingsDoNotNeedTheDataLayoutLock(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		_ = writer.Close()
 		t.Fatal(err)
 	}
@@ -40,10 +40,10 @@ func TestSessionListingsDoNotNeedTheDataLayoutLock(t *testing.T) {
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if code := Run([]string{"sessions", "--delete", writer.Name()}, nil); code != 1 {
+	if code := Run([]string{"sessions", "--delete", writer.GetName()}, nil); code != 1 {
 		t.Errorf("session deletion exited with %d, want 1", code)
 	}
-	if !session.Exists(directory, writer.Name()) {
+	if !session.Exists(directory, writer.GetName()) {
 		t.Error("the session was deleted without checking the data layout")
 	}
 }

@@ -14,7 +14,7 @@ type mutableBlock struct {
 	text string
 }
 
-func (self *mutableBlock) Rows(_ int) []string {
+func (self *mutableBlock) RenderRows(_ int) []string {
 	return []string{self.text}
 }
 
@@ -101,7 +101,7 @@ func TestANoticeBlockStaysItsOwnBesideALaterLine(t *testing.T) {
 	block := &mutableBlock{text: "unsent"}
 
 	handle := screen.OpenPanel(block)
-	screen.Line("the umwelt said something")
+	screen.DrawLine("the umwelt said something")
 
 	block.text = "submitted"
 	if !screen.RefreshBlock(handle) {
@@ -118,7 +118,7 @@ func TestANoticeBlockStaysItsOwnBesideALaterLine(t *testing.T) {
 	}
 }
 
-func framed(rows []string, _ int) []string {
+func frameRows(rows []string, _ int) []string {
 	return slices.Concat([]string{"top"}, rows, []string{"bottom"})
 }
 
@@ -131,9 +131,9 @@ func panelRows(screen *Screen) []string {
 func TestConsecutivePanelRowsShareOneFrame(t *testing.T) {
 	screen, _ := region()
 
-	screen.Panel(textBlock{text: "first notice"}, framed)
-	screen.Panel(textBlock{text: "second notice"}, framed)
-	screen.Panel(textBlock{text: "third notice"}, framed)
+	screen.DrawPanel(textBlock{text: "first notice"}, frameRows)
+	screen.DrawPanel(textBlock{text: "second notice"}, frameRows)
+	screen.DrawPanel(textBlock{text: "third notice"}, frameRows)
 
 	if len(screen.blocks) != 1 {
 		t.Fatalf("the panel was drawn as %d blocks, want one", len(screen.blocks))
@@ -156,10 +156,10 @@ func (looseTextBlock) IsLoose() bool {
 func TestOnlyANoticeAfterALooseOneStandsApart(t *testing.T) {
 	screen, _ := region()
 
-	screen.Panel(textBlock{text: "first notice"}, framed)
-	screen.Panel(textBlock{text: "second notice"}, framed)
-	screen.Panel(looseTextBlock{textBlock{text: "third notice\nwith more"}}, framed)
-	screen.Panel(textBlock{text: "fourth notice"}, framed)
+	screen.DrawPanel(textBlock{text: "first notice"}, frameRows)
+	screen.DrawPanel(textBlock{text: "second notice"}, frameRows)
+	screen.DrawPanel(looseTextBlock{textBlock{text: "third notice\nwith more"}}, frameRows)
+	screen.DrawPanel(textBlock{text: "fourth notice"}, frameRows)
 
 	want := []string{
 		"top",
@@ -192,8 +192,8 @@ func TestAPanelOpenedBesideAToolBlockLeavesItAlone(t *testing.T) {
 	screen, _ := region()
 
 	screen.OpenTool(textBlock{text: "read notes.txt"})
-	screen.Panel(textBlock{text: "first notice"}, framed)
-	screen.Panel(textBlock{text: "second notice"}, framed)
+	screen.DrawPanel(textBlock{text: "first notice"}, frameRows)
+	screen.DrawPanel(textBlock{text: "second notice"}, frameRows)
 
 	if len(screen.blocks) != 2 {
 		t.Fatalf("the panel was drawn as %d blocks beside the tool, want two", len(screen.blocks))
@@ -208,9 +208,9 @@ func TestAPanelOpenedBesideAToolBlockLeavesItAlone(t *testing.T) {
 func TestAPanelAfterALineStartsItsOwnFrame(t *testing.T) {
 	screen, _ := region()
 
-	screen.Panel(textBlock{text: "first notice"}, framed)
-	screen.Line("the umwelt said something")
-	screen.Panel(textBlock{text: "second notice"}, framed)
+	screen.DrawPanel(textBlock{text: "first notice"}, frameRows)
+	screen.DrawLine("the umwelt said something")
+	screen.DrawPanel(textBlock{text: "second notice"}, frameRows)
 
 	want := []string{
 		"top", "first notice", "bottom",
@@ -227,12 +227,12 @@ func TestAPanelAfterALineStartsItsOwnFrame(t *testing.T) {
 func TestAPanelSealedIntoScrollbackFramesTheNextOneApart(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.Panel(textBlock{text: "first notice"}, framed)
+	screen.DrawPanel(textBlock{text: "first notice"}, frameRows)
 	screen.Seal()
-	screen.Panel(textBlock{text: "second notice"}, framed)
+	screen.DrawPanel(textBlock{text: "second notice"}, frameRows)
 	screen.Seal()
 
-	drawn := style.Plain(screenOutput.String())
+	drawn := style.Strip(screenOutput.String())
 	if count := strings.Count(drawn, "top"); count != 2 {
 		t.Errorf("the sealed panel was reopened: %d frames in %q, want two", count, drawn)
 	}
@@ -242,7 +242,7 @@ func TestDiscardingANoticeBesideALaterLineKeepsTheLine(t *testing.T) {
 	screen, screenOutput := region()
 
 	handle := screen.OpenPanel(textBlock{text: "temporary notice"})
-	screen.Line("the umwelt said something")
+	screen.DrawLine("the umwelt said something")
 
 	if !screen.DiscardBlock(handle) {
 		t.Fatal("a line drawn beside the notice left the notice undiscardable")
@@ -260,7 +260,7 @@ type rowsBlock struct {
 	rows []string
 }
 
-func (self *rowsBlock) Rows(_ int) []string {
+func (self *rowsBlock) RenderRows(_ int) []string {
 	return self.rows
 }
 
@@ -273,7 +273,7 @@ func TestARegionTallerThanTheTerminalIsWindowedToTheRoomItHas(t *testing.T) {
 		block.rows = append(block.rows, "row "+strconv.Itoa(i))
 	}
 	handle := screen.OpenPanel(block)
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	block.rows[0] = "the row that was windowed away changed"
 	screen.RefreshBlock(handle)
@@ -297,8 +297,8 @@ func TestAShortRunningCallStaysVisibleBesideATallReport(t *testing.T) {
 	for index := range report.rows {
 		report.rows[index] = "subagent report line"
 	}
-	screen.Panel(report, framed)
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawPanel(report, frameRows)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	rows := drawnTexts(screen)
 	if !slices.Contains(rows, "lookup RFC 8620 2m 4s") {
@@ -317,9 +317,9 @@ type priorityBlock struct {
 	priority []int
 }
 
-func (self priorityBlock) Rows(_ int) []string { return self.rows }
+func (self priorityBlock) RenderRows(_ int) []string { return self.rows }
 
-func (self priorityBlock) RowsWithPriority(_ int) ([]string, []int) {
+func (self priorityBlock) RenderRowsWithPriority(_ int) ([]string, []int) {
 	return self.rows, self.priority
 }
 
@@ -334,8 +334,8 @@ func TestPictureRowsCannotDisplaceOtherRunningCalls(t *testing.T) {
 	for index := range report.rows {
 		report.rows[index] = "report line"
 	}
-	screen.Panel(report, framed)
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawPanel(report, frameRows)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	rows := drawnTexts(screen)
 	for _, call := range []string{"call one", "call two"} {
@@ -352,7 +352,7 @@ func TestPictureRowsCannotDisplaceOtherRunningCalls(t *testing.T) {
 
 func TestABlankFinalCallCannotPointOutsideTheWindow(t *testing.T) {
 	screen := &Screen{columns: 40}
-	rows := width.HardRows([]string{"call one", "picture row", ""})
+	rows := width.BuildHardRows([]string{"call one", "picture row", ""})
 	visible := screen.windowBlock(rows, 1, blockSpan{group: ToolGroup, priority: []int{0, 2}})
 	if len(visible) != 1 || visible[0].Text != "call one" {
 		t.Errorf("got %v, want the nonblank call row", visible)
@@ -379,12 +379,12 @@ func TestPriorityCallRowsSurviveEveryPictureAndBlankBoundary(t *testing.T) {
 					rows = append(rows, "")
 				}
 				for room := 1; room <= 8; room++ {
-					visible := screen.windowBlock(width.HardRows(rows), room, blockSpan{group: ToolGroup, priority: priority})
+					visible := screen.windowBlock(width.BuildHardRows(rows), room, blockSpan{group: ToolGroup, priority: priority})
 					if len(visible) > room {
 						t.Errorf("%d calls, %d picture rows, %d blanks, %d-room window drew %d rows", callCount, pictureRows, trailingBlanks, room, len(visible))
 					}
 					if room > callCount {
-						shown := strings.Join(width.Texts(visible), "\n")
+						shown := strings.Join(width.ListTexts(visible), "\n")
 						for index := range callCount {
 							if !strings.Contains(shown, "call "+strconv.Itoa(index)) {
 								t.Errorf("%d calls, %d picture rows, %d blanks, %d-room window hid call %d: %q", callCount, pictureRows, trailingBlanks, room, index, shown)
@@ -399,11 +399,11 @@ func TestPriorityCallRowsSurviveEveryPictureAndBlankBoundary(t *testing.T) {
 
 func TestPriorityCallsUseSpareRoomAroundPictures(t *testing.T) {
 	screen := &Screen{columns: 40}
-	rows := width.HardRows([]string{"call one", "picture one", "picture two", "picture three", "call two"})
+	rows := width.BuildHardRows([]string{"call one", "picture one", "picture two", "picture three", "call two"})
 	visible := screen.windowPriorityRows(rows, 4, []int{0, 4})
-	texts := width.Texts(visible)
+	texts := width.ListTexts(visible)
 	for index, text := range texts {
-		texts[index] = style.Plain(text)
+		texts[index] = style.Strip(text)
 	}
 	if !slices.Equal(texts, []string{"call one", "⋮ 2 more lines", "picture three", "call two"}) {
 		t.Errorf("window drew %q, want the spare row around both calls", texts)
@@ -418,8 +418,8 @@ func TestSeveralShortCallsStayVisibleBesideATallReport(t *testing.T) {
 	for index := range report.rows {
 		report.rows[index] = "report line"
 	}
-	screen.Panel(report, framed)
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawPanel(report, frameRows)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	rows := drawnTexts(screen)
 	for _, call := range []string{"call one", "call two", "call three"} {
@@ -436,8 +436,8 @@ func TestATinyViewportPrefersTheCallOverTheReport(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 3}
 	screen.OpenTool(textBlock{text: "lookup still running"})
-	screen.Panel(&rowsBlock{rows: []string{"report one", "report two", "report three"}}, framed)
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawPanel(&rowsBlock{rows: []string{"report one", "report two", "report three"}}, frameRows)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	if !slices.Contains(drawnTexts(screen), "lookup still running") {
 		t.Errorf("running lookup vanished in a tiny window: %q", drawnTexts(screen))
@@ -448,9 +448,9 @@ func TestMoreChildrenThanRowsStillNameTheRunningCall(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 4}
 	screen.OpenTool(textBlock{text: "lookup still running"})
-	screen.Panel(textBlock{text: "first report"}, framed)
-	screen.Line("another bot message")
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawPanel(textBlock{text: "first report"}, frameRows)
+	screen.DrawLine("another bot message")
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	rows := drawnTexts(screen)
 	if !slices.Contains(rows, "lookup still running") {
@@ -468,16 +468,16 @@ func TestMoreSettledRowsThanRoomKeepEveryRunningCall(t *testing.T) {
 	screen := &Screen{writer: &strings.Builder{}, isTerminal: true, canRepaint: true, columns: 40, lines: 8}
 	screen.OpenTool(priorityBlock{rows: []string{"call one", "call two"}, priority: []int{0, 1}})
 	for index := range 30 {
-		screen.ToolRow(textBlock{text: "settled row " + strconv.Itoa(index)})
+		screen.DrawToolRow(textBlock{text: "settled row " + strconv.Itoa(index)})
 	}
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	rows := drawnTexts(screen)
 	want := []string{"call one", "call two", "settled row 27", "settled row 28", "settled row 29"}
 	if !slices.Equal(rows[:len(want)], want) {
 		t.Errorf("drew %q, want the running calls and then the newest settled rows", rows)
 	}
-	if notice := style.Plain(rows[len(want)]); !strings.HasSuffix(notice, " 27 more lines") {
+	if notice := style.Strip(rows[len(want)]); !strings.HasSuffix(notice, " 27 more lines") {
 		t.Errorf("counted the hidden settled rows as %q", notice)
 	}
 	if len(rows) > screen.lines {
@@ -489,16 +489,16 @@ func TestACrowdedRegionCountsTheCallsItHides(t *testing.T) {
 	screen := &Screen{writer: &strings.Builder{}, isTerminal: true, canRepaint: true, columns: 40, lines: 5}
 	screen.OpenTool(priorityBlock{rows: []string{"call one", "call two", "call three", "call four"}, priority: []int{0, 1, 2, 3}})
 	for index := range 4 {
-		screen.ToolRow(textBlock{text: "settled row " + strconv.Itoa(index)})
+		screen.DrawToolRow(textBlock{text: "settled row " + strconv.Itoa(index)})
 	}
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	rows := drawnTexts(screen)
 	want := []string{"call three", "call four"}
 	if !slices.Equal(rows[:len(want)], want) {
 		t.Errorf("drew %q, want the newest running calls", rows)
 	}
-	if notice := style.Plain(rows[len(want)]); !strings.Contains(notice, "4 more blocks · 6 lines") {
+	if notice := style.Strip(rows[len(want)]); !strings.Contains(notice, "4 more blocks · 6 lines") {
 		t.Errorf("counted the hidden calls and settled rows as %q", notice)
 	}
 }
@@ -517,9 +517,9 @@ func TestManyLiveChildrenAlwaysFitTheTerminal(t *testing.T) {
 				for index := range report.rows {
 					report.rows[index] = "report line"
 				}
-				screen.Panel(report, framed)
-				screen.Line("other notice")
-				screen.Footer([]string{"─", "> ", "─"}, 1, 2)
+				screen.DrawPanel(report, frameRows)
+				screen.DrawLine("other notice")
+				screen.DrawFooter([]string{"─", "> ", "─"}, 1, 2)
 				if got := len(screen.canvas.rows); got > lines {
 					t.Errorf("height %d, %d calls, %d report rows painted %d rows", lines, calls, reportLines, got)
 				}
@@ -532,10 +532,10 @@ type paddedPanel struct {
 	*rowsBlock
 }
 
-func (self paddedPanel) Rows(columns int) []string {
+func (self paddedPanel) RenderRows(columns int) []string {
 	return slices.Concat(
 		[]string{style.Note("top")},
-		self.rowsBlock.Rows(columns),
+		self.rowsBlock.RenderRows(columns),
 		[]string{style.Note(strings.Repeat(" ", columns))},
 	)
 }
@@ -553,7 +553,7 @@ func TestAWindowedPanelKeepsItsBottomPadding(t *testing.T) {
 				block.rows = append(block.rows, "line "+strconv.Itoa(i))
 			}
 			screen.OpenPanel(paddedPanel{block})
-			screen.Footer([]string{"─", "> ", "─"}, 1, 2)
+			screen.DrawFooter([]string{"─", "> ", "─"}, 1, 2)
 
 			shown := drawnTexts(screen)
 			if len(shown) > lines {
@@ -571,7 +571,7 @@ func TestATwoRowPanelWindowPrefersContentOverPadding(t *testing.T) {
 	screen := &Screen{writer: &strings.Builder{}, isTerminal: true, canRepaint: true, columns: 40, lines: 6}
 	block := &rowsBlock{rows: []string{"first", "second", "last word"}}
 	screen.OpenPanel(paddedPanel{block})
-	screen.Footer([]string{"─", "> ", "─"}, 1, 2)
+	screen.DrawFooter([]string{"─", "> ", "─"}, 1, 2)
 
 	shown := drawnTexts(screen)
 	if !strings.Contains(shown[0], "more lines") || shown[1] != "last word" {
@@ -586,10 +586,10 @@ func TestAPanelBesideAToolKeepsItsBottomPadding(t *testing.T) {
 	for i := range 20 {
 		block.rows = append(block.rows, "line "+strconv.Itoa(i))
 	}
-	screen.Panel(block, func(rows []string, columns int) []string {
+	screen.DrawPanel(block, func(rows []string, columns int) []string {
 		return slices.Concat([]string{style.Note("top")}, rows, []string{style.Note(strings.Repeat(" ", columns))})
 	})
-	screen.Footer([]string{"─", "> ", "─"}, 1, 2)
+	screen.DrawFooter([]string{"─", "> ", "─"}, 1, 2)
 
 	shown := drawnTexts(screen)
 	padding := style.Note(strings.Repeat(" ", 40))
@@ -601,18 +601,18 @@ func TestAPanelBesideAToolKeepsItsBottomPadding(t *testing.T) {
 func TestAWindowedRegionKeepsItsGroupingGap(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 8}
-	screen.DrawLinkedAnswer(width.HardRows([]string{"answer"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"answer"}))
 	screen.Seal()
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	block := &rowsBlock{}
 	for i := range 20 {
 		block.rows = append(block.rows, "row "+strconv.Itoa(i))
 	}
 	screen.OpenPanel(block)
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
-	if strings.TrimSpace(style.Plain(screen.canvas.rows[0].Text)) != "" {
+	if strings.TrimSpace(style.Strip(screen.canvas.rows[0].Text)) != "" {
 		t.Errorf("window opened with %q, want its grouping gap", screen.canvas.rows[0].Text)
 	}
 	if !strings.Contains(screen.canvas.rows[1].Text, "more lines") {
@@ -626,16 +626,16 @@ func TestAWindowedRegionKeepsItsGroupingGap(t *testing.T) {
 func TestAWindowedRegionDropsItsGroupingGapBeforeHidingEveryContentRow(t *testing.T) {
 	screenOutput := &strings.Builder{}
 	screen := &Screen{writer: screenOutput, isTerminal: true, canRepaint: true, columns: 40, lines: 4}
-	screen.DrawLinkedAnswer(width.HardRows([]string{"answer"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"answer"}))
 	screen.Seal()
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	block := &rowsBlock{}
 	for i := range 20 {
 		block.rows = append(block.rows, "row "+strconv.Itoa(i))
 	}
 	screen.OpenPanel(block)
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	if !strings.Contains(screen.canvas.rows[0].Text, "more lines") {
 		t.Errorf("window opened with %q, want it to say what it hid", screen.canvas.rows[0].Text)
@@ -654,7 +654,7 @@ func TestARegionWithRoomToDrawShowsEveryRow(t *testing.T) {
 
 	block := &rowsBlock{rows: []string{"first", "second"}}
 	handle := screen.OpenPanel(block)
-	screen.Footer([]string{"> "}, 0, 2)
+	screen.DrawFooter([]string{"> "}, 0, 2)
 
 	block.rows[0] = "first changed"
 	screen.RefreshBlock(handle)
@@ -671,7 +671,7 @@ type numberedBlock struct {
 	count  int
 }
 
-func (self numberedBlock) Rows(_ int) []string {
+func (self numberedBlock) RenderRows(_ int) []string {
 	rows := make([]string, self.count)
 	for i := range rows {
 		rows[i] = self.prefix + " row " + strconv.Itoa(i) + "."
@@ -701,7 +701,7 @@ func requireEachRowWrittenOnce(t *testing.T, drawn string, prefix string) {
 func TestAPanelTallerThanTheRoomCommitsItsSettledRows(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.Panel(numberedBlock{prefix: "report", count: tallBlockRows}, framed)
+	screen.DrawPanel(numberedBlock{prefix: "report", count: tallBlockRows}, frameRows)
 
 	requireEachRowWrittenOnce(t, screenOutput.String(), "report")
 	if strings.Contains(screenOutput.String(), "more lines") {
@@ -718,9 +718,9 @@ func TestAPanelTallerThanTheRoomCommitsItsSettledRows(t *testing.T) {
 func TestANoticeJoinsAPanelThatCommittedRows(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.Panel(numberedBlock{prefix: "report", count: tallBlockRows}, framed)
-	screen.Panel(numberedBlock{prefix: "notice", count: tallBlockRows}, framed)
-	if committed := width.Texts(screen.live.committedRows); committed[0] != "top" || slices.Contains(committed, "bottom") {
+	screen.DrawPanel(numberedBlock{prefix: "report", count: tallBlockRows}, frameRows)
+	screen.DrawPanel(numberedBlock{prefix: "notice", count: tallBlockRows}, frameRows)
+	if committed := width.ListTexts(screen.live.committedRows); committed[0] != "top" || slices.Contains(committed, "bottom") {
 		t.Errorf("committed %q, want the top of the frame and never its bottom", committed)
 	}
 	screen.Seal()
@@ -736,8 +736,8 @@ func TestANoticeJoinsAPanelThatCommittedRows(t *testing.T) {
 func TestALineBesideAPanelThatCommittedRowsDrawsNoRowTwice(t *testing.T) {
 	screen, screenOutput := region()
 
-	screen.Panel(numberedBlock{prefix: "report", count: tallBlockRows}, framed)
-	screen.Line("a line beside the panel")
+	screen.DrawPanel(numberedBlock{prefix: "report", count: tallBlockRows}, frameRows)
+	screen.DrawLine("a line beside the panel")
 	screen.Refresh()
 	screen.Seal()
 
@@ -762,7 +762,7 @@ type settledBlock struct {
 	numberedBlock
 }
 
-func (settledBlock) SettledRows(rowCount int) int {
+func (settledBlock) CountSettledRows(rowCount int) int {
 	return rowCount
 }
 

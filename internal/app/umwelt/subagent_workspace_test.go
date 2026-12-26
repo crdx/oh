@@ -71,7 +71,7 @@ func newChildWorkspaceFixture(t *testing.T, isParentUnconfined bool) childWorksp
 	t.Cleanup(func() { _ = workspace.Close() })
 	files := file.New(workspace.GetRoot(), func(string) error { return file.ErrReadOnly })
 	shell.MountScratch(files, fixture.scratch, file.NewLazy(fixture.scratch, allowWrite), false)
-	fixture.resolve = childWorkspace(childOptions{workspace: workspace, parentFiles: files, scratchParent: fixture.scratch, isParentUnconfined: isParentUnconfined})
+	fixture.resolve = buildChildWorkspaceResolver(childOptions{workspace: workspace, parentFiles: files, scratchParent: fixture.scratch, isParentUnconfined: isParentUnconfined})
 	return fixture
 }
 
@@ -131,7 +131,7 @@ func TestAChildFollowUpNeedsItsParentToReadItsWorkspaceNow(t *testing.T) {
 		parentFiles:  files,
 		parentCaps:   func() caps.Set { return caps.Read | caps.Subagents },
 	}
-	grantedChild, err := childWorkspace(options)(granted)
+	grantedChild, err := buildChildWorkspaceResolver(options)(granted)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,8 +147,8 @@ func TestAChildFollowUpNeedsItsParentToReadItsWorkspaceNow(t *testing.T) {
 		t.Cleanup(prepared.manager.Close)
 		for name, directory := range map[string]string{"frugal-otter": grantedChild, "frugal-heron": workspace.GetDir()} {
 			prepared.manager.Restore([]agent.Event{
-				subagentrecord.StartedEvent(name, "session-of-"+name, "List it", subagentrecord.Origin{Choice: choice, Workspace: directory}),
-				subagentrecord.FinishedEvent(name, subagentrecord.Done, "Listed.", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}),
+				subagentrecord.BuildStartedEvent(name, "session-of-"+name, "List it", subagentrecord.Origin{Choice: choice, Workspace: directory}),
+				subagentrecord.BuildFinishedEvent(name, subagentrecord.Done, "Listed.", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}),
 			})
 		}
 		return func(name string) string {
@@ -289,7 +289,7 @@ func TestGoldenAChildIsToldWhatItCanDo(t *testing.T) {
 				promptOptions = options[0]
 			}
 			promptOptions.sessionName, promptOptions.isParentUnconfined = goldenSessionName, isParentUnconfined
-			drawn := childPrompt(
+			drawn := buildChildPrompt(
 				promptOptions, workspace, child,
 				"/state/farm/tame-impala/subagents/tame-adder/home", brief,
 			)
@@ -331,21 +331,21 @@ func stubTool(name string) tool.Tool {
 	return tool.Implement(
 		tool.Definition{Name: name, Description: name, Schema: tool.Schema{}},
 		func(struct{}) tool.CallRendering { return tool.CallRendering{} },
-	).Plain(func(context.Context, struct{}) (string, error) { return "", nil })
+	).RunPlain(func(context.Context, struct{}) (string, error) { return "", nil })
 }
 
 func TestAFollowUpKeepsTheToolsItsChildWasFirstOffered(t *testing.T) {
 	current := []tool.Tool{stubTool("read"), stubTool("grep")}
 	frozen := store.FreezeTools([]tool.Tool{stubTool("read"), stubTool("retired")})
 
-	worker, changes, err := childAgent("prompt", unaskedProvider{}, current, subagents.Child{FrozenTools: frozen})
+	worker, changes, err := buildChildAgent("prompt", unaskedProvider{}, current, subagents.Child{FrozenTools: frozen})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !worker.IsToolEnabled("retired") {
 		t.Error("a tool the child was first offered is missing from its follow-up")
 	}
-	if _, isRunnable := worker.Tool("retired"); isRunnable {
+	if _, isRunnable := worker.FindTool("retired"); isRunnable {
 		t.Error("a retired tool can still be run")
 	}
 	if worker.IsToolEnabled("grep") {
@@ -354,11 +354,11 @@ func TestAFollowUpKeepsTheToolsItsChildWasFirstOffered(t *testing.T) {
 	if len(changes) != 1 {
 		t.Fatalf("got %d availability changes, want the retired tool announced", len(changes))
 	}
-	if notices, isSaid := toolset.AvailabilityNotice(changes[0]); !isSaid || !strings.Contains(strings.Join(notices, " "), "retired") {
+	if notices, isSaid := toolset.FormatAvailabilityNotices(changes[0]); !isSaid || !strings.Contains(strings.Join(notices, " "), "retired") {
 		t.Errorf("the child was told %q", notices)
 	}
 
-	unchanged, changes, err := childAgent("prompt", unaskedProvider{}, current, subagents.Child{FrozenTools: store.FreezeTools(current)})
+	unchanged, changes, err := buildChildAgent("prompt", unaskedProvider{}, current, subagents.Child{FrozenTools: store.FreezeTools(current)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -368,7 +368,7 @@ func TestAFollowUpKeepsTheToolsItsChildWasFirstOffered(t *testing.T) {
 	if !unchanged.IsToolEnabled("grep") {
 		t.Error("an intact tool was dropped")
 	}
-	if fresh, changes, err := childAgent("prompt", unaskedProvider{}, current, subagents.Child{}); err != nil || len(changes) != 0 {
+	if fresh, changes, err := buildChildAgent("prompt", unaskedProvider{}, current, subagents.Child{}); err != nil || len(changes) != 0 {
 		t.Errorf("a new child got %d changes, %v", len(changes), err)
 	} else if !fresh.IsToolEnabled("grep") {
 		t.Error("a new child was not offered the current tools")
@@ -376,11 +376,11 @@ func TestAFollowUpKeepsTheToolsItsChildWasFirstOffered(t *testing.T) {
 }
 
 func TestAChildsReportIsMarkedUnverifiedAndItsScratchNamedAsItsParentSeesIt(t *testing.T) {
-	confined := childScratchNote(childOptions{scratchParent: "/state/farm/tame-impala"})
+	confined := buildChildScratchNote(childOptions{scratchParent: "/state/farm/tame-impala"})
 	if note := confined("tame-adder"); note != "unverified: check what matters before relying on it; its /tmp is your /tmp/subagents/tame-adder, so read any /tmp path it reports as beneath that" {
 		t.Errorf("a confined parent was told %q", note)
 	}
-	unconfined := childScratchNote(childOptions{scratchParent: "/state/farm/tame-impala", isParentUnconfined: true})
+	unconfined := buildChildScratchNote(childOptions{scratchParent: "/state/farm/tame-impala", isParentUnconfined: true})
 	if note := unconfined("tame-adder"); note != "unverified: check what matters before relying on it; its /tmp is /state/farm/tame-impala/subagents/tame-adder, so read any /tmp path it reports as beneath that" {
 		t.Errorf("an unconfined parent was told %q", note)
 	}
@@ -395,14 +395,14 @@ func TestAChildIsGivenEveryReadablePathItsParentIsConfiguredWith(t *testing.T) {
 		Path:  []string{"/users/person/bin"},
 		Home:  []string{"/users/person/.config/git"},
 	}
-	got := childPaths(configured)
+	got := buildChildPaths(configured)
 	want := configured
 	want.Write = nil
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("a child was given %+v, want everything but the writable paths: %+v", got, want)
 	}
 	configured.Read = append(configured.Read, filepath.Join(sandbox.TmpDir, "notes"))
-	if got := childPaths(configured); !reflect.DeepEqual(got, want) {
+	if got := buildChildPaths(configured); !reflect.DeepEqual(got, want) {
 		t.Errorf("a child was given %+v, want the host's /tmp left out: %+v", got, want)
 	}
 }

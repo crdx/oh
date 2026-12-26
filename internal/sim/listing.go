@@ -21,7 +21,7 @@ var simulatedPrices = agent.TokenPrices{
 	CacheWrite: 3.75,
 }
 
-func OfferedModel(name string) agent.Model {
+func BuildOfferedModel(name string) agent.Model {
 	prices := simulatedPrices
 
 	return agent.Model{

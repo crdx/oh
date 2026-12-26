@@ -2,7 +2,7 @@ package markdown
 
 import "strings"
 
-func CodeSpan(text string) string {
+func FormatCodeSpan(text string) string {
 	longestRun := 0
 	currentRun := 0
 	for _, character := range text {

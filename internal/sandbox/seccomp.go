@@ -54,7 +54,7 @@ const (
 
 const seccompSetModeFilter = 1
 
-func blockedFamilies(isUnixSocketScoped bool) []uint32 {
+func listBlockedFamilies(isUnixSocketScoped bool) []uint32 {
 	families := []uint32{unix.AF_PACKET, unix.AF_NETLINK}
 	if !isUnixSocketScoped {
 		families = append(families, unix.AF_UNIX)
@@ -93,12 +93,12 @@ func applySeccomp(isUnixSocketScoped bool) error {
 }
 
 func buildFilter(isUnixSocketScoped bool) ([]unix.SockFilter, error) {
-	target, err := architecture()
+	target, err := resolveArchitecture()
 	if err != nil {
 		return nil, err
 	}
 
-	blockedSocketFamilies := blockedFamilies(isUnixSocketScoped)
+	blockedSocketFamilies := listBlockedFamilies(isUnixSocketScoped)
 	filter := []unix.SockFilter{
 		load(offsetArch),
 		jumpIfEqual(target.audit, 1, 0),
@@ -152,7 +152,7 @@ type target struct {
 	socket uint32
 }
 
-func architecture() (target, error) {
+func resolveArchitecture() (target, error) {
 	switch runtime.GOARCH {
 	case "amd64":
 		return target{audit: unix.AUDIT_ARCH_X86_64, socket: 41}, nil

@@ -19,7 +19,7 @@ func TestAWindowIsLabelledByHowLongItRuns(t *testing.T) {
 		{duration: 36 * time.Hour, want: "36h"},
 	} {
 		t.Run(test.want, func(t *testing.T) {
-			if got := DurationLabel(test.duration); got != test.want {
+			if got := FormatDurationLabel(test.duration); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -51,7 +51,7 @@ func TestWhatHasBeenSpentIsWeighedAgainstHowFarTheWindowHasRun(t *testing.T) {
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			if got := ExpectedPercent(test.window, at); got != test.want {
+			if got := CalculateExpectedPercent(test.window, at); got != test.want {
 				t.Errorf("got %d, want %d", got, test.want)
 			}
 		})

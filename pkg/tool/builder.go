@@ -55,12 +55,12 @@ func (self Builder[T]) Decode(decode Decoder[T]) Builder[T] {
 	return self
 }
 
-func (self Builder[T]) Revision(revision string) Builder[T] {
+func (self Builder[T]) DeclareRevision(revision string) Builder[T] {
 	self.revision = revision
 	return self
 }
 
-func (self Builder[T]) CompatibleWith(revisions ...string) Builder[T] {
+func (self Builder[T]) AcceptRevisions(revisions ...string) Builder[T] {
 	self.compatibleRevisions = make(map[string]struct{}, len(revisions))
 	for _, revision := range revisions {
 		self.compatibleRevisions[revision] = struct{}{}
@@ -88,14 +88,14 @@ func (self Builder[T]) StartsInBackground() Builder[T] {
 	return self
 }
 
-func (self Builder[T]) State(name string, restore Restorer) Builder[T] {
+func (self Builder[T]) DeclareState(name string, restore Restorer) Builder[T] {
 	self.stateName = name
 	self.restore = restore
 
 	return self
 }
 
-func (self Builder[T]) Syntax(language string) Builder[T] {
+func (self Builder[T]) DeclareSyntax(language string) Builder[T] {
 	self.emphasis = func(CallRendering) Emphasis {
 		return Emphasis{Kind: EmphasisSyntax, Value: language}
 	}
@@ -104,8 +104,8 @@ func (self Builder[T]) Syntax(language string) Builder[T] {
 	return self
 }
 
-func (self Builder[T]) SyntaxFrom(language string, source func(args T, subject string) string) Builder[T] {
-	self = self.Syntax(language)
+func (self Builder[T]) DeclareSyntaxFrom(language string, source func(args T, subject string) string) Builder[T] {
+	self = self.DeclareSyntax(language)
 	self.emphasisSource = source
 	return self
 }
@@ -146,7 +146,7 @@ func (self Builder[T]) Run(execute ResultExecutor[T]) Tool {
 	return self.build(execute)
 }
 
-func (self Builder[T]) Plain(execute Executor[T]) Tool {
+func (self Builder[T]) RunPlain(execute Executor[T]) Tool {
 	return self.Run(func(ctx context.Context, args T) (ToolCallResult, error) {
 		output, err := execute(ctx, args)
 		return ToolCallResult{Output: output}, err

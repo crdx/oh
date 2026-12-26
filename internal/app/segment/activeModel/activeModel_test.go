@@ -29,8 +29,8 @@ func ladder(t *testing.T, settings activeModel.Settings) []string {
 	}
 
 	drawn := []string{}
-	for _, rung := range fitter.Ladder(segment.Context{}) {
-		drawn = append(drawn, style.Plain(rung))
+	for _, rung := range fitter.BuildLadder(segment.Context{}) {
+		drawn = append(drawn, style.Strip(rung))
 	}
 
 	return drawn

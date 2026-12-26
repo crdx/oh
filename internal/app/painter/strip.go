@@ -44,7 +44,7 @@ func (self *plainThought) Reset() {
 	self.stable = stableTail{}
 }
 
-func (self *plainThought) Text(source string, isSettled bool) (string, string) {
+func (self *plainThought) StripText(source string, isSettled bool) (string, string) {
 	if len(source) < self.consumedBytes || !strings.HasPrefix(source, self.source[:self.consumedBytes]) {
 		self.Reset()
 	}
@@ -101,7 +101,7 @@ var (
 	}
 )
 
-func (self *plainThought) StableTail(tail string) int {
+func (self *plainThought) MeasureStableTail(tail string) int {
 	line := self.source[self.consumedBytes:]
 	previous := self.stable
 	if previous.isKnown && previous.consumedBytes == self.consumedBytes && previous.lineBytes <= len(line) &&
@@ -139,13 +139,13 @@ func (self *plainThought) measureStableTail(line string, tail string) int {
 
 	stable := len(tail)
 
-	for _, continuation := range continuationsFor(line) {
+	for _, continuation := range listContinuations(line) {
 		for _, boundary := range []lineBoundary{endOfArrival, endOfLine} {
 			text, isKept := self.peek(line+continuation, boundary)
 			if !isKept {
 				text = ""
 			}
-			stable = min(stable, commonPrefixLength(tail, text))
+			stable = min(stable, measureCommonPrefix(tail, text))
 		}
 	}
 
@@ -163,7 +163,7 @@ func (self *plainThought) measureStableTail(line string, tail string) int {
 	return stable
 }
 
-func continuationsFor(line string) []string {
+func listContinuations(line string) []string {
 	continuations := slices.Clone(everyLineContinuations)
 
 	lineText := strings.TrimLeft(line, " \t")
@@ -186,7 +186,7 @@ func isOpenAutolink(text string) bool {
 	return !strings.ContainsAny(text, " \t>")
 }
 
-func commonPrefixLength(first string, second string) int {
+func measureCommonPrefix(first string, second string) int {
 	length := 0
 	for length < len(first) && length < len(second) && first[length] == second[length] {
 		length++
@@ -216,7 +216,7 @@ func (self *plainThought) strip(line string, boundary lineBoundary) (string, boo
 
 		return line, true
 	}
-	if mark, length := openingFence(text); length > 0 {
+	if mark, length := parseOpeningFence(text); length > 0 {
 		self.fenceMark, self.fenceLength = mark, length
 		return "", false
 	}
@@ -237,12 +237,12 @@ func (self *plainThought) strip(line string, boundary lineBoundary) (string, boo
 	return marker + stripInline(text, boundary == endOfArrival), true
 }
 
-func openingFence(line string) (byte, int) {
+func parseOpeningFence(line string) (byte, int) {
 	if line == "" || (line[0] != '`' && line[0] != '~') {
 		return 0, 0
 	}
 
-	length := runLength(line, 0, line[0])
+	length := measureRun(line, 0, line[0])
 	if length < 3 {
 		return 0, 0
 	}
@@ -254,7 +254,7 @@ func openingFence(line string) (byte, int) {
 }
 
 func isClosingFence(line string, mark byte, length int) bool {
-	run := runLength(line, 0, mark)
+	run := measureRun(line, 0, mark)
 
 	return run >= length && strings.TrimRight(line[run:], " \t") == ""
 }
@@ -313,7 +313,7 @@ func stripQuote(line string) string {
 }
 
 func stripHeading(line string) string {
-	hashes := runLength(line, 0, '#')
+	hashes := measureRun(line, 0, '#')
 	if hashes == 0 || hashes > 6 {
 		return line
 	}
@@ -401,8 +401,8 @@ func stripInline(line string, isArriving bool) string {
 			at += 2
 
 		case line[at] == '`':
-			length := runLength(line, at, '`')
-			if end := closingCodeRun(line, at+length, length); end >= 0 {
+			length := measureRun(line, at, '`')
+			if end := findClosingCodeRun(line, at+length, length); end >= 0 {
 				text.WriteString(line[at+length : end])
 				at = end + length
 			} else if isArriving {
@@ -433,8 +433,8 @@ func stripInline(line string, isArriving bool) string {
 				pieces = append(pieces, inlinePiece{text: text.String()})
 				text.Reset()
 			}
-			length := runLength(line, at, line[at])
-			pieces = append(pieces, delimiterRun(line, at, length))
+			length := measureRun(line, at, line[at])
+			pieces = append(pieces, parseDelimiterRun(line, at, length))
 			at += length
 
 		case line[at] == '!' && at+1 < len(line) && line[at+1] == '[':
@@ -449,7 +449,7 @@ func stripInline(line string, isArriving bool) string {
 				text.WriteString(link.label)
 				text.WriteByte(' ')
 			}
-			text.WriteString(link.addressed())
+			text.WriteString(link.formatAddress())
 			at = link.end
 
 		case line[at] == '[':
@@ -462,7 +462,7 @@ func stripInline(line string, isArriving bool) string {
 
 			text.WriteString(link.label)
 			text.WriteByte(' ')
-			text.WriteString(link.addressed())
+			text.WriteString(link.formatAddress())
 			at = link.end
 
 		default:
@@ -493,7 +493,7 @@ func stripInline(line string, isArriving bool) string {
 	return out.String()
 }
 
-func runLength(line string, at int, mark byte) int {
+func measureRun(line string, at int, mark byte) int {
 	length := 0
 	for at+length < len(line) && line[at+length] == mark {
 		length++
@@ -502,14 +502,14 @@ func runLength(line string, at int, mark byte) int {
 	return length
 }
 
-func closingCodeRun(line string, from int, length int) int {
+func findClosingCodeRun(line string, from int, length int) int {
 	for at := from; at < len(line); {
 		if line[at] != '`' {
 			at++
 			continue
 		}
 
-		run := runLength(line, at, '`')
+		run := measureRun(line, at, '`')
 		if run == length {
 			return at
 		}
@@ -519,7 +519,7 @@ func closingCodeRun(line string, from int, length int) int {
 	return -1
 }
 
-func delimiterRun(line string, at int, length int) inlinePiece {
+func parseDelimiterRun(line string, at int, length int) inlinePiece {
 	mark := line[at]
 	before, _ := utf8.DecodeLastRuneInString(line[:at])
 	after, _ := utf8.DecodeRuneInString(line[at+length:])
@@ -580,12 +580,12 @@ type inlineLink struct {
 	end         int
 }
 
-func (self inlineLink) addressed() string {
+func (self inlineLink) formatAddress() string {
 	return "(" + self.destination + ")"
 }
 
 func parseInlineLink(line string, at int, isArriving bool) (inlineLink, bool) {
-	bracket := closingBracket(line, at)
+	bracket := findClosingBracket(line, at)
 	if bracket < 0 || bracket+1 >= len(line) || line[bracket+1] != '(' {
 		return inlineLink{}, false
 	}
@@ -675,7 +675,7 @@ func skipBlanks(line string, at int) int {
 	return at
 }
 
-func closingBracket(line string, at int) int {
+func findClosingBracket(line string, at int) int {
 	depth := 0
 	for index := at; index < len(line); index++ {
 		switch line[index] {

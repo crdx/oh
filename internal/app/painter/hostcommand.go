@@ -19,7 +19,7 @@ const hostCommandOutputIndent = "  "
 var hostCommandStopHint = fmt.Sprintf(tr.StopHint, "esc")
 
 func RenderHostCommand(command string, latestLine string, elapsedTime time.Duration, timeLimit time.Duration, columns int) []string {
-	rows := []string{runningHostCommand(command, elapsedTime, timeLimit, columns)}
+	rows := []string{renderRunningHostCommand(command, elapsedTime, timeLimit, columns)}
 
 	room := columns - width.Of(hostCommandOutputIndent)
 	if latestLine == "" || room < 1 {
@@ -30,23 +30,23 @@ func RenderHostCommand(command string, latestLine string, elapsedTime time.Durat
 }
 
 func RenderQueuedHostCommand(command string, columns int) string {
-	return style.Subtle.Over(width.Elide("⏳ "+hostCommandLabel(command).Render(), columns))
+	return style.Subtle.Over(width.Elide("⏳ "+buildHostCommandLabel(command).Render(), columns))
 }
 
-func runningHostCommand(command string, elapsedTime time.Duration, timeLimit time.Duration, columns int) string {
-	label := hostCommandLabel(command)
-	line := dynamic.RunningLine(label, elapsedTime, timeLimit, 0)
+func renderRunningHostCommand(command string, elapsedTime time.Duration, timeLimit time.Duration, columns int) string {
+	label := buildHostCommandLabel(command)
+	line := dynamic.RenderRunningLine(label, elapsedTime, timeLimit, 0)
 
-	gap := columns - style.Width(line) - style.Width(hostCommandStopHint)
+	gap := columns - style.MeasureWidth(line) - style.MeasureWidth(hostCommandStopHint)
 	if gap < 1 {
-		return dynamic.RunningLine(label, elapsedTime, timeLimit, columns)
+		return dynamic.RenderRunningLine(label, elapsedTime, timeLimit, columns)
 	}
 
 	return line + strings.Repeat(" ", gap) + style.Subtle(hostCommandStopHint)
 }
 
-func hostCommandLabel(command string) call.Label {
+func buildHostCommandLabel(command string) call.Label {
 	rendering := bash.DescribeCommand(command)
 	rendering.Subject = strutil.Flatten(rendering.Subject)
-	return call.LabelForRendering(rendering)
+	return call.BuildLabelForRendering(rendering)
 }

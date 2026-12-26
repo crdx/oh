@@ -13,12 +13,12 @@ const (
 	historicalShellFlag        = "x"
 )
 
-func subagentsBecomeACapability(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
+func convertSubagentsToCapability(lines []map[string]json.RawMessage) ([]map[string]json.RawMessage, error) {
 	if len(lines) == 0 {
 		return lines, nil
 	}
 
-	offersSubagents, err := headOffersSubagents(lines[0])
+	offersSubagents, err := doesHeadOfferSubagents(lines[0])
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func subagentsBecomeACapability(lines []map[string]json.RawMessage) ([]map[strin
 	return lines, nil
 }
 
-func headOffersSubagents(head map[string]json.RawMessage) (bool, error) {
+func doesHeadOfferSubagents(head map[string]json.RawMessage) (bool, error) {
 	if string(head["kind"]) != `"head"` {
 		return false, nil
 	}

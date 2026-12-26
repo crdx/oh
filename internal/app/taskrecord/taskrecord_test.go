@@ -12,39 +12,39 @@ import (
 )
 
 func TestACompletedRunIsRecordedAndDescribed(t *testing.T) {
-	event := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
+	event := taskrecord.BuildEndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{
 		ID:      "task-7",
 		Run:     2,
 		State:   tasks.Failed,
 		Output:  "failed output",
 		Failure: "exit status 1",
 	}})
-	notice, ok := taskrecord.EndedNotice(event)
+	notice, ok := taskrecord.FormatEndedNotice(event)
 	if !ok || !strings.Contains(notice, "task-7") || !strings.Contains(notice, "failed output") || !strings.Contains(notice, "exited 1") {
 		t.Errorf("completion notice %q, %t", notice, ok)
 	}
 }
 
 func TestASpentRespawnSaysWhyItStopped(t *testing.T) {
-	event := taskrecord.EndedEvent(tasks.Conclusion{
+	event := taskrecord.BuildEndedEvent(tasks.Conclusion{
 		Snapshot: tasks.Snapshot{ID: "watch", Run: 3, State: tasks.Done, IsRespawnLimitReached: true},
 		IsFinal:  true,
 	})
-	notice, ok := taskrecord.EndedNotice(event)
+	notice, ok := taskrecord.FormatEndedNotice(event)
 	if !ok || !strings.Contains(notice, "respawning stopped after 3 runs in a row each ended within 2s") {
 		t.Errorf("spent respawn notice %q, %t", notice, ok)
 	}
 }
 
 func TestTheFinalListingRestoresPreviousRunOutcomesAndRespawnLimit(t *testing.T) {
-	listing := taskrecord.ListingEvent([]tasks.Snapshot{{
+	listing := taskrecord.BuildListingEvent([]tasks.Snapshot{{
 		ID:                    "task-7",
 		Run:                   2,
 		State:                 tasks.Done,
 		IsRespawnLimitReached: true,
 		Previous:              []tasks.RunOutcome{{Run: 1, State: tasks.Failed, Output: "first"}},
 	}})
-	restored, ok := taskrecord.LastRecorded([]agent.Event{listing})
+	restored, ok := taskrecord.FindLastRecorded([]agent.Event{listing})
 	if !ok || len(restored) != 1 || len(restored[0].Previous) != 1 ||
 		restored[0].Previous[0].Output != "first" || !restored[0].IsRespawnLimitReached {
 		t.Errorf("restored listing %+v, %t", restored, ok)
@@ -53,16 +53,16 @@ func TestTheFinalListingRestoresPreviousRunOutcomesAndRespawnLimit(t *testing.T)
 
 func TestRecordedIDsNameEachTaskOnceAcrossEveryListing(t *testing.T) {
 	events := []agent.Event{
-		taskrecord.ListingEvent([]tasks.Snapshot{
+		taskrecord.BuildListingEvent([]tasks.Snapshot{
 			{ID: "bash-1", State: tasks.Done, Output: "first"},
 			{ID: "docs", State: tasks.Running},
 		}),
 		{Kind: taskrecord.RunEnded, Name: "docs"},
-		taskrecord.ListingEvent([]tasks.Snapshot{{ID: "docs", State: tasks.Done}}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{{ID: "docs", State: tasks.Done}}),
 		{Kind: taskrecord.Listing, State: []byte(`[{"id":"bash-2","run":"not a number"}]`)},
 		{Kind: taskrecord.Listing, State: []byte("[{\"id\":\"bash-3\",\"output\":\"\xff\",\"output\":\"again\"}]")},
 	}
-	got := taskrecord.RecordedIDs(events)
+	got := taskrecord.ListRecordedIDs(events)
 	want := []string{"bash-1", "docs", "bash-2", "bash-3"}
 	if !slices.Equal(got, want) {
 		t.Errorf("recorded ids %q, want %q", got, want)
@@ -75,23 +75,23 @@ func TestTheResumeNoticeNamesEachStoppedTask(t *testing.T) {
 		want  string
 	}{
 		{
-			event: taskrecord.EndedWithSessionEvent([]string{"docs"}),
+			event: taskrecord.BuildEndedWithSessionEvent([]string{"docs"}),
 			want:  "The session was closed and reopened after the last turn. Task `docs` stopped when it closed. Restart it if still needed.",
 		},
 		{
-			event: taskrecord.EndedWithSessionEvent([]string{"docs", "build", "watch"}),
+			event: taskrecord.BuildEndedWithSessionEvent([]string{"docs", "build", "watch"}),
 			want:  "The session was closed and reopened after the last turn. Tasks `docs`, `build` and `watch` stopped when it closed. Restart each if still needed.",
 		},
 		{
-			event: agent.Event{Kind: taskrecord.EndedWithSession, Name: "able-dolphin", State: taskrecord.EndedWithSessionEvent([]string{"docs"}).State},
+			event: agent.Event{Kind: taskrecord.EndedWithSession, Name: "able-dolphin", State: taskrecord.BuildEndedWithSessionEvent([]string{"docs"}).State},
 			want:  "Task `docs` was running in session `able-dolphin` when this session was forked from it. Restart it if still needed.",
 		},
 		{
-			event: agent.Event{Kind: taskrecord.EndedWithSession, Name: "able-dolphin", State: taskrecord.EndedWithSessionEvent([]string{"docs", "watch"}).State},
+			event: agent.Event{Kind: taskrecord.EndedWithSession, Name: "able-dolphin", State: taskrecord.BuildEndedWithSessionEvent([]string{"docs", "watch"}).State},
 			want:  "Tasks `docs` and `watch` were running in session `able-dolphin` when this session was forked from it. Restart each if still needed.",
 		},
 	} {
-		if notice, isSaid := taskrecord.EndedWithSessionNotice(test.event); !isSaid || notice != test.want {
+		if notice, isSaid := taskrecord.FormatEndedWithSessionNotice(test.event); !isSaid || notice != test.want {
 			t.Errorf("got %q (%t), want %q", notice, isSaid, test.want)
 		}
 	}
@@ -103,21 +103,21 @@ func TestPendingTaskNoticesMatchEachRunAndRespectSilentStops(t *testing.T) {
 	silent := tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "quiet", Run: 1, State: tasks.Stopped}, IsSilent: true}
 	closed := tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "closed", Run: 1, State: tasks.Stopped}, IsSilent: true, IsSessionEnded: true}
 	events := []agent.Event{
-		taskrecord.FinishedEvent(first),
-		taskrecord.EndedEvent(first),
-		taskrecord.FinishedEvent(second),
-		taskrecord.FinishedEvent(silent),
-		taskrecord.FinishedEvent(closed),
+		taskrecord.BuildFinishedEvent(first),
+		taskrecord.BuildEndedEvent(first),
+		taskrecord.BuildFinishedEvent(second),
+		taskrecord.BuildFinishedEvent(silent),
+		taskrecord.BuildFinishedEvent(closed),
 	}
-	pending := taskrecord.PendingNotices(events)
+	pending := taskrecord.ListPendingNotices(events)
 	if len(pending) != 2 || pending[0].Kind != taskrecord.RunEnded || pending[1].Kind != taskrecord.EndedWithSession {
 		t.Fatalf("unexpected pending notices: %+v", pending)
 	}
-	if notice, isSaid := taskrecord.EndedNotice(pending[0]); !isSaid || !strings.Contains(notice, "run 2") {
+	if notice, isSaid := taskrecord.FormatEndedNotice(pending[0]); !isSaid || !strings.Contains(notice, "run 2") {
 		t.Errorf("delivery of run 1 suppressed run 2: %q", notice)
 	}
 	events = append(events, pending...)
-	if remaining := taskrecord.PendingNotices(events); len(remaining) != 0 {
+	if remaining := taskrecord.ListPendingNotices(events); len(remaining) != 0 {
 		t.Errorf("submitted notices remained pending: %+v", remaining)
 	}
 }
@@ -128,7 +128,7 @@ func TestOnlyALaterRunIsNumberedInItsNotice(t *testing.T) {
 		2: "Task `check` run 2 finished",
 	} {
 		conclusion := tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "check", Run: run, State: tasks.Done}, IsFinal: true}
-		if notice, isSaid := taskrecord.EndedNotice(taskrecord.EndedEvent(conclusion)); !isSaid || notice != want {
+		if notice, isSaid := taskrecord.FormatEndedNotice(taskrecord.BuildEndedEvent(conclusion)); !isSaid || notice != want {
 			t.Errorf("run %d said %q (%t), want %q", run, notice, isSaid, want)
 		}
 	}
@@ -152,7 +152,7 @@ func TestEveryTerminalTaskNoticeUsesTheSamePunctuation(t *testing.T) {
 			state:                 tasks.Done,
 			isFinal:               true,
 			isRespawnLimitReached: true,
-			want:                  "Task `golden-1` finished after 8m 10s; " + tasks.RespawnLimitReason(),
+			want:                  "Task `golden-1` finished after 8m 10s; " + tasks.FormatRespawnLimitReason(),
 		},
 	} {
 		conclusion := tasks.Conclusion{
@@ -167,7 +167,7 @@ func TestEveryTerminalTaskNoticeUsesTheSamePunctuation(t *testing.T) {
 			},
 			IsFinal: test.isFinal,
 		}
-		if notice, isSaid := taskrecord.EndedNotice(taskrecord.EndedEvent(conclusion)); !isSaid || notice != test.want {
+		if notice, isSaid := taskrecord.FormatEndedNotice(taskrecord.BuildEndedEvent(conclusion)); !isSaid || notice != test.want {
 			t.Errorf("state %s said %q (%t), want %q", test.state, notice, isSaid, test.want)
 		}
 	}
@@ -179,7 +179,7 @@ func TestAFailedTaskNoticeSaysWhyItFailed(t *testing.T) {
 		IsFinal:  true,
 	}
 
-	notice, isSaid := taskrecord.EndedNotice(taskrecord.EndedEvent(conclusion))
+	notice, isSaid := taskrecord.FormatEndedNotice(taskrecord.BuildEndedEvent(conclusion))
 	if want := "Task `task-41` failed: exited 1\n\n```\nexit(1):\nnope\n```"; !isSaid || notice != want {
 		t.Errorf("got %q (%t), want %q", notice, isSaid, want)
 	}
@@ -188,11 +188,11 @@ func TestAFailedTaskNoticeSaysWhyItFailed(t *testing.T) {
 func TestARemovedTaskLeavesNoPendingNotice(t *testing.T) {
 	built := tasks.Snapshot{ID: "build", ToolName: "bash", Run: 1, State: tasks.Done, Output: "built ok\n"}
 	tested := tasks.Snapshot{ID: "test", ToolName: "bash", Run: 1, State: tasks.Done, Output: "tests passed\n"}
-	pending := taskrecord.PendingNotices([]agent.Event{
-		taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: built, IsFinal: true}),
-		taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: tested, IsFinal: true}),
-		taskrecord.ListingEvent([]tasks.Snapshot{built, tested}),
-		taskrecord.ListingEvent([]tasks.Snapshot{tested}),
+	pending := taskrecord.ListPendingNotices([]agent.Event{
+		taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: built, IsFinal: true}),
+		taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: tested, IsFinal: true}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{built, tested}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{tested}),
 	})
 
 	if len(pending) != 1 || pending[0].Name != "test" {
@@ -203,7 +203,7 @@ func TestARemovedTaskLeavesNoPendingNotice(t *testing.T) {
 func TestTheModelReadsTheWholeOutputOfAnEndedTask(t *testing.T) {
 	output := "one\ntwo\nthree\n"
 	conclusion := tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "build", Run: 1, State: tasks.Done, Output: output}, IsFinal: true}
-	if notice, _ := taskrecord.EndedNotice(taskrecord.EndedEvent(conclusion)); !strings.Contains(notice, "one\ntwo\nthree") {
+	if notice, _ := taskrecord.FormatEndedNotice(taskrecord.BuildEndedEvent(conclusion)); !strings.Contains(notice, "one\ntwo\nthree") {
 		t.Errorf("the model's notice lost the output: %q", notice)
 	}
 }
@@ -213,7 +213,7 @@ func TestATimedOutTaskNoticeSpeaksItsState(t *testing.T) {
 		Snapshot: tasks.Snapshot{ID: "deploy-wait", Run: 1, State: tasks.TimedOut, Failure: "the call reached its time limit of 5m"},
 		IsFinal:  true,
 	}
-	notice, isSaid := taskrecord.EndedNotice(taskrecord.EndedEvent(conclusion))
+	notice, isSaid := taskrecord.FormatEndedNotice(taskrecord.BuildEndedEvent(conclusion))
 	if want := "Task `deploy-wait` timed out: the call reached its time limit of 5m"; !isSaid || notice != want {
 		t.Errorf("got %q (%t), want %q", notice, isSaid, want)
 	}
@@ -239,8 +239,8 @@ func TestATaskCompletionNamesItsOriginatingTool(t *testing.T) {
 			}
 		}
 		want += " finished"
-		event := taskrecord.EndedEvent(conclusion)
-		if notice, isSaid := taskrecord.EndedNotice(event); !isSaid || notice != want {
+		event := taskrecord.BuildEndedEvent(conclusion)
+		if notice, isSaid := taskrecord.FormatEndedNotice(event); !isSaid || notice != want {
 			t.Errorf("tool %q said %q (%t), want %q", toolName, notice, isSaid, want)
 		}
 	}
@@ -259,7 +259,7 @@ func TestGeneratedTaskNamesDoNotRepeatTheirTool(t *testing.T) {
 		{name: "bash-check", toolName: "bash", want: "Task `bash-check` (`bash`) finished"},
 		{name: "task-1", toolName: "weather_forecast", want: "Task `task-1` (`weather_forecast`) finished"},
 	} {
-		event := taskrecord.EndedEvent(tasks.Conclusion{
+		event := taskrecord.BuildEndedEvent(tasks.Conclusion{
 			Snapshot: tasks.Snapshot{
 				ID:       test.name,
 				ToolName: test.toolName,
@@ -268,7 +268,7 @@ func TestGeneratedTaskNamesDoNotRepeatTheirTool(t *testing.T) {
 			},
 			IsFinal: true,
 		})
-		if got, isSaid := taskrecord.EndedNotice(event); !isSaid || got != test.want {
+		if got, isSaid := taskrecord.FormatEndedNotice(event); !isSaid || got != test.want {
 			t.Errorf("task %q said %q (%t), want %q", test.name, got, isSaid, test.want)
 		}
 	}

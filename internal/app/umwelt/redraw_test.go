@@ -19,7 +19,7 @@ import (
 var controlL = key.Key{Code: key.Rune, Value: 'l', Mod: key.Ctrl}
 
 func pressControlL(self *App) {
-	self.handleKeypressAndShowInput(self.inputLine, nil, controlL)
+	self.onKey(self.inputLine, nil, controlL)
 }
 
 func streamHalfAnAnswer(t *testing.T, redraw func(*App)) string {
@@ -66,7 +66,7 @@ func askBeneathTwoCalls(t *testing.T, redraw func(*App)) string {
 		go func() {
 			_ = broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForDestination(tallQuestionCommand(), "", "example.com", "443"))
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		self.onApprovalChange()
 		self.show(self.inputLine)
 		redraw(self)
@@ -79,7 +79,7 @@ func askBeneathTwoCalls(t *testing.T, redraw func(*App)) string {
 
 		drawn = screenOutput.String()
 
-		broker.Current().Choose(approval.Deny)
+		broker.GetCurrent().Choose(approval.Deny)
 		self.currentTurn.painter.Stop()
 	})
 
@@ -97,10 +97,10 @@ func TestAPastedFormFeedDrawsNothingAgain(t *testing.T) {
 	var screenOutput bytes.Buffer
 	self := frameEdgeConversation(t, &screenOutput, replayLines)
 
-	self.handleKeypressAndShowInput(self.inputLine, nil, key.Key{Code: key.PasteStart})
+	self.onKey(self.inputLine, nil, key.Key{Code: key.PasteStart})
 	before := screenOutput.Len()
 	pressControlL(self)
-	self.handleKeypressAndShowInput(self.inputLine, nil, key.Key{Code: key.PasteEnd})
+	self.onKey(self.inputLine, nil, key.Key{Code: key.PasteEnd})
 
 	if strings.Contains(screenOutput.String()[before:], ansi.EraseScreen) {
 		t.Error("a form feed inside a paste redrew the screen")
@@ -127,7 +127,7 @@ func TestGoldenSubmittedMessagesSurviveFullRedraw(t *testing.T) {
 		if name == "resized wide to narrow" {
 			columns = narrowColumns
 		}
-		screens[name] = func() string { return shown(t, pass(), columns) }
+		screens[name] = func() string { return show(t, pass(), columns) }
 	}
 	compareWithGolden(t, "submitted-message-redraw", ".screen", screens)
 }
@@ -168,7 +168,7 @@ func TestControlLLeavesStandingSystemWarningsVisible(t *testing.T) {
 	self.showFeedback(feedback.System, feedback.Message{Text: "recording failed", Status: agent.ErrorStatus})
 	pressControlL(self)
 
-	if got := self.feedback.Message().Text; got != "recording failed" {
+	if got := self.feedback.GetMessage().Text; got != "recording failed" {
 		t.Errorf("ctrl+l replaced a standing warning with %q", got)
 	}
 }

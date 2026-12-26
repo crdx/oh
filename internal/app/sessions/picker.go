@@ -25,7 +25,7 @@ import (
 )
 
 func Choose(directory string, workspace *work.Space, terminal *os.File, alternateScreen *menu.AlternateScreen) (string, error) {
-	sessions, err := loadPickerSessions(directory, alternateScreen.Output())
+	sessions, err := loadPickerSessions(directory, alternateScreen.GetOutput())
 	if err != nil {
 		return "", err
 	}
@@ -48,7 +48,7 @@ func Choose(directory string, workspace *work.Space, terminal *os.File, alternat
 			return preview.Read(directory, storedSession.Name, room)
 		},
 		Measure: func(storedSession *picker.Session) int64 {
-			return Occupied(session.Dir(directory, storedSession.Name))
+			return MeasureOccupied(session.BuildDir(directory, storedSession.Name))
 		},
 	}
 
@@ -80,8 +80,8 @@ func InWorkspace(sessions []*picker.Session, workspace *work.Space) []*picker.Se
 	return chosenSessions
 }
 
-func Occupied(path string) int64 {
-	occupiedBytes, err := diskutil.Occupied(path)
+func MeasureOccupied(path string) int64 {
+	occupiedBytes, err := diskutil.MeasureOccupied(path)
 	if err != nil {
 		return 0
 	}
@@ -89,24 +89,24 @@ func Occupied(path string) int64 {
 	return occupiedBytes
 }
 
-func ListingsInWorkspace(directory string, workspace *work.Space) ([]*picker.Session, error) {
-	storedNames, err := session.StoredNames(directory)
+func ListSessionsInWorkspace(directory string, workspace *work.Space) ([]*picker.Session, error) {
+	storedNames, err := session.ListStoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
 
-	return listingsInWorkspace(directory, workspace, storedNames), nil
+	return listSessionsInWorkspace(directory, workspace, storedNames), nil
 }
 
-func NamesInWorkspace(directory string, workspace *work.Space) ([]string, error) {
-	listings, err := ListingsInWorkspace(directory, workspace)
+func ListNamesInWorkspace(directory string, workspace *work.Space) ([]string, error) {
+	listings, err := ListSessionsInWorkspace(directory, workspace)
 	if err != nil {
 		return nil, err
 	}
-	return listingNames(listings), nil
+	return listSessionNames(listings), nil
 }
 
-func listingsInWorkspace(directory string, workspace *work.Space, names []string) []*picker.Session {
+func listSessionsInWorkspace(directory string, workspace *work.Space, names []string) []*picker.Session {
 	readResults := readMetadata(directory, names)
 	listedSessions := make([]*picker.Session, 0, len(names))
 	for _, name := range names {
@@ -123,12 +123,12 @@ func listingsInWorkspace(directory string, workspace *work.Space, names []string
 		listedSessions = append(listedSessions, listing)
 	}
 
-	newestFirst(listedSessions)
+	sortNewestFirst(listedSessions)
 
 	return InWorkspace(listedSessions, workspace)
 }
 
-func listingNames(chosenSessions []*picker.Session) []string {
+func listSessionNames(chosenSessions []*picker.Session) []string {
 	chosenNames := make([]string, 0, len(chosenSessions))
 	for _, chosenSession := range chosenSessions {
 		chosenNames = append(chosenNames, chosenSession.Name)
@@ -143,7 +143,7 @@ type metadataResult struct {
 }
 
 func RefreshListings(directory string, screen io.Writer) error {
-	storedNames, err := session.StoredNames(directory)
+	storedNames, err := session.ListStoredNames(directory)
 	if err != nil {
 		return err
 	}
@@ -232,7 +232,7 @@ func readOneMetadata(directory string, name string) metadataResult {
 }
 
 func loadPickerSessions(directory string, screen io.Writer) ([]*picker.Session, error) {
-	storedNames, err := session.StoredNames(directory)
+	storedNames, err := session.ListStoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -250,7 +250,7 @@ func loadPickerSessions(directory string, screen io.Writer) ([]*picker.Session, 
 		return nil, err
 	}
 
-	return listings(storedMetadata), nil
+	return collectListings(storedMetadata), nil
 }
 
 func Load(directory string) ([]*picker.Session, error) {
@@ -262,11 +262,11 @@ func Load(directory string) ([]*picker.Session, error) {
 		return nil, err
 	}
 
-	return listings(metadata), nil
+	return collectListings(metadata), nil
 }
 
 func LoadNewest(directory string, limit int) ([]*picker.Session, int, error) {
-	names, err := session.StoredNames(directory)
+	names, err := session.ListStoredNames(directory)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -283,7 +283,7 @@ func LoadNewest(directory string, limit int) ([]*picker.Session, int, error) {
 		return nil, 0, err
 	}
 
-	return listings(metadata), total, nil
+	return collectListings(metadata), total, nil
 }
 
 type sessionMetadata struct {
@@ -292,7 +292,7 @@ type sessionMetadata struct {
 }
 
 func loadMetadata(directory string) ([]sessionMetadata, error) {
-	names, err := session.StoredNames(directory)
+	names, err := session.ListStoredNames(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -344,7 +344,7 @@ func loadNamedMetadataFrom(
 		})
 	}
 
-	newestMetadataFirst(metadata)
+	sortNewestMetadataFirst(metadata)
 	return metadata, nil
 }
 
@@ -362,7 +362,7 @@ func inspect(directory string, metadata []sessionMetadata) error {
 	return nil
 }
 
-func listings(metadata []sessionMetadata) []*picker.Session {
+func collectListings(metadata []sessionMetadata) []*picker.Session {
 	sessions := make([]*picker.Session, 0, len(metadata))
 	for _, storedMetadata := range metadata {
 		sessions = append(sessions, storedMetadata.listing)
@@ -389,7 +389,7 @@ func describe(storedMeta *session.Meta) (*picker.Session, bool) {
 		StartedAt:    storedMeta.StartedAt,
 		TouchedAt:    storedMeta.TouchedAt,
 		Title:        storedMeta.Title,
-		Model:        strings.Join(model.DisplayName(data.Model), " "),
+		Model:        strings.Join(model.BuildDisplayName(data.Model), " "),
 		ModelID:      data.Model,
 		Effort:       data.Effort,
 		IsFast:       data.IsFast,
@@ -397,17 +397,17 @@ func describe(storedMeta *session.Meta) (*picker.Session, bool) {
 	}, true
 }
 
-func newestFirst(sessions []*picker.Session) {
-	slices.SortFunc(sessions, newestOrder)
+func sortNewestFirst(sessions []*picker.Session) {
+	slices.SortFunc(sessions, compareNewest)
 }
 
-func newestMetadataFirst(metadata []sessionMetadata) {
+func sortNewestMetadataFirst(metadata []sessionMetadata) {
 	slices.SortFunc(metadata, func(first, second sessionMetadata) int {
-		return newestOrder(first.listing, second.listing)
+		return compareNewest(first.listing, second.listing)
 	})
 }
 
-func newestOrder(first *picker.Session, second *picker.Session) int {
+func compareNewest(first *picker.Session, second *picker.Session) int {
 	if order := second.TouchedAt.Compare(first.TouchedAt); order != 0 {
 		return order
 	}

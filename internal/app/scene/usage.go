@@ -53,7 +53,7 @@ func (self usageReporter) IsAvailable() bool {
 	return len(self.windows) > 0
 }
 
-func (self usageReporter) UsageWindows(context.Context) ([]agent.UsageWindow, error) {
+func (self usageReporter) ReportUsageWindows(context.Context) ([]agent.UsageWindow, error) {
 	now := self.now()
 	windows := make([]agent.UsageWindow, 0, len(self.windows))
 	for _, window := range self.windows {

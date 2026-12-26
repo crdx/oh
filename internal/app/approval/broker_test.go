@@ -57,11 +57,11 @@ func TestAnAnswerSettlesOneRequest(t *testing.T) {
 		result := make(chan error, 1)
 		go func() { result <- broker.Ask(t.Context(), askingForMinute, test.prompt) }()
 
-		<-broker.Changes()
-		broker.Current().Choose(test.choice)
+		<-broker.GetChanges()
+		broker.GetCurrent().Choose(test.choice)
 
 		requireRefusal(t, <-result, test.wantReason)
-		if request := broker.Current(); request != nil {
+		if request := broker.GetCurrent(); request != nil {
 			t.Errorf("the answered prompt remained current: %+v", request.Prompt)
 		}
 		closeBroker()
@@ -74,11 +74,11 @@ func TestAPromptWithoutAKeyCannotBeRemembered(t *testing.T) {
 
 	result := make(chan error, 1)
 	go func() { result <- broker.Ask(t.Context(), askingForMinute, Prompt{Label: "Continue?"}) }()
-	<-broker.Changes()
+	<-broker.GetChanges()
 
-	request := broker.Current()
+	request := broker.GetCurrent()
 	request.Choose(AllowForSession)
-	if broker.Current() != request {
+	if broker.GetCurrent() != request {
 		t.Error("a choice that was not offered answered the prompt")
 	}
 	request.Choose(Allow)
@@ -95,16 +95,16 @@ func TestConcurrentRequestsReachTheAnswererInOrder(t *testing.T) {
 		err := broker.Ask(t.Context(), askingForMinute, Prompt{Label: "First?"})
 		firstResult <- err
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 
 	secondResult := make(chan error, 1)
 	go func() {
 		err := broker.Ask(t.Context(), askingForMinute, Prompt{Label: "Second?"})
 		secondResult <- err
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 
-	first := broker.Current()
+	first := broker.GetCurrent()
 	if first == nil || first.Prompt.Label != "First?" {
 		t.Fatalf("got first request %+v", first)
 	}
@@ -113,7 +113,7 @@ func TestConcurrentRequestsReachTheAnswererInOrder(t *testing.T) {
 		t.Fatalf("the first request failed: %v", err)
 	}
 
-	second := broker.Current()
+	second := broker.GetCurrent()
 	if second == nil || second.Prompt.Label != "Second?" {
 		t.Fatalf("got second request %+v", second)
 	}
@@ -137,10 +137,10 @@ func TestConcurrentTimedRequestsEachGetTheirWholeLapse(t *testing.T) {
 			err := broker.Ask(t.Context(), askingForMinute, Prompt{Label: "First?"})
 			firstResult <- err
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 
-		first := broker.Current()
-		if countdown, hasCountdown := first.Countdown(time.Now()); !hasCountdown || countdown.TimeLeft != lapse {
+		first := broker.GetCurrent()
+		if countdown, hasCountdown := first.GetCountdown(time.Now()); !hasCountdown || countdown.TimeLeft != lapse {
 			t.Fatalf("first countdown = %+v (%t), want %s", countdown, hasCountdown, lapse)
 		}
 
@@ -150,7 +150,7 @@ func TestConcurrentTimedRequestsEachGetTheirWholeLapse(t *testing.T) {
 			err := broker.Ask(secondContext, askingForMinute, Prompt{Label: "Second?"})
 			secondResult <- err
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		synctest.Wait()
 
 		time.Sleep(firstStood)
@@ -159,11 +159,11 @@ func TestConcurrentTimedRequestsEachGetTheirWholeLapse(t *testing.T) {
 			t.Fatalf("the first request failed: %v", err)
 		}
 
-		second := broker.Current()
+		second := broker.GetCurrent()
 		if second == nil || second.Prompt.Label != "Second?" {
 			t.Fatalf("got second request %+v", second)
 		}
-		if countdown, hasCountdown := second.Countdown(time.Now()); !hasCountdown || countdown.TimeLeft != lapse {
+		if countdown, hasCountdown := second.GetCountdown(time.Now()); !hasCountdown || countdown.TimeLeft != lapse {
 			t.Fatalf("second countdown = %+v (%t), want %s", countdown, hasCountdown, lapse)
 		}
 
@@ -195,13 +195,13 @@ func TestCancellationWithdrawsARequest(t *testing.T) {
 		err := broker.Ask(ctx, askingForMinute, Prompt{Label: "Continue?"})
 		result <- err
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 
 	cancel()
 	if err := <-result; !errors.Is(err, context.Canceled) {
 		t.Errorf("got %v, want cancellation", err)
 	}
-	if request := broker.Current(); request != nil {
+	if request := broker.GetCurrent(); request != nil {
 		t.Errorf("the cancelled question remained current: %+v", request.Prompt)
 	}
 }
@@ -215,11 +215,11 @@ func TestARequestCountsDownToTheDeadlineItWasAskedUnder(t *testing.T) {
 	defer cancel()
 
 	go func() { _ = broker.Ask(ctx, askingForMinute, Prompt{Label: "Continue?"}) }()
-	<-broker.Changes()
+	<-broker.GetChanges()
 
 	wanted, _ := ctx.Deadline()
 	at := time.Now()
-	countdown, hasCountdown := broker.Current().Countdown(at)
+	countdown, hasCountdown := broker.GetCurrent().GetCountdown(at)
 	if !hasCountdown || countdown.TimeLeft != wanted.Sub(at) || countdown.IsPaused {
 		t.Errorf("got countdown %+v (%t), want %s", countdown, hasCountdown, wanted.Sub(at))
 	}
@@ -240,10 +240,10 @@ func TestAnApprovalRecordsHowLongItStoodAgainstWhoeverAskedIt(t *testing.T) {
 			defer close(answered)
 			_ = broker.Ask(ctx, askingForMinute, Prompt{Label: "Continue?"})
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 
 		time.Sleep(stood)
-		broker.Current().Choose(Allow)
+		broker.GetCurrent().Choose(Allow)
 		<-answered
 
 		if got := waitedTime(); got != stood {
@@ -269,7 +269,7 @@ func TestAnApprovalCutShortStillRecordsWhatItTook(t *testing.T) {
 			err := broker.Ask(ctx, askingForMinute, Prompt{Label: "Continue?"})
 			refused <- err
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 
 		time.Sleep(stood)
 		cancel()
@@ -293,8 +293,8 @@ func TestCancellationWithdrawsAQueuedApprovalBeforeItBecomesCurrent(t *testing.T
 			err := broker.Ask(t.Context(), askingForMinute, Prompt{Label: "First?"})
 			firstResult <- err
 		}()
-		<-broker.Changes()
-		first := broker.Current()
+		<-broker.GetChanges()
+		first := broker.GetCurrent()
 		if first == nil || first.Prompt.Label != "First?" {
 			t.Fatalf("the first request is not current: %+v", first)
 		}
@@ -305,14 +305,14 @@ func TestCancellationWithdrawsAQueuedApprovalBeforeItBecomesCurrent(t *testing.T
 			err := broker.Ask(ctx, askingForMinute, Prompt{Label: "Second?"})
 			secondResult <- err
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		synctest.Wait()
 		cancel()
 		synctest.Wait()
 		if err := <-secondResult; !errors.Is(err, context.Canceled) {
 			t.Errorf("queued cancellation returned %v, want context cancelled", err)
 		}
-		if broker.Current() != first {
+		if broker.GetCurrent() != first {
 			t.Error("cancelling the queued approval changed the current approval")
 		}
 		first.Choose(Allow)

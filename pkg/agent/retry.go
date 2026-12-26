@@ -12,7 +12,7 @@ const retryBudget = 15 * time.Minute
 func (self *Agent) retryWait(err error, attempt int, spentTime time.Duration) (time.Duration, bool) {
 	var retriable Retriable
 
-	if !errors.As(err, &retriable) || !retriable.Retriable() {
+	if !errors.As(err, &retriable) || !retriable.CanRetry() {
 		return 0, false
 	}
 
@@ -43,17 +43,17 @@ func retryWaitForAttempt(attempt int) time.Duration {
 func isResumable(err error) bool {
 	var resumable Resumable
 
-	return errors.As(err, &resumable) && resumable.Resumable()
+	return errors.As(err, &resumable) && resumable.IsResumable()
 }
 
-func faultedCall(err error) (ToolCall, bool) {
+func findFaultedCall(err error) (ToolCall, bool) {
 	var faultedCall CallFaulted
 
 	if !errors.As(err, &faultedCall) {
 		return ToolCall{}, false
 	}
 
-	return faultedCall.FaultedCall(), true
+	return faultedCall.GetFaultedCall(), true
 }
 
 type rewind struct {

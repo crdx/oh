@@ -12,7 +12,7 @@ import (
 )
 
 func TestViewFitsAndScrollsAtEverySize(t *testing.T) {
-	view := New(Content{Title: "A long title with an emoji 🦥", Status: style.Failure("Failed 界"), Body: Text(strings.Repeat("Wide 界\n", 40) + "last")})
+	view := New(Content{Title: "A long title with an emoji 🦥", Status: style.Failure("Failed 界"), Body: BuildText(strings.Repeat("Wide 界\n", 40) + "last")})
 	for _, columns := range []int{1, 2, 4, 5, 8, 18, 48, 100} {
 		for _, lines := range []int{1, 2, 3, 6, 20, 100} {
 			for _, code := range []key.Code{key.Home, key.Up, key.Down, key.PageDown, key.End, key.Down, key.PageUp} {
@@ -21,7 +21,7 @@ func TestViewFitsAndScrollsAtEverySize(t *testing.T) {
 				if err := frame.Play(view.Frame(columns, lines)); err != nil {
 					t.Fatal(err)
 				}
-				if frame.TopRow() != 0 {
+				if frame.GetTopRow() != 0 {
 					t.Fatalf("the view scrolled a %dx%d screen", columns, lines)
 				}
 				for _, row := range frame.OnScreen() {
@@ -35,13 +35,13 @@ func TestViewFitsAndScrollsAtEverySize(t *testing.T) {
 }
 
 func TestViewReflowsAndClampsAfterResize(t *testing.T) {
-	view := New(Content{Title: "Example", Body: Text("first\n" + strings.Repeat("one two three four five six seven\n", 6) + "last")})
+	view := New(Content{Title: "Example", Body: BuildText("first\n" + strings.Repeat("one two three four five six seven\n", 6) + "last")})
 	view.Frame(25, 6)
 	view.Apply(key.Key{Code: key.End})
-	if got := style.Plain(view.Frame(25, 6)); !strings.Contains(got, "last") || !strings.Contains(got, "█") {
+	if got := style.Strip(view.Frame(25, 6)); !strings.Contains(got, "last") || !strings.Contains(got, "█") {
 		t.Fatalf("end of short screen: %q", got)
 	}
-	if got := style.Plain(view.Frame(80, 20)); !strings.Contains(got, "first") || !strings.Contains(got, "last") || strings.Contains(got, "█") {
+	if got := style.Strip(view.Frame(80, 20)); !strings.Contains(got, "first") || !strings.Contains(got, "last") || strings.Contains(got, "█") {
 		t.Fatalf("resized screen: %q", got)
 	}
 }
@@ -49,7 +49,7 @@ func TestViewReflowsAndClampsAfterResize(t *testing.T) {
 func TestScrollThumbNeverMovesBackwards(t *testing.T) {
 	for _, height := range []int{1, 2, 5, 10, 20} {
 		long := strings.Repeat("output\n", 99) + "last"
-		view := New(Content{Title: "Build", Body: Text(long)})
+		view := New(Content{Title: "Build", Body: BuildText(long)})
 		view.Frame(60, 12)
 		view.height = height
 		view.Apply(key.Key{Code: key.Home})
@@ -57,7 +57,7 @@ func TestScrollThumbNeverMovesBackwards(t *testing.T) {
 		for range 400 {
 			thumb := -1
 			for i := range height {
-				if view.scrollbar(i) == style.Accent("█") {
+				if view.renderScrollbar(i) == style.Accent("█") {
 					thumb = i
 					break
 				}
@@ -68,7 +68,7 @@ func TestScrollThumbNeverMovesBackwards(t *testing.T) {
 			last = thumb
 			view.Apply(key.Key{Code: key.Down})
 		}
-		if view.offset != view.lastOffset() {
+		if view.offset != view.getLastOffset() {
 			t.Fatal("never reached the end")
 		}
 	}
@@ -76,7 +76,7 @@ func TestScrollThumbNeverMovesBackwards(t *testing.T) {
 
 func TestScrollbarLeavesOneClearCellOnlyWhenItIsPresent(t *testing.T) {
 	const line = "1234567890123456"
-	view := New(Content{Body: Text(line + "\nsecond\nthird")})
+	view := New(Content{Body: BuildText(line + "\nsecond\nthird")})
 	for _, height := range []int{5, 4, 5} {
 		screen := vt.New(24, height)
 		if err := screen.Play(view.Frame(24, height)); err != nil {
@@ -97,8 +97,8 @@ func TestScrollbarLeavesOneClearCellOnlyWhenItIsPresent(t *testing.T) {
 
 func TestHeadStaysPinnedWhileTheBodyScrolls(t *testing.T) {
 	view := New(Content{
-		Head:          Text("$ just build"),
-		Body:          Text(strings.Repeat("output\n", 30) + "last"),
+		Head:          BuildText("$ just build"),
+		Body:          BuildText(strings.Repeat("output\n", 30) + "last"),
 		StartAtBottom: true,
 	})
 	for _, code := range []key.Code{key.Unknown, key.Home, key.PageDown} {
@@ -119,8 +119,8 @@ func TestHeadStaysPinnedWhileTheBodyScrolls(t *testing.T) {
 
 func TestATallHeadScrollsWithTheBody(t *testing.T) {
 	view := New(Content{
-		Head: Text("one\ntwo\nthree\nfour"),
-		Body: Text(strings.Repeat("output\n", 30) + "last"),
+		Head: BuildText("one\ntwo\nthree\nfour"),
+		Body: BuildText(strings.Repeat("output\n", 30) + "last"),
 	})
 	view.Draw(30, 8)
 	if len(view.pinnedRows) != 0 || view.height != 8 || view.rows[0] != "one" || !isRule(view.rows[4]) {
@@ -133,20 +133,20 @@ func TestATallHeadScrollsWithTheBody(t *testing.T) {
 }
 
 func isRule(row string) bool {
-	plain := style.Plain(row)
+	plain := style.Strip(row)
 	return plain != "" && strings.Trim(plain, pinnedRule) == ""
 }
 
 func TestAPinnedHeadReportsItsRuleAsAJoint(t *testing.T) {
-	view := New(Content{Head: Text("$ just build"), Body: Text(strings.Repeat("output\n", 30))})
+	view := New(Content{Head: BuildText("$ just build"), Body: BuildText(strings.Repeat("output\n", 30))})
 	view.Draw(30, 10)
-	joints := view.Joints()
+	joints := view.GetJoints()
 	if len(joints.Rules) != 1 || joints.Rules[0] != (overlay.Rule{Row: 1, Start: 0, End: 30}) {
 		t.Errorf("got %+v, want the rule under the pinned head across the whole width", joints)
 	}
-	tall := New(Content{Head: Text("one\ntwo\nthree\nfour"), Body: Text("output")})
+	tall := New(Content{Head: BuildText("one\ntwo\nthree\nfour"), Body: BuildText("output")})
 	tall.Draw(30, 6)
-	if joints := tall.Joints(); len(joints.Rules) != 0 {
+	if joints := tall.GetJoints(); len(joints.Rules) != 0 {
 		t.Errorf("a head that scrolls with the body reported %+v", joints)
 	}
 }

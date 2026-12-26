@@ -25,7 +25,7 @@ func TestGoldenUsageMatchesTheGolden(t *testing.T) {
 }
 
 func TestGoldenEveryCacheIsRemovedAndReported(t *testing.T) {
-	directories := populated(t)
+	directories := populate(t)
 
 	var screen, failure strings.Builder
 	if err := run(directories, options{}, console.Output{Screen: &screen, Failure: &failure}); err != nil {
@@ -48,7 +48,7 @@ func TestGoldenEveryCacheIsRemovedAndReported(t *testing.T) {
 }
 
 func TestGoldenAnAggressiveSweepTakesTheCachesWithinACheckout(t *testing.T) {
-	directories := populated(t)
+	directories := populate(t)
 
 	var screen, failure strings.Builder
 	choice := options{isAggressive: true}
@@ -61,7 +61,7 @@ func TestGoldenAnAggressiveSweepTakesTheCachesWithinACheckout(t *testing.T) {
 }
 
 func TestGoldenADryRunReportsWhatItWouldRemoveAndRemovesNothing(t *testing.T) {
-	directories := populated(t)
+	directories := populate(t)
 
 	var screen, failure strings.Builder
 	if err := run(directories, options{isDryRun: true}, console.Output{Screen: &screen, Failure: &failure}); err != nil {
@@ -77,9 +77,9 @@ func TestGoldenADryRunReportsWhatItWouldRemoveAndRemovesNothing(t *testing.T) {
 }
 
 func TestGoldenARunningSessionKeepsItsCachesAndTheHomeItShares(t *testing.T) {
-	directories := populated(t)
+	directories := populate(t)
 
-	runningName := storedSession(t, directories.Sessions)
+	runningName := storeSession(t, directories.Sessions)
 	write(t, filepath.Join(directories.Farm, runningName, ".cache", "still-warm"), 4096)
 
 	emptyWork := []string{
@@ -121,7 +121,7 @@ func TestGoldenARunningSessionKeepsItsCachesAndTheHomeItShares(t *testing.T) {
 }
 
 func TestGoldenTheCachesTheGoToolchainLeavesBehindAreTaken(t *testing.T) {
-	directories := leftBehind(t)
+	directories := leaveBehind(t)
 
 	var screen, failure strings.Builder
 	if err := run(directories, options{}, console.Output{Screen: &screen, Failure: &failure}); err != nil {
@@ -156,11 +156,11 @@ func TestGoldenTheCachesTheGoToolchainLeavesBehindAreTaken(t *testing.T) {
 	}
 }
 
-func leftBehind(t *testing.T) Directories {
+func leaveBehind(t *testing.T) Directories {
 	t.Helper()
 
 	directories := Directories{Farm: t.TempDir(), Sessions: t.TempDir(), Home: t.TempDir()}
-	storedSessionNamed(t, directories.Sessions, goldenName)
+	storeSessionNamed(t, directories.Sessions, goldenName)
 	scratch := filepath.Join(directories.Farm, goldenName)
 
 	write(t, filepath.Join(scratch, "go-build2952174331", "b001", "_pkg_.a"), 4096)
@@ -190,7 +190,7 @@ func leftBehind(t *testing.T) Directories {
 }
 
 func TestAReadOnlyModuleCacheIsStillRemoved(t *testing.T) {
-	directories := populated(t)
+	directories := populate(t)
 
 	module := filepath.Join(directories.Farm, goldenName, ".cache", "go-mod", "yaml.v3")
 	write(t, filepath.Join(module, "writerc.go"), 128)
@@ -209,7 +209,7 @@ func TestAReadOnlyModuleCacheIsStillRemoved(t *testing.T) {
 func TestGoldenOneOfEachIsCountedInTheSingular(t *testing.T) {
 	directories := Directories{Farm: t.TempDir(), Sessions: t.TempDir(), Home: t.TempDir()}
 
-	runningName := storedSession(t, directories.Sessions)
+	runningName := storeSession(t, directories.Sessions)
 	write(t, filepath.Join(directories.Farm, runningName, ".cache", "still-warm"), 4096)
 	write(t, filepath.Join(directories.Farm, "able-dolphin", "left-behind"), 1024)
 
@@ -286,7 +286,7 @@ func withBinaries(t *testing.T) (Directories, string) {
 	t.Helper()
 
 	directories := Directories{Farm: t.TempDir(), Sessions: t.TempDir(), Home: t.TempDir()}
-	storedSessionNamed(t, directories.Sessions, goldenName)
+	storeSessionNamed(t, directories.Sessions, goldenName)
 	scratch := filepath.Join(directories.Farm, goldenName)
 
 	writeText(t, filepath.Join(scratch, "checkout", "go.mod"), "module "+ownModule(t)+"\n")
@@ -367,11 +367,11 @@ func TestGoldenNothingToRemoveIsStillReported(t *testing.T) {
 	golden.Assert(t, "nothing.txt", report(screen.String(), failure.String()))
 }
 
-func populated(t *testing.T) Directories {
+func populate(t *testing.T) Directories {
 	t.Helper()
 
 	directories := Directories{Farm: t.TempDir(), Sessions: t.TempDir(), Home: t.TempDir()}
-	storedSessionNamed(t, directories.Sessions, goldenName)
+	storeSessionNamed(t, directories.Sessions, goldenName)
 
 	write(t, filepath.Join(directories.Farm, goldenName, ".cache", "npm", "packed"), 4096)
 	write(t, filepath.Join(directories.Farm, goldenName, ".cache", "kept-below"), 1024)
@@ -385,16 +385,16 @@ func populated(t *testing.T) Directories {
 	return directories
 }
 
-func storedSessionNamed(t *testing.T, directory string, name string) {
+func storeSessionNamed(t *testing.T, directory string, name string) {
 	t.Helper()
 
-	created := storedSession(t, directory)
-	if err := os.Rename(session.Dir(directory, created), session.Dir(directory, name)); err != nil {
+	created := storeSession(t, directory)
+	if err := os.Rename(session.BuildDir(directory, created), session.BuildDir(directory, name)); err != nil {
 		t.Fatal(err)
 	}
 }
 
-func storedSession(t *testing.T, directory string) string {
+func storeSession(t *testing.T, directory string) string {
 	t.Helper()
 
 	writer, err := store.Create(directory, store.Meta{
@@ -404,14 +404,14 @@ func storedSession(t *testing.T, directory string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "first question"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "first question"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	return writer.Name()
+	return writer.GetName()
 }
 
 func write(t *testing.T, path string, bytes int) {
@@ -449,7 +449,7 @@ func childScratch(directories Directories, parent string, child string) string {
 func TestGoldenASubagentsCachesAreTakenWithoutReachingFurther(t *testing.T) {
 	for _, isAggressive := range []bool{false, true} {
 		directories := Directories{Farm: t.TempDir(), Sessions: t.TempDir(), Home: t.TempDir()}
-		storedSessionNamed(t, directories.Sessions, "tidy-badger")
+		storeSessionNamed(t, directories.Sessions, "tidy-badger")
 		scratch := childScratch(directories, "tidy-badger", "tidy-adder")
 		write(t, filepath.Join(scratch, ".cache", "go-build", "object"), 4096)
 		write(t, filepath.Join(scratch, "home", ".cache", "go", "mod", "cache", "download", "example.com", "list"), 2048)
@@ -478,7 +478,7 @@ func TestGoldenASubagentsCachesAreTakenWithoutReachingFurther(t *testing.T) {
 
 func TestARunningSessionKeepsItsSubagentsCaches(t *testing.T) {
 	directories := Directories{Farm: t.TempDir(), Sessions: t.TempDir(), Home: t.TempDir()}
-	runningName := storedSession(t, directories.Sessions)
+	runningName := storeSession(t, directories.Sessions)
 	kept := filepath.Join(childScratch(directories, runningName, "tame-adder"), ".cache", "still-warm")
 	write(t, kept, 4096)
 

@@ -25,7 +25,7 @@ import (
 var controlComma = key.Key{Code: key.Rune, Value: ',', Mod: key.Ctrl}
 
 func pressControlComma(self *App) {
-	self.handleKeypressAndShowInput(self.inputLine, nil, controlComma)
+	self.onKey(self.inputLine, nil, controlComma)
 }
 
 func defaultViews(t *testing.T) output.Views {
@@ -72,7 +72,7 @@ func replayInViewsThenShowAndPress(
 		rig.chat.show(rig.chat.inputLine)
 	}
 	for _, keypress := range keypresses {
-		rig.chat.handleKeypressAndShowInput(rig.chat.inputLine, nil, keypress)
+		rig.chat.onKey(rig.chat.inputLine, nil, keypress)
 	}
 
 	return rig.drawn()
@@ -104,12 +104,12 @@ func cycleBesideARunningCall(t *testing.T, step cycleStep) string {
 		}
 
 		self.recordEvent(agent.Event{Kind: agent.ToolCallResultEvent, ID: "sleep 60", Name: "bash", Took: time.Minute})
-		self.recordEvent(subagentrecord.DeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
+		self.recordEvent(subagentrecord.BuildDeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
 			Name:   "tame-adder",
 			State:  subagentrecord.Done,
 			Answer: "The parser is in parse.go.",
 		}}))
-		self.taskEnded(endedTaskConclusion())
+		self.onTaskEnd(endedTaskConclusion())
 		self.show(self.inputLine)
 		if step == fullAgainAfterTheReport {
 			pressControlComma(self)
@@ -134,7 +134,7 @@ func cyclePendingReport(t *testing.T, presses int) string {
 		{Kind: agent.ModelMessageEvent, Text: "tame-alpaca is counting them."},
 	}
 	self.replay()
-	self.pendingNotices.add(subagentrecord.DeliveryEvent([]string{"tame-alpaca"}, "report", []subagentrecord.Report{{
+	self.pendingNotices.add(subagentrecord.BuildDeliveryEvent([]string{"tame-alpaca"}, "report", []subagentrecord.Report{{
 		Name:   "tame-alpaca",
 		State:  subagentrecord.Done,
 		Answer: "There are three TODOs.",
@@ -176,11 +176,11 @@ func TestGoldenViews(t *testing.T) {
 		},
 	}
 
-	compareWithGolden(t, "views", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "views", ".screen", showPasses(t, passes))
 }
 
 func TestTheCompactViewShowsOnlyMessagesAnswersAndFailures(t *testing.T) {
-	compact := style.Plain(shown(t, replayThenPress(t, viewsJournal(t), controlComma), replayColumns))
+	compact := style.Strip(show(t, replayThenPress(t, viewsJournal(t), controlComma), replayColumns))
 	for _, hidden := range []string{"README.md", "children are still working", "The parser is in parse.go.", finishedSubagentRow("tame-adder"), "Bash is now refused", "anchovy stopped"} {
 		if strings.Contains(compact, hidden) {
 			t.Errorf("the compact view shows %q:\n%s", hidden, compact)
@@ -194,11 +194,11 @@ func TestTheCompactViewShowsOnlyMessagesAnswersAndFailures(t *testing.T) {
 }
 
 func TestTheCompactViewHidesAPendingReport(t *testing.T) {
-	compact := style.Plain(shown(t, cyclePendingReport(t, 1), replayColumns))
+	compact := style.Strip(show(t, cyclePendingReport(t, 1), replayColumns))
 	if strings.Contains(compact, finishedSubagentRow("tame-alpaca")) || strings.Contains(compact, "double-enter") {
 		t.Errorf("the compact view shows the pending report:\n%s", compact)
 	}
-	full := style.Plain(shown(t, cyclePendingReport(t, 2), replayColumns))
+	full := style.Strip(show(t, cyclePendingReport(t, 2), replayColumns))
 	if !strings.Contains(full, finishedSubagentRow("tame-alpaca")) {
 		t.Errorf("the full view lost the pending report:\n%s", full)
 	}
@@ -250,7 +250,7 @@ func testView(t *testing.T, name string) output.View {
 func onlyView(t *testing.T, name string) output.Views {
 	t.Helper()
 
-	return output.Views{output.FullView(output.FullViewName), testView(t, name)}
+	return output.Views{output.BuildFullView(output.FullViewName), testView(t, name)}
 }
 
 func viewsWritten(t *testing.T, body string) output.Views {
@@ -371,13 +371,13 @@ func streamTogglingAt(t *testing.T, rig *replayRig, entries []replayEntry, point
 		rig.chat.recordedEvents = append(rig.chat.recordedEvents, event)
 		rig.chat.currentTurn.painter.DrawEvent(event)
 
-		if rig.chat.currentTurn.painter.Stale() {
+		if rig.chat.currentTurn.painter.IsStale() {
 			rig.chat.redraw()
 		}
 	}
 
 	rig.chat.currentTurn.painter.Close(dynamic.Done)
-	if rig.chat.currentTurn.painter.Stale() {
+	if rig.chat.currentTurn.painter.IsStale() {
 		rig.chat.redraw()
 	}
 	rig.chat.screen.End()
@@ -432,7 +432,7 @@ func reloadIntoTheCompactView(t *testing.T, drawn *bytes.Buffer) (*App, string) 
 	}
 	self.replay()
 	pressControlComma(self)
-	if compact := shown(t, drawn.String(), replayColumns); strings.Contains(compact, "README.md") {
+	if compact := show(t, drawn.String(), replayColumns); strings.Contains(compact, "README.md") {
 		t.Fatalf("the default compact view shows the call:\n%s", compact)
 	}
 
@@ -446,7 +446,7 @@ func TestReloadingTheShownViewRedrawsTheConversation(t *testing.T) {
 	writeLiveConfig(t, path, "[[ui.view]]\nname = \"compact\"\nshow = [\"user\", \"answer\", \"tool\"]\n")
 	settleLiveConfig(t, self)
 
-	if reloaded := shown(t, drawn.String(), replayColumns); !strings.Contains(reloaded, "README.md") || !strings.Contains(reloaded, "It is one heading.") {
+	if reloaded := show(t, drawn.String(), replayColumns); !strings.Contains(reloaded, "README.md") || !strings.Contains(reloaded, "It is one heading.") {
 		t.Errorf("the reloaded compact view does not show the call beside the answer:\n%s", reloaded)
 	}
 }
@@ -458,10 +458,10 @@ func TestReloadingAwayTheShownViewFallsBackToTheDefault(t *testing.T) {
 	writeLiveConfig(t, path, "[[ui.view]]\nname = \"everything\"\n")
 	settleLiveConfig(t, self)
 
-	if view, _ := self.views.Current(); view.Name != "everything" {
+	if view, _ := self.views.GetCurrent(); view.Name != "everything" {
 		t.Errorf("got view %q, want the first view, which is the default", view.Name)
 	}
-	if reloaded := shown(t, drawn.String(), replayColumns); !strings.Contains(reloaded, "README.md") {
+	if reloaded := show(t, drawn.String(), replayColumns); !strings.Contains(reloaded, "README.md") {
 		t.Errorf("the conversation was not redrawn in the default view:\n%s", reloaded)
 	}
 }
@@ -496,7 +496,7 @@ func TestTheViewSegmentShowsOnlyOffTheDefaultView(t *testing.T) {
 func replayNamedViewThenPress(t *testing.T, view output.View, keypresses ...key.Key) string {
 	t.Helper()
 
-	return replayInViewsThenPress(t, viewsJournal(t), output.Views{output.FullView(output.FullViewName), view}, keypresses...)
+	return replayInViewsThenPress(t, viewsJournal(t), output.Views{output.BuildFullView(output.FullViewName), view}, keypresses...)
 }
 
 func cycleMidThought(t *testing.T, presses int) string {
@@ -521,17 +521,17 @@ func TestOnlyADeltaTheViewShowsAsksForAFrame(t *testing.T) {
 	self.views.Replace(compactViews(t))
 
 	thought := agent.Delta{Kind: agent.ModelReasoningEvent, Text: "thinking "}
-	if self.takeTurn(TurnEvent{Update: agent.Update{Delta: &thought}}) {
+	if self.onTurn(TurnEvent{Update: agent.Update{Delta: &thought}}) {
 		t.Error("a thought the default view hides asked for a frame")
 	}
 	answer := agent.Delta{Kind: agent.ModelMessageEvent, Text: "answering "}
-	if !self.takeTurn(TurnEvent{Update: agent.Update{Delta: &answer}}) {
+	if !self.onTurn(TurnEvent{Update: agent.Update{Delta: &answer}}) {
 		t.Error("an answer the default view shows asked for no frame")
 	}
 
 	pressControlComma(self)
 	pressControlComma(self)
-	if !self.takeTurn(TurnEvent{Update: agent.Update{Delta: &thought}}) {
+	if !self.onTurn(TurnEvent{Update: agent.Update{Delta: &thought}}) {
 		t.Error("a thought the full view shows asked for no frame")
 	}
 }
@@ -549,7 +549,7 @@ func cycleInterruptedCall(t *testing.T, isRestrictedAfter bool) string {
 	return streamTogglingAt(t, rig, entries, togglePoint{event: 4})
 }
 
-func reloadedView(t *testing.T, body string) string {
+func reloadView(t *testing.T, body string) string {
 	t.Helper()
 
 	var drawn bytes.Buffer
@@ -594,16 +594,16 @@ func TestGoldenViewsInEveryCorner(t *testing.T) {
 		"an interrupted call, cycled to its view": func() string { return cycleInterruptedCall(t, true) },
 		"an interrupted call, cycled to full":     func() string { return cycleInterruptedCall(t, false) },
 		"the shown view reloaded to show calls": func() string {
-			return reloadedView(t, "[[ui.view]]\nname = \"full\"\n[[ui.view]]\nname = \"compact\"\nshow = [\"user\", \"answer\", \"tool\"]\n")
+			return reloadView(t, "[[ui.view]]\nname = \"full\"\n[[ui.view]]\nname = \"compact\"\nshow = [\"user\", \"answer\", \"tool\"]\n")
 		},
 		"the shown view reloaded away": func() string {
-			return reloadedView(t, "[[ui.view]]\nname = \"full\"\n[[ui.view]]\nname = \"calls\"\nshow = [\"user\", \"answer\", \"tool\"]\n")
+			return reloadView(t, "[[ui.view]]\nname = \"full\"\n[[ui.view]]\nname = \"calls\"\nshow = [\"user\", \"answer\", \"tool\"]\n")
 		},
 		"made compact beneath the keyboard help": func() string {
 			return replayInViewsThenPress(t, entries, compactViews(t), controlSlash, controlComma)
 		},
 		"the shown view reloaded only to become the default": func() string {
-			return reloadedView(t, compactByDefault)
+			return reloadView(t, compactByDefault)
 		},
 		"ctrl+, with no view but full": func() string {
 			return replayInViewsThenShowAndPress(t, entries, nil, true, controlComma)
@@ -614,7 +614,7 @@ func TestGoldenViewsInEveryCorner(t *testing.T) {
 		},
 	}
 
-	compareWithGolden(t, "views-corners", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "views-corners", ".screen", showPasses(t, passes))
 }
 
 func TestGoldenViewsBeneathAQuestion(t *testing.T) {
@@ -624,7 +624,7 @@ func TestGoldenViewsBeneathAQuestion(t *testing.T) {
 				self.views.Replace(compactViews(t))
 				pressControlComma(self)
 			})
-			return shownInLines(t, drawn, questionLines)
+			return showInLines(t, drawn, questionLines)
 		},
 	}
 
@@ -650,7 +650,7 @@ func viewBarStream(t *testing.T, columns int, body string, stashed int, presses 
 	self.show(self.inputLine)
 	for range stashed {
 		self.inputLine.SetText("a draft for later")
-		self.handleKeypressAndShowInput(self.inputLine, nil, stashKey)
+		self.onKey(self.inputLine, nil, stashKey)
 	}
 	for range presses {
 		pressControlComma(self)
@@ -680,7 +680,7 @@ func TestGoldenTheViewSegmentShowsOffTheDefaultView(t *testing.T) {
 		if strings.Contains(name, "narrow") {
 			columns = narrowColumns
 		}
-		screens[name] = func() string { return shown(t, pass(), columns) }
+		screens[name] = func() string { return show(t, pass(), columns) }
 	}
 	compareWithGolden(t, "view-bar", ".screen", screens)
 }
@@ -714,10 +714,10 @@ func TestAThoughtCycledAwayAndBackDrawsWhatItWouldHaveDrawn(t *testing.T) {
 
 func takeWholeTurn(self *App, message string) {
 	self.start(message)
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 	self.show(self.inputLine)
 }
 
@@ -735,7 +735,7 @@ func turnsInAView(t *testing.T, viewName string, drawn *bytes.Buffer) *App {
 
 func takeTurnsAcrossAReport(self *App) {
 	takeWholeTurn(self, "first")
-	self.pendingNotices.add(subagentrecord.DeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
+	self.pendingNotices.add(subagentrecord.BuildDeliveryEvent([]string{"tame-adder"}, "report", []subagentrecord.Report{{
 		Name:   "tame-adder",
 		State:  subagentrecord.Done,
 		Answer: "The parser is in parse.go.",
@@ -782,13 +782,13 @@ func TestAPastedControlCommaLeavesTheView(t *testing.T) {
 	rig := newReplayRig(t, replayColumns)
 	self := rig.chat
 	self.views.Replace(compactViews(t))
-	before, _ := self.views.Current()
+	before, _ := self.views.GetCurrent()
 	self.inputLine = edit.NewInput(nil)
 	for _, keypress := range []key.Key{{Code: key.PasteStart}, {Code: key.Rune, Value: 'a'}, controlComma, {Code: key.PasteEnd}} {
-		self.handleKeypressAndShowInput(self.inputLine, nil, keypress)
+		self.onKey(self.inputLine, nil, keypress)
 	}
 
-	if view, _ := self.views.Current(); view.Name != before.Name {
+	if view, _ := self.views.GetCurrent(); view.Name != before.Name {
 		t.Errorf("a pasted ctrl+, cycled the view from %q to %q", before.Name, view.Name)
 	}
 }
@@ -797,7 +797,7 @@ func TestControlCommaWithNothingNewToShowLeavesTheScrollback(t *testing.T) {
 	var drawn bytes.Buffer
 	self := testConversation(t, &drawn)
 	self.screen = output.NewTerminalOfSize(&drawn, replayColumns, replayLines)
-	self.views.Replace(output.Views{output.FullView(output.FullViewName), output.FullView("everything")})
+	self.views.Replace(output.Views{output.BuildFullView(output.FullViewName), output.BuildFullView("everything")})
 	self.inputLine = edit.NewInput(nil)
 	self.recordedEvents = []agent.Event{{Kind: agent.UserMessageEvent, Text: "hello"}}
 	self.replay()
@@ -805,7 +805,7 @@ func TestControlCommaWithNothingNewToShowLeavesTheScrollback(t *testing.T) {
 
 	pressControlComma(self)
 
-	if view, _ := self.views.Current(); view.Name != "everything" {
+	if view, _ := self.views.GetCurrent(); view.Name != "everything" {
 		t.Errorf("got view %q, want the view after full", view.Name)
 	}
 	if strings.Contains(drawn.String()[before:], clearScrollback) {
@@ -821,7 +821,7 @@ func TestReloadingOnlyTheDefaultOfTheShownViewLeavesTheScrollback(t *testing.T) 
 	writeLiveConfig(t, path, compactByDefault)
 	settleLiveConfig(t, self)
 
-	if view, _ := self.views.Current(); view.Name != "compact" {
+	if view, _ := self.views.GetCurrent(); view.Name != "compact" {
 		t.Errorf("got view %q, want the compact view kept", view.Name)
 	}
 	if strings.Contains(drawn.String()[before:], clearScrollback) {
@@ -836,7 +836,7 @@ func TestTheShippedViewsMatchTheBuiltInConfig(t *testing.T) {
 		t.Fatalf("got %d written views, want %d", len(written), len(shipped))
 	}
 	for index, view := range written {
-		if view.Name != shipped[index].Name || view.Icon() != shipped[index].Icon() ||
+		if view.Name != shipped[index].Name || view.GetIcon() != shipped[index].GetIcon() ||
 			view.IsDefault() != shipped[index].IsDefault() || !view.ShowsTheSameAs(shipped[index]) {
 			t.Errorf("view %q differs from the built-in config", view.Name)
 		}

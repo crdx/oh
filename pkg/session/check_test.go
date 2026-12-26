@@ -11,7 +11,7 @@ import (
 
 func TestAStoredSessionPassesTheHealthCheck(t *testing.T) {
 	directory := t.TempDir()
-	name := checkedSession(t, directory)
+	name := storeSessionToCheck(t, directory)
 
 	if err := session.Check(directory, name); err != nil {
 		t.Errorf("%s did not pass the health check: %v", name, err)
@@ -20,7 +20,7 @@ func TestAStoredSessionPassesTheHealthCheck(t *testing.T) {
 
 func TestTheHealthCheckRejectsAnIncompleteJournalTail(t *testing.T) {
 	directory := t.TempDir()
-	name := checkedSession(t, directory)
+	name := storeSessionToCheck(t, directory)
 	journalPath := filepath.Join(directory, name, "session.jsonl")
 
 	journal, err := os.OpenFile(journalPath, os.O_APPEND|os.O_WRONLY, 0o600) //nolint:gosec // the test's own path
@@ -42,25 +42,25 @@ func TestTheHealthCheckRejectsAnIncompleteJournalTail(t *testing.T) {
 	}
 }
 
-func checkedSession(t *testing.T, directory string) string {
+func storeSessionToCheck(t *testing.T, directory string) string {
 	t.Helper()
 
 	writer, err := session.Create(directory, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
-	return writer.Name()
+	return writer.GetName()
 }
 
 func TestInspectionReportsAnIncompleteTailWithoutLosingTheSession(t *testing.T) {
 	directory := t.TempDir()
-	name := checkedSession(t, directory)
+	name := storeSessionToCheck(t, directory)
 	journalPath := filepath.Join(directory, name, "session.jsonl")
 	journal, err := os.OpenFile(journalPath, os.O_APPEND|os.O_WRONLY, 0o600) //nolint:gosec // the test's own path
 	if err != nil {
@@ -92,7 +92,7 @@ func TestInspectionReportsAnIncompleteTailWithoutLosingTheSession(t *testing.T) 
 
 func TestInspectionSkipsAStoredSessionThatIsInUse(t *testing.T) {
 	directory := t.TempDir()
-	name := checkedSession(t, directory)
+	name := storeSessionToCheck(t, directory)
 	writer, err := session.Open(directory, name)
 	if err != nil {
 		t.Fatal(err)
@@ -113,7 +113,7 @@ func TestInspectionSkipsAStoredSessionThatIsInUse(t *testing.T) {
 
 func TestInspectionReturnsRepairableMetadataSeparately(t *testing.T) {
 	directory := t.TempDir()
-	name := checkedSession(t, directory)
+	name := storeSessionToCheck(t, directory)
 	if err := os.WriteFile(filepath.Join(directory, name, "meta.json"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -133,13 +133,13 @@ func BenchmarkInspectStoredSession(benchmark *testing.B) {
 	if err != nil {
 		benchmark.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		benchmark.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		benchmark.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	benchmark.ResetTimer()
 	for benchmark.Loop() {
 		if _, err := session.Inspect(directory, name); err != nil {
@@ -159,7 +159,7 @@ func TestReopeningASessionEndsATornJournalBeforeAppending(t *testing.T) {
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			directory := t.TempDir()
-			name := checkedSession(t, directory)
+			name := storeSessionToCheck(t, directory)
 			journalPath := filepath.Join(directory, name, "session.jsonl")
 			journal, err := os.OpenFile(journalPath, os.O_APPEND|os.O_WRONLY, 0o600) //nolint:gosec // the test's own path
 			if err != nil {
@@ -176,7 +176,7 @@ func TestReopeningASessionEndsATornJournalBeforeAppending(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "after"}); err != nil {
+			if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "after"}); err != nil {
 				t.Fatal(err)
 			}
 			if err := writer.Close(); err != nil {
@@ -199,7 +199,7 @@ func TestReopeningASessionEndsATornJournalBeforeAppending(t *testing.T) {
 
 func TestReopeningASessionRefusesAMalformedFinalRecord(t *testing.T) {
 	directory := t.TempDir()
-	name := checkedSession(t, directory)
+	name := storeSessionToCheck(t, directory)
 	journalPath := filepath.Join(directory, name, "session.jsonl")
 	journal, err := os.OpenFile(journalPath, os.O_APPEND|os.O_WRONLY, 0o600) //nolint:gosec // the test's own path
 	if err != nil {

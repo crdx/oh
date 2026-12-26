@@ -49,7 +49,7 @@ func TestTheStepStopsGrowingSoThatALongAnswerStaysLive(t *testing.T) {
 	text.Write(strings.Repeat("a", 100*liveTextStepCap))
 	text.MarkDrawn()
 
-	if got := text.step(); got != liveTextStepCap {
+	if got := text.measureStep(); got != liveTextStepCap {
 		t.Errorf("step is %d bytes, want it capped at %d", got, liveTextStepCap)
 	}
 }
@@ -94,7 +94,7 @@ func TestHoldingTheUnfinishedRowBackNeverWithdrawsOneAlreadyDrawn(t *testing.T) 
 
 			rows := test.rows
 			if test.isTailHidden {
-				rows = rows[:text.RowCountWithoutLast(len(rows))]
+				rows = rows[:text.CountRowsWithoutLast(len(rows))]
 			}
 			text.MarkRowsDrawn(len(rows), test.isTailHidden)
 

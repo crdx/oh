@@ -52,7 +52,7 @@ func removeEditableSettings(data []byte) []byte {
 	for _, line := range lines {
 		trimmedLine := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmedLine, "[") {
-			table = tableName(trimmedLine)
+			table = parseTableName(trimmedLine)
 		}
 
 		isComment := strings.HasPrefix(trimmedLine, "#")

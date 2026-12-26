@@ -16,7 +16,7 @@ func TestTheWallClockKeepsTheMomentAndDropsTheMonotonicReading(t *testing.T) {
 		t.Fatalf("got %q, want a time carrying a monotonic reading", taken)
 	}
 
-	onTheWall := util.WallClock(taken)
+	onTheWall := util.StripMonotonic(taken)
 
 	if got := onTheWall.String(); strings.Contains(got, monotonicReading) {
 		t.Errorf("got %q, want no monotonic reading", got)

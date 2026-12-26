@@ -14,21 +14,21 @@ type OutputBuffer struct {
 	mutex        sync.Mutex
 	contents     []byte
 	droppedBytes int
-	lineObserver func()
+	onLine       func()
 }
 
-func NewOutputBuffer(lineObserver func()) *OutputBuffer {
-	return &OutputBuffer{lineObserver: lineObserver}
+func NewOutputBuffer(onLine func()) *OutputBuffer {
+	return &OutputBuffer{onLine: onLine}
 }
 
 func (self *OutputBuffer) Write(data []byte) (int, error) {
 	self.mutex.Lock()
 	self.append(data)
-	lineObserver := self.lineObserver
+	onLine := self.onLine
 	self.mutex.Unlock()
 
-	if lineObserver != nil && bytes.ContainsRune(data, '\n') {
-		lineObserver()
+	if onLine != nil && bytes.ContainsRune(data, '\n') {
+		onLine()
 	}
 	return len(data), nil
 }
@@ -37,11 +37,11 @@ func (self *OutputBuffer) Reset() {
 	self.mutex.Lock()
 	self.contents = self.contents[:0]
 	self.droppedBytes = 0
-	lineObserver := self.lineObserver
+	onLine := self.onLine
 	self.mutex.Unlock()
 
-	if lineObserver != nil {
-		lineObserver()
+	if onLine != nil {
+		onLine()
 	}
 }
 
@@ -49,14 +49,14 @@ func (self *OutputBuffer) String() string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	return string(self.contents[self.prefixBytes():])
+	return string(self.contents[self.countPrefixBytes():])
 }
 
-func (self *OutputBuffer) DroppedBytes() int {
+func (self *OutputBuffer) CountDroppedBytes() int {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	return self.droppedBytes + self.prefixBytes()
+	return self.droppedBytes + self.countPrefixBytes()
 }
 
 type outputKey struct{}
@@ -65,7 +65,7 @@ func WithOutput(ctx context.Context, output *OutputBuffer) context.Context {
 	return context.WithValue(ctx, outputKey{}, output)
 }
 
-func LiveOutput(ctx context.Context) *OutputBuffer {
+func GetLiveOutput(ctx context.Context) *OutputBuffer {
 	output, _ := ctx.Value(outputKey{}).(*OutputBuffer)
 	return output
 }
@@ -73,7 +73,7 @@ func LiveOutput(ctx context.Context) *OutputBuffer {
 func (self *OutputBuffer) Report() string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	prefixBytes := self.prefixBytes()
+	prefixBytes := self.countPrefixBytes()
 	text := string(self.contents[prefixBytes:])
 	if droppedBytes := self.droppedBytes + prefixBytes; droppedBytes > 0 {
 		text = fmt.Sprintf("[omitted %d earlier output bytes]\n", droppedBytes) + text
@@ -109,7 +109,7 @@ func (self *OutputBuffer) append(data []byte) {
 	self.contents = append(self.contents, data...)
 }
 
-func (self *OutputBuffer) prefixBytes() int {
+func (self *OutputBuffer) countPrefixBytes() int {
 	if self.droppedBytes == 0 {
 		return 0
 	}

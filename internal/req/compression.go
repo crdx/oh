@@ -74,7 +74,7 @@ func (self *Client) compress(body []byte, header http.Header) ([]byte, error) {
 	return compressedBody, nil
 }
 
-func compressionWasRejected(err error) bool {
+func wasCompressionRejected(err error) bool {
 	var refusal *StatusError
 	if !errors.As(err, &refusal) {
 		return false

@@ -17,7 +17,7 @@ const Version = 1
 
 var ErrUnsupportedVersion = errors.New("credentials are in a format this build does not read: run the login command again")
 
-func Unusable(err error) bool {
+func IsUnusable(err error) bool {
 	return errors.Is(err, os.ErrNotExist) || errors.Is(err, ErrUnsupportedVersion)
 }
 
@@ -46,8 +46,8 @@ type OpenCodeGoCredentials struct {
 	APIKey string `json:"api_key"`
 }
 
-func Path() string {
-	return xdg.StatePath("org.crdx", "io", "auth.json")
+func GetPath() string {
+	return xdg.BuildStatePath("org.crdx", "io", "auth.json")
 }
 
 func Load(path string) (*Credentials, error) {
@@ -107,7 +107,7 @@ func Update(path string, update func(*Credentials) error) error {
 	defer unlock(lock)
 
 	credentials, err := Load(path)
-	if Unusable(err) {
+	if IsUnusable(err) {
 		credentials = &Credentials{Version: Version}
 	} else if err != nil {
 		return err

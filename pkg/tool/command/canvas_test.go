@@ -25,7 +25,7 @@ type recordingCanvas struct {
 	shown   []shownPicture
 }
 
-func (self *recordingCanvas) Size() (int, int) { return self.columns, self.rows }
+func (self *recordingCanvas) GetSize() (int, int) { return self.columns, self.rows }
 
 func (self *recordingCanvas) Show(title string, frames [][]string, interval time.Duration) {
 	self.shown = append(self.shown, shownPicture{title: title, frames: frames, interval: interval})

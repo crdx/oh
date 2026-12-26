@@ -72,7 +72,7 @@ func TestGoldenSubagentBarSummarisesEveryState(t *testing.T) {
 		},
 	}
 	compareWithGolden(t, "subagent-bar", ".ansi", passes)
-	compareWithGolden(t, "subagent-bar", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "subagent-bar", ".screen", showPasses(t, passes))
 }
 
 func TestGoldenSubagentEventsDrawCompactlyAndReplay(t *testing.T) {
@@ -85,7 +85,7 @@ func TestGoldenSubagentEventsDrawCompactlyAndReplay(t *testing.T) {
 			conversation.currentTurn = Turn{painter: conversation.newPainter(true)}
 			for _, event := range events {
 				if event.Subagent != "" {
-					conversation.subagentEvent(event)
+					conversation.onSubagentEvent(event)
 					continue
 				}
 				conversation.recordEvent(event)
@@ -95,7 +95,7 @@ func TestGoldenSubagentEventsDrawCompactlyAndReplay(t *testing.T) {
 			return drawn.String()
 		}
 	}
-	replayed := func(events []agent.Event) func() string {
+	replay := func(events []agent.Event) func() string {
 		return func() string {
 			var drawn bytes.Buffer
 			conversation := testConversation(t, &drawn)
@@ -122,35 +122,35 @@ func TestGoldenSubagentEventsDrawCompactlyAndReplay(t *testing.T) {
 	}
 	passes := map[string]func() string{
 		"message live":   live(childMessageFixtureEvents()),
-		"message replay": replayed(childMessageFixtureEvents()),
+		"message replay": replay(childMessageFixtureEvents()),
 		"restored pending message": restoredPending(
-			subagentrecord.ReceivedEvent("tame-adder", "Halfway through the README."),
+			subagentrecord.BuildReceivedEvent("tame-adder", "Halfway through the README."),
 			finished("tame-adder", "The README says hello."),
 		),
 		"restored pending message already delivered": restoredPending(
-			subagentrecord.ReceivedEvent("tame-adder", "Halfway through the README."),
-			subagentrecord.DeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder interjects:\n\nHalfway through the README.", []subagentrecord.Report{
+			subagentrecord.BuildReceivedEvent("tame-adder", "Halfway through the README."),
+			subagentrecord.BuildDeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder interjects:\n\nHalfway through the README.", []subagentrecord.Report{
 				{Name: "tame-adder", Message: "Halfway through the README."},
 			}),
 			finished("tame-adder", "The README says hello."),
 		),
 		"live":             live(childFixtureEvents()),
-		"replay":           replayed(childFixtureEvents()),
+		"replay":           replay(childFixtureEvents()),
 		"restored pending": restoredPending(finished("tame-adder", "The README says hello.")),
 	}
 	compareWithGolden(t, "subagent-timeline", ".ansi", passes)
-	compareWithGolden(t, "subagent-timeline", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "subagent-timeline", ".screen", showPasses(t, passes))
 }
 
 func childFixtureEvents() []agent.Event {
 	origin := subagentrecord.Origin{Workspace: sessionGoldenWorkspace}
 	return []agent.Event{
-		subagentrecord.StartedEvent("tame-adder", "child-1", "Find the issue", origin),
-		subagentrecord.StartedEvent("tame-alpaca", "child-2", "Check the tests", origin),
-		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "The README says hello.", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 10}}),
-		subagentrecord.AccessWithdrawnStopEvent([]string{"tame-alpaca"}, caps.Shell),
-		subagentrecord.FinishedEvent("tame-alpaca", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}),
-		subagentrecord.DeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder finished:\n\ntame-adder done: The README says hello.", []subagentrecord.Report{
+		subagentrecord.BuildStartedEvent("tame-adder", "child-1", "Find the issue", origin),
+		subagentrecord.BuildStartedEvent("tame-alpaca", "child-2", "Check the tests", origin),
+		subagentrecord.BuildFinishedEvent("tame-adder", subagentrecord.Done, "The README says hello.", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 10}}),
+		subagentrecord.BuildAccessWithdrawnStopEvent([]string{"tame-alpaca"}, caps.Shell),
+		subagentrecord.BuildFinishedEvent("tame-alpaca", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}),
+		subagentrecord.BuildDeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder finished:\n\ntame-adder done: The README says hello.", []subagentrecord.Report{
 			{Name: "tame-adder", State: subagentrecord.Done, Answer: "The README says hello."},
 		}),
 	}
@@ -158,10 +158,10 @@ func childFixtureEvents() []agent.Event {
 
 func childMessageFixtureEvents() []agent.Event {
 	return []agent.Event{
-		subagentrecord.StartedEvent("tame-adder", "child-1", "Find the issue", subagentrecord.Origin{Workspace: sessionGoldenWorkspace}),
-		subagentrecord.ReceivedEvent("tame-adder", "Halfway through the README."),
-		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "The README says hello.", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 10}}),
-		subagentrecord.DeliveryEvent(
+		subagentrecord.BuildStartedEvent("tame-adder", "child-1", "Find the issue", subagentrecord.Origin{Workspace: sessionGoldenWorkspace}),
+		subagentrecord.BuildReceivedEvent("tame-adder", "Halfway through the README."),
+		subagentrecord.BuildFinishedEvent("tame-adder", subagentrecord.Done, "The README says hello.", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 10}}),
+		subagentrecord.BuildDeliveryEvent(
 			[]string{"tame-adder"},
 			"Subagent tame-adder interjects:\n\nHalfway through the README.\n\nSubagent tame-adder finished:\n\ntame-adder done: The README says hello.",
 			[]subagentrecord.Report{
@@ -173,7 +173,7 @@ func childMessageFixtureEvents() []agent.Event {
 }
 
 func finished(name string, answer string) agent.Event {
-	return subagentrecord.FinishedEvent(name, subagentrecord.Done, answer, nil, subagentrecord.Outcome{Usage: &agent.Usage{}})
+	return subagentrecord.BuildFinishedEvent(name, subagentrecord.Done, answer, nil, subagentrecord.Outcome{Usage: &agent.Usage{}})
 }
 
 func TestCompletionsOpenOneFixedWindowAndWakeOneTurn(t *testing.T) {
@@ -181,26 +181,26 @@ func TestCompletionsOpenOneFixedWindowAndWakeOneTurn(t *testing.T) {
 	conversation := testConversation(t, &drawn)
 	current := time.Date(2026, time.October, 8, 10, 0, 0, 0, time.UTC)
 	conversation.now = func() time.Time { return current }
-	conversation.subagentEvent(finished("tame-adder", "first"))
+	conversation.onSubagentEvent(finished("tame-adder", "first"))
 	firstDeadline := conversation.children.deliveryAt
 	current = current.Add(3 * time.Second)
-	conversation.subagentEvent(finished("tame-alpaca", "second"))
+	conversation.onSubagentEvent(finished("tame-alpaca", "second"))
 	if !conversation.children.deliveryAt.Equal(firstDeadline) || len(conversation.children.reportsDue) != 2 {
 		t.Fatalf("second completion moved the first deadline: %v", conversation.children.deliveryAt)
 	}
 	conversation.deliverChildCompletions()
-	if conversation.currentTurn.Running() {
+	if conversation.currentTurn.IsRunning() {
 		t.Fatal("subagent turn began before its debounce window closed")
 	}
 	current = firstDeadline
 	conversation.deliverChildCompletions()
-	if !conversation.currentTurn.Running() || len(conversation.children.reportsDue) != 0 {
+	if !conversation.currentTurn.IsRunning() || len(conversation.children.reportsDue) != 0 {
 		t.Fatal("subagent completions did not start exactly one turn")
 	}
-	for report := range conversation.currentTurn.Events() {
-		conversation.takeTurn(report)
+	for report := range conversation.currentTurn.GetEvents() {
+		conversation.onTurn(report)
 	}
-	conversation.finish()
+	conversation.onTurnEnd()
 	var submitted []agent.Event
 	for _, event := range conversation.recordedEvents {
 		if event.Kind == subagentrecord.ReportsDelivered {
@@ -216,14 +216,14 @@ func TestCompletionsWaitOutTheConfiguredDebounce(t *testing.T) {
 	conversation := testConversation(t, &bytes.Buffer{})
 	current := time.Date(2026, time.October, 8, 10, 0, 0, 0, time.UTC)
 	conversation.now = func() time.Time { return current }
-	conversation.subagentEvent(finished("tame-adder", "first"))
+	conversation.onSubagentEvent(finished("tame-adder", "first"))
 	if want := current.Add(5 * time.Second); !conversation.children.deliveryAt.Equal(want) {
 		t.Fatalf("an unset debounce delivers at %v, want %v", conversation.children.deliveryAt, want)
 	}
 	conversation.children.reportsDue = nil
 
 	conversation.experimental = experimental.New(map[string]any{string(experimental.SubagentDebounce): "250ms"})
-	conversation.subagentEvent(finished("tame-adder", "first"))
+	conversation.onSubagentEvent(finished("tame-adder", "first"))
 	firstDeadline := current.Add(250 * time.Millisecond)
 	if !conversation.children.deliveryAt.Equal(firstDeadline) {
 		t.Fatalf("a configured debounce delivers at %v, want %v", conversation.children.deliveryAt, firstDeadline)
@@ -255,31 +255,31 @@ func TestTheTerminalStaysBusyUntilEveryChildIsDoneAndReported(t *testing.T) {
 	screenOutput.Reset()
 
 	conversation.start("watch the build and the tests")
-	conversation.subagentEvent(subagentrecord.StartedEvent("tame-adder", "adder", "Watch the build", subagentrecord.Origin{}))
-	conversation.subagentEvent(subagentrecord.StartedEvent("tame-alpaca", "alpaca", "Watch the tests", subagentrecord.Origin{}))
-	for report := range conversation.currentTurn.Events() {
-		conversation.takeTurn(report)
+	conversation.onSubagentEvent(subagentrecord.BuildStartedEvent("tame-adder", "adder", "Watch the build", subagentrecord.Origin{}))
+	conversation.onSubagentEvent(subagentrecord.BuildStartedEvent("tame-alpaca", "alpaca", "Watch the tests", subagentrecord.Origin{}))
+	for report := range conversation.currentTurn.GetEvents() {
+		conversation.onTurn(report)
 	}
-	conversation.finish()
+	conversation.onTurnEnd()
 	if got, want := progressReports(screenOutput.String()), []string{busy}; !slices.Equal(got, want) {
 		t.Fatalf("a turn ending with children running reported %q, want %q", got, want)
 	}
 
-	conversation.subagentEvent(subagentrecord.FinishedEvent("tame-alpaca", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}))
-	conversation.subagentEvent(finished("tame-adder", "the build passed"))
+	conversation.onSubagentEvent(subagentrecord.BuildFinishedEvent("tame-alpaca", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}))
+	conversation.onSubagentEvent(finished("tame-adder", "the build passed"))
 	if got, want := progressReports(screenOutput.String()), []string{busy}; !slices.Equal(got, want) {
 		t.Fatalf("a report waiting for delivery reported %q, want %q", got, want)
 	}
 
 	current = conversation.children.deliveryAt
 	conversation.deliverChildCompletions()
-	if !conversation.currentTurn.Running() {
+	if !conversation.currentTurn.IsRunning() {
 		t.Fatal("the report did not start a turn")
 	}
-	for report := range conversation.currentTurn.Events() {
-		conversation.takeTurn(report)
+	for report := range conversation.currentTurn.GetEvents() {
+		conversation.onTurn(report)
 	}
-	conversation.finish()
+	conversation.onTurnEnd()
 	if got, want := progressReports(screenOutput.String()), []string{busy, idle}; !slices.Equal(got, want) {
 		t.Fatalf("the delivered report reported %q, want %q", got, want)
 	}
@@ -292,13 +292,13 @@ func TestAStoppedChildEndsTheBusyStatusOfAnIdleParent(t *testing.T) {
 	conversation.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
 
 	conversation.start("watch the build")
-	conversation.subagentEvent(subagentrecord.StartedEvent("tame-adder", "adder", "Watch the build", subagentrecord.Origin{}))
-	for report := range conversation.currentTurn.Events() {
-		conversation.takeTurn(report)
+	conversation.onSubagentEvent(subagentrecord.BuildStartedEvent("tame-adder", "adder", "Watch the build", subagentrecord.Origin{}))
+	for report := range conversation.currentTurn.GetEvents() {
+		conversation.onTurn(report)
 	}
-	conversation.finish()
-	conversation.subagentEvent(subagentrecord.SentEvent("tame-adder", "carry on"))
-	conversation.subagentEvent(subagentrecord.FinishedEvent("tame-adder", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}))
+	conversation.onTurnEnd()
+	conversation.onSubagentEvent(subagentrecord.BuildSentEvent("tame-adder", "carry on"))
+	conversation.onSubagentEvent(subagentrecord.BuildFinishedEvent("tame-adder", subagentrecord.Stopped, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{}}))
 	if got, want := progressReports(screenOutput.String()), []string{"\x1b]9;4;3\x1b\\", "\x1b]9;4;0\x1b\\"}; !slices.Equal(got, want) {
 		t.Fatalf("stopping the last child reported %q, want %q", got, want)
 	}
@@ -313,10 +313,10 @@ func TestReadyChildrenJoinTheNextUserTurn(t *testing.T) {
 	conversation.children.reportsDue = conversation.recordedEvents
 	conversation.children.deliveryAt = current
 	conversation.start("new question")
-	for report := range conversation.currentTurn.Events() {
-		conversation.takeTurn(report)
+	for report := range conversation.currentTurn.GetEvents() {
+		conversation.onTurn(report)
 	}
-	conversation.finish()
+	conversation.onTurnEnd()
 	var notices, questions int
 	for _, event := range conversation.recordedEvents {
 		if event.Kind == subagentrecord.ReportsDelivered {
@@ -342,7 +342,7 @@ func TestARestoredSubagentReportWaitsForTheNextTurn(t *testing.T) {
 	conversation.restoreChildren(conversation.recordedEvents)
 	conversation.deliverChildCompletions()
 
-	if conversation.currentTurn.Running() || len(conversation.children.reportsDue) != 0 {
+	if conversation.currentTurn.IsRunning() || len(conversation.children.reportsDue) != 0 {
 		t.Fatal("restoring a report started a turn or scheduled a wake-up")
 	}
 	if len(conversation.pendingNotices.items) != 1 || conversation.pendingNotices.items[0].state.Kind != subagentrecord.ReportsDelivered {
@@ -352,10 +352,10 @@ func TestARestoredSubagentReportWaitsForTheNextTurn(t *testing.T) {
 		t.Fatal("pending report was recorded before being sent")
 	}
 	conversation.start("carry on")
-	for event := range conversation.currentTurn.Events() {
-		conversation.takeTurn(event)
+	for event := range conversation.currentTurn.GetEvents() {
+		conversation.onTurn(event)
 	}
-	conversation.finish()
+	conversation.onTurnEnd()
 	if len(conversation.pendingNotices.items) != 0 || len(conversation.recordedEvents) < 2 ||
 		conversation.recordedEvents[1].Kind != subagentrecord.ReportsDelivered ||
 		!strings.Contains(conversation.recordedEvents[1].Text, "child answer") {
@@ -365,7 +365,7 @@ func TestARestoredSubagentReportWaitsForTheNextTurn(t *testing.T) {
 
 func TestSubagentCompletionBatchesDistinctResults(t *testing.T) {
 	first := []agent.Event{finished("tame-adder", "first answer"), finished("tame-alpaca", "second answer")}
-	message := completionMessage(first, func(name string) string { return " (scratch of " + name + ")" }, noAlias)
+	message := formatCompletionMessage(first, func(name string) string { return " (scratch of " + name + ")" }, noAlias)
 	if !strings.Contains(message, "tame-adder done (scratch of tame-adder): first answer") || !strings.Contains(message, "second answer") {
 		t.Fatalf("batch omitted a result: %q", message)
 	}
@@ -384,16 +384,16 @@ func TestSubagentCompletionBatchesDistinctResults(t *testing.T) {
 
 func TestAMidRunMessageJoinsTheBatchAheadOfTheFinishes(t *testing.T) {
 	due := []agent.Event{
-		subagentrecord.ReceivedEvent("tame-adder", "Is the parser in scope?"),
+		subagentrecord.BuildReceivedEvent("tame-adder", "Is the parser in scope?"),
 		finished("tame-alpaca", "second answer"),
 	}
-	message := completionMessage(due, func(string) string { return "" }, noAlias)
+	message := formatCompletionMessage(due, func(string) string { return "" }, noAlias)
 	want := "Subagent tame-adder interjects:\n\nIs the parser in scope?\n\n" +
 		"Subagent tame-alpaca finished:\n\ntame-alpaca done: second answer"
 	if message != want {
 		t.Errorf("told the parent %q, want %q", message, want)
 	}
-	reports := completionReports(due)
+	reports := buildCompletionReports(due)
 	if len(reports) != 2 || !reports[0].IsMessage() || reports[0].Message != "Is the parser in scope?" || reports[1].IsMessage() {
 		t.Errorf("reported %+v", reports)
 	}
@@ -402,17 +402,17 @@ func TestAMidRunMessageJoinsTheBatchAheadOfTheFinishes(t *testing.T) {
 func noAlias(string) string { return "" }
 
 func finishedSubagentRow(name string) string {
-	return subagentrecord.ShortTitle(name, "") + " " + session.Emoji(name) + " ✓"
+	return subagentrecord.FormatShortTitle(name, "") + " " + session.GetEmoji(name) + " ✓"
 }
 
 func TestAnAliasedChildIsHeadedByItsNameAndAlias(t *testing.T) {
 	aliasOf := func(name string) string { return map[string]string{"tame-adder": "core"}[name] }
 	due := []agent.Event{
-		subagentrecord.ReceivedEvent("tame-adder", "Is the parser in scope?"),
+		subagentrecord.BuildReceivedEvent("tame-adder", "Is the parser in scope?"),
 		finished("tame-adder", "first answer"),
 		finished("tame-alpaca", "second answer"),
 	}
-	message := completionMessage(due, func(string) string { return "" }, aliasOf)
+	message := formatCompletionMessage(due, func(string) string { return "" }, aliasOf)
 	want := "Subagent tame-adder (core) interjects:\n\nIs the parser in scope?\n\n" +
 		"Subagents tame-adder (core), tame-alpaca finished:\n\ntame-adder done: first answer\n\ntame-alpaca done: second answer"
 	if message != want {
@@ -421,9 +421,9 @@ func TestAnAliasedChildIsHeadedByItsNameAndAlias(t *testing.T) {
 }
 
 func TestOnlyTheMessagesADeliveryCarriedCountAsDelivered(t *testing.T) {
-	firstMessage := subagentrecord.ReceivedEvent("tame-adder", "first")
-	secondMessage := subagentrecord.ReceivedEvent("tame-adder", "second")
-	delivery := subagentrecord.DeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder interjects:\n\nfirst", []subagentrecord.Report{
+	firstMessage := subagentrecord.BuildReceivedEvent("tame-adder", "first")
+	secondMessage := subagentrecord.BuildReceivedEvent("tame-adder", "second")
+	delivery := subagentrecord.BuildDeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder interjects:\n\nfirst", []subagentrecord.Report{
 		{Name: "tame-adder", Message: "first"},
 	})
 	conversation := &App{now: time.Now}
@@ -436,52 +436,52 @@ func TestOnlyTheMessagesADeliveryCarriedCountAsDelivered(t *testing.T) {
 
 func TestAChildLeftRunningWhenTheParentStopsIsNotResumed(t *testing.T) {
 	directory := t.TempDir()
-	events := []agent.Event{subagentrecord.StartedEvent("tame-adder", "child-1", "inspect", subagentrecord.Origin{})}
-	ended := subagents.Endings(directory, events)
+	events := []agent.Event{subagentrecord.BuildStartedEvent("tame-adder", "child-1", "inspect", subagentrecord.Origin{})}
+	ended := subagents.BuildEndings(directory, events)
 	if len(ended) != 1 || ended[0].Name != string(subagentrecord.Ended) || ended[0].Subagent != "tame-adder" {
 		t.Fatalf("missing ended status: %+v", ended)
 	}
 	if usage := subagentrecord.UsageOf(ended[0]); usage != nil {
 		t.Errorf("a child with no journal was charged %+v rather than unknown", usage)
 	}
-	if again := subagents.Endings(directory, append(events, ended...)); len(again) != 0 {
+	if again := subagents.BuildEndings(directory, append(events, ended...)); len(again) != 0 {
 		t.Fatalf("child ended twice on resume: %+v", again)
 	}
 }
 
 func TestAnUnpricedChildMakesTheSessionTotalUnknown(t *testing.T) {
 	conversation := &App{metrics: metrics.New(metrics.Settings{Prices: &agent.TokenPrices{Input: 2}})}
-	conversation.children.spend.record(subagentrecord.StartedEvent("tame-adder", "child-1", "inspect", subagentrecord.Origin{
+	conversation.children.spend.record(subagentrecord.BuildStartedEvent("tame-adder", "child-1", "inspect", subagentrecord.Origin{
 		Choice: model.Choice{Provider: "ollama", ID: "local"},
 	}))
-	conversation.children.spend.record(subagentrecord.FinishedEvent(
+	conversation.children.spend.record(subagentrecord.BuildFinishedEvent(
 		"tame-adder", subagentrecord.Done, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 12}},
 	))
-	if _, isPriced := conversation.sessionSpend(); isPriced {
+	if _, isPriced := conversation.calculateSessionSpend(); isPriced {
 		t.Fatal("an unpriced subagent was charged as free")
 	}
 }
 
 func TestAChildWhoseUsageIsUnknownMakesTheSessionTotalUnknown(t *testing.T) {
 	conversation := &App{metrics: metrics.New(metrics.Settings{Prices: &agent.TokenPrices{Input: 2}})}
-	conversation.children.spend.record(subagentrecord.StartedEvent("tame-adder", "child-1", "inspect", subagentrecord.Origin{
+	conversation.children.spend.record(subagentrecord.BuildStartedEvent("tame-adder", "child-1", "inspect", subagentrecord.Origin{
 		Choice: model.Choice{Prices: &agent.TokenPrices{Input: 12}},
 	}))
-	conversation.children.spend.record(subagentrecord.FinishedEvent("tame-adder", subagentrecord.Ended, "", nil, subagentrecord.Outcome{}))
-	if _, isPriced := conversation.sessionSpend(); isPriced {
+	conversation.children.spend.record(subagentrecord.BuildFinishedEvent("tame-adder", subagentrecord.Ended, "", nil, subagentrecord.Outcome{}))
+	if _, isPriced := conversation.calculateSessionSpend(); isPriced {
 		t.Fatal("a child whose usage was lost was charged as free")
 	}
 }
 
 func TestSubagentUsageUsesItsOwnPrice(t *testing.T) {
 	conversation := &App{metrics: metrics.New(metrics.Settings{Prices: &agent.TokenPrices{Input: 2}})}
-	conversation.children.spend.record(subagentrecord.StartedEvent("tame-adder", "child-1", "inspect", subagentrecord.Origin{
+	conversation.children.spend.record(subagentrecord.BuildStartedEvent("tame-adder", "child-1", "inspect", subagentrecord.Origin{
 		Choice: model.Choice{Prices: &agent.TokenPrices{Input: 12}},
 	}))
-	conversation.children.spend.record(subagentrecord.FinishedEvent(
+	conversation.children.spend.record(subagentrecord.BuildFinishedEvent(
 		"tame-adder", subagentrecord.Done, "", nil, subagentrecord.Outcome{Usage: &agent.Usage{InputTokens: 1_000_000}},
 	))
-	cost, known := conversation.sessionSpend()
+	cost, known := conversation.calculateSessionSpend()
 	if !known || cost != 12 {
 		t.Fatalf("session spend %f, known=%t", cost, known)
 	}
@@ -495,7 +495,7 @@ func TestGoldenAChildStoppedWhileIdleWaitsBesideTheModeChange(t *testing.T) {
 		},
 	}
 	compareWithGolden(t, "subagent-pending", ".ansi", passes)
-	compareWithGolden(t, "subagent-pending", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "subagent-pending", ".screen", showPasses(t, passes))
 }
 
 func childStoppedWhileIdleStream(t *testing.T, childCount int) string {
@@ -543,14 +543,14 @@ func TestAnAwaitedEditorFailureReportsTheReason(t *testing.T) {
 	var drawn bytes.Buffer
 	conversation := testConversation(t, &drawn)
 	failure := errors.New("exit status 2")
-	conversation.editorEnded(editor.Outcome{IsAwaited: true, Failure: failure})
-	if got, want := conversation.feedback.Message().Text, fmt.Sprintf(tr.EditorFailure, failure.Error()); got != want {
+	conversation.onEditorEnd(editor.Outcome{IsAwaited: true, Failure: failure})
+	if got, want := conversation.feedback.GetMessage().Text, fmt.Sprintf(tr.EditorFailure, failure.Error()); got != want {
 		t.Errorf("a failure was told as %q, want %q", got, want)
 	}
 }
 
 func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
-	directory := session.ChildrenDir(t.TempDir(), goldenSessionName)
+	directory := session.BuildChildrenDir(t.TempDir(), goldenSessionName)
 	writer, err := store.CreateNamed(directory, "tame-adder", store.Meta{WorkspaceDir: sessionGoldenWorkspace})
 	if err != nil {
 		t.Fatal(err)
@@ -558,17 +558,17 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 	request := agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", Arguments: `{"path":"README.md"}`}
 	request.SetRendering(tool.CallRendering{Subject: "README.md"})
 	for _, event := range []agent.Event{
-		caps.ModeEvent(caps.Read),
+		caps.BuildModeEvent(caps.Read),
 		{Kind: agent.UserMessageEvent, Text: "Read the README and quote it"},
 		{Kind: agent.ModelReasoningEvent, Text: "I should read the README."},
 		request,
 		{Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "read", Text: "hello", Status: agent.SuccessStatus},
 		{Kind: agent.ModelMessageEvent, Text: "The README says hello, and holds nothing else beyond its one heading."},
-		caps.ModeToggleEvent(caps.Shell, caps.Read|caps.Shell),
+		caps.BuildModeToggleEvent(caps.Shell, caps.Read|caps.Shell),
 		{Kind: agent.UserMessageEvent, Text: "Now quote it twice"},
 		{Kind: agent.ModelMessageEvent, Text: "hello hello"},
 	} {
-		if err := writer.Event(event); err != nil {
+		if err := writer.RecordEvent(event); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -593,9 +593,9 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 		"missing": draw("tame-alpaca", replayColumns),
 	}
 	compareWithGolden(t, "subagent-conversation", ".ansi", passes)
-	compareWithGolden(t, "subagent-conversation", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "subagent-conversation", ".screen", showPasses(t, passes))
 
-	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 	defer restoreTheme()
 	path := filepath.Join(t.TempDir(), "config.toml")
 	writeLiveConfig(t, path, "")
@@ -612,25 +612,25 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := view.Rows(columns, preview.Options{}); !slices.Equal(got, want) {
+		if got := view.RenderRows(columns, preview.Options{}); !slices.Equal(got, want) {
 			t.Fatalf("the dialog differs from the transcript at %d columns:\n%q\nwant %q", columns, got, want)
 		}
 	}
-	history := view.Rows(replayColumns, preview.Options{})
+	history := view.RenderRows(replayColumns, preview.Options{})
 	for _, fragment := range []string{"#", "- ", "\n", "[source]: https://example.test"} {
 		delta := agent.Delta{Kind: agent.ModelMessageEvent, Text: fragment}
-		if got := view.Rows(replayColumns, preview.Options{IsRunning: true, Delta: delta}); !slices.Equal(got, history) {
+		if got := view.RenderRows(replayColumns, preview.Options{IsRunning: true, Delta: delta}); !slices.Equal(got, history) {
 			t.Fatalf("a fragment with no visible rows changed the history: %q", got)
 		}
 	}
 	thought := agent.Delta{Kind: agent.ModelReasoningEvent, Text: "Checking another file."}
-	if got := view.Rows(replayColumns, preview.Options{IsRunning: true, Delta: thought}); len(got) <= len(history) || !strings.Contains(strings.Join(got, "\n"), thought.Text) {
+	if got := view.RenderRows(replayColumns, preview.Options{IsRunning: true, Delta: thought}); len(got) <= len(history) || !strings.Contains(strings.Join(got, "\n"), thought.Text) {
 		t.Fatalf("the live thought is missing: %q", got)
 	}
 	conversation.children.manager = waitingChildManager(t, unaskedProvider{})
 	conversation.children.manager.Restore([]agent.Event{
-		subagentrecord.StartedEvent("tame-adder", writer.ID(), "Read the README and quote it", subagentrecord.Origin{}),
-		subagentrecord.FinishedEvent("tame-adder", subagentrecord.Done, "hello hello", nil, subagentrecord.Outcome{}),
+		subagentrecord.BuildStartedEvent("tame-adder", writer.GetID(), "Read the README and quote it", subagentrecord.Origin{}),
+		subagentrecord.BuildFinishedEvent("tame-adder", subagentrecord.Done, "hello hello", nil, subagentrecord.Outcome{}),
 	})
 	dialog, err := showSubagentConversation(conversation, "tame-adder")
 	if err != nil {
@@ -654,13 +654,13 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 		{"4. narrow terminal", 38, 5, key.Home},
 		{"5. last message", 38, 5, key.End},
 	} {
-		frame := dialog.Frame(step.columns, step.lines)
+		frame := dialog.RenderFrame(step.columns, step.lines)
 		if step.code != key.Unknown {
 			dialog.Apply(key.Key{Code: step.code})
-			frame = dialog.Frame(step.columns, step.lines)
+			frame = dialog.RenderFrame(step.columns, step.lines)
 		}
 		frames[step.name] = func() string { return frame }
-		screens[step.name] = func() string { return shown(t, frame, step.columns) }
+		screens[step.name] = func() string { return show(t, frame, step.columns) }
 	}
 	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"#010203\"\n")
 	settleLiveConfig(t, conversation)
@@ -668,24 +668,24 @@ func TestGoldenSubagentChatDrawsTheChildsConversation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dialog.Frame(38, 5)
+	dialog.RenderFrame(38, 5)
 	dialog.Apply(key.Key{Code: key.Home})
-	reloaded := dialog.Frame(38, 5)
+	reloaded := dialog.RenderFrame(38, 5)
 	if !strings.Contains(reloaded, "\x1b[48;2;1;2;3m") {
 		t.Errorf("the chat reopened after a theme reload kept its old colours:\n%q", reloaded)
 	}
 	frames["6. reopened after a theme reload"] = func() string { return reloaded }
-	screens["6. reopened after a theme reload"] = func() string { return shown(t, reloaded, 38) }
+	screens["6. reopened after a theme reload"] = func() string { return show(t, reloaded, 38) }
 	writeLiveConfig(t, path, "[ui.theme.dark]\nuser_bg = \"#010203\"\n\n[[ui.view]]\nname = \"answers\"\nshow = [\"answer\"]\n")
 	settleLiveConfig(t, conversation)
 	conversation.cycleView()
 	dialog.Apply(key.Key{Code: key.Home})
-	answersOnly := dialog.Frame(60, 20)
-	if plain := style.Plain(answersOnly); strings.Contains(plain, "Read the README") || !strings.Contains(plain, "hello hello") {
+	answersOnly := dialog.RenderFrame(60, 20)
+	if plain := style.Strip(answersOnly); strings.Contains(plain, "Read the README") || !strings.Contains(plain, "hello hello") {
 		t.Errorf("the chat ignored the current view:\n%s", plain)
 	}
 	frames["7. in a view of answers only"] = func() string { return answersOnly }
-	screens["7. in a view of answers only"] = func() string { return shown(t, answersOnly, 60) }
+	screens["7. in a view of answers only"] = func() string { return show(t, answersOnly, 60) }
 	compareWithGolden(t, "subagent-dialog", ".ansi", frames)
 	compareWithGolden(t, "subagent-dialog", ".screen", screens)
 }
@@ -727,16 +727,16 @@ func TestAReportIsInterjectedIntoARunningTurnEvenOnceItWasRead(t *testing.T) {
 	}
 	var names []string
 	for finishes := 0; finishes < 2; {
-		event := <-manager.Events()
+		event := <-manager.GetEvents()
 		if event.Kind == subagentrecord.Started {
 			names = append(names, event.Subagent)
 		}
 		if event.Kind == subagentrecord.Finished {
 			finishes++
 		}
-		conversation.subagentEvent(event)
+		conversation.onSubagentEvent(event)
 	}
-	if _, err := manager.Output(names[:1]); err != nil {
+	if _, err := manager.CollectOutput(names[:1]); err != nil {
 		t.Fatal(err)
 	}
 	conversation.currentTurn = Turn{painter: conversation.newPainter(true), Stream: testRunningTurnStreamWithCancel(nil)}
@@ -785,35 +785,35 @@ func TestReloadingConfigChangesTheSubagentLimitAndModelsForTheNextStart(t *testi
 
 	writeLiveConfig(t, path, "[subagent]\nconcurrency = 7\n"+listedHaiku)
 	settleLiveConfig(t, self)
-	if got := manager.Concurrency(); got != 7 {
+	if got := manager.GetConcurrency(); got != 7 {
 		t.Errorf("the limit after a reload is %d, want 7", got)
 	}
-	listedHaikuModels := manager.Models()
+	listedHaikuModels := manager.DescribeModels()
 	if !strings.Contains(listedHaikuModels, "- anthropic/claude-haiku-5-5@high") {
 		t.Errorf("the listed models after a reload are %q, want haiku", listedHaikuModels)
 	}
 
 	writeLiveConfig(t, path, "[subagent]\nconcurrency = 0\n"+listedHaiku)
 	settleLiveConfig(t, self)
-	if got := manager.Concurrency(); got != 7 || manager.Models() != listedHaikuModels {
-		t.Errorf("an invalid limit replaced the one standing: %d, %q", got, manager.Models())
+	if got := manager.GetConcurrency(); got != 7 || manager.DescribeModels() != listedHaikuModels {
+		t.Errorf("an invalid limit replaced the one standing: %d, %q", got, manager.DescribeModels())
 	}
-	if message := self.feedback.Message(); message.Status != agent.ErrorStatus || !strings.Contains(message.Text, "subagent.concurrency") {
+	if message := self.feedback.GetMessage(); message.Status != agent.ErrorStatus || !strings.Contains(message.Text, "subagent.concurrency") {
 		t.Errorf("an invalid limit said %+v", message)
 	}
 
 	writeLiveConfig(t, path, "[subagent]\nconcurrency = 7\n"+listedHaiku+"availability = \"everyone\"\n")
 	settleLiveConfig(t, self)
-	if got := manager.Models(); got != listedHaikuModels {
+	if got := manager.DescribeModels(); got != listedHaikuModels {
 		t.Errorf("an invalid availability replaced the models standing with %q", got)
 	}
-	if message := self.feedback.Message(); message.Status != agent.ErrorStatus || !strings.Contains(message.Text, "subagent.model[1].availability") {
+	if message := self.feedback.GetMessage(); message.Status != agent.ErrorStatus || !strings.Contains(message.Text, "subagent.model[1].availability") {
 		t.Errorf("an invalid availability said %+v", message)
 	}
 
 	writeLiveConfig(t, path, "[subagent]\nconcurrency = 7\n")
 	settleLiveConfig(t, self)
-	if got := manager.Models(); strings.Contains(got, "claude-haiku") {
+	if got := manager.DescribeModels(); strings.Contains(got, "claude-haiku") {
 		t.Errorf("a config listing nothing still offers %q", got)
 	}
 }
@@ -979,7 +979,7 @@ func TestGoldenSubagentProviderPools(t *testing.T) {
 		model = "qwen"
 	`).Subagent
 	passes := map[string]func() string{}
-	for _, provider := range model.ProviderNames() {
+	for _, provider := range model.ListProviderNames() {
 		passes[provider] = func() string {
 			catalogue := childCatalogueOf(model.Choice{Provider: provider}, settings, model.Defaults{}, choices)
 			manager, err := subagents.New(subagents.Options{Directory: t.TempDir(), Scratch: t.TempDir(), Models: catalogue.Models})
@@ -987,7 +987,7 @@ func TestGoldenSubagentProviderPools(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer manager.Close()
-			return manager.Models()
+			return manager.DescribeModels()
 		}
 	}
 	compareWithGolden(t, "subagent-provider-pools", ".txt", passes)
@@ -1020,7 +1020,7 @@ var subagentCatalogueChoices = []model.Choice{
 	{Provider: model.OllamaProvider, ID: "muse-glimmer:latest", EffortLevels: []string{"none"}},
 }
 
-func drawnSubagentCatalogue(t *testing.T, parent string, body string) string {
+func drawSubagentCatalogue(t *testing.T, parent string, body string) string {
 	t.Helper()
 
 	provider, id, _ := strings.Cut(parent, "/")
@@ -1044,7 +1044,7 @@ func drawnSubagentCatalogue(t *testing.T, parent string, body string) string {
 		fmt.Fprintf(&drawn, "refused: %s\n", strings.ReplaceAll(err.Error(), path, "config.toml"))
 		return drawn.String()
 	}
-	for _, unknown := range settings.UnknownSettings() {
+	for _, unknown := range settings.ListUnknownSettings() {
 		fmt.Fprintf(&drawn, "warned: %s\n", strings.ReplaceAll(unknown, path, "config.toml"))
 	}
 	catalogue := childCatalogueOf(parentChoice, settings.Subagent, settings.Defaults.ForSelections(), subagentCatalogueChoices)
@@ -1053,7 +1053,7 @@ func drawnSubagentCatalogue(t *testing.T, parent string, body string) string {
 		t.Fatal(err)
 	}
 	defer manager.Close()
-	fmt.Fprintf(&drawn, "%s\n", manager.Models())
+	fmt.Fprintf(&drawn, "%s\n", manager.DescribeModels())
 	for _, offered := range catalogue.Models {
 		if offered.Label == "" && offered.SystemPrompt == "" {
 			continue
@@ -1126,7 +1126,7 @@ func TestGoldenSubagentModelCatalogue(t *testing.T) {
 	passes := map[string]func() string{}
 	for _, test := range cases {
 		passes[test.name] = func() string {
-			return drawnSubagentCatalogue(t, test.parent, test.body)
+			return drawSubagentCatalogue(t, test.parent, test.body)
 		}
 	}
 	compareWithGolden(t, "subagent-model-catalogue", ".txt", passes)
@@ -1244,14 +1244,14 @@ func TestGoldenSubagentModelsReloadLive(t *testing.T) {
 			var drawn strings.Builder
 			self.screen = output.NewTerminalOfSize(&drawn, replayColumns, replayLines)
 			if !self.feedback.IsEmpty() {
-				message := self.feedback.Message()
+				message := self.feedback.GetMessage()
 				message.Text = strings.ReplaceAll(message.Text, path, "config.toml")
 				self.feedback.Show(feedback.Config, message, self.getNow())
 			}
 			self.show(edit.NewInput(nil))
 			var result strings.Builder
-			result.WriteString(shown(t, drawn.String(), replayColumns))
-			fmt.Fprintf(&result, "\n--- action=models, at most %d at once ---\n%s\n", manager.Concurrency(), manager.Models())
+			result.WriteString(show(t, drawn.String(), replayColumns))
+			fmt.Fprintf(&result, "\n--- action=models, at most %d at once ---\n%s\n", manager.GetConcurrency(), manager.DescribeModels())
 			if stage.probe != "" {
 				_, err := manager.Start(t.Context(), "", []subagent.Task{{Model: stage.probe, Prompt: "Review the parser", Intent: "Reviewing the parser"}})
 				fmt.Fprintf(&result, "--- start %s ---\n%v\n", stage.probe, err)
@@ -1297,51 +1297,51 @@ func TestGoldenSubagentChatFollowsAnAnswerWithoutRepeatingIt(t *testing.T) {
 	if _, err := manager.Start(t.Context(), "", []subagent.Task{{Model: "anthropic/claude-opus-5", Prompt: "Report progress"}}); err != nil {
 		t.Fatal(err)
 	}
-	name := (<-manager.Events()).Subagent
+	name := (<-manager.GetEvents()).Subagent
 	select {
-	case <-manager.Activity():
-	case event := <-manager.Events():
+	case <-manager.GetActivity():
+	case event := <-manager.GetEvents():
 		t.Fatalf("child ended before streaming: %+v", event)
 	}
 	rig := newEditingRigOfWidth(t, nil, "", columns)
 	rig.app.children.manager = manager
-	rig.app.children.directory = manager.Directory()
+	rig.app.children.directory = manager.GetDirectory()
 	dialog, err := showSubagentConversation(rig.app, name)
 	if err != nil {
 		t.Fatal(err)
 	}
 	dialog.Refresh(startupDate)
 	capture := func() string {
-		frame := playScreenOfSize(t, dialog.Frame(columns, lines), columns, lines)
+		frame := playScreenOfSize(t, dialog.RenderFrame(columns, lines), columns, lines)
 		return strings.Join(frame.onScreen(), "\n")
 	}
 	thought := capture()
-	thoughtFrame := dialog.Frame(columns, lines)
+	thoughtFrame := dialog.RenderFrame(columns, lines)
 	if !strings.Contains(thought, "Report progress") || !strings.Contains(thought, "Checking progress.") {
 		t.Fatalf("missing the prompt or live thought:\n%s", thought)
 	}
 	close(provider.answer)
 	select {
 	case <-provider.started:
-	case event := <-manager.Events():
+	case event := <-manager.GetEvents():
 		t.Fatalf("child ended before its answer: %+v", event)
 	}
-	dialog.Refresh(dialog.NextRefresh())
+	dialog.Refresh(dialog.GetNextRefresh())
 	partial := capture()
-	partialFrame := dialog.Frame(columns, lines)
+	partialFrame := dialog.RenderFrame(columns, lines)
 	if !strings.Contains(partial, "An unfinished") {
 		t.Fatalf("missing the streaming answer:\n%s", partial)
 	}
-	dialog.Refresh(dialog.NextRefresh())
+	dialog.Refresh(dialog.GetNextRefresh())
 	if got := capture(); got != partial {
 		t.Fatalf("the same provisional text changed the drawing:\n%s", got)
 	}
 	close(provider.finish)
-	if event := <-manager.Events(); event.Kind != subagentrecord.Finished {
+	if event := <-manager.GetEvents(); event.Kind != subagentrecord.Finished {
 		t.Fatalf("expected the child's conclusion, got %+v", event)
 	}
 	manager.Close()
-	dialog.Refresh(dialog.NextRefresh())
+	dialog.Refresh(dialog.GetNextRefresh())
 	complete := capture()
 	if !strings.Contains(complete, "An unfinished answer is now complete.") || strings.Count(complete, "An unfinished") != 1 {
 		t.Fatalf("the final answer did not replace the partial one:\n%s", complete)
@@ -1349,7 +1349,7 @@ func TestGoldenSubagentChatFollowsAnAnswerWithoutRepeatingIt(t *testing.T) {
 	compareWithGolden(t, "subagent-dialog-live", ".ansi", map[string]func() string{
 		"0. thinking":  func() string { return thoughtFrame },
 		"1. streaming": func() string { return partialFrame },
-		"2. recorded":  func() string { return dialog.Frame(columns, lines) },
+		"2. recorded":  func() string { return dialog.RenderFrame(columns, lines) },
 	})
 	compareWithGolden(t, "subagent-dialog-live", ".screen", map[string]func() string{
 		"0. thinking":  func() string { return thought },
@@ -1367,10 +1367,10 @@ func TestGoldenSubagentChatKeepsLongCode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "Show a command"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "Show a command"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.ModelMessageEvent, Text: message}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: message}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
@@ -1386,7 +1386,7 @@ func TestGoldenSubagentChatKeepsLongCode(t *testing.T) {
 	frames := map[string]func() string{}
 	for _, columns := range []int{36, 64} {
 		const lines = 16
-		frame := dialog.Frame(columns, lines)
+		frame := dialog.RenderFrame(columns, lines)
 		visible := strings.Join(playScreenOfSize(t, frame, columns, lines).onScreen(), "\n")
 		if !strings.Contains(visible, "END") || strings.Contains(visible, "…") {
 			t.Fatalf("lost the end of the code in %d columns:\n%s", columns, visible)
@@ -1401,12 +1401,12 @@ func showSubagentConversation(app *App, name string) (*overlay.Dialog, error) {
 	err := document.ShowLive(func(content overlay.Content) {
 		app.layers.Open(content, "")
 		dialog = overlay.New(content)
-	}, func() (document.Content, error) { return app.subagentConversation(name) })
+	}, func() (document.Content, error) { return app.buildSubagentConversation(name) })
 	return dialog, err
 }
 
 func TestASubagentChatIsDrawnAfreshInANewTheme(t *testing.T) {
-	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 	defer restoreTheme()
 	path := filepath.Join(t.TempDir(), "config.toml")
 	writeLiveConfig(t, path, "")

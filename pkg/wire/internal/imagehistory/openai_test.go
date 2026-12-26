@@ -33,7 +33,7 @@ func TestStoredOpenAIImagesAreBounded(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			width, height, isMeasured := imageutil.Dimensions(data)
+			width, height, isMeasured := imageutil.ReadDimensions(data)
 			if !isMeasured || width != imageutil.MaxEdge || height != imageutil.MaxEdge/2 {
 				t.Errorf("got %dx%d (%t), want %dx%d", width, height, isMeasured, imageutil.MaxEdge, imageutil.MaxEdge/2)
 			}

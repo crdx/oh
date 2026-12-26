@@ -18,10 +18,10 @@ func ShowLive(show func(overlay.Content), load func() (Content, error)) error {
 	return nil
 }
 
-func Live(load func() (Content, error)) *View {
+func LoadLive(load func() (Content, error)) *View {
 	content, err := load()
 	if err != nil {
-		content = Content{Body: Text(style.Error(err))}
+		content = Content{Body: BuildText(style.FormatError(err))}
 	}
 	content.load = load
 	return New(content)
@@ -50,7 +50,7 @@ func (self *View) reload() {
 	previous := self.content
 	content, err := previous.load()
 	if err != nil {
-		failure := Content{Title: previous.Title, Body: Text(style.Error(err))}
+		failure := Content{Title: previous.Title, Body: BuildText(style.FormatError(err))}
 		if previous.Status != "" {
 			failure = Content{Title: previous.Title, Status: style.Failure(strutil.Flatten(err.Error()))}
 		}
@@ -73,17 +73,17 @@ func (self *View) replaceRows(rows []string) {
 	if slices.Equal(self.rows, rows) {
 		return
 	}
-	if self.offset == self.lastOffset() && (self.offset > 0 || self.content.StartAtBottom) {
+	if self.offset == self.getLastOffset() && (self.offset > 0 || self.content.StartAtBottom) {
 		self.offset = len(rows) - self.height
 	} else if self.offset > 0 {
 		visible := self.rows[self.offset:min(self.offset+self.height, len(self.rows))]
-		self.offset = anchoredOffset(visible, rows, self.offset)
+		self.offset = findAnchoredOffset(visible, rows, self.offset)
 	}
 	self.rows = rows
 	self.clamp()
 }
 
-func anchoredOffset(visible []string, rows []string, fallback int) int {
+func findAnchoredOffset(visible []string, rows []string, fallback int) int {
 	const missing = -1
 	positions := make(map[string]int, len(visible))
 	for _, row := range visible {

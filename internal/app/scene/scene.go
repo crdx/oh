@@ -146,7 +146,7 @@ func Render(ctx context.Context, path string, columns int, rows int) (string, er
 }
 
 func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, usage string, columns int, rows int, settle time.Duration) (string, error) {
-	parent, err := scratchParent()
+	parent, err := chooseScratchParent()
 	if err != nil {
 		return "", err
 	}
@@ -180,7 +180,7 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 
 	command := exec.CommandContext(ctx, binary, "-r", scene.Session) //nolint:gosec // oh runs itself
 	command.Dir = directories.workspace
-	command.Env = environment(directories, endpoint)
+	command.Env = buildEnvironment(directories, endpoint)
 	if len(scene.Usage) > 0 {
 		command.Env = append(command.Env, UsageVariable+"="+usage)
 	}
@@ -213,7 +213,7 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 	transcript.answer(tty.CursorQuery, "\x1b[1;1R")
 
 	if !transcript.settle(settle, startDeadline) {
-		return "", fmt.Errorf("oh did not settle within %s of starting:\n%s", startDeadline, transcript.tail())
+		return "", fmt.Errorf("oh did not settle within %s of starting:\n%s", startDeadline, transcript.getTail())
 	}
 	for at, key := range keys {
 		if _, err := controller.WriteString(key); err != nil {
@@ -230,11 +230,11 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 		return "", fmt.Errorf("could not settle the drawing: %w", err)
 	}
 
-	return strings.Join(screen.StyledOnScreen(), "\n") + "\n", nil
+	return strings.Join(screen.RenderStyledOnScreen(), "\n") + "\n", nil
 }
 
-func scratchParent() (string, error) {
-	if _, isCovered := pathutil.RelativeTo(sandbox.TmpDir, os.TempDir()); !isCovered {
+func chooseScratchParent() (string, error) {
+	if _, isCovered := pathutil.ResolveRelativeTo(sandbox.TmpDir, os.TempDir()); !isCovered {
 		return os.TempDir(), nil
 	}
 
@@ -242,7 +242,7 @@ func scratchParent() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("no directory outside %s to run a scene in: %w", sandbox.TmpDir, err)
 	}
-	if _, isCovered := pathutil.RelativeTo(sandbox.TmpDir, cache); isCovered {
+	if _, isCovered := pathutil.ResolveRelativeTo(sandbox.TmpDir, cache); isCovered {
 		return "", fmt.Errorf("no directory outside %s to run a scene in: the cache is at %s", sandbox.TmpDir, cache)
 	}
 
@@ -322,7 +322,7 @@ func writeSession(sessionsDirectory string, workspace string, scene Scene, event
 		events = []agent.Event{{Kind: agent.StartupEvent, State: json.RawMessage(`{"session":"` + scene.Session + `"}`)}}
 	}
 	for _, event := range events {
-		if err := writer.Event(event); err != nil {
+		if err := writer.RecordEvent(event); err != nil {
 			return err
 		}
 	}
@@ -333,7 +333,7 @@ func writeSession(sessionsDirectory string, workspace string, scene Scene, event
 	return writer.CompleteTurn(session.TurnSummary{})
 }
 
-func environment(laid directories, endpoint string) []string {
+func buildEnvironment(laid directories, endpoint string) []string {
 	return []string{
 		"PATH=" + os.Getenv("PATH"),
 		"LANG=C.UTF-8",
@@ -364,7 +364,7 @@ func serveSimulator(ctx context.Context, model string, replies []string) (string
 
 	address := "http://" + listener.Addr().String()
 
-	return endpoint.Addresses(address)[sim.Completions], func() { _ = server.Close() }, nil
+	return endpoint.ListAddresses(address)[sim.Completions], func() { _ = server.Close() }, nil
 }
 
 func nameSession(events []agent.Event, name string) error {
@@ -495,8 +495,8 @@ func (self *transcript) readFrom(controller *os.File) {
 			self.text.Write(buffer[:count])
 			self.lastWriteAt = time.Now()
 			text := self.text.String()
-			for _, question := range longestFirst(self.answers) {
-				askCount := timesAsked(text, question, self.answers)
+			for _, question := range sortLongestFirst(self.answers) {
+				askCount := countTimesAsked(text, question, self.answers)
 				for ; self.answerCounts[question] < askCount; self.answerCounts[question]++ {
 					_, _ = controller.WriteString(self.answers[question])
 				}
@@ -512,7 +512,7 @@ func (self *transcript) readFrom(controller *os.File) {
 	}
 }
 
-func longestFirst(answers map[string]string) []string {
+func sortLongestFirst(answers map[string]string) []string {
 	questions := slices.Collect(maps.Keys(answers))
 	slices.SortFunc(questions, func(first string, second string) int {
 		if byLength := cmp.Compare(len(second), len(first)); byLength != 0 {
@@ -523,7 +523,7 @@ func longestFirst(answers map[string]string) []string {
 	return questions
 }
 
-func timesAsked(text string, question string, answers map[string]string) int {
+func countTimesAsked(text string, question string, answers map[string]string) int {
 	count := strings.Count(text, question)
 	for other := range answers {
 		if other != question && strings.Contains(other, question) {
@@ -555,7 +555,7 @@ func (self *transcript) settle(quiet time.Duration, deadline time.Duration) bool
 	return false
 }
 
-func (self *transcript) tail() string {
+func (self *transcript) getTail() string {
 	text := self.String()
 	const tailBytes = 2000
 	if len(text) > tailBytes {

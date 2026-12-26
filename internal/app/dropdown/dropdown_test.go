@@ -19,7 +19,7 @@ var (
 	escape   = key.Key{Code: key.Escape}
 )
 
-func opened(options []dropdown.Option, total int) *dropdown.Dropdown {
+func openMenu(options []dropdown.Option, total int) *dropdown.Dropdown {
 	menu := &dropdown.Dropdown{}
 	menu.Open()
 	menu.SetPlaceholder("nothing here")
@@ -36,9 +36,9 @@ func numbered(count int) []dropdown.Option {
 }
 
 func plainRows(menu *dropdown.Dropdown, columns int) []string {
-	rows := menu.Rows(columns, dropdown.MaxRows)
+	rows := menu.RenderRows(columns, dropdown.MaxRows)
 	for i, row := range rows {
-		rows[i] = style.Plain(row)
+		rows[i] = style.Strip(row)
 	}
 	return rows
 }
@@ -47,19 +47,19 @@ func TestAClosedDropdownDrawsNothingAndIgnoresKeys(t *testing.T) {
 	var menu dropdown.Dropdown
 	menu.SetOptions([]dropdown.Option{{Label: "one"}}, 1)
 
-	if rows := menu.Rows(40, dropdown.MaxRows); rows != nil {
+	if rows := menu.RenderRows(40, dropdown.MaxRows); rows != nil {
 		t.Errorf("drew %q", rows)
 	}
 	if outcome := menu.Apply(enter); outcome != dropdown.Ignored {
 		t.Errorf("enter gave %v", outcome)
 	}
-	if _, isSelected := menu.Selected(); isSelected {
+	if _, isSelected := menu.GetSelected(); isSelected {
 		t.Error("a closed dropdown has a selection")
 	}
 }
 
 func TestKeysMoveTheSelectionAroundTheOptions(t *testing.T) {
-	menu := opened(numbered(3), 3)
+	menu := openMenu(numbered(3), 3)
 
 	for _, step := range []struct {
 		keypress key.Key
@@ -74,32 +74,32 @@ func TestKeysMoveTheSelectionAroundTheOptions(t *testing.T) {
 		if outcome := menu.Apply(step.keypress); outcome != dropdown.Moved {
 			t.Fatalf("%+v gave %v", step.keypress, outcome)
 		}
-		if got, _ := menu.Selected(); got != step.want {
+		if got, _ := menu.GetSelected(); got != step.want {
 			t.Errorf("%+v selected %d, want %d", step.keypress, got, step.want)
 		}
 	}
 }
 
 func TestTabChoosesTheSelection(t *testing.T) {
-	menu := opened(numbered(2), 2)
+	menu := openMenu(numbered(2), 2)
 	menu.Apply(down)
 
 	if outcome := menu.Apply(tab); outcome != dropdown.Chosen {
 		t.Errorf("tab gave %v", outcome)
 	}
-	if got, _ := menu.Selected(); got != 1 {
+	if got, _ := menu.GetSelected(); got != 1 {
 		t.Errorf("tab chose %d", got)
 	}
 	if outcome := menu.Apply(shiftTab); outcome != dropdown.Swallowed {
 		t.Errorf("shift-tab gave %v", outcome)
 	}
-	if got, _ := menu.Selected(); got != 1 {
+	if got, _ := menu.GetSelected(); got != 1 {
 		t.Errorf("shift-tab moved the selection to %d", got)
 	}
 }
 
 func TestEnterIsIgnoredAndEscapeDismisses(t *testing.T) {
-	menu := opened(numbered(2), 2)
+	menu := openMenu(numbered(2), 2)
 
 	if outcome := menu.Apply(enter); outcome != dropdown.Ignored {
 		t.Errorf("enter gave %v", outcome)
@@ -116,7 +116,7 @@ func TestEnterIsIgnoredAndEscapeDismisses(t *testing.T) {
 }
 
 func TestEnterWithoutOptionsIsLeftToTheInput(t *testing.T) {
-	menu := opened(nil, 0)
+	menu := openMenu(nil, 0)
 
 	if outcome := menu.Apply(enter); outcome != dropdown.Ignored {
 		t.Errorf("enter gave %v", outcome)
@@ -130,7 +130,7 @@ func TestEnterWithoutOptionsIsLeftToTheInput(t *testing.T) {
 }
 
 func TestOverflowingOptionsNameWhatIsHidden(t *testing.T) {
-	menu := opened(numbered(10), 30)
+	menu := openMenu(numbered(10), 30)
 
 	rows := plainRows(menu, 40)
 	if len(rows) != dropdown.MaxRows {
@@ -150,7 +150,7 @@ func TestOverflowingOptionsNameWhatIsHidden(t *testing.T) {
 }
 
 func TestTheHeightNeverShrinksWhileOpen(t *testing.T) {
-	menu := opened(numbered(5), 5)
+	menu := openMenu(numbered(5), 5)
 	menu.SetOptions(numbered(1), 1)
 
 	rows := plainRows(menu, 40)
@@ -161,13 +161,13 @@ func TestTheHeightNeverShrinksWhileOpen(t *testing.T) {
 	menu.Close()
 	menu.Open()
 	menu.SetOptions(numbered(1), 1)
-	if rows := menu.Rows(40, dropdown.MaxRows); len(rows) != 1 {
+	if rows := menu.RenderRows(40, dropdown.MaxRows); len(rows) != 1 {
 		t.Errorf("drew %d rows after reopening", len(rows))
 	}
 }
 
 func TestStartElisionKeepsTheTailOfAnOption(t *testing.T) {
-	menu := opened([]dropdown.Option{{Label: "internal/app/umwelt/app.go"}}, 1)
+	menu := openMenu([]dropdown.Option{{Label: "internal/app/umwelt/app.go"}}, 1)
 	menu.SetElision(dropdown.ElideStart)
 
 	if got := plainRows(menu, 14); got[0] != "› …welt/app.go" {
@@ -181,12 +181,12 @@ func TestStartElisionKeepsTheTailOfAnOption(t *testing.T) {
 }
 
 func TestABudgetShortensTheDropdownAndKeepsTheSelectionInView(t *testing.T) {
-	menu := opened(numbered(10), 10)
+	menu := openMenu(numbered(10), 10)
 
-	rows := menu.Rows(40, 4)
+	rows := menu.RenderRows(40, 4)
 	plain := make([]string, len(rows))
 	for i, row := range rows {
-		plain[i] = style.Plain(row)
+		plain[i] = style.Strip(row)
 	}
 	want := []string{"› option 1", "  option 2", "  option 3", "  ⋮ 7 more"}
 	if !reflect.DeepEqual(plain, want) {
@@ -196,9 +196,9 @@ func TestABudgetShortensTheDropdownAndKeepsTheSelectionInView(t *testing.T) {
 	for range 5 {
 		menu.Apply(down)
 	}
-	rows = menu.Rows(40, 4)
+	rows = menu.RenderRows(40, 4)
 	for i, row := range rows {
-		plain[i] = style.Plain(row)
+		plain[i] = style.Strip(row)
 	}
 	want = []string{"  option 4", "  option 5", "› option 6", "  ⋮ 3 above, 4 below"}
 	if !reflect.DeepEqual(plain, want) {
@@ -207,36 +207,36 @@ func TestABudgetShortensTheDropdownAndKeepsTheSelectionInView(t *testing.T) {
 }
 
 func TestAOneRowBudgetDrawsOnlyTheSelection(t *testing.T) {
-	menu := opened(numbered(10), 10)
+	menu := openMenu(numbered(10), 10)
 	menu.Apply(down)
 
-	rows := menu.Rows(40, 0)
-	if len(rows) != 1 || style.Plain(rows[0]) != "› option 2" {
+	rows := menu.RenderRows(40, 0)
+	if len(rows) != 1 || style.Strip(rows[0]) != "› option 2" {
 		t.Errorf("drew %q", rows)
 	}
 }
 
 func TestAListLongerThanTheDropdownStopsAtItsEndsRatherThanWrapping(t *testing.T) {
-	menu := opened(numbered(12), 12)
+	menu := openMenu(numbered(12), 12)
 
 	menu.Apply(up)
-	if got, _ := menu.Selected(); got != 0 {
+	if got, _ := menu.GetSelected(); got != 0 {
 		t.Errorf("up at the top selected %d", got)
 	}
 
 	for range 15 {
 		menu.Apply(down)
 	}
-	if got, _ := menu.Selected(); got != 11 {
+	if got, _ := menu.GetSelected(); got != 11 {
 		t.Errorf("moving past the end selected %d", got)
 	}
 }
 
 func TestAnIncompleteListStopsAtItsEndsRatherThanWrapping(t *testing.T) {
-	menu := opened(numbered(10), 30)
+	menu := openMenu(numbered(10), 30)
 
 	menu.Apply(up)
-	if got, _ := menu.Selected(); got != 0 {
+	if got, _ := menu.GetSelected(); got != 0 {
 		t.Errorf("up at the top selected %d", got)
 	}
 	if menu.IsShortOfOptions() {
@@ -246,7 +246,7 @@ func TestAnIncompleteListStopsAtItsEndsRatherThanWrapping(t *testing.T) {
 	for range 12 {
 		menu.Apply(down)
 	}
-	if got, _ := menu.Selected(); got != 9 {
+	if got, _ := menu.GetSelected(); got != 9 {
 		t.Errorf("moving past the last held option selected %d", got)
 	}
 	if !menu.IsShortOfOptions() {
@@ -255,23 +255,23 @@ func TestAnIncompleteListStopsAtItsEndsRatherThanWrapping(t *testing.T) {
 }
 
 func TestACompleteListIsNeverShortOfOptions(t *testing.T) {
-	menu := opened(numbered(3), 3)
+	menu := openMenu(numbered(3), 3)
 	menu.Apply(up)
 
-	if got, _ := menu.Selected(); got != 2 || menu.IsShortOfOptions() {
+	if got, _ := menu.GetSelected(); got != 2 || menu.IsShortOfOptions() {
 		t.Errorf("selected %d, short of options %v", got, menu.IsShortOfOptions())
 	}
 }
 
 func TestExtendingOptionsKeepsTheSelectionAndWindow(t *testing.T) {
-	menu := opened(numbered(10), 30)
+	menu := openMenu(numbered(10), 30)
 	for range 9 {
 		menu.Apply(down)
 	}
 	before := plainRows(menu, 40)
 
 	menu.ExtendOptions(numbered(20), 30)
-	if got, _ := menu.Selected(); got != 9 {
+	if got, _ := menu.GetSelected(); got != 9 {
 		t.Errorf("extending moved the selection to %d", got)
 	}
 	after := plainRows(menu, 40)
@@ -280,13 +280,13 @@ func TestExtendingOptionsKeepsTheSelectionAndWindow(t *testing.T) {
 	}
 
 	menu.Apply(down)
-	if got, _ := menu.Selected(); got != 10 {
+	if got, _ := menu.GetSelected(); got != 10 {
 		t.Errorf("moving on after extending selected %d", got)
 	}
 }
 
 func TestDetailsAlignAfterTheWidestLabel(t *testing.T) {
-	menu := opened([]dropdown.Option{
+	menu := openMenu([]dropdown.Option{
 		{Label: "/conf", Detail: "Edit the config."},
 		{Label: "/expose", Detail: "Expose a port."},
 		{Label: "/quit"},
@@ -299,7 +299,7 @@ func TestDetailsAlignAfterTheWidestLabel(t *testing.T) {
 }
 
 func TestANarrowRowCutsTheDetailBeforeTheLabel(t *testing.T) {
-	menu := opened([]dropdown.Option{{Label: "/expose", Detail: "Expose a port."}}, 1)
+	menu := openMenu([]dropdown.Option{{Label: "/expose", Detail: "Expose a port."}}, 1)
 
 	if got := plainRows(menu, 14); got[0] != "› /expose  Ex…" {
 		t.Errorf("drew %q", got[0])
@@ -307,7 +307,7 @@ func TestANarrowRowCutsTheDetailBeforeTheLabel(t *testing.T) {
 }
 
 func TestAStartElidedLabelKeepsItsTailBesideADetail(t *testing.T) {
-	menu := opened([]dropdown.Option{{Label: "internal/app/umwelt/app.go", Detail: "The app."}}, 1)
+	menu := openMenu([]dropdown.Option{{Label: "internal/app/umwelt/app.go", Detail: "The app."}}, 1)
 	menu.SetElision(dropdown.ElideStart)
 
 	if got := plainRows(menu, 14); got[0] != "› …welt/app.go" {
@@ -316,7 +316,7 @@ func TestAStartElidedLabelKeepsItsTailBesideADetail(t *testing.T) {
 }
 
 func TestADetailWithNoRoomLeftIsDropped(t *testing.T) {
-	menu := opened([]dropdown.Option{{Label: "/expose", Detail: "Expose a port."}}, 1)
+	menu := openMenu([]dropdown.Option{{Label: "/expose", Detail: "Expose a port."}}, 1)
 
 	for columns, want := range map[int]string{
 		9:  "› /expose",

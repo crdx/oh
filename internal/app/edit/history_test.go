@@ -123,7 +123,7 @@ func TestSearchNarrowsTheNewestMatchingHistoryEntryIncrementally(t *testing.T) {
 		t.Errorf("got query %q, want %q", got, "git")
 	}
 
-	self.previous()
+	self.findPrevious()
 	if got := self.getText(); got != "git status" {
 		t.Errorf("got %q, want the previous matching entry", got)
 	}
@@ -173,7 +173,7 @@ func TestAnEmptySearchStepsBackFromTheNewestEntry(t *testing.T) {
 	self := history.search("unfinished")
 	var stepped []string
 	for range 3 {
-		self.previous()
+		self.findPrevious()
 		stepped = append(stepped, self.getText())
 	}
 
@@ -192,7 +192,7 @@ func TestASearchThatStopsMatchingKeepsItsLastMatchWhenAskedAgain(t *testing.T) {
 	for _, value := range "status!" {
 		self.add(value)
 	}
-	self.previous()
+	self.findPrevious()
 
 	if got := self.getText(); got != "git status" {
 		t.Errorf("got %q, want the last match kept while nothing matches", got)

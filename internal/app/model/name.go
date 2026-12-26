@@ -45,39 +45,39 @@ var (
 	quantityWord  = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?[a-z]$`)
 )
 
-func ProviderName(id string) string {
-	if label := providerNamed(id).label; label != "" {
+func GetProviderName(id string) string {
+	if label := findProvider(id).label; label != "" {
 		return label
 	}
 
 	return capitalise(id)
 }
 
-func DisplayName(id string) []string {
+func BuildDisplayName(id string) []string {
 	base, tag := splitIdentifier(id)
 
-	name := readable(derivedName(base, tag))
+	name := keepReadable(deriveName(base, tag))
 	if len(name) == 0 {
-		return []string{plainly(id)}
+		return []string{stripControl(id)}
 	}
 
 	return name
 }
 
-func ShortName(id string) []string {
-	name := slices.Clone(DisplayName(id))
-	name[0] = initials(name[0])
+func BuildShortName(id string) []string {
+	name := slices.Clone(BuildDisplayName(id))
+	name[0] = abbreviate(name[0])
 
 	return name
 }
 
-func initials(name string) string {
+func abbreviate(name string) string {
 	var letters strings.Builder
 
 	for word := range strings.FieldsSeq(name) {
-		clusters := graphemes(word)
+		clusters := splitGraphemes(word)
 
-		at := firstSeen(clusters)
+		at := findFirstSeen(clusters)
 		if at == len(clusters) {
 			continue
 		}
@@ -90,7 +90,7 @@ func initials(name string) string {
 			}
 		}
 
-		letters.WriteString(trailingNumber(clusters[at+1:]))
+		letters.WriteString(findTrailingNumber(clusters[at+1:]))
 	}
 
 	if letters.Len() == 0 {
@@ -100,17 +100,17 @@ func initials(name string) string {
 	return letters.String()
 }
 
-func graphemes(word string) []string {
+func splitGraphemes(word string) []string {
 	var clusters []string
 
-	for cluster := range width.Graphemes(word) {
+	for cluster := range width.SplitGraphemes(word) {
 		clusters = append(clusters, cluster)
 	}
 
 	return clusters
 }
 
-func firstSeen(clusters []string) int {
+func findFirstSeen(clusters []string) int {
 	for at, cluster := range clusters {
 		if width.Of(cluster) > 0 {
 			return at
@@ -120,7 +120,7 @@ func firstSeen(clusters []string) int {
 	return len(clusters)
 }
 
-func trailingNumber(clusters []string) string {
+func findTrailingNumber(clusters []string) string {
 	at := len(clusters)
 
 	for at > 0 && isNumeric(clusters[at-1]) {
@@ -145,11 +145,11 @@ func isNumeric(cluster string) bool {
 	return unicode.IsDigit(character) || character == '.'
 }
 
-func readable(name []string) []string {
+func keepReadable(name []string) []string {
 	keptParts := make([]string, 0, len(name))
 
 	for _, part := range name {
-		if part = plainly(part); part != "" {
+		if part = stripControl(part); part != "" {
 			keptParts = append(keptParts, part)
 		}
 	}
@@ -157,7 +157,7 @@ func readable(name []string) []string {
 	return keptParts
 }
 
-func plainly(text string) string {
+func stripControl(text string) string {
 	return strings.TrimSpace(strings.Map(func(character rune) rune {
 		if unicode.IsControl(character) {
 			return -1
@@ -177,7 +177,7 @@ func splitIdentifier(id string) (string, string) {
 	return strings.TrimSpace(base), strings.TrimSpace(tag)
 }
 
-func derivedName(base string, tag string) []string {
+func deriveName(base string, tag string) []string {
 	var words []string
 	var iteration string
 	var isFollowingIteration bool

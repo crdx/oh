@@ -69,7 +69,7 @@ func Open(path string, meta Meta, report func(error)) (*Recorder, error) {
 	}
 
 	if isNew {
-		if _, err := io.WriteString(encoder, transcriptHeader(meta)); err != nil {
+		if _, err := io.WriteString(encoder, formatTranscriptHeader(meta)); err != nil {
 			_ = file.Close()
 			return nil, err
 		}
@@ -81,13 +81,13 @@ func Open(path string, meta Meta, report func(error)) (*Recorder, error) {
 	return &Recorder{file: file, encoder: encoder, next: next, report: report}, nil
 }
 
-func transcriptHeader(meta Meta) string {
+func formatTranscriptHeader(meta Meta) string {
 	return fmt.Sprintf("# HTTP transcript\n# session: %s\n# started: %s\n# model: %s\n# effort: %s\n# provider: %s\n# workspace: %s\n\n", meta.Name, meta.StartedAt.UTC().Format(time.RFC3339Nano), meta.Model, meta.Effort, meta.Provider, meta.Workspace)
 }
 
 const exchangeMarker = "# exchange "
 
-func (self *Recorder) Start(request req.Request) req.ExchangeObserver {
+func (self *Recorder) OnRequest(request req.Request) req.ExchangeObserver {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 	sequence := self.next
@@ -113,7 +113,7 @@ func (self *Recorder) Close() error {
 	}
 	err := self.encoder.Close()
 	if err == nil {
-		_, err = self.file.Write(trailer(self.next))
+		_, err = self.file.Write(encodeTrailer(self.next))
 	}
 	err = errors.Join(err, self.file.Close())
 	self.file = nil
@@ -186,7 +186,7 @@ type exchange struct {
 	lastReadAt   time.Time
 }
 
-func (self *exchange) Response(response req.Response) {
+func (self *exchange) OnResponse(response req.Response) {
 	self.recorder.mutex.Lock()
 	defer self.recorder.mutex.Unlock()
 	self.hasResponded = true
@@ -201,7 +201,7 @@ func (self *exchange) Response(response req.Response) {
 	self.recorder.flush()
 }
 
-func (self *exchange) Body(readAt time.Time, body []byte) {
+func (self *exchange) OnBody(readAt time.Time, body []byte) {
 	if !self.isStreaming {
 		_, _ = self.body.Write(body)
 		return
@@ -224,7 +224,7 @@ func (self *exchange) Body(readAt time.Time, body []byte) {
 	}
 }
 
-func (self *exchange) Finish(finishedAt time.Time, err error, isIncomplete bool) {
+func (self *exchange) OnFinish(finishedAt time.Time, err error, isIncomplete bool) {
 	self.recorder.mutex.Lock()
 	defer self.recorder.mutex.Unlock()
 	self.recorder.write(string(censorBody(self.body.Bytes(), self.contentType)))

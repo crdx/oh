@@ -23,7 +23,7 @@ func render(t *testing.T, usedTokens int, totalTokens int) string {
 		t.Fatal(err)
 	}
 
-	return style.Plain(built.Render(segment.Context{}))
+	return style.Strip(built.Render(segment.Context{}))
 }
 
 func TestContextUsageIsDerivedWhenRendered(t *testing.T) {
@@ -36,7 +36,7 @@ func TestContextUsageIsDerivedWhenRendered(t *testing.T) {
 	}
 
 	usedTokens = 64_000
-	if got := style.Plain(built.Render(segment.Context{})); got != "23% 64K/274K" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "23% 64K/274K" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -105,8 +105,8 @@ func ladder(t *testing.T, usedTokens int, totalTokens int) []string {
 	}
 
 	drawn := []string{}
-	for _, rung := range fitter.Ladder(segment.Context{}) {
-		drawn = append(drawn, style.Plain(rung))
+	for _, rung := range fitter.BuildLadder(segment.Context{}) {
+		drawn = append(drawn, style.Strip(rung))
 	}
 
 	return drawn

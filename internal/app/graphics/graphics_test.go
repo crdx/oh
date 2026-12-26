@@ -153,7 +153,7 @@ func TestAPictureWithNowhereToGoIsNotPlaced(t *testing.T) {
 }
 
 func TestAPlacementNamesItsPictureInItsColour(t *testing.T) {
-	placement := Placement(0x0a0b0c, 2)
+	placement := EncodePlacement(0x0a0b0c, 2)
 
 	if !strings.Contains(placement, "\x1b[38;2;10;11;12m") {
 		t.Errorf("placed as %q", placement)
@@ -179,7 +179,7 @@ func TestSomethingThatIsNotATerminalDrawsNoPictures(t *testing.T) {
 		t.Error("expected a pipe to support no graphics")
 	}
 
-	cellWidth, cellHeight := CellSize(writer)
+	cellWidth, cellHeight := ReadCellSize(writer)
 	if cellWidth != defaultCellWidth || cellHeight != defaultCellHeight {
 		t.Errorf("a pipe measures %dx%d, want the fallback", cellWidth, cellHeight)
 	}

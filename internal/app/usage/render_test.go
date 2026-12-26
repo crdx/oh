@@ -12,7 +12,7 @@ import (
 )
 
 func TestGaugeColoursFollowTheTheme(t *testing.T) {
-	theme := style.DefaultTheme()
+	theme := style.GetDefaultTheme()
 	theme.Dark.Dim = "#0a0c0e"
 	theme.Dark.Warning = "#010203"
 	theme.Dark.Info = "#040506"
@@ -25,18 +25,18 @@ func TestGaugeColoursFollowTheTheme(t *testing.T) {
 		PaceEven:     {R: 4, G: 5, B: 6, A: 0xff},
 		PaceCritical: {R: 7, G: 8, B: 9, A: 0xff},
 	} {
-		if got := paceColour(pace); got != want {
+		if got := getPaceColour(pace); got != want {
 			t.Errorf("pace %d colour = %+v, want %+v", pace, got, want)
 		}
 	}
 
-	picture := gaugeImage(0, nil, PaceEven, 1, Graphics{CellWidth: 10, CellHeight: 20})
+	picture := drawGaugeImage(0, nil, PaceEven, 1, Graphics{CellWidth: 10, CellHeight: 20})
 	if got, want := picture.RGBAAt(0, 10), (color.RGBA{R: 5, G: 6, B: 7, A: 0xff}); got != want {
 		t.Errorf("track colour = %+v, want %+v", got, want)
 	}
 }
 
-func drawnReport(t *testing.T, at time.Time) string {
+func drawReport(t *testing.T, at time.Time) string {
 	t.Helper()
 
 	scoped := agent.UsageWindow{
@@ -59,11 +59,11 @@ func drawnReport(t *testing.T, at time.Time) string {
 		},
 	}, nowAt(collectedAt))
 
-	return style.Plain(Render(report, at, nil))
+	return style.Strip(Render(report, at, nil))
 }
 
 func TestEveryGaugeIsDrawnAgainstTheSameColumn(t *testing.T) {
-	drawn := drawnReport(t, collectedAt.Add(time.Minute))
+	drawn := drawReport(t, collectedAt.Add(time.Minute))
 
 	want := strings.Join([]string{
 		"● OpenAI",
@@ -115,11 +115,11 @@ func TestTheBulletFollowsTheFreshnessOfTheSnapshot(t *testing.T) {
 				IsSelfRefreshing:   test.isSelfRefreshing,
 			}
 
-			if got := snapshot.FreshnessAt(test.age); got != test.freshness {
+			if got := snapshot.ResolveFreshness(test.age); got != test.freshness {
 				t.Errorf("read the freshness as %q", got)
 			}
 
-			mark, appearance, isAgeWorthSaying := freshness(test.age, snapshot)
+			mark, appearance, isAgeWorthSaying := describeFreshness(test.age, snapshot)
 			if mark != test.mark {
 				t.Errorf("drew the mark as %q", mark)
 			}
@@ -142,7 +142,7 @@ func TestAProviderThatCouldNotBeReachedSaysWhy(t *testing.T) {
 		Message:  "refused with 429",
 	}}}
 
-	drawn := style.Plain(Render(report, collectedAt, nil))
+	drawn := style.Strip(Render(report, collectedAt, nil))
 
 	if drawn != "✖ Anthropic refused with 429\n" {
 		t.Errorf("drew %q", drawn)
@@ -150,7 +150,7 @@ func TestAProviderThatCouldNotBeReachedSaysWhy(t *testing.T) {
 }
 
 func TestAnEmptyReportSaysThereIsNothingToShow(t *testing.T) {
-	drawn := style.Plain(Render(Report{}, collectedAt, nil))
+	drawn := style.Strip(Render(Report{}, collectedAt, nil))
 
 	if drawn != "no usage to report\n" {
 		t.Errorf("drew %q", drawn)
@@ -168,7 +168,7 @@ func TestACountdownLeadsWithItsLargestUnit(t *testing.T) {
 		{remainingTime: 75*time.Hour + 57*time.Minute, want: "3d 3h"},
 	} {
 		t.Run(test.want, func(t *testing.T) {
-			if got := style.Plain(countdown(test.remainingTime)); got != test.want {
+			if got := style.Strip(formatCountdown(test.remainingTime)); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -176,7 +176,7 @@ func TestACountdownLeadsWithItsLargestUnit(t *testing.T) {
 }
 
 func TestACountdownDimsTheUnitAfterItsFirst(t *testing.T) {
-	drawn := countdown(75*time.Hour + 57*time.Minute)
+	drawn := formatCountdown(75*time.Hour + 57*time.Minute)
 
 	if want := style.Normal("3d") + " " + style.Dim("3h"); drawn != want {
 		t.Errorf("drew %q, want %q", drawn, want)
@@ -195,7 +195,7 @@ func TestADrawnGaugeTakesExactlyTheCellsItWasGiven(t *testing.T) {
 		t.Errorf("the gauge occupies %d cells, want %d", got, gaugeWidth)
 	}
 
-	if got := style.Plain(drawn); width.Of(got) != gaugeWidth {
+	if got := style.Strip(drawn); width.Of(got) != gaugeWidth {
 		t.Errorf("the placeholder run reads %q", got)
 	}
 }
@@ -210,7 +210,7 @@ func TestADrawnRowStillLinesUpWithTheRestOfTheReport(t *testing.T) {
 	gauges := NewGauges(func() (Graphics, bool) { return Graphics{CellWidth: 9, CellHeight: 18}, true })
 
 	for _, line := range strings.Split(strings.TrimSuffix(Render(report, collectedAt, gauges), "\n"), "\n")[1:] {
-		if got := width.Of(line); got != width.Of(style.Plain(line)) {
+		if got := width.Of(line); got != width.Of(style.Strip(line)) {
 			t.Errorf("the line %q measures %d", line, got)
 		}
 	}
@@ -269,7 +269,7 @@ func TestAGaugeIsDrawnAfreshOnceThePaletteChanges(t *testing.T) {
 	for name, change := range map[string]func() func(){
 		"another background": func() func() { return style.ReportBackground(style.LightBackground) },
 		"another theme": func() func() {
-			theme := style.DefaultTheme()
+			theme := style.GetDefaultTheme()
 			theme.Dark.Warning = "#010203"
 			return style.ApplyTheme(theme)
 		},

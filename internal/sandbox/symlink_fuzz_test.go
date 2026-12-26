@@ -36,13 +36,13 @@ func FuzzAPathIsInsideARootOrItIsNot(fuzzer *testing.F) {
 
 		if !filepath.IsAbs(root) || !filepath.IsAbs(path) {
 			policy := Policy{Read: []string{path}, Write: []string{root}}
-			if policy.sane() == nil {
+			if policy.checkSane() == nil {
 				t.Fatalf("granting %q within %q was accepted, and neither names one place", path, root)
 			}
 			return
 		}
 
-		_, isRelativeTo := pathutil.RelativeTo(root, path)
+		_, isRelativeTo := pathutil.ResolveRelativeTo(root, path)
 		isBeneath := isBeneathAny(path, []string{root})
 
 		if isRelativeTo != isBeneath {
@@ -292,7 +292,7 @@ func FuzzOpeningAGrantNeverFollowsASymlinkACommandCouldPlant(fuzzer *testing.F) 
 			defer func() { _ = unix.Close(fd) }()
 		}
 
-		link, redirects := FirstSymlinkBeneath(path, roots)
+		link, redirects := FindFirstSymlinkBeneath(path, roots)
 
 		if walk.isTainted {
 			if err == nil {

@@ -39,7 +39,7 @@ func New(getApprovals func() []approval.Approval, now func() time.Time) segment.
 }
 
 func (self state) Render(context segment.Context) string {
-	ladder := self.Ladder(context)
+	ladder := self.BuildLadder(context)
 	if len(ladder) == 0 {
 		return ""
 	}
@@ -47,11 +47,11 @@ func (self state) Render(context segment.Context) string {
 	return ladder[0]
 }
 
-func (self state) Ladder(segment.Context) []string {
+func (self state) BuildLadder(segment.Context) []string {
 	now := self.now()
 
 	var parts []string
-	for _, memory := range self.activeApprovals(now) {
+	for _, memory := range self.listActiveApprovals(now) {
 		part := style.Normal(memory.Key)
 		if !memory.ExpiresAt.IsZero() {
 			part += " " + style.Dim(lifetimeOf(memory.ExpiresAt, now).text)
@@ -59,23 +59,23 @@ func (self state) Ladder(segment.Context) []string {
 		parts = append(parts, part)
 	}
 
-	return fit.Parts(parts)
+	return fit.ShowParts(parts)
 }
 
-func (self state) NextRefresh(segment.Phase) time.Time {
+func (self state) GetNextRefresh(segment.Phase) time.Time {
 	now := self.now()
 
 	var due []time.Time
-	for _, memory := range self.activeApprovals(now) {
+	for _, memory := range self.listActiveApprovals(now) {
 		if !memory.ExpiresAt.IsZero() {
 			due = append(due, lifetimeOf(memory.ExpiresAt, now).changesAt)
 		}
 	}
 
-	return schedule.Soonest(due...)
+	return schedule.FindSoonest(due...)
 }
 
-func (self state) activeApprovals(now time.Time) []approval.Approval {
+func (self state) listActiveApprovals(now time.Time) []approval.Approval {
 	if self.getApprovals == nil {
 		return nil
 	}

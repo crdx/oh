@@ -21,7 +21,7 @@ func TestToolAvailabilityChangesAreAnnouncedOnce(t *testing.T) {
 	if !restored.IsChanged {
 		t.Fatal("the changed tools were not announced")
 	}
-	notices, isShown := AvailabilityNotice(restored.Change)
+	notices, isShown := FormatAvailabilityNotices(restored.Change)
 	if !isShown || len(notices) != 2 {
 		t.Fatalf("got notices %q and shown %v", notices, isShown)
 	}
@@ -48,7 +48,7 @@ func TestAToolVersionChangeIsAnnounced(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	notices, isShown := AvailabilityNotice(restored.Change)
+	notices, isShown := FormatAvailabilityNotices(restored.Change)
 	wanted := "The `weather` tool changed from version `1` to version `2` and is disabled for the remainder of this conversation."
 	if !isShown || !slices.Equal(notices, []string{wanted}) {
 		t.Errorf("got notices %q and shown %v", notices, isShown)
@@ -57,7 +57,7 @@ func TestAToolVersionChangeIsAnnounced(t *testing.T) {
 
 func TestACompatibleToolReturningIsAnnounced(t *testing.T) {
 	missing := Availability{"weather": ToolMissing}
-	first, err := AvailabilityChangeEvent(Availability{"weather": ToolAvailable}, missing)
+	first, err := BuildAvailabilityChangeEvent(Availability{"weather": ToolAvailable}, missing)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestACompatibleToolReturningIsAnnounced(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	notices, isShown := AvailabilityNotice(restored.Change)
+	notices, isShown := FormatAvailabilityNotices(restored.Change)
 	if !restored.IsChanged || !isShown || !slices.Equal(notices, []string{"The `weather` tool is available again."}) {
 		t.Errorf("got notices %q, changed %v and shown %v", notices, restored.IsChanged, isShown)
 	}

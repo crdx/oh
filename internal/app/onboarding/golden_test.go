@@ -74,7 +74,7 @@ func TestGoldenAuthenticationFlowsMatchTheGoldens(t *testing.T) {
 					return nil
 				},
 				openBrowser: func(got string) error {
-					if !strings.Contains(style.Plain(output.String()), address) {
+					if !strings.Contains(style.Strip(output.String()), address) {
 						t.Error("browser was opened before the complete address was printed")
 					}
 					openedAddress = got
@@ -111,7 +111,7 @@ func TestGoldenAuthenticationFlowsMatchTheGoldens(t *testing.T) {
 				login: func(_ provider, presentAddress func(string)) error {
 					presentAddress("https://example.test/authorise")
 					_, _ = fmt.Fprintln(output, redirect)
-					_, err := oauth.CodeFromRedirect(redirect, "expected")
+					_, err := oauth.ParseCodeFromRedirect(redirect, "expected")
 					return err
 				},
 			}
@@ -125,7 +125,7 @@ func TestGoldenAuthenticationFlowsMatchTheGoldens(t *testing.T) {
 				login: func(_ provider, presentAddress func(string)) error {
 					presentAddress("https://example.test/authorise")
 					_, _ = fmt.Fprintln(output, redirect)
-					_, err := oauth.CodeFromRedirect(redirect, "expected")
+					_, err := oauth.ParseCodeFromRedirect(redirect, "expected")
 					return err
 				},
 			}
@@ -143,7 +143,7 @@ func TestGoldenAuthenticationFlowsMatchTheGoldens(t *testing.T) {
 				login: func(_ provider, presentAddress func(string)) error {
 					presentAddress("https://example.test/authorise")
 					_, _ = fmt.Fprintln(output, redirect)
-					_, err := oauth.CodeFromRedirect(redirect, "expected")
+					_, err := oauth.ParseCodeFromRedirect(redirect, "expected")
 					return err
 				},
 			}
@@ -164,7 +164,7 @@ func TestGoldenAuthenticationFlowsMatchTheGoldens(t *testing.T) {
 						t.Errorf("got provider %q", chosen.identifier)
 					}
 					return storeOpenCodeGoKey(
-						typed("secret\n", output),
+						echoTyping("secret\n", output),
 						output,
 						filepath.Join(t.TempDir(), "auth.json"),
 						func(string) error { return nil },
@@ -183,7 +183,7 @@ func TestGoldenAuthenticationFlowsMatchTheGoldens(t *testing.T) {
 				login: func(chosen provider, presentAddress func(string)) error {
 					if chosen.identifier == model.OpencodeGoProvider {
 						return storeOpenCodeGoKey(
-							typed("bad-key\n", output),
+							echoTyping("bad-key\n", output),
 							output,
 							filepath.Join(t.TempDir(), "auth.json"),
 							func(string) error { return errors.New("the key was refused") },
@@ -415,7 +415,7 @@ func TestGoldenThePaintedWizardShowsWhatWentWrongMatchingTheGolden(t *testing.T)
 		login: func(chosen provider, presentAddress func(string)) error {
 			if chosen.identifier == model.OpencodeGoProvider {
 				return storeOpenCodeGoKey(
-					typed("bad-key\n", &output),
+					echoTyping("bad-key\n", &output),
 					&output,
 					filepath.Join(t.TempDir(), "auth.json"),
 					func(string) error { return errors.New("the key was refused") },
@@ -446,7 +446,7 @@ func TestGoldenOpenCodeGoOnboardingMatchesTheGolden(t *testing.T) {
 				t.Errorf("got provider %q", chosen.identifier)
 			}
 			return storeOpenCodeGoKey(
-				typed("secret\n", &output),
+				echoTyping("secret\n", &output),
 				&output,
 				filepath.Join(t.TempDir(), "auth.json"),
 				func(string) error { return nil },
@@ -486,7 +486,7 @@ func TestGoldenOpenCodeGoOnboardingOfAModelTakingNoEffortMatchesTheGolden(t *tes
 		choose: menuChoices(&output, 2, 0),
 		login: func(provider, func(string)) error {
 			return storeOpenCodeGoKey(
-				typed("secret\n", &output),
+				echoTyping("secret\n", &output),
 				&output,
 				filepath.Join(t.TempDir(), "auth.json"),
 				func(string) error { return nil },
@@ -511,7 +511,7 @@ func TestGoldenOpenCodeGoOnboardingOfAModelTakingNoEffortMatchesTheGolden(t *tes
 	assertScreenGolden(t, "first-run-opencode-go-without-effort", output.String())
 }
 
-func typed(text string, terminal io.Writer) io.Reader {
+func echoTyping(text string, terminal io.Writer) io.Reader {
 	return io.TeeReader(strings.NewReader(text), terminal)
 }
 

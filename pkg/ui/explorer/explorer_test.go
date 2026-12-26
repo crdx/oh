@@ -25,8 +25,8 @@ type stubPane struct {
 	refreshes int
 }
 
-func (self *stubPane) Title() string  { return "pane " + self.key }
-func (self *stubPane) Status() string { return "status " + self.key }
+func (self *stubPane) GetTitle() string  { return "pane " + self.key }
+func (self *stubPane) GetStatus() string { return "status " + self.key }
 
 func (self *stubPane) Draw(columns int, lines int) []string {
 	rows := make([]string, lines)
@@ -94,27 +94,27 @@ func threeItems() []Item {
 func plainRows(rows []string) []string {
 	plain := make([]string, len(rows))
 	for index, row := range rows {
-		plain[index] = style.Plain(row)
+		plain[index] = style.Strip(row)
 	}
 	return plain
 }
 
 func TestItOpensOnTheInitialItemAndNamesItInTheTitleUntilTheListShowsIt(t *testing.T) {
 	self := newFixture(t, "b", threeItems()...)
-	if got := self.view.Title(); got != "Things"+titleSeparator+"bravo" {
+	if got := self.view.GetTitle(); got != "Things"+titleSeparator+"bravo" {
 		t.Errorf("got title %q", got)
 	}
-	if got := self.view.Status(); got != "status b" {
+	if got := self.view.GetStatus(); got != "status b" {
 		t.Errorf("got status %q", got)
 	}
 	self.view.Draw(120, 10)
-	if got := self.view.Title(); got != "Things" {
+	if got := self.view.GetTitle(); got != "Things" {
 		t.Errorf("got title %q with the list in view, want it alone", got)
 	}
 	self.view.Draw(50, 10)
 	self.press(key.Enter)
 	self.view.Draw(50, 10)
-	if got := self.view.Title(); got != "Things"+titleSeparator+"bravo" {
+	if got := self.view.GetTitle(); got != "Things"+titleSeparator+"bravo" {
 		t.Errorf("got title %q reading the pane alone, want it to name the item", got)
 	}
 	if !slices.Equal(self.opened, []string{"b"}) {
@@ -245,7 +245,7 @@ func TestRefreshKeepsTheChoiceAndRefreshesThePane(t *testing.T) {
 	}
 	self.items = nil
 	self.view.Refresh(time.Unix(3, 0))
-	if self.view.Title() != "Things" || self.view.Status() != "" || self.press(key.Escape) {
+	if self.view.GetTitle() != "Things" || self.view.GetStatus() != "" || self.press(key.Escape) {
 		t.Fatal("an emptied list kept its pane or claimed escape")
 	}
 }
@@ -302,11 +302,11 @@ func TestAMarkFollowsTheLabelInItsOwnStyleAndStaysOutOfTheTitle(t *testing.T) {
 	if !strings.Contains(row, mark) {
 		t.Errorf("got %q, want the mark in its own style", row)
 	}
-	plain := style.Plain(row)
+	plain := style.Strip(row)
 	if !strings.Contains(plain, "… ✗  1m 30s") || width.Of(plain) > columns-1 {
 		t.Errorf("got %q, want the elided label, the mark, then the status", plain)
 	}
-	if got := self.view.Title(); got != "Things" {
+	if got := self.view.GetTitle(); got != "Things" {
 		t.Errorf("got title %q, want the list beside it to name the item", got)
 	}
 }
@@ -350,7 +350,7 @@ func TestAnOverflowingListDrawsAScrollbarThatFollowsTheChoice(t *testing.T) {
 		if got := thumbRows(rows); !slices.Equal(got, []int{lines - 1}) {
 			t.Fatalf("at %d columns, the thumb stood on rows %v at the bottom", columns, got)
 		}
-		if row := style.Plain(rows[0]); !strings.Contains(row, "1s ░") || width.Of(strings.Split(row, "│")[0]) > columns {
+		if row := style.Strip(rows[0]); !strings.Contains(row, "1s ░") || width.Of(strings.Split(row, "│")[0]) > columns {
 			t.Fatalf("at %d columns, the bar did not follow the status: %q", columns, row)
 		}
 	}
@@ -373,7 +373,7 @@ func listText(rows []string) []string {
 func thumbRows(rows []string) []int {
 	var thumb []int
 	for index, row := range rows {
-		if strings.Contains(style.Plain(row), "█") {
+		if strings.Contains(style.Strip(row), "█") {
 			thumb = append(thumb, index)
 		}
 	}
@@ -382,10 +382,10 @@ func thumbRows(rows []string) []int {
 
 func TestAnEmptyViewSaysSoAndStillRunsItsActions(t *testing.T) {
 	self := newFixture(t, "")
-	if got := style.Plain(self.view.Draw(40, 3)[0]); got != "Nothing here." {
+	if got := style.Strip(self.view.Draw(40, 3)[0]); got != "Nothing here." {
 		t.Fatalf("drew %q", got)
 	}
-	if self.view.Title() != "Things" {
+	if self.view.GetTitle() != "Things" {
 		t.Fatal("the empty view titled itself wrongly")
 	}
 	if self.press(key.Escape) {

@@ -49,9 +49,9 @@ func New(ports Ports) tool.Tool {
 			Description: "forward a port of this sandbox to the user's machine, " +
 				"so a server started in the background can be opened in their browser",
 			Schema: tool.Schema{
-				tool.Enum("action", "what to do", actions...),
-				tool.Integer("port", "the TCP port inside the sandbox (for add and remove)").Optional(),
-				tool.String("task_name", "an optional associated task name or id matching "+tasks.IDPattern()+" (for add)").Optional(),
+				tool.DeclareEnum("action", "what to do", actions...),
+				tool.DeclareInteger("port", "the TCP port inside the sandbox (for add and remove)").MakeOptional(),
+				tool.DeclareString("task_name", "an optional associated task name or id matching "+tasks.GetIDPattern()+" (for add)").MakeOptional(),
 			},
 		},
 		Describe,
@@ -63,7 +63,7 @@ func New(ports Ports) tool.Tool {
 			}
 			output, err := run(ports, args)
 			if err != nil {
-				return output, tool.ToolCallMetrics{}, stop.ErrorFrom(ctx, "the port request", err)
+				return output, tool.ToolCallMetrics{}, stop.BuildErrorFrom(ctx, "the port request", err)
 			}
 			return output, tool.ToolCallMetrics{}, nil
 		})
@@ -141,10 +141,10 @@ func Publish(ports Ports, port uint16, taskName string) (string, error) {
 		return "", err
 	}
 
-	return publication(address, port), nil
+	return formatPublication(address, port), nil
 }
 
-func publication(address string, port uint16) string {
+func formatPublication(address string, port uint16) string {
 	return "Use " + address + " for the user; use localhost:" + strconv.Itoa(int(port)) + " inside the sandbox."
 }
 

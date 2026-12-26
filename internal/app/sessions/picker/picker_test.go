@@ -14,7 +14,7 @@ import (
 
 func TestARunningSessionIsColouredWithoutAMarker(t *testing.T) {
 	self := &sessionList{store: Store{Sessions: []*Session{{IsRunning: true, MessageCount: 40}, {}}}}
-	got := self.Row(0, false, 80)
+	got := self.RenderRow(0, false, 80)
 	want := style.RunningSession(row(self.at(0), false, 80))
 
 	if got != want {
@@ -29,19 +29,19 @@ func TestEveryConversationIsDrawnAlikeWhateverItHolds(t *testing.T) {
 		{Name: "chewy-sardine", MessageCount: 1, IsRunning: true},
 	}}}
 
-	if got, want := self.Row(0, false, 80), style.Answer(row(self.at(0), false, 80)); got != want {
+	if got, want := self.RenderRow(0, false, 80), style.Answer(row(self.at(0), false, 80)); got != want {
 		t.Errorf("expected a short conversation to be drawn plainly, got %q", got)
 	}
-	if got, want := self.Row(1, false, 80), style.Answer(row(self.at(1), false, 80)); got != want {
+	if got, want := self.RenderRow(1, false, 80), style.Answer(row(self.at(1), false, 80)); got != want {
 		t.Errorf("expected a longer conversation to be drawn plainly, got %q", got)
 	}
-	if got, want := self.Row(0, true, 80), style.Answer(row(self.at(0), true, 80)); got != want {
+	if got, want := self.RenderRow(0, true, 80), style.Answer(row(self.at(0), true, 80)); got != want {
 		t.Errorf("expected the chosen row to leave its selection colour to the menu, got %q", got)
 	}
-	if got, want := self.Row(2, false, 80), style.RunningSession(row(self.at(2), false, 80)); got != want {
+	if got, want := self.RenderRow(2, false, 80), style.RunningSession(row(self.at(2), false, 80)); got != want {
 		t.Errorf("expected a running session to stay running whatever it holds, got %q", got)
 	}
-	if got, want := self.Row(2, true, 80), style.RunningSession(row(self.at(2), true, 80)); got != want {
+	if got, want := self.RenderRow(2, true, 80), style.RunningSession(row(self.at(2), true, 80)); got != want {
 		t.Errorf("expected a running row to keep its semantic style before the menu applies selection, got %q", got)
 	}
 }
@@ -53,8 +53,8 @@ func TestAChosenSessionFromAnotherWorkspaceLeavesSelectionColourToTheMenu(t *tes
 		isAllWorkspacesView: true,
 	}
 
-	got := self.Row(0, true, 120)
-	want := style.OtherWorkspaceSession.Over(rowInView(storedSession, true, 120, true))
+	got := self.RenderRow(0, true, 120)
+	want := style.OtherWorkspaceSession.Over(renderRowInView(storedSession, true, 120, true))
 	if got != want {
 		t.Errorf("expected the workspace style before the menu applies selection, got %q", got)
 	}
@@ -69,20 +69,20 @@ func openKeypress() key.Key {
 }
 
 func TestASessionAnimalIncludesItsNameAndEmoji(t *testing.T) {
-	got := sessionAnimal(&Session{Name: "chewy-sardine"})
+	got := formatSessionAnimal(&Session{Name: "chewy-sardine"})
 	if got != "🐟 chewy-sardine" {
 		t.Errorf("unexpected session animal: %q", got)
 	}
 }
 
 func TestAnUntitledSessionDoesNotPutAnEscapeSequenceThroughTheClipper(t *testing.T) {
-	got := sessionTitle(&Session{})
+	got := formatSessionTitle(&Session{})
 
 	if strings.ContainsRune(got, '\x1b') {
 		t.Errorf("expected an unpainted title, got %q", got)
 	}
 
-	if style.Width(got) != width.Of(tr.UntitledSession) {
+	if style.MeasureWidth(got) != width.Of(tr.UntitledSession) {
 		t.Errorf("expected the placeholder title, got %q", got)
 	}
 }
@@ -90,7 +90,7 @@ func TestAnUntitledSessionDoesNotPutAnEscapeSequenceThroughTheClipper(t *testing
 func TestASessionPickerWithNothingToDeleteWithRemovesNothing(t *testing.T) {
 	self := &sessionList{store: Store{Sessions: []*Session{{Name: "thick-poodle"}}}}
 
-	if _, isBound := self.Removal(0, deleteKeypress()); isBound {
+	if _, isBound := self.BuildRemoval(0, deleteKeypress()); isBound {
 		t.Error("expected no session to be deletable without a deleter")
 	}
 }
@@ -126,13 +126,13 @@ func TestTabSwitchesBetweenThisWorkspaceAndAllWorkspaces(t *testing.T) {
 	}}}
 
 	if self.Len() != 1 || self.at(0).Name != "thick-poodle" {
-		t.Fatalf("expected only this workspace first, got %+v", self.rows())
+		t.Fatalf("expected only this workspace first, got %+v", self.listRows())
 	}
 	if !self.SwitchScope() {
 		t.Fatal("expected the scope to switch")
 	}
-	if self.Len() != 2 || !strings.Contains(self.ColumnHeader(120), "Workspace") {
-		t.Fatalf("expected every workspace and its column, got %+v", self.rows())
+	if self.Len() != 2 || !strings.Contains(self.RenderColumnHeader(120), "Workspace") {
+		t.Fatalf("expected every workspace and its column, got %+v", self.listRows())
 	}
 	if self.IsChoosable(1) {
 		t.Error("expected another workspace's session not to be openable")
@@ -164,10 +164,10 @@ func TestAnotherWorkspacesSessionIsReadButNeverOpened(t *testing.T) {
 	if self.IsChoosable(0) {
 		t.Error("expected another workspace's session not to be openable")
 	}
-	if _, err := self.chosen(0); err == nil {
+	if _, err := self.choose(0); err == nil {
 		t.Error("expected another workspace's session to refuse direct opening")
 	}
-	preview, isBound := self.Preview(0, key.Key{Code: key.Enter})
+	preview, isBound := self.BuildPreview(0, key.Key{Code: key.Enter})
 	if !isBound || preview.UnavailableLabel != tr.OtherWorkspaceLabel ||
 		preview.UnavailableMessage != fmt.Sprintf(tr.OtherWorkspaceMessage, "/home/alice/another") {
 		t.Errorf("unexpected preview: %+v, bound %t", preview, isBound)
@@ -187,7 +187,7 @@ func TestAnotherWorkspacesSessionIsDeleted(t *testing.T) {
 		isAllWorkspacesView: true,
 	}
 
-	removal, isBound := self.Removal(0, deleteKeypress())
+	removal, isBound := self.BuildRemoval(0, deleteKeypress())
 	if wantPrompt := fmt.Sprintf(tr.DeletePrompt, deletePromptKeyName, "wiry-turtle"); !isBound || removal.Prompt != wantPrompt {
 		t.Fatalf("got %q and %t, want %q", removal.Prompt, isBound, wantPrompt)
 	}
@@ -214,7 +214,7 @@ func TestDeletingTakesTheSessionOutOfTheList(t *testing.T) {
 		},
 	}}
 
-	removal, isBound := self.Removal(0, deleteKeypress())
+	removal, isBound := self.BuildRemoval(0, deleteKeypress())
 	if !isBound {
 		t.Fatal("expected a stored session to be deletable")
 	}
@@ -240,7 +240,7 @@ func TestARunningSessionIsNotDeleted(t *testing.T) {
 		Delete:   func(*Session) error { return nil },
 	}}
 
-	if _, isBound := self.Removal(0, deleteKeypress()); isBound {
+	if _, isBound := self.BuildRemoval(0, deleteKeypress()); isBound {
 		t.Error("expected a running session not to be offered for deletion")
 	}
 }
@@ -252,11 +252,11 @@ func TestAnUnboundKeyAsksForNothing(t *testing.T) {
 	}}
 
 	for _, letter := range []rune{'a', 'x'} {
-		if _, isBound := self.Removal(0, key.Key{Code: key.Rune, Value: letter}); isBound {
+		if _, isBound := self.BuildRemoval(0, key.Key{Code: key.Rune, Value: letter}); isBound {
 			t.Errorf("expected the unbound letter %q to be left alone", letter)
 		}
 	}
-	if _, isBound := self.Removal(0, key.Key{Code: key.Enter}); isBound {
+	if _, isBound := self.BuildRemoval(0, key.Key{Code: key.Enter}); isBound {
 		t.Error("expected enter to be left alone")
 	}
 }
@@ -273,7 +273,7 @@ func TestARunningSessionIsReadButNeverOpened(t *testing.T) {
 	if !self.IsReachable(0) {
 		t.Error("expected a running session to be reachable so it can be read")
 	}
-	if _, isBound := self.Preview(0, key.Key{Code: key.Enter}); !isBound {
+	if _, isBound := self.BuildPreview(0, key.Key{Code: key.Enter}); !isBound {
 		t.Error("expected a running session to be readable")
 	}
 }
@@ -284,7 +284,7 @@ func TestASessionCannotBeReadWithoutSomethingToReadItWith(t *testing.T) {
 	if self.IsReachable(0) {
 		t.Error("expected a running session to be left alone when nothing can read it")
 	}
-	if _, isBound := self.Preview(0, key.Key{Code: key.Enter}); isBound {
+	if _, isBound := self.BuildPreview(0, key.Key{Code: key.Enter}); isBound {
 		t.Error("expected no preview when nothing can read it")
 	}
 }
@@ -307,9 +307,9 @@ func TestOnlyASizeThatIsDrawnIsMeasured(t *testing.T) {
 		},
 	}}
 
-	self.Row(0, false, roomForSize-1)
-	self.Row(0, false, roomForSize)
-	self.Row(0, false, roomForSize)
+	self.RenderRow(0, false, roomForSize-1)
+	self.RenderRow(0, false, roomForSize)
+	self.RenderRow(0, false, roomForSize)
 
 	if measured != 1 {
 		t.Errorf("measured %d sessions, want only the one drawn with its size", measured)
@@ -332,8 +332,8 @@ func TestAnUnavailableSizeIsMeasuredOnlyOnce(t *testing.T) {
 		},
 	}}
 
-	self.Row(0, false, roomForSize)
-	self.Row(0, false, roomForSize)
+	self.RenderRow(0, false, roomForSize)
+	self.RenderRow(0, false, roomForSize)
 
 	if measured != 1 {
 		t.Errorf("attempted the measurement %d times", measured)
@@ -346,20 +346,20 @@ func TestWorkspaceRowsAreReusedUntilTheListingChanges(t *testing.T) {
 	second := &Session{Name: "second"}
 	self := &sessionList{store: Store{Sessions: []*Session{first, other, second}}}
 
-	initial := self.rows()
+	initial := self.listRows()
 	if len(initial) != 2 || initial[0] != first || initial[1] != second {
 		t.Fatalf("wrong workspace sessions: %v", initial)
 	}
-	if &self.rows()[0] != &initial[0] {
+	if &self.listRows()[0] != &initial[0] {
 		t.Fatal("the unchanged workspace was filtered again")
 	}
 
 	self.forget(0)
-	if rows := self.rows(); len(rows) != 1 || rows[0] != second {
+	if rows := self.listRows(); len(rows) != 1 || rows[0] != second {
 		t.Fatalf("deleting a session kept the old workspace rows: %v", rows)
 	}
 	self.SwitchScope()
-	if rows := self.rows(); len(rows) != 2 || rows[0] != other {
+	if rows := self.listRows(); len(rows) != 2 || rows[0] != other {
 		t.Fatalf("switching scope hid a session: %v", rows)
 	}
 }

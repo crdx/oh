@@ -49,7 +49,7 @@ func TestStartupDrawingUsesTheScreensTextSizingSupport(t *testing.T) {
 func TestPathGrantEventsAreDrawnFromTheirStructuredState(t *testing.T) {
 	var screenOutput bytes.Buffer
 	paint := New(output.NewTerminalOfSize(&screenOutput, 80, 24), false, nil, nil, output.StreamingModeLine)
-	event, err := pathgrant.ChangeEvent("/reference", []pathgrant.Grant{{
+	event, err := pathgrant.BuildChangeEvent("/reference", []pathgrant.Grant{{
 		Path:   "/reference",
 		Access: pathgrant.ReadAccess,
 	}})
@@ -58,7 +58,7 @@ func TestPathGrantEventsAreDrawnFromTheirStructuredState(t *testing.T) {
 	}
 
 	paint.DrawEvent(event)
-	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "Granted temporary read-only access to /reference.") {
+	if drawn := style.Strip(screenOutput.String()); !strings.Contains(drawn, "Granted temporary read-only access to /reference.") {
 		t.Errorf("got drawing %q", drawn)
 	}
 }
@@ -75,10 +75,10 @@ func TestSubmittedMessagePresentationFollowsItsKind(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			message := submittedMessage{kind: testCase.kind}
-			if got := message.marker(); got != testCase.marker {
+			if got := message.getMarker(); got != testCase.marker {
 				t.Errorf("marker = %q, want %q", got, testCase.marker)
 			}
-			if got, want := message.background()("text"), testCase.background("text"); got != want {
+			if got, want := message.getBackground()("text"), testCase.background("text"); got != want {
 				t.Errorf("background = %q, want %q", got, want)
 			}
 		})
@@ -123,13 +123,13 @@ func TestSubmittedBoxesReserveBothSideMarginsWhenTextWraps(t *testing.T) {
 			} {
 				t.Run(name+"/"+kindName+"/"+strconv.Itoa(columns), func(t *testing.T) {
 					message := submittedMessage{kind: kind, text: text}
-					content := submittedContentRows(message, columns, false, link.Roots{})
-					rows := frameSubmitted(content, "", columns, message.background())
+					content := renderSubmittedContentRows(message, columns, false, link.Roots{})
+					rows := frameSubmitted(content, "", columns, message.getBackground())
 					if len(content) < 2 {
 						t.Fatalf("want wrapped content, got %q", content)
 					}
 					for _, row := range rows[1 : len(rows)-1] {
-						plain := style.Plain(row)
+						plain := style.Strip(row)
 						if width.Of(plain) != columns || !strings.HasPrefix(plain, " ") || !strings.HasSuffix(plain, " ") {
 							t.Errorf("content row %q has no left and right margin at %d columns", plain, columns)
 						}
@@ -145,10 +145,10 @@ func TestAUserMessageThatMarkdownHidesStaysVisible(t *testing.T) {
 		for _, columns := range []int{1, 8, 80} {
 			for _, shouldRenderHyperlinks := range []bool{false, true} {
 				t.Run(text+"/"+strconv.Itoa(columns)+"/"+strconv.FormatBool(shouldRenderHyperlinks), func(t *testing.T) {
-					rows := submittedContentRows(submittedMessage{text: text}, columns, shouldRenderHyperlinks, link.Roots{})
+					rows := renderSubmittedContentRows(submittedMessage{text: text}, columns, shouldRenderHyperlinks, link.Roots{})
 					var visible strings.Builder
 					for _, row := range rows {
-						visible.WriteString(strings.ReplaceAll(strings.TrimSpace(style.Plain(row)), " ", ""))
+						visible.WriteString(strings.ReplaceAll(strings.TrimSpace(style.Strip(row)), " ", ""))
 					}
 					if got, want := visible.String(), strings.ReplaceAll(text, " ", ""); got != want {
 						t.Errorf("visible text = %q, want %q", got, want)
@@ -162,7 +162,7 @@ func TestAUserMessageThatMarkdownHidesStaysVisible(t *testing.T) {
 func TestVisibleUserMarkdownKeepsItsRendering(t *testing.T) {
 	for _, text := range []string{"1. first\n2. second", "# heading", "**bold**", "word\n\n1.", "---"} {
 		for _, shouldRenderHyperlinks := range []bool{false, true} {
-			rows := submittedContentRows(submittedMessage{text: text}, 80, shouldRenderHyperlinks, link.Roots{})
+			rows := renderSubmittedContentRows(submittedMessage{text: text}, 80, shouldRenderHyperlinks, link.Roots{})
 			want := markdown.Render(text, 78)
 			for i := range want {
 				want[i] = " " + want[i]
@@ -176,7 +176,7 @@ func TestVisibleUserMarkdownKeepsItsRendering(t *testing.T) {
 
 func TestOnlyUserMessagesFallBackToPlainText(t *testing.T) {
 	for _, kind := range []submissionKind{pendingBotSubmission, sentBotSubmission} {
-		rows := submittedContentRows(submittedMessage{kind: kind, text: "1."}, 80, false, link.Roots{})
+		rows := renderSubmittedContentRows(submittedMessage{kind: kind, text: "1."}, 80, false, link.Roots{})
 		if len(rows) != 0 {
 			t.Errorf("bot submission %d rendered as %q, want no rows", kind, rows)
 		}
@@ -190,9 +190,9 @@ func TestAWrappedMissingPathDoesNotLinkItsExistingPrefix(t *testing.T) {
 		t.Fatal(err)
 	}
 	missingPath := filepath.Join(parent, "missing.patch")
-	rows := submittedContentRows(
+	rows := renderSubmittedContentRows(
 		submittedMessage{text: missingPath},
-		style.Width(parent)+1,
+		style.MeasureWidth(parent)+1,
 		true,
 		link.Roots{Workspace: workspace},
 	)
@@ -211,7 +211,7 @@ func TestAWrappedMissingAnswerPathDoesNotLinkItsExistingPrefix(t *testing.T) {
 	missingPath := filepath.Join(parent, "missing.patch")
 
 	var screenOutput bytes.Buffer
-	screen := output.NewTerminalOfSize(&screenOutput, style.Width(parent), 24).
+	screen := output.NewTerminalOfSize(&screenOutput, style.MeasureWidth(parent), 24).
 		LinkPathsUnder(link.Roots{Workspace: workspaceDirectory})
 	paint := New(screen, false, nil, work.At(workspaceDirectory), output.StreamingModeLine)
 	paint.DrawEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: missingPath})
@@ -296,7 +296,7 @@ func TestQueuedMessagePathsAreLinkedAsHostPaths(t *testing.T) {
 	roots := link.Roots{Workspace: workspace}
 	renderings := map[string]string{
 		"footer": strings.Join(RenderQueue([]string{"check notes.txt"}, nil, true, 80, true, roots).Rows, "\n"),
-		"notice": strings.Join(NewPendingMessages(notices("check notes.txt"), true, roots).Rows(80), "\n"),
+		"notice": strings.Join(NewPendingMessages(notices("check notes.txt"), true, roots).RenderRows(80), "\n"),
 	}
 
 	wantTarget := "file://" + filepath.ToSlash(path)
@@ -310,7 +310,7 @@ func TestQueuedMessagePathsAreLinkedAsHostPaths(t *testing.T) {
 }
 
 func TestPendingMessagesShareOneBlock(t *testing.T) {
-	rows := NewPendingMessages(notices("one", "two"), false, link.Roots{}).Rows(40)
+	rows := NewPendingMessages(notices("one", "two"), false, link.Roots{}).RenderRows(40)
 
 	if len(rows) != 4 {
 		t.Fatalf("got %d rows, want the hint, both messages, and a pad: %q", len(rows), rows)
@@ -318,7 +318,7 @@ func TestPendingMessagesShareOneBlock(t *testing.T) {
 	if !strings.Contains(rows[1], "one") || !strings.Contains(rows[2], "two") {
 		t.Errorf("got rows %q, want the messages beside each other", rows)
 	}
-	if !strings.Contains(style.Plain(rows[3]), sendHint) {
+	if !strings.Contains(style.Strip(rows[3]), sendHint) {
 		t.Errorf("got rows %q, want the send hint last", rows)
 	}
 }
@@ -326,18 +326,18 @@ func TestPendingMessagesShareOneBlock(t *testing.T) {
 func TestStandingNoticesSayHowToSendThemNow(t *testing.T) {
 	pending := NewPendingMessages(notices("one"), false, link.Roots{})
 
-	standing := pending.Rows(40)
-	if !strings.Contains(style.Plain(standing[len(standing)-1]), sendHint) {
+	standing := pending.RenderRows(40)
+	if !strings.Contains(style.Strip(standing[len(standing)-1]), sendHint) {
 		t.Errorf("got rows %q, want the hint below the standing notice", standing)
 	}
-	if strings.Contains(style.Plain(standing[0]), sendHint) {
+	if strings.Contains(style.Strip(standing[0]), sendHint) {
 		t.Errorf("got rows %q, want the hint only below the standing notice", standing)
 	}
 
 	pending.MarkSent()
-	for _, row := range pending.Rows(40) {
-		if strings.Contains(style.Plain(row), sendHint) {
-			t.Errorf("got rows %q, want no hint once the notices have gone", pending.Rows(40))
+	for _, row := range pending.RenderRows(40) {
+		if strings.Contains(style.Strip(row), sendHint) {
+			t.Errorf("got rows %q, want no hint once the notices have gone", pending.RenderRows(40))
 		}
 	}
 }
@@ -356,7 +356,7 @@ func TestAQueueAwaitingAStoppingTurnSaysSoRatherThanOfferingToSendItNow(t *testi
 	if queue.Hint != tr.SendingHint {
 		t.Errorf("got hint %q, want %q", queue.Hint, tr.SendingHint)
 	}
-	if len(queue.Rows) != 1 || style.Plain(queue.Rows[0]) != unsentMark+" one" {
+	if len(queue.Rows) != 1 || style.Strip(queue.Rows[0]) != unsentMark+" one" {
 		t.Errorf("got rows %q, want the message still standing unsent", queue.Rows)
 	}
 }
@@ -384,14 +384,14 @@ func TestQueuedNoticesStandDimBeforeTheMessages(t *testing.T) {
 func TestAQueuedRowIsElidedToItsColumns(t *testing.T) {
 	queue := RenderQueue([]string{"a message far too long for its row"}, nil, true, 12, false, link.Roots{})
 
-	if got := style.Width(queue.Rows[0]); got > 12 {
+	if got := style.MeasureWidth(queue.Rows[0]); got > 12 {
 		t.Errorf("got a row %d columns wide, want at most 12: %q", got, queue.Rows[0])
 	}
 }
 
 func TestTheSendHintIsDroppedWhenItDoesNotFit(t *testing.T) {
 	renderings := map[string][]string{
-		"notices": NewPendingMessages(notices("one"), false, link.Roots{}).Rows(len(sendHint)),
+		"notices": NewPendingMessages(notices("one"), false, link.Roots{}).RenderRows(len(sendHint)),
 	}
 
 	for name, rows := range renderings {
@@ -400,7 +400,7 @@ func TestTheSendHintIsDroppedWhenItDoesNotFit(t *testing.T) {
 				t.Errorf("got %d rows, want a pad, the message, and a pad: %q", len(rows), rows)
 			}
 			if slices.ContainsFunc(rows, func(row string) bool {
-				return strings.Contains(style.Plain(row), sendHint)
+				return strings.Contains(style.Strip(row), sendHint)
 			}) {
 				t.Errorf("got rows %q, want no hint where it does not fit", rows)
 			}
@@ -413,8 +413,8 @@ func TestConsecutiveBotMessagesShareOneBlock(t *testing.T) {
 	screen := output.NewTerminalOfSize(&screenOutput, 80, 24)
 	paint := New(screen, false, nil, nil, output.StreamingModeLine)
 
-	paint.DrawEvent(caps.ModeToggleEvent(caps.Write, caps.Read))
-	paint.DrawEvent(caps.ModeToggleEvent(caps.Git, caps.Read|caps.Git))
+	paint.DrawEvent(caps.BuildModeToggleEvent(caps.Write, caps.Read))
+	paint.DrawEvent(caps.BuildModeToggleEvent(caps.Git, caps.Read|caps.Git))
 	screen.End()
 
 	drawn := screenOutput.String()
@@ -489,7 +489,7 @@ func streamWithoutWithdrawing(t *testing.T, answer string, deltaRunes int) {
 }
 
 func drawsNothingButErases(frame string) bool {
-	payload := style.Plain(frame)
+	payload := style.Strip(frame)
 	for _, wrapper := range []string{"\x1b[?2026h", "\x1b[?2026l", "\x1b[?25l", "\x1b[?25h", "\x1b[?7l"} {
 		payload = strings.ReplaceAll(payload, wrapper, "")
 	}
@@ -506,13 +506,13 @@ var cursorMotion = regexp.MustCompile(`\x1b\[[0-9]*[ABCDJK]`)
 func TestASubagentRowNamesItsAliasAndHidesItsReport(t *testing.T) {
 	var screenOutput bytes.Buffer
 	paint := New(output.NewTerminalOfSize(&screenOutput, 80, 24), false, nil, nil, output.StreamingModeLine)
-	paint.DrawEvent(subagentrecord.StartedEvent(
+	paint.DrawEvent(subagentrecord.BuildStartedEvent(
 		"tame-adder",
 		"child-session-id",
 		"Reading the README",
 		subagentrecord.Origin{Alias: "goose-two"},
 	))
-	paint.DrawEvent(subagentrecord.DeliveryEvent(
+	paint.DrawEvent(subagentrecord.BuildDeliveryEvent(
 		[]string{"tame-adder"},
 		"Subagent tame-adder (goose-two) interjects:\n\nquestion\n\nSubagent tame-adder (goose-two) finished:\n\ntame-adder done: complete",
 		[]subagentrecord.Report{
@@ -555,11 +555,11 @@ func TestASubagentReportIsOneLine(t *testing.T) {
 			"adder 🐍 – stopped; access withdrawn",
 		},
 	} {
-		rows := subagentRow(test.report, NewIntroductions()).Rows(80)
+		rows := buildSubagentRow(test.report, NewIntroductions()).RenderRows(80)
 		if len(rows) != 1 || strings.ContainsAny(rows[0], "\n\a") {
 			t.Fatalf("the report is not one clean row: %q", rows)
 		}
-		if got := style.Plain(rows[0]); got != test.want {
+		if got := style.Strip(rows[0]); got != test.want {
 			t.Errorf("got %q, want %q", got, test.want)
 		}
 	}
@@ -567,7 +567,7 @@ func TestASubagentReportIsOneLine(t *testing.T) {
 
 func TestASubagentRowShortensItsIntentBeforeItsNameAndOutcome(t *testing.T) {
 	introductions := NewIntroductions()
-	IntroduceSubagent(introductions, subagentrecord.StartedEvent(
+	IntroduceSubagent(introductions, subagentrecord.BuildStartedEvent(
 		"tame-adder", "child-session-id", "task", subagentrecord.Origin{Intent: "Finding where the parser lives", Alias: "parser"},
 	))
 	report := subagentrecord.Report{Name: "tame-adder", State: subagentrecord.Failed, Failure: "request failed"}
@@ -576,18 +576,18 @@ func TestASubagentRowShortensItsIntentBeforeItsNameAndOutcome(t *testing.T) {
 		56: "Finding where the pa… adder 🐍 (parser) ✗ request failed",
 		36: "adder 🐍 (parser) ✗ request failed",
 	} {
-		row := subagentRow(report, introductions).Rows(columns)[0]
-		if style.Width(row) > columns {
-			t.Errorf("row %q is wider than %d columns", style.Plain(row), columns)
+		row := buildSubagentRow(report, introductions).RenderRows(columns)[0]
+		if style.MeasureWidth(row) > columns {
+			t.Errorf("row %q is wider than %d columns", style.Strip(row), columns)
 		}
-		if got := style.Plain(row); got != want {
+		if got := style.Strip(row); got != want {
 			t.Errorf("at %d columns got %q, want %q", columns, got, want)
 		}
 	}
 }
 
 func TestATaskNoticeIsARowThatHidesItsOutput(t *testing.T) {
-	ended := taskrecord.EndedEvent(tasks.Conclusion{
+	ended := taskrecord.BuildEndedEvent(tasks.Conclusion{
 		Snapshot: tasks.Snapshot{
 			ID:      "count",
 			Run:     1,
@@ -601,7 +601,7 @@ func TestATaskNoticeIsARowThatHidesItsOutput(t *testing.T) {
 	paint := New(output.NewTerminalOfSize(&screenOutput, 80, 24), false, nil, nil, output.StreamingModeLine)
 	paint.DrawEvent(ended)
 
-	drawn := style.Plain(screenOutput.String())
+	drawn := style.Strip(screenOutput.String())
 	if strings.Contains(drawn, botMark) || strings.Contains(drawn, "Task") {
 		t.Errorf("the task is drawn as a notice in %q", drawn)
 	}
@@ -616,31 +616,31 @@ func TestATaskNoticeIsARowThatHidesItsOutput(t *testing.T) {
 }
 
 func TestAWaitingTaskCompletionIsQueuedAsItsRow(t *testing.T) {
-	completion := taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "build", ToolName: "bash", Run: 1, State: tasks.Done, Output: "lots of output\n"}, IsFinal: true})
-	notices, isSaid := DrawnNotices(completion, NoticeDrawing{Introductions: NewIntroductions()})
+	completion := taskrecord.BuildEndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "build", ToolName: "bash", Run: 1, State: tasks.Done, Output: "lots of output\n"}, IsFinal: true})
+	notices, isSaid := DrawNotices(completion, NoticeDrawing{Introductions: NewIntroductions()})
 	if !isSaid || len(notices) != 1 {
 		t.Fatalf("a waiting completion is queued as %+v (%t)", notices, isSaid)
 	}
-	rows := NewPendingMessages(notices, false, link.Roots{}).Rows(80)
-	if got := strings.TrimSpace(style.Plain(rows[1])); got != "⏳ build (bash) ✓" {
+	rows := NewPendingMessages(notices, false, link.Roots{}).RenderRows(80)
+	if got := strings.TrimSpace(style.Strip(rows[1])); got != "⏳ build (bash) ✓" {
 		t.Errorf("the queue shows %q, want the task's row", got)
 	}
-	if drawn := style.Plain(strings.Join(rows, "\n")); strings.Contains(drawn, "lots of output") {
+	if drawn := style.Strip(strings.Join(rows, "\n")); strings.Contains(drawn, "lots of output") {
 		t.Errorf("the queue shows the task's output: %q", drawn)
 	}
 	for name, event := range map[string]agent.Event{
-		"access withdrawal": caps.TaskStopEvent("build", caps.Write),
-		"session ended":     taskrecord.EndedWithSessionEvent([]string{"build"}),
+		"access withdrawal": caps.BuildTaskStopEvent("build", caps.Write),
+		"session ended":     taskrecord.BuildEndedWithSessionEvent([]string{"build"}),
 	} {
-		if notices, isSaid := DrawnNotices(event, NoticeDrawing{Introductions: NewIntroductions()}); !isSaid || len(notices) != 1 {
+		if notices, isSaid := DrawNotices(event, NoticeDrawing{Introductions: NewIntroductions()}); !isSaid || len(notices) != 1 {
 			t.Errorf("%s produced %+v (%t), want one notice", name, notices, isSaid)
 		}
 	}
 }
 
-func drawnTaskRow(snapshot tasks.Snapshot, isFinal bool, columns int) string {
-	completion, _ := taskrecord.CompletionOf(taskrecord.EndedEvent(tasks.Conclusion{Snapshot: snapshot, IsFinal: isFinal}))
-	return taskRow(completion).Rows(columns)[0]
+func drawTaskRow(snapshot tasks.Snapshot, isFinal bool, columns int) string {
+	completion, _ := taskrecord.CompletionOf(taskrecord.BuildEndedEvent(tasks.Conclusion{Snapshot: snapshot, IsFinal: isFinal}))
+	return buildTaskRow(completion).RenderRows(columns)[0]
 }
 
 func TestATaskRowLeadsWithItsIntentLikeTheCallThatStartedIt(t *testing.T) {
@@ -654,8 +654,8 @@ func TestATaskRowLeadsWithItsIntentLikeTheCallThatStartedIt(t *testing.T) {
 		Output:     "main.go:12: undefined: run\n",
 	}
 
-	wide := drawnTaskRow(snapshot, true, 80)
-	if got, want := style.Plain(wide), "Building every package once more build (bash) ✗ exited 1"; got != want {
+	wide := drawTaskRow(snapshot, true, 80)
+	if got, want := style.Strip(wide), "Building every package once more build (bash) ✗ exited 1"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 	if !strings.HasPrefix(wide, style.Reasoning("Building every package once more")) {
@@ -663,13 +663,13 @@ func TestATaskRowLeadsWithItsIntentLikeTheCallThatStartedIt(t *testing.T) {
 	}
 
 	for _, columns := range []int{40, 20} {
-		narrow := drawnTaskRow(snapshot, true, columns)
-		if style.Width(narrow) > columns {
-			t.Errorf("row %q is wider than %d columns", style.Plain(narrow), columns)
+		narrow := drawTaskRow(snapshot, true, columns)
+		if style.MeasureWidth(narrow) > columns {
+			t.Errorf("row %q is wider than %d columns", style.Strip(narrow), columns)
 		}
 		for _, fact := range []string{"build", "✗", "exited 1"} {
-			if !strings.Contains(style.Plain(narrow), fact) {
-				t.Errorf("the row %q at %d columns lost %q", style.Plain(narrow), columns, fact)
+			if !strings.Contains(style.Strip(narrow), fact) {
+				t.Errorf("the row %q at %d columns lost %q", style.Strip(narrow), columns, fact)
 			}
 		}
 	}
@@ -747,11 +747,11 @@ func TestATaskRowShortensItsIntentBeforeItsNameAndOutcome(t *testing.T) {
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			row := drawnTaskRow(test.snapshot, true, test.columns)
-			if style.Width(row) > test.columns {
-				t.Errorf("row %q is wider than %d columns", style.Plain(row), test.columns)
+			row := drawTaskRow(test.snapshot, true, test.columns)
+			if style.MeasureWidth(row) > test.columns {
+				t.Errorf("row %q is wider than %d columns", style.Strip(row), test.columns)
 			}
-			if got := style.Plain(row); got != test.want {
+			if got := style.Strip(row); got != test.want {
 				t.Errorf("got  %q\nwant %q", got, test.want)
 			}
 		})
@@ -767,12 +767,12 @@ func TestATaskRowKeepsControlCharactersInItsIntentAndToolOffTheTerminal(t *testi
 		State:      tasks.Failed,
 		Failure:    "exit status 1",
 	}
-	completion, _ := taskrecord.CompletionOf(taskrecord.EndedEvent(tasks.Conclusion{Snapshot: snapshot, IsFinal: true}))
-	rows := taskRow(completion).Rows(80)
+	completion, _ := taskrecord.CompletionOf(taskrecord.BuildEndedEvent(tasks.Conclusion{Snapshot: snapshot, IsFinal: true}))
+	rows := buildTaskRow(completion).RenderRows(80)
 	if len(rows) != 1 || strings.ContainsAny(rows[0], "\n\a") || strings.Contains(rows[0], "\x1b]") {
 		t.Fatalf("the row carries the intent's control characters: %q", rows)
 	}
-	if got, want := style.Plain(rows[0]), "Line one line two tail build (bash) ✗ exited 1"; got != want {
+	if got, want := style.Strip(rows[0]), "Line one line two tail build (bash) ✗ exited 1"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -788,21 +788,21 @@ func TestATaskRowShowsADurationAsACallRowDoes(t *testing.T) {
 		StartedAt:  startedAt,
 		EndedAt:    startedAt.Add(8*time.Minute + 10*time.Second),
 	}
-	if got, want := style.Plain(drawnTaskRow(snapshot, true, 100)), "Correcting the golden fixture regeneration golden-1 (offload) ✓ 8m 10s"; got != want {
+	if got, want := style.Strip(drawTaskRow(snapshot, true, 100)), "Correcting the golden fixture regeneration golden-1 (offload) ✓ 8m 10s"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
 func TestATaskRowWithoutAnIntentStartsAtItsName(t *testing.T) {
 	snapshot := tasks.Snapshot{Invocation: &tasks.Invocation{Arguments: `{"pattern":"func Run"}`}, ID: "search", ToolName: "grep", Run: 1, State: tasks.Done}
-	if got, want := style.Plain(drawnTaskRow(snapshot, true, 80)), "search (grep) ✓"; got != want {
+	if got, want := style.Strip(drawTaskRow(snapshot, true, 80)), "search (grep) ✓"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
 func TestATaskRowSaysAStateItHasNoMarkFor(t *testing.T) {
 	snapshot := tasks.Snapshot{ID: "watch", ToolName: "bash", Run: 2, State: tasks.TimedOut}
-	if got, want := style.Plain(drawnTaskRow(snapshot, false, 80)), "watch (bash) run 2 – timed out; respawning"; got != want {
+	if got, want := style.Strip(drawTaskRow(snapshot, false, 80)), "watch (bash) run 2 – timed out; respawning"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -841,7 +841,7 @@ func TestARetryIsDrawnFromWhatItWasRatherThanFromWhatItSaid(t *testing.T) {
 		Took:    500 * time.Millisecond,
 	})
 
-	drawn := style.Plain(screenOutput.String())
+	drawn := style.Strip(screenOutput.String())
 
 	for _, want := range []string{
 		fmt.Sprintf(tr.RetryError, 2) + ": stream ended early",
@@ -886,7 +886,7 @@ func TestARetryNamesItsWaitOnlyWhenItIsLong(t *testing.T) {
 				Took:    test.took,
 			})
 
-			if drawn := strings.TrimSpace(style.Plain(screenOutput.String())); drawn != test.want {
+			if drawn := strings.TrimSpace(style.Strip(screenOutput.String())); drawn != test.want {
 				t.Errorf("got %q, want %q", drawn, test.want)
 			}
 		})
@@ -933,7 +933,7 @@ func TestARetryShowsTheCallThatProvokedIt(t *testing.T) {
 		Attempt:   1,
 	})
 
-	drawn := style.Plain(screenOutput.String())
+	drawn := style.Strip(screenOutput.String())
 
 	if !strings.Contains(drawn, fmt.Sprintf(tr.RetryError, 1)+": read call not a JSON object: ") {
 		t.Errorf("expected the first retry to show its attempt number, got %q", drawn)
@@ -957,7 +957,7 @@ func TestALongFaultedCallIsCutRatherThanDrawnWhole(t *testing.T) {
 		Attempt:   1,
 	})
 
-	drawn := style.Plain(screenOutput.String())
+	drawn := style.Strip(screenOutput.String())
 
 	if strings.Contains(drawn, arguments) {
 		t.Error("expected a long call to be cut rather than drawn whole")
@@ -1037,7 +1037,7 @@ func TestMarkdownReasoningLinksAPathBeforeItWraps(t *testing.T) {
 		link.Roots{Workspace: workspace},
 	)
 	drawn := strings.Join(rows, "\n")
-	completeOpening := "\x1b]8;;" + link.PathURL(path) + "\x1b\\"
+	completeOpening := "\x1b]8;;" + link.FormatPathURL(path) + "\x1b\\"
 	completeLinks := strings.Count(drawn, completeOpening)
 	if completeLinks < 2 {
 		t.Errorf("wrapped path has %d complete links in %q", completeLinks, drawn)
@@ -1070,7 +1070,7 @@ func TestWrappedMissingReasoningPathDoesNotLinkItsExistingPrefix(t *testing.T) {
 				&reflow,
 				&styles,
 				missingPath,
-				style.Width(parent),
+				style.MeasureWidth(parent),
 				rendering,
 				true,
 				true,
@@ -1263,7 +1263,7 @@ func TestADeltaReportsWhetherItDrewAnything(t *testing.T) {
 				t.Fatal(err)
 			}
 			paint := New(output.NewTerminalOfSize(&bytes.Buffer{}, 40, 24), false, nil, nil, output.StreamingModeASAP)
-			paint.ShowViewsFrom(ShowingOnly(view))
+			paint.ShowViewsFrom(ShowOnly(view))
 
 			var got []bool
 			for _, delta := range test.deltas {

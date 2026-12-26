@@ -41,7 +41,7 @@ func runArgv(
 	timeLimit time.Duration,
 	isApproved bool,
 ) (string, error) {
-	line := argv(executable, declaration.Command, arguments)
+	line := buildArgv(executable, declaration.Command, arguments)
 
 	attempt := attemptArgv(ctx, declaration, line, options, timeLimit, isApproved)
 	if !attempt.isApprovalRequested || isApproved || options.Approve == nil {
@@ -53,7 +53,7 @@ func runArgv(
 	if _, err := options.Approve(ctx, declaration.Name, request, declaration.ApprovalTimeout); err != nil {
 		return "", stop.NotRunFrom(ctx, err)
 	}
-	if output := tool.LiveOutput(ctx); output != nil {
+	if output := tool.GetLiveOutput(ctx); output != nil {
 		output.Reset()
 	}
 
@@ -79,7 +79,7 @@ func attemptArgv(
 	process, err := launch(ctx, execution{
 		Line:        line,
 		Directory:   options.Workspace,
-		Environment: argvEnvironment(environment(os.Environ(), declaration.Name, options), isApproved),
+		Environment: buildArgvEnvironment(buildEnvironment(os.Environ(), declaration.Name, options), isApproved),
 		TimeLimit:   timeLimit,
 		IsArgv:      true,
 	})
@@ -96,12 +96,12 @@ func attemptArgv(
 	return attempt
 }
 
-func argv(executable string, command []string, arguments tool.Arguments) []string {
-	line := make([]string, 0, len(command)+2*len(arguments.Schema()))
+func buildArgv(executable string, command []string, arguments tool.Arguments) []string {
+	line := make([]string, 0, len(command)+2*len(arguments.GetSchema()))
 	line = append(line, executable)
 	line = append(line, command[1:]...)
 
-	for _, parameter := range arguments.Schema() {
+	for _, parameter := range arguments.GetSchema() {
 		if !arguments.IsPresent(parameter.Name) {
 			continue
 		}
@@ -125,7 +125,7 @@ func argv(executable string, command []string, arguments tool.Arguments) []strin
 	return line
 }
 
-func argvEnvironment(environment []string, isApproved bool) []string {
+func buildArgvEnvironment(environment []string, isApproved bool) []string {
 	result := slices.DeleteFunc(environment, func(entry string) bool {
 		return strings.HasPrefix(entry, approvedVariable+"=")
 	})

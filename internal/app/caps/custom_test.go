@@ -14,7 +14,7 @@ func TestConfiguredGroupFlagsJoinTheBuiltInMode(t *testing.T) {
 		t.Fatal(err)
 	}
 	if grantedCaps != Read|Shell {
-		t.Errorf("got built-in capabilities %q", grantedCaps.Flags())
+		t.Errorf("got built-in capabilities %q", grantedCaps.FormatFlags())
 	}
 	if grantedGroups != "a" {
 		t.Errorf("got custom groups %q", grantedGroups)
@@ -33,7 +33,7 @@ func TestACustomToolGroupSharesOneSwitch(t *testing.T) {
 	if mode.Allows("a") {
 		t.Fatal("a custom group opened granted")
 	}
-	if status := mode.Groups(); status.Flags != "a" || status.GrantedFlags != "" {
+	if status := mode.GetGroups(); status.Flags != "a" || status.GrantedFlags != "" {
 		t.Errorf("got group status %#v", status)
 	}
 	if !mode.ToggleGroup("a") {
@@ -58,8 +58,8 @@ func TestACustomToolCanShareABuiltInCapability(t *testing.T) {
 	}
 	notice := mode.Inject()
 	for _, wanted := range []string{
-		proxyNotice(true),
-		fetchNotice(true),
+		formatProxyNotice(true),
+		formatFetchNotice(true),
 		"The publish tool is now available.",
 	} {
 		if !strings.Contains(notice, wanted) {
@@ -75,7 +75,7 @@ func TestDisabledToolsLeaveOnlyCompatibleGroupMembersActive(t *testing.T) {
 	})
 	mode.RestrictTools([]string{"deploy"})
 
-	if status := mode.Groups(); status.Flags != "a" || status.GrantedFlags != "" {
+	if status := mode.GetGroups(); status.Flags != "a" || status.GrantedFlags != "" {
 		t.Errorf("got group status %#v", status)
 	}
 	if !mode.ToggleGroup("a") {
@@ -90,10 +90,10 @@ func TestAMissingToolGroupStaysFrozenWithoutBeingShown(t *testing.T) {
 	frozenGroups := ToolGroups{"a": {"weather"}}
 	mode := NewModeWithGroups(Read, "a", frozenGroups, ToolGroups{})
 
-	if status := mode.Groups(); status.Flags != "" || status.GrantedFlags != "" {
+	if status := mode.GetGroups(); status.Flags != "" || status.GrantedFlags != "" {
 		t.Errorf("got visible group status %#v", status)
 	}
-	grantedGroups, restoredGroups, found := LastRecordedToolGroups([]agent.Event{mode.Event("")})
+	grantedGroups, restoredGroups, found := FindLastRecordedToolGroups([]agent.Event{mode.BuildEvent("")})
 	if !found || grantedGroups != "a" || !slices.Equal(restoredGroups["a"], []string{"weather"}) {
 		t.Errorf("got restored groups %q, %#v and found %v", grantedGroups, restoredGroups, found)
 	}

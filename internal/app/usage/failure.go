@@ -6,7 +6,7 @@ import (
 	"crdx.org/oh/internal/req"
 )
 
-func FailureStatus(err error) (int, bool) {
+func FindFailureStatus(err error) (int, bool) {
 	if refusedRequest, ok := errors.AsType[*req.StatusError](err); ok {
 		return refusedRequest.Status, true
 	}

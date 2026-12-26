@@ -772,7 +772,7 @@ round_robin = ["codex/gpt@high"]
 	if err != nil {
 		t.Fatalf("migrated config cannot be loaded: %v", err)
 	}
-	resolved := loaded.Ui.Theme.Tool.Resolved()
+	resolved := loaded.Ui.Theme.Tool.Resolve()
 	for kind, want := range map[string]struct{ name, paint string }{
 		"skill":          {name: "consult-chart", paint: "#e6a8ff bold"},
 		"job":            {name: "tasks", paint: ""},
@@ -871,7 +871,7 @@ func TestAMigratedConfigDrawsTheForwardsAndGrantsSegments(t *testing.T) {
 	}
 }
 
-func migratedConfig(t *testing.T, original string) string {
+func migrateConfig(t *testing.T, original string) string {
 	t.Helper()
 
 	path := configFile(t, original)
@@ -888,7 +888,7 @@ func migratedConfig(t *testing.T, original string) string {
 }
 
 func TestTheTwelfthConfigMigrationRenamesATableOfColoursToTheDarkPalette(t *testing.T) {
-	written := migratedConfig(t, `version = 12
+	written := migrateConfig(t, `version = 12
 
 # my colours
 [ui.theme] # warm
@@ -918,7 +918,7 @@ default = { paint = "accent" }
 }
 
 func TestTheTwelfthConfigMigrationMovesColoursOutOfATableTheToolsShare(t *testing.T) {
-	written := migratedConfig(t, `version = 12
+	written := migrateConfig(t, `version = 12
 
 [ui.theme]
   accent = "#010203"
@@ -941,7 +941,7 @@ dark.user_bg = "#040506"
 }
 
 func TestTheTwelfthConfigMigrationMovesDottedColours(t *testing.T) {
-	written := migratedConfig(t, `version = 12
+	written := migrateConfig(t, `version = 12
 ui.theme.user = "#010203"
 
 [ui]
@@ -974,7 +974,7 @@ currency = "gbp"
 [other]
 accent = "kept"
 `
-	written := migratedConfig(t, original)
+	written := migrateConfig(t, original)
 
 	if want := strings.Replace(original, "version = 12", currentVersionLine(), 1); written != want {
 		t.Errorf("got:\n%s\nwant:\n%s", written, want)
@@ -1007,16 +1007,16 @@ func TestAMigratedThemeIsDrawnInTheDarkPaletteAlone(t *testing.T) {
 	if got := loaded.Ui.Theme.Dark.Accent; got != "#010203" {
 		t.Errorf("got dark accent %q", got)
 	}
-	if got, want := loaded.Ui.Theme.Light.Accent, style.DefaultTheme().Light.Accent; got != want {
+	if got, want := loaded.Ui.Theme.Light.Accent, style.GetDefaultTheme().Light.Accent; got != want {
 		t.Errorf("got light accent %q, want the default %q", got, want)
 	}
-	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+	if unknown := loaded.ListUnknownSettings(); len(unknown) > 0 {
 		t.Errorf("the migrated config has unknown settings: %v", unknown)
 	}
 }
 
 func TestTheThirteenthConfigMigrationTurnsASingleSelectionIntoTheAgentModel(t *testing.T) {
-	written := migratedConfig(t, `version = 13
+	written := migrateConfig(t, `version = 13
 
 # what to talk to
 [model] # models
@@ -1041,7 +1041,7 @@ currency = "gbp"
 }
 
 func TestTheThirteenthConfigMigrationMovesARotationOutOfTheDefaults(t *testing.T) {
-	written := migratedConfig(t, `version = 13
+	written := migrateConfig(t, `version = 13
 
 [model]
 effort = "medium"
@@ -1076,7 +1076,7 @@ currency = "gbp"
 }
 
 func TestTheThirteenthConfigMigrationMovesARotationFile(t *testing.T) {
-	written := migratedConfig(t, "version = 13\n\n[model]\nround_robin = \"config.models\"\neffort = \"low\"\n")
+	written := migrateConfig(t, "version = 13\n\n[model]\nround_robin = \"config.models\"\neffort = \"low\"\n")
 
 	want := currentVersionLine() + "\n\n[default]\neffort = \"low\"\n\n[agent]\nround_robin = \"config.models\"\n"
 	if written != want {
@@ -1085,7 +1085,7 @@ func TestTheThirteenthConfigMigrationMovesARotationFile(t *testing.T) {
 }
 
 func TestTheThirteenthConfigMigrationMovesADottedRotation(t *testing.T) {
-	written := migratedConfig(t, "version = 13\nmodel.round_robin = [\"a/b\", \"c/d\"]\nmodel . round_robin2 = 1\n")
+	written := migrateConfig(t, "version = 13\nmodel.round_robin = [\"a/b\", \"c/d\"]\nmodel . round_robin2 = 1\n")
 
 	want := currentVersionLine() + "\nagent.round_robin = [\"a/b\", \"c/d\"]\nmodel . round_robin2 = 1\n"
 	if written != want {
@@ -1095,7 +1095,7 @@ func TestTheThirteenthConfigMigrationMovesADottedRotation(t *testing.T) {
 
 func TestTheThirteenthConfigMigrationLeavesAConfigWithoutARotationAlone(t *testing.T) {
 	original := "version = 13\n\n[ui]\ncurrency = \"gbp\"\n# model.round_robin = [\"a/b\"]\n"
-	written := migratedConfig(t, original)
+	written := migrateConfig(t, original)
 
 	if want := strings.Replace(original, "version = 13", currentVersionLine(), 1); written != want {
 		t.Errorf("got:\n%s\nwant:\n%s", written, want)
@@ -1125,19 +1125,19 @@ func TestAMigratedRotationLoadsAsTheAgentsModels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := loaded.Agent.Rotation(); len(got) != 2 || got[0] != "a/b@high" || got[1] != "c/d" {
+	if got := loaded.Agent.GetRotation(); len(got) != 2 || got[0] != "a/b@high" || got[1] != "c/d" {
 		t.Errorf("got rotation %q", got)
 	}
 	if got := loaded.Defaults.Effort; got != "low" {
 		t.Errorf("got effort %q", got)
 	}
-	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+	if unknown := loaded.ListUnknownSettings(); len(unknown) > 0 {
 		t.Errorf("the migrated config has unknown settings: %v", unknown)
 	}
 }
 
 func TestTheThirteenthConfigMigrationGathersTheDefaultsIntoOneTable(t *testing.T) {
-	written := migratedConfig(t, `version = 13
+	written := migrateConfig(t, `version = 13
 
 # who may do what
 [caps]
@@ -1178,7 +1178,7 @@ currency = "gbp"
 }
 
 func TestTheThirteenthConfigMigrationGathersDottedDefaultsWhereTheFirstStood(t *testing.T) {
-	written := migratedConfig(t, `version = 13
+	written := migrateConfig(t, `version = 13
 ui.currency = "gbp"
 caps.default = "rx"
 model.effort = "low"
@@ -1217,7 +1217,7 @@ effort = "not a setting"
 
 func TestTheThirteenthConfigMigrationLeavesSettingsThatSaySomethingAlone(t *testing.T) {
 	original := "version = 13\n\n[ui]\ncurrency = \"gbp\"\n\n[ports]\nhostname = \"{session}.agent\"\n\n[editor]\ncommand = [\"subl\", \"--wait\"]\n"
-	written := migratedConfig(t, original)
+	written := migrateConfig(t, original)
 
 	want := strings.Replace(original, "version = 13", currentVersionLine(), 1)
 	want = strings.Replace(want, "[ports]\nhostname", "[agent]\nforward_hostname", 1)
@@ -1252,7 +1252,7 @@ func TestAMigratedConfigLoadsItsDefaultsWithNothingUnknown(t *testing.T) {
 	if got := loaded.Defaults; got.Caps != "rxw" || got.Effort != "low" || !got.IsFast || got.ToolOutput.Bytes != 48*1024 {
 		t.Errorf("got defaults %+v", got)
 	}
-	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+	if unknown := loaded.ListUnknownSettings(); len(unknown) > 0 {
 		t.Errorf("the migrated config has unknown settings: %v", unknown)
 	}
 }
@@ -1557,7 +1557,7 @@ home = ["~/.gitconfig"]
 	if permissions.Lookup.IsAllowed() {
 		t.Error("the lookup permission was lost")
 	}
-	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+	if unknown := loaded.ListUnknownSettings(); len(unknown) > 0 {
 		t.Errorf("the migrated config has unknown settings: %v", unknown)
 	}
 }
@@ -1616,13 +1616,13 @@ command = ["true"]
 	if permissions.Network.Timeout != 2*time.Minute || permissions.Fetch.IsAllowed() || !permissions.Lookup.IsAllowed() {
 		t.Errorf("got permissions %+v", permissions)
 	}
-	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+	if unknown := loaded.ListUnknownSettings(); len(unknown) > 0 {
 		t.Errorf("the migrated config has unknown settings: %v", unknown)
 	}
 }
 
 func TestTheSixteenthConfigFormatSingularisesDottedAndQuotedTables(t *testing.T) {
-	written := migratedConfig(t, `version = 15
+	written := migrateConfig(t, `version = 15
 defaults.caps = "rx"
 "sandbox".read = ["/etc"]
 'permissions' . lookup = "ask"
@@ -1687,7 +1687,7 @@ func TestTheSixteenthConfigFormatKeepsTheFormOfEachLine(t *testing.T) {
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			if written, want := migratedConfig(t, test.original), currentVersionLine()+test.want; written != want {
+			if written, want := migrateConfig(t, test.original), currentVersionLine()+test.want; written != want {
 				t.Errorf("got:\n%q\nwant:\n%q", written, want)
 			}
 		})
@@ -1743,7 +1743,7 @@ func TestTheSixteenthConfigFormatRefusesWhatItCannotSingularise(t *testing.T) {
 }
 
 func TestTheSeventeenthConfigFormatRenamesAPalettesKeysAndCopiesItsSplitColours(t *testing.T) {
-	written := migratedConfig(t, `version = 16
+	written := migrateConfig(t, `version = 16
 
 [ui.theme.dark] # mine
 normal = "#010101"
@@ -1775,7 +1775,7 @@ skill = "#060606"
 }
 
 func TestTheSeventeenthConfigFormatRenamesDottedPaletteKeys(t *testing.T) {
-	written := migratedConfig(t, `version = 16
+	written := migrateConfig(t, `version = 16
 ui.theme.light.harness = "#010203"
 
 [ui.theme]
@@ -1801,7 +1801,7 @@ theme.dark.diff_del = "#070809"
 }
 
 func TestTheSeventeenthConfigFormatRenamesTheRolesThatToolsPaintWith(t *testing.T) {
-	written := migratedConfig(t, `version = 16
+	written := migrateConfig(t, `version = 16
 
 [ui.theme.tool]
 bash.default = { name = "$", paint = "status_info", focus = "normal" }
@@ -1841,7 +1841,7 @@ func TestTheSeventeenthConfigFormatLeavesCommentsAndOtherTablesAlone(t *testing.
 normal = "kept"
 paint = "status_info"
 `
-	written := migratedConfig(t, original)
+	written := migrateConfig(t, original)
 
 	if want := strings.Replace(original, "version = 16", currentVersionLine(), 1); written != want {
 		t.Errorf("got:\n%s\nwant:\n%s", written, want)
@@ -1888,19 +1888,19 @@ default = { paint = "status_danger" }
 	if got := dark.UserBackground; got != "#040506" {
 		t.Errorf("got dark user_bg %q", got)
 	}
-	if got, want := dark.Heading, style.DefaultTheme().Dark.Heading; got != want {
+	if got, want := dark.Heading, style.GetDefaultTheme().Dark.Heading; got != want {
 		t.Errorf("got dark heading %q, want the default %q", got, want)
 	}
 	if got := loaded.Ui.Theme.Tool["bash"].Default.Paint; got != "danger" {
 		t.Errorf("got bash paint %q", got)
 	}
-	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+	if unknown := loaded.ListUnknownSettings(); len(unknown) > 0 {
 		t.Errorf("the migrated config has unknown settings: %v", unknown)
 	}
 }
 
 func TestTheSeventeenthConfigFormatGivesAWarningColourToTheKeysThatUsedIt(t *testing.T) {
-	written := migratedConfig(t, `version = 16
+	written := migrateConfig(t, `version = 16
 
 [ui.theme.light]
 status_warning = "#010203"
@@ -1918,7 +1918,7 @@ heading = "#010203"
 }
 
 func TestTheEighteenthConfigFormatRemovesTheChangeColourFromEveryPalette(t *testing.T) {
-	written := migratedConfig(t, `version = 17
+	written := migrateConfig(t, `version = 17
 
 [ui.theme.dark] # mine
 text = "#010101"
@@ -1949,7 +1949,7 @@ warning = "#050505"
 }
 
 func TestTheEighteenthConfigFormatRemovesADottedChangeColour(t *testing.T) {
-	written := migratedConfig(t, `version = 17
+	written := migrateConfig(t, `version = 17
 ui.theme.light.change = "#010203"
 
 [ui.theme]
@@ -1973,7 +1973,7 @@ grey-dark.heading = "#040506"
 }
 
 func TestTheEighteenthConfigFormatPaintsAToolThatUsedTheChangeColourAsText(t *testing.T) {
-	written := migratedConfig(t, `version = 17
+	written := migrateConfig(t, `version = 17
 
 [ui.theme.tool]
 bash.default = { name = "$", paint = "change", focus = "Change" }
@@ -2018,7 +2018,7 @@ change = "#020202"
 change = "kept"
 paint = "change"
 `
-	written := migratedConfig(t, original)
+	written := migrateConfig(t, original)
 
 	if want := strings.Replace(original, "version = 17", currentVersionLine(), 1); written != want {
 		t.Errorf("got:\n%s\nwant:\n%s", written, want)
@@ -2043,7 +2043,7 @@ func TestTheEighteenthConfigFormatRefusesAChangeColourItCannotRemove(t *testing.
 }
 
 func TestTheEighteenthConfigFormatRemovesEditableFromEveryFormOfParameter(t *testing.T) {
-	written := migratedConfig(t, `version = 17
+	written := migrateConfig(t, `version = 17
 
 [tool.bash]
 host_network = "allow"
@@ -2115,7 +2115,7 @@ kind = "string"
 }
 
 func TestTheEighteenthConfigFormatRemovesEditableFromADottedParameter(t *testing.T) {
-	written := migratedConfig(t, `version = 17
+	written := migrateConfig(t, `version = 17
 tool.commit.parameters = [{ name = "message", editable = true, kind = "string" }]
 `)
 
@@ -2144,7 +2144,7 @@ parameters = [
 [other]
 editable = true
 `
-	written := migratedConfig(t, original)
+	written := migrateConfig(t, original)
 
 	if want := strings.NewReplacer("version = 17", currentVersionLine(), "host_network", "proxy").Replace(original); written != want {
 		t.Errorf("got:\n%s\nwant:\n%s", written, want)
@@ -2197,7 +2197,7 @@ parameters = [
 	if len(parameters) != 1 || parameters[0].Name != "message" || parameters[0].Description != "the message" {
 		t.Errorf("got parameters %+v", parameters)
 	}
-	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+	if unknown := loaded.ListUnknownSettings(); len(unknown) > 0 {
 		t.Errorf("the migrated config has unknown settings: %v", unknown)
 	}
 }
@@ -2224,7 +2224,7 @@ stop = { paint = "danger" }
 	if got := loaded.Ui.Theme.Dark.Heading; got != "#040506" {
 		t.Errorf("got dark heading %q", got)
 	}
-	resolved := loaded.Ui.Theme.Tool.Resolved()
+	resolved := loaded.Ui.Theme.Tool.Resolve()
 	for kind, want := range map[string]style.ToolPaint{
 		"task":         "text",
 		"task_restart": "text",
@@ -2234,13 +2234,13 @@ stop = { paint = "danger" }
 			t.Errorf("%s is painted %q, want %q", kind, got, want)
 		}
 	}
-	if unknown := loaded.UnknownSettings(); len(unknown) > 0 {
+	if unknown := loaded.ListUnknownSettings(); len(unknown) > 0 {
 		t.Errorf("the migrated config has unknown settings: %v", unknown)
 	}
 }
 
 func TestTheNineteenthConfigFormatRenamesTheHostNetworkToTheProxy(t *testing.T) {
-	written := migratedConfig(t, `version = 18
+	written := migrateConfig(t, `version = 18
 
 [tool.bash] # the shell
 host_network = "allow" # always
@@ -2269,7 +2269,7 @@ func TestTheNineteenthConfigFormatRenamesDottedAndTabledHostNetworks(t *testing.
 		"version = 18\n\n[tool.bash.host_network]\nrule = \"ask\"\ntimeout = \"2m\"\n": currentVersionLine() +
 			"\n\n[tool.bash.proxy]\nrule = \"ask\"\ntimeout = \"2m\"\n",
 	} {
-		if written := migratedConfig(t, original); written != want {
+		if written := migrateConfig(t, original); written != want {
 			t.Errorf("got:\n%s\nwant:\n%s", written, want)
 		}
 	}
@@ -2302,7 +2302,7 @@ func TestTheTwentiethConfigFormatRenamesGrants(t *testing.T) {
 		"version = 19\ngrants = { read = [\"~/a\"] }\n":    currentVersionLine() + "\ngrant = { read = [\"~/a\"] }\n",
 		"version = 19\n[snippet]\ngrants = \"[grants]\"\n": currentVersionLine() + "\n[snippet]\ngrants = \"[grants]\"\n",
 	} {
-		if written := migratedConfig(t, original); written != want {
+		if written := migrateConfig(t, original); written != want {
 			t.Errorf("got:\n%s\nwant:\n%s", written, want)
 		}
 	}

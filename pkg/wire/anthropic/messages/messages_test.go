@@ -73,14 +73,14 @@ func TestWhatWasSentOnceIsSentAgainUnchanged(t *testing.T) {
 	client := &Client{instructions: "Be brief."}
 	client.AddUserMessage("do it")
 
-	firstRequest := client.requestBody()
+	firstRequest := client.buildRequestBody()
 
 	client.history = append(client.history, assistantItem("I was saying"))
 	client.resumeInterruptedTurn()
 	client.history = append(client.history, assistantItem("carrying on"))
 	client.AddUserMessage("thanks")
 
-	secondRequest := client.requestBody()
+	secondRequest := client.buildRequestBody()
 
 	if len(secondRequest.Messages) <= len(firstRequest.Messages) {
 		t.Fatalf("got %d messages, want more than %d", len(secondRequest.Messages), len(firstRequest.Messages))
@@ -105,7 +105,7 @@ func TestACorrectionIsSaidInTheConversationRatherThanTheSystemPrompt(t *testing.
 	client.AddUserMessage("do it")
 	client.addUserText(invalidToolInputError{toolName: "read"}.getCorrection())
 
-	body := client.requestBody()
+	body := client.buildRequestBody()
 
 	for _, block := range body.System {
 		if strings.Contains(block.Text, "could not be used") {
@@ -120,7 +120,7 @@ func TestACorrectionIsSaidInTheConversationRatherThanTheSystemPrompt(t *testing.
 }
 
 func TestTheCacheLifetimeIsLeftToTheEndpoint(t *testing.T) {
-	asked, err := json.Marshal(ephemeral())
+	asked, err := json.Marshal(buildEphemeral())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,7 +166,7 @@ func TestAnEndpointClientAsksForThinkingOnlyWhenItHasNoEffortToGive(t *testing.T
 		"graded":     {graded, `null`, `{"effort":"xhigh"}`},
 		"subscribed": {subscribed, `{"type":"adaptive","display":"summarized"}`, `{"effort":"high"}`},
 	} {
-		body := test.client.body()
+		body := test.client.buildBody()
 
 		thinking, err := json.Marshal(body.Thinking)
 		if err != nil {

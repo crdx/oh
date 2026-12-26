@@ -54,12 +54,12 @@ func TestClustersSurviveTheBoundaryBetweenPlainAndComplexText(t *testing.T) {
 		"日本ｆ": {"日", "本", "ｆ"},
 	} {
 		var got []string
-		for grapheme := range Graphemes(text) {
+		for grapheme := range SplitGraphemes(text) {
 			got = append(got, grapheme)
 		}
 
 		if !reflect.DeepEqual(got, want) {
-			t.Errorf("Graphemes(%q) = %q, want %q", text, got, want)
+			t.Errorf("SplitGraphemes(%q) = %q, want %q", text, got, want)
 		}
 	}
 }
@@ -81,20 +81,20 @@ func FuzzGraphemesMatchTheSegmenter(fuzzer *testing.F) {
 	}
 
 	fuzzer.Fuzz(func(t *testing.T, text string) {
-		wantClusters, wantCells := segmented(text)
+		wantClusters, wantCells := segment(text)
 
 		var gotClusters []string
 		var gotCells []int
-		for grapheme, cells := range Graphemes(text) {
+		for grapheme, cells := range SplitGraphemes(text) {
 			gotClusters = append(gotClusters, grapheme)
 			gotCells = append(gotCells, cells)
 		}
 
 		if !reflect.DeepEqual(gotClusters, wantClusters) {
-			t.Fatalf("Graphemes(%q) = %q, want %q", text, gotClusters, wantClusters)
+			t.Fatalf("SplitGraphemes(%q) = %q, want %q", text, gotClusters, wantClusters)
 		}
 		if !reflect.DeepEqual(gotCells, wantCells) {
-			t.Fatalf("Graphemes(%q) took %v cells, want %v", text, gotCells, wantCells)
+			t.Fatalf("SplitGraphemes(%q) took %v cells, want %v", text, gotCells, wantCells)
 		}
 
 		whole := Of(text)
@@ -108,14 +108,14 @@ func FuzzGraphemesMatchTheSegmenter(fuzzer *testing.F) {
 	})
 }
 
-func segmented(text string) ([]string, []int) {
+func segment(text string) ([]string, []int) {
 	var clusters []string
 	var cells []int
 
 	graphemes := uniseg.NewGraphemes(text)
 	for graphemes.Next() {
 		clusters = append(clusters, graphemes.Str())
-		cells = append(cells, graphemeWidth(graphemes.Str(), graphemes.Width()))
+		cells = append(cells, measureGraphemeWidth(graphemes.Str(), graphemes.Width()))
 	}
 
 	return clusters, cells
@@ -131,7 +131,7 @@ func sum(values []int) int {
 }
 
 func TestCellsKeepGraphemeClustersTogether(t *testing.T) {
-	got := Cells("a👩‍🚀❤️1️⃣b")
+	got := SplitCells("a👩‍🚀❤️1️⃣b")
 	want := []string{"a", "👩‍🚀", "", "❤️", "", "1️⃣", "", "b"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)

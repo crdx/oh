@@ -27,7 +27,7 @@ const (
 
 var (
 	savedOutput      = regexp.MustCompile(`full output in ([^\s;\]]+)`)
-	listingArguments = encodedArguments(map[string]string{"pattern": "*.txt", "path": listedDirectory})
+	listingArguments = encodeArguments(map[string]string{"pattern": "*.txt", "path": listedDirectory})
 )
 
 func listedFileName(index int) string {
@@ -60,11 +60,11 @@ func callOutputs(request sim.Request) []sim.Entry {
 }
 
 func readCallOf(path string) sim.Call {
-	return sim.Call{Name: "read", Arguments: encodedArguments(map[string]string{"path": path})}
+	return sim.Call{Name: "read", Arguments: encodeArguments(map[string]string{"path": path})}
 }
 
 func cappingResponder(skillPath *string) sim.Responder {
-	start := encodedArguments(subagent.Args{
+	start := encodeArguments(subagent.Args{
 		Action: subagent.Start,
 		Intent: "Sharing the work out",
 		Subagents: []subagent.Task{{

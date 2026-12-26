@@ -32,7 +32,7 @@ const (
 type Client interface {
 	agent.Provider
 	agent.State
-	SystemPrompt() string
+	GetSystemPrompt() string
 	ObserveHTTP(observer req.Observer)
 	TakeStreamTimeouts(timeouts req.StreamTimeouts)
 }
@@ -76,7 +76,7 @@ func Connect(choice model.Choice, selection model.Selection, endpoints EndpointS
 	connection.TakeStreamTimeouts(endpoints.StreamTimeouts)
 
 	if connection.Search == nil {
-		tokens, address := codexCredentials(endpoints.OverrideURL)
+		tokens, address := resolveCodexCredentials(endpoints.OverrideURL)
 		if connection.Search, err = newSearchClient(tokens, address); err != nil {
 			return nil, err
 		}
@@ -109,12 +109,12 @@ func requireCredentials(providerName string, overrideURL string) error {
 	return model.LoadProviderCredentials(providerName)
 }
 
-func UsagePage(providerName string, overrideURL string) string {
+func ResolveUsagePage(providerName string, overrideURL string) string {
 	if overrideURL != "" {
 		return ""
 	}
 
-	return model.ProviderUsagePage(providerName)
+	return model.GetProviderUsagePage(providerName)
 }
 
 func connectProvider(choice model.Choice, selection model.Selection, endpoints EndpointSettings) (*Connection, error) {
@@ -154,5 +154,5 @@ func ListModels(ctx context.Context, providerName string, endpoints EndpointSett
 		return nil, agent.ErrNoListing
 	}
 
-	return lister.Models(ctx)
+	return lister.ListModels(ctx)
 }

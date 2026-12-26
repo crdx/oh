@@ -74,13 +74,13 @@ func TestGoldenTheTaskSegmentsDrawTheTaskManagerThroughTheBar(t *testing.T) {
 		},
 	}
 	compareWithGolden(t, "task-bar", ".ansi", passes)
-	compareWithGolden(t, "task-bar", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "task-bar", ".screen", showPasses(t, passes))
 }
 
 func taskBarGoldenStream(t *testing.T, build func(now time.Time) taskBarGoldenWorld) string {
 	t.Helper()
 
-	return drawnOnAStoppedClock(t, func(t *testing.T) string {
+	return drawOnAStoppedClock(t, func(t *testing.T) string {
 		t.Helper()
 
 		world := build(time.Now())
@@ -134,7 +134,7 @@ func taskBarGoldenStream(t *testing.T, build func(now time.Time) taskBarGoldenWo
 		}
 
 		held := &App{
-			mode:     caps.NewMode(caps.All()),
+			mode:     caps.NewMode(caps.GetAll()),
 			tasks:    manager,
 			forwards: forwards,
 		}

@@ -22,14 +22,14 @@ type testSession struct {
 }
 
 func (self *testSession) IsPersisted() bool { return self.isPersisted }
-func (self *testSession) Name() string      { return self.name }
+func (self *testSession) GetName() string   { return self.name }
 
-func (self *testSession) Event(event agent.Event) error {
+func (self *testSession) RecordEvent(event agent.Event) error {
 	self.eventWrites = append(self.eventWrites, event)
 	return nil
 }
 
-func (self *testSession) Item(item json.RawMessage) error {
+func (self *testSession) RecordItem(item json.RawMessage) error {
 	if len(self.items) == self.failAt {
 		return errors.New("item failed")
 	}
@@ -85,10 +85,10 @@ func TestRecorderForwardsSessionIdentityEventsAndWarnings(t *testing.T) {
 	recorder := New(session)
 	event := agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}
 
-	if !recorder.IsPersisted() || recorder.Name() != "tame-impala" {
+	if !recorder.IsPersisted() || recorder.GetName() != "tame-impala" {
 		t.Errorf("lost session identity")
 	}
-	if err := recorder.Event(event); err != nil {
+	if err := recorder.RecordEvent(event); err != nil {
 		t.Fatal(err)
 	}
 	if len(session.eventWrites) != 1 || session.eventWrites[0].Kind != event.Kind || session.eventWrites[0].Text != event.Text {

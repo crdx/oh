@@ -30,7 +30,7 @@ func TestPublicSimulatorPlaysAnAgentTurn(t *testing.T) {
 	if answer != "Hello." {
 		t.Errorf("got %q, want Hello.", answer)
 	}
-	if requests := endpoint.Requests(); len(requests) != 1 || requests[0].Model != "fake" {
+	if requests := endpoint.GetRequests(); len(requests) != 1 || requests[0].Model != "fake" {
 		t.Errorf("unexpected requests: %+v", requests)
 	}
 }

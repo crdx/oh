@@ -18,7 +18,7 @@ const (
 	assignOperator   = "="
 )
 
-func CommandLineSetting(directory string, setting string) Source {
+func BuildCommandLineSetting(directory string, setting string) Source {
 	return Source{Path: directory, Setting: setting}
 }
 
@@ -30,7 +30,7 @@ func (self Source) isVersioned() bool {
 	return !self.IsOverride && !self.isSetting()
 }
 
-func (self Source) displayPath() string {
+func (self Source) formatDisplayPath() string {
 	if self.isSetting() {
 		return settingFlag + " " + self.Setting
 	}
@@ -57,7 +57,7 @@ func parseSetting(text string) (writtenSetting, error) {
 	}
 	setting.key = strings.TrimSpace(setting.key)
 
-	path, err := settingPath(setting.key)
+	path, err := parseSettingPath(setting.key)
 	if err != nil {
 		return writtenSetting{}, err
 	}
@@ -65,7 +65,7 @@ func parseSetting(text string) (writtenSetting, error) {
 	return setting, nil
 }
 
-func settingPath(key string) (toml.Key, error) {
+func parseSettingPath(key string) (toml.Key, error) {
 	var document map[string]any
 	meta, err := toml.Decode(key+" = true", &document)
 	if err != nil || key == "" {
@@ -87,32 +87,32 @@ func settingPath(key string) (toml.Key, error) {
 	return path, nil
 }
 
-func (self writtenSetting) document(config *Config) (string, error) {
-	value, isTOML := self.decodedValue()
+func (self writtenSetting) buildDocument(config *Config) (string, error) {
+	value, isTOML := self.decodeValue()
 	if !self.isAppended {
 		if isTOML {
 			return self.key + " = " + self.value, nil
 		}
-		return self.key + " = " + quotedText(self.value), nil
+		return self.key + " = " + quoteText(self.value), nil
 	}
 
-	additions, err := self.appendedEntries(value, isTOML)
+	additions, err := self.listAppendedEntries(value, isTOML)
 	if err != nil {
 		return "", err
 	}
-	current, err := currentEntries(reflect.ValueOf(*config), self.path)
+	current, err := listCurrentEntries(reflect.ValueOf(*config), self.path)
 	if err != nil {
 		return "", err
 	}
 
 	entries := make([]string, 0, len(current)+len(additions))
 	for _, entry := range slices.Concat(current, additions) {
-		entries = append(entries, quotedText(entry))
+		entries = append(entries, quoteText(entry))
 	}
 	return self.key + " = [" + strings.Join(entries, ", ") + "]", nil
 }
 
-func (self writtenSetting) decodedValue() (any, bool) {
+func (self writtenSetting) decodeValue() (any, bool) {
 	var document map[string]any
 	meta, err := toml.Decode(self.key+" = "+self.value, &document)
 	if err != nil {
@@ -135,7 +135,7 @@ func (self writtenSetting) decodedValue() (any, bool) {
 	return value, true
 }
 
-func (self writtenSetting) appendedEntries(value any, isTOML bool) ([]string, error) {
+func (self writtenSetting) listAppendedEntries(value any, isTOML bool) ([]string, error) {
 	if !isTOML {
 		return []string{self.value}, nil
 	}
@@ -158,9 +158,9 @@ func (self writtenSetting) appendedEntries(value any, isTOML bool) ([]string, er
 	}
 }
 
-func currentEntries(value reflect.Value, path toml.Key) ([]string, error) {
+func listCurrentEntries(value reflect.Value, path toml.Key) ([]string, error) {
 	for _, name := range path {
-		next, isFound := settingField(value, name)
+		next, isFound := findSettingField(value, name)
 		if !isFound {
 			return nil, nil
 		}
@@ -188,7 +188,7 @@ func currentEntries(value reflect.Value, path toml.Key) ([]string, error) {
 	return entries, nil
 }
 
-func settingField(value reflect.Value, name string) (reflect.Value, bool) {
+func findSettingField(value reflect.Value, name string) (reflect.Value, bool) {
 	if value.Kind() == reflect.Interface {
 		value = value.Elem()
 	}
@@ -208,7 +208,7 @@ func settingField(value reflect.Value, name string) (reflect.Value, bool) {
 		}
 		tag, _, _ := strings.Cut(field.Tag.Get("toml"), ",")
 		if field.Anonymous && tag == "" {
-			if embeddedField, isFound := settingField(value.Field(index), name); isFound {
+			if embeddedField, isFound := findSettingField(value.Field(index), name); isFound {
 				return embeddedField, true
 			}
 			continue
@@ -224,7 +224,7 @@ func isKeyPrefix(prefix toml.Key, key toml.Key) bool {
 	return len(prefix) <= len(key) && slices.Equal(prefix, key[:len(prefix)])
 }
 
-func quotedText(text string) string {
+func quoteText(text string) string {
 	var builder strings.Builder
 	builder.WriteByte('"')
 	for _, character := range text {
@@ -243,13 +243,13 @@ func quotedText(text string) string {
 }
 
 func applySetting(config *Config, source Source) error {
-	displayPath := source.displayPath()
+	displayPath := source.formatDisplayPath()
 
 	setting, err := parseSetting(source.Setting)
 	if err != nil {
 		return fmt.Errorf("%s: %w", displayPath, err)
 	}
-	document, err := setting.document(config)
+	document, err := setting.buildDocument(config)
 	if err != nil {
 		return fmt.Errorf("%s: %w", displayPath, err)
 	}
@@ -257,13 +257,13 @@ func applySetting(config *Config, source Source) error {
 	return applyDocument(config, source, displayPath, []byte(document))
 }
 
-func (self Config) CommandLineSettings() []string {
+func (self Config) ListCommandLineSettings() []string {
 	var settings []string
 	for _, source := range self.sources {
 		if !source.source.isSetting() {
 			continue
 		}
-		for _, name := range definedSettings(source.meta) {
+		for _, name := range listDefinedSettings(source.meta) {
 			if !slices.Contains(settings, name) {
 				settings = append(settings, name)
 			}
@@ -272,7 +272,7 @@ func (self Config) CommandLineSettings() []string {
 	return settings
 }
 
-func definedSettings(meta *toml.MetaData) []string {
+func listDefinedSettings(meta *toml.MetaData) []string {
 	var settings []string
 	for _, key := range meta.Keys() {
 		if !meta.IsDefined(key...) || meta.Type(key...) == "Hash" || key.String() == versionSetting {

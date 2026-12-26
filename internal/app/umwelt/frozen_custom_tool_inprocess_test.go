@@ -61,7 +61,7 @@ func TestInProcessFrozenCustomToolRunsCompatibleRevisionAndRefusesNewVersion(t *
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
-	stored, err := store.Read(sessionsDirectory, log.Name())
+	stored, err := store.Read(sessionsDirectory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,7 @@ func TestInProcessFrozenCustomToolRunsCompatibleRevisionAndRefusesNewVersion(t *
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(compatible.compatibleNames) != 1 || compatible.offeredTools[0].Description() != "report the weather" || compatible.availabilityRestoration.IsChanged {
+	if len(compatible.compatibleNames) != 1 || compatible.offeredTools[0].GetDescription() != "report the weather" || compatible.availabilityRestoration.IsChanged {
 		t.Fatalf("same-version implementation was not restored against its stored definition: %+v", compatible)
 	}
 	log, err = sessions.OpenWriter(sessionsDirectory, stored, store.Meta{})
@@ -92,7 +92,7 @@ func TestInProcessFrozenCustomToolRunsCompatibleRevisionAndRefusesNewVersion(t *
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
-	stored, err = store.Read(sessionsDirectory, log.Name())
+	stored, err = store.Read(sessionsDirectory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -134,10 +134,10 @@ func runFrozenCustomToolTurn(t *testing.T, writer *store.Writer, stored *store.S
 		self.pendingNotices.add(prepared.availabilityRestoration.Change)
 	}
 	self.start("run weather")
-	for event := range self.currentTurn.Events() {
-		self.takeTurn(event)
+	for event := range self.currentTurn.GetEvents() {
+		self.onTurn(event)
 	}
-	self.finish()
+	self.onTurnEnd()
 	if !strings.Contains(screenOutput.String(), answer) {
 		t.Errorf("the turn did not show its answer %q: %q", answer, screenOutput.String())
 	}

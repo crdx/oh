@@ -23,7 +23,7 @@ func (*describedFailureError) DescribeFailure() agent.Failure {
 }
 
 func TestFailureFromKeepsStructuredDetailsThroughAWrappedError(t *testing.T) {
-	failure := agent.FailureFrom(fmt.Errorf("provider failed: %w", &describedFailureError{}))
+	failure := agent.BuildFailure(fmt.Errorf("provider failed: %w", &describedFailureError{}))
 	if failure == nil {
 		t.Fatal("expected a failure")
 	}
@@ -44,13 +44,13 @@ func TestFailureFromNamesAnExpiredDeadline(t *testing.T) {
 	err := fmt.Errorf("post: %w", context.DeadlineExceeded)
 
 	want := agent.Failure{Kind: agent.TimeoutFailure, Message: "post: context deadline exceeded"}
-	if failure := agent.FailureFrom(err); failure == nil || *failure != want {
+	if failure := agent.BuildFailure(err); failure == nil || *failure != want {
 		t.Errorf("got %+v, want %+v", failure, want)
 	}
 }
 
 func TestFailureFromFallsBackToAnUnhandledErrorsMessage(t *testing.T) {
-	failure := agent.FailureFrom(errors.New("something entirely new happened"))
+	failure := agent.BuildFailure(errors.New("something entirely new happened"))
 	if failure == nil {
 		t.Fatal("expected a failure")
 	}
@@ -153,7 +153,7 @@ func TestFailureTextRendersSemanticFieldsAndOldText(t *testing.T) {
 
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			if got := agent.FailureText(test.event); got != test.want {
+			if got := agent.FormatFailure(test.event); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -194,7 +194,7 @@ func TestPartsAfterALabelStayOnOneLine(t *testing.T) {
 
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			if got := test.failure.Parts().After(test.label); got != test.want {
+			if got := test.failure.BuildParts().After(test.label); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})

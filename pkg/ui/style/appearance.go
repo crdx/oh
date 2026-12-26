@@ -50,10 +50,10 @@ func BackgroundOf(value color.RGBA) Background {
 }
 
 func luminanceOf(value color.RGBA) float64 {
-	return 0.2126*linearChannel(value.R) + 0.7152*linearChannel(value.G) + 0.0722*linearChannel(value.B)
+	return 0.2126*lineariseChannel(value.R) + 0.7152*lineariseChannel(value.G) + 0.0722*lineariseChannel(value.B)
 }
 
-func linearChannel(channel uint8) float64 {
+func lineariseChannel(channel uint8) float64 {
 	value := float64(channel) / 0xff
 	if value <= 0.04045 {
 		return value / 12.92
@@ -115,7 +115,7 @@ var simulationGradients = map[Background]simulationGradient{
 }
 
 func mustColour(code string) color.RGBA {
-	value, isColour := colour(code)
+	value, isColour := parseColour(code)
 	if !isColour {
 		panic("not a colour: " + code)
 	}
@@ -134,13 +134,13 @@ func Recede(value color.RGBA) color.RGBA {
 	toward := activeTheme.Load().recession
 
 	return color.RGBA{
-		R: midpoint(value.R, toward.R),
-		G: midpoint(value.G, toward.G),
-		B: midpoint(value.B, toward.B),
+		R: calculateMidpoint(value.R, toward.R),
+		G: calculateMidpoint(value.G, toward.G),
+		B: calculateMidpoint(value.B, toward.B),
 		A: value.A,
 	}
 }
 
-func midpoint(first uint8, second uint8) uint8 {
+func calculateMidpoint(first uint8, second uint8) uint8 {
 	return uint8((uint16(first) + uint16(second)) / 2) //nolint:gosec // the mean of two bytes is a byte
 }

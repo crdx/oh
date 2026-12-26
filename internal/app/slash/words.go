@@ -16,7 +16,7 @@ type quotedWord struct {
 	isClosed bool
 }
 
-func QuotedFields(text string) ([]string, bool) {
+func SplitQuotedFields(text string) ([]string, bool) {
 	words := scanQuotedWords([]rune(text), 0)
 	fields := make([]string, 0, len(words))
 	for _, word := range words {
@@ -38,7 +38,7 @@ func scanQuotedWords(runes []rune, start int) []quotedWord {
 
 func scanQuotedWord(runes []rune, start int) quotedWord {
 	if runes[start] != wordQuote {
-		end := indexSpace(runes, start)
+		end := findSpace(runes, start)
 		return quotedWord{start: start, end: end, text: string(runes[start:end])}
 	}
 
@@ -57,7 +57,7 @@ func scanQuotedWord(runes []rune, start int) quotedWord {
 	}
 }
 
-func quotedWordAt(runes []rune, start int, cursor int) trigger.Word {
+func findQuotedWord(runes []rune, start int, cursor int) trigger.Word {
 	for _, word := range scanQuotedWords(runes, start) {
 		if cursor < word.start {
 			break

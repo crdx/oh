@@ -31,11 +31,11 @@ type Word struct {
 }
 
 type Source interface {
-	Symbol() rune
-	Elision() dropdown.Elision
+	GetSymbol() rune
+	GetElision() dropdown.Elision
 	Find(runes []rune, cursor int) (Word, bool)
-	Open(announceChange func())
-	Results(word Word, limit int) Results
+	Open(onChange func())
+	FindResults(word Word, limit int) Results
 }
 
 func FindWordWithMarker(runes []rune, cursor int, symbol rune, marker rune) (Word, bool) {
@@ -98,11 +98,11 @@ func findQuotedWord(runes []rune, cursor int, symbol rune, marker rune) (Word, b
 	return Word{Start: start, End: end, Query: prefix + string(runes[openingQuote+1:cursor]), IsQuoted: true}, true
 }
 
-func WordText(symbol rune, text string, isQuoted bool, isOpenEnded bool) string {
-	return string(symbol) + QuotedText(text, isQuoted, isOpenEnded)
+func FormatWord(symbol rune, text string, isQuoted bool, isOpenEnded bool) string {
+	return string(symbol) + QuoteText(text, isQuoted, isOpenEnded)
 }
 
-func QuotedText(text string, isQuoted bool, isOpenEnded bool) string {
+func QuoteText(text string, isQuoted bool, isOpenEnded bool) string {
 	if !isQuoted && !strings.ContainsFunc(text, unicode.IsSpace) {
 		return text
 	}
@@ -115,7 +115,7 @@ func QuotedText(text string, isQuoted bool, isOpenEnded bool) string {
 	return quotedText + string(quote)
 }
 
-func Replacement(word Word, result Result, runes []rune) string {
+func BuildReplacement(word Word, result Result, runes []rune) string {
 	if result.IsOpenEnded || result.IsFinal || word.End < len(runes) && unicode.IsSpace(runes[word.End]) {
 		return result.Text
 	}

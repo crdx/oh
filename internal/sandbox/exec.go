@@ -117,7 +117,7 @@ func execSandboxed(encodedPolicy string, command string, encodedArguments string
 		return err
 	}
 
-	environment := configuredEnvironment(policy.Env, policy.SetEnv)
+	environment := buildConfiguredEnvironment(policy.Env, policy.SetEnv)
 
 	if err := applyLimits(policy); err != nil {
 		return err
@@ -147,10 +147,10 @@ func requireShell(path string) error {
 }
 
 func getEnvironment(allowedNames []string) []string {
-	return configuredEnvironment(allowedNames, nil)
+	return buildConfiguredEnvironment(allowedNames, nil)
 }
 
-func configuredEnvironment(allowedNames []string, set map[string]string) []string {
+func buildConfiguredEnvironment(allowedNames []string, set map[string]string) []string {
 	environment := make([]string, 0, len(allowedNames)+len(set))
 
 	for _, name := range allowedNames {
@@ -229,34 +229,34 @@ func validate(ctx context.Context, policy Policy) error {
 }
 
 func validatePolicy(ctx context.Context, policy Policy) error {
-	if err := policy.sane(); err != nil {
+	if err := policy.checkSane(); err != nil {
 		return err
 	}
 
-	if err := policy.grantPathsSafe(); err != nil {
+	if err := policy.checkGrantPaths(); err != nil {
 		return err
 	}
 
-	if absent := policy.missingPaths(); len(absent) > 0 {
+	if absent := policy.listMissingPaths(); len(absent) > 0 {
 		return fmt.Errorf(
 			"the policy grants paths that do not exist: %s", strings.Join(absent, ", "),
 		)
 	}
 
-	return Supported(ctx)
+	return CheckSupported(ctx)
 }
 
-func stoppedResult(ctx context.Context, policy Policy, result Result, startedAt time.Time) (Result, error) {
+func buildStoppedResult(ctx context.Context, policy Policy, result Result, startedAt time.Time) (Result, error) {
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		return result, &tool.ExplanationError{
 			Outcome: commandStopped,
-			Cause:   fmt.Sprintf(reachedTimeLimit, util.CompactDuration(policy.Timeout)),
+			Cause:   fmt.Sprintf(reachedTimeLimit, util.FormatCompactDuration(policy.Timeout)),
 		}
 	}
 
 	return result, &tool.ExplanationError{
 		Outcome:  commandStopped,
-		Cause:    stop.Sentence(ctx),
-		Guidance: fmt.Sprintf(ranFor, util.CompactDuration(time.Since(startedAt).Round(100*time.Millisecond))),
+		Cause:    stop.GetSentence(ctx),
+		Guidance: fmt.Sprintf(ranFor, util.FormatCompactDuration(time.Since(startedAt).Round(100*time.Millisecond))),
 	}
 }

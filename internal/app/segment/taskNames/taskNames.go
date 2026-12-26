@@ -50,7 +50,7 @@ func New(
 }
 
 func (self state) Render(context segment.Context) string {
-	ladder := self.Ladder(context)
+	ladder := self.BuildLadder(context)
 	if len(ladder) == 0 {
 		return ""
 	}
@@ -58,10 +58,10 @@ func (self state) Render(context segment.Context) string {
 	return ladder[0]
 }
 
-func (self state) Ladder(segment.Context) []string {
-	marks := self.marks()
+func (self state) BuildLadder(segment.Context) []string {
+	marks := self.buildMarks()
 
-	return fit.DetailsAtMost(len(marks), maximumTaskNames, func(namedCount int) []string {
+	return fit.ShowDetailsAtMost(len(marks), maximumTaskNames, func(namedCount int) []string {
 		parts := make([]string, 0, len(marks))
 		for i, mark := range marks {
 			if i < namedCount {
@@ -75,12 +75,12 @@ func (self state) Ladder(segment.Context) []string {
 	})
 }
 
-func (self state) NextRefresh(segment.Phase) time.Time {
+func (self state) GetNextRefresh(segment.Phase) time.Time {
 	now := self.now()
 
 	var due []time.Time
 
-	associatedWork := self.associatedWork()
+	associatedWork := self.collectAssociatedWork()
 	for _, item := range self.getWork(now) {
 		if associatedWork[item.ID] {
 			continue
@@ -99,19 +99,19 @@ func (self state) NextRefresh(segment.Phase) time.Time {
 		}
 	}
 
-	return schedule.Soonest(due...)
+	return schedule.FindSoonest(due...)
 }
 
-func (self state) marks() []taskMark {
+func (self state) buildMarks() []taskMark {
 	var marks []taskMark
 
 	now := self.now()
 	listing := self.getWork(now)
 	slices.SortStableFunc(listing, func(left tasks.Snapshot, right tasks.Snapshot) int {
-		return cmp.Compare(taskStateOrder(left.State), taskStateOrder(right.State))
+		return cmp.Compare(rankTaskState(left.State), rankTaskState(right.State))
 	})
 
-	associatedWork := self.associatedWork()
+	associatedWork := self.collectAssociatedWork()
 	for _, item := range listing {
 		if associatedWork[item.ID] || !isShownAt(item, now) {
 			continue
@@ -133,7 +133,7 @@ func (self state) getWork(now time.Time) []tasks.Snapshot {
 	return self.getTasks(now.Add(-finishedTaskLife))
 }
 
-func (self state) associatedWork() map[string]bool {
+func (self state) collectAssociatedWork() map[string]bool {
 	associatedWork := make(map[string]bool)
 	for _, route := range self.getRoutes() {
 		if route.TaskName != "" {
@@ -152,7 +152,7 @@ func isShownAt(item tasks.Snapshot, now time.Time) bool {
 	return !item.EndedAt.IsZero() && now.Sub(item.EndedAt) < finishedTaskLife
 }
 
-func taskStateOrder(state tasks.State) int {
+func rankTaskState(state tasks.State) int {
 	switch state {
 	case tasks.Running:
 		return 0

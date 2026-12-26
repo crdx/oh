@@ -10,7 +10,7 @@ func (self commandError) Error() string { return string(self) }
 
 func (self commandError) Is(target error) bool { return target == ErrCommandFailed }
 
-func CommandFailed(reason string) error {
+func BuildCommandFailure(reason string) error {
 	return commandError(reason)
 }
 
@@ -22,7 +22,7 @@ type ExplanationError struct {
 	Guidance string
 }
 
-func Refused(cause string) *ExplanationError {
+func BuildRefusal(cause string) *ExplanationError {
 	return &ExplanationError{Outcome: notRunOutcome, Cause: cause}
 }
 
@@ -44,16 +44,16 @@ func (self *ExplanationError) Error() string {
 	return sentence
 }
 
-func (self *ExplanationError) Reason() string { return self.Cause }
+func (self *ExplanationError) GetReason() string { return self.Cause }
 
 type reasonGiver interface {
 	error
-	Reason() string
+	GetReason() string
 }
 
 func ReasonOf(err error) string {
 	if theGiver, hasReason := errors.AsType[reasonGiver](err); hasReason {
-		return theGiver.Reason()
+		return theGiver.GetReason()
 	}
 	return ""
 }

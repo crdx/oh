@@ -20,7 +20,7 @@ type fakePresence struct {
 	isIdleTimeKnown bool
 }
 
-func (self *fakePresence) IdleTime() (time.Duration, bool) {
+func (self *fakePresence) GetIdleTime() (time.Duration, bool) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -42,10 +42,10 @@ func askWithLapse(t *testing.T, broker *Broker) (*Request, <-chan error) {
 		err := broker.Ask(t.Context(), askingForMinute, Prompt{Label: "Continue?"})
 		result <- err
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 	synctest.Wait()
 
-	return broker.Current(), result
+	return broker.GetCurrent(), result
 }
 
 func requireStanding(t *testing.T, result <-chan error, when string) {
@@ -86,14 +86,14 @@ func TestALapseCountsOnlyWhileThePersonIsIdle(t *testing.T) {
 
 		time.Sleep(active)
 		requireStanding(t, result, "while the person was active")
-		countdown, _ := request.Countdown(time.Now())
+		countdown, _ := request.GetCountdown(time.Now())
 		if countdown.TimeLeft != presenceLapse || !countdown.IsPaused {
 			t.Fatalf("got countdown %+v while the person was active, want %s paused", countdown, presenceLapse)
 		}
 
 		time.Sleep(presenceGrace)
 		requireStanding(t, result, "within the idle grace")
-		countdown, _ = request.Countdown(time.Now())
+		countdown, _ = request.GetCountdown(time.Now())
 		if countdown.TimeLeft != presenceLapse || countdown.IsPaused {
 			t.Fatalf("got countdown %+v once idle, want %s counting", countdown, presenceLapse)
 		}
@@ -121,7 +121,7 @@ func TestALapseResumesWhereItPaused(t *testing.T) {
 		presence.keepActiveFor(5 * time.Minute)
 		time.Sleep(5*time.Minute + presenceGrace)
 		requireStanding(t, result, "while the person was active")
-		if countdown, _ := request.Countdown(time.Now()); countdown.TimeLeft != presenceLapse-before {
+		if countdown, _ := request.GetCountdown(time.Now()); countdown.TimeLeft != presenceLapse-before {
 			t.Fatalf("got countdown %+v after the pause, want %s left", countdown, presenceLapse-before)
 		}
 
@@ -154,7 +154,7 @@ func TestALapseCountsDownWhenIdleTimeIsUnknown(t *testing.T) {
 		t.Cleanup(broker.Open())
 
 		request, result := askWithLapse(t, broker)
-		if countdown, _ := request.Countdown(time.Now()); countdown.IsPaused {
+		if countdown, _ := request.GetCountdown(time.Now()); countdown.IsPaused {
 			t.Fatal("an approval paused without knowing the idle time")
 		}
 

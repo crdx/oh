@@ -113,10 +113,10 @@ func TestLookupRejectsAnEmptyQuery(t *testing.T) {
 func TestLookupIsAConcurrentTool(t *testing.T) {
 	offeredTool := New(func() bool { return true }, allowLookup, &searchStub{})
 
-	if offeredTool.Name() != "lookup" {
-		t.Errorf("got name %q", offeredTool.Name())
+	if offeredTool.GetName() != "lookup" {
+		t.Errorf("got name %q", offeredTool.GetName())
 	}
-	if !offeredTool.Concurrent() {
+	if !offeredTool.IsConcurrent() {
 		t.Error("expected the tool to be concurrent")
 	}
 }
@@ -204,18 +204,18 @@ func TestALookupMadeBeforeItTookAnIntentStillParses(t *testing.T) {
 	current := New(func() bool { return true }, allowLookup, &searchStub{})
 	frozen := tool.WithSnapshot(current, tool.Snapshot{
 		Definition: tool.Definition{
-			Name:        current.Name(),
-			Description: current.Description(),
-			Schema:      tool.Schema{tool.String("query", "web lookup query")},
+			Name:        current.GetName(),
+			Description: current.GetDescription(),
+			Schema:      tool.Schema{tool.DeclareString("query", "web lookup query")},
 		},
-		Revision: current.Revision(),
+		Revision: current.GetRevision(),
 	})
 
 	call, err := frozen.Parse(`{"query":"weather"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if rendering := call.Rendering(); rendering.Subject != "weather" || rendering.Intent != "" {
+	if rendering := call.GetRendering(); rendering.Subject != "weather" || rendering.Intent != "" {
 		t.Errorf("got rendering %#v, want the query alone", rendering)
 	}
 }
@@ -227,7 +227,7 @@ func TestTheIntentOfALookupReachesItsCallRow(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rendering := call.Rendering()
+	rendering := call.GetRendering()
 	if rendering.Intent != "Checking the weather for today" || rendering.Subject != "weather" || rendering.Kind != Name {
 		t.Errorf("got rendering %#v, want the spoken intent ahead of the query", rendering)
 	}

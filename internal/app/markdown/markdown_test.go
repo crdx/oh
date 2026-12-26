@@ -40,7 +40,7 @@ const columns = 80
 func TestAnAnswerDrawnADeltaAtATimeStaysWithinTheColumns(t *testing.T) {
 	for length := range len(answer) + 1 {
 		for _, row := range Render(answer[:length], columns) {
-			if got := style.Width(row); got > columns {
+			if got := style.MeasureWidth(row); got > columns {
 				t.Fatalf("a prefix of %d gave a row of %d cells: %q", length, got, row)
 			}
 		}
@@ -53,7 +53,7 @@ func TestAStreamRendererDrawsEveryPrefixAsARenderFromScratch(t *testing.T) {
 
 	for length := range len(source) + 1 {
 		got := stream.Render(source[:length], columns)
-		if want := width.Texts(render(source[:length], Options{Columns: columns}, nil)); !slices.Equal(got, want) {
+		if want := width.ListTexts(render(source[:length], Options{Columns: columns}, nil)); !slices.Equal(got, want) {
 			t.Fatalf("a prefix of %d drew %q, want %q", length, got, want)
 		}
 	}
@@ -93,12 +93,12 @@ func TestATableWidensAsItsRowsArrive(t *testing.T) {
 	short := Render("| a | b |\n|---|---|\n| x | y |\n", columns)
 	long := Render("| a | b |\n|---|---|\n| x | y |\n| a much wider cell | y |\n", columns)
 
-	if style.Width(long[0]) <= style.Width(short[0]) {
+	if style.MeasureWidth(long[0]) <= style.MeasureWidth(short[0]) {
 		t.Errorf("expected the table to widen, got %q and %q", short[0], long[0])
 	}
 
 	for _, row := range long {
-		if style.Width(row) != style.Width(long[0]) {
+		if style.MeasureWidth(row) != style.MeasureWidth(long[0]) {
 			t.Errorf("expected every row the same width, got %q against %q", row, long[0])
 		}
 	}
@@ -107,7 +107,7 @@ func TestATableWidensAsItsRowsArrive(t *testing.T) {
 func TestATableTooNarrowForItsColumnsIsAbandoned(t *testing.T) {
 	source := "| a | b |\n|---|---|\n| x | y |"
 
-	got := style.Plain(strings.Join(Render(source, 8), " "))
+	got := style.Strip(strings.Join(Render(source, 8), " "))
 
 	for _, want := range []string{"a", "b", "x", "y"} {
 		if !strings.Contains(got, want) {
@@ -123,11 +123,11 @@ func TestATableTooNarrowForItsColumnsIsAbandoned(t *testing.T) {
 func TestAnUnclosedFenceIsStillCode(t *testing.T) {
 	got := Render("```go\nfunc main() {\n", columns)
 
-	if len(got) != 1 || !strings.Contains(style.Plain(got[0]), "func main() {") {
+	if len(got) != 1 || !strings.Contains(style.Strip(got[0]), "func main() {") {
 		t.Errorf("expected the open block to be drawn as code, got %q", got)
 	}
 
-	if strings.HasPrefix(style.Plain(got[0]), " ") {
+	if strings.HasPrefix(style.Strip(got[0]), " ") {
 		t.Errorf("expected the code to start at the left edge, got %q", got[0])
 	}
 }
@@ -142,7 +142,7 @@ func TestAnUnclosedDelimiterIsLiteral(t *testing.T) {
 		"[text](url)":    "text (url)",
 		"\\*starred\\*":  "*starred*",
 	} {
-		got := style.Plain(strings.Join(Render(text, columns), "\n"))
+		got := style.Strip(strings.Join(Render(text, columns), "\n"))
 
 		if got != want {
 			t.Errorf("Render(%q) drew %q, want %q", text, got, want)
@@ -184,7 +184,7 @@ func TestAPathIsLinkedBeforeItWraps(t *testing.T) {
 	source := "```bash\n    " + relativePath + "\n```"
 	rows := RenderWithHyperlinksUnder(source, 12, link.Roots{Workspace: linkRoot})
 
-	if got, want := style.Plain(strings.Join(rows, "")), "    "+relativePath; got != want {
+	if got, want := style.Strip(strings.Join(rows, "")), "    "+relativePath; got != want {
 		t.Errorf("wrapped path drew %q, want %q", got, want)
 	}
 
@@ -226,7 +226,7 @@ func linkedPathFixture(t *testing.T) (string, string) {
 
 func TestANestedListKeepsItsChildrenWithTheirParent(t *testing.T) {
 	source := "- `one`\n\n  - child\n  - another\n- `two`\n\n  - child"
-	got := style.Plain(strings.Join(Render(source, columns), "\n"))
+	got := style.Strip(strings.Join(Render(source, columns), "\n"))
 	want := "• one\n  • child\n  • another\n• two\n  • child"
 
 	if got != want {
@@ -253,7 +253,7 @@ func TestABlankLineBetweenItemsIsDrawn(t *testing.T) {
 		"1. one\n\n   - child\n\n2. two":      "1. one\n   • child\n\n2. two",
 		"- one\n- two\n\n- three\n- four\n\n": "• one\n• two\n\n• three\n• four",
 	} {
-		if got := style.Plain(strings.Join(Render(source, columns), "\n")); got != want {
+		if got := style.Strip(strings.Join(Render(source, columns), "\n")); got != want {
 			t.Errorf("%q drew %q, want %q", source, got, want)
 		}
 	}
@@ -274,8 +274,8 @@ func TestABlockThatDrawsNothingTakesNoBlankBesideIt(t *testing.T) {
 		"heading of two":  "## ",
 	} {
 		for _, width := range []int{1, 2, 3, 4, columns} {
-			got := style.Plain(strings.Join(Render("before\n\n"+block+"\n\nafter", width), "\n"))
-			want := style.Plain(strings.Join(Render("before", width), "\n") + "\n\n" + strings.Join(Render("after", width), "\n"))
+			got := style.Strip(strings.Join(Render("before\n\n"+block+"\n\nafter", width), "\n"))
+			want := style.Strip(strings.Join(Render("before", width), "\n") + "\n\n" + strings.Join(Render("after", width), "\n"))
 			if got != want {
 				t.Errorf("an empty %s at %d columns drew %q, want %q", name, width, got, want)
 			}
@@ -284,13 +284,13 @@ func TestABlockThatDrawsNothingTakesNoBlankBesideIt(t *testing.T) {
 }
 
 func TestANarrowItemHoldingOnlyAFenceStillShowsItsMarker(t *testing.T) {
-	if got := style.Plain(strings.Join(Render("- ```\n  code\n  ```", 1), "\n")); got == "" {
+	if got := style.Strip(strings.Join(Render("- ```\n  code\n  ```", 1), "\n")); got == "" {
 		t.Error("an item whose only content is a fence drew nothing at one column")
 	}
 }
 
 func TestTheBlocksAreDrawnWithoutTheirPunctuation(t *testing.T) {
-	got := style.Plain(strings.Join(Render(answer, columns), "\n"))
+	got := style.Strip(strings.Join(Render(answer, columns), "\n"))
 
 	for _, gone := range []string{"#", "```", "**", "- one", "|"} {
 		if strings.Contains(got, gone) {
@@ -306,7 +306,7 @@ func TestTheBlocksAreDrawnWithoutTheirPunctuation(t *testing.T) {
 }
 
 func TestAFenceIsClosedOnlyByALineThatIsAFence(t *testing.T) {
-	got := style.Plain(strings.Join(Render("```\none\n```go still open\ntwo\n```\nafter", columns), "\n"))
+	got := style.Strip(strings.Join(Render("```\none\n```go still open\ntwo\n```\nafter", columns), "\n"))
 
 	for _, want := range []string{"one", "```go still open", "two", "after"} {
 		if !strings.Contains(got, want) {
@@ -324,7 +324,7 @@ func TestAStyleInsideAnotherKeepsTheOneOutsideIt(t *testing.T) {
 }
 
 func TestATableHeadingIsDrawnAsMarkdownRatherThanShown(t *testing.T) {
-	got := style.Plain(strings.Join(Render("| **Name** | `Kind` |\n|---|---|\n| a | b |", columns), "\n"))
+	got := style.Strip(strings.Join(Render("| **Name** | `Kind` |\n|---|---|\n| a | b |", columns), "\n"))
 
 	if strings.Contains(got, "**") || strings.Contains(got, "`") {
 		t.Errorf("expected the heading punctuation to be drawn, got %q", got)
@@ -346,7 +346,7 @@ func TestCodeIsHighlightedWhereTheLanguageIsKnown(t *testing.T) {
 	known := Render("```go\nfunc main() {}\n```", columns)
 	unknown := Render("```nosuchlanguage\nfunc main() {}\n```", columns)
 
-	if style.Plain(known[0]) != style.Plain(unknown[0]) {
+	if style.Strip(known[0]) != style.Strip(unknown[0]) {
 		t.Errorf("expected the same code either way, got %q and %q", known[0], unknown[0])
 	}
 
@@ -581,7 +581,7 @@ func TestNoBlockOverrunsANarrowTerminal(t *testing.T) {
 	for _, block := range blocks {
 		for cells := 1; cells <= 12; cells++ {
 			for _, row := range Render(block, cells) {
-				if got := style.Width(row); got > cells {
+				if got := style.MeasureWidth(row); got > cells {
 					t.Errorf("Render(%q, %d) gave a row of %d cells: %q", block, cells, got, row)
 				}
 			}
@@ -629,7 +629,7 @@ func TestAnImageWrittenOutNamesItsAddressWithoutAGap(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			rows := Render(test.markdown, 60)
 
-			if got := style.Plain(strings.Join(rows, "\n")); got != test.want {
+			if got := style.Strip(strings.Join(rows, "\n")); got != test.want {
 				t.Errorf("wrote %q, want %q", got, test.want)
 			}
 		})

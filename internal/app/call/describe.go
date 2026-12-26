@@ -14,7 +14,7 @@ import (
 
 type ToolLookup func(string) (tool.Tool, bool)
 
-func Summary(event agent.Event, shouldShowOutput bool) string {
+func Summarise(event agent.Event, shouldShowOutput bool) string {
 	if event.Status != agent.SuccessStatus && event.Reason != "" {
 		return event.Reason
 	}
@@ -25,7 +25,7 @@ func Summary(event agent.Event, shouldShowOutput bool) string {
 	return ""
 }
 
-func ResultMeasurements(event agent.Event, doesReportStatus bool) string {
+func FormatResultMeasurements(event agent.Event, doesReportStatus bool) string {
 	if event.Metrics == nil {
 		return ""
 	}
@@ -33,7 +33,7 @@ func ResultMeasurements(event agent.Event, doesReportStatus bool) string {
 	if (doesReportStatus || isFailure) && event.Metrics.Kind == tool.MetricOutput {
 		return ""
 	}
-	return Measurements(event.Metrics)
+	return FormatMeasurements(event.Metrics)
 }
 
 func Describe(event agent.Event, getTool ToolLookup, workspace *work.Space) agent.FallbackRendering {
@@ -49,11 +49,11 @@ func describe(
 	rendering := event.FallbackRendering
 	calledTool, isKnown := findTool(getTool, event.Name)
 	if !isKnown {
-		return plain(shortenPaths(rendering, workspace)), 0
+		return makePlain(shortenPaths(rendering, workspace)), 0
 	}
 
 	rendering, timeLimit := describeKnownTool(event, rendering, calledTool)
-	return plain(shortenPaths(rendering, workspace)), timeLimit
+	return makePlain(shortenPaths(rendering, workspace)), timeLimit
 }
 
 func findTool(getTool ToolLookup, name string) (tool.Tool, bool) {
@@ -72,7 +72,7 @@ func describeKnownTool(
 	parsedToolCall, err := calledTool.Parse(event.Arguments)
 	if err == nil {
 		rendering.Describe(parsedToolCall)
-		return rendering, parsedToolCall.TimeLimit()
+		return rendering, parsedToolCall.GetTimeLimit()
 	}
 
 	fallback, argumentsWereDecoded := calledTool.Render(event.Arguments)
@@ -83,8 +83,8 @@ func describeKnownTool(
 	return rendering, 0
 }
 
-func plain(rendering agent.FallbackRendering) agent.FallbackRendering {
-	primary := printableCallRendering(tool.CallRendering{
+func makePlain(rendering agent.FallbackRendering) agent.FallbackRendering {
+	primary := makeCallRenderingPrintable(tool.CallRendering{
 		Subject:   rendering.Subject,
 		Qualifier: rendering.Note,
 		Emphasis:  rendering.Emphasis,
@@ -92,27 +92,27 @@ func plain(rendering agent.FallbackRendering) agent.FallbackRendering {
 	rendering.Subject = primary.Subject
 	rendering.Note = primary.Qualifier
 	rendering.Emphasis = primary.Emphasis
-	rendering.Intent = strings.Join(strings.Fields(strutil.Printable(rendering.Intent)), " ")
+	rendering.Intent = strings.Join(strings.Fields(strutil.MakePrintable(rendering.Intent)), " ")
 	rendering.Continuation = slices.Clone(rendering.Continuation)
 	for i := range rendering.Continuation {
-		rendering.Continuation[i] = printableCallRendering(rendering.Continuation[i])
+		rendering.Continuation[i] = makeCallRenderingPrintable(rendering.Continuation[i])
 	}
 
 	return rendering
 }
 
-func printableCallRendering(rendering tool.CallRendering) tool.CallRendering {
-	rendering.Subject = strings.TrimSpace(strutil.Printable(rendering.Subject))
-	rendering.Qualifier = strings.TrimSpace(strutil.Printable(rendering.Qualifier))
+func makeCallRenderingPrintable(rendering tool.CallRendering) tool.CallRendering {
+	rendering.Subject = strings.TrimSpace(strutil.MakePrintable(rendering.Subject))
+	rendering.Qualifier = strings.TrimSpace(strutil.MakePrintable(rendering.Qualifier))
 	return rendering
 }
 
-func LabelFor(event agent.Event, getTool ToolLookup, workspace *work.Space) Label {
+func BuildLabel(event agent.Event, getTool ToolLookup, workspace *work.Space) Label {
 	rendering, timeLimit := describe(event, getTool, workspace)
-	return labelFrom(event.Name, rendering, timeLimit)
+	return assembleLabel(event.Name, rendering, timeLimit)
 }
 
-func labelFrom(name string, rendering agent.FallbackRendering, timeLimit time.Duration) Label {
+func assembleLabel(name string, rendering agent.FallbackRendering, timeLimit time.Duration) Label {
 	renderingKind := rendering.RenderingKind
 	if renderingKind == "" {
 		renderingKind = name
@@ -127,7 +127,7 @@ func labelFrom(name string, rendering agent.FallbackRendering, timeLimit time.Du
 	}, name)
 	label.TimeLimit = timeLimit
 	label.ModelIntent = rendering.Intent
-	label.StockIntent = stockIntent(renderingKind, name, rendering.Subject)
+	label.StockIntent = findStockIntent(renderingKind, name, rendering.Subject)
 	label.Mentions = slices.Clone(rendering.Mentions)
 	label.MarksSuccess = rendering.MarksSuccess
 	label.ReportsStatus = rendering.ReportsStatus
@@ -140,14 +140,14 @@ func labelFrom(name string, rendering agent.FallbackRendering, timeLimit time.Du
 	return label
 }
 
-func LabelForRendering(rendering tool.CallRendering) Label {
+func BuildLabelForRendering(rendering tool.CallRendering) Label {
 	label := getLabel(rendering, rendering.Kind)
 	label.lineRange = rendering.PathLine
 	return label
 }
 
 func getLabel(rendering tool.CallRendering, fallbackName string) Label {
-	name, nameStyle, focusStyle := style.ToolCallAppearance(rendering.Kind, fallbackName)
+	name, nameStyle, focusStyle := style.ResolveToolCallAppearance(rendering.Kind, fallbackName)
 	return Label{
 		Name:       name,
 		Subject:    rendering.Subject,
@@ -159,7 +159,7 @@ func getLabel(rendering tool.CallRendering, fallbackName string) Label {
 	}
 }
 
-func ToolMark(kind string) (string, style.Style) {
-	name, nameStyle, _ := style.ToolCallAppearance(kind, "")
+func GetToolMark(kind string) (string, style.Style) {
+	name, nameStyle, _ := style.ResolveToolCallAppearance(kind, "")
 	return name, nameStyle
 }

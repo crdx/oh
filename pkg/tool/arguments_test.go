@@ -10,11 +10,11 @@ import (
 
 func declaredSchema() tool.Schema {
 	return tool.Schema{
-		tool.String("path", "the file to read"),
-		tool.Integer("limit", "how many lines to return").Optional(),
-		tool.Boolean("recursive", "whether to descend").Optional(),
-		tool.StringArray("names", "the tasks to watch").Optional(),
-		tool.Enum("network", "which network to use", "loopback", "host").Optional(),
+		tool.DeclareString("path", "the file to read"),
+		tool.DeclareInteger("limit", "how many lines to return").MakeOptional(),
+		tool.DeclareBoolean("recursive", "whether to descend").MakeOptional(),
+		tool.DeclareStringArray("names", "the tasks to watch").MakeOptional(),
+		tool.DeclareEnum("network", "which network to use", "loopback", "host").MakeOptional(),
 	}
 }
 
@@ -132,8 +132,8 @@ func TestAnEmptySchemaTakesEmptyArguments(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if len(arguments.Schema()) != 0 {
-		t.Errorf("got schema %v", arguments.Schema())
+	if len(arguments.GetSchema()) != 0 {
+		t.Errorf("got schema %v", arguments.GetSchema())
 	}
 }
 

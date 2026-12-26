@@ -10,7 +10,7 @@ import (
 	"unicode/utf8"
 )
 
-func OptionNames(usage string) []string {
+func ListOptionNames(usage string) []string {
 	var options []string
 
 	for line := range strings.SplitSeq(usage, "\n") {
@@ -67,7 +67,7 @@ func OrDash(text string) string {
 	return text
 }
 
-func FirstLine(text string) string {
+func GetFirstLine(text string) string {
 	line, _, _ := strings.Cut(strings.TrimSpace(text), "\n")
 	return strings.TrimSpace(line)
 }
@@ -85,19 +85,19 @@ func MatchesQuery(text string, query string) bool {
 }
 
 func Flatten(text string) string {
-	return strings.Join(strings.Fields(stripped(text)), " ")
+	return strings.Join(strings.Fields(strip(text)), " ")
 }
 
-func PrintableLines(text string) string {
+func MakeLinesPrintable(text string) string {
 	lines := strings.Split(text, "\n")
 	for i, line := range lines {
-		lines[i] = Printable(line)
+		lines[i] = MakePrintable(line)
 	}
 
 	return strings.Join(lines, "\n")
 }
 
-func Printable(text string) string {
+func MakePrintable(text string) string {
 	var out strings.Builder
 
 	text = escapeSequence.ReplaceAllString(text, "")
@@ -130,7 +130,7 @@ func StripControl(text string) string {
 	return strings.Map(withoutControl, escapeSequence.ReplaceAllString(text, ""))
 }
 
-func ControlFreeLength(text string, from int) int {
+func MeasureControlFree(text string, from int) int {
 	at := from
 	for at < len(text) {
 		character, size := utf8.DecodeRuneInString(text[at:])
@@ -151,11 +151,11 @@ func withoutControl(character rune) rune {
 	return -1
 }
 
-func stripped(text string) string {
-	return strings.Map(strippedRune, escapeSequence.ReplaceAllString(text, ""))
+func strip(text string) string {
+	return strings.Map(stripRune, escapeSequence.ReplaceAllString(text, ""))
 }
 
-func strippedRune(character rune) rune {
+func stripRune(character rune) rune {
 	switch {
 	case unicode.IsSpace(character):
 		return ' '
@@ -166,7 +166,7 @@ func strippedRune(character rune) rune {
 	}
 }
 
-func Lines(text string) []string {
+func SplitLines(text string) []string {
 	if text == "" {
 		return nil
 	}
@@ -179,7 +179,7 @@ func Lines(text string) []string {
 	return lines
 }
 
-func VisibleEscapes(stream string) string {
+func ShowEscapes(stream string) string {
 	var out strings.Builder
 
 	for _, character := range stream {
@@ -241,7 +241,7 @@ func RestoreEscapes(text string) string {
 	return out.String()
 }
 
-func TextItems(values []any) ([]string, int) {
+func ParseTextItems(values []any) ([]string, int) {
 	texts := make([]string, len(values))
 	for i, value := range values {
 		text, isText := value.(string)

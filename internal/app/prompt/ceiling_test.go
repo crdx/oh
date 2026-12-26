@@ -42,7 +42,7 @@ func requireTheWorkflowJudgesTruthfully(t *testing.T, parent string) {
 		t.Fatal(err)
 	}
 
-	got := environmentContext(Config{
+	got := formatEnvironmentContext(Config{
 		Workspace:    work.At(workspaceDirectory),
 		SessionName:  "session-id",
 		TmpDir:       "/state/farm/session",
@@ -54,9 +54,9 @@ func requireTheWorkflowJudgesTruthfully(t *testing.T, parent string) {
 	commands := map[string]string{}
 	for _, match := range workflowCommand.FindAllStringSubmatch(got, -1) {
 		command := strings.NewReplacer(
-			"<workspace>", quoted(t, workspaceDirectory),
-			"<patch>", quoted(t, patchPath),
-			"<user's path to patch>", quoted(t, patchPath),
+			"<workspace>", quote(t, workspaceDirectory),
+			"<patch>", quote(t, patchPath),
+			"<user's path to patch>", quote(t, patchPath),
 		).Replace(match[2])
 		commands[match[1]] = command
 	}
@@ -67,7 +67,7 @@ func requireTheWorkflowJudgesTruthfully(t *testing.T, parent string) {
 		return bashIn(t, workspaceDirectory, commands["Check if a standalone patch is already applied"]) == nil
 	}
 
-	if bashIn(t, workspaceDirectory, "git -C "+quoted(t, workspaceDirectory)+" apply --reverse --check "+quoted(t, patchPath)) != nil {
+	if bashIn(t, workspaceDirectory, "git -C "+quote(t, workspaceDirectory)+" apply --reverse --check "+quote(t, patchPath)) != nil {
 		t.Fatal("git no longer skips a nested workspace's paths, so this test proves nothing")
 	}
 	if isApplied() {
@@ -87,7 +87,7 @@ func requireTheWorkflowJudgesTruthfully(t *testing.T, parent string) {
 	}
 }
 
-func quoted(t *testing.T, text string) string {
+func quote(t *testing.T, text string) string {
 	t.Helper()
 	quotedText, err := syntax.Quote(text, syntax.LangBash)
 	if err != nil {

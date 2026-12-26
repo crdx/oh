@@ -44,7 +44,7 @@ func newToolBuilder(t *testing.T) tool.Builder[Params] {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up")},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
 		},
 		func(args Params) tool.CallRendering {
 			return tool.CallRendering{Subject: args.City, Qualifier: ""}
@@ -55,7 +55,7 @@ func newToolBuilder(t *testing.T) tool.Builder[Params] {
 func newTool(t *testing.T, ran *bool) tool.Tool {
 	t.Helper()
 
-	return newToolBuilder(t).Plain(func(_ context.Context, args Params) (string, error) {
+	return newToolBuilder(t).RunPlain(func(_ context.Context, args Params) (string, error) {
 		*ran = true
 		return "raining in " + args.City, nil
 	})
@@ -69,7 +69,7 @@ func TestParseBindsTheArgumentsToTheCall(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if subject := call.Rendering().Subject; subject != "London" {
+	if subject := call.GetRendering().Subject; subject != "London" {
 		t.Errorf("expected the bound arguments, got %q", subject)
 	}
 
@@ -98,7 +98,7 @@ func TestARequiredAccessIsConsultedWhenTheCallExecutes(t *testing.T) {
 
 	definedTool := newToolBuilder(t).
 		Requires(func() bool { return isGranted }, withheld).
-		Plain(func(_ context.Context, _ Params) (string, error) {
+		RunPlain(func(_ context.Context, _ Params) (string, error) {
 			didRun = true
 			return "raining", nil
 		})
@@ -131,12 +131,12 @@ func TestARequiredAccessIsConsultedWhenTheCallExecutes(t *testing.T) {
 func TestParseDescribesTheCallOnce(t *testing.T) {
 	descriptions := 0
 	definedTool := tool.Implement(
-		tool.Definition{Name: "weather", Schema: tool.Schema{tool.String("city", "the city to look up")}},
+		tool.Definition{Name: "weather", Schema: tool.Schema{tool.DeclareString("city", "the city to look up")}},
 		func(args Params) tool.CallRendering {
 			descriptions++
 			return tool.CallRendering{Subject: args.City, Qualifier: "today"}
 		},
-	).Plain(func(_ context.Context, _ Params) (string, error) {
+	).RunPlain(func(_ context.Context, _ Params) (string, error) {
 		return "", nil
 	})
 
@@ -144,10 +144,10 @@ func TestParseDescribesTheCallOnce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if subject := call.Rendering().Subject; subject != "London" {
+	if subject := call.GetRendering().Subject; subject != "London" {
 		t.Errorf("got subject %q, want London", subject)
 	}
-	if qualifier := call.Rendering().Qualifier; qualifier != "today" {
+	if qualifier := call.GetRendering().Qualifier; qualifier != "today" {
 		t.Errorf("got qualifier %q, want today", qualifier)
 	}
 	if descriptions != 1 {
@@ -158,8 +158,8 @@ func TestParseDescribesTheCallOnce(t *testing.T) {
 func TestAnOuterEmphasisReplacesAnInnerOne(t *testing.T) {
 	subject := newToolBuilder(t).
 		Focuses(func(tool.CallRendering) string { return "London" }).
-		Syntax("bash").
-		Plain(func(_ context.Context, args Params) (string, error) {
+		DeclareSyntax("bash").
+		RunPlain(func(_ context.Context, args Params) (string, error) {
 			return "raining in " + args.City, nil
 		})
 
@@ -169,23 +169,23 @@ func TestAnOuterEmphasisReplacesAnInnerOne(t *testing.T) {
 	}
 
 	want := tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"}
-	if got := call.Rendering().Emphasis; got != want {
+	if got := call.GetRendering().Emphasis; got != want {
 		t.Errorf("got %#v, want %#v", got, want)
 	}
 }
 
 func TestSyntaxCanUseDecodedArgumentsAsItsSource(t *testing.T) {
 	subject := newToolBuilder(t).
-		SyntaxFrom("bash", func(args Params, subject string) string {
+		DeclareSyntaxFrom("bash", func(args Params, subject string) string {
 			return args.City + "\n" + subject
 		}).
-		Plain(func(_ context.Context, _ Params) (string, error) { return "", nil })
+		RunPlain(func(_ context.Context, _ Params) (string, error) { return "", nil })
 
 	call, err := subject.Parse(`{"city":"London"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got, want := call.Rendering().Emphasis.Source, "London\nLondon"; got != want {
+	if got, want := call.GetRendering().Emphasis.Source, "London\nLondon"; got != want {
 		t.Errorf("got source %q, want %q", got, want)
 	}
 }
@@ -212,21 +212,21 @@ func newOptionalCityBuilder() tool.Builder[Params] {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up").Optional()},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up").MakeOptional()},
 		},
 		func(args Params) tool.CallRendering { return tool.CallRendering{Subject: args.City} },
 	)
 }
 
 func TestParseTakesAbsentArgumentsAsEmpty(t *testing.T) {
-	call, err := newOptionalCityBuilder().Plain(func(context.Context, Params) (string, error) {
+	call, err := newOptionalCityBuilder().RunPlain(func(context.Context, Params) (string, error) {
 		return "", nil
 	}).Parse("")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if subject := call.Rendering().Subject; subject != "" {
+	if subject := call.GetRendering().Subject; subject != "" {
 		t.Errorf("expected nothing rendered, got %q", subject)
 	}
 }
@@ -240,7 +240,7 @@ func TestValidationRunsForAbsentArguments(t *testing.T) {
 			t.Errorf("expected empty arguments, got %#v", args)
 		}
 		return validationError
-	}).Plain(func(context.Context, Params) (string, error) {
+	}).RunPlain(func(context.Context, Params) (string, error) {
 		return "", nil
 	})
 
@@ -265,7 +265,7 @@ func TestDefineMetricsValidatesDecodedArgumentsWhenAsked(t *testing.T) {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up")},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
 		},
 		func(_ Params) tool.CallRendering {
 			wasRendered = true
@@ -298,7 +298,7 @@ func TestDefineMetricsDoesNotRequireValidation(t *testing.T) {
 		tool.Definition{
 			Name:        "weather",
 			Description: "report weather in a city",
-			Schema:      tool.Schema{tool.String("city", "the city to look up")},
+			Schema:      tool.Schema{tool.DeclareString("city", "the city to look up")},
 		},
 		func(args Params) tool.CallRendering {
 			return tool.CallRendering{Subject: args.City, Qualifier: ""}
@@ -311,7 +311,7 @@ func TestDefineMetricsDoesNotRequireValidation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if subject := call.Rendering().Subject; subject != "London" {
+	if subject := call.GetRendering().Subject; subject != "London" {
 		t.Errorf("expected the bound arguments, got %q", subject)
 	}
 }
@@ -348,10 +348,10 @@ func TestParseRefusesAValueOutsideAnEnum(t *testing.T) {
 	subject := tool.Implement(
 		tool.Definition{
 			Name:   "forecast",
-			Schema: tool.Schema{tool.Enum("sky", "the sky to expect", "clear", "cloudy")},
+			Schema: tool.Schema{tool.DeclareEnum("sky", "the sky to expect", "clear", "cloudy")},
 		},
 		func(args Forecast) tool.CallRendering { return tool.CallRendering{Subject: args.Sky} },
-	).Plain(func(context.Context, Forecast) (string, error) { return "", nil })
+	).RunPlain(func(context.Context, Forecast) (string, error) { return "", nil })
 
 	if _, err := subject.Parse(`{"sky":"green"}`); err == nil || err.Error() != "sky must be one of: clear, cloudy" {
 		t.Errorf("got %v, want the value refused", err)

@@ -83,7 +83,7 @@ func TestAOneRowOverflowHidesTwoLinesBecauseTheNoticeCostsOne(t *testing.T) {
 func TestAFooterIsLeftAloneWhenTheHeightIsUnknown(t *testing.T) {
 	screen := &Screen{writer: &strings.Builder{}, isTerminal: true, canRepaint: true}
 
-	screen.Footer(footerRows(40), 39, 0)
+	screen.DrawFooter(footerRows(40), 39, 0)
 
 	if len(screen.canvas.rows) != 40 || screen.canvas.cursorRow != 39 {
 		t.Errorf("kept %d rows focused at %d, want all 40 at 39", len(screen.canvas.rows), screen.canvas.cursorRow)
@@ -107,9 +107,9 @@ func TestATerminalTooShortForANoticeStillFits(t *testing.T) {
 
 func TestAFooterFillingTheTerminalStaysOffTheRowAboveIt(t *testing.T) {
 	screen := NewTerminalOfSize(&strings.Builder{}, 40, 10)
-	screen.Line("said before")
+	screen.DrawLine("said before")
 
-	screen.Footer(footerRows(40), 20, 0)
+	screen.DrawFooter(footerRows(40), 20, 0)
 
 	if got := len(screen.canvas.rows); got != 9 {
 		t.Errorf("kept %d rows, want 9 beneath the row said before", got)
@@ -121,9 +121,9 @@ func TestAFooterFillingTheTerminalStaysOffTheRowAboveIt(t *testing.T) {
 
 func TestAFooterShorterThanTheTerminalKeepsTheBlanksAboveIt(t *testing.T) {
 	screen := NewTerminalOfSize(&strings.Builder{}, 40, 10)
-	screen.Line("said before")
+	screen.DrawLine("said before")
 
-	screen.Footer(footerRows(4), 3, 0)
+	screen.DrawFooter(footerRows(4), 3, 0)
 
 	if len(screen.canvas.rows) != 5 || screen.canvas.rows[0].Text != "" {
 		t.Errorf("drew %q, want one blank above a short footer", drawnTexts(screen))
@@ -134,12 +134,12 @@ func TestATallFooterKeepsItsHeightWhenContentAppearsAboveIt(t *testing.T) {
 	screen := NewTerminalOfSize(&strings.Builder{}, 40, 6)
 	rows := footerRows(10)
 
-	screen.Footer(rows, 8, 0)
+	screen.DrawFooter(rows, 8, 0)
 	if got := len(screen.canvas.rows); got != 5 {
 		t.Fatalf("initial footer kept %d rows, want the 5 that leave the terminal a row", got)
 	}
 
-	screen.Line("said")
+	screen.DrawLine("said")
 	if got := len(screen.canvas.rows); got != 5 {
 		t.Errorf("footer went to %d rows when content appeared above it", got)
 	}
@@ -149,10 +149,10 @@ func TestAFooterAndItsBlanksNeverOutgrowTheTerminal(t *testing.T) {
 	for _, lines := range []int{1, 2, 3, 10, 24} {
 		screenOutput := &strings.Builder{}
 		screen := NewTerminalOfSize(screenOutput, 40, lines)
-		screen.Line("said before")
+		screen.DrawLine("said before")
 		screenOutput.Reset()
 
-		screen.Footer(footerRows(40), 20, 0)
+		screen.DrawFooter(footerRows(40), 20, 0)
 
 		if drawn := len(screen.canvas.rows); drawn > lines {
 			t.Errorf("height %d drew %d rows, which scrolls every repaint", lines, drawn)
@@ -271,19 +271,19 @@ func TestAFooterWindowedIntoTwoRowsSaysWhatItHidAboveTheFocus(t *testing.T) {
 }
 
 func TestTheFooterRoomIsWhatAFooterIsFittedTo(t *testing.T) {
-	if _, isBounded := New(&strings.Builder{}).FooterRoom(); isBounded {
+	if _, isBounded := New(&strings.Builder{}).MeasureFooterRoom(); isBounded {
 		t.Error("a screen of no known height bounded its footer")
 	}
 
 	screen := NewTerminalOfSize(&strings.Builder{}, 40, 10)
-	screen.Line("said before")
+	screen.DrawLine("said before")
 
-	room, isBounded := screen.FooterRoom()
+	room, isBounded := screen.MeasureFooterRoom()
 	if !isBounded || room != 9 {
 		t.Fatalf("had room for %d rows, want the 9 that leave the terminal a row", room)
 	}
 
-	screen.Footer(footerRows(room), room-1, 0)
+	screen.DrawFooter(footerRows(room), room-1, 0)
 	if got := len(screen.canvas.rows); got != room {
 		t.Errorf("a footer filling the room drew %d rows, want %d", got, room)
 	}
@@ -293,7 +293,7 @@ func TestTheFooterRoomIsWhatAFooterIsFittedTo(t *testing.T) {
 		}
 	}
 
-	screen.Footer(footerRows(room+1), room, 0)
+	screen.DrawFooter(footerRows(room+1), room, 0)
 	if !slices.ContainsFunc(drawnTexts(screen), func(row string) bool { return strings.Contains(row, "more line") }) {
 		t.Errorf("a footer beyond the room hid nothing: %q", drawnTexts(screen))
 	}
@@ -321,7 +321,7 @@ func TestAnInertFooterScrollsItsDetailBetweenItsPinnedEnds(t *testing.T) {
 		24: {"ruler", "label", "", "⋮ 2 more lines", "detail 2", "detail 3", "detail 4", "⋮ 25 more lines", "", "options", "ruler"},
 		25: {"ruler", "label", "", "detail 0", "detail 1", "detail 2", "detail 3", "⋮ 26 more lines", "", "options", "ruler"},
 	} {
-		got := screen.InertFooter(rows, focus, questionPins, scroll)
+		got := screen.DrawInertFooter(rows, focus, questionPins, scroll)
 
 		if got != scroll {
 			t.Errorf("scrolled by %d, reported %d", scroll, got)
@@ -339,7 +339,7 @@ func TestAnInertFooterScrollsNoFurtherThanItsTop(t *testing.T) {
 	screen := NewTerminalOfSize(&strings.Builder{}, 40, 12)
 	rows := questionFooter(30)
 
-	if got := screen.InertFooter(rows, len(rows)-2, questionPins, 100); got != 25 {
+	if got := screen.DrawInertFooter(rows, len(rows)-2, questionPins, 100); got != 25 {
 		t.Errorf("scrolling past the top settled at %d, want 25", got)
 	}
 }
@@ -348,10 +348,10 @@ func TestEveryInertFooterScrollStepRevealsARow(t *testing.T) {
 	for _, detailRows := range []int{6, 7, 30} {
 		screen := NewTerminalOfSize(&strings.Builder{}, 40, 12)
 		rows := questionFooter(detailRows)
-		top := screen.InertFooter(rows, len(rows)-2, questionPins, len(rows))
+		top := screen.DrawInertFooter(rows, len(rows)-2, questionPins, len(rows))
 		var previous []string
 		for scroll := top; scroll >= 0; scroll-- {
-			screen.InertFooter(rows, len(rows)-2, questionPins, scroll)
+			screen.DrawInertFooter(rows, len(rows)-2, questionPins, scroll)
 			drawn := plainTexts(drawnTexts(screen))
 			if slices.Contains(drawn, "⋮ 1 more line") {
 				t.Errorf("%d rows scrolled by %d hid one row behind a notice: %q", detailRows, scroll, drawn)
@@ -368,7 +368,7 @@ func TestAnInertFooterThatFitsHasNothingToScroll(t *testing.T) {
 	screen := NewTerminalOfSize(&strings.Builder{}, 40, 12)
 	rows := questionFooter(3)
 
-	if got := screen.InertFooter(rows, len(rows)-2, questionPins, 5); got != 0 {
+	if got := screen.DrawInertFooter(rows, len(rows)-2, questionPins, 5); got != 0 {
 		t.Errorf("a footer that fits scrolled by %d", got)
 	}
 }
@@ -378,11 +378,11 @@ func TestAnInertFooterTooShortForItsPinnedEndsIsWindowedAsBefore(t *testing.T) {
 	rows := questionFooter(30)
 	focus := len(rows) - 2
 
-	if got := screen.InertFooter(rows, focus, questionPins, 4); got != 0 {
+	if got := screen.DrawInertFooter(rows, focus, questionPins, 4); got != 0 {
 		t.Errorf("a footer with no room to scroll scrolled by %d", got)
 	}
 
-	want, _ := screen.fitFooter(rows, focus, questionPins.Head, screen.footerRoom())
+	want, _ := screen.fitFooter(rows, focus, questionPins.Head, screen.measureFooterRoom())
 	if drawn := drawnTexts(screen); !slices.Equal(drawn, want) {
 		t.Errorf("drew %q, want the unscrolled window %q", drawn, want)
 	}
@@ -391,7 +391,7 @@ func TestAnInertFooterTooShortForItsPinnedEndsIsWindowedAsBefore(t *testing.T) {
 func plainTexts(rows []string) []string {
 	plain := make([]string, len(rows))
 	for i, row := range rows {
-		plain[i] = style.Plain(row)
+		plain[i] = style.Strip(row)
 	}
 
 	return plain

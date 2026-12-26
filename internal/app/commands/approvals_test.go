@@ -21,7 +21,7 @@ import (
 
 func revocableSubjects(registry *revocation.Registry) []string {
 	var subjects []string
-	for _, choice := range revocableChoices(registry) {
+	for _, choice := range listRevocableChoices(registry) {
 		subjects = append(subjects, choice.Text)
 	}
 	return subjects
@@ -35,7 +35,7 @@ func rememberApproval(t *testing.T, broker *approval.Broker, key string, choice 
 		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Key: key, Label: "Continue?"})
 	}()
 	synctest.Wait()
-	broker.Current().Choose(choice)
+	broker.GetCurrent().Choose(choice)
 	if err := <-result; err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +57,7 @@ func TestRevokeListsAndForgetsApprovalsAlongsidePathsAndPorts(t *testing.T) {
 			t.Fatalf("got targets %v, want %v", got, want)
 		}
 		context := newCommandTestContext(t)
-		err := revokeCommand(registry).Run(context, slash.Arguments{Text: "tool:fetch /tool:fetch 8080 tool:missing"})
+		err := buildRevokeCommand(registry).Run(context, slash.Arguments{Text: "tool:fetch /tool:fetch 8080 tool:missing"})
 		if err == nil || !strings.Contains(err.Error(), `no revocable target "tool:missing"`) {
 			t.Fatalf("got failure %v", err)
 		}
@@ -71,10 +71,10 @@ func TestRevokeListsAndForgetsApprovalsAlongsidePathsAndPorts(t *testing.T) {
 			t.Fatalf("got confirmation %q", context.success)
 		}
 		time.Sleep(24 * time.Hour)
-		if err := revokeCommand(registry).Run(context, slash.Arguments{Text: "tool:weather"}); err != nil {
+		if err := buildRevokeCommand(registry).Run(context, slash.Arguments{Text: "tool:weather"}); err != nil {
 			t.Fatal(err)
 		}
-		if len(broker.Remembered()) != 0 {
+		if len(broker.ListRemembered()) != 0 {
 			t.Fatal("the session answer remained")
 		}
 	})
@@ -97,13 +97,13 @@ func TestGoldenRememberedApprovalsAppearInGrantsAndLeaveWhenExpired(t *testing.T
 			case "forgotten":
 				broker.Forget("network:host")
 			}
-			if err := grantsCommand(grants, Forwards{}, broker).Run(context, slash.Arguments{}); err != nil {
+			if err := buildGrantsCommand(grants, Forwards{}, broker).Run(context, slash.Arguments{}); err != nil {
 				t.Fatal(err)
 			}
 			dialog := overlay.New(context.view)
 			fmt.Fprintf(&output, "=== %s ===\n", stage)
 			fmt.Fprintln(&output, styledDialogScreen(t, dialog, 100, 8))
-			if len(broker.Remembered()) > 1 {
+			if len(broker.ListRemembered()) > 1 {
 				dialog.Apply(key.Key{Code: key.Down})
 				fmt.Fprintf(&output, "=== %s, second approval ===\n", stage)
 				fmt.Fprintln(&output, styledDialogScreen(t, dialog, 100, 8))
@@ -135,7 +135,7 @@ func TestApprovalRevocationsUseTheirKeysWithoutAnExtraPrefix(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if len(broker.Remembered()) != 0 {
+		if len(broker.ListRemembered()) != 0 {
 			t.Fatal("revoking the targets did not forget their answers")
 		}
 	})

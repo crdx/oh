@@ -119,7 +119,7 @@ func streamWithSteps(
 	endedTasks := 0
 	act := func(action byte) {
 		if action == taskEndedAction {
-			rig.chat.taskEnded(endedTaskConclusion())
+			rig.chat.onTaskEnd(endedTaskConclusion())
 			endedTasks++
 		}
 	}
@@ -127,7 +127,7 @@ func streamWithSteps(
 	for _, entry := range entries {
 		event := *entry.Event
 		if event.Subagent != "" {
-			rig.chat.subagentEvent(event)
+			rig.chat.onSubagentEvent(event)
 			continue
 		}
 		if isStreamedKind(event.Kind) {
@@ -149,7 +149,7 @@ func streamWithSteps(
 
 	rig.chat.releaseHeldNotices()
 	rig.chat.currentTurn.painter.Close(dynamic.Done)
-	if rig.chat.currentTurn.painter.Stale() {
+	if rig.chat.currentTurn.painter.IsStale() {
 		rig.chat.redraw()
 	}
 	rig.chat.screen.End()

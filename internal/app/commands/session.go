@@ -68,7 +68,7 @@ func (self sessionOption) isUsedBy(start SessionStart) bool {
 	return false
 }
 
-func (self sessionOption) nameMatching(partial string) (string, bool) {
+func (self sessionOption) matchName(partial string) (string, bool) {
 	for _, name := range self.names {
 		if strings.HasPrefix(name, partial) {
 			return name, true
@@ -105,7 +105,7 @@ func findSessionOption(word string) (sessionOption, bool) {
 	return sessionOption{}, false
 }
 
-func sessionCommand(
+func buildSessionCommand(
 	name string,
 	description string,
 	environment commandEnvironment,
@@ -135,19 +135,19 @@ func parseSessionStart(fields []string) (SessionStart, error) {
 		option, isOption := findSessionOption(fields[i])
 		if !isOption {
 			if strings.HasPrefix(fields[i], optionMarker) || start.ModelGlob != "" {
-				return SessionStart{}, slash.Usage()
+				return SessionStart{}, slash.BuildUsageError()
 			}
 			start.ModelGlob = fields[i]
 			continue
 		}
 		if option.isUsedBy(start) && !option.isRepeatable() {
-			return SessionStart{}, slash.Usage()
+			return SessionStart{}, slash.BuildUsageError()
 		}
 		value := ""
 		if option.takesValue() {
 			i++
 			if i == len(fields) || strings.HasPrefix(fields[i], optionMarker) {
-				return SessionStart{}, slash.Usage()
+				return SessionStart{}, slash.BuildUsageError()
 			}
 			value = fields[i]
 		}
@@ -168,7 +168,7 @@ func completeSessionArguments(
 			if err != nil || option.isUsedBy(start) {
 				return nil
 			}
-			return sessionValueChoices(environment, option, start, partial)
+			return listSessionValueChoices(environment, option, start, partial)
 		}
 	}
 
@@ -182,13 +182,13 @@ func completeSessionArguments(
 		if option.isUsedBy(start) && !option.isRepeatable() || option.kind == yoloOption && environment.isYoloInherited {
 			continue
 		}
-		if option.kind == toolOption && len(unlistedTools(environment, start)) == 0 {
+		if option.kind == toolOption && len(listUnlistedTools(environment, start)) == 0 {
 			continue
 		}
-		if name, isMatching := option.nameMatching(partial); isMatching {
+		if name, isMatching := option.matchName(partial); isMatching {
 			choices = append(choices, slash.ArgumentChoice{
 				Text:       name,
-				Detail:     strutil.Uncapitalise(cli.OptionDescription(name)),
+				Detail:     strutil.Uncapitalise(cli.FindOptionDescription(name)),
 				TakesValue: option.takesValue(),
 			})
 		}
@@ -196,7 +196,7 @@ func completeSessionArguments(
 	return choices
 }
 
-func sessionValueChoices(
+func listSessionValueChoices(
 	environment commandEnvironment,
 	option sessionOption,
 	start SessionStart,
@@ -218,7 +218,7 @@ func sessionValueChoices(
 		})
 		return choices
 	case capsOption:
-		values := cli.CapsCompletions(partial, environment.getCustomCapFlags(), start.IsYolo || environment.isYoloInherited)
+		values := cli.ListCapsCompletions(partial, environment.getCustomCapFlags(), start.IsYolo || environment.isYoloInherited)
 		choices := make([]slash.ArgumentChoice, len(values))
 		for i, flags := range values {
 			var names []string
@@ -230,17 +230,17 @@ func sessionValueChoices(
 		return choices
 	case sourceOption:
 		if environment.getSessionChoices != nil {
-			return slash.MatchingChoices(partial, environment.getSessionChoices())
+			return slash.MatchChoices(partial, environment.getSessionChoices())
 		}
 	case toolOption:
-		return slash.MatchingChoices(partial, unlistedTools(environment, start))
+		return slash.MatchChoices(partial, listUnlistedTools(environment, start))
 	case yoloOption:
 		return nil
 	}
 	return nil
 }
 
-func unlistedTools(environment commandEnvironment, start SessionStart) []slash.ArgumentChoice {
+func listUnlistedTools(environment commandEnvironment, start SessionStart) []slash.ArgumentChoice {
 	return slices.DeleteFunc(slices.Clone(environment.toolChoices), func(choice slash.ArgumentChoice) bool {
 		return slices.Contains(start.Tools, choice.Text)
 	})

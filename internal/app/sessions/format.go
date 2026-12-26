@@ -9,7 +9,7 @@ import (
 )
 
 func ValidateFormats(directory string) error {
-	entries, err := session.Entries(directory)
+	entries, err := session.ListEntries(directory)
 	if err != nil {
 		return err
 	}
@@ -28,22 +28,22 @@ func validateEntries(entries []session.Entry) error {
 	}
 
 	if len(ahead) > 0 {
-		return aheadError(ahead)
+		return buildAheadError(ahead)
 	}
 
 	if len(outdatedNames) == 0 {
 		return nil
 	}
 
-	return outdatedError(outdatedNames)
+	return buildOutdatedError(outdatedNames)
 }
 
 func explainFormat(name string, err error) error {
 	switch {
 	case format.IsNewer(err):
-		return aheadError([]string{name})
+		return buildAheadError([]string{name})
 	case format.IsOlder(err):
-		return outdatedError([]string{name})
+		return buildOutdatedError([]string{name})
 	default:
 		return err
 	}
@@ -51,7 +51,7 @@ func explainFormat(name string, err error) error {
 
 const migrateCommand = "oh --ctl migrate"
 
-func aheadError(names []string) error {
+func buildAheadError(names []string) error {
 	if len(names) == 1 {
 		return fmt.Errorf(tr.NewerFormatSession, names[0], session.JournalFormat)
 	}
@@ -59,7 +59,7 @@ func aheadError(names []string) error {
 	return fmt.Errorf(tr.NewerFormatSessions, len(names), session.JournalFormat)
 }
 
-func outdatedError(names []string) error {
+func buildOutdatedError(names []string) error {
 	if len(names) == 1 {
 		return fmt.Errorf(tr.OlderFormatSession, names[0], migrateCommand, session.JournalFormat)
 	}

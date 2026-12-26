@@ -14,7 +14,7 @@ import (
 func TestRoundRobinSelectionsResolveEveryEntry(t *testing.T) {
 	useCachedModels(t)
 
-	selections, err := ParseRoundRobin(Choices(modelCachePath()), seenModelsPath(), []string{
+	selections, err := ParseRoundRobin(ListChoices(modelCachePath()), seenModelsPath(), []string{
 		"opencode/deepseek@hi",
 		"anth/opus-5@max",
 	}, Defaults{})
@@ -42,7 +42,7 @@ func TestRoundRobinSelectionsNameASupersededModelExactly(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	selections, err := ParseRoundRobin(Choices(modelCachePath()), seenModelsPath(), []string{
+	selections, err := ParseRoundRobin(ListChoices(modelCachePath()), seenModelsPath(), []string{
 		"codex/gpt-5.5-sol@high",
 		"opencode/deepseek@hi",
 	}, Defaults{})
@@ -60,7 +60,7 @@ func TestRoundRobinSelectionsNameASupersededModelExactly(t *testing.T) {
 		}
 	}
 
-	if _, err := ParseRoundRobin(Choices(modelCachePath()), seenModelsPath(), []string{"gpt-5.5"}, Defaults{}); err == nil {
+	if _, err := ParseRoundRobin(ListChoices(modelCachePath()), seenModelsPath(), []string{"gpt-5.5"}, Defaults{}); err == nil {
 		t.Error("expected a superseded model named in part to be refused")
 	}
 }
@@ -68,7 +68,7 @@ func TestRoundRobinSelectionsNameASupersededModelExactly(t *testing.T) {
 func TestRoundRobinSelectionsKeepCanonicalDuplicates(t *testing.T) {
 	useCachedModels(t)
 
-	selections, err := ParseRoundRobin(Choices(modelCachePath()), seenModelsPath(), []string{
+	selections, err := ParseRoundRobin(ListChoices(modelCachePath()), seenModelsPath(), []string{
 		"opencode-go/deepseek-v4-pro@high",
 		"opencode/deepseek@hi",
 	}, Defaults{})
@@ -148,7 +148,7 @@ func TestARotationWithNothingAvailableKeepsItsOrdinaryPosition(t *testing.T) {
 func TestNormalAndFastRoundRobinSelectionsAreDistinct(t *testing.T) {
 	useCachedModels(t)
 
-	selections, err := ParseRoundRobin(Choices(modelCachePath()), seenModelsPath(), []string{"sol@high", "sol@high+fast"}, Defaults{})
+	selections, err := ParseRoundRobin(ListChoices(modelCachePath()), seenModelsPath(), []string{"sol@high", "sol@high+fast"}, Defaults{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -287,7 +287,7 @@ func TestConcurrentRoundRobinReservationsShareTheStateLock(t *testing.T) {
 func TestRoundRobinSelectionsValidateEntriesThatAreNotFirst(t *testing.T) {
 	useCachedModels(t)
 
-	_, err := ParseRoundRobin(Choices(modelCachePath()), seenModelsPath(), []string{
+	_, err := ParseRoundRobin(ListChoices(modelCachePath()), seenModelsPath(), []string{
 		"sol@high",
 		"nothing-like-this@high",
 	}, Defaults{})
@@ -325,7 +325,7 @@ func TestARotationTakesTurnsWithAnEffortlessModel(t *testing.T) {
 		},
 	})
 
-	selections, err := ParseRoundRobin(Choices(modelCachePath()), seenModelsPath(), []string{"minimax", "deepseek@max"}, Defaults{})
+	selections, err := ParseRoundRobin(ListChoices(modelCachePath()), seenModelsPath(), []string{"minimax", "deepseek@max"}, Defaults{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -41,24 +41,24 @@ type usageLimit struct {
 }
 
 func (self *Client) IsAvailable() bool {
-	_, isAvailable := usageAddress(self.URL)
+	_, isAvailable := resolveUsageAddress(self.URL)
 
 	return isAvailable
 }
 
-func (self *Client) UsageWindows(ctx context.Context) ([]agent.UsageWindow, error) {
+func (self *Client) ReportUsageWindows(ctx context.Context) ([]agent.UsageWindow, error) {
 	probe, err := self.ProbeUsage(ctx)
 
 	return probe.Windows, err
 }
 
 func (self *Client) ProbeUsage(ctx context.Context) (agent.UsageProbe, error) {
-	address, isAvailable := usageAddress(self.URL)
+	address, isAvailable := resolveUsageAddress(self.URL)
 	if !isAvailable {
 		return agent.UsageProbe{}, nil
 	}
 
-	token, err := self.tokens.Token()
+	token, err := self.tokens.GetToken()
 	if err != nil {
 		return agent.UsageProbe{}, err
 	}
@@ -67,21 +67,21 @@ func (self *Client) ProbeUsage(ctx context.Context) (agent.UsageProbe, error) {
 		Limits []usageLimit `json:"limits"`
 	}
 
-	header, err := self.observedRequests().GetWithHeaders(ctx, address, self.headers(token), &payload)
+	header, err := self.buildObservedRequests().GetWithHeaders(ctx, address, self.buildHeaders(token), &payload)
 	if err != nil {
 		return agent.UsageProbe{}, err
 	}
 
-	windows := usageWindows(payload.Limits)
+	windows := buildUsageWindows(payload.Limits)
 
 	return agent.UsageProbe{
 		Windows:      windows,
-		Availability: probedUsageAvailability(windows),
-		RefreshAfter: req.CacheLifetime(header),
+		Availability: resolveProbedUsageAvailability(windows),
+		RefreshAfter: req.ParseCacheLifetime(header),
 	}, nil
 }
 
-func usageWindows(limits []usageLimit) []agent.UsageWindow {
+func buildUsageWindows(limits []usageLimit) []agent.UsageWindow {
 	var unscopedWindows, scopedWindows []agent.UsageWindow
 
 	for _, limit := range limits {
@@ -128,7 +128,7 @@ func usageWindows(limits []usageLimit) []agent.UsageWindow {
 	return append(unscopedWindows, scopedWindows...)
 }
 
-func probedUsageAvailability(windows []agent.UsageWindow) agent.UsageAvailability {
+func resolveProbedUsageAvailability(windows []agent.UsageWindow) agent.UsageAvailability {
 	if len(windows) == 0 {
 		return agent.UsageAvailabilityUnknown
 	}
@@ -145,7 +145,7 @@ func probedUsageAvailability(windows []agent.UsageWindow) agent.UsageAvailabilit
 	return agent.UsageAvailabilityAllowed
 }
 
-func responseUsageWindows(header http.Header) []agent.UsageWindow {
+func parseResponseUsageWindows(header http.Header) []agent.UsageWindow {
 	var windows []agent.UsageWindow
 
 	for _, reportedWindow := range []struct {
@@ -184,7 +184,7 @@ func isUsageLimited(header http.Header) bool {
 	)
 }
 
-func usageAddress(turnAddress string) (string, bool) {
+func resolveUsageAddress(turnAddress string) (string, bool) {
 	prefix, found := strings.CutSuffix(turnAddress, turnSuffix)
 	if !found {
 		return "", false

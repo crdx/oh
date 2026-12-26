@@ -49,7 +49,7 @@ func standApproval(t *testing.T, chat *App, prompt approval.Prompt) <-chan error
 	go func() {
 		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, prompt)
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 	chat.onApprovalChange()
 	return result
 }
@@ -116,7 +116,7 @@ func TestGoldenApprovalsDrawCallerDefinedLifetimes(t *testing.T) {
 func TestGoldenToolApprovalsShowTheirFields(t *testing.T) {
 	tab := key.Key{Code: key.Rune, Value: '\t'}
 	backTab := key.Key{Code: key.Rune, Value: '\t', Mod: key.Shift}
-	typed := func(text string) []key.Key {
+	typeKeys := func(text string) []key.Key {
 		var keys []key.Key
 		for _, character := range text {
 			keys = append(keys, key.Key{Code: key.Rune, Value: character})
@@ -149,15 +149,15 @@ func TestGoldenToolApprovalsShowTheirFields(t *testing.T) {
 		}{
 			"arguments that cannot be edited": {prompt: arguments},
 			"nothing being edited":            {prompt: commit("Fix the build")},
-			"a field being edited":            {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typed(" on arm64"))},
+			"a field being edited":            {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typeKeys(" on arm64"))},
 			"an empty field being edited":     {prompt: commit("Fix the build"), keys: []key.Key{backTab}},
-			"a long line being edited":        {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typed(strings.Repeat(" and the next one", 6)))},
-			"a new line being edited":         {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab, {Code: key.Enter, Mod: key.Shift}}, typed("on arm64"))},
-			"edits once they are finished":    {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typed(" on arm64"), []key.Key{{Code: key.Enter}, {Code: key.Enter}})},
+			"a long line being edited":        {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typeKeys(strings.Repeat(" and the next one", 6)))},
+			"a new line being edited":         {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab, {Code: key.Enter, Mod: key.Shift}}, typeKeys("on arm64"))},
+			"edits once they are finished":    {prompt: commit("Fix the build"), keys: slices.Concat([]key.Key{tab}, typeKeys(" on arm64"), []key.Key{{Code: key.Enter}, {Code: key.Enter}})},
 			"a field taller than the screen":  {prompt: tall},
 			"the end of a tall field":         {prompt: tall, keys: []key.Key{tab}},
 			"the field below a tall one":      {prompt: tall, keys: []key.Key{tab, tab}},
-			"the middle of a tall field":      {prompt: tall, keys: slices.Concat([]key.Key{tab}, repeatedKey(key.Up, 20))},
+			"the middle of a tall field":      {prompt: tall, keys: slices.Concat([]key.Key{tab}, repeatKey(key.Up, 20))},
 		} {
 			pass := fmt.Sprintf("%s, %d columns", name, columns)
 			ansiPasses[pass] = func() string {
@@ -169,7 +169,7 @@ func TestGoldenToolApprovalsShowTheirFields(t *testing.T) {
 				chat.stopClock()
 				chat.show(chat.inputLine)
 				for _, keypress := range scene.keys {
-					chat.handleKeypressAndShowInput(chat.inputLine, nil, keypress)
+					chat.onKey(chat.inputLine, nil, keypress)
 				}
 				return screenOutput.String()
 			}
@@ -250,7 +250,7 @@ func TestAnInteractiveTimedApprovalCoversOnlyTheSameTool(t *testing.T) {
 	session.quit()
 	var results []string
 	isLookupDenied := false
-	requests := endpoint.Requests()
+	requests := endpoint.GetRequests()
 	for _, entry := range requests[len(requests)-1].Input {
 		if entry.Type == sim.CallOutput {
 			results = append(results, entry.Output)
@@ -343,7 +343,7 @@ func drawBackgroundApproval(t *testing.T, test backgroundApprovalCase) string {
 		return result.Output
 	}
 	synctest.Wait()
-	request := broker.Current()
+	request := broker.GetCurrent()
 	if hasPrompt := test.answer != nil || test.wait > 0; (request != nil) != hasPrompt {
 		t.Fatalf("approval prompt standing = %t, want %t", request != nil, hasPrompt)
 	}
@@ -365,7 +365,7 @@ func drawBackgroundApproval(t *testing.T, test backgroundApprovalCase) string {
 		t.Fatalf("got %d conclusions, want one", len(conclusions))
 	}
 	fmt.Fprintf(&output, "Settled status: %s\n\n", readStatus())
-	output.WriteString(drawBackgroundApprovalNotice(t, taskrecord.EndedEvent(conclusions[0])))
+	output.WriteString(drawBackgroundApprovalNotice(t, taskrecord.BuildEndedEvent(conclusions[0])))
 	return output.String()
 }
 
@@ -376,7 +376,7 @@ func rememberBackgroundApproval(t *testing.T, broker *approval.Broker) {
 		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForDestination("true", "Getting approval for later commands", "example.com", "443"))
 	}()
 	synctest.Wait()
-	request := broker.Current()
+	request := broker.GetCurrent()
 	if request == nil {
 		t.Fatal("no prompt to remember")
 	}
@@ -389,26 +389,26 @@ func rememberBackgroundApproval(t *testing.T, broker *approval.Broker) {
 func drawBackgroundApprovalNotice(t *testing.T, event agent.Event) string {
 	t.Helper()
 	var output strings.Builder
-	drawn, areSaid := painter.DrawnNotices(event, painter.NoticeDrawing{Introductions: painter.NewIntroductions()})
+	drawn, areSaid := painter.DrawNotices(event, painter.NoticeDrawing{Introductions: painter.NewIntroductions()})
 	if !areSaid || len(drawn) != 1 {
 		t.Fatalf("drawn notices: %+v", drawn)
 	}
 	panel := painter.NewPendingMessages(drawn, false, link.Roots{})
 	panel.MarkSent()
 	output.WriteString("Terminal:\n")
-	for _, row := range panel.Rows(replayColumns) {
-		row = strings.TrimRight(style.Plain(row), " ")
+	for _, row := range panel.RenderRows(replayColumns) {
+		row = strings.TrimRight(style.Strip(row), " ")
 		if row != "" {
 			fmt.Fprintln(&output, row)
 		}
 	}
-	transcript, isSaid := taskrecord.EndedNotice(event)
+	transcript, isSaid := taskrecord.FormatEndedNotice(event)
 	if !isSaid {
 		t.Fatal("no transcript notice")
 	}
 	pending := pendingNotices{}
 	pending.add(event)
-	notes := pending.modelNotes()
+	notes := pending.listModelNotes()
 	fmt.Fprintf(&output, "\nTranscript:\n%s\n\nAnthropic:\n%s\n\nCodex:\n%s\n",
 		transcript, agent.FormatNotes(agent.SystemReminders, notes), agent.FormatNotes(codex.Notes, notes))
 	return output.String()
@@ -440,7 +440,7 @@ func TestSwitchingSessionsKeepsRememberedApprovalsAndModelHistorySeparate(t *tes
 			if got := session.Count(prompt); got != 1 {
 				t.Fatalf("the remembered answer was not reused in the same session: %d prompts", got)
 			}
-			previousRequests := len(endpoint.Requests())
+			previousRequests := len(endpoint.GetRequests())
 			session.typeText(command + " -m opencode-go/fake -t fetch" + pressEnter)
 			session.waitForDrawn(readyBanner, 2)
 			if command == "/new" {
@@ -452,7 +452,7 @@ func TestSwitchingSessionsKeepsRememberedApprovalsAndModelHistorySeparate(t *tes
 			session.waitFor(nextDone)
 			session.quit()
 
-			for _, request := range endpoint.Requests()[previousRequests:] {
+			for _, request := range endpoint.GetRequests()[previousRequests:] {
 				for _, item := range request.Input {
 					if strings.Contains(item.Content, oldMessage) {
 						t.Fatalf("the next provider conversation included an old message: %+v", item)
@@ -498,7 +498,7 @@ printf '{"type":"goodbye","text":"posted %s"}\n' "$(grep -o 'hello[a-z ]*' <<< "
 	session.waitFor("Posting finished.")
 	session.quit()
 
-	requests := endpoint.Requests()
+	requests := endpoint.GetRequests()
 	var results []string
 	for _, entry := range requests[len(requests)-1].Input {
 		if entry.Type == sim.CallOutput {

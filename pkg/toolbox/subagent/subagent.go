@@ -16,7 +16,7 @@ import (
 
 const Name = "subagent"
 
-var ErrWithheld = tool.Refused("subagents not granted").Guide("The user can grant them with ctrl+x s.")
+var ErrWithheld = tool.BuildRefusal("subagents not granted").Guide("The user can grant them with ctrl+x s.")
 
 const (
 	Start  = "start"
@@ -36,7 +36,7 @@ type Task struct {
 	Alias     string `json:"name,omitempty"`
 }
 
-func Mention(name string) string {
+func FormatMention(name string) string {
 	return Name + ":" + name
 }
 
@@ -54,15 +54,15 @@ type Manager interface {
 	Start(ctx context.Context, systemPrompt string, tasks []Task) (string, error)
 	Send(ctx context.Context, name string, message string) (string, error)
 	Broadcast(ctx context.Context, message string) ([]string, error)
-	Status(names []string) (string, error)
-	Output(names []string) (string, error)
+	DescribeStatus(names []string) (string, error)
+	CollectOutput(names []string) (string, error)
 	Stop(names []string) (string, error)
 	List() string
-	Models() string
+	DescribeModels() string
 }
 
 func New(manager Manager, isAllowed func() bool) tool.Tool {
-	groupIntent := tool.Intent("what this group of subagents is for", "Reviewing every package for missed errors").Optional()
+	groupIntent := tool.DeclareIntent("what this group of subagents is for", "Reviewing every package for missed errors").MakeOptional()
 	groupIntent.Description += " (for start)"
 	definition := tool.Definition{
 		Name: Name,
@@ -90,28 +90,28 @@ func New(manager Manager, isAllowed func() bool) tool.Tool {
 			"a finished subagent's answer, and any message a running one sends you, reaches you on its own, between your tool calls while you work " +
 			"or by waking you once you have ended your turn, so carry on or end your turn rather than waiting or polling for it",
 		Schema: tool.Schema{
-			tool.Enum("action", "what to do", Start, Send, Status, Output, Stop, List, Models),
-			tool.StringArray("names", "the subagents for status, output, or stop, by name or alias; empty means all of them").Optional(),
-			tool.String("name", "the subagent to send a message to, by name or alias (for send); absent means every running subagent").Optional(),
-			tool.String("message", "the message to send (for send)").Optional(),
+			tool.DeclareEnum("action", "what to do", Start, Send, Status, Output, Stop, List, Models),
+			tool.DeclareStringArray("names", "the subagents for status, output, or stop, by name or alias; empty means all of them").MakeOptional(),
+			tool.DeclareString("name", "the subagent to send a message to, by name or alias (for send); absent means every running subagent").MakeOptional(),
+			tool.DeclareString("message", "the message to send (for send)").MakeOptional(),
 			groupIntent,
-			tool.String("system_prompt", "the only instructions every subagent shares, beside a short description of its sandbox (for start)").Optional(),
-			tool.ObjectArray("subagents", "one task per independent subagent (for start)", tool.Schema{
-				tool.String("model", "one selection exactly as action=models lists it"),
-				tool.String("prompt", "the whole task for this subagent, with whatever context it needs"),
-				tool.Intent("what this subagent is for", "Reviewing the parser for missed errors"),
-				tool.String("workspace", "the subagent's read-only workspace, any directory you can read outside your /tmp; absent means yours").Optional(),
-				tool.String("name", "an optional alias of your own for this subagent, unique in this session, which works anywhere its given name does").Optional(),
-			}).Optional(),
+			tool.DeclareString("system_prompt", "the only instructions every subagent shares, beside a short description of its sandbox (for start)").MakeOptional(),
+			tool.DeclareObjectArray("subagents", "one task per independent subagent (for start)", tool.Schema{
+				tool.DeclareString("model", "one selection exactly as action=models lists it"),
+				tool.DeclareString("prompt", "the whole task for this subagent, with whatever context it needs"),
+				tool.DeclareIntent("what this subagent is for", "Reviewing the parser for missed errors"),
+				tool.DeclareString("workspace", "the subagent's read-only workspace, any directory you can read outside your /tmp; absent means yours").MakeOptional(),
+				tool.DeclareString("name", "an optional alias of your own for this subagent, unique in this session, which works anywhere its given name does").MakeOptional(),
+			}).MakeOptional(),
 		},
 	}
-	return tool.Implement(definition, Describe).Decode(decode).Validate(validate).Requires(isAllowed, ErrWithheld).Plain(func(ctx context.Context, args Args) (string, error) {
+	return tool.Implement(definition, Describe).Decode(decode).Validate(validate).Requires(isAllowed, ErrWithheld).RunPlain(func(ctx context.Context, args Args) (string, error) {
 		if ctx.Err() != nil {
 			return "", stop.NotRun(ctx)
 		}
 		output, err := act(ctx, manager, args)
 		if err != nil {
-			return output, stop.ErrorFrom(ctx, "the subagent request", err)
+			return output, stop.BuildErrorFrom(ctx, "the subagent request", err)
 		}
 		return output, nil
 	})
@@ -122,7 +122,7 @@ func act(ctx context.Context, manager Manager, args Args) (string, error) {
 	case Start:
 		tasks := slices.Clone(args.Subagents)
 		for index := range tasks {
-			tasks[index].Intent = tool.SpokenIntent(tasks[index].Intent)
+			tasks[index].Intent = tool.FormatSpokenIntent(tasks[index].Intent)
 			tasks[index].Alias = strings.TrimSpace(tasks[index].Alias)
 		}
 		return manager.Start(ctx, args.SystemPrompt, tasks)
@@ -132,15 +132,15 @@ func act(ctx context.Context, manager Manager, args Args) (string, error) {
 		}
 		return manager.Send(ctx, args.Name, args.Message)
 	case Status:
-		return manager.Status(args.Names)
+		return manager.DescribeStatus(args.Names)
 	case Output:
-		return manager.Output(args.Names)
+		return manager.CollectOutput(args.Names)
 	case Stop:
 		return manager.Stop(args.Names)
 	case List:
 		return manager.List(), nil
 	case Models:
-		return manager.Models(), nil
+		return manager.DescribeModels(), nil
 	}
 	return "", errors.New("unknown subagent action")
 }
@@ -154,11 +154,11 @@ func Describe(args Args) tool.CallRendering {
 	}
 	switch args.Action {
 	case Start:
-		rendering.Subject = startSubject(args)
-		rendering.Intent = tool.SpokenIntent(args.Intent)
+		rendering.Subject = formatStartSubject(args)
+		rendering.Intent = tool.FormatSpokenIntent(args.Intent)
 	case Send:
 		rendering.Subject = args.Name
-		rendering.Mentions = mentions([]string{args.Name})
+		rendering.Mentions = listMentions([]string{args.Name})
 		if args.Name == "" {
 			rendering.Subject = "all"
 			rendering.Mentions = nil
@@ -168,8 +168,8 @@ func Describe(args Args) tool.CallRendering {
 	case Models:
 		rendering.Subject = "models"
 	case Status, Output, Stop:
-		rendering.Subject = everyOrAll(args.Names, ", ")
-		rendering.Mentions = mentions(args.Names)
+		rendering.Subject = formatNames(args.Names, ", ")
+		rendering.Mentions = listMentions(args.Names)
 	}
 	return rendering
 }
@@ -185,7 +185,7 @@ func broadcast(ctx context.Context, manager Manager, message string) (string, er
 	return "queued for " + strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1], nil
 }
 
-func startSubject(args Args) string {
+func formatStartSubject(args Args) string {
 	if len(args.Subagents) == 1 {
 		if args.Subagents[0].Model != "" {
 			return "subagent · " + args.Subagents[0].Model
@@ -196,13 +196,13 @@ func startSubject(args Args) string {
 	if len(args.Subagents) == 0 {
 		return subject
 	}
-	if selections := groupedSelections(args.Subagents); len(selections) > 0 {
+	if selections := groupSelections(args.Subagents); len(selections) > 0 {
 		subject += " · " + strings.Join(selections, ", ")
 	}
 	return subject
 }
 
-func groupedSelections(tasks []Task) []string {
+func groupSelections(tasks []Task) []string {
 	var models []string
 	counts := map[string]int{}
 	for _, task := range tasks {
@@ -225,17 +225,17 @@ func groupedSelections(tasks []Task) []string {
 	return selections
 }
 
-func everyOrAll(names []string, separator string) string {
+func formatNames(names []string, separator string) string {
 	if len(names) == 0 {
 		return "all"
 	}
 	return strings.Join(names, separator)
 }
 
-func mentions(names []string) []string {
+func listMentions(names []string) []string {
 	var mentionNames []string
 	for _, name := range names {
-		mentionNames = append(mentionNames, Mention(name))
+		mentionNames = append(mentionNames, FormatMention(name))
 	}
 	return mentionNames
 }

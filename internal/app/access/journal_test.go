@@ -16,7 +16,7 @@ func TestLastRecordedSkipsOtherKindsAndMalformedValues(t *testing.T) {
 		{Kind: "access", Text: "3"},
 	}
 
-	value, found := LastRecorded(events, "access", func(event agent.Event) (int, error) {
+	value, found := FindLastRecorded(events, "access", func(event agent.Event) (int, error) {
 		value, err := strconv.Atoi(event.Text)
 		if err != nil {
 			return 0, errors.New("malformed")
@@ -29,7 +29,7 @@ func TestLastRecordedSkipsOtherKindsAndMalformedValues(t *testing.T) {
 }
 
 func TestLastRecordedReportsNoDecodableValue(t *testing.T) {
-	value, found := LastRecorded([]agent.Event{{Kind: "access", Text: "broken"}}, "access", func(agent.Event) (int, error) {
+	value, found := FindLastRecorded([]agent.Event{{Kind: "access", Text: "broken"}}, "access", func(agent.Event) (int, error) {
 		return 0, errors.New("malformed")
 	})
 	if found || value != 0 {

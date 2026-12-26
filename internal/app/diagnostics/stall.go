@@ -117,10 +117,10 @@ func (self *Watchdog) capture() {
 		return
 	}
 
-	self.stacks = allStacks()
+	self.stacks = captureAllStacks()
 }
 
-func allStacks() []byte {
+func captureAllStacks() []byte {
 	buffer := make([]byte, stackBytes)
 	for {
 		length := runtime.Stack(buffer, true)
@@ -141,12 +141,12 @@ func (self *Watchdog) write(work string, took time.Duration, stacks []byte) {
 
 	writeEntry(self.sessionDirectory, StallDirectoryName, endedAt, ".txt", entry)
 
-	if snapshot := self.traceSnapshot(); snapshot != nil {
+	if snapshot := self.captureTraceSnapshot(); snapshot != nil {
 		writeEntry(self.sessionDirectory, StallDirectoryName, endedAt, ".trace", snapshot)
 	}
 }
 
-func (self *Watchdog) traceSnapshot() []byte {
+func (self *Watchdog) captureTraceSnapshot() []byte {
 	if self.recorder == nil || !self.recorder.Enabled() {
 		return nil
 	}

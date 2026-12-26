@@ -44,7 +44,7 @@ func (self *Terminal) Begin(mode caps.Set) func() {
 	}
 
 	self.isBegun = true
-	restoreTitle := self.title.Begin(self.titleText())
+	restoreTitle := self.title.Begin(self.formatTitleText())
 
 	return func() {
 		self.isBegun = false
@@ -69,11 +69,11 @@ func (self *Terminal) SetSessionTitle(sessionTitle string) {
 
 func (self *Terminal) refreshTitle() {
 	if self.title != nil && self.isBegun {
-		self.title.Set(self.titleText())
+		self.title.Set(self.formatTitleText())
 	}
 }
 
-func (self *Terminal) titleText() string {
+func (self *Terminal) formatTitleText() string {
 	subject := self.workspaceName
 	if self.sessionTitle != "" {
 		subject = self.sessionTitle

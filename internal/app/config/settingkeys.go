@@ -23,17 +23,17 @@ var (
 	tomlUnmarshalerType = reflect.TypeFor[toml.Unmarshaler]()
 )
 
-func (self Config) SettingKeys() []SettingKey {
+func (self Config) ListSettingKeys() []SettingKey {
 	var keys []SettingKey
 	configValue := reflect.ValueOf(self)
 	for index := range configValue.NumField() {
-		name, isSetting := settingName(configValue.Type().Field(index))
+		name, isSetting := resolveSettingName(configValue.Type().Field(index))
 		if !isSetting || name == versionSetting || name == toolsSetting {
 			continue
 		}
 		keys = append(keys, settingKeysOf(name, configValue.Field(index))...)
 	}
-	keys = append(keys, self.toolSettingKeys()...)
+	keys = append(keys, self.listToolSettingKeys()...)
 
 	slices.SortFunc(keys, func(first SettingKey, second SettingKey) int {
 		return strings.Compare(first.Name, second.Name)
@@ -41,7 +41,7 @@ func (self Config) SettingKeys() []SettingKey {
 	return keys
 }
 
-func (self Config) toolSettingKeys() []SettingKey {
+func (self Config) listToolSettingKeys() []SettingKey {
 	var keys []SettingKey
 	for _, bashOnly := range bashOnlySettings {
 		keys = append(keys, SettingKey{Name: toolsSetting + ".bash." + bashOnly})
@@ -66,7 +66,7 @@ func (self Config) toolSettingKeys() []SettingKey {
 	return keys
 }
 
-func settingName(field reflect.StructField) (string, bool) {
+func resolveSettingName(field reflect.StructField) (string, bool) {
 	if !field.IsExported() {
 		return "", false
 	}
@@ -75,9 +75,9 @@ func settingName(field reflect.StructField) (string, bool) {
 }
 
 func settingKeysOf(name string, value reflect.Value) []SettingKey {
-	value = settingValue(value)
+	value = dereference(value)
 	if !value.IsValid() || isSettingLeaf(value.Type()) {
-		return []SettingKey{leafSettingKey(name, value)}
+		return []SettingKey{buildLeafSettingKey(name, value)}
 	}
 
 	var keys []SettingKey
@@ -96,14 +96,14 @@ func settingKeysOf(name string, value reflect.Value) []SettingKey {
 			keys = append(keys, settingKeysOf(name, value.Field(index))...)
 			continue
 		}
-		if fieldName, isSetting := settingName(field); isSetting {
+		if fieldName, isSetting := resolveSettingName(field); isSetting {
 			keys = append(keys, settingKeysOf(name+"."+fieldName, value.Field(index))...)
 		}
 	}
 	return keys
 }
 
-func settingValue(value reflect.Value) reflect.Value {
+func dereference(value reflect.Value) reflect.Value {
 	for value.IsValid() && (value.Kind() == reflect.Pointer || value.Kind() == reflect.Interface) {
 		if !value.IsNil() {
 			value = value.Elem()
@@ -128,7 +128,7 @@ func isSettingLeaf(valueType reflect.Type) bool {
 	return valueType.Kind() != reflect.Struct
 }
 
-func leafSettingKey(name string, value reflect.Value) SettingKey {
+func buildLeafSettingKey(name string, value reflect.Value) SettingKey {
 	key := SettingKey{Name: name}
 	if !value.IsValid() {
 		return key

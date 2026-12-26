@@ -85,7 +85,7 @@ type Limit struct {
 	Severity         string  `json:"severity"`
 }
 
-func (self Snapshot) MeasuredTime() (time.Time, bool) {
+func (self Snapshot) ParseMeasuredTime() (time.Time, bool) {
 	if self.MeasuredAt == "" {
 		return time.Time{}, false
 	}
@@ -98,7 +98,7 @@ func (self Snapshot) MeasuredTime() (time.Time, bool) {
 	return measuredAt, true
 }
 
-func (self Limit) ResetTime() (time.Time, bool) {
+func (self Limit) ParseResetTime() (time.Time, bool) {
 	if self.ResetsAt == nil {
 		return time.Time{}, false
 	}
@@ -111,8 +111,8 @@ func (self Limit) ResetTime() (time.Time, bool) {
 	return resetsAt, true
 }
 
-func (self Snapshot) FreshnessAt(age time.Duration) string {
-	return FreshnessWithin(
+func (self Snapshot) ResolveFreshness(age time.Duration) string {
+	return ClassifyFreshness(
 		age,
 		time.Duration(self.FreshWithinSeconds)*time.Second,
 		time.Duration(self.StaleAfterSeconds)*time.Second,
@@ -120,7 +120,7 @@ func (self Snapshot) FreshnessAt(age time.Duration) string {
 	)
 }
 
-func FreshnessWithin(
+func ClassifyFreshness(
 	age time.Duration, freshWithin time.Duration, staleAfter time.Duration, isSelfRefreshing bool,
 ) string {
 	switch {
@@ -135,16 +135,16 @@ func FreshnessWithin(
 	}
 }
 
-func FreshWithin(refreshAfter time.Duration) time.Duration {
+func CalculateFreshWindow(refreshAfter time.Duration) time.Duration {
 	return refreshAfter + freshBuffer
 }
 
-func StaleAfter(refreshAfter time.Duration) time.Duration {
+func CalculateStaleWindow(refreshAfter time.Duration) time.Duration {
 	return staleFactor * refreshAfter
 }
 
-func (self Limit) StateAt(now time.Time) string {
-	if resetsAt, hasReset := self.ResetTime(); hasReset && !resetsAt.After(now) {
+func (self Limit) ResolveState(now time.Time) string {
+	if resetsAt, hasReset := self.ParseResetTime(); hasReset && !resetsAt.After(now) {
 		return StateStale
 	}
 
@@ -180,7 +180,7 @@ func buildSnapshot(
 
 		snapshot.MeasuredAt = outcome.measuredAt.UTC().Format(time.RFC3339)
 		snapshot.AgeSeconds = &ageSeconds
-		snapshot.Freshness = snapshot.FreshnessAt(age)
+		snapshot.Freshness = snapshot.ResolveFreshness(age)
 	}
 
 	snapshot.Limits = buildLimits(outcome.windows, outcome.measuredAt, now)
@@ -202,7 +202,7 @@ func buildLimits(windows []agent.UsageWindow, measuredAt time.Time, now time.Tim
 
 	slices.SortStableFunc(windows, func(left agent.UsageWindow, right agent.UsageWindow) int {
 		return cmp.Or(
-			cmp.Compare(scopeOrder(left), scopeOrder(right)),
+			cmp.Compare(rankScope(left), rankScope(right)),
 			cmp.Compare(left.Scope, right.Scope),
 			cmp.Compare(left.Duration, right.Duration),
 		)
@@ -222,9 +222,9 @@ func buildLimits(windows []agent.UsageWindow, measuredAt time.Time, now time.Tim
 
 func buildLimit(window agent.UsageWindow, measuredAt time.Time, now time.Time) Limit {
 	limit := Limit{
-		ID:            limitID(window),
-		Label:         WindowLabel(window),
-		ShortLabel:    shortLabel(window),
+		ID:            formatLimitID(window),
+		Label:         FormatWindowLabel(window),
+		ShortLabel:    formatShortLabel(window),
 		Scope:         window.Scope,
 		WindowSeconds: int(window.Duration.Seconds()),
 		UsedPercent:   int(window.Percent + 0.5),
@@ -240,16 +240,16 @@ func buildLimit(window agent.UsageWindow, measuredAt time.Time, now time.Time) L
 		remainingSeconds := max(0, int(window.ResetsAt.Sub(now).Seconds()))
 		limit.RemainingSeconds = &remainingSeconds
 
-		expectedPercent := ExpectedPercent(window, measuredAt)
+		expectedPercent := CalculateExpectedPercent(window, measuredAt)
 		paceDelta := limit.UsedPercent - expectedPercent
 
 		limit.ExpectedPercent = &expectedPercent
 		limit.PaceDelta = &paceDelta
-		limit.Severity = severity(ClassifyPace(limit.UsedPercent, expectedPercent))
+		limit.Severity = getSeverity(ClassifyPace(limit.UsedPercent, expectedPercent))
 	}
 
 	limit.IsLimited = window.IsLimited
-	limit.State = limit.StateAt(now)
+	limit.State = limit.ResolveState(now)
 	if limit.State == StateLimited {
 		limit.Severity = SeverityError
 	}
@@ -257,27 +257,27 @@ func buildLimit(window agent.UsageWindow, measuredAt time.Time, now time.Time) L
 	return limit
 }
 
-func limitID(window agent.UsageWindow) string {
+func formatLimitID(window agent.UsageWindow) string {
 	if window.Scope == "" {
-		return DurationLabel(window.Duration)
+		return FormatDurationLabel(window.Duration)
 	}
 
-	return "scope/" + window.Scope + "/" + DurationLabel(window.Duration)
+	return "scope/" + window.Scope + "/" + FormatDurationLabel(window.Duration)
 }
 
-func shortLabel(window agent.UsageWindow) string {
+func formatShortLabel(window agent.UsageWindow) string {
 	if window.Scope == "" {
-		return ShortWindowLabel(window.Duration)
+		return FormatShortWindowLabel(window.Duration)
 	}
 
-	return ScopeLabel(window.Scope) + " " + ShortWindowLabel(window.Duration)
+	return FormatScopeLabel(window.Scope) + " " + FormatShortWindowLabel(window.Duration)
 }
 
 func isUnspentScope(window agent.UsageWindow) bool {
 	return window.Scope != "" && window.Percent < 1
 }
 
-func scopeOrder(window agent.UsageWindow) int {
+func rankScope(window agent.UsageWindow) int {
 	if window.Scope == "" {
 		return 0
 	}

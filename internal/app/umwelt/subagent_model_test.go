@@ -48,7 +48,7 @@ func TestASubagentModelReadsLikeTheModelSegment(t *testing.T) {
 		},
 		{"no model at all", subagents.ChildModel{Label: "explorer"}, "explorer"},
 	} {
-		if got := style.Plain(childModelLabel(test.childModel)); got != test.want {
+		if got := style.Strip(formatChildModelLabel(test.childModel)); got != test.want {
 			t.Errorf("%s reads %q, want %q", test.label, got, test.want)
 		}
 	}

@@ -73,7 +73,7 @@ func TestEveryRedirectInTheScriptNamesARuleThatExists(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	named := func(key string) {
+	requireRule := func(key string) {
 		if _, isKnown := loaded.rules[key]; !isKnown {
 			t.Errorf("the script sends a reply to %q, which it never defines", key)
 		}
@@ -81,16 +81,16 @@ func TestEveryRedirectInTheScriptNamesARuleThatExists(t *testing.T) {
 
 	for _, found := range loaded.rules {
 		if found.redirect != "" {
-			named(found.redirect)
+			requireRule(found.redirect)
 		}
 
 		for _, candidate := range found.transforms {
 			for _, picked := range candidate.reassemblies {
 				if picked.redirect != "" {
-					named(picked.redirect)
+					requireRule(picked.redirect)
 				}
 				if picked.rewriteKey != "" {
-					named(picked.rewriteKey)
+					requireRule(picked.rewriteKey)
 				}
 			}
 		}
@@ -158,7 +158,7 @@ func TestTheDoctorHashesAWordTheWayWeizenbaumSaidItDid(t *testing.T) {
 	}
 
 	for word, want := range tests {
-		if got := hash(lastChunkAsBCD(word), memoryBits); got != want {
+		if got := hash(encodeLastChunkAsBCD(word), memoryBits); got != want {
 			t.Errorf("%s hashed to %d, want %d", word, got, want)
 		}
 	}

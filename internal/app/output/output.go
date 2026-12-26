@@ -103,7 +103,7 @@ func (self *Screen) SetGrouping(grouping Grouping) bool {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
-	isChanged := !self.grouping.Equal(grouping)
+	isChanged := !self.grouping.Equals(grouping)
 	self.grouping = grouping
 	return isChanged
 }
@@ -120,11 +120,11 @@ func (self *Screen) IsTerminal() bool {
 	return self.isTerminal
 }
 
-func (self *Screen) PictureCache() *graphics.Cache {
+func (self *Screen) GetPictureCache() *graphics.Cache {
 	return self.pictures
 }
 
-func (self *Screen) LinkRoots() link.Roots {
+func (self *Screen) GetLinkRoots() link.Roots {
 	return self.linkRoots
 }
 
@@ -133,19 +133,19 @@ func (self *Screen) LinkPathsUnder(roots link.Roots) *Screen {
 	return self
 }
 
-func (self *Screen) Line(text string) {
-	self.line(text, false, NoticeGroup)
+func (self *Screen) DrawLine(text string) {
+	self.drawLine(text, false, NoticeGroup)
 }
 
-func (self *Screen) PanelLine(text string) {
-	self.line(text, false, PanelGroup)
+func (self *Screen) DrawPanelLine(text string) {
+	self.drawLine(text, false, PanelGroup)
 }
 
-func (self *Screen) MarkedPanelLine(text string) {
-	self.line(text, true, PanelGroup)
+func (self *Screen) DrawMarkedPanelLine(text string) {
+	self.drawLine(text, true, PanelGroup)
 }
 
-func (self *Screen) Blank() {
+func (self *Screen) RequestBlank() {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -156,7 +156,7 @@ func (self *Screen) Blank() {
 	self.isBlankOwed = self.hasPrinted
 }
 
-func (self *Screen) TopPad() {
+func (self *Screen) PadTop() {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -164,8 +164,8 @@ func (self *Screen) TopPad() {
 		return
 	}
 
-	self.newline()
-	self.changed()
+	self.breakLine()
+	self.requestPaint()
 }
 
 func (self *Screen) End() {
@@ -175,21 +175,21 @@ func (self *Screen) End() {
 	self.seal()
 
 	if self.isMidLine {
-		self.newline()
+		self.breakLine()
 		self.isMidLine = false
 	}
 
-	self.changed()
+	self.requestPaint()
 }
 
-func (self *Screen) ToolRow(block Block) {
+func (self *Screen) DrawToolRow(block Block) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
 	self.add(block, ToolGroup)
 }
 
-func (self *Screen) line(text string, isMarked bool, group Group) {
+func (self *Screen) drawLine(text string, isMarked bool, group Group) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -204,7 +204,7 @@ func (self *Screen) line(text string, isMarked bool, group Group) {
 func (self *Screen) add(block Block, group Group) {
 	if len(self.blocks) > 0 {
 		self.blocks = append(self.blocks, groupedBlock{Block: block, group: group})
-		self.changed()
+		self.requestPaint()
 
 		return
 	}
@@ -213,11 +213,11 @@ func (self *Screen) add(block Block, group Group) {
 	self.makeRoomFor(group)
 
 	if self.isMidLine {
-		self.newline()
+		self.breakLine()
 	}
 
-	self.write(strings.Join(block.Rows(self.columns), "\n"))
-	self.changed()
+	self.write(strings.Join(block.RenderRows(self.columns), "\n"))
+	self.requestPaint()
 }
 
 func (self *Screen) measureTerminal() {
@@ -232,7 +232,7 @@ func (self *Screen) measureTerminal() {
 	}
 }
 
-func (self *Screen) newline() {
+func (self *Screen) breakLine() {
 	self.emit("\n")
 }
 
@@ -253,7 +253,7 @@ func (self *Screen) emit(text string) {
 	self.count(text)
 
 	if !self.canRepaint {
-		self.raw(fittedText)
+		self.emitRaw(fittedText)
 		return
 	}
 
@@ -316,7 +316,7 @@ func (self *Screen) writeRowsAtOnce(rows []width.ScreenRow, texts []string) {
 	self.hasPrinted = true
 	self.advance(joinedText.String())
 	self.count(joinedText.String())
-	self.raw(fittedText.String())
+	self.emitRaw(fittedText.String())
 }
 
 const apart = 2
@@ -334,7 +334,7 @@ func (self *Screen) openPendingLine() {
 		self.isBlankOwed = false
 
 		for self.trailingNewlines < apart {
-			self.newline()
+			self.breakLine()
 		}
 	}
 }
@@ -351,7 +351,7 @@ func (self *Screen) advance(text string) {
 }
 
 func (self *Screen) count(styledText string) {
-	text := style.Plain(styledText)
+	text := style.Strip(styledText)
 	trailingNewlines := len(text) - len(strings.TrimRight(text, "\n"))
 
 	if trailingNewlines == len(text) {
@@ -370,7 +370,7 @@ func (self *Screen) linkifyScrollback(text string) string {
 	return link.Render(text, self.linkRoots.WithoutScratch())
 }
 
-func (self *Screen) raw(text string) {
+func (self *Screen) emitRaw(text string) {
 	if self.nestedUpdates > 0 {
 		self.synchronisedBytes.WriteString(text)
 		return

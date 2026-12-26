@@ -34,11 +34,11 @@ func addedWidth(drawn string) int {
 		return 0
 	}
 
-	texts := strings.Split(drawn, segmentSeparator())
-	added := (len(texts) - 1) * style.Width(segmentSeparator())
+	texts := strings.Split(drawn, getSegmentSeparator())
+	added := (len(texts) - 1) * style.MeasureWidth(getSegmentSeparator())
 
 	for _, text := range texts {
-		added += style.Width(text)
+		added += style.MeasureWidth(text)
 	}
 
 	return added
@@ -103,7 +103,7 @@ func requireEverySegmentFits(t *testing.T, layout segment.Layout, ladders [][]st
 
 	drawn := drawBarWithin(layout, room)
 
-	if width := style.Width(drawn); width > room {
+	if width := style.MeasureWidth(drawn); width > room {
 		t.Fatalf("%d cells drew %q, %d cells wide", room, drawn, width)
 	}
 
@@ -111,7 +111,7 @@ func requireEverySegmentFits(t *testing.T, layout segment.Layout, ladders [][]st
 		t.Fatalf("drawing twice in %d cells gave %q and then %q", room, drawn, again)
 	}
 
-	for text := range strings.SplitSeq(drawn, segmentSeparator()) {
+	for text := range strings.SplitSeq(drawn, getSegmentSeparator()) {
 		if text == "" {
 			continue
 		}
@@ -123,7 +123,7 @@ func requireEverySegmentFits(t *testing.T, layout segment.Layout, ladders [][]st
 		}
 	}
 
-	whole := newFittingPosition(layout[segment.TopLeft], segment.Context{}).text()
+	whole := newFittingPosition(layout[segment.TopLeft], segment.Context{}).joinText()
 	if room >= addedWidth(whole) && drawn != whole {
 		t.Fatalf("%d cells hold the whole bar %q, but drew %q", room, whole, drawn)
 	}

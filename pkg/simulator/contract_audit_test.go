@@ -40,13 +40,13 @@ func TestRequestsReturnsIndependentHistory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	first := endpoint.Requests()
+	first := endpoint.GetRequests()
 	if len(first) != 1 || len(first[0].Input) == 0 {
 		t.Fatalf("unexpected request: %+v", first)
 	}
 	original := first[0].Input[0].Content
 	first[0].Input[0].Content = "modified by caller"
-	if got := endpoint.Requests()[0].Input[0].Content; got != original {
+	if got := endpoint.GetRequests()[0].Input[0].Content; got != original {
 		t.Fatalf("caller changed endpoint history: %q", got)
 	}
 }

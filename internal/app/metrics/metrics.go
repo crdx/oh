@@ -39,7 +39,7 @@ func (self *Tracker) FollowContextWindow(ctx context.Context, reporter agent.Con
 
 	go func() {
 		for {
-			tokens, err := reporter.ContextWindow(ctx)
+			tokens, err := reporter.FetchContextWindow(ctx)
 			if err != nil {
 				tokens = 0
 			}
@@ -80,7 +80,7 @@ func (self *Tracker) Record(event agent.Event) {
 	self.accumulate(event)
 }
 
-func (self *Tracker) CacheUsage() (int, int) {
+func (self *Tracker) GetCacheUsage() (int, int) {
 	return self.cacheReadTokens, self.cacheAskedTokens
 }
 
@@ -115,11 +115,11 @@ func (self *Tracker) Restore(events []agent.Event, turns []session.TurnSummary) 
 	}
 }
 
-func (self *Tracker) TurnCount() int {
+func (self *Tracker) GetTurnCount() int {
 	return self.turnsTaken
 }
 
-func (self *Tracker) ContextUsage() (int, int) {
+func (self *Tracker) GetContextUsage() (int, int) {
 	return self.inputTokens, self.contextWindowTokens
 }
 

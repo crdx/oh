@@ -63,7 +63,7 @@ func renderText(root *html.Node) string {
 
 func renderTextNode(output *textwriter.Writer, node *html.Node) {
 	if node.Type == html.TextNode {
-		output.Text(node.Data)
+		output.WriteText(node.Data)
 		return
 	}
 	if node.Type != html.ElementNode && node.Type != html.DocumentNode {
@@ -71,18 +71,18 @@ func renderTextNode(output *textwriter.Writer, node *html.Node) {
 	}
 
 	if node.Data == "br" {
-		output.Newlines(1)
+		output.WriteNewlines(1)
 		return
 	}
 	isBlock := isBlockElement(node.Data)
 	if isBlock {
-		output.Newlines(1)
+		output.WriteNewlines(1)
 	}
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		renderTextNode(output, child)
 	}
 	if isBlock {
-		output.Newlines(1)
+		output.WriteNewlines(1)
 	}
 }
 

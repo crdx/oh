@@ -24,12 +24,12 @@ func seenModelsPath() string {
 	return filepath.Join(os.Getenv("XDG_STATE_HOME"), "seen_models.json")
 }
 
-func chosenAnthropicModel(model string) (Choice, error) {
-	return Chosen(Choices(modelCachePath()), seenModelsPath(), anthropicProvider, model)
+func findAnthropicModel(model string) (Choice, error) {
+	return FindChoice(ListChoices(modelCachePath()), seenModelsPath(), anthropicProvider, model)
 }
 
 func parseModelSelection(writtenSelection string) (string, string, string, error) {
-	selection, err := ParseSelection(Choices(modelCachePath()), writtenSelection, Defaults{})
+	selection, err := ParseSelection(ListChoices(modelCachePath()), writtenSelection, Defaults{})
 
 	return selection.Provider, selection.Model, selection.Effort, err
 }

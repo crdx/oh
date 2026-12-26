@@ -69,10 +69,10 @@ func TestTranscriptOmitsReasoningEntirely(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{Kind: agent.ModelReasoningEvent, Text: "First. Second?\nThird!"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{Kind: agent.ModelReasoningEvent, Text: "First. Second?\nThird!"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(5, 6), agent.Event{Kind: agent.ModelMessageEvent, Text: "answer"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{Kind: agent.ModelMessageEvent, Text: "answer"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -99,17 +99,17 @@ func TestTranscriptOmitsUnchangedEnvironmentBaselines(t *testing.T) {
 		t.Fatal(err)
 	}
 	conditionState := conditions.Conditions{Interactive: true}
-	conditionEvent, err := conditions.ChangeEvent(conditionState, conditionState)
+	conditionEvent, err := conditions.BuildChangeEvent(conditionState, conditionState)
 	if err != nil {
 		t.Fatal(err)
 	}
 	environmentState := environment.Snapshot{PortHostname: "session.test"}
-	environmentEvent, err := environment.ChangeEvent(environmentState, environmentState)
+	environmentEvent, err := environment.BuildChangeEvent(environmentState, environmentState)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, event := range []agent.Event{conditionEvent, environmentEvent} {
-		if err := recorder.Event(time.Unix(3, 4), event); err != nil {
+		if err := recorder.RecordEvent(time.Unix(3, 4), event); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -133,7 +133,7 @@ func TestTranscriptRoundsShortElapsedTimesToTenths(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(startedAt.Add(50*time.Millisecond), agent.Event{Kind: agent.ModelMessageEvent, Text: "answer"}); err != nil {
+	if err := recorder.RecordEvent(startedAt.Add(50*time.Millisecond), agent.Event{Kind: agent.ModelMessageEvent, Text: "answer"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -163,10 +163,10 @@ func TestTranscriptLogsACallAndItsResultOnOneLine(t *testing.T) {
 		Subject:   "ls",
 		Emphasis:  tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
 	}
-	if err := recorder.Event(time.Unix(3, 4), request); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), request); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(5, 6), agent.Event{
+	if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{
 		Kind:   agent.ToolCallResultEvent,
 		ID:     "call-1",
 		Name:   "bash",
@@ -184,7 +184,7 @@ func TestTranscriptLogsACallAndItsResultOnOneLine(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(7, 8), agent.Event{Kind: agent.ModelMessageEvent, Text: "done"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(7, 8), agent.Event{Kind: agent.ModelMessageEvent, Text: "done"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -218,10 +218,10 @@ func TestTranscriptNamesTheActionOfACallThatTakesOne(t *testing.T) {
 		Arguments: `{"action":"send","message":"hello"}`,
 		Subject:   "all",
 	}
-	if err := recorder.Event(time.Unix(3, 4), request); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), request); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(5, 6), agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "subagent", Status: agent.ErrorStatus}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "subagent", Status: agent.ErrorStatus}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -243,13 +243,13 @@ func TestTranscriptDoesNotAttributeToolCallsToTheUser(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{Kind: agent.UserMessageEvent, Text: "check the web"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{Kind: agent.UserMessageEvent, Text: "check the web"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(5, 6), agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "lookup"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "lookup"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(7, 8), agent.Event{
+	if err := recorder.RecordEvent(time.Unix(7, 8), agent.Event{
 		Kind:   agent.ToolCallResultEvent,
 		ID:     "call-1",
 		Name:   "lookup",
@@ -257,7 +257,7 @@ func TestTranscriptDoesNotAttributeToolCallsToTheUser(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(9, 10), agent.Event{Kind: agent.ModelMessageEvent, Text: "done"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(9, 10), agent.Event{Kind: agent.ModelMessageEvent, Text: "done"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -288,12 +288,12 @@ func TestTranscriptLogsSeveralCallsInOneFencedBlock(t *testing.T) {
 			Name:    "read",
 			Subject: id + ".go",
 		}
-		if err := recorder.Event(time.Unix(3, 4), request); err != nil {
+		if err := recorder.RecordEvent(time.Unix(3, 4), request); err != nil {
 			t.Fatal(err)
 		}
 	}
 	for _, id := range []string{"call-1", "call-2"} {
-		if err := recorder.Event(time.Unix(5, 6), agent.Event{
+		if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{
 			Kind:   agent.ToolCallResultEvent,
 			ID:     id,
 			Name:   "read",
@@ -326,7 +326,7 @@ func TestTranscriptFallsBackToTheArgumentsOfAnUnrenderedCall(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{
 		Kind:      agent.ToolCallRequestEvent,
 		ID:        "call-1",
 		Name:      "summon",
@@ -363,7 +363,7 @@ func TestTranscriptCollapsesAndTruncatesALongSubject(t *testing.T) {
 		Name:    "bash",
 		Subject: "for line in\n  one\n  two\ndo\n  " + strings.Repeat("echo hi; ", 20) + "\ndone",
 	}
-	if err := recorder.Event(time.Unix(3, 4), request); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), request); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -392,10 +392,10 @@ func TestTranscriptLogsACallWithNoSubject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "ls"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "ls"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(5, 6), agent.Event{
+	if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{
 		Kind:   agent.ToolCallResultEvent,
 		ID:     "call-1",
 		Name:   "ls",
@@ -422,7 +422,7 @@ func TestTranscriptLogsAResultWithoutAMatchingCallInTheSameRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{
 		Kind:   agent.ToolCallResultEvent,
 		ID:     "call-1",
 		Name:   "read",
@@ -450,10 +450,10 @@ func TestTranscriptWritesMessagesAsMarkdownRatherThanFencingThem(t *testing.T) {
 		t.Fatal(err)
 	}
 	content := "**bold**, a [link](https://example.com), and:\n\n```go\nfunc main() {}\n```"
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{Kind: agent.UserMessageEvent, Text: "please explain"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{Kind: agent.UserMessageEvent, Text: "please explain"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(5, 6), agent.Event{Kind: agent.ModelMessageEvent, Text: content}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{Kind: agent.ModelMessageEvent, Text: content}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -497,7 +497,7 @@ func TestTranscriptLetsUserTextCollideWithMarkdownSyntax(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := recorder.Event(time.Unix(3, 4), agent.Event{Kind: agent.UserMessageEvent, Text: test.text}); err != nil {
+			if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{Kind: agent.UserMessageEvent, Text: test.text}); err != nil {
 				t.Fatal(err)
 			}
 			if err := recorder.Close(); err != nil {
@@ -537,10 +537,10 @@ func TestTranscriptFencesAWholeMessageThatWouldOtherwiseSwallowWhatFollows(t *te
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := recorder.Event(time.Unix(3, 4), agent.Event{Kind: agent.ModelMessageEvent, Text: text}); err != nil {
+			if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{Kind: agent.ModelMessageEvent, Text: text}); err != nil {
 				t.Fatal(err)
 			}
-			if err := recorder.Event(time.Unix(5, 6), agent.Event{Kind: agent.UserMessageEvent, Text: "canary reply"}); err != nil {
+			if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{Kind: agent.UserMessageEvent, Text: "canary reply"}); err != nil {
 				t.Fatal(err)
 			}
 			if err := recorder.Close(); err != nil {
@@ -565,13 +565,13 @@ func TestTranscriptFencesAWholeUserMessageThatWouldOtherwiseSwallowWhatFollows(t
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{
 		Kind: agent.UserMessageEvent,
 		Text: "does this look right:\n```go\nfunc broken() {",
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(5, 6), agent.Event{Kind: agent.ModelMessageEvent, Text: "canary reply"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{Kind: agent.ModelMessageEvent, Text: "canary reply"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -605,7 +605,7 @@ func TestTranscriptLeavesASelfContainedMessageAlone(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := recorder.Event(time.Unix(3, 4), agent.Event{Kind: agent.ModelMessageEvent, Text: content}); err != nil {
+			if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{Kind: agent.ModelMessageEvent, Text: content}); err != nil {
 				t.Fatal(err)
 			}
 			if err := recorder.Close(); err != nil {
@@ -653,10 +653,10 @@ func FuzzTranscriptMessageNeverSwallowsWhatFollows(f *testing.F) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := recorder.Event(time.Unix(3, 4), agent.Event{Kind: agent.UserMessageEvent, Text: text}); err != nil {
+		if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{Kind: agent.UserMessageEvent, Text: text}); err != nil {
 			t.Fatal(err)
 		}
-		if err := recorder.Event(time.Unix(5, 6), agent.Event{Kind: agent.ModelMessageEvent, Text: "canary reply"}); err != nil {
+		if err := recorder.RecordEvent(time.Unix(5, 6), agent.Event{Kind: agent.ModelMessageEvent, Text: "canary reply"}); err != nil {
 			t.Fatal(err)
 		}
 		if err := recorder.Close(); err != nil {
@@ -680,7 +680,7 @@ func TestTranscriptUsesAFenceLongerThanItsContent(t *testing.T) {
 		t.Fatal(err)
 	}
 	content := "before\n````\nafter"
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{Kind: agent.FailureEvent, Text: content}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{Kind: agent.FailureEvent, Text: content}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -706,7 +706,7 @@ func TestTranscriptRetainsTurnFailures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{
 		Kind: agent.FailureEvent,
 		Text: "read: connection reset by peer",
 	}); err != nil {
@@ -736,7 +736,7 @@ func transcriptOfOneEvent(t *testing.T, event agent.Event) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), event); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), event); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -766,7 +766,7 @@ func TestTranscriptNamesWhyATurnWasInterrupted(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			written := transcriptOfOneEvent(t, interrupt.Event(test.cause))
+			written := transcriptOfOneEvent(t, interrupt.BuildEvent(test.cause))
 
 			for _, want := range []string{"## Interrupted", test.want} {
 				if !strings.Contains(written, want) {
@@ -784,7 +784,7 @@ func TestTranscriptOmitsDurableState(t *testing.T) {
 		t.Fatal(err)
 	}
 	state := json.RawMessage(`{"path":"a.txt","sha256":"abc"}`)
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{
 		Kind:  agent.StateChangeEvent,
 		ID:    "call",
 		Name:  "file_read",
@@ -824,14 +824,14 @@ func TestTranscriptRendersPathGrantEventsFromStructuredState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	event, err := pathgrant.ChangeEvent("/reference", []pathgrant.Grant{{
+	event, err := pathgrant.BuildChangeEvent("/reference", []pathgrant.Grant{{
 		Path:   "/reference",
 		Access: pathgrant.ReadAccess | pathgrant.WriteAccess,
 	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), event); err != nil {
+	if err := recorder.RecordEvent(time.Unix(3, 4), event); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -854,7 +854,7 @@ func TestTranscriptRendersPathGrantEventsFromStructuredState(t *testing.T) {
 }
 
 func TestTranscriptRecordsAPortChange(t *testing.T) {
-	event, err := portgrant.ForwardChangeEvent("127.9.9.9", 8080, []portgrant.Route{{Port: 8080}})
+	event, err := portgrant.BuildForwardChangeEvent("127.9.9.9", 8080, []portgrant.Route{{Port: 8080}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -876,15 +876,15 @@ func TestTranscriptHoldsTheHeaderApartFromWhatFollowsIt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(3, 4), agent.Event{
+	if err := recorder.RecordEvent(time.Unix(3, 4), agent.Event{
 		Kind: agent.SilentTurnEvent,
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(5, 6), caps.ModeEvent(caps.Read|caps.Shell)); err != nil {
+	if err := recorder.RecordEvent(time.Unix(5, 6), caps.BuildModeEvent(caps.Read|caps.Shell)); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(7, 8), agent.Event{Kind: agent.UserMessageEvent, Text: "hi"}); err != nil {
+	if err := recorder.RecordEvent(time.Unix(7, 8), agent.Event{Kind: agent.UserMessageEvent, Text: "hi"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {
@@ -929,7 +929,7 @@ func TestTranscriptEndsWithOneNewlineHoweverMuchWasWritten(t *testing.T) {
 				t.Fatal(err)
 			}
 			for at, event := range events {
-				if err := recorder.Event(time.Unix(int64(3+at), 0), event); err != nil {
+				if err := recorder.RecordEvent(time.Unix(int64(3+at), 0), event); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -956,12 +956,12 @@ func TestEveryNoticeSectionIsHeadedByATitleRatherThanItsKind(t *testing.T) {
 		event agent.Event
 		title string
 	}{
-		{caps.TaskStoppedByUserEvent("web"), "Task stopped"},
-		{taskrecord.EndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "web", Run: 1, State: tasks.Done}}), "Task run ended"},
-		{taskrecord.EndedWithSessionEvent([]string{"web"}), "Tasks ended with the session"},
-		{subagentrecord.AccessWithdrawnStopEvent([]string{"tame-adder"}, caps.Shell), "Subagents stopped"},
+		{caps.BuildTaskStoppedByUserEvent("web"), "Task stopped"},
+		{taskrecord.BuildEndedEvent(tasks.Conclusion{Snapshot: tasks.Snapshot{ID: "web", Run: 1, State: tasks.Done}}), "Task run ended"},
+		{taskrecord.BuildEndedWithSessionEvent([]string{"web"}), "Tasks ended with the session"},
+		{subagentrecord.BuildAccessWithdrawnStopEvent([]string{"tame-adder"}, caps.Shell), "Subagents stopped"},
 		{
-			subagentrecord.DeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder finished:", []subagentrecord.Report{
+			subagentrecord.BuildDeliveryEvent([]string{"tame-adder"}, "Subagent tame-adder finished:", []subagentrecord.Report{
 				{Name: "tame-adder", State: subagentrecord.Done, Answer: "done"},
 			}),
 			"Subagent reports",
@@ -972,7 +972,7 @@ func TestEveryNoticeSectionIsHeadedByATitleRatherThanItsKind(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := recorder.Event(time.Unix(2, 0), test.event); err != nil {
+		if err := recorder.RecordEvent(time.Unix(2, 0), test.event); err != nil {
 			t.Fatal(err)
 		}
 		if err := recorder.Close(); err != nil {
@@ -994,7 +994,7 @@ func TestTranscriptOmitsTheTaskListing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(time.Unix(2, 0), taskrecord.ListingEvent([]tasks.Snapshot{{ID: "web"}})); err != nil {
+	if err := recorder.RecordEvent(time.Unix(2, 0), taskrecord.BuildListingEvent([]tasks.Snapshot{{ID: "web"}})); err != nil {
 		t.Fatal(err)
 	}
 	if err := recorder.Close(); err != nil {

@@ -8,7 +8,7 @@ import (
 
 const pathMarkers = "./<"
 
-func pathMatches(text string) [][]int {
+func findPathMatches(text string) [][]int {
 	var matches [][]int
 
 	for begin := 0; begin < len(text); {
@@ -55,7 +55,7 @@ type memory struct {
 
 var existenceMemory memory
 
-func Remembering(draw func()) {
+func RememberDuring(draw func()) {
 	existenceMemory.begin()
 	defer existenceMemory.end()
 

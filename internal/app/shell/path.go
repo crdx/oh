@@ -22,7 +22,7 @@ type GrantList struct {
 	Paths *[]string
 }
 
-func GrantLists(paths *Paths) []GrantList {
+func GetGrantLists(paths *Paths) []GrantList {
 	return []GrantList{
 		{"read", &paths.Read},
 		{"write", &paths.Write},
@@ -34,8 +34,8 @@ func GrantLists(paths *Paths) []GrantList {
 
 func (self Paths) With(others Paths) Paths {
 	combination := clonePaths(self)
-	additions := GrantLists(&others)
-	for i, list := range GrantLists(&combination) {
+	additions := GetGrantLists(&others)
+	for i, list := range GetGrantLists(&combination) {
 		for _, path := range *additions[i].Paths {
 			if !slices.Contains(*list.Paths, path) {
 				*list.Paths = append(*list.Paths, path)
@@ -50,15 +50,15 @@ type PathGrant struct {
 	Access Access
 }
 
-func ShellPath(pathDirectories []string) string {
+func BuildShellPath(pathDirectories []string) string {
 	return strings.Join(append([]string{os.Getenv("PATH")}, pathDirectories...), string(os.PathListSeparator))
 }
 
-func HomeRelativePath(path string) (string, bool) {
+func ResolveHomeRelativePath(path string) (string, bool) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", false
 	}
 
-	return pathutil.RelativeTo(home, path)
+	return pathutil.ResolveRelativeTo(home, path)
 }

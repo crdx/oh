@@ -35,29 +35,29 @@ func New(settings Settings) segment.Factory {
 	}
 }
 
-func Label(settings Settings) string {
-	return state{settings: settings}.Ladder(segment.Context{})[0]
+func RenderLabel(settings Settings) string {
+	return state{settings: settings}.BuildLadder(segment.Context{})[0]
 }
 
 func (self state) Render(context segment.Context) string {
-	return self.Ladder(context)[0]
+	return self.BuildLadder(context)[0]
 }
 
-func (self state) Ladder(segment.Context) []string {
-	spelledName := self.badge(model.DisplayName(self.settings.Name), " ")
-	shortName := self.badge(model.ShortName(self.settings.Name), "")
+func (self state) BuildLadder(segment.Context) []string {
+	spelledName := self.renderBadge(model.BuildDisplayName(self.settings.Name), " ")
+	shortName := self.renderBadge(model.BuildShortName(self.settings.Name), "")
 
-	squares := thinkingSquares(self.settings.Effort, self.settings.EffortLevels)
+	squares := renderThinkingSquares(self.settings.Effort, self.settings.EffortLevels)
 	if squares == "" {
-		return fit.Ladder(spelledName, shortName, "")
+		return fit.BuildLadder(spelledName, shortName, "")
 	}
 
 	thinking := " " + styleThinkingSquares(squares)
 
-	return fit.Ladder(spelledName+thinking, shortName+thinking, shortName, "")
+	return fit.BuildLadder(spelledName+thinking, shortName+thinking, shortName, "")
 }
 
-func (self state) badge(name []string, gap string) string {
+func (self state) renderBadge(name []string, gap string) string {
 	badge := self.paint(name[0])
 	if len(name) > 1 {
 		badge += gap + style.Subtle(name[1])
@@ -77,7 +77,7 @@ func (self state) paint(name string) string {
 	return style.Normal(name)
 }
 
-func thinkingSquares(effort string, effortLevels []string) string {
+func renderThinkingSquares(effort string, effortLevels []string) string {
 	ladder := model.EffortOrder[1:]
 
 	if !slices.ContainsFunc(ladder, func(level string) bool { return slices.Contains(effortLevels, level) }) {

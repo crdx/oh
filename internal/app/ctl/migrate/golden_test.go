@@ -113,7 +113,7 @@ func TestGoldenAnArchivedSessionIsUnpackedMatchingTheGolden(t *testing.T) {
 			t.Errorf("expected %s to be gone, got %v", path, err)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(backupDir(directory), goldenName+archiveSuffix)); err != nil {
+	if _, err := os.Stat(filepath.Join(buildBackupDir(directory), goldenName+archiveSuffix)); err != nil {
 		t.Errorf("expected the archive to be kept, got %v", err)
 	}
 }
@@ -127,7 +127,7 @@ func TestGoldenAnArchivedSessionDryRunMatchesTheGolden(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(directory, goldenName+archiveSuffix)); err != nil {
 		t.Errorf("expected a dry run to leave the archive alone, got %v", err)
 	}
-	if _, err := os.Lstat(session.Dir(directory, goldenName)); !os.IsNotExist(err) {
+	if _, err := os.Lstat(session.BuildDir(directory, goldenName)); !os.IsNotExist(err) {
 		t.Errorf("expected a dry run to unpack nothing, got %v", err)
 	}
 }
@@ -138,7 +138,7 @@ func TestGoldenAnArchivedSessionInAnOlderFormatIsUnpackedAndMigrated(t *testing.
 
 	golden.Assert(t, "archived-outdated.txt", migration(t, directory, &inputOpts{}))
 
-	entries, err := session.Entries(directory)
+	entries, err := session.ListEntries(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +164,7 @@ func archiveWithAnOldListing(t *testing.T, directory string) {
 
 func TestGoldenAConfigMigrationMatchesTheGolden(t *testing.T) {
 	directory := goldenSessions(t)
-	storedConfig(t, `provider = "codex"
+	storeConfig(t, `provider = "codex"
 model = "gpt-5.6-sol"
 effort = "medium"
 `)
@@ -316,7 +316,7 @@ func goldenTornSession(t *testing.T, journalFormat int) string {
 	return directory
 }
 
-func storedConfig(t *testing.T, body string) {
+func storeConfig(t *testing.T, body string) {
 	t.Helper()
 
 	path := location.GetConfigFile()
@@ -357,7 +357,7 @@ const seenModelsBeforeWires = `{"version":1,"providers":{` +
 	`{"id":"gpt-6-luna","efforts":["high"],"output":128000}],` +
 	`"anthropic":[{"id":"claude-opus-5","efforts":["high"],"output":128000}]}}`
 
-func storedSeenModels(t *testing.T, body string) string {
+func storeSeenModels(t *testing.T, body string) string {
 	t.Helper()
 
 	path := location.GetSeenModelsPath()
@@ -389,19 +389,19 @@ func indentedFile(t *testing.T, path string) string {
 
 func TestGoldenSeenModelsMigrateOntoTheWiresTheyWereSpokenOver(t *testing.T) {
 	directory := goldenSessions(t)
-	path := storedSeenModels(t, seenModelsBeforeWires)
+	path := storeSeenModels(t, seenModelsBeforeWires)
 
 	golden.Assert(t, "seen-models.txt", migration(t, directory, &inputOpts{}))
 	golden.Assert(t, "seen-models.json", indentedFile(t, path))
 
-	if kept := indentedFile(t, path+".pre-v2"); kept != indentedFile(t, storedSeenModels(t, seenModelsBeforeWires)) {
+	if kept := indentedFile(t, path+".pre-v2"); kept != indentedFile(t, storeSeenModels(t, seenModelsBeforeWires)) {
 		t.Errorf("expected the copy kept aside to be the original, got %s", kept)
 	}
 }
 
 func TestGoldenSeenModelsDryRunLeavesThemAlone(t *testing.T) {
 	directory := goldenSessions(t)
-	path := storedSeenModels(t, seenModelsBeforeWires)
+	path := storeSeenModels(t, seenModelsBeforeWires)
 
 	golden.Assert(t, "seen-models-dry-run.txt", migration(t, directory, &inputOpts{DryRun: true}))
 
@@ -420,7 +420,7 @@ func TestGoldenSeenModelsDryRunLeavesThemAlone(t *testing.T) {
 func TestSeenModelsAlreadyCurrentAreLeftAlone(t *testing.T) {
 	directory := goldenSessions(t)
 	current := `{"version":2,"providers":{"opencode-go":[{"id":"qwen3.8-max","wire":"completions"}]}}`
-	path := storedSeenModels(t, current)
+	path := storeSeenModels(t, current)
 
 	if output := migration(t, directory, &inputOpts{}); strings.Contains(output, "seen models") {
 		t.Errorf("expected nothing said of current seen models, got %s", output)
@@ -437,7 +437,7 @@ func TestSeenModelsAlreadyCurrentAreLeftAlone(t *testing.T) {
 
 func TestSeenModelsFromANewerOhAdviseAnUpgrade(t *testing.T) {
 	goldenSessions(t)
-	storedSeenModels(t, `{"version":3,"providers":{}}`)
+	storeSeenModels(t, `{"version":3,"providers":{}}`)
 
 	var screen, failure strings.Builder
 	err := run(&inputOpts{}, console.Output{Screen: &screen, Failure: &failure})

@@ -12,7 +12,7 @@ const (
 	ownerPerm  = 0o700
 )
 
-func Occupied(root string) (int64, error) {
+func MeasureOccupied(root string) (int64, error) {
 	var totalBytes int64
 
 	err := filepath.WalkDir(root, func(_ string, entry fs.DirEntry, err error) error {
@@ -24,7 +24,7 @@ func Occupied(root string) (int64, error) {
 		if err != nil {
 			return skip(entry)
 		}
-		totalBytes += occupiedBytes(info)
+		totalBytes += countOccupiedBytes(info)
 
 		return nil
 	})
@@ -87,7 +87,7 @@ func skip(entry fs.DirEntry) error {
 	return nil
 }
 
-func occupiedBytes(info fs.FileInfo) int64 {
+func countOccupiedBytes(info fs.FileInfo) int64 {
 	stat, isSystem := info.Sys().(*syscall.Stat_t)
 	if !isSystem || !info.Mode().IsRegular() {
 		return 0

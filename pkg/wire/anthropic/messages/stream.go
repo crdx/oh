@@ -36,7 +36,7 @@ type block struct {
 	isDone    bool
 }
 
-func (self *block) argumentsOrEmpty() string {
+func (self *block) getArgumentsOrEmpty() string {
 	if self.arguments.Len() == 0 {
 		return emptyArguments
 	}
@@ -47,7 +47,7 @@ func (self *block) argumentsOrEmpty() string {
 func (self *block) hasObjectArguments() bool {
 	var object map[string]json.RawMessage
 
-	return json.Unmarshal([]byte(self.argumentsOrEmpty()), &object) == nil && object != nil
+	return json.Unmarshal([]byte(self.getArgumentsOrEmpty()), &object) == nil && object != nil
 }
 
 type reply struct {
@@ -65,7 +65,7 @@ type usage struct {
 	CacheCreation int `json:"cache_creation_input_tokens"`
 }
 
-func (self usage) normalised() agent.Usage {
+func (self usage) normalise() agent.Usage {
 	return agent.Usage{
 		InputTokens:  self.InputTokens + self.CacheRead + self.CacheCreation,
 		OutputTokens: self.OutputTokens,
@@ -86,11 +86,11 @@ func (self *reply) find(index int) *block {
 	return nil
 }
 
-func (self *reply) message() json.RawMessage {
+func (self *reply) buildMessage() json.RawMessage {
 	return self.assemble(true)
 }
 
-func (self *reply) prose() json.RawMessage {
+func (self *reply) buildProse() json.RawMessage {
 	return self.assemble(false)
 }
 
@@ -122,7 +122,7 @@ func (self *reply) assemble(shouldIncludeCalls bool) json.RawMessage {
 					Type:  "tool_use",
 					ID:    heldBlock.id,
 					Name:  heldBlock.name,
-					Input: json.RawMessage(heldBlock.argumentsOrEmpty()),
+					Input: json.RawMessage(heldBlock.getArgumentsOrEmpty()),
 				}))
 			}
 		}
@@ -141,7 +141,7 @@ func (self *reply) validateToolInputs() error {
 			return invalidToolInputError{
 				toolID:    heldBlock.id,
 				toolName:  heldBlock.name,
-				arguments: heldBlock.argumentsOrEmpty(),
+				arguments: heldBlock.getArgumentsOrEmpty(),
 			}
 		}
 	}
@@ -149,7 +149,7 @@ func (self *reply) validateToolInputs() error {
 	return nil
 }
 
-func (self *reply) calls(knownTools []string) []agent.ToolCall {
+func (self *reply) listCalls(knownTools []string) []agent.ToolCall {
 	var calls []agent.ToolCall
 
 	for _, heldBlock := range self.blocks {
@@ -157,7 +157,7 @@ func (self *reply) calls(knownTools []string) []agent.ToolCall {
 			calls = append(calls, agent.ToolCall{
 				ID:        heldBlock.id,
 				Name:      fromClaudeCodeName(heldBlock.name, knownTools),
-				Arguments: heldBlock.argumentsOrEmpty(),
+				Arguments: heldBlock.getArgumentsOrEmpty(),
 			})
 		}
 	}
@@ -239,7 +239,7 @@ func newStreamError(kind string, message string) *streamError {
 	return &streamError{Code: kind, Message: message}
 }
 
-func (self *streamError) Retriable() bool {
+func (self *streamError) CanRetry() bool {
 	return retriableFailures[self.Code]
 }
 
@@ -247,7 +247,7 @@ func (*streamError) RetryAfter() time.Duration {
 	return 0
 }
 
-func (self *event) failure(payload string) error {
+func (self *event) buildFailure(payload string) error {
 	if self.Error != nil && self.Error.Message != "" {
 		return newStreamError(self.Error.Type, self.Error.Message)
 	}
@@ -311,7 +311,7 @@ func (self *reply) step(payload string, yield agent.Yield) (bool, error) {
 		}
 
 	case "error":
-		return true, event.failure(payload)
+		return true, event.buildFailure(payload)
 	}
 
 	return false, nil
@@ -332,7 +332,7 @@ func (self *reply) recordUsage(usage *usage) {
 		return
 	}
 
-	normalisedUsage := usage.normalised()
+	normalisedUsage := usage.normalise()
 	if normalisedUsage.InputTokens > 0 {
 		outputTokens := self.usage.OutputTokens
 		self.usage = normalisedUsage
@@ -343,7 +343,7 @@ func (self *reply) recordUsage(usage *usage) {
 	}
 }
 
-func (self *reply) reportedUsage() *agent.Usage {
+func (self *reply) getReportedUsage() *agent.Usage {
 	if self.usage.InputTokens <= 0 {
 		return nil
 	}
@@ -411,7 +411,7 @@ func (self *reply) close(event event, yield agent.Yield) bool {
 	case heldBlock.kind == "text" && heldBlock.text.Len() > 0:
 		return !yield(agent.Output{Kind: agent.ModelMessageEvent, Done: true, AwaitUsage: true})
 	case heldBlock.kind == "thinking" && heldBlock.text.Len() > 0:
-		return !yield(agent.Output{Kind: agent.ModelReasoningEvent, Done: true, Usage: self.reportedUsage()})
+		return !yield(agent.Output{Kind: agent.ModelReasoningEvent, Done: true, Usage: self.getReportedUsage()})
 	default:
 		return false
 	}

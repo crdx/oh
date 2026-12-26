@@ -11,7 +11,7 @@ import (
 
 const injection = "before \x1b]52;c;cHduZWQ=\x07 and \x1b[2J after"
 
-func drawnBytes(t *testing.T, draw func(*Picasso)) string {
+func drawBytes(t *testing.T, draw func(*Picasso)) string {
 	t.Helper()
 
 	var screenOutput bytes.Buffer
@@ -39,13 +39,13 @@ func assertInert(t *testing.T, name string, drawn string) {
 }
 
 func TestAnAnswerCannotInstructTheTerminal(t *testing.T) {
-	assertInert(t, "a whole answer", drawnBytes(t, func(paint *Picasso) {
+	assertInert(t, "a whole answer", drawBytes(t, func(paint *Picasso) {
 		paint.DrawEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: injection})
 	}))
 }
 
 func TestAStreamedAnswerCannotInstructTheTerminal(t *testing.T) {
-	assertInert(t, "a streamed answer", drawnBytes(t, func(paint *Picasso) {
+	assertInert(t, "a streamed answer", drawBytes(t, func(paint *Picasso) {
 		for _, fragment := range strings.SplitAfter(injection, " ") {
 			paint.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: fragment})
 		}
@@ -53,13 +53,13 @@ func TestAStreamedAnswerCannotInstructTheTerminal(t *testing.T) {
 }
 
 func TestReasoningCannotInstructTheTerminal(t *testing.T) {
-	assertInert(t, "reasoning", drawnBytes(t, func(paint *Picasso) {
+	assertInert(t, "reasoning", drawBytes(t, func(paint *Picasso) {
 		paint.DrawEvent(agent.Event{Kind: agent.ModelReasoningEvent, Text: injection})
 	}))
 }
 
 func TestASubmittedMessageCannotInstructTheTerminal(t *testing.T) {
-	assertInert(t, "a submitted message", drawnBytes(t, func(paint *Picasso) {
+	assertInert(t, "a submitted message", drawBytes(t, func(paint *Picasso) {
 		paint.DrawEvent(agent.Event{Kind: agent.UserMessageEvent, Text: injection})
 	}))
 }
@@ -68,7 +68,7 @@ func TestAProvisionalDeltaRecordsWhatArrivedRatherThanWhatWasDrawn(t *testing.T)
 	paint := New(output.New(&bytes.Buffer{}), true, nil, nil, output.StreamingModeLine)
 	paint.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: injection})
 
-	if got := paint.ProvisionalDelta().Text; got != injection {
+	if got := paint.GetProvisionalDelta().Text; got != injection {
 		t.Errorf("recorded %q, want what arrived %q", got, injection)
 	}
 }

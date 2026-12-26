@@ -25,7 +25,7 @@ func TestTheHeadCarriesTheNameAndTheIdentifier(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -33,7 +33,7 @@ func TestTheHeadCarriesTheNameAndTheIdentifier(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	head, err := os.ReadFile(filepath.Join(directory, writer.Name(), "session.jsonl")) //nolint:gosec // the test's own path
+	head, err := os.ReadFile(filepath.Join(directory, writer.GetName(), "session.jsonl")) //nolint:gosec // the test's own path
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,12 +52,12 @@ func TestTheHeadCarriesTheNameAndTheIdentifier(t *testing.T) {
 		t.Fatalf("expected the first line to be the head, got %q", line.Kind)
 	}
 
-	if line.Name != writer.Name() {
-		t.Errorf("got the name %q in the head, want %q", line.Name, writer.Name())
+	if line.Name != writer.GetName() {
+		t.Errorf("got the name %q in the head, want %q", line.Name, writer.GetName())
 	}
 
-	if line.ID != writer.ID() {
-		t.Errorf("got the identifier %q in the head, want %q", line.ID, writer.ID())
+	if line.ID != writer.GetID() {
+		t.Errorf("got the identifier %q in the head, want %q", line.ID, writer.GetID())
 	}
 }
 
@@ -72,11 +72,11 @@ func TestThePersistHookRunsOnceAfterTheJournalExists(t *testing.T) {
 	calls := 0
 	writer.OnPersist(func() {
 		calls++
-		if stored, err := session.Read(directory, writer.Name()); err != nil || stored.ID != writer.ID() {
+		if stored, err := session.Read(directory, writer.GetName()); err != nil || stored.ID != writer.GetID() {
 			t.Errorf("the hook ran before the journal was ready: %+v, %v", stored, err)
 		}
 	})
-	conflictingDirectory := session.Dir(directory, writer.Name())
+	conflictingDirectory := session.BuildDir(directory, writer.GetName())
 	if err := os.Mkdir(conflictingDirectory, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +86,7 @@ func TestThePersistHookRunsOnceAfterTheJournalExists(t *testing.T) {
 	if err := os.Remove(conflictingDirectory); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.EnsurePersisted(); err != nil {
@@ -106,23 +106,23 @@ func TestMetaCarriesOnlyListingData(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "first question"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "first question"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.StateChangeEvent, Name: "file_read"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.StateChangeEvent, Name: "file_read"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.ModelMessageEvent, Text: "first answer"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: "first answer"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"large":"provider state"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"large":"provider state"}`)); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	meta, err := session.ReadMeta(directory, writer.Name())
+	meta, err := session.ReadMeta(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,7 +136,7 @@ func TestMetaCarriesOnlyListingData(t *testing.T) {
 		t.Errorf("unexpected metadata times: %+v", meta)
 	}
 
-	encoded, err := os.ReadFile(filepath.Join(directory, writer.Name(), "meta.json")) //nolint:gosec // the test's own path
+	encoded, err := os.ReadFile(filepath.Join(directory, writer.GetName(), "meta.json")) //nolint:gosec // the test's own path
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,14 +172,14 @@ func TestMalformedJournalRecordsAreReportedUnlessTheLastIsUnterminated(t *testin
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "kept"}); err != nil {
+			if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "kept"}); err != nil {
 				t.Fatal(err)
 			}
 			if err := writer.Close(); err != nil {
 				t.Fatal(err)
 			}
 
-			path := filepath.Join(directory, writer.Name(), "session.jsonl")
+			path := filepath.Join(directory, writer.GetName(), "session.jsonl")
 			journal, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0o600) //nolint:gosec // test-owned journal path
 			if err != nil {
 				t.Fatal(err)
@@ -192,7 +192,7 @@ func TestMalformedJournalRecordsAreReportedUnlessTheLastIsUnterminated(t *testin
 				t.Fatal(err)
 			}
 
-			storedSession, err := session.Read(directory, writer.Name())
+			storedSession, err := session.Read(directory, writer.GetName())
 			if test.wantFailure {
 				if err == nil || !strings.Contains(err.Error(), "malformed journal line 3") {
 					t.Fatalf("got %v, want the malformed third line reported", err)
@@ -215,10 +215,10 @@ func TestTurnCompletionIsReadBackSeparatelyFromEventsAndItems(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"role":"user"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"role":"user"}`)); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
@@ -228,7 +228,7 @@ func TestTurnCompletionIsReadBackSeparatelyFromEventsAndItems(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err := session.Read(directory, writer.Name())
+	storedSession, err := session.Read(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -249,7 +249,7 @@ func TestProviderStateCarryingThreeLargestReadableImagesCanBeListed(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(payload); err != nil {
+	if err := writer.RecordItem(payload); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
@@ -275,7 +275,7 @@ func TestSeveralMessagesCanShareOneCompletedTurn(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, message := range []string{"mode changed", "continue"} {
-		if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: message}); err != nil {
+		if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: message}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -286,7 +286,7 @@ func TestSeveralMessagesCanShareOneCompletedTurn(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err := session.Read(directory, writer.Name())
+	storedSession, err := session.Read(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -304,14 +304,14 @@ func TestAUserMessageAfterAnExtraCompletionIsStillIncomplete(t *testing.T) {
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	storedSession, err := session.Read(directory, writer.Name())
+	storedSession, err := session.Read(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -326,13 +326,13 @@ func TestAbandoningATurnDropsOnlyItsUncommittedProviderItems(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "completed"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "completed"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"turn":"completed"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"turn":"completed"}`)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{
+	if _, err := writer.RecordEvent(agent.Event{
 		Kind:  agent.ModelMessageEvent,
 		Usage: &agent.Usage{Cache: &agent.CacheUsage{ReadTokens: 10}},
 	}); err != nil {
@@ -341,13 +341,13 @@ func TestAbandoningATurnDropsOnlyItsUncommittedProviderItems(t *testing.T) {
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "abandoned"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "abandoned"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"turn":"abandoned"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"turn":"abandoned"}`)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{
+	if _, err := writer.RecordEvent(agent.Event{
 		Kind:  agent.ModelMessageEvent,
 		Usage: &agent.Usage{Cache: &agent.CacheUsage{ReadTokens: 20}},
 	}); err != nil {
@@ -360,7 +360,7 @@ func TestAbandoningATurnDropsOnlyItsUncommittedProviderItems(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err := session.Read(directory, writer.Name())
+	storedSession, err := session.Read(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -374,14 +374,14 @@ func TestAbandoningATurnDropsOnlyItsUncommittedProviderItems(t *testing.T) {
 		t.Errorf("got provider items %s", storedSession.Items)
 	}
 
-	resumed, err := session.Open(directory, writer.Name())
+	resumed, err := session.Open(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := resumed.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "resumed"}); err != nil {
+	if _, err := resumed.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "resumed"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := resumed.Item(json.RawMessage(`{"turn":"resumed"}`)); err != nil {
+	if err := resumed.RecordItem(json.RawMessage(`{"turn":"resumed"}`)); err != nil {
 		t.Fatal(err)
 	}
 	if err := resumed.CompleteTurn(session.TurnSummary{}); err != nil {
@@ -391,7 +391,7 @@ func TestAbandoningATurnDropsOnlyItsUncommittedProviderItems(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err = session.Read(directory, writer.Name())
+	storedSession, err = session.Read(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -402,7 +402,7 @@ func TestAbandoningATurnDropsOnlyItsUncommittedProviderItems(t *testing.T) {
 	if !reflect.DeepEqual(storedSession.Items, wantItems) {
 		t.Errorf("got provider items %s, want %s", storedSession.Items, wantItems)
 	}
-	if err := session.Check(directory, writer.Name()); err != nil {
+	if err := session.Check(directory, writer.GetName()); err != nil {
 		t.Errorf("recovered journal failed its check: %v", err)
 	}
 }
@@ -414,33 +414,33 @@ func TestAResumedSessionContinuesItsMeta(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "first"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "first"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	resumed, err := session.Open(directory, writer.Name())
+	resumed, err := session.Open(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
-	openedMeta := resumed.JournalMeta()
+	openedMeta := resumed.GetJournalMeta()
 	if string(openedMeta) != string(journalMeta) {
 		t.Errorf("got opened journal meta %s, want %s", openedMeta, journalMeta)
 	}
 	openedMeta[0] = '!'
-	if got := resumed.JournalMeta(); string(got) != string(journalMeta) {
+	if got := resumed.GetJournalMeta(); string(got) != string(journalMeta) {
 		t.Errorf("opened journal meta changed through its recipient: %s", got)
 	}
-	if _, err := resumed.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "second"}); err != nil {
+	if _, err := resumed.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "second"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := resumed.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	meta, err := session.ReadMeta(directory, writer.Name())
+	meta, err := session.ReadMeta(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -455,7 +455,7 @@ func TestMetadataAreNewestFirst(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := first.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "first"}); err != nil {
+	if _, err := first.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "first"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := first.Close(); err != nil {
@@ -466,7 +466,7 @@ func TestMetadataAreNewestFirst(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := second.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "second"}); err != nil {
+	if _, err := second.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "second"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := second.Close(); err != nil {
@@ -477,7 +477,7 @@ func TestMetadataAreNewestFirst(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(metadata) != 2 || metadata[0].Name != second.Name() || metadata[1].Name != first.Name() {
+	if len(metadata) != 2 || metadata[0].Name != second.GetName() || metadata[1].Name != first.GetName() {
 		t.Errorf("unexpected metadata order: %+v", metadata)
 	}
 }
@@ -485,9 +485,9 @@ func TestMetadataAreNewestFirst(t *testing.T) {
 func TestListPutsTheSessionTouchedLastAtTheTop(t *testing.T) {
 	directory := t.TempDir()
 
-	older := writtenSession(t, directory, "older")
+	older := writeSession(t, directory, "older")
 	time.Sleep(2 * time.Millisecond)
-	newer := writtenSession(t, directory, "newer")
+	newer := writeSession(t, directory, "newer")
 
 	if names := listedNames(t, directory); !reflect.DeepEqual(names, []string{newer, older}) {
 		t.Fatalf("expected the newest first, got %v", names)
@@ -499,7 +499,7 @@ func TestListPutsTheSessionTouchedLastAtTheTop(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.ModelMessageEvent, Text: "one more thing"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: "one more thing"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
@@ -511,21 +511,21 @@ func TestListPutsTheSessionTouchedLastAtTheTop(t *testing.T) {
 	}
 }
 
-func writtenSession(t *testing.T, directory string, text string) string {
+func writeSession(t *testing.T, directory string, text string) string {
 	t.Helper()
 
 	writer, err := session.Create(directory, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: text}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: text}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	return writer.Name()
+	return writer.GetName()
 }
 
 func listedNames(t *testing.T, directory string) []string {
@@ -556,7 +556,7 @@ func TestMetadataReportMissingMetadata(t *testing.T) {
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Remove(filepath.Join(directory, writer.Name(), "meta.json")); err != nil {
+	if err := os.Remove(filepath.Join(directory, writer.GetName(), "meta.json")); err != nil {
 		t.Fatal(err)
 	}
 
@@ -573,21 +573,21 @@ func TestJournalCarriesMetaEventsAndItems(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "will it rain?"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "will it rain?"}); err != nil {
 		t.Fatal(err)
 	}
 	state := json.RawMessage(`{"path":"weather.txt","sha256":"abc"}`)
-	if _, err := writer.Event(agent.Event{Kind: agent.StateChangeEvent, Name: "file_read", State: state}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.StateChangeEvent, Name: "file_read", State: state}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Item(json.RawMessage(`{"type":"message"}`)); err != nil {
+	if err := writer.RecordItem(json.RawMessage(`{"type":"message"}`)); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	storedSession, err := session.Read(directory, writer.Name())
+	storedSession, err := session.Read(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -605,7 +605,7 @@ func TestJournalCarriesMetaEventsAndItems(t *testing.T) {
 	}
 }
 
-func storedSession(t *testing.T, directory string) *session.Writer {
+func storeSession(t *testing.T, directory string) *session.Writer {
 	t.Helper()
 
 	writer, err := session.Create(directory, nil, nil)
@@ -613,7 +613,7 @@ func storedSession(t *testing.T, directory string) *session.Writer {
 		t.Fatal(err)
 	}
 
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -622,10 +622,10 @@ func storedSession(t *testing.T, directory string) *session.Writer {
 
 func TestASessionInUseIsRefusedToASecondWriter(t *testing.T) {
 	directory := t.TempDir()
-	writer := storedSession(t, directory)
+	writer := storeSession(t, directory)
 	defer func() { _ = writer.Close() }()
 
-	second, err := session.Open(directory, writer.Name())
+	second, err := session.Open(directory, writer.GetName())
 	if !errors.Is(err, session.ErrInUse) {
 		_ = second.Close()
 		t.Fatalf("expected the second writer to be refused, got %v", err)
@@ -653,9 +653,9 @@ func TestAMissingSessionIsNamedRatherThanItsPath(t *testing.T) {
 
 func TestASessionReportsWhetherItIsInUse(t *testing.T) {
 	directory := t.TempDir()
-	writer := storedSession(t, directory)
+	writer := storeSession(t, directory)
 
-	isInUse, err := session.IsInUse(directory, writer.Name())
+	isInUse, err := session.IsInUse(directory, writer.GetName())
 	if err != nil || !isInUse {
 		t.Fatalf("expected the open session to be in use, got %t and %v", isInUse, err)
 	}
@@ -664,7 +664,7 @@ func TestASessionReportsWhetherItIsInUse(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	isInUse, err = session.IsInUse(directory, writer.Name())
+	isInUse, err = session.IsInUse(directory, writer.GetName())
 	if err != nil || isInUse {
 		t.Errorf("expected the closed session to be free, got %t and %v", isInUse, err)
 	}
@@ -672,12 +672,12 @@ func TestASessionReportsWhetherItIsInUse(t *testing.T) {
 
 func TestAcquiringABundleLockRefusesALockedJournal(t *testing.T) {
 	directory := t.TempDir()
-	writer := storedSession(t, directory)
+	writer := storeSession(t, directory)
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	journalPath := filepath.Join(directory, writer.Name(), "session.jsonl")
+	journalPath := filepath.Join(directory, writer.GetName(), "session.jsonl")
 	journal, err := os.Open(journalPath) //nolint:gosec // the test's own path
 	if err != nil {
 		t.Fatal(err)
@@ -688,7 +688,7 @@ func TestAcquiringABundleLockRefusesALockedJournal(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	heldLock, err := session.AcquireLock(directory, writer.Name())
+	heldLock, err := session.AcquireLock(directory, writer.GetName())
 	if !errors.Is(err, session.ErrInUse) {
 		if heldLock != nil {
 			_ = heldLock.Release()
@@ -699,15 +699,15 @@ func TestAcquiringABundleLockRefusesALockedJournal(t *testing.T) {
 
 func TestReplacingAnOpenJournalDoesNotVoidItsLock(t *testing.T) {
 	directory := t.TempDir()
-	writer := storedSession(t, directory)
+	writer := storeSession(t, directory)
 
-	journalPath := filepath.Join(directory, writer.Name(), "session.jsonl")
+	journalPath := filepath.Join(directory, writer.GetName(), "session.jsonl")
 	journal, err := os.ReadFile(journalPath) //nolint:gosec // the test's own path
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	replacementPath := filepath.Join(directory, writer.Name(), "replacement.jsonl")
+	replacementPath := filepath.Join(directory, writer.GetName(), "replacement.jsonl")
 	if err := os.WriteFile(replacementPath, journal, 0o600); err != nil { //nolint:gosec // the test's own path
 		t.Fatal(err)
 	}
@@ -715,7 +715,7 @@ func TestReplacingAnOpenJournalDoesNotVoidItsLock(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	second, err := session.Open(directory, writer.Name())
+	second, err := session.Open(directory, writer.GetName())
 	if !errors.Is(err, session.ErrInUse) {
 		if second != nil {
 			_ = second.Close()
@@ -730,13 +730,13 @@ func TestReplacingAnOpenJournalDoesNotVoidItsLock(t *testing.T) {
 
 func TestASessionInUseIsGivenUpOnceItIsClosed(t *testing.T) {
 	directory := t.TempDir()
-	writer := storedSession(t, directory)
+	writer := storeSession(t, directory)
 
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	second, err := session.Open(directory, writer.Name())
+	second, err := session.Open(directory, writer.GetName())
 	if err != nil {
 		t.Fatalf("expected the closed session to be free, got %v", err)
 	}
@@ -760,7 +760,7 @@ func TestAJournalSaysWhichFormatItWasWrittenIn(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	entries, err := session.Entries(directory)
+	entries, err := session.ListEntries(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -771,7 +771,7 @@ func TestAJournalSaysWhichFormatItWasWrittenIn(t *testing.T) {
 		t.Errorf("expected format %d, got %d", session.JournalFormat, entries[0].Format)
 	}
 
-	outdated, err := session.Outdated(directory)
+	outdated, err := session.ListOutdated(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -796,7 +796,7 @@ func TestAJournalFromANewerOhIsNamedAndNotReplayed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	ahead, err := session.Ahead(directory)
+	ahead, err := session.ListAhead(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -804,7 +804,7 @@ func TestAJournalFromANewerOhIsNamedAndNotReplayed(t *testing.T) {
 		t.Errorf("expected the newer journal to be named as ahead, got %v", ahead)
 	}
 
-	outdated, err := session.Outdated(directory)
+	outdated, err := session.ListOutdated(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -830,7 +830,7 @@ func TestAJournalWithoutAVersionCountsAsTheFirstFormat(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	entries, err := session.Entries(directory)
+	entries, err := session.ListEntries(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -838,7 +838,7 @@ func TestAJournalWithoutAVersionCountsAsTheFirstFormat(t *testing.T) {
 		t.Errorf("expected an unnumbered journal to count as the first format, got %d", entries[0].Format)
 	}
 
-	outdated, err := session.Outdated(directory)
+	outdated, err := session.ListOutdated(directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -860,7 +860,7 @@ func TestMetadataIsStampedWithItsFormat(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	meta, err := session.ReadMeta(directory, writer.Name())
+	meta, err := session.ReadMeta(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -882,7 +882,7 @@ func TestMetadataInAnotherFormatIsNamedAsSuch(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	path := filepath.Join(directory, writer.Name(), "meta.json")
+	path := filepath.Join(directory, writer.GetName(), "meta.json")
 	stored, err := os.ReadFile(path) //nolint:gosec // the test's own path
 	if err != nil {
 		t.Fatal(err)
@@ -901,7 +901,7 @@ func TestMetadataInAnotherFormatIsNamedAsSuch(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := session.ReadMeta(directory, writer.Name()); !errors.Is(err, session.ErrMetaOutOfDate) {
+	if _, err := session.ReadMeta(directory, writer.GetName()); !errors.Is(err, session.ErrMetaOutOfDate) {
 		t.Errorf("expected metadata in another format to be named as such, got %v", err)
 	}
 }
@@ -917,7 +917,7 @@ func TestOpeningWithUnreadableMetadataLeavesAnIncompleteTailUntouched(t *testing
 			if err := writer.EnsurePersisted(); err != nil {
 				t.Fatal(err)
 			}
-			name := writer.Name()
+			name := writer.GetName()
 			if err := writer.Close(); err != nil {
 				t.Fatal(err)
 			}
@@ -989,7 +989,7 @@ func TestOpeningANewerJournalLeavesAnIncompleteTailUntouched(t *testing.T) {
 	if err := writer.EnsurePersisted(); err != nil {
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -1031,7 +1031,7 @@ func TestOpeningWithReadableMetadataRepairsAnIncompleteTail(t *testing.T) {
 	if err := writer.EnsurePersisted(); err != nil {
 		t.Fatal(err)
 	}
-	name := writer.Name()
+	name := writer.GetName()
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -1089,7 +1089,7 @@ func TestTheTitleTheModelGivesReplacesTheOpeningMessage(t *testing.T) {
 		{Kind: agent.UserMessageEvent, Text: "carry on"},
 	}
 	for _, event := range events {
-		if _, err := writer.Event(event); err != nil {
+		if _, err := writer.RecordEvent(event); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -1097,7 +1097,7 @@ func TestTheTitleTheModelGivesReplacesTheOpeningMessage(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	meta, err := session.ReadMeta(directory, writer.Name())
+	meta, err := session.ReadMeta(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1105,14 +1105,14 @@ func TestTheTitleTheModelGivesReplacesTheOpeningMessage(t *testing.T) {
 		t.Errorf("unexpected metadata: %+v", meta)
 	}
 
-	if err := os.Remove(filepath.Join(directory, writer.Name(), "meta.json")); err != nil {
+	if err := os.Remove(filepath.Join(directory, writer.GetName(), "meta.json")); err != nil {
 		t.Fatal(err)
 	}
-	if err := session.RebuildMeta(directory, writer.Name(), nil); err != nil {
+	if err := session.RebuildMeta(directory, writer.GetName(), nil); err != nil {
 		t.Fatal(err)
 	}
 
-	rebuilt, err := session.ReadMeta(directory, writer.Name())
+	rebuilt, err := session.ReadMeta(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1128,14 +1128,14 @@ func TestASessionKeepsItsOpeningMessageUntilItIsTitled(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "have a look"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "have a look"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	meta, err := session.ReadMeta(directory, writer.Name())
+	meta, err := session.ReadMeta(directory, writer.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1152,7 +1152,7 @@ func TestAWriterWhoseDirectoryWasTakenLeavesItToWhoeverTookIt(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	takenPath := filepath.Join(directory, writer.Name(), "taken")
+	takenPath := filepath.Join(directory, writer.GetName(), "taken")
 	if err := os.Mkdir(filepath.Dir(takenPath), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -1160,7 +1160,7 @@ func TestAWriterWhoseDirectoryWasTakenLeavesItToWhoeverTookIt(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err == nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err == nil {
 		t.Fatal("a writer wrote into a directory somebody else had taken")
 	}
 
@@ -1178,7 +1178,7 @@ func TestReadingAHeadGivesItsIdentifierAndMetaButRefusesAnotherFormat(t *testing
 	if err := writer.EnsurePersisted(); err != nil {
 		t.Fatal(err)
 	}
-	name, id := writer.Name(), writer.ID()
+	name, id := writer.GetName(), writer.GetID()
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}

@@ -17,7 +17,7 @@ const (
 	maxResolutionSteps = 128
 )
 
-func pathComponents(path string) []string {
+func splitPathComponents(path string) []string {
 	var parts []string
 
 	for part := range strings.SplitSeq(path, separator) {
@@ -29,7 +29,7 @@ func pathComponents(path string) []string {
 	return parts
 }
 
-func resolvedRoots(roots []string) []string {
+func resolveRoots(roots []string) []string {
 	paths := make([]string, 0, len(roots))
 
 	for _, root := range roots {
@@ -49,9 +49,9 @@ func openGrantPath(path string, writableRoots []string) (int, error) {
 		return -1, err
 	}
 
-	roots := resolvedRoots(writableRoots)
+	roots := resolveRoots(writableRoots)
 	currentDir := separator
-	remainingComponents := pathComponents(filepath.Clean(path))
+	remainingComponents := splitPathComponents(filepath.Clean(path))
 
 	for steps := 0; len(remainingComponents) > 0; steps++ {
 		if steps > maxResolutionSteps {
@@ -100,7 +100,7 @@ func openGrantPath(path string, writableRoots []string) (int, error) {
 			currentDir = separator
 		}
 
-		remainingComponents = append(pathComponents(target), remainingComponents...)
+		remainingComponents = append(splitPathComponents(target), remainingComponents...)
 	}
 
 	return fd, nil
@@ -140,10 +140,10 @@ func isBeneathAny(path string, roots []string) bool {
 	return false
 }
 
-func FirstSymlinkBeneath(path string, writableRoots []string) (string, bool) {
-	roots := resolvedRoots(writableRoots)
+func FindFirstSymlinkBeneath(path string, writableRoots []string) (string, bool) {
+	roots := resolveRoots(writableRoots)
 	current := separator
-	remainingComponents := pathComponents(filepath.Clean(path))
+	remainingComponents := splitPathComponents(filepath.Clean(path))
 
 	for steps := 0; len(remainingComponents) > 0; steps++ {
 		if steps > maxResolutionSteps {
@@ -181,19 +181,19 @@ func FirstSymlinkBeneath(path string, writableRoots []string) (string, bool) {
 			current = separator
 		}
 
-		remainingComponents = append(pathComponents(target), remainingComponents...)
+		remainingComponents = append(splitPathComponents(target), remainingComponents...)
 	}
 
 	return "", false
 }
 
-func (self Policy) grantPathsSafe() error {
-	for _, grant := range self.grants() {
+func (self Policy) checkGrantPaths() error {
+	for _, grant := range self.listGrants() {
 		if grant.isOptional && !pathutil.Exists(grant.path) {
 			continue
 		}
 
-		if link, redirects := FirstSymlinkBeneath(grant.path, slices.Concat(self.Write, self.ParentWritable)); redirects {
+		if link, redirects := FindFirstSymlinkBeneath(grant.path, slices.Concat(self.Write, self.ParentWritable)); redirects {
 			return fmt.Errorf("a grant may not pass through %s, a symbolic link", link)
 		}
 	}

@@ -15,11 +15,11 @@ const (
 
 type messagesDialect struct{}
 
-func (self messagesDialect) Name() string {
+func (self messagesDialect) GetName() string {
 	return Messages
 }
 
-func (self messagesDialect) Path() string {
+func (self messagesDialect) GetPath() string {
 	return "/messages"
 }
 
@@ -58,7 +58,7 @@ func (self messagesDialect) Read(_ *http.Request, raw []byte) (Request, bool) {
 	}
 
 	askedRequest := Request{
-		API:       self.Name(),
+		API:       self.GetName(),
 		Model:     sentBody.Model,
 		Streaming: sentBody.Stream,
 	}
@@ -70,7 +70,7 @@ func (self messagesDialect) Read(_ *http.Request, raw []byte) (Request, bool) {
 	}
 
 	for _, message := range sentBody.Messages {
-		askedRequest.Input = append(askedRequest.Input, messagesEntries(message.Role, message.Content)...)
+		askedRequest.Input = append(askedRequest.Input, decodeMessagesEntries(message.Role, message.Content)...)
 	}
 
 	for _, offeredTool := range sentBody.Tools {
@@ -80,7 +80,7 @@ func (self messagesDialect) Read(_ *http.Request, raw []byte) (Request, bool) {
 	return askedRequest, true
 }
 
-func messagesEntries(role string, content []json.RawMessage) []Entry {
+func decodeMessagesEntries(role string, content []json.RawMessage) []Entry {
 	entries := make([]Entry, 0, len(content))
 
 	for _, raw := range content {
@@ -138,7 +138,7 @@ func (self messagesDialect) Check(scenario *Scenario, askedRequest Request) stri
 		return fmt.Sprintf("the model %q is not available", askedRequest.Model)
 	}
 
-	if hangingCall := unansweredCall(askedRequest.Input); hangingCall != "" {
+	if hangingCall := findUnansweredCall(askedRequest.Input); hangingCall != "" {
 		return "No tool output found for function call " + hangingCall + "."
 	}
 
@@ -146,28 +146,28 @@ func (self messagesDialect) Check(scenario *Scenario, askedRequest Request) stri
 }
 
 func (self messagesDialect) Play(stream *Stream, scenario *Scenario, turn Turn) {
-	stream.Send(messages.Start(scenario.Model, freshTokens, cachedTokens))
+	stream.Send(messages.EncodeStart(scenario.Model, freshTokens, cachedTokens))
 
 	var index int
 
 	for _, thought := range turn.Think {
-		stream.Send(messages.ThinkingStart(index))
-		stream.Type(func(word string) string { return messages.Thought(index, word) }, thought)
-		stream.Send(messages.Signature(index, "sealed:"+thought))
-		stream.Send(messages.BlockStop(index))
+		stream.Send(messages.EncodeThinkingStart(index))
+		stream.Type(func(word string) string { return messages.EncodeThought(index, word) }, thought)
+		stream.Send(messages.EncodeSignature(index, "sealed:"+thought))
+		stream.Send(messages.EncodeBlockStop(index))
 
 		index++
 	}
 
 	if turn.Say != "" {
-		stream.Send(messages.TextStart(index))
-		stream.Type(func(word string) string { return messages.Answer(index, word) }, turn.Say)
+		stream.Send(messages.EncodeTextStart(index))
+		stream.Type(func(word string) string { return messages.EncodeAnswer(index, word) }, turn.Say)
 
 		if turn.Truncate {
 			return
 		}
 
-		stream.Send(messages.BlockStop(index))
+		stream.Send(messages.EncodeBlockStop(index))
 
 		index++
 	}
@@ -177,9 +177,9 @@ func (self messagesDialect) Play(stream *Stream, scenario *Scenario, turn Turn) 
 	}
 
 	for _, call := range turn.Calls {
-		stream.Send(messages.ToolStart(index, stream.ID("toolu"), call.Name))
-		stream.Send(messages.Arguments(index, call.Arguments))
-		stream.Send(messages.BlockStop(index))
+		stream.Send(messages.EncodeToolStart(index, stream.AllocateID("toolu"), call.Name))
+		stream.Send(messages.EncodeArguments(index, call.Arguments))
+		stream.Send(messages.EncodeBlockStop(index))
 
 		index++
 	}
@@ -190,25 +190,25 @@ func (self messagesDialect) Play(stream *Stream, scenario *Scenario, turn Turn) 
 
 		return
 	case turn.Fail != "":
-		stream.Send(messages.Error(turn.Fail))
+		stream.Send(messages.EncodeError(turn.Fail))
 
 		return
 	case turn.Incomplete:
-		stream.Send(messages.Stop(messages.OutOfRoom, freshTokens, cachedTokens))
+		stream.Send(messages.EncodeStop(messages.OutOfRoom, freshTokens, cachedTokens))
 	case len(turn.Calls) > 0:
-		stream.Send(messages.Stop(messages.ToolUse, freshTokens, cachedTokens))
+		stream.Send(messages.EncodeStop(messages.ToolUse, freshTokens, cachedTokens))
 	default:
-		stream.Send(messages.Stop(messages.EndTurn, freshTokens, cachedTokens))
+		stream.Send(messages.EncodeStop(messages.EndTurn, freshTokens, cachedTokens))
 	}
 
 	stream.Send(messages.MessageStop)
 }
 
-func (self messagesDialect) Exhausted(stream *Stream, message string) {
-	stream.Send(messages.Start("sim", freshTokens, cachedTokens))
-	stream.Send(messages.TextStart(0))
-	stream.Send(messages.Answer(0, message))
-	stream.Send(messages.BlockStop(0))
-	stream.Send(messages.Stop(messages.EndTurn, freshTokens, cachedTokens))
+func (self messagesDialect) SendExhausted(stream *Stream, message string) {
+	stream.Send(messages.EncodeStart("sim", freshTokens, cachedTokens))
+	stream.Send(messages.EncodeTextStart(0))
+	stream.Send(messages.EncodeAnswer(0, message))
+	stream.Send(messages.EncodeBlockStop(0))
+	stream.Send(messages.EncodeStop(messages.EndTurn, freshTokens, cachedTokens))
 	stream.Send(messages.MessageStop)
 }

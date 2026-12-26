@@ -71,7 +71,7 @@ func Canonicalise(path string) string {
 	}
 }
 
-func RelativeTo(root string, path string) (string, bool) {
+func ResolveRelativeTo(root string, path string) (string, bool) {
 	root, err := filepath.Abs(root)
 	if err != nil {
 		return "", false
@@ -81,7 +81,7 @@ func RelativeTo(root string, path string) (string, bool) {
 	return name, err == nil && filepath.IsLocal(name)
 }
 
-func Home() string {
+func GetHome() string {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return ""

@@ -61,7 +61,7 @@ func compressionWireRecord(t *testing.T, contentEncoding string, shouldReject bo
 			header.Set("Content-Encoding", contentEncoding)
 		}
 		startedAt := at.Add(time.Duration(i*3) * time.Second)
-		exchange := recorder.Start(req.Request{
+		exchange := recorder.OnRequest(req.Request{
 			StartedAt: startedAt,
 			Method:    http.MethodPost,
 			URL:       "https://endpoint/v1/conversation",
@@ -75,15 +75,15 @@ func compressionWireRecord(t *testing.T, contentEncoding string, shouldReject bo
 			status = http.StatusUnsupportedMediaType
 			body = `{"error":{"message":"unsupported content encoding"}}`
 		}
-		exchange.Response(req.Response{
+		exchange.OnResponse(req.Response{
 			ReceivedAt: startedAt.Add(time.Second),
 			Protocol:   "HTTP/1.1",
 			Status:     fmt.Sprintf("%d %s", status, http.StatusText(status)),
 			Code:       status,
 			Header:     http.Header{"Content-Type": {"application/json"}},
 		})
-		exchange.Body(startedAt.Add(time.Second), []byte(body))
-		exchange.Finish(startedAt.Add(2*time.Second), nil, false)
+		exchange.OnBody(startedAt.Add(time.Second), []byte(body))
+		exchange.OnFinish(startedAt.Add(2*time.Second), nil, false)
 	}
 	if err := recorder.Close(); err != nil {
 		t.Fatal(err)

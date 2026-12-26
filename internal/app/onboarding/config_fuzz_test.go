@@ -38,7 +38,7 @@ func FuzzAnInitialModelIsWrittenWhereItWillBeRead(fuzzer *testing.F) {
 		}
 
 		settings, err := config.Load(path)
-		if err != nil || len(settings.Agent.Rotation()) > 0 {
+		if err != nil || len(settings.Agent.GetRotation()) > 0 {
 			return
 		}
 

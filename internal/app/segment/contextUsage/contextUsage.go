@@ -31,20 +31,20 @@ func New(usage func() (usedTokens int, totalTokens int)) segment.Factory {
 }
 
 func (self state) Render(context segment.Context) string {
-	return self.Ladder(context)[0]
+	return self.BuildLadder(context)[0]
 }
 
-func (self state) Ladder(segment.Context) []string {
+func (self state) BuildLadder(segment.Context) []string {
 	usedTokens, totalTokens := self.usage()
 
 	percentage := formatPercentage(usedTokens, totalTokens)
 	usedCount := util.FormatWholeThousands(usedTokens)
 	totalCount := formatTotalTokens(totalTokens)
 
-	return fit.Ladder(
-		style.Quantity(fmt.Sprintf("%s %s/%s", percentage, usedCount, totalCount)),
-		style.Quantity(percentage+" "+usedCount),
-		style.Quantity(percentage),
+	return fit.BuildLadder(
+		style.FormatQuantity(fmt.Sprintf("%s %s/%s", percentage, usedCount, totalCount)),
+		style.FormatQuantity(percentage+" "+usedCount),
+		style.FormatQuantity(percentage),
 		"",
 	)
 }

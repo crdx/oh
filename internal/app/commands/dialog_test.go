@@ -26,7 +26,7 @@ const taskOutputLabel = "task output "
 
 func taskOutputContent(t *testing.T, managedTasks Tasks, name string) overlay.Content {
 	t.Helper()
-	return document.Live(func() (document.Content, error) { return managedTasks.outputDialog(name) })
+	return document.LoadLive(func() (document.Content, error) { return managedTasks.buildOutputDialog(name) })
 }
 
 func openDialog(t *testing.T, environment commandEnvironment, registry slash.Registry, command string) overlay.Content {
@@ -176,13 +176,13 @@ func recordDialogPages(t *testing.T, output *strings.Builder, content overlay.Co
 	capture := func(label string, room int) {
 		t.Helper()
 		screen := vt.New(room, lines)
-		if err := screen.Play(dialog.Frame(room, lines)); err != nil {
+		if err := screen.Play(dialog.RenderFrame(room, lines)); err != nil {
 			t.Fatal(err)
 		}
 		fmt.Fprintf(output, "--- %s / %d columns ---\n%s\n", label, room, strings.Join(screen.OnScreen(), "\n"))
 	}
 	capture("open", columns)
-	if page, isDocument := content.(*document.View); isDocument && page.Content().StartAtBottom {
+	if page, isDocument := content.(*document.View); isDocument && page.GetContent().StartAtBottom {
 		dialog.Apply(key.Key{Code: key.Home})
 		capture("home before paging", columns)
 	}
@@ -209,7 +209,7 @@ func TestGoldenEmptyAndPrintedDialogs(t *testing.T) {
 		t.Helper()
 		content := openDialog(t, environment, registry, command)
 		screen := vt.New(columns, lines)
-		if err := screen.Play(overlay.New(content).Frame(columns, lines)); err != nil {
+		if err := screen.Play(overlay.New(content).RenderFrame(columns, lines)); err != nil {
 			t.Fatal(err)
 		}
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", command, strings.Join(screen.OnScreen(), "\n"))
@@ -267,11 +267,11 @@ func TestSubagentsIncludeEveryFinishedChildOnce(t *testing.T) {
 	registry := newCommandRegistry(t, environment)
 	listing := dialogForCommand(t, registry, "/subs")
 	for _, child := range children {
-		if strings.Count(drawnListing(listing), SubagentLabel(child.Name, "")) != 1 {
+		if strings.Count(drawListing(listing), FormatSubagentLabel(child.Name, "")) != 1 {
 			t.Errorf("expected one row for %s", child.Name)
 		}
 	}
-	if completions := registry.Completions("/subs "); len(completions) != 0 {
+	if completions := registry.ListCompletions("/subs "); len(completions) != 0 {
 		t.Errorf("unexpected arguments for /subs: %v", completions)
 	}
 }
@@ -286,7 +286,7 @@ func TestASubagentSummaryPutsItsIntentAboveAGapAndItsStatus(t *testing.T) {
 		Intent:   "Surveying the tool's interfaces and commands",
 	}
 	want := []string{"Surveying the tool's interfaces and commands", "", "3m ─ explorer (Claude Haiku@med)"}
-	if got := progress.Summary()(60); !slices.Equal(stripAll(got), want) {
+	if got := progress.BuildSummary()(60); !slices.Equal(stripAll(got), want) {
 		t.Errorf("got %q, want %q", stripAll(got), want)
 	}
 }
@@ -294,7 +294,7 @@ func TestASubagentSummaryPutsItsIntentAboveAGapAndItsStatus(t *testing.T) {
 func stripAll(rows []string) []string {
 	plain := make([]string, len(rows))
 	for i, row := range rows {
-		plain[i] = style.Plain(row)
+		plain[i] = style.Strip(row)
 	}
 	return plain
 }
@@ -344,7 +344,7 @@ func TestASubagentSummaryNamesItsModelAndIntent(t *testing.T) {
 		},
 	}
 	for _, test := range cases {
-		if got := style.Plain(strings.Join(test.progress.Summary()(0), "\n")); got != test.want {
+		if got := style.Strip(strings.Join(test.progress.BuildSummary()(0), "\n")); got != test.want {
 			t.Errorf("%s: got %q, want %q", test.name, got, test.want)
 		}
 	}

@@ -20,7 +20,7 @@ func splitName(name string) (string, string, bool) {
 }
 
 func newName(directory string) (string, error) {
-	names, err := StoredNames(directory)
+	names, err := ListStoredNames(directory)
 	if err != nil {
 		return "", err
 	}

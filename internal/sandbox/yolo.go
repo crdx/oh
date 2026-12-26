@@ -59,7 +59,7 @@ func startOnHost(
 	}
 	child.Stdout = writer
 	child.Stderr = writer
-	child.Env = configuredEnvironment(policy.Env, policy.SetEnv)
+	child.Env = buildConfiguredEnvironment(policy.Env, policy.SetEnv)
 	child.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Pdeathsig: syscall.SIGKILL}
 	child.Cancel = func() error {
 		return syscall.Kill(-child.Process.Pid, syscall.SIGKILL)
@@ -72,7 +72,7 @@ func startOnHost(
 		defer cancel()
 
 		if ctx.Err() != nil {
-			_, refusal := stoppedResult(ctx, policy, Result{}, startedAt)
+			_, refusal := buildStoppedResult(ctx, policy, Result{}, startedAt)
 			return nil, refusal
 		}
 

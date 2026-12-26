@@ -26,12 +26,12 @@ func New(name string, directory string, isPersisted func() bool) segment.Factory
 
 		emoji := ""
 		if args.Emoji {
-			emoji = session.Emoji(name)
+			emoji = session.GetEmoji(name)
 		}
 
 		address := ""
 		if directory != "" {
-			address = link.PathURL(directory)
+			address = link.FormatPathURL(directory)
 		}
 
 		return state{name: name, emoji: emoji, address: address, isPersisted: isPersisted}, nil

@@ -36,28 +36,28 @@ type childRecord struct {
 	usage    agent.Usage
 }
 
-func (self childRecord) statistics() SessionStatistics {
+func (self childRecord) buildStatistics() SessionStatistics {
 	return SessionStatistics{
 		Name:     self.name,
 		Provider: self.provider,
 		Model:    self.model,
 		Cache: CacheStatistics{
 			InputTokens:   int64(self.usage.InputTokens),
-			CachedTokens:  int64(cacheReads(self.usage)),
-			WrittenTokens: int64(cacheWrites(self.usage)),
+			CachedTokens:  int64(countCacheReads(self.usage)),
+			WrittenTokens: int64(countCacheWrites(self.usage)),
 			OutputTokens:  int64(self.usage.OutputTokens),
 		},
 	}
 }
 
-func cacheReads(usage agent.Usage) int {
+func countCacheReads(usage agent.Usage) int {
 	if usage.Cache == nil {
 		return 0
 	}
 	return usage.Cache.ReadTokens
 }
 
-func cacheWrites(usage agent.Usage) int {
+func countCacheWrites(usage agent.Usage) int {
 	if usage.Cache == nil {
 		return 0
 	}
@@ -70,10 +70,10 @@ func analyseFamily(directory string, name string) (SessionStatistics, bool, erro
 		return SessionStatistics{}, false, err
 	}
 
-	childrenDirectory := session.ChildrenDir(directory, name)
+	childrenDirectory := session.BuildChildrenDir(directory, name)
 	for _, child := range children {
 		if !session.Exists(childrenDirectory, child.name) {
-			statistics.Subagents = append(statistics.Subagents, child.statistics())
+			statistics.Subagents = append(statistics.Subagents, child.buildStatistics())
 			statistics.MissingSubagents++
 			continue
 		}
@@ -94,7 +94,7 @@ func analyseJournal(directory string, name string) (SessionStatistics, []childRe
 		tools:      map[string]*ToolStatistics{},
 	}
 
-	if err := session.Records(directory, name, tally.record); err != nil {
+	if err := session.VisitRecords(directory, name, tally.record); err != nil {
 		return SessionStatistics{}, nil, false, fmt.Errorf("%s: %w", fmt.Sprintf(tr.AnalysisFailure, name), err)
 	}
 
@@ -234,7 +234,7 @@ func (self *journalTally) finish() (SessionStatistics, bool) {
 	}
 
 	statistics.Activity.Sessions = 1
-	statistics.Activity.SessionTime = statistics.Duration()
+	statistics.Activity.SessionTime = statistics.MeasureDuration()
 	statistics.Faults.Sessions = 1
 
 	statistics.Tools = make([]ToolStatistics, 0, len(self.tools))

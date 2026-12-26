@@ -23,7 +23,7 @@ type archiveEntry struct {
 func packArchive(t *testing.T, directory string, name string) {
 	t.Helper()
 
-	sessionDir := session.Dir(directory, name)
+	sessionDir := session.BuildDir(directory, name)
 	var entries []archiveEntry
 	err := filepath.WalkDir(sessionDir, func(candidate string, entry fs.DirEntry, err error) error {
 		if err != nil || candidate == sessionDir {
@@ -198,11 +198,11 @@ func TestOnlyArchivesNamedLikeSessionsAreUnpacked(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	names, err := archivedNames(directory)
+	names, err := listArchivedNames(directory)
 	if err != nil || len(names) != 0 {
 		t.Errorf("got archived names %v and %v, want none", names, err)
 	}
-	if names, err := archivedNames(filepath.Join(directory, "absent")); err != nil || len(names) != 0 {
+	if names, err := listArchivedNames(filepath.Join(directory, "absent")); err != nil || len(names) != 0 {
 		t.Errorf("a missing directory gave %v and %v", names, err)
 	}
 }

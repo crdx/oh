@@ -16,7 +16,7 @@ type passageState struct {
 	ElapsedSeconds int64 `json:"elapsed_seconds"`
 }
 
-func PassageEvent(elapsedTime time.Duration) (agent.Event, bool) {
+func BuildPassageEvent(elapsedTime time.Duration) (agent.Event, bool) {
 	state, err := json.Marshal(passageState{ElapsedSeconds: int64(elapsedTime / time.Second)})
 	if err != nil {
 		return agent.Event{}, false
@@ -25,7 +25,7 @@ func PassageEvent(elapsedTime time.Duration) (agent.Event, bool) {
 	return agent.Event{Kind: TimePassage, State: state}, true
 }
 
-func PassageNotice(event agent.Event) (string, bool) {
+func FormatPassageNotice(event agent.Event) (string, bool) {
 	if event.Kind != TimePassage {
 		return "", false
 	}
@@ -36,25 +36,25 @@ func PassageNotice(event agent.Event) (string, bool) {
 	}
 
 	elapsedTime := time.Duration(state.ElapsedSeconds) * time.Second
-	return "About " + roughly(elapsedTime) + " passed since the previous turn ended. " + passageAdvice, true
+	return "About " + formatRoughly(elapsedTime) + " passed since the previous turn ended. " + passageAdvice, true
 }
 
-func roughly(elapsedTime time.Duration) string {
+func formatRoughly(elapsedTime time.Duration) string {
 	const day = 24 * time.Hour
 
 	switch {
 	case elapsedTime < time.Minute:
-		return count(int(elapsedTime/time.Second), "second")
+		return formatCount(int(elapsedTime/time.Second), "second")
 	case elapsedTime < time.Hour:
-		return count(int(elapsedTime/time.Minute), "minute")
+		return formatCount(int(elapsedTime/time.Minute), "minute")
 	case elapsedTime < 2*day:
-		return count(int(elapsedTime.Round(time.Hour)/time.Hour), "hour")
+		return formatCount(int(elapsedTime.Round(time.Hour)/time.Hour), "hour")
 	}
 
-	return count(int(elapsedTime.Round(day)/day), "day")
+	return formatCount(int(elapsedTime.Round(day)/day), "day")
 }
 
-func count(quantity int, unit string) string {
+func formatCount(quantity int, unit string) string {
 	if quantity == 1 {
 		return "1 " + unit
 	}

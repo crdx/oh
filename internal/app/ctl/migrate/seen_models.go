@@ -25,7 +25,7 @@ type SeenModelsOptions struct {
 type seenModelsStep func(data []byte) ([]byte, error)
 
 var seenModelsSteps = map[int]seenModelsStep{
-	seenModelsInitialFormat: wiresJoinSeenModels,
+	seenModelsInitialFormat: addWiresToSeenModels,
 }
 
 func MigrateSeenModels(options SeenModelsOptions) (int, bool, error) {
@@ -63,7 +63,7 @@ func MigrateSeenModels(options SeenModelsOptions) (int, bool, error) {
 		return fromFormat, true, nil
 	}
 
-	if err := keepFileCopy(seenModelsBackupPath(options.Path), data); err != nil {
+	if err := keepFileCopy(buildSeenModelsBackupPath(options.Path), data); err != nil {
 		return fromFormat, true, err
 	}
 	if err := replaceFile(options.Path, migratedData); err != nil {
@@ -73,11 +73,11 @@ func MigrateSeenModels(options SeenModelsOptions) (int, bool, error) {
 	return fromFormat, true, nil
 }
 
-func seenModelsBackupPath(path string) string {
+func buildSeenModelsBackupPath(path string) string {
 	return fmt.Sprintf("%s.pre-v%d", path, model.SeenModelsFormat)
 }
 
-func wiresJoinSeenModels(data []byte) ([]byte, error) {
+func addWiresToSeenModels(data []byte) ([]byte, error) {
 	var record map[string]json.RawMessage
 	if err := json.Unmarshal(data, &record); err != nil {
 		return nil, fmt.Errorf("the seen models could not be read: %w", err)
@@ -91,11 +91,11 @@ func wiresJoinSeenModels(data []byte) ([]byte, error) {
 	}
 
 	for _, seenModel := range providers[historicalOpencodeGoProvider] {
-		modelID, isNamed := historicalString(seenModel["id"])
+		modelID, isNamed := parseHistoricalString(seenModel["id"])
 		if _, hasWire := seenModel["wire"]; hasWire || !isNamed || modelID == "" {
 			continue
 		}
-		setHistoricalString(seenModel, "wire", historicalWireFor(modelID))
+		setHistoricalString(seenModel, "wire", getHistoricalWire(modelID))
 	}
 
 	if providers != nil {

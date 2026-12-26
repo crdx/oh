@@ -143,7 +143,7 @@ func TestHeadersThatNeverArrivedWhileTheMachineSleptAreGivenUpOnWaking(t *testin
 	}
 
 	var retriable agent.Retriable
-	if !errors.As(err, &retriable) || !retriable.Retriable() {
+	if !errors.As(err, &retriable) || !retriable.CanRetry() {
 		t.Error("expected the wait for the headers to be worth another attempt")
 	}
 }

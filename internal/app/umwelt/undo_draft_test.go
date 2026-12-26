@@ -19,21 +19,21 @@ func TestTurnUndoPreservesTheDraftAfterTheRecalledMessage(t *testing.T) {
 			t.Run(stage+"/"+name, func(t *testing.T) {
 				self, provider, inputLine, history, _ := undoFixture(t)
 				if stage == "completed" {
-					self.finish()
+					self.onTurnEnd()
 				}
 				inputLine.SetText(draft)
-				self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+				self.onKey(inputLine, history, undoKey('z'))
 				if stage == "running" {
-					self.finish()
+					self.onTurnEnd()
 				}
 				want := "a mistaken message"
 				if draft != "" {
 					want += agent.InterjectionSeparator + draft
 				}
-				if inputLine.Text() != want || inputLine.Cursor() != len([]rune(want)) {
-					t.Fatalf("got draft %q at %d, want %q at its end", inputLine.Text(), inputLine.Cursor(), want)
+				if inputLine.GetText() != want || inputLine.GetCursor() != len([]rune(want)) {
+					t.Fatalf("got draft %q at %d, want %q at its end", inputLine.GetText(), inputLine.GetCursor(), want)
 				}
-				if self.currentTurn.Running() || len(provider.items) != 0 {
+				if self.currentTurn.IsRunning() || len(provider.items) != 0 {
 					t.Fatal("undo sent the combined draft or retained provider history")
 				}
 			})
@@ -44,11 +44,11 @@ func TestTurnUndoPreservesTheDraftAfterTheRecalledMessage(t *testing.T) {
 func TestTurnUndoUsesTheDraftPresentWhenTheStoppedTurnFinishes(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
 	inputLine.SetText("first draft")
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+	self.onKey(inputLine, history, undoKey('z'))
 	inputLine.SetText("latest draft")
-	self.finish()
-	if inputLine.Text() != "a mistaken message\n\nlatest draft" {
-		t.Fatalf("undo lost the latest draft: %q", inputLine.Text())
+	self.onTurnEnd()
+	if inputLine.GetText() != "a mistaken message\n\nlatest draft" {
+		t.Fatalf("undo lost the latest draft: %q", inputLine.GetText())
 	}
 }
 
@@ -58,29 +58,29 @@ func TestRepeatedUndoCollectsTheQueueAndTurnWithoutLosingTheDraft(t *testing.T) 
 	self.currentTurn.Interject("newer queued message")
 	inputLine.SetText("existing draft")
 	for range 3 {
-		self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+		self.onKey(inputLine, history, undoKey('z'))
 	}
-	self.finish()
+	self.onTurnEnd()
 	want := "a mistaken message\n\nolder queued message\n\nnewer queued message\n\nexisting draft"
 	for range 5 {
-		self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+		self.onKey(inputLine, history, undoKey('z'))
 	}
-	if inputLine.Text() != want || len(provider.items) != 0 || self.currentTurn.Running() {
-		t.Fatalf("repeated undo lost or sent text: %q", inputLine.Text())
+	if inputLine.GetText() != want || len(provider.items) != 0 || self.currentTurn.IsRunning() {
+		t.Fatalf("repeated undo lost or sent text: %q", inputLine.GetText())
 	}
-	if self.undoHint(replayColumns) != tr.UndoUnavailable {
-		t.Fatalf("unexpected empty undo status: %q", self.undoHint(replayColumns))
+	if self.formatUndoHint(replayColumns) != tr.UndoUnavailable {
+		t.Fatalf("unexpected empty undo status: %q", self.formatUndoHint(replayColumns))
 	}
 }
 
 func TestShortcutHelpOffersTurnUndoWithADraft(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
 	inputLine.SetText("existing draft")
-	self.handleKeypressAndShowInput(inputLine, history, shortcutHelpKey())
+	self.onKey(inputLine, history, shortcutHelpKey())
 	if len(shortcutActions(t, self, "^Z")) != 2 {
 		t.Fatal("help hid turn undo because there was a draft")
 	}
-	self.finish()
+	self.onTurnEnd()
 }
 
 func TestTurnUndoWithADraftThroughTheBinaryKeepsItUnsent(t *testing.T) {
@@ -99,7 +99,7 @@ func TestTurnUndoWithADraftThroughTheBinaryKeepsItUnsent(t *testing.T) {
 	conversation.requireShown("original prompt")
 	conversation.requireShown("and the extra detail")
 	release()
-	if len(endpoint.Requests()) != 1 {
+	if len(endpoint.GetRequests()) != 1 {
 		t.Fatal("undo sent the combined draft")
 	}
 	stored := rig.storedSessions()
@@ -108,7 +108,7 @@ func TestTurnUndoWithADraftThroughTheBinaryKeepsItUnsent(t *testing.T) {
 	}
 	conversation.typeText(pressEnter)
 	conversation.waitFor("The revised answer.")
-	requests := endpoint.Requests()
+	requests := endpoint.GetRequests()
 	if len(requests) != 2 {
 		t.Fatalf("explicit send made %d requests, want two in total", len(requests))
 	}
@@ -130,20 +130,20 @@ func TestGoldenTurnUndoPreservesTheDraftAndUsesLowercaseStatus(t *testing.T) {
 		passes[stage] = func() string {
 			self, _, inputLine, history, drawn := undoFixture(t)
 			inputLine.SetText("another detail\nkeep this too")
-			self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+			self.onKey(inputLine, history, undoKey('z'))
 			if stage != "1 undoing" {
-				self.finish()
+				self.onTurnEnd()
 			}
 			if stage == "3 nothing left" {
-				self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+				self.onKey(inputLine, history, undoKey('z'))
 			}
 			result := drawn.String()
-			if self.currentTurn.Running() {
-				self.finish()
+			if self.currentTurn.IsRunning() {
+				self.onTurnEnd()
 			}
 			return result
 		}
 	}
 	compareWithGolden(t, "undo-draft", ".ansi", passes)
-	compareWithGolden(t, "undo-draft", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "undo-draft", ".screen", showPasses(t, passes))
 }

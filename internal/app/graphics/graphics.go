@@ -53,7 +53,7 @@ func Detect(input *os.File, output *os.File) (int, int, bool) {
 		return 0, 0, false
 	}
 
-	cellWidth, cellHeight := CellSize(output)
+	cellWidth, cellHeight := ReadCellSize(output)
 
 	return cellWidth, cellHeight, true
 }
@@ -78,7 +78,7 @@ func hasDeviceReplied(replies []string) bool {
 	return slices.ContainsFunc(replies, func(reply string) bool { return strings.HasPrefix(reply, deviceReplyStart) })
 }
 
-func CellSize(output *os.File) (int, int) {
+func ReadCellSize(output *os.File) (int, int) {
 	size, err := unix.IoctlGetWinsize(int(output.Fd()), unix.TIOCGWINSZ)
 	if err != nil || size.Xpixel == 0 || size.Ypixel == 0 || size.Col == 0 || size.Row == 0 {
 		return defaultCellWidth, defaultCellHeight
@@ -93,7 +93,7 @@ func Place(picture *image.RGBA, cells int) (string, bool) {
 		return "", false
 	}
 
-	return command + Placement(imageID, cells), true
+	return command + EncodePlacement(imageID, cells), true
 }
 
 func Transmit(picture *image.RGBA, cells int) (int, string, bool) {
@@ -106,12 +106,12 @@ func Transmit(picture *image.RGBA, cells int) (int, string, bool) {
 		return 0, "", false
 	}
 
-	imageID := nextImageID()
+	imageID := allocateImageID()
 	bounds := picture.Bounds()
 
 	var placement strings.Builder
 
-	for chunk, isLast := range chunks(payload) {
+	for chunk, isLast := range splitChunks(payload) {
 		placement.WriteString(openCommand)
 
 		if chunk.isFirst {
@@ -132,7 +132,7 @@ func Transmit(picture *image.RGBA, cells int) (int, string, bool) {
 		}
 
 		placement.WriteString("m=")
-		placement.WriteString(boolDigit(!isLast))
+		placement.WriteString(formatBool(!isLast))
 		placement.WriteString(";")
 		placement.WriteString(chunk.text)
 		placement.WriteString(closeCommand)
@@ -141,21 +141,21 @@ func Transmit(picture *image.RGBA, cells int) (int, string, bool) {
 	return imageID, placement.String(), true
 }
 
-func Placement(imageID int, cells int) string {
+func EncodePlacement(imageID int, cells int) string {
 	if cells <= 0 {
 		return ""
 	}
 
-	return placementRow(imageID, cells, 0)
+	return encodePlacementRow(imageID, cells, 0)
 }
 
-func identifyingColour(imageID int) string {
+func encodeIdentifyingColour(imageID int) string {
 	return fmt.Sprintf(
 		"\x1b[38;2;%d;%d;%dm", imageID>>16&0xff, imageID>>8&0xff, imageID&0xff,
 	)
 }
 
-func nextImageID() int {
+func allocateImageID() int {
 	return int(lastImageID.Add(1)-1)%maximumImageID + 1
 }
 
@@ -184,7 +184,7 @@ type chunk struct {
 	isFirst bool
 }
 
-func chunks(payload string) func(func(chunk, bool) bool) {
+func splitChunks(payload string) func(func(chunk, bool) bool) {
 	return func(yield func(chunk, bool) bool) {
 		for start := 0; start < len(payload); start += chunkSize {
 			end := min(start+chunkSize, len(payload))
@@ -196,7 +196,7 @@ func chunks(payload string) func(func(chunk, bool) bool) {
 	}
 }
 
-func boolDigit(isSet bool) string {
+func formatBool(isSet bool) string {
 	if isSet {
 		return "1"
 	}

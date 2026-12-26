@@ -4,11 +4,11 @@ import (
 	"strconv"
 )
 
-func Plural(count int, noun string) string {
-	return strconv.Itoa(count) + " " + PluralNoun(count, noun)
+func Pluralise(count int, noun string) string {
+	return strconv.Itoa(count) + " " + PluraliseNoun(count, noun)
 }
 
-func PluralNoun(count int, noun string) string {
+func PluraliseNoun(count int, noun string) string {
 	if count == 1 {
 		return noun
 	}

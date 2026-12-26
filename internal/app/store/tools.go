@@ -87,7 +87,7 @@ func restoreParameters(frozenParameters []ToolParameter) tool.Schema {
 			Values:      field.Values,
 		}
 		if field.IsOptional {
-			parameter = parameter.Optional()
+			parameter = parameter.MakeOptional()
 		}
 		schema[index] = parameter
 	}

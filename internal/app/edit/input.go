@@ -92,7 +92,7 @@ func (self *Input) Dispatch(keypress key.Key, handle func() bool) bool {
 	return shouldContinue
 }
 
-func (self *Input) Text() string {
+func (self *Input) GetText() string {
 	return self.buffer.String()
 }
 
@@ -106,12 +106,12 @@ func (self *Input) Insert(text string) {
 	self.buffer.Insert([]rune(text))
 }
 
-func (self *Input) Runes() []rune {
-	return self.buffer.Runes()
+func (self *Input) GetRunes() []rune {
+	return self.buffer.GetRunes()
 }
 
-func (self *Input) Cursor() int {
-	return self.buffer.Cursor()
+func (self *Input) GetCursor() int {
+	return self.buffer.GetCursor()
 }
 
 func (self *Input) Replace(start int, end int, text string) {
@@ -133,7 +133,7 @@ func (self *Input) IsPrefixPending() bool {
 	return self.isPrefixPending
 }
 
-func (self *Input) ToolGroup() string {
+func (self *Input) GetToolGroup() string {
 	return self.toolGroup
 }
 
@@ -147,15 +147,15 @@ type Frame struct {
 	HiddenLinesBelow int
 }
 
-func (self *Input) Layout(width int) ([]string, int, int) {
+func (self *Input) LayOut(width int) ([]string, int, int) {
 	self.frameWidth = width
-	return layout(self.buffer, width)
+	return layOut(self.buffer, width)
 }
 
-func (self *Input) Frame(width int) Frame {
-	rows, cursorRow, cursorColumn := self.Layout(width)
+func (self *Input) BuildFrame(width int) Frame {
+	rows, cursorRow, cursorColumn := self.LayOut(width)
 
-	framedRows := window(rows, cursorRow)
+	framedRows := buildWindow(rows, cursorRow)
 	framedRows.Column = cursorColumn
 	if self.search != nil {
 		framedRows.IsSearching = true
@@ -166,8 +166,8 @@ func (self *Input) Frame(width int) Frame {
 }
 
 func (self *Input) InsertPasted(text string) {
-	position := self.buffer.Cursor()
-	runes := self.buffer.Runes()
+	position := self.buffer.GetCursor()
+	runes := self.buffer.GetRunes()
 	isAtLineEnd := position == len(runes) || runes[position] == '\n'
 
 	self.buffer.Insert([]rune(preparePastedText(text, string(runes[:position]), isAtLineEnd)))
@@ -266,10 +266,10 @@ func (self *Input) Apply(keypress key.Key, isRunning bool) Action {
 
 	case key.PasteStart:
 		self.isPasting = true
-		self.pasteStart = self.buffer.Cursor()
+		self.pasteStart = self.buffer.GetCursor()
 
 	case key.Rune:
-		return self.rune(keypress)
+		return self.handleRune(keypress)
 
 	case key.Escape, key.PageUp, key.PageDown, key.PasteEnd, key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
 	}
@@ -334,7 +334,7 @@ func (self *Input) applySearchKey(keypress key.Key) bool {
 
 	switch {
 	case keypress.Code == key.Rune && keypress.Value == 'r' && keypress.Mod.Has(key.Ctrl):
-		self.search.previous()
+		self.search.findPrevious()
 		self.buffer.Set(self.search.getText())
 		return true
 	case keypress.Code == key.Rune && keypress.Mod == 0:
@@ -419,7 +419,7 @@ func (self *Input) insert(value rune) {
 	self.buffer.Insert([]rune{value})
 }
 
-func (self *Input) rune(keypress key.Key) Action {
+func (self *Input) handleRune(keypress key.Key) Action {
 	if !keypress.Mod.Has(key.Ctrl) {
 		self.insert(keypress.Value)
 		return DrawInput
@@ -497,8 +497,8 @@ func (self *Input) paste(keypress key.Key) {
 }
 
 func (self *Input) normalisePastedText() {
-	end := self.buffer.Cursor()
-	runes := self.buffer.Runes()
+	end := self.buffer.GetCursor()
+	runes := self.buffer.GetRunes()
 	pastedText := string(runes[self.pasteStart:end])
 	isAtLineEnd := end == len(runes) || runes[end] == '\n'
 

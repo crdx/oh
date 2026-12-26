@@ -39,21 +39,21 @@ type StreamError struct {
 }
 
 func (self *StreamError) Error() string {
-	return self.DescribeFailure().Text()
+	return self.DescribeFailure().FormatText()
 }
 
 func (self *StreamError) DescribeFailure() Failure {
 	return Failure{Kind: StreamFailure, Code: self.Code, Message: self.Message}
 }
 
-func FailureFrom(err error) *Failure {
+func BuildFailure(err error) *Failure {
 	if err == nil {
 		return nil
 	}
 
 	if describer, isDescribed := errors.AsType[failureDescriber](err); isDescribed {
 		failure := describer.DescribeFailure()
-		failure.Context = failureContext(err, describer)
+		failure.Context = extractFailureContext(err, describer)
 		return &failure
 	}
 
@@ -64,13 +64,13 @@ func FailureFrom(err error) *Failure {
 	return &Failure{Kind: GenericFailure, Message: err.Error()}
 }
 
-func FailureText(event Event) string {
-	return FailurePartsOf(event).Text()
+func FormatFailure(event Event) string {
+	return FailurePartsOf(event).FormatText()
 }
 
 func FailurePartsOf(event Event) FailureParts {
 	if event.Failure != nil {
-		return event.Failure.Parts()
+		return event.Failure.BuildParts()
 	}
 
 	return FailureParts{Mine: event.Text}
@@ -106,8 +106,8 @@ func (self Failure) IsContextExceeded() bool {
 	})
 }
 
-func (self Failure) Text() string {
-	return self.Parts().Text()
+func (self Failure) FormatText() string {
+	return self.BuildParts().FormatText()
 }
 
 type FailureParts struct {
@@ -115,7 +115,7 @@ type FailureParts struct {
 	Remote string
 }
 
-func (self Failure) Parts() FailureParts {
+func (self Failure) BuildParts() FailureParts {
 	switch self.Kind {
 	case HTTPStatusFailure:
 		remote := strings.TrimSpace(self.Message)
@@ -123,38 +123,38 @@ func (self Failure) Parts() FailureParts {
 			remote = strings.TrimSpace(self.Body)
 		}
 
-		return self.partsWithContext(fmt.Sprintf(httpStatusText, self.HTTPStatus), remote)
+		return self.buildPartsWithContext(fmt.Sprintf(httpStatusText, self.HTTPStatus), remote)
 	case StreamFailure:
 		if remote := strings.TrimSpace(self.Message); remote != "" {
-			return self.partsWithContext("", remote)
+			return self.buildPartsWithContext("", remote)
 		}
 
-		return self.partsWithContext(streamFailureFallback, "")
+		return self.buildPartsWithContext(streamFailureFallback, "")
 	case TimeoutFailure:
-		return self.partsWithContext(timeoutText, "")
+		return self.buildPartsWithContext(timeoutText, "")
 	case GenericFailure:
 	}
 
-	return self.partsWithContext(self.Message, "")
+	return self.buildPartsWithContext(self.Message, "")
 }
 
-func (self Failure) partsWithContext(mine string, remote string) FailureParts {
-	return FailureParts{Mine: joinedFailureText(self.Context, mine), Remote: remote}
+func (self Failure) buildPartsWithContext(mine string, remote string) FailureParts {
+	return FailureParts{Mine: joinFailureText(self.Context, mine), Remote: remote}
 }
 
-func (self FailureParts) Text() string {
+func (self FailureParts) FormatText() string {
 	if self.Mine == "" {
-		return remoteLines(self.Remote)
+		return formatRemoteLines(self.Remote)
 	}
 
 	return self.After("")
 }
 
 func (self FailureParts) After(label string) string {
-	return joinedFailureText(joinedFailureText(label, self.Mine), self.Remote)
+	return joinFailureText(joinFailureText(label, self.Mine), self.Remote)
 }
 
-func remoteLines(text string) string {
+func formatRemoteLines(text string) string {
 	if text == "" {
 		return ""
 	}
@@ -167,7 +167,7 @@ func remoteLines(text string) string {
 	return strings.Join(lines, "\n")
 }
 
-func joinedFailureText(preface string, message string) string {
+func joinFailureText(preface string, message string) string {
 	if preface == "" {
 		return message
 	}
@@ -178,7 +178,7 @@ func joinedFailureText(preface string, message string) string {
 	return preface + ": " + message
 }
 
-func failureContext(outer error, inner error) string {
+func extractFailureContext(outer error, inner error) string {
 	context, found := strings.CutSuffix(outer.Error(), inner.Error())
 	if !found {
 		return ""

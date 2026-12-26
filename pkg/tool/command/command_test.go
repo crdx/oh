@@ -98,8 +98,8 @@ func TestACommandUsesItsDeclaredVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if first.Revision() != "4" {
-		t.Errorf("got version %q", first.Revision())
+	if first.GetRevision() != "4" {
+		t.Errorf("got version %q", first.GetRevision())
 	}
 
 	//nolint:gosec // the fixture remains executable while its content changes
@@ -131,8 +131,8 @@ func TestACommandVersionDefaultsToOneAndMustBePositive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if current.Revision() != "1" {
-		t.Errorf("got default version %q", current.Revision())
+	if current.GetRevision() != "1" {
+		t.Errorf("got default version %q", current.GetRevision())
 	}
 
 	declaration.Version = -1
@@ -147,7 +147,7 @@ func TestCommandConcurrencyDefaultsToOneAndMustBePositive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if serial.Concurrent() {
+	if serial.IsConcurrent() {
 		t.Error("default command is concurrent")
 	}
 
@@ -156,7 +156,7 @@ func TestCommandConcurrencyDefaultsToOneAndMustBePositive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !concurrent.Concurrent() {
+	if !concurrent.IsConcurrent() {
 		t.Error("command with concurrency three is serial")
 	}
 
@@ -211,7 +211,7 @@ func TestCommandConcurrencyCapsSimultaneousProcesses(t *testing.T) {
 				defer manager.Close()
 				arguments := `{}`
 				if isBackground {
-					subject = async.Tool(subject, manager, async.Options{})
+					subject = async.WrapTool(subject, manager, async.Options{})
 					arguments = `{"background":true}`
 				}
 
@@ -241,7 +241,7 @@ func TestCommandConcurrencyCapsSimultaneousProcesses(t *testing.T) {
 					}
 					<-over
 					release()
-					finished, err := manager.Status(snapshot.ID)
+					finished, err := manager.GetStatus(snapshot.ID)
 					if err != nil || finished.State != tasks.Done {
 						t.Errorf("background call failed: %+v, %v", finished, err)
 					}
@@ -265,14 +265,14 @@ func TestADeclarationCarriesItsNameDescriptionAndSchema(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if subject.Name() != "deploy" {
-		t.Errorf("got name %q", subject.Name())
+	if subject.GetName() != "deploy" {
+		t.Errorf("got name %q", subject.GetName())
 	}
-	if subject.Description() != "deploy the site to the named environment" {
-		t.Errorf("got description %q", subject.Description())
+	if subject.GetDescription() != "deploy the site to the named environment" {
+		t.Errorf("got description %q", subject.GetDescription())
 	}
 
-	encoded, err := json.Marshal(subject.Schema())
+	encoded, err := json.Marshal(subject.GetSchema())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -485,11 +485,11 @@ func TestACallIsHeadedByItsSubjectAndTrailedByTheRest(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if parsed.Rendering().Subject != "live" {
-		t.Errorf("got subject %q", parsed.Rendering().Subject)
+	if parsed.GetRendering().Subject != "live" {
+		t.Errorf("got subject %q", parsed.GetRendering().Subject)
 	}
-	if parsed.Rendering().Qualifier != "2" {
-		t.Errorf("got qualifier %q", parsed.Rendering().Qualifier)
+	if parsed.GetRendering().Qualifier != "2" {
+		t.Errorf("got qualifier %q", parsed.GetRendering().Qualifier)
 	}
 }
 
@@ -510,8 +510,8 @@ func TestABooleanIsNamedRatherThanValuedInACallRow(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if parsed.Rendering().Qualifier != wanted {
-			t.Errorf("got qualifier %q, wanted %q", parsed.Rendering().Qualifier, wanted)
+		if parsed.GetRendering().Qualifier != wanted {
+			t.Errorf("got qualifier %q, wanted %q", parsed.GetRendering().Qualifier, wanted)
 		}
 	}
 }
@@ -1049,7 +1049,7 @@ func TestNamedStringParametersUseTheSharedIntentAndShellRendering(t *testing.T) 
 			if err != nil {
 				t.Fatal(err)
 			}
-			rendering := parsed.Rendering()
+			rendering := parsed.GetRendering()
 			if rendering.Intent != test.intent {
 				t.Errorf("intent rendering: %+v", rendering)
 			}
@@ -1090,7 +1090,7 @@ func TestNonStringIntentAndCommandParametersKeepTheirOrdinaryRendering(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	rendering := parsed.Rendering()
+	rendering := parsed.GetRendering()
 	if rendering.Subject != "42" || rendering.Qualifier != "command" || rendering.Intent != "" || len(rendering.Continuation) != 0 {
 		t.Errorf("ordinary rendering changed: %+v", rendering)
 	}
@@ -1107,7 +1107,7 @@ func TestAnIntentParameterHasItsDescriptionWrittenForIt(t *testing.T) {
 		},
 		"neither": {
 			command.Parameter{Name: "intent", Kind: command.KindIntent},
-			tool.Intent("", "").Description,
+			tool.DeclareIntent("", "").Description,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -1124,7 +1124,7 @@ func TestAnIntentParameterHasItsDescriptionWrittenForIt(t *testing.T) {
 				t.Fatalf("unexpected error: %v", err)
 			}
 
-			declared := subject.Schema().Find("intent")
+			declared := subject.GetSchema().Find("intent")
 			if declared == nil || declared.Type != tool.TypeString || declared.Description != test.want {
 				t.Fatalf("got the parameter %#v, want a string described as %q", declared, test.want)
 			}
@@ -1136,7 +1136,7 @@ func TestAnIntentParameterHasItsDescriptionWrittenForIt(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			if rendering := parsed.Rendering(); rendering.Intent != "Shipping the fix to staging" || rendering.Subject != "v2" {
+			if rendering := parsed.GetRendering(); rendering.Intent != "Shipping the fix to staging" || rendering.Subject != "v2" {
 				t.Errorf("got the rendering %#v, want the spoken intent ahead of the release", rendering)
 			}
 		})

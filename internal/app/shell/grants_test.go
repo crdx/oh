@@ -14,12 +14,12 @@ func TestPermanentGrantsFollowLiveWorkspaceCapabilities(t *testing.T) {
 	workspaceDirectory := t.TempDir()
 	homeDirectory := t.TempDir()
 
-	readOnly := PermanentGrants(workspaceDirectory, homeDirectory, Paths{}, caps.Read, false)
+	readOnly := ListPermanentGrants(workspaceDirectory, homeDirectory, Paths{}, caps.Read, false)
 	assertScopedGrant(t, readOnly, WorkspaceGrant, workspaceDirectory, ReadAccess)
 	assertScopedGrant(t, readOnly, PrivateHomeGrant, homeDirectory, ReadAccess)
 	assertScopedGrant(t, readOnly, TemporaryDirectoryGrant, sandbox.TmpDir, ReadAccess|WriteAccess)
 
-	writable := PermanentGrants(
+	writable := ListPermanentGrants(
 		workspaceDirectory,
 		homeDirectory,
 		Paths{},
@@ -42,7 +42,7 @@ func TestPermanentGrantsFollowLiveWorkspaceCapabilities(t *testing.T) {
 
 func TestPermanentGrantsShowRepositoryMetadataAccess(t *testing.T) {
 	workspaceDirectory := t.TempDir()
-	grants := PermanentGrants(workspaceDirectory, t.TempDir(), Paths{}, caps.Read|caps.Git, false)
+	grants := ListPermanentGrants(workspaceDirectory, t.TempDir(), Paths{}, caps.Read|caps.Git, false)
 	assertScopedGrant(
 		t,
 		grants,
@@ -56,7 +56,7 @@ func TestPermanentGrantsLabelConfiguredAndUnconfinedShellAccess(t *testing.T) {
 	workspaceDirectory := t.TempDir()
 	homeDirectory := t.TempDir()
 	configuredDirectory := t.TempDir()
-	grants := PermanentGrants(
+	grants := ListPermanentGrants(
 		workspaceDirectory,
 		homeDirectory,
 		Paths{Exec: []string{configuredDirectory}},
@@ -85,7 +85,7 @@ func assertScopedGrant(
 	for _, grant := range grants {
 		if grant.Kind == kind && grant.Path == path {
 			if grant.Access != access {
-				t.Errorf("%s grant for %s has %s, want %s", kind, path, grant.Access.Flags(), access.Flags())
+				t.Errorf("%s grant for %s has %s, want %s", kind, path, grant.Access.FormatFlags(), access.FormatFlags())
 			}
 			return
 		}
@@ -99,11 +99,11 @@ func TestOnlyASharedSkillIsExecutableByTheShell(t *testing.T) {
 	enabledDirectories := []string{projectDirectory, sharedDirectory}
 	sharedDirectories := []string{sharedDirectory}
 
-	withShell := SkillGrants(enabledDirectories, sharedDirectories, caps.Read|caps.Shell)
+	withShell := ListSkillGrants(enabledDirectories, sharedDirectories, caps.Read|caps.Shell)
 	assertScopedGrant(t, withShell, GlobalSkillGrant, sharedDirectory, ReadAccess|ExecAccess)
 	assertScopedGrant(t, withShell, GlobalSkillGrant, projectDirectory, ReadAccess)
 
-	withoutShell := SkillGrants(enabledDirectories, sharedDirectories, caps.Read)
+	withoutShell := ListSkillGrants(enabledDirectories, sharedDirectories, caps.Read)
 	assertScopedGrant(t, withoutShell, GlobalSkillGrant, sharedDirectory, ReadAccess)
 }
 
@@ -120,7 +120,7 @@ func TestASharedSkillIsListedWhereTheShellReachesIt(t *testing.T) {
 	}
 	access.ShareSkills([]string{linkedDirectory})
 
-	grants := SkillGrants([]string{linkedDirectory}, []string{linkedDirectory}, caps.Read|caps.Shell)
+	grants := ListSkillGrants([]string{linkedDirectory}, []string{linkedDirectory}, caps.Read|caps.Shell)
 	assertScopedGrant(t, grants, GlobalSkillGrant, realDirectory, ReadAccess|ExecAccess)
 	if paths := access.GetPaths(); !slices.Contains(paths.Exec, realDirectory) {
 		t.Errorf("the shell executes under %q, want %s", paths.Exec, realDirectory)

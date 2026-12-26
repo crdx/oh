@@ -49,7 +49,7 @@ func TestAnUnfinishedCommandKeepsItsOutputAndSaysWhyItEnded(t *testing.T) {
 
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			if got := unfinished(test.output, test.err); got != test.want {
+			if got := noteUnfinished(test.output, test.err); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -59,7 +59,7 @@ func TestAnUnfinishedCommandKeepsItsOutputAndSaysWhyItEnded(t *testing.T) {
 func TestWhatACommandProducedIsMeasured(t *testing.T) {
 	metrics := tool.ToolCallMetrics{Kind: tool.MetricResources}
 
-	if got := measured("one\ntwo\n", &metrics); got != "one\ntwo\n" {
+	if got := measure("one\ntwo\n", &metrics); got != "one\ntwo\n" {
 		t.Errorf("got %q, want the text back unchanged", got)
 	}
 	if metrics.Lines != 2 || metrics.Bytes != 8 || metrics.TotalBytes != 8 {
@@ -73,7 +73,7 @@ func TestWhatACommandProducedIsMeasured(t *testing.T) {
 func TestNothingProducedIsMeasuredAsNothing(t *testing.T) {
 	metrics := tool.ToolCallMetrics{Kind: tool.MetricResources}
 
-	measured("", &metrics)
+	measure("", &metrics)
 
 	if metrics.Lines != 0 || metrics.Bytes != 0 {
 		t.Errorf("got %+v, want an empty report to measure as empty", metrics)

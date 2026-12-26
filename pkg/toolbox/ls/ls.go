@@ -22,23 +22,23 @@ func New(root *file.Root) tool.Tool {
 			Name:        "ls",
 			Description: "list a directory",
 			Schema: tool.Schema{
-				tool.String("path", "directory, defaults to working directory").Optional(),
+				tool.DeclareString("path", "directory, defaults to working directory").MakeOptional(),
 			},
 		},
 		Describe,
 	).
 		FocusPath().
 		IsEmbarrassinglyParallel().
-		Plain(func(ctx context.Context, args Args) (string, error) {
+		RunPlain(func(ctx context.Context, args Args) (string, error) {
 			if ctx.Err() != nil {
 				return "", stop.NotRun(ctx)
 			}
 			output, err := exec(root, args)
 			if err != nil {
-				return output, stop.ErrorFrom(ctx, "the listing", err)
+				return output, stop.BuildErrorFrom(ctx, "the listing", err)
 			}
 			if ctx.Err() != nil {
-				failure := stop.Error(ctx, "the listing")
+				failure := stop.BuildError(ctx, "the listing")
 				return stop.Report(output, failure), failure
 			}
 			return output, nil

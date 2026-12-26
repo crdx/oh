@@ -61,7 +61,7 @@ func TestWithoutReadRemovesPathsWithoutChangingTheSourcePolicy(t *testing.T) {
 func requireLandlock(t *testing.T) {
 	t.Helper()
 
-	if err := sandbox.Available(); err != nil {
+	if err := sandbox.CheckAvailable(); err != nil {
 		t.Skipf("landlock is unavailable: %v", err)
 	}
 }

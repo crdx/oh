@@ -25,7 +25,7 @@ func NewAlternateScreen(output io.Writer) *AlternateScreen {
 	return &AlternateScreen{output: output}
 }
 
-func (self *AlternateScreen) Output() io.Writer {
+func (self *AlternateScreen) GetOutput() io.Writer {
 	return self.output
 }
 
@@ -34,17 +34,17 @@ func (self *AlternateScreen) Choose(rows List, terminal *os.File) (int, error) {
 		return 0, ErrCancelled
 	}
 
-	restore, err := tty.Raw(terminal, self.output)
+	restore, err := tty.EnterRaw(terminal, self.output)
 	if err != nil {
 		return 0, err
 	}
 
 	defer restore()
 
-	keys, stopReading := interaction.Keypresses(terminal)
+	keys, stopReading := interaction.ReadKeypresses(terminal)
 	defer stopReading()
 
-	return choose(rows, keys, measuring(terminal), nil, self)
+	return choose(rows, keys, buildMeasurer(terminal), nil, self)
 }
 
 func (self *AlternateScreen) LeaveSequence() string {

@@ -44,7 +44,7 @@ type Status struct {
 	PeakMemory uint64
 }
 
-func Attributes() *syscall.SysProcAttr {
+func BuildAttributes() *syscall.SysProcAttr {
 	flags := uintptr(
 		syscall.CLONE_NEWUSER |
 			syscall.CLONE_NEWNET |
@@ -61,7 +61,7 @@ func Attributes() *syscall.SysProcAttr {
 	}
 }
 
-func CommandAttributes() *syscall.SysProcAttr {
+func BuildCommandAttributes() *syscall.SysProcAttr {
 	return &syscall.SysProcAttr{
 		Setpgid:    true,
 		Pdeathsig:  syscall.SIGKILL,
@@ -113,7 +113,7 @@ func Open(ctx context.Context) (*Keeper, error) {
 	far := os.NewFile(uintptr(descriptors[1]), "keeper-control")
 	defer func() { _ = far.Close() }()
 
-	control, err := connection(near)
+	control, err := openConnection(near)
 	if err != nil {
 		return nil, err
 	}
@@ -124,7 +124,7 @@ func Open(ctx context.Context) (*Keeper, error) {
 	process.Args = []string{keeperName}
 	process.Env = []string{envKeeper + "=1"}
 	process.ExtraFiles = []*os.File{far}
-	process.SysProcAttr = Attributes()
+	process.SysProcAttr = BuildAttributes()
 	process.Stderr = &self.notice
 	self.process = process
 
@@ -241,7 +241,7 @@ func (self *Keeper) awaitReady() error {
 	message := make([]byte, messageBytes)
 	length, _, flags, _, err := self.control.ReadMsgUnix(message, nil)
 	if err != nil {
-		return fmt.Errorf("the keeper did not start: %s", self.refusal(err))
+		return fmt.Errorf("the keeper did not start: %s", self.formatRefusal(err))
 	}
 	if flags&(unix.MSG_TRUNC|unix.MSG_CTRUNC) != 0 {
 		return errors.New("the keeper's ready message did not arrive whole")
@@ -249,13 +249,13 @@ func (self *Keeper) awaitReady() error {
 
 	var answer reply
 	if err := json.Unmarshal(message[:length], &answer); err != nil || answer.Kind != replyReady {
-		return fmt.Errorf("the keeper did not start: %s", self.refusal(err))
+		return fmt.Errorf("the keeper did not start: %s", self.formatRefusal(err))
 	}
 
 	return self.control.SetReadDeadline(time.Time{})
 }
 
-func (self *Keeper) refusal(err error) string {
+func (self *Keeper) formatRefusal(err error) string {
 	if wording := strings.TrimSpace(self.notice.String()); wording != "" {
 		return strings.TrimPrefix(wording, "keeper: ")
 	}
@@ -280,7 +280,7 @@ func (self *Keeper) receive() {
 			return
 		}
 
-		file := firstFile(control[:controlLength], "forwarded-connection")
+		file := extractFirstFile(control[:controlLength], "forwarded-connection")
 
 		var answer reply
 		if err := json.Unmarshal(message[:length], &answer); err != nil {
@@ -403,7 +403,7 @@ func (self *notes) String() string {
 	return self.text.String()
 }
 
-func connection(file *os.File) (*net.UnixConn, error) {
+func openConnection(file *os.File) (*net.UnixConn, error) {
 	defer func() { _ = file.Close() }()
 
 	socket, err := net.FileConn(file)
@@ -423,7 +423,7 @@ func connection(file *os.File) (*net.UnixConn, error) {
 func serve() error {
 	runtime.LockOSThread()
 
-	control, err := connection(os.NewFile(controlDescriptor, "keeper-control"))
+	control, err := openConnection(os.NewFile(controlDescriptor, "keeper-control"))
 	if err != nil {
 		return err
 	}
@@ -477,7 +477,7 @@ func (self *service) accept() {
 			return
 		}
 
-		output := firstFile(control[:controlLength], "command-output")
+		output := extractFirstFile(control[:controlLength], "command-output")
 
 		self.take(message[:messageLength], flags, output)
 
@@ -521,7 +521,7 @@ func closeFile(file *os.File) {
 	}
 }
 
-func firstFile(control []byte, name string) *os.File {
+func extractFirstFile(control []byte, name string) *os.File {
 	if len(control) == 0 {
 		return nil
 	}
@@ -566,7 +566,7 @@ func (self *service) spawn(instruction request, output *os.File) {
 	command.Stdout = output
 	command.Stderr = output
 	command.Env = instruction.Environment
-	command.SysProcAttr = CommandAttributes()
+	command.SysProcAttr = BuildCommandAttributes()
 
 	if err := priority.Start(command); err != nil {
 		_ = self.send(reply{Kind: replyRefused, Token: instruction.Token, Failure: err.Error()})

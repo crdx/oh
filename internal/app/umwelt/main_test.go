@@ -199,7 +199,7 @@ func TestGoldenSpecialLinksDrawWhatTheyDrewBefore(t *testing.T) {
 	screenPasses := map[string]func() string{}
 	for name, pass := range passes {
 		screenPasses[name] = func() string {
-			return shown(t, pass(), terminalInputColumns)
+			return show(t, pass(), terminalInputColumns)
 		}
 	}
 	compareWithGolden(t, "special-links", ".screen", screenPasses)
@@ -219,7 +219,7 @@ func TestGoldenPlainAndPresentedWrappingDrawWhatTheyDrewBefore(t *testing.T) {
 				return drawWrappingPaths(t, columns, shouldStream)
 			}
 			screenPasses[name] = func() string {
-				return shown(t, drawWrappingPaths(t, columns, shouldStream), columns)
+				return show(t, drawWrappingPaths(t, columns, shouldStream), columns)
 			}
 		}
 	}
@@ -364,7 +364,7 @@ func drawPendingLink(t *testing.T) string {
 	var screenOutput strings.Builder
 	self := slashCommandFixture(t, caps.Read)
 	self.screen = output.NewTerminalOfSize(&screenOutput, terminalInputColumns, replayLines)
-	grantEvent, err := pathgrant.ChangeEvent("/reference", []pathgrant.Grant{{Path: "/reference", Access: pathgrant.ReadAccess}})
+	grantEvent, err := pathgrant.BuildChangeEvent("/reference", []pathgrant.Grant{{Path: "/reference", Access: pathgrant.ReadAccess}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -379,7 +379,7 @@ func drawPendingMarkdown(t *testing.T) string {
 
 	var screenOutput strings.Builder
 	screen := output.NewTerminalOfSize(&screenOutput, terminalInputColumns, replayLines)
-	screen.Blank()
+	screen.RequestBlank()
 	screen.OpenPanel(painter.NewPendingMessages(
 		[]painter.Notice{{Text: "# Heading\n\n- first item\n- second item"}}, true, link.Roots{},
 	))
@@ -401,7 +401,7 @@ func TestGoldenTerminalEscapeDrawsWhatItDrewBefore(t *testing.T) {
 	screenPasses := map[string]func() string{}
 	for name, pass := range passes {
 		screenPasses[name] = func() string {
-			return shown(t, pass(), terminalInputColumns)
+			return show(t, pass(), terminalInputColumns)
 		}
 	}
 
@@ -417,8 +417,8 @@ func drawBareEscapeFollowedByKey(t *testing.T) string {
 	terminalInput.apply(t, self, editor, history, "\x1b")
 	terminalInput.apply(t, self, editor, history, "X")
 
-	if editor.Text() != "draftX" {
-		t.Fatalf("draft after Escape and X = %q", editor.Text())
+	if editor.GetText() != "draftX" {
+		t.Fatalf("draft after Escape and X = %q", editor.GetText())
 	}
 
 	return screenOutput.String()
@@ -431,8 +431,8 @@ func drawFragmentedArrow(t *testing.T) string {
 	terminalInput := newTerminalInput(t)
 	terminalInput.apply(t, self, editor, history, "\x1b[A")
 
-	if editor.Text() != "earlier" {
-		t.Fatalf("draft after fragmented Up = %q", editor.Text())
+	if editor.GetText() != "earlier" {
+		t.Fatalf("draft after fragmented Up = %q", editor.GetText())
 	}
 
 	return screenOutput.String()
@@ -499,7 +499,7 @@ func (self terminalInput) apply(t *testing.T, app *App, editor *edit.Input, hist
 	}
 	decoded := make(chan decodedTerminalKey, 1)
 	go func() {
-		keypress, err := self.decoder.Next()
+		keypress, err := self.decoder.ReadNext()
 		decoded <- decodedTerminalKey{keypress: keypress, err: err}
 	}()
 
@@ -508,7 +508,7 @@ func (self terminalInput) apply(t *testing.T, app *App, editor *edit.Input, hist
 		if result.err != nil {
 			t.Fatal(result.err)
 		}
-		if !app.handleKeypressAndShowInput(editor, history, result.keypress) {
+		if !app.onKey(editor, history, result.keypress) {
 			t.Fatal("terminal input unexpectedly closed the conversation")
 		}
 	case <-time.After(time.Second):
@@ -531,7 +531,7 @@ func TestGoldenALeadingSpaceSendsSlashLiterallyWithEitherEnter(t *testing.T) {
 	for name, pass := range passes {
 		ansiPasses[name] = func() string { return drawLiteralSlash(t, pass.message, pass.keys) }
 		screenPasses[name] = func() string {
-			return shown(t, drawLiteralSlash(t, pass.message, pass.keys), terminalInputColumns)
+			return show(t, drawLiteralSlash(t, pass.message, pass.keys), terminalInputColumns)
 		}
 	}
 	compareWithGolden(t, "literal-slash", ".ansi", ansiPasses)
@@ -552,10 +552,10 @@ func drawLiteralSlash(t *testing.T, message string, keys string) string {
 	terminalInput := newTerminalInput(t)
 	terminalInput.apply(t, self, editor, history, keys)
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 	self.show(editor)
 	self.screen.End()
 
@@ -606,7 +606,7 @@ func TestAQuestionIgnoresOtherKeys(t *testing.T) {
 	go func() {
 		result <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Continue?"})
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 
 	self := &App{approvals: approval.Control{Broker: broker}}
 	self.onApprovalChange()
@@ -632,7 +632,7 @@ func TestFocusChangesAreTrackedWhileAQuestionStands(t *testing.T) {
 	go func() {
 		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Continue?"})
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 
 	trackedTerminal := terminal.New(io.Discard, work.At("/workspace"))
 	restoreTerminal := trackedTerminal.Begin(caps.Read)
@@ -640,11 +640,11 @@ func TestFocusChangesAreTrackedWhileAQuestionStands(t *testing.T) {
 
 	self := &App{approvals: approval.Control{Broker: broker}, terminal: trackedTerminal}
 	self.onApprovalChange()
-	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
+	self.onKey(nil, nil, key.Key{Code: key.FocusOut})
 	if self.terminal.IsFocused() {
 		t.Error("focus out did not reach the terminal while a question stood")
 	}
-	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusIn})
+	self.onKey(nil, nil, key.Key{Code: key.FocusIn})
 	if !self.terminal.IsFocused() {
 		t.Error("focus in did not reach the terminal while a question stood")
 	}
@@ -671,14 +671,14 @@ func TestEveryQuestionSendsOneDesktopNotification(t *testing.T) {
 	go func() {
 		first <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Continue?"})
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 	self.onApprovalChange()
 
 	second := make(chan error, 1)
 	go func() {
 		second <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Fetch this page?"})
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 	self.onApprovalChange()
 
 	pressApproval(self, key.Key{Code: key.Enter})
@@ -686,7 +686,7 @@ func TestEveryQuestionSendsOneDesktopNotification(t *testing.T) {
 		t.Fatalf("the first question was answered with %v", err)
 	}
 
-	<-broker.Changes()
+	<-broker.GetChanges()
 	self.onApprovalChange()
 	pressApproval(self, key.Key{Code: key.Enter})
 	if err := <-second; err != nil {
@@ -718,7 +718,7 @@ func standingQuestionWithFocus(t *testing.T, notified *[]string) *App {
 	go func() {
 		result <- broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: "Fetch this page?"})
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 	self.onApprovalChange()
 	t.Cleanup(func() {
 		if self.approvals.IsStanding() {
@@ -740,7 +740,7 @@ func TestAQuestionArrivingInFocusIsAnnouncedOnceFocusStaysAway(t *testing.T) {
 	}
 
 	leftAt := time.Now()
-	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
+	self.onKey(nil, nil, key.Key{Code: key.FocusOut})
 	settledAt := time.Now()
 
 	self.approvals.AnnounceUnseen(leftAt.Add(approval.FocusLossGrace - time.Millisecond))
@@ -759,8 +759,8 @@ func TestAQuestionIsNotAnnouncedWhenFocusReturnsWithinTheGrace(t *testing.T) {
 	var notified []string
 	self := standingQuestionWithFocus(t, &notified)
 
-	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
-	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusIn})
+	self.onKey(nil, nil, key.Key{Code: key.FocusOut})
+	self.onKey(nil, nil, key.Key{Code: key.FocusIn})
 	self.approvals.AnnounceUnseen(time.Now().Add(2 * approval.FocusLossGrace))
 
 	if len(notified) != 0 {
@@ -772,7 +772,7 @@ func TestAnAnsweredQuestionIsNotAnnouncedLate(t *testing.T) {
 	var notified []string
 	self := standingQuestionWithFocus(t, &notified)
 
-	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
+	self.onKey(nil, nil, key.Key{Code: key.FocusOut})
 	pressApproval(self, key.Key{Code: key.Enter})
 	self.approvals.AnnounceUnseen(time.Now().Add(2 * approval.FocusLossGrace))
 
@@ -785,10 +785,10 @@ func TestAnAnnouncedQuestionIsNotAnnouncedAgainWhenFocusLeaves(t *testing.T) {
 	var notified []string
 	self := standingQuestionWithFocus(t, &notified)
 
-	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
+	self.onKey(nil, nil, key.Key{Code: key.FocusOut})
 	self.approvals.AnnounceUnseen(time.Now().Add(approval.FocusLossGrace))
-	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusIn})
-	self.handleKeypressAndShowInput(nil, nil, key.Key{Code: key.FocusOut})
+	self.onKey(nil, nil, key.Key{Code: key.FocusIn})
+	self.onKey(nil, nil, key.Key{Code: key.FocusOut})
 	self.approvals.AnnounceUnseen(time.Now().Add(2 * approval.FocusLossGrace))
 
 	if want := []string{"Fetch this page?"}; !slices.Equal(notified, want) {
@@ -904,7 +904,7 @@ func newQuestionNotificationRig(t *testing.T) *questionNotificationRig {
 func (self *questionNotificationRig) step(description string, event func()) {
 	written := self.screenOutput.Len()
 	event()
-	self.app.drawAfterEvent(self.inputLine)
+	self.app.onDraw(self.inputLine)
 
 	fmt.Fprintf(&self.timeline, "+%-4s %s", self.current.Sub(self.startedAt), description)
 	stream := self.screenOutput.String()[written:]
@@ -934,14 +934,14 @@ func (self *questionNotificationRig) wait(duration time.Duration) {
 
 func (self *questionNotificationRig) press(description string, code key.Code) {
 	self.step(description, func() {
-		self.app.handleKeypressAndShowInput(self.inputLine, nil, key.Key{Code: code})
+		self.app.onKey(self.inputLine, nil, key.Key{Code: code})
 	})
 }
 
 func (self *questionNotificationRig) answer() {
 	self.step("answered", func() {
-		self.app.handleKeypressAndShowInput(self.inputLine, nil, key.Key{Code: key.Enter})
-		<-self.broker.Changes()
+		self.app.onKey(self.inputLine, nil, key.Key{Code: key.Enter})
+		<-self.broker.GetChanges()
 		self.app.onApprovalChange()
 	})
 }
@@ -954,7 +954,7 @@ func (self *questionNotificationRig) ask(label string, detail string) (func(), <
 	go func() {
 		result <- self.broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: label, Detail: detail})
 	}()
-	<-self.broker.Changes()
+	<-self.broker.GetChanges()
 
 	return cancel, result
 }
@@ -983,7 +983,7 @@ func (self *questionNotificationRig) lapse(cancel func(), result <-chan error) {
 		if err := <-result; !errors.Is(err, context.Canceled) {
 			self.t.Errorf("lapsed question ended with %v", err)
 		}
-		<-self.broker.Changes()
+		<-self.broker.GetChanges()
 		self.app.onApprovalChange()
 	})
 }
@@ -1076,7 +1076,7 @@ func TestGoldenQuestionNotificationsWaitForFocusToStayAway(t *testing.T) {
 	}
 
 	compareWithGolden(t, "question-notifications", ".ansi", ansiPasses)
-	compareWithGolden(t, "question-notifications", ".screen", shownPasses(t, ansiPasses))
+	compareWithGolden(t, "question-notifications", ".screen", showPasses(t, ansiPasses))
 	compareWithGolden(t, "question-notifications", ".txt", timelinePasses)
 }
 
@@ -1116,7 +1116,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextP
 		go func() {
 			firstResult <- broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, fetchApproval("first page"))
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		self.onApprovalChange()
 		self.show(inputLine)
 
@@ -1128,12 +1128,12 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextP
 
 		switch firstOutcome {
 		case firstApprovalCancellation:
-			self.handleKeypressAndShowInput(
+			self.onKey(
 				inputLine,
 				nil,
 				key.Key{Code: key.Rune, Value: 'c', Mod: key.Ctrl},
 			)
-			if err := <-firstResult; err == nil || err.Error() != tool.Refused(fetchApproval("").Denial).Error() {
+			if err := <-firstResult; err == nil || err.Error() != tool.BuildRefusal(fetchApproval("").Denial).Error() {
 				t.Fatalf("ctrl+c did not cancel the first approval: %v", err)
 			}
 		case firstApprovalLapse:
@@ -1150,7 +1150,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextP
 				self.approvals.Press(key.Key{Code: key.Right})
 				self.show(inputLine)
 			}
-			self.handleKeypressAndShowInput(inputLine, nil, enter)
+			self.onKey(inputLine, nil, enter)
 			if err := <-firstResult; err != nil {
 				t.Fatalf("the first approval failed: %v", err)
 			}
@@ -1181,7 +1181,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextP
 		if !strings.Contains(stream, secondSubject) || !self.approvals.IsStanding() {
 			t.Fatalf("the second approval was not shown: %q", stream)
 		}
-		self.handleKeypressAndShowInput(inputLine, nil, enter)
+		self.onKey(inputLine, nil, enter)
 		if err := <-secondResult; err != nil {
 			t.Fatalf("the second approval failed: %v", err)
 		}
@@ -1221,7 +1221,7 @@ func TestGoldenQueuedApprovalsAdvanceAfterAnAnswerCancellationOrLapse(t *testing
 	}
 
 	compareWithGolden(t, "approval-queue", ".ansi", passes)
-	compareWithGolden(t, "approval-queue", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "approval-queue", ".screen", showPasses(t, passes))
 }
 
 func TestACallIsNotTimedWhileItsQuestionStands(t *testing.T) {
@@ -1240,7 +1240,7 @@ func TestACallIsNotTimedWhileItsQuestionStands(t *testing.T) {
 
 		time.Sleep(time.Minute)
 		synctest.Wait()
-		whileStanding := style.Plain(rig.drawn())
+		whileStanding := style.Strip(rig.drawn())
 
 		allowApprovalOnce(rig.chat)
 		if err := <-result; err != nil {
@@ -1249,7 +1249,7 @@ func TestACallIsNotTimedWhileItsQuestionStands(t *testing.T) {
 
 		time.Sleep(8 * time.Second)
 		synctest.Wait()
-		afterAnswering := style.Plain(rig.drawn())
+		afterAnswering := style.Strip(rig.drawn())
 
 		rig.chat.currentTurn.painter.Close(dynamic.Cancelled)
 
@@ -1293,7 +1293,7 @@ func tallQuestionCommand() string {
 	return "cat > script.py <<'EOF'\n" + strings.Repeat("print('hello')\n", 3*questionLines) + "EOF"
 }
 
-func repeatedKey(code key.Code, count int) []key.Key {
+func repeatKey(code key.Code, count int) []key.Key {
 	keypresses := make([]key.Key, count)
 	for i := range keypresses {
 		keypresses[i] = key.Key{Code: code}
@@ -1418,10 +1418,10 @@ func TestGoldenAQuestionOverARunningCallDrawsEveryVisibleState(t *testing.T) {
 		"a tall question beside another call, asked before its call":           {command: tallQuestionCommand(), hasNeighbour: true, isAskedFirst: true},
 		"a tall question beside another call, redrawn":                         {command: tallQuestionCommand(), hasNeighbour: true, isRedrawn: true},
 		"a tall question beside another call, its calls redrawn once answered": {command: tallQuestionCommand(), hasNeighbour: true, isRedrawnWhileRunning: true},
-		"a tall question scrolled up":                                          {command: tallQuestionCommand(), keypresses: repeatedKey(key.Up, 3)},
-		"a tall question scrolled to its top":                                  {command: tallQuestionCommand(), keypresses: repeatedKey(key.Up, 50)},
-		"a tall question scrolled to its top and back down":                    {command: tallQuestionCommand(), keypresses: slices.Concat(repeatedKey(key.Up, 50), repeatedKey(key.Down, 2))},
-		"a tall question scrolled past its bottom":                             {command: tallQuestionCommand(), keypresses: slices.Concat(repeatedKey(key.Up, 2), repeatedKey(key.Down, 5))},
+		"a tall question scrolled up":                                          {command: tallQuestionCommand(), keypresses: repeatKey(key.Up, 3)},
+		"a tall question scrolled to its top":                                  {command: tallQuestionCommand(), keypresses: repeatKey(key.Up, 50)},
+		"a tall question scrolled to its top and back down":                    {command: tallQuestionCommand(), keypresses: slices.Concat(repeatKey(key.Up, 50), repeatKey(key.Down, 2))},
+		"a tall question scrolled past its bottom":                             {command: tallQuestionCommand(), keypresses: slices.Concat(repeatKey(key.Up, 2), repeatKey(key.Down, 5))},
 		"a tall question scrolled up, its option moved":                        {command: tallQuestionCommand(), keypresses: []key.Key{{Code: key.Up}, {Code: key.Right}}},
 		"a short question with an intent":                                      {command: "curl example.com", intent: questionIntent},
 		"a short question with an intent, asked before its call":               {command: "curl example.com", intent: questionIntent, isAskedFirst: true},
@@ -1434,11 +1434,11 @@ func TestGoldenAQuestionOverARunningCallDrawsEveryVisibleState(t *testing.T) {
 		"a tall question with an intent, asked before its call":                {command: tallQuestionCommand(), intent: questionIntent, isAskedFirst: true},
 		"a tall question with an intent, redrawn":                              {command: tallQuestionCommand(), intent: questionIntent, isRedrawn: true},
 		"a tall question with an intent, its call redrawn once answered":       {command: tallQuestionCommand(), intent: questionIntent, isRedrawnWhileRunning: true},
-		"a tall question with an intent scrolled up":                           {command: tallQuestionCommand(), intent: questionIntent, keypresses: repeatedKey(key.Up, 3)},
-		"a tall question with an intent scrolled to its top":                   {command: tallQuestionCommand(), intent: questionIntent, keypresses: repeatedKey(key.Up, 50)},
-		"a tall question with an intent scrolled past its bottom":              {command: tallQuestionCommand(), intent: questionIntent, keypresses: slices.Concat(repeatedKey(key.Up, 2), repeatedKey(key.Down, 5))},
+		"a tall question with an intent scrolled up":                           {command: tallQuestionCommand(), intent: questionIntent, keypresses: repeatKey(key.Up, 3)},
+		"a tall question with an intent scrolled to its top":                   {command: tallQuestionCommand(), intent: questionIntent, keypresses: repeatKey(key.Up, 50)},
+		"a tall question with an intent scrolled past its bottom":              {command: tallQuestionCommand(), intent: questionIntent, keypresses: slices.Concat(repeatKey(key.Up, 2), repeatKey(key.Down, 5))},
 		"a tall question with a long intent":                                   {command: tallQuestionCommand(), intent: longQuestionIntent},
-		"a tall question with a long intent scrolled to its top":               {command: tallQuestionCommand(), intent: longQuestionIntent, keypresses: repeatedKey(key.Up, 50)},
+		"a tall question with a long intent scrolled to its top":               {command: tallQuestionCommand(), intent: longQuestionIntent, keypresses: repeatKey(key.Up, 50)},
 	}
 
 	passes := map[string]func() string{}
@@ -1454,10 +1454,10 @@ func TestGoldenAQuestionOverARunningCallDrawsEveryVisibleState(t *testing.T) {
 
 		answered[name] = drawn.answered
 		passes[name+", standing"] = func() string {
-			return shownInLines(t, drawn.standing, questionLines)
+			return showInLines(t, drawn.standing, questionLines)
 		}
 		passes[name+", answered"] = func() string {
-			return shownInLines(t, drawn.answered, questionLines)
+			return showInLines(t, drawn.answered, questionLines)
 		}
 	}
 
@@ -1524,7 +1524,7 @@ func drawFooterOverCalls(t *testing.T, scene footerOverCalls) drawnFooterOverCal
 		chat.commands = fixtureCommandRegistry(t, slash.Command{
 			Name: "help",
 			Run: func(context slash.Context, _ slash.Arguments) error {
-				context.Notice("Commands:\n" + strings.Repeat("  /copy\n", 2*footerOverCallsLines))
+				context.ShowNotice("Commands:\n" + strings.Repeat("  /copy\n", 2*footerOverCallsLines))
 				return nil
 			},
 		})
@@ -1542,7 +1542,7 @@ func drawFooterOverCalls(t *testing.T, scene footerOverCalls) drawnFooterOverCal
 			switch scene.footer {
 			case helpFooter:
 				chat.inputLine.SetText("/help")
-				chat.handleKeypressAndShowInput(chat.inputLine, history, key.Key{Code: key.Enter})
+				chat.onKey(chat.inputLine, history, key.Key{Code: key.Enter})
 			case tallDraftFooter:
 				chat.inputLine.SetText(strings.TrimSuffix(strings.Repeat("a line of the draft\n", 2*footerOverCallsLines), "\n"))
 				chat.show(chat.inputLine)
@@ -1581,7 +1581,7 @@ func drawFooterOverCalls(t *testing.T, scene footerOverCalls) drawnFooterOverCal
 
 		switch scene.footer {
 		case helpFooter:
-			chat.handleKeypressAndShowInput(chat.inputLine, history, key.Key{Code: key.Escape})
+			chat.onKey(chat.inputLine, history, key.Key{Code: key.Escape})
 		case tallDraftFooter:
 			chat.inputLine.SetText("")
 			chat.show(chat.inputLine)
@@ -1653,8 +1653,8 @@ func TestGoldenATallFooterOverRunningCallsDrawsEveryVisibleState(t *testing.T) {
 				drawn.gone,
 			)
 
-			passes[name+", standing"] = func() string { return shownInLines(t, drawn.standing, footerOverCallsLines) }
-			passes[name+", gone"] = func() string { return shownInLines(t, drawn.gone, footerOverCallsLines) }
+			passes[name+", standing"] = func() string { return showInLines(t, drawn.standing, footerOverCallsLines) }
+			passes[name+", gone"] = func() string { return showInLines(t, drawn.gone, footerOverCallsLines) }
 		}
 	}
 
@@ -1701,7 +1701,7 @@ func drawNoticeBesideTwoCalls(t *testing.T, lines int, isRedrawn bool) frameEdge
 	var screenOutput bytes.Buffer
 	self := frameEdgeConversation(t, &screenOutput, lines)
 	requestTwoCalls(self)
-	self.taskEnded(endedTaskConclusion())
+	self.onTaskEnd(endedTaskConclusion())
 	self.show(self.inputLine)
 	if isRedrawn {
 		self.redraw()
@@ -1720,7 +1720,7 @@ func drawChildFactBesideTwoCalls(t *testing.T, lines int, isRedrawn bool) frameE
 	var screenOutput bytes.Buffer
 	self := frameEdgeConversation(t, &screenOutput, lines)
 	requestTwoCalls(self)
-	self.recordChildFact(subagentrecord.StartedEvent(
+	self.recordChildFact(subagentrecord.BuildStartedEvent(
 		"tame-adder", "child-1", "Inspect the redraw", subagentrecord.Origin{},
 	))
 	self.show(self.inputLine)
@@ -1769,7 +1769,7 @@ const longProse = "The first sentence of a long stretch of prose that has to wra
 func streamProse(self *App, kind agent.Kind, text string) {
 	for _, word := range strings.SplitAfter(text, " ") {
 		delta := agent.Delta{Kind: kind, Text: word}
-		self.takeTurn(TurnEvent{Update: agent.Update{Delta: &delta}})
+		self.onTurn(TurnEvent{Update: agent.Update{Delta: &delta}})
 		self.show(self.inputLine)
 	}
 }
@@ -1858,18 +1858,18 @@ func drawDiagramStillArriving(t *testing.T, kind agent.Kind, lines int) diagramS
 func drawRowsEndingInBlanks(lines int) frameEdgeStreams {
 	var screenOutput bytes.Buffer
 	screen := output.NewTerminalOfSize(&screenOutput, replayColumns, lines)
-	screen.Line("said before")
-	screen.Footer([]string{"─", "> ", "─"}, 1, 2)
+	screen.DrawLine("said before")
+	screen.DrawFooter([]string{"─", "> ", "─"}, 1, 2)
 
 	rows := []string{"one", "", "two", "", "three", "", "four", "", "five", "", ""}
 	for count := range rows {
-		screen.DrawLinkedAnswer(width.HardRows(rows[:count+1]))
+		screen.DrawLinkedAnswer(width.BuildHardRows(rows[:count+1]))
 	}
-	screen.DrawLinkedAnswer(width.HardRows(rows[:9]))
+	screen.DrawLinkedAnswer(width.BuildHardRows(rows[:9]))
 	live := screenOutput.String()
 
 	screen.Seal()
-	screen.Footer([]string{"─", "> ", "─"}, 1, 2)
+	screen.DrawFooter([]string{"─", "> ", "─"}, 1, 2)
 
 	return frameEdgeStreams{live: live, sealed: screenOutput.String()}
 }
@@ -1893,12 +1893,12 @@ func drawQuestionOnATinyTerminal(t *testing.T, lines int, intent string) string 
 		go func() {
 			_ = broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.ForDestination(tallQuestionCommand(), intent, "example.com", "443"))
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		self.onApprovalChange()
 		self.show(self.inputLine)
 		drawn = screenOutput.String()
 
-		broker.Current().Choose(approval.Deny)
+		broker.GetCurrent().Choose(approval.Deny)
 		self.currentTurn.painter.Stop()
 	})
 
@@ -1909,7 +1909,7 @@ func TestGoldenTheFrameAtItsEdgesDrawsEveryVisibleState(t *testing.T) {
 	passes := map[string]func() string{}
 	add := func(name string, stream string, lines int) {
 		requireNothingDrawnAboveTheScreen(t, name, stream, lines)
-		passes[name] = func() string { return shownInLines(t, stream, lines) }
+		passes[name] = func() string { return showInLines(t, stream, lines) }
 	}
 
 	roomyNotice := drawNoticeBesideTwoCalls(t, roomyFrameLines, false)
@@ -2006,8 +2006,8 @@ func TestARefusedDestinationSaysSoInWordsTheModelCanAct(t *testing.T) {
 				t.Helper()
 				t.Cleanup(broker.Open())
 				go func() {
-					<-broker.Changes()
-					broker.Current().Choose(approval.Deny)
+					<-broker.GetChanges()
+					broker.GetCurrent().Choose(approval.Deny)
 				}()
 
 				return t.Context()
@@ -2062,9 +2062,9 @@ func TestAnApprovalChargesTheTimeItStoodToTheCallThatAskedForIt(t *testing.T) {
 		ctx, waitedTime := waiting.Track(t.Context())
 
 		go func() {
-			<-broker.Changes()
+			<-broker.GetChanges()
 			time.Sleep(deliberated)
-			broker.Current().Choose(approval.Allow)
+			broker.GetCurrent().Choose(approval.Allow)
 		}()
 
 		if err := broker.Ask(ctx, permission.Setting{Rule: permission.Ask}, approval.ForDestination("curl example.com", "", "example.com", "443")); err != nil {
@@ -2091,7 +2091,7 @@ func TestControlDStopsATurnBeforeItIsAWayOut(t *testing.T) {
 		t.Error("expected ctrl+d during a turn to stop the turn rather than the umwelt")
 	}
 
-	if !wasStopped || !self.currentTurn.Cancelled() {
+	if !wasStopped || !self.currentTurn.IsCancelled() {
 		t.Error("expected the turn to have been cancelled, as escape cancels it")
 	}
 
@@ -2138,7 +2138,7 @@ func TestADismissKeyTakesDismissableFeedbackAwayAndDoesNothingElse(t *testing.T)
 				t.Fatal("the umwelt stopped instead of taking the feedback away")
 			}
 			if !self.feedback.IsEmpty() {
-				t.Errorf("the feedback stayed: %+v", self.feedback.Message())
+				t.Errorf("the feedback stayed: %+v", self.feedback.GetMessage())
 			}
 			if cancellations != 0 {
 				t.Errorf("the turn was cancelled %d times, want the key spent on the feedback", cancellations)
@@ -2177,17 +2177,17 @@ func TestADismissKeyLeavesFeedbackNothingMayDismissAlone(t *testing.T) {
 
 func TestBackspaceDismissesFeedbackOnlyWhenItEditsTheDraft(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
-	defer self.finish()
+	defer self.onTurnEnd()
 	inputLine.SetText("draft")
 	inputLine.Apply(key.Key{Code: key.Home}, true)
 	self.showFeedback(feedback.Command, feedback.Message{Text: "Copied", Status: agent.SuccessStatus})
 	self.apply(inputLine, history, key.Key{Code: key.Backspace})
-	if self.feedback.IsEmpty() || inputLine.Text() != "draft" || self.currentTurn.Cancelled() {
+	if self.feedback.IsEmpty() || inputLine.GetText() != "draft" || self.currentTurn.IsCancelled() {
 		t.Fatal("backspace at the start of the line changed the draft, feedback or turn")
 	}
 	inputLine.Apply(key.Key{Code: key.End}, true)
 	self.apply(inputLine, history, key.Key{Code: key.Backspace})
-	if !self.feedback.IsEmpty() || inputLine.Text() != "draf" || self.currentTurn.Cancelled() {
+	if !self.feedback.IsEmpty() || inputLine.GetText() != "draf" || self.currentTurn.IsCancelled() {
 		t.Fatal("editing with backspace did not clear feedback and keep the turn running")
 	}
 }
@@ -2196,16 +2196,16 @@ func TestStopKeysDismissFeedbackBeforeCancellingTheModePrefix(t *testing.T) {
 	for name, keypress := range dismissKeys {
 		t.Run(name, func(t *testing.T) {
 			self, _, inputLine, history, _ := undoFixture(t)
-			defer self.finish()
+			defer self.onTurnEnd()
 			inputLine.SetText("draft")
 			self.apply(inputLine, history, undoKey('x'))
 			self.showFeedback(feedback.Command, feedback.Message{Text: "Copied", Status: agent.SuccessStatus})
 			self.apply(inputLine, history, keypress)
-			if !self.feedback.IsEmpty() || !inputLine.IsPrefixPending() || self.currentTurn.Cancelled() {
+			if !self.feedback.IsEmpty() || !inputLine.IsPrefixPending() || self.currentTurn.IsCancelled() {
 				t.Fatal("the stop key did not dismiss just the feedback")
 			}
 			self.apply(inputLine, history, key.Key{Code: key.Escape})
-			if inputLine.IsPrefixPending() || inputLine.Text() != "draft" || self.currentTurn.Cancelled() {
+			if inputLine.IsPrefixPending() || inputLine.GetText() != "draft" || self.currentTurn.IsCancelled() {
 				t.Fatal("escape did not cancel just the prefix")
 			}
 		})
@@ -2236,19 +2236,19 @@ func TestTwoReturnsOnAnEmptyIdleLineSendTheNudge(t *testing.T) {
 	inputLine := edit.NewInput(history)
 
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Error("expected the first return to do nothing")
 	}
 
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("expected the second return to start a turn")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	for _, record := range self.recordedEvents {
 		if record.Kind == agent.UserMessageEvent && record.Text == "carry on" {
@@ -2273,14 +2273,14 @@ func TestTwoReturnsWithAPendingNoticeSubmitItRatherThanTheNudge(t *testing.T) {
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("expected the second return to start a turn")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	messages := submittedTexts(self.recordedEvents)
 	wantMessages := []string{workspaceNowReadOnly()}
@@ -2297,7 +2297,7 @@ func TestTwoReturnsWithARestoredTaskNoticeSubmitItRatherThanTheNudge(t *testing.
 	self.tasks = tasks.New(t.Context())
 	t.Cleanup(self.tasks.Close)
 	self.restoreTasks([]agent.Event{
-		taskrecord.ListingEvent([]tasks.Snapshot{{ID: "docs", ToolName: "bash", Run: 1, State: tasks.Running}}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{{ID: "docs", ToolName: "bash", Run: 1, State: tasks.Running}}),
 	})
 
 	history := edit.NewHistory("", historyLimit)
@@ -2306,16 +2306,16 @@ func TestTwoReturnsWithARestoredTaskNoticeSubmitItRatherThanTheNudge(t *testing.
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("expected the second return to start a turn")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	notice, _ := taskrecord.EndedWithSessionNotice(taskrecord.EndedWithSessionEvent([]string{"docs"}))
+	notice, _ := taskrecord.FormatEndedWithSessionNotice(taskrecord.BuildEndedWithSessionEvent([]string{"docs"}))
 	messages := submittedTexts(self.recordedEvents)
 	if !slices.Equal(messages, []string{notice}) {
 		t.Errorf("got messages %q, want %q", messages, []string{notice})
@@ -2341,16 +2341,16 @@ func TestAForkCarriesItsSourcesGrantsForwardsAndTasks(t *testing.T) {
 		t.Fatal(err)
 	}
 	sourceGrants := []pathgrant.Grant{{Path: grantedPath, Access: pathgrant.ReadAccess | pathgrant.WriteAccess}}
-	grantChange, err := pathgrant.ChangeEvent(grantedPath, sourceGrants)
+	grantChange, err := pathgrant.BuildChangeEvent(grantedPath, sourceGrants)
 	if err != nil {
 		t.Fatal(err)
 	}
 	sourceRoutes := []portgrant.Route{{Port: 8080, TaskName: "docs"}}
-	forwardChange, err := portgrant.ForwardChangeEvent("127.1.2.3", 8080, sourceRoutes)
+	forwardChange, err := portgrant.BuildForwardChangeEvent("127.1.2.3", 8080, sourceRoutes)
 	if err != nil {
 		t.Fatal(err)
 	}
-	listing := taskrecord.ListingEvent([]tasks.Snapshot{
+	listing := taskrecord.BuildListingEvent([]tasks.Snapshot{
 		{ID: "docs", ToolName: "bash", Run: 1, State: tasks.Running},
 		{ID: "bash-4", ToolName: "bash", Run: 1, State: tasks.Done},
 	})
@@ -2366,41 +2366,41 @@ func TestAForkCarriesItsSourcesGrantsForwardsAndTasks(t *testing.T) {
 		forwardChange,
 		listing,
 	} {
-		if err := source.Event(event); err != nil {
+		if err := source.RecordEvent(event); err != nil {
 			t.Fatal(err)
 		}
 	}
 	if err := source.Close(); err != nil {
 		t.Fatal(err)
 	}
-	forkSource, err := sessions.GetForkSource(sessionsDir, work.At(workspaceDir), source.Name(), "")
+	forkSource, err := sessions.GetForkSource(sessionsDir, work.At(workspaceDir), source.GetName(), "")
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	self.carryOver(forkSource)
 	self.start("carry on")
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	if got := grants.GetCurrent(); !slices.Equal(got, sourceGrants) {
 		t.Errorf("got grants %#v, want %#v", got, sourceGrants)
 	}
-	if recorded, _ := pathgrant.LastRecorded(self.recordedEvents); !slices.Equal(recorded, sourceGrants) {
+	if recorded, _ := pathgrant.FindLastRecorded(self.recordedEvents); !slices.Equal(recorded, sourceGrants) {
 		t.Errorf("recorded grants %#v, want %#v", recorded, sourceGrants)
 	}
 	if !slices.Equal(opened, []uint16{8080}) {
 		t.Errorf("opened ports %v, want 8080", opened)
 	}
-	if recorded, _ := portgrant.LastRecordedForwards(self.recordedEvents); !slices.Equal(recorded, sourceRoutes) {
+	if recorded, _ := portgrant.FindLastRecordedForwards(self.recordedEvents); !slices.Equal(recorded, sourceRoutes) {
 		t.Errorf("recorded forwards %#v, want %#v", recorded, sourceRoutes)
 	}
 	if carried := self.tasks.List(); len(carried) != 1 || carried[0].ID != "docs" {
 		t.Errorf("carried tasks %#v, want only the live docs", carried)
 	}
-	if recorded, _ := taskrecord.LastRecorded(self.recordedEvents); len(recorded) != 1 || recorded[0].ID != "docs" {
+	if recorded, _ := taskrecord.FindLastRecorded(self.recordedEvents); len(recorded) != 1 || recorded[0].ID != "docs" {
 		t.Errorf("recorded tasks %#v, want only the live docs", recorded)
 	}
 	started, err := self.tasks.Start(t.Context(), "", "bash", true, false,
@@ -2409,9 +2409,9 @@ func TestAForkCarriesItsSourcesGrantsForwardsAndTasks(t *testing.T) {
 		t.Errorf("started %+v, %v; want bash-5 after the source's bash-4", started, err)
 	}
 
-	sourceNotice := taskrecord.EndedWithSessionEvent([]string{"docs"})
-	sourceNotice.Name = source.Name()
-	taskNotice, _ := taskrecord.EndedWithSessionNotice(sourceNotice)
+	sourceNotice := taskrecord.BuildEndedWithSessionEvent([]string{"docs"})
+	sourceNotice.Name = source.GetName()
+	taskNotice, _ := taskrecord.FormatEndedWithSessionNotice(sourceNotice)
 	messages := submittedTexts(self.recordedEvents)
 	for _, want := range []string{
 		"Granted temporary read and write access to " + grantedPath + ".",
@@ -2434,7 +2434,7 @@ func TestTwoReturnsWithAnEndedTaskNoticeSubmitItRatherThanTheNudge(t *testing.T)
 	self := testConversation(t, &screenOutput)
 	self.nudge = "carry on"
 	self.settleAccess()
-	self.taskEnded(endedTaskConclusion())
+	self.onTaskEnd(endedTaskConclusion())
 
 	history := edit.NewHistory("", historyLimit)
 	inputLine := edit.NewInput(history)
@@ -2442,14 +2442,14 @@ func TestTwoReturnsWithAnEndedTaskNoticeSubmitItRatherThanTheNudge(t *testing.T)
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("expected the second return to start a turn")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	if messages := submittedTexts(self.recordedEvents); len(messages) != 1 ||
 		!strings.Contains(messages[0], "build") ||
@@ -2469,8 +2469,8 @@ func TestAcceptedInputCanImmediatelyBeRecalled(t *testing.T) {
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 	self.apply(inputLine, history, key.Key{Code: key.Up})
 
-	if inputLine.Text() != "latest" {
-		t.Errorf("expected the latest input to be recalled, got %q", inputLine.Text())
+	if inputLine.GetText() != "latest" {
+		t.Errorf("expected the latest input to be recalled, got %q", inputLine.GetText())
 	}
 }
 
@@ -2481,7 +2481,7 @@ func submittedTexts(events []agent.Event) []string {
 			texts = append(texts, event.Text)
 			continue
 		}
-		if notices, areSaid := eventkind.Notices(event); areSaid {
+		if notices, areSaid := eventkind.FormatNotices(event); areSaid {
 			texts = append(texts, notices...)
 		}
 	}
@@ -2496,28 +2496,28 @@ func TestChangingCapabilitiesRestartsTheTurnWithTheChangeAsItsPrompt(t *testing.
 	inputLine := edit.NewInput(history)
 
 	self.start("first")
-	interruptedEvents := self.currentTurn.Events()
+	interruptedEvents := self.currentTurn.GetEvents()
 
 	self.apply(inputLine, history, key.Key{Code: key.Rune, Value: 'x', Mod: key.Ctrl})
 	self.apply(inputLine, history, key.Key{Code: key.Rune, Value: 'w'})
 
-	if !self.currentTurn.Cancelled() {
+	if !self.currentTurn.IsCancelled() {
 		t.Fatal("expected the capability change to interrupt the turn")
 	}
 
 	for report := range interruptedEvents {
-		self.takeTurn(report)
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("expected the capability change to start a replacement turn")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	messages := submittedTexts(self.recordedEvents)
 
@@ -2548,29 +2548,29 @@ func TestRevokingAForwardRestartsTheTurnWithTheChangeAsItsPrompt(t *testing.T) {
 	self.forwards = ports
 
 	self.start("first")
-	interruptedEvents := self.currentTurn.Events()
+	interruptedEvents := self.currentTurn.GetEvents()
 
 	revoked, err := ports.Revoke(8080)
 	if err != nil {
 		t.Fatal(err)
 	}
 	self.emitCommandEvent(revoked)
-	if !self.currentTurn.Cancelled() {
+	if !self.currentTurn.IsCancelled() {
 		t.Fatal("the host route change did not interrupt the turn")
 	}
 
 	for report := range interruptedEvents {
-		self.takeTurn(report)
+		self.onTurn(report)
 	}
-	self.finish()
-	if !self.currentTurn.Running() {
+	self.onTurnEnd()
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("the host route change did not start a replacement turn")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	messages := submittedTexts(self.recordedEvents)
 	if len(messages) != 2 || messages[0] != "first" ||
@@ -2586,23 +2586,23 @@ func TestTwoReturnsOnAnEmptyLineLeaveTheRunningTurnAlone(t *testing.T) {
 	inputLine := edit.NewInput(history)
 
 	self.start("first")
-	firstEvents := self.currentTurn.Events()
+	firstEvents := self.currentTurn.GetEvents()
 
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
-	if self.currentTurn.Cancelled() {
+	if self.currentTurn.IsCancelled() {
 		t.Error("expected the double return to leave the turn running")
 	}
-	if !self.queuedTurn.Empty() {
+	if !self.queuedTurn.IsEmpty() {
 		t.Errorf("expected nothing queued, got %+v", self.queuedTurn.Peek())
 	}
 
 	for report := range firstEvents {
-		self.takeTurn(report)
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Fatal("expected no turn to follow the one that ran")
 	}
 
@@ -2691,12 +2691,12 @@ func TestCompletedEventsAreRenderedAfterCancellation(t *testing.T) {
 	}
 
 	self.start("first")
-	events := self.currentTurn.Events()
+	events := self.currentTurn.GetEvents()
 
 	thoughts := 0
 	for thoughts < 2 {
 		report := <-events
-		self.takeTurn(report)
+		self.onTurn(report)
 		if report.Update.Event != nil && report.Update.Event.Kind == agent.ModelReasoningEvent {
 			thoughts++
 		}
@@ -2705,9 +2705,9 @@ func TestCompletedEventsAreRenderedAfterCancellation(t *testing.T) {
 	self.interruptTurn(interrupt.Escape)
 
 	for report := range events {
-		self.takeTurn(report)
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	messages := 0
 	for _, record := range self.recordedEvents {
@@ -2789,18 +2789,18 @@ func TestEnterAndAltEnterChooseWhetherToInterruptARunningTurn(t *testing.T) {
 			if got := self.currentTurn.GetInterjections(); !slices.Equal(got, wantQueued) {
 				t.Errorf("queued %q, want %q", got, wantQueued)
 			}
-			if got := self.currentTurn.Cancelled(); got != test.wantInterrupted {
+			if got := self.currentTurn.IsCancelled(); got != test.wantInterrupted {
 				t.Errorf("cancelled = %v, want %v", got, test.wantInterrupted)
 			}
 			if got := cancellations; got != 0 && !test.wantInterrupted || got != 1 && test.wantInterrupted {
 				t.Errorf("cancelled %d times, want interrupted = %v", got, test.wantInterrupted)
 			}
-			if inputLine.Text() != "" {
-				t.Errorf("input still holds %q", inputLine.Text())
+			if inputLine.GetText() != "" {
+				t.Errorf("input still holds %q", inputLine.GetText())
 			}
-			if dispatch.LiteralSlash(test.message) {
+			if dispatch.IsLiteralSlash(test.message) {
 				self.apply(inputLine, history, key.Key{Code: key.Up})
-				if got := inputLine.Text(); got != test.message {
+				if got := inputLine.GetText(); got != test.message {
 					t.Errorf("history recalled %q, want the literal escape %q", got, test.message)
 				}
 			}
@@ -2817,13 +2817,13 @@ func TestAnAcceptedMessageDisappearsIntoTheQueueWithoutStoppingTheTurn(t *testin
 
 	typeMessage(t, self, inputLine, history, "dfd")
 
-	if inputLine.Text() != "" {
-		t.Fatalf("expected accepted input to disappear, got %q", inputLine.Text())
+	if inputLine.GetText() != "" {
+		t.Fatalf("expected accepted input to disappear, got %q", inputLine.GetText())
 	}
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("expected the turn to keep running")
 	}
-	if self.currentTurn.Cancelled() {
+	if self.currentTurn.IsCancelled() {
 		t.Fatal("expected a queued message to leave the turn alone")
 	}
 	if queued := self.currentTurn.GetInterjections(); !slices.Equal(queued, []string{"dfd"}) {
@@ -2877,7 +2877,7 @@ func TestADoubleEnterSendsTheQueueAtOnceAndStopsTheTurn(t *testing.T) {
 	if cancellations != 1 {
 		t.Errorf("cancelled %d times, want 1", cancellations)
 	}
-	if !self.queuedTurn.Empty() {
+	if !self.queuedTurn.IsEmpty() {
 		t.Errorf("queued a next turn before this one stopped: %+v", self.queuedTurn.Peek())
 	}
 
@@ -2903,20 +2903,20 @@ func TestAFlushedQueueStandsOnScreenUntilTheTurnItStoppedGivesWay(t *testing.T) 
 	typeMessage(t, self, inputLine, history, "check the other path too")
 	self.show(inputLine)
 	queueTime = queueTime.Add(queuedNoticeDelay / 2)
-	if drawn := drawnQueue(self); !strings.Contains(
+	if drawn := drawQueue(self); !strings.Contains(
 		drawn, fmt.Sprintf(tr.SendHint, "double-enter"),
 	) {
 		t.Errorf("drew %q, want the queue offering to send itself now", drawn)
 	}
 
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
+	self.onKey(inputLine, history, key.Key{Code: key.Enter})
+	self.onKey(inputLine, history, key.Key{Code: key.Enter})
 
 	drawn := strings.Join(playScreenOfSize(t, screenOutput.String(), replayColumns, replayLines).onScreen(), "\n")
 	if !strings.Contains(drawn, "check the other path too") {
 		t.Errorf("drew %q, want the flushed message still standing", drawn)
 	}
-	if !self.nextQueueReveal(queueTime).IsZero() {
+	if !self.getNextQueueReveal(queueTime).IsZero() {
 		t.Error("an already visible queue asked to be revealed again")
 	}
 	if !strings.Contains(drawn, tr.SendingHint) {
@@ -2937,22 +2937,22 @@ func TestAQueuedMessageAppearsImmediatelyAndStartsItsTurnAtOnce(t *testing.T) {
 
 	typeMessage(t, self, inputLine, history, "check the other path too")
 	self.show(inputLine)
-	if drawn := drawnQueue(self); !strings.Contains(drawn, "check the other path too") {
+	if drawn := drawQueue(self); !strings.Contains(drawn, "check the other path too") {
 		t.Errorf("queued message did not appear immediately: %q", drawn)
 	}
-	if got := self.nextQueueReveal(queuedAt); !got.IsZero() {
+	if got := self.getNextQueueReveal(queuedAt); !got.IsZero() {
 		t.Errorf("queued message requested a delayed redraw at %s", got)
 	}
 
 	currentTime = queuedAt.Add(queuedNoticeDelay - time.Millisecond)
-	self.finish()
-	if !self.currentTurn.Running() || self.currentTurn.HasInterjections() {
+	self.onTurnEnd()
+	if !self.currentTurn.IsRunning() || self.currentTurn.HasInterjections() {
 		t.Fatal("the queued message was delayed until the notice could appear")
 	}
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 	if !slices.ContainsFunc(self.recordedEvents, func(event agent.Event) bool {
 		return event.Kind == agent.UserMessageEvent && event.Text == "check the other path too"
 	}) {
@@ -2977,27 +2977,27 @@ func TestAnInterruptingNoticeAppearsAfter100msOnlyWhileItsMessageIsWaiting(t *te
 	currentTime = queuedAt.Add(queuedNoticeDelay - time.Millisecond)
 	self.currentTurn.Interject("second")
 	self.show(inputLine)
-	if drawn := drawnQueue(self); drawn != "" {
+	if drawn := drawQueue(self); drawn != "" {
 		t.Errorf("queued notice appeared too early: %q", drawn)
 	}
 	deadline := queuedAt.Add(queuedNoticeDelay)
-	if got := self.nextRefresh(currentTime); !got.Equal(deadline) {
+	if got := self.getNextRefresh(currentTime); !got.Equal(deadline) {
 		t.Errorf("queue refresh = %s, want %s", got, deadline)
 	}
 
 	currentTime = deadline
-	self.drawAfterEvent(inputLine)
-	if drawn := drawnQueue(self); !strings.Contains(drawn, "first") || !strings.Contains(drawn, "second") {
+	self.onDraw(inputLine)
+	if drawn := drawQueue(self); !strings.Contains(drawn, "first") || !strings.Contains(drawn, "second") {
 		t.Errorf("queued notice was not shown once waiting lasted 100 ms: %q", drawn)
 	}
-	if got := self.nextQueueReveal(currentTime); !got.IsZero() {
+	if got := self.getNextQueueReveal(currentTime); !got.IsZero() {
 		t.Errorf("queue asked to redraw again after its notice appeared: %s", got)
 	}
-	self.finish()
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	self.onTurnEnd()
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 	if !slices.ContainsFunc(self.recordedEvents, func(event agent.Event) bool {
 		return event.Kind == agent.UserMessageEvent && event.Text == "first\n\nsecond"
 	}) {
@@ -3012,7 +3012,7 @@ func TestAMessageTypedWhileTheStoppingTurnLingersJoinsTheFlushedOne(t *testing.T
 	inputLine := edit.NewInput(history)
 
 	self.start("first")
-	stoppedEvents := self.currentTurn.Events()
+	stoppedEvents := self.currentTurn.GetEvents()
 
 	typeMessage(t, self, inputLine, history, "look at this instead")
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
@@ -3021,13 +3021,13 @@ func TestAMessageTypedWhileTheStoppingTurnLingersJoinsTheFlushedOne(t *testing.T
 	typeMessage(t, self, inputLine, history, "and this as well")
 
 	for report := range stoppedEvents {
-		self.takeTurn(report)
+		self.onTurn(report)
 	}
-	self.finish()
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	self.onTurnEnd()
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	var messages []string
 	for _, event := range self.recordedEvents {
@@ -3056,8 +3056,8 @@ func TestUndoTakesAFlushedMessageBackWhileTheTurnIsStillStopping(t *testing.T) {
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 	self.apply(inputLine, history, undoKey('z'))
 
-	if inputLine.Text() != "look at this instead" {
-		t.Errorf("got input %q, want the flushed message handed back", inputLine.Text())
+	if inputLine.GetText() != "look at this instead" {
+		t.Errorf("got input %q, want the flushed message handed back", inputLine.GetText())
 	}
 	if queued := self.currentTurn.GetInterjections(); len(queued) != 0 {
 		t.Errorf("left %q queued, want nothing", queued)
@@ -3074,11 +3074,11 @@ func TestEmptyAltEnterFlushesTheQueueUnderEitherSetting(t *testing.T) {
 		inputLine := edit.NewInput(history)
 		self.currentTurn.Interject("already queued")
 		self.apply(inputLine, history, key.Key{Code: key.Enter, Mod: key.Alt})
-		if self.currentTurn.Cancelled() {
+		if self.currentTurn.IsCancelled() {
 			t.Errorf("enter_interrupts=%v: stopped on the first empty enter", interruptOnEnter)
 		}
 		self.apply(inputLine, history, key.Key{Code: key.Enter, Mod: key.Alt})
-		if !self.currentTurn.Cancelled() || !slices.Equal(self.currentTurn.GetInterjections(), []string{"already queued"}) {
+		if !self.currentTurn.IsCancelled() || !slices.Equal(self.currentTurn.GetInterjections(), []string{"already queued"}) {
 			t.Errorf("enter_interrupts=%v: double-enter did not flush the standing queue", interruptOnEnter)
 		}
 	}
@@ -3105,7 +3105,7 @@ func TestADoubleEnterWithNothingQueuedNeverSendsTheNudgeDuringATurn(t *testing.T
 			self.apply(inputLine, history, key.Key{Code: key.Enter})
 			self.apply(inputLine, history, key.Key{Code: key.Enter})
 
-			if !self.queuedTurn.Empty() {
+			if !self.queuedTurn.IsEmpty() {
 				t.Errorf("unexpected queued turn: %+v", self.queuedTurn.Peek())
 			}
 			if cancellations != 0 {
@@ -3132,8 +3132,8 @@ func TestPeelingWhileTypingKeepsWhatIsBeingTypedAtTheEnd(t *testing.T) {
 
 	self.apply(inputLine, history, undoKey('z'))
 
-	if inputLine.Text() != "queued\n\nhalf typed" {
-		t.Errorf("input reads %q, want the taken-back message before what was being typed", inputLine.Text())
+	if inputLine.GetText() != "queued\n\nhalf typed" {
+		t.Errorf("input reads %q, want the taken-back message before what was being typed", inputLine.GetText())
 	}
 	if cancellations != 0 {
 		t.Errorf("cancelled %d times, want none", cancellations)
@@ -3166,8 +3166,8 @@ func TestPeelingEveryQueuedMessageRebuildsWhatWouldHaveBeenSent(t *testing.T) {
 		peeled.apply(inputLine, history, undoKey('z'))
 	}
 
-	if inputLine.Text() != wouldHaveBeenSent {
-		t.Errorf("peeled back %q, want what delivery would have sent, %q", inputLine.Text(), wouldHaveBeenSent)
+	if inputLine.GetText() != wouldHaveBeenSent {
+		t.Errorf("peeled back %q, want what delivery would have sent, %q", inputLine.GetText(), wouldHaveBeenSent)
 	}
 	if queued := peeled.currentTurn.GetInterjections(); len(queued) != 0 {
 		t.Errorf("left %q queued, want nothing", queued)
@@ -3195,8 +3195,8 @@ func TestAStopKeyStopsTheTurnAndLeavesTheQueue(t *testing.T) {
 			if cancellations != 1 {
 				t.Fatalf("the first press cancelled %d times, want 1", cancellations)
 			}
-			if inputLine.Text() != "" {
-				t.Fatalf("the first press left %q in the input, want nothing taken back", inputLine.Text())
+			if inputLine.GetText() != "" {
+				t.Fatalf("the first press left %q in the input, want nothing taken back", inputLine.GetText())
 			}
 			if queued := self.currentTurn.GetInterjections(); len(queued) != 1 || queued[0] != "queued" {
 				t.Fatalf("the first press left %q queued, want the message", queued)
@@ -3205,10 +3205,10 @@ func TestAStopKeyStopsTheTurnAndLeavesTheQueue(t *testing.T) {
 	}
 }
 
-func drawnQueue(self *App) string {
-	queue := self.queue(replayColumns)
+func drawQueue(self *App) string {
+	queue := self.buildQueue(replayColumns)
 
-	return style.Plain(strings.Join(append([]string{queue.Hint}, queue.Rows...), "\n"))
+	return style.Strip(strings.Join(append([]string{queue.Hint}, queue.Rows...), "\n"))
 }
 
 func typeMessage(t *testing.T, self *App, inputLine *edit.Input, history *edit.History, message string) {
@@ -3239,10 +3239,10 @@ func TestFlushingTheQueueCancelsProvisionalReasoningAndStartsTheNextTurn(t *test
 	inputLine := edit.NewInput(history)
 
 	self.start("first")
-	interruptedEvents := self.currentTurn.Events()
+	interruptedEvents := self.currentTurn.GetEvents()
 	for {
 		report := <-interruptedEvents
-		self.takeTurn(report)
+		self.onTurn(report)
 		if report.Update.Delta != nil && report.Update.Delta.Kind == agent.ModelReasoningEvent {
 			break
 		}
@@ -3252,13 +3252,13 @@ func TestFlushingTheQueueCancelsProvisionalReasoningAndStartsTheNextTurn(t *test
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 
 	for report := range interruptedEvents {
-		self.takeTurn(report)
+		self.onTurn(report)
 	}
-	self.finish()
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	self.onTurnEnd()
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	var messages []string
 	var reasoningEvents int
@@ -3292,8 +3292,8 @@ func TestEnterDoesNotInterruptForARejectedSlashCommand(t *testing.T) {
 		}
 		self.apply(inputLine, history, key.Key{Code: key.Enter})
 
-		if self.currentTurn.Cancelled() || self.currentTurn.HasInterjections() || inputLine.Text() != "/unknown" {
-			t.Errorf("enter_interrupts=%v: command changed the turn or input: cancelled %v, queued %q, input %q", interruptOnEnter, self.currentTurn.Cancelled(), self.currentTurn.GetInterjections(), inputLine.Text())
+		if self.currentTurn.IsCancelled() || self.currentTurn.HasInterjections() || inputLine.GetText() != "/unknown" {
+			t.Errorf("enter_interrupts=%v: command changed the turn or input: cancelled %v, queued %q, input %q", interruptOnEnter, self.currentTurn.IsCancelled(), self.currentTurn.GetInterjections(), inputLine.GetText())
 		}
 	}
 }
@@ -3305,13 +3305,13 @@ func TestAltEnterInterruptsAndCarriesEveryQueuedMessageToTheNextTurn(t *testing.
 	inputLine := edit.NewInput(history)
 
 	self.start("first")
-	firstEvents := self.currentTurn.Events()
+	firstEvents := self.currentTurn.GetEvents()
 	typeMessage(t, self, inputLine, history, "queued first")
 	for _, letter := range "interrupt now" {
 		self.apply(inputLine, history, key.Key{Code: key.Rune, Value: letter})
 	}
 	self.apply(inputLine, history, key.Key{Code: key.Enter, Mod: key.Alt})
-	if !self.currentTurn.Cancelled() {
+	if !self.currentTurn.IsCancelled() {
 		t.Fatal("expected alt+enter to stop the running turn")
 	}
 	if queued := self.currentTurn.GetInterjections(); !slices.Equal(queued, []string{"queued first", "interrupt now"}) {
@@ -3319,13 +3319,13 @@ func TestAltEnterInterruptsAndCarriesEveryQueuedMessageToTheNextTurn(t *testing.
 	}
 
 	for report := range firstEvents {
-		self.takeTurn(report)
+		self.onTurn(report)
 	}
-	self.finish()
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	self.onTurnEnd()
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	var messages []string
 	for _, event := range self.recordedEvents {
@@ -3356,36 +3356,36 @@ func TestAQueuedMessageOpensTheNextTurnWithoutInterruptingThisOne(t *testing.T) 
 	inputLine := edit.NewInput(history)
 
 	self.start("first")
-	firstTurnEvents := self.currentTurn.Events()
+	firstTurnEvents := self.currentTurn.GetEvents()
 
 	typeMessage(t, self, inputLine, history, "follow up")
 
-	if self.currentTurn.Cancelled() {
+	if self.currentTurn.IsCancelled() {
 		t.Fatal("expected the queued message to leave the turn alone")
 	}
 
 	for report := range firstTurnEvents {
-		self.takeTurn(report)
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("expected the queued message to start another turn")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if strings.Contains(style.Plain(screenOutput.String()), "interrupted") {
-		t.Errorf("expected the replaced turn to end silently, got %q", style.Plain(screenOutput.String()))
+	if strings.Contains(style.Strip(screenOutput.String()), "interrupted") {
+		t.Errorf("expected the replaced turn to end silently, got %q", style.Strip(screenOutput.String()))
 	}
 
 	if err := log.Close(); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -3413,7 +3413,7 @@ func TestTheStopKeyNamesItselfAsTheInterruptionReason(t *testing.T) {
 		"ctrl+d": {keypress: key.Key{Code: key.Rune, Value: 'd', Mod: key.Ctrl}, want: interrupt.ControlD},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := stopKeyCause(test.keypress); got != test.want {
+			if got := resolveStopKeyCause(test.keypress); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -3437,22 +3437,22 @@ func TestAStoppedTurnIsStoredAsAnInterruption(t *testing.T) {
 	self.start("first")
 	self.interruptTurn(interrupt.Escape)
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	if err := log.Close(); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
 	for _, event := range storedSession.Events {
 		if event.Kind == agent.InterruptionEvent {
-			if got := interrupt.Reason(event); got != interrupt.Sentence(interrupt.Escape) {
+			if got := interrupt.ReadReason(event); got != interrupt.GetSentence(interrupt.Escape) {
 				t.Errorf("got reason %q, want the one the turn was stopped with", got)
 			}
 			return
@@ -3469,22 +3469,22 @@ func TestUndoTakesBackAQueuedMessageWithoutAnnouncingAnInterruption(t *testing.T
 	inputLine := edit.NewInput(history)
 
 	self.start("first")
-	turnEvents := self.currentTurn.Events()
+	turnEvents := self.currentTurn.GetEvents()
 
 	typeMessage(t, self, inputLine, history, "follow up")
 	self.apply(inputLine, history, undoKey('z'))
 
 	for report := range turnEvents {
-		self.takeTurn(report)
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Error("expected the finished turn to leave no turn running")
 	}
 
-	if inputLine.Text() != "follow up" {
-		t.Errorf("input reads %q, want the taken-back message", inputLine.Text())
+	if inputLine.GetText() != "follow up" {
+		t.Errorf("input reads %q, want the taken-back message", inputLine.GetText())
 	}
 
 	for _, record := range self.recordedEvents {
@@ -3493,8 +3493,8 @@ func TestUndoTakesBackAQueuedMessageWithoutAnnouncingAnInterruption(t *testing.T
 		}
 	}
 
-	if strings.Contains(style.Plain(screenOutput.String()), "interrupted") {
-		t.Errorf("expected no interruption in the scrollback, got %q", style.Plain(screenOutput.String()))
+	if strings.Contains(style.Strip(screenOutput.String()), "interrupted") {
+		t.Errorf("expected no interruption in the scrollback, got %q", style.Strip(screenOutput.String()))
 	}
 }
 
@@ -3512,12 +3512,12 @@ func TestControlDStopsATurnWhateverHasBeenTyped(t *testing.T) {
 		t.Error("expected ctrl+d during a turn to stop the turn rather than the umwelt")
 	}
 
-	if !wasStopped || !self.currentTurn.Cancelled() {
+	if !wasStopped || !self.currentTurn.IsCancelled() {
 		t.Error("expected the turn to have been cancelled")
 	}
 
-	if inputLine.Text() != "a" {
-		t.Errorf("expected what was typed to be left alone, got %q", inputLine.Text())
+	if inputLine.GetText() != "a" {
+		t.Errorf("expected what was typed to be left alone, got %q", inputLine.GetText())
 	}
 }
 
@@ -3587,30 +3587,30 @@ func TestAQueuedPromptStartsAndTakesTheQueuedModeChangeWithIt(t *testing.T) {
 		)
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if !self.queuedTurn.Empty() {
+	if !self.queuedTurn.IsEmpty() {
 		t.Errorf("expected the whole queue emptied, got %+v", self.queuedTurn.Peek())
 	}
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Error("expected the queued prompt to have started a turn")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
 
 	if !slices.ContainsFunc(provider.messages, isReadOnlyNote) {
 		t.Errorf("expected the queued prompt to carry the mode change, got %q", provider.messages)
 	}
 
-	self.finish()
+	self.onTurnEnd()
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -3641,26 +3641,26 @@ func TestAModeChangeDroppedByEscapeIsStillDrawnAndCarried(t *testing.T) {
 	self.toggleCap(caps.Write)
 	self.cancelTurn(interrupt.Escape)
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Error("expected the dropped mode change not to start a turn of its own")
 	}
 
 	provider.messages = nil
 	self.start("second")
 
-	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, nowReadOnlyNote) {
+	if drawn := style.Strip(screenOutput.String()); !strings.Contains(drawn, nowReadOnlyNote) {
 		t.Errorf("expected the mode change to have been drawn, got %q", drawn)
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	if !slices.ContainsFunc(provider.messages, isReadOnlyNote) {
 		t.Errorf("expected the next turn to carry the mode change, got %q", provider.messages)
@@ -3670,7 +3670,7 @@ func TestAModeChangeDroppedByEscapeIsStillDrawnAndCarried(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -3708,12 +3708,12 @@ func TestATransitionLeavesAQueuedModeChangeUnsent(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Error("expected the session being closed to start no further turn")
 	}
 
@@ -3778,10 +3778,10 @@ func TestAModeChangeThatFailedIsSaidOnceAndNotRepeated(t *testing.T) {
 
 	takeTestTurn := func(message string) {
 		self.start(message)
-		for report := range self.currentTurn.Events() {
-			self.takeTurn(report)
+		for report := range self.currentTurn.GetEvents() {
+			self.onTurn(report)
 		}
-		self.finish()
+		self.onTurnEnd()
 	}
 
 	takeTestTurn("first")
@@ -3812,10 +3812,10 @@ func TestModeChangesAcrossFailedTurnsDoNotAccumulate(t *testing.T) {
 	takeTestTurn := func(message string) []string {
 		provider.messages = nil
 		self.start(message)
-		for report := range self.currentTurn.Events() {
-			self.takeTurn(report)
+		for report := range self.currentTurn.GetEvents() {
+			self.onTurn(report)
 		}
-		self.finish()
+		self.onTurnEnd()
 
 		return provider.messages
 	}
@@ -3860,14 +3860,14 @@ func countModeNotes(messages []string, note string) int {
 }
 
 func TestOnlyQueuedAccessChangesAreShownInTheFooter(t *testing.T) {
-	pathChange, err := pathgrant.ChangeEvent(
+	pathChange, err := pathgrant.BuildChangeEvent(
 		"/reference",
 		[]pathgrant.Grant{{Path: "/reference", Access: pathgrant.ReadAccess}},
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	portChange, err := portgrant.ForwardChangeEvent(portgrant.LocalHost, 3000, []portgrant.Route{{Port: 3000}})
+	portChange, err := portgrant.BuildForwardChangeEvent(portgrant.LocalHost, 3000, []portgrant.Route{{Port: 3000}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3876,8 +3876,8 @@ func TestOnlyQueuedAccessChangesAreShownInTheFooter(t *testing.T) {
 		event   agent.Event
 		isShown bool
 	}{
-		"mode change":         {event: caps.ModeToggleEvent(caps.Write, caps.Read), isShown: true},
-		"task stopped":        {event: caps.TaskStopEvent("web", caps.Write), isShown: true},
+		"mode change":         {event: caps.BuildModeToggleEvent(caps.Write, caps.Read), isShown: true},
+		"task stopped":        {event: caps.BuildTaskStopEvent("web", caps.Write), isShown: true},
 		"path grant changed":  {event: pathChange, isShown: true},
 		"port access changed": {event: portChange, isShown: true},
 		"host command ran":    {event: hostCommandRun()},
@@ -3888,7 +3888,7 @@ func TestOnlyQueuedAccessChangesAreShownInTheFooter(t *testing.T) {
 			pending := pendingNotices{}
 			pending.add(test.event)
 
-			if isShown := len(pending.accessNotices()) > 0; isShown != test.isShown {
+			if isShown := len(pending.listAccessNotices()) > 0; isShown != test.isShown {
 				t.Errorf("got shown=%t, want %t", isShown, test.isShown)
 			}
 		})
@@ -3927,19 +3927,19 @@ func TestAQueuedModeChangeCanBeTakenBackBeforeItStarts(t *testing.T) {
 	self.toggleCap(caps.Write)
 	self.toggleCap(caps.Write)
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Error("a taken-back mode change started another turn")
 	}
-	if !self.queuedTurn.Empty() || len(self.pendingNotices.items) != 0 {
+	if !self.queuedTurn.IsEmpty() || len(self.pendingNotices.items) != 0 {
 		t.Errorf("taken-back mode change remained queued: %+v %v", self.queuedTurn.Peek(), self.pendingNotices.items)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3996,30 +3996,30 @@ func TestAQueuedModeChangeStartsWithItsDisplayedMessage(t *testing.T) {
 		t.Errorf("expected the mode notice after the interrupted turn finishes, got %q", screenOutput.String())
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if !self.queuedTurn.Empty() {
+	if !self.queuedTurn.IsEmpty() {
 		t.Error("expected the queued mode change to have been taken")
 	}
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("expected the mode change to have started a turn of its own")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	modeMessage := workspaceNowReadOnly()
 	if count := strings.Count(screenOutput.String(), modeMessage); count != 1 {
 		t.Errorf("expected the mode message once, got %d in %q", count, screenOutput.String())
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -4660,7 +4660,7 @@ func TestWhatWasAskedIsRenderedIntoTheConversation(t *testing.T) {
 		painter := newTestPainter(output.New(&screenOutput), isLive)
 		painter.DrawEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "**weather**\n\n- today"})
 
-		plain := style.Plain(screenOutput.String())
+		plain := style.Strip(screenOutput.String())
 		if !strings.Contains(plain, " weather\n \n • today") {
 			t.Errorf("isLive=%v: expected the question's markdown to be rendered, got %q", isLive, plain)
 		}
@@ -4681,7 +4681,7 @@ func TestASubmittedMessageHasBackgroundRowsAboveAndBelowIt(t *testing.T) {
 	paint := newTestPainter(screen, false)
 	paint.DrawEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"})
 	paint.End()
-	got := strings.TrimSuffix(strings.ReplaceAll(style.Plain(screenOutput.String()), "\r\n", "\n"), "\n")
+	got := strings.TrimSuffix(strings.ReplaceAll(style.Strip(screenOutput.String()), "\r\n", "\n"), "\n")
 	want := "        \n hello  \n        "
 
 	if got != want {
@@ -4708,7 +4708,7 @@ func TestReplayingACallThatWasNeverAnsweredLeavesNothingRunning(t *testing.T) {
 			},
 		})
 
-		if plain := style.Plain(screenOutput.String()); !strings.Contains(plain, "read two.go –") {
+		if plain := style.Strip(screenOutput.String()); !strings.Contains(plain, "read two.go –") {
 			t.Errorf("expected the unanswered call to be closed on replay, got %q", plain)
 		}
 	})
@@ -4732,7 +4732,7 @@ func TestRestoringAConversationClearsAndReplaysInOneFrame(t *testing.T) {
 		strings.Count(screenOutput.String(), ansi.BeginFrame) != 1 || !strings.HasSuffix(screenOutput.String(), ansi.EndFrame) {
 		t.Errorf("expected the terminal to be cleared before replay, got %q", screenOutput.String())
 	}
-	if !strings.Contains(style.Plain(screenOutput.String()), "restored conversation") {
+	if !strings.Contains(style.Strip(screenOutput.String()), "restored conversation") {
 		t.Errorf("expected the conversation to be replayed after clearing, got %q", screenOutput.String())
 	}
 }
@@ -4744,10 +4744,10 @@ func TestRestoringAConversationRestoresStateBeforeReturning(t *testing.T) {
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).State("test_state", func(state json.RawMessage) error {
+	).DeclareState("test_state", func(state json.RawMessage) error {
 		restored = string(state)
 		return nil
-	}).Plain(func(context.Context, struct{}) (string, error) { return "", nil })
+	}).RunPlain(func(context.Context, struct{}) (string, error) { return "", nil })
 
 	var screenOutput bytes.Buffer
 	self := &App{
@@ -4856,7 +4856,7 @@ func TestAReadOfASkillIsDrawnAsTheSkill(t *testing.T) {
 			})
 			callPainter.Close(dynamic.Done)
 
-			if plain := style.Plain(screenOutput.String()); !strings.Contains(plain, test.want) {
+			if plain := style.Strip(screenOutput.String()); !strings.Contains(plain, test.want) {
 				t.Errorf("got %q, want %q", plain, test.want)
 			}
 			if test.painted != "" && !strings.Contains(screenOutput.String(), test.painted) {
@@ -4981,7 +4981,7 @@ func TestTheWholeConversationIsDrawnTheSameLiveAndReplayed(t *testing.T) {
 	self.screen = output.New(&replayOutput)
 	self.replay()
 
-	plain := style.Plain(live.String())
+	plain := style.Strip(live.String())
 
 	for _, want := range []string{"Check", "Looking at the file.", "Need care.", "first answer.", "one.go", "Done."} {
 		if !strings.Contains(plain, want) {
@@ -4991,8 +4991,8 @@ func TestTheWholeConversationIsDrawnTheSameLiveAndReplayed(t *testing.T) {
 	if !strings.Contains(plain, "Need care.\n\nThe first") {
 		t.Errorf("expected a blank line between reasoning and the answer, got %q", plain)
 	}
-	if self.feedback.Message().Text != "The stored session could not be written (no space left)" {
-		t.Errorf("storage warning was not retained as interface feedback: %+v", self.feedback.Message())
+	if self.feedback.GetMessage().Text != "The stored session could not be written (no space left)" {
+		t.Errorf("storage warning was not retained as interface feedback: %+v", self.feedback.GetMessage())
 	}
 
 	if live.String() != replayOutput.String() {
@@ -5017,7 +5017,7 @@ func drawReasoningRows(thought string, columns int, rendering output.ReasoningRe
 func TestAThoughtHasMarkdownStripped(t *testing.T) {
 	rows := drawReasoningRows("## **Checking** `one.go`", 40, output.ReasoningPlain)
 	for i := range rows {
-		rows[i] = style.Plain(rows[i])
+		rows[i] = style.Strip(rows[i])
 	}
 
 	if got := strings.Join(rows, "\n"); got != "Checking one.go" {
@@ -5028,13 +5028,13 @@ func TestAThoughtHasMarkdownStripped(t *testing.T) {
 func TestAThoughtKeepsItsMarkdownWhenItIsAskedFor(t *testing.T) {
 	rows := drawReasoningRows("## **Checking** `one.go`\n\n- first\n- second\n", 40, output.ReasoningMarkdown)
 
-	if got := strings.Join(rows, "\n"); got == style.Plain(got) {
+	if got := strings.Join(rows, "\n"); got == style.Strip(got) {
 		t.Errorf("got reasoning %q with nothing styled", got)
 	}
-	if got := style.Plain(strings.Join(rows, "\n")); !strings.Contains(got, "first") || !strings.Contains(got, "second") {
+	if got := style.Strip(strings.Join(rows, "\n")); !strings.Contains(got, "first") || !strings.Contains(got, "second") {
 		t.Errorf("got reasoning %q, want the list kept", got)
 	}
-	if got := style.Plain(strings.Join(rows, "\n")); strings.Count(got, "\n") < 2 {
+	if got := style.Strip(strings.Join(rows, "\n")); strings.Count(got, "\n") < 2 {
 		t.Errorf("got reasoning %q flattened onto one line", got)
 	}
 }
@@ -5077,8 +5077,8 @@ func TestAKeptThoughtResumesItsOwnStyleUnderTheMarkdown(t *testing.T) {
 	}
 }
 
-func drawnReadOfOneGo() string {
-	return style.Plain(call.LabelFor(agent.Event{Name: "read", Subject: "one.go"}, nil, nil).Render())
+func drawReadOfOneGo() string {
+	return style.Strip(call.BuildLabel(agent.Event{Name: "read", Subject: "one.go"}, nil, nil).Render())
 }
 
 func TestAThoughtRunsDirectlyIntoAToolCall(t *testing.T) {
@@ -5089,8 +5089,8 @@ func TestAThoughtRunsDirectlyIntoAToolCall(t *testing.T) {
 	callPainter.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "read", Subject: "one.go"})
 	callPainter.Close(dynamic.Cancelled)
 
-	plain := style.Plain(screenOutput.String())
-	if !strings.Contains(plain, "checking\n"+drawnReadOfOneGo()) {
+	plain := style.Strip(screenOutput.String())
+	if !strings.Contains(plain, "checking\n"+drawReadOfOneGo()) {
 		t.Errorf("expected no blank line between reasoning and the tool call, got %q", plain)
 	}
 }
@@ -5098,7 +5098,7 @@ func TestAThoughtRunsDirectlyIntoAToolCall(t *testing.T) {
 func TestAThoughtWrapsAtWordBoundaries(t *testing.T) {
 	rows := drawReasoningRows("one two three four", 9, output.ReasoningPlain)
 	for i := range rows {
-		rows[i] = style.Plain(rows[i])
+		rows[i] = style.Strip(rows[i])
 	}
 
 	if got := strings.Join(rows, "\n"); got != "one two\nthree\nfour" {
@@ -5109,7 +5109,7 @@ func TestAThoughtWrapsAtWordBoundaries(t *testing.T) {
 func TestAStoredCallIsShownTheWayItsToolShowsItNow(t *testing.T) {
 	var screenOutput bytes.Buffer
 
-	current := truncate.Tool(buildSlowTool(
+	current := truncate.WrapTool(buildSlowTool(
 		slowToolBuilder("read").Focuses(func(tool.CallRendering) string { return "one.go" }),
 	), truncate.NewLimit(12*1024), nil)
 	testConversation := &App{
@@ -5226,11 +5226,11 @@ func namedGoldenRecorder(t *testing.T) *record.Recorder {
 func completeTurn(self *App) {
 	self.start("are you there")
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
 
-	self.finish()
+	self.onTurnEnd()
 }
 
 func TestATurnThatFinishedByItselfIsNotCalledCancelled(t *testing.T) {
@@ -5253,7 +5253,7 @@ func TestANonRetryableTurnErrorSendsADesktopNotification(t *testing.T) {
 	wasTurnRunning := true
 	self.onFailure = func(failure error) {
 		notifiedFailure = failure
-		wasTurnRunning = self.currentTurn.Running()
+		wasTurnRunning = self.currentTurn.IsRunning()
 	}
 
 	completeTurn(self)
@@ -5274,14 +5274,14 @@ func TestAStoppedTurnSaysWhyItStoppedInTheScrollback(t *testing.T) {
 	self.start("are you there")
 	self.currentTurn.Interrupt(interrupt.Because(interrupt.Escape))
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
 
-	self.finish()
+	self.onTurnEnd()
 
-	plain := style.Plain(screenOutput.String())
-	want := interrupt.Notice(interrupt.Event(interrupt.Escape))
+	plain := style.Strip(screenOutput.String())
+	want := interrupt.FormatNotice(interrupt.BuildEvent(interrupt.Escape))
 	if !strings.Contains(plain, want) {
 		t.Errorf("expected %q in the scrollback, got %q", want, plain)
 	}
@@ -5298,7 +5298,7 @@ func TestAShellCallIsDrawnAsAShellPrompt(t *testing.T) {
 	callPainter.DrawEvent(agent.Event{Kind: agent.ToolCallRequestEvent, ID: "1", Name: "bash", RenderingKind: "bash", Subject: "echo hello", ShowOutput: true})
 	callPainter.Close(dynamic.Done)
 
-	plain := style.Plain(screenOutput.String())
+	plain := style.Strip(screenOutput.String())
 	if !strings.Contains(plain, "$ echo hello") {
 		t.Errorf("got %q, want a shell prompt", plain)
 	}
@@ -5336,7 +5336,7 @@ func TestARedrawDuringATurnKeepsTheOpenBlockWithTheTurn(t *testing.T) {
 
 		testConversation.currentTurn.painter.DrawEvent(agent.Event{Kind: agent.ToolCallResultEvent, ID: "1", Name: "read", Took: 7 * time.Second})
 
-		if plain := style.Plain(screenOutput.String()); !strings.Contains(plain, "read one.go 7s") {
+		if plain := style.Strip(screenOutput.String()); !strings.Contains(plain, "read one.go 7s") {
 			t.Errorf("expected the call to be answered on the block the redraw kept, got %q", plain)
 		}
 	})
@@ -5357,7 +5357,7 @@ func TestARedrawDuringProvisionalReasoningRestoresTheOpenBlock(t *testing.T) {
 
 	testConversation.redraw()
 
-	got := testConversation.currentTurn.painter.ProvisionalDelta()
+	got := testConversation.currentTurn.painter.GetProvisionalDelta()
 	if got.Kind != agent.ModelReasoningEvent || got.Text != "provisional thought" {
 		t.Errorf("got provisional delta %+v", got)
 	}
@@ -5382,7 +5382,7 @@ func TestAnAnswerStreamedIsTheSameAsTheAnswerReplayed(t *testing.T) {
 	replayPainter.DrawEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: answer})
 	replayPainter.End()
 
-	plain := style.Plain(live.String())
+	plain := style.Strip(live.String())
 
 	for _, want := range []string{"Findings", "first thing is", "• one", "• two"} {
 		if !strings.Contains(plain, want) {
@@ -5416,15 +5416,15 @@ func TestCallEmphasisSourceIsDerivedFromRecordedArguments(t *testing.T) {
 		tool.Definition{
 			Name:        "bash",
 			Description: "",
-			Schema:      tool.Schema{tool.String("path", "command")},
+			Schema:      tool.Schema{tool.DeclareString("path", "command")},
 		},
 		func(args fakeArgs) tool.CallRendering {
 			subject, _, _ := strings.Cut(args.Path, "\n")
 			return tool.CallRendering{Subject: subject}
 		},
-	).SyntaxFrom("bash", func(args fakeArgs, _ string) string {
+	).DeclareSyntaxFrom("bash", func(args fakeArgs, _ string) string {
 		return args.Path
-	}).Plain(func(context.Context, fakeArgs) (string, error) { return "", nil })
+	}).RunPlain(func(context.Context, fakeArgs) (string, error) { return "", nil })
 	conversation := &App{agent: agent.New("", quietProvider{}, []tool.Tool{current})}
 
 	fallback := describeUmweltCall(conversation, agent.Event{
@@ -5446,12 +5446,12 @@ func TestWorkspacePrefixIsOmittedFromRenderedCallPaths(t *testing.T) {
 		tool.Definition{
 			Name:        "read",
 			Description: "",
-			Schema:      tool.Schema{tool.String("path", "file")},
+			Schema:      tool.Schema{tool.DeclareString("path", "file")},
 		},
 		func(args fakeArgs) tool.CallRendering {
 			return tool.CallRendering{Subject: args.Path, Qualifier: pathutil.Shorten(args.Path)}
 		},
-	).FocusPath().Plain(func(context.Context, fakeArgs) (string, error) { return "", nil })
+	).FocusPath().RunPlain(func(context.Context, fakeArgs) (string, error) { return "", nil })
 	testConversation := &App{
 		agent:     agent.New("", quietProvider{}, []tool.Tool{current}),
 		workspace: work.At(workspaceDir),
@@ -5490,14 +5490,14 @@ func TestARefusedCallIsDescribedAgainRatherThanFromTheRecord(t *testing.T) {
 		tool.Definition{
 			Name:        "shout",
 			Description: "",
-			Schema:      tool.Schema{tool.String("message", "what to shout")},
+			Schema:      tool.Schema{tool.DeclareString("message", "what to shout")},
 		},
 		func(struct{}) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
 	).Validate(func(struct{}) error {
 		return errors.New("not in the mood")
-	}).Plain(func(context.Context, struct{}) (string, error) { return "", nil })
+	}).RunPlain(func(context.Context, struct{}) (string, error) { return "", nil })
 
 	testConversation := &App{
 		agent: agent.New("", quietProvider{}, []tool.Tool{refusing}),
@@ -5573,20 +5573,20 @@ func TestCompletedReasoningBlocksRemainSeparateInTheJournal(t *testing.T) {
 	self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 
 	userMessage := agent.Event{Kind: agent.UserMessageEvent, Text: "think twice"}
-	self.takeTurn(TurnEvent{Update: agent.Update{Event: &userMessage}})
+	self.onTurn(TurnEvent{Update: agent.Update{Event: &userMessage}})
 	firstDelta := agent.Delta{Kind: agent.ModelReasoningEvent, Text: "**First "}
-	self.takeTurn(TurnEvent{Update: agent.Update{Delta: &firstDelta}})
+	self.onTurn(TurnEvent{Update: agent.Update{Delta: &firstDelta}})
 	firstBlock := agent.Event{Kind: agent.ModelReasoningEvent, Text: "**First block**"}
-	self.takeTurn(TurnEvent{Update: agent.Update{Event: &firstBlock}})
+	self.onTurn(TurnEvent{Update: agent.Update{Event: &firstBlock}})
 	secondDelta := agent.Delta{Kind: agent.ModelReasoningEvent, Text: "**Second block**"}
-	self.takeTurn(TurnEvent{Update: agent.Update{Delta: &secondDelta}})
+	self.onTurn(TurnEvent{Update: agent.Update{Delta: &secondDelta}})
 	secondBlock := agent.Event{Kind: agent.ModelReasoningEvent, Text: "**Second block**"}
-	self.takeTurn(TurnEvent{Update: agent.Update{Event: &secondBlock}})
+	self.onTurn(TurnEvent{Update: agent.Update{Event: &secondBlock}})
 
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5602,7 +5602,7 @@ func TestCompletedReasoningBlocksRemainSeparateInTheJournal(t *testing.T) {
 		t.Errorf("got reasoning blocks %q, want %q", reasoning, want)
 	}
 
-	plain := style.Plain(screenOutput.String())
+	plain := style.Strip(screenOutput.String())
 	if !strings.Contains(plain, "First block\nSecond block") {
 		t.Errorf("expected separate reasoning lines, got %q", plain)
 	}
@@ -5616,7 +5616,7 @@ func TestIncompleteReasoningIsErasedBeforeAFailure(t *testing.T) {
 	painter.DrawEvent(agent.Event{Kind: agent.FailureEvent, Text: "stream failed"})
 	painter.End()
 
-	plain := style.Plain(screenOutput.String())
+	plain := style.Strip(screenOutput.String())
 	if strings.Contains(plain, "half a thought") {
 		t.Errorf("incomplete reasoning reached scrollback: %q", plain)
 	}
@@ -5634,11 +5634,11 @@ func TestDiscardedReasoningLeavesTheSameScreenAsReplay(t *testing.T) {
 	self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 
 	completeThought := agent.Event{Kind: agent.ModelReasoningEvent, Text: "complete thought"}
-	self.takeTurn(TurnEvent{Update: agent.Update{Event: &completeThought}})
+	self.onTurn(TurnEvent{Update: agent.Update{Event: &completeThought}})
 	incompleteThought := agent.Delta{Kind: agent.ModelReasoningEvent, Text: "incomplete thought"}
-	self.takeTurn(TurnEvent{Update: agent.Update{Delta: &incompleteThought}})
+	self.onTurn(TurnEvent{Update: agent.Update{Delta: &incompleteThought}})
 	failure := agent.Event{Kind: agent.FailureEvent, Text: "stream failed"}
-	self.takeTurn(TurnEvent{Update: agent.Update{Event: &failure}})
+	self.onTurn(TurnEvent{Update: agent.Update{Event: &failure}})
 	self.screen.End()
 
 	var replayOutput bytes.Buffer
@@ -5657,7 +5657,7 @@ func TestDiscardedReasoningLeavesTheSameScreenAsReplay(t *testing.T) {
 }
 
 func TestASuccessfulNoticeUsesTheSuccessStyle(t *testing.T) {
-	got := painter.NoticeStyle(agent.SuccessStatus)("Copied to clipboard.")
+	got := painter.ChooseNoticeStyle(agent.SuccessStatus)("Copied to clipboard.")
 	want := style.Success("Copied to clipboard.")
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
@@ -6058,27 +6058,27 @@ func TestGoldenAResumedConversationDrawsItsRecordedMode(t *testing.T) {
 	}
 
 	recordedCaps := caps.Read | caps.Shell | caps.Git
-	if err := log.Event(caps.ModeEvent(recordedCaps)); err != nil {
+	if err := log.RecordEvent(caps.BuildModeEvent(recordedCaps)); err != nil {
 		t.Fatal(err)
 	}
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
-	restoredCaps, err := sessions.OpeningCaps(caps.Read|caps.Shell|caps.Write, false, storedSession, false)
+	restoredCaps, err := sessions.ResolveOpeningCaps(caps.Read|caps.Shell|caps.Write, false, storedSession, false)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	resumedUmwelt := &App{mode: caps.NewMode(restoredCaps)}
-	modeSegment, err := modeToggle.New(resumedUmwelt.grantedCaps, resumedUmwelt.isPrefixPending)(nil)
+	modeSegment, err := modeToggle.New(resumedUmwelt.getGrantedCaps, resumedUmwelt.isPrefixPending)(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6099,19 +6099,19 @@ func TestGoldenAResumedConversationDrawsItsRecordedConfinement(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+			if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 				t.Fatal(err)
 			}
 			if err := log.Close(); err != nil {
 				t.Fatal(err)
 			}
 
-			storedSession, err := store.Read(directory, log.Name())
+			storedSession, err := store.Read(directory, log.GetName())
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			restoredYolo, err := sessions.OpeningConfinement(false, storedSession)
+			restoredYolo, err := sessions.ResolveOpeningConfinement(false, storedSession)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -6121,9 +6121,9 @@ func TestGoldenAResumedConversationDrawsItsRecordedConfinement(t *testing.T) {
 				Top:    input.Ruler{Left: "oh"},
 				Input:  edit.Frame{Rows: []string{"> carry on"}},
 				Bottom: input.Ruler{Right: "rxw ngl"},
-				Rule:   resumedUmwelt.ruleStyle(),
+				Rule:   resumedUmwelt.chooseRuleStyle(),
 			}
-			rows, _, _ := block.Rows(narrowColumns)
+			rows, _, _ := block.RenderRows(narrowColumns)
 
 			return strings.Join(rows, "\n")
 		}
@@ -6138,7 +6138,7 @@ func TestGoldenAResumedConversationDrawsItsRecordedConfinement(t *testing.T) {
 func TestGoldenToolAvailabilityChanges(t *testing.T) {
 	change := func(known toolset.ToolStatus, current toolset.ToolStatus) func() string {
 		return func() string {
-			event, err := toolset.AvailabilityChangeEvent(
+			event, err := toolset.BuildAvailabilityChangeEvent(
 				toolset.Availability{"weather": known},
 				toolset.Availability{"weather": current},
 			)
@@ -6156,8 +6156,8 @@ func TestGoldenToolAvailabilityChanges(t *testing.T) {
 		}
 	}
 
-	retired := func() string {
-		event, err := toolset.AvailabilityChangeEvent(
+	retire := func() string {
+		event, err := toolset.BuildAvailabilityChangeEvent(
 			toolset.Availability{"expose": toolset.ToolAvailable, "forward": toolset.ToolAvailable},
 			toolset.Availability{"expose": toolset.ToolMissing, "forward": toolset.ToolAvailable},
 		)
@@ -6178,10 +6178,10 @@ func TestGoldenToolAvailabilityChanges(t *testing.T) {
 		"changed":                           change(toolset.ToolAvailable, toolset.ToolChanged),
 		"missing":                           change(toolset.ToolAvailable, toolset.ToolMissing),
 		"available":                         change(toolset.ToolMissing, toolset.ToolAvailable),
-		"a tool retired under its old name": retired,
+		"a tool retired under its old name": retire,
 	}
 	compareWithGolden(t, "tool-availability", ".ansi", passes)
-	compareWithGolden(t, "tool-availability", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "tool-availability", ".screen", showPasses(t, passes))
 }
 
 func modeFixture(t *testing.T) (*App, string) {
@@ -6196,7 +6196,7 @@ func modeFixture(t *testing.T) (*App, string) {
 	}
 	t.Cleanup(func() { _ = log.Close() })
 
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -6214,7 +6214,7 @@ func modeFixture(t *testing.T) (*App, string) {
 func recordedModes(t *testing.T, self *App, directory string) []agent.Event {
 	t.Helper()
 
-	storedSession, err := store.Read(directory, self.recorder.Name())
+	storedSession, err := store.Read(directory, self.recorder.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6241,20 +6241,20 @@ func TestAModeChangeIsWrittenDownOnceItSettles(t *testing.T) {
 	}
 
 	want := caps.Read | caps.Write | caps.Shell | caps.Git
-	if got, said := caps.LastRecordedMode(recorded); !said || got != want {
-		t.Errorf("expected %s, got %s and %t", want.Flags(), got.Flags(), said)
+	if got, said := caps.FindLastRecordedMode(recorded); !said || got != want {
+		t.Errorf("expected %s, got %s and %t", want.FormatFlags(), got.FormatFlags(), said)
 	}
 }
 
 func TestACustomToolGroupChangeIsWrittenDownOnceItSettles(t *testing.T) {
 	self, directory := modeFixture(t)
-	self.mode = caps.NewModeWithGroups(self.mode.Current(), "", caps.ToolGroups{"a": {"weather"}})
+	self.mode = caps.NewModeWithGroups(self.mode.GetCurrent(), "", caps.ToolGroups{"a": {"weather"}})
 
 	self.toggleToolGroup("a")
 	self.settleAccess()
 
 	recorded := recordedModes(t, self, directory)
-	grantedGroups, toolGroups, found := caps.LastRecordedToolGroups(recorded)
+	grantedGroups, toolGroups, found := caps.FindLastRecordedToolGroups(recorded)
 	if !found || grantedGroups != "a" || !slices.Equal(toolGroups["a"], []string{"weather"}) {
 		t.Errorf("got groups %q, %#v and found %v", grantedGroups, toolGroups, found)
 	}
@@ -6288,20 +6288,20 @@ func TestACapabilitySwappedBackLeavesTheOtherChangesSayingWhatTheySaid(t *testin
 	self.toggleCap(caps.Git)
 	self.toggleCap(caps.Write)
 
-	shown, isSaid := caps.ModeNotice(self.pendingNotices.items[1].state)
+	shown, isSaid := caps.FormatModeNotices(self.pendingNotices.items[1].state)
 	if !isSaid {
 		t.Fatal("expected the second change to say something")
 	}
 
 	self.toggleCap(caps.Git)
-	if again, _ := caps.ModeNotice(self.pendingNotices.items[0].state); !slices.Equal(again, shown) {
+	if again, _ := caps.FormatModeNotices(self.pendingNotices.items[0].state); !slices.Equal(again, shown) {
 		t.Errorf("expected %q, got %q", shown, again)
 	}
 
 	self.settleAccess()
 	want := caps.Read | caps.Shell
-	if got, _ := caps.LastRecordedMode(recordedModes(t, self, directory)); got != want {
-		t.Errorf("expected %s, got %s", want.Flags(), got.Flags())
+	if got, _ := caps.FindLastRecordedMode(recordedModes(t, self, directory)); got != want {
+		t.Errorf("expected %s, got %s", want.FormatFlags(), got.FormatFlags())
 	}
 }
 
@@ -6328,21 +6328,21 @@ func TestAnIdleModeMessageJoinsTheNextTurn(t *testing.T) {
 	if !strings.Contains(screenOutput.String(), modeMessage) {
 		t.Errorf("pending mode message was not displayed: %q", screenOutput.String())
 	}
-	if len(provider.messages) != 0 || self.currentTurn.Running() {
-		t.Errorf("pending mode message started a turn: messages=%q running=%t", provider.messages, self.currentTurn.Running())
+	if len(provider.messages) != 0 || self.currentTurn.IsRunning() {
+		t.Errorf("pending mode message started a turn: messages=%q running=%t", provider.messages, self.currentTurn.IsRunning())
 	}
 
 	self.start("next")
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	toldMode := agent.FormatNotes(agent.SystemReminders, []agent.Note{{Kind: agent.EnvironmentNote, Text: modeMessage}})
 	if !slices.Equal(provider.messages, []string{toldMode, "next"}) {
 		t.Errorf("provider received %q", provider.messages)
 	}
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6368,10 +6368,10 @@ func TestAModeChangeTheSessionClosesOnIsTakenBack(t *testing.T) {
 	self.settleAccess()
 
 	self.start("first")
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	self.toggleCap(caps.Write)
 	if !strings.Contains(screenOutput.String(), workspaceNowReadOnly()) {
@@ -6390,7 +6390,7 @@ func TestAModeChangeTheSessionClosesOnIsTakenBack(t *testing.T) {
 		}
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6401,8 +6401,8 @@ func TestAModeChangeTheSessionClosesOnIsTakenBack(t *testing.T) {
 		t.Errorf("stored %d events, want the mode it opened in, the message it ran, and the silent turn it got back: %v", got, storedSession.Events)
 	}
 	want := caps.Read | caps.Write
-	if got, said := caps.LastRecordedMode(storedSession.Events); !said || got != want {
-		t.Errorf("expected the mode the turn ran in, %s, got %s and %t", want.Flags(), got.Flags(), said)
+	if got, said := caps.FindLastRecordedMode(storedSession.Events); !said || got != want {
+		t.Errorf("expected the mode the turn ran in, %s, got %s and %t", want.FormatFlags(), got.FormatFlags(), said)
 	}
 }
 
@@ -6442,7 +6442,7 @@ func TestGoldenPendingModeMessagesAreSeparatedFromStartupAndJoinedToEachOther(t 
 			return sentModeMessagesStream(t, laterUmweltLine)
 		},
 	})
-	compareWithGolden(t, "pending-mode-messages", ".screen", shownPasses(t, map[string]func() string{
+	compareWithGolden(t, "pending-mode-messages", ".screen", showPasses(t, map[string]func() string{
 		"1 startup":                    func() string { return pendingModeMessagesStream(t, 0) },
 		"2 workspace mode message":     func() string { return pendingModeMessagesStream(t, 1) },
 		"3 workspace and git messages": func() string { return pendingModeMessagesStream(t, 2) },
@@ -6466,7 +6466,7 @@ func TestGoldenEnvironmentChangeIsQueuedOnResume(t *testing.T) {
 		"queued on resume": func() string { return pendingEnvironmentChangeStream(t) },
 	}
 	compareWithGolden(t, "environment-change", ".ansi", passes)
-	compareWithGolden(t, "environment-change", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "environment-change", ".screen", showPasses(t, passes))
 }
 
 func pendingEnvironmentChangeStream(t *testing.T) string {
@@ -6475,7 +6475,7 @@ func pendingEnvironmentChangeStream(t *testing.T) string {
 	self, _ := modeFixture(t)
 	var screenOutput strings.Builder
 	self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
-	self.screen.Line(startup.RenderBanner(time.Millisecond, false, startup.Info{Session: "tame-impala"}, replayColumns, false))
+	self.screen.DrawLine(startup.RenderBanner(time.Millisecond, false, startup.Info{Session: "tame-impala"}, replayColumns, false))
 
 	known := environment.Snapshot{
 		Skills: []environment.Skill{
@@ -6495,7 +6495,7 @@ func pendingEnvironmentChangeStream(t *testing.T) string {
 		IsRepository: true,
 		PortHostname: "new.agent.test",
 	}
-	change, err := environment.ChangeEvent(known, current)
+	change, err := environment.BuildChangeEvent(known, current)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -6596,7 +6596,7 @@ func modeMessagesStream(t *testing.T, toggleCount int, isSent bool, laterLine st
 	self, _ := modeFixture(t)
 	var screenOutput strings.Builder
 	self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
-	self.screen.Line(startup.RenderBanner(time.Millisecond, false, startup.Info{Session: "tame-impala"}, replayColumns, false))
+	self.screen.DrawLine(startup.RenderBanner(time.Millisecond, false, startup.Info{Session: "tame-impala"}, replayColumns, false))
 
 	if toggleCount > 0 {
 		self.toggleCap(caps.Write)
@@ -6605,7 +6605,7 @@ func modeMessagesStream(t *testing.T, toggleCount int, isSent bool, laterLine st
 		self.toggleCap(caps.Git)
 	}
 	if laterLine != "" {
-		self.screen.Line(laterLine)
+		self.screen.DrawLine(laterLine)
 	}
 	if isSent {
 		self.settleAccess()
@@ -6617,10 +6617,10 @@ func modeMessagesStream(t *testing.T, toggleCount int, isSent bool, laterLine st
 func submittedModeMessagesStream() string {
 	var screenOutput strings.Builder
 	screen := output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
-	screen.Line(startup.RenderBanner(time.Millisecond, false, startup.Info{Session: "tame-impala"}, replayColumns, false))
+	screen.DrawLine(startup.RenderBanner(time.Millisecond, false, startup.Info{Session: "tame-impala"}, replayColumns, false))
 	picasso := painter.New(screen, false, nil, nil, defaultStreamingMode)
-	picasso.DrawEvent(caps.ModeToggleEvent(caps.Write, caps.Read|caps.Shell|caps.Git))
-	picasso.DrawEvent(caps.ModeToggleEvent(caps.Git, caps.Read|caps.Shell|caps.Git))
+	picasso.DrawEvent(caps.BuildModeToggleEvent(caps.Write, caps.Read|caps.Shell|caps.Git))
+	picasso.DrawEvent(caps.BuildModeToggleEvent(caps.Git, caps.Read|caps.Shell|caps.Git))
 	return screenOutput.String()
 }
 
@@ -6641,7 +6641,7 @@ func TestGoldenTakingBackAModeChangeDrawsWhatItDrewBefore(t *testing.T) {
 		"network complete interaction":    completeInteraction('n', ""),
 		"one of several taken back":       func() string { return modeTakebackFromRunStream(t, 4) },
 	})
-	compareWithGolden(t, "mode-takeback", ".screen", shownPasses(t, map[string]func() string{
+	compareWithGolden(t, "mode-takeback", ".screen", showPasses(t, map[string]func() string{
 		"11 toggled once past a stopped task":   func() string { return modeTakebackPastAStoppedTask(t, 1) },
 		"12 toggled twice past a stopped task":  func() string { return modeTakebackPastAStoppedTask(t, 2) },
 		"13 toggled thrice past a stopped task": func() string { return modeTakebackPastAStoppedTask(t, 3) },
@@ -6674,8 +6674,8 @@ func modeTakebackPastAStoppedTask(t *testing.T, toggleCount int) string {
 		screen: output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines),
 		mode:   caps.NewMode(caps.Read),
 	}
-	self.pendingNotices.add(caps.ModeToggleEvent(caps.Write, caps.Read))
-	self.pendingNotices.add(caps.TaskStopEvent("web", caps.Write))
+	self.pendingNotices.add(caps.BuildModeToggleEvent(caps.Write, caps.Read))
+	self.pendingNotices.add(caps.BuildTaskStopEvent("web", caps.Write))
 	self.refreshPendingMessages()
 
 	for range toggleCount {
@@ -6696,7 +6696,7 @@ func modeTakebackPastAJobAnotherCapabilityStopped(t *testing.T) string {
 	}
 
 	self.toggleCap(caps.Write)
-	self.pendingNotices.add(caps.TaskStopEvent("web", caps.Shell))
+	self.pendingNotices.add(caps.BuildTaskStopEvent("web", caps.Shell))
 	self.toggleCap(caps.Write)
 	self.screen.End()
 
@@ -6714,7 +6714,7 @@ func modeTakebackFromRunStream(t *testing.T, stepCount int) string {
 	inputLine := edit.NewInput(history)
 	self.inputLine = inputLine
 
-	self.screen.Line("conversation remains in scrollback")
+	self.screen.DrawLine("conversation remains in scrollback")
 	self.show(inputLine)
 
 	steps := []func(){
@@ -6744,15 +6744,15 @@ func modeTakebackStream(t *testing.T, letter rune, toggleCount int, laterLine st
 	inputLine := edit.NewInput(history)
 	self.inputLine = inputLine
 
-	self.screen.Line("conversation remains in scrollback")
+	self.screen.DrawLine("conversation remains in scrollback")
 	self.show(inputLine)
 
 	for chord := range toggleCount {
 		if chord > 0 && laterLine != "" {
-			self.screen.Line(laterLine)
+			self.screen.DrawLine(laterLine)
 		}
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: 'x', Mod: key.Ctrl})
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: letter})
+		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: 'x', Mod: key.Ctrl})
+		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: letter})
 	}
 
 	return screenOutput.String()
@@ -6800,7 +6800,7 @@ func interruptedStreamScreen(t *testing.T, kind agent.Kind, streamingMode output
 	streamText(painter, kind)
 	painter.Close(dynamic.Cancelled)
 
-	return shown(t, screenOutput.String(), replayColumns)
+	return show(t, screenOutput.String(), replayColumns)
 }
 
 func streamThenNoticeScreen(t *testing.T, streamingMode output.StreamingMode) string {
@@ -6811,7 +6811,7 @@ func streamThenNoticeScreen(t *testing.T, streamingMode output.StreamingMode) st
 	streamText(painter, agent.ModelMessageEvent)
 	painter.DrawEvent(agent.Event{Kind: agent.SilentTurnEvent})
 
-	return shown(t, screenOutput.String(), replayColumns)
+	return show(t, screenOutput.String(), replayColumns)
 }
 
 func everyStreamingMode() map[string]output.StreamingMode {
@@ -6845,7 +6845,7 @@ func lineResizeFrames(t *testing.T) string {
 	var frames strings.Builder
 	fmt.Fprintf(&frames, "--- before resize at %d columns ---\n%s\n", wideColumns, strings.Join(wideRows, "\n"))
 
-	provisional := widePainter.ProvisionalDelta()
+	provisional := widePainter.GetProvisionalDelta()
 	narrowScreen := output.NewTerminalOfSize(&screenOutput, narrowColumns, replayLines)
 	narrowScreen.Reset()
 	narrowPainter := newStreamedTestPainter(narrowScreen, true, output.StreamingModeLine)
@@ -6901,7 +6901,7 @@ func coalescedResizeFrames(t *testing.T) string {
 		firstScreen := output.NewTerminalOfSize(&screenOutput, firstColumns, replayLines)
 		firstScreen.Reset()
 		firstPainter := newStreamedTestPainter(firstScreen, true, output.StreamingModeLine)
-		firstPainter.DrawDelta(widePainter.ProvisionalDelta())
+		firstPainter.DrawDelta(widePainter.GetProvisionalDelta())
 		fmt.Fprintf(&drawn, "--- first resize at %d columns ---\n%s\n", firstColumns, strings.Join(visibleScreen(t, screenOutput.String(), firstColumns), "\n"))
 
 		time.Sleep(40 * time.Millisecond)
@@ -6910,7 +6910,7 @@ func coalescedResizeFrames(t *testing.T) string {
 		if batch.Signal(resizes) {
 			t.Error("follow-up resize drew early")
 		}
-		<-batch.Ready()
+		<-batch.GetReadySignal()
 		if !batch.Finish(resizes) {
 			t.Error("the last resize was not drawn")
 		}
@@ -6918,7 +6918,7 @@ func coalescedResizeFrames(t *testing.T) string {
 		finalScreen := output.NewTerminalOfSize(&screenOutput, finalColumns, replayLines)
 		finalScreen.Reset()
 		finalPainter := newStreamedTestPainter(finalScreen, true, output.StreamingModeLine)
-		finalPainter.DrawDelta(firstPainter.ProvisionalDelta())
+		finalPainter.DrawDelta(firstPainter.GetProvisionalDelta())
 		fmt.Fprintf(&drawn, "--- last resize at %d columns ---\n%s", finalColumns, strings.Join(visibleScreen(t, screenOutput.String(), finalColumns), "\n"))
 		frames = drawn.String()
 	})
@@ -6969,7 +6969,7 @@ func streamedAnswerScreen(t *testing.T, streamingMode output.StreamingMode, delt
 		painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: delta})
 	}
 
-	return shown(t, screenOutput.String(), replayColumns)
+	return show(t, screenOutput.String(), replayColumns)
 }
 
 func TestAnAnswerThatShowsEverythingIsOnScreenBeforeAnythingSettlesIt(t *testing.T) {
@@ -7011,7 +7011,7 @@ func TestAWrappedLineIsShownAsSoonAsTheNextOneBegins(t *testing.T) {
 		painter := newStreamedTestPainter(output.NewTerminalOfSize(&screenOutput, 12, replayLines), true, output.StreamingModeLine)
 		painter.DrawDelta(agent.Delta{Kind: kind, Text: "one two thre"})
 		painter.DrawDelta(agent.Delta{Kind: kind, Text: "e"})
-		drawn := shown(t, screenOutput.String(), 12)
+		drawn := show(t, screenOutput.String(), 12)
 
 		if !strings.Contains(drawn, "one two") {
 			t.Errorf("expected the complete %s line to be shown, got:\n%s", name, drawn)
@@ -7157,7 +7157,7 @@ func reachableWorkspaceDir(t *testing.T) string {
 	t.Helper()
 
 	directory := t.TempDir()
-	if _, isCovered := pathutil.RelativeTo(sandbox.TmpDir, directory); !isCovered {
+	if _, isCovered := pathutil.ResolveRelativeTo(sandbox.TmpDir, directory); !isCovered {
 		return directory
 	}
 
@@ -7165,7 +7165,7 @@ func reachableWorkspaceDir(t *testing.T) string {
 	if err != nil {
 		t.Skipf("a scratch at %s covers %s and there is nowhere else to work: %v", sandbox.TmpDir, directory, err)
 	}
-	if _, isCovered := pathutil.RelativeTo(sandbox.TmpDir, base); isCovered {
+	if _, isCovered := pathutil.ResolveRelativeTo(sandbox.TmpDir, base); isCovered {
 		t.Skipf("a scratch at %s covers both %s and %s", sandbox.TmpDir, directory, base)
 	}
 
@@ -7366,7 +7366,7 @@ func corruptedSessionFailure(t *testing.T, binary string, suffix string) string 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "keep this message"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "keep this message"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
@@ -7376,7 +7376,7 @@ func corruptedSessionFailure(t *testing.T, binary string, suffix string) string 
 		t.Fatal(err)
 	}
 
-	journalPath := filepath.Join(sessionsDirectory, writer.Name(), "session.jsonl")
+	journalPath := filepath.Join(sessionsDirectory, writer.GetName(), "session.jsonl")
 	journal, err := os.OpenFile(journalPath, os.O_WRONLY|os.O_APPEND, 0o600) //nolint:gosec // test-owned path
 	if err != nil {
 		t.Fatal(err)
@@ -7389,7 +7389,7 @@ func corruptedSessionFailure(t *testing.T, binary string, suffix string) string 
 		t.Fatal(err)
 	}
 
-	command := exec.CommandContext(t.Context(), binary, "-r", writer.Name()) //nolint:gosec // running the binary under test
+	command := exec.CommandContext(t.Context(), binary, "-r", writer.GetName()) //nolint:gosec // running the binary under test
 	command.Dir = "/"
 	command.Env = append(
 		os.Environ(),
@@ -7402,7 +7402,7 @@ func corruptedSessionFailure(t *testing.T, binary string, suffix string) string 
 		t.Fatalf("corrupted session unexpectedly opened: %s", output)
 	}
 
-	return strings.ReplaceAll(string(output), writer.Name(), "tame-impala")
+	return strings.ReplaceAll(string(output), writer.GetName(), "tame-impala")
 }
 
 func TestVersionDispatchRunsThroughTheBinary(t *testing.T) {
@@ -7466,7 +7466,7 @@ func TestModelUpdateDispatchRunsThroughTheBinary(t *testing.T) {
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
 
-	address := endpoint.Addresses(server.URL)[sim.Messages]
+	address := endpoint.ListAddresses(server.URL)[sim.Messages]
 	stateDirectory := t.TempDir()
 	environment := append(testBinaryEnvironment(t, stateDirectory), backend.EndpointVariable+"="+address)
 
@@ -7477,12 +7477,12 @@ func TestModelUpdateDispatchRunsThroughTheBinary(t *testing.T) {
 	}
 
 	listed := runTestBinary(t, binary, workspaceDir, environment, "-l")
-	for _, providerName := range model.ProviderNames() {
-		if !strings.Contains(listed, model.ProviderName(providerName)+" ") {
+	for _, providerName := range model.ListProviderNames() {
+		if !strings.Contains(listed, model.GetProviderName(providerName)+" ") {
 			t.Errorf("listing omitted %s: %q", providerName, listed)
 		}
 	}
-	if strings.Count(listed, "  fake\n") != len(model.ProviderNames()) {
+	if strings.Count(listed, "  fake\n") != len(model.ListProviderNames()) {
 		t.Errorf("listing omitted a model identifier: %q", listed)
 	}
 }
@@ -7568,7 +7568,7 @@ func interruptPrintSession(t *testing.T, flags []string) {
 	workspaceDirectory := reachableWorkspaceDir(t)
 	environment := append(
 		testBinaryEnvironment(t, stateDirectory),
-		backend.EndpointVariable+"="+endpoint.Addresses(server.URL)[sim.Completions],
+		backend.EndpointVariable+"="+endpoint.ListAddresses(server.URL)[sim.Completions],
 	)
 	command := exec.CommandContext( //nolint:gosec // running the binary under test
 		t.Context(), binary, append(flags, "--yolo", "-m", "opencode-go/fake", "first question")...,
@@ -7601,7 +7601,7 @@ func interruptPrintSession(t *testing.T, flags []string) {
 	if !hasWaitStatus || !status.Signaled() || status.Signal() != syscall.SIGINT {
 		t.Fatalf("the interrupted process ended with %v, want SIGINT", exitError.Sys())
 	}
-	if !strings.Contains(output.String(), interrupt.Sentence(interrupt.SignalInterrupt)) {
+	if !strings.Contains(output.String(), interrupt.GetSentence(interrupt.SignalInterrupt)) {
 		t.Errorf("the interruption was not explained, in %q", output.String())
 	}
 
@@ -7694,7 +7694,7 @@ func TestForkingAStoredSessionOpensANewOneCarryingItsTranscript(t *testing.T) {
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
 
-	address := endpoint.Addresses(server.URL)[sim.Completions]
+	address := endpoint.ListAddresses(server.URL)[sim.Completions]
 	stateDirectory := t.TempDir()
 	workspaceDir := reachableWorkspaceDir(t)
 	environment := append(testBinaryEnvironment(t, stateDirectory), backend.EndpointVariable+"="+address)
@@ -7711,7 +7711,7 @@ func TestForkingAStoredSessionOpensANewOneCarryingItsTranscript(t *testing.T) {
 		t.Fatal(err)
 	}
 	sourceGrants := []pathgrant.Grant{{Path: grantedPath, Access: pathgrant.ReadAccess}}
-	grantChange, err := pathgrant.ChangeEvent(grantedPath, sourceGrants)
+	grantChange, err := pathgrant.BuildChangeEvent(grantedPath, sourceGrants)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7719,7 +7719,7 @@ func TestForkingAStoredSessionOpensANewOneCarryingItsTranscript(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := source.Event(grantChange); err != nil {
+	if err := source.RecordEvent(grantChange); err != nil {
 		t.Fatal(err)
 	}
 	if err := source.Close(); err != nil {
@@ -7751,14 +7751,14 @@ func TestForkingAStoredSessionOpensANewOneCarryingItsTranscript(t *testing.T) {
 	if !fork.Meta.Yolo {
 		t.Error("the fork of a session outside the sandbox was confined")
 	}
-	if recorded, _ := pathgrant.LastRecorded(fork.Events); !slices.Equal(recorded, sourceGrants) {
+	if recorded, _ := pathgrant.FindLastRecorded(fork.Events); !slices.Equal(recorded, sourceGrants) {
 		t.Errorf("the fork recorded grants %#v, want %#v", recorded, sourceGrants)
 	}
 }
 
 func TestAnEffortWrittenAsAnAliasInTheConfigIsResolved(t *testing.T) {
 	modelCachePath := useRoundRobinModelCache(t)
-	selections, err := model.ParseRoundRobin(model.Choices(modelCachePath), location.GetSeenModelsPath(), []string{"sol@off"}, model.Defaults{})
+	selections, err := model.ParseRoundRobin(model.ListChoices(modelCachePath), location.GetSeenModelsPath(), []string{"sol@off"}, model.Defaults{})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -7803,9 +7803,9 @@ func reopenSessionOptions(t *testing.T) string {
 		var transition cycle.Transition
 		var err error
 		if test.sourceSessionName == "" {
-			transition, err = cycle.NewSessionTransition(test.options, model.Choices(path), model.Defaults{})
+			transition, err = cycle.NewSessionTransition(test.options, model.ListChoices(path), model.Defaults{})
 		} else {
-			transition, err = cycle.ForkedSessionTransition(test.options, model.Choices(path), model.Defaults{}, test.sourceSessionName)
+			transition, err = cycle.BuildForkedSessionTransition(test.options, model.ListChoices(path), model.Defaults{}, test.sourceSessionName)
 		}
 		if err != nil {
 			t.Fatal(err)
@@ -7813,7 +7813,7 @@ func reopenSessionOptions(t *testing.T) string {
 
 		os.Args = append([]string{"oh"}, test.currentArguments...)
 		nextInput := cli.Bind().ForTransition(transition)
-		parsed, err := nextInput.Parse(model.Choices(path), location.GetSeenModelsPath(), model.Defaults{}, "a")
+		parsed, err := nextInput.Parse(model.ListChoices(path), location.GetSeenModelsPath(), model.Defaults{}, "a")
 		fmt.Fprintf(&written, "%+v from %q\n", test.options, test.currentArguments)
 		if err != nil {
 			fmt.Fprintf(&written, "  error: %v\n", err)
@@ -7827,7 +7827,7 @@ func reopenSessionOptions(t *testing.T) string {
 		fmt.Fprintf(
 			&written,
 			"  model=%s caps=%s groups=%s chosen=%v tools=%v yolo=%v from=%q\n",
-			selection, parsed.Caps.Flags(), parsed.GroupFlags, parsed.WereCapsChosen, parsed.Tools, parsed.Yolo, parsed.SourceSession,
+			selection, parsed.Caps.FormatFlags(), parsed.GroupFlags, parsed.WereCapsChosen, parsed.Tools, parsed.Yolo, parsed.SourceSession,
 		)
 	}
 
@@ -7851,7 +7851,7 @@ func resolveSessionOptions() string {
 			if source == "" {
 				transition, err = cycle.NewSessionTransition(options, choices, model.Defaults{Effort: "medium"})
 			} else {
-				transition, err = cycle.ForkedSessionTransition(options, choices, model.Defaults{Effort: "medium"}, source)
+				transition, err = cycle.BuildForkedSessionTransition(options, choices, model.Defaults{Effort: "medium"}, source)
 			}
 			description := fmt.Sprintf("%+v", options)
 			if err != nil {
@@ -7928,7 +7928,7 @@ func resolveCommandLineSelections(t *testing.T) string {
 		"mythos",
 		"nope",
 	} {
-		chosen, err := model.ParseSelection(model.Choices(path), selection, model.Defaults{})
+		chosen, err := model.ParseSelection(model.ListChoices(path), selection, model.Defaults{})
 		if err != nil {
 			fmt.Fprintf(&written, "%-28q error: %v\n", selection, err)
 
@@ -7961,7 +7961,7 @@ func resolveForkedSessionGlobs(t *testing.T) string {
 	for _, glob := range []string{
 		"", "opus-5", "opus-5@max", "haiku", "gpt", "gp56", "codex/sol", "gpt@high", "gpt@high+fast", "minimax", "minimax@high", "nope",
 	} {
-		transition, err := cycle.ForkedSessionTransition(cycle.SessionOptions{ModelGlob: glob}, choices, model.Defaults{Effort: "medium", IsFast: true}, "able-dolphin")
+		transition, err := cycle.BuildForkedSessionTransition(cycle.SessionOptions{ModelGlob: glob}, choices, model.Defaults{Effort: "medium", IsFast: true}, "able-dolphin")
 		if err != nil {
 			fmt.Fprintf(&written, "%-28q error: %v\n", glob, err)
 
@@ -8042,7 +8042,7 @@ func resolveAutomaticEfforts() string {
 	} {
 		for _, wantedEffort := range []string{"", "none", "minimal", "low", "medium", "high", "xhigh", "max", "unrecognised"} {
 			defaults := model.Defaults{Effort: model.Effort(wantedEffort)}
-			fmt.Fprintf(&written, "%-14q of %-20s -> %q\n", wantedEffort, "{"+strings.Join(available, ",")+"}", defaults.EffortFor(available))
+			fmt.Fprintf(&written, "%-14q of %-20s -> %q\n", wantedEffort, "{"+strings.Join(available, ",")+"}", defaults.ChooseEffort(available))
 		}
 	}
 
@@ -8079,7 +8079,7 @@ func newStreamedTestPainter(screen *output.Screen, isRunning bool, streamingMode
 }
 
 func describeUmweltCall(umwelt *App, event agent.Event) agent.FallbackRendering {
-	return call.Describe(event, umwelt.agent.Tool, umwelt.workspace)
+	return call.Describe(event, umwelt.agent.FindTool, umwelt.workspace)
 }
 
 func describeBareCall(workspaceDir string, event agent.Event) agent.FallbackRendering {
@@ -8279,7 +8279,7 @@ func TestTheCurrentDirectoryConfigOverridesTheGlobalConfig(t *testing.T) {
 	want := []config.Source{
 		{Path: filepath.Join(configRoot, "org.crdx", "oh", "config.toml")},
 		{Path: filepath.Join(workspaceDir, "oh.toml"), IsOverride: true},
-		config.CommandLineSetting(workspaceDir, "grant.read+=notes"),
+		config.BuildCommandLineSetting(workspaceDir, "grant.read+=notes"),
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %#v, want %#v", got, want)
@@ -8352,7 +8352,7 @@ func TestABareForkOfALimitedModelTakesTheNextAvailableRotationSlot(t *testing.T)
 		t.Run(name, func(t *testing.T) {
 			t.Setenv(location.StateDirVariable, t.TempDir())
 			writeLimitedUsage(t, model.CodexProvider, "luna")
-			source := storedGoldenForkSource(t, reachableWorkspaceDir(t), store.Meta{
+			source := storeGoldenForkSource(t, reachableWorkspaceDir(t), store.Meta{
 				Provider:    test.source.Provider,
 				Model:       test.source.ID,
 				Effort:      "high",
@@ -8410,7 +8410,7 @@ func TestConfiguredCapabilitiesReplaceTheCommandLineDefault(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := options.Caps.Flags(); got != "rwg" {
+	if got := options.Caps.FormatFlags(); got != "rwg" {
 		t.Errorf("got capabilities %q", got)
 	}
 }
@@ -8427,7 +8427,7 @@ func TestConfiguredCapabilitiesIncludeCustomToolGroups(t *testing.T) {
 	if err := applyDefaultCaps(&options, settings); err != nil {
 		t.Fatal(err)
 	}
-	if got := options.Caps.Flags(); got != "rx" || options.GroupFlags != "a" {
+	if got := options.Caps.FormatFlags(); got != "rx" || options.GroupFlags != "a" {
 		t.Errorf("got capabilities %q and groups %q", got, options.GroupFlags)
 	}
 }
@@ -8444,7 +8444,7 @@ func TestACustomToolCanEnableItsModeGroupByDefault(t *testing.T) {
 	if err := applyDefaultCaps(&options, settings); err != nil {
 		t.Fatal(err)
 	}
-	if got := options.Caps.Flags(); got != "rx" || options.GroupFlags != "c" {
+	if got := options.Caps.FormatFlags(); got != "rx" || options.GroupFlags != "c" {
 		t.Errorf("got capabilities %q and groups %q", got, options.GroupFlags)
 	}
 }
@@ -8466,7 +8466,7 @@ func TestExplicitCommandLineCapabilitiesOverrideTheConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := options.Caps.Flags(); got != "rx" || options.GroupFlags != "a" {
+	if got := options.Caps.FormatFlags(); got != "rx" || options.GroupFlags != "a" {
 		t.Errorf("got capabilities %q and groups %q", got, options.GroupFlags)
 	}
 }
@@ -8489,11 +8489,11 @@ func TestGoldenForkMessageMatchesGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = writer.Close() }()
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 
-	forkSource, err := sessions.GetForkSource(directory, work.At(workspaceDirectory), writer.Name(), "focus on tests")
+	forkSource, err := sessions.GetForkSource(directory, work.At(workspaceDirectory), writer.GetName(), "focus on tests")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -8502,8 +8502,8 @@ func TestGoldenForkMessageMatchesGolden(t *testing.T) {
 	message = forkSource.GetMessageWithChatAt(message, destinationPath)
 	collisionMessage := "added files\n\n- /tmp/" + forkSource.DroppedChatName + "\n\n" + forkSource.GetInitialUserMessage(forkSource.DroppedChatName)
 	collisionMessage = forkSource.GetMessageWithChatAt(collisionMessage, destinationPath)
-	message = strings.ReplaceAll(message, writer.Name(), "source-otter")
-	collisionMessage = strings.ReplaceAll(collisionMessage, writer.Name(), "source-otter")
+	message = strings.ReplaceAll(message, writer.GetName(), "source-otter")
+	collisionMessage = strings.ReplaceAll(collisionMessage, writer.GetName(), "source-otter")
 
 	compareWithGolden(t, "fork-message", ".txt", map[string]func() string{
 		"forked chat in drops":  func() string { return message },
@@ -8643,7 +8643,7 @@ func compareSystemPromptWithGolden(t *testing.T, name string, shape promptGolden
 
 	currentCaps := caps.Read | caps.Write | caps.Git | caps.Shell
 	if shape.isYolo {
-		currentCaps |= caps.Unconfined()
+		currentCaps |= caps.GetUnconfined()
 	}
 	if shape.isNetworkGranted {
 		currentCaps |= caps.Network
@@ -8731,10 +8731,10 @@ func TestGoldenEveryScenarioShowsWhatItShowedBefore(t *testing.T) {
 			entries := readJournal(t, journal.path)
 
 			compareWithGolden(t, journal.name, ".screen", map[string]func() string{
-				"wide":       func() string { return shownAtWidth(t, entries, replayColumns) },
-				"narrow":     func() string { return shownAtWidth(t, entries, narrowColumns) },
-				"tiny":       func() string { return shownAtWidth(t, entries, tinyColumns) },
-				"one column": func() string { return shownAtWidth(t, entries, oneColumn) },
+				"wide":       func() string { return showAtWidth(t, entries, replayColumns) },
+				"narrow":     func() string { return showAtWidth(t, entries, narrowColumns) },
+				"tiny":       func() string { return showAtWidth(t, entries, tinyColumns) },
+				"one column": func() string { return showAtWidth(t, entries, oneColumn) },
 			})
 		})
 	}
@@ -8749,24 +8749,24 @@ func TestGoldenAMarkStandsWhereEachUserMessageBegins(t *testing.T) {
 		entries := readJournal(t, filepath.Join("testdata", "input", name+".jsonl"))
 
 		passes[name+", wide"] = func() string {
-			return shownWithMarks(t, replayAtWidth(t, entries, replayColumns), replayColumns)
+			return showWithMarks(t, replayAtWidth(t, entries, replayColumns), replayColumns)
 		}
 		passes[name+", narrow"] = func() string {
-			return shownWithMarks(t, replayAtWidth(t, entries, narrowColumns), narrowColumns)
+			return showWithMarks(t, replayAtWidth(t, entries, narrowColumns), narrowColumns)
 		}
 		passes[name+", plain"] = func() string {
-			return shownWithMarks(t, replayPlainly(t, entries), replayColumns)
+			return showWithMarks(t, replayPlainly(t, entries), replayColumns)
 		}
 		passes[name+", tiny"] = func() string {
-			return shownWithMarks(t, replayAtWidth(t, entries, tinyColumns), tinyColumns)
+			return showWithMarks(t, replayAtWidth(t, entries, tinyColumns), tinyColumns)
 		}
 	}
 
 	passes["queued, standing unsent"] = func() string {
-		return shownWithMarks(t, queuedMessagesStream(t, queuedTwo), replayColumns)
+		return showWithMarks(t, queuedMessagesStream(t, queuedTwo), replayColumns)
 	}
 	passes["queued, delivered at the boundary"] = func() string {
-		return shownWithMarks(t, queuedMessagesStream(t, queuedDelivered), replayColumns)
+		return showWithMarks(t, queuedMessagesStream(t, queuedDelivered), replayColumns)
 	}
 
 	compareWithGolden(t, "message-marks", ".screen", passes)
@@ -8774,7 +8774,7 @@ func TestGoldenAMarkStandsWhereEachUserMessageBegins(t *testing.T) {
 
 const markGutter = "▸ "
 
-func shownWithMarks(t *testing.T, stream string, columns int) string {
+func showWithMarks(t *testing.T, stream string, columns int) string {
 	t.Helper()
 
 	drawn := playScreen(t, stream, columns)
@@ -8932,7 +8932,7 @@ func TestGoldenEveryGroupingSpacesTheOutputAsItSays(t *testing.T) {
 
 	for _, groups := range everyGrouping() {
 		passes[strings.Join(groups, ", ")] = func() string {
-			return shown(t, replayUnderGrouping(t, groups, false), replayColumns)
+			return show(t, replayUnderGrouping(t, groups, false), replayColumns)
 		}
 	}
 
@@ -9050,7 +9050,7 @@ func streamThroughHoldingTheNotice(t *testing.T, rig *replayRig, entries []repla
 		rig.chat.recordedEvents = append(rig.chat.recordedEvents, event)
 		rig.chat.currentTurn.painter.DrawEvent(event)
 
-		if rig.chat.currentTurn.painter.Stale() {
+		if rig.chat.currentTurn.painter.IsStale() {
 			rig.chat.redraw()
 		}
 	}
@@ -9088,8 +9088,8 @@ func everyThinkingWidth() map[string]int {
 func TestANoticeArrivingMidThoughtKeepsEveryWordOfIt(t *testing.T) {
 	for streamingName, streamingMode := range everyStreamingMode() {
 		t.Run(streamingName, func(t *testing.T) {
-			whole := shown(t, streamOneThought(t, output.ReasoningMarkdown, streamingMode, false), replayColumns)
-			drawn := shown(t, streamOneThought(t, output.ReasoningMarkdown, streamingMode, true), replayColumns)
+			whole := show(t, streamOneThought(t, output.ReasoningMarkdown, streamingMode, false), replayColumns)
+			drawn := show(t, streamOneThought(t, output.ReasoningMarkdown, streamingMode, true), replayColumns)
 
 			for row := range strings.SplitSeq(whole, "\n") {
 				if row = strings.TrimSpace(row); row == "" {
@@ -9130,11 +9130,11 @@ func TestGoldenEveryReasoningRenderingDrawsAThoughtAsItSays(t *testing.T) {
 	for name, rendering := range everyReasoningRendering() {
 		for widthName, columns := range everyThinkingWidth() {
 			shownPasses[name+" "+widthName] = func() string {
-				return shown(t, replayThoughtsAtWidth(t, rendering, false, columns), columns)
+				return show(t, replayThoughtsAtWidth(t, rendering, false, columns), columns)
 			}
 		}
 		shownPasses[name+" printed"] = func() string {
-			return shown(t, replayThoughts(t, rendering, true), replayColumns)
+			return show(t, replayThoughts(t, rendering, true), replayColumns)
 		}
 
 		writtenPasses[name] = func() string { return replayThoughts(t, rendering, false) }
@@ -9145,7 +9145,7 @@ func TestGoldenEveryReasoningRenderingDrawsAThoughtAsItSays(t *testing.T) {
 				return streamThoughts(t, rendering, streamingMode)
 			}
 			shownPasses[name+" under a notice streamed "+streamingName] = func() string {
-				return shown(t, streamOneThought(t, rendering, streamingMode, true), replayColumns)
+				return show(t, streamOneThought(t, rendering, streamingMode, true), replayColumns)
 			}
 		}
 	}
@@ -9164,7 +9164,7 @@ func TestGoldenWrappedReasoningPathsKeepTheirCompleteTargets(t *testing.T) {
 				return drawWrappedReasoningPath(t, rendering, columns)
 			}
 			screenPasses[name] = func() string {
-				return shown(t, drawWrappedReasoningPath(t, rendering, columns), columns)
+				return show(t, drawWrappedReasoningPath(t, rendering, columns), columns)
 			}
 		}
 	}
@@ -9201,13 +9201,13 @@ func TestAKeptThoughtClosesEveryRowSoItCannotBleed(t *testing.T) {
 	}
 }
 
-func shownAtWidth(t *testing.T, entries []replayEntry, columns int) string {
+func showAtWidth(t *testing.T, entries []replayEntry, columns int) string {
 	t.Helper()
 
-	return shown(t, replayAtWidth(t, entries, columns), columns)
+	return show(t, replayAtWidth(t, entries, columns), columns)
 }
 
-func shown(t *testing.T, stream string, columns int) string {
+func show(t *testing.T, stream string, columns int) string {
 	t.Helper()
 
 	return strings.Join(visibleScreen(t, stream, columns), "\n")
@@ -9225,7 +9225,7 @@ func requireNothingDrawnAboveTheScreen(t *testing.T, description string, stream 
 	}
 }
 
-func shownInLines(t *testing.T, stream string, lines int) string {
+func showInLines(t *testing.T, stream string, lines int) string {
 	t.Helper()
 
 	return strings.Join(playScreenOfSize(t, stream, replayColumns, lines).text(), "\n")
@@ -9247,13 +9247,13 @@ func streamPasses[Scenario any](
 	return passes
 }
 
-func shownPasses(t *testing.T, passes map[string]func() string) map[string]func() string {
+func showPasses(t *testing.T, passes map[string]func() string) map[string]func() string {
 	t.Helper()
 
 	shownAt := map[string]func() string{}
 
 	for name, pass := range passes {
-		shownAt[name] = func() string { return shown(t, pass(), replayColumns) }
+		shownAt[name] = func() string { return show(t, pass(), replayColumns) }
 	}
 
 	return shownAt
@@ -9341,7 +9341,7 @@ func TestGoldenATallRegionOnAShortTerminalIsWindowedAndSealedWhole(t *testing.T)
 
 		drawn := streamThrough(t, newShortRig(t), entries)
 
-		passes[name] = func() string { return shownInLines(t, drawn, shortLines) }
+		passes[name] = func() string { return showInLines(t, drawn, shortLines) }
 
 		requireSameVisibleScreen(
 			t,
@@ -9354,7 +9354,7 @@ func TestGoldenATallRegionOnAShortTerminalIsWindowedAndSealedWhole(t *testing.T)
 	noticeBeside := func(openTurn func(*testing.T, *bytes.Buffer) (*App, *edit.Input)) (string, string) {
 		var screenOutput bytes.Buffer
 		self, inputLine := openTurn(t, &screenOutput)
-		self.taskEnded(endedTaskConclusion())
+		self.onTaskEnd(endedTaskConclusion())
 		self.show(inputLine)
 		live := screenOutput.String()
 
@@ -9376,10 +9376,10 @@ func TestGoldenATallRegionOnAShortTerminalIsWindowedAndSealedWhole(t *testing.T)
 	)
 
 	passes["a notice beside a region taller than the terminal"] = func() string {
-		return shownInLines(t, windowed, shortLines)
+		return showInLines(t, windowed, shortLines)
 	}
 	passes["a notice beside a region taller than the terminal, sealed"] = func() string {
-		return shownInLines(t, sealed, shortLines)
+		return showInLines(t, sealed, shortLines)
 	}
 
 	compareWithGolden(t, "short-terminal", ".screen", passes)
@@ -9439,7 +9439,7 @@ func writeTranscript(t *testing.T, entries []replayEntry) string {
 		}
 
 		when := transcriptTime.Add(time.Duration(at) * time.Second)
-		if err := recorder.Event(when, *entry.Event); err != nil {
+		if err := recorder.RecordEvent(when, *entry.Event); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -9490,7 +9490,7 @@ func TestGoldenTheScreenAroundAConversationDrawsWhatItDrewBefore(t *testing.T) {
 		}
 	}
 
-	compareWithGolden(t, "lifecycle", ".screen", shownPasses(t, onATerminal(passes)))
+	compareWithGolden(t, "lifecycle", ".screen", showPasses(t, onATerminal(passes)))
 
 	passes["editing cursor lifecycle"] = drawEditingCursorLifecycle
 	compareWithGolden(t, "lifecycle", ".ansi", passes)
@@ -9502,7 +9502,7 @@ func TestGoldenFatalSignalTerminalRestorationMatchesTheGolden(t *testing.T) {
 	if os.Getenv(signalGoldenProcessVariable) != "" {
 		screen := output.NewTerminalOfSize(os.Stdout, replayColumns, replayLines)
 		restoreCursor := screen.BeginEditing()
-		screen.Footer([]string{footerPrompt}, 0, len(footerPrompt))
+		screen.DrawFooter([]string{footerPrompt}, 0, len(footerPrompt))
 
 		restore := func() {
 			restoreTerminalState(
@@ -9549,7 +9549,7 @@ func drawEditingCursorLifecycle() string {
 	screen := output.NewTerminalOfSize(&drawn, replayColumns, replayLines)
 
 	restore := screen.BeginEditing()
-	screen.Footer([]string{footerPrompt}, 0, len(footerPrompt))
+	screen.DrawFooter([]string{footerPrompt}, 0, len(footerPrompt))
 	screen.Release(false)
 	restore()
 
@@ -9594,20 +9594,20 @@ func TestGoldenATurnStillRunningDrawsWhatItDrewBefore(t *testing.T) {
 
 	compareWithGolden(t, "running", ".ansi", passes)
 
-	screenPasses := shownPasses(t, passes)
-	screenPasses["help during reasoning"] = func() string { return shownHelpDuringReasoningFrames(t) }
-	screenPasses["help on a short running terminal"] = func() string { return shownShortRunningHelpFrames(t) }
+	screenPasses := showPasses(t, passes)
+	screenPasses["help during reasoning"] = func() string { return showHelpDuringReasoningFrames(t) }
+	screenPasses["help on a short running terminal"] = func() string { return showShortRunningHelpFrames(t) }
 	screenPasses["reasoning discarded as the turn stops"] = func() string {
-		return shownStoppedTurnAfterReasoningFrames(t)
+		return showStoppedTurnAfterReasoningFrames(t)
 	}
 	for name, scenario := range everyAnswerStartScenario() {
 		screenPasses["queued message as answer starts "+name] = func() string {
-			return shownAnswerStartsAfterAcceptedInputFrames(t, scenario)
+			return showAnswerStartsAfterAcceptedInputFrames(t, scenario)
 		}
 	}
 	screenPasses["windowed panel"] = func() string {
 		const lines = 12
-		return shownInLines(t, drawRunningLookupBesidePanelInLines(t, lines), lines)
+		return showInLines(t, drawRunningLookupBesidePanelInLines(t, lines), lines)
 	}
 	screenPasses["narrow windowed panel"] = func() string {
 		const lines = 12
@@ -9622,14 +9622,14 @@ func TestAWindowedPanelKeepsItsBackground(t *testing.T) {
 	var panelStyle, noticeStyle string
 	lastPanelRow := -1
 	for index, row := range played.text() {
-		if len(played.Rows()[index]) == 0 {
+		if len(played.GetRows()[index]) == 0 {
 			continue
 		}
 		switch {
 		case strings.Contains(row, "more lines"):
-			noticeStyle = played.Rows()[index][0].Styles
+			noticeStyle = played.GetRows()[index][0].Styles
 		case strings.Contains(row, "Exit code"):
-			panelStyle = played.Rows()[index][0].Styles
+			panelStyle = played.GetRows()[index][0].Styles
 			lastPanelRow = index
 		}
 	}
@@ -9637,10 +9637,10 @@ func TestAWindowedPanelKeepsItsBackground(t *testing.T) {
 	if background == "" || !strings.Contains(noticeStyle, background) {
 		t.Errorf("panel background %q did not continue through the hidden-rows notice %q", panelStyle, noticeStyle)
 	}
-	if lastPanelRow < 0 || lastPanelRow+1 >= len(played.Rows()) {
+	if lastPanelRow < 0 || lastPanelRow+1 >= len(played.GetRows()) {
 		t.Fatal("the panel's last line has no row below it")
 	}
-	padding := played.Rows()[lastPanelRow+1]
+	padding := played.GetRows()[lastPanelRow+1]
 	if len(padding) == 0 || strings.TrimSpace(played.text()[lastPanelRow+1]) != "" ||
 		!strings.Contains(padding[0].Styles, background) {
 		t.Errorf("row after the panel has no bottom padding in its background: %q", played.text()[lastPanelRow+1])
@@ -9669,7 +9669,7 @@ func drawRunningLookupBesidePanelAtSize(t *testing.T, columns int, lines int) st
 		Subject: "RFC 8620 changes",
 	})
 	paint.DrawEvent(tallPanel(t, "panel", 40))
-	screen.Footer([]string{footerPrompt}, 0, len(footerPrompt))
+	screen.DrawFooter([]string{footerPrompt}, 0, len(footerPrompt))
 
 	return drawn.String()
 }
@@ -9681,11 +9681,11 @@ func drawDiscardedReasoning(t *testing.T) string {
 	rig.chat.currentTurn = Turn{Stream: testRunningTurnStream(), painter: rig.chat.newPainter(true)}
 
 	completeThought := agent.Event{Kind: agent.ModelReasoningEvent, Text: "complete thought"}
-	rig.chat.takeTurn(TurnEvent{Update: agent.Update{Event: &completeThought}})
+	rig.chat.onTurn(TurnEvent{Update: agent.Update{Event: &completeThought}})
 	incompleteThought := agent.Delta{Kind: agent.ModelReasoningEvent, Text: "incomplete thought"}
-	rig.chat.takeTurn(TurnEvent{Update: agent.Update{Delta: &incompleteThought}})
+	rig.chat.onTurn(TurnEvent{Update: agent.Update{Delta: &incompleteThought}})
 	failure := agent.Event{Kind: agent.FailureEvent, Text: "stream failed"}
-	rig.chat.takeTurn(TurnEvent{Update: agent.Update{Event: &failure}})
+	rig.chat.onTurn(TurnEvent{Update: agent.Update{Event: &failure}})
 	rig.chat.screen.End()
 
 	return strings.TrimSuffix(rig.drawn(), "\r\n")
@@ -9711,7 +9711,7 @@ func drawAcceptedInputDuringStream(t *testing.T, message string, kind agent.Kind
 	queuedAt := time.Now()
 	currentTime := queuedAt
 	self.now = func() time.Time { return currentTime }
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
+	self.onKey(inputLine, history, key.Key{Code: key.Enter})
 	if self.currentTurn.HasInterjections() {
 		currentTime = queuedAt.Add(queuedNoticeDelay)
 		self.show(inputLine)
@@ -9812,7 +9812,7 @@ func answerStartsAfterAcceptedInputFrames(t *testing.T, scenario answerStartScen
 	framesBeforeAnswer := len(writer.frames)
 
 	answer := agent.Delta{Kind: agent.ModelMessageEvent, Text: "The answer starts here."}
-	self.takeTurn(TurnEvent{Update: agent.Update{Delta: &answer}})
+	self.onTurn(TurnEvent{Update: agent.Update{Delta: &answer}})
 	self.show(inputLine)
 
 	frames := slices.Clone(writer.frames[framesBeforeAnswer:])
@@ -9820,19 +9820,19 @@ func answerStartsAfterAcceptedInputFrames(t *testing.T, scenario answerStartScen
 	return frames
 }
 
-func shownAnswerStartsAfterAcceptedInputFrames(t *testing.T, scenario answerStartScenario) string {
+func showAnswerStartsAfterAcceptedInputFrames(t *testing.T, scenario answerStartScenario) string {
 	t.Helper()
 
-	return shownFramesOfSize(t, answerStartsAfterAcceptedInputFrames(t, scenario), scenario.terminalLines)
+	return showFramesOfSize(t, answerStartsAfterAcceptedInputFrames(t, scenario), scenario.terminalLines)
 }
 
-func shownFrames(t *testing.T, frames []string) string {
+func showFrames(t *testing.T, frames []string) string {
 	t.Helper()
 
-	return shownFramesOfSize(t, frames, 0)
+	return showFramesOfSize(t, frames, 0)
 }
 
-func shownFramesOfSize(t *testing.T, frames []string, lines int) string {
+func showFramesOfSize(t *testing.T, frames []string, lines int) string {
 	t.Helper()
 
 	var shown strings.Builder
@@ -9850,10 +9850,10 @@ func shownFramesOfSize(t *testing.T, frames []string, lines int) string {
 	return strings.TrimSuffix(shown.String(), "\n")
 }
 
-func shownStoppedTurnAfterReasoningFrames(t *testing.T) string {
+func showStoppedTurnAfterReasoningFrames(t *testing.T) string {
 	t.Helper()
 
-	return shownFrames(t, stoppedTurnAfterReasoningFrames(t))
+	return showFrames(t, stoppedTurnAfterReasoningFrames(t))
 }
 
 func stoppedTurnAfterReasoningFrames(t *testing.T) []string {
@@ -9877,7 +9877,7 @@ func stoppedTurnAfterReasoningFrames(t *testing.T) []string {
 	self.show(inputLine)
 	framesBeforeStopping := len(writer.frames)
 
-	self.recordEvent(interrupt.Event(interrupt.Escape))
+	self.recordEvent(interrupt.BuildEvent(interrupt.Escape))
 	self.screen.End()
 	self.show(inputLine)
 
@@ -9911,7 +9911,7 @@ func everyJournal(tb testing.TB) []journal {
 	return journals
 }
 
-func drawnOnAStoppedClock(t *testing.T, draw func(t *testing.T) string) string {
+func drawOnAStoppedClock(t *testing.T, draw func(t *testing.T) string) string {
 	t.Helper()
 
 	var drawn string
@@ -9927,7 +9927,7 @@ func compareWithGolden(t *testing.T, name string, suffix string, passes map[stri
 	var drawn strings.Builder
 
 	for _, pass := range slices.Sorted(maps.Keys(passes)) {
-		fmt.Fprintf(&drawn, "=== %s ===\n%s\n", pass, strutil.VisibleEscapes(anonymisePictures(passes[pass]())))
+		fmt.Fprintf(&drawn, "=== %s ===\n%s\n", pass, strutil.ShowEscapes(anonymisePictures(passes[pass]())))
 	}
 
 	golden.Assert(t, filepath.Join("output", name+suffix), strings.TrimRight(drawn.String(), "\n")+"\n")
@@ -10006,7 +10006,7 @@ func newRig(t *testing.T, openScreen func(*strings.Builder, string) *output.Scre
 
 	workspace := layOutWorkspace(t)
 
-	files := file.New(workspace.GetRoot(), caps.RefuseWrite(caps.NewMode(caps.All())))
+	files := file.New(workspace.GetRoot(), caps.RefuseWrite(caps.NewMode(caps.GetAll())))
 
 	var written strings.Builder
 
@@ -10044,7 +10044,7 @@ func newRig(t *testing.T, openScreen func(*strings.Builder, string) *output.Scre
 	return &replayRig{
 		written:     &written,
 		workspace:   workspace,
-		sessionName: log.Name(),
+		sessionName: log.GetName(),
 		chat:        chat,
 	}
 }
@@ -10139,13 +10139,13 @@ func streamThrough(t *testing.T, rig *replayRig, entries []replayEntry) string {
 		rig.chat.recordedEvents = append(rig.chat.recordedEvents, event)
 		rig.chat.currentTurn.painter.DrawEvent(event)
 
-		if rig.chat.currentTurn.painter.Stale() {
+		if rig.chat.currentTurn.painter.IsStale() {
 			rig.chat.redraw()
 		}
 	}
 
 	rig.chat.currentTurn.painter.Close(dynamic.Done)
-	if rig.chat.currentTurn.painter.Stale() {
+	if rig.chat.currentTurn.painter.IsStale() {
 		rig.chat.redraw()
 	}
 	rig.chat.screen.End()
@@ -10162,7 +10162,7 @@ func startStreamedTurn(rig *replayRig) {
 
 func endStreamedTurn(rig *replayRig) {
 	rig.chat.currentTurn.painter.Close(dynamic.Cancelled)
-	if rig.chat.currentTurn.painter.Stale() {
+	if rig.chat.currentTurn.painter.IsStale() {
 		rig.chat.redraw()
 	}
 	rig.chat.screen.End()
@@ -10176,7 +10176,7 @@ func opensTurn(event agent.Event, previous agent.Event) bool {
 }
 
 func streamDelta(self *App, delta agent.Delta) {
-	self.takeTurn(TurnEvent{Update: agent.Update{Delta: &delta}})
+	self.onTurn(TurnEvent{Update: agent.Update{Delta: &delta}})
 }
 
 func deltaSized(text string) iter.Seq[string] {
@@ -10199,7 +10199,7 @@ func replayUnderFooter(t *testing.T, openRig func(*testing.T) *replayRig, entrie
 	rig := openRig(t)
 
 	for range 2 {
-		rig.chat.screen.Footer([]string{footerPrompt, "> and a second row"}, 1, 0)
+		rig.chat.screen.DrawFooter([]string{footerPrompt, "> and a second row"}, 1, 0)
 	}
 
 	rig.load(entries)
@@ -10242,7 +10242,7 @@ func replayThenRelease(t *testing.T, openRig func(*testing.T) *replayRig, entrie
 	rig.chat.screen.ReportProgress(true)
 	rig.load(entries)
 	rig.chat.replay()
-	rig.chat.screen.Footer([]string{footerPrompt}, 0, len(footerPrompt))
+	rig.chat.screen.DrawFooter([]string{footerPrompt}, 0, len(footerPrompt))
 	rig.chat.screen.Release(shouldKeep)
 
 	return rig.drawn()
@@ -10255,7 +10255,7 @@ func replayThenRefreshProgress(t *testing.T, openRig func(*testing.T) *replayRig
 	rig.chat.screen.ReportProgress(true)
 	rig.load(entries)
 	rig.chat.replay()
-	rig.chat.screen.Footer([]string{footerPrompt}, 0, len(footerPrompt))
+	rig.chat.screen.DrawFooter([]string{footerPrompt}, 0, len(footerPrompt))
 	rig.chat.screen.RefreshProgress()
 
 	return rig.drawn()
@@ -10427,7 +10427,7 @@ func TestGoldenTheBannerDrawsWhatItDrewBefore(t *testing.T) {
 			}
 
 			passes[name] = func() string {
-				return drawnOnAStoppedClock(t, func(t *testing.T) string {
+				return drawOnAStoppedClock(t, func(t *testing.T) string {
 					t.Helper()
 
 					time.Sleep(spinnerSoFar)
@@ -10448,11 +10448,11 @@ func TestGoldenTheBannerDrawsWhatItDrewBefore(t *testing.T) {
 		"context usage high": 182_000,
 	} {
 		passes[name] = func() string {
-			return drawnOnAStoppedClock(t, func(t *testing.T) string {
+			return drawOnAStoppedClock(t, func(t *testing.T) string {
 				t.Helper()
 
 				held := &App{
-					mode:      caps.NewMode(caps.All()),
+					mode:      caps.NewMode(caps.GetAll()),
 					metrics:   metrics.New(metrics.Settings{ContextWindowTokens: 200_000}),
 					startedAt: time.Now().Add(-sessionSoFar),
 					recordedEvents: []agent.Event{{
@@ -10470,7 +10470,7 @@ func TestGoldenTheBannerDrawsWhatItDrewBefore(t *testing.T) {
 	}
 
 	compareWithGolden(t, "banner", ".ansi", passes)
-	compareWithGolden(t, "banner", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "banner", ".screen", showPasses(t, passes))
 }
 
 func TestGoldenTheBarConfiguredByDefaultDrawsWhatItDrewBefore(t *testing.T) {
@@ -10486,13 +10486,13 @@ func TestGoldenTheBarConfiguredByDefaultDrawsWhatItDrewBefore(t *testing.T) {
 
 		for _, position := range segment.Positions {
 			passes[position.String()+" while "+state] = func() string {
-				return drawnOnAStoppedClock(t, func(t *testing.T) string {
+				return drawOnAStoppedClock(t, func(t *testing.T) string {
 					t.Helper()
 
 					time.Sleep(spinnerSoFar)
 
 					held := &App{
-						mode:      caps.NewMode(caps.All()),
+						mode:      caps.NewMode(caps.GetAll()),
 						metrics:   metrics.New(metrics.Settings{ContextWindowTokens: 200_000}),
 						startedAt: time.Now().Add(-sessionSoFar),
 						recordedEvents: []agent.Event{{
@@ -10521,7 +10521,7 @@ func TestGoldenTheBarConfiguredByDefaultDrawsWhatItDrewBefore(t *testing.T) {
 	}
 
 	compareWithGolden(t, "default-bar", ".ansi", passes)
-	compareWithGolden(t, "default-bar", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "default-bar", ".screen", showPasses(t, passes))
 }
 
 var startupDate = time.Date(2026, time.October, 2, 9, 0, 0, 0, time.UTC)
@@ -10556,7 +10556,7 @@ func TestGoldenTheStartupLineDrawsWhatItDrewBefore(t *testing.T) {
 		"tiny":       tinyColumns,
 		"one column": oneColumn,
 	} {
-		passes[name] = func() string { return shown(t, line("tame-impala", columns, false), columns) }
+		passes[name] = func() string { return show(t, line("tame-impala", columns, false), columns) }
 	}
 	compareWithGolden(t, "startup", ".screen", passes)
 
@@ -10581,13 +10581,13 @@ func TestGoldenTheStartupLineDrawsWhatItDrewBefore(t *testing.T) {
 	})
 	compareWithGolden(t, "startup-sized", ".screen", map[string]func() string{
 		"wide with emoji": func() string {
-			return shown(t, line("tame-impala", replayColumns, true), replayColumns)
+			return show(t, line("tame-impala", replayColumns, true), replayColumns)
 		},
 		"minimum width with emoji": func() string {
-			return shown(t, line("tame-impala", minimumColumns, true), minimumColumns)
+			return show(t, line("tame-impala", minimumColumns, true), minimumColumns)
 		},
 		"below minimum width": func() string {
-			return shown(t, line("tame-impala", minimumColumns-1, true), minimumColumns-1)
+			return show(t, line("tame-impala", minimumColumns-1, true), minimumColumns-1)
 		},
 	})
 
@@ -10595,8 +10595,8 @@ func TestGoldenTheStartupLineDrawsWhatItDrewBefore(t *testing.T) {
 		var stream strings.Builder
 		screen := output.NewTerminalOfSize(&stream, columns, replayLines)
 		event := startup.NewEvent(1500*time.Microsecond, bannerInfo("tame-impala", localConfig))
-		screen.Line(startup.RenderEvent(event, columns, true))
-		screen.Line("Following output.")
+		screen.DrawLine(startup.RenderEvent(event, columns, true))
+		screen.DrawLine("Following output.")
 		screen.End()
 		return stream.String()
 	}
@@ -10632,7 +10632,7 @@ func TestGoldenTheStartupLineDrawsWhatItDrewBefore(t *testing.T) {
 	}
 	shownStreamPasses := map[string]func() string{}
 	for name, pass := range streamPasses {
-		shownStreamPasses[name] = func() string { return shown(t, pass(), streamColumns[name]) }
+		shownStreamPasses[name] = func() string { return show(t, pass(), streamColumns[name]) }
 	}
 	compareWithGolden(t, "startup-sized-output", ".screen", shownStreamPasses)
 }
@@ -10674,7 +10674,7 @@ func TestGoldenASizedBannerSurvivesARelayoutUnderTheInput(t *testing.T) {
 			drawnBefore, drawnAfter := relaidOutBanner(t, entries, columns, isRunning)
 			requireSameVisibleScreenInColumns(t, "a relayout under the input changed "+pass, columns, drawnBefore, drawnAfter)
 
-			if hasDeer := strings.Contains(shown(t, drawnAfter, columns), "🦌"); !hasDeer {
+			if hasDeer := strings.Contains(show(t, drawnAfter, columns), "🦌"); !hasDeer {
 				t.Errorf("a relayout under the input lost the banner's emoji, %s", pass)
 			}
 
@@ -10687,7 +10687,7 @@ func TestGoldenASizedBannerSurvivesARelayoutUnderTheInput(t *testing.T) {
 
 	shownPasses := map[string]func() string{}
 	for name, pass := range passes {
-		shownPasses[name] = func() string { return shown(t, pass(), shownAt[name]) }
+		shownPasses[name] = func() string { return show(t, pass(), shownAt[name]) }
 	}
 	compareWithGolden(t, "banner-relayout", ".screen", shownPasses)
 }
@@ -10796,7 +10796,7 @@ func TestGoldenLocalConfigsDrawMegathoroughly(t *testing.T) {
 			"one column": oneColumn,
 		} {
 			screenPasses[profileName+" / ordinary / "+widthName] = func() string {
-				return shown(t, render(info, columns, false), columns)
+				return show(t, render(info, columns, false), columns)
 			}
 		}
 		for widthName, columns := range map[string]int{
@@ -10804,7 +10804,7 @@ func TestGoldenLocalConfigsDrawMegathoroughly(t *testing.T) {
 			"narrow": narrowColumns,
 		} {
 			screenPasses[profileName+" / sized / "+widthName] = func() string {
-				return shown(t, render(info, columns, true), columns)
+				return show(t, render(info, columns, true), columns)
 			}
 		}
 	}
@@ -10848,12 +10848,12 @@ func TestGoldenTheInputBlockDrawsWhatItDrewBefore(t *testing.T) {
 	addPass := func(passName string, pass inputBlockPass) {
 		frame, width := pass.frame, pass.width
 		passes[passName] = func() string {
-			return drawnOnAStoppedClock(t, func(t *testing.T) string {
+			return drawOnAStoppedClock(t, func(t *testing.T) string {
 				t.Helper()
 
 				time.Sleep(spinnerSoFar)
 
-				held := &App{mode: caps.NewMode(caps.All()), runMode: pass.mode}
+				held := &App{mode: caps.NewMode(caps.GetAll()), runMode: pass.mode}
 				held.currentTurn.Stream = testTimedTurnStream(true, time.Now().Add(-turnSoFar), time.Time{})
 
 				built := goldenBarLayout(t, held)
@@ -10862,7 +10862,7 @@ func TestGoldenTheInputBlockDrawsWhatItDrewBefore(t *testing.T) {
 
 				topWidth := width
 				if len(pass.status) > 0 {
-					topWidth = input.FeedbackRuleWidth(width)
+					topWidth = input.MeasureFeedbackRuleWidth(width)
 				}
 
 				block := input.Block{
@@ -10876,13 +10876,13 @@ func TestGoldenTheInputBlockDrawsWhatItDrewBefore(t *testing.T) {
 						segment.BottomLeft, segment.BottomCenter, segment.BottomRight, nil,
 					),
 					Feedback: pass.status,
-					Rule:     held.ruleStyle(),
+					Rule:     held.chooseRuleStyle(),
 				}
 				if pass.dropdown != nil {
-					block.Dropdown = pass.dropdown().Rows(width, dropdown.MaxRows)
+					block.Dropdown = pass.dropdown().RenderRows(width, dropdown.MaxRows)
 				}
 
-				rows, cursorRow, cursorColumn := block.Rows(width)
+				rows, cursorRow, cursorColumn := block.RenderRows(width)
 
 				return fmt.Sprintf(
 					"%s\ncursor row %d column %d",
@@ -10894,7 +10894,7 @@ func TestGoldenTheInputBlockDrawsWhatItDrewBefore(t *testing.T) {
 		shownPassesAtWidth[passName] = func() string {
 			drawn := passes[passName]()
 
-			return shown(t, drawn[:strings.LastIndex(drawn, "\ncursor row ")], width)
+			return show(t, drawn[:strings.LastIndex(drawn, "\ncursor row ")], width)
 		}
 	}
 
@@ -11024,7 +11024,7 @@ func TestGoldenVerticalInputMovementDrawsWhatItDrewBefore(t *testing.T) {
 	shownPasses := map[string]func() string{}
 	for name, pass := range passes {
 		shownPasses[name] = func() string {
-			return shown(t, pass(), tinyColumns)
+			return show(t, pass(), tinyColumns)
 		}
 	}
 
@@ -11062,7 +11062,7 @@ func TestGoldenTheCursorAtTheEndOfADraftStandsAfterIt(t *testing.T) {
 
 			return fmt.Sprintf(
 				"%s\ncursor row %d column %d",
-				strings.Join(played.text(), "\n"), played.CursorRow(), played.CursorColumn(),
+				strings.Join(played.text(), "\n"), played.GetCursorRow(), played.GetCursorColumn(),
 			)
 		}
 	}
@@ -11084,7 +11084,7 @@ func draftStream(t *testing.T, text string, keypresses ...key.Key) string {
 	self.show(inputLine)
 
 	for _, keypress := range keypresses {
-		self.handleKeypressAndShowInput(inputLine, history, keypress)
+		self.onKey(inputLine, history, keypress)
 	}
 
 	return screenOutput.String()
@@ -11180,7 +11180,7 @@ func TestGoldenReadlineInputBindingsDrawWhatTheyDrewBefore(t *testing.T) {
 	shownPasses := map[string]func() string{}
 	for name, pass := range passes {
 		shownPasses[name] = func() string {
-			return shown(t, pass(), 40)
+			return show(t, pass(), 40)
 		}
 	}
 
@@ -11204,7 +11204,7 @@ func readlineInputStream(t *testing.T, historyLines []string, text string, keypr
 	self.show(inputLine)
 
 	for _, keypress := range keypresses {
-		self.handleKeypressAndShowInput(inputLine, history, keypress)
+		self.onKey(inputLine, history, keypress)
 	}
 
 	return screenOutput.String()
@@ -11230,7 +11230,7 @@ func TestGoldenSharedHistoryRecallsEverySession(t *testing.T) {
 			return sharedHistoryStream(t, keypresses...)
 		}
 		shownPasses[actionName] = func() string {
-			return shown(t, sharedHistoryStream(t, keypresses...), sharedHistoryColumns)
+			return show(t, sharedHistoryStream(t, keypresses...), sharedHistoryColumns)
 		}
 	}
 
@@ -11260,7 +11260,7 @@ func sharedHistoryStream(t *testing.T, keypresses ...key.Key) string {
 	self.show(inputLine)
 
 	for _, keypress := range keypresses {
-		self.handleKeypressAndShowInput(inputLine, history, keypress)
+		self.onKey(inputLine, history, keypress)
 	}
 
 	return screenOutput.String()
@@ -11299,7 +11299,7 @@ func TestReloadingConfigChangesTheReasoningRenderingForTheNextTurn(t *testing.T)
 		t.Fatalf("initial reasoning rendering is %d, want plain", self.display.reasoningRendering)
 	}
 	drawAThoughtThenACall(self, structuredThought)
-	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "A heading • first • second") {
+	if drawn := style.Strip(screenOutput.String()); !strings.Contains(drawn, "A heading • first • second") {
 		t.Errorf("a flattened thought drew %q, want it on one line", drawn)
 	}
 
@@ -11311,7 +11311,7 @@ func TestReloadingConfigChangesTheReasoningRenderingForTheNextTurn(t *testing.T)
 
 	screenOutput.Reset()
 	drawAThoughtThenACall(self, structuredThought)
-	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "A heading\n\n• first\n• second") {
+	if drawn := style.Strip(screenOutput.String()); !strings.Contains(drawn, "A heading\n\n• first\n• second") {
 		t.Errorf("the next turn drew %q, still flattening the thought", drawn)
 	}
 }
@@ -11325,20 +11325,20 @@ func TestReloadingConfigChangesTheGroupingStraightAway(t *testing.T) {
 	prepareLiveConfig(t, self, path)
 
 	recordAThoughtThenACall(self, "before")
-	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "before\n"+drawnReadOfOneGo()) {
+	if drawn := style.Strip(screenOutput.String()); !strings.Contains(drawn, "before\n"+drawReadOfOneGo()) {
 		t.Errorf("a thought and its call drew %q, want them running together", drawn)
 	}
 
 	beforeReload := screenOutput.Len()
 	writeLiveConfig(t, path, "[ui]\ngrouping = [\"notice\", \"reasoning\", \"tool\", \"answer\"]\n")
 	settleLiveConfig(t, self)
-	if redrawn := style.Plain(screenOutput.String()[beforeReload:]); !strings.Contains(redrawn, "before\n\n"+drawnReadOfOneGo()) {
+	if redrawn := style.Strip(screenOutput.String()[beforeReload:]); !strings.Contains(redrawn, "before\n\n"+drawReadOfOneGo()) {
 		t.Errorf("the reload drew %q, want the earlier thought redrawn apart from its call", redrawn)
 	}
 
 	screenOutput.Reset()
 	drawAThoughtThenACall(self, "after")
-	if drawn := style.Plain(screenOutput.String()); !strings.Contains(drawn, "after\n\n"+drawnReadOfOneGo()) {
+	if drawn := style.Strip(screenOutput.String()); !strings.Contains(drawn, "after\n\n"+drawReadOfOneGo()) {
 		t.Errorf("a thought and its call drew %q, want a blank row between them", drawn)
 	}
 }
@@ -11355,7 +11355,7 @@ func TestReloadingConfigRedrawsEarlierThoughtsInTheNewRendering(t *testing.T) {
 	beforeReload := screenOutput.Len()
 	writeLiveConfig(t, path, "[ui]\nreasoning = \"markdown\"\n")
 	settleLiveConfig(t, self)
-	if redrawn := style.Plain(screenOutput.String()[beforeReload:]); !strings.Contains(redrawn, "A heading\n\n• first\n• second") {
+	if redrawn := style.Strip(screenOutput.String()[beforeReload:]); !strings.Contains(redrawn, "A heading\n\n• first\n• second") {
 		t.Errorf("the reload drew %q, want the earlier thought redrawn as Markdown", redrawn)
 	}
 }
@@ -11376,7 +11376,7 @@ func TestReloadingExperimentalTogglesLeavesTheConversation(t *testing.T) {
 		beforeReload := screenOutput.Len()
 		writeLiveConfig(t, path, body)
 		settleLiveConfig(t, self)
-		if strings.Contains(style.Plain(screenOutput.String()[beforeReload:]), "an earlier message") {
+		if strings.Contains(style.Strip(screenOutput.String()[beforeReload:]), "an earlier message") {
 			t.Errorf("reloading %q redrew the conversation", body)
 		}
 	}
@@ -11429,7 +11429,7 @@ func TestGoldenAReloadRedrawsWhatItChanges(t *testing.T) {
 		passes[name+", after the reload"] = func() string { return reloadRedrawStream(t, scenario, true) }
 	}
 
-	compareWithGolden(t, "reload-redraws", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "reload-redraws", ".screen", showPasses(t, passes))
 }
 
 func TestReloadingConfigWithTheSameGroupingLeavesTheConversation(t *testing.T) {
@@ -11444,7 +11444,7 @@ func TestReloadingConfigWithTheSameGroupingLeavesTheConversation(t *testing.T) {
 	beforeReload := screenOutput.Len()
 	writeLiveConfig(t, path, "[ui]\ngrouping = [\"notice\", \"panel\", \"reasoning tool\", \"answer\"]\n")
 	settleLiveConfig(t, self)
-	if redrawn := style.Plain(screenOutput.String()[beforeReload:]); strings.Contains(redrawn, "before") {
+	if redrawn := style.Strip(screenOutput.String()[beforeReload:]); strings.Contains(redrawn, "before") {
 		t.Errorf("writing out the default grouping redrew the conversation: %q", redrawn)
 	}
 }
@@ -11529,11 +11529,11 @@ func settleLiveConfig(t *testing.T, self *App) {
 	defer timeout.Stop()
 	for {
 		select {
-		case failure, isOpen := <-self.configObserver.Changes():
+		case failure, isOpen := <-self.configObserver.GetChanges():
 			if !isOpen {
 				t.Fatal("config watch closed before reporting the change")
 			}
-			if self.reloadConfig(failure) {
+			if self.onConfigChange(failure) {
 				return
 			}
 		case <-timeout.C:
@@ -11711,12 +11711,12 @@ func TestGoldenReloadingAThemeReplaysTheWholeConversation(t *testing.T) {
 		"every light palette role":      func() string { return defaultPaletteStream(t, style.LightBackground) },
 	}
 	compareWithGolden(t, "theme-reload", ".ansi", passes)
-	compareWithGolden(t, "theme-reload", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "theme-reload", ".screen", showPasses(t, passes))
 }
 
 func themeReloadStream(t *testing.T) string {
 	t.Helper()
-	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 	defer restoreTheme()
 
 	path := filepath.Join(t.TempDir(), "config.toml")
@@ -11812,7 +11812,7 @@ func toolActionThemeReloadStream(t *testing.T) string {
 
 func toolThemeReload(t *testing.T, themed string, calls []agent.Event) string {
 	t.Helper()
-	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 	defer restoreTheme()
 
 	path := filepath.Join(t.TempDir(), "config.toml")
@@ -11834,7 +11834,7 @@ func toolThemeReload(t *testing.T, themed string, calls []agent.Event) string {
 
 func activeThemeReloadStream(t *testing.T) string {
 	t.Helper()
-	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 	defer restoreTheme()
 
 	path := filepath.Join(t.TempDir(), "config.toml")
@@ -11867,7 +11867,7 @@ func activeThemeReloadStream(t *testing.T) string {
 	inputLine.SetText("half written")
 	inputLine.Apply(key.Key{Code: key.Left}, true)
 	inputLine.Apply(key.Key{Code: key.Left}, true)
-	beforeFrame := inputLine.Frame(replayColumns)
+	beforeFrame := inputLine.BuildFrame(replayColumns)
 	screenOutput.Reset()
 
 	writeLiveConfig(t, path, `
@@ -11890,14 +11890,14 @@ func activeThemeReloadStream(t *testing.T) string {
 	settleLiveConfig(t, self)
 	self.show(inputLine)
 
-	if inputLine.Text() != "half written" {
-		t.Errorf("input draft became %q", inputLine.Text())
+	if inputLine.GetText() != "half written" {
+		t.Errorf("input draft became %q", inputLine.GetText())
 	}
-	afterFrame := inputLine.Frame(replayColumns)
+	afterFrame := inputLine.BuildFrame(replayColumns)
 	if afterFrame.Row != beforeFrame.Row || afterFrame.Column != beforeFrame.Column {
 		t.Errorf("input cursor moved from %d:%d to %d:%d", beforeFrame.Row, beforeFrame.Column, afterFrame.Row, afterFrame.Column)
 	}
-	if provisional := self.currentTurn.painter.ProvisionalDelta(); provisional.Text != "still thinking" {
+	if provisional := self.currentTurn.painter.GetProvisionalDelta(); provisional.Text != "still thinking" {
 		t.Errorf("provisional reasoning became %q", provisional.Text)
 	}
 
@@ -11906,7 +11906,7 @@ func activeThemeReloadStream(t *testing.T) string {
 
 func inheritedThemeReloadStream(t *testing.T) string {
 	t.Helper()
-	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 	defer restoreTheme()
 
 	directory := t.TempDir()
@@ -11946,7 +11946,7 @@ func inheritedThemeReloadStream(t *testing.T) string {
 
 func invalidThemeReloadStream(t *testing.T) string {
 	t.Helper()
-	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 	defer restoreTheme()
 
 	path := stableGoldenPath(t, "config.toml", false)
@@ -11978,7 +11978,7 @@ func invalidThemeReloadStream(t *testing.T) string {
 
 func themePaletteStream(t *testing.T) string {
 	t.Helper()
-	theme := style.DefaultTheme()
+	theme := style.GetDefaultTheme()
 	theme.Dark.Text = "#010101"
 	theme.Dark.Dim = "#020202"
 	theme.Dark.Accent = "#030303"
@@ -12099,7 +12099,7 @@ func defaultPaletteStream(t *testing.T, background style.Background) string {
 	t.Helper()
 	restoreBackground := style.ReportBackground(background)
 	defer restoreBackground()
-	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 	defer restoreTheme()
 
 	return strings.Join([]string{
@@ -12123,7 +12123,7 @@ func defaultPaletteStream(t *testing.T, background style.Background) string {
 
 func decoratedThemeStream(t *testing.T) string {
 	t.Helper()
-	theme := style.DefaultTheme()
+	theme := style.GetDefaultTheme()
 	theme.Dark.Accent = "#030303 italic"
 	theme.Dark.Dim = "underline"
 	theme.Dark.Info = "#060606 underline:curly underline:#0a0b0c"
@@ -12170,10 +12170,10 @@ func TestReloadingConfigChangesTheNudge(t *testing.T) {
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 	self.apply(inputLine, history, key.Key{Code: key.Enter})
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	hasSentReloadedMessage := false
 	for _, event := range self.recordedEvents {
@@ -12181,8 +12181,8 @@ func TestReloadingConfigChangesTheNudge(t *testing.T) {
 			hasSentReloadedMessage = true
 		}
 	}
-	if self.feedback.Message().Status == agent.ErrorStatus {
-		t.Errorf("successful reload complained: %+v", self.feedback.Message())
+	if self.feedback.GetMessage().Status == agent.ErrorStatus {
+		t.Errorf("successful reload complained: %+v", self.feedback.GetMessage())
 	}
 	if !hasSentReloadedMessage {
 		t.Error("the reloaded message was not sent")
@@ -12198,7 +12198,7 @@ func TestReloadingConfigChangesTheSpeedDial(t *testing.T) {
 
 	inputLine := edit.NewInput(nil)
 	self.apply(inputLine, nil, tabKey)
-	if got := inputLine.Text(); got != "first" {
+	if got := inputLine.GetText(); got != "first" {
 		t.Fatalf("initial speed dial showed %q", got)
 	}
 
@@ -12207,7 +12207,7 @@ func TestReloadingConfigChangesTheSpeedDial(t *testing.T) {
 	inputLine.Reset()
 	self.apply(inputLine, nil, tabKey)
 	self.apply(inputLine, nil, tabKey)
-	if got := inputLine.Text(); got != "third" {
+	if got := inputLine.GetText(); got != "third" {
 		t.Errorf("reloaded speed dial showed %q", got)
 	}
 }
@@ -12242,7 +12242,7 @@ func TestReloadingConfigKeepsTheChangeAndWarnsAboutASettingNothingReads(t *testi
 	if self.display.streamingMode != output.StreamingModePaced {
 		t.Errorf("reloaded streaming mode is %d, want paced", self.display.streamingMode)
 	}
-	message := self.feedback.Message()
+	message := self.feedback.GetMessage()
 	if message.Status != agent.WarningStatus {
 		t.Errorf("feedback status is %q, want a warning", message.Status)
 	}
@@ -12357,8 +12357,8 @@ func TestReloadingConfigReplacesSnippetsAtomically(t *testing.T) {
 	inputLine.SetText("//ne")
 	self.apply(inputLine, nil, tabKey)
 	self.apply(inputLine, nil, tabKey)
-	if inputLine.Text() != "//new" {
-		t.Errorf("reloaded completion is %q", inputLine.Text())
+	if inputLine.GetText() != "//new" {
+		t.Errorf("reloaded completion is %q", inputLine.GetText())
 	}
 }
 
@@ -12379,7 +12379,7 @@ func TestGoldenElidedCallPathsKeepTheirCompleteTargets(t *testing.T) {
 	for name, columns := range widths {
 		passes[name] = func() string { return drawElidedPathLinks(t, columns) }
 		screenPasses[name] = func() string {
-			return shown(t, drawElidedPathLinks(t, columns), columns)
+			return show(t, drawElidedPathLinks(t, columns), columns)
 		}
 	}
 
@@ -12472,7 +12472,7 @@ func TestGoldenSpacedPathsLinkOnlyWithinThreeSpaces(t *testing.T) {
 		"spaced path links": func() string { return drawSpacedPathLinks(t) },
 	}
 	screenPasses := map[string]func() string{
-		"spaced path links": func() string { return shown(t, drawSpacedPathLinks(t), spacedPathColumns) },
+		"spaced path links": func() string { return show(t, drawSpacedPathLinks(t), spacedPathColumns) },
 	}
 
 	compareWithGolden(t, "spaced-path-links", ".ansi", passes)
@@ -12551,7 +12551,7 @@ func TestGoldenPathsJoinedByAColonStayPlain(t *testing.T) {
 		"colon joined path links": func() string { return drawColonJoinedPathLinks(t) },
 	}
 	screenPasses := map[string]func() string{
-		"colon joined path links": func() string { return shown(t, drawColonJoinedPathLinks(t), spacedPathColumns) },
+		"colon joined path links": func() string { return show(t, drawColonJoinedPathLinks(t), spacedPathColumns) },
 	}
 
 	compareWithGolden(t, "colon-joined-path-links", ".ansi", passes)
@@ -12595,7 +12595,7 @@ func TestGoldenWorkspacePathsInCallLabelsLoseTheirPrefix(t *testing.T) {
 	}
 
 	compareWithGolden(t, "workspace-paths", ".ansi", passes)
-	compareWithGolden(t, "workspace-paths", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "workspace-paths", ".screen", showPasses(t, passes))
 }
 
 func drawWorkspacePathLabels(t *testing.T) string {
@@ -12647,7 +12647,7 @@ func TestGoldenAnExistingPathDrawsAsAConversationMessage(t *testing.T) {
 	}
 
 	compareWithGolden(t, "path-message", ".ansi", passes)
-	compareWithGolden(t, "path-message", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "path-message", ".screen", showPasses(t, passes))
 }
 
 func drawExistingPathMessage(t *testing.T) string {
@@ -12686,7 +12686,7 @@ func TestGoldenUserMessagesKeepOtherwiseInvisibleMarkdown(t *testing.T) {
 	compareWithGolden(t, "user-markdown-fallback", ".ansi", passes)
 	screenPasses := map[string]func() string{}
 	for name, columns := range map[string]int{"wide": replayColumns, "narrow": narrowColumns} {
-		screenPasses[name] = func() string { return shown(t, passes[name](), columns) }
+		screenPasses[name] = func() string { return show(t, passes[name](), columns) }
 	}
 	compareWithGolden(t, "user-markdown-fallback", ".screen", screenPasses)
 }
@@ -12708,7 +12708,7 @@ func TestGoldenUserMessagePathsAreLinkedAtConversationWidths(t *testing.T) {
 	screenPasses := map[string]func() string{}
 	for name, pass := range passes {
 		columns := columnsByName[name]
-		screenPasses[name] = func() string { return shown(t, pass(), columns) }
+		screenPasses[name] = func() string { return show(t, pass(), columns) }
 	}
 	compareWithGolden(t, "user-path-links", ".screen", screenPasses)
 }
@@ -12760,7 +12760,7 @@ const (
 )
 
 func TestConfirmationFeedbackSchedulesItsOwnDismissal(t *testing.T) {
-	self := &App{mode: caps.NewMode(caps.All())}
+	self := &App{mode: caps.NewMode(caps.GetAll())}
 	base := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
 	self.now = func() time.Time { return base }
 	self.showFeedback(feedback.Confirmation, feedback.Message{
@@ -12771,20 +12771,20 @@ func TestConfirmationFeedbackSchedulesItsOwnDismissal(t *testing.T) {
 
 	dismissesAt := base.Add(configReloadConfirmationDuration)
 
-	if got, want := self.nextRefresh(base), base.Add(time.Second); !got.Equal(want) {
+	if got, want := self.getNextRefresh(base), base.Add(time.Second); !got.Equal(want) {
 		t.Errorf("next refresh = %s, want the next countdown tick %s", got, want)
 	}
 
-	if got := self.nextRefresh(dismissesAt.Add(-500 * time.Millisecond)); !got.Equal(dismissesAt) {
+	if got := self.getNextRefresh(dismissesAt.Add(-500 * time.Millisecond)); !got.Equal(dismissesAt) {
 		t.Errorf("next refresh = %s, want the dismissal time once within the last second", got)
 	}
 }
 
 func TestCommandFeedbackHasNoAutomaticDismissal(t *testing.T) {
-	self := &App{mode: caps.NewMode(caps.All())}
+	self := &App{mode: caps.NewMode(caps.GetAll())}
 	self.showFeedback(feedback.Command, feedback.Message{Text: "done", Status: agent.SuccessStatus})
 
-	if got := self.nextRefresh(time.Now()); !got.IsZero() {
+	if got := self.getNextRefresh(time.Now()); !got.IsZero() {
 		t.Errorf("next refresh = %s, want none scheduled", got)
 	}
 }
@@ -12819,7 +12819,7 @@ func TestGoldenFeedbackDrawsEveryVisibleState(t *testing.T) {
 	})
 
 	compareWithGolden(t, "feedback", ".ansi", passes)
-	compareWithGolden(t, "feedback", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "feedback", ".screen", showPasses(t, passes))
 	compareWithGolden(t, "feedback", ".txt", map[string]func() string{
 		"print mode refuses a command": func() string { return plainFeedback(t) },
 	})
@@ -12899,7 +12899,7 @@ func TestGoldenFeedbackFrameDrawsAtEverySize(t *testing.T) {
 	for name, scenario := range scenarios {
 		ansiPasses[name] = func() string { return feedbackFrameStream(t, scenario) }
 		screenPasses[name] = func() string {
-			return shown(t, feedbackFrameStream(t, scenario), scenario.columns)
+			return show(t, feedbackFrameStream(t, scenario), scenario.columns)
 		}
 	}
 
@@ -12953,14 +12953,14 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		slash.Command{
 			Name: "help",
 			Run: func(context slash.Context, _ slash.Arguments) error {
-				context.Notice("Commands:\n  /conf\n  /copy")
+				context.ShowNotice("Commands:\n  /conf\n  /copy")
 				return nil
 			},
 		},
 		slash.Command{
 			Name: "copy",
 			Run: func(context slash.Context, _ slash.Arguments) error {
-				context.Success("Copied last message to clipboard")
+				context.ShowSuccess("Copied last message to clipboard")
 				return nil
 			},
 		},
@@ -12986,7 +12986,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 			GetInfo: func() (document.Section, error) {
 				var fields document.Section
 				fields.Add(style.Info("active-model"), "GPT Sol")
-				fields.Add(style.Info("cache-usage"), style.Quantity("91%"))
+				fields.Add(style.Info("cache-usage"), style.FormatQuantity("91%"))
 				fields.Add(style.Info("mode-toggle"), style.Subtle("rxw ngl"))
 				return fields, nil
 			},
@@ -13012,11 +13012,11 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 	case feedbackClearedByEditing:
 		self.handleCommand("/unknown")
 		self.show(inputLine)
-		self.handleKeypressAndShowInput(inputLine, nil, key.Key{Code: key.Rune, Value: 'x'})
+		self.onKey(inputLine, nil, key.Key{Code: key.Rune, Value: 'x'})
 	case feedbackClearedByEscape, feedbackSurvivesBackspace, feedbackClearedByControlD:
 		self.handleCommand("/unknown")
 		self.show(inputLine)
-		self.handleKeypressAndShowInput(inputLine, nil, feedbackKeys[scenario])
+		self.onKey(inputLine, nil, feedbackKeys[scenario])
 	case feedbackClearedByControlL:
 		self.handleCommand("/unknown")
 		self.show(inputLine)
@@ -13024,15 +13024,15 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 	case feedbackSurvivingADismissKey:
 		self.notifyFailure("chat.md recording disabled: transcript append failed")
 		self.show(inputLine)
-		self.handleKeypressAndShowInput(inputLine, nil, key.Key{Code: key.Escape})
+		self.onKey(inputLine, nil, key.Key{Code: key.Escape})
 	case feedbackClearedByTurnCompletion:
 		self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 		self.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "still working"})
 		self.handleCommand("/unknown")
 		self.show(inputLine)
 		completed := agent.Event{Kind: agent.ModelMessageEvent, Text: "still working"}
-		self.takeTurn(TurnEvent{Update: agent.Update{Event: &completed}})
-		self.finish()
+		self.onTurn(TurnEvent{Update: agent.Update{Event: &completed}})
+		self.onTurnEnd()
 		self.show(inputLine)
 	case feedbackStorageWarnings:
 		self.notifyFailure("chat.md recording disabled: transcript append failed\ndebug/wire.http.zst recording disabled: wire append failed")
@@ -13050,7 +13050,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 			mystery = true
 			mystery_more = true
 		`)
-		reports := settings.UnknownSettings()
+		reports := settings.ListUnknownSettings()
 		for i, report := range reports {
 			_, unknown, _ := strings.Cut(report, ": unknown: ")
 			reports[i] = "config.toml: unknown: " + unknown
@@ -13063,7 +13063,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 			round_robin = "missing.models"
 			concurrency = 2
 		`)
-		reports := settings.UnknownSettings()
+		reports := settings.ListUnknownSettings()
 		for i, report := range reports {
 			_, unknown, _ := strings.Cut(report, ": unknown: ")
 			reports[i] = "config.toml: unknown: " + unknown
@@ -13073,7 +13073,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 	case feedbackUnknownSettingsClearedByEscape:
 		self.notifyUnknownSettings([]string{"config.toml: unknown: ui.mystery"})
 		self.show(inputLine)
-		self.handleKeypressAndShowInput(inputLine, nil, key.Key{Code: key.Escape})
+		self.onKey(inputLine, nil, key.Key{Code: key.Escape})
 	case feedbackBesideQueuedMessages:
 		self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
 		history := edit.NewHistory("", historyLimit)
@@ -13113,7 +13113,7 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 				Language: "bash",
 			})
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		self.approvals.Broker = broker
 		self.onApprovalChange()
 		self.stopClock()
@@ -13130,14 +13130,14 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 				Detail: "first operation",
 			})
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 		go func() {
 			_ = broker.Ask(t.Context(), permission.Setting{Rule: permission.Ask}, approval.Prompt{
 				Label:  "Approve the second operation?",
 				Detail: "second operation",
 			})
 		}()
-		<-broker.Changes()
+		<-broker.GetChanges()
 
 		self.approvals.Broker = broker
 		self.onApprovalChange()
@@ -13212,7 +13212,7 @@ func drawApprovalTallerThanTheTerminal(
 	}
 	command := strings.Join(steps, " && ")
 
-	self.screen.Line("the conversation this question stands over")
+	self.screen.DrawLine("the conversation this question stands over")
 
 	standApproval(t, self, approval.Prompt{
 		Label:    "Allow example.com:443?",
@@ -13365,7 +13365,7 @@ func TestGoldenQueuedMessagesDrawEveryVisibleState(t *testing.T) {
 	}
 
 	compareWithGolden(t, "queued-messages", ".ansi", passes)
-	compareWithGolden(t, "queued-messages", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "queued-messages", ".screen", showPasses(t, passes))
 }
 
 func tallQueue() []string {
@@ -13402,7 +13402,7 @@ func queuedMessagesStream(t *testing.T, scenario queuedMessagesScenario) string 
 		slash.Command{
 			Name: "help",
 			Run: func(context slash.Context, _ slash.Arguments) error {
-				context.Notice("Commands:\n  /conf\n  /copy")
+				context.ShowNotice("Commands:\n  /conf\n  /copy")
 				return nil
 			},
 		},
@@ -13480,7 +13480,7 @@ func queuedMessagesStream(t *testing.T, scenario queuedMessagesScenario) string 
 		self.show(inputLine)
 		delivered, _ := self.currentTurn.TakeInterjections()
 		event := agent.Event{Kind: agent.UserMessageEvent, Text: delivered}
-		self.takeTurn(TurnEvent{Update: agent.Update{Event: &event}})
+		self.onTurn(TurnEvent{Update: agent.Update{Event: &event}})
 		self.show(inputLine)
 		currentTime = queuedAt.Add(queuedNoticeDelay)
 		self.show(inputLine)
@@ -13490,22 +13490,22 @@ func queuedMessagesStream(t *testing.T, scenario queuedMessagesScenario) string 
 		currentTime = currentTime.Add(queuedNoticeDelay)
 		self.show(inputLine)
 	case queuedTakenBack:
-		self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+		self.onKey(inputLine, history, undoKey('z'))
 	case queuedTakenBackWhileTyping:
 		for _, value := range "and one more" {
-			self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: value})
+			self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: value})
 		}
-		self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+		self.onKey(inputLine, history, undoKey('z'))
 	case queuedHeldAtEscape:
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
+		self.onKey(inputLine, history, key.Key{Code: key.Escape})
 	case queuedHeldAtAStop:
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: 'd', Mod: key.Ctrl})
+		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: 'd', Mod: key.Ctrl})
 	case queuedBesideFeedback:
 		self.handleCommand("/help")
 		self.show(inputLine)
 	case queuedFlushed:
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
+		self.onKey(inputLine, history, key.Key{Code: key.Enter})
+		self.onKey(inputLine, history, key.Key{Code: key.Enter})
 	case queuedInterruptedWithAlt, queuedInterruptedWithEnter, queuedAltSwapped,
 		queuedSlashEnterDefault, queuedSlashEnterSwapped,
 		queuedKnownCommandDefault, queuedKnownCommandSwapped, queuedKnownCommandAltDefault, queuedKnownCommandAltSwapped,
@@ -13516,7 +13516,7 @@ func queuedMessagesStream(t *testing.T, scenario queuedMessagesScenario) string 
 	case queuedDelivered:
 		delivered, _ := self.currentTurn.TakeInterjections()
 		event := agent.Event{Kind: agent.UserMessageEvent, Text: delivered}
-		self.takeTurn(TurnEvent{Update: agent.Update{Event: &event}})
+		self.onTurn(TurnEvent{Update: agent.Update{Event: &event}})
 		self.show(inputLine)
 	}
 
@@ -13554,9 +13554,9 @@ func drawQueuedEnterCase(self *App, inputLine *edit.Input, history *edit.History
 		self.experimental = experimental.New(map[string]any{string(experimental.EnterInterrupts): true})
 	}
 	for _, letter := range test.message {
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: letter})
+		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: letter})
 	}
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter, Mod: test.modifier})
+	self.onKey(inputLine, history, key.Key{Code: key.Enter, Mod: test.modifier})
 }
 
 func plainFeedback(t *testing.T) string {
@@ -13569,13 +13569,13 @@ func plainFeedback(t *testing.T) string {
 	self.commands = fixtureCommandRegistry(t, slash.Command{
 		Name: "help",
 		Run: func(context slash.Context, _ slash.Arguments) error {
-			context.Notice("Commands:\n  /help")
+			context.ShowNotice("Commands:\n  /help")
 			return nil
 		},
 	})
 	self.acceptPrintedMessage(edit.NewHistory("", historyLimit), "/help")
 	self.screen.End()
-	return strings.TrimSuffix(style.Plain(screenOutput.String()), "\n")
+	return strings.TrimSuffix(style.Strip(screenOutput.String()), "\n")
 }
 
 func TestAHeadlessSessionRefusesACommandAndStops(t *testing.T) {
@@ -13586,7 +13586,7 @@ func TestAHeadlessSessionRefusesACommandAndStops(t *testing.T) {
 	self.commands = fixtureCommandRegistry(t, slash.Command{
 		Name: "help",
 		Run: func(context slash.Context, _ slash.Arguments) error {
-			context.Notice("Commands:\n  /help")
+			context.ShowNotice("Commands:\n  /help")
 			return nil
 		},
 	})
@@ -13595,7 +13595,7 @@ func TestAHeadlessSessionRefusesACommandAndStops(t *testing.T) {
 
 	requireNothingWasDrawnOver(t, screenOutput.String())
 	want := "Only snippets that send a prompt run in print mode: /help (prepend a space to send)\r\n"
-	if got := style.Plain(screenOutput.String()); got != want || len(self.recordedEvents) != 0 {
+	if got := style.Strip(screenOutput.String()); got != want || len(self.recordedEvents) != 0 {
 		t.Errorf("got %q and %d events, want %q alone", got, len(self.recordedEvents), want)
 	}
 }
@@ -13626,7 +13626,7 @@ func TestEphemeralInterfaceFeedbackStaysOutOfConversationHistory(t *testing.T) {
 		commands: fixtureCommandRegistryWithSnippets(t, nil, slash.Command{
 			Name: "help",
 			Run: func(context slash.Context, _ slash.Arguments) error {
-				context.Notice("Commands:\n  /help")
+				context.ShowNotice("Commands:\n  /help")
 				return nil
 			},
 		}),
@@ -13658,10 +13658,10 @@ func TestEphemeralInterfaceFeedbackStaysOutOfConversationHistory(t *testing.T) {
 	}
 
 	completed := agent.Event{Kind: agent.ModelMessageEvent, Text: answer}
-	self.takeTurn(TurnEvent{Update: agent.Update{Event: &completed}})
-	self.finish()
+	self.onTurn(TurnEvent{Update: agent.Update{Event: &completed}})
+	self.onTurnEnd()
 
-	sessionName := log.Name()
+	sessionName := log.GetName()
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -13715,9 +13715,9 @@ func TestRetryRemainsDurableConversationHistory(t *testing.T) {
 		Took:    300 * time.Millisecond,
 	})
 	self.recordEvent(agent.Event{Kind: agent.ModelMessageEvent, Text: "done"})
-	self.finish()
+	self.onTurnEnd()
 
-	sessionName := log.Name()
+	sessionName := log.GetName()
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -13740,8 +13740,8 @@ func TestRetryRemainsDurableConversationHistory(t *testing.T) {
 	}
 	replayed.replay()
 
-	if !strings.Contains(style.Plain(replayOutput.String()), fmt.Sprintf(tr.RetryError, 1)+": temporary fault") {
-		t.Errorf("stored replay omitted the retry:\n%s", style.Plain(replayOutput.String()))
+	if !strings.Contains(style.Strip(replayOutput.String()), fmt.Sprintf(tr.RetryError, 1)+": temporary fault") {
+		t.Errorf("stored replay omitted the retry:\n%s", style.Strip(replayOutput.String()))
 	}
 	requireSameVisibleScreen(t, "durable retry changed after replay", liveOutput.String(), replayOutput.String())
 }
@@ -13777,12 +13777,12 @@ func playScreenOfSize(t *testing.T, stream string, columns int, lines int) *scre
 	return &screen{played}
 }
 
-func (self *screen) text() []string              { return self.Text() }
-func (self *screen) styled() []string            { return self.Styled() }
-func (self *screen) marked() []int               { return self.Marked() }
-func (self *screen) softWrapped() []int          { return self.SoftWrapped() }
-func (self *screen) copied() []string            { return self.Copied() }
-func (self *screen) backgroundAt(row int) string { return self.BackgroundAt(row) }
+func (self *screen) text() []string              { return self.RenderText() }
+func (self *screen) styled() []string            { return self.RenderStyled() }
+func (self *screen) marked() []int               { return self.ListMarked() }
+func (self *screen) softWrapped() []int          { return self.ListSoftWrapped() }
+func (self *screen) copied() []string            { return self.RenderCopied() }
+func (self *screen) backgroundAt(row int) string { return self.GetBackground(row) }
 func (self *screen) onScreen() []string          { return self.OnScreen() }
 
 func TestAScreenTellsTheSameWordsInDifferentColoursApart(t *testing.T) {
@@ -13793,7 +13793,7 @@ func TestAScreenTellsTheSameWordsInDifferentColoursApart(t *testing.T) {
 		t.Fatalf("the two screens read differently: %q and %q", red.text(), blue.text())
 	}
 	if slices.Equal(red.styled(), blue.styled()) {
-		t.Errorf("the two screens were styled alike: %q", strutil.VisibleEscapes(strings.Join(red.styled(), "")))
+		t.Errorf("the two screens were styled alike: %q", strutil.ShowEscapes(strings.Join(red.styled(), "")))
 	}
 }
 
@@ -13804,8 +13804,8 @@ func TestAScreenReadsADefaultForegroundAsClearingTheColourBeforeIt(t *testing.T)
 	if !slices.Equal(cleared.styled(), never.styled()) {
 		t.Errorf(
 			"a cleared foreground drew %q, want %q",
-			strutil.VisibleEscapes(strings.Join(cleared.styled(), "")),
-			strutil.VisibleEscapes(strings.Join(never.styled(), "")),
+			strutil.ShowEscapes(strings.Join(cleared.styled(), "")),
+			strutil.ShowEscapes(strings.Join(never.styled(), "")),
 		)
 	}
 }
@@ -13844,8 +13844,8 @@ func TestAScreenIgnoresThePictureIdentityCarriedAsAColour(t *testing.T) {
 	if !slices.Equal(first.styled(), second.styled()) {
 		t.Errorf(
 			"two placements of the same picture were styled differently: %q and %q",
-			strutil.VisibleEscapes(strings.Join(first.styled(), "")),
-			strutil.VisibleEscapes(strings.Join(second.styled(), "")),
+			strutil.ShowEscapes(strings.Join(first.styled(), "")),
+			strutil.ShowEscapes(strings.Join(second.styled(), "")),
 		)
 	}
 }
@@ -13857,8 +13857,8 @@ func TestAScreenKeepsADecorationApartFromItsColour(t *testing.T) {
 	if !slices.Equal(together.styled(), apart.styled()) {
 		t.Errorf(
 			"one sequence drew %q and two drew %q",
-			strutil.VisibleEscapes(strings.Join(together.styled(), "")),
-			strutil.VisibleEscapes(strings.Join(apart.styled(), "")),
+			strutil.ShowEscapes(strings.Join(together.styled(), "")),
+			strutil.ShowEscapes(strings.Join(apart.styled(), "")),
 		)
 	}
 	if plain := playScreen(t, "word", replayColumns); slices.Equal(together.styled(), plain.styled()) {
@@ -13916,7 +13916,7 @@ func (self goldenSegmentOptions) Read(into any) error {
 	return err
 }
 
-func restoredWithEvents(t *testing.T, events ...agent.Event) *App {
+func restoreWithEvents(t *testing.T, events ...agent.Event) *App {
 	t.Helper()
 
 	var screenOutput bytes.Buffer
@@ -14113,20 +14113,20 @@ func goldenSchedulePass(t *testing.T, isRunning bool, workPerPass time.Duration,
 	t.Helper()
 
 	return func() string {
-		return drawnOnAStoppedClock(t, func(t *testing.T) string {
+		return drawOnAStoppedClock(t, func(t *testing.T) string {
 			t.Helper()
 
 			const roomForEverySegment = 1000
 
 			startedAt := time.Now()
 
-			held := &App{mode: caps.NewMode(caps.All())}
+			held := &App{mode: caps.NewMode(caps.GetAll())}
 			held.currentTurn.Stream = testTimedTurnStream(isRunning, startedAt, startedAt)
 			held.display.bar = bar.NewConfiguration(nil, goldenBarLayout(t, held))
 			positions := [3]segment.Position{segment.BottomLeft, segment.BottomCenter, segment.BottomRight}
 
 			return filmstrip(startedAt, span, workPerPass, func() time.Time {
-				return held.nextBarRefresh(time.Now())
+				return held.getNextBarRefresh(time.Now())
 			}, func() string {
 				return held.display.bar.RenderRuler(positions, segment.Context{}, roomForEverySegment, nil).Left
 			})
@@ -14138,15 +14138,15 @@ func goldenTimerSchedulePass(t *testing.T, workPerPass time.Duration, span time.
 	t.Helper()
 
 	return func() string {
-		return drawnOnAStoppedClock(t, func(t *testing.T) string {
+		return drawOnAStoppedClock(t, func(t *testing.T) string {
 			t.Helper()
 
 			startedAt := time.Now()
 
-			held := &App{mode: caps.NewMode(caps.All())}
+			held := &App{mode: caps.NewMode(caps.GetAll())}
 			held.currentTurn.Stream = testTimedTurnStream(true, startedAt, time.Time{})
 
-			built, err := turnTimer.New(held.turnTiming, held.isTurnRunning)(goldenSegmentOptions(""))
+			built, err := turnTimer.New(held.getTurnTiming, held.isTurnRunning)(goldenSegmentOptions(""))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -14154,7 +14154,7 @@ func goldenTimerSchedulePass(t *testing.T, workPerPass time.Duration, span time.
 			layout := segment.Layout{segment.BottomLeft: {built}}
 
 			return filmstrip(startedAt, span, workPerPass, func() time.Time {
-				return layout.NextRefresh(segment.Phase{At: time.Now(), IsRunning: true})
+				return layout.GetNextRefresh(segment.Phase{At: time.Now(), IsRunning: true})
 			}, func() string {
 				return renderBar(layout, segment.BottomLeft)
 			})
@@ -14166,7 +14166,7 @@ func goldenClockSchedulePass(t *testing.T, format string, span time.Duration) fu
 	t.Helper()
 
 	return func() string {
-		return drawnOnAStoppedClock(t, func(t *testing.T) string {
+		return drawOnAStoppedClock(t, func(t *testing.T) string {
 			t.Helper()
 
 			startedAt := time.Now()
@@ -14179,7 +14179,7 @@ func goldenClockSchedulePass(t *testing.T, format string, span time.Duration) fu
 			layout := segment.Layout{segment.TopRight: {built}}
 
 			return filmstrip(startedAt, span, 0, func() time.Time {
-				return layout.NextRefresh(segment.Phase{At: time.Now()})
+				return layout.GetNextRefresh(segment.Phase{At: time.Now()})
 			}, func() string {
 				return renderBar(layout, segment.TopRight)
 			})
@@ -14191,7 +14191,7 @@ func goldenTaskSchedulePass(t *testing.T, runsFor time.Duration, span time.Durat
 	t.Helper()
 
 	return func() string {
-		return drawnOnAStoppedClock(t, func(t *testing.T) string {
+		return drawOnAStoppedClock(t, func(t *testing.T) string {
 			t.Helper()
 
 			startedAt := time.Now()
@@ -14218,7 +14218,7 @@ func goldenTaskSchedulePass(t *testing.T, runsFor time.Duration, span time.Durat
 			layout := segment.Layout{segment.TopRight: {built}}
 
 			return filmstrip(startedAt, span, 0, func() time.Time {
-				return layout.NextRefresh(segment.Phase{At: time.Now()})
+				return layout.GetNextRefresh(segment.Phase{At: time.Now()})
 			}, func() string {
 				return renderBar(layout, segment.TopRight)
 			})
@@ -14230,12 +14230,12 @@ func goldenFeedbackSchedulePass(t *testing.T, span time.Duration, dismissAfter t
 	t.Helper()
 
 	return func() string {
-		return drawnOnAStoppedClock(t, func(t *testing.T) string {
+		return drawOnAStoppedClock(t, func(t *testing.T) string {
 			t.Helper()
 
 			startedAt := time.Now()
 
-			held := &App{mode: caps.NewMode(caps.All()), screen: output.New(&bytes.Buffer{})}
+			held := &App{mode: caps.NewMode(caps.GetAll()), screen: output.New(&bytes.Buffer{})}
 			held.showFeedback(feedback.Confirmation, feedback.Message{
 				Text:         text,
 				Status:       agent.SuccessStatus,
@@ -14243,7 +14243,7 @@ func goldenFeedbackSchedulePass(t *testing.T, span time.Duration, dismissAfter t
 			})
 
 			return filmstrip(startedAt, span, 0, func() time.Time {
-				return held.nextRefresh(time.Now())
+				return held.getNextRefresh(time.Now())
 			}, func() string {
 				held.feedback.ClearExpired(time.Now())
 				return strings.Join(held.feedback.Render(replayColumns, held.getNow()), "\n")
@@ -14256,12 +14256,12 @@ func goldenDefaultBarSchedulePass(t *testing.T, isRunning bool, span time.Durati
 	t.Helper()
 
 	return func() string {
-		return drawnOnAStoppedClock(t, func(t *testing.T) string {
+		return drawOnAStoppedClock(t, func(t *testing.T) string {
 			t.Helper()
 
 			startedAt := time.Now()
 
-			held := &App{mode: caps.NewMode(caps.All())}
+			held := &App{mode: caps.NewMode(caps.GetAll())}
 			held.currentTurn.Stream = testTimedTurnStream(isRunning, startedAt, startedAt)
 
 			layout, err := configFrom(t, "").BuildLayout(availableSegments(work.At(workspaceMarker), held))
@@ -14271,7 +14271,7 @@ func goldenDefaultBarSchedulePass(t *testing.T, isRunning bool, span time.Durati
 			held.display.bar = bar.NewConfiguration(nil, layout)
 
 			return filmstrip(startedAt, span, 0, func() time.Time {
-				return held.nextBarRefresh(time.Now())
+				return held.getNextBarRefresh(time.Now())
 			}, func() string {
 				drawn := make([]string, 0, len(segment.Positions))
 				for _, position := range segment.Positions {
@@ -14288,7 +14288,7 @@ func goldenGitStatusSchedulePass(t *testing.T, workspaceDir string, span time.Du
 	t.Helper()
 
 	return func() string {
-		return drawnOnAStoppedClock(t, func(t *testing.T) string {
+		return drawOnAStoppedClock(t, func(t *testing.T) string {
 			t.Helper()
 
 			startedAt := time.Now()
@@ -14301,9 +14301,9 @@ func goldenGitStatusSchedulePass(t *testing.T, workspaceDir string, span time.Du
 			layout := segment.Layout{segment.BottomLeft: {built}}
 
 			return filmstrip(startedAt, span, 0, func() time.Time {
-				return layout.NextRefresh(segment.Phase{At: time.Now()})
+				return layout.GetNextRefresh(segment.Phase{At: time.Now()})
 			}, func() string {
-				return style.Plain(renderBar(layout, segment.BottomLeft))
+				return style.Strip(renderBar(layout, segment.BottomLeft))
 			})
 		})
 	}
@@ -14361,7 +14361,7 @@ func TestGoldenTheRedrawScheduleRunsWhenItRanBefore(t *testing.T) {
 	}
 
 	compareWithGolden(t, "schedule", ".ansi", passes)
-	compareWithGolden(t, "schedule", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "schedule", ".screen", showPasses(t, passes))
 }
 
 func goldenShedPass(t *testing.T, instances ...segment.Segment) func() string {
@@ -14374,7 +14374,7 @@ func goldenShedPass(t *testing.T, instances ...segment.Segment) func() string {
 	return func() string {
 		var drawn strings.Builder
 
-		widest := style.Width(renderBar(layout, segment.TopCenter))
+		widest := style.MeasureWidth(renderBar(layout, segment.TopCenter))
 		lastDrawing := ""
 		widestFitting := 0
 
@@ -14395,8 +14395,8 @@ func goldenShedPass(t *testing.T, instances ...segment.Segment) func() string {
 		for cells := widest; cells >= 0; cells-- {
 			drawing := bar.RenderRuler(layout, positions, segment.Context{}, cells+centerRulerGutters).Center
 
-			if width := style.Width(drawing); width > cells {
-				t.Errorf("%d cells drew %q, %d cells wide", cells, style.Plain(drawing), width)
+			if width := style.MeasureWidth(drawing); width > cells {
+				t.Errorf("%d cells drew %q, %d cells wide", cells, style.Strip(drawing), width)
 			}
 
 			if cells < widest && drawing != lastDrawing {
@@ -14444,7 +14444,7 @@ func TestGoldenEveryWidthShedsWhatItMustFromTheBar(t *testing.T) {
 		contextUsage.New(func() (int, int) { return 62_000, 1_000_000 }),
 	)
 	workspaceSegment := goldenShedSegment(t, workspaceDir.New(work.At("/workspace/currents")))
-	modeSegment := goldenShedSegment(t, modeToggle.New(caps.All, func() bool { return false }))
+	modeSegment := goldenShedSegment(t, modeToggle.New(caps.GetAll, func() bool { return false }))
 	pathGrantsSegment := goldenShedSegment(t, pathGrants.New(func() []pathgrant.Grant {
 		return []pathgrant.Grant{
 			{Path: "/reference", Access: pathgrant.ReadAccess},
@@ -14487,7 +14487,7 @@ func TestGoldenEveryWidthShedsWhatItMustFromTheBar(t *testing.T) {
 	}
 
 	compareWithGolden(t, "shedding", ".ansi", passes)
-	compareWithGolden(t, "shedding", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "shedding", ".screen", showPasses(t, passes))
 }
 
 func customToolDefaultMode(t *testing.T, isEnabled bool) *caps.Mode {
@@ -14503,7 +14503,7 @@ func customToolDefaultMode(t *testing.T, isEnabled bool) *caps.Mode {
 	if err := applyDefaultCaps(&options, settings); err != nil {
 		t.Fatal(err)
 	}
-	toolGroups, err := settings.ToolGroups()
+	toolGroups, err := settings.BuildToolGroups()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -14605,11 +14605,11 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		),
 		"cache-usage / restored with the session": goldenSegmentPass(
 			t,
-			cacheUsage.New(restoredWithEvents(
+			cacheUsage.New(restoreWithEvents(
 				t,
 				agent.Event{Kind: agent.ModelMessageEvent, Usage: &agent.Usage{InputTokens: 100_000, Cache: &agent.CacheUsage{ReadTokens: 90_000}}},
 				agent.Event{Kind: agent.ModelMessageEvent, Usage: &agent.Usage{InputTokens: 100_000, Cache: &agent.CacheUsage{ReadTokens: 96_400}}},
-			).cacheUsage),
+			).getCacheUsage),
 			"",
 			segment.Context{},
 		),
@@ -14721,31 +14721,31 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		),
 		"session-spend / unpriced model": goldenSegmentPass(
 			t,
-			sessionSpend.New(func() (float64, bool) { return 0, false }, money.Dollar),
+			sessionSpend.New(func() (float64, bool) { return 0, false }, money.BuildDollar),
 			"",
 			segment.Context{},
 		),
 		"session-spend / nothing spent yet": goldenSegmentPass(
 			t,
-			sessionSpend.New(func() (float64, bool) { return 0, true }, money.Dollar),
+			sessionSpend.New(func() (float64, bool) { return 0, true }, money.BuildDollar),
 			"",
 			segment.Context{},
 		),
 		"session-spend / a fraction of a cent": goldenSegmentPass(
 			t,
-			sessionSpend.New(func() (float64, bool) { return 0.000_42, true }, money.Dollar),
+			sessionSpend.New(func() (float64, bool) { return 0.000_42, true }, money.BuildDollar),
 			"",
 			segment.Context{},
 		),
 		"session-spend / part way through a session": goldenSegmentPass(
 			t,
-			sessionSpend.New(func() (float64, bool) { return 1.284_5, true }, money.Dollar),
+			sessionSpend.New(func() (float64, bool) { return 1.284_5, true }, money.BuildDollar),
 			"",
 			segment.Context{},
 		),
 		"session-spend / a long session": goldenSegmentPass(
 			t,
-			sessionSpend.New(func() (float64, bool) { return 42.5, true }, money.Dollar),
+			sessionSpend.New(func() (float64, bool) { return 42.5, true }, money.BuildDollar),
 			"",
 			segment.Context{},
 		),
@@ -14799,7 +14799,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		),
 		"mode-toggle / all granted": goldenSegmentPass(
 			t,
-			modeToggle.New(caps.All, func() bool { return false }),
+			modeToggle.New(caps.GetAll, func() bool { return false }),
 			"",
 			segment.Context{},
 		),
@@ -14816,9 +14816,9 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		"mode-toggle / custom group disabled by default": goldenSegmentPass(
 			t,
 			modeToggle.New(
-				defaultDisabledToolGroup.Current,
+				defaultDisabledToolGroup.GetCurrent,
 				func() bool { return false },
-				defaultDisabledToolGroup.Groups,
+				defaultDisabledToolGroup.GetGroups,
 			),
 			"",
 			segment.Context{},
@@ -14826,9 +14826,9 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		"mode-toggle / custom group enabled by tool": goldenSegmentPass(
 			t,
 			modeToggle.New(
-				defaultEnabledToolGroup.Current,
+				defaultEnabledToolGroup.GetCurrent,
 				func() bool { return false },
-				defaultEnabledToolGroup.Groups,
+				defaultEnabledToolGroup.GetGroups,
 			),
 			"",
 			segment.Context{},
@@ -14836,22 +14836,22 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		"mode-toggle / custom group pending prefix": goldenSegmentPass(
 			t,
 			modeToggle.New(
-				defaultEnabledToolGroup.Current,
+				defaultEnabledToolGroup.GetCurrent,
 				func() bool { return true },
-				defaultEnabledToolGroup.Groups,
+				defaultEnabledToolGroup.GetGroups,
 			),
 			"",
 			segment.Context{},
 		),
 		"mode-toggle / custom group with compatible peer": goldenSegmentPass(
 			t,
-			modeToggle.New(partlyCompatibleGroup.Current, func() bool { return false }, partlyCompatibleGroup.Groups),
+			modeToggle.New(partlyCompatibleGroup.GetCurrent, func() bool { return false }, partlyCompatibleGroup.GetGroups),
 			"",
 			segment.Context{},
 		),
 		"mode-toggle / custom group fully disabled": goldenSegmentPass(
 			t,
-			modeToggle.New(fullyDisabledGroup.Current, func() bool { return false }, fullyDisabledGroup.Groups),
+			modeToggle.New(fullyDisabledGroup.GetCurrent, func() bool { return false }, fullyDisabledGroup.GetGroups),
 			"",
 			segment.Context{},
 		),
@@ -14882,7 +14882,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		"mode-toggle / unconfined": goldenSegmentPass(
 			t,
 			modeToggle.NewUnconfined(
-				caps.Unconfined,
+				caps.GetUnconfined,
 				func() bool { return false },
 				func() caps.GroupStatus { return caps.GroupStatus{Flags: "abc", GrantedFlags: "b"} },
 			),
@@ -14892,7 +14892,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		"mode-toggle / unconfined with lookup pending prefix": goldenSegmentPass(
 			t,
 			modeToggle.NewUnconfined(
-				func() caps.Set { return caps.Unconfined() | caps.Lookup },
+				func() caps.Set { return caps.GetUnconfined() | caps.Lookup },
 				func() bool { return true },
 				func() caps.GroupStatus { return caps.GroupStatus{} },
 			),
@@ -15440,7 +15440,7 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 	}
 
 	compareWithGolden(t, "segments", ".ansi", passes)
-	compareWithGolden(t, "segments", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "segments", ".screen", showPasses(t, passes))
 }
 
 func writeStoredJournal(t *testing.T, directory string, name string, started string) {
@@ -15477,7 +15477,7 @@ func TestSessionsComeFromJournalParsing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+	if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
@@ -15491,7 +15491,7 @@ func TestSessionsComeFromJournalParsing(t *testing.T) {
 	if len(sessions) != 1 {
 		t.Fatalf("expected one session, got %d", len(sessions))
 	}
-	if sessions[0].Name != writer.Name() || sessions[0].WorkspaceDir != "/home/alice/project" {
+	if sessions[0].Name != writer.GetName() || sessions[0].WorkspaceDir != "/home/alice/project" {
 		t.Errorf("unexpected session: %+v", sessions[0])
 	}
 	if sessions[0].Title != "hello" {
@@ -15518,7 +15518,7 @@ func TestFilteringSessionsToTheCurrentWorkspace(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
+		if _, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}); err != nil {
 			t.Fatal(err)
 		}
 		if err := writer.Close(); err != nil {
@@ -15625,10 +15625,10 @@ func TestPathGrantCommandBecomesPendingAccessAndUpdatesTheModel(t *testing.T) {
 	if message := grants.Inject(); message != "" {
 		t.Errorf("model access was not advanced: %q", message)
 	}
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	hasGrantEvent := false
 	for _, event := range self.recordedEvents {
@@ -15649,7 +15649,7 @@ func TestALegacyEnvironmentBaselineIsRecordedWithoutAQueuedMessage(t *testing.T)
 		t.Fatal(err)
 	}
 	snapshot := environment.Snapshot{PortHostname: "session.test"}
-	baseline, err := environment.ChangeEvent(snapshot, snapshot)
+	baseline, err := environment.BuildChangeEvent(snapshot, snapshot)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -15666,11 +15666,11 @@ func TestALegacyEnvironmentBaselineIsRecordedWithoutAQueuedMessage(t *testing.T)
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
-	recordedEnvironment, isFound := environment.LastRecorded(storedSession.Events)
+	recordedEnvironment, isFound := environment.FindLastRecorded(storedSession.Events)
 	if !isFound || recordedEnvironment.PortHostname != snapshot.PortHostname {
 		t.Errorf("got recorded environment %+v and found %v", recordedEnvironment, isFound)
 	}
@@ -15695,8 +15695,8 @@ func TestRestoredGrantCorrectionRemainsPendingUntilATurnCanTellTheModel(t *testi
 		t.Fatalf("got restoration failures %#v", result.Failures)
 	}
 	self.pathGrants = grants
-	self.settledCaps = self.mode.Current()
-	correction, err := pathgrant.ChangeEvent(missing, grants.GetCurrent())
+	self.settledCaps = self.mode.GetCurrent()
+	correction, err := pathgrant.BuildChangeEvent(missing, grants.GetCurrent())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -15719,10 +15719,10 @@ func TestRestoredGrantCorrectionRemainsPendingUntilATurnCanTellTheModel(t *testi
 	if !isFound {
 		t.Error("correction was not recorded with the turn")
 	}
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 }
 
 func TestReadingASubagentDuringATurnDoesNotInterruptIt(t *testing.T) {
@@ -15752,8 +15752,8 @@ func TestReadingASubagentDuringATurnDoesNotInterruptIt(t *testing.T) {
 			inputLine.SetText("/subs")
 			self.apply(inputLine, history, keypress)
 			isShown := self.layers.HandlesKeys()
-			if !isShown || self.currentTurn.Cancelled() || !self.currentTurn.Running() {
-				t.Errorf("enter_interrupts=%t key=%+v: shown=%t cancelled=%t running=%t", interruptOnEnter, keypress, isShown, self.currentTurn.Cancelled(), self.currentTurn.Running())
+			if !isShown || self.currentTurn.IsCancelled() || !self.currentTurn.IsRunning() {
+				t.Errorf("enter_interrupts=%t key=%+v: shown=%t cancelled=%t running=%t", interruptOnEnter, keypress, isShown, self.currentTurn.IsCancelled(), self.currentTurn.IsRunning())
 			}
 		}
 	}
@@ -15767,7 +15767,7 @@ func TestPathGrantCommandInterruptsAnActiveTurn(t *testing.T) {
 	if got := self.handleCommand("/grant r " + outsideHostTmpFixture(t)); got != dispatch.Handled {
 		t.Fatalf("got slash input result %d", got)
 	}
-	if !self.currentTurn.Cancelled() {
+	if !self.currentTurn.IsCancelled() {
 		t.Error("active turn was not interrupted")
 	}
 	pending := self.queuedTurn.Peek()
@@ -15785,7 +15785,7 @@ func TestPathGrantStillInterruptsWhenAltEnterDoesNotRequestReplacement(t *testin
 	inputLine := edit.NewInput(history)
 	inputLine.SetText("/grant r " + outsideHostTmpFixture(t))
 	self.apply(inputLine, history, key.Key{Code: key.Enter, Mod: key.Alt})
-	if !self.currentTurn.Cancelled() || !self.queuedTurn.Peek().AccessChange {
+	if !self.currentTurn.IsCancelled() || !self.queuedTurn.Peek().AccessChange {
 		t.Error("the path grant did not interrupt the running turn for an access change")
 	}
 }
@@ -15810,7 +15810,7 @@ func TestARegrantedPathIsForgottenByEveryPendingMessage(t *testing.T) {
 	if len(self.pendingNotices.items) != 1 {
 		t.Fatalf("got pending items %#v", self.pendingNotices.items)
 	}
-	recorded, found := pathgrant.LastRecorded([]agent.Event{self.pendingNotices.items[0].state})
+	recorded, found := pathgrant.FindLastRecorded([]agent.Event{self.pendingNotices.items[0].state})
 	want := []pathgrant.Grant{{Path: secondPath, Access: pathgrant.ReadAccess}}
 	if !found || !slices.Equal(recorded, want) {
 		t.Errorf("got recorded grants %#v and %t", recorded, found)
@@ -15828,7 +15828,7 @@ func FuzzPendingPathGrantsSayWhatTheModelHasNotBeenTold(fuzzer *testing.F) {
 	fuzzer.Fuzz(func(t *testing.T, commands string) {
 		self := testConversation(t, &bytes.Buffer{})
 		grants := preparePathGrantCommands(t, self, openTestWorkspace(t, t.TempDir()))
-		self.settledCaps = self.mode.Current()
+		self.settledCaps = self.mode.GetCurrent()
 
 		paths := make([]string, 3)
 		for i := range paths {
@@ -15877,7 +15877,7 @@ func assertPendingPathGrants(t *testing.T, self *App, grants *pathgrant.Grants, 
 		}
 		pendingPaths[item.state.Name] = true
 
-		if _, isShown := pathgrant.Notice(item.state); !isShown {
+		if _, isShown := pathgrant.FormatNotice(item.state); !isShown {
 			t.Fatalf("a pending path grant says nothing: %+v", item.state)
 		}
 		lastState = item.state
@@ -15892,7 +15892,7 @@ func assertPendingPathGrants(t *testing.T, self *App, grants *pathgrant.Grants, 
 	if lastState.Kind == "" {
 		return
 	}
-	recorded, found := pathgrant.LastRecorded([]agent.Event{lastState})
+	recorded, found := pathgrant.FindLastRecorded([]agent.Event{lastState})
 	if !found {
 		t.Fatal("the last pending message records no grants")
 	}
@@ -15924,7 +15924,7 @@ func TestAGrantTakenBackBeforeItIsSentLeavesNothingBehind(t *testing.T) {
 		t.Errorf("got pending path %q", name)
 	}
 
-	recorded, found := pathgrant.LastRecorded([]agent.Event{self.pendingNotices.items[0].state})
+	recorded, found := pathgrant.FindLastRecorded([]agent.Event{self.pendingNotices.items[0].state})
 	want := []pathgrant.Grant{{Path: secondPath, Access: pathgrant.ReadAccess}}
 	if !found || !slices.Equal(recorded, want) {
 		t.Errorf("got recorded grants %#v and %t", recorded, found)
@@ -16004,7 +16004,7 @@ func TestGoldenPathGrantLifecycleDrawsEveryVisibleState(t *testing.T) {
 		"unknown access rejected": func() string { return pathGrantGoldenStream(t, pathGrantUnknownAccess) },
 	}
 	compareWithGolden(t, "path-grant-lifecycle", ".ansi", passes)
-	compareWithGolden(t, "path-grant-lifecycle", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "path-grant-lifecycle", ".screen", showPasses(t, passes))
 }
 
 func TestGoldenPortForwardNoticesMatchGolden(t *testing.T) {
@@ -16017,12 +16017,12 @@ func TestGoldenPortForwardNoticesMatchGolden(t *testing.T) {
 			self := testConversation(t, &screenOutput)
 			self.screen = output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines)
 
-			forwards, err := portgrant.ForwardChangeEvent("127.9.9.9", 8080, []portgrant.Route{{Port: 8080}})
+			forwards, err := portgrant.BuildForwardChangeEvent("127.9.9.9", 8080, []portgrant.Route{{Port: 8080}})
 			if err != nil {
 				t.Fatal(err)
 			}
 			self.notify(forwards)
-			forwards, err = portgrant.ForwardChangeEvent("127.9.9.9", 8080, nil)
+			forwards, err = portgrant.BuildForwardChangeEvent("127.9.9.9", 8080, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -16044,14 +16044,14 @@ func TestGoldenPortForwardNoticesMatchGolden(t *testing.T) {
 				if _, err := forwards.ForModel().Forward(8080, taskName); err != nil {
 					t.Fatal(err)
 				}
-				self.notify(<-forwards.Changes())
+				self.notify(<-forwards.GetChanges())
 			}
 			self.screen.End()
 			return screenOutput.String()
 		},
 	}
 	compareWithGolden(t, "port-forwards", ".ansi", passes)
-	compareWithGolden(t, "port-forwards", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "port-forwards", ".screen", showPasses(t, passes))
 }
 
 type portForwardGoldenScenario int
@@ -16095,7 +16095,7 @@ func TestGoldenPortForwardLifecycleDrawsEveryVisibleState(t *testing.T) {
 		"too many forwards":              portForwardTooMany,
 	}, func(scenario portForwardGoldenScenario) string { return portForwardGoldenStream(t, scenario) })
 	compareWithGolden(t, "port-forward-lifecycle", ".ansi", passes)
-	compareWithGolden(t, "port-forward-lifecycle", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "port-forward-lifecycle", ".screen", showPasses(t, passes))
 }
 
 func scenarioPasses[Scenario any](
@@ -16163,7 +16163,7 @@ func portForwardGoldenStream(t *testing.T, scenario portForwardGoldenScenario) s
 			Forward:    forwards.Forward,
 			Revoke:     forwards.Revoke,
 			GetCurrent: forwards.GetCurrent,
-			GetURL:     forwards.URL,
+			GetURL:     forwards.FormatURL,
 		},
 	})
 	if err != nil {
@@ -16259,7 +16259,7 @@ func portForwardGoldenStream(t *testing.T, scenario portForwardGoldenScenario) s
 	case portForwardRevokeMissing:
 		self.handleCommand("/revoke 8080")
 	case portForwardRestorePending, portForwardRestoreSettled:
-		correction, err := portgrant.ForwardChangeEvent("127.9.9.9", 8080, nil)
+		correction, err := portgrant.BuildForwardChangeEvent("127.9.9.9", 8080, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -16326,7 +16326,7 @@ func recordedPortsInARow(t *testing.T, lines int) string {
 	var ports []uint16
 	for _, port := range []uint16{8001, 8002, 8003} {
 		ports = append(ports, port)
-		event, err := portgrant.ForwardChangeEvent("127.9.9.9", port, portRoutes(ports...))
+		event, err := portgrant.BuildForwardChangeEvent("127.9.9.9", port, portRoutes(ports...))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -16473,7 +16473,7 @@ func pathGrantGoldenStream(t *testing.T, scenario pathGrantGoldenScenario) strin
 			t.Fatalf("got restoration failures %#v", result.Failures)
 		}
 		self.pathGrants = grants
-		correction, err := pathgrant.ChangeEvent(missingPath, nil)
+		correction, err := pathgrant.BuildChangeEvent(missingPath, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -16647,13 +16647,13 @@ func pathGrantAccess(t *testing.T, mode *caps.Mode, workspace *work.Space) *shel
 
 func TestSlashCommandCanAddFeedback(t *testing.T) {
 	assertSlashCommandFeedback(t, func(context slash.Context) {
-		context.Notice("fixture notice")
+		context.ShowNotice("fixture notice")
 	}, feedback.Message{Text: "fixture notice", Status: agent.InfoStatus})
 }
 
 func TestSlashCommandCanAddSelfStyledFeedback(t *testing.T) {
 	assertSlashCommandFeedback(t, func(context slash.Context) {
-		context.PlainNotice("fixture notice")
+		context.ShowPlainNotice("fixture notice")
 	}, feedback.Message{Text: "fixture notice", HasOwnStyle: true})
 }
 
@@ -16689,7 +16689,7 @@ func TestGoldenPlainInputDrawsEveryVisibleState(t *testing.T) {
 	}
 
 	compareWithGolden(t, "plain-input", ".ansi", passes)
-	compareWithGolden(t, "plain-input", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "plain-input", ".screen", showPasses(t, passes))
 }
 
 func plainInputStream(t *testing.T, scenario plainInputScenario) string {
@@ -16778,15 +16778,15 @@ func TestUnknownSlashCommandShowsOneErrorWhileReturnRepeatsAndKeepsTheInput(t *t
 		self.apply(inputLine, nil, key.Key{Code: key.Enter})
 	}
 
-	if got := inputLine.Text(); got != "/unknown" {
+	if got := inputLine.GetText(); got != "/unknown" {
 		t.Errorf("got input %q", got)
 	}
 	if len(self.recordedEvents) != 0 {
 		t.Fatalf("repeated command errors entered conversation events: %v", self.recordedEvents)
 	}
 	want := "Command not found: /unknown (prepend a space to send)"
-	if self.feedback.Message().Text != want || self.feedback.Message().Status != agent.ErrorStatus {
-		t.Errorf("got feedback %+v, want failed %q", self.feedback.Message(), want)
+	if self.feedback.GetMessage().Text != want || self.feedback.GetMessage().Status != agent.ErrorStatus {
+		t.Errorf("got feedback %+v, want failed %q", self.feedback.GetMessage(), want)
 	}
 }
 
@@ -16804,15 +16804,15 @@ func TestUnknownSlashCommandDoesNotInterruptARunningTurn(t *testing.T) {
 
 	self.acceptInput(inputLine, nil)
 
-	if self.currentTurn.Cancelled() {
+	if self.currentTurn.IsCancelled() {
 		t.Error("expected the running turn not to be interrupted")
 	}
 	self.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelReasoningEvent, Text: " on it"})
 	self.currentTurn.painter.DrawEvent(agent.Event{Kind: agent.ModelReasoningEvent, Text: "still working on it"})
 	self.screen.End()
-	plainOutput := style.Plain(screenOutput.String())
-	if self.feedback.Message().Text != "Command not found: /unknown (prepend a space to send)" {
-		t.Errorf("command error was not retained as interface feedback: %+v", self.feedback.Message())
+	plainOutput := style.Strip(screenOutput.String())
+	if self.feedback.GetMessage().Text != "Command not found: /unknown (prepend a space to send)" {
+		t.Errorf("command error was not retained as interface feedback: %+v", self.feedback.GetMessage())
 	}
 	if strings.Contains(plainOutput, "Command not found") {
 		t.Errorf("command error entered conversation scrollback: %q", plainOutput)
@@ -16848,8 +16848,8 @@ func TestSnippetKeepsItsInvocationInHistoryAndQueuesItsRenderedPrompt(t *testing
 	if string(body) != "//add review this\n" {
 		t.Errorf("got history %q", body)
 	}
-	if inputLine.Text() != "" {
-		t.Errorf("got input text %q", inputLine.Text())
+	if inputLine.GetText() != "" {
+		t.Errorf("got input text %q", inputLine.GetText())
 	}
 }
 
@@ -16905,14 +16905,14 @@ func TestSnippetWithoutArgumentsShowsUsageAndKeepsTheInput(t *testing.T) {
 
 	self.acceptInput(inputLine, history)
 
-	if inputLine.Text() != "//add" {
-		t.Errorf("got input text %q", inputLine.Text())
+	if inputLine.GetText() != "//add" {
+		t.Errorf("got input text %q", inputLine.GetText())
 	}
 	if len(self.recordedEvents) != 0 {
 		t.Errorf("snippet usage entered conversation events: %+v", self.recordedEvents)
 	}
-	if self.feedback.Message().Text != "Usage: //add <args> (prepend a space to send)" {
-		t.Errorf("got feedback %+v", self.feedback.Message())
+	if self.feedback.GetMessage().Text != "Usage: //add <args> (prepend a space to send)" {
+		t.Errorf("got feedback %+v", self.feedback.GetMessage())
 	}
 }
 
@@ -16975,7 +16975,7 @@ func TestATurnCutShortIsAskedToContinueAndWaitedForBeforeTheNextInput(t *testing
 
 	self.acceptPrintedMessage(edit.NewHistory("", historyLimit), "get on with it")
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Error("the continued turn was left running")
 	}
 
@@ -17006,11 +17006,11 @@ func TestSnippetTemplateErrorsAreReportedAndKeepTheInput(t *testing.T) {
 	if len(self.recordedEvents) != 0 {
 		t.Errorf("snippet error entered conversation events: %+v", self.recordedEvents)
 	}
-	if !strings.HasPrefix(self.feedback.Message().Text, "//review: Could not render template:") {
-		t.Errorf("got feedback %+v", self.feedback.Message())
+	if !strings.HasPrefix(self.feedback.GetMessage().Text, "//review: Could not render template:") {
+		t.Errorf("got feedback %+v", self.feedback.GetMessage())
 	}
-	if !strings.HasSuffix(self.feedback.Message().Text, " (prepend a space to send)") {
-		t.Errorf("expected the way out to be offered, got %q", self.feedback.Message().Text)
+	if !strings.HasSuffix(self.feedback.GetMessage().Text, " (prepend a space to send)") {
+		t.Errorf("expected the way out to be offered, got %q", self.feedback.GetMessage().Text)
 	}
 }
 
@@ -17025,15 +17025,15 @@ func TestUnknownSnippetShowsAnErrorAndKeepsTheInput(t *testing.T) {
 
 	self.acceptInput(inputLine, nil)
 
-	if got := inputLine.Text(); got != "//unknown" {
+	if got := inputLine.GetText(); got != "//unknown" {
 		t.Errorf("got input %q", got)
 	}
 	want := "Snippet not found: //unknown (prepend a space to send)"
 	if len(self.recordedEvents) != 0 {
 		t.Errorf("snippet error entered conversation events: %+v", self.recordedEvents)
 	}
-	if self.feedback.Message().Text != want || self.feedback.Message().Status != agent.ErrorStatus {
-		t.Errorf("got feedback %+v, want failed %q", self.feedback.Message(), want)
+	if self.feedback.GetMessage().Text != want || self.feedback.GetMessage().Status != agent.ErrorStatus {
+		t.Errorf("got feedback %+v, want failed %q", self.feedback.GetMessage(), want)
 	}
 }
 
@@ -17071,7 +17071,7 @@ func TestTabCompletionKeepsCommandNamespacesSeparate(t *testing.T) {
 		}
 		self.apply(inputLine, nil, tabKey)
 		self.apply(inputLine, nil, tabKey)
-		if got := inputLine.Text(); got != want {
+		if got := inputLine.GetText(); got != want {
 			t.Errorf("completion for %q got %q, want %q", input, got, want)
 		}
 	}
@@ -17110,7 +17110,7 @@ func TestTabExpandsAnExactSnippetInline(t *testing.T) {
 
 			self.apply(inputLine, nil, tabKey)
 
-			if got := inputLine.Text(); got != test.want {
+			if got := inputLine.GetText(); got != test.want {
 				t.Errorf("expanded to %q, want %q", got, test.want)
 			}
 			if self.completer.IsOpen() {
@@ -17136,10 +17136,10 @@ func TestTabLeavesAnUnexpandableSnippetInPlace(t *testing.T) {
 
 	self.apply(inputLine, nil, tabKey)
 
-	if got := inputLine.Text(); got != "//review" {
+	if got := inputLine.GetText(); got != "//review" {
 		t.Errorf("tab changed the input to %q", got)
 	}
-	if got := self.feedback.Message(); got.Text != "Usage: //review <args>" || got.Status != agent.ErrorStatus {
+	if got := self.feedback.GetMessage(); got.Text != "Usage: //review <args>" || got.Status != agent.ErrorStatus {
 		t.Errorf("got feedback %+v", got)
 	}
 }
@@ -17158,7 +17158,7 @@ func TestTabDoesNotExpandASnippetBeforeTheCursor(t *testing.T) {
 
 	self.apply(inputLine, nil, tabKey)
 
-	if got := inputLine.Text(); got != "//review" {
+	if got := inputLine.GetText(); got != "//review" {
 		t.Errorf("tab changed the input to %q", got)
 	}
 }
@@ -17178,12 +17178,12 @@ func TestTabOpensThenChoosesAUniqueSlashCommand(t *testing.T) {
 	}
 
 	self.apply(inputLine, nil, tabKey)
-	if got := inputLine.Text(); got != "/op" || !self.completer.IsOpen() {
+	if got := inputLine.GetText(); got != "/op" || !self.completer.IsOpen() {
 		t.Fatalf("the first tab left %q with the dropdown open %v", got, self.completer.IsOpen())
 	}
 
 	self.apply(inputLine, nil, tabKey)
-	if got := inputLine.Text(); got != "/open" {
+	if got := inputLine.GetText(); got != "/open" {
 		t.Errorf("got completion %q", got)
 	}
 }
@@ -17304,16 +17304,16 @@ func TestChoosingACommandGoesOnToItsArguments(t *testing.T) {
 
 	self.apply(inputLine, nil, tabKey)
 	self.apply(inputLine, nil, tabKey)
-	if got := inputLine.Text(); got != "/copy " || !self.completer.IsOpen() {
+	if got := inputLine.GetText(); got != "/copy " || !self.completer.IsOpen() {
 		t.Fatalf("choosing the command left %q with the dropdown open %v", got, self.completer.IsOpen())
 	}
-	if selected, _ := self.completer.Selected(); selected.Label != "session-dir" {
+	if selected, _ := self.completer.GetSelected(); selected.Label != "session-dir" {
 		t.Errorf("went on to %q", selected.Label)
 	}
 
 	self.apply(inputLine, nil, key.Key{Code: key.Down})
 	self.apply(inputLine, nil, tabKey)
-	if got := inputLine.Text(); got != "/copy session-id " || self.completer.IsOpen() {
+	if got := inputLine.GetText(); got != "/copy session-id " || self.completer.IsOpen() {
 		t.Errorf("choosing the argument left %q with the dropdown open %v", got, self.completer.IsOpen())
 	}
 }
@@ -17334,7 +17334,7 @@ func TestARequestedTransitionStopsTheApp(t *testing.T) {
 
 func TestSlashCommandCanAddSuccessFeedback(t *testing.T) {
 	assertSlashCommandFeedback(t, func(context slash.Context) {
-		context.Success("Copied to clipboard.")
+		context.ShowSuccess("Copied to clipboard.")
 	}, feedback.Message{Text: "Copied to clipboard.", Status: agent.SuccessStatus})
 }
 
@@ -17358,7 +17358,7 @@ func assertSlashCommandFeedback(t *testing.T, run func(slash.Context), want feed
 	if len(self.recordedEvents) != 0 {
 		t.Errorf("command feedback entered conversation events: %+v", self.recordedEvents)
 	}
-	if got := self.feedback.Message(); got != want {
+	if got := self.feedback.GetMessage(); got != want {
 		t.Errorf("got feedback %+v, want %+v", got, want)
 	}
 }
@@ -17369,7 +17369,7 @@ func TestUsageErrorIsNotPrefixedWithTheCommandName(t *testing.T) {
 	self.commands = fixtureCommandRegistry(t, slash.Command{
 		Name: "copy",
 		Run: func(slash.Context, slash.Arguments) error {
-			return slash.Usage()
+			return slash.BuildUsageError()
 		},
 	}.WithArguments("session-name", "session-id", "session-dir"))
 
@@ -17380,8 +17380,8 @@ func TestUsageErrorIsNotPrefixedWithTheCommandName(t *testing.T) {
 	if len(self.recordedEvents) != 0 {
 		t.Errorf("usage feedback entered conversation events: %+v", self.recordedEvents)
 	}
-	if self.feedback.Message().Text != want {
-		t.Errorf("got feedback %+v, want %q", self.feedback.Message(), want)
+	if self.feedback.GetMessage().Text != want {
+		t.Errorf("got feedback %+v, want %q", self.feedback.GetMessage(), want)
 	}
 }
 
@@ -17402,7 +17402,7 @@ func TestARefusedCommandKeepsWhatWasTypedAndSaysWhy(t *testing.T) {
 
 	self.acceptInput(inputLine, edit.NewHistory("", historyLimit))
 
-	if got := inputLine.Text(); got != "/new opus" {
+	if got := inputLine.GetText(); got != "/new opus" {
 		t.Errorf("expected the refused command to survive, got %q", got)
 	}
 
@@ -17410,8 +17410,8 @@ func TestARefusedCommandKeepsWhatWasTypedAndSaysWhy(t *testing.T) {
 	if len(self.recordedEvents) != 0 {
 		t.Errorf("command feedback entered conversation events: %+v", self.recordedEvents)
 	}
-	if self.feedback.Message().Text != want {
-		t.Errorf("got feedback %+v, want %q", self.feedback.Message(), want)
+	if self.feedback.GetMessage().Text != want {
+		t.Errorf("got feedback %+v, want %q", self.feedback.GetMessage(), want)
 	}
 }
 
@@ -17766,7 +17766,7 @@ func buildSessionGoldenAgentState(
 func sessionGoldenCapped(t *testing.T, state *agentState, tools []tool.Tool) []tool.Tool {
 	t.Helper()
 
-	capped, err := state.capped(tools, nil)
+	capped, err := state.capTools(tools, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -17810,7 +17810,7 @@ type failingAnthropicTokenSource struct {
 	failure error
 }
 
-func (self failingAnthropicTokenSource) Token() (string, error) {
+func (self failingAnthropicTokenSource) GetToken() (string, error) {
 	return "", self.failure
 }
 
@@ -17819,8 +17819,8 @@ type sessionGoldenAnthropicTokenSource struct {
 	credentialsPath string
 }
 
-func (self sessionGoldenAnthropicTokenSource) Token() (string, error) {
-	token, err := self.source.Token()
+func (self sessionGoldenAnthropicTokenSource) GetToken() (string, error) {
+	token, err := self.source.GetToken()
 	return token, canonicalSessionGoldenCredentialError(err, self.credentialsPath)
 }
 
@@ -17829,8 +17829,8 @@ type sessionGoldenCodexTokenSource struct {
 	credentialsPath string
 }
 
-func (self sessionGoldenCodexTokenSource) Token() (codex.Token, error) {
-	token, err := self.source.Token()
+func (self sessionGoldenCodexTokenSource) GetToken() (codex.Token, error) {
+	token, err := self.source.GetToken()
 	return token, canonicalSessionGoldenCredentialError(err, self.credentialsPath)
 }
 
@@ -17853,21 +17853,21 @@ func newSessionGoldenAnthropicTokenSource(tokenError string, credentialsPath str
 	}
 	if credentialsPath != "" {
 		return sessionGoldenAnthropicTokenSource{
-			source:          anthropic.StoredCredentialsAt(credentialsPath),
+			source:          anthropic.OpenStoredCredentialsAt(credentialsPath),
 			credentialsPath: credentialsPath,
 		}
 	}
-	return anthropic.Static("test-token")
+	return anthropic.BuildStatic("test-token")
 }
 
 func newSessionGoldenCodexTokenSource(credentialsPath string) codex.TokenSource {
 	if credentialsPath != "" {
 		return sessionGoldenCodexTokenSource{
-			source:          codex.StoredCredentialsAt(credentialsPath),
+			source:          codex.OpenStoredCredentialsAt(credentialsPath),
 			credentialsPath: credentialsPath,
 		}
 	}
-	return codex.Static("test-token", "test-account")
+	return codex.BuildStatic("test-token", "test-account")
 }
 
 func sessionGoldenProviderFor(
@@ -17888,11 +17888,11 @@ func sessionGoldenProviderFor(
 		if err != nil {
 			t.Fatal(err)
 		}
-		quietable, canIdle := provider.(interface{ IdleAfter(after time.Duration) })
+		quietable, canIdle := provider.(interface{ SetIdleTimeout(after time.Duration) })
 		if !canIdle {
 			t.Fatalf("provider %q cannot be given an idle bound", scenario.Provider)
 		}
-		quietable.IdleAfter(after)
+		quietable.SetIdleTimeout(after)
 	}
 
 	return provider
@@ -17972,7 +17972,7 @@ func goldenAssociatedTaskPort(state tasks.State) forwardedPorts.Routes {
 	return forwardedPorts.Routes{
 		GetRoutes:    func() []portgrant.Route { return []portgrant.Route{{Port: 8000, TaskName: "docs"}} },
 		GetTaskState: func(string) tasks.State { return state },
-		Hostname:     portgrant.AddressFor(goldenSessionName),
+		Hostname:     portgrant.DeriveAddress(goldenSessionName),
 	}
 }
 
@@ -17981,19 +17981,19 @@ func goldenAssociatedPortWithoutTask() forwardedPorts.Routes {
 		GetRoutes: func() []portgrant.Route {
 			return []portgrant.Route{{Port: 8000, TaskName: "docs"}}
 		},
-		Hostname: portgrant.AddressFor(goldenSessionName),
+		Hostname: portgrant.DeriveAddress(goldenSessionName),
 	}
 }
 
 func goldenForwardedPorts(ports ...uint16) forwardedPorts.Routes {
 	return forwardedPorts.Routes{
 		GetRoutes: func() []portgrant.Route { return portRoutes(ports...) },
-		Hostname:  portgrant.AddressFor(goldenSessionName),
+		Hostname:  portgrant.DeriveAddress(goldenSessionName),
 	}
 }
 
 func newSessionGoldenPorts(sessionName string, hostnameTemplate string) *portgrant.Forwards {
-	address := portgrant.AddressFor(sessionName)
+	address := portgrant.DeriveAddress(sessionName)
 	hostname := config.Config{Agent: config.Agent{ForwardHostname: hostnameTemplate}}.GetHostname(sessionName, address)
 	return portgrant.NewForwards(portgrant.Forwarder{
 		Forward: func(uint16) error { return nil },
@@ -18010,22 +18010,22 @@ func newSessionGoldenTaskManager(ctx context.Context) *tasks.Manager {
 
 func wrapSessionGoldenAsyncTools(tools []tool.Tool, manager *tasks.Manager, ports *portgrant.Forwards) []tool.Tool {
 	unavailable := ""
-	if !slices.ContainsFunc(tools, func(subject tool.Tool) bool { return subject.Name() == task.Name }) {
+	if !slices.ContainsFunc(tools, func(subject tool.Tool) bool { return subject.GetName() == task.Name }) {
 		unavailable = "background tasks require the task tool, which is disabled"
 	}
 	for index, subject := range tools {
-		if subject.Name() != "bash" && subject.Name() != findToolName {
+		if subject.GetName() != "bash" && subject.GetName() != findToolName {
 			continue
 		}
 		options := async.Options{BackgroundUnavailable: unavailable}
-		if subject.Name() == "bash" {
+		if subject.GetName() == "bash" {
 			options.TaskPolicy = sessionGoldenBashTaskPolicy
 			options.PublishPort = func(_ context.Context, port uint16, taskName string) (string, error) {
 				return forward.Publish(ports.ForModel(), port, taskName)
 			}
 		}
-		tools[index] = async.Tool(subject, manager, options)
-		async.Bind(tools[index], tools[index].Schema())
+		tools[index] = async.WrapTool(subject, manager, options)
+		async.Bind(tools[index], tools[index].GetSchema())
 	}
 	return tools
 }
@@ -18151,7 +18151,7 @@ func newSessionGoldenTools(
 		}
 		var schema tool.Schema
 		if isResuming && specification.OnResume == "schema" {
-			schema = tool.Schema{tool.String("new_option", "a newly added option").Optional()}
+			schema = tool.Schema{tool.DeclareString("new_option", "a newly added option").MakeOptional()}
 		}
 		builder := tool.Implement(
 			tool.Definition{Name: specification.Name, Description: description, Schema: schema},
@@ -18161,19 +18161,19 @@ func newSessionGoldenTools(
 		)
 		builder = restartableIfBash(builder, specification.Name)
 		if isResuming && specification.OnResume == "revision" {
-			builder = builder.Revision("2")
+			builder = builder.DeclareRevision("2")
 		}
 		if isResuming && specification.OnResume == "compatible" {
-			builder = builder.Revision("2").CompatibleWith("1")
+			builder = builder.DeclareRevision("2").AcceptRevisions("1")
 		}
 		if specification.StateKey != "" {
-			builder = builder.State(specification.StateKey, func(state json.RawMessage) error {
+			builder = builder.DeclareState(specification.StateKey, func(state json.RawMessage) error {
 				return json.Unmarshal(state, &callCount)
 			})
 		}
 		attachment, attachmentMetrics := sessionGoldenImage(t, specification.Image, specification.ImageByteCount)
 		tools = append(tools, builder.Run(func(ctx context.Context, _ struct{}) (tool.ToolCallResult, error) {
-			if err := tool.Launched(ctx); err != nil {
+			if err := tool.Launch(ctx); err != nil {
 				return tool.ToolCallResult{}, err
 			}
 			if callCount >= len(specification.Outputs) {
@@ -18281,7 +18281,7 @@ func sessionGoldenSearchRunner(t *testing.T, name string) sandbox.ArgvRunner {
 	case "":
 		return testexec.New()
 	case "unconfined":
-		return sandbox.UnconfinedArgv()
+		return sandbox.BuildUnconfinedArgv()
 	case "unstartable":
 		return unstartableSearchRunner{}
 	}
@@ -18327,7 +18327,7 @@ type sessionGoldenRevision struct {
 	tool.Tool
 }
 
-func (sessionGoldenRevision) Revision() string { return "scenario/v1" }
+func (sessionGoldenRevision) GetRevision() string { return "scenario/v1" }
 
 func (self sessionGoldenRevision) MarksSuccess() bool { return tool.MarksSuccess(self.Tool) }
 
@@ -18461,13 +18461,13 @@ func newSessionGoldenIntentTool(specification sessionGoldenTool) tool.Tool {
 		tool.Definition{
 			Name:        specification.Name,
 			Description: "A deterministic scenario tool that says what its call is for.",
-			Schema:      tool.Schema{tool.String("intent", "what the call is for")},
+			Schema:      tool.Schema{tool.DeclareString("intent", "what the call is for")},
 		},
 		func(args sessionGoldenIntentArguments) tool.CallRendering {
 			return tool.CallRendering{Subject: specification.Name, Intent: args.Intent}
 		},
 	), specification.Name).Run(func(ctx context.Context, _ sessionGoldenIntentArguments) (tool.ToolCallResult, error) {
-		if err := tool.Launched(ctx); err != nil {
+		if err := tool.Launch(ctx); err != nil {
 			return tool.ToolCallResult{}, err
 		}
 		if callCount >= len(specification.Outputs) {
@@ -18502,7 +18502,7 @@ func newSessionGoldenDetachingTool(t *testing.T, specification sessionGoldenTool
 	)
 	return restartableIfBash(builder, specification.Name).Run(func(ctx context.Context, _ struct{}) (tool.ToolCallResult, error) {
 		release := gate.opened()
-		if err := tool.Launched(ctx); err != nil {
+		if err := tool.Launch(ctx); err != nil {
 			return tool.ToolCallResult{}, err
 		}
 		if callCount >= len(specification.Outputs) {
@@ -18653,8 +18653,8 @@ func newRefusingQuestionBroker(t *testing.T) *approval.Broker {
 	t.Cleanup(broker.Open())
 
 	go func() {
-		for range broker.Changes() {
-			if request := broker.Current(); request != nil {
+		for range broker.GetChanges() {
+			if request := broker.GetCurrent(); request != nil {
 				request.Choose(approval.Deny)
 			}
 		}
@@ -19118,7 +19118,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	goldenPorts := newSessionGoldenPorts(goldenSessionName, scenario.Hostname)
 	toolDirectory := t.TempDir()
 	firstOutputLimit := scenario.outputLimit(t)
-	firstState := buildSessionGoldenAgentState(t, session.Dir(directory, log.Name()), log.EnsurePersisted, firstOutputLimit)
+	firstState := buildSessionGoldenAgentState(t, session.BuildDir(directory, log.GetName()), log.EnsurePersisted, firstOutputLimit)
 	firstTaskManager := newSessionGoldenTaskManager(t.Context())
 	goldenPorts.SetOwners(firstTaskManager)
 	t.Cleanup(func() { firstTaskManager.Close() })
@@ -19128,23 +19128,23 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	var firstUmwelt *App
 	var firstChildManager *subagents.Manager
 	if children != nil {
-		firstChildManager = children.manager(server.URL, session.ChildrenDir(directory, log.Name()), func() []tool.Tool {
+		firstChildManager = children.manager(server.URL, session.BuildChildrenDir(directory, log.GetName()), func() []tool.Tool {
 			return newSessionGoldenTools(t, scenario.Tools, goldenPorts, scenario.ScratchDirectory, t.TempDir())
-		}, func() caps.Set { return firstUmwelt.mode.Current() }, firstOutputLimit)
+		}, func() caps.Set { return firstUmwelt.mode.GetCurrent() }, firstOutputLimit)
 	}
 	firstTools := sessionGoldenCapped(t, firstState, children.withTool(newSessionGoldenTools(
 		t, scenario.Tools, goldenPorts, scenario.ScratchDirectory, toolDirectory,
-	), firstChildManager, func() caps.Set { return firstUmwelt.mode.Current() }))
+	), firstChildManager, func() caps.Set { return firstUmwelt.mode.GetCurrent() }))
 	firstTools = wrapSessionGoldenAsyncTools(firstTools, firstTaskManager, goldenPorts)
 	meta.ToolDefinitions = store.FreezeTools(firstTools)
-	meta.Tools = toolset.Names(firstTools)
+	meta.Tools = toolset.ListNames(firstTools)
 	if err := log.SetMeta(meta); err != nil {
 		t.Fatal(err)
 	}
 	firstAssistant := agent.New(
 		sessionGoldenSystemPrompt,
 		sessionGoldenProviderFor(
-			t, scenario, server.URL, scenario.FirstTokenError, log.Name(),
+			t, scenario, server.URL, scenario.FirstTokenError, log.GetName(),
 		),
 		firstTools,
 	)
@@ -19161,12 +19161,12 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		children:     childState{manager: firstChildManager},
 		tasks:        firstTaskManager,
 	}
-	firstUmwelt.children.directory = session.ChildrenDir(directory, log.Name())
+	firstUmwelt.children.directory = session.BuildChildrenDir(directory, log.GetName())
 	if children != nil {
 		firstUmwelt.now = children.now
 	}
 	if scenario.Provider == model.CodexProvider {
-		firstUmwelt.openingEvents = []agent.Event{model.FastModeEvent(scenario.IsFast)}
+		firstUmwelt.openingEvents = []agent.Event{model.BuildFastModeEvent(scenario.IsFast)}
 	}
 	firstUmwelt.conditions = conditions.NewRestored(firstConditions, firstConditions)
 	firstUmwelt.environment = environment.NewRestored(firstEnvironment, firstEnvironment)
@@ -19193,12 +19193,12 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	}
 	if scenario.EndTaskBeforeFirst != "" {
 		conclusion := endedSessionGoldenTaskForScenario(t, scenario)
-		firstUmwelt.holdNotice(taskrecord.EndedEvent(conclusion), false)
+		firstUmwelt.holdNotice(taskrecord.BuildEndedEvent(conclusion), false)
 		firstUmwelt.settleAccess()
 		firstAssistant.AddNotes(firstUmwelt.takeSettledNotes())
 	}
 	if scenario.RunBeforeFirst != "" {
-		firstUmwelt.hostCommandRan(sessionGoldenHostCommand(scenario.RunBeforeFirst))
+		firstUmwelt.reportHostCommand(sessionGoldenHostCommand(scenario.RunBeforeFirst))
 		firstUmwelt.settleAccess()
 		firstAssistant.AddNotes(firstUmwelt.takeSettledNotes())
 	}
@@ -19211,7 +19211,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	if children != nil {
 		if scenario.SubagentsKilled {
 			go firstChildManager.Close()
-			for range firstChildManager.Events() {
+			for range firstChildManager.GetEvents() {
 			}
 		} else {
 			firstUmwelt.endChildren()
@@ -19234,7 +19234,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		scenario.CredentialRecovery()
 	}
 
-	sessionName := log.Name()
+	sessionName := log.GetName()
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -19245,7 +19245,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	}
 	resumedOutputLimit := scenario.outputLimit(t)
 	resumedState := buildSessionGoldenAgentState(
-		t, session.Dir(directory, sessionName), func() error { return nil }, resumedOutputLimit,
+		t, session.BuildDir(directory, sessionName), func() error { return nil }, resumedOutputLimit,
 	)
 	var resumedUmwelt *App
 	var resumedChildManager *subagents.Manager
@@ -19254,14 +19254,14 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	t.Cleanup(func() { resumedTaskManager.Close() })
 	sessionGoldenTaskManagers.Store(t, resumedTaskManager)
 	if children != nil {
-		resumedChildManager = children.manager(server.URL, session.ChildrenDir(directory, sessionName), func() []tool.Tool {
+		resumedChildManager = children.manager(server.URL, session.BuildChildrenDir(directory, sessionName), func() []tool.Tool {
 			return newSessionGoldenTools(t, scenario.Tools, goldenPorts, scenario.ScratchDirectory, t.TempDir(), true)
-		}, func() caps.Set { return resumedUmwelt.mode.Current() }, resumedOutputLimit)
+		}, func() caps.Set { return resumedUmwelt.mode.GetCurrent() }, resumedOutputLimit)
 		defer resumedChildManager.Close()
 	}
 	currentTools := sessionGoldenCapped(t, resumedState, children.withTool(newSessionGoldenTools(
 		t, scenario.Tools, goldenPorts, scenario.ScratchDirectory, toolDirectory, true,
-	), resumedChildManager, func() caps.Set { return resumedUmwelt.mode.Current() }))
+	), resumedChildManager, func() caps.Set { return resumedUmwelt.mode.GetCurrent() }))
 	currentTools = wrapSessionGoldenAsyncTools(currentTools, resumedTaskManager, goldenPorts)
 	restoredTools := toolset.Restore(currentTools, store.RestoreTools(storedSession.Meta.ToolDefinitions), nil)
 	availabilityRestoration, err := toolset.RestoreAvailability(
@@ -19303,7 +19303,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		experimental:   experimental.New(nil),
 		children: childState{
 			manager:   resumedChildManager,
-			directory: session.ChildrenDir(directory, sessionName),
+			directory: session.BuildChildrenDir(directory, sessionName),
 		},
 		tasks: resumedTaskManager,
 	}
@@ -19324,7 +19324,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	}
 	resumedUmwelt.restoreTasks(storedSession.Events)
 	if len(scenario.TasksRunningIntoResume) > 0 {
-		listing, wasRecorded := taskrecord.LastRecorded(resumedUmwelt.recordedEvents)
+		listing, wasRecorded := taskrecord.FindLastRecorded(resumedUmwelt.recordedEvents)
 		if !wasRecorded || len(listing) != len(scenario.TasksRunningIntoResume) || listing[0].State != tasks.Stopped {
 			t.Fatalf("the restored tasks were not recorded as stopped: %+v", listing)
 		}
@@ -19352,7 +19352,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 		}
 	}
 	resumedUmwelt.settleAccess()
-	resumedAssistant.AddNotes(resumedUmwelt.prelude())
+	resumedAssistant.AddNotes(resumedUmwelt.buildPrelude())
 	resumeTurns := runSessionGoldenTurn(t, resumedUmwelt, scenario.ResumeTurn, cancelSignals, waitSignals, children)
 	resumedUmwelt.dropPendingInput()
 
@@ -19428,7 +19428,7 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	)
 	liveScreen := visibleScreen(t, screenOutput.String(), replayColumns)
 
-	ansi := strings.TrimRight(strutil.VisibleEscapes(screenOutput.String()), "\n") + "\n"
+	ansi := strings.TrimRight(strutil.ShowEscapes(screenOutput.String()), "\n") + "\n"
 	settledScreen := strings.Join(liveScreen, "\n") + "\n"
 
 	requestMutex.Lock()
@@ -19447,8 +19447,8 @@ func runSessionGoldenScenario(t *testing.T, scenario sessionGoldenScenario) map[
 	}
 	if children != nil {
 		outputs[".subagent-requests"] = children.recordedRequests()
-		outputs[".subagent-journals"] = children.recordedJournals(session.ChildrenDir(directory, sessionName))
-		requireDrawnWithoutChildren(t, resumedAssistant, scenario, storedSession, session.ChildrenDir(directory, sessionName), replayOutput.String())
+		outputs[".subagent-journals"] = children.recordedJournals(session.BuildChildrenDir(directory, sessionName))
+		requireDrawnWithoutChildren(t, resumedAssistant, scenario, storedSession, session.BuildChildrenDir(directory, sessionName), replayOutput.String())
 	}
 
 	for extension, drawn := range outputs {
@@ -19540,7 +19540,7 @@ func describeEncodedImage(value string) (string, bool) {
 		return "", false
 	}
 
-	width, height, isMeasured := imageutil.Dimensions(data)
+	width, height, isMeasured := imageutil.ReadDimensions(data)
 	if !isMeasured {
 		return "", false
 	}
@@ -19581,8 +19581,8 @@ func requireNothingWasDrawnOver(t *testing.T, printedOutput string) {
 	if found := repaintingSequence.FindString(printedOutput); found != "" {
 		t.Errorf(
 			"printed session used %q\n%s",
-			strutil.VisibleEscapes(found),
-			strutil.VisibleEscapes(printedOutput),
+			strutil.ShowEscapes(found),
+			strutil.ShowEscapes(printedOutput),
 		)
 	}
 }
@@ -19632,8 +19632,8 @@ func requireSameVisibleScreenOfSize(
 		t.Errorf(
 			"%s, in its styling\nfirst:\n%s\nsecond:\n%s",
 			description,
-			strutil.VisibleEscapes(strings.Join(first, "\n")),
-			strutil.VisibleEscapes(strings.Join(second, "\n")),
+			strutil.ShowEscapes(strings.Join(first, "\n")),
+			strutil.ShowEscapes(strings.Join(second, "\n")),
 		)
 		return
 	}
@@ -19648,7 +19648,7 @@ func requireSameVisibleScreenOfSize(
 }
 
 func settleSessionGoldenMode(testUmwelt *App) {
-	testUmwelt.mode = caps.NewMode(caps.All())
+	testUmwelt.mode = caps.NewMode(caps.GetAll())
 	testUmwelt.settleAccess()
 }
 
@@ -19773,9 +19773,9 @@ func resumeEnvironmentOf(scenario sessionGoldenScenario) environment.Snapshot {
 }
 
 func settleResumedSessionGoldenMode(testUmwelt *App, events []agent.Event) {
-	resumedCaps, found := caps.LastRecordedMode(events)
+	resumedCaps, found := caps.FindLastRecordedMode(events)
 	if !found {
-		resumedCaps = caps.All()
+		resumedCaps = caps.GetAll()
 	}
 
 	testUmwelt.mode = caps.NewMode(resumedCaps)
@@ -19844,7 +19844,7 @@ func settleSessionGoldenTasks(t *testing.T, testUmwelt *App) {
 		release()
 	}
 
-	testUmwelt.tasksChanged()
+	testUmwelt.onTaskChange()
 }
 
 func endedSessionGoldenTaskForScenario(t *testing.T, scenario sessionGoldenScenario) tasks.Conclusion {
@@ -19904,9 +19904,9 @@ func recordSessionGoldenDiscardedTask(testUmwelt *App, id string) {
 		Output:    "discarded completion must not be repeated",
 	}
 	events := []agent.Event{
-		taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: discarded, IsFinal: true}),
-		taskrecord.ListingEvent([]tasks.Snapshot{retained, discarded}),
-		taskrecord.ListingEvent([]tasks.Snapshot{retained}),
+		taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: discarded, IsFinal: true}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{retained, discarded}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{retained}),
 	}
 	for _, event := range events {
 		testUmwelt.recordedEvents = append(testUmwelt.recordedEvents, event)
@@ -19928,7 +19928,7 @@ func recordSessionGoldenRunningTasks(testUmwelt *App, names []string) {
 			Invocation:   &tasks.Invocation{Arguments: `{}`},
 		})
 	}
-	event := taskrecord.ListingEvent(listing)
+	event := taskrecord.BuildListingEvent(listing)
 	testUmwelt.recordedEvents = append(testUmwelt.recordedEvents, event)
 	testUmwelt.storeEvent(event)
 }
@@ -19937,7 +19937,7 @@ func toggleSessionGoldenCaps(t *testing.T, testUmwelt *App, flags string) {
 	t.Helper()
 
 	for _, flag := range flags {
-		toggledCaps, known := caps.Named(string(flag))
+		toggledCaps, known := caps.FindByFlag(string(flag))
 		if !known {
 			t.Fatalf("unknown capability flag %q", string(flag))
 		}
@@ -20005,17 +20005,17 @@ func drawPrintedSessionGoldenTurn(
 
 	for index, drawnTurnEvents := range drawnTurns {
 		for _, turnEvent := range drawnTurnEvents {
-			printedUmwelt.takeTurn(turnEvent)
+			printedUmwelt.onTurn(turnEvent)
 		}
-		if index == len(drawnTurns)-1 && liveUmwelt.currentTurn.Cancelled() {
-			printedUmwelt.interruptTurn(liveUmwelt.interruptionCause())
+		if index == len(drawnTurns)-1 && liveUmwelt.currentTurn.IsCancelled() {
+			printedUmwelt.interruptTurn(liveUmwelt.getInterruptionCause())
 		}
-		printedUmwelt.finish()
+		printedUmwelt.onTurnEnd()
 	}
 	printedUmwelt.dropPendingInput()
 
 	drawn := screenOutput.String()
-	if printedUmwelt.currentTurn.Running() {
+	if printedUmwelt.currentTurn.IsRunning() {
 		printedUmwelt.interruptTurn(interrupt.SessionClose)
 	}
 
@@ -20075,13 +20075,13 @@ func runSessionGoldenTurn(
 	}
 	defer cancel(nil)
 	testUmwelt.currentTurn.Stream = testRunningTurnStreamWithCancel(cancel)
-	testUmwelt.currentTurn.Interjections().Remind(testUmwelt.titleReminder())
+	testUmwelt.currentTurn.GetInterjectionQueue().Remind(testUmwelt.buildTitleReminder())
 	inputLine := edit.NewInput(nil)
 	stopKey := key.Key{Code: key.Escape}
 	if turn.CancelWithCtrlD {
 		stopKey = key.Key{Code: key.Rune, Value: 'd', Mod: key.Ctrl}
 	}
-	interruptionCause := stopKeyCause(stopKey)
+	interruptionCause := resolveStopKeyCause(stopKey)
 	interruptWithStopKey := func() {
 		if turn.CancelWithSignal {
 			interruptionCause = interrupt.SignalInterrupt
@@ -20117,9 +20117,9 @@ func runSessionGoldenTurn(
 	reasoningEvents := 0
 	toolRequests := 0
 	retryNotices := 0
-	for update, streamError := range testUmwelt.agent.Stream(streamContext, turn.Prompt, testUmwelt.currentTurn.Interjections()) {
+	for update, streamError := range testUmwelt.agent.Stream(streamContext, turn.Prompt, testUmwelt.currentTurn.GetInterjectionQueue()) {
 		drawnTurnEvents = append(drawnTurnEvents, TurnEvent{Update: update, Err: streamError})
-		testUmwelt.takeTurn(TurnEvent{Update: update, Err: streamError})
+		testUmwelt.onTurn(TurnEvent{Update: update, Err: streamError})
 		if update.Delta != nil {
 			deltas.take(t, testUmwelt, turn, update.Delta.Kind, interruptWithStopKey)
 		}
@@ -20129,7 +20129,7 @@ func runSessionGoldenTurn(
 				interruptWithStopKey()
 			}
 			if reasoningEvents == 1 && turn.EndTaskAfterReasoningEvent != "" {
-				testUmwelt.taskEnded(endedSessionGoldenTask(turn.EndTaskAfterReasoningEvent))
+				testUmwelt.onTaskEnd(endedSessionGoldenTask(turn.EndTaskAfterReasoningEvent))
 			}
 		}
 		if update.Event != nil && update.Event.Kind == agent.RetryingEvent {
@@ -20152,15 +20152,15 @@ func runSessionGoldenTurn(
 	}
 	if turn.EndTaskAfterFinalReply != "" {
 		testUmwelt.tasksDoWake = true
-		testUmwelt.taskEnded(endedSessionGoldenTask(turn.EndTaskAfterFinalReply))
+		testUmwelt.onTaskEnd(endedSessionGoldenTask(turn.EndTaskAfterFinalReply))
 	}
-	if turn.IsCancelled && !testUmwelt.currentTurn.Cancelled() {
+	if turn.IsCancelled && !testUmwelt.currentTurn.IsCancelled() {
 		if turn.CancelWithSignal {
 			interruptionCause = interrupt.SignalInterrupt
 		}
 		testUmwelt.interruptTurn(interruptionCause)
 	}
-	testUmwelt.finish()
+	testUmwelt.onTurnEnd()
 
 	return slices.Concat(
 		[][]TurnEvent{drawnTurnEvents},
@@ -20187,7 +20187,7 @@ func (self *sessionGoldenDeltas) take(
 	case agent.ModelReasoningEvent:
 		self.reasoning++
 		if self.reasoning == 1 && turn.EndTaskAfterReasoningDelta != "" {
-			testUmwelt.taskEnded(endedSessionGoldenTask(turn.EndTaskAfterReasoningDelta))
+			testUmwelt.onTaskEnd(endedSessionGoldenTask(turn.EndTaskAfterReasoningDelta))
 		}
 		if self.reasoning == turn.CancelAfterReasoningDelta {
 			interruptWithStopKey()
@@ -20195,7 +20195,7 @@ func (self *sessionGoldenDeltas) take(
 	case agent.ModelMessageEvent:
 		self.message++
 		if self.message == 1 && turn.EndTaskAfterMessageDelta != "" {
-			testUmwelt.taskEnded(endedSessionGoldenTask(turn.EndTaskAfterMessageDelta))
+			testUmwelt.onTaskEnd(endedSessionGoldenTask(turn.EndTaskAfterMessageDelta))
 		}
 		if self.message == turn.CancelAfterMessageDelta {
 			interruptWithStopKey()
@@ -20229,7 +20229,7 @@ func takeFirstSessionGoldenToolRequest(
 
 	if len(turn.QueueAfterToolRequest) > 0 && turn.CancelAfterQueueing {
 		for range len(turn.QueueAfterToolRequest) + 1 {
-			if testUmwelt.currentTurn.Cancelled() {
+			if testUmwelt.currentTurn.IsCancelled() {
 				break
 			}
 			interruptWithStopKey()
@@ -20244,7 +20244,7 @@ func takeFirstSessionGoldenToolRequest(
 	}
 
 	if turn.EndTaskAfterToolRequest != "" {
-		testUmwelt.taskEnded(endedSessionGoldenTask(turn.EndTaskAfterToolRequest))
+		testUmwelt.onTaskEnd(endedSessionGoldenTask(turn.EndTaskAfterToolRequest))
 	}
 
 	if turn.SettleTasksAfterToolRequest {
@@ -20262,7 +20262,7 @@ func takeFirstSessionGoldenToolRequest(
 }
 
 func sessionGoldenHostCommand(command string) agent.Event {
-	return hostcommand.RanEvent(hostcommand.Result{
+	return hostcommand.BuildRanEvent(hostcommand.Result{
 		Command: command,
 		Output:  " M cmd/oh/draw.go\n?? notes.txt\n",
 	})
@@ -20290,11 +20290,11 @@ func runQueuedSessionGoldenTurns(
 
 	var drawnTurns [][]TurnEvent
 
-	for testUmwelt.currentTurn.Running() {
+	for testUmwelt.currentTurn.IsRunning() {
 		var drawnTurnEvents []TurnEvent
-		for event := range testUmwelt.currentTurn.Events() {
+		for event := range testUmwelt.currentTurn.GetEvents() {
 			drawnTurnEvents = append(drawnTurnEvents, event)
-			testUmwelt.takeTurn(event)
+			testUmwelt.onTurn(event)
 			if observe != nil {
 				observe(event.Update)
 			}
@@ -20306,7 +20306,7 @@ func runQueuedSessionGoldenTurns(
 				toggleDuringModeTurn = ""
 			}
 		}
-		testUmwelt.finish()
+		testUmwelt.onTurnEnd()
 		drawnTurns = append(drawnTurns, drawnTurnEvents)
 	}
 
@@ -20348,7 +20348,7 @@ func canonicalSessionJournal(t *testing.T, directory string, name string) string
 	t.Helper()
 
 	var canonical bytes.Buffer
-	err := session.Records(directory, name, func(line session.Line) error {
+	err := session.VisitRecords(directory, name, func(line session.Line) error {
 		var event *agent.Event
 		if line.Event != nil {
 			canonicalEvent := *line.Event
@@ -20441,20 +20441,20 @@ type faultingConversationLog struct {
 	completionAttempts int
 }
 
-func (self *faultingConversationLog) Event(event agent.Event) error {
+func (self *faultingConversationLog) RecordEvent(event agent.Event) error {
 	self.eventAttempts++
 	if event.Kind == self.failedKind {
 		self.failedAttempts++
 		return errors.New("canonical write failed")
 	}
-	return self.SessionLogger.Event(event)
+	return self.SessionLogger.RecordEvent(event)
 }
 
-func (self *faultingConversationLog) Item(item json.RawMessage) error {
+func (self *faultingConversationLog) RecordItem(item json.RawMessage) error {
 	if self.itemFailure != nil {
 		return self.itemFailure
 	}
-	return self.SessionLogger.Item(item)
+	return self.SessionLogger.RecordItem(item)
 }
 
 func (self *faultingConversationLog) CompleteTurn(summary session.TurnSummary) error {
@@ -20476,7 +20476,7 @@ func newStorageFaultUmwelt(log SessionLogger, assistant *agent.Agent) *App {
 		agent:    assistant,
 		screen:   output.New(&bytes.Buffer{}),
 		recorder: record.New(log),
-		mode:     caps.NewMode(caps.All()),
+		mode:     caps.NewMode(caps.GetAll()),
 	}
 	testUmwelt.currentTurn = Turn{
 		painter: testUmwelt.newPainter(false),
@@ -20514,7 +20514,7 @@ func TestCanonicalEventWriteFailuresWarnWithoutRecursing(t *testing.T) {
 				t.Errorf("made %d event write attempts", log.eventAttempts)
 			}
 			if failedKind != agent.UserMessageEvent {
-				storedSession, err := store.Read(directory, innerLog.Name())
+				storedSession, err := store.Read(directory, innerLog.GetName())
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -20533,7 +20533,7 @@ func TestProviderItemWriteFailureWarnsAndLeavesCanonicalJournalReadable(t *testi
 		t.Fatal(err)
 	}
 	defer func() { _ = innerLog.Close() }()
-	if err := innerLog.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "start"}); err != nil {
+	if err := innerLog.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "start"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -20543,9 +20543,9 @@ func TestProviderItemWriteFailureWarnsAndLeavesCanonicalJournalReadable(t *testi
 		itemFailure:   errors.New("item write failed"),
 	}
 	testUmwelt := newStorageFaultUmwelt(log, agent.New("", provider, nil))
-	testUmwelt.finish()
+	testUmwelt.onTurnEnd()
 
-	storedSession, err := store.Read(directory, innerLog.Name())
+	storedSession, err := store.Read(directory, innerLog.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20561,8 +20561,8 @@ func TestProviderItemWriteFailureWarnsAndLeavesCanonicalJournalReadable(t *testi
 	if len(storedSession.Events) != 1 || storedSession.Events[0].Kind != agent.UserMessageEvent {
 		t.Errorf("unexpected canonical events: %+v", storedSession.Events)
 	}
-	if testUmwelt.feedback.Message().Status != agent.ErrorStatus || !strings.Contains(testUmwelt.feedback.Message().Text, "item write failed") {
-		t.Errorf("provider item failure was not retained as interface feedback: %+v", testUmwelt.feedback.Message())
+	if testUmwelt.feedback.GetMessage().Status != agent.ErrorStatus || !strings.Contains(testUmwelt.feedback.GetMessage().Text, "item write failed") {
+		t.Errorf("provider item failure was not retained as interface feedback: %+v", testUmwelt.feedback.GetMessage())
 	}
 }
 
@@ -20578,16 +20578,16 @@ func TestTurnCompletionIsStoredOnlyAfterProviderStateSucceeds(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer func() { _ = innerLog.Close() }()
-			if err := innerLog.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "start"}); err != nil {
+			if err := innerLog.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "start"}); err != nil {
 				t.Fatal(err)
 			}
 
 			provider := &fakeProvider{items: []json.RawMessage{json.RawMessage(`{"type":"message"}`)}}
 			log := &faultingConversationLog{SessionLogger: innerLog, completionFailure: completionFailure}
 			testUmwelt := newStorageFaultUmwelt(log, agent.New("", provider, nil))
-			testUmwelt.finish()
+			testUmwelt.onTurnEnd()
 
-			storedSession, err := store.Read(directory, innerLog.Name())
+			storedSession, err := store.Read(directory, innerLog.GetName())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -20615,7 +20615,7 @@ func TestAnInteractiveFrameShowsStorageWarningsOnceWithoutJournallingThem(t *tes
 		t.Fatal(err)
 	}
 	defer func() { _ = innerLog.Close() }()
-	if err := innerLog.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "start"}); err != nil {
+	if err := innerLog.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "start"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -20628,9 +20628,9 @@ func TestAnInteractiveFrameShowsStorageWarningsOnceWithoutJournallingThem(t *tes
 	}
 	testUmwelt := newStorageFaultUmwelt(log, agent.New("", quietProvider{}, nil))
 	inputLine := edit.NewInput(nil)
-	testUmwelt.drawAfterEvent(inputLine)
+	testUmwelt.onDraw(inputLine)
 
-	storedSession, err := store.Read(directory, innerLog.Name())
+	storedSession, err := store.Read(directory, innerLog.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20638,15 +20638,15 @@ func TestAnInteractiveFrameShowsStorageWarningsOnceWithoutJournallingThem(t *tes
 		t.Errorf("unexpected canonical events: %+v", storedSession.Events)
 	}
 	for _, want := range []string{"transcript append failed", "wire append failed"} {
-		if !strings.Contains(testUmwelt.feedback.Message().Text, want) {
-			t.Errorf("interface feedback omitted %q: %+v", want, testUmwelt.feedback.Message())
+		if !strings.Contains(testUmwelt.feedback.GetMessage().Text, want) {
+			t.Errorf("interface feedback omitted %q: %+v", want, testUmwelt.feedback.GetMessage())
 		}
 	}
 
 	testUmwelt.feedback.Clear(feedback.System)
-	testUmwelt.drawAfterEvent(inputLine)
+	testUmwelt.onDraw(inputLine)
 	if !testUmwelt.feedback.IsEmpty() {
-		t.Errorf("the next frame repeated a storage warning: %+v", testUmwelt.feedback.Message())
+		t.Errorf("the next frame repeated a storage warning: %+v", testUmwelt.feedback.GetMessage())
 	}
 }
 
@@ -20691,7 +20691,7 @@ func TestTheTimerRetainsTheModelTurnWhileTheUserTurnCountsUp(t *testing.T) {
 		Stream: testTimedTurnStream(false, finishedAt.Add(-time.Minute), finishedAt),
 	}}
 
-	got := umwelt.turnTiming()
+	got := umwelt.getTurnTiming()
 	want := turn.Timing{UserTurn: 69 * time.Second, ModelTurn: time.Minute}
 	if got.UserTurn.Round(time.Second) != want.UserTurn || got.ModelTurn != want.ModelTurn {
 		t.Errorf("got %+v, want %+v", got, want)
@@ -20706,7 +20706,7 @@ func TestTheTimerRetainsTheUserTurnWhileTheModelTurnCountsUp(t *testing.T) {
 		Timing:    turn.Timing{UserTurn: 3 * time.Minute},
 	})}}
 
-	got := umwelt.turnTiming()
+	got := umwelt.getTurnTiming()
 	want := turn.Timing{UserTurn: 3 * time.Minute, ModelTurn: 30 * time.Second}
 	if got.UserTurn != want.UserTurn || got.ModelTurn.Round(time.Second) != want.ModelTurn {
 		t.Errorf("got %+v, want %+v", got, want)
@@ -20716,7 +20716,7 @@ func TestTheTimerRetainsTheUserTurnWhileTheModelTurnCountsUp(t *testing.T) {
 func TestTheTimerCountsUpFromTheSessionBeforeTheFirstTurn(t *testing.T) {
 	umwelt := App{startedAt: time.Now().Add(-30 * time.Second)}
 
-	got := umwelt.turnTiming()
+	got := umwelt.getTurnTiming()
 	if got.UserTurn.Round(time.Second) != 30*time.Second || got.ModelTurn != 0 {
 		t.Errorf("got %+v, want a 30 second user turn", got)
 	}
@@ -20787,7 +20787,7 @@ func slowToolBuilder(name string) tool.Builder[fakeArgs] {
 		tool.Definition{
 			Name:        name,
 			Description: "",
-			Schema:      tool.Schema{tool.String("path", "file")},
+			Schema:      tool.Schema{tool.DeclareString("path", "file")},
 		},
 		func(args fakeArgs) tool.CallRendering {
 			return tool.CallRendering{Subject: args.Path, Qualifier: ""}
@@ -20796,7 +20796,7 @@ func slowToolBuilder(name string) tool.Builder[fakeArgs] {
 }
 
 func buildSlowTool(builder tool.Builder[fakeArgs]) tool.Tool {
-	return builder.Plain(func(context.Context, fakeArgs) (string, error) {
+	return builder.RunPlain(func(context.Context, fakeArgs) (string, error) {
 		time.Sleep(toolTakes)
 		return "one\ntwo\nthree", nil
 	})
@@ -20824,14 +20824,14 @@ func TestSpeedDialCyclesWhileItsEntryIsUntouched(t *testing.T) {
 
 	for _, want := range []string{"continue", "foo", "continue"} {
 		self.apply(inputLine, nil, tabKey)
-		if got := inputLine.Text(); got != want {
+		if got := inputLine.GetText(); got != want {
 			t.Errorf("got %q, want %q", got, want)
 		}
 	}
 
 	inputLine.Reset()
 	self.apply(inputLine, nil, tabKey)
-	if got := inputLine.Text(); got != "continue" {
+	if got := inputLine.GetText(); got != "continue" {
 		t.Errorf("a fresh input started at %q", got)
 	}
 }
@@ -20848,10 +20848,10 @@ func TestGoldenOrdinaryTabDrawsWhatItDrewBefore(t *testing.T) {
 			inputLine := edit.NewInput(history)
 			inputLine.SetText(initial)
 
-			self.screen.Line("conversation remains in scrollback")
+			self.screen.DrawLine("conversation remains in scrollback")
 			self.show(inputLine)
 			for _, keypress := range keypresses {
-				self.handleKeypressAndShowInput(inputLine, history, keypress)
+				self.onKey(inputLine, history, keypress)
 			}
 
 			return screenOutput.String()
@@ -20878,7 +20878,7 @@ func TestGoldenOrdinaryTabDrawsWhatItDrewBefore(t *testing.T) {
 	}
 
 	compareWithGolden(t, "ordinary-tab", ".ansi", passes)
-	compareWithGolden(t, "ordinary-tab", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "ordinary-tab", ".screen", showPasses(t, passes))
 }
 
 func pasteReport(status key.ClipboardStatus, mediaType string, payload []byte) key.Key {
@@ -20937,12 +20937,12 @@ func TestAPastedImageIsSavedAndItsPathInsertedAtTheCursor(t *testing.T) {
 		pasteEvent("image/png"),
 		pasteContent("image/png", []byte("\x89PNG")),
 	) {
-		self.handleKeypressAndShowInput(inputLine, nil, keypress)
+		self.onKey(inputLine, nil, keypress)
 	}
 
 	want := "look /state/sessions/tame-impala/drops/image-123.png now"
-	if inputLine.Text() != want {
-		t.Errorf("pasted input is %q, want %q", inputLine.Text(), want)
+	if inputLine.GetText() != want {
+		t.Errorf("pasted input is %q, want %q", inputLine.GetText(), want)
 	}
 	if savedType != "image/png" || string(savedData) != "\x89PNG" {
 		t.Errorf("saved %q of %q, want the pasted PNG", savedType, savedData)
@@ -20978,10 +20978,10 @@ func TestAPastedImagePathIsFollowedByASpaceUnlessWhitespaceFollowsIt(t *testing.
 				pasteEvent("image/png"),
 				pasteContent("image/png", []byte("\x89PNG")),
 			) {
-				self.handleKeypressAndShowInput(inputLine, nil, keypress)
+				self.onKey(inputLine, nil, keypress)
 			}
 
-			if got := inputLine.Text(); got != testCase.want {
+			if got := inputLine.GetText(); got != testCase.want {
 				t.Errorf("pasted input is %q, want %q", got, testCase.want)
 			}
 		})
@@ -20995,7 +20995,7 @@ func TestAPastedImageIsAskedForWithTheOneTimeTokenTheTerminalGave(t *testing.T) 
 
 	inputLine := edit.NewInput(nil)
 	for _, keypress := range pasteEvent("text/html image/png text/plain") {
-		self.handleKeypressAndShowInput(inputLine, nil, keypress)
+		self.onKey(inputLine, nil, keypress)
 	}
 
 	want := "\x1b]5522;type=read:pw=b25lLXRpbWUtdG9rZW4=:name=UGFzdGUgZXZlbnQ=;aW1hZ2UvcG5n\x1b\\"
@@ -21019,10 +21019,10 @@ func TestAPastedTextIsInsertedWithoutAskingToSaveAnything(t *testing.T) {
 		pasteEvent("text/plain"),
 		pasteContent("text/plain", []byte("    hello\n    world")),
 	) {
-		self.handleKeypressAndShowInput(inputLine, nil, keypress)
+		self.onKey(inputLine, nil, keypress)
 	}
 
-	if got, want := inputLine.Text(), "say hello\nworld"; got != want {
+	if got, want := inputLine.GetText(), "say hello\nworld"; got != want {
 		t.Errorf("pasted input is %q, want %q", got, want)
 	}
 }
@@ -21094,7 +21094,7 @@ func TestGoldenAPasteDrawsWhatItDrewBefore(t *testing.T) {
 	}
 
 	compareWithGolden(t, "paste", ".ansi", passes)
-	compareWithGolden(t, "paste", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "paste", ".screen", showPasses(t, passes))
 }
 
 func pasteEventStream(t *testing.T, typed string, save func(string, []byte) (string, error), keys []key.Key) string {
@@ -21109,11 +21109,11 @@ func pasteEventStream(t *testing.T, typed string, save func(string, []byte) (str
 	inputLine := edit.NewInput(history)
 	inputLine.SetText(typed)
 
-	self.screen.Line("conversation remains in scrollback")
+	self.screen.DrawLine("conversation remains in scrollback")
 	self.show(inputLine)
 
 	for _, keypress := range keys {
-		self.handleKeypressAndShowInput(inputLine, history, keypress)
+		self.onKey(inputLine, history, keypress)
 	}
 
 	return screenOutput.String()
@@ -21215,24 +21215,24 @@ func pasteStream(t *testing.T, text string, stage pasteStage) string {
 	history := edit.NewHistory("", historyLimit)
 	inputLine := edit.NewInput(history)
 
-	self.screen.Line("conversation remains in scrollback")
+	self.screen.DrawLine("conversation remains in scrollback")
 	self.show(inputLine)
 
 	if stage == pasteNotStarted {
 		return screenOutput.String()
 	}
 
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.PasteStart})
+	self.onKey(inputLine, history, key.Key{Code: key.PasteStart})
 	for _, value := range text {
 		if value == '\n' {
-			self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
+			self.onKey(inputLine, history, key.Key{Code: key.Enter})
 			continue
 		}
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: value})
+		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: value})
 	}
 
 	if stage == pasteFinished {
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.PasteEnd})
+		self.onKey(inputLine, history, key.Key{Code: key.PasteEnd})
 	}
 
 	return screenOutput.String()
@@ -21266,7 +21266,7 @@ func TestGoldenControlCDrawsWhatItDrewBefore(t *testing.T) {
 	}
 
 	compareWithGolden(t, "clearing", ".ansi", passes)
-	compareWithGolden(t, "clearing", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "clearing", ".screen", showPasses(t, passes))
 }
 
 func clearingStream(t *testing.T, written string, keypresses ...key.Key) string {
@@ -21279,15 +21279,15 @@ func clearingStream(t *testing.T, written string, keypresses ...key.Key) string 
 	history := edit.NewHistory("", historyLimit)
 	inputLine := edit.NewInput(history)
 
-	self.screen.Line("conversation remains in scrollback")
+	self.screen.DrawLine("conversation remains in scrollback")
 	self.show(inputLine)
 
 	for _, value := range written {
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: value})
+		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: value})
 	}
 
 	for _, keypress := range keypresses {
-		self.handleKeypressAndShowInput(inputLine, history, keypress)
+		self.onKey(inputLine, history, keypress)
 	}
 
 	return screenOutput.String()
@@ -21302,7 +21302,7 @@ func helpDuringReasoningFrames(t *testing.T) []string {
 	self.commands = fixtureCommandRegistry(t, slash.Command{
 		Name: "help",
 		Run: func(context slash.Context, _ slash.Arguments) error {
-			context.Notice("Commands:\n  /conf\n  /copy")
+			context.ShowNotice("Commands:\n  /conf\n  /copy")
 			return nil
 		},
 	})
@@ -21316,14 +21316,14 @@ func helpDuringReasoningFrames(t *testing.T) []string {
 	self.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelReasoningEvent, Text: "thinking about it"})
 	framesBeforeHelp := len(writer.frames)
 
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
+	self.onKey(inputLine, history, key.Key{Code: key.Enter})
 
 	frames := slices.Clone(writer.frames[framesBeforeHelp:])
 	self.currentTurn.painter.Close(dynamic.Cancelled)
 	return frames
 }
 
-func shownHelpDuringReasoningFrames(t *testing.T) string {
+func showHelpDuringReasoningFrames(t *testing.T) string {
 	t.Helper()
 
 	var shown strings.Builder
@@ -21354,12 +21354,12 @@ func shortRunningHelpFrames(t *testing.T) []string {
 	self := slashCommandFixture(t, caps.Read)
 	self.screen = output.NewTerminalOfSize(writer, replayColumns, shortLines)
 	for line := range shortLines {
-		self.screen.Line("earlier line " + strconv.Itoa(line+1))
+		self.screen.DrawLine("earlier line " + strconv.Itoa(line+1))
 	}
 	self.commands = fixtureCommandRegistry(t, slash.Command{
 		Name: "help",
 		Run: func(context slash.Context, _ slash.Arguments) error {
-			context.Notice("Commands:\n  /conf\n  /copy")
+			context.ShowNotice("Commands:\n  /conf\n  /copy")
 			return nil
 		},
 	})
@@ -21373,7 +21373,7 @@ func shortRunningHelpFrames(t *testing.T) []string {
 	self.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelReasoningEvent, Text: "thinking about it"})
 	framesBeforeHelp := len(writer.frames)
 
-	self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
+	self.onKey(inputLine, history, key.Key{Code: key.Enter})
 	self.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: "answer"})
 	self.show(inputLine)
 	self.currentTurn.painter.DrawDelta(agent.Delta{Kind: agent.ModelMessageEvent, Text: " grows"})
@@ -21386,7 +21386,7 @@ func shortRunningHelpFrames(t *testing.T) []string {
 	return frames
 }
 
-func shownShortRunningHelpFrames(t *testing.T) string {
+func showShortRunningHelpFrames(t *testing.T) string {
 	t.Helper()
 
 	var shown strings.Builder
@@ -21414,7 +21414,7 @@ func (self *scriptedUsageReporter) IsAvailable() bool {
 	return true
 }
 
-func (self *scriptedUsageReporter) UsageWindows(context.Context) ([]agent.UsageWindow, error) {
+func (self *scriptedUsageReporter) ReportUsageWindows(context.Context) ([]agent.UsageWindow, error) {
 	defer self.answered.Add(1)
 
 	if self.answered.Load() > 0 && self.report.thenErr != nil {
@@ -21486,7 +21486,7 @@ func goldenUsageFromCache(
 	cachePath := filepath.Join(t.TempDir(), "usage", "codex.json")
 
 	seeded := &scriptedUsageReporter{report: usageReport{windows: windows}}
-	if _, err := usage.Shared(seeded, cachePath, time.Hour, readClock).UsageWindows(t.Context()); err != nil {
+	if _, err := usage.Share(seeded, cachePath, time.Hour, readClock).ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
@@ -21519,8 +21519,8 @@ func goldenUsageUpdatedFromCache(t *testing.T, at time.Time) func() string {
 		Percent:  40,
 		ResetsAt: at.Add(150 * time.Minute),
 	}}}}
-	firstShared := usage.Shared(first, cachePath, usage.DefaultRefresh, readClock)
-	if _, err := firstShared.UsageWindows(t.Context()); err != nil {
+	firstShared := usage.Share(first, cachePath, usage.DefaultRefresh, readClock)
+	if _, err := firstShared.ReportUsageWindows(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 
@@ -21538,7 +21538,7 @@ func goldenUsageUpdatedFromCache(t *testing.T, at time.Time) func() string {
 	return func() string {
 		now.Store(at.Add(usage.DefaultRefresh).UnixNano())
 		first.report.windows[0].Percent = 60
-		if _, err := firstShared.UsageWindows(t.Context()); err != nil {
+		if _, err := firstShared.ReportUsageWindows(t.Context()); err != nil {
 			t.Fatal(err)
 		}
 
@@ -21616,7 +21616,7 @@ func TestEveryWayOfStoppingATurnSaysWhy(t *testing.T) {
 			ctx, cancel := context.WithCancelCause(t.Context())
 			cancel(cause)
 
-			if got := stop.Sentence(ctx); got != test.want {
+			if got := stop.GetSentence(ctx); got != test.want {
 				t.Errorf("got %q, want the turn stopped because %q", got, test.want)
 			}
 		})
@@ -21648,18 +21648,18 @@ func TestTheUmweltAsksForATitleOnlyOnceTheModelHasAnsweredWithoutGivingOne(t *te
 	backend := &notingProvider{}
 	self.agent = agent.New("", backend, []tool.Tool{title.New()})
 
-	if note := self.missingTitleNote().Text; note != "" {
+	if note := self.buildMissingTitleNote().Text; note != "" {
 		t.Errorf("expected the opening turn to be left alone, got %q", note)
 	}
-	if reminder := self.titleReminder(); !strings.Contains(reminder.Note.Text, title.Name) {
+	if reminder := self.buildTitleReminder(); !strings.Contains(reminder.Note.Text, title.Name) {
 		t.Errorf("expected the opening turn to be reminded after its first round, got %q", reminder.Note.Text)
 	}
 
 	self.recordedEvents = append(self.recordedEvents, agent.Event{Kind: agent.ModelMessageEvent, Text: "done"})
-	if note := self.missingTitleNote().Text; !strings.Contains(note, title.Name) {
+	if note := self.buildMissingTitleNote().Text; !strings.Contains(note, title.Name) {
 		t.Errorf("expected an unanswered session to be asked for a title, got %q", note)
 	}
-	if reminder := self.titleReminder(); reminder.Note.Text != "" {
+	if reminder := self.buildTitleReminder(); reminder.Note.Text != "" {
 		t.Errorf("expected a turn already asked for a title to be reminded no more, got %q", reminder.Note.Text)
 	}
 
@@ -21675,10 +21675,10 @@ func TestTheUmweltAsksForATitleOnlyOnceTheModelHasAnsweredWithoutGivingOne(t *te
 		Name:  agent.TitleStateKey,
 		State: json.RawMessage(`{"title":"fix the picker clipping"}`),
 	})
-	if note := self.missingTitleNote().Text; note != "" {
+	if note := self.buildMissingTitleNote().Text; note != "" {
 		t.Errorf("expected a titled session to be left alone, got %q", note)
 	}
-	if reminder := self.titleReminder(); reminder.Note.Text != "" {
+	if reminder := self.buildTitleReminder(); reminder.Note.Text != "" {
 		t.Errorf("expected a titled session to be reminded of nothing, got %q", reminder.Note.Text)
 	}
 }
@@ -21705,7 +21705,7 @@ func TestAStartedTurnRemindsAnUntitledSessionAfterItsFirstRoundOfCalls(t *testin
 	work := tool.Implement(
 		tool.Definition{Name: "work", Schema: tool.Schema{}},
 		func(struct{}) tool.CallRendering { return tool.CallRendering{} },
-	).Plain(func(context.Context, struct{}) (string, error) { return "done", nil })
+	).RunPlain(func(context.Context, struct{}) (string, error) { return "done", nil })
 	self.agent = agent.New("", backend, []tool.Tool{title.New(), work})
 
 	completeTurn(self)
@@ -21895,7 +21895,7 @@ func TestAnOpeningTurnTitledBeforeAnyAnswerIsRemindedOfNothing(t *testing.T) {
 		State: json.RawMessage(`{"title":"fix the picker clipping"}`),
 	})
 
-	if reminder := self.titleReminder(); reminder.Note.Text != "" {
+	if reminder := self.buildTitleReminder(); reminder.Note.Text != "" {
 		t.Errorf("expected a titled session to be reminded of nothing, got %q", reminder.Note.Text)
 	}
 }
@@ -21905,13 +21905,13 @@ func TestASessionWithoutTheTitleToolIsNeverAskedForATitle(t *testing.T) {
 	self := testConversation(t, &screenOutput)
 	self.agent = agent.NewWithEnabledTools("", quietProvider{}, []tool.Tool{title.New()}, nil)
 
-	if reminder := self.titleReminder(); reminder.Note.Text != "" {
+	if reminder := self.buildTitleReminder(); reminder.Note.Text != "" {
 		t.Errorf("expected a session that cannot title itself to be reminded of nothing, got %q", reminder.Note.Text)
 	}
 
 	self.recordedEvents = append(self.recordedEvents, agent.Event{Kind: agent.ModelMessageEvent, Text: "done"})
 
-	if note := self.missingTitleNote().Text; note != "" {
+	if note := self.buildMissingTitleNote().Text; note != "" {
 		t.Errorf("expected a session that cannot title itself to be left alone, got %q", note)
 	}
 }
@@ -21958,11 +21958,11 @@ func TestGoldenRecoveringAnAbandonedTurnExplainsWhyItStopped(t *testing.T) {
 				Events: []agent.Event{
 					{Kind: agent.UserMessageEvent, Text: "finish the implementation"},
 					{Kind: agent.ModelReasoningEvent, Text: "Checking the remaining tests"},
-					interrupt.Event(interrupt.ProcessExit),
+					interrupt.BuildEvent(interrupt.ProcessExit),
 				},
 				HasAbandonedTurn: true,
 			})
-			return shown(t, screenOutput.String(), replayColumns)
+			return show(t, screenOutput.String(), replayColumns)
 		},
 	})
 }
@@ -21980,19 +21980,19 @@ func TestGoldenRecoveringAnAbandonedTurnRebuildsAMissingTranscript(t *testing.T)
 				if err != nil {
 					t.Fatal(err)
 				}
-				if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "completed message"}); err != nil {
+				if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "completed message"}); err != nil {
 					t.Fatal(err)
 				}
 				if err := writer.CompleteTurn(session.TurnSummary{}); err != nil {
 					t.Fatal(err)
 				}
-				if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished message"}); err != nil {
+				if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "unfinished message"}); err != nil {
 					t.Fatal(err)
 				}
-				if err := writer.Event(agent.Event{Kind: agent.ModelReasoningEvent, Text: "Partial reasoning"}); err != nil {
+				if err := writer.RecordEvent(agent.Event{Kind: agent.ModelReasoningEvent, Text: "Partial reasoning"}); err != nil {
 					t.Fatal(err)
 				}
-				name := writer.Name()
+				name := writer.GetName()
 				if err := writer.Close(); err != nil {
 					t.Fatal(err)
 				}
@@ -22086,12 +22086,12 @@ func TestGoldenTheAppWritesAndResumesASessionOnItsOwn(t *testing.T) {
 		agent:    agent.New(sessionGoldenSystemPrompt, &plainTurnProvider{}, nil),
 		screen:   output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines),
 		recorder: record.New(log),
-		mode:     caps.NewMode(caps.All()),
+		mode:     caps.NewMode(caps.GetAll()),
 	}
 
 	self.begin("say something", func() {})
 
-	sessionName := log.Name()
+	sessionName := log.GetName()
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -22129,7 +22129,7 @@ func TestAPrintedAppAnswersThroughItsOwnStartingPath(t *testing.T) {
 		agent:    agent.New(sessionGoldenSystemPrompt, &plainTurnProvider{}, nil),
 		screen:   output.NewTerminalOfSize(&screenOutput, replayColumns, replayLines).AppendOnly(),
 		recorder: record.New(log),
-		mode:     caps.NewMode(caps.All()),
+		mode:     caps.NewMode(caps.GetAll()),
 		runMode:  runMode{isPrinting: true},
 	}
 
@@ -22137,7 +22137,7 @@ func TestAPrintedAppAnswersThroughItsOwnStartingPath(t *testing.T) {
 
 	requireNothingWasDrawnOver(t, screenOutput.String())
 
-	drawn := style.Plain(screenOutput.String())
+	drawn := style.Strip(screenOutput.String())
 	if !strings.Contains(drawn, "say something") || !strings.Contains(drawn, "Said it.") {
 		t.Errorf("a headless session drew %q", drawn)
 	}
@@ -22154,7 +22154,7 @@ func resumeAppPlainTurn(t *testing.T, directory string, sessionName string) {
 		t.Fatal(err)
 	}
 
-	resumedCaps, err := sessions.OpeningCaps(caps.All(), false, storedSession, false)
+	resumedCaps, err := sessions.ResolveOpeningCaps(caps.GetAll(), false, storedSession, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -22210,7 +22210,7 @@ func TestTheStartupUsageProbeLeavesNoSessionBehind(t *testing.T) {
 		t.Fatal(err)
 	}
 	client.UsageURL = server.URL
-	client.ObserveHTTP(log.Observer())
+	client.ObserveHTTP(log.GetObserver())
 
 	cachePath := filepath.Join(t.TempDir(), "usage", "opencode-go.json")
 	built, err := subUsage.New(subUsage.Settings{
@@ -22473,21 +22473,21 @@ func TestAModeChangeIsNotLostWhenItsQueuedTurnIsDropped(t *testing.T) {
 
 	takeTestTurn := func(message string) {
 		self.start(message)
-		for report := range self.currentTurn.Events() {
-			self.takeTurn(report)
+		for report := range self.currentTurn.GetEvents() {
+			self.onTurn(report)
 		}
-		self.finish()
+		self.onTurnEnd()
 	}
 
 	self.start("first")
 	self.toggleCap(caps.Write)
 	self.cancelTurn(interrupt.Escape)
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Fatal("expected the dropped mode change to have started no turn of its own")
 	}
 
@@ -22518,11 +22518,11 @@ func TestAModeChangeIsNotLostWhenAMessageReplacesItsTurn(t *testing.T) {
 	self.toggleCap(caps.Write)
 	self.replaceTurn("second")
 
-	for self.currentTurn.Running() {
-		for report := range self.currentTurn.Events() {
-			self.takeTurn(report)
+	for self.currentTurn.IsRunning() {
+		for report := range self.currentTurn.GetEvents() {
+			self.onTurn(report)
 		}
-		self.finish()
+		self.onTurnEnd()
 	}
 
 	if said := countModeNotes(provider.messages, nowReadOnlyNote); said != 1 {
@@ -22709,7 +22709,7 @@ func TestAnEndedTaskTellsTheModelWhatItPrintedWithoutBeingAsked(t *testing.T) {
 	self := testConversation(t, &screenOutput)
 	self.mode = caps.NewMode(caps.Read)
 
-	self.taskEnded(endedTaskConclusion())
+	self.onTaskEnd(endedTaskConclusion())
 
 	notices := self.pendingNotices.notices()
 	if len(notices) != 1 {
@@ -22733,9 +22733,9 @@ func TestAnEndedTaskWaitsForSomeoneToSpeakWhereNobodyIsListening(t *testing.T) {
 	self := testConversation(t, &screenOutput)
 	completeTurn(self)
 
-	self.taskEnded(endedTaskConclusion())
+	self.onTaskEnd(endedTaskConclusion())
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Error("a printed conversation woke itself, want it waiting until someone speaks")
 	}
 
@@ -22751,8 +22751,8 @@ func TestAPendingNoticeIsMarkedSubmittedThoughTheUmweltDrewBesideIt(t *testing.T
 	self := testConversation(t, &screenOutput)
 	completeTurn(self)
 
-	self.taskEnded(endedTaskConclusion())
-	self.screen.Line("the umwelt said something")
+	self.onTaskEnd(endedTaskConclusion())
+	self.screen.DrawLine("the umwelt said something")
 	self.settleAccess()
 	self.screen.End()
 
@@ -22771,7 +22771,7 @@ func TestASentQueueDrawsATaskAsItsRowBesideTheOtherNotices(t *testing.T) {
 	completeTurn(self)
 
 	self.toggleCap(caps.Git)
-	self.taskEnded(endedTaskConclusion())
+	self.onTaskEnd(endedTaskConclusion())
 	self.settleAccess()
 	self.screen.End()
 
@@ -22840,12 +22840,12 @@ func roomyTallTurn(t *testing.T, screenOutput *bytes.Buffer) (*App, *edit.Input)
 }
 
 func noticesDrawnBesideAnOpenBlock(self *App) map[string]func() {
-	forwards, _ := portgrant.ForwardChangeEvent("127.9.9.9", 8080, []portgrant.Route{{Port: 8080}})
+	forwards, _ := portgrant.BuildForwardChangeEvent("127.9.9.9", 8080, []portgrant.Route{{Port: 8080}})
 
 	return map[string]func(){
-		"an ended task": func() { self.taskEnded(endedTaskConclusion()) },
+		"an ended task": func() { self.onTaskEnd(endedTaskConclusion()) },
 		"a host command": func() {
-			self.hostCommandRan(hostcommand.RanEvent(hostcommand.Result{Command: "git status", Output: " M a\n"}))
+			self.reportHostCommand(hostcommand.BuildRanEvent(hostcommand.Result{Command: "git status", Output: " M a\n"}))
 		},
 		"a forwarded port": func() { self.notify(forwards) },
 	}
@@ -22882,16 +22882,16 @@ func TestAnEndedTaskWakesTheConversationWithATurnOfItsOwn(t *testing.T) {
 	self.tasksDoWake = true
 	completeTurn(self)
 
-	self.taskEnded(endedTaskConclusion())
+	self.onTaskEnd(endedTaskConclusion())
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("the ended task left the conversation asleep, want a turn of its own")
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	messages := submittedTexts(self.recordedEvents)
 	if len(messages) == 0 || !strings.Contains(messages[len(messages)-1], "build") {
@@ -22923,9 +22923,9 @@ func TestAHostCommandWaitsForDoubleEnter(t *testing.T) {
 	self.agent = agent.New("", provider, nil)
 	completeTurn(self)
 
-	self.hostCommandRan(hostCommandRun())
+	self.reportHostCommand(hostCommandRun())
 
-	if self.currentTurn.Running() {
+	if self.currentTurn.IsRunning() {
 		t.Fatal("the command started a turn, want it left for double-enter")
 	}
 	if len(self.pendingNotices.items) != 1 || len(self.settledNotes) != 0 {
@@ -22942,7 +22942,7 @@ func TestAHostCommandWaitsForDoubleEnter(t *testing.T) {
 
 	history := edit.NewHistory("", historyLimit)
 	self.continueOrFlush(edit.NewInput(history), history)
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("double-enter did not start a turn for the pending command")
 	}
 	if len(self.pendingNotices.items) != 0 {
@@ -22954,10 +22954,10 @@ func TestAHostCommandWaitsForDoubleEnter(t *testing.T) {
 		t.Errorf("got messages %q, want double-enter to send the command", provider.messages)
 	}
 
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 }
 
 func TestAHostCommandStartsATurnWhenTheExperimentIsEnabled(t *testing.T) {
@@ -22970,15 +22970,15 @@ func TestAHostCommandStartsATurnWhenTheExperimentIsEnabled(t *testing.T) {
 	})
 	completeTurn(self)
 
-	self.hostCommandRan(hostCommandRun())
+	self.reportHostCommand(hostCommandRun())
 
-	if !self.currentTurn.Running() {
+	if !self.currentTurn.IsRunning() {
 		t.Fatal("the command left the conversation idle, want the experiment to start a turn")
 	}
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
-	self.finish()
+	self.onTurnEnd()
 
 	if !slices.ContainsFunc(provider.messages, func(message string) bool {
 		return strings.Contains(message, "git status --short")
@@ -23001,7 +23001,7 @@ func TestAHostCommandRunDuringATurnJoinsItRatherThanStartingAnother(t *testing.T
 		Stream:  testTurnStream(nil, func(error) {}, turn.State{Running: true}),
 	}
 
-	self.hostCommandRan(hostCommandRun())
+	self.reportHostCommand(hostCommandRun())
 
 	if len(self.pendingNotices.items) != 0 {
 		t.Errorf("got pending notices %+v, want the running turn to have taken it", self.pendingNotices.items)
@@ -23016,13 +23016,13 @@ func TestAHostCommandRunDuringATurnJoinsItRatherThanStartingAnother(t *testing.T
 }
 
 func TestAHostCommandsOutputIsCappedTheWayAToolCallIs(t *testing.T) {
-	limitedOutput := truncate.Output(
+	limitedOutput := truncate.TruncateOutput(
 		strings.Repeat("every line of a very talkative command\n", 200),
 		truncate.NewLimit(1024),
 		nil,
 	)
 
-	notice, isSaid := hostcommand.Notice(hostcommand.RanEvent(hostcommand.Result{
+	notice, isSaid := hostcommand.FormatNotice(hostcommand.BuildRanEvent(hostcommand.Result{
 		Command: "find /",
 		Output:  limitedOutput,
 	}))
@@ -23035,7 +23035,7 @@ func TestAHostCommandsOutputIsCappedTheWayAToolCallIs(t *testing.T) {
 }
 
 func hostCommandRun() agent.Event {
-	return hostcommand.RanEvent(hostcommand.Result{
+	return hostcommand.BuildRanEvent(hostcommand.Result{
 		Command: "git status --short",
 		Output:  " M README.md\n?? notes.txt\n",
 	})
@@ -23065,7 +23065,7 @@ func TestGoldenHostCommandNoticesMatchGolden(t *testing.T) {
 	const tallCommandLines = shortLines + 2
 	tallCommand := func(isSent bool) func() string {
 		return drawnAtLines(tallCommandLines, isSent, func(self *App) {
-			self.screen.DrawLinkedAnswer(width.HardRows([]string{"Previous answer."}))
+			self.screen.DrawLinkedAnswer(width.BuildHardRows([]string{"Previous answer."}))
 			self.screen.Seal()
 
 			history := edit.NewHistory("", historyLimit)
@@ -23077,7 +23077,7 @@ func TestGoldenHostCommandNoticesMatchGolden(t *testing.T) {
 			for line := 1; line <= shortLines*2; line++ {
 				fmt.Fprintf(&commandOutput, "line %d\n", line)
 			}
-			self.hostCommandRan(hostcommand.RanEvent(hostcommand.Result{
+			self.reportHostCommand(hostcommand.BuildRanEvent(hostcommand.Result{
 				Command: "print-many-lines",
 				Output:  commandOutput.String(),
 			}))
@@ -23089,7 +23089,7 @@ func TestGoldenHostCommandNoticesMatchGolden(t *testing.T) {
 	}
 
 	interruptedCommand := func() agent.Event {
-		return hostcommand.RanEvent(hostcommand.Result{
+		return hostcommand.BuildRanEvent(hostcommand.Result{
 			Command:         "git push",
 			Output:          "Enumerating objects: 5, done.\n",
 			StoppedAfter:    4 * time.Second,
@@ -23098,12 +23098,12 @@ func TestGoldenHostCommandNoticesMatchGolden(t *testing.T) {
 	}
 	passes := map[string]func() string{
 		"completed and waiting for double-enter": drawnStandingAt(func(self *App) {
-			self.hostCommandRan(hostCommandRun())
+			self.reportHostCommand(hostCommandRun())
 		}),
 		"completed and sent by double-enter": drawnAt(func(self *App) {
 			history := edit.NewHistory("", historyLimit)
 			inputLine := edit.NewInput(history)
-			self.hostCommandRan(hostCommandRun())
+			self.reportHostCommand(hostCommandRun())
 			self.continueOrFlush(inputLine, history)
 			self.show(inputLine)
 		}),
@@ -23111,62 +23111,62 @@ func TestGoldenHostCommandNoticesMatchGolden(t *testing.T) {
 			self.experimental = experimental.New(map[string]any{
 				string(experimental.CommandStartsTurn): true,
 			})
-			self.hostCommandRan(hostCommandRun())
-			for report := range self.currentTurn.Events() {
-				self.takeTurn(report)
+			self.reportHostCommand(hostCommandRun())
+			for report := range self.currentTurn.GetEvents() {
+				self.onTurn(report)
 			}
-			self.finish()
+			self.onTurnEnd()
 		}),
 		"completed during a running turn": drawnAt(func(self *App) {
 			self.currentTurn = Turn{Stream: testRunningTurnStream(), painter: self.newPainter(true)}
-			self.hostCommandRan(hostCommandRun())
+			self.reportHostCommand(hostCommandRun())
 		}),
 		"completed as an experimental turn finished": drawnAt(func(self *App) {
 			self.experimental = experimental.New(map[string]any{
 				string(experimental.CommandStartsTurn): true,
 			})
 			self.start("check the working tree")
-			for report := range self.currentTurn.Events() {
-				self.takeTurn(report)
+			for report := range self.currentTurn.GetEvents() {
+				self.onTurn(report)
 			}
-			self.hostCommandRan(hostCommandRun())
-			self.finish()
-			if !self.currentTurn.Running() {
+			self.reportHostCommand(hostCommandRun())
+			self.onTurnEnd()
+			if !self.currentTurn.IsRunning() {
 				t.Fatal("the completed command did not wake a turn after the previous turn finished")
 			}
-			for report := range self.currentTurn.Events() {
-				self.takeTurn(report)
+			for report := range self.currentTurn.GetEvents() {
+				self.onTurn(report)
 			}
-			self.finish()
+			self.onTurnEnd()
 		}),
 		"stopped in the next turn": drawnAt(func(self *App) {
 			history := edit.NewHistory("", historyLimit)
-			self.hostCommandRan(hostCommandRun())
+			self.reportHostCommand(hostCommandRun())
 			self.continueOrFlush(edit.NewInput(history), history)
-			self.currentTurn.painter.DrawEvent(interrupt.Event(interrupt.ControlD))
+			self.currentTurn.painter.DrawEvent(interrupt.BuildEvent(interrupt.ControlD))
 		}),
 		"printed nothing": drawnAt(func(self *App) {
-			self.notify(hostcommand.RanEvent(hostcommand.Result{Command: "touch notes.txt"}))
+			self.notify(hostcommand.BuildRanEvent(hostcommand.Result{Command: "touch notes.txt"}))
 		}),
 		"exited with a failure": drawnAt(func(self *App) {
-			self.notify(hostcommand.RanEvent(hostcommand.Result{
+			self.notify(hostcommand.BuildRanEvent(hostcommand.Result{
 				Command:  "git push",
 				Output:   "error: failed to push some refs\n",
 				ExitCode: 1,
 			}))
 		}),
 		"stopped at its limit": drawnAt(func(self *App) {
-			self.notify(hostcommand.RanEvent(hostcommand.Result{
+			self.notify(hostcommand.BuildRanEvent(hostcommand.Result{
 				Command:      "sleep 600",
 				StoppedAfter: 30 * time.Second,
 			}))
 		}),
 		"interrupted and waiting for the next turn": drawnStandingAt(func(self *App) {
-			self.hostCommandRan(interruptedCommand())
+			self.reportHostCommand(interruptedCommand())
 		}),
 		"interrupted and sent into the next turn": drawnAt(func(self *App) {
 			history := edit.NewHistory("", historyLimit)
-			self.hostCommandRan(interruptedCommand())
+			self.reportHostCommand(interruptedCommand())
 			self.continueOrFlush(edit.NewInput(history), history)
 		}),
 	}
@@ -23184,12 +23184,12 @@ func TestGoldenHostCommandNoticesMatchGolden(t *testing.T) {
 	passes["completed taller than the terminal and sent"] = func() string { return tallSent }
 
 	compareWithGolden(t, "host-command", ".ansi", passes)
-	screenPasses := shownPasses(t, passes)
+	screenPasses := showPasses(t, passes)
 	screenPasses["completed taller than the terminal and pending"] = func() string {
-		return shownInLines(t, tallPending, tallCommandLines)
+		return showInLines(t, tallPending, tallCommandLines)
 	}
 	screenPasses["completed taller than the terminal and sent"] = func() string {
-		return shownInLines(t, tallSent, tallCommandLines)
+		return showInLines(t, tallSent, tallCommandLines)
 	}
 	compareWithGolden(t, "host-command", ".screen", screenPasses)
 }
@@ -23217,14 +23217,14 @@ func TestGoldenADoubleReturnFlushesPendingNoticesWithoutTheNudge(t *testing.T) {
 
 			for _, delay := range delays {
 				currentTime = currentTime.Add(delay)
-				self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
+				self.onKey(inputLine, history, key.Key{Code: key.Enter})
 			}
 
-			if self.currentTurn.Running() {
-				for report := range self.currentTurn.Events() {
-					self.takeTurn(report)
+			if self.currentTurn.IsRunning() {
+				for report := range self.currentTurn.GetEvents() {
+					self.onTurn(report)
 				}
-				self.finish()
+				self.onTurnEnd()
 			}
 
 			self.show(inputLine)
@@ -23241,7 +23241,7 @@ func TestGoldenADoubleReturnFlushesPendingNoticesWithoutTheNudge(t *testing.T) {
 		self.tasks = tasks.New(t.Context())
 		t.Cleanup(self.tasks.Close)
 		self.restoreTasks([]agent.Event{
-			taskrecord.ListingEvent([]tasks.Snapshot{{ID: "docs", ToolName: "bash", Run: 1, State: tasks.Running}}),
+			taskrecord.BuildListingEvent([]tasks.Snapshot{{ID: "docs", ToolName: "bash", Run: 1, State: tasks.Running}}),
 		})
 		self.refreshPendingMessages()
 	}
@@ -23257,18 +23257,18 @@ func TestGoldenADoubleReturnFlushesPendingNoticesWithoutTheNudge(t *testing.T) {
 	}
 	restoreAMessage := func(self *App) {
 		self.children.directory = t.TempDir()
-		self.recordedEvents = append(self.recordedEvents, subagentrecord.ReceivedEvent("tame-adder", "Halfway there."))
+		self.recordedEvents = append(self.recordedEvents, subagentrecord.BuildReceivedEvent("tame-adder", "Halfway there."))
 		self.restoreChildren(self.recordedEvents)
 		self.refreshPendingMessages()
 	}
 	endOneTask := func(self *App) {
-		self.taskEnded(tasks.Conclusion{
+		self.onTaskEnd(tasks.Conclusion{
 			Snapshot: tasks.Snapshot{ID: "build", ToolName: "bash", Run: 1, State: tasks.Failed},
 			IsFinal:  true,
 		})
 	}
 	endOneTaskWithIntent := func(self *App) {
-		self.taskEnded(tasks.Conclusion{
+		self.onTaskEnd(tasks.Conclusion{
 			Snapshot: tasks.Snapshot{
 				Invocation: &tasks.Invocation{Arguments: `{"command":"go build ./...","intent":"Building every package once more"}`},
 				ID:         "build",
@@ -23316,7 +23316,7 @@ func TestGoldenADoubleReturnFlushesPendingNoticesWithoutTheNudge(t *testing.T) {
 	}
 
 	compareWithGolden(t, "pending-notices", ".ansi", passes)
-	compareWithGolden(t, "pending-notices", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "pending-notices", ".screen", showPasses(t, passes))
 }
 
 func TestAnEndedTasksOutputIsCappedTheWayAToolCallIs(t *testing.T) {
@@ -23328,7 +23328,7 @@ func TestAnEndedTasksOutputIsCappedTheWayAToolCallIs(t *testing.T) {
 		toolOutputLimit: truncate.NewLimit(1024),
 	}
 
-	self.taskEnded(tasks.Conclusion{
+	self.onTaskEnd(tasks.Conclusion{
 		Snapshot: tasks.Snapshot{ID: "build", ToolName: "bash", Run: 1, State: tasks.Done, Output: strings.Repeat("every line of a very talkative task\n", 200)},
 		IsFinal:  true,
 	})
@@ -23368,7 +23368,7 @@ func TestTheModelIsToldAboutTheTasksAWithdrawalStopped(t *testing.T) {
 	self.toggleCap(caps.Write)
 	self.settleAccess()
 
-	note := noteTexts(self.prelude())
+	note := noteTexts(self.buildPrelude())
 	change := strings.Index(note, "The workspace is now read-only")
 	stop := strings.Index(note, "Task `web` stopped")
 	if change < 0 || stop < 0 {
@@ -23386,10 +23386,10 @@ func TestTheModelIsToldAboutAStoppedTaskEvenWhenTheCapabilityComesBack(t *testin
 	self.toggleCap(caps.Write)
 	self.settleAccess()
 
-	if note := noteTexts(self.prelude()); !strings.Contains(note, "Task `web` stopped") {
+	if note := noteTexts(self.buildPrelude()); !strings.Contains(note, "Task `web` stopped") {
 		t.Errorf("got note %q, want the task the withdrawal stopped", note)
 	}
-	if note := noteTexts(self.prelude()); note != "" {
+	if note := noteTexts(self.buildPrelude()); note != "" {
 		t.Errorf("got note %q, want the stop told once", note)
 	}
 }
@@ -23412,7 +23412,7 @@ func TestAStoppedTaskIsToldWhenThePathItHeldIsRevoked(t *testing.T) {
 	self.stopTasksHoldingPath("/workspace")
 	self.settleAccess()
 
-	if note := noteTexts(self.prelude()); !strings.Contains(note, "Task `web` stopped") {
+	if note := noteTexts(self.buildPrelude()); !strings.Contains(note, "Task `web` stopped") {
 		t.Errorf("got note %q, want the task the revoked path stopped", note)
 	}
 }
@@ -23439,7 +23439,7 @@ func TestATaskStoppedByAnotherCapabilityHoldsNothingBack(t *testing.T) {
 	}
 
 	self.toggleCap(caps.Write)
-	self.pendingNotices.add(caps.TaskStopEvent("web", caps.Shell))
+	self.pendingNotices.add(caps.BuildTaskStopEvent("web", caps.Shell))
 	self.toggleCap(caps.Write)
 
 	notices := self.pendingNotices.notices()
@@ -23491,7 +23491,7 @@ func TestAModeChangeThatStoppedNothingIsStillTakenBack(t *testing.T) {
 	}
 }
 
-func drawnPNGFor(t *testing.T, width int, height int) []byte {
+func drawPNGFor(t *testing.T, width int, height int) []byte {
 	t.Helper()
 
 	picture := image.NewRGBA(image.Rect(0, 0, width, height))
@@ -23549,7 +23549,7 @@ func writeAnswerPicture(t *testing.T, directory string, name string, pictureWidt
 	t.Helper()
 
 	path := filepath.Join(directory, name)
-	if err := os.WriteFile(path, drawnPNGFor(t, pictureWidth, pictureHeight), 0o600); err != nil {
+	if err := os.WriteFile(path, drawPNGFor(t, pictureWidth, pictureHeight), 0o600); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -23757,7 +23757,7 @@ func TestARedrawDrawsAPictureTheTerminalHoldsWithoutSendingItAgain(t *testing.T)
 		t.Fatal("the replay never sent the picture")
 	}
 	if strings.Contains(redrawn, "\x1b_G") {
-		t.Errorf("the redraw spoke to the terminal about pictures again:\n%s", strutil.VisibleEscapes(redrawn))
+		t.Errorf("the redraw spoke to the terminal about pictures again:\n%s", strutil.ShowEscapes(redrawn))
 	}
 
 	replayedColour := pictureColour.FindString(replayed)
@@ -23851,7 +23851,7 @@ func TestGoldenAPictureIsDrawnUnderTheCallThatReadIt(t *testing.T) {
 	}
 
 	compareWithGolden(t, "pictures", ".ansi", passes)
-	compareWithGolden(t, "pictures", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "pictures", ".screen", showPasses(t, passes))
 }
 
 func TestAnAllowedPermissionAsksNobody(t *testing.T) {
@@ -23860,7 +23860,7 @@ func TestAnAllowedPermissionAsksNobody(t *testing.T) {
 	defer closeBroker()
 
 	go func() {
-		<-broker.Changes()
+		<-broker.GetChanges()
 		t.Error("an allowed permission asked anyway")
 	}()
 
@@ -23913,8 +23913,8 @@ func TestEveryPermissionRefusalSaysTheUserDeniedIt(t *testing.T) {
 			defer closeBroker()
 
 			go func() {
-				<-broker.Changes()
-				broker.Current().Choose(approval.Deny)
+				<-broker.GetChanges()
+				broker.GetCurrent().Choose(approval.Deny)
 			}()
 
 			err := test.ask(broker)
@@ -23930,10 +23930,10 @@ func TestEveryPermissionRefusalSaysTheUserDeniedIt(t *testing.T) {
 
 func TestYoloDropsDeniedPathsForEveryTool(t *testing.T) {
 	configured := shell.Paths{Deny: []string{"/secrets/key"}}
-	if got := sandboxPathsForMode(configured, true); len(got.Deny) != 0 {
+	if got := resolveSandboxPaths(configured, true); len(got.Deny) != 0 {
 		t.Errorf("yolo kept denied paths %v", got.Deny)
 	}
-	if got := sandboxPathsForMode(configured, false); !slices.Equal(got.Deny, configured.Deny) {
+	if got := resolveSandboxPaths(configured, false); !slices.Equal(got.Deny, configured.Deny) {
 		t.Errorf("confined mode changed denied paths from %v to %v", configured.Deny, got.Deny)
 	}
 	if !slices.Equal(configured.Deny, []string{"/secrets/key"}) {
@@ -23942,7 +23942,7 @@ func TestYoloDropsDeniedPathsForEveryTool(t *testing.T) {
 }
 
 func TestASimulationRunsWithNoSandboxAndNothingThatCouldUseOne(t *testing.T) {
-	options := cli.Options{Caps: caps.All()}
+	options := cli.Options{Caps: caps.GetAll()}
 	applySimulationOptions(&options)
 
 	if !options.Yolo {
@@ -23961,12 +23961,12 @@ func TestASimulationRunsWithNoSandboxAndNothingThatCouldUseOne(t *testing.T) {
 
 func TestASimulationDrawsNoHazard(t *testing.T) {
 	simulated := &App{runMode: runMode{isYolo: true, isSimulated: true}}
-	if got := simulated.ruleStyle()("│"); got != style.Rule("│") {
+	if got := simulated.chooseRuleStyle()("│"); got != style.Rule("│") {
 		t.Errorf("a simulation drew its rule as %q, want the ordinary rule", got)
 	}
 
 	unconfined := &App{runMode: runMode{isYolo: true}}
-	if got := unconfined.ruleStyle()("│"); got != style.Hazard("│") {
+	if got := unconfined.chooseRuleStyle()("│"); got != style.Hazard("│") {
 		t.Errorf("an unconfined conversation drew its rule as %q, want the hazard rule", got)
 	}
 }
@@ -24033,7 +24033,7 @@ parameters = [
 	session.requireShown("weather London 2")
 	session.quit()
 
-	requests := endpoint.Requests()
+	requests := endpoint.GetRequests()
 	if len(requests) < 2 {
 		t.Fatalf("the endpoint saw %d requests", len(requests))
 	}
@@ -24115,7 +24115,7 @@ func TestDrawPlaysItsFramesInTheSidePanelAndAResumeKeepsThem(t *testing.T) {
 	session.requireShown("Playing three frames draw Reel")
 	session.requireShown("── Reel ─────────────────── 3 / 3 ──╮")
 	session.quit()
-	if tools := endpoint.Requests()[0].Tools; !slices.Contains(tools, "draw") {
+	if tools := endpoint.GetRequests()[0].Tools; !slices.Contains(tools, "draw") {
 		t.Errorf("draw was not offered: %q", tools)
 	}
 
@@ -24186,7 +24186,7 @@ func TestDrawIsNotOfferedUnlessTheConfigEnablesIt(t *testing.T) {
 	session := rig.start("--yolo", "-m", "opencode-go/fake", "show me")
 	session.waitFor("Nothing to draw.")
 	session.quit()
-	if tools := endpoint.Requests()[0].Tools; slices.Contains(tools, "draw") {
+	if tools := endpoint.GetRequests()[0].Tools; slices.Contains(tools, "draw") {
 		t.Errorf("draw was offered: %q", tools)
 	}
 }
@@ -24198,7 +24198,7 @@ func TestAHeadlessSessionOffersNoDeclaredTool(t *testing.T) {
 	server := httptest.NewServer(endpoint)
 	t.Cleanup(server.Close)
 
-	address := endpoint.Addresses(server.URL)[sim.Messages]
+	address := endpoint.ListAddresses(server.URL)[sim.Messages]
 	environment := append(testBinaryEnvironment(t, t.TempDir()), backend.EndpointVariable+"="+address)
 	writeDeclaredToolConfig(t, environment, `[tool.weather]
 description = "report the weather for a city"
@@ -24215,7 +24215,7 @@ parameters = [
 		"-p", "--yolo", "-m", "anthropic/fake", "-c", "a", "what is the weather",
 	)
 
-	requests := endpoint.Requests()
+	requests := endpoint.GetRequests()
 	if len(requests) == 0 {
 		t.Fatal("the endpoint saw no request")
 	}
@@ -24240,7 +24240,7 @@ parameters = [
 	session.waitFor("Nothing to do.")
 	session.quit()
 
-	requests := endpoint.Requests()
+	requests := endpoint.GetRequests()
 	if len(requests) == 0 {
 		t.Fatal("the endpoint saw no request")
 	}
@@ -24250,16 +24250,16 @@ parameters = [
 }
 
 func TestAThemeObservedAsReadIsNotAppliedAgainButAChangedOneIs(t *testing.T) {
-	restoreTheme := style.ApplyTheme(style.DefaultTheme())
+	restoreTheme := style.ApplyTheme(style.GetDefaultTheme())
 	t.Cleanup(func() { restoreTheme() })
 
 	read := config.Config{}
-	read.Ui.Theme = style.DefaultTheme()
+	read.Ui.Theme = style.GetDefaultTheme()
 	read.Ui.Theme.Dark.Accent = "#010203"
 	changed := read
 	changed.Ui.Theme.Dark.Accent = "#040506"
 
-	sentinel := style.DefaultTheme()
+	sentinel := style.GetDefaultTheme()
 	sentinel.Dark.Accent = "#070809"
 	style.ApplyTheme(sentinel)
 
@@ -24329,7 +24329,7 @@ func TestEveryProviderTagsItsNotesTheWayItsOwnClientDoes(t *testing.T) {
 			}))
 			t.Cleanup(server.Close)
 
-			address := endpoint.Addresses(server.URL)[test.dialect]
+			address := endpoint.ListAddresses(server.URL)[test.dialect]
 			environment := append(testBinaryEnvironment(t, t.TempDir()), backend.EndpointVariable+"="+address)
 			runTestBinary(t, binary, reachableWorkspaceDir(t), environment, "-p", "--yolo", "-m", test.model, "think it over")
 
@@ -24339,7 +24339,7 @@ func TestEveryProviderTagsItsNotesTheWayItsOwnClientDoes(t *testing.T) {
 			if len(captured) != 2 {
 				t.Fatalf("got %d conversation requests, want the silent turn and its continue request", len(captured))
 			}
-			if !strings.Contains(captured[0], test.notes.Rule()) {
+			if !strings.Contains(captured[0], test.notes.GetRule()) {
 				t.Errorf("the system prompt does not explain the notes:\n%s", captured[0])
 			}
 			request := agent.FormatNotes(test.notes, []agent.Note{{Kind: agent.ContinueNote, Text: continueText}})
@@ -24431,7 +24431,7 @@ func TestAResumedSessionWithoutAnEnvironmentSnapshotIsToldWhenItsWireMoved(t *te
 	if !withFile.NeedsBaseline || !withFile.IsChanged {
 		t.Fatalf("expected a pending change beside the baseline, got %+v", withFile)
 	}
-	if notices, isSaid := environment.Notice(withFile.Change); !isSaid || !strings.Contains(strings.Join(notices, "\n"), "debug/wire.http.zst") {
+	if notices, isSaid := environment.FormatNotices(withFile.Change); !isSaid || !strings.Contains(strings.Join(notices, "\n"), "debug/wire.http.zst") {
 		t.Errorf("the moved file was not mentioned: %q", notices)
 	}
 	again, err := environment.Restore(nil, []agent.Event{withFile.Change}, current)
@@ -24450,7 +24450,7 @@ func TestGoldenImportantApprovalCountdownTakesSpaceBeforeStatusSegments(t *testi
 		for _, isResolved := range []bool{false, true} {
 			name := fmt.Sprintf("%03d columns resolved=%t", columns, isResolved)
 			ansiPasses[name] = func() string { return priorityApprovalStream(t, columns, isResolved) }
-			screenPasses[name] = func() string { return shown(t, priorityApprovalStream(t, columns, isResolved), columns) }
+			screenPasses[name] = func() string { return show(t, priorityApprovalStream(t, columns, isResolved), columns) }
 		}
 	}
 	compareWithGolden(t, "priority-approval", ".ansi", ansiPasses)
@@ -24499,14 +24499,14 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 	go func() {
 		result <- broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, confirmation)
 	}()
-	<-broker.Changes()
+	<-broker.GetChanges()
 	self.approvals.Broker = broker
 	self.onApprovalChange()
 	self.show(inputLine)
 	approvalStream := screenOutput.String()
-	drawn := shown(t, approvalStream, columns)
+	drawn := show(t, approvalStream, columns)
 	countdown := fmt.Sprintf(tr.Countdown, "1m")
-	if columns >= style.Width(countdown)+2 && !strings.Contains(drawn, countdown) {
+	if columns >= style.MeasureWidth(countdown)+2 && !strings.Contains(drawn, countdown) {
 		t.Errorf("%d columns lost the approval countdown:\n%s", columns, drawn)
 	}
 	pressApproval(self, key.Key{Code: key.Escape})
@@ -24525,7 +24525,7 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 func (self *pendingNotices) notices() []string {
 	var notices []string
 	for _, item := range self.items {
-		if itemNotices, areSaid := eventkind.Notices(item.state); areSaid {
+		if itemNotices, areSaid := eventkind.FormatNotices(item.state); areSaid {
 			notices = append(notices, itemNotices...)
 		}
 	}

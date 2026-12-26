@@ -14,15 +14,15 @@ func snapshottedTool() tool.Tool {
 			Name:        "weather",
 			Description: "report weather in a city",
 			Schema: tool.Schema{
-				tool.String("city", "the city to look up"),
-				tool.Integer("days", "how many days ahead").Optional(),
-				tool.Enum("unit", "the unit to report in", "celsius", "fahrenheit").Optional(),
-				tool.StringArray("layers", "the layers to include").Optional(),
-				tool.Boolean("detailed", "whether to include every hour"),
+				tool.DeclareString("city", "the city to look up"),
+				tool.DeclareInteger("days", "how many days ahead").MakeOptional(),
+				tool.DeclareEnum("unit", "the unit to report in", "celsius", "fahrenheit").MakeOptional(),
+				tool.DeclareStringArray("layers", "the layers to include").MakeOptional(),
+				tool.DeclareBoolean("detailed", "whether to include every hour"),
 			},
 		},
 		func(struct{}) tool.CallRendering { return tool.CallRendering{} },
-	).Revision("weather/v3").Plain(func(context.Context, struct{}) (string, error) {
+	).DeclareRevision("weather/v3").RunPlain(func(context.Context, struct{}) (string, error) {
 		return "", nil
 	})
 }
@@ -31,10 +31,10 @@ func TestAChildPromptArraySurvivesToolFreezing(t *testing.T) {
 	original := tool.Implement(tool.Definition{
 		Name:        "subagent",
 		Description: "start agents",
-		Schema: tool.Schema{tool.ObjectArray("subagents", "agent tasks", tool.Schema{
-			tool.String("prompt", "individual task"),
+		Schema: tool.Schema{tool.DeclareObjectArray("subagents", "agent tasks", tool.Schema{
+			tool.DeclareString("prompt", "individual task"),
 		})},
-	}, func(struct{}) tool.CallRendering { return tool.CallRendering{} }).Plain(func(context.Context, struct{}) (string, error) { return "", nil })
+	}, func(struct{}) tool.CallRendering { return tool.CallRendering{} }).RunPlain(func(context.Context, struct{}) (string, error) { return "", nil })
 	frozen := store.FreezeTools([]tool.Tool{original})
 	restored := store.RestoreTools(frozen)
 	if len(restored) != 1 || len(restored[0].Definition.Schema) != 1 || len(restored[0].Definition.Schema[0].ItemSchema) != 1 {
@@ -60,7 +60,7 @@ func TestFrozenToolsRestoreTheirWholeContract(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	storedSession, err := store.Read(directory, log.Name())
+	storedSession, err := store.Read(directory, log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}

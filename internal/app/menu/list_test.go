@@ -30,12 +30,12 @@ func (self *fakeList) IsChoosable(index int) bool {
 	return index >= len(self.unrunnable) || !self.unrunnable[index]
 }
 
-func (self *fakeList) Text(index int) string { return self.rows[index] }
+func (self *fakeList) GetText(index int) string { return self.rows[index] }
 
-func (self *fakeList) ColumnHeader(room int) string { return Clip("  Agent  Title", room) }
+func (self *fakeList) RenderColumnHeader(room int) string { return Clip("  Agent  Title", room) }
 
-func (self *fakeList) Row(index int, isChosen bool, room int) string {
-	return Clip(Mark(isChosen)+" "+self.rows[index], room)
+func (self *fakeList) RenderRow(index int, isChosen bool, room int) string {
+	return Clip(RenderMark(isChosen)+" "+self.rows[index], room)
 }
 
 func (self *fakeList) Adjust(index int, direction int) {
@@ -50,15 +50,15 @@ type colourfulList struct {
 	*fakeList
 }
 
-func (self *colourfulList) Row(index int, isChosen bool, room int) string {
-	return style.LowPrice(self.fakeList.Row(index, isChosen, room))
+func (self *colourfulList) RenderRow(index int, isChosen bool, room int) string {
+	return style.LowPrice(self.fakeList.RenderRow(index, isChosen, room))
 }
 
 func TestTheMenuOwnsSelectionColourEvenWhenAListColoursItsRows(t *testing.T) {
 	rows := &colourfulList{fakeList: rowsNamed("first", "second")}
 	drawn := Paint(rows, 80, 6, 0, "")
-	chosen := style.ChosenRow.ForceOver(rows.Row(0, true, 80))
-	ordinary := rows.Row(1, false, 80)
+	chosen := style.ChosenRow.ForceOver(rows.RenderRow(0, true, 80))
+	ordinary := rows.RenderRow(1, false, 80)
 	if !strings.Contains(drawn, chosen) {
 		t.Errorf("the list's colour won over menu selection:\n%q", drawn)
 	}
@@ -170,7 +170,7 @@ func TestARowThatCannotBeChosenIsNotChosen(t *testing.T) {
 	if got := self.apply(key.Key{Code: key.Enter}); got != continuePicking {
 		t.Errorf("expected the row to be ignored, got %v", got)
 	}
-	if got := self.firstSelectable(); got != -1 {
+	if got := self.findFirstSelectable(); got != -1 {
 		t.Errorf("expected no initial choice, got %d", got)
 	}
 }
@@ -199,16 +199,16 @@ func TestSlashStartsFilteringAndTypingNarrowsTheList(t *testing.T) {
 	}
 
 	self.apply(key.Key{Code: key.Down})
-	if self.chosen() != 2 {
-		t.Errorf("expected the second of the narrowed rows, got %d", self.chosen())
+	if self.getChosen() != 2 {
+		t.Errorf("expected the second of the narrowed rows, got %d", self.getChosen())
 	}
 
 	self.apply(key.Key{Code: key.Backspace})
 	if self.query != "spi" {
 		t.Errorf("expected the last letter to be taken back, got %q", self.query)
 	}
-	if self.chosen() != 2 {
-		t.Errorf("expected the cursor to stay where it was, got %d", self.chosen())
+	if self.getChosen() != 2 {
+		t.Errorf("expected the cursor to stay where it was, got %d", self.getChosen())
 	}
 }
 
@@ -365,14 +365,14 @@ func TestSortingKeepsTheFilterAndTheChosenRow(t *testing.T) {
 	self := listState(rows, 0)
 	self.isFiltering = true
 	self.narrow("ap")
-	if self.chosen() != 2 {
-		t.Fatalf("got chosen row %d", self.chosen())
+	if self.getChosen() != 2 {
+		t.Fatalf("got chosen row %d", self.getChosen())
 	}
 
 	keypress := key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl}
 	self.apply(keypress)
-	if self.query != "ap" || self.chosen() != 2 || !slices.Equal(self.matches, []int{3, 2}) {
-		t.Errorf("sort changed the filter or choice: query %q, choice %d, matches %v", self.query, self.chosen(), self.matches)
+	if self.query != "ap" || self.getChosen() != 2 || !slices.Equal(self.matches, []int{3, 2}) {
+		t.Errorf("sort changed the filter or choice: query %q, choice %d, matches %v", self.query, self.getChosen(), self.matches)
 	}
 
 	self.narrow("apri")
@@ -380,13 +380,13 @@ func TestSortingKeepsTheFilterAndTheChosenRow(t *testing.T) {
 		t.Errorf("got %v", self.matches)
 	}
 	self.narrow("ap")
-	if !slices.Equal(self.matches, []int{3, 2}) || self.chosen() != 3 {
-		t.Errorf("filter lost the order or choice: %v, choice %d", self.matches, self.chosen())
+	if !slices.Equal(self.matches, []int{3, 2}) || self.getChosen() != 3 {
+		t.Errorf("filter lost the order or choice: %v, choice %d", self.matches, self.getChosen())
 	}
 
 	self.apply(keypress)
-	if !slices.Equal(self.matches, []int{2, 3}) || self.chosen() != 3 {
-		t.Errorf("restoring the order lost the choice: %v, choice %d", self.matches, self.chosen())
+	if !slices.Equal(self.matches, []int{2, 3}) || self.getChosen() != 3 {
+		t.Errorf("restoring the order lost the choice: %v, choice %d", self.matches, self.getChosen())
 	}
 }
 
@@ -414,7 +414,7 @@ func TestSortingAnEmptyFilterOrAnUnsortableListDoesNothing(t *testing.T) {
 
 	self := defaultState()
 	self.apply(key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl})
-	if self.chosen() != 0 || self.query != "" {
+	if self.getChosen() != 0 || self.query != "" {
 		t.Error("ctrl+s changed an unsortable list")
 	}
 }
@@ -533,7 +533,7 @@ type removableList struct {
 	failure error
 }
 
-func (self *removableList) Removal(index int, keypress key.Key) (Removal, bool) {
+func (self *removableList) BuildRemoval(index int, keypress key.Key) (Removal, bool) {
 	if !self.IsChoosable(index) || !IsShortcut(keypress, 'x') {
 		return Removal{}, false
 	}
@@ -600,7 +600,7 @@ func TestARowIsRemovedOnlyOnASecondPress(t *testing.T) {
 	if !slices.Equal(rows.rows, []string{"first", "third"}) {
 		t.Fatalf("got the rows left as %v", rows.rows)
 	}
-	if self.cursor != 1 || self.chosen() != 1 {
+	if self.cursor != 1 || self.getChosen() != 1 {
 		t.Errorf("expected the cursor to hold its place, got %d", self.cursor)
 	}
 }
@@ -676,13 +676,13 @@ func TestAFailedRemovalIsReportedInPlaceOfTheShortcuts(t *testing.T) {
 	self.apply(removalKey())
 	self.apply(removalKey())
 
-	if !strings.Contains(self.promptLine(80), rows.failure.Error()) {
-		t.Errorf("expected the failure on the prompt line, got %q", self.promptLine(80))
+	if !strings.Contains(self.renderPromptLine(80), rows.failure.Error()) {
+		t.Errorf("expected the failure on the prompt line, got %q", self.renderPromptLine(80))
 	}
 
 	self.apply(key.Key{Code: key.Down})
-	if !strings.Contains(style.Plain(self.promptLine(80)), "/ filter") {
-		t.Errorf("expected the shortcuts back on the prompt line, got %q", self.promptLine(80))
+	if !strings.Contains(style.Strip(self.renderPromptLine(80)), "/ filter") {
+		t.Errorf("expected the shortcuts back on the prompt line, got %q", self.renderPromptLine(80))
 	}
 }
 
@@ -715,16 +715,16 @@ func TestTabSwitchesScopeAndRefilters(t *testing.T) {
 
 func TestKeyboardHelpOffersFilteringUntilItStarts(t *testing.T) {
 	self := defaultState()
-	if got := style.Plain(self.promptLine(80)); !strings.Contains(got, "/ filter") || !strings.Contains(got, "↑↓ move") {
+	if got := style.Strip(self.renderPromptLine(80)); !strings.Contains(got, "/ filter") || !strings.Contains(got, "↑↓ move") {
 		t.Errorf("expected filtering and movement shortcuts in a wide menu, got %q", got)
 	}
 
-	if got := style.Plain(self.promptLine(4)); got != "/ f…" {
+	if got := style.Strip(self.renderPromptLine(4)); got != "/ f…" {
 		t.Errorf("expected narrow shortcut help to fit, got %q", got)
 	}
 
 	self.apply(key.Key{Code: key.Rune, Value: '/'})
-	if got := style.Plain(self.promptLine(80)); got != tr.MenuFilterPrompt {
+	if got := style.Strip(self.renderPromptLine(80)); got != tr.MenuFilterPrompt {
 		t.Errorf("expected only the active filter, got %q", got)
 	}
 }
@@ -794,8 +794,8 @@ func TestKeysAreDiscardedWhileTheWorkRuns(t *testing.T) {
 	if self.query != "" {
 		t.Errorf("expected nothing to be typed, got %q", self.query)
 	}
-	if !strings.Contains(self.promptLine(40), "Removing…") {
-		t.Errorf("expected the work to be named, got %q", self.promptLine(40))
+	if !strings.Contains(self.renderPromptLine(40), "Removing…") {
+		t.Errorf("expected the work to be named, got %q", self.renderPromptLine(40))
 	}
 }
 
@@ -806,7 +806,7 @@ func TestTheWorkIsNamedBeforeItStarts(t *testing.T) {
 	self := listState(rows, 0)
 	self.screen = &strings.Builder{}
 	self.startWork = func(work func()) {
-		drawnWhileWorking = self.promptLine(40)
+		drawnWhileWorking = self.renderPromptLine(40)
 		work()
 	}
 
@@ -819,8 +819,8 @@ func TestTheWorkIsNamedBeforeItStarts(t *testing.T) {
 	if !slices.Equal(rows.removed, []string{"first"}) {
 		t.Errorf("expected the work to have been done, got %v", rows.removed)
 	}
-	if strings.Contains(self.promptLine(40), "Removing…") {
-		t.Errorf("expected the work to be over, got %q", self.promptLine(40))
+	if strings.Contains(self.renderPromptLine(40), "Removing…") {
+		t.Errorf("expected the work to be over, got %q", self.renderPromptLine(40))
 	}
 }
 
@@ -885,7 +885,7 @@ type previewableList struct {
 	rooms   []int
 }
 
-func (self *previewableList) Preview(index int, keypress key.Key) (Preview, bool) {
+func (self *previewableList) BuildPreview(index int, keypress key.Key) (Preview, bool) {
 	if keypress.Code != key.Enter || !self.IsChoosable(index) {
 		return Preview{}, false
 	}
@@ -1074,8 +1074,8 @@ func TestAPreviewChoosesItsRowOnASecondEnter(t *testing.T) {
 	if action := self.apply(key.Key{Code: key.Enter}); action != rowChosen {
 		t.Errorf("expected a second enter to choose the row, got the action %v", action)
 	}
-	if self.chosen() != 1 {
-		t.Errorf("expected the previewed row to be the chosen one, got %d", self.chosen())
+	if self.getChosen() != 1 {
+		t.Errorf("expected the previewed row to be the chosen one, got %d", self.getChosen())
 	}
 }
 
@@ -1110,7 +1110,7 @@ type reachableList struct {
 
 func (self *reachableList) IsReachable(int) bool { return true }
 
-func (self *reachableList) Preview(index int, keypress key.Key) (Preview, bool) {
+func (self *reachableList) BuildPreview(index int, keypress key.Key) (Preview, bool) {
 	if keypress.Code != key.Enter {
 		return Preview{}, false
 	}
@@ -1174,8 +1174,8 @@ func TestANarrowedListOpensOnTheFirstRowThatCanBeChosen(t *testing.T) {
 	self := listState(rows, 1)
 
 	self.narrow("spinner")
-	if self.chosen() != 2 {
-		t.Errorf("expected the first narrowed row that can be chosen, got %d", self.chosen())
+	if self.getChosen() != 2 {
+		t.Errorf("expected the first narrowed row that can be chosen, got %d", self.getChosen())
 	}
 }
 
@@ -1225,12 +1225,12 @@ func TestAPreviewMarksWhyItCannotBeOpened(t *testing.T) {
 	self.apply(key.Key{Code: key.Enter})
 
 	mark, rest, _ := strings.Cut(runningPreviewHint, " ")
-	if got, want := self.previewHint(60), style.Success(mark)+style.Subtle(" "+rest); got != want {
+	if got, want := self.renderPreviewHint(60), style.Success(mark)+style.Subtle(" "+rest); got != want {
 		t.Errorf("got the hint %q, want %q", got, want)
 	}
 
 	self.preview.isOpenable = true
-	if got, want := self.previewHint(60), style.Subtle(openablePreviewHint); got != want {
+	if got, want := self.renderPreviewHint(60), style.Subtle(openablePreviewHint); got != want {
 		t.Errorf("got the hint %q, want %q", got, want)
 	}
 }
@@ -1243,7 +1243,7 @@ func TestAHintWithNoRoomForItsMarkIsStillDrawn(t *testing.T) {
 
 	self.apply(key.Key{Code: key.Enter})
 
-	if got, want := self.previewHint(4), style.Success(Clip(runningPreviewHint, 4)); got != want {
+	if got, want := self.renderPreviewHint(4), style.Success(Clip(runningPreviewHint, 4)); got != want {
 		t.Errorf("got the hint %q, want %q", got, want)
 	}
 }
@@ -1254,7 +1254,7 @@ type removablePreviewableList struct {
 	read map[string][]string
 }
 
-func (self *removablePreviewableList) Preview(index int, keypress key.Key) (Preview, bool) {
+func (self *removablePreviewableList) BuildPreview(index int, keypress key.Key) (Preview, bool) {
 	if keypress.Code != key.Enter || !self.IsChoosable(index) {
 		return Preview{}, false
 	}
@@ -1288,8 +1288,8 @@ func TestAPreviewedRowIsRemovedOnASecondPressAndTheRowsReturn(t *testing.T) {
 	if self.removalState.index != 1 || !self.preview.isOpen {
 		t.Fatalf("expected the preview to ask about its row, got %d", self.removalState.index)
 	}
-	if !strings.Contains(self.previewHint(40), "Press x again") {
-		t.Errorf("expected the question in place of the hint, got %q", self.previewHint(40))
+	if !strings.Contains(self.renderPreviewHint(40), "Press x again") {
+		t.Errorf("expected the question in place of the hint, got %q", self.renderPreviewHint(40))
 	}
 
 	self.apply(key.Key{Code: key.Escape})
@@ -1306,7 +1306,7 @@ func TestAPreviewedRowIsRemovedOnASecondPressAndTheRowsReturn(t *testing.T) {
 	if self.preview.isOpen {
 		t.Error("expected the rows back once the previewed row was removed")
 	}
-	if self.cursor != 1 || self.chosen() != 1 {
+	if self.cursor != 1 || self.getChosen() != 1 {
 		t.Errorf("expected the cursor to hold its place, got %d", self.cursor)
 	}
 }
@@ -1324,12 +1324,12 @@ func TestAFailedRemovalIsReportedInPlaceOfThePreviewHint(t *testing.T) {
 	if !self.preview.isOpen {
 		t.Fatal("expected the preview to stay open after a failure")
 	}
-	if !strings.Contains(self.previewHint(80), rows.failure.Error()) {
-		t.Errorf("expected the failure in place of the hint, got %q", self.previewHint(80))
+	if !strings.Contains(self.renderPreviewHint(80), rows.failure.Error()) {
+		t.Errorf("expected the failure in place of the hint, got %q", self.renderPreviewHint(80))
 	}
 
 	self.apply(key.Key{Code: key.Up})
-	if got, want := self.previewHint(80), style.Subtle(openablePreviewHint); got != want {
+	if got, want := self.renderPreviewHint(80), style.Subtle(openablePreviewHint); got != want {
 		t.Errorf("expected the hint back, got %q", got)
 	}
 	if !self.preview.isOpen {

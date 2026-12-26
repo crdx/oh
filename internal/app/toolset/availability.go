@@ -49,19 +49,19 @@ func RestoreAvailability(
 	for name := range current {
 		knownAvailability[name] = ToolAvailable
 	}
-	if recordedAvailability, isFound := LastRecordedAvailability(events); isFound {
+	if recordedAvailability, isFound := FindLastRecordedAvailability(events); isFound {
 		knownAvailability = recordedAvailability
 	}
 
-	change, err := AvailabilityChangeEvent(knownAvailability, current, versionChanges...)
+	change, err := BuildAvailabilityChangeEvent(knownAvailability, current, versionChanges...)
 	if err != nil {
 		return AvailabilityRestoration{}, err
 	}
-	_, isChanged := AvailabilityNotice(change)
+	_, isChanged := FormatAvailabilityNotices(change)
 	return AvailabilityRestoration{Change: change, IsChanged: isChanged}, nil
 }
 
-func AvailabilityChangeEvent(
+func BuildAvailabilityChangeEvent(
 	knownAvailability Availability,
 	current Availability,
 	versionChanges ...map[string]VersionChange,
@@ -81,8 +81,8 @@ func AvailabilityChangeEvent(
 	return agent.Event{Kind: AvailabilityChange, State: state}, nil
 }
 
-func LastRecordedAvailability(events []agent.Event) (Availability, bool) {
-	return access.LastRecorded(events, AvailabilityChange, decodeAvailability)
+func FindLastRecordedAvailability(events []agent.Event) (Availability, bool) {
+	return access.FindLastRecorded(events, AvailabilityChange, decodeAvailability)
 }
 
 func decodeAvailability(event agent.Event) (Availability, error) {
@@ -93,7 +93,7 @@ func decodeAvailability(event agent.Event) (Availability, error) {
 	return state.CurrentAvailability, nil
 }
 
-func AvailabilityNotice(event agent.Event) ([]string, bool) {
+func FormatAvailabilityNotices(event agent.Event) ([]string, bool) {
 	if event.Kind != AvailabilityChange {
 		return nil, false
 	}
@@ -104,18 +104,18 @@ func AvailabilityNotice(event agent.Event) ([]string, bool) {
 	}
 
 	var notices []string
-	for _, name := range availabilityNames(state.KnownAvailability, state.CurrentAvailability) {
+	for _, name := range listAvailabilityNames(state.KnownAvailability, state.CurrentAvailability) {
 		knownStatus := state.KnownAvailability[name]
 		currentStatus := state.CurrentAvailability[name]
 		if knownStatus == currentStatus {
 			continue
 		}
-		notices = append(notices, availabilityNotice(name, currentStatus, state.VersionChanges[name]))
+		notices = append(notices, formatAvailabilityNotice(name, currentStatus, state.VersionChanges[name]))
 	}
 	return notices, len(notices) > 0
 }
 
-func AvailabilitySummary(event agent.Event) (string, bool) {
+func SummariseAvailability(event agent.Event) (string, bool) {
 	if event.Kind != AvailabilityChange {
 		return "", false
 	}
@@ -126,7 +126,7 @@ func AvailabilitySummary(event agent.Event) (string, bool) {
 	}
 
 	var names []string
-	for _, name := range availabilityNames(state.KnownAvailability, state.CurrentAvailability) {
+	for _, name := range listAvailabilityNames(state.KnownAvailability, state.CurrentAvailability) {
 		if state.KnownAvailability[name] != state.CurrentAvailability[name] {
 			names = append(names, name)
 		}
@@ -134,7 +134,7 @@ func AvailabilitySummary(event agent.Event) (string, bool) {
 	return strings.Join(names, ", "), len(names) > 0
 }
 
-func availabilityNames(left Availability, right Availability) []string {
+func listAvailabilityNames(left Availability, right Availability) []string {
 	names := make(map[string]struct{}, len(left)+len(right))
 	for name := range left {
 		names[name] = struct{}{}
@@ -145,15 +145,15 @@ func availabilityNames(left Availability, right Availability) []string {
 	return slices.Sorted(maps.Keys(names))
 }
 
-func availabilityNotice(name string, status ToolStatus, versionChange VersionChange) string {
-	markedName := markdown.CodeSpan(name)
+func formatAvailabilityNotice(name string, status ToolStatus, versionChange VersionChange) string {
+	markedName := markdown.FormatCodeSpan(name)
 	switch status {
 	case ToolAvailable:
 		return "The " + markedName + " tool is available again."
 	case ToolChanged:
 		if versionChange.From != "" && versionChange.To != "" {
-			return "The " + markedName + " tool changed from version " + markdown.CodeSpan(versionChange.From) +
-				" to version " + markdown.CodeSpan(versionChange.To) + " and is disabled for the remainder of this conversation."
+			return "The " + markedName + " tool changed from version " + markdown.FormatCodeSpan(versionChange.From) +
+				" to version " + markdown.FormatCodeSpan(versionChange.To) + " and is disabled for the remainder of this conversation."
 		}
 		return "The " + markedName + " tool changed since this conversation began and is disabled for this conversation."
 	case ToolMissing:
@@ -165,15 +165,15 @@ func availabilityNotice(name string, status ToolStatus, versionChange VersionCha
 	}
 }
 
-func changedToolReason(name string, fromVersion string, toVersion string) string {
+func formatChangedToolReason(name string, fromVersion string, toVersion string) string {
 	return "the " + name + " tool changed from version " + fromVersion + " to version " + toVersion +
 		" and is disabled for the remainder of this conversation"
 }
 
-func withheldToolReason(name string) string {
+func formatWithheldToolReason(name string) string {
 	return "the " + name + " tool needs somebody there, so it is disabled while this session is headless"
 }
 
-func missingToolReason(name string) string {
+func formatMissingToolReason(name string) string {
 	return "the " + name + " tool is no longer installed and is disabled for this conversation"
 }

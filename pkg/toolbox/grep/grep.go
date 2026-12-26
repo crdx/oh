@@ -30,7 +30,7 @@ type Args struct {
 var lineNumberPattern = regexp.MustCompile(`^[0-9]+:`)
 
 func New(root *file.Root, snapshots *file.Snapshots) tool.Tool {
-	return NewWithRunner(root, snapshots, sandbox.DirectArgv())
+	return NewWithRunner(root, snapshots, sandbox.BuildDirectArgv())
 }
 
 func NewWithRunner(root *file.Root, snapshots *file.Snapshots, runner sandbox.ArgvRunner) tool.Tool {
@@ -46,16 +46,16 @@ func NewWithRunner(root *file.Root, snapshots *file.Snapshots, runner sandbox.Ar
 			Name:        "grep",
 			Description: "search file contents",
 			Schema: tool.Schema{
-				tool.String("pattern", "regexp"),
-				tool.String("path", "directory, defaults to working directory").Optional(),
-				tool.String("glob", "path filter, e.g. **/*.go").Optional(),
+				tool.DeclareString("pattern", "regexp"),
+				tool.DeclareString("path", "directory, defaults to working directory").MakeOptional(),
+				tool.DeclareString("glob", "path filter, e.g. **/*.go").MakeOptional(),
 			},
 		},
 		Describe,
 	).
-		State(file.FileReadState, restoreReadState).
-		Focuses(util.SearchPath).
-		Syntax("regexp").
+		DeclareState(file.FileReadState, restoreReadState).
+		Focuses(util.FindSearchPath).
+		DeclareSyntax("regexp").
 		IsEmbarrassinglyParallel().
 		Run(func(ctx context.Context, args Args) (tool.ToolCallResult, error) {
 			output, metrics, err := run(ctx, root, args, runner)
@@ -72,7 +72,7 @@ func Describe(args Args) tool.CallRendering {
 	return tool.CallRendering{Subject: subject, Qualifier: qualifier}
 }
 
-func confined(root *file.Root, name string) error {
+func checkReachable(root *file.Root, name string) error {
 	if _, err := root.Stat(name); err != nil {
 		if pathError, ok := errors.AsType[*fs.PathError](err); ok {
 			return fmt.Errorf("%s: %w", name, pathError.Err)
@@ -94,7 +94,7 @@ func run(ctx context.Context, root *file.Root, args Args, runner sandbox.ArgvRun
 		return "", tool.ToolCallMetrics{}, err
 	}
 	name = filepath.Clean(name)
-	if err := confined(root, name); err != nil {
+	if err := checkReachable(root, name); err != nil {
 		return "", tool.ToolCallMetrics{}, err
 	}
 
@@ -124,9 +124,9 @@ func run(ctx context.Context, root *file.Root, args Args, runner sandbox.ArgvRun
 		arguments = append(arguments, "--glob="+args.Glob)
 	}
 	var deniedPaths []string
-	for _, entry := range root.DeniedPaths() {
+	for _, entry := range root.GetDeniedPaths() {
 		deniedPaths = append(deniedPaths, entry)
-		if relative, isInside := pathutil.RelativeTo(root.Name(), entry); isInside {
+		if relative, isInside := pathutil.ResolveRelativeTo(root.GetName(), entry); isInside {
 			arguments = append(arguments, "--glob=!/"+filepath.ToSlash(relative))
 		}
 	}
@@ -140,17 +140,17 @@ func run(ctx context.Context, root *file.Root, args Args, runner sandbox.ArgvRun
 	}
 	policy := sandbox.Policy{
 		Deny: deniedPaths,
-		Read: []string{root.Name()},
+		Read: []string{root.GetName()},
 		Exec: []string{binary},
 		Env:  []string{"LANG", "TERM"},
 	}
-	command, err := runner.StartArgv(searchContext, root.Name(), arguments, policy, output)
+	command, err := runner.StartArgv(searchContext, root.GetName(), arguments, policy, output)
 	if err != nil {
 		return "", tool.ToolCallMetrics{}, fmt.Errorf("could not start the search: %w", err)
 	}
 	result, waitErr := command.Wait()
 	if ctx.Err() != nil {
-		return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the search")
+		return "", tool.ToolCallMetrics{}, stop.BuildError(ctx, "the search")
 	}
 	if !output.IsTruncated() && waitErr != nil {
 		return "", tool.ToolCallMetrics{}, waitErr
@@ -201,7 +201,7 @@ func readStateForMatches(ctx context.Context, root *file.Root, args Args, output
 		}
 
 		if searchRoot != root {
-			path = filepath.Join(searchRoot.Name(), path)
+			path = filepath.Join(searchRoot.GetName(), path)
 		}
 		readSnapshots = append(readSnapshots, file.ReadSnapshot{Path: path, Hash: hash})
 	}
@@ -213,7 +213,7 @@ func readStateForMatches(ctx context.Context, root *file.Root, args Args, output
 }
 
 func hashMatchedFile(ctx context.Context, root *file.Root, line string, seen map[string]bool) (string, string, bool) {
-	for at := strings.IndexByte(line, ':'); at > 0; at = nextColon(line, at) {
+	for at := strings.IndexByte(line, ':'); at > 0; at = findNextColon(line, at) {
 		if !lineNumberPattern.MatchString(line[at+1:]) {
 			continue
 		}
@@ -235,7 +235,7 @@ func hashMatchedFile(ctx context.Context, root *file.Root, line string, seen map
 	return "", "", false
 }
 
-func nextColon(line string, after int) int {
+func findNextColon(line string, after int) int {
 	next := strings.IndexByte(line[after+1:], ':')
 	if next < 0 {
 		return -1

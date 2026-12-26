@@ -47,7 +47,7 @@ func (self *Command) UnmarshalTOML(value any) error {
 		*self = Command{strings.TrimSpace(configuredValue)}
 		return nil
 	case []any:
-		command, nonTextPosition := strutil.TextItems(configuredValue)
+		command, nonTextPosition := strutil.ParseTextItems(configuredValue)
 		if nonTextPosition > 0 {
 			return fmt.Errorf("editor argument %d is not a string", nonTextPosition)
 		}
@@ -75,7 +75,7 @@ type Position struct {
 	ByteColumn int
 }
 
-func PositionIn(text []rune, cursor int) Position {
+func FindPosition(text []rune, cursor int) Position {
 	cursor = max(0, min(cursor, len(text)))
 	lineStart := 0
 	line := 1
@@ -135,7 +135,7 @@ func placeBySuffix(path string, position Position) []string {
 	return []string{fmt.Sprintf("%s:%d:%d", path, position.Line, position.Column)}
 }
 
-func (self Launch) Name() string {
+func (self Launch) GetName() string {
 	return filepath.Base(self.Command[0])
 }
 
@@ -212,7 +212,7 @@ func Resolve(configuredCommand Command, getenv func(string) string) (Launch, err
 
 	isDisplayed := hasDisplay(getenv)
 	if preferredEditor.isUsable(isDisplayed) {
-		return preferredEditor.launch(), nil
+		return preferredEditor.buildLaunch(), nil
 	}
 
 	for _, variable := range editorVariables {
@@ -223,7 +223,7 @@ func Resolve(configuredCommand Command, getenv func(string) string) (Launch, err
 
 	for _, fallback := range fallbackEditors {
 		if fallback.isUsable(isDisplayed) {
-			return fallback.launch(), nil
+			return fallback.buildLaunch(), nil
 		}
 	}
 
@@ -234,7 +234,7 @@ func (self candidate) isUsable(isDisplayed bool) bool {
 	return (isDisplayed || !self.needsDisplay) && isInstalled(self.command[0])
 }
 
-func (self candidate) launch() Launch {
+func (self candidate) buildLaunch() Launch {
 	return Launch{Command: slices.Clone(self.command), IsTerminal: self.isTerminal}
 }
 
@@ -247,9 +247,9 @@ func isInstalled(name string) bool {
 	return err == nil
 }
 
-func (self Launch) Arguments(paths []string) []string {
+func (self Launch) BuildArguments(paths []string) []string {
 	arguments := slices.Clone(self.Command[1:])
-	if place, isPlaceable := placements[self.Name()]; isPlaceable && self.Position.Line > 0 && len(paths) == 1 {
+	if place, isPlaceable := placements[self.GetName()]; isPlaceable && self.Position.Line > 0 && len(paths) == 1 {
 		return append(arguments, place(paths[0], self.Position)...)
 	}
 	if !self.IsTerminal {
@@ -277,33 +277,33 @@ func (self Launch) Run(ctx context.Context, paths []string, terminal Terminal) e
 	return self.runApart(ctx, paths)
 }
 
-func (self Launch) command(ctx context.Context, paths []string) *exec.Cmd {
+func (self Launch) buildCommand(ctx context.Context, paths []string) *exec.Cmd {
 	//nolint:gosec // the person chose the editor
-	return exec.CommandContext(ctx, self.Command[0], self.Arguments(paths)...)
+	return exec.CommandContext(ctx, self.Command[0], self.BuildArguments(paths)...)
 }
 
 const failureBytes = 4096
 
 func (self Launch) runApart(ctx context.Context, paths []string) error {
-	command := self.command(ctx, paths)
+	command := self.buildCommand(ctx, paths)
 	failure := &tail{limit: failureBytes}
 	command.Stderr = failure
 
 	if err := command.Start(); err != nil {
-		return fmt.Errorf("%s: %w", self.Name(), err)
+		return fmt.Errorf("%s: %w", self.GetName(), err)
 	}
 	if err := command.Wait(); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return describeExit(self.Name(), err, failure.lastLine())
+		return describeExit(self.GetName(), err, failure.getLastLine())
 	}
 
 	return nil
 }
 
 func (self Launch) runInTerminal(ctx context.Context, paths []string, terminal Terminal) error {
-	command := self.command(ctx, paths)
+	command := self.buildCommand(ctx, paths)
 	command.Stdin = terminal.Input
 	command.Stdout = terminal.Output
 	command.Stderr = terminal.Output
@@ -316,14 +316,14 @@ func (self Launch) runInTerminal(ctx context.Context, paths []string, terminal T
 	}
 
 	if err := command.Start(); err != nil {
-		return fmt.Errorf("%s: %w", self.Name(), err)
+		return fmt.Errorf("%s: %w", self.GetName(), err)
 	}
 	err = command.Wait()
 	if isForeground {
 		takeForeground(descriptor, foreground)
 	}
 	if err != nil {
-		return describeExit(self.Name(), err, "")
+		return describeExit(self.GetName(), err, "")
 	}
 
 	return nil
@@ -362,7 +362,7 @@ func (self *tail) Write(data []byte) (int, error) {
 	return len(data), nil
 }
 
-func (self *tail) lastLine() string {
+func (self *tail) getLastLine() string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 

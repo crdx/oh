@@ -62,7 +62,7 @@ func TestOutermostPathsMatchesOriginal(t *testing.T) {
 		cases = append(cases, paths)
 	}
 	for _, paths := range cases {
-		got := outermostPaths(slices.Clone(paths))
+		got := keepOutermostPaths(slices.Clone(paths))
 		want := referenceOutermostPaths(slices.Clone(paths))
 		if !slices.Equal(got, want) {
 			t.Fatalf("paths %q: got %q, want %q", paths, got, want)
@@ -78,7 +78,7 @@ func FuzzOutermostPaths(f *testing.F) {
 			t.Skip()
 		}
 		paths := strings.Split(input, "\n")
-		got := outermostPaths(slices.Clone(paths))
+		got := keepOutermostPaths(slices.Clone(paths))
 		want := referenceOutermostPaths(slices.Clone(paths))
 		if !slices.Equal(got, want) {
 			t.Fatalf("paths %q: got %q, want %q", paths, got, want)
@@ -93,7 +93,7 @@ func TestOutermostPathsBroadTreeAllocationBudget(t *testing.T) {
 		paths[i] = fmt.Sprintf("/workspace/project-%06d/deep/secret", i)
 	}
 	allocations := testing.AllocsPerRun(1, func() {
-		if got := outermostPaths(paths); len(got) != size {
+		if got := keepOutermostPaths(paths); len(got) != size {
 			t.Fatalf("retained %d paths, want %d", len(got), size)
 		}
 	})
@@ -112,7 +112,7 @@ func BenchmarkOutermostPaths(b *testing.B) {
 			b.ReportAllocs()
 			b.ResetTimer()
 			for b.Loop() {
-				outermostPaths(paths)
+				keepOutermostPaths(paths)
 			}
 		})
 	}

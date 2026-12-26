@@ -27,7 +27,7 @@ type listedModel struct {
 	} `json:"details"`
 }
 
-func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
+func (self *Client) ListModels(ctx context.Context) ([]agent.Model, error) {
 	var payload struct {
 		Models []listedModel `json:"models"`
 	}
@@ -57,7 +57,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 			ID:                  listedModel.Name,
 			EffortLevels:        effortLevels,
 			ContextWindowTokens: contextWindowTokens,
-			MaxOutputTokens:     maxOutputTokens(contextWindowTokens),
+			MaxOutputTokens:     calculateMaxOutputTokens(contextWindowTokens),
 		})
 	}
 
@@ -68,7 +68,7 @@ func (self *Client) Models(ctx context.Context) ([]agent.Model, error) {
 	return models, nil
 }
 
-func (self *Client) ContextWindow(ctx context.Context) (int, error) {
+func (self *Client) FetchContextWindow(ctx context.Context) (int, error) {
 	var payload struct {
 		Models []struct {
 			Name          string `json:"name"`
@@ -89,6 +89,6 @@ func (self *Client) ContextWindow(ctx context.Context) (int, error) {
 	return 0, nil
 }
 
-func maxOutputTokens(contextWindowTokens int) int {
+func calculateMaxOutputTokens(contextWindowTokens int) int {
 	return max(1, min(contextWindowTokens/outputContextWindowDivisor, maximumMaxOutputTokens))
 }

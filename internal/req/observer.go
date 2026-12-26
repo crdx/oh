@@ -24,15 +24,15 @@ type Response struct {
 }
 
 type Observer interface {
-	Start(request Request) ExchangeObserver
+	OnRequest(request Request) ExchangeObserver
 }
 
 type CompressionObserver interface {
-	CompressionRejected()
+	OnCompressionRejection()
 }
 
 type ExchangeObserver interface {
-	Response(response Response)
-	Body(readAt time.Time, body []byte)
-	Finish(finishedAt time.Time, err error, isIncomplete bool)
+	OnResponse(response Response)
+	OnBody(readAt time.Time, body []byte)
+	OnFinish(finishedAt time.Time, err error, isIncomplete bool)
 }

@@ -31,8 +31,8 @@ func undoFixtureAtWidth(t *testing.T, columns int) (*App, *plainTurnProvider, *e
 	inputLine := edit.NewInput(history)
 	self.inputLine = inputLine
 	self.start("a mistaken message")
-	for report := range self.currentTurn.Events() {
-		self.takeTurn(report)
+	for report := range self.currentTurn.GetEvents() {
+		self.onTurn(report)
 	}
 	return self, provider, inputLine, history, drawn
 }
@@ -47,16 +47,16 @@ func TestTakingBackATurnRestoresTheMessageAndProviderWithoutRestarting(t *testin
 			self, provider, inputLine, history, _ := undoFixture(t)
 			originalAgent := self.agent
 			if !undoBeforeFinish {
-				self.finish()
+				self.onTurnEnd()
 			}
-			self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+			self.onKey(inputLine, history, undoKey('z'))
 			if undoBeforeFinish {
-				self.finish()
+				self.onTurnEnd()
 			}
-			if self.agent != originalAgent || self.currentTurn.Running() || inputLine.Text() != "a mistaken message" || !self.feedback.IsEmpty() || self.undoHint(replayColumns) != "" {
-				t.Fatalf("undo did not restore the draft in place: %q", inputLine.Text())
+			if self.agent != originalAgent || self.currentTurn.IsRunning() || inputLine.GetText() != "a mistaken message" || !self.feedback.IsEmpty() || self.formatUndoHint(replayColumns) != "" {
+				t.Fatalf("undo did not restore the draft in place: %q", inputLine.GetText())
 			}
-			if len(provider.items) != 0 || self.metrics.TurnCount() != 0 {
+			if len(provider.items) != 0 || self.metrics.GetTurnCount() != 0 {
 				t.Fatalf("undo retained provider state or turn count: %s", provider.items)
 			}
 			for _, event := range self.recordedEvents {
@@ -65,7 +65,7 @@ func TestTakingBackATurnRestoresTheMessageAndProviderWithoutRestarting(t *testin
 				}
 			}
 			inputLine.SetText("the corrected message")
-			self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Enter})
+			self.onKey(inputLine, history, key.Key{Code: key.Enter})
 			self.waitForCurrentTurn()
 			if len(provider.items) != 2 || !strings.Contains(string(provider.items[0]), "the corrected message") {
 				t.Fatalf("the replacement turn did not use the restored history: %s", provider.items)
@@ -76,21 +76,21 @@ func TestTakingBackATurnRestoresTheMessageAndProviderWithoutRestarting(t *testin
 
 func TestControlCCancelsAPendingUndoAndIsSafeToRepeat(t *testing.T) {
 	self, provider, inputLine, history, _ := undoFixture(t)
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+	self.onKey(inputLine, history, undoKey('z'))
 	for range 5 {
-		if !self.handleKeypressAndShowInput(inputLine, history, undoKey('c')) {
+		if !self.onKey(inputLine, history, undoKey('c')) {
 			t.Fatal("ctrl+c closed the session")
 		}
 	}
-	self.finish()
-	if inputLine.Text() != "" || len(provider.items) == 0 || self.undo.isPending || self.undoHint(replayColumns) != "" {
+	self.onTurnEnd()
+	if inputLine.GetText() != "" || len(provider.items) == 0 || self.undo.isPending || self.formatUndoHint(replayColumns) != "" {
 		t.Fatal("ctrl+c did not cancel the pending undo")
 	}
 	inputLine.SetText("a disposable draft")
 	for range 5 {
-		self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
+		self.onKey(inputLine, history, undoKey('c'))
 	}
-	if inputLine.Text() != "" || len(provider.items) == 0 {
+	if inputLine.GetText() != "" || len(provider.items) == 0 {
 		t.Fatal("repeated ctrl+c did not clear only the draft")
 	}
 }
@@ -100,10 +100,10 @@ func TestTakingBackATurnRefusesToolsAndInterveningState(t *testing.T) {
 		t.Run(string(kind), func(t *testing.T) {
 			self, provider, inputLine, history, _ := undoFixture(t)
 			self.recordedEvents = append(self.recordedEvents, agent.Event{Kind: kind, Text: "another message"})
-			self.finish()
-			self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
-			if !strings.HasPrefix(self.undoHint(replayColumns), strings.TrimSuffix(tr.UndoRefusal, "%s")) || len(provider.items) == 0 || inputLine.Text() != "" {
-				t.Fatalf("unsafe undo was not refused: %s", self.undoHint(replayColumns))
+			self.onTurnEnd()
+			self.onKey(inputLine, history, undoKey('z'))
+			if !strings.HasPrefix(self.formatUndoHint(replayColumns), strings.TrimSuffix(tr.UndoRefusal, "%s")) || len(provider.items) == 0 || inputLine.GetText() != "" {
+				t.Fatalf("unsafe undo was not refused: %s", self.formatUndoHint(replayColumns))
 			}
 		})
 	}
@@ -112,9 +112,9 @@ func TestTakingBackATurnRefusesToolsAndInterveningState(t *testing.T) {
 func TestPastingOrTypingCancelsAPendingUndo(t *testing.T) {
 	for _, keypress := range []key.Key{{Code: key.PasteStart}, {Code: key.Rune, Value: 'x'}} {
 		self, provider, inputLine, history, _ := undoFixture(t)
-		self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
-		self.handleKeypressAndShowInput(inputLine, history, keypress)
-		self.finish()
+		self.onKey(inputLine, history, undoKey('z'))
+		self.onKey(inputLine, history, keypress)
+		self.onTurnEnd()
 		if self.undo.isPending || len(provider.items) == 0 {
 			t.Fatal("typing or pasting did not cancel the pending undo")
 		}
@@ -124,25 +124,25 @@ func TestPastingOrTypingCancelsAPendingUndo(t *testing.T) {
 func TestUndoRefusalKeepsTheInputOnTheSameRow(t *testing.T) {
 	for _, columns := range []int{replayColumns, 38} {
 		self, _, inputLine, history, drawn := undoFixtureAtWidth(t, columns)
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
-		self.finish()
+		self.onKey(inputLine, history, key.Key{Code: key.Escape})
+		self.onTurnEnd()
 		self.recordedEvents = append(self.recordedEvents, agent.Event{Kind: agent.ToolCallRequestEvent})
 		self.show(inputLine)
-		before := playScreen(t, drawn.String(), columns).CursorRow()
+		before := playScreen(t, drawn.String(), columns).GetCursorRow()
 		beforeRefusal := drawn.Len()
-		self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
-		if after := playScreen(t, drawn.String(), columns).CursorRow(); after != before {
+		self.onKey(inputLine, history, undoKey('z'))
+		if after := playScreen(t, drawn.String(), columns).GetCursorRow(); after != before {
 			t.Fatalf("%d columns: the refusal moved the input from %d to %d", columns, before, after)
 		}
 		if !self.feedback.IsEmpty() || strings.Contains(drawn.String()[beforeRefusal:], "\x1b[3J") {
 			t.Fatal("the refusal added feedback or cleared scrollback")
 		}
 		visible := strings.Join(visibleScreen(t, drawn.String(), columns), "\n")
-		if hint := self.undoHint(columns); hint == "" || !strings.Contains(visible, hint) {
+		if hint := self.formatUndoHint(columns); hint == "" || !strings.Contains(visible, hint) {
 			t.Fatalf("%d columns: the refusal is missing:\n%s", columns, visible)
 		}
-		self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
-		if after := playScreen(t, drawn.String(), columns).CursorRow(); after != before {
+		self.onKey(inputLine, history, undoKey('c'))
+		if after := playScreen(t, drawn.String(), columns).GetCursorRow(); after != before {
 			t.Fatalf("%d columns: dismissing the refusal moved the input from %d to %d", columns, before, after)
 		}
 	}
@@ -150,9 +150,9 @@ func TestUndoRefusalKeepsTheInputOnTheSameRow(t *testing.T) {
 
 func TestRapidUndoFinishesInOneTerminalUpdate(t *testing.T) {
 	self, _, inputLine, history, drawn := undoFixture(t)
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+	self.onKey(inputLine, history, undoKey('z'))
 	beforeFinish := drawn.Len()
-	self.finish()
+	self.onTurnEnd()
 	finish := drawn.String()[beforeFinish:]
 	if updates := strings.Count(finish, "\x1b[?2026h"); updates != 1 {
 		t.Fatalf("undo finished across %d terminal updates, want one", updates)
@@ -170,8 +170,8 @@ func TestGoldenTakingBackATurnStaysInTheSameSession(t *testing.T) {
 			name := fmt.Sprintf("%d columns / %s", columns, stage)
 			passes[name] = func() string {
 				self, _, inputLine, history, drawn := undoFixtureAtWidth(t, columns)
-				self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Escape})
-				self.finish()
+				self.onKey(inputLine, history, key.Key{Code: key.Escape})
+				self.onTurnEnd()
 				self.show(inputLine)
 				if stage == "1 stopped" {
 					return drawn.String()
@@ -179,10 +179,10 @@ func TestGoldenTakingBackATurnStaysInTheSameSession(t *testing.T) {
 				if stage == "3 refused" {
 					self.recordedEvents = append(self.recordedEvents, agent.Event{Kind: agent.ToolCallRequestEvent})
 				}
-				self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+				self.onKey(inputLine, history, undoKey('z'))
 				return drawn.String()
 			}
-			screens[name] = func() string { return shown(t, passes[name](), columns) }
+			screens[name] = func() string { return show(t, passes[name](), columns) }
 		}
 	}
 	compareWithGolden(t, "take-back-turn", ".ansi", passes)
@@ -192,27 +192,27 @@ func TestGoldenTakingBackATurnStaysInTheSameSession(t *testing.T) {
 func TestUndoLeavesSearchAndModePrefixCancellationAlone(t *testing.T) {
 	for _, character := range []rune{'r', 'x'} {
 		self, _, inputLine, history, _ := undoFixture(t)
-		self.handleKeypressAndShowInput(inputLine, history, key.Key{Code: key.Rune, Value: character, Mod: key.Ctrl})
+		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: character, Mod: key.Ctrl})
 		if !inputLine.IsSearching() && !inputLine.IsPrefixPending() {
 			t.Fatalf("ctrl+%c did not enter an input mode", character)
 		}
-		self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
-		if self.currentTurn.Cancelled() || self.undo.isPending || inputLine.IsSearching() || inputLine.IsPrefixPending() {
+		self.onKey(inputLine, history, undoKey('c'))
+		if self.currentTurn.IsCancelled() || self.undo.isPending || inputLine.IsSearching() || inputLine.IsPrefixPending() {
 			t.Fatalf("ctrl+c did not leave ctrl+%c without stopping the turn", character)
 		}
-		self.finish()
+		self.onTurnEnd()
 	}
 }
 
 func TestARefusedUndoDoesNotLeaveAnEmptyEnterArmed(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
-	self.finish()
+	self.onTurnEnd()
 	self.recordedEvents = append(self.recordedEvents, agent.Event{Kind: agent.ToolCallRequestEvent})
 	inputLine.TakeTimeFrom(func() time.Time { return time.Unix(100, 0) })
 	if action := inputLine.Apply(key.Key{Code: key.Enter}, false); action != edit.DrawInput {
 		t.Fatalf("first empty enter returned %v", action)
 	}
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+	self.onKey(inputLine, history, undoKey('z'))
 	if action := inputLine.Apply(key.Key{Code: key.Enter}, false); action != edit.DrawInput {
 		t.Fatalf("an enter before the refused undo survived it: %v", action)
 	}
@@ -223,18 +223,18 @@ func TestControlZRecallsTheNewestQueuedMessageAtOnceAndPreservesTheDraft(t *test
 	self.currentTurn.Interject("older message")
 	self.currentTurn.Interject("newest message")
 	inputLine.SetText("current draft")
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
-	if self.currentTurn.Cancelled() || inputLine.Text() != "newest message\n\ncurrent draft" {
-		t.Fatalf("queued recall lost the draft or interrupted the turn: %q", inputLine.Text())
+	self.onKey(inputLine, history, undoKey('z'))
+	if self.currentTurn.IsCancelled() || inputLine.GetText() != "newest message\n\ncurrent draft" {
+		t.Fatalf("queued recall lost the draft or interrupted the turn: %q", inputLine.GetText())
 	}
-	if self.undoHint(replayColumns) != "" {
-		t.Fatalf("queued recall asked for confirmation: %q", self.undoHint(replayColumns))
+	if self.formatUndoHint(replayColumns) != "" {
+		t.Fatalf("queued recall asked for confirmation: %q", self.formatUndoHint(replayColumns))
 	}
 	remaining, _ := self.currentTurn.TakeInterjections()
 	if remaining != "older message" {
 		t.Fatalf("queued recall took the wrong message: %q", remaining)
 	}
-	self.finish()
+	self.onTurnEnd()
 }
 
 func TestGoldenQueuedUndoRestoresTheDraftBeforeTheTurn(t *testing.T) {
@@ -244,35 +244,35 @@ func TestGoldenQueuedUndoRestoresTheDraftBeforeTheTurn(t *testing.T) {
 			self, _, inputLine, history, drawn := undoFixture(t)
 			self.currentTurn.Interject("queued correction")
 			inputLine.SetText("unfinished draft")
-			self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+			self.onKey(inputLine, history, undoKey('z'))
 			if stage == "2 turn taken back" {
-				self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+				self.onKey(inputLine, history, undoKey('z'))
 			}
-			self.finish()
+			self.onTurnEnd()
 			return drawn.String()
 		}
 	}
 	compareWithGolden(t, "queued-undo", ".ansi", passes)
-	compareWithGolden(t, "queued-undo", ".screen", shownPasses(t, passes))
+	compareWithGolden(t, "queued-undo", ".screen", showPasses(t, passes))
 }
 
 func TestAnUnsafeDeferredUndoKeepsTheNewQueuedMessage(t *testing.T) {
 	self, provider, inputLine, history, _ := undoFixture(t)
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
+	self.onKey(inputLine, history, undoKey('z'))
 	self.currentTurn.Interject("new queued message")
-	self.finish()
-	if self.currentTurn.Running() || !self.currentTurn.HasInterjections() {
+	self.onTurnEnd()
+	if self.currentTurn.IsRunning() || !self.currentTurn.HasInterjections() {
 		t.Fatal("refused undo did not leave the new message pending")
 	}
-	if !strings.HasPrefix(self.feedback.Message().Text, strings.TrimSuffix(tr.UndoFailureStopped, "%s")) {
+	if !strings.HasPrefix(self.feedback.GetMessage().Text, strings.TrimSuffix(tr.UndoFailureStopped, "%s")) {
 		t.Fatal("refused undo did not explain that the turn remains stopped")
 	}
 	self.continueOrFlush(inputLine, history)
-	if strings.Contains(self.feedback.Message().Text, "the turn remains stopped") {
+	if strings.Contains(self.feedback.GetMessage().Text, "the turn remains stopped") {
 		t.Fatal("starting a new turn retained the stopped-turn warning")
 	}
 	self.waitForCurrentTurn()
-	if len(provider.items) < 4 || inputLine.Text() != "" {
+	if len(provider.items) < 4 || inputLine.GetText() != "" {
 		t.Fatalf("refused undo changed the draft or dropped provider history: %s", provider.items)
 	}
 }
@@ -280,13 +280,13 @@ func TestAnUnsafeDeferredUndoKeepsTheNewQueuedMessage(t *testing.T) {
 func TestAFailedJournalUndoKeepsTheConversation(t *testing.T) {
 	self, provider, inputLine, history, _ := undoFixture(t)
 	self.undo.restoreJournal = func() error { return errors.New("disk unavailable") }
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
-	self.finish()
-	if len(provider.items) == 0 || inputLine.Text() != "" || self.undo.isPending {
+	self.onKey(inputLine, history, undoKey('z'))
+	self.onTurnEnd()
+	if len(provider.items) == 0 || inputLine.GetText() != "" || self.undo.isPending {
 		t.Fatal("failed undo changed the conversation")
 	}
-	if self.feedback.Message().Text != fmt.Sprintf(tr.UndoFailureStopped, "disk unavailable") {
-		t.Fatalf("failed undo did not explain the failure and stopped turn: %q", self.feedback.Message().Text)
+	if self.feedback.GetMessage().Text != fmt.Sprintf(tr.UndoFailureStopped, "disk unavailable") {
+		t.Fatalf("failed undo did not explain the failure and stopped turn: %q", self.feedback.GetMessage().Text)
 	}
 }
 
@@ -294,23 +294,23 @@ func TestAQueuedRecallBreaksTheDraftClearingSequence(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
 	self.currentTurn.Interject("queued")
 	inputLine.SetText("draft")
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('c'))
-	if inputLine.Text() != "queued\n\ndraft" {
-		t.Fatalf("an old ctrl+c cleared the draft after the recall: %q", inputLine.Text())
+	self.onKey(inputLine, history, undoKey('c'))
+	self.onKey(inputLine, history, undoKey('z'))
+	self.onKey(inputLine, history, undoKey('c'))
+	if inputLine.GetText() != "queued\n\ndraft" {
+		t.Fatalf("an old ctrl+c cleared the draft after the recall: %q", inputLine.GetText())
 	}
-	self.finish()
+	self.onTurnEnd()
 }
 
 func TestUndoStopsARunningTurnBeforeTakingItBack(t *testing.T) {
 	self, _, inputLine, history, _ := undoFixture(t)
-	self.handleKeypressAndShowInput(inputLine, history, undoKey('z'))
-	if !self.currentTurn.Cancelled() || !self.undo.isPending || self.undoHint(replayColumns) != tr.UndoProgress {
+	self.onKey(inputLine, history, undoKey('z'))
+	if !self.currentTurn.IsCancelled() || !self.undo.isPending || self.formatUndoHint(replayColumns) != tr.UndoProgress {
 		t.Fatal("undo did not stop the turn before taking it back")
 	}
-	self.finish()
-	if self.undo.isPending || inputLine.Text() != "a mistaken message" {
-		t.Fatalf("undo did not take back the stopped turn: %q", inputLine.Text())
+	self.onTurnEnd()
+	if self.undo.isPending || inputLine.GetText() != "a mistaken message" {
+		t.Fatalf("undo did not take back the stopped turn: %q", inputLine.GetText())
 	}
 }

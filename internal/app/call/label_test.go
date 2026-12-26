@@ -60,15 +60,15 @@ func TestAnElidedPathKeepsItsCompleteLinkTarget(t *testing.T) {
 		Qualifier: shownParent + "/changes.patch",
 		PathRoots: link.Roots{},
 	}
-	qualifierRoom := style.Width(shownParent) + 1
-	room := style.Width(label.Name) + 1 + style.Width(label.Subject) + 1 + qualifierRoom
+	qualifierRoom := style.MeasureWidth(shownParent) + 1
+	room := style.MeasureWidth(label.Name) + 1 + style.MeasureWidth(label.Subject) + 1 + qualifierRoom
 	elidedLabel, _ := label.Elide(room).(call.Label)
 	rendered := elidedLabel.Render()
 
-	if got := style.Plain(rendered); got != "commit record progress "+shownParent+width.Ellipsis {
+	if got := style.Strip(rendered); got != "commit record progress "+shownParent+width.Ellipsis {
 		t.Errorf("visible call is %q", got)
 	}
-	wantAddress := "\x1b]8;;" + link.PathURL(path) + "\x1b\\"
+	wantAddress := "\x1b]8;;" + link.FormatPathURL(path) + "\x1b\\"
 	if !strings.Contains(rendered, wantAddress) {
 		t.Errorf("complete path URI is missing from %q", rendered)
 	}
@@ -83,11 +83,11 @@ func TestAnElidedMissingPathDoesNotLinkItsExistingPrefix(t *testing.T) {
 	path := filepath.Join(parent, "missing.patch")
 
 	label := call.Label{Name: "read", Subject: path, PathRoots: link.Roots{}}
-	room := style.Width(label.Name) + 1 + style.Width(parent) + 1
+	room := style.MeasureWidth(label.Name) + 1 + style.MeasureWidth(parent) + 1
 	elidedLabel, _ := label.Elide(room).(call.Label)
 	rendered := elidedLabel.Render()
 
-	if got := style.Plain(rendered); got != "read "+parent+width.Ellipsis {
+	if got := style.Strip(rendered); got != "read "+parent+width.Ellipsis {
 		t.Errorf("visible call is %q", got)
 	}
 	if strings.Contains(rendered, "\x1b]8;;file://") {
@@ -106,17 +106,17 @@ func TestAnElidedReadPathKeepsItsCompleteTargetAndLine(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	label := call.LabelForRendering(tool.CallRendering{
+	label := call.BuildLabelForRendering(tool.CallRendering{
 		Kind:      "read",
 		Subject:   path,
 		Qualifier: "10-14",
 		PathLine:  "10-14",
 	})
-	room := style.Width(label.Name) + 1 + style.Width(parent) + 1
+	room := style.MeasureWidth(label.Name) + 1 + style.MeasureWidth(parent) + 1
 	elidedLabel, _ := label.Elide(room).(call.Label)
 	rendered := elidedLabel.Render()
 
-	wantAddress := "\x1b]8;;" + link.PathURL(path) + "#10\x1b\\"
+	wantAddress := "\x1b]8;;" + link.FormatPathURL(path) + "#10\x1b\\"
 	if !strings.Contains(rendered, wantAddress) {
 		t.Errorf("complete path URI with its line is missing from %q", rendered)
 	}
@@ -137,7 +137,7 @@ func TestAReadLinkIncludesItsRangeAndOpensAtTheFirstLine(t *testing.T) {
 		{lineRange: "10+", firstLine: "10"},
 		{lineRange: "1-5", firstLine: "1"},
 	} {
-		label := call.LabelFor(agent.Event{
+		label := call.BuildLabel(agent.Event{
 			Name:     "read",
 			Subject:  "main.go",
 			Note:     test.lineRange,
@@ -167,7 +167,7 @@ func TestAReadOfModelScratchShowsAndLinksTheHostScratchAlias(t *testing.T) {
 	}
 
 	roots := link.Roots{Scratch: scratch}
-	label := call.LabelFor(agent.Event{
+	label := call.BuildLabel(agent.Event{
 		Name:     "read",
 		Subject:  "/tmp/io/cmd/oh/output/region.go",
 		Note:     "100-214",
@@ -176,7 +176,7 @@ func TestAReadOfModelScratchShowsAndLinksTheHostScratchAlias(t *testing.T) {
 	label.PathRoots = roots
 	rendered := label.Render()
 
-	if got := style.Plain(rendered); got != label.StockIntent+" read <s>/io/cmd/oh/output/region.go 100-214" {
+	if got := style.Strip(rendered); got != label.StockIntent+" read <s>/io/cmd/oh/output/region.go 100-214" {
 		t.Errorf("visible call is %q", got)
 	}
 	wantAddress := "file://" + filepath.ToSlash(path) + "#100"
@@ -221,7 +221,7 @@ func TestALabelIsCutToTheCellsItHasRatherThanTheCharacters(t *testing.T) {
 		t.Errorf("expected two characters and an ellipsis, got %q", elidedLabel.Subject)
 	}
 
-	if got := style.Width(elidedLabel.Name + " " + elidedLabel.Subject); got != 10 {
+	if got := style.MeasureWidth(elidedLabel.Name + " " + elidedLabel.Subject); got != 10 {
 		t.Errorf("expected the label to measure 10 cells, got %d", got)
 	}
 }
@@ -270,7 +270,7 @@ func TestCallNamesAndRolesComeFromStoredRendering(t *testing.T) {
 		"ordinary": {event: agent.Event{Name: "grep"}, want: call.Label{Name: "grep"}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			label := call.LabelFor(test.event, nil, nil)
+			label := call.BuildLabel(test.event, nil, nil)
 			label.StockIntent = ""
 
 			if got, want := label.Render(), test.want.Render(); got != want {
@@ -291,7 +291,7 @@ func TestAContinuedShellCallUsesTheShellLabel(t *testing.T) {
 		}},
 	}
 
-	label := call.LabelFor(event, nil, nil)
+	label := call.BuildLabel(event, nil, nil)
 	if len(label.Continuation) != 1 || label.Continuation[0].Name != "$" || label.Continuation[0].NameStyle == nil {
 		t.Fatalf("got %#v, want the ordinary shell label as the continuation", label.Continuation)
 	}
@@ -302,7 +302,7 @@ func TestRenderingCarriesItsPathLineIntoTheLabel(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(workspace, "main.go"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	label := call.LabelForRendering(tool.CallRendering{
+	label := call.BuildLabelForRendering(tool.CallRendering{
 		Kind:      "read",
 		Subject:   "main.go",
 		Qualifier: "10-14",
@@ -320,11 +320,11 @@ func TestALabelCarriesTheTimeTheCallGaveItself(t *testing.T) {
 		Seconds int `json:"seconds"`
 	}
 	pause := tool.Implement(
-		tool.Definition{Name: "pause", Description: "pause", Schema: tool.Schema{tool.Integer("seconds", "how long")}},
+		tool.Definition{Name: "pause", Description: "pause", Schema: tool.Schema{tool.DeclareInteger("seconds", "how long")}},
 		func(pauseArgs) tool.CallRendering { return tool.CallRendering{} },
 	).
 		TakesAtMost(func(args pauseArgs) time.Duration { return time.Duration(args.Seconds) * time.Second }).
-		Plain(func(context.Context, pauseArgs) (string, error) { return "", nil })
+		RunPlain(func(context.Context, pauseArgs) (string, error) { return "", nil })
 	pauseEvent := agent.Event{Name: "pause", Arguments: `{"seconds":20}`}
 	getTool := func(name string) (tool.Tool, bool) {
 		if name == "pause" {
@@ -333,12 +333,12 @@ func TestALabelCarriesTheTimeTheCallGaveItself(t *testing.T) {
 		return task.New(tasks.New(t.Context())), true
 	}
 
-	if got := call.LabelFor(pauseEvent, getTool, nil).TimeLimit; got != 20*time.Second {
+	if got := call.BuildLabel(pauseEvent, getTool, nil).TimeLimit; got != 20*time.Second {
 		t.Errorf("got %s, want the call to declare the time it gave itself", got)
 	}
 
 	statusEvent := agent.Event{Name: "task", Arguments: `{"action":"status","name":"check"}`}
-	if got := call.LabelFor(statusEvent, getTool, nil).TimeLimit; got != 0 {
+	if got := call.BuildLabel(statusEvent, getTool, nil).TimeLimit; got != 0 {
 		t.Errorf("got %s, want a call that waits for nothing to declare no bound", got)
 	}
 }
@@ -383,7 +383,7 @@ func TestOnlyAShellCommandOrAFailureSaysWhatItReturned(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if got := call.Summary(test.event, test.showOutput); got != test.want {
+			if got := call.Summarise(test.event, test.showOutput); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -391,7 +391,7 @@ func TestOnlyAShellCommandOrAFailureSaysWhatItReturned(t *testing.T) {
 }
 
 func TestASkillReadUsesItsStoredSemanticRendering(t *testing.T) {
-	label := call.LabelFor(agent.Event{
+	label := call.BuildLabel(agent.Event{
 		Name:          "read",
 		RenderingKind: "skill",
 		Subject:       "/skills/guard-basics/SKILL.md",
@@ -416,25 +416,25 @@ func TestALabelMarksSuccessOnlyWhenItsToolSaysTo(t *testing.T) {
 	marking := tool.Implement(
 		tool.Definition{Name: "run", Schema: tool.Schema{}},
 		func(struct{}) tool.CallRendering { return tool.CallRendering{} },
-	).MarksSuccess().Plain(func(context.Context, struct{}) (string, error) { return "", nil })
+	).MarksSuccess().RunPlain(func(context.Context, struct{}) (string, error) { return "", nil })
 	getTool := func(string) (tool.Tool, bool) { return marking, true }
 
-	if !call.LabelFor(agent.Event{Name: "run", Arguments: `{}`}, getTool, nil).MarksSuccess {
+	if !call.BuildLabel(agent.Event{Name: "run", Arguments: `{}`}, getTool, nil).MarksSuccess {
 		t.Error("expected a tool that marks success to mark it on its label")
 	}
 
 	stored := agent.Event{Name: "run", MarksSuccess: true}
-	if !call.LabelFor(stored, nil, nil).MarksSuccess {
+	if !call.BuildLabel(stored, nil, nil).MarksSuccess {
 		t.Error("expected a tool nobody can look up to fall back on what was stored")
 	}
 
 	quiet := tool.Implement(
 		tool.Definition{Name: "edit", Schema: tool.Schema{}},
 		func(struct{}) tool.CallRendering { return tool.CallRendering{} },
-	).Plain(func(context.Context, struct{}) (string, error) { return "", nil })
+	).RunPlain(func(context.Context, struct{}) (string, error) { return "", nil })
 	getQuietTool := func(string) (tool.Tool, bool) { return quiet, true }
 
-	if call.LabelFor(stored, getQuietTool, nil).MarksSuccess {
+	if call.BuildLabel(stored, getQuietTool, nil).MarksSuccess {
 		t.Error("expected the tool of the moment to outrank what was stored")
 	}
 }
@@ -461,8 +461,8 @@ func BenchmarkElideAndRenderACallRowNamingPaths(b *testing.B) {
 
 func TestTheRowsOfACommandHoldNoControlSequences(t *testing.T) {
 	rendering := bash.DescribeCommand("cat <<EOF\n\tbody\x1b[2J\x07\nEOF")
-	rows := call.LabelForRendering(rendering).Rows(40)
-	got := style.Plain(strings.Join(rows, "\n"))
+	rows := call.BuildLabelForRendering(rendering).RenderRows(40)
+	got := style.Strip(strings.Join(rows, "\n"))
 	want := "$ cat << EOF\n      body \n  EOF"
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
@@ -470,23 +470,23 @@ func TestTheRowsOfACommandHoldNoControlSequences(t *testing.T) {
 }
 
 func TestAnEmptyLabelHasNoRows(t *testing.T) {
-	if rows := (call.Label{}).Rows(40); rows != nil {
+	if rows := (call.Label{}).RenderRows(40); rows != nil {
 		t.Errorf("got %q, want no rows", rows)
 	}
-	if rows := call.LabelForRendering(bash.DescribeCommand(" ")).Rows(40); rows != nil {
+	if rows := call.BuildLabelForRendering(bash.DescribeCommand(" ")).RenderRows(40); rows != nil {
 		t.Errorf("got %q, want no rows for an empty command", rows)
 	}
 }
 
 func TestTheIntentStandsAboveTheCommandInItsOwnStyle(t *testing.T) {
 	rendering := bash.Describe(bash.Args{Command: "just build", Intent: "building the docs"})
-	label := call.LabelForRendering(rendering)
+	label := call.BuildLabelForRendering(rendering)
 	label.ModelIntent = rendering.Intent
-	rows := label.Rows(40)
+	rows := label.RenderRows(40)
 	if len(rows) != 3 || rows[0] != style.Reasoning("Building the docs") || rows[1] != "" {
 		t.Fatalf("got %q, want the intent, a blank row, then the command", rows)
 	}
-	if got := style.Plain(rows[2]); got != "$ just build" {
+	if got := style.Strip(rows[2]); got != "$ just build" {
 		t.Errorf("got %q, want the command", got)
 	}
 }

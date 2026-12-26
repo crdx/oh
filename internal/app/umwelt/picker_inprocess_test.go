@@ -92,7 +92,7 @@ func TestGoldenThePickerDeletesAnotherWorkspacesSessionInProcess(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = runningLock.Release() })
 
-	storedPath := session.Dir(sessionsDirectory, otherName)
+	storedPath := session.BuildDir(sessionsDirectory, otherName)
 	onDisk := func() string {
 		var listed []string
 		for _, directory := range []string{sessionsDirectory, farmDirectory} {

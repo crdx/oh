@@ -18,7 +18,7 @@ type fixtureSource struct {
 	failure error
 }
 
-func (self *fixtureSource) Targets() []Target { return slices.Clone(self.targets) }
+func (self *fixtureSource) ListTargets() []Target { return slices.Clone(self.targets) }
 
 func (self *fixtureSource) Resolve(key string) (string, bool) {
 	canonicalKey, exists := self.aliases[key]
@@ -39,7 +39,7 @@ func TestRegistryListsLiveTargetsAndPreservesRevocationResults(t *testing.T) {
 	registry := &Registry{}
 	registry.Register(first)
 	registry.Register(second)
-	got, err := registry.Targets()
+	got, err := registry.ListTargets()
 	if err != nil || !slices.Equal(got, append(slices.Clone(first.targets), second.targets...)) {
 		t.Fatalf("got targets %v, %v", got, err)
 	}
@@ -59,11 +59,11 @@ func TestRegistryRefusesDuplicateKeysIncludingLaterCollisions(t *testing.T) {
 	registry := &Registry{}
 	registry.Register(first)
 	registry.Register(second)
-	if _, err := registry.Targets(); err != nil {
+	if _, err := registry.ListTargets(); err != nil {
 		t.Fatal(err)
 	}
 	second.targets = []Target{{Key: "same"}}
-	if _, err := registry.Targets(); err == nil || !strings.Contains(err.Error(), "duplicate") {
+	if _, err := registry.ListTargets(); err == nil || !strings.Contains(err.Error(), "duplicate") {
 		t.Fatalf("got duplicate listing error %v", err)
 	}
 	if _, err := registry.Revoke("same"); err == nil || len(first.calls)+len(second.calls) != 0 {
@@ -71,7 +71,7 @@ func TestRegistryRefusesDuplicateKeysIncludingLaterCollisions(t *testing.T) {
 	}
 	second.targets = nil
 	first.targets = append(first.targets, first.targets[0])
-	if _, err := registry.Targets(); err == nil {
+	if _, err := registry.ListTargets(); err == nil {
 		t.Fatal("duplicates within one source were accepted")
 	}
 }
@@ -112,7 +112,7 @@ func TestRegistryRejectsInvalidSourcesAndPropagatesSourceFailures(t *testing.T) 
 	for _, source := range []Source{nil, missing, &fixtureSource{targets: []Target{{}}}} {
 		registry := &Registry{}
 		registry.Register(source)
-		if _, err := registry.Targets(); err == nil {
+		if _, err := registry.ListTargets(); err == nil {
 			t.Fatal("invalid source was accepted")
 		}
 	}

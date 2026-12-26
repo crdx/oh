@@ -28,7 +28,7 @@ import (
 func TestInProcessCommandsTypedIntoAnInteractiveSessionAreAnsweredInPlace(t *testing.T) {
 	rig := newEditingRig(t, nil, "")
 	rig.app.runMode.isYolo = true
-	rig.app.mode = caps.NewMode(caps.All())
+	rig.app.mode = caps.NewMode(caps.GetAll())
 	workspace := openTestWorkspace(t, t.TempDir())
 	grants := preparePathGrantCommands(t, rig.app, workspace)
 	set, err := commands.New(commands.Options{
@@ -44,7 +44,7 @@ func TestInProcessCommandsTypedIntoAnInteractiveSessionAreAnsweredInPlace(t *tes
 			GetCurrent: grants.GetCurrent,
 		},
 		GetContextSources: func() commands.ContextSources {
-			return commands.ContextSources{SystemSources: []contextsource.Source{contextsource.CountedFromBytes(contextsource.ToolDefinitions, 14, 1400)}}
+			return commands.ContextSources{SystemSources: []contextsource.Source{contextsource.BuildCountedFromBytes(contextsource.ToolDefinitions, 14, 1400)}}
 		},
 	})
 	if err != nil {
@@ -74,7 +74,7 @@ func TestInProcessCommandArgumentsAreCompletedFromTheSessionItself(t *testing.T)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := stored.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "a saved session"}); err != nil {
+		if err := stored.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "a saved session"}); err != nil {
 			t.Fatal(err)
 		}
 		if err := stored.Close(); err != nil {
@@ -86,7 +86,7 @@ func TestInProcessCommandArgumentsAreCompletedFromTheSessionItself(t *testing.T)
 		Workspace:       work.At(workspace),
 		GetModelChoices: func() []model.Choice { return models },
 		GetSessionChoices: func() []slash.ArgumentChoice {
-			choices, err := workspaceSessionChoices(sessionsDirectory, work.At(workspace))
+			choices, err := listWorkspaceSessionChoices(sessionsDirectory, work.At(workspace))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -100,7 +100,7 @@ func TestInProcessCommandArgumentsAreCompletedFromTheSessionItself(t *testing.T)
 	rig.app.commands = fixtureRegistry(t, set)
 	rig.app.completer = trigger.New(slash.NewSource(func() slash.Registry { return rig.app.commands }))
 
-	if got := rig.app.commands.Completions("/fork --from "); len(got) == 0 {
+	if got := rig.app.commands.ListCompletions("/fork --from "); len(got) == 0 {
 		t.Fatalf("session arguments have no completions (stored %d)", len(storedSessionsIn(t, sessionsDirectory)))
 	}
 	rig.requireScreenOmits("opencode-go/fake")
@@ -214,7 +214,7 @@ func TestInProcessReplyCommandAndShortcutNeedNoExperimentalSetting(t *testing.T)
 		},
 		"shortcut": func(rig *editingRig) {
 			decoder := key.NewDecoder(bufio.NewReader(strings.NewReader("\x1b[46;5u")))
-			keypress, err := decoder.Next()
+			keypress, err := decoder.ReadNext()
 			if err != nil {
 				rig.t.Fatal(err)
 			}
@@ -235,7 +235,7 @@ func TestInProcessReplyCommandAndShortcutNeedNoExperimentalSetting(t *testing.T)
 			}
 			rig.writeDraft(start, "My inline reply.")
 			rig.finish(nil)
-			if got := rig.input.Text(); got != "My inline reply." {
+			if got := rig.input.GetText(); got != "My inline reply." {
 				t.Errorf("got input %q, want the edited reply", got)
 			}
 			rig.requireScreenContains("My inline reply.")
@@ -267,7 +267,7 @@ func TestInProcessReasoningTitlesAreHiddenOnlyOnScreenAndResumeTheSameWay(t *tes
 	liveRig := newThinkingRig(t, output.ReasoningMarkdown, false, replayColumns)
 	liveRig.chat.recorder = record.New(log)
 	live := streamThrough(t, liveRig, entries)
-	liveScreen := shown(t, live, replayColumns)
+	liveScreen := show(t, live, replayColumns)
 	if !strings.Contains(liveScreen, strings.Repeat("Title-only reasoning\n", 4)) {
 		t.Fatalf("title-only thoughts did not stay on four separate lines:\n%s", liveScreen)
 	}
@@ -276,11 +276,11 @@ func TestInProcessReasoningTitlesAreHiddenOnlyOnScreenAndResumeTheSameWay(t *tes
 	}
 
 	for _, entry := range entries {
-		if err := liveRig.chat.recorder.Event(*entry.Event); err != nil {
+		if err := liveRig.chat.recorder.RecordEvent(*entry.Event); err != nil {
 			t.Fatal(err)
 		}
 	}
-	name := log.Name()
+	name := log.GetName()
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -304,7 +304,7 @@ func TestInProcessReasoningTitlesAreHiddenOnlyOnScreenAndResumeTheSameWay(t *tes
 		resumedEntries = append(resumedEntries, replayEntry{Event: &eventCopy})
 	}
 	resumed := replayInto(newThinkingRig(t, output.ReasoningMarkdown, false, replayColumns), resumedEntries)
-	resumedScreen := shown(t, resumed, replayColumns)
+	resumedScreen := show(t, resumed, replayColumns)
 	if !slices.Equal(visibleRows(strings.Split(liveScreen, "\n")), visibleRows(strings.Split(resumedScreen, "\n"))) {
 		t.Fatalf("live reasoning differs from resume:\nlive:\n%s\nresumed:\n%s", liveScreen, resumedScreen)
 	}
@@ -331,14 +331,14 @@ func (self *editingRig) requireScreenOmits(want string) {
 
 func (self *editingRig) requireInput(want string) {
 	self.t.Helper()
-	if got := self.input.Text(); got != want {
+	if got := self.input.GetText(); got != want {
 		self.t.Errorf("input is %q, want %q", got, want)
 	}
 }
 
 func (self *editingRig) requireInputPrefix(want string) {
 	self.t.Helper()
-	if got := self.input.Text(); !strings.HasPrefix(got, want) {
+	if got := self.input.GetText(); !strings.HasPrefix(got, want) {
 		self.t.Errorf("input is %q, want prefix %q", got, want)
 	}
 }

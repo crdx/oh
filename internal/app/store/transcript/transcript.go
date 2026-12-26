@@ -91,7 +91,7 @@ func Open(path string, meta Meta) (*Recorder, error) {
 	return recorder, nil
 }
 
-func (self *Recorder) Event(at time.Time, event agent.Event) error {
+func (self *Recorder) RecordEvent(at time.Time, event agent.Event) error {
 	if self.file == nil {
 		return os.ErrClosed
 	}
@@ -100,7 +100,7 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 		return nil
 	}
 	if spec.IsUntranscribedUnlessSaid {
-		if _, isSaid := eventkind.RecordedNotice(event); !isSaid {
+		if _, isSaid := eventkind.FormatRecordedNotice(event); !isSaid {
 			return nil
 		}
 	}
@@ -121,23 +121,23 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 	}
 
 	var output document
-	output.paragraph("## " + joinParts(append(heading(event), self.offset(at))...))
+	output.writeParagraph("## " + joinParts(append(buildHeading(event), self.formatOffset(at))...))
 
 	switch event.Kind { //nolint:exhaustive // The table gives every other kind's notice.
 	case agent.UserMessageEvent, agent.ModelMessageEvent:
 		if event.Text != "" {
-			output.markdown(event.Text)
+			output.writeMarkdown(event.Text)
 		}
 	case agent.FailureEvent:
-		output.fence(agent.FailureText(event))
+		output.fence(agent.FormatFailure(event))
 	case subagentrecord.Started:
-		output.markdown(event.Text)
-		output.paragraph("Transcript: `" + path.Join(session.ChildrenDirectoryName, event.Subagent, FileName) + "`")
+		output.writeMarkdown(event.Text)
+		output.writeParagraph("Transcript: `" + path.Join(session.ChildrenDirectoryName, event.Subagent, FileName) + "`")
 	case subagentrecord.Sent, subagentrecord.Received:
-		output.markdown(event.Text)
+		output.writeMarkdown(event.Text)
 	case subagentrecord.Finished:
 		if event.Text != "" {
-			output.markdown(event.Text)
+			output.writeMarkdown(event.Text)
 		}
 		if failure := subagentrecord.FailureOf(event); failure != "" {
 			output.fence(failure)
@@ -147,14 +147,14 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 	case agent.PrefixRewriteEvent:
 		output.fence(agent.PrefixRewriteNotice + event.Text)
 	case agent.InterruptionEvent:
-		output.paragraph(interrupt.Notice(event))
+		output.writeParagraph(interrupt.FormatNotice(event))
 	case agent.RetryingEvent:
-		output.fence(agent.FailureText(event))
+		output.fence(agent.FormatFailure(event))
 		if event.Arguments != "" {
 			output.fence(event.Arguments)
 		}
 	default:
-		if notice, isSaid := eventkind.RecordedNotice(event); isSaid {
+		if notice, isSaid := eventkind.FormatRecordedNotice(event); isSaid {
 			output.fence(notice)
 		}
 	}
@@ -162,7 +162,7 @@ func (self *Recorder) Event(at time.Time, event agent.Event) error {
 	return self.write(output.String(), isHeld)
 }
 
-func (self *toolCallEntry) line() string {
+func (self *toolCallEntry) formatLine() string {
 	line := self.name
 	if self.subject != "" {
 		line += ": " + self.subject
@@ -175,16 +175,16 @@ func (self *toolCallEntry) line() string {
 	return line
 }
 
-func heading(event agent.Event) []string {
+func buildHeading(event agent.Event) []string {
 	name := eventkind.Of(event.Kind).Title
 	if event.Name != "" && event.Kind == agent.RetryingEvent {
 		name += " — " + event.Name
 	}
 
-	return append([]string{name}, eventkind.Summary(event)...)
+	return append([]string{name}, eventkind.Summarise(event)...)
 }
 
-func callName(event agent.Event) string {
+func formatCallName(event agent.Event) string {
 	var arguments struct {
 		Action string `json:"action"`
 	}
@@ -205,26 +205,26 @@ func logSubject(subject string) string {
 	return subject
 }
 
-func compactStatus(event agent.Event) string {
+func formatCompactStatus(event agent.Event) string {
 	status := string(event.Status)
 	if event.Status == agent.SuccessStatus {
 		status = "ok"
 	}
 	if event.Took >= patience {
-		status = strings.TrimSpace(status + " in " + util.CompactDuration(event.Took))
+		status = strings.TrimSpace(status + " in " + util.FormatCompactDuration(event.Took))
 	}
 
 	return status
 }
 
-func measurements(metrics *tool.ToolCallMetrics) string {
+func formatMeasurements(metrics *tool.ToolCallMetrics) string {
 	if metrics == nil {
 		return ""
 	}
 
 	var parts []string
 	if metrics.Lines > 0 {
-		parts = append(parts, plural(metrics.Lines, "line"))
+		parts = append(parts, pluralise(metrics.Lines, "line"))
 	}
 	if metrics.Bytes > 0 {
 		size := util.FormatBytes(metrics.Bytes, formattedBytePrecision)
@@ -239,7 +239,7 @@ func measurements(metrics *tool.ToolCallMetrics) string {
 	if metrics.EstimatedTokens > 0 {
 		parts = append(parts, util.FormatEstimatedTokens(metrics.EstimatedTokens))
 	}
-	if cpuTime := util.CompactDuration(metrics.CPUTime); metrics.CPUTime > 0 && cpuTime != noTimeAtAll {
+	if cpuTime := util.FormatCompactDuration(metrics.CPUTime); metrics.CPUTime > 0 && cpuTime != noTimeAtAll {
 		parts = append(parts, cpuTime+" CPU")
 	}
 	if metrics.PeakMemory > 0 {
@@ -267,7 +267,7 @@ func joinWith(separator string, parts ...string) string {
 	return strings.Join(present, separator)
 }
 
-func plural(count int64, noun string) string {
+func pluralise(count int64, noun string) string {
 	if count == 1 {
 		return "1 " + noun
 	}
@@ -300,7 +300,7 @@ func (self *Recorder) write(section string, isHeld bool) error {
 
 func (self *Recorder) bufferToolCall(at time.Time, event agent.Event) {
 	self.markPendingCallRun(at)
-	entry := &toolCallEntry{id: event.ID, name: callName(event), subject: logSubject(event.Subject)}
+	entry := &toolCallEntry{id: event.ID, name: formatCallName(event), subject: logSubject(event.Subject)}
 	self.pendingCalls = append(self.pendingCalls, entry)
 	if event.ID == "" {
 		return
@@ -319,8 +319,8 @@ func (self *Recorder) bufferToolResult(at time.Time, event agent.Event) {
 		self.pendingCalls = append(self.pendingCalls, entry)
 	}
 	entry.hasResult = true
-	entry.outcome = compactStatus(event)
-	entry.measurements = measurements(event.Metrics)
+	entry.outcome = formatCompactStatus(event)
+	entry.measurements = formatMeasurements(event.Metrics)
 	delete(self.callByID, event.ID)
 }
 
@@ -341,11 +341,11 @@ func (self *Recorder) flushToolCalls() error {
 
 	lines := make([]string, 0, len(entries))
 	for _, entry := range entries {
-		lines = append(lines, entry.line())
+		lines = append(lines, entry.formatLine())
 	}
 
 	var output document
-	output.paragraph("## " + joinParts("Tool calls", self.offset(at)))
+	output.writeParagraph("## " + joinParts("Tool calls", self.formatOffset(at)))
 	output.fence(strings.Join(lines, "\n"))
 	heldSection := strings.Join(self.heldSections, "")
 	self.heldSections = nil
@@ -353,12 +353,12 @@ func (self *Recorder) flushToolCalls() error {
 	return err
 }
 
-func (self *Recorder) offset(at time.Time) string {
+func (self *Recorder) formatOffset(at time.Time) string {
 	if self.startedAt.IsZero() {
 		return ""
 	}
 
-	return "+" + util.CompactDuration(at.Sub(self.startedAt))
+	return "+" + util.FormatCompactDuration(at.Sub(self.startedAt))
 }
 
 type document struct {
@@ -369,7 +369,7 @@ func (self *document) String() string {
 	return "\n" + self.text.String()
 }
 
-func (self *document) paragraph(text string) {
+func (self *document) writeParagraph(text string) {
 	self.openBlock()
 	self.text.WriteString(strings.TrimRight(text, "\n"))
 	self.text.WriteString("\n")
@@ -394,12 +394,12 @@ func (self *document) fence(value string) {
 	fmt.Fprintf(&self.text, "%s\n%s\n%s\n", fence, strings.TrimRight(value, "\n"), fence)
 }
 
-func (self *document) markdown(value string) {
+func (self *document) writeMarkdown(value string) {
 	if couldSwallowWhatFollows(value) {
 		self.fence(value)
 		return
 	}
-	self.paragraph(value)
+	self.writeParagraph(value)
 }
 
 func couldSwallowWhatFollows(value string) bool {

@@ -103,7 +103,7 @@ func TestTheSimulationKnowsItsModelWithoutRefreshingTheList(t *testing.T) {
 		t.Errorf("starting the simulation said %q", notices.String())
 	}
 
-	selection, err := model.ParseSelection(model.Choices(cachePath), session.Selection, model.Defaults{})
+	selection, err := model.ParseSelection(model.ListChoices(cachePath), session.Selection, model.Defaults{})
 	if err != nil {
 		t.Fatal(err)
 	}

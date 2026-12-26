@@ -201,8 +201,8 @@ func TestAContextWindowIsWrittenTheWayEveryTokenCountIs(t *testing.T) {
 	}
 
 	for count, want := range cases {
-		if got := contextWindow(count); got != want {
-			t.Errorf("contextWindow(%d) = %q, want %q", count, got, want)
+		if got := formatContextWindow(count); got != want {
+			t.Errorf("formatContextWindow(%d) = %q, want %q", count, got, want)
 		}
 	}
 }
@@ -217,16 +217,16 @@ func TestGoldenTheRowsOfTheModelPickerMatchTheGolden(t *testing.T) {
 			_, _ = fmt.Fprintln(&output)
 		}
 		_, _ = fmt.Fprintf(&output, "--- %d columns ---\n", room)
-		_, _ = fmt.Fprintln(&output, models.ColumnHeader(room))
+		_, _ = fmt.Fprintln(&output, models.RenderColumnHeader(room))
 		for index, model := range models.models {
-			_, _ = fmt.Fprintln(&output, modelRow(model, models.currency, index == 1, room))
+			_, _ = fmt.Fprintln(&output, renderModelRow(model, models.currency, index == 1, room))
 		}
 	}
 
 	_, _ = fmt.Fprintf(&output, "\n--- %d columns in pounds ---\n", 150)
 	pounds := money.In("GBP", 0.8)
 	for index, model := range models.models {
-		_, _ = fmt.Fprintln(&output, modelRow(model, pounds, index == 1, 150))
+		_, _ = fmt.Fprintln(&output, renderModelRow(model, pounds, index == 1, 150))
 	}
 
 	golden.Assert(t, "rows.golden", output.String())
@@ -241,7 +241,7 @@ func TestGoldenTheStaticModelListMatchesThePicker(t *testing.T) {
 		_, _ = fmt.Fprintf(&plain, "--- %d columns ---\n", columns)
 		var listing strings.Builder
 		restore := style.Init(&listing)
-		err := Print(&listing, availableModels(), money.Dollar(), columns)
+		err := Print(&listing, availableModels(), money.BuildDollar(), columns)
 		restore()
 		if err != nil {
 			t.Fatal(err)
@@ -257,7 +257,7 @@ func TestGoldenTheStaticModelListMatchesThePicker(t *testing.T) {
 		}
 		_, _ = fmt.Fprintf(&coloured, "--- %d columns ---\n", columns)
 		var listing strings.Builder
-		if err := Print(&listing, availableModels(), money.Dollar(), columns); err != nil {
+		if err := Print(&listing, availableModels(), money.BuildDollar(), columns); err != nil {
 			t.Fatal(err)
 		}
 		coloured.WriteString(listing.String())
@@ -292,7 +292,7 @@ func TestCostSortingUsesUnroundedEstimatesAndLeavesUnknownPricesLast(t *testing.
 func TestTheStaticListKeepsTheProviderOrder(t *testing.T) {
 	models := availableModels()
 	var listing strings.Builder
-	if err := Print(&listing, models, money.Dollar(), 0); err != nil {
+	if err := Print(&listing, models, money.BuildDollar(), 0); err != nil {
 		t.Fatal(err)
 	}
 	previous := -1
@@ -311,8 +311,8 @@ func TestGoldenEveryCostSortOrderFitsThePicker(t *testing.T) {
 		for _, query := range []string{"", "opencode", "no matching model"} {
 			rows := &modelList{models: availableModels()}
 			for range sortOrderCount {
-				fmt.Fprintf(&output, "=== %d columns, %s, filter %q ===\n", room, rows.sortLabel(), query)
-				output.WriteString(strutil.VisibleEscapes(menu.Paint(rows, room, 12, 0, query)))
+				fmt.Fprintf(&output, "=== %d columns, %s, filter %q ===\n", room, rows.formatSortLabel(), query)
+				output.WriteString(strutil.ShowEscapes(menu.Paint(rows, room, 12, 0, query)))
 				output.WriteByte('\n')
 				rows.CycleSort()
 			}
@@ -325,7 +325,7 @@ func TestGoldenTheCostColumnAppearsOnlyWhenItFits(t *testing.T) {
 	var output strings.Builder
 	for _, room := range []int{costRoom - 1, costRoom, rateRoom - 1, rateRoom} {
 		fmt.Fprintf(&output, "--- %d columns ---\n", room)
-		if err := Print(&output, availableModels(), money.Dollar(), room); err != nil {
+		if err := Print(&output, availableModels(), money.BuildDollar(), room); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -333,7 +333,7 @@ func TestGoldenTheCostColumnAppearsOnlyWhenItFits(t *testing.T) {
 }
 
 func TestTheStaticModelListReportsWriterFailures(t *testing.T) {
-	if err := Print(failingWriter{}, availableModels(), money.Dollar(), 0); err == nil {
+	if err := Print(failingWriter{}, availableModels(), money.BuildDollar(), 0); err == nil {
 		t.Error("expected a writer failure")
 	}
 }
@@ -363,7 +363,7 @@ func TestGoldenWhatTheModelPickerPaintsMatchesTheGolden(t *testing.T) {
 	var output strings.Builder
 
 	for _, frame := range frames {
-		fmt.Fprintf(&output, "=== %s ===\n%s\n", frame.name, strutil.VisibleEscapes(
+		fmt.Fprintf(&output, "=== %s ===\n%s\n", frame.name, strutil.ShowEscapes(
 			menu.Paint(
 				&modelList{models: availableModels()},
 				frame.room,
@@ -378,9 +378,9 @@ func TestGoldenWhatTheModelPickerPaintsMatchesTheGolden(t *testing.T) {
 }
 
 func TestTheCostColumnFitsSmallEstimatesInEveryCurrency(t *testing.T) {
-	for _, currency := range []money.Currency{money.Dollar(), money.In("CHF", 1)} {
+	for _, currency := range []money.Currency{money.BuildDollar(), money.In("CHF", 1)} {
 		prices := &agent.TokenPrices{Input: 0.001}
-		if got := width.Of(estimatedCost(prices, currency)); got > costColumn {
+		if got := width.Of(formatEstimatedCost(prices, currency)); got > costColumn {
 			t.Errorf("the estimate needs %d cells, but the column holds %d", got, costColumn)
 		}
 	}
@@ -400,7 +400,7 @@ func TestCostColoursUseFixedDollarBoundaries(t *testing.T) {
 		{dollars: 10, want: style.WtfPrice},
 		{dollars: 100, want: style.WtfPrice},
 	} {
-		if got := costStyle(test.dollars)("cost"); got != test.want("cost") {
+		if got := chooseCostStyle(test.dollars)("cost"); got != test.want("cost") {
 			t.Errorf("cost %v: got %q, want %q", test.dollars, got, test.want("cost"))
 		}
 	}
@@ -408,21 +408,21 @@ func TestCostColoursUseFixedDollarBoundaries(t *testing.T) {
 
 func TestCurrencyConversionNeverChangesTheCostColour(t *testing.T) {
 	prices := &agent.TokenPrices{Input: 1, Output: 1, CacheRead: 0.1, CacheWrite: 1}
-	dollars := prices.EstimatedRequestCost() * costRequestCount
+	dollars := prices.EstimateRequestCost() * costRequestCount
 	for _, currency := range []money.Currency{
-		money.Dollar(),
+		money.BuildDollar(),
 		money.In("GBP", 0.1),
 		money.In("JPY", 200),
 	} {
 		want := style.MediumPrice(currency.FormatPrice(dollars))
-		if got := estimatedCost(prices, currency); got != want {
+		if got := formatEstimatedCost(prices, currency); got != want {
 			t.Errorf("currency %s: got %q, want %q", currency.Code, got, want)
 		}
 	}
 }
 
 func TestAnUnknownCostIsADashRatherThanAnEstimate(t *testing.T) {
-	if got := estimatedCost(nil, money.Dollar()); got != style.Subtle(unknownQuantity) {
+	if got := formatEstimatedCost(nil, money.BuildDollar()); got != style.Subtle(unknownQuantity) {
 		t.Errorf("got %q, want a dash", got)
 	}
 }
@@ -430,11 +430,11 @@ func TestAnUnknownCostIsADashRatherThanAnEstimate(t *testing.T) {
 func TestFreeModelsShowAGreenDashInEveryCurrency(t *testing.T) {
 	prices := &agent.TokenPrices{}
 	for _, currency := range []money.Currency{
-		money.Dollar(),
+		money.BuildDollar(),
 		money.In("GBP", 0.8),
 		money.In("JPY", 200),
 	} {
-		if got := estimatedCost(prices, currency); got != style.LowPrice("—") {
+		if got := formatEstimatedCost(prices, currency); got != style.LowPrice("—") {
 			t.Errorf("currency %s: got %q, want a green em dash", currency.Code, got)
 		}
 	}
@@ -444,10 +444,10 @@ func TestFreeModelsKeepZeroInTheTokenPriceColumns(t *testing.T) {
 	prices := &agent.TokenPrices{}
 	pounds := money.In("GBP", 0.8)
 	for name, got := range map[string]string{
-		"input":  price(prices, pounds, inputRate),
-		"output": price(prices, pounds, outputRate),
+		"input":  formatPrice(prices, pounds, getInputRate),
+		"output": formatPrice(prices, pounds, getOutputRate),
 	} {
-		if style.Plain(got) != "£0.00" {
+		if style.Strip(got) != "£0.00" {
 			t.Errorf("%s: got %q, want £0.00", name, got)
 		}
 	}
@@ -456,18 +456,18 @@ func TestFreeModelsKeepZeroInTheTokenPriceColumns(t *testing.T) {
 func TestEveryModelPriceColumnStopsAtTwoDecimalPlaces(t *testing.T) {
 	prices := &agent.TokenPrices{Input: 0.01, Output: 0.02, CacheRead: 0.001}
 	pounds := money.In("GBP", 0.8)
-	if got := style.Plain(estimatedCost(prices, pounds)); got != "£0.02" {
+	if got := style.Strip(formatEstimatedCost(prices, pounds)); got != "£0.02" {
 		t.Errorf("estimated cost: got %q, want £0.02", got)
 	}
-	if got := price(prices, pounds, inputRate); got != "<£0.01" {
+	if got := formatPrice(prices, pounds, getInputRate); got != "<£0.01" {
 		t.Errorf("input: got %q, want <£0.01", got)
 	}
-	if got := price(prices, pounds, outputRate); got != "£0.02" {
+	if got := formatPrice(prices, pounds, getOutputRate); got != "£0.02" {
 		t.Errorf("output: got %q, want £0.02", got)
 	}
 
 	prices.Input = 1.25
-	if got := price(prices, money.Dollar(), inputRate); got != "$1.25" {
+	if got := formatPrice(prices, money.BuildDollar(), getInputRate); got != "$1.25" {
 		t.Errorf("input: got %q, want $1.25", got)
 	}
 }
@@ -480,7 +480,7 @@ func TestCheapModelsHaveDistinctHundredRequestEstimates(t *testing.T) {
 		{prices: agent.TokenPrices{Input: 0.01, Output: 0.02, CacheRead: 0.001}, want: "£0.02"},
 		{prices: agent.TokenPrices{Input: 0.02, Output: 0.04, CacheRead: 0.002}, want: "£0.03"},
 	} {
-		if got := style.Plain(estimatedCost(&test.prices, money.In("GBP", 0.8))); got != test.want {
+		if got := style.Strip(formatEstimatedCost(&test.prices, money.In("GBP", 0.8))); got != test.want {
 			t.Errorf("got %q, want %q", got, test.want)
 		}
 	}
@@ -488,10 +488,10 @@ func TestCheapModelsHaveDistinctHundredRequestEstimates(t *testing.T) {
 
 func TestTheCostColumnEstimatesOneHundredRequestsInTheChosenCurrency(t *testing.T) {
 	prices := &agent.TokenPrices{Input: 1.25, Output: 10, CacheRead: 0.125}
-	if got := style.Plain(estimatedCost(prices, money.Dollar())); got != "$3.01" {
+	if got := style.Strip(formatEstimatedCost(prices, money.BuildDollar())); got != "$3.01" {
 		t.Errorf("got %q", got)
 	}
-	if got := style.Plain(estimatedCost(prices, money.In("GBP", 0.8))); got != "£2.41" {
+	if got := style.Strip(formatEstimatedCost(prices, money.In("GBP", 0.8))); got != "£2.41" {
 		t.Errorf("got %q", got)
 	}
 }

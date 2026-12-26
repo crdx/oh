@@ -71,7 +71,7 @@ func TestNoApprovalsDrawNothingAndNeverAskForARedraw(t *testing.T) {
 	if got := built.Render(segment.Context{}); got != "" {
 		t.Errorf("got %q", got)
 	}
-	if got := built.NextRefresh(segment.Phase{}); !got.IsZero() {
+	if got := built.GetNextRefresh(segment.Phase{}); !got.IsZero() {
 		t.Errorf("got a redraw at %v", got)
 	}
 }
@@ -97,7 +97,7 @@ func TestEachApprovalShowsItsKeyAndATimedOneItsTimeLeft(t *testing.T) {
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
 
 	got := built.Render(segment.Context{})
-	if plain := style.Plain(got); plain != "network:host, tool:fetch 5m" {
+	if plain := style.Strip(got); plain != "network:host, tool:fetch 5m" {
 		t.Errorf("got %q", plain)
 	}
 	want := style.Normal("network:host") + style.Subtle(", ") + style.Normal("tool:fetch") + " " + style.Dim("5m")
@@ -121,7 +121,7 @@ func TestTheTimeLeftRoundsUpToTheUnitShown(t *testing.T) {
 		{lifetime: 26 * time.Hour, want: "26h"},
 	} {
 		approvals := []approval.Approval{timed("tool:fetch", test.lifetime)}
-		got := style.Plain(buildSegment(t, &approvals, &clock{at: startedAt}).Render(segment.Context{}))
+		got := style.Strip(buildSegment(t, &approvals, &clock{at: startedAt}).Render(segment.Context{}))
 		if want := "tool:fetch " + test.want; got != want {
 			t.Errorf("a lifetime of %v drew %q, want %q", test.lifetime, got, want)
 		}
@@ -135,8 +135,8 @@ func TestTheSegmentRedrawsWhenTheTimeLeftChangesAndWhenItEnds(t *testing.T) {
 
 	var drawn []string
 	for {
-		drawn = append(drawn, style.Plain(built.Render(segment.Context{})))
-		next := built.NextRefresh(segment.Phase{})
+		drawn = append(drawn, style.Strip(built.Render(segment.Context{})))
+		next := built.GetNextRefresh(segment.Phase{})
 		if next.IsZero() {
 			break
 		}
@@ -162,8 +162,8 @@ func TestTheHourChangesToMinutesAtTheLastFullHour(t *testing.T) {
 
 	var drawn []string
 	for range 3 {
-		drawn = append(drawn, style.Plain(built.Render(segment.Context{})))
-		now.at = built.NextRefresh(segment.Phase{})
+		drawn = append(drawn, style.Strip(built.Render(segment.Context{})))
+		now.at = built.GetNextRefresh(segment.Phase{})
 	}
 
 	if want := []string{"tool:fetch 2h", "tool:fetch 1h", "tool:fetch 59m"}; !slices.Equal(drawn, want) {
@@ -174,7 +174,7 @@ func TestTheHourChangesToMinutesAtTheLastFullHour(t *testing.T) {
 func TestASessionApprovalNeverAsksForARedraw(t *testing.T) {
 	approvals := []approval.Approval{forSession("network:host")}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
-	if got := built.NextRefresh(segment.Phase{}); !got.IsZero() {
+	if got := built.GetNextRefresh(segment.Phase{}); !got.IsZero() {
 		t.Errorf("got a redraw at %v", got)
 	}
 }
@@ -182,7 +182,7 @@ func TestASessionApprovalNeverAsksForARedraw(t *testing.T) {
 func TestTheSoonestChangeDecidesTheNextRedraw(t *testing.T) {
 	approvals := []approval.Approval{timed("tool:lookup", time.Hour+30*time.Minute), timed("tool:fetch", 90*time.Second)}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
-	if got, want := built.NextRefresh(segment.Phase{}), startedAt.Add(30*time.Second); !got.Equal(want) {
+	if got, want := built.GetNextRefresh(segment.Phase{}), startedAt.Add(30*time.Second); !got.Equal(want) {
 		t.Errorf("got %v, want %v", got, want)
 	}
 }
@@ -190,7 +190,7 @@ func TestTheSoonestChangeDecidesTheNextRedraw(t *testing.T) {
 func TestTheSegmentReadsTheCurrentApprovalsEveryTime(t *testing.T) {
 	approvals := []approval.Approval{forSession("network:host")}
 	built := buildSegment(t, &approvals, &clock{at: startedAt})
-	if got := style.Plain(built.Render(segment.Context{})); got != "network:host" {
+	if got := style.Strip(built.Render(segment.Context{})); got != "network:host" {
 		t.Errorf("got %q", got)
 	}
 
@@ -202,11 +202,11 @@ func TestTheSegmentReadsTheCurrentApprovalsEveryTime(t *testing.T) {
 
 func TestApprovalsAreHiddenBehindTheirCountWhenSpaceRunsOut(t *testing.T) {
 	approvals := []approval.Approval{forSession("network:host"), forSession("tool:fetch")}
-	ladder := buildSegment(t, &approvals, &clock{at: startedAt}).Ladder(segment.Context{})
+	ladder := buildSegment(t, &approvals, &clock{at: startedAt}).BuildLadder(segment.Context{})
 
 	var got []string
 	for _, rung := range ladder {
-		got = append(got, style.Plain(rung))
+		got = append(got, style.Strip(rung))
 	}
 	if want := []string{"network:host, tool:fetch", "network:host, +1", "+2", "+"}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)

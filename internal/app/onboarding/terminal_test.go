@@ -108,7 +108,7 @@ func TestASignInOverATerminalTakesThePastedRedirect(t *testing.T) {
 				t.Fatalf("the pasted redirect was never taken, having drawn %q", screen.String())
 			}
 
-			stored, err := auth.Load(auth.Path())
+			stored, err := auth.Load(auth.GetPath())
 			if err != nil {
 				t.Fatal(err)
 			}

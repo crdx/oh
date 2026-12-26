@@ -36,13 +36,13 @@ func TestInProcessCustomToolReceivesItsSessionAndScratchDirectory(t *testing.T) 
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = log.Close() })
-	if err := log.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "report the session and scratch directory"}); err != nil {
+	if err := log.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "report the session and scratch directory"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := log.Close(); err != nil {
 		t.Fatal(err)
 	}
-	stored, err := store.Read(location.GetSessionsDir(), log.Name())
+	stored, err := store.Read(location.GetSessionsDir(), log.GetName())
 	if err != nil {
 		t.Fatal(err)
 	}

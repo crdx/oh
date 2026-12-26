@@ -8,19 +8,19 @@ import (
 	"crdx.org/oh/pkg/ui/document"
 )
 
-func (self *App) subagentProgress() []commands.SubagentProgress {
+func (self *App) listSubagentProgress() []commands.SubagentProgress {
 	if self.children.manager == nil {
 		return nil
 	}
 	var progress []commands.SubagentProgress
-	for _, child := range self.children.manager.Progress() {
+	for _, child := range self.children.manager.ListProgress() {
 		progress = append(progress, commands.SubagentProgress{
 			Name:     child.Name,
 			Alias:    child.Alias,
 			State:    string(child.State),
 			Failure:  child.Failure,
 			IsLive:   child.State.IsLive(),
-			Model:    childModelLabel(child.Model),
+			Model:    formatChildModelLabel(child.Model),
 			Intent:   child.Intent,
 			IsTimed:  child.IsTimed,
 			Duration: child.Duration,
@@ -30,7 +30,7 @@ func (self *App) subagentProgress() []commands.SubagentProgress {
 	return progress
 }
 
-func childModelLabel(childModel subagents.ChildModel) string {
+func formatChildModelLabel(childModel subagents.ChildModel) string {
 	name := childModel.Selection.Model
 	if name == "" {
 		name = childModel.Choice.ID
@@ -43,7 +43,7 @@ func childModelLabel(childModel subagents.ChildModel) string {
 		settings.Effort = childModel.Selection.Effort
 		settings.EffortLevels = childModel.Choice.EffortLevels
 	}
-	label := activeModel.Label(settings)
+	label := activeModel.RenderLabel(settings)
 	if childModel.Label != "" {
 		return childModel.Label + " (" + label + ")"
 	}
@@ -54,7 +54,7 @@ func (self *childState) clearChatCache() {
 	self.chatCache = nil
 }
 
-func (self *App) subagentConversation(name string) (document.Content, error) {
+func (self *App) buildSubagentConversation(name string) (document.Content, error) {
 	chat := self.children.chatCache[name]
 	if chat == nil {
 		chat = &preview.Watch{Directory: self.children.directory, Name: name}
@@ -67,19 +67,19 @@ func (self *App) subagentConversation(name string) (document.Content, error) {
 	if err != nil {
 		return document.Content{}, err
 	}
-	view, _ := self.views.Current()
+	view, _ := self.views.GetCurrent()
 	options := preview.Options{IsRunning: isRunning, Delta: delta, Reasoning: self.display.reasoningRendering, View: view}
 	content := document.Content{
-		Title:         commands.SubagentLabel(name, ""),
+		Title:         commands.FormatSubagentLabel(name, ""),
 		StartAtBottom: true,
 		Body: func(columns int) []string {
-			return chat.Rows(columns, options)
+			return chat.RenderRows(columns, options)
 		},
 	}
-	for _, child := range self.subagentProgress() {
+	for _, child := range self.listSubagentProgress() {
 		if child.Name == name {
-			content.Title = commands.SubagentLabel(name, child.Alias)
-			content.Head = child.Summary()
+			content.Title = commands.FormatSubagentLabel(name, child.Alias)
+			content.Head = child.BuildSummary()
 		}
 	}
 	return content, nil

@@ -12,7 +12,7 @@ const (
 	continueInstruction = "Your previous response was interrupted. Continue from where you left off."
 )
 
-func merged(history []json.RawMessage) []message {
+func mergeMessages(history []json.RawMessage) []message {
 	joinedMessages := make([]message, 0, len(history))
 
 	for _, item := range history {

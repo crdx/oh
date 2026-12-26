@@ -57,7 +57,7 @@ func ReserveAvailableRoundRobin(
 
 	var selectedModel Selection
 	err := state.Update(path, roundRobinStateVersion, func(storedState *roundRobinState) error {
-		next, err := storedState.next(selections, isAvailable)
+		next, err := storedState.chooseNext(selections, isAvailable)
 		if err != nil {
 			return err
 		}
@@ -84,7 +84,7 @@ func PreviewAvailableRoundRobin(
 	if err := state.Read(path, roundRobinStateVersion, &previous); err != nil {
 		return OpeningSelection{}, err
 	}
-	next, err := previous.next(selections, isAvailable)
+	next, err := previous.chooseNext(selections, isAvailable)
 	if err != nil {
 		return OpeningSelection{}, err
 	}
@@ -116,14 +116,14 @@ func advanceRotation(path string, previous roundRobinState, next roundRobinState
 	return nil
 }
 
-func (self roundRobinState) next(selections []Selection, isAvailable func(Selection) bool) (roundRobinState, error) {
+func (self roundRobinState) chooseNext(selections []Selection, isAvailable func(Selection) bool) (roundRobinState, error) {
 	if self.Version != 0 && self.Version != roundRobinStateVersion {
 		return roundRobinState{}, fmt.Errorf("model round-robin state has version %d, expected %d", self.Version, roundRobinStateVersion)
 	}
 
-	index := roundrobin.NextIndexWhere(selections, self.Last, self.LastIndex, isAvailable)
+	index := roundrobin.FindNextIndexWhere(selections, self.Last, self.LastIndex, isAvailable)
 	if index < 0 {
-		index = roundrobin.NextIndex(selections, self.Last, self.LastIndex)
+		index = roundrobin.FindNextIndex(selections, self.Last, self.LastIndex)
 	}
 	return roundRobinState{Version: roundRobinStateVersion, Last: selections[index], LastIndex: index}, nil
 }

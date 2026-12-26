@@ -25,14 +25,14 @@ var streamingModes = map[string]StreamingMode{
 func (self *StreamingMode) UnmarshalTOML(value any) error {
 	name, isText := value.(string)
 	if !isText {
-		return fmt.Errorf("stream is not one of %s", strings.Join(streamingModeNames(), ", "))
+		return fmt.Errorf("stream is not one of %s", strings.Join(listStreamingModeNames(), ", "))
 	}
 
 	setting, isKnown := streamingModes[strings.TrimSpace(name)]
 	if !isKnown {
 		return fmt.Errorf(
 			"stream must be one of %s (got %q)",
-			strings.Join(streamingModeNames(), ", "), name,
+			strings.Join(listStreamingModeNames(), ", "), name,
 		)
 	}
 
@@ -41,7 +41,7 @@ func (self *StreamingMode) UnmarshalTOML(value any) error {
 	return nil
 }
 
-func streamingModeNames() []string {
+func listStreamingModeNames() []string {
 	names := make([]string, 0, len(streamingModes))
 	for name := range streamingModes {
 		names = append(names, name)

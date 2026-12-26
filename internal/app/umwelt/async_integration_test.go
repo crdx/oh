@@ -28,7 +28,7 @@ func TestABackgroundToolStateIsAppliedAndCanBeRestoredFromItsEvents(t *testing.T
 		subject := tool.Implement(
 			tool.Definition{Name: "remember"},
 			func(struct{}) tool.CallRendering { return tool.CallRendering{} },
-		).State("remembered", func(value json.RawMessage) error {
+		).DeclareState("remembered", func(value json.RawMessage) error {
 			restored = bytes.Clone(value)
 			return nil
 		}).Run(func(context.Context, struct{}) (tool.ToolCallResult, error) {
@@ -39,12 +39,12 @@ func TestABackgroundToolStateIsAppliedAndCanBeRestoredFromItsEvents(t *testing.T
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = self.tasks.Start(t.Context(), "task-1", subject.Name(), true, false, call.Exec, nil)
+		_, err = self.tasks.Start(t.Context(), "task-1", subject.GetName(), true, false, call.Exec, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
 		synctest.Wait()
-		self.tasksChanged()
+		self.onTaskChange()
 		if !bytes.Equal(restored, state) {
 			t.Fatalf("completion did not apply tool state: %s", restored)
 		}
@@ -94,11 +94,11 @@ func TestTaskShutdownPersistsStateAndPendingFactsWithoutWaking(t *testing.T) {
 				self.tasksDoWake = true
 				var restored json.RawMessage
 				state := json.RawMessage(`{"saved":true}`)
-				subject := tool.Implement(tool.Definition{Name: "remember"}, func(struct{}) tool.CallRendering { return tool.CallRendering{} }).State("remembered", func(value json.RawMessage) error {
+				subject := tool.Implement(tool.Definition{Name: "remember"}, func(struct{}) tool.CallRendering { return tool.CallRendering{} }).DeclareState("remembered", func(value json.RawMessage) error {
 					restored = bytes.Clone(value)
 					return nil
 				}).Run(func(ctx context.Context, _ struct{}) (tool.ToolCallResult, error) {
-					_, _ = tool.LiveOutput(ctx).Write([]byte("saved partial output"))
+					_, _ = tool.GetLiveOutput(ctx).Write([]byte("saved partial output"))
 					if !doesFinish {
 						<-ctx.Done()
 						return tool.ToolCallResult{State: state}, ctx.Err()
@@ -111,7 +111,7 @@ func TestTaskShutdownPersistsStateAndPendingFactsWithoutWaking(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if _, err := self.tasks.Start(t.Context(), "worker", subject.Name(), true, false, call.Exec, nil); err != nil {
+				if _, err := self.tasks.Start(t.Context(), "worker", subject.GetName(), true, false, call.Exec, nil); err != nil {
 					t.Fatal(err)
 				}
 				synctest.Wait()
@@ -119,17 +119,17 @@ func TestTaskShutdownPersistsStateAndPendingFactsWithoutWaking(t *testing.T) {
 				if err := self.endTasks(); err != nil {
 					t.Fatal(err)
 				}
-				if self.currentTurn.Running() || screenOutput.String() != before || len(provider.items) != 0 {
+				if self.currentTurn.IsRunning() || screenOutput.String() != before || len(provider.items) != 0 {
 					t.Error("shutdown started a model turn, drew a notice, or changed provider history")
 				}
 				if !bytes.Equal(restored, state) {
 					t.Errorf("shutdown lost returned tool state: %s", restored)
 				}
-				listing, isRecorded := taskrecord.LastRecorded(self.recordedEvents)
+				listing, isRecorded := taskrecord.FindLastRecorded(self.recordedEvents)
 				if !isRecorded || len(listing) != 1 || listing[0].Output == "" {
 					t.Fatalf("shutdown lost the task output: %+v", listing)
 				}
-				pending := taskrecord.PendingNotices(self.recordedEvents)
+				pending := taskrecord.ListPendingNotices(self.recordedEvents)
 				if len(pending) != 1 {
 					t.Fatalf("shutdown did not retain its undelivered notice: %+v", pending)
 				}
@@ -149,15 +149,15 @@ func TestADiscardedTaskTakesBackItsPendingNotice(t *testing.T) {
 	built := tasks.Snapshot{ID: "build", ToolName: "bash", Run: 1, State: tasks.Done, Output: "built ok\n"}
 	tested := tasks.Snapshot{ID: "test", ToolName: "bash", Run: 1, State: tasks.Done, Output: "tests passed\n"}
 	self.restoreTasks([]agent.Event{
-		taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: built, IsFinal: true}),
-		taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: tested, IsFinal: true}),
-		taskrecord.ListingEvent([]tasks.Snapshot{built, tested}),
+		taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: built, IsFinal: true}),
+		taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: tested, IsFinal: true}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{built, tested}),
 	})
 
 	if _, err := self.tasks.Discard(t.Context(), "build"); err != nil {
 		t.Fatal(err)
 	}
-	self.tasksChanged()
+	self.onTaskChange()
 	self.settleAccess()
 
 	notes := noteTexts(self.takeSettledNotes())
@@ -173,9 +173,9 @@ func TestATaskDiscardedBeforeAResumeIsNotAnnouncedAfterIt(t *testing.T) {
 	defer self.tasks.Close()
 	built := tasks.Snapshot{ID: "build", ToolName: "bash", Run: 1, State: tasks.Done, Output: "built ok\n"}
 	self.restoreTasks([]agent.Event{
-		taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: built, IsFinal: true}),
-		taskrecord.ListingEvent([]tasks.Snapshot{built}),
-		taskrecord.ListingEvent(nil),
+		taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: built, IsFinal: true}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{built}),
+		taskrecord.BuildListingEvent(nil),
 	})
 	self.settleAccess()
 
@@ -192,18 +192,18 @@ func TestATaskEndingAsATurnFinishesStillWakesTheConversation(t *testing.T) {
 			self.tasksDoWake = doesWake
 			self.settleAccess()
 			self.start("build it")
-			for report := range self.currentTurn.Events() {
-				self.takeTurn(report)
+			for report := range self.currentTurn.GetEvents() {
+				self.onTurn(report)
 			}
 
-			self.taskEnded(tasks.Conclusion{
+			self.onTaskEnd(tasks.Conclusion{
 				Snapshot: tasks.Snapshot{ID: "build", ToolName: "bash", Run: 1, State: tasks.Done, Output: "built\n"},
 				IsFinal:  true,
 			})
-			self.finish()
+			self.onTurnEnd()
 
-			if self.currentTurn.Running() != doesWake {
-				t.Errorf("got a running turn %t, want %t", self.currentTurn.Running(), doesWake)
+			if self.currentTurn.IsRunning() != doesWake {
+				t.Errorf("got a running turn %t, want %t", self.currentTurn.IsRunning(), doesWake)
 			}
 		})
 	}
@@ -217,9 +217,9 @@ func TestAResumedSessionNeverReusesADiscardedTaskID(t *testing.T) {
 	first := tasks.Snapshot{ID: "bash-1", ToolName: "bash", Run: 1, State: tasks.Done}
 	discarded := tasks.Snapshot{ID: "bash-3", ToolName: "bash", Run: 1, State: tasks.Done}
 	self.restoreTasks([]agent.Event{
-		taskrecord.FinishedEvent(tasks.Conclusion{Snapshot: discarded, IsFinal: true}),
-		taskrecord.ListingEvent([]tasks.Snapshot{first, discarded}),
-		taskrecord.ListingEvent([]tasks.Snapshot{first}),
+		taskrecord.BuildFinishedEvent(tasks.Conclusion{Snapshot: discarded, IsFinal: true}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{first, discarded}),
+		taskrecord.BuildListingEvent([]tasks.Snapshot{first}),
 	})
 
 	snapshot, err := self.tasks.Start(t.Context(), "", "bash", true, false, func(context.Context) (tool.ToolCallResult, error) {

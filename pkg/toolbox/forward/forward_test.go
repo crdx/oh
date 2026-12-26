@@ -88,8 +88,8 @@ func TestForwardingSaysWhereTheUserCanOpenIt(t *testing.T) {
 
 func TestForwardingCanAssociateThePortWithATask(t *testing.T) {
 	ports := &recordedPorts{}
-	nameParameter := New(ports).Schema().Find("task_name")
-	if nameParameter == nil || !strings.Contains(nameParameter.Description, tasks.IDPattern()) {
+	nameParameter := New(ports).GetSchema().Find("task_name")
+	if nameParameter == nil || !strings.Contains(nameParameter.Description, tasks.GetIDPattern()) {
 		t.Errorf("task_name description hides its pattern: %+v", nameParameter)
 	}
 

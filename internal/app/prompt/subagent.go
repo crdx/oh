@@ -31,37 +31,37 @@ type SubagentConfig struct {
 	Guidance           string
 }
 
-func Subagent(config SubagentConfig) string {
+func FormatSubagentPrompt(config SubagentConfig) string {
 	return mergeContexts(
-		subagentSection(config),
-		subagentScopeSection(config),
-		subagentNetworkSection(config),
-		subagentScratchSection(),
-		subagentHomeSection(),
-		subagentStateSection(config),
-		skill.Context(config.Skills),
+		formatSubagentSection(config),
+		formatSubagentScopeSection(config),
+		formatSubagentNetworkSection(config),
+		formatSubagentScratchSection(),
+		formatSubagentHomeSection(),
+		formatSubagentStateSection(config),
+		skill.FormatContext(config.Skills),
 		config.SharedPrompt,
-		GuidanceSection(config.Guidance),
+		FormatGuidanceSection(config.Guidance),
 		config.ModelPrompt,
-		subagentIdentitySection(config),
+		formatSubagentIdentitySection(config),
 	)
 }
 
-func subagentSection(config SubagentConfig) string {
-	return section("Subagent", []string{
+func formatSubagentSection(config SubagentConfig) string {
+	return formatSection("Subagent", []string{
 		"- You are a subagent of session " + config.SessionName,
 		"- Report your findings in your final answer",
 		"- Your parent may send you messages while you work, and follow-ups after you answer",
-		"- " + NoteRule(config.Notes),
+		"- " + FormatNoteRule(config.Notes),
 	})
 }
 
-func subagentScopeSection(config SubagentConfig) string {
-	lines := []string{pathToolRule(config.DropsDirectory != "", config.Paths)}
-	lines = append(lines, denyRules(config.Paths.Deny)...)
-	lines = append(lines, configuredPathRules(config.Paths, config.ScratchDir, config.UserHome, config.HasShell)...)
+func formatSubagentScopeSection(config SubagentConfig) string {
+	lines := []string{formatPathToolRule(config.DropsDirectory != "", config.Paths)}
+	lines = append(lines, formatDenyRules(config.Paths.Deny)...)
+	lines = append(lines, formatConfiguredPathRules(config.Paths, config.ScratchDir, config.UserHome, config.HasShell)...)
 	if config.HasShell {
-		lines = append(lines, shellExecutionRules(skill.HasGlobal(config.Skills))...)
+		lines = append(lines, formatShellExecutionRules(skill.HasGlobal(config.Skills))...)
 		lines = append(lines, shellRootRule)
 	}
 	lines = append(
@@ -72,26 +72,26 @@ func subagentScopeSection(config SubagentConfig) string {
 		"- Path tools refuse such a path as outside the root",
 		"- Report such a path as out of your reach, never as missing or broken",
 	)
-	return section("Scope", lines)
+	return formatSection("Scope", lines)
 }
 
-func subagentStateSection(config SubagentConfig) string {
+func formatSubagentStateSection(config SubagentConfig) string {
 	lines := []string{
-		workspaceStateRule("The workspace ("+config.WorkspaceDir+")", false),
-		bashAccessRule(config.HasShell, false),
+		formatWorkspaceStateRule("The workspace ("+config.WorkspaceDir+")", false),
+		formatBashAccessRule(config.HasShell, false),
 	}
 	if config.HasShell {
-		lines = append(lines, leftBehindRule(false))
+		lines = append(lines, formatLeftBehindRule(false))
 	}
-	return section("State", lines)
+	return formatSection("State", lines)
 }
 
-func subagentNetworkSection(config SubagentConfig) string {
+func formatSubagentNetworkSection(config SubagentConfig) string {
 	if !config.HasShell {
 		return ""
 	}
 
-	return section("Network", []string{
+	return formatSection("Network", []string{
 		loopbackRule,
 		proxyChoiceRule,
 		proxyWithheldRule,
@@ -99,29 +99,29 @@ func subagentNetworkSection(config SubagentConfig) string {
 	})
 }
 
-func subagentScratchSection() string {
-	return section("/tmp", []string{scratchPersistenceRule})
+func formatSubagentScratchSection() string {
+	return formatSection("/tmp", []string{scratchPersistenceRule})
 }
 
-func subagentHomeSection() string {
-	return section("Home", []string{homeWriteRule(true), tildeRules()})
+func formatSubagentHomeSection() string {
+	return formatSection("Home", []string{formatHomeWriteRule(true), formatTildeRules()})
 }
 
-func subagentIdentitySection(config SubagentConfig) string {
+func formatSubagentIdentitySection(config SubagentConfig) string {
 	lines := []string{
 		"- Your identity is " + config.Name,
 		"- /tmp is at " + config.ScratchDir + " on the host",
 	}
-	lines = append(lines, parentScratchRules(config)...)
+	lines = append(lines, formatParentScratchRules(config)...)
 	lines = append(
 		lines,
 		"- HOME is "+config.HomeDir,
-		"- "+UntrustedDropsRule(config.DropsDirectory),
+		"- "+FormatUntrustedDropsRule(config.DropsDirectory),
 	)
-	return section("Identity", lines)
+	return formatSection("Identity", lines)
 }
 
-func parentScratchRules(config SubagentConfig) []string {
+func formatParentScratchRules(config SubagentConfig) []string {
 	view := "- Your parent has its own separate /tmp, where your /tmp appears as " + config.ParentScratchDir
 	if config.IsParentUnconfined {
 		view = "- Your parent sees the host's /tmp, and your /tmp as " + config.ParentScratchDir
@@ -156,6 +156,6 @@ func parentScratchRules(config SubagentConfig) []string {
 	return append(lines, "- Your parent can write files into your /tmp for you", missingFileRule)
 }
 
-func section(heading string, lines []string) string {
+func formatSection(heading string, lines []string) string {
 	return "# " + heading + "\n\n" + strings.Join(lines, "\n")
 }

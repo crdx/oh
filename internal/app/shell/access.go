@@ -22,11 +22,11 @@ var accessMap = []struct {
 	{WriteAccess, "w"},
 }
 
-var AllAccessFlags = (ReadAccess | ExecAccess | WriteAccess).Flags()
+var AllAccessFlags = (ReadAccess | ExecAccess | WriteAccess).FormatFlags()
 
 func (self Access) Has(want Access) bool { return self&want == want }
 
-func (self Access) Flags() string {
+func (self Access) FormatFlags() string {
 	var flags strings.Builder
 
 	for _, right := range accessMap {
@@ -44,7 +44,7 @@ func (self Access) Describe() string {
 		if !self.Has(right.grantedAccess) {
 			continue
 		}
-		names = append(names, accessName(right.grantedAccess))
+		names = append(names, nameAccess(right.grantedAccess))
 	}
 
 	switch len(names) {
@@ -57,7 +57,7 @@ func (self Access) Describe() string {
 	return strings.Join(names[:len(names)-1], ", ") + ", and " + names[len(names)-1]
 }
 
-func accessName(access Access) string {
+func nameAccess(access Access) string {
 	switch access {
 	case ReadAccess:
 		return "read"
@@ -74,7 +74,7 @@ func ParseAccess(flags string) (Access, error) {
 	grantedAccess := ReadAccess
 
 	for _, flag := range flags {
-		right, found := namedAccess(string(flag))
+		right, found := findAccess(string(flag))
 		if !found {
 			return 0, fmt.Errorf(
 				"unknown access flag %q — must be one of %q",
@@ -89,7 +89,7 @@ func ParseAccess(flags string) (Access, error) {
 	return grantedAccess, nil
 }
 
-func namedAccess(flag string) (Access, bool) {
+func findAccess(flag string) (Access, bool) {
 	for _, right := range accessMap {
 		if right.flag == flag {
 			return right.grantedAccess, true

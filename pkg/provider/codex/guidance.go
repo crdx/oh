@@ -8,10 +8,10 @@ import (
 //go:embed guidance/guidance.md
 var guidance string
 
-func Guidance() string {
+func GetGuidance() string {
 	return strings.TrimSpace(guidance)
 }
 
-func (self *Client) Guidance() string {
-	return Guidance()
+func (self *Client) GetGuidance() string {
+	return GetGuidance()
 }

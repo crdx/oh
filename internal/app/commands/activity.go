@@ -29,7 +29,7 @@ type activity struct {
 	endedAt  time.Time
 }
 
-func activityItems(activities []activity) []explorer.Item {
+func buildActivityItems(activities []activity) []explorer.Item {
 	var liveActivities, endedActivities []activity
 	for _, subject := range activities {
 		if subject.isLive {
@@ -43,15 +43,15 @@ func activityItems(activities []activity) []explorer.Item {
 	})
 	items := make([]explorer.Item, 0, len(activities))
 	for _, subject := range liveActivities {
-		items = append(items, subject.item(tr.RunningHeading))
+		items = append(items, subject.buildItem(tr.RunningHeading))
 	}
 	for _, subject := range endedActivities {
-		items = append(items, subject.item(tr.FinishedHeading))
+		items = append(items, subject.buildItem(tr.FinishedHeading))
 	}
 	return items
 }
 
-func initialActivityItem(items []explorer.Item) string {
+func chooseInitialActivityItem(items []explorer.Item) string {
 	initialItem := ""
 	for _, item := range items {
 		if item.Heading == tr.RunningHeading || initialItem == "" {
@@ -61,29 +61,29 @@ func initialActivityItem(items []explorer.Item) string {
 	return initialItem
 }
 
-func (self activity) item(heading string) explorer.Item {
+func (self activity) buildItem(heading string) explorer.Item {
 	return explorer.Item{
 		Key:     self.key,
 		Heading: heading,
 		Label:   self.label,
-		Mark:    self.endMark(),
-		Status:  self.status(),
+		Mark:    self.formatEndMark(),
+		Status:  self.formatStatus(),
 	}
 }
 
-func (self activity) endMark() string {
+func (self activity) formatEndMark() string {
 	if self.outcome != dynamic.Failed {
 		return ""
 	}
-	return dynamic.Glyph(self.outcome)
+	return dynamic.GetGlyph(self.outcome)
 }
 
-func (self activity) status() string {
-	return self.styleLabel(activityTime(self.duration, self.isTimed))
+func (self activity) formatStatus() string {
+	return self.styleLabel(formatActivityTime(self.duration, self.isTimed))
 }
 
 func (self activity) styleLabel(label string) string {
-	label = activityLabel(label, self.state)
+	label = formatActivityLabel(label, self.state)
 	if label == "" {
 		return ""
 	}
@@ -96,43 +96,43 @@ func (self activity) styleLabel(label string) string {
 	return style.Dim(label)
 }
 
-func (self activity) frameStatus(lead string, details ...string) string {
-	return flow.Join(self.frameParts(lead, details...), frameSeparator())
+func (self activity) formatFrameStatus(lead string, details ...string) string {
+	return flow.Join(self.listFrameParts(lead, details...), getFrameSeparator())
 }
 
-func (self activity) frameRows(intent string, lead string, details ...string) document.Body {
-	parts := self.frameParts(lead, details...)
+func (self activity) renderFrameRows(intent string, lead string, details ...string) document.Body {
+	parts := self.listFrameParts(lead, details...)
 	return func(columns int) []string {
-		return call.RowsUnderIntent(intent, flow.Rows(parts, frameSeparator(), columns), columns)
+		return call.RenderRowsUnderIntent(intent, flow.WrapRows(parts, getFrameSeparator(), columns), columns)
 	}
 }
 
-func (self activity) frameParts(lead string, details ...string) []string {
+func (self activity) listFrameParts(lead string, details ...string) []string {
 	parts := append([]string{lead}, details...)
 	index := max(slices.IndexFunc(parts, func(part string) bool { return part != "" }), 0)
-	parts[index] = strutil.JoinNonEmpty(self.endMark(), parts[index])
+	parts[index] = strutil.JoinNonEmpty(self.formatEndMark(), parts[index])
 	return parts
 }
 
-func frameSeparator() string {
+func getFrameSeparator() string {
 	return " " + style.Subtle(tr.SegmentSeparator) + " "
 }
 
-func activityDetail(text string) string {
+func formatActivityDetail(text string) string {
 	if strings.TrimSpace(text) == "" {
 		return ""
 	}
 	return style.Dim(text)
 }
 
-func activityTime(duration time.Duration, isTimed bool) string {
+func formatActivityTime(duration time.Duration, isTimed bool) string {
 	if !isTimed {
 		return ""
 	}
-	return util.CompactDuration(duration.Round(time.Second))
+	return util.FormatCompactDuration(duration.Round(time.Second))
 }
 
-func activityLabel(label string, state string) string {
+func formatActivityLabel(label string, state string) string {
 	if style.IsColourEnabled() {
 		return label
 	}

@@ -21,7 +21,7 @@ func TestContextShowsTheInstructionsSentBeforeResume(t *testing.T) {
 	run.run(t, "-p", "--yolo", "save the session")
 	name := run.onlySessionName(t)
 	writeConfigDirectoryFile(t, filepath.Join(run.xdgDirectory, "SYSTEM.md"), relocatedConfigMarker)
-	requests := run.endpoint.Requests()
+	requests := run.endpoint.GetRequests()
 	if len(requests) != 1 {
 		t.Fatalf("expected just the original request, got %d", len(requests))
 	}
@@ -48,7 +48,7 @@ func TestContextShowsTheInstructionsSentBeforeResume(t *testing.T) {
 	conversation.typeAndSettle(pressEscape)
 	conversation.typeAndSettle(pressEscape)
 	conversation.quit()
-	if requests := run.endpoint.Requests(); len(requests) != 1 {
+	if requests := run.endpoint.GetRequests(); len(requests) != 1 {
 		t.Errorf("resuming sent %d more requests, want none", len(requests)-1)
 	}
 }
@@ -122,7 +122,7 @@ func TestGoldenContextReadsThePromptAsText(t *testing.T) {
 		if frame.WasDrawnAboveTheScreen() || frame.WasScreenErasedWhole() {
 			t.Fatalf("%s disturbed the screen", step.label)
 		}
-		screens[step.label] = func() string { return strings.Join(trimmedScreenRows(frame.text()), "\n") }
+		screens[step.label] = func() string { return strings.Join(trimScreenRows(frame.text()), "\n") }
 	}
 	compareWithGolden(t, "context-command", ".screen", screens)
 }

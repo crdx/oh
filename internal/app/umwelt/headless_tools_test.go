@@ -41,7 +41,7 @@ func TestAnInteractiveSessionResumedHeadlessKeepsItsToolsButDisablesWhatNeedsWak
 	if !slices.Equal(resumed.Meta.Tools, storedSessions[0].Meta.Tools) {
 		t.Errorf("resuming headless changed the tools to %v", resumed.Meta.Tools)
 	}
-	availability, isRecorded := toolset.LastRecordedAvailability(resumed.Events)
+	availability, isRecorded := toolset.FindLastRecordedAvailability(resumed.Events)
 	if !isRecorded {
 		t.Fatal("resuming headless recorded no change of availability")
 	}

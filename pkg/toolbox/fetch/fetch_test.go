@@ -253,10 +253,10 @@ func TestFetchReportsWhenRawHTMLCannotBeSaved(t *testing.T) {
 func TestFetchIsAConcurrentTool(t *testing.T) {
 	offeredTool := New(func() bool { return true }, allowFetch, saveTestHTML)
 
-	if offeredTool.Name() != "fetch" {
-		t.Errorf("got name %q", offeredTool.Name())
+	if offeredTool.GetName() != "fetch" {
+		t.Errorf("got name %q", offeredTool.GetName())
 	}
-	if !offeredTool.Concurrent() {
+	if !offeredTool.IsConcurrent() {
 		t.Error("expected the tool to be concurrent")
 	}
 }

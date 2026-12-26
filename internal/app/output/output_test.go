@@ -34,8 +34,8 @@ func TestAFinishedTurnEndsWithANewline(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.Line("banner")
-	screen.DrawLinkedAnswer(width.HardRows([]string{style.Answer("hello")}))
+	screen.DrawLine("banner")
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{style.Answer("hello")}))
 	screen.End()
 
 	if got := screenOutput.String(); !strings.HasSuffix(got, "\n") {
@@ -48,10 +48,10 @@ func TestTheNextThingSaidStartsTheLineTheTurnCameDownTo(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.Line("banner")
-	screen.DrawLinkedAnswer(width.HardRows([]string{style.Answer("hello")}))
+	screen.DrawLine("banner")
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{style.Answer("hello")}))
 	screen.End()
-	screen.Line("> again")
+	screen.DrawLine("> again")
 
 	if got := screenOutput.String(); got != "banner\n\n"+style.Answer("hello")+"\n\n> again" {
 		t.Errorf("expected an answer set apart from each, got %q", got)
@@ -63,10 +63,10 @@ func TestEndingATurnTwiceComesDownOnlyOnce(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{style.Answer("hello")}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{style.Answer("hello")}))
 	screen.End()
 	screen.End()
-	screen.Line("> again")
+	screen.DrawLine("> again")
 
 	if got := screenOutput.String(); got != style.Answer("hello")+"\n\n> again" {
 		t.Errorf("expected one line between each, got %q", got)
@@ -79,7 +79,7 @@ func TestEndingATurnThatSaidNothingComesDownNowhere(t *testing.T) {
 	screen := output.New(&screenOutput)
 
 	screen.End()
-	screen.Line("> again")
+	screen.DrawLine("> again")
 
 	if got := screenOutput.String(); got != "> again" {
 		t.Errorf("expected nothing before it, got %q", got)
@@ -91,11 +91,11 @@ func TestALineAskedToStandApartIsSetOffOnBothSides(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.Line("before")
-	screen.Blank()
-	screen.Line("> hello")
-	screen.Blank()
-	screen.Line("after")
+	screen.DrawLine("before")
+	screen.RequestBlank()
+	screen.DrawLine("> hello")
+	screen.RequestBlank()
+	screen.DrawLine("after")
 
 	if got := screenOutput.String(); got != "before\n\n> hello\n\nafter" {
 		t.Errorf("expected an empty line either side, got %q", got)
@@ -107,8 +107,8 @@ func TestNothingIsSetOffFromNothing(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.Blank()
-	screen.Line("> hello")
+	screen.RequestBlank()
+	screen.DrawLine("> hello")
 
 	if got := screenOutput.String(); got != "> hello" {
 		t.Errorf("expected the conversation to open at its start, got %q", got)
@@ -120,10 +120,10 @@ func TestAskingForTheSameEmptyLineTwiceLeavesOne(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.Line("before")
-	screen.Blank()
-	screen.Blank()
-	screen.Line("after")
+	screen.DrawLine("before")
+	screen.RequestBlank()
+	screen.RequestBlank()
+	screen.DrawLine("after")
 
 	if got := screenOutput.String(); got != "before\n\nafter" {
 		t.Errorf("expected one empty line, got %q", got)
@@ -135,9 +135,9 @@ func TestNoticesRunTogether(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.Line("read main.go")
-	screen.Line("read go.mod")
-	screen.Line("read TODO.md")
+	screen.DrawLine("read main.go")
+	screen.DrawLine("read go.mod")
+	screen.DrawLine("read TODO.md")
 
 	if got := screenOutput.String(); got != "read main.go\nread go.mod\nread TODO.md" {
 		t.Errorf("expected the rows to run together, got %q", got)
@@ -149,7 +149,7 @@ func TestAnAnswerKeepsTheBlankRowsInsideIt(t *testing.T) {
 
 	screen := output.New(&screenOutput)
 
-	screen.DrawLinkedAnswer(width.HardRows([]string{style.Answer("one"), "", style.Answer("two")}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{style.Answer("one"), "", style.Answer("two")}))
 	screen.End()
 
 	want := style.Answer("one") + "\n\n" + style.Answer("two") + "\n"
@@ -173,14 +173,14 @@ func drawnKinds() []drawnKind {
 			name:  "notice",
 			group: "notice",
 			draw: func(screen *output.Screen, text string) {
-				screen.Line(text)
+				screen.DrawLine(text)
 			},
 		},
 		{
 			name:  "panel",
 			group: "panel",
 			draw: func(screen *output.Screen, text string) {
-				screen.Panel(fixedBlock(text), func(rows []string, _ int) []string { return rows })
+				screen.DrawPanel(fixedBlock(text), func(rows []string, _ int) []string { return rows })
 				screen.Seal()
 			},
 		},
@@ -196,7 +196,7 @@ func drawnKinds() []drawnKind {
 			name:  "answer",
 			group: "answer",
 			draw: func(screen *output.Screen, text string) {
-				screen.DrawLinkedAnswer(width.HardRows([]string{text}))
+				screen.DrawLinkedAnswer(width.BuildHardRows([]string{text}))
 				screen.Seal()
 			},
 		},
@@ -275,7 +275,7 @@ func TestNothingRunsOnWhenNoGroupsAreNamed(t *testing.T) {
 
 type fixedBlock string
 
-func (self fixedBlock) Rows(_ int) []string {
+func (self fixedBlock) RenderRows(_ int) []string {
 	return []string{string(self)}
 }
 
@@ -284,8 +284,8 @@ func TestNoticesInsideLiveWorkFollowTheSameGroupingRule(t *testing.T) {
 	screen := output.New(&screenOutput)
 
 	screen.OpenTool(fixedBlock("work"))
-	screen.Line("notice one")
-	screen.Line("notice two")
+	screen.DrawLine("notice one")
+	screen.DrawLine("notice two")
 	screen.Seal()
 
 	if got, want := screenOutput.String(), "work\n\nnotice one\nnotice two"; got != want {
@@ -304,8 +304,8 @@ func TestNoticesInsideLiveWorkRunOnWhenTheyAreNamedTogether(t *testing.T) {
 	screen.SetGrouping(grouping)
 
 	screen.OpenTool(fixedBlock("work"))
-	screen.Line("notice one")
-	screen.Line("notice two")
+	screen.DrawLine("notice one")
+	screen.DrawLine("notice two")
 	screen.Seal()
 
 	if got, want := screenOutput.String(), "work\nnotice one\nnotice two"; got != want {
@@ -328,8 +328,8 @@ func TestAnAppendOnlyScreenWritesOnlyTheRowsTheLiveRegionSettledOn(t *testing.T)
 	var screenOutput bytes.Buffer
 
 	screen := appendOnlyScreen(&screenOutput)
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two"}))
-	screen.DrawLinkedAnswer(width.HardRows([]string{"one", "two", "three"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two"}))
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"one", "two", "three"}))
 	screen.End()
 
 	if got := screenOutput.String(); got != "one\r\ntwo\r\nthree\r\n" {
@@ -344,8 +344,8 @@ func TestAnAppendOnlyScreenWritesNoEscapeSequences(t *testing.T) {
 	screen.BeginEditing()
 	screen.ReportProgress(true)
 	screen.DrawArrivingReasoning([]string{"thinking"}, 1)
-	screen.DrawLinkedAnswer(width.HardRows([]string{"answered"}))
-	screen.Footer([]string{"input"}, 0, 0)
+	screen.DrawLinkedAnswer(width.BuildHardRows([]string{"answered"}))
+	screen.DrawFooter([]string{"input"}, 0, 0)
 	screen.End()
 	screen.Release(true)
 
@@ -362,7 +362,7 @@ func TestAnAppendOnlyTerminalStillLinksThePathsItNames(t *testing.T) {
 
 	var screenOutput bytes.Buffer
 	screen := appendOnlyScreen(&screenOutput).LinkPathsUnder(link.Roots{Workspace: workspaceDir})
-	screen.Line("see one.go")
+	screen.DrawLine("see one.go")
 	screen.End()
 
 	if got := screenOutput.String(); !strings.Contains(got, "\x1b]8;;file://") {
@@ -374,11 +374,11 @@ func TestAMarkedLineOpensWithTheMarkSoTheTerminalKnowsWhereItBegan(t *testing.T)
 	var screenOutput bytes.Buffer
 
 	screen := output.NewTerminalOfSize(&screenOutput, markColumns, markLines)
-	screen.MarkedPanelLine("hello")
+	screen.DrawMarkedPanelLine("hello")
 	screen.End()
 
 	if got, want := screenOutput.String(), escape.MessageMark+"hello\r\n"; got != want {
-		t.Errorf("got %q, want %q", strutil.VisibleEscapes(got), strutil.VisibleEscapes(want))
+		t.Errorf("got %q, want %q", strutil.ShowEscapes(got), strutil.ShowEscapes(want))
 	}
 }
 
@@ -386,13 +386,13 @@ func TestAMarkedLineIsMarkedAfterTheBlankRowsOwedBeforeIt(t *testing.T) {
 	var screenOutput bytes.Buffer
 
 	screen := output.NewTerminalOfSize(&screenOutput, markColumns, markLines)
-	screen.Line("banner")
-	screen.Blank()
-	screen.MarkedPanelLine("hello")
+	screen.DrawLine("banner")
+	screen.RequestBlank()
+	screen.DrawMarkedPanelLine("hello")
 	screen.End()
 
 	if got, want := screenOutput.String(), "banner\r\n\r\n"+escape.MessageMark+"hello\r\n"; got != want {
-		t.Errorf("got %q, want %q", strutil.VisibleEscapes(got), strutil.VisibleEscapes(want))
+		t.Errorf("got %q, want %q", strutil.ShowEscapes(got), strutil.ShowEscapes(want))
 	}
 }
 
@@ -400,14 +400,14 @@ func TestAMarkedLineWrappedOverSeveralRowsIsMarkedOnlyOnTheFirst(t *testing.T) {
 	var screenOutput bytes.Buffer
 
 	screen := output.NewTerminalOfSize(&screenOutput, markColumns, markLines)
-	screen.MarkedPanelLine(strings.Repeat("word ", markColumns))
+	screen.DrawMarkedPanelLine(strings.Repeat("word ", markColumns))
 	screen.End()
 
 	if got := strings.Count(screenOutput.String(), escape.MessageMark); got != 1 {
-		t.Errorf("a wrapped message carried %d marks, want 1: %q", got, strutil.VisibleEscapes(screenOutput.String()))
+		t.Errorf("a wrapped message carried %d marks, want 1: %q", got, strutil.ShowEscapes(screenOutput.String()))
 	}
 	if got := screenOutput.String(); !strings.HasPrefix(got, escape.MessageMark) {
-		t.Errorf("a wrapped message was marked away from its first row: %q", strutil.VisibleEscapes(got))
+		t.Errorf("a wrapped message was marked away from its first row: %q", strutil.ShowEscapes(got))
 	}
 }
 
@@ -416,17 +416,17 @@ func TestAMarkedLineCostsTheSameRowsAsAnUnmarkedOne(t *testing.T) {
 
 	var markedOutput bytes.Buffer
 	marked := output.NewTerminalOfSize(&markedOutput, markColumns, markLines)
-	marked.MarkedPanelLine(long)
+	marked.DrawMarkedPanelLine(long)
 	marked.End()
 
 	var plainOutput bytes.Buffer
 	plain := output.NewTerminalOfSize(&plainOutput, markColumns, markLines)
-	plain.Line(long)
+	plain.DrawLine(long)
 	plain.End()
 
 	if got, want := strings.ReplaceAll(markedOutput.String(), escape.MessageMark, ""), plainOutput.String(); got != want {
 		t.Errorf("a mark changed how the message was laid out\ngot  %q\nwant %q",
-			strutil.VisibleEscapes(got), strutil.VisibleEscapes(want))
+			strutil.ShowEscapes(got), strutil.ShowEscapes(want))
 	}
 }
 
@@ -434,11 +434,11 @@ func TestAMarkReachesATerminalThatOnlyAppends(t *testing.T) {
 	var screenOutput bytes.Buffer
 
 	screen := appendOnlyScreen(&screenOutput)
-	screen.MarkedPanelLine("hello")
+	screen.DrawMarkedPanelLine("hello")
 	screen.End()
 
 	if got := screenOutput.String(); !strings.HasPrefix(got, escape.MessageMark) {
-		t.Errorf("an append-only terminal dropped the mark: %q", strutil.VisibleEscapes(got))
+		t.Errorf("an append-only terminal dropped the mark: %q", strutil.ShowEscapes(got))
 	}
 }
 
@@ -446,11 +446,11 @@ func TestNothingIsMarkedWhereThereIsNoTerminalToNavigate(t *testing.T) {
 	var screenOutput bytes.Buffer
 
 	screen := output.New(&screenOutput)
-	screen.MarkedPanelLine("hello")
+	screen.DrawMarkedPanelLine("hello")
 	screen.End()
 
 	if got := screenOutput.String(); strings.Contains(got, escape.MessageMark) {
-		t.Errorf("a plain writer was sent a mark: %q", strutil.VisibleEscapes(got))
+		t.Errorf("a plain writer was sent a mark: %q", strutil.ShowEscapes(got))
 	}
 }
 
@@ -458,11 +458,11 @@ func TestAScreenToldToMarkNothingMarksNothing(t *testing.T) {
 	var screenOutput bytes.Buffer
 
 	screen := output.NewTerminalOfSize(&screenOutput, markColumns, markLines).WithoutMessageMarks()
-	screen.MarkedPanelLine("hello")
+	screen.DrawMarkedPanelLine("hello")
 	screen.End()
 
 	if got := screenOutput.String(); strings.Contains(got, escape.MessageMark) {
-		t.Errorf("a screen asked for no marks drew one: %q", strutil.VisibleEscapes(got))
+		t.Errorf("a screen asked for no marks drew one: %q", strutil.ShowEscapes(got))
 	}
 }
 
@@ -470,11 +470,11 @@ func TestAnOrdinaryLineIsNeverMarked(t *testing.T) {
 	var screenOutput bytes.Buffer
 
 	screen := output.NewTerminalOfSize(&screenOutput, markColumns, markLines)
-	screen.Line("hello")
+	screen.DrawLine("hello")
 	screen.End()
 
 	if got := screenOutput.String(); strings.Contains(got, escape.MessageMark) {
-		t.Errorf("an ordinary line was marked: %q", strutil.VisibleEscapes(got))
+		t.Errorf("an ordinary line was marked: %q", strutil.ShowEscapes(got))
 	}
 }
 
@@ -505,7 +505,7 @@ func TestAPrintedSoftBreakLeavesTheTerminalToWrapTheRow(t *testing.T) {
 	screen.End()
 
 	if got, want := screenOutput.String(), "ab c def\r\nafte\r\nr\r\n"; got != want {
-		t.Errorf("the screen wrote %q, want %q", strutil.VisibleEscapes(got), strutil.VisibleEscapes(want))
+		t.Errorf("the screen wrote %q, want %q", strutil.ShowEscapes(got), strutil.ShowEscapes(want))
 	}
 }
 
@@ -516,13 +516,13 @@ func TestARowWhoseContinuationIsTakenBackIsBrokenHard(t *testing.T) {
 
 	screen.DrawLinkedAnswer([]width.ScreenRow{{Text: "abcd", HasSoftBreak: true}, {Text: "ef"}})
 	if got := screenOutput.String(); !strings.Contains(got, ansi.AutoWrap+"abcdef") {
-		t.Fatalf("the screen did not run the row on into the next: %q", strutil.VisibleEscapes(got))
+		t.Fatalf("the screen did not run the row on into the next: %q", strutil.ShowEscapes(got))
 	}
 
 	screenOutput.Reset()
 	screen.DrawLinkedAnswer([]width.ScreenRow{{Text: "abcd", HasSoftBreak: true}})
 
 	if got := screenOutput.String(); strings.Contains(got, ansi.AutoWrap) || !strings.Contains(got, "abcd") {
-		t.Errorf("the screen left a soft break with nothing to run on to: %q", strutil.VisibleEscapes(got))
+		t.Errorf("the screen left a soft break with nothing to run on to: %q", strutil.ShowEscapes(got))
 	}
 }

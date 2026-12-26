@@ -141,7 +141,7 @@ func (self *Root) SetDeniedPaths(patterns []string) {
 	self.setDeniedPaths(patterns)
 }
 
-func (self *Root) DeniedPaths() []string {
+func (self *Root) GetDeniedPaths() []string {
 	self.mountsMutex.RLock()
 	defer self.mountsMutex.RUnlock()
 	return slices.Clone(self.deniedPaths)
@@ -166,16 +166,16 @@ func (self *Root) Resolve(path string) (*Root, string, error) {
 	}
 
 	self.mountsMutex.RLock()
-	directRoot, directName, isVirtual := self.mountedAt(path)
+	directRoot, directName, isVirtual := self.findMount(path)
 	self.mountsMutex.RUnlock()
 	if isVirtual {
 		return directRoot, directName, nil
 	}
-	workspaceName, isWithinWorkspace := pathutil.RelativeTo(self.Name(), path)
+	workspaceName, isWithinWorkspace := pathutil.ResolveRelativeTo(self.GetName(), path)
 	canonical := pathutil.Canonicalise(path)
 	if canonical != path {
 		self.mountsMutex.RLock()
-		resolvedRoot, resolvedName, isResolvedVirtual := self.mountedAt(canonical)
+		resolvedRoot, resolvedName, isResolvedVirtual := self.findMount(canonical)
 		self.mountsMutex.RUnlock()
 		if resolvedRoot != nil && (!isResolvedVirtual || isWithinWorkspace || directRoot != nil) {
 			return resolvedRoot, resolvedName, nil
@@ -197,7 +197,7 @@ func (self *Root) RefuseWrite(name string) error {
 	return self.refuseWrite(name)
 }
 
-func (self *Root) Name() string {
+func (self *Root) GetName() string {
 	if self.exactPath != "" {
 		return filepath.Dir(self.exactPath)
 	}
@@ -243,7 +243,7 @@ func (self *Root) VerifyPath() error {
 	if err != nil {
 		return err
 	}
-	currentInfo, err := os.Stat(self.Name())
+	currentInfo, err := os.Stat(self.GetName())
 	if err != nil {
 		return err
 	}
@@ -253,7 +253,7 @@ func (self *Root) VerifyPath() error {
 	return nil
 }
 
-func (self *Root) FS() fs.FS {
+func (self *Root) GetFS() fs.FS {
 	return rootFileSystem{root: self}
 }
 
@@ -374,7 +374,7 @@ func (self *Root) refuseAt(name string) error {
 		}
 		return err
 	}
-	path := filepath.Join(self.Name(), name)
+	path := filepath.Join(self.GetName(), name)
 	if self.exactPath != "" && filepath.Clean(name) == self.exactName {
 		path = self.exactPath
 	}
@@ -394,8 +394,8 @@ func (self *Root) governWrite(path string, fallback func() error) error {
 	var peers []candidate
 	chosenLength := 0
 	if self.exactPath == "" && !self.defersWrites {
-		at := pathutil.Canonicalise(self.Name())
-		if name, isWithin := pathutil.RelativeTo(at, canonical); isWithin {
+		at := pathutil.Canonicalise(self.GetName())
+		if name, isWithin := pathutil.ResolveRelativeTo(at, canonical); isWithin {
 			bestCandidate = candidate{root: self, name: name}
 			chosenLength = len(at)
 		}
@@ -407,7 +407,7 @@ func (self *Root) governWrite(path string, fallback func() error) error {
 			continue
 		}
 		at := pathutil.Canonicalise(mountPath)
-		name, isWithin := pathutil.RelativeTo(at, canonical)
+		name, isWithin := pathutil.ResolveRelativeTo(at, canonical)
 		if !isWithin || len(at) < chosenLength || (mount.isExact && name != ".") {
 			continue
 		}
@@ -517,7 +517,7 @@ func (self *Root) refuseAccess(name string) error {
 		return nil
 	}
 
-	path := filepath.Join(self.Name(), name)
+	path := filepath.Join(self.GetName(), name)
 	if self.exactPath != "" && filepath.Clean(name) == self.exactName {
 		path = self.exactPath
 	}
@@ -543,14 +543,14 @@ func (self rootFileSystem) ReadDir(name string) ([]fs.DirEntry, error) {
 	return self.root.ReadDir(name)
 }
 
-func (self *Root) mountedAt(path string) (*Root, string, bool) {
+func (self *Root) findMount(path string) (*Root, string, bool) {
 	var resolvedRoot *Root
 	resolvedName := ""
 	resolvedAt := ""
 	isVirtual := false
 
 	for at, mountedRoot := range self.mounts {
-		name, below := pathutil.RelativeTo(at, path)
+		name, below := pathutil.ResolveRelativeTo(at, path)
 		if !below || len(at) <= len(resolvedAt) || (mountedRoot.isExact && name != ".") {
 			continue
 		}

@@ -95,14 +95,14 @@ func launch(ctx context.Context, call execution) (*child, error) {
 	}
 
 	process.group = -command.Process.Pid
-	process.output = tool.LiveOutput(ctx)
+	process.output = tool.GetLiveOutput(ctx)
 	if process.output == nil {
 		process.output = &tool.OutputBuffer{}
 	}
 	clock, release := ctx, func() {}
-	if !tasks.Managed(ctx) {
+	if !tasks.IsManaged(ctx) {
 		process.timeLimit = call.TimeLimit
-		clock, release = tasks.ActiveTimeout(ctx, call.TimeLimit)
+		clock, release = tasks.StartActiveTimeout(ctx, call.TimeLimit)
 	}
 	process.expiry, process.release = clock.Done(), release
 	go func() {
@@ -120,9 +120,9 @@ func (self *child) Wait(ctx context.Context, interrupt <-chan error) conclusion 
 	case result.Exit = <-self.exits:
 	case <-self.expiry:
 		if ctx.Err() != nil {
-			result.Interruption = stop.Error(ctx, "the command")
+			result.Interruption = stop.BuildError(ctx, "the command")
 		} else {
-			result.Interruption = tool.CommandFailed(fmt.Sprintf(timeLimitNote, self.timeLimit.String()))
+			result.Interruption = tool.BuildCommandFailure(fmt.Sprintf(timeLimitNote, self.timeLimit.String()))
 		}
 	case result.Interruption = <-interrupt:
 	}
@@ -161,16 +161,16 @@ func (self conclusion) Report() (string, error) {
 			note += fmt.Sprintf(escalationNote, stopGrace)
 		}
 		if errors.Is(self.Interruption, tool.ErrCommandFailed) {
-			return stop.Report(self.Output, errors.New(note)), tool.CommandFailed(note)
+			return stop.Report(self.Output, errors.New(note)), tool.BuildCommandFailure(note)
 		}
 		return stop.Report(self.Output, errors.New(note)), self.Interruption
 	}
 	if exit, isExit := errors.AsType[*exec.ExitError](self.Exit); isExit {
 		note, wasSignalled := describeExit(exit)
 		if wasSignalled {
-			return stop.Report(self.Output, errors.New(note)), tool.CommandFailed(note)
+			return stop.Report(self.Output, errors.New(note)), tool.BuildCommandFailure(note)
 		}
-		return status(self.Output, note), tool.CommandFailed(fmt.Sprintf(exitedWithStatus, exit.ExitCode()))
+		return formatStatus(self.Output, note), tool.BuildCommandFailure(fmt.Sprintf(exitedWithStatus, exit.ExitCode()))
 	}
 	if self.Exit != nil {
 		return "", self.Exit
@@ -178,7 +178,7 @@ func (self conclusion) Report() (string, error) {
 	return self.Output, nil
 }
 
-func status(output string, note string) string {
+func formatStatus(output string, note string) string {
 	if strings.TrimSpace(output) == "" {
 		return note
 	}

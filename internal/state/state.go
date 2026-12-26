@@ -40,7 +40,7 @@ func Read[State any](path string, supportedFormat int, state *State) error {
 	return read(path, supportedFormat, state)
 }
 
-func Locked(path string, work func() error) error {
+func WithLock(path string, work func() error) error {
 	lock, err := lock(path, syscall.LOCK_EX)
 	if err != nil {
 		return err

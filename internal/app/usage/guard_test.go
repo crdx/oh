@@ -266,7 +266,7 @@ func TestATemporaryRefusalIsNotProbedRepeatedly(t *testing.T) {
 	for range 2 {
 		_, err := guard.Send(t.Context(), func(agent.Output) bool { return true })
 		var retriable agent.Retriable
-		if !errors.As(err, &retriable) || !retriable.Retriable() {
+		if !errors.As(err, &retriable) || !retriable.CanRetry() {
 			t.Fatalf("the temporary refusal was not retriable: %v", err)
 		}
 	}
@@ -621,9 +621,9 @@ func TestARecoveryProbeTakesTheFreshReset(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got, err := usage.Shared(
+	got, err := usage.Share(
 		&scriptedReporter{isAvailable: true}, path, rate, clock.read,
-	).UsageWindows(t.Context())
+	).ReportUsageWindows(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -678,13 +678,13 @@ type notingProvider struct {
 	providerStub
 }
 
-func (*notingProvider) NoteFormat() agent.NoteFormat { return taggedNotes{} }
+func (*notingProvider) GetNoteFormat() agent.NoteFormat { return taggedNotes{} }
 
 type taggedNotes struct{}
 
 func (taggedNotes) Wrap(note agent.Note) string { return note.Text }
 
-func (taggedNotes) Rule() string { return "tagged" }
+func (taggedNotes) GetRule() string { return "tagged" }
 
 func TestAGuardWrapsNotesTheWayTheProviderItGuardsDoes(t *testing.T) {
 	clock := &testClock{now: testNow}
@@ -694,12 +694,12 @@ func TestAGuardWrapsNotesTheWayTheProviderItGuardsDoes(t *testing.T) {
 		want     string
 	}{
 		"a provider with its own format": {provider: &notingProvider{}, want: "tagged"},
-		"a provider that says nothing":   {provider: &providerStub{}, want: agent.SystemReminders.Rule()},
+		"a provider that says nothing":   {provider: &providerStub{}, want: agent.SystemReminders.GetRule()},
 	} {
 		t.Run(name, func(t *testing.T) {
 			guarded := usage.Guard(stoppedContext(t), testCase.provider, guardSettings(cachePath(t), "gpt-5.6-sol", clock))
 
-			if got := agent.NoteFormatOf(guarded).Rule(); got != testCase.want {
+			if got := agent.NoteFormatOf(guarded).GetRule(); got != testCase.want {
 				t.Errorf("got %q, want %q", got, testCase.want)
 			}
 		})
@@ -710,7 +710,7 @@ type guidedProvider struct {
 	providerStub
 }
 
-func (*guidedProvider) Guidance() string { return "Finish the job." }
+func (*guidedProvider) GetGuidance() string { return "Finish the job." }
 
 func TestAGuardPassesOnTheGuidanceOfTheProviderItGuards(t *testing.T) {
 	clock := &testClock{now: testNow}

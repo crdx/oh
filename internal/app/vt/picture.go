@@ -35,7 +35,7 @@ func (self *Screen) KeepPictures() {
 	self.pictures = map[int]picture{}
 }
 
-func (self *Screen) graphicsCommand(payload string) {
+func (self *Screen) applyGraphicsCommand(payload string) {
 	controlText, data, _ := strings.Cut(payload, ";")
 	control := map[string]string{}
 	for pair := range strings.SplitSeq(controlText, ",") {
@@ -140,7 +140,7 @@ func decodePixels(control map[string]string, payload []byte) (image.Image, error
 }
 
 func (self *Screen) placePicture(grapheme string) *pictureCell {
-	id, isColoured := pictureID(self.style.foreground)
+	id, isColoured := parsePictureID(self.style.foreground)
 	if !isColoured {
 		self.failf("the screen was sent a picture placeholder with no id colour")
 		return nil
@@ -148,14 +148,14 @@ func (self *Screen) placePicture(grapheme string) *pictureCell {
 
 	marks := []rune(strings.TrimPrefix(grapheme, graphics.Placeholder))
 	if len(marks) > 2 {
-		id |= self.markIndex(marks[2]) << 24
+		id |= self.findMarkIndex(marks[2]) << 24
 	}
 
 	cell := &pictureCell{id: id}
 	switch {
 	case len(marks) >= 2:
-		cell.row = self.markIndex(marks[0])
-		cell.column = self.markIndex(marks[1])
+		cell.row = self.findMarkIndex(marks[0])
+		cell.column = self.findMarkIndex(marks[1])
 	case self.column > 0 && self.row < len(self.rows) && self.column-1 < len(self.rows[self.row]):
 		if left := self.rows[self.row][self.column-1].picture; left != nil && left.id == id {
 			cell.row = left.row
@@ -171,8 +171,8 @@ func (self *Screen) placePicture(grapheme string) *pictureCell {
 	return cell
 }
 
-func (self *Screen) markIndex(mark rune) int {
-	index, isMark := graphics.MarkIndex(mark)
+func (self *Screen) findMarkIndex(mark rune) int {
+	index, isMark := graphics.FindMarkIndex(mark)
 	if !isMark {
 		self.failf("the screen was sent a picture placeholder with an unknown mark: %U", mark)
 	}
@@ -180,7 +180,7 @@ func (self *Screen) markIndex(mark rune) int {
 	return index
 }
 
-func pictureID(foreground string) (int, bool) {
+func parsePictureID(foreground string) (int, bool) {
 	parts := strings.Split(foreground, ";")
 	switch {
 	case len(parts) == 5 && parts[0] == "38" && parts[1] == "2":
@@ -196,7 +196,7 @@ func pictureID(foreground string) (int, bool) {
 	}
 }
 
-func (self *Screen) pictureRun(row []Cell, column int) (string, int) {
+func (self *Screen) findPictureRun(row []Cell, column int) (string, int) {
 	first := row[column].picture
 	count := 1
 	for column+count < len(row) {

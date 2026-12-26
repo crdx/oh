@@ -20,7 +20,7 @@ type Options struct {
 	RunLimit              time.Duration
 }
 
-func Tool(subject tool.Tool, manager *tasks.Manager, options Options) tool.Tool {
+func WrapTool(subject tool.Tool, manager *tasks.Manager, options Options) tool.Tool {
 	return configuredTool{Tool: subject, manager: manager, options: options}
 }
 
@@ -31,17 +31,17 @@ type configuredTool struct {
 	options Options
 }
 
-func (self configuredTool) Description() string {
+func (self configuredTool) GetDescription() string {
 	if self.options.BackgroundUnavailable != "" {
-		return self.Tool.Description()
+		return self.Tool.GetDescription()
 	}
-	description := strings.TrimSpace(self.Tool.Description())
+	description := strings.TrimSpace(self.Tool.GetDescription())
 	if description != "" && !strings.HasSuffix(description, ".") {
 		description += "."
 	}
 	taskLifetime := "A task runs until it exits or you stop it, unless the tool has its own time limit."
 	if self.options.RunLimit > 0 {
-		taskLifetime = fmt.Sprintf("A task stops after %s, or sooner where the tool has a shorter time limit.", activeSpan(self.options.RunLimit))
+		taskLifetime = fmt.Sprintf("A task stops after %s, or sooner where the tool has a shorter time limit.", formatActiveSpan(self.options.RunLimit))
 	}
 	launch := " A call still running after the configured foreground limit continues in the background; set background=true to start it there at once."
 	if tool.StartsInBackground(self.Tool) {
@@ -50,7 +50,7 @@ func (self configuredTool) Description() string {
 	return description + launch + " " + taskLifetime + " To wait for a task, you can just end your turn."
 }
 
-func activeSpan(limit time.Duration) string {
+func formatActiveSpan(limit time.Duration) string {
 	count, unit := int(limit/time.Second), "second"
 	if limit >= time.Minute && limit%time.Minute == 0 {
 		count, unit = int(limit/time.Minute), "minute"
@@ -61,35 +61,35 @@ func activeSpan(limit time.Duration) string {
 	return fmt.Sprintf("%d active %s", count, unit)
 }
 
-func (self configuredTool) Schema() tool.Schema {
+func (self configuredTool) GetSchema() tool.Schema {
 	if self.options.BackgroundUnavailable != "" {
-		return self.Tool.Schema()
+		return self.Tool.GetSchema()
 	}
-	schema := slices.Clone(self.Tool.Schema())
+	schema := slices.Clone(self.Tool.GetSchema())
 	if !tool.StartsInBackground(self.Tool) {
-		schema = append(schema, tool.Boolean("background", "start this call as a background task").Optional())
+		schema = append(schema, tool.DeclareBoolean("background", "start this call as a background task").MakeOptional())
 	}
 	schema = append(
 		schema,
-		tool.String("task_name", "an optional name; use a single word matching "+tasks.NamePattern()+", such as build or docs; reuse a finished task's name to start its next run; never add a number yourself, since a name still running is numbered automatically").Optional(),
+		tool.DeclareString("task_name", "an optional name; use a single word matching "+tasks.GetNamePattern()+", such as build or docs; reuse a finished task's name to start its next run; never add a number yourself, since a name still running is numbered automatically").MakeOptional(),
 	)
 	if self.options.PublishPort != nil {
-		schema = append(schema, tool.Integer("forward_port", "a fixed server TCP port to make reachable to the user when starting a background task").Optional())
+		schema = append(schema, tool.DeclareInteger("forward_port", "a fixed server TCP port to make reachable to the user when starting a background task").MakeOptional())
 	}
 	if tool.IsRestartable(self.Tool) {
-		schema = append(schema, tool.Boolean("respawn", fmt.Sprintf("restart after each run exits; requires background; stops after %d runs in a row each end within %s", tasks.QuickRunsTolerated, tasks.QuickRunLimit)).Optional())
+		schema = append(schema, tool.DeclareBoolean("respawn", fmt.Sprintf("restart after each run exits; requires background; stops after %d runs in a row each end within %s", tasks.QuickRunsTolerated, tasks.QuickRunLimit)).MakeOptional())
 	}
 	return schema
 }
 
-func (self configuredTool) CompatibleWith(revision string) bool {
+func (self configuredTool) IsCompatibleWith(revision string) bool {
 	return tool.AcceptsRevision(self.Tool, revision)
 }
 
 func (self configuredTool) MarksSuccess() bool { return tool.MarksSuccess(self.Tool) }
 
 func (self configuredTool) Render(arguments string) (tool.CallRendering, bool) {
-	return self.RenderUnder(self.Schema(), arguments)
+	return self.RenderUnder(self.GetSchema(), arguments)
 }
 
 func (self configuredTool) RenderUnder(schema tool.Schema, arguments string) (tool.CallRendering, bool) {
@@ -97,11 +97,11 @@ func (self configuredTool) RenderUnder(schema tool.Schema, arguments string) (to
 	if call.argumentsJSON == "" {
 		return self.Tool.Render(arguments)
 	}
-	return tool.RenderUnder(self.Tool, baseSchema(schema), call.argumentsJSON)
+	return tool.RenderUnder(self.Tool, buildBaseSchema(schema), call.argumentsJSON)
 }
 
 func (self configuredTool) Parse(arguments string) (tool.ToolCall, error) {
-	return self.ParseUnder(self.Schema(), arguments)
+	return self.ParseUnder(self.GetSchema(), arguments)
 }
 
 func (self configuredTool) ParseUnder(schema tool.Schema, arguments string) (tool.ToolCall, error) {
@@ -112,13 +112,13 @@ func (self configuredTool) ParseUnder(schema tool.Schema, arguments string) (too
 	if err != nil {
 		return nil, err
 	}
-	call, err := tool.ParseUnder(self.Tool, baseSchema(schema), argumentsJSON)
+	call, err := tool.ParseUnder(self.Tool, buildBaseSchema(schema), argumentsJSON)
 	if err != nil || self.manager == nil || self.options.BackgroundUnavailable != "" {
 		return call, err
 	}
 	return scheduledCall{
 		ToolCall:  call,
-		toolName:  self.Name(),
+		toolName:  self.GetName(),
 		manager:   self.manager,
 		options:   options,
 		settings:  self.options,
@@ -126,7 +126,7 @@ func (self configuredTool) ParseUnder(schema tool.Schema, arguments string) (too
 	}, nil
 }
 
-func baseSchema(schema tool.Schema) tool.Schema {
+func buildBaseSchema(schema tool.Schema) tool.Schema {
 	return slices.DeleteFunc(slices.Clone(schema), func(parameter tool.Parameter) bool {
 		return IsReserved(parameter.Name)
 	})
@@ -273,7 +273,7 @@ func (self scheduledCall) Exec(ctx context.Context) (tool.ToolCallResult, error)
 	}
 	if port != 0 {
 		publication, state := self.manager.AwaitPublication(ctx, snapshot.ID, tasks.PublicationLimit)
-		receipt += "\n" + tasks.PublicationReceipt(publication, state, port)
+		receipt += "\n" + tasks.FormatPublicationReceipt(publication, state, port)
 	}
 	return tool.ToolCallResult{Output: receipt, IsPending: true, Task: snapshot.ID}, nil
 }
@@ -301,8 +301,8 @@ func Bind(subject tool.Tool, schema tool.Schema) {
 	if !isWrapped || wrappedTool.manager == nil || wrappedTool.options.BackgroundUnavailable != "" || schema.Find("background") == nil && !tool.StartsInBackground(wrappedTool.Tool) {
 		return
 	}
-	wrappedTool.manager.BindTool(subject.Name(), func(ctx context.Context, invocation tasks.Invocation) (tasks.PreparationPlan, error) {
-		call, err := tool.ParseUnder(wrappedTool.Tool, baseSchema(schema), invocation.Arguments)
+	wrappedTool.manager.BindTool(subject.GetName(), func(ctx context.Context, invocation tasks.Invocation) (tasks.PreparationPlan, error) {
+		call, err := tool.ParseUnder(wrappedTool.Tool, buildBaseSchema(schema), invocation.Arguments)
 		if err != nil {
 			return tasks.PreparationPlan{}, err
 		}
@@ -310,7 +310,7 @@ func Bind(subject tool.Tool, schema tool.Schema) {
 	})
 }
 
-func (self scheduledCall) TimeLimit() time.Duration { return self.settings.RunLimit }
+func (self scheduledCall) GetTimeLimit() time.Duration { return self.settings.RunLimit }
 
 var (
 	_ tool.SchemaParser  = configuredTool{}

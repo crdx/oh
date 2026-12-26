@@ -62,12 +62,12 @@ func (self *Broker) Open() func() {
 	return func() { self.setInteractive(false) }
 }
 
-func (self *Broker) Changes() <-chan struct{} {
+func (self *Broker) GetChanges() <-chan struct{} {
 	return self.changes
 }
 
-func (self *Broker) Current() *Request {
-	return self.view().request
+func (self *Broker) GetCurrent() *Request {
+	return self.buildPresentation().request
 }
 
 func (self *Broker) Ask(ctx context.Context, setting permission.Setting, prompt Prompt) error {
@@ -81,24 +81,24 @@ func (self *Broker) AskForValues(
 	prompt Prompt,
 ) (map[string]string, error) {
 	if setting.IsAllowed() {
-		return prompt.values(), nil
+		return prompt.collectValues(), nil
 	}
 
-	timeout := setting.TimeoutOr(permission.DefaultApprovalTimeout)
+	timeout := setting.GetTimeoutOr(permission.DefaultApprovalTimeout)
 	request := newRequest(ctx, prompt, timeout, self.presence)
 	request.finish = func() { self.finish(request) }
 
-	choice, err := self.answerFor(ctx, request)
+	choice, err := self.awaitAnswer(ctx, request)
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
-		return nil, tool.Refused(lapsed + util.CompactDuration(timeout))
+		return nil, tool.BuildRefusal(lapsed + util.FormatCompactDuration(timeout))
 	case err != nil:
 		return nil, err
 	case choice == Deny:
-		return nil, tool.Refused(cmp.Or(prompt.Denial, denied))
+		return nil, tool.BuildRefusal(cmp.Or(prompt.Denial, denied))
 	}
 
-	return request.Prompt.values(), nil
+	return request.Prompt.collectValues(), nil
 }
 
 func (self *Broker) setInteractive(isInteractive bool) {
@@ -108,7 +108,7 @@ func (self *Broker) setInteractive(isInteractive bool) {
 	self.isInteractive = isInteractive
 }
 
-func (self *Broker) view() presentation {
+func (self *Broker) buildPresentation() presentation {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
 
@@ -122,7 +122,7 @@ func (self *Broker) view() presentation {
 	}
 }
 
-func (self *Broker) answerFor(ctx context.Context, request *Request) (Choice, error) {
+func (self *Broker) awaitAnswer(ctx context.Context, request *Request) (Choice, error) {
 	finishWaiting := waiting.Begin(ctx)
 	defer finishWaiting()
 
@@ -138,10 +138,10 @@ func (self *Broker) enqueue(ctx context.Context, request *Request) (Choice, erro
 	self.mutex.Lock()
 	if !self.isInteractive {
 		self.mutex.Unlock()
-		return Deny, tool.Refused(unavailable)
+		return Deny, tool.BuildRefusal(unavailable)
 	}
 	select {
-	case <-request.batch.Lapsed():
+	case <-request.batch.GetLapsed():
 		self.mutex.Unlock()
 		return Deny, context.DeadlineExceeded
 	default:
@@ -152,7 +152,7 @@ func (self *Broker) enqueue(ctx context.Context, request *Request) (Choice, erro
 		request.start(time.Now())
 	}
 	self.mutex.Unlock()
-	self.changed()
+	self.onChange()
 
 	select {
 	case <-request.currentSignal:
@@ -161,7 +161,7 @@ func (self *Broker) enqueue(ctx context.Context, request *Request) (Choice, erro
 			self.lapseBatch(request)
 		}
 		return choice, err
-	case <-request.batch.Lapsed():
+	case <-request.batch.GetLapsed():
 		return Deny, context.DeadlineExceeded
 	case <-ctx.Done():
 		return Deny, ctx.Err()
@@ -188,7 +188,7 @@ func (self *Broker) finish(request *Request) {
 	if _, isWaiting := self.waitingRequests[request]; isWaiting {
 		delete(self.waitingRequests, request)
 		if len(self.waitingRequests) == 0 && len(self.requests) == 0 {
-			self.changed()
+			self.onChange()
 		}
 		return
 	}
@@ -201,10 +201,10 @@ func (self *Broker) finish(request *Request) {
 	if index == 0 && len(self.requests) > 0 {
 		self.requests[0].start(time.Now())
 	}
-	self.changed()
+	self.onChange()
 }
 
-func (self *Broker) changed() {
+func (self *Broker) onChange() {
 	select {
 	case self.changes <- struct{}{}:
 	default:

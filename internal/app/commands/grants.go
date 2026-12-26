@@ -29,33 +29,33 @@ type pathGrantGroup struct {
 	paths   []string
 }
 
-func (self pathGrantGroup) key() string {
-	return pathGroupKeyPrefix + self.access.Flags() + "\x00" + self.sources
+func (self pathGrantGroup) formatKey() string {
+	return pathGroupKeyPrefix + self.access.FormatFlags() + "\x00" + self.sources
 }
 
-func grantsDialog(grants PathGrants, forwards Forwards, broker *approval.Broker) *explorer.View {
+func buildGrantsDialog(grants PathGrants, forwards Forwards, broker *approval.Broker) *explorer.View {
 	return explorer.New(explorer.Options{
 		Title: tr.GrantsDialogTitle,
 		Empty: tr.NoGrants,
-		Items: func() []explorer.Item { return grantItems(grants, forwards, broker) },
+		Items: func() []explorer.Item { return buildGrantItems(grants, forwards, broker) },
 		Open: func(key string) overlay.Content {
-			return document.Live(func() (document.Content, error) { return grantPane(grants, forwards, broker, key), nil })
+			return document.LoadLive(func() (document.Content, error) { return buildGrantPane(grants, forwards, broker, key), nil })
 		},
 	})
 }
 
-func grantItems(grants PathGrants, forwards Forwards, broker *approval.Broker) []explorer.Item {
+func buildGrantItems(grants PathGrants, forwards Forwards, broker *approval.Broker) []explorer.Item {
 	var items []explorer.Item
 
-	groups := groupPathGrants(effectivePathGrants(grants))
+	groups := groupPathGrants(listEffectivePathGrants(grants))
 	flagsWidth := 0
 	for _, group := range groups {
-		flagsWidth = max(flagsWidth, len(group.access.Flags()))
+		flagsWidth = max(flagsWidth, len(group.access.FormatFlags()))
 	}
 	for _, group := range groups {
-		flags := group.access.Flags()
+		flags := group.access.FormatFlags()
 		items = append(items, explorer.Item{
-			Key:     group.key(),
+			Key:     group.formatKey(),
 			Heading: tr.PathsHeading,
 			Label:   flags + strings.Repeat(" ", flagsWidth-len(flags)+2) + group.sources,
 			Title:   flags + " " + group.sources,
@@ -66,7 +66,7 @@ func grantItems(grants PathGrants, forwards Forwards, broker *approval.Broker) [
 		items = append(items, explorer.Item{
 			Key:     deniedKey,
 			Heading: tr.DeniedHeading,
-			Label:   util.Plural(len(grants.DeniedPaths), tr.DeniedPathNoun),
+			Label:   util.Pluralise(len(grants.DeniedPaths), tr.DeniedPathNoun),
 		})
 	}
 
@@ -80,10 +80,10 @@ func grantItems(grants PathGrants, forwards Forwards, broker *approval.Broker) [
 		}
 	}
 
-	for _, memory := range broker.Remembered() {
+	for _, memory := range broker.ListRemembered() {
 		var status string
 		if !memory.ExpiresAt.IsZero() {
-			status = style.Dim(util.CompactDuration(remainingTime(memory)))
+			status = style.Dim(util.FormatCompactDuration(calculateRemainingTime(memory)))
 		}
 		items = append(items, explorer.Item{
 			Key:     approvalKeyPrefix + memory.Key,
@@ -96,38 +96,38 @@ func grantItems(grants PathGrants, forwards Forwards, broker *approval.Broker) [
 	return items
 }
 
-func grantPane(grants PathGrants, forwards Forwards, broker *approval.Broker, key string) document.Content {
+func buildGrantPane(grants PathGrants, forwards Forwards, broker *approval.Broker, key string) document.Content {
 	switch {
 	case strings.HasPrefix(key, pathGroupKeyPrefix):
-		for _, group := range groupPathGrants(effectivePathGrants(grants)) {
-			if group.key() == key {
-				return document.Content{Body: document.Text(strings.Join(group.paths, "\n"))}
+		for _, group := range groupPathGrants(listEffectivePathGrants(grants)) {
+			if group.formatKey() == key {
+				return document.Content{Body: document.BuildText(strings.Join(group.paths, "\n"))}
 			}
 		}
 	case key == deniedKey:
-		return document.Content{Body: document.Text(strings.Join(grants.DeniedPaths, "\n"))}
+		return document.Content{Body: document.BuildText(strings.Join(grants.DeniedPaths, "\n"))}
 	case strings.HasPrefix(key, forwardKeyPrefix):
 		port, err := strconv.ParseUint(strings.TrimPrefix(key, forwardKeyPrefix), 10, 16)
 		if err == nil && forwards.isConfigured() {
-			return document.Content{Body: document.Text(forwards.GetURL(uint16(port)))}
+			return document.Content{Body: document.BuildText(forwards.GetURL(uint16(port)))}
 		}
 	case strings.HasPrefix(key, approvalKeyPrefix):
-		for _, memory := range broker.Remembered() {
+		for _, memory := range broker.ListRemembered() {
 			if approvalKeyPrefix+memory.Key == key {
-				return document.Content{Body: document.Text(memory.Choice.String() + "\n" + style.Subtle(approvalLifetime(memory)))}
+				return document.Content{Body: document.BuildText(memory.Choice.String() + "\n" + style.Subtle(formatApprovalLifetime(memory)))}
 			}
 		}
 	}
 	return document.Content{}
 }
 
-func remainingTime(memory approval.Approval) time.Duration {
+func calculateRemainingTime(memory approval.Approval) time.Duration {
 	return max(time.Until(memory.ExpiresAt), time.Second).Round(time.Second)
 }
 
-func approvalLifetime(memory approval.Approval) string {
+func formatApprovalLifetime(memory approval.Approval) string {
 	if memory.ExpiresAt.IsZero() {
 		return tr.UntilQuitLifetime
 	}
-	return fmt.Sprintf(tr.RemainingLifetime, util.CompactDuration(remainingTime(memory)))
+	return fmt.Sprintf(tr.RemainingLifetime, util.FormatCompactDuration(calculateRemainingTime(memory)))
 }

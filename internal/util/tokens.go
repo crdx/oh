@@ -33,10 +33,10 @@ func FormatEstimatedTokens[Count count](tokens Count) string {
 		return "0" + tokenUnit
 	}
 
-	return estimateMark + FormatTokens(roundedEstimate(int64(tokens)))
+	return estimateMark + FormatTokens(roundEstimate(int64(tokens)))
 }
 
-func roundedEstimate(tokens int64) int64 {
+func roundEstimate(tokens int64) int64 {
 	if tokens < roughestTokens || tokens >= thousand {
 		return tokens
 	}

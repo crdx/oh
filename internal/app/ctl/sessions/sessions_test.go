@@ -28,7 +28,7 @@ func TestARunningSessionIsReportedAsRunningAndAnEndedOneAsEnded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -54,7 +54,7 @@ func TestOnlyRunningSessionsAreListedWhenAskedFor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := writer.Close(); err != nil {
@@ -76,7 +76,7 @@ func TestAListingSaysWhereASessionKeepsItsFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = writer.Close() })
-	if err := writer.Event(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
+	if err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "begin"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -86,7 +86,7 @@ func TestAListingSaysWhereASessionKeepsItsFiles(t *testing.T) {
 	}
 
 	listing := listings[0]
-	if listing.SessionDir != session.Dir(directory, listing.Name) {
+	if listing.SessionDir != session.BuildDir(directory, listing.Name) {
 		t.Errorf("unexpected session directory %q", listing.SessionDir)
 	}
 	if want := filepath.Join(stateDir, "farm", listing.Name); listing.ScratchDir != want {
@@ -100,7 +100,7 @@ func TestTheTableNamesEveryColumnAndAlignsThem(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	lines := strings.Split(strings.TrimRight(style.Plain(written.String()), "\n"), "\n")
+	lines := strings.Split(strings.TrimRight(style.Strip(written.String()), "\n"), "\n")
 	if len(lines) != 3 {
 		t.Fatalf("expected a header and two rows, got %d lines", len(lines))
 	}
@@ -151,7 +151,7 @@ func TestAWideTitleIsElidedAndAnEmojiStillLinesUp(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	lines := strings.Split(strings.TrimRight(style.Plain(written.String()), "\n"), "\n")
+	lines := strings.Split(strings.TrimRight(style.Strip(written.String()), "\n"), "\n")
 	if !strings.Contains(lines[2], "…") {
 		t.Errorf("expected the wide title to be elided, got %q", lines[2])
 	}
@@ -293,19 +293,19 @@ func TestAFilterKeepsOnlyTheSessionsItMatches(t *testing.T) {
 		{Name: "wild-scorpion", Title: "add the preview feature", ModelID: "gpt-5.3-codex", IsFast: true},
 	}
 
-	if got := matching(storedSessions, ""); len(got) != 2 {
+	if got := matchSessions(storedSessions, ""); len(got) != 2 {
 		t.Errorf("expected no filter to keep everything, got %d", len(got))
 	}
-	if got := matching(storedSessions, "preview"); len(got) != 1 || got[0].Name != "wild-scorpion" {
+	if got := matchSessions(storedSessions, "preview"); len(got) != 1 || got[0].Name != "wild-scorpion" {
 		t.Errorf("expected the title to be matched, got %+v", got)
 	}
-	if got := matching(storedSessions, "codex scorpion"); len(got) != 1 {
+	if got := matchSessions(storedSessions, "codex scorpion"); len(got) != 1 {
 		t.Errorf("expected every word of the filter to have to match, got %+v", got)
 	}
-	if got := matching(storedSessions, "fast"); len(got) != 1 || got[0].Name != "wild-scorpion" {
+	if got := matchSessions(storedSessions, "fast"); len(got) != 1 || got[0].Name != "wild-scorpion" {
 		t.Errorf("expected the mode a session ran in to be matched, got %+v", got)
 	}
-	if got := matching(storedSessions, "kimi"); len(got) != 0 {
+	if got := matchSessions(storedSessions, "kimi"); len(got) != 0 {
 		t.Errorf("expected nothing to match, got %+v", got)
 	}
 }
@@ -331,7 +331,7 @@ func TestOnlyARunningSessionIsDrawnApartInTheListing(t *testing.T) {
 			t.Errorf("expected an ended session to be drawn plainly, got %q", line)
 		}
 	}
-	if got := lines[3]; got != style.RunningSession(style.Plain(got)) {
+	if got := lines[3]; got != style.RunningSession(style.Strip(got)) {
 		t.Errorf("expected the running session to stay running, got %q", got)
 	}
 }

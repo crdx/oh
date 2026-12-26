@@ -24,7 +24,7 @@ func TestMain(m *testing.M) {
 func testRoot(t *testing.T) (*file.Root, string) {
 	t.Helper()
 
-	if err := sandbox.Available(); err != nil {
+	if err := sandbox.CheckAvailable(); err != nil {
 		t.Skipf("landlock is unavailable: %v", err)
 	}
 
@@ -79,7 +79,7 @@ func (self *recordingRunner) Start(
 func TestTheToolIsCalledExec(t *testing.T) {
 	root, directory := testRoot(t)
 
-	if name := fixedShell(root, func() sandbox.Policy { return sandbox.Policy{Write: []string{directory}} }).Name(); name != "bash" {
+	if name := fixedShell(root, func() sandbox.Policy { return sandbox.Policy{Write: []string{directory}} }).GetName(); name != "bash" {
 		t.Errorf("got %q, want %q", name, "bash")
 	}
 }
@@ -176,22 +176,22 @@ func TestACallWithoutAnIntentIsRefused(t *testing.T) {
 
 func TestACallMadeWhenIntentWasOptionalStillParses(t *testing.T) {
 	shell := fixedShell(nil, func() sandbox.Policy { return sandbox.Policy{} })
-	schema := slices.Clone(shell.Schema())
+	schema := slices.Clone(shell.GetSchema())
 	for index, parameter := range schema {
 		if parameter.Name == "intent" {
-			schema[index] = parameter.Optional()
+			schema[index] = parameter.MakeOptional()
 		}
 	}
 	frozen := tool.WithSnapshot(shell, tool.Snapshot{
-		Definition: tool.Definition{Name: shell.Name(), Description: shell.Description(), Schema: schema},
-		Revision:   shell.Revision(),
+		Definition: tool.Definition{Name: shell.GetName(), Description: shell.GetDescription(), Schema: schema},
+		Revision:   shell.GetRevision(),
 	})
 
 	call, err := frozen.Parse(`{"command":"true"}`)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got := call.Rendering().Subject; got != "true" {
+	if got := call.GetRendering().Subject; got != "true" {
 		t.Errorf("got subject %q, want the command", got)
 	}
 	if rendering, isRendered := frozen.Render(`{"command":"true"}`); !isRendered || rendering.Subject != "true" {
@@ -237,7 +237,7 @@ func TestTheIntentReachesTheCallRow(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := call.Rendering().Intent; got != "Running every test" {
+	if got := call.GetRendering().Intent; got != "Running every test" {
 		t.Errorf("got intent %q, want %q", got, "Running every test")
 	}
 }
@@ -292,7 +292,7 @@ func TestACommandRenderingIsMarkedAsBash(t *testing.T) {
 	}
 
 	want := tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"}
-	if call.Rendering().Emphasis != want {
+	if call.GetRendering().Emphasis != want {
 		t.Errorf("expected bash emphasis, got %T", call)
 	}
 }
@@ -306,7 +306,7 @@ func TestAProxyCommandUsesProxyRendering(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got, want := call.Rendering().Kind, "bash_proxy"; got != want {
+	if got, want := call.GetRendering().Kind, "bash_proxy"; got != want {
 		t.Errorf("got rendering kind %q, want %q", got, want)
 	}
 }
@@ -322,7 +322,7 @@ func TestTheSharedCommandRenderingMatchesTheBashTool(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	parsedRendering := parsedCall.Rendering()
+	parsedRendering := parsedCall.GetRendering()
 	parsedRendering.Intent = ""
 	if !reflect.DeepEqual(rendering, parsedRendering) {
 		t.Errorf("got %#v, want the bash tool's complete rendering %#v", parsedRendering, rendering)
@@ -390,7 +390,7 @@ func TestAHereDocumentKeepsItsCompleteEmphasisSource(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if got, want := call.Rendering().Emphasis.Source, "cat <<EOF\none\nEOF"; got != want {
+	if got, want := call.GetRendering().Emphasis.Source, "cat <<EOF\none\nEOF"; got != want {
 		t.Errorf("got source %q, want %q", got, want)
 	}
 }
@@ -428,7 +428,7 @@ func TestARepositoryIsReadableRatherThanWritable(t *testing.T) {
 	_, directory := testRoot(t)
 	metadata := repository(t, directory)
 
-	policy := bash.ProtectedPolicy(sandbox.Policy{Write: []string{directory}})
+	policy := bash.ProtectPolicy(sandbox.Policy{Write: []string{directory}})
 
 	if !slices.Contains(policy.Read, metadata) {
 		t.Errorf("got %v, want it to hold %s back", policy.Read, metadata)
@@ -442,7 +442,7 @@ func TestARepositoryIsReadableRatherThanWritable(t *testing.T) {
 func TestAWorkspaceWithoutARepositoryIsLeftAsItIs(t *testing.T) {
 	_, directory := testRoot(t)
 
-	if policy := bash.ProtectedPolicy(sandbox.Policy{Write: []string{directory}}); len(policy.Read) > 0 {
+	if policy := bash.ProtectPolicy(sandbox.Policy{Write: []string{directory}}); len(policy.Read) > 0 {
 		t.Errorf("got %v, want nothing held back", policy.Read)
 	}
 }
@@ -450,7 +450,7 @@ func TestAWorkspaceWithoutARepositoryIsLeftAsItIs(t *testing.T) {
 func TestTheToolIsNeverConcurrent(t *testing.T) {
 	root, directory := testRoot(t)
 
-	if fixedShell(root, func() sandbox.Policy { return sandbox.Policy{Write: []string{directory}} }).Concurrent() {
+	if fixedShell(root, func() sandbox.Policy { return sandbox.Policy{Write: []string{directory}} }).IsConcurrent() {
 		t.Errorf("a shell command is not safe to run alongside others")
 	}
 }
@@ -471,7 +471,7 @@ func TestAnUnconfinedShellOffersNoNetworkChoice(t *testing.T) {
 		false,
 	)
 
-	for _, parameter := range shell.Schema() {
+	for _, parameter := range shell.GetSchema() {
 		if parameter.Name == "network" {
 			t.Error("an unconfined shell offers a network parameter")
 		}

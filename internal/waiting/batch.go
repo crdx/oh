@@ -25,7 +25,7 @@ func (self *Batch) Lapse() {
 	self.lapse.Do(func() { close(self.end) })
 }
 
-func (self *Batch) Lapsed() <-chan struct{} {
+func (self *Batch) GetLapsed() <-chan struct{} {
 	if self == nil {
 		return nil
 	}

@@ -46,7 +46,7 @@ func (self *state) askToPreview(keypress key.Key) bool {
 		return false
 	}
 
-	work, isBound := rows.Preview(self.chosen(), keypress)
+	work, isBound := rows.BuildPreview(self.getChosen(), keypress)
 	if !isBound {
 		return false
 	}
@@ -58,7 +58,7 @@ func (self *state) askToPreview(keypress key.Key) bool {
 		unavailableMessage: work.UnavailableMessage,
 		openedBy:           keypress,
 		isOpen:             true,
-		isOpenable:         self.list.IsChoosable(self.chosen()),
+		isOpenable:         self.list.IsChoosable(self.getChosen()),
 		isTailWanted:       true,
 	}
 
@@ -80,9 +80,9 @@ func (self *state) readPreview(keypress key.Key) action {
 	case key.Home:
 		self.preview.offset = 0
 	case key.End:
-		self.preview.offset = self.lastPreviewOffset()
+		self.preview.offset = self.getLastPreviewOffset()
 	case key.Enter:
-		if self.cursor >= 0 && self.list.IsChoosable(self.chosen()) {
+		if self.cursor >= 0 && self.list.IsChoosable(self.getChosen()) {
 			return rowChosen
 		}
 	case key.Escape:
@@ -118,10 +118,10 @@ func (self *state) browsePreview(direction int) {
 }
 
 func (self *state) scrollPreview(distance int) {
-	self.preview.offset = min(max(self.preview.offset+distance, 0), self.lastPreviewOffset())
+	self.preview.offset = min(max(self.preview.offset+distance, 0), self.getLastPreviewOffset())
 }
 
-func (self *state) lastPreviewOffset() int {
+func (self *state) getLastPreviewOffset() int {
 	return max(len(self.preview.rows)-max(self.window, 1), 0)
 }
 
@@ -143,25 +143,25 @@ func (self *state) readPreviewRows(room int) {
 	self.preview.rows = rows
 	if self.preview.isTailWanted {
 		self.preview.isTailWanted = false
-		self.preview.offset = self.lastPreviewOffset()
+		self.preview.offset = self.getLastPreviewOffset()
 		return
 	}
 
-	self.preview.offset = min(self.preview.offset, self.lastPreviewOffset())
+	self.preview.offset = min(self.preview.offset, self.getLastPreviewOffset())
 }
 
 func (self *state) drawPreview(room int, height int) string {
 	rows := max(height-previewHeaderRows-previewFooterRows, 0)
 	self.window = rows
 	self.readPreviewRows(room)
-	self.preview.offset = min(self.preview.offset, self.lastPreviewOffset())
+	self.preview.offset = min(self.preview.offset, self.getLastPreviewOffset())
 
 	var output strings.Builder
 
 	output.WriteString(homeCursor)
-	output.WriteString(self.previewTitle(room))
+	output.WriteString(self.renderPreviewTitle(room))
 	output.WriteString(eraseLine + "\r\n")
-	output.WriteString(self.previewHint(room))
+	output.WriteString(self.renderPreviewHint(room))
 	output.WriteString(eraseLine + "\r\n")
 	output.WriteString(style.Rule(strings.Repeat(previewRule, max(room, 0))))
 	output.WriteString(eraseLine + "\r\n")
@@ -186,7 +186,7 @@ func (self *state) drawPreview(room int, height int) string {
 	}
 	inputRows, _, _ := input.Block{
 		Input: edit.Frame{Rows: []string{inputHint}},
-	}.Rows(room)
+	}.RenderRows(room)
 	for index, row := range inputRows {
 		output.WriteString(row)
 		output.WriteString(eraseLine)
@@ -200,8 +200,8 @@ func (self *state) drawPreview(room int, height int) string {
 	return output.String()
 }
 
-func (self *state) previewHint(room int) string {
-	if line, isRemoving := self.removalLine(room); isRemoving {
+func (self *state) renderPreviewHint(room int) string {
+	if line, isRemoving := self.renderRemovalLine(room); isRemoving {
 		return line
 	}
 	if self.preview.isOpenable {
@@ -224,12 +224,12 @@ func (self *state) previewHint(room int) string {
 	return paint(mark) + style.Subtle(" "+rest)
 }
 
-func (self *state) previewTitle(room int) string {
+func (self *state) renderPreviewTitle(room int) string {
 	if self.preview.failure != "" {
 		return style.Failure(Clip(self.preview.failure, room))
 	}
 
-	position := self.previewPosition()
+	position := self.formatPreviewPosition()
 	gap := room - width.Of(self.preview.title) - width.Of(position)
 	if position == "" || gap < minimumGap {
 		return style.Prompt(Clip(self.preview.title, room))
@@ -238,7 +238,7 @@ func (self *state) previewTitle(room int) string {
 	return style.Prompt(self.preview.title) + strings.Repeat(" ", gap) + style.Subtle(position)
 }
 
-func (self *state) previewPosition() string {
+func (self *state) formatPreviewPosition() string {
 	total := len(self.preview.rows)
 	if total == 0 {
 		return ""

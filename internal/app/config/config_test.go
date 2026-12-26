@@ -399,7 +399,7 @@ func TestAProjectAsksForCapabilitiesBeyondTheUsersOwn(t *testing.T) {
 			}
 			sources := []Source{{Path: globalPath}, {Path: projectPath, IsOverride: true}}
 			if test.setting != "" {
-				sources = append(sources, CommandLineSetting(directory, test.setting))
+				sources = append(sources, BuildCommandLineSetting(directory, test.setting))
 			}
 			settings, err := LoadSources(sources...)
 			if err != nil {
@@ -512,7 +512,7 @@ func TestAProjectAsksForGrantsWithoutReceivingThem(t *testing.T) {
 	settings, err := LoadSources(
 		Source{Path: globalPath},
 		Source{Path: projectPath, IsOverride: true},
-		CommandLineSetting(directory, "grant.read+=added"),
+		BuildCommandLineSetting(directory, "grant.read+=added"),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -521,7 +521,7 @@ func TestAProjectAsksForGrantsWithoutReceivingThem(t *testing.T) {
 		Read:  []string{filepath.Join(directory, "mine"), filepath.Join(directory, "added")},
 		Write: []string{filepath.Join(directory, "shared")},
 	}
-	if !reflect.DeepEqual(settings.Grants.ConfiguredGrants(), wantGranted.ConfiguredGrants()) {
+	if !reflect.DeepEqual(settings.Grants.ListConfiguredGrants(), wantGranted.ListConfiguredGrants()) {
 		t.Errorf("got grants %+v, want %+v", settings.Grants, wantGranted)
 	}
 	wantRequested := shell.Paths{Read: []string{filepath.Join(workspace, "asked")}}
@@ -606,7 +606,7 @@ func TestAnUnknownOverrideSettingNamesTheLocalFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	report := strings.Join(settings.UnknownSettings(), "\n")
+	report := strings.Join(settings.ListUnknownSettings(), "\n")
 	if !strings.Contains(report, overridePath) || !strings.Contains(report, "ui.mystery") {
 		t.Errorf("got report %q", report)
 	}
@@ -693,7 +693,7 @@ func TestThePluralSkillTableIsReported(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	reports := config.UnknownSettings()
+	reports := config.ListUnknownSettings()
 	want := []string{path + ": " + fmt.Sprintf(tr.UnknownSettingNames, "skills")}
 	if !slices.Equal(reports, want) {
 		t.Errorf("got reports %q, want %q", reports, want)
@@ -721,7 +721,7 @@ mystery_more = true
 		t.Fatal(err)
 	}
 	want := []string{path + ": " + fmt.Sprintf(tr.UnknownSettingNames, "debugger, debugger_extra, ui.mystery, ui.mystery_more")}
-	if reports := config.UnknownSettings(); !slices.Equal(reports, want) {
+	if reports := config.ListUnknownSettings(); !slices.Equal(reports, want) {
 		t.Errorf("got reports %q, want %q", reports, want)
 	}
 }
@@ -1080,7 +1080,7 @@ func TestAnOverrideCanReplaceAGlobalBarPosition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if reports := settings.UnknownSettings(); len(reports) > 0 {
+	if reports := settings.ListUnknownSettings(); len(reports) > 0 {
 		t.Fatal(reports)
 	}
 	if got := len(layout[segment.TopCenter]); got != 1 {
@@ -1221,7 +1221,7 @@ func TestAPlacementSettingWhatItsSegmentDoesNotReadIsReported(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	reports := config.UnknownSettings()
+	reports := config.ListUnknownSettings()
 	if len(reports) == 0 {
 		t.Fatal("expected a setting nothing reads to be reported")
 	}
@@ -1351,8 +1351,8 @@ func TestAConfigWrittenBeforeThemesExistedNeedsNoMigrating(t *testing.T) {
 	if err != nil {
 		t.Fatalf("a config from before themes existed was refused: %v", err)
 	}
-	if !config.Ui.Theme.Equal(style.DefaultTheme()) {
-		t.Errorf("got theme %+v, want defaults %+v", config.Ui.Theme, style.DefaultTheme())
+	if !config.Ui.Theme.Equals(style.GetDefaultTheme()) {
+		t.Errorf("got theme %+v, want defaults %+v", config.Ui.Theme, style.GetDefaultTheme())
 	}
 }
 
@@ -1365,16 +1365,16 @@ func TestAThemeOverridesOneColourWithoutDroppingTheRest(t *testing.T) {
 	if config.Ui.Theme.Dark.Accent != "#010203" {
 		t.Errorf("got accent colour %q", config.Ui.Theme.Dark.Accent)
 	}
-	if config.Ui.Theme.Dark.Danger != style.DefaultTheme().Dark.Danger {
-		t.Errorf("got status danger colour %q, want default %q", config.Ui.Theme.Dark.Danger, style.DefaultTheme().Dark.Danger)
+	if config.Ui.Theme.Dark.Danger != style.GetDefaultTheme().Dark.Danger {
+		t.Errorf("got status danger colour %q, want default %q", config.Ui.Theme.Dark.Danger, style.GetDefaultTheme().Dark.Danger)
 	}
 }
 
 func TestTheDefaultsFileSpellsTheBuiltInTheme(t *testing.T) {
 	config := configFrom(t, "")
 
-	if !config.Ui.Theme.Equal(style.DefaultTheme()) {
-		t.Errorf("the defaults file draws %+v, but the built-in theme is %+v", config.Ui.Theme.Tool, style.DefaultTheme().Tool)
+	if !config.Ui.Theme.Equals(style.GetDefaultTheme()) {
+		t.Errorf("the defaults file draws %+v, but the built-in theme is %+v", config.Ui.Theme.Tool, style.GetDefaultTheme().Tool)
 	}
 }
 
@@ -1402,7 +1402,7 @@ func TestAToolDefaultReachesEveryActionThatSetsNothingOfItsOwn(t *testing.T) {
 		default = { paint = "danger" }
 	`)
 
-	resolved := config.Ui.Theme.Tool.Resolved()
+	resolved := config.Ui.Theme.Tool.Resolve()
 	for kind, want := range map[string]style.ToolPaint{
 		"task":         "danger",
 		"task_stop":    "danger",
@@ -1430,7 +1430,7 @@ func TestAnActionCanBeRestyledAlone(t *testing.T) {
 		output = { paint = "dim" }
 	`)
 
-	resolved := config.Ui.Theme.Tool.Resolved()
+	resolved := config.Ui.Theme.Tool.Resolve()
 	if got := resolved["task_restart"]; got.Name != "launch" || got.Paint != "" {
 		t.Errorf("task_restart resolves to %+v, want the new name and no paint of its own", got)
 	}
@@ -1449,7 +1449,7 @@ func TestAToolTheNamesAreNotBuiltInCanBeThemedWithActions(t *testing.T) {
 		dry_run = { paint = "dim" }
 	`)
 
-	resolved := config.Ui.Theme.Tool.Resolved()
+	resolved := config.Ui.Theme.Tool.Resolve()
 	if got := resolved["deploy"]; got.Name != "ship" || got.Paint != "danger" {
 		t.Errorf("deploy resolves to %+v", got)
 	}
@@ -1484,7 +1484,7 @@ func TestAProjectActionOverrideInheritsTheGlobalAppearance(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	resolved := config.Ui.Theme.Tool.Resolved()
+	resolved := config.Ui.Theme.Tool.Resolve()
 	if got := resolved["task_restart"]; got.Name != "kick-off" || got.Paint != "#040506" {
 		t.Errorf("task_restart resolves to %+v, want the local name with the global paint", got)
 	}
@@ -1500,10 +1500,10 @@ func TestLoadingAConfigDoesNotChangeTheBuiltInTheme(t *testing.T) {
 		default = { paint = "dim" }
 	`)
 
-	if got := style.DefaultTheme().Tool["task"].Actions["restart"].Name; got != "restart" {
+	if got := style.GetDefaultTheme().Tool["task"].Actions["restart"].Name; got != "restart" {
 		t.Errorf("a loaded config changed the built-in theme: %q", got)
 	}
-	if got := style.DefaultTheme().Tool["task"].Default.Paint; got != "" {
+	if got := style.GetDefaultTheme().Tool["task"].Default.Paint; got != "" {
 		t.Errorf("a loaded config changed the built-in paint to %q", got)
 	}
 }
@@ -1673,7 +1673,7 @@ func TestAConfigWrittenBeforeTheStreamingModeExistedNeedsNoMigrating(t *testing.
 	if config.Ui.StreamingMode != output.StreamingModeLine {
 		t.Errorf("got streaming mode %d, want whole lines", config.Ui.StreamingMode)
 	}
-	if reports := config.UnknownSettings(); len(reports) > 0 {
+	if reports := config.ListUnknownSettings(); len(reports) > 0 {
 		t.Errorf("got %v", reports)
 	}
 }
@@ -1728,7 +1728,7 @@ func TestTheDebugSettingsAreRead(t *testing.T) {
 	if !config.Debug.ShouldRecordWire {
 		t.Error("expected the wire recorded")
 	}
-	if reports := config.UnknownSettings(); len(reports) > 0 {
+	if reports := config.ListUnknownSettings(); len(reports) > 0 {
 		t.Errorf("got %v", reports)
 	}
 }
@@ -1742,7 +1742,7 @@ func TestTheToolOutputLimitIsRead(t *testing.T) {
 	if config.Defaults.ToolOutput.Bytes != 48*1024 {
 		t.Errorf("got tool output limit %d, want %d", config.Defaults.ToolOutput.Bytes, 48*1024)
 	}
-	if reports := config.UnknownSettings(); len(reports) > 0 {
+	if reports := config.ListUnknownSettings(); len(reports) > 0 {
 		t.Errorf("got %v", reports)
 	}
 }
@@ -1769,7 +1769,7 @@ func TestSubagentConcurrencyDefaultsToFiveAndCanBeOverridden(t *testing.T) {
 	if config.Subagent.Concurrency != 8 {
 		t.Errorf("got concurrency %d, want 8", config.Subagent.Concurrency)
 	}
-	if reports := config.UnknownSettings(); len(reports) > 0 {
+	if reports := config.ListUnknownSettings(); len(reports) > 0 {
 		t.Errorf("got %v", reports)
 	}
 }
@@ -1949,7 +1949,7 @@ func TestAConfigWrittenBeforeTheGroupingExistedNeedsNoMigrating(t *testing.T) {
 	if !reflect.DeepEqual(config.Ui.Grouping, want) {
 		t.Errorf("got grouping %+v, want %+v", config.Ui.Grouping, want)
 	}
-	if reports := config.UnknownSettings(); len(reports) > 0 {
+	if reports := config.ListUnknownSettings(); len(reports) > 0 {
 		t.Errorf("got %v", reports)
 	}
 }
@@ -2037,7 +2037,7 @@ func TestAnExperimentalToggleNothingDeclaresIsReportedOnceAndNamesItsFile(t *tes
 		t.Fatal(err)
 	}
 
-	reports := config.UnknownSettings()
+	reports := config.ListUnknownSettings()
 	if len(reports) != 1 {
 		t.Fatalf("got reports %v, want one", reports)
 	}
@@ -2054,7 +2054,7 @@ func TestAnExperimentalToggleWrittenAsATableIsReportedOnlyAsItsOwnSetting(t *tes
 		rows = 3
 	`)
 
-	reports := config.UnknownSettings()
+	reports := config.ListUnknownSettings()
 	if len(reports) != 1 {
 		t.Fatalf("got reports %v, want one", reports)
 	}
@@ -2266,7 +2266,7 @@ func TestAColourWrittenForOnePaletteLeavesTheOthersAlone(t *testing.T) {
 		accent = "#010203"
 	`)
 
-	defaults := style.DefaultTheme()
+	defaults := style.GetDefaultTheme()
 	if got := config.Ui.Theme.GreyLight.Accent; got != "#010203" {
 		t.Errorf("got grey-light accent %q", got)
 	}
@@ -2311,10 +2311,10 @@ func TestAColourWrittenStraightUnderTheThemeIsUnknown(t *testing.T) {
 		accent = "#010203"
 	`)
 
-	if got, want := config.Ui.Theme.Dark.Accent, style.DefaultTheme().Dark.Accent; got != want {
+	if got, want := config.Ui.Theme.Dark.Accent, style.GetDefaultTheme().Dark.Accent; got != want {
 		t.Errorf("got dark accent %q, want the default %q", got, want)
 	}
-	if unknown := strings.Join(config.UnknownSettings(), "\n"); !strings.Contains(unknown, "ui.theme.accent") {
+	if unknown := strings.Join(config.ListUnknownSettings(), "\n"); !strings.Contains(unknown, "ui.theme.accent") {
 		t.Errorf("got unknown settings %q, want ui.theme.accent named", unknown)
 	}
 }
@@ -2346,10 +2346,10 @@ func TestASingleAgentModelIsTheWholeRotation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := settings.Agent.Rotation(); !slices.Equal(got, []string{"anthropic/one@high"}) {
+	if got := settings.Agent.GetRotation(); !slices.Equal(got, []string{"anthropic/one@high"}) {
 		t.Errorf("got rotation %q", got)
 	}
-	if got := settings.Agent.Setting(); got != "agent.model" {
+	if got := settings.Agent.FormatSetting(); got != "agent.model" {
 		t.Errorf("got setting %q", got)
 	}
 }
@@ -2404,10 +2404,10 @@ func TestAnOverrideChoosesTheAgentsModelWhicheverWayEitherIsWritten(t *testing.T
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := settings.Agent.Rotation(); !slices.Equal(got, layers.want) {
+			if got := settings.Agent.GetRotation(); !slices.Equal(got, layers.want) {
 				t.Errorf("got rotation %q, want %q", got, layers.want)
 			}
-			if got := settings.Agent.Setting(); got != layers.setting {
+			if got := settings.Agent.FormatSetting(); got != layers.setting {
 				t.Errorf("got setting %q, want %q", got, layers.setting)
 			}
 			if len(settings.Agent.rotationFile) != 0 {
@@ -2427,10 +2427,10 @@ func TestARotationLeftInTheModelTableIsReportedAsUnknown(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Join(settings.UnknownSettings(), "\n"); !strings.Contains(got, fmt.Sprintf(tr.UnknownSettingNames, "model")) {
+	if got := strings.Join(settings.ListUnknownSettings(), "\n"); !strings.Contains(got, fmt.Sprintf(tr.UnknownSettingNames, "model")) {
 		t.Errorf("got unknown settings %q, want model.round_robin among them", got)
 	}
-	if got := settings.Agent.Rotation(); len(got) != 0 {
+	if got := settings.Agent.GetRotation(); len(got) != 0 {
 		t.Errorf("got rotation %q from a setting that no longer exists", got)
 	}
 }
@@ -2453,11 +2453,11 @@ func TestTheRemovedSubagentRotationIsReportedAsUnknown(t *testing.T) {
 			if settings.Agent.Model != "anthropic/parent" || settings.Subagent.Concurrency != 3 {
 				t.Fatalf("removed settings changed the agent or concurrency: %+v, %+v", settings.Agent, settings.Subagent)
 			}
-			warnings := strings.Join(settings.UnknownSettings(), "\n")
+			warnings := strings.Join(settings.ListUnknownSettings(), "\n")
 			if !strings.Contains(warnings, "subagent.round_robin") {
 				t.Errorf("unknown settings %q did not name subagent.round_robin", warnings)
 			}
-			if _, settings := settings.rotationFiles(); len(settings) != 0 {
+			if _, settings := settings.collectRotationFiles(); len(settings) != 0 {
 				t.Errorf("removed settings watched model files: %v", settings)
 			}
 		}
@@ -2623,11 +2623,11 @@ func TestTheViewsAreReadAsWrittenInOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want := output.Views{namedView(t, "calls", "user", "answer", "tool"), output.FullView("everything")}
+	want := output.Views{namedView(t, "calls", "user", "answer", "tool"), output.BuildFullView("everything")}
 	if !reflect.DeepEqual(config.Ui.Views, want) {
 		t.Errorf("got views %+v, want %+v", config.Ui.Views, want)
 	}
-	if reports := config.UnknownSettings(); len(reports) > 0 {
+	if reports := config.ListUnknownSettings(); len(reports) > 0 {
 		t.Errorf("got unknown settings %v", reports)
 	}
 }
@@ -2737,13 +2737,13 @@ func TestTheViewsDefaultToEverythingButReasoningThenFull(t *testing.T) {
 	}
 	want := []shape{
 		{name: "default", icon: "🙈", isDefault: true, view: namedView(t, "default", "user", "answer", "tool", "task", "subagent", "command", "notice", "failure")},
-		{name: "full", icon: "👀", view: output.FullView("full")},
+		{name: "full", icon: "👀", view: output.BuildFullView("full")},
 	}
 	if len(config.Ui.Views) != len(want) {
 		t.Fatalf("got views %+v, want %d of them", config.Ui.Views, len(want))
 	}
 	for index, view := range config.Ui.Views {
-		if view.Name != want[index].name || view.Icon() != want[index].icon || view.IsDefault() != want[index].isDefault ||
+		if view.Name != want[index].name || view.GetIcon() != want[index].icon || view.IsDefault() != want[index].isDefault ||
 			!view.ShowsTheSameAs(want[index].view) {
 			t.Errorf("got view %+v, want %+v", view, want[index])
 		}
@@ -2777,10 +2777,10 @@ func TestAViewTakesAnIcon(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := config.Ui.Views[0].Icon(); got != "📞" {
+	if got := config.Ui.Views[0].GetIcon(); got != "📞" {
 		t.Errorf("got icon %q, want the one written", got)
 	}
-	if reports := config.UnknownSettings(); len(reports) > 0 {
+	if reports := config.ListUnknownSettings(); len(reports) > 0 {
 		t.Errorf("got unknown settings %v", reports)
 	}
 }

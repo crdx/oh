@@ -12,8 +12,8 @@ import (
 
 func TestOptionalParametersAreLeftOutOfRequired(t *testing.T) {
 	schema := tool.Schema{
-		tool.String("path", "path to the file"),
-		tool.Integer("offset", "first line to return").Optional(),
+		tool.DeclareString("path", "path to the file"),
+		tool.DeclareInteger("offset", "first line to return").MakeOptional(),
 	}
 
 	schemaJSON, err := json.Marshal(schema)
@@ -33,7 +33,7 @@ func TestOptionalParametersAreLeftOutOfRequired(t *testing.T) {
 
 func TestABooleanParameterHasABooleanSchema(t *testing.T) {
 	schema := tool.Schema{
-		tool.Boolean("networking", "whether to enable networking").Optional(),
+		tool.DeclareBoolean("networking", "whether to enable networking").MakeOptional(),
 	}
 
 	schemaJSON, err := json.Marshal(schema)
@@ -52,7 +52,7 @@ func TestABooleanParameterHasABooleanSchema(t *testing.T) {
 
 func TestAStringArrayDescribesItsItems(t *testing.T) {
 	schema := tool.Schema{
-		tool.StringArray("names", "tasks to watch"),
+		tool.DeclareStringArray("names", "tasks to watch"),
 	}
 
 	schemaJSON, err := json.Marshal(schema)
@@ -93,14 +93,14 @@ func newDescriptionTool() tool.Tool {
 			Name:        "title",
 			Description: "title the session",
 			Schema: tool.Schema{
-				tool.String("title", "the title"),
-				tool.String("detail", "more detail").Optional(),
+				tool.DeclareString("title", "the title"),
+				tool.DeclareString("detail", "more detail").MakeOptional(),
 			},
 		},
 		func(titleArguments) tool.CallRendering {
 			return tool.CallRendering{Subject: "", Qualifier: ""}
 		},
-	).Plain(func(context.Context, titleArguments) (string, error) { return "", nil })
+	).RunPlain(func(context.Context, titleArguments) (string, error) { return "", nil })
 }
 
 func TestUnparsedArgumentsKeepOnlyUsefulFallbackText(t *testing.T) {
@@ -152,7 +152,7 @@ func FuzzDescribeUnparsedArguments(fuzzer *testing.F) {
 
 		var decoded map[string]json.RawMessage
 		if json.Unmarshal([]byte(arguments), &decoded) != nil {
-			if want := strutil.FirstLine(arguments); got != want {
+			if want := strutil.GetFirstLine(arguments); got != want {
 				t.Errorf("malformed arguments rendered as %q, want %q", got, want)
 			}
 		}
@@ -179,9 +179,9 @@ func FuzzDescribeUnparsedArguments(fuzzer *testing.F) {
 			}
 		}
 
-		want := strutil.FirstLine(strings.Join(values, " "))
+		want := strutil.GetFirstLine(strings.Join(values, " "))
 		if want == "" && normalised.Unknown != "" {
-			want = strutil.FirstLine(string(structured))
+			want = strutil.GetFirstLine(string(structured))
 		}
 		if got := tool.DescribeUnparsedArguments(subject, string(structured)); got != want {
 			t.Errorf("structured arguments %s rendered as %q, want %q", structured, got, want)

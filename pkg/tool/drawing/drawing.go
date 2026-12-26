@@ -23,7 +23,7 @@ const (
 var colourCode = regexp.MustCompile(`\x1b\[[0-9;:]*m`)
 
 type Canvas interface {
-	Size() (columns int, lines int)
+	GetSize() (columns int, lines int)
 	Show(title string, frames [][]string, interval time.Duration)
 	Loop(title string, frames [][]string, interval time.Duration)
 }
@@ -51,7 +51,7 @@ func NewPen(canvas Canvas) *Pen {
 }
 
 func (self *Pen) Size() (int, int) {
-	return self.canvas.Size()
+	return self.canvas.GetSize()
 }
 
 func (self *Pen) Draw(picture Picture) (json.RawMessage, error) {
@@ -96,7 +96,7 @@ func (self *Pen) framesOf(picture Picture) ([][]string, error) {
 	if isAnimation && (picture.Interval < MinimumInterval || picture.Interval > MaximumInterval) {
 		return nil, fmt.Errorf(intervalOutOfRange, picture.Interval, MinimumInterval, MaximumInterval)
 	}
-	columns, lines := self.canvas.Size()
+	columns, lines := self.canvas.GetSize()
 	frames := make([][]string, len(picture.Frames))
 	for index, text := range picture.Frames {
 		rows := strings.Split(strings.TrimPrefix(strings.TrimSuffix(text, "\n"), "\n"), "\n")

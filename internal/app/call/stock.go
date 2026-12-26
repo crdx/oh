@@ -80,7 +80,7 @@ var stockIntents = map[string]string{
 	"message_parent": stockIntentMessageParent,
 }
 
-func stockIntent(renderingKind string, name string, subject string) string {
+func findStockIntent(renderingKind string, name string, subject string) string {
 	if renderingKind == readRenderingKind {
 		if intent, isKnown := readStockIntents[strings.ToLower(path.Ext(subject))]; isKnown {
 			return intent

@@ -42,7 +42,7 @@ func ParseGrouping(clauses []string) (Grouping, error) {
 	for _, clause := range clauses {
 		names := strings.Fields(clause)
 		if len(names) == 0 {
-			return Grouping{}, fmt.Errorf("grouping holds an empty group, and wants %s", namedGroups())
+			return Grouping{}, fmt.Errorf("grouping holds an empty group, and wants %s", describeGroups())
 		}
 
 		clauseGroups := make([]Group, 0, len(names))
@@ -50,7 +50,7 @@ func ParseGrouping(clauses []string) (Grouping, error) {
 		for _, name := range names {
 			group, isKnown := groups[name]
 			if !isKnown {
-				return Grouping{}, fmt.Errorf("grouping names %q, and wants %s", name, namedGroups())
+				return Grouping{}, fmt.Errorf("grouping names %q, and wants %s", name, describeGroups())
 			}
 			if isNamed[group] {
 				return Grouping{}, fmt.Errorf("grouping names %q twice, so it cannot say which group it is in", name)
@@ -72,7 +72,7 @@ func ParseGrouping(clauses []string) (Grouping, error) {
 func (self *Grouping) UnmarshalTOML(value any) error {
 	entries, isList := value.([]any)
 	if !isList {
-		return fmt.Errorf("grouping is not a list of groups, each naming %s", namedGroups())
+		return fmt.Errorf("grouping is not a list of groups, each naming %s", describeGroups())
 	}
 
 	clauses := make([]string, 0, len(entries))
@@ -80,7 +80,7 @@ func (self *Grouping) UnmarshalTOML(value any) error {
 	for _, entry := range entries {
 		clause, isText := entry.(string)
 		if !isText {
-			return fmt.Errorf("grouping holds a group that is not text, and wants %s", namedGroups())
+			return fmt.Errorf("grouping holds a group that is not text, and wants %s", describeGroups())
 		}
 
 		clauses = append(clauses, clause)
@@ -96,7 +96,7 @@ func (self *Grouping) UnmarshalTOML(value any) error {
 	return nil
 }
 
-func (self *Grouping) Equal(other Grouping) bool {
+func (self *Grouping) Equals(other Grouping) bool {
 	for group := range Group(groupCount) {
 		if self.resolve(group) != other.resolve(group) {
 			return false
@@ -122,7 +122,7 @@ func (self *Grouping) runsOn(first Group, second Group) bool {
 	return self.resolve(first) == self.resolve(second)
 }
 
-func namedGroups() string {
+func describeGroups() string {
 	names := make([]string, 0, len(groups))
 	for name := range groups {
 		names = append(names, name)

@@ -105,7 +105,7 @@ func (self *Picasso) RenderReasoningAs(rendering output.ReasoningRendering) {
 
 func (self *Picasso) DrawPicturesFrom(display pictures.Display) {
 	self.pictures = display
-	self.pictureDrawer = pictures.NewDrawer(display, self.workspace.GetDir(), self.screen.PictureCache())
+	self.pictureDrawer = pictures.NewDrawer(display, self.workspace.GetDir(), self.screen.GetPictureCache())
 }
 
 func (self *Picasso) SuggestForkingWith(modelName string) {
@@ -130,7 +130,7 @@ func isConversationEvent(event agent.Event) bool {
 	return event.Kind != metrics.RequestCompressionRejected
 }
 
-func (self *Picasso) ProvisionalDelta() agent.Delta {
+func (self *Picasso) GetProvisionalDelta() agent.Delta {
 	if self.reasoning.Len() > 0 {
 		return agent.Delta{Kind: agent.ModelReasoningEvent, Text: self.reasoning.String()}
 	}
@@ -140,8 +140,8 @@ func (self *Picasso) ProvisionalDelta() agent.Delta {
 
 func RenderRetry(event agent.Event) string {
 	parts := agent.FailurePartsOf(event)
-	parts.Mine = strutil.Flatten(strutil.FirstLine(parts.Mine))
-	parts.Remote = strutil.Flatten(strutil.FirstLine(parts.Remote))
+	parts.Mine = strutil.Flatten(strutil.GetFirstLine(parts.Mine))
+	parts.Remote = strutil.Flatten(strutil.GetFirstLine(parts.Remote))
 	notice := parts.After(fmt.Sprintf(tr.RetryError, event.Attempt))
 
 	if event.Arguments != "" {
@@ -149,7 +149,7 @@ func RenderRetry(event agent.Event) string {
 	}
 
 	if event.Took > retryWaitShownAbove {
-		notice += " " + fmt.Sprintf(tr.RetryWait, util.CompactDuration(event.Took))
+		notice += " " + fmt.Sprintf(tr.RetryWait, util.FormatCompactDuration(event.Took))
 	}
 
 	return notice
@@ -161,18 +161,18 @@ func renderSubmittedMessage(
 	shouldRenderHyperlinks bool,
 	roots link.Roots,
 ) string {
-	content := submittedContentRows(message, columns, shouldRenderHyperlinks, roots)
+	content := renderSubmittedContentRows(message, columns, shouldRenderHyperlinks, roots)
 
-	return strings.Join(frameSubmitted(content, "", columns, message.background()), "\n")
+	return strings.Join(frameSubmitted(content, "", columns, message.getBackground()), "\n")
 }
 
-func submittedContentRows(
+func renderSubmittedContentRows(
 	message submittedMessage,
 	columns int,
 	shouldRenderHyperlinks bool,
 	roots link.Roots,
 ) []string {
-	marker := message.marker()
+	marker := message.getMarker()
 	contentColumns := columns
 	if contentColumns > 2 {
 		contentColumns -= 2
@@ -194,10 +194,10 @@ func submittedContentRows(
 	}
 	content := render(text, contentColumns)
 	if message.row != nil {
-		content = message.row.Rows(contentColumns)
+		content = message.row.RenderRows(contentColumns)
 	}
 	if message.kind == userSubmission && strings.TrimSpace(text) != "" && !slices.ContainsFunc(content, func(row string) bool {
-		return strings.TrimSpace(style.Plain(row)) != ""
+		return strings.TrimSpace(style.Strip(row)) != ""
 	}) {
 		content = width.Wrap(text, contentColumns)
 	}
@@ -221,7 +221,7 @@ func frameSubmitted(content []string, foot string, columns int, background style
 	rows = append(rows, foot)
 
 	for i, row := range rows {
-		if room := columns - style.Width(row); room > 0 {
+		if room := columns - style.MeasureWidth(row); room > 0 {
 			row += strings.Repeat(" ", room)
 		}
 
@@ -231,7 +231,7 @@ func frameSubmitted(content []string, foot string, columns int, background style
 	return rows
 }
 
-func NoticeStyle(severity agent.Status) style.Style {
+func ChooseNoticeStyle(severity agent.Status) style.Style {
 	switch severity {
 	case agent.InfoStatus:
 		return style.Info
@@ -278,15 +278,15 @@ func renderReasoningWith(
 ) []string {
 	thought, canLoseHeading := withoutReasoningHeading(thought)
 	if rendering == output.ReasoningPlain {
-		settledText, tail := plain.Text(thought, isSettled)
-		text := joinedThought(settledText, tail)
+		settledText, tail := plain.StripText(thought, isSettled)
+		text := joinThought(settledText, tail)
 		if text == "" {
 			reflow.Reset()
 			return nil
 		}
 		stableLength := len(text)
 		if !isSettled {
-			stableLength = len(joinedThought(settledText, tail[:plain.StableTail(tail)]))
+			stableLength = len(joinThought(settledText, tail[:plain.MeasureStableTail(tail)]))
 		}
 		settledLength := len(settledText)
 		if !isSettled && canLoseHeading {
@@ -301,7 +301,7 @@ func renderReasoningWith(
 		options.ShouldRenderHyperlinks = true
 		options.LinkRoot = pathRoots
 	}
-	renderedRows := width.Texts(renderer.RenderWith(thought, options))
+	renderedRows := width.ListTexts(renderer.RenderWith(thought, options))
 
 	if rendering == output.ReasoningMarkdown {
 		return styles.Render(renderedRows, style.Reasoning.Over)
@@ -310,7 +310,7 @@ func renderReasoningWith(
 	return renderedRows
 }
 
-func joinedThought(settledText string, tail string) string {
+func joinThought(settledText string, tail string) string {
 	tailText := strings.Join(strings.Fields(tail), " ")
 	if tailText == "" {
 		return settledText
@@ -322,7 +322,7 @@ func joinedThought(settledText string, tail string) string {
 	return settledText + " " + tailText
 }
 
-func (self *Picasso) Stale() bool { return self.isStale }
+func (self *Picasso) IsStale() bool { return self.isStale }
 
 func (self *Picasso) IsProseArriving() bool {
 	return self.answer.Len() > 0 || self.reasoning.Len() > 0
@@ -332,7 +332,7 @@ func (self *Picasso) CountUndrawnEvent() {
 	self.drawnEvents++
 }
 
-func (self *Picasso) LiveEventCount() int {
+func (self *Picasso) CountLiveEvents() int {
 	if self.toolBlock == nil {
 		return 0
 	}
@@ -365,7 +365,7 @@ func (self *Picasso) Redraw(liveEvents []agent.Event) {
 		}
 	}
 
-	delta := self.ProvisionalDelta()
+	delta := self.GetProvisionalDelta()
 	if delta.Text == "" {
 		return
 	}
@@ -436,10 +436,10 @@ func (self *Picasso) shows(kind agent.Kind) bool {
 
 func IntroduceSubagent(introductions *Introductions, event agent.Event) {
 	if origin, isDecoded := subagentrecord.DecodeOrigin(event); isDecoded && introductions != nil {
-		introductions.Introduce(subagent.Mention(event.Subagent), origin.Intent)
-		introductions.introduceAlias(subagent.Mention(event.Subagent), origin.Alias)
+		introductions.Introduce(subagent.FormatMention(event.Subagent), origin.Intent)
+		introductions.introduceAlias(subagent.FormatMention(event.Subagent), origin.Alias)
 		if origin.Alias != "" {
-			introductions.Introduce(subagent.Mention(origin.Alias), origin.Intent)
+			introductions.Introduce(subagent.FormatMention(origin.Alias), origin.Intent)
 		}
 	}
 }
@@ -469,7 +469,7 @@ func (self *Picasso) drawConversationEvent(event agent.Event) {
 	case event.Kind == agent.ModelReasoningEvent && self.previousKind == agent.ModelReasoningEvent && self.reasoning.Len() == 0:
 		self.screen.End()
 	case event.Kind == agent.ModelMessageEvent && self.previousKind == agent.ModelMessageEvent && self.answer.Len() == 0:
-		self.screen.Blank()
+		self.screen.RequestBlank()
 	}
 	self.previousKind = event.Kind
 
@@ -500,7 +500,7 @@ func (self *Picasso) drawKind(event agent.Event) {
 		self.discardProvisionalReasoning()
 		self.answer.Reset()
 		self.answer.Write(event.Text)
-		renderedAnswer := markdown.RenderWith(self.answer.Text(), self.answerOptions())
+		renderedAnswer := markdown.RenderWith(self.answer.GetText(), self.buildAnswerOptions())
 		if !self.screen.DrawLinkedAnswer(renderedAnswer) {
 			self.isStale = true
 		}
@@ -517,34 +517,34 @@ func (self *Picasso) drawKind(event agent.Event) {
 		self.drawStartup(event)
 
 	case agent.SilentTurnEvent:
-		self.screen.Line(style.StoppedTurn(agent.SilentTurnNotice))
+		self.screen.DrawLine(style.StoppedTurn(agent.SilentTurnNotice))
 
 	case agent.PrefixRewriteEvent:
-		self.screen.Line(style.Failure(agent.PrefixRewriteNotice + event.Text))
+		self.screen.DrawLine(style.Failure(agent.PrefixRewriteNotice + event.Text))
 
 	case agent.RetryingEvent:
-		self.screen.Line(style.StoppedTurn(RenderRetry(event)))
+		self.screen.DrawLine(style.StoppedTurn(RenderRetry(event)))
 
 	case agent.FailureEvent:
-		self.screen.Line(style.Failure.Lines(RenderFailure(event)))
+		self.screen.DrawLine(style.Failure.RenderLines(RenderFailure(event)))
 		if notice, isSaid := RenderContextExceeded(event, self.forkModelName); isSaid {
-			self.screen.Line(style.StoppedTurn(notice))
+			self.screen.DrawLine(style.StoppedTurn(notice))
 		}
 
 	case agent.InterruptionEvent:
 		if interrupt.IsAnnounced(event) {
-			self.screen.Line(style.StoppedTurn(interrupt.Notice(event)))
+			self.screen.DrawLine(style.StoppedTurn(interrupt.FormatNotice(event)))
 		}
 
 	case taskrecord.RunEnded:
 		if completion, isEnded := taskrecord.CompletionOf(event); isEnded {
-			self.screen.ToolRow(taskRow(completion))
+			self.screen.DrawToolRow(buildTaskRow(completion))
 		}
 
 	case subagentrecord.ReportsDelivered:
 		reports, _ := subagentrecord.ReportsOf(event)
 		for _, report := range reports {
-			self.screen.ToolRow(subagentRow(report, self.introductions))
+			self.screen.DrawToolRow(buildSubagentRow(report, self.introductions))
 		}
 
 	default:
@@ -601,7 +601,7 @@ func (self *Picasso) closesCalls(event agent.Event) bool {
 	case event.Kind == agent.InterruptionEvent:
 		return interrupt.IsAnnounced(event)
 	case isSubmittedNotice(event):
-		_, areSaid := DrawnNotices(event, self.noticeDrawing())
+		_, areSaid := DrawNotices(event, self.buildNoticeDrawing())
 		return areSaid
 	default:
 		return false
@@ -623,20 +623,20 @@ func (self *Picasso) addCall(event agent.Event) {
 		self.mentioningRows = map[int]call.Label{}
 	}
 
-	roots := self.linkRoots()
-	label := self.describer.LabelFor(event).WithHostPathAliases(roots)
+	roots := self.resolveLinkRoots()
+	label := self.describer.BuildLabel(event).WithHostPathAliases(roots)
 	if self.screen.IsTerminal() {
 		label.PathRoots = roots
 	}
-	index := self.toolBlock.Add(self.reminded(label), label.TimeLimit)
+	index := self.toolBlock.Add(self.recallIntent(label), label.TimeLimit)
 	self.rows[event.ID] = index
-	self.labels[event.ID] = self.reminded(label)
+	self.labels[event.ID] = self.recallIntent(label)
 	if len(label.Mentions) > 0 {
 		self.mentioningRows[index] = label
 	}
 }
 
-func (self *Picasso) reminded(label call.Label) call.Label {
+func (self *Picasso) recallIntent(label call.Label) call.Label {
 	if label.ModelIntent == "" {
 		label.ModelIntent = self.introductions.recall(label.Mentions)
 	}
@@ -652,12 +652,12 @@ func (self *Picasso) introduce(taskName string, intent string, startIndex int) {
 	self.introductions.Introduce(taskName, intent)
 	for index, label := range self.mentioningRows {
 		if index > startIndex && slices.Contains(label.Mentions, taskName) {
-			self.toolBlock.Relabel(index, self.reminded(label))
+			self.toolBlock.Relabel(index, self.recallIntent(label))
 		}
 	}
 	for id, index := range self.rows {
 		if label, isMentioning := self.mentioningRows[index]; isMentioning && index > startIndex {
-			self.labels[id] = self.reminded(label)
+			self.labels[id] = self.recallIntent(label)
 		}
 	}
 }
@@ -682,15 +682,15 @@ func isUndrawn(event agent.Event) bool {
 	return spec.IsSubagentFact || spec.IsRecordOnly
 }
 
-func (self *Picasso) noticeDrawing() NoticeDrawing {
+func (self *Picasso) buildNoticeDrawing() NoticeDrawing {
 	return NoticeDrawing{
 		Introductions: self.introductions,
 	}
 }
 
-func taskRow(completion taskrecord.Completion) dynamic.FinishedRow {
+func buildTaskRow(completion taskrecord.Completion) dynamic.FinishedRow {
 	snapshot := completion.Snapshot
-	label := call.Label{Name: snapshot.ID, NameStyle: style.Code, ModelIntent: completion.Intent()}
+	label := call.Label{Name: snapshot.ID, NameStyle: style.Code, ModelIntent: completion.GetIntent()}
 	if toolName := strutil.Flatten(snapshot.ToolName); toolName != "" && !snapshot.HasGeneratedToolName() {
 		label.Qualifier = "(" + toolName + ")"
 	}
@@ -698,7 +698,7 @@ func taskRow(completion taskrecord.Completion) dynamic.FinishedRow {
 		label.Qualifier = strings.TrimSpace(fmt.Sprintf("%s run %d", label.Qualifier, snapshot.Run))
 	}
 
-	outcome := completion.Outcome()
+	outcome := completion.DescribeOutcome()
 	state := dynamic.Cancelled
 	switch snapshot.State {
 	case tasks.Done:
@@ -706,22 +706,22 @@ func taskRow(completion taskrecord.Completion) dynamic.FinishedRow {
 	case tasks.Failed:
 		state = dynamic.Failed
 	case tasks.Queued, tasks.Running, tasks.Stopping, tasks.TimedOut, tasks.Stopped:
-		outcome = append([]string{snapshot.State.Spoken()}, outcome...)
+		outcome = append([]string{snapshot.State.FormatSpoken()}, outcome...)
 	}
-	took, _ := completion.Took()
+	took, _ := completion.GetTimeTaken()
 
 	return dynamic.FinishedRow{Label: settledLabel{Label: label}, State: state, TimeTaken: took, Summary: strings.Join(outcome, "; ")}
 }
 
-func subagentRow(report subagentrecord.Report, introductions *Introductions) dynamic.FinishedRow {
-	animal, _ := session.Animal(report.Name)
+func buildSubagentRow(report subagentrecord.Report, introductions *Introductions) dynamic.FinishedRow {
+	animal, _ := session.ParseAnimal(report.Name)
 	label := call.Label{
 		Name:        animal,
 		NameStyle:   style.Code,
-		Qualifier:   session.Emoji(report.Name),
-		ModelIntent: introductions.SubagentIntent(report.Name),
+		Qualifier:   session.GetEmoji(report.Name),
+		ModelIntent: introductions.GetSubagentIntent(report.Name),
 	}
-	if alias := strutil.Flatten(introductions.SubagentAlias(report.Name)); alias != "" {
+	if alias := strutil.Flatten(introductions.GetSubagentAlias(report.Name)); alias != "" {
 		label.Qualifier = strutil.JoinNonEmpty(label.Qualifier, "("+alias+")")
 	}
 
@@ -746,7 +746,7 @@ func subagentRow(report subagentrecord.Report, introductions *Introductions) dyn
 }
 
 func (self *Picasso) drawNotices(event agent.Event, draw func(submittedMessage)) {
-	notices, areSaid := DrawnNotices(event, self.noticeDrawing())
+	notices, areSaid := DrawNotices(event, self.buildNoticeDrawing())
 	if !areSaid {
 		return
 	}
@@ -771,18 +771,18 @@ func (self *Picasso) drawSubmitted(message submittedMessage) {
 }
 
 func (self *Picasso) drawSubmittedPanel(message submittedMessage) {
-	block, frame := self.submittedPanel(message)
-	self.screen.Panel(block, frame)
+	block, frame := self.buildSubmittedPanel(message)
+	self.screen.DrawPanel(block, frame)
 }
 
-func (self *Picasso) submittedPanel(message submittedMessage) (output.Block, output.Frame) {
+func (self *Picasso) buildSubmittedPanel(message submittedMessage) (output.Block, output.Frame) {
 	return submittedRows{
-			render:     func(columns int) []string { return self.submittedContent(message, columns) },
+			render:     func(columns int) []string { return self.renderSubmittedContent(message, columns) },
 			isLoose:    isLooseNotice(message.text),
-			background: message.background(),
+			background: message.getBackground(),
 		},
 		func(content []string, columns int) []string {
-			return frameSubmitted(content, "", columns, message.background())
+			return frameSubmitted(content, "", columns, message.getBackground())
 		}
 }
 
@@ -793,7 +793,7 @@ type submittedRows struct {
 }
 
 func (self submittedRows) FrameHiddenNotice(text string, columns int) string {
-	if room := columns - style.Width(text); room > 0 {
+	if room := columns - style.MeasureWidth(text); room > 0 {
 		text += strings.Repeat(" ", room)
 	}
 
@@ -808,7 +808,7 @@ func isLooseNotice(text string) bool {
 	return strings.Contains(strings.TrimSpace(text), "\n")
 }
 
-func (self submittedRows) Rows(columns int) []string {
+func (self submittedRows) RenderRows(columns int) []string {
 	if columns <= 0 {
 		return self.render(columns)
 	}
@@ -821,29 +821,29 @@ func (self submittedRows) Rows(columns int) []string {
 	return rows
 }
 
-func (self *Picasso) submittedContent(message submittedMessage, columns int) []string {
+func (self *Picasso) renderSubmittedContent(message submittedMessage, columns int) []string {
 	if !self.screen.IsTerminal() {
-		return submittedContentRows(message, columns, false, link.Roots{})
+		return renderSubmittedContentRows(message, columns, false, link.Roots{})
 	}
 
-	return submittedContentRows(message, columns, true, self.linkRoots().WithoutScratch())
+	return renderSubmittedContentRows(message, columns, true, self.resolveLinkRoots().WithoutScratch())
 }
 
 func (self *Picasso) drawSubmittedLine(message submittedMessage) {
 	if message.kind == userSubmission {
-		self.screen.MarkedPanelLine(self.renderSubmitted(message))
+		self.screen.DrawMarkedPanelLine(self.renderSubmitted(message))
 		return
 	}
 
-	self.screen.PanelLine(self.renderSubmitted(message))
+	self.screen.DrawPanelLine(self.renderSubmitted(message))
 }
 
 func (self *Picasso) renderSubmitted(message submittedMessage) string {
 	if !self.screen.IsTerminal() {
-		return renderSubmittedMessage(message, self.screen.Columns(), false, link.Roots{})
+		return renderSubmittedMessage(message, self.screen.GetColumns(), false, link.Roots{})
 	}
 
-	return renderSubmittedMessage(message, self.screen.Columns(), true, self.linkRoots().WithoutScratch())
+	return renderSubmittedMessage(message, self.screen.GetColumns(), true, self.resolveLinkRoots().WithoutScratch())
 }
 
 func (self *Picasso) drawDeltaWithAnswerRendererReset(delta agent.Delta, shouldResetAnswerRenderer bool) bool {
@@ -873,7 +873,7 @@ func (self *Picasso) drawDeltaWithAnswerRendererReset(delta agent.Delta, shouldR
 				self.answerRenderer.Reset()
 			}
 			if self.previousKind == agent.ModelMessageEvent {
-				self.screen.Blank()
+				self.screen.RequestBlank()
 			}
 		}
 		self.answer.Write(delta.Text)
@@ -894,7 +894,7 @@ func (self *Picasso) settleAnswer() {
 func (self *Picasso) drawReasoning(isSettled bool) {
 	thought, isRowArriving := self.withoutArrivingTableRow(
 		&self.reasoningRenderer,
-		self.reasoning.Text(),
+		self.reasoning.GetText(),
 		isSettled,
 	)
 	shouldRenderHyperlinks := self.screen.IsTerminal()
@@ -904,16 +904,16 @@ func (self *Picasso) drawReasoning(isSettled bool) {
 		&self.reasoningReflow,
 		&self.reasoningStyles,
 		thought,
-		self.screen.Columns(),
+		self.screen.GetColumns(),
 		self.reasoningRendering,
 		isSettled,
 		shouldRenderHyperlinks,
-		self.linkRoots(),
+		self.resolveLinkRoots(),
 	)
 
 	isTailHidden := !isSettled && self.streamingMode == output.StreamingModeLine
 	if isTailHidden {
-		rows = rows[:self.reasoning.RowCountWithoutLast(len(rows))]
+		rows = rows[:self.reasoning.CountRowsWithoutLast(len(rows))]
 	}
 
 	self.reasoning.MarkRowsDrawn(len(rows), isTailHidden || isRowArriving)
@@ -924,9 +924,9 @@ func (self *Picasso) drawReasoning(isSettled bool) {
 	case canLoseHeading:
 		settledRows = 0
 	case self.reasoningRendering == output.ReasoningPlain:
-		settledRows = min(settledRows, self.reasoningReflow.StableRows())
+		settledRows = min(settledRows, self.reasoningReflow.GetStableRows())
 	default:
-		settledRows = min(settledRows, self.reasoningRenderer.SettledRows())
+		settledRows = min(settledRows, self.reasoningRenderer.CountSettledRows())
 	}
 	if !self.screen.DrawArrivingReasoning(rows, settledRows) {
 		self.isStale = true
@@ -936,29 +936,29 @@ func (self *Picasso) drawReasoning(isSettled bool) {
 func (self *Picasso) drawAnswer(isSettled bool) {
 	answerText, isRowArriving := self.withoutArrivingTableRow(
 		&self.answerRenderer,
-		self.answer.Text(),
+		self.answer.GetText(),
 		isSettled,
 	)
 
-	rows := self.answerRenderer.RenderWith(answerText, self.answerOptions())
+	rows := self.answerRenderer.RenderWith(answerText, self.buildAnswerOptions())
 
 	isTailHeldBack := !isRowArriving && self.isTailHeldBack(isSettled)
 	if isTailHeldBack {
-		rows = rows[:self.answer.RowCountWithoutLast(len(rows))]
+		rows = rows[:self.answer.CountRowsWithoutLast(len(rows))]
 	}
 
 	self.answer.MarkRowsDrawn(len(rows), isTailHeldBack || isRowArriving)
 	settledRows := len(rows)
 	if !isSettled {
-		settledRows = min(settledRows, self.answerRenderer.SettledRows())
+		settledRows = min(settledRows, self.answerRenderer.CountSettledRows())
 	}
 	if !self.screen.DrawArrivingAnswer(rows, settledRows) {
 		self.isStale = true
 	}
 }
 
-func (self *Picasso) linkRoots() link.Roots {
-	roots := self.screen.LinkRoots()
+func (self *Picasso) resolveLinkRoots() link.Roots {
+	roots := self.screen.GetLinkRoots()
 	if roots.Workspace == "" {
 		roots.Workspace = self.workspace.GetDir()
 	}
@@ -966,16 +966,16 @@ func (self *Picasso) linkRoots() link.Roots {
 	return roots
 }
 
-func (self *Picasso) answerOptions() markdown.Options {
+func (self *Picasso) buildAnswerOptions() markdown.Options {
 	options := markdown.Options{
-		Columns:            self.screen.Columns(),
+		Columns:            self.screen.GetColumns(),
 		Pictures:           self.pictureDrawer,
 		ShouldSoftWrapCode: true,
 	}
 
 	if self.screen.IsTerminal() {
 		options.ShouldRenderHyperlinks = true
-		options.LinkRoot = self.linkRoots()
+		options.LinkRoot = self.resolveLinkRoots()
 	}
 
 	return options
@@ -1047,8 +1047,8 @@ func (self *Picasso) mark(event agent.Event) {
 		label,
 		getState(event.Status, label.MarksSuccess),
 		event.Took,
-		call.Summary(event, label.ShowOutput),
-		call.ResultMeasurements(event, label.ReportsStatus),
+		call.Summarise(event, label.ShowOutput),
+		call.FormatResultMeasurements(event, label.ReportsStatus),
 	)
 
 	if len(self.rows) == 0 {
@@ -1057,19 +1057,19 @@ func (self *Picasso) mark(event agent.Event) {
 }
 
 func (self *Picasso) drawStartup(event agent.Event) {
-	banner := startup.RenderEvent(event, self.screen.Columns(), self.screen.IsTextSizingSupported())
+	banner := startup.RenderEvent(event, self.screen.GetColumns(), self.screen.IsTextSizingSupported())
 	if startup.IsBannerSized(banner) {
-		self.screen.TopPad()
+		self.screen.PadTop()
 	}
-	self.screen.Line(banner)
+	self.screen.DrawLine(banner)
 }
 
 func RenderFailure(event agent.Event) string {
 	parts := agent.FailurePartsOf(event)
-	parts.Mine = strutil.CapitaliseSentence(strutil.PrintableLines(parts.Mine))
-	parts.Remote = strutil.PrintableLines(parts.Remote)
+	parts.Mine = strutil.CapitaliseSentence(strutil.MakeLinesPrintable(parts.Mine))
+	parts.Remote = strutil.MakeLinesPrintable(parts.Remote)
 
-	return parts.Text()
+	return parts.FormatText()
 }
 
 const forkCommand = "/fork -m"

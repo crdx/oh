@@ -19,7 +19,7 @@ type recordingOwners struct {
 	forgotten []Route
 }
 
-func (self *recordingOwners) Status(id string) (tasks.Snapshot, error) {
+func (self *recordingOwners) GetStatus(id string) (tasks.Snapshot, error) {
 	state, exists := self.states[id]
 	if !exists {
 		return tasks.Snapshot{}, errors.New("there is no such task")
@@ -73,7 +73,7 @@ func TestForwardingAPortOpensItAndRecordsTheWholeSet(t *testing.T) {
 		t.Errorf("got event name %q, want the port that changed", event.Name)
 	}
 
-	recorded, found := LastRecordedForwards([]agent.Event{event})
+	recorded, found := FindLastRecordedForwards([]agent.Event{event})
 	if !found || !slices.Equal(recorded, []Route{{Port: 3000}, {Port: 8080}}) {
 		t.Errorf("got recorded ports %v and %t, want the whole set", recorded, found)
 	}
@@ -97,7 +97,7 @@ func TestRevokingAPortClosesItAndLeavesTheRestBehind(t *testing.T) {
 	if !slices.Equal(forwarded, []uint16{3000}) {
 		t.Errorf("got opened ports %v, want [3000]", forwarded)
 	}
-	recorded, found := LastRecordedForwards([]agent.Event{event})
+	recorded, found := FindLastRecordedForwards([]agent.Event{event})
 	if !found || !slices.Equal(recorded, []Route{{Port: 3000}}) {
 		t.Errorf("got recorded ports %v and %t, want [3000]", recorded, found)
 	}
@@ -190,7 +190,7 @@ func TestTheModelIsToldWhenAPortOpensAndWhenItCloses(t *testing.T) {
 		t.Fatal(err)
 	}
 	told := ports.Inject()
-	if !strings.Contains(told, "8080") || !strings.Contains(told, URL(testHost, 8080)) {
+	if !strings.Contains(told, "8080") || !strings.Contains(told, FormatURL(testHost, 8080)) {
 		t.Errorf("got %q, want the port and the address it is reachable at", told)
 	}
 
@@ -204,28 +204,28 @@ func TestTheModelIsToldWhenAPortOpensAndWhenItCloses(t *testing.T) {
 }
 
 func TestANoticeSaysWhetherThePortIsForwarded(t *testing.T) {
-	opened, err := ForwardChangeEvent(testHost, 8080, []Route{{Port: 8080}})
+	opened, err := BuildForwardChangeEvent(testHost, 8080, []Route{{Port: 8080}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	notice, isSaid := ForwardNotice(opened)
-	if !isSaid || notice != "Port 8080 is now forwarded to "+URL(testHost, 8080)+"." {
+	notice, isSaid := FormatForwardNotice(opened)
+	if !isSaid || notice != "Port 8080 is now forwarded to "+FormatURL(testHost, 8080)+"." {
 		t.Errorf("got %q and %t", notice, isSaid)
 	}
 
-	closed, err := ForwardChangeEvent(testHost, 8080, nil)
+	closed, err := BuildForwardChangeEvent(testHost, 8080, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	notice, isSaid = ForwardNotice(closed)
+	notice, isSaid = FormatForwardNotice(closed)
 	if !isSaid || notice != "Port 8080 is no longer forwarded." {
 		t.Errorf("got %q and %t", notice, isSaid)
 	}
 
-	if _, isSaid := ForwardNotice(agent.Event{Kind: ForwardChange}); isSaid {
+	if _, isSaid := FormatForwardNotice(agent.Event{Kind: ForwardChange}); isSaid {
 		t.Error("an event naming no port was rendered")
 	}
-	if _, isSaid := ForwardNotice(agent.Event{Kind: "other", Name: "8080"}); isSaid {
+	if _, isSaid := FormatForwardNotice(agent.Event{Kind: "other", Name: "8080"}); isSaid {
 		t.Error("an event of another kind was rendered")
 	}
 }
@@ -240,7 +240,7 @@ func TestASummaryCountsTheForwardedPorts(t *testing.T) {
 		"two":  {ports: []uint16{3000, 8080}, want: "2 forwarded ports"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			event, err := ForwardChangeEvent(testHost, 8080, routesForPorts(shape.ports...))
+			event, err := BuildForwardChangeEvent(testHost, 8080, routesForPorts(shape.ports...))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -258,17 +258,17 @@ func TestAnOlderPortEventRestoresWithoutATaskAssociation(t *testing.T) {
 		State: []byte(`{"host":"127.9.9.9","ports":[8080]}`),
 	}
 
-	routes, found := LastRecordedForwards([]agent.Event{event})
+	routes, found := FindLastRecordedForwards([]agent.Event{event})
 	if !found || !slices.Equal(routes, []Route{{Port: 8080}}) {
 		t.Errorf("got routes %#v and %t, want the unassociated port", routes, found)
 	}
 }
 
 func TestInvalidStateIsNotReadBackAsAnEmptyGrant(t *testing.T) {
-	if _, found := LastRecordedForwards([]agent.Event{{Kind: ForwardChange, State: []byte(`{"ports":[0]}`)}}); found {
+	if _, found := FindLastRecordedForwards([]agent.Event{{Kind: ForwardChange, State: []byte(`{"ports":[0]}`)}}); found {
 		t.Error("state naming port 0 was restored")
 	}
-	if _, found := LastRecordedForwards([]agent.Event{{Kind: ForwardChange, State: []byte(`not json`)}}); found {
+	if _, found := FindLastRecordedForwards([]agent.Event{{Kind: ForwardChange, State: []byte(`not json`)}}); found {
 		t.Error("malformed state was restored")
 	}
 }
@@ -287,7 +287,7 @@ func TestAPortIsParsedOnlyWhenItIsOne(t *testing.T) {
 
 func TestAnAddressIsDerivedFromTheSessionNameAndIsAlwaysLoopback(t *testing.T) {
 	for _, sessionName := range []string{"tame-impala", "ornate-grouse", "ready-tiger", "zany-bat", "", "a"} {
-		address, err := netip.ParseAddr(AddressFor(sessionName))
+		address, err := netip.ParseAddr(DeriveAddress(sessionName))
 		if err != nil {
 			t.Fatalf("%q gave %v", sessionName, err)
 		}
@@ -300,12 +300,12 @@ func TestAnAddressIsDerivedFromTheSessionNameAndIsAlwaysLoopback(t *testing.T) {
 		if address.String() == LocalHost {
 			t.Errorf("%q gave the standard loopback address, want one of its own", sessionName)
 		}
-		if again := AddressFor(sessionName); again != address.String() {
+		if again := DeriveAddress(sessionName); again != address.String() {
 			t.Errorf("%q gave %s and then %s, want the same address on resume", sessionName, address, again)
 		}
 	}
 
-	if AddressFor("tame-impala") == AddressFor("ornate-grouse") {
+	if DeriveAddress("tame-impala") == DeriveAddress("ornate-grouse") {
 		t.Error("two sessions were given the same address")
 	}
 }
@@ -319,18 +319,18 @@ func TestWhatTheModelForwardsIsAnnouncedToTheUmwelt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if address != URL(testHost, 8080) {
+	if address != FormatURL(testHost, 8080) {
 		t.Errorf("got %q, want the address the user can open", address)
 	}
 	if publications := access.List(); len(publications) != 1 || publications[0].Port != 8080 || publications[0].TaskName != "docs" {
 		t.Errorf("got %#v, want the forwarded port", publications)
 	}
 
-	event := <-ports.Changes()
+	event := <-ports.GetChanges()
 	if event.Kind != ForwardChange || event.Name != "8080" {
 		t.Errorf("got %#v, want the port that was forwarded", event)
 	}
-	recorded, found := LastRecordedForwards([]agent.Event{event})
+	recorded, found := FindLastRecordedForwards([]agent.Event{event})
 	if !found || !slices.Equal(recorded, []Route{{Port: 8080, TaskName: "docs"}}) {
 		t.Errorf("got recorded routes %#v and %t, want the task association", recorded, found)
 	}
@@ -338,7 +338,7 @@ func TestWhatTheModelForwardsIsAnnouncedToTheUmwelt(t *testing.T) {
 	if err := access.Revoke(8080); err != nil {
 		t.Fatal(err)
 	}
-	if event := <-ports.Changes(); event.Kind != ForwardChange || event.Name != "8080" {
+	if event := <-ports.GetChanges(); event.Kind != ForwardChange || event.Name != "8080" {
 		t.Errorf("got %#v, want the port that was revoked", event)
 	}
 	if publications := access.List(); len(publications) != 0 {
@@ -359,7 +359,7 @@ func TestWhatTheModelCannotForwardIsNotAnnounced(t *testing.T) {
 	}
 
 	select {
-	case event := <-ports.Changes():
+	case event := <-ports.GetChanges():
 		t.Errorf("got %#v, want nothing announced", event)
 	default:
 	}
@@ -373,20 +373,20 @@ func TestTheModelForwardingAPortAlreadyForwardedForTheSameTaskChangesNothing(t *
 	if _, err := access.Forward(8080, "docs"); err != nil {
 		t.Fatal(err)
 	}
-	<-ports.Changes()
+	<-ports.GetChanges()
 
 	address, err := access.Forward(8080, "docs")
 	if err != nil {
 		t.Fatalf("got %v, want the standing forward reused", err)
 	}
-	if address != URL(testHost, 8080) {
+	if address != FormatURL(testHost, 8080) {
 		t.Errorf("got %q, want the address the user can open", address)
 	}
 	if !slices.Equal(forwarded, []uint16{8080}) {
 		t.Errorf("got opened ports %v, want 8080 opened once", forwarded)
 	}
 	select {
-	case event := <-ports.Changes():
+	case event := <-ports.GetChanges():
 		t.Errorf("got %#v, want nothing announced", event)
 	default:
 	}
@@ -414,25 +414,25 @@ func TestTheModelStartingATaskOnAPortForwardedForNoTaskTakesTheForwardOver(t *te
 	if _, err := access.Forward(8080, ""); err != nil {
 		t.Fatal(err)
 	}
-	<-ports.Changes()
+	<-ports.GetChanges()
 
 	address, err := access.Forward(8080, "docs")
 	if err != nil {
 		t.Fatalf("got %v, want the unclaimed forward taken over", err)
 	}
-	if address != URL(testHost, 8080) {
+	if address != FormatURL(testHost, 8080) {
 		t.Errorf("got %q, want the address the user can open", address)
 	}
 	if !slices.Equal(forwarded, []uint16{8080}) {
 		t.Errorf("got opened ports %v, want 8080 opened once", forwarded)
 	}
 
-	event := <-ports.Changes()
-	recorded, found := LastRecordedForwards([]agent.Event{event})
+	event := <-ports.GetChanges()
+	recorded, found := FindLastRecordedForwards([]agent.Event{event})
 	if !found || !slices.Equal(recorded, []Route{{Port: 8080, TaskName: "docs"}}) {
 		t.Errorf("got recorded routes %#v and %t, want the task association", recorded, found)
 	}
-	if notice, _ := ForwardNotice(event); notice != "Port 8080 now belongs to task docs." {
+	if notice, _ := FormatForwardNotice(event); notice != "Port 8080 now belongs to task docs." {
 		t.Errorf("got notice %q, want the port handed to the task", notice)
 	}
 }
@@ -461,7 +461,7 @@ func TestATaskTakesOverAForwardWhoseTaskHasEnded(t *testing.T) {
 	if _, err := access.Forward(8080, "docs"); err != nil {
 		t.Fatal(err)
 	}
-	<-ports.Changes()
+	<-ports.GetChanges()
 
 	if _, err := access.Forward(8080, "docs-1"); err != nil {
 		t.Fatalf("got %v, want the ended task's forward taken over", err)
@@ -472,7 +472,7 @@ func TestATaskTakesOverAForwardWhoseTaskHasEnded(t *testing.T) {
 	if !slices.Equal(owners.forgotten, []Route{{Port: 8080, TaskName: "docs"}}) {
 		t.Errorf("got forgotten routes %+v, want the ended task to forget its port", owners.forgotten)
 	}
-	if notice, _ := ForwardNotice(<-ports.Changes()); notice != "Port 8080 now belongs to task docs-1." {
+	if notice, _ := FormatForwardNotice(<-ports.GetChanges()); notice != "Port 8080 now belongs to task docs-1." {
 		t.Errorf("got notice %q, want the port handed to the new task", notice)
 	}
 }
@@ -622,20 +622,20 @@ func TestARevokedPortCanBeForwardedAgain(t *testing.T) {
 }
 
 func TestOnlyAForwardChangeIsRestoredFromTheJournal(t *testing.T) {
-	forwarded, err := ForwardChangeEvent(testHost, 8080, []Route{{Port: 8080}})
+	forwarded, err := BuildForwardChangeEvent(testHost, 8080, []Route{{Port: 8080}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	other := agent.Event{Kind: "sandbox_to_host_change", Name: "3000", State: []byte(`{"ports":[3000]}`)}
 
-	recorded, found := LastRecordedForwards([]agent.Event{forwarded, other})
+	recorded, found := FindLastRecordedForwards([]agent.Event{forwarded, other})
 	if !found || !slices.Equal(recorded, []Route{{Port: 8080}}) {
 		t.Errorf("got %v and %t, want the forward alone", recorded, found)
 	}
-	if _, found := LastRecordedForwards([]agent.Event{other}); found {
+	if _, found := FindLastRecordedForwards([]agent.Event{other}); found {
 		t.Error("an event of another kind was read as a forward")
 	}
-	if _, isSaid := ForwardNotice(other); isSaid {
+	if _, isSaid := FormatForwardNotice(other); isSaid {
 		t.Error("an event of another kind was rendered as a forward")
 	}
 }
@@ -648,8 +648,8 @@ func TestATaskOwnsItsPublishedPortAcrossRestoration(t *testing.T) {
 	if err != nil || address != "http://127.0.0.1:8000" {
 		t.Fatalf("task publication returned %q, %v", address, err)
 	}
-	event := <-ports.Changes()
-	routes, isRecorded := LastRecordedForwards([]agent.Event{event})
+	event := <-ports.GetChanges()
+	routes, isRecorded := FindLastRecordedForwards([]agent.Event{event})
 	if !isRecorded || !slices.Equal(routes, []Route{{Port: 8000, TaskName: "docs"}}) {
 		t.Fatalf("task ownership was not recorded: %+v", routes)
 	}
@@ -675,8 +675,8 @@ func TestATaskCanAdoptAnUnownedForward(t *testing.T) {
 	if _, err := ports.ForModel().Forward(8000, "docs"); err != nil {
 		t.Fatal(err)
 	}
-	event := <-ports.Changes()
-	if notice, isDrawn := ForwardNotice(event); !isDrawn || !strings.Contains(notice, "belongs to task docs") {
+	event := <-ports.GetChanges()
+	if notice, isDrawn := FormatForwardNotice(event); !isDrawn || !strings.Contains(notice, "belongs to task docs") {
 		t.Errorf("task adoption was not described: %q, %t", notice, isDrawn)
 	}
 	if len(opened) != 1 {

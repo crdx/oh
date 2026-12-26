@@ -13,7 +13,7 @@ type pathRevocations struct {
 	grants PathGrants
 }
 
-func (self pathRevocations) Targets() []revocation.Target {
+func (self pathRevocations) ListTargets() []revocation.Target {
 	var targets []revocation.Target
 	for _, grant := range self.grants.GetCurrent() {
 		targets = append(targets, revocation.Target{Key: grant.Path, Description: tr.PathGrantTarget})
@@ -41,7 +41,7 @@ type portRevocations struct {
 	forwards Forwards
 }
 
-func (self portRevocations) Targets() []revocation.Target {
+func (self portRevocations) ListTargets() []revocation.Target {
 	var targets []revocation.Target
 	for _, port := range self.forwards.GetCurrent() {
 		targets = append(targets, revocation.Target{Key: strconv.Itoa(int(port)), Description: tr.ForwardedPortTarget})

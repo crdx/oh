@@ -84,11 +84,11 @@ func TestTheTaskInterfaceHasNoWaitActionOrDuration(t *testing.T) {
 	manager := tasks.New(t.Context())
 	defer manager.Close()
 	subject := task.New(manager)
-	action := subject.Schema().Find("action")
+	action := subject.GetSchema().Find("action")
 	if action == nil || !slices.Equal(action.Values, []string{"status", "output", "stop", "list", "restart", "discard"}) {
 		t.Fatalf("unexpected task actions: %+v", action)
 	}
-	if subject.Schema().Find("seconds") != nil {
+	if subject.GetSchema().Find("seconds") != nil {
 		t.Error("task schema still offers the removed wait duration")
 	}
 	for _, arguments := range []string{
@@ -112,7 +112,7 @@ func TestTaskStatusNamesLaterRunsAndTheRespawnLimit(t *testing.T) {
 	for name, want := range map[string]string{
 		"first":  "first: done",
 		"second": "second: done, run 2",
-		"watch":  "watch: done, run 3, " + tasks.RespawnLimitReason(),
+		"watch":  "watch: done, run 3, " + tasks.FormatRespawnLimitReason(),
 	} {
 		if status := perform(t, manager, `{"action":"status","name":"`+name+`"}`); status != want {
 			t.Errorf("status said %q, want %q", status, want)
@@ -137,7 +137,7 @@ func TestStoppingATaskNamesWhoStoppedIt(t *testing.T) {
 		stopped := make(chan string, 1)
 		if _, err := manager.Start(t.Context(), "watch", "bash", true, true, func(ctx context.Context) (tool.ToolCallResult, error) {
 			<-ctx.Done()
-			stopped <- stop.Sentence(ctx)
+			stopped <- stop.GetSentence(ctx)
 			return tool.ToolCallResult{}, ctx.Err()
 		}, nil); err != nil {
 			t.Fatal(err)

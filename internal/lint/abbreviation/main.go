@@ -34,7 +34,7 @@ func main() {
 	runner.Main("abbreviation", analyse)
 }
 
-func spelling(word string) (string, bool) {
+func findSpelling(word string) (string, bool) {
 	if full, isAbbreviation := abbreviations[word]; isAbbreviation {
 		return full, true
 	}
@@ -48,9 +48,9 @@ func spelling(word string) (string, bool) {
 
 func analyse(file runner.File) []runner.Diagnostic {
 	var diagnostics []runner.Diagnostic
-	for _, name := range declaredNames(file.Syntax) {
-		for _, word := range words(name.Name) {
-			if full, isAbbreviation := spelling(word); isAbbreviation {
+	for _, name := range listDeclaredNames(file.Syntax) {
+		for _, word := range splitWords(name.Name) {
+			if full, isAbbreviation := findSpelling(word); isAbbreviation {
 				diagnostics = append(diagnostics, file.Report(name, fmt.Sprintf(
 					"%s: write %q in full as %q", name.Name, word, full,
 				)))
@@ -63,7 +63,7 @@ func analyse(file runner.File) []runner.Diagnostic {
 	return diagnostics
 }
 
-func declaredNames(file *ast.File) []*ast.Ident {
+func listDeclaredNames(file *ast.File) []*ast.Ident {
 	var names []*ast.Ident
 	add := func(candidates ...*ast.Ident) {
 		for _, name := range candidates {
@@ -110,7 +110,7 @@ func declaredNames(file *ast.File) []*ast.Ident {
 	return names
 }
 
-func words(name string) []string {
+func splitWords(name string) []string {
 	var found []string
 	var current []rune
 

@@ -28,7 +28,7 @@ func TestNothingButAFileCanBeATerminal(t *testing.T) {
 func TestRawRefusesAScreenThatIsNotATerminal(t *testing.T) {
 	var screen bytes.Buffer
 
-	restore, err := Raw(pty(t), &screen)
+	restore, err := EnterRaw(pty(t), &screen)
 	if !errors.Is(err, ErrNotTerminal) {
 		t.Errorf("expected the terminal to be refused, got %v", err)
 	}
@@ -78,7 +78,7 @@ func TestRawRestoresTheTerminalState(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	restore, err := Raw(terminal, terminal)
+	restore, err := EnterRaw(terminal, terminal)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestRawRestoresTheTerminalState(t *testing.T) {
 func TestATerminalIsItsOwnKeyboard(t *testing.T) {
 	terminal := pty(t)
 
-	keyboard, release := Keyboard(terminal)
+	keyboard, release := OpenKeyboard(terminal)
 	defer release()
 
 	if keyboard != terminal {
@@ -108,7 +108,7 @@ func TestAPipedInputTakesTheControllingTerminalForItsKeyboard(t *testing.T) {
 	piped := pipe(t)
 	useControllingTerminal(t, pseudoTerminalPath(t))
 
-	keyboard, release := Keyboard(piped)
+	keyboard, release := OpenKeyboard(piped)
 	defer release()
 
 	if keyboard == piped {
@@ -123,7 +123,7 @@ func TestAPipedInputKeepsItselfWhereThereIsNoControllingTerminal(t *testing.T) {
 	piped := pipe(t)
 	useControllingTerminal(t, filepath.Join(t.TempDir(), "absent"))
 
-	keyboard, release := Keyboard(piped)
+	keyboard, release := OpenKeyboard(piped)
 	defer release()
 
 	if keyboard != piped {

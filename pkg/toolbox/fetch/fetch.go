@@ -26,7 +26,7 @@ const (
 	userAgent         = "oh fetch"
 )
 
-var ErrWithheld = tool.Refused("network access not granted").Guide("The user can grant it with ctrl+x n.")
+var ErrWithheld = tool.BuildRefusal("network access not granted").Guide("The user can grant it with ctrl+x n.")
 
 type Args struct {
 	URL  string `json:"url"`
@@ -48,8 +48,8 @@ func New(
 			Name:        "fetch",
 			Description: "fetch a web page as markdown, clean HTML, text, or raw",
 			Schema: tool.Schema{
-				tool.String("url", "URL to fetch"),
-				tool.String("type", "one of: markdown, clean_html, text, raw"),
+				tool.DeclareString("url", "URL to fetch"),
+				tool.DeclareString("type", "one of: markdown, clean_html, text, raw"),
 			},
 		},
 		Describe,
@@ -64,7 +64,7 @@ func New(
 				return "", tool.ToolCallMetrics{}, stop.NotRun(ctx)
 			}
 			var refusal error
-			client := clientThrough(func(ctx context.Context, host string, port string) error {
+			client := buildClient(func(ctx context.Context, host string, port string) error {
 				refusal = approve(ctx, args.URL, host, port)
 				return refusal
 			})
@@ -73,18 +73,18 @@ func New(
 				return "", tool.ToolCallMetrics{}, stop.NotRunFrom(ctx, refusal)
 			}
 			if err != nil {
-				return "", tool.ToolCallMetrics{}, stop.ErrorFrom(ctx, "the fetch", err)
+				return "", tool.ToolCallMetrics{}, stop.BuildErrorFrom(ctx, "the fetch", err)
 			}
 			if ctx.Err() != nil {
-				return "", tool.ToolCallMetrics{}, stop.Error(ctx, "the fetch")
+				return "", tool.ToolCallMetrics{}, stop.BuildError(ctx, "the fetch")
 			}
 			rawHTMLPath, err := saveRawHTML(page.rawHTML)
 			if err != nil {
 				failure := fmt.Errorf("save raw HTML: %w", err)
-				return "", tool.ToolCallMetrics{}, stop.ErrorFrom(ctx, "the fetch", failure)
+				return "", tool.ToolCallMetrics{}, stop.BuildErrorFrom(ctx, "the fetch", failure)
 			}
 			if page.statusCode < http.StatusOK || page.statusCode >= http.StatusMultipleChoices {
-				body := tool.MarkUntrusted(origin(args.URL), strings.TrimSpace(string(page.rawHTML)))
+				body := tool.MarkUntrusted(describeOrigin(args.URL), strings.TrimSpace(string(page.rawHTML)))
 				failure := fmt.Errorf("fetch returned HTTP %d (raw HTML saved to %s)\n\n%s", page.statusCode, rawHTMLPath, body)
 				return fetchFailureAfterSave(ctx, rawHTMLPath, body, failure)
 			}
@@ -98,9 +98,9 @@ func New(
 				failure := fmt.Errorf("fetch returned no content (raw HTML saved to %s)", rawHTMLPath)
 				return fetchFailureAfterSave(ctx, rawHTMLPath, "", failure)
 			}
-			output = fmt.Sprintf(rawHTMLPathNotice, rawHTMLPath) + "\n\n" + tool.MarkUntrusted(origin(args.URL), output)
+			output = fmt.Sprintf(rawHTMLPathNotice, rawHTMLPath) + "\n\n" + tool.MarkUntrusted(describeOrigin(args.URL), output)
 			if ctx.Err() != nil {
-				failure := stop.Error(ctx, "the fetch")
+				failure := stop.BuildError(ctx, "the fetch")
 				output = stop.Report(output, failure)
 				return output, tool.GetMetrics(output), failure
 			}
@@ -115,7 +115,7 @@ func fetchFailureAfterSave(
 	partialOutput string,
 	failure error,
 ) (string, tool.ToolCallMetrics, error) {
-	failure = stop.ErrorFrom(ctx, "the fetch", failure)
+	failure = stop.BuildErrorFrom(ctx, "the fetch", failure)
 	if ctx.Err() == nil {
 		return "", tool.ToolCallMetrics{}, failure
 	}
@@ -140,7 +140,7 @@ func Describe(args Args) tool.CallRendering {
 	}
 }
 
-func origin(address string) string {
+func describeOrigin(address string) string {
 	return "the web page at " + address
 }
 

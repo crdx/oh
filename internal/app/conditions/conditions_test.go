@@ -59,20 +59,20 @@ func TestAChangeIsRecordedAndReadBack(t *testing.T) {
 	known := Conditions{UnixSockets: true, IPv6: true, Interactive: true}
 	current := Conditions{Interactive: true}
 
-	event, err := ChangeEvent(known, current)
+	event, err := BuildChangeEvent(known, current)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	notices, areSaid := Notice(event)
+	notices, areSaid := FormatNotices(event)
 	if !areSaid {
 		t.Fatal("a changed condition says nothing")
 	}
-	if want := []string{unixSocketNotice(false), addressNotice(false)}; !slices.Equal(notices, want) {
+	if want := []string{formatUnixSocketNotice(false), formatAddressNotice(false)}; !slices.Equal(notices, want) {
 		t.Errorf("got notices %q, want %q", notices, want)
 	}
 
-	recorded, found := LastRecorded([]agent.Event{event})
+	recorded, found := FindLastRecorded([]agent.Event{event})
 	if !found {
 		t.Fatal("the recorded conditions were not found")
 	}
@@ -84,16 +84,16 @@ func TestAChangeIsRecordedAndReadBack(t *testing.T) {
 func TestABaselineIsRecordedWithoutSayingAnything(t *testing.T) {
 	current := Conditions{UnixSockets: true, IPv6: true, Interactive: true}
 
-	event, err := ChangeEvent(current, current)
+	event, err := BuildChangeEvent(current, current)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if notices, areSaid := Notice(event); areSaid {
+	if notices, areSaid := FormatNotices(event); areSaid {
 		t.Errorf("a baseline says %q", notices)
 	}
 
-	recorded, found := LastRecorded([]agent.Event{event})
+	recorded, found := FindLastRecorded([]agent.Event{event})
 	if !found {
 		t.Fatal("the recorded conditions were not found")
 	}
@@ -103,7 +103,7 @@ func TestABaselineIsRecordedWithoutSayingAnything(t *testing.T) {
 }
 
 func TestAnUnreadableRecordIsNotFound(t *testing.T) {
-	if _, found := LastRecorded([]agent.Event{{Kind: Change, State: []byte("{")}}); found {
+	if _, found := FindLastRecorded([]agent.Event{{Kind: Change, State: []byte("{")}}); found {
 		t.Error("an unreadable record was found")
 	}
 }
@@ -153,7 +153,7 @@ func TestARecordedChangeOutranksTheConditionsAtCreation(t *testing.T) {
 	createdConditions := Conditions{UnixSockets: true, IPv6: true, Interactive: true}
 	current := Conditions{Interactive: true}
 
-	recorded, err := ChangeEvent(createdConditions, current)
+	recorded, err := BuildChangeEvent(createdConditions, current)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -173,7 +173,7 @@ func TestARecordedChangeOutranksTheConditionsAtCreation(t *testing.T) {
 
 func TestAMachineThatRecoversIsToldAgain(t *testing.T) {
 	createdConditions := Conditions{UnixSockets: true, IPv6: true, Interactive: true}
-	lost, err := ChangeEvent(createdConditions, Conditions{Interactive: true})
+	lost, err := BuildChangeEvent(createdConditions, Conditions{Interactive: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -232,7 +232,7 @@ func TestOnlyTheFacilitiesThatMovedAreTold(t *testing.T) {
 }
 
 func TestASummaryNamesOnlyWhatMoved(t *testing.T) {
-	event, err := ChangeEvent(
+	event, err := BuildChangeEvent(
 		Conditions{UnixSockets: true, IPv6: true, Interactive: true},
 		Conditions{UnixSockets: true},
 	)
@@ -240,7 +240,7 @@ func TestASummaryNamesOnlyWhatMoved(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	summary, isSaid := Summary(event)
+	summary, isSaid := Summarise(event)
 	if !isSaid {
 		t.Fatal("a changed condition has no summary")
 	}
@@ -251,12 +251,12 @@ func TestASummaryNamesOnlyWhatMoved(t *testing.T) {
 
 func TestABaselineHasNoSummary(t *testing.T) {
 	current := Conditions{UnixSockets: true}
-	event, err := ChangeEvent(current, current)
+	event, err := BuildChangeEvent(current, current)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if summary, isSaid := Summary(event); isSaid {
+	if summary, isSaid := Summarise(event); isSaid {
 		t.Errorf("a baseline summarises as %q", summary)
 	}
 }
@@ -264,10 +264,10 @@ func TestABaselineHasNoSummary(t *testing.T) {
 func TestAnotherKindIsNeitherNoticedNorSummarised(t *testing.T) {
 	event := agent.Event{Kind: agent.UserMessageEvent, Text: "hello"}
 
-	if _, isSaid := Notice(event); isSaid {
+	if _, isSaid := FormatNotices(event); isSaid {
 		t.Error("another kind produced a notice")
 	}
-	if _, isSaid := Summary(event); isSaid {
+	if _, isSaid := Summarise(event); isSaid {
 		t.Error("another kind produced a summary")
 	}
 }
@@ -275,10 +275,10 @@ func TestAnotherKindIsNeitherNoticedNorSummarised(t *testing.T) {
 func TestAnUnreadableRecordIsNeitherNoticedNorSummarised(t *testing.T) {
 	event := agent.Event{Kind: Change, State: []byte("{")}
 
-	if _, isSaid := Notice(event); isSaid {
+	if _, isSaid := FormatNotices(event); isSaid {
 		t.Error("an unreadable record produced a notice")
 	}
-	if _, isSaid := Summary(event); isSaid {
+	if _, isSaid := Summarise(event); isSaid {
 		t.Error("an unreadable record produced a summary")
 	}
 }

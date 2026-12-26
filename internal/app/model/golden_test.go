@@ -211,7 +211,7 @@ func updateOverFirstListings(t *testing.T, output io.Writer) {
 		t.Fatal(err)
 	}
 
-	if strings.Contains(style.Plain(firstOutput.String()), addedChange) {
+	if strings.Contains(style.Strip(firstOutput.String()), addedChange) {
 		t.Errorf("expected a first update to have nothing to compare with, got %q", firstOutput.String())
 	}
 
@@ -302,7 +302,7 @@ func useIgnoredModels(t *testing.T) []Choice {
 		t.Fatal(err)
 	}
 
-	ignoredChoices, err := IgnoredChoices(modelCachePath(), seenModelsPath())
+	ignoredChoices, err := ListIgnoredChoices(modelCachePath(), seenModelsPath())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -326,7 +326,7 @@ func TestGoldenListingDrawsIgnoredModelsDim(t *testing.T) {
 	ignoredChoices := useIgnoredModels(t)
 
 	var output bytes.Buffer
-	err := List(&output, modelCachePath(), ignoredChoices, money.Dollar(), func(string) bool { return true }, Defaults{}, ignoredListingColumns)
+	err := List(&output, modelCachePath(), ignoredChoices, money.BuildDollar(), func(string) bool { return true }, Defaults{}, ignoredListingColumns)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -340,7 +340,7 @@ func TestGoldenListingIgnoredModelsWithoutColourKeepsTheirColumns(t *testing.T) 
 	restoreStyle := style.Init(&output)
 	defer restoreStyle()
 
-	err := List(&output, modelCachePath(), ignoredChoices, money.Dollar(), func(string) bool { return true }, Defaults{}, ignoredListingColumns)
+	err := List(&output, modelCachePath(), ignoredChoices, money.BuildDollar(), func(string) bool { return true }, Defaults{}, ignoredListingColumns)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -391,7 +391,7 @@ func TestEveryCountedRowAddsUpToTheModelsTheProviderOffered(t *testing.T) {
 
 	var counted int
 
-	for line := range strings.Lines(style.Plain(output.String())) {
+	for line := range strings.Lines(style.Strip(output.String())) {
 		fields := countedRow.FindStringSubmatch(line)
 		if fields == nil {
 			continue
@@ -580,7 +580,7 @@ func report(t *testing.T, drawn string) string {
 	drawn = strings.ReplaceAll(drawn, modelCachePath(), goldenCachePath)
 	drawn = registryAddressPattern.ReplaceAllString(drawn, goldenRegistryAddress)
 
-	return strutil.VisibleEscapes(drawn)
+	return strutil.ShowEscapes(drawn)
 }
 
 const opencodeGoRegistry = `{

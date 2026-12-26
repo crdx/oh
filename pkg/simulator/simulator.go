@@ -37,8 +37,8 @@ func (self *Endpoint) ServeHTTP(writer http.ResponseWriter, request *http.Reques
 	self.inner.ServeHTTP(writer, request)
 }
 
-func (self *Endpoint) Requests() []Request {
-	requests := self.inner.Requests()
+func (self *Endpoint) GetRequests() []Request {
+	requests := self.inner.GetRequests()
 	for i := range requests {
 		requests[i].Input = slices.Clone(requests[i].Input)
 		for entry := range requests[i].Input {
@@ -49,6 +49,6 @@ func (self *Endpoint) Requests() []Request {
 	return requests
 }
 
-func (self *Endpoint) Addresses(base string) map[string]string {
-	return self.inner.Addresses(base)
+func (self *Endpoint) ListAddresses(base string) map[string]string {
+	return self.inner.ListAddresses(base)
 }

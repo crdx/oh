@@ -45,7 +45,7 @@ func TestGoldenAThoughtThatEndsDrawingNothingLeavesNoRow(t *testing.T) {
 			landed,
 		)
 
-		passes[name] = func() string { return shown(t, landed, replayColumns) }
+		passes[name] = func() string { return show(t, landed, replayColumns) }
 	}
 
 	compareWithGolden(t, "thought-drawing-nothing", ".screen", passes)

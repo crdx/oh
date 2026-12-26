@@ -30,7 +30,7 @@ func TestFetchOmitsModelsWithDatedVersionSuffixes(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	anthropic := registry.Provider("anthropic")
+	anthropic := registry.GetProvider("anthropic")
 	if len(anthropic) != 2 {
 		t.Fatalf("expected only undated Anthropic models, got %v", anthropic)
 	}
@@ -40,8 +40,8 @@ func TestFetchOmitsModelsWithDatedVersionSuffixes(t *testing.T) {
 	if _, isFound := anthropic["not-a-date"]; !isFound {
 		t.Error("expected a non-date numeric suffix to remain")
 	}
-	if len(registry.Provider("openai")) != 0 {
-		t.Errorf("expected dated models from every provider to be omitted, got %v", registry.Provider("openai"))
+	if len(registry.GetProvider("openai")) != 0 {
+		t.Errorf("expected dated models from every provider to be omitted, got %v", registry.GetProvider("openai"))
 	}
 }
 
@@ -62,7 +62,7 @@ func TestFetchTakesTheContextWindowFromTheInputShareOfTheBudget(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	openai := registry.Provider("openai")
+	openai := registry.GetProvider("openai")
 	if got := openai["split-budget"].ContextWindowTokens; got != 922_000 {
 		t.Errorf("got %d, want the input share 922000", got)
 	}
@@ -96,7 +96,7 @@ func TestFetchTakesThePriceOfEachTokenKind(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	anthropic := registry.Provider("anthropic")
+	anthropic := registry.GetProvider("anthropic")
 
 	prices := anthropic["priced"].Prices
 	if prices == nil {
@@ -136,7 +136,7 @@ func TestFetchTellsAModelThatThinksWithoutAnEffortFromOneNothingIsKnownAbout(t *
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	models := registry.Provider("opencode-go")
+	models := registry.GetProvider("opencode-go")
 	for name, want := range map[string]bool{
 		"graded":      false,
 		"toggled":     true,
@@ -197,7 +197,7 @@ func TestFetchTakesEachModelsWireFromThePackageItsProviderOrItselfNames(t *testi
 		{"elsewhere", "names-its-own", agent.CompletionsWire},
 		{"unpackaged", "nothing-said", ""},
 	} {
-		if got := registry.Provider(test.provider)[test.model].Wire; got != test.want {
+		if got := registry.GetProvider(test.provider)[test.model].Wire; got != test.want {
 			t.Errorf("%s/%s: got wire %q, want %q", test.provider, test.model, got, test.want)
 		}
 	}

@@ -51,7 +51,7 @@ func TestToolsTextIsWhatIsSent(t *testing.T) {
 	var callCount int
 	tools := []tool.Tool{weatherTool(t, &callCount), emptyTool("wait")}
 
-	text := anthropic.ToolsText(tools)
+	text := anthropic.FormatTools(tools)
 	if text == "" {
 		t.Fatal("expected the tools to occupy some bytes")
 	}

@@ -54,8 +54,8 @@ type Label struct {
 	renderedSubject string
 }
 
-func (self Label) LeadWidth() int {
-	lead := self.lead()
+func (self Label) MeasureLeadWidth() int {
+	lead := self.renderLead()
 	if lead == "" {
 		return 0
 	}
@@ -63,7 +63,7 @@ func (self Label) LeadWidth() int {
 	return width.Of(lead) + 1
 }
 
-func (self Label) Lean() dynamic.Label {
+func (self Label) MakeLean() dynamic.Label {
 	self.StockIntent = ""
 
 	return self
@@ -82,14 +82,14 @@ func (self Label) Render() string {
 	return link.Render(line, self.PathRoots)
 }
 
-func (self Label) Rows(columns int) []string {
+func (self Label) RenderRows(columns int) []string {
 	intent := self.ModelIntent
 	self.ModelIntent = ""
 	self.StockIntent = ""
-	return RowsUnderIntent(intent, self.callRows(columns), columns)
+	return RenderRowsUnderIntent(intent, self.renderCallRows(columns), columns)
 }
 
-func RowsUnderIntent(intent string, rows []string, columns int) []string {
+func RenderRowsUnderIntent(intent string, rows []string, columns int) []string {
 	if intent == "" {
 		return rows
 	}
@@ -100,7 +100,7 @@ func RowsUnderIntent(intent string, rows []string, columns int) []string {
 	return slices.Concat(intentRows, []string{""}, rows)
 }
 
-func lineRangeStart(lineRange string) string {
+func parseLineRangeStart(lineRange string) string {
 	if separator := strings.IndexAny(lineRange, "-+"); separator >= 0 {
 		lineRange = lineRange[:separator]
 	}
@@ -111,7 +111,7 @@ func lineRangeStart(lineRange string) string {
 	return lineRange
 }
 
-func (self Label) Width() int {
+func (self Label) MeasureWidth() int {
 	total := width.Of(self.Name)
 
 	if self.Subject != "" {
@@ -123,7 +123,7 @@ func (self Label) Width() int {
 	}
 
 	for _, continuation := range self.Continuation {
-		partWidth := continuation.Width()
+		partWidth := continuation.MeasureWidth()
 		if partWidth == 0 {
 			continue
 		}
@@ -133,7 +133,7 @@ func (self Label) Width() int {
 		total += partWidth
 	}
 
-	if lead := self.lead(); lead != "" {
+	if lead := self.renderLead(); lead != "" {
 		if total > 0 {
 			total++
 		}
@@ -143,26 +143,26 @@ func (self Label) Width() int {
 	return total
 }
 
-func (self Label) lead() string {
+func (self Label) renderLead() string {
 	return cmp.Or(self.ModelIntent, self.StockIntent)
 }
 
-func (self Label) callRows(columns int) []string {
+func (self Label) renderCallRows(columns int) []string {
 	if self.Emphasis.Kind != tool.EmphasisSyntax || self.Emphasis.Value != bashLanguage || len(self.Continuation) > 0 {
-		if self.Width() == 0 {
+		if self.MeasureWidth() == 0 {
 			return nil
 		}
 		return width.WrapIndented(self.Render(), columns, min(width.Of(self.Name)+1, columns-1))
 	}
 
 	var lines []string
-	for _, line := range bashlayout.Lines(cmp.Or(self.Emphasis.Source, self.Subject), columns-width.Of(self.Name)-1) {
-		lines = append(lines, strutil.Printable(tabExpander.Replace(line)))
+	for _, line := range bashlayout.LayOutLines(cmp.Or(self.Emphasis.Source, self.Subject), columns-width.Of(self.Name)-1) {
+		lines = append(lines, strutil.MakePrintable(tabExpander.Replace(line)))
 	}
-	return GutterRows(self.style()(self.Name), markdown.HighlightBashLines(lines), columns)
+	return RenderGutterRows(self.getStyle()(self.Name), markdown.HighlightBashLines(lines), columns)
 }
 
-func GutterRows(mark string, lines []string, columns int) []string {
+func RenderGutterRows(mark string, lines []string, columns int) []string {
 	gutter := mark + " "
 	indent := strings.Repeat(" ", width.Of(gutter))
 	room := columns - len(indent)
@@ -171,7 +171,7 @@ func GutterRows(mark string, lines []string, columns int) []string {
 	}
 	var rows []string
 	for _, line := range lines {
-		lineIndent := width.Of(line) - width.Of(strings.TrimLeft(style.Plain(line), " "))
+		lineIndent := width.Of(line) - width.Of(strings.TrimLeft(style.Strip(line), " "))
 		for _, row := range width.WrapIndented(line, room, min(lineIndent+wrappedStepIndent, room-1)) {
 			rows = append(rows, gutter+row)
 			gutter = indent
@@ -184,17 +184,17 @@ func GutterRows(mark string, lines []string, columns int) []string {
 func (self Label) compose() string {
 	var name string
 	if self.Name != "" {
-		name = self.style()(self.Name)
+		name = self.getStyle()(self.Name)
 	}
 	line := name
-	if lead := self.lead(); lead != "" {
+	if lead := self.renderLead(); lead != "" {
 		line = strings.TrimSuffix(style.Reasoning(lead)+" "+line, " ")
 	}
 	isQualifierLinked := false
 
 	if self.Subject != "" {
 		subject := self.renderSubject()
-		if firstLine := lineRangeStart(self.lineRange); firstLine != "" {
+		if firstLine := parseLineRangeStart(self.lineRange); firstLine != "" {
 			if self.Qualifier != "" {
 				subject += " " + self.renderQualifier()
 				isQualifierLinked = true
@@ -225,7 +225,7 @@ func (self Label) elide(room int) Label {
 	self.linkSource = link.Source{}
 	linkSource := link.Locate(self.compose(), self.PathRoots)
 	self.renderedSubject = ""
-	if lineRangeStart(self.lineRange) != "" {
+	if parseLineRangeStart(self.lineRange) != "" {
 		self.pathSubject = self.Subject
 	}
 
@@ -271,7 +271,7 @@ func (self Label) elide(room int) Label {
 		}
 
 		part = part.elide(room)
-		partWidth := part.Width()
+		partWidth := part.MeasureWidth()
 		if partWidth == 0 {
 			break
 		}
@@ -307,8 +307,8 @@ func (self Label) renderSubject() string {
 	}
 
 	spans := []span{}
-	focus := self.focus()
-	if at := self.focusStart(focus); focus != "" && at >= 0 {
+	focus := self.getFocus()
+	if at := self.findFocusStart(focus); focus != "" && at >= 0 {
 		focusStyle := self.FocusStyle
 		if focusStyle == nil {
 			focusStyle = style.Subject
@@ -352,7 +352,7 @@ func renderScratchAlias(text string, textStyle style.Style) string {
 	return style.ScratchAlias(link.ScratchAlias) + textStyle(rest)
 }
 
-func (self Label) focus() string {
+func (self Label) getFocus() string {
 	if self.Emphasis.Kind == tool.EmphasisFocus || self.Emphasis.Kind == tool.EmphasisLead {
 		return self.Emphasis.Value
 	}
@@ -360,7 +360,7 @@ func (self Label) focus() string {
 	return ""
 }
 
-func (self Label) focusStart(focus string) int {
+func (self Label) findFocusStart(focus string) int {
 	if self.Emphasis.Kind != tool.EmphasisLead {
 		return strings.LastIndex(self.Subject, focus)
 	}
@@ -372,7 +372,7 @@ func (self Label) focusStart(focus string) int {
 }
 
 func (self Label) renderQualifier() string {
-	focus := self.focus()
+	focus := self.getFocus()
 	if focus == "" || strings.Contains(self.Subject, focus) {
 		return renderScratchAlias(self.Qualifier, style.Qualifier)
 	}
@@ -396,45 +396,45 @@ func (self Label) renderQualifier() string {
 	return out.String()
 }
 
-func (self Label) style() style.Style {
+func (self Label) getStyle() style.Style {
 	if self.NameStyle != nil {
 		return self.NameStyle
 	}
 	return style.Call
 }
 
-func Measurements(metrics *tool.ToolCallMetrics) string {
+func FormatMeasurements(metrics *tool.ToolCallMetrics) string {
 	if metrics == nil {
 		return ""
 	}
 
 	switch metrics.Kind {
 	case tool.MetricOutput:
-		return outputMetricsText(metrics)
+		return formatOutputMetrics(metrics)
 	case tool.MetricResources:
-		return resourcesMetricsText(metrics)
+		return formatResourcesMetrics(metrics)
 	case tool.MetricRead:
-		return readMetricsText(metrics)
+		return formatReadMetrics(metrics)
 	case tool.MetricList:
-		return listMetricsText(metrics)
+		return formatListMetrics(metrics)
 	case tool.MetricImage:
-		return imageMetricsText(metrics)
+		return formatImageMetrics(metrics)
 	case tool.MetricWrite:
-		return writeMetricsText(metrics)
+		return formatWriteMetrics(metrics)
 	case tool.MetricDiff:
-		return diffMetricsText(metrics)
+		return formatDiffMetrics(metrics)
 	case tool.MetricSearch:
-		return searchMetricsText(metrics)
+		return formatSearchMetrics(metrics)
 	}
 
 	return ""
 }
 
-func outputMetricsText(metrics *tool.ToolCallMetrics) string {
-	return style.Subtle(outputMeasure(metrics))
+func formatOutputMetrics(metrics *tool.ToolCallMetrics) string {
+	return style.Subtle(formatOutputMeasure(metrics))
 }
 
-func outputMeasure(metrics *tool.ToolCallMetrics) string {
+func formatOutputMeasure(metrics *tool.ToolCallMetrics) string {
 	if metrics.Bytes == 0 && metrics.Lines == 0 {
 		return "no output"
 	}
@@ -444,11 +444,11 @@ func outputMeasure(metrics *tool.ToolCallMetrics) string {
 		truncationMarker = "+"
 	}
 
-	return strutil.JoinNonEmpty(fmt.Sprintf("%dL%s", metrics.Lines, truncationMarker), tokenEstimate(metrics))
+	return strutil.JoinNonEmpty(fmt.Sprintf("%dL%s", metrics.Lines, truncationMarker), formatTokenEstimate(metrics))
 }
 
-func resourcesMetricsText(metrics *tool.ToolCallMetrics) string {
-	cpuTime := util.CompactDuration(metrics.CPUTime)
+func formatResourcesMetrics(metrics *tool.ToolCallMetrics) string {
+	cpuTime := util.FormatCompactDuration(metrics.CPUTime)
 	if cpuTime == noTimeAtAll {
 		cpuTime = ""
 	}
@@ -458,31 +458,31 @@ func resourcesMetricsText(metrics *tool.ToolCallMetrics) string {
 		peakMemory = strconv.FormatUint(megabytes, 10) + "M"
 	}
 
-	return style.Subtle.Join(cpuTime, outputMeasure(metrics), peakMemory)
+	return style.Subtle.Join(cpuTime, formatOutputMeasure(metrics), peakMemory)
 }
 
-func readMetricsText(metrics *tool.ToolCallMetrics) string {
-	return style.Subtle.Join(strconv.FormatInt(metrics.Lines, 10)+"L", tokenEstimate(metrics))
+func formatReadMetrics(metrics *tool.ToolCallMetrics) string {
+	return style.Subtle.Join(strconv.FormatInt(metrics.Lines, 10)+"L", formatTokenEstimate(metrics))
 }
 
-func listMetricsText(metrics *tool.ToolCallMetrics) string {
+func formatListMetrics(metrics *tool.ToolCallMetrics) string {
 	return style.Subtle(strconv.FormatInt(metrics.Lines, 10) + "L")
 }
 
-func imageMetricsText(metrics *tool.ToolCallMetrics) string {
+func formatImageMetrics(metrics *tool.ToolCallMetrics) string {
 	return style.Subtle(util.FormatEstimatedTokens(metrics.EstimatedTokens))
 }
 
-func writeMetricsText(metrics *tool.ToolCallMetrics) string {
-	return style.Subtle.Join(strconv.FormatInt(metrics.Lines, 10)+"L", tokenEstimate(metrics))
+func formatWriteMetrics(metrics *tool.ToolCallMetrics) string {
+	return style.Subtle.Join(strconv.FormatInt(metrics.Lines, 10)+"L", formatTokenEstimate(metrics))
 }
 
-func diffMetricsText(metrics *tool.ToolCallMetrics) string {
+func formatDiffMetrics(metrics *tool.ToolCallMetrics) string {
 	return style.InsertedText("+%d", metrics.AddedLines) +
 		style.Subtle(" ") + style.DeletedText("−%d", metrics.RemovedLines)
 }
 
-func searchMetricsText(metrics *tool.ToolCallMetrics) string {
+func formatSearchMetrics(metrics *tool.ToolCallMetrics) string {
 	if metrics.Lines == 0 && !metrics.IsTruncated {
 		return style.Subtle("no matches")
 	}
@@ -491,10 +491,10 @@ func searchMetricsText(metrics *tool.ToolCallMetrics) string {
 	if metrics.IsTruncated {
 		capMarker = "+"
 	}
-	return style.Subtle.Join(fmt.Sprintf("%dL%s", metrics.Lines, capMarker), tokenEstimate(metrics))
+	return style.Subtle.Join(fmt.Sprintf("%dL%s", metrics.Lines, capMarker), formatTokenEstimate(metrics))
 }
 
-func tokenEstimate(metrics *tool.ToolCallMetrics) string {
+func formatTokenEstimate(metrics *tool.ToolCallMetrics) string {
 	const maximumHiddenTokenEstimate = 100
 
 	returnedTokens := util.EstimateTokenCount(metrics.Bytes)

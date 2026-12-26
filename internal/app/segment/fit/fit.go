@@ -13,11 +13,11 @@ const (
 	hiddenMark = "+"
 )
 
-func Ladder(rungs ...string) []string {
+func BuildLadder(rungs ...string) []string {
 	keptRungs := make([]string, 0, len(rungs))
 
 	for _, rung := range rungs {
-		if len(keptRungs) > 0 && rung != "" && style.Width(rung) >= style.Width(keptRungs[len(keptRungs)-1]) {
+		if len(keptRungs) > 0 && rung != "" && style.MeasureWidth(rung) >= style.MeasureWidth(keptRungs[len(keptRungs)-1]) {
 			continue
 		}
 
@@ -31,11 +31,11 @@ func Ladder(rungs ...string) []string {
 	return keptRungs
 }
 
-func Parts(parts []string) []string {
-	return Shown(len(parts), func(shownCount int) []string { return parts[:shownCount] })
+func ShowParts(parts []string) []string {
+	return Show(len(parts), func(shownCount int) []string { return parts[:shownCount] })
 }
 
-func Shown(count int, partsShowing func(int) []string) []string {
+func Show(count int, partsShowing func(int) []string) []string {
 	if count == 0 {
 		return nil
 	}
@@ -44,14 +44,14 @@ func Shown(count int, partsShowing func(int) []string) []string {
 	rungs = append(rungs, join(partsShowing(count)))
 
 	for shownCount := count - 1; shownCount >= 0; shownCount-- {
-		shownParts := append(slices.Clone(partsShowing(shownCount)), hidden(count-shownCount))
+		shownParts := append(slices.Clone(partsShowing(shownCount)), markHidden(count-shownCount))
 		rungs = append(rungs, join(shownParts))
 	}
 
-	return Ladder(append(rungs, style.Subtle(hiddenMark))...)
+	return BuildLadder(append(rungs, style.Subtle(hiddenMark))...)
 }
 
-func DetailsAtMost(count int, maximumDetailed int, partsShowing func(int) []string) []string {
+func ShowDetailsAtMost(count int, maximumDetailed int, partsShowing func(int) []string) []string {
 	if count == 0 {
 		return nil
 	}
@@ -62,13 +62,13 @@ func DetailsAtMost(count int, maximumDetailed int, partsShowing func(int) []stri
 		rungs = append(rungs, join(partsShowing(detailedCount)))
 	}
 
-	return Ladder(append(rungs, style.Subtle(hiddenMark))...)
+	return BuildLadder(append(rungs, style.Subtle(hiddenMark))...)
 }
 
 func join(parts []string) string {
 	return strings.Join(parts, style.Subtle(separator))
 }
 
-func hidden(count int) string {
+func markHidden(count int) string {
 	return style.Subtle(hiddenMark + strconv.Itoa(count))
 }

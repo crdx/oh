@@ -37,13 +37,13 @@ func FuzzALayoutMeansWhatTheModelSent(fuzzer *testing.F) {
 			return
 		}
 
-		drawn := strings.Join(bashlayout.Lines(command, columns), "\n")
+		drawn := strings.Join(bashlayout.LayOutLines(command, columns), "\n")
 		drawnMeaning, err := canonical(drawn)
 		if err != nil {
-			t.Fatalf("Layout(%q) drew something no shell would take: %v", command, err)
+			t.Fatalf("LayOut(%q) drew something no shell would take: %v", command, err)
 		}
 		if sent != drawnMeaning {
-			t.Errorf("Layout(%q) drew %q, want it to mean %q", command, drawn, sent)
+			t.Errorf("LayOut(%q) drew %q, want it to mean %q", command, drawn, sent)
 		}
 	})
 }

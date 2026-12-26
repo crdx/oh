@@ -25,7 +25,7 @@ func TestAnAbsoluteDenyPathProtectsAHomeWorkspace(t *testing.T) {
 	}
 	defer func() { _ = root.Close() }()
 	files := file.New(root, func(string) error { return nil })
-	access, err := NewPathAccessForMode(files, caps.NewMode(caps.All()), Paths{Deny: []string{secret}}, false)
+	access, err := NewPathAccessForMode(files, caps.NewMode(caps.GetAll()), Paths{Deny: []string{secret}}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +103,7 @@ func TestPathToolsCannotReadDeniedPathsOrGrantThem(t *testing.T) {
 	defer func() { _ = workspaceRoot.Close() }()
 
 	files := file.New(workspaceRoot, func(string) error { return nil })
-	access, err := NewPathAccessForMode(files, caps.NewMode(caps.All()), Paths{
+	access, err := NewPathAccessForMode(files, caps.NewMode(caps.GetAll()), Paths{
 		Deny: []string{secret},
 	}, false)
 	if err != nil {
@@ -114,7 +114,7 @@ func TestPathToolsCannotReadDeniedPathsOrGrantThem(t *testing.T) {
 	if _, err := files.ReadFile(".env"); !errors.Is(err, ErrDenied) {
 		t.Errorf("read got %v, want a denial", err)
 	}
-	if _, err := files.FS().Open(".env"); !errors.Is(err, ErrDenied) {
+	if _, err := files.GetFS().Open(".env"); !errors.Is(err, ErrDenied) {
 		t.Errorf("filesystem open got %v, want a denial", err)
 	}
 	if _, err := files.ReadFile("alias"); !errors.Is(err, ErrDenied) {
@@ -155,7 +155,7 @@ func TestADanglingSymlinkCannotWriteIntoADeniedDirectory(t *testing.T) {
 	}
 	defer func() { _ = root.Close() }()
 	files := file.New(root, func(string) error { return nil })
-	access, err := NewPathAccessForMode(files, caps.NewMode(caps.All()), Paths{Deny: []string{private}}, false)
+	access, err := NewPathAccessForMode(files, caps.NewMode(caps.GetAll()), Paths{Deny: []string{private}}, false)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -84,7 +84,7 @@ func TestAPastedPathIsAMessageRatherThanACommand(t *testing.T) {
 func TestALeadingSpaceSendsCommandsAndSnippetsLiterally(t *testing.T) {
 	registry := newTestRegistry(t)
 	for _, message := range []string{" /unknown", "  /!true", " //add review this"} {
-		if !dispatch.LiteralSlash(message) {
+		if !dispatch.IsLiteralSlash(message) {
 			t.Errorf("%q was not recognised as a literal slash", message)
 		}
 		result, failure := dispatch.Handle(registry, dispatch.Actions{}, message)
@@ -93,7 +93,7 @@ func TestALeadingSpaceSendsCommandsAndSnippetsLiterally(t *testing.T) {
 		}
 	}
 	for _, message := range []string{"/unknown", "//add review this", "x /unknown", "\t/unknown"} {
-		if dispatch.LiteralSlash(message) {
+		if dispatch.IsLiteralSlash(message) {
 			t.Errorf("%q was mistaken for an escaped slash", message)
 		}
 	}
@@ -203,7 +203,7 @@ func TestPrintedMessagesRunOnlySnippetsThatSendAPrompt(t *testing.T) {
 		"an unknown snippet":       {message: "//nosuchsnippet", failure: "Snippet not found: //nosuchsnippet (prepend a space to send)"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			prompt, failure := dispatch.Prompt(registry, test.message)
+			prompt, failure := dispatch.ExpandPrompt(registry, test.message)
 			if prompt != test.prompt || failure != test.failure {
 				t.Errorf("got prompt %q and failure %q, want %q and %q", prompt, failure, test.prompt, test.failure)
 			}

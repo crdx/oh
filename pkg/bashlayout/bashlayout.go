@@ -10,13 +10,13 @@ import (
 	"mvdan.cc/sh/v3/syntax"
 )
 
-func Line(command string) string {
+func LayOutLine(command string) string {
 	parsedScript, err := parse(command)
 	switch {
 	case err != nil:
-		return oneLine(command)
+		return joinLines(command)
 	case hasHereDocument(parsedScript):
-		return strutil.FirstLine(command)
+		return strutil.GetFirstLine(command)
 	default:
 		return format(parsedScript)
 	}
@@ -40,7 +40,7 @@ const layoutIndent = 2
 
 var lineBreaks = strings.NewReplacer("\r\n", "\n", "\r", "\n")
 
-func Lines(command string, columns int) []string {
+func LayOutLines(command string, columns int) []string {
 	command = strings.TrimSpace(lineBreaks.Replace(command))
 	if command == "" {
 		return nil
@@ -52,8 +52,8 @@ func Lines(command string, columns int) []string {
 		return strings.Split(command, "\n")
 	}
 
-	if splitCommand := insertBreaks(command, append(chainBreaks(command, parsedScript), pipeBreaks(command, parsedScript, columns)...)); splitCommand != command {
-		if splitScript, err := parser.Parse(strings.NewReader(splitCommand), ""); err == nil && sameMeaning(command, splitCommand) {
+	if splitCommand := insertBreaks(command, append(findChainBreaks(command, parsedScript), findPipeBreaks(command, parsedScript, columns)...)); splitCommand != command {
+		if splitScript, err := parser.Parse(strings.NewReader(splitCommand), ""); err == nil && haveSameMeaning(command, splitCommand) {
 			parsedScript = splitScript
 		}
 	}
@@ -61,36 +61,36 @@ func Lines(command string, columns int) []string {
 	var output bytes.Buffer
 	err = syntax.NewPrinter(syntax.Indent(layoutIndent), syntax.SpaceRedirects(true)).Print(&output, parsedScript)
 	layout := alignPipeStages(parser, strings.TrimRight(output.String(), "\n"))
-	if err != nil || !sameMeaning(command, layout) {
+	if err != nil || !haveSameMeaning(command, layout) {
 		return strings.Split(command, "\n")
 	}
 
 	return strings.Split(layout, "\n")
 }
 
-func chainBreaks(command string, parsedScript *syntax.File) []int {
+func findChainBreaks(command string, parsedScript *syntax.File) []int {
 	var breaks []int
 	for _, statement := range parsedScript.Stmts {
-		breaks = append(breaks, operatorBreaks(command, statement, isChain)...)
+		breaks = append(breaks, findOperatorBreaks(command, statement, isChain)...)
 	}
 	return breaks
 }
 
-func pipeBreaks(command string, parsedScript *syntax.File, columns int) []int {
+func findPipeBreaks(command string, parsedScript *syntax.File, columns int) []int {
 	if columns <= 0 {
 		return nil
 	}
 
 	var breaks []int
-	for _, pipeline := range chainLinks(parsedScript) {
+	for _, pipeline := range listChainLinks(parsedScript) {
 		if utf8.RuneCountInString(printScript(pipeline, syntax.SingleLine(true)))+layoutIndent > columns {
-			breaks = append(breaks, operatorBreaks(command, pipeline, isPipe)...)
+			breaks = append(breaks, findOperatorBreaks(command, pipeline, isPipe)...)
 		}
 	}
 	return breaks
 }
 
-func chainLinks(parsedScript *syntax.File) []*syntax.Stmt {
+func listChainLinks(parsedScript *syntax.File) []*syntax.Stmt {
 	var links []*syntax.Stmt
 
 	var walk func(statement *syntax.Stmt)
@@ -108,17 +108,17 @@ func chainLinks(parsedScript *syntax.File) []*syntax.Stmt {
 	return links
 }
 
-func operatorBreaks(command string, statement *syntax.Stmt, isWanted func(syntax.BinCmdOperator) bool) []int {
+func findOperatorBreaks(command string, statement *syntax.Stmt, isWanted func(syntax.BinCmdOperator) bool) []int {
 	binary, isBinary := statement.Cmd.(*syntax.BinaryCmd)
 	if !isBinary || !isWanted(binary.Op) {
 		return nil
 	}
 
-	breaks := operatorBreaks(command, binary.X, isWanted)
+	breaks := findOperatorBreaks(command, binary.X, isWanted)
 	if after := int(binary.OpPos.Offset()) + len(binary.Op.String()); !strings.HasPrefix(strings.TrimLeft(command[after:], " \t"), "\n") {
 		breaks = append(breaks, after)
 	}
-	return append(breaks, operatorBreaks(command, binary.Y, isWanted)...)
+	return append(breaks, findOperatorBreaks(command, binary.Y, isWanted)...)
 }
 
 func alignPipeStages(parser *syntax.Parser, layout string) string {
@@ -128,9 +128,9 @@ func alignPipeStages(parser *syntax.Parser, layout string) string {
 	}
 
 	lines := strings.Split(layout, "\n")
-	for _, link := range chainLinks(parsedLayout) {
+	for _, link := range listChainLinks(parsedLayout) {
 		stageIndent := int(link.Pos().Col()) - 1 + layoutIndent
-		for _, stage := range pipeStages(link)[1:] {
+		for _, stage := range listPipeStages(link)[1:] {
 			if row := int(stage.Pos().Line()) - 1; int(stage.Pos().Col()) == len(lines[row])-len(strings.TrimLeft(lines[row], " \t"))+1 {
 				lines[row] = strings.Repeat(" ", stageIndent) + strings.TrimLeft(lines[row], " \t")
 			}
@@ -139,12 +139,12 @@ func alignPipeStages(parser *syntax.Parser, layout string) string {
 	return strings.Join(lines, "\n")
 }
 
-func pipeStages(statement *syntax.Stmt) []*syntax.Stmt {
+func listPipeStages(statement *syntax.Stmt) []*syntax.Stmt {
 	binary, isBinary := statement.Cmd.(*syntax.BinaryCmd)
 	if !isBinary || !isPipe(binary.Op) {
 		return []*syntax.Stmt{statement}
 	}
-	return append(pipeStages(binary.X), pipeStages(binary.Y)...)
+	return append(listPipeStages(binary.X), listPipeStages(binary.Y)...)
 }
 
 func isChain(operator syntax.BinCmdOperator) bool {
@@ -164,13 +164,13 @@ func insertBreaks(command string, breaks []int) string {
 	return splitCommand
 }
 
-func sameMeaning(first string, second string) bool {
-	firstMeaning, firstErr := canonical(first)
-	secondMeaning, secondErr := canonical(second)
+func haveSameMeaning(first string, second string) bool {
+	firstMeaning, firstErr := canonicalise(first)
+	secondMeaning, secondErr := canonicalise(second)
 	return firstErr == nil && secondErr == nil && firstMeaning == secondMeaning
 }
 
-func canonical(command string) (string, error) {
+func canonicalise(command string) (string, error) {
 	parsedScript, err := parse(command)
 	if err != nil {
 		return "", err
@@ -190,7 +190,7 @@ func format(parsedScript *syntax.File) string {
 		return command
 	}
 
-	return oneLine(printScript(parsedScript))
+	return joinLines(printScript(parsedScript))
 }
 
 func printScript(parsedScript syntax.Node, options ...syntax.PrinterOption) string {
@@ -202,7 +202,7 @@ func printScript(parsedScript syntax.Node, options ...syntax.PrinterOption) stri
 	return strings.TrimSuffix(output.String(), "\n")
 }
 
-func oneLine(command string) string {
+func joinLines(command string) string {
 	var out strings.Builder
 	isSeparated := true
 

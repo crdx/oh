@@ -20,7 +20,7 @@ func TestGitMayCommitWithinAWorkspaceItMayNotOtherwiseChange(t *testing.T) {
 		return
 	}
 
-	version, err := landlockVersion()
+	version, err := readLandlockVersion()
 	if err != nil {
 		t.Skipf("landlock cannot be asked here: %v", err)
 	}
@@ -98,7 +98,7 @@ func commitUnderLandlock(t *testing.T) {
 	workspace := os.Getenv(workspaceVariable)
 	home := os.Getenv(homeVariable)
 
-	if err := Available(); err != nil {
+	if err := CheckAvailable(); err != nil {
 		t.Fatal(err)
 	}
 

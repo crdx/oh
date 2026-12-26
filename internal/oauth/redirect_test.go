@@ -6,7 +6,7 @@ import (
 )
 
 func TestCodeFromRedirectValidatesTheCompleteRedirect(t *testing.T) {
-	code, err := CodeFromRedirect("  http://localhost:1455/callback?code=accepted&state=expected  \n", "expected")
+	code, err := ParseCodeFromRedirect("  http://localhost:1455/callback?code=accepted&state=expected  \n", "expected")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,7 +28,7 @@ func TestCodeFromRedirectRejectsInvalidRedirects(t *testing.T) {
 
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			_, err := CodeFromRedirect(test.redirect, "expected")
+			_, err := ParseCodeFromRedirect(test.redirect, "expected")
 			if err == nil || !strings.Contains(err.Error(), test.want) {
 				t.Errorf("got %v", err)
 			}

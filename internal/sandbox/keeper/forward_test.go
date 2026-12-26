@@ -49,7 +49,7 @@ func TestRevokingAPortClosesItAndSaysSoWhenItWasNotOpen(t *testing.T) {
 	}
 
 	var listenConfig net.ListenConfig
-	listener, err := listenConfig.Listen(t.Context(), "tcp", net.JoinHostPort(testForwardHost, portText(port)))
+	listener, err := listenConfig.Listen(t.Context(), "tcp", net.JoinHostPort(testForwardHost, formatPort(port)))
 	if err != nil {
 		t.Errorf("the forwarded listener was not closed: %v", err)
 		return
@@ -117,17 +117,17 @@ func TestABridgeJoinsWhatItAcceptsToWhatItConnects(t *testing.T) {
 }
 
 func TestAHandoverIsTakenFromTheKeepersAnswerOrItsRefusal(t *testing.T) {
-	if _, err := handoverFrom(arrival{}, false); !errors.Is(err, ErrClosed) {
+	if _, err := readHandover(arrival{}, false); !errors.Is(err, ErrClosed) {
 		t.Errorf("got %v, want the keeper to be closed", err)
 	}
 
 	refusal := arrival{answer: reply{Kind: replyRefused, Failure: "connection refused"}}
-	if _, err := handoverFrom(refusal, true); err == nil || err.Error() != "connection refused" {
+	if _, err := readHandover(refusal, true); err == nil || err.Error() != "connection refused" {
 		t.Errorf("got %v, want the keeper's own failure", err)
 	}
 
 	silence := arrival{answer: reply{Kind: replyHandedOver}}
-	if _, err := handoverFrom(silence, true); err == nil {
+	if _, err := readHandover(silence, true); err == nil {
 		t.Error("a reply carrying nothing was accepted")
 	}
 }
@@ -297,7 +297,7 @@ func TestTheFirstDescriptorPassedIsKeptAndTheRestAreClosed(t *testing.T) {
 		t.Fatalf("got %d descriptors, want 3", len(descriptors))
 	}
 
-	got := firstFile(control, "forwarded-connection")
+	got := extractFirstFile(control, "forwarded-connection")
 	if got == nil {
 		t.Fatal("no file was taken from the passed descriptors")
 	}
@@ -318,10 +318,10 @@ func TestTheFirstDescriptorPassedIsKeptAndTheRestAreClosed(t *testing.T) {
 }
 
 func TestNoFileIsTakenWhereNoneWasPassed(t *testing.T) {
-	if got := firstFile(nil, "forwarded-connection"); got != nil {
+	if got := extractFirstFile(nil, "forwarded-connection"); got != nil {
 		t.Errorf("got %v from no control message", got)
 	}
-	if got := firstFile([]byte("not a control message"), "forwarded-connection"); got != nil {
+	if got := extractFirstFile([]byte("not a control message"), "forwarded-connection"); got != nil {
 		t.Errorf("got %v from a malformed control message", got)
 	}
 }
@@ -341,18 +341,18 @@ func TestAFileIsClosedWhenThereIsNothingToClose(t *testing.T) {
 
 const outsideHost = "127.0.0.2"
 
-func joinedKeeperAndService(t *testing.T) *Keeper {
+func joinKeeperAndService(t *testing.T) *Keeper {
 	t.Helper()
 
 	descriptors, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_SEQPACKET|unix.SOCK_CLOEXEC, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	nearControl, err := connection(os.NewFile(uintptr(descriptors[0]), "near"))
+	nearControl, err := openConnection(os.NewFile(uintptr(descriptors[0]), "near"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	farControl, err := connection(os.NewFile(uintptr(descriptors[1]), "far"))
+	farControl, err := openConnection(os.NewFile(uintptr(descriptors[1]), "far"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -385,7 +385,7 @@ func requireOutsideHost(t *testing.T) {
 
 func TestAForwardedPortCarriesTrafficBothWaysToWhatListensBehindIt(t *testing.T) {
 	requireOutsideHost(t)
-	keeperProcess := joinedKeeperAndService(t)
+	keeperProcess := joinKeeperAndService(t)
 	port := freeLoopbackPort(t)
 
 	var listenConfig net.ListenConfig
@@ -436,7 +436,7 @@ func TestAForwardedPortCarriesTrafficBothWaysToWhatListensBehindIt(t *testing.T)
 
 func TestAForwardedPortWithNothingBehindItClosesTheConnectionAtOnce(t *testing.T) {
 	requireOutsideHost(t)
-	keeperProcess := joinedKeeperAndService(t)
+	keeperProcess := joinKeeperAndService(t)
 	port := freeLoopbackPort(t)
 
 	if err := keeperProcess.OpenForward(t.Context(), outsideHost, port); err != nil {
@@ -459,7 +459,7 @@ func TestAForwardedPortWithNothingBehindItClosesTheConnectionAtOnce(t *testing.T
 
 func TestAPortStopsCarryingTrafficOnceItIsRevoked(t *testing.T) {
 	requireOutsideHost(t)
-	keeperProcess := joinedKeeperAndService(t)
+	keeperProcess := joinKeeperAndService(t)
 	port := freeLoopbackPort(t)
 
 	if err := keeperProcess.OpenForward(t.Context(), outsideHost, port); err != nil {
@@ -479,7 +479,7 @@ func TestAPortStopsCarryingTrafficOnceItIsRevoked(t *testing.T) {
 }
 
 func TestAListenerOpenedInTheSandboxAnswersOutsideIt(t *testing.T) {
-	keeperProcess := joinedKeeperAndService(t)
+	keeperProcess := joinKeeperAndService(t)
 
 	listener, err := keeperProcess.Listen(t.Context())
 	if err != nil {
@@ -511,7 +511,7 @@ func TestAListenerOpenedInTheSandboxAnswersOutsideIt(t *testing.T) {
 }
 
 func TestListeningIsRefusedOnceTheKeeperIsClosed(t *testing.T) {
-	keeperProcess := joinedKeeperAndService(t)
+	keeperProcess := joinKeeperAndService(t)
 	_ = keeperProcess.Close()
 
 	if _, err := keeperProcess.Listen(t.Context()); !errors.Is(err, ErrClosed) {

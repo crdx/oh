@@ -28,14 +28,14 @@ func TestTimedApprovalsCoverWaitingCallsAndExpireWithoutExtending(t *testing.T) 
 		synctest.Wait()
 		second := startApproval(t.Context(), broker, "fetch")
 		synctest.Wait()
-		broker.Current().Choose(AllowForMinutes)
+		broker.GetCurrent().Choose(AllowForMinutes)
 		if err := <-first; err != nil {
 			t.Fatal(err)
 		}
 		if err := <-second; err != nil {
 			t.Fatal(err)
 		}
-		if broker.Current() != nil {
+		if broker.GetCurrent() != nil {
 			t.Fatal("a waiting call asked again")
 		}
 		time.Sleep(time.Minute)
@@ -45,10 +45,10 @@ func TestTimedApprovalsCoverWaitingCallsAndExpireWithoutExtending(t *testing.T) 
 		time.Sleep(rememberFor - time.Minute)
 		third := startApproval(t.Context(), broker, "fetch")
 		synctest.Wait()
-		if broker.Current() == nil {
+		if broker.GetCurrent() == nil {
 			t.Fatal("the approval did not expire at its original deadline")
 		}
-		broker.Current().Choose(Deny)
+		broker.GetCurrent().Choose(Deny)
 		requireRefusal(t, <-third, denied)
 	})
 }
@@ -59,25 +59,25 @@ func TestTimedApprovalsStayWithinTheirScopeAndBroker(t *testing.T) {
 		t.Cleanup(broker.Open())
 		first := startApproval(t.Context(), broker, "fetch")
 		synctest.Wait()
-		broker.Current().Choose(AllowForMinutes)
+		broker.GetCurrent().Choose(AllowForMinutes)
 		if err := <-first; err != nil {
 			t.Fatal(err)
 		}
 		other := startApproval(t.Context(), broker, "lookup")
 		synctest.Wait()
-		if broker.Current() == nil {
+		if broker.GetCurrent() == nil {
 			t.Fatal("a different scope inherited the approval")
 		}
-		broker.Current().Choose(Deny)
+		broker.GetCurrent().Choose(Deny)
 		requireRefusal(t, <-other, denied)
 		fresh := NewBroker()
 		t.Cleanup(fresh.Open())
 		again := startApproval(t.Context(), fresh, "fetch")
 		synctest.Wait()
-		if fresh.Current() == nil {
+		if fresh.GetCurrent() == nil {
 			t.Fatal("a new broker inherited the approval")
 		}
-		fresh.Current().Choose(Deny)
+		fresh.GetCurrent().Choose(Deny)
 		requireRefusal(t, <-again, denied)
 	})
 }
@@ -90,10 +90,10 @@ func TestOrdinaryAndInvalidAnswersNeverCreateTimedApprovals(t *testing.T) {
 				t.Cleanup(broker.Open())
 				first := startApproval(t.Context(), broker, "fetch")
 				synctest.Wait()
-				request := broker.Current()
+				request := broker.GetCurrent()
 				request.Choose(-1)
 				request.Choose(10)
-				if broker.Current() != request {
+				if broker.GetCurrent() != request {
 					t.Fatal("an invalid choice answered the approval")
 				}
 				request.Choose(choice)
@@ -102,10 +102,10 @@ func TestOrdinaryAndInvalidAnswersNeverCreateTimedApprovals(t *testing.T) {
 				}
 				second := startApproval(t.Context(), broker, "fetch")
 				synctest.Wait()
-				if broker.Current() == nil {
+				if broker.GetCurrent() == nil {
 					t.Fatal("an ordinary answer created a timed approval")
 				}
-				broker.Current().Choose(Deny)
+				broker.GetCurrent().Choose(Deny)
 				requireRefusal(t, <-second, denied)
 			})
 		})
@@ -125,7 +125,7 @@ func TestApprovalGateWaitCanBeCancelled(t *testing.T) {
 		if err := <-second; !errors.Is(err, context.Canceled) {
 			t.Fatalf("got %v, want cancellation", err)
 		}
-		broker.Current().Choose(Deny)
+		broker.GetCurrent().Choose(Deny)
 		requireRefusal(t, <-first, denied)
 	})
 }
@@ -139,7 +139,7 @@ func TestExpiredOrCancelledApprovalsCannotGrantTime(t *testing.T) {
 			defer cancel()
 			first := startApproval(ctx, broker, "fetch")
 			synctest.Wait()
-			request := broker.Current()
+			request := broker.GetCurrent()
 			if shouldCancel {
 				cancel()
 			} else {
@@ -151,10 +151,10 @@ func TestExpiredOrCancelledApprovalsCannotGrantTime(t *testing.T) {
 			}
 			second := startApproval(t.Context(), broker, "fetch")
 			synctest.Wait()
-			if broker.Current() == nil {
+			if broker.GetCurrent() == nil {
 				t.Fatal("a stale question created a timed approval")
 			}
-			broker.Current().Choose(Deny)
+			broker.GetCurrent().Choose(Deny)
 			requireRefusal(t, <-second, denied)
 		})
 	}
@@ -167,11 +167,11 @@ func TestForgettingWhileAnApprovalStandsPreventsItRestoringMemory(t *testing.T) 
 		result := startApproval(t.Context(), broker, "fetch")
 		synctest.Wait()
 		broker.Forget("fetch")
-		broker.Current().Choose(AllowForMinutes)
+		broker.GetCurrent().Choose(AllowForMinutes)
 		if err := <-result; err != nil {
 			t.Fatal(err)
 		}
-		if len(broker.Remembered()) != 0 {
+		if len(broker.ListRemembered()) != 0 {
 			t.Fatal("an answer restored forgotten memory")
 		}
 	})
@@ -183,7 +183,7 @@ func TestRememberedAnswersExpireAndRespectCancellationAndInteractivity(t *testin
 		closeBroker := broker.Open()
 		first := startApproval(t.Context(), broker, "fetch")
 		synctest.Wait()
-		broker.Current().Choose(AllowForMinutes)
+		broker.GetCurrent().Choose(AllowForMinutes)
 		if err := <-first; err != nil {
 			t.Fatal(err)
 		}
@@ -195,7 +195,7 @@ func TestRememberedAnswersExpireAndRespectCancellationAndInteractivity(t *testin
 		closeBroker()
 		requireRefusal(t, <-startApproval(t.Context(), broker, "fetch"), unavailable)
 		time.Sleep(rememberFor)
-		if len(broker.Remembered()) != 0 || broker.Forget("fetch") {
+		if len(broker.ListRemembered()) != 0 || broker.Forget("fetch") {
 			t.Fatal("expired answers remained active")
 		}
 	})
@@ -234,7 +234,7 @@ func TestTheLastWaitingApprovalWakesTheInterfaceWhenItNeedsNoApproval(t *testing
 			broker := NewBroker()
 			t.Cleanup(broker.Open())
 			first := startApproval(t.Context(), broker, "fetch")
-			<-broker.Changes()
+			<-broker.GetChanges()
 			cancellation := make(chan struct{})
 			release := make(chan struct{})
 			releaseApproval := sync.OnceFunc(func() { close(release) })
@@ -242,7 +242,7 @@ func TestTheLastWaitingApprovalWakesTheInterfaceWhenItNeedsNoApproval(t *testing
 			second := startApproval(heldApprovalContext{release: release, cancellation: cancellation}, broker, "fetch")
 			synctest.Wait()
 
-			view := broker.view()
+			view := broker.buildPresentation()
 			if view.state != asking || view.request == nil {
 				t.Fatal("the first approval was not presented")
 			}
@@ -250,8 +250,8 @@ func TestTheLastWaitingApprovalWakesTheInterfaceWhenItNeedsNoApproval(t *testing
 			if err := <-first; err != nil {
 				t.Fatal(err)
 			}
-			<-broker.Changes()
-			if view := broker.view(); view.state != handingOff || view.request != nil {
+			<-broker.GetChanges()
+			if view := broker.buildPresentation(); view.state != handingOff || view.request != nil {
 				t.Fatal("the queue lost the approval preparing to ask")
 			}
 
@@ -265,11 +265,11 @@ func TestTheLastWaitingApprovalWakesTheInterfaceWhenItNeedsNoApproval(t *testing
 				t.Fatalf("got %v, want %v", err, wantedError)
 			}
 			select {
-			case <-broker.Changes():
+			case <-broker.GetChanges():
 			default:
 				t.Fatal("the interface was not told that the queue cleared")
 			}
-			if view := broker.view(); view.state != idle || view.request != nil {
+			if view := broker.buildPresentation(); view.state != idle || view.request != nil {
 				t.Fatal("the queue still had an approval after both finished")
 			}
 		})
@@ -283,7 +283,7 @@ func TestARequestLeavingItsMemoryGateJoinsTheBackOfTheDisplayQueue(t *testing.T)
 
 		first := startApproval(t.Context(), broker, "fetch")
 		synctest.Wait()
-		firstRequest := broker.Current()
+		firstRequest := broker.GetCurrent()
 		second := startApproval(t.Context(), broker, "fetch")
 		synctest.Wait()
 		other := startApproval(t.Context(), broker, "lookup")
@@ -294,7 +294,7 @@ func TestARequestLeavingItsMemoryGateJoinsTheBackOfTheDisplayQueue(t *testing.T)
 			t.Fatal(err)
 		}
 		synctest.Wait()
-		view := broker.view()
+		view := broker.buildPresentation()
 		if view.state != asking || view.request.Prompt.Key != "lookup" {
 			t.Fatalf("the gate waiter overtook an already queued approval: %+v", view)
 		}
@@ -302,7 +302,7 @@ func TestARequestLeavingItsMemoryGateJoinsTheBackOfTheDisplayQueue(t *testing.T)
 		if err := <-other; err != nil {
 			t.Fatal(err)
 		}
-		view = broker.view()
+		view = broker.buildPresentation()
 		if view.state != asking || view.request == firstRequest || view.request.Prompt.Key != "fetch" {
 			t.Fatalf("the second fetch was not promoted as its own request: %+v", view)
 		}
@@ -310,7 +310,7 @@ func TestARequestLeavingItsMemoryGateJoinsTheBackOfTheDisplayQueue(t *testing.T)
 		if err := <-second; err != nil {
 			t.Fatal(err)
 		}
-		if view := broker.view(); view.state != idle {
+		if view := broker.buildPresentation(); view.state != idle {
 			t.Fatalf("the broker did not return to idle: %+v", view)
 		}
 	})
@@ -342,11 +342,11 @@ func TestALapseAbandonsTheRestOfItsBatch(t *testing.T) {
 			}
 		}
 
-		current := broker.Current()
+		current := broker.GetCurrent()
 		if current == nil || current.Prompt.Label != "bash" {
 			t.Fatalf("got %+v, want the approval outside the batch", current)
 		}
-		if countdown, _ := current.Countdown(time.Now()); countdown.TimeLeft != time.Minute {
+		if countdown, _ := current.GetCountdown(time.Now()); countdown.TimeLeft != time.Minute {
 			t.Errorf("got %s left, want a full minute", countdown.TimeLeft)
 		}
 		current.Choose(Allow)

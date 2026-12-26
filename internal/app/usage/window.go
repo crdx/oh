@@ -24,7 +24,7 @@ const (
 	PaceCritical
 )
 
-func ExpectedPercent(window agent.UsageWindow, at time.Time) int {
+func CalculateExpectedPercent(window agent.UsageWindow, at time.Time) int {
 	start := window.ResetsAt.Add(-window.Duration)
 
 	elapsedTime := at.Sub(start)
@@ -49,7 +49,7 @@ func ClassifyPace(actual int, expectedPercentage int) Pace {
 	return PaceAhead
 }
 
-func DurationLabel(duration time.Duration) string {
+func FormatDurationLabel(duration time.Duration) string {
 	switch {
 	case duration >= dayLength && duration%dayLength == 0:
 		return fmt.Sprintf("%dd", duration/dayLength)

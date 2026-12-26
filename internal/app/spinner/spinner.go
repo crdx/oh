@@ -3,7 +3,7 @@ package spinner
 import "time"
 
 type Animation interface {
-	Frame(index int) string
+	GetFrame(index int) string
 	RefreshInterval() time.Duration
 }
 
@@ -18,7 +18,7 @@ func Of(interval time.Duration, frames ...string) Frames {
 	return Frames{frames: frames, interval: interval}
 }
 
-func (self Frames) Frame(index int) string {
+func (self Frames) GetFrame(index int) string {
 	return self.frames[index%len(self.frames)]
 }
 

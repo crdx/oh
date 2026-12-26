@@ -10,7 +10,7 @@ import (
 	"crdx.org/oh/pkg/toolbox/ls"
 )
 
-func Tools() []string {
+func ListTools() []string {
 	return []string{readTool, listTool, grepTool}
 }
 
@@ -104,14 +104,14 @@ func replyTo(enquiry request) sim.Turn {
 		return report(enquiry)
 	}
 
-	if turn, isMatch := matchedReply(enquiry.message); isMatch {
+	if turn, isMatch := matchReply(enquiry.message); isMatch {
 		return turn
 	}
 
-	return doctorReply(enquiry.messages)
+	return replyAsDoctor(enquiry.messages)
 }
 
-func matchedReply(sentence string) (sim.Turn, bool) {
+func matchReply(sentence string) (sim.Turn, bool) {
 	message := strings.ToLower(sentence)
 
 	switch {
@@ -137,10 +137,10 @@ func matchedReply(sentence string) (sim.Turn, bool) {
 		return readReply(sentence), true
 
 	case mentions(message, "ls", "list", "files", "directory", "what is here", "what's here"):
-		return listReply(sentence), true
+		return replyWithList(sentence), true
 
 	case mentions(message, "grep", "search", "find", "look for", "where is"):
-		return searchReply(sentence), true
+		return replyWithSearch(sentence), true
 
 	case mentions(message, "write", "edit", "change", "fix", "refactor", "run", "bash"):
 		return sim.Turn{
@@ -153,7 +153,7 @@ func matchedReply(sentence string) (sim.Turn, bool) {
 	return sim.Turn{}, false
 }
 
-func doctorReply(messages []string) sim.Turn {
+func replyAsDoctor(messages []string) sim.Turn {
 	eliza, err := consultDoctor()
 	if err != nil {
 		return sim.Turn{
@@ -166,7 +166,7 @@ func doctorReply(messages []string) sim.Turn {
 	reply := ""
 
 	for _, message := range messages {
-		if _, isMatch := matchedReply(message); !isMatch {
+		if _, isMatch := matchReply(message); !isMatch {
 			reply = speak(eliza.Reply(message))
 		}
 	}
@@ -175,7 +175,7 @@ func doctorReply(messages []string) sim.Turn {
 }
 
 func readReply(message string) sim.Turn {
-	path, hasPath := pathIn(message)
+	path, hasPath := findPath(message)
 	if !hasPath {
 		return sim.Turn{
 			Think: []string{refusalThought},
@@ -190,9 +190,9 @@ func readReply(message string) sim.Turn {
 	}
 }
 
-func listReply(message string) sim.Turn {
+func replyWithList(message string) sim.Turn {
 	values := map[string]string{}
-	if path, hasPath := pathIn(message); hasPath {
+	if path, hasPath := findPath(message); hasPath {
 		values["path"] = path
 	}
 
@@ -203,8 +203,8 @@ func listReply(message string) sim.Turn {
 	}
 }
 
-func searchReply(message string) sim.Turn {
-	pattern, hasPattern := patternIn(message)
+func replyWithSearch(message string) sim.Turn {
+	pattern, hasPattern := findPattern(message)
 	if !hasPattern {
 		return sim.Turn{
 			Think: []string{refusalThought},
@@ -228,7 +228,7 @@ func report(enquiry request) sim.Turn {
 			Think: []string{reportThought},
 			Say: fmt.Sprintf(
 				"That's %s of output.",
-				measured(lines, "line", "lines"),
+				formatCount(lines, "line", "lines"),
 			),
 		}
 
@@ -241,7 +241,7 @@ func report(enquiry request) sim.Turn {
 			Think: []string{reportThought},
 			Say: fmt.Sprintf(
 				"That's %s. Name one and I'll read it.",
-				measured(lines, "entry", "entries"),
+				formatCount(lines, "entry", "entries"),
 			),
 		}
 
@@ -252,7 +252,7 @@ func report(enquiry request) sim.Turn {
 
 		return sim.Turn{
 			Think: []string{reportThought},
-			Say:   fmt.Sprintf("That's %s. The path and line number are on each one.", measured(lines, "match", "matches")),
+			Say:   fmt.Sprintf("That's %s. The path and line number are on each one.", formatCount(lines, "match", "matches")),
 		}
 	}
 
@@ -261,7 +261,7 @@ func report(enquiry request) sim.Turn {
 
 func mentions(message string, phrases ...string) bool {
 	for _, phrase := range phrases {
-		if wholeWords(message, phrase) {
+		if containsWholeWords(message, phrase) {
 			return true
 		}
 	}
@@ -269,7 +269,7 @@ func mentions(message string, phrases ...string) bool {
 	return false
 }
 
-func wholeWords(message string, phrase string) bool {
+func containsWholeWords(message string, phrase string) bool {
 	for at := 0; at <= len(message)-len(phrase); {
 		found := strings.Index(message[at:], phrase)
 		if found < 0 {
@@ -304,7 +304,7 @@ func isWordRune(character rune) bool {
 		(character >= '0' && character <= '9')
 }
 
-func pathIn(message string) (string, bool) {
+func findPath(message string) (string, bool) {
 	for word := range strings.FieldsSeq(message) {
 		candidate := strings.Trim(word, punctuationMarks)
 		if candidate == "" {
@@ -318,7 +318,7 @@ func pathIn(message string) (string, bool) {
 	return "", false
 }
 
-func patternIn(message string) (string, bool) {
+func findPattern(message string) (string, bool) {
 	if phrase, hasPhrase := betweenMarks(message); hasPhrase {
 		return phrase, true
 	}
@@ -366,7 +366,7 @@ func countLines(output string) int {
 	return strings.Count(text, "\n") + 1
 }
 
-func measured(count int, subject string, subjects string) string {
+func formatCount(count int, subject string, subjects string) string {
 	if count == 1 {
 		return "one " + subject
 	}

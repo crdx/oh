@@ -21,33 +21,33 @@ type UsageSource struct {
 	Reporter agent.UsageReporter
 }
 
-func UsageSources() []UsageSource {
+func ListUsageSources() []UsageSource {
 	return []UsageSource{
 		{
 			Provider: model.AnthropicProvider,
 			Label:    anthropicLabel,
-			Reporter: anthropicUsage(),
+			Reporter: buildAnthropicUsage(),
 		},
 		{
 			Provider: model.CodexProvider,
 			Label:    openAILabel,
-			Reporter: codexUsage(),
+			Reporter: buildCodexUsage(),
 		},
 		{
 			Provider: model.OpencodeGoProvider,
 			Label:    opencodeGoLabel,
-			Reporter: opencodeGoUsage(),
+			Reporter: buildOpencodeGoUsage(),
 		},
 	}
 }
 
-func anthropicUsage() agent.UsageReporter {
+func buildAnthropicUsage() agent.UsageReporter {
 	if !IsLoggedIn(model.AnthropicProvider) {
 		return nil
 	}
 
 	client, err := anthropic.New(
-		anthropic.StoredCredentials(), listingModel, listingEffort, listingMaxOutputTokens,
+		anthropic.OpenStoredCredentials(), listingModel, listingEffort, listingMaxOutputTokens,
 	)
 	if err != nil {
 		return nil
@@ -56,12 +56,12 @@ func anthropicUsage() agent.UsageReporter {
 	return client
 }
 
-func codexUsage() agent.UsageReporter {
+func buildCodexUsage() agent.UsageReporter {
 	if !IsLoggedIn(model.CodexProvider) {
 		return nil
 	}
 
-	client, err := codex.New(codex.StoredCredentials(), listingModel, listingEffort)
+	client, err := codex.New(codex.OpenStoredCredentials(), listingModel, listingEffort)
 	if err != nil {
 		return nil
 	}
@@ -69,8 +69,8 @@ func codexUsage() agent.UsageReporter {
 	return client
 }
 
-func opencodeGoUsage() agent.UsageReporter {
-	key, err := opencodego.StoredKey()
+func buildOpencodeGoUsage() agent.UsageReporter {
+	key, err := opencodego.ReadStoredKey()
 	if err != nil {
 		return nil
 	}

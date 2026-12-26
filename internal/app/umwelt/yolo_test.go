@@ -35,8 +35,8 @@ func TestAYoloSessionIgnoresTheKeysForWhatItLeavesOpen(t *testing.T) {
 
 	for _, forced := range []caps.Set{caps.Read, caps.Shell, caps.Write, caps.Network, caps.Git} {
 		umwelt.toggleCap(forced)
-		if got := umwelt.mode.Current(); got != caps.Unconfined() {
-			t.Errorf("toggling %s left %s, want %s", forced.Flag(), got.Flags(), caps.Unconfined().Flags())
+		if got := umwelt.mode.GetCurrent(); got != caps.GetUnconfined() {
+			t.Errorf("toggling %s left %s, want %s", forced.GetFlag(), got.FormatFlags(), caps.GetUnconfined().FormatFlags())
 		}
 	}
 	if umwelt.hasUntoldPendingNotices() {
@@ -52,10 +52,10 @@ func TestAYoloSessionLeftConfinedIsToldWhatItWasGranted(t *testing.T) {
 
 	umwelt.unconfine()
 
-	if got, want := umwelt.mode.Current(), caps.Unconfined()|caps.Lookup; got != want {
-		t.Errorf("got %s, want %s", got.Flags(), want.Flags())
+	if got, want := umwelt.mode.GetCurrent(), caps.GetUnconfined()|caps.Lookup; got != want {
+		t.Errorf("got %s, want %s", got.FormatFlags(), want.FormatFlags())
 	}
-	told := strings.Join(noteTextsOf(umwelt.pendingNotices.modelNotes()), "\n")
+	told := strings.Join(noteTextsOf(umwelt.pendingNotices.listModelNotes()), "\n")
 	for _, wanted := range []string{
 		"The workspace is now read-write.",
 		".git is now read-write.",

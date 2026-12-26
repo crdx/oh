@@ -34,7 +34,7 @@ func TestTheKeeperOwnsThePrivateNamespaces(t *testing.T) {
 		"ipc":     syscall.CLONE_NEWIPC,
 		"uts":     syscall.CLONE_NEWUTS,
 	} {
-		if Attributes().Cloneflags&flag == 0 {
+		if BuildAttributes().Cloneflags&flag == 0 {
 			t.Errorf("expected a private %s namespace", name)
 		}
 	}

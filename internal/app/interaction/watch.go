@@ -10,7 +10,7 @@ import (
 	"crdx.org/oh/pkg/ui/key"
 )
 
-func watched(handler Handler) Handler {
+func watchHandler(handler Handler) Handler {
 	watch := handler.Watch
 	if watch == nil {
 		return handler
@@ -22,8 +22,8 @@ func watched(handler Handler) Handler {
 	if onTurn := handler.OnTurn; onTurn != nil {
 		handler.OnTurn = func(event turn.Event) bool { defer watch("turn event")(); return onTurn(event) }
 	}
-	if onTurnFinished := handler.OnTurnFinished; onTurnFinished != nil {
-		handler.OnTurnFinished = func() bool { defer watch("turn finished")(); return onTurnFinished() }
+	if onTurnEnd := handler.OnTurnEnd; onTurnEnd != nil {
+		handler.OnTurnEnd = func() bool { defer watch("turn finished")(); return onTurnEnd() }
 	}
 	if onResize := handler.OnResize; onResize != nil {
 		handler.OnResize = func() { defer watch("resize")(); onResize() }
@@ -43,11 +43,11 @@ func watched(handler Handler) Handler {
 	if onTriggerChange := handler.OnTriggerChange; onTriggerChange != nil {
 		handler.OnTriggerChange = func() { defer watch("trigger change")(); onTriggerChange() }
 	}
-	if onHostCommand := handler.OnHostCommand; onHostCommand != nil {
-		handler.OnHostCommand = func(outcome hostcommand.Outcome) { defer watch("host command")(); onHostCommand(outcome) }
+	if onHostCommandEnd := handler.OnHostCommandEnd; onHostCommandEnd != nil {
+		handler.OnHostCommandEnd = func(outcome hostcommand.Outcome) { defer watch("host command")(); onHostCommandEnd(outcome) }
 	}
-	if onEditorEnded := handler.OnEditorEnded; onEditorEnded != nil {
-		handler.OnEditorEnded = func(outcome editor.Outcome) { defer watch("editor ended")(); onEditorEnded(outcome) }
+	if onEditorEnd := handler.OnEditorEnd; onEditorEnd != nil {
+		handler.OnEditorEnd = func(outcome editor.Outcome) { defer watch("editor ended")(); onEditorEnd(outcome) }
 	}
 	if onChange := handler.OnChange; onChange != nil {
 		handler.OnChange = func(failure error) bool { defer watch("config change")(); return onChange(failure) }
@@ -56,7 +56,7 @@ func watched(handler Handler) Handler {
 	return handler
 }
 
-func watchedSchedule(getNextRefresh func(time.Time) time.Time, watch func(string) func()) func(time.Time) time.Time {
+func watchSchedule(getNextRefresh func(time.Time) time.Time, watch func(string) func()) func(time.Time) time.Time {
 	if watch == nil {
 		return getNextRefresh
 	}

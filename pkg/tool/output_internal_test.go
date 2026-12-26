@@ -50,7 +50,7 @@ func TestOutputBufferBoundsItsRetainedAllocationAfterEveryWrite(t *testing.T) {
 				if len(output.contents) > outputBufferBytes || cap(output.contents) > outputBufferBytes {
 					t.Fatalf("write %d retained length %d and capacity %d; limit %d", index, len(output.contents), cap(output.contents), outputBufferBytes)
 				}
-				if !bytes.Equal(output.contents, expected) || output.DroppedBytes() != totalBytes-len(expected) {
+				if !bytes.Equal(output.contents, expected) || output.CountDroppedBytes() != totalBytes-len(expected) {
 					t.Errorf("write %d lost output order or its dropped-byte count", index)
 				}
 			}

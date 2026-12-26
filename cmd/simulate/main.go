@@ -124,7 +124,7 @@ func run() error {
 }
 
 func announce(endpoint *sim.Endpoint, base string, model string) {
-	addresses := endpoint.Addresses(base)
+	addresses := endpoint.ListAddresses(base)
 
 	formats := make([]string, 0, len(addresses))
 	for format := range addresses {
