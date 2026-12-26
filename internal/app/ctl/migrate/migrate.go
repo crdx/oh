@@ -32,6 +32,7 @@ Usage:
 
 Options:
     -n, --dry-run    Say what would be migrated without writing anything
+    -h, --help       Show this help
 `
 
 type inputOpts struct {
@@ -124,15 +125,15 @@ func migrateSessions(directory string, inputArgs *inputOpts, hasPendingArchives 
 		DryRun:    inputArgs.DryRun,
 	}
 
-	if !options.DryRun {
-		_, _ = fmt.Fprintln(output.Screen, style.Subtle("copies kept in ")+options.BackupDir)
-	}
-
 	failures := 0
 	migratedCount := 0
+	hasCopies := false
 
 	for _, name := range names {
-		from, err := MigrateSession(options, name)
+		from, err := migrateSession(options, name, func() error {
+			hasCopies = true
+			return options.keepSession(name)
+		})
 		if errors.Is(err, session.ErrInUse) {
 			_, _ = fmt.Fprintf(output.Screen, "%s %s %s\n", style.Subtle("skipped"), name, style.Subtle("in use"))
 			continue
@@ -158,6 +159,10 @@ func migrateSessions(directory string, inputArgs *inputOpts, hasPendingArchives 
 			name,
 			style.Subtle(fmt.Sprintf("%d → %d", from, session.JournalFormat)),
 		)
+	}
+
+	if hasCopies {
+		_, _ = fmt.Fprintln(output.Screen, style.Subtle("copies kept in ")+options.BackupDir)
 	}
 
 	if failures > 0 {
@@ -287,9 +292,11 @@ type Options struct {
 }
 
 func MigrateSession(options Options, name string) (int, error) {
-	return migrateSession(options, name, func() error {
-		return keepCopy(filepath.Join(options.Directory, name), filepath.Join(options.BackupDir, name))
-	})
+	return migrateSession(options, name, func() error { return options.keepSession(name) })
+}
+
+func (self Options) keepSession(name string) error {
+	return keepCopy(filepath.Join(self.Directory, name), filepath.Join(self.BackupDir, name))
 }
 
 func migrateSession(options Options, name string, keep func() error) (int, error) {

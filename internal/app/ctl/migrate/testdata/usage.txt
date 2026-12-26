@@ -5,3 +5,4 @@ Usage:
 
 Options:
     -n, --dry-run    Say what would be migrated without writing anything
+    -h, --help       Show this help
