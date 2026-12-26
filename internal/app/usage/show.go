@@ -27,7 +27,7 @@ func Show(ctx context.Context, output io.Writer, options Options) error {
 	}
 
 	_, err := io.WriteString(
-		output, Render(report, time.Now(), BuildTerminalGauges(os.Stdin, os.Stdout)),
+		output, Render(report, time.Now(), BuildGauges(os.Stdout, options.HasGraphics)),
 	)
 
 	return err

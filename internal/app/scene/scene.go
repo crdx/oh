@@ -22,12 +22,12 @@ import (
 	"golang.org/x/sys/unix"
 
 	"crdx.org/oh/internal/app/backend"
-	"crdx.org/oh/internal/app/background"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/graphics"
 	"crdx.org/oh/internal/app/model"
 	"crdx.org/oh/internal/app/store"
+	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/textsizing"
 	"crdx.org/oh/internal/app/vt"
 	"crdx.org/oh/internal/sim"
@@ -172,7 +172,7 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 		return "", err
 	}
 
-	controller, terminal, err := openTerminal(columns, rows, scene.Cell[0], scene.Cell[1])
+	controller, device, err := openTerminal(columns, rows, scene.Cell[0], scene.Cell[1])
 	if err != nil {
 		return "", err
 	}
@@ -184,13 +184,13 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 	if len(scene.Usage) > 0 {
 		command.Env = append(command.Env, UsageVariable+"="+usage)
 	}
-	command.Stdin, command.Stdout, command.Stderr = terminal, terminal, terminal
+	command.Stdin, command.Stdout, command.Stderr = device, device, device
 	command.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true}
 	if err := command.Start(); err != nil {
-		_ = terminal.Close()
+		_ = device.Close()
 		return "", err
 	}
-	_ = terminal.Close()
+	_ = device.Close()
 	exit := make(chan struct{})
 	go func() {
 		_ = command.Wait()
@@ -207,9 +207,10 @@ func run(ctx context.Context, scene Scene, events []agent.Event, keys []string, 
 	}()
 
 	transcript := record(controller)
-	transcript.answer(background.Query, darkBackground+deviceAttributes)
-	transcript.answer(textsizing.Probe, textsizing.SupportedReply)
-	transcript.answer(graphics.Probe, graphics.SupportedReply+deviceAttributes)
+	transcript.answer(
+		terminal.EndOfFeatureQuery,
+		darkBackground+textsizing.SupportedReply+graphics.SupportedReply+deviceAttributes,
+	)
 	transcript.answer(tty.CursorQuery, "\x1b[1;1R")
 
 	if !transcript.settle(settle, startDeadline) {

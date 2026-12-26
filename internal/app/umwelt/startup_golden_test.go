@@ -83,7 +83,6 @@ func newStartupRun(t *testing.T, configBody string, answers ...string) *startupR
 			backend.EndpointVariable+"="+endpoint.ListAddresses(server.URL)[sim.Completions],
 			"TERM=xterm-256color",
 		),
-		graphicsReply: deviceReply,
 	}
 	self.writeConfig(t, configBody)
 
@@ -666,21 +665,6 @@ func TestGoldenAFailedRateRefreshKeepsTheCachedCurrency(t *testing.T) {
 			return notice.String() + "spend: " + currency.Format(2) + "\n"
 		},
 	})
-}
-
-const (
-	graphicsProbe  = "\x1b_Gi=1,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\"
-	graphicsAnswer = "\x1b_Gi=1;OK\x1b\\\x1b[?62;4c"
-)
-
-func answerGraphicsProbes(session *interactiveSession, reply string) {
-	go func() {
-		for asked := 1; session.WaitForCount(graphicsProbe, asked, interactiveDeadline); asked++ {
-			if _, err := session.typing.WriteString(reply); err != nil {
-				return
-			}
-		}
-	}()
 }
 
 func (self *startupRun) sessionTools(t *testing.T) string {

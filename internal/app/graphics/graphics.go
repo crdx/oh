@@ -6,32 +6,24 @@ import (
 	"encoding/base64"
 	"fmt"
 	"image"
-	"io"
 	"os"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
 
 	"golang.org/x/sys/unix"
-	"golang.org/x/term"
-
-	"crdx.org/oh/pkg/ui/tty"
 )
 
 const (
 	openCommand  = "\x1b_G"
 	closeCommand = "\x1b\\"
 
-	Probe            = openCommand + "i=1,s=1,v=1,a=q,t=d,f=24;AAAA" + closeCommand
-	SupportedReply   = openCommand + "i=1;OK" + closeCommand
-	deviceAttempt    = "\x1b[c"
-	probeSuccess     = ";OK"
-	deviceReplyStart = "\x1b[?"
+	Query          = openCommand + "i=1,s=1,v=1,a=q,t=d,f=24;AAAA" + closeCommand
+	SupportedReply = openCommand + "i=1;OK" + closeCommand
+	ReplyPattern   = `\x1b_G[^\x1b]*\x1b\\`
+	supported      = ";OK"
 )
-
-var probeReply = regexp.MustCompile(`\x1b_G[^\x1b]*\x1b\\|\x1b\[\?[0-9;]*c`)
 
 const (
 	placeholder    = "\U0010EEEE"
@@ -44,43 +36,15 @@ const (
 
 var lastImageID atomic.Uint32
 
-func Detect(input *os.File, output *os.File) (int, int, bool) {
-	if !tty.Is(input) || !tty.Is(output) {
-		return 0, 0, false
-	}
-
-	if !isSupported(input, output) {
-		return 0, 0, false
-	}
-
-	cellWidth, cellHeight := ReadCellSize(output)
-
-	return cellWidth, cellHeight, true
-}
-
-func isSupported(input *os.File, output *os.File) bool {
-	terminalState, err := term.MakeRaw(int(input.Fd()))
-	if err != nil {
-		return false
-	}
-	defer func() { _ = term.Restore(int(input.Fd()), terminalState) }()
-
-	if _, err := io.WriteString(output, Probe+deviceAttempt); err != nil {
-		return false
-	}
-
-	replies := tty.ReadReplies(input, probeReply, hasDeviceReplied)
-
-	return slices.ContainsFunc(replies, func(reply string) bool { return strings.Contains(reply, probeSuccess) })
-}
-
-func hasDeviceReplied(replies []string) bool {
-	return slices.ContainsFunc(replies, func(reply string) bool { return strings.HasPrefix(reply, deviceReplyStart) })
+func IsSupported(replies []string) bool {
+	return slices.ContainsFunc(replies, func(reply string) bool {
+		return strings.HasPrefix(reply, openCommand) && strings.Contains(reply, supported)
+	})
 }
 
 func ReadCellSize(output *os.File) (int, int) {
 	size, err := unix.IoctlGetWinsize(int(output.Fd()), unix.TIOCGWINSZ)
-	if err != nil || size.Xpixel == 0 || size.Ypixel == 0 || size.Col == 0 || size.Row == 0 {
+	if err != nil || size.Col == 0 || size.Row == 0 || size.Xpixel < size.Col || size.Ypixel < size.Row {
 		return defaultCellWidth, defaultCellHeight
 	}
 

@@ -164,7 +164,7 @@ func TestAPlacementNamesItsPictureInItsColour(t *testing.T) {
 	}
 }
 
-func TestSomethingThatIsNotATerminalDrawsNoPictures(t *testing.T) {
+func TestSomethingThatIsNotATerminalHasTheDefaultCellSize(t *testing.T) {
 	reader, writer, err := os.Pipe()
 	if err != nil {
 		t.Fatal(err)
@@ -174,10 +174,6 @@ func TestSomethingThatIsNotATerminalDrawsNoPictures(t *testing.T) {
 		_ = reader.Close()
 		_ = writer.Close()
 	}()
-
-	if _, _, hasGraphics := Detect(reader, writer); hasGraphics {
-		t.Error("expected a pipe to support no graphics")
-	}
 
 	cellWidth, cellHeight := ReadCellSize(writer)
 	if cellWidth != defaultCellWidth || cellHeight != defaultCellHeight {

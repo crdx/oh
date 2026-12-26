@@ -45,7 +45,6 @@ import (
 	"crdx.org/oh/pkg/toolbox/title"
 
 	"crdx.org/oh/internal/app/backend"
-	"crdx.org/oh/internal/app/background"
 	"crdx.org/oh/internal/app/bar"
 	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/caps"
@@ -88,7 +87,6 @@ import (
 	"crdx.org/oh/internal/app/stash"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/terminal"
-	"crdx.org/oh/internal/app/textsizing"
 	"crdx.org/oh/internal/app/toolset"
 	"crdx.org/oh/internal/app/trigger"
 	"crdx.org/oh/internal/app/usage"
@@ -195,10 +193,16 @@ func Inhabit() {
 		}
 	}
 	inputArgs := cli.Bind()
+	detectFeatures := sync.OnceValue(func() terminal.Features {
+		keyboard, releaseKeyboard := tty.OpenKeyboard(os.Stdin)
+		defer releaseKeyboard()
+
+		return terminal.DetectFeatures(keyboard, os.Stdout)
+	})
 	shouldReplaceConversation := false
 	for {
 		transition := cycle.Transition{}
-		err := run(&transition, inputArgs, shouldReplaceConversation)
+		err := run(&transition, inputArgs, detectFeatures, shouldReplaceConversation)
 		if err != nil {
 			if interruption, isSignal := errors.AsType[terminationSignalError](err); isSignal {
 				tty.Reraise(interruption.signal)
@@ -628,6 +632,7 @@ func applySimulationOptions(options *cli.Options) {
 func run(
 	requestedTransition *cycle.Transition,
 	inputArgs *cli.Input,
+	detectFeatures func() terminal.Features,
 	shouldReplaceConversation bool,
 ) error {
 	timing := startup.NewTiming()
@@ -644,7 +649,6 @@ func run(
 	defer releaseKeyboard()
 
 	alternateScreen := menu.NewAlternateScreen(os.Stdout)
-	textSizingSupported := sync.OnceValue(func() bool { return textsizing.Detect(keyboard, os.Stdout) })
 
 	notices := io.Writer(os.Stdout)
 	var preparationNotices strings.Builder
@@ -670,11 +674,8 @@ func run(
 		return nil
 	}
 
-	if !shouldReplaceConversation && style.IsColourEnabled() {
-		if terminalBackground, isKnown := background.Detect(keyboard, os.Stdout); isKnown {
-			style.ReportBackground(terminalBackground)
-		}
-	}
+	terminalFeatures := detectFeatures()
+	style.ReportBackground(terminalFeatures.Background)
 
 	if inputArgs.Login {
 		err := onboarding.Login(inputArgs.Provider, keyboard, os.Stdout)
@@ -691,7 +692,7 @@ func run(
 	}
 
 	if inputArgs.Usage {
-		return usage.Show(ctx, os.Stdout, usage.Options{JSON: inputArgs.JSON})
+		return usage.Show(ctx, os.Stdout, usage.Options{JSON: inputArgs.JSON, HasGraphics: terminalFeatures.HasGraphics})
 	}
 
 	if inputArgs.List {
@@ -724,7 +725,6 @@ func run(
 	workspaceDir := workspace.GetDir()
 
 	if inputArgs.IsSessionPicker {
-		textSizingSupported()
 		var chosenSession string
 		timing.Wait(func() {
 			chosenSession, err = sessions.Choose(sessionsDir, workspace, keyboard, alternateScreen)
@@ -839,8 +839,6 @@ func run(
 	pickModel := func() (model.Selection, error) {
 		if inputArgs.IsPrinting {
 			defer alternateScreen.Close()
-		} else {
-			textSizingSupported()
 		}
 		var chosenModel model.Selection
 		var err error
@@ -1243,7 +1241,7 @@ func run(
 	if args.IsPrinting {
 		screen.AppendOnly()
 	} else {
-		screen.SetTextSizingSupported(textSizingSupported())
+		screen.SetTextSizingSupported(terminalFeatures.HasTextSizing)
 	}
 
 	var app *App
@@ -1666,8 +1664,8 @@ func run(
 		app.watchStalls = stallWatchdog.Begin
 	}
 
-	cellWidth, cellHeight, hasGraphics := graphics.Detect(keyboard, os.Stdout)
-	if hasGraphics {
+	if terminalFeatures.HasGraphics {
+		cellWidth, cellHeight := graphics.ReadCellSize(os.Stdout)
 		app.display.pictures = pictures.Display{
 			ScratchDirectory: resolveShadowedScratch(tmpDir, args.Yolo),
 			CellWidth:        cellWidth,
@@ -1699,7 +1697,7 @@ func run(
 		UsageCachePath:        usageCachePath,
 		UsagePage:             backend.ResolveUsagePage(selection.Provider, endpointURL),
 		UsageIsSelfRefreshing: usageReporter != nil,
-		UsageGauges:           usage.BuildGauges(os.Stdout, cellWidth, cellHeight, hasGraphics),
+		UsageGauges:           usage.BuildGauges(os.Stdout, terminalFeatures.HasGraphics),
 		GetCurrency: func() money.Currency {
 			if app == nil {
 				return currency

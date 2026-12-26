@@ -418,7 +418,7 @@ func drawGauges(t *testing.T) string {
 			repaints: 1,
 		},
 	} {
-		gauges := NewGauges(func() (Graphics, bool) { return drawing, true })
+		gauges := NewGauges(func() Graphics { return drawing })
 
 		drawn.WriteString("=== ")
 		drawn.WriteString(test.name)

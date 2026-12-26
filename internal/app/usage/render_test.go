@@ -187,7 +187,7 @@ func TestADrawnGaugeTakesExactlyTheCellsItWasGiven(t *testing.T) {
 	expected := 40
 	limit := Limit{UsedPercent: 62, ExpectedPercent: &expected}
 
-	gauges := NewGauges(func() (Graphics, bool) { return Graphics{CellWidth: 9, CellHeight: 18}, true })
+	gauges := NewGauges(func() Graphics { return Graphics{CellWidth: 9, CellHeight: 18} })
 
 	drawn := gauges.Draw(limit.UsedPercent, limit.ExpectedPercent, PaceAhead, gaugeWidth)
 
@@ -207,7 +207,7 @@ func TestADrawnRowStillLinesUpWithTheRestOfTheReport(t *testing.T) {
 		Reporter: &scriptedReporter{windows: []agent.UsageWindow{sessionWindow(70), weeklyWindow(20)}},
 	}}, nowAt(collectedAt))
 
-	gauges := NewGauges(func() (Graphics, bool) { return Graphics{CellWidth: 9, CellHeight: 18}, true })
+	gauges := NewGauges(func() Graphics { return Graphics{CellWidth: 9, CellHeight: 18} })
 
 	for _, line := range strings.Split(strings.TrimSuffix(Render(report, collectedAt, gauges), "\n"), "\n")[1:] {
 		if got := width.Of(line); got != width.Of(style.Strip(line)) {
@@ -218,7 +218,7 @@ func TestADrawnRowStillLinesUpWithTheRestOfTheReport(t *testing.T) {
 
 func TestEveryDrawingCarriesThePictureItPlaces(t *testing.T) {
 	expected := 40
-	gauges := NewGauges(func() (Graphics, bool) { return Graphics{CellWidth: 9, CellHeight: 18}, true })
+	gauges := NewGauges(func() Graphics { return Graphics{CellWidth: 9, CellHeight: 18} })
 
 	first := gauges.Draw(62, &expected, PaceAhead, gaugeWidth)
 	second := gauges.Draw(62, &expected, PaceAhead, gaugeWidth)
@@ -242,7 +242,7 @@ func TestEveryDrawingCarriesThePictureItPlaces(t *testing.T) {
 
 func TestOneImageIsHeldForEachGaugeHoweverOftenItIsDrawn(t *testing.T) {
 	expected := 40
-	gauges := NewGauges(func() (Graphics, bool) { return Graphics{CellWidth: 9, CellHeight: 18}, true })
+	gauges := NewGauges(func() Graphics { return Graphics{CellWidth: 9, CellHeight: 18} })
 
 	identifiers := map[string]struct{}{}
 
@@ -264,7 +264,7 @@ func TestOneImageIsHeldForEachGaugeHoweverOftenItIsDrawn(t *testing.T) {
 
 func TestAGaugeIsDrawnAfreshOnceThePaletteChanges(t *testing.T) {
 	expected := 40
-	gauges := NewGauges(func() (Graphics, bool) { return Graphics{CellWidth: 9, CellHeight: 18}, true })
+	gauges := NewGauges(func() Graphics { return Graphics{CellWidth: 9, CellHeight: 18} })
 
 	for name, change := range map[string]func() func(){
 		"another background": func() func() { return style.ReportBackground(style.LightBackground) },
@@ -290,7 +290,7 @@ func TestAGaugeIsDrawnAfreshOnceThePaletteChanges(t *testing.T) {
 }
 
 func TestThePlacementsHeldAreBounded(t *testing.T) {
-	gauges := NewGauges(func() (Graphics, bool) { return Graphics{CellWidth: 9, CellHeight: 18}, true })
+	gauges := NewGauges(func() Graphics { return Graphics{CellWidth: 9, CellHeight: 18} })
 
 	for usedPercent := range mostPlacements + 1 {
 		if drawn := gauges.Draw(usedPercent, nil, PaceEven, gaugeWidth); !strings.Contains(drawn, "a=T") {

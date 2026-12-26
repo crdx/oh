@@ -23,7 +23,7 @@ type Graphics struct {
 	CellHeight int
 }
 
-type Measure func() (Graphics, bool)
+type Measure func() Graphics
 
 type Gauges struct {
 	measure Measure
@@ -36,31 +36,21 @@ func NewGauges(measure Measure) *Gauges {
 	return &Gauges{measure: measure, placements: map[string]string{}}
 }
 
-func BuildTerminalGauges(input *os.File, output *os.File) *Gauges {
-	cellWidth, cellHeight, hasGraphics := graphics.Detect(input, output)
-	return BuildGauges(output, cellWidth, cellHeight, hasGraphics)
-}
-
-func BuildGauges(output *os.File, cellWidth int, cellHeight int, hasGraphics bool) *Gauges {
+func BuildGauges(output *os.File, hasGraphics bool) *Gauges {
 	if !hasGraphics {
 		return NewGauges(nil)
 	}
 
-	return NewGauges(func() (Graphics, bool) {
-		if width, height := graphics.ReadCellSize(output); width > 0 && height > 0 {
-			return Graphics{CellWidth: width, CellHeight: height}, true
-		}
-
-		return Graphics{CellWidth: cellWidth, CellHeight: cellHeight}, true
+	return NewGauges(func() Graphics {
+		cellWidth, cellHeight := graphics.ReadCellSize(output)
+		return Graphics{CellWidth: cellWidth, CellHeight: cellHeight}
 	})
 }
 
 func (self *Gauges) Draw(usedPercent int, expectedPercent *int, pace Pace, cells int) string {
 	if self != nil && self.measure != nil {
-		if drawing, hasGraphics := self.measure(); hasGraphics {
-			if placement, isPlaced := self.place(usedPercent, expectedPercent, pace, cells, drawing); isPlaced {
-				return placement
-			}
+		if placement, isPlaced := self.place(usedPercent, expectedPercent, pace, cells, self.measure()); isPlaced {
+			return placement
 		}
 	}
 

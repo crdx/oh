@@ -21,6 +21,7 @@ import (
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/ptytest"
 	"crdx.org/oh/internal/app/store"
+	"crdx.org/oh/internal/app/terminal"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/sim"
 	"crdx.org/oh/pkg/ui/ansi"
@@ -107,30 +108,22 @@ func TestAConversationChosenFromThePickerResumesWhereItLeftOff(t *testing.T) {
 		t.Fatalf("got %d stored sessions, want one to choose", len(storedSessions))
 	}
 
-	rig.isAnsweringLate = true
 	session := rig.start("-r")
-	session.waitFor(background.Query)
-	session.typeText(rig.backgroundReply + deviceReply)
 	session.waitFor(pickedSessionName(storedSessions[0].Name))
 	session.typeText(pressEnter)
 	session.waitFor("First answer.")
 	answersInPreview := session.Count("First answer.")
 	previewEnd := session.Len()
 	session.typeText(pressEnter)
-	if !session.WaitForCount(graphicsProbe, 1, interactiveDeadline) {
-		t.Fatal("the selected session did not start its terminal probe")
-	}
-	if session.Count(background.Query) != 1 {
+	session.waitForCount("First answer.", answersInPreview+1)
+	session.waitFor(ansi.ShowCursor + ansi.EndFrame)
+	if session.Count(terminal.EndOfFeatureQuery) != 1 {
 		t.Fatal("choosing a session restarted terminal detection")
 	}
-	preparing := session.String()[previewEnd:]
+	preparing, replacement, isFrame := strings.Cut(session.String()[previewEnd:], ansi.BeginFrame)
 	if strings.Contains(preparing, ansi.LeaveAltScreen) || strings.Contains(preparing, ansi.EraseScreen) {
 		t.Fatalf("the preview was removed before startup finished: %q", preparing)
 	}
-	session.typeText(graphicsAnswer)
-	session.waitForCount("First answer.", answersInPreview+1)
-	session.waitFor(ansi.ShowCursor + ansi.EndFrame)
-	_, replacement, isFrame := strings.Cut(session.String()[previewEnd:], ansi.BeginFrame)
 	frame, _, _ := strings.Cut(replacement, ansi.EndFrame)
 	if !isFrame || !strings.Contains(frame, ansi.LeaveAltScreen) || !strings.Contains(frame, ansi.EraseScreen) ||
 		!strings.Contains(frame, "First answer.") || !strings.HasSuffix(frame, ansi.ShowCursor) {
@@ -244,23 +237,16 @@ func TestTheModelPickerStaysVisibleUntilTheSessionIsReady(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			rig := newInteractiveRig(t)
-			rig.graphicsReply = ""
 			session := rig.start(arguments...)
 			session.waitFor(ansi.EnterAltScreen)
 			session.typeAndSettle("/opencode")
 			beforeChoice := session.Len()
 			session.typeText(pressEnter)
-			if !session.WaitForCount(graphicsProbe, 1, interactiveDeadline) {
-				t.Fatal("the chosen model did not start its terminal probe")
-			}
-			opening := session.String()[beforeChoice:]
-			beforeProbe, _, _ := strings.Cut(opening, graphicsProbe)
-			if strings.Contains(beforeProbe, ansi.LeaveAltScreen) {
-				t.Fatalf("the model picker disappeared before startup: %q", opening)
-			}
-			session.typeText(graphicsAnswer)
 			session.waitFor(readyBanner)
-			_, firstFrame, isFramed := strings.Cut(session.String()[beforeChoice:], ansi.BeginFrame)
+			preparing, firstFrame, isFramed := strings.Cut(session.String()[beforeChoice:], ansi.BeginFrame)
+			if strings.Contains(preparing, ansi.LeaveAltScreen) {
+				t.Fatalf("the model picker disappeared before startup: %q", preparing)
+			}
 			frame, _, _ := strings.Cut(firstFrame, ansi.EndFrame)
 			if !isFramed || !strings.Contains(frame, ansi.LeaveAltScreen) || !strings.Contains(frame, readyBanner) ||
 				strings.Contains(frame, ansi.EraseScrollback) || !strings.HasSuffix(frame, ansi.ShowCursor) {
@@ -311,7 +297,7 @@ func TestAModelPickerLeftWithoutAChoiceStartsNothing(t *testing.T) {
 	session.waitFor(ansi.LeaveAltScreen)
 	session.waitToExit()
 	session.requireTerminalModes(pickerModes)
-	if drawn := session.String(); strings.Count(drawn, ansi.LeaveAltScreen) != 1 || strings.Contains(drawn, graphicsProbe) {
+	if drawn := session.String(); strings.Count(drawn, ansi.LeaveAltScreen) != 1 || strings.Contains(drawn, readyBanner) {
 		t.Fatalf("cancelling did not restore the shell and stop startup: %q", drawn)
 	}
 
@@ -338,7 +324,6 @@ type interactiveRig struct {
 	stateDirectory  string
 	environment     []string
 	backgroundReply string
-	graphicsReply   string
 	isAnsweringLate bool
 	columns         int
 }
@@ -390,7 +375,6 @@ func newInteractiveRigAt(t *testing.T, address string) *interactiveRig {
 			backend.EndpointVariable+"="+address,
 			"TERM=xterm-256color",
 		),
-		graphicsReply: deviceReply,
 	}
 }
 
@@ -422,10 +406,7 @@ func (self *interactiveRig) start(arguments ...string) *interactiveSession {
 		}
 	}()
 	if !self.isAnsweringLate {
-		answerBackgroundProbes(session, self.backgroundReply)
-		if self.graphicsReply != "" {
-			answerGraphicsProbes(session, self.graphicsReply)
-		}
+		answerQueries(session, self.backgroundReply+deviceReply)
 	}
 
 	return session
@@ -433,10 +414,10 @@ func (self *interactiveRig) start(arguments ...string) *interactiveSession {
 
 const deviceReply = "\x1b[?62;4c"
 
-func answerBackgroundProbes(session *interactiveSession, backgroundReply string) {
+func answerQueries(session *interactiveSession, reply string) {
 	go func() {
-		for asked := 1; session.WaitForCount(background.Query, asked, interactiveDeadline); asked++ {
-			if _, err := session.typing.WriteString(backgroundReply + deviceReply); err != nil {
+		for asked := 1; session.WaitForCount(terminal.EndOfFeatureQuery, asked, interactiveDeadline); asked++ {
+			if _, err := session.typing.WriteString(reply); err != nil {
 				return
 			}
 		}
@@ -619,14 +600,14 @@ func (self *interactiveSession) screen() []string {
 	return playScreenOfSize(self.t, drawn, cmp.Or(self.columns, interactiveColumns), interactiveRows).text()
 }
 
-func TestStartingASessionAsksTheTerminalAboutGraphicsOnce(t *testing.T) {
+func TestStartingASessionAsksTheTerminalWhatItCanDoOnce(t *testing.T) {
 	rig := newInteractiveRig(t)
 
 	session := rig.start("--yolo", "-m", "opencode-go/fake")
 	session.waitFor(readyBanner)
 
-	if asked := session.Count(graphicsProbe); asked != 1 {
-		t.Errorf("startup asked the terminal about graphics %d times, want once", asked)
+	if asked := session.Count(terminal.EndOfFeatureQuery); asked != 1 {
+		t.Errorf("startup asked the terminal what it can do %d times, want once", asked)
 	}
 
 	session.quit()
@@ -817,14 +798,7 @@ func TestSwitchingSessionsKeepsTheOldViewUntilTheNextFrame(t *testing.T) {
 			const firstAnswer = "The first session answered."
 			const nextAnswer = "The next session answered."
 			rig := newInteractiveRig(t, firstAnswer, nextAnswer)
-			rig.isAnsweringLate = true
 			session := rig.start("--yolo", "-m", "opencode-go/fake", "first question")
-			session.waitFor(background.Query)
-			session.typeText(rig.backgroundReply + deviceReply)
-			if !session.WaitForCount(graphicsProbe, 1, interactiveDeadline) {
-				t.Fatal("the first session did not start its terminal probe")
-			}
-			session.typeText(graphicsAnswer)
 			session.waitFor(firstAnswer)
 			stored := rig.storedSessions()
 			if len(stored) != 1 {
@@ -834,18 +808,11 @@ func TestSwitchingSessionsKeepsTheOldViewUntilTheNextFrame(t *testing.T) {
 
 			beforeTransition := session.Len()
 			session.typeText(command + " -m opencode-go/fake -t read" + pressEnter)
-			if !session.WaitForCount(graphicsProbe, 2, interactiveDeadline) {
-				t.Fatal("the replacement session did not start its terminal probe")
-			}
-			if session.Count(background.Query) != 1 {
-				t.Fatal("switching sessions restarted terminal detection")
-			}
-			if preparing := session.String()[beforeTransition:]; strings.Contains(preparing, ansi.EraseScreen) {
-				t.Fatalf("the old view was cleared before the new session was ready: %q", preparing)
-			}
-			session.typeText(graphicsAnswer)
 			if !session.WaitForCount(readyBanner, 2, interactiveDeadline) {
 				t.Fatal("the new session did not draw its banner")
+			}
+			if session.Count(terminal.EndOfFeatureQuery) != 1 {
+				t.Fatal("switching sessions restarted terminal detection")
 			}
 			session.waitFor(ansi.EraseScreen)
 			beforeClear, fromClear, _ := strings.Cut(session.String()[beforeTransition:], ansi.EraseScreen)

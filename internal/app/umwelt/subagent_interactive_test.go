@@ -80,7 +80,6 @@ func newRespondingRig(t *testing.T, respond sim.Responder) (*interactiveRig, *si
 			backend.EndpointVariable+"="+endpoint.ListAddresses(server.URL)[sim.Completions],
 			"TERM=xterm-256color",
 		),
-		graphicsReply: deviceReply,
 	}
 	writeRigConfig(t, rig, listedSubagentModel)
 	return rig, endpoint

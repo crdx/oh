@@ -21,7 +21,8 @@ type Source struct {
 }
 
 type Options struct {
-	JSON bool
+	JSON        bool
+	HasGraphics bool
 }
 
 type result struct {

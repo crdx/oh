@@ -214,7 +214,7 @@ func drawEachCase(t *testing.T, isPlain bool, page string) string {
 
 		gauges := usage.NewGauges(nil)
 		if test.hasImages {
-			gauges = usage.NewGauges(func() (usage.Graphics, bool) { return usage.Graphics{CellWidth: 9, CellHeight: 18}, true })
+			gauges = usage.NewGauges(func() usage.Graphics { return usage.Graphics{CellWidth: 9, CellHeight: 18} })
 		}
 
 		segment := &state{
