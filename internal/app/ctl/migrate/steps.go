@@ -56,7 +56,7 @@ var steps = map[int]step{
 	25: {migrateLine: replaceOldKinds},
 	26: {migrateJournal: addCallsToTasks},
 	27: {migrateLine: startsForgetTheIntentsOfTheirSubagents},
-	28: {migrateLine: replaceHostNetworkKindWithProxy},
+	28: {migrateLine: replaceHostNetworkWithProxy},
 }
 
 var legacyGrantAccess = map[string]string{
@@ -229,15 +229,6 @@ func forwardKindsReplaceExposeKinds(line map[string]json.RawMessage) error {
 			setHistoricalString(event, "render", forwardListSubject)
 		}
 
-		return nil
-	})
-}
-
-func replaceHostNetworkKindWithProxy(line map[string]json.RawMessage) error {
-	return with(line, func(event map[string]json.RawMessage) error {
-		if kind, _ := parseHistoricalString(event["rendering_kind"]); kind == "bash_host_network" {
-			setHistoricalString(event, "rendering_kind", "bash_proxy")
-		}
 		return nil
 	})
 }

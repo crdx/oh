@@ -2370,3 +2370,70 @@ func TestFormatTwentyEightMigrationRendersHostNetworkCallsAsProxyCalls(t *testin
 		t.Errorf("got %q, want %q", kinds, want)
 	}
 }
+
+func TestFormatTwentyEightMigrationOffersTheProxyToASessionsFrozenBash(t *testing.T) {
+	definitions := `[{"name":"bash","description":"run a shell command","revision":"1","parameters":[` +
+		`{"name":"command","type":"string","description":"the command line","values":["host"]},` +
+		`{"name":"network","type":"string","description":"%s","values":["loopback","%s"],"optional":true}]},` +
+		`{"name":"scan","description":"scan","revision":"1","parameters":[{"name":"network","type":"string","description":"where","values":["host"]}]}]`
+	head := `{"kind":"head","time":"2026-08-01T00:00:00Z","version":28,"id":"%s","name":"%s","meta":{"model":"m","tool_definitions":` +
+		fmt.Sprintf(definitions, "loopback or host (the user's)", "host") + `}}`
+	directory, name := storeJournal(t, fmt.Sprintf(head, "one", "tame-impala"))
+	childrenDirectory := storeChild(t, directory, name, "tame-otter", fmt.Sprintf(head, "two", "tame-otter"))
+
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
+		t.Fatal(err)
+	}
+
+	var want []store.ToolDefinition
+	proxyDescription := "the network to run on: loopback (default, the sandbox's own) or proxy (loopback plus a proxy out to the allowed hosts)"
+	if err := json.Unmarshal(fmt.Appendf(nil, definitions, proxyDescription, "proxy"), &want); err != nil {
+		t.Fatal(err)
+	}
+	for _, journal := range []struct{ directory, name string }{{directory, name}, {childrenDirectory, "tame-otter"}} {
+		var meta store.Meta
+		if err := json.Unmarshal(journalLines(t, journal.directory, journal.name)[0]["meta"], &meta); err != nil {
+			t.Fatal(err)
+		}
+		if meta.Model != "m" || !reflect.DeepEqual(meta.ToolDefinitions, want) {
+			t.Errorf("%s: got %+v, want %+v", journal.name, meta.ToolDefinitions, want)
+		}
+	}
+}
+
+func TestFormatTwentyEightMigrationGivesTheProxyToRecordedHostNetworkCalls(t *testing.T) {
+	const host = `{"command":"echo '{\\"network\\":\\"host\\"}' && true","network": "host"}`
+	const proxy = `{"command":"echo '{\\"network\\":\\"host\\"}' && true","network": "proxy"}`
+	request := func(name string, arguments string) string {
+		return fmt.Sprintf(`{"kind":"event","event":{"kind":"tool_call_request","name":%q,"arguments":%q}}`, name, arguments)
+	}
+	listing := func(arguments string) string {
+		return fmt.Sprintf(`{"kind":"event","event":{"kind":"task_listing","state":[`+
+			`{"id":"serve","tool_name":"bash","invocation":{"arguments":%[1]q},"output":"{\"network\":\"host\"}","previous":[{"run":1,"invocation":{"arguments":%[1]q}},{"run":2}]},`+
+			`{"id":"scan","tool_name":"scan","invocation":{"arguments":%[2]q}}]}}`, arguments, host)
+	}
+	directory, name := storeJournal(t,
+		`{"kind":"head","time":"2026-08-01T00:00:00Z","version":28,"id":"one","name":"tame-impala","meta":{"model":"m"}}`,
+		request("bash", host), request("scan", host), request("bash", `{"network":"host`), listing(host),
+	)
+	if _, err := migrate.MigrateSession(options(directory), name); err != nil {
+		t.Fatal(err)
+	}
+
+	migratedLines := journalLines(t, directory, name)[1:]
+	for index, want := range []string{
+		request("bash", proxy), request("scan", host), request("bash", `{"network":"host`), listing(proxy),
+	} {
+		var got any
+		var wanted map[string]any
+		if err := json.Unmarshal(migratedLines[index]["event"], &got); err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal([]byte(want), &wanted); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, wanted["event"]) {
+			t.Errorf("line %d: got %v, want %v", index+1, got, wanted["event"])
+		}
+	}
+}
