@@ -1,7 +1,7 @@
 \e[38;2;129;162;190mCommands\e[0m
   /!        \e[38;2;150;152;150m<command>\e[0m
   /conf
-  /copy     \e[38;2;150;152;150m{last-message|session-chat|session-id|session-name|system-prompt|<target>}\e[0m
+  /copy     \e[38;2;150;152;150m{last-message | session-chat | session-id | session-name | system-prompt | <target>}\e[0m
   /ctx
   /edit     \e[38;2;150;152;150m<target>\e[0m
   /info

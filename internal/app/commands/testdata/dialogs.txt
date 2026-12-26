@@ -17,11 +17,11 @@
        │ Commands                                            █│
        │   /!        <command>                               ░│
        │   /conf                                             ░│
-       │   /copy     {last-message|session-chat|session-id|s ░│
-       │             ession-name|system-prompt|<target>}     ░│
+       │   /copy     {last-message | session-chat |          ░│
+       │             session-id | session-name |             ░│
+       │             system-prompt | <target>}               ░│
        │   /ctx                                              ░│
        │   /edit     <target>                                ░│
-       │   /info                                             ░│
        ╰──────────────────────────────────────────────────────╯
 
 === /grants ===

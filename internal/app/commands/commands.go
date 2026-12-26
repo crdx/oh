@@ -282,13 +282,13 @@ func summariseTargets(argumentNames []string, targetNames []string) string {
 	}
 
 	if len(argumentNames)-len(others) < len(targetNames) {
-		return "{" + strings.Join(argumentNames, "|") + "}"
+		return "{" + strings.Join(argumentNames, " | ") + "}"
 	}
 	if len(others) == 0 {
 		return targetPlaceholder
 	}
 
-	return "{" + strings.Join(append(others, targetPlaceholder), "|") + "}"
+	return "{" + strings.Join(append(others, targetPlaceholder), " | ") + "}"
 }
 
 func copyTargets(environment commandEnvironment, targets map[string]commandTarget) map[string]commandTarget {

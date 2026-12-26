@@ -50,8 +50,8 @@
          │ Commands                                                                  █│
          │   /!        <command>                                                     ░│
          │   /conf                                                                   ░│
-         │   /copy     {last-message|session-chat|session-id|session-name|system-pro ░│
-         │             mpt|<target>}                                                 ░│
+         │   /copy     {last-message | session-chat | session-id | session-name |    ░│
+         │             system-prompt | <target>}                                     ░│
          │   /ctx                                                                    ░│
          ╰────────────────────────────────────────────────────────────────────────────╯
 --- page down / 96 columns ---
@@ -65,12 +65,12 @@
          ╰────────────────────────────────────────────────────────────────────────────╯
 --- narrower / 52 columns ---
      ╭── Help ────────────────────────────────╮
-     │   /ctx                                █│
+     │             system-prompt | <target>} █│
+     │   /ctx                                ░│
      │   /edit     <target>                  ░│
      │   /info                               ░│
      │   /open     <target>                  ░│
      │   /new      [-m <model>] [-c <flags>] ░│
-     │             [-t <tool>]... [--yolo]   ░│
      ╰────────────────────────────────────────╯
 --- end / 52 columns ---
      ╭── Help ────────────────────────────────╮
@@ -86,9 +86,9 @@
      │ Commands                              █│
      │   /!        <command>                 ░│
      │   /conf                               ░│
-     │   /copy     {last-message|session-cha ░│
-     │             t|session-id|session-name ░│
-     │             |system-prompt|<target>}  ░│
+     │   /copy     {last-message |           ░│
+     │             session-chat | session-id ░│
+     │             | session-name |          ░│
      ╰────────────────────────────────────────╯
 === /grants ===
 --- open / 96 columns ---
