@@ -123,6 +123,7 @@ import (
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/internal/money"
+	"crdx.org/oh/internal/question"
 	"crdx.org/oh/internal/req"
 	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/sandbox/testexec"
@@ -1110,7 +1111,7 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextP
 		self.approvals.Broker = broker
 		ctx := t.Context()
 		if isBatched {
-			ctx = waiting.WithBatch(ctx)
+			ctx = question.WithRounds(ctx)
 		}
 
 		firstResult := make(chan error, 1)

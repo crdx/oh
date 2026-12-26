@@ -13,7 +13,7 @@ import (
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/permission"
 	"crdx.org/oh/internal/idle"
-	"crdx.org/oh/internal/waiting"
+	"crdx.org/oh/internal/question"
 	"crdx.org/oh/pkg/ui/key"
 )
 
@@ -106,7 +106,7 @@ func pausedBatchStream(t *testing.T, isBatched bool) string {
 		self.approvals.Broker = broker
 		ctx := t.Context()
 		if isBatched {
-			ctx = waiting.WithBatch(ctx)
+			ctx = question.WithRounds(ctx)
 		}
 
 		firstResult := make(chan error, 1)

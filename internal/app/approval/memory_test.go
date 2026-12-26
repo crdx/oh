@@ -8,7 +8,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"crdx.org/oh/internal/waiting"
+	"crdx.org/oh/internal/question"
 	"crdx.org/oh/pkg/tool"
 )
 
@@ -320,7 +320,7 @@ func TestALapseAbandonsTheRestOfItsBatch(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		broker := NewBroker()
 		t.Cleanup(broker.Open())
-		batchContext := waiting.WithBatch(t.Context())
+		batchContext := question.WithRounds(t.Context())
 		var results []<-chan error
 		for _, key := range []string{"commit", "fetch", "commit"} {
 			results = append(results, startApproval(batchContext, broker, key))
@@ -352,6 +352,30 @@ func TestALapseAbandonsTheRestOfItsBatch(t *testing.T) {
 		current.Choose(Allow)
 		if err := <-outsider; err != nil {
 			t.Fatal(err)
+		}
+	})
+}
+
+func TestARequestRaisedAfterItsBatchLapsedIsAskedAfresh(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		broker := NewBroker()
+		t.Cleanup(broker.Open())
+		batchContext := question.WithRounds(t.Context())
+		for range 2 {
+			unanswered := startApproval(batchContext, broker, "proxy")
+			synctest.Wait()
+			if current := broker.GetCurrent(); current == nil {
+				t.Fatal("the request was refused without being asked")
+			}
+			time.Sleep(time.Minute)
+			requireRefusal(t, <-unanswered, lapsedAfterMinute)
+		}
+
+		answered := startApproval(batchContext, broker, "proxy")
+		synctest.Wait()
+		broker.GetCurrent().Choose(Allow)
+		if err := <-answered; err != nil {
+			t.Errorf("got %v, want the later request allowed", err)
 		}
 	})
 }

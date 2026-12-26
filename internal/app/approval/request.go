@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"crdx.org/oh/internal/waiting"
+	"crdx.org/oh/internal/question"
 )
 
 const (
@@ -27,7 +27,7 @@ type Request struct {
 	Prompt        Prompt
 	cancellation  <-chan struct{}
 	deadline      time.Time
-	batch         *waiting.Batch
+	round         *question.Round
 	presence      Presence
 	lapseMutex    sync.Mutex
 	lapseLeft     time.Duration
@@ -48,7 +48,7 @@ func newRequest(ctx context.Context, prompt Prompt, timeout time.Duration, prese
 		Prompt:        prompt,
 		cancellation:  ctx.Done(),
 		deadline:      deadline,
-		batch:         waiting.BatchOf(ctx),
+		round:         question.JoinRound(ctx),
 		presence:      presence,
 		lapseLeft:     timeout,
 		currentSignal: make(chan struct{}),

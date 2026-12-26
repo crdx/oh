@@ -141,7 +141,7 @@ func (self *Broker) enqueue(ctx context.Context, request *Request) (Choice, erro
 		return Deny, tool.BuildRefusal(unavailable)
 	}
 	select {
-	case <-request.batch.GetLapsed():
+	case <-request.round.End:
 		self.mutex.Unlock()
 		return Deny, context.DeadlineExceeded
 	default:
@@ -158,26 +158,22 @@ func (self *Broker) enqueue(ctx context.Context, request *Request) (Choice, erro
 	case <-request.currentSignal:
 		choice, err := request.waitForAnswer(ctx)
 		if errors.Is(err, context.DeadlineExceeded) {
-			self.lapseBatch(request)
+			self.lapseRound(request)
 		}
 		return choice, err
-	case <-request.batch.GetLapsed():
+	case <-request.round.End:
 		return Deny, context.DeadlineExceeded
 	case <-ctx.Done():
 		return Deny, ctx.Err()
 	}
 }
 
-func (self *Broker) lapseBatch(request *Request) {
-	if request.batch == nil {
-		return
-	}
-
+func (self *Broker) lapseRound(request *Request) {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	request.batch.Lapse()
+	request.round.Lapse()
 	self.requests = slices.DeleteFunc(self.requests, func(other *Request) bool {
-		return other != request && other.batch == request.batch
+		return other != request && other.round == request.round
 	})
 }
 
