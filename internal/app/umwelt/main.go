@@ -962,11 +962,11 @@ func run(
 	defer func() { _ = workspace.Close() }()
 
 	isScene := os.Getenv(scene.Variable) != ""
-	if !args.Yolo && !isScene {
-		if err := shell.RequireSandbox(ctx); err != nil {
-			return err
-		}
+	sandboxRunner, keeperProcess, closeKeeper, err := openRunner(ctx, args.Yolo, isScene)
+	if err != nil {
+		return err
 	}
+	defer closeKeeper()
 
 	homeDir := location.GetShellHomeDir()
 	if homeDir == "" {
@@ -1125,15 +1125,6 @@ func run(
 			return err
 		}
 		args.Message = startup.JoinPrompt(initialFilesMessage, args.Message)
-	}
-
-	sandboxRunner, keeperProcess, closeKeeper, keeperRefusal := openRunner(ctx, args.Yolo, isScene)
-	defer closeKeeper()
-
-	if keeperRefusal != nil {
-		_, _ = fmt.Fprintln(notices, style.Change(
-			"inter-command networking is unavailable: "+keeperRefusal.Error(),
-		))
 	}
 
 	currentConditions := conditions.Probe(args.Yolo, !args.IsPrinting)
@@ -1313,7 +1304,7 @@ func run(
 			return approvals.Ask(ctx, permissions.GetNetwork(), approval.ForDestination(command, intent, host, port))
 		})
 		if err != nil {
-			_, _ = fmt.Fprintln(notices, style.Change("the network proxy is unavailable: "+err.Error()))
+			return shell.WrapSandboxRefusal(err)
 		}
 	}
 	shellTool := state.buildShell(admit, sandboxRunner)
@@ -1865,9 +1856,13 @@ func openRunner(
 		return runner, nil, func() {}, nil
 	}
 
+	if err := sandbox.CheckAvailable(); err != nil {
+		return nil, nil, nil, shell.WrapSandboxRefusal(err)
+	}
+
 	keeperProcess, err := keeper.Open(ctx)
 	if err != nil {
-		return sandbox.Direct(), nil, func() {}, err
+		return nil, nil, nil, shell.WrapSandboxRefusal(err)
 	}
 
 	runner := sandbox.ViaKeeper(keeperProcess)

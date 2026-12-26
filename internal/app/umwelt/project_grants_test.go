@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"crdx.org/oh/internal/app/shell"
+	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/internal/sim"
 )
 
 func TestAProjectReceivesTheGrantsApprovedForIt(t *testing.T) {
-	if err := shell.RequireSandbox(t.Context()); err != nil {
+	if err := sandbox.CheckAvailable(); err != nil {
 		t.Skip(err)
 	}
 

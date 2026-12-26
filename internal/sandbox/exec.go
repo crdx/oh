@@ -27,38 +27,23 @@ const (
 	envPolicy    = "IO_SANDBOX_POLICY"
 	envCommand   = "IO_SANDBOX_COMMAND"
 	envArguments = "IO_SANDBOX_ARGUMENTS"
-	envProbe     = "IO_SANDBOX_PROBE"
 )
 
 const (
 	executable  = "/proc/self/exe"
 	shell       = "/bin/bash"
 	commandName = "oh (command)"
-	probeName   = "oh (probe)"
 )
 
 var ErrNoShell = errors.New("commands require " + shell + "; please install bash")
 
 const (
-	notice         = "sandbox: "
-	notStarted     = 125
-	probeSucceeded = "sandbox probe succeeded"
+	notice     = "sandbox: "
+	notStarted = 125
 )
 
 func Init() {
 	keeper.Init()
-
-	if os.Getenv(envProbe) != "" {
-		if err := applyNetwork(); err != nil {
-			fmt.Fprint(os.Stderr, notice, err, "\n")
-			os.Exit(notStarted)
-		}
-
-		if _, err := fmt.Fprintln(os.Stdout, probeSucceeded); err != nil {
-			os.Exit(notStarted)
-		}
-		os.Exit(0)
-	}
 
 	encodedPolicy := os.Getenv(envPolicy)
 	if encodedPolicy == "" {
@@ -221,14 +206,14 @@ func collect(child *exec.Cmd) keeper.Status {
 	return status
 }
 
-func validate(ctx context.Context, policy Policy) error {
+func validate(policy Policy) error {
 	if err := requireShell(shell); err != nil {
 		return err
 	}
-	return validatePolicy(ctx, policy)
+	return validatePolicy(policy)
 }
 
-func validatePolicy(ctx context.Context, policy Policy) error {
+func validatePolicy(policy Policy) error {
 	if err := policy.checkSane(); err != nil {
 		return err
 	}
@@ -243,7 +228,7 @@ func validatePolicy(ctx context.Context, policy Policy) error {
 		)
 	}
 
-	return CheckSupported(ctx)
+	return CheckAvailable()
 }
 
 func buildStoppedResult(ctx context.Context, policy Policy, result Result, startedAt time.Time) (Result, error) {

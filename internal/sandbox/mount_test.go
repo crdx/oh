@@ -1,7 +1,6 @@
 package sandbox
 
 import (
-	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -11,47 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"crdx.org/oh/internal/util/pathutil"
-
 	"golang.org/x/sys/unix"
 )
-
-func TestTheNamespaceProbeCannotRunTestsIfInitIsMissing(t *testing.T) {
-	probe := buildNamespaceProbeCommand(t.Context())
-
-	if !slices.Contains(probe.Args, "-test.run=^$") {
-		t.Errorf("the namespace probe could recursively run tests: %v", probe.Args)
-	}
-	if !slices.Contains(probe.Env, envProbe+"=1") {
-		t.Errorf("the namespace probe does not ask Init to handle it: %v", probe.Env)
-	}
-}
-
-func TestTheProbeIsBelievedWhereItsChildSaysMoreThanTheNotice(t *testing.T) {
-	coverageWarning := "warning: GOCOVERDIR not set, no coverage data emitted"
-
-	for name, output := range map[string]string{
-		"a warning after the notice":  probeSucceeded + "\n" + coverageWarning + "\n",
-		"a warning before the notice": coverageWarning + "\n" + probeSucceeded + "\n",
-		"the notice alone":            probeSucceeded + "\n",
-		"the notice behind a prefix":  notice + probeSucceeded + "\n",
-	} {
-		if !saysProbeSucceeded([]byte(output)) {
-			t.Errorf("%s was not read as a probe that succeeded: %q", name, output)
-		}
-	}
-
-	for name, output := range map[string]string{
-		"nothing at all":       "",
-		"a warning alone":      coverageWarning + "\n",
-		"a refusal":            notice + "could not bring up the loopback interface\n",
-		"the notice cut short": "sandbox probe\n",
-	} {
-		if saysProbeSucceeded([]byte(output)) {
-			t.Errorf("%s was read as a probe that succeeded: %q", name, output)
-		}
-	}
-}
 
 func TestEveryCommandGetsAMountNamespace(t *testing.T) {
 	if buildNamespaceAttributes().Cloneflags&syscall.CLONE_NEWNS == 0 {
@@ -151,68 +111,6 @@ func TestEveryCommandMapsTheCallerToRoot(t *testing.T) {
 	if len(attributes.GidMappings) != 1 || attributes.GidMappings[0].HostID != os.Getgid() {
 		t.Errorf("got %v, want the caller's group mapped to root of the namespace", attributes.GidMappings)
 	}
-}
-
-func TestTheNamespaceProbeIsRememberedOnlyOnceItHasSucceeded(t *testing.T) {
-	namespacesProbed.Store(false)
-	t.Cleanup(func() { namespacesProbed.Store(false) })
-
-	err := checkNamespaces(t.Context())
-
-	if wasProbed := namespacesProbed.Load(); wasProbed != (err == nil) {
-		t.Errorf("got probe error %v with remembered=%t, want the two to agree", err, wasProbed)
-	}
-
-	if err != nil {
-		return
-	}
-
-	if again := checkNamespaces(t.Context()); again != nil {
-		t.Errorf("got %v from a remembered probe, want it answered without probing again", again)
-	}
-}
-
-func TestAFailedNamespaceProbeIsNotRemembered(t *testing.T) {
-	namespacesProbed.Store(false)
-	t.Cleanup(func() { namespacesProbed.Store(false) })
-
-	stopped, cancel := context.WithCancel(t.Context())
-	cancel()
-
-	if err := checkNamespaces(stopped); err == nil {
-		t.Fatal("expected a probe that could not run to fail")
-	}
-
-	if namespacesProbed.Load() {
-		t.Error("a failed probe was remembered, so the machine would never be asked again")
-	}
-}
-
-func TestARememberedProbeStillLeavesTheNamespacesToRefuseTheCommand(t *testing.T) {
-	if probeNamespaces(t.Context()) == nil {
-		t.Skip("this machine can map a namespace, so nothing here can refuse the spawn")
-	}
-
-	namespacesProbed.Store(true)
-	t.Cleanup(func() { namespacesProbed.Store(false) })
-
-	if err := checkNamespaces(t.Context()); err != nil {
-		t.Fatalf("expected the remembered probe to answer, got %v", err)
-	}
-
-	directory := t.TempDir()
-	policy := Policy{Write: []string{directory}, Env: []string{"PATH"}}
-
-	_, err := Direct().Run(t.Context(), directory, "echo escaped > escaped.txt", policy)
-	if err == nil {
-		t.Fatal("a command ran while the machine could not give it any namespaces")
-	}
-
-	if pathutil.Exists(filepath.Join(directory, "escaped.txt")) {
-		t.Error("the command ran outside a namespace")
-	}
-
-	t.Logf("refused without the probe: %v", err)
 }
 
 func TestADeniedPathThatVanishedBeforeMountingRefusesTheCommand(t *testing.T) {

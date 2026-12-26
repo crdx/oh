@@ -8,7 +8,6 @@ const (
 	requestForwardDial = "dial"
 	requestListen      = "listen"
 
-	replyReady      = "ready"
 	replySpawned    = "spawned"
 	replyRefused    = "refused"
 	replyFinished   = "finished"

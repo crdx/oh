@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"crdx.org/oh/pkg/sandbox"
@@ -23,6 +24,16 @@ func TestDirectRefusesAnUnconfinedPolicy(t *testing.T) {
 
 	if _, err := sandbox.Direct().Start(t.Context(), directory, "true", policy, &bytes.Buffer{}); err == nil {
 		t.Fatal("Direct started an unconfined command")
+	}
+}
+
+func TestDirectRefusesAnExecutableThatDidNotInitialiseTheSandbox(t *testing.T) {
+	directory := t.TempDir()
+	policy := sandbox.Policy{Write: []string{directory}}
+
+	_, err := sandbox.Direct().Run(t.Context(), directory, "true", policy)
+	if err == nil || !strings.Contains(err.Error(), "did not initialise the sandbox") {
+		t.Fatalf("got %v, want a refusal before anything starts", err)
 	}
 }
 

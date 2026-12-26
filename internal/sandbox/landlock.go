@@ -1,7 +1,6 @@
 package sandbox
 
 import (
-	"context"
 	"fmt"
 	"slices"
 	"unsafe"
@@ -200,12 +199,4 @@ func CheckAvailable() error {
 func AreUnixSocketsReachable() bool {
 	version, err := readLandlockVersion()
 	return err == nil && version >= unixSocketsABI
-}
-
-func CheckSupported(ctx context.Context) error {
-	if err := CheckAvailable(); err != nil {
-		return err
-	}
-
-	return checkNamespaces(ctx)
 }

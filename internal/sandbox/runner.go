@@ -84,7 +84,7 @@ func (self runner) Start(
 	}
 
 	var err error
-	policy, err = preparePolicy(ctx, policy, true)
+	policy, err = preparePolicy(policy, true)
 	if err != nil {
 		return nil, err
 	}
@@ -229,23 +229,17 @@ func spawnAlone(
 	environment []string,
 	output Output,
 ) (process, error) {
-	return spawnStub(ctx, directory, environment, output, buildNamespaceAttributes())
-}
+	if err := keeper.RequireInit(); err != nil {
+		return nil, err
+	}
 
-func spawnStub(
-	ctx context.Context,
-	directory string,
-	environment []string,
-	output Output,
-	attributes *syscall.SysProcAttr,
-) (process, error) {
 	stub := exec.CommandContext(ctx, executable)
 	stub.Args = []string{commandName}
 	stub.Dir = directory
 	stub.Stdout = output
 	stub.Stderr = output
 	stub.Env = environment
-	stub.SysProcAttr = attributes
+	stub.SysProcAttr = buildNamespaceAttributes()
 	stub.Cancel = func() error {
 		return syscall.Kill(-stub.Process.Pid, syscall.SIGKILL)
 	}

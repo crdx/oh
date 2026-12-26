@@ -127,7 +127,7 @@ func PrepareHomeMappings(
 	return nil
 }
 
-type supportProbe func(context.Context) error
+type supportProbe func() error
 
 func prepareSessionCache(roots Roots, relativePath string, description string, writableRoots []string) error {
 	hostPath := filepath.Join(roots.ScratchDirectory, relativePath)
@@ -162,7 +162,6 @@ func omitUnavailableOptionalPaths(paths Paths, optionalPaths []string) (Paths, [
 }
 
 func createPolicyWithOptionalPaths(
-	ctx context.Context,
 	workspaceDir string,
 	roots Roots,
 	extraPaths Paths,
@@ -170,18 +169,16 @@ func createPolicyWithOptionalPaths(
 	currentCaps caps.Set,
 ) (sandbox.Policy, error) {
 	return createPolicyWithSupportProbe(
-		ctx,
 		workspaceDir,
 		roots,
 		extraPaths,
 		optionalPaths,
 		currentCaps,
-		sandbox.CheckSupported,
+		sandbox.CheckAvailable,
 	)
 }
 
 func createPolicyWithSupportProbe(
-	ctx context.Context,
 	workspaceDir string,
 	roots Roots,
 	extraPaths Paths,
@@ -274,7 +271,7 @@ func createPolicyWithSupportProbe(
 	}
 
 	if len(writablePaths) == 0 {
-		return readOnlySandboxPolicy(ctx, policy, workspaceDir, homeDir, supportedProbe)
+		return readOnlySandboxPolicy(policy, workspaceDir, homeDir, supportedProbe)
 	}
 
 	writablePolicy := grantWriteAccess(policy, writablePaths)
@@ -303,7 +300,7 @@ func createPolicyWithSupportProbe(
 	}
 
 	writablePolicy = writablePolicy.WithWrite(sandbox.TmpDir)
-	if err := supportedProbe(ctx); err != nil {
+	if err := supportedProbe(); err != nil {
 		return sandbox.Policy{}, err
 	}
 
@@ -315,7 +312,6 @@ func grantWriteAccess(policy sandbox.Policy, paths []string) sandbox.Policy {
 }
 
 func readOnlySandboxPolicy(
-	ctx context.Context,
 	policy sandbox.Policy,
 	workspaceDir string,
 	homeDir string,
@@ -323,7 +319,7 @@ func readOnlySandboxPolicy(
 ) (sandbox.Policy, error) {
 	policy = policy.WithRead(workspaceDir, homeDir).WithWrite(sandbox.TmpDir)
 
-	return policy, supportedProbe(ctx)
+	return policy, supportedProbe()
 }
 
 func protectPolicyWithOptionalRoots(
@@ -395,15 +391,7 @@ var (
 	ErrSubagentNetworkWithheld = tool.BuildRefusal("subagent has no network")
 )
 
-func RequireSandbox(ctx context.Context) error {
-	return wrapSandboxRefusal(sandbox.CheckSupported(ctx))
-}
-
-func wrapSandboxRefusal(err error) error {
-	if err == nil {
-		return nil
-	}
-
+func WrapSandboxRefusal(err error) error {
 	return fmt.Errorf(
 		"this machine cannot sandbox commands\n"+
 			"%w\n"+
@@ -477,7 +465,7 @@ func New(
 	runner sandbox.Runner,
 ) tool.Tool {
 	fresh := func(ctx context.Context) (sandbox.Policy, error) {
-		policy, err := buildFreshPolicy(ctx, workspaceDir, roots, pathAccess, mode, isYolo)
+		policy, err := buildFreshPolicy(workspaceDir, roots, pathAccess, mode, isYolo)
 		if err == nil && !isYolo {
 			policy = parent.confine(policy)
 		}
@@ -578,13 +566,12 @@ func BuildTaskPolicy(
 	mode *caps.Mode,
 	isYolo bool,
 ) func(context.Context) (sandbox.Policy, error) {
-	return func(ctx context.Context) (sandbox.Policy, error) {
-		return buildFreshPolicy(ctx, workspaceDir, roots, pathAccess, mode, isYolo)
+	return func(context.Context) (sandbox.Policy, error) {
+		return buildFreshPolicy(workspaceDir, roots, pathAccess, mode, isYolo)
 	}
 }
 
 func buildFreshPolicy(
-	ctx context.Context,
 	workspaceDir string,
 	roots Roots,
 	pathAccess *PathAccess,
@@ -603,7 +590,6 @@ func buildFreshPolicy(
 
 	extraPaths, optionalPaths := pathAccess.getPaths()
 	policy, err := createPolicyWithOptionalPaths(
-		ctx,
 		workspaceDir,
 		roots,
 		extraPaths,
@@ -611,10 +597,6 @@ func buildFreshPolicy(
 		currentCaps,
 	)
 	if err != nil {
-		if ctx.Err() != nil {
-			return policy, ctx.Err()
-		}
-
 		return policy, fmt.Errorf("the shell cannot be confined: %w", err)
 	}
 

@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -31,8 +30,6 @@ const (
 
 	controlDescriptor = 3
 	messageBytes      = 1 << 16
-	readyTimeout      = 10 * time.Second
-	noticeBytes       = 8 << 10
 )
 
 var ErrClosed = errors.New("the keeper is closed")
@@ -69,7 +66,11 @@ func BuildCommandAttributes() *syscall.SysProcAttr {
 	}
 }
 
+var isInitialised atomic.Bool
+
 func Init() {
+	isInitialised.Store(true)
+
 	if os.Getenv(envKeeper) == "" {
 		return
 	}
@@ -82,10 +83,17 @@ func Init() {
 	os.Exit(0)
 }
 
+func RequireInit() error {
+	if !isInitialised.Load() {
+		return errors.New("the executable did not initialise the sandbox")
+	}
+
+	return nil
+}
+
 type Keeper struct {
 	process *exec.Cmd
 	control *net.UnixConn
-	notice  notes
 
 	writeMutex   sync.Mutex
 	answersMutex sync.Mutex
@@ -104,6 +112,10 @@ type arrival struct {
 }
 
 func Open(ctx context.Context) (*Keeper, error) {
+	if err := RequireInit(); err != nil {
+		return nil, err
+	}
+
 	descriptors, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_SEQPACKET|unix.SOCK_CLOEXEC, 0)
 	if err != nil {
 		return nil, fmt.Errorf("could not open the control socket: %w", err)
@@ -125,17 +137,11 @@ func Open(ctx context.Context) (*Keeper, error) {
 	process.Env = []string{envKeeper + "=1"}
 	process.ExtraFiles = []*os.File{far}
 	process.SysProcAttr = BuildAttributes()
-	process.Stderr = &self.notice
 	self.process = process
 
 	if err := process.Start(); err != nil {
 		_ = control.Close()
-		return nil, fmt.Errorf("could not start the keeper: %w", err)
-	}
-
-	if err := self.awaitReady(); err != nil {
-		_ = self.Close()
-		return nil, err
+		return nil, fmt.Errorf("this machine will not give the sandbox its namespaces: %w", err)
 	}
 
 	self.readers.Add(1)
@@ -231,40 +237,6 @@ func (self *Keeper) Close() error {
 	}
 
 	return nil
-}
-
-func (self *Keeper) awaitReady() error {
-	if err := self.control.SetReadDeadline(time.Now().Add(readyTimeout)); err != nil {
-		return err
-	}
-
-	message := make([]byte, messageBytes)
-	length, _, flags, _, err := self.control.ReadMsgUnix(message, nil)
-	if err != nil {
-		return fmt.Errorf("the keeper did not start: %s", self.formatRefusal(err))
-	}
-	if flags&(unix.MSG_TRUNC|unix.MSG_CTRUNC) != 0 {
-		return errors.New("the keeper's ready message did not arrive whole")
-	}
-
-	var answer reply
-	if err := json.Unmarshal(message[:length], &answer); err != nil || answer.Kind != replyReady {
-		return fmt.Errorf("the keeper did not start: %s", self.formatRefusal(err))
-	}
-
-	return self.control.SetReadDeadline(time.Time{})
-}
-
-func (self *Keeper) formatRefusal(err error) string {
-	if wording := strings.TrimSpace(self.notice.String()); wording != "" {
-		return strings.TrimPrefix(wording, "keeper: ")
-	}
-
-	if err == nil {
-		return "it said nothing"
-	}
-
-	return err.Error()
 }
 
 func (self *Keeper) receive() {
@@ -380,29 +352,6 @@ func (self *Process) Signal(signal syscall.Signal) error {
 	return self.keeper.ask(request{Kind: requestSignal, Token: self.token, Signal: int(signal)}, nil)
 }
 
-type notes struct {
-	writeMutex sync.Mutex
-	text       strings.Builder
-}
-
-func (self *notes) Write(data []byte) (int, error) {
-	self.writeMutex.Lock()
-	defer self.writeMutex.Unlock()
-
-	if room := noticeBytes - self.text.Len(); room > 0 {
-		_, _ = self.text.Write(data[:min(room, len(data))])
-	}
-
-	return len(data), nil
-}
-
-func (self *notes) String() string {
-	self.writeMutex.Lock()
-	defer self.writeMutex.Unlock()
-
-	return self.text.String()
-}
-
 func openConnection(file *os.File) (*net.UnixConn, error) {
 	defer func() { _ = file.Close() }()
 
@@ -430,10 +379,6 @@ func serve() error {
 	defer func() { _ = control.Close() }()
 
 	service := &service{control: control, commands: make(map[uint64]*exec.Cmd)}
-
-	if err := service.send(reply{Kind: replyReady}); err != nil {
-		return err
-	}
 
 	service.accept()
 	service.abandonEverything()

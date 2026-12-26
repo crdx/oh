@@ -1,7 +1,6 @@
 package shell
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -144,13 +143,12 @@ func temporaryGrantGolden(t *testing.T, grantedAccess Access, isAvailable bool) 
 
 	extraPaths, optionalPaths := pathAccess.getPaths()
 	policy, err := createPolicyWithSupportProbe(
-		context.Background(),
 		workspace,
 		testPlaces(t, t.TempDir(), t.TempDir()),
 		extraPaths,
 		optionalPaths,
 		currentCaps,
-		func(context.Context) error { return nil },
+		func() error { return nil },
 	)
 	if err != nil {
 		return "error: " + err.Error()
@@ -189,13 +187,12 @@ func configuredPathGolden(t *testing.T) string {
 
 	extraPaths, optionalPaths := pathAccess.getPaths()
 	policy, err := createPolicyWithSupportProbe(
-		context.Background(),
 		workspace,
 		testPlaces(t, t.TempDir(), t.TempDir()),
 		extraPaths,
 		optionalPaths,
 		currentCaps,
-		func(context.Context) error { return nil },
+		func() error { return nil },
 	)
 	if err != nil {
 		return "error: " + err.Error()
@@ -484,8 +481,8 @@ func workspaceWriteGrantGolden(t *testing.T) string {
 		t.Fatal(err)
 	}
 	paths, optional := access.getPaths()
-	policy, err := createPolicyWithSupportProbe(context.Background(), workspace, testPlaces(t, t.TempDir(), t.TempDir()), paths, optional,
-		mode.GetCurrent(), func(context.Context) error { return nil })
+	policy, err := createPolicyWithSupportProbe(workspace, testPlaces(t, t.TempDir(), t.TempDir()), paths, optional,
+		mode.GetCurrent(), func() error { return nil })
 	if err != nil {
 		t.Fatal(err)
 	}

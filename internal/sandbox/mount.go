@@ -2,17 +2,13 @@ package sandbox
 
 import (
 	"cmp"
-	"context"
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync/atomic"
 	"syscall"
-	"time"
 
 	"crdx.org/hereduck"
 	"crdx.org/oh/internal/util/pathutil"
@@ -138,60 +134,6 @@ var resolverFiles = []virtualFile{
 	{path: "/etc/resolv.conf", contents: resolvconfContents},
 	{path: "/etc/hosts", contents: hostsContents},
 	{path: "/etc/nsswitch.conf", contents: nssContents},
-}
-
-var namespacesProbed atomic.Bool
-
-func checkNamespaces(ctx context.Context) error {
-	if namespacesProbed.Load() {
-		return nil
-	}
-
-	if err := probeNamespaces(ctx); err != nil {
-		return err
-	}
-
-	namespacesProbed.Store(true)
-
-	return nil
-}
-
-func probeNamespaces(ctx context.Context) error {
-	probeContext, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-
-	probe := buildNamespaceProbeCommand(probeContext)
-	output, err := probe.CombinedOutput()
-	message := strings.TrimSpace(strings.TrimPrefix(string(output), notice))
-	if err != nil {
-		if message != "" {
-			return fmt.Errorf("this machine will not give the sandbox its namespaces: %s", message)
-		}
-		return fmt.Errorf("this machine will not give the sandbox its namespaces: %w", err)
-	}
-	if !saysProbeSucceeded(output) {
-		return errors.New("the executable did not initialise the sandbox namespace probe")
-	}
-
-	return nil
-}
-
-func saysProbeSucceeded(output []byte) bool {
-	for line := range strings.SplitSeq(string(output), "\n") {
-		if strings.TrimSpace(strings.TrimPrefix(line, notice)) == probeSucceeded {
-			return true
-		}
-	}
-
-	return false
-}
-
-func buildNamespaceProbeCommand(ctx context.Context) *exec.Cmd {
-	probe := exec.CommandContext(ctx, executable, "-test.run=^$")
-	probe.Args = []string{probeName, "-test.run=^$"}
-	probe.Env = []string{envProbe + "=1"}
-	probe.SysProcAttr = buildNamespaceAttributes()
-	return probe
 }
 
 func applyMounts(policy Policy) error {

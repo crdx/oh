@@ -82,13 +82,12 @@ func createTestPolicyWithOptionalPaths(
 	t.Helper()
 
 	return createPolicyWithSupportProbe(
-		t.Context(),
 		workspaceDir,
 		testPlaces(t, homeDir, tmpDir),
 		extraPaths,
 		optionalPaths,
 		currentCaps,
-		func(context.Context) error { return nil },
+		func() error { return nil },
 	)
 }
 
@@ -445,13 +444,12 @@ func TestAnUnsupportedWritablePolicyIsRefusedRatherThanQuietlyMadeReadOnly(t *te
 	unsupported := errors.New("writable policy unsupported")
 
 	policy, err := createPolicyWithSupportProbe(
-		t.Context(),
 		workspace,
 		testPlaces(t, homeDir, t.TempDir()),
 		Paths{},
 		nil,
 		caps.Write,
-		func(context.Context) error { return unsupported },
+		func() error { return unsupported },
 	)
 	if !errors.Is(err, unsupported) {
 		t.Errorf("got %v, want %v", err, unsupported)
@@ -465,13 +463,12 @@ func TestAnUnsupportedReadOnlyPolicyIsRejected(t *testing.T) {
 	unsupported := errors.New("read-only policy unsupported")
 
 	_, err := createPolicyWithSupportProbe(
-		t.Context(),
 		t.TempDir(),
 		testPlaces(t, t.TempDir(), t.TempDir()),
 		Paths{},
 		nil,
 		0,
-		func(context.Context) error { return unsupported },
+		func() error { return unsupported },
 	)
 	if !errors.Is(err, unsupported) {
 		t.Errorf("got %v, want %v", err, unsupported)

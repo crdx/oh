@@ -205,7 +205,7 @@ func TestAYoloCommandIsNotHeldToAPolicyItCannotKeep(t *testing.T) {
 		Timeout: time.Minute,
 	}
 
-	if err := validate(t.Context(), unkeepable); err == nil {
+	if err := validate(unkeepable); err == nil {
 		t.Fatal("expected a confined run of this policy to be refused")
 	}
 

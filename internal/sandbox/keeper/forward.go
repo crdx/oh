@@ -76,7 +76,12 @@ func (self *Keeper) dialForward(ctx context.Context, port uint16) (net.Conn, err
 	return net.FileConn(file)
 }
 
+const listenTimeout = 10 * time.Second
+
 func (self *Keeper) Listen(ctx context.Context) (net.Listener, error) {
+	ctx, cancel := context.WithTimeout(ctx, listenTimeout)
+	defer cancel()
+
 	file, err := self.fetch(ctx, request{Kind: requestListen})
 	if err != nil {
 		return nil, err

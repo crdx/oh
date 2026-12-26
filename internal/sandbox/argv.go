@@ -75,7 +75,7 @@ func (self runner) StartArgv(
 	}
 
 	var err error
-	policy, err = preparePolicy(ctx, policy, false)
+	policy, err = preparePolicy(policy, false)
 	if err != nil {
 		return nil, err
 	}
@@ -92,12 +92,12 @@ func (self runner) StartArgv(
 	return self.start(ctx, directory, environment, policy, output)
 }
 
-func preparePolicy(ctx context.Context, policy Policy, needsShell bool) (Policy, error) {
+func preparePolicy(policy Policy, needsShell bool) (Policy, error) {
 	if needsShell {
-		if err := validate(ctx, policy); err != nil {
+		if err := validate(policy); err != nil {
 			return Policy{}, err
 		}
-	} else if err := validatePolicy(ctx, policy); err != nil {
+	} else if err := validatePolicy(policy); err != nil {
 		return Policy{}, err
 	}
 	if len(policy.Deny) > 0 && policy.DenyPaths == nil {
