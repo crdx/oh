@@ -701,6 +701,19 @@ func TestATerminalThatAnswersNothingIsDrawnDarkOnceItStopsWaiting(t *testing.T) 
 	session.quit()
 }
 
+func TestATerminalThatAnswersLateTypesNothing(t *testing.T) {
+	rig := newInteractiveRig(t)
+	rig.isAnsweringLate = true
+
+	session := rig.start("--yolo", "-m", "opencode-go/fake")
+	session.waitFor(readyBanner)
+	session.typeText(whiteBackground + deviceReply + "typed after")
+	session.waitForShown("typed after")
+	session.requireHidden("62;4c")
+	session.typeAndSettle(clearInput)
+	session.quit()
+}
+
 func TestNothingAsksAboutTheBackgroundWhenNothingWillBeColoured(t *testing.T) {
 	for name, test := range map[string]struct {
 		environment []string

@@ -281,7 +281,7 @@ func (self *Decoder) readParameters() (Key, error) {
 			return Key{}, err
 		}
 
-		if (next >= '0' && next <= '9') || next == ';' || next == ':' {
+		if next >= ' ' && next <= '?' {
 			parameters.WriteRune(next)
 			continue
 		}

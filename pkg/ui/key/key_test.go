@@ -3,6 +3,7 @@ package key
 import (
 	"bufio"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -333,6 +334,16 @@ func TestUnsupportedKeyboardProtocolFunctionalKeysAreNotText(t *testing.T) {
 		got := decode(t, input)
 		if len(got) != 1 || got[0] != (Key{Code: Unknown}) {
 			t.Errorf("%q: expected an unknown key, got %v", input, got)
+		}
+	}
+}
+
+func TestALateTerminalReplyIsSwallowedRatherThanTyped(t *testing.T) {
+	for _, reply := range []string{"\x1b[?62;4c", "\x1b[>1;4000;0c", "\x1b[?2026;2$y"} {
+		got := decode(t, reply+"a")
+		want := []Key{{Code: Unknown}, {Code: Rune, Value: 'a'}}
+		if !slices.Equal(got, want) {
+			t.Errorf("%q decoded as %+v, want %+v", reply, got, want)
 		}
 	}
 }
