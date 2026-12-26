@@ -997,35 +997,6 @@ func deduplicate[Value comparable](values []Value) []Value {
 	return result
 }
 
-var settingsAWorkspaceMayNotSet = []string{
-	"editor",
-	experimentalSetting,
-	"provider",
-	grantSetting + ".deny",
-	forwardHostnameSetting,
-}
-
-func refuseWorkspaceSettings(data []byte, userTools map[string]ToolConfig) error {
-	var document map[string]any
-	meta, err := toml.Decode(string(data), &document)
-	if err != nil {
-		return err
-	}
-
-	for _, key := range meta.Keys() {
-		if !meta.IsDefined(key...) || (meta.Type(key...) == "Hash" && len(key) < 2) {
-			continue
-		}
-
-		if slices.Contains(settingsAWorkspaceMayNotSet, key[0]) || slices.Contains(settingsAWorkspaceMayNotSet, key.String()) ||
-			isProjectToolRefused(key, userTools) {
-			return fmt.Errorf(tr.WorkspaceOverride, key.String(), "oh.toml")
-		}
-	}
-
-	return nil
-}
-
 func refuseEmptySettings(config *Config, meta toml.MetaData) error {
 	config.Ui.Currency = strings.TrimSpace(config.Ui.Currency)
 	if meta.IsDefined(uiSetting, "currency") && config.Ui.Currency == "" {

@@ -50,14 +50,18 @@ type Options struct {
 }
 
 func Review(options Options) (config.ProjectRequest, error) {
+	request := listItems(options.Request)
+	if len(request) == 0 {
+		return options.Request, nil
+	}
+
 	var approvals store
 	if err := state.Read(options.StorePath, storeFormat, &approvals); err != nil {
-		return config.ProjectRequest{}, err
+		return config.ProjectRequest{}, fmt.Errorf("%s: %w", options.StorePath, err)
 	}
 
 	project := options.Workspace.GetResolvedDir()
 	current := approvals.Projects[project]
-	request := listItems(options.Request)
 	additions := current.findLacking(request)
 	source := disambiguate(pathutil.Shorten(options.Workspace.GetDir()) + "/oh.toml")
 

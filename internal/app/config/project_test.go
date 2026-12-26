@@ -165,6 +165,26 @@ func TestAProjectAsksForHosts(t *testing.T) {
 	}
 }
 
+func TestAProjectAsksForPathsAndKeepsTheUsersOwn(t *testing.T) {
+	project := newProject(t, "[grant]\nread = [\"/srv/shared\"]\ndeny = [\"/srv/secret\"]\n",
+		"[grant]\nread = [\"/srv/shared\", \"/srv/notes\"]\nwrite = [\"out\"]\n")
+	settings := project.load()
+
+	if want := []string{"/srv/shared"}; !slices.Equal(settings.Grants.Read, want) || len(settings.Grants.Write) > 0 {
+		t.Errorf("got read %q and write %q before approval, want only %q", settings.Grants.Read, settings.Grants.Write, want)
+	}
+	approval := settings.WithApproval(settings.GetProjectRequest())
+	if want := []string{"/srv/shared", "/srv/notes"}; !slices.Equal(approval.Grants.Read, want) {
+		t.Errorf("got read %q after approval, want %q", approval.Grants.Read, want)
+	}
+	if want := []string{filepath.Join(project.directory, "project", "out")}; !slices.Equal(approval.Grants.Write, want) {
+		t.Errorf("got write %q after approval, want %q", approval.Grants.Write, want)
+	}
+	if want := []string{"/srv/secret"}; !slices.Equal(approval.Grants.Deny, want) {
+		t.Errorf("got deny %q after approval, want %q", approval.Grants.Deny, want)
+	}
+}
+
 func TestAHostGrantMustNameAHost(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.toml")
 	if err := writeConfigFile(path, "[grant]\nhost = [\"https://example.com/a\"]\n"); err != nil {

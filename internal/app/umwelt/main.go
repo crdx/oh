@@ -879,7 +879,7 @@ func run(
 		inputArgs.Model = chosenModel.String()
 	}
 
-	settings, err = approveProject(ctx, settings, workspace, inputArgs.IsPrinting, grantQuestion{
+	settings, err = approveProject(ctx, settings, workspace, inputArgs, grantQuestion{
 		keyboard: keyboard, screen: alternateScreen, timing: timing,
 	})
 	if err != nil {

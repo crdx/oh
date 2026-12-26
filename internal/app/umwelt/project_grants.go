@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"crdx.org/oh/internal/app/approval"
+	"crdx.org/oh/internal/app/cli"
 	"crdx.org/oh/internal/app/config"
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/app/menu"
@@ -33,19 +34,24 @@ func approveProject(
 	ctx context.Context,
 	settings config.Config,
 	workspace *work.Space,
-	isPrinting bool,
+	inputArgs *cli.Input,
 	question grantQuestion,
 ) (config.Config, error) {
-	request, err := projectgrant.Review(projectgrant.Options{
+	request := settings.GetProjectRequest()
+	if inputArgs.Caps != "" {
+		request.Caps = ""
+	}
+
+	approvedRequest, err := projectgrant.Review(projectgrant.Options{
 		StorePath: location.GetProjectGrantsPath(),
 		Workspace: workspace,
-		Request:   settings.GetProjectRequest(),
+		Request:   request,
 		Warnings:  os.Stderr,
-		CanAsk:    !isPrinting && tty.Is(question.keyboard) && tty.Is(os.Stdout),
+		CanAsk:    !inputArgs.IsPrinting && tty.Is(question.keyboard) && tty.Is(os.Stdout),
 		Ask:       func(prompt approval.Prompt) (bool, error) { return question.ask(ctx, prompt) },
 	})
 	if err != nil {
 		return settings, err
 	}
-	return settings.WithApproval(request), nil
+	return settings.WithApproval(approvedRequest), nil
 }

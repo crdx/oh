@@ -60,6 +60,11 @@ func TestAProjectReceivesTheGrantsApprovedForIt(t *testing.T) {
 		}
 	}
 
+	chosen := run.run(t, "-p", "-crx", "-m", "opencode-go/fake", "a question")
+	if !strings.Contains(chosen, "haven't approved: tool shout") {
+		t.Errorf("capabilities chosen on the command line were still asked about:\n%s", chosen)
+	}
+
 	session := rig.start("-m", "opencode-go/fake")
 	session.waitFor("this access?")
 	session.typeText(pressEnter)

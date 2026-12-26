@@ -20,6 +20,39 @@ import (
 
 const commandSeparators = " \t\r\n\"'`;&|()<>=$"
 
+var projectSettings = []string{
+	"agent.model",
+	"agent.resync",
+	"agent.round_robin",
+	"bar",
+	"debug",
+	"default",
+	"grant.exec",
+	"grant.home",
+	"grant.host",
+	"grant.path",
+	"grant.read",
+	"grant.write",
+	"input",
+	"skill",
+	"snippet",
+	"subagent",
+	"tool.*.background",
+	"tool.*.command",
+	"tool.*.concurrency",
+	"tool.*.description",
+	"tool.*.enabled",
+	"tool.*.group",
+	"tool.*.parameters",
+	"tool.*.permission",
+	"tool.*.protocol",
+	"tool.*.subject",
+	"tool.*.timeout",
+	"tool.*.version",
+	"ui",
+	"version",
+}
+
 type ProjectRequest struct {
 	Grants shell.Paths
 	Caps   string
@@ -60,7 +93,7 @@ func hasTool(tools []ProjectTool, name string) bool {
 }
 
 func applyOverride(config *Config, source Source, displayPath string, data []byte) error {
-	if err := refuseWorkspaceSettings(data, config.Tools); err != nil {
+	if err := refuseUserSettings(data, config.Tools); err != nil {
 		return fmt.Errorf("%s: %w", displayPath, err)
 	}
 
@@ -112,12 +145,41 @@ func splitCaps(projectCaps string, userCaps string) (DefaultCaps, string) {
 	return DefaultCaps(retention.String()), additions.String()
 }
 
-func isProjectToolRefused(key []string, userTools map[string]ToolConfig) bool {
-	if len(key) < 2 || key[0] != toolsSetting {
-		return false
+func refuseUserSettings(data []byte, userTools map[string]ToolConfig) error {
+	var project Config
+	meta, err := toml.Decode(string(data), &project)
+	if err != nil {
+		return err
 	}
-	_, isUsers := userTools[key[1]]
-	return isUsers || toolset.IsBuiltin(key[1]) || len(key) == 3 && key[2] == "granted"
+
+	for _, name := range slices.Sorted(maps.Keys(project.Tools)) {
+		if _, isUsers := userTools[name]; isUsers || toolset.IsBuiltin(name) {
+			return fmt.Errorf(tr.WorkspaceOverride, toolsSetting+"."+name, "oh.toml")
+		}
+	}
+	for _, key := range listKnownSettings(meta) {
+		if !isProjectSetting(key) {
+			return fmt.Errorf(tr.WorkspaceOverride, key.String(), "oh.toml")
+		}
+	}
+	return nil
+}
+
+func listKnownSettings(meta toml.MetaData) []toml.Key {
+	unknownKeys := meta.Undecoded()
+	return slices.DeleteFunc(meta.Keys(), func(key toml.Key) bool {
+		isTable := meta.Type(key...) == "Hash"
+		return isTable || slices.ContainsFunc(unknownKeys, func(unknown toml.Key) bool { return slices.Equal(unknown, key) })
+	})
+}
+
+func isProjectSetting(key toml.Key) bool {
+	return slices.ContainsFunc(projectSettings, func(setting string) bool {
+		names := strings.Split(setting, ".")
+		return len(key) >= len(names) && slices.EqualFunc(names, key[:len(names)], func(name string, part string) bool {
+			return name == "*" || name == part
+		})
+	})
 }
 
 func formatCommand(command ToolCommand) string {

@@ -272,7 +272,11 @@ func TestAnUnreadableStoreStopsTheStart(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := Review(self.options(shell.Paths{Read: []string{self.path("notes")}})); err == nil {
-		t.Error("an unreadable store was treated as an empty one")
+	_, err := Review(self.options(shell.Paths{Read: []string{self.path("notes")}}))
+	if err == nil || !strings.Contains(err.Error(), self.storePath) {
+		t.Errorf("got %v, want a refusal naming the unreadable store", err)
+	}
+	if _, err := Review(self.options(shell.Paths{})); err != nil {
+		t.Errorf("a project that asks for nothing was stopped by the store: %v", err)
 	}
 }
