@@ -25,11 +25,15 @@ func TestGoldenScratchToolsUseBothPathsWithoutWorkspaceWrite(t *testing.T) {
 	if err := os.Mkdir(scratch, 0o700); err != nil {
 		t.Fatal(err)
 	}
+	secret := filepath.Join(scratch, "secret")
+	if err := os.Mkdir(secret, 0o700); err != nil {
+		t.Fatal(err)
+	}
 	mode := caps.NewMode(caps.Read)
 	state, err := buildAgentState(agentOptions{
 		workspace:        workspace,
 		mode:             mode,
-		paths:            shell.Paths{Read: []string{farm}},
+		paths:            shell.Paths{Read: []string{farm}, Deny: []string{secret}},
 		roots:            openTestRoots(t, reachableWorkspaceDir(t), scratch),
 		refuseHomeWrite:  shell.RefuseHomeWrite(mode),
 		sessionDirectory: t.TempDir(),
@@ -70,6 +74,8 @@ func TestGoldenScratchToolsUseBothPathsWithoutWorkspaceWrite(t *testing.T) {
 		{name: "edit", arguments: `{"path":"/tmp/physical.txt","old_text":"physical","new_text":"virtual"}`, isWritable: true},
 		{name: "write", arguments: `{"path":"workspace.txt","content":"blocked\n"}`},
 		{name: "write", arguments: fmt.Sprintf(`{"path":%q,"content":"blocked\n"}`, filepath.Join(farm, "neighbour", "private.txt"))},
+		{name: "write", arguments: fmt.Sprintf(`{"path":%q,"content":"blocked\n"}`, filepath.Join(secret, "key"))},
+		{name: "write", arguments: `{"path":"/tmp/secret/key","content":"blocked\n"}`},
 		{name: "write", arguments: fmt.Sprintf(`{"path":%q,"content":"blocked\n"}`, filepath.Join(scratch, "git-link", "config"))},
 		{name: "write", arguments: `{"path":"/tmp/git-link/config","content":"blocked\n"}`},
 	} {
@@ -100,6 +106,7 @@ func TestGoldenScratchToolsUseBothPathsWithoutWorkspaceWrite(t *testing.T) {
 	for _, path := range []string{
 		filepath.Join(workspace.GetDir(), "workspace.txt"),
 		filepath.Join(farm, "neighbour"),
+		filepath.Join(secret, "key"),
 	} {
 		if _, err := os.Stat(path); !os.IsNotExist(err) {
 			t.Errorf("a refused write created %s: %v", path, err)

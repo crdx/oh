@@ -187,6 +187,29 @@ func TestGoldenRecoverableAndFixedSessionsMatchTheGolden(t *testing.T) {
 	golden.Assert(t, "fix.txt", drawn)
 }
 
+func TestGoldenTheFixHintCountsOnlySessionsThatCanBeRepaired(t *testing.T) {
+	directory := t.TempDir()
+	recoverableName := storeUnfinishedSession(t, directory)
+	repairableName := storeSession(t, directory)
+	if err := os.WriteFile(filepath.Join(directory, repairableName, "meta.json"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	brokenName := storeSession(t, directory)
+	if err := os.WriteFile(filepath.Join(directory, brokenName, "session.jsonl"), []byte("not json\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var screen, failure strings.Builder
+	names := []string{recoverableName, repairableName, brokenName}
+	err := run(paths{sessionsDir: directory}, names, options{}, console.Output{Screen: &screen, Failure: &failure})
+	drawn := strings.NewReplacer(
+		recoverableName, "recoverable-otter",
+		repairableName, "repairable-newt",
+		brokenName, "broken-vole",
+	).Replace(report(screen.String(), failure.String(), err))
+	golden.Assert(t, "fix-hint.txt", drawn)
+}
+
 func TestFixRecoversAnUnfinishedTurnAndKeepsACopy(t *testing.T) {
 	directory := t.TempDir()
 	name := storeUnfinishedSession(t, directory)

@@ -1,0 +1,6 @@
+=== older ===
+2 sessions are older journals: run `oh --ctl migrate` to bring them up to format 29
+=== older and one newer ===
+session calm-heron is a newer journal than this oh reads (format 29): upgrade oh
+=== older and several newer ===
+2 sessions are newer journals than this oh reads (format 29): upgrade oh

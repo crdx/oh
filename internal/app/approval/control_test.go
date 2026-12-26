@@ -17,6 +17,7 @@ import (
 var (
 	enter     = key.Key{Code: key.Enter}
 	escape    = key.Key{Code: key.Escape}
+	interrupt = key.Key{Code: key.Rune, Value: 'c', Mod: key.Ctrl}
 	left      = key.Key{Code: key.Left}
 	right     = key.Key{Code: key.Right}
 	tab       = key.Key{Code: key.Rune, Value: '\t'}
@@ -84,6 +85,8 @@ func TestTheKeysPickAChoice(t *testing.T) {
 	}{
 		"enter allows":                   {keys: []key.Key{enter}},
 		"escape denies":                  {keys: []key.Key{escape}, wantReason: denied},
+		"control-c denies":               {keys: []key.Key{interrupt}, wantReason: denied},
+		"up and down do not choose":      {keys: []key.Key{{Code: key.Up}, {Code: key.Down}, enter}},
 		"left rests on deny":             {keys: []key.Key{left, enter}, wantReason: denied},
 		"right rests on five minutes":    {keys: []key.Key{right, enter}, wantMemory: []Choice{AllowForMinutes}},
 		"tab goes the same way as right": {keys: []key.Key{tab, tab, enter}, wantMemory: []Choice{AllowForSession}},
@@ -260,11 +263,52 @@ func TestAnUnseenPromptIsAnnouncedOnceAndWithdrawn(t *testing.T) {
 	})
 }
 
+func TestTheCountdownIsRedrawnEverySecondUntilTheDeadline(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		control, answers := raise(t, ForLookup("tides"))
+		defer func() {
+			control.Press(escape)
+			<-answers
+		}()
+
+		start := time.Now()
+		if got, want := control.GetNextRefresh(start), start.Add(time.Second); !got.Equal(want) {
+			t.Errorf("got the next refresh at %v, want %v", got, want)
+		}
+		control.ObserveFocus(false, start)
+		at := start.Add(FocusLossGrace - time.Second/2)
+		if got, want := control.GetNextRefresh(at), start.Add(FocusLossGrace); !got.Equal(want) {
+			t.Errorf("got the next refresh at %v, want the announcement at %v", got, want)
+		}
+		control.ObserveFocus(true, at)
+		if got := control.GetNextRefresh(start.Add(time.Minute)); !got.IsZero() {
+			t.Errorf("got another refresh at %v after the deadline", got)
+		}
+	})
+}
+
+func TestEachPromptIsRememberedUnderItsOwnKey(t *testing.T) {
+	for _, test := range []struct {
+		prompt Prompt
+		want   string
+	}{
+		{prompt: ForLookup("tides"), want: "tool:lookup"},
+		{prompt: ForTool("post", postRequest()), want: "tool:post"},
+		{prompt: ForFetch("https://example.com/tides", "example.com", "443"), want: "proxy:example.com:443"},
+		{prompt: ForDestination("curl example.com", "", "example.com", "443"), want: "proxy:example.com:443"},
+	} {
+		if test.prompt.Key != test.want {
+			t.Errorf("got %q remembered as %q, want %q", test.prompt.Label, test.prompt.Key, test.want)
+		}
+	}
+}
+
 func TestAToolAsksItsOwnQuestionOrToRun(t *testing.T) {
 	for question, want := range map[string]string{
 		"":                           "Run the post tool?",
 		"Post this message?":         "Post this message?",
 		"Post\nthis\x1b[31m message": "Post this message",
+		"\x1b[31m":                   "Run the post tool?",
 	} {
 		if got := ForTool("post", protocol.Approval{Question: question}).Label; got != want {
 			t.Errorf("got %q for %q, want %q", got, question, want)

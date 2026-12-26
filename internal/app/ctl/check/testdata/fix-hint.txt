@@ -1,0 +1,10 @@
+=== screen ===
+[38;2;76;154;44mok[0m config
+[38;2;207;173;0mwarning[0m recoverable-otter: unfinished turn is recoverable
+[38;2;150;152;150mchecked 3 sessions[0m
+[38;2;150;152;150mRun [0m[38;2;192;128;80moh --ctl check --fix[0m[38;2;150;152;150m to repair 2 sessions.[0m
+=== failure ===
+[38;2;207;173;0mrepairable[0m repairable-newt: rebuild listing metadata
+[38;2;204;102;102mfailed[0m broken-vole: session broken-vole: malformed journal line 1: invalid character 'o' in literal null (expecting 'u')
+=== error ===
+2 health checks failed

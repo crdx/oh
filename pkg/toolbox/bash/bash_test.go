@@ -101,7 +101,10 @@ func TestOnlyAProxyCallIsGivenTheProxy(t *testing.T) {
 			shell := bash.New(
 				root,
 				func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
-				func(context.Context, string, string) (string, func(), error) {
+				func(_ context.Context, command string, intent string) (string, func(), error) {
+					if command != "true" || intent != "Try it" {
+						t.Errorf("got the proxy opened for %q to %q", command, intent)
+					}
 					return "http://127.0.0.1:3128", func() {}, nil
 				},
 				runner,

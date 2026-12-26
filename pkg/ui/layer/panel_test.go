@@ -378,6 +378,24 @@ func TestAnAnimationIsPausedWhileItIsOutOfView(t *testing.T) {
 	}
 }
 
+func TestAnAnimationResetToItsLatestFrameStaysThereAfterItIsHidden(t *testing.T) {
+	panel, stack, surface := panelOverScreen()
+	panel.Loop("Film", [][]string{{"one"}, {"two"}, {"three"}}, time.Second)
+	stack.Draw(surface, now, surface.drawBeneath)
+	stack.TogglePanel()
+	stack.Draw(surface, now.Add(time.Second), surface.drawBeneath)
+	stack.TogglePanel()
+	stack.Draw(surface, now.Add(time.Minute), surface.drawBeneath)
+	stack.ResetPanel()
+	stack.TogglePanel()
+	stack.Draw(surface, now.Add(time.Minute), surface.drawBeneath)
+	stack.TogglePanel()
+	stack.Draw(surface, now.Add(time.Hour), surface.drawBeneath)
+	if shown := style.Strip(surface.frame); !strings.Contains(shown, "three") || !stack.GetNextRefresh().IsZero() {
+		t.Errorf("got %q, next at %v", shown, stack.GetNextRefresh())
+	}
+}
+
 func TestADrawingMadeWhileAnotherIsPausedStartsFromItsFirstFrame(t *testing.T) {
 	panel, stack, surface := panelOverScreen()
 	panel.Show("panel", [][]string{{"one"}, {"two"}, {"three"}}, time.Second)

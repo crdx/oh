@@ -236,6 +236,23 @@ func TestCapabilityWithdrawalMatchesEveryBackgroundTool(t *testing.T) {
 	}
 }
 
+func TestABackgroundCommandThroughTheProxyIsRecordedAsOne(t *testing.T) {
+	buildPolicy := buildTaskPolicy("bash", "", "", shell.Roots{}, nil, caps.NewMode(caps.Shell), true)
+	for arguments, want := range map[string]bool{
+		`{"command":"true"}`:                      false,
+		`{"command":"true","network":"loopback"}`: false,
+		`{"command":"true","network":"proxy"}`:    true,
+	} {
+		policy, err := buildPolicy(t.Context(), arguments)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if access, isAccess := policy.(taskAccess); !isAccess || access.IsProxied != want {
+			t.Errorf("%s got access %+v, want it proxied: %t", arguments, policy, want)
+		}
+	}
+}
+
 func TestRevokingAPathStopsOnlyTheSearchesThatCouldReachIt(t *testing.T) {
 	root := t.TempDir()
 	search := filepath.Join(root, "docs")

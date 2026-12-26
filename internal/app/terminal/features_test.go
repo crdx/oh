@@ -53,6 +53,14 @@ func TestTheTerminalIsAskedEverythingAtOnce(t *testing.T) {
 	}
 }
 
+func TestABackgroundReplyMayEndWithABell(t *testing.T) {
+	terminal, _ := answeringTerminal(t, "\x1b]11;rgb:ffff/ffff/ffff\a"+deviceReply)
+
+	if got := DetectFeatures(terminal, terminal); got != (Features{Background: style.LightBackground}) {
+		t.Errorf("got %+v, want a light background", got)
+	}
+}
+
 func TestATerminalThatOnlyNamesItselfCanDoNothingAndIsNotWaitedFor(t *testing.T) {
 	terminal, _ := answeringTerminal(t, deviceReply)
 

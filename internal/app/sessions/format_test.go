@@ -49,6 +49,22 @@ func TestGoldenASessionInAnOlderFormatIsRefusedWhereverItIsRead(t *testing.T) {
 	golden.Assert(t, "format-refusal.txt", drawn.String())
 }
 
+func TestGoldenSeveralSessionsInAnotherFormatAreRefusedTogether(t *testing.T) {
+	var drawn strings.Builder
+	directory := t.TempDir()
+	writeOutdatedJournal(t, directory, "able-dolphin")
+	writeOutdatedJournal(t, directory, "brisk-otter")
+	_, _ = fmt.Fprintf(&drawn, "=== older ===\n%s", sayError(ValidateFormats(directory)))
+
+	writeJournalInFormat(t, directory, "calm-heron", session.JournalFormat+1)
+	_, _ = fmt.Fprintf(&drawn, "=== older and one newer ===\n%s", sayError(ValidateFormats(directory)))
+
+	writeJournalInFormat(t, directory, "dark-mamba", session.JournalFormat+1)
+	_, _ = fmt.Fprintf(&drawn, "=== older and several newer ===\n%s", sayError(ValidateFormats(directory)))
+
+	golden.Assert(t, "format-refusal-several.txt", drawn.String())
+}
+
 func TestASessionInAnOlderFormatLeavesEveryOtherSessionAlone(t *testing.T) {
 	directory := t.TempDir()
 	workspaceDir := t.TempDir()
