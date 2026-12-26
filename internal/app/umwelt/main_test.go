@@ -10542,6 +10542,14 @@ func TestGoldenTheBarConfiguredByDefaultDrawsWhatItDrewBefore(t *testing.T) {
 
 var startupDate = time.Date(2026, time.October, 2, 9, 0, 0, 0, time.UTC)
 
+func drawStartup(event agent.Event, columns int, isTextSizingSupported bool) string {
+	var stream strings.Builder
+	screen := output.NewTerminalOfSize(&stream, columns, replayLines)
+	screen.SetTextSizingSupported(isTextSizingSupported)
+	painter.New(screen, false, nil, nil, output.StreamingModeLine).DrawEvent(event)
+	return stream.String()
+}
+
 func TestGoldenTheStartupLineDrawsWhatItDrewBefore(t *testing.T) {
 	bannerInfo := func(sessionName string, localConfig *startup.LocalConfig) startup.Info {
 		return startup.Info{
@@ -10558,7 +10566,7 @@ func TestGoldenTheStartupLineDrawsWhatItDrewBefore(t *testing.T) {
 
 	line := func(sessionName string, columns int, isTextSizingSupported bool) string {
 		event := startup.NewEvent(1500*time.Microsecond, bannerInfo(sessionName, nil))
-		return startup.RenderEvent(event, columns, isTextSizingSupported)
+		return drawStartup(event, columns, isTextSizingSupported)
 	}
 
 	compareWithGolden(t, "startup", ".ansi", map[string]func() string{
@@ -10789,7 +10797,7 @@ func TestGoldenLocalConfigsDrawMegathoroughly(t *testing.T) {
 		info.Snippets = 2
 		info.ToolBytes = 614
 		event := startup.NewEvent(1500*time.Microsecond, info)
-		return startup.RenderEvent(event, columns, isTextSizingSupported)
+		return drawStartup(event, columns, isTextSizingSupported)
 	}
 
 	ansiPasses := map[string]func() string{}
