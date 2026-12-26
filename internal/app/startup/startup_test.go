@@ -196,13 +196,13 @@ func TestAHeadingThatDoesNotFitBesideTheEmojiGetsTheOrdinaryStartupSentence(t *t
 
 func TestWaitingOnAPersonIsNotTimeTheUmweltTook(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		timing := NewTiming()
+		timing := NewTiming(time.Now())
 		time.Sleep(time.Second)
 		timing.Wait(func() { time.Sleep(time.Minute) })
 		if elapsed := timing.MeasureElapsed(); elapsed != time.Second {
 			t.Errorf("expected the wait to be taken off the clock, got %s", elapsed)
 		}
-		next := NewTiming()
+		next := NewTiming(time.Now())
 		time.Sleep(time.Millisecond)
 		if elapsed := next.MeasureElapsed(); elapsed != time.Millisecond {
 			t.Errorf("the next startup inherited the previous clock: %s", elapsed)

@@ -17,8 +17,8 @@ type Timing struct {
 	startedAt time.Time
 }
 
-func NewTiming() *Timing {
-	return &Timing{startedAt: time.Now()}
+func NewTiming(startedAt time.Time) *Timing {
+	return &Timing{startedAt: startedAt}
 }
 
 func (self *Timing) MeasureElapsed() time.Duration {

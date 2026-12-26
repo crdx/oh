@@ -84,6 +84,7 @@ import (
 	"crdx.org/oh/internal/app/skill"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/startup"
+	"crdx.org/oh/internal/app/startup/launch"
 	"crdx.org/oh/internal/app/stash"
 	"crdx.org/oh/internal/app/store"
 	"crdx.org/oh/internal/app/terminal"
@@ -199,10 +200,11 @@ func Inhabit() {
 
 		return terminal.DetectFeatures(keyboard, os.Stdout)
 	})
+	timing := startup.NewTiming(launch.StartedAt)
 	shouldReplaceConversation := false
 	for {
 		transition := cycle.Transition{}
-		err := run(&transition, inputArgs, detectFeatures, shouldReplaceConversation)
+		err := run(&transition, inputArgs, timing, detectFeatures, shouldReplaceConversation)
 		if err != nil {
 			if interruption, isSignal := errors.AsType[terminationSignalError](err); isSignal {
 				tty.Reraise(interruption.signal)
@@ -216,6 +218,7 @@ func Inhabit() {
 		}
 		nextInput := inputArgs.ForTransition(transition)
 		inputArgs = &nextInput
+		timing = startup.NewTiming(time.Now())
 		shouldReplaceConversation = true
 	}
 }
@@ -632,10 +635,10 @@ func applySimulationOptions(options *cli.Options) {
 func run(
 	requestedTransition *cycle.Transition,
 	inputArgs *cli.Input,
+	timing *startup.Timing,
 	detectFeatures func() terminal.Features,
 	shouldReplaceConversation bool,
 ) error {
-	timing := startup.NewTiming()
 	initial := readConfig(inputArgs.Settings)
 	ctx := context.Background()
 
