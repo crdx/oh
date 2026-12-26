@@ -1436,18 +1436,18 @@ func (self *App) listToolCalls(isTaskTool func(name string) bool) []commands.Too
 			calls[index].Result = &agent.Event{Status: agent.CancelledStatus}
 		}
 	}
-	return slices.DeleteFunc(calls, func(made commands.ToolCall) bool {
-		if made.Result == nil {
-			return isTaskTool(made.Request.Name)
+	return slices.DeleteFunc(calls, func(toolCall commands.ToolCall) bool {
+		if toolCall.Result == nil {
+			return isTaskTool(toolCall.Request.Name)
 		}
-		return self.isListedAsTask(made)
+		return self.isListedAsTask(toolCall)
 	})
 }
 
-func (self *App) isListedAsTask(made commands.ToolCall) bool {
-	wasBackgrounded := made.Result.Status == agent.InfoStatus
-	isFromThisRun := made.Number >= self.restoredEventCount
-	return (wasBackgrounded || isFromThisRun) && self.getTaskState(made.Result.Task) != ""
+func (self *App) isListedAsTask(toolCall commands.ToolCall) bool {
+	wasBackgrounded := toolCall.Result.Status == agent.InfoStatus
+	isFromThisRun := toolCall.Number >= self.restoredEventCount
+	return (wasBackgrounded || isFromThisRun) && self.getTaskState(toolCall.Result.Task) != ""
 }
 
 func (self *App) getRecentTasks(endedSince time.Time) []tasks.Snapshot {

@@ -64,8 +64,8 @@ func startFinishedTask(t *testing.T, manager *tasks.Manager) string {
 
 func listedCallIDs(calls []commands.ToolCall) []string {
 	var ids []string
-	for _, made := range calls {
-		ids = append(ids, made.Request.ID)
+	for _, toolCall := range calls {
+		ids = append(ids, toolCall.Request.ID)
 	}
 	return ids
 }

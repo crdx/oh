@@ -45,8 +45,8 @@ func TestAToolCallShowsWhateverItWasGivenAndReturned(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			made := ToolCall{Request: agent.Event{Arguments: test.arguments}, Result: test.result}
-			drawn := formatToolText(made)
+			toolCall := ToolCall{Request: agent.Event{Arguments: test.arguments}, Result: test.result}
+			drawn := formatToolText(toolCall)
 			if got := style.Strip(drawn); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
@@ -60,11 +60,11 @@ func TestAToolCallShowsWhateverItWasGivenAndReturned(t *testing.T) {
 }
 
 func TestAStoppedToolCallIsListedAsStopped(t *testing.T) {
-	made := ToolCall{Result: &agent.Event{Status: agent.CancelledStatus, Reason: "stopped by hand"}}
-	if state := made.resolveState(); state.FormatSpoken() != "stopped" {
+	toolCall := ToolCall{Result: &agent.Event{Status: agent.CancelledStatus, Reason: "stopped by hand"}}
+	if state := toolCall.resolveState(); state.FormatSpoken() != "stopped" {
 		t.Errorf("got state %q", state.FormatSpoken())
 	}
-	if got := made.getFailure(); got != "stopped by hand" {
+	if got := toolCall.getFailure(); got != "stopped by hand" {
 		t.Errorf("got failure %q", got)
 	}
 }

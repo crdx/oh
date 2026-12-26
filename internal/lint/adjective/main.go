@@ -30,6 +30,7 @@ var irregularParticiples = []string{
 	"kept",
 	"known",
 	"lost",
+	"made",
 	"meant",
 	"paid",
 	"said",

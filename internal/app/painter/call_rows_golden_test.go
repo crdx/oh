@@ -273,26 +273,26 @@ func customCallRowCases() []callRowCase {
 
 func callRowEvents(item callRowCase, getTool func(string) (tool.Tool, bool), isStored bool) []agent.Event {
 	var events []agent.Event
-	for index, made := range item.calls {
+	for index, toolCall := range item.calls {
 		id := fmt.Sprintf("call-%d", index+1)
-		request := agent.Event{Kind: agent.ToolCallRequestEvent, ID: id, Name: made.name, Arguments: made.arguments}
+		request := agent.Event{Kind: agent.ToolCallRequestEvent, ID: id, Name: toolCall.name, Arguments: toolCall.arguments}
 		if isStored {
 			request.FallbackRendering = call.Describe(request, getTool, nil)
 		}
 		events = append(events, request)
 	}
-	for index, made := range item.calls {
-		if made.outcome == nil {
+	for index, toolCall := range item.calls {
+		if toolCall.outcome == nil {
 			continue
 		}
 		events = append(events, agent.Event{
 			Kind:    agent.ToolCallResultEvent,
 			ID:      fmt.Sprintf("call-%d", index+1),
-			Name:    made.name,
-			Status:  made.outcome.status,
-			Text:    made.outcome.text,
-			Took:    made.outcome.took,
-			Metrics: made.outcome.metrics,
+			Name:    toolCall.name,
+			Status:  toolCall.outcome.status,
+			Text:    toolCall.outcome.text,
+			Took:    toolCall.outcome.took,
+			Metrics: toolCall.outcome.metrics,
 		})
 	}
 
@@ -320,10 +320,10 @@ func drawCallRows(t *testing.T, item callRowCase, columns int, isStored bool) st
 	return strings.Trim(strings.ReplaceAll(screenOutput.String(), "\r\n", "\n"), "\n")
 }
 
-func drawRunningCallRow(t *testing.T, made callRowCall, columns int) string {
+func drawRunningCallRow(t *testing.T, toolCall callRowCall, columns int) string {
 	t.Helper()
 	label := call.BuildLabel(
-		agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: made.name, Arguments: made.arguments},
+		agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: toolCall.name, Arguments: toolCall.arguments},
 		callRowTools(t, false, false),
 		nil,
 	)

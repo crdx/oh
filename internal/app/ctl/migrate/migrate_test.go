@@ -2203,15 +2203,15 @@ func TestFormatTwentySixMigrationNamesTheTaskEachCallRanAs(t *testing.T) {
 			`{"name":"lookup","parameters":[{"name":"query"},{"name":"background"}]},` +
 			`{"name":"forward","parameters":[{"name":"action"},{"name":"port"},{"name":"task_name"}]}]}}`,
 	}
-	for index, made := range calls {
-		request := made.request
+	for index, toolCall := range calls {
+		request := toolCall.request
 		if request != "" {
 			request = "," + request
 		}
 		journal = append(
 			journal,
-			fmt.Sprintf(`{"kind":"event","event":{"kind":"tool_call_request","id":"%d","name":"%s"%s}}`, index, made.tool, request),
-			fmt.Sprintf(`{"kind":"event","event":{"kind":"tool_call_result","id":"%d","name":"%s","status":"%s","text":"%s"}}`, index, made.tool, made.status, made.text),
+			fmt.Sprintf(`{"kind":"event","event":{"kind":"tool_call_request","id":"%d","name":"%s"%s}}`, index, toolCall.tool, request),
+			fmt.Sprintf(`{"kind":"event","event":{"kind":"tool_call_result","id":"%d","name":"%s","status":"%s","text":"%s"}}`, index, toolCall.tool, toolCall.status, toolCall.text),
 		)
 	}
 	journal = append(journal, `{"kind":"event","event":{"kind":"tool_call_result","id":"unpaired","name":"bash","status":"info","text":"scheduled as lost"}}`)
@@ -2248,13 +2248,13 @@ func TestFormatTwentySixMigrationNamesTheTaskEachCallRanAs(t *testing.T) {
 		}
 	}
 
-	for index, made := range calls {
+	for index, toolCall := range calls {
 		got := tasks[strconv.Itoa(index)]
 		switch {
-		case made.wantsNone && got != nil:
-			t.Errorf("%s answering %q ran as task %q, want none", made.tool, made.text, *got)
-		case !made.wantsNone && (got == nil || *got != made.wantTask):
-			t.Errorf("%s answering %q ran as task %v, want %q", made.tool, made.text, got, made.wantTask)
+		case toolCall.wantsNone && got != nil:
+			t.Errorf("%s answering %q ran as task %q, want none", toolCall.tool, toolCall.text, *got)
+		case !toolCall.wantsNone && (got == nil || *got != toolCall.wantTask):
+			t.Errorf("%s answering %q ran as task %v, want %q", toolCall.tool, toolCall.text, got, toolCall.wantTask)
 		}
 	}
 	if tasks["unpaired"] != nil {

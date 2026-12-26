@@ -8,11 +8,11 @@ import (
 )
 
 func rows(count int) []string {
-	made := make([]string, count)
-	for i := range made {
-		made[i] = string(rune('a' + i))
+	letters := make([]string, count)
+	for i := range letters {
+		letters[i] = string(rune('a' + i))
 	}
-	return made
+	return letters
 }
 
 func TestEverythingFitsWithinTheBudget(t *testing.T) {

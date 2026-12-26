@@ -66,8 +66,8 @@ func buildToolsDialog(managedTasks Tasks) *explorer.View {
 
 func (self Tasks) buildToolItems() []explorer.Item {
 	var liveActivities, endedActivities []activity
-	for _, made := range self.Calls() {
-		subject := self.buildToolActivity(made)
+	for _, toolCall := range self.Calls() {
+		subject := self.buildToolActivity(toolCall)
 		if subject.isLive {
 			liveActivities = append(liveActivities, subject)
 		} else {
@@ -78,18 +78,18 @@ func (self Tasks) buildToolItems() []explorer.Item {
 	return buildActivityItems(append(liveActivities, endedActivities...))
 }
 
-func (self Tasks) buildToolActivity(made ToolCall) activity {
-	state := made.resolveState()
+func (self Tasks) buildToolActivity(toolCall ToolCall) activity {
+	state := toolCall.resolveState()
 	subject := activity{
-		key:     strconv.Itoa(made.Number),
-		label:   self.formatToolLabel(made.Request),
+		key:     strconv.Itoa(toolCall.Number),
+		label:   self.formatToolLabel(toolCall.Request),
 		state:   state.FormatSpoken(),
 		outcome: resolveTaskRowState(state),
 		isLive:  state.IsLive(),
 	}
-	if made.Result != nil {
+	if toolCall.Result != nil {
 		subject.isTimed = true
-		subject.duration = made.Result.Took
+		subject.duration = toolCall.Result.Took
 	}
 	return subject
 }
@@ -104,31 +104,31 @@ func (self Tasks) formatToolLabel(request agent.Event) string {
 
 func (self Tasks) buildToolDialog(key string) (document.Content, error) {
 	calls := self.Calls()
-	index := slices.IndexFunc(calls, func(made ToolCall) bool { return strconv.Itoa(made.Number) == key })
+	index := slices.IndexFunc(calls, func(toolCall ToolCall) bool { return strconv.Itoa(toolCall.Number) == key })
 	if index < 0 {
 		return document.Content{}, errToolCallGone
 	}
-	made := calls[index]
-	subject := self.buildToolActivity(made)
+	toolCall := calls[index]
+	subject := self.buildToolActivity(toolCall)
 	return document.Content{
-		Title:  strutil.Flatten(made.Request.Name),
-		Status: subject.formatFrameStatus(subject.formatStatus(), formatActivityDetail(strutil.Flatten(made.getFailure()))),
-		Head:   self.DescribeCall(made.Request).RenderRows,
-		Body:   document.BuildText(formatToolText(made)),
+		Title:  strutil.Flatten(toolCall.Request.Name),
+		Status: subject.formatFrameStatus(subject.formatStatus(), formatActivityDetail(strutil.Flatten(toolCall.getFailure()))),
+		Head:   self.DescribeCall(toolCall.Request).RenderRows,
+		Body:   document.BuildText(formatToolText(toolCall)),
 	}, nil
 }
 
-func formatToolText(made ToolCall) string {
+func formatToolText(toolCall ToolCall) string {
 	var parts []string
 	var arguments bytes.Buffer
-	if err := json.Indent(&arguments, []byte(made.Request.Arguments), "", "    "); err != nil {
-		arguments.WriteString(made.Request.Arguments)
+	if err := json.Indent(&arguments, []byte(toolCall.Request.Arguments), "", "    "); err != nil {
+		arguments.WriteString(toolCall.Request.Arguments)
 	}
 	if arguments.Len() > 0 {
 		parts = append(parts, markdown.HighlightText(strutil.StripControl(unescapeMarkup(arguments.String())), "json"))
 	}
-	if made.Result != nil {
-		if output := strings.TrimRight(edit.MakeDrawable(made.Result.Text), "\n"); strings.TrimSpace(output) != "" {
+	if toolCall.Result != nil {
+		if output := strings.TrimRight(edit.MakeDrawable(toolCall.Result.Text), "\n"); strings.TrimSpace(output) != "" {
 			parts = append(parts, output)
 		}
 	}
