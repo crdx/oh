@@ -98,7 +98,7 @@ func TestAnInteractiveConfigRecoveryRemovesTheErrorWithoutAnotherEdit(t *testing
 	reloadFailureLead := strings.TrimSuffix(tr.ReloadFailure, ": %s")
 	write("<<<<<<< HEAD\n")
 	session.waitFor(reloadFailureLead)
-	session.requireShown(reloadFailureLead)
+	session.waitForShown(reloadFailureLead)
 	before := session.Len()
 	write(original)
 	if !session.WaitForGrowth(before, interactiveDeadline) {
@@ -107,6 +107,6 @@ func TestAnInteractiveConfigRecoveryRemovesTheErrorWithoutAnotherEdit(t *testing
 	session.waitToSettle()
 	session.requireHidden(reloadFailureLead)
 	session.requireHidden(tr.ReloadConfirmation)
-	session.requireShown("Ready for config changes.")
+	session.waitForShown("Ready for config changes.")
 	session.quit()
 }

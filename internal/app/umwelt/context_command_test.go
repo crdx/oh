@@ -41,9 +41,9 @@ func TestContextShowsTheInstructionsSentBeforeResume(t *testing.T) {
 	}
 	conversation.typeAndSettle("/ctx\r")
 	conversation.waitFor(tr.PromptHeading)
-	conversation.requireShown(tr.SystemContextHeading)
+	conversation.waitForShown(tr.SystemContextHeading)
 	conversation.typeAndSettle("\x1b[B\r")
-	conversation.requireShown(xdgConfigMarker)
+	conversation.waitForShown(xdgConfigMarker)
 	conversation.requireHidden(relocatedConfigMarker)
 	conversation.typeAndSettle(pressEscape)
 	conversation.typeAndSettle(pressEscape)
@@ -57,12 +57,12 @@ func TestContextResizesAndRestoresTheTerminal(t *testing.T) {
 	rig := newInteractiveRig(t)
 	conversation := rig.start("--yolo", "-m", "opencode-go/fake", "/ctx")
 	conversation.waitFor(tr.PromptHeading)
-	conversation.requireShown("# Environment")
+	conversation.waitForShown("# Environment")
 	before := conversation.Count(tr.PromptHeading)
 	conversation.resize(resizedColumns, interactiveRows)
 	conversation.waitForCount(tr.PromptHeading, before+1)
 	conversation.typeAndSettle("\x1b[F\r\x1b[F")
-	conversation.requireShown("</available_skills>")
+	conversation.waitForShown("</available_skills>")
 	conversation.typeAndSettle(pressEscape)
 	conversation.typeAndSettle(pressEscape)
 	if strings.Contains(conversation.String(), ansi.EnterAltScreen) {
@@ -70,7 +70,7 @@ func TestContextResizesAndRestoresTheTerminal(t *testing.T) {
 	}
 	conversation.requireHidden("</available_skills>")
 	conversation.typeAndSettle("a new draft")
-	conversation.requireShown("a new draft")
+	conversation.waitForShown("a new draft")
 	conversation.typeAndSettle(clearInput)
 	conversation.quit()
 	if len(rig.storedSessions()) != 0 {

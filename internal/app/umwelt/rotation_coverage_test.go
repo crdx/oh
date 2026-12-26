@@ -102,7 +102,7 @@ round_robin = ["opencode-go/fake@low", "opencode-go/fake@low", "opencode-go/fake
 	for i, previous := range []string{"", "low", "low", "high"} {
 		if previous != "" {
 			conversation.typeAndSettle("save this slot" + pressStash)
-			conversation.requireShown("🗃️ 1")
+			conversation.waitForShown("🗃️ 1")
 		}
 		run.requireRotationEffort(t, previous)
 		conversation.typeText("/new" + pressEnter)
@@ -155,7 +155,7 @@ func stashWithBrokenRotationState(t *testing.T) string {
 	run.requireRotationEffort(t, "")
 	writeRotationData(t, run, "model-round-robin.json", []byte("not json\n"))
 	conversation.typeAndSettle(draft + pressStash)
-	conversation.requireShown("🗃️ 1")
+	conversation.waitForShown("🗃️ 1")
 	warningRows := rotationWarningRows(t, conversation)
 	warningDrawing := strings.Join(warningRows, "\n")
 	conversation.quit()
@@ -163,7 +163,7 @@ func stashWithBrokenRotationState(t *testing.T) string {
 	resumed := run.rig.start("-r", run.onlySessionName(t))
 	resumed.waitFor(readyBanner)
 	resumed.typeAndSettle(pressStash)
-	resumed.requireShown(draft)
+	resumed.waitForShown(draft)
 	restoredDrawing := rotationScreen(t, resumed, "Fake")
 	resumed.typeAndSettle(clearInput)
 	resumed.quit()

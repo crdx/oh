@@ -36,7 +36,7 @@ func TestTakingBackAStreamingTurnThroughTheBinaryRemovesItFromTheNextRequest(t *
 	previousDraws := conversation.Count("a mistaken message")
 	conversation.typeText(pressCtrlZ)
 	conversation.waitForCount("a mistaken message", previousDraws+1)
-	conversation.requireShown("a mistaken message")
+	conversation.waitForShown("a mistaken message")
 	conversation.requireHidden("discarded answer")
 	if strings.Contains(conversation.String(), "Turn stopped (user pressed ctrl+z).") {
 		t.Fatal("successful undo emitted its internal stop notice")
@@ -100,7 +100,7 @@ func TestTakingBackAQueuedMessageThroughTheBinaryDoesNotStopTheTurn(t *testing.T
 	conversation.requireHidden(tr.UndoProgress)
 	release()
 	conversation.waitFor("Still running after recall.")
-	conversation.requireShown("queued correction")
+	conversation.waitForShown("queued correction")
 	conversation.requireHidden("Turn stopped")
 	if len(endpoint.GetRequests()) != 1 {
 		t.Fatal("queued recall started another request")
@@ -161,7 +161,7 @@ func TestTurnUndoFailureThroughTheBinaryExplainsTheStopWithoutASecondNotice(t *t
 	}
 	conversation.typeText(pressCtrlZ)
 	conversation.waitFor(strings.TrimSuffix(tr.UndoFailureStopped, " %s"))
-	conversation.requireShown("keep this draft")
+	conversation.waitForShown("keep this draft")
 	if strings.Contains(conversation.String(), "Turn stopped (user pressed ctrl+z).") {
 		t.Fatal("failed undo emitted a duplicate stop notice")
 	}

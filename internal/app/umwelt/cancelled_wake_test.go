@@ -177,8 +177,8 @@ func TestACancelledTurnKeepsATaskPendingAndNotifiesThroughTheBinary(t *testing.T
 		t.Fatal(err)
 	}
 	session.waitFor("Background results are waiting. The turn remains cancelled.")
-	session.requireShown(fmt.Sprintf(tr.SendHint, "double-enter"))
-	session.requireShown("my unfinished message")
+	session.waitForShown(fmt.Sprintf(tr.SendHint, "double-enter"))
+	session.waitForShown("my unfinished message")
 	if got := len(endpoint.GetRequests()); got != 2 {
 		t.Fatalf("got %d provider requests before resuming, want two", got)
 	}

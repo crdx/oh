@@ -57,14 +57,14 @@ func TestAnInteractiveSessionAnswersWhatIsTypedAndGivesTheTerminalBack(t *testin
 
 	session.waitFor("Interactive answer.")
 	session.waitFor("0.0022")
-	session.requireShown("$0.0022")
+	session.waitForShown("$0.0022")
 	session.typeText("second question" + pressEnter)
 	session.waitFor("Typed answer.")
 	session.typeAndSettle("/ctx")
 	session.typeText(pressEnter)
 	session.waitFor(tr.ContextDialogTitle)
 	session.waitToSettle()
-	session.requireShown("› " + tr.EnvironmentContextLabel)
+	session.waitForShown("› " + tr.EnvironmentContextLabel)
 	session.typeAndSettle(pressEscape)
 	session.typeAndSettle("/grants")
 	session.typeText(pressEnter)
@@ -76,13 +76,13 @@ func TestAnInteractiveSessionAnswersWhatIsTypedAndGivesTheTerminalBack(t *testin
 		t.Fatalf("startup did not preserve the enabled wire recorder: %+v", stored)
 	}
 	session.typeAndSettle("/fork --from ")
-	session.requireShown("› " + stored[0].Name)
+	session.waitForShown("› " + stored[0].Name)
 	session.typeAndSettle(pressEscape + clearInput)
 	session.typeAndSettle("/new -m opencode-go/")
-	session.requireShown("› opencode-go/fake@")
+	session.waitForShown("› opencode-go/fake@")
 	session.typeAndSettle(pressEscape + clearInput)
 	session.typeAndSettle("/new -t rea")
-	session.requireShown("› read")
+	session.waitForShown("› read")
 	session.typeAndSettle(pressEscape + clearInput)
 	session.quit()
 	for _, request := range endpoint.GetRequests() {
@@ -575,15 +575,6 @@ func (self *interactiveSession) quit() {
 
 var terminalQueries = regexp.MustCompile(`\x1b\]11;\?\x1b\\|\x1b_G[^\x1b]*\x1b\\|\x1b\[c|\x1b\[[<>]1?u|\x1b\[\?(1004|2004|5522)[hl]|\x1b\[2[23];0t|\x1b\[\d? q|\x1b\](2|7);[^\x07\x1b]*(\x07|\x1b\\)`)
 
-func (self *interactiveSession) requireShown(text string) {
-	self.t.Helper()
-
-	shown := strings.Join(self.screen(), "\n")
-	if !strings.Contains(shown, text) {
-		self.t.Errorf("%q is not on the screen, which shows:\n%s", text, shown)
-	}
-}
-
 func (self *interactiveSession) requireHidden(text string) {
 	self.t.Helper()
 
@@ -680,7 +671,7 @@ func TestWhatIsTypedWhileTheTerminalIsAskedAboutItsBackgroundIsKept(t *testing.T
 	session.typeText("typed early")
 	session.typeText(whiteBackground + deviceReply)
 	session.waitFor(readyBanner)
-	session.requireShown("typed early")
+	session.waitForShown("typed early")
 	if stream := session.String(); !strings.Contains(stream, lightAccent) {
 		t.Errorf("the session did not use the light accent: %q", stream)
 	}
@@ -796,11 +787,11 @@ right = [{ segment = "local-time", format = "ordinary-right-with-detail-that-can
 `)
 	session := rig.start("--yolo", "-m", "opencode-go/fake", "Ask for the weather.")
 	session.waitFor("denies in")
-	session.requireShown("denies in")
+	session.waitForShown("denies in")
 	session.requireHidden("ordinary-left-with-detail-that-can-yield")
 	session.typeText(pressEnter)
 	session.waitFor("The approval has ended.")
-	session.requireShown("ordinary-left-with-detail-that-can-yield")
+	session.waitForShown("ordinary-left-with-detail-that-can-yield")
 	session.requireHidden("denies in")
 	session.quit()
 }
@@ -884,10 +875,10 @@ func TestControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
 	session.waitToSettle()
 	session.typeAndSettle("\x14")
 	session.waitFor(tr.ToolsDialogTitle)
-	session.requireShown("› read notes.txt")
-	session.requireShown("first note")
+	session.waitForShown("› read notes.txt")
+	session.waitForShown("first note")
 	session.typeAndSettle("t")
-	session.requireShown(tr.TasksDialogTitle)
+	session.waitForShown(tr.TasksDialogTitle)
 	session.requireHidden("› read notes.txt")
 	session.typeAndSettle(pressEscape)
 	session.quit()

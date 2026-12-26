@@ -35,6 +35,7 @@ import (
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/sandbox"
 	"crdx.org/oh/pkg/session"
+	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/tty"
 )
 
@@ -541,13 +542,13 @@ func (self *transcript) settle(quiet time.Duration, deadline time.Duration) bool
 		self.mutex.Lock()
 		stillFor := time.Since(self.lastWriteAt)
 		isClosed := self.isClosed
-		hasWritten := self.text.Len() > 0
+		isReadingKeys := strings.Contains(self.text.String(), key.Enable)
 		self.mutex.Unlock()
 
 		if isClosed {
 			return false
 		}
-		if hasWritten && stillFor >= quiet {
+		if isReadingKeys && stillFor >= quiet {
 			return true
 		}
 		time.Sleep(quiet / 4)

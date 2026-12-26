@@ -8,7 +8,7 @@ holds-stop-until-ready = true
 declared = '''
 trap 'echo "putting the knives away" >&2; exit 143' TERM
 echo "sharpening the knives" >&2
-touch "$1"
+: >"$1"
 sleep 60 &
 wait $!
 '''

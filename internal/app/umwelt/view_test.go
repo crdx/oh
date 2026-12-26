@@ -693,8 +693,8 @@ func TestControlCommaCyclesTheViewThroughTheBinary(t *testing.T) {
 	session.requireHidden("👀")
 
 	session.typeAndSettle(kittyControlComma)
-	session.requireShown("👀")
-	session.requireShown("Ready to change view.")
+	session.waitForShown("👀")
+	session.waitForShown("Ready to change view.")
 
 	session.typeAndSettle(kittyControlComma)
 	session.requireHidden("👀")

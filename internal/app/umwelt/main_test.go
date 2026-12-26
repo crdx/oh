@@ -1149,8 +1149,15 @@ func queuedApprovalStream(t *testing.T, firstOutcome firstApprovalOutcome, nextP
 				self.approvals.Press(key.Key{Code: key.Right})
 				self.approvals.Press(key.Key{Code: key.Right})
 				self.show(inputLine)
+				self.screen.Sync(func() {
+					self.approvals.Press(enter)
+					synctest.Wait()
+					self.onApprovalChange()
+					self.show(inputLine)
+				})
+			} else {
+				self.onKey(inputLine, nil, enter)
 			}
-			self.onKey(inputLine, nil, enter)
 			if err := <-firstResult; err != nil {
 				t.Fatalf("the first approval failed: %v", err)
 			}
@@ -24048,7 +24055,7 @@ parameters = [
 
 	session := rig.start("--yolo", "-m", "opencode-go/fake", "-c", "a", "what is the weather")
 	session.waitFor("Rain, then.")
-	session.requireShown("weather London 2")
+	session.waitForShown("weather London 2")
 	session.quit()
 
 	requests := endpoint.GetRequests()
@@ -24095,22 +24102,22 @@ parameters = [
 	session := rig.start("--yolo", "-m", "opencode-go/fake", "show me")
 	session.waitFor("It is up.")
 	session.waitForShown("first look")
-	session.requireShown("── panel ──")
-	session.requireShown("34 by 15")
+	session.waitForShown("── panel ──")
+	session.waitForShown("34 by 15")
 	session.typeAndSettle("\x0f")
 	session.requireHidden("── panel ──")
 	session.typeAndSettle("\x0f")
-	session.requireShown("── panel ──")
+	session.waitForShown("── panel ──")
 	session.typeAndSettle("\x0f")
 	session.typeAndSettle("again\r")
 	session.waitFor("It is back.")
 	session.waitForShown("second look")
-	session.requireShown("── Findings ──")
+	session.waitForShown("── Findings ──")
 	session.quit()
 
 	resumed := rig.start("--yolo", "-r", rig.storedSessions()[0].Name)
 	resumed.waitForShown("second look")
-	resumed.requireShown("── Findings ──")
+	resumed.waitForShown("── Findings ──")
 	resumed.quit()
 }
 
@@ -24130,8 +24137,8 @@ func TestDrawPlaysItsFramesInTheSidePanelAndAResumeKeepsThem(t *testing.T) {
 	for _, drawn := range []string{"first frame", "second frame", "last frame"} {
 		session.waitFor(drawn)
 	}
-	session.requireShown("Playing three frames draw Reel")
-	session.requireShown("── Reel ─────────────────── 3 / 3 ──╮")
+	session.waitForShown("Playing three frames draw Reel")
+	session.waitForShown("── Reel ─────────────────── 3 / 3 ──╮")
 	session.quit()
 	if tools := endpoint.GetRequests()[0].Tools; !slices.Contains(tools, "draw") {
 		t.Errorf("draw was not offered: %q", tools)
@@ -24139,10 +24146,10 @@ func TestDrawPlaysItsFramesInTheSidePanelAndAResumeKeepsThem(t *testing.T) {
 
 	resumed := rig.start("--yolo", "-r", rig.storedSessions()[0].Name)
 	resumed.waitForShown("── Reel ─────────────────── 3 / 3 ──╮")
-	resumed.requireShown("last frame")
+	resumed.waitForShown("last frame")
 	resumed.typeAndSettle("\x1b[1;3D")
-	resumed.requireShown("│ second frame")
-	resumed.requireShown("2 / 3")
+	resumed.waitForShown("│ second frame")
+	resumed.waitForShown("2 / 3")
 	resumed.quit()
 }
 
@@ -24163,7 +24170,7 @@ func TestAltEscapeStopsADrawnLoop(t *testing.T) {
 		session.waitForShown(drawn)
 	}
 	session.typeAndSettle("\x1b[27;3u")
-	session.requireShown("── Reel ──")
+	session.waitForShown("── Reel ──")
 	session.quit()
 }
 
@@ -24186,7 +24193,7 @@ func TestDrawPlaysTheFramesInAFileAndAResumeOutlivesTheFile(t *testing.T) {
 	session.waitFor("It is playing.")
 	session.waitFor("first frame")
 	session.waitFor("last frame")
-	session.requireShown("Playing a file draw Reel")
+	session.waitForShown("Playing a file draw Reel")
 	session.quit()
 
 	if err := os.Remove(framesFile); err != nil {
@@ -24195,7 +24202,7 @@ func TestDrawPlaysTheFramesInAFileAndAResumeOutlivesTheFile(t *testing.T) {
 	resumed := rig.start("--yolo", "-r", rig.storedSessions()[0].Name)
 	resumed.waitForShown("│ last frame")
 	resumed.typeAndSettle("\x1b[1;3D")
-	resumed.requireShown("│ first frame")
+	resumed.waitForShown("│ first frame")
 	resumed.quit()
 }
 

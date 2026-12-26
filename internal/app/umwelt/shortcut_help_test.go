@@ -217,9 +217,9 @@ func TestShortcutHelpThroughTheBinaryAcceptsBothSlashAndQuestionMark(t *testing.
 		before := conversation.Count(tr.ShortcutHelpTitle)
 		conversation.typeText(sequence)
 		conversation.waitForCount(tr.ShortcutHelpTitle, before+1)
-		conversation.requireShown(tr.ListKeyboardShortcuts(true, "")[0].Heading)
+		conversation.waitForShown(tr.ListKeyboardShortcuts(true, "")[0].Heading)
 		conversation.typeAndSettle(pressEnter + "\x1f")
-		conversation.requireShown("keep this draft")
+		conversation.waitForShown("keep this draft")
 	}
 	if sessions := rig.storedSessions(); len(sessions) != 0 {
 		t.Fatal("opening shortcut help or pressing enter sent the draft")

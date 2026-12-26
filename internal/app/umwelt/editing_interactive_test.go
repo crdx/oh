@@ -101,7 +101,7 @@ func TestATerminalEditorEditsTheDraftInTheTerminalOhGaveIt(t *testing.T) {
 	}
 
 	session.typeAndSettle(" and more")
-	session.requireShown("a replaced draft and more")
+	session.waitForShown("a replaced draft and more")
 
 	session.typeAndSettle(clearInput)
 	editorStarts := session.Count(fakeEditorBanner) + 1
@@ -134,9 +134,9 @@ func TestAnInterruptInTheEditorReachesTheEditorAlone(t *testing.T) {
 	session.typeText(pressCtrlC)
 
 	session.waitFor(strings.TrimSuffix(fmt.Sprintf(tr.DraftKept, ""), ": "))
-	session.requireShown("keep me")
+	session.waitForShown("keep me")
 	session.typeAndSettle(" still here")
-	session.requireShown("keep me still here")
+	session.waitForShown("keep me still here")
 
 	session.typeText(clearInput)
 	session.quit()

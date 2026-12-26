@@ -96,8 +96,8 @@ func TestTurnUndoWithADraftThroughTheBinaryKeepsItUnsent(t *testing.T) {
 	previousDraws := conversation.Count("original prompt")
 	conversation.typeText(pressCtrlZ)
 	conversation.waitForCount("original prompt", previousDraws+1)
-	conversation.requireShown("original prompt")
-	conversation.requireShown("and the extra detail")
+	conversation.waitForShown("original prompt")
+	conversation.waitForShown("and the extra detail")
 	release()
 	if len(endpoint.GetRequests()) != 1 {
 		t.Fatal("undo sent the combined draft")

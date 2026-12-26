@@ -886,11 +886,11 @@ func TestAStaleListingOverAnOlderJournalIsLeftForTheMigration(t *testing.T) {
 	current := write(t, directory)
 	putListingBehind(t, directory, current)
 
-	outdated := "tame-impala"
+	outdated := "outdated-journal"
 	if err := os.MkdirAll(filepath.Join(directory, outdated), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	head := `{"kind":"head","time":"2026-08-01T00:00:00Z","version":1,"id":"one","name":"tame-impala"}` + "\n"
+	head := `{"kind":"head","time":"2026-08-01T00:00:00Z","version":1,"id":"one","name":"outdated-journal"}` + "\n"
 	if err := os.WriteFile(filepath.Join(directory, outdated, "session.jsonl"), []byte(head), 0o600); err != nil {
 		t.Fatal(err)
 	}

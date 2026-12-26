@@ -293,7 +293,7 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed := rig.start("-r", family.parent.Name)
 	resumed.waitFor(followedUpAnswer)
 	resumed.waitToSettle()
-	resumed.requireShown(finishedSubagentRow(counter.Name))
+	resumed.waitForShown(finishedSubagentRow(counter.Name))
 	resumed.typeText("/subs" + pressEnter)
 	resumed.waitFor(tr.SubagentsDialogTitle)
 	const pressHome, pressDown = "\x1b[H", "\x1b[B"
@@ -315,13 +315,13 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	if !isReaderChosen() {
 		t.Fatalf("the dialog never chose %s:\n%s", readerLabel, strings.Join(resumed.screen(), "\n"))
 	}
-	resumed.requireShown("Read the README and quote it")
-	resumed.requireShown("README.md")
-	resumed.requireShown(firstChildAnswer)
-	resumed.requireShown(followUp)
-	resumed.requireShown(followUpChildReply)
+	resumed.waitForShown("Read the README and quote it")
+	resumed.waitForShown("README.md")
+	resumed.waitForShown(firstChildAnswer)
+	resumed.waitForShown(followUp)
+	resumed.waitForShown(followUpChildReply)
 	resumed.typeAndSettle(pressCtrlC)
-	resumed.requireShown(followedUpAnswer)
+	resumed.waitForShown(followedUpAnswer)
 	resumed.requireHidden(followUp)
 	resumed.quit()
 	if got := len(endpoint.GetRequests()); got != asked {

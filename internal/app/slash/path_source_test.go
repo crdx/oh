@@ -1,17 +1,19 @@
 package slash_test
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
 
+	"crdx.org/oh/internal/app/pathref"
 	"crdx.org/oh/internal/app/slash"
 	"crdx.org/oh/internal/app/trigger"
 )
 
-func pathSourceFixture(t *testing.T, directory string) *slash.PathSource {
+func pathSourceFixture(t *testing.T, directory string, list pathref.Lister) *slash.PathSource {
 	t.Helper()
 
 	registry := mustRegistry(t, mustSet(t, "/",
@@ -20,11 +22,11 @@ func pathSourceFixture(t *testing.T, directory string) *slash.PathSource {
 			WithPathArgumentAfterMatching(func(argument string) bool { return argument == "r" || argument == "rw" }),
 		slash.Command{Name: "open", Run: commandHandler}.WithArguments("workspace"),
 	))
-	return slash.NewPathSource(directory, func() slash.Registry { return registry })
+	return slash.NewPathSourceWith(directory, func() slash.Registry { return registry }, list)
 }
 
 func TestThePathSourceFindsAPathAfterAConfiguredArgument(t *testing.T) {
-	source := pathSourceFixture(t, t.TempDir())
+	source := pathSourceFixture(t, t.TempDir(), slash.ListPathDirectory)
 
 	for name, test := range map[string]struct {
 		text      string
@@ -119,7 +121,11 @@ func TestThePathSourceListsRelativePathsAndContinuesThroughDirectories(t *testin
 		t.Fatal(err)
 	}
 
-	source := pathSourceFixture(t, directory)
+	release := make(chan struct{})
+	source := pathSourceFixture(t, directory, func(ctx context.Context, directory string, deniedPaths []string) ([]string, bool, error) {
+		<-release
+		return slash.ListPathDirectory(ctx, directory, deniedPaths)
+	})
 	changes := make(chan struct{}, 2)
 	source.Open(func() { changes <- struct{}{} })
 
@@ -127,6 +133,7 @@ func TestThePathSourceListsRelativePathsAndContinuesThroughDirectories(t *testin
 	if got := source.FindResults(word, 10); got.Placeholder != "listing paths…" {
 		t.Fatalf("got initial results %+v", got)
 	}
+	release <- struct{}{}
 	awaitPathSourceChange(t, changes)
 
 	want := trigger.Results{
@@ -151,6 +158,7 @@ func TestThePathSourceListsRelativePathsAndContinuesThroughDirectories(t *testin
 	if got := source.FindResults(word, 10); got.Placeholder != "listing paths…" {
 		t.Fatalf("got initial directory results %+v", got)
 	}
+	release <- struct{}{}
 	awaitPathSourceChange(t, changes)
 
 	want = trigger.Results{
@@ -170,7 +178,7 @@ func TestThePathSourceCompletesAnAbsolutePath(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	source := pathSourceFixture(t, t.TempDir())
+	source := pathSourceFixture(t, t.TempDir(), slash.ListPathDirectory)
 	changes := make(chan struct{}, 1)
 	source.Open(func() { changes <- struct{}{} })
 	word := trigger.Word{Query: filepath.Join(parent, "ref")}
@@ -191,7 +199,7 @@ func TestThePathSourceCompletesAPathUnderTheUserHome(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	source := pathSourceFixture(t, t.TempDir())
+	source := pathSourceFixture(t, t.TempDir(), slash.ListPathDirectory)
 	changes := make(chan struct{}, 1)
 	source.Open(func() { changes <- struct{}{} })
 	word := trigger.Word{Query: "~/Do"}
@@ -212,7 +220,7 @@ func TestThePathSourceLimitsItsPageButCountsEveryMatch(t *testing.T) {
 		}
 	}
 
-	source := pathSourceFixture(t, directory)
+	source := pathSourceFixture(t, directory, slash.ListPathDirectory)
 	changes := make(chan struct{}, 1)
 	source.Open(func() { changes <- struct{}{} })
 	source.FindResults(trigger.Word{}, 2)
