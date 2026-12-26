@@ -122,7 +122,7 @@ func (self *child) Wait(ctx context.Context, interrupt <-chan error) conclusion 
 		if ctx.Err() != nil {
 			result.Interruption = stop.BuildError(ctx, "the command")
 		} else {
-			result.Interruption = tool.BuildCommandFailure(fmt.Sprintf(timeLimitNote, self.timeLimit.String()))
+			result.Interruption = buildStop(fmt.Sprintf(timeLimitNote, self.timeLimit))
 		}
 	case result.Interruption = <-interrupt:
 	}
@@ -156,21 +156,18 @@ func (self *child) halt() (error, bool) {
 
 func (self conclusion) Report() (string, error) {
 	if self.Interruption != nil {
-		note := self.Interruption.Error()
+		explanation := self.Interruption
 		if self.HasEscalated {
-			note += fmt.Sprintf(escalationNote, stopGrace)
+			explanation = errors.New(strings.TrimSuffix(explanation.Error(), ".") + fmt.Sprintf(escalationNote, stopGrace))
 		}
-		if errors.Is(self.Interruption, tool.ErrCommandFailed) {
-			return stop.Report(self.Output, errors.New(note)), tool.BuildCommandFailure(note)
-		}
-		return stop.Report(self.Output, errors.New(note)), self.Interruption
+		return stop.Report(self.Output, explanation), self.Interruption
 	}
 	if exit, isExit := errors.AsType[*exec.ExitError](self.Exit); isExit {
-		note, wasSignalled := describeExit(exit)
-		if wasSignalled {
-			return stop.Report(self.Output, errors.New(note)), tool.BuildCommandFailure(note)
+		if err := findSignal(exit); err != nil {
+			return stop.Report(self.Output, err), err
 		}
-		return formatStatus(self.Output, note), tool.BuildCommandFailure(fmt.Sprintf(exitedWithStatus, exit.ExitCode()))
+		status := exit.ExitCode()
+		return formatStatus(self.Output, fmt.Sprintf(exitNote, status)), fmt.Errorf(exitedWithStatus, status)
 	}
 	if self.Exit != nil {
 		return "", self.Exit
@@ -185,14 +182,19 @@ func formatStatus(output string, note string) string {
 	return note + ":\n" + output
 }
 
-func describeExit(exit *exec.ExitError) (string, bool) {
-	if waitStatus, isWaitStatus := exit.Sys().(syscall.WaitStatus); isWaitStatus && waitStatus.Signaled() {
-		if name := unix.SignalName(waitStatus.Signal()); name != "" {
-			return fmt.Sprintf(signalNote, name), true
-		}
-		return fmt.Sprintf(signalNumberNote, waitStatus.Signal()), true
+func findSignal(exit *exec.ExitError) error {
+	waitStatus, isWaitStatus := exit.Sys().(syscall.WaitStatus)
+	if !isWaitStatus || !waitStatus.Signaled() {
+		return nil
 	}
-	return fmt.Sprintf(exitNote, exit.ExitCode()), false
+	if name := unix.SignalName(waitStatus.Signal()); name != "" {
+		return buildStop(fmt.Sprintf(signalNote, name))
+	}
+	return buildStop(fmt.Sprintf(signalNumberNote, waitStatus.Signal()))
+}
+
+func buildStop(cause string) error {
+	return &tool.ExplanationError{Outcome: stoppedOutcome, Cause: cause}
 }
 
 func closeAll(err error, files ...io.Closer) error {

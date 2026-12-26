@@ -4,12 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"strings"
 	"unicode/utf8"
 
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/internal/util"
+	"crdx.org/oh/pkg/tool"
 )
 
 const (
@@ -24,11 +24,8 @@ func readFrames(root *file.Root, path string) ([]string, error) {
 		return nil, err
 	}
 	text, err := readText(pathRoot, name)
-	if pathError, isPathError := errors.AsType[*fs.PathError](err); isPathError {
-		err = pathError.Err
-	}
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
+		return nil, tool.BuildPathFailure(path, err)
 	}
 	return splitFrames(text), nil
 }

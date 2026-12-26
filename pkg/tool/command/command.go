@@ -44,8 +44,6 @@ const (
 
 var namePattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
-var ErrCommandFailed = tool.ErrCommandFailed
-
 type Parameter struct {
 	Name        string
 	Kind        Kind

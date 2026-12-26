@@ -1,18 +1,9 @@
 package tool
 
-import "errors"
-
-var ErrCommandFailed = errors.New("the command failed")
-
-type commandError string
-
-func (self commandError) Error() string { return string(self) }
-
-func (self commandError) Is(target error) bool { return target == ErrCommandFailed }
-
-func BuildCommandFailure(reason string) error {
-	return commandError(reason)
-}
+import (
+	"errors"
+	"io/fs"
+)
 
 const notRunOutcome = "The tool call did not run"
 
@@ -45,6 +36,24 @@ func (self *ExplanationError) Error() string {
 }
 
 func (self *ExplanationError) GetReason() string { return self.Cause }
+
+type pathError struct {
+	path  string
+	cause error
+}
+
+func BuildPathFailure(path string, err error) error {
+	if pathError, isPathError := errors.AsType[*fs.PathError](err); isPathError {
+		err = pathError.Err
+	}
+	return pathError{path: path, cause: err}
+}
+
+func (self pathError) Error() string { return self.path + ": " + self.cause.Error() }
+
+func (self pathError) Unwrap() error { return self.cause }
+
+func (self pathError) GetReason() string { return self.cause.Error() }
 
 type reasonGiver interface {
 	error

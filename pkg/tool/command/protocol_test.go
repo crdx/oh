@@ -3,7 +3,6 @@ package command_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -95,7 +94,7 @@ func TestACommandFails(t *testing.T) {
 		{"by exiting without finishing", `echo lost >&2`, "the command ended without finishing", "the command ended without finishing:\nlost"},
 		{"with a status and no goodbye", `echo broken >&2; exit 3`, "the command exited with status 3", "exit(3):\nbroken"},
 		{"with a status after finishing", `echo '{"type":"goodbye","text":"done"}'; echo crashed >&2; exit 2`, "the command exited with status 2 after finishing", "the command exited with status 2 after finishing:\ncrashed"},
-		{"by a signal after its goodbye", `echo '{"type":"goodbye","text":"done"}'; kill -KILL $$`, "The command stopped (received SIGKILL)", "The command stopped (received SIGKILL)"},
+		{"by a signal after its goodbye", `echo '{"type":"goodbye","text":"done"}'; kill -KILL $$`, "The command stopped (received SIGKILL).", "The command stopped (received SIGKILL)."},
 		{"by printing to stdout", `echo debugging; sleep 5`, "stdout line is not a message: debugging", "stdout line is not a message: debugging"},
 	}
 	for _, test := range tests {
@@ -105,7 +104,7 @@ func TestACommandFails(t *testing.T) {
 				t.Fatal(err)
 			}
 			output, err := call(t, subject, `{"environment":"live"}`)
-			if !errors.Is(err, command.ErrCommandFailed) || err.Error() != test.reason {
+			if err == nil || err.Error() != test.reason {
 				t.Errorf("got error %v, want %q", err, test.reason)
 			}
 			if output != test.output {
@@ -122,7 +121,7 @@ func TestACommandStopsAtItsTimeLimit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := call(t, subject, `{"environment":"live"}`); !errors.Is(err, command.ErrCommandFailed) ||
+	if _, err := call(t, subject, `{"environment":"live"}`); err == nil ||
 		!strings.Contains(err.Error(), "100ms time limit reached") {
 		t.Errorf("got %v", err)
 	}
@@ -139,7 +138,7 @@ wait $!`)
 		t.Fatal(err)
 	}
 	arguments := `{"environment":"live","tag":["` + strings.Repeat("a", 200<<10) + `"]}`
-	if _, err := call(t, subject, arguments); !errors.Is(err, command.ErrCommandFailed) ||
+	if _, err := call(t, subject, arguments); err == nil ||
 		!strings.Contains(err.Error(), "100ms time limit reached") {
 		t.Errorf("got %v", err)
 	}

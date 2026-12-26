@@ -143,7 +143,7 @@ func TestAPromptIsWithdrawnWhenItsToolEnds(t *testing.T) {
 			return nil, ctx.Err()
 		},
 	)
-	if output, err := call(t, subject, `{}`); !errors.Is(err, command.ErrCommandFailed) || output != "exit(3)" {
+	if output, err := call(t, subject, `{}`); err == nil || output != "exit(3)" {
 		t.Errorf("got %q, %v", output, err)
 	}
 }

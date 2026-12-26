@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -160,7 +159,7 @@ func exec(ctx context.Context, root *file.Root, args Args) (tool.ToolCallResult,
 		return buildOversizedResult(ctx, root, name, args, loadedFile.mediaType, metrics)
 	}
 	if err != nil {
-		return tool.ToolCallResult{}, readFailure(args.Path, err)
+		return tool.ToolCallResult{}, tool.BuildPathFailure(args.Path, err)
 	}
 
 	data := loadedFile.data
@@ -188,7 +187,7 @@ func exec(ctx context.Context, root *file.Root, args Args) (tool.ToolCallResult,
 	}
 
 	if isBinary(data) {
-		return tool.ToolCallResult{}, buildBinaryFailure(args.Path)
+		return tool.ToolCallResult{}, tool.BuildPathFailure(args.Path, errBinaryFile)
 	}
 
 	lines := strutil.SplitLines(string(data))
@@ -248,11 +247,8 @@ func buildOversizedResult(
 	}
 
 	loadedRange, err := loadRange(ctx, root, name, args)
-	if errors.Is(err, errBinaryFile) {
-		return tool.ToolCallResult{}, err
-	}
 	if err != nil {
-		return tool.ToolCallResult{Metrics: metrics}, readFailure(args.Path, err)
+		return tool.ToolCallResult{}, err
 	}
 
 	metrics.Lines = loadedRange.selectedLines
@@ -263,18 +259,10 @@ func buildOversizedResult(
 	return result, nil
 }
 
-func readFailure(path string, err error) error {
-	if pathError, ok := errors.AsType[*fs.PathError](err); ok {
-		return fmt.Errorf("%s: %w", path, pathError.Err)
-	}
-
-	return err
-}
-
 func loadRange(ctx context.Context, root *file.Root, name string, args Args) (loadedRange, error) {
 	openedFile, err := root.Open(name)
 	if err != nil {
-		return loadedRange{}, err
+		return loadedRange{}, tool.BuildPathFailure(args.Path, err)
 	}
 	defer func() { _ = openedFile.Close() }()
 
@@ -298,7 +286,7 @@ func loadRange(ctx context.Context, root *file.Root, name string, args Args) (lo
 		}
 		if probedBytes < binaryProbeBytes {
 			if isBinary(fragment[:min(len(fragment), binaryProbeBytes-probedBytes)]) {
-				return loadedRange{}, buildBinaryFailure(args.Path)
+				return loadedRange{}, tool.BuildPathFailure(args.Path, errBinaryFile)
 			}
 			probedBytes += len(fragment)
 		}
@@ -333,7 +321,7 @@ func loadRange(ctx context.Context, root *file.Root, name string, args Args) (lo
 			result.selectedLines++
 		}
 		if readErr != nil && !errors.Is(readErr, bufio.ErrBufferFull) && !errors.Is(readErr, io.EOF) {
-			return loadedRange{}, readErr
+			return loadedRange{}, tool.BuildPathFailure(args.Path, readErr)
 		}
 		if errors.Is(readErr, io.EOF) {
 			break
@@ -350,10 +338,6 @@ func loadRange(ctx context.Context, root *file.Root, name string, args Args) (lo
 	result.contentHash = hex.EncodeToString(contentHasher.Sum(nil))
 	result.output = output.String()
 	return result, nil
-}
-
-func buildBinaryFailure(path string) error {
-	return fmt.Errorf("%s: %w", path, errBinaryFile)
 }
 
 func isBinary(data []byte) bool {

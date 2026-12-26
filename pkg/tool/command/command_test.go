@@ -302,7 +302,7 @@ func TestACommandThatFailsReportsItsExitCodeAndOutput(t *testing.T) {
 	}
 
 	output, err := call(t, subject, `{}`)
-	if !errors.Is(err, command.ErrCommandFailed) || err.Error() != "the command exited with status 3" {
+	if err == nil || err.Error() != "the command exited with status 3" {
 		t.Fatalf("got %v", err)
 	}
 	if output != "exit(3):\nnope" {
@@ -821,7 +821,7 @@ func TestACallThatIgnoresItsLimitSaysItWasKilledForIt(t *testing.T) {
 	}
 
 	output, err := call(t, subject, `{}`)
-	if !errors.Is(err, command.ErrCommandFailed) || !strings.HasPrefix(err.Error(), "The command stopped (100ms time limit reached)") {
+	if err == nil || !strings.HasPrefix(err.Error(), "The command stopped (100ms time limit reached)") {
 		t.Fatalf("got %v", err)
 	}
 	want := "started\nnote: The command stopped (100ms time limit reached). It ignored SIGTERM, so it was sent SIGKILL after 2s."
@@ -842,7 +842,7 @@ func TestACallKilledByASignalNamesIt(t *testing.T) {
 	}
 
 	output, err := call(t, subject, `{}`)
-	if !errors.Is(err, command.ErrCommandFailed) || err.Error() != "The command stopped (received SIGKILL)" {
+	if err == nil || err.Error() != "The command stopped (received SIGKILL)." {
 		t.Fatalf("got %v", err)
 	}
 	if output != "started\nnote: The command stopped (received SIGKILL)." {

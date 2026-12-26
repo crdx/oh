@@ -10,6 +10,7 @@ import (
 
 	"crdx.org/oh/internal/file"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/tool"
 )
 
 const fuzzedRangeMaximumBytes = 64 * 1024
@@ -50,7 +51,7 @@ func FuzzRangedReadMatchesInMemorySelection(fuzzer *testing.F) {
 
 		root, name := fuzzRangeRoot(t, content)
 		if isBinary([]byte(content)) {
-			wantErr = buildBinaryFailure(name)
+			wantErr = tool.BuildPathFailure(name, errBinaryFile)
 		}
 		got, err := loadRange(t.Context(), root, name, Args{Path: name, Offset: offset, Limit: limit})
 

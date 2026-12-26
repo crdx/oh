@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -72,18 +71,6 @@ func Describe(args Args) tool.CallRendering {
 	return tool.CallRendering{Subject: subject, Qualifier: qualifier}
 }
 
-func checkReachable(root *file.Root, name string) error {
-	if _, err := root.Stat(name); err != nil {
-		if pathError, ok := errors.AsType[*fs.PathError](err); ok {
-			return fmt.Errorf("%s: %w", name, pathError.Err)
-		}
-
-		return err
-	}
-
-	return nil
-}
-
 func run(ctx context.Context, root *file.Root, args Args, runner sandbox.ArgvRunner) (string, tool.ToolCallMetrics, error) {
 	if args.Pattern == "" {
 		return "", tool.ToolCallMetrics{}, errors.New("pattern is required")
@@ -94,8 +81,8 @@ func run(ctx context.Context, root *file.Root, args Args, runner sandbox.ArgvRun
 		return "", tool.ToolCallMetrics{}, err
 	}
 	name = filepath.Clean(name)
-	if err := checkReachable(root, name); err != nil {
-		return "", tool.ToolCallMetrics{}, err
+	if _, err := root.Stat(name); err != nil {
+		return "", tool.ToolCallMetrics{}, tool.BuildPathFailure(name, err)
 	}
 
 	binary, err := exec.LookPath("rg")

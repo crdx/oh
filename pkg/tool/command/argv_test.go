@@ -83,7 +83,7 @@ func TestAnArgvToolReportsEverythingItPrintedAndItsExitStatus(t *testing.T) {
 		t.Errorf("got %q, %v", output, err)
 	}
 	output, err := call(t, subject, `{"environment":"staging"}`)
-	if !errors.Is(err, command.ErrCommandFailed) || err.Error() != "the command exited with status 1" {
+	if err == nil || err.Error() != "the command exited with status 1" {
 		t.Errorf("got %v", err)
 	}
 	if output != "exit(1):\nout\nerr" {
@@ -99,7 +99,7 @@ func TestAnArgvToolStopsAtItsTimeLimit(t *testing.T) {
 		t.Fatal(err)
 	}
 	output, err := call(t, subject, `{"environment":"live"}`)
-	if !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), "100ms time limit reached") {
+	if err == nil || !strings.Contains(err.Error(), "100ms time limit reached") {
 		t.Errorf("got %v", err)
 	}
 	if !strings.HasPrefix(output, "started\n") {
@@ -181,7 +181,7 @@ func TestARequestNobodyCanAnswerFailsWithItsStatus(t *testing.T) {
 		t.Fatal(err)
 	}
 	output, err := call(t, subject, `{}`)
-	if !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), "status 75") {
+	if err == nil || !strings.Contains(err.Error(), "status 75") {
 		t.Errorf("got %v", err)
 	}
 	if output != "exit(75):\nAdd to global memory?\n\nNew fact" {
@@ -200,7 +200,7 @@ func TestAnArgvToolThatAsksAgainAfterApprovalFails(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := call(t, subject, `{}`); !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), "status 75") {
+	if _, err := call(t, subject, `{}`); err == nil || !strings.Contains(err.Error(), "status 75") {
 		t.Errorf("got %v", err)
 	}
 	if asked != 1 {

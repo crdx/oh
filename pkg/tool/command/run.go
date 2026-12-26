@@ -39,12 +39,9 @@ func execute(ctx context.Context, call execution) (string, error) {
 		outcome := protocol.Follow(process.stdout, process.stdin, host)
 		switch {
 		case outcome.Violation != nil:
-			interrupt <- tool.BuildCommandFailure(outcome.Violation.Error())
+			interrupt <- outcome.Violation
 		case outcome.Refusal != nil:
-			interrupt <- &tool.ExplanationError{
-				Outcome: stoppedOutcome,
-				Cause:   cmp.Or(tool.ReasonOf(outcome.Refusal), outcome.Refusal.Error()),
-			}
+			interrupt <- buildStop(cmp.Or(tool.ReasonOf(outcome.Refusal), outcome.Refusal.Error()))
 		}
 		outcomes <- outcome
 	}()
@@ -68,24 +65,24 @@ func conclude(ctx context.Context, result conclusion, outcome protocol.Outcome) 
 	case ctx.Err() != nil:
 		return result.Report()
 	case outcome.Violation != nil:
-		return formatStatus(result.Output, outcome.Violation.Error()), tool.BuildCommandFailure(outcome.Violation.Error())
+		return formatStatus(result.Output, outcome.Violation.Error()), outcome.Violation
 	case result.Interruption != nil:
 		return result.Report()
 	case outcome.IsFinished && outcome.Failure != "":
-		return formatStatus(strings.TrimRight(outcome.Text, "\n"), outcome.Failure), tool.BuildCommandFailure(outcome.Failure)
+		return formatStatus(strings.TrimRight(outcome.Text, "\n"), outcome.Failure), errors.New(outcome.Failure)
 	case outcome.IsFinished:
 		if exit, isExit := errors.AsType[*exec.ExitError](result.Exit); isExit {
-			if _, wasSignalled := describeExit(exit); wasSignalled {
+			if findSignal(exit) != nil {
 				return result.Report()
 			}
 			note := fmt.Sprintf(exitedLate, exit.ExitCode())
-			return formatStatus(result.Output, note), tool.BuildCommandFailure(note)
+			return formatStatus(result.Output, note), errors.New(note)
 		}
 		return strings.TrimRight(outcome.Text, "\n"), nil
 	case result.Exit != nil:
 		return result.Report()
 	default:
-		return formatStatus(result.Output, noFinish), tool.BuildCommandFailure(noFinish)
+		return formatStatus(result.Output, noFinish), errors.New(noFinish)
 	}
 }
 

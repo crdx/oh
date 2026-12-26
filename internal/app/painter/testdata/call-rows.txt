@@ -233,16 +233,16 @@ Building every package once… ✗
 Building ever… ✗
 
 ── shell stopped by the user · 120 columns
-Waiting for the server to settle $ sleep 10 – the command stopped (user pressed escape)
+Waiting for the server to settle $ sleep 10 – user pressed escape
 
 ── shell stopped by the user · 80 columns
-Waiting for the server to settle $ sleep 10 – the command stopped (user pressed…
+Waiting for the server to settle $ sleep 10 – user pressed escape
 
 ── shell stopped by the user · 60 columns
-Waiting for the server to settle $ sleep 10 – the command s…
+Waiting for the server to settle $ sleep 10 – user pressed …
 
 ── shell stopped by the user · 44 columns
-Waiting for the server to settle $ s… – the…
+Waiting for the server to settle $ s… – use…
 
 ── shell stopped by the user · 30 columns
 Waiting for the server to s… –
@@ -251,16 +251,16 @@ Waiting for the server to s… –
 Waiting for t… –
 
 ── shell stopped with partial output · 120 columns
-Running the whole test suite $ just test – test started note: the command stopped (user pressed escape). The command ra…
+Running the whole test suite $ just test – user pressed escape
 
 ── shell stopped with partial output · 80 columns
-Running the whole test suite $ just test – test started note: the command stopp…
+Running the whole test suite $ just test – user pressed escape
 
 ── shell stopped with partial output · 60 columns
-Running the whole test suite $ just test – test started not…
+Running the whole test suite $ just test – user pressed esc…
 
 ── shell stopped with partial output · 44 columns
-Running the whole test suite $ jus… – test …
+Running the whole test suite $ jus… – user …
 
 ── shell stopped with partial output · 30 columns
 Running the whole test suite –
@@ -269,16 +269,16 @@ Running the whole test suite –
 Running the w… –
 
 ── shell stopped by its time limit · 120 columns
-Running the whole test suite $ just test – the command reached its 2m time limit
+Running the whole test suite $ just test – time limit reached
 
 ── shell stopped by its time limit · 80 columns
-Running the whole test suite $ just test – the command reached its 2m time limit
+Running the whole test suite $ just test – time limit reached
 
 ── shell stopped by its time limit · 60 columns
-Running the whole test suite $ just test – the command reac…
+Running the whole test suite $ just test – time limit reach…
 
 ── shell stopped by its time limit · 44 columns
-Running the whole test suite $ jus… – the c…
+Running the whole test suite $ jus… – time …
 
 ── shell stopped by its time limit · 30 columns
 Running the whole test suite –
@@ -577,22 +577,22 @@ $ {"c… ✗ could …
 ── several shell calls in one round · 120 columns
 Checking the working tree state $ git status --short ✓ 0.2s 1L 28M M a.go
 Vetting every package $ go vet ./... ✗ 2L 30M exit(1): vet: a.go:3: unreachable code
-Pausing for the build cache $ sleep 5 – the command stopped (user pressed escape)
+Pausing for the build cache $ sleep 5 – user pressed escape
 
 ── several shell calls in one round · 80 columns
 Checking the working tree state $ git status --short ✓ 0.2s 1L 28M M a.go
 Vetting every package $ go vet ./... ✗ 2L 30M exit(1): vet: a.go:3: unreachable…
-Pausing for the build cache $ sleep 5 – the command stopped (user pressed escap…
+Pausing for the build cache $ sleep 5 – user pressed escape
 
 ── several shell calls in one round · 60 columns
 Checking the working tree state $ git status … ✓ 0.2s 1L 28M
 Vetting every package $ go vet ./... ✗ 2L 30M exit(1): vet:…
-Pausing for the build cache $ sleep 5 – the command stopped…
+Pausing for the build cache $ sleep 5 – user pressed escape
 
 ── several shell calls in one round · 44 columns
 Checking the working tree state $ git sta… ✓
 Vetting every package $ go … ✗ 2L 30M exit(…
-Pausing for the build cache $ sle… – the co…
+Pausing for the build cache $ sle… – user p…
 
 ── several shell calls in one round · 30 columns
 Checking the working tree s… ✓

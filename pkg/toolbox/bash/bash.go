@@ -215,7 +215,7 @@ func exec(
 	reportText := measure(report(result, policy), &metrics)
 
 	if result.ExitCode != 0 {
-		return reportText, metrics, tool.BuildCommandFailure(sandbox.FormatFailureReason(result))
+		return reportText, metrics, errors.New(sandbox.FormatFailureReason(result))
 	}
 
 	return reportText, metrics, nil

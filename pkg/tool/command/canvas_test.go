@@ -1,7 +1,6 @@
 package command_test
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -125,7 +124,7 @@ goodbye drew`), command.Options{Canvas: canvas})
 				t.Fatal(err)
 			}
 			_, err = call(t, subject, `{}`)
-			if !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), test.want) {
+			if err == nil || !strings.Contains(err.Error(), test.want) {
 				t.Errorf("got %v, want %q", err, test.want)
 			}
 			if len(canvas.shown) != 0 {
@@ -161,7 +160,7 @@ goodbye drew`), command.Options{Canvas: canvas})
 		t.Fatal(err)
 	}
 	const want = "frame 2: row 2 is 12 columns wide; the panel is 5 columns by 2 rows"
-	if _, err := call(t, subject, `{}`); !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), want) {
+	if _, err := call(t, subject, `{}`); err == nil || !strings.Contains(err.Error(), want) {
 		t.Errorf("got %v, want %q", err, want)
 	}
 	if len(canvas.shown) != 0 {
@@ -176,7 +175,7 @@ goodbye drew`), command.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := call(t, subject, `{}`); !errors.Is(err, command.ErrCommandFailed) || !strings.Contains(err.Error(), "frame sent with no panel to draw in") {
+	if _, err := call(t, subject, `{}`); err == nil || !strings.Contains(err.Error(), "frame sent with no panel to draw in") {
 		t.Errorf("got %v", err)
 	}
 }

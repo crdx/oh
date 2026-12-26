@@ -31,6 +31,7 @@ var callRowColumns = []int{120, 80, 60, 44, 30, 16}
 type callRowOutcome struct {
 	status  agent.Status
 	text    string
+	reason  string
 	took    time.Duration
 	metrics *tool.ToolCallMetrics
 }
@@ -160,8 +161,8 @@ func callRefused(text string) *callRowOutcome {
 	return &callRowOutcome{status: agent.ErrorStatus, text: text}
 }
 
-func callStopped(text string) *callRowOutcome {
-	return &callRowOutcome{status: agent.CancelledStatus, text: text, took: 4 * time.Second}
+func callStopped(text string, reason string) *callRowOutcome {
+	return &callRowOutcome{status: agent.CancelledStatus, text: text, reason: reason, took: 4 * time.Second}
 }
 
 func taskAnswered(text string) *callRowOutcome {
@@ -193,9 +194,9 @@ func callRowCases() []callRowCase {
 		{title: "shell succeeded with output", calls: []callRowCall{{"bash", `{"command":"git status --short","intent":"Checking the working tree state"}`, shellSucceeded("M internal/app/call/call.go\nM pkg/toolbox/job/job.go", 2)}}},
 		{title: "shell succeeded with no output", calls: []callRowCall{{"bash", `{"command":"touch build.lock","intent":"Creating the build lock file"}`, shellSilent()}}},
 		{title: "shell failed with an exit code", calls: []callRowCall{{"bash", `{"command":"go build ./...","intent":"Building every package once more"}`, shellFailed("exit(1): ./cmd/oh/main.go:12:2: undefined: spinner")}}},
-		{title: "shell stopped by the user", calls: []callRowCall{{"bash", `{"command":"sleep 10","intent":"Waiting for the server to settle"}`, callStopped("the command stopped (user pressed escape)")}}},
-		{title: "shell stopped with partial output", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, callStopped("test started\nnote: the command stopped (user pressed escape). The command ran for 4s.")}}},
-		{title: "shell stopped by its time limit", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, callStopped("the command reached its 2m time limit")}}},
+		{title: "shell stopped by the user", calls: []callRowCall{{"bash", `{"command":"sleep 10","intent":"Waiting for the server to settle"}`, callStopped("the command stopped (user pressed escape)", "user pressed escape")}}},
+		{title: "shell stopped with partial output", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, callStopped("test started\nnote: the command stopped (user pressed escape). The command ran for 4s.", "user pressed escape")}}},
+		{title: "shell stopped by its time limit", calls: []callRowCall{{"bash", `{"command":"just test","intent":"Running the whole test suite"}`, callStopped("the command reached its 2m time limit", "time limit reached")}}},
 		{title: "shell with a multi-line command", calls: []callRowCall{{"bash", `{"command":"for NAME in one two three; do\n  echo \"$NAME\"\ndone","intent":"Printing each name in turn"}`, shellSucceeded("one\ntwo\nthree", 3)}}},
 		{title: "shell with a heredoc", calls: []callRowCall{{"bash", `{"command":"cat > notes.md <<'EOF'\n# Notes\n\nKeep the intent first.\nEOF","intent":"Writing the design notes file"}`, shellSilent()}}},
 		{title: "shell with a long command", calls: []callRowCall{{"bash", `{"command":"git diff --word-diff=plain -- internal/app/umwelt/testdata/output/host-commands.ansi internal/app/umwelt/testdata/output/frame-edges.screen","intent":"Inspecting the host command golden changes"}`, shellSucceeded("diff --git a/internal/app/umwelt/testdata/output/host-commands.ansi", 103)}}},
@@ -225,7 +226,7 @@ func callRowCases() []callRowCase {
 			calls: []callRowCall{
 				{"bash", `{"command":"git status --short","intent":"Checking the working tree state"}`, shellSucceeded("M a.go", 1)},
 				{"bash", `{"command":"go vet ./...","intent":"Vetting every package"}`, shellFailed("exit(1): vet: a.go:3: unreachable code")},
-				{"bash", `{"command":"sleep 5","intent":"Pausing for the build cache"}`, callStopped("the command stopped (user pressed escape)")},
+				{"bash", `{"command":"sleep 5","intent":"Pausing for the build cache"}`, callStopped("the command stopped (user pressed escape)", "user pressed escape")},
 			},
 		},
 		{
@@ -291,6 +292,7 @@ func callRowEvents(item callRowCase, getTool func(string) (tool.Tool, bool), isS
 			Name:    toolCall.name,
 			Status:  toolCall.outcome.status,
 			Text:    toolCall.outcome.text,
+			Reason:  toolCall.outcome.reason,
 			Took:    toolCall.outcome.took,
 			Metrics: toolCall.outcome.metrics,
 		})

@@ -1,10 +1,12 @@
 package call
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"time"
 
+	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
@@ -15,6 +17,9 @@ import (
 type ToolLookup func(string) (tool.Tool, bool)
 
 func Summarise(event agent.Event, shouldShowOutput bool) string {
+	if event.Status == agent.InfoStatus && event.Task != "" {
+		return fmt.Sprintf(tr.Backgrounded, event.Task)
+	}
 	if event.Status != agent.SuccessStatus && event.Reason != "" {
 		return event.Reason
 	}
