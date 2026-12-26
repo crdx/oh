@@ -3,15 +3,9 @@ package complete
 import (
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 
-	"crdx.org/oh/internal/app/ctl/analyse"
-	"crdx.org/oh/internal/app/ctl/check"
-	"crdx.org/oh/internal/app/ctl/gc"
-	"crdx.org/oh/internal/app/ctl/migrate"
-	"crdx.org/oh/internal/app/ctl/models"
-	"crdx.org/oh/internal/app/ctl/regenerate"
-	"crdx.org/oh/internal/app/ctl/render"
-	"crdx.org/oh/internal/app/ctl/sessions"
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/session"
@@ -26,26 +20,13 @@ const (
 	kindSession = "session"
 )
 
-var commands = []string{"analyse", "check", "gc", "migrate", "models", "regenerate", "render", "sessions"}
-
-var optionsByCommand = map[string][]string{
-	"analyse":    strutil.ListOptionNames(analyse.Usage),
-	"check":      strutil.ListOptionNames(check.Usage),
-	"gc":         strutil.ListOptionNames(gc.Usage),
-	"migrate":    strutil.ListOptionNames(migrate.Usage),
-	"models":     strutil.ListOptionNames(models.Usage),
-	"regenerate": strutil.ListOptionNames(regenerate.Usage),
-	"render":     strutil.ListOptionNames(render.Usage),
-	"sessions":   strutil.ListOptionNames(sessions.Usage),
-}
-
-func Write(out io.Writer, args []string) bool {
+func Write(out io.Writer, args []string, usages map[string]string) bool {
 	kind, word, command, isWanted := request(args)
 	if !isWanted {
 		return false
 	}
 
-	for _, completion := range listCompletions(kind, word, command) {
+	for _, completion := range listCompletions(kind, word, usages, command) {
 		_, _ = fmt.Fprintln(out, completion)
 	}
 
@@ -70,12 +51,12 @@ func request(args []string) (string, string, string, bool) {
 	return args[1], word, command, true
 }
 
-func listCompletions(kind string, word string, command string) []string {
+func listCompletions(kind string, word string, usages map[string]string, command string) []string {
 	switch kind {
 	case kindCommand:
-		return util.WithPrefix(word, commands)
+		return util.WithPrefix(word, slices.Sorted(maps.Keys(usages)))
 	case kindOption:
-		return util.WithPrefix(word, optionsByCommand[command])
+		return util.WithPrefix(word, strutil.ListOptionNames(usages[command]))
 	case kindSession:
 		return util.WithPrefix(word, listStoredNames())
 	default:

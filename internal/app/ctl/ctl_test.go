@@ -49,5 +49,5 @@ func TestSessionListingsDoNotNeedTheDataLayoutLock(t *testing.T) {
 }
 
 func TestGoldenUsageMatchesTheGolden(t *testing.T) {
-	golden.Assert(t, "usage.txt", usage)
+	golden.Assert(t, "usage.txt", buildUsage(listCommands(nil)))
 }

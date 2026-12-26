@@ -3,6 +3,8 @@ package ctl
 import (
 	"fmt"
 	"os"
+	"slices"
+	"strings"
 
 	"crdx.org/oh/internal/app/ctl/analyse"
 	"crdx.org/oh/internal/app/ctl/check"
@@ -14,42 +16,51 @@ import (
 	"crdx.org/oh/internal/app/ctl/render"
 	"crdx.org/oh/internal/app/ctl/sessions"
 	"crdx.org/oh/internal/app/location"
+	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/style"
 )
 
 const Flag = "--ctl"
 
-const usage = `oh --ctl — oh control
+type command struct {
+	name  string
+	usage string
+	run   func() error
+}
 
-Usage:
-    oh --ctl sessions [-j] [-w <dir>] [-r] [-a] [<filter>]
-    oh --ctl sessions (-d | --delete) <label>
-    oh --ctl check [options] [<session>...]
-    oh --ctl analyse [options] [<session>...]
-    oh --ctl regenerate [<session>...]
-    oh --ctl migrate [options] [<session>...]
-    oh --ctl gc [options]
-    oh --ctl models [-I]
-    oh --ctl render [options] <file>
-
-Commands:
-    sessions      List or delete stored sessions
-    check         Check configuration and stored session health
-    analyse       Analyse stored sessions
-    regenerate    Write stored transcripts again from their journals
-    migrate       Bring configuration and stored data up to date
-    gc            Remove the caches sessions leave behind
-    models        Print the qualified names of usable models
-    render        Draw a journal, scene, or stream
-`
-
-func isCommand(argument string) bool {
-	switch argument {
-	case "sessions", "check", "analyse", "regenerate", "migrate", "gc", "models", "render":
-		return true
-	default:
-		return false
+func listCommands(drawJournal render.DrawJournal) []command {
+	return []command{
+		{name: "sessions", usage: sessions.Usage, run: sessions.Run},
+		{name: "check", usage: check.Usage, run: requireCurrentData(check.Run)},
+		{name: "analyse", usage: analyse.Usage, run: requireCurrentData(analyse.Run)},
+		{name: "regenerate", usage: regenerate.Usage, run: requireCurrentData(regenerate.Run)},
+		{name: "migrate", usage: migrate.Usage, run: migrate.Run},
+		{name: "gc", usage: gc.Usage, run: requireCurrentData(gc.Run)},
+		{name: "models", usage: models.Usage, run: requireCurrentData(models.Run)},
+		{name: "render", usage: render.Usage, run: func() error { return render.Run(drawJournal) }},
 	}
+}
+
+func requireCurrentData(run func() error) func() error {
+	return func() error {
+		if err := location.RequireCurrentDataLayout(); err != nil {
+			return err
+		}
+		return run()
+	}
+}
+
+func buildUsage(commands []command) string {
+	var invocations, summaries strings.Builder
+	for _, command := range commands {
+		heading, rest, _ := strings.Cut(command.usage, "\n\nUsage:\n")
+		ownInvocations, _, _ := strings.Cut(rest, "\n\n")
+		_, summary, _ := strings.Cut(heading, " — ")
+		fmt.Fprintln(&invocations, strings.ReplaceAll(ownInvocations, "$0", "oh"))
+		fmt.Fprintf(&summaries, "    %-12s  %s\n", command.name, strutil.Capitalise(summary))
+	}
+
+	return "oh --ctl — oh control\n\nUsage:\n" + invocations.String() + "\nCommands:\n" + summaries.String()
 }
 
 func Run(arguments []string, drawJournal render.DrawJournal) int {
@@ -57,51 +68,26 @@ func Run(arguments []string, drawJournal render.DrawJournal) int {
 	os.Args = append([]string{"oh", Flag}, arguments...)
 	defer func() { os.Args = originalArguments }()
 
-	if complete.Write(os.Stdout, arguments) {
+	commands := listCommands(drawJournal)
+	usages := make(map[string]string, len(commands))
+	for _, command := range commands {
+		usages[command.name] = command.usage
+	}
+	if complete.Write(os.Stdout, arguments, usages) {
 		return 0
 	}
 
 	style.Init(os.Stdout)
 
-	if len(arguments) < 1 {
-		fmt.Print(usage)
-		return 2
-	}
-	if !isCommand(arguments[0]) {
-		fmt.Print(usage)
-		return 2
-	}
-	if arguments[0] != "migrate" && arguments[0] != "render" && arguments[0] != "sessions" {
-		if err := location.RequireCurrentDataLayout(); err != nil {
-			fmt.Fprintln(os.Stderr, style.FormatError(err))
-			return 1
-		}
-	}
-
-	var err error
-	switch arguments[0] {
-	case "sessions":
-		err = sessions.Run()
-	case "check":
-		err = check.Run()
-	case "analyse":
-		err = analyse.Run()
-	case "regenerate":
-		err = regenerate.Run()
-	case "migrate":
-		err = migrate.Run()
-	case "gc":
-		err = gc.Run()
-	case "models":
-		err = models.Run()
-	case "render":
-		err = render.Run(drawJournal)
-	default:
-		fmt.Print(usage)
+	index := slices.IndexFunc(commands, func(command command) bool {
+		return len(arguments) > 0 && command.name == arguments[0]
+	})
+	if index < 0 {
+		fmt.Print(buildUsage(commands))
 		return 2
 	}
 
-	if err != nil {
+	if err := commands[index].run(); err != nil {
 		fmt.Fprintln(os.Stderr, style.FormatError(err))
 		return 1
 	}

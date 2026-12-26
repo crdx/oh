@@ -17,6 +17,9 @@ const Usage = `oh --ctl regenerate — write stored transcripts again
 Usage:
     $0 --ctl regenerate [<session>...]
 
+Options:
+    -h, --help    Show this help
+
 Sessions are named on the command line, or every stored session is done when the command names no session.
 `
 

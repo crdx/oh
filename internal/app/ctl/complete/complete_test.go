@@ -8,22 +8,41 @@ import (
 	"strings"
 	"testing"
 
+	"crdx.org/oh/internal/app/ctl/analyse"
+	"crdx.org/oh/internal/app/ctl/check"
+	"crdx.org/oh/internal/app/ctl/gc"
+	"crdx.org/oh/internal/app/ctl/migrate"
+	"crdx.org/oh/internal/app/ctl/models"
+	"crdx.org/oh/internal/app/ctl/regenerate"
+	"crdx.org/oh/internal/app/ctl/render"
+	"crdx.org/oh/internal/app/ctl/sessions"
 	"crdx.org/oh/internal/app/location"
 	"crdx.org/oh/internal/golden"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/session"
 )
 
+var usages = map[string]string{
+	"analyse":    analyse.Usage,
+	"check":      check.Usage,
+	"gc":         gc.Usage,
+	"migrate":    migrate.Usage,
+	"models":     models.Usage,
+	"regenerate": regenerate.Usage,
+	"render":     render.Usage,
+	"sessions":   sessions.Usage,
+}
+
 func TestOnlyACompletionRequestIsAnsweredAtAll(t *testing.T) {
 	var out strings.Builder
 
-	if Write(&out, []string{"sessions"}) {
+	if Write(&out, []string{"sessions"}, usages) {
 		t.Error("expected a command to be left to the command")
 	}
-	if Write(&out, []string{Flag}) {
+	if Write(&out, []string{Flag}, usages) {
 		t.Error("expected a bare flag to ask for nothing")
 	}
-	if !Write(&out, []string{Flag, kindCommand}) {
+	if !Write(&out, []string{Flag, kindCommand}, usages) {
 		t.Error("expected a completion request to be answered")
 	}
 	if !strings.Contains(out.String(), "sessions\n") {
@@ -32,29 +51,29 @@ func TestOnlyACompletionRequestIsAnsweredAtAll(t *testing.T) {
 }
 
 func TestEveryCommandIsOffered(t *testing.T) {
-	if got := listCompletions(kindCommand, "mod", ""); !slices.Equal(got, []string{"models"}) {
+	if got := listCompletions(kindCommand, "mod", usages, ""); !slices.Equal(got, []string{"models"}) {
 		t.Errorf("got the commands %v", got)
 	}
-	if got := listCompletions(kindCommand, "s", ""); !slices.Equal(got, []string{"sessions"}) {
+	if got := listCompletions(kindCommand, "s", usages, ""); !slices.Equal(got, []string{"sessions"}) {
 		t.Errorf("got the commands %v", got)
 	}
-	if got := listCompletions("nonsense", "", ""); got != nil {
+	if got := listCompletions("nonsense", "", usages, ""); got != nil {
 		t.Errorf("expected nothing for an unknown kind, got %v", got)
 	}
 }
 
 func TestEveryCommandOffersItsOwnOptions(t *testing.T) {
-	got := listCompletions(kindOption, "-", "sessions")
+	got := listCompletions(kindOption, "-", usages, "sessions")
 	if !slices.Contains(got, "-d") || !slices.Contains(got, "--delete") {
 		t.Errorf("expected the sessions flags, got %v", got)
 	}
-	if got := listCompletions(kindOption, "--del", "sessions"); !slices.Equal(got, []string{"--delete"}) {
+	if got := listCompletions(kindOption, "--del", usages, "sessions"); !slices.Equal(got, []string{"--delete"}) {
 		t.Errorf("expected the --delete flag, got %v", got)
 	}
-	if got := listCompletions(kindOption, "-", "check"); !slices.Equal(got, []string{"--dry-run", "--fix", "--help", "-f", "-h", "-n"}) {
+	if got := listCompletions(kindOption, "-", usages, "check"); !slices.Equal(got, []string{"--dry-run", "--fix", "--help", "-f", "-h", "-n"}) {
 		t.Errorf("expected the check flags, got %v", got)
 	}
-	if got := listCompletions(kindOption, "-", "nonsense"); got != nil {
+	if got := listCompletions(kindOption, "-", usages, "nonsense"); got != nil {
 		t.Errorf("expected nothing for an unknown command, got %v", got)
 	}
 }
@@ -97,7 +116,7 @@ func TestGoldenWhatEachKindOffersMatchesTheGolden(t *testing.T) {
 	var drawn strings.Builder
 	for _, request := range requests {
 		fmt.Fprintf(&drawn, "=== %s ===\n", request.name)
-		if !Write(&drawn, request.args) {
+		if !Write(&drawn, request.args, usages) {
 			t.Fatalf("%s completion request was not recognised", request.name)
 		}
 	}
@@ -123,7 +142,7 @@ func TestAStoredSessionCompletesUntilItIsDeleted(t *testing.T) {
 	}
 
 	name := writer.GetName()
-	if got := listCompletions(kindSession, "", ""); !slices.Contains(got, name) {
+	if got := listCompletions(kindSession, "", usages, ""); !slices.Contains(got, name) {
 		t.Errorf("expected the stored session to be offered, got %v", got)
 	}
 
@@ -131,7 +150,7 @@ func TestAStoredSessionCompletesUntilItIsDeleted(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got := listCompletions(kindSession, "", ""); slices.Contains(got, name) {
+	if got := listCompletions(kindSession, "", usages, ""); slices.Contains(got, name) {
 		t.Errorf("expected the deleted session to be gone, got %v", got)
 	}
 }
