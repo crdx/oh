@@ -100,7 +100,7 @@ func TestGoldenTheRowsOfTheSessionPickerMatchTheGolden(t *testing.T) {
 
 	var output strings.Builder
 
-	for i, room := range []int{150, 120, roomForSize, roomForSize - 1, 46} {
+	for i, room := range []int{150, 120, 100, 80, 79, 46} {
 		if i > 0 {
 			_, _ = fmt.Fprintln(&output)
 		}

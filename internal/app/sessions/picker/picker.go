@@ -25,13 +25,12 @@ import (
 const (
 	animalColumn        = 20
 	workspaceColumn     = 20
+	titleColumn         = 17
 	modelColumn         = 20
 	messageColumn       = 8
 	lengthColumn        = 6
 	sizeColumn          = 5
-	roomForSize         = 80
 	lastMessageColumn   = 12
-	roomForModel        = 100
 	deleteKeyName       = "del"
 	deletePromptKeyName = "delete"
 	markWidth           = 2
@@ -179,7 +178,7 @@ func (self *sessionList) RenderColumnHeader(room int) string {
 
 func (self *sessionList) RenderRow(index int, isChosen bool, room int) string {
 	storedSession := self.at(index)
-	self.measure(storedSession, room)
+	self.measure(storedSession)
 	line := renderRowInView(storedSession, isChosen, room, self.isAllWorkspacesView)
 
 	switch {
@@ -192,8 +191,8 @@ func (self *sessionList) RenderRow(index int, isChosen bool, room int) string {
 	return style.Answer.Over(line)
 }
 
-func (self *sessionList) measure(storedSession *Session, room int) {
-	if self.store.Measure == nil || room > 0 && room < roomForSize {
+func (self *sessionList) measure(storedSession *Session) {
+	if self.store.Measure == nil {
 		return
 	}
 	_, hasMeasurement := self.sizeMeasurements[storedSession]
@@ -285,12 +284,12 @@ func buildSessionTable(agentTitle string, isWorkspaceShown bool) *table.Table {
 		columns = append(columns, table.Column{Title: tr.WorkspaceColumn, Width: workspaceColumn})
 	}
 	columns = append(columns,
-		table.Column{Title: tr.TitleColumn, IsFlex: true},
-		table.Column{Title: tr.ModelColumn, Width: modelColumn, MinRoom: roomForModel},
-		table.Column{Title: tr.EffortColumn, Width: fitTitle(tr.EffortColumn, menu.EffortColumn), Align: table.Right, MinRoom: roomForModel},
-		table.Column{Title: tr.MessagesColumn, Width: fitTitle(tr.MessagesColumn, messageColumn), Align: table.Right},
-		table.Column{Title: tr.SizeColumn, Width: fitTitle(tr.SizeColumn, sizeColumn), Align: table.Right, MinRoom: roomForSize},
-		table.Column{Title: tr.LengthColumn, Width: fitTitle(tr.LengthColumn, lengthColumn), Align: table.Right},
+		table.Column{Title: tr.TitleColumn, Width: titleColumn, IsFlex: true},
+		table.Column{Title: tr.ModelColumn, Width: modelColumn, Rank: 3},
+		table.Column{Title: tr.EffortColumn, Width: fitTitle(tr.EffortColumn, menu.EffortColumn), Align: table.Right, Rank: 3},
+		table.Column{Title: tr.MessagesColumn, Width: fitTitle(tr.MessagesColumn, messageColumn), Align: table.Right, Rank: 1},
+		table.Column{Title: tr.SizeColumn, Width: fitTitle(tr.SizeColumn, sizeColumn), Align: table.Right, Rank: 2},
+		table.Column{Title: tr.LengthColumn, Width: fitTitle(tr.LengthColumn, lengthColumn), Align: table.Right, Rank: 1},
 		table.Column{Title: tr.LastMessageColumn, Width: fitTitle(tr.LastMessageColumn, lastMessageColumn), Align: table.Right},
 	)
 

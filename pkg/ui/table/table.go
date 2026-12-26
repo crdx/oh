@@ -1,6 +1,7 @@
 package table
 
 import (
+	"slices"
 	"strings"
 
 	"crdx.org/oh/pkg/ui/style"
@@ -17,12 +18,12 @@ const (
 )
 
 type Column struct {
-	Title   string
-	Width   int
-	Align   Alignment
-	Style   style.Style
-	MinRoom int
-	IsFlex  bool
+	Title  string
+	Width  int
+	Align  Alignment
+	Style  style.Style
+	Rank   int
+	IsFlex bool
 }
 
 type Table struct {
@@ -74,36 +75,49 @@ func (self *Table) renderLine(cells []string, room int, isPainted bool) string {
 		}
 	}
 
-	if flexAt < 0 {
-		return clip(self.join(shownIndexes, cells, isPainted, -1), room)
+	if flexAt < 0 || flexAt == len(shownIndexes)-1 {
+		return clip(self.join(shownIndexes, cells, isPainted), room)
 	}
 
-	trailingText := self.join(shownIndexes[flexAt+1:], cells, isPainted, -1)
+	trailingText := self.join(shownIndexes[flexAt+1:], cells, isPainted)
 	trailingRoom := width.Of(trailingText)
 
 	leadingRoom := room - trailingRoom - Gap
 	if leadingRoom <= 0 {
-		return clip(self.join(shownIndexes[:flexAt+1], cells, isPainted, -1), room)
+		return clip(self.join(shownIndexes[:flexAt+1], cells, isPainted), room)
 	}
 
-	leadingText := clip(self.join(shownIndexes[:flexAt+1], cells, isPainted, -1), leadingRoom)
+	leadingText := clip(self.join(shownIndexes[:flexAt+1], cells, isPainted), leadingRoom)
 	padding := max(room-width.Of(leadingText)-trailingRoom, 0)
 
 	return strings.TrimRight(leadingText+strings.Repeat(" ", padding)+trailingText, " ")
 }
 
 func (self *Table) listShownColumns(room int) []int {
-	shownIndexes := make([]int, 0, len(self.columns))
+	shownIndexes := make([]int, len(self.columns))
+	highestRank := 0
 	for index, column := range self.columns {
-		if room <= 0 || column.MinRoom <= room {
-			shownIndexes = append(shownIndexes, index)
-		}
+		shownIndexes[index] = index
+		highestRank = max(highestRank, column.Rank)
+	}
+
+	for rank := highestRank; rank > 0 && room > 0 && self.measureRoom(shownIndexes) > room; rank-- {
+		shownIndexes = slices.DeleteFunc(shownIndexes, func(index int) bool { return self.columns[index].Rank == rank })
 	}
 
 	return shownIndexes
 }
 
-func (self *Table) join(shownIndexes []int, cells []string, isPainted bool, _ int) string {
+func (self *Table) measureRoom(shownIndexes []int) int {
+	room := Gap * (len(shownIndexes) - 1)
+	for _, index := range shownIndexes {
+		room += self.columns[index].Width
+	}
+
+	return room
+}
+
+func (self *Table) join(shownIndexes []int, cells []string, isPainted bool) string {
 	parts := make([]string, 0, len(shownIndexes))
 	for at, index := range shownIndexes {
 		isLast := at == len(shownIndexes)-1
@@ -116,7 +130,7 @@ func (self *Table) join(shownIndexes []int, cells []string, isPainted bool, _ in
 func (self *Table) renderCell(index int, text string, isPainted bool, isLast bool) string {
 	column := self.columns[index]
 
-	if column.Width > 0 {
+	if column.Width > 0 && !column.IsFlex {
 		text = clip(text, column.Width)
 
 		switch {

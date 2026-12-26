@@ -11,8 +11,8 @@ import (
 func fixedTable() *Table {
 	return New(
 		Column{Title: "Agent", Width: 10},
-		Column{Title: "Title", IsFlex: true},
-		Column{Title: "Model", Width: 8, MinRoom: 40},
+		Column{Title: "Title", Width: 12, IsFlex: true},
+		Column{Title: "Model", Width: 8, Rank: 1},
 		Column{Title: "Messages", Width: 4, Align: Right},
 	)
 }
@@ -37,6 +37,26 @@ func TestAColumnIsLeftOutOfANarrowTerminal(t *testing.T) {
 	}
 	if !strings.Contains(got, "12") {
 		t.Errorf("expected the messages to stay, got %q", got)
+	}
+}
+
+func TestColumnsAreLeftOutByRankUntilTheRestFit(t *testing.T) {
+	ranked := New(
+		Column{Title: "Agent", Width: 5},
+		Column{Title: "Model", Width: 5, Rank: 2},
+		Column{Title: "Size", Width: 5, Rank: 1},
+		Column{Title: "Title", Width: 5, IsFlex: true},
+	)
+	for room, want := range map[int]string{
+		0:  "Agent  Model  Size   Title",
+		26: "Agent  Model  Size   Title",
+		25: "Agent  Size   Title",
+		18: "Agent  Title",
+		11: "Agent  Tit…",
+	} {
+		if got := ranked.RenderHeader(room); got != want {
+			t.Errorf("in %d columns got %q, want %q", room, got, want)
+		}
 	}
 }
 

@@ -100,12 +100,12 @@
 \e[K\e[J\e[?2026l
 === a narrow terminal, with the columns clipped ===
 \e[?2026h\e[H/\e[38;2;150;152;150m filter\e[0m\e[K\r
-\e[4m\e[38;2;150;152;150m  Agent      …  Messages  Length  Last message\e[0m\e[0m\e[K\r
-\e[3m\e[38;2;150;152;150m  🐟 chewy-sa…        12      8m      just now\e[0m\e[0m\e[K\r
-\e[38;2;192;128;80m› 🐩 thick-po…         4      1h       37m ago\e[0m\e[K\r
-  🦡 funny-ba…       148      3h        5h ago\e[K\r
-  🐬 able-dol…         1      4h        3d ago\e[K\r
-  🦌 tame-imp…        26      1d       12d ago\e[K\r
+\e[4m\e[38;2;150;152;150m  Agent                 Title     Last message\e[0m\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150m  🐟 chewy-sardine      why doe…      just now\e[0m\e[0m\e[K\r
+\e[38;2;192;128;80m› 🐩 thick-poodle       add sup…       37m ago\e[0m\e[K\r
+  🦡 funny-badger       the can…        5h ago\e[K\r
+  🐬 able-dolphin       (untitl…        3d ago\e[K\r
+  🦌 tame-impala        rename …       12d ago\e[K\r
 \e[K\r
 \e[K\r
 \e[K\r
@@ -488,12 +488,12 @@ output layer instead.\e[0m\e[K\r
 \e[K\e[J\e[?2026l
 === the deletion confirmation clipped by a narrow terminal ===
 \e[?2026h\e[H\e[38;2;207;173;0mPress delete again to delete thick-pood…\e[0m\e[K\r
-\e[4m\e[38;2;150;152;150m  Agent…  Messages  Length  Last message\e[0m\e[0m\e[K\r
-\e[3m\e[38;2;150;152;150m  🐟 ch…        12      8m      just now\e[0m\e[0m\e[K\r
-\e[38;2;192;128;80m› 🐩 th…         4      1h       37m ago\e[0m\e[K\r
-  🦡 fu…       148      3h        5h ago\e[K\r
-  🐬 ab…         1      4h        3d ago\e[K\r
-  🦌 ta…        26      1d       12d ago\e[K\r
+\e[4m\e[38;2;150;152;150m  Agent                 T…  Last message\e[0m\e[0m\e[K\r
+\e[3m\e[38;2;150;152;150m  🐟 chewy-sardine      w…      just now\e[0m\e[0m\e[K\r
+\e[38;2;192;128;80m› 🐩 thick-poodle       a…       37m ago\e[0m\e[K\r
+  🦡 funny-badger       t…        5h ago\e[K\r
+  🐬 able-dolphin       (…        3d ago\e[K\r
+  🦌 tame-impala        r…       12d ago\e[K\r
 \e[K\r
 \e[K\r
 \e[K\r

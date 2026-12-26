@@ -295,7 +295,7 @@ func TestASessionWhoseSizeIsUnknownIsDrawnWithADash(t *testing.T) {
 	}
 }
 
-func TestOnlyASizeThatIsDrawnIsMeasured(t *testing.T) {
+func TestOnlyADrawnSessionIsMeasured(t *testing.T) {
 	measured := 0
 	first := &Session{Name: "thick-poodle"}
 	second := &Session{Name: "tame-impala"}
@@ -307,12 +307,11 @@ func TestOnlyASizeThatIsDrawnIsMeasured(t *testing.T) {
 		},
 	}}
 
-	self.RenderRow(0, false, roomForSize-1)
-	self.RenderRow(0, false, roomForSize)
-	self.RenderRow(0, false, roomForSize)
+	self.RenderRow(0, false, sizesRoom)
+	self.RenderRow(0, false, sizesRoom)
 
 	if measured != 1 {
-		t.Errorf("measured %d sessions, want only the one drawn with its size", measured)
+		t.Errorf("measured %d sessions, want only the one drawn", measured)
 	}
 	if first.Bytes != 2<<20 {
 		t.Errorf("first session has %d bytes after measurement", first.Bytes)
@@ -332,8 +331,8 @@ func TestAnUnavailableSizeIsMeasuredOnlyOnce(t *testing.T) {
 		},
 	}}
 
-	self.RenderRow(0, false, roomForSize)
-	self.RenderRow(0, false, roomForSize)
+	self.RenderRow(0, false, sizesRoom)
+	self.RenderRow(0, false, sizesRoom)
 
 	if measured != 1 {
 		t.Errorf("attempted the measurement %d times", measured)

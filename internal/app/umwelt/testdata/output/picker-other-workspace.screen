@@ -1,7 +1,7 @@
 === 01 this workspace alone ===
 / filter                                             tab scope · enter preview · del delete · q quit
-  Agent                 Title  Model                   Effort  Messages   Size  Length  Last message
-› 🐜 able-ant           (unt…  —                            —         0    <1M     <1m        3h ago
+  Agent                 Title                                  Messages   Size  Length  Last message
+› 🐜 able-ant           (untitled)                                    0    <1M     <1m        3h ago
 --- disk ---
 sessions/able-ant
 sessions/busy-bee
@@ -10,10 +10,10 @@ farm/busy-bee
 farm/far-fox
 === 02 another workspace's running session is not offered for deletion ===
 / filter                                             tab scope · enter preview · del delete · q quit
-  Agent (all)           Work…  Model                   Effort  Messages   Size  Length  Last message
-  🐝 busy-bee           else…  —                            —         0    <1M     <1m        1h ago
-› 🦊 far-fox            else…  —                            —         0    <1M     <1m        2h ago
-  🐜 able-ant           io-o…  —                            —         0    <1M     <1m        3h ago
+  Agent (all)           Workspace             Title                   Messages  Length  Last message
+  🐝 busy-bee           elsewhere             (untitled)                     0     <1m        1h ago
+› 🦊 far-fox            elsewhere             (untitled)                     0     <1m        2h ago
+  🐜 able-ant           here                  (untitled)                     0     <1m        3h ago
 --- disk ---
 sessions/able-ant
 sessions/busy-bee
@@ -96,10 +96,10 @@ farm/busy-bee
 farm/far-fox
 === 05 deleting another workspace's session asks first ===
 Press delete again to delete far-fox
-  Agent (all)           Work…  Model                   Effort  Messages   Size  Length  Last message
-  🐝 busy-bee           else…  —                            —         0    <1M     <1m        1h ago
-› 🦊 far-fox            else…  —                            —         0    <1M     <1m        2h ago
-  🐜 able-ant           io-o…  —                            —         0    <1M     <1m        3h ago
+  Agent (all)           Workspace             Title                   Messages  Length  Last message
+  🐝 busy-bee           elsewhere             (untitled)                     0     <1m        1h ago
+› 🦊 far-fox            elsewhere             (untitled)                     0     <1m        2h ago
+  🐜 able-ant           here                  (untitled)                     0     <1m        3h ago
 --- disk ---
 sessions/able-ant
 sessions/busy-bee
@@ -108,17 +108,17 @@ farm/busy-bee
 farm/far-fox
 === 06 another workspace's session deleted with its scratch ===
 / filter                                             tab scope · enter preview · del delete · q quit
-  Agent (all)           Work…  Model                   Effort  Messages   Size  Length  Last message
-  🐝 busy-bee           else…  —                            —         0    <1M     <1m        1h ago
-› 🐜 able-ant           io-o…  —                            —         0    <1M     <1m        3h ago
+  Agent (all)           Workspace             Title                   Messages  Length  Last message
+  🐝 busy-bee           elsewhere             (untitled)                     0     <1m        1h ago
+› 🐜 able-ant           here                  (untitled)                     0     <1m        3h ago
 --- disk ---
 sessions/able-ant
 sessions/busy-bee
 farm/busy-bee
 === 07 this workspace's session left alone ===
 / filter                                             tab scope · enter preview · del delete · q quit
-  Agent                 Title  Model                   Effort  Messages   Size  Length  Last message
-› 🐜 able-ant           (unt…  —                            —         0    <1M     <1m        3h ago
+  Agent                 Title                                  Messages   Size  Length  Last message
+› 🐜 able-ant           (untitled)                                    0    <1M     <1m        3h ago
 --- disk ---
 sessions/able-ant
 sessions/busy-bee

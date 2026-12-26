@@ -326,7 +326,7 @@ func TestGoldenEveryCostSortOrderFitsThePicker(t *testing.T) {
 
 func TestGoldenTheCostColumnAppearsOnlyWhenItFits(t *testing.T) {
 	var output strings.Builder
-	for _, room := range []int{costRoom - 1, costRoom, rateRoom - 1, rateRoom} {
+	for _, room := range []int{95, 96, 117, 118} {
 		fmt.Fprintf(&output, "--- %d columns ---\n", room)
 		if err := Print(&output, availableModels(), money.BuildDollar(), room); err != nil {
 			t.Fatal(err)

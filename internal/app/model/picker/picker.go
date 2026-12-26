@@ -28,13 +28,7 @@ const (
 	contextColumn    = 7
 	inputColumn      = 9
 	outputColumn     = 9
-	identifierColumn = 28
-)
-
-const (
-	costGaps            = 6
-	rateGaps            = 7
-	shortenedIdentifier = 18
+	identifierColumn = 18
 )
 
 const providerTitle = "  " + tr.ProviderColumn
@@ -42,10 +36,6 @@ const providerTitle = "  " + tr.ProviderColumn
 const (
 	costRequestCount = 100
 	costColumn       = 10
-	costRoom         = markWidth + providerColumn + nameColumn + effortColumn +
-		contextColumn + costColumn + shortenedIdentifier + costGaps*table.Gap
-	rateRoom = markWidth + providerColumn + nameColumn + effortColumn + contextColumn +
-		costColumn + inputColumn + outputColumn + identifierColumn + rateGaps*table.Gap
 )
 
 const (
@@ -241,10 +231,10 @@ func buildModelTable(order sortOrder) *table.Table {
 		table.Column{Title: tr.ModelColumn, Width: fitTitle(tr.ModelColumn, nameColumn)},
 		table.Column{Title: tr.EffortColumn, Width: fitTitle(tr.EffortColumn, effortColumn)},
 		table.Column{Title: tr.ContextColumn, Width: fitTitle(tr.ContextColumn, contextColumn), Align: table.Right},
-		table.Column{Title: title, Width: fitTitle(title, costColumn), Align: table.Right, MinRoom: costRoom},
-		table.Column{Title: tr.InputColumn, Width: fitTitle(tr.InputColumn, inputColumn), Align: table.Right, MinRoom: rateRoom},
-		table.Column{Title: tr.OutputColumn, Width: fitTitle(tr.OutputColumn, outputColumn), Align: table.Right, MinRoom: rateRoom},
-		table.Column{Title: tr.IdentifierColumn, Width: fitTitle(tr.IdentifierColumn, identifierColumn), Style: style.Subtle},
+		table.Column{Title: title, Width: fitTitle(title, costColumn), Align: table.Right, Rank: 1},
+		table.Column{Title: tr.InputColumn, Width: fitTitle(tr.InputColumn, inputColumn), Align: table.Right, Rank: 2},
+		table.Column{Title: tr.OutputColumn, Width: fitTitle(tr.OutputColumn, outputColumn), Align: table.Right, Rank: 2},
+		table.Column{Title: tr.IdentifierColumn, Width: identifierColumn, IsFlex: true, Style: style.Subtle},
 	)
 }
 

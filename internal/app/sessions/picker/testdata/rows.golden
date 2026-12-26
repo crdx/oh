@@ -14,6 +14,14 @@
   🐬 able-dolphin       (untitled)                 —                            —         1      —      4h        3d ago
   🦌 tame-impala        rename the umwelt to oh    Codex 5.3                    —        26     4M      1d       12d ago
 
+--- 100 columns ---
+  Agent                 Title                                  Messages   Size  Length  Last message
+  🐟 chewy-sardine      why does the spinner stutter when a …        12     1M      8m      just now
+› 🐩 thick-poodle       add support for reasoning traces              4    <1M      1h       37m ago
+  🦡 funny-badger       the cancelled turn leaves a tool cal…       148    23M      3h        5h ago
+  🐬 able-dolphin       (untitled)                                    1      —      4h        3d ago
+  🦌 tame-impala        rename the umwelt to oh                      26     4M      1d       12d ago
+
 --- 80 columns ---
   Agent                 Title              Messages   Size  Length  Last message
   🐟 chewy-sardine      why does the spi…        12     1M      8m      just now
@@ -31,9 +39,9 @@
   🦌 tame-impala        rename the umwelt to oh        26      1d       12d ago
 
 --- 46 columns ---
-  Agent      …  Messages  Length  Last message
-  🐟 chewy-sa…        12      8m      just now
-› 🐩 thick-po…         4      1h       37m ago
-  🦡 funny-ba…       148      3h        5h ago
-  🐬 able-dol…         1      4h        3d ago
-  🦌 tame-imp…        26      1d       12d ago
+  Agent                 Title     Last message
+  🐟 chewy-sardine      why doe…      just now
+› 🐩 thick-poodle       add sup…       37m ago
+  🦡 funny-badger       the can…        5h ago
+  🐬 able-dolphin       (untitl…        3d ago
+  🦌 tame-impala        rename …       12d ago

@@ -62,7 +62,7 @@ func TestGoldenThePickerDeletesAnotherWorkspacesSessionInProcess(t *testing.T) {
 		otherWorkspace = "elsewhere"
 	)
 
-	workspace := reachableWorkspaceDir(t)
+	workspace := filepath.Join(reachableWorkspaceDir(t), "here")
 	stateDirectory := filepath.Join(t.TempDir(), "org.crdx", "oh")
 	t.Setenv(location.StateDirVariable, stateDirectory)
 	sessionsDirectory := filepath.Join(stateDirectory, "sessions")
@@ -70,6 +70,7 @@ func TestGoldenThePickerDeletesAnotherWorkspacesSessionInProcess(t *testing.T) {
 	elsewhere := filepath.Join(t.TempDir(), otherWorkspace)
 	for _, directory := range []string{
 		sessionsDirectory,
+		workspace,
 		elsewhere,
 		filepath.Join(farmDirectory, otherName),
 		filepath.Join(farmDirectory, runningName),
