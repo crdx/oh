@@ -110,7 +110,7 @@ func TestTakingBackATurnRefusesToolsAndInterveningState(t *testing.T) {
 }
 
 func TestPastingOrTypingCancelsAPendingUndo(t *testing.T) {
-	for _, keypress := range []key.Key{{Code: key.PasteStart}, {Code: key.Rune, Value: 'x'}} {
+	for _, keypress := range []key.Key{{Code: key.Paste, Text: "x"}, {Code: key.Rune, Value: 'x'}} {
 		self, provider, inputLine, history, _ := undoFixture(t)
 		self.onKey(inputLine, history, undoKey('z'))
 		self.onKey(inputLine, history, keypress)

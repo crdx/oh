@@ -25,7 +25,7 @@ func (self *App) onTriggerChange() {
 }
 
 func (self *App) applyToCompleter(inputLine *edit.Input, keypress key.Key) bool {
-	if self.completer == nil || inputLine.IsPasting() || inputLine.IsPrefixPending() {
+	if self.completer == nil || inputLine.IsPrefixPending() {
 		return false
 	}
 	if self.expandSnippetInline(inputLine, keypress) {
@@ -74,7 +74,7 @@ func (self *App) expandSnippetInline(inputLine *edit.Input, keypress key.Key) bo
 }
 
 func (self *App) completeTyped(inputLine *edit.Input, keypress key.Key) {
-	if self.completer != nil && !inputLine.IsPasting() {
+	if self.completer != nil {
 		self.completer.OpenOnSymbol(inputLine, keypress)
 	}
 }

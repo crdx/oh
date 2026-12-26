@@ -3,7 +3,6 @@ package edit
 import (
 	"strings"
 	"time"
-	"unicode"
 
 	"crdx.org/oh/pkg/ui/key"
 )
@@ -36,8 +35,6 @@ type Input struct {
 	search     *historySearch
 	frameWidth int
 
-	isPasting         bool
-	pasteStart        int
 	isPrefixPending   bool
 	isEnterPending    bool
 	isClearPending    bool
@@ -67,7 +64,6 @@ func (self *Input) TakeTimeFrom(clock func() time.Time) {
 func (self *Input) Reset() {
 	self.buffer = &Buffer{}
 	self.search = nil
-	self.isPasting = false
 	self.isPrefixPending = false
 	self.isEnterPending = false
 	self.isClearPending = false
@@ -125,10 +121,6 @@ func (self *Input) IsSearching() bool {
 	return self.search != nil
 }
 
-func (self *Input) IsPasting() bool {
-	return self.isPasting
-}
-
 func (self *Input) IsPrefixPending() bool {
 	return self.isPrefixPending
 }
@@ -173,10 +165,6 @@ func (self *Input) InsertPasted(text string) {
 	self.buffer.Insert([]rune(preparePastedText(text, string(runes[:position]), isAtLineEnd)))
 }
 
-func isPastable(character rune) bool {
-	return character == '\t' || character == '\n' || !unicode.IsControl(character)
-}
-
 func (self *Input) Apply(keypress key.Key, isRunning bool) Action {
 	self.isKeypressApplied = true
 	if self.wasRunning != isRunning {
@@ -189,12 +177,6 @@ func (self *Input) Apply(keypress key.Key, isRunning bool) Action {
 	}
 
 	self.isClearPending = false
-
-	if self.isPasting {
-		self.isEnterPending = false
-		self.paste(keypress)
-		return DrawInput
-	}
 
 	if self.applySearchKey(keypress) {
 		return DrawInput
@@ -264,14 +246,13 @@ func (self *Input) Apply(keypress key.Key, isRunning bool) Action {
 			self.buffer.DeleteBackward()
 		}
 
-	case key.PasteStart:
-		self.isPasting = true
-		self.pasteStart = self.buffer.GetCursor()
+	case key.Paste:
+		self.InsertPasted(keypress.Text)
 
 	case key.Rune:
 		return self.handleRune(keypress)
 
-	case key.Escape, key.PageUp, key.PageDown, key.PasteEnd, key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
+	case key.Escape, key.PageUp, key.PageDown, key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
 	}
 
 	return DrawInput
@@ -482,33 +463,6 @@ func (self *Input) toggleMode(button key.Key) Action {
 
 	self.toolGroup = string(button.Value)
 	return ToggleToolGroup
-}
-
-func (self *Input) paste(keypress key.Key) {
-	switch {
-	case keypress.Code == key.PasteEnd:
-		self.isPasting = false
-		self.normalisePastedText()
-	case keypress.Code == key.Enter || keypress.Code == key.Rune && keypress.Value == 'j' && keypress.Mod.Has(key.Ctrl):
-		self.buffer.Insert([]rune{'\n'})
-	case keypress.Code == key.Rune && keypress.Mod == 0 && isPastable(keypress.Value):
-		self.insert(keypress.Value)
-	}
-}
-
-func (self *Input) normalisePastedText() {
-	end := self.buffer.GetCursor()
-	runes := self.buffer.GetRunes()
-	pastedText := string(runes[self.pasteStart:end])
-	isAtLineEnd := end == len(runes) || runes[end] == '\n'
-
-	normalisedText := preparePastedText(pastedText, string(runes[:self.pasteStart]), isAtLineEnd)
-	if normalisedText == pastedText {
-		return
-	}
-
-	self.buffer.remove(self.pasteStart, end)
-	self.buffer.Insert([]rune(normalisedText))
 }
 
 func normaliseIndentation(text string) string {

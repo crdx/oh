@@ -43,27 +43,12 @@ func TestPastedTextArrivesWithoutWhatTheTerminalWouldObey(t *testing.T) {
 		"tab":          {text: "one\n\ttwo", want: "one\n    two"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			input := NewInput(NewHistory("", 0))
-			input.InsertPasted(pasted.text)
+			input := inputFromKeys(t, pasteStart+pasted.text+pasteEnd)
 
 			if got := input.GetText(); got != pasted.want {
 				t.Errorf("got %q, want %q", got, pasted.want)
 			}
 		})
-	}
-}
-
-func TestABracketedPasteDropsTheControlRunesItCarries(t *testing.T) {
-	input := NewInput(NewHistory("", 0))
-
-	input.Apply(key.Key{Code: key.PasteStart}, false)
-	for _, character := range "ls\x1b[2J -la\x07" {
-		input.Apply(key.Key{Code: key.Rune, Value: character}, false)
-	}
-	input.Apply(key.Key{Code: key.PasteEnd}, false)
-
-	if got, want := input.GetText(), "ls[2J -la"; got != want {
-		t.Errorf("got %q, want %q", got, want)
 	}
 }
 

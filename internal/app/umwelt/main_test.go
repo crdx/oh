@@ -16877,15 +16877,7 @@ func TestSnippetKeepsTheLayoutOfAPastedArgument(t *testing.T) {
 		inputLine.Apply(key.Key{Code: key.Rune, Value: value}, true)
 	}
 
-	inputLine.Apply(key.Key{Code: key.PasteStart}, true)
-	for _, value := range "review this\n\n- one\n- two" {
-		if value == '\n' {
-			inputLine.Apply(key.Key{Code: key.Enter}, true)
-			continue
-		}
-		inputLine.Apply(key.Key{Code: key.Rune, Value: value}, true)
-	}
-	inputLine.Apply(key.Key{Code: key.PasteEnd}, true)
+	inputLine.Apply(key.Key{Code: key.Paste, Text: "review this\n\n- one\n- two"}, true)
 	self.acceptInput(inputLine, history)
 
 	want := []string{"Add the following:\n\nreview this\n\n- one\n- two"}
@@ -21054,48 +21046,37 @@ func TestAPastedTextIsInsertedWithoutAskingToSaveAnything(t *testing.T) {
 	}
 }
 
-type pasteStage int
-
-const (
-	pasteNotStarted pasteStage = iota
-	pasteArriving
-	pasteFinished
-)
-
 func TestGoldenAPasteDrawsWhatItDrewBefore(t *testing.T) {
 	passes := map[string]func() string{
 		"1 before the paste": func() string {
-			return pasteStream(t, "pasted text", pasteNotStarted)
-		},
-		"2 while the paste arrives": func() string {
-			return pasteStream(t, "pasted text", pasteArriving)
+			return pasteStream(t, "")
 		},
 		"3 after the paste": func() string {
-			return pasteStream(t, "pasted text", pasteFinished)
+			return pasteStream(t, "pasted text")
 		},
 		"4 exactly five lines": func() string {
-			return pasteStream(t, "first line\nsecond line\nthird line\nfourth line\nfifth line", pasteFinished)
+			return pasteStream(t, "first line\nsecond line\nthird line\nfourth line\nfifth line")
 		},
 		"4a six prose lines": func() string {
-			return pasteStream(t, "first line\nsecond line\nthird line\nfourth line\nfifth line\nsixth line", pasteFinished)
+			return pasteStream(t, "first line\nsecond line\nthird line\nfourth line\nfifth line\nsixth line")
 		},
 		"4b ambiguous code-like text": func() string {
-			return pasteStream(t, "const greet = (name) => {\n  const message = `Hello ${name}`\n  console.log(message)\n  return message\n}\ngreet(\"world\")", pasteFinished)
+			return pasteStream(t, "const greet = (name) => {\n  const message = `Hello ${name}`\n  console.log(message)\n  return message\n}\ngreet(\"world\")")
 		},
 		"4c a Go paste of many lines": func() string {
-			return pasteStream(t, "package main\n\nimport \"fmt\"\n\nfunc main() {\n    fmt.Println(\"hello\")\n}", pasteFinished)
+			return pasteStream(t, "package main\n\nimport \"fmt\"\n\nfunc main() {\n    fmt.Println(\"hello\")\n}")
 		},
 		"4d a paste containing a fence": func() string {
-			return pasteStream(t, "one\n```\nthree\nfour\nfive\nsix", pasteFinished)
+			return pasteStream(t, "one\n```\nthree\nfour\nfive\nsix")
 		},
 		"4e a host command of many lines": func() string {
-			return pasteStream(t, "/! cat <<'EOF'\none\ntwo\nthree\nfour\nEOF", pasteFinished)
+			return pasteStream(t, "/! cat <<'EOF'\none\ntwo\nthree\nfour\nEOF")
 		},
 		"5 an indented paste": func() string {
-			return pasteStream(t, "    if isReady {\n        begin()\n    }", pasteFinished)
+			return pasteStream(t, "    if isReady {\n        begin()\n    }")
 		},
 		"6 a paste wider than the screen": func() string {
-			return pasteStream(t, strings.Repeat("wide ", 40), pasteFinished)
+			return pasteStream(t, strings.Repeat("wide ", 40))
 		},
 		"7 a pasted image": func() string {
 			return pastedImageStream(t)
@@ -21232,7 +21213,7 @@ func refusedPasteStream(t *testing.T) string {
 	}})
 }
 
-func pasteStream(t *testing.T, text string, stage pasteStage) string {
+func pasteStream(t *testing.T, text string) string {
 	t.Helper()
 
 	self := slashCommandFixture(t, caps.Read)
@@ -21245,21 +21226,8 @@ func pasteStream(t *testing.T, text string, stage pasteStage) string {
 	self.screen.DrawLine("conversation remains in scrollback")
 	self.show(inputLine)
 
-	if stage == pasteNotStarted {
-		return screenOutput.String()
-	}
-
-	self.onKey(inputLine, history, key.Key{Code: key.PasteStart})
-	for _, value := range text {
-		if value == '\n' {
-			self.onKey(inputLine, history, key.Key{Code: key.Enter})
-			continue
-		}
-		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: value})
-	}
-
-	if stage == pasteFinished {
-		self.onKey(inputLine, history, key.Key{Code: key.PasteEnd})
+	if text != "" {
+		self.onKey(inputLine, history, key.Key{Code: key.Paste, Text: text})
 	}
 
 	return screenOutput.String()

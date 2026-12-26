@@ -348,6 +348,16 @@ func TestALateTerminalReplyIsSwallowedRatherThanTyped(t *testing.T) {
 	}
 }
 
+func TestAPasteIsASingleKeyWhateverItHolds(t *testing.T) {
+	for _, text := range []string{"one\rtwo\tthree", "q\x03\x1b", "ls\x1b[2J", "\x1b[", "\x1b[1;", "\x1b[200~", "~"} {
+		got := decode(t, "\x1b[200~"+text+"\x1b[201~a")
+		want := []Key{{Code: Paste, Text: text}, {Code: Rune, Value: 'a'}}
+		if !slices.Equal(got, want) {
+			t.Errorf("a paste of %q decoded as %+v, want %+v", text, got, want)
+		}
+	}
+}
+
 func TestLegacyAltPrefixesModifyTheFollowingKey(t *testing.T) {
 	for input, want := range map[string]Key{
 		"\x1ba":    {Code: Rune, Value: 'a', Mod: Alt},
@@ -365,7 +375,7 @@ func TestLegacyAltPrefixesModifyTheFollowingKey(t *testing.T) {
 func TestASequenceIsNotABareEscape(t *testing.T) {
 	got := decode(t, "\x1b[A\x1b[27u\x1b[200~\x1b[201~")
 
-	want := []Key{{Code: Up}, {Code: Escape}, {Code: PasteStart}, {Code: PasteEnd}}
+	want := []Key{{Code: Up}, {Code: Escape}, {Code: Paste}}
 	if len(got) != len(want) {
 		t.Fatalf("expected %d keys, got %v", len(want), got)
 	}

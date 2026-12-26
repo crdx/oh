@@ -98,7 +98,7 @@ func (self *state) readPreview(keypress key.Key) action {
 		self.browsePreview(-1)
 	case key.Right:
 		self.browsePreview(1)
-	case key.Backspace, key.Delete, key.PasteStart, key.PasteEnd,
+	case key.Backspace, key.Delete, key.Paste,
 		key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
 	}
 

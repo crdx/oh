@@ -2,7 +2,6 @@ package umwelt
 
 import (
 	"crdx.org/oh/internal/app/commands"
-	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/pkg/ui/key"
 )
 
@@ -52,16 +51,16 @@ func (self *App) controlPanel(keypress key.Key) bool {
 	}
 }
 
-func (self *App) handleOverlayShortcut(inputLine *edit.Input, keypress key.Key) bool {
-	if isControlKey(keypress, panelLetter) && !inputLine.IsPasting() {
+func (self *App) handleOverlayShortcut(keypress key.Key) bool {
+	if isControlKey(keypress, panelLetter) {
 		self.layers.TogglePanel()
 		return true
 	}
-	if !inputLine.IsPasting() && self.controlPanel(keypress) {
+	if self.controlPanel(keypress) {
 		return true
 	}
 	origin, open := self.findDialogShortcut(keypress)
-	if open == nil || inputLine.IsPasting() {
+	if open == nil {
 		return false
 	}
 	isOpen := self.layers.IsFrom(origin)

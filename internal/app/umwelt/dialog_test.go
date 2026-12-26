@@ -37,11 +37,7 @@ func TestDialogCapturesInputWhileTheConversationContinues(t *testing.T) {
 		undoKey('z'),
 		undoKey('x'),
 		{Code: key.Clipboard},
-		{Code: key.PasteStart},
-		controlL,
-		{Code: key.Escape},
-		{Code: key.Rune, Value: 'q'},
-		{Code: key.PasteEnd},
+		{Code: key.Paste, Text: "\f\x1bq"},
 	} {
 		rig.press(press)
 	}

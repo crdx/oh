@@ -309,18 +309,21 @@ func TestClipboardTextIsPastedIntoTheFilter(t *testing.T) {
 func TestBracketedTextIsPastedIntoTheFilter(t *testing.T) {
 	self := listState(rowsNamed("open q model", "codex"), 0)
 	self.apply(key.Key{Code: key.Rune, Value: '/'})
-	self.apply(key.Key{Code: key.PasteStart})
-	for _, value := range "open" {
-		self.apply(key.Key{Code: key.Rune, Value: value})
-	}
-	self.apply(key.Key{Code: key.Enter})
-	if got := self.apply(key.Key{Code: key.Rune, Value: 'q'}); got != continuePicking {
-		t.Fatalf("expected q in a paste not to quit, got %v", got)
-	}
-	self.apply(key.Key{Code: key.PasteEnd})
+	self.apply(key.Key{Code: key.Paste, Text: "open\rq"})
 
 	if self.query != "open q" || !slices.Equal(self.matches, []int{0}) {
 		t.Errorf("expected bracketed text to filter the rows, got query=%q matches=%v", self.query, self.matches)
+	}
+}
+
+func TestAPasteOutsideTheFilterDoesNothing(t *testing.T) {
+	self := listState(rowsNamed("open q model", "codex"), 0)
+
+	if got := self.apply(key.Key{Code: key.Paste, Text: "/q\r"}); got != continuePicking {
+		t.Errorf("expected the list to stay open, got %v", got)
+	}
+	if self.query != "" || self.isFiltering {
+		t.Errorf("expected no filter, got %q", self.query)
 	}
 }
 

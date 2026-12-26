@@ -29,8 +29,7 @@ const (
 	PageUp
 	PageDown
 	Escape
-	PasteStart
-	PasteEnd
+	Paste
 	Clipboard
 	FocusIn
 	FocusOut
@@ -53,6 +52,7 @@ type Key struct {
 	Code      Code
 	Value     rune
 	Mod       Modifier
+	Text      string
 	Clipboard *ClipboardReport
 }
 
@@ -286,8 +286,30 @@ func (self *Decoder) readParameters() (Key, error) {
 			continue
 		}
 
+		if next == '~' && parameters.String() == pasteStart {
+			return self.readPaste()
+		}
+
 		return decodeCSI(parameters.String(), next), nil
 	}
+}
+
+const (
+	pasteStart = "200"
+	pasteEnd   = "\x1b[201~"
+)
+
+func (self *Decoder) readPaste() (Key, error) {
+	var text strings.Builder
+	for !strings.HasSuffix(text.String(), pasteEnd) {
+		next, _, err := self.reader.ReadRune()
+		if err != nil {
+			return Key{}, err
+		}
+		text.WriteRune(next)
+	}
+
+	return Key{Code: Paste, Text: strings.TrimSuffix(text.String(), pasteEnd)}, nil
 }
 
 func decodeCSI(parameters string, final rune) Key {
@@ -406,10 +428,6 @@ func decodeTilde(parameters string) Key {
 		return Key{Code: Home, Mod: parseModifiers(parameters)}
 	case 8:
 		return Key{Code: End, Mod: parseModifiers(parameters)}
-	case 200:
-		return Key{Code: PasteStart}
-	case 201:
-		return Key{Code: PasteEnd}
 	}
 
 	return Key{Code: Unknown}

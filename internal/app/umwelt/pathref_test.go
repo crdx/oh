@@ -564,9 +564,7 @@ func (self *pathRefRig) typeText(text string) {
 }
 
 func (self *pathRefRig) paste(text string) {
-	self.press(key.Key{Code: key.PasteStart})
-	self.typeText(text)
-	self.press(key.Key{Code: key.PasteEnd})
+	self.press(key.Key{Code: key.Paste, Text: text})
 }
 
 func (self *pathRefRig) listingArrives() {

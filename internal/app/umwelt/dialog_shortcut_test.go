@@ -89,26 +89,11 @@ func TestControlSAndControlTToggleTheirDialogsAndKeepTheDraft(t *testing.T) {
 		t.Fatal("a second ^/ left the shortcut reference open")
 	}
 	self.handleCommand("/subs")
-	self.onKey(inputLine, history, key.Key{Code: key.PasteStart})
-	for _, letter := range "qx" {
-		self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: letter})
-	}
-	self.onKey(inputLine, history, key.Key{Code: key.Escape})
-	self.onKey(inputLine, history, key.Key{Code: key.PasteEnd})
+	self.onKey(inputLine, history, key.Key{Code: key.Paste, Text: "qx\x1b"})
 	if !self.layers.HandlesKeys() {
 		t.Fatal("a paste closed the open dialog")
 	}
 	if inputLine.GetText() != "keep this draft" || len(self.recordedEvents) != before {
 		t.Fatal("a dialog shortcut changed the draft or the conversation")
-	}
-}
-
-func TestDialogShortcutsDoNotOpenInsideAPaste(t *testing.T) {
-	self := dialogShortcutFixture(t)
-	history := edit.NewHistory("", historyLimit)
-	self.onKey(self.inputLine, history, key.Key{Code: key.PasteStart})
-	self.onKey(self.inputLine, history, key.Key{Code: key.Rune, Value: 's', Mod: key.Ctrl})
-	if self.layers.HandlesKeys() || !self.inputLine.IsPasting() {
-		t.Fatal("^S took over a paste")
 	}
 }

@@ -48,6 +48,7 @@ func TestATerminalWithoutASessionAnswersThroughTheSamePrompt(t *testing.T) {
 		"allow":    {respond: press(enter)},
 		"deny":     {respond: press(left, enter), isRefused: true},
 		"cancel":   {respond: press(key.Key{Code: key.Escape}), isRefused: true},
+		"paste":    {respond: press(key.Key{Code: key.Paste, Text: "\r"}, left, enter), isRefused: true},
 		"no reply": {respond: func(chan key.Key) { time.Sleep(permission.DefaultApprovalTimeout) }, isRefused: true},
 	} {
 		t.Run(name, func(t *testing.T) {

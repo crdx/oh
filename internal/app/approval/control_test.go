@@ -134,7 +134,7 @@ func TestEditedFieldsComeBackWithTheApproval(t *testing.T) {
 			want: map[string]string{"channel": "general", "message": "hell", "note": "x"},
 		},
 		"pasted": {
-			keys: slices.Concat([]key.Key{tab, {Code: key.PasteStart}}, typeKeys(" a\tb\nc"), []key.Key{{Code: key.PasteEnd}, escape}),
+			keys: []key.Key{tab, {Code: key.Paste, Text: " a\tb\rc"}, escape},
 			want: map[string]string{"channel": "general", "message": "hello a    b\nc", "note": ""},
 		},
 	} {

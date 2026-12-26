@@ -141,8 +141,6 @@ type state struct {
 
 	query         string
 	isFiltering   bool
-	isPasting     bool
-	pastedText    strings.Builder
 	pasteExchange paste.Exchange
 	matches       []int
 	cursor        int
@@ -284,7 +282,7 @@ func (self *state) apply(keypress key.Key) action {
 			self.switchScope()
 			return continuePicking
 		}
-	case key.Backspace, key.Delete, key.PasteStart, key.PasteEnd, key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
+	case key.Backspace, key.Delete, key.Paste, key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
 	}
 
 	return continuePicking
@@ -298,11 +296,6 @@ func (self *state) applyFilter(keypress key.Key) bool {
 		}
 
 		return false
-	}
-
-	if self.isPasting {
-		self.applyPastedKey(keypress)
-		return true
 	}
 
 	switch keypress.Code {
@@ -322,38 +315,17 @@ func (self *state) applyFilter(keypress key.Key) bool {
 			self.narrow(self.query + string(keypress.Value))
 			return true
 		}
-	case key.PasteStart:
-		self.isPasting = true
-		self.pastedText.Reset()
+	case key.Paste:
+		self.appendPastedText(keypress.Text)
 		return true
 	case key.Clipboard:
 		self.applyClipboard(keypress.Clipboard)
 		return true
 	case key.Enter, key.Delete, key.Left, key.Right, key.Up, key.Down, key.Home, key.End,
-		key.PageUp, key.PageDown, key.PasteEnd, key.FocusIn, key.FocusOut, key.Unknown:
+		key.PageUp, key.PageDown, key.FocusIn, key.FocusOut, key.Unknown:
 	}
 
 	return false
-}
-
-func (self *state) applyPastedKey(keypress key.Key) {
-	switch keypress.Code {
-	case key.PasteEnd:
-		self.isPasting = false
-		self.appendPastedText(self.pastedText.String())
-		self.pastedText.Reset()
-	case key.Enter:
-		self.pastedText.WriteRune('\n')
-	case key.Rune:
-		if keypress.Mod == 0 {
-			self.pastedText.WriteRune(keypress.Value)
-		}
-	case key.Unknown:
-		self.pastedText.WriteRune(' ')
-	case key.Backspace, key.Delete, key.Left, key.Right, key.Up, key.Down, key.Home, key.End,
-		key.PageUp, key.PageDown, key.Escape, key.PasteStart, key.Clipboard, key.FocusIn,
-		key.FocusOut:
-	}
 }
 
 func (self *state) applyClipboard(report *key.ClipboardReport) {

@@ -46,15 +46,7 @@ func pasteThroughClipboard(pasted string) string {
 func pasteThroughTheTerminal(pasted string) string {
 	input := NewInput(NewHistory("", 0))
 
-	input.Apply(key.Key{Code: key.PasteStart}, false)
-	for _, character := range pasted {
-		if character == '\n' {
-			input.Apply(key.Key{Code: key.Enter}, false)
-			continue
-		}
-		input.Apply(key.Key{Code: key.Rune, Value: character}, false)
-	}
-	input.Apply(key.Key{Code: key.PasteEnd}, false)
+	input.Apply(key.Key{Code: key.Paste, Text: pasted}, false)
 
 	return input.GetText()
 }

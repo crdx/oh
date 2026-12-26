@@ -136,11 +136,10 @@ func (self *Control) canEdit() bool {
 }
 
 func (self *Control) edit(keypress key.Key) {
-	isPasting := self.editor.IsPasting()
 	switch {
-	case !isPasting && keypress.IsCancel():
+	case keypress.IsCancel():
 		self.leaveField()
-	case !isPasting && (isTab(keypress) || keypress.Code == key.Enter && keypress.Mod == 0):
+	case isTab(keypress) || keypress.Code == key.Enter && keypress.Mod == 0:
 		self.moveField(keypress)
 	default:
 		self.editor.Apply(keypress, false)

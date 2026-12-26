@@ -93,20 +93,6 @@ func TestControlLRedrawsBeneathAQuestionWithoutAnsweringIt(t *testing.T) {
 	requireSameVisibleScreenOfSize(t, "ctrl+l changed the standing question", replayColumns, questionLines, pressed, redrawn)
 }
 
-func TestAPastedFormFeedDrawsNothingAgain(t *testing.T) {
-	var screenOutput bytes.Buffer
-	self := frameEdgeConversation(t, &screenOutput, replayLines)
-
-	self.onKey(self.inputLine, nil, key.Key{Code: key.PasteStart})
-	before := screenOutput.Len()
-	pressControlL(self)
-	self.onKey(self.inputLine, nil, key.Key{Code: key.PasteEnd})
-
-	if strings.Contains(screenOutput.String()[before:], ansi.EraseScreen) {
-		t.Error("a form feed inside a paste redrew the screen")
-	}
-}
-
 func TestGoldenSubmittedMessagesSurviveFullRedraw(t *testing.T) {
 	passes := map[string]func() string{}
 	columnsByName := map[string]int{

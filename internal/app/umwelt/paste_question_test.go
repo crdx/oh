@@ -15,18 +15,6 @@ import (
 	"crdx.org/oh/pkg/ui/key"
 )
 
-func pastedKeys(text string) []key.Key {
-	keys := []key.Key{{Code: key.PasteStart}}
-	for _, character := range text {
-		if character == '\r' {
-			keys = append(keys, key.Key{Code: key.Enter})
-			continue
-		}
-		keys = append(keys, key.Key{Code: key.Rune, Value: character})
-	}
-	return append(keys, key.Key{Code: key.PasteEnd})
-}
-
 type pasteQuestionRig struct {
 	chat    *App
 	history *edit.History
@@ -89,7 +77,7 @@ func TestAPasteNeverAnswersAStandingQuestion(t *testing.T) {
 		rig := newPasteQuestionRig(t)
 		rig.ask(t.Context())
 
-		rig.press(pastedKeys("y1\rtwo\rthree")...)
+		rig.press(key.Key{Code: key.Paste, Text: "y1\rtwo\rthree"})
 
 		rig.requireUnanswered(t)
 		if text := rig.chat.inputLine.GetText(); text != "" {
@@ -99,50 +87,6 @@ func TestAPasteNeverAnswersAStandingQuestion(t *testing.T) {
 		rig.press(key.Key{Code: key.Enter})
 		if err := <-rig.answer; err != nil {
 			t.Errorf("enter after the paste got %v, want the default allowed", err)
-		}
-	})
-}
-
-func TestAPasteBegunBeforeAQuestionStillReachesTheInput(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		rig := newPasteQuestionRig(t)
-		keys := pastedKeys("one\rtwo")
-
-		rig.press(keys[:3]...)
-		rig.ask(t.Context())
-		rig.press(keys[3:]...)
-
-		rig.requireUnanswered(t)
-		if text := rig.chat.inputLine.GetText(); text != "one\ntwo" {
-			t.Errorf("got input %q, want the whole paste", text)
-		}
-
-		rig.press(key.Key{Code: key.Escape})
-		if err := <-rig.answer; err == nil {
-			t.Error("escape after the paste allowed the question")
-		}
-	})
-}
-
-func TestAPasteOutlivingItsQuestionIsStillDiscarded(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		rig := newPasteQuestionRig(t)
-		ctx, cancel := context.WithCancel(t.Context())
-		rig.ask(ctx)
-		keys := pastedKeys("one\rtwo\r")
-
-		rig.press(keys[:3]...)
-		cancel()
-		if err := <-rig.answer; err == nil {
-			t.Fatal("the withdrawn question was allowed")
-		}
-		rig.press(keys[3:]...)
-
-		if rig.chat.approvals.IsStanding() {
-			t.Error("the withdrawn question still stands")
-		}
-		if text := rig.chat.inputLine.GetText(); text != "" {
-			t.Errorf("the rest of the paste reached the input as %q", text)
 		}
 	})
 }
@@ -160,7 +104,7 @@ func newFieldPasteRig(t *testing.T) *pasteQuestionRig {
 
 func TestAPasteGoesIntoTheFieldBeingEdited(t *testing.T) {
 	for name, keys := range map[string][]key.Key{
-		"bracketed": pastedKeys(" one\rtwo"),
+		"bracketed": {{Code: key.Paste, Text: " one\rtwo"}},
 		"from the clipboard": {
 			{Code: key.Clipboard, Clipboard: &key.ClipboardReport{Status: key.ClipboardOpened}},
 			{Code: key.Clipboard, Clipboard: &key.ClipboardReport{Status: key.ClipboardChunk, MediaType: key.MediaTypeList, Payload: []byte("text/plain")}},
@@ -186,31 +130,4 @@ func TestAPasteGoesIntoTheFieldBeingEdited(t *testing.T) {
 			})
 		})
 	}
-}
-
-func TestAPasteOutlivingTheFieldItWentIntoIsDiscarded(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		rig := newFieldPasteRig(t)
-		ctx, cancel := context.WithCancel(t.Context())
-		rig.ask(ctx)
-		keys := pastedKeys("one\rtwo\r")
-
-		rig.press(key.Key{Code: key.Rune, Value: '\t'})
-		rig.press(keys[:3]...)
-		cancel()
-		if err := <-rig.answer; err == nil {
-			t.Fatal("the withdrawn approval was allowed")
-		}
-		synctest.Wait()
-		rig.chat.onApprovalChange()
-		rig.press(keys[3:]...)
-		if text := rig.chat.inputLine.GetText(); text != "" {
-			t.Errorf("the rest of the paste reached the input as %q", text)
-		}
-
-		rig.press(key.Key{Code: key.Rune, Value: 'x'})
-		if text := rig.chat.inputLine.GetText(); text != "x" {
-			t.Errorf("got input %q, want typing to reach it again", text)
-		}
-	})
 }

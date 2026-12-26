@@ -148,7 +148,7 @@ func (self *View) Apply(keypress key.Key) bool {
 		self.offset = 0
 	case key.End:
 		self.offset = self.getLastOffset()
-	case key.Rune, key.Escape, key.Enter, key.Backspace, key.Delete, key.Left, key.Right, key.PasteStart, key.PasteEnd,
+	case key.Rune, key.Escape, key.Enter, key.Backspace, key.Delete, key.Left, key.Right, key.Paste,
 		key.Clipboard, key.FocusIn, key.FocusOut, key.Unknown:
 		return false
 	}

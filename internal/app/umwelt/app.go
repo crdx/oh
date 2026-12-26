@@ -1,7 +1,6 @@
 package umwelt
 
 import (
-	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -227,7 +226,6 @@ type App struct {
 	completer            *trigger.Completer
 	approvals            approval.Control
 	activity             *idle.Activity
-	isDiscardingPaste    bool
 	transition           cycle.Transition
 	queuedTurn           turn.Queue
 	wasQueueShown        bool
@@ -419,17 +417,12 @@ func (self *App) onKey(inputLine *edit.Input, history *edit.History, keypress ke
 }
 
 func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
-	focusedInput := self.chooseFocusedInput(inputLine)
-	if isViewKey(keypress) && !focusedInput.IsPasting() {
+	if isViewKey(keypress) {
 		self.cycleView()
 		return true
 	}
 
-	if self.discardPastedKey(inputLine, keypress) {
-		return true
-	}
-
-	if self.handleOverlayShortcut(focusedInput, keypress) {
+	if self.handleOverlayShortcut(keypress) {
 		self.screen.Sync(func() { self.show(inputLine) })
 		return true
 	}
@@ -446,16 +439,16 @@ func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, 
 		return true
 	}
 
-	if isRedrawKey(keypress) && !focusedInput.IsPasting() {
+	if isRedrawKey(keypress) {
 		self.feedback.Dismiss()
 		self.redraw()
 		return true
 	}
 
-	if self.approvals.IsStanding() && !inputLine.IsPasting() {
+	if self.approvals.IsStanding() {
 		self.screen.Sync(func() {
-			if keypress.Code == key.Clipboard && focusedInput != inputLine {
-				self.onPaste(focusedInput, keypress.Clipboard)
+			if editor := self.approvals.GetEditor(); editor != nil && keypress.Code == key.Clipboard {
+				self.onPaste(editor, keypress.Clipboard)
 			} else {
 				self.approvals.Press(keypress)
 				self.onApprovalChange()
@@ -491,26 +484,12 @@ func (self *App) dispatchKeypress(inputLine *edit.Input, history *edit.History, 
 	return shouldContinue
 }
 
-func (self *App) discardPastedKey(inputLine *edit.Input, keypress key.Key) bool {
-	switch {
-	case self.isDiscardingPaste:
-		self.isDiscardingPaste = keypress.Code != key.PasteEnd
-		return true
-	case keypress.Code == key.PasteStart && !inputLine.IsPasting() &&
-		(self.layers.HandlesKeys() || self.approvals.IsStanding() && self.approvals.GetEditor() == nil):
-		self.isDiscardingPaste = true
-		return true
-	default:
-		return false
-	}
-}
-
 func (self *App) apply(inputLine *edit.Input, history *edit.History, keypress key.Key) bool {
 	if keypress.Code == key.FocusIn || keypress.Code == key.FocusOut {
 		return true
 	}
 
-	if !inputLine.IsPasting() && keypress.IsStop() && self.feedback.Dismiss() {
+	if keypress.IsStop() && self.feedback.Dismiss() {
 		return true
 	}
 
@@ -1193,15 +1172,7 @@ func (self *App) interruptTurn(cause interrupt.Cause) {
 	self.currentTurn.Interrupt(interrupt.Because(cause))
 }
 
-func (self *App) chooseFocusedInput(inputLine *edit.Input) *edit.Input {
-	return cmp.Or(self.approvals.GetEditor(), inputLine)
-}
-
 func (self *App) show(inputLine *edit.Input) {
-	if self.chooseFocusedInput(inputLine).IsPasting() {
-		return
-	}
-
 	now := self.getNow()
 	self.feedback.ClearExpired(now)
 	self.layers.ConcealPanel(self.approvals.IsStanding())
@@ -1386,12 +1357,10 @@ func (self *App) isSessionPersisted() bool {
 }
 
 func (self *App) onApprovalChange() {
-	editor := self.approvals.GetEditor()
 	if !self.approvals.Refresh(self.terminal.IsFocused()) {
 		return
 	}
 	self.reportStatus()
-	self.isDiscardingPaste = self.isDiscardingPaste || editor != nil && editor.IsPasting()
 	if self.currentTurn.painter == nil {
 		return
 	}

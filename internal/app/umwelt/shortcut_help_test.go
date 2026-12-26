@@ -48,16 +48,6 @@ func TestShortcutHelpPreservesTheDraftAndNeverSendsIt(t *testing.T) {
 	}
 }
 
-func TestShortcutHelpDoesNotOpenInsideAPaste(t *testing.T) {
-	self, _, inputLine, history, _ := undoFixture(t)
-	self.onKey(inputLine, history, key.Key{Code: key.PasteStart})
-	self.onKey(inputLine, history, shortcutHelpKey())
-	if self.layers.HandlesKeys() || !inputLine.IsPasting() {
-		t.Fatal("shortcut help took over a paste")
-	}
-	self.onTurnEnd()
-}
-
 func shortcutReference(self *App) string {
 	return style.Strip(strings.Join(document.Content{Body: document.BuildSections(self.buildKeyboardShortcuts()...)}.RenderRows(0), "\n"))
 }

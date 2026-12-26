@@ -608,10 +608,6 @@ func TestGoldenViewsInEveryCorner(t *testing.T) {
 		"ctrl+, with no view but full": func() string {
 			return replayInViewsThenShowAndPress(t, entries, nil, true, controlComma)
 		},
-		"ctrl+, pasted beside a draft": func() string {
-			return replayInViewsThenPress(t, entries, compactViews(t),
-				key.Key{Code: key.PasteStart}, key.Key{Code: key.Rune, Value: 'a'}, controlComma, key.Key{Code: key.PasteEnd})
-		},
 	}
 
 	compareWithGolden(t, "views-corners", ".screen", showPasses(t, passes))
@@ -777,21 +773,6 @@ func TestTurnsInAViewDrawWhatTheirReplayDraws(t *testing.T) {
 }
 
 const clearScrollback = "\x1b[3J"
-
-func TestAPastedControlCommaLeavesTheView(t *testing.T) {
-	rig := newReplayRig(t, replayColumns)
-	self := rig.chat
-	self.views.Replace(compactViews(t))
-	before, _ := self.views.GetCurrent()
-	self.inputLine = edit.NewInput(nil)
-	for _, keypress := range []key.Key{{Code: key.PasteStart}, {Code: key.Rune, Value: 'a'}, controlComma, {Code: key.PasteEnd}} {
-		self.onKey(self.inputLine, nil, keypress)
-	}
-
-	if view, _ := self.views.GetCurrent(); view.Name != before.Name {
-		t.Errorf("a pasted ctrl+, cycled the view from %q to %q", before.Name, view.Name)
-	}
-}
 
 func TestControlCommaWithNothingNewToShowLeavesTheScrollback(t *testing.T) {
 	var drawn bytes.Buffer

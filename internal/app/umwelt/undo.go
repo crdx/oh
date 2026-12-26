@@ -117,7 +117,7 @@ func (self *App) applyUndo(inputLine *edit.Input, keypress key.Key) bool {
 	if keypress.Code == key.FocusIn || keypress.Code == key.FocusOut {
 		return false
 	}
-	isPlainInput := !inputLine.IsPasting() && !inputLine.IsSearching() && !inputLine.IsPrefixPending()
+	isPlainInput := !inputLine.IsSearching() && !inputLine.IsPrefixPending()
 	if isControlKey(keypress, 'c') && isPlainInput && self.undo.isPending {
 		self.undo.isPending = false
 		self.undo.refusal = ""
