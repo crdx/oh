@@ -4,7 +4,7 @@
 
 
 Reading file read <s>/io/cmd/oh/output/region.bin ✗ file is binary and cannot be read as text
-Reading file read <s>/io/cmd/oh/output/region.large.bin ✗ file is binary and cannot be read as text
+Reading file read <s>/io/cmd/oh/output/region.large.bin… ✗ file is binary and cannot be read as text
 Reading file read <s>/io/cmd/oh/output/region.go 2-3 2L
 
 Both binaries were refused and the text was read.

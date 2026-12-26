@@ -382,8 +382,8 @@ then.
 
 Running t… ✓
 ls 2L
-read ~1.6Kt
-edit +12 −5
+read… ~1.6Kt
+edit… +12 −5
 grep ^func\\…
 read REA… 3L
 

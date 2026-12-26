@@ -628,10 +628,10 @@ it, add to\r
 it, and read\r
 it back.\r
 \r
-read \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnote…\e[0m\r
+rea… \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnote…\e[0m\r
 ls \e[38;2;150;152;150m7L\e[0m\r
 wri… \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mthe …\e[0m\r
-read \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnote…\e[0m\r
+rea… \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnote…\e[0m\r
 \r
 The reads\r
 went\r

@@ -28,7 +28,7 @@ One more pair, and one of them will not\r
 be there.\r
 \r
 ls \e[38;2;150;152;150m7L\e[0m\r
-read \e[38;2;192;128;80mnowhere/at/a…\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnowhere/at/all.go:…\e[0m\r
+read \e[38;2;150;152;150mnowhere/at/\e[0m\e[38;2;192;128;80ma…\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnowhere/at/all.go:…\e[0m\r
 \r
 That is the lot: four together, then\r
 three together, then a pair where only\r
@@ -606,7 +606,7 @@ this first.\r
 ls \e[38;2;150;152;150m7L\e[0m\r
 find \e[38;2;192;128;80m**/…\e[0m \e[38;2;150;152;150m2L\e[0m\r
 find \e[38;2;192;128;80m**/…\e[0m \e[38;2;150;152;150m1L\e[0m\r
-grep \e[38;2;150;152;150mpac\e[0m\e[38;2;150;152;150m…\e[0m \e[38;2;150;152;150m2L\e[0m\r
+grep \e[38;2;150;152;150mpac…\e[0m \e[38;2;150;152;150m2L\e[0m\r
 \e[3m\e[38;2;150;152;150mThree\e[0m\r
 \e[3m\e[38;2;150;152;150msearches,\e[0m\r
 \e[3m\e[38;2;150;152;150mall at once.\e[0m\e[0m\r
@@ -616,9 +616,9 @@ where the\r
 drawing\r
 happens.\r
 \r
-grep \e[38;2;150;152;150mspi\e[0m\e[38;2;150;152;150m…\e[0m \e[38;2;150;152;150m1L\e[0m\r
-grep \e[38;2;150;152;150mfoo\e[0m\e[38;2;150;152;150m…\e[0m \e[38;2;150;152;150m1L\e[0m\r
-grep \e[38;2;150;152;150mcur\e[0m\e[38;2;150;152;150m…\e[0m \e[38;2;150;152;150m1L\e[0m\r
+grep \e[38;2;150;152;150mspi…\e[0m \e[38;2;150;152;150m1L\e[0m\r
+grep \e[38;2;150;152;150mfoo…\e[0m \e[38;2;150;152;150m1L\e[0m\r
+grep \e[38;2;150;152;150mcur…\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 One more\r
 pair, and\r
@@ -627,7 +627,7 @@ will not be\r
 there.\r
 \r
 ls \e[38;2;150;152;150m7L\e[0m\r
-read \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnowh…\e[0m\r
+rea… \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnowh…\e[0m\r
 \r
 That is the\r
 lot: four\r

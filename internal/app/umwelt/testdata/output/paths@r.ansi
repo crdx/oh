@@ -625,7 +625,7 @@ Let me read\r
 the\r
 renderer.\r
 \r
-read \e[38;2;192;128;80m\e]8;;file:///workspace/cmd/oh/line/render.go\e\\cmd…\e]8;;\e\\\e[0m \e[38;2;150;152;150m5L\e[0m\r
+read \e[38;2;150;152;150m\e]8;;file:///workspace/cmd/oh/line/render.go\e\\cmd…\e[0m\e]8;;\e\\ \e[38;2;150;152;150m5L\e[0m\r
 \r
 The prompt\r
 is built in\r

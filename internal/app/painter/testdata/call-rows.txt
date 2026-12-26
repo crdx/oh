@@ -41,13 +41,13 @@ Running tool offload $ echo "hello world" | cat ✓ 0.2s 1L 28M
 Running tool offload $ echo "hello world" | cat ✓ 0.2s 1L 28M
 
 ── custom tool with command only · 60 columns
-Running tool offload $ echo "hello world" | … ✓ 0.2s 1L 28M
+Running tool offload $ echo "hello world" | c… ✓ 0.2s 1L 28M
 
 ── custom tool with command only · 44 columns
-offload $ echo "hello world"… ✓ 0.2s 1L 28M
+offload $ echo "hello world" … ✓ 0.2s 1L 28M
 
 ── custom tool with command only · 30 columns
-offload $ echo… ✓ 0.2s 1L 28M
+offload $ echo … ✓ 0.2s 1L 28M
 
 ── custom tool with command only · 16 columns
 o… ✓ 0.2s 1L 28M
@@ -59,7 +59,7 @@ Reading the requested file offload $ cat foo project ✓ 0.2s 1L 28M
 Reading the requested file offload $ cat foo project ✓ 0.2s 1L 28M
 
 ── custom tool with other arguments · 60 columns
-Reading the requested file offload $ cat foo ✓ 0.2s 1L 28M
+Reading the requested file offload $ cat foo … ✓ 0.2s 1L 28M
 
 ── custom tool with other arguments · 44 columns
 Reading the requested file of… ✓ 0.2s 1L 28M
@@ -74,10 +74,10 @@ Reading the r… ✓
 Printing each name in turn offload $ for NAME in one two; do echo "$NAME"; done 3L ✓ 0.2s 2L 28M
 
 ── custom tool with multiline shell · 80 columns
-Printing each name in turn offload $ for NAME in one two; do ech… ✓ 0.2s 2L 28M
+Printing each name in turn offload $ for NAME in one two; do echo… ✓ 0.2s 2L 28M
 
 ── custom tool with multiline shell · 60 columns
-Printing each name in turn offload $ for NAM… ✓ 0.2s 2L 28M
+Printing each name in turn offload $ for NAME… ✓ 0.2s 2L 28M
 
 ── custom tool with multiline shell · 44 columns
 Printing each name in turn of… ✓ 0.2s 2L 28M
@@ -95,7 +95,7 @@ Printing the heredoc body unchanged offload $ cat <<'EOF' 3L ✓ 0.2s 1L 28M
 Printing the heredoc body unchanged offload $ cat <<'EOF' 3L ✓ 0.2s 1L 28M
 
 ── custom tool with a heredoc · 60 columns
-Printing the heredoc body unchanged offload $ ✓ 0.2s 1L 28M
+Printing the heredoc body unchanged offload $… ✓ 0.2s 1L 28M
 
 ── custom tool with a heredoc · 44 columns
 Printing the heredoc body unchanged offlo… ✓
@@ -107,10 +107,10 @@ Printing the heredoc body u… ✓
 Printing the … ✓
 
 ── custom tool with a long command · 120 columns
-Inspecting the custom tool golden files offload $ git diff --word-diff=plain -- internal/app/painter/te… ✓ no output 2M
+Inspecting the custom tool golden files offload $ git diff --word-diff=plain -- internal/app/painter/tes… ✓ no output 2M
 
 ── custom tool with a long command · 80 columns
-Inspecting the custom tool golden files offload $ git diff --wo… ✓ no output 2M
+Inspecting the custom tool golden files offload $ git diff --wor… ✓ no output 2M
 
 ── custom tool with a long command · 60 columns
 Inspecting the custom tool golden files offl… ✓ no output 2M
@@ -149,7 +149,7 @@ Checking the failure row rendering offload $ false ✗ 2L 30M exit(1)
 Checking the failure row rendering offload $ false ✗ 2L 30M exit(1)
 
 ── custom tool with a failed command · 60 columns
-Checking the failure row rendering offload ✗ 2L 30M exit(1)
+Checking the failure row rendering offload… ✗ 2L 30M exit(1)
 
 ── custom tool with a failed command · 44 columns
 Checking the failure row rendering of… ✗ ex…
@@ -224,7 +224,7 @@ Building every package once more $ go build ./... ✗ 2L 30M exit(1): ./cmd/oh/m
 Building every package once more $ go bu… ✗ 2L 30M exit(1):…
 
 ── shell failed with an exit code · 44 columns
-Building every package once more ✗ 2L 30M …
+Building every package once more $ g… ✗ exi…
 
 ── shell failed with an exit code · 30 columns
 Building every package once… ✗
@@ -299,7 +299,7 @@ Printing each name in turn $ for NAME in one … ✓ 0.2s 3L 28M
 Printing each name in turn $ … ✓ 0.2s 3L 28M
 
 ── shell with a multi-line command · 30 columns
-Printing each name in turn $ ✓
+Printing each name in turn … ✓
 
 ── shell with a multi-line command · 16 columns
 Printing each… ✓
@@ -329,7 +329,7 @@ Inspecting the host command golden changes $ git diff --word-diff=plain -- inter
 Inspecting the host command golden changes $ git diff --word-di… ✓ 0.2s 103L 28M
 
 ── shell with a long command · 60 columns
-Inspecting the host command golden changes $ ✓ 0.2s 103L 28M
+Inspecting the host command golden changes … ✓ 0.2s 103L 28M
 
 ── shell with a long command · 44 columns
 Inspecting the host command golden changes ✓
@@ -368,7 +368,7 @@ Running every lint and test $ just check ✓ 0.2s 1L 28M ok all eight steps
 Running every lint and test $ just check ✓ 0.2s 1L 28M ok a…
 
 ── shell with a lowercase intent · 44 columns
-Running every lint and test $ ✓ 0.2s 1L 28M
+Running every lint and test $… ✓ 0.2s 1L 28M
 
 ── shell with a lowercase intent · 30 columns
 Running every lint and test ✓
@@ -518,7 +518,7 @@ $ ls -la ✓ 0.2s 1L 28M total 8
 $ ls -la ✓ 0.2s 1L 28M total 8
 
 ── shell without an intent in an old session · 16 columns
-$ ✓ 0.2s 1L 28M
+$… ✓ 0.2s 1L 28M
 
 ── shell with an unknown parameter · 120 columns
 Running command $ ls Listing the files ✗ unknown parameter: colour
@@ -596,7 +596,7 @@ Pausing for the build cache $ sle… – user p…
 
 ── several shell calls in one round · 30 columns
 Checking the working tree s… ✓
-Vetting every package $ ✗ ex…
+Vetting every package $… ✗ ex…
 Pausing for the build cache –
 
 ── several shell calls in one round · 16 columns
@@ -680,7 +680,7 @@ manage explode docs ✗ action must be one of…
 manage explo… ✗ action must b…
 
 ── task call with an unknown action · 16 columns
-manage ✗ action…
+manag… ✗ action…
 
 ── shell and task calls mixed in one round · 120 columns
 Checking the docs answer requests $ curl -s localhost:8080 | head -1 ✓ 0.2s 1L 28M <!DOCTYPE html>

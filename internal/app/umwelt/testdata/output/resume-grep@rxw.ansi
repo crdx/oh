@@ -294,7 +294,7 @@ before the\r
 process\r
 restarts.\r
 \r
-grep \e[38;2;150;152;150mone\e[0m \e[38;2;150;152;150m1L\e[0m\r
+grep \e[38;2;150;152;150mone\e[0m… \e[38;2;150;152;150m1L\e[0m\r
 \r
 The matching\r
 target is\r

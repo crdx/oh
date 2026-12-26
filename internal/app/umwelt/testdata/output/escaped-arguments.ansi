@@ -3,7 +3,7 @@
 \e[48;2;52;53;65m run whatever you like                  \e[0m\r
 \e[48;2;52;53;65m                                        \e[0m\r
 \r
-\e[3m\e[38;2;150;152;150mRunning this command for the test\e[0m\e[0m \e[38;2;129;162;190m$\e[0m \e[38;2;129;162;190me\e[0m\e[38;2;129;162;190m…\e[0m \e[38;2;76;154;44m✓\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning this command for the test\e[0m\e[0m \e[38;2;129;162;190m$\e[0m \e[38;2;129;162;190me…\e[0m \e[38;2;76;154;44m✓\e[0m\r
 screenshot \e[38;2;192;128;80mnotes.md\e[0m \e[38;2;150;152;150mlines 1 to 40\e[0m \e[38;2;150;152;150m1L\e[0m\r
 grep \e[38;2;150;152;150mone two\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
@@ -165,9 +165,9 @@ Noth\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rNothing\e[K\r\e[7C\e[?25h\e[?20
 \e[48;2;52;53;65m you like   \e[0m\r
 \e[48;2;52;53;65m            \e[0m\r
 \r
-\e[3m\e[38;2;150;152;150mRunning t…\e[0m\e[0m \e[38;2;76;154;44m✓\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning t…\e[0m \e[38;2;76;154;44m✓\e[0m\r
 screensh… \e[38;2;150;152;150m1L\e[0m\r
-grep \e[38;2;150;152;150mone\e[0m\e[38;2;150;152;150m…\e[0m \e[38;2;150;152;150m1L\e[0m\r
+grep \e[38;2;150;152;150mone…\e[0m \e[38;2;150;152;150m1L\e[0m\r
 \r
 \e[38;2;207;173;0m[#1] Error:\e[0m\r
 \e[38;2;207;173;0mupstream\e[0m\r

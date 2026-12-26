@@ -8,13 +8,13 @@
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m
 
 ── custom tool running · 44 columns
-[3m[38;2;150;152;150mRunning the whole test suite[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mjus[0m[38;2;129;162;190m…[0m
+[3m[38;2;150;152;150mRunning the whole test suite[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m…[0m
 
 ── custom tool running · 30 columns
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m …
 
 ── custom tool running · 16 columns
-[3m[38;2;150;152;150mRunning the who…[0m[0m
+[3m[38;2;150;152;150mRunning the who…[0m
 
 ── shell running · 120 columns
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m
@@ -29,10 +29,10 @@
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m
 
 ── shell running · 30 columns
-[3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m
+[3m[38;2;150;152;150mRunning the whole test suite[0m[0m …
 
 ── shell running · 16 columns
-[3m[38;2;150;152;150mRunning the who…[0m[0m
+[3m[38;2;150;152;150mRunning the who…[0m
 
 ── shell running through the proxy · 120 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://example.com/status]8;;\[0m
@@ -41,31 +41,31 @@
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://example.com/status]8;;\[0m
 
 ── shell running through the proxy · 60 columns
-[3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://ex[0m[38;2;129;162;190m…]8;;\[0m
+[3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://ex…[0m]8;;\
 
 ── shell running through the proxy · 44 columns
-[3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m
+[3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m…
 
 ── shell running through the proxy · 30 columns
-[3m[38;2;150;152;150mChecking what the status endp…[0m[0m
+[3m[38;2;150;152;150mChecking what the status endp…[0m
 
 ── shell running through the proxy · 16 columns
-[3m[38;2;150;152;150mChecking what t…[0m[0m
+[3m[38;2;150;152;150mChecking what t…[0m
 
 ── shell running a long command · 120 columns
-[3m[38;2;150;152;150mRegenerating the umwelt golden files[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m[38;2;150;152;150m -run 'TestGolden' -count=1 ./internal/app/umwelt/ ./internal/app/painter[0m[38;2;150;152;150m…[0m
+[3m[38;2;150;152;150mRegenerating the umwelt golden files[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m[38;2;150;152;150m -run 'TestGolden' -count=1 ./internal/app/umwelt/ ./internal/app/painter…[0m
 
 ── shell running a long command · 80 columns
-[3m[38;2;150;152;150mRegenerating the umwelt golden files[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m[38;2;150;152;150m -run 'TestGolden' -count=1 ./int[0m[38;2;150;152;150m…[0m
+[3m[38;2;150;152;150mRegenerating the umwelt golden files[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m[38;2;150;152;150m -run 'TestGolden' -count=1 ./int…[0m
 
 ── shell running a long command · 60 columns
-[3m[38;2;150;152;150mRegenerating the umwelt golden files[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m[38;2;150;152;150m -run 'TestGo[0m[38;2;150;152;150m…[0m
+[3m[38;2;150;152;150mRegenerating the umwelt golden files[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m[38;2;150;152;150m -run 'TestGo…[0m
 
 ── shell running a long command · 44 columns
-[3m[38;2;150;152;150mRegenerating the umwelt golden files[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mt[0m[38;2;129;162;190m…[0m
+[3m[38;2;150;152;150mRegenerating the umwelt golden files[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mt…[0m
 
 ── shell running a long command · 30 columns
-[3m[38;2;150;152;150mRegenerating the umwelt golde…[0m[0m
+[3m[38;2;150;152;150mRegenerating the umwelt golde…[0m
 
 ── shell running a long command · 16 columns
-[3m[38;2;150;152;150mRegenerating th…[0m[0m
+[3m[38;2;150;152;150mRegenerating th…[0m

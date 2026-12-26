@@ -690,12 +690,12 @@ func (self *Picasso) buildNoticeDrawing() NoticeDrawing {
 
 func buildTaskRow(completion taskrecord.Completion) dynamic.FinishedRow {
 	snapshot := completion.Snapshot
-	label := call.Label{Name: snapshot.ID, NameStyle: style.Code, ModelIntent: completion.GetIntent()}
+	label := settledLabel{name: snapshot.ID, intent: completion.GetIntent()}
 	if toolName := strutil.Flatten(snapshot.ToolName); toolName != "" && !snapshot.HasGeneratedToolName() {
-		label.Qualifier = "(" + toolName + ")"
+		label.detail = "(" + toolName + ")"
 	}
 	if snapshot.Run > 1 {
-		label.Qualifier = strings.TrimSpace(fmt.Sprintf("%s run %d", label.Qualifier, snapshot.Run))
+		label.detail = strings.TrimSpace(fmt.Sprintf("%s run %d", label.detail, snapshot.Run))
 	}
 
 	outcome := completion.DescribeOutcome()
@@ -710,22 +710,21 @@ func buildTaskRow(completion taskrecord.Completion) dynamic.FinishedRow {
 	}
 	took, _ := completion.GetTimeTaken()
 
-	return dynamic.FinishedRow{Label: settledLabel{Label: label}, State: state, TimeTaken: took, Summary: strings.Join(outcome, "; ")}
+	return dynamic.FinishedRow{Label: label, State: state, TimeTaken: took, Summary: strings.Join(outcome, "; ")}
 }
 
 func buildSubagentRow(report subagentrecord.Report, introductions *Introductions) dynamic.FinishedRow {
 	animal, _ := session.ParseAnimal(report.Name)
-	label := call.Label{
-		Name:        animal,
-		NameStyle:   style.Code,
-		Qualifier:   session.GetEmoji(report.Name),
-		ModelIntent: introductions.GetSubagentIntent(report.Name),
+	label := settledLabel{
+		name:   animal,
+		detail: session.GetEmoji(report.Name),
+		intent: introductions.GetSubagentIntent(report.Name),
 	}
 	if alias := strutil.Flatten(introductions.GetSubagentAlias(report.Name)); alias != "" {
-		label.Qualifier = strutil.JoinNonEmpty(label.Qualifier, "("+alias+")")
+		label.detail = strutil.JoinNonEmpty(label.detail, "("+alias+")")
 	}
 
-	finishedRow := dynamic.FinishedRow{Label: settledLabel{Label: label}, TimeTaken: report.TimeTaken}
+	finishedRow := dynamic.FinishedRow{Label: label, TimeTaken: report.TimeTaken}
 	switch {
 	case report.IsMessage():
 		finishedRow.State = dynamic.Done

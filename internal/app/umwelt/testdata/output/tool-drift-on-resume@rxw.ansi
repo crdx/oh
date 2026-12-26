@@ -872,7 +872,7 @@ Tool\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rTools at\e[K\r\e[8C\e[?25h\e[?2
 \e[3m\e[38;2;150;152;150mcontracts.\e[0m\e[0m\r
 stable \e[38;2;192;128;80ms…\e[0m \e[38;2;150;152;150m1L\e[0m\r
 changed \e[38;2;192;128;80m…\e[0m \e[38;2;150;152;150m1L\e[0m\r
-revision \e[38;2;150;152;150m1L\e[0m\r
+revision… \e[38;2;150;152;150m1L\e[0m\r
 schema \e[38;2;192;128;80ms…\e[0m \e[38;2;150;152;150m1L\e[0m\r
 compatib… \e[38;2;150;152;150m1L\e[0m\r
 missing \e[38;2;192;128;80m…\e[0m \e[38;2;150;152;150m1L\e[0m\r

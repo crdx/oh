@@ -4,12 +4,12 @@
  skill
 
 
-Running this command for the test $ ✓ 1L
-Running this command for the test $ ✓ 1L
-Running this command for the test $ ✓ 1L
-Running this command for the test $ ✓ 1L
-Running this command for the test $ ✓ 1L
-Running this command for the test $ ✓ 1L
+Running this command for the test … ✓ 1L
+Running this command for the test … ✓ 1L
+Running this command for the test … ✓ 1L
+Running this command for the test … ✓ 1L
+Running this command for the test … ✓ 1L
+Running this command for the test … ✓ 1L
 grep ^\\p{Lu}\\w{2,8}(?:-\\d+)?$ *.go 1L
 load skills/tidy/SKILL.md 8L
 read wide.md 3L

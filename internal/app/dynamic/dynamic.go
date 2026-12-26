@@ -8,51 +8,26 @@ import (
 	"crdx.org/oh/internal/app/spinner"
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
-	"crdx.org/oh/pkg/ui/width"
 )
 
 const (
 	reveal   = time.Second
 	patience = 5 * time.Second
+)
 
-	narrowestFullRow = 60
+const (
+	markYield = iota
+	IntentYield
+	CallYield
+	DetailYield
+	summaryYield
+	AsideYield
 )
 
 type Label interface {
-	Elide(room int) Label
-	Render() string
-	MeasureWidth() int
-}
-
-type LeadingLabel interface {
-	Label
-
-	MeasureLeadWidth() int
-}
-
-type LeanLabel interface {
-	Label
-
-	MakeLean() Label
-}
-
-func makeLabelLean(label Label) (Label, bool) {
-	fullLabel, isLean := label.(LeanLabel)
-	if !isLean {
-		return label, false
-	}
-
-	return fullLabel.MakeLean(), true
-}
-
-func measureLeadWidth(label Label) int {
-	leadingLabel, isLeading := label.(LeadingLabel)
-	if !isLeading {
-		return 0
-	}
-
-	return leadingLabel.MeasureLeadWidth()
+	ListParts(columns int) []fit.Part
 }
 
 type RowState int
@@ -296,48 +271,18 @@ func (self *Block) isHeld() bool {
 	return !self.heldAt.IsZero()
 }
 
-const failureShare = 2
-
 func (self *Block) renderLine(row row, columns int) string {
-	label := row.label
-	if lean, isLean := makeLabelLean(label); isLean && columns > 0 && columns < narrowestFullRow {
-		label = lean
+	summary := fit.Part{Text: formatSummary(row.state, row.summary), Least: 1, Yields: summaryYield}
+	if row.state == Failed || row.state == Cancelled {
+		summary.Yields = CallYield
+		summary.IsEssential = true
 	}
-	summary := row.summary
-	markRoom := 0
-	if mark := self.getProgressIndicator(row); mark != "" {
-		markRoom = style.MeasureWidth(mark) + 1
-	}
-	lead := min(measureLeadWidth(label), max(columns-markRoom, 0))
-
-	result := ""
-	if columns <= 0 || columns > lead {
-		result = self.fitResult(row, columns-lead, label.MeasureWidth()-lead)
-	}
-
-	if columns > 0 {
-		room := columns - style.MeasureWidth(result) - measureResultSpacing(result)
-
-		summary = width.Elide(summary, measureSummaryRoom(row.state, room-lead, label.MeasureWidth()-lead))
-
-		if summary != "" {
-			room -= width.Of(summary) + 1
-		}
-
-		label = label.Elide(room)
-	}
-
-	return strutil.JoinNonEmpty(label.Render(), result, formatSummary(row.state, summary))
-}
-
-func measureSummaryRoom(state RowState, room int, labelWidth int) int {
-	spare := room - labelWidth - 1
-
-	if state == Failed || state == Cancelled {
-		return max(spare, room/failureShare)
-	}
-
-	return spare
+	parts := append(
+		row.label.ListParts(columns),
+		fit.Part{Text: self.getResult(row), Shorter: []string{self.getProgressIndicator(row)}, Yields: markYield, IsEssential: true},
+		summary,
+	)
+	return fit.Line(columns, " ", parts...)
 }
 
 func formatSummary(state RowState, summary string) string {
@@ -350,36 +295,6 @@ func formatSummary(state RowState, summary string) string {
 	}
 
 	return style.Subtle(summary)
-}
-
-func measureResultSpacing(result string) int {
-	if result == "" {
-		return 0
-	}
-
-	return 1
-}
-
-func (self *Block) fitResult(row row, columns int, labelWidth int) string {
-	result := self.getResult(row)
-
-	if columns <= 0 || style.MeasureWidth(result)+measureLabelGuard(result, labelWidth) <= columns {
-		return result
-	}
-
-	if mark := self.getProgressIndicator(row); style.MeasureWidth(mark) <= columns {
-		return mark
-	}
-
-	return ""
-}
-
-func measureLabelGuard(result string, labelWidth int) int {
-	if labelWidth == 0 {
-		return 0
-	}
-
-	return measureResultSpacing(result) + 1
 }
 
 func (self *Block) getStartTime() time.Time {

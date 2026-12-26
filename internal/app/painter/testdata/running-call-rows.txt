@@ -8,7 +8,7 @@ Running the whole test suite offload $ just test
 Running the whole test suite offload $ just test
 
 ── custom tool running · 44 columns
-Running the whole test suite offload $ jus…
+Running the whole test suite offload $ just…
 
 ── custom tool running · 30 columns
 Running the whole test suite …
@@ -29,7 +29,7 @@ Running the whole test suite $ just test
 Running the whole test suite $ just test
 
 ── shell running · 30 columns
-Running the whole test suite $
+Running the whole test suite …
 
 ── shell running · 16 columns
 Running the who…
@@ -44,7 +44,7 @@ Checking what the status endpoint reports $ curl https://example.com/status
 Checking what the status endpoint reports $ curl https://ex…
 
 ── shell running through the proxy · 44 columns
-Checking what the status endpoint reports $
+Checking what the status endpoint reports $…
 
 ── shell running through the proxy · 30 columns
 Checking what the status endp…

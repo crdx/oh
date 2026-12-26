@@ -15,7 +15,7 @@ Let me search, then read the\r
 announcement.\r
 \r
 \e[38;2;129;162;190mlookup\e[0m \e[38;2;192;128;80mlatest Go release\e[0m \e[38;2;150;152;150m1L\e[0m\r
-\e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://go.dev/blog/go1.26\e\\https://go.dev/blog/go1…\e]8;;\e\\\e[0m \e[38;2;150;152;150m11L ~100t\e[0m\r
+\e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://go.dev/blog/go1.26\e\\https://go.dev/blog/go1…\e[0m\e]8;;\e\\ \e[38;2;150;152;150m11L ~100t\e[0m\r
 \r
 Go \e[1m1.26\e[0m is current. The announcement\r
 calls out iterators in \e[38;2;192;128;80mcontainer/heap\e[0m,\r
@@ -33,7 +33,7 @@ smaller allocation header.\r
 \e[48;2;48;58;67m 🤖 Fetch is now refused.               \e[0m\r
 \e[48;2;48;58;67m                                        \e[0m\r
 \r
-\e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://go.dev/doc/go1.26\e\\https://go.…\e]8;;\e\\\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnetwork access is …\e[0m\r
+\e[38;2;129;162;190mfetch\e[0m \e[38;2;192;128;80m\e]8;;https://go.dev/doc/go1.26\e\\https://go.…\e[0m\e]8;;\e\\ \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102mnetwork access is …\e[0m\r
 \r
 Fetching is refused, so I cannot read\r
 the notes until you grant access again.\r
@@ -320,8 +320,8 @@ n\r
 t\r
 .\r
 \r
-\e[38;2;129;162;190m…\e[0m\r
-\e[38;2;129;162;190m…\e[0m\r
+…\r
+…\r
 \r
 G\r
 o\r

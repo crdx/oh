@@ -14,7 +14,7 @@
 [3m[38;2;150;152;150mReading the requested file[0m[0m … [38;2;76;154;44m✓[0m
 
 ── custom tool with intent and command · 16 columns
-[3m[38;2;150;152;150mReading the r…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mReading the r…[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with intent only · 120 columns
 [3m[38;2;150;152;150mChecking the host machine[0m[0m offload [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
@@ -32,7 +32,7 @@
 [3m[38;2;150;152;150mChecking the host machine[0m[0m o… [38;2;76;154;44m✓[0m
 
 ── custom tool with intent only · 16 columns
-[3m[38;2;150;152;150mChecking the …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the …[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with command only · 120 columns
 [3m[38;2;150;152;150mRunning tool[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mcat[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
@@ -41,13 +41,13 @@
 [3m[38;2;150;152;150mRunning tool[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mcat[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with command only · 60 columns
-[3m[38;2;150;152;150mRunning tool[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mRunning tool[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mc…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with command only · 44 columns
-offload [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+offload [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"hello world"[0m[38;2;150;152;150m [0m[38;2;138;190;183m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with command only · 30 columns
-offload [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+offload [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with command only · 16 columns
 o… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
@@ -59,7 +59,7 @@ o… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 [3m[38;2;150;152;150mReading the requested file[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;150;152;150mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with other arguments · 60 columns
-[3m[38;2;150;152;150mReading the requested file[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mReading the requested file[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;129;162;190mfoo[0m [38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with other arguments · 44 columns
 [3m[38;2;150;152;150mReading the requested file[0m[0m of… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
@@ -68,16 +68,16 @@ o… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 [3m[38;2;150;152;150mReading the requested file[0m[0m … [38;2;76;154;44m✓[0m
 
 ── custom tool with other arguments · 16 columns
-[3m[38;2;150;152;150mReading the r…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mReading the r…[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with multiline shell · 120 columns
 [3m[38;2;150;152;150mPrinting each name in turn[0m[0m offload [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"$NAME"[0m[38;2;138;190;183m;[0m[38;2;150;152;150m [0m[38;2;201;166;212mdone[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
 
 ── custom tool with multiline shell · 80 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m offload [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mech[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m offload [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mecho[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
 
 ── custom tool with multiline shell · 60 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m offload [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAM[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m offload [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
 
 ── custom tool with multiline shell · 44 columns
 [3m[38;2;150;152;150mPrinting each name in turn[0m[0m of… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
@@ -86,7 +86,7 @@ o… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 [3m[38;2;150;152;150mPrinting each name in turn[0m[0m … [38;2;76;154;44m✓[0m
 
 ── custom tool with multiline shell · 16 columns
-[3m[38;2;150;152;150mPrinting each…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting each…[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with a heredoc · 120 columns
 [3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m<<[0m[38;2;150;152;150m'EOF'[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
@@ -95,22 +95,22 @@ o… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 [3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m<<[0m[38;2;150;152;150m'EOF'[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with a heredoc · 60 columns
-[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m offload [38;2;129;162;190m$[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m offload [38;2;129;162;190m$[0m… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── custom tool with a heredoc · 44 columns
 [3m[38;2;150;152;150mPrinting the heredoc body unchanged[0m[0m offlo… [38;2;76;154;44m✓[0m
 
 ── custom tool with a heredoc · 30 columns
-[3m[38;2;150;152;150mPrinting the heredoc body u…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting the heredoc body u…[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with a heredoc · 16 columns
-[3m[38;2;150;152;150mPrinting the …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting the …[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with a long command · 120 columns
-[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-diff=plain -- internal/app/painter/te[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-diff=plain -- internal/app/painter/tes…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with a long command · 80 columns
-[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --wo[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --wor…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── custom tool with a long command · 60 columns
 [3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m offl… [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
@@ -119,10 +119,10 @@ o… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 [3m[38;2;150;152;150mInspecting the custom tool golden files[0m[0m o… [38;2;76;154;44m✓[0m
 
 ── custom tool with a long command · 30 columns
-[3m[38;2;150;152;150mInspecting the custom tool …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mInspecting the custom tool …[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with a long command · 16 columns
-[3m[38;2;150;152;150mInspecting th…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mInspecting th…[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with an unsafe intent · 120 columns
 [3m[38;2;150;152;150mChecking the host works[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mtrue[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
@@ -140,7 +140,7 @@ o… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 [3m[38;2;150;152;150mChecking the host works[0m[0m off… [38;2;76;154;44m✓[0m
 
 ── custom tool with an unsafe intent · 16 columns
-[3m[38;2;150;152;150mChecking the …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the …[0m [38;2;76;154;44m✓[0m
 
 ── custom tool with a failed command · 120 columns
 [3m[38;2;150;152;150mChecking the failure row rendering[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mfalse[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
@@ -149,16 +149,16 @@ o… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 [3m[38;2;150;152;150mChecking the failure row rendering[0m[0m offload [38;2;129;162;190m$[0m [38;2;129;162;190mfalse[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
 
 ── custom tool with a failed command · 60 columns
-[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m offload [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
+[3m[38;2;150;152;150mChecking the failure row rendering[0m[0m offload… [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1)[0m
 
 ── custom tool with a failed command · 44 columns
 [3m[38;2;150;152;150mChecking the failure row rendering[0m[0m of… [38;2;204;102;102m✗[0m [38;2;204;102;102mex…[0m
 
 ── custom tool with a failed command · 30 columns
-[3m[38;2;150;152;150mChecking the failure row re…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mChecking the failure row re…[0m [38;2;204;102;102m✗[0m
 
 ── custom tool with a failed command · 16 columns
-[3m[38;2;150;152;150mChecking the …[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mChecking the …[0m [38;2;204;102;102m✗[0m
 
 ── custom tool with no promoted arguments · 120 columns
 [3m[38;2;150;152;150mRunning tool[0m[0m offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
@@ -185,16 +185,16 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mChecking the working tree state[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mstatus[0m[38;2;150;152;150m --short[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m [38;2;150;152;150mM internal/a…[0m
 
 ── shell succeeded with output · 60 columns
-[3m[38;2;150;152;150mChecking the working tree state[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mstatus[0m[38;2;150;152;150m [0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
+[3m[38;2;150;152;150mChecking the working tree state[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mstatus[0m[38;2;150;152;150m …[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 2L 28M[0m
 
 ── shell succeeded with output · 44 columns
-[3m[38;2;150;152;150mChecking the working tree state[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190msta[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the working tree state[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190msta…[0m [38;2;76;154;44m✓[0m
 
 ── shell succeeded with output · 30 columns
-[3m[38;2;150;152;150mChecking the working tree s…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the working tree s…[0m [38;2;76;154;44m✓[0m
 
 ── shell succeeded with output · 16 columns
-[3m[38;2;150;152;150mChecking the …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the …[0m [38;2;76;154;44m✓[0m
 
 ── shell succeeded with no output · 120 columns
 [3m[38;2;150;152;150mCreating the build lock file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mtouch[0m[38;2;150;152;150m [0m[38;2;129;162;190mbuild.lock[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
@@ -203,16 +203,16 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mCreating the build lock file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mtouch[0m[38;2;150;152;150m [0m[38;2;129;162;190mbuild.lock[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── shell succeeded with no output · 60 columns
-[3m[38;2;150;152;150mCreating the build lock file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mtouch[0m[38;2;150;152;150m [0m[38;2;129;162;190mbuild.l[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mCreating the build lock file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mtouch[0m[38;2;150;152;150m [0m[38;2;129;162;190mbuild.l…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── shell succeeded with no output · 44 columns
-[3m[38;2;150;152;150mCreating the build lock file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mtouch[0m[38;2;150;152;150m [0m[38;2;129;162;190mbuil[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mCreating the build lock file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mtouch[0m[38;2;150;152;150m [0m[38;2;129;162;190mbuil…[0m [38;2;76;154;44m✓[0m
 
 ── shell succeeded with no output · 30 columns
 [3m[38;2;150;152;150mCreating the build lock file[0m[0m [38;2;76;154;44m✓[0m
 
 ── shell succeeded with no output · 16 columns
-[3m[38;2;150;152;150mCreating the …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mCreating the …[0m [38;2;76;154;44m✓[0m
 
 ── shell failed with an exit code · 120 columns
 [3m[38;2;150;152;150mBuilding every package once more[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mbuild[0m[38;2;150;152;150m ./...[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1): ./cmd/oh/main.go:12:2: undefined: spinner[0m
@@ -221,16 +221,16 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mBuilding every package once more[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mbuild[0m[38;2;150;152;150m ./...[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1): ./cmd/oh/ma…[0m
 
 ── shell failed with an exit code · 60 columns
-[3m[38;2;150;152;150mBuilding every package once more[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mbu[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1):…[0m
+[3m[38;2;150;152;150mBuilding every package once more[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mbu…[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1):…[0m
 
 ── shell failed with an exit code · 44 columns
-[3m[38;2;150;152;150mBuilding every package once more[0m[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102m…[0m
+[3m[38;2;150;152;150mBuilding every package once more[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mg…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mexi…[0m
 
 ── shell failed with an exit code · 30 columns
-[3m[38;2;150;152;150mBuilding every package once…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mBuilding every package once…[0m [38;2;204;102;102m✗[0m
 
 ── shell failed with an exit code · 16 columns
-[3m[38;2;150;152;150mBuilding ever…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mBuilding ever…[0m [38;2;204;102;102m✗[0m
 
 ── shell stopped by the user · 120 columns
 [3m[38;2;150;152;150mWaiting for the server to settle[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190msleep[0m[38;2;150;152;150m [0m[38;2;129;162;190m10[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser pressed escape[0m
@@ -242,13 +242,13 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mWaiting for the server to settle[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190msleep[0m[38;2;150;152;150m [0m[38;2;129;162;190m10[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser pressed …[0m
 
 ── shell stopped by the user · 44 columns
-[3m[38;2;150;152;150mWaiting for the server to settle[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190ms[0m[38;2;129;162;190m…[0m [38;2;150;152;150m–[0m [38;2;150;152;150muse…[0m
+[3m[38;2;150;152;150mWaiting for the server to settle[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190ms…[0m [38;2;150;152;150m–[0m [38;2;150;152;150muse…[0m
 
 ── shell stopped by the user · 30 columns
-[3m[38;2;150;152;150mWaiting for the server to s…[0m[0m [38;2;150;152;150m–[0m
+[3m[38;2;150;152;150mWaiting for the server to s…[0m [38;2;150;152;150m–[0m
 
 ── shell stopped by the user · 16 columns
-[3m[38;2;150;152;150mWaiting for t…[0m[0m [38;2;150;152;150m–[0m
+[3m[38;2;150;152;150mWaiting for t…[0m [38;2;150;152;150m–[0m
 
 ── shell stopped with partial output · 120 columns
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser pressed escape[0m
@@ -260,13 +260,13 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser pressed esc…[0m
 
 ── shell stopped with partial output · 44 columns
-[3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjus[0m[38;2;129;162;190m…[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser …[0m
+[3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjus…[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser …[0m
 
 ── shell stopped with partial output · 30 columns
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;150;152;150m–[0m
 
 ── shell stopped with partial output · 16 columns
-[3m[38;2;150;152;150mRunning the w…[0m[0m [38;2;150;152;150m–[0m
+[3m[38;2;150;152;150mRunning the w…[0m [38;2;150;152;150m–[0m
 
 ── shell stopped by its time limit · 120 columns
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m [38;2;150;152;150m–[0m [38;2;150;152;150mtime limit reached[0m
@@ -278,31 +278,31 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mtest[0m [38;2;150;152;150m–[0m [38;2;150;152;150mtime limit reach…[0m
 
 ── shell stopped by its time limit · 44 columns
-[3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjus[0m[38;2;129;162;190m…[0m [38;2;150;152;150m–[0m [38;2;150;152;150mtime …[0m
+[3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjus…[0m [38;2;150;152;150m–[0m [38;2;150;152;150mtime …[0m
 
 ── shell stopped by its time limit · 30 columns
 [3m[38;2;150;152;150mRunning the whole test suite[0m[0m [38;2;150;152;150m–[0m
 
 ── shell stopped by its time limit · 16 columns
-[3m[38;2;150;152;150mRunning the w…[0m[0m [38;2;150;152;150m–[0m
+[3m[38;2;150;152;150mRunning the w…[0m [38;2;150;152;150m–[0m
 
 ── shell with a multi-line command · 120 columns
 [3m[38;2;150;152;150mPrinting each name in turn[0m[0m [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two three; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"$NAME"[0m[38;2;138;190;183m;[0m[38;2;150;152;150m [0m[38;2;201;166;212mdone[0m [38;2;150;152;150m3L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 3L 28M[0m [38;2;150;152;150mone two three[0m
 
 ── shell with a multi-line command · 80 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two three; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 3L 28M[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one two three; [0m[38;2;201;166;212mdo[0m[38;2;150;152;150m [0m[38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m"…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 3L 28M[0m
 
 ── shell with a multi-line command · 60 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one [0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 3L 28M[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m [38;2;129;162;190m$[0m [38;2;201;166;212mfor[0m[38;2;150;152;150m NAME [0m[38;2;201;166;212min[0m[38;2;150;152;150m one …[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 3L 28M[0m
 
 ── shell with a multi-line command · 44 columns
 [3m[38;2;150;152;150mPrinting each name in turn[0m[0m [38;2;129;162;190m$[0m [38;2;201;166;212m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 3L 28M[0m
 
 ── shell with a multi-line command · 30 columns
-[3m[38;2;150;152;150mPrinting each name in turn[0m[0m [38;2;129;162;190m$[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting each name in turn[0m[0m … [38;2;76;154;44m✓[0m
 
 ── shell with a multi-line command · 16 columns
-[3m[38;2;150;152;150mPrinting each…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting each…[0m [38;2;76;154;44m✓[0m
 
 ── shell with a heredoc · 120 columns
 [3m[38;2;150;152;150mWriting the design notes file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m>[0m[38;2;150;152;150m notes.md [0m[38;2;138;190;183m<<[0m[38;2;150;152;150m'EOF'[0m [38;2;150;152;150m5L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
@@ -311,52 +311,52 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mWriting the design notes file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m>[0m[38;2;150;152;150m notes.md [0m[38;2;138;190;183m<<[0m[38;2;150;152;150m'EOF'[0m [38;2;150;152;150m5L[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── shell with a heredoc · 60 columns
-[3m[38;2;150;152;150mWriting the design notes file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m>[0m[38;2;150;152;150m notes.[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mWriting the design notes file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m>[0m[38;2;150;152;150m notes.…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── shell with a heredoc · 44 columns
-[3m[38;2;150;152;150mWriting the design notes file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m>[0m[38;2;150;152;150m not[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mWriting the design notes file[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcat[0m[38;2;150;152;150m [0m[38;2;138;190;183m>[0m[38;2;150;152;150m not…[0m [38;2;76;154;44m✓[0m
 
 ── shell with a heredoc · 30 columns
-[3m[38;2;150;152;150mWriting the design notes fi…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mWriting the design notes fi…[0m [38;2;76;154;44m✓[0m
 
 ── shell with a heredoc · 16 columns
-[3m[38;2;150;152;150mWriting the d…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mWriting the d…[0m [38;2;76;154;44m✓[0m
 
 ── shell with a long command · 120 columns
-[3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-diff=plain -- internal/app/umwelt/testdata[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 103L 28M[0m
+[3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-diff=plain -- internal/app/umwelt/testdata…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 103L 28M[0m
 
 ── shell with a long command · 80 columns
-[3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-di[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 103L 28M[0m
+[3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mdiff[0m[38;2;150;152;150m --word-di…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 103L 28M[0m
 
 ── shell with a long command · 60 columns
-[3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m [38;2;129;162;190m$[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 103L 28M[0m
+[3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m … [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 103L 28M[0m
 
 ── shell with a long command · 44 columns
 [3m[38;2;150;152;150mInspecting the host command golden changes[0m[0m [38;2;76;154;44m✓[0m
 
 ── shell with a long command · 30 columns
-[3m[38;2;150;152;150mInspecting the host command…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mInspecting the host command…[0m [38;2;76;154;44m✓[0m
 
 ── shell with a long command · 16 columns
-[3m[38;2;150;152;150mInspecting th…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mInspecting th…[0m [38;2;76;154;44m✓[0m
 
 ── shell with a long intent · 120 columns
 [3m[38;2;150;152;150mListing everything in the workspace root before deciding which of the many directories to search next[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mls[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── shell with a long intent · 80 columns
-[3m[38;2;150;152;150mListing everything in the workspace root before deciding which of the many di…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mListing everything in the workspace root before deciding which of the many di…[0m [38;2;76;154;44m✓[0m
 
 ── shell with a long intent · 60 columns
-[3m[38;2;150;152;150mListing everything in the workspace root before deciding …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mListing everything in the workspace root before deciding …[0m [38;2;76;154;44m✓[0m
 
 ── shell with a long intent · 44 columns
-[3m[38;2;150;152;150mListing everything in the workspace root …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mListing everything in the workspace root …[0m [38;2;76;154;44m✓[0m
 
 ── shell with a long intent · 30 columns
-[3m[38;2;150;152;150mListing everything in the w…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mListing everything in the w…[0m [38;2;76;154;44m✓[0m
 
 ── shell with a long intent · 16 columns
-[3m[38;2;150;152;150mListing every…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mListing every…[0m [38;2;76;154;44m✓[0m
 
 ── shell with a lowercase intent · 120 columns
 [3m[38;2;150;152;150mRunning every lint and test[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mcheck[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mok all eight steps[0m
@@ -368,13 +368,13 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mRunning every lint and test[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mjust[0m[38;2;150;152;150m [0m[38;2;129;162;190mcheck[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mok a…[0m
 
 ── shell with a lowercase intent · 44 columns
-[3m[38;2;150;152;150mRunning every lint and test[0m[0m [38;2;129;162;190m$[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mRunning every lint and test[0m[0m [38;2;129;162;190m$[0m… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── shell with a lowercase intent · 30 columns
 [3m[38;2;150;152;150mRunning every lint and test[0m[0m [38;2;76;154;44m✓[0m
 
 ── shell with a lowercase intent · 16 columns
-[3m[38;2;150;152;150mRunning every…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mRunning every…[0m [38;2;76;154;44m✓[0m
 
 ── shell with whitespace and control characters in its intent · 120 columns
 [3m[38;2;150;152;150mChecking the shell works[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mtrue[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
@@ -386,13 +386,13 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mChecking the shell works[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mtrue[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── shell with whitespace and control characters in its intent · 44 columns
-[3m[38;2;150;152;150mChecking the shell works[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mt[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
+[3m[38;2;150;152;150mChecking the shell works[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mt…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150mno output 2M[0m
 
 ── shell with whitespace and control characters in its intent · 30 columns
 [3m[38;2;150;152;150mChecking the shell works[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m
 
 ── shell with whitespace and control characters in its intent · 16 columns
-[3m[38;2;150;152;150mChecking the …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the …[0m [38;2;76;154;44m✓[0m
 
 ── shell with wide characters · 120 columns
 [3m[38;2;150;152;150mPrinting 日本語 to the terminal[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m日本語のテキスト[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150m日本語のテキスト[0m
@@ -401,34 +401,34 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mPrinting 日本語 to the terminal[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m日本語のテキスト[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150m日本語の…[0m
 
 ── shell with wide characters · 60 columns
-[3m[38;2;150;152;150mPrinting 日本語 to the terminal[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m日本語[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mPrinting 日本語 to the terminal[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m日本語…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── shell with wide characters · 44 columns
-[3m[38;2;150;152;150mPrinting 日本語 to the terminal[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m日[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting 日本語 to the terminal[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190m日…[0m [38;2;76;154;44m✓[0m
 
 ── shell with wide characters · 30 columns
-[3m[38;2;150;152;150mPrinting 日本語 to the term…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting 日本語 to the term…[0m [38;2;76;154;44m✓[0m
 
 ── shell with wide characters · 16 columns
-[3m[38;2;150;152;150mPrinting 日本…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mPrinting 日本…[0m [38;2;76;154;44m✓[0m
 
 ── shell through the proxy · 120 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://example.com/status]8;;\[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150m{"status":"ok"}[0m
 
 ── shell through the proxy · 80 columns
-[3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://example.[0m[38;2;129;162;190m…]8;;\[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m]8;;https://example.com/status\https://example.…[0m]8;;\ [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── shell through the proxy · 60 columns
-[3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mc[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mc…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── shell through the proxy · 44 columns
 [3m[38;2;150;152;150mChecking what the status endpoint reports[0m[0m [38;2;76;154;44m✓[0m
 
 ── shell through the proxy · 30 columns
-[3m[38;2;150;152;150mChecking what the status en…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking what the status en…[0m [38;2;76;154;44m✓[0m
 
 ── shell through the proxy · 16 columns
-[3m[38;2;150;152;150mChecking what…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking what…[0m [38;2;76;154;44m✓[0m
 
 ── shell through the proxy, withheld · 120 columns
 [3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexample.com[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnetwork not granted[0m
@@ -437,16 +437,16 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexample.com[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnetwork not granted[0m
 
 ── shell through the proxy, withheld · 60 columns
-[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexam[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnetwork not…[0m
+[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190mexam…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnetwork not…[0m
 
 ── shell through the proxy, withheld · 44 columns
-[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mc[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnet…[0m
+[3m[38;2;150;152;150mChecking what example.com serves[0m[0m [38;2;204;102;102m$[0m [38;2;129;162;190mc…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mnet…[0m
 
 ── shell through the proxy, withheld · 30 columns
-[3m[38;2;150;152;150mChecking what example.com s…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mChecking what example.com s…[0m [38;2;204;102;102m✗[0m
 
 ── shell through the proxy, withheld · 16 columns
-[3m[38;2;150;152;150mChecking what…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mChecking what…[0m [38;2;204;102;102m✗[0m
 
 ── shell withheld · 120 columns
 [3m[38;2;150;152;150mPrinting a word to test access[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190mforbidden[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mshell access unavailable; ctrl+x x grants it[0m
@@ -455,16 +455,16 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mPrinting a word to test access[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190mforbidden[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mshell access unavailable; ctr…[0m
 
 ── shell withheld · 60 columns
-[3m[38;2;150;152;150mPrinting a word to test access[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190mforbi[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mshell access…[0m
+[3m[38;2;150;152;150mPrinting a word to test access[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mecho[0m[38;2;150;152;150m [0m[38;2;129;162;190mforbi…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mshell access…[0m
 
 ── shell withheld · 44 columns
-[3m[38;2;150;152;150mPrinting a word to test access[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mec[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mshel…[0m
+[3m[38;2;150;152;150mPrinting a word to test access[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mec…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mshel…[0m
 
 ── shell withheld · 30 columns
-[3m[38;2;150;152;150mPrinting a word to test acc…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mPrinting a word to test acc…[0m [38;2;204;102;102m✗[0m
 
 ── shell withheld · 16 columns
-[3m[38;2;150;152;150mPrinting a wo…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mPrinting a wo…[0m [38;2;204;102;102m✗[0m
 
 ── shell with invalid Bash · 120 columns
 [3m[38;2;150;152;150mTrying out some broken syntax[0m[0m [38;2;129;162;190m$[0m [38;2;150;152;150mfor do done esac fi "unclosed[0m [38;2;204;102;102m✗[0m [38;2;204;102;102msyntax error[0m
@@ -479,10 +479,10 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mTrying out some broken syntax[0m[0m [38;2;129;162;190m$[0m [38;2;150;152;150mfo…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102msynta…[0m
 
 ── shell with invalid Bash · 30 columns
-[3m[38;2;150;152;150mTrying out some broken synt…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mTrying out some broken synt…[0m [38;2;204;102;102m✗[0m
 
 ── shell with invalid Bash · 16 columns
-[3m[38;2;150;152;150mTrying out so…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mTrying out so…[0m [38;2;204;102;102m✗[0m
 
 ── shell without an intent in a new session · 120 columns
 [3m[38;2;150;152;150mRunning command[0m[0m [38;2;129;162;190m$[0m [38;2;192;128;80mls -la[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mintent is required[0m
@@ -518,7 +518,7 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [38;2;129;162;190m$[0m [38;2;129;162;190mls[0m[38;2;150;152;150m [0m[38;2;129;162;190m-la[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150mtotal 8[0m
 
 ── shell without an intent in an old session · 16 columns
-[38;2;129;162;190m$[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[38;2;129;162;190m$[0m… [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 
 ── shell with an unknown parameter · 120 columns
 [3m[38;2;150;152;150mRunning command[0m[0m [38;2;129;162;190m$[0m [38;2;192;128;80mls Listing the files[0m [38;2;204;102;102m✗[0m [38;2;204;102;102munknown parameter: colour[0m
@@ -542,19 +542,19 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mServing the workspace over HTTP[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mpython3[0m[38;2;150;152;150m [0m[38;2;129;162;190m-m[0m[38;2;150;152;150m http.server 8000 --bind 127.0.0.1[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mtask name must match [a-z0-9-]{1,10}[0m
 
 ── shell with an invalid background task name · 80 columns
-[3m[38;2;150;152;150mServing the workspace over HTTP[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mpython3[0m[38;2;150;152;150m [0m[38;2;129;162;190m-m[0m[38;2;150;152;150m http.ser[0m[38;2;150;152;150m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mtask name must match […[0m
+[3m[38;2;150;152;150mServing the workspace over HTTP[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mpython3[0m[38;2;150;152;150m [0m[38;2;129;162;190m-m[0m[38;2;150;152;150m http.ser…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mtask name must match […[0m
 
 ── shell with an invalid background task name · 60 columns
-[3m[38;2;150;152;150mServing the workspace over HTTP[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mpython3[0m[38;2;150;152;150m [0m[38;2;129;162;190m-[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mtask name mu…[0m
+[3m[38;2;150;152;150mServing the workspace over HTTP[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mpython3[0m[38;2;150;152;150m [0m[38;2;129;162;190m-…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mtask name mu…[0m
 
 ── shell with an invalid background task name · 44 columns
-[3m[38;2;150;152;150mServing the workspace over HTTP[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mp[0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mtask…[0m
+[3m[38;2;150;152;150mServing the workspace over HTTP[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mp…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mtask…[0m
 
 ── shell with an invalid background task name · 30 columns
-[3m[38;2;150;152;150mServing the workspace over …[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mServing the workspace over …[0m [38;2;204;102;102m✗[0m
 
 ── shell with an invalid background task name · 16 columns
-[3m[38;2;150;152;150mServing the w…[0m[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mServing the w…[0m [38;2;204;102;102m✗[0m
 
 ── shell with arguments that are not JSON · 120 columns
 [3m[38;2;150;152;150mRunning command[0m[0m [38;2;129;162;190m$[0m [38;2;192;128;80m{"command":[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mcould not parse the arguments[0m
@@ -585,24 +585,24 @@ offload [38;2;192;128;80mproject[0m [38;2;76;154;44m✓[0m [38;2;150;152;15
 [3m[38;2;150;152;150mPausing for the build cache[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190msleep[0m[38;2;150;152;150m [0m[38;2;129;162;190m5[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser pressed escape[0m
 
 ── several shell calls in one round · 60 columns
-[3m[38;2;150;152;150mChecking the working tree state[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mstatus[0m[38;2;150;152;150m [0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mChecking the working tree state[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190mstatus[0m[38;2;150;152;150m …[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 [3m[38;2;150;152;150mVetting every package[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190mvet[0m[38;2;150;152;150m ./...[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(1): vet:…[0m
 [3m[38;2;150;152;150mPausing for the build cache[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190msleep[0m[38;2;150;152;150m [0m[38;2;129;162;190m5[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser pressed escape[0m
 
 ── several shell calls in one round · 44 columns
-[3m[38;2;150;152;150mChecking the working tree state[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190msta[0m[38;2;129;162;190m…[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the working tree state[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgit[0m[38;2;150;152;150m [0m[38;2;129;162;190msta…[0m [38;2;76;154;44m✓[0m
 [3m[38;2;150;152;150mVetting every package[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mgo[0m[38;2;150;152;150m [0m[38;2;129;162;190m…[0m [38;2;204;102;102m✗[0m [38;2;150;152;150m2L 30M[0m [38;2;204;102;102mexit(…[0m
-[3m[38;2;150;152;150mPausing for the build cache[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190msle[0m[38;2;129;162;190m…[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser p…[0m
+[3m[38;2;150;152;150mPausing for the build cache[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190msle…[0m [38;2;150;152;150m–[0m [38;2;150;152;150muser p…[0m
 
 ── several shell calls in one round · 30 columns
-[3m[38;2;150;152;150mChecking the working tree s…[0m[0m [38;2;76;154;44m✓[0m
-[3m[38;2;150;152;150mVetting every package[0m[0m [38;2;129;162;190m$[0m [38;2;204;102;102m✗[0m [38;2;204;102;102mex…[0m
+[3m[38;2;150;152;150mChecking the working tree s…[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mVetting every package[0m[0m [38;2;129;162;190m$[0m… [38;2;204;102;102m✗[0m [38;2;204;102;102mex…[0m
 [3m[38;2;150;152;150mPausing for the build cache[0m[0m [38;2;150;152;150m–[0m
 
 ── several shell calls in one round · 16 columns
-[3m[38;2;150;152;150mChecking the …[0m[0m [38;2;76;154;44m✓[0m
-[3m[38;2;150;152;150mVetting every…[0m[0m [38;2;204;102;102m✗[0m
-[3m[38;2;150;152;150mPausing for t…[0m[0m [38;2;150;152;150m–[0m
+[3m[38;2;150;152;150mChecking the …[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mVetting every…[0m [38;2;204;102;102m✗[0m
+[3m[38;2;150;152;150mPausing for t…[0m [38;2;150;152;150m–[0m
 
 ── task calls · 120 columns
 [3m[38;2;150;152;150mChecking task[0m[0m status [38;2;192;128;80mdocs[0m
@@ -680,7 +680,7 @@ manage [38;2;192;128;80mexplode docs[0m [38;2;204;102;102m✗[0m [38;2;204;
 manage [38;2;192;128;80mexplo…[0m [38;2;204;102;102m✗[0m [38;2;204;102;102maction must b…[0m
 
 ── task call with an unknown action · 16 columns
-manage [38;2;204;102;102m✗[0m [38;2;204;102;102maction…[0m
+manag… [38;2;204;102;102m✗[0m [38;2;204;102;102maction…[0m
 
 ── shell and task calls mixed in one round · 120 columns
 [3m[38;2;150;152;150mChecking the docs answer requests[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m-s[0m[38;2;150;152;150m localhost:8080 [0m[38;2;138;190;183m|[0m[38;2;150;152;150m [0m[38;2;129;162;190mhead[0m[38;2;150;152;150m [0m[38;2;129;162;190m-1[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m [38;2;150;152;150m<!DOCTYPE html>[0m
@@ -691,7 +691,7 @@ manage [38;2;204;102;102m✗[0m [38;2;204;102;102maction…[0m
 [3m[38;2;150;152;150mStopping task[0m[0m stop [38;2;192;128;80mdocs[0m
 
 ── shell and task calls mixed in one round · 60 columns
-[3m[38;2;150;152;150mChecking the docs answer requests[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m-s[0m[38;2;150;152;150m l[0m[38;2;150;152;150m…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
+[3m[38;2;150;152;150mChecking the docs answer requests[0m[0m [38;2;129;162;190m$[0m [38;2;129;162;190mcurl[0m[38;2;150;152;150m [0m[38;2;129;162;190m-s[0m[38;2;150;152;150m l…[0m [38;2;76;154;44m✓[0m [38;2;150;152;150m0.2s 1L 28M[0m
 [3m[38;2;150;152;150mStopping task[0m[0m stop [38;2;192;128;80mdocs[0m
 
 ── shell and task calls mixed in one round · 44 columns
@@ -699,11 +699,11 @@ manage [38;2;204;102;102m✗[0m [38;2;204;102;102maction…[0m
 stop [38;2;192;128;80mdocs[0m
 
 ── shell and task calls mixed in one round · 30 columns
-[3m[38;2;150;152;150mChecking the docs answer re…[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the docs answer re…[0m [38;2;76;154;44m✓[0m
 stop [38;2;192;128;80mdocs[0m
 
 ── shell and task calls mixed in one round · 16 columns
-[3m[38;2;150;152;150mChecking the …[0m[0m [38;2;76;154;44m✓[0m
+[3m[38;2;150;152;150mChecking the …[0m [38;2;76;154;44m✓[0m
 stop [38;2;192;128;80mdocs[0m
 
 ── read with an overflowing range · 120 columns

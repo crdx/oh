@@ -15,30 +15,27 @@ import (
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/task"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
 
-func label() call.Label {
-	return call.Label{Name: "grep", Subject: "hello", Qualifier: "in internal"}
+func draw(label call.Label, columns int) string {
+	return fit.Line(columns, " ", label.ListParts(columns)...)
 }
 
-func check(t *testing.T, room int, name string, subject string, qualifier string) {
+func check(t *testing.T, columns int, want string) {
 	t.Helper()
 
-	elidedLabel, _ := label().Elide(room).(call.Label)
-
-	if elidedLabel.Name != name || elidedLabel.Subject != subject || elidedLabel.Qualifier != qualifier {
-		t.Errorf(
-			"in %d columns expected %q %q %q, got %q %q %q",
-			room, name, subject, qualifier, elidedLabel.Name, elidedLabel.Subject, elidedLabel.Qualifier,
-		)
+	label := call.Label{Name: "grep", Subject: "hello", Qualifier: "in internal"}
+	if got := style.Strip(draw(label, columns)); got != want {
+		t.Errorf("in %d columns got %q, want %q", columns, got, want)
 	}
 }
 
 func TestALabelThatFitsIsLeftAlone(t *testing.T) {
-	check(t, 22, "grep", "hello", "in internal")
-	check(t, 80, "grep", "hello", "in internal")
+	check(t, 22, "grep hello in internal")
+	check(t, 80, "grep hello in internal")
 }
 
 func TestAnElidedPathKeepsItsCompleteLinkTarget(t *testing.T) {
@@ -62,8 +59,7 @@ func TestAnElidedPathKeepsItsCompleteLinkTarget(t *testing.T) {
 	}
 	qualifierRoom := style.MeasureWidth(shownParent) + 1
 	room := style.MeasureWidth(label.Name) + 1 + style.MeasureWidth(label.Subject) + 1 + qualifierRoom
-	elidedLabel, _ := label.Elide(room).(call.Label)
-	rendered := elidedLabel.Render()
+	rendered := draw(label, room)
 
 	if got := style.Strip(rendered); got != "commit record progress "+shownParent+width.Ellipsis {
 		t.Errorf("visible call is %q", got)
@@ -84,8 +80,7 @@ func TestAnElidedMissingPathDoesNotLinkItsExistingPrefix(t *testing.T) {
 
 	label := call.Label{Name: "read", Subject: path, PathRoots: link.Roots{}}
 	room := style.MeasureWidth(label.Name) + 1 + style.MeasureWidth(parent) + 1
-	elidedLabel, _ := label.Elide(room).(call.Label)
-	rendered := elidedLabel.Render()
+	rendered := draw(label, room)
 
 	if got := style.Strip(rendered); got != "read "+parent+width.Ellipsis {
 		t.Errorf("visible call is %q", got)
@@ -113,8 +108,7 @@ func TestAnElidedReadPathKeepsItsCompleteTargetAndLine(t *testing.T) {
 		PathLine:  "10-14",
 	})
 	room := style.MeasureWidth(label.Name) + 1 + style.MeasureWidth(parent) + 1
-	elidedLabel, _ := label.Elide(room).(call.Label)
-	rendered := elidedLabel.Render()
+	rendered := draw(label, room)
 
 	wantAddress := "\x1b]8;;" + link.FormatPathURL(path) + "#10\x1b\\"
 	if !strings.Contains(rendered, wantAddress) {
@@ -186,43 +180,26 @@ func TestAReadOfModelScratchShowsAndLinksTheHostScratchAlias(t *testing.T) {
 }
 
 func TestWhatQualifiesTheArgumentsIsCutFirst(t *testing.T) {
-	check(t, 21, "grep", "hello", "in intern…")
-	check(t, 12, "grep", "hello", "…")
+	check(t, 21, "grep hello in intern…")
+	check(t, 12, "grep hello …")
 }
 
 func TestWhatQualifiesTheArgumentsGoesBeforeTheArgumentsAreCut(t *testing.T) {
-	check(t, 10, "grep", "hello", "")
-	check(t, 9, "grep", "hel…", "")
+	check(t, 11, "grep hello…")
+	check(t, 9, "grep hel…")
 }
 
 func TestTheNameIsTheLastToGo(t *testing.T) {
-	check(t, 5, "grep", "", "")
-	check(t, 3, "gr…", "", "")
-	check(t, 1, "…", "", "")
-	check(t, 0, "", "", "")
-}
-
-func TestALabelWithNothingQualifyingItIsUnaffected(t *testing.T) {
-	elidedLabel, _ := call.Label{Name: "ls", Subject: "internal"}.Elide(80).(call.Label)
-
-	if elidedLabel.Name != "ls" || elidedLabel.Subject != "internal" || elidedLabel.Qualifier != "" {
-		t.Errorf("expected the label to stand, got %q %q %q", elidedLabel.Name, elidedLabel.Subject, elidedLabel.Qualifier)
-	}
+	check(t, 5, "grep…")
+	check(t, 4, "gre…")
+	check(t, 3, "gr…")
+	check(t, 1, "…")
 }
 
 func TestALabelIsCutToTheCellsItHasRatherThanTheCharacters(t *testing.T) {
-	elidedLabel, _ := call.Label{Name: "read", Subject: "日本語です"}.Elide(11).(call.Label)
-
-	if elidedLabel.Name != "read" {
-		t.Errorf("expected the name to survive, got %q", elidedLabel.Name)
-	}
-
-	if elidedLabel.Subject != "日本…" {
-		t.Errorf("expected two characters and an ellipsis, got %q", elidedLabel.Subject)
-	}
-
-	if got := style.MeasureWidth(elidedLabel.Name + " " + elidedLabel.Subject); got != 10 {
-		t.Errorf("expected the label to measure 10 cells, got %d", got)
+	got := style.Strip(draw(call.Label{Name: "read", Subject: "日本語です"}, 11))
+	if want := "read 日本…"; got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -439,7 +416,7 @@ func TestALabelMarksSuccessOnlyWhenItsToolSaysTo(t *testing.T) {
 	}
 }
 
-func BenchmarkElideAndRenderACallRowNamingPaths(b *testing.B) {
+func BenchmarkDrawingACallRowNamingPaths(b *testing.B) {
 	workspace := b.TempDir()
 	for _, name := range []string{"first.go", "second.go"} {
 		if err := os.WriteFile(filepath.Join(workspace, name), nil, 0o600); err != nil {
@@ -455,7 +432,7 @@ func BenchmarkElideAndRenderACallRowNamingPaths(b *testing.B) {
 
 	b.ReportAllocs()
 	for b.Loop() {
-		label.Elide(60).Render()
+		draw(label, 60)
 	}
 }
 

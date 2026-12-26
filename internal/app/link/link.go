@@ -131,55 +131,6 @@ func Render(text string, roots Roots) string {
 	return renderLocations(text, visible, findLocations(visible.text, roots))
 }
 
-type Source struct {
-	text      string
-	locations []location
-}
-
-func Locate(text string, roots Roots) Source {
-	sourceText := visibleTextOf(text).text
-
-	return Source{text: sourceText, locations: findLocations(sourceText, roots)}
-}
-
-func (self Source) IsZero() bool {
-	return self.text == ""
-}
-
-func RenderFromSource(text string, source Source, roots Roots) string {
-	visible := visibleTextOf(text)
-	prefixEnd := measureCommonPrefix(visible.text, source.text)
-	if prefixEnd == len(source.text) {
-		if len(visible.text) == len(source.text) {
-			return renderLocations(text, visible, source.locations)
-		}
-
-		return Render(text, roots)
-	}
-
-	shownLocations := make([]location, 0, len(source.locations))
-	for _, found := range source.locations {
-		if found.begin >= prefixEnd {
-			continue
-		}
-		if found.end > prefixEnd {
-			found.end = len(visible.text)
-		}
-		shownLocations = append(shownLocations, found)
-	}
-
-	return renderLocations(text, visible, shownLocations)
-}
-
-func measureCommonPrefix(first string, second string) int {
-	end := 0
-	for end < len(first) && end < len(second) && first[end] == second[end] {
-		end++
-	}
-
-	return end
-}
-
 func findLocations(text string, roots Roots) []location {
 	addresses := findWebAddresses(text)
 	matches := findPathMatches(text)

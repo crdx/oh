@@ -5,7 +5,7 @@
 \r
 Building now.\r
 \r
-\e[3m\e[38;2;150;152;150mRunning this command for the test\e[0m\e[0m \e[38;2;129;162;190m$\e[0m \e[38;2;150;152;150m–\e[0m \e[38;2;150;152;150mc…\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning this command for the test\e[0m\e[0m … \e[38;2;150;152;150m–\e[0m \e[38;2;150;152;150mc…\e[0m\r
 \r
 \e[38;2;207;173;0mTurn stopped.\e[0m\r
 \r
@@ -265,7 +265,7 @@ Left\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rLeft alo\e[K\r\e[8C\e[?25h\e[?2
 Building\r
 now.\r
 \r
-\e[3m\e[38;2;150;152;150mRunning t…\e[0m\e[0m \e[38;2;150;152;150m–\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning t…\e[0m \e[38;2;150;152;150m–\e[0m\r
 \r
 \e[38;2;207;173;0mTurn\e[0m\r
 \e[38;2;207;173;0mstopped.\e[0m\r

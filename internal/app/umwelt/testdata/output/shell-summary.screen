@@ -9,7 +9,7 @@ read cmd/oh/dynamic/dynamic.go 1L
 Running this command for the test $ p… ✓
 Running this command for the test $ l… ✓
 Running this command for the test $ f… ✓
-Running this command for the test $ ✗ e…
+Running this command for the test … ✗ e…
 Running this command for the test $ j… ✓
 
 The tree is dirty and the build is

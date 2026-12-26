@@ -9,6 +9,7 @@ import (
 	"time"
 	"unicode"
 
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -24,14 +25,16 @@ func testBlock() *Block {
 }
 
 type textLabel struct {
-	text string
+	intent string
+	text   string
 }
 
-func (self textLabel) Elide(room int) Label { return textLabel{text: width.Elide(self.text, room)} }
-
-func (self textLabel) Render() string { return self.text }
-
-func (self textLabel) MeasureWidth() int { return width.Of(self.text) }
+func (self textLabel) ListParts(int) []fit.Part {
+	return []fit.Part{
+		{Text: self.intent, Yields: IntentYield, IsEssential: true},
+		{Text: self.text, Least: 1, Yields: CallYield, IsEssential: true},
+	}
+}
 
 func rowLabel(name string, subject string) Label {
 	return textLabel{text: name + " " + subject}
@@ -663,32 +666,10 @@ func TestALongSummaryIsElidedToTheTerminalEdge(t *testing.T) {
 	}
 }
 
-type leadingLabel struct {
-	textLabel
-
-	lead string
-}
-
-func (self leadingLabel) Elide(room int) Label {
-	if room <= width.Of(self.lead) {
-		return leadingLabel{lead: width.Elide(self.lead, room)}
-	}
-
-	return leadingLabel{lead: self.lead, text: width.Elide(self.text, room-width.Of(self.lead))}
-}
-
-func (self leadingLabel) Render() string { return self.lead + self.text }
-
-func (self leadingLabel) MeasureWidth() int {
-	return width.Of(self.lead) + self.textLabel.MeasureWidth()
-}
-
-func (self leadingLabel) MeasureLeadWidth() int { return width.Of(self.lead) }
-
 func TestAMarkAndThenALeadAreKeptBeforeAnythingElseOnTheRow(t *testing.T) {
 	for state, mark := range map[RowState]string{Succeeded: "✓", Failed: "✗"} {
 		block := testBlock()
-		block.Add(leadingLabel{lead: "Building every package ", text: "$ go build ./..."}, 0)
+		block.Add(textLabel{intent: "Building every package", text: "$ go build ./..."}, 0)
 		block.FinaliseRowWithLabel(0, nil, state, time.Second, "exit(1): undefined: spinner", "2L 30M")
 
 		for _, columns := range []int{60, 40, 30, 23, 12, 4} {
@@ -703,53 +684,6 @@ func TestAMarkAndThenALeadAreKeptBeforeAnythingElseOnTheRow(t *testing.T) {
 			if got := width.Of(plain); got > columns {
 				t.Errorf("%s in %d columns: used %d", mark, columns, got)
 			}
-		}
-	}
-}
-
-type stockedLabel struct {
-	textLabel
-
-	stock string
-}
-
-func (self stockedLabel) Elide(room int) Label {
-	if self.stock == "" {
-		return self.textLabel.Elide(room)
-	}
-
-	return textLabel{text: self.stock + " " + self.text}.Elide(room)
-}
-
-func (self stockedLabel) Render() string { return strings.TrimSpace(self.stock + " " + self.text) }
-
-func (self stockedLabel) MeasureWidth() int { return width.Of(self.Render()) }
-
-func (self stockedLabel) MakeLean() Label {
-	self.stock = ""
-	return self
-}
-
-func drawRow(label Label, columns int) string {
-	block := testBlock()
-	block.Add(label, 0)
-	block.FinaliseRowWithLabel(0, nil, Done, time.Second, "", "")
-
-	return style.Strip(block.RenderRows(columns)[0])
-}
-
-func TestANarrowRowDrawsTheLeanLabel(t *testing.T) {
-	label := stockedLabel{text: "read main.go", stock: "Reading file"}
-
-	for columns, want := range map[int]string{
-		0:                    "Reading file read main.go",
-		wide:                 "Reading file read main.go",
-		narrowestFullRow:     "Reading file read main.go",
-		narrowestFullRow - 1: "read main.go",
-		tiny:                 "read main.go",
-	} {
-		if got := drawRow(label, columns); got != want {
-			t.Errorf("in %d columns got %q, want %q", columns, got, want)
 		}
 	}
 }

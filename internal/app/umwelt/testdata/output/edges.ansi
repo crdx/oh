@@ -4,8 +4,8 @@
 \e[48;2;52;53;65m                                        \e[0m\r
 \r
 divine \e[38;2;192;128;80m\e]8;;file:///workspace/one.go\e\\one.go\e]8;;\e\\\e[0m \e[38;2;150;152;150mlines \e[0m\e[38;2;192;128;80m1-400\e[0m\r
-conjure \e[38;2;201;166;212mfunc\e[0m \e[38;2;129;162;190mDraw\e[0m(rows []\e[38;2;240;198;116mstring\e[0m, column\e[38;2;150;152;150m…\e[0m\r
-\e[3m\e[38;2;150;152;150mRunning this command for the test\e[0m\e[0m \e[38;2;129;162;190m$\e[0m \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102ms…\e[0m\r
+conjure \e[38;2;201;166;212mfunc\e[0m \e[38;2;129;162;190mDraw\e[0m(rows []\e[38;2;240;198;116mstring\e[0m, column…\r
+\e[3m\e[38;2;150;152;150mRunning this command for the test\e[0m\e[0m … \e[38;2;204;102;102m✗\e[0m \e[38;2;204;102;102ms…\e[0m\r
 summon \e[38;2;192;128;80mnothing\e[0m \e[38;2;150;152;150mno output\e[0m\r
 summon \e[38;2;192;128;80mplenty\e[0m \e[38;2;150;152;150m900L+ ~700t of ~321Kt\e[0m\r
 summon \e[38;2;192;128;80mjapanese\e[0m \e[38;2;150;152;150m1L ~1.9Kt\e[0m\r
@@ -218,9 +218,9 @@ That\e[K\r\e[4C\e[?25h\e[?2026l\e[?2026h\e[?25l\rThat is\e[K\r\e[7C\e[?25h\e[?20
 \e[48;2;52;53;65m shapes     \e[0m\r
 \e[48;2;52;53;65m            \e[0m\r
 \r
-divine \e[38;2;192;128;80m\e]8;;file:///workspace/one.go\e\\one.…\e]8;;\e\\\e[0m\r
-conjure fun\e[38;2;150;152;150m…\e[0m\r
-\e[3m\e[38;2;150;152;150mRunning t…\e[0m\e[0m \e[38;2;204;102;102m✗\e[0m\r
+divine \e[38;2;192;128;80m\e]8;;file:///workspace/one.go\e\\one.…\e[0m\e]8;;\e\\\r
+conjure \e[38;2;201;166;212mfun…\e[0m\r
+\e[3m\e[38;2;150;152;150mRunning t…\e[0m \e[38;2;204;102;102m✗\e[0m\r
 s… \e[38;2;150;152;150mno output\e[0m\r
 summon \e[38;2;192;128;80mplen…\e[0m\r
 s… \e[38;2;150;152;150m1L ~1.9Kt\e[0m\r

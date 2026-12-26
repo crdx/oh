@@ -9,19 +9,13 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
 
-func elide(t *testing.T, label Label, room int) Label {
-	t.Helper()
-
-	elidedLabel, isLabel := label.Elide(room).(Label)
-	if !isLabel {
-		t.Fatalf("expected a label, got %T", elidedLabel)
-	}
-
-	return elidedLabel
+func draw(label Label, columns int) string {
+	return fit.Line(columns, " ", label.ListParts(columns)...)
 }
 
 func measure(metrics *tool.ToolCallMetrics) string {
@@ -236,7 +230,7 @@ func TestArgumentsWithSyntaxAreHighlighted(t *testing.T) {
 		Subject:  "echo one && true",
 		Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
 	}
-	want := style.Call("bash") + " " + markdown.Highlight(label.Subject, label.Subject, "bash", false)
+	want := style.Call("bash") + " " + markdown.Highlight(label.Subject, label.Subject, "bash")
 
 	if got := label.Render(); got != want {
 		t.Errorf("got %q, want %q", got, want)
@@ -286,7 +280,7 @@ func TestElidedBashKeepsItsEmphasisFromTheCompleteCommand(t *testing.T) {
 		"inside executable": {
 			2,
 			"g…",
-			style.Function("g") + style.Function(width.Ellipsis),
+			style.Function("g" + width.Ellipsis),
 		},
 		"at parameter start": {
 			4,
@@ -296,7 +290,7 @@ func TestElidedBashKeepsItsEmphasisFromTheCompleteCommand(t *testing.T) {
 		"inside parameter": {
 			6,
 			"go li…",
-			style.Function("go") + style.Block(" ") + style.Function("li") + style.Function(width.Ellipsis),
+			style.Function("go") + style.Block(" ") + style.Function("li"+width.Ellipsis),
 		},
 		"at parameter end": {
 			8,
@@ -306,7 +300,7 @@ func TestElidedBashKeepsItsEmphasisFromTheCompleteCommand(t *testing.T) {
 		"inside later argument": {
 			12,
 			"go list ord…",
-			style.Function("go") + style.Block(" ") + style.Function("list") + style.Block(" ord") + style.Block(width.Ellipsis),
+			style.Function("go") + style.Block(" ") + style.Function("list") + style.Block(" ord"+width.Ellipsis),
 		},
 	} {
 		label := Label{
@@ -314,7 +308,7 @@ func TestElidedBashKeepsItsEmphasisFromTheCompleteCommand(t *testing.T) {
 			Subject:  source,
 			Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
 		}
-		got := elide(t, label, len("bash ")+test.argumentRoom).renderSubject()
+		got := strings.TrimPrefix(draw(label, len("bash ")+test.argumentRoom), style.Call("bash")+" ")
 
 		if got != test.want {
 			t.Errorf("%s: got %q, want %q", name, got, test.want)
@@ -335,8 +329,8 @@ func TestElidedBashCountsWideUnicodeInTerminalCells(t *testing.T) {
 		Subject:  "echo 日本語 later",
 		Emphasis: tool.Emphasis{Kind: tool.EmphasisSyntax, Value: "bash"},
 	}
-	got := elide(t, label, len("bash ")+argumentRoom).renderSubject()
-	want := style.Function("echo") + style.Block(" ") + style.Function("日") + style.Function(width.Ellipsis)
+	got := strings.TrimPrefix(draw(label, len("bash ")+argumentRoom), style.Call("bash")+" ")
+	want := style.Function("echo") + style.Block(" ") + style.Function("日"+width.Ellipsis)
 
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
@@ -358,9 +352,6 @@ func TestAShellIntentLeadsTheRowLikeReasoning(t *testing.T) {
 	if got := label.Render(); !strings.HasPrefix(got, style.Reasoning("Running every test")+" ") {
 		t.Errorf("got %q, want the intent drawn as reasoning first", got)
 	}
-	if got, want := label.MeasureWidth(), width.Of("Running every test $ go test ./... 2L"); got != want {
-		t.Errorf("got width %d, want %d", got, want)
-	}
 }
 
 func TestAnIntentIsCutLast(t *testing.T) {
@@ -375,15 +366,15 @@ func TestAnIntentIsCutLast(t *testing.T) {
 		50: "Regenerating every golden start golden $ cd /tmp/…",
 		36: "Regenerating every golden start gol…",
 		33: "Regenerating every golden start …",
-		31: "Regenerating every golden start",
+		31: "Regenerating every golden star…",
 		10: "Regenerat…",
 	} {
-		got := elide(t, label, room)
-		if plain := style.Strip(got.Render()); plain != want {
+		got := draw(label, room)
+		if plain := style.Strip(got); plain != want {
 			t.Errorf("in %d columns got %q, want %q", room, plain, want)
 		}
-		if got.MeasureWidth() > room {
-			t.Errorf("in %d columns used %d", room, got.MeasureWidth())
+		if style.MeasureWidth(got) > room {
+			t.Errorf("in %d columns used %d", room, style.MeasureWidth(got))
 		}
 	}
 }
@@ -391,7 +382,7 @@ func TestAnIntentIsCutLast(t *testing.T) {
 func TestANarrowRowIsFilledByTheIntentFirst(t *testing.T) {
 	label := Label{Name: "start", ModelIntent: "Regenerating every golden"}
 
-	if got := style.Strip(elide(t, label, 20).Render()); got != "Regenerating every …" {
+	if got := style.Strip(draw(label, 20)); got != "Regenerating every …" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -498,12 +489,6 @@ func TestACallWithNoIntentLeadsWithTheStockIntentOfItsTool(t *testing.T) {
 			if got := label.Render(); !strings.HasPrefix(got, style.Reasoning(label.StockIntent)+" ") {
 				t.Errorf("got %q, want the stock intent drawn as reasoning first", got)
 			}
-			if got, want := label.MeasureWidth(), width.Of(test.want); got != want {
-				t.Errorf("got width %d, want %d", got, want)
-			}
-			if got, want := label.MeasureLeadWidth(), width.Of(label.StockIntent)+1; got != want {
-				t.Errorf("got lead width %d, want %d", got, want)
-			}
 		})
 	}
 }
@@ -556,7 +541,7 @@ func TestTheIntentOfTheModelLeadsInPlaceOfTheStockIntent(t *testing.T) {
 	if got := style.Strip(label.Render()); got != "Running every test $ go test ./..." {
 		t.Errorf("got %q", got)
 	}
-	if got := style.Strip(elide(t, label, 12).Render()); got != "Running eve…" {
+	if got := style.Strip(draw(label, 12)); got != "Running eve…" {
 		t.Errorf("got %q, want the intent cut with no stock intent in its place", got)
 	}
 }
@@ -589,41 +574,24 @@ func TestTheIntentOfAnyKindOfCallLeads(t *testing.T) {
 		if got := style.Strip(label.Render()); !strings.HasPrefix(got, "Reviewing the parser ") {
 			t.Errorf("a %s call drew %q, want its intent ahead of the call", event.RenderingKind, got)
 		}
-		if got, want := label.MeasureLeadWidth(), width.Of("Reviewing the parser")+1; got != want {
-			t.Errorf("a %s call reserved %d columns for its lead, want %d", event.RenderingKind, got, want)
-		}
 	}
 }
 
-func TestAStockIntentIsCutLast(t *testing.T) {
-	label := Label{Name: "read", Subject: "notes.txt", Qualifier: "2+", StockIntent: stockIntentRead}
-	for _, want := range []string{
-		stockIntentRead + " read notes.txt 2+",
-		stockIntentRead + " read notes.txt",
-		stockIntentRead + " read notes…",
-		stockIntentRead + " read",
-		width.Elide(stockIntentRead, width.Of(stockIntentRead)-2),
-	} {
-		room := width.Of(want)
-		got := elide(t, label, room)
-		if plain := style.Strip(got.Render()); plain != want {
-			t.Errorf("in %d columns got %q, want %q", room, plain, want)
-		}
-		if got.MeasureWidth() > room {
-			t.Errorf("in %d columns used %d", room, got.MeasureWidth())
-		}
-	}
-}
-
-func TestALeanLabelHoldsNoStockIntent(t *testing.T) {
-	label := Label{Name: "read", Subject: "notes.txt", StockIntent: stockIntentRead}
-	if got := style.Strip(label.MakeLean().Render()); got != "read notes.txt" {
-		t.Errorf("got %q, want the call alone", got)
-	}
-
+func TestANarrowRowHoldsNoStockIntent(t *testing.T) {
+	stocked := Label{Name: "read", Subject: "notes.txt", StockIntent: stockIntentRead}
 	spoken := Label{Name: "$", Subject: "ls", ModelIntent: "Listing the files", StockIntent: stockIntentBash}
-	if got := style.Strip(spoken.MakeLean().Render()); got != "Listing the files $ ls" {
-		t.Errorf("got %q, want a lean label to keep the intent of the model", got)
+
+	for columns, want := range map[int]string{
+		0:                        stockIntentRead + " read notes.txt",
+		narrowestStockIntent:     stockIntentRead + " read notes.txt",
+		narrowestStockIntent - 1: "read notes.txt",
+	} {
+		if got := style.Strip(draw(stocked, columns)); got != want {
+			t.Errorf("in %d columns got %q, want %q", columns, got, want)
+		}
+		if got := style.Strip(draw(spoken, columns)); got != "Listing the files $ ls" {
+			t.Errorf("in %d columns got %q, want the intent of the model kept", columns, got)
+		}
 	}
 }
 

@@ -15,6 +15,7 @@ import (
 	"crdx.org/oh/pkg/bashlayout"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -25,6 +26,8 @@ const (
 
 	noTimeAtAll = "0s"
 
+	narrowestStockIntent = 60
+
 	tabStop           = 4
 	wrappedStepIndent = 4
 	bashLanguage      = "bash"
@@ -33,53 +36,41 @@ const (
 var tabExpander = strings.NewReplacer("\t", strings.Repeat(" ", tabStop))
 
 type Label struct {
-	Name            string
-	Subject         string
-	Emphasis        tool.Emphasis
-	Qualifier       string
-	ModelIntent     string
-	StockIntent     string
-	Mentions        []string
-	NameStyle       style.Style
-	FocusStyle      style.Style
-	ShowOutput      bool
-	MarksSuccess    bool
-	ReportsStatus   bool
-	TimeLimit       time.Duration
-	PathRoots       link.Roots
-	Continuation    []Label
-	lineRange       string
-	pathSubject     string
-	linkSource      link.Source
-	renderedSubject string
+	Name          string
+	Subject       string
+	Emphasis      tool.Emphasis
+	Qualifier     string
+	ModelIntent   string
+	StockIntent   string
+	Mentions      []string
+	NameStyle     style.Style
+	FocusStyle    style.Style
+	ShowOutput    bool
+	MarksSuccess  bool
+	ReportsStatus bool
+	TimeLimit     time.Duration
+	PathRoots     link.Roots
+	Continuation  []Label
+	lineRange     string
 }
 
-func (self Label) MeasureLeadWidth() int {
-	lead := self.renderLead()
-	if lead == "" {
-		return 0
+func (self Label) ListParts(columns int) []fit.Part {
+	lead := self.ModelIntent
+	if columns <= 0 || columns >= narrowestStockIntent {
+		lead = self.getLead()
 	}
-
-	return width.Of(lead) + 1
+	return []fit.Part{
+		{Text: self.renderIntent(lead), Yields: dynamic.IntentYield, IsEssential: true},
+		{Text: self.RenderCall(), Least: 1, Yields: dynamic.CallYield, IsEssential: true},
+	}
 }
 
-func (self Label) MakeLean() dynamic.Label {
-	self.StockIntent = ""
-
-	return self
-}
-
-func (self Label) Elide(room int) dynamic.Label {
-	return self.elide(room)
+func (self Label) RenderCall() string {
+	return link.Render(self.compose(), self.PathRoots)
 }
 
 func (self Label) Render() string {
-	line := self.compose()
-	if !self.linkSource.IsZero() {
-		return link.RenderFromSource(line, self.linkSource, self.PathRoots)
-	}
-
-	return link.Render(line, self.PathRoots)
+	return strutil.JoinNonEmpty(self.renderIntent(self.getLead()), self.RenderCall())
 }
 
 func (self Label) RenderRows(columns int) []string {
@@ -111,48 +102,24 @@ func parseLineRangeStart(lineRange string) string {
 	return lineRange
 }
 
-func (self Label) MeasureWidth() int {
-	total := width.Of(self.Name)
-
-	if self.Subject != "" {
-		total += 1 + width.Of(self.Subject)
+func (self Label) renderIntent(intent string) string {
+	if intent == "" {
+		return ""
 	}
-
-	if self.Qualifier != "" {
-		total += 1 + width.Of(self.Qualifier)
-	}
-
-	for _, continuation := range self.Continuation {
-		partWidth := continuation.MeasureWidth()
-		if partWidth == 0 {
-			continue
-		}
-		if total > 0 {
-			total++
-		}
-		total += partWidth
-	}
-
-	if lead := self.renderLead(); lead != "" {
-		if total > 0 {
-			total++
-		}
-		total += width.Of(lead)
-	}
-
-	return total
+	return link.Render(style.Reasoning(intent), self.PathRoots)
 }
 
-func (self Label) renderLead() string {
+func (self Label) getLead() string {
 	return cmp.Or(self.ModelIntent, self.StockIntent)
 }
 
 func (self Label) renderCallRows(columns int) []string {
 	if self.Emphasis.Kind != tool.EmphasisSyntax || self.Emphasis.Value != bashLanguage || len(self.Continuation) > 0 {
-		if self.MeasureWidth() == 0 {
+		line := self.RenderCall()
+		if line == "" {
 			return nil
 		}
-		return width.WrapIndented(self.Render(), columns, min(width.Of(self.Name)+1, columns-1))
+		return width.WrapIndented(line, columns, min(width.Of(self.Name)+1, columns-1))
 	}
 
 	var lines []string
@@ -187,9 +154,6 @@ func (self Label) compose() string {
 		name = self.getStyle()(self.Name)
 	}
 	line := name
-	if lead := self.renderLead(); lead != "" {
-		line = strings.TrimSuffix(style.Reasoning(lead)+" "+line, " ")
-	}
 	isQualifierLinked := false
 
 	if self.Subject != "" {
@@ -199,8 +163,7 @@ func (self Label) compose() string {
 				subject += " " + self.renderQualifier()
 				isQualifierLinked = true
 			}
-			pathSubject := cmp.Or(self.pathSubject, self.Subject)
-			subject = link.RenderPathAtLine(subject, pathSubject, self.PathRoots, firstLine)
+			subject = link.RenderPathAtLine(subject, self.Subject, self.PathRoots, firstLine)
 		}
 		line += " " + subject
 	}
@@ -221,69 +184,6 @@ func (self Label) compose() string {
 	return line
 }
 
-func (self Label) elide(room int) Label {
-	self.linkSource = link.Source{}
-	linkSource := link.Locate(self.compose(), self.PathRoots)
-	self.renderedSubject = ""
-	if parseLineRangeStart(self.lineRange) != "" {
-		self.pathSubject = self.Subject
-	}
-
-	switch {
-	case self.ModelIntent != "":
-		self.StockIntent = ""
-		self.ModelIntent = width.Elide(self.ModelIntent, room)
-		room -= width.Of(self.ModelIntent) + 1
-	case self.StockIntent != "":
-		self.StockIntent = width.Elide(self.StockIntent, room)
-		room -= width.Of(self.StockIntent) + 1
-	}
-
-	self.Name = width.Elide(self.Name, max(room, 0))
-	room -= width.Of(self.Name) + 1
-
-	if room > 0 {
-		completeSubject := self.Subject
-		emphasisSource := self.getSource()
-		self.Subject = width.Elide(self.Subject, room)
-		if self.Emphasis.Kind == tool.EmphasisSyntax && self.Subject != completeSubject {
-			subject := strings.TrimSuffix(self.Subject, width.Ellipsis)
-			self.renderedSubject = markdown.Highlight(emphasisSource, subject, self.Emphasis.Value, true)
-		}
-		room -= width.Of(self.Subject) + 1
-	} else {
-		self.Subject = ""
-		room = 0
-	}
-
-	if room > 0 && self.Qualifier != "" {
-		self.Qualifier = width.Elide(self.Qualifier, room)
-		room -= width.Of(self.Qualifier) + 1
-	} else {
-		self.Qualifier = ""
-	}
-
-	continuation := slices.Clone(self.Continuation)
-	self.Continuation = make([]Label, 0, len(continuation))
-	for _, part := range continuation {
-		if room <= 0 {
-			break
-		}
-
-		part = part.elide(room)
-		partWidth := part.MeasureWidth()
-		if partWidth == 0 {
-			break
-		}
-
-		self.Continuation = append(self.Continuation, part)
-		room -= partWidth + 1
-	}
-
-	self.linkSource = linkSource
-	return self
-}
-
 func (self Label) getSource() string {
 	if self.Emphasis.Source != "" {
 		return self.Emphasis.Source
@@ -293,11 +193,8 @@ func (self Label) getSource() string {
 }
 
 func (self Label) renderSubject() string {
-	if self.renderedSubject != "" {
-		return self.renderedSubject
-	}
 	if self.Emphasis.Kind == tool.EmphasisSyntax {
-		return markdown.Highlight(self.getSource(), self.Subject, self.Emphasis.Value, false)
+		return markdown.Highlight(self.getSource(), self.Subject, self.Emphasis.Value)
 	}
 
 	type span struct {

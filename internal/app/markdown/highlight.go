@@ -71,16 +71,13 @@ func emphasise(lines []string, language string) []string {
 	return rows[:min(len(rows), len(lines))]
 }
 
-func Highlight(source string, target string, language string, isElided bool) string {
+func Highlight(source string, target string, language string) string {
 	switch language {
 	case "bash":
-		return highlightBash(source, target, isElided)
+		return highlightBash(source, target)
 	case "regexp":
-		return highlightRegExp(source, target, isElided)
+		return highlightRegExp(source, target)
 	default:
-		if isElided {
-			target += "…"
-		}
 		return emphasise([]string{target}, language)[0]
 	}
 }
@@ -91,16 +88,13 @@ type sourceSpan struct {
 	style style.Style
 }
 
-func highlightBash(source string, target string, wasElided bool) string {
+func highlightBash(source string, target string) string {
 	spans, err := findBashCommandSpans(source)
 	if err != nil {
-		if wasElided {
-			target += "…"
-		}
 		return style.Block(target)
 	}
 
-	return paintSpans(target, spans, wasElided)
+	return paintSpans(target, spans)
 }
 
 func HighlightBashLines(lines []string) []string {
@@ -118,14 +112,14 @@ func HighlightBashLines(lines []string) []string {
 				lineSpans = append(lineSpans, sourceSpan{start: max(span.start-start, 0), end: span.end - start, style: span.style})
 			}
 		}
-		rows[index] = paintSpans(line, lineSpans, false)
+		rows[index] = paintSpans(line, lineSpans)
 		start += len(line) + 1
 	}
 
 	return rows
 }
 
-func paintSpans(target string, spans []sourceSpan, wasElided bool) string {
+func paintSpans(target string, spans []sourceSpan) string {
 	boundary := len(target)
 	var output strings.Builder
 	position := 0
@@ -149,17 +143,6 @@ func paintSpans(target string, spans []sourceSpan, wasElided bool) string {
 
 	if position < boundary {
 		output.WriteString(style.Block(target[position:]))
-	}
-
-	if wasElided {
-		style := style.Block
-		for _, span := range spans {
-			if span.start <= boundary && boundary < span.end {
-				style = span.style
-				break
-			}
-		}
-		output.WriteString(style("…"))
 	}
 
 	return output.String()
@@ -336,9 +319,9 @@ func (self regexpStyle) paint() style.Style {
 	}
 }
 
-func highlightRegExp(source string, retainedPrefix string, isElided bool) string {
+func highlightRegExp(source string, target string) string {
 	spans := findRegexpSpans(source)
-	boundary := len(retainedPrefix)
+	boundary := len(target)
 	var output strings.Builder
 
 	for _, span := range spans {
@@ -346,18 +329,7 @@ func highlightRegExp(source string, retainedPrefix string, isElided bool) string
 			break
 		}
 
-		output.WriteString(span.style.paint()(retainedPrefix[span.start:min(span.end, boundary)]))
-	}
-
-	if isElided {
-		style := regexpLiteral
-		for _, span := range spans {
-			if span.start <= boundary && boundary < span.end {
-				style = span.style
-				break
-			}
-		}
-		output.WriteString(style.paint()("…"))
+		output.WriteString(span.style.paint()(target[span.start:min(span.end, boundary)]))
 	}
 
 	return output.String()
