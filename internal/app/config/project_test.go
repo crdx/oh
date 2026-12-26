@@ -213,3 +213,27 @@ func TestAProjectAsksForSkillsAndExcludesThemFreely(t *testing.T) {
 		t.Errorf("got skills %q after approval, want %q", approval.Skills.Include, want)
 	}
 }
+
+func TestTheCommandLineReplacesWhatAProjectAsksFor(t *testing.T) {
+	project := newProject(t, "[grant]\nread = [\"/srv/shared\"]\n",
+		"[grant]\nread = [\"/srv/notes\"]\nwrite = [\"/srv/out\"]\nhost = [\"example.com\"]\n\n[skill]\ninclude = [\"/srv/skills\"]\n")
+
+	replaced := project.load("grant.read=[]", `grant.host=["example.org"]`, "skill.include=[]")
+	request := replaced.GetProjectRequest()
+	if len(request.Grants.Read) > 0 || len(request.Hosts) > 0 || len(request.Skills) > 0 {
+		t.Errorf("the project still asks for %+v", request)
+	}
+	if want := []string{"/srv/out"}; !slices.Equal(request.Grants.Write, want) {
+		t.Errorf("got write %q, want the untouched %q", request.Grants.Write, want)
+	}
+	approval := replaced.WithApproval(request)
+	if len(approval.Grants.Read) > 0 || !slices.Equal(approval.Grants.Hosts, []string{"example.org"}) {
+		t.Errorf("got read %q and host %q after approval", approval.Grants.Read, approval.Grants.Hosts)
+	}
+
+	appended := project.load("grant.read+=/srv/more")
+	approval = appended.WithApproval(appended.GetProjectRequest())
+	if want := []string{"/srv/shared", "/srv/more", "/srv/notes"}; !slices.Equal(approval.Grants.Read, want) {
+		t.Errorf("got read %q, want %q", approval.Grants.Read, want)
+	}
+}

@@ -90,7 +90,7 @@ oh -s 'grant.read+=~/notes' 'summarise my notes'
 oh -s 'grant.read=[]' -s 'grant.write=[]' -s ui.currency=GBP
 ```
 
-- `setting=value` replaces the value, as a file does, so `=[]` clears a list
+- `setting=value` replaces the value, as a file does, so `=[]` clears a list, along with what a project's `oh.toml` asks to add to it
 - `setting+=value` appends to a list of text; the value is one entry or a list of them
 - The value is read as TOML, and taken as plain text where it is not TOML, so `ui.currency=GBP` needs no quotes
 - The person typed it, so it may set anything, `[grant]` and `[tool]` included; relative paths resolve against the workspace

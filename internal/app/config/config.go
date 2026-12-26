@@ -722,9 +722,6 @@ func applyDocument(config *Config, source Source, displayPath string, data []byt
 	if !source.isVersioned() {
 		config.Version = previousVersion
 	}
-	if meta.IsDefined(defaultSetting, "caps") {
-		config.projectRequest.Caps = ""
-	}
 
 	config.sources = append(config.sources, sourceMetadata{source: source, path: displayPath, meta: &meta})
 

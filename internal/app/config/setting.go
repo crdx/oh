@@ -254,7 +254,14 @@ func applySetting(config *Config, source Source) error {
 		return fmt.Errorf("%s: %w", displayPath, err)
 	}
 
-	return applyDocument(config, source, displayPath, []byte(document))
+	if err := applyDocument(config, source, displayPath, []byte(document)); err != nil {
+		return err
+	}
+	if !setting.isAppended {
+		commandLine := config.sources[len(config.sources)-1].meta
+		config.projectRequest.withdrawSettingsIn(commandLine)
+	}
+	return nil
 }
 
 func (self Config) ListCommandLineSettings() []string {

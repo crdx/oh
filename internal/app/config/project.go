@@ -83,6 +83,23 @@ func (self Config) WithApproval(approval ProjectRequest) Config {
 	return self
 }
 
+func (self *ProjectRequest) withdrawSettingsIn(document *toml.MetaData) {
+	if document.IsDefined(defaultSetting, "caps") {
+		self.Caps = ""
+	}
+	for _, list := range shell.GetGrantLists(&self.Grants) {
+		if document.IsDefined(grantSetting, list.Kind) {
+			*list.Paths = nil
+		}
+	}
+	if document.IsDefined(grantSetting, "host") {
+		self.Hosts = nil
+	}
+	if document.IsDefined("skill", "include") {
+		self.Skills = nil
+	}
+}
+
 func (self Config) offers(name string) bool {
 	return self.Tools[name].isOffered() &&
 		(!hasTool(self.projectRequest.Tools, name) || hasTool(self.approvedTools, name))
