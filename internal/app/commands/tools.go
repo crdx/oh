@@ -40,13 +40,6 @@ func (self ToolCall) resolveState() tasks.State {
 	return tasks.Done
 }
 
-func (self ToolCall) getFailure() string {
-	if self.Result == nil || self.Result.Status == agent.SuccessStatus {
-		return ""
-	}
-	return self.Result.Reason
-}
-
 func formatToolCallKey(number int) string {
 	return toolCallKeyPrefix + strconv.Itoa(number)
 }
@@ -90,7 +83,7 @@ func (self Tasks) buildToolDialog(key string) (document.Content, error) {
 	subject := self.buildToolActivity(toolCall)
 	return document.Content{
 		Title:  strutil.Flatten(toolCall.Request.Name),
-		Status: subject.formatFrameStatus(subject.formatStatus(), formatActivityDetail(strutil.Flatten(toolCall.getFailure()))),
+		Status: subject.formatFrameStatus(subject.formatStatus()),
 		Head:   self.DescribeCall(toolCall.Request).RenderRows,
 		Body:   document.BuildText(formatToolText(toolCall)),
 	}, nil

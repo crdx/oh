@@ -60,11 +60,8 @@ func TestAToolCallShowsWhateverItWasGivenAndReturned(t *testing.T) {
 }
 
 func TestAStoppedToolCallIsListedAsStopped(t *testing.T) {
-	toolCall := ToolCall{Result: &agent.Event{Status: agent.CancelledStatus, Reason: "stopped by hand"}}
+	toolCall := ToolCall{Result: &agent.Event{Status: agent.CancelledStatus}}
 	if state := toolCall.resolveState(); state.FormatSpoken() != "stopped" {
 		t.Errorf("got state %q", state.FormatSpoken())
-	}
-	if got := toolCall.getFailure(); got != "stopped by hand" {
-		t.Errorf("got failure %q", got)
 	}
 }
