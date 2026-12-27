@@ -68,13 +68,14 @@ Scalars replace. An array replaces rather than merges, so overriding one bar pos
 
 A table merges: a later source changes only the keys it sets. This holds for a named entry such as `[tool.<name>]` or `[snippet.<name>]` too, so `--set tool.notify.enabled=false` keeps the rest of `notify`. A snippet's `prompt` and `file` replace each other, and a snippet written as text replaces the whole snippet.
 
-A workspace file comes with whatever repository you cloned, so it may set only what is safe for a project to choose: `[default]`, `[input]`, `[subagent]`, `[snippet]`, `[skill]`, `[bar]`, `[ui]`, `[debug]`, `agent.model`, `agent.round_robin`, `agent.resync`, every `[grant]` list but `deny`, and new `[tool.<name>]` tables. Setting anything else fails at startup, naming the file and the setting. That covers:
+A workspace file comes with whatever repository you cloned, so it may set only what is safe for a project to choose: `[default]`, `[input]`, `[subagent]`, `[snippet]`, `[skill]`, `[bar]`, `[ui]`, `agent.model`, `agent.round_robin`, `agent.resync`, every `[grant]` list but `deny`, and new `[tool.<name>]` tables. Setting anything else fails at startup, naming the file and the setting. That covers:
 
 - `[editor]`, whose `command` runs on your machine
 - `grant.deny`, which says what the agent may never reach
 - `[provider]`, which says which endpoint the conversation goes to
 - `agent.forward_hostname`, which names the host shown for forwarded ports
 - `[tool.<name>]` for a built-in tool or one of the user's own, and `granted` for any tool
+- `[debug]`, which records and profiles sessions
 - `[experimental]`, which is unknown by definition
 
 Those belong to the config that follows you between projects, and paths in them resolve relative to it, with `~` expanded.

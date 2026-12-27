@@ -25,7 +25,6 @@ var projectSettings = []string{
 	"agent.resync",
 	"agent.round_robin",
 	"bar",
-	"debug",
 	"default",
 	"grant.exec",
 	"grant.home",
