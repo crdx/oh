@@ -326,7 +326,7 @@ func TestOnlyAnExactGeneratedNameIdentifiesTheTool(t *testing.T) {
 	}
 }
 
-func TestTheRecentListingKeepsLiveTasksAndThoseEndedSinceTheCutoff(t *testing.T) {
+func TestTheLiveListingLeavesOutTasksThatHaveEnded(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		manager := tasks.New(t.Context())
 		defer manager.Close()
@@ -345,12 +345,8 @@ func TestTheRecentListingKeepsLiveTasksAndThoseEndedSinceTheCutoff(t *testing.T)
 		}
 		synctest.Wait()
 
-		var ids []string
-		for _, snapshot := range manager.ListRecent(now.Add(-10 * time.Second)) {
-			ids = append(ids, snapshot.ID)
-		}
-		if want := []string{"fresh", "serve"}; !slices.Equal(ids, want) {
-			t.Errorf("recent tasks %q, want %q", ids, want)
+		if names, want := manager.ListLiveNames(), []string{"serve"}; !slices.Equal(names, want) {
+			t.Errorf("live tasks %q, want %q", names, want)
 		}
 		if state := manager.StateOf("old"); state != tasks.Done {
 			t.Errorf("old task state %q, want done", state)

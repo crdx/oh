@@ -274,8 +274,7 @@ func taskFlowStartEventLoop(t *testing.T, app *App) *taskFlowEventLoop {
 				app.onTaskChange()
 				loop.taskListings <- app.tasks.List()
 			},
-			TaskActivity: app.getTaskActivity(),
-			OnDraw:       func() {},
+			OnDraw: func() {},
 		})
 	}()
 	return loop

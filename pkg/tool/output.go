@@ -1,7 +1,6 @@
 package tool
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"sync"
@@ -14,35 +13,22 @@ type OutputBuffer struct {
 	mutex        sync.Mutex
 	contents     []byte
 	droppedBytes int
-	onLine       func()
-}
-
-func NewOutputBuffer(onLine func()) *OutputBuffer {
-	return &OutputBuffer{onLine: onLine}
 }
 
 func (self *OutputBuffer) Write(data []byte) (int, error) {
 	self.mutex.Lock()
-	self.append(data)
-	onLine := self.onLine
-	self.mutex.Unlock()
+	defer self.mutex.Unlock()
 
-	if onLine != nil && bytes.ContainsRune(data, '\n') {
-		onLine()
-	}
+	self.append(data)
 	return len(data), nil
 }
 
 func (self *OutputBuffer) Reset() {
 	self.mutex.Lock()
+	defer self.mutex.Unlock()
+
 	self.contents = self.contents[:0]
 	self.droppedBytes = 0
-	onLine := self.onLine
-	self.mutex.Unlock()
-
-	if onLine != nil {
-		onLine()
-	}
 }
 
 func (self *OutputBuffer) String() string {

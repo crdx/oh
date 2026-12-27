@@ -23,16 +23,15 @@ import (
 	"crdx.org/oh/internal/app/segment/gitBranch"
 	"crdx.org/oh/internal/app/segment/gitStatus"
 	"crdx.org/oh/internal/app/segment/localTime"
+	"crdx.org/oh/internal/app/segment/markedCount"
 	"crdx.org/oh/internal/app/segment/modeToggle"
 	"crdx.org/oh/internal/app/segment/pathGrants"
 	"crdx.org/oh/internal/app/segment/scrollOverflow"
 	"crdx.org/oh/internal/app/segment/sessionEmoji"
 	"crdx.org/oh/internal/app/segment/sessionName"
 	"crdx.org/oh/internal/app/segment/sessionSpend"
-	"crdx.org/oh/internal/app/segment/stashCount"
 	"crdx.org/oh/internal/app/segment/subUsage"
 	"crdx.org/oh/internal/app/segment/subagentCounts"
-	"crdx.org/oh/internal/app/segment/taskNames"
 	"crdx.org/oh/internal/app/segment/turnCount"
 	"crdx.org/oh/internal/app/segment/turnTimer"
 	"crdx.org/oh/internal/app/segment/viewMark"
@@ -71,7 +70,7 @@ const (
 	gitStatusSegment       = "git-status"
 	sessionSpendSegment    = "session-spend"
 	subUsageSegment        = "subscription-usage"
-	taskNamesSegment       = "tasks"
+	taskCountSegment       = "tasks"
 	subagentCountsSegment  = "subagents"
 	stashCountSegment      = "stash-count"
 	viewMarkSegment        = "view"
@@ -108,7 +107,7 @@ type Sources struct {
 	IsPrefixPending    func() bool
 	GetTurnTiming      func() turn.Timing
 	GetTurnCount       func() int
-	GetRecentTasks     func(endedSince time.Time) []tasks.Snapshot
+	GetTaskCount       func() int
 	GetTaskState       func(name string) tasks.State
 	GetSubagents       func() []subagents.Snapshot
 	GetStashCount      func() int
@@ -150,9 +149,9 @@ func NewRegistry(options Options) segment.Registry {
 		turnCountSegment:      turnCount.New(options.Sources.GetTurnCount),
 		gitBranchSegment:      gitBranch.New(options.Workspace.GetDir()),
 		gitStatusSegment:      gitStatus.New(options.Workspace.GetDir(), sandbox.ChooseArgv(options.IsUnconfined)),
-		taskNamesSegment:      taskNames.New(options.Sources.GetRecentTasks, options.Sources.GetForwardedRoutes, time.Now),
+		taskCountSegment:      markedCount.New("●", options.Sources.GetTaskCount),
 		subagentCountsSegment: subagentCounts.New(options.Sources.GetSubagents, time.Now),
-		stashCountSegment:     stashCount.New(options.Sources.GetStashCount),
+		stashCountSegment:     markedCount.New("🗃️", options.Sources.GetStashCount),
 		viewMarkSegment:       viewMark.New(options.Sources.GetViewIcon),
 		subUsageSegment: subUsage.New(subUsage.Settings{
 			Reporter:         options.UsageReporter,

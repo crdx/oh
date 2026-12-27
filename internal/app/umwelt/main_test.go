@@ -89,6 +89,7 @@ import (
 	"crdx.org/oh/internal/app/segment/gitBranch"
 	"crdx.org/oh/internal/app/segment/gitStatus"
 	"crdx.org/oh/internal/app/segment/localTime"
+	"crdx.org/oh/internal/app/segment/markedCount"
 	"crdx.org/oh/internal/app/segment/modeToggle"
 	"crdx.org/oh/internal/app/segment/pathGrants"
 	"crdx.org/oh/internal/app/segment/scrollOverflow"
@@ -96,7 +97,6 @@ import (
 	"crdx.org/oh/internal/app/segment/sessionName"
 	"crdx.org/oh/internal/app/segment/sessionSpend"
 	"crdx.org/oh/internal/app/segment/subUsage"
-	"crdx.org/oh/internal/app/segment/taskNames"
 	"crdx.org/oh/internal/app/segment/turnCount"
 	"crdx.org/oh/internal/app/segment/turnTimer"
 	"crdx.org/oh/internal/app/segment/workspaceDir"
@@ -14098,15 +14098,6 @@ func clockAt(at time.Time) func() time.Time {
 	return func() time.Time { return at }
 }
 
-func tasksOf(listing ...tasks.Snapshot) func(time.Time) []tasks.Snapshot {
-	for index := range listing {
-		if listing[index].Run == 0 {
-			listing[index].Run = 1
-		}
-	}
-	return func(time.Time) []tasks.Snapshot { return listing }
-}
-
 func goldenSchedulePass(t *testing.T, isRunning bool, workPerPass time.Duration, span time.Duration) func() string {
 	t.Helper()
 
@@ -14170,45 +14161,6 @@ func goldenClockSchedulePass(t *testing.T, format string, span time.Duration) fu
 			startedAt := time.Now()
 
 			built, err := localTime.New(time.Now)(goldenSegmentOptions(fmt.Sprintf("format = %q", format)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			layout := segment.Layout{segment.TopRight: {built}}
-
-			return filmstrip(startedAt, span, 0, func() time.Time {
-				return layout.GetNextRefresh(segment.Phase{At: time.Now()})
-			}, func() string {
-				return renderBar(layout, segment.TopRight)
-			})
-		})
-	}
-}
-
-func goldenTaskSchedulePass(t *testing.T, runsFor time.Duration, span time.Duration) func() string {
-	t.Helper()
-
-	return func() string {
-		return drawOnAStoppedClock(t, func(t *testing.T) string {
-			t.Helper()
-
-			startedAt := time.Now()
-			endsAt := startedAt.Add(runsFor)
-
-			getTasks := func(time.Time) []tasks.Snapshot {
-				if time.Now().Before(endsAt) {
-					return []tasks.Snapshot{{ID: "check", State: tasks.Running, StartedAt: startedAt}}
-				}
-
-				return []tasks.Snapshot{{
-					ID:        "check",
-					State:     tasks.Done,
-					StartedAt: startedAt,
-					EndedAt:   endsAt,
-				}}
-			}
-
-			built, err := taskNames.New(getTasks, noPortRoutes, time.Now)(goldenSegmentOptions(""))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -14351,7 +14303,6 @@ func TestGoldenTheRedrawScheduleRunsWhenItRanBefore(t *testing.T) {
 		"clock alone to the minute":                         goldenClockSchedulePass(t, "15:04", 3*time.Minute),
 		"clock alone to the second":                         goldenClockSchedulePass(t, "15:04:05", 3*time.Second),
 		"confirmation feedback ticks down to its dismissal": goldenFeedbackSchedulePass(t, configReloadConfirmationDuration+time.Second, configReloadConfirmationDuration, tr.ReloadConfirmation),
-		"a finished task lingers on the bar and then goes":  goldenTaskSchedulePass(t, 3*time.Second, 40*time.Second),
 		"default bar between turns outside a repository":    goldenDefaultBarSchedulePass(t, false, 16*time.Second),
 		"default bar during a turn outside a repository":    goldenDefaultBarSchedulePass(t, true, time.Second),
 		"git status alone outside a repository":             goldenGitStatusSchedulePass(t, workspaceMarker, 11*time.Second),
@@ -14429,7 +14380,6 @@ func goldenShedSegment(t *testing.T, factory segment.Factory) segment.Segment {
 func TestGoldenEveryWidthShedsWhatItMustFromTheBar(t *testing.T) {
 	t.Setenv("HOME", "/user/kevin")
 
-	at := time.Date(2026, time.August, 23, 14, 32, 9, 0, time.UTC)
 	effortLevels := []string{"low", "medium", "high", "xhigh", "max"}
 
 	activeModelSegment := goldenShedSegment(t, activeModel.New(activeModel.Settings{
@@ -14450,24 +14400,14 @@ func TestGoldenEveryWidthShedsWhatItMustFromTheBar(t *testing.T) {
 		}
 	}))
 	forwardedPortsSegment := goldenShedSegment(t, forwardedPorts.New(goldenForwardedPorts(8000, 8080, 3000)))
-	taskNamesSegment := goldenShedSegment(t, taskNames.New(tasksOf(
-		tasks.Snapshot{ID: "golden", State: tasks.Running},
-		tasks.Snapshot{ID: "foo", State: tasks.Running},
-		tasks.Snapshot{ID: "bar", State: tasks.Running},
-		tasks.Snapshot{ID: "build", State: tasks.Running},
-		tasks.Snapshot{ID: "lint", State: tasks.Running},
-		tasks.Snapshot{ID: "serve", State: tasks.Running},
-		tasks.Snapshot{ID: "docs", State: tasks.Done, EndedAt: at.Add(-time.Second)},
-		tasks.Snapshot{ID: "watch", State: tasks.Done, EndedAt: at.Add(-time.Second)},
-		tasks.Snapshot{ID: "check", State: tasks.Done, EndedAt: at.Add(-time.Second)},
-	), noPortRoutes, clockAt(at)))
+	taskCountSegment := goldenShedSegment(t, markedCount.New("●", func() int { return 9 }))
 
 	passes := map[string]func() string{
 		"a model beside its context": goldenShedPass(t, activeModelSegment, contextUsageSegment),
 		"a lone model":               goldenShedPass(t, activeModelSegment),
 		"a lone context":             goldenShedPass(t, contextUsageSegment),
 		"a lone list of grants":      goldenShedPass(t, pathGrantsSegment),
-		"a lone list of tasks":       goldenShedPass(t, taskNamesSegment),
+		"a lone count of tasks":      goldenShedPass(t, taskCountSegment),
 		"fitters between segments drawn whole": goldenShedPass(
 			t,
 			modeSegment,
@@ -14480,7 +14420,7 @@ func TestGoldenEveryWidthShedsWhatItMustFromTheBar(t *testing.T) {
 			t,
 			forwardedPortsSegment,
 			pathGrantsSegment,
-			taskNamesSegment,
+			taskCountSegment,
 		),
 	}
 
@@ -15231,123 +15171,13 @@ func TestGoldenEverySegmentDrawsItsRepresentativeStates(t *testing.T) {
 		),
 		"tasks / none": goldenSegmentPass(
 			t,
-			taskNames.New(tasksOf(), noPortRoutes, clockAt(at)),
+			markedCount.New("●", func() int { return 0 }),
 			"",
 			segment.Context{},
 		),
 		"tasks / running": goldenSegmentPass(
 			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "docs", State: tasks.Running},
-				tasks.Snapshot{ID: "watch", State: tasks.Running},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / running after output": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "docs", Run: 2, State: tasks.Running, ActivityAt: at.Add(-500 * time.Millisecond)},
-				tasks.Snapshot{ID: "watch", State: tasks.Running},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / associated task named by port": goldenSegmentPass(
-			t,
-			taskNames.New(
-				tasksOf(
-					tasks.Snapshot{ID: "docs", State: tasks.Running},
-					tasks.Snapshot{ID: "watch", State: tasks.Running},
-				),
-				func() []portgrant.Route {
-					return []portgrant.Route{{Port: 8000, TaskName: "docs"}}
-				},
-				clockAt(at),
-			),
-			"",
-			segment.Context{},
-		),
-		"tasks / one being stopped among those running": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "docs", State: tasks.Running},
-				tasks.Snapshot{ID: "watch", State: tasks.Running},
-				tasks.Snapshot{ID: "api", State: tasks.Stopping},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / nothing is left of a closed session": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "docs", State: tasks.Stopped},
-				tasks.Snapshot{ID: "bridge", State: tasks.Stopped},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / a ghost beside a live task": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "docs", State: tasks.Running},
-				tasks.Snapshot{ID: "builder", State: tasks.Done, EndedAt: at.Add(-5 * time.Second)},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / a ghost whose linger is up": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "docs", State: tasks.Running},
-				tasks.Snapshot{ID: "builder", State: tasks.Done, EndedAt: at.Add(-time.Minute)},
-				tasks.Snapshot{ID: "check", State: tasks.Failed, EndedAt: at.Add(-time.Hour)},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / recently stopped": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "deploy", State: tasks.Stopped, EndedAt: at.Add(-time.Second)},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / recently timed out": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "check", State: tasks.TimedOut, EndedAt: at.Add(-time.Second)},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / failures alone": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "builder", State: tasks.Failed, EndedAt: at.Add(-time.Second)},
-				tasks.Snapshot{ID: "api", State: tasks.Failed, EndedAt: at.Add(-2 * time.Second)},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / failures beside those running": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "docs", State: tasks.Running},
-				tasks.Snapshot{ID: "builder", State: tasks.Failed, EndedAt: at.Add(-time.Second)},
-			), noPortRoutes, clockAt(at)),
-			"",
-			segment.Context{},
-		),
-		"tasks / queued, running and failed together": goldenSegmentPass(
-			t,
-			taskNames.New(tasksOf(
-				tasks.Snapshot{ID: "docs", State: tasks.Running},
-				tasks.Snapshot{ID: "checks", State: tasks.Queued},
-				tasks.Snapshot{ID: "build", State: tasks.Running},
-				tasks.Snapshot{ID: "lint", State: tasks.Failed, EndedAt: at.Add(-time.Second)},
-			), noPortRoutes, clockAt(at)),
+			markedCount.New("●", func() int { return 2 }),
 			"",
 			segment.Context{},
 		),
@@ -17961,10 +17791,6 @@ func newSessionGoldenProvider(
 }
 
 const goldenSessionName = "tame-impala"
-
-func noPortRoutes() []portgrant.Route {
-	return nil
-}
 
 func portRoutes(ports ...uint16) []portgrant.Route {
 	routes := make([]portgrant.Route, 0, len(ports))

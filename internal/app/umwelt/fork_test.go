@@ -19,8 +19,8 @@ import (
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/record"
 	"crdx.org/oh/internal/app/segment"
+	"crdx.org/oh/internal/app/segment/markedCount"
 	"crdx.org/oh/internal/app/segment/modeToggle"
-	"crdx.org/oh/internal/app/segment/stashCount"
 	"crdx.org/oh/internal/app/sessions"
 	"crdx.org/oh/internal/app/stash"
 	"crdx.org/oh/internal/app/store"
@@ -420,7 +420,7 @@ func TestGoldenAForkDrawsItsSourcesModeAndConfinement(t *testing.T) {
 			forkSource := storeGoldenForkSource(t, t.TempDir(), store.Meta{Yolo: isSourceYolo}, drafts)
 			forkedUmwelt := &App{runMode: runMode{isYolo: sessions.ResolveForkedConfinement(isYoloChosen, forkSource)}}
 			forkedUmwelt.carryOver(forkSource)
-			stashSegment, err := stashCount.New(forkedUmwelt.countStash)(nil)
+			stashSegment, err := markedCount.New("🗃️", forkedUmwelt.countStash)(nil)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -882,13 +882,12 @@ goodbye done`), marker, gate},
 		t.Fatal(err)
 	}
 
-	started := make(chan struct{})
 	first := make(chan error, 1)
 	go func() {
-		_, err := parsed.Exec(tool.WithOutput(t.Context(), tool.NewOutputBuffer(sync.OnceFunc(func() { close(started) }))))
+		_, err := parsed.Exec(t.Context())
 		first <- err
 	}()
-	<-started
+	waitForFile(t, marker)
 	for len(consulted) > 0 {
 		<-consulted
 	}

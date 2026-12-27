@@ -21,12 +21,10 @@ const (
 	MaxQueued             = 64
 	ForegroundLimit       = 5 * time.Second
 	PublicationLimit      = 30 * time.Second
-	ActivityFlash         = time.Second
 	QuickRunLimit         = 2 * time.Second
 	QuickRunsTolerated    = 3
 	PreviousRunLimit      = 8
 	FinishedTaskLimit     = 100
-	activityPause         = time.Second
 )
 
 type State string
@@ -82,7 +80,6 @@ type Snapshot struct {
 	EndedAt               time.Time     `json:"ended_at"`
 	QuestionWait          time.Duration `json:"question_wait,omitempty"`
 	IsWaitingForUser      bool          `json:"-"`
-	ActivityAt            time.Time     `json:"-"`
 	Output                string        `json:"output"`
 	Failure               string        `json:"failure"`
 }
@@ -164,7 +161,6 @@ type Manager struct {
 	order           []string
 	conclusions     []Conclusion
 	changes         chan struct{}
-	activity        chan struct{}
 	slotChanges     chan struct{}
 	runningCount    int
 	maximumRunning  int
@@ -190,7 +186,6 @@ func NewWithMaximumRunning(ctx context.Context, maximumRunning int) *Manager {
 	return &Manager{
 		entries:         make(map[string]*entry),
 		changes:         make(chan struct{}, 1),
-		activity:        make(chan struct{}, 1),
 		slotChanges:     make(chan struct{}),
 		maximumRunning:  maximumRunning,
 		done:            sessionContext.Done(),
@@ -221,8 +216,7 @@ func (self *Manager) SetDetachesOnStop(detaches func(cause error) bool) {
 	self.detachesOnStop = detaches
 }
 
-func (self *Manager) GetChanges() <-chan struct{}  { return self.changes }
-func (self *Manager) GetActivity() <-chan struct{} { return self.activity }
+func (self *Manager) GetChanges() <-chan struct{} { return self.changes }
 
 func (self *Manager) Start(
 	ctx context.Context,
@@ -343,20 +337,16 @@ func (self *Manager) ListAll() []Snapshot {
 	return self.list(true)
 }
 
-func (self *Manager) ListRecent(endedSince time.Time) []Snapshot {
+func (self *Manager) ListLiveNames() []string {
 	self.mutex.Lock()
 	defer self.mutex.Unlock()
-	var snapshots []Snapshot
+	var names []string
 	for _, id := range self.order {
-		current := self.entries[id]
-		if !current.isDetached {
-			continue
-		}
-		if current.snapshot.State.IsLive() || !current.snapshot.EndedAt.Before(endedSince) {
-			snapshots = append(snapshots, addWaitToSnapshot(current, cloneSnapshot(current.snapshot)))
+		if current := self.entries[id]; current.isDetached && current.snapshot.State.IsLive() {
+			names = append(names, id)
 		}
 	}
-	return snapshots
+	return names
 }
 
 func (self *Manager) HasLive() bool {
@@ -590,7 +580,7 @@ func (self *Manager) startLocked(
 		publicationSignal: make(chan struct{}),
 		runLimit:          options.RunLimit,
 	}
-	current.output = self.buildOutput(current)
+	current.output = new(tool.OutputBuffer)
 	self.entries[id] = current
 	if options.replaces == nil {
 		self.order = append(self.order, id)
@@ -607,25 +597,6 @@ func (self *Manager) startLocked(
 func (self *Manager) onChange() {
 	select {
 	case self.changes <- struct{}{}:
-	default:
-	}
-}
-
-func (self *Manager) buildOutput(current *entry) *tool.OutputBuffer {
-	return tool.NewOutputBuffer(func() { self.markActivity(current) })
-}
-
-func (self *Manager) markActivity(current *entry) {
-	self.mutex.Lock()
-	now := self.now()
-	if now.Before(current.snapshot.ActivityAt.Add(ActivityFlash + activityPause)) {
-		self.mutex.Unlock()
-		return
-	}
-	current.snapshot.ActivityAt = now
-	self.mutex.Unlock()
-	select {
-	case self.activity <- struct{}{}:
 	default:
 	}
 }
@@ -783,9 +754,8 @@ func (self *Manager) finishRun(ctx context.Context, current *entry, result tool.
 		current.snapshot.QuestionWait = 0
 		current.snapshot.Output = ""
 		current.snapshot.Failure = ""
-		current.snapshot.ActivityAt = time.Time{}
 		current.runClock = newRunClock(ctx, current.slotWait)
-		current.output = self.buildOutput(current)
+		current.output = new(tool.OutputBuffer)
 	} else {
 		current.snapshot.IsRespawning = false
 		self.trimFinished()

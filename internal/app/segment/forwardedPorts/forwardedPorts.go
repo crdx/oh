@@ -7,7 +7,6 @@ import (
 	"crdx.org/oh/internal/app/portgrant"
 	"crdx.org/oh/internal/app/segment"
 	"crdx.org/oh/internal/app/segment/fit"
-	"crdx.org/oh/internal/app/segment/taskNames"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -51,7 +50,7 @@ func (self state) getParts() []string {
 		portName := strconv.Itoa(int(port))
 		text := style.Normal(portName)
 		if route.TaskName != "" {
-			text = taskNames.RenderState(self.findTaskState(route.TaskName), route.TaskName) + style.Dim(":"+portName)
+			text = renderTaskState(self.findTaskState(route.TaskName), route.TaskName) + style.Dim(":"+portName)
 		}
 		parts = append(parts, link.RenderURL(text, portgrant.FormatURL(self.routes.Hostname, port)))
 	}
@@ -64,4 +63,19 @@ func (self state) findTaskState(name string) tasks.State {
 		return ""
 	}
 	return self.routes.GetTaskState(name)
+}
+
+func renderTaskState(state tasks.State, text string) string {
+	switch state {
+	case tasks.Queued, tasks.Running:
+		return style.Info(text)
+	case tasks.Stopping:
+		return style.Change(text)
+	case tasks.Failed, tasks.TimedOut:
+		return style.Failure(text)
+	case tasks.Done, tasks.Stopped:
+		return style.Dim(text)
+	}
+
+	return style.Dim(text)
 }

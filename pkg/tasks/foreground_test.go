@@ -233,8 +233,8 @@ func TestForegroundCallsStayOutOfTheBackgroundListings(t *testing.T) {
 		if listed := manager.List(); len(listed) != 0 {
 			t.Errorf("listed foreground calls as background tasks: %+v", listed)
 		}
-		if listed := manager.ListRecent(time.Now().Add(-time.Hour)); len(listed) != 0 {
-			t.Errorf("listed foreground calls as recent tasks: %+v", listed)
+		if listed := manager.ListLiveNames(); len(listed) != 0 {
+			t.Errorf("listed foreground calls as live tasks: %q", listed)
 		}
 		if listed := manager.ListAll(); len(listed) != 2 {
 			t.Errorf("All omitted foreground calls: %+v", listed)

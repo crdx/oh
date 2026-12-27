@@ -25,7 +25,7 @@ type taskBarGoldenWorld struct {
 
 func TestGoldenTheTaskSegmentsDrawTheTaskManagerThroughTheBar(t *testing.T) {
 	passes := map[string]func() string{
-		"a busy session shows only live and lingering tasks": func() string {
+		"a busy session counts only its live tasks": func() string {
 			return taskBarGoldenStream(t, func(now time.Time) taskBarGoldenWorld {
 				var endedTasks []tasks.Snapshot
 				for index := range 40 {
@@ -37,26 +37,22 @@ func TestGoldenTheTaskSegmentsDrawTheTaskManagerThroughTheBar(t *testing.T) {
 					})
 				}
 				endedTasks = append(endedTasks, tasks.Snapshot{ID: "lint", Run: 1, State: tasks.Failed, EndedAt: now.Add(-2 * time.Second)})
-				return taskBarGoldenWorld{endedTasks: endedTasks, liveTasks: []string{"serve"}}
-			})
-		},
-		"a ghost just inside its linger": func() string {
-			return taskBarGoldenStream(t, func(now time.Time) taskBarGoldenWorld {
-				return taskBarGoldenWorld{endedTasks: []tasks.Snapshot{
-					{ID: "check", Run: 1, State: tasks.Done, EndedAt: now.Add(-9 * time.Second)},
-				}}
-			})
-		},
-		"a ghost at the end of its linger": func() string {
-			return taskBarGoldenStream(t, func(now time.Time) taskBarGoldenWorld {
-				return taskBarGoldenWorld{endedTasks: []tasks.Snapshot{
-					{ID: "check", Run: 1, State: tasks.Done, EndedAt: now.Add(-10 * time.Second)},
-				}}
+				return taskBarGoldenWorld{endedTasks: endedTasks, liveTasks: []string{"lint-all", "test"}}
 			})
 		},
 		"a port held by a live task": func() string {
 			return taskBarGoldenStream(t, func(time.Time) taskBarGoldenWorld {
 				return taskBarGoldenWorld{liveTasks: []string{"docs"}, taskedPorts: map[uint16]string{8000: "docs"}}
+			})
+		},
+		"a port held by one live task among several": func() string {
+			return taskBarGoldenStream(t, func(time.Time) taskBarGoldenWorld {
+				return taskBarGoldenWorld{liveTasks: []string{"docs", "build", "test"}, taskedPorts: map[uint16]string{8000: "docs"}}
+			})
+		},
+		"a port nothing holds beside a live task": func() string {
+			return taskBarGoldenStream(t, func(time.Time) taskBarGoldenWorld {
+				return taskBarGoldenWorld{liveTasks: []string{"build"}, taskedPorts: map[uint16]string{8000: ""}}
 			})
 		},
 		"a port held by a task that ended long ago": func() string {

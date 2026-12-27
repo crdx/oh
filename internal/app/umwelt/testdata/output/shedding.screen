@@ -3,18 +3,14 @@
  6– 8   6% 62K
  2– 5   6%
  0– 1   nothing
+=== a lone count of tasks ===
+ 3      ● 9
+ 0– 2   nothing
 === a lone list of grants ===
 24      r[reference], rw[output]
 16–23   r[reference], +1
  2–15   +2
  1      +
- 0      nothing
-=== a lone list of tasks ===
-32      ● golden ● foo ● bar ● ● ● ○ ○ ○
-28–31   ● golden ● foo ● ● ● ● ○ ○ ○
-24–27   ● golden ● ● ● ● ● ○ ○ ○
-17–23   ● ● ● ● ● ● ○ ○ ○
- 1–16   +
  0      nothing
 === a lone model ===
 13      Opus 5 ·▫▪▫▫▫
@@ -30,19 +26,15 @@
  2– 6   6%
  0– 1   nothing
 === a segment drawn whole after two fitters ===
-78      8000, 8080, 3000 ─ r[reference], rw[output] ─ ● golden ● foo ● bar ● ● ● ○ ○ ○
-74–77   8000, 8080, 3000 ─ r[reference], rw[output] ─ ● golden ● foo ● ● ● ● ○ ○ ○
-70–73   8000, 8080, 3000 ─ r[reference], rw[output] ─ ● golden ● ● ● ● ● ○ ○ ○
-63–69   8000, 8080, 3000 ─ r[reference], rw[output] ─ ● ● ● ● ● ● ○ ○ ○
-47–62   8000, 8080, 3000 ─ r[reference], rw[output] ─ +
-39–46   8000, 8080, 3000 ─ r[reference], +1 ─ +
-25–38   8000, 8080, 3000 ─ +2 ─ +
-24      8000, 8080, 3000 ─ + ─ +
-22–23   8000, 8080, +1 ─ + ─ +
-16–21   8000, +2 ─ + ─ +
-10–15   +3 ─ + ─ +
- 9      + ─ + ─ +
- 5– 8   + ─ +
+49      8000, 8080, 3000 ─ r[reference], rw[output] ─ ● 9
+41–48   8000, 8080, 3000 ─ r[reference], +1 ─ ● 9
+27–40   8000, 8080, 3000 ─ +2 ─ ● 9
+26      8000, 8080, 3000 ─ + ─ ● 9
+24–25   8000, 8080, +1 ─ + ─ ● 9
+18–23   8000, +2 ─ + ─ ● 9
+12–17   +3 ─ + ─ ● 9
+11      + ─ + ─ ● 9
+ 5–10   + ─ +
  1– 4   +
  0      nothing
 === fitters between segments drawn whole ===

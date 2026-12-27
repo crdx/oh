@@ -149,10 +149,12 @@ wait $!`)
 }
 
 func TestAStoppedCommandSeesItsInputClose(t *testing.T) {
-	record := filepath.Join(t.TempDir(), "record")
+	directory := t.TempDir()
+	started := filepath.Join(directory, "started")
+	record := filepath.Join(directory, "record")
 	declaration := scriptDeclaration(t, `trap '' TERM
 read -r hello
-echo started >&2
+touch `+started+`
 read -r more || echo closed > `+record+`
 sleep 5`)
 	subject, err := command.New(declaration, command.Options{})
@@ -164,7 +166,15 @@ sleep 5`)
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancel(t.Context())
-	if _, err := parsed.Exec(tool.WithOutput(ctx, tool.NewOutputBuffer(cancel))); err == nil {
+	defer cancel()
+	outcome := make(chan error, 1)
+	go func() {
+		_, err := parsed.Exec(ctx)
+		outcome <- err
+	}()
+	waitForFile(t, started)
+	cancel()
+	if err := <-outcome; err == nil {
 		t.Fatal("a stopped command succeeded")
 	}
 	if content, _ := os.ReadFile(record); string(content) != "closed\n" { //nolint:gosec // the test's own record

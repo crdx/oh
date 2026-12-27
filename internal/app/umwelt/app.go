@@ -324,7 +324,6 @@ func (self *App) begin(message string, presentOpening func()) cycle.Transition {
 		Changes:           self.configObserver.GetChanges(),
 		OnChange:          self.onConfigChange,
 		TaskChanges:       self.getTaskChanges(),
-		TaskActivity:      self.getTaskActivity(),
 		OnTaskChange:      self.onTaskChange,
 		SubagentEvents:    self.getSubagentEvents(),
 		SubagentActivity:  self.getSubagentActivity(),
@@ -1344,7 +1343,7 @@ func (self *App) getBarSources() bar.Sources {
 		IsPrefixPending:    self.isPrefixPending,
 		GetTurnTiming:      self.getTurnTiming,
 		GetTurnCount:       self.countTurns,
-		GetRecentTasks:     self.getRecentTasks,
+		GetTaskCount:       self.countPortlessTasks,
 		GetTaskState:       self.getTaskState,
 		GetSubagents:       self.getSubagents,
 		GetStashCount:      self.countStash,
@@ -1450,11 +1449,15 @@ func (self *App) isListedAsTask(toolCall commands.ToolCall) bool {
 	return (wasBackgrounded || isFromThisRun) && self.getTaskState(toolCall.Result.Task) != ""
 }
 
-func (self *App) getRecentTasks(endedSince time.Time) []tasks.Snapshot {
+func (self *App) countPortlessTasks() int {
 	if self.tasks == nil {
-		return nil
+		return 0
 	}
-	return self.tasks.ListRecent(endedSince)
+	names := self.tasks.ListLiveNames()
+	for _, route := range self.getForwardsRoutes() {
+		names = slices.DeleteFunc(names, func(name string) bool { return name == route.TaskName })
+	}
+	return len(names)
 }
 
 func (self *App) getTaskState(name string) tasks.State {
@@ -1473,13 +1476,6 @@ func (self *App) getTaskChanges() <-chan struct{} {
 		return nil
 	}
 	return self.tasks.GetChanges()
-}
-
-func (self *App) getTaskActivity() <-chan struct{} {
-	if self.tasks == nil {
-		return nil
-	}
-	return self.tasks.GetActivity()
 }
 
 func (self *App) onTaskChange() {

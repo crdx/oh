@@ -51,20 +51,6 @@ func Show(count int, partsShowing func(int) []string) []string {
 	return BuildLadder(append(rungs, style.Subtle(hiddenMark))...)
 }
 
-func ShowDetailsAtMost(count int, maximumDetailed int, partsShowing func(int) []string) []string {
-	if count == 0 {
-		return nil
-	}
-
-	maximumDetailed = min(max(maximumDetailed, 0), count)
-	rungs := make([]string, 0, maximumDetailed+2)
-	for detailedCount := maximumDetailed; detailedCount >= 0; detailedCount-- {
-		rungs = append(rungs, join(partsShowing(detailedCount)))
-	}
-
-	return BuildLadder(append(rungs, style.Subtle(hiddenMark))...)
-}
-
 func join(parts []string) string {
 	return strings.Join(parts, style.Subtle(separator))
 }

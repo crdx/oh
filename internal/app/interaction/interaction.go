@@ -31,7 +31,6 @@ type Handler struct {
 	Changes           <-chan error
 	OnChange          func(error) bool
 	TaskChanges       <-chan struct{}
-	TaskActivity      <-chan struct{}
 	OnTaskChange      func()
 	SubagentEvents    <-chan agent.Event
 	SubagentActivity  <-chan struct{}
@@ -115,8 +114,6 @@ func run(keys <-chan key.Key, resizeSignals <-chan os.Signal, refreshes <-chan t
 			change = drawNow
 		case <-handler.TaskChanges:
 			change = drawAfter(handler.OnTaskChange)
-		case <-handler.TaskActivity:
-			change = drawNow
 		case <-handler.SubagentActivity:
 			change = drawNow
 		case event, isOpen := <-subagentEvents:

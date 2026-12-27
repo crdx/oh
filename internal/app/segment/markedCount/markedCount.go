@@ -1,4 +1,4 @@
-package stashCount
+package markedCount
 
 import (
 	"strconv"
@@ -7,18 +7,17 @@ import (
 	"crdx.org/oh/pkg/ui/style"
 )
 
-const mark = "🗃️"
-
 type state struct {
+	mark     string
 	getCount func() int
 }
 
-func New(getCount func() int) segment.Factory {
+func New(mark string, getCount func() int) segment.Factory {
 	if getCount == nil {
 		getCount = func() int { return 0 }
 	}
 	return func(segment.Options) (segment.Segment, error) {
-		return state{getCount: getCount}, nil
+		return state{mark: mark, getCount: getCount}, nil
 	}
 }
 
@@ -28,5 +27,5 @@ func (self state) Render(segment.Context) string {
 		return ""
 	}
 
-	return mark + " " + style.Info(strconv.Itoa(count))
+	return self.mark + " " + style.Info(strconv.Itoa(count))
 }

@@ -1,12 +1,12 @@
-=== a busy session shows only live and lingering tasks ===
-● serve ✗ lint
+=== a busy session counts only its live tasks ===
+● 2
 === a foreground call stays out of the bar ===
 
-=== a ghost at the end of its linger ===
-
-=== a ghost just inside its linger ===
-○ check
 === a port held by a live task ===
 docs:8000
 === a port held by a task that ended long ago ===
 docs:8000
+=== a port held by one live task among several ===
+● 2 ─ docs:8000
+=== a port nothing holds beside a live task ===
+● 1 ─ 8000

@@ -1,10 +1,10 @@
-package stashCount_test
+package markedCount_test
 
 import (
 	"testing"
 
 	"crdx.org/oh/internal/app/segment"
-	"crdx.org/oh/internal/app/segment/stashCount"
+	"crdx.org/oh/internal/app/segment/markedCount"
 	"crdx.org/oh/pkg/ui/style"
 )
 
@@ -15,23 +15,23 @@ func (options) Read(any) error { return nil }
 func render(t *testing.T, count int) string {
 	t.Helper()
 
-	instance, err := stashCount.New(func() int { return count })(options{})
+	instance, err := markedCount.New("●", func() int { return count })(options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	return style.Strip(instance.Render(segment.Context{}))
 }
 
-func TestAnEmptyStashDrawsNothing(t *testing.T) {
+func TestNothingCountedDrawsNothing(t *testing.T) {
 	if got := render(t, 0); got != "" {
 		t.Errorf("got %q, want no segment", got)
 	}
 }
 
-func TestAStashDrawsItsEmojiAndCount(t *testing.T) {
+func TestACountFollowsItsMark(t *testing.T) {
 	for count, want := range map[int]string{
-		1:  "🗃️ 1",
-		12: "🗃️ 12",
+		1:  "● 1",
+		12: "● 12",
 	} {
 		if got := render(t, count); got != want {
 			t.Errorf("count %d drew %q, want %q", count, got, want)

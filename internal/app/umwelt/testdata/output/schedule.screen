@@ -1,8 +1,3 @@
-=== a finished task lingers on the bar and then goes ===
-      +1s  ● check
-      +2s  ● check
-      +3s  ○ check
-     +13s
 === clock alone to the minute ===
     +1m0s  00:01
     +2m0s  00:02

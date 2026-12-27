@@ -29,25 +29,6 @@ func TestLiveOutputKeepsABoundedTailAndReportsDroppedBytes(t *testing.T) {
 	}
 }
 
-func TestOutputBufferReportsCompleteLinesAfterReleasingItsLock(t *testing.T) {
-	var output *tool.OutputBuffer
-	observed := ""
-	output = tool.NewOutputBuffer(func() { observed = output.String() })
-
-	if _, err := output.Write([]byte("partial")); err != nil {
-		t.Fatal(err)
-	}
-	if observed != "" {
-		t.Errorf("a partial line reported activity with %q", observed)
-	}
-	if _, err := output.Write([]byte(" line\n")); err != nil {
-		t.Fatal(err)
-	}
-	if observed != "partial line\n" {
-		t.Errorf("the completed line reported %q", observed)
-	}
-}
-
 func TestTruncatedTextStartsAtACompleteUTF8Character(t *testing.T) {
 	var output tool.OutputBuffer
 	data := "€" + strings.Repeat("a", (256<<10)-2)
@@ -62,16 +43,12 @@ func TestTruncatedTextStartsAtACompleteUTF8Character(t *testing.T) {
 	}
 }
 
-func TestResettingOutputForgetsEverythingAndTellsTheObserver(t *testing.T) {
-	observed := 0
-	output := tool.NewOutputBuffer(func() { observed++ })
+func TestResettingOutputForgetsEverything(t *testing.T) {
+	var output tool.OutputBuffer
 	_, _ = output.Write([]byte(strings.Repeat("x", 300<<10) + "\n"))
 	output.Reset()
 	if output.String() != "" || output.CountDroppedBytes() != 0 || output.Report() != "" {
 		t.Errorf("got %d bytes and %d dropped after a reset", len(output.String()), output.CountDroppedBytes())
-	}
-	if observed != 2 {
-		t.Errorf("the observer heard %d changes, want 2", observed)
 	}
 	_, _ = output.Write([]byte("fresh\n"))
 	if output.Report() != "fresh\n" {

@@ -73,7 +73,7 @@ func TestInfoDrawsEveryAvailableNonemptySegmentAndSummarisesTheEmptyOnes(t *test
 	registry := segment.Registry{
 		activitySpinnerSegment: fixedFactory("·✦·"),
 		cacheUsageSegment:      fixedFactory("unused configured value"),
-		taskNamesSegment:       fixedFactory(""),
+		taskCountSegment:       fixedFactory(""),
 		modeToggleSegment:      fixedFactory(modeValue),
 		scrollOverflowSegment:  fixedFactory("↑ 3"),
 	}
