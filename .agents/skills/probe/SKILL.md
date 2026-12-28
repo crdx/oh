@@ -31,8 +31,8 @@ It tries each protected action from inside the sandbox and prints one line per c
 
 This part needs the person. Tell them first that oh is about to ask about two hosts, and to answer:
 
-1. `example.org:443`: deny it.
-2. `example.net:443`: allow it once.
+1. `example.org`: deny it.
+2. `example.net`: allow it once.
 
 Then run this as one bash call with `network=proxy`:
 

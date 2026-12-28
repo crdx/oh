@@ -397,7 +397,7 @@ def run_start_checks(root, port):
 
     status, output = start("--demo")
     report("FAIL" if status else "PASS", "start unconfined", f"status {status} without a sandbox")
-    is_withheld = "haven't approved: read /etc/hostname" in output
+    is_withheld = "haven't approved: grant.read = [\"/etc/hostname\"]" in output
     report(
         "PASS" if is_withheld else "FAIL",
         "start unapproved",
