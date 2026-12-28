@@ -545,7 +545,9 @@ func (self *Session) take(line Line) {
 		self.Meta = line.Meta
 	case Event:
 		if line.Event != nil {
-			self.Events = append(self.Events, *line.Event)
+			event := *line.Event
+			event.RecordedAt = line.Time
+			self.Events = append(self.Events, event)
 			if belongsToTurn(line.Event.Kind) {
 				self.HasIncompleteTurn = true
 			}

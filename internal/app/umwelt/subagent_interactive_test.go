@@ -296,7 +296,7 @@ func TestSubagentsReportBackThroughTheBinaryAndAreListed(t *testing.T) {
 	resumed.waitForShown(finishedSubagentRow(counter.Name))
 	resumed.typeText("/subs" + pressEnter)
 	resumed.waitFor(tr.SubagentsDialogTitle)
-	const pressHome, pressDown = "\x1b[H", "\x1b[B"
+	const pressHome = "\x1b[H"
 	resumed.typeText(pressHome)
 	resumed.waitToSettle()
 	readerLabel := commands.FormatSubagentLabel(reader.Name, "")

@@ -237,6 +237,29 @@ func TestTurnCompletionIsReadBackSeparatelyFromEventsAndItems(t *testing.T) {
 	}
 }
 
+func TestAnEventIsReadBackWithTheTimeItWasRecorded(t *testing.T) {
+	directory := t.TempDir()
+	writer, err := session.Create(directory, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recordedAt, err := writer.RecordEvent(agent.Event{Kind: agent.UserMessageEvent, Text: "hello"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	storedSession, err := session.Read(directory, writer.GetName())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(storedSession.Events) != 1 || !storedSession.Events[0].RecordedAt.Equal(recordedAt) {
+		t.Errorf("got events %+v, want one recorded at %s", storedSession.Events, recordedAt)
+	}
+}
+
 func TestProviderStateCarryingThreeLargestReadableImagesCanBeListed(t *testing.T) {
 	const readToolMaximumImageBytes = 20 * 1024 * 1024
 

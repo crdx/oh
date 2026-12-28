@@ -38,6 +38,7 @@ const (
 	endOfTransmission   = "\x04"
 	pressEnter          = "\r"
 	pressEscape         = "\x1b"
+	pressDown           = "\x1b[B"
 	clearInput          = "\x15"
 	readyBanner         = "ready in "
 )
@@ -876,11 +877,12 @@ func TestLeavingThePickerOfANewSessionLeavesNoStatusBehind(t *testing.T) {
 	}
 }
 
-func TestControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
+func TestControlTOpensToolsDialog(t *testing.T) {
 	rig, _ := newEndpointRig(t, sim.New(&sim.Scenario{
 		Model: "fake",
 		Turns: []sim.Turn{
 			{Calls: []sim.Call{{Name: "read", Arguments: `{"path":"notes.txt"}`}}},
+			{Calls: []sim.Call{{Name: "bash", Arguments: `{"command":"echo second note","intent":"Printing the second note"}`}}},
 			{Say: "Read the notes."},
 		},
 	}))
@@ -893,11 +895,12 @@ func TestControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
 	session.waitToSettle()
 	session.typeAndSettle("\x14")
 	session.waitFor(tr.ToolsDialogTitle)
+	session.waitForShown("› bash")
+	session.waitForShown("  read notes.txt")
+	session.waitForShown("second note")
+	session.typeAndSettle(pressDown)
 	session.waitForShown("› read notes.txt")
 	session.waitForShown("first note")
-	session.typeAndSettle("t")
-	session.waitForShown(tr.TasksDialogTitle)
-	session.requireHidden("› read notes.txt")
 	session.typeAndSettle(pressEscape)
 	session.quit()
 }

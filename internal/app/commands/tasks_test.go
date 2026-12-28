@@ -15,6 +15,7 @@ import (
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/toolbox/bash"
+	"crdx.org/oh/pkg/ui/explorer"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -151,20 +152,20 @@ func withListing(managedTasks Tasks, list func() []tasks.Snapshot) Tasks {
 	return managedTasks
 }
 
-func openTasks(t *testing.T, managedTasks Tasks) (*commandTestContext, error) {
+func openTools(t *testing.T, managedTasks Tasks) (*commandTestContext, error) {
 	t.Helper()
 
 	registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
-	invocation, isFound := registry.Find("/" + TasksCommandName)
+	invocation, isFound := registry.Find("/" + ToolsCommandName)
 	if !isFound {
-		t.Fatal("did not find /tasks")
+		t.Fatal("did not find /tools")
 	}
 	context := newCommandTestContext(t)
 
 	return context, invocation.Command.Run(context, invocation.Arguments)
 }
 
-func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
+func TestTheToolsCommandGroupsEveryTaskByState(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	listing := []tasks.Snapshot{}
 	for _, state := range []tasks.State{tasks.Done, tasks.Queued, tasks.Failed, tasks.Running, tasks.Stopped, tasks.Stopping, tasks.TimedOut} {
@@ -177,7 +178,7 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 	}
 	managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return listing })
 
-	context, err := openTasks(t, managedTasks)
+	context, err := openTools(t, managedTasks)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -209,7 +210,7 @@ func TestTheTasksCommandGroupsEveryTaskByState(t *testing.T) {
 		}
 	}
 
-	if context.view == nil || !strings.HasPrefix(context.view.GetTitle(), tr.TasksDialogTitle) {
+	if context.view == nil || !strings.HasPrefix(context.view.GetTitle(), tr.ToolsDialogTitle) {
 		t.Error("expected a dialog title")
 	}
 }
@@ -234,7 +235,7 @@ func TestOnlyAFailedTaskCarriesAMark(t *testing.T) {
 	}
 }
 
-func TestTheTasksCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) {
+func TestTheToolsCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	listing := []tasks.Snapshot{}
 	for _, state := range []tasks.State{tasks.Done, tasks.Failed, tasks.Stopped, tasks.TimedOut} {
@@ -242,7 +243,7 @@ func TestTheTasksCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) 
 	}
 	managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return listing })
 
-	context, err := openTasks(t, managedTasks)
+	context, err := openTools(t, managedTasks)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,17 +261,16 @@ func TestTheTasksCommandKeepsTheFinishedGroupAfterTheLastTaskEnds(t *testing.T) 
 
 func pressOnTask(t *testing.T, managedTasks Tasks, name string, letter rune) *commandTestContext {
 	t.Helper()
-	context, err := openTasks(t, managedTasks)
+	context, err := openTools(t, managedTasks)
 	if err != nil {
 		t.Fatal(err)
 	}
-	switched, isSwitched := context.view.(*switchedView)
-	if !isSwitched {
+	view, isExplorer := context.view.(*explorer.View)
+	if !isExplorer {
 		t.Fatalf("got %T, want the tasks dialog", context.view)
 	}
-	view := switched.getView()
 	view.Apply(key.Key{Code: key.Home})
-	for range managedTasks.List() {
+	for range managedTasks.buildItems() {
 		if view.GetChosenKey() == name {
 			break
 		}
@@ -393,6 +393,41 @@ func TestDiscardingAFinishedTaskRecordsNothing(t *testing.T) {
 	}
 }
 
+func TestTheTaskKeysLeaveAToolCallAlone(t *testing.T) {
+	for _, letter := range []rune{stopTaskKey, restartTaskKey, discardTaskKey} {
+		managedTasks, actions := fixtureTasks()
+		managedTasks.Calls = fixtureToolCalls
+		opened, err := openTools(t, managedTasks)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		context := pressOnTask(t, managedTasks, formatToolCallKey(1), letter)
+
+		if len(actions.stopped)+len(actions.restarted)+len(actions.discarded) != 0 {
+			t.Errorf("%c on a tool call acted on a task: %+v", letter, actions)
+		}
+		if context.notice != opened.notice || context.success != "" || len(context.events) != 0 {
+			t.Errorf("%c on a tool call said %q and %q and recorded %v", letter, context.notice, context.success, context.events)
+		}
+	}
+}
+
+func TestATaskNamedAsANumberIsNotAToolCall(t *testing.T) {
+	managedTasks, _ := fixtureTasks()
+	managedTasks = withListing(managedTasks, func() []tasks.Snapshot {
+		return []tasks.Snapshot{{ID: "1", State: tasks.Done, Output: "from the task"}}
+	})
+	managedTasks.Calls = fixtureToolCalls
+	content, err := managedTasks.buildOutputDialog("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text := strings.Join(content.Body(40), "\n"); !strings.Contains(text, "from the task") {
+		t.Errorf("the pane shows %q, want the output of the task", text)
+	}
+}
+
 func TestAFailedTaskActionIsShownAsAnError(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
 	managedTasks.Restart = func(string) (tasks.Snapshot, error) { return tasks.Snapshot{}, errNoSuchTask }
@@ -404,11 +439,11 @@ func TestAFailedTaskActionIsShownAsAnError(t *testing.T) {
 	}
 }
 
-func TestTheTasksCommandIsAbsentWithoutAManager(t *testing.T) {
+func TestTheToolsCommandIsAbsentWithoutAManager(t *testing.T) {
 	registry := newCommandRegistry(t, commandEnvironment{})
 
-	if _, isFound := registry.Find("/tasks"); isFound {
-		t.Error("/tasks was offered with no task manager")
+	if _, isFound := registry.Find("/tools"); isFound {
+		t.Error("/tools was offered with no task manager")
 	}
 }
 

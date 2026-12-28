@@ -23,10 +23,7 @@ import (
 	"crdx.org/oh/pkg/ui/style"
 )
 
-const (
-	TasksCommandName = "tasks"
-	ToolsCommandName = "tools"
-)
+const ToolsCommandName = "tools"
 
 const (
 	stopTaskKey    = 's'
@@ -52,34 +49,24 @@ func (self Tasks) isConfigured() bool {
 		self.Restart != nil && self.Discard != nil && self.Calls != nil && self.DescribeCall != nil
 }
 
-func buildTaskCommands(managedTasks Tasks) []slash.Command {
-	return []slash.Command{
-		buildActivityCommand(ToolsCommandName, tr.ToolsDescription, managedTasks, 0),
-		buildActivityCommand(TasksCommandName, tr.TasksDescription, managedTasks, 1),
-	}
-}
-
-func buildActivityCommand(name string, description string, managedTasks Tasks, index int) slash.Command {
+func buildToolsCommand(managedTasks Tasks) slash.Command {
 	return slash.Command{
-		Name:        name,
-		Description: description,
+		Name:        ToolsCommandName,
+		Description: tr.ToolsDescription,
 		Run: func(context slash.Context, arguments slash.Arguments) error {
 			if arguments.Text != "" {
 				return slash.BuildUsageError()
 			}
-			context.OpenDialog(&switchedView{
-				views: [2]*explorer.View{buildToolsDialog(managedTasks), buildTasksDialog(context, managedTasks)},
-				index: index,
-			})
+			context.OpenDialog(buildToolsDialog(context, managedTasks))
 			return nil
 		},
 	}
 }
 
-func buildTasksDialog(context slash.Context, managedTasks Tasks) *explorer.View {
+func buildToolsDialog(context slash.Context, managedTasks Tasks) *explorer.View {
 	return explorer.New(explorer.Options{
-		Title:       tr.TasksDialogTitle,
-		Empty:       tr.NoTasks,
+		Title:       tr.ToolsDialogTitle,
+		Empty:       tr.NoToolCalls,
 		InitialItem: chooseInitialActivityItem(managedTasks.buildItems()),
 		Items:       managedTasks.buildItems,
 		Open: func(key string) overlay.Content {
@@ -90,6 +77,9 @@ func buildTasksDialog(context slash.Context, managedTasks Tasks) *explorer.View 
 }
 
 func (self Tasks) buildOutputDialog(key string) (document.Content, error) {
+	if isToolCallKey(key) {
+		return self.buildToolDialog(key)
+	}
 	name, run, isEarlierRun := parseRunKey(key)
 	snapshot, err := self.Output(name)
 	if err != nil {
@@ -121,8 +111,9 @@ func parseRunKey(key string) (string, int, bool) {
 
 func (self Tasks) listActions(context slash.Context) []explorer.Action {
 	report := func(run func(slash.Context, Tasks, string) error) func(string) {
-		return func(name string) {
-			if _, _, isEarlierRun := parseRunKey(name); isEarlierRun {
+		return func(key string) {
+			name, _, isEarlierRun := parseRunKey(key)
+			if isEarlierRun || isToolCallKey(key) {
 				return
 			}
 			if err := run(context, self, name); err != nil {
@@ -144,6 +135,9 @@ func (self Tasks) buildItems() []explorer.Item {
 		for _, previous := range task.Previous {
 			activities = append(activities, buildRunActivity(task.ID, previous))
 		}
+	}
+	for _, toolCall := range self.Calls() {
+		activities = append(activities, self.buildToolActivity(toolCall))
 	}
 	return buildActivityItems(activities)
 }

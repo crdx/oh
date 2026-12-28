@@ -52,7 +52,6 @@ func ListKeyboardShortcuts(doesEnterInterrupt bool, customKeys string) []Shortcu
 			when("Left or Esc", "Pane", "Return to the list"),
 		),
 		buildSection("Tasks",
-			when("t", "Tools or Tasks", "Switch between tools and tasks"),
 			when("s", "List", "Stop the chosen task"),
 			when("r", "List", "Restart the chosen task"),
 			when("d", "List", "Stop and remove the chosen task"),
@@ -84,9 +83,8 @@ const (
 	GrantsDialogTitle    = "Grants"    // for /grants
 	InfoDialogTitle      = "Session"   // for /info
 	EmptySegments        = "(empty)"   // Labels the segments that show no value in /info.
-	TasksDialogTitle     = "Tasks"     // for /tasks
 	ToolsDialogTitle     = "Tools"     // for /tools
-	TaskOutputTitle      = "Task: %s"  // Names the task in the /tasks pane, as in "Task: build".
+	TaskOutputTitle      = "Task: %s"  // Names the task in the /tools pane, as in "Task: build".
 	SubagentsDialogTitle = "Subagents" // for /subs
 	SnippetsDialogTitle  = "Snippets"  // for //help
 )
@@ -108,8 +106,7 @@ const (
 	GrantDescription       = "grant temporary access to a path"                // for /grant
 	GrantsDescription      = "list effective access, ports, and approvals"     // for /grants
 	RevokeDescription      = "revoke a listed target"                          // for /revoke
-	TasksDescription       = "list this session's tasks"                       // for /tasks
-	ToolsDescription       = "list this session's tool calls"                  // for /tools
+	ToolsDescription       = "list this session's tasks and tool calls"        // for /tools
 	SubagentsDescription   = "browse this session's subagents and their chats" // for /subs
 	SnippetsDescription    = "list the configured snippets"                    // for //help
 )
@@ -199,19 +196,18 @@ const (
 	UnknownContextText = "No saved text for this source."
 )
 
-// These headings group the rows in /tasks and /subs.
+// These headings group the rows in /tools and /subs.
 const (
 	RunningHeading  = "Running"
 	FinishedHeading = "Finished"
 )
 
-// The tasks that /tasks lists and its letters act on. A task shows its state and its time, as in
+// The tasks that /tools lists and its letters act on. A task shows its state and its time, as in
 // "docs: running for 12s, run 2, respawns on exit".
 const (
-	NoTasks                = "No tasks."                       // instead of the list when no task exists
-	NoToolCalls            = "No tool calls."                  // instead of the list when /tools has no call to show
-	TaskRestarted          = "Restarted %s as run %d."         // after r in /tasks, as in "Restarted build as run 2."
-	TaskDiscarded          = "Discarded %s."                   // after d in /tasks, as in "Discarded docs: stopped."
+	NoToolCalls            = "No tool calls."                  // instead of the list when the session has no tool calls
+	TaskRestarted          = "Restarted %s as run %d."         // after r in /tools, as in "Restarted build as run 2."
+	TaskDiscarded          = "Discarded %s."                   // after d in /tools, as in "Discarded docs: stopped."
 	ActivityWithState      = "%s (%s)"                         // Without colour, show the time or run with its state. Examples: "3s (done)", "run 2 (failed)".
 	TaskExitStatus         = "[exited %s]"                     // The exit code in the task frame. Examples: "[exited 1]", "[exited 127]".
 	StateForDuration       = "%s for %s"                       // A live task, as in "running for 12s".
@@ -220,8 +216,8 @@ const (
 	TaskWaitingForApproval = "waiting for user approval"       // instead of "running" when a task needs approval
 	TaskApprovalWait       = "%s; waited %s for user approval" // as in "finished after 1s; waited 44s for user approval"
 	TaskRun                = "run %d"                          // The run of a restarted task, in its status and its frame. Examples: "run 2", "5s ─ run 3", "✗ run 1".
-	TaskRunItem            = "%s (%d)"                         // A run after the first, in its /tasks row. The first run shows the name alone. Example: "build (2)".
-	TaskRunGone            = "run %d of %s is no longer kept"  // A /tasks pane whose run oh has since dropped. Example: "run 1 of build is no longer kept".
+	TaskRunItem            = "%s (%d)"                         // A run after the first, in its /tools row. The first run shows the name alone. Example: "build (2)".
+	TaskRunGone            = "run %d of %s is no longer kept"  // A /tools pane whose run oh has since dropped. Example: "run 1 of build is no longer kept".
 	TaskRespawns           = "respawns on exit"                // a task that starts again when it exits
 )
 

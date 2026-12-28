@@ -48,7 +48,7 @@ func TestGoldenCompletionMatchesGolden(t *testing.T) {
 		"/g",
 		"/grant ",
 		"/grants ",
-		"/tasks ",
+		"/tools ",
 		"/!",
 		"/!ls",
 		"/n",
@@ -369,7 +369,7 @@ func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
 		registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
 		var result strings.Builder
 		for _, columns := range []int{120, 60} {
-			dialog := overlay.New(dialogForCommand(t, registry, "/tasks"))
+			dialog := overlay.New(dialogForCommand(t, registry, "/tools"))
 			for _, step := range []struct {
 				label    string
 				keypress key.Key
@@ -394,17 +394,33 @@ func TestGoldenTasksDialogMovesBetweenTheListAndTheOutput(t *testing.T) {
 	})
 }
 
+var toolCallsStart = time.Date(2026, time.March, 18, 12, 0, 0, 0, time.UTC)
+
 func fixtureToolCalls() []ToolCall {
 	return []ToolCall{
 		{
 			Number:  1,
 			Request: agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", Arguments: `{"path":"main.go"}`},
-			Result:  &agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-1", Status: agent.SuccessStatus, Took: 2 * time.Second, Text: "package main\n\nfunc main() {}\n"},
+			Result: &agent.Event{
+				Kind:       agent.ToolCallResultEvent,
+				ID:         "call-1",
+				Status:     agent.SuccessStatus,
+				Took:       2 * time.Second,
+				Text:       "package main\n\nfunc main() {}\n",
+				RecordedAt: toolCallsStart.Add(2 * time.Second),
+			},
 		},
 		{
 			Number:  2,
 			Request: agent.Event{Kind: agent.ToolCallRequestEvent, ID: "call-2", Name: "edit", Arguments: `{"path":"main.go","old":"func main() {}","new":"func main() {\n\tprintln(\"<hi>\")\n}"}`},
-			Result:  &agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-2", Status: agent.ErrorStatus, Reason: "the old text is not in main.go", Text: "the old text is not in main.go"},
+			Result: &agent.Event{
+				Kind:       agent.ToolCallResultEvent,
+				ID:         "call-2",
+				Status:     agent.ErrorStatus,
+				Reason:     "the old text is not in main.go",
+				Text:       "the old text is not in main.go",
+				RecordedAt: toolCallsStart.Add(6 * time.Second),
+			},
 		},
 		{
 			Number:  3,
@@ -413,12 +429,22 @@ func fixtureToolCalls() []ToolCall {
 	}
 }
 
-func TestGoldenToolsDialogListsCallsAndSwitchesToTasks(t *testing.T) {
+func TestGoldenTasksAndToolCallsShareOneList(t *testing.T) {
 	const lines = 16
-	start := time.Date(2026, time.March, 18, 12, 0, 0, 0, time.UTC)
 	managedTasks, _ := fixtureTasks()
 	managedTasks = withListing(managedTasks, func() []tasks.Snapshot {
-		return []tasks.Snapshot{{ID: "build", ToolName: "bash", State: tasks.Done, StartedAt: start, EndedAt: start.Add(3 * time.Second), Invocation: bashInvocation("just build")}}
+		return []tasks.Snapshot{
+			{
+				ID:         "build",
+				ToolName:   "bash",
+				State:      tasks.Done,
+				StartedAt:  toolCallsStart.Add(time.Second),
+				EndedAt:    toolCallsStart.Add(4 * time.Second),
+				Invocation: bashInvocation("just build"),
+				Output:     "built\n",
+			},
+			{ID: "docs", ToolName: "bash", State: tasks.Running, Invocation: bashInvocation("just docs"), Output: "serving the docs\n"},
+		}
 	})
 	managedTasks.Calls = fixtureToolCalls
 	registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
@@ -430,12 +456,12 @@ func TestGoldenToolsDialogListsCallsAndSwitchesToTasks(t *testing.T) {
 			keypress key.Key
 		}{
 			{"open on the running call", key.Key{Code: key.Unknown}},
-			{"down chooses the newest finished call", key.Key{Code: key.Down}},
+			{"up chooses the running task", key.Key{Code: key.Up}},
+			{"end chooses the call that finished first", key.Key{Code: key.End}},
+			{"up chooses the task that finished after it", key.Key{Code: key.Up}},
+			{"up chooses the call that finished last", key.Key{Code: key.Up}},
 			{"enter reads its arguments and reason", key.Key{Code: key.Enter}},
-			{"t switches to the tasks", key.Key{Code: key.Rune, Value: 't'}},
-			{"t switches back to the tools", key.Key{Code: key.Rune, Value: 't'}},
 			{"escape returns to the list", key.Key{Code: key.Escape}},
-			{"end chooses the oldest call", key.Key{Code: key.End}},
 		} {
 			if dialog.Apply(step.keypress) {
 				t.Fatalf("%s closed the dialog", step.label)
@@ -477,6 +503,7 @@ func TestGoldenToolsDialogShowsEachOutcome(t *testing.T) {
 	var result strings.Builder
 	for _, name := range names {
 		managedTasks, _ := fixtureTasks()
+		managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return nil })
 		managedTasks.Calls = func() []ToolCall { return []ToolCall{calls[name]} }
 		registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
 		dialog := overlay.New(dialogForCommand(t, registry, "/tools"))
@@ -485,21 +512,12 @@ func TestGoldenToolsDialogShowsEachOutcome(t *testing.T) {
 	golden.Assert(t, "tools-outcomes.txt", result.String())
 }
 
-func TestGoldenToolsAndTasksDialogsStartOnTheirOwnList(t *testing.T) {
-	const lines = 8
+func TestGoldenTheToolsDialogSaysWhenItIsEmpty(t *testing.T) {
 	managedTasks, _ := fixtureTasks()
-	managedTasks.Calls = func() []ToolCall { return nil }
+	managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return nil })
 	registry := newCommandRegistry(t, commandEnvironment{tasks: managedTasks})
-	var result strings.Builder
-	for _, command := range []string{"/tools", "/tasks"} {
-		dialog := overlay.New(dialogForCommand(t, registry, command))
-		fmt.Fprintf(&result, "=== %s ===\n%s\n", command, dialogScreen(t, dialog, 80, lines))
-		if dialog.Apply(key.Key{Code: key.Rune, Value: 't'}) {
-			t.Fatalf("t closed %s", command)
-		}
-		fmt.Fprintf(&result, "=== %s, then t ===\n%s\n", command, dialogScreen(t, dialog, 80, lines))
-	}
-	golden.Assert(t, "tools-empty.txt", result.String())
+	dialog := overlay.New(dialogForCommand(t, registry, "/tools"))
+	golden.Assert(t, "tools-empty.txt", dialogScreen(t, dialog, 80, 8)+"\n")
 }
 
 func dialogScreen(t *testing.T, dialog *overlay.Dialog, columns int, lines int) string {
@@ -542,7 +560,7 @@ func TestGoldenCommandDialogs(t *testing.T) {
 		"/help",
 		"/grants",
 		"/info",
-		"/tasks",
+		"/tools",
 		"/subs",
 		"//help",
 	} {
@@ -1063,13 +1081,13 @@ func TestGoldenTaskListingMatchesGolden(t *testing.T) {
 			managedTasks, _ := fixtureTasks()
 			managedTasks = withListing(managedTasks, func() []tasks.Snapshot { return test.listing })
 
-			context, err := openTasks(t, managedTasks)
+			context, err := openTools(t, managedTasks)
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			if context.view == nil {
-				t.Fatal("/tasks did not open a dialog")
+				t.Fatal("/tools did not open a dialog")
 			}
 			for _, columns := range []int{120, 60, 30} {
 				screen := dialogScreen(t, overlay.New(context.view), columns, 12)

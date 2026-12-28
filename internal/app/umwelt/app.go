@@ -1432,7 +1432,7 @@ func (self *App) listToolCalls(isTaskTool func(name string) bool) []commands.Too
 	}
 	for index := range calls {
 		if calls[index].Result == nil && (index < interruptedCount || !self.currentTurn.IsRunning()) {
-			calls[index].Result = &agent.Event{Status: agent.CancelledStatus}
+			calls[index].Result = &agent.Event{Status: agent.CancelledStatus, RecordedAt: calls[index].Request.RecordedAt}
 		}
 	}
 	return slices.DeleteFunc(calls, func(toolCall commands.ToolCall) bool {
@@ -2424,6 +2424,7 @@ func (self *App) onTurn(turnEvent TurnEvent) bool {
 }
 
 func (self *App) recordEvent(event agent.Event) {
+	event.RecordedAt = time.Now()
 	self.metrics.Record(event)
 	self.takeSessionTitle(event)
 

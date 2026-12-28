@@ -48,7 +48,6 @@
           │   Left or Esc        Pane: Return to the list                                │
           │                                                                              │
           │ Tasks                                                                        │
-          │   t                  Tools or Tasks: Switch between tools and tasks          │
           │   s                  List: Stop the chosen task                              │
           │   r                  List: Restart the chosen task                           │
           │   d                  List: Stop and remove the chosen task                   │
@@ -68,6 +67,7 @@
           │                      s: Subagents                                            │
           │                      n: Network                                              │
           │                      l: Lookup                                               │
+          │                                                                              │
           │                                                                              │
           │                                                                              │
           │                                                                              │

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -97,6 +98,21 @@ var conversation = []agent.Event{
 	{Kind: agent.ModelMessageEvent, Text: "It is raining.", Usage: &agent.Usage{InputTokens: 5000}},
 }
 
+func checkConversation(t *testing.T, events []agent.Event) {
+	t.Helper()
+
+	untimedEvents := slices.Clone(events)
+	for i := range untimedEvents {
+		if untimedEvents[i].RecordedAt.IsZero() {
+			t.Errorf("event %d was read back without the time it was recorded", i)
+		}
+		untimedEvents[i].RecordedAt = time.Time{}
+	}
+	if !reflect.DeepEqual(untimedEvents, conversation) {
+		t.Errorf("expected %v, got %v", conversation, untimedEvents)
+	}
+}
+
 func TestASessionReadsBackAsItWasWritten(t *testing.T) {
 	directory := t.TempDir()
 	id := write(t, directory)
@@ -106,9 +122,7 @@ func TestASessionReadsBackAsItWasWritten(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if !reflect.DeepEqual(storedSession.Events, conversation) {
-		t.Errorf("expected %v, got %v", conversation, storedSession.Events)
-	}
+	checkConversation(t, storedSession.Events)
 
 	if want := "gpt-5.6-sol"; storedSession.Meta.Model != want {
 		t.Errorf("expected the model to be pinned to %q, got %q", want, storedSession.Meta.Model)
@@ -538,9 +552,7 @@ func TestAHalfWrittenLineEndsTheSession(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if !reflect.DeepEqual(storedSession.Events, conversation) {
-		t.Errorf("expected %v, got %v", conversation, storedSession.Events)
-	}
+	checkConversation(t, storedSession.Events)
 }
 
 func TestHTTPObservationDoesNotCreateTheBundleBeforeTheFirstEvent(t *testing.T) {

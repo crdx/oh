@@ -247,7 +247,7 @@ func buildCommands(environment commandEnvironment) (slash.CommandSet, error) {
 		commands = append(commands, buildRevokeCommand(registry))
 	}
 	if environment.tasks.isConfigured() {
-		commands = append(commands, buildTaskCommands(environment.tasks)...)
+		commands = append(commands, buildToolsCommand(environment.tasks))
 	}
 	if environment.subagents.isConfigured() {
 		commands = append(commands, buildSubagentCommands(environment.subagents)...)

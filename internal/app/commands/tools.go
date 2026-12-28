@@ -7,21 +7,16 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"crdx.org/oh/internal/app/edit"
 	"crdx.org/oh/internal/app/markdown"
-	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/ui/document"
-	"crdx.org/oh/pkg/ui/explorer"
-	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/overlay"
 )
 
-const switchViewKey = 't'
+const toolCallKeyPrefix = "call:"
 
 var errToolCallGone = errors.New("the tool call is no longer listed")
 
@@ -52,36 +47,18 @@ func (self ToolCall) getFailure() string {
 	return self.Result.Reason
 }
 
-func buildToolsDialog(managedTasks Tasks) *explorer.View {
-	return explorer.New(explorer.Options{
-		Title:       tr.ToolsDialogTitle,
-		Empty:       tr.NoToolCalls,
-		InitialItem: chooseInitialActivityItem(managedTasks.buildToolItems()),
-		Items:       managedTasks.buildToolItems,
-		Open: func(key string) overlay.Content {
-			return document.LoadLive(func() (document.Content, error) { return managedTasks.buildToolDialog(key) })
-		},
-	})
+func formatToolCallKey(number int) string {
+	return toolCallKeyPrefix + strconv.Itoa(number)
 }
 
-func (self Tasks) buildToolItems() []explorer.Item {
-	var liveActivities, endedActivities []activity
-	for _, toolCall := range self.Calls() {
-		subject := self.buildToolActivity(toolCall)
-		if subject.isLive {
-			liveActivities = append(liveActivities, subject)
-		} else {
-			endedActivities = append(endedActivities, subject)
-		}
-	}
-	slices.Reverse(endedActivities)
-	return buildActivityItems(append(liveActivities, endedActivities...))
+func isToolCallKey(key string) bool {
+	return strings.HasPrefix(key, toolCallKeyPrefix)
 }
 
 func (self Tasks) buildToolActivity(toolCall ToolCall) activity {
 	state := toolCall.resolveState()
 	subject := activity{
-		key:     strconv.Itoa(toolCall.Number),
+		key:     formatToolCallKey(toolCall.Number),
 		label:   self.formatToolLabel(toolCall.Request),
 		state:   state.FormatSpoken(),
 		outcome: resolveTaskRowState(state),
@@ -90,6 +67,7 @@ func (self Tasks) buildToolActivity(toolCall ToolCall) activity {
 	if toolCall.Result != nil {
 		subject.isTimed = true
 		subject.duration = toolCall.Result.Took
+		subject.endedAt = toolCall.Result.RecordedAt
 	}
 	return subject
 }
@@ -104,7 +82,7 @@ func (self Tasks) formatToolLabel(request agent.Event) string {
 
 func (self Tasks) buildToolDialog(key string) (document.Content, error) {
 	calls := self.Calls()
-	index := slices.IndexFunc(calls, func(toolCall ToolCall) bool { return strconv.Itoa(toolCall.Number) == key })
+	index := slices.IndexFunc(calls, func(toolCall ToolCall) bool { return formatToolCallKey(toolCall.Number) == key })
 	if index < 0 {
 		return document.Content{}, errToolCallGone
 	}
@@ -157,49 +135,4 @@ func unescapeMarkup(text string) string {
 		i++
 	}
 	return out.String()
-}
-
-type switchedView struct {
-	views [2]*explorer.View
-	index int
-}
-
-func (self *switchedView) GetTitle() string {
-	return self.getView().GetTitle()
-}
-
-func (self *switchedView) GetStatus() string {
-	return self.getView().GetStatus()
-}
-
-func (self *switchedView) Draw(columns int, lines int) []string {
-	return self.getView().Draw(columns, lines)
-}
-
-func (self *switchedView) GetJoints() overlay.Joints {
-	return self.getView().GetJoints()
-}
-
-func (self *switchedView) Apply(keypress key.Key) bool {
-	if self.getView().Apply(keypress) {
-		return true
-	}
-	if keypress.Code != key.Rune || keypress.Value != switchViewKey || keypress.Mod != 0 {
-		return false
-	}
-	self.index = 1 - self.index
-	self.getView().Refresh(time.Now())
-	return true
-}
-
-func (self *switchedView) Refresh(now time.Time) {
-	self.getView().Refresh(now)
-}
-
-func (self *switchedView) IsLive() bool {
-	return true
-}
-
-func (self *switchedView) getView() *explorer.View {
-	return self.views[self.index]
 }

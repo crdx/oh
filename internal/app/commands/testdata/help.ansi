@@ -13,7 +13,6 @@
   /grants
   /revoke   \e[38;2;150;152;150m<target>...\e[0m
   /tools
-  /tasks
   /subs
   /fork     \e[38;2;150;152;150m[-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [--from <session>]\e[0m
 

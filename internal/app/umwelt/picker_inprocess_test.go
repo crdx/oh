@@ -54,7 +54,6 @@ func TestGoldenThePickerDeletesAnotherWorkspacesSessionInProcess(t *testing.T) {
 	const (
 		pressTab       = "\t"
 		pressHome      = "\x1b[H"
-		pressDown      = "\x1b[B"
 		pressDelete    = "\x1b[3~"
 		keyHint        = tr.PickerQuitAction
 		workspaceName  = "able-ant"

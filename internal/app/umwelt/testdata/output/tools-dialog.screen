@@ -3,8 +3,8 @@
           ╭── Tools ───────────────────────┬─────────────────────────────────────────────╮
           │ Finished                       │ write notes.md # Notes                      │
           │ › write notes.md # Notes    2s ├─────────────────────────────────────────────┤
-          │   read main.go              0s │ {                                           │
-          │                                │     "path": "notes.md",                     │
+          │   check                     3s │ {                                           │
+          │   read main.go              0s │     "path": "notes.md",                     │
           │                                │     "content": "# Notes\\n\\nmain prints      │
           │                                │ nothing yet.\\n",                            │
           │                                │     "intent": "Writing down what main does" │
@@ -13,13 +13,28 @@
           │                                │ Wrote notes.md.                             │
           ╰────────────────────────────────┴─────────────────────────────────────── 2s ──╯
 
-=== 2 down chooses the read ===
+=== 2 down chooses the task that ended before it ===
+
+          ╭── Tools ───────────────────────┬─────────────────────────────────────────────╮
+          │ Finished                       │ $ just check                                │
+          │   write notes.md # Notes    2s ├─────────────────────────────────────────────┤
+          │ › check                     3s │ all checks passed                           │
+          │   read main.go              0s │                                             │
+          │                                │                                             │
+          │                                │                                             │
+          │                                │                                             │
+          │                                │                                             │
+          │                                │                                             │
+          │                                │                                             │
+          ╰────────────────────────────────┴─────────────────────────────────────── 3s ──╯
+
+=== 3 down chooses the read that came first ===
 
           ╭── Tools ───────────────────────┬─────────────────────────────────────────────╮
           │ Finished                       │ read main.go                                │
           │   write notes.md # Notes    2s ├─────────────────────────────────────────────┤
-          │ › read main.go              0s │ {                                           │
-          │                                │     "path": "main.go",                      │
+          │   check                     3s │ {                                           │
+          │ › read main.go              0s │     "path": "main.go",                      │
           │                                │     "intent": "Reading the entry point"     │
           │                                │ }                                           │
           │                                │                                             │
@@ -27,18 +42,3 @@
           │                                │ 2                                           │
           │                                │ 3    func main() {}                         │
           ╰────────────────────────────────┴─────────────────────────────────────── 0s ──╯
-
-=== 3 t switches to the tasks ===
-
-          ╭── Tasks ─────────────────────────────────────────────────────────────────────╮
-          │ No tasks.                                                                    │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          │                                                                              │
-          ╰──────────────────────────────────────────────────────────────────────────────╯

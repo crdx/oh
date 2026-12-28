@@ -13,7 +13,6 @@ Commands
   /grants
   /revoke   <target>...
   /tools
-  /tasks
   /subs
   /fork     [-m <model>] [-c <flags>] [-t <tool>]... [--yolo] [--from <session>]
 

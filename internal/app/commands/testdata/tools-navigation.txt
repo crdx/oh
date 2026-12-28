@@ -2,30 +2,81 @@
 
             ╭── Tools ───────────────────────┬─────────────────────────────────────────────────────────────╮
             │ Running                        │ write notes.txt                                             │
-            │ › write notes.txt              ├─────────────────────────────────────────────────────────────┤
-            │                                │ {                                                           │
-            │ Finished                       │     "path": "notes.txt",                                    │
-            │   edit main.go ✗            0s │     "content": "one\ntwo\n"                                 │
-            │   read main.go              2s │ }                                                           │
-            │                                │                                                             │
-            │                                │                                                             │
+            │   docs                         ├─────────────────────────────────────────────────────────────┤
+            │ › write notes.txt              │ {                                                           │
+            │                                │     "path": "notes.txt",                                    │
+            │ Finished                       │     "content": "one\ntwo\n"                                 │
+            │   edit main.go ✗            0s │ }                                                           │
+            │   build                     3s │                                                             │
+            │   read main.go              2s │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
 
-=== down chooses the newest finished call (120 columns) ===
+=== up chooses the running task (120 columns) ===
+
+            ╭── Tools ───────────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ $ just docs                                                 │
+            │ › docs                         ├─────────────────────────────────────────────────────────────┤
+            │   write notes.txt              │ serving the docs                                            │
+            │                                │                                                             │
+            │ Finished                       │                                                             │
+            │   edit main.go ✗            0s │                                                             │
+            │   build                     3s │                                                             │
+            │   read main.go              2s │                                                             │
+            │                                │                                                             │
+            │                                │                                                             │
+            │                                │                                                             │
+            │                                │                                                             │
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────────────╯
+
+=== end chooses the call that finished first (120 columns) ===
+
+            ╭── Tools ───────────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ read main.go                                                │
+            │   docs                         ├─────────────────────────────────────────────────────────────┤
+            │   write notes.txt              │ {                                                           │
+            │                                │     "path": "main.go"                                       │
+            │ Finished                       │ }                                                           │
+            │   edit main.go ✗            0s │                                                             │
+            │   build                     3s │ package main                                                │
+            │ › read main.go              2s │                                                             │
+            │                                │ func main() {}                                              │
+            │                                │                                                             │
+            │                                │                                                             │
+            │                                │                                                             │
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────── 2s ──╯
+
+=== up chooses the task that finished after it (120 columns) ===
+
+            ╭── Tools ───────────────────────┬─────────────────────────────────────────────────────────────╮
+            │ Running                        │ $ just build                                                │
+            │   docs                         ├─────────────────────────────────────────────────────────────┤
+            │   write notes.txt              │ built                                                       │
+            │                                │                                                             │
+            │ Finished                       │                                                             │
+            │   edit main.go ✗            0s │                                                             │
+            │ › build                     3s │                                                             │
+            │   read main.go              2s │                                                             │
+            │                                │                                                             │
+            │                                │                                                             │
+            │                                │                                                             │
+            │                                │                                                             │
+            ╰────────────────────────────────┴─────────────────────────────────────────────────────── 3s ──╯
+
+=== up chooses the call that finished last (120 columns) ===
 
             ╭── Tools ───────────────────────┬─────────────────────────────────────────────────────────────╮
             │ Running                        │ edit main.go                                                │
-            │   write notes.txt              ├─────────────────────────────────────────────────────────────┤
-            │                                │ {                                                           │
-            │ Finished                       │     "path": "main.go",                                      │
-            │ › edit main.go ✗            0s │     "old": "func main() {}",                                │
-            │   read main.go              2s │     "new": "func main() {\n\tprintln(\"<hi>\")\n}"          │
-            │                                │ }                                                           │
-            │                                │                                                             │
+            │   docs                         ├─────────────────────────────────────────────────────────────┤
+            │   write notes.txt              │ {                                                           │
+            │                                │     "path": "main.go",                                      │
+            │ Finished                       │     "old": "func main() {}",                                │
+            │ › edit main.go ✗            0s │     "new": "func main() {\n\tprintln(\"<hi>\")\n}"          │
+            │   build                     3s │ }                                                           │
+            │   read main.go              2s │                                                             │
             │                                │ the old text is not in main.go                              │
             │                                │                                                             │
             │                                │                                                             │
@@ -36,47 +87,13 @@
 
             ╭── Tools ───────────────────────┬─────────────────────────────────────────────────────────────╮
             │ Running                        │ edit main.go                                                │
-            │   write notes.txt              ├─────────────────────────────────────────────────────────────┤
-            │                                │ {                                                           │
-            │ Finished                       │     "path": "main.go",                                      │
-            │ › edit main.go ✗            0s │     "old": "func main() {}",                                │
-            │   read main.go              2s │     "new": "func main() {\n\tprintln(\"<hi>\")\n}"          │
-            │                                │ }                                                           │
-            │                                │                                                             │
-            │                                │ the old text is not in main.go                              │
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            ╰────────────────────────────────┴──────────────────── ✗ 0s ─ the old text is not in main.go ──╯
-
-=== t switches to the tasks (120 columns) ===
-
-            ╭── Tasks ───────────────────────┬─────────────────────────────────────────────────────────────╮
-            │ Finished                       │ $ just build                                                │
-            │ › build                     3s ├─────────────────────────────────────────────────────────────┤
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            ╰────────────────────────────────┴─────────────────────────────────────────────────────── 3s ──╯
-
-=== t switches back to the tools (120 columns) ===
-
-            ╭── Tools ───────────────────────┬─────────────────────────────────────────────────────────────╮
-            │ Running                        │ edit main.go                                                │
-            │   write notes.txt              ├─────────────────────────────────────────────────────────────┤
-            │                                │ {                                                           │
-            │ Finished                       │     "path": "main.go",                                      │
-            │ › edit main.go ✗            0s │     "old": "func main() {}",                                │
-            │   read main.go              2s │     "new": "func main() {\n\tprintln(\"<hi>\")\n}"          │
-            │                                │ }                                                           │
-            │                                │                                                             │
+            │   docs                         ├─────────────────────────────────────────────────────────────┤
+            │   write notes.txt              │ {                                                           │
+            │                                │     "path": "main.go",                                      │
+            │ Finished                       │     "old": "func main() {}",                                │
+            │ › edit main.go ✗            0s │     "new": "func main() {\n\tprintln(\"<hi>\")\n}"          │
+            │   build                     3s │ }                                                           │
+            │   read main.go              2s │                                                             │
             │                                │ the old text is not in main.go                              │
             │                                │                                                             │
             │                                │                                                             │
@@ -87,64 +104,98 @@
 
             ╭── Tools ───────────────────────┬─────────────────────────────────────────────────────────────╮
             │ Running                        │ edit main.go                                                │
-            │   write notes.txt              ├─────────────────────────────────────────────────────────────┤
-            │                                │ {                                                           │
-            │ Finished                       │     "path": "main.go",                                      │
-            │ › edit main.go ✗            0s │     "old": "func main() {}",                                │
-            │   read main.go              2s │     "new": "func main() {\n\tprintln(\"<hi>\")\n}"          │
-            │                                │ }                                                           │
-            │                                │                                                             │
+            │   docs                         ├─────────────────────────────────────────────────────────────┤
+            │   write notes.txt              │ {                                                           │
+            │                                │     "path": "main.go",                                      │
+            │ Finished                       │     "old": "func main() {}",                                │
+            │ › edit main.go ✗            0s │     "new": "func main() {\n\tprintln(\"<hi>\")\n}"          │
+            │   build                     3s │ }                                                           │
+            │   read main.go              2s │                                                             │
             │                                │ the old text is not in main.go                              │
             │                                │                                                             │
             │                                │                                                             │
             │                                │                                                             │
             ╰────────────────────────────────┴──────────────────── ✗ 0s ─ the old text is not in main.go ──╯
 
-=== end chooses the oldest call (120 columns) ===
-
-            ╭── Tools ───────────────────────┬─────────────────────────────────────────────────────────────╮
-            │ Running                        │ read main.go                                                │
-            │   write notes.txt              ├─────────────────────────────────────────────────────────────┤
-            │                                │ {                                                           │
-            │ Finished                       │     "path": "main.go"                                       │
-            │   edit main.go ✗            0s │ }                                                           │
-            │ › read main.go              2s │                                                             │
-            │                                │ package main                                                │
-            │                                │                                                             │
-            │                                │ func main() {}                                              │
-            │                                │                                                             │
-            │                                │                                                             │
-            │                                │                                                             │
-            ╰────────────────────────────────┴─────────────────────────────────────────────────────── 2s ──╯
-
 === open on the running call (60 columns) ===
 
       ╭── Tools ─────────────────────────────────────╮
       │ Running                                      │
+      │   docs                                       │
       │ › write notes.txt                            │
       │                                              │
       │ Finished                                     │
       │   edit main.go ✗                          0s │
+      │   build                                   3s │
       │   read main.go                            2s │
-      │                                              │
-      │                                              │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
       ╰──────────────────────────────────────────────╯
 
-=== down chooses the newest finished call (60 columns) ===
+=== up chooses the running task (60 columns) ===
 
       ╭── Tools ─────────────────────────────────────╮
       │ Running                                      │
+      │ › docs                                       │
+      │   write notes.txt                            │
+      │                                              │
+      │ Finished                                     │
+      │   edit main.go ✗                          0s │
+      │   build                                   3s │
+      │   read main.go                            2s │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      ╰──────────────────────────────────────────────╯
+
+=== end chooses the call that finished first (60 columns) ===
+
+      ╭── Tools ─────────────────────────────────────╮
+      │ Running                                      │
+      │   docs                                       │
+      │   write notes.txt                            │
+      │                                              │
+      │ Finished                                     │
+      │   edit main.go ✗                          0s │
+      │   build                                   3s │
+      │ › read main.go                            2s │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      ╰──────────────────────────────────────── 2s ──╯
+
+=== up chooses the task that finished after it (60 columns) ===
+
+      ╭── Tools ─────────────────────────────────────╮
+      │ Running                                      │
+      │   docs                                       │
+      │   write notes.txt                            │
+      │                                              │
+      │ Finished                                     │
+      │   edit main.go ✗                          0s │
+      │ › build                                   3s │
+      │   read main.go                            2s │
+      │                                              │
+      │                                              │
+      │                                              │
+      │                                              │
+      ╰──────────────────────────────────────── 3s ──╯
+
+=== up chooses the call that finished last (60 columns) ===
+
+      ╭── Tools ─────────────────────────────────────╮
+      │ Running                                      │
+      │   docs                                       │
       │   write notes.txt                            │
       │                                              │
       │ Finished                                     │
       │ › edit main.go ✗                          0s │
+      │   build                                   3s │
       │   read main.go                            2s │
-      │                                              │
-      │                                              │
       │                                              │
       │                                              │
       │                                              │
@@ -168,71 +219,20 @@
       │                                              │
       ╰───── ✗ 0s ─ the old text is not in main.go ──╯
 
-=== t switches to the tasks (60 columns) ===
-
-      ╭── Tasks ─────────────────────────────────────╮
-      │ Finished                                     │
-      │ › build                                   3s │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      ╰──────────────────────────────────────── 3s ──╯
-
-=== t switches back to the tools (60 columns) ===
-
-      ╭── Tools › edit main.go ──────────────────────╮
-      │ edit main.go                                 │
-      ├──────────────────────────────────────────────┤
-      │ {                                            │
-      │     "path": "main.go",                       │
-      │     "old": "func main() {}",                 │
-      │     "new": "func main()                      │
-      │ {\n\tprintln(\"<hi>\")\n}"                   │
-      │ }                                            │
-      │                                              │
-      │ the old text is not in main.go               │
-      │                                              │
-      │                                              │
-      ╰───── ✗ 0s ─ the old text is not in main.go ──╯
-
 === escape returns to the list (60 columns) ===
 
       ╭── Tools ─────────────────────────────────────╮
       │ Running                                      │
+      │   docs                                       │
       │   write notes.txt                            │
       │                                              │
       │ Finished                                     │
       │ › edit main.go ✗                          0s │
+      │   build                                   3s │
       │   read main.go                            2s │
       │                                              │
       │                                              │
       │                                              │
       │                                              │
-      │                                              │
-      │                                              │
       ╰───── ✗ 0s ─ the old text is not in main.go ──╯
-
-=== end chooses the oldest call (60 columns) ===
-
-      ╭── Tools ─────────────────────────────────────╮
-      │ Running                                      │
-      │   write notes.txt                            │
-      │                                              │
-      │ Finished                                     │
-      │   edit main.go ✗                          0s │
-      │ › read main.go                            2s │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      │                                              │
-      ╰──────────────────────────────────────── 2s ──╯
 

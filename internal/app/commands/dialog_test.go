@@ -130,7 +130,7 @@ func TestGoldenDialogPages(t *testing.T) {
 		}
 		return listing
 	})
-	record("/tasks")
+	record("/tools")
 
 	environment.subagents.Progress = func() []SubagentProgress {
 		children := []SubagentProgress{{Name: "calm-wren", State: "running", IsLive: true}}
@@ -215,7 +215,7 @@ func TestGoldenEmptyAndPrintedDialogs(t *testing.T) {
 		fmt.Fprintf(&output, "=== %s ===\n%s\n", command, strings.Join(screen.OnScreen(), "\n"))
 	}
 	empty := newCommandRegistryWithSnippets(t, environment, nil)
-	for _, command := range []string{"/ctx", "/grants", "/tasks", taskOutputLabel + "silent", "/subs", "//help"} {
+	for _, command := range []string{"/ctx", "/grants", "/tools", taskOutputLabel + "silent", "/subs", "//help"} {
 		record(empty, command)
 	}
 	environment.getContextSources = func() ContextSources {
@@ -228,7 +228,7 @@ func TestGoldenEmptyAndPrintedDialogs(t *testing.T) {
 		return []tasks.Snapshot{{ID: "docs", ToolName: "bash", State: tasks.Queued, Invocation: bashInvocation("just docs")}}
 	})
 	populated := newCommandRegistryWithSnippets(t, environment, fixtureSnippets())
-	for _, command := range []string{"/ctx", "/tasks", "//help"} {
+	for _, command := range []string{"/ctx", "/tools", "//help"} {
 		record(populated, command)
 	}
 	golden.Assert(t, "dialog-output.txt", output.String())
@@ -239,7 +239,7 @@ func TestDialogErrorsAndTaskStatusStayInline(t *testing.T) {
 	environment.getInfo = func() (document.Section, error) { return document.Section{}, errors.New("cannot load segments") }
 	registry := newCommandRegistryWithSnippets(t, environment, fixtureSnippets())
 	for _, command := range []string{
-		"/ctx extra", "/help extra", "//help extra", "/info", "/grants other", "/tasks extra",
+		"/ctx extra", "/help extra", "//help extra", "/info", "/grants other", "/tools extra",
 		"/subs all", "/subs other",
 	} {
 		invocation, found := registry.Find(command)

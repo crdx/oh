@@ -17,10 +17,12 @@ import (
 	"crdx.org/oh/internal/app/turn"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/internal/file"
+	"crdx.org/oh/internal/sandbox"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/tasks"
 	"crdx.org/oh/pkg/tool"
 	"crdx.org/oh/pkg/tool/middleware/async"
+	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/read"
 	"crdx.org/oh/pkg/toolbox/write"
 	"crdx.org/oh/pkg/ui/key"
@@ -118,7 +120,7 @@ func TestTheToolsDialogListsForegroundTasksThatDidNotOutliveTheirSession(t *test
 		agent.Event{Kind: agent.ToolCallResultEvent, ID: "call-3", Status: agent.SuccessStatus, Text: "ok", Task: taskName},
 	)
 	if ids := listedCallIDs(self.listToolCalls(isBash)); !slices.Equal(ids, []string{"call-1"}) {
-		t.Errorf("listed %v, want only the foreground call of the earlier run, which /tasks no longer has", ids)
+		t.Errorf("listed %v, want only the foreground call of the earlier run, which no task holds any more", ids)
 	}
 }
 
@@ -141,6 +143,16 @@ func TestTheToolsDialogShowsOnlyThisTurnsUnansweredCallsAsRunning(t *testing.T) 
 	}
 	if calls[1].Result != nil {
 		t.Errorf("the running call has result %+v", calls[1].Result)
+	}
+}
+
+func TestACallThatNeverAnsweredEndsWhenItWasAsked(t *testing.T) {
+	self := testConversation(t, &bytes.Buffer{})
+	askedAt := time.Date(2026, time.March, 18, 12, 0, 0, 0, time.UTC)
+	self.recordedEvents = []agent.Event{{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", RecordedAt: askedAt}}
+	calls := self.listToolCalls(isBash)
+	if len(calls) != 1 || calls[0].Result == nil || !calls[0].Result.RecordedAt.Equal(askedAt) {
+		t.Errorf("listed %+v, want one stopped call that ended at %s", calls, askedAt)
 	}
 }
 
@@ -184,7 +196,7 @@ func TestOnlyACallThatCanRunInTheBackgroundIsATask(t *testing.T) {
 	}
 }
 
-func TestGoldenControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
+func TestGoldenControlTOpensToolsDialog(t *testing.T) {
 	const columns, lines = 100, 14
 	self := dialogShortcutFixture(t)
 	rootHandle, err := os.OpenRoot(t.TempDir())
@@ -194,10 +206,32 @@ func TestGoldenControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
 	t.Cleanup(func() { _ = rootHandle.Close() })
 	root := file.New(rootHandle, func(string) error { return nil })
 	snapshots := file.NewSnapshots()
-	self.agent = agent.New("", quietProvider{}, []tool.Tool{read.New(root, snapshots), write.New(root, snapshots)})
+	self.agent = agent.New("", quietProvider{}, []tool.Tool{
+		read.New(root, snapshots),
+		write.New(root, snapshots),
+		bash.New(
+			root,
+			func(context.Context) (sandbox.Policy, error) { return sandbox.Policy{}, nil },
+			func(context.Context, string, string) (string, func(), error) { return "", func() {}, nil },
+			sandbox.Direct(),
+			true,
+		),
+	})
+	start := time.Date(2026, time.March, 18, 12, 0, 0, 0, time.UTC)
+	manager := tasks.New(t.Context())
+	defer manager.Close()
+	manager.Restore([]tasks.Snapshot{{
+		ID:         "check",
+		ToolName:   "bash",
+		State:      tasks.Done,
+		StartedAt:  start.Add(time.Second),
+		EndedAt:    start.Add(4 * time.Second),
+		Invocation: &tasks.Invocation{Arguments: `{"command":"just check"}`},
+		Output:     "all checks passed\n",
+	}})
 	set, err := commands.New(commands.Options{
 		Workspace: work.At(t.TempDir()),
-		Tasks: buildManagedTasks(t.Context(), tasks.New(t.Context()), self.describeCall, func() []commands.ToolCall {
+		Tasks: buildManagedTasks(t.Context(), manager, self.describeCall, func() []commands.ToolCall {
 			return self.listToolCalls(func(string) bool { return false })
 		}),
 	})
@@ -208,9 +242,9 @@ func TestGoldenControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
 	self.recordedEvents = []agent.Event{
 		{Kind: agent.UserMessageEvent, Text: "tidy main.go"},
 		{Kind: agent.ToolCallRequestEvent, ID: "call-1", Name: "read", Arguments: `{"path":"main.go","intent":"Reading the entry point"}`},
-		{Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "read", Status: agent.SuccessStatus, Took: 40 * time.Millisecond, Text: "1\tpackage main\n2\t\n3\tfunc main() {}\n"},
+		{Kind: agent.ToolCallResultEvent, ID: "call-1", Name: "read", Status: agent.SuccessStatus, Took: 40 * time.Millisecond, Text: "1\tpackage main\n2\t\n3\tfunc main() {}\n", RecordedAt: start.Add(time.Second)},
 		{Kind: agent.ToolCallRequestEvent, ID: "call-2", Name: "write", Arguments: `{"path":"notes.md","content":"# Notes\n\nmain prints nothing yet.\n","intent":"Writing down what main does"}`},
-		{Kind: agent.ToolCallResultEvent, ID: "call-2", Name: "write", Status: agent.SuccessStatus, Took: 1500 * time.Millisecond, Text: "Wrote notes.md."},
+		{Kind: agent.ToolCallResultEvent, ID: "call-2", Name: "write", Status: agent.SuccessStatus, Took: 1500 * time.Millisecond, Text: "Wrote notes.md.", RecordedAt: start.Add(6 * time.Second)},
 	}
 	inputLine, history := self.inputLine, edit.NewHistory("", historyLimit)
 	capture := func() string {
@@ -222,11 +256,11 @@ func TestGoldenControlTOpensTheToolsAndTSwitchesToTheTasks(t *testing.T) {
 	steps = append(steps, capture())
 	self.onKey(inputLine, history, key.Key{Code: key.Down})
 	steps = append(steps, capture())
-	self.onKey(inputLine, history, key.Key{Code: key.Rune, Value: 't'})
+	self.onKey(inputLine, history, key.Key{Code: key.Down})
 	steps = append(steps, capture())
 	compareWithGolden(t, "tools-dialog", ".screen", map[string]func() string{
-		"1 ctrl+t opens on the newest call": func() string { return steps[0] },
-		"2 down chooses the read":           func() string { return steps[1] },
-		"3 t switches to the tasks":         func() string { return steps[2] },
+		"1 ctrl+t opens on the newest call":            func() string { return steps[0] },
+		"2 down chooses the task that ended before it": func() string { return steps[1] },
+		"3 down chooses the read that came first":      func() string { return steps[2] },
 	})
 }

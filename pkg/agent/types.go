@@ -306,6 +306,8 @@ type Event struct {
 	Metrics   *tool.ToolCallMetrics `json:"stats,omitempty"`
 	State     json.RawMessage       `json:"state,omitempty"`
 	Usage     *Usage                `json:"usage,omitempty"`
+
+	RecordedAt time.Time `json:"-"`
 }
 
 type Agent struct {

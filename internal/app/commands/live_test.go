@@ -61,14 +61,15 @@ func TestGoldenLiveTools(t *testing.T) {
 		return ToolCall{Number: number, Request: agent.Event{Name: name, Arguments: fmt.Sprintf(`{"path":%q}`, path)}}
 	}
 	calls := []ToolCall{callOf(1, "read", "main.go"), callOf(3, "write", "notes.txt")}
+	environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot { return nil })
 	environment.tasks.Calls = func() []ToolCall { return calls }
 	checkLiveDialog(t, environment, "/tools", "live-tools",
 		func() {
-			calls[1].Result = &agent.Event{Status: agent.SuccessStatus, Took: 2 * time.Second, Text: "wrote notes.txt"}
+			calls[1].Result = &agent.Event{Status: agent.SuccessStatus, Took: 2 * time.Second, Text: "wrote notes.txt", RecordedAt: toolCallsStart.Add(2 * time.Second)}
 		},
 		func() {
 			refused := callOf(2, "bash", "")
-			refused.Result = &agent.Event{Status: agent.ErrorStatus, Text: "command is required"}
+			refused.Result = &agent.Event{Status: agent.ErrorStatus, Text: "command is required", RecordedAt: toolCallsStart.Add(time.Second)}
 			calls = []ToolCall{calls[0], refused, calls[1], callOf(4, "ls", "src")}
 		},
 		func() { calls = calls[:1] },
@@ -80,7 +81,7 @@ func TestGoldenLiveTasks(t *testing.T) {
 		environment := fixtureEnvironment(t)
 		task := tasks.Snapshot{ID: "docs", State: tasks.Queued, ToolName: "bash", Invocation: bashInvocation("just docs")}
 		environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot { return []tasks.Snapshot{task} })
-		checkLiveDialog(t, environment, "/tasks", "live-tasks",
+		checkLiveDialog(t, environment, "/tools", "live-tasks",
 			func() {
 				task.State = tasks.Running
 				task.StartedAt = time.Now().Add(-2 * time.Second)
@@ -211,7 +212,7 @@ func TestGoldenLiveTasksStayAtTheTopWhenTheLastTaskFinishes(t *testing.T) {
 		listing = append(listing, tasks.Snapshot{ID: name, State: tasks.Running, Invocation: bashInvocation("just check")})
 	}
 	environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot { return listing })
-	checkLiveDialogAfter(t, environment, "/tasks", key.Key{Code: key.Home}, "live-tasks-overflow",
+	checkLiveDialogAfter(t, environment, "/tools", key.Key{Code: key.Home}, "live-tasks-overflow",
 		func() { listing[4].State = tasks.Done },
 		func() { listing[4].State = tasks.Running },
 	)
@@ -281,7 +282,7 @@ func TestGoldenColourlessActivityStates(t *testing.T) {
 				{Name: "calm-hen", State: "stopped", Model: "Nova"},
 			}
 		}
-		for _, command := range []string{"/tasks", "/subs"} {
+		for _, command := range []string{"/tools", "/subs"} {
 			content := openDialog(t, environment, newCommandRegistry(t, environment), command)
 			fmt.Fprintln(&output, drawListing(content))
 		}
@@ -300,7 +301,7 @@ func TestGoldenNewlyFinishedTasksAppearFirst(t *testing.T) {
 			{ID: "fourth", State: tasks.Failed, StartedAt: start, EndedAt: start.Add(4 * time.Second), Failure: "exit status 1", Invocation: bashInvocation("just test")},
 		}
 		environment.tasks = withListing(environment.tasks, func() []tasks.Snapshot { return listing })
-		checkLiveDialog(t, environment, "/tasks", "task-finish-order",
+		checkLiveDialog(t, environment, "/tools", "task-finish-order",
 			func() {
 				listing[0].State = tasks.Done
 				listing[0].EndedAt = time.Now()
