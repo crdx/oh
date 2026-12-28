@@ -1,0 +1,121 @@
+--- allow ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+ Deny  [Allow]  Allow once
+--- allow once ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+ Deny  [Allow]  Allow once
+--- allow once ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+ Deny   Allow  [Allow once]
+--- deny ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+ Deny  [Allow]  Allow once
+--- deny ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+[Deny]  Allow   Allow once
+--- round to deny ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+ Deny  [Allow]  Allow once
+--- round to deny ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+ Deny   Allow  [Allow once]
+--- round to deny ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+[Deny]  Allow   Allow once
+--- escape ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+ Deny  [Allow]  Allow once
+--- interrupt ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
++ grant.host = ["example.com"]
+
+ Deny  [Allow]  Allow once
+--- scroll ---
+This project has the following configuration defined in oh.toml:
+
+⋮ 9 more lines
++ tool.step10.command = "./step.sh 10"
++ tool.step11.command = "./step.sh 11"
++ tool.step12.command = "./step.sh 12"
+
+ Deny  [Allow]  Allow once
+--- scroll ---
+This project has the following configuration defined in oh.toml:
+
+⋮ 8 more lines
++ tool.step9.command = "./step.sh 9"
++ tool.step10.command = "./step.sh 10"
+⋮ 2 more lines
+
+ Deny  [Allow]  Allow once
+--- scroll ---
+This project has the following configuration defined in oh.toml:
+
+⋮ 7 more lines
++ tool.step8.command = "./step.sh 8"
++ tool.step9.command = "./step.sh 9"
+⋮ 3 more lines
+
+ Deny  [Allow]  Allow once
+--- scroll ---
+This project has the following configuration defined in oh.toml:
+
+⋮ 8 more lines
++ tool.step9.command = "./step.sh 9"
++ tool.step10.command = "./step.sh 10"
+⋮ 2 more lines
+
+ Deny  [Allow]  Allow once
+--- widen ---
+This project has the
+following configuration
+defined in oh.toml:
+
++ grant.read =
+      ["~/notes"]
+
+[Allow] ←/→
+--- widen ---
+This project has the following configuration defined in oh.toml:
+
++ grant.read = ["~/notes"]
+
+ Deny  [Allow]  Allow once

@@ -316,6 +316,7 @@ golden:
     done
 
     generate_goldens \
+        ./internal/app/approval \
         ./internal/app/cli \
         ./internal/app/commands \
         ./internal/app/demo \

@@ -41,12 +41,18 @@ func OpenSized(tb testing.TB, columns int, rows int) (*os.File, *os.File) {
 	tb.Helper()
 
 	controller, terminal := Open(tb)
+	Resize(tb, terminal, columns, rows)
+
+	return controller, terminal
+}
+
+func Resize(tb testing.TB, terminal *os.File, columns int, rows int) {
+	tb.Helper()
+
 	size := &unix.Winsize{Row: uint16(rows), Col: uint16(columns)} //nolint:gosec // a test names a size a terminal can have
 	if err := unix.IoctlSetWinsize(int(terminal.Fd()), unix.TIOCSWINSZ, size); err != nil {
 		tb.Fatal(err)
 	}
-
-	return controller, terminal
 }
 
 type Transcript struct {
