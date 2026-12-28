@@ -13,6 +13,7 @@ import (
 	"crdx.org/oh/internal/util"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/tool/protocol"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -137,7 +138,7 @@ func hasSeveralLines(value string) bool {
 }
 
 func drawField(labelStyle style.Style, field protocol.Field, editor *edit.Input, columns int, roots link.Roots) ([]string, int) {
-	label := width.Elide(strutil.Flatten(field.Name), max(columns/2, 1)) + ":"
+	label := fit.Cut(max(columns/2, 1), strutil.Flatten(field.Name)) + ":"
 	if hasSeveralLines(field.Value) {
 		heading := []string{labelStyle(label), ""}
 		lines, caretRow := drawValue(field.Value, editor, max(columns, 1), roots)
@@ -196,6 +197,10 @@ func (self *Control) drawChoices(columns int) string {
 	if style.MeasureWidth(choices) <= columns {
 		return choices
 	}
-	return width.Elide(labels[slices.Index(options, self.cursor)], max(columns-style.MeasureWidth(choiceNavigationHint), 1)) +
-		width.Elide(style.Subtle(choiceNavigationHint), max(columns-1, 0))
+	return fit.Line(
+		columns,
+		"",
+		fit.Part{Text: labels[slices.Index(options, self.cursor)], Least: 1, Yields: 1, IsEssential: true},
+		fit.Part{Text: style.Subtle(choiceNavigationHint), Least: 1},
+	)
 }

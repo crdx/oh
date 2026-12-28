@@ -28,6 +28,7 @@ import (
 	"crdx.org/oh/internal/app/taskrecord"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/app/work"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -145,7 +146,7 @@ func RenderRetry(event agent.Event) string {
 	notice := parts.After(fmt.Sprintf(tr.RetryError, event.Attempt))
 
 	if event.Arguments != "" {
-		notice += ": " + width.Elide(strutil.Flatten(event.Arguments), retryArgumentsCells)
+		notice += ": " + fit.Cut(retryArgumentsCells, strutil.Flatten(event.Arguments))
 	}
 
 	if event.Took > retryWaitShownAbove {

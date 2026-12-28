@@ -18,9 +18,9 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
-	"crdx.org/oh/pkg/ui/width"
 )
 
 const (
@@ -646,7 +646,7 @@ func (self *state) render() string {
 	output.WriteString(homeCursor)
 	output.WriteString(self.renderPromptLine(room))
 	output.WriteString(eraseLine + "\r\n")
-	output.WriteString(style.Column(Clip(self.list.RenderColumnHeader(room), room)))
+	output.WriteString(style.Column(self.list.RenderColumnHeader(room)))
 	output.WriteString(eraseLine + "\r\n")
 
 	for at := self.offset; at < self.offset+rows; at++ {
@@ -698,18 +698,18 @@ func (self *state) renderRemovalLine(room int) (string, bool) {
 	switch {
 	case self.removalState.isWorking:
 		frame := spinner.Activity.GetFrame(self.removalState.spinnerAt)
-		return style.Change(Clip(frame+" "+self.removalState.work.Progress, room)), true
+		return fit.Cut(room, style.Change(frame+" "+self.removalState.work.Progress)), true
 	case self.removalState.index >= 0:
-		return style.Change(Clip(self.removalState.work.Prompt, room)), true
+		return fit.Cut(room, style.Change(self.removalState.work.Prompt)), true
 	case self.removalState.failure != "":
-		return style.Failure(Clip(self.removalState.failure, room)), true
+		return fit.Cut(room, style.Failure(self.removalState.failure)), true
 	}
 
 	return "", false
 }
 
 func (self *state) renderFilterLine(room int) string {
-	return style.Subtle(Clip(tr.MenuFilterPrompt, room)) + style.Answer(Clip(self.query, max(room-width.Of(tr.MenuFilterPrompt), 0)))
+	return fit.Cut(room, style.Subtle(tr.MenuFilterPrompt)+style.Answer(self.query))
 }
 
 func (self *state) renderShortcutLine(room int) string {
@@ -724,12 +724,7 @@ func (self *state) renderShortcutLine(room int) string {
 	}
 	help := renderKeyboardHelp(shortcuts)
 
-	gap := room - width.Of(filter) - width.Of(help)
-	if help == "" || gap < minimumGap {
-		return Clip(filter, room)
-	}
-
-	return filter + strings.Repeat(" ", gap) + help
+	return fit.Ends(room, strings.Repeat(" ", minimumGap), filter, help)
 }
 
 func renderKeyboardHelp(shortcuts []Shortcut) string {
@@ -747,10 +742,6 @@ func RenderMark(isChosen bool) string {
 	}
 
 	return " "
-}
-
-func Clip(text string, room int) string {
-	return width.Elide(text, room)
 }
 
 func (self *state) measureSize() (int, int) {

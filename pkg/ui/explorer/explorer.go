@@ -4,6 +4,7 @@ import (
 	"strings"
 	"time"
 
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/scrollbar"
@@ -144,7 +145,7 @@ func (self *View) Draw(columns int, lines int) []string {
 	self.joints = overlay.Joints{}
 	self.drawnColumns = columns
 	if self.pane == nil {
-		return []string{width.Elide(style.Subtle(self.options.Empty), columns)}
+		return []string{fit.Cut(columns, style.Subtle(self.options.Empty))}
 	}
 	if !isSideBySide(columns) {
 		if self.isReading {
@@ -286,7 +287,7 @@ func (self *View) renderListRows(columns int, chosenKey string) ([]string, int, 
 			}
 			groupStart = len(rows)
 			if item.Heading != "" {
-				rows = append(rows, elide(style.Info(item.Heading), columns))
+				rows = append(rows, fit.Cut(columns, style.Info(item.Heading)))
 			}
 		}
 		start := len(rows)
@@ -307,32 +308,19 @@ func (self *View) renderItemRow(item Item, isChosen bool, columns int) string {
 		marker = chosenMarker
 	}
 	label := marker + item.Label
-	mark := ""
-	if item.Mark != "" {
-		mark = " " + item.Mark
-	}
-	if columns > 0 && item.Status != "" {
-		room := columns - width.Of(item.Status) - statusGap - width.Of(mark)
-		label = width.Elide(label, max(width.Of(marker)+1, room))
-	}
 	if isChosen && !self.isReading {
-		label = style.ChosenRow.ForceOver(label) + mark
+		label = style.ChosenRow.ForceOver(label)
 	} else {
-		label = style.Normal.ForceOver(label) + mark
+		label = style.Normal.ForceOver(label)
 	}
-	if item.Status == "" {
-		return elide(label, columns)
+	mark := fit.Part{Fills: true}
+	if item.Mark != "" {
+		mark.Text = " " + item.Mark
 	}
-	gap := strings.Repeat(" ", statusGap)
-	if columns > 0 {
-		gap = strings.Repeat(" ", max(statusGap, columns-width.Of(label)-width.Of(item.Status)))
+	status := fit.Part{Yields: 1}
+	if item.Status != "" {
+		status.Text = strings.Repeat(" ", statusGap) + item.Status
+		status.Least = statusGap + 1
 	}
-	return elide(label+gap+item.Status, columns)
-}
-
-func elide(text string, columns int) string {
-	if columns <= 0 {
-		return text
-	}
-	return width.Elide(text, columns)
+	return fit.Line(columns, "", fit.Part{Text: label, Least: width.Of(marker) + 1, Yields: 2, IsEssential: true}, mark, status)
 }

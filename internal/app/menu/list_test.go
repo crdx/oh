@@ -14,6 +14,7 @@ import (
 
 	"crdx.org/oh/internal/app/paste"
 	"crdx.org/oh/internal/app/tr"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
 )
@@ -32,10 +33,10 @@ func (self *fakeList) IsChoosable(index int) bool {
 
 func (self *fakeList) GetText(index int) string { return self.rows[index] }
 
-func (self *fakeList) RenderColumnHeader(room int) string { return Clip("  Agent  Title", room) }
+func (self *fakeList) RenderColumnHeader(room int) string { return fit.Cut(room, "  Agent  Title") }
 
 func (self *fakeList) RenderRow(index int, isChosen bool, room int) string {
-	return Clip(RenderMark(isChosen)+" "+self.rows[index], room)
+	return fit.Cut(room, RenderMark(isChosen)+" "+self.rows[index])
 }
 
 func (self *fakeList) Adjust(index int, direction int) {
@@ -81,12 +82,6 @@ func rowsNamed(names ...string) *fakeList {
 
 func defaultState() *state {
 	return listState(rowsNamed("first", "second", "third"), 0)
-}
-
-func TestClipReturnsNothingWhenThereAreNoColumns(t *testing.T) {
-	if got := Clip("session", 0); got != "" {
-		t.Errorf("expected no text in no columns, got %q", got)
-	}
 }
 
 func TestEveryWayOfAbandoningTheChoice(t *testing.T) {
@@ -1246,7 +1241,7 @@ func TestAHintWithNoRoomForItsMarkIsStillDrawn(t *testing.T) {
 
 	self.apply(key.Key{Code: key.Enter})
 
-	if got, want := self.renderPreviewHint(4), style.Success(Clip(runningPreviewHint, 4)); got != want {
+	if got, want := self.renderPreviewHint(4), fit.Cut(4, style.Success(runningPreviewHint)); got != want {
 		t.Errorf("got the hint %q, want %q", got, want)
 	}
 }

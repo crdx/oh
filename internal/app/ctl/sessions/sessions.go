@@ -22,9 +22,9 @@ import (
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/table"
-	"crdx.org/oh/pkg/ui/width"
 
 	"crdx.org/oh/internal/app/sessions"
+	"crdx.org/oh/pkg/ui/fit"
 )
 
 const Usage = `oh --ctl sessions — list or delete sessions
@@ -253,7 +253,7 @@ func writeTable(listings []Listing, writer io.Writer) error {
 		rows = append(rows, []string{
 			listing.Status,
 			listing.Name,
-			width.Elide(strutil.OrDash(listing.Title), titleColumn),
+			fit.Cut(titleColumn, strutil.OrDash(listing.Title)),
 			strconv.Itoa(listing.Messages),
 			picker.FormatSize(listing.Bytes),
 			util.FormatCoarseDuration(listing.TouchedAt.Sub(listing.StartedAt)),

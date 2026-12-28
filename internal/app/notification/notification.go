@@ -11,6 +11,7 @@ import (
 	"crdx.org/oh/internal/app/approval"
 	"crdx.org/oh/internal/app/work"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/width"
 )
 
@@ -153,5 +154,5 @@ func formatDetailLine(detail string) string {
 		line += " " + width.Ellipsis
 	}
 
-	return width.Elide(line, detailWidth)
+	return fit.Cut(detailWidth, line)
 }

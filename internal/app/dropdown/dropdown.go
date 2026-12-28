@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
@@ -130,7 +131,7 @@ func (self *Dropdown) RenderRows(columns int, budget int) []string {
 	height := min(self.height, max(budget, 1))
 	rows := make([]string, 0, height)
 	if len(self.options) == 0 {
-		rows = append(rows, style.Dim.Over(width.Elide(markerIndent+self.placeholder, columns)))
+		rows = append(rows, fit.Cut(columns, style.Dim.Over(markerIndent+self.placeholder)))
 	}
 
 	visibleRows := self.countVisibleOptionRows(height)
@@ -143,7 +144,7 @@ func (self *Dropdown) RenderRows(columns int, budget int) []string {
 	}
 
 	if note := self.formatHiddenNote(offset, end); note != "" && len(rows) < height {
-		rows = append(rows, style.Dim.Over(width.Elide(markerIndent+note, columns)))
+		rows = append(rows, fit.Cut(columns, style.Dim.Over(markerIndent+note)))
 	}
 
 	for len(rows) < height {
@@ -154,17 +155,20 @@ func (self *Dropdown) RenderRows(columns int, budget int) []string {
 }
 
 func (self *Dropdown) renderRow(option Option, isSelected bool, labelWidth int, columns int) string {
-	label := self.elide(option.Label, columns-width.Of(marker))
+	label := option.Label
+	if self.elision == ElideStart {
+		label = fit.CutStart(columns-width.Of(marker), label)
+	}
+	gap := max(labelWidth-width.Of(label), 0) + width.Of(detailIndent)
 	row := style.Normal(markerIndent + label)
 	if isSelected {
 		row = style.ChosenRow(marker + label)
 	}
-	gap := max(labelWidth-width.Of(label), 0) + width.Of(detailIndent)
-	if room := columns - width.Of(row) - gap; option.Detail != "" && room > 0 {
-		row += style.Dim(strings.Repeat(" ", gap) + width.Elide(option.Detail, room))
+	detail := fit.Part{Yields: 1, Least: gap + 1}
+	if option.Detail != "" {
+		detail.Text = style.Dim(strings.Repeat(" ", gap) + option.Detail)
 	}
-
-	return width.Elide(row, columns)
+	return fit.Line(columns, "", fit.Part{Text: row, Least: 1, IsEssential: true}, detail)
 }
 
 func (self *Dropdown) measureLabelWidth() int {
@@ -206,14 +210,6 @@ func (self *Dropdown) countVisibleOptionRows(height int) int {
 	}
 
 	return height
-}
-
-func (self *Dropdown) elide(option string, cells int) string {
-	if self.elision == ElideStart {
-		return width.ElideStart(option, cells)
-	}
-
-	return width.Elide(option, cells)
 }
 
 func (self *Dropdown) formatHiddenNote(offset int, end int) string {

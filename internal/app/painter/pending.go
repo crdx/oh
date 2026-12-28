@@ -14,6 +14,7 @@ import (
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
 	"crdx.org/oh/pkg/strutil"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -86,11 +87,11 @@ func RenderQueue(
 	rows := make([]string, 0, len(notices)+len(messages))
 	for _, notice := range notices {
 		summary := summariseQueuedMessage(notice, shouldRenderHyperlinks, roots)
-		rows = append(rows, style.Subtle.Over(width.Elide(unsentMark+" "+summary, columns)))
+		rows = append(rows, fit.Cut(columns, style.Subtle.Over(unsentMark+" "+summary)))
 	}
 	for _, message := range messages {
 		summary := summariseQueuedMessage(message, shouldRenderHyperlinks, roots)
-		rows = append(rows, width.Elide(unsentMark+" "+summary, columns))
+		rows = append(rows, fit.Cut(columns, unsentMark+" "+summary))
 	}
 
 	hint := sendHint

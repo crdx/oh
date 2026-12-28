@@ -20,12 +20,7 @@ var hostCommandStopHint = fmt.Sprintf(tr.StopHint, "esc")
 
 func RenderHostCommand(command string, latestLine string, elapsedTime time.Duration, timeLimit time.Duration, columns int) []string {
 	line := dynamic.RenderRunningLine(buildHostCommandLabel(command), elapsedTime, timeLimit, columns)
-	rows := []string{fit.Line(
-		columns,
-		" ",
-		fit.Part{Text: line, Least: 1, IsEssential: true, Fills: true},
-		fit.Part{Text: style.Subtle(hostCommandStopHint), Yields: 1},
-	)}
+	rows := []string{fit.Ends(columns, " ", line, style.Subtle(hostCommandStopHint))}
 	if latestLine == "" || columns <= width.Of(hostCommandOutputIndent) {
 		return rows
 	}

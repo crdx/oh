@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/overlay"
 	"crdx.org/oh/pkg/ui/scrollbar"
@@ -166,8 +167,7 @@ func (self *View) drawPins(hasBar bool) []string {
 	}
 	rows := make([]string, 0, len(self.pinnedRows)+1)
 	for _, row := range self.pinnedRows {
-		text := width.Elide(row, self.columns)
-		rows = append(rows, text+strings.Repeat(" ", max(0, ruleColumns-width.Of(text))))
+		rows = append(rows, fit.Pad(ruleColumns, fit.Cut(self.columns, row)))
 	}
 	return append(rows, style.Border(strings.Repeat(pinnedRule, ruleColumns)))
 }
@@ -232,9 +232,9 @@ func (self *View) renderBodyRow(index int, hasBar bool) string {
 		if bar != " " && bar != "" {
 			room--
 		}
-		text = width.Elide(self.rows[row], room)
+		text = fit.Cut(room, self.rows[row])
 	}
-	return text + strings.Repeat(" ", max(0, self.columns-width.Of(text))) + bar
+	return fit.Pad(self.columns, text) + bar
 }
 
 func (self *View) getLastOffset() int {

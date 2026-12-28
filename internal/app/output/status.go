@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"encoding/base64"
 
-	"crdx.org/oh/pkg/ui/width"
+	"crdx.org/oh/pkg/ui/fit"
 )
 
 const (
@@ -26,7 +26,7 @@ var (
 )
 
 func BuildBlockedStatus(question string) Status {
-	message := base64.StdEncoding.EncodeToString([]byte(width.Elide(question, messageColumns)))
+	message := base64.StdEncoding.EncodeToString([]byte(fit.Cut(messageColumns, question)))
 
 	return Status{report: "state=blocked:kind=permission:app=oh:msg=" + message, isBusy: true}
 }

@@ -8,6 +8,7 @@ import (
 	"crdx.org/oh/internal/app/painter"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -113,10 +114,7 @@ func (self *State) Render(columns int, now time.Time) []string {
 			if !self.message.HasOwnStyle {
 				line = painter.ChooseNoticeStyle(self.message.Status).Over(line)
 			}
-			if columns > 0 {
-				line = width.Elide(line, columns)
-			}
-			lines[i] = line
+			lines[i] = fit.Cut(columns, line)
 		}
 
 		return lines

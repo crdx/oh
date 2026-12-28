@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -346,11 +347,7 @@ func countNotices(visibleRows width.Window) int {
 
 func (self *Screen) formatHiddenRowsNotice(hiddenLines int) string {
 	notice := fmt.Sprintf("%s %d more %s", width.VerticalEllipsis, hiddenLines, chooseLineNoun(hiddenLines))
-	if self.columns > 0 {
-		notice = width.Elide(notice, self.columns)
-	}
-
-	return style.Rule(notice)
+	return fit.Cut(self.columns, style.Rule(notice))
 }
 
 func (self *Screen) formatHiddenBlocksNotice(blocks int, lines int) string {
@@ -363,11 +360,7 @@ func (self *Screen) formatHiddenBlocksNotice(blocks int, lines int) string {
 		noun = "block"
 	}
 	notice := fmt.Sprintf("%s %d more %s · %d %s", width.VerticalEllipsis, blocks, noun, lines, chooseLineNoun(lines))
-	if self.columns > 0 {
-		notice = width.Elide(notice, self.columns)
-	}
-
-	return style.Rule(notice)
+	return fit.Cut(self.columns, style.Rule(notice))
 }
 
 func chooseLineNoun(count int) string {

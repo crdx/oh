@@ -12,8 +12,8 @@ import (
 	"crdx.org/oh/internal/app/metrics"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/agent"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/key"
-	"crdx.org/oh/pkg/ui/width"
 )
 
 const undoHintPadding = 2
@@ -174,7 +174,7 @@ func (self *App) refuseUndo(blocker string) {
 
 func (self *App) formatUndoHint(columns int) string {
 	if self.undo.refusal != "" {
-		return width.Elide(self.undo.refusal, max(columns-undoHintPadding, 0))
+		return fit.Cut(max(columns-undoHintPadding, 1), self.undo.refusal)
 	}
 	if self.undo.isPending {
 		return tr.UndoProgress

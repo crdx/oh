@@ -4,6 +4,7 @@ import (
 	"slices"
 	"time"
 
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/width"
 )
@@ -37,7 +38,7 @@ func (self Content) Draw(columns int, lines int) []string {
 		rows = append(rows[:lines-1], width.VerticalEllipsis)
 	}
 	for index, row := range rows {
-		rows[index] = width.Elide(row, max(1, columns-RightPadding))
+		rows[index] = fit.Cut(max(1, columns-RightPadding), row)
 	}
 	return rows
 }

@@ -8,9 +8,9 @@ import (
 	"crdx.org/oh/internal/app/input"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
-	"crdx.org/oh/pkg/ui/width"
 )
 
 const (
@@ -168,7 +168,7 @@ func (self *state) drawPreview(room int, height int) string {
 
 	for at := self.preview.offset; at < self.preview.offset+rows; at++ {
 		if at < len(self.preview.rows) && self.preview.rows[at] != "" {
-			output.WriteString(Clip(self.preview.rows[at], room))
+			output.WriteString(fit.Cut(room, self.preview.rows[at]))
 			output.WriteString(ansi.Reset)
 		}
 		output.WriteString(eraseLine)
@@ -177,12 +177,12 @@ func (self *state) drawPreview(room int, height int) string {
 
 	output.WriteString(eraseLine + "\r\n")
 
-	inputHint := style.PreviewRunningHint(Clip(previewRunningInputHint, room))
+	inputHint := fit.Cut(room, style.PreviewRunningHint(previewRunningInputHint))
 	if self.preview.unavailableMessage != "" {
-		inputHint = style.PreviewRunningHint(Clip(self.preview.unavailableMessage, room))
+		inputHint = fit.Cut(room, style.PreviewRunningHint(self.preview.unavailableMessage))
 	}
 	if self.preview.isOpenable {
-		inputHint = style.PreviewLoadHint(Clip(previewLoadInputHint, room))
+		inputHint = fit.Cut(room, style.PreviewLoadHint(previewLoadInputHint))
 	}
 	inputRows, _, _ := input.Block{
 		Input: edit.Frame{Rows: []string{inputHint}},
@@ -205,37 +205,28 @@ func (self *state) renderPreviewHint(room int) string {
 		return line
 	}
 	if self.preview.isOpenable {
-		return style.Subtle(Clip(openablePreviewHint, room))
+		return fit.Cut(room, style.Subtle(openablePreviewHint))
 	}
 
 	hint := runningPreviewHint
 	if self.preview.unavailableLabel != "" {
 		hint = self.preview.unavailableLabel + previewKeysHint
 	}
-	mark, rest, isMarked := strings.Cut(Clip(hint, room), " ")
 	paint := style.Success
 	if self.preview.unavailableLabel != "" {
 		paint = style.Info
 	}
-	if !isMarked {
-		return paint(mark)
-	}
-
-	return paint(mark) + style.Subtle(" "+rest)
+	mark, rest, _ := strings.Cut(hint, " ")
+	return fit.Cut(room, paint(mark)+style.Subtle(" "+rest))
 }
 
 func (self *state) renderPreviewTitle(room int) string {
 	if self.preview.failure != "" {
-		return style.Failure(Clip(self.preview.failure, room))
+		return fit.Cut(room, style.Failure(self.preview.failure))
 	}
 
-	position := self.formatPreviewPosition()
-	gap := room - width.Of(self.preview.title) - width.Of(position)
-	if position == "" || gap < minimumGap {
-		return style.Prompt(Clip(self.preview.title, room))
-	}
-
-	return style.Prompt(self.preview.title) + strings.Repeat(" ", gap) + style.Subtle(position)
+	gap := strings.Repeat(" ", minimumGap)
+	return fit.Ends(room, gap, style.Prompt(self.preview.title), style.Subtle(self.formatPreviewPosition()))
 }
 
 func (self *state) formatPreviewPosition() string {

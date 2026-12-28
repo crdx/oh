@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/fit"
 	"crdx.org/oh/pkg/ui/key"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
@@ -137,7 +138,7 @@ func (self *Dialog) RenderBox(boxColumns int, boxLines int) []string {
 		content := self.content.Draw(interior, bodyLines)
 		rows := make([]string, bodyLines)
 		for index := range rows {
-			rows[index] = fit(getRow(content, index), boxColumns)
+			rows[index] = fit.Pad(boxColumns, getRow(content, index))
 		}
 		return rows
 	}
@@ -183,13 +184,13 @@ func (self *Dialog) RenderBox(boxColumns int, boxLines int) []string {
 				right = style.Border("┤")
 			}
 		}
-		rows = append(rows, left+padding+fit(getRow(content, index), interior)+right)
+		rows = append(rows, left+padding+fit.Pad(interior, getRow(content, index))+right)
 	}
 	if hasRule {
 		rows = append(rows, style.Border("├"+renderRule(borderWidth, 0, lineJoints, "┴")+"┤"))
 	}
 	for _, row := range footer {
-		rows = append(rows, side+" "+fit(row, interior)+side)
+		rows = append(rows, side+" "+fit.Pad(interior, row)+side)
 	}
 	return append(rows, bottom)
 }
@@ -216,11 +217,6 @@ func getRow(rows []string, index int) string {
 	return ""
 }
 
-func fit(row string, columns int) string {
-	row = width.Elide(row, columns)
-	return row + strings.Repeat(" ", max(0, columns-width.Of(row)))
-}
-
 func renderBorders(title string, progress string, status string, columns int, topJoints []int, bottomJoints []int) (string, string) {
 	room := columns - labelPadding - ruleEdge
 	bottom := style.Border("╰" + renderRule(columns, 0, bottomJoints, "┴") + "╯")
@@ -228,11 +224,17 @@ func renderBorders(title string, progress string, status string, columns int, to
 		return style.Border("╭" + renderRule(columns, 0, topJoints, "┬") + "╮"), bottom
 	}
 	edge := strings.Repeat("─", ruleEdge)
-	progressColumns := width.Of(progress) + labelPadding
-	if progress == "" || progressColumns >= room {
-		progress, progressColumns = "", 0
+	labels := fit.Share(
+		room,
+		labelPadding,
+		fit.Part{Text: style.Accent(title), Least: 1, Yields: 1, IsEssential: true},
+		fit.Part{Text: progress},
+	)
+	title, progress = labels[0], labels[1]
+	progressColumns := 0
+	if progress != "" {
+		progressColumns = width.Of(progress) + labelPadding
 	}
-	title = width.Elide(style.Accent(title), room-progressColumns)
 	left := style.Border("╭"+edge) + " " + title + " "
 	start := labelPadding + width.Of(title)
 	tail := columns - start - progressColumns
@@ -241,7 +243,6 @@ func renderBorders(title string, progress string, status string, columns int, to
 		top = left + style.Border(renderRule(tail, start, topJoints, "┬")) + " " + progress + " " + style.Border(edge+"╮")
 	}
 	if status != "" {
-		status = width.Elide(status, room)
 		lead := columns - labelPadding - width.Of(status)
 		bottom = style.Border("╰"+renderRule(lead, 0, bottomJoints, "┴")) + " " + status + " " + style.Border(edge+"╯")
 	}

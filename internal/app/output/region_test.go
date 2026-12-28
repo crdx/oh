@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"crdx.org/oh/pkg/ui/ansi"
+	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
 
@@ -401,6 +402,17 @@ func TestTheCursorComesBackWhenTheInputIsTakenAgain(t *testing.T) {
 
 	if got := screenOutput.String(); !strings.HasSuffix(got, showCursor+endFrame) {
 		t.Errorf("expected the cursor back once the input is taken again, got %q", got)
+	}
+}
+
+func TestAHiddenRowsNoticeIsCutToTheScreen(t *testing.T) {
+	screen, _ := region()
+	screen.columns = 10
+
+	for _, notice := range []string{screen.formatHiddenRowsNotice(3), screen.formatHiddenBlocksNotice(3, 20)} {
+		if got := style.Strip(notice); width.Of(got) != screen.columns || !strings.HasSuffix(got, width.Ellipsis) {
+			t.Errorf("got %q, want it cut to %d columns", got, screen.columns)
+		}
 	}
 }
 
