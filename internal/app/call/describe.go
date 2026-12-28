@@ -158,8 +158,3 @@ func getLabel(rendering tool.CallRendering, fallbackName string) Label {
 		ShowOutput: rendering.ShowOutput,
 	}
 }
-
-func GetToolMark(kind string) (string, style.Style) {
-	name, nameStyle, _ := style.ResolveToolCallAppearance(kind, "")
-	return name, nameStyle
-}

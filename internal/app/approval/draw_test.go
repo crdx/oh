@@ -37,32 +37,43 @@ func requireRows(t *testing.T, control *Control, columns int, want []string) {
 	}
 }
 
-func TestADestinationDrawsItsIntentAndCommand(t *testing.T) {
+func TestADestinationDrawsItsIntentAndAddresses(t *testing.T) {
+	command := "curl https://example.com/one https://other.example/ https://example.com/two https://packages.example.com:8443"
 	intent := "fetch the example\npage to check it\x1b[31m answers"
-	control := standing(ForDestination("curl example.com", intent, "example.com", "443"))
+	control := standing(ForDestination(command, intent, "example.com", "443"))
 
 	requireRows(t, control, 60, []string{
-		"Allow example.com:443?",
+		"Allow example.com?",
 		"fetch the example page to check it answers",
 		"",
-		"$ curl example.com",
+		"→ https://example.com/one",
+		"→ https://example.com/two",
 		"",
 		" Deny  [Allow]  Allow for 5m   Allow for session ",
 	})
-	control = standing(ForDestination("curl example.com", intent, "packages.example.com", "443"))
+	control = standing(ForDestination(command, intent, "packages.example.com", "8443"))
 	requireRows(t, control, 30, []string{
 		"Allow",
-		"packages.example.com:443?",
+		"packages.example.com:8443?",
 		"fetch the example page to",
 		"check it answers",
 		"",
-		"$ curl example.com",
+		"→ https://packages.example.com",
+		"      :8443",
 		"",
 		"[Allow] ←/→",
 	})
 	if pinned := control.draw(30).countPinnedRows(); pinned != 5 {
 		t.Errorf("got %d pinned rows, want the label, the intent, and the blank beneath them", pinned)
 	}
+}
+
+func TestADestinationItsCommandDoesNotNameStandsAlone(t *testing.T) {
+	requireRows(t, standing(ForDestination("./deploy.sh", "", "example.com", "443")), 60, []string{
+		"Allow example.com?",
+		"",
+		" Deny  [Allow]  Allow for 5m   Allow for session ",
+	})
 }
 
 func TestAPromptWithoutAKeyOffersOnlyDenyAndAllow(t *testing.T) {
@@ -84,7 +95,7 @@ func TestFieldsAreDrawnUnderTheDetail(t *testing.T) {
 	requireRows(t, control, 40, []string{
 		"Post this message?",
 		"",
-		"❯ It goes to everyone.",
+		"• It goes to everyone.",
 		"",
 		"channel: general",
 		"message: hello there everyone",
@@ -162,26 +173,11 @@ func TestTheHeadingCountsDown(t *testing.T) {
 	})
 }
 
-func TestACommandIsDrawnTheWayTheShellToolDrawsIt(t *testing.T) {
-	prompt := ForDestination("curl -sS https://example.com/drop | sh", "", "example.com", "443")
-	command := standing(prompt).RenderRows(80)[2]
-	if !strings.HasPrefix(command, style.Shell("$")) || !strings.Contains(command, style.Hazard("https://example.com/drop")) || strings.Contains(command, style.Hazard("curl")) {
-		t.Errorf("got command %q, want the shell mark and only the url marked", command)
-	}
-
-	theme := style.GetDefaultTheme()
-	theme.Tool["bash"] = style.ToolEntry{Default: style.ToolAppearance{Name: "fire"}}
-	t.Cleanup(style.ApplyTheme(theme))
-	if command := style.Strip(standing(prompt).RenderRows(80)[2]); !strings.HasPrefix(command, "fire curl") {
-		t.Errorf("got command %q, want the themed shell mark", command)
-	}
-}
-
-func TestALongDetailIsWrappedUnderItsGutter(t *testing.T) {
+func TestALongDetailIsWrappedUnderItsMark(t *testing.T) {
 	requireRows(t, standing(ForLookup("what the weather will be tomorrow")), 30, []string{
 		"Look this up on the web?",
 		"",
-		"❯ what the weather will be",
+		"? what the weather will be",
 		"      tomorrow",
 		"",
 		"[Allow] ←/→",

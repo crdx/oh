@@ -6,20 +6,16 @@ import (
 	"strings"
 	"time"
 
-	"crdx.org/oh/internal/app/call"
 	"crdx.org/oh/internal/app/edit"
-	"crdx.org/oh/internal/app/markdown"
 	"crdx.org/oh/internal/app/output"
 	"crdx.org/oh/internal/app/tr"
 	"crdx.org/oh/internal/util"
-	"crdx.org/oh/pkg/bashlayout"
 	"crdx.org/oh/pkg/strutil"
 	"crdx.org/oh/pkg/ui/style"
 	"crdx.org/oh/pkg/ui/width"
 )
 
 const (
-	detailGutter         = "❯"
 	choiceGap            = " "
 	choiceNavigationHint = " ←/→"
 )
@@ -89,7 +85,7 @@ func (self *Control) draw(columns int) drawing {
 	picture := drawing{
 		label:   drawLabel(prompt.Label, columns),
 		intent:  drawIntent(prompt.Intent, columns),
-		body:    drawDetail(prompt.Detail, prompt.Language, columns),
+		body:    prompt.kind.draw(prompt.Detail, columns),
 		choices: self.drawChoices(columns),
 	}
 	if len(picture.body) > 0 && len(prompt.Fields) > 0 {
@@ -128,21 +124,6 @@ func drawIntent(intent string, columns int) []string {
 		return nil
 	}
 	return width.Wrap(intent, columns)
-}
-
-func drawDetail(detail string, language string, columns int) []string {
-	if detail == "" {
-		return nil
-	}
-
-	mark, markStyle := call.GetToolMark(language)
-	if mark == "" {
-		mark, markStyle = detailGutter, style.Subject
-	}
-	if language == shellLanguage {
-		detail = markdown.HighlightURLs(strings.Join(bashlayout.LayOutLines(detail, columns-style.MeasureWidth(mark)-1), "\n"))
-	}
-	return call.RenderGutterRows(markStyle(mark), strings.Split(detail, "\n"), max(columns, 1))
 }
 
 func drawField(labelStyle style.Style, name string, value string, editor *edit.Input, columns int) ([]string, int) {

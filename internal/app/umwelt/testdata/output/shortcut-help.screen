@@ -97,9 +97,9 @@
           ╰──────────────────────────────────────────────────────────────────────────────╯
 === approval / 70 columns ===
 ──────────────────────────── denies in 5m ────────────────────────────
-Allow example.com:443?
+Allow example.com?
        ╭── Keyboard ──────────────────────────────────────────╮
-❯ https│ General                                             █│
+→ https│ General                                             █│
        │   ^/ or ^?           Toggle this reference          █│
  Deny  │   ^L                 Repaint the conversation       █│
 ───────│   ^,                 Cycle the view                 █│───────

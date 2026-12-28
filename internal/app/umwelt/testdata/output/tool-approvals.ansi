@@ -2,7 +2,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -15,7 +15,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -76,7 +76,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -90,7 +90,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -106,7 +106,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -120,7 +120,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -182,7 +182,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -195,7 +195,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -226,7 +226,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -240,7 +240,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -254,7 +254,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -267,7 +267,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -280,7 +280,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r
@@ -293,7 +293,7 @@
 \e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=Q29tbWl0IHRoZXNlIGZpbGVzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m─────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m─────────────\e[0m\r
 \e[38;2;207;173;0mCommit these files?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m main.go\e[K\r
+\e[38;2;192;128;80m•\e[0m main.go\e[K\r
   tool.go\e[K\r
 \e[K\r
 \e[38;2;150;152;150mbranch:\e[0m main\e[K\r

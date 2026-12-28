@@ -1,64 +1,64 @@
 === 100 columns with choice "Allow for 5m" ===
-\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb206NDQzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
-\e[38;2;207;173;0mAllow example.com:443?\e[0m\e[K\r
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
+\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m https://example.com\e[K\r
+\e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
 \e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;192;128;80m[Allow for 5m]\e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
 \e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l
 === 100 columns with choice "Allow for session" ===
-\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb206NDQzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
-\e[38;2;207;173;0mAllow example.com:443?\e[0m\e[K\r
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
+\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m https://example.com\e[K\r
+\e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
 \e[38;2;150;152;150m Deny \e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;192;128;80m[Allow for session]\e[0m\e[K\r
 \e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l
 === 100 columns with choice "Allow" ===
-\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb206NDQzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
-\e[38;2;207;173;0mAllow example.com:443?\e[0m\e[K\r
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
+\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m https://example.com\e[K\r
+\e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
 \e[38;2;150;152;150m Deny \e[0m \e[38;2;192;128;80m[Allow]\e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
 \e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l
 === 100 columns with choice "Deny" ===
-\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb206NDQzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
-\e[38;2;207;173;0mAllow example.com:443?\e[0m\e[K\r
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m───────────────────────────────────────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m───────────────────────────────────────────\e[0m\r
+\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m https://example.com\e[K\r
+\e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Deny]\e[0m \e[38;2;150;152;150m Allow \e[0m \e[38;2;150;152;150m Allow for 5m \e[0m \e[38;2;150;152;150m Allow for session \e[0m\e[K\r
 \e[38;2;207;173;0m────────────────────────────────────────────────────────────────────────────────────────────────────\e[0m\e[1A\r\e[?2026l
 === 30 columns with choice "Allow for 5m" ===
-\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb206NDQzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m────────\e[0m\r
-\e[38;2;207;173;0mAllow example.com:443?\e[0m\e[K\r
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m────────\e[0m\r
+\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m https://example.com\e[K\r
+\e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Allow for 5m]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
 \e[38;2;207;173;0m──────────────────────────────\e[0m\e[1A\r\e[?2026l
 === 30 columns with choice "Allow for session" ===
-\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb206NDQzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m────────\e[0m\r
-\e[38;2;207;173;0mAllow example.com:443?\e[0m\e[K\r
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m────────\e[0m\r
+\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m https://example.com\e[K\r
+\e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Allow for session]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
 \e[38;2;207;173;0m──────────────────────────────\e[0m\e[1A\r\e[?2026l
 === 30 columns with choice "Allow" ===
-\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb206NDQzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m────────\e[0m\r
-\e[38;2;207;173;0mAllow example.com:443?\e[0m\e[K\r
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m────────\e[0m\r
+\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m https://example.com\e[K\r
+\e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Allow]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
 \e[38;2;207;173;0m──────────────────────────────\e[0m\e[1A\r\e[?2026l
 === 30 columns with choice "Deny" ===
-\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb206NDQzPw==\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m────────\e[0m\r
-\e[38;2;207;173;0mAllow example.com:443?\e[0m\e[K\r
+\e]9;4;3\e\\\e]7501;state=blocked:kind=permission:app=oh:msg=QWxsb3cgZXhhbXBsZS5jb20/\e\\\e[?2026h\e[?25l\e[?7l\r\e[38;2;207;173;0m────────\e[0m \e[38;2;150;152;150mdenies in 5m\e[0m \e[38;2;207;173;0m────────\e[0m\r
+\e[38;2;207;173;0mAllow example.com?\e[0m\e[K\r
 \e[K\r
-\e[38;2;192;128;80m❯\e[0m https://example.com\e[K\r
+\e[38;2;192;128;80m→\e[0m https://example.com\e[K\r
 \e[K\r
 \e[38;2;192;128;80m[Deny]\e[0m\e[38;2;150;152;150m ←/→\e[0m\e[K\r
 \e[38;2;207;173;0m──────────────────────────────\e[0m\e[1A\r\e[?2026l

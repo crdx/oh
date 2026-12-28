@@ -4,7 +4,7 @@
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -15,12 +15,12 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -30,7 +30,7 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -41,12 +41,12 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -57,7 +57,7 @@ $ curl example.com
 
 Writing it.
 Running command $ sleep 60 ✦· 5s
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -69,7 +69,7 @@ Running command $ curl example.com ✦· 5s
 
 Writing it.
 Running command $ sleep 60 ✦· 5s
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -81,12 +81,12 @@ Running command $ curl example.com ✦· 5s
 
 Writing it.
 Running command $ sleep 60 ✦·
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ $ curl example.com
 
 Writing it.
 Running command $ sleep 60 ✦· 5s
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -109,12 +109,12 @@ Running command $ curl example.com ✦· 5s
 
 Writing it.
 Running command $ sleep 60 ✦·
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -125,12 +125,12 @@ $ curl example.com
 
 Writing it.
 Running command $ sleep 60 ✦·
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -140,7 +140,7 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -151,12 +151,12 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -166,7 +166,7 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -177,12 +177,12 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -192,7 +192,7 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -203,15 +203,15 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world many times over, so the greeting is impossible to miss, and
 check every line of it reads the same before anything runs it, since a script nobody has read is not
 one anybody should run with the network
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -222,7 +222,7 @@ $ curl example.com
 
 Writing it.
 Running command $ sleep 60 ✦· 5s
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -234,13 +234,13 @@ Running command $ curl example.com ✦· 5s
 
 Writing it.
 Running command $ sleep 60 ✦·
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -250,7 +250,7 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -261,13 +261,13 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 greet the world
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -277,7 +277,7 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -288,7 +288,7 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -299,13 +299,13 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -315,7 +315,7 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -326,13 +326,13 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -342,13 +342,13 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -358,7 +358,7 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -369,7 +369,7 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦· 5s
+Running command $ curl https://example.com/ ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -380,12 +380,12 @@ Running command $ curl example.com ✦· 5s
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -395,12 +395,12 @@ $ curl example.com
 
 
 Writing it.
-Running command $ curl example.com ✦·
+Running command $ curl https://example.com/ ✦·
 
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ curl example.com
+→ https://example.com/
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -410,7 +410,7 @@ $ curl example.com
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -421,15 +421,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -439,7 +439,7 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -450,15 +450,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -469,7 +469,7 @@ Allow example.com:443?
 
 Writing it.
 Running command $ sleep 60 ✦· 5s
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -481,7 +481,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 Writing it.
 Running command $ sleep 60 ✦· 5s
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -492,15 +492,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -511,7 +511,7 @@ Allow example.com:443?
 
 Writing it.
 Running command $ sleep 60 ✦· 5s
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -522,15 +522,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -541,7 +541,7 @@ Allow example.com:443?
 
 Writing it.
 Running command $ sleep 60 ✦· 5s
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -552,15 +552,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -570,15 +570,15 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -588,7 +588,7 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -599,15 +599,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -617,7 +617,7 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -628,15 +628,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -646,7 +646,7 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -657,15 +657,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
 ⋮ 3 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-⋮ 32 more lines
+→ https://example.com/page/4
+→ https://example.com/page/5
+→ https://example.com/page/6
+⋮ 30 more lines
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -675,7 +675,7 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -686,15 +686,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ cat > script.py << 'EOF'
-  print('hello')
-  print('hello')
-  print('hello')
-⋮ 34 more lines
+→ https://example.com/page/1
+→ https://example.com/page/2
+→ https://example.com/page/3
+→ https://example.com/page/4
+⋮ 32 more lines
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -704,7 +704,7 @@ $ cat > script.py << 'EOF'
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -715,7 +715,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -726,14 +726,14 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 33 more lines
-  print('hello')
-  print('hello')
-  print('hello')
+⋮ 31 more lines
+→ https://example.com/page/32
+→ https://example.com/page/33
+→ https://example.com/page/34
 ⋮ 2 more lines
 
  Deny   Allow  [Allow for 5m]  Allow for session
@@ -744,14 +744,14 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 31 more lines
-  print('hello')
-  print('hello')
-  print('hello')
+⋮ 29 more lines
+→ https://example.com/page/30
+→ https://example.com/page/31
+→ https://example.com/page/32
 ⋮ 4 more lines
 
  Deny  [Allow]  Allow for 5m   Allow for session
@@ -762,7 +762,7 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -773,15 +773,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-$ cat > script.py << 'EOF'
-  print('hello')
-  print('hello')
-  print('hello')
-⋮ 34 more lines
+→ https://example.com/page/1
+→ https://example.com/page/2
+→ https://example.com/page/3
+→ https://example.com/page/4
+⋮ 32 more lines
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -791,7 +791,7 @@ $ cat > script.py << 'EOF'
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -802,15 +802,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -820,7 +820,7 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -831,15 +831,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-⋮ 35 more lines
-  print('hello')
-  print('hello')
-  EOF
+⋮ 33 more lines
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -849,7 +849,7 @@ write a script that greets the world
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -860,15 +860,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-$ cat > script.py << 'EOF'
-  print('hello')
-  print('hello')
-⋮ 35 more lines
+→ https://example.com/page/1
+→ https://example.com/page/2
+→ https://example.com/page/3
+⋮ 33 more lines
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -878,7 +878,7 @@ $ cat > script.py << 'EOF'
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -889,14 +889,14 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-⋮ 32 more lines
-  print('hello')
-  print('hello')
+⋮ 30 more lines
+→ https://example.com/page/31
+→ https://example.com/page/32
 ⋮ 4 more lines
 
  Deny  [Allow]  Allow for 5m   Allow for session
@@ -907,7 +907,7 @@ write a script that greets the world
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -918,7 +918,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -929,15 +929,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-⋮ 35 more lines
-  print('hello')
-  print('hello')
-  EOF
+⋮ 33 more lines
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -947,7 +947,7 @@ write a script that greets the world
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -958,15 +958,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-⋮ 35 more lines
-  print('hello')
-  print('hello')
-  EOF
+⋮ 33 more lines
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -976,7 +976,7 @@ write a script that greets the world
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -987,15 +987,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-⋮ 35 more lines
-  print('hello')
-  print('hello')
-  EOF
+⋮ 33 more lines
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1005,15 +1005,15 @@ write a script that greets the world
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 write a script that greets the world
 
-⋮ 35 more lines
-  print('hello')
-  print('hello')
-  EOF
+⋮ 33 more lines
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1023,7 +1023,7 @@ write a script that greets the world
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1034,7 +1034,7 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦· 5s
+Running command $ python3 - <<'EOF' 38L ✦· 5s
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1045,15 +1045,15 @@ Running command $ cat > script.py <<'EOF' 38L ✦· 5s
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1063,15 +1063,15 @@ Allow example.com:443?
 
 
 Writing it.
-Running command $ cat > script.py <<'EOF' 38L ✦·
+Running command $ python3 - <<'EOF' 38L ✦·
 ───────────────────────────────────────── denies in 4m 20s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 34 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 32 more lines
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -1,16 +1,16 @@
 === counting once the person is idle ===
 ─────────────────────────────────────────── denies in 4m ───────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-❯ some page
+→ some page
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === paused while the person is active ===
 ────────────────────────────────────── denies in 5m (paused) ───────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-❯ some page
+→ some page
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────

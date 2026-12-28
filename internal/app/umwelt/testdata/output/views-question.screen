@@ -3,25 +3,25 @@
  run them
 
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-⋮ 22 more lines
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  print('hello')
-  EOF
+⋮ 20 more lines
+→ https://example.com/page/21
+→ https://example.com/page/22
+→ https://example.com/page/23
+→ https://example.com/page/24
+→ https://example.com/page/25
+→ https://example.com/page/26
+→ https://example.com/page/27
+→ https://example.com/page/28
+→ https://example.com/page/29
+→ https://example.com/page/30
+→ https://example.com/page/31
+→ https://example.com/page/32
+→ https://example.com/page/33
+→ https://example.com/page/34
+→ https://example.com/page/35
+→ https://example.com/page/36
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────

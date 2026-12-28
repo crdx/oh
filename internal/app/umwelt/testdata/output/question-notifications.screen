@@ -1,10 +1,10 @@
 === announced then left again ===
 ───────────────────────────────────────── denies in 4m 45s ─────────────────────────────────────────
-Fetch this page?
+Allow news.example.com?
 
-❯ https://example.com/news
+→ https://news.example.com/
 
- Deny  [Allow]
+ Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === answered once announced ===
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -16,27 +16,27 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === arriving focused then left ===
 ───────────────────────────────────────── denies in 4m 43s ─────────────────────────────────────────
-Fetch this page?
+Allow news.example.com?
 
-❯ https://example.com/news
+→ https://news.example.com/
 
- Deny  [Allow]
+ Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === arriving unfocused ===
 ───────────────────────────────────────── denies in 4m 49s ─────────────────────────────────────────
-Fetch this page?
+Allow news.example.com?
 
-❯ https://example.com/news
+→ https://news.example.com/
 
- Deny  [Allow]
+ Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === focus returning within the grace ===
 ───────────────────────────────────────── denies in 4m 46s ─────────────────────────────────────────
-Fetch this page?
+Allow news.example.com?
 
-❯ https://example.com/news
+→ https://news.example.com/
 
- Deny  [Allow]
+ Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === lapsing within the grace ===
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -44,17 +44,17 @@ Fetch this page?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === next question arriving in focus ===
 ───────────────────────────────────────── denies in 4m 45s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-❯ curl -sI https://example.com
+→ https://example.com
 
- Deny  [Allow]
+ Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === next question arriving while away ===
 ───────────────────────────────────────── denies in 4m 45s ─────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-❯ curl -sI https://example.com
+→ https://example.com
 
- Deny  [Allow]
+ Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────

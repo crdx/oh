@@ -11,42 +11,45 @@ import (
 	"crdx.org/oh/pkg/tool/protocol"
 )
 
-const shellLanguage = "bash"
-
 type Prompt struct {
-	Key      string
-	Label    string
-	Intent   string
-	Detail   string
-	Language string
-	Fields   []protocol.Field
-	Denial   string
+	Key    string
+	Label  string
+	Intent string
+	Detail string
+	Fields []protocol.Field
+	Denial string
+
+	kind    detailKind
 }
 
 func ForLookup(query string) Prompt {
-	return Prompt{Key: formatToolKey("lookup"), Label: tr.LookupQuestion, Detail: query}
+	return Prompt{Key: formatToolKey("lookup"), Label: tr.LookupQuestion, Detail: query, kind: queryDetail}
 }
 
 func ForFetch(address string, host string, port string) Prompt {
 	prompt := forDestination(host, port)
-	prompt.Detail = address
+	prompt.Detail = strutil.MakePrintable(address)
 	return prompt
 }
 
 func ForDestination(command string, intent string, host string, port string) Prompt {
 	prompt := forDestination(host, port)
 	prompt.Intent = intent
-	prompt.Detail = command
-	prompt.Language = shellLanguage
+	prompt.Detail = strutil.MakeLinesPrintable(strings.Join(findAddresses(command, host, port), "\n"))
 	return prompt
 }
 
 func forDestination(host string, port string) Prompt {
 	destination := net.JoinHostPort(host, port)
+	name := destination
+	if port == defaultPorts["https"] {
+		name = host
+	}
 	return Prompt{
 		Key:    "proxy:" + destination,
-		Label:  fmt.Sprintf(tr.DestinationQuestion, destination),
+		Label:  fmt.Sprintf(tr.DestinationQuestion, name),
 		Denial: denied + " " + destination,
+		kind:   addressDetail,
 	}
 }
 

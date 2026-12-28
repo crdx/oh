@@ -1,64 +1,64 @@
 === 100 columns with choice "Allow for 5m" ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-❯ https://example.com
+→ https://example.com
 
  Deny   Allow  [Allow for 5m]  Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 100 columns with choice "Allow for session" ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-❯ https://example.com
+→ https://example.com
 
  Deny   Allow   Allow for 5m  [Allow for session]
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 100 columns with choice "Allow" ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-❯ https://example.com
+→ https://example.com
 
  Deny  [Allow]  Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 100 columns with choice "Deny" ===
 ─────────────────────────────────────────── denies in 5m ───────────────────────────────────────────
-Allow example.com:443?
+Allow example.com?
 
-❯ https://example.com
+→ https://example.com
 
 [Deny]  Allow   Allow for 5m   Allow for session
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 === 30 columns with choice "Allow for 5m" ===
 ──────── denies in 5m ────────
-Allow example.com:443?
+Allow example.com?
 
-❯ https://example.com
+→ https://example.com
 
 [Allow for 5m] ←/→
 ──────────────────────────────
 === 30 columns with choice "Allow for session" ===
 ──────── denies in 5m ────────
-Allow example.com:443?
+Allow example.com?
 
-❯ https://example.com
+→ https://example.com
 
 [Allow for session] ←/→
 ──────────────────────────────
 === 30 columns with choice "Allow" ===
 ──────── denies in 5m ────────
-Allow example.com:443?
+Allow example.com?
 
-❯ https://example.com
+→ https://example.com
 
 [Allow] ←/→
 ──────────────────────────────
 === 30 columns with choice "Deny" ===
 ──────── denies in 5m ────────
-Allow example.com:443?
+Allow example.com?
 
-❯ https://example.com
+→ https://example.com
 
 [Deny] ←/→
 ──────────────────────────────

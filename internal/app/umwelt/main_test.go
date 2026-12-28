@@ -145,6 +145,7 @@ import (
 	"crdx.org/oh/pkg/tool/command"
 	"crdx.org/oh/pkg/tool/middleware/async"
 	"crdx.org/oh/pkg/tool/middleware/truncate"
+	"crdx.org/oh/pkg/tool/protocol"
 	"crdx.org/oh/pkg/toolbox"
 	"crdx.org/oh/pkg/toolbox/bash"
 	"crdx.org/oh/pkg/toolbox/fetch"
@@ -824,14 +825,15 @@ var questionNotificationScenarios = map[string]questionNotificationScenario{
 }
 
 const (
-	notifiedFetchLabel        = "Fetch this page?"
-	notifiedFetchAddress      = "https://example.com/news"
-	notifiedCurlLabel         = "Allow example.com:443?"
-	notifiedCurlCommand       = "curl -sI https://example.com"
 	notificationEscapeOpening = "\x1b]99;;"
 	notificationEscapeClosing = "\x1b\\"
 	notificationWithdrawal    = ":p=close;"
 	stableNotificationName    = "QUESTIONNOTIFICATIONNUMBER"
+)
+
+var (
+	notifiedFetch = approval.ForFetch("https://news.example.com/", "news.example.com", "443")
+	notifiedCurl  = approval.ForDestination("curl -sI https://example.com", "", "example.com", "443")
 )
 
 var notificationIdentifier = regexp.MustCompile(`\x1b\]99;i=[A-Z2-7]{26}:p=close;`)
@@ -948,13 +950,13 @@ func (self *questionNotificationRig) answer() {
 	})
 }
 
-func (self *questionNotificationRig) ask(label string, detail string) (func(), <-chan error) {
+func (self *questionNotificationRig) ask(prompt approval.Prompt) (func(), <-chan error) {
 	questionContext, cancel := context.WithDeadline(self.t.Context(), self.startedAt.Add(permission.DefaultApprovalTimeout))
 	self.t.Cleanup(cancel)
 
 	result := make(chan error, 1)
 	go func() {
-		result <- self.broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, approval.Prompt{Label: label, Detail: detail})
+		result <- self.broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, prompt)
 	}()
 	<-self.broker.GetChanges()
 
@@ -964,8 +966,8 @@ func (self *questionNotificationRig) ask(label string, detail string) (func(), <
 func (self *questionNotificationRig) arrive() (func(), <-chan error) {
 	var cancel func()
 	var result <-chan error
-	self.step("question arrives: "+notifiedFetchLabel, func() {
-		cancel, result = self.ask(notifiedFetchLabel, notifiedFetchAddress)
+	self.step("question arrives: "+notifiedFetch.Label, func() {
+		cancel, result = self.ask(notifiedFetch)
 		self.app.onApprovalChange()
 	})
 
@@ -973,8 +975,8 @@ func (self *questionNotificationRig) arrive() (func(), <-chan error) {
 }
 
 func (self *questionNotificationRig) queue() {
-	self.step("question queued: "+notifiedCurlLabel, func() {
-		self.ask(notifiedCurlLabel, notifiedCurlCommand)
+	self.step("question queued: "+notifiedCurl.Label, func() {
+		self.ask(notifiedCurl)
 		self.app.onApprovalChange()
 	})
 }
@@ -1274,7 +1276,10 @@ func TestACallIsNotTimedWhileItsQuestionStands(t *testing.T) {
 	})
 }
 
-const questionLines = 12
+const (
+	questionLines        = 12
+	shortQuestionCommand = "curl https://example.com/"
+)
 
 type questionOverCall struct {
 	command               string
@@ -1299,7 +1304,11 @@ const (
 )
 
 func tallQuestionCommand() string {
-	return "cat > script.py <<'EOF'\n" + strings.Repeat("print('hello')\n", 3*questionLines) + "EOF"
+	var script strings.Builder
+	for i := range 3 * questionLines {
+		fmt.Fprintf(&script, "get('https://example.com/page/%d')\n", i+1)
+	}
+	return "python3 - <<'EOF'\n" + script.String() + "EOF"
 }
 
 func repeatKey(code key.Code, count int) []key.Key {
@@ -1410,19 +1419,19 @@ func drawQuestionOverCall(t *testing.T, scene questionOverCall) drawnQuestionOve
 
 func TestGoldenAQuestionOverARunningCallDrawsEveryVisibleState(t *testing.T) {
 	scenes := map[string]questionOverCall{
-		"a short question":                                                     {command: "curl example.com"},
-		"a short question asked before its call":                               {command: "curl example.com", isAskedFirst: true},
-		"a short question redrawn while it stands":                             {command: "curl example.com", isRedrawn: true},
+		"a short question":                                                     {command: shortQuestionCommand},
+		"a short question asked before its call":                               {command: shortQuestionCommand, isAskedFirst: true},
+		"a short question redrawn while it stands":                             {command: shortQuestionCommand, isRedrawn: true},
 		"a tall question":                                                      {command: tallQuestionCommand()},
 		"a tall question asked before its call":                                {command: tallQuestionCommand(), isAskedFirst: true},
 		"a tall question redrawn while it stands":                              {command: tallQuestionCommand(), isRedrawn: true},
 		"a tall question asked before its call and redrawn":                    {command: tallQuestionCommand(), isAskedFirst: true, isRedrawn: true},
-		"a short question asked before its call and redrawn":                   {command: "curl example.com", isAskedFirst: true, isRedrawn: true},
-		"a short question, its call redrawn once answered":                     {command: "curl example.com", isRedrawnWhileRunning: true},
+		"a short question asked before its call and redrawn":                   {command: shortQuestionCommand, isAskedFirst: true, isRedrawn: true},
+		"a short question, its call redrawn once answered":                     {command: shortQuestionCommand, isRedrawnWhileRunning: true},
 		"a tall question, its call redrawn once answered":                      {command: tallQuestionCommand(), isRedrawnWhileRunning: true},
-		"a short question beside another call":                                 {command: "curl example.com", hasNeighbour: true},
-		"a short question beside another call, asked before its call":          {command: "curl example.com", hasNeighbour: true, isAskedFirst: true},
-		"a short question beside another call, redrawn":                        {command: "curl example.com", hasNeighbour: true, isRedrawn: true},
+		"a short question beside another call":                                 {command: shortQuestionCommand, hasNeighbour: true},
+		"a short question beside another call, asked before its call":          {command: shortQuestionCommand, hasNeighbour: true, isAskedFirst: true},
+		"a short question beside another call, redrawn":                        {command: shortQuestionCommand, hasNeighbour: true, isRedrawn: true},
 		"a tall question beside another call":                                  {command: tallQuestionCommand(), hasNeighbour: true},
 		"a tall question beside another call, asked before its call":           {command: tallQuestionCommand(), hasNeighbour: true, isAskedFirst: true},
 		"a tall question beside another call, redrawn":                         {command: tallQuestionCommand(), hasNeighbour: true, isRedrawn: true},
@@ -1432,13 +1441,13 @@ func TestGoldenAQuestionOverARunningCallDrawsEveryVisibleState(t *testing.T) {
 		"a tall question scrolled to its top and back down":                    {command: tallQuestionCommand(), keypresses: slices.Concat(repeatKey(key.Up, 50), repeatKey(key.Down, 2))},
 		"a tall question scrolled past its bottom":                             {command: tallQuestionCommand(), keypresses: slices.Concat(repeatKey(key.Up, 2), repeatKey(key.Down, 5))},
 		"a tall question scrolled up, its option moved":                        {command: tallQuestionCommand(), keypresses: []key.Key{{Code: key.Up}, {Code: key.Right}}},
-		"a short question with an intent":                                      {command: "curl example.com", intent: questionIntent},
-		"a short question with an intent, asked before its call":               {command: "curl example.com", intent: questionIntent, isAskedFirst: true},
-		"a short question with an intent, redrawn":                             {command: "curl example.com", intent: questionIntent, isRedrawn: true},
-		"a short question with an intent beside another call":                  {command: "curl example.com", intent: questionIntent, hasNeighbour: true},
-		"a short question with a long intent":                                  {command: "curl example.com", intent: longQuestionIntent},
-		"a short question with an intent of control characters":                {command: "curl example.com", intent: "\x1b[31mgreet\n\tthe\x07   world\x1b[0m"},
-		"a short question with a blank intent":                                 {command: "curl example.com", intent: " \n\t "},
+		"a short question with an intent":                                      {command: shortQuestionCommand, intent: questionIntent},
+		"a short question with an intent, asked before its call":               {command: shortQuestionCommand, intent: questionIntent, isAskedFirst: true},
+		"a short question with an intent, redrawn":                             {command: shortQuestionCommand, intent: questionIntent, isRedrawn: true},
+		"a short question with an intent beside another call":                  {command: shortQuestionCommand, intent: questionIntent, hasNeighbour: true},
+		"a short question with a long intent":                                  {command: shortQuestionCommand, intent: longQuestionIntent},
+		"a short question with an intent of control characters":                {command: shortQuestionCommand, intent: "\x1b[31mgreet\n\tthe\x07   world\x1b[0m"},
+		"a short question with a blank intent":                                 {command: shortQuestionCommand, intent: " \n\t "},
 		"a tall question with an intent":                                       {command: tallQuestionCommand(), intent: questionIntent},
 		"a tall question with an intent, asked before its call":                {command: tallQuestionCommand(), intent: questionIntent, isAskedFirst: true},
 		"a tall question with an intent, redrawn":                              {command: tallQuestionCommand(), intent: questionIntent, isRedrawn: true},
@@ -1472,7 +1481,7 @@ func TestGoldenAQuestionOverARunningCallDrawsEveryVisibleState(t *testing.T) {
 
 	for name, scene := range scenes {
 		plain := "a short question"
-		if scene.command != "curl example.com" {
+		if scene.command != shortQuestionCommand {
 			plain = "a tall question"
 		}
 		if scene.hasNeighbour {
@@ -10307,11 +10316,7 @@ func replayAfterAQuestion(t *testing.T, entries []replayEntry) string {
 		time.Sleep(revealAndSomeFrames)
 		synctest.Wait()
 
-		result := standApproval(t, rig.chat, approval.Prompt{
-			Label:    "Allow example.com:443?",
-			Detail:   "grep prompt *.go",
-			Language: "bash",
-		})
+		result := standApproval(t, rig.chat, approval.ForDestination("curl https://example.com/", "", "example.com", "443"))
 		rig.chat.currentTurn.painter.DrawEvent(agent.Event{
 			Kind:    agent.ToolCallRequestEvent,
 			ID:      "call-during-question",
@@ -13100,13 +13105,9 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 	case feedbackChainedApproval, feedbackHeredocApproval:
 		command := "cd /tmp && curl -sS https://example.com/a/long/path | jq -r .name && rm -rf build || echo failed"
 		if scenario == feedbackHeredocApproval {
-			command = "cat <<EOF > /tmp/note.txt\n  keep every word\nEOF"
+			command = "python3 - <<'EOF'\nget('https://example.com/one')\nget('https://example.com/two')\nEOF"
 		}
-		standApproval(t, self, approval.Prompt{
-			Label:    "Allow example.com:443?",
-			Detail:   command,
-			Language: "bash",
-		})
+		standApproval(t, self, approval.ForDestination(command, "", "example.com", "443"))
 		self.stopClock()
 		self.show(inputLine)
 	case feedbackNetworkApproval:
@@ -13116,12 +13117,9 @@ func feedbackStream(t *testing.T, scenario feedbackScenario) string {
 		questionContext, cancelQuestion := context.WithDeadline(t.Context(), self.getNow().Add(time.Minute))
 		defer cancelQuestion()
 		go func() {
-			_ = broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, approval.Prompt{
-				Label:    "Allow example.com:443?",
-				Intent:   "Checking what the status endpoint reports",
-				Detail:   "curl https://example.com/status",
-				Language: "bash",
-			})
+			_ = broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, approval.ForDestination(
+				"curl https://example.com/status", "Checking what the status endpoint reports", "example.com", "443",
+			))
 		}()
 		<-broker.GetChanges()
 		self.approvals.Broker = broker
@@ -13190,7 +13188,7 @@ func typedForFeedback(scenario feedbackScenario) string {
 		feedbackConcurrentApproval:      "waiting for approvals",
 		feedbackChainedApproval:         "fetch and tidy up",
 		feedbackTallApproval:            "tidy the tree",
-		feedbackHeredocApproval:         "write the note",
+		feedbackHeredocApproval:         "fetch both pages",
 		feedbackApprovalDuringACall:     "check what that endpoint says",
 		feedbackDeclaredToolApproval:    "leave me a note about the host",
 	}[scenario]
@@ -13199,11 +13197,9 @@ func typedForFeedback(scenario feedbackScenario) string {
 func showDeclaredToolApproval(t *testing.T, self *App, inputLine *edit.Input) {
 	t.Helper()
 
-	standApproval(t, self, approval.Prompt{
-		Label:    "Run the note tool?",
-		Detail:   "/opt/toolbox/notes.py --action add --text 'the toolbox works' --tag oh --tag test",
-		Language: "bash",
-	})
+	standApproval(t, self, approval.ForTool("note", protocol.Approval{
+		Text: "/opt/toolbox/notes.py --action add --text 'the toolbox works' --tag oh --tag test",
+	}))
 	self.stopClock()
 	self.show(inputLine)
 }
@@ -13218,17 +13214,13 @@ func drawApprovalTallerThanTheTerminal(
 
 	steps := make([]string, 0, 12)
 	for step := range 12 {
-		steps = append(steps, fmt.Sprintf("rm -rf build/step-%02d && make step-%02d", step, step))
+		steps = append(steps, fmt.Sprintf("curl -O https://example.com/step-%02d", step))
 	}
 	command := strings.Join(steps, " && ")
 
 	self.screen.DrawLine("the conversation this question stands over")
 
-	standApproval(t, self, approval.Prompt{
-		Label:    "Allow example.com:443?",
-		Detail:   command,
-		Language: "bash",
-	})
+	standApproval(t, self, approval.ForDestination(command, "", "example.com", "443"))
 	self.stopClock()
 	self.show(inputLine)
 
@@ -13268,11 +13260,7 @@ func drawApprovalDuringACall(
 		time.Sleep(revealAndSomeFrames)
 		synctest.Wait()
 
-		result := standApproval(t, self, approval.Prompt{
-			Label:    "Allow example.com:443?",
-			Detail:   "curl https://example.com/status",
-			Language: "bash",
-		})
+		result := standApproval(t, self, approval.ForDestination("curl https://example.com/status", "", "example.com", "443"))
 		self.show(inputLine)
 
 		time.Sleep(deliberation)
@@ -24485,12 +24473,9 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 	questionContext, cancelQuestion := context.WithDeadline(t.Context(), self.getNow().Add(time.Minute))
 	defer cancelQuestion()
 	result := make(chan error, 1)
-	confirmation := approval.Prompt{
-		Label:    "Allow example.com:443?",
-		Intent:   "Checking a fixed generic browser header",
-		Detail:   "curl -I https://example.com",
-		Language: "bash",
-	}
+	confirmation := approval.ForDestination(
+		"curl -I https://example.com", "Checking a fixed generic browser header", "example.com", "443",
+	)
 	go func() {
 		result <- broker.Ask(questionContext, permission.Setting{Rule: permission.Ask}, confirmation)
 	}()
@@ -24505,7 +24490,7 @@ func priorityApprovalStream(t *testing.T, columns int, isResolved bool) string {
 		t.Errorf("%d columns lost the approval countdown:\n%s", columns, drawn)
 	}
 	pressApproval(self, key.Key{Code: key.Escape})
-	if err := <-result; tool.ReasonOf(err) != deniedApproval {
+	if err := <-result; tool.ReasonOf(err) != confirmation.Denial {
 		t.Fatal(err)
 	}
 	self.onApprovalChange()

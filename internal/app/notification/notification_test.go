@@ -104,8 +104,8 @@ func TestAnApprovalNotificationNamesTheWorkspaceAndShowsThePrompt(t *testing.T) 
 	capturePath := fakeNotifySend(t)
 
 	prompt := approval.Prompt{
-		Label:  "Allow example.com:443?",
-		Detail: "curl example.com",
+		Label:  "Allow example.com?",
+		Detail: "https://example.com/",
 	}
 
 	if _, err := notification.SendIfUnfocused(
@@ -126,8 +126,8 @@ func TestAnApprovalNotificationNamesTheWorkspaceAndShowsThePrompt(t *testing.T) 
 		"--print-id",
 		"--",
 		"oh — io",
-		"Allow example.com:443?",
-		"curl example.com",
+		"Allow example.com?",
+		"https://example.com/",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got arguments %q, want %q", got, want)

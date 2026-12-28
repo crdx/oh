@@ -250,7 +250,7 @@ func TestAnUnseenPromptIsAnnouncedOnceAndWithdrawn(t *testing.T) {
 		time.Sleep(FocusLossGrace)
 		control.AnnounceUnseen(time.Now())
 		control.AnnounceUnseen(time.Now())
-		if !slices.Equal(announced, []string{fmt.Sprintf(tr.DestinationQuestion, "example.com:443")}) {
+		if !slices.Equal(announced, []string{fmt.Sprintf(tr.DestinationQuestion, "example.com")}) {
 			t.Fatalf("announced %q, want the prompt once", announced)
 		}
 
