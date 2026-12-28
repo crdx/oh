@@ -209,15 +209,18 @@ A segment may appear in several of the six positions. One drawing nothing is lef
 
 The right side is drawn whole, and the left and centre are fitted into what remains. The centre must still sit centred against the full width, so give it something short and steady. Within a position the rightmost segment sheds detail first. Only once every segment is at its barest is one dropped, from the left. These shed detail, and every other segment is drawn whole or dropped:
 
-- `grants` and `forwards` trade their last entries for a `+3`
+- `grants`, `approvals`, and `forwards` trade their last entries for a `+3`
 - `active-model` shortens to its capitals, then drops its squares
 - `context-usage` sheds its window, then its count
 - `subscription-usage` sheds its age, its gauges, its labels, then whole windows, keeping a limited one over an unlimited one, and that over a stale one
+
+Any segment takes `priority`, `normal` or `important` (`normal`). Every important segment is fitted before any normal one, whichever position either is in.
 
 `/info` draws every segment with its current value and names those drawing nothing. Judge a segment there before adding it.
 
 - `active-model` — the model, its effort as a ladder of squares, and `⚡` when fast
 - `activity-spinner` — `frames` in turn while a turn runs, `idle` otherwise. Options: `idle`, `frames`, `rate`, each with a default
+- `approvals` — each remembered approval, with the minutes or hours it has left, or none for the whole session
 - `cache-usage` — the share of the last request the provider read from cache
 - `context-usage` — the context filled, as a percentage and as used over total tokens
 - `fast-mode` — `⚡` for the fast model, `·` for the standard one
@@ -231,8 +234,10 @@ The right side is drawn whole, and the left and centre are fitted into what rema
 - `session-emoji` — the emoji drawn from the session name
 - `session-name` — the session name, linked to its directory. Option: `emoji`, `true` to append it
 - `session-spend` — what the session has cost, in `ui.currency`
+- `stash-count` — `🗃️` and how many drafts are stashed, if any
+- `subagents` — the emoji of each running subagent, lit while it is active, with a `…` while it stops, then `✗` and how many failed in the last 30 seconds
 - `subscription-usage` — a gauge per subscription window, with its freshness and any limit. Option: `rate` (`5m`)
-- `tasks` — a mark and name per task, a finished one lingering 30 seconds
+- `tasks` — `●` and how many live tasks have no forwarded port, if any. `forwards` shows the rest
 - `turn-count` — `#n`, and nothing before the first turn
 - `turn-timer` — minutes waited then minutes worked, the running one lit
 - `view` — the shown view's icon, or `💬`, while a view other than the default is shown
