@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.47.0] — 2026-12-28
+
+- Keep session titles as summaries
+- Implement Anthropic message threads
+- Suggest fix when the check finds broken sessions
+- Keep session names lowercase in journal format errors
+- Remove pattern support from grants.deny
+- Always start lookups in the background
+- Replace tool-result links with a tools dialog
+- Replace the host network with a proxy
+- Make fetch use the network proxy
+- Add approval back to custom tools
+- Let project-level oh.toml ask for access, with approval
+- Rename the [grants] config table to [grant]
+- Improve startup time a bit
+- Improve accuracy of the startup time in the banner
+- Set Anthropic prompt cache expiry to 1h
+- Add grant.host for pre-allowed hosts
+- Implement terminal status protocol (OSC 7501)
+
 ## [0.46.1] — 2026-12-23
 
 - Add loops to drawing animations
