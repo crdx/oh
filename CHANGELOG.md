@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.47.2] — 2026-12-28
+
+- Stop auto-denying the project-level oh.toml approval
+- Render the intent in a networking question in grey italics
+- Show the intent of lookup and custom tools
+- Capitalise the intent of a finished task
+- Merge the tasks dialog into the tools dialog, and remove `/tasks`
+- Link paths when a tool asks for approval
+- Make tool approval values easier to read
+
 ## [0.47.1] — 2026-12-28
 
 - Count portless tasks in the tasks segment only
