@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.47.1] — 2026-12-28
+
+- Count portless tasks in the tasks segment only
+- Stop a project-level config from setting debug
+
 ## [0.47.0] — 2026-12-28
 
 - Keep session titles as summaries
