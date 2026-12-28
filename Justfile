@@ -481,4 +481,4 @@ lint3:
     fd -tf -e go -X go run ./internal/lint/boolname
     fd -tf -e go -E '*_test.go' -X go run ./internal/lint/adjective
     fd -tf -e go -E '*_test.go' -X go run ./internal/lint/palette
-    fd -tf -e go -E '*_test.go' -X go run ./internal/lint/approvalprompt
+    fd -tf -e go -E '*_test.go' -X go run ./internal/lint/owner

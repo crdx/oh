@@ -10,6 +10,7 @@ import (
 func TestAnalyse(t *testing.T) {
 	const menuChoice = "package example\n\nvar choose = menu.ChooseIndex\n"
 	const approvalChoice = "package example\n\nvar label = tr.DenyOption\n"
+	const cut = "package example\n\nvar title = width.Elide(text, room)\n"
 	for name, test := range map[string]struct {
 		filename string
 		source   string
@@ -19,13 +20,19 @@ func TestAnalyse(t *testing.T) {
 		"a menu elsewhere": {
 			filename: "internal/app/umwelt/main.go",
 			source:   menuChoice,
-			expected: []string{"internal/app/umwelt/main.go:3:14: " + message},
+			expected: []string{"internal/app/umwelt/main.go:3:14: " + approvalMessage},
 		},
 		"an approval choice in the prompt": {filename: "internal/app/approval/choice.go", source: approvalChoice},
 		"an approval choice elsewhere": {
 			filename: "internal/app/umwelt/main.go",
 			source:   approvalChoice,
-			expected: []string{"internal/app/umwelt/main.go:3:13: " + message},
+			expected: []string{"internal/app/umwelt/main.go:3:13: " + approvalMessage},
+		},
+		"a cut in the rules": {filename: "pkg/ui/fit/fit.go", source: cut},
+		"a cut elsewhere": {
+			filename: "pkg/ui/table/table.go",
+			source:   cut,
+			expected: []string{"pkg/ui/table/table.go:3:13: " + fitMessage},
 		},
 		"other text elsewhere": {
 			filename: "internal/app/umwelt/main.go",
